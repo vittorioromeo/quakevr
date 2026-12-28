@@ -144,10 +144,10 @@ void cu_wall_touch (Ent self)
 	{
 		return;
 	}
-	if (QI (QCPP_SNE (self->message, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->message, game::Str {})))
 	{
 		qc::cu_centerprintlocal (G->other, self->message);
-		if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->noise2, game::Str {})))
 		{
 			qc::sound (G->other, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 		}

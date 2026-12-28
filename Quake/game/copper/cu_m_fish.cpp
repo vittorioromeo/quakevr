@@ -265,7 +265,7 @@ void cu_monster_fish_spawn ()
 	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_fish_pain));
 	game::self ().set (&qfields::cu_th_melee, game::Fn (fnum::cu_f_attack));
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_fish_check_attack));
-	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->deathtype, game::Str {}))
 	{
 		if ((G->cu_skill == 3.0f) && (qbi::random () < 0.5f))
 		{

@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -147,7 +148,7 @@ void ad_finale_4 ()
 	game::self ().set (&qfields::ad_movelast, bi::spawn ());
 	Ent (E (G->self)->ad_movelast).set (&qfields::oldorigin, E (G->self)->origin - glm::vec3 (0.0f, 0.0f, -300.0f));
 	bi::setorigin (E (G->self)->ad_movelast, E (E (G->self)->ad_movelast)->oldorigin);
-	bi::setmodel (E (G->self)->ad_movelast, Str (G->ad_MODEL_BROKEN));
+	bi::setmodel (E (G->self)->ad_movelast, QS (qk::ad_MODEL_BROKEN));
 	game::self ().set (&qfields::enemy, E (G->self)->ad_movelast);
 	game::self ().set (&qfields::count, 16.0f);
 	while (frame.turn () && (E (G->self)->count > 0.0f))
@@ -188,7 +189,7 @@ void ad_finale_4 ()
 		                 QS ("Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You have proven that your\nskill and your cunning are greater than\nall the powers of Quake.\n\nThe Arcane Dimensions Team salutes you!"));
 		game::self ().set (&qfields::oldorigin, E (G->self)->oldorigin - glm::vec3 (32.0f, 235.0f, 0.0f));
 		bi::setorigin (E (G->self)->ad_movelast, E (G->self)->oldorigin);
-		bi::setmodel (E (G->self)->ad_movelast, Str (G->ad_MODEL_PLAYER_DANCE));
+		bi::setmodel (E (G->self)->ad_movelast, QS (qk::ad_MODEL_PLAYER_DANCE));
 		Ent (E (G->self)->ad_movelast).set (&qfields::angles, glm::vec3 (0.0f, 330.0f, 0.0f));
 		Ent (E (G->self)->ad_movelast).set (&qfields::frame, 0.0f);
 		qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
@@ -204,7 +205,7 @@ void ad_finale_4 ()
 		                 QS ("Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You have proven that your\nskill and your cunning are greater than\nall the powers of Quake. You are the\nmaster now. Id Software salutes you!"));
 		game::self ().set (&qfields::oldorigin, E (G->self)->oldorigin - glm::vec3 (32.0f, 264.0f, 0.0f));
 		bi::setorigin (E (G->self)->ad_movelast, E (G->self)->oldorigin);
-		bi::setmodel (E (G->self)->ad_movelast, Str (G->ad_MODEL_PLAYER));
+		bi::setmodel (E (G->self)->ad_movelast, QS (qk::ad_MODEL_PLAYER));
 		Ent (E (G->self)->ad_movelast).set (&qfields::angles, glm::vec3 (0.0f, 290.0f, 0.0f));
 		Ent (E (G->self)->ad_movelast).set (&qfields::frame, 1.0f);
 		qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
@@ -249,12 +250,12 @@ void ad_monster_oldone (Ent self)
 	bi::precache_sound (self->ad_idle_sound);
 	self.set (&qfields::ad_sight_sound, QS ("boss2/sight.wav"));
 	bi::precache_sound (self->ad_sight_sound);
-	self.set (&qfields::ad_pain_sound, game::Str (G->ad_SOUND_EMPTY));
+	self.set (&qfields::ad_pain_sound, QS (qk::ad_SOUND_EMPTY));
 	self.set (&qfields::ad_death_sound, QS ("boss2/death.wav"));
 	self.set (&qfields::ad_death_sound2, QS ("boss2/pop2.wav"));
 	bi::precache_sound (self->ad_death_sound);
 	bi::precache_sound (self->ad_death_sound2);
-	bi::precache_model (Str (G->ad_MODEL_PLAYER_DANCE));
+	bi::precache_model (QS (qk::ad_MODEL_PLAYER_DANCE));
 	bi::precache_sound (QS ("boss2/funk_crush.wav"));
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);

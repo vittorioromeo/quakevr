@@ -304,7 +304,7 @@ void MG3_Infected_BecomeZombie (Ent self)
 	// (none: the zombie's flesh is its missile)
 	self.set (&qfields::th_melee, E (G->world)->th_melee);
 	self.set (&qfields::th_pain, game::Fn (fnum::zombie_pain));
-	qc::VR_Knockdown_SetupOwn (self, qk::MG3_ZOMBIE_PAINE12, G->zombie_paine13);
+	qc::VR_Knockdown_SetupOwn (self, qk::MG3_ZOMBIE_PAINE12, game::Fn (fnum::zombie_paine13));
 }
 
 // vr_mg3_infected.qc:317

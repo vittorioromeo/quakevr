@@ -237,7 +237,7 @@ void VR_Scene_Remove (Ent e)
 	}
 	if (QCPP_SEQ (E (e)->classname, QS ("bodyque")))
 	{
-		e.set (&qfields::model, G->string_null);
+		e.set (&qfields::model, game::Str {});
 		e.set (&qfields::modelindex, 0.0f);
 		e.set (&qfields::frame, 0.0f);
 		return;

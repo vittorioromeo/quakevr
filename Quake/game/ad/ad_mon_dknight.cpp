@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_dknight.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -451,7 +452,7 @@ void ad_dknight_ghost_off (Ent self)
 		bi::setmodel (self->ad_attachment, QS (""));
 		self->ad_attachment.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
-	qc::sound (self, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::think, game::Fn (fnum::ad_dknight_ghost_fade));
 	// self.nextthink = time + ad_FADEMODEL_TIME;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
@@ -565,7 +566,7 @@ void ad_monster_dknight ()
 	self.set (&qfields::ad_gib3mdl, QS ("progs/gib_knfoot_r.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_HKN));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_HKN));
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
 	bi::precache_model (self->ad_gib3mdl);
@@ -598,7 +599,7 @@ void ad_monster_dknight ()
 		qc::ad_precache_poisongibs ();
 		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		bi::precache_model (Str (G->ad_MODEL_PROJ_HKNGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_HKNGRN));
 	}
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -932,7 +933,7 @@ static constexpr game::Frame frames_ad_mon_dknight[] = {
 	{fnum::ad_dknight_die3, 214, fnum::ad_dknight_die4, ad_dknight_die3_act}, // $death3
 	{fnum::ad_dknight_die4, 215, fnum::ad_dknight_die5}, // $death4
 	{fnum::ad_dknight_die5, 216, fnum::ad_dknight_die6}, // $death5
-	{fnum::ad_dknight_die6, 217, fnum::ad_dknight_die7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $death6
+	{fnum::ad_dknight_die6, 217, fnum::ad_dknight_die7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $death6
 	{fnum::ad_dknight_die7, 218, fnum::ad_dknight_die8}, // $death7
 	{fnum::ad_dknight_die8, 219, fnum::ad_dknight_die9, [] (Ent self) { qc::ad_ai_forward (self, 10.0f); }}, // $death8
 	{fnum::ad_dknight_die9, 220, fnum::ad_dknight_die10, [] (Ent self) { qc::ad_ai_forward (self, 11.0f); }}, // $death9
@@ -949,7 +950,7 @@ static constexpr game::Frame frames_ad_mon_dknight[] = {
 	{fnum::ad_dknight_dieb6, 229, fnum::ad_dknight_dieb7}, // $deathb6
 	{fnum::ad_dknight_dieb7, 230, fnum::ad_dknight_dieb8}, // $deathb7
 	{fnum::ad_dknight_dieb8, 231, fnum::ad_dknight_dieb9}, // $deathb8
-	{fnum::ad_dknight_dieb9, 232, fnum::ad_dknight_dieb10, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $deathb9
+	{fnum::ad_dknight_dieb9, 232, fnum::ad_dknight_dieb10, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $deathb9
 	{fnum::ad_dknight_dieb10, 233, fnum::ad_dknight_dieb11}, // $deathb10
 	{fnum::ad_dknight_dieb11, 234, fnum::ad_dknight_dieb12}, // $deathb11
 	{fnum::ad_dknight_dieb12, 235, fnum::ad_dknight_dieb13}, // $deathb12

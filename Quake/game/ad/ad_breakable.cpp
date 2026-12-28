@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_triggers.h"
@@ -472,7 +473,7 @@ void ad_funcbreakable_use ()
 		qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment)->origin.x);
 		qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment)->origin.y);
 		qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment)->origin.z);
-		qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (self->ad_attachment)->origin, game::Str (G->ad_SOUND_REXP3));
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (self->ad_attachment)->origin, QS (qk::ad_SOUND_REXP3));
 		qc::ad_entity_hide (G->self);
 	}
 	if (self->dmg != 0.0f)
@@ -580,7 +581,7 @@ void ad_breakable_cache (Ent self)
 	}
 	if (self->ad_brksound == qk::ad_BTYPE_ROCK || self->ad_brksound == qk::ad_BTYPE_BRICK)
 	{
-		self.set (&qfields::noise, game::Str (G->ad_SOUND_BRK_ROCK));
+		self.set (&qfields::noise, QS (qk::ad_SOUND_BRK_ROCK));
 		if (qvnot (self->ad_brkvelbase))
 		{
 			self.set (&qfields::ad_brkvelbase, glm::vec3 (0.0f, 0.0f, 50.0f));
@@ -592,7 +593,7 @@ void ad_breakable_cache (Ent self)
 	}
 	else if (self->ad_brksound == qk::ad_BTYPE_WOOD)
 	{
-		self.set (&qfields::noise, game::Str (G->ad_SOUND_BRK_WOOD));
+		self.set (&qfields::noise, QS ("break/wood_impact.wav"));
 		if (qvnot (self->ad_brkvelbase))
 		{
 			self.set (&qfields::ad_brkvelbase, glm::vec3 (50.0f, 50.0f, 50.0f));
@@ -604,7 +605,7 @@ void ad_breakable_cache (Ent self)
 	}
 	else if (self->ad_brksound == qk::ad_BTYPE_GLASS)
 	{
-		self.set (&qfields::noise, game::Str (G->ad_SOUND_BRK_GLASS));
+		self.set (&qfields::noise, QS ("break/glass_impact.wav"));
 		if (qvnot (self->ad_brkvelbase))
 		{
 			self.set (&qfields::ad_brkvelbase, glm::vec3 (50.0f, 50.0f, 50.0f));
@@ -616,7 +617,7 @@ void ad_breakable_cache (Ent self)
 	}
 	else if (self->ad_brksound == qk::ad_BTYPE_METAL)
 	{
-		self.set (&qfields::noise, game::Str (G->ad_SOUND_BRK_METAL));
+		self.set (&qfields::noise, QS (qk::ad_SOUND_BRK_METAL));
 		if (qvnot (self->ad_brkvelbase))
 		{
 			self.set (&qfields::ad_brkvelbase, glm::vec3 (50.0f, 50.0f, 100.0f));
@@ -628,7 +629,7 @@ void ad_breakable_cache (Ent self)
 	}
 	else if (self->ad_brksound == qk::ad_BTYPE_FLESH)
 	{
-		self.set (&qfields::noise, game::Str (G->ad_SOUND_BRK_FLESH));
+		self.set (&qfields::noise, QS ("break/flesh_impact.wav"));
 		if (qvnot (self->ad_brkvelbase))
 		{
 			self.set (&qfields::ad_brkvelbase, glm::vec3 (0.0f, 0.0f, 50.0f));
@@ -640,7 +641,7 @@ void ad_breakable_cache (Ent self)
 	}
 	else if (self->ad_brksound == qk::ad_BTYPE_CERAMIC)
 	{
-		self.set (&qfields::noise, game::Str (G->ad_SOUND_BRK_CERAMIC));
+		self.set (&qfields::noise, QS ("break/ceramic_impact.wav"));
 		if (qvnot (self->ad_brkvelbase))
 		{
 			self.set (&qfields::ad_brkvelbase, glm::vec3 (50.0f, 50.0f, 50.0f));
@@ -652,7 +653,7 @@ void ad_breakable_cache (Ent self)
 	}
 	else if (QCPP_SEQ (self->noise, QS ("")))
 	{
-		self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+		self.set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 		if (qvnot (self->ad_brkvelbase))
 		{
 			self.set (&qfields::ad_brkvelbase, glm::vec3 (50.0f, 50.0f, 50.0f));
@@ -672,114 +673,114 @@ void ad_breakable_cache (Ent self)
 	{
 		if (QCPP_SEQ (self->noise1, QS ("")))
 		{
-			self.set (&qfields::noise1, game::Str (G->ad_SOUND_IMP_ROCK1));
+			self.set (&qfields::noise1, QS (qk::ad_SOUND_IMP_ROCK1));
 		}
 		if (QCPP_SEQ (self->noise2, QS ("")))
 		{
-			self.set (&qfields::noise2, game::Str (G->ad_SOUND_IMP_ROCK2));
+			self.set (&qfields::noise2, QS (qk::ad_SOUND_IMP_ROCK2));
 		}
 		if (QCPP_SEQ (self->noise3, QS ("")))
 		{
-			self.set (&qfields::noise3, game::Str (G->ad_SOUND_IMP_ROCK3));
+			self.set (&qfields::noise3, QS (qk::ad_SOUND_IMP_ROCK3));
 		}
 		if (QCPP_SEQ (self->noise4, QS ("")))
 		{
-			self.set (&qfields::noise4, game::Str (G->ad_SOUND_IMP_ROCK4));
+			self.set (&qfields::noise4, QS (qk::ad_SOUND_IMP_ROCK4));
 		}
 	}
 	else if (self->ad_brkimpsound == qk::ad_BTYPE_WOOD)
 	{
 		if (QCPP_SEQ (self->noise1, QS ("")))
 		{
-			self.set (&qfields::noise1, game::Str (G->ad_SOUND_IMP_WOOD1));
+			self.set (&qfields::noise1, QS ("break/wood_i1.wav"));
 		}
 		if (QCPP_SEQ (self->noise2, QS ("")))
 		{
-			self.set (&qfields::noise2, game::Str (G->ad_SOUND_IMP_WOOD2));
+			self.set (&qfields::noise2, QS ("break/wood_i2.wav"));
 		}
 		if (QCPP_SEQ (self->noise3, QS ("")))
 		{
-			self.set (&qfields::noise3, game::Str (G->ad_SOUND_IMP_WOOD3));
+			self.set (&qfields::noise3, QS ("break/wood_i3.wav"));
 		}
 		if (QCPP_SEQ (self->noise4, QS ("")))
 		{
-			self.set (&qfields::noise4, game::Str (G->ad_SOUND_IMP_WOOD4));
+			self.set (&qfields::noise4, QS ("break/wood_i4.wav"));
 		}
 	}
 	else if (self->ad_brkimpsound == qk::ad_BTYPE_GLASS)
 	{
 		if (QCPP_SEQ (self->noise1, QS ("")))
 		{
-			self.set (&qfields::noise1, game::Str (G->ad_SOUND_IMP_GLASS1));
+			self.set (&qfields::noise1, QS ("break/glass_i1.wav"));
 		}
 		if (QCPP_SEQ (self->noise2, QS ("")))
 		{
-			self.set (&qfields::noise2, game::Str (G->ad_SOUND_IMP_GLASS2));
+			self.set (&qfields::noise2, QS ("break/glass_i2.wav"));
 		}
 		if (QCPP_SEQ (self->noise3, QS ("")))
 		{
-			self.set (&qfields::noise3, game::Str (G->ad_SOUND_IMP_GLASS3));
+			self.set (&qfields::noise3, QS ("break/glass_i3.wav"));
 		}
 		if (QCPP_SEQ (self->noise4, QS ("")))
 		{
-			self.set (&qfields::noise4, game::Str (G->ad_SOUND_IMP_GLASS4));
+			self.set (&qfields::noise4, QS ("break/glass_i4.wav"));
 		}
 	}
 	else if (self->ad_brkimpsound == qk::ad_BTYPE_METAL)
 	{
 		if (QCPP_SEQ (self->noise1, QS ("")))
 		{
-			self.set (&qfields::noise1, game::Str (G->ad_SOUND_IMP_METAL1));
+			self.set (&qfields::noise1, QS ("break/metal_i1.wav"));
 		}
 		if (QCPP_SEQ (self->noise2, QS ("")))
 		{
-			self.set (&qfields::noise2, game::Str (G->ad_SOUND_IMP_METAL2));
+			self.set (&qfields::noise2, QS (qk::ad_SOUND_IMP_METAL2));
 		}
 		if (QCPP_SEQ (self->noise3, QS ("")))
 		{
-			self.set (&qfields::noise3, game::Str (G->ad_SOUND_IMP_METAL3));
+			self.set (&qfields::noise3, QS ("break/metal_i3.wav"));
 		}
 		if (QCPP_SEQ (self->noise4, QS ("")))
 		{
-			self.set (&qfields::noise4, game::Str (G->ad_SOUND_IMP_METAL4));
+			self.set (&qfields::noise4, QS ("break/metal_i4.wav"));
 		}
 	}
 	else if (self->ad_brkimpsound == qk::ad_BTYPE_FLESH)
 	{
 		if (QCPP_SEQ (self->noise1, QS ("")))
 		{
-			self.set (&qfields::noise1, game::Str (G->ad_SOUND_IMP_FLESH1));
+			self.set (&qfields::noise1, QS ("gibs/gibhit1.wav"));
 		}
 		if (QCPP_SEQ (self->noise2, QS ("")))
 		{
-			self.set (&qfields::noise2, game::Str (G->ad_SOUND_IMP_FLESH2));
+			self.set (&qfields::noise2, QS ("gibs/gibhit2.wav"));
 		}
 		if (QCPP_SEQ (self->noise3, QS ("")))
 		{
-			self.set (&qfields::noise3, game::Str (G->ad_SOUND_IMP_FLESH3));
+			self.set (&qfields::noise3, QS ("gibs/gibhit3.wav"));
 		}
 		if (QCPP_SEQ (self->noise4, QS ("")))
 		{
-			self.set (&qfields::noise4, game::Str (G->ad_SOUND_IMP_FLESH4));
+			self.set (&qfields::noise4, QS ("gibs/gibhit4.wav"));
 		}
 	}
 	else if (self->ad_brkimpsound == qk::ad_BTYPE_CERAMIC)
 	{
 		if (QCPP_SEQ (self->noise1, QS ("")))
 		{
-			self.set (&qfields::noise1, game::Str (G->ad_SOUND_IMP_CERAMIC1));
+			self.set (&qfields::noise1, QS ("break/ceramic_i1.wav"));
 		}
 		if (QCPP_SEQ (self->noise2, QS ("")))
 		{
-			self.set (&qfields::noise2, game::Str (G->ad_SOUND_IMP_CERAMIC2));
+			self.set (&qfields::noise2, QS ("break/ceramic_i2.wav"));
 		}
 		if (QCPP_SEQ (self->noise3, QS ("")))
 		{
-			self.set (&qfields::noise3, game::Str (G->ad_SOUND_IMP_CERAMIC3));
+			self.set (&qfields::noise3, QS ("break/ceramic_i3.wav"));
 		}
 		if (QCPP_SEQ (self->noise4, QS ("")))
 		{
-			self.set (&qfields::noise4, game::Str (G->ad_SOUND_IMP_CERAMIC4));
+			self.set (&qfields::noise4, QS ("break/ceramic_i4.wav"));
 		}
 	}
 	else
@@ -813,19 +814,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->noise1, QS ("")))
 		{
-			self.set (&qfields::noise1, game::Str (G->ad_SOUND_IMP_ROCK1));
+			self.set (&qfields::noise1, QS (qk::ad_SOUND_IMP_ROCK1));
 		}
 		if (QCPP_SEQ (self->noise2, QS ("")))
 		{
-			self.set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
+			self.set (&qfields::noise2, QS (qk::ad_SOUND_EMPTY));
 		}
 		if (QCPP_SEQ (self->noise3, QS ("")))
 		{
-			self.set (&qfields::noise3, game::Str (G->ad_SOUND_EMPTY));
+			self.set (&qfields::noise3, QS (qk::ad_SOUND_EMPTY));
 		}
 		if (QCPP_SEQ (self->noise4, QS ("")))
 		{
-			self.set (&qfields::noise4, game::Str (G->ad_SOUND_EMPTY));
+			self.set (&qfields::noise4, QS (qk::ad_SOUND_EMPTY));
 		}
 	}
 	bi::precache_sound (self->noise1);
@@ -872,19 +873,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_ROCK1A));
+			self.set (&qfields::ad_brkobj1, QS (qk::ad_MODEL_BRK_ROCK1A));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_ROCK1B));
+			self.set (&qfields::ad_brkobj2, QS (qk::ad_MODEL_BRK_ROCK1B));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_ROCK1C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/rock03.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_ROCK1D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/rock04.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK2)
@@ -896,19 +897,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_ROCK2A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/rock05.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_ROCK2B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/rock06.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_ROCK2C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/rock07.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_ROCK2D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/rock08.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK3)
@@ -920,19 +921,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_ROCK3A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/rock09.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_ROCK3B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/rock10.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_ROCK3C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/rock11.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_ROCK3D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/rock12.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK4)
@@ -944,19 +945,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_ROCK4A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/rock13.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_ROCK4B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/rock14.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_ROCK4C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/rock15.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_ROCK4D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/rock16.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK5)
@@ -968,19 +969,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_ROCK5A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/rock17.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_ROCK5B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/rock18.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_ROCK5C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/rock19.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_ROCK5D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/rock20.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK6)
@@ -992,19 +993,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_ROCK6A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/rock21.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_ROCK6B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/rock22.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_ROCK6C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/rock23.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_ROCK6D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/rock24.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK7)
@@ -1016,19 +1017,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_ROCK7A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/rock25.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_ROCK7B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/rock26.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_ROCK7C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/rock27.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_ROCK7D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/rock28.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK8)
@@ -1040,19 +1041,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_ROCK8A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/rock29.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_ROCK8B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/rock30.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_ROCK8C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/rock31.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_ROCK8D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/rock32.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK9)
@@ -1064,19 +1065,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_ROCK9A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/rock33.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_ROCK9B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/rock34.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_ROCK9C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/rock35.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_ROCK9D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/rock36.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_WOOD1)
@@ -1088,19 +1089,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_WOOD1A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/wood01.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_WOOD1B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/wood02.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_WOOD1C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/wood03.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_WOOD1D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/wood04.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_WOOD2)
@@ -1112,19 +1113,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_WOOD2A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/wood05.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_WOOD2B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/wood06.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_WOOD2C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/wood07.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_WOOD2D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/wood08.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_WOOD3)
@@ -1136,19 +1137,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_WOOD3A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/wood09.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_WOOD3B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/wood10.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_WOOD3C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/wood11.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_WOOD3D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/wood12.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_WOOD4)
@@ -1160,19 +1161,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_WOOD4A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/wood13.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_WOOD4B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/wood14.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_WOOD4C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/wood15.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_WOOD4D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/wood16.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_GLASS1)
@@ -1184,19 +1185,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_GLASS1A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/glass01.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_GLASS1B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/glass02.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_GLASS1C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/glass03.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_GLASS1D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/glass04.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_GLASS2)
@@ -1208,19 +1209,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_GLASS2A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/glass05.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_GLASS2B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/glass06.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_GLASS2C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/glass07.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_GLASS2D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/glass08.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_GLASS3)
@@ -1232,19 +1233,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_GLASS3A));
+			self.set (&qfields::ad_brkobj1, QS (qk::ad_MODEL_BRK_GLASS3A));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_GLASS3B));
+			self.set (&qfields::ad_brkobj2, QS (qk::ad_MODEL_BRK_GLASS3B));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_GLASS3C));
+			self.set (&qfields::ad_brkobj3, QS (qk::ad_MODEL_BRK_GLASS3C));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_GLASS3D));
+			self.set (&qfields::ad_brkobj4, QS (qk::ad_MODEL_BRK_GLASS3D));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_GLASS4)
@@ -1256,19 +1257,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_GLASS4A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/glass13.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_GLASS4B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/glass14.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_GLASS4C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/glass15.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_GLASS4D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/glass16.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_METAL1)
@@ -1280,19 +1281,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_METAL1A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/metal01.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_METAL1B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/metal02.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_METAL1C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/metal03.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_METAL1D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/metal04.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_METAL2)
@@ -1304,19 +1305,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_METAL2A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/metal05.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_METAL2B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/metal06.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_METAL2C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/metal07.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_METAL2D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/metal08.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_METAL3)
@@ -1328,19 +1329,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_METAL3A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/metal09.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_METAL3B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/metal10.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_METAL3C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/metal11.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_METAL3D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/metal12.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_METAL4)
@@ -1352,19 +1353,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_METAL4A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/metal13.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_METAL4B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/metal14.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_METAL4C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/metal15.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_METAL4D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/metal16.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_METAL5)
@@ -1376,19 +1377,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_METAL5A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/metal17.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_METAL5B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/metal18.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_METAL5C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/metal19.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_METAL5D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/metal20.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK1)
@@ -1400,19 +1401,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_BRICK1A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/brick01.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_BRICK1B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/brick02.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_BRICK1C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/brick03.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_BRICK1D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/brick04.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK2)
@@ -1424,19 +1425,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_BRICK2A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/brick05.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_BRICK2B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/brick06.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_BRICK2C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/brick07.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_BRICK2D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/brick08.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK3)
@@ -1448,19 +1449,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_BRICK3A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/brick09.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_BRICK3B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/brick10.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_BRICK3C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/brick11.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_BRICK3D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/brick12.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK4)
@@ -1472,19 +1473,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_BRICK4A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/brick13.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_BRICK4B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/brick14.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_BRICK4C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/brick15.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_BRICK4D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/brick16.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK5)
@@ -1496,19 +1497,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_BRICK5A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/brick17.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_BRICK5B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/brick18.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_BRICK5C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/brick19.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_BRICK5D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/brick20.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK6)
@@ -1520,19 +1521,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_BRICK6A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/brick21.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_BRICK6B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/brick22.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_BRICK6C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/brick23.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_BRICK6D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/brick24.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK7)
@@ -1544,19 +1545,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_BRICK7A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/brick25.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_BRICK7B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/brick26.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_BRICK7C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/brick27.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_BRICK7D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/brick28.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK8)
@@ -1568,19 +1569,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_BRICK8A));
+			self.set (&qfields::ad_brkobj1, QS ("maps/ad_brk/brick29.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_BRICK8B));
+			self.set (&qfields::ad_brkobj2, QS ("maps/ad_brk/brick30.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_BRICK8C));
+			self.set (&qfields::ad_brkobj3, QS ("maps/ad_brk/brick31.bsp"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_BRICK8D));
+			self.set (&qfields::ad_brkobj4, QS ("maps/ad_brk/brick32.bsp"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_FLESH1)
@@ -1592,19 +1593,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_FLESH1A));
+			self.set (&qfields::ad_brkobj1, QS ("progs/gib_4.mdl"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_FLESH1B));
+			self.set (&qfields::ad_brkobj2, QS ("progs/gib_5.mdl"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_FLESH1C));
+			self.set (&qfields::ad_brkobj3, QS ("progs/gib_4.mdl"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_FLESH1D));
+			self.set (&qfields::ad_brkobj4, QS ("progs/gib_3.mdl"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_FLESH2)
@@ -1616,19 +1617,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_FLESH2A));
+			self.set (&qfields::ad_brkobj1, QS ("progs/gib_p4.mdl"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_FLESH2B));
+			self.set (&qfields::ad_brkobj2, QS ("progs/gib_p5.mdl"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_FLESH2C));
+			self.set (&qfields::ad_brkobj3, QS ("progs/gib_p4.mdl"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_FLESH2D));
+			self.set (&qfields::ad_brkobj4, QS ("progs/gib_p3.mdl"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_FLESH3)
@@ -1640,19 +1641,19 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_FLESH3A));
+			self.set (&qfields::ad_brkobj1, QS ("progs/gib_s4.mdl"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_FLESH3B));
+			self.set (&qfields::ad_brkobj2, QS ("progs/gib_s5.mdl"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_FLESH3C));
+			self.set (&qfields::ad_brkobj3, QS ("progs/gib_s4.mdl"));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_FLESH3D));
+			self.set (&qfields::ad_brkobj4, QS ("progs/gib_s3.mdl"));
 		}
 	}
 	else if (self->ad_brkobjects == qk::ad_BMODTYPE_CERAMIC1)
@@ -1664,38 +1665,38 @@ void ad_breakable_cache (Ent self)
 		}
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_GLASS3A));
+			self.set (&qfields::ad_brkobj1, QS (qk::ad_MODEL_BRK_GLASS3A));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_GLASS3B));
+			self.set (&qfields::ad_brkobj2, QS (qk::ad_MODEL_BRK_GLASS3B));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_BRK_GLASS3C));
+			self.set (&qfields::ad_brkobj3, QS (qk::ad_MODEL_BRK_GLASS3C));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_BRK_GLASS3D));
+			self.set (&qfields::ad_brkobj4, QS (qk::ad_MODEL_BRK_GLASS3D));
 		}
 	}
 	else
 	{
 		if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_ROCK1A));
+			self.set (&qfields::ad_brkobj1, QS (qk::ad_MODEL_BRK_ROCK1A));
 		}
 		if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_EMPTY));
+			self.set (&qfields::ad_brkobj2, QS (qk::ad_MODEL_EMPTY));
 		}
 		if (QCPP_SEQ (self->ad_brkobj3, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj3, game::Str (G->ad_MODEL_EMPTY));
+			self.set (&qfields::ad_brkobj3, QS (qk::ad_MODEL_EMPTY));
 		}
 		if (QCPP_SEQ (self->ad_brkobj4, QS ("")))
 		{
-			self.set (&qfields::ad_brkobj4, game::Str (G->ad_MODEL_EMPTY));
+			self.set (&qfields::ad_brkobj4, QS (qk::ad_MODEL_EMPTY));
 		}
 	}
 	bi::precache_model (self->ad_brkobj1);

@@ -55,7 +55,7 @@ void HIP_powerup_touch (Ent self)
 	qc::stuffcmd (G->other, QS ("bf\n"));
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	qc::VR_ItemUtil_EntAddItem (G->other, self->vr_itemId);
-	self.set (&qfields::model, G->string_null);
+	self.set (&qfields::model, game::Str {});
 	// the effect from the powerup table (VR_Powerup_Give, items.cpp: the wetsuit, the empathy shields)
 	qc::VR_Powerup_Give (self, G->other);
 }
@@ -104,7 +104,7 @@ void horn_touch ()
 		self.set (&qfields::think, game::Fn (fnum::SUB_regen));
 	}
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	self.set (&qfields::model, G->string_null);
+	self.set (&qfields::model, game::Str {});
 	// (taken; its targets fired here, charmed: itemTouch doesn't fire them again uncharmed)
 	G->item_taken = qk::ITEM_TAKEN_FIRED;
 	qc::sprint (G->other, QS ("You got the Horn of Conjuring\n"));

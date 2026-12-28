@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
@@ -206,7 +207,7 @@ void ad_light_part_emitter_on (Ent self)
 	{
 		if (G->ad_ext_dppart && (G->ad_ext_dppart != 0.0f) && (E (self->ad_part_emitter)->state == qk::ad_STATE_OFF))
 		{
-			bi::particleeffectnum (Str (G->ad_DPP_BURSTFLAME));
+			bi::particleeffectnum (QS ("DPP_ITSFLAME_BURST"));
 			bi::pointparticles (F (OFS_RETURN), self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 		}
 		qc::ad_misc_particle_on (self->ad_part_emitter);
@@ -248,7 +249,7 @@ void ad_light_off (Ent self)
 	bi::lightstyle (self->style, QS ("a"));
 	if (self->ad_attachment)
 	{
-		qc::sound (self->ad_attachment, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_STATIC);
+		qc::sound (self->ad_attachment, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_STATIC);
 	}
 }
 
@@ -461,7 +462,7 @@ void ad_light_torch_off (Ent self)
 	bi::lightstyle (self->style, QS ("a"));
 	if (self->ad_attachment)
 	{
-		qc::sound (self->ad_attachment, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_STATIC);
+		qc::sound (self->ad_attachment, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_STATIC);
 	}
 }
 
@@ -778,7 +779,7 @@ void ad_light_candle ()
 	}
 	game::self ().set (&qfields::modelindex, 0.0f);
 	// hide bmodel surface
-	game::self ().set (&qfields::model, G->ad_string_null);
+	game::self ().set (&qfields::model, game::Str {});
 	// Def = on state
 	game::self ().set (&qfields::frame, 1.0f + ((E (G->self)->t_width + -1.0f) * 2.0f));
 	// Create baseline

@@ -17,6 +17,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_embed.h"
@@ -121,7 +122,7 @@ int magsNear (const glm::vec3& at, float r)
 {
 	QCPP_VM ();
 	int n = 0;
-	const Str cls (G->VR_RELOAD_MAGCLASS_);
+	const Str cls (QS (qk::VR_RELOAD_MAGCLASS).id ());
 	for (Ent m = bi::find (G->world, fldClassname, cls); m != G->world; m = bi::find (m, fldClassname, cls))
 		n += qbi::vlen (E (m)->origin - at) <= r;
 	return n;
@@ -452,7 +453,7 @@ void pouchFrame ()
 {
 	QCPP_VM ();
 	const Ent p (wa.player);
-	const bool gone = Ent (wa.round).ed ()->free || E (wa.round)->classname.id () != G->VR_RELOAD_CLASS_;
+	const bool gone = Ent (wa.round).ed ()->free || E (wa.round)->classname.id () != QS (qk::VR_RELOAD_CLASS).id ();
 	if (!gone && ++wa.frames < catchFrames)
 		return;
 	Con_Printf ("wpnany: a live round thrown at the pouch: %s, shells %g -> %g\n",

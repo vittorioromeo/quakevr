@@ -663,7 +663,9 @@ void VR_PlayerDisarmTest_Frame ()
 		// (certain)
 		bi::cvar_set (QS ("vr_player_disarm_chance"), QS ("100"));
 		// localcmd(sprintf("%s\n", VR_PDT_POSE));
-		bi::localcmd (bi::sprintf (QS ("%s\n"), G->VR_PDT_POSE_));
+		bi::localcmd (
+		    bi::sprintf (QS ("%s\n"),
+		                 QS ("vr_mock_hand main 0.2 1.2 -0.4 70 0 0; vr_mock_hand off -0.25 1.0 -0.2 70 0 0").id ()));
 		qc::VR_PDT_To (0.0f, qk::VR_PDT_POSE_FRAMES);
 		G->vr_pdt_case = 0.0f;
 		G->vr_pdt_volblow = qvr::vr_agrunt_vol_blow.value;

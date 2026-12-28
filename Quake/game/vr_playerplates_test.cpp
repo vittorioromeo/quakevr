@@ -3,6 +3,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/honey.h"
@@ -383,13 +384,13 @@ void VR_PPT_Pick (Ent p, float which)
 	// it.classname = which == 1 ? ITEM_NAME_ARMOR1 : which == 3 ? ITEM_NAME_ARMORINV : "item_armor_shard";
 	if (which == 1.0f)
 	{
-		ternary = G->ITEM_NAME_ARMOR1_;
+		ternary = QS (qk::ITEM_NAME_ARMOR1).id ();
 	}
 	else
 	{
 		if (which == 3.0f)
 		{
-			ternary_77503 = G->ITEM_NAME_ARMORINV_;
+			ternary_77503 = QS (qk::ITEM_NAME_ARMORINV).id ();
 		}
 		else
 		{

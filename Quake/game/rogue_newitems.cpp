@@ -70,7 +70,7 @@ void newitems_touch (Ent self)
 	{
 		qc::VR_ItemUtil_EntAddItem (G->other, self->vr_itemId);
 	}
-	self.set (&qfields::model, G->string_null);
+	self.set (&qfields::model, game::Str {});
 	if (QCPP_SEQ (self->netname, QS ("Power Shield")))
 	{
 		G->other.set (&qfields::shield_time, 1.0f);

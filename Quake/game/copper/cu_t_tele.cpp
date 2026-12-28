@@ -93,7 +93,7 @@ void cu_teleport_enter_limbo (Ent cu_client, Ent cu_dst, float cu_tfog, float cu
 	// z is for the 'force' flag
 	cu_client.set (&qfields::dest, qc::cu_Vector (cu_tfog, cu_nofwd, 0.0f));
 	cu_client.set (&qfields::velocity, qk::VEC_ORIGIN);
-	cu_client.set (&qfields::model, G->cu_string_null);
+	cu_client.set (&qfields::model, game::Str {});
 	// allow forcing a telefrag after 1000ms
 	cu_client.set (&qfields::cu_attack_finished, G->time + 1.0f);
 	cu_client.set (&qfields::cu_search_time, G->time + 0.100000001f);
@@ -512,7 +512,7 @@ void cu_teleport_touch ()
 	}
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_TELEPORT_NOTRIGGER) == 0.0f)
 	{
-		if (QI (QCPP_SNE (E (G->self)->targetname, G->cu_string_null)))
+		if (QI (QCPP_SNE (E (G->self)->targetname, game::Str {})))
 		{
 			// not trigger first
 			if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_TELEPORT_TRIGGER_FIRST) == 0.0f)
@@ -575,7 +575,7 @@ void cu_info_teleport_destination (Ent self)
 	}
 	self.set (&qfields::mangle, self->angles);
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	self.set (&qfields::model, G->cu_string_null);
+	self.set (&qfields::model, game::Str {});
 	self.set (&qfields::origin, self->origin + glm::vec3 (0.0f, 0.0f, 27.0f));
 	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	qc::cu_fog_fixKeys (self);
@@ -585,7 +585,7 @@ void cu_info_teleport_destination (Ent self)
 float cu_teleport_target_acton (int cu_fld)
 {
 	QCPP_FN (cu_teleport_target_acton);
-	if (QCPP_SEQ (QCPP_LOAD (G->self, cu_fld), G->cu_string_null))
+	if (QCPP_SEQ (QCPP_LOAD (G->self, cu_fld), game::Str {}))
 	{
 		return 0.0f;
 	}
@@ -720,13 +720,13 @@ void cu_info_teleport_target (Ent self)
 	{
 		return;
 	}
-	if (QCPP_SEQ (self->targetname, G->cu_string_null) && !self->impulse)
+	if (QCPP_SEQ (self->targetname, game::Str {}) && !self->impulse)
 	{
 		bi::objerror (QS ("no targetname"));
 	}
-	if ((float)((int)self->spawnflags & (int)8.0f) && QCPP_SEQ (self->target, G->cu_string_null) &&
-	    QCPP_SEQ (self->cu_target2, G->cu_string_null) && QCPP_SEQ (self->cu_target3, G->cu_string_null) &&
-	    QCPP_SEQ (self->cu_target4, G->cu_string_null))
+	if ((float)((int)self->spawnflags & (int)8.0f) && QCPP_SEQ (self->target, game::Str {}) &&
+	    QCPP_SEQ (self->cu_target2, game::Str {}) && QCPP_SEQ (self->cu_target3, game::Str {}) &&
+	    QCPP_SEQ (self->cu_target4, game::Str {}))
 	{
 		bi::objerror (QS ("act_on_targets with no target set"));
 	}

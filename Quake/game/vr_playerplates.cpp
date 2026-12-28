@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/vr_agarmor.h"
@@ -276,11 +277,11 @@ void VR_PP_Shed (Ent p, float i, float tier, float crack)
 	if (crack != 0.0f)
 	{
 		// precache_sound(VR_AR_BREAK_SOUND);
-		bi::precache_sound (Str (G->VR_AR_BREAK_SOUND_));
+		bi::precache_sound (QS (qk::VR_AR_BREAK_SOUND));
 		// sound(p, CHAN_AUTO, VR_AR_BREAK_SOUND, max(0, min(4, vr_agrunt_armor_crack_volume)),
 		t0 = qbi::max_ (0.0f, qbi::min_ (4.0f, qvr::vr_agrunt_armor_crack_volume.value));
 		F (OFS_RETURN) = qbi::max_ (0.0f, qvr::vr_agrunt_armor_crack_attn.value);
-		qc::sound (p, 0.0f, Str (G->VR_AR_BREAK_SOUND_), t0, F (OFS_RETURN));
+		qc::sound (p, 0.0f, QS (qk::VR_AR_BREAK_SOUND), t0, F (OFS_RETURN));
 		G->vr_pp_cracks = G->vr_pp_cracks + 1.0f;
 		if (E (p)->ishuman != 0.0f)
 		{

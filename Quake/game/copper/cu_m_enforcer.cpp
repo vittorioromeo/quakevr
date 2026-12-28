@@ -276,7 +276,7 @@ void cu_monster_enforcer_spawn ()
 	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_enf_die));
 	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_enf_atk1));
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_enforcer_check_attack));
-	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->deathtype, game::Str {}))
 	{
 		game::self ().set (&qfields::deathtype, QS ("was blasted by an Enforcer"));
 	}

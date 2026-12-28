@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_hogreham.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -30,7 +31,7 @@ static void ad_hogreham_swing6_act (Ent)
 	QCPP_VM ();
 	// void() ad_hogreham_swing6 =[ $swing6, ad_hogreham_swing7 ] {ad_ai_forward(14);
 	qc::ad_ai_forward (game::self (), 14.0f);
-	game::self ().set (&qfields::ad_meleehitsound, game::Str (G->ad_GIB_SOUND_HEAVY));
+	game::self ().set (&qfields::ad_meleehitsound, QS (qk::ad_GIB_SOUND_HEAVY));
 	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (20.0f);
 	game::self ().set (&qfields::ad_meleecontact, 0.0f);
@@ -42,7 +43,7 @@ static void ad_hogreham_smash10_act (Ent)
 	QCPP_VM ();
 	// void() ad_hogreham_smash10 =[ $smash10, ad_hogreham_smash11 ] {ad_ai_face();
 	qc::ad_ai_face (game::self ());
-	game::self ().set (&qfields::ad_meleehitsound, game::Str (G->ad_GIB_SOUND_HEAVY));
+	game::self ().set (&qfields::ad_meleehitsound, QS (qk::ad_GIB_SOUND_HEAVY));
 	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (30.0f);
 	game::self ().set (&qfields::ad_meleecontact, 0.0f);
@@ -249,7 +250,7 @@ void ad_hogreham_sound (Ent self, float ad_soundtype)
 	}
 	if (ad_soundtype == 3.0f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_WOOD), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_WOOD), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (ad_soundtype == 4.0f)
@@ -285,8 +286,8 @@ void ad_monster_hogreham ()
 	self.set (&qfields::ad_gib4mdl, QS ("progs/w_ogregl.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_RINGSHOCK));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_RINGSHOCK));
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
 	bi::precache_model (self->ad_gib3mdl);
@@ -312,7 +313,7 @@ void ad_monster_hogreham ()
 	bi::precache_sound (QS ("ogre/ham_hit.wav"));
 	// hammer shockwave
 	bi::precache_sound (QS ("ogre/ham_wave.wav"));
-	self.set (&qfields::ad_meleehitsound, game::Str (G->ad_GIB_SOUND_HEAVY));
+	self.set (&qfields::ad_meleehitsound, QS (qk::ad_GIB_SOUND_HEAVY));
 	// hammer hit
 	bi::precache_sound (self->ad_meleehitsound);
 	self.set (&qfields::ad_sight_sound, QS ("ogre/ogwake.wav"));
@@ -349,7 +350,7 @@ void ad_monster_hogreham ()
 		qc::ad_precache_poisongibs ();
 		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADEGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADEGRN));
 	}
 	self.set (&qfields::ad_gibhealth, -80.0f);
 	self.set (&qfields::ad_gibbed, 0.0f);

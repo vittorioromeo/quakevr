@@ -37,7 +37,7 @@ void MG_func_explode_detonate ()
 	qc::VR_Carry_Forget (G->self); // (blown up in a hand, as id1's barrel_explode)
 	game::self ().set (&qfields::model_offset, glm::vec3 (0.0f)); // (the explosion's sprite drawn at its origin)
 	pos.z = pos.z - 32.0f;
-	bi::setmodel (G->self, G->string_null);
+	bi::setmodel (G->self, game::Str {});
 	bi::setorigin (G->self, pos);
 	QSETF (G->self, fld::origin_z, 150216, E (G->self)->origin.z + 32.0f);
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);

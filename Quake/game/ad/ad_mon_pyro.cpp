@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_pyro.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -35,7 +36,7 @@ void ad_pyro_soundreset (Ent self)
 		qc::sound (self, qk::CHAN_WEAPON, self->noise4, 1.0f, qk::ATTN_NORM);
 		return;
 	}
-	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_EMPTY), 0.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_EMPTY), 0.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_pyro.qc:88
@@ -163,32 +164,32 @@ void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 		{
 			if (G->ad_ext_dppart != 0.0f)
 			{
-				bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_PYROFLAME2)), ad_org, ad_dir, 1.0f);
-				bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_FLAMEDP));
+				bi::pointparticles (bi::particleeffectnum (QS ("DPP_ITSPYROFLAME2")), ad_org, ad_dir, 1.0f);
+				bi::setmodel (G->ad_newmis, QS (qk::ad_SBURST_FLAMEDP));
 			}
 			else
 			{
-				bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_SMOKE));
+				bi::setmodel (G->ad_newmis, QS (qk::ad_SBURST_SMOKE));
 			}
 		}
 		else if (G->ad_ext_dppart != 0.0f)
 		{
-			bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_PYROFLAME1)), ad_org, ad_dir, 1.0f);
-			bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_FLAMEDP));
+			bi::pointparticles (bi::particleeffectnum (QS ("DPP_ITSPYROFLAME1")), ad_org, ad_dir, 1.0f);
+			bi::setmodel (G->ad_newmis, QS (qk::ad_SBURST_FLAMEDP));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_FLAME));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_SBURST_FLAME));
 		}
 	}
 	else if (G->ad_ext_dppart != 0.0f)
 	{
-		bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_PYROFLAME3)), ad_org, ad_dir, 1.0f);
-		bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_POISONDP));
+		bi::pointparticles (bi::particleeffectnum (QS ("DPP_ITSPYROFLAME3")), ad_org, ad_dir, 1.0f);
+		bi::setmodel (G->ad_newmis, QS (qk::ad_SBURST_POISONDP));
 	}
 	else
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_POISON));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_SBURST_POISON));
 	}
 	bi::setorigin (G->ad_newmis, ad_org);
 	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
@@ -410,11 +411,11 @@ void ad_monster_pyro ()
 	bi::precache_sound (E (G->self)->noise3);
 	bi::precache_sound (E (G->self)->noise4);
 	// Flame on
-	bi::precache_model (Str (G->ad_SBURST_FLAME));
+	bi::precache_model (QS (qk::ad_SBURST_FLAME));
 	// Underwater
-	bi::precache_model (Str (G->ad_SBURST_SMOKE));
+	bi::precache_model (QS (qk::ad_SBURST_SMOKE));
 	// DP Collision
-	bi::precache_model (Str (G->ad_SBURST_FLAMEDP));
+	bi::precache_model (QS (qk::ad_SBURST_FLAMEDP));
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	if (E (G->self)->ad_bboxtype < 1.0f)
@@ -510,9 +511,9 @@ void ad_monster_fumigator ()
 	bi::precache_sound (E (G->self)->noise3);
 	bi::precache_sound (E (G->self)->noise4);
 	// Poison on
-	bi::precache_model (Str (G->ad_SBURST_POISON));
+	bi::precache_model (QS (qk::ad_SBURST_POISON));
 	// DP Collision
-	bi::precache_model (Str (G->ad_SBURST_POISONDP));
+	bi::precache_model (QS (qk::ad_SBURST_POISONDP));
 	// precache gibs
 	qc::ad_precache_poisongibs ();
 	// Poison gibs!

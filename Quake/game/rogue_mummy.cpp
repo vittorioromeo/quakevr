@@ -208,7 +208,7 @@ void mummy_wake (Ent self)
 	QCPP_FN (mummy_wake);
 	self.set (&qfields::th_stand, game::Fn (fnum::mummy_stand1));
 	self.set (&qfields::th_walk, game::Fn (fnum::mummy_walk1));
-	self.set (&qfields::th_pain, G->mummy_pain);
+	self.set (&qfields::th_pain, game::Fn (fnum::mummy_pain));
 	self.set (&qfields::th_run, game::Fn (fnum::mummy_run1));
 	self.set (&qfields::th_missile, game::Fn (fnum::mummy_missile));
 	game::playFrame (game::Fn (fnum::mummy_paine12), self);
@@ -284,18 +284,18 @@ void monster_mummy (Ent self)
 	self.set (&qfields::th_stand, game::Fn (fnum::mummy_stand1));
 	self.set (&qfields::th_walk, game::Fn (fnum::mummy_walk1));
 	self.set (&qfields::th_run, game::Fn (fnum::mummy_run1));
-	self.set (&qfields::th_pain, G->mummy_pain);
-	self.set (&qfields::th_die, G->mummy_die);
+	self.set (&qfields::th_pain, game::Fn (fnum::mummy_pain));
+	self.set (&qfields::th_die, game::Fn (fnum::mummy_die));
 	self.set (&qfields::th_missile, game::Fn (fnum::mummy_missile));
 	if ((float)((int)self->spawnflags & (int)qk::SPAWN_LYING) != 0.0f)
 	{
 		bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, -16.0f));
 		self.set (&qfields::solid, qk::SOLID_NOT);
-		self.set (&qfields::th_stand, G->mummy_sleep);
-		self.set (&qfields::th_run, G->mummy_wake);
-		self.set (&qfields::th_walk, G->mummy_wake);
-		self.set (&qfields::th_pain, game::Fn (qc::asPainFn (G->mummy_wake.num ())));
-		self.set (&qfields::th_missile, G->mummy_wake);
+		self.set (&qfields::th_stand, game::Fn (fnum::mummy_sleep));
+		self.set (&qfields::th_run, game::Fn (fnum::mummy_wake));
+		self.set (&qfields::th_walk, game::Fn (fnum::mummy_wake));
+		self.set (&qfields::th_pain, game::Fn (qc::asPainFn (game::Fn (fnum::mummy_wake).num ())));
+		self.set (&qfields::th_missile, game::Fn (fnum::mummy_wake));
 		qc::walkmonster_start (self);
 		return;
 	}

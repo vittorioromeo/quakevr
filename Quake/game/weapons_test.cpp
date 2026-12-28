@@ -646,7 +646,7 @@ void VR_Test_HeldProp (float xPick, float xHand)
 		float t0 = E (heldE)->carry_player == G->world;
 		if (QI (t0))
 		{
-			t1 = QCPP_SNE (E (heldE)->model, G->string_null);
+			t1 = QCPP_SNE (E (heldE)->model, game::Str {});
 		}
 		t0 = t0 && t1;
 		if (QI (t0))

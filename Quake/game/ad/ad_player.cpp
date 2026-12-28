@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_player.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -910,7 +911,7 @@ void ad_death_bubble_spawn (Ent self)
 	Ent (ad_bubble).set (&qfields::classname, QS ("bubble"));
 	Ent (ad_bubble).set (&qfields::solid, qk::SOLID_NOT);
 	Ent (ad_bubble).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
-	bi::setmodel (Ent (ad_bubble), Str (G->ad_SBUBBLE_DROWN));
+	bi::setmodel (Ent (ad_bubble), QS (qk::ad_SBUBBLE_DROWN));
 	Ent (ad_bubble).set (&qfields::cnt, 0.0f);
 	Ent (ad_bubble).set (&qfields::frame, 0.0f);
 	bi::setorigin (Ent (ad_bubble), E (self->owner)->origin + glm::vec3 (0.0f, 0.0f, 24.0f));
@@ -993,7 +994,7 @@ void ad_PainSound (Ent self)
 	if (self->ad_axhitme > 0.0f)
 	{
 		self.set (&qfields::ad_axhitme, 0.0f);
-		qc::sound (self, qk::CHAN_VOICE, Str (G->ad_SOUND_AXE_PLAYER), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS (qk::ad_SOUND_AXE_PLAYER), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	self.set (&qfields::lip, qbi::rint ((qbi::random () * 5.0f) + 1.0f));

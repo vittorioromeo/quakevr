@@ -368,7 +368,7 @@ void cu_monster_ogre_spawn ()
 	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_ogre_nail1));
 	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_ogre_pain));
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_OgreCheckAttack));
-	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->deathtype, game::Str {}))
 	{
 		game::self ().set (&qfields::deathtype, QS ("was destroyed by an Ogre"));
 	}

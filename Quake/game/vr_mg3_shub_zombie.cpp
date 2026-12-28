@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_mg3_shub.h"
 #include "decls/orig_mon_zombie.h"
 #include "decls/vr.h"
@@ -43,7 +44,7 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	QCPP_FN (MG3_SZombie_Setup);
 	self.set (&qfields::classname, QS ("monster_zombie"));
 	self.set (&qfields::mg3_szombie, 1.0f);
-	qc::VR_Knockdown_SetupOwn (self, qk::MG3_ZOMBIE_PAINE12, G->zombie_paine13);
+	qc::VR_Knockdown_SetupOwn (self, qk::MG3_ZOMBIE_PAINE12, game::Fn (fnum::zombie_paine13));
 	self.set (&qfields::health, 60.0f);
 	self.set (&qfields::max_health, 60.0f);
 	self.set (&qfields::inpain, 2.0f);
@@ -69,7 +70,7 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	self.set (&qfields::yaw_speed, 20.0f);
 	self.set (&qfields::noise, QS ("zombie/z_idle.wav"));
 	// self.wad = ZOMBIE_ONGROUND;
-	self.set (&qfields::wad, game::Str (G->ZOMBIE_ONGROUND_));
+	self.set (&qfields::wad, QS (qk::ZOMBIE_ONGROUND));
 	qc::MG3_Shub_CountMonster ();
 	self.set (&qfields::enemy, bi::find (G->world, fld::classname, QS ("player")));
 	// self.frame = MG3_ZOMBIE_PAINE12 + 1; // ($paine13: lying)

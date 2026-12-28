@@ -333,7 +333,7 @@ Ent cu_findalltargets (Ent cu_src)
 	int cu_head = G->world.ofs ();
 	int cu_f = G->world.ofs ();
 	int cu_prev = G->world.ofs ();
-	if (QI (QCPP_SNE (E (cu_src)->target, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (cu_src)->target, game::Str {})))
 	{
 		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->target).ofs ();
 		while (frame.turn () && cu_f)
@@ -352,7 +352,7 @@ Ent cu_findalltargets (Ent cu_src)
 			cu_f = bi::find (Ent (cu_f), fld::targetname, E (cu_src)->target).ofs ();
 		}
 	}
-	if (QI (QCPP_SNE (E (cu_src)->cu_target2, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (cu_src)->cu_target2, game::Str {})))
 	{
 		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->cu_target2).ofs ();
 		while (frame.turn () && cu_f)
@@ -369,7 +369,7 @@ Ent cu_findalltargets (Ent cu_src)
 			cu_f = bi::find (Ent (cu_f), fld::targetname, E (cu_src)->cu_target2).ofs ();
 		}
 	}
-	if (QI (QCPP_SNE (E (cu_src)->cu_target3, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (cu_src)->cu_target3, game::Str {})))
 	{
 		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->cu_target3).ofs ();
 		while (frame.turn () && cu_f)
@@ -386,7 +386,7 @@ Ent cu_findalltargets (Ent cu_src)
 			cu_f = bi::find (Ent (cu_f), fld::targetname, E (cu_src)->cu_target3).ofs ();
 		}
 	}
-	if (QI (QCPP_SNE (E (cu_src)->cu_target4, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (cu_src)->cu_target4, game::Str {})))
 	{
 		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->cu_target4).ofs ();
 		while (frame.turn () && cu_f)
@@ -412,7 +412,7 @@ Ent cu_findalltargets (Ent cu_src)
 Ent cu_findalltargeters (Ent cu_dst)
 {
 	QCPP_FN (cu_findalltargeters);
-	if (QCPP_SEQ (E (cu_dst)->targetname, G->cu_string_null))
+	if (QCPP_SEQ (E (cu_dst)->targetname, game::Str {}))
 	{
 		return G->world;
 	}
@@ -505,7 +505,7 @@ Ent cu_findunlockedtarget (Ent cu_e, Ent cu_start)
 {
 	QCPP_FN (cu_findunlockedtarget);
 	int cu_head = G->world.ofs ();
-	if (QI (QCPP_SNE (E (cu_e)->target, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (cu_e)->target, game::Str {})))
 	{
 		cu_head = qc::cu_findunlocked (cu_start, fld::targetname, E (cu_e)->target).ofs ();
 	}
@@ -513,7 +513,7 @@ Ent cu_findunlockedtarget (Ent cu_e, Ent cu_start)
 	{
 		return Ent (cu_head);
 	}
-	if (QI (QCPP_SNE (E (cu_e)->cu_target2, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (cu_e)->cu_target2, game::Str {})))
 	{
 		cu_head = qc::cu_findunlocked (cu_start, fld::targetname, E (cu_e)->cu_target2).ofs ();
 	}
@@ -521,7 +521,7 @@ Ent cu_findunlockedtarget (Ent cu_e, Ent cu_start)
 	{
 		return Ent (cu_head);
 	}
-	if (QI (QCPP_SNE (E (cu_e)->cu_target3, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (cu_e)->cu_target3, game::Str {})))
 	{
 		cu_head = qc::cu_findunlocked (cu_start, fld::targetname, E (cu_e)->cu_target3).ofs ();
 	}
@@ -529,7 +529,7 @@ Ent cu_findunlockedtarget (Ent cu_e, Ent cu_start)
 	{
 		return Ent (cu_head);
 	}
-	if (QI (QCPP_SNE (E (cu_e)->cu_target4, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (cu_e)->cu_target4, game::Str {})))
 	{
 		return qc::cu_findunlocked (cu_start, fld::targetname, E (cu_e)->cu_target4);
 	}
@@ -540,9 +540,9 @@ Ent cu_findunlockedtarget (Ent cu_e, Ent cu_start)
 Str cu_precache_sound_safe (Str cu_s)
 {
 	QCPP_FN (cu_precache_sound_safe);
-	if (G->cu_framecount || QCPP_SEQ (cu_s, G->cu_string_null))
+	if (G->cu_framecount || QCPP_SEQ (cu_s, game::Str {}))
 	{
-		return G->cu_string_null;
+		return game::Str {};
 	}
 	return bi::precache_sound (cu_s);
 }
@@ -551,9 +551,9 @@ Str cu_precache_sound_safe (Str cu_s)
 Str cu_precache_sound2_safe (Str cu_s)
 {
 	QCPP_FN (cu_precache_sound2_safe);
-	if (G->cu_framecount || QCPP_SEQ (cu_s, G->cu_string_null))
+	if (G->cu_framecount || QCPP_SEQ (cu_s, game::Str {}))
 	{
-		return G->cu_string_null;
+		return game::Str {};
 	}
 	return bi::precache_sound2 (cu_s);
 }
@@ -566,7 +566,7 @@ void cu_precache_model_safe (Ent self, Str cu_s)
 	{
 		return;
 	}
-	if (QCPP_SNE (cu_s, G->cu_string_null) && !self->modelindex)
+	if (QCPP_SNE (cu_s, game::Str {}) && !self->modelindex)
 	{
 		bi::precache_model (cu_s);
 	}
@@ -580,7 +580,7 @@ void cu_precache_model2_safe (Ent self, Str cu_s)
 	{
 		return;
 	}
-	if (QCPP_SNE (cu_s, G->cu_string_null) && !self->modelindex)
+	if (QCPP_SNE (cu_s, game::Str {}) && !self->modelindex)
 	{
 		bi::precache_model2 (cu_s);
 	}

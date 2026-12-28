@@ -71,7 +71,7 @@ void cu_Killed (Ent cu_targ, Ent cu_attacker, float cu_dmgtype)
 	if (QCPP_SNE (E (G->self)->classname, QS ("player")) &&
 	    (float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_PLUNGE))
 	{
-		bi::setmodel (G->self, G->cu_string_null);
+		bi::setmodel (G->self, game::Str {});
 		game::self ().set (&qfields::health, 0.0f);
 		game::self ().set (&qfields::think, game::Fn (fnum::cu_SUB_Remove));
 		game::self ().set (&qfields::nextthink, G->time + 1.0f);

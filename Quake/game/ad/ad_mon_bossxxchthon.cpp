@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -564,14 +565,14 @@ void ad_monster_chthon (Ent self)
 	}
 	self.set (&qfields::mdl, QS ("progs/mon_bosschthon.mdl"));
 	bi::precache_model (self->mdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_CHTHON1));
-	self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_CHTHON1));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_CHTHON1));
+	self.set (&qfields::ad_gib1mdl, QS (qk::ad_MODEL_PROJ_CHTHON1));
 	self.set (&qfields::ad_gib1frame, 9.0f);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_CHTHON_GREEN) != 0.0f)
 	{
 		self.set (&qfields::ad_gib1skin, 2.0f);
 		self.set (&qfields::skin, 2.0f);
-		bi::precache_model (Str (G->ad_MODEL_PROJ_SLIME));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_SLIME));
 		self.set (&qfields::ad_dpp_name, QS ("TR_BOSSCHTHONGRN"));
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		self.set (&qfields::ad_poisonous, 1.0f);
@@ -583,7 +584,7 @@ void ad_monster_chthon (Ent self)
 			self.set (&qfields::ad_gib1skin, 1.0f);
 			self.set (&qfields::skin, 1.0f);
 		}
-		bi::precache_model (Str (G->ad_MODEL_PROJ_LAVA));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_LAVA));
 		self.set (&qfields::ad_dpp_name, QS ("TR_BOSSCHTHON"));
 		self.set (&qfields::ad_poisonous, 0.0f);
 	}

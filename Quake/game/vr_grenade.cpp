@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/vr_carry.h"
@@ -1147,16 +1148,16 @@ Str VR_HandGrenade_Model (float xProx, float xMulti)
 	// return xProx ? VR_RELOAD_PROX : (xMulti ? VR_RELOAD_MULTI : VR_RELOAD_GRENADE);
 	if (xProx != 0.0f)
 	{
-		ternary = G->VR_RELOAD_PROX_;
+		ternary = QS (qk::VR_RELOAD_PROX).id ();
 		return Str (ternary);
 	}
 	if (xMulti != 0.0f)
 	{
-		ternary_77502 = G->VR_RELOAD_MULTI_;
+		ternary_77502 = QS (qk::VR_RELOAD_MULTI).id ();
 	}
 	else
 	{
-		ternary_77502 = G->VR_RELOAD_GRENADE_;
+		ternary_77502 = QS (qk::VR_RELOAD_GRENADE).id ();
 	}
 	ternary = ternary_77502;
 	return Str (ternary);
@@ -1253,7 +1254,7 @@ Ent VR_HandGrenade_Make (Ent p, float xFront, float xAid, glm::vec3 xOrg, glm::v
 	float multi = (!prox) && (xAid == qk::AID_MULTI_ROCKETS);
 	int g_ = bi::spawn ().ofs ();
 	// g.classname = VR_RELOAD_FRONTCLASS;
-	Ent (g_).set (&qfields::classname, game::Str (G->VR_RELOAD_FRONTCLASS_));
+	Ent (g_).set (&qfields::classname, QS (qk::VR_RELOAD_FRONTCLASS));
 	Ent (g_).set (&qfields::owner, p);
 	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	Ent (g_).set (&qfields::solid, qk::SOLID_BBOX);

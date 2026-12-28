@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_misc.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -55,7 +56,7 @@ void ad_misc_explod_delay ()
 		qc::ad_trigger_strs (game::Str (QI (E (G->self)->target.bits ())), G->other);
 	}
 	game::self ().set (&qfields::origin, E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 32.0f));
-	qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (G->self)->origin, game::Str (G->ad_SOUND_REXP3));
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (G->self)->origin, QS (qk::ad_SOUND_REXP3));
 	qc::ad_entity_hide (G->self);
 }
 
@@ -169,7 +170,7 @@ void ad_misc_explobox_setup ()
 	QCPP_FN (ad_misc_explobox_setup);
 	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
-		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_REXP3));
+		game::self ().set (&qfields::noise, QS (qk::ad_SOUND_REXP3));
 	}
 	bi::precache_sound (E (G->self)->noise);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_EXPLO_BOX);
@@ -308,7 +309,7 @@ void ad_barrel_explode (Ent self)
 	QCPP_FN (ad_barrel_explode);
 	self.set (&qfields::enemy, bi::spawn ());
 	bi::setorigin (self->enemy, self->origin + glm::vec3 (0.0f, 0.0f, 32.0f));
-	self->enemy.set (&qfields::noise, game::Str (G->ad_SOUND_REXP3));
+	self->enemy.set (&qfields::noise, QS (qk::ad_SOUND_REXP3));
 	self->enemy.set (&qfields::dmg, 160.0f);
 	self->enemy.set (&qfields::think, game::Fn (fnum::ad_misc_explod_delay));
 	int t0 = self->enemy.ofs ();
@@ -349,7 +350,7 @@ void ad_misc_lavaball_touch ()
 		}
 		if (QF (t0) && t1)
 		{
-			qc::sound (G->other, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTLSHIELD3), 0.5f, qk::ATTN_NORM);
+			qc::sound (G->other, qk::CHAN_ITEM, QS (qk::ad_SOUND_ARTLSHIELD3), 0.5f, qk::ATTN_NORM);
 		}
 		else
 		{
@@ -406,11 +407,11 @@ void ad_misc_fireball ()
 	QCPP_FN (ad_misc_fireball);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MISC_FBALLSLIME) != 0.0f)
 	{
-		game::self ().set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_SLIME));
+		game::self ().set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_SLIME));
 	}
 	else
 	{
-		game::self ().set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_LAVA));
+		game::self ().set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_LAVA));
 	}
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_FIREBALL);
@@ -836,7 +837,7 @@ void ad_misc_bubble_spawn (Ent self)
 void ad_make_bubbles (Ent self)
 {
 	QCPP_FN (ad_make_bubbles);
-	self.set (&qfields::mdl, game::Str (G->ad_SBUBBLE_DROWN));
+	self.set (&qfields::mdl, QS (qk::ad_SBUBBLE_DROWN));
 	qc::ad_misc_bubble_spawn (self);
 }
 
@@ -858,7 +859,7 @@ void ad_air_bubbles ()
 		bi::remove (G->self);
 		return;
 	}
-	game::self ().set (&qfields::mdl, game::Str (G->ad_SBUBBLE_DROWN));
+	game::self ().set (&qfields::mdl, QS (qk::ad_SBUBBLE_DROWN));
 	bi::precache_model (E (G->self)->mdl);
 	if (E (G->self)->style > 0.0f)
 	{
@@ -1010,20 +1011,20 @@ void ad_misc_drip ()
 	QCPP_FN (ad_misc_drip);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MISC_DRIPBLOOD) != 0.0f)
 	{
-		game::self ().set (&qfields::mdl, game::Str (G->ad_SBLOOD_DRIP));
-		game::self ().set (&qfields::ad_headmdl, game::Str (G->ad_SBLOOD_SPLASH));
+		game::self ().set (&qfields::mdl, QS ("progs/s_dripred.spr"));
+		game::self ().set (&qfields::ad_headmdl, QS ("progs/s_dripsplred.spr"));
 		game::self ().set (&qfields::aflag, 64.0f);
 	}
 	else if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MISC_DRIPSLIME) != 0.0f)
 	{
-		game::self ().set (&qfields::mdl, game::Str (G->ad_SSLIME_DRIP));
-		game::self ().set (&qfields::ad_headmdl, game::Str (G->ad_SSLIME_SPLASH));
+		game::self ().set (&qfields::mdl, QS ("progs/s_dripgreen.spr"));
+		game::self ().set (&qfields::ad_headmdl, QS ("progs/s_dripsplgreen.spr"));
 		game::self ().set (&qfields::aflag, 48.0f);
 	}
 	else
 	{
-		game::self ().set (&qfields::mdl, game::Str (G->ad_SWATER_DRIP));
-		game::self ().set (&qfields::ad_headmdl, game::Str (G->ad_SWATER_SPLASH));
+		game::self ().set (&qfields::mdl, QS ("progs/s_dripblue.spr"));
+		game::self ().set (&qfields::ad_headmdl, QS ("progs/s_dripsplblue.spr"));
 		game::self ().set (&qfields::aflag, 0.0f);
 	}
 	bi::precache_model (E (G->self)->mdl);
@@ -1565,11 +1566,11 @@ void ad_misc_shake (Ent self)
 	{
 		if (QCPP_SEQ (self->noise1, QS ("")))
 		{
-			self.set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
+			self.set (&qfields::noise1, QS (qk::ad_SOUND_EMPTY));
 		}
 		if (QCPP_SEQ (self->noise2, QS ("")))
 		{
-			self.set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
+			self.set (&qfields::noise2, QS (qk::ad_SOUND_EMPTY));
 		}
 	}
 	bi::precache_sound (self->noise1);
@@ -1818,11 +1819,11 @@ void ad_misc_marshlight ()
 	}
 	if (QCPP_SEQ (E (G->self)->mdl, QS ("")))
 	{
-		game::self ().set (&qfields::mdl, game::Str (G->ad_SMARSH_SMALL));
+		game::self ().set (&qfields::mdl, QS ("progs/s_marsh_small.spr"));
 	}
 	if (QCPP_SEQ (E (G->self)->ad_headmdl, QS ("")))
 	{
-		game::self ().set (&qfields::ad_headmdl, game::Str (G->ad_SMARSH_MED));
+		game::self ().set (&qfields::ad_headmdl, QS ("progs/s_marsh_med.spr"));
 	}
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
@@ -2182,11 +2183,11 @@ void ad_misc_dknight ()
 	game::self ().set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	if (qbi::random () < 0.5f)
 	{
-		game::self ().set (&qfields::ad_gib2mdl, G->ad_string_null);
+		game::self ().set (&qfields::ad_gib2mdl, game::Str {});
 	}
 	if (qbi::random () < 0.5f)
 	{
-		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
+		game::self ().set (&qfields::ad_gib3mdl, game::Str {});
 	}
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{
@@ -2298,7 +2299,7 @@ void ad_misc_builtineffects_fire (Ent self)
 			{
 				if ((self->count == TE_EXPLOSION) || (self->count == TE_TAREXPLOSION))
 				{
-					qc::sound (self->ad_movetarget, qk::CHAN_WEAPON, game::Str (G->ad_SOUND_REXP3), 1.0f, qk::ATTN_NORM);
+					qc::sound (self->ad_movetarget, qk::CHAN_WEAPON, QS (qk::ad_SOUND_REXP3), 1.0f, qk::ATTN_NORM);
 				}
 			}
 		}

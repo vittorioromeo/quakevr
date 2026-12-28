@@ -37,25 +37,9 @@ void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, Ent cu_ignore, float c
 	cu_t_startsolid = -1.0f;
 	cu_t_inopen = -1.0f;
 	cu_t_inwater = -1.0f;
-	if (G->cu_trace_debug != 0.0f)
-	{
-		bi::dprint (QS ("tracing from "));
-		qc::cu_dprint_vector (cu_src);
-		bi::dprint (QS (" to "));
-		qc::cu_dprint_vector (cu_end);
-		bi::dprint (QS ("\n"));
-	}
 	do
 	{
 		frame.loop ();
-		if (G->cu_trace_debug != 0.0f)
-		{
-			bi::dprint (QS ("  trace "));
-			qc::cu_dprint_vector (cu_src);
-			bi::dprint (QS (" to "));
-			qc::cu_dprint_vector (cu_end);
-			bi::dprint (QS ("\n"));
-		}
 		bi::traceline (cu_src, cu_end, cu_nomonsters, Ent (cu_ig));
 		if (cu_traces == 0.0f)
 		{
@@ -100,12 +84,6 @@ void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, Ent cu_ignore, float c
 				QSETV (OFS_RETURN, qbi::normalize (cu_end - cu_start));
 				cu_src = G->trace_endpos + QV (OFS_RETURN);
 				cu_ig = G->trace_ent.ofs ();
-				if (G->cu_trace_debug != 0.0f)
-				{
-					qc::cu_dprint3 (QS ("    hit "),
-					                game::Str (QI (E (G->trace_ent)->classname.bits ())),
-					                QS (", trying again\n"));
-				}
 			}
 			else
 			{
@@ -114,20 +92,12 @@ void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, Ent cu_ignore, float c
 		}
 		else
 		{
-			if (G->cu_trace_debug != 0.0f)
-			{
-				bi::dprint (QS ("  trace started solid!\n"));
-			}
 			G->trace_endpos = cu_lastend;
 			cu_ig = G->world.ofs ();
 		}
 		cu_traces = cu_traces + 1.0f;
 		// true if we hit a wall or hit nothing
 	} while (cu_ig != G->world.ofs ());
-	if (G->cu_trace_debug != 0.0f)
-	{
-		qc::cu_dprint3 (QS ("trace complete after "), game::Str (QI (bi::ftos (cu_traces).bits ())), QS (" traces \n"));
-	}
 	t0 = qbi::vlen (cu_start - G->trace_endpos);
 	cu_lastfrac = t0 / qbi::vlen (cu_start - cu_end);
 	cu_lastent = G->trace_ent.ofs ();
@@ -145,19 +115,6 @@ void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, Ent cu_ignore, float c
 	}
 	G->trace_fraction = cu_lastfrac;
 	G->trace_ent = Ent (cu_lastent);
-	if (G->cu_trace_debug != 0.0f)
-	{
-		if (G->trace_ent)
-		{
-			qc::cu_dprint3 (QS ("  entity: "), game::Str (QI (E (G->trace_ent)->classname.bits ())), QS ("\n"));
-		}
-		qc::cu_dprint3 (QS ("  end: "), game::Str (QI (bi::vtos (G->trace_endpos).bits ())), QS ("\n"));
-		qc::cu_dprint3 (QS ("  fraction: "), game::Str (QI (bi::ftos (G->trace_fraction * 100.0f).bits ())), QS ("%\n"));
-		qc::cu_dprint3 (QS ("  startsolid: "), game::Str (QI (bi::ftos (G->trace_startsolid).bits ())), QS ("\n"));
-		qc::cu_dprint3 (QS ("  allsolid: "), game::Str (QI (bi::ftos (G->trace_allsolid).bits ())), QS ("\n"));
-		qc::cu_dprint3 (QS ("  inopen: "), game::Str (QI (bi::ftos (G->trace_inopen).bits ())), QS ("\n"));
-		bi::dprint (QS ("----------\n"));
-	}
 }
 
 // copper/cu_projectiles.qc:186

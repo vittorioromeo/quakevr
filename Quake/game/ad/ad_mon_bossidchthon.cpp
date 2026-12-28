@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_bossidchthon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -312,7 +313,7 @@ void ad_monster_boss (Ent self)
 	}
 	self.set (&qfields::mdl, QS ("progs/mon_bosschthon.mdl"));
 	bi::precache_model (self->mdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_LAVA));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_LAVA));
 	bi::precache_sound (QS ("chthon/attack1.wav"));
 	bi::precache_sound (QS ("weapons/rocket1i.wav"));
 	bi::precache_sound (QS ("misc/power.wav"));

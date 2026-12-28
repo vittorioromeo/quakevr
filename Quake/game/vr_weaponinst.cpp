@@ -690,7 +690,7 @@ Ent WeaponInst_Fixed (Ent r, Str xWhat)
 	Ent (n).set (&qfields::wi_heat, E (r)->wi_heat);
 	Ent (n).set (&qfields::wi_heat_at, E (r)->wi_heat_at);
 	Ent (n).set (&qfields::wi_hot_end, E (r)->wi_hot_end);
-	if (QCPP_SEQ (E (r)->classname, G->string_null))
+	if (QCPP_SEQ (E (r)->classname, game::Str {}))
 	{
 		ternary_77503 = QS ("freed edict").id ();
 	}

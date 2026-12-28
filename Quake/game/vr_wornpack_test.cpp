@@ -4,6 +4,7 @@
 #include "game_rt.h"
 #include "world.h" // (MOVE_)
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/items.h"
@@ -423,7 +424,7 @@ void VR_WPT_Standing (Ent p)
 	t0 = (E (pk)->vr_wp_state == qk::VR_WP_OFF) && (G->vr_wp_rips == (G->vr_wpt_rips0 + 1.0f)) &&
 	     QCPP_SEQ (G->vr_wp_rip_why, QS ("fire"));
 	// vr_wp_rip_sound == VR_WP_RIP_SOUND && a.vr_wp_worn == 0 && (pk.flags & FL_FORCEGRABBABLE),
-	t1 = QI (QCPP_SEQ (G->vr_wp_rip_sound, G->VR_WP_RIP_SOUND_));
+	t1 = QI (QCPP_SEQ (G->vr_wp_rip_sound, QS (qk::VR_WP_RIP_SOUND)));
 	t0 = t0 && QF (t1) && (E (a)->vr_wp_worn == 0.0f) && (float)((int)E (pk)->flags & (int)qk::FL_FORCEGRABBABLE);
 	bi::sprintf (QS ("the flamethrower's fire takes it to the pool: torn off (%s, %g), takeable now"),
 	             G->vr_wp_rip_why,
@@ -439,7 +440,7 @@ void VR_WPT_Standing (Ent p)
 	qc::VR_WPT_Shot (G->vr_wpt_g, p, 35.0f);
 	// VR_Test_Check(vr_wpt_g.vr_wp_pack.vr_wp_state == VR_WP_OFF && vr_wp_rip_why == "hit" && vr_wp_rip_sound == VR_WP_RIP_SOUND &&
 	t0 = (E (E (G->vr_wpt_g)->vr_wp_pack)->vr_wp_state == qk::VR_WP_OFF) && QCPP_SEQ (G->vr_wp_rip_why, QS ("hit"));
-	t1 = QI (QCPP_SEQ (G->vr_wp_rip_sound, G->VR_WP_RIP_SOUND_));
+	t1 = QI (QCPP_SEQ (G->vr_wp_rip_sound, QS (qk::VR_WP_RIP_SOUND)));
 	t0 = t0 && QF (t1) && (E (G->vr_wpt_g)->vr_ag_reserve == 0.0f) && (E (E (G->vr_wpt_g)->vr_wp_pack)->ammo_nails >= rg);
 	bi::sprintf (QS ("a shot of 35 on it takes G's pack off (%s; its reserve %g in it: nails %g)"),
 	             G->vr_wp_rip_why,

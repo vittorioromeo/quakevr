@@ -81,22 +81,22 @@ void cu_SUB_AddTarget (Ent cu_to, Str cu_tname)
 	{
 		return;
 	}
-	if (QCPP_SEQ (E (cu_to)->target, G->cu_string_null))
+	if (QCPP_SEQ (E (cu_to)->target, game::Str {}))
 	{
 		cu_to.set (&qfields::target, cu_tname);
 		return;
 	}
-	if (QCPP_SEQ (E (cu_to)->cu_target2, G->cu_string_null))
+	if (QCPP_SEQ (E (cu_to)->cu_target2, game::Str {}))
 	{
 		cu_to.set (&qfields::cu_target2, cu_tname);
 		return;
 	}
-	if (QCPP_SEQ (E (cu_to)->cu_target3, G->cu_string_null))
+	if (QCPP_SEQ (E (cu_to)->cu_target3, game::Str {}))
 	{
 		cu_to.set (&qfields::cu_target3, cu_tname);
 		return;
 	}
-	if (QCPP_SEQ (E (cu_to)->cu_target4, G->cu_string_null))
+	if (QCPP_SEQ (E (cu_to)->cu_target4, game::Str {}))
 	{
 		cu_to.set (&qfields::cu_target4, cu_tname);
 		return;
@@ -112,25 +112,25 @@ void cu_SUB_MergeTargets (Ent self, Ent cu_to)
 	{
 		return;
 	}
-	if (QI (QCPP_SNE (self->target, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->target, game::Str {})))
 	{
 		qc::cu_SUB_AddTarget (cu_to, self->target);
 	}
-	if (QI (QCPP_SNE (self->cu_target2, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->cu_target2, game::Str {})))
 	{
 		qc::cu_SUB_AddTarget (cu_to, self->cu_target2);
 	}
-	if (QI (QCPP_SNE (self->cu_target3, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->cu_target3, game::Str {})))
 	{
 		qc::cu_SUB_AddTarget (cu_to, self->cu_target3);
 	}
-	if (QI (QCPP_SNE (self->cu_target4, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->cu_target4, game::Str {})))
 	{
 		qc::cu_SUB_AddTarget (cu_to, self->cu_target4);
 	}
-	if (QI (QCPP_SNE (self->killtarget, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->killtarget, game::Str {})))
 	{
-		if (QI (QCPP_SNE (E (cu_to)->killtarget, G->cu_string_null)))
+		if (QI (QCPP_SNE (E (cu_to)->killtarget, game::Str {})))
 		{
 			qc::cu_dprint3 (QS ("\367\341\362\356\351\356\347\272 no room to add killtarget to "),
 			                E (cu_to)->classname,
@@ -193,7 +193,7 @@ void cu_SUB_PrintMessage (Ent self)
 {
 	QCPP_FN (cu_SUB_PrintMessage);
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	if (QCPP_SEQ (self->message, G->cu_string_null))
+	if (QCPP_SEQ (self->message, game::Str {}))
 	{
 		return;
 	}
@@ -206,7 +206,7 @@ void cu_SUB_PrintMessage (Ent self)
 	if (QCPP_SEQ (E (G->cu_activator)->classname, QS ("player")))
 	{
 		qc::cu_centerprintlocal (G->cu_activator, self->message);
-		if (!(QCPP_SEQ (self->noise, G->cu_string_null) &&
+		if (!(QCPP_SEQ (self->noise, game::Str {}) &&
 		      ((self->solid == qk::SOLID_TRIGGER) || (self->solid == qk::SOLID_NOT)) && (self->sounds != -1.0f)))
 		{
 			return;
@@ -218,7 +218,7 @@ void cu_SUB_PrintMessage (Ent self)
 	while (frame.turn () && ((float)((int)E (cu_client)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
 		qc::centerprint (Ent (cu_client), self->message);
-		int t0 = QI (QCPP_SEQ (self->noise, G->cu_string_null));
+		int t0 = QI (QCPP_SEQ (self->noise, game::Str {}));
 		if (t0)
 		{
 			t1 = (self->solid == qk::SOLID_TRIGGER) || (self->solid == qk::SOLID_NOT);
@@ -281,7 +281,7 @@ float cu_SUB_UseTargetsAlt (int cu_fld)
 	{
 		return 0.0f;
 	}
-	if (QCPP_SEQ (QCPP_LOAD (G->self, cu_fld), G->cu_string_null))
+	if (QCPP_SEQ (QCPP_LOAD (G->self, cu_fld), game::Str {}))
 	{
 		return 1.0f;
 	}
@@ -306,7 +306,7 @@ void cu_SUB_UseTargetsByField (int cu_fld)
 	QCPP_FN (cu_SUB_UseTargetsByField);
 	const Ent self = game::self ();
 	int cu_t, cu_act;
-	if (QCPP_SEQ (QCPP_LOAD (G->self, cu_fld), G->cu_string_null))
+	if (QCPP_SEQ (QCPP_LOAD (G->self, cu_fld), game::Str {}))
 	{
 		return;
 	}
@@ -327,18 +327,18 @@ void cu_SUB_UseTargetsByField (int cu_fld)
 			cu_t = qc::cu_SUB_UseNextTarget (Ent (cu_t), Str (QI (QCPP_LOADF (G->self, cu_fld)))).ofs ();
 			G->cu_activator = Ent (cu_act);
 		} while (cu_t);
-		G->cu_curTgt = G->cu_string_null;
+		G->cu_curTgt = game::Str {};
 		return;
 	}
 	qc::cu_dprint3 (QS ("\367\341\362\356\351\356\347\272 circular tname reference: "), G->cu_curTgt, QS (", skipping\n"));
-	G->cu_curTgt = G->cu_string_null;
+	G->cu_curTgt = game::Str {};
 }
 
 // copper/cu_subs_tgt.qc:305
 void cu_SUB_KillTargets (Ent self, Str cu_tname)
 {
 	QCPP_FN (cu_SUB_KillTargets);
-	if (QCPP_SEQ (cu_tname, G->cu_string_null))
+	if (QCPP_SEQ (cu_tname, game::Str {}))
 	{
 		return;
 	}
@@ -389,13 +389,13 @@ void cu_SUB_UseTargetsGo ()
 {
 	QCPP_FN (cu_SUB_UseTargetsGo);
 	const Ent self = game::self ();
-	if (QCPP_SEQ (self->target, G->cu_string_null) && QCPP_SEQ (self->cu_target2, G->cu_string_null) &&
-	    QCPP_SEQ (self->cu_target3, G->cu_string_null) && QCPP_SEQ (self->cu_target4, G->cu_string_null) &&
-	    QCPP_SEQ (self->killtarget, G->cu_string_null))
+	if (QCPP_SEQ (self->target, game::Str {}) && QCPP_SEQ (self->cu_target2, game::Str {}) &&
+	    QCPP_SEQ (self->cu_target3, game::Str {}) && QCPP_SEQ (self->cu_target4, game::Str {}) &&
+	    QCPP_SEQ (self->killtarget, game::Str {}))
 	{
 		return;
 	}
-	if (QI (QCPP_SNE (self->killtarget, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->killtarget, game::Str {})))
 	{
 		if (QCPP_SEQ (self->killtarget, self->targetname))
 		{
@@ -489,7 +489,7 @@ void cu_SUB_UseRandomTarget ()
 		cu_randy = qbi::ceil (F (OFS_RETURN) * E (G->self)->cu_cnt);
 		cu_act = G->cu_activator.ofs ();
 		cu_t = G->world.ofs ();
-		if (QI (QCPP_SNE (E (G->self)->target, G->cu_string_null)))
+		if (QI (QCPP_SNE (E (G->self)->target, game::Str {})))
 		{
 			for (;;)
 			{
@@ -507,7 +507,7 @@ void cu_SUB_UseRandomTarget ()
 		t0 = QCPP_ENOT (cu_t);
 		if (QI (t0))
 		{
-			t1 = QI (QCPP_SNE (E (G->self)->cu_target2, G->cu_string_null));
+			t1 = QI (QCPP_SNE (E (G->self)->cu_target2, game::Str {}));
 		}
 		if (t0 && QF (t1))
 		{
@@ -527,7 +527,7 @@ void cu_SUB_UseRandomTarget ()
 		t0 = QCPP_ENOT (cu_t);
 		if (QI (t0))
 		{
-			t1 = QI (QCPP_SNE (E (G->self)->cu_target3, G->cu_string_null));
+			t1 = QI (QCPP_SNE (E (G->self)->cu_target3, game::Str {}));
 		}
 		if (t0 && QF (t1))
 		{
@@ -547,7 +547,7 @@ void cu_SUB_UseRandomTarget ()
 		t0 = QCPP_ENOT (cu_t);
 		if (QI (t0))
 		{
-			t1 = QI (QCPP_SNE (E (G->self)->cu_target4, G->cu_string_null));
+			t1 = QI (QCPP_SNE (E (G->self)->cu_target4, game::Str {}));
 		}
 		if (t0 && QF (t1))
 		{
@@ -607,7 +607,7 @@ void cu_SUB_CountTargets (Ent self)
 	QCPP_FN (cu_SUB_CountTargets);
 	float cu_i = 0.0f;
 	int cu_t = G->world.ofs ();
-	while (frame.turn () && QI (QCPP_SNE (self->target, G->cu_string_null)))
+	while (frame.turn () && QI (QCPP_SNE (self->target, game::Str {})))
 	{
 		cu_t = bi::find (Ent (cu_t), fld::targetname, self->target).ofs ();
 		if (!cu_t)
@@ -617,7 +617,7 @@ void cu_SUB_CountTargets (Ent self)
 		cu_i = cu_i + 1.0f;
 	}
 	cu_t = G->world.ofs ();
-	while (frame.turn () && QI (QCPP_SNE (self->cu_target2, G->cu_string_null)))
+	while (frame.turn () && QI (QCPP_SNE (self->cu_target2, game::Str {})))
 	{
 		cu_t = bi::find (Ent (cu_t), fld::targetname, self->cu_target2).ofs ();
 		if (!cu_t)
@@ -627,7 +627,7 @@ void cu_SUB_CountTargets (Ent self)
 		cu_i = cu_i + 1.0f;
 	}
 	cu_t = G->world.ofs ();
-	while (frame.turn () && QI (QCPP_SNE (self->cu_target3, G->cu_string_null)))
+	while (frame.turn () && QI (QCPP_SNE (self->cu_target3, game::Str {})))
 	{
 		cu_t = bi::find (Ent (cu_t), fld::targetname, self->cu_target3).ofs ();
 		if (!cu_t)
@@ -637,7 +637,7 @@ void cu_SUB_CountTargets (Ent self)
 		cu_i = cu_i + 1.0f;
 	}
 	cu_t = G->world.ofs ();
-	while (frame.turn () && QI (QCPP_SNE (self->cu_target4, G->cu_string_null)))
+	while (frame.turn () && QI (QCPP_SNE (self->cu_target4, game::Str {})))
 	{
 		cu_t = bi::find (Ent (cu_t), fld::targetname, self->cu_target4).ofs ();
 		if (!cu_t)
@@ -649,7 +649,7 @@ void cu_SUB_CountTargets (Ent self)
 	self.set (&qfields::cu_cnt, cu_i);
 	self.set (&qfields::frags, 0.0f);
 	cu_t = G->world.ofs ();
-	while (frame.turn () && QI (QCPP_SNE (self->killtarget, G->cu_string_null)))
+	while (frame.turn () && QI (QCPP_SNE (self->killtarget, game::Str {})))
 	{
 		cu_t = bi::find (Ent (cu_t), fld::targetname, self->killtarget).ofs ();
 		if (!cu_t)
@@ -682,7 +682,7 @@ float cu_SUB_VerifyTrigger (Ent self, Ent cu_tg)
 float cu_SUB_VerifyTriggerable (Ent self)
 {
 	QCPP_FN (cu_SUB_VerifyTriggerable);
-	if (QCPP_SEQ (self->targetname, G->cu_string_null))
+	if (QCPP_SEQ (self->targetname, game::Str {}))
 	{
 		return 0.0f;
 	}

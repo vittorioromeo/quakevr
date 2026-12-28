@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_boil.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -326,7 +327,7 @@ void ad_monster_boil ()
 	bi::precache_sound (self->ad_idle_sound2);
 	self.set (&qfields::ad_sight_sound, QS ("zombie/boil_sight.wav"));
 	bi::precache_sound (self->ad_sight_sound);
-	self.set (&qfields::ad_pain_sound, game::Str (G->ad_SOUND_EMPTY));
+	self.set (&qfields::ad_pain_sound, QS (qk::ad_SOUND_EMPTY));
 	bi::precache_sound (QS ("zombie/boil_squirt.wav"));
 	bi::precache_sound (QS ("zombie/boil_windup.wav"));
 	bi::precache_sound (QS ("zombie/boil_explode.wav"));
@@ -417,7 +418,7 @@ void ad_monster_boil ()
 		self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_ANGRY));
 		self.set (&qfields::ad_angrytarget, QS (""));
 		self.set (&qfields::ad_think1, game::Fn (fnum::ad_boil_suicide));
-		self.set (&qfields::ad_sight_sound, game::Str (G->ad_SOUND_EMPTY));
+		self.set (&qfields::ad_sight_sound, QS (qk::ad_SOUND_EMPTY));
 		if (self->t_width < 1.0f)
 		{
 			self.set (&qfields::t_width, qk::ad_MONAI_HOBBLEBOIL);

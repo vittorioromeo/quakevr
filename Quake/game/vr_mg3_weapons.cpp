@@ -260,7 +260,7 @@ void MG3_SuperAxe_Touch ()
 	QCPP_FN (MG3_SuperAxe_Touch);
 	int taker = G->other.ofs ();
 	qc::weapon_touch ();
-	if (QCPP_SNE (E (G->self)->model, G->string_null) || QCPP_SNE (E (taker)->classname, QS ("player")))
+	if (QCPP_SNE (E (G->self)->model, game::Str {}) || QCPP_SNE (E (taker)->classname, QS ("player")))
 	{
 		// not taken
 		return;
@@ -433,7 +433,7 @@ void MG3_Bloody_Touch ()
 	QCPP_FN (MG3_Bloody_Touch);
 	int taker = G->other.ofs ();
 	qc::weapon_touch ();
-	if (QCPP_SNE (E (G->self)->model, G->string_null) || QCPP_SNE (E (taker)->classname, QS ("player")))
+	if (QCPP_SNE (E (G->self)->model, game::Str {}) || QCPP_SNE (E (taker)->classname, QS ("player")))
 	{
 		// not taken
 		return;
@@ -462,7 +462,7 @@ void MG3_Bloody_Check (Ent self)
 {
 	QCPP_FN (MG3_Bloody_Check);
 	int item = self->owner.ofs ();
-	if (!(float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME) && QCPP_SNE (E (item)->model, G->string_null) &&
+	if (!(float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME) && QCPP_SNE (E (item)->model, game::Str {}) &&
 	    E (item)->vr_bloody_bit)
 	{
 		bi::dprint (bi::sprintf (QS ("bloody: %s removed (not a Bloody Nightmare new game)\n"), E (item)->netname.bits ()));

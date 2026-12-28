@@ -179,7 +179,7 @@ void AD_HealthItemsTest (float request, Ent p)
 		                         held,
 		                         E (p)->health,
 		                         amount,
-		                         float (QCPP_SEQ (E (e)->model, G->string_null))));
+		                         float (QCPP_SEQ (E (e)->model, game::Str {}))));
 		k = k + 1.0f;
 	}
 	p.set (&qfields::mainhand_hotspot, savedhotspot);

@@ -76,7 +76,7 @@ void dw_powerup_touch ()
 	G->other.set (&qfields::dw_warned,
 	              E (G->other)->dw_warned - (float)((int)E (G->other)->dw_warned & (int)E (G->self)->cnt));
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 	if (G->deathmatch != 0.0f)
 	{
 		game::self ().set (&qfields::mdl, E (G->self)->model);

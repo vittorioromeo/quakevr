@@ -2185,7 +2185,7 @@ void VR_CollectFx_Send (Ent self, float xHand, Ent e, float hotspot)
 float VR_Carry_IsCollectable (Ent e, float xBackpack)
 {
 	QCPP_FN (VR_Carry_IsCollectable);
-	if ((e == G->world) || QCPP_SEQ (E (e)->model, G->string_null) || E (e)->vr_wearable || E (e)->vr_pickup_obj ||
+	if ((e == G->world) || QCPP_SEQ (E (e)->model, game::Str {}) || E (e)->vr_wearable || E (e)->vr_pickup_obj ||
 	    E (e)->vr_gib)
 	{
 		return 0.0f;
@@ -2258,7 +2258,7 @@ void VR_Carry_Take (float xHand, Ent xBox)
 	// pickups ignore non-solid items; it is held as one
 	xBox.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	QCALLD (E (xBox)->carry_use);
-	if (QI (QCPP_SNE (E (xBox)->model, G->string_null)))
+	if (QI (QCPP_SNE (E (xBox)->model, game::Str {})))
 	{
 		// not taken (full up): still held
 		xBox.set (&qfields::solid, qk::SOLID_NOT);
@@ -2266,7 +2266,7 @@ void VR_Carry_Take (float xHand, Ent xBox)
 	G->self = Ent (oldSelf);
 	G->other = Ent (oldOther);
 	// taken (else: full up, still held)
-	if (QCPP_SEQ (E (xBox)->model, G->string_null))
+	if (QCPP_SEQ (E (xBox)->model, game::Str {}))
 	{
 		qc::VR_Hand_Release (G->self, xHand, QS ("letgo"));
 		// (a deathmatch item comes back: carried by no one)
@@ -2295,7 +2295,7 @@ float VR_Carry_AutoCollect (float xHand, Ent xBox)
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = QCPP_SNE (E (xBox)->model, G->string_null);
+		t1 = QCPP_SNE (E (xBox)->model, game::Str {});
 	}
 	float flatObject = float (t0 && t1) && E (xBox)->vr_pickup_obj && (E (xBox)->vr_pickup_obj != qk::QVR_PICKUPOBJ_WEAPON);
 	float packs = (mode >= 2.0f) || (E (xBox)->carry_fgcaught && (qvr::vr_forcegrab_pack_collect.value != 0.0f));
@@ -2309,7 +2309,7 @@ float VR_Carry_AutoCollect (float xHand, Ent xBox)
 	G->vr_carry_take_into = qk::QVR_CFX_INTO_HAND;
 	qc::VR_Carry_Take (xHand, xBox);
 	G->vr_carry_take_into = 0.0f;
-	if (QCPP_SEQ (E (xBox)->model, G->string_null))
+	if (QCPP_SEQ (E (xBox)->model, game::Str {}))
 	{
 		bi::dprint (bi::sprintf (QS ("carry: taken at once (hand %g)\n"), xHand));
 		return 1.0f;
@@ -2394,7 +2394,7 @@ bool VR_Hand_StowAt (Ent p, float xHand, Ent box)
 	}
 	bi::dprint (QS ("carry: into the pack\n"));
 	qc::VR_Carry_Take (xHand, box);
-	if (QCPP_SEQ (E (box)->model, G->string_null))
+	if (QCPP_SEQ (E (box)->model, game::Str {}))
 	{
 		return true;
 	}
@@ -2424,7 +2424,7 @@ void VR_Carry_HandFrame (float xHand)
 		// (held in both hands: VR_Carry_TwoHandFrame)
 		return;
 	}
-	if (QCPP_SEQ (E (box)->model, G->string_null) || (E (box)->carry_player != G->self) ||
+	if (QCPP_SEQ (E (box)->model, game::Str {}) || (E (box)->carry_player != G->self) ||
 	    (E (G->self)->health <= 0.0f) || !qc::VR_Carry_On (Ent (box)))
 	{
 		bi::dprint (QS ("carry: lost\n"));
@@ -2501,7 +2501,7 @@ void VR_Carry_HandFrame (float xHand)
 			{
 				Ent (box).set (&qfields::carry_trigger, trigger);
 				qc::VR_Carry_Take (xHand, Ent (box));
-				if (QCPP_SEQ (E (box)->model, G->string_null))
+				if (QCPP_SEQ (E (box)->model, game::Str {}))
 				{
 					// taken (VR_Carry_Take let go of it)
 					return;
@@ -2733,7 +2733,7 @@ void VR_Carry_TrySecondHand (Ent self, float xHand)
 		other = qk::cVR_OffHand;
 	}
 	int box = qc::VR_Carry_Held (self, other).ofs ();
-	if (((box == G->world.ofs ()) || (E (box)->carry_player != self) || QCPP_SEQ (E (box)->model, G->string_null)) ||
+	if (((box == G->world.ofs ()) || (E (box)->carry_player != self) || QCPP_SEQ (E (box)->model, game::Str {})) ||
 	    qc::VR_Carry_IsHolding (self, xHand))
 	{
 		return;
@@ -2808,7 +2808,7 @@ void VR_Carry_TwoHandFrame ()
 		// (a ragdoll's limbs in both hands: each hand its own, VR_Ragdoll_HandFrame)
 		return;
 	}
-	if (QCPP_SEQ (E (box)->model, G->string_null) || (E (box)->carry_player != G->self) ||
+	if (QCPP_SEQ (E (box)->model, game::Str {}) || (E (box)->carry_player != G->self) ||
 	    (E (G->self)->health <= 0.0f) || !qc::VR_Carry_On (Ent (box)))
 	{
 		bi::dprint (QS ("carry: lost (both hands)\n"));
@@ -2920,7 +2920,7 @@ void VR_Carry_TwoHandFrame ()
 			{
 				Ent (box).set (&qfields::carry_trigger, trigger);
 				qc::VR_Carry_Take (triggerHand, Ent (box));
-				if (QCPP_SEQ (E (box)->model, G->string_null))
+				if (QCPP_SEQ (E (box)->model, game::Str {}))
 				{
 					qc::VR_Hand_Release (G->self, qk::cVR_MainHand, QS ("letgo"));
 					qc::VR_Hand_Release (G->self, qk::cVR_OffHand, QS ("letgo"));
@@ -3250,7 +3250,7 @@ void VR_Gib_FadeAnew (Ent xGib)
 void VR_MakeGibGrabbable (Ent xGib)
 {
 	QCPP_FN (VR_MakeGibGrabbable);
-	if (!qvr::vr_grab_gibs.value || QCPP_SEQ (E (xGib)->model, G->string_null))
+	if (!qvr::vr_grab_gibs.value || QCPP_SEQ (E (xGib)->model, game::Str {}))
 	{
 		return;
 	}
@@ -4147,7 +4147,7 @@ void VR_Gib_Burst (Ent xGib, glm::vec3 xDir)
 	xGib.set (&qfields::vr_spin, glm::vec3 (0.0f, 0.0f, 0.0f));
 	xGib.set (&qfields::vr_rigid, 0.0f);
 	xGib.set (&qfields::effects, 0.0f);
-	xGib.set (&qfields::model, G->string_null);
+	xGib.set (&qfields::model, game::Str {});
 	xGib.set (&qfields::modelindex, 0.0f);
 	bi::setorigin (xGib, E (xGib)->origin);
 	xGib.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -4243,7 +4243,7 @@ void VR_Gore_Killed (Ent e)
 {
 	QCPP_FN (VR_Gore_Killed);
 	if (!qc::VR_Gore_Bleeds (e) || E (e)->vr_gib || (E (e)->movetype == qk::MOVETYPE_BOUNCE) ||
-	    QCPP_SEQ (E (e)->model, G->string_null) || (float)((int)E (e)->flags & (int)qk::FL_SWIM))
+	    QCPP_SEQ (E (e)->model, game::Str {}) || (float)((int)E (e)->flags & (int)qk::FL_SWIM))
 	{
 		return;
 	}

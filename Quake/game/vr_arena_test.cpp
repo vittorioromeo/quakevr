@@ -4,6 +4,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_arena.h"
 #include "decls/combat.h"
 #include "decls/items.h"
@@ -7012,7 +7013,7 @@ void VR_AT37_Row (Ent p)
 	QCPP_FN (VR_AT37_Row);
 	float mode = qk::QVR_AMMOBOXDROPS_WHENELIGIBLE;
 	// string cls = ITEM_NAME_SPIKES;
-	int cls_ = G->ITEM_NAME_SPIKES_;
+	int cls_ = QS (qk::ITEM_NAME_SPIKES).id ();
 	G->at37_exp_np = 0.0f;
 	G->at37_exp_rv = 0.0f;
 	if (G->at37_row == 0.0f)
@@ -7037,14 +7038,14 @@ void VR_AT37_Row (Ent p)
 	if (G->at37_row == 3.0f)
 	{
 		G->at37_name = QS ("shell box, no super shotgun, no revolver");
-		cls_ = G->ITEM_NAME_SHELLS_;
+		cls_ = QS (qk::ITEM_NAME_SHELLS).id ();
 		qc::VR_AT37_Hold (p, 0.0f, 0.0f, 0.0f, 0.0f);
 	}
 	// if(at37_row == 4) { at37_name = "shell box, super shotgun"; cls = ITEM_NAME_SHELLS; VR_AT37_Hold(p, 1, 0, 0, 0); at37_exp_rv = 0.036; }
 	if (G->at37_row == 4.0f)
 	{
 		G->at37_name = QS ("shell box, super shotgun");
-		cls_ = G->ITEM_NAME_SHELLS_;
+		cls_ = QS (qk::ITEM_NAME_SHELLS).id ();
 		qc::VR_AT37_Hold (p, 1.0f, 0.0f, 0.0f, 0.0f);
 		G->at37_exp_rv = 0.0359999985f;
 	}
@@ -7052,7 +7053,7 @@ void VR_AT37_Row (Ent p)
 	if (G->at37_row == 5.0f)
 	{
 		G->at37_name = QS ("shell box, a revolver only");
-		cls_ = G->ITEM_NAME_SHELLS_;
+		cls_ = QS (qk::ITEM_NAME_SHELLS).id ();
 		qc::VR_AT37_Hold (p, 0.0f, 1.0f, 0.0f, 0.0f);
 		G->at37_exp_rv = 0.0359999985f;
 	}
@@ -7066,7 +7067,7 @@ void VR_AT37_Row (Ent p)
 	if (G->at37_row == 7.0f)
 	{
 		G->at37_name = QS ("shell box, always, nothing held");
-		cls_ = G->ITEM_NAME_SHELLS_;
+		cls_ = QS (qk::ITEM_NAME_SHELLS).id ();
 		mode = qk::QVR_AMMOBOXDROPS_ALWAYS;
 		qc::VR_AT37_Hold (p, 0.0f, 0.0f, 0.0f, 0.0f);
 		G->at37_exp_rv = 0.0359999985f;

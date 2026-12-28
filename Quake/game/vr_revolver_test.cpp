@@ -3,6 +3,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/honey.h"
 #include "decls/orig_mon_ogre.h"
@@ -279,7 +280,7 @@ float VR_RVT_LiveRounds ()
 	int t1 = I (87828); // (read before written on a path: the VM's slot)
 	float n = 0.0f;
 	// entity e = find(world, classname, VR_RELOAD_CLASS);
-	int e = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_CLASS_)).ofs ();
+	int e = bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_CLASS)).ofs ();
 	while (frame.turn () && e)
 	{
 		float t0 = E (e)->vr_ammo_aid == qk::AID_SHELLS;
@@ -292,7 +293,7 @@ float VR_RVT_LiveRounds ()
 			n = n + 1.0f;
 		}
 		// e = find(e, classname, VR_RELOAD_CLASS);
-		e = bi::find (Ent (e), fld::classname, Str (G->VR_RELOAD_CLASS_)).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS (qk::VR_RELOAD_CLASS)).ofs ();
 	}
 	return n;
 }
@@ -304,7 +305,7 @@ float VR_RVT_BlueRounds ()
 	int t1 = I (87828); // (read before written on a path: the VM's slot)
 	float n = 0.0f;
 	// entity e = find(world, classname, VR_RELOAD_CLASS);
-	int e = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_CLASS_)).ofs ();
+	int e = bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_CLASS)).ofs ();
 	while (frame.turn () && e)
 	{
 		// if(e.vr_ammo_aid == AID_SHELLS && !e.carry_player && e.skin == 1) { n++; }
@@ -323,7 +324,7 @@ float VR_RVT_BlueRounds ()
 			n = n + 1.0f;
 		}
 		// e = find(e, classname, VR_RELOAD_CLASS);
-		e = bi::find (Ent (e), fld::classname, Str (G->VR_RELOAD_CLASS_)).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS (qk::VR_RELOAD_CLASS)).ofs ();
 	}
 	return n;
 }
@@ -854,11 +855,11 @@ void VR_RVR_ClearRounds ()
 {
 	QCPP_FN (VR_RVR_ClearRounds);
 	// entity e = find(world, classname, VR_RELOAD_CLASS);
-	int e = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_CLASS_)).ofs ();
+	int e = bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_CLASS)).ofs ();
 	while (frame.turn () && e)
 	{
 		// entity nx = find(e, classname, VR_RELOAD_CLASS);
-		int nx = bi::find (Ent (e), fld::classname, Str (G->VR_RELOAD_CLASS_)).ofs ();
+		int nx = bi::find (Ent (e), fld::classname, QS (qk::VR_RELOAD_CLASS)).ofs ();
 		if (!E (e)->carry_player)
 		{
 			bi::remove (Ent (e));
@@ -1117,7 +1118,7 @@ void VR_RVR_Frame ()
 						t5 = QI (E (sh)->vr_ammo_count == 2.0f);
 					}
 					t5 = QI (QF (sh) && QF (t5) && (E (sh)->skin == 1.0f) &&
-					         QCPP_SEQ (E (sh)->model, G->VR_RELOAD_PAIR_) && (E (p)->ammo_shells == (before - 2.0f)));
+					         QCPP_SEQ (E (sh)->model, QS (qk::VR_RELOAD_PAIR)) && (E (p)->ammo_shells == (before - 2.0f)));
 					bi::sprintf (QS ("the pouch with the revolver: %g slugs (want a pair), skin %g (want 1), %s, shells %g -> %g"),
 					             sh ? E (sh)->vr_ammo_count : -1.0f,
 					             sh ? E (sh)->skin : -1.0f,
@@ -1197,7 +1198,7 @@ void VR_RVR_Frame ()
 					t6 = G->vr_rv_lastch2 < 0.0f;
 					// kept.vr_ammo_count == 1 && kept.model == VR_RELOAD_SHELL && VRGetWeaponClip(cVR_MainHand) == 5,
 					t5 = QI ((QF (t5) && t6) && QF (kept) && (E (kept)->vr_ammo_count == 1.0f) &&
-					         QCPP_SEQ (E (kept)->model, G->VR_RELOAD_SHELL_) &&
+					         QCPP_SEQ (E (kept)->model, QS (qk::VR_RELOAD_SHELL)) &&
 					         (qc::VRGetWeaponClip (game::self (), qk::cVR_MainHand) == 5.0f));
 					ternary_77520 = kept ? E (kept)->vr_ammo_count : 0.0f;
 					F (OFS_RETURN) = qc::VRGetWeaponClip (game::self (), qk::cVR_MainHand);

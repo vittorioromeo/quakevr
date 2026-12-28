@@ -379,7 +379,7 @@ void VR_PickupTest_Take ()
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
-		int t0 = QI (QCPP_SNE (E (e)->model, G->string_null));
+		int t0 = QI (QCPP_SNE (E (e)->model, game::Str {}));
 		if (t0)
 		{
 			t1 = QI ((E (e)->think2 == game::Fn (fnum::weapon_item_think)) ||
@@ -436,7 +436,7 @@ void VR_PickupTest_Take ()
 	                 t4,
 	                 t5,
 	                 t91,
-	                 QCPP_SEQ (E (best)->model, G->string_null) ? QS ("taken").id () : QS ("still there").id ()));
+	                 QCPP_SEQ (E (best)->model, game::Str {}) ? QS ("taken").id () : QS ("still there").id ()));
 }
 
 // vr_pickup_test.qc:231
@@ -515,7 +515,7 @@ void VR_PickupTest_Watch (Ent self)
 	int e = self->vr_pickuptest_watched.ofs ();
 	// taken
 	float st = 3.0f;
-	if (QCPP_SNE (E (e)->model, G->string_null) && QCPP_SEQ (E (e)->classname, QS ("weapon_supershotgun")))
+	if (QCPP_SNE (E (e)->model, game::Str {}) && QCPP_SEQ (E (e)->classname, QS ("weapon_supershotgun")))
 	{
 		if (qc::VR_Carry_Hanging (Ent (e)) != 0.0f)
 		{
@@ -706,7 +706,7 @@ float VR_FgBusyTest_Offer (float xHow, float xBusy)
 	}
 	else
 	{
-		if (xHow == 1.0f && QCPP_SNE (E (w)->model, G->string_null))
+		if (xHow == 1.0f && QCPP_SNE (E (w)->model, game::Str {}))
 		{
 			// (refused: not left lying about)
 			bi::remove (Ent (w));
@@ -1163,7 +1163,7 @@ void VR_KeyTipTest_Frame ()
 	}
 	if ((G->keytip_step == 2.0f) && flat)
 	{
-		if (QI (QCPP_SNE (E (G->keytip_key)->model, G->string_null)))
+		if (QI (QCPP_SNE (E (G->keytip_key)->model, game::Str {})))
 		{
 			return;
 		}
@@ -1200,7 +1200,7 @@ void VR_KeyTipTest_Frame ()
 		qc::VR_Test_Check (float (E (G->keytip_key)->carry_player == G->self), QS ("still held"));
 		qc::VR_PickupObj_Holster (qk::cVR_MainHand, G->keytip_key);
 		qc::VR_Test_Check ((float)((int)E (G->self)->items & (int)qk::IT_KEY1), QS ("let go of at a holster: kept"));
-		qc::VR_Test_Check (float (QCPP_SEQ (E (G->keytip_key)->model, G->string_null)),
+		qc::VR_Test_Check (float (QCPP_SEQ (E (G->keytip_key)->model, game::Str {})),
 		                   QS ("the card gone (its tip with it)"));
 		G->keytip_step = 4.0f;
 		G->keytip_frames = 0.0f;

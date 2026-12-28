@@ -57,6 +57,7 @@ def derive():
     init = game_gview.initial_values()
     strs = {o: unescape(v[1:-1]) for o, v in init['strings'].items() if v != 'nullptr'}
     ints = {o: fnum[v[4:-1]] for o, v in init['ints'].items() if v.startswith('FN (')}
+    texts = dict(re.findall(r'^inline constexpr char (\w+)\[\] = "((?:[^"\\]|\\.)*)";', open(os.path.join(GAME, 'game_texts.h'), encoding='latin1').read(), re.M))
     alldefs = {d[1] for d in game_gview.definitions('game_globals.h')}  # (a text of one of these can change: no immediate)
     # the function table's names (game_table.cpp, by function number)
     rows = game_gview.function_rows()
@@ -65,7 +66,7 @@ def derive():
     for n, (name, row, frames) in enumerate(rows):
         if frames or re.search(r'&?(?:qct::\w+|game::entry(?:Self)?<qc::\w+>)', row):
             funcs.setdefault(name, n)
-    # each function body: its number, its first QCPP_STATE, the texts (QS ("text")) and G->x it names
+    # each function body: its number, its first QCPP_STATE, the texts (QS ("text"), QS (qk::name)) and G->x it names
     bodies, gconst, states, order = [], {}, {}, {}
     for p in sorted(glob.glob(os.path.join(GAME, '**', '*.cpp'), recursive=True)):
         if os.path.basename(p) in SKIP:
@@ -127,8 +128,8 @@ def derive():
     for num, code, where in sorted(bodies, key=lambda b: b[0]):
         models, refs = [], []
         for l in code:
-            for g in re.finditer(r'\bQS ?\("((?:[^"\\]|\\.)*)"\)', l):
-                s = g.group(1)
+            for g in re.finditer(r'\bQS ?\((?:"((?:[^"\\]|\\.)*)"|qk::(\w+))\)', l):
+                s = texts[g.group(2)] if g.group(2) else g.group(1)
                 if 5 <= len(s) < 64 and s.lower().endswith('.mdl') and s.lower() not in models:
                     models.append(s.lower())
             named = [mem.get(g.group(1)) for g in re.finditer(r'G->(\w+)', l)]

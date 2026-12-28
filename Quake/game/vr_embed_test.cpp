@@ -2813,7 +2813,7 @@ float VR_EM_Blow (float xWid, float xSpeed, float t)
 	QCPP_FN (VR_EM_Blow);
 	float was = G->vr_et_s;
 	float done = qc::VR_EH_Blow (xWid, xSpeed, 0.0f, 0.0f, t);
-	if ((was == 0.0f) && QCPP_SNE (G->vr_em_class, G->string_null))
+	if ((was == 0.0f) && QCPP_SNE (G->vr_em_class, game::Str {}))
 	{
 		G->vr_et_m.set (&qfields::classname, G->vr_em_class);
 	}
@@ -2831,7 +2831,7 @@ void VR_EM_NextCase (Ent self)
 		bi::remove (G->vr_em_box);
 		G->vr_em_box = G->world;
 	}
-	G->vr_em_class = G->string_null;
+	G->vr_em_class = game::Str {};
 	G->vr_em_share = 1.0f;
 	qc::VR_EH_NextCase (self);
 }
@@ -4917,7 +4917,7 @@ void VR_ETS_Step ()
 			if (QI (t4))
 			{
 				t4 = E ((I (OFS_RETURN) = game::at (G->vr_ets_g, i)))->model.bits ();
-				t4 = QCPP_SNE (QI (t4), G->string_null);
+				t4 = QCPP_SNE (QI (t4), game::Str {});
 			}
 			t0 = t0 && t4;
 			if (QI (t0))
@@ -4992,7 +4992,7 @@ void VR_ETS_Step ()
 	{
 		qc::VR_ETS_Blow (Ent (p), G->vr_ets_r, qk::VR_MKIND_STAB, 6.0f);
 		qc::VR_Test_Check (float (E (G->vr_ets_r)->vr_gib && (E (G->vr_ets_r)->vr_skewer_p == G->world) &&
-		                          QCPP_SNE (E (G->vr_ets_r)->model, G->string_null)),
+		                          QCPP_SNE (E (G->vr_ets_r)->model, game::Str {})),
 		                   QS ("a stab beside a gib: not on the blade, not burst"));
 		bi::remove (G->vr_ets_r);
 		int off0 = G->vr_ets_g[2];
@@ -5015,7 +5015,7 @@ void VR_ETS_Step ()
 		qc::VR_ETS_PutOn (Ent (G->vr_ets_g[2]), 0.0f);
 		qc::VR_ETS_Blow (Ent (p), Ent (G->vr_ets_g[2]), qk::VR_MKIND_STAB, 6.0f);
 		qc::VR_ETS_Blow (Ent (p), Ent (G->vr_ets_g[3]), qk::VR_MKIND_SLASH, 30.0f);
-		qc::VR_Test_Check (float (!E (G->vr_ets_g[3])->vr_gib || QCPP_SEQ (E (G->vr_ets_g[3])->model, G->string_null)),
+		qc::VR_Test_Check (float (!E (G->vr_ets_g[3])->vr_gib || QCPP_SEQ (E (G->vr_ets_g[3])->model, game::Str {})),
 		                   QS ("a slash on a loose gib bursts it"));
 		qc::VRSetHandEmpty (Ent (p), qk::cVR_OffHand);
 		G->vr_et_at = qc::VR_ETS_OffHandOn (Ent (g_), qc::VR_Skewer_Back (Ent (g_), qc::VR_Skewer_Line (Ent (g_))), 0.0f);
@@ -5345,7 +5345,7 @@ void VR_ETS_Step ()
 		t4 = t0 != 0.0f;
 		if (QI (t4))
 		{
-			t4 = QCPP_SNE (E (G->vr_ets_r)->model, G->string_null);
+			t4 = QCPP_SNE (E (G->vr_ets_r)->model, game::Str {});
 		}
 		qc::VR_Test_Check (float (t0 && t4), QS ("and not destroyed"));
 		G->vr_et_at = E (G->vr_ets_r)->origin;

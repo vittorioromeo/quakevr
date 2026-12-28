@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_scorpion.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -393,7 +394,7 @@ void ad_monster_scorpion ()
 	}
 	else
 	{
-		bi::precache_model (Str (G->ad_MODEL_PROJ_SCORP));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_SCORP));
 		self.set (&qfields::ad_idle_sound, QS ("scorpion/warning1.wav"));
 		self.set (&qfields::ad_idle_sound2, QS ("scorpion/warning2.wav"));
 		self.set (&qfields::ad_sight_sound, QS ("scorpion/hiss.wav"));

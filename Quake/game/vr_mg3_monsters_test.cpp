@@ -3,6 +3,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_mg3.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -356,7 +357,7 @@ void MG3_MT_Step ()
 		// mg3mt_m1.model == MG3_OGRE_ROCKET_MDL && mg3mt_m1.health == 200, sprintf("a rocket ogre (%s %s health %g)",
 		t0 = QCPP_SEQ (E (G->mg3mt_m1)->classname, QS ("monster_ogre")) &&
 		     (E (G->mg3mt_m1)->vr_mg3_mon == qk::MG3_MON_ROCKET_OGRE) &&
-		     QCPP_SEQ (E (G->mg3mt_m1)->model, G->MG3_OGRE_ROCKET_MDL_) && (E (G->mg3mt_m1)->health == 200.0f);
+		     QCPP_SEQ (E (G->mg3mt_m1)->model, QS (qk::MG3_OGRE_ROCKET_MDL)) && (E (G->mg3mt_m1)->health == 200.0f);
 		bi::sprintf (QS ("a rocket ogre (%s %s health %g)"),
 		             E (G->mg3mt_m1)->classname.bits (),
 		             E (G->mg3mt_m1)->model.bits (),
@@ -422,7 +423,7 @@ void MG3_MT_Step ()
 	if (G->mg3mt_step == 24.0f)
 	{
 		// VR_Test_Check(mg3mt_m1.health <= 0 && mg3mt_m1.model == MG3_OGRE_ROCKET_MDL && mg3mt_m1.frame >= 112 &&
-		t0 = (E (G->mg3mt_m1)->health <= 0.0f) && QCPP_SEQ (E (G->mg3mt_m1)->model, G->MG3_OGRE_ROCKET_MDL_) &&
+		t0 = (E (G->mg3mt_m1)->health <= 0.0f) && QCPP_SEQ (E (G->mg3mt_m1)->model, QS (qk::MG3_OGRE_ROCKET_MDL)) &&
 		     (E (G->mg3mt_m1)->frame >= 112.0f) && (E (G->mg3mt_m1)->frame <= 135.0f);
 		bi::sprintf (QS ("killed: a corpse in its death frames (frame %g)"), E (G->mg3mt_m1)->frame);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -464,7 +465,7 @@ void MG3_MT_Step ()
 		// mg3mt_m1.model == MG3_DEMODOG_MDL && mg3mt_m1.health == 25, sprintf("a demo dog (%s %s health %g)",
 		t0 = QCPP_SEQ (E (G->mg3mt_m1)->classname, QS ("monster_dog")) &&
 		     (E (G->mg3mt_m1)->vr_mg3_mon == qk::MG3_MON_DEMODOG) &&
-		     QCPP_SEQ (E (G->mg3mt_m1)->model, G->MG3_DEMODOG_MDL_) && (E (G->mg3mt_m1)->health == 25.0f);
+		     QCPP_SEQ (E (G->mg3mt_m1)->model, QS (qk::MG3_DEMODOG_MDL)) && (E (G->mg3mt_m1)->health == 25.0f);
 		bi::sprintf (QS ("a demo dog (%s %s health %g)"),
 		             E (G->mg3mt_m1)->classname.bits (),
 		             E (G->mg3mt_m1)->model.bits (),
@@ -590,7 +591,7 @@ void MG3_MT_Step ()
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m1, 30.0f);
 		qc::VR_Decap_After (G->mg3mt_m1);
 		// VR_Test_Check(armed && mg3mt_m1.vr_headless && mg3mt_m1.model == MG3_DEMODOG_MDL && vr_mg3_demo_grenades - mg3mt_n >= 3,
-		t0 = armed_77513 && E (G->mg3mt_m1)->vr_headless && QCPP_SEQ (E (G->mg3mt_m1)->model, G->MG3_DEMODOG_MDL_) &&
+		t0 = armed_77513 && E (G->mg3mt_m1)->vr_headless && QCPP_SEQ (E (G->mg3mt_m1)->model, QS (qk::MG3_DEMODOG_MDL)) &&
 		     ((G->vr_mg3_demo_grenades - G->mg3mt_n) >= 3.0f);
 		bi::sprintf (QS ("beheaded: grenades %g, it lies headless (%s headless %g)"),
 		             G->vr_mg3_demo_grenades - G->mg3mt_n,
@@ -615,7 +616,7 @@ void MG3_MT_Step ()
 		// mg3mt_m1.model == MG3_RKNIGHT_MDL && mg3mt_m1.health == 250 && !mg3mt_m1.th_melee, sprintf("a ranged knight "
 		t0 = (QCPP_SEQ (E (G->mg3mt_m1)->classname, QS ("monster_ranged_knight")) &&
 		      (E (G->mg3mt_m1)->vr_mg3_mon == qk::MG3_MON_RANGED_KNIGHT) &&
-		      QCPP_SEQ (E (G->mg3mt_m1)->model, G->MG3_RKNIGHT_MDL_) && (E (G->mg3mt_m1)->health == 250.0f)) &&
+		      QCPP_SEQ (E (G->mg3mt_m1)->model, QS (qk::MG3_RKNIGHT_MDL)) && (E (G->mg3mt_m1)->health == 250.0f)) &&
 		     !(E (G->mg3mt_m1)->th_melee);
 		bi::sprintf (QS ("a ranged knight (%s %s health %g, no melee)"),
 		             E (G->mg3mt_m1)->classname.bits (),
@@ -655,7 +656,7 @@ void MG3_MT_Step ()
 	{
 		int d = bi::find (G->world, fld::classname, QS ("knightspike")).ofs ();
 		// VR_Test_Check(d != world && d.model == MG3_DIAMOND_MDL && d.owner == mg3mt_m1 && VR_Deflect_IsProjectile(d),
-		t0 = ((d != G->world.ofs ()) && QCPP_SEQ (E (d)->model, G->MG3_DIAMOND_MDL_) && (E (d)->owner == G->mg3mt_m1)) &&
+		t0 = ((d != G->world.ofs ()) && QCPP_SEQ (E (d)->model, QS (qk::MG3_DIAMOND_MDL)) && (E (d)->owner == G->mg3mt_m1)) &&
 		     qc::VR_Deflect_IsProjectile (Ent (d));
 		bi::sprintf (QS ("a diamond in flight, a monster's missile to bat (%s)"), E (d)->model.bits ());
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -683,7 +684,7 @@ void MG3_MT_Step ()
 	if (G->mg3mt_step == 44.0f)
 	{
 		// VR_Test_Check(mg3mt_m1.health <= 0 && mg3mt_m1.model == MG3_RKNIGHT_MDL && mg3mt_m1.frame >= 42 && mg3mt_m1.frame <= 62,
-		t0 = (E (G->mg3mt_m1)->health <= 0.0f) && QCPP_SEQ (E (G->mg3mt_m1)->model, G->MG3_RKNIGHT_MDL_) &&
+		t0 = (E (G->mg3mt_m1)->health <= 0.0f) && QCPP_SEQ (E (G->mg3mt_m1)->model, QS (qk::MG3_RKNIGHT_MDL)) &&
 		     (E (G->mg3mt_m1)->frame >= 42.0f) && (E (G->mg3mt_m1)->frame <= 62.0f);
 		bi::sprintf (QS ("killed: a corpse in its death frames (frame %g)"), E (G->mg3mt_m1)->frame);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));

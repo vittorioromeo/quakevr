@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_func.h"
 #include "decls/ad.h"
 #include "decls/ad_triggers.h"
@@ -148,7 +149,7 @@ void ad_func_pswitch_off (Ent self)
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	bi::setmodel (self, QS (""));
-	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	bi::setorigin (self, self->pos1);
 	self.set (&qfields::state, qk::STATE_UP);
 	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
@@ -166,7 +167,7 @@ void ad_func_pressureswitch ()
 	}
 	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
-		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+		game::self ().set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 	}
 	switch (qcpp_case (E (G->self)->sounds))
 	{
@@ -183,7 +184,7 @@ void ad_func_pressureswitch ()
 			game::self ().set (&qfields::noise, QS ("buttons/switch04.wav"));
 			break;
 		case 4:
-			game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+			game::self ().set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 			break;
 	}
 	bi::precache_sound (E (G->self)->noise);

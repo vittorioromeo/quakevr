@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
 #include "gview/ad/ad_subs_soc.h"
@@ -421,7 +422,7 @@ void ad_spawn_marker (glm::vec3 ad_marker_org, float ad_marker_type)
 	Ent (ad_marker).set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 	Ent (ad_marker).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	Ent (ad_marker).set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (Ent (ad_marker), Str (G->ad_MODEL_BROKEN));
+	bi::setmodel (Ent (ad_marker), QS (qk::ad_MODEL_BROKEN));
 	bi::setorigin (Ent (ad_marker), ad_marker_org);
 	bi::setsize (Ent (ad_marker), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	Ent (ad_marker).set (&qfields::skin, ad_marker_type);
@@ -448,7 +449,7 @@ void ad_spawn_arrow (glm::vec3 ad_marker_org, glm::vec3 ad_marker_ang, float ad_
 	Ent (ad_marker).set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 	Ent (ad_marker).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	Ent (ad_marker).set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (Ent (ad_marker), Str (G->ad_MODEL_CORNER1));
+	bi::setmodel (Ent (ad_marker), QS (qk::ad_MODEL_CORNER1));
 	bi::setorigin (Ent (ad_marker), ad_marker_org);
 	bi::setsize (Ent (ad_marker), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	Ent (ad_marker).set (&qfields::angles, ad_marker_ang);
@@ -469,7 +470,7 @@ Ent ad_spawn_devmarker (glm::vec3 ad_spawn_org)
 	Ent (ad_spawn_ent).set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 	Ent (ad_spawn_ent).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	Ent (ad_spawn_ent).set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (Ent (ad_spawn_ent), Str (G->ad_MODEL_BROKEN));
+	bi::setmodel (Ent (ad_spawn_ent), QS (qk::ad_MODEL_BROKEN));
 	bi::setorigin (Ent (ad_spawn_ent), ad_spawn_org);
 	bi::setsize (Ent (ad_spawn_ent), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	return Ent (ad_spawn_ent);
@@ -489,7 +490,7 @@ void ad_monster_devmarker (Ent ad_targ)
 	}
 	ad_targ.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	ad_targ.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (ad_targ, Str (G->ad_MODEL_BROKEN));
+	bi::setmodel (ad_targ, QS (qk::ad_MODEL_BROKEN));
 	if (E (ad_targ)->ad_nomonstercount == 1.0f)
 	{
 		ad_targ.set (&qfields::skin, qk::ad_SPNMARK_GREEN);
@@ -577,15 +578,15 @@ void ad_clear_trigstrs (Ent ad_targ)
 	QCPP_FN (ad_clear_trigstrs);
 	if (QI (QCPP_SNE (E (ad_targ)->target, QS (""))))
 	{
-		ad_targ.set (&qfields::target, G->ad_string_null);
+		ad_targ.set (&qfields::target, game::Str {});
 	}
 	if (QI (QCPP_SNE (E (ad_targ)->ad_target2, QS (""))))
 	{
-		ad_targ.set (&qfields::ad_target2, G->ad_string_null);
+		ad_targ.set (&qfields::ad_target2, game::Str {});
 	}
 	if (QI (QCPP_SNE (E (ad_targ)->killtarget, QS (""))))
 	{
-		ad_targ.set (&qfields::killtarget, G->ad_string_null);
+		ad_targ.set (&qfields::killtarget, game::Str {});
 	}
 }
 

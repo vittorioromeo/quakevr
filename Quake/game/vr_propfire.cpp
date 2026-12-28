@@ -37,7 +37,7 @@ float VR_PropFire_Capable (Ent w)
 {
 	QCPP_FN (VR_PropFire_Capable);
 	// (a gun with a bayonet: vr_attach.qc)
-	return ((w != G->world) && (E (w)->weaponinst != G->world) && QCPP_SNE (E (w)->model, G->string_null)) &&
+	return ((w != G->world) && (E (w)->weaponinst != G->world) && QCPP_SNE (E (w)->model, game::Str {})) &&
 	       qvr::vr_embed_fire.value && (qc::VR_Attach_EmbedFire (E (w)->model, E (w)->weaponinst) > 0.0f);
 }
 
@@ -171,7 +171,7 @@ Ent VR_PropFire_Released (Ent p, float xHand)
 		return G->world;
 	}
 	float t1 = r == G->world.ofs ();
-	if ((QCPP_SEQ (E (w)->model, G->string_null) || t1 || (E (w)->weaponinst.ofs () != r) || (E (w)->frame == 0.0f) ||
+	if ((QCPP_SEQ (E (w)->model, game::Str {}) || t1 || (E (w)->weaponinst.ofs () != r) || (E (w)->frame == 0.0f) ||
 	     !qc::VR_PropFire_Animates (Ent (w)) || (qc::VRGetEntWeaponInst (p, qk::cVR_MainHand).ofs () == r)) ||
 	    qc::VRGetEntWeaponInst (p, qk::cVR_OffHand).ofs () == r ||
 	    (qc::VR_PropFire_Held (p, (0.0f * (xHand != qk::cVR_OffHand)) + (xHand == qk::cVR_OffHand)).ofs () == w))

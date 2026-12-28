@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -345,7 +346,7 @@ void ad_xxshub_deathframe (Ent self)
 	qc::ad_SpawnProjectileSmoke (self->origin + self->ad_pos3, 200.0f, 50.0f, 150.0f);
 	if (qbi::random () < 0.25f)
 	{
-		qc::ad_SpawnExplosion (qk::ad_EXPLODE_MED, self->origin + self->ad_pos3, Str (G->ad_SOUND_REXP3));
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_MED, self->origin + self->ad_pos3, QS (qk::ad_SOUND_REXP3));
 	}
 	QSETF (self, fld::ad_walkframe, 603473, self->ad_walkframe + 1.0f);
 	if ((self->ad_walkframe > 15.0f) && (self->count < 3.0f))
@@ -501,10 +502,10 @@ void ad_monster_shub (Ent self)
 	self.set (&qfields::mdl, QS ("progs/oldone.mdl"));
 	bi::precache_model (self->mdl);
 	// Large Homing Missile
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SHUB1));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SHUB1));
 	// Large blob of blood
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SHUB2));
-	self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_SHUB2));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SHUB2));
+	self.set (&qfields::ad_gib1mdl, QS (qk::ad_MODEL_PROJ_SHUB2));
 	self.set (&qfields::ad_gib1frame, 9.0f);
 	self.set (&qfields::ad_idle_sound, QS ("shub/idle1.wav"));
 	self.set (&qfields::ad_idle_sound2, QS ("shub/idle2.wav"));

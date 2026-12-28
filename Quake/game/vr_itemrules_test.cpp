@@ -4,6 +4,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/honey.h"
@@ -65,7 +66,7 @@ Ent VR_ITT_Spawn (Str xClass, glm::vec3 xAt, float xFlags)
 		qc::item_key1 (game::self ());
 		// else if(xClass == ITEM_NAME_ARMOR1) { item_armor1(); }
 	}
-	else if (QCPP_SEQ (xClass, G->ITEM_NAME_ARMOR1_))
+	else if (QCPP_SEQ (xClass, QS (qk::ITEM_NAME_ARMOR1)))
 	{
 		qc::item_armor1 (game::self ());
 	}
@@ -174,11 +175,11 @@ void VR_ITT_Case (Ent p, Str xClass, Str xWhat, float xFlags)
 	G->vr_itt_fired = 0.0f;
 	qc::VR_ITT_Set (p, 0.0f);
 	qc::VR_ITT_Touch (p, Ent (it));
-	t0 = QCPP_SNE (E (it)->model, G->string_null) && (G->vr_itt_fired == 0.0f);
+	t0 = QCPP_SNE (E (it)->model, game::Str {}) && (G->vr_itt_fired == 0.0f);
 	bi::sprintf (QS ("%s touched %s: not taken (%s), its target fired %g times (0)"),
 	             xClass,
 	             xWhat,
-	             QI (QCPP_SNE (E (it)->model, G->string_null)) ? QS ("still there").id () : QS ("gone").id (),
+	             QI (QCPP_SNE (E (it)->model, game::Str {})) ? QS ("still there").id () : QS ("gone").id (),
 	             G->vr_itt_fired);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	if ((float)((int)xFlags & (int)qk::HONEY_SPAWNFLAG_ITEM_SECRET) != 0.0f)
@@ -189,10 +190,10 @@ void VR_ITT_Case (Ent p, Str xClass, Str xWhat, float xFlags)
 	}
 	qc::VR_ITT_Set (p, 1.0f);
 	qc::VR_ITT_Touch (p, Ent (it));
-	t0 = QCPP_SEQ (E (it)->model, G->string_null) && (G->vr_itt_fired == 1.0f);
+	t0 = QCPP_SEQ (E (it)->model, game::Str {}) && (G->vr_itt_fired == 1.0f);
 	bi::sprintf (QS ("%s taken: %s, its target fired %g times (1)"),
 	             xClass,
-	             QCPP_SEQ (E (it)->model, G->string_null) ? QS ("gone").id () : QS ("still there").id (),
+	             QCPP_SEQ (E (it)->model, game::Str {}) ? QS ("gone").id () : QS ("still there").id (),
 	             G->vr_itt_fired);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	if ((float)((int)xFlags & (int)qk::HONEY_SPAWNFLAG_ITEM_SECRET) != 0.0f)
@@ -225,7 +226,7 @@ void VR_ItemTargetsTest_Run ()
 	qc::VR_ITT_Case (Ent (p), QS ("item_shells"), QS ("with shells at the cap"), 0.0f);
 	qc::VR_ITT_Case (Ent (p), QS ("item_key1"), QS ("with the key held"), 0.0f);
 	// VR_ITT_Case(p, ITEM_NAME_ARMOR1, "under red armour", 0);
-	qc::VR_ITT_Case (Ent (p), Str (G->ITEM_NAME_ARMOR1_), QS ("under red armour"), 0.0f);
+	qc::VR_ITT_Case (Ent (p), QS (qk::ITEM_NAME_ARMOR1), QS ("under red armour"), 0.0f);
 	qc::VR_ITT_Case (Ent (p), QS ("weapon_supershotgun"), QS ("by a hand that doesn't grip"), 0.0f);
 	qc::VRSetMainHandGrabbingBit (Ent (p), 0.0f);
 	if (qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f)
@@ -678,7 +679,7 @@ void VR_CrucialLiftTest_Run ()
 	qc::VRSetMainHandGrabbingBit (Ent (p), 1.0f);
 	qc::VR_ITT_Touch (Ent (p), Ent (gun));
 	qc::VRSetMainHandGrabbingBit (Ent (p), 0.0f);
-	t0 = QI (QCPP_SEQ (E (gun)->model, G->string_null));
+	t0 = QI (QCPP_SEQ (E (gun)->model, game::Str {}));
 	if (t0)
 	{
 		F (OFS_RETURN) = qc::VR_WeaponUtil_EntHasWeapon (Ent (p), WID_SUPER_SHOTGUN);

@@ -578,7 +578,7 @@ void func_vr_target_die ()
 	self.set (&qfields::skin, 2.0f);
 	qc::VR_Crate_Pieces (G->self, mid, dir);
 	self.set (&qfields::vr_cratekind, 0.0f);
-	self.set (&qfields::model, G->string_null);
+	self.set (&qfields::model, game::Str {});
 	self.set (&qfields::modelindex, 0.0f);
 	self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	self.set (&qfields::nextthink, G->time + 0.100000001f);

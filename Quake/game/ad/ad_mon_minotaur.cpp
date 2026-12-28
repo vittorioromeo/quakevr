@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_minotaur.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -240,14 +241,14 @@ void ad_minotaur_create_attachment (Ent self)
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		self->ad_attachment.set (&qfields::owner, self);
 		self->ad_attachment.set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
-		self->ad_attachment.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_MBALL));
+		self->ad_attachment.set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_MBALL));
 	}
 	if (!self->ad_attachment2)
 	{
 		self.set (&qfields::ad_attachment2, bi::spawn ());
 		self->ad_attachment2.set (&qfields::owner, self);
 		self->ad_attachment2.set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
-		self->ad_attachment2.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_MBALL));
+		self->ad_attachment2.set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_MBALL));
 	}
 }
 
@@ -686,13 +687,13 @@ void ad_monster_minotaur ()
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
 	// Creating attachment
-	bi::precache_model (Str (G->ad_MODEL_PROJ_MBALL));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_MBALL));
 	// Plasma bolt
-	bi::precache_model (Str (G->ad_MODEL_PROJ_MPLASMA));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_MPLASMA));
 	// Poison bolt
-	bi::precache_model (Str (G->ad_MODEL_PROJ_MPOISON));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_MPOISON));
 	// Blood bolt
-	bi::precache_model (Str (G->ad_MODEL_PROJ_MBLOOD));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_MBLOOD));
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
 	bi::precache_model (self->ad_gib3mdl);
@@ -733,7 +734,7 @@ void ad_monster_minotaur ()
 	// fire projectile
 	bi::precache_sound (QS ("minotaur/bolt_fire.wav"));
 	// impact sounds
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_HIT));
 	bi::precache_sound (QS ("minotaur/death.wav"));
 	self.set (&qfields::ad_pain_sound, QS ("minotaur/pain1.wav"));
 	self.set (&qfields::ad_pain_sound2, QS ("minotaur/pain2.wav"));

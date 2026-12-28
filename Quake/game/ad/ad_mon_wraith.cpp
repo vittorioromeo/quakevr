@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_wraith.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -49,7 +50,7 @@ void ad_wraith_create_attachment (Ent self)
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		self->ad_attachment.set (&qfields::owner, self);
 		self->ad_attachment.set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
-		self->ad_attachment.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_WBALL));
+		self->ad_attachment.set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_WBALL));
 		self->ad_attachment.set (&qfields::alpha, 0.850000024f);
 	}
 	if (!self->ad_attachment2)
@@ -57,7 +58,7 @@ void ad_wraith_create_attachment (Ent self)
 		self.set (&qfields::ad_attachment2, bi::spawn ());
 		self->ad_attachment2.set (&qfields::owner, self);
 		self->ad_attachment2.set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
-		self->ad_attachment2.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_WBALL));
+		self->ad_attachment2.set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_WBALL));
 		self->ad_attachment2.set (&qfields::alpha, 0.850000024f);
 	}
 	if (!self->ad_attachment3)
@@ -215,7 +216,7 @@ void ad_wraith_debuff_explode (glm::vec3 ad_start_org)
 		// Fly, no gravity
 		G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_FLY);
 		G->ad_newmis.set (&qfields::solid, qk::SOLID_TRIGGER);
-		bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_FLAME));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_SBURST_FLAME));
 		glm::vec3 ad_org = ad_start_org;
 		ad_org.z = ad_org.z + (qc::ad_crandom () * 24.0f);
 		bi::setorigin (G->ad_newmis, ad_org);
@@ -295,7 +296,7 @@ void ad_wraith_debuff_trail ()
 		// Needs to float up
 		Ent (ad_tent).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 		Ent (ad_tent).set (&qfields::solid, qk::SOLID_NOT);
-		bi::setmodel (Ent (ad_tent), Str (G->ad_MODEL_PROJ_WTRAIL));
+		bi::setmodel (Ent (ad_tent), QS (qk::ad_MODEL_PROJ_WTRAIL));
 		bi::setorigin (Ent (ad_tent), ad_tvec);
 		// Slowly drift up to create trail particles
 		Ent (ad_tent).set (&qfields::velocity, (glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_up) * 5.0f);
@@ -319,7 +320,7 @@ void ad_wraith_debuff_trail ()
 	Ent (ad_tent).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	Ent (ad_tent).set (&qfields::solid, qk::SOLID_NOT);
 	// Initial ball
-	bi::setmodel (Ent (ad_tent), Str (G->ad_MODEL_PROJ_WBALL));
+	bi::setmodel (Ent (ad_tent), QS (qk::ad_MODEL_PROJ_WBALL));
 	// Move ball to end of final segment
 	bi::setorigin (Ent (ad_tent), E (G->self)->ad_finaldest);
 	// Slowly drift upwards
@@ -663,7 +664,7 @@ static void ad_wraith_death15_act (Ent)
 	qc::ad_T_RadiusDamage (G->self, G->self, qk::ad_DAMAGE_WRAITH, G->world, qk::ad_IGNORECLASS);
 	if (G->ad_ext_dppart != 0.0f)
 	{
-		bi::particleeffectnum (Str (G->ad_DPP_WRAITHEXPLODE));
+		bi::particleeffectnum (QS ("DPP_ITSWRAITHEXPLODE"));
 		bi::pointparticles (F (OFS_RETURN), E (G->self)->origin, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 	}
 	else
@@ -675,7 +676,7 @@ static void ad_wraith_death15_act (Ent)
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_REXP3), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_REXP3), 1.0f, qk::ATTN_NORM);
 	game::self ().set (&qfields::nextthink, qk::ad_LARGE_TIMER);
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	qc::ad_entity_hide (G->self);
@@ -717,17 +718,17 @@ void ad_monster_wraith ()
 	// Glowing halo effect
 	bi::precache_model (self->ad_weaponglow);
 	// Hitscan blood bolt
-	bi::precache_model (Str (G->ad_MODEL_PROJ_WTRAIL));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_WTRAIL));
 	// ball growing 8 frames
-	bi::precache_model (Str (G->ad_MODEL_PROJ_WBALL));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_WBALL));
 	// ball turned into egg
-	bi::precache_model (Str (G->ad_MODEL_PROJ_WEGG));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_WEGG));
 	// Gibs from Egg
-	bi::precache_model (Str (G->ad_MODEL_PROJ_WSHELL));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_WSHELL));
 	// Bone nails (fire/scorpion)
-	bi::precache_model (Str (G->ad_MODEL_PROJ_WBONE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_WBONE));
 	// Poison nails (spider)
-	bi::precache_model (Str (G->ad_MODEL_PROJ_WPOISON));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_WPOISON));
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
 	bi::precache_model (self->ad_gib3mdl);
@@ -744,7 +745,7 @@ void ad_monster_wraith ()
 	bi::precache_sound (QS ("wraith/attack1.wav"));
 	bi::precache_sound (QS ("drole/r_explode.wav"));
 	// Flames
-	bi::precache_model (Str (G->ad_SBURST_FLAME));
+	bi::precache_model (QS (qk::ad_SBURST_FLAME));
 	// Nail/Bones
 	bi::precache_sound (QS ("wraith/attack2.wav"));
 	// Minions

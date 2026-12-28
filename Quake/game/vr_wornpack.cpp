@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/items.h"
@@ -206,13 +207,13 @@ void VR_WP_Off (Ent pk, Str why)
 	// sound(pk, CHAN_AUTO, VR_WP_RIP_SOUND, min(1, max(0, vr_worn_backpack_volume)), ATTN_NORM);
 	qc::sound (pk,
 	           0.0f,
-	           Str (G->VR_WP_RIP_SOUND_),
+	           QS (qk::VR_WP_RIP_SOUND),
 	           qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_worn_backpack_volume.value)),
 	           qk::ATTN_NORM);
 	G->vr_wp_rips = G->vr_wp_rips + 1.0f;
 	G->vr_wp_rip_why = why;
 	// vr_wp_rip_sound = VR_WP_RIP_SOUND;
-	G->vr_wp_rip_sound = game::Str (G->VR_WP_RIP_SOUND_);
+	G->vr_wp_rip_sound = QS (qk::VR_WP_RIP_SOUND);
 	G->vr_wp_rip_pack = pk;
 	qc::VR_WP_Log (Str (QI (bi::sprintf (QS ("pack of %s torn off (%s)"), E (g_)->classname.bits (), why).bits ())));
 }
@@ -735,7 +736,7 @@ void VR_WP_Spawn (Ent e)
 	const Str model = qc::VR_WP_Model (E (e)->vr_ag_kind);
 	bi::precache_model (model);
 	// precache_sound(VR_WP_RIP_SOUND);
-	bi::precache_sound (Str (G->VR_WP_RIP_SOUND_));
+	bi::precache_sound (QS (qk::VR_WP_RIP_SOUND));
 	int pk = bi::spawn ().ofs ();
 	Ent (pk).set (&qfields::classname, QS ("vr_wornpack"));
 	Ent (pk).set (&qfields::netname, QS ("backpack"));

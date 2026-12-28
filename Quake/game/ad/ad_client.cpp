@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_client.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -917,7 +918,7 @@ void ad_PutClientInServer ()
 	{
 		self.set (&qfields::ad_cameratarget, E (ad_spot)->ad_cameratarget);
 	}
-	self.set (&qfields::ad_headmdl, game::Str (G->ad_MODEL_PLAYER_HEAD));
+	self.set (&qfields::ad_headmdl, QS (qk::ad_MODEL_PLAYER_HEAD));
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_WALK);
@@ -982,9 +983,9 @@ void ad_PutClientInServer ()
 	self.set (&qfields::v_angle, self->angles);
 	// turn this way immediately
 	self.set (&qfields::fixangle, 1.0f);
-	bi::setmodel (G->self, Str (G->ad_MODEL_PLAYER_EYES));
+	bi::setmodel (G->self, QS (qk::ad_MODEL_PLAYER_EYES));
 	G->ad_modelindex_eyes = self->modelindex;
-	bi::setmodel (G->self, Str (G->ad_MODEL_PLAYER));
+	bi::setmodel (G->self, QS (qk::ad_MODEL_PLAYER));
 	G->ad_modelindex_player = self->modelindex;
 	// -16 -16 -24, 16 16 32
 	self.set (&qfields::ad_bbmins, qk::ad_VEC_HULLSHORT_MIN);
@@ -1580,7 +1581,7 @@ void ad_PlayerJump (Ent self)
 			self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 			self.set (&qfields::ad_jumpboots_onground, 0.0f);
 			self.set (&qfields::ad_jumpboots_airlvl, self->ad_jumpboots_airmax);
-			qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTJUMPBOOTS3A), 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_BODY, QS (qk::ad_SOUND_ARTJUMPBOOTS3A), 1.0f, qk::ATTN_NORM);
 			QSETF (self, fld::velocity_z, 490568, self->velocity.z + G->ad_map_jumpheight);
 		}
 		else
@@ -1600,13 +1601,13 @@ void ad_PlayerJump (Ent self)
 				}
 				self.set (&qfields::ad_jumpboots_onground, 0.0f);
 				self.set (&qfields::ad_jumpboots_airlvl, self->ad_jumpboots_airlvl - 1.0f);
-				qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTJUMPBOOTS3B), 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_BODY, QS (qk::ad_SOUND_ARTJUMPBOOTS3B), 1.0f, qk::ATTN_NORM);
 				QSETF (self, fld::velocity_z, 490614, self->ad_jumpboots_height);
 			}
 			else if (self->ad_jumpboots_sound < G->time)
 			{
 				self.set (&qfields::ad_jumpboots_sound, G->time + 0.200000003f);
-				qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTJUMPBOOTS3C), 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_BODY, QS (qk::ad_SOUND_ARTJUMPBOOTS3C), 1.0f, qk::ATTN_NORM);
 			}
 		}
 		if (!(self->ad_jumpboots_forward > 0.0f))
@@ -1634,7 +1635,7 @@ void ad_PlayerJump (Ent self)
 		// don't stairwalk
 		self.set (&qfields::flags, self->flags - qk::FL_ONGROUND);
 		self.set (&qfields::button2, 0.0f);
-		qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_PLAYER_JUMP), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_BODY, QS (qk::ad_SOUND_PLAYER_JUMP), 1.0f, qk::ATTN_NORM);
 		bi::makevectors (self->v_angle);
 		self.set (&qfields::velocity, G->v_forward * G->ad_map_jumpheight);
 		return;
@@ -1652,7 +1653,7 @@ void ad_PlayerJump (Ent self)
 	// don't stairwalk
 	self.set (&qfields::flags, self->flags - qk::FL_ONGROUND);
 	self.set (&qfields::button2, 0.0f);
-	qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_PLAYER_JUMP), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_BODY, QS (qk::ad_SOUND_PLAYER_JUMP), 1.0f, qk::ATTN_NORM);
 	QSETF (self, fld::velocity_z, 490728, self->velocity.z + G->ad_map_jumpheight);
 }
 
@@ -2111,19 +2112,19 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 		}
 		if (QCPP_SEQ (E (ad_targ)->deathtype, QS ("loadingevil")))
 		{
-			ad_targ.set (&qfields::deathtype, G->ad_string_null);
+			ad_targ.set (&qfields::deathtype, game::Str {});
 			bi::bprint (QS (" is too EVIL to live again!\n"));
 			return;
 		}
 		if (QCPP_SEQ (E (ad_targ)->deathtype, QS ("falling")))
 		{
-			ad_targ.set (&qfields::deathtype, G->ad_string_null);
+			ad_targ.set (&qfields::deathtype, game::Str {});
 			bi::bprint (QS (" fell to his death\n"));
 			return;
 		}
 		if (E (ad_targ)->ad_touchedvoid != 0.0f)
 		{
-			ad_targ.set (&qfields::deathtype, G->ad_string_null);
+			ad_targ.set (&qfields::deathtype, game::Str {});
 			bi::bprint (QS (" touched the void\n"));
 			return;
 		}

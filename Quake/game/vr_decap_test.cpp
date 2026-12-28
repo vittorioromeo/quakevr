@@ -24,10 +24,8 @@ namespace
 namespace g
 {
 constexpr int QVR_DECAP_SHOTGUN_ = 619;
-constexpr int QVR_DECAP_SSG_ = 634;
 constexpr int QVR_DECAP_LIGHTNING_ = 635;
 constexpr int return_ = 1;
-constexpr int VR_DECAP_PLAYER_LENGTH_ = 720;
 constexpr int FALSE_ = 616;
 } // namespace g
 using game::Ent;
@@ -359,7 +357,7 @@ void VR_Decap_PopTest (float p0)
 				F (l_locked_4905) = F (l_w) == 1.0f;
 				if (I (l_locked_4905))
 				{
-					I (l_ternary_77515) = I (g::QVR_DECAP_SSG_);
+					I (l_ternary_77515) = QI (qk::QVR_DECAP_SSG);
 				}
 				else
 				{
@@ -412,7 +410,7 @@ void VR_Decap_PopTest (float p0)
 					I (g::parm0) = I (l_i);
 					I (l_locked_4905) = I (g::return_);
 					I (OFS_RETURN) = I (l_lengths + game::arrayIndex (F (OFS_PARM0), 12));
-					F (l_locked_4906) = F (l_return) * F (g::VR_DECAP_PLAYER_LENGTH_);
+					F (l_locked_4906) = F (l_return) * qk::VR_DECAP_PLAYER_LENGTH;
 					I (g::parm0) = I (l_how);
 					I (g::parm1) = I (l_locked_4906);
 					I (g::parm2) = I (l_share);
@@ -475,7 +473,7 @@ void VR_Decap_PopTest (float p0)
 	}
 	// float dist = vr_decap_poptest_dist * VR_DECAP_PLAYER_LENGTH;
 	F (g::return_) = qvr::vr_decap_poptest_dist.value;
-	F (l_dist) = F (l_return) * F (g::VR_DECAP_PLAYER_LENGTH_);
+	F (l_dist) = F (l_return) * qk::VR_DECAP_PLAYER_LENGTH;
 	QCPP_LOADV (l_locked_4919, I (g::self), fld::origin);
 	QCPP_VSUB (l_away, l_locked_4919, l_at);
 	F (l_away_z) = 0.0f;
@@ -709,7 +707,7 @@ void VR_Decap_PopTest (float p0)
 				}
 				else
 				{
-					I (l_ternary_77561) = I (g::QVR_DECAP_SSG_);
+					I (l_ternary_77561) = QI (qk::QVR_DECAP_SSG);
 				}
 				I (l_ternary_77560) = I (l_ternary_77561);
 			}
@@ -734,7 +732,7 @@ void VR_Decap_PopTest (float p0)
 			{
 				I (l_ternary_77564) = QS ("head").id ();
 			}
-			F (l_locked_4905) = F (l_range) / F (g::VR_DECAP_PLAYER_LENGTH_);
+			F (l_locked_4905) = F (l_range) / qk::VR_DECAP_PLAYER_LENGTH;
 			I (g::parm4) = QCPP_LOAD (I (l_m), fld::classname);
 			I (g::parm0) = PR_SetEngineString ("poptest: %g %s at the %s of %s from %.0f units (%.1f lengths): ");
 			I (g::parm1) = I (l_xTest);
@@ -776,7 +774,7 @@ void VR_Decap_PopTest (float p0)
 				F (l_locked_4905) = F (l_xTest) == 46.0f;
 				if (I (l_locked_4905))
 				{
-					I (l_ternary_77567) = I (g::QVR_DECAP_SSG_);
+					I (l_ternary_77567) = QI (qk::QVR_DECAP_SSG);
 				}
 				else
 				{
@@ -893,7 +891,7 @@ void VR_Decap_PopTest (float p0)
 				I (g::parm0) = I (l_wpn);
 				QCPP_CALL (231304, 1, game::entry<qc::VR_Decap_HowName>);
 				// m.classname, range, range / VR_DECAP_PLAYER_LENGTH));
-				F (l_locked_4905) = F (l_range) / F (g::VR_DECAP_PLAYER_LENGTH_);
+				F (l_locked_4905) = F (l_range) / qk::VR_DECAP_PLAYER_LENGTH;
 				I (g::parm3) = QCPP_LOAD (I (l_m), fld::classname);
 				I (g::parm0) = PR_SetEngineString ("poptest: %g %s at %s's head from %.0f units (%.1f lengths): ");
 				I (g::parm1) = I (l_xTest);

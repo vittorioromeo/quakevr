@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -324,7 +325,7 @@ Ent ad_mammoth_devmarker (Ent self)
 	int ad_targ = bi::spawn ().ofs ();
 	Ent (ad_targ).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	Ent (ad_targ).set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (Ent (ad_targ), Str (G->ad_MODEL_BROKEN));
+	bi::setmodel (Ent (ad_targ), QS (qk::ad_MODEL_BROKEN));
 	bi::setorigin (Ent (ad_targ), self->origin);
 	bi::setsize (Ent (ad_targ), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	return Ent (ad_targ);
@@ -416,7 +417,7 @@ void ad_mammoth_spritesmoke (glm::vec3 ad_smorg, glm::vec3 ad_smdir)
 	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
 	bi::setorigin (G->ad_newmis, ad_smorg);
-	bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_SMOKE));
+	bi::setmodel (G->ad_newmis, QS (qk::ad_SBURST_SMOKE));
 	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// Slightly transparent
 	G->ad_newmis.set (&qfields::alpha, 0.850000024f);
@@ -783,7 +784,7 @@ void ad_mammoth_laser (Ent self, glm::vec3 ad_offset, float ad_side)
 		return;
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_offset);
@@ -936,7 +937,7 @@ void ad_mammoth_coreattack (Ent self, glm::vec3 ad_offset)
 		return;
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_offset);
@@ -2297,11 +2298,11 @@ void ad_monster_mammoth (Ent self)
 	bi::precache_sound (QS ("mammoth/front_light1.wav"));
 	bi::precache_sound (QS ("mammoth/front_light2.wav"));
 	bi::precache_sound (QS ("mammoth/front_light3.wav"));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
-	bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
-	bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
-	bi::precache_sound (Str (G->ad_SOUND_LASER_RIC));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKET));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_LASER));
+	bi::precache_sound (QS (qk::ad_SOUND_LASER_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_LASER_HIT));
+	bi::precache_sound (QS (qk::ad_SOUND_LASER_RIC));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_ROCKET));
 	bi::precache_sound (QS ("mammoth/rocket_load.wav"));
 	bi::precache_sound (QS ("mammoth/rocket_fire.wav"));
 	bi::precache_sound (QS ("mammoth/rocket_hit.wav"));
@@ -2320,7 +2321,7 @@ void ad_monster_mammoth (Ent self)
 	bi::precache_sound (QS ("mammoth/explode_major.wav"));
 	bi::precache_sound (QS ("mammoth/elec_arch1.wav"));
 	bi::precache_sound (QS ("mammoth/elec_arch2.wav"));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_PLASMA));
 	bi::precache_sound (QS ("mammoth/shield_on.wav"));
 	bi::precache_sound (QS ("mammoth/shield_off.wav"));
 	self.set (&qfields::ad_sight_sound, QS ("mammoth/sight1.wav"));

@@ -250,7 +250,7 @@ void cu_key_touch ()
 	qc::sound (G->other, qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
 	qc::stuffcmd (G->other, QS ("bf\n"));
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	self.set (&qfields::model, G->cu_string_null);
+	self.set (&qfields::model, game::Str {});
 	G->cu_activator = G->other;
 	// fire all targets / killtargets
 	qc::cu_SUB_UseTargets ();
@@ -372,10 +372,10 @@ void cu_sigil_touch ()
 		return;
 	}
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	self.set (&qfields::model, G->cu_string_null);
+	self.set (&qfields::model, game::Str {});
 	G->serverflags = (float)((int)G->serverflags | (int)self->cu_jump_flag);
 	// so rune doors won't find it
-	self.set (&qfields::classname, G->cu_string_null);
+	self.set (&qfields::classname, game::Str {});
 	G->cu_activator = G->other;
 	// fire all targets / killtargets
 	qc::cu_SUB_UseTargets ();
@@ -455,7 +455,7 @@ void cu_item_sigil (Ent self)
 			QSETF (self, fld::cu_svflags, 791091, 16.0f);
 		}
 	}
-	if (QCPP_SEQ (self->message, G->cu_string_null))
+	if (QCPP_SEQ (self->message, game::Str {}))
 	{
 		self.set (&qfields::message, game::Str (cu_msg));
 	}

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
 #include "decls/ad_client.h"
@@ -25,11 +26,11 @@ void ad_PreCache_Flame ()
 {
 	QCPP_FN (ad_PreCache_Flame);
 	// 16 (wide) x  48 (high)
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FLAMETINY));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FLAMETINY));
 	// 24 (wide) x  64 (high)
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FLAMESML));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FLAMESML));
 	// 32 (wide) x  96 (high)
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FLAMEMED));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FLAMEMED));
 	bi::precache_sound (QS ("ambience/flames1.wav"));
 	bi::precache_sound (QS ("ambience/flames2.wav"));
 	bi::precache_sound (QS ("ambience/flames3.wav"));
@@ -91,10 +92,10 @@ void ad_HazardProjectile_Finished (Ent ad_targ)
 	}
 	if (E (ad_targ)->ad_part_exitsound != 0.0f)
 	{
-		qc::sound (ad_targ, qk::CHAN_WEAPON, Str (G->ad_SOUND_EMPTY), 1.0f, 1.0f);
-		qc::sound (ad_targ, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, 1.0f);
-		qc::sound (ad_targ, qk::CHAN_ITEM, Str (G->ad_SOUND_EMPTY), 1.0f, 1.0f);
-		qc::sound (ad_targ, qk::CHAN_BODY, Str (G->ad_SOUND_EMPTY), 1.0f, 1.0f);
+		qc::sound (ad_targ, qk::CHAN_WEAPON, QS (qk::ad_SOUND_EMPTY), 1.0f, 1.0f);
+		qc::sound (ad_targ, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), 1.0f, 1.0f);
+		qc::sound (ad_targ, qk::CHAN_ITEM, QS (qk::ad_SOUND_EMPTY), 1.0f, 1.0f);
+		qc::sound (ad_targ, qk::CHAN_BODY, QS (qk::ad_SOUND_EMPTY), 1.0f, 1.0f);
 	}
 	if (E (ad_targ)->ad_part_exitfade != 0.0f)
 	{
@@ -164,7 +165,7 @@ void ad_Animate_HazardProjectile (Ent self)
 			{
 				if (self->ad_part_style == qk::ad_PARTICLE_BURST_RED)
 				{
-					bi::particleeffectnum (Str (G->ad_DPP_FLAMES));
+					bi::particleeffectnum (QS (qk::ad_DPP_FLAMES));
 					bi::pointparticles (F (OFS_RETURN), self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 				}
 			}
@@ -402,12 +403,12 @@ void ad_Launch_Flame (Ent ad_targ,
 		G->ad_newmis.set (&qfields::ad_bbmaxs, glm::vec3 (6.0f, 6.0f, 24.0f));
 		if (ad_proj_color == qk::ad_FLAME_BLUE)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BFLAMESML));
+			bi::setmodel (G->ad_newmis, QS ("progs/s_flamesml.spr"));
 			// 24x64 BB=12x24
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_FLAMESML));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_FLAMESML));
 		}
 	}
 	else if (ad_proj_size == qk::ad_FLAME_MED)
@@ -416,12 +417,12 @@ void ad_Launch_Flame (Ent ad_targ,
 		G->ad_newmis.set (&qfields::ad_bbmaxs, glm::vec3 (8.0f, 8.0f, 32.0f));
 		if (ad_proj_color == qk::ad_FLAME_BLUE)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BFLAMEMED));
+			bi::setmodel (G->ad_newmis, QS ("progs/s_flamemed.spr"));
 			// 32x96 BB=16x32
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_FLAMEMED));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_FLAMEMED));
 		}
 	}
 	else
@@ -430,12 +431,12 @@ void ad_Launch_Flame (Ent ad_targ,
 		G->ad_newmis.set (&qfields::ad_bbmaxs, glm::vec3 (4.0f, 4.0f, 16.0f));
 		if (ad_proj_color == qk::ad_FLAME_BLUE)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BFLAMETINY));
+			bi::setmodel (G->ad_newmis, QS ("progs/s_flametiny.spr"));
 			// 16x48 BB=8x16
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_FLAMETINY));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_FLAMETINY));
 		}
 	}
 	bi::setsize (G->ad_newmis, E (G->ad_newmis)->ad_bbmins, E (G->ad_newmis)->ad_bbmaxs);
@@ -623,7 +624,7 @@ void ad_Launch_Trail (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pro
 	}
 	if (QCPP_SEQ (ad_proj_sfx, QS ("")))
 	{
-		self->ad_proj_trcont.set (&qfields::noise, game::Str (G->ad_SOUND_REXP3));
+		self->ad_proj_trcont.set (&qfields::noise, QS (qk::ad_SOUND_REXP3));
 	}
 	else
 	{
@@ -744,7 +745,7 @@ void ad_Launch_Hazard (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 a
 	// Move to start point
 	bi::setorigin (G->ad_newmis, E (G->ad_newmis)->origin);
 	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-	G->ad_newmis.set (&qfields::ad_part_soundtouch, game::Str (G->ad_GIB_SOUND_ACID));
+	G->ad_newmis.set (&qfields::ad_part_soundtouch, QS (qk::ad_GIB_SOUND_ACID));
 	qc::ad_Default_ParticleTrail (G->ad_newmis);
 	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_Custom_ParticleTrail));
 	G->ad_newmis.set (&qfields::nextthink, G->time + 0.100000001f);

@@ -640,10 +640,9 @@ void VR_Embed_TakeHand (Ent e, Ent xPlayer, float xHand)
 	}
 	qc::VR_Embed_SetG0 (e, xPlayer, xHand);
 	float st = qk::VR_EMBED_ST_RELEASE;
-	if ((!(((!(!((float)((int)E (xPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING)))) * (xHand != qk::cVR_OffHand)) +
-	       ((!(!(float)((int)E (xPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * (xHand == qk::cVR_OffHand))) ||
-	     (bi::clientpref (xPlayer, qvr::vr_weapon_grip_mode) == 1.0f)) ||
-	    G->vr_grip_sticky_test)
+	if (!(((!(!((float)((int)E (xPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING)))) * (xHand != qk::cVR_OffHand)) +
+	      ((!(!(float)((int)E (xPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * (xHand == qk::cVR_OffHand))) ||
+	    (bi::clientpref (xPlayer, qvr::vr_weapon_grip_mode) == 1.0f))
 	{
 		st = 0.0f;
 	}
@@ -2337,7 +2336,7 @@ Str VR_Embed_StabWhy (Ent b, glm::vec3 xAt, glm::vec3 xDir, float xSpeed, float 
 	{
 		return bi::sprintf (QS ("not by its tip: %.0f, most %.0f%% of the blade"), tip * 100.0f, qvr::vr_embed_stab_tip.value);
 	}
-	return G->string_null;
+	return game::Str {};
 }
 
 // vr_embedhold.qc:1638
@@ -2405,14 +2404,14 @@ void VR_Embed_Blow (Ent self, float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec
 	float len = qbi::vlen (line);
 	glm::vec3 axis = len > 0.00999999978f ? line * (1.0f / len) : glm::vec3 (0.0f, 0.0f, 0.0f);
 	float along = qdot (qbi::normalize (xDir), axis);
-	int why = G->string_null.id ();
+	int why = game::Str {}.id ();
 	if ((how == qk::AXESTICK_POINT) && qc::DW_LanceHeld (self, xHand))
 	{
 		float lanceSpeed = qvr::vr_dw_lance_embed_speed.value;
 		why = qc::VR_Embed_StabWhy (b, xAt, xDir, xSpeed, lanceSpeed > 0.0f ? lanceSpeed : qvr::vr_embed_stab_speed.value, xKind)
 		          .id ();
 		float lanceTip = xKind >= 0.0f ? 1.0f - E (b)->mh_c_f : 1.0f;
-		t12 = QCPP_SEQ (why, G->string_null);
+		t12 = QCPP_SEQ (why, game::Str {});
 		if (QI (t12))
 		{
 			t14 = qvr::vr_dw_lance_embed_tip.value * 0.00999999978f;
@@ -2450,12 +2449,12 @@ void VR_Embed_Blow (Ent self, float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec
 		                         xSpeed,
 		                         along,
 		                         E (b)->mh_c_f,
-		                         QCPP_SEQ (why, G->string_null) ? QS ("may stay in").id () : why));
+		                         QCPP_SEQ (why, game::Str {}) ? QS ("may stay in").id () : why));
 	}
 	if (qvr::vr_debug_embed.value != 0.0f)
 	{
 		// embedsay(why == string_null ? sprintf("blow at %s may stay in: %.1f m/s (your body %.1f), along %.2f, point %.2f", m.classname, xSpeed, b.mh_bodyspeed, along, b
-		if (QCPP_SEQ (why, G->string_null))
+		if (QCPP_SEQ (why, game::Str {}))
 		{
 			t12 = bi::sprintf (QS ("blow at %s may stay in: %.1f m/s (your body %.1f), along %.2f, point %.2f"),
 			                   E (m)->classname.bits (),
@@ -2476,7 +2475,7 @@ void VR_Embed_Blow (Ent self, float xHand, Ent b, Ent m, glm::vec3 xAt, glm::vec
 		}
 		bi::embedsay (Str (ternary_77531));
 	}
-	if (QI (QCPP_SNE (why, G->string_null)))
+	if (QI (QCPP_SNE (why, game::Str {})))
 	{
 		return;
 	}
@@ -2499,12 +2498,12 @@ float VR_Embed_Try (float xHand, Ent m, float xModel, glm::vec3 xAt, glm::vec3 x
 	float t1 = (t0 != 0.0f) || (E (m)->modelindex != xModel);
 	// sysauditB: a blade carried in the hand (the loose bayonet) goes in itself (bladeProp)
 	const Ent carried = bladeProp (self, xHand);
-	if (((t0 || t1) || QCPP_SEQ (E (m)->model, G->string_null)) ||
+	if (((t0 || t1) || QCPP_SEQ (E (m)->model, game::Str {})) ||
 	    (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == 0.0f &&
 	     carried == G->world))
 	{
 		qc::VR_Embed_Say (Str (QI (bi::sprintf (QS ("NOT STUCK: %s"),
-		                                        !(t0 || t1 || QCPP_SEQ (E (m)->model, G->string_null))
+		                                        !(t0 || t1 || QCPP_SEQ (E (m)->model, game::Str {}))
 		                                            ? QS ("the hand holds nothing now").id ()
 		                                            : QS ("the blow gibbed it or took its model").id ())
 		                               .bits ())));

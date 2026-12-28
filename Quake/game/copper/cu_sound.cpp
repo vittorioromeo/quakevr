@@ -52,25 +52,25 @@ void cu_sound_setup (Ent self, float cu_vol)
 	}
 	self.set (&qfields::cu_width, 0.0f);
 	qc::cu_precache_sound_safe (self->noise);
-	if (QCPP_SEQ (self->noise1, G->cu_string_null))
+	if (QCPP_SEQ (self->noise1, game::Str {}))
 	{
 		return;
 	}
 	qc::cu_precache_sound_safe (self->noise1);
 	self.set (&qfields::cu_width, self->cu_width + 1.0f);
-	if (QCPP_SEQ (self->noise2, G->cu_string_null))
+	if (QCPP_SEQ (self->noise2, game::Str {}))
 	{
 		return;
 	}
 	qc::cu_precache_sound_safe (self->noise2);
 	self.set (&qfields::cu_width, self->cu_width + 1.0f);
-	if (QCPP_SEQ (self->noise3, G->cu_string_null))
+	if (QCPP_SEQ (self->noise3, game::Str {}))
 	{
 		return;
 	}
 	qc::cu_precache_sound_safe (self->noise3);
 	self.set (&qfields::cu_width, self->cu_width + 1.0f);
-	if (QCPP_SEQ (self->noise4, G->cu_string_null))
+	if (QCPP_SEQ (self->noise4, game::Str {}))
 	{
 		return;
 	}
@@ -118,7 +118,7 @@ void cu_ambient_sound (Ent self)
 	{
 		return;
 	}
-	if (QCPP_SEQ (self->noise, G->cu_string_null))
+	if (QCPP_SEQ (self->noise, game::Str {}))
 	{
 		return;
 	}
@@ -392,7 +392,7 @@ void cu_target_sound_find (Ent self)
 		self.set (&qfields::cu_buddy, G->cu_activator);
 		return;
 	}
-	if (QI (QCPP_SNE (self->target, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->target, game::Str {})))
 	{
 		bi::find (G->world, fld::targetname, self->target);
 		self.set (&qfields::cu_buddy, Ent (I (OFS_RETURN)));

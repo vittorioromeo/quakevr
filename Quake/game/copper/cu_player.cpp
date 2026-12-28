@@ -259,7 +259,7 @@ void cu_PainSound (Ent self)
 		return;
 	}
 	float cu_rs = qbi::rint ((qbi::random () * 5.0f) + 1.0f);
-	self.set (&qfields::noise, G->cu_string_null);
+	self.set (&qfields::noise, game::Str {});
 	switch (qcpp_case (cu_rs))
 	{
 		case 1:
@@ -447,7 +447,7 @@ void cu_PlayerDie (Ent self)
 	{
 		qc::cu_TransferKeys (self);
 	}
-	self.set (&qfields::weaponmodel, G->cu_string_null);
+	self.set (&qfields::weaponmodel, game::Str {});
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));

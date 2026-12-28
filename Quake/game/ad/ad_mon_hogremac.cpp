@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_hogremac.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -235,7 +236,7 @@ void ad_hogremac_sound (Ent self, float ad_soundtype)
 	}
 	if (ad_soundtype == 3.0f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_WOOD), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_WOOD), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (ad_soundtype == 4.0f)
@@ -271,7 +272,7 @@ void ad_monster_hogremac ()
 	self.set (&qfields::ad_gib4mdl, QS ("progs/w_ogregl.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADE));
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
 	bi::precache_model (self->ad_gib3mdl);
@@ -300,7 +301,7 @@ void ad_monster_hogremac ()
 	bi::precache_sound (QS ("ogre/ham_swipe.wav"));
 	// mace hit ground
 	bi::precache_sound (QS ("ogre/ham_hit.wav"));
-	self.set (&qfields::ad_meleehitsound, game::Str (G->ad_GIB_SOUND_HEAVY));
+	self.set (&qfields::ad_meleehitsound, QS (qk::ad_GIB_SOUND_HEAVY));
 	// mace hit
 	bi::precache_sound (self->ad_meleehitsound);
 	self.set (&qfields::ad_sight_sound, QS ("ogre/ogwake.wav"));
@@ -328,7 +329,7 @@ void ad_monster_hogremac ()
 		qc::ad_precache_poisongibs ();
 		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADEGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADEGRN));
 	}
 	self.set (&qfields::ad_gibhealth, -80.0f);
 	self.set (&qfields::ad_gibbed, 0.0f);

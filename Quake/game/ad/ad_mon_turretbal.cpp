@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_turretbal.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -474,11 +475,11 @@ void ad_turretb_laser (Ent self, glm::vec3 ad_att_offset)
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_TURRETBPROJ + (G->ad_skill * qk::ad_SPEED_TURRETBPROJSKILL));
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_TURRETB_PLASMA) != 0.0f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_PLASMA_FIRE), 1.0f, qk::ATTN_NORM);
 		qc::ad_launch_plasma (self, ad_org, ad_vec, qk::ad_CT_MONTURRETB, self->ad_attack_speed);
 		return;
 	}
-	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
 	qc::ad_launch_projectile (self, ad_org, ad_vec, qk::ad_CT_PROJ_LASER, self->ad_attack_speed);
 }
 
@@ -697,13 +698,13 @@ void ad_monster_turretbal ()
 	bi::precache_sound (QS ("turretb/attack1.wav"));
 	bi::precache_sound (QS ("turretb/spin_down.wav"));
 	// Copy of enforcer laser
-	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
-	bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
-	bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_LASER));
+	bi::precache_sound (QS (qk::ad_SOUND_LASER_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_LASER_HIT));
 	// Blue version of laser
-	bi::precache_model (Str (G->ad_MODEL_PROJ_LASERBLUE));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_LASERBLUE));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_HIT));
 	self.set (&qfields::ad_pain_sound, QS ("turretb/pain1.wav"));
 	bi::precache_sound (self->ad_pain_sound);
 	self.set (&qfields::ad_death_sound, QS ("turretb/explode_major.wav"));

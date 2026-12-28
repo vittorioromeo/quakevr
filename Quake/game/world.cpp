@@ -1,6 +1,7 @@
 // world.cpp -- the game code of QuakeC's world.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_texts.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -303,7 +304,7 @@ void worldspawn ()
 	// and pulled out of it
 	bi::precache_sound (QS ("vr/blade_flesh_out.wav"));
 	// precache_sound(QVR_SOUND_AXHIT_VOICE);      // ... a player hit by one, his grunt (his voice: vr_voice)
-	bi::precache_sound (Str (G->QVR_SOUND_AXHIT_VOICE_));
+	bi::precache_sound (QS (qk::QVR_SOUND_AXHIT_VOICE));
 	// ax hit world
 	bi::precache_sound (QS ("player/axhit2.wav"));
 	// player jumping into water

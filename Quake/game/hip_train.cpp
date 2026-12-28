@@ -84,7 +84,7 @@ void HIP_train_next ()
 		self.set (&qfields::message, E (self->goalentity)->message);
 		qc::SUB_UseTargets ();
 		self.set (&qfields::target, game::Str (t0));
-		self.set (&qfields::message, G->string_null);
+		self.set (&qfields::message, game::Str {});
 	}
 	self.set (&qfields::goalentity, Ent (targ));
 	if (current == -1.0f)

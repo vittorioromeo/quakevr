@@ -201,10 +201,10 @@ void VR_ADMelee_Drop (Ent self)
 	{
 		if (qc::VR_ADMelee_PhantomDrop (self) != 0.0f)
 		{
-			self.set (&qfields::ad_gib3mdl, G->ad_string_null);
-			self.set (&qfields::ad_gib2mdl, G->ad_string_null);
-			self.set (&qfields::ad_gib1mdl, G->ad_string_null);
-			bi::setmodel (self, G->ad_string_null);
+			self.set (&qfields::ad_gib3mdl, game::Str {});
+			self.set (&qfields::ad_gib2mdl, game::Str {});
+			self.set (&qfields::ad_gib1mdl, game::Str {});
+			bi::setmodel (self, game::Str {});
 		}
 		return;
 	}
@@ -216,11 +216,11 @@ void VR_ADMelee_Drop (Ent self)
 		if (self->ad_classtype == qk::ad_CT_MONDLORD)
 		{
 			// (the death lord's sword is its second gib, its head the first)
-			self.set (&qfields::ad_gib2mdl, G->ad_string_null);
+			self.set (&qfields::ad_gib2mdl, game::Str {});
 		}
 		else
 		{
-			self.set (&qfields::ad_gib1mdl, G->ad_string_null);
+			self.set (&qfields::ad_gib1mdl, game::Str {});
 		}
 		bi::dprint (bi::sprintf (QS ("admelee: %s drops a %s\n"),
 		                         self->classname.bits (),
@@ -234,12 +234,12 @@ void VR_ADMelee_Drop (Ent self)
 	}
 	qc::VR_ADMelee_DropOne (self, kind, 1.0f);
 	// (it fell as ours: AD's gibs throw no second one)
-	self.set (&qfields::ad_gib1mdl, G->ad_string_null);
+	self.set (&qfields::ad_gib1mdl, game::Str {});
 	if (kind == qk::VR_ADMELEE_FURY)
 	{
 		// (its left hand's)
 		qc::VR_ADMelee_DropOne (self, kind, -1.0f);
-		self.set (&qfields::ad_gib2mdl, G->ad_string_null);
+		self.set (&qfields::ad_gib2mdl, game::Str {});
 	}
 	float t1 = qc::VR_ADMelee_Name (kind).bits ();
 	bi::dprint (bi::sprintf (QS ("admelee: %s drops its %s%s\n"),
@@ -259,7 +259,7 @@ void VR_Flail_Rattle (Ent p, float, float xSpeed)
 	G->vr_flail_rattles = G->vr_flail_rattles + 1.0f;
 	// sound(p, CHAN_AUTO, VR_FLAIL_RATTLE, min(1, vr_flail_rattle * (0.25 + xSpeed / 25)), ATTN_NORM);
 	float t91 = qbi::min_ (1.0f, qvr::vr_flail_rattle.value * (0.25f + (xSpeed / 25.0f)));
-	qc::sound (p, qk::CHAN_AUTO, Str (G->VR_FLAIL_RATTLE_), t91, qk::ATTN_NORM);
+	qc::sound (p, qk::CHAN_AUTO, QS ("gibs/gibchain.wav"), t91, qk::ATTN_NORM);
 }
 
 // vr_ad_melee.qc:202
@@ -489,7 +489,7 @@ void VR_FlailHead_Attach (Ent xGun, Ent xFrom)
 	Ent (h).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	Ent (h).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// setmodel(h, VR_FLAILHEAD_MODEL);
-	bi::setmodel (Ent (h), Str (G->VR_FLAILHEAD_MODEL_));
+	bi::setmodel (Ent (h), QS ("progs/w_blueflail.mdl#flailhead"));
 	glm::vec3 v0 = bi::modelbounds (Ent (h), 0.0f);
 	bi::setsize (Ent (h), v0, bi::modelbounds (Ent (h), 1.0f));
 	Ent (h).set (&qfields::owner, xGun);
@@ -935,17 +935,17 @@ void VR_ADMelee_Think ()
 		t1 = F (OFS_RETURN);
 		if (G->vr_admelee_class == qk::ad_CT_MONDLORD)
 		{
-			ternary_77507 = QI (QCPP_SEQ (E (m)->ad_gib2mdl, G->ad_string_null));
+			ternary_77507 = QI (QCPP_SEQ (E (m)->ad_gib2mdl, game::Str {}));
 		}
 		else
 		{
-			t0 = QCPP_SEQ (E (m)->ad_gib1mdl, G->ad_string_null);
+			t0 = QCPP_SEQ (E (m)->ad_gib1mdl, game::Str {});
 			if (QI (t0))
 			{
 				t2 = want == 1.0f;
 				if (!QI (t2))
 				{
-					t3 = QI (QCPP_SEQ (E (m)->ad_gib2mdl, G->ad_string_null));
+					t3 = QI (QCPP_SEQ (E (m)->ad_gib2mdl, game::Str {}));
 				}
 				t2 = t2 || QF (t3);
 			}

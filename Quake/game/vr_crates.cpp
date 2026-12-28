@@ -982,7 +982,7 @@ void VR_CratePiece_Gone (Ent xPiece)
 	xPiece.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	xPiece.set (&qfields::vr_spin, glm::vec3 (0.0f, 0.0f, 0.0f));
 	xPiece.set (&qfields::vr_rigid, 0.0f);
-	xPiece.set (&qfields::model, G->string_null);
+	xPiece.set (&qfields::model, game::Str {});
 	xPiece.set (&qfields::modelindex, 0.0f);
 	bi::setorigin (xPiece, E (xPiece)->origin);
 	xPiece.set (&qfields::think, game::Fn (fnum::SUB_Remove));
@@ -1442,7 +1442,7 @@ void VR_Crate_Break ()
 	Ent (crate).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	Ent (crate).set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	Ent (crate).set (&qfields::vr_spin, glm::vec3 (0.0f, 0.0f, 0.0f));
-	Ent (crate).set (&qfields::model, G->string_null);
+	Ent (crate).set (&qfields::model, game::Str {});
 	Ent (crate).set (&qfields::modelindex, 0.0f);
 	bi::setorigin (Ent (crate), E (crate)->origin);
 	qc::VR_Crate_Pieces (Ent (crate), mid, dir);

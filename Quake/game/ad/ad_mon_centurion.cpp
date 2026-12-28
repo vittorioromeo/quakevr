@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "projectile_speeds.h"
 #include "decls/ad_mon_centurion.h"
 #include "decls/ad.h"
@@ -59,7 +60,7 @@ void ad_cent_fire (Ent self)
 		return;
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_PLASMA_FIRE), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
@@ -143,7 +144,7 @@ void ad_cent_crash (Ent self)
 		}
 		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
-			qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_WOOD), 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_WOOD), 1.0f, qk::ATTN_NORM);
 			self.set (&qfields::state, 0.0f);
 		}
 	}
@@ -182,7 +183,7 @@ void ad_cent_die ()
 {
 	QCPP_FN (ad_cent_die);
 	qc::ad_monster_death_precheck ();
-	qc::sound (G->self, qk::CHAN_ITEM, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_IDLE);
+	qc::sound (G->self, qk::CHAN_ITEM, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_IDLE);
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		game::self ().set (&qfields::state, 1.0f);
@@ -191,7 +192,7 @@ void ad_cent_die ()
 		QSETF (G->self, fld::velocity_y, 551577, -200.0f + (400.0f * qbi::random ()));
 		QSETF (G->self, fld::velocity_z, 551582, 100.0f + (100.0f * qbi::random ()));
 		game::self ().set (&qfields::flags, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
-		qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, E (G->self)->origin, Str (G->ad_SOUND_REXP3));
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, E (G->self)->origin, QS (qk::ad_SOUND_REXP3));
 		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_cent_die1));
@@ -214,7 +215,7 @@ void ad_monster_centurion ()
 	self.set (&qfields::ad_headmdl, QS ("progs/h_centurion.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_PLASMA));
 	bi::precache_sound (QS ("enforcer/death1.wav"));
 	self.set (&qfields::ad_pain_sound, QS ("enforcer/pain1.wav"));
 	self.set (&qfields::ad_pain_sound2, QS ("enforcer/pain2.wav"));
@@ -228,17 +229,17 @@ void ad_monster_centurion ()
 	bi::precache_sound (QS ("enforcer/sight3.wav"));
 	bi::precache_sound (QS ("enforcer/sight4.wav"));
 	bi::precache_sound (QS ("enforcer/elim_pg_load.wav"));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_HIT));
 	bi::precache_sound (QS ("enforcer/cent_hover.wav"));
-	bi::precache_sound (Str (G->ad_GIB_SOUND_WOOD));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_WOOD));
 	if (self->ad_poisonous != 0.0f)
 	{
 		// precache gibs
 		qc::ad_precache_poisongibs ();
 		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMAGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_PLASMAGRN));
 	}
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);

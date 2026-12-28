@@ -263,17 +263,17 @@ void cu_target_meat_fireworks (Ent self)
 	{
 		self.set (&qfields::mangle, qbi::normalize (self->mangle));
 	}
-	if (QI (QCPP_SNE (self->model, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->model, game::Str {})))
 	{
 		bi::precache_model (self->model);
 		self.set (&qfields::cu_cnt, 1.0f);
-		if (!QI (QCPP_SNE (self->wad, G->cu_string_null)))
+		if (!QI (QCPP_SNE (self->wad, game::Str {})))
 		{
 			return;
 		}
 		bi::precache_model (self->wad);
 		self.set (&qfields::cu_cnt, 2.0f);
-		if (!QI (QCPP_SNE (self->map, G->cu_string_null)))
+		if (!QI (QCPP_SNE (self->map, game::Str {})))
 		{
 			return;
 		}

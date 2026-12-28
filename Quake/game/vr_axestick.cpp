@@ -441,7 +441,7 @@ void VR_AxeStick_Think ()
 	if (!QI (t0))
 	{
 		t1 = (h != G->world.ofs ()) &&
-		     (E (h)->modelindex != E (G->self)->vr_stick_model || QCPP_SEQ (E (h)->model, G->string_null));
+		     (E (h)->modelindex != E (G->self)->vr_stick_model || QCPP_SEQ (E (h)->model, game::Str {}));
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))

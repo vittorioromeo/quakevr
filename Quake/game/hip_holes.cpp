@@ -50,8 +50,8 @@ void InitBulletHoles ()
 {
 	QCPP_FN (InitBulletHoles);
 	bi::precache_model (QS ("progs/s_bullet.spr"));
-	G->bulletholes = G->nullentity;
-	G->lastbullet = G->nullentity;
+	G->bulletholes = game::Ent {};
+	G->lastbullet = game::Ent {};
 	G->numbulletholes = 0.0f;
 	G->lastbulletholeroll = 0.0f;
 }
@@ -60,7 +60,7 @@ void InitBulletHoles ()
 void remove_bullethole ()
 {
 	QCPP_FN (remove_bullethole);
-	if (G->bulletholes == G->nullentity)
+	if (G->bulletholes == game::Ent {})
 	{
 		bi::objerror (QS ("remove_bullethole: bulletholes == nullentity! "));
 	}
@@ -73,7 +73,7 @@ void remove_bullethole ()
 	bi::remove (Ent (ent));
 	if (G->lastbullet.ofs () == ent)
 	{
-		G->lastbullet = G->nullentity;
+		G->lastbullet = game::Ent {};
 	}
 	G->numbulletholes = G->numbulletholes - 1.0f;
 }
@@ -108,7 +108,7 @@ void placebullethole (Ent self, glm::vec3 pos)
 	{
 		qc::remove_bullethole ();
 	}
-	if (G->lastbullet != G->nullentity)
+	if (G->lastbullet != game::Ent {})
 	{
 		G->lastbullet.set (&qfields::lastvictim, Ent (new_));
 	}
@@ -116,7 +116,7 @@ void placebullethole (Ent self, glm::vec3 pos)
 	{
 		G->bulletholes = Ent (new_);
 	}
-	Ent (new_).set (&qfields::lastvictim, G->nullentity);
+	Ent (new_).set (&qfields::lastvictim, game::Ent {});
 	G->lastbullet = Ent (new_);
 }
 } // namespace qc

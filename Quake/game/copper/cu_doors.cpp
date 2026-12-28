@@ -137,7 +137,7 @@ void cu_door_fire ()
 	if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::DOOR_TOGGLE)))
 	{
 		// no more message
-		game::self ().set (&qfields::message, G->cu_string_null);
+		game::self ().set (&qfields::message, game::Str {});
 	}
 	else
 	{
@@ -197,9 +197,9 @@ void cu_door_use ()
 	if (!QI ((float)((int)self->spawnflags & (int)qk::DOOR_TOGGLE)))
 	{
 		// door message are for touch only
-		self.set (&qfields::message, G->cu_string_null);
-		self->owner.set (&qfields::message, G->cu_string_null);
-		self->enemy.set (&qfields::message, G->cu_string_null);
+		self.set (&qfields::message, game::Str {});
+		self->owner.set (&qfields::message, game::Str {});
+		self->enemy.set (&qfields::message, game::Str {});
 	}
 	// wil be reset upon return
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
@@ -271,7 +271,7 @@ void cu_door_touch ()
 		return;
 	}
 	QSETF (G->self, fld::cu_attack_finished, 800232, G->time + 1.0f);
-	if (QCPP_SNE (E (G->self)->message, G->cu_string_null) && (E (G->self)->state == qk::STATE_BOTTOM) && !E (G->self)->items)
+	if (QCPP_SNE (E (G->self)->message, game::Str {}) && (E (G->self)->state == qk::STATE_BOTTOM) && !E (G->self)->items)
 	{
 		qc::centerprint (G->other, game::Str (QI (E (G->self)->message.bits ())));
 		qc::sound (G->other, qk::CHAN_VOICE, game::Str (QI (E (G->self)->noise3.bits ())), 1.0f, qk::ATTN_NORM);
@@ -416,7 +416,7 @@ void cu_door_unlock_do (Ent cu_d)
 float cu_door_getslocked (Ent cu_d)
 {
 	QCPP_FN (cu_door_getslocked);
-	if (QCPP_SEQ (E (cu_d)->targetname, G->cu_string_null))
+	if (QCPP_SEQ (E (cu_d)->targetname, game::Str {}))
 	{
 		return 0.0f;
 	}
@@ -529,7 +529,7 @@ void cu_door_finalize (glm::vec3 cu_cmins, glm::vec3 cu_cmaxs)
 	{
 		return;
 	}
-	if (QI (QCPP_SNE (self->targetname, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->targetname, game::Str {})))
 	{
 		t0 = !qc::cu_door_getslocked (G->self);
 		if (!QI (t0))
@@ -567,7 +567,7 @@ float cu_door_can_link (Ent cu_door, Ent cu_master)
 	{
 		return 0.0f;
 	}
-	if (QCPP_SNE (E (cu_door)->targetname, G->cu_string_null) && QCPP_SNE (E (cu_master)->targetname, G->cu_string_null) &&
+	if (QCPP_SNE (E (cu_door)->targetname, game::Str {}) && QCPP_SNE (E (cu_master)->targetname, game::Str {}) &&
 	    QCPP_SNE (E (cu_master)->targetname, E (cu_door)->targetname))
 	{
 		// part of different systems, might only touch coincidentally
@@ -612,10 +612,10 @@ void cu_door_link ()
 		t0 = QI (G->self.ofs () != cu_masterdoor);
 		if (t0)
 		{
-			t0 = QI (QCPP_SNE (E (G->self)->targetname, G->cu_string_null));
+			t0 = QI (QCPP_SNE (E (G->self)->targetname, game::Str {}));
 			if (t0)
 			{
-				t7 = QI (QCPP_SEQ (E (cu_masterdoor)->targetname, G->cu_string_null));
+				t7 = QI (QCPP_SEQ (E (cu_masterdoor)->targetname, game::Str {}));
 			}
 			t0 = QI (QF (t0) && QF (t7));
 			if (!t0)
@@ -626,7 +626,7 @@ void cu_door_link ()
 			{
 				t7 = QCPP_ADDRESS (cu_masterdoor, fld::targetname, 800650);
 				QCPP_STOREP (t7, E (G->self)->targetname);
-				game::self ().set (&qfields::targetname, G->cu_string_null);
+				game::self ().set (&qfields::targetname, game::Str {});
 			}
 			// keylocked
 			if (E (G->self)->items != 0.0f)
@@ -648,15 +648,15 @@ void cu_door_link ()
 				QCPP_STOREP (t7, QI (E (G->self)->health));
 			}
 			qc::cu_SUB_MergeTargets (game::self (), Ent (cu_masterdoor));
-			game::self ().set (&qfields::target, G->cu_string_null);
-			game::self ().set (&qfields::cu_target2, G->cu_string_null);
-			game::self ().set (&qfields::cu_target3, G->cu_string_null);
-			game::self ().set (&qfields::cu_target4, G->cu_string_null);
-			game::self ().set (&qfields::killtarget, G->cu_string_null);
-			t0 = QI (QCPP_SNE (E (G->self)->message, G->cu_string_null));
+			game::self ().set (&qfields::target, game::Str {});
+			game::self ().set (&qfields::cu_target2, game::Str {});
+			game::self ().set (&qfields::cu_target3, game::Str {});
+			game::self ().set (&qfields::cu_target4, game::Str {});
+			game::self ().set (&qfields::killtarget, game::Str {});
+			t0 = QI (QCPP_SNE (E (G->self)->message, game::Str {}));
 			if (t0)
 			{
-				t7 = QI (QCPP_SEQ (E (cu_masterdoor)->message, G->cu_string_null));
+				t7 = QI (QCPP_SEQ (E (cu_masterdoor)->message, game::Str {}));
 			}
 			t0 = QI (QF (t0) && QF (t7));
 			if (t0)
@@ -705,7 +705,7 @@ void cu_door_key_init (Ent self)
 {
 	QCPP_FN (cu_door_key_init);
 	int cu_t;
-	if (QCPP_SEQ (self->message, G->cu_string_null))
+	if (QCPP_SEQ (self->message, game::Str {}))
 	{
 		if ((float)((int)self->items & (int)qk::IT_KEY1) != 0.0f)
 		{
@@ -759,7 +759,7 @@ void cu_door_key_init (Ent self)
 void cu_door_set_sound (Ent self, int cu_nois, game::Str cu_path)
 {
 	QCPP_FN (cu_door_set_sound);
-	if (QCPP_SEQ (QCPP_LOAD (self, cu_nois), G->cu_string_null))
+	if (QCPP_SEQ (QCPP_LOAD (self, cu_nois), game::Str {}))
 	{
 		QSETI (self, cu_nois, 800827, cu_path);
 	}
@@ -976,7 +976,7 @@ void cu_secretdoor_use ()
 		return;
 	}
 	// no more message
-	self.set (&qfields::message, G->cu_string_null);
+	self.set (&qfields::message, game::Str {});
 	// fire all targets / killtargets
 	qc::cu_SUB_UseTargetsSilent ();
 	if (!QI ((float)((int)self->spawnflags & (int)qk::SECRET_NO_SHOOT)))
@@ -1075,13 +1075,13 @@ void cu_secretdoor_move0 (Ent self)
 {
 	QCPP_FN (cu_secretdoor_move0);
 	self.set (&qfields::state, qk::STATE_UP);
-	if (QI (QCPP_SNE (self->noise1, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise1, game::Str {})))
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	}
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	qc::cu_SUB_CalcMove (self, self->dest1, self->speed, game::Fn (fnum::cu_secretdoor_move1));
-	if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise2, game::Str {})))
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 	}
@@ -1093,7 +1093,7 @@ void cu_secretdoor_move1 (Ent self)
 	QCPP_FN (cu_secretdoor_move1);
 	self.set (&qfields::nextthink, self->ltime + 1.0f);
 	self.set (&qfields::think, game::Fn (fnum::cu_secretdoor_move2));
-	if (QI (QCPP_SNE (self->noise3, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise3, game::Str {})))
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 	}
@@ -1103,7 +1103,7 @@ void cu_secretdoor_move1 (Ent self)
 void cu_secretdoor_move2 (Ent self)
 {
 	QCPP_FN (cu_secretdoor_move2);
-	if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise2, game::Str {})))
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 	}
@@ -1115,7 +1115,7 @@ void cu_secretdoor_move3 (Ent self)
 {
 	QCPP_FN (cu_secretdoor_move3);
 	self.set (&qfields::state, qk::STATE_TOP);
-	if (QI (QCPP_SNE (self->noise3, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise3, game::Str {})))
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 	}
@@ -1133,7 +1133,7 @@ void cu_secretdoor_move4 (Ent self)
 {
 	QCPP_FN (cu_secretdoor_move4);
 	self.set (&qfields::state, qk::STATE_DOWN);
-	if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise2, game::Str {})))
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 	}
@@ -1146,7 +1146,7 @@ void cu_secretdoor_move5 (Ent self)
 	QCPP_FN (cu_secretdoor_move5);
 	self.set (&qfields::nextthink, self->ltime + 1.0f);
 	self.set (&qfields::think, game::Fn (fnum::cu_secretdoor_move6));
-	if (QI (QCPP_SNE (self->noise3, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise3, game::Str {})))
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 	}
@@ -1156,7 +1156,7 @@ void cu_secretdoor_move5 (Ent self)
 void cu_secretdoor_move6 (Ent self)
 {
 	QCPP_FN (cu_secretdoor_move6);
-	if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise2, game::Str {})))
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 	}
@@ -1175,7 +1175,7 @@ void cu_secretdoor_done (Ent self)
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		self.set (&qfields::cu_th_pain, game::Fn (fnum::cu_secretdoor_pain));
 	}
-	if (QI (QCPP_SNE (self->noise3, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise3, game::Str {})))
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 	}
@@ -1206,7 +1206,7 @@ void cu_secret_touch (Ent self)
 		return;
 	}
 	self.set (&qfields::cu_attack_finished, G->time + 2.0f);
-	if (QI (QCPP_SNE (self->message, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->message, game::Str {})))
 	{
 		qc::centerprint (G->other, self->message);
 		qc::sound (G->other, qk::CHAN_BODY, self->noise4, 1.0f, qk::ATTN_NORM);
@@ -1262,7 +1262,7 @@ void cu_secret_door_find (Ent self)
 	{
 		t0 = QI (QCPP_SEQ (E (cu_p)->classname, QS ("path_corner")));
 	}
-	t0 = QI (QF (cu_p) && QF (t0) && QCPP_SNE (E (cu_p)->target, G->cu_string_null));
+	t0 = QI (QF (cu_p) && QF (t0) && QCPP_SNE (E (cu_p)->target, game::Str {}));
 	if (t0)
 	{
 		int cu_p2 = bi::find (G->world, fld::targetname, E (cu_p)->target).ofs ();
@@ -1338,12 +1338,12 @@ void cu_func_door_secret (Ent self)
 		self.set (&qfields::noise2, QS ("doors/basesec1.wav"));
 		self.set (&qfields::noise3, QS ("doors/basesec2.wav"));
 	}
-	if (QCPP_SEQ (self->noise3, G->cu_string_null))
+	if (QCPP_SEQ (self->noise3, game::Str {}))
 	{
 		int t1 = QCPP_ADDRESS (self, fld::noise3, 801542);
 		QCPP_STOREP (t1, self->noise1);
 	}
-	if (QI (QCPP_SNE (self->noise1, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise1, game::Str {})))
 	{
 		qc::cu_precache_sound_safe (self->noise1);
 		qc::cu_precache_sound_safe (self->noise2);
@@ -1404,7 +1404,7 @@ void cu_func_door_secret (Ent self)
 	}
 	self.set (&qfields::oldorigin, self->origin);
 	self.set (&qfields::skin, self->frame);
-	if (QI (QCPP_SNE (self->target, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->target, game::Str {})))
 	{
 		self.set (&qfields::think, game::Fn (fnum::cu_secret_door_find));
 		self.set (&qfields::nextthink, self->ltime + 0.100000001f);

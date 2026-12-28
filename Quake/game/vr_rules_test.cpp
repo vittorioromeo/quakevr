@@ -3,6 +3,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_boil.h"
 #include "decls/base.h"
 #include "decls/vr.h"
@@ -188,7 +189,7 @@ void VR_RN_Test (Ent p)
 	p.set (&qfields::armorvalue, 0.0f);
 	p.set (&qfields::armortype, 0.0f);
 	// entity a = VR_RN_TestItem(ITEM_NAME_ARMORINV);
-	int a = qc::VR_RN_TestItem (game::Str (G->ITEM_NAME_ARMORINV_)).ofs ();
+	int a = qc::VR_RN_TestItem (QS (qk::ITEM_NAME_ARMORINV)).ofs ();
 	qc::VR_RN_TestTouch (Ent (a), p, game::Fn (fnum::armor_touch));
 	t0 = E (p)->armorvalue == 200.0f;
 	if (QI (t0))

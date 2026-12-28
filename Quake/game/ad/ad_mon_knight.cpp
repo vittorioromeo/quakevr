@@ -365,8 +365,8 @@ void ad_monster_knight ()
 		qc::ad_precache_stonegibs ();
 		// Stoney gibs!
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_STONE);
-		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
-		game::self ().set (&qfields::ad_gib2mdl, G->ad_string_null);
+		game::self ().set (&qfields::ad_gib3mdl, game::Str {});
+		game::self ().set (&qfields::ad_gib2mdl, game::Str {});
 	}
 	else
 	{

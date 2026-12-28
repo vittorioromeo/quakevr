@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_agarmor.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -21,7 +22,6 @@ namespace
 constexpr float plateCount = 10.0f;
 namespace g
 {
-constexpr int VR_AR_SLOTS_ = 688;
 constexpr int return_ = 1;
 } // namespace g
 using game::Ent;
@@ -823,7 +823,7 @@ void VR_AgArmor_PrecacheOf (Str base)
 	}
 	bi::precache_sound (QS ("items/armor1.wav"));
 	// precache_sound(VR_AR_BREAK_SOUND);
-	bi::precache_sound (Str (G->VR_AR_BREAK_SOUND_));
+	bi::precache_sound (QS (qk::VR_AR_BREAK_SOUND));
 }
 
 // vr_agarmor.qc:472
@@ -863,7 +863,7 @@ float VR_BeastArmour_Precache (Ent e)
 	}
 	bi::precache_sound (QS ("items/armor1.wav"));
 	// precache_sound(VR_AR_BREAK_SOUND);
-	bi::precache_sound (Str (G->VR_AR_BREAK_SOUND_));
+	bi::precache_sound (QS (qk::VR_AR_BREAK_SOUND));
 	return 1.0f;
 }
 
@@ -1113,12 +1113,12 @@ void VR_AgArmor_Break (Ent e, float i)
 	t1 = (float)((int)t1 & (int)qc::VR_AgArmor_Bit (i));
 	e.set (&qfields::vr_ar_mask, QF (t0) - t1);
 	// precache_sound(VR_AR_BREAK_SOUND);
-	bi::precache_sound (Str (G->VR_AR_BREAK_SOUND_));
+	bi::precache_sound (QS (qk::VR_AR_BREAK_SOUND));
 	// sound(e, CHAN_AUTO, VR_AR_BREAK_SOUND, max(0, min(4, vr_agrunt_armor_crack_volume)),
 	t0 = QI (qbi::max_ (0.0f, qbi::min_ (4.0f, qvr::vr_agrunt_armor_crack_volume.value)));
-	qc::sound (e, 0.0f, Str (G->VR_AR_BREAK_SOUND_), QF (t0), qbi::max_ (0.0f, qvr::vr_agrunt_armor_crack_attn.value));
+	qc::sound (e, 0.0f, QS (qk::VR_AR_BREAK_SOUND), QF (t0), qbi::max_ (0.0f, qvr::vr_agrunt_armor_crack_attn.value));
 	// vr_ar_break_sound_last = VR_AR_BREAK_SOUND;
-	G->vr_ar_break_sound_last = game::Str (G->VR_AR_BREAK_SOUND_);
+	G->vr_ar_break_sound_last = QS (qk::VR_AR_BREAK_SOUND);
 	qc::VR_AgArmor_Debris (e, i);
 	bi::dprint (bi::sprintf (QS ("agarmor: %s (kind %g): piece %g broke (left %g)\n"),
 	                         E (e)->classname.bits (),
@@ -1262,7 +1262,7 @@ void VR_AgArmor_CutDone (Ent p0, float p1, glm::vec3 p2)
 	F (l_i) = 0.0f;
 	for (;;)
 	{
-		F (l_locked_4967) = F (l_i) < F (g::VR_AR_SLOTS_);
+		F (l_locked_4967) = F (l_i) < qk::VR_AR_SLOTS;
 		if (!I (l_locked_4967))
 			break;
 		I (g::parm0) = I (l_i);

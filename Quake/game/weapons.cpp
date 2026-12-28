@@ -4,6 +4,7 @@
 #include "game_entry.h"
 #include "world.h" // (MOVE_)
 #include "game_consts.h"
+#include "game_texts.h"
 #include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
 #include "vr/vr_shootlights.hpp" // (shootlights: a lamp of a light texture hit)
 #include "decls/weapons.h"
@@ -1696,7 +1697,7 @@ void W_FireAxe (float xHand)
 	if (qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f)
 	{
 		// zombie = find(world, wad, ZOMBIE_ONGROUND);
-		int zombie = bi::find (G->world, fld::wad, Str (G->ZOMBIE_ONGROUND_)).ofs ();
+		int zombie = bi::find (G->world, fld::wad, QS (qk::ZOMBIE_ONGROUND)).ofs ();
 		while (frame.turn () && zombie)
 		{
 			if (QCPP_SEQ (E (zombie)->classname, QS ("monster_zombie")))
@@ -1715,7 +1716,7 @@ void W_FireAxe (float xHand)
 					// zombie = find(zombie, wad, ZOMBIE_ONGROUND);
 				}
 			}
-			zombie = bi::find (Ent (zombie), fld::wad, Str (G->ZOMBIE_ONGROUND_)).ofs ();
+			zombie = bi::find (Ent (zombie), fld::wad, QS (qk::ZOMBIE_ONGROUND)).ofs ();
 		}
 	}
 	if (!QI (qc::VRDoMeleeAttackTracelineFor (game::self (), xHand, 22.0f, 13.0f)))

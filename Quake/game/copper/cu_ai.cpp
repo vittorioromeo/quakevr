@@ -814,7 +814,7 @@ void cu_path_corner_touch ()
 	{
 		return;
 	}
-	if (QI (QCPP_SNE (E (G->self)->target, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (G->self)->target, game::Str {})))
 	{
 		I (OFS_RETURN) = qc::cu_findunlocked (G->world, fld::targetname, game::Str (QI (E (G->self)->target.bits ()))).ofs ();
 		G->other.set (&qfields::goalentity, Ent (I (OFS_RETURN)));
@@ -875,7 +875,7 @@ void cu_path_corner (Ent self)
 	{
 		return;
 	}
-	if (QCPP_SEQ (self->targetname, G->cu_string_null))
+	if (QCPP_SEQ (self->targetname, game::Str {}))
 	{
 		qc::cu_dprint3 (QS ("path_corner with no targetname at "),
 		                game::Str (QI (bi::vtos (self->origin).bits ())),

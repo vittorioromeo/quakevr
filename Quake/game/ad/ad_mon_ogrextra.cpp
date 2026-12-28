@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_mon_ogre.h"
@@ -187,7 +188,7 @@ void ad_ogre_fishsetup (Ent self)
 		if (!self->ad_attachment)
 		{
 			self.set (&qfields::ad_attachment, bi::spawn ());
-			bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_EMPTY));
+			bi::setmodel (self->ad_attachment, QS (qk::ad_MODEL_EMPTY));
 			bi::setorigin (self->ad_attachment, self->origin);
 			bi::setsize (self->ad_attachment, self->ad_bbmins, self->ad_bbmaxs);
 			self->ad_attachment.set (&qfields::solid, qk::SOLID_BBOX);

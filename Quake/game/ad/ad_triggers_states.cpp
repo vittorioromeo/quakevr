@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_triggers.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -57,13 +58,13 @@ void ad_trigger_bmodel_sounds (Ent self)
 			self.set (&qfields::noise, QS ("misc/secret.wav"));
 			break;
 		case 2:
-			self.set (&qfields::noise, game::Str (G->ad_SOUND_TALK));
+			self.set (&qfields::noise, QS (qk::ad_SOUND_TALK));
 			break;
 		case 3:
 			self.set (&qfields::noise, QS ("misc/trigger1.wav"));
 			break;
 		case 4:
-			self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+			self.set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 			break;
 		case 6:
 			self.set (&qfields::noise, QS ("misc/secret3.wav"));
@@ -449,7 +450,7 @@ float ad_check_bmodel_keys (Ent self)
 		self.set (&qfields::solid, qk::SOLID_NOT);
 		if (G->ad_developer > 0.0f)
 		{
-			bi::setmodel (self, Str (G->ad_MODEL_BROKEN));
+			bi::setmodel (self, QS (qk::ad_MODEL_BROKEN));
 		}
 		else
 		{

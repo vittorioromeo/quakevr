@@ -3,6 +3,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_util.h"
@@ -275,7 +276,11 @@ void VR_SST_Aimed (Ent p)
 		{
 			// localcmd(strcat(vr_sst_case == 2 ? VR_SST_THIGH_POSE : VR_SST_AIM_POSE, "\n"));
 			bi::localcmd (
-			    bi::strcat (Str (G->vr_sst_case == 2.0f ? G->VR_SST_THIGH_POSE_ : G->VR_SST_AIM_POSE_), QS ("\n")));
+			    bi::strcat (Str (G->vr_sst_case == 2.0f
+			                         ? QS ("vr_mock_hand main 0.22 0.9 -0.35 -40 0 0; vr_mock_hand off -0.35 1.1 -0.2 0 0 0")
+			                               .id ()
+			                         : QS (qk::VR_SST_AIM_POSE).id ()),
+			                QS ("\n")));
 		}
 		qc::VR_SST_To (G->vr_sst_case <= 5.0f ? 1.0f : 3.0f, qk::VR_SST_POSE_FRAMES);
 		return;
@@ -541,7 +546,7 @@ void VR_SelfShotTest_Frame ()
 		G->vr_sst_on = ask;
 		G->vr_sst_case = 0.0f;
 		// localcmd(sprintf("vr_selfshot 1; %s\n", VR_SST_AIM_POSE)); // (the ordinary poses set their own)
-		bi::localcmd (bi::sprintf (QS ("vr_selfshot 1; %s\n"), G->VR_SST_AIM_POSE_));
+		bi::localcmd (bi::sprintf (QS ("vr_selfshot 1; %s\n"), QS (qk::VR_SST_AIM_POSE).id ()));
 		qc::VR_SST_To (0.0f, qk::VR_SST_POSE_FRAMES);
 	}
 	if (G->vr_sst_wait > 0.0f)

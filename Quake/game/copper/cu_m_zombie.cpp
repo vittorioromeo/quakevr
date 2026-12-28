@@ -516,7 +516,7 @@ void cu_monster_zombie_spawn ()
 	game::self ().set (&qfields::cu_type, QS ("zombie"));
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	bi::setmodel (G->self, QS ("progs/zombie.mdl"));
-	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->deathtype, game::Str {}))
 	{
 		game::self ().set (&qfields::deathtype, QS ("joins the Zombies"));
 	}

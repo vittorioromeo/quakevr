@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_dcrossbow.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -445,7 +446,7 @@ static void ad_dcrossbow_die8_act (Ent self)
 	QCPP_VM ();
 	// void() ad_dcrossbow_die8 =[ $death8, ad_dcrossbow_die9 ] {ad_ai_forward(10);
 	qc::ad_ai_forward (self, 10.0f);
-	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_WOOD), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_WOOD), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_dcrossbow.qc:624
@@ -453,7 +454,7 @@ void ad_dcrossbow_die ()
 {
 	QCPP_FN (ad_dcrossbow_die);
 	qc::ad_monster_death_precheck ();
-	qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, QS ("knight/kdeath.wav"), 1.0f, qk::ATTN_NORM);
@@ -497,18 +498,18 @@ void ad_monster_dcrossbow ()
 	game::self ().set (&qfields::ad_gib3mdl, QS ("progs/gib_knfoot_r.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_BOLT1));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_BOLT1));
 	bi::precache_model (E (G->self)->ad_gib1mdl);
 	bi::precache_model (E (G->self)->ad_gib2mdl);
 	bi::precache_model (E (G->self)->ad_gib3mdl);
 	game::self ().set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_WOOD);
 	if (qbi::random () < 0.5f)
 	{
-		game::self ().set (&qfields::ad_gib2mdl, G->ad_string_null);
+		game::self ().set (&qfields::ad_gib2mdl, game::Str {});
 	}
 	if (qbi::random () < 0.5f)
 	{
-		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
+		game::self ().set (&qfields::ad_gib3mdl, game::Str {});
 	}
 	game::self ().set (&qfields::ad_idle_sound, QS ("dknight/dcross_idle.wav"));
 	bi::precache_sound (E (G->self)->ad_idle_sound);
@@ -534,7 +535,7 @@ void ad_monster_dcrossbow ()
 		// Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// Green poison bolt
-		bi::precache_model (Str (G->ad_MODEL_PROJ_BOLT2));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_BOLT2));
 		// Greener Green+++ Skin!?!
 		game::self ().set (&qfields::ad_exactskin, 1.0f);
 		game::self ().set (&qfields::skin, 1.0f);
@@ -896,7 +897,7 @@ static constexpr game::Frame frames_ad_mon_dcrossbow[] = {
 	{fnum::ad_dcrossbow_dieb4, 239, fnum::ad_dcrossbow_dieb5}, // $deathb4
 	{fnum::ad_dcrossbow_dieb5, 240, fnum::ad_dcrossbow_dieb6}, // $deathb5
 	{fnum::ad_dcrossbow_dieb6, 241, fnum::ad_dcrossbow_dieb7}, // $deathb6
-	{fnum::ad_dcrossbow_dieb7, 242, fnum::ad_dcrossbow_dieb8, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_WOOD), 1.0f, qk::ATTN_NORM); }}, // $deathb7
+	{fnum::ad_dcrossbow_dieb7, 242, fnum::ad_dcrossbow_dieb8, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_WOOD), 1.0f, qk::ATTN_NORM); }}, // $deathb7
 	{fnum::ad_dcrossbow_dieb8, 243, fnum::ad_dcrossbow_dieb9}, // $deathb8
 	{fnum::ad_dcrossbow_dieb9, 244, fnum::ad_dcrossbow_dieb10}, // $deathb9
 	{fnum::ad_dcrossbow_dieb10, 245, fnum::ad_dcrossbow_dieb11}, // $deathb10

@@ -52,7 +52,7 @@ float cu_plat_try_find_trigger (Ent self)
 void cu_plat_spawn_inside_trigger (Ent self)
 {
 	QCPP_FN (cu_plat_spawn_inside_trigger);
-	if (QI (QCPP_SNE (self->target, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->target, game::Str {})))
 	{
 		bi::dprint (QS ("overriding plat trigger\n"));
 		if (qc::cu_plat_try_find_trigger (self) != 0.0f)
@@ -315,7 +315,7 @@ void cu_plat_lock (Ent self, float cu_unlock)
 	if (cu_unlock != 0.0f)
 	{
 		self->cu_trigger_field.set (&qfields::touch, game::Fn (fnum::cu_plat_center_touch));
-		if (QI (QCPP_SNE (self->targetname, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->targetname, game::Str {})))
 		{
 			self.set (&qfields::use, game::Fn (fnum::cu_plat_use));
 		}
@@ -333,7 +333,7 @@ void cu_plat_finalize (Ent self)
 	QCPP_FN (cu_plat_finalize);
 	// the "start moving" trigger
 	qc::cu_plat_spawn_inside_trigger (self);
-	if (QCPP_SNE (self->targetname, G->cu_string_null) && !qc::cu_door_getslocked (self))
+	if (QCPP_SNE (self->targetname, game::Str {}) && !qc::cu_door_getslocked (self))
 	{
 		bi::setorigin (self, self->pos1);
 		self.set (&qfields::state, qk::STATE_UP);
@@ -1039,7 +1039,7 @@ void cu_func_train_find ()
 	{
 		game::self ().set (&qfields::speed, E (E (G->self)->enemy)->speed);
 	}
-	if (QCPP_SEQ (E (G->self)->targetname, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->targetname, game::Str {}))
 	{
 		// still go through wait in case we start at a wait -1 corner
 		qc::cu_train_wait ();

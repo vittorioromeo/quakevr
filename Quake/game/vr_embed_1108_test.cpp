@@ -222,7 +222,7 @@ void VR_E8_Step ()
 		if (qc::VR_EH_Blow (WID_AXE, 7.0f, 0.0f, 1.0f, t) != 0.0f)
 		{
 			// VR_Test_Check(!vr_et_m.vr_gib && vr_et_m.model != string_null, sprintf("an axe swung into it doesn't gib it (its blow %.1f on its corpse health, overkill %g)",
-			t0 = !E (G->vr_et_m)->vr_gib && QCPP_SNE (E (G->vr_et_m)->model, G->string_null);
+			t0 = !E (G->vr_et_m)->vr_gib && QCPP_SNE (E (G->vr_et_m)->model, game::Str {});
 			F (OFS_RETURN) = qvr::vr_corpse_gib_overkill.value;
 			bi::sprintf (QS ("an axe swung into it doesn't gib it (its blow %.1f on its corpse health, overkill %g)"),
 			             G->vr_corpse_last_hit,

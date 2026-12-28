@@ -72,7 +72,7 @@ void trigger_damagethreshold (Ent self)
 	bi::setsize (self, self->mins, self->maxs);
 	if ((float)((int)self->spawnflags & (int)qk::INVISIBLE) != 0.0f)
 	{
-		self.set (&qfields::model, G->string_null);
+		self.set (&qfields::model, game::Str {});
 	}
 	if (!QI (self->health))
 	{

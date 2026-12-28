@@ -2876,7 +2876,7 @@ void VR_AER_Frame ()
 		}
 		else
 		{
-			if (G->vr_aer_settle && (G->vr_at_w != G->world) && QCPP_SNE (E (G->vr_at_w)->model, G->string_null))
+			if (G->vr_aer_settle && (G->vr_at_w != G->world) && QCPP_SNE (E (G->vr_at_w)->model, game::Str {}))
 			{
 				// (89: let go of, still stuck)
 				bi::remove (G->vr_at_w);

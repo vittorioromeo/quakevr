@@ -135,291 +135,11 @@ struct qglobals
 	float parm75; // 154
 	float parm76; // 155
 	float parm77; // 156
-	int _157[3];
-	int modelindex; // 160
-	int _161[4];
-	int absmax_y; // 165
-	int absmax_z; // 166
-	int ltime; // 167
-	int _168;
-	int solid; // 169
-	int origin; // 170
-	int _171;
-	int origin_z; // 172
-	int oldorigin; // 173
-	int oldorigin_y; // 174
-	int oldorigin_z; // 175
-	int velocity; // 176
-	int velocity_y; // 177
-	int velocity_z; // 178
-	int angles; // 179
-	int angles_y; // 180
-	int angles_z; // 181
-	int avelocity; // 182
-	int avelocity_y; // 183
-	int avelocity_z; // 184
-	int punchangle_x; // 185
-	int punchangle_y; // 186
-	int punchangle_z; // 187
+	int _157[31];
 	int classname; // 188
-	int model; // 189
-	int frame; // 190
-	int skin; // 191
-	int effects; // 192
-	int mins; // 193
-	int _194;
-	int mins_z; // 195
-	int maxs; // 196
-	int _197;
-	int maxs_z; // 198
-	int size; // 199
-	int size_y; // 200
-	int size_z; // 201
-	int touch; // 202
-	int use; // 203
-	int think; // 204
-	int blocked; // 205
-	int nextthink; // 206
-	int _207[2];
-	int frags; // 209
-	int weapon; // 210
-	int weaponmodel; // 211
-	int weaponframe; // 212
-	int currentammo; // 213
-	int ammo_shells; // 214
-	int ammo_nails; // 215
-	int ammo_rockets; // 216
-	int ammo_cells; // 217
-	int items; // 218
-	int takedamage; // 219
-	int chain; // 220
-	int deadflag; // 221
-	int view_ofs; // 222
-	int view_ofs_y; // 223
-	int view_ofs_z; // 224
-	int button0; // 225
-	int button1; // 226
-	int button2; // 227
-	int impulse; // 228
-	int fixangle; // 229
-	int v_angle; // 230
-	int v_angle_y; // 231
-	int v_angle_z; // 232
-	int idealpitch; // 233
-	int netname; // 234
-	int enemy; // 235
+	int _189[47];
 	int flags; // 236
-	int colormap; // 237
-	int team; // 238
-	int max_health; // 239
-	int teleport_time; // 240
-	int armortype; // 241
-	int armorvalue; // 242
-	int waterlevel; // 243
-	int watertype; // 244
-	int ideal_yaw; // 245
-	int yaw_speed; // 246
-	int aiment; // 247
-	int goalentity; // 248
-	int spawnflags; // 249
-	int target; // 250
-	int targetname; // 251
-	int dmg_take; // 252
-	int dmg_save; // 253
-	int dmg_inflictor; // 254
-	int owner; // 255
-	int movedir; // 256
-	int movedir_y; // 257
-	int movedir_z; // 258
-	int message; // 259
-	int sounds; // 260
-	int noise; // 261
-	int noise1; // 262
-	int noise2; // 263
-	int noise3; // 264
-	int _265;
-	int ammocounter; // 266
-	int _267;
-	int v_viewangle; // 268
-	int v_viewangle_y; // 269
-	int _270;
-	int model_scale; // 271
-	int _272[2];
-	int model_scale_origin; // 274
-	int _275[2];
-	int model_offset; // 277
-	int _278[2];
-	int vr_itemId; // 280
-	int handtouch; // 281
-	int vr_wpntouch; // 282
-	int think2; // 283
-	int nextthink2; // 284
-	int weaponflags; // 285
-	int weapon2; // 286
-	int weaponmodel2; // 287
-	int weaponframe2; // 288
-	int weaponflags2; // 289
-	int weaponinst; // 290
-	int weaponinst2; // 291
-	int holsterweaponinst0; // 292
-	int holsterweaponinst1; // 293
-	int holsterweaponinst2; // 294
-	int holsterweaponinst3; // 295
-	int holsterweaponinst4; // 296
-	int holsterweaponinst5; // 297
-	int wi_uid; // 298
-	int wi_clip; // 299
-	int weaponclipsize; // 300
-	int weaponclipsize2; // 301
-	int holsterweapon0; // 302
-	int holsterweapon1; // 303
-	int holsterweapon2; // 304
-	int holsterweapon3; // 305
-	int holsterweapon4; // 306
-	int holsterweapon5; // 307
-	int holsterweaponmodel0; // 308
-	int holsterweaponmodel1; // 309
-	int _310;
-	int holsterweaponmodel3; // 311
-	int holsterweaponmodel4; // 312
-	int holsterweaponmodel5; // 313
-	int holsterweaponflags0; // 314
-	int holsterweaponflags1; // 315
-	int holsterweaponflags2; // 316
-	int holsterweaponflags3; // 317
-	int holsterweaponflags4; // 318
-	int holsterweaponflags5; // 319
-	int offhand_hotspot; // 320
-	int sawcord; // 321
-	int vr_flatscreen; // 322
-	int vr_prone; // 323
-	int vr_movejump; // 324
-	int vr_movewaterjump; // 325
-	int _326;
-	int vr_botswing; // 327
-	int vr_botswing_ph; // 328
-	int vr_botparry; // 329
-	int vr_botparry_at; // 330
-	int vr_botparry_until; // 331
-	int vr_botparry_next; // 332
-	int vr_botparries; // 333
-	int vr_botwindup; // 334
-	int vr_botaim_err; // 335
-	int _336[14];
-	int vr_botreach_at; // 350
-	int _351[4];
-	int vr_bothand_rel; // 355
-	int _356[2];
-	int vr_botoffhand_rel; // 358
-	int _359[6];
-	int vr_movegrapple_at; // 365
-	int _366[2];
-	int vr_movegrapple_rope_x; // 368
-	int _369[11];
-	int handpos; // 380
-	int _381[2];
-	int handrot; // 383
-	int _384[2];
-	int handvel; // 386
-	int _387[2];
-	int handthrowvel; // 389
-	int _390[3];
-	int handavel; // 393
-	int _394[2];
-	int handthrowpos; // 396
-	int _397[3];
-	int handthrowflick; // 400
-	int _401[2];
-	int offhandpos; // 403
-	int _404[2];
-	int offhandrot; // 406
-	int _407[2];
-	int offhandvel; // 409
-	int _410[2];
-	int offhandthrowvel; // 412
-	int _413[3];
-	int offhandavel; // 416
-	int _417[2];
-	int offhandthrowpos; // 419
-	int _420[3];
-	int offhandthrowflick; // 423
-	int _424[2];
-	int headvel; // 426
-	int _427[2];
-	int headpos; // 429
-	int _430[2];
-	int muzzlepos; // 432
-	int _433[2];
-	int offmuzzlepos; // 435
-	int _436[2];
-	int loadportpos; // 438
-	int _439[2];
-	int offloadportpos; // 441
-	int _442[2];
-	int loadportaxis; // 444
-	int _445[2];
-	int offloadportaxis; // 447
-	int _448[2];
-	int loadportface; // 450
-	int _451[2];
-	int offloadportface; // 453
-	int _454[2];
-	int launchofs; // 456
-	int _457[2];
-	int offlaunchofs; // 459
-	int _460[2];
-	int magboxpos; // 462
-	int _463[2];
-	int magboxx; // 465
-	int _466[2];
-	int magboxy; // 468
-	int _469[2];
-	int magboxz; // 471
-	int _472[2];
-	int offmagboxpos; // 474
-	int _475[2];
-	int offmagboxx; // 477
-	int _478[2];
-	int offmagboxy; // 480
-	int _481[2];
-	int offmagboxz; // 483
-	int _484[2];
-	int ammopouchpos; // 486
-	int _487[2];
-	int ammopouchx; // 489
-	int _490[2];
-	int ammopouchy; // 492
-	int _493[2];
-	int ammopouchz; // 495
-	int _496[2];
-	int shotrot; // 498
-	int _499[2];
-	int offshotrot; // 501
-	int _502[10];
-	int vr_spin; // 512
-	int _513[5];
-	int vr_stick_ofs; // 518
-	int _519[2];
-	int vr_stick_ang; // 521
-	int _522[2];
-	int vr_stick_anchor; // 524
-	int _525[3];
-	int vr_stick_at; // 528
-	int _529[2];
-	int vr_stick_dir; // 531
-	int _532[3];
-	int vr_stick_vel; // 535
-	int _536[2];
-	int vr_stick_spin; // 538
-	int _539[18];
-	int vr_embed_armseenoff; // 557
-	int _558[2];
-	int vr_embed_armseenmain; // 560
-	int _561[2];
-	int vr_embed_armeye; // 563
-	int _564[5];
-	int vr_stick_lean; // 569
-	int _570[46];
+	int _237[379];
 	float cVR_OffHand; // 616, no definition
 	float TRUE_; // 617, no definition
 	float VR_ATT_DAGGER_; // 618, no definition
@@ -428,65 +148,39 @@ struct qglobals
 	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621, no definition
 	float FL_MONSTER_; // 622, no definition
 	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623, no definition
-	float VR_HANDGUARD_MAIN_; // 624, no definition
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625, no definition
+	int _624[2];
 	float FL_ONGROUND_; // 626, no definition
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629, no definition
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630, no definition
-	float QVR_VRBITS0_HANDSTRACKED_; // 631, no definition
+	int _627[5];
 	float FL_FORCEGRABBABLE_; // 632, no definition
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633, no definition
-	float AID_LAVA_NAILS_; // 634, no definition
+	int _634;
 	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635, no definition
 	float AID_PLASMA_; // 636, no definition
 	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637, no definition
-	float MOVETYPE_BOUNCE_; // 638, no definition
-	int _639[2];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641, no definition
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642, no definition
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643, no definition
-	int _644[10];
+	int _638[16];
 	glm::vec3 VEC_ORIGIN_; // 654, no definition
 	int _657[15];
 	float IID_LAVA_NAILGUN_; // 672, no definition
-	float SVC_KILLEDMONSTER_; // 673, no definition
-	float IID_MULTI_ROCKET_; // 674, no definition
-	float SVC_TEMPENTITY_; // 675, no definition
+	int _673[3];
 	float IID_EMPATHY_SHIELDS_; // 676, no definition
-	float IID_HORN_OF_CONJURING_; // 677, no definition
+	int _677;
 	float movedist; // 678
 	float gameover; // 679
-	game::Str string_null; // 680
-	int QVR_SOUND_AXHIT_VOICE_; // 681
+	int _680[2];
 	game::Ent activator; // 682
 	game::Ent damage_attacker; // 683
 	float framecount; // 684
 	float skill; // 685
-	int _686[2];
-	float VR_GRAB_AMMO_POUCH_; // 688, no definition
-	float QVR_PARTICLE_PRESET_CONTACTSPARKS_; // 689, no definition
-	float QVR_PARTICLE_PRESET_BATTERYSMOKE_; // 690, no definition
-	float ad_OGREFISH_FISHING; // 691, no definition
+	int _686[6];
 	float VR_MELEE_JUMP_; // 692, no definition
-	float MGP_POISE_; // 693, no definition
+	int _693;
 	float VR_GUARD_NEAR_; // 694, no definition
 	float IID_NAILS_; // 695, no definition
 	float IID_ROCKETS_; // 696, no definition
 	float IID_CELLS_; // 697, no definition
-	int _698;
-	float ad_RND_OFFSET; // 699, no definition
-	int _700[14];
-	float MG3_BASE_HEALTH_; // 714, no definition
-	float ad_BMODTYPE_BRICK2; // 715, no definition
-	float VR_DUMMY_TYPES_; // 716, no definition
+	int _698[19];
 	float MG3_DEMON_DEATH9_; // 717, no definition
-	float MG3_HKNIGHT_DEATHB1_; // 718, no definition
-	float ad_BMODTYPE_BRICK6; // 719, no definition
-	float AR_NAV_NEAR_; // 720, no definition
-	float ad_BMODTYPE_BRICK8; // 721, no definition
-	float ad_CLIENT_CKEYSKIN4; // 722, no definition
-	int _723[3];
+	int _718[8];
 	float vr_pellet_damage; // 726
 	float vr_pellet_heavy_mult; // 727
 	float vr_pellet_heavy_health; // 728
@@ -497,57 +191,13 @@ struct qglobals
 	float vr_tracer_hand; // 733
 	glm::vec3 vr_tracer_from; // 734
 	float VR_SHOVE_MINSPEED_; // 737, no definition
-	float QVR_CFX_INTO_PROP_; // 738, no definition
-	float QVR_CFX_INTO_CHAMBER_; // 739, no definition
-	int _740[3];
+	int _738[5];
 	float item_taken; // 743
-	int _744[11];
-	int ITEM_NAME_SHELLS_; // 755
-	int ITEM_NAME_SPIKES_; // 756
-	int ITEM_NAME_ROCKETS_; // 757
-	int ITEM_NAME_LAVA_SPIKES_; // 758
-	int ITEM_NAME_MULTI_ROCKETS_; // 759
-	int ITEM_NAME_PLASMA_; // 760
-	int ITEM_NAME_CELLS_; // 761
-	int ITEM_NAME_ARMOR1_; // 762
-	int ITEM_NAME_ARMOR2_; // 763
-	int ITEM_NAME_ARMORINV_; // 764
-	int _765[41];
-	int mangle; // 806
-	int _807[4];
-	int dest; // 811
-	int _812[5];
-	int dest2; // 817
-	int _818[3];
-	int delay; // 821
-	int _822[8];
-	int finaldest; // 830
-	int _831[2];
-	int finalangle; // 833
-	int _834[2];
-	int count; // 836
-	int _837;
-	int state; // 838
-	int pos1; // 839
-	int _840[2];
-	int pos2; // 842
-	int _843[2];
-	int height; // 845
-	int _846[12];
-	int vr_pp_hit; // 858
-	int _859[44];
-	int mainhand_fgpulled; // 903
-	int _904[4];
+	int _744[164];
 	float cVR_Forcegrab_AfterFoe; // 908, no definition
-	int _909[7];
-	int fg_origin; // 916
-	int _917[2];
-	int fg_angles; // 919
-	int _920[5];
-	float vr_grip_sticky_test; // 925
-	int _926[17];
-	int headbutt_max_vec; // 943
-	int _944[4];
+	int _909[16];
+	int _925;
+	int _926[22];
 	int holsterhover[6]; // 948
 	int holsterprevhover[6]; // 954
 	int _960[35];
@@ -598,15 +248,11 @@ struct qglobals
 	float vr_have_ctf; // 3792, not saved
 	float vr_have_superaxe; // 3793, not saved
 	float vr_pack_refreshed; // 3794, not saved
-	int _3795[10];
-	float wi_owned_late; // 3805
-	int _3806[14];
+	int _3795[25];
 	float vr_hot_any_until; // 3820, not saved
 	float qvr_weaponinst_next; // 3821
 	float qvr_weaponinst_idtop; // 3822, not saved
-	int _3823[3];
-	game::Fn WeaponInst_FreeUid; // 3826
-	int _3827[29];
+	int _3823[33];
 	float wi_repaired; // 3856
 	int _3857[9];
 	float vr_spawn_live; // 3866, not saved
@@ -614,9 +260,7 @@ struct qglobals
 	game::Ent vr_fire_prop; // 3869
 	float vr_wfired_shots; // 3870
 	float vr_wfired_propshots; // 3871
-	int _3872[14];
-	game::Fn VRGetEntHandVelU; // 3886
-	int _3887[46];
+	int _3872[61];
 	float vr_owner_touches; // 3933
 	int _3934[8];
 	float vr_seg_s; // 3942
@@ -653,43 +297,9 @@ struct qglobals
 	game::Ent vr_ai_test_player; // 4056
 	glm::vec3 vr_ai_test_origin; // 4057
 	float vr_ai_test_yaw; // 4060
-	int _4061[6];
-	int stl_point; // 4067
-	int _4068[8];
-	int stl_post; // 4076
-	int _4077[14];
-	int stl_walk_from; // 4091
-	int _4092[9];
-	int stl_lost_at; // 4101
-	int _4102[2];
-	int stl_lost_vel; // 4104
-	int _4105[2];
-	int stl_lost_org; // 4107
-	int _4108[5];
-	int stl_trail_end; // 4113
-	int _4114[3];
-	int stl_trail_way; // 4117
-	int _4118[8];
-	int stl_tele_to; // 4126
-	int _4127[64];
-	game::Fn AD_AmmoModel; // 4191
-	int _4192[5];
-	game::Fn AD_Frame; // 4197
-	int _4198[10];
-	game::Fn AD_Run; // 4208
-	int _4209[18];
+	int _4061[166];
 	float vr_grab_adup; // 4227, not saved
-	int _4228[23];
-	int vr_flail_head; // 4251
-	int _4252[2];
-	int vr_flail_headvel; // 4254
-	int _4255[2];
-	int vr_flail_offhead; // 4257
-	int _4258[2];
-	int vr_flail_offheadvel; // 4260
-	int _4261[5];
-	game::Fn AD_MegaRot; // 4266
-	int _4267[2];
+	int _4228[41];
 	float vr_ad_data; // 4269, not saved
 	int _4270[11];
 	float vr_ad_ammo; // 4281
@@ -698,11 +308,7 @@ struct qglobals
 	float vr_ad_evil_on; // 4284
 	int _4285[51];
 	float vr_flail_damage; // 4336
-	int _4337[12];
-	game::Fn VR_ADMelee_Ensure; // 4349
-	int _4350[4];
-	game::Fn VR_ADGun_Drop; // 4354
-	int _4355[37];
+	int _4337[55];
 	float dw_variant_shots; // 4392
 	int _4393[2];
 	float vr_grab_dwvar; // 4395, not saved
@@ -712,19 +318,7 @@ struct qglobals
 	float dw_lc_starts; // 4406
 	float dw_lc_cancels; // 4407
 	float dw_lc_fires; // 4408
-	int _4409[22];
-	game::Fn VR_AD_IsRunning; // 4431
-	int _4432[37];
-	int vr_ag_wflags; // 4469
-	int _4470[21];
-	int vr_ag_was_o1; // 4491
-	int _4492[2];
-	int vr_ag_was_a1; // 4494
-	int _4495[2];
-	int vr_ag_was_o2; // 4497
-	int _4498[2];
-	int vr_ag_was_a2; // 4500
-	int _4501[8];
+	int _4409[100];
 	float vr_fire_spread_extra; // 4509
 	float vr_fire_dev_sum; // 4510
 	float vr_fire_dev_n; // 4511
@@ -732,19 +326,13 @@ struct qglobals
 	float vr_agai_reacts; // 4515
 	int _4516[10];
 	float vr_dv_on; // 4526
-	int _4527[2];
-	int vr_agpar_t; // 4529
-	int _4530[11];
+	int _4527[14];
 	float vr_agpar_now; // 4541
 	float vr_agbc_stopped; // 4542
 	int _4543[6];
 	game::Ent vr_ags_quiet; // 4549
 	glm::vec3 vr_ags_quiet_at; // 4550
-	int _4553[3];
-	int vr_drp_a0; // 4556
-	int _4557[2];
-	int vr_drp_b0; // 4559
-	int _4560[4];
+	int _4553[11];
 	game::Ent vr_drp_w; // 4564
 	int _4565[3];
 	float vr_drp_ag_timed; // 4568
@@ -760,24 +348,7 @@ struct qglobals
 	float vr_agpar_mw; // 4588
 	int _4589[24];
 	glm::vec3 vr_ag_df_o; // 4613
-	int _4616;
-	int vr_ag_rb; // 4617
-	int vr_ag_rbo; // 4618
-	int _4619[2];
-	int vr_ag_rbf; // 4621
-	int _4622[2];
-	int vr_ag_rbu; // 4624
-	int _4625[2];
-	int vr_ag_pfw; // 4627
-	int _4628[2];
-	int vr_ag_pup; // 4630
-	int _4631[5];
-	int vr_ag_took_org; // 4636
-	int _4637[2];
-	int vr_ag_took_fw; // 4639
-	int _4640[2];
-	int vr_ag_took_up; // 4642
-	int _4643[2];
+	int _4616[29];
 	float vr_ag_grab_fast; // 4645
 	int _4646[2];
 	float vr_ag_raggrabs; // 4648
@@ -794,22 +365,12 @@ struct qglobals
 	float vr_agr_pl_hits; // 4687
 	float vr_agr_pl_dmg; // 4688
 	float vr_agr_pl_raw; // 4689
-	int _4690;
-	game::Fn VR_AKN_Replace; // 4691
-	int vr_hum_look; // 4692
-	int vr_hum_variant; // 4693
-	game::Fn VR_HUM_Replace; // 4694
-	int _4695[16];
+	int _4690[21];
 	int vr_ar_hp[15]; // 4711
-	int _4726[15];
-	int vr_wp_worn; // 4741
-	int _4742[22];
-	int vr_ag_shield_at; // 4764
-	int _4765[26];
+	int _4726[65];
 	glm::vec3 vr_lean_best; // 4791
 	float vr_lean_reaims; // 4794
-	game::Fn VR_Lean_Weight; // 4795
-	int _4796[5];
+	int _4795[6];
 	game::Ent sight_entity; // 4801
 	float sight_entity_time; // 4802
 	int _4803[21];
@@ -854,18 +415,12 @@ struct qglobals
 	glm::vec3 hit_s_dir[8]; // 4953
 	float hit_s_nobleed[8]; // 4977
 	float hit_s_core[8]; // 4985
-	int _4993[21];
-	int vr_deathdoll_push; // 5014
-	int _5015[15];
+	int _4993[37];
 	float vr_decap_limb; // 5030
 	glm::vec3 vr_limb_blast_at; // 5031
 	game::Ent vr_limb_blast_by; // 5034
 	float vr_limb_blast_time; // 5035
-	int _5036[13];
-	int vr_kd_mins; // 5049
-	int _5050[2];
-	int vr_kd_maxs; // 5052
-	int _5053[31];
+	int _5036[48];
 	float vr_decap_weapon; // 5084
 	float vr_decap_pellets; // 5085
 	glm::vec3 vr_decap_src; // 5086
@@ -892,17 +447,14 @@ struct qglobals
 	float vr_melee_blunt; // 5165
 	int _5166[6];
 	float VR_SHOVE_FRICTION_; // 5172, no definition
-	float MIN_CHARMER_DISTANCE_; // 5173, no definition
-	int _5174[8];
+	int _5173[9];
 	float empathyused; // 5182
 	float vr_gib_speed; // 5183
 	int _5184;
 	float vr_throw_bladein; // 5185
 	float vr_throw_bladestuck; // 5186
 	float vr_throw_bladein_count; // 5187
-	int _5188[7];
-	int vr_death_hitpos; // 5195
-	int _5196[17];
+	int _5188[25];
 	float vr_parry_count; // 5213
 	game::Ent vr_parry_count_by; // 5214
 	float vr_melee_blows; // 5215
@@ -980,21 +532,7 @@ struct qglobals
 	int VR_WEAPONS_[32][13]; // 5704
 	int _6120[21];
 	float forcegrabCatching; // 6141
-	int _6142[48];
-	int carry_offset_x; // 6190
-	int _6191[19];
-	int vr_skewer_at; // 6210
-	int _6211[2];
-	int vr_skewer_lastc; // 6213
-	int _6214[4];
-	int vr_skewer_sum_off; // 6218
-	int _6219[2];
-	int vr_skewer_sum_main; // 6221
-	int _6222[2];
-	int vr_skewer_load_off; // 6224
-	int _6225[2];
-	int vr_skewer_load_main; // 6227
-	int _6228[5];
+	int _6142[91];
 	game::Ent vr_skewer_head; // 6233
 	float vr_skewer_listgen; // 6234
 	float vr_skewer_walk; // 6235
@@ -1023,18 +561,14 @@ struct qglobals
 	float vr_carry_take_into; // 6345, not saved
 	int _6346[36];
 	float vr_sgib_live; // 6382
-	int _6383[7];
-	int vr_gib_lastvel; // 6390
-	int _6391[9];
+	int _6383[17];
 	float vr_gore_stick_thrown; // 6400
 	int _6401[7];
 	float vr_prop_held_hit; // 6408
 	int _6409[20];
 	float vr_gib_burstsoundtime; // 6429
 	glm::vec3 vr_gib_burst_at; // 6430
-	int _6433[5];
-	int vr_gib_stuckpos; // 6438
-	int _6439[3];
+	int _6433[9];
 	float vr_gore_sent; // 6442
 	int _6443[14];
 	float vr_slab_t0; // 6457
@@ -1044,87 +578,17 @@ struct qglobals
 	float vr_gib_knocktime; // 6464
 	int _6465[19];
 	float VR_MELEE_POMMEL_SWORD_; // 6484, no definition
-	float VR_SLAP_RADIAL_; // 6485, no definition
-	float VR_COUNTER_PULSE_EVERY_; // 6486, no definition
-	int _6487[20];
+	int _6485[22];
 	int mh_pp[9]; // 6507
 	int _6516[18];
 	int mh_cp[9]; // 6534
-	int _6543[18];
-	int mh_hd_lo; // 6561
-	int _6562[2];
-	int mh_hd_hi; // 6564
-	int _6565[2];
-	int mh_hd_pg; // 6567
-	int _6568[2];
-	int mh_hd_pf; // 6570
-	int _6571[2];
-	int mh_hd_py; // 6573
-	int _6574[2];
-	int mh_hd_cg; // 6576
-	int _6577[2];
-	int mh_hd_cf; // 6579
-	int _6580[2];
-	int mh_hd_cy; // 6582
-	int _6583[2];
-	int mh_near; // 6585
-	int _6586[2];
-	int mh_grip; // 6588
-	int _6589[2];
-	int mh_pgrip; // 6591
-	int _6592[2];
-	int mh_far; // 6594
-	int _6595[2];
-	int mh_rnear; // 6597
-	int _6598[2];
-	int mh_rgrip; // 6600
-	int _6601[2];
-	int mh_rfar; // 6603
-	int _6604[2];
-	int mh_rpunch; // 6606
-	int _6607[2];
-	int mh_vnear; // 6609
-	int _6610[2];
-	int mh_vgrip; // 6612
-	int _6613[2];
-	int mh_vfar; // 6615
-	int _6616[2];
-	int mh_vnear_last; // 6618
-	int _6619[2];
-	int mh_vgrip_last; // 6621
-	int _6622[2];
-	int mh_vfar_last; // 6624
-	int _6625[3];
-	int mh_wall_n; // 6628
-	int _6629[2];
-	int mh_wall_vnear; // 6631
-	int _6632[2];
-	int mh_wall_vgrip; // 6634
-	int _6635[2];
-	int mh_wall_vfar; // 6637
-	int _6638[3];
-	int mh_wall_bn; // 6641
-	int _6642[23];
-	int mh_hit_dir; // 6665
-	int _6666[25];
-	int mh_c_pos; // 6691
-	int _6692[2];
-	int mh_c_dir; // 6694
-	int _6695[2];
-	int mh_c_normal; // 6697
-	int _6698[17];
-	int mh_pend_pos; // 6715
-	int _6716[2];
-	int mh_pend_dir; // 6718
-	int _6719[9];
+	int _6543[185];
 	int mh_hfar[24]; // 6728
 	int _6752[48];
 	int mh_hgrip[24]; // 6800
 	int _6824[48];
 	int mh_hwrist[24]; // 6872
-	int _6896[48];
-	int mh_rwrist; // 6944
-	int _6945[2];
+	int _6896[51];
 	int mh_hdt[24]; // 6947
 	int _6971;
 	int bat_a[8]; // 6972
@@ -1136,17 +600,7 @@ struct qglobals
 	int bat_va[8]; // 7030
 	int _7038[16];
 	int bat_vb[8]; // 7054
-	int _7062[31];
-	int vr_bashdef_vel; // 7093
-	int _7094[3];
-	int vr_bashdef_mvn; // 7097
-	int _7098[2];
-	int vr_bashdef_mvf; // 7100
-	int _7101[2];
-	int vr_bashdef_ovn; // 7103
-	int _7104[2];
-	int vr_bashdef_ovf; // 7106
-	int _7107[6];
+	int _7062[51];
 	float vr_bash_counter; // 7113
 	float vr_bash_both; // 7114
 	float vr_bash_exhaust_dmg; // 7115
@@ -1235,11 +689,7 @@ struct qglobals
 	float vr_kd_stagger_sure; // 8120
 	float vr_kd_stagger_far; // 8121
 	float vr_test_shove_run; // 8122
-	int _8123[45];
-	int vr_gren_lastvel; // 8168
-	int _8169[2];
-	int vr_gren_lastorg; // 8171
-	int _8172[20];
+	int _8123[69];
 	float NumProximityGrenades; // 8192
 	int _8193[2];
 	float vr_gren_fuse_last; // 8195
@@ -1249,21 +699,11 @@ struct qglobals
 	float vr_grenshot_saw; // 8208
 	int _8209;
 	game::Str vr_grenshot_why; // 8210
-	int _8211[31];
-	int VR_RELOAD_FRONTCLASS_; // 8242
-	int VR_RELOAD_ROCKET_; // 8243
-	int VR_RELOAD_GRENADE_; // 8244
-	int VR_RELOAD_MULTI_; // 8245
-	int VR_RELOAD_PROX_; // 8246
-	int _8247[23];
+	int _8211[59];
 	float vr_lob_time; // 8270
 	float vr_lob_how; // 8271
 	float vr_lob_speed; // 8272
-	int _8273[40];
-	int VR_RELOAD_SHELL_; // 8313
-	int VR_RELOAD_PAIR_; // 8314
-	int VR_RELOAD_CLASS_; // 8315
-	int VR_RELOAD_MAGCLASS_; // 8316
+	int _8273[44];
 	float vr_reload_by_pouch; // 8317
 	int _8318[10];
 	float vr_flatreload_proc_go; // 8328
@@ -1281,15 +721,7 @@ struct qglobals
 	float vr_reload_kind_wid; // 8419
 	float vr_reload_kind_front; // 8420
 	float vr_reload_kind_slug; // 8421
-	int _8422[10];
-	int vr_mag_snap_f0; // 8432
-	int _8433[2];
-	int vr_mag_snap_u0; // 8435
-	int _8436[4];
-	int vr_mag_snap_f1; // 8440
-	int _8441[2];
-	int vr_mag_snap_u1; // 8443
-	int _8444[7];
+	int _8422[29];
 	float vr_ssg_eject_after_open; // 8451
 	float vr_ssg_keep_live; // 8452
 	int _8453[2];
@@ -1338,13 +770,7 @@ struct qglobals
 	float vr_ad_blood_sent; // 8620
 	game::Ent vr_ad_blood_watch; // 8621
 	float vr_ad_blood_watched; // 8622
-	int _8623[49];
-	int vr_sgib_org; // 8672
-	int _8673[2];
-	int vr_sgib_peak; // 8675
-	int _8676[8];
-	int vr_sgib_bpos; // 8684
-	int _8685[4];
+	int _8623[66];
 	float vr_sgib_st_n[10]; // 8689
 	float vr_sgib_st_h[10]; // 8699
 	float vr_sgib_st_v[10]; // 8709
@@ -1373,16 +799,9 @@ struct qglobals
 	int _9297;
 	int VR_SGIB_NAMES_[9]; // 9298
 	float VR_SGIB_CDMG_[9]; // 9307, no definition
-	int _9316[13];
-	game::Fn VR_SmallGib_BurstOf; // 9329
-	int _9330[4];
+	int _9316[18];
 	game::Ent vr_mount_last_by; // 9334
-	int _9335[4];
-	int scale; // 9339
-	int _9340;
-	int wt_home; // 9341
-	int _9342[21];
-	float ad_PARTICLE_STYLE_FLAMES; // 9363, no definition
+	int _9335[29];
 	float MAX_CHARMER_DISTANCE_; // 9364, no definition
 	int _9365[8];
 	float vr_wt_near_dist; // 9373
@@ -1396,25 +815,14 @@ struct qglobals
 	float vr_wt_test_until; // 10422
 	float vr_wt_test_blood; // 10423
 	float vr_wt_test_kind; // 10424
-	int _10425[6];
-	int fog_color; // 10431
-	int _10432[17];
-	int MG_monster_mins; // 10449
-	int _10450[2];
-	int MG_monster_maxs; // 10452
-	int _10453[14];
+	int _10425[42];
 	game::Str MG_intermissiontext; // 10467
 	game::Ent MG_telefrag_victim; // 10468
 	game::Ent MG_telefrag_monster; // 10469
-	int _10470[15];
-	int TOSS_WAVE_NETNAME_; // 10485
-	int _10486[9];
+	int _10470[25];
 	int LightStyles[26]; // 10495
 	int LightStylesHalf[13]; // 10521
-	int _10534[16];
-	glm::vec3 tdist; // 10550, no definition
-	int misc_rope_mdl; // 10553
-	int _10554[2];
+	int _10534[22];
 	int MG_poses[38][2]; // 10556
 	int _10632[64];
 	game::Ent MGH_horde_ent; // 10696
@@ -1424,9 +832,7 @@ struct qglobals
 	float MGH_keys_silver; // 10701
 	float MGH_keys_gold; // 10702
 	float MGH_powerup_chance; // 10703
-	int _10704;
-	int MGH_CATEGORY_MONSTER_; // 10705
-	int _10706[12];
+	int _10704[14];
 	float MGH_key_spawned; // 10718
 	int _10719[24];
 	int MGH_SQUADS_[30][6]; // 10743
@@ -1443,13 +849,7 @@ struct qglobals
 	float mg3_damage; // 11053
 	int _11054[15];
 	float GH_HOLD_SPEED_; // 11069, no definition
-	float GH_TAG_MAX_; // 11070, no definition
-	float GH_HOOK_BACK_; // 11071, no definition
-	int _11072[7];
-	int gh_ofs; // 11079
-	int _11080[42];
-	int gh_pvel; // 11122
-	int _11123[3];
+	int _11070[56];
 	float gg_where; // 11126
 	game::Ent gg_player; // 11127
 	float gg_hand; // 11128
@@ -1465,11 +865,7 @@ struct qglobals
 	glm::vec3 gr_pb; // 11157
 	float gr_bb; // 11160
 	game::Ent gr_sim; // 11161
-	int _11162[85];
-	int vr_eshove_dir; // 11247
-	int _11248[3];
-	int vr_eshove_from; // 11251
-	int _11252[15];
+	int _11162[105];
 	float stl_was_on; // 11267
 	game::Ent stl_players; // 11268
 	float stl_anim_guard; // 11269
@@ -1479,9 +875,7 @@ struct qglobals
 	game::Ent ar_nav_first; // 11350
 	float ar_nav_scanned; // 11351
 	float ar_nav_pick_far; // 11352
-	int _11353[4];
-	int vr_detour_at; // 11357
-	int _11358[12];
+	int _11353[17];
 	float vr_nav_trail_steps; // 11370
 	float stt2_step; // 11371
 	float stt2_stage; // 11372
@@ -1555,8 +949,7 @@ struct qglobals
 	game::Ent stt5_w; // 11521
 	game::Ent stt5_f; // 11522
 	float stt5_scene; // 11523
-	glm::vec3 stt5_booth; // 11524, no definition
-	int _11527[7];
+	int _11524[10];
 	float stt6_lift; // 11534
 	float stt6_stage; // 11535
 	float stt6_t0; // 11536
@@ -1651,16 +1044,12 @@ struct qglobals
 	float vr_laser_bounces; // 12268
 	float vr_laser_bounce_ratio; // 12269
 	float vr_laser_stops; // 12270
-	int _12271[3];
-	int vr_shot_to; // 12274
-	int _12275[4];
+	int _12271[8];
 	game::Ent vr_shot_pending; // 12279
 	int _12280[33];
 	game::Ent multi_ent; // 12313
 	float multi_damage; // 12314
-	int _12315[5];
-	int vr_shot_from; // 12320
-	int _12321[8];
+	int _12315[14];
 	game::Ent vr_proj_target; // 12329
 	glm::vec3 vr_proj_at; // 12330
 	glm::vec3 vr_proj_dir; // 12333
@@ -1722,8 +1111,7 @@ struct qglobals
 	float vr_rpk_ncand; // 13999
 	int _14000[15];
 	float vr_run_er_state; // 14015
-	int _14016[3];
-	float ad_SPEED_ROCSTEERDIS; // 14019, no definition
+	int _14016[4];
 	float vr_run_er_bad[160]; // 14020, not saved
 	game::Str vr_run_er_badmap; // 14180, not saved
 	float vr_run_er_lastrow; // 14181
@@ -1772,7 +1160,7 @@ struct qglobals
 	float vr_hat_mode; // 14457
 	int _14458[8];
 	float vr_amt_mode; // 14466
-	float vr_amt_holster; // 14467
+	int _14467;
 	float vr_amt_front; // 14468
 	float vr_amt_flat; // 14469
 	float vr_amt_spikes; // 14470
@@ -1813,11 +1201,7 @@ struct qglobals
 	int _14613[26];
 	float vr_saw_sounds_live; // 14639, not saved
 	float vr_saw_replay_at; // 14640, not saved
-	int _14641[12];
-	int vr_saw_at; // 14653
-	int _14654[25];
-	int vr_saw_kick_from; // 14679
-	int _14680[15];
+	int _14641[54];
 	game::Ent vr_decap_ent; // 14695
 	game::Ent vr_decap_by; // 14696
 	float vr_decap_time; // 14697
@@ -1840,11 +1224,7 @@ struct qglobals
 	int _14740[8];
 	game::Str vr_decap_judge_why; // 14748
 	float vr_decap_judge_zone; // 14749
-	int _14750[17];
-	int vr_decap_bat; // 14767
-	int _14768[3];
-	int vr_decap_bdir; // 14771
-	int _14772[5];
+	int _14750[27];
 	float vr_decap_rolls; // 14777
 	float vr_decap_rollpops; // 14778
 	int _14779[3];
@@ -1862,15 +1242,12 @@ struct qglobals
 	float vr_limb_cuts; // 14850
 	float vr_limb_pops; // 14851
 	game::Ent vr_limb_last; // 14852
-	int vr_limb_end; // 14853
-	int _14854[3];
+	int _14853[4];
 	float vr_limb_endspurts; // 14857
 	int _14858[2];
 	int vr_limb_bdmg[24]; // 14860
 	int vr_limb_corpse_dmg[24]; // 14884
-	int _14908;
-	int vr_limb_bat; // 14909
-	int _14910[4];
+	int _14908[6];
 	int vr_limb_wn[24]; // 14914
 	int _14938[28];
 	float vr_crush_calls; // 14966
@@ -1885,8 +1262,7 @@ struct qglobals
 	float vr_ar_hold_roll; // 14984
 	int _14985[5];
 	float vr_ar_debris_made; // 14990
-	int _14991[2];
-	int VR_AR_BREAK_SOUND_; // 14993
+	int _14991[3];
 	float vr_ar_precached; // 14994
 	float vr_ar_half_precached; // 14995
 	float vr_ar_beast_rolls; // 14996
@@ -1959,13 +1335,7 @@ struct qglobals
 	float vr_np_lavahits; // 15297
 	float vr_np_lavashots; // 15298
 	float vr_np_lastdmg; // 15299
-	int _15300[38];
-	int rvh_up; // 15338
-	int _15339[2];
-	int rvh_side; // 15341
-	int _15342[2];
-	int rvh_fwd; // 15344
-	int _15345[7];
+	int _15300[52];
 	float vr_rv_shots; // 15352
 	float vr_rv_bot_slugs; // 15353
 	float vr_rv_dry; // 15354
@@ -2026,41 +1396,7 @@ struct qglobals
 	int _15507[25];
 	float vr_embed_woundruns; // 15532
 	float vr_embed_stabbing; // 15533
-	int _15534[19];
-	int vr_hold_lastoff; // 15553
-	int _15554[2];
-	int vr_hold_lastmain; // 15556
-	int _15557[3];
-	int vr_hold_off; // 15560
-	int _15561[13];
-	int vr_hold_lastwound; // 15574
-	int _15575[2];
-	int vr_hold_lastorg; // 15577
-	int _15578[2];
-	int vr_hold_lasthost; // 15580
-	int _15581[4];
-	int vr_hold_rot0; // 15585
-	int _15586[8];
-	int vr_hold_gapat_x; // 15594
-	int _15595[6];
-	int vr_embed_waitat_off; // 15601
-	int _15602[2];
-	int vr_embed_waitat_main; // 15604
-	int _15605[2];
-	int vr_embed_waitvel_off; // 15607
-	int _15608[2];
-	int vr_embed_waitvel_main; // 15610
-	int _15611[6];
-	int vr_hold_flatrel_off; // 15617
-	int _15618[2];
-	int vr_hold_flatrel_main; // 15620
-	int _15621[11];
-	int vr_hold_flathandle; // 15632
-	int _15633[2];
-	int vr_hold_flatroot; // 15635
-	int _15636[10];
-	int vr_hold_proptgt; // 15646
-	int _15647[8];
+	int _15534[121];
 	game::Ent vr_embed_host; // 15655
 	float vr_embed_hostmodel; // 15656
 	glm::vec3 vr_embed_at; // 15657
@@ -2096,56 +1432,24 @@ struct qglobals
 	float vr_pfire_wframe; // 15735
 	int _15736[7];
 	float vr_pfire_settles; // 15743
-	int _15744[5];
-	int vr_skewer_fw; // 15749
-	int _15750[2];
-	int vr_skewer_up; // 15752
-	int _15753[2];
-	int vr_skewer_axis; // 15755
-	int _15756[2];
-	int vr_skewer_c; // 15758
-	int _15759[2];
-	int vr_skewer_lastv; // 15761
-	int _15762[13];
-	int vr_skewer_gripv; // 15775
-	int _15776[2];
-	int vr_skewer_gripd; // 15778
-	int _15779[2];
-	int vr_skewer_gripl; // 15781
-	int _15782[2];
-	int vr_skewer_gript; // 15784
-	int _15785[3];
-	int vr_skewer_peakv; // 15788
-	int _15789[3];
+	int _15744[48];
 	glm::vec3 vr_skewer_o; // 15792
 	glm::vec3 vr_skewer_tip; // 15795
 	glm::vec3 vr_skewer_way; // 15798
-	int _15801[43];
-	int vr_mag_from; // 15844
-	int _15845[27];
+	int _15801[71];
 	float vr_liquid_type; // 15872
 	int _15873[16];
 	float vr_wound_liquid; // 15889
 	float vr_wound_sent; // 15890
 	float vr_wound_lastkind; // 15891
-	int _15892[14];
-	int vr_hr_hitch; // 15906
-	int _15907[4];
+	int _15892[19];
 	glm::vec3 vr_hr_at; // 15911
 	glm::vec3 vr_hr_dir; // 15914
 	float vr_hr_part; // 15917
 	int _15918[2];
 	game::Ent vr_hr_watch; // 15920
 	float vr_hr_watch_until; // 15921
-	int _15922[4];
-	float ad_PARTICLE_STYLE_MEGAH; // 15926, no definition
-	int _15927[21];
-	int burn_off; // 15948
-	int _15949[5];
-	int burn_anchor; // 15954
-	int _15955[4];
-	int burn_out; // 15959
-	int _15960[2];
+	int _15922[40];
 	float vr_burn_part; // 15962
 	glm::vec3 vr_burn_out; // 15963
 	int _15966[11];
@@ -2189,9 +1493,7 @@ struct qglobals
 	game::Ent vr_st_b; // 16078
 	game::Ent vr_st_c; // 16079
 	game::Ent vr_st_d; // 16080
-	int _16081[19];
-	int vr_flare_last; // 16100
-	int _16101[2];
+	int _16081[22];
 	float vr_fg_shots; // 16103
 	float vr_fg_dry; // 16104
 	float vr_fg_ignited; // 16105
@@ -2400,8 +1702,7 @@ struct qglobals
 	float vr_ef_strength; // 16786
 	glm::vec3 vr_et_at; // 16787
 	float vr_et_flags; // 16790
-	int vr_et_noted; // 16791
-	int _16792[2];
+	int _16791[3];
 	float vr_rg_scene; // 16794
 	int _16795[8];
 	float vr_et_up; // 16803
@@ -2633,7 +1934,7 @@ struct qglobals
 	game::Ent vr_at_rec; // 17223
 	game::Ent vr_at_w; // 17224
 	glm::vec3 vr_at_aim; // 17225
-	float vr_at_mode; // 17228
+	int _17228;
 	float vr_at_push; // 17229
 	int _17230[2];
 	float vr_at_guns; // 17232
@@ -2912,9 +2213,7 @@ struct qglobals
 	float vr_sst_wounds0; // 17869
 	game::Ent vr_sst_nail; // 17870
 	float vr_sst_palm; // 17871
-	int VR_SST_AIM_POSE_; // 17872
-	int VR_SST_THIGH_POSE_; // 17873
-	int _17874[15];
+	int _17872[17];
 	float vr_pit_on; // 17889
 	float vr_pit_s; // 17890
 	float vr_pit_t0; // 17891
@@ -3045,13 +2344,7 @@ struct qglobals
 	game::Ent lastspawn; // 18142
 	int _18143[13];
 	game::Ent bodyque_head; // 18156
-	int _18157[2];
-	int vr_dummy_home; // 18159
-	int _18160[2];
-	int vr_dummy_angles; // 18162
-	int _18163[2];
-	int vr_dummy_lean_x; // 18165
-	int _18166[22];
+	int _18157[31];
 	game::Str vr_dt_class; // 18188
 	game::Str vr_dt_name; // 18189
 	float vr_dt_pack; // 18190
@@ -3067,9 +2360,7 @@ struct qglobals
 	glm::vec3 vr_dummy_colour; // 18200
 	int _18203[12];
 	float vr_dummy_warned; // 18215, not saved
-	int _18216[15];
-	int vr_dummy_pose_x; // 18231
-	int _18232[33];
+	int _18216[49];
 	float vr_imptest_calls; // 18265
 	int _18266[10];
 	float vr_hl_kills; // 18276
@@ -3083,9 +2374,7 @@ struct qglobals
 	game::Ent MG_test_actor; // 18294
 	int _18295[4];
 	float MG_T_started; // 18299
-	int _18300[18];
-	int MG1_H_origin; // 18318
-	int _18319[9];
+	int _18300[28];
 	float MG1_H_autoran; // 18328, not saved
 	int _18329[5];
 	float MG1_H_spotfound; // 18334
@@ -3169,15 +2458,7 @@ struct qglobals
 	float vr_trailer_ready; // 19748
 	float vr_trailer_next_log; // 19749
 	float vr_trailer_resets; // 19750
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751, no definition
-	int _19752[4];
-	game::Fn tbaby_stand1; // 19756
-	int _19757[92];
-	game::Fn wiz_side6; // 19849
-	int _19850[227];
-	game::Fn zombie_paine13; // 20077
-	int _20078[62];
-	game::Ent nullentity; // 20140
+	int _19751[390];
 	game::Ent bulletholes; // 20141
 	game::Ent lastbullet; // 20142
 	float numbulletholes; // 20143
@@ -3186,32 +2467,19 @@ struct qglobals
 	float visible_distance; // 20146
 	game::Ent damage_inflictor; // 20147
 	float footsteps; // 20148
-	int _20149[16];
-	int spawnmins; // 20165
-	int _20166[2];
-	int spawnmaxs; // 20168
-	int _20169[7];
+	int _20149[27];
 	float horn_active; // 20176
 	game::Ent horn_charmer; // 20177
-	int old_velocity; // 20178
-	int _20179[6];
-	int neworigin; // 20185
-	int _20186[2];
-	int rotate; // 20188
-	int _20189[8];
+	int _20178[19];
 	float discharged; // 20197
 	game::Ent hipdecoy; // 20198
 	int _20199[32];
 	game::Ent tesla_target; // 20231
 	float tesla_numtargets; // 20232
-	int _20233[10];
-	game::Fn play_sound_triggered; // 20243
-	int _20244[166];
+	int _20233[177];
 	float NumGremlins; // 20410
 	float NumSpawnGremlins; // 20411
-	int _20412[16];
-	game::Fn gremlin_stand5; // 20428
-	int _20429[287];
+	int _20412[304];
 	float hip_earthquake; // 20716
 	float quakeactive; // 20717
 	int _20718[40];
@@ -3221,140 +2489,47 @@ struct qglobals
 	float earthquake_intensity; // 20768
 	float cutscene_running; // 20769
 	game::Ent tag_token_owner; // 20770
-	int _20771[12];
-	int elevatorDestination; // 20783
-	int _20784[11];
-	int dragonAttacking; // 20795
-	int _20796;
-	int dragonLastVelocity; // 20797
-	int _20798[6];
-	int shieldSoundTime; // 20804
-	int _20805[116];
-	game::Fn kill_earthquake; // 20921
-	int _20922[64];
+	int _20771[215];
 	game::Ent theActor; // 20986
 	game::Ent theMachine; // 20987
 	float actorStage; // 20988
-	int _20989[88];
-	game::Fn lavaman_rise9; // 21077
-	int _21078[90];
-	game::Fn lavaman_fire8; // 21168
-	game::Fn lavaman_fire9; // 21169
-	int _21170[2];
-	game::Fn lavaman_fire12; // 21172
-	int _21173[90];
-	game::Fn morph_bigattack13; // 21263
-	int _21264[7];
-	game::Fn morph_knockback03; // 21271
-	game::Fn morph_knockback04; // 21272
-	int _21273[4];
-	game::Fn morph_knockback09; // 21277
-	int _21278[3];
-	game::Fn morph_attack; // 21281
-	int _21282[87];
-	int MOTD_; // 21369
-	int _21370[128];
-	game::Fn mummy_painb2; // 21498
-	int _21499[30];
-	game::Fn mummy_painc5; // 21529
-	int _21530[55];
-	game::Fn mummy_die; // 21585
-	game::Fn mummy_pain; // 21586
-	game::Fn mummy_sleep; // 21587
-	game::Fn mummy_wake; // 21588
-	int _21589[12];
+	int _20989[612];
 	float ELV_BUTN_DIR_; // 21601, no definition
-	int _21602;
-	game::Fn dn_and_wait_hit_bottom; // 21603
-	int _21604[17];
-	game::Fn plat2_crush; // 21621
-	int _21622[4];
+	int _21602[24];
 	float impactVelocity; // 21626
-	int _21627[17];
-	game::Fn pend_swing18; // 21644
-	int _21645[15];
-	int rune2_last_noise_time; // 21660
-	int _21661[2];
+	int _21627[36];
 	float runespawn; // 21663
 	game::Ent rune_spawn_spot; // 21664
-	int _21665[51];
-	game::Fn overlord_smash; // 21716
-	int _21717[9];
-	game::Fn overlord_at_a10; // 21726
-	int _21727[8];
-	game::Fn overlord_at_b09; // 21735
-	game::Fn overlord_at_b10; // 21736
-	int _21737[5];
-	game::Fn overlord_at_c02; // 21742
-	game::Fn overlord_at_c03; // 21743
-	int _21744[76];
+	int _21665[155];
 	game::Ent team1_lastspawn; // 21820
 	game::Ent team2_lastspawn; // 21821
 	float nextteamupdtime; // 21822
-	int _21823[140];
-	int ZOMBIE_ONGROUND_; // 21963
-	int _21964;
+	int _21823[142];
 	game::Ent endcam; // 21965
-	int _21966[13];
-	int fog_current_color; // 21979
-	int _21980[3];
+	int _21966[17];
 	glm::vec3 fog_global_color; // 21983
 	float fog_global_density; // 21986
-	int _21987;
-	int fog_local_color; // 21988
-	int _21989[3];
-	int fog_local_colorCurrent; // 21992
-	int _21993[3];
-	int fog_local_colorBase; // 21996
-	int _21997[6];
-	int fog_override_color; // 22003
-	int _22004[3];
-	int fog_override_colorBase; // 22007
-	int _22008[14];
+	int _21987[35];
 	float foggroup_cnt; // 22022
 	float foggroup_current; // 22023
 	int _22024[34];
 	game::Ent ghost_boss; // 22058
-	int _22059[14];
-	glm::vec3 ogre_crownheight; // 22073, no definition
-	int _22076[14];
+	int _22059[31];
 	float SKNIGHT_MOVETIME_; // 22090, no definition
-	int _22091[28];
-	int s_p0; // 22119
-	int _22120[2];
-	int s_p1; // 22122
-	int _22123[2];
-	int s_p2; // 22125
-	int _22126[2];
-	int s_p3; // 22128
-	int _22129[2];
-	int angle_ofs; // 22131
-	int _22132[2];
-	int s_finalangle; // 22134
-	int _22135[12];
-	int B1_; // 22147
-	int B2_; // 22148
-	int B3_; // 22149
-	int B4_; // 22150
-	int _22151[13];
+	int _22091[73];
 	float vr_mg3_infected_turned; // 22164
 	int _22165[4];
 	float vr_mg3_infected_drops; // 22169
 	int _22170;
 	int VR_INFECT_ROWS_[10][6]; // 22171
-	int _22231[14];
-	int MG3_OGRE_ROCKET_MDL_; // 22245
-	int _22246[2];
+	int _22231[17];
 	float vr_mg3_rockets; // 22248
-	int _22249[9];
-	int MG3_DEMODOG_MDL_; // 22258
+	int _22249[10];
 	float vr_mg3_demo_grenades; // 22259
 	float vr_mg3_demo_blasts; // 22260
 	game::Ent vr_mg3_demo_watch; // 22261
 	float vr_mg3_demo_nearest; // 22262
-	int _22263[8];
-	int MG3_RKNIGHT_MDL_; // 22271
-	int MG3_DIAMOND_MDL_; // 22272
+	int _22263[10];
 	float vr_mg3_diamonds; // 22273
 	int _22274[131];
 	float mg3mt_step; // 22405
@@ -3465,13 +2640,7 @@ struct qglobals
 	float mg3ct_fades; // 23138
 	game::Str mg3ct_nextmap; // 23139
 	game::Ent mg3ct_c; // 23140
-	int _23141[5];
-	int MG3_CT_W1_; // 23146
-	int MG3_CT_W2_; // 23147
-	int MG3_CT_W3_; // 23148
-	int _23149[24];
-	int vr_kd_dir; // 23173
-	int _23174[4];
+	int _23141[37];
 	float vr_kd_room_dead_only; // 23178
 	int _23179[10];
 	float vr_kd_ledge_past; // 23189
@@ -3519,9 +2688,7 @@ struct qglobals
 	float vr_kdt_charge_head; // 23321
 	game::Str vr_kdt_charge_why; // 23322
 	float vr_kdt_charge_sideon; // 23323
-	int _23324[10];
-	int vr_kdt_slide_run; // 23334
-	int _23335[2];
+	int _23324[13];
 	float vr_kdt_charge_slide; // 23337
 	int _23338[7];
 	float vr_kdt_took[9]; // 23345
@@ -3529,9 +2696,7 @@ struct qglobals
 	float vr_kdt_trial_push; // 23355
 	float vr_kdt_trial_downs; // 23356
 	float vr_kdt_trial_staggers; // 23357
-	int _23358;
-	int vr_kdt_trial_from_x; // 23359
-	int _23360[13];
+	int _23358[15];
 	int vr_rimp_next[25]; // 23373
 	float vr_rimp_test; // 23398
 	float vr_rimp_dealt; // 23399
@@ -3553,19 +2718,7 @@ struct qglobals
 	int _23425[4];
 	glm::vec3 vr_rimp_test_parts[24]; // 23429
 	float vr_rimp_test_kept; // 23501
-	int _23502[35];
-	int b_angle_x; // 23537
-	int _23538[5];
-	int mouse_emu; // 23543
-	int _23544[2];
-	int obs_dir; // 23546
-	int _23547[2];
-	int movevect; // 23549
-	int _23550[2];
-	int b_dir; // 23552
-	int _23553[2];
-	int dyn_dest; // 23555
-	int _23556[5];
+	int _23502[59];
 	float active_clients; // 23561
 	float max_clients; // 23562
 	float real_frametime; // 23563
@@ -3634,15 +2787,10 @@ struct qglobals
 	int _23849;
 	float vr_probe_ready; // 23850, not saved
 	float vr_probe_counted; // 23851, not saved
-	int _23852[26];
-	glm::vec3 ad_VEC_HULLE_MIN; // 23878, no definition
-	glm::vec3 ad_VEC_HULLE_MAX; // 23881, no definition
-	glm::vec3 ad_VEC_HULLT_MIN; // 23884, no definition
-	glm::vec3 ad_VEC_HULLT_MAX; // 23887, no definition
-	float ad_ATTN_QUIET; // 23890, no definition
+	int _23852[39];
 	float ad_movedist; // 23891
 	float ad_gameover; // 23892
-	game::Str ad_string_null; // 23893
+	int _23893;
 	game::Ent ad_newmis; // 23894
 	game::Ent ad_activator; // 23895
 	game::Ent ad_damage_attacker; // 23896
@@ -3650,25 +2798,7 @@ struct qglobals
 	float ad_skill; // 23898
 	float ad_oskill; // 23899
 	float ad_developer; // 23900
-	int _23901[29];
-	int ad_dest0; // 23930
-	int _23931[2];
-	int ad_dest3; // 23933
-	int _23934[12];
-	int ad_finaldest; // 23946
-	int _23947[3];
-	int ad_movedir2; // 23950
-	int _23951[2];
-	int ad_pos3; // 23953
-	int _23954[2];
-	int ad_pos4; // 23956
-	int _23957[2];
-	int ad_pos5; // 23959
-	int _23960[2];
-	int ad_pos6; // 23962
-	int _23963[7];
-	int ad_lastorigin; // 23970
-	int _23971[7];
+	int _23901[77];
 	game::Ent ad_sight_entity; // 23978
 	float ad_sight_entity_time; // 23979
 	int _23980[2];
@@ -3754,29 +2884,10 @@ struct qglobals
 	float ad_mod_version; // 24109
 	float ad_mod_patch; // 24110
 	float ad_mod_beta; // 24111
-	int _24112[34];
-	int ad_hazard_dmg; // 24146
-	int _24147[2];
-	int ad_plasmagun_dmg; // 24149
-	int _24150[2];
-	int ad_bleeding_dmg; // 24152
-	int _24153[2];
-	int ad_player_health; // 24155
-	int _24156[2];
-	int ad_mapvar_update; // 24158
-	int _24159[2];
-	int ad_modver_check; // 24161
-	int _24162[6];
+	int _24112[56];
 	float ad_fog_active; // 24168
 	game::Ent ad_fog_control; // 24169
-	int ad_fog_colour; // 24170
-	int _24171[6];
-	int ad_fog_currcol; // 24177
-	int _24178[2];
-	int ad_fog_targcol; // 24180
-	int _24181[2];
-	int ad_fog_diffcol; // 24183
-	int _24184[4];
+	int _24170[18];
 	float ad_skyfog_active; // 24188
 	game::Ent ad_skyfog_control; // 24189
 	int _24190[6];
@@ -3807,516 +2918,27 @@ struct qglobals
 	int _24233[2];
 	float ad_secloc_running; // 24235
 	game::Ent ad_secloc_cam; // 24236
-	int _24237[15];
-	int ad_bbmins; // 24252
-	int _24253[2];
-	int ad_bbmaxs; // 24255
-	int _24256[2];
-	int ad_idmins; // 24258
-	int _24259[2];
-	int ad_idmaxs; // 24261
-	int _24262[20];
-	int ad_dmgskill_x; // 24282
-	int _24283[42];
-	int ad_anglockx_x; // 24325
-	int _24326[2];
-	int ad_anglocky_x; // 24328
-	int _24329[9];
-	int ad_orgladder; // 24338
-	int _24339[11];
-	int ad_respawn_ofs; // 24350
-	int _24351[17];
-	int ad_facevector; // 24368
-	int _24369[4];
-	int ad_faceangle_inc; // 24373
-	int _24374[39];
-	int ad_brkvol_x; // 24413
-	int _24414[37];
-	int ad_move_state; // 24451
-	int _24452[9];
-	int ad_attack_track; // 24461
-	int _24462[2];
-	int ad_attack_origin; // 24464
-	int _24465[12];
-	int ad_attack_offset; // 24477
-	int _24478[2];
-	int ad_attack_offset2; // 24480
-	int _24481[2];
-	int ad_attack_offset3; // 24483
-	int _24484[2];
-	int ad_attack_offset4; // 24486
-	int _24487[20];
-	int ad_meleeoffset; // 24507
-	int _24508[81];
-	int ad_jumprange_x; // 24589
-	int _24590[8];
-	int ad_rotateangles; // 24598
-	int _24599[56];
-	int ad_gh_dmg_x; // 24655
-	int _24656[2];
-	int ad_gh_linechain; // 24658
-	int _24659[2];
-	int ad_gh_jumpchain; // 24661
-	int _24662[2];
-	int ad_gh_boostchain; // 24664
-	int _24665[2];
-	int ad_gh_movemonster; // 24667
-	int _24668[17];
-	int ad_DEF_FOGEXT; // 24685
-	int _24686[3];
+	int _24237[452];
 	float ad_part_debug; // 24689
-	float ad_SVR_RUNEFLAG; // 24690, no definition
-	float ad_SVR_WORLDFLAG; // 24691, no definition
-	float ad_SVR_HIGHFLAG; // 24692, no definition
-	float ad_IT_ALLARMOR; // 24693, no definition
-	float ad_IT_CKEYALL; // 24694, no definition
-	int _24695[24];
-	float ad_ART_JUMPHEIGHT; // 24719, no definition
-	int _24720[8];
+	int _24690[38];
 	int ad_MON_ONFLR; // 24728
-	float ad_SPEED_PLAYAIM; // 24729, no definition
-	glm::vec3 ad_SPREAD_SG; // 24730, no definition
-	glm::vec3 ad_SPREAD_SG2; // 24733, no definition
-	glm::vec3 ad_SPREAD_SSG; // 24736, no definition
-	glm::vec3 ad_SPREAD_GRUNT; // 24739, no definition
-	glm::vec3 ad_SPREAD_DEF; // 24742, no definition
-	float ad_CT_REFLECTLIGHT; // 24745, no definition
-	float ad_SPEED_ARMYROCKPROJ; // 24746, no definition
-	float ad_SPEED_DGQFB; // 24747, no definition
-	float ad_CG_PROJGRENADES; // 24748, no definition
-	float ad_CG_OGRE; // 24749, no definition
-	float ad_SPEED_DEFLECTROCKET; // 24750, no definition
-	float ad_PARTICLE_STYLE_SRING; // 24751, no definition
+	int _24729[23];
 	glm::vec3 ad_ELEV_VIEW_OFS; // 24752, no definition
-	glm::vec3 ad_ELEV_SPID_OFS; // 24755, no definition
-	glm::vec3 ad_DAMAGE_RLPLAYER; // 24758, no definition
-	glm::vec3 ad_DAMAGE_RLICEG; // 24761, no definition
-	glm::vec3 ad_DAMAGE_RLBLORD; // 24764, no definition
-	glm::vec3 ad_DAMAGE_RLSKULLW; // 24767, no definition
-	glm::vec3 ad_DAMAGE_RLDROLE; // 24770, no definition
-	glm::vec3 ad_DAMAGE_RLARMY; // 24773, no definition
-	glm::vec3 ad_DAMAGE_RLSWEEPER; // 24776, no definition
-	glm::vec3 ad_DAMAGE_RLEIDO; // 24779, no definition
-	glm::vec3 ad_DAMAGE_RLDGUARDQ; // 24782, no definition
-	glm::vec3 ad_DAMAGE_RLFIRETOP; // 24785, no definition
-	glm::vec3 ad_DAMAGE_HMSHAL; // 24788, no definition
-	glm::vec3 ad_DAMAGE_PLASMA; // 24791, no definition
-	int _24794[15];
+	int _24755[54];
 	float ad_MONAI_MELEEGUG; // 24809, no definition
-	float ad_MONAI_CHARGEDGARDQ2; // 24810, no definition
-	glm::vec3 ad_MONAI_STOMPIMPACT; // 24811, no definition
-	int _24814[10];
-	int ad_SOUND_EMPTY; // 24824
-	int ad_MODEL_EMPTY; // 24825
-	int ad_MODEL_BROKEN; // 24826
-	int ad_MODEL_IMPACT; // 24827
-	int ad_MODEL_CORNER1; // 24828
-	int ad_MODEL_CORNER2; // 24829
-	int ad_MODEL_BACKPACK; // 24830
-	int ad_MODEL_PLAYER; // 24831
-	int ad_MODEL_PLAYER_HEAD; // 24832
-	int ad_MODEL_PLAYER_EYES; // 24833
-	int ad_MODEL_PLAYER_DANCE; // 24834
-	int ad_SOUND_PLAYER_JUMP; // 24835
-	int ad_SOUND_HEAL05; // 24836
-	int ad_SOUND_HEAL15; // 24837
-	int ad_SOUND_HEAL25; // 24838
-	int ad_SOUND_HEAL100; // 24839
-	int ad_SOUND_RESPAWN; // 24840
-	int ad_SOUND_TALK; // 24841
-	int ad_SOUND_MISFIRE; // 24842
-	int ad_SOUND_REXP3; // 24843
-	int ad_SOUND_PLASMA_LOAD; // 24844
-	int ad_SOUND_PLASMA_FIRE; // 24845
-	int ad_SOUND_PLASMA_HIT; // 24846
-	int ad_SOUND_LASER_FIRE; // 24847
-	int ad_SOUND_LASER_HIT; // 24848
-	int ad_SOUND_LASER_RIC; // 24849
-	int ad_SOUND_RESIST_ROCKET; // 24850
-	int ad_MODEL_HEAL5; // 24851
-	int ad_MODEL_HEAL15; // 24852
-	int ad_MODEL_HEAL15B; // 24853
-	int ad_MODEL_HEAL25; // 24854
-	int ad_MODEL_HEAL25B; // 24855
-	int ad_MODEL_HEAL100; // 24856
-	int ad_MODEL_HEAL100B; // 24857
-	int ad_MODEL_PROJ_DIAM2; // 24858
-	int ad_MODEL_PROJ_SMOKE; // 24859
-	int ad_MODEL_PROJ_SHELLC; // 24860
-	int ad_MODEL_PROJ_NG; // 24861
-	int ad_MODEL_PROJ_NGRED; // 24862
-	int ad_MODEL_PROJ_SNG; // 24863
-	int ad_MODEL_PROJ_GRENADE; // 24864
-	int ad_MODEL_PROJ_GRENADEGRN; // 24865
-	int ad_MODEL_PROJ_RINGSHOCK; // 24866
-	int ad_MODEL_PROJ_RINGBLAST; // 24867
-	int ad_MODEL_PROJ_ROCKET; // 24868
-	int ad_MODEL_PROJ_ROCKETGRN; // 24869
-	int ad_MODEL_PROJ_BEAM; // 24870
-	int ad_MODEL_PROJ_GHOOK; // 24871
-	int ad_MODEL_PROJ_FLESH; // 24872
-	int ad_MODEL_PROJ_FLESHP; // 24873
-	int ad_MODEL_PROJ_HKN; // 24874
-	int ad_MODEL_PROJ_HKNGRN; // 24875
-	int ad_MODEL_PROJ_DGUARDQ; // 24876
-	int ad_MODEL_PROJ_SERG; // 24877
-	int ad_MODEL_PROJ_FURY1; // 24878
-	int ad_MODEL_PROJ_FURY2; // 24879
-	int ad_MODEL_PROJ_JUDGER; // 24880
-	int ad_MODEL_PROJ_DLORD1; // 24881
-	int ad_MODEL_PROJ_DPRINCE1B; // 24882
-	int ad_MODEL_PROJ_DPRINCE1R; // 24883
-	int ad_MODEL_PROJ_DPRINCE2B; // 24884
-	int ad_MODEL_PROJ_DPRINCE2R; // 24885
-	int ad_MODEL_PROJ_NOUR1; // 24886
-	int ad_MODEL_PROJ_NOUR2B; // 24887
-	int ad_MODEL_PROJ_NOUR2P; // 24888
-	int ad_MODEL_PROJ_NOUR2S; // 24889
-	int ad_MODEL_PROJ_BLORD1B; // 24890
-	int ad_MODEL_PROJ_BLORD1S; // 24891
-	int ad_MODEL_PROJ_BLORDBOLT1; // 24892
-	int ad_MODEL_PROJ_BLORDBEAM1; // 24893
-	int ad_MODEL_PROJ_BLORD2B; // 24894
-	int ad_MODEL_PROJ_BLORDBOLT2; // 24895
-	int ad_MODEL_PROJ_BLORDBEAM2; // 24896
-	int ad_MODEL_PROJ_SHAMLIT; // 24897
-	int ad_MODEL_PROJ_SWEEPER1; // 24898
-	int ad_MODEL_PROJ_SWEEPER2B; // 24899
-	int ad_MODEL_PROJ_SWEEPER2R; // 24900
-	int ad_MODEL_PROJ_WIZ; // 24901
-	int ad_MODEL_PROJ_SPID; // 24902
-	int ad_MODEL_PROJ_VORE; // 24903
-	int ad_MODEL_PROJ_SWAMP; // 24904
-	int ad_MODEL_PROJ_SHAL; // 24905
-	int ad_MODEL_PROJ_SHALGRN; // 24906
-	int ad_MODEL_PROJ_SHOME; // 24907
-	int ad_MODEL_PROJ_SHOMEGRN; // 24908
-	int ad_MODEL_PROJ_SBALL; // 24909
-	int ad_MODEL_PROJ_SEGG; // 24910
-	int ad_MODEL_PROJ_SSHELL; // 24911
-	int ad_MODEL_PROJ_LAVA; // 24912
-	int ad_MODEL_PROJ_SLIME; // 24913
-	int ad_MODEL_PROJ_DROLE; // 24914
-	int ad_MODEL_PROJ_DROLEGRN; // 24915
-	int ad_MODEL_PROJ_LASER; // 24916
-	int ad_MODEL_PROJ_LASERGRN; // 24917
-	int ad_MODEL_PROJ_LASERBLUE; // 24918
-	int ad_MODEL_PROJ_LIGHTNING2; // 24919
-	int ad_MODEL_PROJ_PLASMA; // 24920
-	int ad_MODEL_PROJ_PLASMAGRN; // 24921
-	int ad_MODEL_PROJ_PGPLASMA; // 24922
-	int ad_MODEL_PROJ_GAPLASMA; // 24923
-	int ad_MODEL_PROJ_GAPLASMAGRN; // 24924
-	int ad_MODEL_PROJ_BOLT1; // 24925
-	int ad_MODEL_PROJ_BOLT2; // 24926
-	int ad_MODEL_PROJ_SWSKULL; // 24927
-	int ad_MODEL_PROJ_SWSKULLP; // 24928
-	int ad_MODEL_PROJ_SWBALL; // 24929
-	int ad_MODEL_PROJ_GARGBALL; // 24930
-	int ad_MODEL_PROJ_GARGOYLE; // 24931
-	int ad_MODEL_PROJ_GARGBALLGRN; // 24932
-	int ad_MODEL_PROJ_GARGOYLEGRN; // 24933
-	int ad_MODEL_PROJ_WTRAIL; // 24934
-	int ad_MODEL_PROJ_WBALL; // 24935
-	int ad_MODEL_PROJ_WBONE; // 24936
-	int ad_MODEL_PROJ_WPOISON; // 24937
-	int ad_MODEL_PROJ_WEGG; // 24938
-	int ad_MODEL_PROJ_WSHELL; // 24939
-	int ad_MODEL_PROJ_SCORP; // 24940
-	int ad_MODEL_PROJ_MBALL; // 24941
-	int ad_MODEL_PROJ_MPLASMA; // 24942
-	int ad_MODEL_PROJ_MPOISON; // 24943
-	int ad_MODEL_PROJ_MBLOOD; // 24944
-	int ad_MODEL_PROJ_GROCK1; // 24945
-	int ad_MODEL_PROJ_GROCK2; // 24946
-	int ad_MODEL_PROJ_EIDO1; // 24947
-	int ad_MODEL_PROJ_GSHARD; // 24948
-	int ad_MODEL_PROJ_RAIND; // 24949
-	int ad_MODEL_PROJ_ELF; // 24950
-	int ad_MODEL_PROJ_SNOWBALL; // 24951
-	int ad_MODEL_PROJ_CHTHON1; // 24952
-	int ad_MODEL_PROJ_SHUB1; // 24953
-	int ad_MODEL_PROJ_SHUB2; // 24954
-	int ad_SEXP_SMALL; // 24955
-	int ad_SEXP_MED; // 24956
-	int ad_SEXP_BIG; // 24957
-	int ad_SEXP_PLASMA_SMALL; // 24958
-	int ad_SEXP_PLASMA_BIG; // 24959
-	int ad_SEXP_POISON_SMALL; // 24960
-	int ad_SEXP_POISON_MED; // 24961
-	int ad_SEXP_ELECTRIC; // 24962
-	int ad_SEXP_ICE_BIG; // 24963
-	int ad_SBURST_FLAME; // 24964
-	int ad_SBURST_FLAMEDP; // 24965
-	int ad_SBURST_POISON; // 24966
-	int ad_SBURST_POISONDP; // 24967
-	int ad_SBURST_SMOKE; // 24968
-	int ad_SBURST_STEAM; // 24969
-	int ad_SBUBBLE_DROWN; // 24970
-	int ad_SWATER_DRIP; // 24971
-	int ad_SWATER_SPLASH; // 24972
-	int ad_SBLOOD_DRIP; // 24973
-	int ad_SBLOOD_SPLASH; // 24974
-	int ad_SSLIME_DRIP; // 24975
-	int ad_SSLIME_SPLASH; // 24976
-	int ad_SMARSH_SMALL; // 24977
-	int ad_SMARSH_MED; // 24978
-	int ad_MODEL_GWEAP_AXE; // 24979
-	int ad_MODEL_GWEAP_UPAXE; // 24980
-	int ad_MODEL_GWEAP_GHOOK; // 24981
-	int ad_MODEL_GWEAP_SG; // 24982
-	int ad_MODEL_GWEAP_SSG; // 24983
-	int ad_MODEL_GWEAP_UPSSG; // 24984
-	int ad_MODEL_GWEAP_NG; // 24985
-	int ad_MODEL_GWEAP_SNG; // 24986
-	int ad_MODEL_GWEAP_GL; // 24987
-	int ad_MODEL_GWEAP_RL; // 24988
-	int ad_MODEL_GWEAP_LG; // 24989
-	int ad_MODEL_GWEAP_UPLG; // 24990
-	int ad_MODEL_VWEAP_AXE; // 24991
-	int ad_MODEL_VWEAP_UPAXE; // 24992
-	int ad_MODEL_VWEAP_GHOOK; // 24993
-	int ad_MODEL_VWEAP_SG; // 24994
-	int ad_MODEL_VWEAP_SSG; // 24995
-	int ad_MODEL_VWEAP_UPSSG; // 24996
-	int ad_MODEL_VWEAP_NG; // 24997
-	int ad_MODEL_VWEAP_SNG; // 24998
-	int ad_MODEL_VWEAP_GL; // 24999
-	int ad_MODEL_VWEAP_RL; // 25000
-	int ad_MODEL_VWEAP_LG; // 25001
-	int ad_MODEL_VWEAP_UPLG; // 25002
-	int ad_SOUND_GHOOKFIRE; // 25003
-	int ad_SOUND_ARTSUIT1; // 25004
-	int ad_SOUND_ARTSUIT2; // 25005
-	int ad_SOUND_ARTPENT1; // 25006
-	int ad_SOUND_ARTPENT2; // 25007
-	int ad_SOUND_ARTPENT3; // 25008
-	int ad_SOUND_ARTINV1; // 25009
-	int ad_SOUND_ARTINV2; // 25010
-	int ad_SOUND_ARTINV3; // 25011
-	int ad_SOUND_ARTQUAD1; // 25012
-	int ad_SOUND_ARTQUAD2; // 25013
-	int ad_SOUND_ARTQUAD3; // 25014
-	int ad_SOUND_ARTSHARP1; // 25015
-	int ad_SOUND_ARTSHARP2; // 25016
-	int ad_SOUND_ARTSHARP3; // 25017
-	int ad_SOUND_ARTNAILP1; // 25018
-	int ad_SOUND_ARTNAILP2; // 25019
-	int ad_SOUND_ARTNAILP3; // 25020
-	int ad_SOUND_ARTLSHIELD1; // 25021
-	int ad_SOUND_ARTLSHIELD2; // 25022
-	int ad_SOUND_ARTLSHIELD3; // 25023
-	int ad_SOUND_ARTAIRTANK1; // 25024
-	int ad_SOUND_ARTAIRTANK2; // 25025
-	int ad_SOUND_ARTAIRTANK3; // 25026
-	int ad_SOUND_ARTAIRTANK3B; // 25027
-	int ad_SOUND_ARTBLASTBELT1; // 25028
-	int ad_SOUND_ARTBLASTBELT2; // 25029
-	int ad_SOUND_ARTBLASTBELT3; // 25030
-	int ad_SOUND_ARTJUMPBOOTS1; // 25031
-	int ad_SOUND_ARTJUMPBOOTS2; // 25032
-	int ad_SOUND_ARTJUMPBOOTS3A; // 25033
-	int ad_SOUND_ARTJUMPBOOTS3B; // 25034
-	int ad_SOUND_ARTJUMPBOOTS3C; // 25035
-	int ad_SOUND_HEARTBEAT; // 25036
-	int ad_SOUND_FS_SLOW1; // 25037
-	int ad_SOUND_FS_SLOW2; // 25038
-	int ad_SOUND_FS_SLOW3; // 25039
-	int ad_SOUND_FS_SLOW4; // 25040
-	int ad_SOUND_FS_SLOW5; // 25041
-	int ad_SOUND_FS_DRAG1; // 25042
-	int ad_SOUND_FS_DRAG2; // 25043
-	int ad_SOUND_FS_DRAG3; // 25044
-	int ad_SOUND_FS_DRAG4; // 25045
-	int ad_SOUND_FS_DRAG5; // 25046
-	int ad_SOUND_FS_LIGHT1; // 25047
-	int ad_SOUND_FS_LIGHT2; // 25048
-	int ad_SOUND_FS_LIGHT3; // 25049
-	int ad_SOUND_FS_LIGHT4; // 25050
-	int ad_SOUND_FS_LIGHT5; // 25051
-	int ad_SOUND_FS_MEDIUM1; // 25052
-	int ad_SOUND_FS_MEDIUM2; // 25053
-	int ad_SOUND_FS_MEDIUM3; // 25054
-	int ad_SOUND_FS_MEDIUM4; // 25055
-	int ad_SOUND_FS_MEDIUM5; // 25056
-	int ad_SOUND_FS_HEAVY1; // 25057
-	int ad_SOUND_FS_HEAVY2; // 25058
-	int ad_SOUND_FS_HEAVY3; // 25059
-	int ad_SOUND_FS_HEAVY4; // 25060
-	int ad_SOUND_FS_HEAVY5; // 25061
-	int ad_SOUND_FS_LARGE1; // 25062
-	int ad_SOUND_FS_LARGE2; // 25063
-	int ad_SOUND_FS_LARGE3; // 25064
-	int ad_SOUND_FS_LARGE4; // 25065
-	int ad_SOUND_FS_LARGE5; // 25066
-	int ad_SOUND_FS_GIANT1; // 25067
-	int ad_SOUND_FS_GIANT2; // 25068
-	int ad_SOUND_FS_GIANT3; // 25069
-	int ad_SOUND_FS_GIANT4; // 25070
-	int ad_SOUND_FS_GIANT5; // 25071
-	int _25072[27];
+	int _24810[289];
 	float ad_CG_ZOMBIE; // 25099, no definition
-	float ad_CG_BOSS; // 25100, no definition
-	float ad_CT_MISCCAM; // 25101, no definition
-	float ad_PARTICLE_STYLE_BLASTBELT; // 25102, no definition
-	float ad_CT_TETHERENT; // 25103, no definition
-	float ad_CT_ESTATE; // 25104, no definition
-	float ad_CT_TEMPSPARK; // 25105, no definition
-	float ad_CT_TEMPSTREAM; // 25106, no definition
-	float ad_CT_TEMPTRIG; // 25107, no definition
-	float ad_CT_REFLECTPLASMA; // 25108, no definition
-	float ad_CT_SUMMONLIGHT; // 25109, no definition
-	float ad_CT_TARGETNUMBER; // 25110, no definition
-	float ad_CT_MONENFORCER; // 25111, no definition
-	float ad_CT_MONDEMON; // 25112, no definition
-	float ad_CT_MONDOG; // 25113, no definition
-	float ad_CT_MONFISH; // 25114, no definition
-	float ad_CT_MONKNIGHT; // 25115, no definition
-	float ad_CT_MONOGRE; // 25116, no definition
-	float ad_CT_MONOGREFISH; // 25117, no definition
-	float ad_CT_MONSHAL; // 25118, no definition
-	float ad_CT_MONSHAM; // 25119, no definition
-	float ad_CT_MONBOGLORD; // 25120, no definition
-	float ad_CT_MONWIZARD; // 25121, no definition
-	float ad_CT_CACHEWIZARD; // 25122, no definition
-	float ad_CT_MINIONWIZARD; // 25123, no definition
-	float ad_CT_MONZOMBIE; // 25124, no definition
-	float ad_CT_MONIDCHTHON; // 25125, no definition
-	float ad_CT_MONXXCHTHON; // 25126, no definition
-	float ad_CT_MONFIRETOP; // 25127, no definition
-	float ad_CT_MONIDSHUB; // 25128, no definition
-	float ad_CT_MONXXSHUB; // 25129, no definition
-	float ad_CT_MONDCROSS; // 25130, no definition
-	float ad_CT_MONDFURY; // 25131, no definition
-	float ad_CT_MONDKNIGHT; // 25132, no definition
-	float ad_CT_MONDPRINCE; // 25133, no definition
-	float ad_CT_MONDSERG; // 25134, no definition
-	float ad_CT_MONLOSTSOUL; // 25135, no definition
-	float ad_CT_CACHELOSTSOUL; // 25136, no definition
-	float ad_CT_MINIONLOSTSOUL; // 25137, no definition
-	float ad_CT_MONHOGRE; // 25138, no definition
-	float ad_CT_MONHOGREHAM; // 25139, no definition
-	float ad_CT_MONZOMBIEK; // 25140, no definition
-	float ad_CT_MONNOUR; // 25141, no definition
+	int _25100[42];
 	float ad_CT_MONARMYROCKET; // 25142, no definition
 	float ad_CT_MONARMYGRENADE; // 25143, no definition
 	float ad_CT_MONARMYPLASMA; // 25144, no definition
 	float ad_CT_MONDEFENDER; // 25145, no definition
 	float ad_CT_MONELIMATOR; // 25146, no definition
-	float ad_CT_MONDEFLECTOR; // 25147, no definition
-	int _25148;
-	float ad_CT_MONBOIL; // 25149, no definition
-	float ad_CT_MONSEEKER; // 25150, no definition
-	float ad_CT_MONSWEEPER; // 25151, no definition
-	float ad_CT_MONMAMMOTH; // 25152, no definition
-	float ad_CT_MONJUDGE; // 25153, no definition
-	float ad_CT_MONJUSTICE; // 25154, no definition
-	float ad_CT_MONSPIDER; // 25155, no definition
-	float ad_CT_CACHESPIDER; // 25156, no definition
-	float ad_CT_MINIONSPIDER; // 25157, no definition
-	float ad_CT_MONSTEELCLAW; // 25158, no definition
-	float ad_CT_MONSCORPION; // 25159, no definition
-	float ad_CT_CACHESCORPION; // 25160, no definition
-	float ad_CT_MINIONSCORPION; // 25161, no definition
-	float ad_CT_MONSKULLW; // 25162, no definition
-	float ad_CT_MONGARGOYLE; // 25163, no definition
-	float ad_CT_CACHEGARGOYLE; // 25164, no definition
-	float ad_CT_MINIONGARGOYLE; // 25165, no definition
-	float ad_CT_MONGOLEM; // 25166, no definition
-	float ad_CT_MONICEGOLEM; // 25167, no definition
-	float ad_CT_MONICEGOLEMWAVE; // 25168, no definition
-	float ad_CT_MONMINOTAUR; // 25169, no definition
-	float ad_CT_MONEIDOLON; // 25170, no definition
-	float ad_CT_MONEIDOLONWAVE; // 25171, no definition
-	float ad_CT_MONWRAITH; // 25172, no definition
-	float ad_CT_MONMUMMY; // 25173, no definition
-	float ad_CT_MONEEL; // 25174, no definition
-	float ad_CT_MONINVSWORD; // 25175, no definition
-	float ad_CT_MONELF; // 25176, no definition
-	float ad_CT_MONRAINDEER; // 25177, no definition
-	float ad_CT_MONSNOWMAN; // 25178, no definition
-	float ad_CT_MONSANTA; // 25179, no definition
-	float ad_CT_MONVORELING; // 25180, no definition
-	float ad_CT_CACHEVORELING; // 25181, no definition
-	float ad_CT_MINIONVORELING; // 25182, no definition
-	float ad_CT_MONSWAMPLING; // 25183, no definition
-	float ad_CT_MONDGUARDQ; // 25184, no definition
-	float ad_CT_MONDLORD; // 25185, no definition
-	float ad_CT_MONDROLE; // 25186, no definition
-	float ad_CT_MONFREDDIE; // 25187, no definition
-	float ad_CT_MONGAUNT; // 25188, no definition
-	float ad_CT_CACHEGAUNT; // 25189, no definition
-	float ad_CT_MINIONGAUNT; // 25190, no definition
-	float ad_CT_MONJIM; // 25191, no definition
-	float ad_CT_MONJIMROCKET; // 25192, no definition
-	float ad_CT_MONSENTINEL; // 25193, no definition
+	int _25147[47];
 	float ad_CT_MONPYRO; // 25194, no definition
 	float ad_CT_MONFUMIGATOR; // 25195, no definition
 	float ad_CT_MONCENTURION; // 25196, no definition
-	float ad_CT_MONFLOYD; // 25197, no definition
-	float ad_CT_PROJ_TRACE; // 25198, no definition
-	float ad_CT_PROJ_TRACEPART; // 25199, no definition
-	float ad_CT_PROJ_SHELLC; // 25200, no definition
-	float ad_CT_PROJ_SG; // 25201, no definition
-	float ad_CT_PROJ_SSG; // 25202, no definition
-	float ad_CT_PROJ_NG; // 25203, no definition
-	float ad_CT_PROJ_SNG; // 25204, no definition
-	float ad_CT_PROJ_MONNG; // 25205, no definition
-	float ad_CT_PROJ_REFNG; // 25206, no definition
-	float ad_CT_PROJ_HKN; // 25207, no definition
-	float ad_CT_PROJ_WBONE; // 25208, no definition
-	float ad_CT_PROJ_GROCK; // 25209, no definition
-	float ad_CT_PROJ_SCORP; // 25210, no definition
-	float ad_CT_PROJ_DLORD; // 25211, no definition
-	float ad_CT_PROJ_SANTA; // 25212, no definition
-	float ad_CT_PROJ_WIZ; // 25213, no definition
-	float ad_CT_PROJ_NOUR1; // 25214, no definition
-	float ad_CT_PROJ_MPOISON; // 25215, no definition
-	float ad_CT_PROJ_MBLOOD; // 25216, no definition
-	float ad_CT_PROJ_FURY2; // 25217, no definition
-	float ad_CT_PROJ_PLASMA; // 25218, no definition
-	float ad_CT_PROJ_FLAME; // 25219, no definition
-	float ad_CT_PROJ_LASER; // 25220, no definition
-	float ad_CT_PROJ_RICLASER; // 25221, no definition
-	float ad_CT_PROJ_WBOLT; // 25222, no definition
-	float ad_CT_PROJ_BOLT1; // 25223, no definition
-	float ad_CT_PROJ_BLBOLT; // 25224, no definition
-	float ad_CT_PROJ_BLBOLT2; // 25225, no definition
-	float ad_CT_PROJ_GLMON; // 25226, no definition
-	float ad_CT_PROJ_MEGG; // 25227, no definition
-	float ad_CT_PROJ_CHTHON2; // 25228, no definition
-	float ad_CT_PROJ_SHUB2; // 25229, no definition
-	float ad_CT_PROJ_NOUR2; // 25230, no definition
-	float ad_CT_PROJ_FLESH; // 25231, no definition
-	float ad_CT_PROJ_SPID; // 25232, no definition
-	float ad_CT_PROJ_VORE; // 25233, no definition
-	float ad_CT_PROJ_SWAMP; // 25234, no definition
-	float ad_CT_PROJ_ELF; // 25235, no definition
-	float ad_CT_PROJ_SWEEPER2; // 25236, no definition
-	float ad_CT_PROJ_DPRINCE2; // 25237, no definition
-	float ad_CT_PROJ_ROCKET; // 25238, no definition
-	float ad_CT_PROJ_ARMY; // 25239, no definition
-	float ad_CT_PROJ_JIM2; // 25240, no definition
-	float ad_CT_PROJ_SKULLW; // 25241, no definition
-	float ad_CT_PROJ_SEEKER; // 25242, no definition
-	float ad_CT_PROJ_RAINDEER; // 25243, no definition
-	float ad_CT_PROJ_DGUARDQ; // 25244, no definition
-	float ad_CT_PROJ_DEFLECT1; // 25245, no definition
-	float ad_CT_PROJ_SWEEP1; // 25246, no definition
-	float ad_CT_PROJ_GARG; // 25247, no definition
-	float ad_CT_PROJ_DROLE; // 25248, no definition
-	float ad_CT_PROJ_FURY1; // 25249, no definition
-	float ad_CT_PROJ_DPRINCE1; // 25250, no definition
-	float ad_CT_PROJ_JUDGER; // 25251, no definition
-	float ad_CT_PROJ_JUSTICER; // 25252, no definition
-	float ad_CT_PROJ_LAVA; // 25253, no definition
-	float ad_CT_PROJ_CHTHON; // 25254, no definition
-	float ad_CT_PROJ_FIRETOP; // 25255, no definition
-	float ad_CT_PROJ_EIDO1; // 25256, no definition
-	float ad_CT_PROJ_ICEG1; // 25257, no definition
-	float ad_CT_PROJ_BLORD; // 25258, no definition
-	float ad_CT_PROJ_BLORD2; // 25259, no definition
-	int _25260[138];
+	int _25197[201];
 	float ad_gettaginfo_parent; // 25398
 	game::Str ad_gettaginfo_name; // 25399
 	glm::vec3 ad_gettaginfo_offset; // 25400
@@ -4328,14 +2950,9 @@ struct qglobals
 	float ad_trace_dphitcontents; // 25414
 	float ad_trace_dphitq3surfaceflags; // 25415
 	game::Str ad_trace_dphittexturename; // 25416
-	int ad_color_x; // 25417
-	int _25418[6];
+	int _25417[7];
 	float ad_mathlib_accuracy; // 25424
-	int _25425[71];
-	int ad_neworigin; // 25496
-	int _25497[6];
-	int ad_dest; // 25503
-	int _25504[51];
+	int _25425[130];
 	float ad_magicseed_x; // 25555, no definition
 	float ad_magicseed_y; // 25556, no definition
 	float ad_magicseed_z; // 25557, no definition
@@ -4347,203 +2964,7 @@ struct qglobals
 	float ad_randomcache; // 25583
 	float ad_savegamechaos; // 25584
 	float ad_savegameseed; // 25585
-	float ad_RND_RANGEMAX; // 25586, no definition
-	float ad_RND_MAGICB; // 25587, no definition
-	float ad_RND_NEGATIVE; // 25588, no definition
-	float ad_RND_POSITIVE; // 25589, no definition
-	float ad_RND_HIGH; // 25590, no definition
-	int _25591[80];
-	int ad_RND_SURPRISEPOS; // 25671
-	int ad_RND_SURPRISENEG; // 25672
-	int _25673[120];
-	int ad_SOUND_BRK_ROCK; // 25793
-	int ad_SOUND_BRK_WOOD; // 25794
-	int ad_SOUND_BRK_GLASS; // 25795
-	int ad_SOUND_BRK_METAL; // 25796
-	int ad_SOUND_BRK_FLESH; // 25797
-	int ad_SOUND_BRK_CERAMIC; // 25798
-	int ad_SOUND_IMP_ROCK1; // 25799
-	int ad_SOUND_IMP_ROCK2; // 25800
-	int ad_SOUND_IMP_ROCK3; // 25801
-	int ad_SOUND_IMP_ROCK4; // 25802
-	int ad_SOUND_IMP_WOOD1; // 25803
-	int ad_SOUND_IMP_WOOD2; // 25804
-	int ad_SOUND_IMP_WOOD3; // 25805
-	int ad_SOUND_IMP_WOOD4; // 25806
-	int ad_SOUND_IMP_GLASS1; // 25807
-	int ad_SOUND_IMP_GLASS2; // 25808
-	int ad_SOUND_IMP_GLASS3; // 25809
-	int ad_SOUND_IMP_GLASS4; // 25810
-	int ad_SOUND_IMP_METAL1; // 25811
-	int ad_SOUND_IMP_METAL2; // 25812
-	int ad_SOUND_IMP_METAL3; // 25813
-	int ad_SOUND_IMP_METAL4; // 25814
-	int ad_SOUND_IMP_FLESH1; // 25815
-	int ad_SOUND_IMP_FLESH2; // 25816
-	int ad_SOUND_IMP_FLESH3; // 25817
-	int ad_SOUND_IMP_FLESH4; // 25818
-	int ad_SOUND_IMP_CERAMIC1; // 25819
-	int ad_SOUND_IMP_CERAMIC2; // 25820
-	int ad_SOUND_IMP_CERAMIC3; // 25821
-	int ad_SOUND_IMP_CERAMIC4; // 25822
-	int ad_MODEL_BRK_ROCK1A; // 25823
-	int ad_MODEL_BRK_ROCK1B; // 25824
-	int ad_MODEL_BRK_ROCK1C; // 25825
-	int ad_MODEL_BRK_ROCK1D; // 25826
-	int ad_MODEL_BRK_ROCK2A; // 25827
-	int ad_MODEL_BRK_ROCK2B; // 25828
-	int ad_MODEL_BRK_ROCK2C; // 25829
-	int ad_MODEL_BRK_ROCK2D; // 25830
-	int ad_MODEL_BRK_ROCK3A; // 25831
-	int ad_MODEL_BRK_ROCK3B; // 25832
-	int ad_MODEL_BRK_ROCK3C; // 25833
-	int ad_MODEL_BRK_ROCK3D; // 25834
-	int ad_MODEL_BRK_ROCK4A; // 25835
-	int ad_MODEL_BRK_ROCK4B; // 25836
-	int ad_MODEL_BRK_ROCK4C; // 25837
-	int ad_MODEL_BRK_ROCK4D; // 25838
-	int ad_MODEL_BRK_ROCK5A; // 25839
-	int ad_MODEL_BRK_ROCK5B; // 25840
-	int ad_MODEL_BRK_ROCK5C; // 25841
-	int ad_MODEL_BRK_ROCK5D; // 25842
-	int ad_MODEL_BRK_ROCK6A; // 25843
-	int ad_MODEL_BRK_ROCK6B; // 25844
-	int ad_MODEL_BRK_ROCK6C; // 25845
-	int ad_MODEL_BRK_ROCK6D; // 25846
-	int ad_MODEL_BRK_ROCK7A; // 25847
-	int ad_MODEL_BRK_ROCK7B; // 25848
-	int ad_MODEL_BRK_ROCK7C; // 25849
-	int ad_MODEL_BRK_ROCK7D; // 25850
-	int ad_MODEL_BRK_ROCK8A; // 25851
-	int ad_MODEL_BRK_ROCK8B; // 25852
-	int ad_MODEL_BRK_ROCK8C; // 25853
-	int ad_MODEL_BRK_ROCK8D; // 25854
-	int ad_MODEL_BRK_ROCK9A; // 25855
-	int ad_MODEL_BRK_ROCK9B; // 25856
-	int ad_MODEL_BRK_ROCK9C; // 25857
-	int ad_MODEL_BRK_ROCK9D; // 25858
-	int ad_MODEL_BRK_WOOD1A; // 25859
-	int ad_MODEL_BRK_WOOD1B; // 25860
-	int ad_MODEL_BRK_WOOD1C; // 25861
-	int ad_MODEL_BRK_WOOD1D; // 25862
-	int ad_MODEL_BRK_WOOD2A; // 25863
-	int ad_MODEL_BRK_WOOD2B; // 25864
-	int ad_MODEL_BRK_WOOD2C; // 25865
-	int ad_MODEL_BRK_WOOD2D; // 25866
-	int ad_MODEL_BRK_WOOD3A; // 25867
-	int ad_MODEL_BRK_WOOD3B; // 25868
-	int ad_MODEL_BRK_WOOD3C; // 25869
-	int ad_MODEL_BRK_WOOD3D; // 25870
-	int ad_MODEL_BRK_WOOD4A; // 25871
-	int ad_MODEL_BRK_WOOD4B; // 25872
-	int ad_MODEL_BRK_WOOD4C; // 25873
-	int ad_MODEL_BRK_WOOD4D; // 25874
-	int ad_MODEL_BRK_GLASS1A; // 25875
-	int ad_MODEL_BRK_GLASS1B; // 25876
-	int ad_MODEL_BRK_GLASS1C; // 25877
-	int ad_MODEL_BRK_GLASS1D; // 25878
-	int ad_MODEL_BRK_GLASS2A; // 25879
-	int ad_MODEL_BRK_GLASS2B; // 25880
-	int ad_MODEL_BRK_GLASS2C; // 25881
-	int ad_MODEL_BRK_GLASS2D; // 25882
-	int ad_MODEL_BRK_GLASS3A; // 25883
-	int ad_MODEL_BRK_GLASS3B; // 25884
-	int ad_MODEL_BRK_GLASS3C; // 25885
-	int ad_MODEL_BRK_GLASS3D; // 25886
-	int ad_MODEL_BRK_GLASS4A; // 25887
-	int ad_MODEL_BRK_GLASS4B; // 25888
-	int ad_MODEL_BRK_GLASS4C; // 25889
-	int ad_MODEL_BRK_GLASS4D; // 25890
-	int ad_MODEL_BRK_METAL1A; // 25891
-	int ad_MODEL_BRK_METAL1B; // 25892
-	int ad_MODEL_BRK_METAL1C; // 25893
-	int ad_MODEL_BRK_METAL1D; // 25894
-	int ad_MODEL_BRK_METAL2A; // 25895
-	int ad_MODEL_BRK_METAL2B; // 25896
-	int ad_MODEL_BRK_METAL2C; // 25897
-	int ad_MODEL_BRK_METAL2D; // 25898
-	int ad_MODEL_BRK_METAL3A; // 25899
-	int ad_MODEL_BRK_METAL3B; // 25900
-	int ad_MODEL_BRK_METAL3C; // 25901
-	int ad_MODEL_BRK_METAL3D; // 25902
-	int ad_MODEL_BRK_METAL4A; // 25903
-	int ad_MODEL_BRK_METAL4B; // 25904
-	int ad_MODEL_BRK_METAL4C; // 25905
-	int ad_MODEL_BRK_METAL4D; // 25906
-	int ad_MODEL_BRK_METAL5A; // 25907
-	int ad_MODEL_BRK_METAL5B; // 25908
-	int ad_MODEL_BRK_METAL5C; // 25909
-	int ad_MODEL_BRK_METAL5D; // 25910
-	int ad_MODEL_BRK_BRICK1A; // 25911
-	int ad_MODEL_BRK_BRICK1B; // 25912
-	int ad_MODEL_BRK_BRICK1C; // 25913
-	int ad_MODEL_BRK_BRICK1D; // 25914
-	int ad_MODEL_BRK_BRICK2A; // 25915
-	int ad_MODEL_BRK_BRICK2B; // 25916
-	int ad_MODEL_BRK_BRICK2C; // 25917
-	int ad_MODEL_BRK_BRICK2D; // 25918
-	int ad_MODEL_BRK_BRICK3A; // 25919
-	int ad_MODEL_BRK_BRICK3B; // 25920
-	int ad_MODEL_BRK_BRICK3C; // 25921
-	int ad_MODEL_BRK_BRICK3D; // 25922
-	int ad_MODEL_BRK_BRICK4A; // 25923
-	int ad_MODEL_BRK_BRICK4B; // 25924
-	int ad_MODEL_BRK_BRICK4C; // 25925
-	int ad_MODEL_BRK_BRICK4D; // 25926
-	int ad_MODEL_BRK_BRICK5A; // 25927
-	int ad_MODEL_BRK_BRICK5B; // 25928
-	int ad_MODEL_BRK_BRICK5C; // 25929
-	int ad_MODEL_BRK_BRICK5D; // 25930
-	int ad_MODEL_BRK_BRICK6A; // 25931
-	int ad_MODEL_BRK_BRICK6B; // 25932
-	int ad_MODEL_BRK_BRICK6C; // 25933
-	int ad_MODEL_BRK_BRICK6D; // 25934
-	int ad_MODEL_BRK_BRICK7A; // 25935
-	int ad_MODEL_BRK_BRICK7B; // 25936
-	int ad_MODEL_BRK_BRICK7C; // 25937
-	int ad_MODEL_BRK_BRICK7D; // 25938
-	int ad_MODEL_BRK_BRICK8A; // 25939
-	int ad_MODEL_BRK_BRICK8B; // 25940
-	int ad_MODEL_BRK_BRICK8C; // 25941
-	int ad_MODEL_BRK_BRICK8D; // 25942
-	int ad_MODEL_BRK_FLESH1A; // 25943
-	int ad_MODEL_BRK_FLESH1B; // 25944
-	int ad_MODEL_BRK_FLESH1C; // 25945
-	int ad_MODEL_BRK_FLESH1D; // 25946
-	int ad_MODEL_BRK_FLESH2A; // 25947
-	int ad_MODEL_BRK_FLESH2B; // 25948
-	int ad_MODEL_BRK_FLESH2C; // 25949
-	int ad_MODEL_BRK_FLESH2D; // 25950
-	int ad_MODEL_BRK_FLESH3A; // 25951
-	int ad_MODEL_BRK_FLESH3B; // 25952
-	int ad_MODEL_BRK_FLESH3C; // 25953
-	int ad_MODEL_BRK_FLESH3D; // 25954
-	int ad_SOUND_AXE_SWIPE1; // 25955
-	int ad_SOUND_AXE_SWIPE2; // 25956
-	int ad_SOUND_AXE_WOOD; // 25957
-	int ad_SOUND_AXE_GLASS; // 25958
-	int ad_SOUND_AXE_METAL; // 25959
-	int ad_SOUND_AXE_FLESH; // 25960
-	int ad_SOUND_AXE_CERAMIC; // 25961
-	int ad_SOUND_AXE_PLAYER; // 25962
-	int ad_SOUND_AXE_STONE; // 25963
-	int _25964[22];
-	int ad_SOUND_PUSH_ROCK1; // 25986
-	int ad_SOUND_PUSH_ROCK2; // 25987
-	int ad_SOUND_PUSH_ROCK3; // 25988
-	int ad_SOUND_PUSH_WOOD1; // 25989
-	int ad_SOUND_PUSH_WOOD2; // 25990
-	int ad_SOUND_PUSH_WOOD3; // 25991
-	int ad_SOUND_PUSH_GLASS1; // 25992
-	int ad_SOUND_PUSH_GLASS2; // 25993
-	int ad_SOUND_PUSH_GLASS3; // 25994
-	int ad_SOUND_PUSH_METAL1; // 25995
-	int ad_SOUND_PUSH_METAL2; // 25996
-	int ad_SOUND_PUSH_METAL3; // 25997
-	int ad_SOUND_PUSH_BRICK1; // 25998
-	int ad_SOUND_PUSH_BRICK2; // 25999
-	int ad_SOUND_PUSH_BRICK3; // 26000
-	int _26001[14];
+	int _25586[429];
 	int ad_shad_str[10]; // 26015, saved as ev_string
 	int _26025[7];
 	float ad_part_message; // 26032
@@ -4555,233 +2976,14 @@ struct qglobals
 	float ad_part_max; // 26038
 	float ad_part_multiplier; // 26039
 	game::Ent ad_part; // 26040
-	int _26041[15];
-	int ad_dpp_vel; // 26056
-	int _26057[6];
-	int ad_part_qcdir; // 26063
-	int _26064[7];
-	int ad_part_qcorigin; // 26071
-	int _26072[18];
-	int ad_part_ofs; // 26090
-	int _26091[3];
-	int ad_part_velbase; // 26094
-	int _26095[2];
-	int ad_part_vel; // 26097
-	int _26098[6];
-	int ad_part_vol; // 26104
-	int _26105[29];
-	int ad_DPP_TRBLOOD; // 26134
-	int ad_DPP_TRSBLOOD; // 26135
-	int ad_DPP_TRPBLOOD; // 26136
-	int ad_DPP_TRLASER; // 26137
-	int ad_DPP_TEEXPLODE; // 26138
-	int ad_DPP_TRPLASMA; // 26139
-	int ad_DPP_TEPLASMA; // 26140
-	int ad_DPP_TEPLASMABIG; // 26141
-	int ad_DPP_TRPOISON; // 26142
-	int ad_DPP_TEPOISON; // 26143
-	int ad_DPP_TEPOISONMED; // 26144
-	int ad_DPP_TEBSMOKE; // 26145
-	int ad_DPP_TEBFLAME; // 26146
-	int ad_DPP_TEBPOISON; // 26147
-	int ad_DPP_PORTALFRONT; // 26148
-	int ad_DPP_PORTALSIDE; // 26149
-	int ad_DPP_PORTALDOWN; // 26150
-	int ad_DPP_PORTALUP; // 26151
-	int ad_DPP_FCIRCLE; // 26152
-	int ad_DPP_BFCIRCLE; // 26153
-	int ad_DPP_JUMPPAD; // 26154
-	int ad_DPP_BOOKBLUE; // 26155
-	int ad_DPP_BOOKRED; // 26156
-	int ad_DPP_BOOKGOLD; // 26157
-	int ad_DPP_OPENBOOKBLUE; // 26158
-	int ad_DPP_OPENBOOKRED; // 26159
-	int ad_DPP_OPENBOOKGOLD; // 26160
-	int ad_DPP_ELECTRIC; // 26161
-	int ad_DPP_FLAMES; // 26162
-	int ad_DPP_FLAMET; // 26163
-	int ad_DPP_FLAMEL; // 26164
-	int ad_DPP_SKILLPILLAR; // 26165
-	int ad_DPP_BSKILLPILLAR; // 26166
-	int ad_DPP_GSKILLPILLAR; // 26167
-	int ad_DPP_PSKILLPILLAR; // 26168
-	int ad_DPP_ALTARRED; // 26169
-	int ad_DPP_ALTARGREY; // 26170
-	int ad_DPP_RESPAWN; // 26171
-	int ad_DPP_MEGAH; // 26172
-	int ad_DPP_ARMOR1; // 26173
-	int ad_DPP_ARMOR2; // 26174
-	int ad_DPP_ARMOR2BLUE; // 26175
-	int ad_DPP_ARMOR3; // 26176
-	int ad_DPP_KEYSILVER; // 26177
-	int ad_DPP_KEYGOLD; // 26178
-	int ad_DPP_KEYRED; // 26179
-	int ad_DPP_KEYGREEN; // 26180
-	int ad_DPP_KEYPURPLE; // 26181
-	int ad_DPP_KEYWHITE; // 26182
-	int ad_DPP_SIGIL; // 26183
-	int ad_DPP_BACKPACK; // 26184
-	int ad_DPP_BACKPACKB; // 26185
-	int ad_DPP_BACKPACKG; // 26186
-	int ad_DPP_BACKPACKR; // 26187
-	int ad_DPP_BACKPACKY; // 26188
-	int ad_DPP_SUIT; // 26189
-	int ad_DPP_PENT; // 26190
-	int ad_DPP_SRING; // 26191
-	int ad_DPP_QUAD; // 26192
-	int ad_DPP_SHARP; // 26193
-	int ad_DPP_SHARPG; // 26194
-	int ad_DPP_PIERCE; // 26195
-	int ad_DPP_LAVASHIELD; // 26196
-	int ad_DPP_AIRTANK; // 26197
-	int ad_DPP_BLASTBELT; // 26198
-	int ad_DPP_BLASTBELT2; // 26199
-	int ad_DPP_JBOOTS; // 26200
-	int ad_DPP_TOMEOFP; // 26201
-	int ad_DPP_TEVORESPIKE; // 26202
-	int ad_DPP_WRAITHEXPLODE; // 26203
-	int ad_DPP_BURSTFLAME; // 26204
-	int ad_DPP_FCIRCLE_RING; // 26205
-	int ad_DPP_SIGILPICKUP; // 26206
-	int ad_DPP_BURSTSHOCKWAVE1; // 26207
-	int ad_DPP_PYROFLAME1; // 26208
-	int ad_DPP_PYROFLAME2; // 26209
-	int ad_DPP_PYROFLAME3; // 26210
-	int ad_DPP_VELSMOKEGREY1; // 26211
-	int ad_DPP_VELSMOKEGREY2; // 26212
-	int ad_DPP_VELSMOKEWHITE; // 26213
-	int ad_DPP_VELSMOKETOXIC; // 26214
-	int ad_DPP_VELSMOKEGREEN; // 26215
-	int ad_DPP_VELSMOKEPURPLE; // 26216
-	int ad_DPP_VELSMOKERED; // 26217
-	int ad_DPP_VELSMOKEFIRE; // 26218
-	int ad_DPP_RINGPARTY; // 26219
-	int ad_DPP_RINGPARTG; // 26220
-	int ad_DPP_RINGPARTR; // 26221
-	int ad_DPP_RINGPARTB; // 26222
-	int ad_DPP_RINGPARTP; // 26223
-	int ad_DPP_RINGPARTW; // 26224
-	int ad_DPP_BURSTPARTY; // 26225
-	int ad_DPP_BURSTPARTG; // 26226
-	int ad_DPP_BURSTPARTR; // 26227
-	int ad_DPP_BURSTPARTB; // 26228
-	int ad_DPP_BURSTPARTP; // 26229
-	int ad_DPP_BURSTPARTW; // 26230
-	int ad_DPP_TRAILPARTY; // 26231
-	int ad_DPP_TRAILPARTG; // 26232
-	int ad_DPP_TRAILPARTR; // 26233
-	int ad_DPP_TRAILPARTB; // 26234
-	int ad_DPP_TRAILPARTP; // 26235
-	int ad_DPP_TRAILPARTW; // 26236
-	int ad_DPP_FFIELDPARTY; // 26237
-	int ad_DPP_FFIELDPARTG; // 26238
-	int ad_DPP_FFIELDPARTR; // 26239
-	int ad_DPP_FFIELDPARTB; // 26240
-	int ad_DPP_FFIELDPARTP; // 26241
-	int ad_DPP_FFIELDPARTW; // 26242
-	int ad_PART_BUBBLE_BLUE; // 26243
-	int ad_PART_DOTMED_BLUE; // 26244
-	int ad_PART_DOTSML_BLUE; // 26245
-	int ad_PART_DOTMED_DBLUE; // 26246
-	int ad_PART_DOTSML_DBLUE; // 26247
-	int ad_PART_BUBBLE_YELLOW; // 26248
-	int ad_PART_DOTMED_YELLOW; // 26249
-	int ad_PART_DOTSML_YELLOW; // 26250
-	int ad_PART_DOTSML_GOLD; // 26251
-	int ad_PART_BUBBLE_RED; // 26252
-	int ad_PART_DOTMED_RED; // 26253
-	int ad_PART_DOTSML_RED; // 26254
-	int ad_PART_DOTMED_GREEN; // 26255
-	int ad_PART_DOTSML_GREEN; // 26256
-	int ad_PART_DOTMED_LGREEN; // 26257
-	int ad_PART_DOTSML_LGREEN; // 26258
-	int ad_PART_DOTSML_PURP; // 26259
-	int ad_PART_DOTMED_PURP; // 26260
-	int ad_PART_BUBBLE_WHITE; // 26261
-	int ad_PART_DOTSML_WHITE; // 26262
-	int ad_PART_DOTMED_GREY; // 26263
-	int ad_PART_DOTSML_GREY; // 26264
-	int ad_PART_TORCH1; // 26265
-	int ad_PART_TORCH2; // 26266
-	int ad_PART_BOOKRUNE1; // 26267
-	int ad_PART_BOOKRUNE2; // 26268
-	int _26269[45];
-	int ad_gib_ofs; // 26314
-	int _26315[18];
-	int ad_gib1origin; // 26333
-	int _26334[2];
-	int ad_gib2origin; // 26336
-	int _26337[2];
-	int ad_gib3origin; // 26339
-	int _26340[8];
-	int ad_gibmins; // 26348
-	int _26349[2];
-	int ad_gibmaxs; // 26351
-	int _26352[15];
-	int ad_gibpartoffset; // 26367
-	int _26368[3];
-	int ad_GIB_SOUND_HEAVY; // 26371
-	int ad_GIB_SOUND_HEAVY2; // 26372
-	int ad_GIB_SOUND_METALA; // 26373
-	int ad_GIB_SOUND_METALB; // 26374
-	int ad_GIB_SOUND_CHAIN; // 26375
-	int ad_GIB_SOUND_WOOD; // 26376
-	int ad_GIB_SOUND_UDEATH; // 26377
-	int ad_GIB_SOUND_ACID; // 26378
-	int ad_GIB_SOUND_SDEATH; // 26379
-	int ad_GIB1_BLOOD; // 26380
-	int ad_GIB2_BLOOD; // 26381
-	int ad_GIB3_BLOOD; // 26382
-	int ad_GIB4_BLOOD; // 26383
-	int ad_GIB5_BLOOD; // 26384
-	int ad_GIB1_STONE; // 26385
-	int ad_GIB2_STONE; // 26386
-	int ad_GIB3_STONE; // 26387
-	int ad_GIB4_STONE; // 26388
-	int ad_GIB5_STONE; // 26389
-	int ad_GIB1_POISON; // 26390
-	int ad_GIB2_POISON; // 26391
-	int ad_GIB3_POISON; // 26392
-	int ad_GIB4_POISON; // 26393
-	int ad_GIB5_POISON; // 26394
-	int ad_GIB1_SOUND; // 26395
-	int ad_GIB3_SOUND; // 26396
-	int ad_GIB5_SOUND; // 26397
-	int ad_GIBHIT1_SOUND; // 26398
-	int ad_GIBHIT2_SOUND; // 26399
-	int ad_GIBHIT3_SOUND; // 26400
-	int ad_GIBHIT4_SOUND; // 26401
-	int ad_GIBHIT5_SOUND; // 26402
-	int ad_GIBHIT1_STONESOUND; // 26403
-	int ad_GIBHIT3_STONESOUND; // 26404
-	int ad_GIBHIT5_STONESOUND; // 26405
-	int ad_GIBHIT1_METALSOUND; // 26406
-	int ad_GIBHIT3_METALSOUND; // 26407
-	int ad_GIBHIT5_METALSOUND; // 26408
-	int _26409[145];
-	int ad_proj_attqty; // 26554
-	int _26555[12];
-	int ad_MODEL_PROJ_FLAMETINY; // 26567
-	int ad_MODEL_PROJ_FLAMESML; // 26568
-	int ad_MODEL_PROJ_FLAMEMED; // 26569
-	int ad_MODEL_PROJ_BFLAMETINY; // 26570
-	int ad_MODEL_PROJ_BFLAMESML; // 26571
-	int ad_MODEL_PROJ_BFLAMEMED; // 26572
-	int _26573[86];
+	int _26041[618];
 	game::Ent ad_lastspawn; // 26659
 	int _26660[10];
 	game::Ent ad_bodyque_head; // 26670
-	int _26671[5];
-	int ad_cshift_col; // 26676
-	int _26677[5];
+	int _26671[11];
 	float ad_bitflags[24]; // 26682
 	float ad_mapvar[6]; // 26706
-	int _26712[20];
-	float ad_ALL_ITARTIFACTS; // 26732, no definition
-	glm::vec3 ad_DEBUFF_BLEED_COL; // 26733, no definition
-	int _26736[31];
-	int ad_GHC_SEARCHSTR; // 26767
-	int _26768[79];
+	int _26712[135];
 	game::Ent ad_ammocontrol; // 26847
 	float ad_shellqty[10]; // 26848
 	float ad_nailqty[10]; // 26858
@@ -4819,14 +3021,7 @@ struct qglobals
 	float ad_as_finalammo; // 26917
 	float ad_as_zombiehp; // 26918
 	float ad_as_finalmonhp; // 26919
-	int _26920[13];
-	float ad_BBOX_CUSTOM; // 26933, no definition
-	int _26934[15];
-	int ad_WEAPON_PICKUP; // 26949
-	int ad_AMMO_PICKUP; // 26950
-	glm::vec3 ad_VEC_HEAL_MIN; // 26951, no definition
-	glm::vec3 ad_VEC_HEAL_MAX; // 26954, no definition
-	int _26957[252];
+	int _26920[289];
 	int ad_light_style_str[64]; // 27209, saved as ev_string
 	int _27273[124];
 	float vr_twall_monhits; // 27397
@@ -4842,22 +3037,12 @@ struct qglobals
 	float ad_lightning_end; // 34978
 	int _34979[832];
 	float vr_ad_melee; // 35811
-	int _35812[4];
-	int vr_ad_shotfrom; // 35816
-	int _35817[2];
-	int vr_ad_impactdir; // 35819
-	int _35820[2];
-	int vr_ad_launchfrom; // 35822
-	int _35823[6];
+	int _35812[17];
 	float vr_ad_skysent; // 35829, not saved
 	int _35830;
 	game::Ent vr_ad_spot; // 35831
 	float vr_ad_firstframe; // 35832, not saved
-	int _35833[2];
-	int vr_ad_offmins; // 35835
-	int _35836[2];
-	int vr_ad_offmaxs; // 35838
-	int _35839[4];
+	int _35833[10];
 	float vr_ad_resetinv; // 35843
 	int _35844[2];
 	float AD_KEY_BITS_[7]; // 35846, no definition
@@ -4923,9 +3108,7 @@ struct qglobals
 	float vr_tankfield_fx_fire; // 36084
 	float vr_tankfield_fx_smoke; // 36085
 	float vr_tankfield_fx_cloud; // 36086
-	int _36087[3];
-	int vr_tfm_spot; // 36090
-	int _36091[7];
+	int _36087[11];
 	float vr_tankflame_made; // 36098
 	int _36099[10];
 	float vr_ag_stream_ends; // 36109
@@ -4978,8 +3161,7 @@ struct qglobals
 	int _36176[3];
 	float vr_flail_hits; // 36179
 	float vr_flail_rattles; // 36180
-	int VR_FLAIL_RATTLE_; // 36181
-	int _36182;
+	int _36181[2];
 	float vr_flail_last; // 36183
 	float vr_flail_last_speed; // 36184
 	float vr_flailhead_made; // 36185
@@ -4987,9 +3169,7 @@ struct qglobals
 	float vr_flailhead_handed; // 36187
 	float vr_flailhead_taken; // 36188
 	float vr_flailhead_spared; // 36189
-	int _36190;
-	int VR_FLAILHEAD_MODEL_; // 36191
-	int _36192[5];
+	int _36190[7];
 	float vr_admelee_step; // 36197
 	float vr_admelee_ok; // 36198
 	float vr_admelee_class; // 36199
@@ -5185,11 +3365,7 @@ struct qglobals
 	glm::vec3 vr_propimp_hp_fwd; // 36582
 	glm::vec3 vr_propimp_hp_from; // 36585
 	glm::vec3 vr_propimp_hp_to; // 36588
-	int _36591[8];
-	int vr_rs_aim; // 36599
-	int _36600[3];
-	int vr_rs_times; // 36603
-	int _36604[6];
+	int _36591[19];
 	float vr_am_kind; // 36610
 	game::Str vr_am_name; // 36611
 	game::Str vr_am_spawnname; // 36612
@@ -5234,9 +3410,7 @@ struct qglobals
 	float vr_am_range_threat; // 36688
 	game::Fn vr_am_spell; // 36689, saved
 	float vr_am_filled; // 36690, not saved
-	int _36691[32];
-	int vr_ag_aim; // 36723
-	int _36724[7];
+	int _36691[40];
 	float vr_ag_pool_total; // 36731
 	float vr_ag_pool_pick; // 36732
 	float vr_ag_shots_fired; // 36733
@@ -5272,9 +3446,7 @@ struct qglobals
 	float vr_ag_aim_mult; // 36832
 	float vr_ag_last_aimdev; // 36833
 	float vr_ag_last_kick; // 36834
-	int _36835[3];
-	int vr_ag_xofs; // 36838
-	int _36839[8];
+	int _36835[12];
 	float vr_ag_xtraces; // 36847
 	float vr_ag_xheld; // 36848
 	float vr_ag_xshots[14]; // 36849
@@ -5313,19 +3485,7 @@ struct qglobals
 	int _36990[7];
 	float vr_ogre_ff_held; // 36997
 	float vr_ogre_ff_shots; // 36998
-	int _36999[55];
-	int vr_ag_aimdir; // 37054
-	int _37055[8];
-	int vr_agp_muz; // 37063
-	int _37064[2];
-	int vr_agp_butt; // 37066
-	int _37067[2];
-	int vr_agp_sec; // 37069
-	int _37070[7];
-	int vr_agp_lod_org; // 37077
-	int _37078[3];
-	int vr_agp_twist_x; // 37081
-	int _37082[2];
+	int _36999[85];
 	float vr_agp_gunpose; // 37084
 	float vr_agp_wr; // 37085
 	glm::vec3 vr_agp_v; // 37086
@@ -5423,9 +3583,7 @@ struct qglobals
 	int _37328[2];
 	float vr_agk_rep; // 37330
 	game::Ent vr_agk_repent; // 37331
-	int _37332[13];
-	int vr_agk_home; // 37345
-	int _37346[7];
+	int _37332[21];
 	float vr_agk_live_cheats; // 37353
 	game::Ent vr_agk_ltgt; // 37354
 	int _37355[9];
@@ -5443,19 +3601,11 @@ struct qglobals
 	float vr_ag_tug_fjoint; // 37421
 	float vr_ag_tug_fstretch; // 37422
 	float vr_ag_tug_ease; // 37423
-	int _37424[4];
-	int vr_ag_fall_last; // 37428
-	int _37429[5];
-	int vr_ag_fall_v; // 37434
-	int _37435[4];
+	int _37424[15];
 	int vr_ag_fall_ring[4]; // 37439
 	int _37443[8];
 	int vr_ag_fall_ring_t[4]; // 37451
-	int _37455;
-	int vr_ag_fall_into; // 37456
-	int _37457[2];
-	int vr_ag_fall_into_was; // 37459
-	int _37460[7];
+	int _37455[12];
 	float vr_ag_tug_force; // 37467
 	float vr_ag_parried_n; // 37468
 	int _37469[10];
@@ -5474,25 +3624,9 @@ struct qglobals
 	glm::vec3 vr_ag_df_fw; // 37500
 	glm::vec3 vr_ag_df_up; // 37503
 	float vr_ag_wr; // 37506
-	int _37507;
-	int vr_ag_wl_a; // 37508
-	int _37509[2];
-	int vr_ag_wl_b; // 37511
-	int _37512[3];
-	int vr_ag_wl_o; // 37515
-	int _37516[2];
-	int vr_ag_wl_fw; // 37518
-	int _37519[2];
-	int vr_ag_wl_up; // 37521
-	int _37522[2];
-	int vr_ag_wl_xb; // 37524
-	int _37525[2];
-	int vr_ag_wl_xf; // 37527
-	int _37528[11];
+	int _37507[32];
 	glm::vec3 vr_ag_hold_at; // 37539
-	int _37542[7];
-	int vr_ags_dir; // 37549
-	int _37550[7];
+	int _37542[15];
 	float vr_ags_s; // 37557
 	glm::vec3 vr_ags_ha; // 37558
 	glm::vec3 vr_ags_hb; // 37561
@@ -5586,8 +3720,7 @@ struct qglobals
 	float vr_ag_rf_ang; // 37727
 	float vr_ag_rf_ang_at; // 37728
 	float vr_ag_rf_shot_ang; // 37729
-	int vr_ag_rf_corr; // 37730
-	int _37731[7];
+	int _37730[8];
 	float vr_drp_due; // 37738
 	float vr_drp_lead; // 37739
 	float vr_drp_late; // 37740
@@ -5639,16 +3772,10 @@ struct qglobals
 	glm::vec3 vr_drp_ka1; // 37831
 	glm::vec3 vr_drp_kb1; // 37834
 	float vr_drp_pvp_n; // 37837
-	int _37838[4];
-	int vr_drp_dbg_a0; // 37842
-	int _37843[2];
-	int vr_drp_dbg_b0; // 37845
-	int _37846[3];
+	int _37838[11];
 	float vr_drp_line_n; // 37849
 	float vr_drp_line_worst; // 37850
-	int _37851[12];
-	int vr_pd_jdir; // 37863
-	int _37864[5];
+	int _37851[18];
 	float vr_pd_jolted; // 37869
 	float vr_pd_warns; // 37870
 	float vr_pd_hits; // 37871
@@ -5682,8 +3809,7 @@ struct qglobals
 	game::Ent vr_pdt_shooter; // 37924
 	game::Ent vr_pdt_drop; // 37925
 	game::Ent vr_pdt_laser; // 37926
-	int VR_PDT_POSE_; // 37927
-	int _37928[4];
+	int _37927[5];
 	glm::vec3 vr_pdt_from; // 37932
 	glm::vec3 vr_pdt_dir; // 37935
 	int _37938[4];
@@ -5800,9 +3926,7 @@ struct qglobals
 	int _38129[9];
 	float vr_meleearc_swing_sent; // 38138
 	float vr_meleearc_swing_fast; // 38139
-	int _38140[4];
-	int vr_agr_seed; // 38144
-	int _38145[5];
+	int _38140[10];
 	float vr_agr_npending; // 38150
 	float vr_agr_made; // 38151
 	float vr_agr_code; // 38152
@@ -5824,9 +3948,7 @@ struct qglobals
 	float vr_agr_cr; // 38182
 	int _38183[2];
 	float vr_akn_ngun; // 38185
-	int _38186[19];
-	int VR_WP_RIP_SOUND_; // 38205
-	int _38206[5];
+	int _38186[25];
 	float vr_wp_rips; // 38211
 	game::Str vr_wp_rip_why; // 38212
 	game::Str vr_wp_rip_sound; // 38213
@@ -5955,10 +4077,7 @@ struct qglobals
 	float ar_spawn_scans; // 39122
 	int _39123[30];
 	float ar_mend_next; // 39153
-	int _39154[9];
-	int AR_BEEP_TICK_; // 39163
-	int AR_BEEP_GO_; // 39164
-	int _39165[6];
+	int _39154[17];
 	float ar_dir; // 39171
 	float ar_dir_threat; // 39172
 	float ar_dir_last; // 39173
@@ -6753,7 +4872,7 @@ struct qglobals
 	float vr_agdd_case; // 40779
 	float vr_agdd_frames; // 40780
 	float vr_agdd_until; // 40781
-	float vr_agdd_knock_at; // 40782
+	int _40782;
 	float vr_agdd_gap; // 40783
 	float vr_agdd_undrawn; // 40784
 	float vr_agdd_bad; // 40785
@@ -6853,9 +4972,7 @@ struct qglobals
 	int _40932;
 	float vr_agrf_hist[780]; // 40933
 	float vr_agrf_face; // 41713
-	int _41714[2];
-	int VR_AGRF_C_; // 41716
-	int _41717[14];
+	int _41714[17];
 	float vr_aknt_case; // 41731
 	float vr_aknt_t0; // 41732
 	float vr_aknt_flag0; // 41733
@@ -7660,7 +5777,7 @@ struct qglobals
 	float cu_gameover; // 47722
 	game::Str cu_nextmap; // 47723
 	game::Str cu_inter_text; // 47724
-	game::Str cu_string_null; // 47725, not saved
+	int _47725;
 	game::Ent cu_activator; // 47726
 	game::Ent cu_damage_attacker; // 47727
 	float cu_framecount; // 47728
@@ -7676,7 +5793,7 @@ struct qglobals
 	float cu_ammo_total; // 47738
 	float cu_num_zombies; // 47739
 	float cu_num_rockets; // 47740
-	float cu_trace_debug; // 47741
+	int _47741;
 	float cu_enemy_vis; // 47742
 	float cu_enemy_range; // 47743
 	game::Ent cu_sight_entity; // 47744
@@ -7692,52 +5809,21 @@ struct qglobals
 	game::Str cu_keyType; // 47754
 	int cu_cdtrack; // 47755, saved as ev_pointer
 	float cu_sandyMadeThis; // 47756
-	int _47757[39];
-	int cu_tint_color; // 47796
-	int _47797[2];
-	int cu_fog_color2; // 47799
-	int _47800[5];
-	int cu_dest2; // 47805
-	int _47806[2];
-	int cu_finaldest; // 47808
-	int _47809[19];
-	int cu_oldvelocity; // 47828
-	int _47829[18];
-	int cu_version_s; // 47847
+	int _47757[91];
 	float cu_IT_WEAPONS; // 47848, no definition
 	int _47849[3];
 	glm::vec3 cu_VEC_UP; // 47852, no definition
 	int _47855[4];
 	float cu_mathlib_accuracy; // 47859
-	int _47860[27];
-	float cu_BAD_THETA; // 47887, no definition
-	int _47888[76];
+	int _47860[104];
 	game::Str cu_curTgt; // 47964
 	int _47965[81];
 	game::Ent cu_multi_ent; // 48046
 	int _48047[398];
 	game::Ent cu_skill_head; // 48445
-	int _48446[128];
-	int cu_light0; // 48574
-	int cu_light1; // 48575
-	int cu_light2; // 48576
-	int cu_light3; // 48577
-	int cu_light4; // 48578
-	int cu_light5; // 48579
-	int cu_light6; // 48580
-	int cu_light7; // 48581
-	int cu_light8; // 48582
-	int cu_light9; // 48583
-	int cu_light10; // 48584
-	int cu_light11; // 48585
-	int cu_light_off; // 48586
-	int _48587[89];
+	int _48446[230];
 	float cu_noTint; // 48676, not saved
-	int _48677[475];
-	game::Fn cu_knight_painb11; // 49152
-	int _49153;
-	game::Fn cu_knight_bow2; // 49154
-	int _49155[909];
+	int _48677[1387];
 	float cu_hknight_type; // 50064
 	int _50065[369];
 	float dw_boom_count; // 50434
@@ -7749,18 +5835,12 @@ struct qglobals
 	float dw_lance_aim_test; // 50464
 	glm::vec3 dw_lance_aim_src; // 50465
 	glm::vec3 dw_lance_aim_dir; // 50468
-	int _50471[62];
-	int DW_D2_SHIELD_MDL_; // 50533
-	int _50534[4];
-	int dw_vel; // 50538
-	int _50539[19];
+	int _50471[87];
 	int DW_HELL_[28][11]; // 50558
-	int DW_HELL_MDL_; // 50866
+	int _50866;
 	float dw_hell_shots; // 50867, not saved
 	float dw_hell_hits; // 50868, not saved
-	int _50869[27];
-	int dw_test_emorg; // 50896
-	int _50897[6];
+	int _50869[34];
 	game::Ent dw_wt_a; // 50903
 	game::Ent dw_wt_b; // 50904
 	float dw_wt_frames; // 50905

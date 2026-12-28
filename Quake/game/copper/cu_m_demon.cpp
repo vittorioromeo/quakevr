@@ -486,7 +486,7 @@ void cu_monster_demon_spawn ()
 	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_demon1_jump1));
 	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_demon1_pain));
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_DemonCheckAttack));
-	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->deathtype, game::Str {}))
 	{
 		game::self ().set (&qfields::deathtype, QS ("was eviscerated by a Fiend"));
 	}

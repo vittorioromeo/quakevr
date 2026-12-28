@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_bossicegolem.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -456,7 +457,7 @@ void ad_iceg_shardtrail (Ent self)
 	Ent (ad_oring).set (&qfields::solid, qk::SOLID_NOT);
 	// Static item, no movement
 	Ent (ad_oring).set (&qfields::movetype, qk::MOVETYPE_NONE);
-	bi::setmodel (Ent (ad_oring), Str (G->ad_MODEL_PROJ_RINGBLAST));
+	bi::setmodel (Ent (ad_oring), QS (qk::ad_MODEL_PROJ_RINGBLAST));
 	bi::setsize (Ent (ad_oring), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	bi::setorigin (Ent (ad_oring), self->origin);
 	Ent (ad_oring).set (&qfields::alpha, 0.5f);
@@ -470,7 +471,7 @@ void ad_iceg_shardtrail (Ent self)
 		self.set (&qfields::ad_pain_finished, 1.0f);
 		if (G->ad_ext_dppart != 0.0f)
 		{
-			self.set (&qfields::ad_traileffectnum, bi::particleeffectnum (Str (G->ad_DPP_TRPLASMA)));
+			self.set (&qfields::ad_traileffectnum, bi::particleeffectnum (QS (qk::ad_DPP_TRPLASMA)));
 			self.set (&qfields::effects, 0.0f);
 		}
 	}
@@ -613,9 +614,9 @@ void ad_iceg_ceilingrubble (Ent self)
 	self->ad_attachment.set (&qfields::ad_brkveladd, self->ad_brkveladd);
 	self->ad_attachment.set (&qfields::ad_brkavel, 200.0f);
 	self->ad_attachment.set (&qfields::ad_brkfade, self->ad_brkfade);
-	self->ad_attachment.set (&qfields::noise, game::Str (G->ad_SOUND_BRK_ROCK));
-	self->ad_attachment.set (&qfields::noise1, game::Str (G->ad_SOUND_IMP_ROCK1));
-	self->ad_attachment.set (&qfields::noise2, game::Str (G->ad_SOUND_IMP_ROCK2));
+	self->ad_attachment.set (&qfields::noise, QS (qk::ad_SOUND_BRK_ROCK));
+	self->ad_attachment.set (&qfields::noise1, QS (qk::ad_SOUND_IMP_ROCK1));
+	self->ad_attachment.set (&qfields::noise2, QS (qk::ad_SOUND_IMP_ROCK2));
 	self->ad_attachment.set (&qfields::ad_brkimpqty, 2.0f);
 	self->ad_attachment.set (&qfields::ad_brkobj1, self->ad_brkobj1);
 	self->ad_attachment.set (&qfields::ad_brkobj2, self->ad_brkobj2);
@@ -1235,18 +1236,18 @@ void ad_monster_icegolem (Ent self)
 	self.set (&qfields::mdl, QS ("progs/mon_bossicegolem.mdl"));
 	bi::precache_model (self->mdl);
 	// Ground shockwave
-	bi::precache_model (Str (G->ad_MODEL_PROJ_RINGSHOCK));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_RINGSHOCK));
 	// Ice ring shockwave
-	bi::precache_model (Str (G->ad_MODEL_PROJ_RINGBLAST));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_RINGBLAST));
 	// Golem rocks
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK1));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK2));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GROCK1));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GROCK2));
 	// Ice shards
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GSHARD));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GSHARD));
 	// small golem rock
-	self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_GROCK1));
+	self.set (&qfields::ad_gib1mdl, QS (qk::ad_MODEL_PROJ_GROCK1));
 	// medium golem rock
-	self.set (&qfields::ad_gib2mdl, game::Str (G->ad_MODEL_PROJ_GROCK2));
+	self.set (&qfields::ad_gib2mdl, QS (qk::ad_MODEL_PROJ_GROCK2));
 	self.set (&qfields::ad_gib2frame, 9.0f);
 	self.set (&qfields::ad_gib1frame, 9.0f);
 	self.set (&qfields::ad_idle_sound, QS ("golem/idle1a.wav"));
@@ -1262,17 +1263,17 @@ void ad_monster_icegolem (Ent self)
 	bi::precache_sound (QS ("golem/melee_punch.wav"));
 	bi::precache_sound (QS ("golem/melee_pound.wav"));
 	bi::precache_sound (QS ("golem/groundslam.wav"));
-	bi::precache_sound (Str (G->ad_SOUND_BRK_ROCK));
-	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK1));
-	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK2));
+	bi::precache_sound (QS (qk::ad_SOUND_BRK_ROCK));
+	bi::precache_sound (QS (qk::ad_SOUND_IMP_ROCK1));
+	bi::precache_sound (QS (qk::ad_SOUND_IMP_ROCK2));
 	if (QCPP_SEQ (self->ad_brkobj1, QS ("")))
 	{
-		self.set (&qfields::ad_brkobj1, game::Str (G->ad_MODEL_BRK_ROCK1A));
+		self.set (&qfields::ad_brkobj1, QS (qk::ad_MODEL_BRK_ROCK1A));
 	}
 	bi::precache_model (self->ad_brkobj1);
 	if (QCPP_SEQ (self->ad_brkobj2, QS ("")))
 	{
-		self.set (&qfields::ad_brkobj2, game::Str (G->ad_MODEL_BRK_ROCK1B));
+		self.set (&qfields::ad_brkobj2, QS (qk::ad_MODEL_BRK_ROCK1B));
 	}
 	bi::precache_model (self->ad_brkobj2);
 	if (qc::ad_CheckZeroVector (self->dest1) != 0.0f)
@@ -1305,7 +1306,7 @@ void ad_monster_icegolem (Ent self)
 	bi::precache_sound (QS ("golem/iceshard3.wav"));
 	bi::precache_sound (QS ("golem/iceshard_impact.wav"));
 	// Shard impact (ne_ruin)
-	bi::precache_model (Str (G->ad_SEXP_ICE_BIG));
+	bi::precache_model (QS (qk::ad_SEXP_ICE_BIG));
 	self.set (&qfields::ad_pain_sound, QS ("golem/pain1.wav"));
 	self.set (&qfields::ad_pain_sound2, QS ("golem/pain2.wav"));
 	bi::precache_sound (self->ad_pain_sound);

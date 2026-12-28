@@ -26,8 +26,6 @@ namespace
 {
 namespace g
 {
-constexpr int QVR_HS_LEFT_HIP_HOLSTER_ = 634;
-constexpr int IID_SHELLS_ = 675;
 constexpr int AID_NAILS_ = 618;
 } // namespace g
 using game::Ent;
@@ -187,7 +185,7 @@ float GremlinAttemptWeaponSteal ()
 			F (86278) = F (l_idx) == 2.0f;
 			if (I (86278))
 			{
-				I (l_hotspot) = I (g::QVR_HS_LEFT_HIP_HOLSTER_);
+				I (l_hotspot) = QI (qk::QVR_HS_LEFT_HIP_HOLSTER);
 				// else if(idx == 3)      { hotspot = QVR_HS_RIGHT_HIP_HOLSTER; }
 			}
 			else
@@ -285,7 +283,7 @@ float GremlinAttemptWeaponSteal ()
 	QCPP_STOREP (I (86278), I (l_best));
 	// VR_ItemUtil_EntDelItem(self, IID_SHELLS);
 	I (g::parm0) = I (g::self);
-	I (g::parm1) = I (g::IID_SHELLS_);
+	I (g::parm1) = QI (qk::IID_SHELLS);
 	QCPP_CALL (371127, 2, game::entry<qc::VR_ItemUtil_EntDelItem>);
 	// VR_ItemUtil_EntDelItem(self, IID_NAILS);
 	I (g::parm0) = I (g::self);

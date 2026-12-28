@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_ad.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -133,9 +134,9 @@ void AD_WeaponsOnDemand ()
 	}
 	bi::precache_sound (QS ("soldier/rocket_fire.wav"));
 	bi::precache_sound (QS ("soldier/rocket_hit.wav"));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
-	bi::precache_sound (Str (G->ad_SOUND_MISFIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_HIT));
+	bi::precache_sound (QS (qk::ad_SOUND_MISFIRE));
 	bi::precache_sound (QS ("enforcer/def_ssg_fire.wav"));
 	// (a poison tank's burst's cloud: VR_TankField_Loop)
 	bi::precache_sound (QS ("traps/steam_loop.wav"));
@@ -147,17 +148,17 @@ void AD_WeaponsOnDemand ()
 	bi::precache_sound (QS ("weapons/crossbow_fire.wav"));
 	bi::precache_sound (QS ("weapons/bolt_hit1.wav"));
 	bi::precache_sound (QS ("weapons/bolt_hit4.wav"));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_BOLT1));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_PGPLASMA));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMAGRN));
-	bi::precache_model (Str (G->ad_SEXP_ELECTRIC));
-	bi::precache_model (Str (G->ad_SEXP_PLASMA_SMALL));
-	bi::precache_model (Str (G->ad_SEXP_POISON_SMALL));
-	bi::precache_model (Str (G->ad_SBURST_SMOKE));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SMOKE));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESH));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESHP));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_BOLT1));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_PGPLASMA));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_PLASMA));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_PLASMAGRN));
+	bi::precache_model (QS (qk::ad_SEXP_ELECTRIC));
+	bi::precache_model (QS (qk::ad_SEXP_PLASMA_SMALL));
+	bi::precache_model (QS (qk::ad_SEXP_POISON_SMALL));
+	bi::precache_model (QS (qk::ad_SBURST_SMOKE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SMOKE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FLESH));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FLESHP));
 }
 
 // vr_ad_enemyguns.qc:126
@@ -298,7 +299,7 @@ void VR_ADGun_Drop (Ent self)
 	if (wid == WID_ADCROSSBOW)
 	{
 		// (its crossbow fell as ours: AD's gibs throw no second one)
-		self.set (&qfields::ad_gib1mdl, G->ad_string_null);
+		self.set (&qfields::ad_gib1mdl, game::Str {});
 	}
 	if (::developer.value != 0.0f)
 	{
@@ -995,7 +996,7 @@ void VR_ADGun_PlasmaTouch ()
 	{
 		ternary = qk::ad_EXPLODE_ELECT_SMALL;
 	}
-	qc::ad_SpawnExplosion (ternary, E (G->self)->origin, Str (G->ad_SOUND_PLASMA_HIT));
+	qc::ad_SpawnExplosion (ternary, E (G->self)->origin, QS (qk::ad_SOUND_PLASMA_HIT));
 	qc::ad_entity_remove (G->self, 1.0f);
 }
 
@@ -1008,7 +1009,8 @@ void VR_ADGun_FirePlasma (Ent self, float xHand, float xWid)
 	// ATTN_NORM);
 	qc::sound (self,
 	           t3,
-	           Str (qvr::vr_ad_mounted.value != 0.0f ? G->ad_SOUND_PLASMA_FIRE : QS ("vr/derived/plasma_fire.wav").id ()),
+	           Str (qvr::vr_ad_mounted.value != 0.0f ? QS (qk::ad_SOUND_PLASMA_FIRE).id ()
+	                                                 : QS ("vr/derived/plasma_fire.wav").id ()),
 	           1.0f,
 	           1.0f);
 	QSETF (self, fld::punchangle_x, 627826, -1.0f);
@@ -2065,7 +2067,7 @@ void VR_ADGun_StreamFx (Ent flame, float poison)
 	// (0: opaque)
 	flame.set (&qfields::alpha, (a > 0.0f) && (a < 1.0f) ? qbi::max_ (0.100000001f, a) : 0.0f);
 	float n = qvr::vr_adgun_stream_fire.value * (QCPP_SEQ (E (flame)->classname, QS ("vr_adflame")) ? 0.5f : 1.0f);
-	if ((n <= 0.0f) || (!poison && QCPP_SNE (E (flame)->model, G->ad_SBURST_FLAME)))
+	if ((n <= 0.0f) || (!poison && QCPP_SNE (E (flame)->model, QS (qk::ad_SBURST_FLAME))))
 	{
 		return;
 	}
@@ -2115,7 +2117,7 @@ float VR_ADGun_FlameDoused (Ent flame, float xStep)
 	glm::vec3 ternary;
 	glm::vec3 before = E (flame)->oldorigin;
 	flame.set (&qfields::oldorigin, E (flame)->origin);
-	if (QCPP_SNE (E (flame)->model, G->ad_SBURST_FLAME) || !qc::VR_Liquid_WetAt (E (flame)->origin) ||
+	if (QCPP_SNE (E (flame)->model, QS (qk::ad_SBURST_FLAME)) || !qc::VR_Liquid_WetAt (E (flame)->origin) ||
 	    (qvr::vr_burn_water_douse.value <= 0.0f))
 	{
 		return 0.0f;
@@ -2151,7 +2153,7 @@ void VR_ADGun_FlameScorch (Ent flame)
 	float t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
-		t1 = QCPP_SNE (E (flame)->model, G->ad_SBURST_FLAME);
+		t1 = QCPP_SNE (E (flame)->model, QS (qk::ad_SBURST_FLAME));
 	}
 	if ((t0 || t1) || qvr::vr_adgun_fx_scorch.value <= 0.0f)
 	{
@@ -2192,7 +2194,7 @@ void VR_ADGun_FlameThink (Ent self)
 	float t0 = self->vr_adgun_poison > 0.0f;
 	if (!QI (t0))
 	{
-		t1 = QI (QCPP_SEQ (self->model, G->ad_SBURST_POISON));
+		t1 = QI (QCPP_SEQ (self->model, QS (qk::ad_SBURST_POISON)));
 	}
 	qc::VR_ADGun_StreamFx (self, float (t0 || QF (t1)));
 }
@@ -2316,7 +2318,8 @@ void VR_ADGun_FireFlame (Ent self, float xHand, float xWid)
 	Ent (f).set (&qfields::solid, qk::SOLID_TRIGGER);
 	float water = bi::pointcontents (org) <= qk::CONTENT_WATER;
 	bi::setmodel (Ent (f),
-	              Str (poison != 0.0f ? G->ad_SBURST_POISON : (water != 0.0f ? G->ad_SBURST_SMOKE : G->ad_SBURST_FLAME)));
+	              Str (poison != 0.0f ? QS (qk::ad_SBURST_POISON).id ()
+	                                  : (water != 0.0f ? QS (qk::ad_SBURST_SMOKE).id () : QS (qk::ad_SBURST_FLAME).id ())));
 	bi::setorigin (Ent (f), org);
 	// (where it was at its last think: VR_ADGun_FlameThink's surface, going into water)
 	Ent (f).set (&qfields::oldorigin, org);

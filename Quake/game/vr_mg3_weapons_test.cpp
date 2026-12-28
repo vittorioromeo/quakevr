@@ -656,7 +656,7 @@ void MG3_WT_LaserPickup ()
 	int e = bi::find (G->world, fld::classname, QS ("weapon_laser_gun")).ofs ();
 	while (frame.turn () && e)
 	{
-		t0 = QI (QCPP_SNE (E (e)->model, G->string_null));
+		t0 = QI (QCPP_SNE (E (e)->model, game::Str {}));
 		if (t0)
 		{
 			t1 = qbi::vlen (E (e)->origin - E (p)->origin) < bestDist;
@@ -741,7 +741,7 @@ Ent MG3_WT_NextBloody ()
 		float t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = QCPP_SNE (E (e)->model, G->string_null);
+			t1 = QCPP_SNE (E (e)->model, game::Str {});
 		}
 		if (t0 && t1 &&
 		    (QCPP_SEQ (E (e)->classname, QS ("weapon_shotgun")) || QCPP_SEQ (E (e)->classname, QS ("weapon_supershotgun"))))
@@ -797,7 +797,7 @@ void MG3_WT_BloodyTake ()
 		                         E (p)->ammo_shells,
 		                         clip));
 		t0 = ((E (p)->weapon == wid) && (float)((int)qc::MG3_BloodyBits () & (int)bit)) &&
-		     QCPP_SEQ (E (it)->model, G->string_null);
+		     QCPP_SEQ (E (it)->model, game::Str {});
 		bi::sprintf (QS ("%s taken: its bit set"), E (it)->netname.bits ());
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		t0 = E (p)->ammo_shells + clip;

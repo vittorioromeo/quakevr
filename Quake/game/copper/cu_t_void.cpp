@@ -120,8 +120,8 @@ void cu_void_func_touch ()
 		G->other.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		G->other.set (&qfields::solid, qk::SOLID_NOT);
 		G->other.set (&qfields::movetype, qk::MOVETYPE_NONE);
-		G->other.set (&qfields::weaponmodel, G->cu_string_null);
-		G->other.set (&qfields::model, G->cu_string_null);
+		G->other.set (&qfields::weaponmodel, game::Str {});
+		G->other.set (&qfields::model, game::Str {});
 		if (!QI ((float)((int)E (G->other)->cu_customflags & (int)qk::cu_CFL_PLUNGE)))
 		{
 			G->other.set (&qfields::armorvalue, 0.0f);
@@ -305,7 +305,7 @@ s812537:
 		self.set (&qfields::cu_attack_finished, G->time + 0.5f);
 	}
 	Ent (cu_e).set (&qfields::cu_customflags, (float)((int)E (cu_e)->cu_customflags | (int)qk::cu_CFL_PLUNGE));
-	Ent (cu_e).set (&qfields::weaponmodel, G->cu_string_null);
+	Ent (cu_e).set (&qfields::weaponmodel, game::Str {});
 	cu_fall = bi::spawn ().ofs ();
 	Ent (cu_fall).set (&qfields::classname, QS ("trigger_void"));
 	Ent (cu_fall).set (&qfields::deathtype, self->deathtype);
@@ -336,20 +336,20 @@ Ent cu_void_find_teleport (Ent cu_me)
 	QCPP_FN (cu_void_find_teleport);
 	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	int cu_head, t0;
-	t0 = QI (QCPP_SEQ (E (cu_me)->target, G->cu_string_null));
+	t0 = QI (QCPP_SEQ (E (cu_me)->target, game::Str {}));
 	if (t0)
 	{
-		t1 = QI (QCPP_SEQ (E (cu_me)->cu_target2, G->cu_string_null));
+		t1 = QI (QCPP_SEQ (E (cu_me)->cu_target2, game::Str {}));
 	}
 	t0 = QI (QF (t0) && QF (t1));
 	if (t0)
 	{
-		t1 = QI (QCPP_SEQ (E (cu_me)->cu_target3, G->cu_string_null));
+		t1 = QI (QCPP_SEQ (E (cu_me)->cu_target3, game::Str {}));
 	}
 	t0 = QI (QF (t0) && QF (t1));
 	if (t0)
 	{
-		t1 = QI (QCPP_SEQ (E (cu_me)->cu_target4, G->cu_string_null));
+		t1 = QI (QCPP_SEQ (E (cu_me)->cu_target4, game::Str {}));
 	}
 	if (QF (t0) && QF (t1))
 	{
@@ -481,11 +481,11 @@ void cu_func_void (Ent self)
 	{
 		return;
 	}
-	if (QCPP_SEQ (self->noise, G->cu_string_null))
+	if (QCPP_SEQ (self->noise, game::Str {}))
 	{
 		self.set (&qfields::noise, QS ("player/q3fall.wav"));
 	}
-	if (QCPP_SEQ (self->noise2, G->cu_string_null))
+	if (QCPP_SEQ (self->noise2, game::Str {}))
 	{
 		self.set (&qfields::noise2, QS ("player/splat1.wav"));
 	}
@@ -505,7 +505,7 @@ void cu_func_void (Ent self)
 	self->cu_buddy.set (&qfields::modelindex, self->modelindex);
 	self->cu_buddy.set (&qfields::classname, QS ("void_ghost"));
 	self->cu_buddy.set (&qfields::owner, self);
-	self.set (&qfields::model, G->cu_string_null);
+	self.set (&qfields::model, game::Str {});
 	// height above func to spawn plunge trigger
 	if (!QI (self->height))
 	{

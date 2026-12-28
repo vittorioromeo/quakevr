@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "projectile_speeds.h"
 #include "decls/ad_mon_soldier.h"
 #include "decls/ad.h"
@@ -322,11 +323,11 @@ void ad_monster_army ()
 	}
 	if (qbi::random () < 0.5f)
 	{
-		game::self ().set (&qfields::ad_gib2mdl, G->ad_string_null);
+		game::self ().set (&qfields::ad_gib2mdl, game::Str {});
 	}
 	if (qbi::random () < 0.5f)
 	{
-		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
+		game::self ().set (&qfields::ad_gib3mdl, game::Str {});
 	}
 	game::self ().set (&qfields::ad_idle_sound, QS ("soldier/idle.wav"));
 	bi::precache_sound (E (G->self)->ad_idle_sound);
@@ -425,10 +426,10 @@ void ad_monster_army_rocket ()
 		return;
 	}
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONARMYROCKET);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKET));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_ROCKET));
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
-		bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKETGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_ROCKETGRN));
 	}
 	if (E (G->self)->health < 1.0f)
 	{
@@ -475,10 +476,10 @@ void ad_monster_army_grenade ()
 		return;
 	}
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONARMYGRENADE);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADE));
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
-		bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADEGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADEGRN));
 	}
 	if (E (G->self)->health < 1.0f)
 	{
@@ -523,10 +524,10 @@ void ad_monster_army_plasma ()
 		return;
 	}
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONARMYPLASMA);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_PLASMA));
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
-		bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMAGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_PLASMAGRN));
 	}
 	if (E (G->self)->health < 1.0f)
 	{
@@ -549,8 +550,8 @@ void ad_monster_army_plasma ()
 		game::self ().set (&qfields::ammo_cells, 2.0f);
 	}
 	bi::precache_sound (QS ("enforcer/elim_pg_load.wav"));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_HIT));
 	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_army_plasma_atk1));
 	game::self ().set (&qfields::ad_deathstring, QS (" was fried by an Electrocutioner\n"));
 	qc::ad_monster_army ();

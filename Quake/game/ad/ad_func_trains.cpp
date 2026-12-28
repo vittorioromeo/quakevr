@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_func.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -557,7 +558,7 @@ void ad_func_train_bmodel_on (Ent self)
 	// Use defined size above
 	bi::setsize (self, self->mins, self->maxs);
 	// Stop any sound
-	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// reset velocity/rotation
 	self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -590,7 +591,7 @@ void ad_func_train_off (Ent self)
 	// Remove any bmodel/model
 	bi::setmodel (self, QS (""));
 	// Stop any sound
-	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// Instantly move to final destionation
 	bi::setorigin (self, self->ad_finaldest);
 	// reset velocity/rotation
@@ -680,8 +681,8 @@ void ad_func_train ()
 	switch (qcpp_case (E (G->self)->sounds))
 	{
 		case 0:
-			game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
-			game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
+			game::self ().set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
+			game::self ().set (&qfields::noise1, QS (qk::ad_SOUND_EMPTY));
 			break;
 		case 1:
 			game::self ().set (&qfields::noise, QS ("plats/train2.wav"));
@@ -698,11 +699,11 @@ void ad_func_train ()
 		default:
 			if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 			{
-				game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+				game::self ().set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 			}
 			if (QCPP_SEQ (E (G->self)->noise1, QS ("")))
 			{
-				game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
+				game::self ().set (&qfields::noise1, QS (qk::ad_SOUND_EMPTY));
 			}
 			break;
 	}
@@ -753,7 +754,7 @@ void ad_func_train ()
 		}
 		else
 		{
-			game::self ().set (&qfields::mdl, game::Str (G->ad_MODEL_BROKEN));
+			game::self ().set (&qfields::mdl, QS (qk::ad_MODEL_BROKEN));
 			// Not bmodel anymore
 		}
 		game::self ().set (&qfields::ad_bsporigin, 0.0f);

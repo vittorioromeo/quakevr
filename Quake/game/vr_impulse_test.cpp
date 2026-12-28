@@ -3,6 +3,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -1044,19 +1045,19 @@ float VR_TestImpulse ()
 		if (armorKind == 0.0f)
 		{
 			// self.classname = ITEM_NAME_ARMOR1;
-			game::self ().set (&qfields::classname, game::Str (G->ITEM_NAME_ARMOR1_));
+			game::self ().set (&qfields::classname, QS (qk::ITEM_NAME_ARMOR1));
 			qc::item_armor1 (game::self ());
 		}
 		else if (armorKind == 1.0f)
 		{
 			// self.classname = ITEM_NAME_ARMOR2;
-			game::self ().set (&qfields::classname, game::Str (G->ITEM_NAME_ARMOR2_));
+			game::self ().set (&qfields::classname, QS (qk::ITEM_NAME_ARMOR2));
 			qc::item_armor2 (game::self ());
 			// self.classname = ITEM_NAME_ARMORINV;
 		}
 		else
 		{
-			game::self ().set (&qfields::classname, game::Str (G->ITEM_NAME_ARMORINV_));
+			game::self ().set (&qfields::classname, QS (qk::ITEM_NAME_ARMORINV));
 			qc::item_armorInv (game::self ());
 		}
 		bi::dprint (QS ("test: "));

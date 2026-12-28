@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
 #include "gview/ad/ad_chaosmode.h"
@@ -29,8 +30,8 @@ void ad_rnd_cachesounds ()
 		return;
 	}
 	G->ad_randomcache = 1.0f;
-	bi::precache_sound (Str (G->ad_RND_SURPRISEPOS));
-	bi::precache_sound (Str (G->ad_RND_SURPRISENEG));
+	bi::precache_sound (QS (qk::ad_RND_SURPRISEPOS));
+	bi::precache_sound (QS (qk::ad_RND_SURPRISENEG));
 }
 
 // ad/ad_chaosmode.qc:230
@@ -758,10 +759,10 @@ float ad_health_checkrandomizer ()
 	}
 	else if ((float)((int)E (G->self)->spawnflags & (int)qk::H_MEGA) != 0.0f)
 	{
-		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_ARTSUIT1));
-		bi::precache_sound (Str (G->ad_SOUND_ARTSUIT1));
-		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_ARTSUIT2));
-		bi::precache_sound (Str (G->ad_SOUND_ARTSUIT2));
+		game::self ().set (&qfields::noise1, QS (qk::ad_SOUND_ARTSUIT1));
+		bi::precache_sound (QS (qk::ad_SOUND_ARTSUIT1));
+		game::self ().set (&qfields::noise2, QS (qk::ad_SOUND_ARTSUIT2));
+		bi::precache_sound (QS (qk::ad_SOUND_ARTSUIT2));
 	}
 	if ((E (G->self)->ad_randomized > 0.0f) && E (G->self)->ad_th_randfunc.bits ())
 	{
@@ -896,12 +897,12 @@ float ad_armour_checkrandomizer ()
 	}
 	else if (QCPP_SEQ (E (G->self)->classname, QS ("item_armorInv")))
 	{
-		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_ARTBLASTBELT1));
-		bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT1));
-		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_ARTBLASTBELT2));
-		bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT2));
-		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_ARTBLASTBELT3));
-		bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT3));
+		game::self ().set (&qfields::noise1, QS (qk::ad_SOUND_ARTBLASTBELT1));
+		bi::precache_sound (QS (qk::ad_SOUND_ARTBLASTBELT1));
+		game::self ().set (&qfields::noise2, QS (qk::ad_SOUND_ARTBLASTBELT2));
+		bi::precache_sound (QS (qk::ad_SOUND_ARTBLASTBELT2));
+		game::self ().set (&qfields::noise3, QS (qk::ad_SOUND_ARTBLASTBELT3));
+		bi::precache_sound (QS (qk::ad_SOUND_ARTBLASTBELT3));
 	}
 	if ((E (G->self)->ad_randomized > 0.0f) && E (G->self)->ad_th_randfunc.bits ())
 	{
@@ -976,28 +977,28 @@ float ad_artifact_checkrandomizer ()
 		}
 		else
 		{
-			bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS1));
-			bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS2));
+			bi::precache_sound (QS (qk::ad_SOUND_ARTJUMPBOOTS1));
+			bi::precache_sound (QS (qk::ad_SOUND_ARTJUMPBOOTS2));
 			// First jump
-			bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3A));
+			bi::precache_sound (QS (qk::ad_SOUND_ARTJUMPBOOTS3A));
 			// Second
-			bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3B));
+			bi::precache_sound (QS (qk::ad_SOUND_ARTJUMPBOOTS3B));
 			// No more
-			bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3C));
+			bi::precache_sound (QS (qk::ad_SOUND_ARTJUMPBOOTS3C));
 		}
 		qc::ad_rnd_displaydebug (game::self ());
 	}
 	else if (QCPP_SEQ (E (G->self)->classname, QS ("item_artifact_invulnerability")))
 	{
-		bi::precache_sound (Str (G->ad_SOUND_ARTLSHIELD1));
-		bi::precache_sound (Str (G->ad_SOUND_ARTLSHIELD2));
-		bi::precache_sound (Str (G->ad_SOUND_ARTLSHIELD3));
+		bi::precache_sound (QS (qk::ad_SOUND_ARTLSHIELD1));
+		bi::precache_sound (QS (qk::ad_SOUND_ARTLSHIELD2));
+		bi::precache_sound (QS (qk::ad_SOUND_ARTLSHIELD3));
 	}
 	else if (QCPP_SEQ (E (G->self)->classname, QS ("item_artifact_super_damage")))
 	{
-		bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT1));
-		bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT2));
-		bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT3));
+		bi::precache_sound (QS (qk::ad_SOUND_ARTBLASTBELT1));
+		bi::precache_sound (QS (qk::ad_SOUND_ARTBLASTBELT2));
+		bi::precache_sound (QS (qk::ad_SOUND_ARTBLASTBELT3));
 	}
 	if ((E (G->self)->ad_randomized > 0.0f) && E (G->self)->ad_th_randfunc.bits ())
 	{
@@ -1841,7 +1842,7 @@ void ad_monster_gibrandomizer ()
 		self->ad_activate.set (&qfields::items, (float)((int)E (self->ad_activate)->items | (int)qk::IT_AXE));
 		self->ad_activate.set (&qfields::ad_moditems,
 		                       (float)((int)E (self->ad_activate)->ad_moditems | (int)qk::ad_IT_UPGRADE_AXE));
-		qc::ad_rnd_playsurprise (self->ad_activate, Str (G->ad_RND_SURPRISEPOS));
+		qc::ad_rnd_playsurprise (self->ad_activate, QS (qk::ad_RND_SURPRISEPOS));
 		qc::ad_centerprint (self->ad_activate, QS ("You got the Shadow Axe!!!\n"));
 		qc::stuffcmd (self->ad_activate, QS ("bf\n"));
 		self->ad_activate.set (&qfields::weapon, qk::IT_AXE);
@@ -1886,7 +1887,7 @@ void ad_ammo_touchrandomizer ()
 		}
 		G->other.set (&qfields::items, (float)((int)E (G->other)->items | (int)qk::IT_SUPER_SHOTGUN));
 		G->other.set (&qfields::ad_moditems, (float)((int)E (G->other)->ad_moditems | (int)qk::ad_IT_UPGRADE_SSG));
-		qc::ad_rnd_playsurprise (G->other, Str (G->ad_RND_SURPRISEPOS));
+		qc::ad_rnd_playsurprise (G->other, QS (qk::ad_RND_SURPRISEPOS));
 		qc::ad_centerprint (G->other, QS ("You got the Widowmaker Shotgun!!!\n"));
 		qc::stuffcmd (G->other, QS ("bf\n"));
 		G->other.set (&qfields::weapon, qk::IT_SUPER_SHOTGUN);
@@ -1910,7 +1911,7 @@ void ad_ammo_touchrandomizer ()
 		{
 			G->other.set (&qfields::items, (float)((int)E (G->other)->items | (int)qk::IT_LIGHTNING));
 			G->other.set (&qfields::ad_moditems, (float)((int)E (G->other)->ad_moditems | (int)qk::ad_IT_UPGRADE_LG));
-			qc::ad_rnd_playsurprise (G->other, Str (G->ad_RND_SURPRISEPOS));
+			qc::ad_rnd_playsurprise (G->other, QS (qk::ad_RND_SURPRISEPOS));
 			qc::ad_centerprint (G->other, QS ("You got the Plasma Gun!!!\n"));
 			qc::stuffcmd (G->other, QS ("bf\n"));
 			G->other.set (&qfields::weapon, qk::IT_LIGHTNING);
@@ -1938,7 +1939,7 @@ void ad_health_touchrandomizer (Ent self)
 		{
 			qc::sprint (G->other, QS ("You got a mouldy MegaHealth!\n"));
 			self.set (&qfields::ad_rotting_qty, 5.0f);
-			qc::ad_rnd_playsurprise (G->other, Str (G->ad_RND_SURPRISENEG));
+			qc::ad_rnd_playsurprise (G->other, QS (qk::ad_RND_SURPRISENEG));
 			return;
 		}
 		if (self->ad_randomized > qk::ad_RND_POSITIVE)
@@ -1949,7 +1950,7 @@ void ad_health_touchrandomizer (Ent self)
 			qc::sprint (G->other, QS ("You got the Environment Suit\n"));
 			qc::stuffcmd (G->other, QS ("bf\n"));
 			qc::ad_centerprint (G->other, QS ("You also found the Environment Suit!\n"));
-			qc::ad_rnd_playsurprise (G->other, Str (G->ad_RND_SURPRISEPOS));
+			qc::ad_rnd_playsurprise (G->other, QS (qk::ad_RND_SURPRISEPOS));
 		}
 	}
 }
@@ -1973,7 +1974,7 @@ void ad_armour_touchrandomizer (Ent self)
 		{
 			self.set (&qfields::armorvalue, 125.0f + (qbi::random () * 50.0f));
 			self.set (&qfields::netname, QS ("used red armour"));
-			qc::ad_rnd_playsurprise (G->other, Str (G->ad_RND_SURPRISENEG));
+			qc::ad_rnd_playsurprise (G->other, QS (qk::ad_RND_SURPRISENEG));
 			return;
 		}
 		if (self->ad_randomized > qk::ad_RND_POSITIVE)
@@ -1985,7 +1986,7 @@ void ad_armour_touchrandomizer (Ent self)
 			qc::sprint (G->other, QS ("You got the Blast Belt\n"));
 			qc::stuffcmd (G->other, QS ("bf\n"));
 			qc::ad_centerprint (G->other, QS ("You also found the Blast Belt!\n"));
-			qc::ad_rnd_playsurprise (G->other, Str (G->ad_RND_SURPRISEPOS));
+			qc::ad_rnd_playsurprise (G->other, QS (qk::ad_RND_SURPRISEPOS));
 		}
 	}
 }
@@ -2016,7 +2017,7 @@ void ad_artifact_touchrandomizer (Ent self)
 		qc::sprint (G->other, QS ("You got the Aegis of Chthon\n"));
 		qc::stuffcmd (G->other, QS ("bf\n"));
 		qc::ad_centerprint (G->other, QS ("You also found Aegis of Chthon!\n"));
-		qc::ad_rnd_playsurprise (G->other, Str (G->ad_RND_SURPRISEPOS));
+		qc::ad_rnd_playsurprise (G->other, QS (qk::ad_RND_SURPRISEPOS));
 		return;
 	}
 	if (self->ad_classtype == qk::ad_CT_ARTQUAD)
@@ -2033,7 +2034,7 @@ void ad_artifact_touchrandomizer (Ent self)
 		qc::sprint (G->other, QS ("You got the Blast Belt\n"));
 		qc::stuffcmd (G->other, QS ("bf\n"));
 		qc::ad_centerprint (G->other, QS ("You also found the Blast Belt!\n"));
-		qc::ad_rnd_playsurprise (G->other, Str (G->ad_RND_SURPRISEPOS));
+		qc::ad_rnd_playsurprise (G->other, QS (qk::ad_RND_SURPRISEPOS));
 		return;
 	}
 	if (self->ad_classtype == qk::ad_CT_ARTSUIT)
@@ -2051,7 +2052,7 @@ void ad_artifact_touchrandomizer (Ent self)
 			qc::sprint (G->other, QS ("You got the Jump Boots\n"));
 			qc::stuffcmd (G->other, QS ("bf\n"));
 			qc::ad_centerprint (G->other, QS ("You also found the Jump Boots!\n"));
-			qc::ad_rnd_playsurprise (G->other, Str (G->ad_RND_SURPRISEPOS));
+			qc::ad_rnd_playsurprise (G->other, QS (qk::ad_RND_SURPRISEPOS));
 		}
 	}
 }

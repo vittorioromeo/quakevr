@@ -443,7 +443,7 @@ void cu_monster_shambler_spawn ()
 	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_sham_magic1));
 	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_sham_pain));
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_ShamCheckAttack));
-	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->deathtype, game::Str {}))
 	{
 		game::self ().set (&qfields::deathtype, QS ("was smashed by a Shambler"));
 	}

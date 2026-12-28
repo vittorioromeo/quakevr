@@ -205,7 +205,7 @@ void VR_DMT_Run (float ask)
 			t0 = QCPP_SEQ (bi::substring (E (e)->classname, 0.0f, 7.0f).id (), QS ("weapon_"));
 			if (QI (t0))
 			{
-				t1 = QCPP_SNE (E (e)->model, G->string_null);
+				t1 = QCPP_SNE (E (e)->model, game::Str {});
 			}
 			t0 = t0 && t1;
 			if (QI (t0))
@@ -272,7 +272,7 @@ void VR_DMT_Run (float ask)
 		t0 = F (OFS_RETURN);
 		bi::sprintf (QS ("dm 1: the bot touching %s has it"), E (it)->classname.bits ());
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		t0 = QCPP_SEQ (E (it)->model, G->string_null);
+		t0 = QCPP_SEQ (E (it)->model, game::Str {});
 		if (QI (t0))
 		{
 			t1 = E (it)->solid == qk::SOLID_NOT;
@@ -322,7 +322,7 @@ void VR_DMT_Run (float ask)
 	if (G->vr_dmt_s == 1.0f)
 	{
 		// (a freed edict: no model)
-		if (QCPP_SEQ (E (it)->model, G->string_null) || (G->vr_dmt_drop.bits () && E (G->vr_dmt_drop)->modelindex))
+		if (QCPP_SEQ (E (it)->model, game::Str {}) || (G->vr_dmt_drop.bits () && E (G->vr_dmt_drop)->modelindex))
 		{
 			if (G->vr_dmt_n > qk::VR_DMT_GIVEUP)
 			{
@@ -357,12 +357,12 @@ void VR_DMT_Run (float ask)
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = QCPP_SNE (E (it)->model, G->string_null);
+			t1 = QCPP_SNE (E (it)->model, game::Str {});
 		}
 		qc::VR_Test_Check (float (t0 && t1 && (E (it)->solid == G->vr_dmt_solid)),
 		                   QS ("dm 2: the bot without it takes it, the pickup stays"));
 		qc::VR_DMT_Touch (Ent (bot));
-		t0 = (qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (bot), aid) == ammo) && QCPP_SNE (E (it)->model, G->string_null);
+		t0 = (qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (bot), aid) == ammo) && QCPP_SNE (E (it)->model, game::Str {});
 		F (OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (bot), aid);
 		bi::sprintf (QS ("dm 2: having it, not taken again (ammo %g, %g)"), ammo, F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));

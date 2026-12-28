@@ -389,7 +389,7 @@ void ad_zombiek_wakeup ()
 		return;
 	}
 	// Body is chop proof!
-	self.set (&qfields::ad_bodyonflr, G->ad_string_null);
+	self.set (&qfields::ad_bodyonflr, game::Str {});
 	// Animation not finished
 	self.set (&qfields::ad_inpain, 2.0f);
 	// Wake up sound

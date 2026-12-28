@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/ad_client.h"
 #include "decls/ad_triggers.h"
@@ -212,25 +213,25 @@ void ad_worldspawn (Ent self)
 	// Projectile shells or Shotgun upgrade
 	bi::precache_sound (QS ("weapons/ssg2.wav"));
 	// plasma load (eliminator)
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_LOAD));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_LOAD));
 	// Player PG (eliminator)
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_FIRE));
 	// New fire/impact sounds
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_HIT));
 	// Weapon jams/noammo/broken
-	bi::precache_sound (Str (G->ad_SOUND_MISFIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_MISFIRE));
 	// Original explosion
-	bi::precache_sound (Str (G->ad_SOUND_REXP3));
+	bi::precache_sound (QS (qk::ad_SOUND_REXP3));
 	// Resist Rockets
-	bi::precache_sound (Str (G->ad_SOUND_RESIST_ROCKET));
+	bi::precache_sound (QS (qk::ad_SOUND_RESIST_ROCKET));
 	// landing thud
 	bi::precache_sound (QS ("demon/dland2.wav"));
 	// landing splash
 	bi::precache_sound (QS ("misc/h2ohit1.wav"));
 	// item respawn sound
-	bi::precache_sound (Str (G->ad_SOUND_RESPAWN));
+	bi::precache_sound (QS (qk::ad_SOUND_RESPAWN));
 	// player jump
-	bi::precache_sound (Str (G->ad_SOUND_PLAYER_JUMP));
+	bi::precache_sound (QS (qk::ad_SOUND_PLAYER_JUMP));
 	// player landing
 	bi::precache_sound (QS ("player/land.wav"));
 	// player hurt landing
@@ -246,9 +247,9 @@ void ad_worldspawn (Ent self)
 	// drowning death
 	bi::precache_sound (QS ("player/h2odeath.wav"));
 	// Empty sound
-	bi::precache_sound (Str (G->ad_SOUND_EMPTY));
+	bi::precache_sound (QS (qk::ad_SOUND_EMPTY));
 	// talk message/trigger
-	bi::precache_sound (Str (G->ad_SOUND_TALK));
+	bi::precache_sound (QS (qk::ad_SOUND_TALK));
 	// telefrag
 	bi::precache_sound (QS ("player/teledth1.wav"));
 	// teleport sounds
@@ -270,23 +271,23 @@ void ad_worldspawn (Ent self)
 	// Shotgun shell falling to floor
 	bi::precache_sound (QS ("weapons/shellc.wav"));
 	// Quad firing
-	bi::precache_sound (Str (G->ad_SOUND_ARTQUAD3));
+	bi::precache_sound (QS (qk::ad_SOUND_ARTQUAD3));
 	// God mode on, taking damage
-	bi::precache_sound (Str (G->ad_SOUND_ARTPENT3));
+	bi::precache_sound (QS (qk::ad_SOUND_ARTPENT3));
 	// Sharp Shooter firing
-	bi::precache_sound (Str (G->ad_SOUND_ARTSHARP3));
+	bi::precache_sound (QS (qk::ad_SOUND_ARTSHARP3));
 	// Nail Piercer firing
-	bi::precache_sound (Str (G->ad_SOUND_ARTNAILP3));
+	bi::precache_sound (QS (qk::ad_SOUND_ARTNAILP3));
 	// Blast belt active
-	bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT3));
+	bi::precache_sound (QS (qk::ad_SOUND_ARTBLASTBELT3));
 	// Lava shield active
-	bi::precache_sound (Str (G->ad_SOUND_ARTLSHIELD3));
+	bi::precache_sound (QS (qk::ad_SOUND_ARTLSHIELD3));
 	// lightning for boss
 	bi::precache_sound (QS ("misc/power.wav"));
 	// Used for players only
 	bi::precache_sound (QS ("player/gib.wav"));
 	// Used for monsters and players (sounds player)
-	bi::precache_sound (Str (G->ad_GIB_SOUND_UDEATH));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_UDEATH));
 	// Exit sound for client disconnect
 	bi::precache_sound (QS ("player/tornoff2.wav"));
 	bi::precache_sound (QS ("player/pain1.wav"));
@@ -301,27 +302,27 @@ void ad_worldspawn (Ent self)
 	bi::precache_sound (QS ("player/death4.wav"));
 	bi::precache_sound (QS ("player/death5.wav"));
 	// Axe swipe 1
-	bi::precache_sound (Str (G->ad_SOUND_AXE_SWIPE1));
+	bi::precache_sound (QS (qk::ad_SOUND_AXE_SWIPE1));
 	// Axe swipe 2
-	bi::precache_sound (Str (G->ad_SOUND_AXE_SWIPE2));
+	bi::precache_sound (QS (qk::ad_SOUND_AXE_SWIPE2));
 	// axe hit player
-	bi::precache_sound (Str (G->ad_SOUND_AXE_PLAYER));
+	bi::precache_sound (QS (qk::ad_SOUND_AXE_PLAYER));
 	// stone impact
-	bi::precache_sound (Str (G->ad_SOUND_AXE_STONE));
+	bi::precache_sound (QS (qk::ad_SOUND_AXE_STONE));
 	// wood impact
-	bi::precache_sound (Str (G->ad_SOUND_AXE_WOOD));
+	bi::precache_sound (QS (qk::ad_SOUND_AXE_WOOD));
 	// glass impact
-	bi::precache_sound (Str (G->ad_SOUND_AXE_GLASS));
+	bi::precache_sound (QS (qk::ad_SOUND_AXE_GLASS));
 	// metal impact
-	bi::precache_sound (Str (G->ad_SOUND_AXE_METAL));
+	bi::precache_sound (QS (qk::ad_SOUND_AXE_METAL));
 	// flesh impact
-	bi::precache_sound (Str (G->ad_SOUND_AXE_FLESH));
+	bi::precache_sound (QS (qk::ad_SOUND_AXE_FLESH));
 	// Ceramic impact
-	bi::precache_sound (Str (G->ad_SOUND_AXE_CERAMIC));
+	bi::precache_sound (QS ("weapons/axe_ceramic.wav"));
 	// fleshy
-	bi::precache_sound (Str (G->ad_GIB_SOUND_HEAVY));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_HEAVY));
 	// harder flesh!
-	bi::precache_sound (Str (G->ad_GIB_SOUND_HEAVY2));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_HEAVY2));
 	// player jumping into water
 	bi::precache_sound (QS ("player/h2ojump.wav"));
 	// player enter slime
@@ -341,53 +342,53 @@ void ad_worldspawn (Ent self)
 	// swimming
 	bi::precache_sound (QS ("misc/water2.wav"));
 	// Heartbeat (fast 1s)
-	bi::precache_sound (Str (G->ad_SOUND_HEARTBEAT));
-	bi::precache_model (Str (G->ad_MODEL_PLAYER));
-	bi::precache_model (Str (G->ad_MODEL_PLAYER_EYES));
-	bi::precache_model (Str (G->ad_MODEL_PLAYER_HEAD));
+	bi::precache_sound (QS (qk::ad_SOUND_HEARTBEAT));
+	bi::precache_model (QS (qk::ad_MODEL_PLAYER));
+	bi::precache_model (QS (qk::ad_MODEL_PLAYER_EYES));
+	bi::precache_model (QS (qk::ad_MODEL_PLAYER_HEAD));
 	// player drowning bubbles
-	bi::precache_model (Str (G->ad_SBUBBLE_DROWN));
+	bi::precache_model (QS (qk::ad_SBUBBLE_DROWN));
 	// Fire explosion (ID)
-	bi::precache_model (Str (G->ad_SEXP_SMALL));
+	bi::precache_model (QS (qk::ad_SEXP_SMALL));
 	// Fire explosion (Quoth)
-	bi::precache_model (Str (G->ad_SEXP_MED));
+	bi::precache_model (QS (qk::ad_SEXP_MED));
 	// Fire explosion (Quoth)
-	bi::precache_model (Str (G->ad_SEXP_BIG));
+	bi::precache_model (QS (qk::ad_SEXP_BIG));
 	// Plasma explosion (Marcher)
-	bi::precache_model (Str (G->ad_SEXP_PLASMA_SMALL));
+	bi::precache_model (QS (qk::ad_SEXP_PLASMA_SMALL));
 	// Plasma explosion (Marcher)
-	bi::precache_model (Str (G->ad_SEXP_PLASMA_BIG));
+	bi::precache_model (QS (qk::ad_SEXP_PLASMA_BIG));
 	// Poison explosion (Marcher)
-	bi::precache_model (Str (G->ad_SEXP_POISON_SMALL));
+	bi::precache_model (QS (qk::ad_SEXP_POISON_SMALL));
 	// Poison explosion (Quoth)
-	bi::precache_model (Str (G->ad_SEXP_POISON_MED));
+	bi::precache_model (QS (qk::ad_SEXP_POISON_MED));
 	// Impact explosion (Quoth)
-	bi::precache_model (Str (G->ad_SEXP_ELECTRIC));
+	bi::precache_model (QS (qk::ad_SEXP_ELECTRIC));
 	// Small puff of smoke (Rubicon2)
-	bi::precache_model (Str (G->ad_SBURST_SMOKE));
+	bi::precache_model (QS (qk::ad_SBURST_SMOKE));
 	// Empty model + smoke trail
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SMOKE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SMOKE));
 	// SpawnMeatSpray - projectiles.qc
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESH));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FLESH));
 	// Poisonous version of meat
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESHP));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FLESHP));
 	// regular
-	bi::precache_model (Str (G->ad_MODEL_VWEAP_AXE));
+	bi::precache_model (QS (qk::ad_MODEL_VWEAP_AXE));
 	// Upgrade - Shadow
-	bi::precache_model (Str (G->ad_MODEL_VWEAP_UPAXE));
+	bi::precache_model (QS (qk::ad_MODEL_VWEAP_UPAXE));
 	// Upgrade - Grapple Hook
-	bi::precache_model (Str (G->ad_MODEL_VWEAP_GHOOK));
-	bi::precache_model (Str (G->ad_MODEL_VWEAP_SG));
-	bi::precache_model (Str (G->ad_MODEL_VWEAP_SSG));
+	bi::precache_model (QS (qk::ad_MODEL_VWEAP_GHOOK));
+	bi::precache_model (QS (qk::ad_MODEL_VWEAP_SG));
+	bi::precache_model (QS (qk::ad_MODEL_VWEAP_SSG));
 	// Upgrade - Widowmaker
-	bi::precache_model (Str (G->ad_MODEL_VWEAP_UPSSG));
-	bi::precache_model (Str (G->ad_MODEL_VWEAP_NG));
-	bi::precache_model (Str (G->ad_MODEL_VWEAP_SNG));
-	bi::precache_model (Str (G->ad_MODEL_VWEAP_GL));
-	bi::precache_model (Str (G->ad_MODEL_VWEAP_RL));
-	bi::precache_model (Str (G->ad_MODEL_VWEAP_LG));
+	bi::precache_model (QS (qk::ad_MODEL_VWEAP_UPSSG));
+	bi::precache_model (QS (qk::ad_MODEL_VWEAP_NG));
+	bi::precache_model (QS (qk::ad_MODEL_VWEAP_SNG));
+	bi::precache_model (QS (qk::ad_MODEL_VWEAP_GL));
+	bi::precache_model (QS (qk::ad_MODEL_VWEAP_RL));
+	bi::precache_model (QS (qk::ad_MODEL_VWEAP_LG));
 	// Upgrade - Plasma Gun
-	bi::precache_model (Str (G->ad_MODEL_VWEAP_UPLG));
+	bi::precache_model (QS (qk::ad_MODEL_VWEAP_UPLG));
 	// for lightning gun
 	bi::precache_model (QS ("progs/bolt.mdl"));
 	// for lightning gun
@@ -395,120 +396,120 @@ void ad_worldspawn (Ent self)
 	// for boss shock
 	bi::precache_model (QS ("progs/bolt3.mdl"));
 	// Plasma bolt for PG
-	bi::precache_model (Str (G->ad_MODEL_PROJ_PGPLASMA));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_PGPLASMA));
 	// reflected lightning
-	bi::precache_model (Str (G->ad_MODEL_PROJ_LIGHTNING2));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_LIGHTNING2));
 	// Hardcoded grapple beam
-	bi::precache_model (Str (G->ad_MODEL_PROJ_BEAM));
+	bi::precache_model (QS ("progs/beam.mdl"));
 	// Grapple Hook projectile
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GHOOK));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GHOOK));
 	// Firing sound
-	bi::precache_sound (Str (G->ad_SOUND_GHOOKFIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_GHOOKFIRE));
 	// Launch_ShellCasing - projectiles.qc
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SHELLC));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SHELLC));
 	// Projectile bullets
-	bi::precache_model (Str (G->ad_MODEL_PROJ_DIAM2));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_NG));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_DIAM2));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_NG));
 	// Reflected nails
-	bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SNG));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKET));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_NGRED));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SNG));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_ROCKET));
 	// DropBackpack - items.qc
-	bi::precache_model (Str (G->ad_MODEL_BACKPACK));
+	bi::precache_model (QS (qk::ad_MODEL_BACKPACK));
 	// Broken model error
-	bi::precache_model (Str (G->ad_MODEL_BROKEN));
+	bi::precache_model (QS (qk::ad_MODEL_BROKEN));
 	// Used for info_intermission cameras
-	bi::precache_model (Str (G->ad_MODEL_EMPTY));
+	bi::precache_model (QS (qk::ad_MODEL_EMPTY));
 	// Dev spawn angle marker
-	bi::precache_model (Str (G->ad_MODEL_CORNER1));
+	bi::precache_model (QS (qk::ad_MODEL_CORNER1));
 	// New gib - arm/leg
-	bi::precache_model (Str (G->ad_GIB1_BLOOD));
+	bi::precache_model (QS (qk::ad_GIB1_BLOOD));
 	// New gib - body
-	bi::precache_model (Str (G->ad_GIB2_BLOOD));
+	bi::precache_model (QS (qk::ad_GIB2_BLOOD));
 	// New gib - slice
-	bi::precache_model (Str (G->ad_GIB3_BLOOD));
+	bi::precache_model (QS (qk::ad_GIB3_BLOOD));
 	// New gib - small chunk/ball
-	bi::precache_model (Str (G->ad_GIB4_BLOOD));
+	bi::precache_model (QS (qk::ad_GIB4_BLOOD));
 	// New gib - large chunk/ball
-	bi::precache_model (Str (G->ad_GIB5_BLOOD));
+	bi::precache_model (QS (qk::ad_GIB5_BLOOD));
 	// Monster Gib 1
-	bi::precache_sound (Str (G->ad_GIB1_SOUND));
+	bi::precache_sound (QS (qk::ad_GIB1_SOUND));
 	// Monster Gib 3
-	bi::precache_sound (Str (G->ad_GIB3_SOUND));
+	bi::precache_sound (QS (qk::ad_GIB3_SOUND));
 	// Monster Gib 5
-	bi::precache_sound (Str (G->ad_GIB5_SOUND));
+	bi::precache_sound (QS (qk::ad_GIB5_SOUND));
 	// Gib Impact sound 1
-	bi::precache_sound (Str (G->ad_GIBHIT1_SOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT1_SOUND));
 	// Gib Impact sound 2
-	bi::precache_sound (Str (G->ad_GIBHIT2_SOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT2_SOUND));
 	// Gib Impact sound 3
-	bi::precache_sound (Str (G->ad_GIBHIT3_SOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT3_SOUND));
 	// Gib Impact sound 4
-	bi::precache_sound (Str (G->ad_GIBHIT4_SOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT4_SOUND));
 	// Gib Impact sound 5
-	bi::precache_sound (Str (G->ad_GIBHIT5_SOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT5_SOUND));
 	// long roll
-	bi::precache_sound (Str (G->ad_GIBHIT1_STONESOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT1_STONESOUND));
 	// quick roll
-	bi::precache_sound (Str (G->ad_GIBHIT3_STONESOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT3_STONESOUND));
 	// slow roll
-	bi::precache_sound (Str (G->ad_GIBHIT5_STONESOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT5_STONESOUND));
 	// small clink
-	bi::precache_sound (Str (G->ad_GIBHIT1_METALSOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT1_METALSOUND));
 	// large clank
-	bi::precache_sound (Str (G->ad_GIBHIT3_METALSOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT3_METALSOUND));
 	// gigantic clonk
-	bi::precache_sound (Str (G->ad_GIBHIT5_METALSOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT5_METALSOUND));
 	// Large gib
-	bi::precache_sound (Str (G->ad_GIB_SOUND_HEAVY));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_HEAVY));
 	// Sword impact
-	bi::precache_sound (Str (G->ad_GIB_SOUND_METALA));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_METALA));
 	// Sword impact
-	bi::precache_sound (Str (G->ad_GIB_SOUND_METALB));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_METALB));
 	// Chain impact
-	bi::precache_sound (Str (G->ad_GIB_SOUND_CHAIN));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_CHAIN));
 	// Wooden impact
-	bi::precache_sound (Str (G->ad_GIB_SOUND_WOOD));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_WOOD));
 	// Acid burning
-	bi::precache_sound (Str (G->ad_GIB_SOUND_ACID));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_ACID));
 	// Stone death
-	bi::precache_sound (Str (G->ad_GIB_SOUND_SDEATH));
-	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW5));
-	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG5));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT5));
-	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM5));
-	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY5));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE5));
-	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT5));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_SDEATH));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_SLOW1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_SLOW2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_SLOW3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_SLOW4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_SLOW5));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_DRAG1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_DRAG2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_DRAG3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_DRAG4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_DRAG5));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LIGHT1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LIGHT2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LIGHT3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LIGHT4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LIGHT5));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_MEDIUM1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_MEDIUM2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_MEDIUM3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_MEDIUM4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_MEDIUM5));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_HEAVY1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_HEAVY2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_HEAVY3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_HEAVY4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_HEAVY5));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LARGE1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LARGE2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LARGE3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LARGE4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LARGE5));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_GIANT1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_GIANT2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_GIANT3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_GIANT4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_GIANT5));
 	// Default engine type (no extensions)
 	G->ad_engine = qk::ad_ENG_FITZ;
 	// Check for extra extensions
@@ -895,7 +896,7 @@ void ad_trigger_onlyregistered_touch ()
 	if (QI (QCPP_SNE (self->message, QS (""))))
 	{
 		qc::ad_centerprint (G->other, self->message);
-		qc::sound (G->other, qk::CHAN_BODY, Str (G->ad_SOUND_TALK), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->other, qk::CHAN_BODY, QS (qk::ad_SOUND_TALK), 1.0f, qk::ATTN_NORM);
 	}
 }
 

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_triggers.h"
@@ -145,8 +146,8 @@ void ad_trigger_relay_off (Ent self)
 	QCPP_FN (ad_trigger_relay_off);
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	self.set (&qfields::lefty, 0.0f);
-	qc::sound (self, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
-	qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_BODY, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_targets.qc:184
@@ -213,11 +214,11 @@ void ad_trigger_relay ()
 		game::self ().set (&qfields::ad_nodebuginfo, 1.0f);
 		if (QCPP_SEQ (E (G->self)->noise1, QS ("")))
 		{
-			game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
+			game::self ().set (&qfields::noise1, QS (qk::ad_SOUND_EMPTY));
 		}
 		if (QCPP_SEQ (E (G->self)->noise2, QS ("")))
 		{
-			game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
+			game::self ().set (&qfields::noise2, QS (qk::ad_SOUND_EMPTY));
 		}
 		bi::precache_sound (E (G->self)->noise1);
 		bi::precache_sound (E (G->self)->noise2);
@@ -868,7 +869,7 @@ void ad_trigger_playerparticles_use ()
 		Ent (E (self->enemy)->ad_entattachment).set (&qfields::owner, G->self);
 		Ent (E (self->enemy)->ad_entattachment).set (&qfields::solid, qk::SOLID_NOT);
 		Ent (E (self->enemy)->ad_entattachment).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
-		Ent (E (self->enemy)->ad_entattachment).set (&qfields::mdl, game::Str (G->ad_MODEL_EMPTY));
+		Ent (E (self->enemy)->ad_entattachment).set (&qfields::mdl, QS (qk::ad_MODEL_EMPTY));
 		bi::setmodel (E (self->enemy)->ad_entattachment, E (E (self->enemy)->ad_entattachment)->mdl);
 		bi::setorigin (E (self->enemy)->ad_entattachment, E (self->enemy)->origin);
 		bi::setsize (E (self->enemy)->ad_entattachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
@@ -1607,7 +1608,7 @@ void ad_trig_explode_fire ()
 			G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 			G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 			G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SMOKE));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SMOKE));
 			glm::vec3 v0 = E (G->self)->origin;
 			float t91 = qc::ad_crandom ();
 			game::self ().set (&qfields::oldorigin, v0 + (G->v_right * (t91 * E (G->self)->pos1.y)));
@@ -1744,22 +1745,22 @@ void ad_trigger_explode (Ent self)
 	{
 		if (self->style == 3.0f)
 		{
-			self.set (&qfields::noise, game::Str (G->ad_SOUND_PLASMA_HIT));
+			self.set (&qfields::noise, QS (qk::ad_SOUND_PLASMA_HIT));
 		}
 		else if (self->style == 4.0f)
 		{
-			self.set (&qfields::noise, game::Str (G->ad_SOUND_RESIST_ROCKET));
+			self.set (&qfields::noise, QS (qk::ad_SOUND_RESIST_ROCKET));
 			// Default
 		}
 		else
 		{
-			self.set (&qfields::noise, game::Str (G->ad_SOUND_REXP3));
+			self.set (&qfields::noise, QS (qk::ad_SOUND_REXP3));
 		}
 	}
 	bi::precache_sound (self->noise);
 	if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_EXPLODEDUST) != 0.0f)
 	{
-		bi::precache_model (Str (G->ad_MODEL_PROJ_SMOKE));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_SMOKE));
 		if (qc::ad_CheckZeroVector (self->angles) != 0.0f)
 		{
 			QSETF (self, fld::angles_y, 518186, 360.0f);
@@ -1778,18 +1779,18 @@ void ad_trigger_explode (Ent self)
 		switch (qcpp_case (self->height))
 		{
 			case -1:
-				bi::precache_model (Str (G->ad_SBURST_SMOKE));
-				bi::precache_model (Str (G->ad_SBURST_FLAME));
-				bi::precache_model (Str (G->ad_SBURST_POISON));
+				bi::precache_model (QS (qk::ad_SBURST_SMOKE));
+				bi::precache_model (QS (qk::ad_SBURST_FLAME));
+				bi::precache_model (QS (qk::ad_SBURST_POISON));
 				break;
 			case 1:
-				bi::precache_model (Str (G->ad_SBURST_SMOKE));
+				bi::precache_model (QS (qk::ad_SBURST_SMOKE));
 				break;
 			case 2:
-				bi::precache_model (Str (G->ad_SBURST_FLAME));
+				bi::precache_model (QS (qk::ad_SBURST_FLAME));
 				break;
 			default:
-				bi::precache_model (Str (G->ad_SBURST_POISON));
+				bi::precache_model (QS (qk::ad_SBURST_POISON));
 				break;
 		}
 	}

@@ -129,7 +129,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	}
 	pl.set (&qfields::ammo_shells, 0.0f);
 	int w = qc::VR_MOT_Make (pl, k).ofs ();
-	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, G->string_null))
+	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, game::Str {}))
 	{
 		return 0.0f;
 	}
@@ -180,8 +180,8 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	pl.set (&qfields::offhand_lastgrabtime, grabT);
 	pl.set (&qfields::offhand_lastreleasetime, relT);
 	float inHand = !(((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f);
-	float held = QCPP_SNE (E (w)->model, G->string_null) && (E (w)->carry_player == pl);
-	float took = (inHand || held || QCPP_SEQ (E (w)->model, G->string_null)) || E (pl)->ammo_shells > 0.0f;
+	float held = QCPP_SNE (E (w)->model, game::Str {}) && (E (w)->carry_player == pl);
+	float took = (inHand || held || QCPP_SEQ (E (w)->model, game::Str {})) || E (pl)->ammo_shells > 0.0f;
 	if (held != 0.0f)
 	{
 		qc::VR_Hand_Release (pl, h, QS ("test"));
@@ -193,7 +193,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 		qc::W_SetCurrentAmmo (game::self ());
 		G->self = Ent (oself);
 	}
-	if (QI (QCPP_SNE (E (w)->model, G->string_null)))
+	if (QI (QCPP_SNE (E (w)->model, game::Str {})))
 	{
 		Ent (w).set (&qfields::carry_player, G->world);
 		bi::remove (Ent (w));
@@ -207,7 +207,7 @@ float VR_MOT_Eligible (Ent pl, float k)
 {
 	QCPP_FN (VR_MOT_Eligible);
 	int w = qc::VR_MOT_Make (pl, k).ofs ();
-	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, G->string_null))
+	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, game::Str {}))
 	{
 		return 0.0f;
 	}

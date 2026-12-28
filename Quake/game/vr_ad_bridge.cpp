@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "projectile_speeds.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_armedgrunt.h"
@@ -639,7 +640,7 @@ float AD_ItemStartOff (Ent self)
 void AD_ItemRespawnUse (Ent self)
 {
 	QCPP_FN (AD_ItemRespawnUse);
-	if (QI (QCPP_SNE (self->model, G->string_null)))
+	if (QI (QCPP_SNE (self->model, game::Str {})))
 	{
 		return;
 	}
@@ -656,7 +657,7 @@ void AD_ItemTaken (Ent xItem)
 	{
 		return;
 	}
-	if (!qc::VR_SF_Has (xItem, qk::VR_SF_ITEM_RESPAWN) || QCPP_SNE (E (xItem)->model, G->string_null))
+	if (!qc::VR_SF_Has (xItem, qk::VR_SF_ITEM_RESPAWN) || QCPP_SNE (E (xItem)->model, game::Str {}))
 	{
 		return;
 	}
@@ -2141,7 +2142,7 @@ Str AD_PlasmaFireSound ()
 	int ternary;
 	if (qvr::vr_ad_mounted.value != 0.0f)
 	{
-		ternary = G->ad_SOUND_PLASMA_FIRE;
+		ternary = QS (qk::ad_SOUND_PLASMA_FIRE).id ();
 		return Str (ternary);
 	}
 	ternary = QS ("vr/derived/plasma_fire.wav").id ();
@@ -2160,7 +2161,7 @@ void AD_FirePlasma (Ent self, float xHand)
 	{
 		qc::sound (self,
 		           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-		           Str (G->ad_SOUND_MISFIRE),
+		           QS (qk::ad_SOUND_MISFIRE),
 		           1.0f,
 		           qk::ATTN_NORM);
 		return;

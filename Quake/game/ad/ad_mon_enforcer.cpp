@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "projectile_speeds.h"
 #include "decls/ad_mon_enforcer.h"
 #include "decls/ad.h"
@@ -41,7 +42,7 @@ void ad_enforcer_fire (Ent self)
 		return;
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
@@ -144,7 +145,7 @@ void ad_eliminator_fire (Ent self)
 		return;
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_PLASMA_FIRE), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
@@ -316,14 +317,14 @@ void ad_monster_enforcer ()
 	}
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONENFORCER);
 	// Originally - progs/laser.mdl
-	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_LASER));
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
 		// precache gibs
 		qc::ad_precache_poisongibs ();
 		// Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		bi::precache_model (Str (G->ad_MODEL_PROJ_LASERGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_LASERGRN));
 	}
 	if (E (G->self)->health < 1.0f)
 	{
@@ -350,8 +351,8 @@ void ad_monster_enforcer ()
 	bi::precache_sound (E (G->self)->ad_sight_sound2);
 	bi::precache_sound (E (G->self)->ad_sight_sound3);
 	bi::precache_sound (E (G->self)->ad_sight_sound4);
-	bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
-	bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
+	bi::precache_sound (QS (qk::ad_SOUND_LASER_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_LASER_HIT));
 	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_enf_atk1));
 	qc::ad_monster_base_enforcer ();
 }
@@ -370,14 +371,14 @@ void ad_monster_defender ()
 		return;
 	}
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONDEFENDER);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADE));
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
 		// precache gibs
 		qc::ad_precache_poisongibs ();
 		// Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADEGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADEGRN));
 	}
 	if (E (G->self)->health < 1.0f)
 	{
@@ -423,14 +424,14 @@ void ad_monster_eliminator ()
 		return;
 	}
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONELIMATOR);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_PLASMA));
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
 		// precache gibs
 		qc::ad_precache_poisongibs ();
 		// Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMAGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_PLASMAGRN));
 	}
 	if (E (G->self)->health < 1.0f)
 	{
@@ -453,8 +454,8 @@ void ad_monster_eliminator ()
 	game::self ().set (&qfields::ad_sight_sound, QS ("enforcer/elim_sight1.wav"));
 	bi::precache_sound (E (G->self)->ad_sight_sound);
 	bi::precache_sound (QS ("enforcer/elim_pg_load.wav"));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_HIT));
 	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_elim_atk1));
 	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_EliminatorCheckAttack));
 	game::self ().set (&qfields::ad_deathstring, QS (" was assasinated by a Eliminator\n"));

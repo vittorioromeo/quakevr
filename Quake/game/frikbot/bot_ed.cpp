@@ -1221,7 +1221,7 @@ void bot_way_edit ()
 	while (frame.turn () && t)
 	{
 		// hide the waypoints
-		bi::setmodel (Ent (t), G->string_null);
+		bi::setmodel (Ent (t), game::Str {});
 		t = E (t)->_next.ofs ();
 	}
 }

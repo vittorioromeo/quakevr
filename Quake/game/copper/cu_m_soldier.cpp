@@ -191,7 +191,7 @@ void cu_monster_army_spawn ()
 	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_army_pain));
 	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_army_die));
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_SoldierCheckAttack));
-	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->deathtype, game::Str {}))
 	{
 		game::self ().set (&qfields::deathtype, QS ("was shot by a Grunt"));
 	}

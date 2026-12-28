@@ -308,7 +308,7 @@ float VR_Grab_CanTake (Ent player, Ent e, float how)
 	constexpr float solidNot = 0.0f; // SOLID_NOT
 	const bool flat = how == VR_GRAB_FLAT;
 	// Nothing to take: the world, a thing with no model (all three ways).
-	if (e == G->world || QCPP_SEQ (e->model, G->string_null))
+	if (e == G->world || QCPP_SEQ (e->model, game::Str {}))
 	{
 		return 0.0f;
 	}
@@ -404,7 +404,7 @@ float VR_Grab_TouchPickup (Ent e)
 	QCPP_VM ();
 	constexpr int flItem = 256; // FL_ITEM
 	constexpr float solidNot = 0.0f;
-	if (!((int)e->flags & flItem) || !e->handtouch || e->solid == solidNot || QCPP_SEQ (e->model, G->string_null))
+	if (!((int)e->flags & flItem) || !e->handtouch || e->solid == solidNot || QCPP_SEQ (e->model, game::Str {}))
 	{
 		return 0.0f;
 	}
@@ -474,7 +474,7 @@ Ent VR_Forcegrab_FindTargetAlong (Ent self, glm::vec3 handPos, glm::vec3 aim)
 		if (!e)
 			break;
 		// (spares most a call: triggers)
-		if (QCPP_SEQ (E (e)->model, G->string_null))
+		if (QCPP_SEQ (E (e)->model, game::Str {}))
 		{
 		}
 		else

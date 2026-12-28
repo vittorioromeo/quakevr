@@ -57,7 +57,7 @@ void itemTouch ()
 			       E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::HONEY_SPAWNFLAG_ITEM_SECRET));
 			qc::sound (G->self, qk::CHAN_ITEM, QS ("misc/secret.wav"), 1.0f, qk::ATTN_NORM);
 			qc::centerprint (G->other, game::Str (QI (E (G->self)->message.bits ())));
-			game::self ().set (&qfields::message, G->string_null);
+			game::self ().set (&qfields::message, game::Str {});
 			// Do nothing
 			if (QCPP_SEQ (E (G->self)->classname, QS ("item_health")) &&
 			    (float)((int)E (G->self)->spawnflags & (int)qk::H_MEGA))
@@ -125,7 +125,7 @@ void item_unspawn (Ent self)
 	self.set (&qfields::th_pain, game::Fn (qc::asPainFn (QI (self->handtouch.bits ()))));
 	self.set (&qfields::vr_unspawned_solid, self->solid);
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	self.set (&qfields::model, G->string_null);
+	self.set (&qfields::model, game::Str {});
 	// VR: no physics body (Box3D) nor anything else for an item not there yet
 	self.set (&qfields::modelindex, 0.0f);
 	// out of the server's lists until it comes

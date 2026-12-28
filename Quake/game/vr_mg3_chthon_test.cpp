@@ -737,10 +737,10 @@ void MG3_CT_AnywhereStep (Ent p)
 	if (G->mg3ct_step == 1.0f)
 	{
 		// MG3_CT_Target("mg3ct_w1", MG3_CT_W1); MG3_CT_Target("mg3ct_w2", MG3_CT_W2);
-		qc::MG3_CT_Target (QS ("mg3ct_w1"), game::Fn (G->MG3_CT_W1_));
-		qc::MG3_CT_Target (QS ("mg3ct_w2"), game::Fn (G->MG3_CT_W2_));
+		qc::MG3_CT_Target (QS ("mg3ct_w1"), game::Fn (fnum::MG3_CT_W1));
+		qc::MG3_CT_Target (QS ("mg3ct_w2"), game::Fn (fnum::MG3_CT_W2));
 		// MG3_CT_Target("mg3ct_w3", MG3_CT_W3); MG3_CT_Target("mg3ct_tele", MG3_CT_Tele);
-		qc::MG3_CT_Target (QS ("mg3ct_w3"), game::Fn (G->MG3_CT_W3_));
+		qc::MG3_CT_Target (QS ("mg3ct_w3"), game::Fn (fnum::MG3_CT_W3));
 		qc::MG3_CT_Target (QS ("mg3ct_tele"), game::Fn (fnum::MG3_CT_Tele));
 		qc::MG3_CT_Target (QS ("mg3ct_used"), game::Fn (fnum::MG3_CT_Used));
 		G->mg3ct_used = 0.0f;

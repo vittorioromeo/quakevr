@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -165,15 +166,15 @@ void ad_monster_sword ()
 	{
 		self.set (&qfields::ad_gib3mdl, QS (""));
 	}
-	self.set (&qfields::ad_idle_sound, game::Str (G->ad_SOUND_EMPTY));
+	self.set (&qfields::ad_idle_sound, QS (qk::ad_SOUND_EMPTY));
 	bi::precache_sound (self->ad_idle_sound);
 	self.set (&qfields::ad_sight_sound, QS ("knight/ksight.wav"));
 	bi::precache_sound (self->ad_sight_sound);
-	self.set (&qfields::ad_pain_sound, game::Str (G->ad_SOUND_IMP_METAL2));
+	self.set (&qfields::ad_pain_sound, QS (qk::ad_SOUND_IMP_METAL2));
 	bi::precache_sound (self->ad_pain_sound);
-	self.set (&qfields::ad_death_sound, game::Str (G->ad_SOUND_BRK_METAL));
+	self.set (&qfields::ad_death_sound, QS (qk::ad_SOUND_BRK_METAL));
 	bi::precache_sound (self->ad_death_sound);
-	bi::precache_sound (Str (G->ad_GIB_SOUND_METALB));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_METALB));
 	bi::precache_sound (QS ("weapons/sword1a.wav"));
 	bi::precache_sound (QS ("weapons/sword1b.wav"));
 	bi::precache_sound (QS ("weapons/sword2a.wav"));
@@ -264,7 +265,7 @@ static constexpr game::Frame frames_ad_mon_invsword[] = {
 	{fnum::ad_invsword_die4, 22, fnum::ad_invsword_die5}, // $death4
 	{fnum::ad_invsword_die5, 23, fnum::ad_invsword_die6}, // $death5
 	{fnum::ad_invsword_die6, 24, fnum::ad_invsword_die7}, // $death6
-	{fnum::ad_invsword_die7, 25, fnum::ad_invsword_die8, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $death7
+	{fnum::ad_invsword_die7, 25, fnum::ad_invsword_die8, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $death7
 	{fnum::ad_invsword_die8, 26, fnum::ad_invsword_die9}, // $death8
 	{fnum::ad_invsword_die9, 27, fnum::ad_invsword_die10, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $death9
 	{fnum::ad_invsword_die10, 28, fnum::ad_invsword_die10, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $death10
@@ -276,7 +277,7 @@ static constexpr game::Frame frames_ad_mon_invsword[] = {
 	{fnum::ad_invsword_dieb4, 32, fnum::ad_invsword_dieb5}, // $deathb4
 	{fnum::ad_invsword_dieb5, 33, fnum::ad_invsword_dieb6}, // $deathb5
 	{fnum::ad_invsword_dieb6, 34, fnum::ad_invsword_dieb7}, // $deathb6
-	{fnum::ad_invsword_dieb7, 35, fnum::ad_invsword_dieb8, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $deathb7
+	{fnum::ad_invsword_dieb7, 35, fnum::ad_invsword_dieb8, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $deathb7
 	{fnum::ad_invsword_dieb8, 36, fnum::ad_invsword_dieb9}, // $deathb8
 	{fnum::ad_invsword_dieb9, 37, fnum::ad_invsword_dieb10}, // $deathb9
 	{fnum::ad_invsword_dieb10, 38, fnum::ad_invsword_dieb11, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $deathb10

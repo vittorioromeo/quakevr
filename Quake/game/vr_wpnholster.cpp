@@ -1739,7 +1739,7 @@ float VRWeaponGivenHeld (Ent ent, float xHand)
 		ent.set (&qfields::vr_weapon_given_off, G->world);
 		return 0.0f;
 	}
-	return (bi::clientpref (ent, qvr::vr_weapon_grip_mode) != 1.0f) && (!G->vr_grip_sticky_test);
+	return (bi::clientpref (ent, qvr::vr_weapon_grip_mode) != 1.0f);
 }
 
 // vr_wpnholster.qc:1326

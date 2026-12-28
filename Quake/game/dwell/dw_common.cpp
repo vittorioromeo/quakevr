@@ -136,7 +136,7 @@ void DW_UseNamed (Str t)
 	int kill = self->killtarget.id ();
 	float keepDelay = self->delay;
 	self.set (&qfields::target, t);
-	self.set (&qfields::killtarget, G->string_null);
+	self.set (&qfields::killtarget, game::Str {});
 	self.set (&qfields::delay, 0.0f);
 	if (QCPP_SEQ (E (self->enemy)->classname, QS ("player")))
 	{

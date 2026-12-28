@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_bossjudicator.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -921,7 +922,7 @@ void ad_judge_magicAframe ()
 				game::self ().set (&qfields::frame, 232.0f);
 				qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE,
 				                       E (E (G->self)->ad_attachment)->origin,
-				                       Str (G->ad_SOUND_RESIST_ROCKET));
+				                       QS (qk::ad_SOUND_RESIST_ROCKET));
 				qc::ad_justice_finish_attachment (game::self ());
 			}
 			else
@@ -2351,7 +2352,7 @@ void ad_monster_judicator (Ent self)
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	self.set (&qfields::ad_idle_sound, QS ("judge/idle1.wav"));
 	bi::precache_sound (self->ad_idle_sound);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_RINGSHOCK));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_RINGSHOCK));
 	bi::precache_sound (QS ("judge/smash_roar.wav"));
 	bi::precache_sound (QS ("judge/smash_ground.wav"));
 	bi::precache_sound (QS ("judge/smash_hit.wav"));
@@ -2365,7 +2366,7 @@ void ad_monster_judicator (Ent self)
 		self.set (&qfields::skin, 0.0f);
 	}
 	qc::ad_PreCache_Flame ();
-	bi::precache_model (Str (G->ad_MODEL_PROJ_JUDGER));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_JUDGER));
 	bi::precache_sound (QS ("judge/magic_attack.wav"));
 	bi::precache_sound (QS ("judge/magic_fire.wav"));
 	bi::precache_sound (QS ("judge/magic_hit.wav"));
@@ -2563,7 +2564,7 @@ void ad_monster_justice ()
 	bi::precache_sound (QS ("justice/smash_hit.wav"));
 	bi::precache_sound (QS ("justice/smash_hitheavy.wav"));
 	qc::ad_PreCache_Flame ();
-	bi::precache_model (Str (G->ad_MODEL_PROJ_JUDGER));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_JUDGER));
 	self.set (&qfields::ad_weaponglow, QS ("progs/s_judgemagic.spr"));
 	bi::precache_model (self->ad_weaponglow);
 	bi::precache_sound (QS ("justice/magic_attack.wav"));
@@ -2710,7 +2711,7 @@ static constexpr game::Frame frames_ad_mon_bossjudicator[] = {
 	{fnum::ad_judge_dieA3, 114, fnum::ad_judge_dieA4, [] (Ent) { qc::ad_monster_check_gib (); game::self ().set (&qfields::solid, 0.0f); }}, // $deathA3
 	{fnum::ad_judge_dieA4, 115, fnum::ad_judge_dieA5}, // $deathA4
 	{fnum::ad_judge_dieA5, 116, fnum::ad_judge_dieA6}, // $deathA5
-	{fnum::ad_judge_dieA6, 117, fnum::ad_judge_dieA7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $deathA6
+	{fnum::ad_judge_dieA6, 117, fnum::ad_judge_dieA7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $deathA6
 	{fnum::ad_judge_dieA7, 118, fnum::ad_judge_dieA8}, // $deathA7
 	{fnum::ad_judge_dieA8, 119, fnum::ad_judge_dieA9}, // $deathA8
 	{fnum::ad_judge_dieA9, 120, fnum::ad_judge_dieA10, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $deathA9
@@ -2723,7 +2724,7 @@ static constexpr game::Frame frames_ad_mon_bossjudicator[] = {
 	{fnum::ad_judge_dieB4, 106, fnum::ad_judge_dieB5}, // $deathB4
 	{fnum::ad_judge_dieB5, 107, fnum::ad_judge_dieB6}, // $deathB5
 	{fnum::ad_judge_dieB6, 108, fnum::ad_judge_dieB7}, // $deathB6
-	{fnum::ad_judge_dieB7, 109, fnum::ad_judge_dieB8, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $deathB7
+	{fnum::ad_judge_dieB7, 109, fnum::ad_judge_dieB8, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $deathB7
 	{fnum::ad_judge_dieB8, 110, fnum::ad_judge_dieB9, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $deathB8
 	{fnum::ad_judge_dieB9, 111, fnum::ad_judge_dieB9, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $deathB9
 };

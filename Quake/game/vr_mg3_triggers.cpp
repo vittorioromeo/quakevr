@@ -590,11 +590,11 @@ void MG3_AggroWake (Ent self)
 		return;
 	}
 	int name = self->aggro_target.id ();
-	self.set (&qfields::aggro_target, G->string_null);
+	self.set (&qfields::aggro_target, game::Str {});
 	int b = bi::find (G->world, fld::aggro_target, Str (name)).ofs ();
 	while (frame.turn () && b)
 	{
-		Ent (b).set (&qfields::aggro_target, G->string_null);
+		Ent (b).set (&qfields::aggro_target, game::Str {});
 		b = bi::find (Ent (b), fld::aggro_target, Str (name)).ofs ();
 	}
 	int t = bi::spawn ().ofs ();

@@ -322,7 +322,7 @@ float VR_HandGrenade_StowSlot (float xHand)
 	{
 		return 1.0f;
 	}
-	int why = G->string_null.id ();
+	int why = game::Str {}.id ();
 	if (E (g_)->vr_hgren_armed != 0.0f)
 	{
 		why = QS ("The grenade is armed: throw it or drop it.\n").id ();
@@ -335,7 +335,7 @@ float VR_HandGrenade_StowSlot (float xHand)
 			why = QS ("The pouch is full: throw the grenade or drop it.\n").id ();
 		}
 	}
-	if (QI (QCPP_SNE (why, G->string_null)))
+	if (QI (QCPP_SNE (why, game::Str {})))
 	{
 		G->vr_hgren_stow_refused = G->vr_hgren_stow_refused + 1.0f;
 		qc::sprint (G->self, Str (why));

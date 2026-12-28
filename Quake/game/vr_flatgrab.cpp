@@ -66,7 +66,7 @@ float VR_FlatGrab_DragHeldBy (Ent e, Ent xPlayer, float xHand)
 	float t0 = e != G->world;
 	if (QI (t0))
 	{
-		t1 = QI (QCPP_SNE (E (e)->model, G->string_null));
+		t1 = QI (QCPP_SNE (E (e)->model, game::Str {}));
 	}
 	t0 = t0 && QF (t1);
 	if (QI (t0))
@@ -911,7 +911,7 @@ float VR_FlatGrab_TakePickup (Ent self, Ent e, float canMain)
 		bi::catchblend (h, e, oldOrg, oldAng); // (a weapon comes up from where it lay)
 		G->self = oldSelf;
 	}
-	const bool taken = QCPP_SEQ (e->model, G->string_null) || self->items != items0 || wields;
+	const bool taken = QCPP_SEQ (e->model, game::Str {}) || self->items != items0 || wields;
 	if (taken)
 	{
 		G->vr_flatgrab_count = G->vr_flatgrab_count + 1.0f;
@@ -1357,7 +1357,7 @@ void VR_FlatGrab_Frame ()
 				t0 = e == G->world.ofs ();
 				if (!QI (t0))
 				{
-					t1 = QCPP_SEQ (E (e)->model, G->string_null);
+					t1 = QCPP_SEQ (E (e)->model, game::Str {});
 				}
 				t0 = t0 || t1;
 				if (!QI (t0))

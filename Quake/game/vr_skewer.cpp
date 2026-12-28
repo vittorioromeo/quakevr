@@ -1200,7 +1200,7 @@ float VR_Skewer_GoesBy (Ent self, float xHand, Ent b)
 	if (!QI (t0))
 	{
 		int t90 = qc::VR_Embed_StabWhy (b, E (b)->mh_c_pos, E (b)->mh_c_dir, E (b)->mh_speed, 0.0f, E (b)->mh_kind).id ();
-		t1 = QCPP_SNE (t90, G->string_null);
+		t1 = QCPP_SNE (t90, game::Str {});
 	}
 	if (t0 || t1 || qc::VR_Skewer_Through (b, Ent (g_)))
 	{
@@ -1245,10 +1245,10 @@ float VR_Skewer_Blow (Ent self, float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::
 		return 0.0f;
 	}
 	int why = qc::VR_Embed_StabWhy (b, xAt, xDir, xSpeed, 0.0f, xKind).id ();
-	float slot = QCPP_SEQ (why, G->string_null) ? qc::VR_Skewer_FreeSlot (self, xHand) : -1.0f;
+	float slot = QCPP_SEQ (why, game::Str {}) ? qc::VR_Skewer_FreeSlot (self, xHand) : -1.0f;
 	if (qvr::vr_debug_embed.value != 0.0f)
 	{
-		if (QI (QCPP_SNE (why, G->string_null)))
+		if (QI (QCPP_SNE (why, game::Str {})))
 		{
 			t1 = bi::sprintf (QS ("%s NOT SKEWERED: %s"), E (g_)->classname.bits (), why).bits ();
 			ternary_77513 = QI (t1);

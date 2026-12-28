@@ -44,7 +44,7 @@ void dn_and_wait_go_down (Ent self)
 	QCPP_FN (dn_and_wait_go_down);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::state, qk::STATE_DOWN);
-	qc::SUB_CalcMove (self, self->pos2, self->speed, G->dn_and_wait_hit_bottom);
+	qc::SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::dn_and_wait_hit_bottom));
 }
 
 // rogue_newplats.qc:42
@@ -618,7 +618,7 @@ void func_new_plat (Ent self)
 		self.set (&qfields::plat2LastMove, 0.0f);
 		self.set (&qfields::plat2GoTo, 0.0f);
 		self.set (&qfields::plat2GoTime, 0.0f);
-		self.set (&qfields::blocked, G->plat2_crush);
+		self.set (&qfields::blocked, game::Fn (fnum::plat2_crush));
 		if (!QI (self->delay))
 		{
 			self.set (&qfields::delay, 3.0f);

@@ -618,7 +618,7 @@ void FoundTarget (Ent self)
 			return;
 		}
 	}
-	if (QI (QCPP_SNE (self->aggro_target, G->string_null)))
+	if (QI (QCPP_SNE (self->aggro_target, game::Str {})))
 	{
 		// QVR: Dawn of the Machine's aggro groups (vr_mg3_triggers.qc)
 		qc::MG3_AggroWake (self);

@@ -177,7 +177,7 @@ void MG3_T_Collect ()
 		t1 = QF (t0) != 0.0f;
 		if (QI (t1))
 		{
-			t1 = QCPP_SNE (E (e)->model, G->string_null);
+			t1 = QCPP_SNE (E (e)->model, game::Str {});
 		}
 		if (QF (t0) && t1)
 		{
@@ -205,7 +205,7 @@ void MG3_T_Collect ()
 			{
 				QCALLD (E (G->self)->handtouch);
 			}
-			if (QCPP_SEQ (E (e)->model, G->string_null))
+			if (QCPP_SEQ (E (e)->model, game::Str {}))
 			{
 				taken = taken + 1.0f;
 			}
@@ -824,7 +824,7 @@ void MG3_T_Keys ()
 	while (frame.turn () && m)
 	{
 		t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER) && (E (m)->health > 0.0f) &&
-		     QCPP_SNE (E (m)->health_target, G->string_null);
+		     QCPP_SNE (E (m)->health_target, game::Str {});
 		if (QI (t0))
 		{
 			r = bi::find (G->world, fld::targetname, E (m)->health_target).ofs ();
@@ -931,7 +931,7 @@ void MG3_T_Keys ()
 		if (m)
 		{
 			t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER) && (E (m)->health > 0.0f) &&
-			     QCPP_ENOT (E (m)->enemy) && QCPP_SNE (E (m)->aggro_target, G->string_null);
+			     QCPP_ENOT (E (m)->enemy) && QCPP_SNE (E (m)->aggro_target, game::Str {});
 			if (QI (t0))
 			{
 				bi::find (G->world, fld::targetname, E (m)->aggro_target);
@@ -1062,12 +1062,12 @@ void MG3_T_Items ()
 		n = n + 1.0f;
 		qc::VR_Test_Check (float ((E (p)->armorvalue == 5.0f) && (E (p)->armortype == 0.300000012f) &&
 		                          qc::VR_ItemUtil_EntHasItem (Ent (p), qk::IID_ARMOR1) &&
-		                          QCPP_SEQ (E (e)->model, G->string_null)),
+		                          QCPP_SEQ (E (e)->model, game::Str {})),
 		                   QS ("a shard: 5 green armour"));
 		e = bi::find (Ent (e), fld::classname, QS ("item_armor_shard")).ofs ();
 		while (frame.turn () && e)
 		{
-			if (QCPP_SEQ (E (e)->model, G->string_null))
+			if (QCPP_SEQ (E (e)->model, game::Str {}))
 			{
 				hidden = hidden + 1.0f;
 			}
@@ -1123,7 +1123,7 @@ void MG3_T_Items ()
 		t0 = QI (QF (t0) || t2);
 		if (t0)
 		{
-			t2 = QCPP_SNE (E (e)->model, G->string_null);
+			t2 = QCPP_SNE (E (e)->model, game::Str {});
 		}
 		if (QF (t0) && t2)
 		{
@@ -1135,7 +1135,7 @@ void MG3_T_Items ()
 			t2 = QF (t0) != 0.0f;
 			if (QI (t2))
 			{
-				t2 = QCPP_SNE (E (e)->target, G->string_null);
+				t2 = QCPP_SNE (E (e)->target, game::Str {});
 			}
 			if (QF (t0) && t2)
 			{
@@ -1186,7 +1186,7 @@ void MG3_T_Items ()
 	{
 		if (e)
 		{
-			t0 = QI (QCPP_SEQ (E (e)->model, G->string_null));
+			t0 = QI (QCPP_SEQ (E (e)->model, game::Str {}));
 		}
 		t0 = QI (QF (e) && QF (t0));
 		if (!t0)
@@ -1221,7 +1221,7 @@ void MG3_T_Items ()
 			t2 = !E (p)->lavasuit_finished;
 		}
 		qc::VR_Test_Check (float (QF (t0) && t2), QS ("the lava suit: 30 s without lava or slime damage"));
-		t0 = QI (QCPP_SEQ (E (e)->model, G->string_null));
+		t0 = QI (QCPP_SEQ (E (e)->model, game::Str {}));
 		if (t0)
 		{
 			t2 = !E (e)->wait || E (e)->nextthink2 > G->time;
@@ -1249,7 +1249,7 @@ void MG3_T_Items ()
 		}
 		qc::VR_Test_Check (float (QF (t0) && t2), QS ("the head turns Bloody Nightmare on"));
 		qc::VR_Test_Check (float (qvr::vr_mg3_bn_discovered.value == 1.0f), QS ("and discovers it for good (the menu)"));
-		t0 = QI (QCPP_SEQ (kt, G->string_null));
+		t0 = QI (QCPP_SEQ (kt, game::Str {}));
 		if (!t0)
 		{
 			t2 = QCPP_ENOT (bi::find (G->world, fld::targetname, Str (kt)).ofs ());
@@ -1278,7 +1278,7 @@ void MG3_T_Items ()
 		t0 = QI (E (e)->use == game::Fn (fnum::MG3_ItemSpawn));
 		if (t0)
 		{
-			t2 = QCPP_SEQ (E (e)->model, G->string_null);
+			t2 = QCPP_SEQ (E (e)->model, game::Str {});
 		}
 		if (QF (t0) && t2)
 		{
@@ -1297,7 +1297,7 @@ void MG3_T_Items ()
 			const SelfScope selfScope2 {Ent (first)};
 			QCALLD (E (first)->use);
 		}
-		qc::VR_Test_Check (float (QCPP_SNE (E (first)->model, G->string_null) && (E (first)->solid == qk::SOLID_TRIGGER)),
+		qc::VR_Test_Check (float (QCPP_SNE (E (first)->model, game::Str {}) && (E (first)->solid == qk::SOLID_TRIGGER)),
 		                   QS ("a trigger-brought item appears when used"));
 	}
 	Ent (p).set (&qfields::health, 100.0f);
@@ -1321,7 +1321,7 @@ void MG3_T_Runes ()
 	int e = bi::find (G->world, fld::classname, QS ("item_sigil")).ofs ();
 	while (frame.turn () && e)
 	{
-		int t0 = QI (QCPP_SEQ (E (e)->model, G->string_null));
+		int t0 = QI (QCPP_SEQ (E (e)->model, game::Str {}));
 		if (t0)
 		{
 			t1 = QI (E (e)->use == game::Fn (fnum::MG3_ItemSpawn));
@@ -1331,13 +1331,13 @@ void MG3_T_Runes ()
 			const SelfScope selfScope {Ent (e)};
 			QCALLD (E (e)->use);
 		}
-		if (QI (QCPP_SNE (E (e)->model, G->string_null)))
+		if (QI (QCPP_SNE (E (e)->model, game::Str {})))
 		{
 			float bit = E (e)->style;
 			qc::MG3_T_Take (Ent (e));
 			n = n + 1.0f;
 			t1 = QI ((float)((int)G->serverflags & (int)bit));
-			qc::VR_Test_Check (float (QCPP_SEQ (E (e)->model, G->string_null) && QF (t1)), QS ("a rune taken sets its bit"));
+			qc::VR_Test_Check (float (QCPP_SEQ (E (e)->model, game::Str {}) && QF (t1)), QS ("a rune taken sets its bit"));
 		}
 		e = bi::find (Ent (e), fld::classname, QS ("item_sigil")).ofs ();
 	}
@@ -2120,7 +2120,7 @@ void MG3_T_RuneState ()
 	{
 		bi::dprint (bi::sprintf (QS ("mg3rune: sigil %s %s solid %g modelindex %g\n"),
 		                         E (e)->targetname.bits (),
-		                         QI (QCPP_SNE (E (e)->model, G->string_null)) ? QS ("there").id () : QS ("hidden").id (),
+		                         QI (QCPP_SNE (E (e)->model, game::Str {})) ? QS ("there").id () : QS ("hidden").id (),
 		                         E (e)->solid,
 		                         E (e)->modelindex));
 		e = bi::find (Ent (e), fld::classname, QS ("item_sigil")).ofs ();
@@ -2136,7 +2136,7 @@ void MG3_T_RuneState ()
 		t0 = QI (QF (t0) || QF (t1));
 		if (t0)
 		{
-			t1 = QI (QCPP_SNE (E (e)->targetname, G->string_null));
+			t1 = QI (QCPP_SNE (E (e)->targetname, game::Str {}));
 		}
 		if (QF (t0) && QF (t1))
 		{

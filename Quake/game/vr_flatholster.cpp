@@ -830,7 +830,7 @@ void VR_FlatHolster_TestPickup ()
 	G->self = Ent (oself);
 	Ent (p).set (&qfields::touchinghand, oldHand);
 	// float taken = e.model == string_null || VRGetEntWeapon(p, cVR_MainHand) != wasMain || VRGetEntWeapon(p, cVR_OffHand) != wasOff;
-	float taken = QCPP_SEQ (E (e)->model, G->string_null) || ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) != wasMain) ||
+	float taken = QCPP_SEQ (E (e)->model, game::Str {}) || ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) != wasMain) ||
 	              (((E (p)->weapon * 0.0f) + E (p)->weapon2) != wasOff);
 	G->vr_flatholster_pickup_left = taken != 0.0f ? 2.0f : 1.0f;
 	bi::bprint (bi::sprintf (QS ("flatholster pickup: hands %g %g, the super shotgun %s\n"),

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_triggers.h"
@@ -220,7 +221,7 @@ void ad_func_pushable_death ()
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->oldorigin.x);
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->oldorigin.y);
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->oldorigin.z);
-		qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (G->self)->oldorigin, game::Str (G->ad_SOUND_REXP3));
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (G->self)->oldorigin, QS (qk::ad_SOUND_REXP3));
 		qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, qk::ad_DAMAGEALL);
 	}
 	if (QI (QCPP_SNE (E (G->self)->ad_deathtarget, QS (""))))
@@ -392,9 +393,9 @@ void ad_func_pushable ()
 	}
 	if (E (G->self)->style == qk::ad_PTYPE_WOOD)
 	{
-		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_WOOD1));
-		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_PUSH_WOOD2));
-		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_PUSH_WOOD3));
+		game::self ().set (&qfields::noise1, QS ("pushable/wood_m1.wav"));
+		game::self ().set (&qfields::noise2, QS ("pushable/wood_m2.wav"));
+		game::self ().set (&qfields::noise3, QS ("pushable/wood_m3.wav"));
 		if (E (G->self)->ad_bleedcolour <= 0.0f)
 		{
 			game::self ().set (&qfields::ad_bleedcolour, 112.0f);
@@ -402,9 +403,9 @@ void ad_func_pushable ()
 	}
 	else if (E (G->self)->style == qk::ad_PTYPE_GLASS)
 	{
-		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_GLASS1));
-		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_PUSH_GLASS2));
-		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_PUSH_GLASS3));
+		game::self ().set (&qfields::noise1, QS ("pushable/glass_m1.wav"));
+		game::self ().set (&qfields::noise2, QS ("pushable/glass_m2.wav"));
+		game::self ().set (&qfields::noise3, QS ("pushable/glass_m3.wav"));
 		if (E (G->self)->ad_bleedcolour <= 0.0f)
 		{
 			game::self ().set (&qfields::ad_bleedcolour, 96.0f);
@@ -412,9 +413,9 @@ void ad_func_pushable ()
 	}
 	else if (E (G->self)->style == qk::ad_PTYPE_METAL)
 	{
-		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_METAL1));
-		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_PUSH_METAL2));
-		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_PUSH_METAL3));
+		game::self ().set (&qfields::noise1, QS ("pushable/metal_m1.wav"));
+		game::self ().set (&qfields::noise2, QS ("pushable/metal_m2.wav"));
+		game::self ().set (&qfields::noise3, QS ("pushable/metal_m3.wav"));
 		if (E (G->self)->ad_bleedcolour <= 0.0f)
 		{
 			game::self ().set (&qfields::ad_bleedcolour, 80.0f);
@@ -422,9 +423,9 @@ void ad_func_pushable ()
 	}
 	else if (E (G->self)->style == qk::ad_PTYPE_BRICK)
 	{
-		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_BRICK1));
-		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_PUSH_BRICK2));
-		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_PUSH_BRICK3));
+		game::self ().set (&qfields::noise1, QS ("pushable/brick_m1.wav"));
+		game::self ().set (&qfields::noise2, QS ("pushable/brick_m2.wav"));
+		game::self ().set (&qfields::noise3, QS ("pushable/brick_m3.wav"));
 		if (E (G->self)->ad_bleedcolour <= 0.0f)
 		{
 			game::self ().set (&qfields::ad_bleedcolour, 80.0f);
@@ -434,15 +435,15 @@ void ad_func_pushable ()
 	{
 		if (QCPP_SEQ (E (G->self)->noise1, QS ("")))
 		{
-			game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
+			game::self ().set (&qfields::noise1, QS (qk::ad_SOUND_EMPTY));
 		}
 		if (QCPP_SEQ (E (G->self)->noise2, QS ("")))
 		{
-			game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
+			game::self ().set (&qfields::noise2, QS (qk::ad_SOUND_EMPTY));
 		}
 		if (QCPP_SEQ (E (G->self)->noise3, QS ("")))
 		{
-			game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_EMPTY));
+			game::self ().set (&qfields::noise3, QS (qk::ad_SOUND_EMPTY));
 		}
 		if (E (G->self)->ad_bleedcolour <= 0.0f)
 		{
@@ -451,9 +452,9 @@ void ad_func_pushable ()
 	}
 	else
 	{
-		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_ROCK1));
-		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_PUSH_ROCK2));
-		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_PUSH_ROCK3));
+		game::self ().set (&qfields::noise1, QS ("pushable/rock_m1.wav"));
+		game::self ().set (&qfields::noise2, QS ("pushable/rock_m2.wav"));
+		game::self ().set (&qfields::noise3, QS ("pushable/rock_m3.wav"));
 		if (E (G->self)->ad_bleedcolour <= 0.0f)
 		{
 			game::self ().set (&qfields::ad_bleedcolour, 80.0f);

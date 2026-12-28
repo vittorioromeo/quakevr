@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -324,7 +325,7 @@ void ad_eidolon_create_attachment (Ent self)
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		self->ad_attachment.set (&qfields::owner, self);
 		self->ad_attachment.set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
-		self->ad_attachment.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_EIDO1));
+		self->ad_attachment.set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_EIDO1));
 	}
 }
 
@@ -342,7 +343,7 @@ void ad_eidolon_setup_attachment (Ent self)
 	}
 	self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_EMPTY));
+	bi::setmodel (self->ad_attachment, QS (qk::ad_MODEL_EMPTY));
 	bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	bi::setorigin (self->ad_attachment, self->origin);
 	self->ad_attachment.set (&qfields::angles, self->angles);
@@ -1118,13 +1119,13 @@ void ad_monster_eidolon (Ent self)
 	}
 	self.set (&qfields::mdl, QS ("progs/mon_bosseidolon.mdl"));
 	bi::precache_model (self->mdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_EIDO1));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK1));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK2));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_EIDO1));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GROCK1));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GROCK2));
 	// small golem rock
-	self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_GROCK1));
+	self.set (&qfields::ad_gib1mdl, QS (qk::ad_MODEL_PROJ_GROCK1));
 	// medium golem rock
-	self.set (&qfields::ad_gib2mdl, game::Str (G->ad_MODEL_PROJ_GROCK2));
+	self.set (&qfields::ad_gib2mdl, QS (qk::ad_MODEL_PROJ_GROCK2));
 	self.set (&qfields::ad_gib2frame, 9.0f);
 	self.set (&qfields::ad_gib1frame, 9.0f);
 	self.set (&qfields::ad_idle_sound, QS ("eidolon/idle1.wav"));
@@ -1144,10 +1145,10 @@ void ad_monster_eidolon (Ent self)
 	bi::precache_sound (QS ("eidolon/rock_hit1.wav"));
 	bi::precache_sound (QS ("eidolon/rock_hit2.wav"));
 	bi::precache_sound (QS ("eidolon/attackc.wav"));
-	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK1));
-	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK2));
-	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK3));
-	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK4));
+	bi::precache_sound (QS (qk::ad_SOUND_IMP_ROCK1));
+	bi::precache_sound (QS (qk::ad_SOUND_IMP_ROCK2));
+	bi::precache_sound (QS (qk::ad_SOUND_IMP_ROCK3));
+	bi::precache_sound (QS (qk::ad_SOUND_IMP_ROCK4));
 	bi::precache_sound (QS ("eidolon/attacke.wav"));
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);

@@ -191,7 +191,7 @@ void func_particlefield (Ent self)
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	bi::setmodel (self, self->model);
-	self.set (&qfields::model, G->string_null);
+	self.set (&qfields::model, game::Str {});
 	self.set (&qfields::origin, (self->mins + self->maxs) * 0.5f);
 	bi::setorigin (self, self->origin);
 	self.set (&qfields::dest, (self->maxs - self->mins) - glm::vec3 (16.0f, 16.0f, 16.0f));
@@ -295,7 +295,7 @@ void func_togglewall (Ent self)
 	bi::precache_sound (self->noise);
 	bi::precache_sound (self->noise1);
 	self.set (&qfields::solid, qk::SOLID_BSP);
-	self.set (&qfields::model, G->string_null);
+	self.set (&qfields::model, game::Str {});
 	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
 		self.set (&qfields::state, 0.0f);

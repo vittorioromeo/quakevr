@@ -29,7 +29,7 @@ void shield_think (Ent self)
 	}
 	if ((E (self->owner)->shield_death_time - 0.25f) <= G->time)
 	{
-		self.set (&qfields::model, G->string_null);
+		self.set (&qfields::model, game::Str {});
 	}
 	else
 	{

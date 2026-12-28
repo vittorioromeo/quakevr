@@ -117,7 +117,7 @@ void cu_explobox_explode_go ()
 		qc::cu_SUB_Remove (game::self ());
 	}
 	game::self ().set (&qfields::wad, E (G->self)->model);
-	game::self ().set (&qfields::model, G->cu_string_null);
+	game::self ().set (&qfields::model, game::Str {});
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	game::self ().set (&qfields::think, game::Fn (fnum::cu_explobox_prespawn));
 	game::self ().set (&qfields::cu_attack_finished, E (G->self)->ltime + E (G->self)->wait);

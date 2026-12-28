@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/orig_mon_zombie.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -243,7 +244,7 @@ static void zombie_painb9_act (Ent self)
 	// void() zombie_painb9    =[    $painb9,    zombie_painb10    ] {
 	qc::sound (self, qk::CHAN_BODY, QS ("zombie/z_fall.wav"), 1.0f, qk::ATTN_NORM);
 	// self.wad = ZOMBIE_ONGROUND;
-	self.set (&qfields::wad, game::Str (G->ZOMBIE_ONGROUND_));
+	self.set (&qfields::wad, QS (qk::ZOMBIE_ONGROUND));
 }
 
 // orig_mon_zombie.qc:392
@@ -281,7 +282,7 @@ static void zombie_paine10_act (Ent self)
 	// QVR: lying in reach of shots (stock: not solid, only an explosion's blast could reach it)
 	qc::zombie_lie (self);
 	// self.wad = ZOMBIE_ONGROUND;
-	self.set (&qfields::wad, game::Str (G->ZOMBIE_ONGROUND_));
+	self.set (&qfields::wad, QS (qk::ZOMBIE_ONGROUND));
 }
 
 // orig_mon_zombie.qc:439
@@ -585,7 +586,7 @@ void monster_zombie ()
 		return;
 	}
 	// VR_Knockdown_SetupOwn(vr_knockdown_chance_zombie, $paine12, zombie_paine13); // VR: knocked down (vr_knockdown.qc): lying: paine13 on rises
-	qc::VR_Knockdown_SetupOwn (game::self (), 173.0f, G->zombie_paine13);
+	qc::VR_Knockdown_SetupOwn (game::self (), 173.0f, game::Fn (fnum::zombie_paine13));
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (G->self);

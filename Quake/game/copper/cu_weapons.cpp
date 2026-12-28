@@ -573,7 +573,7 @@ void cu_W_ResetWeaponState (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::weaponmodel, G->cu_string_null);
+		self.set (&qfields::weaponmodel, game::Str {});
 	}
 	qc::cu_W_SetCurrentAmmo (self);
 }

@@ -225,7 +225,7 @@ void actor_teleport (Ent self)
 {
 	QCPP_FN (actor_teleport);
 	qc::spawn_tfog (self->origin);
-	self.set (&qfields::model, G->string_null);
+	self.set (&qfields::model, game::Str {});
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	self.set (&qfields::nextthink, G->time + 999999.0f);
 }

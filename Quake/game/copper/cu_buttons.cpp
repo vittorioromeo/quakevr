@@ -94,7 +94,7 @@ void cu_button_fire ()
 	{
 		return;
 	}
-	if (QI (QCPP_SNE (self->noise, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise, game::Str {})))
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
@@ -323,7 +323,7 @@ void cu_skillbutton_go_up ()
 	}
 	else
 	{
-		if (QI (QCPP_SNE (self->noise, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->noise, game::Str {})))
 		{
 			qc::sound (G->self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 		}
@@ -402,8 +402,8 @@ void cu_skillbutton_activate ()
 {
 	QCPP_FN (cu_skillbutton_activate);
 	const Ent self = game::self ();
-	float cu_match = (QCPP_SEQ (G->cu_skill_str, G->cu_string_null) && (G->cu_skill == self->cu_strength)) ||
-	                 (QCPP_SNE (G->cu_skill_str, G->cu_string_null) && QCPP_SEQ (G->cu_skill_str, self->netname));
+	float cu_match = (QCPP_SEQ (G->cu_skill_str, game::Str {}) && (G->cu_skill == self->cu_strength)) ||
+	                 (QCPP_SNE (G->cu_skill_str, game::Str {}) && QCPP_SEQ (G->cu_skill_str, self->netname));
 	if (cu_match != 0.0f)
 	{
 		qc::cu_skillbutton_go_up ();
@@ -543,9 +543,9 @@ void cu_func_button_skill (Ent self)
 	}
 	if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
 	{
-		self.set (&qfields::message, G->cu_string_null);
+		self.set (&qfields::message, game::Str {});
 	}
-	else if (QCPP_SEQ (self->message, G->cu_string_null))
+	else if (QCPP_SEQ (self->message, game::Str {}))
 	{
 		if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 		{

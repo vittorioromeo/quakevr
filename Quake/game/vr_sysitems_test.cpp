@@ -216,7 +216,7 @@ void flatStowCase (Ent p)
 	for (const char* k : kinds)
 	{
 		box = bi::find (G->world, fld::classname, Str::engine (k));
-		if (box != G->world && !QCPP_SEQ (E (box)->model, G->string_null))
+		if (box != G->world && !QCPP_SEQ (E (box)->model, game::Str {}))
 		{
 			break;
 		}

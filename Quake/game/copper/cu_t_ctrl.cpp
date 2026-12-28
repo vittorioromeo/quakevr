@@ -36,7 +36,7 @@ void cu_trigger_relay_msg (Ent self)
 	}
 	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_RELAY_MSGONCE) != 0.0f)
 	{
-		self.set (&qfields::message, G->cu_string_null);
+		self.set (&qfields::message, game::Str {});
 	}
 }
 
@@ -56,7 +56,7 @@ void cu_trigger_relay_release ()
 	{
 		qc::cu_SUB_UseTargets ();
 	}
-	if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise2, game::Str {})))
 	{
 		if (self->delay > 0.0f)
 		{
@@ -114,9 +114,9 @@ void cu_trigger_relay_use ()
 	}
 	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_RELAY_MSGONCE) != 0.0f)
 	{
-		self.set (&qfields::message, G->cu_string_null);
+		self.set (&qfields::message, game::Str {});
 	}
-	if (QI (QCPP_SNE (self->noise, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise, game::Str {})))
 	{
 		if (self->delay > 0.0f)
 		{
@@ -172,7 +172,7 @@ void cu_trigger_relay (Ent self)
 	{
 		return;
 	}
-	if (QCPP_SEQ (self->targetname, G->cu_string_null))
+	if (QCPP_SEQ (self->targetname, game::Str {}))
 	{
 		qc::cu_dprint3 (QS ("\367\341\362\356\351\356\347\272  trigger_relay at "),
 		                Str (QI (bi::vtos (self->origin).bits ())),
@@ -281,11 +281,11 @@ void cu_target_state (Ent self)
 	{
 		return;
 	}
-	if (QCPP_SEQ (self->targetname, G->cu_string_null) && !self->impulse)
+	if (QCPP_SEQ (self->targetname, game::Str {}) && !self->impulse)
 	{
 		bi::objerror (QS ("target_state not targeted by anything"));
 	}
-	if ((float)((int)self->spawnflags & (int)1.0f) && QCPP_SEQ (self->wad, G->cu_string_null))
+	if ((float)((int)self->spawnflags & (int)1.0f) && QCPP_SEQ (self->wad, game::Str {}))
 	{
 		bi::objerror (QS ("target_state relay has no include"));
 	}
@@ -301,7 +301,7 @@ void cu_target_lock_do (Str cu_tname, float cu_locking)
 {
 	QCPP_FN (cu_target_lock_do);
 	int cu_t;
-	if (QCPP_SEQ (cu_tname, G->cu_string_null))
+	if (QCPP_SEQ (cu_tname, game::Str {}))
 	{
 		return;
 	}
@@ -505,7 +505,7 @@ void cu_counter_use ()
 		return;
 	}
 	self.set (&qfields::nextthink, 0.0f);
-	if (QCPP_SEQ (E (self->enemy)->classname, QS ("player")) && QCPP_SNE (self->message, G->cu_string_null))
+	if (QCPP_SEQ (E (self->enemy)->classname, QS ("player")) && QCPP_SNE (self->message, game::Str {}))
 	{
 		qc::cu_SUB_PrintMessage (self);
 	}
@@ -560,7 +560,7 @@ void cu_trigger_counter (Ent self)
 	{
 		self.set (&qfields::count, 2.0f);
 	}
-	if (!(float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) && QCPP_SEQ (self->message, G->cu_string_null))
+	if (!(float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) && QCPP_SEQ (self->message, game::Str {}))
 	{
 		self.set (&qfields::message, QS ("Sequence completed!"));
 	}

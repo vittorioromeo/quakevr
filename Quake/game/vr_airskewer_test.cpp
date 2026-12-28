@@ -141,7 +141,7 @@ void VR_AS_Frame (Ent self)
 	if ((G->vr_et_s == 4.0f) && (E (G->vr_as_g)->vr_skewer_p.ofs () == p || t > (G->vr_as_glide + 0.300000012f)))
 	{
 		int g_ = G->vr_as_g.ofs ();
-		float on = ((E (g_)->vr_skewer_p.ofs () == p) && E (g_)->vr_gib) && QCPP_SNE (E (g_)->model, G->string_null);
+		float on = ((E (g_)->vr_skewer_p.ofs () == p) && E (g_)->vr_gib) && QCPP_SNE (E (g_)->model, game::Str {});
 		float want = (G->vr_as_case == 0.0f) || float (G->vr_as_case == 3.0f);
 		if (G->vr_as_case == 0.0f)
 		{
@@ -167,7 +167,7 @@ void VR_AS_Frame (Ent self)
 		{
 			qc::VR_Skewer_Off (Ent (g_));
 		}
-		if (QCPP_SNE (E (g_)->model, G->string_null) || E (g_)->vr_gib)
+		if (QCPP_SNE (E (g_)->model, game::Str {}) || E (g_)->vr_gib)
 		{
 			bi::remove (Ent (g_));
 		}

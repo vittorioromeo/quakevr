@@ -86,7 +86,7 @@ void cu_InitTrigger (Ent self)
 		self.set (&qfields::distance, qc::cu_cos (self->distance / 2.0f));
 	}
 	self.set (&qfields::modelindex, 0.0f);
-	self.set (&qfields::model, G->cu_string_null);
+	self.set (&qfields::model, game::Str {});
 }
 
 // copper/cu_triggers.qc:132
@@ -197,7 +197,7 @@ float cu_multi_trigger ()
 		}
 	}
 	qc::cu_SUB_UseTargets ();
-	if (QI (QCPP_SNE (self->noise, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise, game::Str {})))
 	{
 		qc::cu_sound_delayed (G->self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM, self->delay);
 	}
@@ -547,7 +547,7 @@ void cu_trigger_secret_setup (Ent self)
 	self.set (&qfields::spawnflags, qc::cu_not (self->spawnflags, qk::cu_SPAWNFLAG_TRIGGER_MONSTERS));
 	self.set (&qfields::wait, -1.0f);
 	self.set (&qfields::classname, QS ("trigger_secret"));
-	if (QCPP_SEQ (self->message, G->cu_string_null))
+	if (QCPP_SEQ (self->message, game::Str {}))
 	{
 		if ((float)((int)self->spawnflags & (int)qk::cu_SPAWNFLAG_SUPERSECRET) != 0.0f)
 		{
@@ -780,13 +780,13 @@ void cu_trigger_onlyregistered_touch ()
 	self.set (&qfields::cu_attack_finished, G->time + 2.0f);
 	if (bi::cvar (QS ("registered")) != 0.0f)
 	{
-		self.set (&qfields::message, G->cu_string_null);
+		self.set (&qfields::message, game::Str {});
 		G->cu_activator = G->other;
 		qc::cu_SUB_UseTargets ();
 		bi::remove (G->self);
 		return;
 	}
-	if (QI (QCPP_SNE (self->message, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->message, game::Str {})))
 	{
 		qc::centerprint (G->other, self->message);
 		qc::sound (G->other, qk::CHAN_BODY, QS ("misc/talk.wav"), 1.0f, qk::ATTN_NORM);
@@ -1060,7 +1060,7 @@ void cu_trigger_push (Ent self)
 		self.set (&qfields::angles, glm::vec3 (0.0f, 360.0f, 0.0f));
 	}
 	qc::cu_InitTrigger (self);
-	if (QCPP_SEQ (self->noise, G->cu_string_null))
+	if (QCPP_SEQ (self->noise, game::Str {}))
 	{
 		self.set (&qfields::noise, QS ("ambience/windfly.wav"));
 	}
@@ -1070,7 +1070,7 @@ void cu_trigger_push (Ent self)
 	{
 		self.set (&qfields::speed, 1000.0f);
 	}
-	if (QI (QCPP_SNE (self->target, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->target, game::Str {})))
 	{
 		self.set (&qfields::think, game::Fn (fnum::cu_trigger_push_find));
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -1102,7 +1102,7 @@ void cu_trigger_monsterjump_touch (Ent self)
 		}
 	}
 	// always allow this class/tname
-	if (QCPP_SEQ (self->wad, G->cu_string_null) ||
+	if (QCPP_SEQ (self->wad, game::Str {}) ||
 	    (QCPP_SNE (E (G->other)->classname, self->wad.id ()) && QCPP_SNE (E (G->other)->targetname, self->wad)))
 	{
 		if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_MJUMP_NOLARGE) && (E (G->other)->maxs.x >= 24.0f))
@@ -1118,7 +1118,7 @@ void cu_trigger_monsterjump_touch (Ent self)
 		{
 			return;
 		}
-		if (QI (QCPP_SNE (self->map, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->map, game::Str {})))
 		{
 			// always exclude this class/tname
 			if (QCPP_SEQ (self->map, E (G->other)->classname.id ()) || QCPP_SEQ (self->map, E (G->other)->targetname))

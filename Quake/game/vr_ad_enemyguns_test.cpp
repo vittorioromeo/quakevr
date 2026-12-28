@@ -4,6 +4,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_mon_dcrossbow.h"
@@ -29,7 +30,6 @@ namespace g
 {
 constexpr int cVR_MainHand = 617;
 constexpr int return_ = 1;
-constexpr int ad_SPEED_PLASMA = 19751;
 } // namespace g
 using game::Ent;
 using game::FnFrame;
@@ -404,7 +404,7 @@ void VR_ADGun_ShotsTestThink ()
 			Ent (og).set (&qfields::touch, game::Fn (fnum::GrenadeTouch));
 			Ent (og).set (&qfields::nextthink, G->time + 2.5f);
 			Ent (og).set (&qfields::think, game::Fn (fnum::GrenadeExplode));
-			bi::setmodel (Ent (og), Str (G->ad_MODEL_PROJ_GRENADE));
+			bi::setmodel (Ent (og), QS (qk::ad_MODEL_PROJ_GRENADE));
 			bi::setsize (Ent (og), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 			// setorigin(og, VRGetMuzzlePos(cVR_MainHand));
 			bi::setorigin (Ent (og), (E (G->self)->muzzlepos * 1.0f) + (E (G->self)->offmuzzlepos * 0.0f));
@@ -2796,9 +2796,11 @@ void AD_GunTest (float p0, Ent p1)
 			I (g::parm2) = QCPP_LOAD (I (l_sh), fld::ad_classtype);
 			QCPP_VSTORE (g::parm0, l_from92);
 			QCPP_VSTORE (g::parm1, l_dir92);
-			I (g::parm3) = I (g::ad_SPEED_PLASMA);
+			I (g::parm3) = QI (qk::ad_SPEED_PLASMA);
 			QCPP_CALL (634701, 4, game::entrySelf<qc::ad_launch_plasma>);
-			QCPP_MULVF (l_locked_8923, l_dir92, g::ad_SPEED_PLASMA);
+			F (l_locked_8923) = F (l_dir92) * qk::ad_SPEED_PLASMA;
+			F (l_locked_8923 + 1) = F (l_dir92 + 1) * qk::ad_SPEED_PLASMA;
+			F (l_locked_8923 + 2) = F (l_dir92 + 2) * qk::ad_SPEED_PLASMA;
 			I (l_locked_8966) = QCPP_ADDRESS (I (g::ad_newmis), fld::velocity, 634703);
 			QCPP_STOREPV (I (l_locked_8966), l_locked_8923);
 			QCPP_LOADV (g::parm0, I (g::ad_newmis), fld::velocity);

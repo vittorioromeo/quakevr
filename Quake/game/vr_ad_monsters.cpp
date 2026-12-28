@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_mg3.h"
 #include "decls/ad.h"
@@ -163,96 +164,96 @@ void VR_AD_DeathPrecache ()
 		return;
 	}
 	G->vr_ad_deathprecached = 1.0f;
-	bi::precache_model (Str (G->ad_MODEL_BACKPACK));
-	bi::precache_model (Str (G->ad_GIB1_BLOOD));
-	bi::precache_model (Str (G->ad_GIB2_BLOOD));
-	bi::precache_model (Str (G->ad_GIB3_BLOOD));
-	bi::precache_model (Str (G->ad_GIB4_BLOOD));
-	bi::precache_model (Str (G->ad_GIB5_BLOOD));
-	bi::precache_model (Str (G->ad_MODEL_EMPTY));
-	bi::precache_model (Str (G->ad_SEXP_SMALL));
-	bi::precache_model (Str (G->ad_SEXP_MED));
-	bi::precache_model (Str (G->ad_SEXP_BIG));
-	bi::precache_model (Str (G->ad_SEXP_PLASMA_SMALL));
-	bi::precache_model (Str (G->ad_SEXP_PLASMA_BIG));
-	bi::precache_model (Str (G->ad_SEXP_POISON_SMALL));
-	bi::precache_model (Str (G->ad_SEXP_POISON_MED));
-	bi::precache_model (Str (G->ad_SEXP_ELECTRIC));
-	bi::precache_model (Str (G->ad_SBURST_SMOKE));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SMOKE));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESH));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESHP));
+	bi::precache_model (QS (qk::ad_MODEL_BACKPACK));
+	bi::precache_model (QS (qk::ad_GIB1_BLOOD));
+	bi::precache_model (QS (qk::ad_GIB2_BLOOD));
+	bi::precache_model (QS (qk::ad_GIB3_BLOOD));
+	bi::precache_model (QS (qk::ad_GIB4_BLOOD));
+	bi::precache_model (QS (qk::ad_GIB5_BLOOD));
+	bi::precache_model (QS (qk::ad_MODEL_EMPTY));
+	bi::precache_model (QS (qk::ad_SEXP_SMALL));
+	bi::precache_model (QS (qk::ad_SEXP_MED));
+	bi::precache_model (QS (qk::ad_SEXP_BIG));
+	bi::precache_model (QS (qk::ad_SEXP_PLASMA_SMALL));
+	bi::precache_model (QS (qk::ad_SEXP_PLASMA_BIG));
+	bi::precache_model (QS (qk::ad_SEXP_POISON_SMALL));
+	bi::precache_model (QS (qk::ad_SEXP_POISON_MED));
+	bi::precache_model (QS (qk::ad_SEXP_ELECTRIC));
+	bi::precache_model (QS (qk::ad_SBURST_SMOKE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SMOKE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FLESH));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FLESHP));
 	// (its first load in a fight: 160 ms)
-	bi::precache_model (Str (G->ad_MODEL_PROJ_DIAM2));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SHELLC));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_NG));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SNG));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKET));
-	bi::precache_sound (Str (G->ad_SOUND_REXP3));
-	bi::precache_sound (Str (G->ad_SOUND_RESIST_ROCKET));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_DIAM2));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SHELLC));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_NG));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SNG));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_ROCKET));
+	bi::precache_sound (QS (qk::ad_SOUND_REXP3));
+	bi::precache_sound (QS (qk::ad_SOUND_RESIST_ROCKET));
 	bi::precache_sound (QS ("weapons/gl_loadshort.wav"));
 	// (the soldiers' shell casings falling)
 	bi::precache_sound (QS ("weapons/shellc.wav"));
 	bi::precache_sound (QS ("demon/dland2.wav"));
-	bi::precache_sound (Str (G->ad_GIB_SOUND_UDEATH));
-	bi::precache_sound (Str (G->ad_GIB_SOUND_HEAVY));
-	bi::precache_sound (Str (G->ad_GIB_SOUND_HEAVY2));
-	bi::precache_sound (Str (G->ad_GIB1_SOUND));
-	bi::precache_sound (Str (G->ad_GIB3_SOUND));
-	bi::precache_sound (Str (G->ad_GIB5_SOUND));
-	bi::precache_sound (Str (G->ad_GIBHIT1_SOUND));
-	bi::precache_sound (Str (G->ad_GIBHIT2_SOUND));
-	bi::precache_sound (Str (G->ad_GIBHIT3_SOUND));
-	bi::precache_sound (Str (G->ad_GIBHIT4_SOUND));
-	bi::precache_sound (Str (G->ad_GIBHIT5_SOUND));
-	bi::precache_sound (Str (G->ad_GIBHIT1_STONESOUND));
-	bi::precache_sound (Str (G->ad_GIBHIT3_STONESOUND));
-	bi::precache_sound (Str (G->ad_GIBHIT5_STONESOUND));
-	bi::precache_sound (Str (G->ad_GIBHIT1_METALSOUND));
-	bi::precache_sound (Str (G->ad_GIBHIT3_METALSOUND));
-	bi::precache_sound (Str (G->ad_GIBHIT5_METALSOUND));
-	bi::precache_sound (Str (G->ad_GIB_SOUND_METALA));
-	bi::precache_sound (Str (G->ad_GIB_SOUND_METALB));
-	bi::precache_sound (Str (G->ad_GIB_SOUND_CHAIN));
-	bi::precache_sound (Str (G->ad_GIB_SOUND_WOOD));
-	bi::precache_sound (Str (G->ad_GIB_SOUND_ACID));
-	bi::precache_sound (Str (G->ad_GIB_SOUND_SDEATH));
-	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW5));
-	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG5));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT5));
-	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM5));
-	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY5));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE5));
-	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT1));
-	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT2));
-	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT3));
-	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT4));
-	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT5));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_UDEATH));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_HEAVY));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_HEAVY2));
+	bi::precache_sound (QS (qk::ad_GIB1_SOUND));
+	bi::precache_sound (QS (qk::ad_GIB3_SOUND));
+	bi::precache_sound (QS (qk::ad_GIB5_SOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT1_SOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT2_SOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT3_SOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT4_SOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT5_SOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT1_STONESOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT3_STONESOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT5_STONESOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT1_METALSOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT3_METALSOUND));
+	bi::precache_sound (QS (qk::ad_GIBHIT5_METALSOUND));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_METALA));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_METALB));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_CHAIN));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_WOOD));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_ACID));
+	bi::precache_sound (QS (qk::ad_GIB_SOUND_SDEATH));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_SLOW1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_SLOW2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_SLOW3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_SLOW4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_SLOW5));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_DRAG1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_DRAG2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_DRAG3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_DRAG4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_DRAG5));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LIGHT1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LIGHT2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LIGHT3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LIGHT4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LIGHT5));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_MEDIUM1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_MEDIUM2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_MEDIUM3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_MEDIUM4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_MEDIUM5));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_HEAVY1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_HEAVY2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_HEAVY3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_HEAVY4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_HEAVY5));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LARGE1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LARGE2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LARGE3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LARGE4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_LARGE5));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_GIANT1));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_GIANT2));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_GIANT3));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_GIANT4));
+	bi::precache_sound (QS (qk::ad_SOUND_FS_GIANT5));
 }
 
 // vr_ad_monsters.qc:190
@@ -693,7 +694,7 @@ void VR_AD_DropChainsaw (Ent self)
 	qc::VR_DropOgreChainsaw (self);
 	if (QCPP_SEQ (self->ad_gib1mdl, QS ("progs/w_chainsaw.mdl")))
 	{
-		self.set (&qfields::ad_gib1mdl, G->ad_string_null);
+		self.set (&qfields::ad_gib1mdl, game::Str {});
 	}
 	bi::dprint (bi::sprintf (QS ("adogre: %s drops its chainsaw\n"), self->classname.bits ()));
 }

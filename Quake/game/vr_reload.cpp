@@ -4,6 +4,7 @@
 #include "vr/vr_reload_geometry.hpp"
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "vr/vr_shared_world.hpp"
 #include "vr/vr_connection.hpp"
 #include "decls/vr_reload.h"
@@ -44,9 +45,9 @@ void VR_Reload_Precache ()
 {
 	QCPP_FN (VR_Reload_Precache);
 	// precache_model(VR_RELOAD_SHELL);
-	bi::precache_model (Str (G->VR_RELOAD_SHELL_));
+	bi::precache_model (QS (qk::VR_RELOAD_SHELL));
 	// precache_model(VR_RELOAD_PAIR);
-	bi::precache_model (Str (G->VR_RELOAD_PAIR_));
+	bi::precache_model (QS (qk::VR_RELOAD_PAIR));
 	// the magazines (make_mags.py)
 	bi::precache_model (QS ("progs/vr_mag_nail.mdl"));
 	bi::precache_model (QS ("progs/vr_mag_snail.mdl"));
@@ -54,13 +55,13 @@ void VR_Reload_Precache ()
 	// the nail pistol's (make_nailpistol_mags.py)
 	bi::precache_model (QS ("progs/vr_mag_npistol.mdl"));
 	// precache_model(VR_RELOAD_ROCKET); // the launchers' rounds (make_rounds.py)
-	bi::precache_model (Str (G->VR_RELOAD_ROCKET_));
+	bi::precache_model (QS (qk::VR_RELOAD_ROCKET));
 	// precache_model(VR_RELOAD_GRENADE);
-	bi::precache_model (Str (G->VR_RELOAD_GRENADE_));
+	bi::precache_model (QS (qk::VR_RELOAD_GRENADE));
 	// precache_model(VR_RELOAD_MULTI);
-	bi::precache_model (Str (G->VR_RELOAD_MULTI_));
+	bi::precache_model (QS (qk::VR_RELOAD_MULTI));
 	// precache_model(VR_RELOAD_PROX);
-	bi::precache_model (Str (G->VR_RELOAD_PROX_));
+	bi::precache_model (QS (qk::VR_RELOAD_PROX));
 	// a magazine seated
 	bi::precache_sound (QS ("vr/reload_mag_in.wav"));
 	// and released
@@ -670,8 +671,9 @@ float VR_Reload_IsRound (Ent e)
 {
 	QCPP_FN (VR_Reload_IsRound);
 	// return e.classname == VR_RELOAD_CLASS || e.classname == VR_RELOAD_MAGCLASS || e.classname == VR_RELOAD_FRONTCLASS;
-	return QCPP_SEQ (E (e)->classname, G->VR_RELOAD_CLASS_) || QCPP_SEQ (E (e)->classname, G->VR_RELOAD_MAGCLASS_) ||
-	       QCPP_SEQ (E (e)->classname, G->VR_RELOAD_FRONTCLASS_);
+	return QCPP_SEQ (E (e)->classname, QS (qk::VR_RELOAD_CLASS)) ||
+	       QCPP_SEQ (E (e)->classname, QS (qk::VR_RELOAD_MAGCLASS)) ||
+	       QCPP_SEQ (E (e)->classname, QS (qk::VR_RELOAD_FRONTCLASS));
 }
 
 // vr_reload.qc:532
@@ -679,7 +681,7 @@ float VR_Reload_MagEmpty (Ent e)
 {
 	QCPP_FN (VR_Reload_MagEmpty);
 	// return e.classname == VR_RELOAD_MAGCLASS && e.vr_ammo_count <= 0;
-	return QCPP_SEQ (E (e)->classname, G->VR_RELOAD_MAGCLASS_) && (E (e)->vr_ammo_count <= 0.0f);
+	return QCPP_SEQ (E (e)->classname, QS (qk::VR_RELOAD_MAGCLASS)) && (E (e)->vr_ammo_count <= 0.0f);
 }
 
 // vr_reload.qc:539
@@ -688,10 +690,10 @@ Ent VR_Reload_NextRound (Ent xFrom)
 	QCPP_FN (VR_Reload_NextRound);
 	int e = G->world.ofs ();
 	// if(xFrom == world || xFrom.classname == VR_RELOAD_CLASS)
-	if ((xFrom == G->world) || QCPP_SEQ (E (xFrom)->classname, G->VR_RELOAD_CLASS_))
+	if ((xFrom == G->world) || QCPP_SEQ (E (xFrom)->classname, QS (qk::VR_RELOAD_CLASS)))
 	{
 		// e = find(xFrom, classname, VR_RELOAD_CLASS);
-		e = bi::find (xFrom, fld::classname, Str (G->VR_RELOAD_CLASS_)).ofs ();
+		e = bi::find (xFrom, fld::classname, QS (qk::VR_RELOAD_CLASS)).ofs ();
 		if (e)
 		{
 			return Ent (e);
@@ -699,10 +701,10 @@ Ent VR_Reload_NextRound (Ent xFrom)
 		xFrom = G->world;
 	}
 	// if(xFrom == world || xFrom.classname == VR_RELOAD_MAGCLASS)
-	if ((xFrom == G->world) || QCPP_SEQ (E (xFrom)->classname, G->VR_RELOAD_MAGCLASS_))
+	if ((xFrom == G->world) || QCPP_SEQ (E (xFrom)->classname, QS (qk::VR_RELOAD_MAGCLASS)))
 	{
 		// e = find(xFrom, classname, VR_RELOAD_MAGCLASS);
-		e = bi::find (xFrom, fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+		e = bi::find (xFrom, fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 		if (e)
 		{
 			return Ent (e);
@@ -710,7 +712,7 @@ Ent VR_Reload_NextRound (Ent xFrom)
 		xFrom = G->world;
 	}
 	// return find(xFrom, classname, VR_RELOAD_FRONTCLASS);
-	return bi::find (xFrom, fld::classname, Str (G->VR_RELOAD_FRONTCLASS_));
+	return bi::find (xFrom, fld::classname, QS (qk::VR_RELOAD_FRONTCLASS));
 }
 
 // vr_reload.qc:564
@@ -795,7 +797,7 @@ void VR_Reload_SetModel (Ent r)
 		// setmodel(r, r.vr_ammo_front == WID_ROCKET_LAUNCHER ? VR_RELOAD_ROCKET :
 		if (E (r)->vr_ammo_front == WID_ROCKET_LAUNCHER)
 		{
-			ternary = G->VR_RELOAD_ROCKET_;
+			ternary = QS (qk::VR_RELOAD_ROCKET).id ();
 			// VR_HandGrenade_Model(r.vr_ammo_front == WID_PROXIMITY_GUN, r.vr_ammo_aid == AID_MULTI_ROCKETS));
 		}
 		else
@@ -829,11 +831,11 @@ void VR_Reload_SetModel (Ent r)
 	// setmodel(r, r.vr_ammo_count >= 2 ? VR_RELOAD_PAIR : VR_RELOAD_SHELL);
 	if (E (r)->vr_ammo_count >= 2.0f)
 	{
-		ternary_77502 = G->VR_RELOAD_PAIR_;
+		ternary_77502 = QS (qk::VR_RELOAD_PAIR).id ();
 	}
 	else
 	{
-		ternary_77502 = G->VR_RELOAD_SHELL_;
+		ternary_77502 = QS (qk::VR_RELOAD_SHELL).id ();
 	}
 	bi::setmodel (r, Str (ternary_77502));
 	glm::vec3 lo = bi::modelbounds (r, 0.0f);
@@ -1180,17 +1182,17 @@ Ent VR_Reload_MakeRound (float xWid, float xAid, float xCount, glm::vec3 xOrg, g
 	// r.classname = xWid ? VR_RELOAD_MAGCLASS : (front ? VR_RELOAD_FRONTCLASS : VR_RELOAD_CLASS);
 	if (xWid != 0.0f)
 	{
-		ternary = G->VR_RELOAD_MAGCLASS_;
+		ternary = QS (qk::VR_RELOAD_MAGCLASS).id ();
 	}
 	else
 	{
 		if (front != 0.0f)
 		{
-			ternary_77511 = G->VR_RELOAD_FRONTCLASS_;
+			ternary_77511 = QS (qk::VR_RELOAD_FRONTCLASS).id ();
 		}
 		else
 		{
-			ternary_77511 = G->VR_RELOAD_CLASS_;
+			ternary_77511 = QS (qk::VR_RELOAD_CLASS).id ();
 		}
 		ternary = ternary_77511;
 	}
@@ -2325,7 +2327,7 @@ float VR_Reload_PouchTakesBox (float xHand, Ent box)
 		return 0.0f;
 	}
 	qc::VR_Carry_Take (xHand, box);
-	if (QCPP_SEQ (E (box)->model, G->string_null))
+	if (QCPP_SEQ (E (box)->model, game::Str {}))
 	{
 		qc::VR_Reload_Sound (G->self,
 		                     (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
@@ -4375,7 +4377,7 @@ glm::vec3 VR_Reload_RoundRef (Ent r)
 		// return r.origin + VR_Reload_RoundAxis(r) * (r.model == VR_RELOAD_MULTI ? lo_z : lo_x);
 		glm::vec3 v0 = E (r)->origin;
 		glm::vec3 v1 = qc::VR_Reload_RoundAxis (r);
-		if (QCPP_SEQ (E (r)->model, G->VR_RELOAD_MULTI_))
+		if (QCPP_SEQ (E (r)->model, QS (qk::VR_RELOAD_MULTI)))
 		{
 			ternary = lo.z;
 		}
@@ -4695,7 +4697,7 @@ glm::vec3 VR_Reload_RoundAxis (Ent r)
 	v0 = v0 + (glm::vec3 (0.0f, 1.0f, 0.0f) * E (r)->angles.y);
 	bi::makevectors (v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * E (r)->angles.z));
 	// return (r.vr_ammo_wid || r.model == VR_RELOAD_MULTI) ? v_up : v_forward;
-	if (E (r)->vr_ammo_wid || QCPP_SEQ (E (r)->model, G->VR_RELOAD_MULTI_))
+	if (E (r)->vr_ammo_wid || QCPP_SEQ (E (r)->model, QS (qk::VR_RELOAD_MULTI)))
 	{
 		ternary = G->v_up;
 		return ternary;
@@ -5008,7 +5010,7 @@ void VR_Reload_PouchCatchFrame ()
 	// meeting the pouch goes in whichever way it flies (thrown at it, not only falling in); a magazine falling in.
 	for (int pass = 0; pass < 2; pass++)
 	{
-		const int cls = pass == 0 ? G->VR_RELOAD_MAGCLASS_ : G->VR_RELOAD_CLASS_;
+		const int cls = pass == 0 ? QS (qk::VR_RELOAD_MAGCLASS).id () : QS (qk::VR_RELOAD_CLASS).id ();
 		int r = bi::find (G->world, fld::classname, Str (cls)).ofs ();
 		while (frame.turn () && r)
 		{
@@ -5428,7 +5430,7 @@ void VR_Reload_PouchFrame (float xHand)
 	{
 		int r = bi::spawn ().ofs ();
 		// r.classname = VR_RELOAD_MAGCLASS;
-		Ent (r).set (&qfields::classname, game::Str (G->VR_RELOAD_MAGCLASS_));
+		Ent (r).set (&qfields::classname, QS (qk::VR_RELOAD_MAGCLASS));
 		Ent (r).set (&qfields::vr_ammo_wid, w);
 		Ent (r).set (&qfields::vr_ammo_aid, aid);
 		// (its own size: AD support, the Plasma Gun's cell holds fewer)
@@ -5457,7 +5459,7 @@ void VR_Reload_PouchFrame (float xHand)
 	// (only for the model's index: never sent)
 	int t = bi::spawn ().ofs ();
 	// setmodel(t, n >= 2 ? VR_RELOAD_PAIR : VR_RELOAD_SHELL);
-	bi::setmodel (Ent (t), Str (n >= 2.0f ? G->VR_RELOAD_PAIR_ : G->VR_RELOAD_SHELL_));
+	bi::setmodel (Ent (t), Str (n >= 2.0f ? QS (qk::VR_RELOAD_PAIR).id () : QS (qk::VR_RELOAD_SHELL).id ()));
 	float t11 = (0.0f * (xHand != qk::cVR_OffHand)) + (xHand == qk::cVR_OffHand);
 	bi::collectfx (t11, G->world, qk::QVR_CFX_INTO_GUN, E (t)->modelindex, top, bi::vectoangles (self->ammopouchz * -1.0f));
 	bi::remove (Ent (t));

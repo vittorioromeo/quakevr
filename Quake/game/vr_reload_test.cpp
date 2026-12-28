@@ -3,6 +3,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_reload.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
@@ -66,12 +67,12 @@ void VR_Reload_TestReport (Ent self)
 	int ternary_77505;
 	float loose = 0.0f;
 	// entity e = find(world, classname, VR_RELOAD_CLASS);
-	int e = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_CLASS_)).ofs ();
+	int e = bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_CLASS)).ofs ();
 	while (frame.turn () && e)
 	{
 		loose = loose + (E (e)->carry_player == G->world ? 1.0f : 0.0f);
 		// e = find(e, classname, VR_RELOAD_CLASS);
-		e = bi::find (Ent (e), fld::classname, Str (G->VR_RELOAD_CLASS_)).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS (qk::VR_RELOAD_CLASS)).ofs ();
 	}
 	int t0 = QI (qvr::vr_reload_mode.value);
 	float t90 = qc::VR_Reload_Immersive ();
@@ -339,7 +340,7 @@ void VR_Reload_MagSelfTest ()
 	t0 = QI (!qc::VR_Reload_MagIn (G->self, qk::cVR_OffHand) &&
 	         (qc::VRGetEntWeaponClip (G->self, qk::cVR_OffHand) == 0.0f) &&
 	         (float)((int)((self->weaponflags * 0.0f) + self->weaponflags2) & (int)qk::QVR_WPNFLAG_NOMAG) &&
-	         QCPP_SEQ (E (r)->classname, G->VR_RELOAD_MAGCLASS_) && (E (r)->vr_ammo_count == 24.0f) &&
+	         QCPP_SEQ (E (r)->classname, QS (qk::VR_RELOAD_MAGCLASS)) && (E (r)->vr_ammo_count == 24.0f) &&
 	         (E (r)->vr_ammo_wid == 6.0f) && QCPP_SEQ (E (r)->model, QS ("progs/vr_mag_nail.mdl")));
 	bi::sprintf (QS ("ejected: the gun empty, no magazine; a magazine of %g lying about"), E (r)->vr_ammo_count);
 	qc::VR_Reload_Check (QF (t0), Str (QI (F (OFS_RETURN))));
@@ -417,7 +418,7 @@ void VR_Reload_MagSelfTest ()
 	qc::VR_Reload_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	int old = G->world.ofs ();
 	// entity e = find(world, classname, VR_RELOAD_MAGCLASS);
-	int e = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+	int e = bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 	while (frame.turn () && e)
 	{
 		t0 = QI (E (e)->carry_player == G->world);
@@ -430,7 +431,7 @@ void VR_Reload_MagSelfTest ()
 			old = e;
 		}
 		// e = find(e, classname, VR_RELOAD_MAGCLASS);
-		e = bi::find (Ent (e), fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 	}
 	qc::VR_Reload_Check (float (old != G->world.ofs ()), QS ("the old magazine (5) knocked out, lying about"));
 	if (old)
@@ -574,7 +575,7 @@ void VR_Reload_SelfTest ()
 	t0 = I (OFS_RETURN) == G->world.ofs ();
 	if (QI (t0))
 	{
-		t1 = QCPP_SEQ (E (r)->classname, G->VR_RELOAD_CLASS_);
+		t1 = QCPP_SEQ (E (r)->classname, QS (qk::VR_RELOAD_CLASS));
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -606,7 +607,7 @@ void VR_Reload_SelfTest ()
 	qc::VRSetEntWeaponClip (G->self, qk::cVR_OffHand, 7.0f);
 	r = qc::VR_Reload_TestTake (11.0f, 1.0f, QS ("one place left in the tube: a single shell, not a pair")).ofs ();
 	// VR_Reload_Check(r.model == VR_RELOAD_SHELL, "the single shell's model");
-	qc::VR_Reload_Check (float (QCPP_SEQ (E (r)->model, G->VR_RELOAD_SHELL_)), QS ("the single shell's model"));
+	qc::VR_Reload_Check (float (QCPP_SEQ (E (r)->model, QS (qk::VR_RELOAD_SHELL))), QS ("the single shell's model"));
 	t0 = qc::VR_Reload_Load (qk::cVR_MainHand, Ent (r));
 	t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -621,7 +622,7 @@ void VR_Reload_SelfTest ()
 	qc::VRSetEntWeaponClip (G->self, qk::cVR_OffHand, 6.0f);
 	r = qc::VR_Reload_TestTake (10.0f, 2.0f, QS ("take a taped pair")).ofs ();
 	// VR_Reload_Check(r.model == VR_RELOAD_PAIR, "the pair's model");
-	qc::VR_Reload_Check (float (QCPP_SEQ (E (r)->model, G->VR_RELOAD_PAIR_)), QS ("the pair's model"));
+	qc::VR_Reload_Check (float (QCPP_SEQ (E (r)->model, QS (qk::VR_RELOAD_PAIR))), QS ("the pair's model"));
 	t0 = qc::VR_Reload_Load (qk::cVR_MainHand, Ent (r));
 	t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -652,7 +653,7 @@ void VR_Reload_SelfTest ()
 		// r.vr_ammo_count == 1 && r.model == VR_RELOAD_SHELL,
 		t1 = E (r)->vr_ammo_count == 1.0f;
 	}
-	t0 = (t0 && t1) && QCPP_SEQ (E (r)->model, G->VR_RELOAD_SHELL_);
+	t0 = (t0 && t1) && QCPP_SEQ (E (r)->model, QS (qk::VR_RELOAD_SHELL));
 	F (OFS_RETURN) = qc::VRGetEntWeaponClip (G->self, qk::cVR_OffHand);
 	bi::sprintf (QS ("a pair into a gun with one place: magazine %g (want 8), one shell left in the hand"), F (OFS_RETURN));
 	qc::VR_Reload_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -1303,7 +1304,7 @@ void VR_Reload_TestHeldAt (float xRight)
 	glm::vec3 axis = v0 * ternary;
 	glm::vec3 ang = bi::vectoangles (axis);
 	// if(r.vr_ammo_wid || r.model == VR_RELOAD_MULTI)
-	if (E (r)->vr_ammo_wid || QCPP_SEQ (E (r)->model, G->VR_RELOAD_MULTI_))
+	if (E (r)->vr_ammo_wid || QCPP_SEQ (E (r)->model, QS (qk::VR_RELOAD_MULTI)))
 	{
 		// (a magazine's feed end is its +z; the multi-grenade's nose, progs/mervup.mdl's top)
 		ang.x = ang.x - 90.0f;
@@ -1584,7 +1585,7 @@ void VR_Reload_TestMagNailsLying ()
 	float n = 0.0f;
 	float wrong = 0.0f;
 	// entity r = find(world, classname, VR_RELOAD_MAGCLASS);
-	int r = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+	int r = bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 	for (;;)
 	{
 		QCPP_LOOP ();
@@ -1607,7 +1608,7 @@ void VR_Reload_TestMagNailsLying ()
 		                         E (r)->frame,
 		                         want));
 		// r = find(r, classname, VR_RELOAD_MAGCLASS);
-		r = bi::find (Ent (r), fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+		r = bi::find (Ent (r), fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 	}
 	bi::bprint (bi::sprintf (QS ("reload magnails lying: %g magazines, %g wrong\n"), n, wrong));
 	QCPP_LEAVE ();
@@ -1624,7 +1625,7 @@ void VR_Reload_TestMagForceGrab (Ent self)
 	// vector spot = VRGetHandPos(cVR_MainHand) + v_forward * 48;
 	glm::vec3 spot = ((self->handpos * 1.0f) + (self->offhandpos * 0.0f)) + (G->v_forward * 48.0f);
 	// entity r = find(world, classname, VR_RELOAD_MAGCLASS);
-	int r = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+	int r = bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 	while (frame.turn () && r)
 	{
 		float eligible = qc::VR_Forcegrab_IsEligible (Ent (r));
@@ -1643,7 +1644,7 @@ void VR_Reload_TestMagForceGrab (Ent self)
 		             want);
 		qc::VR_Reload_Check (t0, Str (QI (F (OFS_RETURN))));
 		// r = find(r, classname, VR_RELOAD_MAGCLASS);
-		r = bi::find (Ent (r), fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+		r = bi::find (Ent (r), fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 	}
 	qc::VR_Test_Verdict ();
 }

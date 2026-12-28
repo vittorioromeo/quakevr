@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_mg.h"
@@ -195,37 +196,37 @@ game::Str VR_AmmoUtil_AmmoIdToItemName (float xAid)
 	// if(xAid == AID_SHELLS)        { return ITEM_NAME_SHELLS; }
 	if (xAid == qk::AID_SHELLS)
 	{
-		return game::Str (G->ITEM_NAME_SHELLS_);
+		return QS (qk::ITEM_NAME_SHELLS);
 	}
 	// if(xAid == AID_NAILS)         { return ITEM_NAME_SPIKES; }
 	if (xAid == qk::AID_NAILS)
 	{
-		return game::Str (G->ITEM_NAME_SPIKES_);
+		return QS (qk::ITEM_NAME_SPIKES);
 	}
 	// if(xAid == AID_ROCKETS)       { return ITEM_NAME_ROCKETS; }
 	if (xAid == qk::AID_ROCKETS)
 	{
-		return game::Str (G->ITEM_NAME_ROCKETS_);
+		return QS (qk::ITEM_NAME_ROCKETS);
 	}
 	// if(xAid == AID_CELLS)         { return ITEM_NAME_CELLS; }
 	if (xAid == qk::AID_CELLS)
 	{
-		return game::Str (G->ITEM_NAME_CELLS_);
+		return QS (qk::ITEM_NAME_CELLS);
 	}
 	// if(xAid == AID_LAVA_NAILS)    { return ITEM_NAME_LAVA_SPIKES; }
 	if (xAid == qk::AID_LAVA_NAILS)
 	{
-		return game::Str (G->ITEM_NAME_LAVA_SPIKES_);
+		return QS (qk::ITEM_NAME_LAVA_SPIKES);
 	}
 	// if(xAid == AID_MULTI_ROCKETS) { return ITEM_NAME_MULTI_ROCKETS; }
 	if (xAid == qk::AID_MULTI_ROCKETS)
 	{
-		return game::Str (G->ITEM_NAME_MULTI_ROCKETS_);
+		return QS (qk::ITEM_NAME_MULTI_ROCKETS);
 	}
 	// if(xAid == AID_PLASMA)        { return ITEM_NAME_PLASMA; }
 	if (xAid == qk::AID_PLASMA)
 	{
-		return game::Str (G->ITEM_NAME_PLASMA_);
+		return QS (qk::ITEM_NAME_PLASMA);
 	}
 	bi::bprint (QS ("Assertion failure!\n'VR_AmmoUtil_AmmoIdToItemName' at 78\nExpression is false: 'FALSE'\n"));
 	return game::Str (I (616));

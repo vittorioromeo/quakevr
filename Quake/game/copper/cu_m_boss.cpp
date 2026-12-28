@@ -348,7 +348,7 @@ void cu_monster_boss (Ent self)
 	qc::cu_precache_sound_safe (QS ("boss1/throw.wav"));
 	qc::cu_precache_sound_safe (QS ("boss1/pain.wav"));
 	qc::cu_precache_sound_safe (QS ("boss1/death.wav"));
-	if (QCPP_SEQ (self->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (self->deathtype, game::Str {}))
 	{
 		self.set (&qfields::deathtype, QS ("was owned by Chthon"));
 	}

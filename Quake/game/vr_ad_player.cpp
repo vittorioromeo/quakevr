@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_client.h"
@@ -194,11 +195,11 @@ float AD_Resists (Ent targ)
 void AD_ResistTellsPrecache ()
 {
 	QCPP_FN (AD_ResistTellsPrecache);
-	bi::precache_model (Str (G->ad_SBURST_SMOKE));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SMOKE));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESH));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESHP));
-	bi::precache_sound (Str (G->ad_SOUND_RESIST_ROCKET));
+	bi::precache_model (QS (qk::ad_SBURST_SMOKE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SMOKE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FLESH));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FLESHP));
+	bi::precache_sound (QS (qk::ad_SOUND_RESIST_ROCKET));
 }
 
 // vr_ad_player.qc:198

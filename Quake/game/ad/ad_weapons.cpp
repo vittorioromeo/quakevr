@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "projectile_speeds.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -127,35 +128,35 @@ void ad_W_FireAxe ()
 		{
 			if (qbi::random () < 0.5f)
 			{
-				qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_HEAVY), 1.0f, qk::ATTN_NORM);
+				qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_HEAVY), 1.0f, qk::ATTN_NORM);
 				return;
 			}
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_HEAVY2), 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_HEAVY2), 1.0f, qk::ATTN_NORM);
 			return;
 		}
 		if (E (G->trace_ent)->ad_classtype == qk::ad_CT_FUNCBREAK)
 		{
 			if (E (G->trace_ent)->style == qk::ad_BTYPE_WOOD)
 			{
-				qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_WOOD), 1.0f, qk::ATTN_NORM);
+				qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_WOOD), 1.0f, qk::ATTN_NORM);
 				return;
 			}
 			if (E (G->trace_ent)->style == qk::ad_BTYPE_GLASS)
 			{
-				qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_GLASS), 1.0f, qk::ATTN_NORM);
+				qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_GLASS), 1.0f, qk::ATTN_NORM);
 				return;
 			}
 			if (E (G->trace_ent)->style == qk::ad_BTYPE_METAL)
 			{
-				qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_METAL), 1.0f, qk::ATTN_NORM);
+				qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_METAL), 1.0f, qk::ATTN_NORM);
 				return;
 			}
 			if (E (G->trace_ent)->style == qk::ad_BTYPE_FLESH)
 			{
-				qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_FLESH), 1.0f, qk::ATTN_NORM);
+				qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_FLESH), 1.0f, qk::ATTN_NORM);
 				return;
 			}
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
 			return;
 		}
 		if (!(E (G->trace_ent)->ad_classtype == qk::ad_CT_FUNCPUSHABLE))
@@ -164,23 +165,23 @@ void ad_W_FireAxe ()
 		}
 		if (E (G->trace_ent)->style == qk::ad_PTYPE_WOOD)
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_WOOD), 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_WOOD), 1.0f, qk::ATTN_NORM);
 			return;
 		}
 		if (E (G->trace_ent)->style == qk::ad_PTYPE_GLASS)
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_GLASS), 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_GLASS), 1.0f, qk::ATTN_NORM);
 			return;
 		}
 		if (E (G->trace_ent)->style == qk::ad_PTYPE_METAL)
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_METAL), 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_METAL), 1.0f, qk::ATTN_NORM);
 			return;
 		}
-		qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
 		return;
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_GUNSHOT);
 	qc::WriteCoord (to::everyoneLossy (), ad_org.x);
@@ -240,7 +241,7 @@ void ad_MarkAttack (glm::vec3 ad_org, float ad_marker_time)
 	G->ad_newmis.set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_IMPACT));
+	bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_IMPACT));
 	G->ad_newmis.set (&qfields::skin, qbi::rint (qbi::random () * 7.0f));
 	bi::setorigin (G->ad_newmis, ad_org);
 	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
@@ -634,7 +635,7 @@ void ad_W_FirePlasma ()
 			return;
 		}
 		game::self ().set (&qfields::ad_attack_finished, G->time + 0.200000003f);
-		qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_MISFIRE), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_MISFIRE), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
@@ -922,15 +923,15 @@ void ad_W_SetCurrentAmmo (Ent ad_targ)
 		ad_targ.set (&qfields::weaponframe, 0.0f);
 		if ((float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_UPGRADE_GHOOK) != 0.0f)
 		{
-			ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_GHOOK));
+			ad_targ.set (&qfields::weaponmodel, QS (qk::ad_MODEL_VWEAP_GHOOK));
 			return;
 		}
 		if ((float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE) != 0.0f)
 		{
-			ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_UPAXE));
+			ad_targ.set (&qfields::weaponmodel, QS (qk::ad_MODEL_VWEAP_UPAXE));
 			return;
 		}
-		ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_AXE));
+		ad_targ.set (&qfields::weaponmodel, QS (qk::ad_MODEL_VWEAP_AXE));
 		return;
 	}
 	if (E (ad_targ)->weapon == qk::IT_SHOTGUN)
@@ -938,7 +939,7 @@ void ad_W_SetCurrentAmmo (Ent ad_targ)
 		ad_targ.set (&qfields::currentammo, E (ad_targ)->ammo_shells);
 		// reset before setting model
 		ad_targ.set (&qfields::weaponframe, 0.0f);
-		ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_SG));
+		ad_targ.set (&qfields::weaponmodel, QS (qk::ad_MODEL_VWEAP_SG));
 		ad_targ.set (&qfields::items, (float)((int)E (ad_targ)->items | (int)qk::IT_SHELLS));
 		return;
 	}
@@ -949,11 +950,11 @@ void ad_W_SetCurrentAmmo (Ent ad_targ)
 		ad_targ.set (&qfields::weaponframe, 0.0f);
 		if ((float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_UPGRADE_SSG) != 0.0f)
 		{
-			ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_UPSSG));
+			ad_targ.set (&qfields::weaponmodel, QS (qk::ad_MODEL_VWEAP_UPSSG));
 		}
 		else
 		{
-			ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_SSG));
+			ad_targ.set (&qfields::weaponmodel, QS (qk::ad_MODEL_VWEAP_SSG));
 		}
 		ad_targ.set (&qfields::items, (float)((int)E (ad_targ)->items | (int)qk::IT_SHELLS));
 		return;
@@ -963,7 +964,7 @@ void ad_W_SetCurrentAmmo (Ent ad_targ)
 		ad_targ.set (&qfields::currentammo, E (ad_targ)->ammo_nails);
 		// reset before setting model
 		ad_targ.set (&qfields::weaponframe, 0.0f);
-		ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_NG));
+		ad_targ.set (&qfields::weaponmodel, QS (qk::ad_MODEL_VWEAP_NG));
 		ad_targ.set (&qfields::items, (float)((int)E (ad_targ)->items | (int)qk::IT_NAILS));
 		return;
 	}
@@ -972,7 +973,7 @@ void ad_W_SetCurrentAmmo (Ent ad_targ)
 		ad_targ.set (&qfields::currentammo, E (ad_targ)->ammo_nails);
 		// reset before setting model
 		ad_targ.set (&qfields::weaponframe, 0.0f);
-		ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_SNG));
+		ad_targ.set (&qfields::weaponmodel, QS (qk::ad_MODEL_VWEAP_SNG));
 		ad_targ.set (&qfields::items, (float)((int)E (ad_targ)->items | (int)qk::IT_NAILS));
 		return;
 	}
@@ -981,7 +982,7 @@ void ad_W_SetCurrentAmmo (Ent ad_targ)
 		ad_targ.set (&qfields::currentammo, E (ad_targ)->ammo_rockets);
 		// reset before setting model
 		ad_targ.set (&qfields::weaponframe, 0.0f);
-		ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_GL));
+		ad_targ.set (&qfields::weaponmodel, QS (qk::ad_MODEL_VWEAP_GL));
 		ad_targ.set (&qfields::items, (float)((int)E (ad_targ)->items | (int)qk::IT_ROCKETS));
 		return;
 	}
@@ -990,7 +991,7 @@ void ad_W_SetCurrentAmmo (Ent ad_targ)
 		ad_targ.set (&qfields::currentammo, E (ad_targ)->ammo_rockets);
 		// reset before setting model
 		ad_targ.set (&qfields::weaponframe, 0.0f);
-		ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_RL));
+		ad_targ.set (&qfields::weaponmodel, QS (qk::ad_MODEL_VWEAP_RL));
 		ad_targ.set (&qfields::items, (float)((int)E (ad_targ)->items | (int)qk::IT_ROCKETS));
 		return;
 	}
@@ -1001,11 +1002,11 @@ void ad_W_SetCurrentAmmo (Ent ad_targ)
 		ad_targ.set (&qfields::weaponframe, 0.0f);
 		if ((float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_UPGRADE_LG) != 0.0f)
 		{
-			ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_UPLG));
+			ad_targ.set (&qfields::weaponmodel, QS (qk::ad_MODEL_VWEAP_UPLG));
 		}
 		else
 		{
-			ad_targ.set (&qfields::weaponmodel, game::Str (G->ad_MODEL_VWEAP_LG));
+			ad_targ.set (&qfields::weaponmodel, QS (qk::ad_MODEL_VWEAP_LG));
 		}
 		ad_targ.set (&qfields::items, (float)((int)E (ad_targ)->items | (int)qk::IT_CELLS));
 		return;
@@ -1104,11 +1105,11 @@ void ad_W_Attack ()
 		}
 		if (qbi::random () < 0.5f)
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_SWIPE1), 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_SWIPE1), 1.0f, qk::ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_SWIPE2), 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_SWIPE2), 1.0f, qk::ATTN_NORM);
 		}
 		game::self ().set (&qfields::lip, E (G->self)->ad_meleeattack);
 		while (frame.turn () && (E (G->self)->ad_meleeattack == E (G->self)->lip))
@@ -1569,7 +1570,7 @@ void ad_W_WeaponFrame ()
 			{
 				game::self ().set (&qfields::ad_super_sound, G->time + 1.0f);
 				QSETF (G->self, fld::ad_powerup_sound, 507204, G->time + 1.0f);
-				qc::sound (G->self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTQUAD3), 1.0f, qk::ATTN_NORM);
+				qc::sound (G->self, qk::CHAN_BODY, QS (qk::ad_SOUND_ARTQUAD3), 1.0f, qk::ATTN_NORM);
 			}
 		}
 		if ((E (G->self)->ad_sharpshoot_finished > 0.0f) && (E (G->self)->ad_powerup_sound < G->time))
@@ -1580,7 +1581,7 @@ void ad_W_WeaponFrame ()
 				{
 					game::self ().set (&qfields::ad_sharpshooter_sound, G->time + 0.5f);
 					QSETF (G->self, fld::ad_powerup_sound, 507233, G->time + 1.0f);
-					qc::sound (G->self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTSHARP3), 1.0f, qk::ATTN_NORM);
+					qc::sound (G->self, qk::CHAN_BODY, QS (qk::ad_SOUND_ARTSHARP3), 1.0f, qk::ATTN_NORM);
 				}
 			}
 		}
@@ -1592,7 +1593,7 @@ void ad_W_WeaponFrame ()
 				{
 					game::self ().set (&qfields::ad_nailpiercer_sound, G->time + 0.5f);
 					game::self ().set (&qfields::ad_powerup_sound, G->time + 1.0f);
-					qc::sound (G->self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTNAILP3), 1.0f, qk::ATTN_NORM);
+					qc::sound (G->self, qk::CHAN_BODY, QS (qk::ad_SOUND_ARTNAILP3), 1.0f, qk::ATTN_NORM);
 				}
 			}
 		}

@@ -38,7 +38,7 @@ void VR_WallTorch_TestShot ()
 		float t8 = G->vr_wt_test_missile != G->world;
 		if (QI (t8))
 		{
-			t9 = QI (QCPP_SNE (E (G->vr_wt_test_missile)->model, G->string_null));
+			t9 = QI (QCPP_SNE (E (G->vr_wt_test_missile)->model, game::Str {}));
 		}
 		bi::dprint (bi::sprintf (QS ("walltorch result: kind %g detached=%g held=%g blood=%g missile=%g\n"),
 		                         G->vr_wt_test_kind,

@@ -163,7 +163,7 @@ void cu_ItemTouched ()
 		if ((self->wait < 0.0f) || (self->use == game::Fn (fnum::cu_ItemSpawn)) ||
 		    (self->use == game::Fn (fnum::cu_SUB_regen)))
 		{
-			self.set (&qfields::model, G->cu_string_null);
+			self.set (&qfields::model, game::Str {});
 			self.set (&qfields::solid, qk::SOLID_NOT);
 			if (self->use != game::Fn (fnum::cu_SUB_regen))
 			{
@@ -241,7 +241,7 @@ void cu_ItemPlace (Ent self)
 	if (qc::cu_SUB_VerifyTriggerable (self) != 0.0f)
 	{
 		self.set (&qfields::solid, qk::SOLID_NOT);
-		self.set (&qfields::model, G->cu_string_null);
+		self.set (&qfields::model, game::Str {});
 		self.set (&qfields::use, game::Fn (fnum::cu_ItemSpawn));
 	}
 	else
@@ -280,7 +280,7 @@ void cu_StartItem (Ent self)
 	}
 	// so it can be restored on respawn
 	self.set (&qfields::wad, self->model);
-	self.set (&qfields::model, G->cu_string_null);
+	self.set (&qfields::model, game::Str {});
 	// spread thinks to not ram quake to death with sub_verifytriggerable checks
 	self.set (&qfields::nextthink, (G->time + 0.200000003f) + (qbi::random () * 0.100000001f));
 	self.set (&qfields::think, game::Fn (fnum::cu_ItemPlace));
@@ -294,7 +294,7 @@ void cu_target_drop_do (Str cu_tname)
 {
 	QCPP_FN (cu_target_drop_do);
 	int cu_t;
-	if (QCPP_SEQ (cu_tname, G->cu_string_null))
+	if (QCPP_SEQ (cu_tname, game::Str {}))
 	{
 		return;
 	}
@@ -814,7 +814,7 @@ s789279:
 	{
 		qc::stuffcmd (Ent (cu_act), QS ("bf\n"));
 	}
-	if (QI (QCPP_SNE (E (G->self)->noise, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (G->self)->noise, game::Str {})))
 	{
 		qc::sound (Ent (cu_act), qk::CHAN_VOICE, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	}
@@ -876,7 +876,7 @@ void cu_target_items (Ent self)
 	{
 		self.set (&qfields::cu_length, 30.0f);
 	}
-	if (QCPP_SEQ (self->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (self->deathtype, game::Str {}))
 	{
 		self.set (&qfields::deathtype, QS ("had their life removed"));
 	}
@@ -901,7 +901,7 @@ void cu_target_items (Ent self)
 	{
 		self.set (&qfields::armortype, 0.0f);
 	}
-	if (QI (QCPP_SNE (self->noise, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise, game::Str {})))
 	{
 		qc::cu_precache_sound_safe (self->noise);
 	}

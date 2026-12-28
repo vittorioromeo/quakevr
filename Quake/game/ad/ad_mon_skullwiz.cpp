@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_skullwiz.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -359,7 +360,7 @@ void ad_skullw_guardian ()
 		// Fly, no gravity
 		G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_FLY);
 		G->ad_newmis.set (&qfields::solid, qk::SOLID_TRIGGER);
-		bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_POISON));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_SBURST_POISON));
 		glm::vec3 ad_org = E (G->self)->origin;
 		ad_org.z = ad_org.z + (qc::ad_crandom () * 24.0f);
 		bi::setorigin (G->ad_newmis, ad_org);
@@ -391,7 +392,7 @@ void ad_skullw_create_attachment (Ent self)
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		self->ad_attachment.set (&qfields::owner, self);
 		self->ad_attachment.set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
-		self->ad_attachment.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_SWBALL));
+		self->ad_attachment.set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_SWBALL));
 	}
 }
 
@@ -663,7 +664,7 @@ void ad_skullw_die ()
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
-		qc::ad_SpawnExplosion (qk::ad_EXPLODE_MED, E (G->self)->origin, Str (G->ad_SOUND_REXP3));
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_MED, E (G->self)->origin, QS (qk::ad_SOUND_REXP3));
 		// Low gib directional modifier
 		game::self ().set (&qfields::health, qk::ad_MON_NOGIBVELOCITY);
 		// Update book skin
@@ -690,13 +691,13 @@ void ad_monster_skullwiz ()
 	self.set (&qfields::mdl, QS ("progs/mon_skullwiz.mdl"));
 	bi::precache_model (self->mdl);
 	// explosive flaming skull
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SWSKULL));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SWSKULL));
 	// explosive poison skull
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SWSKULLP));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SWSKULLP));
 	// Purple minion ball
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SWBALL));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SWBALL));
 	// Poison explosion
-	bi::precache_model (Str (G->ad_SBURST_POISON));
+	bi::precache_model (QS (qk::ad_SBURST_POISON));
 	// Skull head
 	self.set (&qfields::ad_gib1mdl, QS ("progs/h_skullwiz.mdl"));
 	// Unique book item

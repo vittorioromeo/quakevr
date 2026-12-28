@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/copper_cu.h"
 #include "decls/honey.h"
 #include "gview/copper/cu_lights.h"
@@ -25,71 +26,71 @@ Str cu_GetLightStyle (float cu_st)
 	QCPP_FN (cu_GetLightStyle);
 	if (cu_st == 1.0f)
 	{
-		return Str (G->cu_light1);
+		return QS (qk::cu_light1);
 	}
 	if (cu_st == 2.0f)
 	{
-		return Str (G->cu_light2);
+		return QS (qk::cu_light2);
 	}
 	if (cu_st == 3.0f)
 	{
-		return Str (G->cu_light3);
+		return QS (qk::cu_light3);
 	}
 	if (cu_st == 4.0f)
 	{
-		return Str (G->cu_light4);
+		return QS (qk::cu_light4);
 	}
 	if (cu_st == 5.0f)
 	{
-		return Str (G->cu_light5);
+		return QS (qk::cu_light5);
 	}
 	if (cu_st == 6.0f)
 	{
-		return Str (G->cu_light6);
+		return QS (qk::cu_light6);
 	}
 	if (cu_st == 7.0f)
 	{
-		return Str (G->cu_light7);
+		return QS (qk::cu_light7);
 	}
 	if (cu_st == 8.0f)
 	{
-		return Str (G->cu_light8);
+		return QS (qk::cu_light8);
 	}
 	if (cu_st == 9.0f)
 	{
-		return Str (G->cu_light9);
+		return QS (qk::cu_light9);
 	}
 	if (cu_st == 10.0f)
 	{
-		return Str (G->cu_light10);
+		return QS (qk::cu_light10);
 	}
 	if (cu_st == 11.0f)
 	{
-		return Str (G->cu_light11);
+		return QS (qk::cu_light11);
 	}
 	if (G->cu_icantsee != 0.0f)
 	{
 		return QS ("z");
 	}
-	return Str (G->cu_light0);
+	return QS (qk::cu_light0);
 }
 
 // copper/cu_lights.qc:126
 void cu_InitLightStyles ()
 {
 	QCPP_FN (cu_InitLightStyles);
-	bi::lightstyle (0.0f, Str (G->cu_light0));
-	bi::lightstyle (1.0f, Str (G->cu_light1));
-	bi::lightstyle (2.0f, Str (G->cu_light2));
-	bi::lightstyle (3.0f, Str (G->cu_light3));
-	bi::lightstyle (4.0f, Str (G->cu_light4));
-	bi::lightstyle (5.0f, Str (G->cu_light5));
-	bi::lightstyle (6.0f, Str (G->cu_light6));
-	bi::lightstyle (7.0f, Str (G->cu_light7));
-	bi::lightstyle (8.0f, Str (G->cu_light8));
-	bi::lightstyle (9.0f, Str (G->cu_light9));
-	bi::lightstyle (10.0f, Str (G->cu_light10));
-	bi::lightstyle (11.0f, Str (G->cu_light11));
+	bi::lightstyle (0.0f, QS (qk::cu_light0));
+	bi::lightstyle (1.0f, QS (qk::cu_light1));
+	bi::lightstyle (2.0f, QS (qk::cu_light2));
+	bi::lightstyle (3.0f, QS (qk::cu_light3));
+	bi::lightstyle (4.0f, QS (qk::cu_light4));
+	bi::lightstyle (5.0f, QS (qk::cu_light5));
+	bi::lightstyle (6.0f, QS (qk::cu_light6));
+	bi::lightstyle (7.0f, QS (qk::cu_light7));
+	bi::lightstyle (8.0f, QS (qk::cu_light8));
+	bi::lightstyle (9.0f, QS (qk::cu_light9));
+	bi::lightstyle (10.0f, QS (qk::cu_light10));
+	bi::lightstyle (11.0f, QS (qk::cu_light11));
 }
 
 // copper/cu_lights.qc:152
@@ -98,7 +99,7 @@ void cu_light_use (Ent self)
 	QCPP_FN (cu_light_use);
 	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
-		if (QI (QCPP_SNE (self->message, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->message, game::Str {})))
 		{
 			bi::lightstyle (self->style, self->message);
 		}
@@ -110,7 +111,7 @@ void cu_light_use (Ent self)
 		self.set (&qfields::spawnflags, self->spawnflags - qk::START_OFF);
 		return;
 	}
-	bi::lightstyle (self->style, Str (G->cu_light_off));
+	bi::lightstyle (self->style, QS (qk::cu_light_off));
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::START_OFF));
 }
 
@@ -239,7 +240,7 @@ void cu_light_inc_use (Ent self)
 void cu_light_message (Ent self)
 {
 	QCPP_FN (cu_light_message);
-	if (QI (QCPP_SNE (self->message, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->message, game::Str {})))
 	{
 		if (self->cu_oldstyle > 11.0f)
 		{
@@ -270,7 +271,7 @@ void cu_light_oldstyle (Ent self)
 			self.set (&qfields::use, game::Fn (fnum::cu_light_inc_use));
 			if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 			{
-				bi::lightstyle (self->style, Str (G->cu_light_off));
+				bi::lightstyle (self->style, QS (qk::cu_light_off));
 				self.set (&qfields::cu_cnt, 0.0f);
 				return;
 			}
@@ -282,7 +283,7 @@ void cu_light_oldstyle (Ent self)
 		self.set (&qfields::use, game::Fn (fnum::cu_light_use));
 		if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 		{
-			bi::lightstyle (self->style, Str (G->cu_light_off));
+			bi::lightstyle (self->style, QS (qk::cu_light_off));
 			return;
 		}
 		int t91 = qc::cu_GetLightStyle (self->cu_oldstyle).id ();
@@ -331,7 +332,7 @@ void cu_light (Ent self)
 {
 	QCPP_FN (cu_light);
 	qc::cu_light_message (self);
-	if (QCPP_SEQ (self->targetname, G->cu_string_null) && !self->impulse)
+	if (QCPP_SEQ (self->targetname, game::Str {}) && !self->impulse)
 	{
 		bi::remove (self);
 		return;
@@ -779,7 +780,7 @@ void cu_light_candle_group (Ent self)
 			if (QCPP_SEQ (E (cu_c)->classname, QS ("light_candle")))
 			{
 				Ent (cu_clast).set (&qfields::cu_buddy, Ent (cu_c));
-				Ent (cu_c).set (&qfields::targetname, G->cu_string_null);
+				Ent (cu_c).set (&qfields::targetname, game::Str {});
 				cu_clast = cu_c;
 			}
 		} while (cu_c != G->world.ofs ());
@@ -855,7 +856,7 @@ void cu_light_candle (Ent self)
 		QSETF (self, fld::frame, 808175, self->frame + 1.0f);
 	}
 	qc::cu_light_message (self);
-	if (QCPP_SNE (self->targetname, G->cu_string_null) || (self->style >= 32.0f))
+	if (QCPP_SNE (self->targetname, game::Str {}) || (self->style >= 32.0f))
 	{
 		qc::cu_light_oldstyle (self);
 		self.set (&qfields::think, game::Fn (fnum::cu_light_candle_group));
@@ -883,7 +884,7 @@ Str cu_target_lightstyle_next (Ent self)
 	}
 	if (E (cu_tls)->state == 0.0f)
 	{
-		if (QCPP_SEQ (E (cu_tls)->noise, G->cu_string_null))
+		if (QCPP_SEQ (E (cu_tls)->noise, game::Str {}))
 		{
 			Ent (cu_tls).set (&qfields::state, 0.0f);
 		}
@@ -895,7 +896,7 @@ Str cu_target_lightstyle_next (Ent self)
 	}
 	if (E (cu_tls)->state == 1.0f)
 	{
-		if (QCPP_SEQ (E (cu_tls)->noise1, G->cu_string_null))
+		if (QCPP_SEQ (E (cu_tls)->noise1, game::Str {}))
 		{
 			Ent (cu_tls).set (&qfields::state, 0.0f);
 		}
@@ -907,7 +908,7 @@ Str cu_target_lightstyle_next (Ent self)
 	}
 	if (E (cu_tls)->state == 2.0f)
 	{
-		if (QCPP_SEQ (E (cu_tls)->noise2, G->cu_string_null))
+		if (QCPP_SEQ (E (cu_tls)->noise2, game::Str {}))
 		{
 			Ent (cu_tls).set (&qfields::state, 0.0f);
 		}
@@ -919,7 +920,7 @@ Str cu_target_lightstyle_next (Ent self)
 	}
 	if (E (cu_tls)->state == 3.0f)
 	{
-		if (QCPP_SEQ (E (cu_tls)->noise3, G->cu_string_null))
+		if (QCPP_SEQ (E (cu_tls)->noise3, game::Str {}))
 		{
 			Ent (cu_tls).set (&qfields::state, 0.0f);
 		}
@@ -931,7 +932,7 @@ Str cu_target_lightstyle_next (Ent self)
 	}
 	if (E (cu_tls)->state == 4.0f)
 	{
-		if (QCPP_SEQ (E (cu_tls)->noise4, G->cu_string_null))
+		if (QCPP_SEQ (E (cu_tls)->noise4, game::Str {}))
 		{
 			Ent (cu_tls).set (&qfields::state, 0.0f);
 		}
@@ -978,7 +979,7 @@ void cu_target_lightstyle_go (Ent self)
 		bi::lightstyle (cu_st, Str (cu_newstyle));
 		return;
 	}
-	if (QI (QCPP_SNE (self->target, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->target, game::Str {})))
 	{
 		cu_l = G->world.ofs ();
 	s808316:
@@ -1000,7 +1001,7 @@ void cu_target_lightstyle_go (Ent self)
 	{
 		qc::cu_lightstyle_switch (Ent (cu_l), Str (cu_newstyle));
 	}
-	if (QI (QCPP_SNE (self->cu_target2, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->cu_target2, game::Str {})))
 	{
 		cu_l = G->world.ofs ();
 	s808344:
@@ -1022,7 +1023,7 @@ void cu_target_lightstyle_go (Ent self)
 	{
 		qc::cu_lightstyle_switch (Ent (cu_l), Str (cu_newstyle));
 	}
-	if (QI (QCPP_SNE (self->cu_target3, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->cu_target3, game::Str {})))
 	{
 		cu_l = G->world.ofs ();
 	s808372:
@@ -1044,7 +1045,7 @@ void cu_target_lightstyle_go (Ent self)
 	{
 		qc::cu_lightstyle_switch (Ent (cu_l), Str (cu_newstyle));
 	}
-	if (QI (QCPP_SNE (self->cu_target4, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->cu_target4, game::Str {})))
 	{
 		cu_l = G->world.ofs ();
 	s808400:
@@ -1116,13 +1117,13 @@ void cu_target_lightstyle (Ent self)
 	{
 		return;
 	}
-	if (QCPP_SEQ (self->message, G->cu_string_null))
+	if (QCPP_SEQ (self->message, game::Str {}))
 	{
 		// suitably garish accidental default
 		self.set (&qfields::message, QS ("azam"));
 	}
 	self.set (&qfields::use, game::Fn (fnum::cu_target_lightstyle_use));
-	if ((float)((int)self->spawnflags & (int)1.0f) || QCPP_SEQ (self->targetname, G->cu_string_null))
+	if ((float)((int)self->spawnflags & (int)1.0f) || QCPP_SEQ (self->targetname, game::Str {}))
 	{
 		self.set (&qfields::think, game::Fn (fnum::cu_target_lightstyle_go));
 		self.set (&qfields::nextthink, G->time + 0.100000001f);

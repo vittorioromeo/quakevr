@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
 #include "decls/vr_arena.h"
 #include "decls/frikbot.h"
@@ -3734,12 +3735,12 @@ void VR_ARENA_CountSound (float xLeft)
 {
 	QCPP_FN (VR_ARENA_CountSound);
 	// string s = AR_BEEP_TICK;
-	int s = G->AR_BEEP_TICK_;
+	int s = QS (qk::AR_BEEP_TICK).id ();
 	float pitch = 100.0f;
 	// if(xLeft <= 0) { s = AR_BEEP_GO; pitch = 80; }
 	if (xLeft <= 0.0f)
 	{
-		s = G->AR_BEEP_GO_;
+		s = QS (qk::AR_BEEP_GO).id ();
 		pitch = 80.0f;
 		// (3 2 1: 120 130 140)
 	}
@@ -4132,9 +4133,9 @@ void VR_ARENA_WorldSpawn ()
 	bi::precache_model (QS ("progs/armor.mdl"));
 	bi::precache_sound (QS ("items/armor1.wav"));
 	// precache_sound(AR_BEEP_TICK);
-	bi::precache_sound (Str (G->AR_BEEP_TICK_));
+	bi::precache_sound (QS (qk::AR_BEEP_TICK));
 	// precache_sound(AR_BEEP_GO);
-	bi::precache_sound (Str (G->AR_BEEP_GO_));
+	bi::precache_sound (QS (qk::AR_BEEP_GO));
 	G->ar_drop_shards = 0.0f;
 	G->ar_drop_armour_kind = 0.0f;
 	G->ar_supply_say = 0.0f;

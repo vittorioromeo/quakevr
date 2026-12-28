@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
 #include "gview/ad/ad_part_manage.h"
@@ -261,57 +262,57 @@ void ad_setup_particleprecache ()
 {
 	QCPP_FN (ad_setup_particleprecache);
 	// Embers - Red/Yellow
-	bi::precache_model (game::Str (G->ad_PART_TORCH1));
+	bi::precache_model (QS (qk::ad_PART_TORCH1));
 	// Embers - Red/Yellow
-	bi::precache_model (game::Str (G->ad_PART_TORCH2));
+	bi::precache_model (QS (qk::ad_PART_TORCH2));
 	// Celtic Book Runes
-	bi::precache_model (game::Str (G->ad_PART_BOOKRUNE1));
+	bi::precache_model (QS (qk::ad_PART_BOOKRUNE1));
 	// Celtic Book Runes
-	bi::precache_model (game::Str (G->ad_PART_BOOKRUNE2));
+	bi::precache_model (QS (qk::ad_PART_BOOKRUNE2));
 	// Bubbles - Blue
-	bi::precache_model (game::Str (G->ad_PART_BUBBLE_BLUE));
+	bi::precache_model (QS ("progs/s_bubble_blue1.spr"));
 	// Dots - Medium Blue
-	bi::precache_model (game::Str (G->ad_PART_DOTMED_BLUE));
+	bi::precache_model (QS (qk::ad_PART_DOTMED_BLUE));
 	// Dots - Small Blue
-	bi::precache_model (game::Str (G->ad_PART_DOTSML_BLUE));
+	bi::precache_model (QS (qk::ad_PART_DOTSML_BLUE));
 	// Dots - Medium Dark Blue
-	bi::precache_model (game::Str (G->ad_PART_DOTMED_DBLUE));
+	bi::precache_model (QS ("progs/s_dotmed_dblue.spr"));
 	// Dots - Small Dark Blue
-	bi::precache_model (game::Str (G->ad_PART_DOTSML_DBLUE));
+	bi::precache_model (QS ("progs/s_dotsml_dblue.spr"));
 	// Bubbles - Yellow
-	bi::precache_model (game::Str (G->ad_PART_BUBBLE_YELLOW));
+	bi::precache_model (QS ("progs/s_bubble_yell.spr"));
 	// Dots - Medium Yellow
-	bi::precache_model (game::Str (G->ad_PART_DOTMED_YELLOW));
+	bi::precache_model (QS (qk::ad_PART_DOTMED_YELLOW));
 	// Dots - Small Yellow
-	bi::precache_model (game::Str (G->ad_PART_DOTSML_YELLOW));
+	bi::precache_model (QS (qk::ad_PART_DOTSML_YELLOW));
 	// Dots - Small Gold
-	bi::precache_model (game::Str (G->ad_PART_DOTSML_GOLD));
+	bi::precache_model (QS (qk::ad_PART_DOTSML_GOLD));
 	// Bubbles - Red
-	bi::precache_model (game::Str (G->ad_PART_BUBBLE_RED));
+	bi::precache_model (QS ("progs/s_bubble_red1.spr"));
 	// Dots - Medium Red
-	bi::precache_model (game::Str (G->ad_PART_DOTMED_RED));
+	bi::precache_model (QS (qk::ad_PART_DOTMED_RED));
 	// Dots - Small Red
-	bi::precache_model (game::Str (G->ad_PART_DOTSML_RED));
+	bi::precache_model (QS (qk::ad_PART_DOTSML_RED));
 	// Dots - Medium Green
-	bi::precache_model (game::Str (G->ad_PART_DOTMED_GREEN));
+	bi::precache_model (QS (qk::ad_PART_DOTMED_GREEN));
 	// Dots - Small Green
-	bi::precache_model (game::Str (G->ad_PART_DOTSML_GREEN));
+	bi::precache_model (QS (qk::ad_PART_DOTSML_GREEN));
 	// Dots - Medium Light Green
-	bi::precache_model (game::Str (G->ad_PART_DOTMED_LGREEN));
+	bi::precache_model (QS (qk::ad_PART_DOTMED_LGREEN));
 	// Dots - Small Light Green
-	bi::precache_model (game::Str (G->ad_PART_DOTSML_LGREEN));
+	bi::precache_model (QS (qk::ad_PART_DOTSML_LGREEN));
 	// Dots - Purple/Pink
-	bi::precache_model (game::Str (G->ad_PART_DOTSML_PURP));
+	bi::precache_model (QS (qk::ad_PART_DOTSML_PURP));
 	// Dots - Purple/Pink
-	bi::precache_model (game::Str (G->ad_PART_DOTMED_PURP));
+	bi::precache_model (QS (qk::ad_PART_DOTMED_PURP));
 	// Bubbles - White
-	bi::precache_model (game::Str (G->ad_PART_BUBBLE_WHITE));
+	bi::precache_model (QS ("progs/s_bubble_wht.spr"));
 	// Dots - Small White
-	bi::precache_model (game::Str (G->ad_PART_DOTSML_WHITE));
+	bi::precache_model (QS (qk::ad_PART_DOTSML_WHITE));
 	// Dots - Medium Grey
-	bi::precache_model (game::Str (G->ad_PART_DOTMED_GREY));
+	bi::precache_model (QS (qk::ad_PART_DOTMED_GREY));
 	// Dots - Small Grey
-	bi::precache_model (game::Str (G->ad_PART_DOTSML_GREY));
+	bi::precache_model (QS (qk::ad_PART_DOTSML_GREY));
 }
 } // namespace qc
 

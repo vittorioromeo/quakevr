@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_xmas.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -247,7 +248,7 @@ void ad_monster_xmas_raindeer ()
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
 	// Snowy Rockets
-	bi::precache_model (Str (G->ad_MODEL_PROJ_RAIND));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_RAIND));
 	// Legs
 	bi::precache_model (E (G->self)->ad_gib1mdl);
 	// Rocket Packs

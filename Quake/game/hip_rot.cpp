@@ -485,7 +485,7 @@ void rotate_train_next ()
 		self.set (&qfields::message, E (current)->message);
 		qc::SUB_UseTargets ();
 		self.set (&qfields::target, game::Str (t0));
-		self.set (&qfields::message, G->string_null);
+		self.set (&qfields::message, game::Str {});
 	}
 	if ((float)((int)E (current)->spawnflags & (int)qk::ANGLES) != 0.0f)
 	{
@@ -810,7 +810,7 @@ void func_movewall (Ent self)
 	bi::setmodel (self, self->model);
 	if (!QI ((float)((int)self->spawnflags & (int)qk::VISIBLE)))
 	{
-		self.set (&qfields::model, G->string_null);
+		self.set (&qfields::model, game::Str {});
 	}
 	self.set (&qfields::think, game::Fn (fnum::movewall_think));
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);

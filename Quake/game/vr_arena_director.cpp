@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_arena.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
@@ -414,7 +415,7 @@ float VR_ARENA_DirCadence (float xAlive)
 			// while(p) { sound_pitch(p, CHAN_AUTO, AR_BEEP_GO, 1, ATTN_NONE, 60); p = VR_NextPlayer(p); }
 			while (frame.turn () && p)
 			{
-				qc::sound_pitch (Ent (p), qk::CHAN_AUTO, game::Str (G->AR_BEEP_GO_), 1.0f, qk::ATTN_NONE, 60.0f);
+				qc::sound_pitch (Ent (p), qk::CHAN_AUTO, QS (qk::AR_BEEP_GO), 1.0f, qk::ATTN_NONE, 60.0f);
 				p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 			}
 		}

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_misc.h"
 #include "decls/ad.h"
 #include "decls/ad_triggers.h"
@@ -413,10 +414,10 @@ void ad_camera_controller_think ()
 			bi::cvar_set (QS ("viewsize"), Str (QI (bi::ftos (G->ad_cam_hudsize).bits ())));
 			bi::cvar_set (QS ("crosshair"), Str (QI (bi::ftos (G->ad_cam_crosshair).bits ())));
 			G->ad_cam_player.set (&qfields::state, 0.0f);
-			bi::setmodel (G->ad_cam_player, Str (G->ad_MODEL_EMPTY));
+			bi::setmodel (G->ad_cam_player, QS (qk::ad_MODEL_EMPTY));
 			bi::setsize (G->ad_cam_player, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 			G->ad_cam_player.set (&qfields::frame, 0.0f);
-			bi::setmodel (G->ad_cam_client, Str (G->ad_MODEL_PLAYER));
+			bi::setmodel (G->ad_cam_client, QS (qk::ad_MODEL_PLAYER));
 			G->ad_modelindex_player = E (G->ad_cam_client)->modelindex;
 			bi::setsize (G->ad_cam_client, E (G->ad_cam_client)->ad_bbmins, E (G->ad_cam_client)->ad_bbmaxs);
 			G->ad_cam_client.set (&qfields::solid, qk::SOLID_SLIDEBOX);
@@ -468,7 +469,7 @@ void ad_camera_controller_think ()
 				{
 					if (G->ad_developer > 0.0f)
 					{
-						bi::setmodel (G->ad_cam_track, Str (G->ad_MODEL_BROKEN));
+						bi::setmodel (G->ad_cam_track, QS (qk::ad_MODEL_BROKEN));
 						bi::setsize (G->ad_cam_track, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 					}
 					G->ad_cam_track.set (&qfields::origin, E (G->ad_cam_focus)->origin);
@@ -502,7 +503,7 @@ void ad_camera_controller_think ()
 				{
 					if (G->ad_developer > 0.0f)
 					{
-						bi::setmodel (G->ad_cam_track, Str (G->ad_MODEL_BROKEN));
+						bi::setmodel (G->ad_cam_track, QS (qk::ad_MODEL_BROKEN));
 						bi::setsize (G->ad_cam_track, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 					}
 					if ((E (G->ad_cam_focus)->ad_waitmin3 <= 0.100000001f) ||
@@ -564,7 +565,7 @@ void ad_camera_controller_think ()
 				// No crosshair
 				bi::cvar_set (QS ("crosshair"), QS ("0"));
 				// Empty model
-				bi::setmodel (G->ad_cam_client, Str (G->ad_MODEL_EMPTY));
+				bi::setmodel (G->ad_cam_client, QS (qk::ad_MODEL_EMPTY));
 				// reset frame
 				G->ad_cam_client.set (&qfields::frame, 0.0f);
 				// Remove weapon
@@ -585,7 +586,7 @@ void ad_camera_controller_think ()
 					G->ad_cam_player.set (&qfields::solid, qk::SOLID_NOT);
 					G->ad_cam_player.set (&qfields::movetype, qk::MOVETYPE_NONE);
 					bi::setorigin (G->ad_cam_player, self->dest2);
-					bi::setmodel (G->ad_cam_player, Str (G->ad_MODEL_PLAYER));
+					bi::setmodel (G->ad_cam_player, QS (qk::ad_MODEL_PLAYER));
 					bi::setsize (G->ad_cam_player, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 					G->ad_cam_player.set (&qfields::angles, self->ad_dest3);
 					G->ad_cam_player.set (&qfields::fixangle, 1.0f);
@@ -728,14 +729,14 @@ void ad_camera_controller_setup (Ent self)
 		// Static item, no movement
 		G->ad_cam_control.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		bi::setorigin (G->ad_cam_control, glm::vec3 (0.0f, 0.0f, 0.0f));
-		bi::setmodel (G->ad_cam_control, Str (G->ad_MODEL_EMPTY));
+		bi::setmodel (G->ad_cam_control, QS (qk::ad_MODEL_EMPTY));
 		bi::setsize (G->ad_cam_control, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		G->ad_cam_player = Ent (bi::spawn ().ofs ());
 		G->ad_cam_player.set (&qfields::state, 0.0f);
 		G->ad_cam_player.set (&qfields::solid, qk::SOLID_NOT);
 		G->ad_cam_player.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		bi::setorigin (G->ad_cam_player, E (G->ad_cam_control)->origin);
-		bi::setmodel (G->ad_cam_player, Str (G->ad_MODEL_EMPTY));
+		bi::setmodel (G->ad_cam_player, QS (qk::ad_MODEL_EMPTY));
 		bi::setsize (G->ad_cam_player, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		G->ad_cam_player.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 		G->ad_cam_player.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -746,7 +747,7 @@ void ad_camera_controller_setup (Ent self)
 		G->ad_cam_track.set (&qfields::solid, qk::SOLID_NOT);
 		G->ad_cam_track.set (&qfields::movetype, qk::MOVETYPE_FLY);
 		bi::setorigin (G->ad_cam_track, glm::vec3 (0.0f, 0.0f, 0.0f));
-		bi::setmodel (G->ad_cam_track, Str (G->ad_MODEL_EMPTY));
+		bi::setmodel (G->ad_cam_track, QS (qk::ad_MODEL_EMPTY));
 		bi::setsize (G->ad_cam_track, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		G->ad_cam_track.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		G->ad_cam_control.set (&qfields::think, game::Fn (fnum::ad_camera_controller_think));
@@ -833,7 +834,7 @@ void ad_misc_camera (Ent self)
 	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (self, Str (G->ad_MODEL_EMPTY));
+	bi::setmodel (self, QS (qk::ad_MODEL_EMPTY));
 	self.set (&qfields::owner, self);
 	// DEF=talktalk
 	if (self->sounds < 1.0f)

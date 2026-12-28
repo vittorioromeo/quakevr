@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_mg3.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -29,7 +30,7 @@ float MG3_RocketOgre_Available ()
 {
 	QCPP_FN (MG3_RocketOgre_Available);
 	// float() MG3_RocketOgre_Available = { return fileexists(MG3_OGRE_ROCKET_MDL); };
-	return bi::fileexists (game::Str (G->MG3_OGRE_ROCKET_MDL_));
+	return bi::fileexists (QS (qk::MG3_OGRE_ROCKET_MDL));
 }
 
 // vr_mg3_ogre.qc:55
@@ -37,7 +38,7 @@ void MG3_RocketOgre_Precache ()
 {
 	QCPP_FN (MG3_RocketOgre_Precache);
 	// precache_model(MG3_OGRE_ROCKET_MDL);
-	bi::precache_model (game::Str (G->MG3_OGRE_ROCKET_MDL_));
+	bi::precache_model (QS (qk::MG3_OGRE_ROCKET_MDL));
 	bi::precache_model (QS ("progs/missile.mdl"));
 	bi::precache_sound (QS ("weapons/sgun1.wav"));
 	bi::precache_sound (QS ("owned/mg3/armagon/idle1.wav"));
@@ -261,7 +262,7 @@ void monster_ogre_rocket (Ent self)
 		return; // VR: an armed ogre with a rocket launcher (vr_agogre: vr_humrepl.cpp)
 	}
 	// self.wad = MG3_OGRE_ROCKET_MDL;
-	self.set (&qfields::wad, game::Str (G->MG3_OGRE_ROCKET_MDL_));
+	self.set (&qfields::wad, QS (qk::MG3_OGRE_ROCKET_MDL));
 	qc::monster_ogre_real (self);
 }
 } // namespace qc

@@ -172,7 +172,7 @@ void door_fire ()
 		game::self ().set (&qfields::lefty, 0.0f);
 	}
 	// no more message
-	game::self ().set (&qfields::message, G->string_null);
+	game::self ().set (&qfields::message, game::Str {});
 	oself = G->self.ofs ();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::DOOR_TOGGLE) != 0.0f)
 	{
@@ -677,7 +677,7 @@ void fd_secret_use ()
 		return;
 	}
 	// no more message
-	self.set (&qfields::message, G->string_null);
+	self.set (&qfields::message, game::Str {});
 	// fire all targets / killtargets
 	qc::SUB_UseTargets ();
 	if (!QI ((float)((int)self->spawnflags & (int)qk::SECRET_NO_SHOOT)))

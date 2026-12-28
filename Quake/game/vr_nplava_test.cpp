@@ -3,6 +3,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/honey.h"
 #include "decls/vr_reload.h"
@@ -83,7 +84,7 @@ Ent VR_NPL_NewMag (float xMark)
 {
 	QCPP_FN (VR_NPL_NewMag);
 	// entity e = find(world, classname, VR_RELOAD_MAGCLASS);
-	int e = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+	int e = bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 	while (frame.turn () && e)
 	{
 		if (xMark != 0.0f)
@@ -98,7 +99,7 @@ Ent VR_NPL_NewMag (float xMark)
 			}
 			// e = find(e, classname, VR_RELOAD_MAGCLASS);
 		}
-		e = bi::find (Ent (e), fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 	}
 	return G->world;
 }

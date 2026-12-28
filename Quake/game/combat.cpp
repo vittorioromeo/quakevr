@@ -726,7 +726,7 @@ void VR_Corpse_Watch (Ent e)
 	// if(!vr_corpse_gib || !(e.flags & FL_MONSTER) || e.vr_gib || e.movetype == MOVETYPE_BOUNCE ||
 	float t0 = !qvr::vr_corpse_gib.value || !(float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 	float t1 = E (e)->vr_gib;
-	if ((t0 || t1 || (E (e)->movetype == qk::MOVETYPE_BOUNCE) || QCPP_SEQ (E (e)->model, G->string_null) ||
+	if ((t0 || t1 || (E (e)->movetype == qk::MOVETYPE_BOUNCE) || QCPP_SEQ (E (e)->model, game::Str {}) ||
 	     !qc::VR_Corpse_Parts (e)) ||
 	    QCPP_SEQ (E (e)->model, G->vr_corpse_head))
 	{
@@ -993,7 +993,7 @@ float VR_Hit_TargetBleeds (Ent e)
 	QCPP_FN (VR_Hit_TargetBleeds);
 	// if(!(e.flags & (FL_MONSTER | FL_CLIENT)) || e.vr_gib || e.model == string_null || VR_Dummy_Clean(e))
 	float t1 = E (e)->vr_gib;
-	if (((!(float)((int)E (e)->flags & (int)40.0f)) || t1 || QCPP_SEQ (E (e)->model, G->string_null)) ||
+	if (((!(float)((int)E (e)->flags & (int)40.0f)) || t1 || QCPP_SEQ (E (e)->model, game::Str {})) ||
 	    qc::VR_Dummy_Clean (e))
 	{
 		return 0.0f;
@@ -1479,7 +1479,7 @@ void VR_Corpse_Gib (Ent c, Ent inflictor, Ent attacker, float damage)
 		// (and its own limbs: vr_gib_limbs, vr_limbs.qc)
 		qc::VR_Limb_GibAll (game::self (), dm);
 		game::self ().set (&qfields::solid, qk::SOLID_NOT);
-		game::self ().set (&qfields::model, G->string_null);
+		game::self ().set (&qfields::model, game::Str {});
 		game::self ().set (&qfields::modelindex, 0.0f);
 		bi::setorigin (G->self, E (G->self)->origin);
 		game::self ().set (&qfields::think, game::Fn (fnum::SUB_Remove));
@@ -2335,7 +2335,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	{
 		return 1.0f;
 	}
-	if (QI (QCPP_SNE (E (targ)->health_target, G->string_null)))
+	if (QI (QCPP_SNE (E (targ)->health_target, game::Str {})))
 	{
 		qc::MG3_HealthTarget (targ, attacker);
 	}

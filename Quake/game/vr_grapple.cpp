@@ -239,7 +239,7 @@ float VR_Grapple_IsPlainPickup (Ent e)
 {
 	QCPP_FN (VR_Grapple_IsPlainPickup);
 	if ((G->deathmatch || G->coop || !(float)((int)E (e)->flags & (int)qk::FL_ITEM) || (E (e)->solid != qk::SOLID_TRIGGER)) ||
-	    QCPP_SEQ (E (e)->model, G->string_null))
+	    QCPP_SEQ (E (e)->model, game::Str {}))
 	{
 		return 0.0f;
 	}
@@ -255,7 +255,7 @@ float VR_Grapple_IsProp (Ent e)
 {
 	QCPP_FN (VR_Grapple_IsProp);
 	// (e.flags & (FL_MONSTER | FL_CLIENT)))
-	if ((e == G->world) || QCPP_SEQ (E (e)->model, G->string_null) || (E (e)->solid == qk::SOLID_NOT) ||
+	if ((e == G->world) || QCPP_SEQ (E (e)->model, game::Str {}) || (E (e)->solid == qk::SOLID_NOT) ||
 	    (E (e)->solid == qk::SOLID_BSP) || (float)((int)E (e)->flags & (int)40.0f))
 	{
 		return 0.0f;
@@ -679,7 +679,7 @@ float VR_Grapple_HolsterHas (Ent p, float s, float xTag)
 float VR_Grapple_PropHas (Ent e, float xTag)
 {
 	QCPP_FN (VR_Grapple_PropHas);
-	return QCPP_SEQ (E (e)->classname, QS ("thrown_weapon")) && QCPP_SNE (E (e)->model, G->string_null) &&
+	return QCPP_SEQ (E (e)->classname, QS ("thrown_weapon")) && QCPP_SNE (E (e)->model, game::Str {}) &&
 	       (E (e)->weapon == WID_GRAPPLE) && (qc::VR_Grapple_TagOf (E (e)->weaponflags) == xTag);
 }
 
@@ -1081,7 +1081,7 @@ void VR_Grapple_Loosen (Ent h, game::Str xWhy)
 	if (E (h)->gh_state == qk::GS_BITTEN)
 	{
 		vel = glm::vec3 (0.0f, 0.0f, 0.0f);
-		if ((E (h)->enemy != G->world) && QCPP_SNE (E (E (h)->enemy)->model, G->string_null))
+		if ((E (h)->enemy != G->world) && QCPP_SNE (E (E (h)->enemy)->model, game::Str {}))
 		{
 			vel = E (E (h)->enemy)->velocity;
 		}
@@ -1338,7 +1338,7 @@ void VR_Grapple_Bite (Ent h, Ent t, glm::vec3 xAt)
 			bi::propvalue (t, QS ("mass"));
 			h.set (&qfields::gh_mass, qbi::max_ (0.0500000007f, F (OFS_RETURN)));
 			what = E (t)->classname.id ();
-			if (QCPP_SEQ (what, G->string_null))
+			if (QCPP_SEQ (what, game::Str {}))
 			{
 				// (ammo and health boxes have none)
 				what = E (t)->model.id ();
@@ -1533,7 +1533,7 @@ float VR_Grapple_FlightProps (Ent h)
 				m = bi::hitmodel_any (Ent (e), a, b, 0.5f);
 				if ((qc::VR_Grapple_Debug () >= 2.0f) && (m != -1.0f))
 				{
-					int ternary = QI (QCPP_SNE (E (e)->classname, G->string_null))
+					int ternary = QI (QCPP_SNE (E (e)->classname, game::Str {}))
 					                  ? E (e)->classname.id ()
 					                  : E (e)->model.id ();
 					int ternary_77514 = m == -2.0f ? QS ("none (its box)").id () : bi::sprintf (QS ("hit at %.2f"), m).id ();
@@ -1556,8 +1556,8 @@ float VR_Grapple_FlightProps (Ent h)
 					m = bi::hitmodel_any (Ent (e), a, b, 0.5f);
 					if (qc::VR_Grapple_Debug () >= 2.0f)
 					{
-						int ternary_77515 = QI (QCPP_SNE (E (e)->classname, G->string_null)) ? E (e)->classname.id ()
-						                                                                     : E (e)->model.id ();
+						int ternary_77515 = QI (QCPP_SNE (E (e)->classname, game::Str {})) ? E (e)->classname.id ()
+						                                                                   : E (e)->model.id ();
 						int ternary_77516 = m == -2.0f ? QS ("none (the box)").id ()
 						                               : (m == -1.0f ? QS ("missed").id ()
 						                                             : bi::sprintf (QS ("hit at %.2f"), m).id ());
@@ -1807,7 +1807,7 @@ float VR_Grapple_TargetGone (Ent h)
 	{
 		return 0.0f;
 	}
-	if (QCPP_SEQ (E (t)->model, G->string_null))
+	if (QCPP_SEQ (E (t)->model, game::Str {}))
 	{
 		// freed, or taken (a pickup's model goes)
 		return 1.0f;
@@ -2332,7 +2332,7 @@ void VR_Grapple_Tow (Ent self, Ent h, float xHand, glm::vec3 n)
 	if (qc::VR_Grapple_Debug () >= 2.0f && G->time >= E (h)->gh_log_at)
 	{
 		h.set (&qfields::gh_log_at, G->time + 0.25f);
-		if (QI (QCPP_SNE (E (E (h)->enemy)->classname, G->string_null)))
+		if (QI (QCPP_SNE (E (E (h)->enemy)->classname, game::Str {})))
 		{
 			ternary = E (E (h)->enemy)->classname.id ();
 		}
@@ -2453,7 +2453,7 @@ void VR_Grapple_ServiceProp (Ent h, float xHand, float xReeling)
 		}
 		qc::VR_Grapple_ReelFeel (self, h, xHand, 0.200000003f + (0.800000012f * load), moving);
 		bi::sprintf (QS ("%s (%.1f kg)"),
-		             QI (QCPP_SNE (E (t)->classname, G->string_null)) ? E (t)->classname.id () : E (t)->model.id (),
+		             QI (QCPP_SNE (E (t)->classname, game::Str {})) ? E (t)->classname.id () : E (t)->model.id (),
 		             E (h)->gh_mass);
 		qc::VR_Grapple_Log (h, xHand, d, closing, game::Str (QI (F (OFS_RETURN))));
 	}
@@ -3059,7 +3059,7 @@ float VR_Grapple_Trigger (Ent h, float xHand)
 	if (E (h)->gh_release_at != 0.0f)
 	{
 		float o = 1.0f - xHand;
-		float t4 = ((bi::clientpref (self, qvr::vr_weapon_grip_mode) != 1.0f) && (!G->vr_grip_sticky_test)) &&
+		float t4 = ((bi::clientpref (self, qvr::vr_weapon_grip_mode) != 1.0f)) &&
 		           !(((!(!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING))) *
 		              (xHand != qk::cVR_OffHand)) +
 		             ((!(!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) *

@@ -72,7 +72,7 @@ void cu_monster_spawnsetup_go (Ent self)
 	QCPP_FN (cu_monster_spawnsetup_go);
 	// just to tidy up after ourselves
 	self.set (&qfields::think, game::Fn (fnum::cu_SUB_Null));
-	if (QCPP_SEQ (self->targetname, G->cu_string_null))
+	if (QCPP_SEQ (self->targetname, game::Str {}))
 	{
 		qc::cu_dprint5 (QS ("\367\341\362\356\351\356\347\272 removed triggered-spawn "),
 		                self->classname,
@@ -394,17 +394,17 @@ float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float c
 			if (cu_wake != 0.0f)
 			{
 				Ent (cu_t).set (&qfields::target, self->target);
-				self.set (&qfields::target, G->cu_string_null);
+				self.set (&qfields::target, game::Str {});
 			}
 			if (cu_hurt != 0.0f)
 			{
 				Ent (cu_t).set (&qfields::cu_target2, self->cu_target2);
-				self.set (&qfields::cu_target2, G->cu_string_null);
+				self.set (&qfields::cu_target2, game::Str {});
 			}
 			if (cu_bloody != 0.0f)
 			{
 				Ent (cu_t).set (&qfields::cu_target3, self->cu_target3);
-				self.set (&qfields::cu_target3, G->cu_string_null);
+				self.set (&qfields::cu_target3, game::Str {});
 			}
 		}
 		if (cu_dead != 0.0f)
@@ -425,17 +425,17 @@ float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float c
 		if (cu_wake != 0.0f)
 		{
 			qc::cu_SUB_UseTargetsByField (fld::target);
-			self.set (&qfields::target, G->cu_string_null);
+			self.set (&qfields::target, game::Str {});
 		}
 		if (cu_hurt != 0.0f)
 		{
 			qc::cu_SUB_UseTargetsByField (fld::cu_target2);
-			self.set (&qfields::cu_target2, G->cu_string_null);
+			self.set (&qfields::cu_target2, game::Str {});
 		}
 		if (cu_bloody != 0.0f)
 		{
 			qc::cu_SUB_UseTargetsByField (fld::cu_target3);
-			self.set (&qfields::cu_target3, G->cu_string_null);
+			self.set (&qfields::cu_target3, game::Str {});
 		}
 		if (cu_dead != 0.0f)
 		{
@@ -510,7 +510,7 @@ void cu_monster_start (Ent self)
 		}
 	}
 	self.set (&qfields::nextthink, 1.14999998f);
-	if (QCPP_SEQ (self->cu_type, G->cu_string_null))
+	if (QCPP_SEQ (self->cu_type, game::Str {}))
 	{
 		self.set (&qfields::cu_type, self->classname);
 	}
@@ -769,7 +769,7 @@ void cu_nomonster_find (Ent self)
 	int cu_e;
 	self.set (&qfields::think, game::Fn (fnum::cu_nomonster_sleep));
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
-	if (QI (QCPP_SNE (self->target, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->target, game::Str {})))
 	{
 		cu_e = bi::find (G->world, fld::targetname, self->target).ofs ();
 		while (frame.turn () && cu_e)
@@ -781,7 +781,7 @@ void cu_nomonster_find (Ent self)
 			cu_e = bi::find (Ent (cu_e), fld::targetname, self->target).ofs ();
 		}
 	}
-	if (QI (QCPP_SNE (self->cu_target2, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->cu_target2, game::Str {})))
 	{
 		cu_e = bi::find (G->world, fld::targetname, self->cu_target2).ofs ();
 		while (frame.turn () && cu_e)
@@ -793,7 +793,7 @@ void cu_nomonster_find (Ent self)
 			cu_e = bi::find (Ent (cu_e), fld::targetname, self->cu_target2).ofs ();
 		}
 	}
-	if (QI (QCPP_SNE (self->cu_target3, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->cu_target3, game::Str {})))
 	{
 		cu_e = bi::find (G->world, fld::targetname, self->cu_target3).ofs ();
 		while (frame.turn () && cu_e)
@@ -805,7 +805,7 @@ void cu_nomonster_find (Ent self)
 			cu_e = bi::find (Ent (cu_e), fld::targetname, self->cu_target3).ofs ();
 		}
 	}
-	if (QI (QCPP_SNE (self->cu_target4, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->cu_target4, game::Str {})))
 	{
 		cu_e = bi::find (G->world, fld::targetname, self->cu_target4).ofs ();
 		while (frame.turn () && cu_e)
@@ -840,16 +840,16 @@ float cu_nomonster (Ent self)
 	{
 		return 0.0f;
 	}
-	if (QCPP_SEQ (self->target, G->cu_string_null) && QCPP_SEQ (self->cu_target2, G->cu_string_null) &&
-	    QCPP_SEQ (self->cu_target3, G->cu_string_null) && QCPP_SEQ (self->cu_target4, G->cu_string_null) &&
-	    QCPP_SEQ (self->killtarget, G->cu_string_null))
+	if (QCPP_SEQ (self->target, game::Str {}) && QCPP_SEQ (self->cu_target2, game::Str {}) &&
+	    QCPP_SEQ (self->cu_target3, game::Str {}) && QCPP_SEQ (self->cu_target4, game::Str {}) &&
+	    QCPP_SEQ (self->killtarget, game::Str {}))
 	{
 		bi::remove (self);
 		return 1.0f;
 	}
 	self.set (&qfields::health, 1.0f);
 	QSETF (self, fld::flags, 799944, self->flags + qk::FL_MONSTER);
-	if (QCPP_SNE (self->targetname, G->cu_string_null) && (float)((int)self->spawnflags & (int)qk::cu_SPAWN_TRIGGERED))
+	if (QCPP_SNE (self->targetname, game::Str {}) && (float)((int)self->spawnflags & (int)qk::cu_SPAWN_TRIGGERED))
 	{
 		self.set (&qfields::use, game::Fn (fnum::cu_nomonster_go));
 		return 1.0f;

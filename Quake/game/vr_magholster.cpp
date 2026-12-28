@@ -252,7 +252,7 @@ Ent VR_MagHolster_Prop (float uid)
 	while (frame.turn () && e)
 	{
 		int t1 = E (e)->weaponinst.ofs ();
-		if (QCPP_SNE (E (e)->model, G->string_null) && QF (t1) && (E (E (e)->weaponinst)->wi_uid == uid))
+		if (QCPP_SNE (E (e)->model, game::Str {}) && QF (t1) && (E (E (e)->weaponinst)->wi_uid == uid))
 		{
 			return Ent (e);
 		}

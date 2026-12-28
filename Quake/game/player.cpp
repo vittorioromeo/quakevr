@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/player.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -994,7 +995,7 @@ void PainSound (Ent self)
 	{
 		self.set (&qfields::axhitme, 0.0f);
 		// VR_SoundVaried(self, CHAN_VOICE, QVR_SOUND_AXHIT_VOICE, 1, ATTN_NORM); // (his grunt: the player's voice, vr_voice)
-		qc::VR_SoundVaried (self, qk::CHAN_VOICE, Str (G->QVR_SOUND_AXHIT_VOICE_), 1.0f, qk::ATTN_NORM);
+		qc::VR_SoundVaried (self, qk::CHAN_VOICE, QS (qk::QVR_SOUND_AXHIT_VOICE), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	float rs = qbi::rint ((qbi::random () * 5.0f) + 1.0f);

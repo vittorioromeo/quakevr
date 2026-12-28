@@ -31,7 +31,6 @@ constexpr int VR_TEST_LOUD_ = 617;
 constexpr int FALSE_ = 616;
 constexpr int return_ = 1;
 constexpr int ad_MONAI_ZOMBIEUPB = 618;
-constexpr int ad_IT_UPGRADE_AXE = 629;
 } // namespace g
 namespace fld
 {
@@ -375,7 +374,7 @@ void AD_ShadowAxeTestRun ()
 		if (I (l_locked_9074))
 		{
 			I (l_locked_9074) = QCPP_LOAD (I (l_inst), fld::wi_adup);
-			F (l_ternary) = (float)((int)F (l_locked_9074) & (int)F (g::ad_IT_UPGRADE_AXE));
+			F (l_ternary) = (float)((int)F (l_locked_9074) & (int)qk::ad_IT_UPGRADE_AXE);
 		}
 		else
 		{
@@ -400,14 +399,14 @@ void AD_ShadowAxeTestRun ()
 	I (g::parm1) = I (g::VR_TEST_LOUD_);
 	QCPP_CALL (641969, 2, game::entry<qc::AD_ShadowAxeGive>);
 	I (g::parm0) = I (l_p);
-	I (g::parm1) = I (g::ad_IT_UPGRADE_AXE);
+	I (g::parm1) = QI (qk::ad_IT_UPGRADE_AXE);
 	QCPP_CALL (641972, 2, game::entry<qc::VR_AD_HasUpgrade>);
 	I (l_carried) = I (l_return);
 	I (g::parm0) = I (l_p);
 	I (g::parm1) = I (g::FALSE_);
 	QCPP_CALL (641976, 2, game::entry<qc::AD_ShadowAxeGive>);
 	I (g::parm0) = I (l_p);
-	I (g::parm1) = I (g::ad_IT_UPGRADE_AXE);
+	I (g::parm1) = QI (qk::ad_IT_UPGRADE_AXE);
 	QCPP_CALL (641979, 2, game::entry<qc::VR_AD_HasUpgrade>);
 	I (l_notCarried) = I (l_return);
 	F (l_j) = 1.0f;

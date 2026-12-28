@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_hknight.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -580,18 +581,18 @@ void ad_monster_hell_knight ()
 	game::self ().set (&qfields::ad_gib3mdl, QS ("progs/gib_knfoot_r.mdl"));
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_HKN));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_HKN));
 	bi::precache_model (E (G->self)->ad_gib1mdl);
 	bi::precache_model (E (G->self)->ad_gib2mdl);
 	bi::precache_model (E (G->self)->ad_gib3mdl);
 	game::self ().set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	if (qbi::random () < 0.5f)
 	{
-		game::self ().set (&qfields::ad_gib2mdl, G->ad_string_null);
+		game::self ().set (&qfields::ad_gib2mdl, game::Str {});
 	}
 	if (qbi::random () < 0.5f)
 	{
-		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
+		game::self ().set (&qfields::ad_gib3mdl, game::Str {});
 	}
 	bi::precache_sound (QS ("hknight/attack1.wav"));
 	bi::precache_sound (QS ("hknight/hit.wav"));
@@ -612,8 +613,8 @@ void ad_monster_hell_knight ()
 		qc::ad_precache_stonegibs ();
 		// Stoney gibs!
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_STONE);
-		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
-		game::self ().set (&qfields::ad_gib2mdl, G->ad_string_null);
+		game::self ().set (&qfields::ad_gib3mdl, game::Str {});
+		game::self ().set (&qfields::ad_gib2mdl, game::Str {});
 	}
 	else
 	{
@@ -628,7 +629,7 @@ void ad_monster_hell_knight ()
 			qc::ad_precache_poisongibs ();
 			// Poisonous blood trails
 			game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-			bi::precache_model (Str (G->ad_MODEL_PROJ_HKNGRN));
+			bi::precache_model (QS (qk::ad_MODEL_PROJ_HKNGRN));
 		}
 	}
 	bi::precache_sound (E (G->self)->ad_sight_sound);
