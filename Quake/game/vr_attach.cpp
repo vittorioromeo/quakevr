@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_consts.h"
 #include "vr/vr_shared_world.hpp"
+#include "vr/vr_geom_closest.hpp"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/vr_ad.h"
@@ -389,7 +390,6 @@ void VR_Attach_Frame (Ent p)
 		return; // (mpwpnhands: a hand at another player's gun this frame)
 	float t4 = F (77551); // (read before written on a path: the VM's slot)
 	float ternary_77535, t3;
-	int ternary_77537;
 	float h = 0.0f;
 	while (frame.turn () && (h < 2.0f))
 	{
@@ -508,39 +508,20 @@ void VR_Attach_Frame (Ent p)
 			ternary_77535 = E (p)->vr_att_sec - t6;
 		}
 		p.set (&qfields::vr_att_sec, ternary_77535);
-		if (qbi::cvar_hget (G->cvarh_vr_attach_pull_button) != 0.0f)
+		// Pull once when the second button goes down. Either order works, including both in one frame.
+		const bool needButton = qbi::cvar_hget (G->cvarh_vr_attach_pull_button) != 0.0f;
+		const bool pull = grip && (needButton ? (sec && (!secWas || !was)) : !was);
+		if (pull && qc::VRIsHandEmpty (p, h) && qc::VR_Carry_Held (p, h) == G->world)
 		{
-			t6 = !secWas;
-			ternary_77537 = QI ((grip && sec) && t6);
-		}
-		else
-		{
-			ternary_77537 = QI (grip && (!was));
-		}
-		float pull = QF (ternary_77537);
-		if (pull != 0.0f)
-		{
-			F (OFS_RETURN) = qc::VR_Attach_Hand (p, g_);
-		}
-		t2 = (pull && F (OFS_RETURN)) && qc::VRIsHandEmpty (p, h);
-		if (QI (t2))
-		{
-			I (OFS_RETURN) = qc::VR_Carry_Held (p, h).ofs ();
-			t6 = I (OFS_RETURN) == G->world.ofs ();
-		}
-		t2 = t2 && t6;
-		if (QI (t2))
-		{
-			glm::vec3 v6 = (E (p)->handpos * float (h != qk::cVR_OffHand)) +
-			               (E (p)->offhandpos * float (h == qk::cVR_OffHand));
-			float t90 = qc::VR_Attach_Hand (p, g_);
-			F (OFS_RETURN) = qbi::vlen (v6 - qc::VR_Attach_HandPoint (p, g_, t90, 1.0f));
-			t7 = F (OFS_RETURN);
-			t7 = t7 <= qbi::cvar_hget (G->cvarh_vr_attach_pull_radius);
-		}
-		if (t2 && t7)
-		{
-			qc::VR_Attach_TakeOff (p, h, 0.0f);
+			// A hand on the tip can be well outside the mount's radius. Use the same blade as the client.
+			if (const float blade = qc::VR_Attach_Hand (p, g_))
+			{
+				const glm::vec3 hand = h == qk::cVR_OffHand ? E (p)->offhandpos : E (p)->handpos;
+				const glm::vec3 mount = qc::VR_Attach_HandPoint (p, g_, blade, 1.0f);
+				const glm::vec3 tip = qc::VR_Attach_HandPoint (p, g_, blade, 2.0f);
+				if (qvr::geom::segmentDistance (hand, mount, tip) <= qbi::cvar_hget (G->cvarh_vr_attach_pull_radius))
+					qc::VR_Attach_TakeOff (p, h, qk::cVR_OffHand);
+			}
 		}
 		h = h + 1.0f;
 	}

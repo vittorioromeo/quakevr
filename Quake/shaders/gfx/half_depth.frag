@@ -19,7 +19,8 @@ QVR_VIEW_IMAGE(QVR_VI_DISTANCES) sampler2DArray Distances; // half the size: the
 layout(location = 0) out vec4 result;
 void main()
 {
-    vec2 t = QVR_FRAGCOORD.xy * 0.5 - 0.5; // in the half texels' centres
+    vec2 pixel = QVR_FRAGCOORD.xy;
+    vec2 t = pixel * 0.5 - 0.5; // in the half texels' centres
     ivec2 b = ivec2(floor(t));
     vec2 f = t - vec2(b);
     ivec2 last = ivec2(HalfLast);
@@ -28,7 +29,7 @@ void main()
     vec4 c0 = texelFetch(Half, ivec3(q0, QVR_VIEW), 0), c1 = texelFetch(Half, ivec3(q1, QVR_VIEW), 0), c2 = texelFetch(Half, ivec3(q2, QVR_VIEW), 0), c3 = texelFetch(Half, ivec3(q3, QVR_VIEW), 0);
     if(c0 + c1 + c2 + c3 == vec4(0.0))
         discard; // (no particles here: the depth not read)
-    float z = texelFetch(Depth, ivec3(ivec2(QVR_FRAGCOORD.xy), QVR_VIEW), 0).r;
+    float z = texelFetch(Depth, ivec3(ivec2(pixel), QVR_VIEW), 0).r;
     float d = Proj.y / ((Proj.z > 0.5 ? z : z * 2.0 - 1.0) - Proj.x);
     vec4 e = abs(vec4(texelFetch(Distances, ivec3(q0, QVR_VIEW), 0).r, texelFetch(Distances, ivec3(q1, QVR_VIEW), 0).r, texelFetch(Distances, ivec3(q2, QVR_VIEW), 0).r,
                       texelFetch(Distances, ivec3(q3, QVR_VIEW), 0).r) - d);

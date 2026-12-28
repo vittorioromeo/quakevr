@@ -2217,7 +2217,7 @@ static void LongList (const char *recorded)
 	{
 		int		 all, left;
 		double	 start, seconds;
-		uint32_t saves;
+		uint32_t saves, unchanged;
 		fclose (Sys_fopen (path, "wb"));
 		qvk_wait_idle ();
 		vk_pipelines_close ();
@@ -2241,9 +2241,11 @@ static void LongList (const char *recorded)
 						round ? "that ends the warm list" : "that isn't in the list", (Sys_DoubleTime () - start) * 1000, left, all);
 		vk_check (all < 32 || left > all / 3, "a pipeline needed now was made behind %d others", all - left);
 		vk_check (WaitForThem (), "a long warm list isn't done after a minute");
-		saves = vk_pipelines_saves (&seconds);
-		vk_check (saves > 1, "the pipelines' file was written %u times while %d were made", saves, all);
-		Con_SafePrintf ("draws: %d pipelines in %.0f ms; their file was written %u times, %.0f ms in all\n", all, (Sys_DoubleTime () - start) * 1000, saves, seconds * 1000);
+		// Require a real write and repeated checks during warmup. A fixed-size cache needs only the first write.
+		saves = vk_pipelines_saves (&seconds, &unchanged);
+		vk_check (saves > 0 && saves + unchanged > 1, "%u writes and %u unchanged cache checks for %d pipelines", saves, unchanged, all);
+		Con_SafePrintf ("draws: %d pipelines in %.0f ms, %u cache writes in %.0f ms, %u checks at the same size\n",
+		                all, (Sys_DoubleTime () - start) * 1000, saves, seconds * 1000, unchanged);
 	}
 	vk_pipelines_patient (true);
 	free (text);

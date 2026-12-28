@@ -18,6 +18,9 @@
 #include "gview/vr_attach_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "common.h"
+#include "cmd.h"
+#include "cvar.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -149,7 +152,7 @@ constexpr game::StrImm grabmain_nl_vr_mock_hand_aim {60102}; // "+grabmain\nvr_m
 constexpr game::StrImm graboff_nl {59093}; // "+graboff\n"
 constexpr game::StrImm graboff_nl_2 {59096}; // "-graboff\n"
 constexpr game::StrImm graboff_nl_vr_mock_hand_aim {60069}; // "-graboff\nvr_mock_hand_aim off off\n"
-constexpr game::StrImm gripping_at_the_mount_its_b {60074}; // "gripping at the mount, its B/Y pulls it off into that han..."
+constexpr game::StrImm grip_and_secondary_at_mount {60074}; // "grip and B/Y at the mount pull it off into that hand..."
 constexpr game::StrImm hand {57368}; // "hand"
 constexpr game::StrImm held_at_the_mount_just_after {60076}; // "held at the mount just after the pull, it doesn't snap st..."
 constexpr game::StrImm holstered_the_same_record_the_bayonet {60078}; // "holstered: the same record, the bayonet on it (attach %g)"
@@ -215,7 +218,7 @@ constexpr game::StrImm the_attach_key_takes_it_off {60138}; // "the Attach key t
 constexpr game::StrImm the_attach_key_takes_the_main {60150}; // "the Attach key takes the main hand's dagger off into the ..."
 constexpr game::StrImm the_attachment_never_snapped_on_1f {60067}; // "the attachment never snapped on (%.1f units off the mount)"
 constexpr game::StrImm the_broken_record_made_a_record {60148}; // "the broken record made a record at the load (%s #%g, clip..."
-constexpr game::StrImm the_empty_hand_s_grip_at {60071}; // "the empty hand's grip at the mount alone leaves the bayon..."
+constexpr game::StrImm one_button_at_mount {60071}; // "one button alone at the mount leaves the attachment on..."
 constexpr game::StrImm the_entity_it_was_keeps_none {60149}; // "... the entity it was keeps none of it (attachment %g; %g..."
 constexpr game::StrImm the_gun {60177}; // "the gun"
 constexpr game::StrImm the_holstered_nailgun {60145}; // "the holstered nailgun"
@@ -260,7 +263,6 @@ constexpr game::StrImm vr_mock_button_main_secondary_1 {60096}; // "vr_mock_butt
 constexpr game::StrImm vr_mock_button_main_trigger_g {60014}; // "vr_mock_button main trigger %g\n"
 constexpr game::StrImm vr_mock_button_off_secondary_0 {60051}; // "vr_mock_button off secondary 0\nvr_mock_hand_to_absolute 0\n"
 constexpr game::StrImm vr_mock_button_off_secondary_0_2 {60073}; // "vr_mock_button off secondary 0\n"
-constexpr game::StrImm vr_mock_button_off_secondary_1 {60072}; // "vr_mock_button off secondary 1\n"
 constexpr game::StrImm vr_mock_hand_aim_off_v {60053}; // "vr_mock_hand_aim off %v\nvr_mock_hand_to off by %v\n"
 constexpr game::StrImm vr_mock_hand_off_0_15 {60101}; // "vr_mock_hand off -0.15 1.2 -0.45 70 0 0\n"
 constexpr game::StrImm vr_mock_hand_to_absolute_1 {59510}; // "vr_mock_hand_to_absolute 1\n"
@@ -465,6 +467,7 @@ void VR_AT_Finish ()
 	if (!QI (G->vr_at_flat))
 	{
 		bi::localcmd (qstr::vr_mock_button_off_secondary_0);
+		Cbuf_AddText ("vr_mock_button off grip 0\n");
 	}
 	bi::cvar_set (qstr::vr_attach_probe, qstr::n0);
 	qc::VR_PE_Finish ();
@@ -830,17 +833,28 @@ void VR_AT_Frame ()
 		qc::VR_AT_To (99.0f);
 		return;
 	}
+	// Extra pull probes for test 79. 1 reaches for the tip with the left hand, 2 pulls with the right.
+	const float probe = qbi::cvar_hget (G->cvarh_scratch1);
+	const bool right = probe == 2.0f && G->vr_at_kind != qk::VR_ATT_DAGGER;
 	if ((G->vr_at_s == 3.0f) && (u > 0.200000003f))
 	{
 		qc::VR_AT_TipCheck (game::self (), qstr::the_shotgun_in_the_hand);
-		bi::localcmd (qstr::graboff_nl_vr_mock_hand_aim);
+		if (right)
+		{
+			qc::VRSwitchWeaponHands (Ent (p), h);
+			Cbuf_AddText ("-grabmain\nvr_mock_hand_aim off off\nvr_mock_hand off -0.15 1.2 -0.45 70 0 0\n");
+		}
+		else
+			bi::localcmd (qstr::graboff_nl_vr_mock_hand_aim);
 		qc::VR_AT_To (4.0f);
 		return;
 	}
 	if ((G->vr_at_s == 4.0f) && (u > 0.100000001f))
 	{
-		QSETV (OFS_RETURN, qc::VR_Attach_HandPoint (Ent (p), h, G->vr_at_kind, 1.0f));
-		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_to_off_v, QV (OFS_RETURN)));
+		// Also try the blade's tip, beyond the default pull radius from the mount.
+		const float point = probe == 1.0f ? 2.0f : 1.0f;
+		const glm::vec3 at = qc::VR_Attach_HandPoint (Ent (p), right ? qk::cVR_OffHand : h, G->vr_at_kind, point);
+		bi::localcmd (bi::sprintf (right ? qstr::vr_mock_hand_to_main_v : qstr::vr_mock_hand_to_off_v, at));
 		qc::VR_AT_To (5.0f);
 		return;
 	}
@@ -848,31 +862,47 @@ void VR_AT_Frame ()
 	{
 		bi::bprint (qstr::attach_the_pull_begins_nl);
 		G->vr_at_count = G->vr_att_detached;
-		bi::localcmd (qstr::graboff_nl);
-		qc::VR_AT_To (60.0f);
+		// Send the grip through the controller dispatcher. A typed +graboff bypasses recording shortcuts.
+		const bool needButton = Cvar_VariableValue ("vr_attach_pull_button") != 0.0f;
+		const bool buttonFirst = needButton && G->vr_at_kind == qk::VR_ATT_DAGGER;
+		Cbuf_AddText (right         ? "vr_mock_button main grip 1\n"
+		              : buttonFirst ? "vr_mock_button off secondary 1\n"
+		                            : "vr_mock_button off grip 1\n");
+		qc::VR_AT_To (needButton ? 60.0f : 6.0f);
 		return;
 	}
 	if ((G->vr_at_s == 60.0f) && ((G->vr_att_detached > G->vr_at_count) || (u > 0.300000012f)))
 	{
 		t0 = (E (G->vr_at_rec)->wi_attach == G->vr_at_kind) && (G->vr_att_detached == G->vr_at_count);
-		bi::sprintf (qstr::the_empty_hand_s_grip_at, E (G->vr_at_rec)->wi_attach);
+		bi::sprintf (qstr::one_button_at_mount, E (G->vr_at_rec)->wi_attach);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		bi::localcmd (qstr::vr_mock_button_off_secondary_1);
+		Cbuf_AddText (right                                ? "vr_mock_button main secondary 1\n"
+		              : G->vr_at_kind == qk::VR_ATT_DAGGER ? "vr_mock_button off grip 1\n"
+		                                                   : "vr_mock_button off secondary 1\n");
 		qc::VR_AT_To (6.0f);
 		return;
 	}
 	if ((G->vr_at_s == 6.0f) && ((G->vr_att_detached > G->vr_at_count) || (u > 0.5f)))
 	{
-		bi::localcmd (qstr::vr_mock_button_off_secondary_0_2);
-		int c = qc::VR_Carry_Held (Ent (p), qk::cVR_OffHand).ofs ();
-		t0 = E (G->vr_at_rec)->wi_attach == 0.0f && qc::VR_AT_OffHolds (Ent (p));
-		// c != world ? c.classname : "nothing", VRGetEntWeapon(p, cVR_OffHand)));
-		bi::sprintf (qstr::gripping_at_the_mount_its_b,
-		             E (G->vr_at_rec)->wi_attach,
-		             c != G->world.ofs () ? E (c)->classname.id () : qstr::nothing.id (),
-		             (E (p)->weapon * 0.0f) + E (p)->weapon2);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		qc::VR_AT_To (7.0f);
+		const Ent held = qc::VR_Carry_Held (Ent (p), right ? h : qk::cVR_OffHand);
+		const bool pulled = right ? held != G->world && QCPP_SEQ (E (held)->classname, qstr::vr_bayonet)
+		                          : qc::VR_AT_OffHolds (Ent (p)) != 0.0f;
+		const bool ok = pulled && E (G->vr_at_rec)->wi_attach == 0.0f && G->vr_att_detached == G->vr_at_count + 1.0f;
+		if (Cvar_VariableValue ("vr_attach_pull_button") == 0.0f)
+			qc::VR_Test_Check (ok, Str::engine ("grip alone pulls the blade into the empty hand"));
+		else
+		{
+			bi::sprintf (qstr::grip_and_secondary_at_mount,
+			             E (G->vr_at_rec)->wi_attach,
+			             held == G->world ? qstr::nothing.id () : E (held)->classname.id (),
+			             right ? E (p)->weapon : E (p)->weapon2);
+			qc::VR_Test_Check (ok, Str (QI (F (OFS_RETURN))));
+		}
+		if (right)
+			Cbuf_AddText ("vr_mock_button main secondary 0\nvr_mock_button main grip 0\n");
+		else
+			bi::localcmd (qstr::vr_mock_button_off_secondary_0_2);
+		qc::VR_AT_To (right ? 99.0f : 7.0f);
 		return;
 	}
 	if ((G->vr_at_s == 7.0f) && (u > 0.300000012f))
@@ -1050,9 +1080,11 @@ void VR_AT_Frame ()
 			bi::remove (G->vr_et_m);
 			G->vr_et_m = G->world;
 		}
-		G->vr_at_wid = WID_SHOTGUN;
-		// (the stabs one-handed: the off hand resting by the gun takes no two-handed grip on it)
-		bi::localcmd (qstr::graboff_nl_2);
+		// vr_at_wid = WID_SHOTGUN;
+		G->vr_at_wid = 4.0f;
+		// Stab one-handed once the support grip opens.
+		Cbuf_AddText ("vr_mock_button off grip 0\n");
+		// VR_ET_To(0);
 		qc::VR_ET_To (0.0f);
 		// (the dagger's mount: its tip reaches less far than the bayonet's; the grunt stands nearer for the stabs)
 		if (G->vr_at_kind == qk::VR_ATT_DAGGER)

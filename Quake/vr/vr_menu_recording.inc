@@ -80,8 +80,8 @@
         cycle("Mark Chord",
               "vr_takes_chord",
               {{0.f, "Off"}, {1.f, "Left Grip + X (In) / Y (Out)"}, {2.f, "Right Grip + A (In) / B (Out)"}})
-            .help("vr_takes_chord: during a take, an in or out mark by controller: hold the grip, then press the lower (In) or "
-                  "upper (Out) button of that hand. Those presses don't reach the game. Only while a take runs."),
+            .help("During a take, hold the grip and press the lower button for In or the upper button for Out on "
+                  "that hand. Removing a blade with Grip + B/Y takes priority over an Out mark."),
         toggle("Recording Light and Prompt", "vr_takes_light")
             .help("vr_takes_light: a small red light while a take runs, and the rating prompt after it. In the headset only "
                   "(never the mirror or spectator camera, so OBS doesn't record it); flat: a corner line, only with "

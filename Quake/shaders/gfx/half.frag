@@ -10,7 +10,8 @@ QVR_BLOCK
 layout(location = 0) out vec4 result;
 void main()
 {
-    result = texture(Half, vec3(clamp(QVR_FRAGCOORD.xy * Scale, Drawn.xy, Drawn.zw), QVR_VIEW));
+    vec2 uv = clamp(QVR_FRAGCOORD.xy * Scale, Drawn.xy, Drawn.zw);
+    result = texture(Half, vec3(uv, QVR_VIEW));
     if(result == vec4(0.0))
         discard;
 }

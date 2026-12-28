@@ -28,6 +28,24 @@ START="map vrtesthall; god; notarget; developer 1; wait5; setpos 0 200 25 0 90 0
 FILTER="^attach|2h grip: .* took|rror|^flathud: right hand|^held_report: off"
 vr=$(bash $KIT/run.sh $AGENT -Timeout 300 -Script "vr_debug_2h_grip 1; $START; vr_embed_test 79" -QuitOn "^attach: [0-9]+ passed" -Filter "$FILTER")
 echo "$vr"
+
+# Press real controller buttons while OBS is mocked. Away from the blade each chord must mark once.
+# At the blade, the exact same Grip + Y/B must deliver the bayonet without adding an Out mark.
+pull_during_take() {
+    local hand=$1 mode=$2 reach=$3 recording marks log
+    recording="vr_obs_mock 1; vr_obs 1; vr_takes 1; vr_takes_replay 0; vr_takes_chord $mode; vr_take_scene blade; wait5; vr_take; wait30"
+    marks="vr_mock_button $hand grip 1; wait5; vr_mock_button $hand primary 1; wait5; vr_mock_button $hand primary 0; wait5"
+    marks="$marks; vr_mock_button $hand secondary 1; wait5; vr_mock_button $hand secondary 0; wait5; vr_mock_button $hand grip 0; wait5"
+    log=$(bash "$KIT/run.sh" "$AGENT" -Timeout 120 -Script "$START; $recording; $marks; scratch1 $mode; vr_embed_test 79" \
+        -QuitOn "^attach: the pull ends|^attach: [0-9]+ passed" -Filter "^attach:|^takes:|Host_Error")
+    echo "$log"
+    check $([ "$(grep -c '^takes: In ' <<<"$log")" = 1 ] && [ "$(grep -c '^takes: Out ' <<<"$log")" = 1 ] && echo 1 || echo 0) \
+        "$hand hand marks In and Out once, away from the blade"
+    check $(grep -q "^attach: PASS grip and B/Y.*carried vr_bayonet" <<<"$log" && ! grep -q '^attach: FAIL' <<<"$log" && echo 1 || echo 0) \
+        "$hand hand pulls at the $reach while recording"
+}
+pull_during_take off 1 tip
+pull_during_take main 2 mount
 flat=$(bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -loopbackonly" -Timeout 300 -Script "$START; vr_embed_test 80" \
     -QuitOn "^attachflat: [0-9]+ passed" -Filter "$FILTER")
 echo "$flat"

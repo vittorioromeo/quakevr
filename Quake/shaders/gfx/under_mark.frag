@@ -7,6 +7,7 @@ QVR_BLOCK
 #define Under QVR_ARRAY(Under_)
 void main()
 {
-    if(texelFetch(Under, ivec3(ivec2(QVR_FRAGCOORD.xy), QVR_VIEW), 0).a < Opaque)
+    ivec2 pixel = ivec2(QVR_FRAGCOORD.xy);
+    if(texelFetch(Under, ivec3(pixel, QVR_VIEW), 0).a < Opaque)
         discard;
 }
