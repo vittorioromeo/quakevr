@@ -1282,12 +1282,11 @@ int checkSeatState(const Ctx& ctx, const Args& args, Out& out)
         return 1;
     }
     const bool tighten = has(args, za::StringView{"--tighten"});
-    // Include gameplay implementations. Generated gview headers describe the VM layout.
+    // Include gameplay implementations.
     za::Vector<fs::path> files = treeFiles(ctx.tree / "Quake" / "vr");
     const auto           game  = ctx.tree / "Quake" / "game";
     for (auto& p : treeFiles(game))
-        if (!startsWith(relPosix(p, game), "gview/"))
-            files.pushBack(ZA_MOVE(p));
+        files.pushBack(ZA_MOVE(p));
     constexpr za::Array<za::StringView, 4> vendored = {"lodepng.c", "miniz.c", "strlcat.c", "strlcpy.c"};
     for (auto& p : listFiles(ctx.tree / "Quake", {".c", ".h", ".cpp"}, false))
     {

@@ -70,9 +70,8 @@ int checkGameBi(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/game_bi.py", Args{"--check"}, out);
 }
 
-// game_gview: each game file's view of the globals (Quake/game/gview/<file>.h: the qglobals members it names, at their
-// offsets; BUILD_SPEED.md "globsplit") is what Misc/quakevr/game_gview.py writes now (a global named in a file without
-// rerunning it fails that file's compile anyway; this also catches a view left with globals the file no longer names).
+// game_gview: every game file that names globals includes its view of them (gview/<file>.h, made by the build;
+// BUILD_SPEED.md "globsplit"), and game_gview_check.cpp is what Misc/quakevr/game_gview.py writes now.
 int checkGameGview(const Ctx& ctx, const Args& args, Out& out)
 {
     (void)args;

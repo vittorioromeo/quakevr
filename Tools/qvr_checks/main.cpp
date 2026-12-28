@@ -55,7 +55,7 @@ constexpr Check checks[] = {
     {"game_fnum", checkGameFnum, "each rewritten game file's fnum constants match their game_table.cpp lines (name and index)"},
     {"game_types", checkGameTypes, "game_fields.h/game_globals.h type strings, entities and functions as the tables do (Misc/quakevr/game_types.py --check; Python)"},
     {"game_bi", checkGameBi, "Quake/game/game_bi.h (the builtins' typed wrappers) is what Misc/quakevr/game_bi.py --gen writes from game_bi.txt (Python)"},
-    {"game_gview", checkGameGview, "Quake/game/gview/ (each game file's view of qglobals: the globals it names) and game_gview_check.cpp match the files (Misc/quakevr/game_gview.py --check; Python)"},
+    {"game_gview", checkGameGview, "every game file that names globals includes its view (gview/<file>.h, made by the build) and game_gview_check.cpp is current (Misc/quakevr/game_gview.py --check; Python)"},
     {"weapon_state", checkWeaponState, "a weapon's state is its record's, never decided by a per-hand copy (Misc/quakevr/weapon_state_check.py; Python; docs/vr-port/WEAPON_STATE.md)"},
     {"pose_table", checkPoseTable, "Quake/vr/vr_agpose.cpp shipped[]: one row per pose key code, one line per row, clang-format off (Misc/quakevr/pose_defaults.py --check; Python)"},
     {"pose_golden", checkPoseGolden, "Quake/vr/vr_agpose.cpp: the shipped pose keys and IK stretch in effect (a code's first row, as agpose's lookup) match its `// pose_golden` line (Misc/quakevr/pose_defaults.py --check-golden; Python)"},

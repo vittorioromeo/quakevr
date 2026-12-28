@@ -157,6 +157,30 @@ set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/vr_qccpp.cpp" PROPERTIES 
 get_filename_component(QVR_GAME_DIR "${CMAKE_CURRENT_LIST_DIR}/../game" ABSOLUTE)
 file(GLOB_RECURSE QVR_GAME_SRC CONFIGURE_DEPENDS "${QVR_GAME_DIR}/*.cpp")
 target_include_directories(ironwail PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../game")
+# Each game file's view of the globals (gview/<file>.h: the ones it names; docs/vr-port/BUILD_SPEED.md, "globsplit"), made
+# by Misc/quakevr/game_gview.py before the game compiles. All are outputs of the step: a view rewritten during a build
+# rebuilds its file in that build, one whose text stays rebuilds nothing.
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(QVR_GAME_VIEWS "${CMAKE_BINARY_DIR}/gameviews")
+set(QVR_GV_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/game_gview.py")
+set(QVR_GV_OUT "")
+foreach(f ${QVR_GAME_SRC})
+	file(RELATIVE_PATH r "${QVR_GAME_DIR}" "${f}")
+	if (NOT r MATCHES "^game_(defs|gview_check)[.]cpp$")
+		string(REGEX REPLACE "[.]cpp$" ".h" r "${r}")
+		list(APPEND QVR_GV_OUT "${QVR_GAME_VIEWS}/gview/${r}")
+	endif()
+endforeach()
+add_custom_command(OUTPUT "${QVR_GAME_VIEWS}/views.stamp"
+	COMMAND "${Python3_EXECUTABLE}" "${QVR_GV_SCRIPT}" --out "${QVR_GAME_VIEWS}"
+	COMMAND "${CMAKE_COMMAND}" -E touch "${QVR_GAME_VIEWS}/views.stamp"
+	DEPENDS ${QVR_GAME_SRC} "${QVR_GAME_DIR}/game_globals.h" "${QVR_GV_SCRIPT}"
+	BYPRODUCTS ${QVR_GV_OUT}
+	COMMENT "Quake VR game views of the globals"
+	VERBATIM)
+add_custom_target(qvr_game_views DEPENDS "${QVR_GAME_VIEWS}/views.stamp")
+add_dependencies(ironwail qvr_game_views)
+target_include_directories(ironwail PRIVATE "${QVR_GAME_VIEWS}")
 # Unity groups (Windows: on, 8 files a group; QVR_GAME_UNITY=0: one file a compile, the
 # default elsewhere; docs/vr-port/BUILD_SPEED.md, "Unity groups for the game code"): Misc/quakevr/game_unity.py joins the
 # game files into ${CMAKE_BINARY_DIR}/gameunity/gu_<a member>.cpp (it is given the files relative to the
@@ -303,7 +327,7 @@ function(qvr_add_objects bucket side lang)
 		# quakedef.h includes both sides, so only the mixed host may use its PCH.
 		set_target_properties(${bucket} PROPERTIES C_STANDARD 17 C_STANDARD_REQUIRED ON)
 	endif()
-	add_dependencies(${bucket} qvr_buildinfo)
+	add_dependencies(${bucket} qvr_buildinfo qvr_game_views)
 	target_sources(ironwail PRIVATE $<TARGET_OBJECTS:${bucket}>)
 endfunction()
 if (QVR_DEDICATED)

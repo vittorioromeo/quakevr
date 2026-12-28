@@ -89,7 +89,7 @@ def check_ownership(prefs):
     tunables = set(re.findall(r"^QVR_TUNABLE\((\w+),", (vr / "vr_tunables.inc").read_text(encoding="utf-8"), re.M))
     for name in sorted((sent ^ prefs) - tunables):
         issues.append(f"{name}: wire table and QVR_PREF disagree")
-    for path in [game / "game_globals.h", *sorted((game / "gview").glob("*.h"))]:
+    for path in [game / "game_globals.h"]:  # (the files' views are made from it)
         for kind, name in re.findall(r"\b(float|game::PrefHandle)\s+cvarh_(\w+);", path.read_text(encoding="utf-8")):
             if (kind == "game::PrefHandle") != (name in sent):
                 issues.append(f"{path.name}: cvarh_{name} needs the VM type matching its preference status")

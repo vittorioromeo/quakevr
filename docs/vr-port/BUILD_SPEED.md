@@ -204,10 +204,11 @@ the results bit-exact against upstream.
 
 ### globsplit
 
-The game's globals are one struct of over 35,000 members, too slow to parse in every file. Each game file includes a
-generated view instead (`Quake/game/gview/<file>.h`): the globals it names, at their real offsets and types, so
-`G->name` reads the same. A file that names a new global needs `py -3 Misc/quakevr/game_gview.py`; `qvr_checks
-game_gview` finds a stale view.
+The game's globals are one struct of thousands of members, too slow to parse in every file. Each game file includes a
+view instead (`gview/<file>.h`): the globals it names, at their real offsets and types, so `G->name` reads the same.
+The build makes the views (`<build>/gameviews`, by `Misc/quakevr/game_gview.py`) before the game compiles, so a file may
+name another global without a further step. A build needs Python for it, on every platform. `Quake/game/gview` must not
+exist: a merge that brings it back (an older branch) stops the build; delete the folder.
 
 ## The heaviest TUs' backend
 

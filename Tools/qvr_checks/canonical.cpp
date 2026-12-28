@@ -872,9 +872,8 @@ Found scan(const Ctx& ctx, const za::Vector<Family>& fams)
         za::Vector<za::String> game;
         for (auto& p : globPosix(ctx, "Quake/game", {".cpp", ".h"}, true))
         {
-            if (p.find("/decls/") == npos && p.find("/gview/") == npos && !endsWith(p, "/game_defs.cpp") &&
-                !endsWith(p, "/game_table.cpp") && !endsWith(p, "/game_globals.h") && !endsWith(p, "/game_fields.h") &&
-                !endsWith(p, "/game_bi.h"))
+            if (p.find("/decls/") == npos && !endsWith(p, "/game_defs.cpp") && !endsWith(p, "/game_table.cpp") &&
+                !endsWith(p, "/game_globals.h") && !endsWith(p, "/game_fields.h") && !endsWith(p, "/game_bi.h"))
             {
                 game.pushBack(ZA_MOVE(p));
             }

@@ -20,7 +20,7 @@ TESTING.md, ARCHITECTURE.md ("The job system", "Channels between the engine and 
 |---|---|---|
 | a `.qc` file | `Quake/game/<same path>.cpp`; its functions in `namespace qc`; `#include "game_rt.h"`, its `decls/<group>.h`, `gview/<path>.h` (its view of the globals), `game_fields.h` | one translation unit per file; no `progs.src`, no include order |
 | `entity` (`self`, `other`, `world`) | an `int` (the edict's byte offset: `PROG_TO_EDICT`); `G->self`, `G->other`; world is 0 | `!ent` is "is world". A free-and-reused edict keeps its slot: keep `.freetime` checks |
-| a global (`float x;`) | a member of `qglobals` (game_globals.h), read `G->x` through the file's view (`gview/<path>.h`: the globals it names, `python Misc/quakevr/game_gview.py` after naming a new one); its definition in game_defs.cpp | saved by name only with `QSAVE` (section 3) |
+| a global (`float x;`) | a member of `qglobals` (game_globals.h), read `G->x` through the file's view (`gview/<path>.h`: the globals it names; the build makes it); its definition in game_defs.cpp | saved by name only with `QSAVE` (section 3) |
 | a field (`.float hp;`) | a member of `qfields` (game_fields.h), read `E(e)->hp`, written `QSETF(e, fld::hp, stmt, v)` / `QSETI` / `QSETV3` | the stores tell the world check and the edict index; never write `E(e)->x = ...` for a field the index watches (see 6) |
 | `vector` | `glm::vec3` (a field's `.x/.y/.z` are three floats) | `v * v` was a dot product: `glm::dot`, summed `(a0*b0 + a1*b1) + a2*b2` |
 | `string` | an `int` string offset; `QSTR(ofs, "text")`, or `PR_SetEngineString("text")` for a new static one; `PR_GetString` to read | strings compare by contents; tempstrings (`ftos`, `vtos`, `strcat`) rotate: copy before the next one is made |
@@ -74,8 +74,7 @@ The engine looks names up in tables: a map's key, a save, a spawn. Each new name
 A member at the **end** of `qglobals` (game_globals.h: earlier offsets are fixed because the converted code reads some by
 number), its row in game_defs.cpp `globaldefs` (`{"name", QG(name), ev_float | QSAVE}`; `QSAVE` = saves keep it, by
 name), an initial value in `initfloats` / `initints` / `initstrings` if it has one. A global only C++ reads needs
-neither (use a file-scope variable). Then `python Misc/quakevr/game_gview.py`: the files that name it get it in their
-view (`gview/<path>.h`; qvr_checks' game_gview fails while a view is stale).
+neither (use a file-scope variable). The files that name it get it in their view (`gview/<path>.h`) at the next build.
 
 ### 3.2 A field
 A member at the end of `qfields` (game_fields.h) and a row at the end of game_table.cpp `qcpp_fields`
@@ -282,7 +281,8 @@ mechanical form (`QCPP_ENTERF`, `QSETF (e, fld::x, ...)`, `QBUILTIN (qb::x, ...)
 1. **Names into the current tables, appended:** each new field, global and function the generated table lists becomes
    a member at the end of `qfields` / `qglobals` and a row at the end of `qcpp_fields` / `globaldefs` /
    `qcpp_functions` (3.1-3.3; append only, never renumber; prefixed names). Then `python Misc/quakevr/game_types.py`
-   (the new members typed Str / Ent / Fn from their rows) and `python Misc/quakevr/game_gview.py` (each file's view).
+   (the new members typed Str / Ent / Fn from their rows).
+   `python Misc/quakevr/game_gview.py` gives new files their view.
 2. **The file-local numbers:** the generated `namespace fnum` constants become the functions' current game_table.cpp
    indices (`qvr_checks game_fnum` names a wrong one); `qb::` constants the builtins' current numbers (game_bi.txt
    lists them); `fld::` and `g::` constants stop mattering once 10.3's passes have turned them into members by name

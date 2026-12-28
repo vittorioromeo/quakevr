@@ -28,7 +28,7 @@ qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, defaul
                                  docs/vr-port/CODE_STYLE.md "Formatting and clang-tidy")
   tidy [--all|--fix|files]       clang-tidy over the changed first-party files, no finding past clang_tidy_baseline.txt
                                  (clang_checks.py, Python; not in `all`: seconds a file)
-  game_gview                     Quake/game/gview/ (each game file's view of qglobals) as game_gview.py writes it (--check, Python)
+  game_gview                     every game file that names globals includes its view (gview/<file>.h, made by the build; game_gview.py --check, Python)
   game_names [--list]            the game functions the engine looks up by name are in game_table.cpp (Misc/quakevr/game_names.py, Python)
   game_unity                     the game unity groups average 4+ files at QVR_GAME_UNITY=8 (game_unity.py --check, Python)
   cvar_areas                     Quake/vr/cvars/ matches vr_cvars.inc (Misc/quakevr/includes/gen_cvar_areas.py --check, Python)

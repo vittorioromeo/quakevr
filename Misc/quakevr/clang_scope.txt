@@ -19,7 +19,6 @@
 # it; its baseline is the VR module's). Its generated views, declarations and tables stay out.
 + Quake/game/**
 -tidy Quake/game/**
-- Quake/game/gview/**
 - Quake/game/decls/**
 - Quake/game/game_bi.h
 - Quake/game/game_consts.h

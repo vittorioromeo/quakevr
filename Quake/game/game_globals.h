@@ -1,8 +1,8 @@
 // game_globals.h -- the globals as a struct at their offsets (G->name): converted from QuakeC at the source switch
 // (docs/vr-port/QC_TO_CPP.md); edit with the game code (a new global: a member at the end and its definition in
 // game_defs.cpp; docs/vr-port/CODE_STYLE.md, "Game code: globals, fields and functions").
-// A game file includes its view instead (gview/<file>.h: only the globals it names, at these offsets; written by
-// Misc/quakevr/game_gview.py, BUILD_SPEED.md "globsplit"); this whole struct is for the files that need the layout
+// A game file includes its view instead (gview/<file>.h: only the globals it names, at these offsets; made by the
+// build with Misc/quakevr/game_gview.py, BUILD_SPEED.md "globsplit"); this whole struct is for the files that need the layout
 // (game_defs.cpp's table, game_gview_check.cpp). Its include re-points G's type (QG_VIEW) here, as a view's does.
 // A table: one member a line, `\t<type> <name>; // <offset>` (Misc/quakevr/game_gview.py, game_frames.py, game_types.py).
 // clang-format off
