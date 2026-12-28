@@ -82,7 +82,7 @@ static bool			   cachewrites, cachetaken, saving; // saving: a thread is at it
 static int			   unsaved;							// pipelines since the last write
 static size_t		   savedsize;						// of the driver's data in the file
 static double		   savedat, savetime;				// when; seconds that writing took in all
-static uint32_t		   saves, savefailures;
+static uint32_t		   saves, savefailures, unchanged;
 static FILE			  *record;
 
 static vertex_t vertices[QVK_V_COUNT];
@@ -504,7 +504,7 @@ static void OpenCache (void)
 	cachetaken = saving = false;
 	unsaved = 0;
 	savedsize = 0;
-	saves = savefailures = 0;
+	saves = savefailures = unchanged = 0;
 	savetime = 0;
 	savedat = Sys_DoubleTime ();
 	if (p && p + 1 < com_argc)
@@ -551,8 +551,14 @@ static bool SaveCache (void)
 	VkResult	 r = VK_INCOMPLETE;
 	int			 tries;
 	bool		 good = false;
-	if (!count || !cachewrites || vkGetPipelineCacheData (vk.device, cache, &size, NULL) < 0 || size == savedsize) // (the same size: all of them came out of the file)
+	if (!count || !cachewrites || vkGetPipelineCacheData (vk.device, cache, &size, NULL) < 0)
 		return true;
+	if (size == savedsize)
+	{
+		// A driver can keep returning just its header, even after compiling hundreds of pipelines.
+		unchanged++;
+		return true;
+	}
 	for (tries = 0; tries < 4 && r == VK_INCOMPLETE; tries++) // (it grows while we look)
 	{
 		free (data);
@@ -721,9 +727,10 @@ static void Drain (void)
 	SDL_UnlockMutex (lock);
 }
 
-uint32_t vk_pipelines_saves (double *seconds)
+uint32_t vk_pipelines_saves (double *seconds, uint32_t *skipped)
 {
 	Drain ();
+	*skipped = unchanged;
 	*seconds = savetime;
 	return saves;
 }

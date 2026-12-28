@@ -292,7 +292,7 @@ bool			vk_pipelines_patient (bool on); // a missing one is made at once and wait
 bool			vk_pipelines_reload (const char *path); // vk_pack_load, and the pipelines of vk_pack_changed's programs are dropped
 uint32_t		vk_pipelines_missed (void);		// so far
 bool			vk_pipelines_cached (void);		// this start took the file
-uint32_t		vk_pipelines_saves (double *seconds); // how often the file was written since the start, and how long that took in all
+uint32_t		vk_pipelines_saves (double *seconds, uint32_t *skipped); // writes, seconds spent saving, writes skipped at the same size
 uint32_t		vk_settings_word (void);		// qvk_constants', for the recorder
 VkPipeline		vk_pipeline_of (const qvk_cmd *c, const qvk_state *s, bool wait);
 uint32_t		vk_vertex_buffers (uint8_t vertex, uint16_t program); // that its attributes come from: bits 0 and 1 the draw's, 2 vk_one_vertex
