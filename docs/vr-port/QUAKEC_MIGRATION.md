@@ -325,7 +325,7 @@ void xx_follow_think ()
 
 The rules: builtins through `bi::` (a builtin missing from `Misc/quakevr/game_bi.txt`: add its line, `game_bi.py
 --gen`); fields read `e->f` and stored `e.set (&qfields::f, v)`; entities `Ent`, strings `Str` (`Str::engine ("text")`
-for a new constant), function references `Fn`; named constants from `game_consts.h` (`qk::NAME`) or your own
+for a new constant), function references `Fn`; named constants from `game_consts.h` (`qk::NAME`; texts: `game_texts.h`, `QS (qk::NAME)`) or your own
 `constexpr`; calls to other game functions as `qc::f (args)` with typed parameters (step 6; the callee's declaration in
 its `decls/<group>.h`); a string the progs' table already has through the file's `namespace qstr` (`qstr::name`,
 game_strs.py's form); a debug or broadcast print as one `game::dprint (pieces...)` / `game::bprint (pieces...)` call

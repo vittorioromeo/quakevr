@@ -454,6 +454,12 @@ values, consecutive ones in one row, functions by name (`FN (name)`), and consta
 The 12,452 frame functions' rows of game_table.cpp are 448 `QCPP_FRAMES (file, first, n)` lines, expanded from the files' tables.
 game_types.py only checks now (the types are the source, not the tables).
 
+gamesettings (2026-12-28): **the globals hold only what changes.** The game reads a setting itself, `qvr::vr_x.value`
+(CODE_STYLE.md, "Cvars and tuning constants"): the 2,344 `cvarh_*` handles are gone. A text used in several places is a
+constant of game_texts.h, `QS (qk::ad_SOUND_EMPTY)`; no text and no entity are `Str {}` and `Ent {}`. A member that no
+code names is padding, except the dozen that translated code still reads by the slot's number (`QCPP_MULVF (l_x, l_y,
+9364)`, or a `namespace g` constant of the file): **before a member goes, look for its number too**, not just its name.
+
 ### Tools to update as files are rewritten
 
 (Since gamefmt the game files are clang-formatted: the tools that still run (game_frames, game_gview, game_types,
