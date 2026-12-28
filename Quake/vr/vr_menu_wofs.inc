@@ -1190,6 +1190,10 @@ za::Vector<Item> pageWofsAttachments()
         "The bayonet and the dagger turn with it.";
     list.pushBackMultiple(
         header("Bayonet Mount"),
+        cycle("Remove Blade", vr_attach_pull_button, {{0.f, "Grip"}, {1.f, "Grip + B/Y"}})
+            .help("Put your empty hand on the mount under the muzzle. Press grip and B/Y on that hand in either order. "
+                  "If B/Y is unavailable, choose Grip. Gripping the mount then removes the bayonet or dagger instead "
+                  "of steadying the gun. This applies to every weapon."),
         cycle("Bayonet Fits", weapons::editCvar(slot, Key::Att1Ok), {{0.f, "No"}, {1.f, "Yes"}})
             .help("Whether a bayonet can be attached to this weapon (brought to its mount in VR, the Attach key in flat "
                   "play), and its mount drawn. By default the shotguns, the nailgun, the grenade, rocket and proximity "
