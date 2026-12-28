@@ -1,15 +1,18 @@
-<!-- DRAFT 1.2.0 | Updated through beta 13, 2026-12-20. Confirm the final protocol and release build before publishing. -->
+<!-- DRAFT 1.2.0 | Reviewed through 8406c8dedc, 2026-12-27. Confirm the final protocol and release build before publishing. -->
 
-**Quake VR: UNLEASHED 1.2.0** brings back online co-op and deathmatch, adds local splitscreen for up to four players, and runs standalone on Meta Quest. You can tear open Quake’s levels, drag a struggling enemy off balance, and play Dwell and Quoth alongside Arcane Dimensions. For the changes in each preview, see the [beta release notes](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/RELEASE_NOTES_1.2.md). Report bugs through Options > Create Bug Report and attach the ZIP.
+**Quake VR: UNLEASHED 1.2.0** brings back online co-op and deathmatch, adds local splitscreen for up to four players, and runs standalone on Meta Quest. You can tear open Quake’s levels, drag a struggling enemy off balance, and play Dwell and Quoth alongside Arcane Dimensions. Report bugs through **Advanced Settings > Headset > Create Bug Report** and attach the ZIP.
 
-**The full patch notes** (every change since 1.1.0, by area): [PATCH_NOTES_1.2.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md).
+**Development preview, 27 December 2026.** This draft includes unreleased changes after beta 15, including Vulkan, SlimeVR, Steam achievements and the new ogre loadout rules. See the [full changes since 1.1.0](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md) or the [released betas](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/RELEASE_NOTES_1.2.md).
 
 ## Before you update
 
-- **Multiplayer requires matching versions.** Update the host and all clients together. Beta 13 uses network version 77.
+- **PC requires Vulkan 1.3** in the development build. Update your graphics driver. VR still uses OpenXR.
+- **Multiplayer requires matching versions.** Update the host and all clients together. The development build uses network version **80**. Betas 13–15 use **77** and cannot join it.
 - **Mods that bring their own progs.dat don't run** (the game code is built into the engine now). Arcane Dimensions, Quoth and Dwell are unaffected.
 - **On the Quest**, players coming from beta 1 or beta 2 must uninstall the old app once, and back up their saves first. Later betas update normally.
 - Your settings carry over: configs from 1.0.x, 1.1 and the 1.2 betas are migrated on first start. Settings you left at an old default move to the new one, and values you changed stay yours.
+- **Sound Volume** moves from 0.7 to 1.0 if you kept the old default. Check it before playing. **Destructible World** now calls its highest setting Unrestricted.
+- **Choose VR or flat screen** at launch or use the dedicated shortcuts. Windows can retry a failed OpenXR startup without add-on layers. The fallback screen explains the failure and offers Try VR Again.
 
 ## Highlights
 
@@ -18,8 +21,9 @@
 - **Movement and equipment.** A teleport preview shows where you will stand. Press a held weapon against a ledge to mantle. Body sway, steadier steps, holsters that follow the body and smoother handoffs make equipment easier to reach.
 - **Flat-screen HDR** works with DLSS Frame Generation. Windows Setup can retry texture relief generation on CPU after a graphics driver failure.
 
-- **Splitscreen: up to four players on one PC** (flat screen). Plug in controllers, open Multiplayer > Splitscreen, press A on each pad: every player gets a tile with his own hands, gun, menu, bindings and HUD, in co-op or deathmatch. Two flat seats run about five times faster than in beta 7. A headset player can share a PC with a desk seat.
-- **Multiplayer, rebuilt for VR**: co-op and deathmatch for up to 16 players, 6-letter room codes (no port forwarding on most routers), proximity voice chat, a server browser, bots with hands, and everything you do alone working together (throwing, grabbing, disarming, ropes, the toolgun).
+- **Splitscreen for up to four players on one PC** (flat screen). Open Multiplayer > Splitscreen and press A on each pad. Every player gets a view, hands, weapons, menu, bindings and HUD. **Multiplayer > VR and flatscreen** lets one desk player join one headset player, with a choice of shared or separate audio.
+- **Online co-op and deathmatch** for up to 16 players, six-letter room codes, proximity voice chat, a server browser and bots with hands. Load a friend's shotgun, pass them a torch or follow them through a hole they just blasted in the wall.
+- **Armed Ogres** wield a chainsaw and grenade launcher. Enable them for campaigns in Advanced Settings > Combat > Armed Humanoid Replacements or spawn one with the toolgun. They resist disarms, shoves and sweeps. Survival Arena arms its own ogres. The flat-screen Loadout Rules editor previews weapon odds by skill.
 - **Quake VR on the Meta Quest itself (standalone)**: install it from Setup on your PC; it starts with a Standalone graphics preset aimed at a steady 72 frames a second, with foveation, music and mods.
 - **Armoured beasts**: rottweilers, ogres, scrags and fiends wear plates (breastplates, helmets, pauldrons, shin plates, a scrag's tail segments) that break piece by piece, in multiplayer too.
 - **Elites**: faster, sharper, tougher, gold-marked enemies, from the toolgun, the Survival Arena, the All Elites mutator, or a rule on Hard and Nightmare.
@@ -27,7 +31,7 @@
 - **Reloads you perform**: flat-screen procedural reloads for every gun family (the free hand takes the shell or magazine from the pouch and seats it), dual-wield reloads; in the headset the magazine or round you load decides the ammo, with a lava nail magazine for the nail pistol.
 - **Bayonets and attachments**: a socket bayonet, or your own dagger, sits on the shotguns, nailguns and launchers; the gun stabs, sticks, fires and reloads while stuck, and thrown guns stick by it.
 - **Climbing**: ropes, chains, poles and monkey bars, hand over hand, with a rope that bends round edges; a spear; ledge grabs that take the fall; wall jumps; a new mantle animation.
-- **Flat-screen play, finished**: weapon wheel and a TAB holster menu, grenades in each hand, jabs and a guard with empty hands, throwing and grabbing with a crosshair that shows where things land, a visor boot-up, a Controller Bindings screen and a real gamepad layout.
+- **Flat-screen play** adds a weapon wheel and TAB holster menu, grenades in each hand, jabs and a guard with empty hands, throw previews, a visor boot sequence, a Controller Bindings screen and a gamepad layout.
 - **Dwell and Quoth (experimental)**: Dwell's two episodes and Quoth 2.2's maps play, with Dwell's weapons made for VR (the two-handed Crystal Lance, the gauntlet Rotary Shotgun); the installer offers both.
 - **Faster loading** with cached model data, parallel texture preparation and prebuilt collision for the starting maps. The renderer does less work on crowds and the second eye.
 - **NVIDIA DLSS, Frame Generation and Reflex** for RTX cards on the flat screen (also in every splitscreen tile).
@@ -36,10 +40,14 @@
 
 ## VR
 
+- **SlimeVR legs** on Windows PCVR (experimental, off by default). Align calf or thigh and calf trackers in Advanced Settings > Body. Nudge props, then enable Physical Kicks for sweeps, kicks and stomps. Continuous leg tracking is local. [Setup guide](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/SLIMEVR.md).
+- Aim through seamless teleporters to preview your landing and facing beyond the exit. Choose Finger or Palm for force grabs and flick up when using Grip.
+- Take the **pocket lighter** off your belt, flick it open and light a fuse. Your breath through the microphone can move or extinguish the flame. Water puts out a fuse and preserves the remaining length.
+
 - **Floor Calibration**: touch the floor with a held controller as the first step of VR Calibration; per-profile, with a grid to confirm and 0.5 cm steps.
 - **Equipment Anchor: Headset** (Holster Calibration): holsters and pouches stay put relative to your head, whatever your body does. **Pouch Grab Button**: take ammo with the trigger, the grip, or either.
-- Swapping faces buttons for left-handed players (Swap Face Buttons).
-- **Kick in VR**: click the right stick for a front kick, a jump kick or a stomp. **No reload button in VR**: Simple reloads happen at the holsters.
+- Swap Face Buttons mirrors the face buttons and stick clicks for left-handed play.
+- **Kick in VR** by clicking the right stick. Crouch physically or use the crouch toggle for a leg sweep, jump for a flying kick or look down while standing to stomp. Simple reloads happen at the holsters.
 - **Revolver spin**: flick your wrist to twirl the revolver (the nail pistol and flare gun too) round your trigger finger.
 - **Arm-swing sprint** with a Sprint Leniency setting; holding a prop or melee weapon no longer pauses it, only real gunfire does (Firing Stops the Sprint, off by default).
 - Lying down: crawling moves your legs as on a flat screen; lying on your back with your head raised stays lying; your hips' gear stays at your hips.
@@ -48,6 +56,8 @@
 - Pad rumble in splitscreen and VR now follows each seat's own sounds (the hurt player's pain no longer leaks to the others).
 
 ## Flat screen
+
+- H grabs a nearby object, living enemy or held gun with your free hands. Mouse 4 force-grabs at a distance.
 
 - Wall jumps (up to three in the air, they cost stamina), a **stomp** on enemies on the floor, aimable kicks and a leg sweep that knocks down the training dummy, a **mantle animation** with your forearms on the ledge (also in first person), crawling that slides instead of stepping.
 - Rope, pole and chain climbing redone; a rope jump takes your view's way up, and rope to rope turns.
@@ -59,12 +69,17 @@
 
 ## Armed humanoids and enemies
 
+- A launcher carrier can shove you away and back up to shoot. When it falls, step in and take its weapon before it fires again. Aim for the gun or hand to disarm it.
+- Blood runs down walls, collects in grooves and smears as you drag a body. Detached limbs bend at the joints. **Tear Limbs Off** is optional and disabled by default.
+
 - AD’s death guard and crossbow knight have individual poses and grips. Elites can spawn by default on Hard and Nightmare.
 - The enforcer wears its fuel tank on its own pack; the pyro's flamethrower and the fumigator's poison sprayer are new models.
 - Monsters hear through closed doors less (a shut door muffles noises) and no longer get crushed by a lift (it waits while one stands under it).
 - Enemies near a lift, ledge or teleporter find their way as in 1.1, with fewer crashes in the expansions.
 
 ## Weapons, melee and reloading
+
+- **Reloading** is shared between VR and flat screen, including per-weapon overrides. Simple VR reloads happen at the holsters. One-use weapons show rounds or fuel on an amber display, then a red X when spent.
 
 - Bayonets and attachments, procedural reloads and dual-wield reloads as above; pouch reloading, magazines that slide home, a Reload Studio for tuning.
 - Kicks and shoves throw enemies less far; a kick on an enemy's gun knocks it away; Quad Damage makes kicks hit and push harder.
@@ -79,6 +94,8 @@
 
 ## Splitscreen and multiplayer
 
+- In co-op Survival Arena you can watch the rest of the wave after dying and rejoin at the next wave. Co-op campaigns autosave at level start.
+
 - Each player's own underwater view, own bindings and HUD; kicks, stomps, sweeps and wall jumps are seen by the others; icons for each player's controls beside the floating names.
 - A player joining on a map with a single start appears beside it instead of telefragging the host.
 - A remote player's toolgun actions work (picking, scaling, ladders and ropes made with the creator's settings).
@@ -87,6 +104,10 @@
 - Run Setup lets you promote humanoids to stronger classes and choose the destruction mode for one run.
 
 ## Tutorial, menus and calibration
+
+- The hub's campaign arch previews the destination. Weather Effects offers authored weather, random weather, both or neither. Watch the pines bend, take shelter from the rain and hear thunder follow a flash.
+- Shoot out lamps and computer screens. Open a reservoir and watch the water drain into the next room. Water and lava form an obsidian barrier you can blast through.
+- The game can track Steam playtime and award Quake's 38 achievements on id's own maps when using Steam's copy with Steam running. Live Steam delivery still needs player verification.
 
 - The tutorial always plays on Easy with the basic run setup, its rooms were polished, and the Moving panels teach the arm-swing sprint.
 - Pose and Rig Studio let creators compare poses, copy strikes and inspect hand placement. Texture Tweaks edits surface appearance, destruction material and vegetation.
@@ -99,15 +120,18 @@
 
 - Toolgun: ghosts of ropes, chains and poles drawn as they will be made; every toolgun action syncs through one path and works for remote players.
 - The Reload Studio, Texture Studio (edits AD's armed death guard and crossbow knight), Rig Studio and Pose Studio are for creators.
+- Death Studio lets you tune active ragdoll deaths. Weather Studio edits storms by map. Texture Tweaks can mark shootable lights and computer screens.
 - Dwell, Quoth and Arcane Dimensions play natively; AD's weapons are VR models.
 - The game code now lives in the engine; the Windows build uses CMake + Ninja, and Linux has the Flatpak and a plain tarball.
 
 ## Performance
 
 - Two-player splitscreen, relighting, Quest room reverb and the first hub load take less work. DLSS starts in the background.
-- Intel integrated graphics no longer stop at start-up (also the "shader storage buffer binding" crash on Iris Plus and similar, fixed in beta 9).
+- Vulkan shares work across stereo views and skips more hidden models. The desktop mirror is less likely to stall the headset. Quest 3 and 3S have 72, 90 and 120 Hz targets. Quest Pro and Quest 2 start on a lighter 72 Hz preset.
 
 ## Fixes
+
+- Dying, loading and continuing the same run keep your settings, including reload changes made after a save. A save from another run restores its own choices. Fixed a co-op guest crash on returning to the hub.
 
 - Crashes: holding one enemy with both hands, quickload, The Matriarch of Decay and The Sacrifice, Shub-Niggurath's teleporter after a save.
 - e1m4's armour rides its platform; Save Default no longer stutters; a 1.1 config and Arcane Dimensions save load cleanly.
@@ -118,7 +142,8 @@
 ## Known issues
 
 - **Multiplayer is a beta**: little real internet play yet; no relay for routers that room codes can't get through (forward UDP 26000 or use a virtual LAN); custom maps that aren't Map Library packages aren't sent to joiners.
-- **The Quest version has known limits**: big close-up fights with many gibs and the largest maps can dip below 72 frames a second; tested on the Quest 3 only; the first start after installing or updating spends about 30 s on the loading panel.
+- **Quest standalone** can miss its refresh target in heavy fights and on large maps. Quest 2 is untested and may run out of memory. First startup after an update can take longer.
+- Bullet time and manual saves are single-player features. The campaigns Dimension of the Past, Dimension of the Machine, Dawn of the Machine and Arcane Dimensions are single player only.
 - **Dwell, Quoth and Arcane Dimensions** are experimental: expect bugs and balance changes.
 - Four-way splitscreen requires a flat screen. One desktop player can also join a headset player on the same PC.
 - **Destructible World remains experimental.** Unrestricted can open unintended routes. Some hand and weapon overlap remains possible on struggling enemies.
