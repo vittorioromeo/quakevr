@@ -1189,9 +1189,9 @@ void SV_PmoveWalk (Ent self)
 	// setmodel(self.phys_obj, string_null);
 	bi::setmodel (self->phys_obj, G->string_null);
 	// self.phys_obj.movetype = MOVETYPE_NONE;
-	self->phys_obj.set (&qfields::movetype, 0.0f);
+	self->phys_obj.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.phys_obj.solid = SOLID_NOT;
-	self->phys_obj.set (&qfields::solid, 0.0f);
+	self->phys_obj.set (&qfields::solid, qk::SOLID_NOT);
 	// self.phys_obj.touch = SUB_Null;
 	self->phys_obj.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.phys_obj.velocity = '0 0 0';

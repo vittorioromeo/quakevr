@@ -597,7 +597,7 @@ void ShamblerDrop ()
 	// entPlayer = FindEntPlayerForDrop();
 	entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if(entPlayer != world)
 	if (entPlayer != G->world.ofs ())
 	{

@@ -10,6 +10,8 @@
 #include "gview/vr_armedgrunt_shove_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 #ifdef QVR_TESTS
 
@@ -85,17 +87,17 @@ float VR_AGSH_Wid (float c)
 	// if(c == 0) { return WID_SHOTGUN; }
 	if (c == 0.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if((c == 1) || (c == 2)) { return WID_NAILPISTOL; }
 	if ((c == 1.0f) || (c == 2.0f))
 	{
-		return 29.0f;
+		return WID_NAILPISTOL;
 	}
 	// if(c == 3) { return WID_AXE; }
 	if (c == 3.0f)
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(c == 5) { return WID_SUPERAXE; }
 	if (c == 5.0f)
@@ -105,12 +107,12 @@ float VR_AGSH_Wid (float c)
 	// if(c == 6) { return WID_CHAINSAW; }
 	if (c == 6.0f)
 	{
-		return 14.0f;
+		return WID_CHAINSAW;
 	}
 	// if(c == 7) { return WID_CROWBAR; }
 	if (c == 7.0f)
 	{
-		return 17.0f;
+		return WID_CROWBAR;
 	}
 	// if(c == 8) { return -1; }
 	if (c == 8.0f)
@@ -120,10 +122,10 @@ float VR_AGSH_Wid (float c)
 	// if(c == 9) { return WID_ROCKET_LAUNCHER; }
 	if (c == 9.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// return WID_ENFRIFLE;
-	return 16.0f;
+	return WID_ENFRIFLE;
 }
 
 // vr_armedgrunt_shove_test.qc:43
@@ -206,7 +208,7 @@ void VR_AGSH_CheckKeys (Ent g_, float c)
 	if ((c == 0.0f) || (c == 4.0f))
 	{
 		// ok = ((vr_agk_mode == VR_AGK_OFF_GUN) && (vr_agk_rr_z > 60) && (own_x > 4));
-		ok = (G->vr_agk_mode == 1.0f) && (G->vr_agk_rr.z > 60.0f) && (own.x > 4.0f);
+		ok = (G->vr_agk_mode == VR_AGK_OFF_GUN) && (G->vr_agk_rr.z > 60.0f) && (own.x > 4.0f);
 		// else if(c == 1)
 	}
 	else
@@ -215,7 +217,8 @@ void VR_AGSH_CheckKeys (Ent g_, float c)
 		{
 			case 1:
 				// ok = ((vr_agk_mode == VR_AGK_OFF_FREE) && (vr_agk_lp_x > 10) && (vr_agk_lp_z > 10) && (own_x < 0));
-				ok = (G->vr_agk_mode == 2.0f) && (G->vr_agk_lp.x > 10.0f) && (G->vr_agk_lp.z > 10.0f) && (own.x < 0.0f);
+				ok = (G->vr_agk_mode == VR_AGK_OFF_FREE) && (G->vr_agk_lp.x > 10.0f) && (G->vr_agk_lp.z > 10.0f) &&
+				     (own.x < 0.0f);
 				// else if(c == 2)
 				break;
 			case 2:
@@ -362,7 +365,7 @@ void VR_AGSH_Frame ()
 			bi::cvar_set (qstr::vr_agrunt_test_kind, Str (ternary));
 		}
 		// vr_agt_weapon2 = (c == 2) ? WID_NAILPISTOL : ((c == 7) ? WID_CROWBAR : 0);
-		G->vr_agt_weapon2 = c == 2.0f ? 29.0f : (c == 7.0f ? 17.0f : 0.0f);
+		G->vr_agt_weapon2 = c == 2.0f ? WID_NAILPISTOL : (c == 7.0f ? WID_CROWBAR : 0.0f);
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGSH_Wid(c), 160);
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (qc::VR_AGSH_Wid (c), 160.0f);
 		// vr_agt_weapon2 = 0;

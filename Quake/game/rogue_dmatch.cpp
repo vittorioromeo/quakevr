@@ -194,7 +194,7 @@ void tag_token_touch (Ent self)
 	// self.owner = other;
 	self.set (&qfields::owner, G->other);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.touch = SUB_Null;
 	self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// self.think = tag_token_think;
@@ -329,7 +329,7 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 			// tagToken.owner = attacker;
 			Ent (tagToken).set (&qfields::owner, attacker);
 			// tagToken.solid = SOLID_NOT;
-			Ent (tagToken).set (&qfields::solid, 0.0f);
+			Ent (tagToken).set (&qfields::solid, qk::SOLID_NOT);
 			// tagToken.touch = SUB_Null;
 			Ent (tagToken).set (&qfields::touch, game::Fn (fnum::SUB_Null));
 			// tagToken.think = tag_token_think;

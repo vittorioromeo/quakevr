@@ -183,7 +183,7 @@ void multi_trigger ()
 		qc::sound (G->self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// activator = self.enemy;
 	G->activator = self->enemy;
 	achieve::message (self->enemy, self->message);
@@ -744,7 +744,7 @@ Ent spawn_tdeath (glm::vec3 org, Ent death_owner) // (spawnspread: returns it, f
 	// death.classname = "teledeath";
 	Ent (death).set (&qfields::classname, qstr::teledeath);
 	// death.movetype = MOVETYPE_NONE;
-	Ent (death).set (&qfields::movetype, 0.0f);
+	Ent (death).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// death.solid = SOLID_TRIGGER;
 	Ent (death).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// death.angles = '0 0 0';
@@ -1158,7 +1158,7 @@ void hurt_setdamage (Ent ent, float amount)
 	if (!QI (amount))
 	{
 		// ent.solid = SOLID_NOT;
-		ent.set (&qfields::solid, 0.0f);
+		ent.set (&qfields::solid, qk::SOLID_NOT);
 		// else
 		// ent.solid = SOLID_TRIGGER;
 	}
@@ -1200,7 +1200,7 @@ void hurt_touch ()
 			return;
 		}
 		// self.solid = SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// T_Damage(other, self, self, self.dmg);
 		qc::T_Damage (G->other, G->self, G->self, E (G->self)->dmg);
 		// self.think = hurt_on;

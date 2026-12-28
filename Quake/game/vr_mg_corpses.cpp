@@ -104,9 +104,9 @@ void misc_corpse (Ent self)
 	// self.frame = pose.frame;
 	self.set (&qfields::frame, pose_frame);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setmodel (self, pose.mdl);
 	bi::setmodel (self, Str (pose));
 	// VR_MG_PlacedBody();

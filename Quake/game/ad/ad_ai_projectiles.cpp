@@ -1143,9 +1143,9 @@ void ad_Touch_Projectile ()
 	// self.touch = ad_SUB_Null;
 	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.movetype = ad_MOVETYPE_NONE;
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// if (self.ad_classtype == ad_CT_PROJ_LASER) {
 	if (E (G->self)->ad_classtype == qk::ad_CT_PROJ_LASER)
 	{
@@ -1647,7 +1647,7 @@ void ad_Touch_Projectile ()
 		}
 		else
 		{
-			qc::WriteByte (to::everyoneLossy (), 0.0f);
+			qc::WriteByte (to::everyoneLossy (), TE_SPIKE);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 		}
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);

@@ -201,9 +201,9 @@ void ad_GrappleHook_Reset (Ent ad_targ)
 	// setorigin(ad_targ, ad_targ.owner.origin);
 	bi::setorigin (ad_targ, E (E (ad_targ)->owner)->origin);
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
-	ad_targ.set (&qfields::movetype, 0.0f);
+	ad_targ.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_targ.solid = ad_SOLID_NOT;
-	ad_targ.set (&qfields::solid, 0.0f);
+	ad_targ.set (&qfields::solid, qk::SOLID_NOT);
 	// ad_targ.frame = ad_GH_PROJOPEN; ad_targ.skin = 0;
 	ad_targ.set (&qfields::frame, 0.0f);
 	ad_targ.set (&qfields::skin, 0.0f);
@@ -272,9 +272,9 @@ void ad_GrappleHook_DebugCreate (Ent self)
 		// ad_hookdiam.ad_classtype = ad_CT_DEVMARKER;
 		Ent (ad_hookdiam).set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 		// ad_hookdiam.movetype = ad_MOVETYPE_NONE;
-		Ent (ad_hookdiam).set (&qfields::movetype, 0.0f);
+		Ent (ad_hookdiam).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// ad_hookdiam.solid = ad_SOLID_NOT;
-		Ent (ad_hookdiam).set (&qfields::solid, 0.0f);
+		Ent (ad_hookdiam).set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel(ad_hookdiam, ad_MODEL_BROKEN);
 		bi::setmodel (Ent (ad_hookdiam), Str (G->ad_MODEL_BROKEN));
 		// setorigin(ad_hookdiam, self.origin + ad_vecrand(8,8,ad_TRUE));
@@ -646,7 +646,7 @@ void ad_GrappleHook_Setup (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::ad_gh_hookstyle, 0.0f);
+		self.set (&qfields::ad_gh_hookstyle, qk::ad_GHC_HOOKSTYLE);
 		// if (world.ad_gh_hookearly > 0) self.ad_gh_hookearly = world.ad_gh_hookearly;
 	}
 	if (E (G->world)->ad_gh_hookearly > 0.0f)
@@ -656,7 +656,7 @@ void ad_GrappleHook_Setup (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::ad_gh_hookearly, 0.0f);
+		self.set (&qfields::ad_gh_hookearly, qk::ad_GHC_HOOKEARLY);
 		// if (self.ad_gh_hookearly < 0) self.ad_gh_hookearly = 0;
 	}
 	if (self->ad_gh_hookearly < 0.0f)
@@ -942,7 +942,7 @@ void ad_GrappleHook_Touch ()
 	// self.touch = ad_SUB_Null;
 	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.solid = ad_SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.velocity = self.avelocity = '0 0 0';
 	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -1622,7 +1622,7 @@ void ad_func_ghook_bbox (float ad_switchbbox)
 					}
 					else
 					{
-						Ent (ad_funcent).set (&qfields::solid, 0.0f);
+						Ent (ad_funcent).set (&qfields::solid, qk::SOLID_NOT);
 						// if (!(ad_funcent.spawnflags & ad_FUNC_GHOOKDISPLAY))
 						if (!QI ((float)((int)E (ad_funcent)->spawnflags & (int)qk::ad_FUNC_GHOOKDISPLAY)))
 						{
@@ -1843,9 +1843,9 @@ void ad_func_ghook_on (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.solid = ad_SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// if (self.spawnflags & ad_FUNC_GHOOKDISPLAY) {
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_FUNC_GHOOKDISPLAY) != 0.0f)
@@ -1880,9 +1880,9 @@ void ad_func_ghook_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// };
@@ -1906,9 +1906,9 @@ void ad_func_grapplehook ()
 	// self.ad_bsporigin = ad_TRUE;  // bmodel origin 0,0,0
 	game::self ().set (&qfields::ad_bsporigin, 1.0f);
 	// self.movetype = ad_MOVETYPE_NONE;
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.mdl = self.model;  // Save model for later
 	t1 = QCPP_ADDRESS (G->self, fld::mdl, 488008);
 	QCPP_STOREP (t1, E (G->self)->model);
@@ -1928,7 +1928,7 @@ void ad_func_grapplehook ()
 	QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
 	QSETV3 (G->self, fld::oldorigin, 488029, QV (OFS_RETURN));
 	// self.takedamage = ad_DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// if (self.wait == 0) self.wait = 1;
 	if (E (G->self)->wait == 0.0f)
 	{

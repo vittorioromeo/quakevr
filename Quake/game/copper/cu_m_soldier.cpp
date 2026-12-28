@@ -342,7 +342,7 @@ static void cu_army_cdie3_act (Ent self)
 {
 	// void() cu_army_cdie3 =[ $deathc3, cu_army_cdie4 ]
 	// {self.solid = cu_SOLID_NOT;self.ammo_shells = 5;cu_DropBackpack();cu_ai_back(4);}
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::ammo_shells, 5.0f);
 	qc::cu_DropBackpack (self);
 	qc::cu_ai_back (self, 4.0f);

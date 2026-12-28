@@ -12,6 +12,7 @@
 #include "gview/vr_dmgcredit_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -100,110 +101,110 @@ float VR_DCTest_Wid (float i)
 	// if(i == 0)  { return WID_SHOTGUN; }
 	if (i == 0.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(i == 1)  { return WID_SUPER_SHOTGUN; }
 	if (i == 1.0f)
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// if(i == 2)  { return WID_NAILGUN; }
 	if (i == 2.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(i == 3)  { return WID_SUPER_NAILGUN; }
 	if (i == 3.0f)
 	{
-		return 7.0f;
+		return WID_SUPER_NAILGUN;
 	}
 	// if(i == 4)  { return WID_GRENADE_LAUNCHER; }
 	if (i == 4.0f)
 	{
-		return 8.0f;
+		return WID_GRENADE_LAUNCHER;
 	}
 	// if(i == 5)  { return WID_ROCKET_LAUNCHER; }
 	if (i == 5.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// if(i == 6)  { return WID_LIGHTNING; }
 	if (i == 6.0f)
 	{
-		return 11.0f;
+		return WID_LIGHTNING;
 	}
 	// if(i == 7)  { return WID_LASER_CANNON; }
 	if (i == 7.0f)
 	{
-		return 12.0f;
+		return WID_LASER_CANNON;
 	}
 	// if(i == 8)  { return WID_PROXIMITY_GUN; }
 	if (i == 8.0f)
 	{
-		return 9.0f;
+		return WID_PROXIMITY_GUN;
 	}
 	// if(i == 9)  { return WID_NAILGUN; }          // lava nails
 	if (i == 9.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(i == 10) { return WID_SUPER_NAILGUN; }    // lava super nails
 	if (i == 10.0f)
 	{
-		return 7.0f;
+		return WID_SUPER_NAILGUN;
 	}
 	// if(i == 11) { return WID_GRENADE_LAUNCHER; } // multi grenades
 	if (i == 11.0f)
 	{
-		return 8.0f;
+		return WID_GRENADE_LAUNCHER;
 	}
 	// if(i == 12) { return WID_ROCKET_LAUNCHER; }  // multi rockets
 	if (i == 12.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// if(i == 13) { return WID_LIGHTNING; }        // plasma
 	if (i == 13.0f)
 	{
-		return 11.0f;
+		return WID_LIGHTNING;
 	}
 	// if(i == 14) { return WID_GRUNTGUN; }
 	if (i == 14.0f)
 	{
-		return 15.0f;
+		return WID_GRUNTGUN;
 	}
 	// if(i == 15) { return WID_ENFRIFLE; }
 	if (i == 15.0f)
 	{
-		return 16.0f;
+		return WID_ENFRIFLE;
 	}
 	// if(i == 16) { return WID_ADROCKET; }
 	if (i == 16.0f)
 	{
-		return 20.0f;
+		return WID_ADROCKET;
 	}
 	// if(i == 17) { return WID_ADGRENADE; }
 	if (i == 17.0f)
 	{
-		return 21.0f;
+		return WID_ADGRENADE;
 	}
 	// if(i == 18) { return WID_ADPLASMA; }
 	if (i == 18.0f)
 	{
-		return 22.0f;
+		return WID_ADPLASMA;
 	}
 	// if(i == 19) { return WID_ADDEFENDER; }
 	if (i == 19.0f)
 	{
-		return 23.0f;
+		return WID_ADDEFENDER;
 	}
 	// if(i == 20) { return WID_AXE; }              // thrown
 	if (i == 20.0f)
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// return WID_LASER_CANNON;                     // thrown
-	return 12.0f;
+	return WID_LASER_CANNON;
 }
 
 // vr_dmgcredit_test.qc:56
@@ -345,42 +346,42 @@ float VR_DCTest_Expect (float i)
 	// float wid = VR_DCTest_Wid(i);
 	wid = qc::VR_DCTest_Wid (i);
 	// if(wid == WID_SHOTGUN || wid == WID_GRUNTGUN)                         { return IT_SHOTGUN; }
-	if ((wid == 4.0f) || (wid == 15.0f))
+	if ((wid == WID_SHOTGUN) || (wid == WID_GRUNTGUN))
 	{
 		return qk::IT_SHOTGUN;
 	}
 	// if(wid == WID_SUPER_SHOTGUN || wid == WID_ADDEFENDER)                 { return IT_SUPER_SHOTGUN; }
-	if ((wid == 5.0f) || (wid == 23.0f))
+	if ((wid == WID_SUPER_SHOTGUN) || (wid == WID_ADDEFENDER))
 	{
 		return qk::IT_SUPER_SHOTGUN;
 	}
 	// if(wid == WID_NAILGUN)                                                { return IT_NAILGUN; }
-	if (wid == 6.0f)
+	if (wid == WID_NAILGUN)
 	{
 		return qk::IT_NAILGUN;
 	}
 	// if(wid == WID_SUPER_NAILGUN)                                          { return IT_SUPER_NAILGUN; }
-	if (wid == 7.0f)
+	if (wid == WID_SUPER_NAILGUN)
 	{
 		return qk::IT_SUPER_NAILGUN;
 	}
 	// if(wid == WID_GRENADE_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADGRENADE) { return IT_GRENADE_LAUNCHER; }
-	if ((wid == 8.0f) || (wid == 9.0f) || (wid == 21.0f))
+	if ((wid == WID_GRENADE_LAUNCHER) || (wid == WID_PROXIMITY_GUN) || (wid == WID_ADGRENADE))
 	{
 		return qk::IT_GRENADE_LAUNCHER;
 	}
 	// if(wid == WID_ROCKET_LAUNCHER || wid == WID_ADROCKET)                 { return IT_ROCKET_LAUNCHER; }
-	if ((wid == 10.0f) || (wid == 20.0f))
+	if ((wid == WID_ROCKET_LAUNCHER) || (wid == WID_ADROCKET))
 	{
 		return qk::IT_ROCKET_LAUNCHER;
 	}
 	// if(wid == WID_LIGHTNING || wid == WID_ADPLASMA)                       { return IT_LIGHTNING; }
-	if ((wid == 11.0f) || (wid == 22.0f))
+	if ((wid == WID_LIGHTNING) || (wid == WID_ADPLASMA))
 	{
 		return qk::IT_LIGHTNING;
 	}
 	// if(wid == WID_LASER_CANNON || wid == WID_ENFRIFLE)                    { return IT_LASER_CANNON; }
-	if ((wid == 12.0f) || (wid == 16.0f))
+	if ((wid == WID_LASER_CANNON) || (wid == WID_ENFRIFLE))
 	{
 		return qk::IT_LASER_CANNON;
 	}
@@ -505,7 +506,7 @@ void VR_DCTest_Place (Ent self, float xDist, float xItems)
 		// t.solid = SOLID_SLIDEBOX;
 		Ent (t).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// t.movetype = MOVETYPE_NONE;
-		Ent (t).set (&qfields::movetype, 0.0f);
+		Ent (t).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// t.takedamage = DAMAGE_AIM;
 		Ent (t).set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// t.th_pain = VR_DCTest_TargetPain;
@@ -761,14 +762,14 @@ void VR_DCTest_Think ()
 		// float dist = 120;
 		dist = 120.0f;
 		// if(wid == WID_ROCKET_LAUNCHER || wid == WID_ADROCKET) { dist = 200; }
-		if ((wid == 10.0f) || (wid == 20.0f))
+		if ((wid == WID_ROCKET_LAUNCHER) || (wid == WID_ADROCKET))
 		{
 			dist = 200.0f;
 			// else if(wid == WID_GRENADE_LAUNCHER || wid == WID_ADGRENADE || wid == WID_PROXIMITY_GUN) { dist = 72; }
 		}
 		else
 		{
-			if ((wid == 8.0f) || (wid == 21.0f) || (wid == 9.0f))
+			if ((wid == WID_GRENADE_LAUNCHER) || (wid == WID_ADGRENADE) || (wid == WID_PROXIMITY_GUN))
 			{
 				dist = 72.0f;
 			}

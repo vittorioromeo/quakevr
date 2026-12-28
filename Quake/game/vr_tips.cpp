@@ -283,9 +283,9 @@ void func_vr_tip (Ent self)
 		return;
 	}
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// float flags = VR_Tip_Flags(self);
 	flags = qc::VR_Tip_Flags (self);
 	// float h = vr_tip_make();

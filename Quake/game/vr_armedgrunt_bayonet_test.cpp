@@ -16,6 +16,7 @@
 #include "gview/vr_armedgrunt_bayonet_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -297,11 +298,11 @@ void VR_AGBY_Frame ()
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// entity a = VR_AGBY_Spawn(WID_SHOTGUN, 140, "1");
-		a = qc::VR_AGBY_Spawn (4.0f, 140.0f, qstr::n1).ofs ();
+		a = qc::VR_AGBY_Spawn (WID_SHOTGUN, 140.0f, qstr::n1).ofs ();
 		// entity b = VR_AGBY_Spawn(WID_AXE, 140, "1");
-		b = qc::VR_AGBY_Spawn (2.0f, 140.0f, qstr::n1).ofs ();
+		b = qc::VR_AGBY_Spawn (WID_AXE, 140.0f, qstr::n1).ofs ();
 		// entity c = VR_AGBY_Spawn(WID_SHOTGUN, 140, "0");
-		c = qc::VR_AGBY_Spawn (4.0f, 140.0f, qstr::n0).ofs ();
+		c = qc::VR_AGBY_Spawn (WID_SHOTGUN, 140.0f, qstr::n0).ofs ();
 		// a.vr_ag_prop ? VR_Attach_Of(a.vr_ag_prop.weaponinst) : -1), VR_AGBY_Has(a));
 		bi::sprintf (qstr::agbayonet_chance_1_a_shotgun_grunt,
 		             E (a)->vr_ag_prop ? qc::VR_Attach_Of (Ent (QI (E (E (a)->vr_ag_prop)->weaponinst.bits ()))) : -1.0f);
@@ -444,7 +445,7 @@ void VR_AGBY_Frame ()
 		{
 			const SelfScope selfScope {Ent (p)};
 			// VRGiveEntWeapon(p, cVR_MainHand, WID_CROWBAR, 0, 0); // (the meleerules test's guard: the crowbar across)
-			qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 17.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_CROWBAR, 0.0f, 0.0f);
 			// W_SetCurrentAmmo();
 			qc::W_SetCurrentAmmo (game::self ());
 			// self = os1;
@@ -611,7 +612,7 @@ void VR_AGBY_Frame ()
 		t3 = t94 == G->vr_agby_rec.ofs ();
 		if (QI (t3))
 		{
-			t4 = E (G->vr_agby_rec)->wi_attach == 1.0f;
+			t4 = E (G->vr_agby_rec)->wi_attach == qk::VR_ATT_BAYONET;
 		}
 		qc::VR_AGT_Check (Str (QI (t2)), float (t3 && t4));
 		// localcmd("vr_test_handcontact 1 0\n+graboff\nwait2\nimpulse 52\n");
@@ -651,7 +652,7 @@ void VR_AGBY_Frame ()
 		{
 			const SelfScope selfScope3 {Ent (p)};
 			// VRGiveEntWeapon(p, cVR_MainHand, WID_NAILGUN, 0, 0);
-			qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 6.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_NAILGUN, 0.0f, 0.0f);
 			// W_SetCurrentAmmo();
 			qc::W_SetCurrentAmmo (game::self ());
 			// self = os5;
@@ -681,7 +682,7 @@ void VR_AGBY_Frame ()
 		t95 = qc::VR_Carry_Held (Ent (p), 0.0f).ofs ();
 		t9 = bi::sprintf (qstr::agbayonet_and_on_a_nailgun_weapon, t10, t9, float (t95 == G->world.ofs ())).bits ();
 		t13 = E (p)->weapon + (E (p)->weapon2 * 0.0f);
-		t12 = t13 == 6.0f;
+		t12 = t13 == WID_NAILGUN;
 		if (QI (t12))
 		{
 			// VR_Attach_Of(r6) == VR_ATT_BAYONET && VR_Carry_Held(p, cVR_OffHand) == world);
@@ -708,7 +709,7 @@ void VR_AGBY_SpawnOne ()
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear ();
 	// vr_agt_grunt = VR_AGBY_Spawn(WID_SHOTGUN, 160, "1");
-	G->vr_agt_grunt = qc::VR_AGBY_Spawn (4.0f, 160.0f, qstr::n1);
+	G->vr_agt_grunt = qc::VR_AGBY_Spawn (WID_SHOTGUN, 160.0f, qstr::n1);
 	// VR_AGT_Hunt(vr_agt_grunt);
 	qc::VR_AGT_Hunt (G->vr_agt_grunt);
 	// VR_AGBY_Has(vr_agt_grunt)));
@@ -745,7 +746,7 @@ void VR_AGBY_StripFrame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// vr_agt_grunt = g = VR_AGBY_Spawn(WID_SHOTGUN, 110, "1");
-		t90 = qc::VR_AGBY_Spawn (4.0f, 110.0f, qstr::n1).ofs ();
+		t90 = qc::VR_AGBY_Spawn (WID_SHOTGUN, 110.0f, qstr::n1).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// if(!vr_agby_tgt)
@@ -898,7 +899,7 @@ void VR_AGBY_LoopFrame (float atYou)
 			qc::VR_AGT_Remove (G->vr_agby_lg);
 		}
 		// vr_agt_grunt = g = VR_AGBY_Spawn(WID_SHOTGUN, 110, "1");
-		I (OFS_RETURN) = qc::VR_AGBY_Spawn (4.0f, 110.0f, qstr::n1).ofs ();
+		I (OFS_RETURN) = qc::VR_AGBY_Spawn (WID_SHOTGUN, 110.0f, qstr::n1).ofs ();
 		g_ = I (OFS_RETURN);
 		G->vr_agt_grunt = Ent (I (OFS_RETURN));
 		// vr_agby_lg = g;

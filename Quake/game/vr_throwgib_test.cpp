@@ -11,6 +11,7 @@
 #include "gview/vr_throwgib_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -212,17 +213,17 @@ void VR_TG_KillPush ()
 		// if(k == 1) { wid = WID_SWORD; }
 		if (k == 1.0f)
 		{
-			wid = 13.0f;
+			wid = WID_SWORD;
 		}
 		// if(k == 2) { wid = WID_AXE; }
 		if (k == 2.0f)
 		{
-			wid = 2.0f;
+			wid = WID_AXE;
 		}
 		// if(k == 3) { wid = WID_SHOTGUN; }
 		if (k == 3.0f)
 		{
-			wid = 4.0f;
+			wid = WID_SHOTGUN;
 		}
 		// float sp = VR_TG_KillSpeed(vr_et_m, wid);
 		sp = qc::VR_TG_KillSpeed (G->vr_et_m, wid);
@@ -403,7 +404,12 @@ void VR_TG_Frame ()
 		// go = normalize(go);
 		go = qbi::normalize (go);
 		// vr_et_w = VR_ET_ThrowSword(WID_SWORD, at - go * 80, go, (vr_et_case == 3) ? (go * -1) : go, TRUE);
-		G->vr_et_w = qc::VR_ET_ThrowSword (game::self (), 13.0f, at - (go * 80.0f), go, G->vr_et_case == 3.0f ? go * -1.0f : go, 1.0f);
+		G->vr_et_w = qc::VR_ET_ThrowSword (game::self (),
+		                                   WID_SWORD,
+		                                   at - (go * 80.0f),
+		                                   go,
+		                                   G->vr_et_case == 3.0f ? go * -1.0f : go,
+		                                   1.0f);
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vr_et_w.velocity = go * (VR_TG_SPEED * VRMetersToUnits());

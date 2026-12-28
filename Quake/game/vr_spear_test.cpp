@@ -14,6 +14,7 @@
 #include "gview/vr_spear_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -112,7 +113,7 @@ float VR_SP_InHand (Ent p, float h)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SP_InHand);
 	// return VRGetEntWeapon(p, h) == WID_SWORD && VR_ADMelee_Kind(VRGetEntWeaponFlags(p, h)) == VR_SWORDKIND_SPEAR;
-	return (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 13.0f) &&
+	return (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD) &&
 	       (qc::VR_ADMelee_Kind ((E (p)->weaponflags * (h != qk::cVR_OffHand)) +
 	                             (E (p)->weaponflags2 * (h == qk::cVR_OffHand))) == qk::VR_SWORDKIND_SPEAR);
 }
@@ -210,7 +211,7 @@ void VR_SP_Frame ()
 				qc::VR_Test_Check (qc::VR_PoleHeld (game::self (), h), qstr::the_spear_in_the_hand_is);
 			}
 			// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
-			if (qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, 0.0f, t) != 0.0f)
+			if (qc::VR_EH_Blow (WID_SWORD, 6.0f, 0.0f, 0.0f, t) != 0.0f)
 			{
 				// float stuck = w != world && VR_AxeStick_InMonster(w) && w.vr_stick_embed == AXESTICK_POINT;
 				stuck = (w != G->world.ofs () && qc::VR_AxeStick_InMonster (Ent (w))) &&
@@ -283,7 +284,7 @@ void VR_SP_Frame ()
 			G->vr_sp_hp = 0.0f;
 		}
 		// if(VR_EH_Blow(WID_SWORD, 6, 0, TRUE, t))
-		if (qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, 1.0f, t) != 0.0f)
+		if (qc::VR_EH_Blow (WID_SWORD, 6.0f, 0.0f, 1.0f, t) != 0.0f)
 		{
 			// VR_Test_Check(vr_et_m.health < vr_sp_hp, sprintf("a spear's swing at 6 m/s hurts a grunt (%g damage)", vr_sp_hp - vr_et_m.health));
 			t0 = E (G->vr_et_m)->health < G->vr_sp_hp;
@@ -321,7 +322,7 @@ void VR_SP_Frame ()
 			G->vr_et_flags = qc::VR_SP_Flags ();
 			// vr_et_w = VR_ET_ThrowSword(WID_SWORD, vr_et_at - v_forward * 90, v_forward, v_forward, FALSE);
 			G->vr_et_w = qc::VR_ET_ThrowSword (game::self (),
-			                                   13.0f,
+			                                   WID_SWORD,
 			                                   G->vr_et_at - (G->v_forward * 90.0f),
 			                                   G->v_forward,
 			                                   G->v_forward,
@@ -433,7 +434,7 @@ void VR_SP_Frame ()
 		{
 			// VR_EH_Give(WID_SWORD, VR_SP_Flags());
 			t91 = qc::VR_SP_Flags ();
-			qc::VR_EH_Give (game::self (), 13.0f, t91);
+			qc::VR_EH_Give (game::self (), WID_SWORD, t91);
 			// VR_ET_To(6);
 			qc::VR_ET_To (6.0f);
 			// return;
@@ -445,12 +446,12 @@ void VR_SP_Frame ()
 		{
 			// VR_Test_Check(!VR_HasOtherAmmo(h) && WeaponIdToAmmoId(WID_SWORD, VR_SP_Flags()) == AID_NONE && VR_SP_InHand(p, h),
 			t0 = (!qc::VR_HasOtherAmmo (game::self (), h) &&
-			      (qc::WeaponIdToAmmoId (13.0f, qc::VR_SP_Flags ()) == qk::AID_NONE)) &&
+			      (qc::WeaponIdToAmmoId (WID_SWORD, qc::VR_SP_Flags ()) == qk::AID_NONE)) &&
 			     qc::VR_SP_InHand (Ent (p), h);
 			// sprintf("no ammo: no other ammo, none to show (other ammo %g, ammo id %g)", VR_HasOtherAmmo(h), WeaponIdToAmmoId(WID_SWORD, VR_SP_Flags())));
 			t1 = qc::VR_HasOtherAmmo (game::self (), h);
 			t94 = qc::VR_SP_Flags ();
-			F (OFS_RETURN) = qc::WeaponIdToAmmoId (13.0f, t94);
+			F (OFS_RETURN) = qc::WeaponIdToAmmoId (WID_SWORD, t94);
 			bi::sprintf (qstr::no_ammo_no_other_ammo_none, t1, F (OFS_RETURN));
 			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 			// VR_RevGrip_Flip(h);
@@ -513,7 +514,7 @@ void VR_SP_Frame ()
 			QSETV3 (p, fld::velocity, 306227, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// VR_EH_Give(WID_SWORD, VR_SP_Flags());
 			t95 = qc::VR_SP_Flags ();
-			qc::VR_EH_Give (game::self (), 13.0f, t95);
+			qc::VR_EH_Give (game::self (), WID_SWORD, t95);
 			// vr_et_m = VR_ET_Grunt(52);
 			G->vr_et_m = qc::VR_ET_Grunt (52.0f);
 			// makevectors('0 1 0' * p.v_viewangle_y);
@@ -680,11 +681,11 @@ void VR_SP_Frame ()
 			inst = qc::VRGetEntWeaponInst (Ent (p), h).ofs ();
 			// if(vr_et_s == 2 && inst != world && VRGetEntWeapon(p, h) == WID_LIGHTNING && !DW_LanceHeld(h))
 			if (((G->vr_et_s == 2.0f) && (inst != G->world.ofs ()) &&
-			     (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 11.0f)) &&
+			     (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_LIGHTNING)) &&
 			    !qc::DW_LanceHeld (game::self (), h))
 			{
 				// inst.wi_dwvar = DW_VariantFor(WID_LIGHTNING); // (the lightning gun's record as the Lance: vr_ad_test 207's)
-				QSETF (inst, fld::wi_dwvar, 306454, qc::DW_VariantFor (11.0f));
+				QSETF (inst, fld::wi_dwvar, 306454, qc::DW_VariantFor (WID_LIGHTNING));
 			}
 			// if(vr_et_s == 0)
 		}
@@ -703,7 +704,7 @@ void VR_SP_Frame ()
 		// vr_eh_ahead = 34;
 		G->vr_eh_ahead = 34.0f;
 		// if(VR_EH_Blow(lance ? WID_LIGHTNING : WID_SWORD, 6, 0, TRUE, t))
-		if (qc::VR_EH_Blow (lance != 0.0f ? 11.0f : 13.0f, 6.0f, 0.0f, 1.0f, t) != 0.0f)
+		if (qc::VR_EH_Blow (lance != 0.0f ? WID_LIGHTNING : WID_SWORD, 6.0f, 0.0f, 1.0f, t) != 0.0f)
 		{
 			// entity b = VR_Blow(h);
 			b = qc::VR_Blow (game::self (), h).ofs ();

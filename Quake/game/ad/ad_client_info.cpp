@@ -332,9 +332,9 @@ void ad_info_teleportinstant_dest (Ent self)
 	// ad_info_teleport_convert_updown();
 	qc::ad_info_teleport_convert_updown (self);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.mdl = self.model;  // Save model for later
 	self.set (&qfields::mdl, self->model);
 	// setmodel (self, self.mdl); // set size and link into world
@@ -406,9 +406,9 @@ void ad_info_intermission (Ent self)
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(self, ad_MODEL_EMPTY);
 	bi::setmodel (self, Str (G->ad_MODEL_EMPTY));
 	// self.view_ofs = '0 0 0';

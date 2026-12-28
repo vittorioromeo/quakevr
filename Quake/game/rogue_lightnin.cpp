@@ -194,7 +194,7 @@ void ltrail_start (Ent self)
 	// precache_sound("weapons/lhit.wav");
 	bi::precache_sound (qstr::weapons_lhit_wav);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.use = ltrail_start_fire;
@@ -256,7 +256,7 @@ void ltrail_relay (Ent self)
 	// precache_sound("weapons/lhit.wav");
 	bi::precache_sound (qstr::weapons_lhit_wav);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.use = ltrail_start_fire;
@@ -304,7 +304,7 @@ void ltrail_end (Ent self)
 	// precache_sound("weapons/lhit.wav");
 	bi::precache_sound (qstr::weapons_lhit_wav);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.use = ltrail_start_fire;

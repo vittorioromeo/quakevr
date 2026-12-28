@@ -686,7 +686,7 @@ void VR_AGIT_Ledge ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 40);
-		t90 = qc::VR_AGT_Spawn (4.0f, 40.0f).ofs ();
+		t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 40.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// setorigin(g, at);
@@ -927,7 +927,7 @@ void VR_AGIT_Frame ()
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		// p.weapon2 = WID_FIST;
-		Ent (p).set (&qfields::weapon2, 0.0f);
+		Ent (p).set (&qfields::weapon2, WID_FIST);
 		// p.mainhand_lastgrabtime = time - 2;
 		Ent (p).set (&qfields::mainhand_lastgrabtime, G->time - 2.0f);
 		// p.mainhand_lastreleasetime = time - 1;

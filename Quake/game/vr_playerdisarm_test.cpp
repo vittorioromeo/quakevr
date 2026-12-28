@@ -14,6 +14,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/cvars/vr_cvars_agrunt.hpp"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -182,7 +183,7 @@ void VR_PDT_Arm (Ent self, Ent p)
 	float h;
 	int st, ternary;
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, VR_PDT_CLIP);
-	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, qk::VR_PDT_CLIP);
+	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_SHOTGUN, 0.0f, qk::VR_PDT_CLIP);
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
@@ -393,7 +394,7 @@ void VR_PDT_Run (Ent p)
 		// VR_Test_Check(vr_pdt_drop != world && vr_pdt_drop.classname == "thrown_weapon" && vr_pdt_drop.weapon == WID_SHOTGUN &&
 		// vr_pdt_drop.handtouch == wpnthrow_handtouch,
 		t2 = (G->vr_pdt_drop != G->world) && QCPP_SEQ (E (G->vr_pdt_drop)->classname, qstr::thrown_weapon) &&
-		     (E (G->vr_pdt_drop)->weapon == 4.0f) &&
+		     (E (G->vr_pdt_drop)->weapon == WID_SHOTGUN) &&
 		     (E (G->vr_pdt_drop)->handtouch == game::Fn (fnum::wpnthrow_handtouch));
 		// sprintf("dropped as a world weapon you can take: %s, weapon %g", vr_pdt_drop.classname, vr_pdt_drop.weapon));
 		bi::sprintf (qstr::dropped_as_a_world_weapon_you, E (G->vr_pdt_drop)->classname.bits (), E (G->vr_pdt_drop)->weapon);
@@ -646,7 +647,8 @@ void VR_PDT_Melee (Ent p)
 		// vr_pdt_hurt = 0;
 		G->vr_pdt_hurt = 0.0f;
 		// vr_pdt_g = VR_PDT_Grunt(vr_pdt_case == 0 ? WID_SHOTGUN : WID_AXE, vr_pdt_case == 0 ? WID_AXE : 0);
-		G->vr_pdt_g = qc::VR_PDT_Grunt (G->vr_pdt_case == 0.0f ? 4.0f : 2.0f, G->vr_pdt_case == 0.0f ? 2.0f : 0.0f);
+		G->vr_pdt_g = qc::VR_PDT_Grunt (G->vr_pdt_case == 0.0f ? WID_SHOTGUN : WID_AXE,
+		                                G->vr_pdt_case == 0.0f ? WID_AXE : 0.0f);
 		// vr_pdt_h0 = vr_drp_held_n;
 		G->vr_pdt_h0 = G->vr_drp_held_n;
 		// vr_pdt_hd0 = vr_drp_held_done;
@@ -658,8 +660,8 @@ void VR_PDT_Melee (Ent p)
 		// vr_pdt_strikes0 = vr_pdt_g.vr_ag_strikes;
 		G->vr_pdt_strikes0 = E (G->vr_pdt_g)->vr_ag_strikes;
 		// VR_Test_Check(vr_pdt_case == 1 || (vr_pdt_g.vr_ag_gunaxe && vr_pdt_g.vr_ag_wid == WID_SHOTGUN && vr_pdt_g.vr_ag_wid2 == WID_AXE),
-		t0 = (G->vr_pdt_case == 1.0f) || ((E (G->vr_pdt_g)->vr_ag_gunaxe && (E (G->vr_pdt_g)->vr_ag_wid == 4.0f)) &&
-		                                  E (G->vr_pdt_g)->vr_ag_wid2 == 2.0f);
+		t0 = (G->vr_pdt_case == 1.0f) || ((E (G->vr_pdt_g)->vr_ag_gunaxe && (E (G->vr_pdt_g)->vr_ag_wid == WID_SHOTGUN)) &&
+		                                  E (G->vr_pdt_g)->vr_ag_wid2 == WID_AXE);
 		// vr_pdt_g.vr_ag_gunaxe));
 		bi::sprintf (qstr::case_g_spawned_holding_g_and,
 		             G->vr_pdt_case,
@@ -692,7 +694,7 @@ void VR_PDT_Melee (Ent p)
 			G->vr_wpn_dropped = G->world;
 		}
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, VR_PDT_CLIP);
-		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, qk::VR_PDT_CLIP);
+		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_SHOTGUN, 0.0f, qk::VR_PDT_CLIP);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 		// VR_Scene_HoldGiven(p, cVR_MainHand);

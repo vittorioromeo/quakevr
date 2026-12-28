@@ -32,6 +32,7 @@
 #include "../vr/vr_carry2h.hpp"
 #include "vr_radiuslist.h"
 #include "vr_flatlighter.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -594,7 +595,7 @@ float VR_Hand_KindOf (Ent t)
 	// if(t == world)                return VR_HOLD_NONE;
 	if (t == G->world)
 	{
-		return 0.0f;
+		return qk::VR_HOLD_NONE;
 	}
 	// if(isragdoll(t))              return VR_HOLD_RAGDOLL;
 	if (bi::isragdoll (t) != 0.0f)
@@ -845,7 +846,7 @@ void VR_Hand_DeriveHand (Ent xPlayer, float xHand)
 		                         xHand == qk::cVR_OffHand ? qstr::off.id () : qstr::main.id ()));
 	}
 	// float want = foe ? VR_HOLD_FOE : lamp ? VR_HOLD_FLASHLIGHT : VR_HOLD_NONE;
-	want = foe != 0.0f ? qk::VR_HOLD_FOE : (lamp != 0.0f ? qk::VR_HOLD_FLASHLIGHT : 0.0f);
+	want = foe != 0.0f ? qk::VR_HOLD_FOE : (lamp != 0.0f ? qk::VR_HOLD_FLASHLIGHT : qk::VR_HOLD_NONE);
 	// if(want != VR_HOLD_NONE)
 	if (want != qk::VR_HOLD_NONE)
 	{
@@ -1843,9 +1844,9 @@ void VR_Carry_Start (Ent xPlayer, float xHand, Ent xBox)
 	// VR_Carry_FitToHand(xPlayer, xHand, xBox);
 	qc::VR_Carry_FitToHand (xPlayer, xHand, xBox);
 	// xBox.movetype = MOVETYPE_NONE;
-	xBox.set (&qfields::movetype, 0.0f);
+	xBox.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// xBox.solid = SOLID_NOT;
-	xBox.set (&qfields::solid, 0.0f);
+	xBox.set (&qfields::solid, qk::SOLID_NOT);
 	// xBox.velocity = '0 0 0';
 	xBox.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// xBox.avelocity = '0 0 0';
@@ -3015,7 +3016,7 @@ void VR_Carry_Throw (Ent self, Ent xBox, glm::vec3 v)
 	if (missile || blade)
 	{
 		// xBox.throwhit = QVR_THROWHIT_NEVER_HIT;
-		xBox.set (&qfields::throwhit, 0.0f);
+		xBox.set (&qfields::throwhit, qk::QVR_THROWHIT_NEVER_HIT);
 		// xBox.throwdmgspeed = VR_Throw_DmgSpeed();
 		xBox.set (&qfields::throwdmgspeed, qc::VR_Throw_DmgSpeed ());
 		// xBox.carry_thrown = time;
@@ -3333,7 +3334,7 @@ void VR_Carry_Take (float xHand, Ent xBox)
 	if (QI (QCPP_SNE (E (xBox)->model, G->string_null)))
 	{
 		// xBox.solid = SOLID_NOT; // not taken (full up): still held
-		xBox.set (&qfields::solid, 0.0f);
+		xBox.set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
@@ -4188,7 +4189,7 @@ void VR_Carry_TwoHandFrame ()
 		// float letGo = cVR_MainHand;
 		letGo = qk::cVR_MainHand;
 		// float keep = cVR_OffHand;
-		keep = 0.0f;
+		keep = qk::cVR_OffHand;
 		// if(gripMain)
 		if (gripMain != 0.0f)
 		{
@@ -4662,7 +4663,7 @@ void VR_Gib_Touch ()
 	float speed, fast, thrown, t0, t1;
 	glm::vec3 dir;
 	// if(other.vr_gib && self.throwhit != QVR_THROWHIT_NEVER_HIT)
-	if (E (G->other)->vr_gib && (E (G->self)->throwhit != 0.0f))
+	if (E (G->other)->vr_gib && (E (G->self)->throwhit != qk::QVR_THROWHIT_NEVER_HIT))
 	{
 		// return;
 		return;
@@ -4851,7 +4852,7 @@ void VR_Gib_MakeDestroyable (Ent xGib, float xHealthMult)
 	// xGib.th_pain = SUB_NullPain;
 	xGib.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 	// xGib.takedamage = DAMAGE_NO; // until armed: VR_Gib_Think2
-	xGib.set (&qfields::takedamage, 0.0f);
+	xGib.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// xGib.vr_gib_armtime = time + 0.2;
 	xGib.set (&qfields::vr_gib_armtime, G->time + 0.200000003f);
 	// xGib.think2 = VR_Gib_Think2;
@@ -5026,7 +5027,7 @@ float VR_Prop_Kind (Ent e)
 	if ((!E (e)->takedamage || (E (e)->health <= 0.0f)) || (float)((int)E (e)->flags & (int)40.0f) || E (e)->vr_corpse)
 	{
 		// return VR_PROPK_NONE;
-		return 0.0f;
+		return qk::VR_PROPK_NONE;
 	}
 	// if(e.vr_cratekind == 3)
 	if (E (e)->vr_cratekind == 3.0f)
@@ -5337,7 +5338,8 @@ float VR_Prop_HeldSmash (Ent box, glm::vec3 xFrom, glm::vec3 xTo)
 	// float kind = VR_Prop_Kind(box);
 	kind = qc::VR_Prop_Kind (box);
 	// if(kind == VR_PROPK_NONE || box.carry_player != self || box.velocity == '0 0 0')
-	if ((kind == 0.0f) || (E (box)->carry_player != G->self) || qveq (E (box)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
+	if ((kind == qk::VR_PROPK_NONE) || (E (box)->carry_player != G->self) ||
+	    qveq (E (box)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -5507,7 +5509,7 @@ void VR_Gib_Think2 (Ent self)
 	if (!QI (destroyable))
 	{
 		// self.takedamage = DAMAGE_NO;
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// if(cvar_hget(cvarh_vr_gore_stick_thrown) <= 0)
 		if (qbi::cvar_hget (G->cvarh_vr_gore_stick_thrown) <= 0.0f)
 		{
@@ -5746,7 +5748,7 @@ float VR_Gib_Damage (Ent targ, Ent inflictor, Ent, float damage)
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_gib_destroy)))
 	{
 		// targ.takedamage = DAMAGE_NO;
-		targ.set (&qfields::takedamage, 0.0f);
+		targ.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// return FALSE;
 		return 0.0f;
 	}
@@ -6003,7 +6005,7 @@ void VR_Gib_Burst (Ent xGib, glm::vec3 xDir)
 	// VR_Head_StopFlies(xGib);
 	qc::VR_Head_StopFlies (xGib);
 	// xGib.takedamage = DAMAGE_NO;
-	xGib.set (&qfields::takedamage, 0.0f);
+	xGib.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// xGib.th_die = SUB_Null;
 	xGib.set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 	// xGib.vr_gib_hp = 0;
@@ -6021,9 +6023,9 @@ void VR_Gib_Burst (Ent xGib, glm::vec3 xDir)
 	// xGib.flags = xGib.flags - (xGib.flags & FL_FORCEGRABBABLE);
 	xGib.set (&qfields::flags, E (xGib)->flags - (float)((int)E (xGib)->flags & (int)qk::FL_FORCEGRABBABLE));
 	// xGib.movetype = MOVETYPE_NONE;
-	xGib.set (&qfields::movetype, 0.0f);
+	xGib.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// xGib.solid = SOLID_NOT;
-	xGib.set (&qfields::solid, 0.0f);
+	xGib.set (&qfields::solid, qk::SOLID_NOT);
 	// xGib.velocity = '0 0 0';
 	xGib.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// xGib.avelocity = '0 0 0';
@@ -6276,7 +6278,7 @@ float VR_Gore_Stick (Ent g_, glm::vec3 at, glm::vec3 normal, float xSpeed)
 	// g.vr_gib_stuck = time + stick * (0.5 + random());
 	g_.set (&qfields::vr_gib_stuck, G->time + (stick * (0.5f + qbi::random ())));
 	// g.movetype = MOVETYPE_NONE;
-	g_.set (&qfields::movetype, 0.0f);
+	g_.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// g.vr_rigid = 0; // not the rigid bodies' any more (vr_rigid.cpp) until it lands again
 	g_.set (&qfields::vr_rigid, 0.0f);
 	// g.vr_spin = '0 0 0';
@@ -7028,7 +7030,7 @@ void VR_Gib_HeldFrameHand (float xHand)
 		}
 		// if(t < 0 && VRGetEntWeapon(self, xHand) != WID_FIST)
 		if ((t < 0.0f) && (((E (G->self)->weapon * (xHand != qk::cVR_OffHand)) +
-		                    (E (G->self)->weapon2 * (xHand == qk::cVR_OffHand))) != 0.0f))
+		                    (E (G->self)->weapon2 * (xHand == qk::cVR_OffHand))) != WID_FIST))
 		{
 			// t = VR_Gib_OnLine(g, hand, VRGetMuzzlePos(xHand), 1);
 			t = qc::VR_Gib_OnLine (Ent (g_),

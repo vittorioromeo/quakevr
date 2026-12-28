@@ -12,6 +12,7 @@
 #include "gview/vr_flatswap_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -178,55 +179,55 @@ float VR_FSW_Weapon (float c)
 	// if(c == 0) return WID_SHOTGUN;
 	if (c == 0.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(c == 1) return WID_SUPER_SHOTGUN;
 	if (c == 1.0f)
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// if(c == 2) return WID_NAILGUN;
 	if (c == 2.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(c == 3) return WID_SUPER_NAILGUN;
 	if (c == 3.0f)
 	{
-		return 7.0f;
+		return WID_SUPER_NAILGUN;
 	}
 	// if(c == 4) return WID_GRENADE_LAUNCHER;
 	if (c == 4.0f)
 	{
-		return 8.0f;
+		return WID_GRENADE_LAUNCHER;
 	}
 	// if(c == 5) return WID_ROCKET_LAUNCHER;
 	if (c == 5.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// if(c == 6) return WID_LIGHTNING;
 	if (c == 6.0f)
 	{
-		return 11.0f;
+		return WID_LIGHTNING;
 	}
 	// if(c == 7) return WID_AXE;
 	if (c == 7.0f)
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(c == 8) return WID_CHAINSAW;
 	if (c == 8.0f)
 	{
-		return 14.0f;
+		return WID_CHAINSAW;
 	}
 	// if(c == 9) return WID_CROWBAR;
 	if (c == 9.0f)
 	{
-		return 17.0f;
+		return WID_CROWBAR;
 	}
 	// return WID_ADPLASMA;
-	return 22.0f;
+	return WID_ADPLASMA;
 }
 
 // vr_flatswap_test.qc:64
@@ -332,35 +333,35 @@ float VR_FSW_StripWeapon (float ask)
 	// if(ask == 11) return WID_ROCKET_LAUNCHER;
 	if (ask == 11.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// if(ask == 12) return WID_SUPER_SHOTGUN;
 	if (ask == 12.0f)
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// if(ask == 13) return WID_NAILGUN;
 	if (ask == 13.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(ask == 14) return WID_AXE;
 	if (ask == 14.0f)
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(ask == 16) return WID_GRENADE_LAUNCHER;
 	if (ask == 16.0f)
 	{
-		return 8.0f;
+		return WID_GRENADE_LAUNCHER;
 	}
 	// if(ask == 17) return WID_ADPLASMA;
 	if (ask == 17.0f)
 	{
-		return 22.0f;
+		return WID_ADPLASMA;
 	}
 	// return WID_SHOTGUN;
-	return 4.0f;
+	return WID_SHOTGUN;
 }
 
 // vr_flatswap_test.qc:93
@@ -403,7 +404,7 @@ void VR_FSW_Give (Ent p, float xHand, float xWid)
 	// self = p;
 	const SelfScope selfScope (p);
 	// VRGiveEntWeapon(p, xHand, xWid, 0, xWid == WID_FIST ? 0 : WeaponIdToBaseClipSize(xWid));
-	if (xWid == 0.0f)
+	if (xWid == WID_FIST)
 	{
 		ternary = 0.0f;
 	}
@@ -433,7 +434,7 @@ void VR_FSW_SetHands (Ent p, float m, float o)
 	{
 		ternary = 0.0f;
 	}
-	qc::VR_FSW_Give (p, 1.0f, ternary);
+	qc::VR_FSW_Give (p, qk::cVR_MainHand, ternary);
 	// VR_FSW_Give(p, cVR_OffHand, o == 1 ? WID_SHOTGUN : WID_FIST);
 	if (o == 1.0f)
 	{
@@ -533,9 +534,9 @@ void VR_FSW_DropAll (Ent p)
 	// vr_fsw_bo = world;
 	G->vr_fsw_bo = G->world;
 	// VR_FSW_Give(p, cVR_MainHand, WID_FIST);
-	qc::VR_FSW_Give (p, qk::cVR_MainHand, 0.0f);
+	qc::VR_FSW_Give (p, qk::cVR_MainHand, WID_FIST);
 	// VR_FSW_Give(p, cVR_OffHand, WID_FIST);
-	qc::VR_FSW_Give (p, qk::cVR_OffHand, 0.0f);
+	qc::VR_FSW_Give (p, qk::cVR_OffHand, WID_FIST);
 	// };
 }
 
@@ -588,7 +589,7 @@ void VR_FSW_Weapons (Ent p)
 		// VR_FSW_Give(p, cVR_MainHand, w);
 		qc::VR_FSW_Give (p, qk::cVR_MainHand, w);
 		// VR_FSW_Give(p, cVR_OffHand, WID_FIST);
-		qc::VR_FSW_Give (p, qk::cVR_OffHand, 0.0f);
+		qc::VR_FSW_Give (p, qk::cVR_OffHand, WID_FIST);
 		// VR_FSW_To(1, 72); // (a second: drawn, the free hand on its grip or beside it)
 		qc::VR_FSW_To (1.0f, 72.0f);
 		// return;
@@ -632,7 +633,7 @@ void VR_FSW_Weapons (Ent p)
 		bi::sprintf (qstr::weapon_g_now_in_the_left, w, oo, om);
 		qc::VR_Test_Check (QF (t5), Str (QI (F (OFS_RETURN))));
 		// VR_FSW_Give(p, cVR_OffHand, WID_FIST);
-		qc::VR_FSW_Give (p, qk::cVR_OffHand, 0.0f);
+		qc::VR_FSW_Give (p, qk::cVR_OffHand, WID_FIST);
 		// vr_fsw_case = vr_fsw_case + 1;
 		G->vr_fsw_case = G->vr_fsw_case + 1.0f;
 		// VR_FSW_To(0, 4);
@@ -650,22 +651,22 @@ float VR_FSW_MeleeWeapon (float c)
 	// if(c == 0) return WID_AXE;
 	if (c == 0.0f)
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(c == 1) return WID_MJOLNIR;
 	if (c == 1.0f)
 	{
-		return 3.0f;
+		return WID_MJOLNIR;
 	}
 	// if(c == 2) return WID_SWORD;
 	if (c == 2.0f)
 	{
-		return 13.0f;
+		return WID_SWORD;
 	}
 	// if(c == 3) return WID_CROWBAR;
 	if (c == 3.0f)
 	{
-		return 17.0f;
+		return WID_CROWBAR;
 	}
 	// if(c == 4) return WID_SUPERAXE;
 	if (c == 4.0f)
@@ -675,10 +676,10 @@ float VR_FSW_MeleeWeapon (float c)
 	// if(c == 5) return WID_CHAINSAW;
 	if (c == 5.0f)
 	{
-		return 14.0f;
+		return WID_CHAINSAW;
 	}
 	// return WID_SWORD;
-	return 13.0f;
+	return WID_SWORD;
 }
 
 // vr_flatswap_test.qc:244
@@ -797,7 +798,7 @@ void VR_FSW_Melee (Ent p, float first)
 		// cvar_set("vr_flat_melee_2h", ftos(vr_fsw_stance));
 		bi::tune_set (qstr::vr_flat_melee_2h, Str (QI (bi::ftos (G->vr_fsw_stance).bits ())));
 		// VR_FSW_Give(p, cVR_OffHand, WID_FIST);
-		qc::VR_FSW_Give (p, qk::cVR_OffHand, 0.0f);
+		qc::VR_FSW_Give (p, qk::cVR_OffHand, WID_FIST);
 		// if(kind)
 		if (kind != 0.0f)
 		{
@@ -858,7 +859,7 @@ void VR_FSW_Melee (Ent p, float first)
 			return;
 		}
 		// VR_Test_Check(VRGetEntWeapon(p, cVR_MainHand) == w && VRGetEntWeapon(p, cVR_OffHand) == WID_FIST,
-		t7 = ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == w) && (((E (p)->weapon * 0.0f) + E (p)->weapon2) == 0.0f);
+		t7 = ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == w) && (((E (p)->weapon * 0.0f) + E (p)->weapon2) == WID_FIST);
 		// sprintf("weapon %g, stance %g: back in the right hand", w, vr_fsw_stance));
 		bi::sprintf (qstr::weapon_g_stance_g_back_in, w, G->vr_fsw_stance);
 		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
@@ -947,9 +948,9 @@ void VR_FSW_Things (Ent p)
 	if (G->vr_fsw_s == 3.0f)
 	{
 		// float wm = VRGetEntWeapon(p, cVR_MainHand) == WID_SHOTGUN;
-		wm = (E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 4.0f;
+		wm = (E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_SHOTGUN;
 		// float wo = VRGetEntWeapon(p, cVR_OffHand) == WID_SHOTGUN;
-		wo = ((E (p)->weapon * 0.0f) + E (p)->weapon2) == 4.0f;
+		wo = ((E (p)->weapon * 0.0f) + E (p)->weapon2) == WID_SHOTGUN;
 		// entity tm = VR_Carry_Held(p, cVR_MainHand);
 		tm = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs ();
 		// entity to = VR_Carry_Held(p, cVR_OffHand);
@@ -986,7 +987,7 @@ void VR_FSW_Things (Ent p)
 				if (!(h < 2.0f))
 					break;
 				// float hand = h == 0 ? cVR_OffHand : cVR_MainHand;
-				hand = h == 0.0f ? 0.0f : qk::cVR_MainHand;
+				hand = h == 0.0f ? qk::cVR_OffHand : qk::cVR_MainHand;
 				// entity b = VR_Carry_Held(p, hand);
 				b = qc::VR_Carry_Held (p, hand).ofs ();
 				// if(b == world)
@@ -1036,7 +1037,7 @@ void VR_FSW_Strip (Ent p, float ask)
 		// VR_FSW_Give(p, cVR_MainHand, VR_FSW_StripWeapon(ask));
 		qc::VR_FSW_Give (p, qk::cVR_MainHand, qc::VR_FSW_StripWeapon (ask));
 		// VR_FSW_Give(p, cVR_OffHand, WID_FIST);
-		qc::VR_FSW_Give (p, qk::cVR_OffHand, 0.0f);
+		qc::VR_FSW_Give (p, qk::cVR_OffHand, WID_FIST);
 		// vr_fsw_bm = world;
 		G->vr_fsw_bm = G->world;
 		// vr_fsw_bo = world;
@@ -1183,7 +1184,7 @@ float VR_FSW_ReloadBusy (Ent p)
 	t0 = qc::VR_FlatReload_Busy (p, qk::cVR_MainHand);
 	if (!(t0 != 0.0f))
 	{
-		F (OFS_RETURN) = qc::VR_FlatReload_Busy (p, 0.0f);
+		F (OFS_RETURN) = qc::VR_FlatReload_Busy (p, qk::cVR_OffHand);
 	}
 	return t0 || F (OFS_RETURN);
 }
@@ -1245,7 +1246,7 @@ float VR_FSW_ClipStep (Ent p, float c, float k)
 				if (!((i < 6.0f) && (G->vr_fsw_hs < 0.0f)))
 					break;
 				// if(getHolsterWeapon(VR_FlatHolster_Hotspot(i)) == WID_FIST) { vr_fsw_hs = i; }
-				if (qc::getHolsterWeapon (game::self (), qc::VR_FlatHolster_Hotspot (i)) == 0.0f)
+				if (qc::getHolsterWeapon (game::self (), qc::VR_FlatHolster_Hotspot (i)) == WID_FIST)
 				{
 					G->vr_fsw_hs = i;
 				}
@@ -1309,7 +1310,7 @@ float VR_FSW_ClipStep (Ent p, float c, float k)
 	{
 		if (k == 1.0f)
 		{
-			p.set (&qfields::currentammo, 0.0f);
+			p.set (&qfields::currentammo, qk::AID_NONE);
 			return 1.0f;
 		}
 		return 0.0f;
@@ -1365,11 +1366,11 @@ void VR_FSW_Clip (Ent p)
 		{
 			const SelfScope selfScope (p);
 			// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 0);
-			qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_SHOTGUN, 0.0f, 0.0f);
 			// W_SetCurrentAmmoFor(cVR_MainHand);
 			qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 			// VRGiveEntWeapon(p, cVR_OffHand, WID_FLAREGUN, 0, 0);
-			qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 30.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon (p, qk::cVR_OffHand, WID_FLAREGUN, 0.0f, 0.0f);
 			// W_SetCurrentAmmoFor(cVR_OffHand);
 			qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_OffHand);
 			// self = oself;
@@ -1441,7 +1442,7 @@ void VR_FSW_Clip (Ent p)
 			if (!(j < 2.0f))
 				break;
 			// float h = j == 0 ? cVR_MainHand : cVR_OffHand;
-			h = j == 0.0f ? qk::cVR_MainHand : 0.0f;
+			h = j == 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 			// float w = VRGetEntWeapon(p, h);
 			w = (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand));
 			// float want = WeaponIdToAmmoId(w, VRGetEntWeaponFlags(p, h));
@@ -1467,7 +1468,7 @@ void VR_FSW_Clip (Ent p)
 				qc::VR_Test_Check (t8, Str (QI (F (OFS_RETURN))));
 			}
 			// if(w != WID_SHOTGUN)
-			if (w != 4.0f)
+			if (w != WID_SHOTGUN)
 			{
 				// continue;
 				// fired++;
@@ -1525,9 +1526,9 @@ void VR_FSW_Clip (Ent p)
 		             (E (p)->weapon * 0.0f) + E (p)->weapon2);
 		qc::VR_Test_Check (t8, Str (QI (F (OFS_RETURN))));
 		// VR_FSW_Give(p, cVR_MainHand, WID_FIST);
-		qc::VR_FSW_Give (p, qk::cVR_MainHand, 0.0f);
+		qc::VR_FSW_Give (p, qk::cVR_MainHand, WID_FIST);
 		// VR_FSW_Give(p, cVR_OffHand, WID_FIST);
-		qc::VR_FSW_Give (p, qk::cVR_OffHand, 0.0f);
+		qc::VR_FSW_Give (p, qk::cVR_OffHand, WID_FIST);
 		// vr_fsw_case = c + 1;
 		G->vr_fsw_case = c + 1.0f;
 		// VR_FSW_To(0, 30); // (the shot's animation out)
@@ -1566,7 +1567,7 @@ void VR_FNK_SetOne (Ent p, float i, float wid)
 	// entity inst = world;
 	inst = G->world.ofs ();
 	// if(wid != WID_FIST)
-	if (wid != 0.0f)
+	if (wid != WID_FIST)
 	{
 		// VR_WeaponUtil_EntAddWeapon(p, wid);
 		qc::VR_WeaponUtil_EntAddWeapon (p, wid);
@@ -1711,15 +1712,15 @@ void VR_FNK_Step (Ent p, float k)
 	const FnFrame frame (fnum::VR_FNK_Step);
 	float S_, N_, X_, F_, T_;
 	// float S = WID_SHOTGUN;
-	S_ = 4.0f;
+	S_ = WID_SHOTGUN;
 	// float N = WID_NAILGUN;
-	N_ = 6.0f;
+	N_ = WID_NAILGUN;
 	// float X = WID_SUPER_SHOTGUN;
-	X_ = 5.0f;
+	X_ = WID_SUPER_SHOTGUN;
 	// float F = WID_FIST;
-	F_ = 0.0f;
+	F_ = WID_FIST;
 	// float T = WID_LIGHTNING;
-	T_ = 11.0f;
+	T_ = WID_LIGHTNING;
 	// if(k == 0)
 	if (k == 0.0f)
 	{
@@ -1813,9 +1814,9 @@ void VR_FNK_Step (Ent p, float k)
 	if (k == 11.0f)
 	{
 		// VR_FNK_SetHolsters(p, S, N, T, X, WID_GRENADE_LAUNCHER, WID_ROCKET_LAUNCHER);
-		qc::VR_FNK_SetHolsters (p, S_, N_, T_, X_, 8.0f, 10.0f);
+		qc::VR_FNK_SetHolsters (p, S_, N_, T_, X_, WID_GRENADE_LAUNCHER, WID_ROCKET_LAUNCHER);
 		// VR_FSW_Give(p, cVR_OffHand, WID_AXE);
-		qc::VR_FSW_Give (p, qk::cVR_OffHand, 2.0f);
+		qc::VR_FSW_Give (p, qk::cVR_OffHand, WID_AXE);
 		// VR_FNK_Expect(WID_AXE, F, S, N, T, X, WID_GRENADE_LAUNCHER, WID_ROCKET_LAUNCHER, "4 with every holster full: nothing moves");
 		I (54559) = qstr::n4_with_every_holster_full_nothing.id ();
 		QCALL (qc::VR_FNK_Expect, 2.0f, F_, S_, N_, T_, X_, 8.0f, 10.0f);
@@ -1942,11 +1943,11 @@ void VR_FSW_NumKeys (Ent p)
 	if (G->vr_fsw_s == 10.0f)
 	{
 		// VR_FSW_Give(p, cVR_OffHand, WID_FIST);
-		qc::VR_FSW_Give (p, qk::cVR_OffHand, 0.0f);
+		qc::VR_FSW_Give (p, qk::cVR_OffHand, WID_FIST);
 		// VR_FSW_Give(p, cVR_MainHand, WID_ROCKET_LAUNCHER);
-		qc::VR_FSW_Give (p, qk::cVR_MainHand, 10.0f);
+		qc::VR_FSW_Give (p, qk::cVR_MainHand, WID_ROCKET_LAUNCHER);
 		// VR_FNK_SetHolsters(p, WID_SHOTGUN, WID_FIST, WID_FIST, WID_FIST, WID_FIST, WID_FIST);
-		qc::VR_FNK_SetHolsters (p, 4.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+		qc::VR_FNK_SetHolsters (p, WID_SHOTGUN, WID_FIST, WID_FIST, WID_FIST, WID_FIST, WID_FIST);
 		// VR_FSW_To(11, 0);
 		qc::VR_FSW_To (11.0f, 0.0f);
 		// return;
@@ -1987,7 +1988,7 @@ void VR_FSW_NumKeys (Ent p)
 		t8 = qc::VR_FNK_Matches (p);
 		t12 = QI ((E (p)->weapon * 0.0f) + E (p)->weapon2);
 		t16 = E (p)->weapon + (E (p)->weapon2 * 0.0f);
-		F (OFS_RETURN) = qc::VR_FNK_Hol (p, 0.0f);
+		F (OFS_RETURN) = qc::VR_FNK_Hol (p, qk::cVR_OffHand);
 		bi::sprintf (qstr::s_left_g_right_g_holster, G->vr_fnk_what, t12, t16, F (OFS_RETURN));
 		qc::VR_Test_Check (t8, Str (QI (F (OFS_RETURN))));
 		// VR_FSW_To(vr_fsw_s + 1, 0);
@@ -2028,9 +2029,9 @@ void VR_FSW_NumKeys (Ent p)
 		// VR_Test_Check(TRUE, "2H: the empty left hand back on the rocket launcher's grip");
 		qc::VR_Test_Check (1.0f, qstr::n2h_the_empty_left_hand_back);
 		// VR_FSW_Give(p, cVR_MainHand, WID_FIST);
-		qc::VR_FSW_Give (p, qk::cVR_MainHand, 0.0f);
+		qc::VR_FSW_Give (p, qk::cVR_MainHand, WID_FIST);
 		// VR_FNK_SetHolsters(p, WID_FIST, WID_FIST, WID_FIST, WID_FIST, WID_FIST, WID_FIST);
-		qc::VR_FNK_SetHolsters (p, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+		qc::VR_FNK_SetHolsters (p, WID_FIST, WID_FIST, WID_FIST, WID_FIST, WID_FIST, WID_FIST);
 		// VR_FSW_End();
 		qc::VR_FSW_End ();
 		// return;

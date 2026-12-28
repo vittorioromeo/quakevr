@@ -20,6 +20,7 @@
 #include "gview/dwell/dw_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -755,17 +756,17 @@ void DW_WeaponsTest_Give (Ent p)
 	{
 		const SelfScope selfScope (p);
 		// VR_WeaponUtil_EntAddWeapon(p, WID_SUPER_SHOTGUN);
-		qc::VR_WeaponUtil_EntAddWeapon (p, 5.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (p, WID_SUPER_SHOTGUN);
 		// VR_WeaponUtil_EntAddWeapon(p, WID_LIGHTNING);
-		qc::VR_WeaponUtil_EntAddWeapon (p, 11.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (p, WID_LIGHTNING);
 		// VR_WeaponUtil_EntAddWeapon(p, WID_SHOTGUN);
-		qc::VR_WeaponUtil_EntAddWeapon (p, 4.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (p, WID_SHOTGUN);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SUPER_SHOTGUN, 0, WeaponIdToBaseClipSize(WID_SUPER_SHOTGUN));
-		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 5.0f, 0.0f, qc::WeaponIdToBaseClipSize (5.0f));
+		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_SUPER_SHOTGUN, 0.0f, qc::WeaponIdToBaseClipSize (WID_SUPER_SHOTGUN));
 		// p.weaponinst.wi_dwvar = DW_VAR_ROTARY;
 		E (p)->weaponinst.set (&qfields::wi_dwvar, qk::DW_VAR_ROTARY);
 		// VRGiveEntWeapon(p, cVR_OffHand, WID_LIGHTNING, 0, WeaponIdToBaseClipSize(WID_LIGHTNING));
-		qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 11.0f, 0.0f, qc::WeaponIdToBaseClipSize (11.0f));
+		qc::VRGiveEntWeapon (p, qk::cVR_OffHand, WID_LIGHTNING, 0.0f, qc::WeaponIdToBaseClipSize (WID_LIGHTNING));
 		// p.weaponinst2.wi_dwvar = DW_VAR_LANCE;
 		E (p)->weaponinst2.set (&qfields::wi_dwvar, qk::DW_VAR_LANCE);
 		// VR_Scene_HoldGiven(p, cVR_MainHand);
@@ -773,15 +774,15 @@ void DW_WeaponsTest_Give (Ent p)
 		// VR_Scene_HoldGiven(p, cVR_OffHand);
 		qc::VR_Scene_HoldGiven (p, qk::cVR_OffHand);
 		// entity inst = WeaponInst_New(WeaponIdToBaseClipSize(WID_SHOTGUN));
-		inst = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (4.0f)).ofs ();
+		inst = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (WID_SHOTGUN)).ofs ();
 		// inst.wi_dwvar = 3; // (the retired Rifle's: dw_defs.qc)
 		Ent (inst).set (&qfields::wi_dwvar, 3.0f);
 		// p.holsterweapon0 = WID_SHOTGUN; p.holsterweaponflags0 = 0; p.holsterweaponinst0 = inst;
-		p.set (&qfields::holsterweapon0, 4.0f);
+		p.set (&qfields::holsterweapon0, WID_SHOTGUN);
 		p.set (&qfields::holsterweaponflags0, 0.0f);
 		p.set (&qfields::holsterweaponinst0, Ent (inst));
 		// p.holsterweaponmodel0 = WeaponIdToModel(WID_SHOTGUN, 0);
-		p.set (&qfields::holsterweaponmodel0, qc::WeaponIdToModel (4.0f, 0.0f));
+		p.set (&qfields::holsterweaponmodel0, qc::WeaponIdToModel (WID_SHOTGUN, 0.0f));
 		// p.ammo_shells = 100;
 		p.set (&qfields::ammo_shells, 100.0f);
 		// p.ammo_cells = 100;
@@ -816,7 +817,7 @@ void DW_WeaponsTest_Hold (Ent g_, glm::vec3 at)
 	// g.velocity = '0 0 0';
 	g_.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// g.movetype = MOVETYPE_NONE;
-	g_.set (&qfields::movetype, 0.0f);
+	g_.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// g.think = SUB_Null; // (frozen: no animation, no pain's steps off the line)
 	g_.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// g.th_pain = SUB_NullPain;
@@ -993,7 +994,7 @@ void DW_WeaponsTest_Think ()
 			// else if(dw_wt_step == 1) { DW_WeaponsTest_Shoot(p, cVR_MainHand); }
 			break;
 		case 1:
-			qc::DW_WeaponsTest_Shoot (Ent (p), 1.0f);
+			qc::DW_WeaponsTest_Shoot (Ent (p), qk::cVR_MainHand);
 			// else if(dw_wt_step == 2)
 			break;
 		case 2:
@@ -1176,7 +1177,7 @@ void DW_GruntTest (Ent p)
 		if (!(k < 2.0f))
 			break;
 		// float wid = k ? WID_LIGHTNING : WID_SUPER_SHOTGUN;
-		wid = k != 0.0f ? 11.0f : 5.0f;
+		wid = k != 0.0f ? WID_LIGHTNING : WID_SUPER_SHOTGUN;
 		// makevectors(p.angles);
 		bi::makevectors (E (p)->angles);
 		// entity g = VR_AGT_Spawn(-1, 220 + 140 * k);
@@ -1272,7 +1273,7 @@ void DW_ModelsTest_Think (Ent self)
 	rotary = qc::DW_RotaryGauntlet () != 0.0f ? qstr::progs_dw_rotary_mdl_vr.id () : qstr::progs_dw_shot3_mdl_vr.id ();
 	// VR_Test_Check(p.weaponmodel == (data ? rotary : WeaponIdToModel(WID_SUPER_SHOTGUN, 0)),
 	t0 = E (p)->weaponmodel.bits ();
-	ternary_77503 = data != 0.0f ? rotary : qc::WeaponIdToModel (5.0f, 0.0f).id ();
+	ternary_77503 = data != 0.0f ? rotary : qc::WeaponIdToModel (WID_SUPER_SHOTGUN, 0.0f).id ();
 	t0 = QCPP_SEQ (QI (t0), ternary_77503);
 	// sprintf("the Rotary Shotgun drawn as itself (%s)", p.weaponmodel));
 	bi::sprintf (qstr::the_rotary_shotgun_drawn_as_itself, E (p)->weaponmodel.bits ());
@@ -1281,7 +1282,7 @@ void DW_ModelsTest_Think (Ent self)
 	lance = qc::DW_LancePole () != 0.0f ? qstr::progs_dw_lance_mdl_vr.id () : qstr::progs_dw_rail_mdl_vr.id ();
 	// VR_Test_Check(p.weaponmodel2 == (data ? lance : WeaponIdToModel(WID_LIGHTNING, 0)),
 	t0 = E (p)->weaponmodel2.bits ();
-	ternary_77506 = data != 0.0f ? lance : qc::WeaponIdToModel (11.0f, 0.0f).id ();
+	ternary_77506 = data != 0.0f ? lance : qc::WeaponIdToModel (WID_LIGHTNING, 0.0f).id ();
 	t0 = QCPP_SEQ (QI (t0), ternary_77506);
 	// sprintf("the Crystal Lance drawn as itself (%s)", p.weaponmodel2));
 	bi::sprintf (qstr::the_crystal_lance_drawn_as_itself, E (p)->weaponmodel2.bits ());
@@ -1298,7 +1299,7 @@ void DW_ModelsTest_Think (Ent self)
 	// "a plain super shotgun drawn as ours");
 	qc::VR_Test_Check (float (QCPP_SEQ (QI (t0), qc::WeaponIdToModel (5.0f, 0.0f))), qstr::a_plain_super_shotgun_drawn_as);
 	// entity widow = WeaponInst_New(WeaponIdToBaseClipSize(WID_SUPER_SHOTGUN));
-	widow = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (5.0f)).ofs ();
+	widow = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (WID_SUPER_SHOTGUN)).ofs ();
 	// widow.wi_adup = ad_IT_UPGRADE_SSG;
 	Ent (widow).set (&qfields::wi_adup, qk::ad_IT_UPGRADE_SSG);
 	// float adOn = vr_ad_data && AD_WeaponUpgraded(world, widow, ad_IT_UPGRADE_SSG);
@@ -1308,9 +1309,9 @@ void DW_ModelsTest_Think (Ent self)
 	}
 	adOn = G->vr_ad_data && F (OFS_RETURN);
 	// VR_Test_Check(!adOn || AD_WeaponModel(WID_SUPER_SHOTGUN, 0, widow) == "progs/v_shot3.mdl#vr",
-	t0 = !adOn || QCPP_SEQ (qc::AD_WeaponModel (5.0f, 0.0f, Ent (widow)), qstr::progs_v_shot3_mdl_vr);
+	t0 = !adOn || QCPP_SEQ (qc::AD_WeaponModel (WID_SUPER_SHOTGUN, 0.0f, Ent (widow)), qstr::progs_v_shot3_mdl_vr);
 	// sprintf("AD's Widowmaker still its own (%s)", AD_WeaponModel(WID_SUPER_SHOTGUN, 0, widow)));
-	I (OFS_RETURN) = qc::AD_WeaponModel (5.0f, 0.0f, Ent (widow)).id ();
+	I (OFS_RETURN) = qc::AD_WeaponModel (WID_SUPER_SHOTGUN, 0.0f, Ent (widow)).id ();
 	bi::sprintf (qstr::ad_s_widowmaker_still_its_own, F (OFS_RETURN));
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// remove(widow);
@@ -1336,9 +1337,9 @@ void DW_ModelsTest (Ent p, float xRequest)
 		// DW_WeaponsTest_Give(p);
 		qc::DW_WeaponsTest_Give (p);
 		// p.weaponmodel = WeaponIdToModel(WID_SUPER_SHOTGUN, 0);
-		p.set (&qfields::weaponmodel, qc::WeaponIdToModel (5.0f, 0.0f));
+		p.set (&qfields::weaponmodel, qc::WeaponIdToModel (WID_SUPER_SHOTGUN, 0.0f));
 		// p.weaponmodel2 = WeaponIdToModel(WID_LIGHTNING, 0);
-		p.set (&qfields::weaponmodel2, qc::WeaponIdToModel (11.0f, 0.0f));
+		p.set (&qfields::weaponmodel2, qc::WeaponIdToModel (WID_LIGHTNING, 0.0f));
 		// dw_mt_frames = 0;
 		G->dw_mt_frames = 0.0f;
 		// entity t = spawn();
@@ -1355,7 +1356,7 @@ void DW_ModelsTest (Ent p, float xRequest)
 		return;
 	}
 	// float wid = xRequest == 206 ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
-	wid = xRequest == 206.0f ? 5.0f : 11.0f;
+	wid = xRequest == 206.0f ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
 	// entity os = self;
 	// self = p;
 	{
@@ -1428,7 +1429,7 @@ void DW_RifleGoneTest (Ent p)
 				undecodable = undecodable + 1.0f;
 				// if(vr_ag_dec_wid == WID_SHOTGUN) { shotguns++; }
 			}
-			else if (G->vr_ag_dec_wid == 4.0f)
+			else if (G->vr_ag_dec_wid == WID_SHOTGUN)
 			{
 				shotguns = shotguns + 1.0f;
 			}
@@ -1511,8 +1512,8 @@ void DW_RifleGoneTest (Ent p)
 	// VR_Test_Check(DW_VariantFor(WID_SHOTGUN) == 0 && DW_VRModelOf(WID_SHOTGUN) == "",
 	t0 = qc::DW_VariantFor (4.0f) == 0.0f && QCPP_SEQ (qc::DW_VRModelOf (4.0f), qstr::empty);
 	// sprintf("a shotgun has no Dwell variant (%g) nor Dwell model (\"%s\")", DW_VariantFor(WID_SHOTGUN), DW_VRModelOf(WID_SHOTGUN)));
-	t1 = qc::DW_VariantFor (4.0f);
-	I (OFS_RETURN) = qc::DW_VRModelOf (4.0f).id ();
+	t1 = qc::DW_VariantFor (WID_SHOTGUN);
+	I (OFS_RETURN) = qc::DW_VRModelOf (WID_SHOTGUN).id ();
 	bi::sprintf (qstr::a_shotgun_has_no_dwell_variant, t1, F (OFS_RETURN));
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// entity inst = WeaponInst_New(0);
@@ -1528,7 +1529,7 @@ void DW_RifleGoneTest (Ent p)
 	}
 	t0 = t0 && t1;
 	// sprintf("an older save's Rifle record is a plain shotgun: %s", VR_AG_NameOf(WID_SHOTGUN, 0, inst)));
-	I (OFS_RETURN) = qc::VR_AG_NameOf (4.0f, 0.0f, Ent (inst)).id ();
+	I (OFS_RETURN) = qc::VR_AG_NameOf (WID_SHOTGUN, 0.0f, Ent (inst)).id ();
 	bi::sprintf (qstr::an_older_save_s_rifle_record, F (OFS_RETURN));
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// remove(inst);
@@ -1631,7 +1632,7 @@ void DW_PickupTest (Ent p)
 		if (!(k < 2.0f))
 			break;
 		// float wid = k == 0 ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
-		wid = k == 0.0f ? 5.0f : 11.0f;
+		wid = k == 0.0f ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
 		// float vr = k == 0 ? DW_VAR_ROTARY : DW_VAR_LANCE;
 		vr = k == 0.0f ? qk::DW_VAR_ROTARY : qk::DW_VAR_LANCE;
 		// DW_PickupTest_Make(p, "toolgun", k == 0 ? toolgun_dw_rotary : toolgun_dw_lance);
@@ -1708,7 +1709,7 @@ void DW_PickupTest (Ent p)
 		// entity b = vr_grab_made;
 		b = G->vr_grab_made.ofs ();
 		// float bwid = k == 0 ? WID_SHOTGUN : WID_SUPER_SHOTGUN;
-		bwid = k == 0.0f ? 4.0f : 5.0f;
+		bwid = k == 0.0f ? WID_SHOTGUN : WID_SUPER_SHOTGUN;
 		// float bit = k == 0 ? MG3_BLOODY_SG : MG3_BLOODY_SSG;
 		bit = k == 0.0f ? qk::MG3_BLOODY_SG : qk::MG3_BLOODY_SSG;
 		// VR_Test_Check(b != world && b.classname == "thrown_weapon" && b.weapon == bwid && b.vr_bloody_bit == bit &&
@@ -1750,7 +1751,7 @@ void DW_PickupTest (Ent p)
 		}
 		else
 		{
-			hand = k == 0.0f ? qk::cVR_MainHand : 0.0f;
+			hand = k == 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 			// self = p;
 			G->self = p;
 			// VRGiveEntWeapon(p, hand, WID_FIST, 0, 0);
@@ -2251,7 +2252,7 @@ void DW_LanceTest_Think ()
 		// cvar_set("vr_dw_lance_pole", "0");
 		bi::cvar_set (qstr::vr_dw_lance_pole, qstr::n0);
 		// p.weaponmodel = WeaponIdToModel(WID_LIGHTNING, 0); // (as a hand's draw sets it: swapped by AD_SyncWeaponModels)
-		Ent (p).set (&qfields::weaponmodel, qc::WeaponIdToModel (11.0f, 0.0f));
+		Ent (p).set (&qfields::weaponmodel, qc::WeaponIdToModel (WID_LIGHTNING, 0.0f));
 		// else if(dw_lt_frames == 6)
 	}
 	else if (G->dw_lt_frames == 6.0f)
@@ -2871,7 +2872,7 @@ void DW_PushTest_Think ()
 		if (G->dw_pt_trial < 4.0f)
 		{
 			// t.takedamage = DAMAGE_NO;
-			Ent (t).set (&qfields::takedamage, 0.0f);
+			Ent (t).set (&qfields::takedamage, qk::DAMAGE_NO);
 			// else
 			// dw_pt_overkill = cvar("vr_corpse_gib_overkill");
 		}
@@ -3052,7 +3053,7 @@ void DW_RotaryTest_Think ()
 	// entity os = self;
 	os = G->self.ofs ();
 	// float h = cVR_OffHand;
-	h = 0.0f;
+	h = qk::cVR_OffHand;
 	// dw_rt_frames = dw_rt_frames + 1;
 	G->dw_rt_frames = G->dw_rt_frames + 1.0f;
 	// if(dw_rt_frames < 72 && p.offloadportpos == '0 0 0' && dw_rt_was >= 0)
@@ -3154,7 +3155,7 @@ void DW_RotaryTest_Think ()
 		// cvar_set("vr_dw_rotary_gauntlet", "0");
 		bi::cvar_set (qstr::vr_dw_rotary_gauntlet, qstr::n0);
 		// p.weaponmodel2 = WeaponIdToModel(WID_SUPER_SHOTGUN, 0); // (as a hand's draw sets it: swapped by AD_SyncWeaponModels)
-		Ent (p).set (&qfields::weaponmodel2, qc::WeaponIdToModel (5.0f, 0.0f));
+		Ent (p).set (&qfields::weaponmodel2, qc::WeaponIdToModel (WID_SUPER_SHOTGUN, 0.0f));
 		// dw_rt_was = -1 - dw_rt_was;
 		G->dw_rt_was = -1.0f - G->dw_rt_was;
 		// dw_rt_frames = 0;
@@ -3201,13 +3202,13 @@ void DW_RotaryTest (Ent p)
 	{
 		const SelfScope selfScope (p);
 		// VR_WeaponUtil_EntAddWeapon(p, WID_SUPER_SHOTGUN);
-		qc::VR_WeaponUtil_EntAddWeapon (p, 5.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (p, WID_SUPER_SHOTGUN);
 		// VRGiveEntWeapon(p, cVR_OffHand, WID_SUPER_SHOTGUN, 0, 0);
-		qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 5.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (p, qk::cVR_OffHand, WID_SUPER_SHOTGUN, 0.0f, 0.0f);
 		// p.weaponinst2.wi_dwvar = DW_VAR_ROTARY;
 		E (p)->weaponinst2.set (&qfields::wi_dwvar, qk::DW_VAR_ROTARY);
 		// p.weaponmodel2 = WeaponIdToModel(WID_SUPER_SHOTGUN, 0); // (as a hand's draw sets it: swapped by AD_SyncWeaponModels)
-		p.set (&qfields::weaponmodel2, qc::WeaponIdToModel (5.0f, 0.0f));
+		p.set (&qfields::weaponmodel2, qc::WeaponIdToModel (WID_SUPER_SHOTGUN, 0.0f));
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 		// p.ammo_shells = 100;
@@ -3275,12 +3276,12 @@ void DW_WeaponsTest (Ent p, float xRequest)
 	// VR_Test_BeginFlags("dwweapons", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::dwweapons, qk::VR_TEST_LOUD);
 	// VR_Test_Check(p.weapon == WID_SUPER_SHOTGUN && p.weaponinst.wi_dwvar == DW_VAR_ROTARY,
-	t0 = E (p)->weapon == 5.0f && E (E (p)->weaponinst)->wi_dwvar == qk::DW_VAR_ROTARY;
+	t0 = E (p)->weapon == WID_SUPER_SHOTGUN && E (E (p)->weaponinst)->wi_dwvar == qk::DW_VAR_ROTARY;
 	// sprintf("the Rotary Shotgun still in the main hand (weapon %g, variant %g)", p.weapon, p.weaponinst.wi_dwvar));
 	bi::sprintf (qstr::the_rotary_shotgun_still_in_the, E (p)->weapon, E (QI (E (p)->weaponinst.bits ()))->wi_dwvar);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_Test_Check(p.weapon2 == WID_LIGHTNING && p.weaponinst2.wi_dwvar == DW_VAR_LANCE,
-	t0 = E (p)->weapon2 == 11.0f && E (E (p)->weaponinst2)->wi_dwvar == qk::DW_VAR_LANCE;
+	t0 = E (p)->weapon2 == WID_LIGHTNING && E (E (p)->weaponinst2)->wi_dwvar == qk::DW_VAR_LANCE;
 	// sprintf("the Crystal Lance still in the off hand (weapon %g, variant %g)", p.weapon2, p.weaponinst2.wi_dwvar));
 	t1 = E (p)->weaponinst2.bits ();
 	bi::sprintf (qstr::the_crystal_lance_still_in_the, E (p)->weapon2, E (QI (t1))->wi_dwvar);
@@ -3302,7 +3303,7 @@ void DW_WeaponsTest (Ent p, float xRequest)
 	// sprintf("holster 0's shotgun (the retired Rifle's variant: %g) a plain one: %s", p.holsterweaponinst0.wi_dwvar,
 	t1 = E (p)->holsterweaponinst0.bits ();
 	// VR_AG_NameOf(WID_SHOTGUN, 0, p.holsterweaponinst0)));
-	I (OFS_RETURN) = qc::VR_AG_NameOf (4.0f, 0.0f, E (p)->holsterweaponinst0).id ();
+	I (OFS_RETURN) = qc::VR_AG_NameOf (WID_SHOTGUN, 0.0f, E (p)->holsterweaponinst0).id ();
 	bi::sprintf (qstr::holster_0_s_shotgun_the_retired, E (QI (t1))->wi_dwvar, F (OFS_RETURN));
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// if(xRequest == 203)
@@ -3533,7 +3534,7 @@ void DW_OwnedHolster (Ent p, float hs, float xWid)
 	// setHolsterWeaponModel(hs, WeaponIdToModel(xWid, 0));
 	qc::setHolsterWeaponModel (game::self (), hs, Str (QI (qc::WeaponIdToModel (xWid, 0.0f).bits ())));
 	// VRSetEntHolsterWeaponInst(p, hs, xWid == WID_FIST ? world : WeaponInst_New(WeaponIdToBaseClipSize(xWid)));
-	if (xWid == 0.0f)
+	if (xWid == WID_FIST)
 	{
 		ternary = G->world.ofs ();
 	}
@@ -3609,14 +3610,14 @@ void DW_OwnedTest_Think ()
 	bi::sprintf (qstr::no_path_left_a_record_to, (float)qc::WeaponInst_IdentChanges () - G->dw_ot_late0);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// DW_OwnedCheck(p, cVR_OffHand, WID_LIGHTNING, DW_VAR_LANCE, "a plain record put in the off hand, 4 frames on");
-	qc::DW_OwnedCheck (Ent (p), 0.0f, 11.0f, 0.0f, qstr::a_plain_record_put_in_the);
+	qc::DW_OwnedCheck (Ent (p), 0.0f, WID_LIGHTNING, 0.0f, qstr::a_plain_record_put_in_the);
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon (Ent (p), qk::cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	// (weaponident: the Lance his again, the last lightning gun he had, for 232)
 	qc::DW_OwnedPickup (Ent (p), 1.0f, 11.0f, 2.0f);
 	qc::VRGiveEntWeapon (Ent (p), 1.0f, 0.0f, 0.0f, 0.0f);
 	// DW_OwnedHolster(p, VR_FlatHolster_Hotspot(0), WID_SUPER_SHOTGUN); // (for 232: plain, made the Rotary by the sync)
-	qc::DW_OwnedHolster (Ent (p), qc::VR_FlatHolster_Hotspot (0.0f), 5.0f);
+	qc::DW_OwnedHolster (Ent (p), qc::VR_FlatHolster_Hotspot (0.0f), WID_SUPER_SHOTGUN);
 	// remove(self);
 	bi::remove (G->self);
 	// VR_Test_Verdict();
@@ -3646,7 +3647,7 @@ void DW_OwnedTest (Ent p)
 	// p.vr_owned_vars = 0;
 	p.set (&qfields::vr_owned_vars, 0.0f);
 	// VR_WeaponUtil_EntAddWeapon(p, WID_SHOTGUN);
-	qc::VR_WeaponUtil_EntAddWeapon (p, 4.0f);
+	qc::VR_WeaponUtil_EntAddWeapon (p, WID_SHOTGUN);
 	// p.ammo_shells = 100;
 	p.set (&qfields::ammo_shells, 100.0f);
 	// p.ammo_cells = 100;
@@ -3656,11 +3657,11 @@ void DW_OwnedTest (Ent p)
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	// DW_OwnedHolster(p, hs, WID_FIST);
-	qc::DW_OwnedHolster (p, hs, 0.0f);
+	qc::DW_OwnedHolster (p, hs, WID_FIST);
 	// DW_OwnedPickup(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE);
-	qc::DW_OwnedPickup (p, qk::cVR_MainHand, 11.0f, qk::DW_VAR_LANCE);
+	qc::DW_OwnedPickup (p, qk::cVR_MainHand, WID_LIGHTNING, qk::DW_VAR_LANCE);
 	// DW_OwnedPickup(p, cVR_OffHand, WID_SUPER_SHOTGUN, DW_VAR_ROTARY);
-	qc::DW_OwnedPickup (p, qk::cVR_OffHand, 5.0f, qk::DW_VAR_ROTARY);
+	qc::DW_OwnedPickup (p, qk::cVR_OffHand, WID_SUPER_SHOTGUN, qk::DW_VAR_ROTARY);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
@@ -3681,11 +3682,11 @@ void DW_OwnedTest (Ent p)
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, flat ? "the weapon key (8, flat)" : "the weapon key (8, W_ChangeWeapon)");
 	qc::DW_OwnedCheck (p,
 	                   qk::cVR_MainHand,
-	                   11.0f,
+	                   WID_LIGHTNING,
 	                   qk::DW_VAR_LANCE,
 	                   Str (flat != 0.0f ? qstr::the_weapon_key_8_flat.id () : qstr::the_weapon_key_8_w_changeweapon.id ()));
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, WeaponIdToBaseClipSize(WID_SHOTGUN));
-	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, qc::WeaponIdToBaseClipSize (4.0f));
+	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_SHOTGUN, 0.0f, qc::WeaponIdToBaseClipSize (WID_SHOTGUN));
 	// float n, ssg = FALSE;
 	ssg = 0.0f;
 	// for(n = 0; n < 12 && p.weapon != WID_LIGHTNING; n++)
@@ -3696,7 +3697,7 @@ void DW_OwnedTest (Ent p)
 		t0 = QI (n < 12.0f);
 		if (t0)
 		{
-			t1 = E (p)->weapon != 11.0f;
+			t1 = E (p)->weapon != WID_LIGHTNING;
 		}
 		if (!(QF (t0) && t1))
 			break;
@@ -3707,12 +3708,12 @@ void DW_OwnedTest (Ent p)
 		qc::CycleWeaponCommand (game::self (), qk::cVR_MainHand, E (p)->weapon, t0, E (p)->weaponflags, t91);
 		// if(p.weapon == WID_SUPER_SHOTGUN && !ssg)
 		t1 = !ssg;
-		if ((E (p)->weapon == 5.0f) && t1)
+		if ((E (p)->weapon == WID_SUPER_SHOTGUN) && t1)
 		{
 			// ssg = TRUE;
 			ssg = 1.0f;
 			// DW_OwnedCheck(p, cVR_MainHand, WID_SUPER_SHOTGUN, DW_VAR_ROTARY, "next weapon: the super shotgun");
-			qc::DW_OwnedCheck (p, qk::cVR_MainHand, 5.0f, qk::DW_VAR_ROTARY, qstr::next_weapon_the_super_shotgun);
+			qc::DW_OwnedCheck (p, qk::cVR_MainHand, WID_SUPER_SHOTGUN, qk::DW_VAR_ROTARY, qstr::next_weapon_the_super_shotgun);
 		}
 		// }
 		n = n + 1.0f;
@@ -3720,7 +3721,7 @@ void DW_OwnedTest (Ent p)
 	// VR_Test_Check(ssg, "next weapon went through the super shotgun");
 	qc::VR_Test_Check (ssg, qstr::next_weapon_went_through_the_super);
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "next weapon: the lightning gun");
-	qc::DW_OwnedCheck (p, qk::cVR_MainHand, 11.0f, qk::DW_VAR_LANCE, qstr::next_weapon_the_lightning_gun);
+	qc::DW_OwnedCheck (p, qk::cVR_MainHand, WID_LIGHTNING, qk::DW_VAR_LANCE, qstr::next_weapon_the_lightning_gun);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 	// entity pk = spawn();
@@ -3730,14 +3731,14 @@ void DW_OwnedTest (Ent p)
 	// DW_PickupOwned(pk, p);
 	qc::DW_PickupOwned (Ent (pk), p);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_LIGHTNING, 0, WeaponIdToBaseClipSize(WID_LIGHTNING));
-	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 11.0f, 0.0f, qc::WeaponIdToBaseClipSize (11.0f));
+	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_LIGHTNING, 0.0f, qc::WeaponIdToBaseClipSize (WID_LIGHTNING));
 	// DW_VariantGiven(pk, p, cVR_MainHand);
 	qc::DW_VariantGiven (Ent (pk), p, qk::cVR_MainHand);
 	// remove(pk);
 	bi::remove (Ent (pk));
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "a plain lightning gun's pickup");
 	// (weaponident: a plain pickup is a plain gun, never the Lance he had; then the Lance taken again)
-	qc::DW_OwnedCheck (p, qk::cVR_MainHand, 11.0f, 0.0f, qstr::a_plain_lightning_gun_s_pickup);
+	qc::DW_OwnedCheck (p, qk::cVR_MainHand, WID_LIGHTNING, 0.0f, qstr::a_plain_lightning_gun_s_pickup);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon (p, 1.0f, 0.0f, 0.0f, 0.0f);
 	qc::DW_OwnedPickup (p, 1.0f, 11.0f, 2.0f);
@@ -3749,27 +3750,27 @@ void DW_OwnedTest (Ent p)
 	// self.impulse = 0;
 	game::self ().set (&qfields::impulse, 0.0f);
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "the cheat impulse 150 + id");
-	qc::DW_OwnedCheck (p, qk::cVR_MainHand, 11.0f, qk::DW_VAR_LANCE, qstr::the_cheat_impulse_150_id);
+	qc::DW_OwnedCheck (p, qk::cVR_MainHand, WID_LIGHTNING, qk::DW_VAR_LANCE, qstr::the_cheat_impulse_150_id);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 	// DW_OwnedHolster(p, hs, WID_LIGHTNING);
-	qc::DW_OwnedHolster (p, hs, 11.0f);
+	qc::DW_OwnedHolster (p, hs, WID_LIGHTNING);
 	// VRDrawHolsterWeapon(p, cVR_MainHand, hs);
 	qc::VRDrawHolsterWeapon (game::self (), p, qk::cVR_MainHand, hs);
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "a holster's draw (immersive)");
-	qc::DW_OwnedCheck (p, qk::cVR_MainHand, 11.0f, qk::DW_VAR_LANCE, qstr::a_holster_s_draw_immersive);
+	qc::DW_OwnedCheck (p, qk::cVR_MainHand, WID_LIGHTNING, qk::DW_VAR_LANCE, qstr::a_holster_s_draw_immersive);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 	// DW_OwnedHolster(p, hs, WID_LIGHTNING);
-	qc::DW_OwnedHolster (p, hs, 11.0f);
+	qc::DW_OwnedHolster (p, hs, WID_LIGHTNING);
 	// VR_Wheel_Pick(cVR_MainHand, 0);
 	qc::VR_Wheel_Pick (qk::cVR_MainHand, 0.0f);
 	// self = p;
 	G->self = p;
 	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "the weapon wheel's pick");
-	qc::DW_OwnedCheck (p, qk::cVR_MainHand, 11.0f, qk::DW_VAR_LANCE, qstr::the_weapon_wheel_s_pick);
+	qc::DW_OwnedCheck (p, qk::cVR_MainHand, WID_LIGHTNING, qk::DW_VAR_LANCE, qstr::the_weapon_wheel_s_pick);
 	// DW_OwnedHolster(p, hs, WID_FIST);
-	qc::DW_OwnedHolster (p, hs, 0.0f);
+	qc::DW_OwnedHolster (p, hs, WID_FIST);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 	// entity d = spawn();
@@ -3777,7 +3778,7 @@ void DW_OwnedTest (Ent p)
 	// setorigin(d, p.origin);
 	bi::setorigin (Ent (d), E (p)->origin);
 	// entity prop = VR_DeathDropOf(d, WID_LIGHTNING, 0, world, cVR_MainHand);
-	prop = qc::VR_DeathDropOf (Ent (d), 11.0f, 0.0f, G->world, qk::cVR_MainHand).ofs ();
+	prop = qc::VR_DeathDropOf (Ent (d), WID_LIGHTNING, 0.0f, G->world, qk::cVR_MainHand).ofs ();
 	// remove(d);
 	bi::remove (Ent (d));
 	// VR_Test_Check(prop != world && prop.weaponinst.wi_dwvar == 0, "a plain lightning gun prop made (its record plain)");
@@ -3796,7 +3797,7 @@ void DW_OwnedTest (Ent p)
 	qc::DW_OwnedPickup (p, 1.0f, 11.0f, qk::DW_VAR_LANCE);
 	G->self = p;
 	// prop = VR_DeathDropOf(p, WID_LIGHTNING, 0, world, cVR_MainHand);
-	prop = qc::VR_DeathDropOf (p, 11.0f, 0.0f, G->world, qk::cVR_MainHand).ofs ();
+	prop = qc::VR_DeathDropOf (p, WID_LIGHTNING, 0.0f, G->world, qk::cVR_MainHand).ofs ();
 	// VR_Test_Check(prop != world && prop.weaponinst.wi_dwvar == DW_VAR_LANCE, sprintf("his own drop of a lightning gun: "
 	t0 = QI ((prop != G->world.ofs ()) && (E (E (prop)->weaponinst)->wi_dwvar == qk::DW_VAR_LANCE));
 	// "its record's variant %g", prop.weaponinst.wi_dwvar));
@@ -3814,9 +3815,9 @@ void DW_OwnedTest (Ent p)
 	// dw_ot_late0 = wi_owned_late;
 	G->dw_ot_late0 = (float)qc::WeaponInst_IdentChanges (); // (weaponident: the guard's count)
 	// p.weapon2 = WID_LIGHTNING;
-	p.set (&qfields::weapon2, 11.0f);
+	p.set (&qfields::weapon2, WID_LIGHTNING);
 	// p.weaponinst2 = WeaponInst_New(WeaponIdToBaseClipSize(WID_LIGHTNING));
-	p.set (&qfields::weaponinst2, qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (11.0f)));
+	p.set (&qfields::weaponinst2, qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (WID_LIGHTNING)));
 	// self = os;
 	G->self = Ent (os);
 	// dw_ot_frames = 0;
@@ -3852,7 +3853,7 @@ void DW_OwnedTest2 (Ent p)
 		// entity r = VRGetEntHolsterWeaponInst(p, hs);
 		r = qc::VRGetEntHolsterWeaponInst (p, hs).ofs ();
 		// VR_Test_Check(getHolsterWeapon(hs) == WID_SUPER_SHOTGUN && r.wi_dwvar == DW_VAR_ROTARY,
-		t0 = qc::getHolsterWeapon (game::self (), hs) == 5.0f && E (r)->wi_dwvar == qk::DW_VAR_ROTARY;
+		t0 = qc::getHolsterWeapon (game::self (), hs) == WID_SUPER_SHOTGUN && E (r)->wi_dwvar == qk::DW_VAR_ROTARY;
 		// sprintf("holster 0's super shotgun the Rotary (weapon %g, variant %g)", getHolsterWeapon(hs), r.wi_dwvar));
 		F (OFS_RETURN) = qc::getHolsterWeapon (game::self (), hs);
 		bi::sprintf (qstr::holster_0_s_super_shotgun_the, F (OFS_RETURN), E (r)->wi_dwvar);
@@ -3873,7 +3874,7 @@ void DW_OwnedTest2 (Ent p)
 		}
 		game::self ().set (&qfields::impulse, 0.0f);
 		// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "the weapon key's lightning gun");
-		qc::DW_OwnedCheck (p, qk::cVR_MainHand, 11.0f, qk::DW_VAR_LANCE, qstr::the_weapon_key_s_lightning_gun);
+		qc::DW_OwnedCheck (p, qk::cVR_MainHand, WID_LIGHTNING, qk::DW_VAR_LANCE, qstr::the_weapon_key_s_lightning_gun);
 		// self = os;
 	}
 	// VR_Test_Verdict();
@@ -3906,7 +3907,7 @@ void DW_OwnedMP_Setup ()
 		// p.ammo_cells = 100;
 		Ent (p).set (&qfields::ammo_cells, 100.0f);
 		// DW_OwnedPickup(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE);
-		qc::DW_OwnedPickup (Ent (p), qk::cVR_MainHand, 11.0f, qk::DW_VAR_LANCE);
+		qc::DW_OwnedPickup (Ent (p), qk::cVR_MainHand, WID_LIGHTNING, qk::DW_VAR_LANCE);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
@@ -3942,7 +3943,7 @@ void DW_OwnedMP_Think ()
 		if (!p)
 			break;
 		// if(p.weapon == WID_LIGHTNING) { got = p; }
-		if (E (p)->weapon == 11.0f)
+		if (E (p)->weapon == WID_LIGHTNING)
 		{
 			got = p;
 		}
@@ -3990,7 +3991,7 @@ void DW_OwnedMP_Think ()
 		bi::sprintf (qstr::s_respawned_still_owns_the_lance, E (q)->netname.bits (), E (q)->vr_owned_vars);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_WeaponUtil_EntAddWeapon(q, WID_LIGHTNING);
-		qc::VR_WeaponUtil_EntAddWeapon (Ent (q), 11.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (Ent (q), WID_LIGHTNING);
 		// q.ammo_cells = 100;
 		Ent (q).set (&qfields::ammo_cells, 100.0f);
 		// VRGiveEntWeapon(q, cVR_MainHand, WID_FIST, 0, 0);
@@ -4072,7 +4073,7 @@ void DW_CoexistTake (int p, float xHand, int xSpawn, int xWhat)
 	// entity w = vr_grab_made;
 	w = G->vr_grab_made.ofs ();
 	// VR_Test_Check(w != world && w.weapon == WID_LIGHTNING, sprintf("the toolgun's %s laid (weapon %g)", xWhat,
-	t0 = w != G->world.ofs () && E (w)->weapon == 11.0f;
+	t0 = w != G->world.ofs () && E (w)->weapon == WID_LIGHTNING;
 	// w != world ? w.weapon : -1));
 	bi::sprintf (qstr::the_toolgun_s_s_laid_weapon, xWhat, w != G->world.ofs () ? E (w)->weapon : -1.0f);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -4107,7 +4108,7 @@ void DW_CoexistCheck (int p, float xHand, float xLance, float xModels, int xWhat
 	plasma = ((r != G->world.ofs ()) && (E (r)->wi_dwvar == 0.0f)) &&
 	         (float)((int)E (r)->wi_adup & (int)qk::ad_IT_UPGRADE_LG);
 	// VR_Test_Check(wid == WID_LIGHTNING && (xLance ? lance : plasma), sprintf("%s: the %s hand's weapon %g, variant %g, "
-	t4 = (wid == 11.0f) && (xLance != 0.0f ? lance : plasma);
+	t4 = (wid == WID_LIGHTNING) && (xLance != 0.0f ? lance : plasma);
 	// "upgrade %g (want the %s)", xWhat, xHand == cVR_OffHand ? "off" : "main", wid, r != world ? r.wi_dwvar : -1,
 	ternary_77509 = xHand == qk::cVR_OffHand ? qstr::off.id () : qstr::main.id ();
 	// r != world ? r.wi_adup : -1, xLance ? "Crystal Lance" : "Plasma Gun"));
@@ -4129,7 +4130,7 @@ void DW_CoexistCheck (int p, float xHand, float xLance, float xModels, int xWhat
 	// string want = xLance ? DW_VRModelOf(WID_LIGHTNING) : "progs/v_plasma.mdl#vr";
 	if (xLance != 0.0f)
 	{
-		t4 = qc::DW_VRModelOf (11.0f).bits ();
+		t4 = qc::DW_VRModelOf (WID_LIGHTNING).bits ();
 		ternary_77516 = QI (t4);
 	}
 	else
@@ -4208,11 +4209,11 @@ void DW_CoexistRound (int p, float xLanceFirst)
 		// entity rec = VRGetEntWeaponInst(p, plasmaHand);
 		rec = qc::VRGetEntWeaponInst (Ent (p), plasmaHand).ofs ();
 		// setHolsterWeapon(hs, WID_LIGHTNING);
-		qc::setHolsterWeapon (game::self (), hs, 11.0f);
+		qc::setHolsterWeapon (game::self (), hs, WID_LIGHTNING);
 		// setHolsterWeaponFlags(hs, 0);
 		qc::setHolsterWeaponFlags (game::self (), hs, 0.0f);
 		// setHolsterWeaponModel(hs, WeaponIdToModel(WID_LIGHTNING, 0));
-		I (OFS_RETURN) = qc::WeaponIdToModel (11.0f, 0.0f).id ();
+		I (OFS_RETURN) = qc::WeaponIdToModel (WID_LIGHTNING, 0.0f).id ();
 		qc::setHolsterWeaponModel (game::self (), hs, Str (QI (F (OFS_RETURN))));
 		// VRSetEntHolsterWeaponInst(p, hs, rec);
 		qc::VRSetEntHolsterWeaponInst (Ent (p), hs, Ent (rec));
@@ -4338,7 +4339,7 @@ void DW_CoexistTest (int p)
 		return;
 	}
 	// VR_WeaponUtil_EntAddWeapon(p, WID_LIGHTNING);
-	qc::VR_WeaponUtil_EntAddWeapon (Ent (p), 11.0f);
+	qc::VR_WeaponUtil_EntAddWeapon (Ent (p), WID_LIGHTNING);
 	// p.ammo_cells = 100;
 	Ent (p).set (&qfields::ammo_cells, 100.0f);
 	// entity t = spawn();

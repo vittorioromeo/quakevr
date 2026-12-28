@@ -198,7 +198,7 @@ void ad_InitTrigger (Ent self)
 	// self.solid = ad_SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.mdl = self.model;  // Save model for later
 	self.set (&qfields::mdl, self->model);
 	// setmodel (self, self.mdl); // set size and link into world
@@ -928,7 +928,7 @@ void ad_spawn_tdeath (glm::vec3 ad_org, Ent ad_death_owner)
 	// ad_death.owner = ad_death_owner;
 	Ent (ad_death).set (&qfields::owner, ad_death_owner);
 	// ad_death.movetype = ad_MOVETYPE_NONE;
-	Ent (ad_death).set (&qfields::movetype, 0.0f);
+	Ent (ad_death).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_death.solid = ad_SOLID_TRIGGER;
 	Ent (ad_death).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// ad_death.angles = '0 0 0';

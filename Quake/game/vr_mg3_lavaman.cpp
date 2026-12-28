@@ -12,6 +12,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_to.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -82,7 +83,7 @@ void lavaman_force_death ()
 		return;
 	}
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.health = 0;
 	self.set (&qfields::health, 0.0f);
 	// killed_monsters = killed_monsters + 1;
@@ -118,7 +119,7 @@ float MG3_LavaManDamage (Ent, Ent inflictor, Ent attacker, float damage)
 	// if(attacker.classname == "player" && hit_kind == QVR_HITKIND_SHOT && hit_hand >= 0 &&
 	// VRGetEntWeapon(attacker, hit_hand) == WID_LIGHTNING)
 	if (QCPP_SEQ (E (attacker)->classname, qstr::player) && (G->hit_kind == qk::QVR_HITKIND_SHOT) && (G->hit_hand >= 0.0f) &&
-	    (((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) == 11.0f))
+	    (((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) == WID_LIGHTNING))
 	{
 		// return damage;
 		return damage;

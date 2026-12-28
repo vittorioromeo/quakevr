@@ -707,7 +707,7 @@ void VR_AgArmor_FxTestFrame (float start)
 	if (start != 0.0f)
 	{
 		// VR_Test_BeginFlags("agarmor fx test", VR_TEST_LOUD); // (its lines printed without developer 1)
-		qc::VR_Test_BeginFlags (qstr::agarmor_fx_test, 1.0f);
+		qc::VR_Test_BeginFlags (qstr::agarmor_fx_test, qk::VR_TEST_LOUD);
 		// vr_aft_rule = cvar_hget(cvarh_vr_agarmor_rule);
 		G->vr_aft_rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
 		// vr_aft_helm = cvar_hget(cvarh_vr_agarmor_helmet_head);

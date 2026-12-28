@@ -514,11 +514,11 @@ void cu_move_player_to_intermission (Ent cu_client, Ent cu_spot)
 	// cu_client.nextthink = time + 0.5;
 	cu_client.set (&qfields::nextthink, G->time + 0.5f);
 	// cu_client.takedamage = cu_DAMAGE_NO;
-	cu_client.set (&qfields::takedamage, 0.0f);
+	cu_client.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// cu_client.solid = cu_SOLID_NOT;
-	cu_client.set (&qfields::solid, 0.0f);
+	cu_client.set (&qfields::solid, qk::SOLID_NOT);
 	// cu_client.movetype = cu_MOVETYPE_NONE;
-	cu_client.set (&qfields::movetype, 0.0f);
+	cu_client.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// cu_client.goalentity = cu_spot;
 	cu_client.set (&qfields::goalentity, cu_spot);
 	// setorigin (cu_client, cu_spot.origin);

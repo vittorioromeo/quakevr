@@ -210,7 +210,7 @@ void VR_ShockArcs_TestFrame ()
 			// vr_sa_caster.flags = FL_MONSTER;
 			G->vr_sa_caster.set (&qfields::flags, qk::FL_MONSTER);
 			// vr_sa_caster.takedamage = DAMAGE_NO;
-			G->vr_sa_caster.set (&qfields::takedamage, 0.0f);
+			G->vr_sa_caster.set (&qfields::takedamage, qk::DAMAGE_NO);
 			// setorigin(vr_sa_caster, p.origin - VR_WZ_Dir(vr_sa_yaw) * VR_SA_BEHIND);
 			v0 = E (p)->origin;
 			QSETV (OFS_RETURN, qc::VR_WZ_Dir (G->vr_sa_yaw));

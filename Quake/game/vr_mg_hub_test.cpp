@@ -13,6 +13,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -947,19 +948,19 @@ void MG1_H_Route (float request)
 		// MG_ProgressTest(8);
 		qc::MG_ProgressTest (8.0f);
 		// p.holsterweapon0 = WID_SHOTGUN; p.holsterweaponflags0 = 0; p.holsterweaponinst0 = WeaponInst_Carried(WID_SHOTGUN, 1, 0);
-		QSETF (p, fld::holsterweapon0, 346351, 4.0f);
+		QSETF (p, fld::holsterweapon0, 346351, WID_SHOTGUN);
 		QSETF (p, fld::holsterweaponflags0, 346353, 0.0f);
-		I (OFS_RETURN) = qc::WeaponInst_Carried (4.0f, 1.0f, 0.0f).ofs ();
+		I (OFS_RETURN) = qc::WeaponInst_Carried (WID_SHOTGUN, 1.0f, 0.0f).ofs ();
 		QSETI (p, fld::holsterweaponinst0, 346359, I (OFS_RETURN));
 		// p.holsterweapon1 = WID_SHOTGUN; p.holsterweaponflags1 = 0; p.holsterweaponinst1 = WeaponInst_Carried(WID_SHOTGUN, 2, 0);
-		QSETF (p, fld::holsterweapon1, 346361, 4.0f);
+		QSETF (p, fld::holsterweapon1, 346361, WID_SHOTGUN);
 		QSETF (p, fld::holsterweaponflags1, 346363, 0.0f);
-		I (OFS_RETURN) = qc::WeaponInst_Carried (4.0f, 2.0f, 0.0f).ofs ();
+		I (OFS_RETURN) = qc::WeaponInst_Carried (WID_SHOTGUN, 2.0f, 0.0f).ofs ();
 		QSETI (p, fld::holsterweaponinst1, 346369, I (OFS_RETURN));
 		// p.holsterweapon2 = WID_SHOTGUN; p.holsterweaponflags2 = 0; p.holsterweaponinst2 = WeaponInst_Carried(WID_SHOTGUN, 3, 0);
-		QSETF (p, fld::holsterweapon2, 346371, 4.0f);
+		QSETF (p, fld::holsterweapon2, 346371, WID_SHOTGUN);
 		QSETF (p, fld::holsterweaponflags2, 346373, 0.0f);
-		I (OFS_RETURN) = qc::WeaponInst_Carried (4.0f, 3.0f, 0.0f).ofs ();
+		I (OFS_RETURN) = qc::WeaponInst_Carried (WID_SHOTGUN, 3.0f, 0.0f).ofs ();
 		QSETI (p, fld::holsterweaponinst2, 346379, I (OFS_RETURN));
 		// p.holsterweapon3 = WID_SHOTGUN; p.holsterweaponflags3 = 0; p.holsterweaponinst3 = WeaponInst_Carried(WID_SHOTGUN, 4, 0);
 		QSETF (p, fld::holsterweapon3, 346381, 4.0f);
@@ -967,14 +968,14 @@ void MG1_H_Route (float request)
 		I (OFS_RETURN) = qc::WeaponInst_Carried (4.0f, 4.0f, 0.0f).ofs ();
 		QSETI (p, fld::holsterweaponinst3, 346389, I (OFS_RETURN));
 		// p.holsterweapon4 = WID_SHOTGUN; p.holsterweaponflags4 = 0; p.holsterweaponinst4 = WeaponInst_Carried(WID_SHOTGUN, 5, 0);
-		QSETF (p, fld::holsterweapon4, 346391, 4.0f);
+		QSETF (p, fld::holsterweapon4, 346391, WID_SHOTGUN);
 		QSETF (p, fld::holsterweaponflags4, 346393, 0.0f);
-		I (OFS_RETURN) = qc::WeaponInst_Carried (4.0f, 5.0f, 0.0f).ofs ();
+		I (OFS_RETURN) = qc::WeaponInst_Carried (WID_SHOTGUN, 5.0f, 0.0f).ofs ();
 		QSETI (p, fld::holsterweaponinst4, 346399, I (OFS_RETURN));
 		// p.holsterweapon5 = WID_SHOTGUN; p.holsterweaponflags5 = 0; p.holsterweaponinst5 = WeaponInst_Carried(WID_SHOTGUN, 6, 0);
-		QSETF (p, fld::holsterweapon5, 346401, 4.0f);
+		QSETF (p, fld::holsterweapon5, 346401, WID_SHOTGUN);
 		QSETF (p, fld::holsterweaponflags5, 346403, 0.0f);
-		I (OFS_RETURN) = qc::WeaponInst_Carried (4.0f, 6.0f, 0.0f).ofs ();
+		I (OFS_RETURN) = qc::WeaponInst_Carried (WID_SHOTGUN, 6.0f, 0.0f).ofs ();
 		QSETI (p, fld::holsterweaponinst5, 346409, I (OFS_RETURN));
 		// dprint("mghubtest: seeded all six independent holster clips/ids; hold both grips for hand carry\n");
 		bi::dprint (qstr::mghubtest_seeded_all_six_independent);

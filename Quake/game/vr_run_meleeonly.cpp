@@ -8,6 +8,8 @@
 #include "gview/vr_run_meleeonly.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
+#include "game_consts.h"
 
 namespace
 {
@@ -43,13 +45,13 @@ float VR_RunMeleeOnly_IsGun (float wid)
 	const FnFrame frame (fnum::VR_RunMeleeOnly_IsGun);
 	float t90;
 	// if(wid == WID_MJOLNIR || wid == WID_CHAINSAW) return FALSE;
-	if ((wid == 3.0f) || (wid == 14.0f))
+	if ((wid == WID_MJOLNIR) || (wid == WID_CHAINSAW))
 	{
 		return 0.0f;
 	}
 	// return (WeaponIdToAmmoId(wid, 0) != AID_NONE) || VR_IsEnemyGun(wid) || wid == WID_FLAREGUN;
 	t90 = qc::WeaponIdToAmmoId (wid, 0.0f);
-	return ((t90 != 0.0f) || qc::VR_IsEnemyGun (wid)) || (wid == 30.0f);
+	return ((t90 != qk::AID_NONE) || qc::VR_IsEnemyGun (wid)) || (wid == WID_FLAREGUN);
 }
 
 // vr_run_meleeonly.qc:31

@@ -103,7 +103,7 @@ Ent VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 		return G->world;
 	}
 	// g.takedamage = DAMAGE_NO;
-	Ent (g_).set (&qfields::takedamage, 0.0f);
+	Ent (g_).set (&qfields::takedamage, qk::DAMAGE_NO);
 	// g.health = 1000;
 	Ent (g_).set (&qfields::health, 1000.0f);
 	// return g;
@@ -314,7 +314,7 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	// g.flags = g.flags | FL_MONSTER; // (VR_AgArmor_SetCmd's wearers)
 	Ent (g_).set (&qfields::flags, (float)((int)E (g_)->flags | (int)qk::FL_MONSTER));
 	// g.takedamage = DAMAGE_NO;
-	Ent (g_).set (&qfields::takedamage, 0.0f);
+	Ent (g_).set (&qfields::takedamage, qk::DAMAGE_NO);
 	// g.health = 1000;
 	Ent (g_).set (&qfields::health, 1000.0f);
 	// g.think = VR_AS_BeastHold;
@@ -322,7 +322,7 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	// g.nextthink = time + 0.1;
 	Ent (g_).set (&qfields::nextthink, G->time + 0.100000001f);
 	// g.movetype = MOVETYPE_NONE;
-	Ent (g_).set (&qfields::movetype, 0.0f);
+	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// vr_as_subject = g;
 	G->vr_as_subject = Ent (g_);
 	// return g;

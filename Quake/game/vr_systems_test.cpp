@@ -15,6 +15,7 @@
 #include "gview/vr_systems_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -227,7 +228,7 @@ Ent VR_ST_Grunt (glm::vec3 xAt, float xFreeze)
 	// self.angles_y = p.angles_y + 180;
 	QSETF (G->self, fld::angles_y, 268160, E (p)->angles.y + 180.0f);
 	// self.weapon = WID_SHOTGUN; // (an armed grunt: VR_AGT_Spawn's way)
-	game::self ().set (&qfields::weapon, 4.0f);
+	game::self ().set (&qfields::weapon, WID_SHOTGUN);
 	// VR_AM_Spawn(VR_AM_GRUNT);
 	qc::VR_AM_Spawn (qk::VR_AM_GRUNT);
 	// VR_AgArmor_Give(self, 0, 0); // (no plates: a kill is one blow, its material flesh)
@@ -912,7 +913,7 @@ void VR_ST_Run ()
 			// float td = vr_st_b.takedamage;
 			td = E (G->vr_st_b)->takedamage;
 			// vr_st_b.takedamage = DAMAGE_NO;
-			G->vr_st_b.set (&qfields::takedamage, 0.0f);
+			G->vr_st_b.set (&qfields::takedamage, qk::DAMAGE_NO);
 			// T_RadiusDamage(bl, p, 120, world);
 			qc::T_RadiusDamage (Ent (bl), Ent (p), 120.0f, G->world);
 			// vr_st_b.takedamage = td;

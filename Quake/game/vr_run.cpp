@@ -8,6 +8,7 @@
 #include "gview/vr_run.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -283,13 +284,13 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	if (sg == qk::RUN_SG_SHOTGUN)
 	{
 		// load = ((!noShotgun) && (gunHolster == WID_SHOTGUN));
-		load = (!noShotgun) && (gunHolster == 4.0f);
+		load = (!noShotgun) && (gunHolster == WID_SHOTGUN);
 		// else if(sg == RUN_SG_NAILPISTOL)
 	}
 	else if (sg == qk::RUN_SG_NAILPISTOL)
 	{
 		// load = (noShotgun && (gunHolster == WID_NAILPISTOL) && ((p.hipnotic_items & HIP_IT_NAILPISTOL) != 0));
-		load = noShotgun && (gunHolster == 29.0f) &&
+		load = noShotgun && (gunHolster == WID_NAILPISTOL) &&
 		       ((float)((int)E (p)->hipnotic_items & (int)qk::HIP_IT_NAILPISTOL) != 0.0f);
 		// if(p.holsterweaponinst3.wi_clip != VR_NailPistol_MagSize()) load = FALSE;
 		t0 = E (E (p)->holsterweaponinst3)->wi_clip;
@@ -307,20 +308,20 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	else if (sg == qk::RUN_SG_REVOLVER)
 	{
 		// load = (noShotgun && (gunHolster == WID_REVOLVER) && ((p.hipnotic_items & HIP_IT_REVOLVER) != 0));
-		load = noShotgun && (gunHolster == 31.0f) &&
+		load = noShotgun && (gunHolster == WID_REVOLVER) &&
 		       ((float)((int)E (p)->hipnotic_items & (int)qk::HIP_IT_REVOLVER) != 0.0f);
 		// else
 		// load = (noShotgun && (gunHolster == WID_FIST));
 	}
 	else
 	{
-		load = noShotgun && (gunHolster == 0.0f);
+		load = noShotgun && (gunHolster == WID_FIST);
 		// if(sm == RUN_SM_AXE)
 	}
 	if (sm == qk::RUN_SM_AXE)
 	{
 		// if(noAxe || meleeHolster != WID_AXE) load = FALSE;
-		if (noAxe || (meleeHolster != 2.0f))
+		if (noAxe || (meleeHolster != WID_AXE))
 		{
 			load = 0.0f;
 		}
@@ -329,7 +330,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	else if (sm == qk::RUN_SM_DAGGER)
 	{
 		// if(!noAxe || meleeHolster != WID_SWORD || VR_ADMelee_Kind(p.holsterweaponflags2) != VR_SWORDKIND_DAGGER) load = FALSE;
-		t1 = meleeHolster != 13.0f;
+		t1 = meleeHolster != WID_SWORD;
 		if ((!noAxe) || t1 || (qc::VR_ADMelee_Kind (E (p)->holsterweaponflags2) != qk::VR_SWORDKIND_DAGGER))
 		{
 			load = 0.0f;
@@ -347,7 +348,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		// else
 		// if(!noAxe || meleeHolster != WID_FIST) load = FALSE;
 	}
-	else if ((!noAxe) || (meleeHolster != 0.0f))
+	else if ((!noAxe) || (meleeHolster != WID_FIST))
 	{
 		load = 0.0f;
 	}
@@ -368,7 +369,8 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		bi::bprint (bi::sprintf (qstr::vr_run_check_a_10_hit, qc::VR_Run_Damage (Ent (p), G->world, 10.0f), g_));
 	}
 	// if((VR_Run_RefusesFire(WID_SHOTGUN) != m) || (VR_Run_RefusesPickup(WID_REVOLVER) != m) || VR_Run_RefusesFire(WID_AXE))
-	if ((qc::VR_Run_RefusesFire (4.0f) != m || qc::VR_Run_RefusesPickup (31.0f) != m) || qc::VR_Run_RefusesFire (2.0f))
+	if ((qc::VR_Run_RefusesFire (WID_SHOTGUN) != m || qc::VR_Run_RefusesPickup (WID_REVOLVER) != m) ||
+	    qc::VR_Run_RefusesFire (WID_AXE))
 	{
 		// { ok = FALSE; bprint(sprintf("vr_run_check: guns refused %g, melee only %g\n", VR_Run_RefusesFire(WID_SHOTGUN), m)); }
 		ok = 0.0f;

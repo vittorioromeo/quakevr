@@ -17,6 +17,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_to.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -205,7 +206,7 @@ void dw_powerup_touch ()
 	G->other.set (&qfields::dw_warned,
 	              E (G->other)->dw_warned - (float)((int)E (G->other)->dw_warned & (int)E (G->self)->cnt));
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// if(deathmatch)
@@ -492,7 +493,7 @@ void dw_weapon_quad_shotgun (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_weapon_quad_shotgun);
 	// void() dw_weapon_quad_shotgun = { dw_weapon("progs/g_shot3.mdl", WID_SUPER_SHOTGUN, DW_VAR_ROTARY, "Rotary Shotgun"); };
-	qc::dw_weapon (self, qstr::progs_g_shot3_mdl, 5.0f, qk::DW_VAR_ROTARY, qstr::rotary_shotgun);
+	qc::dw_weapon (self, qstr::progs_g_shot3_mdl, WID_SUPER_SHOTGUN, qk::DW_VAR_ROTARY, qstr::rotary_shotgun);
 }
 
 /*dw:QUAKED weapon_railgun (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -504,7 +505,7 @@ void dw_weapon_railgun (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_weapon_railgun);
 	// void() dw_weapon_railgun = { dw_weapon("progs/g_rail.mdl", WID_LIGHTNING, DW_VAR_LANCE, "Crystal Lance"); };
-	qc::dw_weapon (self, qstr::progs_g_rail_mdl, 11.0f, qk::DW_VAR_LANCE, qstr::crystal_lance);
+	qc::dw_weapon (self, qstr::progs_g_rail_mdl, WID_LIGHTNING, qk::DW_VAR_LANCE, qstr::crystal_lance);
 }
 
 // dwell/dw_items.qc:167
@@ -537,7 +538,7 @@ void toolgun_dw_rotary (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_dw_rotary);
 	// void() toolgun_dw_rotary = { DW_WeaponProp(WID_SUPER_SHOTGUN, DW_VAR_ROTARY); };
-	qc::DW_WeaponProp (self, 5.0f, qk::DW_VAR_ROTARY);
+	qc::DW_WeaponProp (self, WID_SUPER_SHOTGUN, qk::DW_VAR_ROTARY);
 }
 
 // dwell/dw_items.qc:178
@@ -546,7 +547,7 @@ void toolgun_dw_lance (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_dw_lance);
 	// void() toolgun_dw_lance = { DW_WeaponProp(WID_LIGHTNING, DW_VAR_LANCE); };
-	qc::DW_WeaponProp (self, 11.0f, qk::DW_VAR_LANCE);
+	qc::DW_WeaponProp (self, WID_LIGHTNING, qk::DW_VAR_LANCE);
 }
 
 // dwell/dw_items.qc:183
@@ -622,10 +623,10 @@ void DW_VariantGiven (Ent xPickup, Ent p, float xHand)
 	}
 	// if(inst.wi_dwvar == DW_VAR_ROTARY && p.ishuman && VRIsWeaponReloadingEnabledForInst(p, WID_SUPER_SHOTGUN, inst))
 	if (((E (inst)->wi_dwvar == qk::DW_VAR_ROTARY) && E (p)->ishuman) &&
-	    qc::VRIsWeaponReloadingEnabledForInst (p, 5.0f, Ent (inst)))
+	    qc::VRIsWeaponReloadingEnabledForInst (p, WID_SUPER_SHOTGUN, Ent (inst)))
 	{
 		// VRSetEntWeaponClip(p, xHand, VR_ClipSizeOf(WID_SUPER_SHOTGUN, inst));
-		qc::VRSetEntWeaponClip (p, xHand, qc::VR_ClipSizeOf (game::self (), 5.0f, Ent (inst)));
+		qc::VRSetEntWeaponClip (p, xHand, qc::VR_ClipSizeOf (game::self (), WID_SUPER_SHOTGUN, Ent (inst)));
 	}
 	// };
 }
@@ -656,7 +657,7 @@ Str DW_VRModelOf (float xWid)
 	const FnFrame frame (fnum::DW_VRModelOf);
 	int ternary, ternary_77501;
 	// if(xWid == WID_SUPER_SHOTGUN) { return DW_RotaryGauntlet() ? "progs/dw_rotary.mdl#vr" : "progs/dw_shot3.mdl#vr"; }
-	if (xWid == 5.0f)
+	if (xWid == WID_SUPER_SHOTGUN)
 	{
 		if (qc::DW_RotaryGauntlet () != 0.0f)
 		{
@@ -667,7 +668,7 @@ Str DW_VRModelOf (float xWid)
 		return Str (ternary);
 	}
 	// if(xWid == WID_LIGHTNING) { return DW_LancePole() ? "progs/dw_lance.mdl#vr" : "progs/dw_rail.mdl#vr"; }
-	if (xWid == 11.0f)
+	if (xWid == WID_LIGHTNING)
 	{
 		if (qc::DW_LancePole () != 0.0f)
 		{
@@ -716,7 +717,7 @@ float DW_LanceHeld (Ent self, float xHand)
 	int inst;
 	// if(!DW_LancePole() || VRGetEntWeapon(self, xHand) != WID_LIGHTNING) { return FALSE; }
 	if (!qc::DW_LancePole () ||
-	    (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != 11.0f))
+	    (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != WID_LIGHTNING))
 	{
 		return 0.0f;
 	}
@@ -787,12 +788,12 @@ float DW_VariantFor (float xWid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_VariantFor);
 	// if(xWid == WID_SUPER_SHOTGUN) { return DW_VAR_ROTARY; }
-	if (xWid == 5.0f)
+	if (xWid == WID_SUPER_SHOTGUN)
 	{
 		return qk::DW_VAR_ROTARY;
 	}
 	// if(xWid == WID_LIGHTNING) { return DW_VAR_LANCE; }
-	if (xWid == 11.0f)
+	if (xWid == WID_LIGHTNING)
 	{
 		return qk::DW_VAR_LANCE;
 	}
@@ -1181,7 +1182,7 @@ float DW_LanceInHand (Ent self, float xHand)
 	const FnFrame frame (fnum::DW_LanceInHand);
 	int inst;
 	// if(VRGetWeapon(xHand) != WID_LIGHTNING || (VRGetWeaponFlags(xHand) & QVR_WPNFLAG_USE_SECONDARY_AMMO)) { return FALSE; }
-	if ((((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != 11.0f) ||
+	if ((((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != WID_LIGHTNING) ||
 	    (float)((int)((self->weaponflags * (xHand != qk::cVR_OffHand)) + (self->weaponflags2 * (xHand == qk::cVR_OffHand))) &
 	            (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO))
 	{
@@ -1425,9 +1426,9 @@ void dw_misc_crystal (Ent self)
 	// setmodel(self, m);
 	bi::setmodel (self, Str (m));
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// };
 }
 
@@ -1503,7 +1504,7 @@ void dw_func_fade (Ent self)
 		return;
 	}
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_NOCLIP;
 	self.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// setmodel(self, self.model);

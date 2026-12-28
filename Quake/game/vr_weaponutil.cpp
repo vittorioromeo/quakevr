@@ -12,6 +12,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_weapons.hpp" // (weapons::hands)
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -121,7 +122,7 @@ float VR_WeaponUtil_IsValidWeaponId (float xWeaponId)
 	const FnFrame frame (fnum::VR_WeaponUtil_IsValidWeaponId);
 	// return (xWeaponId >= WID_FIST)
 	// && (xWeaponId <= WID_LAST);
-	return (xWeaponId >= 0.0f) && (xWeaponId <= 31.0f);
+	return (xWeaponId >= WID_FIST) && (xWeaponId <= WID_LAST);
 }
 
 // vr_weaponutil.qc:51
@@ -140,7 +141,7 @@ float VR_WeaponUtil_EntHasWeapon (game::Ent xEnt, float xWeaponId)
 		return 0.0f;
 	}
 	// if(xWeaponId == WID_FIST)
-	if (xWeaponId == 0.0f)
+	if (xWeaponId == WID_FIST)
 	{
 		// return TRUE;
 		return 1.0f;
@@ -155,17 +156,17 @@ float VR_WeaponUtil_EntIsEligibleForWeapon (game::Ent xEnt, float xWeaponId)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponUtil_EntIsEligibleForWeapon);
 	// if(xWeaponId == WID_FIST)    { return TRUE; }
-	if (xWeaponId == 0.0f)
+	if (xWeaponId == WID_FIST)
 	{
 		return 1.0f;
 	}
 	// if(xWeaponId == WID_AXE)     { return TRUE; }
-	if (xWeaponId == 2.0f)
+	if (xWeaponId == WID_AXE)
 	{
 		return 1.0f;
 	}
 	// if(xWeaponId == WID_SHOTGUN) { return TRUE; }
-	if (xWeaponId == 4.0f)
+	if (xWeaponId == WID_SHOTGUN)
 	{
 		return 1.0f;
 	}
@@ -338,7 +339,7 @@ float TryAmmoBoxDropRule (game::Ent entAmmoBox, game::Ent entPlayer, float xWeap
 			// eligible = VR_WeaponUtil_EntHasWeapon(entPlayer, WID_SUPER_SHOTGUN) |
 			// VR_WeaponUtil_EntHasWeapon(entPlayer, xWeapon);
 			// (party-aware: anyone connected)
-			eligible = (float)(qc::VR_Loot_Eligible (G->world, 5.0f, true) ||
+			eligible = (float)(qc::VR_Loot_Eligible (G->world, WID_SUPER_SHOTGUN, true) ||
 			                   qc::VR_Loot_Eligible (G->world, xWeapon, true));
 		}
 		// float roll = random(); // (the chance multiplier is ShouldDrop*'s, applied once)
@@ -399,7 +400,7 @@ game::Str WeaponIdToModel (float wid, float xWeaponFlags)
 	// xWeaponFlags = VR_Pack_WeaponFlags(wid, xWeaponFlags);
 	xWeaponFlags = qc::VR_Pack_WeaponFlags (wid, xWeaponFlags);
 	// if(wid == WID_SWORD && VR_ADMelee_Kind(xWeaponFlags)) { return VR_ADMelee_Model(VR_ADMelee_Kind(xWeaponFlags)); } // AD
-	if (wid == 13.0f && qc::VR_ADMelee_Kind (xWeaponFlags))
+	if (wid == WID_SWORD && qc::VR_ADMelee_Kind (xWeaponFlags))
 	{
 		return qc::VR_ADMelee_Model (qc::VR_ADMelee_Kind (xWeaponFlags));
 	}
@@ -440,7 +441,7 @@ float WeaponIdToAmmoId (float wid, float xWeaponFlags)
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
 	{
 		bi::bprint (qstr::assertion_failure_nl_weaponidtoammoid_at);
-		return 0.0f;
+		return qk::AID_NONE;
 	}
 	// xWeaponFlags = VR_Pack_WeaponFlags(wid, xWeaponFlags);
 	xWeaponFlags = qc::VR_Pack_WeaponFlags (wid, xWeaponFlags);
@@ -552,11 +553,11 @@ float WeaponClassNameToWeaponId (game::Str wpnClassname)
 	if (QI (QCPP_SNE (wpnClassname, qstr::empty)))
 	{
 		// for(float wid = WID_FIST; wid <= WID_LAST; wid++)
-		wid = 0.0f;
+		wid = WID_FIST;
 		for (;;)
 		{
 			frame.loop ();
-			if (!(wid <= 31.0f))
+			if (!(wid <= WID_LAST))
 				break;
 			// if(VR_WEAPONS[wid].classname == wpnClassname) { return wid; }
 			if (QCPP_SEQ (I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416)), wpnClassname))
@@ -570,7 +571,7 @@ float WeaponClassNameToWeaponId (game::Str wpnClassname)
 	// ASSERT(FALSE);
 	bi::bprint (qstr::assertion_failure_nl_4);
 	// return WID_FIST;
-	return 0.0f;
+	return WID_FIST;
 }
 
 // vr_weaponutil.qc:322
@@ -595,13 +596,13 @@ game::Str WeaponNameOf (float wid, float xWeaponFlags)
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponNameOf);
 	// if(wid == WID_SWORD && VR_ADMelee_Kind(xWeaponFlags))
-	if (wid == 13.0f && qc::VR_ADMelee_Kind (xWeaponFlags))
+	if (wid == WID_SWORD && qc::VR_ADMelee_Kind (xWeaponFlags))
 	{
 		// return VR_ADMelee_Name(VR_ADMelee_Kind(xWeaponFlags));
 		return qc::VR_ADMelee_Name (qc::VR_ADMelee_Kind (xWeaponFlags));
 	}
 	// if(wid == WID_SWORD && (xWeaponFlags & QVR_WPNFLAG_USE_SECONDARY_AMMO))
-	if ((wid == 13.0f) && (float)((int)xWeaponFlags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO))
+	if ((wid == WID_SWORD) && (float)((int)xWeaponFlags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO))
 	{
 		// return "Hell Knight's Sword";
 		return qstr::hell_knight_s_sword;
@@ -744,14 +745,14 @@ float VR_Reload_ModeOfInst (game::Ent self, float wid, game::Ent inst)
 	// float own = -1;
 	own = -1.0f;
 	// if(wid == WID_SUPER_SHOTGUN && AD_Widowmaker(inst))    { own = cvar_hget(cvarh_vr_reload_mode_widow); }
-	if (wid == 5.0f && qc::AD_Widowmaker (self, inst))
+	if (wid == WID_SUPER_SHOTGUN && qc::AD_Widowmaker (self, inst))
 	{
 		own = qbi::cvar_hget (G->cvarh_vr_reload_mode_widow);
 		// else if(wid == WID_LIGHTNING && AD_PlasmaGunInst(inst)) { own = cvar_hget(cvarh_vr_reload_mode_adplasma); }
 	}
 	else
 	{
-		if (wid == 11.0f && qc::AD_PlasmaGunInst (self, inst))
+		if (wid == WID_LIGHTNING && qc::AD_PlasmaGunInst (self, inst))
 		{
 			own = qbi::cvar_hget (G->cvarh_vr_reload_mode_adplasma);
 			// else                                                    { return VR_Reload_ModeOf(wid); }
@@ -843,27 +844,27 @@ float WeaponIdToBaseClipSize (float wid)
 		return -1.0f;
 	}
 	// if(wid == WID_GRUNTGUN)   { return VR_GruntGun_ClipSize(); } // a multiple of 3 (vr_enemyguns.qc)
-	if (wid == 15.0f)
+	if (wid == WID_GRUNTGUN)
 	{
 		return qc::VR_GruntGun_ClipSize ();
 	}
 	// if(wid == WID_ENFRIFLE)   { return cvar_hget(cvarh_vr_enfrifle_ammo); }
-	if (wid == 16.0f)
+	if (wid == WID_ENFRIFLE)
 	{
 		return qbi::cvar_hget (G->cvarh_vr_enfrifle_ammo);
 	}
 	// if(wid == WID_NAILPISTOL) { return VR_NailPistol_MagSize(); }
-	if (wid == 29.0f)
+	if (wid == WID_NAILPISTOL)
 	{
 		return qc::VR_NailPistol_MagSize ();
 	}
 	// if(wid == WID_FLAREGUN)   { return VR_FlareGun_Barrels(); }
-	if (wid == 30.0f)
+	if (wid == WID_FLAREGUN)
 	{
 		return qc::VR_FlareGun_Barrels ();
 	}
 	// if(wid == WID_REVOLVER)   { return VR_Revolver_Chambers(); }
-	if (wid == 31.0f)
+	if (wid == WID_REVOLVER)
 	{
 		return qc::VR_Revolver_Chambers ();
 	}
@@ -882,13 +883,13 @@ float VR_ClipSizeOf (game::Ent self, float wid, game::Ent inst)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ClipSizeOf);
 	// if(wid == WID_SUPER_SHOTGUN && AD_Widowmaker(inst))
-	if (wid == 5.0f && qc::AD_Widowmaker (self, inst))
+	if (wid == WID_SUPER_SHOTGUN && qc::AD_Widowmaker (self, inst))
 	{
 		// return max(2, rint(cvar_hget(cvarh_vr_ad_widowmaker_tube)));
 		return qbi::max_ (2.0f, qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_tube)));
 	}
 	// if(wid == WID_LIGHTNING && AD_PlasmaGunInst(inst))
-	if (wid == 11.0f && qc::AD_PlasmaGunInst (self, inst))
+	if (wid == WID_LIGHTNING && qc::AD_PlasmaGunInst (self, inst))
 	{
 		// return max(1, rint(cvar_hget(cvarh_vr_ad_plasmagun_cell)));
 		return qbi::max_ (1.0f, qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_plasmagun_cell)));
@@ -914,7 +915,7 @@ float WeaponIdToHolsterable (float wid, float xFlags)
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponIdToHolsterable);
 	// if(wid == WID_SWORD)
-	if (wid == 13.0f)
+	if (wid == WID_SWORD)
 	{
 		// return VR_ADMelee_Holsterable(VR_ADMelee_Kind(xFlags));
 		return qc::VR_ADMelee_Holsterable (qc::VR_ADMelee_Kind (xFlags));

@@ -11,6 +11,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -622,7 +623,7 @@ void bot_handle_ai ()
 	else if ((float)((int)E (G->self)->b_aiflags & (int)qk::AI_SUPER_JUMP) != 0.0f)
 	{
 		// if(self.weapon != WID_ROCKET_LAUNCHER)
-		if (E (G->self)->weapon != 10.0f)
+		if (E (G->self)->weapon != WID_ROCKET_LAUNCHER)
 		{
 			// self.impulse = 7;
 			game::self ().set (&qfields::impulse, 7.0f);
@@ -931,32 +932,32 @@ float get_weapon_priority (float wid)
 {
 	const FnFrame frame (fnum::get_weapon_priority);
 	// if(wid == WID_ROCKET_LAUNCHER)  { return 60; }
-	if (wid == 10.0f)
+	if (wid == WID_ROCKET_LAUNCHER)
 	{
 		return 60.0f;
 	}
 	// if(wid == WID_LIGHTNING)        { return 50; }
-	if (wid == 11.0f)
+	if (wid == WID_LIGHTNING)
 	{
 		return 50.0f;
 	}
 	// if(wid == WID_GRENADE_LAUNCHER) { return 45; }
-	if (wid == 8.0f)
+	if (wid == WID_GRENADE_LAUNCHER)
 	{
 		return 45.0f;
 	}
 	// if(wid == WID_SUPER_NAILGUN)    { return 35; }
-	if (wid == 7.0f)
+	if (wid == WID_SUPER_NAILGUN)
 	{
 		return 35.0f;
 	}
 	// if(wid == WID_NAILGUN)          { return 30; }
-	if (wid == 6.0f)
+	if (wid == WID_NAILGUN)
 	{
 		return 30.0f;
 	}
 	// if(wid == WID_SUPER_SHOTGUN)    { return 25; }
-	if (wid == 5.0f)
+	if (wid == WID_SUPER_SHOTGUN)
 	{
 		return 25.0f;
 	}
@@ -1077,37 +1078,37 @@ float priority_for_thing (Ent thing)
 		else if (QCPP_SEQ (E (thing)->classname, qstr::weapon_rocketlauncher))
 		{
 			// thisp = get_weapon_priority(WID_ROCKET_LAUNCHER);
-			thisp = qc::get_weapon_priority (10.0f);
+			thisp = qc::get_weapon_priority (WID_ROCKET_LAUNCHER);
 			// else if(thing.classname == "weapon_lightning")
 		}
 		else if (QCPP_SEQ (E (thing)->classname, qstr::weapon_lightning))
 		{
 			// thisp = get_weapon_priority(WID_LIGHTNING);
-			thisp = qc::get_weapon_priority (11.0f);
+			thisp = qc::get_weapon_priority (WID_LIGHTNING);
 			// else if(thing.classname == "weapon_grenadelauncher")
 		}
 		else if (QCPP_SEQ (E (thing)->classname, qstr::weapon_grenadelauncher))
 		{
 			// thisp = get_weapon_priority(WID_GRENADE_LAUNCHER);
-			thisp = qc::get_weapon_priority (8.0f);
+			thisp = qc::get_weapon_priority (WID_GRENADE_LAUNCHER);
 			// else if(thing.classname == "weapon_supernailgun")
 		}
 		else if (QCPP_SEQ (E (thing)->classname, qstr::weapon_supernailgun))
 		{
 			// thisp = get_weapon_priority(WID_SUPER_NAILGUN);
-			thisp = qc::get_weapon_priority (7.0f);
+			thisp = qc::get_weapon_priority (WID_SUPER_NAILGUN);
 			// else if(thing.classname == "weapon_nailgun")
 		}
 		else if (QCPP_SEQ (E (thing)->classname, qstr::weapon_nailgun))
 		{
 			// thisp = get_weapon_priority(WID_NAILGUN);
-			thisp = qc::get_weapon_priority (6.0f);
+			thisp = qc::get_weapon_priority (WID_NAILGUN);
 			// else if(thing.classname == "weapon_supershotgun")
 		}
 		else if (QCPP_SEQ (E (thing)->classname, qstr::weapon_supershotgun))
 		{
 			// thisp = get_weapon_priority(WID_SUPER_SHOTGUN);
-			thisp = qc::get_weapon_priority (5.0f);
+			thisp = qc::get_weapon_priority (WID_SUPER_SHOTGUN);
 			// else if(thing.model == "progs/armor.mdl")
 		}
 		else if (QCPP_SEQ (E (thing)->model, qstr::progs_armor_mdl))
@@ -1292,7 +1293,7 @@ s433516:
 		if (isThrownWeapon && t0)
 		{
 			// sound(self, VRGetGunChannel(cVR_MainHand), "forcegrab.wav", 0.75, ATTN_NORM);
-			qc::sound (G->self, 1.0f, qstr::forcegrab_wav, 0.75f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::cVR_MainHand, qstr::forcegrab_wav, 0.75f, qk::ATTN_NORM);
 			// &self.weapon, &self.weaponflags);
 			t0 = QF (QCPP_ADDRESS (G->self, fld::weapon, 433554));
 			t1 = QF (QCPP_ADDRESS (G->self, fld::weaponflags, 433555));
@@ -1810,7 +1811,7 @@ void BotAI ()
 	}
 	qc::bot_angle_set (game::self ());
 	// if(self.weapon == WID_FIST)
-	if (E (G->self)->weapon == 0.0f)
+	if (E (G->self)->weapon == WID_FIST)
 	{
 		// bot_weapon_switch(-1);
 		qc::bot_weapon_switch (game::self (), -1.0f);

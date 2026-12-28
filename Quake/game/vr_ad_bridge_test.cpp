@@ -13,6 +13,7 @@
 #include "gview/vr_ad_bridge_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -243,7 +244,7 @@ void AD_Test (float request)
 		// self = p;
 		G->self = Ent (p);
 		// float wid = request == 3 ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
-		wid = request == 3.0f ? 5.0f : 11.0f;
+		wid = request == 3.0f ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
 		// p.ammo_shells = 50;
 		Ent (p).set (&qfields::ammo_shells, 50.0f);
 		// p.ammo_cells = 50;

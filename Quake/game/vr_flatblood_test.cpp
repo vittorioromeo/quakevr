@@ -10,6 +10,7 @@
 #include "gview/vr_flatblood_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -153,15 +154,15 @@ float VR_FBT_Gun (float xCase)
 	// if(g == 0) { return WID_SHOTGUN; }
 	if (g_ == 0.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(g == 1) { return WID_SUPER_SHOTGUN; }
 	if (g_ == 1.0f)
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// return WID_NAILGUN;
-	return 6.0f;
+	return WID_NAILGUN;
 }
 
 // vr_flatblood_test.qc:72
@@ -184,7 +185,8 @@ Str VR_FBT_Name (float xCase)
 	ternary = xCase < 12.0f
 	              ? qstr::a_live_grunt.id ()
 	              : (xCase >= qk::VR_FBT_CROUCH ? qstr::crouched_over_a_corpse_ragdoll.id () : qstr::a_corpse_ragdoll.id ());
-	ternary_77503 = g_ == 4.0f ? qstr::shotgun.id () : (g_ == 5.0f ? qstr::super_shotgun.id () : qstr::nailgun.id ());
+	ternary_77503 = g_ == WID_SHOTGUN ? qstr::shotgun.id ()
+	                                  : (g_ == WID_SUPER_SHOTGUN ? qstr::super_shotgun.id () : qstr::nailgun.id ());
 	return bi::sprintf (qstr::s_s_g_units, ternary, ternary_77503, qc::VR_FBT_Dist (xCase));
 }
 
@@ -437,7 +439,7 @@ void VR_FlatBloodTest_Frame ()
 	if (G->vr_fbt_s == 0.0f)
 	{
 		// if(vr_fbt_case >= (vr_fbt_quick >= 4 ? VR_FBT_POP + 3 : VR_FBT_CASES))
-		if (G->vr_fbt_case >= (G->vr_fbt_quick >= 4.0f ? 31.0f : 28.0f))
+		if (G->vr_fbt_case >= (G->vr_fbt_quick >= 4.0f ? 31.0f : qk::VR_FBT_CASES))
 		{
 			// VR_FBT_Finish();
 			qc::VR_FBT_Finish ();
@@ -630,12 +632,12 @@ void VR_FlatBloodTest_Frame ()
 		// float g = VR_FBT_Gun(vr_fbt_case);
 		g_ = qc::VR_FBT_Gun (G->vr_fbt_case);
 		// if(g == WID_SHOTGUN) { W_FireShotgun(cVR_MainHand); }
-		if (g_ == 4.0f)
+		if (g_ == WID_SHOTGUN)
 		{
 			qc::W_FireShotgun (qk::cVR_MainHand);
 			// else if(g == WID_SUPER_SHOTGUN) { W_FireSuperShotgun(cVR_MainHand); }
 		}
-		else if (g_ == 5.0f)
+		else if (g_ == WID_SUPER_SHOTGUN)
 		{
 			qc::W_FireSuperShotgun (qk::cVR_MainHand);
 			// else { W_FireSpikes(cVR_MainHand, 0); }

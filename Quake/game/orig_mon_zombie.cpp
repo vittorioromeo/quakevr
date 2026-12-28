@@ -1153,7 +1153,7 @@ void monster_zombie ()
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWN_CRUCIFIED) != 0.0f)
 	{
 		// self.movetype = MOVETYPE_NONE;
-		game::self ().set (&qfields::movetype, 0.0f);
+		game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// zombie_cruc1();
 		game::playFrame (game::Fn (fnum::zombie_cruc1));
 		qc::VR_Cruc_Setup (game::self ()); // QVR: it can be torn off its wall (vr_crucified.cpp)
@@ -1170,7 +1170,7 @@ void monster_zombie ()
 		if (t0 && t1)
 		{
 			// self.movetype = MOVETYPE_NONE; // QVR: Dawn of the Machine's hanging zombie: still, in its pain frame
-			game::self ().set (&qfields::movetype, 0.0f);
+			game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 			// setsize(self, '-16 -16 -24', '16 16 40');
 			bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 			// mg3_zombie_hang1();
@@ -1182,7 +1182,7 @@ void monster_zombie ()
 			if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWN_LYING))
 			{
 				// self.solid = SOLID_NOT;
-				game::self ().set (&qfields::solid, 0.0f);
+				game::self ().set (&qfields::solid, qk::SOLID_NOT);
 				// self.th_stand = zombie_sleep;
 				game::self ().set (&qfields::th_stand, game::Fn (fnum::zombie_sleep));
 				// self.th_run = zombie_wake;
@@ -1211,9 +1211,9 @@ void monster_zombie ()
 				if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWN_SNEAKY))
 				{
 					// self.movetype = MOVETYPE_NONE;
-					game::self ().set (&qfields::movetype, 0.0f);
+					game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 					// self.solid = SOLID_NOT;
-					game::self ().set (&qfields::solid, 0.0f);
+					game::self ().set (&qfields::solid, qk::SOLID_NOT);
 					// self.th_stand = zombie_cruc1;
 					game::self ().set (&qfields::th_stand, game::Fn (fnum::zombie_cruc1));
 					// self.th_run = zombie_escape;

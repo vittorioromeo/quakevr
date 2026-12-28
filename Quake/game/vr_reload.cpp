@@ -21,6 +21,7 @@
 #include "console.h"
 #include "vr_mpwpnhands.h"
 #include "../vr/cvars/vr_cvars_mp.hpp"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -413,7 +414,8 @@ float VR_Reload_UsesMag (float xWeapon)
 {
 	const FnFrame frame (fnum::VR_Reload_UsesMag);
 	// return xWeapon == WID_NAILGUN || xWeapon == WID_SUPER_NAILGUN || xWeapon == WID_LIGHTNING || xWeapon == WID_NAILPISTOL;
-	return (xWeapon == 6.0f) || (xWeapon == 7.0f) || (xWeapon == 11.0f) || (xWeapon == 29.0f);
+	return (xWeapon == WID_NAILGUN) || (xWeapon == WID_SUPER_NAILGUN) || (xWeapon == WID_LIGHTNING) ||
+	       (xWeapon == WID_NAILPISTOL);
 }
 
 // vr_reload.qc:174
@@ -423,7 +425,7 @@ float VR_Reload_IsFront (Ent self, float xWeapon)
 	const FnFrame frame (fnum::VR_Reload_IsFront);
 	// return (xWeapon == WID_GRENADE_LAUNCHER || xWeapon == WID_PROXIMITY_GUN || xWeapon == WID_ROCKET_LAUNCHER) &&
 	// cvar_hget(cvarh_vr_reload_front);
-	return ((xWeapon == 8.0f) || (xWeapon == 9.0f) || (xWeapon == 10.0f)) &&
+	return ((xWeapon == WID_GRENADE_LAUNCHER) || (xWeapon == WID_PROXIMITY_GUN) || (xWeapon == WID_ROCKET_LAUNCHER)) &&
 	       bi::clientpref (self, G->cvarh_vr_reload_front);
 }
 
@@ -440,13 +442,13 @@ float VR_Reload_ManualForInst (Ent self, float xWeapon, Ent xInst)
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
-		t1 = xWeapon == 4.0f;
+		t1 = xWeapon == WID_SHOTGUN;
 		if (!t1)
 		{
 			F (OFS_RETURN) = qc::VR_Reload_UsesMag (xWeapon);
 		}
 		// xWeapon == WID_REVOLVER || // (its cylinder swung out, a shell at a time: vr_revolver.qc)
-		t2 = xWeapon == 31.0f;
+		t2 = xWeapon == WID_REVOLVER;
 		t1 = (t1 || F (OFS_RETURN)) || t2;
 		if (!t1)
 		{
@@ -456,7 +458,7 @@ float VR_Reload_ManualForInst (Ent self, float xWeapon, Ent xInst)
 		t1 = t1 || F (OFS_RETURN);
 		if (!t1)
 		{
-			t2 = xWeapon == 5.0f;
+			t2 = xWeapon == WID_SUPER_SHOTGUN;
 			if (t2)
 			{
 				t3 = qc::AD_Widowmaker (self, xInst);
@@ -507,7 +509,7 @@ float VR_Reload_SsgIsOpen (Ent p, float xHand)
 	float t4, t5;
 	// return VRGetEntWeapon(p, xHand) == WID_SUPER_SHOTGUN && (VR_Reload_ManualInHand(p, xHand) || VR_FlatReload_SsgBreaks(p, xHand)) &&
 	t5 = E (p)->weapon2 * (xHand == qk::cVR_OffHand);
-	t4 = ((E (p)->weapon * (xHand != qk::cVR_OffHand)) + t5) == 5.0f;
+	t4 = ((E (p)->weapon * (xHand != qk::cVR_OffHand)) + t5) == WID_SUPER_SHOTGUN;
 	if (QI (t4))
 	{
 		t5 = qc::VR_Reload_ManualInHand (p, xHand);
@@ -533,8 +535,8 @@ float VR_Reload_SsgBreaks (Ent p, float xHand)
 	float t5;
 	// return VRGetEntWeapon(p, xHand) == WID_SUPER_SHOTGUN && VR_Reload_ManualInHand(p, xHand) && !AD_WidowmakerIn(p, xHand);
 	t5 = E (p)->weapon2 * (xHand == qk::cVR_OffHand);
-	return ((E (p)->weapon * (xHand != qk::cVR_OffHand)) + t5) == 5.0f && qc::VR_Reload_ManualInHand (p, xHand) &&
-	       !qc::AD_WidowmakerIn (game::self (), p, xHand);
+	return ((E (p)->weapon * (xHand != qk::cVR_OffHand)) + t5) == WID_SUPER_SHOTGUN &&
+	       qc::VR_Reload_ManualInHand (p, xHand) && !qc::AD_WidowmakerIn (game::self (), p, xHand);
 }
 
 // vr_reload.qc:233
@@ -578,19 +580,19 @@ Str VR_Reload_MagModel (float xWeapon)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_MagModel);
 	// if(xWeapon == WID_SUPER_NAILGUN)
-	if (xWeapon == 7.0f)
+	if (xWeapon == WID_SUPER_NAILGUN)
 	{
 		// return "progs/vr_mag_snail.mdl";
 		return qstr::progs_vr_mag_snail_mdl;
 	}
 	// if(xWeapon == WID_LIGHTNING)
-	if (xWeapon == 11.0f)
+	if (xWeapon == WID_LIGHTNING)
 	{
 		// return "progs/vr_mag_light.mdl";
 		return qstr::progs_vr_mag_light_mdl;
 	}
 	// if(xWeapon == WID_NAILPISTOL)
-	if (xWeapon == 29.0f)
+	if (xWeapon == WID_NAILPISTOL)
 	{
 		// return "progs/vr_mag_npistol.mdl"; // (make_nailpistol_mags.py)
 		return qstr::progs_vr_mag_npistol_mdl;
@@ -1204,7 +1206,7 @@ Str VR_Reload_Desc (Ent r)
 		return bi::sprintf (qstr::a_magazine_of_g, E (r)->vr_ammo_count);
 	}
 	// if(r.vr_ammo_front == WID_ROCKET_LAUNCHER)
-	if (E (r)->vr_ammo_front == 10.0f)
+	if (E (r)->vr_ammo_front == WID_ROCKET_LAUNCHER)
 	{
 		// return r.vr_ammo_aid == AID_MULTI_ROCKETS ? "a multi-rocket" : "a rocket";
 		if (E (r)->vr_ammo_aid == qvr::ammoValue (qvr::AmmoId::multiRockets))
@@ -1216,7 +1218,7 @@ Str VR_Reload_Desc (Ent r)
 		return Str (ternary);
 	}
 	// if(r.vr_ammo_front == WID_GRENADE_LAUNCHER)
-	if (E (r)->vr_ammo_front == 8.0f)
+	if (E (r)->vr_ammo_front == WID_GRENADE_LAUNCHER)
 	{
 		// return r.vr_ammo_aid == AID_MULTI_ROCKETS ? "a multi-grenade" : "a grenade";
 		if (E (r)->vr_ammo_aid == qvr::ammoValue (qvr::AmmoId::multiRockets))
@@ -1228,7 +1230,7 @@ Str VR_Reload_Desc (Ent r)
 		return Str (ternary_77501);
 	}
 	// if(r.vr_ammo_front == WID_PROXIMITY_GUN)
-	if (E (r)->vr_ammo_front == 9.0f)
+	if (E (r)->vr_ammo_front == WID_PROXIMITY_GUN)
 	{
 		// return "a proximity grenade";
 		return qstr::a_proximity_grenade;
@@ -1259,7 +1261,7 @@ float VR_Reload_MagNailFrame (float xWeapon, float xCount)
 {
 	const FnFrame frame (fnum::VR_Reload_MagNailFrame);
 	// if(xWeapon != WID_NAILGUN && xWeapon != WID_SUPER_NAILGUN && xWeapon != WID_NAILPISTOL)
-	if ((xWeapon != 6.0f) && (xWeapon != 7.0f) && (xWeapon != 29.0f))
+	if ((xWeapon != WID_NAILGUN) && (xWeapon != WID_SUPER_NAILGUN) && (xWeapon != WID_NAILPISTOL))
 	{
 		// return 0;
 		return 0.0f;
@@ -1292,14 +1294,14 @@ void VR_Reload_SetModel (Ent r)
 	if (E (r)->vr_ammo_front != 0.0f)
 	{
 		// setmodel(r, r.vr_ammo_front == WID_ROCKET_LAUNCHER ? VR_RELOAD_ROCKET :
-		if (E (r)->vr_ammo_front == 10.0f)
+		if (E (r)->vr_ammo_front == WID_ROCKET_LAUNCHER)
 		{
 			ternary = G->VR_RELOAD_ROCKET_;
 			// VR_HandGrenade_Model(r.vr_ammo_front == WID_PROXIMITY_GUN, r.vr_ammo_aid == AID_MULTI_ROCKETS));
 		}
 		else
 		{
-			ternary = qc::VR_HandGrenade_Model (float (E (r)->vr_ammo_front == 9.0f),
+			ternary = qc::VR_HandGrenade_Model (float (E (r)->vr_ammo_front == WID_PROXIMITY_GUN),
 			                                    float (E (r)->vr_ammo_aid == qvr::ammoValue (qvr::AmmoId::multiRockets)))
 			              .id ();
 		}
@@ -1504,7 +1506,7 @@ void VR_Reload_Impact (Ent self, float xSpeed)
 	ternary = k < 1.0f ? qstr::vr_shell_tink1_wav.id ()
 	                   : (k < 2.0f ? qstr::vr_shell_tink2_wav.id () : qstr::vr_shell_tink3_wav.id ());
 	qc::sound (self,
-	           0.0f,
+	           qk::CHAN_AUTO,
 	           Str (ternary),
 	           qbi::min_ (1.0f, (0.25f + (xSpeed * 0.150000006f)) * qbi::cvar_hget (G->cvarh_vr_reload_volume)),
 	           qk::ATTN_STATIC);
@@ -1535,7 +1537,7 @@ void VR_Reload_CellSparks (Ent p, float xHand, Ent r, Str xHow)
 	// float n = cvar_hget(cvarh_vr_reload_battery_sparks);
 	n = qbi::cvar_hget (G->cvarh_vr_reload_battery_sparks);
 	// if(n <= 0 || r.vr_ammo_wid != WID_LIGHTNING)
-	if (n <= 0.0f || E (r)->vr_ammo_wid != 11.0f)
+	if (n <= 0.0f || E (r)->vr_ammo_wid != WID_LIGHTNING)
 	{
 		// return;
 		return;
@@ -1571,7 +1573,7 @@ Str VR_Reload_SmokerName (Ent r)
 	const FnFrame frame (fnum::VR_Reload_SmokerName);
 	int ternary;
 	// return r.vr_ammo_wid == WID_LIGHTNING ? "cell" : "lava nail magazine";
-	if (E (r)->vr_ammo_wid == 11.0f)
+	if (E (r)->vr_ammo_wid == WID_LIGHTNING)
 	{
 		ternary = qstr::cell.id ();
 		return Str (ternary);
@@ -1591,7 +1593,7 @@ void VR_Reload_CellSpent (Ent r)
 	t = qbi::cvar_hget (G->cvarh_vr_reload_battery_smoke_time);
 	// if(!(r.vr_ammo_wid == WID_LIGHTNING || (r.vr_ammo_wid && r.vr_ammo_aid == AID_LAVA_NAILS)) || r.vr_ammo_count > 0 ||
 	// t <= 0)
-	if (!((E (r)->vr_ammo_wid == 11.0f) || (E (r)->vr_ammo_wid && (E (r)->vr_ammo_aid == qk::AID_LAVA_NAILS))) ||
+	if (!((E (r)->vr_ammo_wid == WID_LIGHTNING) || (E (r)->vr_ammo_wid && (E (r)->vr_ammo_aid == qk::AID_LAVA_NAILS))) ||
 	    E (r)->vr_ammo_count > 0.0f || (t <= 0.0f))
 	{
 		// return;
@@ -1820,7 +1822,7 @@ void VR_Reload_RoundBoom ()
 	// self.carry_use = SUB_Null;
 	game::self ().set (&qfields::carry_use, game::Fn (fnum::SUB_Null));
 	// self.movetype = MOVETYPE_NONE;
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// GrenadeExplode();
@@ -1842,7 +1844,7 @@ Ent VR_Reload_MakeRound (float xWid, float xAid, float xCount, glm::vec3 xOrg, g
 	// VR_Reload_MakeRoom();
 	qc::VR_Reload_MakeRoom ();
 	// if(front == WID_GRENADE_LAUNCHER || front == WID_PROXIMITY_GUN)
-	if ((front == 8.0f) || (front == 9.0f))
+	if ((front == WID_GRENADE_LAUNCHER) || (front == WID_PROXIMITY_GUN))
 	{
 		// return VR_HandGrenade_Make(world, front, xAid, xOrg, xAngles);
 		return qc::VR_HandGrenade_Make (G->world, front, xAid, xOrg, xAngles);
@@ -1920,7 +1922,7 @@ Ent VR_Reload_MakeRound (float xWid, float xAid, float xCount, glm::vec3 xOrg, g
 	{
 		Ent (r).set (&qfields::touch, game::Fn (fnum::SUB_Null));
 		// r.throwhit = QVR_THROWHIT_NEVER_HIT; // (a shell or a launcher's round thrown hurts nothing)
-		Ent (r).set (&qfields::throwhit, 0.0f);
+		Ent (r).set (&qfields::throwhit, qk::QVR_THROWHIT_NEVER_HIT);
 		// r.owner = world;
 	}
 	Ent (r).set (&qfields::owner, G->world);
@@ -1993,7 +1995,7 @@ glm::vec3 VR_Reload_SeatedMagAngles (Ent p, float xHand)
 	}
 	fwd = ternary;
 	// if(VRGetEntWeapon(p, xHand) != WID_SUPER_NAILGUN)
-	if (((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) != 7.0f)
+	if (((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) != WID_SUPER_NAILGUN)
 	{
 		// fwd = -fwd;
 		fwd = glm::vec3 (0.0f, 0.0f, 0.0f) - fwd;
@@ -2265,7 +2267,7 @@ void VR_Reload_MagOutRelease (Ent p, float xHand, Str xHow)
 	}
 	// entity r = VR_Reload_MakeRound(WID_NAILPISTOL, VR_HAND_FIELD(p, xHand, vr_mag_out_aid1, vr_mag_out_aid0),
 	// VR_HAND_FIELD(p, xHand, vr_mag_out_n1, vr_mag_out_n0), at, as);
-	r = qc::VR_Reload_MakeRound (29.0f,
+	r = qc::VR_Reload_MakeRound (WID_NAILPISTOL,
 	                             xHand == qk::VR_HAND_FIELD ? E (p)->vr_mag_out_aid1 : E (p)->vr_mag_out_aid0,
 	                             xHand == qk::VR_HAND_FIELD ? E (p)->vr_mag_out_n1 : E (p)->vr_mag_out_n0,
 	                             at,
@@ -2379,7 +2381,7 @@ void VR_Reload_EjectOut (Ent p, float xHand, float xPush, Str xHow)
 	const FnFrame frame (fnum::VR_Reload_EjectOut);
 	glm::vec3 out, v3, v4;
 	// if(VRGetEntWeapon(p, xHand) == WID_NAILPISTOL)
-	if (((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == 29.0f)
+	if (((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == WID_NAILPISTOL)
 	{
 		// VR_Reload_MagOutStart(p, xHand, xHow);
 		qc::VR_Reload_MagOutStart (p, xHand, xHow);
@@ -2562,55 +2564,55 @@ float VR_Reload_PortRadius (float xWeapon)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_PortRadius);
 	// if(xWeapon == WID_SUPER_SHOTGUN)
-	if (xWeapon == 5.0f)
+	if (xWeapon == WID_SUPER_SHOTGUN)
 	{
 		// return cvar_hget(cvarh_vr_reload_port_sshot_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_port_sshot_radius);
 	}
 	// if(xWeapon == WID_NAILGUN)
-	if (xWeapon == 6.0f)
+	if (xWeapon == WID_NAILGUN)
 	{
 		// return cvar_hget(cvarh_vr_reload_port_nail_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_port_nail_radius);
 	}
 	// if(xWeapon == WID_SUPER_NAILGUN)
-	if (xWeapon == 7.0f)
+	if (xWeapon == WID_SUPER_NAILGUN)
 	{
 		// return cvar_hget(cvarh_vr_reload_port_snail_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_port_snail_radius);
 	}
 	// if(xWeapon == WID_LIGHTNING)
-	if (xWeapon == 11.0f)
+	if (xWeapon == WID_LIGHTNING)
 	{
 		// return cvar_hget(cvarh_vr_reload_port_light_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_port_light_radius);
 	}
 	// if(xWeapon == WID_NAILPISTOL)
-	if (xWeapon == 29.0f)
+	if (xWeapon == WID_NAILPISTOL)
 	{
 		// return cvar_hget(cvarh_vr_reload_port_npistol_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_port_npistol_radius);
 	}
 	// if(xWeapon == WID_REVOLVER)
-	if (xWeapon == 31.0f)
+	if (xWeapon == WID_REVOLVER)
 	{
 		// return cvar_hget(cvarh_vr_reload_port_revolver_radius); // (its cylinder's back face)
 		return qbi::cvar_hget (G->cvarh_vr_reload_port_revolver_radius);
 	}
 	// if(xWeapon == WID_GRENADE_LAUNCHER)
-	if (xWeapon == 8.0f)
+	if (xWeapon == WID_GRENADE_LAUNCHER)
 	{
 		// return cvar_hget(cvarh_vr_reload_port_gl_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_port_gl_radius);
 	}
 	// if(xWeapon == WID_PROXIMITY_GUN)
-	if (xWeapon == 9.0f)
+	if (xWeapon == WID_PROXIMITY_GUN)
 	{
 		// return cvar_hget(cvarh_vr_reload_port_prox_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_port_prox_radius);
 	}
 	// if(xWeapon == WID_ROCKET_LAUNCHER)
-	if (xWeapon == 10.0f)
+	if (xWeapon == WID_ROCKET_LAUNCHER)
 	{
 		// return cvar_hget(cvarh_vr_reload_port_rl_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_port_rl_radius);
@@ -2625,13 +2627,13 @@ float VR_Reload_PortRadiusOf (Ent self, float xWeapon, Ent xInst)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_PortRadiusOf);
 	// if(xWeapon == WID_SUPER_SHOTGUN && AD_Widowmaker(xInst))
-	if (xWeapon == 5.0f && qc::AD_Widowmaker (self, xInst))
+	if (xWeapon == WID_SUPER_SHOTGUN && qc::AD_Widowmaker (self, xInst))
 	{
 		// return cvar_hget(cvarh_vr_reload_port_widow_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_port_widow_radius);
 	}
 	// if(xWeapon == WID_LIGHTNING && AD_PlasmaGunInst(xInst))
-	if (xWeapon == 11.0f && qc::AD_PlasmaGunInst (self, xInst))
+	if (xWeapon == WID_LIGHTNING && qc::AD_PlasmaGunInst (self, xInst))
 	{
 		// return cvar_hget(cvarh_vr_reload_port_adplasma_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_port_adplasma_radius);
@@ -2657,25 +2659,25 @@ float VR_Reload_MagRadius (float xWid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_MagRadius);
 	// if(xWid == WID_NAILGUN)
-	if (xWid == 6.0f)
+	if (xWid == WID_NAILGUN)
 	{
 		// return cvar_hget(cvarh_vr_reload_mag_nail_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_mag_nail_radius);
 	}
 	// if(xWid == WID_SUPER_NAILGUN)
-	if (xWid == 7.0f)
+	if (xWid == WID_SUPER_NAILGUN)
 	{
 		// return cvar_hget(cvarh_vr_reload_mag_snail_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_mag_snail_radius);
 	}
 	// if(xWid == WID_LIGHTNING)
-	if (xWid == 11.0f)
+	if (xWid == WID_LIGHTNING)
 	{
 		// return cvar_hget(cvarh_vr_reload_mag_light_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_mag_light_radius);
 	}
 	// if(xWid == WID_NAILPISTOL)
-	if (xWid == 29.0f)
+	if (xWid == WID_NAILPISTOL)
 	{
 		// return cvar_hget(cvarh_vr_reload_mag_npistol_radius);
 		return qbi::cvar_hget (G->cvarh_vr_reload_mag_npistol_radius);
@@ -2815,7 +2817,7 @@ float VR_Reload_KindOf (Ent self, float xWeapon, float xFlags)
 	// vr_reload_kind_slug = FALSE;
 	G->vr_reload_kind_slug = 0.0f;
 	// if(xWeapon == WID_FIST || xWeapon == WID_GRAPPLE)
-	if ((xWeapon == 0.0f) || (xWeapon == 1.0f))
+	if ((xWeapon == WID_FIST) || (xWeapon == WID_GRAPPLE))
 	{
 		// return -1;
 		return -1.0f;
@@ -2826,7 +2828,7 @@ float VR_Reload_KindOf (Ent self, float xWeapon, float xFlags)
 	if (aid == qk::AID_SHELLS)
 	{
 		// vr_reload_kind_slug = xWeapon == WID_REVOLVER;
-		G->vr_reload_kind_slug = xWeapon == 31.0f;
+		G->vr_reload_kind_slug = xWeapon == WID_REVOLVER;
 		// return aid; // (the shotgun, the super shotgun, the grunts' shotgun: shells, by hand into the shotgun)
 		return aid;
 	}
@@ -2856,13 +2858,13 @@ float VR_Reload_Corded (float xWeapon)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_Corded);
 	// if(xWeapon == WID_LASER_CANNON)
-	if (xWeapon == 12.0f)
+	if (xWeapon == WID_LASER_CANNON)
 	{
 		// return cvar_hget(cvarh_vr_cellcord_laser);
 		return bi::clientpref (game::self (), G->cvarh_vr_cellcord_laser);
 	}
 	// if(xWeapon == WID_MJOLNIR)
-	if (xWeapon == 3.0f)
+	if (xWeapon == WID_MJOLNIR)
 	{
 		// return cvar_hget(cvarh_vr_cellcord_hammer);
 		return bi::clientpref (game::self (), G->cvarh_vr_cellcord_hammer);
@@ -2917,7 +2919,7 @@ void VR_Reload_PlayerFrame ()
 				t6 = QI (qc::DW_LanceHeld (self, qk::cVR_MainHand));
 				if (!(QF (t6) != 0.0f))
 				{
-					F (OFS_RETURN) = qc::DW_LanceHeld (self, 0.0f);
+					F (OFS_RETURN) = qc::DW_LanceHeld (self, qk::cVR_OffHand);
 				}
 				t6 = QI (QF (t6) || F (OFS_RETURN));
 			}
@@ -2931,7 +2933,7 @@ void VR_Reload_PlayerFrame ()
 		// self.vr_pouch_aid = AID_CELLS;
 		self.set (&qfields::vr_pouch_aid, qvr::ammoValue (qvr::AmmoId::cells));
 		// self.vr_pouch_wid = WID_LIGHTNING;
-		self.set (&qfields::vr_pouch_wid, 11.0f);
+		self.set (&qfields::vr_pouch_wid, WID_LIGHTNING);
 		// self.vr_pouch_front = 0;
 		self.set (&qfields::vr_pouch_front, 0.0f);
 		// self.vr_pouch_slug = FALSE;
@@ -3022,9 +3024,10 @@ void VR_Reload_PlayerFrame ()
 	// float w = self.vr_pouch_wid;
 	w = self->vr_pouch_wid;
 	// self.vr_pouch_kind = w == WID_NAILGUN ? 2 : (w == WID_SUPER_NAILGUN ? 3 : (w == WID_LIGHTNING ? 4 : 1));
-	self.set (&qfields::vr_pouch_kind, w == 6.0f ? 2.0f : (w == 7.0f ? 3.0f : (w == 11.0f ? 4.0f : 1.0f)));
+	self.set (&qfields::vr_pouch_kind,
+	          w == WID_NAILGUN ? 2.0f : (w == WID_SUPER_NAILGUN ? 3.0f : (w == WID_LIGHTNING ? 4.0f : 1.0f)));
 	// if(w == WID_NAILPISTOL)
-	if (w == 29.0f)
+	if (w == WID_NAILPISTOL)
 	{
 		// self.vr_pouch_kind = 2 + 16; // (a nailgun's kind, its 16 the nail pistol's magazines: vr_pouchitems.cpp)
 		self.set (&qfields::vr_pouch_kind, 18.0f);
@@ -3035,7 +3038,7 @@ void VR_Reload_PlayerFrame ()
 	if (w != 0.0f)
 	{
 		// self.vr_pouch_kind = w == WID_ROCKET_LAUNCHER ? 5 : (w == WID_GRENADE_LAUNCHER ? 6 : 7);
-		self.set (&qfields::vr_pouch_kind, w == 10.0f ? 5.0f : (w == 8.0f ? 6.0f : 7.0f));
+		self.set (&qfields::vr_pouch_kind, w == WID_ROCKET_LAUNCHER ? 5.0f : (w == WID_GRENADE_LAUNCHER ? 6.0f : 7.0f));
 	}
 	// if(self.vr_pouch_aid == AID_LAVA_NAILS || self.vr_pouch_aid == AID_PLASMA || self.vr_pouch_aid == AID_MULTI_ROCKETS ||
 	// (self.vr_pouch_kind == 1 && self.vr_pouch_slug))
@@ -3205,7 +3208,7 @@ void VR_Reload_Take (float xHand)
 	ssg = qc::VR_Reload_SsgBreaks (G->self, (0.0f * (xHand != qk::cVR_OffHand)) + (xHand == qk::cVR_OffHand));
 	// float revolver = VRGetEntWeapon(self, VRGetOtherHand(xHand)) == WID_REVOLVER &&
 	t8 = (0.0f * (xHand != qk::cVR_OffHand)) + (xHand == qk::cVR_OffHand);
-	t8 = ((self->weapon * (t8 != 0.0f)) + (self->weapon2 * (t8 == 0.0f))) == 31.0f;
+	t8 = ((self->weapon * (t8 != 0.0f)) + (self->weapon2 * (t8 == 0.0f))) == WID_REVOLVER;
 	if (QI (t8))
 	{
 		// VR_Reload_ManualInHand(self, VRGetOtherHand(xHand));
@@ -3477,7 +3480,8 @@ void VR_Reload_HitFrame (float xGunHand)
 	if (!QI (t2))
 	{
 		t8 = self->weapon2 * (xGunHand == 0.0f);
-		t7 = ((self->weapon * (xGunHand != 0.0f)) + t8) == 29.0f && !bi::clientpref (self, G->cvarh_vr_nailpistol_mag_pull);
+		t7 = ((self->weapon * (xGunHand != 0.0f)) + t8) == WID_NAILPISTOL &&
+		     !bi::clientpref (self, G->cvarh_vr_nailpistol_mag_pull);
 	}
 	if (t2 || t7)
 	{
@@ -3534,7 +3538,7 @@ void VR_Reload_HitFrame (float xGunHand)
 		d = qbi::min_ (d, qc::VR_Reload_MagDist (G->self, xGunHand, QV (OFS_RETURN)));
 	}
 	// if(VRGetEntWeapon(self, other) != WID_FIST)
-	if (((self->weapon * (other != 0.0f)) + (self->weapon2 * (other == 0.0f))) != 0.0f)
+	if (((self->weapon * (other != 0.0f)) + (self->weapon2 * (other == 0.0f))) != WID_FIST)
 	{
 		// d = min(d, VR_Reload_MagLineDist(self, xGunHand, at, VR_HAND_FIELD(self, other, muzzlepos, offmuzzlepos)));
 		d = qbi::min_ (d,
@@ -4877,7 +4881,7 @@ pull:
 	{
 		// (VRGetEntWeapon(self, gunHand) == WID_NAILPISTOL && !cvar_hget(cvarh_vr_nailpistol_mag_pull)))
 		t10 = self->weapon2 * (gunHand == 0.0f);
-		t9 = ((self->weapon * (gunHand != 0.0f)) + t10) == 29.0f;
+		t9 = ((self->weapon * (gunHand != 0.0f)) + t10) == WID_NAILPISTOL;
 		if (QI (t9))
 		{
 			t10 = !bi::clientpref (self, G->cvarh_vr_nailpistol_mag_pull);
@@ -5347,7 +5351,7 @@ float VR_Reload_SsgHit (Ent self, float xGunHand, float xSide)
 		}
 		else
 		{
-			if (!(((self->weapon * (other != 0.0f)) + (self->weapon2 * (other == 0.0f))) != 0.0f))
+			if (!(((self->weapon * (other != 0.0f)) + (self->weapon2 * (other == 0.0f))) != WID_FIST))
 				break;
 			// vector om = VR_HAND_FIELD(self, other, muzzlepos, offmuzzlepos);
 			om = other == qk::VR_HAND_FIELD ? self->muzzlepos : self->offmuzzlepos;
@@ -5684,7 +5688,7 @@ void VR_Reload_SsgFrameWhere (float xHand)
 	// vector face = off ? self.offloadportface : self.loadportface;
 	face = off != 0.0f ? self->offloadportface : self->loadportface;
 	// float open = prop.weapon == WID_SUPER_SHOTGUN && (prop.weaponflags & QVR_WPNFLAG_SSG_OPEN);
-	open = (E (prop)->weapon == 5.0f) && (float)((int)E (prop)->weaponflags & qvr::weaponflags::ssgOpen);
+	open = (E (prop)->weapon == WID_SUPER_SHOTGUN) && (float)((int)E (prop)->weaponflags & qvr::weaponflags::ssgOpen);
 	// VR_PropFire_Begin(prop, xHand);
 	qc::VR_PropFire_Begin (self, Ent (prop), xHand);
 	// if(loadportof(prop, open ? cvar_hget(cvarh_vr_reload_ssg_open_angle) : 0))
@@ -5848,7 +5852,7 @@ glm::vec3 VR_Reload_RoundRef (Ent r)
 		return qc::VR_Reload_MagRef (r);
 	}
 	// if(r.vr_ammo_front && r.vr_ammo_front != WID_PROXIMITY_GUN)
-	if (E (r)->vr_ammo_front && (E (r)->vr_ammo_front != 9.0f))
+	if (E (r)->vr_ammo_front && (E (r)->vr_ammo_front != WID_PROXIMITY_GUN))
 	{
 		// vector lo = drawnbounds(r, 0); // (as drawn: a grenade at vr_grenade_scale)
 		lo = bi::drawnbounds (r, 0.0f);
@@ -5890,7 +5894,7 @@ float VR_Reload_FrontLiesWithin (Ent self, float xGunHand, Ent r, float xLoose)
 	float most, t0;
 	glm::vec3 way, v0;
 	// if(!r.vr_ammo_front || r.vr_ammo_front == WID_PROXIMITY_GUN)
-	if (!E (r)->vr_ammo_front || E (r)->vr_ammo_front == 9.0f)
+	if (!E (r)->vr_ammo_front || E (r)->vr_ammo_front == WID_PROXIMITY_GUN)
 	{
 		// return TRUE;
 		return 1.0f;
@@ -5938,7 +5942,7 @@ float VR_Reload_LoadInto (float xGunHand, Ent r, float xHeld)
 	float gunHand, xHand, w, clip, size, room, n, t16;
 	int ternary_77511;
 	// if(VRGetEntWeapon(self, xGunHand) == WID_REVOLVER)
-	if (((self->weapon * (xGunHand != 0.0f)) + (self->weapon2 * (xGunHand == 0.0f))) == 31.0f)
+	if (((self->weapon * (xGunHand != 0.0f)) + (self->weapon2 * (xGunHand == 0.0f))) == WID_REVOLVER)
 	{
 		// return VR_Revolver_LoadInto(xGunHand, r, xHeld);
 		return qc::VR_Revolver_LoadInto (xGunHand, r, xHeld);
@@ -6010,7 +6014,7 @@ float VR_Reload_LoadInto (float xGunHand, Ent r, float xHeld)
 	// VR_Reload_ShellsIn(self, VRGetGunChannel(gunHand), n);
 	qc::VR_Reload_ShellsIn (G->self, (gunHand != 0.0f) + (qk::CHAN_WEAPON2 * (gunHand == 0.0f)), n);
 	// if(w == WID_SUPER_SHOTGUN)
-	if (w == 5.0f)
+	if (w == WID_SUPER_SHOTGUN)
 	{
 		// self.vr_ssg_loaded = time;
 		self.set (&qfields::vr_ssg_loaded, G->time);
@@ -6746,37 +6750,37 @@ float VR_Reload_PouchOn (float xWeapon)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_PouchOn);
 	// if(xWeapon == WID_SHOTGUN)
-	if (xWeapon == 4.0f)
+	if (xWeapon == WID_SHOTGUN)
 	{
 		// return cvar_hget(cvarh_vr_reload_pouch_shot);
 		return qbi::cvar_hget (G->cvarh_vr_reload_pouch_shot);
 	}
 	// if(xWeapon == WID_SUPER_SHOTGUN)
-	if (xWeapon == 5.0f)
+	if (xWeapon == WID_SUPER_SHOTGUN)
 	{
 		// return cvar_hget(cvarh_vr_reload_pouch_sshot);
 		return qbi::cvar_hget (G->cvarh_vr_reload_pouch_sshot);
 	}
 	// if(xWeapon == WID_NAILGUN)
-	if (xWeapon == 6.0f)
+	if (xWeapon == WID_NAILGUN)
 	{
 		// return cvar_hget(cvarh_vr_reload_pouch_nail);
 		return qbi::cvar_hget (G->cvarh_vr_reload_pouch_nail);
 	}
 	// if(xWeapon == WID_SUPER_NAILGUN)
-	if (xWeapon == 7.0f)
+	if (xWeapon == WID_SUPER_NAILGUN)
 	{
 		// return cvar_hget(cvarh_vr_reload_pouch_snail);
 		return qbi::cvar_hget (G->cvarh_vr_reload_pouch_snail);
 	}
 	// if(xWeapon == WID_LIGHTNING)
-	if (xWeapon == 11.0f)
+	if (xWeapon == WID_LIGHTNING)
 	{
 		// return cvar_hget(cvarh_vr_reload_pouch_light);
 		return qbi::cvar_hget (G->cvarh_vr_reload_pouch_light);
 	}
 	// if(xWeapon == WID_NAILPISTOL)
-	if (xWeapon == 29.0f)
+	if (xWeapon == WID_NAILPISTOL)
 	{
 		// return cvar_hget(cvarh_vr_reload_pouch_npistol);
 		return qbi::cvar_hget (G->cvarh_vr_reload_pouch_npistol);
@@ -6794,8 +6798,8 @@ float VR_Reload_PouchContact (float xWeapon)
 	// return max(0, cvar_hget(xWeapon == WID_SUPER_SHOTGUN ? cvarh_vr_reload_pouch_sshot_contact :
 	// cvarh_vr_reload_pouch_contact)) * VRMetersToUnits() / 100;
 	t0 = qbi::max_ (0.0f,
-	                qbi::cvar_hget (
-	                    xWeapon == 5.0f ? G->cvarh_vr_reload_pouch_sshot_contact : G->cvarh_vr_reload_pouch_contact));
+	                qbi::cvar_hget (xWeapon == WID_SUPER_SHOTGUN ? G->cvarh_vr_reload_pouch_sshot_contact
+	                                                             : G->cvarh_vr_reload_pouch_contact));
 	return (t0 * qc::VRMetersToUnits ()) / 100.0f;
 }
 
@@ -7436,7 +7440,7 @@ float VR_Reload_PropRoom (Ent self, Ent g_, Ent r)
 	if (w == 31.0f)
 		return qc::VR_Revolver_Count (E (g_)->weaponinst, 0.0f) > 0.0f;
 	// if(w == WID_SUPER_SHOTGUN && !(g.weaponflags & QVR_WPNFLAG_SSG_OPEN) && !AD_Widowmaker(g.weaponinst))
-	if (((w == 5.0f) && !(float)((int)E (g_)->weaponflags & qvr::weaponflags::ssgOpen)) &&
+	if (((w == WID_SUPER_SHOTGUN) && !(float)((int)E (g_)->weaponflags & qvr::weaponflags::ssgOpen)) &&
 	    !qc::AD_Widowmaker (self, E (g_)->weaponinst))
 	{
 		// return FALSE;
@@ -7455,7 +7459,7 @@ float VR_Reload_PropLies (Ent g_, Ent r, float xLoose)
 	float most, t0;
 	glm::vec3 v0;
 	// if(r.vr_ammo_front == WID_PROXIMITY_GUN || (!r.vr_ammo_front && !xLoose))
-	if ((E (r)->vr_ammo_front == 9.0f) || ((!E (r)->vr_ammo_front) && (!xLoose)))
+	if ((E (r)->vr_ammo_front == WID_PROXIMITY_GUN) || ((!E (r)->vr_ammo_front) && (!xLoose)))
 	{
 		// return TRUE;
 		return 1.0f;
@@ -7727,7 +7731,7 @@ void VR_Reload_PropsFrame ()
 		// entity nextGun = find(g, classname, "thrown_weapon");
 		nextGun = bi::find (Ent (g_), fld::classname, qstr::thrown_weapon).ofs ();
 		// float ssgOpen = g.weapon == WID_SUPER_SHOTGUN && (g.weaponflags & QVR_WPNFLAG_SSG_OPEN);
-		ssgOpen = (E (g_)->weapon == 5.0f) && (float)((int)E (g_)->weaponflags & qvr::weaponflags::ssgOpen);
+		ssgOpen = (E (g_)->weapon == WID_SUPER_SHOTGUN) && (float)((int)E (g_)->weaponflags & qvr::weaponflags::ssgOpen);
 		// if(VR_Reload_PropAmmoFor(g) >= 0 && loadportof(g, ssgOpen ? open : 0))
 		t0 = qc::VR_Reload_PropAmmoFor (Ent (g_)) >= 0.0f;
 		if (QI (t0))

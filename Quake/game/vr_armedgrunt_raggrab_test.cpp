@@ -10,6 +10,7 @@
 #include "gview/vr_armedgrunt_raggrab_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -260,7 +261,7 @@ void VR_AGRB_End (Ent p, Ent g_)
 	// VR_AGPT_EmptyHand(p);
 	qc::VR_AGPT_EmptyHand (p);
 	// p.weapon2 = WID_FIST;
-	p.set (&qfields::weapon2, 0.0f);
+	p.set (&qfields::weapon2, WID_FIST);
 	// vr_agt_step = VR_AGRB_Next() ? 0 : 9;
 	if (qc::VR_AGRB_Next () != 0.0f)
 	{
@@ -352,7 +353,7 @@ void VR_AGRB_Frame ()
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		// p.weapon2 = WID_FIST;
-		Ent (p).set (&qfields::weapon2, 0.0f);
+		Ent (p).set (&qfields::weapon2, WID_FIST);
 		// localcmd("-grabmain\n-graboff\n");
 		bi::localcmd (qstr::grabmain_nl_graboff_nl);
 		// cvar_set("vr_mock_hand_pull", "0");
@@ -380,7 +381,7 @@ void VR_AGRB_Frame ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 80);
-		t90 = qc::VR_AGT_Spawn (4.0f, 80.0f).ofs ();
+		t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 80.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// g.health = 400; // (a landing's impact damage never kills it)

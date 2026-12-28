@@ -15,6 +15,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -364,7 +365,7 @@ void VR_FLT_Give (float req)
 	{
 		// VRGiveEntWeapon(self, cVR_MainHand, WID_FLAREGUN, 0, VR_FlareGun_Barrels());
 		t90 = qc::VR_FlareGun_Barrels ();
-		qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, 30.0f, 0.0f, t90);
+		qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, WID_FLAREGUN, 0.0f, t90);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 		// if(req == 3)
@@ -372,7 +373,7 @@ void VR_FLT_Give (float req)
 		{
 			// VRGiveEntWeapon(self, cVR_OffHand, WID_FLAREGUN, 0, VR_FlareGun_Barrels());
 			t91 = qc::VR_FlareGun_Barrels ();
-			qc::VRGiveEntWeapon (G->self, qk::cVR_OffHand, 30.0f, 0.0f, t91);
+			qc::VRGiveEntWeapon (G->self, qk::cVR_OffHand, WID_FLAREGUN, 0.0f, t91);
 			// W_SetCurrentAmmoFor(cVR_OffHand);
 			qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_OffHand);
 		}
@@ -386,21 +387,21 @@ void VR_FLT_Give (float req)
 	}
 	else
 	{
-		Ent (p).set (&qfields::holsterweapon3, 30.0f);
+		Ent (p).set (&qfields::holsterweapon3, WID_FLAREGUN);
 		// p.holsterweaponflags3 = 0;
 		Ent (p).set (&qfields::holsterweaponflags3, 0.0f);
 		// p.holsterweaponinst3 = WeaponInst_Carried(WID_FLAREGUN, VR_FlareGun_Barrels(), 0);
-		Ent (p).set (&qfields::holsterweaponinst3, qc::WeaponInst_Carried (30.0f, qc::VR_FlareGun_Barrels (), 0.0f));
+		Ent (p).set (&qfields::holsterweaponinst3, qc::WeaponInst_Carried (WID_FLAREGUN, qc::VR_FlareGun_Barrels (), 0.0f));
 		// p.holsterweaponmodel3 = WeaponIdToModel(WID_FLAREGUN, 0);
-		Ent (p).set (&qfields::holsterweaponmodel3, qc::WeaponIdToModel (30.0f, 0.0f));
+		Ent (p).set (&qfields::holsterweaponmodel3, qc::WeaponIdToModel (WID_FLAREGUN, 0.0f));
 		// p.holsterweapon5 = WID_FLAREGUN;
-		Ent (p).set (&qfields::holsterweapon5, 30.0f);
+		Ent (p).set (&qfields::holsterweapon5, WID_FLAREGUN);
 		// p.holsterweaponflags5 = 0;
 		Ent (p).set (&qfields::holsterweaponflags5, 0.0f);
 		// p.holsterweaponinst5 = WeaponInst_Carried(WID_FLAREGUN, 1, 0); // (one fired: skin 1)
-		Ent (p).set (&qfields::holsterweaponinst5, qc::WeaponInst_Carried (30.0f, 1.0f, 0.0f));
+		Ent (p).set (&qfields::holsterweaponinst5, qc::WeaponInst_Carried (WID_FLAREGUN, 1.0f, 0.0f));
 		// p.holsterweaponmodel5 = WeaponIdToModel(WID_FLAREGUN, 0);
-		Ent (p).set (&qfields::holsterweaponmodel5, qc::WeaponIdToModel (30.0f, 0.0f));
+		Ent (p).set (&qfields::holsterweaponmodel5, qc::WeaponIdToModel (WID_FLAREGUN, 0.0f));
 		// dprint("flaretest: a flare gun in the right hip (loaded) and the right upper holster (one fired)\n");
 		bi::dprint (qstr::flaretest_a_flare_gun_in_the);
 		// self = os;
@@ -485,7 +486,7 @@ void VR_FLC_List (Str xWhen)
 		if (!e)
 			break;
 		// if(e.weapon == WID_FLAREGUN)
-		if (E (e)->weapon == 30.0f)
+		if (E (e)->weapon == WID_FLAREGUN)
 		{
 			// vr_flc_n++;
 			G->vr_flc_n = G->vr_flc_n + 1.0f;
@@ -597,7 +598,7 @@ void VR_FLC_Tops (float xSettled)
 		if (!(QF (e) && (i < qk::VR_FLC_ITEMS)))
 			break;
 		// if(e.weapon == WID_FLAREGUN || e.weapon == WID_CROWBAR)
-		t0 = E (e)->weapon == 30.0f;
+		t0 = E (e)->weapon == WID_FLAREGUN;
 		if (!QI (t0))
 		{
 			t1 = E (e)->weapon == 17.0f;
@@ -607,7 +608,7 @@ void VR_FLC_Tops (float xSettled)
 			// entity c = VR_FLC_CrateUnder(e);
 			c = qc::VR_FLC_CrateUnder (Ent (e)).ofs ();
 			// if(e.weapon == WID_CROWBAR)
-			t0 = E (e)->weapon == 17.0f;
+			t0 = E (e)->weapon == WID_CROWBAR;
 			if (QI (t0))
 			{
 				// bars++;
@@ -820,7 +821,7 @@ void VR_FLM_Frame (Ent self)
 	if ((s == 1.0f) && (G->vr_flt_frames >= 12.0f) && (G->time >= E (p)->vr_readytime))
 	{
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_FLAREGUN, 0, VR_FlareGun_Barrels());
-		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 30.0f, 0.0f, qc::VR_FlareGun_Barrels ());
+		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_FLAREGUN, 0.0f, qc::VR_FlareGun_Barrels ());
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor (self, qk::cVR_MainHand);
 		// VRSetAttackFinished(cVR_MainHand, 0);
@@ -952,7 +953,7 @@ void VR_FLT_Frame ()
 			QCPP_STOREP (QI (t1), QI ((float)((int)E (p)->flags | (int)qk::FL_GODMODE)));
 			// VRGiveEntWeapon(p, cVR_MainHand, WID_FLAREGUN, 0, VR_FlareGun_Barrels());
 			F (OFS_RETURN) = qc::VR_FlareGun_Barrels ();
-			qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 30.0f, 0.0f, F (OFS_RETURN));
+			qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_FLAREGUN, 0.0f, F (OFS_RETURN));
 			// W_SetCurrentAmmoFor(cVR_MainHand);
 			qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 			// updateAmmoCounters();
@@ -1540,7 +1541,7 @@ void VR_FLT_Frame ()
 					// VR_FLT_Check(pooled.vr_ag_prop ? (pooled.vr_ag_prop.weapon == WID_FLAREGUN && pooled.vr_ag_main_wid > 0) :
 					if (E (pooled)->vr_ag_prop)
 					{
-						t0 = E (E (pooled)->vr_ag_prop)->weapon == 30.0f;
+						t0 = E (E (pooled)->vr_ag_prop)->weapon == WID_FLAREGUN;
 						if (QI (t0))
 						{
 							t1 = E (pooled)->vr_ag_main_wid > 0.0f;
@@ -1724,7 +1725,7 @@ void VR_FLT_Frame ()
 					frame.loop ();
 					if (!tw)
 						break;
-					t0 = E (tw)->weapon == 30.0f;
+					t0 = E (tw)->weapon == WID_FLAREGUN;
 					if (QI (t0))
 					{
 						t1 = qbi::vlen (E (tw)->origin - E (ag)->origin) < 128.0f;

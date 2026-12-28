@@ -16,6 +16,7 @@
 #include "game_ent.h"
 #include "vr_radiuslist.h"
 #include "../vr/tunables/vr_tunables_misc_f.hpp"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -412,7 +413,7 @@ float VR_Weapon_Spent (float xWid, Ent xInst)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Weapon_Spent);
 	// if(xInst == world || !(VR_IsEnemyGun(xWid) || xWid == WID_CHAINSAW || xWid == WID_FLAREGUN)) // (the flare gun: both flares out)
-	if ((xInst == G->world) || !(qc::VR_IsEnemyGun (xWid) || (xWid == 14.0f) || (xWid == 30.0f)))
+	if ((xInst == G->world) || !(qc::VR_IsEnemyGun (xWid) || (xWid == WID_CHAINSAW) || (xWid == WID_FLAREGUN)))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1465,7 +1466,7 @@ void VR_Forcegrab_Launch (Ent self, Ent e, float xHand)
 	// e.movetype = MOVETYPE_NOCLIP;
 	e.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// e.solid = SOLID_NOT;
-	e.set (&qfields::solid, 0.0f);
+	e.set (&qfields::solid, qk::SOLID_NOT);
 	// e.flags = e.flags - (e.flags & FL_ONGROUND);
 	e.set (&qfields::flags, E (e)->flags - (float)((int)E (e)->flags & (int)qk::FL_ONGROUND));
 	// e.vr_spin = '0 0 0';

@@ -337,7 +337,7 @@ void cu_spike_touch ()
 			for (;;)
 			{
 				frame.loop ();
-				qc::WriteByte (to::everyoneLossy (), 0.0f);
+				qc::WriteByte (to::everyoneLossy (), TE_SPIKE);
 				// }
 				break;
 				// switch(self.classname)

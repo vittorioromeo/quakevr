@@ -407,7 +407,7 @@ void ad_trigger_bmodel_killed ()
 		return;
 	}
 	// self.takedamage = ad_DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.ad_bmodel_act = ad_damage_attacker;
 	game::self ().set (&qfields::ad_bmodel_act, G->ad_damage_attacker);
 	// self.ad_estate_fire();
@@ -442,7 +442,7 @@ void ad_trigger_bmodel_restore (Ent self)
 		}
 		else
 		{
-			self.set (&qfields::solid, 0.0f);
+			self.set (&qfields::solid, qk::SOLID_NOT);
 			// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 		}
 	}
@@ -532,12 +532,12 @@ void ad_trigger_bmodel_on (Ent self)
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.spawnflags & ad_ENT_STARTOFF || self.ad_attack_finished > time)
 	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) || (self->ad_attack_finished > G->time))
 	{
 		// self.solid = ad_SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// };
 		return;
 	}
@@ -557,9 +557,9 @@ void ad_trigger_bmodel_off ()
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.ad_estate_disable();
@@ -573,7 +573,7 @@ void ad_trigger_bmodel_disable (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_bmodel_disable);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.think = ad_SUB_Null;
 	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// };
@@ -664,9 +664,9 @@ float ad_check_bmodel_keys (Ent self)
 		// self.ad_classtype = ad_CT_DEVMARKER;  // Useless entity
 		self.set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 		// self.movetype = ad_MOVETYPE_NONE;  // Stationary
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.solid = ad_SOLID_NOT;    // no world interaction
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// if (ad_developer > 0) setmodel(self, ad_MODEL_BROKEN);
 		if (G->ad_developer > 0.0f)
 		{

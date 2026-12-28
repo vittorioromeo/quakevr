@@ -209,11 +209,11 @@ void ad_finale_1 (Ent self)
 		// self.enemy.nextthink = time + 0.5;
 		self->enemy.set (&qfields::nextthink, G->time + 0.5f);
 		// self.enemy.takedamage = ad_DAMAGE_NO;
-		self->enemy.set (&qfields::takedamage, 0.0f);
+		self->enemy.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self.enemy.solid = ad_SOLID_NOT;
-		self->enemy.set (&qfields::solid, 0.0f);
+		self->enemy.set (&qfields::solid, qk::SOLID_NOT);
 		// self.enemy.movetype = ad_MOVETYPE_NONE;
-		self->enemy.set (&qfields::movetype, 0.0f);
+		self->enemy.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.enemy.modelindex = 0;
 		self->enemy.set (&qfields::modelindex, 0.0f);
 		// setorigin (self.enemy, self.owner.origin);
@@ -502,9 +502,9 @@ void ad_monster_oldone (Ent self)
 	// precache_sound ("boss2/funk_crush.wav");
 	bi::precache_sound (qstr::boss2_funk_crush_wav);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_bbmins = '-96 -96 -24'; // has own entity setup
 	self.set (&qfields::ad_bbmins, glm::vec3 (-96.0f, -96.0f, -24.0f));
 	// self.ad_bbmaxs = '96 96 192';

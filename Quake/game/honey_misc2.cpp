@@ -376,9 +376,9 @@ void func_refwall (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::REFWALL_NOSOLID) != 0.0f)
 	{
 		// self.movetype = MOVETYPE_NONE;
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.solid = SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// }else{
 		// self.movetype = MOVETYPE_PUSH;    // so it doesn't get pushed by anything
 	}
@@ -514,7 +514,7 @@ void PlayerHitPitBottom (Ent self)
 	// self.modelindex = modelindex_player;    // don't use eyes
 	self.set (&qfields::modelindex, G->modelindex_player);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.view_ofs = '0 0 -8';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, -8.0f));
 	// self.state = 0;
@@ -1002,7 +1002,7 @@ void door_temp_trigger_check ()
 		if (E (G->self)->state == qk::DTT_STATE_ENTERED)
 		{
 			// self.state = DTT_STATE_CLOSED;
-			game::self ().set (&qfields::state, 0.0f);
+			game::self ().set (&qfields::state, qk::DTT_STATE_CLOSED);
 			// return; //how did we even get here?
 			return;
 		}
@@ -1023,7 +1023,7 @@ void door_temp_trigger_check ()
 			if (E (E (G->self)->owner)->state == qk::STATE_BOTTOM)
 			{
 				// self.state = DTT_STATE_CLOSED;
-				game::self ().set (&qfields::state, 0.0f);
+				game::self ().set (&qfields::state, qk::DTT_STATE_CLOSED);
 				// return;
 				return;
 			}
@@ -1533,7 +1533,7 @@ void ghost (Ent self)
 	// self.touch = ghost_touch;
 	self.set (&qfields::touch, game::Fn (fnum::ghost_touch));
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.th_die = SUB_Null;
 	self.set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 	// self.th_pain = SUB_NullPain;

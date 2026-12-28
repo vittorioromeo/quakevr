@@ -3239,9 +3239,9 @@ void ad_judge_spawntether (Ent self)
 	// self.ad_movelast.ad_classtype = ad_CT_TETHERENT;
 	self->ad_movelast.set (&qfields::ad_classtype, qk::ad_CT_TETHERENT);
 	// self.ad_movelast.movetype = ad_MOVETYPE_NONE;
-	self->ad_movelast.set (&qfields::movetype, 0.0f);
+	self->ad_movelast.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_movelast.solid = ad_SOLID_NOT;
-	self->ad_movelast.set (&qfields::solid, 0.0f);
+	self->ad_movelast.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_movelast.origin = self.origin;
 	self->ad_movelast.set (&qfields::origin, self->origin);
 	// setsize (self.ad_movelast, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -3288,7 +3288,7 @@ void ad_judge_awake ()
 	// ad_monster_bbox();     // Setup bounding box
 	qc::ad_monster_bbox (self);
 	// self.takedamage = ad_DAMAGE_NO; // Still immune to damage
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.yaw_speed = 20;   // Average Speed
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.velocity = '0 0 0';  // Make sure stationary
@@ -3392,7 +3392,7 @@ void ad_judge_awake ()
 	// ad_Resist_ChangeType(self,ad_TRUE); // resist everything
 	qc::ad_Resist_ChangeType (G->self, 1.0f);
 	// self.deadflag = ad_DEAD_NO;
-	self.set (&qfields::deadflag, 0.0f);
+	self.set (&qfields::deadflag, qk::DEAD_NO);
 	// self.ad_liquidbase = self.ad_liquidcheck = 0;
 	self.set (&qfields::ad_liquidcheck, 0.0f);
 	self.set (&qfields::ad_liquidbase, 0.0f);
@@ -3548,9 +3548,9 @@ void ad_monster_judicator (Ent self)
 	// precache_sound ("weapons/sword2b.wav");
 	bi::precache_sound (qstr::weapons_sword2b_wav);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_XMASSIVE;
 	if (self->ad_bboxtype < 1.0f)
 	{
@@ -3695,7 +3695,7 @@ void ad_monster_judicator (Ent self)
 	// self.ad_pain_finished = ad_LARGE_TIMER;
 	self.set (&qfields::ad_pain_finished, qk::ad_LARGE_TIMER);
 	// self.takedamage = ad_DAMAGE_NO; // Immune to damage
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
 	self.set (&qfields::flags, qk::FL_MONSTER);
 	// self.ad_bossflag = ad_TRUE;   // Boss flag (like FL_MONSTER)
@@ -3829,9 +3829,9 @@ void ad_monster_justice ()
 	// precache_sound ("weapons/sword2b.wav");
 	bi::precache_sound (qstr::weapons_sword2b_wav);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_JUSTICE;
 	if (self->ad_bboxtype < 1.0f)
 	{

@@ -15,6 +15,7 @@
 #include "game_ent.h"
 #include "vr_to.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -929,7 +930,7 @@ float VR_Grapple_StripTagOf (float wid, float xFlags)
 {
 	const FnFrame frame (fnum::VR_Grapple_StripTagOf);
 	// return wid == WID_GRAPPLE ? VR_Grapple_StripTag(xFlags) : xFlags;
-	if (wid == 1.0f)
+	if (wid == WID_GRAPPLE)
 	{
 		return qc::VR_Grapple_StripTag (xFlags);
 	}
@@ -1168,7 +1169,7 @@ float VR_Grapple_HandHas (Ent p, float xHand, float xTag)
 	// return p.classname == "player" && VRGetEntWeapon(p, xHand) == WID_GRAPPLE &&
 	// VR_Grapple_TagOf(VRGetEntWeaponFlags(p, xHand)) == xTag;
 	return QCPP_SEQ (E (p)->classname, qstr::player) &&
-	       (((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == 1.0f) &&
+	       (((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == WID_GRAPPLE) &&
 	       (qc::VR_Grapple_TagOf ((E (p)->weaponflags * (xHand != qk::cVR_OffHand)) +
 	                              (E (p)->weaponflags2 * (xHand == qk::cVR_OffHand))) == xTag);
 }
@@ -1180,7 +1181,7 @@ float VR_Grapple_HolsterHas (Ent p, float s, float xTag)
 	const FnFrame frame (fnum::VR_Grapple_HolsterHas);
 	// return p.classname == "player" && VR_Grapple_HolsterWeapon(p, s) == WID_GRAPPLE &&
 	// VR_Grapple_TagOf(VR_Grapple_HolsterFlags(p, s)) == xTag;
-	return QCPP_SEQ (E (p)->classname, qstr::player) && (qc::VR_Grapple_HolsterWeapon (p, s) == 1.0f) &&
+	return QCPP_SEQ (E (p)->classname, qstr::player) && (qc::VR_Grapple_HolsterWeapon (p, s) == WID_GRAPPLE) &&
 	       (qc::VR_Grapple_TagOf (qc::VR_Grapple_HolsterFlags (p, s)) == xTag);
 }
 
@@ -1192,7 +1193,7 @@ float VR_Grapple_PropHas (Ent e, float xTag)
 	// return e.classname == "thrown_weapon" && e.model != string_null && e.weapon == WID_GRAPPLE &&
 	// VR_Grapple_TagOf(e.weaponflags) == xTag;
 	return QCPP_SEQ (E (e)->classname, qstr::thrown_weapon) && QCPP_SNE (E (e)->model, G->string_null) &&
-	       (E (e)->weapon == 1.0f) && (qc::VR_Grapple_TagOf (E (e)->weaponflags) == xTag);
+	       (E (e)->weapon == WID_GRAPPLE) && (qc::VR_Grapple_TagOf (E (e)->weaponflags) == xTag);
 }
 
 // vr_grapple.qc:615
@@ -1320,7 +1321,7 @@ float VR_Grapple_FindGun (Ent h)
 					}
 					else
 					{
-						if (qc::VR_Grapple_HandHas (Ent (p), 0.0f, tag) != 0.0f)
+						if (qc::VR_Grapple_HandHas (Ent (p), qk::cVR_OffHand, tag) != 0.0f)
 						{
 							// VR_Grapple_GunInHand(p, cVR_OffHand);
 							qc::VR_Grapple_GunInHand (Ent (p), qk::cVR_OffHand);
@@ -1433,7 +1434,7 @@ Ent getHook (Ent self, float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::getHook);
 	// if(VRGetWeapon(xHand) != WID_GRAPPLE)
-	if (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != 1.0f)
+	if (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != WID_GRAPPLE)
 	{
 		// return world;
 		return G->world;
@@ -1621,11 +1622,11 @@ void VR_Grapple_SetShootable (Ent h, float xOn)
 	if (E (h)->th_pain == game::Fn (fnum::VR_Grapple_Shot))
 	{
 		// h.takedamage = DAMAGE_NO;
-		h.set (&qfields::takedamage, 0.0f);
+		h.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// h.th_pain = SUB_NullPain;
 		h.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 		// h.solid = SOLID_NOT;
-		h.set (&qfields::solid, 0.0f);
+		h.set (&qfields::solid, qk::SOLID_NOT);
 		// setsize(h, '0 0 0', '0 0 0');
 		bi::setsize (h, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
@@ -1894,9 +1895,9 @@ void VR_Grapple_Retract (Ent h, game::Str xWhy)
 	// h.enemy = world;
 	h.set (&qfields::enemy, G->world);
 	// h.movetype = MOVETYPE_NONE;
-	h.set (&qfields::movetype, 0.0f);
+	h.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// h.solid = SOLID_NOT;
-	h.set (&qfields::solid, 0.0f);
+	h.set (&qfields::solid, qk::SOLID_NOT);
 	// h.vr_rigid = 0;
 	h.set (&qfields::vr_rigid, 0.0f);
 	// h.touch = SUB_Null;
@@ -2098,9 +2099,9 @@ void VR_Grapple_Bite (Ent h, Ent t, glm::vec3 xAt)
 	// h.avelocity = '0 0 0';
 	h.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// h.movetype = MOVETYPE_NONE;
-	h.set (&qfields::movetype, 0.0f);
+	h.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// h.solid = SOLID_NOT;
-	h.set (&qfields::solid, 0.0f);
+	h.set (&qfields::solid, qk::SOLID_NOT);
 	// h.touch = SUB_Null;
 	h.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// h.frame = 2; // anchored
@@ -2646,7 +2647,7 @@ void W_FireGrapple (Ent self, float xHand)
 	// newmis.gh_tag = tag;
 	Ent (newmis).set (&qfields::gh_tag, tag);
 	// newmis.gh_state = GS_FLYING;
-	Ent (newmis).set (&qfields::gh_state, 0.0f);
+	Ent (newmis).set (&qfields::gh_state, qk::GS_FLYING);
 	// newmis.gh_state_at = time;
 	Ent (newmis).set (&qfields::gh_state_at, G->time);
 	// newmis.gh_kind = GH_FLYING;
@@ -5328,7 +5329,7 @@ void VR_Grapple_PlayerFrame ()
 	// VR_Grapple_Rearm(cVR_MainHand);
 	qc::VR_Grapple_Rearm (self, qk::cVR_MainHand);
 	// float hand = cVR_OffHand;
-	hand = 0.0f;
+	hand = qk::cVR_OffHand;
 	// float hooked = FALSE; // (a hook holds the player from something that stays: the highlight log's swing)
 	hooked = 0.0f;
 	// while(hand <= cVR_MainHand)
@@ -5372,7 +5373,7 @@ void VR_Grapple_PlayerFrame ()
 		if (!(s != 0.0f))
 			break;
 		// if(VR_Grapple_HolsterWeapon(self, s) == WID_GRAPPLE)
-		if (qc::VR_Grapple_HolsterWeapon (G->self, s) == 1.0f)
+		if (qc::VR_Grapple_HolsterWeapon (G->self, s) == WID_GRAPPLE)
 		{
 			// entity h2 = VR_Grapple_HookOf(VR_Grapple_TagOf(VR_Grapple_HolsterFlags(self, s)));
 			h2 = qc::VR_Grapple_HookOf (qc::VR_Grapple_TagOf (qc::VR_Grapple_HolsterFlags (G->self, s))).ofs ();
@@ -5397,7 +5398,7 @@ void VR_Grapple_GunFrames (Ent self)
 	const FnFrame frame (fnum::VR_Grapple_GunFrames);
 	float hand;
 	// float hand = cVR_OffHand;
-	hand = 0.0f;
+	hand = qk::cVR_OffHand;
 	// while(hand <= cVR_MainHand)
 	for (;;)
 	{
@@ -5405,7 +5406,7 @@ void VR_Grapple_GunFrames (Ent self)
 		if (!(hand <= qk::cVR_MainHand))
 			break;
 		// if(VRGetWeapon(hand) == WID_GRAPPLE && getHookOut(hand) && VRGetWeaponFrame(hand) == 0)
-		if ((((self->weapon * (hand != qk::cVR_OffHand)) + (self->weapon2 * (hand == qk::cVR_OffHand))) == 1.0f &&
+		if ((((self->weapon * (hand != qk::cVR_OffHand)) + (self->weapon2 * (hand == qk::cVR_OffHand))) == WID_GRAPPLE &&
 		     qc::getHookOut (self, hand)) &&
 		    ((self->weaponframe * (hand != qk::cVR_OffHand)) + (self->weaponframe2 * (hand == qk::cVR_OffHand))) == 0.0f)
 		{

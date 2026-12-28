@@ -13,6 +13,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_axestick.hpp"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -514,7 +515,7 @@ float VR_Melee_Thing (Ent p, float xHand)
 	// float wid = VRGetEntWeapon(p, xHand);
 	wid = (E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand));
 	// if(wid == WID_FIST)
-	if (wid == 0.0f)
+	if (wid == WID_FIST)
 	{
 		// if(VR_Melee_ClubOf(p, xHand) != world)
 		I (OFS_RETURN) = qc::VR_Melee_ClubOf (p, xHand).ofs ();
@@ -544,10 +545,10 @@ float VR_Melee_Thing (Ent p, float xHand)
 			return qk::VR_MTHING_NONE;
 		}
 		// return VR_MTHING_FIST;
-		return 0.0f;
+		return qk::VR_MTHING_FIST;
 	}
 	// if(wid == WID_SWORD)
-	if (wid == 13.0f)
+	if (wid == WID_SWORD)
 	{
 		// if(VR_ADMelee_Flail(VR_ADMelee_Kind(VRGetEntWeaponFlags(p, xHand))) && cvar_hget(cvarh_vr_ad_mounted))
 		t18 = qc::VR_ADMelee_Flail (qc::VR_ADMelee_Kind (
@@ -570,19 +571,19 @@ float VR_Melee_Thing (Ent p, float xHand)
 		return qk::VR_MTHING_SWORD;
 	}
 	// if(wid == WID_CROWBAR)
-	if (wid == 17.0f)
+	if (wid == WID_CROWBAR)
 	{
 		// return VR_MTHING_CROWBAR;
 		return qk::VR_MTHING_CROWBAR;
 	}
 	// if(wid == WID_AXE || wid == WID_MJOLNIR || wid == WID_SUPERAXE)
-	if ((wid == 2.0f) || (wid == 3.0f) || (wid == 18.0f))
+	if ((wid == WID_AXE) || (wid == WID_MJOLNIR) || (wid == 18.0f))
 	{
 		// return VR_MTHING_AXE;
 		return qk::VR_MTHING_AXE;
 	}
 	// if(wid == WID_CHAINSAW)
-	if (wid == 14.0f)
+	if (wid == WID_CHAINSAW)
 	{
 		// return VR_MTHING_SAW;
 		return qk::VR_MTHING_SAW;
@@ -1299,7 +1300,7 @@ void VR_Melee_Layout (float xThing)
 		// VR_MPT(1, 0, VR_MPT_GRIP, "the hilt");
 		G->vr_mpt_f[1] = 0.0f;
 		G->vr_mpt_fh[1] = 0.0f;
-		G->vr_mpt_kind[1] = 1.0f;
+		G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
 		G->vr_mpt_name[1] = qstr::the_hilt.id ();
 		G->vr_mpt_n = 2.0f;
 		// VR_MPT(2, 0.12, VR_MPT_GRIP, "the guard");
@@ -1359,7 +1360,7 @@ void VR_Melee_Layout (float xThing)
 		// VR_MPT(1, 0, VR_MPT_GRIP, "the handle");
 		G->vr_mpt_f[1] = 0.0f;
 		G->vr_mpt_fh[1] = 0.0f;
-		G->vr_mpt_kind[1] = 1.0f;
+		G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
 		G->vr_mpt_name[1] = qstr::the_handle.id ();
 		G->vr_mpt_n = 2.0f;
 		// VR_MPT(2, 0.45, VR_MPT_GRIP, "the handle");
@@ -1395,7 +1396,7 @@ void VR_Melee_Layout (float xThing)
 		// VR_MPT(1, 0, VR_MPT_GRIP, "the handle");
 		G->vr_mpt_f[1] = 0.0f;
 		G->vr_mpt_fh[1] = 0.0f;
-		G->vr_mpt_kind[1] = 1.0f;
+		G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
 		G->vr_mpt_name[1] = qstr::the_handle.id ();
 		G->vr_mpt_n = 2.0f;
 		// VR_MPT(2, VR_BLADE_FROM_CLUB, VR_MPT_EDGE, "the head");
@@ -1437,7 +1438,7 @@ void VR_Melee_Layout (float xThing)
 		// VR_MPT(1, 0, VR_MPT_GRIP, "the grip");
 		G->vr_mpt_f[1] = 0.0f;
 		G->vr_mpt_fh[1] = 0.0f;
-		G->vr_mpt_kind[1] = 1.0f;
+		G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
 		G->vr_mpt_name[1] = qstr::the_grip.id ();
 		G->vr_mpt_n = 2.0f;
 		// VR_MPT(2, 0.3, VR_MPT_GRIP, "the engine");
@@ -1479,7 +1480,7 @@ void VR_Melee_Layout (float xThing)
 		// VR_MPT(1, 0, VR_MPT_GRIP, "the grip");
 		G->vr_mpt_f[1] = 0.0f;
 		G->vr_mpt_fh[1] = 0.0f;
-		G->vr_mpt_kind[1] = 1.0f;
+		G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
 		G->vr_mpt_name[1] = qstr::the_grip.id ();
 		G->vr_mpt_n = 2.0f;
 		// VR_MPT(2, VR_BLADE_FROM_CROWBAR, VR_MPT_EDGE, "the bar");
@@ -1533,7 +1534,7 @@ void VR_Melee_Layout (float xThing)
 		// VR_MPT(1, 0, VR_MPT_GRIP, "the grip");
 		G->vr_mpt_f[1] = 0.0f;
 		G->vr_mpt_fh[1] = 0.0f;
-		G->vr_mpt_kind[1] = 1.0f;
+		G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
 		G->vr_mpt_name[1] = qstr::the_grip.id ();
 		G->vr_mpt_n = 2.0f;
 		// VR_MPT(2, VR_BLADE_FROM_GUN, VR_MPT_EDGE, "the barrel");
@@ -1956,7 +1957,7 @@ void VR_Melee_FreeLayout (float xThing, float xHs, float xTip, float xGw, float 
 		}
 		else
 		{
-			ternary_77509 = G->vr_mpart_blunt != 0.0f ? qk::VR_MPT_BLUNT : 0.0f;
+			ternary_77509 = G->vr_mpart_blunt != 0.0f ? qk::VR_MPT_BLUNT : qk::VR_MPT_EDGE;
 			game::ref (G->vr_mpt_kind, i) = ternary_77509;
 			// }
 		}
@@ -2133,7 +2134,7 @@ void VR_Melee_PoleLayout (float xHead, float xFree)
 	// VR_MPT(1, 0, VR_MPT_GRIP, "the grip");
 	G->vr_mpt_f[1] = 0.0f;
 	G->vr_mpt_fh[1] = 0.0f;
-	G->vr_mpt_kind[1] = 1.0f;
+	G->vr_mpt_kind[1] = qk::VR_MPT_GRIP;
 	G->vr_mpt_name[1] = qstr::the_grip.id ();
 	G->vr_mpt_n = 2.0f;
 	// VR_MPT(2, (xHead * 0.3), VR_MPT_BLUNT, "the shaft");
@@ -2151,7 +2152,7 @@ void VR_Melee_PoleLayout (float xHead, float xFree)
 	// VR_MPT(4, (xHead * 0.85), VR_MPT_BLUNT, "the shaft");
 	G->vr_mpt_f[4] = xHead * 0.850000024f;
 	G->vr_mpt_fh[4] = xHead * 0.850000024f;
-	G->vr_mpt_kind[4] = 4.0f;
+	G->vr_mpt_kind[4] = qk::VR_MPT_BLUNT;
 	G->vr_mpt_name[4] = qstr::the_shaft.id ();
 	G->vr_mpt_n = 5.0f;
 	// VR_MPT(5, xHead, VR_MPT_EDGE, "the head");

@@ -14,6 +14,7 @@
 #include "../vr/vr_axestick.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -174,7 +175,7 @@ float VR_AxeStick_On (Ent e)
 		return qbi::cvar_hget (G->cvarh_vr_embed);
 	}
 	// return cvar_hget(cvarh_vr_axestick) && (e.weapon == WID_AXE || cvar_hget(cvarh_vr_embed));
-	return qbi::cvar_hget (G->cvarh_vr_axestick) && (E (e)->weapon == 2.0f || qbi::cvar_hget (G->cvarh_vr_embed));
+	return qbi::cvar_hget (G->cvarh_vr_axestick) && (E (e)->weapon == WID_AXE || qbi::cvar_hget (G->cvarh_vr_embed));
 }
 
 // vr_axestick.qc:104
@@ -217,7 +218,7 @@ float VR_Throw_PointFirst (Ent w, Ent xHost)
 		const float cosMost = qbi::cos (qbi::cvar_hget (G->cvarh_vr_embed_sword_angle) * 0.0174532924f);
 		return qdot (qbi::normalize (rel), qbi::normalize (line)) >= cosMost ? 1.0f : 0.0f;
 	}
-	t1 = qc::VR_Attach_Embed (E (w)->model, E (w)->weaponinst) != 1.0f;
+	t1 = qc::VR_Attach_Embed (E (w)->model, E (w)->weaponinst) != qk::AXESTICK_POINT;
 	t0 = 0;
 	if (QF (t0) || t1)
 	{
@@ -348,7 +349,7 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	if (!QI (fell))
 	{
 		// self.movetype = MOVETYPE_NONE;
-		game::self ().set (&qfields::movetype, 0.0f);
+		game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.solid = SOLID_NOT_BUT_TOUCHABLE; // (a hand's grip, a force grab)
 		game::self ().set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 		// self.velocity = '0 0 0';

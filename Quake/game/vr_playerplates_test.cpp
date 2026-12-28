@@ -1323,9 +1323,9 @@ float VR_PPT_Halves (Ent p, Str base, float back)
 					// h.skin = 1;
 					Ent (h).set (&qfields::skin, 1.0f);
 					// h.movetype = MOVETYPE_NONE;
-					Ent (h).set (&qfields::movetype, 0.0f);
+					Ent (h).set (&qfields::movetype, qk::MOVETYPE_NONE);
 					// h.solid = SOLID_NOT;
-					Ent (h).set (&qfields::solid, 0.0f);
+					Ent (h).set (&qfields::solid, qk::SOLID_NOT);
 					// h.angles = [0, p.angles_y + (back ? 0 : 180), 0];
 					Ent (h).set (&qfields::angles,
 					             glm::vec3 (0.0f, 1.0f, 0.0f) * (E (p)->angles.y + (back != 0.0f ? 0.0f : 180.0f)));

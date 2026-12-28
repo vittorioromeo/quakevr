@@ -7,6 +7,7 @@
 #include "gview/vr_packutil.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -320,10 +321,11 @@ float VR_Pack_WeaponFlags (float wid, float flags)
 		qc::VR_Pack_Refresh ();
 	}
 	// if(((wid == WID_NAILGUN || wid == WID_SUPER_NAILGUN || wid == WID_NAILPISTOL) && !vr_have_lava) ||
-	t0 = (wid == 6.0f) || (wid == 7.0f) || (wid == 29.0f);
+	t0 = (wid == WID_NAILGUN) || (wid == WID_SUPER_NAILGUN) || (wid == WID_NAILPISTOL);
 	t1 = !G->vr_have_lava;
 	// (wid == WID_ROCKET_LAUNCHER && !vr_have_multirockets) || (wid == WID_LIGHTNING && !vr_have_plasma))
-	if (((t0 && t1) || ((wid == 10.0f) && (!G->vr_have_multirockets))) || ((wid == 11.0f) && (!G->vr_have_plasma)))
+	if (((t0 && t1) || ((wid == WID_ROCKET_LAUNCHER) && (!G->vr_have_multirockets))) ||
+	    ((wid == WID_LIGHTNING) && (!G->vr_have_plasma)))
 	{
 		// return flags - (flags & QVR_WPNFLAG_USE_SECONDARY_AMMO);
 		return flags - (float)((int)flags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);

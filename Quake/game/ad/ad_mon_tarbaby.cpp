@@ -452,7 +452,7 @@ void ad_tbaby_die1 (Ent self)
 	// self.deadflag = ad_DEAD_EXPLODE;
 	self.set (&qfields::deadflag, qk::ad_DEAD_EXPLODE);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.frame = $exp;
 	self.set (&qfields::frame, 60.0f);
 	// self.think = ad_tbaby_explode;
@@ -541,9 +541,9 @@ void ad_monster_tarbaby ()
 		qc::ad_CacheHealthpacks ();
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{

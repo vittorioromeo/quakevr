@@ -68,7 +68,7 @@ void elvtr_button_wait ()
 		G->ELV_BUTN_DIR_ = 1.0f;
 		// self.state = STATE_TOP;
 	}
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// self.nextthink = self.ltime + self.wait;
 	self.set (&qfields::nextthink, self->ltime + self->wait);
 	// self.think = elvtr_button_return;
@@ -179,7 +179,7 @@ void elvtr_button_killed (Ent self)
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
 	// self.takedamage = DAMAGE_NO;    // wil be reset upon return
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// elvtr_button_fire ();
 	qc::elvtr_button_fire (self);
 	// };

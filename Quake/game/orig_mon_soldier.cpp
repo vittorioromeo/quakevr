@@ -15,6 +15,7 @@
 #include "gview/orig_mon_soldier.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -361,7 +362,7 @@ void SoldierDrop ()
 	// entPlayer = FindEntPlayerForDrop();
 	entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if(VR_AG_SoldierDrop())
 	if (qc::VR_AG_SoldierDrop (self) != 0.0f)
 	{
@@ -407,7 +408,7 @@ void army_die ()
 	if (!QI (qc::VR_AG_Dying ()))
 	{
 		// VR_DropEnemyGun(WID_GRUNTGUN);
-		qc::VR_DropEnemyGun (self, 15.0f);
+		qc::VR_DropEnemyGun (self, WID_GRUNTGUN);
 	}
 	// if(self.health < -35)
 	if (self->health < -35.0f)

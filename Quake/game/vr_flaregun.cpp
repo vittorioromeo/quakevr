@@ -14,6 +14,7 @@
 #include "gview/vr_flaregun.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -142,7 +143,7 @@ float VR_FlareGun_Counter (Ent self, float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlareGun_Counter);
 	// if(VRGetWeapon(xHand) != WID_FLAREGUN)
-	if (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != 30.0f)
+	if (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != WID_FLAREGUN)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -248,9 +249,9 @@ void VR_Flare_Stick (Ent f, glm::vec3 n, glm::vec3 dir, float xKeepEnd)
 	// f.vr_flare_state = VR_FLARE_STUCK;
 	f.set (&qfields::vr_flare_state, qk::VR_FLARE_STUCK);
 	// f.movetype = MOVETYPE_NONE;
-	f.set (&qfields::movetype, 0.0f);
+	f.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// f.solid = SOLID_NOT;
-	f.set (&qfields::solid, 0.0f);
+	f.set (&qfields::solid, qk::SOLID_NOT);
 	// f.touch = SUB_Null;
 	f.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// f.velocity = '0 0 0';
@@ -736,7 +737,7 @@ Ent VR_Flare_Launch (Ent self, glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, gl
 	// f.nextthink = time + 0.05;
 	Ent (f).set (&qfields::nextthink, G->time + 0.0500000007f);
 	// f.vr_flare_state = VR_FLARE_FLYING;
-	Ent (f).set (&qfields::vr_flare_state, 0.0f);
+	Ent (f).set (&qfields::vr_flare_state, qk::VR_FLARE_FLYING);
 	// f.vr_flare_born = time;
 	Ent (f).set (&qfields::vr_flare_born, G->time);
 	// f.vr_flare_phase = random() * 6.28;
@@ -747,7 +748,7 @@ Ent VR_Flare_Launch (Ent self, glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, gl
 	Ent (f).set (&qfields::vr_flare_up,
 	             float (xDir.z >= qbi::sin (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flare_air_pitch)) * 0.0174532998f)));
 	// f.skin = VR_FLARE_FLYING;
-	Ent (f).set (&qfields::skin, 0.0f);
+	Ent (f).set (&qfields::skin, qk::VR_FLARE_FLYING);
 	// VR_Proj_Mark(f); // (its move meets corpses, ragdolls knocked down or dead, gibs: they catch fire, as from a lava nail)
 	qc::VR_Proj_Mark (Ent (f));
 	// VR_Flare_Hiss(f);
@@ -963,7 +964,7 @@ void VR_FlareGun_Attack (Ent self, float xHand, float, int xOutAttackFinished)
 	// self.show_hostile = time + 1;
 	self.set (&qfields::show_hostile, G->time + 1.0f);
 	// VR_Stealth_Shot(self, WID_FLAREGUN); // QVR: heard by its loudness (vr_stealth.qc)
-	qc::VR_Stealth_Shot (self, 30.0f);
+	qc::VR_Stealth_Shot (self, WID_FLAREGUN);
 	// RuneApplyBlackNoise(self);
 	qc::RuneApplyBlackNoise (self);
 	// SuperDamageSound();
@@ -987,7 +988,7 @@ void VR_FlareGun_HandFrame (Ent self, float xHand)
 	const FnFrame frame (fnum::VR_FlareGun_HandFrame);
 	float at, b;
 	// if(VRGetWeapon(xHand) != WID_FLAREGUN)
-	if (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != 30.0f)
+	if (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != WID_FLAREGUN)
 	{
 		// if(xHand == cVR_OffHand) { self.vr_fg_rearm2 = FALSE; self.vr_fg_smoke2 = 0; }
 		if (xHand == qk::cVR_OffHand)

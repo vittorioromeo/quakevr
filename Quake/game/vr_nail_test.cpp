@@ -11,6 +11,7 @@
 #include "gview/vr_nail_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -201,7 +202,7 @@ void VR_NLT_Fire (float xCase)
 	{
 		G->self = Ent (p);
 		// float wid = xCase == 0 ? WID_NAILGUN : xCase == 1 ? WID_SUPER_NAILGUN : WID_NAILPISTOL;
-		wid = xCase == 0.0f ? 6.0f : (xCase == 1.0f ? 7.0f : 29.0f);
+		wid = xCase == 0.0f ? WID_NAILGUN : (xCase == 1.0f ? WID_SUPER_NAILGUN : WID_NAILPISTOL);
 		// VR_WeaponUtil_EntAddWeapon(self, wid);
 		qc::VR_WeaponUtil_EntAddWeapon (G->self, wid);
 		// VRGiveEntWeapon(self, cVR_MainHand, wid, 0, xCase == 2 ? VR_NailPistol_MagSize() : 50);
@@ -373,9 +374,9 @@ Ent VR_NLT_Hang (Str xModel, glm::vec3 xAt, glm::vec3 xDir, float xLife)
 	// setsize(n, VEC_ORIGIN, VEC_ORIGIN);
 	bi::setsize (Ent (n), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// n.movetype = MOVETYPE_NONE;
-	Ent (n).set (&qfields::movetype, 0.0f);
+	Ent (n).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// n.solid = SOLID_NOT;
-	Ent (n).set (&qfields::solid, 0.0f);
+	Ent (n).set (&qfields::solid, qk::SOLID_NOT);
 	// n.velocity = '0 0 0';
 	Ent (n).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// n.touch = SUB_Null;
@@ -1046,7 +1047,7 @@ void VR_NailTest_Frame ()
 			// vr_npt_player = vr_nlt_player;
 			G->vr_npt_player = G->vr_nlt_player;
 			// vr_nlt_g = VR_NPT_Grunt(400, WID_NAILGUN, 0); // (the armed grunt whose nail is the enemy's)
-			G->vr_nlt_g = qc::VR_NPT_Grunt (400.0f, 6.0f, 0.0f);
+			G->vr_nlt_g = qc::VR_NPT_Grunt (400.0f, WID_NAILGUN, 0.0f);
 			// vr_nlt_t = VR_NPT_Grunt(200, -1, 0);          // (the one they strike)
 			G->vr_nlt_t = qc::VR_NPT_Grunt (200.0f, -1.0f, 0.0f);
 			// makevectors('0 1 0' * vr_nlt_player.angles_y);
@@ -1067,7 +1068,7 @@ void VR_NailTest_Frame ()
 		// vr_npt_player = vr_nlt_player; // (VR_NPT_Grunt's: vr_nailpistol_test.qc)
 		G->vr_npt_player = G->vr_nlt_player;
 		// vr_nlt_g = VR_NPT_Grunt(400, WID_NAILGUN, 0);
-		G->vr_nlt_g = qc::VR_NPT_Grunt (400.0f, 6.0f, 0.0f);
+		G->vr_nlt_g = qc::VR_NPT_Grunt (400.0f, WID_NAILGUN, 0.0f);
 		// vr_nlt_case = 0;
 		G->vr_nlt_case = 0.0f;
 		// vr_nlt_step = 1;

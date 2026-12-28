@@ -21,6 +21,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr/vr_propthink.hpp"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -629,7 +630,7 @@ void VRFloatPickup (Ent self)
 		return;
 	}
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setsize(self, self.mins - '0 0 1' * h, self.maxs);
 	bi::setsize (self, self->mins - (glm::vec3 (0.0f, 0.0f, 1.0f) * h), self->maxs);
 	// setorigin(self, self.origin + '0 0 1' * h);
@@ -669,7 +670,7 @@ void PlaceItem ()
 	if (enableHoneyExtensions && QF (t0))
 	{
 		// self.movetype = MOVETYPE_NONE;
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// setorigin(self, self.origin);
 		bi::setorigin (G->self, self->origin);
 		// else
@@ -708,7 +709,7 @@ void PlaceItem ()
 		if (QF (t0) && QF (t1))
 		{
 			// self.movetype = MOVETYPE_NONE; // Dawn of the Machine's DROPTOFLOOR_DISABLE: placed, then it stays put
-			self.set (&qfields::movetype, 0.0f);
+			self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		}
 		// if(enableHoneyExtensions &&
 	}
@@ -1048,7 +1049,7 @@ s98225:
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// if(self.healtype == 2 && !RuneHasElder(other) && AD_MegaRot(other))
 	t0 = E (G->self)->healtype == 2.0f;
 	if (QI (t0))
@@ -1195,7 +1196,7 @@ void armor_touch ()
 	// VR_ItemUtil_EntAddItem(other, itemId);
 	qc::VR_ItemUtil_EntAddItem (G->other, itemId);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// VRItemPickupHaptic(other);
@@ -1868,7 +1869,7 @@ void VR_PickupObj_Place (Ent self)
 	if (self->vr_wear_floats != 0.0f)
 	{
 		// self.movetype = MOVETYPE_NONE; // until a hand takes it or knocks it (VR_Carry_Loose)
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.vr_rigid = 0;             // spins as a pickup meanwhile
 		self.set (&qfields::vr_rigid, 0.0f);
 	}
@@ -2049,7 +2050,7 @@ void weapon_touch ()
 		leave = 0.0f;
 		// weaponId = (self.weapon > WID_FIST && self.weapon <= WID_LAST) ? self.weapon : WeaponClassNameToWeaponId(self.classname);
 	}
-	t0 = E (G->self)->weapon > 0.0f;
+	t0 = E (G->self)->weapon > WID_FIST;
 	if (QI (t0))
 	{
 		t1 = E (G->self)->weapon <= 31.0f;
@@ -2064,7 +2065,7 @@ void weapon_touch ()
 	}
 	weaponId = ternary;
 	// if(weaponId == WID_FIST)
-	if (weaponId == 0.0f)
+	if (weaponId == WID_FIST)
 	{
 		// objerror("weapon_touch: unknown classname");
 		bi::objerror (qstr::weapon_touch_unknown_classname);
@@ -2199,7 +2200,7 @@ void weapon_touch ()
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// };
 }
 
@@ -2357,7 +2358,7 @@ void weapon_shotgun (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_shotgun);
 	// impl_weapon_item("progs/g_shot0.mdl", WID_SHOTGUN);
-	qc::impl_weapon_item (self, qstr::progs_g_shot0_mdl, 4.0f);
+	qc::impl_weapon_item (self, qstr::progs_g_shot0_mdl, WID_SHOTGUN);
 	// }
 }
 
@@ -2369,7 +2370,7 @@ void weapon_supershotgun (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_supershotgun);
 	// impl_weapon_item("progs/g_shot.mdl", WID_SUPER_SHOTGUN);
-	qc::impl_weapon_item (self, qstr::progs_g_shot_mdl, 5.0f);
+	qc::impl_weapon_item (self, qstr::progs_g_shot_mdl, WID_SUPER_SHOTGUN);
 	// }
 }
 
@@ -2381,7 +2382,7 @@ void weapon_nailgun (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_nailgun);
 	// impl_weapon_item("progs/g_nail.mdl", WID_NAILGUN);
-	qc::impl_weapon_item (self, qstr::progs_g_nail_mdl, 6.0f);
+	qc::impl_weapon_item (self, qstr::progs_g_nail_mdl, WID_NAILGUN);
 	// }
 }
 
@@ -2393,7 +2394,7 @@ void weapon_supernailgun (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_supernailgun);
 	// impl_weapon_item("progs/g_nail2.mdl", WID_SUPER_NAILGUN);
-	qc::impl_weapon_item (self, qstr::progs_g_nail2_mdl, 7.0f);
+	qc::impl_weapon_item (self, qstr::progs_g_nail2_mdl, WID_SUPER_NAILGUN);
 	// }
 }
 
@@ -2405,7 +2406,7 @@ void weapon_grenadelauncher (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_grenadelauncher);
 	// impl_weapon_item("progs/g_rock.mdl", WID_GRENADE_LAUNCHER);
-	qc::impl_weapon_item (self, qstr::progs_g_rock_mdl, 8.0f);
+	qc::impl_weapon_item (self, qstr::progs_g_rock_mdl, WID_GRENADE_LAUNCHER);
 	// }
 }
 
@@ -2417,7 +2418,7 @@ void weapon_rocketlauncher (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_rocketlauncher);
 	// impl_weapon_item("progs/g_rock2.mdl", WID_ROCKET_LAUNCHER);
-	qc::impl_weapon_item (self, qstr::progs_g_rock2_mdl, 10.0f);
+	qc::impl_weapon_item (self, qstr::progs_g_rock2_mdl, WID_ROCKET_LAUNCHER);
 	// }
 }
 
@@ -2429,7 +2430,7 @@ void weapon_lightning (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_lightning);
 	// impl_weapon_item("progs/g_light.mdl", WID_LIGHTNING);
-	qc::impl_weapon_item (self, qstr::progs_g_light_mdl, 11.0f);
+	qc::impl_weapon_item (self, qstr::progs_g_light_mdl, WID_LIGHTNING);
 	// }
 }
 
@@ -2561,7 +2562,7 @@ void ammo_touch ()
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// };
 }
 
@@ -2690,7 +2691,7 @@ void forcegrabbable_item_think (Ent self)
 		if (self->vr_wear_floats && qvne (self->origin, wasAt) && qveq (self->origin, self->oldorigin))
 		{
 			// self.movetype = MOVETYPE_NONE;
-			self.set (&qfields::movetype, 0.0f);
+			self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 			// self.velocity = '0 0 0';
 			self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// self.vr_spin = '0 0 0';
@@ -3086,7 +3087,7 @@ void key_touch ()
 	if (!QI (G->coop))
 	{
 		// self.solid = SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// self.model = string_null;
 		game::self ().set (&qfields::model, G->string_null);
 	}
@@ -3296,7 +3297,7 @@ void sigil_touch (Ent self)
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
 	// serverflags = serverflags | (self.spawnflags & 15);
@@ -3475,7 +3476,7 @@ void powerup_touch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// VR_ItemUtil_EntAddItem(other, self.vr_itemId);
 	qc::VR_ItemUtil_EntAddItem (G->other, E (G->self)->vr_itemId);
 	// self.model = string_null;

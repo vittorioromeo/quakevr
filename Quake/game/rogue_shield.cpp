@@ -91,11 +91,11 @@ void shield_spawn (Ent shieldOwner, glm::vec3)
 	// newShield.owner = shieldOwner;
 	Ent (newShield).set (&qfields::owner, shieldOwner);
 	// newShield.solid = SOLID_NOT;
-	Ent (newShield).set (&qfields::solid, 0.0f);
+	Ent (newShield).set (&qfields::solid, qk::SOLID_NOT);
 	// newShield.takedamage = DAMAGE_NO;
-	Ent (newShield).set (&qfields::takedamage, 0.0f);
+	Ent (newShield).set (&qfields::takedamage, qk::DAMAGE_NO);
 	// newShield.movetype = MOVETYPE_NONE;
-	Ent (newShield).set (&qfields::movetype, 0.0f);
+	Ent (newShield).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// newShield.classname = "power_shield";
 	Ent (newShield).set (&qfields::classname, qstr::power_shield);
 	// shieldOwner.shield_death_time = time + 0.3;

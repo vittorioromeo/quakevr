@@ -280,7 +280,7 @@ void VR_AI_TestFrame ()
 			Ent (blocker).set (&qfields::classname, qstr::portal_ai_blocker);
 			// blocker.solid = SOLID_BBOX; blocker.movetype = MOVETYPE_NONE;
 			Ent (blocker).set (&qfields::solid, qk::SOLID_BBOX);
-			Ent (blocker).set (&qfields::movetype, 0.0f);
+			Ent (blocker).set (&qfields::movetype, qk::MOVETYPE_NONE);
 			// setsize(blocker, '-12 -12 -12', '12 12 12');
 			bi::setsize (Ent (blocker), glm::vec3 (-12.0f, -12.0f, -12.0f), glm::vec3 (12.0f, 12.0f, 12.0f));
 			// if(ask == 8)

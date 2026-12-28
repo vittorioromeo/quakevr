@@ -9,6 +9,7 @@
 #include "gview/vr_weaponinst_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -60,7 +61,7 @@ Str VR_WeaponInst_TestDesc (Ent xInst, float xWid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponInst_TestDesc);
 	// if(xWid == WID_FIST)
-	if (xWid == 0.0f)
+	if (xWid == WID_FIST)
 	{
 		// return "-";
 		return qstr::dash;
@@ -198,7 +199,7 @@ void VR_WeaponInst_Test ()
 	{
 		// if(VRIsHandWeaponless(self, cVR_MainHand) || getHolsterWeapon(slot) != WID_FIST)
 		t0 = E (G->self)->weapon;
-		if (((t0 + (E (G->self)->weapon2 * 0.0f)) == 0.0f) || (qc::getHolsterWeapon (game::self (), slot) != 0.0f))
+		if (((t0 + (E (G->self)->weapon2 * 0.0f)) == 0.0f) || (qc::getHolsterWeapon (game::self (), slot) != WID_FIST))
 		{
 			// bprint("weaponinst test: no weapon in the main hand, or the holster is full\n");
 			bi::bprint (qstr::weaponinst_test_no_weapon_in_the);
@@ -212,7 +213,7 @@ void VR_WeaponInst_Test ()
 	else if (step == 2.0f)
 	{
 		// if(!VRIsHandEmpty(self, cVR_MainHand) || getHolsterWeapon(slot) == WID_FIST)
-		if (!qc::VRIsHandEmpty (G->self, qk::cVR_MainHand) || (qc::getHolsterWeapon (game::self (), slot) == 0.0f))
+		if (!qc::VRIsHandEmpty (G->self, qk::cVR_MainHand) || (qc::getHolsterWeapon (game::self (), slot) == WID_FIST))
 		{
 			// bprint("weaponinst test: the main hand isn't empty, or the holster is\n");
 			bi::bprint (qstr::weaponinst_test_the_main_hand_isn);
@@ -281,7 +282,7 @@ void VR_WeaponInst_Test ()
 	{
 		// if(VRIsHandWeaponless(self, cVR_MainHand) || !VRIsHandEmpty(self, cVR_OffHand))
 		t9 = E (G->self)->weapon;
-		if (((t9 + (E (G->self)->weapon2 * 0.0f)) == 0.0f) || !qc::VRIsHandEmpty (G->self, 0.0f))
+		if (((t9 + (E (G->self)->weapon2 * 0.0f)) == 0.0f) || !qc::VRIsHandEmpty (G->self, qk::cVR_OffHand))
 		{
 			// bprint("weaponinst test: no weapon in the main hand, or the off hand isn't empty\n");
 			bi::bprint (qstr::weaponinst_test_no_weapon_in_the_2);

@@ -8,6 +8,7 @@
 #include "gview/vr_armedgrunt_muzzle_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -100,55 +101,55 @@ float VR_AGMZ_Case (float c)
 	// if(c == 0 || c == 11 || c == 18 || c == 20) { return WID_SHOTGUN; }
 	if ((c == 0.0f) || (c == 11.0f) || (c == 18.0f) || (c == 20.0f))
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(c == 1) { return WID_SUPER_SHOTGUN; }
 	if (c == 1.0f)
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// if(c == 2 || c == 12) { return WID_NAILGUN; }
 	if ((c == 2.0f) || (c == 12.0f))
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(c == 3 || c == 13) { return WID_SUPER_NAILGUN; }
 	if ((c == 3.0f) || (c == 13.0f))
 	{
-		return 7.0f;
+		return WID_SUPER_NAILGUN;
 	}
 	// if(c == 4 || c == 16 || c == 17 || c == 19) { return WID_NAILPISTOL; }
 	if ((c == 4.0f) || (c == 16.0f) || (c == 17.0f) || (c == 19.0f))
 	{
-		return 29.0f;
+		return WID_NAILPISTOL;
 	}
 	// if(c == 5 || c == 14) { return WID_GRENADE_LAUNCHER; }
 	if ((c == 5.0f) || (c == 14.0f))
 	{
-		return 8.0f;
+		return WID_GRENADE_LAUNCHER;
 	}
 	// if(c == 6) { return WID_LIGHTNING; }
 	if (c == 6.0f)
 	{
-		return 11.0f;
+		return WID_LIGHTNING;
 	}
 	// if(c == 7 || c == 15) { return WID_ENFRIFLE; }
 	if ((c == 7.0f) || (c == 15.0f))
 	{
-		return 16.0f;
+		return WID_ENFRIFLE;
 	}
 	// if(c == 8) { return WID_ADPLASMA; }
 	if (c == 8.0f)
 	{
-		return 22.0f;
+		return WID_ADPLASMA;
 	}
 	// if(c == 9) { return WID_GRUNTGUN; }
 	if (c == 9.0f)
 	{
-		return 15.0f;
+		return WID_GRUNTGUN;
 	}
 	// return WID_ENFRIFLE; // (10: the enforcer's own)
-	return 16.0f;
+	return WID_ENFRIFLE;
 }
 
 // vr_armedgrunt_muzzle_test.qc:45
@@ -381,7 +382,7 @@ void VR_AGMZ_Frame ()
 			return;
 		}
 		// g.takedamage = DAMAGE_NO;
-		Ent (g_).set (&qfields::takedamage, 0.0f);
+		Ent (g_).set (&qfields::takedamage, qk::DAMAGE_NO);
 		// g.enemy = pl;
 		Ent (g_).set (&qfields::enemy, Ent (pl));
 		// vr_agmz_frames = 0;

@@ -346,9 +346,9 @@ void ad_bogl_slimeball (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, f
 		}
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// setorigin(self.ad_attachment2, self.origin);
 		bi::setorigin (self->ad_attachment2, self->origin);
 		// if (self.spawnflags & ad_MON_BOGL_STRONG)
@@ -365,9 +365,9 @@ void ad_bogl_slimeball (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, f
 		}
 		bi::setsize (self->ad_attachment2, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment2.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment2.set (&qfields::movetype, 0.0f);
+		self->ad_attachment2.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment2.solid = ad_SOLID_NOT;
-		self->ad_attachment2.set (&qfields::solid, 0.0f);
+		self->ad_attachment2.set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// ad_ai_charge(ad_chfeet);
 	qc::ad_ai_charge (self, ad_chfeet);
@@ -567,9 +567,9 @@ void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 		}
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_attachment.frame = 1;
 		self->ad_attachment.set (&qfields::frame, 1.0f);
 		// setorigin(self.ad_attachment2, self.origin);
@@ -588,9 +588,9 @@ void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 		}
 		bi::setsize (self->ad_attachment2, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment2.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment2.set (&qfields::movetype, 0.0f);
+		self->ad_attachment2.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment2.solid = ad_SOLID_NOT;
-		self->ad_attachment2.set (&qfields::solid, 0.0f);
+		self->ad_attachment2.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_attachment2.frame = 1;
 		self->ad_attachment2.set (&qfields::frame, 1.0f);
 		// setorigin(self.ad_attachment3, self.origin);
@@ -609,9 +609,9 @@ void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 		}
 		bi::setsize (self->ad_attachment3, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment3.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment3.set (&qfields::movetype, 0.0f);
+		self->ad_attachment3.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment3.solid = ad_SOLID_NOT;
-		self->ad_attachment3.set (&qfields::solid, 0.0f);
+		self->ad_attachment3.set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// ad_ai_face();
 	qc::ad_ai_face (self);
@@ -928,9 +928,9 @@ void ad_monster_boglord ()
 	// precache_sound ("boglord/bangdoor2.wav");
 	bi::precache_sound (qstr::boglord_bangdoor2_wav);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_bbmins = '-32 -32 -24'; // Special Size
 	self.set (&qfields::ad_bbmins, glm::vec3 (-32.0f, -32.0f, -24.0f));
 	// self.ad_bbmaxs = '32 32 80';

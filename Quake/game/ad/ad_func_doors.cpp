@@ -225,7 +225,7 @@ Ent ad_func_door_spawn_field (Ent self, glm::vec3 ad_fmins, glm::vec3 ad_fmaxs)
 	// ad_trigger.ad_bsporigin = ad_TRUE;
 	Ent (ad_trigger).set (&qfields::ad_bsporigin, 1.0f);
 	// ad_trigger.movetype = ad_MOVETYPE_NONE;
-	Ent (ad_trigger).set (&qfields::movetype, 0.0f);
+	Ent (ad_trigger).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_trigger.solid = ad_SOLID_TRIGGER;
 	Ent (ad_trigger).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// ad_trigger.owner = self;
@@ -288,7 +288,7 @@ void ad_func_door_final_setup ()
 			// setorigin (self, self.pos2);
 			bi::setorigin (G->self, self->pos2);
 			// self.state = ad_STATE_TOP;
-			self.set (&qfields::state, 0.0f);
+			self.set (&qfields::state, qk::STATE_TOP);
 		}
 		// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	}
@@ -511,7 +511,7 @@ void ad_func_door_hit_top (Ent self)
 	// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, self->volume, qk::ATTN_NORM);
 	// self.state = ad_STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// if (self.spawnflags & ad_DOOR_TOGGLE) return;
 	if ((float)((int)self->spawnflags & (int)qk::DOOR_TOGGLE) != 0.0f)
 	{
@@ -749,7 +749,7 @@ void ad_func_door_killed ()
 	// self.health = self.max_health;
 	game::self ().set (&qfields::health, E (G->self)->max_health);
 	// self.takedamage = ad_DAMAGE_NO; // wil be reset upon return
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// ad_func_door_use ();
 	qc::ad_func_door_use ();
 	// self = ad_oself;
@@ -1046,15 +1046,15 @@ void ad_func_door_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.think = ad_SUB_Null;
 	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, self.volume, ad_ATTN_NORM);
@@ -1075,7 +1075,7 @@ void ad_func_door_disable (Ent self)
 {
 	const FnFrame frame (fnum::ad_func_door_disable);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.frame = 1 - self.ad_frame_override; // Turn off alt textures
 	self.set (&qfields::frame, 1.0f - self->ad_frame_override);
 	// };
@@ -1539,7 +1539,7 @@ void ad_func_door ()
 			// setorigin (self, self.pos2);
 			bi::setorigin (G->self, self->pos2);
 			// self.state = ad_STATE_TOP;
-			self.set (&qfields::state, 0.0f);
+			self.set (&qfields::state, qk::STATE_TOP);
 		}
 		// self.use = ad_entity_state_use;
 	}

@@ -20,6 +20,8 @@
 #include "game_ent.h"
 #include "vr/vr_host_status.h" // (VR_ArenaNoSave)
 #include "Zancle/Math/Fmin.hpp" // (za::fmin: the t6 drops probe)
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 #ifdef QVR_TESTS
 
@@ -1272,7 +1274,7 @@ float VR_AT_HumanoidCount ()
 		if (!(i < G->ar_plan_n))
 			break;
 		t90 = game::at (G->ar_plan_kind, i);
-		if (t90 == 0.0f)
+		if (t90 == qk::AR_SP_GRUNT)
 		{
 			n = n + 1.0f;
 		}
@@ -1374,7 +1376,7 @@ float VR_AT_OffSchedule (float xWave)
 			t0 = xWave == 2.0f;
 			if (t0)
 			{
-				t1 = game::at (G->ar_plan_gun, j) == 29.0f;
+				t1 = game::at (G->ar_plan_gun, j) == WID_NAILPISTOL;
 			}
 			if (t0 && t1)
 			{
@@ -1483,7 +1485,7 @@ void VR_AT_Plans ()
 			fists = fists + 1.0f;
 		}
 		// if(ar_plan_gun[i] == WID_NAILPISTOL) { nailp = nailp + 1; }
-		if (game::at (G->ar_plan_gun, i) == 29.0f)
+		if (game::at (G->ar_plan_gun, i) == WID_NAILPISTOL)
 		{
 			nailp = nailp + 1.0f;
 		}
@@ -1505,8 +1507,8 @@ void VR_AT_Plans ()
 	qc::VR_AT_Check (float (qc::VR_AT_CountKind (qk::AR_SP_ZOMBIE) == 1.0f), qstr::wave_3_brings_a_zombie);
 	// VR_AT_Check(VR_AT_GunCount(WID_SUPER_SHOTGUN) == 1 && VR_AT_HumanoidMaxTier() <= 2 && VR_AT_OffSchedule(3) == 0,
 	// "wave 3 brings one super shotgun, the rest the bottom rungs");
-	qc::VR_AT_Check (float ((qc::VR_AT_GunCount (5.0f) == 1.0f) && (qc::VR_AT_HumanoidMaxTier () <= 2.0f) &&
-	                        (qc::VR_AT_OffSchedule (3.0f) == 0.0f)),
+	qc::VR_AT_Check (float ((qc::VR_AT_GunCount (WID_SUPER_SHOTGUN) == 1.0f) &&
+	                        (qc::VR_AT_HumanoidMaxTier () <= 2.0f) && (qc::VR_AT_OffSchedule (3.0f) == 0.0f)),
 	                 qstr::wave_3_brings_one_super_shotgun);
 	// VR_ARENA_Plan(4);
 	qc::VR_ARENA_Plan (4.0f);
@@ -1516,8 +1518,8 @@ void VR_AT_Plans ()
 	qc::VR_AT_Check (float (qc::VR_AT_HumanoidCount () == 4.0f), qstr::wave_4_grunt_count);
 	// VR_AT_Check(VR_AT_GunCount(WID_SUPER_SHOTGUN) == 1 && VR_AT_GunCount(WID_NAILGUN) == 0 && VR_AT_OffSchedule(4) == 0,
 	// "wave 4 brings one super shotgun again, no nailgun yet");
-	qc::VR_AT_Check (float ((qc::VR_AT_GunCount (5.0f) == 1.0f) && (qc::VR_AT_GunCount (6.0f) == 0.0f) &&
-	                        (qc::VR_AT_OffSchedule (4.0f) == 0.0f)),
+	qc::VR_AT_Check (float ((qc::VR_AT_GunCount (WID_SUPER_SHOTGUN) == 1.0f) &&
+	                        (qc::VR_AT_GunCount (WID_NAILGUN) == 0.0f) && (qc::VR_AT_OffSchedule (4.0f) == 0.0f)),
 	                 qstr::wave_4_brings_one_super_shotgun);
 	// VR_AT_Check(VR_AT_CountKind(AR_SP_OGRE) == 0 && VR_AT_CountKind(AR_SP_FIEND) == 0 &&
 	// VR_AT_CountKind(AR_SP_HKNIGHT) == 0 && VR_AT_CountKind(AR_SP_DOG) == 0, "wave 4 monster mix");
@@ -1537,8 +1539,8 @@ void VR_AT_Plans ()
 	qc::VR_AT_Check (float (qc::VR_ARENA_KillScore (G->ar_plan_tier[0], 1.0f) == 400.0f), qstr::a_first_rung_boss_is_scored);
 	// VR_AT_Check(VR_AT_GunCount(WID_SUPER_SHOTGUN) == 2 && VR_AT_GunCount(WID_NAILGUN) == 1 && VR_AT_HumanoidMaxTier() <= 2,
 	// "wave 5: two super shotguns and the first nailgun, nothing past the second rung");
-	qc::VR_AT_Check (float ((qc::VR_AT_GunCount (5.0f) == 2.0f) && (qc::VR_AT_GunCount (6.0f) == 1.0f) &&
-	                        (qc::VR_AT_HumanoidMaxTier () <= 2.0f)),
+	qc::VR_AT_Check (float ((qc::VR_AT_GunCount (WID_SUPER_SHOTGUN) == 2.0f) &&
+	                        (qc::VR_AT_GunCount (WID_NAILGUN) == 1.0f) && (qc::VR_AT_HumanoidMaxTier () <= 2.0f)),
 	                 qstr::wave_5_two_super_shotguns_and);
 	// VR_ARENA_Plan(10);
 	qc::VR_ARENA_Plan (10.0f);
@@ -1548,7 +1550,8 @@ void VR_AT_Plans ()
 	qc::VR_AT_Check (float (t0 && t1), qstr::wave_10_s_boss_is_an);
 	// VR_AT_Check(VR_AT_GunCount(WID_GRENADE_LAUNCHER) == 1 && VR_AT_GunCount(WID_ROCKET_LAUNCHER) == 0,
 	// "wave 10 brings the first grenade launcher, no rockets yet");
-	qc::VR_AT_Check (float ((qc::VR_AT_GunCount (8.0f) == 1.0f) && (qc::VR_AT_GunCount (10.0f) == 0.0f)),
+	qc::VR_AT_Check (float ((qc::VR_AT_GunCount (WID_GRENADE_LAUNCHER) == 1.0f) &&
+	                        (qc::VR_AT_GunCount (WID_ROCKET_LAUNCHER) == 0.0f)),
 	                 qstr::wave_10_brings_the_first_grenade);
 	// VR_ARENA_Plan(15);
 	qc::VR_ARENA_Plan (15.0f);
@@ -1594,7 +1597,7 @@ void VR_AT_Plans ()
 		// if(w < 4)            { VR_AT_Check(VR_AT_CountKind(AR_SP_KNIGHT) == 0, "no knight before wave 4"); }
 		if (w < 4.0f)
 		{
-			qc::VR_AT_Check (float (qc::VR_AT_CountKind (4.0f) == 0.0f), qstr::no_knight_before_wave_4);
+			qc::VR_AT_Check (float (qc::VR_AT_CountKind (qk::AR_SP_KNIGHT) == 0.0f), qstr::no_knight_before_wave_4);
 		}
 		// if(w < AR_W_DOG)     { VR_AT_Check(VR_AT_CountKind(AR_SP_DOG) == 0, "no dog before wave 6"); }
 		if (w < qk::AR_W_DOG)
@@ -1676,19 +1679,24 @@ void VR_AT_Plans ()
 	// VR_AT_Check(VR_ARENA_WeaponTier(AR_SP_GRUNT, AR_FIST) == 1, "fists are the first rung");
 	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, qk::AR_FIST) == 1.0f), qstr::fists_are_the_first_rung);
 	// VR_AT_Check(VR_ARENA_WeaponTier(AR_SP_GRUNT, WID_SHOTGUN) == 1, "a shotgun is the first rung");
-	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, 4.0f) == 1.0f), qstr::a_shotgun_is_the_first_rung);
+	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, WID_SHOTGUN) == 1.0f),
+	                 qstr::a_shotgun_is_the_first_rung);
 	// VR_AT_Check(VR_ARENA_WeaponTier(AR_SP_GRUNT, WID_NAILPISTOL) == 1, "a nail pistol is the first rung");
-	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, 29.0f) == 1.0f), qstr::a_nail_pistol_is_the_first);
+	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, WID_NAILPISTOL) == 1.0f),
+	                 qstr::a_nail_pistol_is_the_first);
 	// VR_AT_Check(VR_ARENA_WeaponTier(AR_SP_GRUNT, WID_AXE) == 1, "an axe is the first rung");
-	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, 2.0f) == 1.0f), qstr::an_axe_is_the_first_rung);
+	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, WID_AXE) == 1.0f), qstr::an_axe_is_the_first_rung);
 	// VR_AT_Check(VR_ARENA_WeaponTier(AR_SP_GRUNT, WID_SUPER_SHOTGUN) == 2, "a super shotgun is the second rung");
-	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, 5.0f) == 2.0f), qstr::a_super_shotgun_is_the_second);
+	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, WID_SUPER_SHOTGUN) == 2.0f),
+	                 qstr::a_super_shotgun_is_the_second);
 	// VR_AT_Check(VR_ARENA_WeaponTier(AR_SP_GRUNT, WID_NAILGUN) == 2, "a nail gun is the second rung");
-	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, 6.0f) == 2.0f), qstr::a_nail_gun_is_the_second);
+	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, WID_NAILGUN) == 2.0f), qstr::a_nail_gun_is_the_second);
 	// VR_AT_Check(VR_ARENA_WeaponTier(AR_SP_GRUNT, WID_LIGHTNING) == 3, "lightning is the third rung");
-	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, 11.0f) == 3.0f), qstr::lightning_is_the_third_rung);
+	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, WID_LIGHTNING) == 3.0f),
+	                 qstr::lightning_is_the_third_rung);
 	// VR_AT_Check(VR_ARENA_WeaponTier(AR_SP_GRUNT, WID_ROCKET_LAUNCHER) == 3, "a rocket launcher is the third rung");
-	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, 10.0f) == 3.0f), qstr::a_rocket_launcher_is_the_third);
+	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, WID_ROCKET_LAUNCHER) == 3.0f),
+	                 qstr::a_rocket_launcher_is_the_third);
 	// VR_AT_Check(VR_ARENA_WeaponTier(AR_SP_OGRE, 0) == 2, "an ogre is worth the second rung");
 	qc::VR_AT_Check (float (qc::VR_ARENA_WeaponTier (qk::AR_SP_OGRE, 0.0f) == 2.0f), qstr::an_ogre_is_worth_the_second);
 	// VR_AT_Check(VR_ARENA_WeaponTier(AR_SP_FIEND, 0) == 2, "a fiend is worth the second rung");
@@ -2788,7 +2796,7 @@ void VR_AT5_Bestiary ()
 	                        (qc::VR_ARENA_ClassicKind (6.0f, 1.0f) == qk::AR_SP_DOG)),
 	                 qstr::a_dog_from_wave_6_at);
 	// VR_AT_Check(VR_ARENA_ClassicKind(3, 2) == AR_SP_ZOMBIE && VR_ARENA_ClassicKind(4, 2) == AR_SP_KNIGHT, "a knight from wave 4 at Normal");
-	qc::VR_AT_Check (float ((qc::VR_ARENA_ClassicKind (3.0f, 2.0f) == 2.0f) &&
+	qc::VR_AT_Check (float ((qc::VR_ARENA_ClassicKind (3.0f, 2.0f) == qk::AR_SP_ZOMBIE) &&
 	                        (qc::VR_ARENA_ClassicKind (4.0f, 2.0f) == qk::AR_SP_KNIGHT)),
 	                 qstr::a_knight_from_wave_4_at);
 	// VR_AT_Check(VR_ARENA_ClassicKind(7, 2) == AR_SP_KNIGHT && VR_ARENA_ClassicKind(8, 2) == AR_SP_OGRE, "an ogre from wave 8 at Normal");
@@ -2830,7 +2838,8 @@ void VR_AT5_Bestiary ()
 	                        (qc::VR_ARENA_ClassicKind (12.0f, 3.0f) == qk::AR_SP_HKNIGHT)),
 	                 qstr::a_death_knight_from_wave_12);
 	// VR_AT_Check(VR_ARENA_BossKind(5) == AR_SP_ENFORCER && VR_ARENA_BossKind(6) == AR_SP_OGRE, "an ogre boss from wave 6 at Nightmare");
-	qc::VR_AT_Check (float ((qc::VR_ARENA_BossKind (5.0f) == qk::AR_SP_ENFORCER) && (qc::VR_ARENA_BossKind (6.0f) == 5.0f)),
+	qc::VR_AT_Check (float ((qc::VR_ARENA_BossKind (5.0f) == qk::AR_SP_ENFORCER) &&
+	                        (qc::VR_ARENA_BossKind (6.0f) == qk::AR_SP_OGRE)),
 	                 qstr::an_ogre_boss_from_wave_6);
 	// VR_AT_Check(VR_ARENA_BossKind(11) == AR_SP_OGRE && VR_ARENA_BossKind(12) == AR_SP_HKNIGHT, "a death knight boss from wave 12 at Nightmare");
 	qc::VR_AT_Check (float ((qc::VR_ARENA_BossKind (11.0f) == qk::AR_SP_OGRE) &&
@@ -2843,7 +2852,7 @@ void VR_AT5_Bestiary ()
 	                        (qc::VR_ARENA_ClassicKind (9.0f, 1.0f) == qk::AR_SP_DOG)),
 	                 qstr::a_dog_not_before_wave_9);
 	// VR_AT_Check(VR_ARENA_ClassicKind(3, 2) == AR_SP_ZOMBIE && VR_ARENA_ClassicKind(7, 2) == AR_SP_KNIGHT, "a knight from wave 7 at Easy");
-	qc::VR_AT_Check (float ((qc::VR_ARENA_ClassicKind (3.0f, 2.0f) == 2.0f) &&
+	qc::VR_AT_Check (float ((qc::VR_ARENA_ClassicKind (3.0f, 2.0f) == qk::AR_SP_ZOMBIE) &&
 	                        (qc::VR_ARENA_ClassicKind (7.0f, 2.0f) == qk::AR_SP_KNIGHT)),
 	                 qstr::a_knight_from_wave_7_at);
 	// VR_AT_Check(VR_ARENA_ClassicKind(10, 2) == AR_SP_KNIGHT && VR_ARENA_ClassicKind(11, 2) == AR_SP_OGRE, "an ogre not before wave 11 at Easy");
@@ -6030,30 +6039,30 @@ float VR_AT11_Wid (float i)
 	// if(i == 0) { return WID_SUPER_SHOTGUN; }
 	if (i == 0.0f)
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// if(i == 1) { return WID_NAILGUN; }
 	if (i == 1.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(i == 2) { return WID_SUPER_NAILGUN; }
 	if (i == 2.0f)
 	{
-		return 7.0f;
+		return WID_SUPER_NAILGUN;
 	}
 	// if(i == 3) { return WID_GRENADE_LAUNCHER; }
 	if (i == 3.0f)
 	{
-		return 8.0f;
+		return WID_GRENADE_LAUNCHER;
 	}
 	// if(i == 4) { return WID_ROCKET_LAUNCHER; }
 	if (i == 4.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// return WID_LIGHTNING;
-	return 11.0f;
+	return WID_LIGHTNING;
 }
 
 // vr_arena_test.qc:2393
@@ -6062,27 +6071,27 @@ Str VR_AT11_Name (float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AT11_Name);
 	// if(wid == WID_SUPER_SHOTGUN)    { return "the super shotgun"; }
-	if (wid == 5.0f)
+	if (wid == WID_SUPER_SHOTGUN)
 	{
 		return qstr::the_super_shotgun;
 	}
 	// if(wid == WID_NAILGUN)          { return "the nail gun"; }
-	if (wid == 6.0f)
+	if (wid == WID_NAILGUN)
 	{
 		return qstr::the_nail_gun;
 	}
 	// if(wid == WID_SUPER_NAILGUN)    { return "the super nail gun"; }
-	if (wid == 7.0f)
+	if (wid == WID_SUPER_NAILGUN)
 	{
 		return qstr::the_super_nail_gun;
 	}
 	// if(wid == WID_GRENADE_LAUNCHER) { return "the grenade launcher"; }
-	if (wid == 8.0f)
+	if (wid == WID_GRENADE_LAUNCHER)
 	{
 		return qstr::the_grenade_launcher;
 	}
 	// if(wid == WID_ROCKET_LAUNCHER)  { return "the rocket launcher"; }
-	if (wid == 10.0f)
+	if (wid == WID_ROCKET_LAUNCHER)
 	{
 		return qstr::the_rocket_launcher;
 	}
@@ -6227,28 +6236,31 @@ void VR_AT11_Drops (Ent p)
 	// entity foe = VR_AT11_Foe(p.origin + '0 0 4096');
 	foe = qc::VR_AT11_Foe (E (p)->origin + glm::vec3 (0.0f, 0.0f, 4096.0f)).ofs ();
 	// n = VR_AT11_Lying(WID_ROCKET_LAUNCHER);
-	n = qc::VR_AT11_Lying (10.0f);
+	n = qc::VR_AT11_Lying (WID_ROCKET_LAUNCHER);
 	// VR_AT_Check(TryEnemyDrop(foe, p, WID_ROCKET_LAUNCHER, 1) && VR_AT11_Lying(WID_ROCKET_LAUNCHER) == n + 1,
 	// "in the run a foe's rocket launcher falls: the ogres the waves send from their wave on carry them");
-	qc::VR_AT_Check (float (qc::TryEnemyDrop (Ent (foe), p, 10.0f, 1.0f) && (qc::VR_AT11_Lying (10.0f) == (n + 1.0f))),
+	qc::VR_AT_Check (float (qc::TryEnemyDrop (Ent (foe), p, WID_ROCKET_LAUNCHER, 1.0f) &&
+	                        (qc::VR_AT11_Lying (WID_ROCKET_LAUNCHER) == (n + 1.0f))),
 	                 qstr::in_the_run_a_foe_s);
 	// VR_AT11_Clear(WID_ROCKET_LAUNCHER);
-	qc::VR_AT11_Clear (10.0f);
+	qc::VR_AT11_Clear (WID_ROCKET_LAUNCHER);
 	// n = VR_AT11_Lying(WID_LIGHTNING);
-	n = qc::VR_AT11_Lying (11.0f);
+	n = qc::VR_AT11_Lying (WID_LIGHTNING);
 	// VR_AT_Check(TryAmmoBoxDrop(foe, p, WID_LIGHTNING, 1) && VR_AT11_Lying(WID_LIGHTNING) == n + 1,
 	// "in the run an ammo box's lightning gun falls");
-	qc::VR_AT_Check (float (qc::TryAmmoBoxDrop (Ent (foe), p, 11.0f, 1.0f) && (qc::VR_AT11_Lying (11.0f) == (n + 1.0f))),
+	qc::VR_AT_Check (float (qc::TryAmmoBoxDrop (Ent (foe), p, WID_LIGHTNING, 1.0f) &&
+	                        (qc::VR_AT11_Lying (WID_LIGHTNING) == (n + 1.0f))),
 	                 qstr::in_the_run_an_ammo_box);
 	// VR_AT11_Clear(WID_LIGHTNING);
-	qc::VR_AT11_Clear (11.0f);
+	qc::VR_AT11_Clear (WID_LIGHTNING);
 	// cvar_set("vr_enemy_drops", ftos(QVR_ENEMYDROPS_DISABLE));
 	bi::cvar_set (qstr::vr_enemy_drops, Str (QI (bi::ftos (qk::QVR_ENEMYDROPS_DISABLE).bits ())));
 	// n = VR_AT11_Lying(WID_ROCKET_LAUNCHER);
-	n = qc::VR_AT11_Lying (10.0f);
+	n = qc::VR_AT11_Lying (WID_ROCKET_LAUNCHER);
 	// VR_AT_Check(!TryEnemyDrop(foe, p, WID_ROCKET_LAUNCHER, 1) && VR_AT11_Lying(WID_ROCKET_LAUNCHER) == n,
 	// "vr_enemy_drops never: not in a run either");
-	qc::VR_AT_Check (float (!qc::TryEnemyDrop (Ent (foe), p, 10.0f, 1.0f) && (qc::VR_AT11_Lying (10.0f) == n)),
+	qc::VR_AT_Check (float (!qc::TryEnemyDrop (Ent (foe), p, WID_ROCKET_LAUNCHER, 1.0f) &&
+	                        (qc::VR_AT11_Lying (WID_ROCKET_LAUNCHER) == n)),
 	                 qstr::vr_enemy_drops_never_not_in);
 	// cvar_set("vr_enemy_drops", ftos(QVR_ENEMYDROPS_WHENELIGIBLE));
 	bi::cvar_set (qstr::vr_enemy_drops, Str (QI (bi::ftos (qk::QVR_ENEMYDROPS_WHENELIGIBLE).bits ())));
@@ -6267,10 +6279,11 @@ void VR_AT11_Drops (Ent p)
 		// "out of the run the rocket launcher is owned-or-nothing again");
 		qc::VR_AT_Check (float (!qc::VR_WeaponUtil_EntIsEligibleForWeapon (p, 10.0f)), qstr::out_of_the_run_the_rocket);
 		// n = VR_AT11_Lying(WID_ROCKET_LAUNCHER);
-		n = qc::VR_AT11_Lying (10.0f);
+		n = qc::VR_AT11_Lying (WID_ROCKET_LAUNCHER);
 		// VR_AT_Check(!TryEnemyDrop(foe, p, WID_ROCKET_LAUNCHER, 1) && VR_AT11_Lying(WID_ROCKET_LAUNCHER) == n,
 		// "out of the run a foe keeps its launcher to itself until a player has one");
-		qc::VR_AT_Check (float (!qc::TryEnemyDrop (Ent (foe), p, 10.0f, 1.0f) && (qc::VR_AT11_Lying (10.0f) == n)),
+		qc::VR_AT_Check (float (!qc::TryEnemyDrop (Ent (foe), p, WID_ROCKET_LAUNCHER, 1.0f) &&
+		                        (qc::VR_AT11_Lying (WID_ROCKET_LAUNCHER) == n)),
 		                 qstr::out_of_the_run_a_foe);
 		// cvar_set("vr_arena", "1");
 	}
@@ -6286,7 +6299,7 @@ void VR_AT11_Drops (Ent p)
 	// setorigin(g, p.origin + '0 0 4096');
 	bi::setorigin (Ent (g_), E (p)->origin + glm::vec3 (0.0f, 0.0f, 4096.0f));
 	// g.weapon = WID_ROCKET_LAUNCHER;
-	Ent (g_).set (&qfields::weapon, 10.0f);
+	Ent (g_).set (&qfields::weapon, WID_ROCKET_LAUNCHER);
 	// vr_ar_hold_roll = 1; // (as VR_ARENA_SpawnMonster holds a wave foe's armour roll, and its gun, to itself)
 	G->vr_ar_hold_roll = 1.0f;
 	// monster_vr_grunt();
@@ -6303,7 +6316,7 @@ void VR_AT11_Drops (Ent p)
 	                         E (g_)->vr_ag_reserve));
 	// VR_AT_Check(g.vr_ag_wid == WID_ROCKET_LAUNCHER && g.vr_ag_prop != world,
 	// "an armed grunt holds the rocket launcher it was given, although no player owns one");
-	qc::VR_AT_Check (float ((E (g_)->vr_ag_wid == 10.0f) && (E (g_)->vr_ag_prop != G->world)),
+	qc::VR_AT_Check (float ((E (g_)->vr_ag_wid == WID_ROCKET_LAUNCHER) && (E (g_)->vr_ag_prop != G->world)),
 	                 qstr::an_armed_grunt_holds_the_rocket);
 	// remove(g);
 	bi::remove (Ent (g_));
@@ -6941,7 +6954,7 @@ void VR_AT12_Run ()
 	float t1 = F (77504); // (read before written on a path: the VM's slot)
 	float sng, pf, i, rowsOk, t0;
 	// float sng = VR_ARENA_GunRow(WID_SUPER_NAILGUN);
-	sng = qc::VR_ARENA_GunRow (7.0f);
+	sng = qc::VR_ARENA_GunRow (WID_SUPER_NAILGUN);
 	// float pf = VR_ARENA_GunPoolFrom(sng);
 	pf = qc::VR_ARENA_GunPoolFrom (sng);
 	// float rowsOk = TRUE;
@@ -6975,7 +6988,7 @@ void VR_AT12_Run ()
 	// VR_AT_Check(rowsOk, "each row of the weapon schedule is its own code, the rows in the order of their waves");
 	qc::VR_AT_Check (rowsOk, qstr::each_row_of_the_weapon_schedule);
 	// VR_AT_Check(VR_ARENA_WeaponTier(AR_SP_GRUNT, WID_REVOLVER) == 2 && VR_ARENA_WeaponTier(AR_SP_GRUNT, WID_ENFRIFLE) == 2 &&
-	t0 = qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, 31.0f) == 2.0f;
+	t0 = qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, WID_REVOLVER) == 2.0f;
 	if (QI (t0))
 	{
 		t1 = qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, 16.0f) == 2.0f;
@@ -6984,7 +6997,7 @@ void VR_AT12_Run ()
 	if (QI (t0))
 	{
 		// VR_ARENA_WeaponTier(AR_SP_GRUNT, WID_ADPYRO) == 3 && VR_ARENA_WeaponTier(AR_SP_GRUNT, WID_CROWBAR) == 1 &&
-		t1 = qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, 26.0f) == 3.0f;
+		t1 = qc::VR_ARENA_WeaponTier (qk::AR_SP_GRUNT, WID_ADPYRO) == 3.0f;
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -8403,8 +8416,8 @@ void VR_AT18_Check ()
 	qc::VR_AT_Check (float (E (p)->currentammo == 0.0f), qstr::nothing_in_the_hands_counter);
 	// VR_AT_Check(VRGetEntWeapon(p, cVR_MainHand) == WID_FIST && VRGetEntWeapon(p, cVR_OffHand) == WID_FIST,
 	// "fists in both hands");
-	qc::VR_AT_Check (float (((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 0.0f) &&
-	                        (((E (p)->weapon * 0.0f) + E (p)->weapon2) == 0.0f)),
+	qc::VR_AT_Check (float (((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_FIST) &&
+	                        (((E (p)->weapon * 0.0f) + E (p)->weapon2) == WID_FIST)),
 	                 qstr::fists_in_both_hands);
 	// }
 }
@@ -8693,7 +8706,7 @@ void VR_AT31_Run ()
 	bi::sprintf (qstr::wave_1_two_grunts_and_a, G->ar_plan_n);
 	qc::VR_AT_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_AT_Check(ar_plan_gun[0] == WID_NAILGUN && ar_plan_armour[0] == 1 && ar_plan_amask[0] == 3 && ar_plan_at[0] == 0 && ar_plan_at[2] == 1,
-	t0 = (G->ar_plan_gun[0] == 6.0f) && (G->ar_plan_armour[0] == 1.0f) && (G->ar_plan_amask[0] == 3.0f) &&
+	t0 = (G->ar_plan_gun[0] == WID_NAILGUN) && (G->ar_plan_armour[0] == 1.0f) && (G->ar_plan_amask[0] == 3.0f) &&
 	     (G->ar_plan_at[0] == 0.0f) && (G->ar_plan_at[2] == 1.0f);
 	// sprintf("wave 1: a grunt's nailgun %g, green %g, chest and helmet %g; the zombie's delay %g", ar_plan_gun[0], ar_plan_armour[0], ar_plan_amask[0], ar_plan_at[2]
 	bi::sprintf (qstr::wave_1_a_grunt_s_nailgun, G->ar_plan_gun[0], G->ar_plan_armour[0], G->ar_plan_amask[0], G->ar_plan_at[2]);
@@ -9090,7 +9103,7 @@ Ent VR_AT35_Block (glm::vec3 xLo, glm::vec3 xHi)
 	// b.solid = SOLID_BBOX;
 	Ent (b).set (&qfields::solid, qk::SOLID_BBOX);
 	// b.movetype = MOVETYPE_NONE;
-	Ent (b).set (&qfields::movetype, 0.0f);
+	Ent (b).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setorigin(b, '0 0 0');
 	bi::setorigin (Ent (b), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setsize(b, xLo, xHi);
@@ -9389,7 +9402,7 @@ float VR_AT36_Kind (float xKind)
 	// if(xKind == 0) { return AR_SP_GRUNT; }
 	if (xKind == 0.0f)
 	{
-		return 0.0f;
+		return qk::AR_SP_GRUNT;
 	}
 	// if(xKind == 1) { return AR_SP_KNIGHT; }
 	if (xKind == 1.0f)
@@ -9863,12 +9876,12 @@ float VR_AT41_Kind (float xKind)
 	// if(xKind == 0) { return AR_SP_GRUNT; }
 	if (xKind == 0.0f)
 	{
-		return 0.0f;
+		return qk::AR_SP_GRUNT;
 	}
 	// if(xKind == 1) { return AR_SP_ENFORCER; }
 	if (xKind == 1.0f)
 	{
-		return 1.0f;
+		return qk::AR_SP_ENFORCER;
 	}
 	// if(xKind == 2) { return AR_SP_KNIGHT; }
 	if (xKind == 2.0f)
@@ -10078,13 +10091,13 @@ void VR_AT41_Spawn ()
 	// if(kind == AR_SP_GRUNT) { self.weapon = WID_SHOTGUN; self.weapon2 = 0; }
 	if (kind == qk::AR_SP_GRUNT)
 	{
-		game::self ().set (&qfields::weapon, 4.0f);
+		game::self ().set (&qfields::weapon, WID_SHOTGUN);
 		game::self ().set (&qfields::weapon2, 0.0f);
 		// else if(kind == AR_SP_ENFORCER) { self.weapon = WID_ENFRIFLE; self.weapon2 = 0; }
 	}
 	else if (kind == qk::AR_SP_ENFORCER)
 	{
-		game::self ().set (&qfields::weapon, 16.0f);
+		game::self ().set (&qfields::weapon, WID_ENFRIFLE);
 		game::self ().set (&qfields::weapon2, 0.0f);
 	}
 	// vr_ar_hold_roll = 1;
@@ -10924,29 +10937,29 @@ void VR_AT37_Hold (Ent p, float ssg, float rev, float ng, float sng)
 	// if(ssg) { VR_WeaponUtil_EntAddWeapon(p, WID_SUPER_SHOTGUN); } else { VR_WeaponUtil_EntDelWeapon(p, WID_SUPER_SHOTGUN); }
 	if (ssg != 0.0f)
 	{
-		qc::VR_WeaponUtil_EntAddWeapon (p, 5.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (p, WID_SUPER_SHOTGUN);
 	}
 	else
 	{
-		qc::VR_WeaponUtil_EntDelWeapon (p, 5.0f);
+		qc::VR_WeaponUtil_EntDelWeapon (p, WID_SUPER_SHOTGUN);
 		// if(rev) { VR_WeaponUtil_EntAddWeapon(p, WID_REVOLVER); } else { VR_WeaponUtil_EntDelWeapon(p, WID_REVOLVER); }
 	}
 	if (rev != 0.0f)
 	{
-		qc::VR_WeaponUtil_EntAddWeapon (p, 31.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (p, WID_REVOLVER);
 	}
 	else
 	{
-		qc::VR_WeaponUtil_EntDelWeapon (p, 31.0f);
+		qc::VR_WeaponUtil_EntDelWeapon (p, WID_REVOLVER);
 		// if(ng)  { VR_WeaponUtil_EntAddWeapon(p, WID_NAILGUN); } else { VR_WeaponUtil_EntDelWeapon(p, WID_NAILGUN); }
 	}
 	if (ng != 0.0f)
 	{
-		qc::VR_WeaponUtil_EntAddWeapon (p, 6.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (p, WID_NAILGUN);
 	}
 	else
 	{
-		qc::VR_WeaponUtil_EntDelWeapon (p, 6.0f);
+		qc::VR_WeaponUtil_EntDelWeapon (p, WID_NAILGUN);
 		// if(sng) { VR_WeaponUtil_EntAddWeapon(p, WID_SUPER_NAILGUN); } else { VR_WeaponUtil_EntDelWeapon(p, WID_SUPER_NAILGUN); }
 	}
 	if (sng != 0.0f)
@@ -10968,7 +10981,7 @@ void VR_AT37_Row (Ent p)
 	float mode;
 	int cls_;
 	// float mode = QVR_AMMOBOXDROPS_WHENELIGIBLE;
-	mode = 0.0f;
+	mode = qk::QVR_AMMOBOXDROPS_WHENELIGIBLE;
 	// string cls = ITEM_NAME_SPIKES;
 	cls_ = G->ITEM_NAME_SPIKES_;
 	// at37_exp_np = 0;
@@ -11738,7 +11751,7 @@ void VR_AT37_Begin ()
 	t0 = t0 + (2.0f * qc::VR_WeaponUtil_EntHasWeapon (Ent (p), 31.0f));
 	// 4 * VR_WeaponUtil_EntHasWeapon(p, WID_NAILGUN) + 8 * VR_WeaponUtil_EntHasWeapon(p, WID_SUPER_NAILGUN);
 	t0 = t0 + (4.0f * qc::VR_WeaponUtil_EntHasWeapon (Ent (p), 6.0f));
-	G->at37_had = t0 + (8.0f * qc::VR_WeaponUtil_EntHasWeapon (Ent (p), 7.0f));
+	G->at37_had = t0 + (8.0f * qc::VR_WeaponUtil_EntHasWeapon (Ent (p), WID_SUPER_NAILGUN));
 	// at37_box = spawn();
 	G->at37_box = Ent (bi::spawn ().ofs ());
 	// setorigin(at37_box, p.origin + '0 0 4096');
@@ -11821,12 +11834,12 @@ void VR_AT37_Frame ()
 		if (E (e)->origin.z > (E (p)->origin.z + 3000.0f))
 		{
 			// if(e.weapon == WID_NAILPISTOL) { at37_np = at37_np + 1; }
-			if (E (e)->weapon == 29.0f)
+			if (E (e)->weapon == WID_NAILPISTOL)
 			{
 				G->at37_np = G->at37_np + 1.0f;
 			}
 			// if(e.weapon == WID_REVOLVER)   { at37_rv = at37_rv + 1; }
-			if (E (e)->weapon == 31.0f)
+			if (E (e)->weapon == WID_REVOLVER)
 			{
 				G->at37_rv = G->at37_rv + 1.0f;
 			}
@@ -12274,16 +12287,16 @@ void VR_AT42_Begin ()
 		Ent (g_).set (&qfields::classname,
 		              game::Str (k < 2.0f ? qstr::monster_knight.id () : qstr::monster_hell_knight.id ()));
 		// float wid = WID_SHOTGUN;
-		wid = 4.0f;
+		wid = WID_SHOTGUN;
 		// if(k == 1) { wid = WID_SUPER_NAILGUN; }
 		if (k == 1.0f)
 		{
-			wid = 7.0f;
+			wid = WID_SUPER_NAILGUN;
 		}
 		// if(k == 2) { wid = WID_ROCKET_LAUNCHER; }
 		if (k == 2.0f)
 		{
-			wid = 10.0f;
+			wid = WID_ROCKET_LAUNCHER;
 		}
 		// vr_at42_wid[k] = wid;
 		game::ref (G->vr_at42_wid, k) = wid;
@@ -12813,7 +12826,7 @@ void VR_AT40_Frame ()
 			G->vr_at40_taken = G->vr_at40_taken + 1.0f;
 		}
 		// VRSetEntWeapon(p, cVR_MainHand, WID_FIST);
-		qc::VRSetEntWeapon (Ent (p), qk::cVR_MainHand, 0.0f);
+		qc::VRSetEntWeapon (Ent (p), qk::cVR_MainHand, WID_FIST);
 		// vr_at_step = 0;
 		G->vr_at_step = 0.0f;
 		// return;
@@ -12877,14 +12890,14 @@ void VR_AT40_Frame ()
 	kindMask = 3841.0f;
 	// float ok = ((held == want) && ((want != WID_SWORD) || ((flags & kindMask) == (wantFlags & kindMask))));
 	ok = (held == want) &&
-	     (want != 13.0f || (float)((int)flags & (int)kindMask) == (float)((int)wantFlags & (int)kindMask));
+	     (want != WID_SWORD || (float)((int)flags & (int)kindMask) == (float)((int)wantFlags & (int)kindMask));
 	// VR_AT_Check(ok, sprintf("%s (code %g): taken, the main hand holds it (weapon %g flags %g)", name, vr_at40_code, held, flags));
 	bi::sprintf (qstr::s_code_g_taken_the_main, name, G->vr_at40_code, held, flags);
 	qc::VR_AT_Check (ok, Str (QI (F (OFS_RETURN))));
 	// float cls = VR_AG_Class(want);
 	cls_ = qc::VR_AG_Class (want);
 	// if(ok && (cls != VR_AG_CLASS_MELEE) && (cls != VR_AG_CLASS_FISTS))
-	if ((ok && (cls_ != 1.0f)) && (cls_ != 0.0f))
+	if ((ok && (cls_ != VR_AG_CLASS_MELEE)) && (cls_ != VR_AG_CLASS_FISTS))
 	{
 		// vr_at40_clip = VRGetEntWeaponClip(p, cVR_MainHand);
 		G->vr_at40_clip = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_MainHand);
@@ -12909,7 +12922,7 @@ void VR_AT40_Frame ()
 		G->vr_at40_taken = G->vr_at40_taken + 1.0f;
 	}
 	// VRSetEntWeapon(p, cVR_MainHand, WID_FIST);
-	qc::VRSetEntWeapon (Ent (p), qk::cVR_MainHand, 0.0f);
+	qc::VRSetEntWeapon (Ent (p), qk::cVR_MainHand, WID_FIST);
 	// }
 }
 

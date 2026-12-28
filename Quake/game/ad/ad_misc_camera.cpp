@@ -487,11 +487,11 @@ void ad_camera_controller_think ()
 		t1 = QCPP_ADDRESS (G->self, fld::weaponframe, 531284);
 		QCPP_STOREP (t1, QI (E (G->ad_cam_client)->weaponframe));
 		// ad_cam_client.takedamage = ad_DAMAGE_NO;
-		G->ad_cam_client.set (&qfields::takedamage, 0.0f);
+		G->ad_cam_client.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// ad_cam_client.solid = ad_SOLID_NOT;
-		G->ad_cam_client.set (&qfields::solid, 0.0f);
+		G->ad_cam_client.set (&qfields::solid, qk::SOLID_NOT);
 		// ad_cam_client.movetype = ad_MOVETYPE_NONE;
-		G->ad_cam_client.set (&qfields::movetype, 0.0f);
+		G->ad_cam_client.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// setsize(ad_cam_client, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (G->ad_cam_client, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// ad_cam_client.velocity = ad_cam_client.avelocity = '0 0 0';
@@ -630,7 +630,7 @@ void ad_camera_controller_think ()
 			// ad_cam_colour = ad_cam_focus.pos1;  // Fade In background
 			G->ad_cam_colour = E (G->ad_cam_focus)->pos1;
 			// self.count = ad_CINECAM_MINSHIFT;  // Initial density
-			self.set (&qfields::count, 0.0f);
+			self.set (&qfields::count, qk::ad_CINECAM_MINSHIFT);
 			// self.cnt = ad_CINECAM_FADEUP;   // Fade direction
 			self.set (&qfields::cnt, qk::ad_CINECAM_FADEUP);
 			// self.state = ad_CINECAM_NEXTCAM;  // Next function
@@ -940,9 +940,9 @@ void ad_camera_controller_think ()
 						self.set (&qfields::ad_dest3, self->finalangle);
 						// ad_cam_player.solid = ad_SOLID_NOT;
 					}
-					G->ad_cam_player.set (&qfields::solid, 0.0f);
+					G->ad_cam_player.set (&qfields::solid, qk::SOLID_NOT);
 					// ad_cam_player.movetype = ad_MOVETYPE_NONE;
-					G->ad_cam_player.set (&qfields::movetype, 0.0f);
+					G->ad_cam_player.set (&qfields::movetype, qk::MOVETYPE_NONE);
 					// setorigin(ad_cam_player, self.dest2);
 					bi::setorigin (G->ad_cam_player, self->dest2);
 					// setmodel(ad_cam_player, ad_MODEL_PLAYER);
@@ -1064,7 +1064,7 @@ void ad_camera_controller_think ()
 			}
 			else
 			{
-				self.set (&qfields::count, 0.0f);
+				self.set (&qfields::count, qk::ad_CINECAM_MINSHIFT);
 				// if (self.cnt == ad_CINECAM_FADEUP) self.count = self.count + self.lip;
 			}
 		}
@@ -1089,7 +1089,7 @@ void ad_camera_controller_think ()
 		else if (self->count <= qk::ad_CINECAM_MINSHIFT)
 		{
 			// self.count = ad_CINECAM_MINSHIFT;
-			self.set (&qfields::count, 0.0f);
+			self.set (&qfields::count, qk::ad_CINECAM_MINSHIFT);
 			// ad_cam_active = self.state;
 			G->ad_cam_active = self->state;
 		}
@@ -1142,9 +1142,9 @@ void ad_camera_controller_setup (Ent self)
 		// ad_cam_control.ad_classtype = ad_CT_CONTROL;
 		G->ad_cam_control.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
 		// ad_cam_control.solid = ad_SOLID_NOT;   // No world interaction
-		G->ad_cam_control.set (&qfields::solid, 0.0f);
+		G->ad_cam_control.set (&qfields::solid, qk::SOLID_NOT);
 		// ad_cam_control.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-		G->ad_cam_control.set (&qfields::movetype, 0.0f);
+		G->ad_cam_control.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// setorigin(ad_cam_control, '0 0 0');
 		bi::setorigin (G->ad_cam_control, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// setmodel(ad_cam_control, ad_MODEL_EMPTY);
@@ -1156,9 +1156,9 @@ void ad_camera_controller_setup (Ent self)
 		// ad_cam_player.state = ad_FALSE;
 		G->ad_cam_player.set (&qfields::state, 0.0f);
 		// ad_cam_player.solid = ad_SOLID_NOT;
-		G->ad_cam_player.set (&qfields::solid, 0.0f);
+		G->ad_cam_player.set (&qfields::solid, qk::SOLID_NOT);
 		// ad_cam_player.movetype = ad_MOVETYPE_NONE;
-		G->ad_cam_player.set (&qfields::movetype, 0.0f);
+		G->ad_cam_player.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// setorigin(ad_cam_player, ad_cam_control.origin);
 		bi::setorigin (G->ad_cam_player, E (G->ad_cam_control)->origin);
 		// setmodel(ad_cam_player, ad_MODEL_EMPTY);
@@ -1178,7 +1178,7 @@ void ad_camera_controller_setup (Ent self)
 		// ad_cam_track.ad_classtype = ad_CT_CONTROL;
 		G->ad_cam_track.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
 		// ad_cam_track.solid = ad_SOLID_NOT;
-		G->ad_cam_track.set (&qfields::solid, 0.0f);
+		G->ad_cam_track.set (&qfields::solid, qk::SOLID_NOT);
 		// ad_cam_track.movetype = ad_MOVETYPE_FLY;
 		G->ad_cam_track.set (&qfields::movetype, qk::MOVETYPE_FLY);
 		// setorigin(ad_cam_track, '0 0 0');
@@ -1303,9 +1303,9 @@ void ad_misc_camera (Ent self)
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(self, ad_MODEL_EMPTY);
 	bi::setmodel (self, Str (G->ad_MODEL_EMPTY));
 	// self.owner = self;

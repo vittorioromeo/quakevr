@@ -22,6 +22,7 @@
 #include "game_ent.h"
 #include "vr_to.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -341,7 +342,7 @@ void VR_Tut_Precache (Str cls_, Str xModel)
 	{
 		// precache_model(WeaponIdToModel(cls == "weapon_axe" ? WID_AXE : WID_SWORD,
 		// cls == "weapon_dagger" ? VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) : 0));
-		ternary = QCPP_SEQ (cls_, qstr::weapon_axe) ? 2.0f : 13.0f;
+		ternary = QCPP_SEQ (cls_, qstr::weapon_axe) ? WID_AXE : WID_SWORD;
 		ternary_77502 = QCPP_SEQ (cls_, qstr::weapon_dagger) ? qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER) : 0.0f;
 		bi::precache_model (Str (QI (qc::WeaponIdToModel (ternary, ternary_77502).bits ())));
 		// return;
@@ -395,7 +396,7 @@ void trigger_vr_health_gate_touch ()
 		// self.touch = SUB_Null;
 		self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 		// self.solid = SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.think = SUB_Remove;
 		self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// self.nextthink = time + 0.1;
@@ -881,9 +882,9 @@ void func_vr_spawner (Ent self)
 		self.set (&qfields::wait, 0.5f);
 	}
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.use = func_vr_spawner_use;
 	self.set (&qfields::use, game::Fn (fnum::func_vr_spawner_use));
 	// };
@@ -925,11 +926,11 @@ void func_vr_target_die ()
 	// particle2(mid, dir, QVR_PARTICLE_PRESET_WOODDUST, 24);
 	bi::particle2 (mid, dir, qk::QVR_PARTICLE_PRESET_WOODDUST, 24.0f);
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.th_die = SUB_Null;
 	self.set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.vr_cratekind = 1; // (a small crate's splinters: VR_Crate_Pieces reads its kind, box and skin)
 	self.set (&qfields::vr_cratekind, 1.0f);
 	// self.skin = 2;
@@ -1083,9 +1084,9 @@ void trap_vr_shooter (Ent self)
 	// precache_sound("weapons/spike2.wav");
 	bi::precache_sound (qstr::weapons_spike2_wav);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.use = trap_vr_shooter_use;
 	self.set (&qfields::use, game::Fn (fnum::trap_vr_shooter_use));
 	// };
@@ -1121,17 +1122,17 @@ float VR_Restock_Near (Ent xRestock)
 	// if(cls == "weapon_axe") { wid = WID_AXE; }
 	if (QCPP_SEQ (cls_, qstr::weapon_axe))
 	{
-		wid = 2.0f;
+		wid = WID_AXE;
 		// else if(cls == "weapon_knight_sword") { wid = WID_SWORD; }
 	}
 	else if (QCPP_SEQ (cls_, qstr::weapon_knight_sword))
 	{
-		wid = 13.0f;
+		wid = WID_SWORD;
 		// else if(cls == "weapon_dagger") { wid = WID_SWORD; wflags = wkind; }
 	}
 	else if (QCPP_SEQ (cls_, qstr::weapon_dagger))
 	{
-		wid = 13.0f;
+		wid = WID_SWORD;
 		wflags = wkind;
 	}
 	// if(wid)
@@ -1296,9 +1297,9 @@ void func_vr_restock ()
 		self.set (&qfields::wait, 5.0f);
 	}
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.use = func_vr_restock_use;
 	self.set (&qfields::use, game::Fn (fnum::func_vr_restock_use));
 	// if(self.wait > 0)
@@ -1426,9 +1427,9 @@ void info_vr_checkpoint (Ent self)
 		self.set (&qfields::distance, 96.0f);
 	}
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.use = info_vr_checkpoint_use;
 	self.set (&qfields::use, game::Fn (fnum::info_vr_checkpoint_use));
 	// self.think = info_vr_checkpoint_think;

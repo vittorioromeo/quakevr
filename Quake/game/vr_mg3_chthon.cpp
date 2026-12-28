@@ -16,6 +16,7 @@
 #include "game_ent.h"
 #include "vr_to.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -1175,7 +1176,7 @@ float MG3_ChthonDamage (Ent targ, Ent inflictor, Ent attacker, float damage)
 	// if(attacker.classname == "player" && hit_kind == QVR_HITKIND_SHOT && hit_hand >= 0 &&
 	// VRGetEntWeapon(attacker, hit_hand) == WID_LIGHTNING)
 	if (QCPP_SEQ (E (attacker)->classname, qstr::player) && (G->hit_kind == qk::QVR_HITKIND_SHOT) && (G->hit_hand >= 0.0f) &&
-	    (((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) == 11.0f))
+	    (((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) == WID_LIGHTNING))
 	{
 		// return damage;
 		return damage;
@@ -1454,7 +1455,7 @@ void MG3_Chthon_Gib (glm::vec3 org, glm::vec3 dir)
 	// g.movetype = MOVETYPE_BOUNCE;
 	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// g.solid = SOLID_NOT;
-	Ent (g_).set (&qfields::solid, 0.0f);
+	Ent (g_).set (&qfields::solid, qk::SOLID_NOT);
 	// g.avelocity_x = random() * 600;
 	QSETF (g_, fld::avelocity, 408252, qbi::random () * 600.0f);
 	// g.avelocity_y = random() * 600;

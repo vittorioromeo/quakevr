@@ -170,9 +170,9 @@ void dw_kami_die (Ent self)
 		return;
 	}
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.think = dw_kami_explode;
 	self.set (&qfields::think, game::Fn (fnum::dw_kami_explode));
 	// self.nextthink = time + 0.05;
@@ -708,7 +708,7 @@ void dw_brute_dieev (Ent self)
 	if (self->frame == 199.0f || self->frame == 221.0f)
 	{
 		// self.solid = SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ammo_rockets = 3;
 		self.set (&qfields::ammo_rockets, 3.0f);
 		// DropBackpack();
@@ -926,7 +926,7 @@ void dw_exca_die (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_die);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// ThrowGib("progs/e2/gib_excavatord.mdl", -100);
 	qc::ThrowGib (self, qstr::progs_e2_gib_excavatord_mdl, -100.0f);
 	// ThrowGib("progs/e2/gib_excavatorc.mdl", -100);

@@ -60,7 +60,7 @@ void damagethreshold_killed ()
 	// activator = damage_attacker;
 	G->activator = G->damage_attacker;
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// self.takedamage = DAMAGE_YES;
@@ -220,7 +220,7 @@ void func_breakablewallwithrubble (Ent self)
 	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// setmodel(self, self.model);

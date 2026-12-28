@@ -11,6 +11,7 @@
 #include "gview/vr_armedgrunt_blade_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -150,7 +151,7 @@ void VR_AGBL_End ()
 	// p.vrbits0 = p.vrbits0 - (p.vrbits0 & QVR_VRBITS0_MAINHAND_GRABBING);
 	Ent (p).set (&qfields::vrbits0, E (p)->vrbits0 - (float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING));
 	// p.weapon = WID_FIST;
-	Ent (p).set (&qfields::weapon, 0.0f);
+	Ent (p).set (&qfields::weapon, WID_FIST);
 	// vr_agbl_case = 0;
 	G->vr_agbl_case = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");
@@ -256,7 +257,7 @@ void VR_AGBL_Strike (Ent g_, float c)
 	// vector b0p = at - side * step * 0.5;
 	b0p = at - ((side * step) * 0.5f);
 	// p.weapon = c == 5 ? WID_FIST : WID_SWORD;
-	Ent (p).set (&qfields::weapon, c == 5.0f ? 0.0f : 13.0f);
+	Ent (p).set (&qfields::weapon, c == 5.0f ? WID_FIST : WID_SWORD);
 	// if(c == 5)
 	if (c == 5.0f)
 	{
@@ -429,7 +430,7 @@ void VR_AGBL_Frame ()
 		bi::localcmd (
 		    bi::sprintf (qstr::tune_vr_agrunt_strike_beat_g, G->vr_agbl_case == 7.0f ? 1.0f : G->vr_agbl_keep_beat));
 		// vr_agt_grunt = VR_AGT_Spawn(vr_agbl_case == 10 ? WID_SHOTGUN : WID_SWORD, 60);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (G->vr_agbl_case == 10.0f ? 4.0f : 13.0f, 60.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (G->vr_agbl_case == 10.0f ? WID_SHOTGUN : WID_SWORD, 60.0f);
 		// vr_agbl_until = time + 5;
 		G->vr_agbl_until = G->time + 5.0f;
 		// vr_agt_step = 1;

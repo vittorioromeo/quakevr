@@ -12,6 +12,7 @@
 #include "gview/vr_poleweapon.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -56,7 +57,7 @@ float VR_SpearHeld (Ent self, float xHand)
 	float t9 = F (87880); // (read before written on a path: the VM's slot)
 	float t4;
 	// return VRGetEntWeapon(self, xHand) == WID_SWORD && VR_ADMelee_Kind(VRGetEntWeaponFlags(self, xHand)) == VR_SWORDKIND_SPEAR;
-	t4 = ((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == 13.0f;
+	t4 = ((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == WID_SWORD;
 	if (QI (t4))
 	{
 		t90 = qc::VR_ADMelee_Kind (

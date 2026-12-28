@@ -330,7 +330,7 @@ void func_multi_exploder (Ent self)
 	// setmodel(self,self.model);
 	bi::setmodel (self, self->model);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";

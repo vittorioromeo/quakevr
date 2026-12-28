@@ -10,6 +10,7 @@
 #include "gview/vr_ownclash.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -85,7 +86,7 @@ float VR_Clash_MatOf (float xThing)
 		return qk::VR_CLASH_WOOD;
 	}
 	// return VR_CLASH_HAND;
-	return 0.0f;
+	return qk::VR_CLASH_HAND;
 }
 
 // vr_ownclash.qc:78
@@ -94,22 +95,22 @@ float VR_Clash_MatOfWid (float xWid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_MatOfWid);
 	// if(xWid == WID_SWORD || xWid == WID_AXE || xWid == WID_MJOLNIR || xWid == WID_SUPERAXE || xWid == WID_CHAINSAW)
-	if ((xWid == 13.0f) || (xWid == 2.0f) || (xWid == 3.0f) || (xWid == 18.0f) || (xWid == 14.0f))
+	if ((xWid == WID_SWORD) || (xWid == WID_AXE) || (xWid == WID_MJOLNIR) || (xWid == 18.0f) || (xWid == WID_CHAINSAW))
 	{
 		// return VR_CLASH_BLADE;
 		return qk::VR_CLASH_BLADE;
 	}
 	// if(xWid == WID_CROWBAR)
-	if (xWid == 17.0f)
+	if (xWid == WID_CROWBAR)
 	{
 		// return VR_CLASH_STEEL;
 		return qk::VR_CLASH_STEEL;
 	}
 	// if(xWid < 0 || xWid == WID_FIST)
-	if ((xWid < 0.0f) || (xWid == 0.0f))
+	if ((xWid < 0.0f) || (xWid == WID_FIST))
 	{
 		// return VR_CLASH_HAND;
-		return 0.0f;
+		return qk::VR_CLASH_HAND;
 	}
 	// return VR_CLASH_GUN;
 	return qk::VR_CLASH_GUN;

@@ -699,7 +699,7 @@ void ad_xxchthon_die (Ent self)
 	// self.effects = 0;    // Remove effects on death
 	self.set (&qfields::effects, 0.0f);
 	// self.solid = ad_SOLID_NOT;   // no longer need to block
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.max_health = ad_MON_GIBEXPLOSION;
 	self.set (&qfields::max_health, qk::ad_MON_GIBEXPLOSION);
 	// sound (self, ad_CHAN_VOICE, "chthon/death1.wav", 1, ad_ATTN_NORM);
@@ -763,7 +763,7 @@ void ad_xxchthon_awake (Ent self)
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.takedamage = ad_DAMAGE_NO; // Still immune to damage
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.yaw_speed = 20;   // Average Speed
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.velocity = '0 0 0';  // Make sure stationary
@@ -916,9 +916,9 @@ void ad_monster_chthon (Ent self)
 	// precache_sound ("chthon/lavasplash.wav");
 	bi::precache_sound (qstr::chthon_lavasplash_wav);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_bbmins = '-80 -80 -24'; // has own entity setup
 	self.set (&qfields::ad_bbmins, glm::vec3 (-80.0f, -80.0f, -24.0f));
 	// self.ad_bbmaxs = '80 80 256';
@@ -953,11 +953,11 @@ void ad_monster_chthon (Ent self)
 	// self.ad_pain_timeout = 2;   // Stop constant pain
 	self.set (&qfields::ad_pain_timeout, 2.0f);
 	// self.takedamage = ad_DAMAGE_NO; // Immune to damage
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.ad_sight_nofront = ad_TRUE;  // 360 degree wakeup
 	self.set (&qfields::ad_sight_nofront, 1.0f);
 	// self.deadflag = ad_DEAD_NO;     // used to stop death re-triggering
-	self.set (&qfields::deadflag, 0.0f);
+	self.set (&qfields::deadflag, qk::DEAD_NO);
 	// self.ad_liquidbase = self.ad_liquidcheck = 0;  // Used for liquid content damage
 	self.set (&qfields::ad_liquidcheck, 0.0f);
 	self.set (&qfields::ad_liquidbase, 0.0f);

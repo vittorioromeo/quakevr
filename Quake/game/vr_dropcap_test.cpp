@@ -10,6 +10,7 @@
 #include "gview/vr_dropcap_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -177,7 +178,7 @@ void VR_DropCapTest_Think ()
 			if (!w)
 				break;
 			// if(w.weapon == WID_GRUNTGUN && vlen(w.velocity) < 5 && !vr_dct_tookone)
-			if ((E (w)->weapon == 15.0f) && (qbi::vlen (E (w)->velocity) < 5.0f) && !G->vr_dct_tookone)
+			if ((E (w)->weapon == WID_GRUNTGUN) && (qbi::vlen (E (w)->velocity) < 5.0f) && !G->vr_dct_tookone)
 			{
 				// entity runner = self;
 				// self = p;
@@ -248,7 +249,8 @@ void VR_DropCapTest_Think ()
 	// (vr_dct_other3.classname == "thrown_weapon");
 	others = t3 + QCPP_SEQ (E (G->vr_dct_other3)->classname, qstr::thrown_weapon);
 	// float held = VRGetEntWeapon(p, cVR_MainHand) == WID_GRUNTGUN || VRGetEntWeapon(p, cVR_OffHand) == WID_GRUNTGUN;
-	held = ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 15.0f) || (((E (p)->weapon * 0.0f) + E (p)->weapon2) == 15.0f);
+	held = ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_GRUNTGUN) ||
+	       (((E (p)->weapon * 0.0f) + E (p)->weapon2) == WID_GRUNTGUN);
 	// float most = cvar_hget(cvarh_vr_enemy_weapon_drop_max);
 	most = qbi::cvar_hget (G->cvarh_vr_enemy_weapon_drop_max);
 	// vr_dct_made, vr_dct_maxseen, most, others, held));

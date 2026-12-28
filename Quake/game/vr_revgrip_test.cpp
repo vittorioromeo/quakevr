@@ -14,6 +14,7 @@
 #include "gview/vr_revgrip_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -260,7 +261,7 @@ void VR_RG_Scene (Ent self)
 	    (t > 0.300000012f))
 	{
 		// VR_EH_Give(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_DAGGER));
-		qc::VR_EH_Give (self, 13.0f, qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER));
+		qc::VR_EH_Give (self, WID_SWORD, qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER));
 		// VR_ET_To(2);
 		qc::VR_ET_To (2.0f);
 		// };
@@ -435,7 +436,8 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 	}
 	// else if(vr_et_s == 3 && (VRGetEntWeapon(p, h) == WID_SWORD || t > 1))
 	if ((G->vr_et_s == 3.0f) &&
-	    ((((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 13.0f) || (t > 1.0f)))
+	    ((((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD) ||
+	     (t > 1.0f)))
 	{
 		// string how = xForce ? "a force grab's catch of a dagger lying blade down" :
 		// (xDown ? "a dagger caught blade down" : "a dagger caught blade up");
@@ -443,7 +445,7 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 		          ? qstr::a_force_grab_s_catch_of.id ()
 		          : (xDown != 0.0f ? qstr::a_dagger_caught_blade_down.id () : qstr::a_dagger_caught_blade_up.id ());
 		// VR_Test_Check(VRGetEntWeapon(p, h) == WID_SWORD, sprintf("%s: in the hand (holds %g)", how, VRGetEntWeapon(p, h)));
-		t10 = ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 13.0f;
+		t10 = ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD;
 		bi::sprintf (qstr::s_in_the_hand_holds_g,
 		             how,
 		             (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)));
@@ -564,7 +566,7 @@ void VR_RG_Frame ()
 		{
 			// VR_EH_Give(WID_SWORD, VR_RG_Dagger());
 			t90 = qc::VR_RG_Dagger ();
-			qc::VR_EH_Give (game::self (), 13.0f, t90);
+			qc::VR_EH_Give (game::self (), WID_SWORD, t90);
 			// VR_ET_To(2);
 			qc::VR_ET_To (2.0f);
 			// return;
@@ -753,7 +755,7 @@ void VR_RG_Frame ()
 			// "reversed, holstered at the right hip");
 			qc::VR_Test_Check (float ((((E (p)->weapon * (h != qk::cVR_OffHand)) +
 			                            (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f) &&
-			                          (qc::getHolsterWeapon (game::self (), qk::QVR_HS_RIGHT_HIP_HOLSTER) == 13.0f)),
+			                          (qc::getHolsterWeapon (game::self (), qk::QVR_HS_RIGHT_HIP_HOLSTER) == WID_SWORD)),
 			                   qstr::reversed_holstered_at_the_right_hip);
 			// VR_ET_To(2);
 			qc::VR_ET_To (2.0f);
@@ -767,7 +769,7 @@ void VR_RG_Frame ()
 			qc::VRDrawHolsterWeapon (game::self (), Ent (p), h, qk::QVR_HS_RIGHT_HIP_HOLSTER);
 			// VR_Test_Check(VRGetEntWeapon(p, h) == WID_SWORD && VR_RG_Reversed(), "drawn again: still reversed");
 			qc::VR_Test_Check (float ((((E (p)->weapon * (h != qk::cVR_OffHand)) +
-			                            (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 13.0f) &&
+			                            (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD) &&
 			                          qc::VR_RG_Reversed (game::self ())),
 			                   qstr::drawn_again_still_reversed);
 			// VR_ET_To(3);
@@ -816,7 +818,7 @@ void VR_RG_Frame ()
 			// vr_eh_down = 1.2;
 			G->vr_eh_down = 1.20000005f;
 			// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
-			if (!(qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, 0.0f, t) != 0.0f))
+			if (!(qc::VR_EH_Blow (WID_SWORD, 6.0f, 0.0f, 0.0f, t) != 0.0f))
 			{
 				return;
 			}

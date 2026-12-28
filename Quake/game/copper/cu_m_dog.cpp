@@ -174,7 +174,7 @@ void cu_dog_bite ()
 		return;
 	}
 	// cu_T_Damage(self.enemy, self, self, 8 + random() * 8, cu_DMGTYPE_MELEE);
-	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, 8.0f + (qbi::random () * 8.0f), 8.0f);
+	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, 8.0f + (qbi::random () * 8.0f), qk::cu_DMGTYPE_MELEE);
 	// }
 }
 

@@ -795,15 +795,15 @@ float VR_Skewer_Gripper (Ent g_, Ent p)
 	if ((E (g_)->vr_skewer_w != G->world) || (E (g_)->vr_skewer_hand != qk::cVR_MainHand))
 	{
 		// if(VR_Carry_GripPressed(p, cVR_MainHand) && VR_Hand_Free(p, cVR_MainHand, 0) && !VR_Carry_IsHolding(p, cVR_MainHand) && carryreach(g, VRGetHandPos(cVR_MainHand)
-		t0 = QI (qc::VR_Carry_GripPressed (p, 1.0f));
+		t0 = QI (qc::VR_Carry_GripPressed (p, qk::cVR_MainHand));
 		if (QF (t0) != 0.0f)
 		{
-			F (OFS_RETURN) = qc::VR_Hand_Free (p, 1.0f, 0.0f);
+			F (OFS_RETURN) = qc::VR_Hand_Free (p, qk::cVR_MainHand, 0.0f);
 		}
-		t0 = QI (QF (t0) && F (OFS_RETURN) && !qc::VR_Carry_IsHolding (p, 1.0f));
+		t0 = QI (QF (t0) && F (OFS_RETURN) && !qc::VR_Carry_IsHolding (p, qk::cVR_MainHand));
 		if (t0)
 		{
-			bi::carryreach (g_, (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f), 1.0f);
+			bi::carryreach (g_, (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f), qk::cVR_MainHand);
 		}
 		if (QF (t0) && F (OFS_RETURN))
 		{
@@ -812,7 +812,7 @@ float VR_Skewer_Gripper (Ent g_, Ent p)
 		}
 		// if(hand < 0 && (g.vr_skewer_w != world || g.vr_skewer_hand != cVR_OffHand))
 	}
-	if ((hand < 0.0f) && (E (g_)->vr_skewer_w != G->world || E (g_)->vr_skewer_hand != 0.0f))
+	if ((hand < 0.0f) && (E (g_)->vr_skewer_w != G->world || E (g_)->vr_skewer_hand != qk::cVR_OffHand))
 	{
 		// if(VR_Carry_GripPressed(p, cVR_OffHand) && VR_Hand_Free(p, cVR_OffHand, 0) && !VR_Carry_IsHolding(p, cVR_OffHand) && carryreach(g, VRGetHandPos(cVR_OffHand), cV
 		t0 = QI (qc::VR_Carry_GripPressed (p, 0.0f));
@@ -1870,9 +1870,9 @@ float VR_Skewer_Blow (Ent self, float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::
 	// g.nextthink = time;
 	g_.set (&qfields::nextthink, G->time);
 	// g.movetype = MOVETYPE_NONE;
-	g_.set (&qfields::movetype, 0.0f);
+	g_.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// g.solid = SOLID_NOT;
-	g_.set (&qfields::solid, 0.0f);
+	g_.set (&qfields::solid, qk::SOLID_NOT);
 	// g.velocity = '0 0 0';
 	g_.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// g.avelocity = '0 0 0';
@@ -2209,9 +2209,9 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	// g.nextthink = time;
 	g_.set (&qfields::nextthink, G->time);
 	// g.movetype = MOVETYPE_NONE;
-	g_.set (&qfields::movetype, 0.0f);
+	g_.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// g.solid = SOLID_NOT;
-	g_.set (&qfields::solid, 0.0f);
+	g_.set (&qfields::solid, qk::SOLID_NOT);
 	// g.velocity = '0 0 0';
 	g_.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// g.avelocity = '0 0 0';

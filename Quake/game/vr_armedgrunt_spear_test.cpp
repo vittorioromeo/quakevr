@@ -12,6 +12,8 @@
 #include "gview/vr_armedgrunt_spear_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 #ifdef QVR_TESTS
 
@@ -108,7 +110,7 @@ float VR_AGSP_KeyCase (Ent g_, Ent w)
 			// makevectors('0 1 0' * g.angles_y);
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
 			// vr_agsp_sw = s = VR_AGT_Spawn(WID_SWORD, 60);
-			t90 = qc::VR_AGT_Spawn (13.0f, 60.0f).ofs ();
+			t90 = qc::VR_AGT_Spawn (WID_SWORD, 60.0f).ofs ();
 			s = t90;
 			G->vr_agsp_sw = Ent (t90);
 			// setorigin(s, g.origin + v_right * 70); // (beside it, the same way)
@@ -174,7 +176,7 @@ float VR_AGSP_KeyCase (Ent g_, Ent w)
 		t1 = QI (qbi::vlen (ds) < 0.25f);
 		if (t1)
 		{
-			t2 = qc::VR_AGK_Class (Ent (s), E (s)->vr_ag_prop) != 22.0f;
+			t2 = qc::VR_AGK_Class (Ent (s), E (s)->vr_ag_prop) != VR_AGK_POLE;
 		}
 		qc::VR_AGT_Check (Str (t0), float (QF (t1) && t2));
 		// VR_AGT_Check(sprintf("agspear: the spear grunt's class is the pole weapon's (%g)", VR_AGK_Class(g, w)),
@@ -318,7 +320,7 @@ void VR_AGSP_Frame ()
 			t0 = qc::VR_ADMelee_Kind (E (w)->weaponflags);
 			F (OFS_RETURN) = qc::VR_AGP_Pole (Ent (w));
 			bi::sprintf (qstr::agspear_it_holds_the_spear_weapon, E (w)->weapon, t0, F (OFS_RETURN));
-			t0 = E (w)->weapon == 13.0f;
+			t0 = E (w)->weapon == WID_SWORD;
 			t1 = F (OFS_RETURN);
 			if (QI (t0))
 			{

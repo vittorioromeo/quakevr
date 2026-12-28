@@ -19,6 +19,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_stumppulse.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -655,7 +656,7 @@ float VR_Decap_Slash (Ent self, float xHand, glm::vec3 xAt, float xLive)
 	// if(b.mh_free || (thing != VR_MTHING_SWORD && thing != VR_MTHING_AXE && thing != VR_MTHING_SAW) ||
 	// (thing == VR_MTHING_AXE && b.mh_wid != WID_AXE && b.mh_wid != WID_SUPERAXE))
 	if (E (b)->mh_free || ((thing != qk::VR_MTHING_SWORD) && (thing != qk::VR_MTHING_AXE) && (thing != qk::VR_MTHING_SAW)) ||
-	    (((thing == qk::VR_MTHING_AXE) && (E (b)->mh_wid != 2.0f)) && E (b)->mh_wid != 18.0f))
+	    (((thing == qk::VR_MTHING_AXE) && (E (b)->mh_wid != WID_AXE)) && E (b)->mh_wid != 18.0f))
 	{
 		// return 0; // (held off its handle: its pommel, hilt or handle struck with; Mjolnir: a hammer, not a blade)
 		return 0.0f;
@@ -798,7 +799,7 @@ float VR_Decap_BluntClass (Ent b, float xThing)
 	// if(xThing == VR_MTHING_FIST) { return VR_DECAP_BCLASS_FIST; }
 	if (xThing == qk::VR_MTHING_FIST)
 	{
-		return 0.0f;
+		return qk::VR_DECAP_BCLASS_FIST;
 	}
 	// if(xThing == VR_MTHING_GUN) { return VR_DECAP_BCLASS_GUN; }
 	if (xThing == qk::VR_MTHING_GUN)
@@ -816,7 +817,7 @@ float VR_Decap_BluntClass (Ent b, float xThing)
 		return qk::VR_DECAP_BCLASS_CLUB;
 	}
 	// if(b.mh_wid == WID_MJOLNIR && b.mh_kind != VR_MKIND_POMMEL) { return VR_DECAP_BCLASS_MJOLNIR; }
-	if (E (b)->mh_wid == 3.0f && E (b)->mh_kind != qk::VR_MKIND_POMMEL)
+	if (E (b)->mh_wid == WID_MJOLNIR && E (b)->mh_kind != qk::VR_MKIND_POMMEL)
 	{
 		return qk::VR_DECAP_BCLASS_MJOLNIR;
 	}
@@ -1332,9 +1333,9 @@ Ent VR_Decap_ThrowHead (Ent c, Str m, glm::vec3 xAt, glm::vec3 xAng, glm::vec3 x
 	// h.movetype = MOVETYPE_BOUNCE;
 	Ent (h).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// h.takedamage = DAMAGE_NO;
-	Ent (h).set (&qfields::takedamage, 0.0f);
+	Ent (h).set (&qfields::takedamage, qk::DAMAGE_NO);
 	// h.solid = SOLID_NOT;
-	Ent (h).set (&qfields::solid, 0.0f);
+	Ent (h).set (&qfields::solid, qk::SOLID_NOT);
 	// h.view_ofs = '0 0 8';
 	Ent (h).set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 8.0f));
 	// setsize(h, '-10 -10 0', '10 10 10');
@@ -1664,7 +1665,7 @@ float VR_Decap_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow)
 	if (E (e)->solid != qk::SOLID_NOT && E (e)->solid != qk::SOLID_NOT_BUT_TOUCHABLE)
 	{
 		// e.solid = SOLID_NOT; // (a dead monster to the engine: its ragdoll)
-		e.set (&qfields::solid, 0.0f);
+		e.set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// VR_AgArmor_CutPrepare(e, ragdolllimbs(e, 1)); // (its helmet: vr_agarmor.qc)
 	qc::VR_AgArmor_CutPrepare (e, bi::ragdolllimbs (e, 1.0f));
@@ -1779,7 +1780,7 @@ void VR_Decap_ZombieDie (Ent self)
 	// self.inpain = 0;
 	self.set (&qfields::inpain, 0.0f);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.deadflag = DEAD_DEAD;
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	// };
@@ -2304,7 +2305,7 @@ float VR_Decap_HeadThrownArm (Ent targ, Ent xThing, Ent by, float xDamage)
 	// if(xThing.classname == "thrown_weapon" && !quad &&
 	// (xThing.weapon == WID_SWORD || xThing.weapon == WID_AXE || xThing.weapon == WID_CHAINSAW || xThing.weapon == WID_SUPERAXE))
 	if (QCPP_SEQ (E (xThing)->classname, qstr::thrown_weapon) && !quad &&
-	    (((E (xThing)->weapon == 13.0f) || (E (xThing)->weapon == 2.0f) || (E (xThing)->weapon == 14.0f)) ||
+	    (((E (xThing)->weapon == WID_SWORD) || (E (xThing)->weapon == WID_AXE) || (E (xThing)->weapon == WID_CHAINSAW)) ||
 	     E (xThing)->weapon == 18.0f))
 	{
 		// return FALSE;

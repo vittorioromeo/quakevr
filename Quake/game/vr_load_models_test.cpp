@@ -10,6 +10,7 @@
 #include "gview/vr_load_models_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -108,12 +109,12 @@ float VR_LMTest_Canon (float k)
 	// vr_lm_up = 0;
 	G->vr_lm_up = 0.0f;
 	// if(k < WID_LAST)
-	if (k < 31.0f)
+	if (k < WID_LAST)
 	{
 		// vr_lm_wid = k + 1;
 		G->vr_lm_wid = k + 1.0f;
 		// if(vr_lm_wid == WID_ADELIMINATOR)
-		if (G->vr_lm_wid == 24.0f)
+		if (G->vr_lm_wid == WID_ADELIMINATOR)
 		{
 			// return FALSE; // (gone: an older save's, the centurion's)
 			return 0.0f;
@@ -137,14 +138,14 @@ float VR_LMTest_Canon (float k)
 			return 0.0f;
 		}
 		// vr_lm_wid = WID_SWORD;
-		G->vr_lm_wid = 13.0f;
+		G->vr_lm_wid = WID_SWORD;
 		// vr_lm_flags = VR_ADMelee_Flags(k - WID_LAST + 1);
-		G->vr_lm_flags = qc::VR_ADMelee_Flags ((k - 31.0f) + 1.0f);
+		G->vr_lm_flags = qc::VR_ADMelee_Flags ((k - WID_LAST) + 1.0f);
 		// return VR_LMTest_Installed(WeaponIdToModel(vr_lm_wid, vr_lm_flags));
 		return qc::VR_LMTest_Installed (Str (QI (qc::WeaponIdToModel (G->vr_lm_wid, G->vr_lm_flags).bits ())));
 	}
 	// float row = k - WID_LAST - VR_ADMELEE_LAST;
-	row = (k - 31.0f) - qk::VR_ADMELEE_LAST;
+	row = (k - WID_LAST) - qk::VR_ADMELEE_LAST;
 	// if(!vr_ad_data || row >= AD_UPGRADES_N)
 	if ((!G->vr_ad_data) || (row >= 3.0f))
 	{
@@ -277,7 +278,7 @@ void VR_LMTest_Put (Ent p, float s)
 	if (s < 2.0f)
 	{
 		// float hand = s == 0 ? cVR_MainHand : cVR_OffHand;
-		hand = s == 0.0f ? qk::cVR_MainHand : 0.0f;
+		hand = s == 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 		// VRGiveEntWeapon(p, hand, vr_lm_wid, vr_lm_flags, clip);
 		qc::VRGiveEntWeapon (p, hand, G->vr_lm_wid, G->vr_lm_flags, clip);
 		// VRGetEntWeaponInst(p, hand).wi_adup = vr_lm_up;

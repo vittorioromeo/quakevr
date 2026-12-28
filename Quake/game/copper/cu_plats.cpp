@@ -157,7 +157,7 @@ float cu_plat_try_find_trigger (Ent self)
 	// cu_t.think = cu_SUB_Null;
 	Ent (cu_t).set (&qfields::think, game::Fn (fnum::cu_SUB_Null));
 	// cu_t.movetype = cu_MOVETYPE_NONE;
-	Ent (cu_t).set (&qfields::movetype, 0.0f);
+	Ent (cu_t).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// cu_t.enemy = self;
 	Ent (cu_t).set (&qfields::enemy, self);
 	// self.cu_trigger_field = cu_t;
@@ -242,7 +242,7 @@ void cu_plat_spawn_inside_trigger (Ent self)
 	// cu_t.think = cu_SUB_Null;
 	Ent (cu_t).set (&qfields::think, game::Fn (fnum::cu_SUB_Null));
 	// cu_t.movetype = cu_MOVETYPE_NONE;
-	Ent (cu_t).set (&qfields::movetype, 0.0f);
+	Ent (cu_t).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// cu_t.enemy = self;
 	Ent (cu_t).set (&qfields::enemy, self);
 	// self.cu_trigger_field = cu_t;
@@ -259,7 +259,7 @@ void cu_plat_hit_top ()
 	// sound (self, cu_CHAN_VOICE, self.noise1, 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.state = cu_STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// self.think = cu_plat_go_down;
 	self.set (&qfields::think, game::Fn (fnum::cu_plat_go_down));
 	// self.nextthink = self.ltime + self.wait;
@@ -1281,7 +1281,7 @@ void cu_train_lock (Ent self, float cu_unlock)
 	// self.cu_customflags |= cu_CFL_LOCKED;
 	self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)qk::cu_CFL_LOCKED));
 	// self.takedamage = cu_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// }
 }
 
@@ -1291,7 +1291,7 @@ void cu_train_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_train_off);
 	// self.state = cu_STATE_OFF;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::cu_STATE_OFF);
 	// if (self.cu_customflags & cu_CFL_LOCKED) return;
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
@@ -1319,7 +1319,7 @@ void cu_train_on (Ent self)
 	if (self->max_health && !(float)((int)self->spawnflags & (int)qk::cu_TRAIN_TOGGLE))
 	{
 		// self.takedamage = cu_DAMAGE_NO;
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	}
 	// }
 }

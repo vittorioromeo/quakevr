@@ -192,7 +192,7 @@ void ad_setup_minionspace (Ent self, glm::vec3 ad_org, glm::vec3 ad_minspace, gl
 		self.set (&qfields::ad_minion_test, bi::spawn ());
 	}
 	// self.ad_minion_test.movetype = ad_MOVETYPE_NONE;
-	self->ad_minion_test.set (&qfields::movetype, 0.0f);
+	self->ad_minion_test.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_minion_test.solid = ad_SOLID_TRIGGER;
 	self->ad_minion_test.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// setmodel(self.ad_minion_test, ad_MODEL_EMPTY);
@@ -369,9 +369,9 @@ void ad_Hatch_Egg ()
 	// self.touch = ad_SUB_Null;
 	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setsize (self, ad_VEC_HULLT_MIN, ad_VEC_HULLT_MAX);
@@ -397,7 +397,7 @@ void ad_Hatch_Egg ()
 		// self.nextthink = time + 1 + random();
 		self.set (&qfields::nextthink, (G->time + 1.0f) + qbi::random ());
 		// self.solid = ad_SOLID_NOT;  // turn off again
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// return;
 		return;
 	}

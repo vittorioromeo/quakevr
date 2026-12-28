@@ -473,7 +473,7 @@ void VR_WaterZap_TestFrame ()
 		if (m)
 		{
 			// m.movetype = MOVETYPE_NONE;
-			Ent (m).set (&qfields::movetype, 0.0f);
+			Ent (m).set (&qfields::movetype, qk::MOVETYPE_NONE);
 			// m.health = 5000;
 			Ent (m).set (&qfields::health, 5000.0f);
 			// (DAMAGE_AIM: his start's own think gives it, held off below; without it no VR blow strikes him)

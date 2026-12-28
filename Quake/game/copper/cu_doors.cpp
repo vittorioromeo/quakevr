@@ -160,7 +160,7 @@ void cu_door_hit_top ()
 	// sound (self, cu_CHAN_VOICE, self.noise1, 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.state = cu_STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// cu_SUB_UseTargetsAlt(cu_target2);
 	qc::cu_SUB_UseTargetsAlt (fld::cu_target2);
 	// if (self.spawnflags & cu_DOOR_TOGGLE)
@@ -373,7 +373,7 @@ void cu_door_use ()
 		self->enemy.set (&qfields::message, G->cu_string_null);
 	}
 	// self.takedamage = cu_DAMAGE_NO; // wil be reset upon return
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// cu_SUB_CallAsSelf(cu_door_fire,self.owner);
 	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_door_fire), self->owner);
 	// }
@@ -632,7 +632,7 @@ void cu_door_lock_do (Ent cu_d)
 	if (E (cu_d)->max_health != 0.0f)
 	{
 		// cu_d.takedamage = cu_DAMAGE_NO;
-		cu_d.set (&qfields::takedamage, 0.0f);
+		cu_d.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// }
 		return;
 	}
@@ -782,7 +782,7 @@ Ent cu_door_spawn_field (Ent self, glm::vec3 cu_fmins, glm::vec3 cu_fmaxs)
 	// cu_trigger = spawn();
 	cu_trigger = bi::spawn ().ofs ();
 	// cu_trigger.movetype = cu_MOVETYPE_NONE;
-	Ent (cu_trigger).set (&qfields::movetype, 0.0f);
+	Ent (cu_trigger).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// cu_trigger.solid = cu_SOLID_TRIGGER;
 	Ent (cu_trigger).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// cu_trigger.owner = self;
@@ -1507,7 +1507,7 @@ void cu_secretdoor_use ()
 	if (!QI ((float)((int)self->spawnflags & (int)qk::SECRET_NO_SHOOT)))
 	{
 		// self.takedamage = cu_DAMAGE_NO;
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	}
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -1700,7 +1700,7 @@ void cu_secretdoor_move3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secretdoor_move3);
 	// self.state = cu_STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// if (self.noise3 != cu_string_null)
 	if (QI (QCPP_SNE (self->noise3, G->cu_string_null)))
 	{

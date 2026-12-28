@@ -11,6 +11,7 @@
 #include "gview/vr_skewerlist_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -113,9 +114,9 @@ Ent VR_SKL_StabInto (Ent p, Ent g_)
 		// setsize(g, '0 0 0', '0 0 0');
 		bi::setsize (g_, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 		// g.movetype = MOVETYPE_NONE;
-		g_.set (&qfields::movetype, 0.0f);
+		g_.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// g.solid = SOLID_NOT;
-		g_.set (&qfields::solid, 0.0f);
+		g_.set (&qfields::solid, qk::SOLID_NOT);
 		// g.think = SUB_Remove;
 		g_.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 		// g.ltime = time;
@@ -266,7 +267,7 @@ void VR_SKL_Step ()
 	if ((t0 && t10) && (t > 0.100000001f))
 	{
 		// VR_EH_Give(WID_SWORD, 0);
-		qc::VR_EH_Give (game::self (), 13.0f, 0.0f);
+		qc::VR_EH_Give (game::self (), WID_SWORD, 0.0f);
 		// VR_ET_To(2);
 		qc::VR_ET_To (2.0f);
 		// };

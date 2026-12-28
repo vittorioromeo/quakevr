@@ -321,7 +321,7 @@ void VR_Footstep_TestFrame ()
 		// vr_fst_prey.health = 100;
 		G->vr_fst_prey.set (&qfields::health, 100.0f);
 		// vr_fst_prey.takedamage = DAMAGE_NO;
-		G->vr_fst_prey.set (&qfields::takedamage, 0.0f);
+		G->vr_fst_prey.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// vr_fst_prey.flags = FL_NOTARGET;
 		G->vr_fst_prey.set (&qfields::flags, qk::FL_NOTARGET);
 		// vr_fst_case = 0;
@@ -437,7 +437,7 @@ void VR_Footstep_TestFrame ()
 		QSETV (OFS_RETURN, qc::VR_FST_At (2000.0f));
 		bi::setorigin (G->vr_fst_goal, QV (OFS_RETURN));
 		// vr_fst_goal.solid = SOLID_NOT;
-		G->vr_fst_goal.set (&qfields::solid, 0.0f);
+		G->vr_fst_goal.set (&qfields::solid, qk::SOLID_NOT);
 		// self = vr_fst_mon;
 		G->self = G->vr_fst_mon;
 		// self.goalentity = vr_fst_goal;

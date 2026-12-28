@@ -14,6 +14,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -86,7 +87,7 @@ glm::vec3 VR_HotBlade_TestTip (Ent self)
 	// entity b = VR_Blow(cVR_MainHand);
 	b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	// if(b.mh_n <= 0 || self.weapon == WID_FIST)
-	if (E (b)->mh_n <= 0.0f || self->weapon == 0.0f)
+	if (E (b)->mh_n <= 0.0f || self->weapon == WID_FIST)
 	{
 		// return '0 0 0';
 		return glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -662,7 +663,7 @@ void VR_HotBlade_TestFrame ()
 			// float wid = self.weapon;
 			wid = E (G->self)->weapon;
 			// if(wid == WID_FIST)
-			if (wid == 0.0f)
+			if (wid == WID_FIST)
 			{
 				// dprint("hotblade: test: nothing in the main hand\n");
 				bi::dprint (qstr::hotblade_test_nothing_in_the_main);

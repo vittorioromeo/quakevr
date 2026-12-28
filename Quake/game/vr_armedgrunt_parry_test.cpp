@@ -15,6 +15,7 @@
 #include "gview/vr_armedgrunt_parry_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -176,7 +177,7 @@ float VR_AGPT2_Blow (Ent g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along, glm::v
 	{
 		const SelfScope selfScope {Ent (p)};
 		// p.weapon = WID_SWORD;
-		Ent (p).set (&qfields::weapon, 13.0f);
+		Ent (p).set (&qfields::weapon, WID_SWORD);
 		// entity b = VR_Blow(cVR_MainHand);
 		b = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
 		// b.mh_n = 2;
@@ -334,7 +335,7 @@ void VR_AGPar_Test ()
 		// cvar_set("vr_agrunt_dual_pickup", "0");
 		bi::cvar_set (qstr::vr_agrunt_dual_pickup, qstr::n0);
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 70);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (13.0f, 70.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SWORD, 70.0f);
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// vr_agt_until = time + 0.5;
@@ -432,7 +433,7 @@ void VR_AGPar_Test ()
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons ();
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 70);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (13.0f, 70.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SWORD, 70.0f);
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
 		// vr_agt_until = time + 0.5;
@@ -532,7 +533,7 @@ void VR_AGPar_Test ()
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove (Ent (g_));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 70);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (13.0f, 70.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SWORD, 70.0f);
 		// if(vr_agt_step == 4)
 		if (G->vr_agt_step == 4.0f)
 		{
@@ -577,7 +578,7 @@ void VR_AGPar_Test ()
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove (Ent (g_));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 110);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (13.0f, 110.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SWORD, 110.0f);
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// vector to = p.origin - g.origin;

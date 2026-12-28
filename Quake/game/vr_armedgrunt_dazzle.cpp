@@ -14,6 +14,7 @@
 #include "game_ent.h"
 #include "../vr/vr_dazzledata.hpp"
 #include "../vr/tunables/vr_tunables_agrunt.hpp"
+#include "vr/vr_agpose_shared.h"
 
 namespace
 {
@@ -540,7 +541,7 @@ void VR_AGP_Shield (Ent g_, Ent p)
 	// float target = 0;
 	target = 0.0f;
 	// float c = p ? VR_AG_Class(p.weapon) : VR_AG_CLASS_FISTS;
-	c = p ? qc::VR_AG_Class (E (p)->weapon) : 0.0f;
+	c = p ? qc::VR_AG_Class (E (p)->weapon) : VR_AG_CLASS_FISTS;
 	// float keepSet = vr_agh_set;
 	keepSet = G->vr_agh_set;
 	// float dual = VR_AG_ShieldDual(g);
@@ -551,8 +552,8 @@ void VR_AGP_Shield (Ent g_, Ent p)
 		// target = VR_AG_DazzleShare(g);
 		target = qc::VR_AG_DazzleShare (g_);
 		// if(g.vr_ag_act && (c == VR_AG_CLASS_FISTS || g.vr_ag_act == VR_AGP_CAST || (c == VR_AG_CLASS_MELEE && VR_AGP_TwoHanded(p))))
-		if (E (g_)->vr_ag_act &&
-		    (((c == 0.0f) || (E (g_)->vr_ag_act == qk::VR_AGP_CAST)) || (c == 1.0f && qc::VR_AGP_TwoHanded (p))))
+		if (E (g_)->vr_ag_act && (((c == VR_AG_CLASS_FISTS) || (E (g_)->vr_ag_act == qk::VR_AGP_CAST)) ||
+		                          (c == VR_AG_CLASS_MELEE && qc::VR_AGP_TwoHanded (p))))
 		{
 			// target = 0;
 			target = 0.0f;
@@ -745,7 +746,7 @@ game::Str VR_DazzleStudio_WeaponName (float kind, float code, float with)
 	t0 = (kind < 0.0f) || (kind >= armed::rows);
 	t1 = code <= 0.0f;
 	t0 = (t0 || t1) || !qc::VR_AG_Decode (code);
-	t1 = G->vr_ag_dec_wid == 0.0f;
+	t1 = G->vr_ag_dec_wid == WID_FIST;
 	if (t0 || t1)
 	{
 		// return "";

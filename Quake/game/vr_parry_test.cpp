@@ -117,7 +117,7 @@ void VR_Parry_DragonTest ()
 	// self.takedamage = DAMAGE_AIM;
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.solid = SOLID_NOT; // the test may place the large dragon close to the player
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.angles_y = p.v_viewangle_y + 180;
 	QSETF (G->self, fld::angles_y, 380723, E (p)->v_viewangle.y + 180.0f);
 	// self.enemy = p;
@@ -197,7 +197,7 @@ void VR_Parry_DragonSwing (Ent self)
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.solid = SOLID_NOT; // (placed close to the player, as VR_Parry_DragonTest)
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.angles_y = p.v_viewangle_y + 180;
 	QSETF (self, fld::angles_y, 380824, E (p)->v_viewangle.y + 180.0f);
 	// self.enemy = p;
@@ -250,7 +250,7 @@ void VR_Parry_SameCallbackTest ()
 	// self.enemy = p;
 	game::self ().set (&qfields::enemy, Ent (p));
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.think = knight_atk7;
 	game::self ().set (&qfields::think, game::Fn (fnum::knight_atk7));
 	// self.nextthink = time + 0.1;

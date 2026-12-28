@@ -818,7 +818,7 @@ void ad_item_restore ()
 		if (((float)((int)self->spawnflags & (int)qk::ad_A_LID)) && self->ad_attachment.bits ())
 		{
 			// self.ad_attachment.solid = ad_SOLID_NOT;
-			self->ad_attachment.set (&qfields::solid, 0.0f);
+			self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 			// self.ad_attachment.movetype = self.movetype;
 			self->ad_attachment.set (&qfields::movetype, self->movetype);
 			// setmodel(self.ad_attachment, self.ad_headmdl);
@@ -920,7 +920,7 @@ void ad_item_delay ()
 	// self.ad_estate = ad_ESTATE_ON;
 	game::self ().set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_NONE;
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_TRIGGER;
 	game::self ().set (&qfields::solid, qk::SOLID_TRIGGER);
 	// setmodel(self,self.mdl);
@@ -1040,7 +1040,7 @@ void ad_item_on ()
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_savedeffects > 0) self.effects = self.ad_savedeffects;
 	if (self->ad_savedeffects > 0.0f)
 	{
@@ -1050,14 +1050,14 @@ void ad_item_on ()
 	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) || (self->ad_attack_finished > G->time))
 	{
 		// self.solid = ad_SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// };
 		return;
 	}
 	// if(self.spawnflags & ad_ITEM_FLOATING) self.movetype = ad_MOVETYPE_NONE;
 	if ((float)((int)self->spawnflags & (int)qk::ad_ITEM_FLOATING) != 0.0f)
 	{
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// else self.movetype = ad_MOVETYPE_TOSS;
 	}
 	else
@@ -1092,9 +1092,9 @@ void ad_item_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(self,"");
 	bi::setmodel (self, qstr::empty);
 	// self.effects = 0;
@@ -1153,7 +1153,7 @@ void ad_item_start ()
 	// self.oldorigin = self.origin;  // Save origin
 	self.set (&qfields::oldorigin, self->origin);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.flags = self.flags | ad_FL_ITEM;
 	t1 = QCPP_ADDRESS (G->self, fld::flags, 498505);
 	QCPP_STOREP (t1, QI ((float)((int)self->flags | (int)qk::FL_ITEM)));
@@ -3227,9 +3227,9 @@ void ad_item_ammo_setup ()
 		// setorigin(self.ad_attachment, self.origin);
 		bi::setorigin (self->ad_attachment, self->origin);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	}
 	// ad_item_coopcheck();
 	qc::ad_item_coopcheck (self);

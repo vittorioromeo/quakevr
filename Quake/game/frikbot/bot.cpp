@@ -461,11 +461,11 @@ void botcam_u ()
 	// self.classname = "botcam";
 	game::self ().set (&qfields::classname, qstr::botcam);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_NONE;
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.takedamage = DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{

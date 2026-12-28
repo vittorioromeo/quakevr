@@ -15,6 +15,7 @@
 #include "gview/vr_decap_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -259,18 +260,18 @@ void VR_Decap_TestBlow (Ent self, glm::vec3 xAt, float xThing, float xKind, floa
 	// b.mh_thing = xThing;
 	Ent (b).set (&qfields::mh_thing, xThing);
 	// b.mh_wid = WID_SWORD;
-	Ent (b).set (&qfields::mh_wid, 13.0f);
+	Ent (b).set (&qfields::mh_wid, WID_SWORD);
 	// if(xThing == VR_MTHING_AXE)
 	if (xThing == qk::VR_MTHING_AXE)
 	{
 		// b.mh_wid = WID_AXE;
-		Ent (b).set (&qfields::mh_wid, 2.0f);
+		Ent (b).set (&qfields::mh_wid, WID_AXE);
 		// else if(xThing == VR_MTHING_SAW)
 	}
 	else if (xThing == qk::VR_MTHING_SAW)
 	{
 		// b.mh_wid = WID_CHAINSAW;
-		Ent (b).set (&qfields::mh_wid, 14.0f);
+		Ent (b).set (&qfields::mh_wid, WID_CHAINSAW);
 	}
 	// b.mh_kind = xKind;
 	Ent (b).set (&qfields::mh_kind, xKind);
@@ -1377,7 +1378,7 @@ float VR_Decap_TestBluntBlow (Ent self, glm::vec3 xAt, float xClass, float xLeve
 	int t90, t91;
 	float thing, kind, f, base;
 	// float thing = VR_MTHING_FIST, kind = VR_MKIND_PUNCH, f = 0.7, base = cvar_hget(cvarh_vr_dmg_fist);
-	thing = 0.0f;
+	thing = qk::VR_MTHING_FIST;
 	kind = qk::VR_MKIND_PUNCH;
 	f = 0.699999988f;
 	base = qbi::cvar_hget (G->cvarh_vr_dmg_fist);
@@ -1425,7 +1426,7 @@ float VR_Decap_TestBluntBlow (Ent self, glm::vec3 xAt, float xClass, float xLeve
 	{
 		// VR_Blow(cVR_MainHand).mh_wid = WID_MJOLNIR;
 		t91 = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
-		Ent (t91).set (&qfields::mh_wid, 3.0f);
+		Ent (t91).set (&qfields::mh_wid, WID_MJOLNIR);
 	}
 	// return base * VR_DECAP_TEST_STRENGTH[xLevel];
 	return base * F (g::VR_DECAP_TEST_STRENGTH_ + game::arrayIndex (xLevel, 3));
@@ -1610,7 +1611,7 @@ void VR_Decap_BluntTest (float xTest)
 		// entity old = self;
 		old = G->self.ofs ();
 		// self.takedamage = DAMAGE_NO; // (the blast spares you)
-		game::self ().set (&qfields::takedamage, 0.0f);
+		game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self = p;
 		G->self = Ent (p);
 		// other = m;
@@ -1721,7 +1722,7 @@ void VR_Decap_Test (float xTest)
 			// entity player = self; self = g;
 			const SelfScope selfScope {Ent (g_)};
 			// self.solid = SOLID_NOT;
-			game::self ().set (&qfields::solid, 0.0f);
+			game::self ().set (&qfields::solid, qk::SOLID_NOT);
 			// gremlin_flip8();
 			game::playFrame (game::Fn (fnum::gremlin_flip8));
 			// VR_Corpse_Watch(g);
@@ -1876,7 +1877,7 @@ void VR_Decap_Test (float xTest)
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, at, qbi::normalize (at - E (G->self)->origin));
 		// VR_DamageCredit_SetWeapon(self, WID_CHAINSAW);
-		qc::VR_DamageCredit_SetWeapon (G->self, 14.0f);
+		qc::VR_DamageCredit_SetWeapon (G->self, WID_CHAINSAW);
 		// if(saw != 2)
 		if (saw != 2.0f)
 		{
@@ -1946,9 +1947,9 @@ void VR_Decap_Test (float xTest)
 			// b.mh_thing = VR_MTHING_AXE;
 			Ent (b).set (&qfields::mh_thing, qk::VR_MTHING_AXE);
 			// b.mh_kind = VR_MKIND_SLASH;
-			Ent (b).set (&qfields::mh_kind, 0.0f);
+			Ent (b).set (&qfields::mh_kind, qk::VR_MKIND_SLASH);
 			// b.mh_wid = WID_MJOLNIR;
-			Ent (b).set (&qfields::mh_wid, 3.0f);
+			Ent (b).set (&qfields::mh_wid, WID_MJOLNIR);
 			// what = "Mjolnir's head blow";
 			what = qstr::mjolnir_s_head_blow.id ();
 		}
@@ -2040,7 +2041,7 @@ void VR_Decap_Test (float xTest)
 	{
 		thing = (xTest == 9.0f) || (xTest == 61.0f) || (xTest == 29.0f) ? qk::VR_MTHING_AXE : qk::VR_MTHING_SWORD;
 		// float kind = VR_MKIND_SLASH;
-		kind = 0.0f;
+		kind = qk::VR_MKIND_SLASH;
 		// float f = 0.7;
 		f = 0.699999988f;
 		// float along = 0;
@@ -2123,7 +2124,7 @@ void VR_Decap_Test (float xTest)
 			// m.vr_knockdown == 1 ? " (knocked down)" : "", VR_Blow(cVR_MainHand).mh_c_pos));
 			ternary_77544 = struck != 0.0f ? qstr::strikes.id () : qstr::misses.id ();
 			ternary_77545 = E (m)->vr_knockdown == 1.0f ? qstr::knocked_down.id () : qstr::empty.id ();
-			t91 = qc::VR_Blow (game::self (), 1.0f).ofs ();
+			t91 = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
 			qc::VR_Gore_Print (Str (
 			    QI (bi::sprintf (qstr::decaptest_61_the_sweep_s_s,
 			                     ternary_77544,

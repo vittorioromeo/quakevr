@@ -11,6 +11,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -664,7 +665,7 @@ void VRSetEntWeaponClip (Ent e, float xHand, float xClip)
 		{
 			ternary = E (e)->weapon;
 		}
-		if (ternary == 0.0f)
+		if (ternary == WID_FIST)
 		{
 			// return;
 			return;
@@ -727,7 +728,7 @@ void VRGiveEntWeapon (Ent e, float xHand, float xWid, float xFlags, float xClip)
 		e.set (&qfields::weaponflags, xFlags);
 		// VRSetEntWeaponInst(e, xHand, xWid == WID_FIST ? world : WeaponInst_Owned(e, xWid, WeaponInst_New(xClip)));
 	}
-	if (xWid == 0.0f)
+	if (xWid == WID_FIST)
 	{
 		ternary = G->world.ofs ();
 	}
@@ -746,7 +747,7 @@ void VRCycleEntWeaponInst (Ent e, float xHand, float xWid)
 	const FnFrame frame (fnum::VRCycleEntWeaponInst);
 	int ternary;
 	// VRSetEntWeaponInst(e, xHand, xWid == WID_FIST ? world : WeaponInst_Owned(e, xWid, WeaponInst_Clone(VRGetEntWeaponInst(e, xHand))));
-	if (xWid == 0.0f)
+	if (xWid == WID_FIST)
 	{
 		ternary = G->world.ofs ();
 	}
@@ -999,7 +1000,7 @@ Ent WeaponInst_Ensure (Ent p, Ent xInst, float xWid, float xClip)
 	const FnFrame frame (fnum::WeaponInst_Ensure);
 	int ternary;
 	// if(xWid == WID_FIST)
-	if (xWid == 0.0f)
+	if (xWid == WID_FIST)
 	{
 		// return xInst;
 		return xInst;
@@ -1020,7 +1021,7 @@ Ent WeaponInst_Carried (float xWid, float xClip, float xUid)
 	const FnFrame frame (fnum::WeaponInst_Carried);
 	int ternary;
 	// return xWid == WID_FIST ? world : WeaponInst_Make(xClip, xUid);
-	if (xWid == 0.0f)
+	if (xWid == WID_FIST)
 	{
 		ternary = G->world.ofs ();
 		return Ent (ternary);

@@ -163,7 +163,7 @@ void ad_sent_stand ()
 {
 	const FnFrame frame (fnum::ad_sent_stand);
 	// void() ad_sent_stand = { self.ad_attack_timer = ad_SENT_STAND; ad_sent_update(); };
-	game::self ().set (&qfields::ad_attack_timer, 0.0f);
+	game::self ().set (&qfields::ad_attack_timer, qk::ad_SENT_STAND);
 	qc::ad_sent_update ();
 }
 
@@ -411,9 +411,9 @@ void ad_monster_sentinel ()
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SHORT;
 	if (self->ad_bboxtype < 1.0f)
 	{

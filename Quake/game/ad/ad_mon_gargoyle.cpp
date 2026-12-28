@@ -288,9 +288,9 @@ void ad_garg_fbupdate (Ent self, float ad_fbframe, glm::vec3 ad_fbofs)
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// sound (self, ad_CHAN_WEAPON, "gargoyle/attack1.wav", 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_WEAPON, qstr::gargoyle_attack1_wav, 1.0f, qk::ATTN_NORM);
 	}
@@ -714,9 +714,9 @@ void ad_setup_gargoyle ()
 		}
 		// self.solid = ad_SOLID_NOT;    // No interaction with world
 	}
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (self->ad_bboxtype < 1.0f)
 	{

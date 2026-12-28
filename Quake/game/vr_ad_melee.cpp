@@ -15,6 +15,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -270,7 +271,7 @@ void VR_ADMelee_Placed (float wid, float xFlags)
 {
 	const FnFrame frame (fnum::VR_ADMelee_Placed);
 	// if(wid == WID_SWORD)
-	if (wid == 13.0f)
+	if (wid == WID_SWORD)
 	{
 		// VR_ADMelee_Ensure(VR_ADMelee_Kind(xFlags));
 		qc::VR_ADMelee_Ensure (qc::VR_ADMelee_Kind (xFlags));
@@ -642,7 +643,7 @@ float VR_FlailHead_IsFlail (Ent w)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlailHead_IsFlail);
 	// return w.classname == "thrown_weapon" && w.weapon == WID_SWORD && VR_ADMelee_Kind(w.weaponflags) == VR_ADMELEE_FLAIL;
-	return QCPP_SEQ (E (w)->classname, qstr::thrown_weapon) && (E (w)->weapon == 13.0f) &&
+	return QCPP_SEQ (E (w)->classname, qstr::thrown_weapon) && (E (w)->weapon == WID_SWORD) &&
 	       (qc::VR_ADMelee_Kind (E (w)->weaponflags) == qk::VR_ADMELEE_FLAIL);
 }
 
@@ -1330,7 +1331,7 @@ void VR_ADMelee_Finish ()
 	// cvar_set("vr_weapon_grip_mode", ftos(vr_admelee_grip));
 	bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_admelee_grip).bits ())));
 	// bprint(sprintf("admelee: %s test %s\n", WeaponNameOf(WID_SWORD, vr_admelee_flags), vr_admelee_ok ? "PASS" : "FAIL"));
-	t1 = qc::WeaponNameOf (13.0f, G->vr_admelee_flags).bits ();
+	t1 = qc::WeaponNameOf (WID_SWORD, G->vr_admelee_flags).bits ();
 	bi::bprint (bi::sprintf (qstr::admelee_s_test_s_nl, t1, G->vr_admelee_ok != 0.0f ? qstr::pass.id () : qstr::fail.id ()));
 	// remove(self);
 	bi::remove (G->self);
@@ -1498,7 +1499,7 @@ void VR_ADMelee_Think ()
 		if (!t)
 			break;
 		// if(t.weapon == WID_SWORD && t.weaponflags == vr_admelee_flags)
-		t0 = E (t)->weapon == 13.0f;
+		t0 = E (t)->weapon == WID_SWORD;
 		if (QI (t0))
 		{
 			t1 = E (t)->weaponflags == G->vr_admelee_flags;
@@ -1517,7 +1518,7 @@ void VR_ADMelee_Think ()
 	}
 	// VR_ADMelee_Report(sprintf("its %s lying (%g, %s, model index %g, named %s)", WeaponNameOf(WID_SWORD, vr_admelee_flags), n,
 	// w1 ? w1.model : "none", w1 ? w1.modelindex : 0, w1 ? w1.netname : "-"), n >= want && w1.modelindex > 0 &&
-	t0 = qc::WeaponNameOf (13.0f, G->vr_admelee_flags).bits ();
+	t0 = qc::WeaponNameOf (WID_SWORD, G->vr_admelee_flags).bits ();
 	if (w1)
 	{
 		ternary_77512 = E (w1)->model.id ();
@@ -1584,7 +1585,7 @@ void VR_ADMelee_Think ()
 	// VRGetEntWeapon(p, cVR_MainHand) == WID_SWORD &&
 	t3 = QI (bi::sprintf (qstr::taken_into_the_main_hand_weapon, t3, F (OFS_RETURN), E (p)->weaponmodel.bits ()).bits ());
 	t5 = E (p)->weapon;
-	t7 = (t5 + (E (p)->weapon2 * 0.0f)) == 13.0f;
+	t7 = (t5 + (E (p)->weapon2 * 0.0f)) == WID_SWORD;
 	if (QI (t7))
 	{
 		// (VRGetEntWeaponFlags(p, cVR_MainHand) & (QVR_WPNFLAG_SWORD_KIND | QVR_WPNFLAG_USE_SECONDARY_AMMO)) == vr_admelee_flags);
@@ -1602,14 +1603,14 @@ void VR_ADMelee_Think ()
 		bi::sprintf (qstr::its_handle_strikes_nothing_thing_g, thing);
 		qc::VR_ADMelee_Report (Str (QI (F (OFS_RETURN))), float (thing == qk::VR_MTHING_NONE));
 		// VR_ADMelee_Report(sprintf("no holster takes it (%g)", WeaponIdToHolsterable(WID_SWORD, vr_admelee_flags)),
-		F (OFS_RETURN) = qc::WeaponIdToHolsterable (13.0f, G->vr_admelee_flags);
+		F (OFS_RETURN) = qc::WeaponIdToHolsterable (WID_SWORD, G->vr_admelee_flags);
 		bi::sprintf (qstr::no_holster_takes_it_g, F (OFS_RETURN));
 		// !WeaponIdToHolsterable(WID_SWORD, vr_admelee_flags));
 		t3 = QI (F (OFS_RETURN));
-		t7 = !qc::WeaponIdToHolsterable (13.0f, G->vr_admelee_flags);
+		t7 = !qc::WeaponIdToHolsterable (WID_SWORD, G->vr_admelee_flags);
 		qc::VR_ADMelee_Report (Str (t3), t7);
 		// bprint(sprintf("admelee: %s test %s\n", WeaponNameOf(WID_SWORD, vr_admelee_flags), vr_admelee_ok ? "PASS" : "FAIL"));
-		I (OFS_RETURN) = qc::WeaponNameOf (13.0f, G->vr_admelee_flags).id ();
+		I (OFS_RETURN) = qc::WeaponNameOf (WID_SWORD, G->vr_admelee_flags).id ();
 		t7 = F (OFS_RETURN);
 		if (G->vr_admelee_ok != 0.0f)
 		{
@@ -1761,7 +1762,7 @@ float VR_ADMelee_Carried (Str xWhere, float wid, float xFlags, Str xModel)
 	const FnFrame frame (fnum::VR_ADMelee_Carried);
 	float k, ok;
 	// float k = wid == WID_SWORD ? VR_ADMelee_Kind(xFlags) : 0;
-	k = wid == 13.0f ? qc::VR_ADMelee_Kind (xFlags) : 0.0f;
+	k = wid == WID_SWORD ? qc::VR_ADMelee_Kind (xFlags) : 0.0f;
 	// float ok = k > 0 && xModel == VR_ADMelee_Model(k);
 	ok = k > 0.0f && QCPP_SEQ (xModel, qc::VR_ADMelee_Model (k));
 	// bprint(sprintf("admelee: %s: weapon %g, kind %g, model %s%s\n", xWhere, wid, k, xModel, ok ? " (its own)" : ""));
@@ -1799,7 +1800,7 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 		t0 = QI (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon));
 		if (t0)
 		{
-			t1 = E (e)->weapon == 13.0f;
+			t1 = E (e)->weapon == WID_SWORD;
 		}
 		t0 = QI (QF (t0) && t1);
 		if (t0)
@@ -1851,7 +1852,7 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 	// self = p;
 	G->self = p;
 	// setHolsterWeapon(hs, WID_FIST);
-	qc::setHolsterWeapon (game::self (), hs, 0.0f);
+	qc::setHolsterWeapon (game::self (), hs, WID_FIST);
 	// setHolsterWeaponModel(hs, WeaponIdToModel(WID_FIST, 0));
 	qc::setHolsterWeaponModel (game::self (), hs, Str (QI (qc::WeaponIdToModel (0.0f, 0.0f).bits ())));
 	// setHolsterWeaponFlags(hs, 0);
@@ -1869,7 +1870,7 @@ void VR_ADMelee_TakeNearest (Ent p, float xKeep)
 	{
 		// bprint(sprintf("admelee: %s taken, holstered at the right hip (kind %g): %s\n", WeaponNameOf(WID_SWORD, flags),
 		// VR_ADMelee_Kind(kept), (ok && kept == flags) ? "PASS" : "FAIL"));
-		t3 = qc::WeaponNameOf (13.0f, flags).bits ();
+		t3 = qc::WeaponNameOf (WID_SWORD, flags).bits ();
 		t5 = qc::VR_ADMelee_Kind (kept);
 		bi::bprint (bi::sprintf (qstr::admelee_s_taken_holstered_at_the,
 		                         t3,
@@ -2132,7 +2133,7 @@ void VR_ADMelee_HolsterTest (Ent p, float xNew)
 		// self = p;
 		G->self = p;
 		// setHolsterWeapon(hs, WID_FIST);
-		qc::setHolsterWeapon (game::self (), hs, 0.0f);
+		qc::setHolsterWeapon (game::self (), hs, WID_FIST);
 		// setHolsterWeaponModel(hs, WeaponIdToModel(WID_FIST, 0));
 		qc::setHolsterWeaponModel (game::self (), hs, Str (QI (qc::WeaponIdToModel (0.0f, 0.0f).bits ())));
 		// setHolsterWeaponFlags(hs, 0);
@@ -2147,7 +2148,7 @@ void VR_ADMelee_HolsterTest (Ent p, float xNew)
 		t5 = E (p)->weaponflags2 * 0.0f;
 		qc::VRLetGoAtHolster (game::self (), p, 1.0f, hs, t3, t2 + t5, 1.0f);
 		// float inHolster = ((getHolsterWeapon(hs) == WID_SWORD) && (VR_ADMelee_Kind(getHolsterWeaponFlags(hs)) == kind));
-		t3 = qc::getHolsterWeapon (game::self (), hs) == 13.0f;
+		t3 = qc::getHolsterWeapon (game::self (), hs) == WID_SWORD;
 		if (QI (t3))
 		{
 			t5 = qc::VR_ADMelee_Kind (qc::getHolsterWeaponFlags (game::self (), hs)) == kind;

@@ -973,7 +973,7 @@ void VR_APK3_Quad ()
 	// ark_t_p.super_damage_finished = 0;
 	G->ark_t_p.set (&qfields::super_damage_finished, 0.0f);
 	// ark_t_quad_at = time + ARK_QUAD_SECS + 0.5; // (measured again once its 2 seconds are past)
-	G->ark_t_quad_at = (G->time + 2.0f) + 0.5f;
+	G->ark_t_quad_at = (G->time + qk::ARK_QUAD_SECS) + 0.5f;
 	// }
 }
 
@@ -1735,7 +1735,7 @@ void VR_APK5_Frame ()
 		// VR_ARK_Name(ark_t5_bit)));
 		t0 = qc::VR_ARK_Has (G->ark_t5_bit);
 		I (OFS_RETURN) = qc::VR_ARK_Name (G->ark_t5_bit).id ();
-		bi::sprintf (qstr::the_trigger_on_card_g_took, 2.0f, F (OFS_RETURN));
+		bi::sprintf (qstr::the_trigger_on_card_g_took, qk::ARK_T5_CARD, F (OFS_RETURN));
 		qc::VR_APK_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_APK_Check(ar_mgr.ark_taken == ark_t5_bit, "and that perk alone");
 		qc::VR_APK_Check (float (E (G->ar_mgr)->ark_taken == G->ark_t5_bit), qstr::and_that_perk_alone);

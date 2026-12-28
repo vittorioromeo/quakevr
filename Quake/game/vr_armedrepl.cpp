@@ -25,6 +25,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
+#include "vr/vr_agpose_shared.h"
 
 namespace
 {
@@ -631,87 +632,87 @@ float VR_AGR_TierCode (float t, float i)
 	// if(i == 0) { return WID_GRENADE_LAUNCHER; }
 	if (i == 0.0f)
 	{
-		return 8.0f;
+		return WID_GRENADE_LAUNCHER;
 	}
 	// if(i == 1) { return WID_ROCKET_LAUNCHER; }
 	if (i == 1.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// if(i == 2) { return WID_LIGHTNING; }
 	if (i == 2.0f)
 	{
-		return 11.0f;
+		return WID_LIGHTNING;
 	}
 	// if(i == 3) { return WID_AXE; }
 	if (i == 3.0f)
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(i == 4) { return WID_SWORD; }
 	if (i == 4.0f)
 	{
-		return 13.0f;
+		return WID_SWORD;
 	}
 	// if(i == 5) { return WID_CROWBAR; }
 	if (i == 5.0f)
 	{
-		return 17.0f;
+		return WID_CROWBAR;
 	}
 	// if(i == 6) { return WID_CHAINSAW; }
 	if (i == 6.0f)
 	{
-		return 14.0f;
+		return WID_CHAINSAW;
 	}
 	// if(i == 7) { return WID_MJOLNIR; }
 	if (i == 7.0f)
 	{
-		return 3.0f;
+		return WID_MJOLNIR;
 	}
 	// if(i == 8) { return WID_LASER_CANNON; }
 	if (i == 8.0f)
 	{
-		return 12.0f;
+		return WID_LASER_CANNON;
 	}
 	// if(i == 9) { return WID_PROXIMITY_GUN; }
 	if (i == 9.0f)
 	{
-		return 9.0f;
+		return WID_PROXIMITY_GUN;
 	}
 	// if(i == 10) { return WID_ADROCKET; }
 	if (i == 10.0f)
 	{
-		return 20.0f;
+		return WID_ADROCKET;
 	}
 	// if(i == 11) { return WID_ADGRENADE; }
 	if (i == 11.0f)
 	{
-		return 21.0f;
+		return WID_ADGRENADE;
 	}
 	// if(i == 12) { return WID_ADPLASMA; }
 	if (i == 12.0f)
 	{
-		return 22.0f;
+		return WID_ADPLASMA;
 	}
 	// if(i == 13) { return WID_ADDEFENDER; }
 	if (i == 13.0f)
 	{
-		return 23.0f;
+		return WID_ADDEFENDER;
 	}
 	// if(i == 14) { return WID_ADCENTURION; }
 	if (i == 14.0f)
 	{
-		return 25.0f;
+		return WID_ADCENTURION;
 	}
 	// if(i == 15) { return WID_ADCROSSBOW; }
 	if (i == 15.0f)
 	{
-		return 28.0f;
+		return WID_ADCROSSBOW;
 	}
 	// if(i == 16) { return WID_REVOLVER; } // (the heavy revolver: rare, vr_revolver.qc)
 	if (i == 16.0f)
 	{
-		return 31.0f;
+		return WID_REVOLVER;
 	}
 	// return -1;
 	return -1.0f;
@@ -953,7 +954,7 @@ float VR_AGR_SideBlade (float r)
 	if (wd <= 0.0f)
 	{
 		// return WID_AXE;
-		return 2.0f;
+		return WID_AXE;
 	}
 	// return r * (wa + wd) < wa ? WID_AXE : VR_AG_CODE_DAGGER;
 	if ((r * (wa + wd)) < wa)
@@ -973,8 +974,8 @@ float VR_AKN_GunOk (float t, float code)
 	float c;
 	bool t1;
 	// if(code == WID_ADCROSSBOW || code == WID_CHAINSAW || (t == 3 && !VR_AGR_RareOk()) || !VR_AGR_Eligible(t, code))
-	t1 = code == 14.0f;
-	if (((code == 28.0f) || t1 || (t == 3.0f && !qc::VR_AGR_RareOk ())) || !qc::VR_AGR_Eligible (t, code))
+	t1 = code == WID_CHAINSAW;
+	if (((code == WID_ADCROSSBOW) || t1 || (t == 3.0f && !qc::VR_AGR_RareOk ())) || !qc::VR_AGR_Eligible (t, code))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -982,7 +983,7 @@ float VR_AKN_GunOk (float t, float code)
 	// float c = VR_AG_Class(vr_ag_dec_wid);
 	c = qc::VR_AG_Class (G->vr_ag_dec_wid);
 	// return c != VR_AG_CLASS_MELEE && c != VR_AG_CLASS_FISTS;
-	return (c != 1.0f) && (c != 0.0f);
+	return (c != VR_AG_CLASS_MELEE) && (c != VR_AG_CLASS_FISTS);
 }
 
 // vr_armedrepl.qc:387
@@ -1078,7 +1079,7 @@ void VR_AKN_Pick (float, glm::vec3 seed)
 	// VR_AGR_SeedSet(seed);
 	qc::VR_AGR_SeedSet (seed);
 	// vr_agr_code = WID_SWORD;
-	G->vr_agr_code = 13.0f;
+	G->vr_agr_code = WID_SWORD;
 	// vr_agr_code2 = 0;
 	G->vr_agr_code2 = 0.0f;
 	// vr_agr_gunaxe = 0;
@@ -1090,7 +1091,7 @@ void VR_AKN_Pick (float, glm::vec3 seed)
 	// float ws = max(0, cvar_hget(cvarh_vr_rangedknights_w_sword));
 	ws = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_sword));
 	// float wx = (VR_AG_Decode(WID_ADCROSSBOW) && AD_Rules()) ? max(0, cvar_hget(cvarh_vr_rangedknights_w_crossbow)) : 0;
-	t0 = qc::VR_AG_Decode (28.0f);
+	t0 = qc::VR_AG_Decode (WID_ADCROSSBOW);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::AD_Rules ();
@@ -1113,7 +1114,7 @@ void VR_AKN_Pick (float, glm::vec3 seed)
 		if (r2 < qc::VR_AGR_Unit (qbi::cvar_hget (G->cvarh_vr_rangedknights_dual)))
 		{
 			// vr_agr_code2 = WID_SWORD; // (two swords: VR_AG_Pairs' one-handed blades)
-			G->vr_agr_code2 = 13.0f;
+			G->vr_agr_code2 = WID_SWORD;
 		}
 		// return;
 		return;
@@ -1122,14 +1123,14 @@ void VR_AKN_Pick (float, glm::vec3 seed)
 	if (r < (ws + wx))
 	{
 		// vr_agr_code = WID_ADCROSSBOW;
-		G->vr_agr_code = 28.0f;
+		G->vr_agr_code = WID_ADCROSSBOW;
 		// vr_agr_tier = 1;
 		G->vr_agr_tier = 1.0f;
 		// if(r2 < VR_AGR_Unit(cvar_hget(cvarh_vr_rangedknights_xbow_sword)))
 		if (r2 < qc::VR_AGR_Unit (qbi::cvar_hget (G->cvarh_vr_rangedknights_xbow_sword)))
 		{
 			// vr_agr_code2 = WID_SWORD; // (the crossbow and his sword: VR_AGR_GunAxe's gun and blade)
-			G->vr_agr_code2 = 13.0f;
+			G->vr_agr_code2 = WID_SWORD;
 			// vr_agr_gunaxe = 1;
 			G->vr_agr_gunaxe = 1.0f;
 		}
@@ -1140,7 +1141,7 @@ void VR_AKN_Pick (float, glm::vec3 seed)
 	if (r < ((ws + wx) + wc))
 	{
 		// vr_agr_code = WID_CHAINSAW;
-		G->vr_agr_code = 14.0f;
+		G->vr_agr_code = WID_CHAINSAW;
 		// vr_agr_tier = 2;
 		G->vr_agr_tier = 2.0f;
 		// return;
@@ -1154,7 +1155,7 @@ void VR_AKN_Pick (float, glm::vec3 seed)
 	if (G->vr_agr_code < 0.0f)
 	{
 		// vr_agr_code = WID_SWORD;
-		G->vr_agr_code = 13.0f;
+		G->vr_agr_code = WID_SWORD;
 		// vr_agr_tier = 0;
 		G->vr_agr_tier = 0.0f;
 	}
@@ -1715,7 +1716,7 @@ float VR_AKN_Replace ()
 	else if (!QI (E (G->self)->weapon))
 	{
 		// self.weapon = WID_SWORD;
-		game::self ().set (&qfields::weapon, 13.0f);
+		game::self ().set (&qfields::weapon, WID_SWORD);
 		// if(cvar_hget(cvarh_vr_run_rangedknights)) // (Ranged Knights: his pool's roll, as a grunt replacement's)
 		t0 = QI (qbi::cvar_hget (G->cvarh_vr_run_rangedknights) != 0.0f || ruled (rollKind) ? 1.0f : 0.0f);
 		if (t0)
@@ -2045,14 +2046,14 @@ void VR_AGR_Precache ()
 	if (t0 && t1)
 	{
 		// VR_AGR_PrecacheCode(WID_SWORD);
-		qc::VR_AGR_PrecacheCode (13.0f);
+		qc::VR_AGR_PrecacheCode (WID_SWORD);
 		// VR_AGR_PrecacheCode(WID_CHAINSAW);
-		qc::VR_AGR_PrecacheCode (14.0f);
+		qc::VR_AGR_PrecacheCode (WID_CHAINSAW);
 		// if(AD_Rules())
 		if (qc::AD_Rules () != 0.0f)
 		{
 			// VR_AGR_PrecacheCode(WID_ADCROSSBOW);
-			qc::VR_AGR_PrecacheCode (28.0f);
+			qc::VR_AGR_PrecacheCode (WID_ADCROSSBOW);
 		}
 		// for(t = 1; t <= 3; t++)
 		t = 1.0f;
@@ -2156,7 +2157,7 @@ void VR_AGR_Precache ()
 		t = t + 1.0f;
 	}
 	// VR_AGR_PrecacheCode(WID_AXE);           // (a gun and a melee weapon's blades: VR_AGR_SideBlade)
-	qc::VR_AGR_PrecacheCode (2.0f);
+	qc::VR_AGR_PrecacheCode (WID_AXE);
 	// VR_AGR_PrecacheCode(VR_AG_CODE_DAGGER);
 	qc::VR_AGR_PrecacheCode (qk::VR_AG_CODE_DAGGER);
 	// };
@@ -2460,7 +2461,7 @@ void VR_AGR_NativeShot (Ent p)
 		qc::OgreFireGrenade (game::self ());
 	}
 	// if(p.weapon == WID_ENFRIFLE)
-	else if (E (p)->weapon == 16.0f)
+	else if (E (p)->weapon == WID_ENFRIFLE)
 	{
 		// vector org = from != '0 0 0' ? from : self.origin + v_forward * 30 + v_right * 8.5 + '0 0 16';
 		if (qvne (from, glm::vec3 (0.0f, 0.0f, 0.0f)))
@@ -2622,9 +2623,9 @@ void VR_AGR_GunAxe (float d)
 		return;
 	}
 	// float onAxe = VR_AG_Class(a.weapon) == VR_AG_CLASS_MELEE;
-	onAxe = qc::VR_AG_Class (E (a)->weapon) == 1.0f;
+	onAxe = qc::VR_AG_Class (E (a)->weapon) == VR_AG_CLASS_MELEE;
 	// if(onAxe == (VR_AG_Class(b.weapon) == VR_AG_CLASS_MELEE))
-	if (onAxe == float (qc::VR_AG_Class (E (b)->weapon) == 1.0f))
+	if (onAxe == float (qc::VR_AG_Class (E (b)->weapon) == VR_AG_CLASS_MELEE))
 	{
 		// return; // (two guns or two blades: not a gun and an axe any more)
 		return;

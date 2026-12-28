@@ -243,7 +243,7 @@ void OgreGrenadeExplode ()
 	// setmodel(self, "progs/s_explod.spr");
 	bi::setmodel (G->self, qstr::progs_s_explod_spr);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// s_explode1();
 	game::playFrame (game::Fn (fnum::s_explode1));
 	// };
@@ -804,7 +804,7 @@ void OgreDrop ()
 	// entPlayer = FindEntPlayerForDrop();
 	entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ammo_rockets = 2;
 	self.set (&qfields::ammo_rockets, 2.0f);
 	// DropBackpack();
@@ -854,7 +854,7 @@ static void ogre_die3_act (Ent self)
 	QCPP_VM ();
 	// void()    ogre_die3    =[    $death3,    ogre_die4    ]
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if(!VR_OtherFlags() && (self.spawnflags & OGRE_BOSS))
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::OGRE_BOSS))
 	{
@@ -878,7 +878,7 @@ static void ogre_bdie3_act (Ent self)
 	QCPP_VM ();
 	// void()    ogre_bdie3    =[    $bdeath3,    ogre_bdie4    ]
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if(!VR_OtherFlags() && (self.spawnflags & OGRE_BOSS))
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::OGRE_BOSS))
 	{

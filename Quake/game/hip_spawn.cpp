@@ -194,7 +194,7 @@ void func_spawn ()
 		// self.spawnsolidtype = self.solid;
 		game::self ().set (&qfields::spawnsolidtype, E (G->self)->solid);
 		// self.solid = SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// self.spawnthink = self.think;
 		game::self ().set (&qfields::spawnthink, E (G->self)->think);
 		// self.think = spawn_think;
@@ -232,7 +232,7 @@ void func_spawn ()
 		// self.spawnsolidtype = self.solid;
 		game::self ().set (&qfields::spawnsolidtype, E (G->self)->solid);
 		// self.solid = SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// self.spawnthink = self.think;
 		game::self ().set (&qfields::spawnthink, E (G->self)->think);
 		// self.think = spawn_think;
@@ -270,7 +270,7 @@ void func_spawn ()
 		// self.spawnsolidtype = self.solid;
 		game::self ().set (&qfields::spawnsolidtype, E (G->self)->solid);
 		// self.solid = SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// self.spawnthink = self.think;
 		game::self ().set (&qfields::spawnthink, E (G->self)->think);
 		// self.think = spawn_think;
@@ -308,7 +308,7 @@ void func_spawn ()
 		// self.spawnsolidtype = self.solid;
 		game::self ().set (&qfields::spawnsolidtype, E (G->self)->solid);
 		// self.solid = SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// self.spawnthink = self.think;
 		game::self ().set (&qfields::spawnthink, E (G->self)->think);
 		// self.think = spawn_think;
@@ -346,7 +346,7 @@ void func_spawn ()
 		// self.spawnsolidtype = self.solid;
 		game::self ().set (&qfields::spawnsolidtype, E (G->self)->solid);
 		// self.solid = SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// self.spawnthink = self.think;
 		game::self ().set (&qfields::spawnthink, E (G->self)->think);
 		// self.think = spawn_think;
@@ -402,7 +402,7 @@ void func_spawn ()
 		// self.spawnsolidtype = self.solid;
 		game::self ().set (&qfields::spawnsolidtype, E (G->self)->solid);
 		// self.solid = SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// self.spawnthink = self.think;
 		game::self ().set (&qfields::spawnthink, E (G->self)->think);
 		// self.think = spawn_think;
@@ -417,9 +417,9 @@ void func_spawn ()
 	// deathmatch = tempdeathmatch;
 	G->deathmatch = t1;
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_NONE;
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.modelindex = 0;
 	game::self ().set (&qfields::modelindex, 0.0f);
 	// self.model = "";

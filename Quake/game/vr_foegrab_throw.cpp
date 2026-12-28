@@ -422,7 +422,7 @@ void VR_FoeGrab_Crack (Ent self, Ent m, float xVolume)
 	// sound(self, VRGetHandChannel(cVR_OffHand), "vr/necksnap.wav", hands, ATTN_NORM);
 	qc::sound (self, 9.0f, qstr::vr_necksnap_wav, hands, qk::ATTN_NORM);
 	// sound(self, VRGetHandChannel(cVR_MainHand), "vr/necksnap.wav", hands, ATTN_NORM);
-	qc::sound (self, 8.0f, qstr::vr_necksnap_wav, hands, 1.0f);
+	qc::sound (self, 8.0f, qstr::vr_necksnap_wav, hands, qk::cVR_MainHand);
 	// if(m != world)
 	if (m != G->world)
 	{

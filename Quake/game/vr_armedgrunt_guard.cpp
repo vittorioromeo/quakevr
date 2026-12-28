@@ -13,6 +13,8 @@
 #include "gview/vr_armedgrunt_guard.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 namespace
 {
@@ -110,7 +112,7 @@ float VR_AGG_Cat (Ent pl, float h)
 		return ternary;
 	}
 	// return VR_AGG_CAT_MELEE;
-	return 0.0f;
+	return qk::VR_AGG_CAT_MELEE;
 }
 
 // vr_armedgrunt_guard.qc:83
@@ -624,9 +626,9 @@ float VR_AGG_Frame (Ent self, Ent g_)
 			g_.set (&qfields::vr_agpar_ready, -1.0f);
 		}
 		// g.vr_agg_state = VR_AGG_IDLE;
-		g_.set (&qfields::vr_agg_state, 0.0f);
+		g_.set (&qfields::vr_agg_state, qk::VR_AGG_IDLE);
 		// return VR_AGG_IDLE;
-		return 0.0f;
+		return qk::VR_AGG_IDLE;
 	}
 	// (syshands2: the player who threatens most, VR_AGG_Threat; was the nearest living player)
 	pl = VR_AGG_Threat (g_, wup, &bestD);
@@ -685,7 +687,7 @@ float VR_AGG_Frame (Ent self, Ent g_)
 		}
 		else
 		{
-			g_.set (&qfields::vr_agg_state, 0.0f);
+			g_.set (&qfields::vr_agg_state, qk::VR_AGG_IDLE);
 			// else if(g.vr_agg_state == VR_AGG_RAISED && (time >= g.vr_agg_until || !g.vr_agg_pl || !VR_AGPar_Able(g, g.vr_agg_pl)))
 		}
 	}
@@ -704,7 +706,7 @@ float VR_AGG_Frame (Ent self, Ent g_)
 			if ((E (g_)->vr_agg_state == qk::VR_AGG_RECOVERING) && (G->time >= E (g_)->vr_agg_until))
 			{
 				// g.vr_agg_state = VR_AGG_IDLE;
-				g_.set (&qfields::vr_agg_state, 0.0f);
+				g_.set (&qfields::vr_agg_state, qk::VR_AGG_IDLE);
 				// g.vr_agg_next = time;
 				g_.set (&qfields::vr_agg_next, G->time);
 			}
@@ -843,7 +845,7 @@ float VR_AGG_Frame (Ent self, Ent g_)
 		}
 		shoveDown = t0 || t1;
 		// float melee = VR_AG_Class(g.vr_ag_prop.weapon) == VR_AG_CLASS_MELEE;
-		melee = qc::VR_AG_Class (E (E (g_)->vr_ag_prop)->weapon) == 1.0f;
+		melee = qc::VR_AG_Class (E (E (g_)->vr_ag_prop)->weapon) == VR_AG_CLASS_MELEE;
 		// float why = (shoveDown && cvar_hget(cvarh_vr_agrunt_preparry_shove)) || (melee && cvar_hget(cvarh_vr_agrunt_preparry_melee));
 		if (shoveDown != 0.0f)
 		{
@@ -963,8 +965,8 @@ float VR_AG_ThinkLod (Ent g_, float still)
 		// (!p2 || (p2.weapon != WID_CHAINSAW && !p2.vr_ags_pend)));
 		on = qc::VR_AGP_LodIdle (g_, still) && qveq (E (g_)->vr_ag_aim, glm::vec3 (0.0f, 0.0f, 0.0f)) &&
 		     QCPP_ENOT (E (g_)->vr_ag_tug_pl) && !E (g_)->vr_knockdown && !E (g_)->vr_adgun_stream &&
-		     (E (p)->weapon != 14.0f) && !E (p)->vr_ags_pend &&
-		     (QCPP_ENOT (p2) || (E (p2)->weapon != 14.0f && !E (p2)->vr_ags_pend));
+		     (E (p)->weapon != WID_CHAINSAW) && !E (p)->vr_ags_pend &&
+		     (QCPP_ENOT (p2) || (E (p2)->weapon != WID_CHAINSAW && !E (p2)->vr_ags_pend));
 	}
 	// if(on)
 	if (on != 0.0f)

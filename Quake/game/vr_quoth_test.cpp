@@ -11,6 +11,7 @@
 #include "gview/vr_quoth_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -921,7 +922,7 @@ void VR_Quoth_FieldTest (Ent p)
 	bi::vectoyaw (n);
 	QSETF (e, fld::angles_y, 838841, F (OFS_RETURN));
 	// e.weapon = WID_ENFRIFLE;
-	Ent (e).set (&qfields::weapon, 16.0f);
+	Ent (e).set (&qfields::weapon, WID_ENFRIFLE);
 	// w = self;
 	w = G->self.ofs ();
 	// self = e;

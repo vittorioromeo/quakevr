@@ -20,6 +20,7 @@
 #include "game_ent.h"
 #include "vr_to.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -497,7 +498,7 @@ float GremlinAttemptWeaponSteal ()
 	// float idx = -1;
 	F (l_idx) = -1.0f;
 	// best = WID_FIST;
-	F (l_best) = 0.0f;
+	F (l_best) = WID_FIST;
 	// for(float tries = 0; tries < 15; ++tries)
 	F (l_tries) = 0.0f;
 	for (;;)
@@ -528,7 +529,7 @@ float GremlinAttemptWeaponSteal ()
 		}
 		I (g::parm0) = I (l_idx);
 		I (OFS_RETURN) = I (l_victimWeapons + game::arrayIndex (F (OFS_PARM0), 8));
-		F (86278) = F (l_return) == 0.0f;
+		F (86278) = F (l_return) == WID_FIST;
 		if (I (86278))
 		{
 			// continue;
@@ -546,8 +547,8 @@ float GremlinAttemptWeaponSteal ()
 		F (l_tries) = F (l_tries) + 1.0f;
 	}
 	// if(best == WID_FIST || best == WID_MJOLNIR)
-	F (86278) = F (l_best) == 0.0f;
-	F (86279) = F (l_best) == 3.0f;
+	F (86278) = F (l_best) == WID_FIST;
+	F (86279) = F (l_best) == WID_MJOLNIR;
 	F (86278) = F (86278) || F (86279);
 	if (I (86278))
 	{
@@ -621,7 +622,7 @@ float GremlinAttemptWeaponSteal ()
 		I (g::self) = I (l_victim);
 		// setHolsterWeapon(hotspot, WID_FIST);
 		I (g::parm0) = I (l_hotspot);
-		F (g::parm1) = 0.0f;
+		F (g::parm1) = WID_FIST;
 		QCPP_CALL (371084, 2, game::entrySelf<qc::setHolsterWeapon>);
 		// setHolsterWeaponModel(hotspot, WeaponIdToModel(WID_FIST, 0 /* weaponflags ./));
 		F (g::parm0) = 0.0f;
@@ -704,7 +705,7 @@ float GremlinAttemptWeaponSteal ()
 	I (g::parm1) = I (g::IID_CELLS_);
 	QCPP_CALL (371136, 2, game::entry<qc::VR_ItemUtil_EntDelItem>);
 	// if(best == WID_AXE)
-	F (86278) = F (l_best) == 2.0f;
+	F (86278) = F (l_best) == WID_AXE;
 	if (I (86278))
 	{
 		// sprint(victim, "Gremlin stole your ");
@@ -725,13 +726,13 @@ float GremlinAttemptWeaponSteal ()
 	}
 	else
 	{
-		F (86278) = F (l_best) == 4.0f;
+		F (86278) = F (l_best) == WID_SHOTGUN;
 		if (I (86278))
 		{
 			// GremlinDoAmmoAndWeaponSteal(victim, self, WID_SHOTGUN, AID_SHELLS, 10);
 			I (g::parm0) = I (l_victim);
 			I (g::parm1) = I (g::self);
-			F (g::parm2) = 4.0f;
+			F (g::parm2) = WID_SHOTGUN;
 			I (g::parm3) = I (g::TRUE_);
 			F (g::parm4) = 10.0f;
 			QCPP_CALL (371158, 5, game::entry<qc::GremlinDoAmmoAndWeaponSteal>);
@@ -739,13 +740,13 @@ float GremlinAttemptWeaponSteal ()
 		}
 		else
 		{
-			F (86278) = F (l_best) == 5.0f;
+			F (86278) = F (l_best) == WID_SUPER_SHOTGUN;
 			if (I (86278))
 			{
 				// GremlinDoAmmoAndWeaponSteal(victim, self, WID_SUPER_SHOTGUN, AID_SHELLS, 20);
 				I (g::parm0) = I (l_victim);
 				I (g::parm1) = I (g::self);
-				F (g::parm2) = 5.0f;
+				F (g::parm2) = WID_SUPER_SHOTGUN;
 				I (g::parm3) = I (g::TRUE_);
 				F (g::parm4) = 20.0f;
 				QCPP_CALL (371167, 5, game::entry<qc::GremlinDoAmmoAndWeaponSteal>);
@@ -753,13 +754,13 @@ float GremlinAttemptWeaponSteal ()
 			}
 			else
 			{
-				F (86278) = F (l_best) == 6.0f;
+				F (86278) = F (l_best) == WID_NAILGUN;
 				if (I (86278))
 				{
 					// GremlinDoAmmoAndWeaponSteal(victim, self, WID_NAILGUN, AID_NAILS, 40);
 					I (g::parm0) = I (l_victim);
 					I (g::parm1) = I (g::self);
-					F (g::parm2) = 6.0f;
+					F (g::parm2) = WID_NAILGUN;
 					I (g::parm3) = I (g::AID_NAILS_);
 					F (g::parm4) = 40.0f;
 					QCPP_CALL (371176, 5, game::entry<qc::GremlinDoAmmoAndWeaponSteal>);
@@ -767,13 +768,13 @@ float GremlinAttemptWeaponSteal ()
 				}
 				else
 				{
-					F (86278) = F (l_best) == 7.0f;
+					F (86278) = F (l_best) == WID_SUPER_NAILGUN;
 					if (I (86278))
 					{
 						// GremlinDoAmmoAndWeaponSteal(victim, self, WID_SUPER_NAILGUN, AID_NAILS, 40);
 						I (g::parm0) = I (l_victim);
 						I (g::parm1) = I (g::self);
-						F (g::parm2) = 7.0f;
+						F (g::parm2) = WID_SUPER_NAILGUN;
 						I (g::parm3) = I (g::AID_NAILS_);
 						F (g::parm4) = 40.0f;
 						QCPP_CALL (371185, 5, game::entry<qc::GremlinDoAmmoAndWeaponSteal>);
@@ -781,13 +782,13 @@ float GremlinAttemptWeaponSteal ()
 					}
 					else
 					{
-						F (86278) = F (l_best) == 8.0f;
+						F (86278) = F (l_best) == WID_GRENADE_LAUNCHER;
 						if (I (86278))
 						{
 							// GremlinDoAmmoAndWeaponSteal(victim, self, WID_GRENADE_LAUNCHER, AID_ROCKETS, 5);
 							I (g::parm0) = I (l_victim);
 							I (g::parm1) = I (g::self);
-							F (g::parm2) = 8.0f;
+							F (g::parm2) = WID_GRENADE_LAUNCHER;
 							I (g::parm3) = I (g::QVR_HS_LEFT_SHOULDER_HOLSTER_);
 							F (g::parm4) = 5.0f;
 							QCPP_CALL (371194, 5, game::entry<qc::GremlinDoAmmoAndWeaponSteal>);
@@ -795,13 +796,13 @@ float GremlinAttemptWeaponSteal ()
 						}
 						else
 						{
-							F (86278) = F (l_best) == 10.0f;
+							F (86278) = F (l_best) == WID_ROCKET_LAUNCHER;
 							if (I (86278))
 							{
 								// GremlinDoAmmoAndWeaponSteal(victim, self, WID_ROCKET_LAUNCHER, AID_ROCKETS, 5);
 								I (g::parm0) = I (l_victim);
 								I (g::parm1) = I (g::self);
-								F (g::parm2) = 10.0f;
+								F (g::parm2) = WID_ROCKET_LAUNCHER;
 								I (g::parm3) = I (g::QVR_HS_LEFT_SHOULDER_HOLSTER_);
 								F (g::parm4) = 5.0f;
 								QCPP_CALL (371203, 5, game::entry<qc::GremlinDoAmmoAndWeaponSteal>);
@@ -809,13 +810,13 @@ float GremlinAttemptWeaponSteal ()
 							}
 							else
 							{
-								F (86278) = F (l_best) == 11.0f;
+								F (86278) = F (l_best) == WID_LIGHTNING;
 								if (I (86278))
 								{
 									// GremlinDoAmmoAndWeaponSteal(victim, self, WID_LIGHTNING, AID_CELLS, 40);
 									I (g::parm0) = I (l_victim);
 									I (g::parm1) = I (g::self);
-									F (g::parm2) = 11.0f;
+									F (g::parm2) = WID_LIGHTNING;
 									I (g::parm3) = I (g::QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 									F (g::parm4) = 40.0f;
 									QCPP_CALL (371212, 5, game::entry<qc::GremlinDoAmmoAndWeaponSteal>);
@@ -823,13 +824,13 @@ float GremlinAttemptWeaponSteal ()
 								}
 								else
 								{
-									F (86278) = F (l_best) == 12.0f;
+									F (86278) = F (l_best) == WID_LASER_CANNON;
 									if (I (86278))
 									{
 										// GremlinDoAmmoAndWeaponSteal(victim, self, WID_LASER_CANNON, AID_CELLS, 40);
 										I (g::parm0) = I (l_victim);
 										I (g::parm1) = I (g::self);
-										F (g::parm2) = 12.0f;
+										F (g::parm2) = WID_LASER_CANNON;
 										I (g::parm3) = I (g::QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 										F (g::parm4) = 40.0f;
 										QCPP_CALL (371221, 5, game::entry<qc::GremlinDoAmmoAndWeaponSteal>);
@@ -837,13 +838,13 @@ float GremlinAttemptWeaponSteal ()
 									}
 									else
 									{
-										F (86278) = F (l_best) == 9.0f;
+										F (86278) = F (l_best) == WID_PROXIMITY_GUN;
 										if (I (86278))
 										{
 											// GremlinDoAmmoAndWeaponSteal(victim, self, WID_PROXIMITY_GUN, AID_ROCKETS, 5);
 											I (g::parm0) = I (l_victim);
 											I (g::parm1) = I (g::self);
-											F (g::parm2) = 9.0f;
+											F (g::parm2) = WID_PROXIMITY_GUN;
 											I (g::parm3) = I (g::QVR_HS_LEFT_SHOULDER_HOLSTER_);
 											F (g::parm4) = 5.0f;
 											QCPP_CALL (371230, 5, game::entry<qc::GremlinDoAmmoAndWeaponSteal>);
@@ -1070,7 +1071,7 @@ void gremlin_run (float dist)
 	// movedist = dist;
 	G->movedist = dist;
 	// if(self.stoleweapon && self.weapon != WID_AXE)
-	if (E (G->self)->stoleweapon && (E (G->self)->weapon != 2.0f))
+	if (E (G->self)->stoleweapon && (E (G->self)->weapon != WID_AXE))
 	{
 		// self.frame = self.frame + $grun1.asc - $run1.asc;
 		game::self ().set (&qfields::frame, (E (G->self)->frame + 164.0f) - 29.0f);
@@ -1145,7 +1146,7 @@ void gremlin_run (float dist)
 		}
 		// if(self.stoleweapon && self.weapon != WID_AXE)
 	}
-	if (E (G->self)->stoleweapon && (E (G->self)->weapon != 2.0f))
+	if (E (G->self)->stoleweapon && (E (G->self)->weapon != WID_AXE))
 	{
 		// if(self.enemy.health < 0 && self.enemy.classname == "player")
 		if ((E (E (G->self)->enemy)->health < 0.0f) && QCPP_SEQ (E (E (G->self)->enemy)->classname, qstr::player))
@@ -1590,7 +1591,7 @@ void gremlin_pain (Ent self, Ent attacker, float)
 		qc::sound (self, qk::CHAN_VOICE, qstr::grem_pain3_wav, 1.0f, qk::ATTN_NORM);
 		// if(self.stoleweapon && self.weapon != WID_AXE)
 	}
-	if (self->stoleweapon && (self->weapon != 2.0f))
+	if (self->stoleweapon && (self->weapon != WID_AXE))
 	{
 		// gremlin_gunpain1();
 		game::playFrame (game::Fn (fnum::gremlin_gunpain1), self);
@@ -1681,7 +1682,7 @@ static void gremlin_flip8_act (Ent self)
 	if (self->vr_corpse != 2.0f && !self->vr_corpse_dying)
 	{
 		// self.solid = SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// };
 }
@@ -1826,7 +1827,7 @@ void Gremlin_MeleeAttack (Ent self)
 	if (self->stoleweapon == 1.0f)
 	{
 		// if(self.weapon != WID_AXE)
-		if (self->weapon != 2.0f)
+		if (self->weapon != WID_AXE)
 		{
 			// objerror("gremlin meleeing with stolen weapon");
 			bi::objerror (qstr::gremlin_meleeing_with_stolen_weapon);
@@ -1874,7 +1875,7 @@ float GremlinCheckNoAmmo (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::GremlinCheckNoAmmo);
 	// if(self.weapon == WID_AXE)
-	if (self->weapon == 2.0f)
+	if (self->weapon == WID_AXE)
 	{
 		// return TRUE;
 		return 1.0f;
@@ -2293,7 +2294,7 @@ void GremlinFireProximityGrenade (Ent self)
 	// missile.classname = "proximity_grenade";
 	Ent (missile).set (&qfields::classname, qstr::proximity_grenade);
 	// missile.takedamage = DAMAGE_NO;
-	Ent (missile).set (&qfields::takedamage, 0.0f);
+	Ent (missile).set (&qfields::takedamage, qk::DAMAGE_NO);
 	// missile.health = 5;
 	Ent (missile).set (&qfields::health, 5.0f);
 	// missile.state = 0;
@@ -2354,7 +2355,7 @@ float GremlinWeaponAttack ()
 	// self.show_hostile = time + 1; // wake monsters up
 	game::self ().set (&qfields::show_hostile, G->time + 1.0f);
 	// if(self.weapon == WID_SHOTGUN)
-	if (E (G->self)->weapon == 4.0f)
+	if (E (G->self)->weapon == WID_SHOTGUN)
 	{
 		// gremlin_shot1();
 		game::playFrame (game::Fn (fnum::gremlin_shot1));
@@ -2366,7 +2367,7 @@ float GremlinWeaponAttack ()
 		return 1.0f;
 	}
 	// else if(self.weapon == WID_SUPER_SHOTGUN)
-	if (E (G->self)->weapon == 5.0f)
+	if (E (G->self)->weapon == WID_SUPER_SHOTGUN)
 	{
 		// gremlin_shot1();
 		game::playFrame (game::Fn (fnum::gremlin_shot1));
@@ -2378,7 +2379,7 @@ float GremlinWeaponAttack ()
 		return 1.0f;
 	}
 	// else if(self.weapon == WID_NAILGUN)
-	if (E (G->self)->weapon == 6.0f)
+	if (E (G->self)->weapon == WID_NAILGUN)
 	{
 		// gremlin_nail3();
 		game::playFrame (game::Fn (fnum::gremlin_nail3));
@@ -2388,7 +2389,7 @@ float GremlinWeaponAttack ()
 		return 1.0f;
 	}
 	// else if(self.weapon == WID_SUPER_NAILGUN)
-	if (E (G->self)->weapon == 7.0f)
+	if (E (G->self)->weapon == WID_SUPER_NAILGUN)
 	{
 		// gremlin_nail3();
 		game::playFrame (game::Fn (fnum::gremlin_nail3));
@@ -2398,7 +2399,7 @@ float GremlinWeaponAttack ()
 		return 1.0f;
 	}
 	// else if(self.weapon == WID_GRENADE_LAUNCHER)
-	if (E (G->self)->weapon == 8.0f)
+	if (E (G->self)->weapon == WID_GRENADE_LAUNCHER)
 	{
 		// gremlin_rocket1();
 		game::playFrame (game::Fn (fnum::gremlin_rocket1));
@@ -2414,7 +2415,7 @@ float GremlinWeaponAttack ()
 		return 1.0f;
 	}
 	// else if(self.weapon == WID_ROCKET_LAUNCHER)
-	if (E (G->self)->weapon == 10.0f)
+	if (E (G->self)->weapon == WID_ROCKET_LAUNCHER)
 	{
 		// gremlin_rocket1();
 		game::playFrame (game::Fn (fnum::gremlin_rocket1));
@@ -2426,7 +2427,7 @@ float GremlinWeaponAttack ()
 		return 1.0f;
 	}
 	// else if(self.weapon == WID_LIGHTNING)
-	if (E (G->self)->weapon == 11.0f)
+	if (E (G->self)->weapon == WID_LIGHTNING)
 	{
 		// gremlin_light1();
 		game::playFrame (game::Fn (fnum::gremlin_light1));
@@ -2438,7 +2439,7 @@ float GremlinWeaponAttack ()
 		return 1.0f;
 	}
 	// else if(self.weapon == WID_LASER_CANNON)
-	if (E (G->self)->weapon == 12.0f)
+	if (E (G->self)->weapon == WID_LASER_CANNON)
 	{
 		// gremlin_laser3();
 		game::playFrame (game::Fn (fnum::gremlin_laser3));
@@ -2448,7 +2449,7 @@ float GremlinWeaponAttack ()
 		return 1.0f;
 	}
 	// else if(self.weapon == WID_PROXIMITY_GUN)
-	if (E (G->self)->weapon == 9.0f)
+	if (E (G->self)->weapon == WID_PROXIMITY_GUN)
 	{
 		// gremlin_rocket1();
 		game::playFrame (game::Fn (fnum::gremlin_rocket1));
@@ -2467,7 +2468,7 @@ void Gremlin_MissileAttack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::Gremlin_MissileAttack);
 	// if(self.stoleweapon && self.weapon != WID_AXE)
-	if (E (G->self)->stoleweapon && (E (G->self)->weapon != 2.0f))
+	if (E (G->self)->stoleweapon && (E (G->self)->weapon != WID_AXE))
 	{
 		// if(GremlinWeaponAttack())
 		if (qc::GremlinWeaponAttack () != 0.0f)
@@ -2613,7 +2614,7 @@ float GremlinCheckAttack (Ent self)
 	// if(self.vr_ai_gate <= 0 && (vlen(spot2 - spot1) <= 90) &&
 	// (self.stoleweapon == 0 || self.weapon == WID_AXE))
 	if ((self->vr_ai_gate <= 0.0f) && (qbi::vlen (spot2 - spot1) <= 90.0f) &&
-	    (self->stoleweapon == 0.0f || self->weapon == 2.0f))
+	    (self->stoleweapon == 0.0f || self->weapon == WID_AXE))
 	{
 		// self.attack_state = AS_MELEE;
 		self.set (&qfields::attack_state, qk::AS_MELEE);

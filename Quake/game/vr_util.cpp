@@ -12,6 +12,7 @@
 #include "gview/vr_util.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -519,7 +520,7 @@ void VRSetHandEmpty (Ent e, float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetHandEmpty);
 	// VRSetEntWeapon(e, xHand, WID_FIST);
-	qc::VRSetEntWeapon (e, xHand, 0.0f);
+	qc::VRSetEntWeapon (e, xHand, WID_FIST);
 	// VRSetEntWeaponFlags(e, xHand, 0);
 	qc::VRSetEntWeaponFlags (e, xHand, 0.0f);
 	// VRSetEntWeaponInst(e, xHand, world); // (its record: moved on first, else gone with it)

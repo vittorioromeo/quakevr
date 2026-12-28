@@ -11,6 +11,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_dazzledata.hpp"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -445,20 +446,20 @@ float VR_AGDZ_KindWid (float k)
 	// if(k == VR_AM_ENFORCER) { return WID_NAILGUN; }
 	if (k == qk::VR_AM_ENFORCER)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(k == VR_AM_DCROSSBOW) { return WID_ADCROSSBOW; }
 	if (k == qk::VR_AM_DCROSSBOW)
 	{
-		return 28.0f;
+		return WID_ADCROSSBOW;
 	}
 	// if(k == VR_AM_GRUNT) { return WID_SHOTGUN; }
 	if (k == qk::VR_AM_GRUNT)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// return WID_SWORD;
-	return 13.0f;
+	return WID_SWORD;
 }
 
 // vr_armedgrunt_dazzle_test.qc:140
@@ -495,7 +496,7 @@ void VR_AGDZ_Frame ()
 		// localcmd("tune vr_agrunt_dazzle_dual 0\n"); // (a tunable: set by `tune`)
 		bi::localcmd (qstr::tune_vr_agrunt_dazzle_dual_0);
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 120);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (4.0f, 120.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SHOTGUN, 120.0f);
 		// if(!VR_AGDZ_LampOn())
 		t0 = qc::VR_AGDZ_LampOn ();
 		if (!QI (t0))
@@ -745,7 +746,7 @@ void VR_AGDZ_Frame ()
 			// vr_agdz_box.solid = SOLID_BBOX;
 			G->vr_agdz_box.set (&qfields::solid, qk::SOLID_BBOX);
 			// vr_agdz_box.movetype = MOVETYPE_NONE;
-			G->vr_agdz_box.set (&qfields::movetype, 0.0f);
+			G->vr_agdz_box.set (&qfields::movetype, qk::MOVETYPE_NONE);
 			// setorigin(vr_agdz_box, flashlightbeam(p, 0) + flashlightbeam(p, 1) * 60);
 			v0 = bi::flashlightbeam (Ent (p), 0.0f);
 			v1 = bi::flashlightbeam (Ent (p), 1.0f) * 60.0f;
@@ -934,9 +935,9 @@ void VR_AGDZ_Frame ()
 			// cvar_set("vr_agrunt_test_kind", "0");
 			bi::cvar_set (qstr::vr_agrunt_test_kind, qstr::n0);
 			// vr_agt_weapon2 = WID_REVOLVER;
-			G->vr_agt_weapon2 = 31.0f;
+			G->vr_agt_weapon2 = WID_REVOLVER;
 			// vr_agt_grunt = VR_AGT_Spawn(WID_REVOLVER, 120);
-			G->vr_agt_grunt = qc::VR_AGT_Spawn (31.0f, 120.0f);
+			G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_REVOLVER, 120.0f);
 			// vr_agt_weapon2 = 0;
 			G->vr_agt_weapon2 = 0.0f;
 			// VR_AGDZ_Step(8);

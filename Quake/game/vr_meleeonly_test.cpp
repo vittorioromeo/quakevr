@@ -14,6 +14,7 @@
 #include "gview/vr_meleeonly_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -120,7 +121,7 @@ Ent VR_MOT_Make (Ent pl, float k)
 	if ((k == 0.0f) || (k == 4.0f) || (k == 5.0f))
 	{
 		// float wid = k == 0 ? WID_GRUNTGUN : (k == 4 ? WID_AXE : WID_SWORD);
-		wid = k == 0.0f ? 15.0f : (k == 4.0f ? 2.0f : 13.0f);
+		wid = k == 0.0f ? WID_GRUNTGUN : (k == 4.0f ? WID_AXE : WID_SWORD);
 		// float fl = k == 5 ? VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) : 0;
 		fl = k == 5.0f ? qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER) : 0.0f;
 		// return CreateThrownWeapon(pl, wid, fl, WeaponInst_New(WeaponIdToBaseClipSize(wid)), at, '0 0 0', '0 0 0', '0 0 0',
@@ -161,7 +162,7 @@ Ent VR_MOT_Make (Ent pl, float k)
 	if (k == 1.0f)
 	{
 		// VR_PickupTest_SpawnFunc(WID_SHOTGUN);
-		qc::VR_PickupTest_SpawnFunc (game::self (), 4.0f);
+		qc::VR_PickupTest_SpawnFunc (game::self (), WID_SHOTGUN);
 		// else
 		// w.classname = "item_shells";
 	}
@@ -197,7 +198,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	float h, bits, grabT, relT, oldHand, catching, carry, inHand, held, took, t4;
 	int oldOther, oself, w;
 	// float h = cVR_OffHand;
-	h = 0.0f;
+	h = qk::cVR_OffHand;
 	// entity oldOther = other;
 	oldOther = G->other.ofs ();
 	// entity oself = self;

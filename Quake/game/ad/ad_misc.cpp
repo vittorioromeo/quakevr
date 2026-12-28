@@ -357,7 +357,7 @@ void ad_misc_explobox_on (Ent self)
 	{
 		self.set (&qfields::solid, qk::SOLID_BBOX);
 		// self.movetype = ad_MOVETYPE_NONE;
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// setmodel (self, self.mdl);
 	}
 	bi::setmodel (self, self->mdl);
@@ -401,13 +401,13 @@ void ad_misc_explobox_off (Ent self)
 		self.set (&qfields::vr_rigid, 0.0f); // (no body: VR_Explobox_Setup makes it again when it comes back on)
 	}
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.modelindex = 0;   // Make sure no model
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";    // hide model
 	self.set (&qfields::model, qstr::empty);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.ad_th_die = ad_SUB_Null;
 	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
 	// self.think = ad_SUB_Null;
@@ -645,9 +645,9 @@ void ad_misc_lavaball_reset (Ent self)
 	// self.model = "";    // Hide model
 	self.set (&qfields::model, qstr::empty);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.velocity = self.avelocity = '0 0 0';
@@ -987,7 +987,7 @@ void ad_misc_gibfountain ()
 	}
 	else
 	{
-		self.set (&qfields::ad_gibtype, 0.0f);
+		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_BLOOD);
 		// self.pos1 = '0 0 0'; // Reset
 	}
 	self.set (&qfields::pos1, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -1230,7 +1230,7 @@ void ad_misc_bubble_split (Ent self)
 	// ad_bubble.movetype = ad_MOVETYPE_NOCLIP;
 	Ent (ad_bubble).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// ad_bubble.solid = ad_SOLID_NOT;
-	Ent (ad_bubble).set (&qfields::solid, 0.0f);
+	Ent (ad_bubble).set (&qfields::solid, qk::SOLID_NOT);
 	// ad_bubble.velocity = self.velocity;
 	Ent (ad_bubble).set (&qfields::velocity, self->velocity);
 	// ad_bubble.nextthink = time + 0.5;
@@ -1353,7 +1353,7 @@ void ad_misc_bubble_spawn (Ent self)
 	// ad_bubble.movetype = ad_MOVETYPE_NOCLIP;
 	Ent (ad_bubble).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// ad_bubble.solid = ad_SOLID_NOT;
-	Ent (ad_bubble).set (&qfields::solid, 0.0f);
+	Ent (ad_bubble).set (&qfields::solid, qk::SOLID_NOT);
 	// ad_bubble.velocity = '0 0 15';
 	Ent (ad_bubble).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 15.0f));
 	// ad_bubble.nextthink = time + 0.5;
@@ -1452,9 +1452,9 @@ void ad_misc_drip_reset (Ent self)
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.velocity = self.avelocity = '0 0 0';
@@ -1477,9 +1477,9 @@ void ad_misc_drip_touch (Ent self)
 	// self.touch = ad_SUB_Null;
 	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.cnt) self.origin = self.pos1;
 	if (self->cnt != 0.0f)
 	{
@@ -1696,9 +1696,9 @@ void ad_misc_drip ()
 	// self.ad_classgroup = ad_CG_MISCENT;
 	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_MISCENT);
 	// self.solid = ad_SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.height = pointcontents(self.origin);
@@ -1951,9 +1951,9 @@ void ad_misc_smoke (Ent self)
 	// self.ad_classgroup = ad_CG_MISCENT;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_MISCENT);
 	// self.solid = ad_SOLID_NOT;    // No world interaction
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (!self.ad_exactskin) self.ad_exactskin = 0; // Default = 0
 	if (!QI (self->ad_exactskin))
 	{
@@ -2277,9 +2277,9 @@ void ad_misc_spark ()
 	// self.ad_classgroup = ad_CG_MISCENT;
 	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_MISCENT);
 	// self.solid = ad_SOLID_NOT;    // No world interaction
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (!self.wait) self.wait = 2;  // -1 = spark once and turn off
 	if (!QI (E (G->self)->wait))
 	{
@@ -2640,7 +2640,7 @@ void ad_misc_marshlight_spawn (Ent self)
 	}
 	self->ad_movetarget.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// self.ad_movetarget.solid = ad_SOLID_NOT;
-	self->ad_movetarget.set (&qfields::solid, 0.0f);
+	self->ad_movetarget.set (&qfields::solid, qk::SOLID_NOT);
 	// if (self.lefty) {
 	if (self->lefty != 0.0f)
 	{
@@ -2818,9 +2818,9 @@ void ad_misc_marshlight ()
 	// self.ad_classgroup = ad_CG_MISCENT;
 	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_MISCENT);
 	// self.solid = ad_SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.ad_color_x = rint(self.ad_color_x);
@@ -2940,9 +2940,9 @@ void ad_misc_deadbody_on (Ent self)
 	// self.ad_estate = ad_ESTATE_ON;   // Show entity
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.solid = ad_SOLID_NOT;    // No world interaction
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setmodel(self,self.mdl);   // Show model
 	bi::setmodel (self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
@@ -2965,9 +2965,9 @@ void ad_misc_deadbody_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;  // Hide entity
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.solid = ad_SOLID_NOT;   // No world interaction
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setmodel(self,"");    // Show model
 	bi::setmodel (self, qstr::empty);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -2989,7 +2989,7 @@ void ad_misc_deadbody_setup ()
 	// self.oldorigin = self.origin;  // Store for later
 	game::self ().set (&qfields::oldorigin, E (G->self)->origin);
 	// self.takedamage = ad_DAMAGE_NO;  // No projectile interaction
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.deadflag = ad_DEAD_DEAD;   // Body is really dead!
 	game::self ().set (&qfields::deadflag, qk::DEAD_DEAD);
 	// self.health = self.max_health = -1;
@@ -3404,7 +3404,7 @@ void ad_misc_builtineffects_fire (Ent self)
 					// else if (self.lip == 2) sound (self.ad_movetarget, ad_CHAN_VOICE, "misc/r_tele3.wav", 1, ad_ATTN_NORM);
 					break;
 				case 2:
-					qc::sound (self->ad_movetarget, 2.0f, qstr::misc_r_tele3_wav, 1.0f, qk::ATTN_NORM);
+					qc::sound (self->ad_movetarget, qk::CHAN_VOICE, qstr::misc_r_tele3_wav, 1.0f, qk::ATTN_NORM);
 					// else if (self.lip == 3) sound (self.ad_movetarget, ad_CHAN_VOICE, "misc/r_tele4.wav", 1, ad_ATTN_NORM);
 					break;
 				case 3:
@@ -3629,7 +3629,7 @@ void ad_misc_corpse_on (Ent self)
 	// self.solid = ad_SOLID_BBOX;   // Interact with objects
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.movetype = ad_MOVETYPE_NONE;  // Pretend to be a func mover
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setmodel(self, self.mdl);   // Defined by corpse entity
 	bi::setmodel (self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
@@ -3646,7 +3646,7 @@ void ad_misc_corpse_on (Ent self)
 	// self.velocity = '0 0 0';   // Make sure stationary
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.deadflag = ad_DEAD_NO;   // used to stop death re-triggering
-	self.set (&qfields::deadflag, 0.0f);
+	self.set (&qfields::deadflag, qk::DEAD_NO);
 	// self.ad_th_pain = ad_misc_corpse_pain; // Reset pain timer
 	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_misc_corpse_pain));
 	// self.ad_th_die = ad_misc_corpse_die;  // Custom death
@@ -3669,9 +3669,9 @@ void ad_misc_corpse_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;  // Hide entity
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.solid = ad_SOLID_NOT;   // No world interaction
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setmodel(self,"");    // Hide model
 	bi::setmodel (self, qstr::empty);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);

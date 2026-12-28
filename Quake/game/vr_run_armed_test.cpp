@@ -14,6 +14,7 @@
 #include "gview/vr_run_armed_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -160,7 +161,7 @@ float VR_RAT_Owned (float code)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RAT_Owned);
 	// if(!VR_AG_Decode(code) || VR_IsADGun(code) || code == WID_SHOTGUN || code == WID_NAILPISTOL)
-	if ((!qc::VR_AG_Decode (code) || qc::VR_IsADGun (code)) || (code == 4.0f) || (code == 29.0f))
+	if ((!qc::VR_AG_Decode (code) || qc::VR_IsADGun (code)) || (code == WID_SHOTGUN) || (code == WID_NAILPISTOL))
 	{
 		// return TRUE;
 		return 1.0f;
@@ -262,7 +263,7 @@ void VR_RAT_Knights (float ww)
 		if (G->vr_agr_tier == 0.0f)
 		{
 			sword = sword + 1.0f;
-			if (G->vr_agr_code2 == 13.0f)
+			if (G->vr_agr_code2 == WID_SWORD)
 			{
 				dual = dual + 1.0f;
 			}
@@ -271,7 +272,7 @@ void VR_RAT_Knights (float ww)
 		if (G->vr_agr_tier == 1.0f)
 		{
 			xbow = xbow + 1.0f;
-			if ((G->vr_agr_code2 == 13.0f) && G->vr_agr_gunaxe)
+			if ((G->vr_agr_code2 == WID_SWORD) && G->vr_agr_gunaxe)
 			{
 				xsword = xsword + 1.0f;
 			}
@@ -304,7 +305,7 @@ void VR_RAT_Knights (float ww)
 	// float ws = max(0, cvar_hget(cvarh_vr_rangedknights_w_sword));
 	ws = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_sword));
 	// float wx = (VR_AG_Decode(WID_ADCROSSBOW) && AD_Rules()) ? max(0, cvar_hget(cvarh_vr_rangedknights_w_crossbow)) : 0;
-	t0 = qc::VR_AG_Decode (28.0f);
+	t0 = qc::VR_AG_Decode (WID_ADCROSSBOW);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::AD_Rules ();
@@ -798,8 +799,9 @@ float VR_Classic_Check (float, float, float)
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_Test_Check(VR_Reload_ModeOf(WID_SHOTGUN) == 0 && VR_Reload_ModeOf(WID_ROCKET_LAUNCHER) == 0 &&
 	// VR_Reload_ModeOf(WID_REVOLVER) == 0, "the shotgun, rocket launcher and revolver fire from the reserve");
-	qc::VR_Test_Check (float ((qc::VR_Reload_ModeOf (4.0f) == 0.0f) && (qc::VR_Reload_ModeOf (10.0f) == 0.0f) &&
-	                          (qc::VR_Reload_ModeOf (31.0f) == 0.0f)),
+	qc::VR_Test_Check (float ((qc::VR_Reload_ModeOf (WID_SHOTGUN) == 0.0f) &&
+	                          (qc::VR_Reload_ModeOf (WID_ROCKET_LAUNCHER) == 0.0f) &&
+	                          (qc::VR_Reload_ModeOf (WID_REVOLVER) == 0.0f)),
 	                   qstr::the_shotgun_rocket_launcher_and_revolver);
 	// entity pl = VR_Player();
 	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -1019,8 +1021,8 @@ float VR_Classic_DropCheck (float, float, float)
 	// self = pl;
 	G->self = game::Ent (pl);
 	// VRGiveEntWeapon(self, cVR_MainHand, WID_GRUNTGUN, 0, WeaponIdToBaseClipSize(WID_GRUNTGUN));
-	F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (15.0f);
-	qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, 15.0f, 0.0f, F (OFS_RETURN));
+	F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (WID_GRUNTGUN);
+	qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, WID_GRUNTGUN, 0.0f, F (OFS_RETURN));
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 	// float clip = VRGetEntWeaponClip(pl, cVR_MainHand);

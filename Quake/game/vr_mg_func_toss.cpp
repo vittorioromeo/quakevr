@@ -273,7 +273,7 @@ void MG_func_shatter_use (Ent self)
 	// self.use = SUB_Null;
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.velocity = self.movedir;

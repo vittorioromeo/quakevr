@@ -8,6 +8,7 @@
 #include "gview/vr_armedgrunt_extent_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -79,7 +80,7 @@ void VR_AGXT_Frame ()
 		// vr_agxt_keep = cvar_hget(cvarh_vr_gunmodelscale);
 		G->vr_agxt_keep = qbi::cvar_hget (G->cvarh_vr_gunmodelscale);
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 60);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (13.0f, 60.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SWORD, 60.0f);
 		// vr_agxt_until = time + 5;
 		G->vr_agxt_until = G->time + 5.0f;
 		// vr_agt_step = 1;

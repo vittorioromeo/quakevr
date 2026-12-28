@@ -20,6 +20,7 @@
 #include "vr_mpwpnhands.h"
 #include "../vr/tunables/vr_tunables_revolver.hpp"
 #include "../vr/vr_server.hpp"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -182,26 +183,26 @@ float VR_Revolver_CycleStep (float xWeapon, float xDir)
 	if (xDir > 0.0f)
 	{
 		// if(xWeapon == WID_SHOTGUN)  { return WID_REVOLVER; }
-		if (xWeapon == 4.0f)
+		if (xWeapon == WID_SHOTGUN)
 		{
-			return 31.0f;
+			return WID_REVOLVER;
 		}
 		// if(xWeapon == WID_REVOLVER) { return WID_SUPER_SHOTGUN; }
-		if (!(xWeapon == 31.0f))
+		if (!(xWeapon == WID_REVOLVER))
 		{
 			return qc::VR_NailPistol_CycleStep (xWeapon, xDir);
 		}
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// if(xWeapon == WID_SUPER_SHOTGUN) { return WID_REVOLVER; }
-	if (xWeapon == 5.0f)
+	if (xWeapon == WID_SUPER_SHOTGUN)
 	{
-		return 31.0f;
+		return WID_REVOLVER;
 	}
 	// if(xWeapon == WID_REVOLVER)      { return WID_SHOTGUN; }
-	if (xWeapon == 31.0f)
+	if (xWeapon == WID_REVOLVER)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// return VR_NailPistol_CycleStep(xWeapon, xDir);
 	return qc::VR_NailPistol_CycleStep (xWeapon, xDir);
@@ -816,7 +817,7 @@ void VR_Revolver_Fall (float xHand)
 		// self.show_hostile = time + 1;
 		game::self ().set (&qfields::show_hostile, G->time + 1.0f);
 		// VR_Stealth_Shot(self, WID_REVOLVER); // QVR: heard by its loudness (vr_stealth.qc)
-		qc::VR_Stealth_Shot (G->self, 31.0f);
+		qc::VR_Stealth_Shot (G->self, WID_REVOLVER);
 		// RuneApplyBlackNoise(self);
 		qc::RuneApplyBlackNoise (G->self);
 		// SuperDamageSound();
@@ -2265,7 +2266,7 @@ void VR_Revolver_HandFrame (float xHand)
 	// entity h = xHand == cVR_OffHand ? self.vr_rv_h2 : self.vr_rv_h;
 	h = xHand == qk::cVR_OffHand ? E (G->self)->vr_rv_h2.ofs () : E (G->self)->vr_rv_h.ofs ();
 	// entity r = w == WID_REVOLVER ? VRGetEntWeaponInst(self, xHand) : world;
-	if (w == 31.0f)
+	if (w == WID_REVOLVER)
 	{
 		t4 = qc::VRGetEntWeaponInst (G->self, xHand).bits ();
 		ternary_77504 = QI (t4);
@@ -2286,7 +2287,7 @@ void VR_Revolver_HandFrame (float xHand)
 		Ent (h).set (&qfields::rvh_inst, Ent (r));
 	}
 	// if(w != WID_REVOLVER || !r)
-	if ((w != 31.0f) || QCPP_ENOT (r))
+	if ((w != WID_REVOLVER) || QCPP_ENOT (r))
 	{
 		// if(h)
 		if (h)
@@ -2440,7 +2441,7 @@ void weapon_revolver (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_revolver);
 	// impl_weapon_item("progs/v_revolver.mdl", WID_REVOLVER);
-	qc::impl_weapon_item (self, qstr::progs_v_revolver_mdl, 31.0f);
+	qc::impl_weapon_item (self, qstr::progs_v_revolver_mdl, WID_REVOLVER);
 	// };
 }
 } // namespace qc

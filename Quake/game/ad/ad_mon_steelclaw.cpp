@@ -370,7 +370,7 @@ static void ad_steelc_leap1_act (Ent self)
 		// if (self.lefty < 1) sound (self, ad_CHAN_VOICE, "steelclaw/jumpattack1.wav", self.volume, ad_ATTN_NORM);
 		if (self->lefty < 1.0f)
 		{
-			qc::sound (self, qk::CHAN_VOICE, qstr::steelclaw_jumpattack1_wav, self->volume, 1.0f);
+			qc::sound (self, qk::CHAN_VOICE, qstr::steelclaw_jumpattack1_wav, self->volume, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, "steelclaw/jumpattack2.wav", self.volume, ad_ATTN_NORM);
 		}
 		else
@@ -569,13 +569,13 @@ void ad_monster_steelclaw ()
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TINY;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, 1.0f);
+		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_TINY);
 	}
 	// if (self.health < 1) self.health = 75;
 	if (self->health < 1.0f)

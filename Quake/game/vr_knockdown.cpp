@@ -567,7 +567,7 @@ void VR_Knockdown_EaseDummy (Ent self)
 	// self.think = vr_dummy_think;
 	self.set (&qfields::think, game::Fn (fnum::vr_dummy_think));
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.vr_dummy_painframe = 0;
 	self.set (&qfields::vr_dummy_painframe, 0.0f);
 	// if(cvar_hget(cvarh_vr_knockdown_debug))
@@ -729,7 +729,7 @@ void VR_Knockdown_Afoot (Ent self, game::Str xWhat)
 		// self.think = vr_dummy_think;
 		self.set (&qfields::think, game::Fn (fnum::vr_dummy_think));
 		// self.movetype = MOVETYPE_NONE;
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.vr_dummy_painframe = 0;
 		self.set (&qfields::vr_dummy_painframe, 0.0f);
 		// else if(VR_AD_Code(self))

@@ -323,7 +323,7 @@ void MG3_doorgroup_relay_use ()
 		}
 		up = t0 || t1;
 		// if((down && t.goal_state == STATE_TOP) || (up && t.goal_state == STATE_BOTTOM)) return;
-		t0 = down && (E (t)->goal_state == 0.0f);
+		t0 = down && (E (t)->goal_state == qk::STATE_TOP);
 		if (!QI (t0))
 		{
 			t1 = up && (E (t)->goal_state == qk::STATE_BOTTOM);

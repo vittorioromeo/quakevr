@@ -74,9 +74,9 @@ void MG_func_explode_detonate ()
 	// self.origin_z += 32;
 	QSETF (G->self, fld::origin_z, 150216, E (G->self)->origin.z + 32.0f);
 	// self.takedamage = DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// T_RadiusDamage(self, self, 160, world);
 	qc::T_RadiusDamage (G->self, G->self, 160.0f, G->world);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -100,7 +100,7 @@ void MG_func_explode_die (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_explode_die);
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.think = MG_func_explode_detonate;
 	self.set (&qfields::think, game::Fn (fnum::MG_func_explode_detonate));
 	// self.nextthink = self.ltime + 0.15;

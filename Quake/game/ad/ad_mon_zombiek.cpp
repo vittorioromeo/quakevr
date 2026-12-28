@@ -800,7 +800,7 @@ void ad_zombiek_wakeup ()
 		// self.think = self.ad_th_wakeup; // Same function
 		self.set (&qfields::think, self->ad_th_wakeup);
 		// self.solid = ad_SOLID_NOT;   // No world interaction yet
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.count = self.count + 1;
 		self.set (&qfields::count, self->count + 1.0f);
 		// if (self.count > ad_MONAI_ZOMBGRDBLOCK) {
@@ -850,7 +850,7 @@ void ad_zombiek_onground (Ent self, float ad_frameno)
 	// self.count = 0;     // Reset get up tries
 	self.set (&qfields::count, 0.0f);
 	// self.solid = ad_SOLID_NOT;   // No world interaction
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_bodyonflr = ad_MON_ONFLR;  // mark body for the chop
 	self.set (&qfields::ad_bodyonflr, game::Str (G->ad_MON_ONFLR));
 	// if (ad_frameno == ad_MONAI_ZOMBIEFLR) {
@@ -1188,9 +1188,9 @@ void ad_monster_zombiek ()
 		self.set (&qfields::skin, 1.0f);
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SHORT;
 	if (self->ad_bboxtype < 1.0f)
 	{

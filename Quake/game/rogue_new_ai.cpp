@@ -174,7 +174,7 @@ void AccelerateGib (Ent self, Str gibname, float)
 	// new.movetype = MOVETYPE_BOUNCE;
 	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// new.solid = SOLID_NOT;
-	Ent (new_).set (&qfields::solid, 0.0f);
+	Ent (new_).set (&qfields::solid, qk::SOLID_NOT);
 	// new.avelocity_x = random()*600;
 	QSETF (new_, fld::avelocity_x, 387125, qbi::random () * 600.0f);
 	// new.avelocity_y = random()*600;
@@ -235,7 +235,7 @@ Ent StartGib (Ent self, Str gibname)
 	// new.movetype = MOVETYPE_BOUNCE;
 	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// new.solid = SOLID_NOT;
-	Ent (new_).set (&qfields::solid, 0.0f);
+	Ent (new_).set (&qfields::solid, qk::SOLID_NOT);
 	// new.think = SUB_Remove;
 	Ent (new_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// new.ltime = time;

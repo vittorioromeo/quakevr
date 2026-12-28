@@ -195,11 +195,11 @@ void cu_teleport_enter_limbo (Ent cu_client, Ent cu_dst, float cu_tfog, float cu
 	// cu_client.cu_customflags |= cu_CFL_LIMBO;
 	cu_client.set (&qfields::cu_customflags, (float)((int)E (cu_client)->cu_customflags | (int)qk::cu_CFL_LIMBO));
 	// cu_client.takedamage = cu_DAMAGE_NO;
-	cu_client.set (&qfields::takedamage, 0.0f);
+	cu_client.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// cu_client.solid = cu_SOLID_NOT;
-	cu_client.set (&qfields::solid, 0.0f);
+	cu_client.set (&qfields::solid, qk::SOLID_NOT);
 	// cu_client.movetype = cu_MOVETYPE_NONE;
-	cu_client.set (&qfields::movetype, 0.0f);
+	cu_client.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// cu_client.goalentity = cu_dst;
 	cu_client.set (&qfields::goalentity, cu_dst);
 	// cu_client.dest = cu_Vector(cu_tfog, cu_nofwd, 0); // z is for the 'force' flag
@@ -631,7 +631,7 @@ void cu_spawn_tpush (Ent cu_spot, Ent cu_pusher)
 	// cu_p.classname = "telepush";
 	Ent (cu_p).set (&qfields::classname, qstr::telepush);
 	// cu_p.movetype = cu_MOVETYPE_NONE;
-	Ent (cu_p).set (&qfields::movetype, 0.0f);
+	Ent (cu_p).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// cu_p.solid = cu_SOLID_TRIGGER;
 	Ent (cu_p).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// setsize (cu_p, cu_pusher.mins - '1 1 1', cu_pusher.maxs + '1 1 1');
@@ -732,7 +732,7 @@ Ent cu_spawn_tdeath (glm::vec3 cu_org, Ent cu_death_owner)
 	// cu_death.classname = "teledeath";
 	Ent (cu_death).set (&qfields::classname, qstr::teledeath);
 	// cu_death.movetype = cu_MOVETYPE_NONE;
-	Ent (cu_death).set (&qfields::movetype, 0.0f);
+	Ent (cu_death).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// cu_death.solid = cu_SOLID_TRIGGER;
 	Ent (cu_death).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// setsize (cu_death, cu_death_owner.mins - '0.1 0.1 0.1', cu_death_owner.maxs + '0.1 0.1 0.1');

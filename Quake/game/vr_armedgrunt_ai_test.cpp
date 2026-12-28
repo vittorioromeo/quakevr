@@ -9,6 +9,7 @@
 #include "gview/vr_armedgrunt_ai_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -127,7 +128,7 @@ void VR_AGAIT_Setup (float c)
 	// vr_agait_native = 0;
 	G->vr_agait_native = 0.0f;
 	// vr_agait_wid = WID_SHOTGUN;
-	G->vr_agait_wid = 4.0f;
+	G->vr_agait_wid = WID_SHOTGUN;
 	// if(c <= 6)
 	if (c <= 6.0f)
 	{
@@ -208,14 +209,14 @@ void VR_AGAIT_Setup (float c)
 		if (c == 11.0f)
 		{
 			G->vr_agait_name = qstr::accuracy_1_its_own_gun;
-			G->vr_agait_wid = 15.0f;
+			G->vr_agait_wid = WID_GRUNTGUN;
 			G->vr_agait_native = 1.0f;
 		}
 		// if(c == 12) { vr_agait_name = "accuracy 0.5, its own gun"; vr_agait_wid = WID_GRUNTGUN; vr_agait_native = 1; acc = 0.5; }
 		if (c == 12.0f)
 		{
 			G->vr_agait_name = qstr::accuracy_0_5_its_own_gun;
-			G->vr_agait_wid = 15.0f;
+			G->vr_agait_wid = WID_GRUNTGUN;
 			G->vr_agait_native = 1.0f;
 			acc = 0.5f;
 		}
@@ -255,7 +256,7 @@ void VR_AGAIT_Setup (float c)
 		// vr_agait_kind = VR_AGAIT_BACK;
 		G->vr_agait_kind = qk::VR_AGAIT_BACK;
 		// vr_agait_wid = WID_NAILGUN;
-		G->vr_agait_wid = 6.0f;
+		G->vr_agait_wid = WID_NAILGUN;
 		// if(c == 17) { vr_agait_name = "retreat 1"; }
 		if (c == 17.0f)
 		{
@@ -508,7 +509,7 @@ void VR_AGAIT_Begin ()
 	if ((G->vr_agait_kind == qk::VR_AGAIT_SEEK) && QCPP_ENOT (G->vr_agait_lying))
 	{
 		// entity src = VR_AGT_Spawn(WID_SHOTGUN, 300);
-		src = qc::VR_AGT_Spawn (4.0f, 300.0f).ofs ();
+		src = qc::VR_AGT_Spawn (WID_SHOTGUN, 300.0f).ofs ();
 		// vr_agait_lying = VR_AG_DropHeld(src, '0 0 0');
 		G->vr_agait_lying = qc::VR_AG_DropHeld (Ent (src), glm::vec3 (0.0f, 0.0f, 0.0f));
 		// VR_AGT_Remove(src);
@@ -887,7 +888,7 @@ void VR_AGLT_Frame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 120);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (4.0f, 120.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SHOTGUN, 120.0f);
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// p.flags = p.flags | FL_NOTARGET;

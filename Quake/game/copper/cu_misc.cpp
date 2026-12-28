@@ -278,7 +278,7 @@ void cu_misc_model (Ent self)
 	// setsize(self, '-16 -16 -16', '16 16 16');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 16.0f));
 	// self.solid = cu_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if (self.avelocity != cu_VEC_ORIGIN)
 	if (qvne (self->avelocity, qk::VEC_ORIGIN))
 	{
@@ -1363,9 +1363,9 @@ void cu_viewthing (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_viewthing);
 	// self.movetype = cu_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = cu_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// precache_model ("progs/player.mdl");
 	bi::precache_model (qstr::progs_player_mdl);
 	// setmodel (self, "progs/player.mdl");

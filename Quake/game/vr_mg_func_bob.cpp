@@ -192,9 +192,9 @@ void func_bob (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::FUNC_BOB_NONSOLID) != 0.0f)
 	{
 		// self.movetype = MOVETYPE_NONE;
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.solid = SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// else
 		// self.movetype = MOVETYPE_PUSH;
 	}

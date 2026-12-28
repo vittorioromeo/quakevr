@@ -11,6 +11,7 @@
 #include "gview/vr_projinherit_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -127,10 +128,10 @@ void VR_PIT_Arm (Ent self, Ent p)
 	p.set (&qfields::ammo_nails, 100.0f);
 	p.set (&qfields::ammo_shells, 100.0f);
 	// if(VRGetWeapon(cVR_MainHand) != WID_NAILGUN)
-	if ((self->weapon + (self->weapon2 * 0.0f)) != 6.0f)
+	if ((self->weapon + (self->weapon2 * 0.0f)) != WID_NAILGUN)
 	{
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_NAILGUN, 0, 0);
-		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 6.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_NAILGUN, 0.0f, 0.0f);
 	}
 	// VRSetWeaponClip(cVR_MainHand, 10);
 	qc::VRSetWeaponClip (self, qk::cVR_MainHand, 10.0f);

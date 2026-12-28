@@ -12,6 +12,7 @@
 #include "gview/vr_flatembedwalk_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -494,7 +495,7 @@ void VR_FW_Frame ()
 		return;
 	}
 	// else if(vr_et_s == 1 && t > 0.4 && VRGetEntWeapon(p, cVR_MainHand) != WID_FIST && (vr_et_case == 0 || vr_et_m.takedamage))
-	if ((G->vr_et_s == 1.0f) && (t > 0.400000006f) && ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) != 0.0f) &&
+	if ((G->vr_et_s == 1.0f) && (t > 0.400000006f) && ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) != WID_FIST) &&
 	    ((G->vr_et_case == 0.0f) || E (G->vr_et_m)->takedamage))
 	{
 		// dprint(sprintf("flatembedwalk: case %s\n", vr_fw_name));

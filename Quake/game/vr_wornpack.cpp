@@ -16,6 +16,7 @@
 #include "decls/combat.h"
 #include "vr_armedkinds.h"
 #include "vr_dmgflags.h"
+#include "vr/vr_agpose_shared.h"
 
 namespace
 {
@@ -737,7 +738,7 @@ void VR_WP_Dead (Ent pk)
 	// pk.model_offset = '0 0 0'; // (drawn where it sits on the back: not a lying item's offset)
 	pk.set (&qfields::model_offset, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// pk.movetype = MOVETYPE_NONE; // (placed on its back each frame, not falling: VR_WP_Think)
-	pk.set (&qfields::movetype, 0.0f);
+	pk.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// pk.vr_rigid = 0;
 	pk.set (&qfields::vr_rigid, 0.0f);
 	// pk.velocity = '0 0 0';
@@ -811,7 +812,7 @@ void VR_AG_RemoveWith (Ent e)
 		if (QF (t0) && t1)
 		{
 			// if(w.weapon == WID_CHAINSAW)
-			if (E (w)->weapon == 14.0f)
+			if (E (w)->weapon == WID_CHAINSAW)
 			{
 				// sound(w, CHAN_WEAPON, "misc/null.wav", 1, ATTN_NORM); // (its engine's loop)
 				qc::sound (Ent (w), qk::CHAN_WEAPON, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
@@ -1025,7 +1026,7 @@ float VR_WP_Ranged (float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WP_Ranged);
 	// return wid > 0 && VR_AG_Class(wid) != VR_AG_CLASS_FISTS && VR_AG_Class(wid) != VR_AG_CLASS_MELEE;
-	return (wid > 0.0f) && (qc::VR_AG_Class (wid) != 0.0f) && (qc::VR_AG_Class (wid) != 1.0f);
+	return (wid > 0.0f) && (qc::VR_AG_Class (wid) != VR_AG_CLASS_FISTS) && (qc::VR_AG_Class (wid) != VR_AG_CLASS_MELEE);
 }
 
 // vr_wornpack.qc:527
@@ -1110,9 +1111,9 @@ void VR_WP_Spawn (Ent e)
 	// VR_WP_Size(pk);
 	qc::VR_WP_Size (Ent (pk));
 	// pk.solid = SOLID_NOT; // (no hand takes it from the living, no force grab finds it)
-	Ent (pk).set (&qfields::solid, 0.0f);
+	Ent (pk).set (&qfields::solid, qk::SOLID_NOT);
 	// pk.movetype = MOVETYPE_NONE;
-	Ent (pk).set (&qfields::movetype, 0.0f);
+	Ent (pk).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// pk.vr_wp_wearer = e;
 	Ent (pk).set (&qfields::vr_wp_wearer, e);
 	// pk.vr_wp_state = VR_WP_WORN;

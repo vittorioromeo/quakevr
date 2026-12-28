@@ -82,7 +82,7 @@ void dn_and_wait_hit_top (Ent self)
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// };
 }
 
@@ -184,7 +184,7 @@ void toggle_hit_top (Ent self)
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// };
 }
 
@@ -423,7 +423,7 @@ void plat2_spawn_inside_trigger (Ent self)
 	// trigger.touch = plat2_center_touch;
 	Ent (trigger).set (&qfields::touch, game::Fn (fnum::plat2_center_touch));
 	// trigger.movetype = MOVETYPE_NONE;
-	Ent (trigger).set (&qfields::movetype, 0.0f);
+	Ent (trigger).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// trigger.solid = SOLID_TRIGGER;
 	Ent (trigger).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// trigger.enemy = self;
@@ -469,7 +469,7 @@ void plat2_hit_top (Ent self)
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// self.plat2LastMove = time;
 	self.set (&qfields::plat2LastMove, G->time);
 	// if(self.plat2Called == 1)
@@ -899,7 +899,7 @@ void func_new_plat (Ent self)
 		}
 		else
 		{
-			self.set (&qfields::state, 0.0f);
+			self.set (&qfields::state, qk::STATE_TOP);
 			// if(!self.health)
 		}
 		if (QI (self->health))
@@ -929,7 +929,7 @@ void func_new_plat (Ent self)
 			return;
 		}
 		// self.state = STATE_TOP;
-		self.set (&qfields::state, 0.0f);
+		self.set (&qfields::state, qk::STATE_TOP);
 		// };
 		return;
 	}
@@ -1010,7 +1010,7 @@ void func_new_plat (Ent self)
 		{
 			self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::START_AT_TOP));
 			// self.state = STATE_TOP;
-			self.set (&qfields::state, 0.0f);
+			self.set (&qfields::state, qk::STATE_TOP);
 			// if(self.targetname != NULLSTR)
 		}
 		if (QI (QCPP_SNE (self->targetname, I (616))))

@@ -151,7 +151,7 @@ void door_hit_top ()
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// if(!VR_OtherFlags() && (self.spawnflags & DOOR_TRIGGER_ON_END))
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::DOOR_TRIGGER_ON_END))
 	{
@@ -412,7 +412,7 @@ void door_killed ()
 	// self.health = self.max_health;
 	game::self ().set (&qfields::health, E (G->self)->max_health);
 	// self.takedamage = DAMAGE_NO;    // wil be reset upon return
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// door_use();
 	qc::door_use ();
 	// self = oself;
@@ -554,7 +554,7 @@ Ent spawn_field (Ent self, glm::vec3 fmins, glm::vec3 fmaxs)
 	// trigger = spawn();
 	trigger = bi::spawn ().ofs ();
 	// trigger.movetype = MOVETYPE_NONE;
-	Ent (trigger).set (&qfields::movetype, 0.0f);
+	Ent (trigger).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// trigger.solid = SOLID_TRIGGER;
 	Ent (trigger).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// trigger.owner = self; //Always the master door...
@@ -1078,7 +1078,7 @@ void fd_secret_use ()
 		// self.th_pain = SUB_NullPain;
 		self.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 		// self.takedamage = DAMAGE_NO;
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	}
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));

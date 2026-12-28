@@ -10,6 +10,7 @@
 #include "gview/vr_toolgun.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -276,7 +277,7 @@ void VR_Toolgun_SpawnInHolster (Ent self)
 		return;
 	}
 	// if(self.weapon == WID_TOOLGUN || self.weapon2 == WID_TOOLGUN)
-	if ((self->weapon == 19.0f) || (self->weapon2 == 19.0f))
+	if ((self->weapon == WID_TOOLGUN) || (self->weapon2 == WID_TOOLGUN))
 	{
 		// return;
 		return;
@@ -305,13 +306,13 @@ void VR_Toolgun_SpawnInHolster (Ent self)
 		// float w = getHolsterWeapon(hs);
 		w = qc::getHolsterWeapon (self, hs);
 		// if(w == WID_TOOLGUN)
-		if (w == 19.0f)
+		if (w == WID_TOOLGUN)
 		{
 			// return; // (carried already)
 			return;
 		}
 		// if(w == WID_FIST && empty < 0)
-		if ((w == 0.0f) && (empty < 0.0f))
+		if ((w == WID_FIST) && (empty < 0.0f))
 		{
 			// empty = hs;
 			empty = hs;
@@ -328,7 +329,7 @@ void VR_Toolgun_SpawnInHolster (Ent self)
 		return;
 	}
 	// setHolsterWeapon(empty, WID_TOOLGUN);
-	qc::setHolsterWeapon (self, empty, 19.0f);
+	qc::setHolsterWeapon (self, empty, WID_TOOLGUN);
 	// setHolsterWeaponModel(empty, WeaponIdToModel(WID_TOOLGUN, 0));
 	qc::setHolsterWeaponModel (self, empty, game::Str (QI (qc::WeaponIdToModel (19.0f, 0.0f).bits ())));
 	// setHolsterWeaponFlags(empty, 0);

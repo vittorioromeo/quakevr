@@ -12,6 +12,7 @@
 #include "gview/vr_armedgrunt_twohand_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -114,7 +115,7 @@ void VR_AG2_Fresh ()
 	// VR_AGPT_EmptyHand(p);
 	qc::VR_AGPT_EmptyHand (Ent (p));
 	// p.weapon2 = WID_FIST;
-	Ent (p).set (&qfields::weapon2, 0.0f);
+	Ent (p).set (&qfields::weapon2, WID_FIST);
 	// VR_AG2_Pull(0, 0);
 	qc::VR_AG2_Pull (0.0f, 0.0f);
 	// cvar_set("vr_mock_hand_lift", "0");
@@ -173,7 +174,7 @@ float VR_AG2_OffStrike (Ent g_, Ent p, float sp)
 		// self = was;
 	}
 	// b.mh_thing = VR_MTHING_FIST;
-	Ent (b).set (&qfields::mh_thing, 0.0f);
+	Ent (b).set (&qfields::mh_thing, qk::VR_MTHING_FIST);
 	// b.mh_time = time;
 	Ent (b).set (&qfields::mh_time, G->time);
 	// b.mh_fast = sp;
@@ -423,7 +424,7 @@ void VR_AG2_Frame ()
 			             F (OFS_RETURN),
 			             E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : qstr::nothing.id ());
 			t1 = F (OFS_RETURN);
-			t0 = (!slow) && hard && (E (p)->weapon == 4.0f);
+			t0 = (!slow) && hard && (E (p)->weapon == WID_SHOTGUN);
 			if (QI (t0))
 			{
 				t2 = QCPP_ENOT (E (g_)->vr_ag_prop);
@@ -555,7 +556,8 @@ void VR_AG2_Frame ()
 		// float got = ph == 1 ? p.weapon2 : p.weapon;
 		got = ph == 1.0f ? E (p)->weapon2 : E (p)->weapon;
 		// float won = g.vr_ag_tug_wins >= 1 && got == (ph == 6 ? WID_SWORD : WID_SHOTGUN) && !g.vr_ag_prop;
-		won = (E (g_)->vr_ag_tug_wins >= 1.0f) && (got == (ph == 6.0f ? 13.0f : 4.0f)) && QCPP_ENOT (E (g_)->vr_ag_prop);
+		won = (E (g_)->vr_ag_tug_wins >= 1.0f) && (got == (ph == 6.0f ? WID_SWORD : WID_SHOTGUN)) &&
+		      QCPP_ENOT (E (g_)->vr_ag_prop);
 		// if(ph >= 5)
 		if (ph >= 5.0f)
 		{

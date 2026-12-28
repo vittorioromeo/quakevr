@@ -19,6 +19,7 @@
 #include "gview/vr_ad_enemyguns_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -352,7 +353,7 @@ void VR_ADGun_TestPlace (Ent p, float xDist)
 		// t.solid = SOLID_SLIDEBOX;
 		Ent (t).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// t.movetype = MOVETYPE_NONE;
-		Ent (t).set (&qfields::movetype, 0.0f);
+		Ent (t).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// t.takedamage = DAMAGE_AIM;
 		Ent (t).set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// t.th_pain = VR_ADGun_TestTargetPain;
@@ -397,7 +398,7 @@ void VR_ADGun_TestThink ()
 	// entity p = self.owner;
 	p = E (G->self)->owner.ofs ();
 	// float wid = WID_ADROCKET + vr_adgun_test_index;
-	wid = 20.0f + G->vr_adgun_test_index;
+	wid = WID_ADROCKET + G->vr_adgun_test_index;
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// if(vr_adgun_test_step == 0)
@@ -419,12 +420,13 @@ void VR_ADGun_TestThink ()
 		// vr_adgun_test_clip = VRGetEntWeaponClip(p, cVR_MainHand);
 		G->vr_adgun_test_clip = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_MainHand);
 		// VR_ADGun_TestPlace(p, (wid == WID_ADPYRO || wid == WID_ADFUMIGATOR) ? 90 : 160);
-		qc::VR_ADGun_TestPlace (Ent (p), (wid == 26.0f) || float (wid == 27.0f) ? 90.0f : 160.0f);
+		qc::VR_ADGun_TestPlace (Ent (p), (wid == WID_ADPYRO) || float (wid == WID_ADFUMIGATOR) ? 90.0f : 160.0f);
 		// vr_adgun_hits = 0;
 		G->vr_adgun_hits = 0.0f;
 	}
 	// if(vr_adgun_test_step <= 5 && (vr_adgun_test_step == 0 || wid == WID_ADPYRO || wid == WID_ADFUMIGATOR))
-	if ((G->vr_adgun_test_step <= 5.0f) && ((G->vr_adgun_test_step == 0.0f) || (wid == 26.0f) || (wid == 27.0f)))
+	if ((G->vr_adgun_test_step <= 5.0f) &&
+	    ((G->vr_adgun_test_step == 0.0f) || (wid == WID_ADPYRO) || (wid == WID_ADFUMIGATOR)))
 	{
 		// self = p;
 		G->self = Ent (p);
@@ -476,7 +478,7 @@ void VR_ADGun_TestThink ()
 	// vr_adgun_test_index = vr_adgun_test_index + 1;
 	G->vr_adgun_test_index = G->vr_adgun_test_index + 1.0f;
 	// if(WID_ADROCKET + vr_adgun_test_index == WID_ADELIMINATOR)
-	if ((20.0f + G->vr_adgun_test_index) == 24.0f)
+	if ((WID_ADROCKET + G->vr_adgun_test_index) == WID_ADELIMINATOR)
 	{
 		// vr_adgun_test_index = vr_adgun_test_index + 1; // (gone: the centurion's)
 		G->vr_adgun_test_index = G->vr_adgun_test_index + 1.0f;
@@ -567,7 +569,7 @@ void VR_ADGun_FxTestThink ()
 	// float ph = vr_adgun_t73_phase;
 	ph = G->vr_adgun_t73_phase;
 	// float wid = ph == 0 ? WID_ADPYRO : WID_ADFUMIGATOR;
-	wid = ph == 0.0f ? 26.0f : 27.0f;
+	wid = ph == 0.0f ? WID_ADPYRO : WID_ADFUMIGATOR;
 	// if(m == world || m.health <= 0)
 	t0 = m == G->world.ofs ();
 	if (!QI (t0))
@@ -820,7 +822,9 @@ void VR_ADGun_ShotsTestThink ()
 		// self = p;
 		G->self = Ent (p);
 		// float wid = (ph == 0 || ph == 4) ? WID_ADGRENADE : (ph == 1 ? WID_GRENADE_LAUNCHER : (ph == 2 ? WID_ADROCKET : WID_ADPLASMA));
-		wid = (ph == 0.0f) || (ph == 4.0f) ? 21.0f : (ph == 1.0f ? 8.0f : (ph == 2.0f ? 20.0f : 22.0f));
+		wid = (ph == 0.0f) || (ph == 4.0f)
+		          ? WID_ADGRENADE
+		          : (ph == 1.0f ? WID_GRENADE_LAUNCHER : (ph == 2.0f ? WID_ADROCKET : WID_ADPLASMA));
 		// if(VR_IsADGun(wid)) { VR_ADGun_Ensure(wid); }
 		if (qc::VR_IsADGun (wid) != 0.0f)
 		{
@@ -844,7 +848,7 @@ void VR_ADGun_ShotsTestThink ()
 		// if(ph == 1) { W_FireGrenade(cVR_MainHand); }
 		if (ph == 1.0f)
 		{
-			qc::W_FireGrenade (1.0f);
+			qc::W_FireGrenade (qk::cVR_MainHand);
 			// else if(ph == 4)
 		}
 		else if (ph == 4.0f)
@@ -1258,7 +1262,7 @@ void VR_ADXbow_Think ()
 			if (!t)
 				break;
 			// if(t.weapon == WID_ADCROSSBOW)
-			if (E (t)->weapon == 28.0f)
+			if (E (t)->weapon == WID_ADCROSSBOW)
 			{
 				// w = t;
 				w = t;
@@ -1281,7 +1285,7 @@ void VR_ADXbow_Think ()
 		if (QI (t0))
 		{
 			t2 = E (E (w)->weaponinst)->wi_clip;
-			t2 = t2 == qc::VR_ADGun_ClipSize (28.0f);
+			t2 = t2 == qc::VR_ADGun_ClipSize (WID_ADCROSSBOW);
 		}
 		qc::VR_ADXbow_Report (Str (QI (t1)), float (t0 && t2));
 		// if(!w)
@@ -1343,7 +1347,7 @@ void VR_ADXbow_Think ()
 		// self = was;
 		G->self = Ent (was);
 		// float bspeed = (bolt != before && bolt.vr_adgun_wid == WID_ADCROSSBOW) ? vlen(bolt.velocity) : 0;
-		bspeed = (bolt != before) && (E (bolt)->vr_adgun_wid == 28.0f) ? qbi::vlen (E (bolt)->velocity) : 0.0f;
+		bspeed = (bolt != before) && (E (bolt)->vr_adgun_wid == WID_ADCROSSBOW) ? qbi::vlen (E (bolt)->velocity) : 0.0f;
 		// float bwant = cvar_hget(cvarh_vr_adgun_crossbow_speed);
 		bwant = qbi::cvar_hget (G->cvarh_vr_adgun_crossbow_speed);
 		// "shot %.4f", bspeed, bwant, VR_ADKnightBoltSpeed(), (bspeed > 0) ? (normalize(bolt.velocity) * fwd) : 0),
@@ -1421,7 +1425,7 @@ void VR_ADXbow_Think ()
 		// self = p;
 		G->self = Ent (p);
 		// setHolsterWeapon(QVR_HS_LEFT_HIP_HOLSTER, WID_FIST);
-		qc::setHolsterWeapon (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, 0.0f);
+		qc::setHolsterWeapon (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, WID_FIST);
 		// setHolsterWeaponModel(QVR_HS_LEFT_HIP_HOLSTER, WeaponIdToModel(WID_FIST, 0));
 		t91 = qc::WeaponIdToModel (0.0f, 0.0f).id ();
 		qc::setHolsterWeaponModel (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, Str (t91));
@@ -1430,7 +1434,7 @@ void VR_ADXbow_Think ()
 		// VRSetEntHolsterWeaponInst(p, QVR_HS_LEFT_HIP_HOLSTER, world);
 		qc::VRSetEntHolsterWeaponInst (Ent (p), qk::QVR_HS_LEFT_HIP_HOLSTER, G->world);
 		// float freeHip = (getHolsterWeapon(QVR_HS_LEFT_HIP_HOLSTER) == WID_FIST);
-		freeHip = qc::getHolsterWeapon (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER) == 0.0f;
+		freeHip = qc::getHolsterWeapon (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER) == WID_FIST;
 		// if(freeHip)
 		if (freeHip != 0.0f)
 		{
@@ -1689,7 +1693,7 @@ void VR_ADFred_Think ()
 		if (!t)
 			break;
 		// if(t.weapon == WID_SUPER_NAILGUN)
-		if (E (t)->weapon == 7.0f)
+		if (E (t)->weapon == WID_SUPER_NAILGUN)
 		{
 			// w = t;
 			w = t;
@@ -1714,7 +1718,7 @@ void VR_ADFred_Think ()
 	if (QI (t0))
 	{
 		t2 = E (E (w)->weaponinst)->wi_clip;
-		t2 = t2 == qc::WeaponIdToBaseClipSize (7.0f);
+		t2 = t2 == qc::WeaponIdToBaseClipSize (WID_SUPER_NAILGUN);
 	}
 	qc::VR_ADFred_Report (Str (QI (t1)), float (t0 && t2));
 	// if(w)
@@ -1888,7 +1892,7 @@ void AD_FuelTankTest (float request, Ent p)
 	if ((request == 151.0f) || (request == 152.0f))
 	{
 		// float gw = request == 151 ? WID_ADPYRO : WID_ADFUMIGATOR;
-		gw = request == 151.0f ? 26.0f : 27.0f;
+		gw = request == 151.0f ? WID_ADPYRO : WID_ADFUMIGATOR;
 		// float hand = request == 151 ? cVR_MainHand : cVR_OffHand;
 		hand = request == 151.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 		// self = p;
@@ -1970,25 +1974,27 @@ void AD_FuelTankTest (float request, Ent p)
 	if (request == 156.0f)
 	{
 		// VR_ADGun_Ensure(WID_ADFUMIGATOR);
-		qc::VR_ADGun_Ensure (27.0f);
+		qc::VR_ADGun_Ensure (WID_ADFUMIGATOR);
 		// VR_ADGun_Ensure(WID_ADPYRO);
-		qc::VR_ADGun_Ensure (26.0f);
+		qc::VR_ADGun_Ensure (WID_ADPYRO);
 		// p.holsterweapon0 = WID_ADFUMIGATOR;
-		p.set (&qfields::holsterweapon0, 27.0f);
+		p.set (&qfields::holsterweapon0, WID_ADFUMIGATOR);
 		// p.holsterweaponflags0 = 0;
 		p.set (&qfields::holsterweaponflags0, 0.0f);
 		// p.holsterweaponinst0 = WeaponInst_Carried(WID_ADFUMIGATOR, WeaponIdToBaseClipSize(WID_ADFUMIGATOR), 0);
-		p.set (&qfields::holsterweaponinst0, qc::WeaponInst_Carried (27.0f, qc::WeaponIdToBaseClipSize (27.0f), 0.0f));
+		p.set (&qfields::holsterweaponinst0,
+		       qc::WeaponInst_Carried (WID_ADFUMIGATOR, qc::WeaponIdToBaseClipSize (WID_ADFUMIGATOR), 0.0f));
 		// p.holsterweaponmodel0 = WeaponIdToModel(WID_ADFUMIGATOR, 0);
-		p.set (&qfields::holsterweaponmodel0, qc::WeaponIdToModel (27.0f, 0.0f));
+		p.set (&qfields::holsterweaponmodel0, qc::WeaponIdToModel (WID_ADFUMIGATOR, 0.0f));
 		// p.holsterweapon2 = WID_ADPYRO;
-		p.set (&qfields::holsterweapon2, 26.0f);
+		p.set (&qfields::holsterweapon2, WID_ADPYRO);
 		// p.holsterweaponflags2 = 0;
 		p.set (&qfields::holsterweaponflags2, 0.0f);
 		// p.holsterweaponinst2 = WeaponInst_Carried(WID_ADPYRO, WeaponIdToBaseClipSize(WID_ADPYRO), 0);
-		p.set (&qfields::holsterweaponinst2, qc::WeaponInst_Carried (26.0f, qc::WeaponIdToBaseClipSize (26.0f), 0.0f));
+		p.set (&qfields::holsterweaponinst2,
+		       qc::WeaponInst_Carried (WID_ADPYRO, qc::WeaponIdToBaseClipSize (WID_ADPYRO), 0.0f));
 		// p.holsterweaponmodel2 = WeaponIdToModel(WID_ADPYRO, 0);
-		p.set (&qfields::holsterweaponmodel2, qc::WeaponIdToModel (26.0f, 0.0f));
+		p.set (&qfields::holsterweaponmodel2, qc::WeaponIdToModel (WID_ADPYRO, 0.0f));
 		// bprint("fueltank: the sprayer in holster 0, the flamethrower in holster 2\n");
 		bi::bprint (qstr::fueltank_the_sprayer_in_holster_0);
 		// return;
@@ -2087,11 +2093,11 @@ void AD_FuelTankTest (float request, Ent p)
 		// self = p;
 		G->self = p;
 		// VR_ADGun_Ensure(WID_ADPYRO);
-		qc::VR_ADGun_Ensure (26.0f);
+		qc::VR_ADGun_Ensure (WID_ADPYRO);
 		// VR_WeaponUtil_EntAddWeapon(self, WID_ADPYRO);
-		qc::VR_WeaponUtil_EntAddWeapon (G->self, 26.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (G->self, WID_ADPYRO);
 		// VRGiveEntWeapon(self, cVR_MainHand, WID_ADPYRO, QVR_WPNFLAG_TANK_BURST, 0);
-		qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, 26.0f, qk::QVR_WPNFLAG_TANK_BURST, 0.0f);
+		qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, WID_ADPYRO, qk::QVR_WPNFLAG_TANK_BURST, 0.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 		// self = was;
@@ -2433,7 +2439,8 @@ void AD_TankFieldTest (float request, Ent p)
 	if (request == 178.0f)
 	{
 		// entity w = VR_FuelTank_TestWearer(p, cvar_hget(cvarh_temp1) == 1 ? WID_ADFUMIGATOR : WID_ADPYRO, 160);
-		w = qc::VR_FuelTank_TestWearer (p, qbi::cvar_hget (G->cvarh_temp1) == 1.0f ? 27.0f : 26.0f, 160.0f).ofs ();
+		w = qc::VR_FuelTank_TestWearer (p, qbi::cvar_hget (G->cvarh_temp1) == 1.0f ? WID_ADFUMIGATOR : WID_ADPYRO, 160.0f)
+		        .ofs ();
 		// bprint(sprintf("tankfield: %s armed with %s at %v\n", w.classname, w.vr_ag_prop.netname, w.origin));
 		bi::bprint (bi::sprintf (qstr::tankfield_s_armed_with_s_at,
 		                         E (w)->classname.bits (),
@@ -3210,9 +3217,9 @@ void AD_GunTest (float p0, Ent p1)
 			return;
 		}
 		// wids[0] = WID_AXE; wids[1] = WID_SUPER_SHOTGUN; wids[2] = WID_LIGHTNING;
-		F (l_wids) = 2.0f;
-		F (l_wids + 1) = 5.0f;
-		F (l_wids + 2) = 11.0f;
+		F (l_wids) = WID_AXE;
+		F (l_wids + 1) = WID_SUPER_SHOTGUN;
+		F (l_wids + 2) = WID_LIGHTNING;
 		// float held = request - 97;
 		F (l_held) = F (l_request) - 97.0f;
 		// float slot = 2;
@@ -3616,7 +3623,7 @@ void AD_GunTest (float p0, Ent p1)
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SUPER_SHOTGUN, 0, 2);
 		I (g::parm0) = I (l_p);
 		I (g::parm1) = I (g::cVR_MainHand);
-		F (g::parm2) = 5.0f;
+		F (g::parm2) = WID_SUPER_SHOTGUN;
 		F (g::parm3) = 0.0f;
 		F (g::parm4) = 2.0f;
 		QCPP_CALL (634400, 5, game::entry<qc::VRGiveEntWeapon>);
@@ -4482,11 +4489,11 @@ void AD_GunTest (float p0, Ent p1)
 		I (l_changed) = I (l_return);
 		// float okOld = old.weapon == WID_ADCENTURION && old.model == WeaponIdToModel(WID_ADCENTURION, 0) && old.size == '8 8 8' &&
 		I (l_locked_8966) = QCPP_LOAD (I (l_old), fld::weapon);
-		F (l_locked_8966) = F (l_locked_8966) == 25.0f;
+		F (l_locked_8966) = F (l_locked_8966) == WID_ADCENTURION;
 		if (I (l_locked_8966))
 		{
 			I (l_locked_8967) = QCPP_LOAD (I (l_old), fld::model);
-			F (g::parm0) = 25.0f;
+			F (g::parm0) = WID_ADCENTURION;
 			F (g::parm1) = 0.0f;
 			QCPP_CALL (634968, 2, game::entry<qc::WeaponIdToModel>);
 			F (l_locked_8967) = QCPP_SEQ (I (l_locked_8967), I (l_return));
@@ -4503,7 +4510,7 @@ void AD_GunTest (float p0, Ent p1)
 			// VR_ADGun_ForClass(ad_CT_MONELIMATOR) == WID_ADCENTURION;
 			I (g::parm0) = I (g::ad_CT_MONELIMATOR);
 			QCPP_CALL (634977, 1, game::entry<qc::VR_ADGun_ForClass>);
-			F (l_locked_8967) = F (l_return) == 25.0f;
+			F (l_locked_8967) = F (l_return) == WID_ADCENTURION;
 		}
 		F (l_okOld) = F (l_locked_8966) && F (l_locked_8967);
 		// changed, okOld ? "PASS" : "FAIL"));
@@ -4552,7 +4559,7 @@ void AD_GunTest (float p0, Ent p1)
 			F (l_request) = 81.0f;
 		}
 		// float gw = WID_ADROCKET + request - 73;
-		F (l_locked_8966) = 20.0f + F (l_request);
+		F (l_locked_8966) = WID_ADROCKET + F (l_request);
 		F (l_gw) = F (l_locked_8966) - 73.0f;
 		// entity was = self;
 		I (l_was) = I (g::self);
@@ -4607,18 +4614,18 @@ void AD_GunTest (float p0, Ent p1)
 		// self = p;
 		I (g::self) = I (l_p);
 		// VR_ADGun_Ensure(WID_ADROCKET);
-		F (g::parm0) = 20.0f;
+		F (g::parm0) = WID_ADROCKET;
 		QCPP_CALL (635045, 1, game::entry<qc::VR_ADGun_Ensure>);
 		// VR_WeaponUtil_EntAddWeapon(self, WID_ADROCKET);
 		I (g::parm0) = I (g::self);
-		F (g::parm1) = 20.0f;
+		F (g::parm1) = WID_ADROCKET;
 		QCPP_CALL (635048, 2, game::entry<qc::VR_WeaponUtil_EntAddWeapon>);
 		// VRGiveEntWeapon(self, cVR_MainHand, WID_ADROCKET, 0, WeaponIdToBaseClipSize(WID_ADROCKET));
-		F (g::parm0) = 20.0f;
+		F (g::parm0) = WID_ADROCKET;
 		QCPP_CALL (635050, 1, game::entry<qc::WeaponIdToBaseClipSize>);
 		I (g::parm0) = I (g::self);
 		I (g::parm1) = I (g::cVR_MainHand);
-		F (g::parm2) = 20.0f;
+		F (g::parm2) = WID_ADROCKET;
 		F (g::parm3) = 0.0f;
 		I (g::parm4) = I (l_return);
 		QCPP_CALL (635056, 5, game::entry<qc::VRGiveEntWeapon>);
@@ -4628,7 +4635,7 @@ void AD_GunTest (float p0, Ent p1)
 		// self = was2;
 		I (g::self) = I (l_was2);
 		// VR_ADGun_Ensure(WID_ADPLASMA);
-		F (g::parm0) = 22.0f;
+		F (g::parm0) = WID_ADPLASMA;
 		QCPP_CALL (635061, 1, game::entry<qc::VR_ADGun_Ensure>);
 		// p.holsterweapon0 = WID_ADPLASMA;
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_p), fld::holsterweapon0, 635062);
@@ -4637,16 +4644,16 @@ void AD_GunTest (float p0, Ent p1)
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_p), fld::holsterweaponflags0, 635064);
 		QCPP_STOREP (I (l_locked_8966), I (616));
 		// p.holsterweaponinst0 = WeaponInst_Carried(WID_ADPLASMA, WeaponIdToBaseClipSize(WID_ADPLASMA), 0);
-		F (g::parm0) = 22.0f;
+		F (g::parm0) = WID_ADPLASMA;
 		QCPP_CALL (635067, 1, game::entry<qc::WeaponIdToBaseClipSize>);
-		F (g::parm0) = 22.0f;
+		F (g::parm0) = WID_ADPLASMA;
 		I (g::parm1) = I (l_return);
 		F (g::parm2) = 0.0f;
 		QCPP_CALL (635071, 3, game::entry<qc::WeaponInst_Carried>);
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_p), fld::holsterweaponinst0, 635072);
 		QCPP_STOREP (I (l_locked_8966), I (l_return));
 		// p.holsterweaponmodel0 = WeaponIdToModel(WID_ADPLASMA, 0);
-		F (g::parm0) = 22.0f;
+		F (g::parm0) = WID_ADPLASMA;
 		F (g::parm1) = 0.0f;
 		QCPP_CALL (635076, 2, game::entry<qc::WeaponIdToModel>);
 		I (l_locked_8966) = QCPP_ADDRESS (I (l_p), fld::holsterweaponmodel0, 635077);
@@ -4680,11 +4687,11 @@ void AD_GunTest (float p0, Ent p1)
 		QCPP_BUILTIN (635097, 2, 49); // cvar_set
 		// float okHand = p.weapon == WID_ADROCKET && p.weaponmodel == WeaponIdToModel(WID_ADROCKET, 0);
 		I (l_locked_8966) = QCPP_LOAD (I (l_p), fld::weapon);
-		F (l_locked_8966) = F (l_locked_8966) == 20.0f;
+		F (l_locked_8966) = F (l_locked_8966) == WID_ADROCKET;
 		if (I (l_locked_8966))
 		{
 			I (l_locked_8967) = QCPP_LOAD (I (l_p), fld::weaponmodel);
-			F (g::parm0) = 20.0f;
+			F (g::parm0) = WID_ADROCKET;
 			F (g::parm1) = 0.0f;
 			QCPP_CALL (635104, 2, game::entry<qc::WeaponIdToModel>);
 			F (l_locked_8967) = QCPP_SEQ (I (l_locked_8967), I (l_return));
@@ -4692,11 +4699,11 @@ void AD_GunTest (float p0, Ent p1)
 		F (l_okHand) = F (l_locked_8966) && F (l_locked_8967);
 		// float okHolster = p.holsterweapon0 == WID_ADPLASMA && p.holsterweaponmodel0 == WeaponIdToModel(WID_ADPLASMA, 0);
 		I (l_locked_8966) = QCPP_LOAD (I (l_p), fld::holsterweapon0);
-		F (l_locked_8966) = F (l_locked_8966) == 22.0f;
+		F (l_locked_8966) = F (l_locked_8966) == WID_ADPLASMA;
 		if (I (l_locked_8966))
 		{
 			I (l_locked_8967) = QCPP_LOAD (I (l_p), fld::holsterweaponmodel0);
-			F (g::parm0) = 22.0f;
+			F (g::parm0) = WID_ADPLASMA;
 			F (g::parm1) = 0.0f;
 			QCPP_CALL (635113, 2, game::entry<qc::WeaponIdToModel>);
 			F (l_locked_8967) = QCPP_SEQ (I (l_locked_8967), I (l_return));
@@ -4996,19 +5003,19 @@ void AD_GunTest (float p0, Ent p1)
 	if (I (l_locked_8966))
 	{
 		// for(float w2 = WID_ADROCKET; w2 <= WID_ADFUMIGATOR; w2++)
-		F (l_w2) = 20.0f;
+		F (l_w2) = WID_ADROCKET;
 		for (;;)
 		{
-			F (l_locked_8966) = F (l_w2) <= 27.0f;
+			F (l_locked_8966) = F (l_w2) <= WID_ADFUMIGATOR;
 			if (!I (l_locked_8966))
 				break;
 			// float st = (w2 == WID_ADPYRO || w2 == WID_ADFUMIGATOR);
-			F (l_locked_8966) = F (l_w2) == 26.0f;
-			F (l_locked_8967) = F (l_w2) == 27.0f;
+			F (l_locked_8966) = F (l_w2) == WID_ADPYRO;
+			F (l_locked_8967) = F (l_w2) == WID_ADFUMIGATOR;
 			F (l_st) = F (l_locked_8966) || F (l_locked_8967);
 			// if(w2 == WID_ADROCKET || w2 == WID_ADGRENADE)
-			F (l_locked_8966) = F (l_w2) == 20.0f;
-			F (l_locked_8967) = F (l_w2) == 21.0f;
+			F (l_locked_8966) = F (l_w2) == WID_ADROCKET;
+			F (l_locked_8967) = F (l_w2) == WID_ADGRENADE;
 			F (l_locked_8966) = F (l_locked_8966) || F (l_locked_8967);
 			if (I (l_locked_8966))
 			{
@@ -5020,7 +5027,7 @@ void AD_GunTest (float p0, Ent p1)
 				I (l_locked_8966) = I (g::return_);
 				QCPP_CALL (635320, 2, game::entry<qc::WeaponIdToModel>);
 				// w2 == WID_ADROCKET ? "rocket" : "grenade"));
-				F (l_locked_8967) = F (l_w2) == 20.0f;
+				F (l_locked_8967) = F (l_w2) == WID_ADROCKET;
 				I (l_locked_8968) = I (g::return_);
 				if (I (l_locked_8967))
 				{

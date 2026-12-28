@@ -23,6 +23,7 @@
 #include "../vr/cvars/vr_cvars_embed.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -2065,7 +2066,7 @@ void VR_Embed_FlatArmGaps (Ent e, Ent p)
 	                         ? qc::VR_Embed_FlatGap (e, p, qk::cVR_MainHand, 0.0f, G->vr_embed_fgwent)
 	                         : 0.0f;
 	// float hand = e.vr_hold_handle == 1 ? cVR_OffHand : cVR_MainHand;
-	hand = E (e)->vr_hold_handle == 1.0f ? qk::cVR_OffHand : 1.0f;
+	hand = E (e)->vr_hold_handle == 1.0f ? qk::cVR_OffHand : qk::cVR_MainHand;
 	// vr_embed_fgper = VR_Embed_FlatGap(e, p, hand, 1, vr_embed_fgwent) - VR_Embed_FlatGap(e, p, hand, 0, vr_embed_fgwent);
 	t0 = qc::VR_Embed_FlatGap (e, p, hand, 1.0f, G->vr_embed_fgwent);
 	G->vr_embed_fgper = t0 - qc::VR_Embed_FlatGap (e, p, hand, 0.0f, G->vr_embed_fgwent);
@@ -2088,7 +2089,7 @@ float VR_Embed_CanTwoHand (Ent e, Ent p)
 	float t1 = F (83331); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(e.weapon == WID_SWORD && VR_ADMelee_Kind(e.weaponflags) == VR_SWORDKIND_DAGGER && cvar_hget(cvarh_vr_flat_1h_dagger) != 0)
-	t0 = E (e)->weapon == 13.0f;
+	t0 = E (e)->weapon == WID_SWORD;
 	if (QI (t0))
 	{
 		t1 = qc::VR_ADMelee_Kind (E (e)->weaponflags) == qk::VR_SWORDKIND_DAGGER;
@@ -2104,7 +2105,7 @@ float VR_Embed_CanTwoHand (Ent e, Ent p)
 		return 0.0f;
 	}
 	// if((e.weapon == WID_AXE || e.weapon == WID_SUPERAXE) && cvar_hget(cvarh_vr_flat_1h_axe) != 0)
-	if (((E (e)->weapon == 2.0f) || (E (e)->weapon == 18.0f)) && bi::clientpref (p, G->cvarh_vr_flat_1h_axe) != 0.0f)
+	if (((E (e)->weapon == WID_AXE) || (E (e)->weapon == 18.0f)) && bi::clientpref (p, G->cvarh_vr_flat_1h_axe) != 0.0f)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -2908,7 +2909,7 @@ float VR_Embed_HoldThink ()
 	if ((sprung && E (e)->vr_hold_byhandle) && E (e)->vr_hold_handle)
 	{
 		// e.vr_hold_rot0 = VRGetEntHandRot(p, e.vr_hold_handle == 2 ? cVR_MainHand : cVR_OffHand);
-		ternary_77592 = E (e)->vr_hold_handle == 2.0f ? qk::cVR_MainHand : 0.0f;
+		ternary_77592 = E (e)->vr_hold_handle == 2.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 		Ent (e).set (&qfields::vr_hold_rot0,
 		             (E (p)->handrot * float (ternary_77592 != 0.0f)) + (E (p)->offhandrot * float (ternary_77592 == 0.0f)));
 	}

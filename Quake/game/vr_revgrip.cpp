@@ -8,6 +8,7 @@
 #include "gview/vr_revgrip.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -195,7 +196,7 @@ void VR_RevGrip_Flip (Ent self, float xHand)
 	if (!QI (t0))
 	{
 		t6 = self->weapon2 * (xHand == qk::cVR_OffHand);
-		t5 = ((self->weapon * (xHand != qk::cVR_OffHand)) + t6) != 13.0f && !qc::DW_LanceHeld (self, xHand);
+		t5 = ((self->weapon * (xHand != qk::cVR_OffHand)) + t6) != WID_SWORD && !qc::DW_LanceHeld (self, xHand);
 	}
 	if (t0 || t5)
 	{

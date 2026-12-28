@@ -7,6 +7,7 @@
 #include "gview/vr_gunprep.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -80,7 +81,7 @@ void VR_GunPrep_Wid (float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GunPrep_Wid);
 	// if(wid < 1 || wid > WID_LAST || vr_gp_seen[wid])
-	if ((wid < 1.0f) || (wid > 31.0f) || game::at (G->vr_gp_seen, wid))
+	if ((wid < 1.0f) || (wid > WID_LAST) || game::at (G->vr_gp_seen, wid))
 	{
 		// return;
 		return;
@@ -102,22 +103,22 @@ float VR_GunPrep_ClassWid (Str c)
 	// if(c == "weapon_grapple")         { return WID_GRAPPLE; }
 	if (QCPP_SEQ (c, qstr::weapon_grapple))
 	{
-		return 1.0f;
+		return WID_GRAPPLE;
 	}
 	// if(c == "weapon_axe")             { return WID_AXE; }
 	if (QCPP_SEQ (c, qstr::weapon_axe))
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(c == "weapon_upgrade_axe")     { return WID_AXE; }
 	if (QCPP_SEQ (c, qstr::weapon_upgrade_axe))
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(c == "weapon_mjolnir")         { return WID_MJOLNIR; }
 	if (QCPP_SEQ (c, qstr::weapon_mjolnir))
 	{
-		return 3.0f;
+		return WID_MJOLNIR;
 	}
 	// if(c == "weapon_superaxe")        { return WID_SUPERAXE; }
 	if (QCPP_SEQ (c, qstr::weapon_superaxe))
@@ -127,103 +128,103 @@ float VR_GunPrep_ClassWid (Str c)
 	// if(c == "weapon_toolgun")         { return WID_TOOLGUN; }
 	if (QCPP_SEQ (c, qstr::weapon_toolgun))
 	{
-		return 19.0f;
+		return WID_TOOLGUN;
 	}
 	// if(c == "weapon_nailpistol")      { return WID_NAILPISTOL; }
 	if (QCPP_SEQ (c, qstr::weapon_nailpistol))
 	{
-		return 29.0f;
+		return WID_NAILPISTOL;
 	}
 	// if(c == "weapon_flaregun")        { return WID_FLAREGUN; }
 	if (QCPP_SEQ (c, qstr::weapon_flaregun))
 	{
-		return 30.0f;
+		return WID_FLAREGUN;
 	}
 	// if(c == "weapon_revolver")        { return WID_REVOLVER; }
 	if (QCPP_SEQ (c, qstr::weapon_revolver))
 	{
-		return 31.0f;
+		return WID_REVOLVER;
 	}
 	// if(c == "weapon_shotgun")         { return WID_SHOTGUN; }
 	if (QCPP_SEQ (c, qstr::weapon_shotgun))
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(c == "weapon_supershotgun")    { return WID_SUPER_SHOTGUN; }
 	if (QCPP_SEQ (c, qstr::weapon_supershotgun))
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// if(c == "weapon_upgrade_ssg")     { return WID_SUPER_SHOTGUN; }
 	if (QCPP_SEQ (c, qstr::weapon_upgrade_ssg))
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// if(c == "weapon_nailgun")         { return WID_NAILGUN; }
 	if (QCPP_SEQ (c, qstr::weapon_nailgun))
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(c == "weapon_supernailgun")    { return WID_SUPER_NAILGUN; }
 	if (QCPP_SEQ (c, qstr::weapon_supernailgun))
 	{
-		return 7.0f;
+		return WID_SUPER_NAILGUN;
 	}
 	// if(c == "weapon_grenadelauncher") { return WID_GRENADE_LAUNCHER; }
 	if (QCPP_SEQ (c, qstr::weapon_grenadelauncher))
 	{
-		return 8.0f;
+		return WID_GRENADE_LAUNCHER;
 	}
 	// if(c == "weapon_proximity_gun")   { return WID_PROXIMITY_GUN; }
 	if (QCPP_SEQ (c, qstr::weapon_proximity_gun))
 	{
-		return 9.0f;
+		return WID_PROXIMITY_GUN;
 	}
 	// if(c == "weapon_rocketlauncher")  { return WID_ROCKET_LAUNCHER; }
 	if (QCPP_SEQ (c, qstr::weapon_rocketlauncher))
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// if(c == "weapon_lightning")       { return WID_LIGHTNING; }
 	if (QCPP_SEQ (c, qstr::weapon_lightning))
 	{
-		return 11.0f;
+		return WID_LIGHTNING;
 	}
 	// if(c == "weapon_upgrade_lg")      { return WID_LIGHTNING; }
 	if (QCPP_SEQ (c, qstr::weapon_upgrade_lg))
 	{
-		return 11.0f;
+		return WID_LIGHTNING;
 	}
 	// if(c == "weapon_laser_gun")       { return WID_LASER_CANNON; }
 	if (QCPP_SEQ (c, qstr::weapon_laser_gun))
 	{
-		return 12.0f;
+		return WID_LASER_CANNON;
 	}
 	// if(c == "weapon_crowbar")         { return WID_CROWBAR; }
 	if (QCPP_SEQ (c, qstr::weapon_crowbar))
 	{
-		return 17.0f;
+		return WID_CROWBAR;
 	}
 	// if(c == "weapon_knight_sword" || c == "weapon_hknight_sword" || c == "weapon_dagger" || c == "weapon_spear") { return WID_SWORD; }
 	if (QCPP_SEQ (c, qstr::weapon_knight_sword) || QCPP_SEQ (c, qstr::weapon_hknight_sword) ||
 	    QCPP_SEQ (c, qstr::weapon_dagger) || QCPP_SEQ (c, qstr::weapon_spear))
 	{
-		return 13.0f;
+		return WID_SWORD;
 	}
 	// if(c == "weapon_chainsaw")        { return WID_CHAINSAW; }
 	if (QCPP_SEQ (c, qstr::weapon_chainsaw))
 	{
-		return 14.0f;
+		return WID_CHAINSAW;
 	}
 	// if(c == "weapon_gruntgun")        { return WID_GRUNTGUN; }
 	if (QCPP_SEQ (c, qstr::weapon_gruntgun))
 	{
-		return 15.0f;
+		return WID_GRUNTGUN;
 	}
 	// if(c == "weapon_enfrifle")        { return WID_ENFRIFLE; }
 	if (QCPP_SEQ (c, qstr::weapon_enfrifle))
 	{
-		return 16.0f;
+		return WID_ENFRIFLE;
 	}
 	// return 0;
 	return 0.0f;
@@ -237,22 +238,22 @@ float VR_GunPrep_MonsterWid (Str c, float t)
 	// if(c == "monster_army")                                 { return WID_GRUNTGUN; }
 	if (QCPP_SEQ (c, qstr::monster_army))
 	{
-		return 15.0f;
+		return WID_GRUNTGUN;
 	}
 	// if(c == "monster_enforcer")                             { return WID_ENFRIFLE; }
 	if (QCPP_SEQ (c, qstr::monster_enforcer))
 	{
-		return 16.0f;
+		return WID_ENFRIFLE;
 	}
 	// if(c == "monster_knight" || c == "monster_hell_knight") { return WID_SWORD; }
 	if (QCPP_SEQ (c, qstr::monster_knight) || QCPP_SEQ (c, qstr::monster_hell_knight))
 	{
-		return 13.0f;
+		return WID_SWORD;
 	}
 	// if(c == "monster_ogre" || c == "monster_ogre_marksman") { return WID_CHAINSAW; }
 	if (QCPP_SEQ (c, qstr::monster_ogre) || QCPP_SEQ (c, qstr::monster_ogre_marksman))
 	{
-		return 14.0f;
+		return WID_CHAINSAW;
 	}
 	// if(t) // AD support: an AD monster's gun by its classtype (vr_ad_enemyguns.qc)
 	if (t != 0.0f)
@@ -329,37 +330,37 @@ float VR_GunPrep_Collect ()
 				// if(e.items & IT_SHOTGUN)          { VR_GunPrep_Wid(WID_SHOTGUN); }
 				if ((float)((int)E (e)->items & (int)qk::IT_SHOTGUN) != 0.0f)
 				{
-					qc::VR_GunPrep_Wid (4.0f);
+					qc::VR_GunPrep_Wid (WID_SHOTGUN);
 				}
 				// if(e.items & IT_SUPER_SHOTGUN)    { VR_GunPrep_Wid(WID_SUPER_SHOTGUN); }
 				if ((float)((int)E (e)->items & (int)qk::IT_SUPER_SHOTGUN) != 0.0f)
 				{
-					qc::VR_GunPrep_Wid (5.0f);
+					qc::VR_GunPrep_Wid (WID_SUPER_SHOTGUN);
 				}
 				// if(e.items & IT_NAILGUN)          { VR_GunPrep_Wid(WID_NAILGUN); }
 				if ((float)((int)E (e)->items & (int)qk::IT_NAILGUN) != 0.0f)
 				{
-					qc::VR_GunPrep_Wid (6.0f);
+					qc::VR_GunPrep_Wid (WID_NAILGUN);
 				}
 				// if(e.items & IT_SUPER_NAILGUN)    { VR_GunPrep_Wid(WID_SUPER_NAILGUN); }
 				if ((float)((int)E (e)->items & (int)qk::IT_SUPER_NAILGUN) != 0.0f)
 				{
-					qc::VR_GunPrep_Wid (7.0f);
+					qc::VR_GunPrep_Wid (WID_SUPER_NAILGUN);
 				}
 				// if(e.items & IT_GRENADE_LAUNCHER) { VR_GunPrep_Wid(WID_GRENADE_LAUNCHER); }
 				if ((float)((int)E (e)->items & (int)qk::IT_GRENADE_LAUNCHER) != 0.0f)
 				{
-					qc::VR_GunPrep_Wid (8.0f);
+					qc::VR_GunPrep_Wid (WID_GRENADE_LAUNCHER);
 				}
 				// if(e.items & IT_ROCKET_LAUNCHER)  { VR_GunPrep_Wid(WID_ROCKET_LAUNCHER); }
 				if ((float)((int)E (e)->items & (int)qk::IT_ROCKET_LAUNCHER) != 0.0f)
 				{
-					qc::VR_GunPrep_Wid (10.0f);
+					qc::VR_GunPrep_Wid (WID_ROCKET_LAUNCHER);
 				}
 				// if(e.items & IT_LIGHTNING)        { VR_GunPrep_Wid(WID_LIGHTNING); }
 				if ((float)((int)E (e)->items & (int)qk::IT_LIGHTNING) != 0.0f)
 				{
-					qc::VR_GunPrep_Wid (11.0f);
+					qc::VR_GunPrep_Wid (WID_LIGHTNING);
 				}
 				// else if(c == "player")
 			}

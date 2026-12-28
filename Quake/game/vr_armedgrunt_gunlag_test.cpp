@@ -10,6 +10,7 @@
 #include "gview/vr_armedgrunt_gunlag_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -170,7 +171,7 @@ void VR_AGL_Spawn ()
 	bi::vectoyaw (G->vr_agl_fw);
 	QSETF (G->self, fld::angles_y, 743207, F (OFS_RETURN));
 	// self.weapon = WID_NAILPISTOL;
-	game::self ().set (&qfields::weapon, 29.0f);
+	game::self ().set (&qfields::weapon, WID_NAILPISTOL);
 	// VR_AM_Spawn(vr_agl_kind);
 	qc::VR_AM_Spawn (G->vr_agl_kind);
 	// vr_agt_grunt = self;

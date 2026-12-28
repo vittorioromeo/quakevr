@@ -13,6 +13,7 @@
 #include "gview/vr_crowbar.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -177,7 +178,7 @@ void W_CrowbarMelee (float xHand)
 		// entity victim = trace_ent; // (T_Damage may trace: an explosive box blowing up)
 		victim = G->trace_ent.ofs ();
 		// VR_DamageCredit_SetWeapon(self, WID_CROWBAR);
-		qc::VR_DamageCredit_SetWeapon (G->self, 17.0f);
+		qc::VR_DamageCredit_SetWeapon (G->self, WID_CROWBAR);
 		// if(T_Damage_VRMelee(trace_ent, self, self, xdmg))
 		if (qc::T_Damage_VRMelee (G->trace_ent, G->self, G->self, xdmg) != 0.0f)
 		{
@@ -249,7 +250,7 @@ void VR_Crowbar_TakeNearest ()
 		if (!e)
 			break;
 		// if(e.weapon == WID_CROWBAR && vlen(e.origin - self.origin) < bestDist)
-		t0 = E (e)->weapon == 17.0f;
+		t0 = E (e)->weapon == WID_CROWBAR;
 		if (QI (t0))
 		{
 			t1 = qbi::vlen (E (e)->origin - E (G->self)->origin) < bestDist;
@@ -325,7 +326,7 @@ void VR_Crowbar_Report (Ent self)
 		if (!e)
 			break;
 		// if(e.weapon == WID_CROWBAR)
-		if (E (e)->weapon == 17.0f)
+		if (E (e)->weapon == WID_CROWBAR)
 		{
 			// bprint(sprintf("crowbar: lying at %v, %g units away\n", e.origin, vlen(e.origin - self.origin)));
 			bi::bprint (

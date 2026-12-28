@@ -399,7 +399,7 @@ static void ad_hogremac_dieA3_act (Ent)
 	qc::ad_monster_check_gib ();
 	qc::ad_ai_forward (game::self (), 3.0f);
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack(); };
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		qc::ad_DropBackpack ();
@@ -414,7 +414,7 @@ static void ad_hogremac_dieB3_act (Ent)
 	qc::ad_monster_check_gib ();
 	qc::ad_ai_back (game::self (), 3.0f);
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack(); };
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		qc::ad_DropBackpack ();
@@ -563,9 +563,9 @@ void ad_monster_hogremac ()
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_WIDE;
 	if (self->ad_bboxtype < 1.0f)
 	{

@@ -9,6 +9,7 @@
 #include "gview/vr_armedgrunt_second_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -158,9 +159,9 @@ void VR_AGSN_Frame ()
 			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 			// vr_agsn_g = VR_AGT_Spawn(WID_SHOTGUN, 260);
 		}
-		G->vr_agsn_g = qc::VR_AGT_Spawn (4.0f, 260.0f);
+		G->vr_agsn_g = qc::VR_AGT_Spawn (WID_SHOTGUN, 260.0f);
 		// entity src = VR_AGT_Spawn(WID_NAILGUN, 220);
-		src = qc::VR_AGT_Spawn (6.0f, 220.0f).ofs ();
+		src = qc::VR_AGT_Spawn (WID_NAILGUN, 220.0f).ofs ();
 		// vector at = src.origin;
 		at = E (src)->origin;
 		// VR_AG_DropHeld(src, '0 0 0');

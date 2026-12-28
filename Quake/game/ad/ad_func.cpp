@@ -209,9 +209,9 @@ void ad_func_bmodelfade_use ()
 	if (E (G->self)->ad_classtype == qk::ad_CT_FUNCWALL)
 	{
 		// self.movetype = ad_MOVETYPE_NONE;
-		game::self ().set (&qfields::movetype, 0.0f);
+		game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.solid = ad_SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel (self, self.mdl);
 		bi::setmodel (G->self, E (G->self)->mdl);
 	}
@@ -353,9 +353,9 @@ void ad_func_wall_on (Ent self)
 	if (self->ad_alphastart > 0.0f && self->ad_alphastart < 1.0f)
 	{
 		// self.movetype = ad_MOVETYPE_NONE;
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.solid = ad_SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// else {
 		// self.movetype = ad_MOVETYPE_PUSH;
 	}
@@ -380,9 +380,9 @@ void ad_func_wall_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// ad_switch_shadow_off();
@@ -493,9 +493,9 @@ void ad_func_illusionary_on (Ent self)
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, self.mdl);
 	bi::setmodel (self, self->mdl);
 	// ad_switch_shadow_on();
@@ -537,9 +537,9 @@ void ad_func_illusionary ()
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_SPNSTATIC) != 0.0f)
 	{
 		// self.movetype = ad_MOVETYPE_NONE;
-		game::self ().set (&qfields::movetype, 0.0f);
+		game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.solid = ad_SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel (self, self.mdl);
 		bi::setmodel (G->self, E (G->self)->mdl);
 		// makestatic(self);
@@ -670,9 +670,9 @@ void ad_func_togglewall_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// sound(self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
@@ -1259,7 +1259,7 @@ void ad_func_laser_on (Ent self)
 	{
 		self.set (&qfields::solid, qk::SOLID_TRIGGER);
 		// self.movetype = ad_MOVETYPE_NONE;
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// setmodel (self, self.mdl);
 	}
 	bi::setmodel (self, self->mdl);
@@ -1339,9 +1339,9 @@ void ad_func_laser_off (Ent self)
 		qc::ad_misc_particle_off (self, self->ad_part_emitter);
 	}
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(self, "");
 	bi::setmodel (self, qstr::empty);
 	// };
@@ -1879,9 +1879,9 @@ void ad_func_skill_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// self.frame = 1;
@@ -2054,7 +2054,7 @@ void ad_func_skill (Ent self)
 		// self.ad_th_die = ad_SUB_Null;
 		self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
 		// self.takedamage = ad_DAMAGE_NO;
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self.touch = ad_SUB_Null;
 		self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 		// else if (self.health != 0) {
@@ -2080,7 +2080,7 @@ void ad_func_skill (Ent self)
 		// self.ad_th_die = ad_SUB_Null;
 		self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
 		// self.takedamage = ad_DAMAGE_NO;
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self.touch = self.ad_touch2;
 		self.set (&qfields::touch, self->ad_touch2);
 		// self.nextthink = time + 0.1 + random()*0.2;
@@ -2224,7 +2224,7 @@ void ad_func_bob_on (Ent self)
 			// self.movetype = ad_MOVETYPE_PUSH;
 			self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 			// self.solid = ad_SOLID_NOT;
-			self.set (&qfields::solid, 0.0f);
+			self.set (&qfields::solid, qk::SOLID_NOT);
 			// else {
 			// self.movetype = ad_MOVETYPE_PUSH;
 		}
@@ -2248,7 +2248,7 @@ void ad_func_bob_on (Ent self)
 		}
 		else
 		{
-			self.set (&qfields::solid, 0.0f);
+			self.set (&qfields::solid, qk::SOLID_NOT);
 			// self.flags = 0; // Reset any onground flags
 		}
 		self.set (&qfields::flags, 0.0f);
@@ -2278,9 +2278,9 @@ void ad_func_bob_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// self.velocity = '0 0 0';

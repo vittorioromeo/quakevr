@@ -158,7 +158,7 @@ void ad_hurt_setdamage (Ent ad_ent, float ad_amount)
 	// if ( !ad_amount ) ad_ent.solid = ad_SOLID_NOT;
 	if (!QI (ad_amount))
 	{
-		ad_ent.set (&qfields::solid, 0.0f);
+		ad_ent.set (&qfields::solid, qk::SOLID_NOT);
 		// else ad_ent.solid = ad_SOLID_TRIGGER;
 	}
 	else
@@ -345,7 +345,7 @@ void ad_LinkRotateTargets (Ent self)
 		if (QCPP_SEQ (E (ad_ent)->classname, qstr::rotate_object))
 		{
 			// ad_ent.ad_rotate_type = ad_OBJECT_ROTATE;
-			Ent (ad_ent).set (&qfields::ad_rotate_type, 0.0f);
+			Ent (ad_ent).set (&qfields::ad_rotate_type, qk::OBJECT_ROTATE);
 			// ad_ent.oldorigin = ad_ent.origin - self.oldorigin;
 			Ent (ad_ent).set (&qfields::oldorigin, E (ad_ent)->origin - self->oldorigin);
 			// ad_ent.ad_neworigin = ad_ent.origin - self.oldorigin;
@@ -521,7 +521,7 @@ void ad_rotate_entity_use (Ent self)
 			return;
 		}
 		// self.state = ad_RSTATE_ACTIVE;
-		self.set (&qfields::state, 0.0f);
+		self.set (&qfields::state, qk::ad_RSTATE_ACTIVE);
 		// };
 		return;
 	}
@@ -554,7 +554,7 @@ void ad_rotate_entity_firstthink (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::ad_ROTENTITY_START_ON) != 0.0f)
 	{
 		// self.state = ad_RSTATE_ACTIVE;
-		self.set (&qfields::state, 0.0f);
+		self.set (&qfields::state, qk::ad_RSTATE_ACTIVE);
 		// self.think = ad_rotate_entity_think;
 		self.set (&qfields::think, game::Fn (fnum::ad_rotate_entity_think));
 		// self.nextthink = time + 0.02;
@@ -581,9 +581,9 @@ void ad_func_rotate_entity (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_rotate_entity);
 	// self.solid    = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// setsize( self, self.mins, self.maxs );
@@ -1099,7 +1099,7 @@ void ad_func_rotate_train (Ent self)
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
 	// self.solid    = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.use = ad_rotate_train_use;
@@ -1238,7 +1238,7 @@ void ad_func_movewall (Ent self)
 	// if ( self.spawnflags & ad_MOVEWALL_NONBLOCKING ) self.solid = ad_SOLID_NOT;
 	if ((float)((int)self->spawnflags & (int)qk::ad_MOVEWALL_NONBLOCKING) != 0.0f)
 	{
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// else {
 		// self.solid = ad_SOLID_BSP;
 	}
@@ -1302,9 +1302,9 @@ void ad_rotate_object (Ent self)
 	// self.classname = "rotate_object";
 	self.set (&qfields::classname, qstr::rotate_object);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_bsporigin = ad_TRUE;  // bmodel origin 0,0,0
 	self.set (&qfields::ad_bsporigin, 1.0f);
 	// setmodel (self,self.model);
@@ -1619,9 +1619,9 @@ void ad_func_rotate_door (Ent self)
 	// precache_sound (self.noise3);
 	bi::precache_sound (self->noise3);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// setorigin( self, self.origin );

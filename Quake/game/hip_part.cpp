@@ -327,9 +327,9 @@ void func_particlefield (Ent self)
 	// self.classname = "particlefield";
 	self.set (&qfields::classname, qstr::particlefield);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// self.model = string_null;

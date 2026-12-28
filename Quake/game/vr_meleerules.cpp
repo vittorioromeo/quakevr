@@ -11,6 +11,7 @@
 #include "gview/vr_meleerules.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_agpose_shared.h"
 
 namespace
 {
@@ -60,7 +61,7 @@ float VR_MeleeRule_Of (Ent m)
 	if (E (m)->vr_ag != 0.0f)
 	{
 		// return VR_MELEE_RULE_ARC; // (an armed humanoid's blows: its weapon's reach and the arc, vr_armedgrunt_pose.qc)
-		return 0.0f;
+		return qk::VR_MELEE_RULE_ARC;
 	}
 	// if(m.th_melee == tbaby_jump1)
 	if (E (m)->th_melee == game::Fn (fnum::tbaby_jump1))
@@ -86,7 +87,7 @@ float VR_MeleeRule_Of (Ent m)
 	if (QF (t0) || F (OFS_RETURN))
 	{
 		// return VR_MELEE_RULE_ARC;
-		return 0.0f;
+		return qk::VR_MELEE_RULE_ARC;
 	}
 	// if(m.th_vrshove && cvar_hget(cvarh_vr_enemy_shove))
 	t0 = E (m)->th_vrshove.num ();
@@ -186,7 +187,7 @@ void VR_MeleeArc_ShowSwing (Ent g_, Ent w)
 	float s, fast, t0;
 	int pair;
 	// if(!w || VR_AG_Class(w.weapon) != VR_AG_CLASS_MELEE)
-	if (QCPP_ENOT (w) || qc::VR_AG_Class (E (w)->weapon) != 1.0f)
+	if (QCPP_ENOT (w) || qc::VR_AG_Class (E (w)->weapon) != VR_AG_CLASS_MELEE)
 	{
 		// return;
 		return;
@@ -197,7 +198,7 @@ void VR_MeleeArc_ShowSwing (Ent g_, Ent w)
 	// if(pair && VR_AG_Class(pair.weapon) == VR_AG_CLASS_MELEE)
 	if (pair)
 	{
-		t0 = qc::VR_AG_Class (E (pair)->weapon) == 1.0f;
+		t0 = qc::VR_AG_Class (E (pair)->weapon) == VR_AG_CLASS_MELEE;
 	}
 	if (QF (pair) && t0)
 	{

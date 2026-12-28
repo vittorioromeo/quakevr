@@ -590,7 +590,7 @@ void ad_info_book_on (Ent self)
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// if ( !(self.spawnflags & ad_MISCBOOK_NOMODEL) ) {
@@ -624,7 +624,7 @@ void ad_info_book_on (Ent self)
 			}
 			else
 			{
-				self->ad_attachment2.set (&qfields::solid, 0.0f);
+				self->ad_attachment2.set (&qfields::solid, qk::SOLID_NOT);
 				// setmodel (self.ad_attachment2, self.noise1);
 			}
 			bi::setmodel (self->ad_attachment2, self->noise1);
@@ -653,7 +653,7 @@ void ad_info_book_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// self.touch = self.think = ad_SUB_Null;
@@ -683,7 +683,7 @@ void ad_info_book_off (Ent self)
 		// setmodel(self.ad_attachment2, "");
 		bi::setmodel (self->ad_attachment2, qstr::empty);
 		// self.ad_attachment2.solid = ad_SOLID_NOT;
-		self->ad_attachment2.set (&qfields::solid, 0.0f);
+		self->ad_attachment2.set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// };
 }
@@ -722,7 +722,7 @@ void ad_info_book_setup ()
 		// self.ad_attachment2.ad_classtype = ad_CT_MISCMODEL;
 		Ent (E (G->self)->ad_attachment2).set (&qfields::ad_classtype, qk::ad_CT_MISCMODEL);
 		// self.ad_attachment2.movetype = ad_MOVETYPE_NONE;
-		Ent (E (G->self)->ad_attachment2).set (&qfields::movetype, 0.0f);
+		Ent (E (G->self)->ad_attachment2).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// traceline (self.origin, self.origin + '0 0 -512', ad_TRUE, self);
 		bi::traceline (E (G->self)->origin, E (G->self)->origin + glm::vec3 (0.0f, 0.0f, -512.0f), 1.0f, G->self);
 		// self.origin = trace_endpos + '0 0 32';
@@ -900,9 +900,9 @@ void ad_misc_textbook (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_textbook);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_classtype = ad_CT_STORYBOOK;
 	self.set (&qfields::ad_classtype, qk::ad_CT_STORYBOOK);
 	// if (ad_CheckZeroVector(self.pos1)) self.pos1 = '-48 -48 -32';
@@ -916,7 +916,7 @@ void ad_misc_textbook (Ent self)
 		self.set (&qfields::pos2, glm::vec3 (48.0f, 48.0f, 32.0f));
 	}
 	// self.takedamage = ad_DAMAGE_NO; // No damage from anything
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// if (self.spawnflags & ad_MISCBOOK_NOMODEL) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MISCBOOK_NOMODEL) != 0.0f)
 	{
@@ -1041,9 +1041,9 @@ void ad_misc_textstoryctrl (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_textstoryctrl);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_classtype = ad_CT_STORYCONTROL;
 	self.set (&qfields::ad_classtype, qk::ad_CT_STORYCONTROL);
 	// self.ad_estate = ad_ESTATE_OFF;
@@ -1071,9 +1071,9 @@ void ad_misc_textstory (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_textstory);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_classtype = ad_CT_STORYCHAPTER;
 	self.set (&qfields::ad_classtype, qk::ad_CT_STORYCHAPTER);
 	// };

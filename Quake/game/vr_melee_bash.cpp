@@ -36,6 +36,7 @@
 #include "../vr/cvars/vr_cvars_flat.hpp"
 #include "../vr/cvars/vr_cvars_misc_f.hpp"
 #include "console.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -439,7 +440,7 @@ void VR_Swish_Frame (Ent self, float xHand, Ent b)
 	// b.mh_sw_peak, vol, s));
 	bi::dprint (bi::sprintf (qstr::melee_swish_soft_hand_g_2f, xHand, E (b)->mh_sw_peak, vol, s));
 	// VR_Swish_Play(s, vr_swish_chan, vol, -VR_SWISH_PITCH * (1 - t));
-	qc::VR_Swish_Play (self, Str (s), G->vr_swish_chan, vol, -6.0f * (1.0f - t));
+	qc::VR_Swish_Play (self, Str (s), G->vr_swish_chan, vol, -qk::VR_SWISH_PITCH * (1.0f - t));
 	// };
 }
 
@@ -554,7 +555,7 @@ void VR_Melee_Whoosh (Ent self, float xHand, Ent b)
 	t1 = QF (QCPP_ADDRESS (self, fld::show_hostile, 119233));
 	QCPP_STOREP (QI (t1), QI (G->time + 1.0f));
 	// float kind = VR_MKIND_SLASH;
-	kind = 0.0f;
+	kind = qk::VR_MKIND_SLASH;
 	// if(slap)
 	if (slap != 0.0f)
 	{
@@ -934,7 +935,7 @@ float VR_ADMelee_VeryHeavy (Ent p, float xHand)
 	}
 	flags = ternary_77504;
 	// return wid == WID_SWORD && VR_ADMelee_Heavy(VR_ADMelee_Kind(flags));
-	return (wid == 13.0f) && qc::VR_ADMelee_Heavy (qc::VR_ADMelee_Kind (flags));
+	return (wid == WID_SWORD) && qc::VR_ADMelee_Heavy (qc::VR_ADMelee_Kind (flags));
 }
 
 // vr_melee_bash.qc:469
@@ -947,7 +948,7 @@ void VR_HeavyMelee_Frame (Ent self)
 	t0 = qc::VR_ADMelee_VeryHeavy (self, qk::cVR_MainHand);
 	if (!(t0 != 0.0f))
 	{
-		F (OFS_RETURN) = qc::VR_ADMelee_VeryHeavy (self, 0.0f);
+		F (OFS_RETURN) = qc::VR_ADMelee_VeryHeavy (self, qk::cVR_OffHand);
 	}
 	slow = t0 || F (OFS_RETURN);
 	// self.vr_heavy_move = (slow ? clamp(cvar_hget(cvarh_vr_admelee_heavy_speed), 0.05, 1) : 1) * VR_Embed_TetherShare(self);
@@ -1107,7 +1108,7 @@ void VR_Counter_Open (Ent p, float hand)
 	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
 	qc::sound (p,
 	           hand >= 0.0f ? (qk::CHAN_HAND * (hand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (hand == qk::cVR_OffHand))
-	                        : 0.0f,
+	                        : qk::CHAN_AUTO,
 	           qstr::vr_counter_open_wav,
 	           qvr::ownvolume::counterSent,
 	           qk::ATTN_NORM + qvr::ownvolume::mark);
@@ -2424,7 +2425,7 @@ void VR_Bash_Land ()
 	game::self ().set (&qfields::vr_bash_time, t90 + qk::VR_BASH_COOLDOWN);
 	// float bashChan = xBoth ? CHAN_AUTO : VRGetHandChannel(xHand); // (both hands: in front of the chest)
 	bashChan = xBoth != 0.0f
-	               ? 0.0f
+	               ? qk::CHAN_AUTO
 	               : (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
 	// sound(self, bashChan, (counter && xArmed) ? "vr/bash_parry.wav" : (xArmed ? "vr/bash.wav" : "vr/shove.wav"),
 	// ... * (xBoth ? 1 : 0.7), ATTN_NORM);

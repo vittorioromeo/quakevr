@@ -10,6 +10,7 @@
 #include "gview/vr_armedgrunt_coopdisarm_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -222,7 +223,7 @@ void VR_AGCD_Frame ()
 		}
 		else
 		{
-			G->vr_agt_grunt = qc::VR_AGT_Spawn (4.0f, 200.0f);
+			G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SHOTGUN, 200.0f);
 			// vr_agcd_until = time + 0.6;
 		}
 		G->vr_agcd_until = G->time + 0.600000024f;

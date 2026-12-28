@@ -17,6 +17,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_axestick.hpp"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -496,7 +497,7 @@ Str VR_Dummy_Kind (Ent inflictor, Ent attacker, float isVRMelee)
 			what = bi::sprintf (qstr::s_s, what, E (b)->mh_way.bits ()).id ();
 		}
 		// if(wid == WID_FIST)
-		if (wid == 0.0f)
+		if (wid == WID_FIST)
 		{
 			// if(VR_Carry_IsHolding(attacker, hit_hand))
 			if (qc::VR_Carry_IsHolding (attacker, G->hit_hand) != 0.0f)
@@ -791,7 +792,7 @@ glm::vec3 VR_Dummy_HitPoint (Ent targ, Ent inflictor, Ent attacker)
 	const FnFrame frame (fnum::VR_Dummy_HitPoint);
 	glm::vec3 p;
 	// if(hit_kind != QVR_HITKIND_NONE && hit_pos != '0 0 0')
-	if ((G->hit_kind != 0.0f) && qvne (G->hit_pos, glm::vec3 (0.0f, 0.0f, 0.0f)))
+	if ((G->hit_kind != qk::QVR_HITKIND_NONE) && qvne (G->hit_pos, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		// p = hit_pos;
 		p = G->hit_pos;
@@ -2077,7 +2078,7 @@ void VR_Dummy_Setup (float xType)
 	// self.solid = SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = MOVETYPE_NONE;
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.health = VR_DUMMY_HEALTH;
 	game::self ().set (&qfields::health, qk::VR_DUMMY_HEALTH);
 	// self.max_health = VR_DUMMY_HEALTH;
@@ -2179,7 +2180,7 @@ float VR_Dummy_Retype (Ent d, float xType, float xForce)
 	// n.vr_dummy_board_hp = -1; // (its name changes)
 	Ent (n).set (&qfields::vr_dummy_board_hp, -1.0f);
 	// d.solid = SOLID_NOT; // (out of the new one's way)
-	d.set (&qfields::solid, 0.0f);
+	d.set (&qfields::solid, qk::SOLID_NOT);
 	// setorigin(d, d.origin);
 	bi::setorigin (d, E (d)->origin);
 	// entity oldSelf = self;
@@ -2526,9 +2527,9 @@ void vr_dummy_attack_toggle (Ent self)
 	const FnFrame frame (fnum::vr_dummy_attack_toggle);
 	float ternary;
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.use = vr_dummy_attack_toggle_use;
 	self.set (&qfields::use, game::Fn (fnum::vr_dummy_attack_toggle_use));
 	// self.vr_dummy_label = worldtext_hmake();

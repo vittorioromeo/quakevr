@@ -936,7 +936,7 @@ void ad_monster_deadbody_check (Ent self)
 		// self.touch = ad_SUB_Null;
 		self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 		// self.solid = ad_SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_bodyonflr = "";
 		self.set (&qfields::ad_bodyonflr, qstr::empty);
 		// self.ad_gibhealth = ad_TRUE;
@@ -1304,7 +1304,7 @@ void ad_monster_spawn ()
 		// if (self.ad_classmove == ad_MON_MOVESTATIC) self.movetype = ad_MOVETYPE_NONE;
 		if (E (G->self)->ad_classmove == qk::ad_MON_MOVESTATIC)
 		{
-			game::self ().set (&qfields::movetype, 0.0f);
+			game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 			// else self.movetype = ad_MOVETYPE_STEP;
 		}
 		else
@@ -1337,7 +1337,7 @@ void ad_monster_spawn ()
 		if (!QI (qc::ad_walkmove (game::self (), 0.0f, 0.0f)))
 		{
 			// self.solid = ad_SOLID_NOT;
-			game::self ().set (&qfields::solid, 0.0f);
+			game::self ().set (&qfields::solid, qk::SOLID_NOT);
 			// setmodel(self,"");
 			bi::setmodel (G->self, qstr::empty);
 			// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -1350,7 +1350,7 @@ void ad_monster_spawn ()
 			return;
 		}
 		// self.solid = ad_SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel(self,"");
 		bi::setmodel (G->self, qstr::empty);
 		// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -1429,7 +1429,7 @@ void ad_monster_spawn ()
 	// if (self.ad_classmove == ad_MON_MOVESTATIC) self.movetype = ad_MOVETYPE_NONE;
 	if (E (G->self)->ad_classmove == qk::ad_MON_MOVESTATIC)
 	{
-		game::self ().set (&qfields::movetype, 0.0f);
+		game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// else self.movetype = ad_MOVETYPE_STEP;   // Standard monster movement
 	}
 	else
@@ -1473,7 +1473,7 @@ void ad_monster_spawn ()
 	}
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.deadflag = ad_DEAD_NO;     // used to stop death re-triggering
-	game::self ().set (&qfields::deadflag, 0.0f);
+	game::self ().set (&qfields::deadflag, qk::DEAD_NO);
 	// self.ad_liquidbase = self.ad_liquidcheck = 0;  // Used for liquid content damage
 	game::self ().set (&qfields::ad_liquidcheck, 0.0f);
 	game::self ().set (&qfields::ad_liquidbase, 0.0f);
@@ -1781,7 +1781,7 @@ void ad_monster_spawn ()
 	if (t0 && QF (t1))
 	{
 		// self.takedamage = ad_DAMAGE_NO;  // No damage till wakeup
-		game::self ().set (&qfields::takedamage, 0.0f);
+		game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self.nextthink = time + 0.1 + random()*0.5;
 		game::self ().set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.5f));
 		// self.think = self.ad_th_stand;   // statue function
@@ -1805,7 +1805,7 @@ void ad_monster_spawn ()
 	    (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SEEK_SHIELD))
 	{
 		// self.takedamage = ad_DAMAGE_NO;  // No damage till wakeup
-		game::self ().set (&qfields::takedamage, 0.0f);
+		game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self.nextthink = time + 0.1 + random()*0.5;
 		game::self ().set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.5f));
 		// self.think = self.ad_th_stand;   // statue function
@@ -1830,9 +1830,9 @@ void ad_monster_spawn ()
 	if ((E (G->self)->ad_classtype == qk::ad_CT_MONSKULLW) && (E (G->self)->ad_bodyphased == qk::ad_MONAI_SKULLWINVIS))
 	{
 		// self.takedamage = ad_DAMAGE_NO;
-		game::self ().set (&qfields::takedamage, 0.0f);
+		game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self.solid = ad_SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel(self,"");
 		bi::setmodel (G->self, qstr::empty);
 	}
@@ -2174,7 +2174,7 @@ void ad_monster_start ()
 		// setmodel(self, ad_string_null);
 		bi::setmodel (G->self, G->ad_string_null);
 		// self.solid = ad_SOLID_NOT;    // No world interaction
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.use = ad_monster_spawn;   // Wait for trigger
 		self.set (&qfields::use, game::Fn (fnum::ad_monster_spawn));
 		// if (self.ad_spawndelay != 0) {

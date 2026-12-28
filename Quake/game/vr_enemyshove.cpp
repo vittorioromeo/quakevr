@@ -12,6 +12,7 @@
 #include "game_fields.h"
 #include "game_consts.h"
 #include "game_ent.h"
+#include "vr/vr_agpose_shared.h"
 
 namespace
 {
@@ -207,7 +208,7 @@ float VR_EnemyShove_Check ()
 	G->vr_eshove_holdfire = 0.0f;
 	// if(self.vr_ag && (self.vr_ag_wid < 0 || VR_AG_Class(self.vr_ag_wid) <= VR_AG_CLASS_MELEE) &&
 	t0 = E (G->self)->vr_ag;
-	t1 = (t0 != 0.0f) && (E (G->self)->vr_ag_wid < 0.0f || qc::VR_AG_Class (E (G->self)->vr_ag_wid) <= 1.0f);
+	t1 = (t0 != 0.0f) && (E (G->self)->vr_ag_wid < 0.0f || qc::VR_AG_Class (E (G->self)->vr_ag_wid) <= VR_AG_CLASS_MELEE);
 	// cvar_hget(cvarh_vr_agrunt_shove) < 2)
 	if (t0 && t1 && (qbi::cvar_hget (G->cvarh_vr_agrunt_shove) < 2.0f))
 	{

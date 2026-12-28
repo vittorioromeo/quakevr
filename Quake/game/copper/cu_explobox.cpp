@@ -147,7 +147,7 @@ void cu_explobox_explode_go ()
 	float t90;
 	int cu_boom;
 	// self.takedamage = cu_DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.classname = "explo_box";
 	game::self ().set (&qfields::classname, qstr::explo_box);
 	// self.use = cu_SUB_Null;
@@ -215,7 +215,7 @@ void cu_explobox_explode_go ()
 	// self.model = cu_string_null;
 	game::self ().set (&qfields::model, G->cu_string_null);
 	// self.solid = cu_SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.think = cu_explobox_prespawn;
 	game::self ().set (&qfields::think, game::Fn (fnum::cu_explobox_prespawn));
 	// self.cu_attack_finished = self.ltime + self.wait;
@@ -322,9 +322,9 @@ void cu_explobox_start_invis (Ent self)
 	// self.use = cu_explobox_appear;
 	self.set (&qfields::use, game::Fn (fnum::cu_explobox_appear));
 	// self.solid = cu_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = cu_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// cu_bmodel_lightstyle(self, 0);

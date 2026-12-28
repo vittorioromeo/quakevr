@@ -120,7 +120,7 @@ void cu_Killed (Ent cu_targ, Ent cu_attacker, float cu_dmgtype)
 	// self.deadflag = cu_DEAD_DYING;
 	game::self ().set (&qfields::deadflag, qk::DEAD_DYING);
 	// self.takedamage = cu_DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.touch = cu_SUB_Null;
 	game::self ().set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// if (coop && cu_attacker.classname == "player")

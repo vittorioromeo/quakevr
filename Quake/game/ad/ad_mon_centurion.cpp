@@ -336,7 +336,7 @@ static void ad_cent_die3_act (Ent)
 	// void() ad_cent_die3 =[ $death3, ad_cent_die4 ] {ad_monster_check_gib();
 	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack();ad_cent_crash();};
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		qc::ad_DropBackpack ();
@@ -351,7 +351,7 @@ static void ad_cent_fdie3_act (Ent)
 	// void() ad_cent_fdie3 =[ $fdeath3, ad_cent_fdie4 ] {ad_monster_check_gib();
 	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack();ad_cent_crash();};
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		qc::ad_DropBackpack ();
@@ -464,9 +464,9 @@ void ad_monster_centurion ()
 		bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMAGRN));
 	}
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (self->ad_bboxtype < 1.0f)
 	{

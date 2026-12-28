@@ -13,6 +13,7 @@
 #include "gview/vr_ad_shots_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -538,7 +539,7 @@ void AD_ShotsTest (float request, Ent p)
 	else if (request == 58.0f)
 	{
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 6);
-		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, 6.0f);
+		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_SHOTGUN, 0.0f, 6.0f);
 		// AD_FirePellets(cVR_MainHand, 1, '1 0 0', '0 0 0', p.origin + '40 0 80');
 		qc::AD_FirePellets (game::self (),
 		                    1.0f,
@@ -578,7 +579,7 @@ void AD_ShotsTest (float request, Ent p)
 		bi::bprint (bi::sprintf (qstr::adshots_test_speed_s_player_0f,
 		                         pok && eok ? qstr::pass.id () : qstr::fail.id (),
 		                         playerSpeed,
-		                         2000.0f,
+		                         qk::ad_SPEED_PLAYERSG,
 		                         pmul,
 		                         enemySpeed,
 		                         qk::ad_SPEED_MONSG + (G->skill * qk::ad_SPEED_MONSGMULT),
@@ -823,11 +824,11 @@ void AD_PelletMat_Step ()
 		// cvar_set("vr_ad_pellet_spread", "0");
 		bi::cvar_set (qstr::vr_ad_pellet_spread, qstr::n0);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 6);
-		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 4.0f, 0.0f, 6.0f);
+		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_SHOTGUN, 0.0f, 6.0f);
 		// AD_FirePellets(cVR_MainHand, 1, dir, '0 0 0', eye);
 		qc::AD_FirePellets (game::self (), qk::cVR_MainHand, 1.0f, dir, glm::vec3 (0.0f, 0.0f, 0.0f), eye);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SUPER_SHOTGUN, 0, 6);
-		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 5.0f, 0.0f, 6.0f);
+		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_SUPER_SHOTGUN, 0.0f, 6.0f);
 		// AD_FirePellets(cVR_MainHand, 7, dir, '0 0 0', eye);
 		qc::AD_FirePellets (game::self (), qk::cVR_MainHand, 7.0f, dir, glm::vec3 (0.0f, 0.0f, 0.0f), eye);
 		// cvar_set("vr_ad_pellet_spread", ftos(spread));
@@ -856,7 +857,7 @@ void AD_PelletMatTest (Ent p)
 	fw = G->v_forward;
 	rt = G->v_right;
 	// VR_FuelTank_TestWearer(p, WID_ADPYRO, 160);
-	qc::VR_FuelTank_TestWearer (p, 26.0f, 160.0f);
+	qc::VR_FuelTank_TestWearer (p, WID_ADPYRO, 160.0f);
 	// adpellets_crate = AD_TestSpawn("vr_crate", vr_crate, p.origin + fw * 110 - rt * 70 + '0 0 -8');
 	v0 = E (p)->origin + (fw * 110.0f);
 	G->adpellets_crate = qc::AD_TestSpawn (qstr::vr_crate,

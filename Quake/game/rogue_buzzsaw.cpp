@@ -444,7 +444,7 @@ void buzzsaw (Ent self)
 	// setmodel(self, "progs/buzzsaw.mdl");
 	bi::setmodel (self, qstr::progs_buzzsaw_mdl);
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = MOVETYPE_FLY;

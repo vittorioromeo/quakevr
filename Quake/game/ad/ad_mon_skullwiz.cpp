@@ -377,7 +377,7 @@ void ad_skullw_blink (Ent self)
 	if (!QI (qc::ad_walkmove (self, 0.0f, 0.0f)))
 	{
 		// self.solid = ad_SOLID_NOT;     // No world interaction yet
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel(self,"");      // Turn off model
 		bi::setmodel (self, qstr::empty);
 		// setorigin(self, self.oldorigin);  // restore original location
@@ -420,7 +420,7 @@ void ad_skullw_waitforlink (Ent self)
 		if (!QI (qc::ad_walkmove (self, 0.0f, 0.0f)))
 		{
 			// self.solid = ad_SOLID_NOT;     // No world interaction yet
-			self.set (&qfields::solid, 0.0f);
+			self.set (&qfields::solid, qk::SOLID_NOT);
 			// setmodel(self,"");      // Turn off model
 			bi::setmodel (self, qstr::empty);
 			// };
@@ -489,9 +489,9 @@ static void ad_skullw_tele8_act (Ent self)
 	QCPP_VM ();
 	// void() ad_skullw_tele8 =[ $tele1,  ad_skullw_tele9 ] {
 	// self.takedamage = ad_DAMAGE_NO; // No damage or impact, phasing out
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_bodyphased = ad_MONAI_SKULLWINVIS;
 	self.set (&qfields::ad_bodyphased, qk::ad_MONAI_SKULLWINVIS);
 	// ad_particle_explode(self.origin, 100, 1, self.ad_part_style, ad_PARTICLE_BURST_SKULLUP);
@@ -796,9 +796,9 @@ void ad_skullw_sumball (Ent self, glm::vec3 ad_orgofs, float ad_dbframe)
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_attachment.skin = 0;
 		self->ad_attachment.set (&qfields::skin, 0.0f);
 		// self.ad_attachment.alpha = 0.85;
@@ -1001,7 +1001,7 @@ void ad_skullw_wakeup (Ent self)
 	if (!QI (qc::ad_walkmove (self, 0.0f, 0.0f)))
 	{
 		// self.solid = ad_SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel(self,"");
 		bi::setmodel (self, qstr::empty);
 		// self.nextthink = time + 0.1;
@@ -1222,9 +1222,9 @@ void ad_monster_skullwiz ()
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (self->ad_bboxtype < 1.0f)
 	{

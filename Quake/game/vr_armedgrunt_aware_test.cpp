@@ -11,6 +11,8 @@
 #include "gview/vr_armedgrunt_aware_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 #ifdef QVR_TESTS
 
@@ -245,7 +247,7 @@ glm::vec3 VR_AGAW_Target (Ent g_, Ent w)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAW_Target);
 	// if(VR_AG_Class(w.weapon) == VR_AG_CLASS_MELEE)
-	if (qc::VR_AG_Class (E (w)->weapon) == 1.0f)
+	if (qc::VR_AG_Class (E (w)->weapon) == VR_AG_CLASS_MELEE)
 	{
 		// VR_AGS_HandLine(g, w);
 		qc::VR_AGS_HandLine (g_, w);
@@ -478,7 +480,7 @@ void VR_AGAW_Frame ()
 			// VR_AGPT_EmptyHand(p);
 			qc::VR_AGPT_EmptyHand (Ent (p));
 			// p.weapon2 = WID_FIST;
-			Ent (p).set (&qfields::weapon2, 0.0f);
+			Ent (p).set (&qfields::weapon2, WID_FIST);
 			// cvar_set("vr_mock_hand_pull", "0");
 			bi::cvar_set (qstr::vr_mock_hand_pull, qstr::n0);
 			// cvar_set("vr_mock_hand_pull_off", "0");

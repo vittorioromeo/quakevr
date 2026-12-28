@@ -11,6 +11,7 @@
 #include "gview/vr_deathdrop_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -147,9 +148,9 @@ void VR_DDT_Arm (Ent p)
 	// self = p;
 	G->self = p;
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SWORD, VR_DDT_Flags(0), 0);
-	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 13.0f, qc::VR_DDT_Flags (0.0f), 0.0f);
+	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_SWORD, qc::VR_DDT_Flags (0.0f), 0.0f);
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_SWORD, VR_DDT_Flags(1), 0);
-	qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 13.0f, qc::VR_DDT_Flags (1.0f), 0.0f);
+	qc::VRGiveEntWeapon (p, qk::cVR_OffHand, WID_SWORD, qc::VR_DDT_Flags (1.0f), 0.0f);
 	// vr_ddt_uid[0] = p.weaponinst.wi_uid;
 	G->vr_ddt_uid[0] = E (E (p)->weaponinst)->wi_uid;
 	// vr_ddt_uid[1] = p.weaponinst2.wi_uid;
@@ -167,7 +168,7 @@ void VR_DDT_Arm (Ent p)
 		// float wid = VR_DDT_Weapon(s);
 		wid = qc::VR_DDT_Weapon (s);
 		// entity r = WeaponInst_New(wid == WID_SHOTGUN ? 3 : 0); // (the shotgun's magazine: 3 rounds, not a full one)
-		r = qc::WeaponInst_New (wid == 4.0f ? 3.0f : 0.0f).ofs ();
+		r = qc::WeaponInst_New (wid == WID_SHOTGUN ? 3.0f : 0.0f).ofs ();
 		// setHolsterWeapon(hs, wid);
 		qc::setHolsterWeapon (game::self (), hs, wid);
 		// setHolsterWeaponFlags(hs, VR_DDT_Flags(s));
@@ -264,7 +265,7 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 		}
 		from = ternary;
 		// if(VR_DDT_Weapon(s) == WID_SHOTGUN)
-		if (qc::VR_DDT_Weapon (s) == 4.0f)
+		if (qc::VR_DDT_Weapon (s) == WID_SHOTGUN)
 		{
 			// VR_Test_Check(hit != world && hit.weapon == WID_SHOTGUN && hit.weaponinst.wi_clip == 3,
 			t0 = QI (hit != G->world.ofs ());

@@ -468,9 +468,9 @@ float ad_range (Ent self, Ent ad_targ)
 	// ad_r = vlen (ad_spot1 - ad_spot2);
 	ad_r = qbi::vlen (ad_spot1 - ad_spot2);
 	// if (ad_r < ad_MON_RANGE_MELEE) return ad_RANGE_MELEE;  // <120 = MELEE
-	if (ad_r < 120.0f)
+	if (ad_r < qk::ad_MON_RANGE_MELEE)
 	{
-		return 0.0f;
+		return qk::RANGE_MELEE;
 	}
 	// else if (ad_r < ad_MON_RANGE_NEAR) return ad_RANGE_NEAR;  // <500 = NEAR
 	if (ad_r < 500.0f)
@@ -478,7 +478,7 @@ float ad_range (Ent self, Ent ad_targ)
 		return qk::RANGE_NEAR;
 	}
 	// else if (ad_r < ad_MON_RANGE_MID) return ad_RANGE_MID;  // <1000 = MID
-	if (ad_r < 1000.0f)
+	if (ad_r < qk::ad_MON_RANGE_MID)
 	{
 		return qk::RANGE_MID;
 	}
@@ -866,7 +866,7 @@ float ad_FindTarget ()
 				// self.enemy = ad_sight_entity; // Switch to new enemy
 				self.set (&qfields::enemy, G->ad_sight_entity);
 				// self.ad_passive_state = ad_MON_PASSIVESTATE_OFF;
-				self.set (&qfields::ad_passive_state, 0.0f);
+				self.set (&qfields::ad_passive_state, qk::ad_MON_PASSIVESTATE_OFF);
 				// ad_FoundTarget ();    // Run+turn towards new enemy
 				qc::ad_FoundTarget (self);
 				// return ad_TRUE;
@@ -887,7 +887,7 @@ float ad_FindTarget ()
 				// self.enemy = ad_sightgroup_entity.enemy; // Monster who wokeup
 				self.set (&qfields::enemy, E (G->ad_sightgroup_entity)->enemy);
 				// self.ad_passive_state = ad_MON_PASSIVESTATE_OFF;
-				self.set (&qfields::ad_passive_state, 0.0f);
+				self.set (&qfields::ad_passive_state, qk::ad_MON_PASSIVESTATE_OFF);
 				// ad_FoundTarget ();       // Run+turn at new enemy
 				qc::ad_FoundTarget (self);
 				// return ad_TRUE;
@@ -2105,9 +2105,9 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 	// setorigin(ad_swave, ad_impact);  // on floor, slight up (2 pixels)
 	bi::setorigin (Ent (ad_swave), ad_impact);
 	// ad_swave.solid = ad_SOLID_NOT;  // No interaction with world
-	Ent (ad_swave).set (&qfields::solid, 0.0f);
+	Ent (ad_swave).set (&qfields::solid, qk::SOLID_NOT);
 	// ad_swave.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	Ent (ad_swave).set (&qfields::movetype, 0.0f);
+	Ent (ad_swave).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_swave.think = ad_ai_shockwave_think;
 	Ent (ad_swave).set (&qfields::think, game::Fn (fnum::ad_ai_shockwave_think));
 	// ad_swave.nextthink = time + ad_TIME_MINTICK; // High time loop

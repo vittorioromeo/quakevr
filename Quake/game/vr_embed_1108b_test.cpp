@@ -9,6 +9,7 @@
 #include "gview/vr_embed_1108b_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -205,7 +206,7 @@ void VR_E9_Step ()
 	if ((t0 && t10) && (t > 0.100000001f))
 	{
 		// VR_EH_Give(WID_SWORD, 0);
-		qc::VR_EH_Give (game::self (), 13.0f, 0.0f);
+		qc::VR_EH_Give (game::self (), WID_SWORD, 0.0f);
 		// VR_ET_To(2);
 		qc::VR_ET_To (2.0f);
 		// };
@@ -495,7 +496,7 @@ void VR_EP_Step ()
 		return;
 	}
 	// float wid = vr_et_case == 3 ? WID_AXE : WID_SWORD;
-	wid = G->vr_et_case == 3.0f ? 2.0f : 13.0f;
+	wid = G->vr_et_case == 3.0f ? WID_AXE : WID_SWORD;
 	// if(vr_et_s < 10)
 	if (G->vr_et_s < 10.0f)
 	{
@@ -701,7 +702,7 @@ void VR_EP_Step ()
 	if ((G->vr_et_s == 20.0f) && ((w == G->world.ofs ()) || (t > 1.20000005f)))
 	{
 		// VR_Test_Check(w == world && VRGetEntWeapon(p, cVR_MainHand) == WID_SWORD && vlen(c.origin - vr_ep_at) < 16,
-		t0 = ((w == G->world.ofs ()) && ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 13.0f)) &&
+		t0 = ((w == G->world.ofs ()) && ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_SWORD)) &&
 		     qbi::vlen (E (c)->origin - G->vr_ep_at) < 16.0f;
 		// sprintf("pulled back along the blade: out, in the hand (weapon %g; the crate moved %.1f units)", VRGetEntWeapon(p, cVR_MainHand), vlen(c.origin - vr_ep_at)));
 		t6 = E (p)->weapon + (E (p)->weapon2 * 0.0f);
@@ -717,7 +718,8 @@ void VR_EP_Step ()
 	if ((G->vr_et_s == 30.0f) && (t > 0.200000003f))
 	{
 		// VR_Test_Check(!VR_Crate_Is(c) && w == world && VRGetEntWeapon(p, cVR_MainHand) == WID_SWORD,
-		t0 = !qc::VR_Crate_Is (Ent (c)) && (w == G->world.ofs ()) && ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 13.0f);
+		t0 = !qc::VR_Crate_Is (Ent (c)) && (w == G->world.ofs ()) &&
+		     ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_SWORD);
 		// sprintf("the crate broken: the blade back in the hand (a crate %g, weapon %g)", VR_Crate_Is(c), VRGetEntWeapon(p, cVR_MainHand)));
 		t9 = qc::VR_Crate_Is (Ent (c));
 		bi::sprintf (qstr::the_crate_broken_the_blade_back, t9, E (p)->weapon + (E (p)->weapon2 * 0.0f));

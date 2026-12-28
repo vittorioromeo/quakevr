@@ -376,7 +376,7 @@ void knight_pause1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_pause1);
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.use = knight_pause;
 	self.set (&qfields::use, game::Fn (fnum::knight_pause));
 	// self.think = knight_pause1;

@@ -20,6 +20,7 @@
 #include "gview/vr_mg3_infected.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -509,7 +510,7 @@ void MG3_Infected_DropWeapon ()
 	else if (QCPP_SEQ (self->classname, qstr::monster_army))
 	{
 		// VR_DropEnemyGun(WID_GRUNTGUN);
-		qc::VR_DropEnemyGun (self, 15.0f);
+		qc::VR_DropEnemyGun (self, WID_GRUNTGUN);
 		// vr_mg3_infected_drops++;
 		G->vr_mg3_infected_drops = G->vr_mg3_infected_drops + 1.0f;
 		// else if(self.classname == "monster_enforcer")
@@ -517,7 +518,7 @@ void MG3_Infected_DropWeapon ()
 	else if (QCPP_SEQ (self->classname, qstr::monster_enforcer))
 	{
 		// VR_DropEnemyGun(WID_ENFRIFLE);
-		qc::VR_DropEnemyGun (self, 16.0f);
+		qc::VR_DropEnemyGun (self, WID_ENFRIFLE);
 		// vr_mg3_infected_drops++;
 		G->vr_mg3_infected_drops = G->vr_mg3_infected_drops + 1.0f;
 		// else if((self.classname == "monster_knight" || self.classname == "monster_hell_knight") &&
@@ -813,7 +814,7 @@ void MG3_Infected_Turn (Ent attacker)
 	// self.vr_knockdown = 0;
 	game::self ().set (&qfields::vr_knockdown, 0.0f);
 	// self.deadflag = DEAD_NO;
-	game::self ().set (&qfields::deadflag, 0.0f);
+	game::self ().set (&qfields::deadflag, qk::DEAD_NO);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.avelocity = '0 0 0';
@@ -1048,7 +1049,7 @@ float MG3_HKnight_TestRise (Ent self)
 	if (!QI (bi::walkmove (0.0f, 0.0f)))
 	{
 		// self.solid = SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// return FALSE;
 		return 0.0f;
 	}
@@ -1075,7 +1076,7 @@ void MG3_HKnight_Lie (Ent self)
 	}
 	self.set (&qfields::frame, ternary);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.think = MG3_HKnight_Lie;
 	self.set (&qfields::think, game::Fn (fnum::MG3_HKnight_Lie));
 	// self.nextthink = time + 9999;

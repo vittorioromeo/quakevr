@@ -66,7 +66,7 @@ float VR_Grab_Query (float xHand, float xUpTo)
 		return qk::VR_GRAB_AMMO_POUCH;
 	}
 	// return VR_GRAB_NONE;
-	return 0.0f;
+	return qk::VR_GRAB_NONE;
 }
 
 // vr_grab.qc:56

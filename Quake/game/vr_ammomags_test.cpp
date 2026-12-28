@@ -11,6 +11,7 @@
 #include "gview/vr_ammomags_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -240,7 +241,7 @@ void VR_AMT_Launcher (float xWid)
 	// VR_Reload_PlayerFrame();
 	qc::VR_Reload_PlayerFrame ();
 	// float k = xWid == WID_ROCKET_LAUNCHER ? 5 : 6;
-	k = xWid == 10.0f ? 5.0f : 6.0f;
+	k = xWid == WID_ROCKET_LAUNCHER ? 5.0f : 6.0f;
 	// VR_Test_Check(self.vr_pouch_kind == k && self.vr_pouch_kind2 == k + 8 && self.vr_pouch_count2 == 5,
 	t0 = QI ((self->vr_pouch_kind == k) && (self->vr_pouch_kind2 == (k + 8.0f)) && (self->vr_pouch_count2 == 5.0f));
 	// self.vr_pouch_kind2, k, k + 8, self.vr_pouch_count2));
@@ -335,7 +336,7 @@ void VR_AmmoMags_Test ()
 		// VRGiveEntWeapon(self, cVR_MainHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 		// VR_AMT_Give(cVR_OffHand, WID_NAILGUN, QVR_WPNFLAG_NOMAG, 0);
-		qc::VR_AMT_Give (self, qk::cVR_OffHand, 6.0f, qk::QVR_WPNFLAG_NOMAG, 0.0f);
+		qc::VR_AMT_Give (self, qk::cVR_OffHand, WID_NAILGUN, qk::QVR_WPNFLAG_NOMAG, 0.0f);
 		// self.ammo_nails = 50;
 		self.set (&qfields::ammo_nails, 50.0f);
 		// self.ammo_lava_nails = 30;
@@ -410,7 +411,7 @@ void VR_AmmoMags_Test ()
 		return;
 	}
 	// VR_AMT_Give(cVR_MainHand, WID_NAILGUN, QVR_WPNFLAG_NOMAG, 0);
-	qc::VR_AMT_Give (self, qk::cVR_MainHand, 6.0f, qk::QVR_WPNFLAG_NOMAG, 0.0f);
+	qc::VR_AMT_Give (self, qk::cVR_MainHand, WID_NAILGUN, qk::QVR_WPNFLAG_NOMAG, 0.0f);
 	// self.ammo_nails = 50;
 	self.set (&qfields::ammo_nails, 50.0f);
 	// self.ammo_lava_nails = 30;
@@ -533,7 +534,7 @@ void VR_AmmoMags_Test ()
 	bi::sprintf (qstr::seated_it_fires_lava_nails_flags, f1, self->currentammo, self->weaponmodel.bits (), F (OFS_RETURN));
 	qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
 	// VR_Test_Check(WeaponIdToAmmoId(WID_NAILGUN, VRGetEntWeaponFlags(self, cVR_MainHand)) == AID_LAVA_NAILS,
-	F (OFS_RETURN) = qc::WeaponIdToAmmoId (6.0f, self->weaponflags + (self->weaponflags2 * 0.0f));
+	F (OFS_RETURN) = qc::WeaponIdToAmmoId (WID_NAILGUN, self->weaponflags + (self->weaponflags2 * 0.0f));
 	// "its shots the lava nails' (WeaponIdToAmmoId by its flags)");
 	qc::VR_Test_Check (float (F (OFS_RETURN) == qk::AID_LAVA_NAILS), qstr::its_shots_the_lava_nails);
 	// entity r2 = VR_AMT_Take(cVR_OffHand, FALSE);
@@ -564,13 +565,13 @@ void VR_AmmoMags_Test ()
 	bi::sprintf (qstr::the_plain_one_seated_nails_again, self->weaponmodel.bits ());
 	qc::VR_Test_Check (t15, Str (QI (F (OFS_RETURN))));
 	// VR_AMT_Launcher(WID_ROCKET_LAUNCHER);
-	qc::VR_AMT_Launcher (10.0f);
+	qc::VR_AMT_Launcher (WID_ROCKET_LAUNCHER);
 	// VR_AMT_Launcher(WID_GRENADE_LAUNCHER);
-	qc::VR_AMT_Launcher (8.0f);
+	qc::VR_AMT_Launcher (WID_GRENADE_LAUNCHER);
 	// cvar_set("vr_reload_mode", "2");
 	bi::cvar_set (qstr::vr_reload_mode, qstr::n2);
 	// VR_AMT_Give(cVR_MainHand, WID_NAILGUN, 0, 10);
-	qc::VR_AMT_Give (self, qk::cVR_MainHand, 6.0f, 0.0f, 10.0f);
+	qc::VR_AMT_Give (self, qk::cVR_MainHand, WID_NAILGUN, 0.0f, 10.0f);
 	// VR_Reload_PlayerFrame();
 	qc::VR_Reload_PlayerFrame ();
 	// VR_Test_Check(!VR_Reload_AmmoByMag(self, cVR_MainHand) && self.vr_pouch_kind2 == 0, "simple mode: no halves");
@@ -586,7 +587,7 @@ void VR_AmmoMags_Test ()
 	// self.vr_flatscreen = 1;
 	self.set (&qfields::vr_flatscreen, 1.0f);
 	// VR_AMT_Give(cVR_MainHand, WID_NAILGUN, 0, 10);
-	qc::VR_AMT_Give (self, qk::cVR_MainHand, 6.0f, 0.0f, 10.0f);
+	qc::VR_AMT_Give (self, qk::cVR_MainHand, WID_NAILGUN, 0.0f, 10.0f);
 	// VR_Test_Check(!VR_Reload_AmmoByMag(self, cVR_MainHand), "flat play: the ammo by N, not by the magazine");
 	qc::VR_Test_Check (float (!qc::VR_Reload_AmmoByMag (G->self, qk::cVR_MainHand)), qstr::flat_play_the_ammo_by_n);
 	// ToggleSecondaryAmmo(cVR_MainHand);

@@ -11,6 +11,7 @@
 #include "gview/vr_airskewer_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -102,7 +103,7 @@ Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 	// setorigin(g, xAt - (g.mins + g.maxs) * 0.5);
 	bi::setorigin (Ent (g_), xAt - ((E (g_)->mins + E (g_)->maxs) * 0.5f));
 	// g.movetype = MOVETYPE_NONE;
-	Ent (g_).set (&qfields::movetype, 0.0f);
+	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if(xThrown)
 	if (xThrown != 0.0f)
 	{
@@ -156,7 +157,7 @@ void VR_AS_Frame (Ent self)
 	if (t0 && t10)
 	{
 		// VR_EH_Give(WID_SWORD, 0);
-		qc::VR_EH_Give (self, 13.0f, 0.0f);
+		qc::VR_EH_Give (self, WID_SWORD, 0.0f);
 		// vr_as_rest = VRGetHandPos(cVR_MainHand);
 		G->vr_as_rest = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
 		// VR_ET_To(1);

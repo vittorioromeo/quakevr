@@ -13,6 +13,7 @@
 #include "gview/vr_stalepose_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -405,7 +406,7 @@ void VR_SPT_Frame ()
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove (Ent (g_));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SWORD, 60);
-		I (OFS_RETURN) = qc::VR_AGT_Spawn (13.0f, 60.0f).ofs ();
+		I (OFS_RETURN) = qc::VR_AGT_Spawn (WID_SWORD, 60.0f).ofs ();
 		g_ = I (OFS_RETURN);
 		G->vr_agt_grunt = game::Ent (I (OFS_RETURN));
 		// vr_spt_done = FALSE;

@@ -21,6 +21,7 @@
 #include "game_ent.h"
 #include "vr_to.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -512,37 +513,37 @@ float VR_SmallGib_TestSpeedSit (Ent m, float xStep)
 	// if(xStep == 1) { return QVR_SGIB_SIT_MELEE; }
 	if (xStep == 1.0f)
 	{
-		return 1.0f;
+		return qk::QVR_SGIB_SIT_MELEE;
 	}
 	// if(xStep == 2) { return QVR_SGIB_SIT_SAW; }
 	if (xStep == 2.0f)
 	{
-		return 2.0f;
+		return qk::QVR_SGIB_SIT_SAW;
 	}
 	// if(xStep == 3) { return QVR_SGIB_SIT_GUNS; }
 	if (xStep == 3.0f)
 	{
-		return 3.0f;
+		return qk::QVR_SGIB_SIT_GUNS;
 	}
 	// if(xStep == 4) { return QVR_SGIB_SIT_EXPLOSIONS; }
 	if (xStep == 4.0f)
 	{
-		return 4.0f;
+		return qk::QVR_SGIB_SIT_EXPLOSIONS;
 	}
 	// if(xStep == 5) { return QVR_SGIB_SIT_THROWN; }
 	if (xStep == 5.0f)
 	{
-		return 5.0f;
+		return qk::QVR_SGIB_SIT_THROWN;
 	}
 	// if(xStep == 6) { return QVR_SGIB_SIT_OTHER; }
 	if (xStep == 6.0f)
 	{
-		return 6.0f;
+		return qk::QVR_SGIB_SIT_OTHER;
 	}
 	// if(xStep == 9) { return QVR_SGIB_SIT_BURST; }
 	if (xStep == 9.0f)
 	{
-		return 9.0f;
+		return qk::QVR_SGIB_SIT_BURST;
 	}
 	// return m.vr_corpse == 2 ? QVR_SGIB_SIT_CORPSE : QVR_SGIB_SIT_GIBBED;
 	if (E (m)->vr_corpse == 2.0f)
@@ -682,7 +683,7 @@ void VR_SmallGib_TestSpeedLaunch (Ent m, float xStep)
 		}
 		Ent (e).set (&qfields::classname, game::Str (ternary));
 		// e.weapon = WID_AXE;
-		Ent (e).set (&qfields::weapon, 2.0f);
+		Ent (e).set (&qfields::weapon, WID_AXE);
 		// e.super_damage_finished = time + 30;
 		Ent (e).set (&qfields::super_damage_finished, G->time + 30.0f);
 		// setorigin(e, mid + side * (m.maxs_x + 8));
@@ -830,7 +831,7 @@ void VR_SmallGib_TestSpeedLaunch (Ent m, float xStep)
 					// VR_SmallGib_Tear(m, VRGetHandPos(cVR_MainHand), -side, 1, VR_SmallGib_TestSpeedSit(m, xStep));
 					v7 = (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f);
 					v6 = glm::vec3 (0.0f, 0.0f, 0.0f) - side;
-					qc::VR_SmallGib_Tear (m, v7, v6, 1.0f, qc::VR_SmallGib_TestSpeedSit (m, xStep));
+					qc::VR_SmallGib_Tear (m, v7, v6, qk::cVR_MainHand, qc::VR_SmallGib_TestSpeedSit (m, xStep));
 					// else
 					// VR_SmallGib_Hit(m, self, self, 35);
 				}
@@ -2175,11 +2176,11 @@ void VR_SmallGib_TestStart (float xCase)
 		else if (xCase == 4.0f)
 		{
 			// VR_SmallGib_TestBlows(m, self, QVR_HITKIND_MELEE, WID_AXE, FALSE, dmg, n, "axe blade");
-			qc::VR_SmallGib_TestBlows (Ent (m), G->self, qk::QVR_HITKIND_MELEE, 2.0f, 0.0f, dmg, n, qstr::axe_blade);
+			qc::VR_SmallGib_TestBlows (Ent (m), G->self, qk::QVR_HITKIND_MELEE, WID_AXE, 0.0f, dmg, n, qstr::axe_blade);
 			// VR_SmallGib_TestBlows(m, self, QVR_HITKIND_MELEE, WID_AXE, TRUE, dmg, n, "axe pommel");
-			qc::VR_SmallGib_TestBlows (Ent (m), G->self, qk::QVR_HITKIND_MELEE, 2.0f, 1.0f, dmg, n, qstr::axe_pommel);
+			qc::VR_SmallGib_TestBlows (Ent (m), G->self, qk::QVR_HITKIND_MELEE, WID_AXE, 1.0f, dmg, n, qstr::axe_pommel);
 			// VR_SmallGib_TestBlows(m, self, QVR_HITKIND_MELEE, WID_SWORD, FALSE, dmg, n, "sword blade");
-			qc::VR_SmallGib_TestBlows (Ent (m), G->self, qk::QVR_HITKIND_MELEE, 13.0f, 0.0f, dmg, n, qstr::sword_blade);
+			qc::VR_SmallGib_TestBlows (Ent (m), G->self, qk::QVR_HITKIND_MELEE, WID_SWORD, 0.0f, dmg, n, qstr::sword_blade);
 			// VR_SmallGib_TestBlows(m, self, QVR_HITKIND_MELEE, WID_FIST, FALSE, 25, n, "a strong punch");
 			qc::VR_SmallGib_TestBlows (Ent (m), G->self, qk::QVR_HITKIND_MELEE, 0.0f, 0.0f, 25.0f, n, qstr::a_strong_punch);
 			// else if(xCase == 6)
@@ -2995,7 +2996,7 @@ void VR_SmallGib_TestFrame ()
 					// inf.classname = "thrown_weapon";
 					Ent (inf).set (&qfields::classname, qstr::thrown_weapon);
 					// inf.weapon = WID_AXE;
-					Ent (inf).set (&qfields::weapon, 2.0f);
+					Ent (inf).set (&qfields::weapon, WID_AXE);
 					// setorigin(inf, hm + normalize(self.origin - hm) * 16);
 					bi::setorigin (Ent (inf), hm + (qbi::normalize (E (G->self)->origin - hm) * 16.0f));
 					// inf.velocity = normalize(hm - self.origin) * 600;
@@ -3008,7 +3009,7 @@ void VR_SmallGib_TestFrame ()
 				else
 				{
 					game::self ().set (&qfields::weapon,
-					                   k == 0.0f ? 13.0f : (k == 1.0f ? 2.0f : (k == 2.0f ? 17.0f : 0.0f)));
+					                   k == 0.0f ? WID_SWORD : (k == 1.0f ? WID_AXE : (k == 2.0f ? WID_CROWBAR : WID_FIST)));
 					// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, hm, normalize(hm - self.origin));
 					qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, hm, qbi::normalize (hm - E (G->self)->origin));
 					// T_Damage(m, inf, self, 20);
@@ -3059,7 +3060,7 @@ void VR_SmallGib_TestFrame ()
 				// float oldWeapon = self.weapon;
 				oldWeapon = E (G->self)->weapon;
 				// self.weapon = WID_CHAINSAW;
-				game::self ().set (&qfields::weapon, 14.0f);
+				game::self ().set (&qfields::weapon, WID_CHAINSAW);
 				// vector mid = (m.absmin + m.absmax) * 0.5;
 				mid = (E (m)->absmin + E (m)->absmax) * 0.5f;
 				// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, mid, normalize(mid - self.origin));

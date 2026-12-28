@@ -263,9 +263,9 @@ void rotate_object_continuously (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.solid = SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.angles = '0 0 0';
 	}
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));

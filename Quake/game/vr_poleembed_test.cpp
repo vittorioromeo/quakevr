@@ -309,7 +309,7 @@ void VR_PE_PoleFrame ()
 		{
 			// VR_EH_Give(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_SPEAR));
 			t90 = qc::VR_ADMelee_Flags (WID_SWORD);
-			qc::VR_EH_Give (game::self (), 13.0f, t90);
+			qc::VR_EH_Give (game::self (), qk::VR_SWORDKIND_SPEAR, t90);
 			// else
 			// VRSetHandEmpty(p, h);
 		}
@@ -525,7 +525,7 @@ void VR_PE_JitterFrame ()
 		// cvar_set("vr_embed_probe", "on"); // (the hand's place on the sword held, kept before it goes in: embedGripProbe)
 		bi::cvar_set (qstr::vr_embed_probe, qstr::on);
 		// VR_EH_Give(WID_SWORD, 0);
-		qc::VR_EH_Give (game::self (), 13.0f, 0.0f);
+		qc::VR_EH_Give (game::self (), WID_SWORD, 0.0f);
 		// VR_PE_Grunt(42);
 		qc::VR_PE_Grunt (42.0f);
 		// VR_ET_To(1);
@@ -734,7 +734,7 @@ void VR_VS_Frame ()
 	// float u = time - vr_vs_t0;
 	u = G->time - G->vr_vs_t0;
 	// float off = cVR_OffHand;
-	off = 0.0f;
+	off = qk::cVR_OffHand;
 	// entity w = VR_EH_Blade();
 	w = qc::VR_EH_Blade (game::self ()).ofs ();
 	// float fixed = vr_et_case != 1; // (the sliding case second: the third case's off hand never took the pole, whichever it was)
@@ -794,7 +794,7 @@ void VR_VS_Frame ()
 			return;
 		}
 		// VR_EH_Blow(vr_et_case == 0 ? WID_LIGHTNING : WID_SWORD, 6, 0, FALSE, t);
-		qc::VR_EH_Blow (G->vr_et_case == 0.0f ? 11.0f : 13.0f, 6.0f, 0.0f, 0.0f, t);
+		qc::VR_EH_Blow (G->vr_et_case == 0.0f ? WID_LIGHTNING : WID_SWORD, 6.0f, 0.0f, 0.0f, t);
 		// return;
 		return;
 	}
@@ -936,7 +936,7 @@ void VR_VS_Frame ()
 		// vr_vs_along = cvar_hget(cvarh_vr_embed_probe_palong);
 		G->vr_vs_along = qbi::cvar_hget (G->cvarh_vr_embed_probe_palong);
 		// VR_EH_Blow(vr_et_case == 0 ? WID_LIGHTNING : WID_SWORD, 6, 0, FALSE, t); // (its state 3: the main hand's stab glide)
-		qc::VR_EH_Blow (G->vr_et_case == 0.0f ? 11.0f : 13.0f, 6.0f, 0.0f, 0.0f, t);
+		qc::VR_EH_Blow (G->vr_et_case == 0.0f ? WID_LIGHTNING : WID_SWORD, 6.0f, 0.0f, 0.0f, t);
 		// localcmd(sprintf("vr_mock_hand_to off by %v\n", vr_eh_end - vr_eh_start)); // (the off hand with it, as glided)
 		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_to_off_by, G->vr_eh_end - G->vr_eh_start));
 		// VR_VS_To(9);

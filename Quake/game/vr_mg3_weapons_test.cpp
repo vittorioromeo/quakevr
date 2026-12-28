@@ -11,6 +11,7 @@
 #include "gview/vr_mg3_weapons_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -725,11 +726,14 @@ void MG3_WT_HitButton (Ent p, Ent b, float k)
 				// else if(k == 5) VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', '0 0 0');
 				break;
 			case 5:
-				qc::VR_Hit_Begin (5.0f, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
+				qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT,
+				                  qk::cVR_MainHand,
+				                  glm::vec3 (0.0f, 0.0f, 0.0f),
+				                  glm::vec3 (0.0f, 0.0f, 0.0f));
 				// else if(k == 6) VR_Hit_Begin(QVR_HITKIND_SPLASH, -1, '0 0 0', '0 0 0');
 				break;
 			case 6:
-				qc::VR_Hit_Begin (6.0f, -1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
+				qc::VR_Hit_Begin (qk::QVR_HITKIND_SPLASH, -1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 				// else VR_Hit_End();
 				break;
 			default:
@@ -796,7 +800,7 @@ void MG3_WT_AxeButtons ()
 		// MG3_WT_HitButton(p, b, 6);
 		qc::MG3_WT_HitButton (Ent (p), Ent (b), 6.0f);
 		// if(b.state == STATE_BOTTOM && b.health > 0) shut++;
-		if (E (b)->state == 1.0f && E (b)->health > 0.0f)
+		if (E (b)->state == qk::STATE_BOTTOM && E (b)->health > 0.0f)
 		{
 			shut = shut + 1.0f;
 		}
@@ -823,7 +827,7 @@ void MG3_WT_AxeButtons ()
 		// MG3_WT_HitButton(p, b, k);
 		qc::MG3_WT_HitButton (Ent (p), Ent (b), k);
 		// if(b.state != STATE_BOTTOM) opened++;
-		if (E (b)->state != 1.0f)
+		if (E (b)->state != qk::STATE_BOTTOM)
 		{
 			opened = opened + 1.0f;
 			// else dprint(sprintf("mg3wtest: button at %s (target %s) stayed shut to blow kind %g\n", vtos((b.absmin + b.absmax) * 0.5), b.target, k));
@@ -1186,7 +1190,7 @@ void MG3_WT_LaserPickup ()
 	bi::dprint (
 	    bi::sprintf (qstr::mg3wtest_hand_g_model_s_cells, E (p)->weapon, E (p)->weaponmodel.bits (), E (p)->ammo_cells));
 	// VR_Test_Check(p.weapon == WID_LASER_CANNON && p.weaponmodel == "progs/v_laserg.mdl", "taken: the laser cannon in the main hand");
-	qc::VR_Test_Check (float ((E (p)->weapon == 12.0f) && QCPP_SEQ (E (p)->weaponmodel, qstr::progs_v_laserg_mdl)),
+	qc::VR_Test_Check (float ((E (p)->weapon == WID_LASER_CANNON) && QCPP_SEQ (E (p)->weaponmodel, qstr::progs_v_laserg_mdl)),
 	                   qstr::taken_the_laser_cannon_in_the);
 	// VR_Test_VerdictPart("laser pickup");
 	qc::VR_Test_VerdictPart (qstr::laser_pickup);

@@ -3250,7 +3250,7 @@ void ad_toggleupgradehook ()
 		// self.ad_moditems = self.ad_moditems | ad_IT_UPGRADE_GHOOK;
 		self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)qk::ad_IT_UPGRADE_GHOOK));
 		// self.ad_gh_hookstyle = ad_GNC_HOOKLINE;
-		self.set (&qfields::ad_gh_hookstyle, 0.0f);
+		self.set (&qfields::ad_gh_hookstyle, qk::ad_GNC_HOOKLINE);
 		// ad_update_configflag(ad_SVR_UPDGHOOK, ad_TRUE);
 		qc::ad_update_configflag (qk::ad_SVR_UPDGHOOK, 1.0f);
 		// self.weapon = ad_IT_AXE;

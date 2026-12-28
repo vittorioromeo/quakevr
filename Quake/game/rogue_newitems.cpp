@@ -130,7 +130,7 @@ void newitems_touch (Ent self)
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if(self.classname != "item_sphere")
 	if (QI (QCPP_SNE (self->classname, qstr::item_sphere)))
 	{

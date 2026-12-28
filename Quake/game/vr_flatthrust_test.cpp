@@ -13,6 +13,7 @@
 #include "gview/vr_flatthrust_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -141,7 +142,7 @@ void VR_FT_Case ()
 	// float c = vr_et_case;
 	c = G->vr_et_case;
 	// vr_ft_wid = WID_SWORD;
-	G->vr_ft_wid = 13.0f;
+	G->vr_ft_wid = WID_SWORD;
 	// vr_ft_flags = 0;
 	G->vr_ft_flags = 0.0f;
 	// vr_ft_ahead = 40;
@@ -190,7 +191,7 @@ void VR_FT_Case ()
 		return;
 	}
 	// vr_ft_wid = WID_AXE;
-	G->vr_ft_wid = 2.0f;
+	G->vr_ft_wid = WID_AXE;
 	// vr_ft_name = "axe";
 	G->vr_ft_name = qstr::axe;
 	// };
@@ -359,7 +360,7 @@ void VR_FT_Frame ()
 	}
 	// else if(vr_et_s == 1 && t > 0.3 && VRGetEntWeapon(p, h) != WID_FIST) // (drawn, a flip turned over)
 	if (((G->vr_et_s == 1.0f) && (t > 0.300000012f)) &&
-	    ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) != 0.0f)
+	    ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) != WID_FIST)
 	{
 		// if(vr_et_on == 59 && vr_et_case == 0)
 		if ((G->vr_et_on == 59.0f) && (G->vr_et_case == 0.0f))
@@ -393,7 +394,7 @@ void VR_FT_Frame ()
 		// float dmg = vr_ft_hp - vr_et_m.health;
 		dmg = G->vr_ft_hp - E (G->vr_et_m)->health;
 		// if(vr_ft_wid == WID_AXE)
-		if (G->vr_ft_wid == 2.0f)
+		if (G->vr_ft_wid == WID_AXE)
 		{
 			// dprint(sprintf("flatthrust: the axe's V did %g damage\n", dmg));
 			bi::dprint (bi::sprintf (qstr::flatthrust_the_axe_s_v_did, dmg));
@@ -493,7 +494,7 @@ void VR_FT_Frame ()
 		{
 			// VR_Test_Check(w == world && VRGetEntWeapon(p, h) != WID_FIST,
 			t7 = w == G->world.ofs () &&
-			     ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) != 0.0f;
+			     ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) != WID_FIST;
 			// sprintf("%s: fire pulls it out (%g presses), back in the hand", vr_ft_name, vr_ft_n));
 			bi::sprintf (qstr::s_fire_pulls_it_out_g, G->vr_ft_name, G->vr_ft_n);
 			qc::VR_Test_Check (t7, game::Str (QI (F (OFS_RETURN))));
@@ -536,7 +537,7 @@ void VR_FM5_Case ()
 	// float c = vr_et_case;
 	c = G->vr_et_case;
 	// vr_ft_wid = WID_SWORD;
-	G->vr_ft_wid = 13.0f;
+	G->vr_ft_wid = WID_SWORD;
 	// vr_ft_flags = 0;
 	G->vr_ft_flags = 0.0f;
 	// vr_ft_ahead = 36;
@@ -550,14 +551,14 @@ void VR_FM5_Case ()
 	// if(c == 1) { vr_ft_wid = WID_AXE; vr_ft_name = "2h equip axe"; return; }
 	if (c == 1.0f)
 	{
-		G->vr_ft_wid = 2.0f;
+		G->vr_ft_wid = WID_AXE;
 		G->vr_ft_name = qstr::n2h_equip_axe;
 		return;
 	}
 	// if(c == 2) { vr_ft_wid = WID_MJOLNIR; vr_ft_name = "2h equip mjolnir"; return; }
 	if (c == 2.0f)
 	{
-		G->vr_ft_wid = 3.0f;
+		G->vr_ft_wid = WID_MJOLNIR;
 		G->vr_ft_name = qstr::n2h_equip_mjolnir;
 		return;
 	}

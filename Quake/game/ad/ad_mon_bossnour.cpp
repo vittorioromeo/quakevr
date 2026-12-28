@@ -738,9 +738,9 @@ void ad_Setup_NourBomb (Ent self, glm::vec3 ad_bombofs, float ad_bombframe)
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_attachment.skin = 0;
 		self->ad_attachment.set (&qfields::skin, 0.0f);
 		// sound (self, ad_CHAN_WEAPON, "nour/attack2.wav", 1, ad_ATTN_NORM);
@@ -910,9 +910,9 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_attachment.skin = 1;
 		self->ad_attachment.set (&qfields::skin, 1.0f);
 		// sound (self, ad_CHAN_WEAPON, "nour/attack2.wav", 1, ad_ATTN_NORM);
@@ -1364,9 +1364,9 @@ void ad_nour_spawntether (Ent self)
 	// self.ad_movelast.ad_classtype = ad_CT_TETHERENT;
 	self->ad_movelast.set (&qfields::ad_classtype, qk::ad_CT_TETHERENT);
 	// self.ad_movelast.movetype = ad_MOVETYPE_NONE;
-	self->ad_movelast.set (&qfields::movetype, 0.0f);
+	self->ad_movelast.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_movelast.solid = ad_SOLID_NOT;
-	self->ad_movelast.set (&qfields::solid, 0.0f);
+	self->ad_movelast.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_movelast.origin = self.origin;
 	self->ad_movelast.set (&qfields::origin, self->origin);
 	// setsize (self.ad_movelast, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -1492,7 +1492,7 @@ void ad_nour_awake ()
 	// self.ad_noinfighting = ad_TRUE;  // No infighting
 	game::self ().set (&qfields::ad_noinfighting, 1.0f);
 	// self.takedamage = ad_DAMAGE_NO; // Still immune to damage
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.yaw_speed = 20;   // Average Speed
 	game::self ().set (&qfields::yaw_speed, 20.0f);
 	// self.velocity = '0 0 0';  // Make sure stationary
@@ -1638,7 +1638,7 @@ void ad_nour_awake ()
 	// ad_Resist_ChangeType(self,ad_TRUE); // resist everything
 	qc::ad_Resist_ChangeType (G->self, 1.0f);
 	// self.deadflag = ad_DEAD_NO;
-	game::self ().set (&qfields::deadflag, 0.0f);
+	game::self ().set (&qfields::deadflag, qk::DEAD_NO);
 	// self.ad_liquidbase = self.ad_liquidcheck = 0;
 	game::self ().set (&qfields::ad_liquidcheck, 0.0f);
 	game::self ().set (&qfields::ad_liquidbase, 0.0f);
@@ -1767,9 +1767,9 @@ void ad_monster_nour ()
 	// precache_sound ("nour/bounce.wav");
 	bi::precache_sound (qstr::nour_bounce_wav);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_bboxtype = ad_BBOX_WIDE;  // Wraith Body
 	self.set (&qfields::ad_bboxtype, qk::ad_BBOX_WIDE);
 	// if (self.health < 1) self.health = 1200;
@@ -1892,7 +1892,7 @@ void ad_monster_nour ()
 		// self.ad_pain_finished = ad_LARGE_TIMER;
 		self.set (&qfields::ad_pain_finished, qk::ad_LARGE_TIMER);
 		// self.takedamage = ad_DAMAGE_NO; // Immune to damage
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
 		self.set (&qfields::flags, qk::FL_MONSTER);
 		// self.ad_bossflag = ad_TRUE;   // Boss flag (like FL_MONSTER)

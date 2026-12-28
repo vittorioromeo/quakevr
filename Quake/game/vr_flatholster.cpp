@@ -14,6 +14,7 @@
 #include "gview/vr_flatholster.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -177,7 +178,7 @@ void VR_FlatHolster_Swap (float hs, float hand)
 		return;
 	}
 	// if(empty && hw == WID_FIST)
-	if (empty && (hw == 0.0f))
+	if (empty && (hw == WID_FIST))
 	{
 		// dprint(sprintf("flat holsters: holster %g, hand %g: both empty\n", hs, hand));
 		bi::dprint (bi::sprintf (qstr::flat_holsters_holster_g_hand_g_2, hs, hand));
@@ -207,7 +208,7 @@ void VR_FlatHolster_Swap (float hs, float hand)
 		qc::VRSetHandEmpty (G->self, hand);
 	}
 	// if(hw != WID_FIST)
-	if (hw != 0.0f)
+	if (hw != WID_FIST)
 	{
 		// VRDrawHolsterWeapon(self, hand, hs); // (the holster empty, its record in the hand)
 		qc::VRDrawHolsterWeapon (self, G->self, hand, hs);
@@ -239,7 +240,7 @@ void VR_FlatHolster_Drop (Ent self, float hs)
 	// float wid = getHolsterWeapon(hs);
 	wid = qc::getHolsterWeapon (self, hs);
 	// if(wid == WID_FIST)
-	if (wid == 0.0f)
+	if (wid == WID_FIST)
 	{
 		// dprint(sprintf("flat holsters: holster %g: empty, nothing dropped\n", hs));
 		bi::dprint (bi::sprintf (qstr::flat_holsters_holster_g_empty_nothing, hs));
@@ -290,7 +291,7 @@ void VR_FlatHolster_Drop (Ent self, float hs)
 		}
 		// setHolsterWeapon(hs, WID_FIST);
 	}
-	qc::setHolsterWeapon (self, hs, 0.0f);
+	qc::setHolsterWeapon (self, hs, WID_FIST);
 	// setHolsterWeaponModel(hs, WeaponIdToModel(WID_FIST, 0 /* weaponflags ./));
 	qc::setHolsterWeaponModel (self, hs, game::Str (QI (qc::WeaponIdToModel (0.0f, 0.0f).bits ())));
 	// setHolsterWeaponFlags(hs, 0);
@@ -327,9 +328,9 @@ void VR_FlatHolster_Set (Ent self, float hs, float wid, float wfl, Ent inst)
 	}
 	qc::setHolsterWeaponModel (self, hs, game::Str (ternary));
 	// setHolsterWeaponFlags(hs, wid == WID_FIST ? 0 : wfl);
-	qc::setHolsterWeaponFlags (self, hs, wid == 0.0f ? 0.0f : wfl);
+	qc::setHolsterWeaponFlags (self, hs, wid == WID_FIST ? 0.0f : wfl);
 	// VRSetEntHolsterWeaponInst(self, hs, wid == WID_FIST ? world : inst);
-	qc::VRSetEntHolsterWeaponInst (self, hs, Ent (wid == 0.0f ? G->world.ofs () : inst.ofs ()));
+	qc::VRSetEntHolsterWeaponInst (self, hs, Ent (wid == WID_FIST ? G->world.ofs () : inst.ofs ()));
 	// };
 }
 
@@ -349,7 +350,7 @@ void VR_FlatHolster_SwapHolsters (Ent self, float a, float b)
 	// float widB = getHolsterWeapon(hsB);
 	widB = qc::getHolsterWeapon (self, hsB);
 	// if(a == b || (widA == WID_FIST && widB == WID_FIST))
-	if (a == b || ((widA == 0.0f) && (widB == 0.0f)))
+	if (a == b || ((widA == WID_FIST) && (widB == WID_FIST)))
 	{
 		// dprint(sprintf("flat holsters: holsters %g, %g: nothing to move\n", a, b));
 		bi::dprint (bi::sprintf (qstr::flat_holsters_holsters_g_g_nothing, a, b));
@@ -572,7 +573,8 @@ float VR_FlatHolster_FreeFor (Ent self, float xHand, float prefer, float vacant)
 	const FnFrame frame (fnum::VR_FlatHolster_FreeFor);
 	float k, row, side, i;
 	// if(prefer >= 0 && (prefer == vacant || getHolsterWeapon(VR_FlatHolster_Hotspot(prefer)) == WID_FIST))
-	if ((prefer >= 0.0f) && (prefer == vacant || qc::getHolsterWeapon (self, qc::VR_FlatHolster_Hotspot (prefer)) == 0.0f))
+	if ((prefer >= 0.0f) &&
+	    (prefer == vacant || qc::getHolsterWeapon (self, qc::VR_FlatHolster_Hotspot (prefer)) == WID_FIST))
 	{
 		// return prefer;
 		return prefer;
@@ -609,7 +611,7 @@ float VR_FlatHolster_FreeFor (Ent self, float xHand, float prefer, float vacant)
 			i = 4.0f + side;
 		}
 		// if(i == vacant || getHolsterWeapon(VR_FlatHolster_Hotspot(i)) == WID_FIST)
-		if ((i == vacant) || (qc::getHolsterWeapon (self, qc::VR_FlatHolster_Hotspot (i)) == 0.0f))
+		if ((i == vacant) || (qc::getHolsterWeapon (self, qc::VR_FlatHolster_Hotspot (i)) == WID_FIST))
 		{
 			// return i;
 			return i;
@@ -678,7 +680,7 @@ void VR_FlatHolster_Cycle (float xHand)
 		if (!((i < 6.0f) && (next < 0.0f)))
 			break;
 		// if(getHolsterWeapon(VR_FlatHolster_Hotspot(i)) != WID_FIST)
-		if (qc::getHolsterWeapon (self, qc::VR_FlatHolster_Hotspot (i)) != 0.0f)
+		if (qc::getHolsterWeapon (self, qc::VR_FlatHolster_Hotspot (i)) != WID_FIST)
 		{
 			// next = i;
 			next = i;
@@ -933,7 +935,7 @@ void VR_Wheel_Pick (float xHand, float slot)
 		qc::VR_FlatHolster_Put (xHand);
 		// else if(held == WID_FIST)
 	}
-	else if (held == 0.0f)
+	else if (held == WID_FIST)
 	{
 		// if(!empty)
 		if (!QI (empty))

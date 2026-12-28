@@ -2009,7 +2009,7 @@ float ad_misc_particle_style (Ent ad_pe_ent)
 		// dprint(") not valid!\n");
 		game::dprint (qstr::style_no, E (ad_pe_ent)->ad_part_style, qstr::not_valid_nl);
 		// ad_pe_ent.ad_part_style = ad_PARTICLE_STYLE_EMPTY; // empty definition
-		ad_pe_ent.set (&qfields::ad_part_style, 0.0f);
+		ad_pe_ent.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_EMPTY);
 		// ad_spawn_marker(ad_pe_ent.origin, ad_SPNMARK_YELLOW);// Visual problem
 		qc::ad_spawn_marker (E (ad_pe_ent)->origin, qk::ad_SPNMARK_YELLOW);
 		// return ad_pe_ent.ad_part_style;
@@ -2917,11 +2917,11 @@ void ad_misc_particle_burst_setup (Ent self)
 	switch (qcpp_case (self->ad_part_style))
 	{
 		case 1:
-			self.set (&qfields::ad_part_style, 1.0f);
+			self.set (&qfields::ad_part_style, qk::ad_PARTICLE_BURST_YELLOW);
 			// else if (self.ad_part_style == 2) self.ad_part_style = ad_PARTICLE_BURST_GREEN;
 			break;
 		case 2:
-			self.set (&qfields::ad_part_style, 2.0f);
+			self.set (&qfields::ad_part_style, qk::ad_PARTICLE_BURST_GREEN);
 			// else if (self.ad_part_style == 3) self.ad_part_style = ad_PARTICLE_BURST_RED;
 			break;
 		case 3:
@@ -3040,7 +3040,7 @@ void ad_misc_weather (Ent self)
 	// ad_spawn_marker(self.oldorigin,0);
 	qc::ad_spawn_marker (self->oldorigin, 0.0f);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if (!self.count)
 	if (!QI (self->count))
 	{

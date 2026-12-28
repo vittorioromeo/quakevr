@@ -767,7 +767,7 @@ void pendulum (Ent self)
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.touch = pend_touch;
 	self.set (&qfields::touch, game::Fn (fnum::pend_touch));
 	// if(self.spawnflags & PEND_TRG)

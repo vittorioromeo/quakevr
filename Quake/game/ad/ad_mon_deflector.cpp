@@ -293,7 +293,7 @@ static void ad_deflect_stand1_act (Ent)
 	if (E (G->self)->ad_weaponstate == qk::ad_DEFLECT_WALK && E (G->self)->health > 0.0f)
 	{
 		// self.ad_weaponstate = ad_DEFLECT_IDLE;
-		game::self ().set (&qfields::ad_weaponstate, 0.0f);
+		game::self ().set (&qfields::ad_weaponstate, qk::ad_DEFLECT_IDLE);
 		// ad_deflect_stands7();
 		game::playFrame (game::Fn (fnum::ad_deflect_stands7));
 		// };
@@ -1079,7 +1079,7 @@ static void ad_deflect_die3_act (Ent)
 	// void() ad_deflect_die3=[ $death3, ad_deflect_die4] {ad_monster_check_gib();
 	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack();};
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		qc::ad_DropBackpack ();
@@ -1093,7 +1093,7 @@ static void ad_deflect_fdie3_act (Ent)
 	// void() ad_deflect_fdie3=[ $fdeath3, ad_deflect_fdie4] {ad_monster_check_gib();
 	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack();};
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		qc::ad_DropBackpack ();
@@ -1240,9 +1240,9 @@ void ad_monster_deflector ()
 	// precache_sound (self.ad_death_sound2);
 	bi::precache_sound (self->ad_death_sound2);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (self->ad_bboxtype < 1.0f)
 	{
@@ -1272,7 +1272,7 @@ void ad_monster_deflector ()
 	// self.ad_no_liquiddmg = ad_TRUE;   // Immune to slime/lava
 	self.set (&qfields::ad_no_liquiddmg, 1.0f);
 	// self.ad_weaponstate = ad_DEFLECT_IDLE; // No Shield active
-	self.set (&qfields::ad_weaponstate, 0.0f);
+	self.set (&qfields::ad_weaponstate, qk::ad_DEFLECT_IDLE);
 	// self.ad_meleeoffset = '8 8 28';  // Shoulder gun
 	self.set (&qfields::ad_meleeoffset, glm::vec3 (8.0f, 8.0f, 28.0f));
 	// self.ad_attack_offset = '28 8.5 16'; // End of Gun

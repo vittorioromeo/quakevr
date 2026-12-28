@@ -1082,7 +1082,7 @@ void ad_ammostats_phase2 (Ent self)
 		// sprint(self.owner, " * Cannot create Ammo & Monster Stats!\n\n");
 		qc::sprint (self->owner, qstr::cannot_create_ammo_monster_stats_nl);
 		// ad_ammocontrol.state = ad_AC_PHASE0;
-		G->ad_ammocontrol.set (&qfields::state, 0.0f);
+		G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE0);
 		// return;
 		return;
 	}
@@ -1307,7 +1307,7 @@ void ad_ammostats_phase3 (Ent self)
 		// sprint(self.owner, " * Cannot create Ammo & Monster Stats!\n\n");
 		qc::sprint (self->owner, qstr::cannot_create_ammo_monster_stats_nl);
 		// ad_ammocontrol.state = ad_AC_PHASE0;
-		G->ad_ammocontrol.set (&qfields::state, 0.0f);
+		G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE0);
 		// return;
 		return;
 	}
@@ -2019,7 +2019,7 @@ void ad_ammostats_phase5 (Ent self)
 		qc::sprint (self->owner, qstr::nl_4);
 	}
 	// ad_ammocontrol.state = ad_AC_PHASE0;
-	G->ad_ammocontrol.set (&qfields::state, 0.0f);
+	G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE0);
 	// };
 }
 
@@ -2992,11 +2992,11 @@ void ad_display_secretlocs (Ent self)
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // no more movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.takedamage = ad_DAMAGE_NO;  // no more damage
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// setmodel(self, ad_MODEL_EMPTY);  // Hide player model
 	bi::setmodel (self, Str (G->ad_MODEL_EMPTY));
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);

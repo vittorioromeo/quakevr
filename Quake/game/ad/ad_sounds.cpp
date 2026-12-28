@@ -114,7 +114,7 @@ void ad_ambient_sound_setup (Ent self)
 	// if (self.speed < 0) self.speed = ad_ATTN_NONE;
 	if (self->speed < 0.0f)
 	{
-		self.set (&qfields::speed, 0.0f);
+		self.set (&qfields::speed, qk::ATTN_NONE);
 		// else if (self.speed == 0) self.speed = ad_ATTN_NORM;
 	}
 	else if (self->speed == 0.0f)
@@ -683,7 +683,7 @@ void ad_ambient_custom_sound ()
 	// if (self.speed < 0) self.speed = ad_ATTN_NONE;
 	if (E (G->self)->speed < 0.0f)
 	{
-		game::self ().set (&qfields::speed, 0.0f);
+		game::self ().set (&qfields::speed, qk::ATTN_NONE);
 		// else if (self.speed == 2) self.speed = ad_ATTN_IDLE;
 	}
 	else

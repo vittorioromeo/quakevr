@@ -9,6 +9,7 @@
 #include "gview/vr_run_startgun.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -92,7 +93,7 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 	if (g_ == qk::RUN_SG_NAILPISTOL)
 	{
 		// parm14 = WID_NAILPISTOL;
-		G->parm14 = 29.0f;
+		G->parm14 = WID_NAILPISTOL;
 		// parm17 = parm17 | HIP_IT_NAILPISTOL;
 		G->parm17 = (float)((int)G->parm17 | (int)qk::HIP_IT_NAILPISTOL);
 		// parm5 = max(parm5, 50);
@@ -104,7 +105,7 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 	else if (g_ == qk::RUN_SG_REVOLVER)
 	{
 		// parm14 = WID_REVOLVER;
-		G->parm14 = 31.0f;
+		G->parm14 = WID_REVOLVER;
 		// parm17 = parm17 | HIP_IT_REVOLVER;
 		G->parm17 = (float)((int)G->parm17 | (int)qk::HIP_IT_REVOLVER);
 		// if(VR_Reload_ManualFor(parm14) && !VR_FlatReload_NewGameCycles())
@@ -123,13 +124,13 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 	else if (g_ == qk::RUN_SG_NOTHING)
 	{
 		// parm14 = WID_FIST;
-		G->parm14 = 0.0f;
+		G->parm14 = WID_FIST;
 	}
 	// if(m == RUN_SM_AXE)
 	if (m == qk::RUN_SM_AXE)
 	{
 		// parm13 = WID_AXE;
-		G->parm13 = 2.0f;
+		G->parm13 = WID_AXE;
 		// };
 		return;
 	}
@@ -137,7 +138,7 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 	if (m == qk::RUN_SM_DAGGER)
 	{
 		// parm13 = WID_SWORD;
-		G->parm13 = 13.0f;
+		G->parm13 = WID_SWORD;
 		// parm27 = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER);
 		G->parm27 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 		// parm17 = parm17 | HIP_IT_SWORD;
@@ -149,7 +150,7 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 	if (m == qk::RUN_SM_SPEAR)
 	{
 		// parm13 = WID_SWORD;
-		G->parm13 = 13.0f;
+		G->parm13 = WID_SWORD;
 		// parm27 = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR);
 		G->parm27 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
 		// parm17 = parm17 | HIP_IT_SWORD;
@@ -158,7 +159,7 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 		return;
 	}
 	// parm13 = WID_FIST; // (nothing: bare fists)
-	G->parm13 = 0.0f;
+	G->parm13 = WID_FIST;
 	// };
 }
 } // namespace qc

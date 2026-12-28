@@ -331,9 +331,9 @@ void scourge_think (Ent self)
 		// setsize(trig, '-64 -64 -24', '64 64 64');
 		bi::setsize (Ent (trig), glm::vec3 (-64.0f, -64.0f, -24.0f), glm::vec3 (64.0f, 64.0f, 64.0f));
 		// trig.takedamage = DAMAGE_NO;
-		Ent (trig).set (&qfields::takedamage, 0.0f);
+		Ent (trig).set (&qfields::takedamage, qk::DAMAGE_NO);
 		// trig.movetype = MOVETYPE_NONE;
-		Ent (trig).set (&qfields::movetype, 0.0f);
+		Ent (trig).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// trig.modelindex = 0;
 		Ent (trig).set (&qfields::modelindex, 0.0f);
 		// trig.model = "";
@@ -587,7 +587,7 @@ void ScourgeDrop ()
 	// entity entPlayer = FindEntPlayerForDrop();
 	entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if(entPlayer != world && ShouldDropEnemyWpn(0.45))
 	if ((entPlayer != G->world.ofs ()) && qc::ShouldDropEnemyWpn (0.449999988f))
 	{

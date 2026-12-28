@@ -234,9 +234,9 @@ void ad_func_pswitch_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
@@ -330,7 +330,7 @@ void ad_func_pressureswitch ()
 	game::self ().set (&qfields::max_health, 0.0f);
 	game::self ().set (&qfields::health, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.wait = -1;
 	game::self ().set (&qfields::wait, -1.0f);
 	// self.ad_presstype = self.ad_presstimersound = 0;

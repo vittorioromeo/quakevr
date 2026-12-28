@@ -493,14 +493,14 @@ float VR_FlatGrenade_Choose (Ent self)
 		return qk::cVR_MainHand;
 	}
 	// if(VR_FlatGrenade_HandFree(cVR_OffHand, FALSE)) { return cVR_OffHand; }
-	if (qc::VR_FlatGrenade_HandFree (self, 0.0f, 0.0f) != 0.0f)
+	if (qc::VR_FlatGrenade_HandFree (self, qk::cVR_OffHand, 0.0f) != 0.0f)
 	{
-		return 0.0f;
+		return qk::cVR_OffHand;
 	}
 	// if(VR_FlatGrenade_HandFree(cVR_OffHand, TRUE)) { return cVR_OffHand; }
-	if (qc::VR_FlatGrenade_HandFree (self, 0.0f, 1.0f) != 0.0f)
+	if (qc::VR_FlatGrenade_HandFree (self, qk::cVR_OffHand, 1.0f) != 0.0f)
 	{
-		return 0.0f;
+		return qk::cVR_OffHand;
 	}
 	// if(VR_FlatGrenade_HandFree(cVR_MainHand, TRUE)) { return cVR_MainHand; }
 	if (qc::VR_FlatGrenade_HandFree (self, qk::cVR_MainHand, 1.0f) != 0.0f)
@@ -1788,7 +1788,7 @@ float VR_FlatThrow_Choose (Ent self)
 	// if(wOff == 2 || wOff == 3) { return cVR_OffHand; }
 	if ((wOff == 2.0f) || (wOff == 3.0f))
 	{
-		return 0.0f;
+		return qk::cVR_OffHand;
 	}
 	// if(wMain == 2 || wMain == 3) { return cVR_MainHand; }
 	if ((wMain == 2.0f) || (wMain == 3.0f))
@@ -1798,7 +1798,7 @@ float VR_FlatThrow_Choose (Ent self)
 	// if(wOff == 4) { return cVR_OffHand; }
 	if (wOff == 4.0f)
 	{
-		return 0.0f;
+		return qk::cVR_OffHand;
 	}
 	// if(wMain == 4) { return cVR_MainHand; }
 	if (wMain == 4.0f)
@@ -1808,12 +1808,12 @@ float VR_FlatThrow_Choose (Ent self)
 	// if(wOff == 1) { return cVR_OffHand; }
 	if (wOff == 1.0f)
 	{
-		return 0.0f;
+		return qk::cVR_OffHand;
 	}
 	// if(wMain == 1) { return cVR_MainHand; }
 	if (wMain == 1.0f)
 	{
-		return 1.0f;
+		return qk::cVR_MainHand;
 	}
 	// return -1;
 	return -1.0f;

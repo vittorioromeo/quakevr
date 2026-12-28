@@ -11,6 +11,7 @@
 #include "gview/vr_armedgrunt_preparry_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -338,7 +339,7 @@ void VR_AGPP_Hands (Ent p, float closed)
 	// VR_AGPT_EmptyHand(p);
 	qc::VR_AGPT_EmptyHand (p);
 	// p.weapon2 = WID_FIST;
-	p.set (&qfields::weapon2, 0.0f);
+	p.set (&qfields::weapon2, WID_FIST);
 	// p.vrbits0 = p.vrbits0 - (p.vrbits0 & (QVR_VRBITS0_MAINHAND_GRABBING | QVR_VRBITS0_OFFHAND_GRABBING));
 	p.set (&qfields::vrbits0, E (p)->vrbits0 - (float)((int)E (p)->vrbits0 & (int)10.0f));
 	// if(closed)
@@ -728,7 +729,7 @@ float VR_AGPP_Rolls (Ent g_, float wid, float kind, float n)
 	// g.vr_agg_state = 0;
 	g_.set (&qfields::vr_agg_state, 0.0f);
 	// p.weapon = WID_FIST;
-	Ent (p).set (&qfields::weapon, 0.0f);
+	Ent (p).set (&qfields::weapon, WID_FIST);
 	// vr_agpp_tE = won > 0 ? sum / won : 0;
 	if (won > 0.0f)
 	{
@@ -796,11 +797,11 @@ void VR_AGPP_Frame (float t)
 		// localcmd(VR_AGPP_Setup(t, vr_agpp_case));
 		bi::localcmd (Str (QI (qc::VR_AGPP_Setup (t, G->vr_agpp_case).bits ())));
 		// float wid = WID_SHOTGUN;
-		wid = 4.0f;
+		wid = WID_SHOTGUN;
 		// if(t == 96 && vr_agpp_case == 6) { wid = WID_SWORD; }
 		if ((t == 96.0f) && (G->vr_agpp_case == 6.0f))
 		{
-			wid = 13.0f;
+			wid = WID_SWORD;
 		}
 		// vr_agt_grunt = VR_AGT_Spawn(wid, (t == 96 && vr_agpp_case == 4) ? 200 : 60);
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (wid, (t == 96.0f) && (G->vr_agpp_case == 4.0f) ? 200.0f : 60.0f);
@@ -1259,7 +1260,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		bi::sprintf (qstr::axe_delays_3f_3f_in_3f, lo, hi, mr, mx);
 		qc::VR_AGPP_Note (t0, Str (QI (F (OFS_RETURN))));
 		// float gw = VR_AGPP_Rolls(g, WID_SHOTGUN, 2, 400);
-		gw = qc::VR_AGPP_Rolls (g_, 4.0f, 2.0f, 400.0f);
+		gw = qc::VR_AGPP_Rolls (g_, WID_SHOTGUN, 2.0f, 400.0f);
 		// float gdl = vr_agpp_tE;
 		gdl = G->vr_agpp_tE;
 		// mr = 0.1 * VR_AGG_Mult(1, 1) * sk;
@@ -1280,9 +1281,9 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		bi::sprintf (qstr::mean_delay_axe_3f_s_shotgun, md, gdl);
 		qc::VR_AGPP_Note (t0, Str (QI (F (OFS_RETURN))));
 		// float pm = VR_AGPP_Rolls(g, WID_AXE, 1, 400);
-		pm = qc::VR_AGPP_Rolls (g_, 2.0f, 1.0f, 400.0f);
+		pm = qc::VR_AGPP_Rolls (g_, WID_AXE, 1.0f, 400.0f);
 		// float pg = VR_AGPP_Rolls(g, WID_SHOTGUN, 1, 400);
-		pg = qc::VR_AGPP_Rolls (g_, 4.0f, 1.0f, 400.0f);
+		pg = qc::VR_AGPP_Rolls (g_, WID_SHOTGUN, 1.0f, 400.0f);
 		// VR_AGPP_Note(pm > pg + 0.1, sprintf("preventive: axe %.2f, shotgun %.2f", pm, pg));
 		t0 = pm > (pg + 0.100000001f);
 		bi::sprintf (qstr::preventive_axe_2f_shotgun_2f, pm, pg);

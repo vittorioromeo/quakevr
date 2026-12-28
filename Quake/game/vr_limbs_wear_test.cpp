@@ -13,6 +13,7 @@
 #include "gview/vr_limbs_wear_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -352,7 +353,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 			// entity wasInst = VRGetEntWeaponInst(self, cVR_MainHand);
 			wasInst = qc::VRGetEntWeaponInst (G->self, qk::cVR_MainHand).ofs ();
 			// VRSetEntWeapon(self, cVR_MainHand, WID_FIST);
-			qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, 0.0f);
+			qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, WID_FIST);
 			// VRSetEntWeaponInst(self, cVR_MainHand, world);
 			qc::VRSetEntWeaponInst (G->self, qk::cVR_MainHand, G->world);
 			// m.vr_corpse_struck = 0; // (its 0.35 s between strikes: the test's hits come one a frame)
@@ -371,7 +372,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 			{
 				bl = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
 				// bl.mh_thing = VR_MTHING_FIST;
-				Ent (bl).set (&qfields::mh_thing, 0.0f);
+				Ent (bl).set (&qfields::mh_thing, qk::VR_MTHING_FIST);
 				// bl.mh_kind = VR_MKIND_PUNCH;
 				Ent (bl).set (&qfields::mh_kind, qk::VR_MKIND_PUNCH);
 				// bl.mh_strength = 7 / max(0.1, cvar_hget(cvarh_vr_melee_speed) * VR_MELEE_GOOD); // (7 m/s on the melee's curve)
@@ -398,7 +399,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 			// float oldWeapon = VRGetEntWeapon(self, cVR_MainHand);
 			oldWeapon = E (G->self)->weapon + (E (G->self)->weapon2 * 0.0f);
 			// VRSetEntWeapon(self, cVR_MainHand, WID_AXE);
-			qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, 2.0f);
+			qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, WID_AXE);
 			// at = vr_wtest_at;
 			at = G->vr_wtest_at;
 			// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
@@ -609,7 +610,7 @@ void VR_Limb_WearTest (float xTest)
 		// entity wasI = VRGetEntWeaponInst(self, cVR_MainHand);
 		wasI = qc::VRGetEntWeaponInst (G->self, qk::cVR_MainHand).ofs ();
 		// VRSetEntWeapon(self, cVR_MainHand, WID_SHOTGUN);
-		qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, 4.0f);
+		qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, WID_SHOTGUN);
 		// VRSetEntWeaponInst(self, cVR_MainHand, WeaponInst_New(0));
 		t90 = qc::WeaponInst_New (0.0f).ofs ();
 		qc::VRSetEntWeaponInst (G->self, qk::cVR_MainHand, Ent (t90));

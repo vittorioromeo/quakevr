@@ -11,6 +11,7 @@
 #include "gview/vr_attrs_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -296,7 +297,7 @@ void VR_ATT_Kind (float kind)
 	         ? qstr::grunt.id ()
 	         : (kind == 1.0f ? qstr::enforcer.id () : (kind == 2.0f ? qstr::knight.id () : qstr::death_knight.id ()));
 	// float wid = kind < 2 ? WID_ROCKET_LAUNCHER : WID_SWORD;
-	wid = kind < 2.0f ? 10.0f : 13.0f;
+	wid = kind < 2.0f ? WID_ROCKET_LAUNCHER : WID_SWORD;
 	// entity n = VR_ATT_Spawn(kind, wid, -50, 0);
 	n = qc::VR_ATT_Spawn (kind, wid, -50.0f, 0.0f).ofs ();
 	// entity e = VR_ATT_Spawn(kind, wid, 50, 0);
@@ -503,9 +504,9 @@ void VR_ATT_Frame ()
 		kind = kind + 1.0f;
 	}
 	// entity n = VR_ATT_Spawn(0, WID_SHOTGUN, -50, 0);
-	n = qc::VR_ATT_Spawn (0.0f, 4.0f, -50.0f, 0.0f).ofs ();
+	n = qc::VR_ATT_Spawn (0.0f, WID_SHOTGUN, -50.0f, 0.0f).ofs ();
 	// entity e = VR_ATT_Spawn(0, WID_SHOTGUN, 50, VR_ATTR_ELITE);
-	e = qc::VR_ATT_Spawn (0.0f, 4.0f, 50.0f, qk::VR_ATTR_ELITE).ofs ();
+	e = qc::VR_ATT_Spawn (0.0f, WID_SHOTGUN, 50.0f, qk::VR_ATTR_ELITE).ofs ();
 	// VR_AGT_Check(sprintf("elite: a map's vr_attrs 2: attributes %g, health %g (ordinary %g), look %g", VR_Attrs(e), e.health,
 	F (OFS_RETURN) = qc::VR_Attrs (Ent (e));
 	// n.health, e.vr_hum_look), VR_Attrs(e) == VR_ATTR_ELITE && e.health == ceil(n.health * cvar_hget(cvarh_vr_elite_health)) &&
@@ -639,7 +640,7 @@ void VR_ATL_Frame ()
 			// float kind = floor(i / 2);
 			kind = qbi::floor (i / 2.0f);
 			// float wid = kind == 0 ? WID_ROCKET_LAUNCHER : kind == 1 ? WID_LIGHTNING : WID_SWORD;
-			wid = kind == 0.0f ? 10.0f : (kind == 1.0f ? 11.0f : 13.0f);
+			wid = kind == 0.0f ? WID_ROCKET_LAUNCHER : (kind == 1.0f ? WID_LIGHTNING : WID_SWORD);
 			// vr_atl_ents[i] = VR_ATT_Spawn(kind, wid, -55 + i * 36, (i & 1) ? VR_ATTR_ELITE : 0);
 			t0 = -55.0f + (i * 36.0f);
 			t1 = (float)((int)i & (int)1.0f) != 0.0f;

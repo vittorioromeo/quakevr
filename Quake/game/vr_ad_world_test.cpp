@@ -14,6 +14,7 @@
 #include "gview/vr_ad_world_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -169,7 +170,7 @@ void AD_WorldTest (float request, Ent p)
 			else if (mode == 1.0f)
 			{
 				// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 0);
-				qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, 0.0f);
+				qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_SHOTGUN, 0.0f, 0.0f);
 				// p.handpos = (button.absmin + button.absmax) * 0.5;
 				p.set (&qfields::handpos, (E (button)->absmin + E (button)->absmax) * 0.5f);
 				// p.handrot = '0 0 0';

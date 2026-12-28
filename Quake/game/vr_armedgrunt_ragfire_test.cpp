@@ -12,6 +12,7 @@
 #include "console.h"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/vr_tunables_api.hpp"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -227,15 +228,15 @@ float VR_AGRF_Wid (float c)
 	// if(gun == 1 || gun == 2) { return WID_NAILPISTOL; } // (a long gun lying muzzle down is held back: RAGFIRE.md, "Results")
 	if ((gun == 1.0f) || (gun == 2.0f))
 	{
-		return 29.0f;
+		return WID_NAILPISTOL;
 	}
 	// if(gun == 3) { return WID_ROCKET_LAUNCHER; }
 	if (gun == 3.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// return WID_REVOLVER;
-	return 31.0f;
+	return WID_REVOLVER;
 }
 
 // vr_armedgrunt_ragfire_test.qc:105

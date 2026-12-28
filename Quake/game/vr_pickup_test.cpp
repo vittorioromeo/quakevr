@@ -18,6 +18,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -221,50 +222,50 @@ float VR_PickupTest_Weapon (float i)
 	// if(i == 0) { return WID_SHOTGUN; }
 	if (i == 0.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(i == 1) { return WID_SUPER_SHOTGUN; }
 	if (i == 1.0f)
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// if(i == 2) { return WID_NAILGUN; }
 	if (i == 2.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(i == 3) { return WID_SUPER_NAILGUN; }
 	if (i == 3.0f)
 	{
-		return 7.0f;
+		return WID_SUPER_NAILGUN;
 	}
 	// if(i == 4) { return WID_GRENADE_LAUNCHER; }
 	if (i == 4.0f)
 	{
-		return 8.0f;
+		return WID_GRENADE_LAUNCHER;
 	}
 	// if(i == 5) { return WID_ROCKET_LAUNCHER; }
 	if (i == 5.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// if(i == 6) { return WID_LIGHTNING; }
 	if (i == 6.0f)
 	{
-		return 11.0f;
+		return WID_LIGHTNING;
 	}
 	// if(i == 7) { return WID_MJOLNIR; }
 	if (i == 7.0f)
 	{
-		return 3.0f;
+		return WID_MJOLNIR;
 	}
 	// if(i == 8) { return WID_LASER_CANNON; }
 	if (i == 8.0f)
 	{
-		return 12.0f;
+		return WID_LASER_CANNON;
 	}
 	// return WID_PROXIMITY_GUN;
-	return 9.0f;
+	return WID_PROXIMITY_GUN;
 }
 
 // vr_pickup_test.qc:37
@@ -273,7 +274,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PickupTest_SpawnFunc);
 	// if(wid == WID_SHOTGUN)               { self.classname = "weapon_shotgun"; weapon_shotgun(); }
-	if (wid == 4.0f)
+	if (wid == WID_SHOTGUN)
 	{
 		self.set (&qfields::classname, qstr::weapon_shotgun);
 		qc::weapon_shotgun (self);
@@ -281,7 +282,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 		return;
 	}
 	// else if(wid == WID_SUPER_SHOTGUN)    { self.classname = "weapon_supershotgun"; weapon_supershotgun(); }
-	if (wid == 5.0f)
+	if (wid == WID_SUPER_SHOTGUN)
 	{
 		self.set (&qfields::classname, qstr::weapon_supershotgun);
 		qc::weapon_supershotgun (self);
@@ -289,7 +290,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 		return;
 	}
 	// else if(wid == WID_NAILGUN)          { self.classname = "weapon_nailgun"; weapon_nailgun(); }
-	if (wid == 6.0f)
+	if (wid == WID_NAILGUN)
 	{
 		self.set (&qfields::classname, qstr::weapon_nailgun);
 		qc::weapon_nailgun (self);
@@ -297,7 +298,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 		return;
 	}
 	// else if(wid == WID_SUPER_NAILGUN)    { self.classname = "weapon_supernailgun"; weapon_supernailgun(); }
-	if (wid == 7.0f)
+	if (wid == WID_SUPER_NAILGUN)
 	{
 		self.set (&qfields::classname, qstr::weapon_supernailgun);
 		qc::weapon_supernailgun (self);
@@ -305,7 +306,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 		return;
 	}
 	// else if(wid == WID_GRENADE_LAUNCHER) { self.classname = "weapon_grenadelauncher"; weapon_grenadelauncher(); }
-	if (wid == 8.0f)
+	if (wid == WID_GRENADE_LAUNCHER)
 	{
 		self.set (&qfields::classname, qstr::weapon_grenadelauncher);
 		qc::weapon_grenadelauncher (self);
@@ -313,7 +314,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 		return;
 	}
 	// else if(wid == WID_ROCKET_LAUNCHER)  { self.classname = "weapon_rocketlauncher"; weapon_rocketlauncher(); }
-	if (wid == 10.0f)
+	if (wid == WID_ROCKET_LAUNCHER)
 	{
 		self.set (&qfields::classname, qstr::weapon_rocketlauncher);
 		qc::weapon_rocketlauncher (self);
@@ -321,7 +322,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 		return;
 	}
 	// else if(wid == WID_LIGHTNING)        { self.classname = "weapon_lightning"; weapon_lightning(); }
-	if (wid == 11.0f)
+	if (wid == WID_LIGHTNING)
 	{
 		self.set (&qfields::classname, qstr::weapon_lightning);
 		qc::weapon_lightning (self);
@@ -329,7 +330,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 		return;
 	}
 	// else if(wid == WID_MJOLNIR)          { self.classname = "weapon_mjolnir"; weapon_mjolnir(); }
-	if (wid == 3.0f)
+	if (wid == WID_MJOLNIR)
 	{
 		self.set (&qfields::classname, qstr::weapon_mjolnir);
 		qc::weapon_mjolnir (self);
@@ -337,7 +338,7 @@ void VR_PickupTest_SpawnFunc (Ent self, float wid)
 		return;
 	}
 	// else if(wid == WID_LASER_CANNON)     { self.classname = "weapon_laser_gun"; weapon_laser_gun(); }
-	if (wid == 12.0f)
+	if (wid == WID_LASER_CANNON)
 	{
 		self.set (&qfields::classname, qstr::weapon_laser_gun);
 		qc::weapon_laser_gun (self);
@@ -529,80 +530,80 @@ float VR_PickupTest_EnemyGun (float i)
 	// if(i == 0) { return WID_GRUNTGUN; }
 	if (i == 0.0f)
 	{
-		return 15.0f;
+		return WID_GRUNTGUN;
 	}
 	// if(i == 1) { return WID_ENFRIFLE; }
 	if (i == 1.0f)
 	{
-		return 16.0f;
+		return WID_ENFRIFLE;
 	}
 	// if(i == 2) { return WID_SWORD; }     // (a knight's)
 	if (i == 2.0f)
 	{
-		return 13.0f;
+		return WID_SWORD;
 	}
 	// if(i == 3) { return WID_SWORD; }     // (a hell knight's: flags below)
 	if (i == 3.0f)
 	{
-		return 13.0f;
+		return WID_SWORD;
 	}
 	// if(i == 4) { return WID_CHAINSAW; }
 	if (i == 4.0f)
 	{
-		return 14.0f;
+		return WID_CHAINSAW;
 	}
 	// if(i == 5) { return WID_AXE; }
 	if (i == 5.0f)
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(i == 6) { return WID_SHOTGUN; }
 	if (i == 6.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(i == 7) { return WID_SUPER_SHOTGUN; }
 	if (i == 7.0f)
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// if(i == 8) { return WID_NAILGUN; }
 	if (i == 8.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(i == 9) { return WID_SUPER_NAILGUN; }
 	if (i == 9.0f)
 	{
-		return 7.0f;
+		return WID_SUPER_NAILGUN;
 	}
 	// if(i == 10) { return WID_GRENADE_LAUNCHER; }
 	if (i == 10.0f)
 	{
-		return 8.0f;
+		return WID_GRENADE_LAUNCHER;
 	}
 	// if(i == 11) { return WID_PROXIMITY_GUN; }
 	if (i == 11.0f)
 	{
-		return 9.0f;
+		return WID_PROXIMITY_GUN;
 	}
 	// if(i == 12) { return WID_ROCKET_LAUNCHER; }
 	if (i == 12.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// if(i == 13) { return WID_LIGHTNING; }
 	if (i == 13.0f)
 	{
-		return 11.0f;
+		return WID_LIGHTNING;
 	}
 	// if(i == 14) { return WID_LASER_CANNON; }
 	if (i == 14.0f)
 	{
-		return 12.0f;
+		return WID_LASER_CANNON;
 	}
 	// return WID_MJOLNIR;
-	return 3.0f;
+	return WID_MJOLNIR;
 }
 
 // vr_pickup_test.qc:151
@@ -987,7 +988,7 @@ void VR_PickupTest_Float ()
 	// self = pickup;
 	G->self = Ent (pickup);
 	// VR_PickupTest_SpawnFunc(WID_SUPER_SHOTGUN);
-	qc::VR_PickupTest_SpawnFunc (game::self (), 5.0f);
+	qc::VR_PickupTest_SpawnFunc (game::self (), WID_SUPER_SHOTGUN);
 	// self = player;
 	G->self = Ent (player);
 	// pickup.vr_pickuptest = 1;
@@ -1014,7 +1015,7 @@ void VR_FgBusyTest_Busy (Ent self, Ent xThing, float xKind, Str xWhat)
 	const FnFrame frame (fnum::VR_FgBusyTest_Busy);
 	float h, t0;
 	// float h = cVR_OffHand;
-	h = 0.0f;
+	h = qk::cVR_OffHand;
 	// VR_Forcegrab_Set(h, world, FALSE);
 	qc::VR_Forcegrab_Set (self, h, G->world, 0.0f);
 	// VR_Hand_Busy(self, h, xKind, world, "test");
@@ -1041,7 +1042,7 @@ float VR_FgBusyTest_Offer (float xHow, float xBusy)
 	int pl, oldOther, w, g_;
 	glm::vec3 at;
 	// float h = cVR_OffHand;
-	h = 0.0f;
+	h = qk::cVR_OffHand;
 	// entity pl = self;
 	pl = G->self.ofs ();
 	// entity oldOther = other;
@@ -1113,7 +1114,7 @@ float VR_FgBusyTest_Offer (float xHow, float xBusy)
 		// self = w;
 		G->self = Ent (w);
 		// VR_PickupTest_SpawnFunc(WID_SUPER_SHOTGUN);
-		qc::VR_PickupTest_SpawnFunc (game::self (), 5.0f);
+		qc::VR_PickupTest_SpawnFunc (game::self (), WID_SUPER_SHOTGUN);
 		// self = pl;
 		G->self = Ent (pl);
 		// if(w == world)
@@ -1271,7 +1272,7 @@ void VR_FgBusyTest_Run ()
 	int e;
 	glm::vec3 was, v6;
 	// float h = cVR_OffHand;
-	h = 0.0f;
+	h = qk::cVR_OffHand;
 	// VR_Test_BeginFlags("fgbusy test", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::fgbusy_test, qk::VR_TEST_LOUD);
 	// VR_Test_Check(VR_Hand_Free(self, h, 0), "the off hand is free to start");
@@ -1437,25 +1438,25 @@ float VR_ClassTest_Wid (float i)
 	// if(i == 0) { return WID_AXE; }
 	if (i == 0.0f)
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(i <= 2) { return WID_SWORD; }
 	if (i <= 2.0f)
 	{
-		return 13.0f;
+		return WID_SWORD;
 	}
 	// if(i == 3) { return WID_CHAINSAW; }
 	if (i == 3.0f)
 	{
-		return 14.0f;
+		return WID_CHAINSAW;
 	}
 	// if(i == 4) { return WID_GRUNTGUN; }
 	if (i == 4.0f)
 	{
-		return 15.0f;
+		return WID_GRUNTGUN;
 	}
 	// return WID_ENFRIFLE;
-	return 16.0f;
+	return WID_ENFRIFLE;
 }
 
 // vr_pickup_test.qc:533
@@ -1539,7 +1540,7 @@ void VR_ClassTest_Take (Ent w)
 	float oldCatching;
 	int oldSelf, oldOther;
 	// VRSetEntWeapon(self, cVR_MainHand, WID_FIST);
-	qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, 0.0f);
+	qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, WID_FIST);
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// entity oldOther = other;
@@ -1655,13 +1656,13 @@ void VR_ClassTest_Run ()
 				qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 			}
 			// if(wid == WID_GRUNTGUN || wid == WID_ENFRIFLE)
-			if ((wid == 15.0f) || (wid == 16.0f))
+			if ((wid == WID_GRUNTGUN) || (wid == WID_ENFRIFLE))
 			{
 				// VR_ClassTest_Fire(c); // (the melee weapons strike by their swing, not the trigger: nothing to fire)
 				qc::VR_ClassTest_Fire (Str (c));
 			}
 			// VRSetEntWeapon(self, cVR_MainHand, WID_FIST);
-			qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, 0.0f);
+			qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, WID_FIST);
 			// }
 		}
 		i = i + 1.0f;
@@ -1683,7 +1684,7 @@ void VR_ClassTest_SaveSpawn ()
 	// entity w = VR_ClassTest_Spawn("weapon_gruntgun", self.origin + v_forward * 40 + '0 0 8', WID_GRUNTGUN);
 	w = qc::VR_ClassTest_Spawn (qstr::weapon_gruntgun,
 	                            (self->origin + (G->v_forward * 40.0f)) + glm::vec3 (0.0f, 0.0f, 8.0f),
-	                            15.0f)
+	                            WID_GRUNTGUN)
 	        .ofs ();
 	// bprint(sprintf("classsave: weapon_gruntgun %s\n", w != world ? "lying ahead" : "missing"));
 	if (w != G->world.ofs ())
@@ -1720,7 +1721,7 @@ void VR_ClassTest_SaveTake ()
 		if (!w)
 			break;
 		// if(w != self && w.weapon == WID_GRUNTGUN && w.handtouch &&
-		t0 = w != G->self.ofs () && E (w)->weapon == 15.0f;
+		t0 = w != G->self.ofs () && E (w)->weapon == WID_GRUNTGUN;
 		t1 = E (w)->handtouch.bits ();
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -1751,7 +1752,7 @@ void VR_ClassTest_SaveTake ()
 		// VR_ClassTest_Take(best);
 		qc::VR_ClassTest_Take (Ent (best));
 		// VR_Test_Check(VRGetEntWeapon(self, cVR_MainHand) == WID_GRUNTGUN, "and is picked up into the main hand");
-		qc::VR_Test_Check (float ((E (G->self)->weapon + (E (G->self)->weapon2 * 0.0f)) == 15.0f),
+		qc::VR_Test_Check (float ((E (G->self)->weapon + (E (G->self)->weapon2 * 0.0f)) == WID_GRUNTGUN),
 		                   qstr::and_is_picked_up_into_the);
 		// VR_ClassTest_Fire("weapon_gruntgun");
 		qc::VR_ClassTest_Fire (qstr::weapon_gruntgun);
@@ -2208,7 +2209,7 @@ void VR_PalmRestTest_Frame (Ent self)
 			bi::localcmd (qstr::impulse_154_nl);
 		}
 		// if(palmrest_frames > 36 && self.weapon == WID_SHOTGUN)
-		if ((G->palmrest_frames > 36.0f) && (self->weapon == 4.0f))
+		if ((G->palmrest_frames > 36.0f) && (self->weapon == WID_SHOTGUN))
 		{
 			// VR_PalmRestTest_To(2);
 			qc::VR_PalmRestTest_To (2.0f);
@@ -2226,7 +2227,7 @@ void VR_PalmRestTest_Frame (Ent self)
 			return;
 		}
 		// VR_Test_Check(self.weapon == WID_SHOTGUN, "the given shotgun in the gripping main hand");
-		qc::VR_Test_Check (float (self->weapon == 4.0f), qstr::the_given_shotgun_in_the_gripping);
+		qc::VR_Test_Check (float (self->weapon == WID_SHOTGUN), qstr::the_given_shotgun_in_the_gripping);
 		// localcmd("vr_mock_button main grip 0\n");
 		bi::localcmd (qstr::vr_mock_button_main_grip_0);
 		// VR_PalmRestTest_To(3);
@@ -2266,7 +2267,8 @@ void VR_PalmRestTest_Frame (Ent self)
 		}
 		// }
 		// VR_Test_Check(self.weapon != WID_SHOTGUN && palmrest_gun != world, "let go of: out of the hand");
-		qc::VR_Test_Check (float ((self->weapon != 4.0f) && (G->palmrest_gun != G->world)), qstr::let_go_of_out_of_the);
+		qc::VR_Test_Check (float ((self->weapon != WID_SHOTGUN) && (G->palmrest_gun != G->world)),
+		                   qstr::let_go_of_out_of_the);
 		// VR_Test_Check(palmrest_gun != world && palmrest_gun.origin_z < self.absmin_z + 12,
 		t0 = G->palmrest_gun != G->world && E (G->palmrest_gun)->origin.z < (self->absmin.z + 12.0f);
 		// palmrest_gun != world ? self.handpos_z - palmrest_gun.origin_z : 0,
@@ -2387,7 +2389,7 @@ void VR_PalmGrabTest_Start (Ent self)
 	// self.items = self.items | IT_SHOTGUN;
 	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_SHOTGUN));
 	// VRSetEntWeapon(self, cVR_OffHand, WID_FIST);
-	qc::VRSetEntWeapon (self, qk::cVR_OffHand, 0.0f);
+	qc::VRSetEntWeapon (self, qk::cVR_OffHand, WID_FIST);
 	// W_SetCurrentAmmoFor(cVR_OffHand);
 	qc::W_SetCurrentAmmoFor (self, qk::cVR_OffHand);
 	// palmgrab_gun = world;
@@ -2455,7 +2457,7 @@ void VR_PalmGrabTest_Frame (Ent self)
 		if (QF (t6) && t16)
 		{
 			// VRSetEntWeapon(self, cVR_MainHand, WID_SHOTGUN);
-			qc::VRSetEntWeapon (self, qk::cVR_MainHand, 4.0f);
+			qc::VRSetEntWeapon (self, qk::cVR_MainHand, WID_SHOTGUN);
 			// W_SetCurrentAmmoFor(cVR_MainHand);
 			qc::W_SetCurrentAmmoFor (self, qk::cVR_MainHand);
 		}
@@ -2556,7 +2558,8 @@ void VR_PalmGrabTest_Frame (Ent self)
 			// palmgrab_gun = VR_PalmGrabTest_Gun(self.offhandpos);
 			G->palmgrab_gun = qc::VR_PalmGrabTest_Gun (self->offhandpos);
 			// VR_Test_Check(palmgrab_gun != world && offWeapon != WID_SHOTGUN, "(A) let go of, it lies about again");
-			qc::VR_Test_Check (float ((G->palmgrab_gun != G->world) && (offWeapon != 4.0f)), qstr::a_let_go_of_it_lies);
+			qc::VR_Test_Check (float ((G->palmgrab_gun != G->world) && (offWeapon != WID_SHOTGUN)),
+			                   qstr::a_let_go_of_it_lies);
 			// if(palmgrab_gun == world)
 			if (G->palmgrab_gun == G->world)
 			{

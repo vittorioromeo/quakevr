@@ -58,6 +58,7 @@
 #include "gview/vr_ad_monsters.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -1331,7 +1332,7 @@ void VR_AD_ZombieDie ()
 	// self.ad_inpain = 0;
 	game::self ().set (&qfields::ad_inpain, 0.0f);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.use = ad_SUB_Null;
 	game::self ().set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// };
@@ -2760,21 +2761,21 @@ float VR_AD_DispenserSpawn (float choice)
 	// else if(choice == 309) { AD_UpgradeProp(WID_AXE); }
 	if (choice == 309.0f)
 	{
-		qc::AD_UpgradeProp (game::self (), 2.0f);
+		qc::AD_UpgradeProp (game::self (), WID_AXE);
 		// return TRUE;
 		return 1.0f;
 	}
 	// else if(choice == 310) { AD_UpgradeProp(WID_SUPER_SHOTGUN); }
 	if (choice == 310.0f)
 	{
-		qc::AD_UpgradeProp (game::self (), 5.0f);
+		qc::AD_UpgradeProp (game::self (), WID_SUPER_SHOTGUN);
 		// return TRUE;
 		return 1.0f;
 	}
 	// else if(choice == 311) { AD_UpgradeProp(WID_LIGHTNING); }
 	if (choice == 311.0f)
 	{
-		qc::AD_UpgradeProp (game::self (), 11.0f);
+		qc::AD_UpgradeProp (game::self (), WID_LIGHTNING);
 		// return TRUE;
 		return 1.0f;
 	}

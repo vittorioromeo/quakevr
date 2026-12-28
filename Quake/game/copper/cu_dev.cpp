@@ -692,9 +692,9 @@ void cu_dev_add_meatball ()
 	// cu_meatball.angles = cu_spot.mangle;
 	Ent (cu_meatball).set (&qfields::angles, E (cu_spot)->mangle);
 	// cu_meatball.solid = cu_SOLID_NOT;
-	Ent (cu_meatball).set (&qfields::solid, 0.0f);
+	Ent (cu_meatball).set (&qfields::solid, qk::SOLID_NOT);
 	// cu_meatball.movetype = cu_MOVETYPE_NONE;
-	Ent (cu_meatball).set (&qfields::movetype, 0.0f);
+	Ent (cu_meatball).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// cu_meatball.pos1 = '12 12 16';
 	Ent (cu_meatball).set (&qfields::pos1, glm::vec3 (12.0f, 12.0f, 16.0f));
 	// cu_meatball.frame = 12;

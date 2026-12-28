@@ -206,7 +206,7 @@ void mg3_ghost_touch ()
 		// self.handtouch = SUB_Null;
 		game::self ().set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 		// self.takedamage = DAMAGE_NO;
-		game::self ().set (&qfields::takedamage, 0.0f);
+		game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self.health = 0;
 		game::self ().set (&qfields::health, 0.0f);
 		// self.th_die();

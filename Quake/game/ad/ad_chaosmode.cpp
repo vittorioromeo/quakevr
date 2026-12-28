@@ -3489,7 +3489,7 @@ float ad_rnd_upgwpnmax_widowmaker ()
 		ad_ret_val = qk::ad_RND_FRAGSHELL;
 		// else if (ad_skill == ad_SKILL_NORMAL) ad_ret_val = ad_RND_FRAGSHELL+1;
 	}
-	else if (G->ad_skill == 1.0f)
+	else if (G->ad_skill == qk::ad_SKILL_NORMAL)
 	{
 		ad_ret_val = 4.0f;
 		// else ad_ret_val = ad_RND_FRAGSHELL+2;
@@ -3519,7 +3519,7 @@ float ad_rnd_upgwpnmax_plasmagun ()
 		ad_ret_val = qk::ad_RND_FRAGCELL;
 		// else if (ad_skill == ad_SKILL_NORMAL) ad_ret_val = ad_RND_FRAGCELL+1;
 	}
-	else if (G->ad_skill == 1.0f)
+	else if (G->ad_skill == qk::ad_SKILL_NORMAL)
 	{
 		ad_ret_val = 2.0f;
 		// else ad_ret_val = ad_RND_FRAGCELL+2;

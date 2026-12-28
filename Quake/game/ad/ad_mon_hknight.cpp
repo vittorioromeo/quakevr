@@ -512,9 +512,9 @@ void ad_hknight_create_attachment (Ent self)
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// };
 }
@@ -740,7 +740,7 @@ static void ad_hknight_die3_act (Ent)
 	// void() ad_hknight_die3 =[ $death3, ad_hknight_die4 ] {ad_monster_check_gib();
 	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; ad_ai_forward(7);};
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	qc::ad_ai_forward (game::self (), 7.0f);
 }
 
@@ -1099,9 +1099,9 @@ void ad_monster_hell_knight ()
 	// precache_sound ("weapons/sword2b.wav");
 	bi::precache_sound (qstr::weapons_sword2b_wav);
 	// self.solid = ad_SOLID_NOT;     // No interaction with world
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;   // Static item, no movement
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{

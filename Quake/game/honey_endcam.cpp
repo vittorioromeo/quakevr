@@ -194,11 +194,11 @@ void endcam_cutscene ()
 		// other.nextthink = time + 0.5;
 		G->other.set (&qfields::nextthink, G->time + 0.5f);
 		// other.takedamage = DAMAGE_NO;
-		G->other.set (&qfields::takedamage, 0.0f);
+		G->other.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// other.solid = SOLID_NOT;
-		G->other.set (&qfields::solid, 0.0f);
+		G->other.set (&qfields::solid, qk::SOLID_NOT);
 		// other.movetype = MOVETYPE_NONE;
-		G->other.set (&qfields::movetype, 0.0f);
+		G->other.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// other.weaponmodel = "";
 		G->other.set (&qfields::weaponmodel, qstr::empty);
 		// other.modelindex = 0;
@@ -346,7 +346,7 @@ void func_slide (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_slide);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setorigin(self, self.origin);
@@ -456,7 +456,7 @@ void func_slide_repeating (Ent self)
 	const FnFrame frame (fnum::func_slide_repeating);
 	glm::vec3 org;
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// org = self.origin + self.pos1;

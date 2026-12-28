@@ -1321,7 +1321,7 @@ void ad_trigger_playerparticles_use ()
 		// self.enemy.ad_entattachment.owner = self;
 		Ent (E (self->enemy)->ad_entattachment).set (&qfields::owner, G->self);
 		// self.enemy.ad_entattachment.solid = ad_SOLID_NOT;
-		Ent (E (self->enemy)->ad_entattachment).set (&qfields::solid, 0.0f);
+		Ent (E (self->enemy)->ad_entattachment).set (&qfields::solid, qk::SOLID_NOT);
 		// self.enemy.ad_entattachment.movetype = ad_MOVETYPE_NOCLIP;
 		Ent (E (self->enemy)->ad_entattachment).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		// self.enemy.ad_entattachment.mdl = ad_MODEL_EMPTY;
@@ -2432,7 +2432,7 @@ void ad_trig_explode_fire ()
 			// ad_newmis.movetype = ad_MOVETYPE_TOSS;
 			G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 			// ad_newmis.solid = ad_SOLID_NOT;
-			G->ad_newmis.set (&qfields::solid, 0.0f);
+			G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
 			// setmodel(ad_newmis, ad_MODEL_PROJ_SMOKE);
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SMOKE));
 			// self.oldorigin = self.origin + (v_right*(ad_crandom()*self.pos1_y));

@@ -1,5 +1,5 @@
 // vr_weapon_ids.h -- the engine's weapon ids (a hand's .weapon, STAT_QVR_WEAPON, a weapon prop's record). The game code
-// has the same ids as plain numbers (only vr_humscheme_test.cpp includes this): never renumber one side alone.
+// includes this too (gameslim), but some of its lines still have the ids as plain numbers: never renumber.
 
 #ifndef VR_WEAPON_IDS_H
 #define VR_WEAPON_IDS_H

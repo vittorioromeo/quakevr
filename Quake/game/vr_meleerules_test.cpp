@@ -14,6 +14,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -190,7 +191,7 @@ void VR_MRT_Frame ()
 			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear ();
 			// vr_agt_grunt = g = VR_AGT_Spawn(WID_SWORD, 56);
-			t90 = qc::VR_AGT_Spawn (13.0f, 56.0f).ofs ();
+			t90 = qc::VR_AGT_Spawn (WID_SWORD, 56.0f).ofs ();
 			g_ = t90;
 			G->vr_agt_grunt = Ent (t90);
 			// VR_AGT_Hunt(g);
@@ -453,7 +454,7 @@ void VR_MRT_SwingFrame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SWORD, 56);
-		t90 = qc::VR_AGT_Spawn (13.0f, 56.0f).ofs ();
+		t90 = qc::VR_AGT_Spawn (WID_SWORD, 56.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// VR_AGT_Hunt(g);
@@ -537,7 +538,7 @@ void VR_MRT_ParryFrame ()
 			{
 				const SelfScope selfScope {Ent (p)};
 				// VRGiveEntWeapon(p, cVR_MainHand, WID_CROWBAR, 0, WeaponIdToBaseClipSize(WID_CROWBAR));
-				qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 17.0f, 0.0f, qc::WeaponIdToBaseClipSize (17.0f));
+				qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_CROWBAR, 0.0f, qc::WeaponIdToBaseClipSize (WID_CROWBAR));
 				// W_SetCurrentAmmoFor(cVR_MainHand);
 				qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 				// self = wasGive;

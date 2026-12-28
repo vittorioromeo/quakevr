@@ -8,6 +8,7 @@
 #include "gview/vr_grapple_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -79,7 +80,7 @@ void VR_Grapple_TestTake ()
 		if (!e)
 			break;
 		// if(e.weapon == WID_GRAPPLE && e.model != string_null && e.handtouch && vlen(e.origin - self.origin) < bestD)
-		t0 = (E (e)->weapon == 1.0f) && QCPP_SNE (E (e)->model, G->string_null);
+		t0 = (E (e)->weapon == WID_GRAPPLE) && QCPP_SNE (E (e)->model, G->string_null);
 		t1 = E (e)->handtouch.num ();
 		if (t0 && QF (t1) && (qbi::vlen (E (e)->origin - E (G->self)->origin) < bestD))
 		{

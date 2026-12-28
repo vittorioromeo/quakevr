@@ -420,9 +420,9 @@ void ad_MarkAttack (glm::vec3 ad_org, float ad_marker_time)
 	// ad_newmis.ad_classtype = ad_CT_DEVMARKER;
 	G->ad_newmis.set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 	// ad_newmis.movetype = ad_MOVETYPE_NONE;
-	G->ad_newmis.set (&qfields::movetype, 0.0f);
+	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	G->ad_newmis.set (&qfields::solid, 0.0f);
+	G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(ad_newmis, ad_MODEL_IMPACT);
 	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_IMPACT));
 	// ad_newmis.skin = rint(random()*7);

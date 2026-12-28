@@ -16,6 +16,7 @@
 #include "gview/vr_armedgrunt_strike_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -436,7 +437,7 @@ void VR_AGST_Strike (Ent g_, float c)
 	// vr_ag_strike_where = 0;
 	G->vr_ag_strike_where = 0.0f;
 	// p.weapon = WID_FIST;
-	Ent (p).set (&qfields::weapon, 0.0f);
+	Ent (p).set (&qfields::weapon, WID_FIST);
 	// if((c <= 6) || (c == 14))
 	if ((c <= 6.0f) || (c == 14.0f))
 	{
@@ -492,7 +493,7 @@ void VR_AGST_Strike (Ent g_, float c)
 		{
 			case 7:
 				// p.weapon = WID_SHOTGUN;
-				Ent (p).set (&qfields::weapon, 4.0f);
+				Ent (p).set (&qfields::weapon, WID_SHOTGUN);
 				// vector g0 = bar + side * 22;
 				g0 = bar + (side * 22.0f);
 				// vector g1 = bar - side * 2;
@@ -504,7 +505,7 @@ void VR_AGST_Strike (Ent g_, float c)
 				// VR_AG_WeaponStruck(g, w);
 				qc::VR_AG_WeaponStruck (g_, Ent (w));
 				// p.weapon = WID_FIST;
-				Ent (p).set (&qfields::weapon, 0.0f);
+				Ent (p).set (&qfields::weapon, WID_FIST);
 				// else if(c == 8)
 				break;
 			case 8:
@@ -551,7 +552,7 @@ void VR_AGST_Strike (Ent g_, float c)
 				break;
 			case 9:
 				// entity t = VR_AGPT_Weapon(WID_NAILGUN, bar + side * 4, FALSE);
-				t = qc::VR_AGPT_Weapon (6.0f, bar + (side * 4.0f), 0.0f).ofs ();
+				t = qc::VR_AGPT_Weapon (WID_NAILGUN, bar + (side * 4.0f), 0.0f).ofs ();
 				// setorigin(t, bar + side * 4);
 				bi::setorigin (Ent (t), bar + (side * 4.0f));
 				// t.velocity = side * -14 * VRMetersToUnits();
@@ -587,7 +588,7 @@ void VR_AGST_Strike (Ent g_, float c)
 					c11 = bi::disarmhull (g_, hs + 20.0f, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f);
 				}
 				// entity t2 = VR_AGPT_Weapon(WID_NAILGUN, c11, FALSE);
-				t2 = qc::VR_AGPT_Weapon (6.0f, c11, 0.0f).ofs ();
+				t2 = qc::VR_AGPT_Weapon (WID_NAILGUN, c11, 0.0f).ofs ();
 				// setorigin(t2, c11);
 				bi::setorigin (Ent (t2), c11);
 				// t2.velocity = normalize(toBody) * -14 * VRMetersToUnits();
@@ -790,7 +791,7 @@ void VR_AGST_Frame ()
 		// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", beat));
 		bi::localcmd (bi::sprintf (qstr::tune_vr_agrunt_strike_beat_g, beat));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 60);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (4.0f, 60.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SHOTGUN, 60.0f);
 		// vr_agst_until = time + 5;
 		G->vr_agst_until = G->time + 5.0f;
 		// vr_agt_step = 1;

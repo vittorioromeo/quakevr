@@ -96,7 +96,7 @@ void sword_die (Ent self)
 	if (qc::VR_ADMelee_PhantomDrop (self) != 0.0f)
 	{
 		// self.solid = SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel(self, "");
 		bi::setmodel (self, qstr::empty);
 		// self.think = SUB_Remove;

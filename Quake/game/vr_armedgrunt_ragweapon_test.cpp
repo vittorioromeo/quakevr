@@ -9,6 +9,7 @@
 #include "gview/vr_armedgrunt_ragweapon_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -173,7 +174,7 @@ void VR_AGRW_Frame ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(vr_agrw_case >= 4 ? WID_SWORD : WID_SHOTGUN, 80);
-		t91 = qc::VR_AGT_Spawn (G->vr_agrw_case >= 4.0f ? 13.0f : 4.0f, 80.0f).ofs ();
+		t91 = qc::VR_AGT_Spawn (G->vr_agrw_case >= 4.0f ? WID_SWORD : WID_SHOTGUN, 80.0f).ofs ();
 		g_ = t91;
 		G->vr_agt_grunt = Ent (t91);
 		// g.health = 400; // (a landing's impact damage never kills it)

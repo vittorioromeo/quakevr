@@ -261,7 +261,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 			if ((self->ad_idlebusy == qk::ad_LOST_TURNLEFT) || (self->ad_idlebusy == qk::ad_LOST_TURNRIGHT))
 			{
 				// self.ad_idlebusy = ad_LOST_IDLE;
-				self.set (&qfields::ad_idlebusy, 0.0f);
+				self.set (&qfields::ad_idlebusy, qk::ad_LOST_IDLE);
 				// self.ad_idlereverse = ad_FALSE;
 				self.set (&qfields::ad_idlereverse, 0.0f);
 				// self.waitmin = time + 2 + random() * 4;
@@ -296,7 +296,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 					}
 					else
 					{
-						self.set (&qfields::ad_idlebusy, 0.0f);
+						self.set (&qfields::ad_idlebusy, qk::ad_LOST_IDLE);
 						// self.waitmin = time + 2 + random() * 4;
 						self.set (&qfields::waitmin, (G->time + 2.0f) + (qbi::random () * 4.0f));
 						// else {
@@ -336,7 +336,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 						if ((self->ad_idlebusy == qk::ad_LOST_IDLEB) || (self->ad_idlebusy == qk::ad_LOST_IDLEF))
 						{
 							// self.ad_idlebusy = ad_LOST_IDLE;
-							self.set (&qfields::ad_idlebusy, 0.0f);
+							self.set (&qfields::ad_idlebusy, qk::ad_LOST_IDLE);
 							// self.waitmin = time + 2 + random() * 4;
 							self.set (&qfields::waitmin, (G->time + 2.0f) + (qbi::random () * 4.0f));
 							// else if (self.ad_idlebusy == ad_LOST_TURNLEFT) {
@@ -929,7 +929,7 @@ void ad_lost_die ()
 	// self.flags = self.flags | ad_FL_FLY;
 	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_FLY));
 	// self.takedamage = ad_DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// ad_lost_die1();
 	game::playFrame (game::Fn (fnum::ad_lost_die1));
 	// };
@@ -996,13 +996,13 @@ void ad_setup_lostsoul ()
 	const FnFrame frame (fnum::ad_setup_lostsoul);
 	const Ent self = game::self ();
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TINY;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, 1.0f);
+		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_TINY);
 	}
 	// if (self.health < 1) self.health = 30;
 	if (self->health < 1.0f)

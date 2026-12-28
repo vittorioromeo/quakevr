@@ -13,6 +13,7 @@
 #include "gview/vr_embed_1108_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -236,7 +237,7 @@ void VR_E8_Step ()
 		if ((t0 && t10) && (t > 0.100000001f))
 		{
 			// VR_EH_Give(WID_SWORD, 0);
-			qc::VR_EH_Give (game::self (), 13.0f, 0.0f);
+			qc::VR_EH_Give (game::self (), WID_SWORD, 0.0f);
 			// VR_ET_To(2);
 			qc::VR_ET_To (2.0f);
 			// return;
@@ -370,7 +371,7 @@ void VR_E8_Step ()
 			return;
 		}
 		// if(VR_EH_Blow(WID_AXE, 7, 0, TRUE, t))
-		if (qc::VR_EH_Blow (2.0f, 7.0f, 0.0f, 1.0f, t) != 0.0f)
+		if (qc::VR_EH_Blow (WID_AXE, 7.0f, 0.0f, 1.0f, t) != 0.0f)
 		{
 			// VR_Test_Check(!vr_et_m.vr_gib && vr_et_m.model != string_null, sprintf("an axe swung into it doesn't gib it (its blow %.1f on its corpse health, overkill %g)",
 			t0 = !E (G->vr_et_m)->vr_gib && QCPP_SNE (E (G->vr_et_m)->model, G->string_null);
@@ -404,7 +405,7 @@ void VR_E8_Step ()
 		// float dummy = vr_et_case <= 8;
 		dummy = G->vr_et_case <= 8.0f;
 		// float wid = (vr_et_case == 7 || vr_et_case == 9) ? WID_AXE : WID_SWORD;
-		wid = (G->vr_et_case == 7.0f) || (G->vr_et_case == 9.0f) ? 2.0f : 13.0f;
+		wid = (G->vr_et_case == 7.0f) || (G->vr_et_case == 9.0f) ? WID_AXE : WID_SWORD;
 		// if(vr_et_s == 0 && vr_e8_rag == 0)
 		if ((G->vr_et_s == 0.0f) && (G->vr_e8_rag == 0.0f))
 		{
@@ -415,7 +416,7 @@ void VR_E8_Step ()
 			// localcmd("vr_wounds_debug 1\n");
 			bi::localcmd (qstr::vr_wounds_debug_1_nl);
 			// entity g = VR_ET_Grunt(wid == WID_AXE ? 44 : 54);
-			g_ = qc::VR_ET_Grunt (wid == 2.0f ? 44.0f : 54.0f).ofs ();
+			g_ = qc::VR_ET_Grunt (wid == WID_AXE ? 44.0f : 54.0f).ofs ();
 			// if(dummy)
 			if (dummy != 0.0f)
 			{
@@ -481,7 +482,7 @@ void VR_E8_Step ()
 				G->vr_et_m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			}
 			// if(VR_EH_Blow(wid, wid == WID_AXE ? 7 : 6, 0, wid == WID_AXE, t))
-			if (qc::VR_EH_Blow (wid, wid == 2.0f ? 7.0f : 6.0f, 0.0f, float (wid == 2.0f), t) != 0.0f)
+			if (qc::VR_EH_Blow (wid, wid == WID_AXE ? 7.0f : 6.0f, 0.0f, float (wid == WID_AXE), t) != 0.0f)
 			{
 				// VR_Test_Check(VR_EH_Blade() != world, sprintf("case %g: the %s stays in the %s", vr_et_case,
 				I (OFS_RETURN) = qc::VR_EH_Blade (game::self ()).ofs ();
@@ -595,7 +596,7 @@ void VR_E8_Step ()
 			bi::localcmd (qstr::tune_vr_embed_brake_0_nl);
 		}
 		// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
-		if (qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, 0.0f, t) != 0.0f)
+		if (qc::VR_EH_Blow (WID_SWORD, 6.0f, 0.0f, 0.0f, t) != 0.0f)
 		{
 			// VR_ET_To(10);
 			qc::VR_ET_To (10.0f);

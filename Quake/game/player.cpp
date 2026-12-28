@@ -23,6 +23,7 @@
 #include "vr_to.h"
 #include "vr_gibblast.h"
 #include "vr/vr_shared_world.hpp"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -280,7 +281,7 @@ void player_stand1 (Ent self, float xHand)
 		return;
 	}
 	// if(self.weapon == WID_AXE)
-	if (self->weapon == 2.0f)
+	if (self->weapon == WID_AXE)
 	{
 		// if(self.walkframe >= 12) { self.walkframe = 0; }
 		if (self->walkframe >= 12.0f)
@@ -315,7 +316,7 @@ void player_run (Ent self, float xHand)
 	// float w = VRGetWeapon(xHand);
 	w = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
 	// if(w != WID_NAILPISTOL && w != WID_REVOLVER && w != WID_CHAINSAW)
-	if ((w != 29.0f) && (w != 31.0f) && (w != 14.0f))
+	if ((w != WID_NAILPISTOL) && (w != WID_REVOLVER) && (w != WID_CHAINSAW))
 	{
 		// VRSetWeaponFrame(xHand, 0);
 		qc::VRSetWeaponFrame (self, xHand, 0.0f);
@@ -339,7 +340,7 @@ void player_run (Ent self, float xHand)
 		return;
 	}
 	// if(self.weapon == WID_AXE)
-	if (self->weapon == 2.0f)
+	if (self->weapon == WID_AXE)
 	{
 		// if(self.walkframe == 6) { self.walkframe = 0; }
 		if (self->walkframe == 6.0f)
@@ -580,7 +581,7 @@ void player_shot_pace (Ent self, float xHand)
 	const FnFrame frame (fnum::player_shot_pace);
 	float k;
 	// if(VRGetWeapon(xHand) != WID_SUPER_SHOTGUN)
-	if (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != 5.0f)
+	if (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != WID_SUPER_SHOTGUN)
 	{
 		// return;
 		return;
@@ -1583,7 +1584,7 @@ void player_pain (Ent self, Ent, float)
 		return;
 	}
 	// if(self.weapon == WID_AXE)
-	if (self->weapon == 2.0f)
+	if (self->weapon == WID_AXE)
 	{
 		// player_axpain1();
 		game::playFrame (game::Fn (fnum::player_axpain1), self);
@@ -1618,7 +1619,7 @@ void DeathBubblesSpawn (Ent self)
 	// bubble.movetype = MOVETYPE_NOCLIP;
 	Ent (bubble).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// bubble.solid = SOLID_NOT;
-	Ent (bubble).set (&qfields::solid, 0.0f);
+	Ent (bubble).set (&qfields::solid, qk::SOLID_NOT);
 	// bubble.velocity = '0 0 15';
 	Ent (bubble).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 15.0f));
 	// bubble.nextthink = time + 0.5;
@@ -1661,9 +1662,9 @@ void DeathBubbles (Ent self, float num_bubbles)
 	// setorigin(bubble_spawner, self.origin);
 	bi::setorigin (Ent (bubble_spawner), self->origin);
 	// bubble_spawner.movetype = MOVETYPE_NONE;
-	Ent (bubble_spawner).set (&qfields::movetype, 0.0f);
+	Ent (bubble_spawner).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// bubble_spawner.solid = SOLID_NOT;
-	Ent (bubble_spawner).set (&qfields::solid, 0.0f);
+	Ent (bubble_spawner).set (&qfields::solid, qk::SOLID_NOT);
 	// bubble_spawner.nextthink = time + 0.01;
 	Ent (bubble_spawner).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// bubble_spawner.think = DeathBubblesSpawn;
@@ -1906,7 +1907,7 @@ void ThrowGib (Ent self, Str gibname, float dm)
 	// new.movetype = MOVETYPE_BOUNCE;
 	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// new.solid = SOLID_NOT;
-	Ent (new_).set (&qfields::solid, 0.0f);
+	Ent (new_).set (&qfields::solid, qk::SOLID_NOT);
 	// new.avelocity_x = random()*600;
 	QSETF (new_, fld::avelocity_x, 189124, qbi::random () * 600.0f);
 	// new.avelocity_y = random()*600;
@@ -1995,9 +1996,9 @@ void ThrowHead (Ent self, Str gibname, float dm)
 	// self.movetype = MOVETYPE_BOUNCE;
 	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.view_ofs = '0 0 8';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 8.0f));
 	// setsize(self, '-10 -10 0', '10 10 10');
@@ -2157,7 +2158,7 @@ void PlayerDie ()
 	// self.deadflag = DEAD_DYING;
 	self.set (&qfields::deadflag, qk::DEAD_DYING);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// self.movetype = MOVETYPE_TOSS;
@@ -2194,7 +2195,7 @@ void PlayerDie ()
 	// self.angles_z = 0;
 	QSETF (G->self, fld::angles_z, 189444, 0.0f);
 	// if(self.weapon == WID_AXE)
-	if (self->weapon == 2.0f)
+	if (self->weapon == WID_AXE)
 	{
 		// player_die_ax1();
 		game::playFrame (game::Fn (fnum::player_die_ax1));
@@ -2260,7 +2261,7 @@ void set_suicide_frame (Ent self)
 	// self.frame = $deatha11;
 	self.set (&qfields::frame, 60.0f);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.deadflag = DEAD_DEAD;

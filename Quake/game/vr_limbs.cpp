@@ -23,6 +23,7 @@
 #include "../vr/tunables/vr_tunables_misc_l.hpp"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/vr_gore.hpp"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -281,9 +282,9 @@ Ent VR_Limb_Throw (Ent c, Str m, float xBone, glm::vec3 xAt, glm::vec3 xAng, glm
 	// h.movetype = MOVETYPE_BOUNCE;
 	Ent (h).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// h.takedamage = DAMAGE_NO;
-	Ent (h).set (&qfields::takedamage, 0.0f);
+	Ent (h).set (&qfields::takedamage, qk::DAMAGE_NO);
 	// h.solid = SOLID_NOT;
-	Ent (h).set (&qfields::solid, 0.0f);
+	Ent (h).set (&qfields::solid, qk::SOLID_NOT);
 	// h.velocity = xVel;
 	Ent (h).set (&qfields::velocity, xVel);
 	// h.avelocity = '0 0 0';
@@ -783,7 +784,7 @@ float VR_Limb_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow, float xBone, float
 	if ((E (e)->solid != qk::SOLID_NOT) && (E (e)->solid != qk::SOLID_NOT_BUT_TOUCHABLE))
 	{
 		// e.solid = SOLID_NOT; // (a dead monster to the engine: its ragdoll)
-		e.set (&qfields::solid, 0.0f);
+		e.set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// float pop = VR_Decap_IsPop(xHow);
 	pop = qc::VR_Decap_IsPop (xHow);
@@ -1416,7 +1417,7 @@ float VR_Limb_CorpseWear (Ent targ, Ent inflictor, Ent attacker, float damage, f
 		at = G->vr_limb_wear_at;
 		// else if(hit_kind != QVR_HITKIND_NONE && hit_pos != '0 0 0')
 	}
-	else if ((G->hit_kind != 0.0f) && qvne (G->hit_pos, glm::vec3 (0.0f, 0.0f, 0.0f)))
+	else if ((G->hit_kind != qk::QVR_HITKIND_NONE) && qvne (G->hit_pos, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		// at = hit_pos;
 		at = G->hit_pos;
@@ -1855,7 +1856,7 @@ float VR_Limb_ThrownArm (Ent targ, Ent xThing, Ent by, float xDamage)
 	// if(xThing.classname == "thrown_weapon" && !quad &&
 	// (xThing.weapon == WID_SWORD || xThing.weapon == WID_AXE || xThing.weapon == WID_CHAINSAW || xThing.weapon == WID_SUPERAXE))
 	if (QCPP_SEQ (E (xThing)->classname, qstr::thrown_weapon) && !quad &&
-	    (((E (xThing)->weapon == 13.0f) || (E (xThing)->weapon == 2.0f) || (E (xThing)->weapon == 14.0f)) ||
+	    (((E (xThing)->weapon == WID_SWORD) || (E (xThing)->weapon == WID_AXE) || (E (xThing)->weapon == WID_CHAINSAW)) ||
 	     E (xThing)->weapon == 18.0f))
 	{
 		// return FALSE;

@@ -7,6 +7,7 @@
 #include "gview/vr_rigseq_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -141,7 +142,7 @@ void VR_RST_Frame ()
 		// vr_rst_lastframe = -1;
 		G->vr_rst_lastframe = -1.0f;
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 160);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (4.0f, 160.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SHOTGUN, 160.0f);
 		// localcmd("vr_rig2anim_check fixture seq\n");
 		bi::localcmd (qstr::vr_rig2anim_check_fixture_seq_nl);
 		// vr_agt_until = time + 0.5;
@@ -292,7 +293,7 @@ void VR_RST_TauntFrame ()
 		G->vr_rst_len = 0.0f;
 		G->vr_rst_waiting = 0.0f;
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 200);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (4.0f, 200.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SHOTGUN, 200.0f);
 		// vr_agt_until = time + 0.3;
 		G->vr_agt_until = G->time + 0.300000012f;
 		// vr_agt_step = 1;
@@ -429,7 +430,7 @@ void VR_RST_KeysFrame ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 160);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (4.0f, 160.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SHOTGUN, 160.0f);
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// g.enemy = world;

@@ -10,6 +10,8 @@
 #include "gview/vr_armedgrunt_ammo_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 #ifdef QVR_TESTS
 
@@ -167,115 +169,115 @@ float VR_AGAM_Code (float i)
 	if (i == 1.0f)
 	{
 		G->vr_agam_name = qstr::axe;
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(i == 2) { vr_agam_name = "sword"; return WID_SWORD; }
 	if (i == 2.0f)
 	{
 		G->vr_agam_name = qstr::sword;
-		return 13.0f;
+		return WID_SWORD;
 	}
 	// if(i == 3) { vr_agam_name = "crowbar"; return WID_CROWBAR; }
 	if (i == 3.0f)
 	{
 		G->vr_agam_name = qstr::crowbar;
-		return 17.0f;
+		return WID_CROWBAR;
 	}
 	// if(i == 4) { vr_agam_name = "chainsaw"; return WID_CHAINSAW; }
 	if (i == 4.0f)
 	{
 		G->vr_agam_name = qstr::chainsaw;
-		return 14.0f;
+		return WID_CHAINSAW;
 	}
 	// if(i == 5) { vr_agam_name = "mjolnir"; return WID_MJOLNIR; }
 	if (i == 5.0f)
 	{
 		G->vr_agam_name = qstr::mjolnir;
-		return 3.0f;
+		return WID_MJOLNIR;
 	}
 	// if(i == 6) { vr_agam_name = "shotgun"; return WID_SHOTGUN; }
 	if (i == 6.0f)
 	{
 		G->vr_agam_name = qstr::shotgun;
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(i == 7) { vr_agam_name = "super shotgun"; return WID_SUPER_SHOTGUN; }
 	if (i == 7.0f)
 	{
 		G->vr_agam_name = qstr::super_shotgun;
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// if(i == 8) { vr_agam_name = "nailgun"; return WID_NAILGUN; }
 	if (i == 8.0f)
 	{
 		G->vr_agam_name = qstr::nailgun;
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(i == 9) { vr_agam_name = "super nailgun"; return WID_SUPER_NAILGUN; }
 	if (i == 9.0f)
 	{
 		G->vr_agam_name = qstr::super_nailgun;
-		return 7.0f;
+		return WID_SUPER_NAILGUN;
 	}
 	// if(i == 10) { vr_agam_name = "grenade launcher"; return WID_GRENADE_LAUNCHER; }
 	if (i == 10.0f)
 	{
 		G->vr_agam_name = qstr::grenade_launcher;
-		return 8.0f;
+		return WID_GRENADE_LAUNCHER;
 	}
 	// if(i == 11) { vr_agam_name = "rocket launcher"; return WID_ROCKET_LAUNCHER; }
 	if (i == 11.0f)
 	{
 		G->vr_agam_name = qstr::rocket_launcher;
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// if(i == 12) { vr_agam_name = "thunderbolt"; return WID_LIGHTNING; }
 	if (i == 12.0f)
 	{
 		G->vr_agam_name = qstr::thunderbolt;
-		return 11.0f;
+		return WID_LIGHTNING;
 	}
 	// if(i == 13) { vr_agam_name = "laser cannon"; return WID_LASER_CANNON; }
 	if (i == 13.0f)
 	{
 		G->vr_agam_name = qstr::laser_cannon;
-		return 12.0f;
+		return WID_LASER_CANNON;
 	}
 	// if(i == 14) { vr_agam_name = "proximity gun"; return WID_PROXIMITY_GUN; }
 	if (i == 14.0f)
 	{
 		G->vr_agam_name = qstr::proximity_gun;
-		return 9.0f;
+		return WID_PROXIMITY_GUN;
 	}
 	// if(i == 15) { vr_agam_name = "burst rifle"; return WID_GRUNTGUN; }
 	if (i == 15.0f)
 	{
 		G->vr_agam_name = qstr::burst_rifle;
-		return 15.0f;
+		return WID_GRUNTGUN;
 	}
 	// if(i == 16) { vr_agam_name = "enforcer rifle"; return WID_ENFRIFLE; }
 	if (i == 16.0f)
 	{
 		G->vr_agam_name = qstr::enforcer_rifle;
-		return 16.0f;
+		return WID_ENFRIFLE;
 	}
 	// if(i == 17) { vr_agam_name = "nail pistol"; return WID_NAILPISTOL; }
 	if (i == 17.0f)
 	{
 		G->vr_agam_name = qstr::nail_pistol;
-		return 29.0f;
+		return WID_NAILPISTOL;
 	}
 	// if(i == 18) { vr_agam_name = "flare gun"; return WID_FLAREGUN; }
 	if (i == 18.0f)
 	{
 		G->vr_agam_name = qstr::flare_gun;
-		return 30.0f;
+		return WID_FLAREGUN;
 	}
 	// if(i == 19) { vr_agam_name = "revolver"; return WID_REVOLVER; }
 	if (i == 19.0f)
 	{
 		G->vr_agam_name = qstr::revolver;
-		return 31.0f;
+		return WID_REVOLVER;
 	}
 	// if(i == 20) { vr_agam_name = "super axe"; return WID_SUPERAXE; }
 	if (i == 20.0f)
@@ -419,27 +421,27 @@ float VR_AGAM_Code (float i)
 	if (i == 32.0f)
 	{
 		G->vr_agam_name = qstr::dual_revolver_nail_pistol;
-		G->vr_agt_weapon2 = 29.0f;
-		return 31.0f;
+		G->vr_agt_weapon2 = WID_NAILPISTOL;
+		return WID_REVOLVER;
 	}
 	// if(i == 33) { vr_agam_name = "dual shotgun + burst rifle"; vr_agt_weapon2 = WID_GRUNTGUN; return WID_SHOTGUN; }
 	if (i == 33.0f)
 	{
 		G->vr_agam_name = qstr::dual_shotgun_burst_rifle;
-		G->vr_agt_weapon2 = 15.0f;
-		return 4.0f;
+		G->vr_agt_weapon2 = WID_GRUNTGUN;
+		return WID_SHOTGUN;
 	}
 	// if(i == 34) { vr_agam_name = "disarmed shotgun"; return WID_SHOTGUN; }
 	if (i == 34.0f)
 	{
 		G->vr_agam_name = qstr::disarmed_shotgun;
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(i == 35) { vr_agam_name = "disarmed burst rifle"; return WID_GRUNTGUN; }
 	if (i == 35.0f)
 	{
 		G->vr_agam_name = qstr::disarmed_burst_rifle;
-		return 15.0f;
+		return WID_GRUNTGUN;
 	}
 	// return 0;
 	return 0.0f;
@@ -504,7 +506,7 @@ void VR_AGAM_Expected (Ent g_)
 		k = k + 1.0f;
 	}
 	// float a1 = g.vr_ag_wid > 0 ? WeaponIdToAmmoId(g.vr_ag_wid, g.vr_ag_wflags) : AID_NONE;
-	a1 = E (g_)->vr_ag_wid > 0.0f ? qc::WeaponIdToAmmoId (E (g_)->vr_ag_wid, E (g_)->vr_ag_wflags) : 0.0f;
+	a1 = E (g_)->vr_ag_wid > 0.0f ? qc::WeaponIdToAmmoId (E (g_)->vr_ag_wid, E (g_)->vr_ag_wflags) : qk::AID_NONE;
 	// if(a1 != AID_NONE) { vr_agam_e[a1] = vr_agam_e[a1] + g.vr_ag_reserve; }
 	if (a1 != qk::AID_NONE)
 	{
@@ -517,7 +519,7 @@ void VR_AGAM_Expected (Ent g_)
 	{
 		t1 = E (g_)->vr_ag_wid2 > 0.0f;
 	}
-	a2 = t0 && t1 ? qc::WeaponIdToAmmoId (E (g_)->vr_ag_wid2, E (g_)->vr_ag_wflags2) : 0.0f;
+	a2 = t0 && t1 ? qc::WeaponIdToAmmoId (E (g_)->vr_ag_wid2, E (g_)->vr_ag_wflags2) : qk::AID_NONE;
 	// if(a2 != AID_NONE) { vr_agam_e[a2] = vr_agam_e[a2] + g.vr_ag_reserve2; }
 	if (a2 != qk::AID_NONE)
 	{
@@ -706,7 +708,7 @@ void VR_AGAM_Frame ()
 				if (!bt)
 					break;
 				// bt.takedamage = DAMAGE_NO;
-				Ent (bt).set (&qfields::takedamage, 0.0f);
+				Ent (bt).set (&qfields::takedamage, qk::DAMAGE_NO);
 				// bt = find(bt, classname, "func_button");
 				bt = bi::find (Ent (bt), fld::classname, qstr::func_button).ofs ();
 			}
@@ -763,7 +765,7 @@ void VR_AGAM_Frame ()
 		// float c = VR_AGT_Class(code);
 		c = qc::VR_AGT_Class (code);
 		// float dist = (c == VR_AG_CLASS_MELEE || c == VR_AG_CLASS_FISTS) ? 70 : c == VR_AG_CLASS_EXPLOSIVE ? 360 : 240;
-		dist = (c == 1.0f) || (c == 0.0f) ? 70.0f : (c == 3.0f ? 360.0f : 240.0f);
+		dist = (c == VR_AG_CLASS_MELEE) || (c == VR_AG_CLASS_FISTS) ? 70.0f : (c == VR_AG_CLASS_EXPLOSIVE ? 360.0f : 240.0f);
 		// g = VR_AGT_Spawn(code, dist);
 		g_ = qc::VR_AGT_Spawn (code, dist).ofs ();
 		// vr_agt_weapon2 = 0;

@@ -12,6 +12,7 @@
 #include "gview/vr_flipgrip_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -155,7 +156,7 @@ Ent VR_FG_Lying (Ent self, glm::vec3 xAt, glm::vec3 xLine)
 		// d.vr_spin = '0 0 0';
 		Ent (d).set (&qfields::vr_spin, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// d.movetype = MOVETYPE_NONE;
-		Ent (d).set (&qfields::movetype, 0.0f);
+		Ent (d).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// d.velocity = '0 0 0';
 		Ent (d).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
@@ -258,7 +259,7 @@ float VR_FG_MainTakes (Ent self, float s, float t, glm::vec3 xAway, glm::vec3 xA
 	if ((t0 && t10) && (t > 0.150000006f))
 	{
 		// VR_EH_Give(WID_SWORD, xFlags);
-		qc::VR_EH_Give (self, 13.0f, xFlags);
+		qc::VR_EH_Give (self, WID_SWORD, xFlags);
 		// vr_fg_aim = xBlade;
 		G->vr_fg_aim = xBlade;
 		// vr_fg_nudges = 0;
@@ -353,7 +354,7 @@ float VR_FG_MainTakes (Ent self, float s, float t, glm::vec3 xAway, glm::vec3 xA
 	if (QI (t0))
 	{
 		t4 = self->weapon + (self->weapon2 * 0.0f);
-		t3 = t4 == 13.0f;
+		t3 = t4 == WID_SWORD;
 		if (QI (t3))
 		{
 			// !(VR_FG_Grip() & QVR_WPNFLAG_FOREGRIP_CARRIED)) || VR_EH_Blade() != world || t > 1))
@@ -570,7 +571,7 @@ void VR_FG_Frame ()
 			// VR_EH_Give(WID_SWORD, (sword ? 0 : VR_RG_Dagger()) | (revd ? QVR_WPNFLAG_REVGRIP : 0));
 			ternary_77512 = sword != 0.0f ? 0.0f : qc::VR_RG_Dagger ();
 			qc::VR_EH_Give (game::self (),
-			                13.0f,
+			                WID_SWORD,
 			                (float)((int)ternary_77512 | (int)(revd != 0.0f ? qk::QVR_WPNFLAG_REVGRIP : 0.0f)));
 			// VR_ET_To(2);
 			qc::VR_ET_To (2.0f);
@@ -709,7 +710,7 @@ void VR_FG_Frame ()
 		{
 			// VR_EH_Give(WID_SWORD, VR_RG_Dagger());
 			t91 = qc::VR_RG_Dagger ();
-			qc::VR_EH_Give (game::self (), 13.0f, t91);
+			qc::VR_EH_Give (game::self (), WID_SWORD, t91);
 			// VR_ET_To(10);
 			qc::VR_ET_To (10.0f);
 			// return;
@@ -734,7 +735,7 @@ void VR_FG_Frame ()
 		    (t > 0.300000012f))
 		{
 			// float carried = VRGetEntWeapon(p, cVR_OffHand) == WID_SWORD && (VRGetEntWeaponFlags(p, cVR_OffHand) & QVR_WPNFLAG_FOREGRIP_CARRIED);
-			carried = (((E (p)->weapon * 0.0f) + E (p)->weapon2) == 13.0f) &&
+			carried = (((E (p)->weapon * 0.0f) + E (p)->weapon2) == WID_SWORD) &&
 			          (float)((int)((E (p)->weaponflags * 0.0f) + E (p)->weaponflags2) &
 			                  (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED);
 			// vector hp = weapondrawnpose(p, cVR_OffHand, 0);
@@ -784,7 +785,7 @@ void VR_FG_Frame ()
 			rev = (float)((int)t94 & (int)qk::QVR_WPNFLAG_REVGRIP) != 0.0f;
 			// VR_Test_Check(VRGetEntWeapon(p, h) == WID_SWORD && !(VR_FG_Grip() & QVR_WPNFLAG_FOREGRIP_CARRIED),
 			t18 = E (p)->weapon2 * (h == qk::cVR_OffHand);
-			t17 = ((E (p)->weapon * (h != qk::cVR_OffHand)) + t18) == 13.0f;
+			t17 = ((E (p)->weapon * (h != qk::cVR_OffHand)) + t18) == WID_SWORD;
 			if (QI (t17))
 			{
 				t95 = qc::VR_FG_Grip (game::self ());
@@ -838,7 +839,7 @@ void VR_FG_Frame ()
 		{
 			// VR_EH_Give(WID_SWORD, VR_RG_Dagger() | QVR_WPNFLAG_REVGRIP);
 			t96 = qc::VR_RG_Dagger ();
-			qc::VR_EH_Give (game::self (), 13.0f, (float)((int)t96 | (int)qk::QVR_WPNFLAG_REVGRIP));
+			qc::VR_EH_Give (game::self (), WID_SWORD, (float)((int)t96 | (int)qk::QVR_WPNFLAG_REVGRIP));
 			// VR_ET_To(2);
 			qc::VR_ET_To (2.0f);
 			// return;
@@ -852,7 +853,7 @@ void VR_FG_Frame ()
 			G->vr_fg_line = qc::VR_RG_Line (game::self ());
 			// DropWeaponInHand(p, h, WID_SWORD, VR_FG_Grip());
 			t97 = qc::VR_FG_Grip (game::self ());
-			qc::DropWeaponInHand (game::self (), Ent (p), h, 13.0f, t97);
+			qc::DropWeaponInHand (game::self (), Ent (p), h, WID_SWORD, t97);
 			// self = p;
 			G->self = Ent (p);
 			// entity d = world;
@@ -975,7 +976,7 @@ void VR_FG_Frame ()
 			// float f = VR_FG_Grip();
 			f = qc::VR_FG_Grip (game::self ());
 			// VR_Test_Check(VRGetEntWeapon(p, h) == WID_SWORD && !(f & QVR_WPNFLAG_FOREGRIP_CARRIED),
-			t21 = (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 13.0f) &&
+			t21 = (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD) &&
 			      !(float)((int)f & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED);
 			// VRGetEntWeapon(p, h), (f & QVR_WPNFLAG_FOREGRIP_CARRIED) != 0));
 			t28 = (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand));
@@ -1031,7 +1032,7 @@ void VR_FG_Frame ()
 			// vr_eh_down = 1.2;
 			G->vr_eh_down = 1.20000005f;
 			// if(VR_EH_Blow(WID_SWORD, 9, 0, FALSE, t)) // (9 m/s: deep enough to stay in once let go of)
-			if (!(qc::VR_EH_Blow (13.0f, 9.0f, 0.0f, 0.0f, t) != 0.0f))
+			if (!(qc::VR_EH_Blow (WID_SWORD, 9.0f, 0.0f, 0.0f, t) != 0.0f))
 			{
 				return;
 			}
@@ -1056,7 +1057,7 @@ void VR_FG_Frame ()
 			// vr_et_m.think = SUB_Null;
 			G->vr_et_m.set (&qfields::think, game::Fn (fnum::SUB_Null));
 			// vr_et_m.takedamage = DAMAGE_NO;
-			G->vr_et_m.set (&qfields::takedamage, 0.0f);
+			G->vr_et_m.set (&qfields::takedamage, qk::DAMAGE_NO);
 			// VR_ET_To(10);
 			qc::VR_ET_To (10.0f);
 			// return;

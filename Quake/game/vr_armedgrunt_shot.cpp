@@ -856,11 +856,12 @@ void VR_AGS_Stopped (Ent p, glm::vec3 at, float kind)
 		// sound(p, CHAN_AUTO, kind == QVR_AGS_NAIL ? "weapons/tink1.wav" : sprintf("weapons/ric%g.wav", 1 + min(2,
 		// floor(random() * 3))), 1, ATTN_NORM);
 		qc::sound (p,
-		           0.0f,
-		           game::Str (kind == 1.0f ? qstr::weapons_tink1_wav.id ()
-		                                   : bi::sprintf (qstr::weapons_ric_g_wav,
-		                                                  1.0f + qbi::min_ (2.0f, qbi::floor (qbi::random () * 3.0f)))
-		                                         .id ()),
+		           qk::CHAN_AUTO,
+		           game::Str (kind == qk::QVR_AGS_NAIL
+		                          ? qstr::weapons_tink1_wav.id ()
+		                          : bi::sprintf (qstr::weapons_ric_g_wav,
+		                                         1.0f + qbi::min_ (2.0f, qbi::floor (qbi::random () * 3.0f)))
+		                                .id ()),
 		           1.0f,
 		           qk::ATTN_NORM);
 	}

@@ -575,7 +575,7 @@ void ad_xxshub_die (Ent self)
 	// self.effects = 0;    // Remove effects on death
 	self.set (&qfields::effects, 0.0f);
 	// self.solid = ad_SOLID_NOT;   // no longer need to block
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.max_health = ad_MON_GIBEXPLOSION;
 	self.set (&qfields::max_health, qk::ad_MON_GIBEXPLOSION);
 	// sound (self, ad_CHAN_VOICE, "shub/death1.wav", 1, ad_ATTN_NORM);
@@ -651,7 +651,7 @@ void ad_xxshub_start ()
 	// self.velocity = '0 0 0';  // Make sure stationary
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.deadflag = ad_DEAD_NO;  // used to stop death re-triggering
-	game::self ().set (&qfields::deadflag, 0.0f);
+	game::self ().set (&qfields::deadflag, qk::DEAD_NO);
 	// self.ad_liquidbase = self.ad_liquidcheck = 0;  // Used for liquid content damage
 	game::self ().set (&qfields::ad_liquidcheck, 0.0f);
 	game::self ().set (&qfields::ad_liquidbase, 0.0f);
@@ -778,9 +778,9 @@ void ad_monster_shub (Ent self)
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_bbmins = '-96 -96 -24'; // has own entity setup
 	self.set (&qfields::ad_bbmins, glm::vec3 (-96.0f, -96.0f, -24.0f));
 	// self.ad_bbmaxs = '96 96 192';
@@ -811,7 +811,7 @@ void ad_monster_shub (Ent self)
 	// ad_setup_passivestate_boss(self);
 	qc::ad_setup_passivestate_boss (self);
 	// self.deadflag = ad_DEAD_NO;     // used to stop death re-triggering
-	self.set (&qfields::deadflag, 0.0f);
+	self.set (&qfields::deadflag, qk::DEAD_NO);
 	// self.ad_liquidbase = self.ad_liquidcheck = 0;  // Used for liquid content damage
 	self.set (&qfields::ad_liquidcheck, 0.0f);
 	self.set (&qfields::ad_liquidbase, 0.0f);
@@ -819,7 +819,7 @@ void ad_monster_shub (Ent self)
 	self.set (&qfields::ad_dmgtimeframe, 0.0f);
 	self.set (&qfields::ad_dmgcombined, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO;    // Immune to damage
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// if (ad_CheckZeroVector(self.pos1)) self.pos1 = '200 20 0';
 	if (qc::ad_CheckZeroVector (self->pos1) != 0.0f)
 	{

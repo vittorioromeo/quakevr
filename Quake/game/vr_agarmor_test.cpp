@@ -1499,7 +1499,7 @@ void VR_AgArmor_TestFrame ()
 		if (request == 9.0f)
 		{
 			// VR_Test_BeginFlags("agarmor test", VR_TEST_LOUD); // (its lines printed without developer 1)
-			qc::VR_Test_BeginFlags (qstr::agarmor_test, 1.0f);
+			qc::VR_Test_BeginFlags (qstr::agarmor_test, qk::VR_TEST_LOUD);
 			// vr_art_k = VR_ART_SpawnKind(p, -48, 2, 128);
 			G->vr_art_k = qc::VR_ART_SpawnKind (Ent (p), -48.0f, 2.0f, 128.0f);
 			// vr_art_dk = VR_ART_SpawnKind(p, 48, 3, 160);
@@ -1541,7 +1541,7 @@ void VR_AgArmor_TestFrame ()
 		if (request == 7.0f)
 		{
 			// VR_Test_BeginFlags("agarmor test", VR_TEST_LOUD); // (its lines printed without developer 1)
-			qc::VR_Test_BeginFlags (qstr::agarmor_test, 1.0f);
+			qc::VR_Test_BeginFlags (qstr::agarmor_test, qk::VR_TEST_LOUD);
 			// vr_art_rule = cvar_hget(cvarh_vr_agarmor_rule);
 			G->vr_art_rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
 			// vr_art_helm = cvar_hget(cvarh_vr_agarmor_helmet_head);
@@ -1606,7 +1606,7 @@ void VR_AgArmor_TestFrame ()
 			return;
 		}
 		// VR_Test_BeginFlags("agarmor test", VR_TEST_LOUD); // (its lines printed without developer 1)
-		qc::VR_Test_BeginFlags (qstr::agarmor_test, 1.0f);
+		qc::VR_Test_BeginFlags (qstr::agarmor_test, qk::VR_TEST_LOUD);
 		// vr_art_rule = cvar_hget(cvarh_vr_agarmor_rule);
 		G->vr_art_rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
 		// vr_art_helm = cvar_hget(cvarh_vr_agarmor_helmet_head);

@@ -504,7 +504,7 @@ static void cu_wiz_death3_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_wiz_death3 =[ $death3,  cu_wiz_death4 ] {self.solid = cu_SOLID_NOT; self.flags = cu_not(self.flags, cu_FL_ONGROUND);}
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::flags, qc::cu_not (self->flags, qk::FL_ONGROUND));
 }
 

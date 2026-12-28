@@ -229,7 +229,7 @@ void ad_sweeper_frame ()
 			// self.velocity = '0 0 0';
 			game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// self.state = ad_SW_STAND;
-			game::self ().set (&qfields::state, 0.0f);
+			game::self ().set (&qfields::state, qk::ad_SW_STAND);
 			// else self.frame = $wakeup1 + (ad_SW_ANIMBLEND - self.ad_walkframe);
 		}
 		else
@@ -258,7 +258,7 @@ void ad_sweeper_frame ()
 			// self.velocity = '0 0 0';
 			game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// self.state = ad_SW_STAND;
-			game::self ().set (&qfields::state, 0.0f);
+			game::self ().set (&qfields::state, qk::ad_SW_STAND);
 			// else self.frame = $open1 + (ad_SW_ANIMBLEND - self.ad_walkframe);
 		}
 		else
@@ -684,7 +684,7 @@ void ad_sweeper_stand ()
 	}
 	else
 	{
-		game::self ().set (&qfields::state, 0.0f);
+		game::self ().set (&qfields::state, qk::ad_SW_STAND);
 		// if (self.spawnflags & ad_MON_SEEK_SHIELD) ad_sweeper_setup_attachment();
 	}
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SEEK_SHIELD) != 0.0f)
@@ -1275,9 +1275,9 @@ void ad_monster_sweeper ()
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SHORT;
 	if (self->ad_bboxtype < 1.0f)
 	{

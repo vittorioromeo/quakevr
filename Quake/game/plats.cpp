@@ -85,7 +85,7 @@ void plat_spawn_inside_trigger (Ent self)
 	// trigger.touch = plat_center_touch;
 	Ent (trigger).set (&qfields::touch, game::Fn (fnum::plat_center_touch));
 	// trigger.movetype = MOVETYPE_NONE;
-	Ent (trigger).set (&qfields::movetype, 0.0f);
+	Ent (trigger).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// trigger.solid = SOLID_TRIGGER;
 	Ent (trigger).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// trigger.enemy = self;
@@ -131,7 +131,7 @@ void plat_hit_top (Ent self)
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// self.think = plat_go_down;
 	self.set (&qfields::think, game::Fn (fnum::plat_go_down));
 	// self.nextthink = self.ltime + 3;
@@ -719,7 +719,7 @@ void misc_teleporttrain (Ent self)
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.blocked = train_blocked;

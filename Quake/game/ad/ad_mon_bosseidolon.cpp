@@ -563,9 +563,9 @@ void ad_eidolon_setup_attachment (Ent self)
 		qc::ad_eidolon_create_attachment (self);
 	}
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-	self->ad_attachment.set (&qfields::movetype, 0.0f);
+	self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_attachment.solid = ad_SOLID_NOT;
-	self->ad_attachment.set (&qfields::solid, 0.0f);
+	self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(self.ad_attachment, ad_MODEL_EMPTY);
 	bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_EMPTY));
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -696,9 +696,9 @@ void ad_Setup_attackA (Ent self, glm::vec3 ad_rockofs, float ad_rockframe)
 		// self.ad_attachment.state = ad_STATE_ON;
 		self->ad_attachment.set (&qfields::state, qk::ad_STATE_ON);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
 		bi::setmodel (self->ad_attachment, E (self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -959,9 +959,9 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 		// self.ad_attachment.state = ad_STATE_ON;
 		self->ad_attachment.set (&qfields::state, qk::ad_STATE_ON);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// setorigin(self.ad_attachment, self.origin);
 		bi::setorigin (self->ad_attachment, self->origin);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
@@ -1161,7 +1161,7 @@ static void ad_eidolon_attackE1_act (Ent self)
 	// ad_Resist_ChangeType(self, ad_TRUE);
 	qc::ad_Resist_ChangeType (self, 1.0f);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.goalentity = self.ad_attachment2;
 	self.set (&qfields::goalentity, self->ad_attachment2);
 	// self.yaw_speed = 6;  // Turning slowly
@@ -1326,7 +1326,7 @@ void ad_eidolon_die2 ()
 	// if (self.frame == $crouch3) self.solid = ad_SOLID_NOT;
 	if (self->frame == 89.0f)
 	{
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// if (self.ad_walkframe < 30) {
 	if (self->ad_walkframe < 30.0f)
@@ -1543,7 +1543,7 @@ void ad_eidolon_start (Ent self)
 	// self.velocity = '0 0 0';  // Make sure stationary
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.deadflag = ad_DEAD_NO;  // used to stop death re-triggering
-	self.set (&qfields::deadflag, 0.0f);
+	self.set (&qfields::deadflag, qk::DEAD_NO);
 	// self.ad_liquidbase = self.ad_liquidcheck = 0;  // Used for liquid content damage
 	self.set (&qfields::ad_liquidcheck, 0.0f);
 	self.set (&qfields::ad_liquidbase, 0.0f);
@@ -1553,7 +1553,7 @@ void ad_eidolon_start (Ent self)
 	// self.ad_pain_longanim = ad_FALSE;  // No axe advantage
 	self.set (&qfields::ad_pain_longanim, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO; // Immune to damage
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.ad_gibhealth = -1000;   // Special death sequence
 	self.set (&qfields::ad_gibhealth, -1000.0f);
 	// self.ad_pain_finished = self.ad_attack_finished = 0;
@@ -1617,9 +1617,9 @@ void ad_eidolon_start (Ent self)
 	// self.ad_movelast.ad_classtype = ad_CT_TETHERENT;
 	self->ad_movelast.set (&qfields::ad_classtype, qk::ad_CT_TETHERENT);
 	// self.ad_movelast.movetype = ad_MOVETYPE_NONE;
-	self->ad_movelast.set (&qfields::movetype, 0.0f);
+	self->ad_movelast.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_movelast.solid = ad_SOLID_NOT;
-	self->ad_movelast.set (&qfields::solid, 0.0f);
+	self->ad_movelast.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_movelast.origin = self.origin;
 	self->ad_movelast.set (&qfields::origin, self->origin);
 	// setsize (self.ad_movelast, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -1723,9 +1723,9 @@ void ad_monster_eidolon (Ent self)
 	// precache_sound ("eidolon/attacke.wav");
 	bi::precache_sound (qstr::eidolon_attacke_wav);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_bbmins = '-32 -32 -24'; // Special Size
 	self.set (&qfields::ad_bbmins, glm::vec3 (-32.0f, -32.0f, -24.0f));
 	// self.ad_bbmaxs = '32 32 128';
@@ -1752,7 +1752,7 @@ void ad_monster_eidolon (Ent self)
 	// self.ad_pain_finished = time + ad_LARGE_TIMER;
 	self.set (&qfields::ad_pain_finished, G->time + qk::ad_LARGE_TIMER);
 	// self.takedamage = ad_DAMAGE_NO; // Immune to damage
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.ad_gibbed = ad_FALSE;   // Still in one piece
 	self.set (&qfields::ad_gibbed, 0.0f);
 	// self.ad_pain_flinch = 200;   // 1/2 Shambler level
@@ -1818,11 +1818,11 @@ void ad_monster_eidolon_wavetrig (Ent self)
 	// self.ad_classtype = ad_CT_MONEIDOLONWAVE;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONEIDOLONWAVE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// };

@@ -133,9 +133,9 @@ void ad_SetupIntermissionCamera ()
 	// setsize (ad_camera_ent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (G->ad_camera_ent, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// ad_camera_ent.movetype = ad_MOVETYPE_NONE;
-	G->ad_camera_ent.set (&qfields::movetype, 0.0f);
+	G->ad_camera_ent.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_camera_ent.solid = ad_SOLID_NOT;
-	G->ad_camera_ent.set (&qfields::solid, 0.0f);
+	G->ad_camera_ent.set (&qfields::solid, qk::SOLID_NOT);
 	// setorigin(ad_camera_ent, ad_intercam.origin);
 	bi::setorigin (G->ad_camera_ent, E (ad_intercam)->origin);
 	// setmodel(ad_camera_ent, ad_MODEL_EMPTY);
@@ -319,7 +319,7 @@ void ad_NextIntermissionCamera ()
 	}
 	else
 	{
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// if (self.goalentity.target != "") {
@@ -429,11 +429,11 @@ void ad_StartIntermissionCamera ()
 		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.solid = ad_SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// self.movetype = ad_MOVETYPE_NONE;  // no more movement
-		game::self ().set (&qfields::movetype, 0.0f);
+		game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.takedamage = ad_DAMAGE_NO;  // no more damage
-		game::self ().set (&qfields::takedamage, 0.0f);
+		game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 		// setmodel(self, ad_MODEL_EMPTY);  // Hide player model
 		bi::setmodel (G->self, Str (G->ad_MODEL_EMPTY));
 		// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);

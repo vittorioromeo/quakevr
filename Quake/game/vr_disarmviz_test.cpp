@@ -9,6 +9,7 @@
 #include "gview/vr_disarmviz_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -98,7 +99,7 @@ void VR_DVT_Frame ()
 		// vr_dvt_home = p.origin;
 		G->vr_dvt_home = E (p)->origin;
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 60);
-		t90 = qc::VR_AGT_Spawn (4.0f, 60.0f).ofs ();
+		t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 60.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// g.health = 400;

@@ -8,6 +8,7 @@
 #include "gview/vr_mg3_defs.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -394,12 +395,13 @@ float MG3_BNKeeps (float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BNKeeps);
 	// if(wid == WID_FIST || wid == WID_AXE || wid == WID_SHOTGUN || wid == WID_MJOLNIR) return TRUE;
-	if ((wid == 0.0f) || (wid == 2.0f) || (wid == 4.0f) || (wid == 3.0f))
+	if ((wid == WID_FIST) || (wid == WID_AXE) || (wid == WID_SHOTGUN) || (wid == WID_MJOLNIR))
 	{
 		return 1.0f;
 	}
 	// return wid == WID_SUPER_SHOTGUN && ((MG3_bloody | parm56) & MG3_BLOODY_SSG);
-	return (wid == 5.0f) && (float)((int)(float)((int)G->MG3_bloody | (int)G->parm56) & (int)qk::MG3_BLOODY_SSG);
+	return (wid == WID_SUPER_SHOTGUN) &&
+	       (float)((int)(float)((int)G->MG3_bloody | (int)G->parm56) & (int)qk::MG3_BLOODY_SSG);
 }
 
 // vr_mg3_defs.qc:183
@@ -424,7 +426,7 @@ void MG3_BNPutBack (float wid, float preferred)
 		return;
 	}
 	// if(preferred == 13 && parm13 == WID_FIST) { parm13 = wid; parm27 = 0; parm35 = 0; parm45 = 0; return; }
-	if ((preferred == 13.0f) && (G->parm13 == 0.0f))
+	if ((preferred == 13.0f) && (G->parm13 == WID_FIST))
 	{
 		G->parm13 = wid;
 		G->parm27 = 0.0f;
@@ -433,7 +435,7 @@ void MG3_BNPutBack (float wid, float preferred)
 		return;
 	}
 	// if(preferred == 14 && parm14 == WID_FIST) { parm14 = wid; parm28 = 0; parm36 = 0; parm46 = 0; return; }
-	if ((preferred == 14.0f) && (G->parm14 == 0.0f))
+	if ((preferred == 14.0f) && (G->parm14 == WID_FIST))
 	{
 		G->parm14 = wid;
 		G->parm28 = 0.0f;
@@ -442,7 +444,7 @@ void MG3_BNPutBack (float wid, float preferred)
 		return;
 	}
 	// if(parm11 == WID_FIST) { parm11 = wid; parm25 = 0; parm33 = 0; parm43 = 0; return; }
-	if (G->parm11 == 0.0f)
+	if (G->parm11 == WID_FIST)
 	{
 		G->parm11 = wid;
 		G->parm25 = 0.0f;
@@ -451,7 +453,7 @@ void MG3_BNPutBack (float wid, float preferred)
 		return;
 	}
 	// if(parm12 == WID_FIST) { parm12 = wid; parm26 = 0; parm34 = 0; parm44 = 0; return; }
-	if (G->parm12 == 0.0f)
+	if (G->parm12 == WID_FIST)
 	{
 		G->parm12 = wid;
 		G->parm26 = 0.0f;
@@ -460,7 +462,7 @@ void MG3_BNPutBack (float wid, float preferred)
 		return;
 	}
 	// if(parm13 == WID_FIST) { parm13 = wid; parm27 = 0; parm35 = 0; parm45 = 0; return; }
-	if (G->parm13 == 0.0f)
+	if (G->parm13 == WID_FIST)
 	{
 		G->parm13 = wid;
 		G->parm27 = 0.0f;
@@ -469,7 +471,7 @@ void MG3_BNPutBack (float wid, float preferred)
 		return;
 	}
 	// if(parm14 == WID_FIST) { parm14 = wid; parm28 = 0; parm36 = 0; parm46 = 0; return; }
-	if (G->parm14 == 0.0f)
+	if (G->parm14 == WID_FIST)
 	{
 		G->parm14 = wid;
 		G->parm28 = 0.0f;
@@ -478,7 +480,7 @@ void MG3_BNPutBack (float wid, float preferred)
 		return;
 	}
 	// if(parm15 == WID_FIST) { parm15 = wid; parm29 = 0; parm37 = 0; parm47 = 0; return; }
-	if (G->parm15 == 0.0f)
+	if (G->parm15 == WID_FIST)
 	{
 		G->parm15 = wid;
 		G->parm29 = 0.0f;
@@ -487,7 +489,7 @@ void MG3_BNPutBack (float wid, float preferred)
 		return;
 	}
 	// if(parm16 == WID_FIST) { parm16 = wid; parm30 = 0; parm38 = 0; parm48 = 0; return; }
-	if (G->parm16 == 0.0f)
+	if (G->parm16 == WID_FIST)
 	{
 		G->parm16 = wid;
 		G->parm30 = 0.0f;
@@ -496,7 +498,7 @@ void MG3_BNPutBack (float wid, float preferred)
 		return;
 	}
 	// if(parm8 == WID_FIST) { parm8 = wid; parm23 = 0; parm31 = 0; parm41 = 0; return; }
-	if (G->parm8 == 0.0f)
+	if (G->parm8 == WID_FIST)
 	{
 		G->parm8 = wid;
 		G->parm23 = 0.0f;
@@ -505,7 +507,7 @@ void MG3_BNPutBack (float wid, float preferred)
 		return;
 	}
 	// if(parm10 == WID_FIST) { parm10 = wid; parm24 = 0; parm32 = 0; parm42 = 0; }
-	if (G->parm10 == 0.0f)
+	if (G->parm10 == WID_FIST)
 	{
 		G->parm10 = wid;
 		G->parm24 = 0.0f;
@@ -599,15 +601,15 @@ void MG3_BloodyNightmareStrip ()
 		G->parm48 = 0.0f;
 	}
 	// MG3_BNPutBack(WID_AXE, 13);
-	qc::MG3_BNPutBack (2.0f, 13.0f);
+	qc::MG3_BNPutBack (WID_AXE, 13.0f);
 	// MG3_BNPutBack(WID_SHOTGUN, 14);
-	qc::MG3_BNPutBack (4.0f, 14.0f);
+	qc::MG3_BNPutBack (WID_SHOTGUN, 14.0f);
 	// float items = IT_SHOTGUN | IT_AXE;
 	items = 4097.0f;
 	// if((MG3_bloody | parm56) & MG3_BLOODY_SSG) { MG3_BNPutBack(WID_SUPER_SHOTGUN, 0); items = items | IT_SUPER_SHOTGUN; }
 	if ((float)((int)(float)((int)G->MG3_bloody | (int)G->parm56) & (int)qk::MG3_BLOODY_SSG) != 0.0f)
 	{
-		qc::MG3_BNPutBack (5.0f, 0.0f);
+		qc::MG3_BNPutBack (WID_SUPER_SHOTGUN, 0.0f);
 		items = (float)((int)items | (int)qk::IT_SUPER_SHOTGUN);
 	}
 	// if(parm3 <= 0) {} // (no armour left: none worn)

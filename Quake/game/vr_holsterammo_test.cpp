@@ -11,6 +11,7 @@
 #include "gview/vr_holsterammo_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -114,7 +115,7 @@ void VR_HolsterAmmo_Setup (Ent self, float xClip, float xNails)
 		// float hs = VR_FlatHolster_Hotspot(i);
 		hs = qc::VR_FlatHolster_Hotspot (i);
 		// setHolsterWeapon(hs, WID_FIST);
-		qc::setHolsterWeapon (self, hs, 0.0f);
+		qc::setHolsterWeapon (self, hs, WID_FIST);
 		// setHolsterWeaponModel(hs, WeaponIdToModel(WID_FIST, 0));
 		qc::setHolsterWeaponModel (self, hs, Str (QI (qc::WeaponIdToModel (0.0f, 0.0f).bits ())));
 		// setHolsterWeaponFlags(hs, 0);
@@ -127,7 +128,7 @@ void VR_HolsterAmmo_Setup (Ent self, float xClip, float xNails)
 	// VRGiveEntWeapon(self, cVR_OffHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon (self, qk::cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	// VRGiveEntWeapon(self, cVR_MainHand, WID_NAILGUN, 0, xClip);
-	qc::VRGiveEntWeapon (self, qk::cVR_MainHand, 6.0f, 0.0f, xClip);
+	qc::VRGiveEntWeapon (self, qk::cVR_MainHand, WID_NAILGUN, 0.0f, xClip);
 	// self.items = self.items | IT_NAILGUN | IT_SHOTGUN;
 	self.set (&qfields::items, (float)((int)(float)((int)self->items | (int)qk::IT_NAILGUN) | (int)qk::IT_SHOTGUN));
 	// self.ammo_nails = xNails;
@@ -180,7 +181,7 @@ void VR_HolsterAmmo_Expect (Ent self, float xHand, float xClip, float xNails, St
 	                      (self->weaponflags2 * (xHand == qk::cVR_OffHand))) &
 	                (int)qk::QVR_WPNFLAG_NOMAG);
 	// VR_Test_Check(wid == WID_NAILGUN && clip == xClip && !nomag && self.ammo_nails == xNails,
-	t8 = ((wid == 6.0f) && (clip == xClip) && !nomag) && self->ammo_nails == xNails;
+	t8 = ((wid == WID_NAILGUN) && (clip == xClip) && !nomag) && self->ammo_nails == xNails;
 	// wid, clip, xClip, nomag ? "OUT" : "in", self.ammo_nails, xNails)));
 	ternary = nomag != 0.0f ? qstr::out.id () : qstr::in.id ();
 	qc::VR_Test_Check (t8,
@@ -230,9 +231,9 @@ void VR_HolsterAmmo_Test ()
 		// VR_HolsterAmmo_Setup(clip, nails);
 		qc::VR_HolsterAmmo_Setup (self, clip, nails);
 		// VRLetGoAtHolster(self, cVR_MainHand, QVR_HS_RIGHT_HIP_HOLSTER, WID_NAILGUN, 0, TRUE);
-		qc::VRLetGoAtHolster (self, G->self, qk::cVR_MainHand, qk::QVR_HS_RIGHT_HIP_HOLSTER, 6.0f, 0.0f, 1.0f);
+		qc::VRLetGoAtHolster (self, G->self, qk::cVR_MainHand, qk::QVR_HS_RIGHT_HIP_HOLSTER, WID_NAILGUN, 0.0f, 1.0f);
 		// VR_Test_Check(getHolsterWeapon(QVR_HS_RIGHT_HIP_HOLSTER) == WID_NAILGUN &&
-		t0 = qc::getHolsterWeapon (self, qk::QVR_HS_RIGHT_HIP_HOLSTER) == 6.0f;
+		t0 = qc::getHolsterWeapon (self, qk::QVR_HS_RIGHT_HIP_HOLSTER) == WID_NAILGUN;
 		if (QI (t0))
 		{
 			// VRGetEntHolsterWeaponInst(self, QVR_HS_RIGHT_HIP_HOLSTER).wi_clip == clip,
@@ -265,7 +266,7 @@ void VR_HolsterAmmo_Test ()
 		// VR_Wheel_Pick(cVR_MainHand, -1);
 		qc::VR_Wheel_Pick (qk::cVR_MainHand, -1.0f);
 		// float at = VR_HolsterAmmo_SlotOf(WID_NAILGUN);
-		at = qc::VR_HolsterAmmo_SlotOf (self, 6.0f);
+		at = qc::VR_HolsterAmmo_SlotOf (self, WID_NAILGUN);
 		// VR_Wheel_Pick(cVR_OffHand, at);
 		qc::VR_Wheel_Pick (qk::cVR_OffHand, at);
 		// VR_HolsterAmmo_Expect(cVR_OffHand, clip, nails, sprintf("the wheel's EMPTY HAND, its slot %g drawn by the other hand", at));
@@ -274,9 +275,9 @@ void VR_HolsterAmmo_Test ()
 		// VR_HolsterAmmo_Setup(clip, nails);
 		qc::VR_HolsterAmmo_Setup (self, clip, nails);
 		// setHolsterWeapon(QVR_HS_RIGHT_SHOULDER_HOLSTER, WID_SHOTGUN);
-		qc::setHolsterWeapon (self, qk::QVR_HS_RIGHT_SHOULDER_HOLSTER, 4.0f);
+		qc::setHolsterWeapon (self, qk::QVR_HS_RIGHT_SHOULDER_HOLSTER, WID_SHOTGUN);
 		// setHolsterWeaponModel(QVR_HS_RIGHT_SHOULDER_HOLSTER, WeaponIdToModel(WID_SHOTGUN, 0));
-		qc::setHolsterWeaponModel (self, qk::QVR_HS_RIGHT_SHOULDER_HOLSTER, qc::WeaponIdToModel (4.0f, 0.0f));
+		qc::setHolsterWeaponModel (self, qk::QVR_HS_RIGHT_SHOULDER_HOLSTER, qc::WeaponIdToModel (WID_SHOTGUN, 0.0f));
 		// VRSetEntHolsterWeaponInst(self, QVR_HS_RIGHT_SHOULDER_HOLSTER, WeaponInst_New(5));
 		t91 = qc::WeaponInst_New (5.0f).ofs ();
 		qc::VRSetEntHolsterWeaponInst (G->self, qk::QVR_HS_RIGHT_SHOULDER_HOLSTER, Ent (t91));
@@ -287,7 +288,7 @@ void VR_HolsterAmmo_Test ()
 		// VR_Test_Check(VRGetEntWeapon(self, cVR_MainHand) == WID_SHOTGUN && shells == 5,
 		t0 = self->weapon;
 		t1 = self->weapon2;
-		t2 = (t0 + (t1 * 0.0f)) == 4.0f;
+		t2 = (t0 + (t1 * 0.0f)) == WID_SHOTGUN;
 		t3 = shells == 5.0f;
 		t2 = t2 && t3;
 		// VR_HolsterAmmo_What(sprintf("the wheel's trade: the shotgun drawn with %g shells (5)", shells)));
@@ -296,14 +297,14 @@ void VR_HolsterAmmo_Test ()
 		                     .id ();
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		// at = VR_HolsterAmmo_SlotOf(WID_NAILGUN);
-		at = qc::VR_HolsterAmmo_SlotOf (self, 6.0f);
+		at = qc::VR_HolsterAmmo_SlotOf (self, WID_NAILGUN);
 		// VR_Wheel_Pick(cVR_MainHand, at);
 		qc::VR_Wheel_Pick (qk::cVR_MainHand, at);
 		// VR_HolsterAmmo_Expect(cVR_MainHand, clip, nails, sprintf("the wheel's trade and back (slot %g)", at));
 		bi::sprintf (qstr::the_wheel_s_trade_and_back, at);
 		qc::VR_HolsterAmmo_Expect (self, qk::cVR_MainHand, clip, nails, Str (QI (F (OFS_RETURN))));
 		// at = VR_HolsterAmmo_SlotOf(WID_SHOTGUN);
-		at = qc::VR_HolsterAmmo_SlotOf (self, 4.0f);
+		at = qc::VR_HolsterAmmo_SlotOf (self, WID_SHOTGUN);
 		// VR_Test_Check(at >= 0 && VRGetEntHolsterWeaponInst(self, VR_FlatHolster_Hotspot(at)).wi_clip == 5,
 		t2 = at >= 0.0f;
 		if (QI (t2))
@@ -326,7 +327,7 @@ void VR_HolsterAmmo_Test ()
 		// VR_HolsterAmmo_Setup(clip, nails);
 		qc::VR_HolsterAmmo_Setup (self, clip, nails);
 		// VRTryReloadWeapon(self, cVR_MainHand, WID_NAILGUN, 0);
-		qc::VRTryReloadWeapon (G->self, qk::cVR_MainHand, 6.0f, 0.0f);
+		qc::VRTryReloadWeapon (G->self, qk::cVR_MainHand, WID_NAILGUN, 0.0f);
 		// float got = VRGetEntWeaponClip(self, cVR_MainHand);
 		got = qc::VRGetEntWeaponClip (G->self, qk::cVR_MainHand);
 		// float full = VR_ClipSizeIn(self, cVR_MainHand);
@@ -644,21 +645,21 @@ void VR_AmmoSwitch_Test ()
 			if (!QI (flat))
 			{
 				// VR_AmmoSwitch_CheckRefused(WID_NAILGUN, fromSec);
-				qc::VR_AmmoSwitch_CheckRefused (6.0f, fromSec);
+				qc::VR_AmmoSwitch_CheckRefused (WID_NAILGUN, fromSec);
 				// VR_AmmoSwitch_CheckRefused(WID_SUPER_NAILGUN, fromSec);
-				qc::VR_AmmoSwitch_CheckRefused (7.0f, fromSec);
+				qc::VR_AmmoSwitch_CheckRefused (WID_SUPER_NAILGUN, fromSec);
 				// VR_AmmoSwitch_CheckRefused(WID_LIGHTNING, fromSec);
-				qc::VR_AmmoSwitch_CheckRefused (11.0f, fromSec);
+				qc::VR_AmmoSwitch_CheckRefused (WID_LIGHTNING, fromSec);
 				// continue;
 				// VR_AmmoSwitch_CheckMagGun(WID_NAILGUN, fromSec, flat);
 			}
 			else
 			{
-				qc::VR_AmmoSwitch_CheckMagGun (6.0f, fromSec, flat);
+				qc::VR_AmmoSwitch_CheckMagGun (WID_NAILGUN, fromSec, flat);
 				// VR_AmmoSwitch_CheckMagGun(WID_SUPER_NAILGUN, fromSec, flat);
-				qc::VR_AmmoSwitch_CheckMagGun (7.0f, fromSec, flat);
+				qc::VR_AmmoSwitch_CheckMagGun (WID_SUPER_NAILGUN, fromSec, flat);
 				// VR_AmmoSwitch_CheckMagGun(WID_LIGHTNING, fromSec, flat);
-				qc::VR_AmmoSwitch_CheckMagGun (11.0f, fromSec, flat);
+				qc::VR_AmmoSwitch_CheckMagGun (WID_LIGHTNING, fromSec, flat);
 				// }
 			}
 			fromSec = fromSec + 1.0f;
@@ -671,7 +672,7 @@ void VR_AmmoSwitch_Test ()
 	// VR_AmmoSwitch_ClearMags();
 	qc::VR_AmmoSwitch_ClearMags ();
 	// VRGiveEntWeapon(self, cVR_MainHand, WID_NAILGUN, 0, 0);
-	qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, 6.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, WID_NAILGUN, 0.0f, 0.0f);
 	// self.ammo_nails = 40;
 	game::self ().set (&qfields::ammo_nails, 40.0f);
 	// self.ammo_lava_nails = 0;
@@ -696,7 +697,7 @@ void VR_AmmoSwitch_Test ()
 	// VR_AmmoSwitch_ClearMags();
 	qc::VR_AmmoSwitch_ClearMags ();
 	// VRGiveEntWeapon(self, cVR_MainHand, WID_NAILGUN, 0, 12);
-	qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, 6.0f, 0.0f, 12.0f);
+	qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, WID_NAILGUN, 0.0f, 12.0f);
 	// self.ammo_nails = 30;
 	game::self ().set (&qfields::ammo_nails, 30.0f);
 	// self.ammo_lava_nails = 0;
@@ -728,7 +729,7 @@ void VR_AmmoSwitch_Test ()
 		if (!(l < 2.0f))
 			break;
 		// float lw = l ? WID_GRENADE_LAUNCHER : WID_ROCKET_LAUNCHER;
-		lw = l != 0.0f ? 8.0f : 10.0f;
+		lw = l != 0.0f ? WID_GRENADE_LAUNCHER : WID_ROCKET_LAUNCHER;
 		// VRGiveEntWeapon(self, cVR_MainHand, lw, 0, 4);
 		qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, lw, 0.0f, 4.0f);
 		// self.ammo_rockets = 10;

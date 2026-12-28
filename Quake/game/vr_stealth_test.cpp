@@ -153,7 +153,7 @@ void VR_STT_Reset (float xAway)
 	Ent (m).set (&qfields::oldenemy, G->world);
 	Ent (m).set (&qfields::enemy, G->world);
 	// m.stl_state = STL_IDLE;
-	Ent (m).set (&qfields::stl_state, 0.0f);
+	Ent (m).set (&qfields::stl_state, qk::STL_IDLE);
 	// m.stl_phase = 0;
 	Ent (m).set (&qfields::stl_phase, 0.0f);
 	// m.stl_meter = 0;

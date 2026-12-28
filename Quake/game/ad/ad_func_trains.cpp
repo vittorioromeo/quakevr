@@ -783,7 +783,7 @@ void ad_func_train_bmodel_on (Ent self)
 		}
 		else
 		{
-			self.set (&qfields::solid, 0.0f);
+			self.set (&qfields::solid, qk::SOLID_NOT);
 			// else {
 			// self.movetype = ad_MOVETYPE_PUSH;   // Bmodel interaction
 		}
@@ -837,9 +837,9 @@ void ad_func_train_off (Ent self)
 	// self.state = ad_STATE_OFF;    // Stop train functions
 	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;  // Switch off movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;    // No world interaction
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, "");    // Remove any bmodel/model
 	bi::setmodel (self, qstr::empty);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM); // Stop any sound

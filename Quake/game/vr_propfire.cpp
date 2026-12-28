@@ -9,6 +9,7 @@
 #include "gview/vr_propfire.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -239,7 +240,7 @@ float VR_PropFire_Animates (Ent w)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PropFire_Animates);
 	// return w.weapon != WID_NAILPISTOL && w.weapon != WID_REVOLVER && w.weapon != WID_CHAINSAW;
-	return (E (w)->weapon != 29.0f) && (E (w)->weapon != 31.0f) && (E (w)->weapon != 14.0f);
+	return (E (w)->weapon != WID_NAILPISTOL) && (E (w)->weapon != WID_REVOLVER) && (E (w)->weapon != WID_CHAINSAW);
 }
 
 // vr_propfire.qc:145

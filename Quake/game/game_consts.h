@@ -634,6 +634,7 @@ inline constexpr float MG_SILENT_SHAKE = 1.0f;
 inline constexpr float MG_SPAWNFLAG_NOTOUCH = 1.0f;
 inline constexpr float MIN_ANGLE_DELTA = 10.0f;
 inline constexpr float MIN_CHARMER_DISTANCE = 150.0f;
+inline constexpr float MISC_MODEL_ANIMATED = 1.0f;
 inline constexpr float MISC_MODEL_ANIMATED_ONCE = 2.0f;
 inline constexpr float MISC_MODEL_ANIMATED_START_OFF = 4.0f;
 inline constexpr float MORPH_AZTEC = 2.0f;

@@ -535,7 +535,7 @@ void ad_mammothshield_setup (Ent self)
 	// self.ad_attachment.ad_estate = ad_ESTATE_DISABLE;
 	self->ad_attachment.set (&qfields::ad_estate, qk::ad_ESTATE_DISABLE);
 	// self.ad_attachment.solid = ad_SOLID_NOT;
-	self->ad_attachment.set (&qfields::solid, 0.0f);
+	self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NOCLIP;
 	self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// self.ad_attachment.velocity = '0 0 0';
@@ -560,9 +560,9 @@ Ent ad_mammoth_devmarker (Ent self)
 	// ad_targ = spawn();
 	ad_targ = bi::spawn ().ofs ();
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
-	Ent (ad_targ).set (&qfields::movetype, 0.0f);
+	Ent (ad_targ).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_targ.solid = ad_SOLID_NOT;
-	Ent (ad_targ).set (&qfields::solid, 0.0f);
+	Ent (ad_targ).set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(ad_targ, ad_MODEL_BROKEN);
 	bi::setmodel (Ent (ad_targ), Str (G->ad_MODEL_BROKEN));
 	// setorigin(ad_targ, self.origin);
@@ -682,7 +682,7 @@ void ad_mammoth_spritesmoke (glm::vec3 ad_smorg, glm::vec3 ad_smdir)
 	// ad_newmis.movetype = ad_MOVETYPE_FLY;
 	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	G->ad_newmis.set (&qfields::solid, 0.0f);
+	G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
 	// setorigin(ad_newmis, ad_smorg);
 	bi::setorigin (G->ad_newmis, ad_smorg);
 	// setmodel(ad_newmis, ad_SBURST_SMOKE);
@@ -726,7 +726,7 @@ void ad_mammoth_jet (Ent self, float ad_start_angle, float ad_curr_angle, float 
 	// ad_particle_stream(ad_feetvec, ad_feetdest, random()*2, 0.5+random(), 1+random(), 6, ad_PARTICLE_BURST_YELLOW);
 	t1 = qbi::random () * 2.0f;
 	t2 = 0.5f + qbi::random ();
-	qc::ad_particle_stream (self, ad_feetvec, ad_feetdest, t1, t2, 1.0f + qbi::random (), 6.0f, 1.0f);
+	qc::ad_particle_stream (self, ad_feetvec, ad_feetdest, t1, t2, 1.0f + qbi::random (), 6.0f, qk::ad_PARTICLE_BURST_YELLOW);
 	// if (random() < ad_rnd_smoke) {
 	if (qbi::random () < ad_rnd_smoke)
 	{
@@ -2670,7 +2670,7 @@ void ad_mammoth_frame ()
 		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// self.movetype = ad_MOVETYPE_NONE;
-		game::self ().set (&qfields::movetype, 0.0f);
+		game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_bbmaxs = '32 32 24';
 		game::self ().set (&qfields::ad_bbmaxs, glm::vec3 (32.0f, 32.0f, 24.0f));
 		// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
@@ -3191,7 +3191,7 @@ void ad_mammoth_start (Ent self)
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
 	self.set (&qfields::flags, qk::FL_MONSTER);
 	// self.state = ad_MM_LOCKED;   // Starting position
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::ad_MM_LOCKED);
 	// self.style = ad_MM_PHASE0;   // Current boss phase
 	self.set (&qfields::style, 0.0f);
 	// self.solid = ad_SOLID_SLIDEBOX;
@@ -3209,7 +3209,7 @@ void ad_mammoth_start (Ent self)
 	// self.velocity = '0 0 0';  // Make sure stationary
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.deadflag = ad_DEAD_NO;  // used to stop death re-triggering
-	self.set (&qfields::deadflag, 0.0f);
+	self.set (&qfields::deadflag, qk::DEAD_NO);
 	// self.ad_liquidbase = self.ad_liquidcheck = 0;  // Used for liquid content damage
 	self.set (&qfields::ad_liquidcheck, 0.0f);
 	self.set (&qfields::ad_liquidbase, 0.0f);
@@ -3276,9 +3276,9 @@ void ad_mammoth_start (Ent self)
 		// self.ad_movelast.ad_classtype = ad_CT_TETHERENT;
 		self->ad_movelast.set (&qfields::ad_classtype, qk::ad_CT_TETHERENT);
 		// self.ad_movelast.movetype = ad_MOVETYPE_NONE;
-		self->ad_movelast.set (&qfields::movetype, 0.0f);
+		self->ad_movelast.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_movelast.solid = ad_SOLID_NOT;
-		self->ad_movelast.set (&qfields::solid, 0.0f);
+		self->ad_movelast.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_movelast.origin = self.origin;
 		self->ad_movelast.set (&qfields::origin, self->origin);
 		// setsize (self.ad_movelast, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -3436,9 +3436,9 @@ void ad_monster_mammoth (Ent self)
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_bbmins = '-32 -32 -24'; // Special Size
 	self.set (&qfields::ad_bbmins, glm::vec3 (-32.0f, -32.0f, -24.0f));
 	// self.ad_bbmaxs = '32 32 96';
@@ -3459,7 +3459,7 @@ void ad_monster_mammoth (Ent self)
 	// self.ad_pain_finished = time + ad_LARGE_TIMER;
 	self.set (&qfields::ad_pain_finished, G->time + qk::ad_LARGE_TIMER);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.ad_gibhealth = ad_MON_NEVERGIB; // Special explosion death
 	self.set (&qfields::ad_gibhealth, qk::ad_MON_NEVERGIB);
 	// self.ad_gibbed = ad_FALSE;

@@ -932,9 +932,9 @@ void VR_Burn_AddFlame (Ent xFire, glm::vec3 at, float xMain)
 	// fl.owner = xFire;
 	Ent (fl).set (&qfields::owner, xFire);
 	// fl.movetype = MOVETYPE_NONE;
-	Ent (fl).set (&qfields::movetype, 0.0f);
+	Ent (fl).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// fl.solid = SOLID_NOT;
-	Ent (fl).set (&qfields::solid, 0.0f);
+	Ent (fl).set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(fl, "progs/flame2.mdl"); // id's small flame (the first flickers its own light: vr_emissive.cpp)
 	bi::setmodel (Ent (fl), qstr::progs_flame2_mdl);
 	// fl.frame = 0;
@@ -1723,7 +1723,7 @@ void VR_Burn_Think ()
 	// VR_Burn_Crackle(self);
 	qc::VR_Burn_Crackle (G->self);
 	// if(self.burn_end + VR_BURN_FADE > self.burn_smoke_out + 0.5)
-	if ((E (G->self)->burn_end + 0.5f) > (E (G->self)->burn_smoke_out + 0.5f))
+	if ((E (G->self)->burn_end + qk::VR_BURN_FADE) > (E (G->self)->burn_smoke_out + 0.5f))
 	{
 		// VR_Burn_Smoke(self, self.burn_end + VR_BURN_FADE - time); // (lit, or burning on longer)
 		qc::VR_Burn_Smoke (G->self, (E (G->self)->burn_end + qk::VR_BURN_FADE) - G->time);
@@ -1993,9 +1993,9 @@ void VR_Burn_Ignite (Ent xVictim, Ent xAttacker, glm::vec3 xAt, glm::vec3 xDir, 
 		// f.enemy = xVictim;
 		Ent (f).set (&qfields::enemy, xVictim);
 		// f.movetype = MOVETYPE_NONE;
-		Ent (f).set (&qfields::movetype, 0.0f);
+		Ent (f).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// f.solid = SOLID_NOT;
-		Ent (f).set (&qfields::solid, 0.0f);
+		Ent (f).set (&qfields::solid, qk::SOLID_NOT);
 		// f.burn_model = xVictim.modelindex;
 		Ent (f).set (&qfields::burn_model, E (xVictim)->modelindex);
 		// f.burn_dead = dead;

@@ -183,12 +183,12 @@ void cu_InitTrigger (Ent self)
 	// setmodel (self, self.model); // set size and link into world
 	bi::setmodel (self, self->model);
 	// self.movetype = cu_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.spawnflags & cu_SPAWNFLAG_TRIGGER_FIRST)
 	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWNFLAG_TRIGGER_FIRST) != 0.0f)
 	{
 		// self.solid = cu_SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.cu_think1 = self.use;
 		self.set (&qfields::cu_think1, self->use);
 		// self.use = cu_trigger_reactivate;
@@ -250,14 +250,14 @@ void cu_InitTriggerBounds (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWNFLAG_TRIGGER_FIRST) != 0.0f)
 	{
 		// self.solid = cu_SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.cu_think1 = self.use;
 		self.set (&qfields::cu_think1, self->use);
 		// self.use = cu_trigger_reactivate;
 		self.set (&qfields::use, game::Fn (fnum::cu_trigger_reactivate));
 	}
 	// self.movetype = cu_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// }
 }
 
@@ -374,7 +374,7 @@ float cu_multi_trigger ()
 		qc::cu_sound_delayed (G->self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM, self->delay);
 	}
 	// self.takedamage = cu_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// if (self.wait > 0)
 	if (self->wait > 0.0f)
 	{
@@ -828,7 +828,7 @@ void cu_trigger_secret_setup (Ent self)
 		G->total_secrets = G->total_secrets + 1.0f;
 	}
 	// self.spawnflags = cu_not(self.spawnflags, cu_SPAWNFLAG_TRIGGER_MONSTERS); // jic of old stale spawnflags 8
-	self.set (&qfields::spawnflags, qc::cu_not (self->spawnflags, 8.0f));
+	self.set (&qfields::spawnflags, qc::cu_not (self->spawnflags, qk::cu_SPAWNFLAG_TRIGGER_MONSTERS));
 	// self.wait = -1;
 	self.set (&qfields::wait, -1.0f);
 	// self.classname = "trigger_secret";

@@ -223,7 +223,7 @@ void ad_Resist_Axe (Ent ad_targ, glm::vec3 ad_org)
 	// if (random() < 0.5) WriteByte (ad_MSG_BROADCAST, ad_TE_SPIKE);
 	if (qbi::random () < 0.5f)
 	{
-		qc::WriteByte (to::everyoneLossy (), 0.0f);
+		qc::WriteByte (to::everyoneLossy (), TE_SPIKE);
 		// else WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
 	}
 	else
@@ -279,7 +279,7 @@ void ad_Resist_Shells (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 		// if (random() < 0.5) WriteByte (ad_MSG_BROADCAST, ad_TE_SPIKE);
 		if (qbi::random () < 0.5f)
 		{
-			qc::WriteByte (to::everyoneLossy (), 0.0f);
+			qc::WriteByte (to::everyoneLossy (), TE_SPIKE);
 			// else WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
 		}
 		else
@@ -324,7 +324,7 @@ void ad_Resist_Nails (Ent ad_targ, glm::vec3 ad_org)
 	// if (random() < 0.5) WriteByte (ad_MSG_BROADCAST, ad_TE_SPIKE);
 	if (qbi::random () < 0.5f)
 	{
-		qc::WriteByte (to::everyoneLossy (), 0.0f);
+		qc::WriteByte (to::everyoneLossy (), TE_SPIKE);
 		// else WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
 	}
 	else

@@ -18,6 +18,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_to.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -147,7 +148,7 @@ float VR_IsEnemyGun (float xWid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_IsEnemyGun);
 	// return xWid == WID_GRUNTGUN || xWid == WID_ENFRIFLE || VR_IsADGun(xWid); // (AD support: AD's soldiers' guns)
-	return (xWid == 15.0f) || (xWid == 16.0f) || qc::VR_IsADGun (xWid);
+	return (xWid == WID_GRUNTGUN) || (xWid == WID_ENFRIFLE) || qc::VR_IsADGun (xWid);
 }
 
 // vr_enemyguns.qc:60
@@ -162,7 +163,7 @@ game::Str VR_EnemyGun_Name (float xWid)
 		return qc::VR_ADGun_Name (xWid);
 	}
 	// if(xWid == WID_GRUNTGUN)
-	if (xWid == 15.0f)
+	if (xWid == WID_GRUNTGUN)
 	{
 		// return "Burst Rifle"; // (always, in your hands: VR_EnemyGun_Attack)
 		return qstr::burst_rifle;
@@ -267,7 +268,7 @@ float VR_EnemyWeapons_Capped (float xWid)
 {
 	const FnFrame frame (fnum::VR_EnemyWeapons_Capped);
 	// float(float xWid) VR_EnemyWeapons_Capped = { return VR_IsEnemyGun(xWid) || xWid == WID_CHAINSAW; };
-	return qc::VR_IsEnemyGun (xWid) || (xWid == 14.0f);
+	return qc::VR_IsEnemyGun (xWid) || (xWid == WID_CHAINSAW);
 }
 
 // vr_enemyguns.qc:121
@@ -1022,7 +1023,7 @@ void VR_EnemyGun_SpentThink ()
 	if (t0 && t2)
 	{
 		// at = VRGetEntHandPos(p, where == 2 ? cVR_MainHand : cVR_OffHand); // (no muzzle reported: a bot's)
-		ternary_77520 = where == 2.0f ? qk::cVR_MainHand : 0.0f;
+		ternary_77520 = where == 2.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 		at = (E (p)->handpos * float (ternary_77520 != 0.0f)) + (E (p)->offhandpos * float (ternary_77520 == 0.0f));
 	}
 	// particle2(at, '0 0 0', QVR_PARTICLE_PRESET_BATTERYSMOKE, 1);
@@ -1063,7 +1064,7 @@ void VR_OneUse_Spent (Ent sounder, Ent owner, Ent inst, game::Str what, float xH
 	if ((crackle > 0.0f) && (vol > 0.0f))
 	{
 		// sound(self, CHAN_AUTO, "misc/power.wav", min(1, vol), ATTN_NORM);
-		qc::sound (sounder, 0.0f, qstr::misc_power_wav, qbi::min_ (1.0f, vol), qk::ATTN_NORM);
+		qc::sound (sounder, qk::CHAN_AUTO, qstr::misc_power_wav, qbi::min_ (1.0f, vol), qk::ATTN_NORM);
 	}
 	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
@@ -1120,7 +1121,7 @@ void VR_BurstRound (float xHand)
 	// self.show_hostile = time + 1; // wake monsters up
 	game::self ().set (&qfields::show_hostile, G->time + 1.0f);
 	// VR_Stealth_Shot(self, WID_GRUNTGUN); // QVR: heard (vr_stealth.qc)
-	qc::VR_Stealth_Shot (G->self, 15.0f);
+	qc::VR_Stealth_Shot (G->self, WID_GRUNTGUN);
 	// VRSetWeaponClip(xHand, VRGetWeaponClip(xHand) - 1);
 	t0 = qc::VRGetWeaponClip (game::self (), xHand) - 1.0f;
 	qc::VRSetWeaponClip (game::self (), xHand, t0);
@@ -1166,7 +1167,7 @@ void VR_EnemyGuns_Frame (float xHand)
 	}
 	// if(VRGetWeapon(xHand) != WID_GRUNTGUN || VRGetWeaponClip(xHand) < 1 || self.health <= 0)
 	t5 = E (G->self)->weapon2 * (xHand == qk::cVR_OffHand);
-	if (((((E (G->self)->weapon * (xHand != qk::cVR_OffHand)) + t5) != 15.0f) ||
+	if (((((E (G->self)->weapon * (xHand != qk::cVR_OffHand)) + t5) != WID_GRUNTGUN) ||
 	     (qc::VRGetWeaponClip (game::self (), xHand) < 1.0f)) ||
 	    E (G->self)->health <= 0.0f)
 	{
@@ -1235,7 +1236,7 @@ void VR_EnemyGun_Attack (float xHand, float xWeapon, float xAttackFinished, int 
 	// SuperDamageSound();
 	qc::SuperDamageSound (game::self ());
 	// if(xWeapon == WID_GRUNTGUN)
-	if (xWeapon == 15.0f)
+	if (xWeapon == WID_GRUNTGUN)
 	{
 		// VR_SetBurst(xHand, min(VR_BURST_ROUNDS, VRGetWeaponClip(xHand)) - 1, time + VR_BURST_INTERVAL);
 		t91 = qc::VRGetWeaponClip (game::self (), xHand);
@@ -1253,7 +1254,7 @@ void VR_EnemyGun_Attack (float xHand, float xWeapon, float xAttackFinished, int 
 	// self.show_hostile = time + 1; // wake monsters up
 	game::self ().set (&qfields::show_hostile, G->time + 1.0f);
 	// VR_Stealth_Shot(self, WID_GRUNTGUN); // QVR: heard (vr_stealth.qc)
-	qc::VR_Stealth_Shot (G->self, 15.0f);
+	qc::VR_Stealth_Shot (G->self, WID_GRUNTGUN);
 	// VRSetWeaponClip(xHand, VRGetWeaponClip(xHand) - 1);
 	t3 = qc::VRGetWeaponClip (game::self (), xHand) - 1.0f;
 	qc::VRSetWeaponClip (game::self (), xHand, t3);

@@ -12,6 +12,7 @@
 #include "gview/vr_armedmon_ui.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_agpose_shared.h"
 
 namespace
 {
@@ -110,9 +111,9 @@ float VR_AM_UiPairs (float w1, float w2)
 	const FnFrame frame (fnum::VR_AM_UiPairs);
 	float m1, m2;
 	// float m1 = floor(w1 / 4) == VR_AG_CLASS_MELEE;
-	m1 = qbi::floor (w1 / 4.0f) == 1.0f;
+	m1 = qbi::floor (w1 / 4.0f) == VR_AG_CLASS_MELEE;
 	// float m2 = floor(w2 / 4) == VR_AG_CLASS_MELEE;
-	m2 = qbi::floor (w2 / 4.0f) == 1.0f;
+	m2 = qbi::floor (w2 / 4.0f) == VR_AG_CLASS_MELEE;
 	// return (w1 & 2) && (w2 & 2) && ((m1 == m2) || (!m1 && m2)); // (a gun and a blade: vr_ag_gunaxe, VR_AM_ArmAll)
 	return ((float)((int)w1 & (int)2.0f)) && ((float)((int)w2 & (int)2.0f)) && (m1 == m2 || ((!m1) && m2));
 }
@@ -125,7 +126,7 @@ float VR_AM_UiWeapon (float k, float code)
 	float t90;
 	float c, t0, t1;
 	// if(code <= 0 || code == WID_FIST || !VR_AG_Decode(code))
-	t1 = code == 0.0f;
+	t1 = code == WID_FIST;
 	t0 = (code <= 0.0f) || t1;
 	if (!QI (t0))
 	{
@@ -141,7 +142,7 @@ float VR_AM_UiWeapon (float k, float code)
 	// VR_AM_Row(k);
 	qc::VR_AM_Row (k);
 	// if(c == VR_AG_CLASS_FISTS || !(vr_am_classes & (1 << c)))
-	t0 = c == 0.0f;
+	t0 = c == VR_AG_CLASS_FISTS;
 	if (!QI (t0))
 	{
 		t90 = qbi::floor (bi::pow (2.0f, c));

@@ -10,6 +10,7 @@
 #include "gview/vr_motion.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -443,13 +444,13 @@ void VR_Motion_Equip (Ent self, float xHand, float xWid, float xFlags)
 	const FnFrame frame (fnum::VR_Motion_Equip);
 	float t0;
 	// if(xWid < WID_FIST || xWid > WID_LAST)
-	if ((xWid < 0.0f) || (xWid > 31.0f))
+	if ((xWid < WID_FIST) || (xWid > WID_LAST))
 	{
 		// return;
 		return;
 	}
 	// if(xWid != WID_FIST)
-	if (xWid != 0.0f)
+	if (xWid != WID_FIST)
 	{
 		// VR_WeaponUtil_EntAddWeapon(self, xWid);
 		qc::VR_WeaponUtil_EntAddWeapon (self, xWid);

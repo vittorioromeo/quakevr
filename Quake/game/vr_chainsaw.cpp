@@ -20,6 +20,7 @@
 #include "../vr/tunables/vr_tunables_drill.hpp"
 #include "../vr/tunables/vr_tunables_gore.hpp"
 #include "../vr/vr_drill.hpp"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -233,9 +234,9 @@ void VR_Saw_SoundsLive ()
 		if (!e)
 			break;
 		// e.vr_saw_loop = VR_SAW_LOOP_NONE;
-		Ent (e).set (&qfields::vr_saw_loop, 0.0f);
+		Ent (e).set (&qfields::vr_saw_loop, qk::VR_SAW_LOOP_NONE);
 		// e.vr_saw_loop2 = VR_SAW_LOOP_NONE;
-		Ent (e).set (&qfields::vr_saw_loop2, 0.0f);
+		Ent (e).set (&qfields::vr_saw_loop2, qk::VR_SAW_LOOP_NONE);
 		// e = VR_NextPlayer(e);
 		e = bi::find (Ent (e), fld::classname, qstr::player).ofs ();
 	}
@@ -909,7 +910,7 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, xHand, at, dir);
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, xHand, at, dir);
 		// VR_DamageCredit_SetWeapon(self, WID_CHAINSAW);
-		qc::VR_DamageCredit_SetWeapon (G->self, 14.0f);
+		qc::VR_DamageCredit_SetWeapon (G->self, WID_CHAINSAW);
 		// float alive = e.health > 0;
 		alive = E (e)->health > 0.0f;
 		// float m = VR_MaterialOf(e); // (before the damage: a gib may be gone after it)
@@ -1123,7 +1124,8 @@ void VR_Chainsaw_Frame (float xHand)
 	// VR_Saw_SoundsLive();
 	qc::VR_Saw_SoundsLive ();
 	// if(VRGetWeapon(xHand) != WID_CHAINSAW || self.health <= 0)
-	if (((E (G->self)->weapon * (xHand != qk::cVR_OffHand)) + (E (G->self)->weapon2 * (xHand == qk::cVR_OffHand))) != 14.0f ||
+	if (((E (G->self)->weapon * (xHand != qk::cVR_OffHand)) + (E (G->self)->weapon2 * (xHand == qk::cVR_OffHand))) !=
+	        WID_CHAINSAW ||
 	    E (G->self)->health <= 0.0f)
 	{
 		// VR_Saw_Silence(xHand); // (it left the hand)
@@ -1517,7 +1519,7 @@ void VR_Chainsaw_Impulse (Ent self, float xEmpty)
 		// float hand = h ? cVR_MainHand : cVR_OffHand;
 		hand = h != 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 		// if(VRGetWeapon(hand) != WID_CHAINSAW)
-		if (((self->weapon * (hand != qk::cVR_OffHand)) + (self->weapon2 * (hand == qk::cVR_OffHand))) != 14.0f)
+		if (((self->weapon * (hand != qk::cVR_OffHand)) + (self->weapon2 * (hand == qk::cVR_OffHand))) != WID_CHAINSAW)
 		{
 			// continue;
 			// if(xEmpty)
@@ -1565,7 +1567,8 @@ void VR_Chainsaw_StartAll (Ent self)
 		hand = h != 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 		// if(VRGetWeapon(hand) != WID_CHAINSAW || VRGetWeaponClip(hand) <= 0)
 		t5 = self->weapon2 * (hand == qk::cVR_OffHand);
-		if ((((self->weapon * (hand != qk::cVR_OffHand)) + t5) != 14.0f) || (qc::VRGetWeaponClip (self, hand) <= 0.0f))
+		if ((((self->weapon * (hand != qk::cVR_OffHand)) + t5) != WID_CHAINSAW) ||
+		    (qc::VRGetWeaponClip (self, hand) <= 0.0f))
 		{
 			// continue;
 			// float flags = VRGetWeaponFlags(hand);
@@ -1613,7 +1616,7 @@ void VR_Chainsaw_DropAll (Ent self)
 		// float hand = h ? cVR_MainHand : cVR_OffHand;
 		hand = h != 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 		// if(VRGetWeapon(hand) == WID_CHAINSAW)
-		if (((self->weapon * (hand != qk::cVR_OffHand)) + (self->weapon2 * (hand == qk::cVR_OffHand))) == 14.0f)
+		if (((self->weapon * (hand != qk::cVR_OffHand)) + (self->weapon2 * (hand == qk::cVR_OffHand))) == WID_CHAINSAW)
 		{
 			// DropWeaponInHand(self, hand, VRGetWeapon(hand), VRGetWeaponFlags(hand));
 			t12 = (self->weapon * (hand != qk::cVR_OffHand)) + (self->weapon2 * (hand == qk::cVR_OffHand));
@@ -1654,7 +1657,7 @@ void VR_Chainsaw_TakeNearest ()
 		if (!e)
 			break;
 		// if(e.weapon == WID_CHAINSAW && vlen(e.origin - self.origin) < bestDist)
-		t0 = E (e)->weapon == 14.0f;
+		t0 = E (e)->weapon == WID_CHAINSAW;
 		if (QI (t0))
 		{
 			t1 = qbi::vlen (E (e)->origin - E (G->self)->origin) < bestDist;

@@ -36,6 +36,7 @@
 #include "decls/combat.h"
 #include "vr_dmgflags.h"
 #include "../vr/tunables/vr_tunables_elite.hpp"
+#include "vr/vr_agpose_shared.h"
 
 namespace
 {
@@ -357,39 +358,43 @@ float VR_AG_Class (float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_Class);
 	// if(wid < 0 || wid == WID_FIST) { return VR_AG_CLASS_FISTS; }
-	if ((wid < 0.0f) || (wid == 0.0f))
+	if ((wid < 0.0f) || (wid == WID_FIST))
 	{
-		return 0.0f;
+		return VR_AG_CLASS_FISTS;
 	}
 	// if(wid == WID_AXE || wid == WID_SWORD || wid == WID_CROWBAR || wid == WID_CHAINSAW || wid == WID_MJOLNIR ||
 	// wid == WID_SUPERAXE)
-	if ((wid == 2.0f) || (wid == 13.0f) || (wid == 17.0f) || (wid == 14.0f) || (wid == 3.0f) || (wid == 18.0f))
+	if ((wid == WID_AXE) || (wid == WID_SWORD) || (wid == WID_CROWBAR) || (wid == WID_CHAINSAW) ||
+	    (wid == WID_MJOLNIR) || (wid == 18.0f))
 	{
 		// return VR_AG_CLASS_MELEE;
-		return 1.0f;
+		return VR_AG_CLASS_MELEE;
 	}
 	// if(wid == WID_GRENADE_LAUNCHER || wid == WID_ROCKET_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADROCKET ||
 	// wid == WID_ADGRENADE)
-	if ((wid == 8.0f) || (wid == 10.0f) || (wid == 9.0f) || (wid == 20.0f) || (wid == 21.0f))
+	if ((wid == WID_GRENADE_LAUNCHER) || (wid == WID_ROCKET_LAUNCHER) || (wid == WID_PROXIMITY_GUN) ||
+	    (wid == WID_ADROCKET) || (wid == WID_ADGRENADE))
 	{
 		// return VR_AG_CLASS_EXPLOSIVE;
-		return 3.0f;
+		return VR_AG_CLASS_EXPLOSIVE;
 	}
 	// if(wid == WID_NAILGUN || wid == WID_SUPER_NAILGUN || wid == WID_LIGHTNING || wid == WID_LASER_CANNON ||
 	// wid == WID_ADPYRO || wid == WID_ADFUMIGATOR)
-	if ((wid == 6.0f) || (wid == 7.0f) || (wid == 11.0f) || (wid == 12.0f) || (wid == 26.0f) || (wid == 27.0f))
+	if ((wid == WID_NAILGUN) || (wid == WID_SUPER_NAILGUN) || (wid == WID_LIGHTNING) || (wid == WID_LASER_CANNON) ||
+	    (wid == WID_ADPYRO) || (wid == WID_ADFUMIGATOR))
 	{
 		// return VR_AG_CLASS_AUTO;
-		return 4.0f;
+		return VR_AG_CLASS_AUTO;
 	}
 	// if((wid == WID_GRUNTGUN && cvar_hget(cvarh_vr_grunt_burst)) || wid == WID_ADPLASMA || wid == WID_ADCENTURION)
-	if (((wid == 15.0f) && qbi::cvar_hget (G->cvarh_vr_grunt_burst)) || (wid == 22.0f) || (wid == 25.0f))
+	if (((wid == WID_GRUNTGUN) && qbi::cvar_hget (G->cvarh_vr_grunt_burst)) || (wid == WID_ADPLASMA) ||
+	    (wid == WID_ADCENTURION))
 	{
 		// return VR_AG_CLASS_BURST; // (AD's plasma guns: three bolts an attack)
-		return 5.0f;
+		return VR_AG_CLASS_BURST;
 	}
 	// return VR_AG_CLASS_GUN;
-	return 2.0f;
+	return VR_AG_CLASS_GUN;
 }
 
 // vr_armedgrunt.qc:108
@@ -397,7 +402,7 @@ float VR_AG_Stream (float wid)
 {
 	const FnFrame frame (fnum::VR_AG_Stream);
 	// float(float wid) VR_AG_Stream = { return wid == WID_ADPYRO || wid == WID_ADFUMIGATOR; };
-	return (wid == 26.0f) || (wid == 27.0f);
+	return (wid == WID_ADPYRO) || (wid == WID_ADFUMIGATOR);
 }
 
 // vr_armedgrunt.qc:113
@@ -406,32 +411,32 @@ float VR_AG_Usable (float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_Usable);
 	// if(wid == WID_FIST) { return TRUE; }
-	if (wid == 0.0f)
+	if (wid == WID_FIST)
 	{
 		return 1.0f;
 	}
 	// if(VR_IsADGun(wid)) { return wid != WID_ADELIMINATOR && VR_ADGun_Available(); }
 	if (qc::VR_IsADGun (wid) != 0.0f)
 	{
-		return (wid != 24.0f) && qc::VR_ADGun_Available ();
+		return (wid != WID_ADELIMINATOR) && qc::VR_ADGun_Available ();
 	}
 	// if(wid == WID_NAILPISTOL) { return TRUE; } // (Quake VR's own: every campaign)
-	if (wid == 29.0f)
+	if (wid == WID_NAILPISTOL)
 	{
 		return 1.0f;
 	}
 	// if(wid == WID_FLAREGUN) { return TRUE; }   // (Quake VR's own: every campaign)
-	if (wid == 30.0f)
+	if (wid == WID_FLAREGUN)
 	{
 		return 1.0f;
 	}
 	// if(wid == WID_NAILPISTOL || wid == WID_REVOLVER) { return TRUE; } // (Quake VR's own: every campaign)
-	if ((wid == 29.0f) || (wid == 31.0f))
+	if ((wid == WID_NAILPISTOL) || (wid == WID_REVOLVER))
 	{
 		return 1.0f;
 	}
 	// if(wid < WID_AXE || wid > WID_SUPERAXE || wid == WID_TOOLGUN) { return FALSE; }
-	if ((wid < 2.0f) || (wid > 18.0f) || (wid == 19.0f))
+	if ((wid < WID_AXE) || (wid > 18.0f) || (wid == WID_TOOLGUN))
 	{
 		return 0.0f;
 	}
@@ -446,12 +451,12 @@ float VR_AG_ClipSize (float wid)
 	const FnFrame frame (fnum::VR_AG_ClipSize);
 	float c, ternary;
 	// if(wid == WID_CHAINSAW) { return VR_CHAINSAW_TANK; } // (its fuel: a full tank; its reserve's tanks refuel it)
-	if (wid == 14.0f)
+	if (wid == WID_CHAINSAW)
 	{
 		return qk::VR_CHAINSAW_TANK;
 	}
 	// if(VR_AG_Class(wid) == VR_AG_CLASS_MELEE || VR_AG_Class(wid) == VR_AG_CLASS_FISTS) { return 0; }
-	if (qc::VR_AG_Class (wid) == 1.0f || qc::VR_AG_Class (wid) == 0.0f)
+	if (qc::VR_AG_Class (wid) == VR_AG_CLASS_MELEE || qc::VR_AG_Class (wid) == VR_AG_CLASS_FISTS)
 	{
 		return 0.0f;
 	}
@@ -481,7 +486,8 @@ float VR_AG_ClipOf (Ent self, float wid, Ent inst)
 	// if(inst && ((wid == WID_SUPER_SHOTGUN && AD_Widowmaker(inst)) || (wid == WID_LIGHTNING && AD_PlasmaGunInst(inst))))
 	if (inst)
 	{
-		t0 = (wid == 5.0f && qc::AD_Widowmaker (self, inst)) || (wid == 11.0f && qc::AD_PlasmaGunInst (self, inst));
+		t0 = (wid == WID_SUPER_SHOTGUN && qc::AD_Widowmaker (self, inst)) ||
+		     (wid == WID_LIGHTNING && qc::AD_PlasmaGunInst (self, inst));
 	}
 	if (inst.bits () && t0)
 	{
@@ -497,7 +503,7 @@ float VR_AG_SingleUse (float wid)
 {
 	const FnFrame frame (fnum::VR_AG_SingleUse);
 	// float(float wid) VR_AG_SingleUse = { return VR_IsEnemyGun(wid) || wid == WID_FLAREGUN; }; // (the flare gun: its two flares)
-	return qc::VR_IsEnemyGun (wid) || (wid == 30.0f);
+	return qc::VR_IsEnemyGun (wid) || (wid == WID_FLAREGUN);
 }
 
 // vr_armedgrunt.qc:153
@@ -505,17 +511,17 @@ float VR_AG_SpareClips (float wid, Ent inst)
 {
 	const FnFrame frame (fnum::VR_AG_SpareClips);
 	// if(wid == WID_SUPER_SHOTGUN && VR_AG_ClipOf(wid, inst) <= 2) { return 8; } // (not AD's Widowmaker: its tube's 16)
-	if (wid == 5.0f && qc::VR_AG_ClipOf (game::self (), wid, inst) <= 2.0f)
+	if (wid == WID_SUPER_SHOTGUN && qc::VR_AG_ClipOf (game::self (), wid, inst) <= 2.0f)
 	{
 		return 8.0f;
 	}
 	// if(wid == WID_FLAREGUN) { return 4; }
-	if (wid == 30.0f)
+	if (wid == WID_FLAREGUN)
 	{
 		return 4.0f;
 	}
 	// if(wid == WID_SUPER_NAILGUN) { return 3; }
-	if (wid == 7.0f)
+	if (wid == WID_SUPER_NAILGUN)
 	{
 		return 3.0f;
 	}
@@ -588,12 +594,12 @@ float VR_AG_MinRange (float wid)
 	const FnFrame frame (fnum::VR_AG_MinRange);
 	float ternary;
 	// if(wid == WID_ROCKET_LAUNCHER || wid == WID_ADROCKET) { return 190; }
-	if ((wid == 10.0f) || (wid == 20.0f))
+	if ((wid == WID_ROCKET_LAUNCHER) || (wid == WID_ADROCKET))
 	{
 		return 190.0f;
 	}
 	// if(wid == WID_GRENADE_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADGRENADE)
-	if ((wid == 8.0f) || (wid == 9.0f) || (wid == 21.0f))
+	if ((wid == WID_GRENADE_LAUNCHER) || (wid == WID_PROXIMITY_GUN) || (wid == WID_ADGRENADE))
 	{
 		// return cvar_hget(cvarh_vr_agrunt_blast_safe) ? 210 : 160;
 		if (qbi::cvar_hget (G->cvarh_vr_agrunt_blast_safe) != 0.0f)
@@ -618,7 +624,7 @@ float VR_AG_Chance (float wid, float r)
 	// float c = VR_AG_Class(wid);
 	c = qc::VR_AG_Class (wid);
 	// if(c == VR_AG_CLASS_EXPLOSIVE)
-	if (c == 3.0f)
+	if (c == VR_AG_CLASS_EXPLOSIVE)
 	{
 		// if(r == RANGE_NEAR) { return 0.35; }
 		if (r == qk::RANGE_NEAR)
@@ -631,7 +637,7 @@ float VR_AG_Chance (float wid, float r)
 			return 0.25f;
 		}
 		// return (wid == WID_ROCKET_LAUNCHER && r == RANGE_FAR) ? 0.05 : 0;
-		if ((wid == 10.0f) && (r == qk::RANGE_FAR))
+		if ((wid == WID_ROCKET_LAUNCHER) && (r == qk::RANGE_FAR))
 		{
 			ternary = 0.0500000007f;
 			return ternary;
@@ -640,7 +646,7 @@ float VR_AG_Chance (float wid, float r)
 		return ternary;
 	}
 	// if(wid == WID_LIGHTNING || VR_AG_Stream(wid))
-	if (wid == 11.0f || qc::VR_AG_Stream (wid))
+	if (wid == WID_LIGHTNING || qc::VR_AG_Stream (wid))
 	{
 		// return r == RANGE_MELEE ? 0.9 : r == RANGE_NEAR ? 0.5 : 0;
 		if (r == qk::RANGE_MELEE)
@@ -660,7 +666,7 @@ float VR_AG_Chance (float wid, float r)
 		return ternary_77503;
 	}
 	// if(wid == WID_SUPER_SHOTGUN)
-	if (wid == 5.0f)
+	if (wid == WID_SUPER_SHOTGUN)
 	{
 		// return r == RANGE_MELEE ? 0.9 : r == RANGE_NEAR ? 0.5 : r == RANGE_MID ? 0.03 : 0;
 		if (r == qk::RANGE_MELEE)
@@ -688,7 +694,7 @@ float VR_AG_Chance (float wid, float r)
 		return ternary_77505;
 	}
 	// if(c == VR_AG_CLASS_AUTO)
-	if (c == 4.0f)
+	if (c == VR_AG_CLASS_AUTO)
 	{
 		// return r == RANGE_MELEE ? 0.9 : r == RANGE_NEAR ? 0.45 : r == RANGE_MID ? 0.15 : 0;
 		if (r == qk::RANGE_MELEE)
@@ -749,7 +755,7 @@ float VR_AG_HasRanges (float wid)
 	// float c = VR_AG_Class(wid);
 	c = qc::VR_AG_Class (wid);
 	// return c != VR_AG_CLASS_FISTS && c != VR_AG_CLASS_MELEE;
-	return (c != 0.0f) && (c != 1.0f);
+	return (c != VR_AG_CLASS_FISTS) && (c != VR_AG_CLASS_MELEE);
 }
 
 // vr_armedgrunt.qc:253
@@ -770,7 +776,7 @@ float VR_AG_RangeOf (float wid)
 	G->vr_ag_rpref = 220.0f;
 	G->vr_ag_rmax = 380.0f;
 	// if(wid == WID_SUPER_SHOTGUN) { vr_ag_rmin = 96; vr_ag_rpref = 150; vr_ag_rmax = 260; } // (close, out of reach)
-	if (wid == 5.0f)
+	if (wid == WID_SUPER_SHOTGUN)
 	{
 		G->vr_ag_rmin = 96.0f;
 		G->vr_ag_rpref = 150.0f;
@@ -791,7 +797,7 @@ float VR_AG_RangeOf (float wid)
 		return 1.0f;
 	}
 	// else if(wid == WID_LIGHTNING) { vr_ag_rmin = 140; vr_ag_rpref = 240; vr_ag_rmax = 400; } // (its beam's 600)
-	if (wid == 11.0f)
+	if (wid == WID_LIGHTNING)
 	{
 		G->vr_ag_rmin = 140.0f;
 		G->vr_ag_rpref = 240.0f;
@@ -800,7 +806,7 @@ float VR_AG_RangeOf (float wid)
 		return 1.0f;
 	}
 	// else if(c == VR_AG_CLASS_EXPLOSIVE)
-	if (c == 3.0f)
+	if (c == VR_AG_CLASS_EXPLOSIVE)
 	{
 		// float m = VR_AG_MinRange(wid); // (its blast's: VR_AG_Run backs off nearer still)
 		m = qc::VR_AG_MinRange (wid);
@@ -812,7 +818,7 @@ float VR_AG_RangeOf (float wid)
 		return 1.0f;
 	}
 	// else if(c == VR_AG_CLASS_AUTO) { vr_ag_rmin = 224; vr_ag_rpref = 380; vr_ag_rmax = 600; } // (nail guns: far)
-	if (c == 4.0f)
+	if (c == VR_AG_CLASS_AUTO)
 	{
 		G->vr_ag_rmin = 224.0f;
 		G->vr_ag_rpref = 380.0f;
@@ -821,7 +827,7 @@ float VR_AG_RangeOf (float wid)
 		return 1.0f;
 	}
 	// else if(c == VR_AG_CLASS_BURST) { vr_ag_rmin = 160; vr_ag_rpref = 300; vr_ag_rmax = 480; }
-	if (c == 5.0f)
+	if (c == VR_AG_CLASS_BURST)
 	{
 		G->vr_ag_rmin = 160.0f;
 		G->vr_ag_rpref = 300.0f;
@@ -830,7 +836,7 @@ float VR_AG_RangeOf (float wid)
 		return 1.0f;
 	}
 	// else if(wid == WID_ENFRIFLE || wid == WID_ADCROSSBOW) { vr_ag_rmin = 192; vr_ag_rpref = 340; vr_ag_rmax = 560; }
-	if ((wid == 16.0f) || (wid == 28.0f))
+	if ((wid == WID_ENFRIFLE) || (wid == WID_ADCROSSBOW))
 	{
 		G->vr_ag_rmin = 192.0f;
 		G->vr_ag_rpref = 340.0f;
@@ -877,8 +883,8 @@ float VR_AG_Threat (Ent g_, Ent e)
 	}
 	// return VR_AG_Class(e.weapon) == VR_AG_CLASS_MELEE || VR_AG_Class(e.weapon2) == VR_AG_CLASS_MELEE ||
 	// time < g.vr_ag_rthreat_until;
-	return (qc::VR_AG_Class (E (e)->weapon) == 1.0f) || (qc::VR_AG_Class (E (e)->weapon2) == 1.0f) ||
-	       (G->time < E (g_)->vr_ag_rthreat_until);
+	return (qc::VR_AG_Class (E (e)->weapon) == VR_AG_CLASS_MELEE) ||
+	       (qc::VR_AG_Class (E (e)->weapon2) == VR_AG_CLASS_MELEE) || (G->time < E (g_)->vr_ag_rthreat_until);
 }
 
 // How near an enemy may be for humanoid `g_` to fire `wid` at it, 0 but for a launcher (ogrepress, his words 2026-12-24: "even
@@ -1240,7 +1246,7 @@ float VR_AG_MeleeStandoff (Ent g_)
 	t1 = QCPP_ENOT (e);
 	// g.vr_ag_wid == WID_CHAINSAW)
 	t0 = t0 || t1 || (E (e)->health <= 0.0f) || (qc::VR_AG_Class (E (g_)->vr_ag_wid) != 1.0f) ||
-	     (E (g_)->vr_ag_wid == 14.0f);
+	     (E (g_)->vr_ag_wid == WID_CHAINSAW);
 	if (QI (t0))
 	{
 		// return 0;
@@ -1253,7 +1259,7 @@ float VR_AG_MeleeStandoff (Ent g_)
 	// if(p2 && VR_AG_Class(p2.weapon) == VR_AG_CLASS_MELEE && p2.weapon != WID_CHAINSAW)
 	if (p2)
 	{
-		t0 = qc::VR_AG_Class (E (p2)->weapon) == 1.0f;
+		t0 = qc::VR_AG_Class (E (p2)->weapon) == VR_AG_CLASS_MELEE;
 	}
 	if ((QF (p2) && t0) && E (p2)->weapon != 14.0f)
 	{
@@ -1378,7 +1384,7 @@ float VR_AG_BlowBase (Ent g_, Ent p)
 	// vr_ag_blow_len = (p && VR_AG_Class(p.weapon) == VR_AG_CLASS_MELEE) ? VR_AG_MeleeLen(p) : 0;
 	if (p)
 	{
-		t0 = qc::VR_AG_Class (E (p)->weapon) == 1.0f;
+		t0 = qc::VR_AG_Class (E (p)->weapon) == VR_AG_CLASS_MELEE;
 	}
 	G->vr_ag_blow_len = p.bits () && t0 ? qc::VR_AG_MeleeLen (p) : 0.0f;
 	// if(VR_AGP_Bayonet(p))
@@ -1848,7 +1854,8 @@ float VR_AG_WalkFire (Ent self, float dt, float firing)
 	if (d > (G->vr_ag_rpref + 40.0f))
 	{
 		// return VR_AG_Class(self.vr_ag_wid) != VR_AG_CLASS_EXPLOSIVE && VR_AG_RangeStep(yaw + 20 * side, step);
-		return (qc::VR_AG_Class (self->vr_ag_wid) != 3.0f) && qc::VR_AG_RangeStep (self, yaw + (20.0f * side), step);
+		return (qc::VR_AG_Class (self->vr_ag_wid) != VR_AG_CLASS_EXPLOSIVE) &&
+		       qc::VR_AG_RangeStep (self, yaw + (20.0f * side), step);
 	}
 	// return VR_AG_RangeStep(yaw + 90 * side, step * 0.6);
 	return qc::VR_AG_RangeStep (self, yaw + (90.0f * side), step * 0.600000024f);
@@ -1870,7 +1877,9 @@ float VR_AG_Decode (float code)
 	if ((code == qk::VR_AG_CODE_SHADOWAXE) || (code == qk::VR_AG_CODE_WIDOWMAKER) || (code == qk::VR_AG_CODE_PLASMAGUN))
 	{
 		// vr_ag_dec_wid = code == VR_AG_CODE_SHADOWAXE ? WID_AXE : code == VR_AG_CODE_WIDOWMAKER ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
-		G->vr_ag_dec_wid = code == qk::VR_AG_CODE_SHADOWAXE ? 2.0f : (code == qk::VR_AG_CODE_WIDOWMAKER ? 5.0f : 11.0f);
+		G->vr_ag_dec_wid = code == qk::VR_AG_CODE_SHADOWAXE
+		                       ? WID_AXE
+		                       : (code == qk::VR_AG_CODE_WIDOWMAKER ? WID_SUPER_SHOTGUN : WID_LIGHTNING);
 		// vr_ag_dec_up = AD_UpgradeFor(vr_ag_dec_wid);
 		G->vr_ag_dec_up = qc::AD_UpgradeFor (G->vr_ag_dec_wid);
 		// return vr_ad_data && VR_AD_FeatureScope(AD_UpgradeScope()); // (elsewhere a plain one: not this)
@@ -1884,7 +1893,7 @@ float VR_AG_Decode (float code)
 	if (code == qk::VR_AG_CODE_HKSWORD)
 	{
 		// vr_ag_dec_wid = WID_SWORD;
-		G->vr_ag_dec_wid = 13.0f;
+		G->vr_ag_dec_wid = WID_SWORD;
 		// vr_ag_dec_flags = QVR_WPNFLAG_USE_SECONDARY_AMMO; // (weapon_hknight_sword's: the player's own, every campaign)
 		G->vr_ag_dec_flags = qk::QVR_WPNFLAG_USE_SECONDARY_AMMO;
 		// return TRUE;
@@ -1894,7 +1903,7 @@ float VR_AG_Decode (float code)
 	if (code == qk::VR_AG_CODE_DAGGER)
 	{
 		// vr_ag_dec_wid = WID_SWORD;
-		G->vr_ag_dec_wid = 13.0f;
+		G->vr_ag_dec_wid = WID_SWORD;
 		// vr_ag_dec_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); // (weapon_dagger's)
 		G->vr_ag_dec_flags = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 		// return TRUE;
@@ -1916,7 +1925,7 @@ float VR_AG_Decode (float code)
 	if (code == qk::VR_AG_CODE_SPEAR)
 	{
 		// vr_ag_dec_wid = WID_SWORD;
-		G->vr_ag_dec_wid = 13.0f;
+		G->vr_ag_dec_wid = WID_SWORD;
 		// vr_ag_dec_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR); // (weapon_spear's)
 		G->vr_ag_dec_flags = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
 		// return TRUE;
@@ -1928,7 +1937,7 @@ float VR_AG_Decode (float code)
 		// float kind = code - VR_AG_CODE_ADMELEE;
 		kind = code - qk::VR_AG_CODE_ADMELEE;
 		// vr_ag_dec_wid = WID_SWORD;
-		G->vr_ag_dec_wid = 13.0f;
+		G->vr_ag_dec_wid = WID_SWORD;
 		// vr_ag_dec_flags = VR_ADMelee_Flags(kind);
 		G->vr_ag_dec_flags = qc::VR_ADMelee_Flags (kind);
 		// if(kind == VR_ADMELEE_PHANTOM)
@@ -1985,17 +1994,17 @@ Str VR_AG_NameOf (float wid, float flags, Ent inst)
 	if ((inst.bits () && E (inst)->wi_adup) && G->vr_ad_data)
 	{
 		// if(wid == WID_AXE) { return "Shadow Axe"; }
-		if (wid == 2.0f)
+		if (wid == WID_AXE)
 		{
 			return qstr::shadow_axe;
 		}
 		// if(wid == WID_SUPER_SHOTGUN) { return "Widowmaker"; }
-		if (wid == 5.0f)
+		if (wid == WID_SUPER_SHOTGUN)
 		{
 			return qstr::widowmaker;
 		}
 		// if(wid == WID_LIGHTNING) { return "Plasma Gun"; }
-		if (wid == 11.0f)
+		if (wid == WID_LIGHTNING)
 		{
 			return qstr::plasma_gun;
 		}
@@ -2042,61 +2051,61 @@ float VR_AG_PickWeapon ()
 	// vr_ag_pool_pick = -1;
 	G->vr_ag_pool_pick = -1.0f;
 	// VR_AG_PoolAdd(WID_FIST, cvar_hget(cvarh_vr_agrunt_w_fists));
-	qc::VR_AG_PoolAdd (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_fists));
+	qc::VR_AG_PoolAdd (WID_FIST, qbi::cvar_hget (G->cvarh_vr_agrunt_w_fists));
 	// VR_AG_PoolAdd(WID_AXE, cvar_hget(cvarh_vr_agrunt_w_axe));
-	qc::VR_AG_PoolAdd (2.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_axe));
+	qc::VR_AG_PoolAdd (WID_AXE, qbi::cvar_hget (G->cvarh_vr_agrunt_w_axe));
 	// VR_AG_PoolAdd(WID_SWORD, cvar_hget(cvarh_vr_agrunt_w_sword));
-	qc::VR_AG_PoolAdd (13.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_sword));
+	qc::VR_AG_PoolAdd (WID_SWORD, qbi::cvar_hget (G->cvarh_vr_agrunt_w_sword));
 	// VR_AG_PoolAdd(VR_AG_CODE_DAGGER, cvar_hget(cvarh_vr_agrunt_w_dagger));
 	qc::VR_AG_PoolAdd (qk::VR_AG_CODE_DAGGER, qbi::cvar_hget (G->cvarh_vr_agrunt_w_dagger));
 	// VR_AG_PoolAdd(WID_CROWBAR, cvar_hget(cvarh_vr_agrunt_w_crowbar));
-	qc::VR_AG_PoolAdd (17.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_crowbar));
+	qc::VR_AG_PoolAdd (WID_CROWBAR, qbi::cvar_hget (G->cvarh_vr_agrunt_w_crowbar));
 	// VR_AG_PoolAdd(WID_CHAINSAW, cvar_hget(cvarh_vr_agrunt_w_chainsaw));
-	qc::VR_AG_PoolAdd (14.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_chainsaw));
+	qc::VR_AG_PoolAdd (WID_CHAINSAW, qbi::cvar_hget (G->cvarh_vr_agrunt_w_chainsaw));
 	// VR_AG_PoolAdd(WID_SHOTGUN, cvar_hget(cvarh_vr_agrunt_w_shotgun));
-	qc::VR_AG_PoolAdd (4.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_shotgun));
+	qc::VR_AG_PoolAdd (WID_SHOTGUN, qbi::cvar_hget (G->cvarh_vr_agrunt_w_shotgun));
 	// VR_AG_PoolAdd(WID_SUPER_SHOTGUN, cvar_hget(cvarh_vr_agrunt_w_ssg));
-	qc::VR_AG_PoolAdd (5.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_ssg));
+	qc::VR_AG_PoolAdd (WID_SUPER_SHOTGUN, qbi::cvar_hget (G->cvarh_vr_agrunt_w_ssg));
 	// VR_AG_PoolAdd(WID_NAILGUN, cvar_hget(cvarh_vr_agrunt_w_nailgun));
-	qc::VR_AG_PoolAdd (6.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_nailgun));
+	qc::VR_AG_PoolAdd (WID_NAILGUN, qbi::cvar_hget (G->cvarh_vr_agrunt_w_nailgun));
 	// VR_AG_PoolAdd(WID_SUPER_NAILGUN, cvar_hget(cvarh_vr_agrunt_w_sng));
-	qc::VR_AG_PoolAdd (7.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_sng));
+	qc::VR_AG_PoolAdd (WID_SUPER_NAILGUN, qbi::cvar_hget (G->cvarh_vr_agrunt_w_sng));
 	// VR_AG_PoolAdd(WID_GRENADE_LAUNCHER, cvar_hget(cvarh_vr_agrunt_w_gl));
-	qc::VR_AG_PoolAdd (8.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_gl));
+	qc::VR_AG_PoolAdd (WID_GRENADE_LAUNCHER, qbi::cvar_hget (G->cvarh_vr_agrunt_w_gl));
 	// VR_AG_PoolAdd(WID_ROCKET_LAUNCHER, cvar_hget(cvarh_vr_agrunt_w_rl));
-	qc::VR_AG_PoolAdd (10.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_rl));
+	qc::VR_AG_PoolAdd (WID_ROCKET_LAUNCHER, qbi::cvar_hget (G->cvarh_vr_agrunt_w_rl));
 	// VR_AG_PoolAdd(WID_LIGHTNING, cvar_hget(cvarh_vr_agrunt_w_lg));
-	qc::VR_AG_PoolAdd (11.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_lg));
+	qc::VR_AG_PoolAdd (WID_LIGHTNING, qbi::cvar_hget (G->cvarh_vr_agrunt_w_lg));
 	// VR_AG_PoolAdd(WID_GRUNTGUN, cvar_hget(cvarh_vr_agrunt_w_gruntgun));
-	qc::VR_AG_PoolAdd (15.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_gruntgun));
+	qc::VR_AG_PoolAdd (WID_GRUNTGUN, qbi::cvar_hget (G->cvarh_vr_agrunt_w_gruntgun));
 	// VR_AG_PoolAdd(WID_ENFRIFLE, cvar_hget(cvarh_vr_agrunt_w_enfrifle));
-	qc::VR_AG_PoolAdd (16.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_enfrifle));
+	qc::VR_AG_PoolAdd (WID_ENFRIFLE, qbi::cvar_hget (G->cvarh_vr_agrunt_w_enfrifle));
 	// VR_AG_PoolAdd(WID_NAILPISTOL, cvar_hget(cvarh_vr_agrunt_w_nailpistol));
-	qc::VR_AG_PoolAdd (29.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_nailpistol));
+	qc::VR_AG_PoolAdd (WID_NAILPISTOL, qbi::cvar_hget (G->cvarh_vr_agrunt_w_nailpistol));
 	// VR_AG_PoolAdd(WID_REVOLVER, cvar_hget(cvarh_vr_agrunt_w_revolver)); // (rare: vr_revolver.qc)
-	qc::VR_AG_PoolAdd (31.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_revolver));
+	qc::VR_AG_PoolAdd (WID_REVOLVER, qbi::cvar_hget (G->cvarh_vr_agrunt_w_revolver));
 	// VR_AG_PoolAdd(WID_MJOLNIR, cvar_hget(cvarh_vr_agrunt_w_packs));
-	qc::VR_AG_PoolAdd (3.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_packs));
+	qc::VR_AG_PoolAdd (WID_MJOLNIR, qbi::cvar_hget (G->cvarh_vr_agrunt_w_packs));
 	// VR_AG_PoolAdd(WID_LASER_CANNON, cvar_hget(cvarh_vr_agrunt_w_packs));
-	qc::VR_AG_PoolAdd (12.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_packs));
+	qc::VR_AG_PoolAdd (WID_LASER_CANNON, qbi::cvar_hget (G->cvarh_vr_agrunt_w_packs));
 	// VR_AG_PoolAdd(WID_PROXIMITY_GUN, cvar_hget(cvarh_vr_agrunt_w_packs));
-	qc::VR_AG_PoolAdd (9.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_packs));
+	qc::VR_AG_PoolAdd (WID_PROXIMITY_GUN, qbi::cvar_hget (G->cvarh_vr_agrunt_w_packs));
 	// VR_AG_PoolAdd(WID_ADROCKET, cvar_hget(cvarh_vr_agrunt_w_adrocket));
-	qc::VR_AG_PoolAdd (20.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adrocket));
+	qc::VR_AG_PoolAdd (WID_ADROCKET, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adrocket));
 	// VR_AG_PoolAdd(WID_ADGRENADE, cvar_hget(cvarh_vr_agrunt_w_adgrenade));
-	qc::VR_AG_PoolAdd (21.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adgrenade));
+	qc::VR_AG_PoolAdd (WID_ADGRENADE, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adgrenade));
 	// VR_AG_PoolAdd(WID_ADPLASMA, cvar_hget(cvarh_vr_agrunt_w_adplasma));
-	qc::VR_AG_PoolAdd (22.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adplasma));
+	qc::VR_AG_PoolAdd (WID_ADPLASMA, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adplasma));
 	// VR_AG_PoolAdd(WID_ADDEFENDER, cvar_hget(cvarh_vr_agrunt_w_addefender));
-	qc::VR_AG_PoolAdd (23.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_addefender));
+	qc::VR_AG_PoolAdd (WID_ADDEFENDER, qbi::cvar_hget (G->cvarh_vr_agrunt_w_addefender));
 	// VR_AG_PoolAdd(WID_ADCENTURION, cvar_hget(cvarh_vr_agrunt_w_adcenturion));
-	qc::VR_AG_PoolAdd (25.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adcenturion));
+	qc::VR_AG_PoolAdd (WID_ADCENTURION, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adcenturion));
 	// VR_AG_PoolAdd(WID_ADPYRO, cvar_hget(cvarh_vr_agrunt_w_adpyro));
-	qc::VR_AG_PoolAdd (26.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adpyro));
+	qc::VR_AG_PoolAdd (WID_ADPYRO, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adpyro));
 	// VR_AG_PoolAdd(WID_ADFUMIGATOR, cvar_hget(cvarh_vr_agrunt_w_adfumigator));
-	qc::VR_AG_PoolAdd (27.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adfumigator));
+	qc::VR_AG_PoolAdd (WID_ADFUMIGATOR, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adfumigator));
 	// VR_AG_PoolAdd(WID_ADCROSSBOW, cvar_hget(cvarh_vr_agrunt_w_adcrossbow));
-	qc::VR_AG_PoolAdd (28.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adcrossbow));
+	qc::VR_AG_PoolAdd (WID_ADCROSSBOW, qbi::cvar_hget (G->cvarh_vr_agrunt_w_adcrossbow));
 	// VR_AG_PoolAdd(VR_AG_CODE_SHADOWAXE, cvar_hget(cvarh_vr_agrunt_w_shadowaxe));
 	qc::VR_AG_PoolAdd (qk::VR_AG_CODE_SHADOWAXE, qbi::cvar_hget (G->cvarh_vr_agrunt_w_shadowaxe));
 	// VR_AG_PoolAdd(VR_AG_CODE_WIDOWMAKER, cvar_hget(cvarh_vr_agrunt_w_widowmaker));
@@ -2127,7 +2136,7 @@ float VR_AG_PickWeapon ()
 	// VR_AG_PoolAdd(VR_AG_CODE_ADMELEE + VR_ADMELEE_JUDGE, cvar_hget(cvarh_vr_agrunt_w_judge));
 	qc::VR_AG_PoolAdd (120.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_judge));
 	// if(vr_ag_pool_pick == WID_FIST)
-	if (G->vr_ag_pool_pick == 0.0f)
+	if (G->vr_ag_pool_pick == WID_FIST)
 	{
 		// return -1;
 		return -1.0f;
@@ -2418,7 +2427,7 @@ void VR_AG_PropThink ()
 				bi::remove (Ent (tk));
 			}
 			// if(self.weapon == WID_CHAINSAW)
-			if (E (G->self)->weapon == 14.0f)
+			if (E (G->self)->weapon == WID_CHAINSAW)
 			{
 				// sound(self, CHAN_WEAPON, "misc/null.wav", 1, ATTN_NORM); // (its engine's loop; the engine stops it as it is freed too)
 				qc::sound (G->self, qk::CHAN_WEAPON, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
@@ -2442,7 +2451,7 @@ void VR_AG_PropThink ()
 			qc::VR_AG_TugEnd (Ent (g_), 0.0f, qstr::its_weapon_gone);
 		}
 		// if(self.weapon == WID_CHAINSAW)
-		if (E (G->self)->weapon == 14.0f)
+		if (E (G->self)->weapon == WID_CHAINSAW)
 		{
 			// sound(self, CHAN_WEAPON, "misc/null.wav", 1, ATTN_NORM); // (its engine's loop)
 			qc::sound (G->self, qk::CHAN_WEAPON, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
@@ -2777,7 +2786,7 @@ void VR_AG_Arm (Ent g_, float wid, float flags, Ent inst)
 	// g.vr_ag_seek = world;
 	g_.set (&qfields::vr_ag_seek, G->world);
 	// if(wid < 0 || wid == WID_FIST)
-	if ((wid < 0.0f) || (wid == 0.0f))
+	if ((wid < 0.0f) || (wid == WID_FIST))
 	{
 		// g.vr_ag_wid = -1;
 		g_.set (&qfields::vr_ag_wid, -1.0f);
@@ -2876,13 +2885,13 @@ Ent VR_AG_MakeProp (Ent g_, float wid, float flags, Ent inst)
 		g_.set (&qfields::vr_ag_saw_snd, 0.0f); // (a chainsaw's or a drill's own idle: none plays on a new prop yet)
 	}
 	// if(wid == WID_FLAREGUN)
-	if (wid == 30.0f)
+	if (wid == WID_FLAREGUN)
 	{
 		// p.skin = VR_FlareGun_Skin(p.weaponinst.wi_clip); // (its barrels fired: vr_flaregun.qc)
 		Ent (p).set (&qfields::skin, qc::VR_FlareGun_Skin (E (E (p)->weaponinst)->wi_clip));
 	}
 	// p.movetype = MOVETYPE_NONE;
-	Ent (p).set (&qfields::movetype, 0.0f);
+	Ent (p).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// p.solid = SOLID_TRIGGER;
 	Ent (p).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// p.effects = VR_AG_EF_HELD; // (the client finds it so: its muzzle flash, the arms' grips)
@@ -3045,12 +3054,12 @@ Ent VR_AG_DropHeld (Ent g_, glm::vec3 vel)
 	// entity inst = p.weaponinst;
 	inst = E (p)->weaponinst.ofs ();
 	// if(p.weapon == WID_CHAINSAW)
-	if (E (p)->weapon == 14.0f)
+	if (E (p)->weapon == WID_CHAINSAW)
 	{
 		// sound(p, CHAN_WEAPON, "misc/null.wav", 1, ATTN_NORM); // (its engine's loop: vr_armedgrunt_pose.qc VR_AGP_Saw)
 		qc::sound (Ent (p), qk::CHAN_WEAPON, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
 		// g.vr_ag_saw_snd = VR_SAW_LOOP_NONE; // (a chainsaw taken up again: its idle played afresh)
-		g_.set (&qfields::vr_ag_saw_snd, 0.0f);
+		g_.set (&qfields::vr_ag_saw_snd, qk::VR_SAW_LOOP_NONE);
 	}
 	// entity w = CreateThrownWeapon(g, p.weapon, p.weaponflags, inst, p.origin, p.v_angle, vel, randomVec(90),
 	// FALSE /* disappear on hit ./, FALSE /* deal damage ./, WeaponIdToThrowDamage(p.weapon));
@@ -3495,7 +3504,7 @@ float VR_AG_Lobs (float wid)
 {
 	const FnFrame frame (fnum::VR_AG_Lobs);
 	// float(float wid) VR_AG_Lobs = { return wid == WID_GRENADE_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADGRENADE; };
-	return (wid == 8.0f) || (wid == 9.0f) || (wid == 21.0f);
+	return (wid == WID_GRENADE_LAUNCHER) || (wid == WID_PROXIMITY_GUN) || (wid == WID_ADGRENADE);
 }
 
 // vr_armedgrunt.qc:1557
@@ -4145,17 +4154,17 @@ float VR_AG_FriendSpread (float wid)
 {
 	const FnFrame frame (fnum::VR_AG_FriendSpread);
 	// if(wid == WID_SUPER_SHOTGUN) { return 6; }
-	if (wid == 5.0f)
+	if (wid == WID_SUPER_SHOTGUN)
 	{
 		return 6.0f;
 	}
 	// if(wid == WID_SHOTGUN) { return 3.5; }
-	if (wid == 4.0f)
+	if (wid == WID_SHOTGUN)
 	{
 		return 3.5f;
 	}
 	// if(VR_AG_Class(wid) == VR_AG_CLASS_MELEE || VR_AG_Class(wid) == VR_AG_CLASS_FISTS) { return 15; }
-	if (qc::VR_AG_Class (wid) == 1.0f || qc::VR_AG_Class (wid) == 0.0f)
+	if (qc::VR_AG_Class (wid) == VR_AG_CLASS_MELEE || qc::VR_AG_Class (wid) == VR_AG_CLASS_FISTS)
 	{
 		return 15.0f;
 	}
@@ -4383,7 +4392,7 @@ glm::vec3 VR_AG_BlastPoint (Ent self, float wid, glm::vec3 from, glm::vec3 dir)
 	const FnFrame frame (fnum::VR_AG_BlastPoint);
 	glm::vec3 a;
 	// if(wid == WID_ROCKET_LAUNCHER || wid == WID_ADROCKET)
-	if ((wid == 10.0f) || (wid == 20.0f))
+	if ((wid == WID_ROCKET_LAUNCHER) || (wid == WID_ADROCKET))
 	{
 		// traceline(from, from + dir * 4096, FALSE, self);
 		bi::traceline (from, from + (dir * 4096.0f), 0.0f, self);
@@ -4397,7 +4406,7 @@ glm::vec3 VR_AG_BlastPoint (Ent self, float wid, glm::vec3 from, glm::vec3 dir)
 	// makevectors(a);
 	bi::makevectors (a);
 	// return VR_AG_ArcBurst(from, v_forward * 600 + v_up * 200, wid == WID_PROXIMITY_GUN);
-	return qc::VR_AG_ArcBurst (self, from, (G->v_forward * 600.0f) + (G->v_up * 200.0f), float (wid == 9.0f));
+	return qc::VR_AG_ArcBurst (self, from, (G->v_forward * 600.0f) + (G->v_up * 200.0f), float (wid == WID_PROXIMITY_GUN));
 }
 
 // vr_armedgrunt.qc:2030
@@ -4481,7 +4490,7 @@ float VR_AG_SafeDist (float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_SafeDist);
 	// if(wid == WID_PROXIMITY_GUN) { return VR_AG_SAFE_DIST_MINE; }
-	if (wid == 9.0f)
+	if (wid == WID_PROXIMITY_GUN)
 	{
 		return qk::VR_AG_SAFE_DIST_MINE;
 	}
@@ -4503,7 +4512,7 @@ float VR_AG_BlastSafe (Ent self, Ent p, glm::vec3 dir)
 		wid = 10.0f; // (altammo: plasma bursts on what it hits: kept off it as a rocket's, a straight shot)
 	}
 	// if(VR_AG_Class(wid) != VR_AG_CLASS_EXPLOSIVE || !cvar_hget(cvarh_vr_agrunt_blast_safe))
-	if (qc::VR_AG_Class (wid) != 3.0f || !qbi::cvar_hget (G->cvarh_vr_agrunt_blast_safe))
+	if (qc::VR_AG_Class (wid) != VR_AG_CLASS_EXPLOSIVE || !qbi::cvar_hget (G->cvarh_vr_agrunt_blast_safe))
 	{
 		// return TRUE;
 		return 1.0f;
@@ -4724,14 +4733,14 @@ void VR_AG_ShootProp (Ent p)
 		}
 		// else if(wid == WID_SHOTGUN)         { W_FireShotgun(h); }
 	}
-	else if (wid == 4.0f)
+	else if (wid == WID_SHOTGUN)
 	{
 		qc::W_FireShotgun (h);
 		// else if(wid == WID_SUPER_SHOTGUN && AD_Widowmaker(inst)) { AD_FireWidowmaker(h); } // (AD's upgrades: vr_ad_bridge.qc)
 	}
 	else
 	{
-		t0 = wid == 5.0f;
+		t0 = wid == WID_SUPER_SHOTGUN;
 		if (QI (t0))
 		{
 			F (OFS_RETURN) = qc::AD_Widowmaker (game::self (), Ent (inst));
@@ -4743,7 +4752,7 @@ void VR_AG_ShootProp (Ent p)
 		}
 		else
 		{
-			t0 = wid == 11.0f;
+			t0 = wid == WID_LIGHTNING;
 			if (QI (t0))
 			{
 				F (OFS_RETURN) = qc::AD_PlasmaGun (game::self (), h, E (p)->weaponflags);
@@ -4753,29 +4762,29 @@ void VR_AG_ShootProp (Ent p)
 				qc::AD_FirePlasma (game::self (), h);
 				// else if(wid == WID_ADROCKET)        { VR_ADGun_FireRocket(h); } // (AD's soldiers' guns: vr_ad_enemyguns.qc)
 			}
-			else if (wid == 20.0f)
+			else if (wid == WID_ADROCKET)
 			{
 				qc::VR_ADGun_FireRocket (h);
 				// else if(wid == WID_ADGRENADE)       { VR_ADGun_FireGrenade(h); }
 			}
-			else if (wid == 21.0f)
+			else if (wid == WID_ADGRENADE)
 			{
 				qc::VR_ADGun_FireGrenade (h);
 				// else if(wid == WID_ADDEFENDER)      { VR_ADGun_FireDefender(h); }
 			}
-			else if (wid == 23.0f)
+			else if (wid == WID_ADDEFENDER)
 			{
 				qc::VR_ADGun_FireDefender (h);
 				// else if(wid == WID_ADCROSSBOW)      { VR_ADGun_FireCrossbow(h); }
 			}
-			else if (wid == 28.0f)
+			else if (wid == WID_ADCROSSBOW)
 			{
 				qc::VR_ADGun_FireCrossbow (game::self (), h);
 				// else if(wid == WID_ADPLASMA || wid == WID_ADCENTURION) { VR_ADGun_FirePlasma(h, wid); }
 			}
 			else
 			{
-				if ((wid == 22.0f) || (wid == 25.0f))
+				if ((wid == WID_ADPLASMA) || (wid == WID_ADCENTURION))
 				{
 					qc::VR_ADGun_FirePlasma (game::self (), h, wid);
 					// else if(VR_AG_Stream(wid))
@@ -4796,14 +4805,14 @@ void VR_AG_ShootProp (Ent p)
 						}
 						// else if(wid == WID_SUPER_SHOTGUN)   { W_FireSuperShotgun(h); }
 					}
-					else if (wid == 5.0f)
+					else if (wid == WID_SUPER_SHOTGUN)
 					{
 						qc::W_FireSuperShotgun (h);
 						// else if(wid == WID_NAILGUN || wid == WID_SUPER_NAILGUN)
 					}
 					else
 					{
-						if ((wid == 6.0f) || (wid == 7.0f))
+						if ((wid == WID_NAILGUN) || (wid == WID_SUPER_NAILGUN))
 						{
 							// W_FireSpikes(h, (self.vr_ag_shots & 1) ? -2.35 : 2.35); // (a super nailgun's: as yours, its last odd round a lone nail)
 							ternary_77519 = (float)((int)E (G->self)->vr_ag_shots & (int)1.0f) != 0.0f ? -2.3499999f : 2.3499999f;
@@ -4951,7 +4960,7 @@ void VR_AG_ShootProp (Ent p)
 	// p.vr_ag_kick_at = time; // (its own kick drawn: two guns fire in turn)
 	p.set (&qfields::vr_ag_kick_at, G->time);
 	// if(VR_AG_Class(wid) != VR_AG_CLASS_MELEE && !VR_AG_Stream(wid))
-	if ((qc::VR_AG_Class (wid) != 1.0f) && !qc::VR_AG_Stream (wid))
+	if ((qc::VR_AG_Class (wid) != VR_AG_CLASS_MELEE) && !qc::VR_AG_Stream (wid))
 	{
 		// weaponfired(p, -1); // its muzzle flash on the held weapon, as yours (the engine's vr_weaponfx.cpp)
 		bi::weaponfired (p, -1.0f);
@@ -4973,7 +4982,7 @@ void VR_AG_ShootProp (Ent p)
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (G->self, aid, pocket);
 		// if(wid == WID_FLAREGUN)
 	}
-	if (wid == 30.0f)
+	if (wid == WID_FLAREGUN)
 	{
 		// p.skin = VR_FlareGun_Skin(inst.wi_clip); // (the barrel just fired sooted)
 		p.set (&qfields::skin, qc::VR_FlareGun_Skin (E (inst)->wi_clip));
@@ -5102,7 +5111,7 @@ void VR_AG_Strike ()
 		// self.muzzlepos = from + dir * 4;
 		game::self ().set (&qfields::muzzlepos, from + (dir * 4.0f));
 		// self.weapon = WID_FIST;
-		game::self ().set (&qfields::weapon, 0.0f);
+		game::self ().set (&qfields::weapon, WID_FIST);
 		// self.weaponflags = 0;
 		game::self ().set (&qfields::weaponflags, 0.0f);
 		// self.weaponinst = world;
@@ -5113,7 +5122,7 @@ void VR_AG_Strike ()
 	}
 	qc::VRSetMeleeHitSoundPlayed (game::self (), h, 0.0f);
 	// float wid = p ? p.weapon : WID_FIST;
-	wid = p ? E (p)->weapon : 0.0f;
+	wid = p ? E (p)->weapon : WID_FIST;
 	// float cells = self.ammo_cells;
 	cells = E (G->self)->ammo_cells;
 	// self.ammo_cells = 0; // (a gun's butt: no cells spent by the gun it strikes with)
@@ -5124,11 +5133,11 @@ void VR_AG_Strike ()
 	// hand during the swing, a punch. The Mjolnir and melee-weapon branches (W_FireAxe) were never reached and drifted
 	// from VR_AGP_Strike's: gone.
 	// if(wid == WID_CHAINSAW) { W_ChainsawMelee(h); } else if(wid == WID_FIST) { W_FistMelee(h); } else { W_GunMelee(h); }
-	if (wid == 14.0f)
+	if (wid == WID_CHAINSAW)
 	{
 		qc::W_ChainsawMelee (h);
 	}
-	else if (wid == 0.0f)
+	else if (wid == WID_FIST)
 	{
 		qc::W_FistMelee (h);
 	}
@@ -5532,7 +5541,7 @@ float VR_AG_FireInterval (Ent self, Ent p)
 		return v == 1.0f ? 0.2f : 1.4f; // (Dwell's Rotary Shotgun, Crystal Lance: your refire, DW_FireVariant)
 	}
 	// if(p.weapon == WID_LIGHTNING && !(p.weaponflags & QVR_WPNFLAG_USE_SECONDARY_AMMO) && AD_PlasmaGunInst(p.weaponinst))
-	if ((E (p)->weapon == 11.0f && !(float)((int)E (p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO)) &&
+	if ((E (p)->weapon == WID_LIGHTNING && !(float)((int)E (p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO)) &&
 	    qc::AD_PlasmaGunInst (self, E (p)->weaponinst))
 	{
 		// return AD_PLASMAGUN_REFIRE;
@@ -5613,7 +5622,7 @@ void VR_AG_AtkFrame (float n)
 		QSETV3 (G->self, fld::vr_ag_aim, 654958, QV (OFS_RETURN));
 	}
 	// if(c == VR_AG_CLASS_AUTO && n >= 4 && n <= 8)
-	t0 = (c == 4.0f) && (n >= 4.0f);
+	t0 = (c == VR_AG_CLASS_AUTO) && (n >= 4.0f);
 	t1 = QI (n <= 8.0f);
 	if (n == 8.0f && qc::VR_AG_DwellVariant (Ent (p)) == 2.0f && !qc::VR_AG_LanceCharging (Ent (p)))
 	{
@@ -5631,7 +5640,7 @@ void VR_AG_AtkFrame (float n)
 	}
 	else
 	{
-		if ((c == 5.0f) && (n >= 5.0f) && (n <= 7.0f))
+		if ((c == VR_AG_CLASS_BURST) && (n >= 5.0f) && (n <= 7.0f))
 		{
 			// VR_AG_Shoot();
 			qc::VR_AG_Shoot ();
@@ -5639,7 +5648,7 @@ void VR_AG_AtkFrame (float n)
 		}
 		else
 		{
-			if ((n == 5.0f) && ((c == 2.0f) || (c == 3.0f)))
+			if ((n == 5.0f) && ((c == VR_AG_CLASS_GUN) || (c == VR_AG_CLASS_EXPLOSIVE)))
 			{
 				// VR_AG_Shoot();
 				qc::VR_AG_Shoot ();
@@ -5658,7 +5667,7 @@ void VR_AG_AtkFrame (float n)
 		// float c2 = VR_AG_Class(q.weapon);
 		c2 = qc::VR_AG_FireClass (Ent (q));
 		// if(c2 == VR_AG_CLASS_AUTO && n >= 4 && n <= 8)
-		if ((c2 == 4.0f) && (n >= 4.0f) && (n <= 8.0f))
+		if ((c2 == VR_AG_CLASS_AUTO) && (n >= 4.0f) && (n <= 8.0f))
 		{
 			// if(VR_AG_RefireReady(q))
 			if (!(qc::VR_AG_RefireReady (Ent (q)) != 0.0f))
@@ -5672,7 +5681,8 @@ void VR_AG_AtkFrame (float n)
 		}
 		// else if((c2 == VR_AG_CLASS_BURST && n >= 6 && n <= 8) ||
 		// (n == 7 && (c2 == VR_AG_CLASS_GUN || c2 == VR_AG_CLASS_EXPLOSIVE)))
-		if (((c2 == 5.0f) && (n >= 6.0f) && (n <= 8.0f)) || ((n == 7.0f) && ((c2 == 2.0f) || (c2 == 3.0f))))
+		if (((c2 == VR_AG_CLASS_BURST) && (n >= 6.0f) && (n <= 8.0f)) ||
+		    ((n == 7.0f) && ((c2 == VR_AG_CLASS_GUN) || (c2 == VR_AG_CLASS_EXPLOSIVE))))
 		{
 			// VR_AG_ShootProp(q);
 			qc::VR_AG_ShootProp (Ent (q));
@@ -5715,7 +5725,7 @@ float VR_AG_StreamOn (Ent self)
 	t0 = QI (QF (p) && QF (t0));
 	if (t0)
 	{
-		t1 = qc::VR_AG_FireClass (Ent (p)) == 4.0f;
+		t1 = qc::VR_AG_FireClass (Ent (p)) == VR_AG_CLASS_AUTO;
 	}
 	t0 = QI (QF (t0) && t1);
 	if (!t0)
@@ -7296,7 +7306,7 @@ float VR_AG_CheckAttack ()
 		return 0.0f;
 	}
 	// if(c == VR_AG_CLASS_FISTS || c == VR_AG_CLASS_MELEE)
-	if ((c == 0.0f) || (c == 1.0f))
+	if ((c == VR_AG_CLASS_FISTS) || (c == VR_AG_CLASS_MELEE))
 	{
 		if (d < qc::VR_AG_MeleeFrom (G->self) || qc::VR_AG_BodiesMet (G->self, 1.0f))
 		{
@@ -7730,7 +7740,8 @@ void VR_AG_MaybeFlareGun (Ent g_, float r)
 	t0 = (r >= qbi::cvar_hget (G->cvarh_vr_agrunt_flaregun)) || QCPP_ENOT (p) || E (g_)->vr_ag_prop2.bits ();
 	t1 = E (p)->vr_ag_native;
 	// g.vr_ag_main_wid > 0 || !VR_AM_Holds(g, VR_AG_CLASS_GUN))
-	if ((t0 || t1 || (E (g_)->vr_ag_wid == 30.0f) || (E (g_)->vr_ag_main_wid > 0.0f)) || !qc::VR_AM_Holds (g_, 2.0f))
+	if ((t0 || t1 || (E (g_)->vr_ag_wid == 30.0f) || (E (g_)->vr_ag_main_wid > 0.0f)) ||
+	    !qc::VR_AM_Holds (g_, VR_AG_CLASS_GUN))
 	{
 		// return;
 		return;
@@ -7750,7 +7761,7 @@ void VR_AG_MaybeFlareGun (Ent g_, float r)
 	// g.vr_ag_prop = world;
 	g_.set (&qfields::vr_ag_prop, G->world);
 	// VR_AG_Arm(g, WID_FLAREGUN, 0, world);
-	qc::VR_AG_Arm (g_, 30.0f, 0.0f, G->world);
+	qc::VR_AG_Arm (g_, WID_FLAREGUN, 0.0f, G->world);
 	// g.vr_ag_reserve = 0;
 	g_.set (&qfields::vr_ag_reserve, 0.0f);
 	// VR_AG_Log(sprintf("a flare gun first, its %s stowed", WeaponIdToWeaponName(g.vr_ag_main_wid)));
@@ -8042,7 +8053,7 @@ void monster_vr_knight ()
 	if (!QI (E (G->self)->weapon))
 	{
 		// self.weapon = WID_SWORD; // (his own: the sword; not the pool's)
-		game::self ().set (&qfields::weapon, 13.0f);
+		game::self ().set (&qfields::weapon, WID_SWORD);
 	}
 	// VR_AM_Spawn(VR_AM_KNIGHT);
 	qc::VR_AM_Spawn (qk::VR_AM_KNIGHT);
@@ -8064,7 +8075,7 @@ void monster_vr_dguard ()
 	if (!QI (E (G->self)->weapon))
 	{
 		// self.weapon = WID_SWORD; // (his own: the Death Guard's Sword)
-		game::self ().set (&qfields::weapon, 13.0f);
+		game::self ().set (&qfields::weapon, WID_SWORD);
 		// self.weaponflags = VR_ADMelee_Flags(VR_ADMELEE_DGUARD);
 		t90 = qc::VR_ADMelee_Flags (qk::VR_ADMELEE_DGUARD);
 		game::self ().set (&qfields::weaponflags, t90);
@@ -8088,7 +8099,7 @@ void monster_vr_dcrossbow ()
 	if (!QI (E (G->self)->weapon))
 	{
 		// self.weapon = WID_ADCROSSBOW; // (his own)
-		game::self ().set (&qfields::weapon, 28.0f);
+		game::self ().set (&qfields::weapon, WID_ADCROSSBOW);
 	}
 	// VR_AM_Spawn(VR_AM_DCROSSBOW);
 	qc::VR_AM_Spawn (qk::VR_AM_DCROSSBOW);
@@ -8110,7 +8121,7 @@ void monster_vr_hknight ()
 	if (!QI (E (G->self)->weapon))
 	{
 		// self.weapon = WID_SWORD; // (his own: the sword; not the pool's)
-		game::self ().set (&qfields::weapon, 13.0f);
+		game::self ().set (&qfields::weapon, WID_SWORD);
 	}
 	// VR_AM_Spawn(VR_AM_DKNIGHT);
 	qc::VR_AM_Spawn (qk::VR_AM_DKNIGHT);

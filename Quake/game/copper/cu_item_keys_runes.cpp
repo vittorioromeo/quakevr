@@ -423,7 +423,7 @@ void cu_key_touch ()
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = cu_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.model = cu_string_null;
 	self.set (&qfields::model, G->cu_string_null);
 	// cu_activator = other;
@@ -606,7 +606,7 @@ void cu_sigil_touch ()
 		return;
 	}
 	// self.solid = cu_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.model = cu_string_null;
 	self.set (&qfields::model, G->cu_string_null);
 	// serverflags |= self.cu_svflags;

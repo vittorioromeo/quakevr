@@ -7,6 +7,7 @@
 #include "gview/vr_saveload_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -133,7 +134,7 @@ void VR_SLTest_Hands (Ent p, game::Str when)
 	float t2;
 	int t7;
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_MainHand) == WID_SHOTGUN, sprintf("%s: the main hand holds the shotgun (%g)", when,
-	t2 = (E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 4.0f;
+	t2 = (E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_SHOTGUN;
 	// VRGetEntWeapon(p, cVR_MainHand)));
 	bi::sprintf (qstr::s_the_main_hand_holds_the, when, E (p)->weapon + (E (p)->weapon2 * 0.0f));
 	qc::VR_Test_Check (t2, game::Str (QI (F (OFS_RETURN))));
@@ -188,7 +189,7 @@ void VR_SLTest_Frame ()
 		}
 		// }
 		// if(VRGetEntWeapon(p, cVR_MainHand) != WID_SHOTGUN || grunts < 2)
-		if (((E (p)->weapon + (E (p)->weapon2 * 0.0f)) != 4.0f) || (grunts < 2.0f))
+		if (((E (p)->weapon + (E (p)->weapon2 * 0.0f)) != WID_SHOTGUN) || (grunts < 2.0f))
 		{
 			// if(time > vr_slt_until)
 			if (G->time > G->vr_slt_until)

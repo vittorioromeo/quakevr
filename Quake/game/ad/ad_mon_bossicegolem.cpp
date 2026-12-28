@@ -843,9 +843,9 @@ void ad_iceg_shardtrail (Ent self)
 	// ad_oring.owner = self;
 	Ent (ad_oring).set (&qfields::owner, self);
 	// ad_oring.solid = ad_SOLID_NOT;   // No interaction with world
-	Ent (ad_oring).set (&qfields::solid, 0.0f);
+	Ent (ad_oring).set (&qfields::solid, qk::SOLID_NOT);
 	// ad_oring.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	Ent (ad_oring).set (&qfields::movetype, 0.0f);
+	Ent (ad_oring).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setmodel(ad_oring, ad_MODEL_PROJ_RINGBLAST);
 	bi::setmodel (Ent (ad_oring), Str (G->ad_MODEL_PROJ_RINGBLAST));
 	// setsize(ad_oring, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -1130,9 +1130,9 @@ void ad_iceg_ceilingrubble (Ent self)
 	// self.ad_attachment.ad_classgroup = ad_CG_BREAKABLE;
 	self->ad_attachment.set (&qfields::ad_classgroup, qk::ad_CG_BREAKABLE);
 	// self.ad_attachment.solid = ad_SOLID_NOT;
-	self->ad_attachment.set (&qfields::solid, 0.0f);
+	self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-	self->ad_attachment.set (&qfields::movetype, 0.0f);
+	self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_attachment.ad_brkvol = self.ad_brkvol;
 	self->ad_attachment.set (&qfields::ad_brkvol, self->ad_brkvol);
 	// self.ad_attachment.think = ad_funcbreakable_use;
@@ -1601,7 +1601,7 @@ static void ad_iceg_death22_act (Ent self)
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// };
 }
 
@@ -1621,7 +1621,7 @@ void ad_iceg_die (Ent self)
 	// sound (self, ad_CHAN_BODY, "golem/death.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_BODY, qstr::golem_death_wav, 1.0f, qk::ATTN_NORM);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// ad_iceg_death1 ();
 	game::playFrame (game::Fn (fnum::ad_iceg_death1), self);
 	// };
@@ -1774,7 +1774,7 @@ void ad_iceg_setup ()
 	// self.velocity = '0 0 0';  // Make sure stationary
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.deadflag = ad_DEAD_NO;  // used to stop death re-triggering
-	self.set (&qfields::deadflag, 0.0f);
+	self.set (&qfields::deadflag, qk::DEAD_NO);
 	// self.ad_no_liquiddmg = ad_TRUE;  // no slime/lava damage
 	self.set (&qfields::ad_no_liquiddmg, 1.0f);
 	// self.ad_liquidbase = self.ad_liquidcheck = 0;  // Used for liquid content damage
@@ -1786,7 +1786,7 @@ void ad_iceg_setup ()
 	// self.ad_pain_longanim = ad_FALSE;  // No axe advantage
 	self.set (&qfields::ad_pain_longanim, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO; // No damage, statue time
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.ad_noinfighting = ad_TRUE;  // No infighting
 	self.set (&qfields::ad_noinfighting, 1.0f);
 	// self.skin = 1;     // Frozen skin
@@ -2030,9 +2030,9 @@ void ad_monster_icegolem (Ent self)
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_bbmins = '-32 -32 -24'; // Special Size
 	self.set (&qfields::ad_bbmins, glm::vec3 (-32.0f, -32.0f, -24.0f));
 	// self.ad_bbmaxs = '32 32 128';
@@ -2091,11 +2091,11 @@ void ad_monster_icegolem_wavetrig (Ent self)
 	// self.ad_classtype = ad_CT_MONICEGOLEMWAVE;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONICEGOLEMWAVE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// };

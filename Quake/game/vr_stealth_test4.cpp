@@ -214,7 +214,7 @@ void VR_STT4_Crates ()
 			// setorigin(e, e.origin - '0 0 4000'); // (out of the way at once: removed next frame)
 			bi::setorigin (Ent (e), E (e)->origin - glm::vec3 (0.0f, 0.0f, 4000.0f));
 			// e.solid = SOLID_NOT;
-			Ent (e).set (&qfields::solid, 0.0f);
+			Ent (e).set (&qfields::solid, qk::SOLID_NOT);
 			// e.think = SUB_Remove;
 			Ent (e).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 			// e.nextthink = time;
@@ -978,7 +978,7 @@ float VR_STT4_CornerScene (Str xName)
 				// e.flags = e.flags - FL_MONSTER;
 				Ent (e).set (&qfields::flags, E (e)->flags - qk::FL_MONSTER);
 				// e.solid = SOLID_NOT;
-				Ent (e).set (&qfields::solid, 0.0f);
+				Ent (e).set (&qfields::solid, qk::SOLID_NOT);
 				// e.health = 0;
 				Ent (e).set (&qfields::health, 0.0f);
 				// e.think = SUB_Remove;
@@ -1514,7 +1514,7 @@ void VR_STT4_Noises (Ent p, Ent m, float t)
 	far_ = (G->stt2_m2 != G->world) && ((E (G->stt2_m2)->stl_state != qk::STL_IDLE) ||
 	                                    (E (G->stt2_m2)->stl_heard >= G->stt4_nt) || (E (G->stt2_m2)->enemy != G->world));
 	// float back = stt4_trail && m.stl_state == STL_IDLE && m.enemy == world && vlen(m.origin - stt4_mpos) < 48;
-	t0 = (G->stt4_trail != 0.0f) && (E (m)->stl_state == 0.0f);
+	t0 = (G->stt4_trail != 0.0f) && (E (m)->stl_state == qk::STL_IDLE);
 	back = G->stt4_trail && t0 && (E (m)->enemy == G->world) && (qbi::vlen (E (m)->origin - G->stt4_mpos) < 48.0f);
 	// if(!back && m.enemy == world && time - stt4_nt < 90) { return; }
 	if ((!back && (E (m)->enemy == G->world)) && (G->time - G->stt4_nt) < 90.0f)

@@ -22,6 +22,7 @@
 #include "../vr/tunables/vr_tunables_agrunt.hpp"
 #include "../vr/vr_flatkick.hpp"
 #include "../vr/vr_mgroups.hpp"
+#include "vr/vr_agpose_shared.h"
 
 namespace
 {
@@ -1711,13 +1712,15 @@ void VR_AG_DisarmFeedback (Ent g_, float wid)
 	const FnFrame frame (fnum::VR_AG_DisarmFeedback);
 	int kind;
 	// if(wid < 0 || wid == WID_FIST)
-	if ((wid < 0.0f) || (wid == 0.0f))
+	if ((wid < 0.0f) || (wid == WID_FIST))
 	{
 		// return;
 		return;
 	}
 	// string kind = VR_AG_Class(wid) != VR_AG_CLASS_MELEE ? "metal_h" : (wid == WID_MJOLNIR ? "wood_h" : "metal_m");
-	kind = qc::VR_AG_Class (wid) != 1.0f ? qstr::metal_h.id () : (wid == 3.0f ? qstr::wood_h.id () : qstr::metal_m.id ());
+	kind = qc::VR_AG_Class (wid) != VR_AG_CLASS_MELEE
+	           ? qstr::metal_h.id ()
+	           : (wid == WID_MJOLNIR ? qstr::wood_h.id () : qstr::metal_m.id ());
 	// vr_ag_feedback = sprintf("vr/phys/%s%g.wav", kind, 1 + min(3, floor(random() * 4)));
 	G->vr_ag_feedback = game::Str (
 	    bi::sprintf (qstr::vr_phys_s_g_wav, kind, 1.0f + qbi::min_ (3.0f, qbi::floor (qbi::random () * 4.0f))).id ());

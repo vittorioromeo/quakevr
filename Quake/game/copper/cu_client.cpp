@@ -1118,7 +1118,7 @@ void cu_PutClientInServer ()
 	// self.cu_th_die = cu_PlayerDie;
 	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_PlayerDie));
 	// self.deadflag = cu_DEAD_NO;
-	game::self ().set (&qfields::deadflag, 0.0f);
+	game::self ().set (&qfields::deadflag, qk::DEAD_NO);
 	// cu_clientsAlive += 1;
 	G->cu_clientsAlive = G->cu_clientsAlive + 1.0f;
 	// self.pausetime = 0;
@@ -1426,7 +1426,7 @@ void cu_PlayerDeathThink ()
 		// self.health = self.max_health;
 		game::self ().set (&qfields::health, E (G->self)->max_health);
 		// self.deadflag = cu_DEAD_NO;
-		game::self ().set (&qfields::deadflag, 0.0f);
+		game::self ().set (&qfields::deadflag, qk::DEAD_NO);
 		// cu_clientsAlive += 1;
 		G->cu_clientsAlive = G->cu_clientsAlive + 1.0f;
 		// self.takedamage = cu_DAMAGE_AIM;

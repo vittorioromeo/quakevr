@@ -10,6 +10,7 @@
 #include "gview/vr_drawnpose_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -60,15 +61,15 @@ float VR_DPT_Wid (float k)
 	// if(k == 0) { return WID_NAILPISTOL; }
 	if (k == 0.0f)
 	{
-		return 29.0f;
+		return WID_NAILPISTOL;
 	}
 	// if(k == 1) { return WID_SHOTGUN; }
 	if (k == 1.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// return WID_ROCKET_LAUNCHER;
-	return 10.0f;
+	return WID_ROCKET_LAUNCHER;
 }
 
 // vr_drawnpose_test.qc:26
@@ -83,9 +84,9 @@ void VR_DPT_Measure (Ent g_, game::Str what)
 	p = E (g_)->vr_ag_prop.ofs ();
 	// string wn = sprintf("drawnpose %s %s", VR_DPT_Wid(vr_dpt_k) == WID_NAILPISTOL ? "nail pistol" :
 	// VR_DPT_Wid(vr_dpt_k) == WID_SHOTGUN ? "shotgun" : "rocket launcher", what);
-	ternary = qc::VR_DPT_Wid (G->vr_dpt_k) == 29.0f
+	ternary = qc::VR_DPT_Wid (G->vr_dpt_k) == WID_NAILPISTOL
 	              ? qstr::nail_pistol.id ()
-	              : (qc::VR_DPT_Wid (G->vr_dpt_k) == 4.0f ? qstr::shotgun.id () : qstr::rocket_launcher.id ());
+	              : (qc::VR_DPT_Wid (G->vr_dpt_k) == WID_SHOTGUN ? qstr::shotgun.id () : qstr::rocket_launcher.id ());
 	wn = bi::sprintf (qstr::drawnpose_s_s, ternary, what).id ();
 	// if(!p)
 	if (!p)
@@ -277,7 +278,7 @@ void VR_DPT_Frame ()
 		// VR_DPT_Measure(g, "standing");
 		qc::VR_DPT_Measure (Ent (g_), qstr::standing);
 		// if(VR_DPT_Wid(vr_dpt_k) == WID_NAILPISTOL && g.vr_ag_prop)
-		if ((qc::VR_DPT_Wid (G->vr_dpt_k) == 29.0f) && E (g_)->vr_ag_prop.bits ())
+		if ((qc::VR_DPT_Wid (G->vr_dpt_k) == WID_NAILPISTOL) && E (g_)->vr_ag_prop.bits ())
 		{
 			// VR_AGT_Check("drawnpose nail pistol: a pellet 3 units past its front end not counted", !VR_DPT_Pellet(g, 1 + 3 / max(1, vlen(vr_ag_wb - vr_ag_wa))));
 			t0 = 3.0f / qbi::max_ (1.0f, qbi::vlen (G->vr_ag_wb - G->vr_ag_wa));

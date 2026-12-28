@@ -576,7 +576,7 @@ static void ad_pyro_die3_act (Ent)
 	// void() ad_pyro_die3 =[ $death3, ad_pyro_die4 ] {ad_monster_check_gib();
 	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack();};
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		qc::ad_DropBackpack ();
@@ -590,7 +590,7 @@ static void ad_pyro_fdie3_act (Ent)
 	// void() ad_pyro_fdie3 =[ $fdeath3, ad_pyro_fdie4 ] {ad_monster_check_gib();
 	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; if (!self.ad_gibbed) ad_DropBackpack();};
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		qc::ad_DropBackpack ();
@@ -693,9 +693,9 @@ void ad_monster_pyro ()
 	// precache_model (ad_SBURST_FLAMEDP); // DP Collision
 	bi::precache_model (Str (G->ad_SBURST_FLAMEDP));
 	// self.solid = ad_SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{
@@ -846,9 +846,9 @@ void ad_monster_fumigator ()
 	// self.ad_poisonous = ad_TRUE;    // Oh yeah! Always!
 	game::self ().set (&qfields::ad_poisonous, 1.0f);
 	// self.solid = ad_SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{

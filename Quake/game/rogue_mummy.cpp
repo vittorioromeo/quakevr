@@ -670,7 +670,7 @@ void monster_mummy (Ent self)
 		// setsize(self, '-16 -16 -24', '16 16 -16');
 		bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, -16.0f));
 		// self.solid = SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.th_stand = mummy_sleep;
 		self.set (&qfields::th_stand, G->mummy_sleep);
 		// self.th_run = mummy_wake;

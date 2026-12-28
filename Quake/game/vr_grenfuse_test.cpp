@@ -9,6 +9,7 @@
 #include "gview/vr_grenfuse_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -198,7 +199,8 @@ Ent VR_GFT_Launch (Ent p)
 	{
 		// g = VR_HandGrenade_Make(p, WID_GRENADE_LAUNCHER, AID_ROCKETS, VR_GFT_Ahead(p, 160), '0 0 0');
 		QSETV (OFS_RETURN, qc::VR_GFT_Ahead (p, 160.0f));
-		g_ = qc::VR_HandGrenade_Make (p, 8.0f, qk::AID_ROCKETS, QV (OFS_RETURN), glm::vec3 (0.0f, 0.0f, 0.0f)).ofs ();
+		g_ = qc::VR_HandGrenade_Make (p, WID_GRENADE_LAUNCHER, qk::AID_ROCKETS, QV (OFS_RETURN), glm::vec3 (0.0f, 0.0f, 0.0f))
+		         .ofs ();
 		// g.velocity = '0 0 0';
 		Ent (g_).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// VR_HandGrenade_Arm(g, cVR_MainHand, "the test's pin");
@@ -524,7 +526,7 @@ void VR_GrenFuseTest_Frame ()
 		// vr_gft_dmg = p.takedamage;
 		G->vr_gft_dmg = E (p)->takedamage;
 		// p.takedamage = DAMAGE_NO;
-		Ent (p).set (&qfields::takedamage, 0.0f);
+		Ent (p).set (&qfields::takedamage, qk::DAMAGE_NO);
 		// cvar_set("vr_grenade_catch", "2");
 		bi::cvar_set (qstr::vr_grenade_catch, qstr::n2);
 		// VR_GFT_To(0, 2);

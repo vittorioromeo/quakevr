@@ -261,14 +261,14 @@ static void cu_boss_death1_act (Ent self)
 	QCPP_VM ();
 	// void() cu_boss_death1 = [$death1, cu_boss_death2] {
 	// self.takedamage = cu_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// sound (self, cu_CHAN_VOICE, "boss1/death.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::boss1_death_wav, 1.0f, qk::ATTN_NORM);
 	// if (self.health == -99) // telefragged or crushed or something
 	if (self->health == -99.0f)
 	{
 		// self.solid = cu_SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(96));
 		qc::cu_ThrowGib (self, qstr::progs_gib1_mdl, qc::cu_GibVelocityForHealth (96.0f));
 		// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(97));
@@ -573,7 +573,7 @@ void cu_boss_awake (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// if (cu_skill == 0)
 		if (G->cu_skill == 0.0f)
 		{

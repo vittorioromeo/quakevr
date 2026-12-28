@@ -11,6 +11,7 @@
 #include "gview/vr_revthrow_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -245,7 +246,7 @@ void VR_RT_Throw (Ent self)
 	// vr_et_flags = flags | (vr_rt_on == 2 ? 0 : QVR_WPNFLAG_REVGRIP);
 	G->vr_et_flags = (float)((int)flags | (int)(G->vr_rt_on == 2.0f ? 0.0f : qk::QVR_WPNFLAG_REVGRIP));
 	// vr_et_w = VR_ET_ThrowSword(WID_SWORD, p.origin + '0 0 22' + go * 96, go, line, FALSE);
-	G->vr_et_w = qc::VR_ET_ThrowSword (self, 13.0f, (E (p)->origin + glm::vec3 (0.0f, 0.0f, 22.0f)) + (go * 96.0f), go, line, 0.0f);
+	G->vr_et_w = qc::VR_ET_ThrowSword (self, WID_SWORD, (E (p)->origin + glm::vec3 (0.0f, 0.0f, 22.0f)) + (go * 96.0f), go, line, 0.0f);
 	// vr_et_flags = 0;
 	G->vr_et_flags = 0.0f;
 	// if(vr_et_w != world)

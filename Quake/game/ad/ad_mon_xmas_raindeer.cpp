@@ -450,9 +450,9 @@ void ad_monster_xmas_raindeer ()
 		return;
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{

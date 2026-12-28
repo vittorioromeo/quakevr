@@ -613,9 +613,9 @@ void ad_minotaur_handball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, float 
 		// setsize (ad_handent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (ad_handent, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// ad_handent.movetype = ad_MOVETYPE_NONE;
-		ad_handent.set (&qfields::movetype, 0.0f);
+		ad_handent.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// ad_handent.solid = ad_SOLID_NOT;
-		ad_handent.set (&qfields::solid, 0.0f);
+		ad_handent.set (&qfields::solid, qk::SOLID_NOT);
 		// ad_handent.skin = ad_minotaur_skin_type(self);
 		ad_handent.set (&qfields::skin, qc::ad_minotaur_skin_type (self));
 		// ad_handent.alpha = 0.85;
@@ -837,9 +837,9 @@ void ad_mino_sumball (Ent self, float ad_dbframe)
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_attachment.skin = ad_minotaur_skin_type(self);
 		t0 = self->ad_attachment.bits ();
 		t90 = qc::ad_minotaur_skin_type (self);
@@ -1227,9 +1227,9 @@ void ad_monster_minotaur ()
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_GIANT;
 	if (self->ad_bboxtype < 1.0f)
 	{
@@ -1317,7 +1317,7 @@ void ad_monster_minotaur ()
 			// self.ad_poisonous = ad_FALSE;   // Special version (blood/fire)
 			self.set (&qfields::ad_poisonous, 0.0f);
 			// self.ad_gibtype = ad_GIBTYPE_BLOOD; // blood trails
-			self.set (&qfields::ad_gibtype, 0.0f);
+			self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_BLOOD);
 			// self.ad_part_style = ad_PARTICLE_BURST_RED;
 			self.set (&qfields::ad_part_style, qk::ad_PARTICLE_BURST_RED);
 			// else {
@@ -1351,7 +1351,7 @@ void ad_monster_minotaur ()
 	{
 		self.set (&qfields::ad_poisonous, 0.0f);
 		// self.ad_gibtype = ad_GIBTYPE_BLOOD; // blood trails
-		self.set (&qfields::ad_gibtype, 0.0f);
+		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_BLOOD);
 		// self.ad_part_style = ad_PARTICLE_BURST_BLUE;
 		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_BURST_BLUE);
 		// self.ad_classtype = ad_CT_MONMINOTAUR;

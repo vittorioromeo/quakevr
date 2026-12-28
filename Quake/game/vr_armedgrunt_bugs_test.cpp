@@ -10,6 +10,7 @@
 #include "gview/vr_armedgrunt_bugs_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -86,27 +87,27 @@ float VR_AGBT_MeleeWid (float i)
 	// if(i == 0) { return WID_AXE; }
 	if (i == 0.0f)
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(i == 1) { return WID_SWORD; }
 	if (i == 1.0f)
 	{
-		return 13.0f;
+		return WID_SWORD;
 	}
 	// if(i == 2) { return WID_CROWBAR; }
 	if (i == 2.0f)
 	{
-		return 17.0f;
+		return WID_CROWBAR;
 	}
 	// if(i == 3) { return WID_CHAINSAW; }
 	if (i == 3.0f)
 	{
-		return 14.0f;
+		return WID_CHAINSAW;
 	}
 	// if(i == 4) { return WID_MJOLNIR; }
 	if (i == 4.0f)
 	{
-		return 3.0f;
+		return WID_MJOLNIR;
 	}
 	// return VR_AG_CODE_DAGGER; // (the knight's sword of the dagger's kind: VR_AG_Decode)
 	return qk::VR_AG_CODE_DAGGER;
@@ -471,10 +472,10 @@ float VR_AGBT_WalkWid (float i)
 	// if(i == 6) { return WID_SHOTGUN; }
 	if (i == 6.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// return WID_NAILGUN;
-	return 6.0f;
+	return WID_NAILGUN;
 }
 
 // vr_armedgrunt_bugs_test.qc:202
@@ -592,20 +593,20 @@ float VR_AGBT_GunWid (float i)
 	// if(i == 0) { return WID_SHOTGUN; }
 	if (i == 0.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(i == 1) { return WID_NAILGUN; }
 	if (i == 1.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(i == 2) { return WID_SUPER_SHOTGUN; }
 	if (i == 2.0f)
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// return WID_GRUNTGUN;
-	return 15.0f;
+	return WID_GRUNTGUN;
 }
 
 // vr_armedgrunt_bugs_test.qc:266

@@ -12,6 +12,7 @@
 #include "gview/vr_armedgrunt_shot_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -172,7 +173,7 @@ float VR_AGST_Setup (float c)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGST_Setup);
 	// vr_agst_wid = WID_SHOTGUN;
-	G->vr_agst_wid = 4.0f;
+	G->vr_agst_wid = WID_SHOTGUN;
 	// vr_agst_kind = 0;
 	G->vr_agst_kind = 0.0f;
 	// vr_agst_count = 1;
@@ -339,7 +340,7 @@ float VR_AGST_Setup (float c)
 		// vr_agst_name = "dual: shotgun 2 m on the left hand's crowbar";
 		G->vr_agst_name = qstr::dual_shotgun_2_m_on_the;
 		// vr_agst_wid = WID_SWORD;
-		G->vr_agst_wid = 13.0f;
+		G->vr_agst_wid = WID_SWORD;
 		// vr_agst_dual = TRUE;
 		G->vr_agst_dual = 1.0f;
 		// return TRUE;
@@ -743,7 +744,7 @@ void VR_AGS_TestFrame (float)
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// vr_agt_weapon2 = vr_agst_dual ? WID_CROWBAR : 0;
-		G->vr_agt_weapon2 = G->vr_agst_dual != 0.0f ? 17.0f : 0.0f;
+		G->vr_agt_weapon2 = G->vr_agst_dual != 0.0f ? WID_CROWBAR : 0.0f;
 		// vr_agst_g = VR_AGT_Spawn(vr_agst_wid, 520);
 		G->vr_agst_g = qc::VR_AGT_Spawn (G->vr_agst_wid, 520.0f);
 		// vr_agt_weapon2 = 0;
@@ -1023,7 +1024,7 @@ glm::vec3 VR_AGPJ_AimAt (Ent g_, Ent p, float w)
 		{
 			ternary_77515 = 6.0f;
 		}
-		at = at + (off * (3.0f + ternary_77515));
+		at = at + (off * (qk::VR_AGS_W_RADIUS + ternary_77515));
 	}
 	// return at;
 	return at;
@@ -1274,7 +1275,7 @@ void VR_AGS_ProjTestFrame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// vr_agpj_g = VR_AGT_Spawn(WID_SHOTGUN, 520);
-		G->vr_agpj_g = qc::VR_AGT_Spawn (4.0f, 520.0f);
+		G->vr_agpj_g = qc::VR_AGT_Spawn (WID_SHOTGUN, 520.0f);
 		// vr_agpj_g.health = 5000;
 		G->vr_agpj_g.set (&qfields::health, 5000.0f);
 		// vr_agpj_step = 2;

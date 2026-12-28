@@ -397,7 +397,7 @@ void ad_f_death2 ()
 	// if (self.ad_walkframe > 2) self.solid = ad_SOLID_NOT;
 	if (E (G->self)->ad_walkframe > 2.0f)
 	{
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// if (self.ad_walkframe == 19) ad_monster_death_postcheck();
 	if (E (G->self)->ad_walkframe == 19.0f)
@@ -482,9 +482,9 @@ void ad_monster_fish ()
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_gibhealth = -10;
 	game::self ().set (&qfields::ad_gibhealth, -10.0f);
 	// self.ad_gibbed = ad_FALSE;

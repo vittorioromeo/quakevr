@@ -11,6 +11,7 @@
 #include "gview/vr_embedfire_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -248,7 +249,7 @@ float VR_EF_Stab (float t)
 			G->vr_ef_starts = G->dw_lc_starts;
 		}
 		// return VR_EH_Blow(WID_LIGHTNING, 6, 0, FALSE, t);
-		return qc::VR_EH_Blow (11.0f, 6.0f, 0.0f, 0.0f, t);
+		return qc::VR_EH_Blow (WID_LIGHTNING, 6.0f, 0.0f, 0.0f, t);
 	}
 	// if(vr_et_s == 0)
 	if (G->vr_et_s == 0.0f)
@@ -708,7 +709,7 @@ void VR_EF_Frame ()
 	// else if(vr_ef_s == 42 && ((w == world && VRGetEntWeapon(p, h) == WID_LIGHTNING) || u > VR_EF_PULL_TIME + 1))
 	if ((G->vr_ef_s == 42.0f) &&
 	    ((w == G->world.ofs () &&
-	      ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 11.0f) ||
+	      ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_LIGHTNING) ||
 	     (u > 1.45000005f)))
 	{
 		// VR_Test_Check(w == world && DW_LanceInHand(h) && p.dw_lc1 > 0 && dw_lc_starts == vr_ef_starts + 1,

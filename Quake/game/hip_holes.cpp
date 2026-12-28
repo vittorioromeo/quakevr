@@ -6,6 +6,7 @@
 #include "gview/hip_holes.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_consts.h"
 
 namespace
 {
@@ -144,9 +145,9 @@ void placebullethole (Ent self, glm::vec3 pos)
 	// new.owner = new;
 	Ent (new_).set (&qfields::owner, Ent (new_));
 	// new.movetype = MOVETYPE_NONE;
-	Ent (new_).set (&qfields::movetype, 0.0f);
+	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// new.solid = SOLID_NOT;
-	Ent (new_).set (&qfields::solid, 0.0f);
+	Ent (new_).set (&qfields::solid, qk::SOLID_NOT);
 	// new.classname = "bullethole";
 	Ent (new_).set (&qfields::classname, qstr::bullethole);
 	// setmodel(new, "progs/s_bullet.spr");

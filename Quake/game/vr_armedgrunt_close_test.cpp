@@ -11,6 +11,7 @@
 #include "gview/vr_armedgrunt_close_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -371,7 +372,7 @@ void VR_AGCT_Grab ()
 				// cvar_set("vr_weapon_grip_mode", "1");
 				bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 				// VRGiveEntWeapon(p, cVR_MainHand, WID_AXE, 0, 0);
-				qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 2.0f, 0.0f, 0.0f);
+				qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_AXE, 0.0f, 0.0f);
 				// vr_agt_until = time + 0.3;
 				G->vr_agt_until = G->time + 0.300000012f;
 			}
@@ -600,7 +601,7 @@ void VR_AGCT_Lying ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 110);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (4.0f, 110.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SHOTGUN, 110.0f);
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// vr_agt_until = time + 0.5;

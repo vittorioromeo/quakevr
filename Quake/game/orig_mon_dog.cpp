@@ -349,7 +349,7 @@ void dog_die (Ent self)
 	// sound(self, CHAN_VOICE, "dog/ddeath.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::dog_ddeath_wav, 1.0f, qk::ATTN_NORM);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if(random() > 0.5)
 	if (qbi::random () > 0.5f)
 	{

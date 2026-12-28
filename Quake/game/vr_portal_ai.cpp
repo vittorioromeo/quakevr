@@ -11,6 +11,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_to.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -68,7 +69,7 @@ float VR_AI_PortalEligible (Ent self)
 	// if((!self.th_missile && self.classname != "monster_boss") ||
 	// (self.classname == "monster_gremlin" && (!self.stoleweapon || self.weapon == WID_AXE))) { return FALSE; }
 	if ((!(self->th_missile) && QCPP_SNE (self->classname, qstr::monster_boss)) ||
-	    (QCPP_SEQ (self->classname, qstr::monster_gremlin) && (!self->stoleweapon || self->weapon == 2.0f)))
+	    (QCPP_SEQ (self->classname, qstr::monster_gremlin) && (!self->stoleweapon || self->weapon == WID_AXE)))
 	{
 		return 0.0f;
 	}

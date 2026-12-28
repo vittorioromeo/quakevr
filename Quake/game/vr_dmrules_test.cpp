@@ -15,6 +15,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -356,9 +357,9 @@ void VR_DMT_Arm (Ent pl)
 	// self = pl;
 	const SelfScope selfScope (pl);
 	// VR_WeaponUtil_EntAddWeapon(pl, WID_SHOTGUN);
-	qc::VR_WeaponUtil_EntAddWeapon (pl, 4.0f);
+	qc::VR_WeaponUtil_EntAddWeapon (pl, WID_SHOTGUN);
 	// VRGiveEntWeapon(pl, cVR_MainHand, WID_SHOTGUN, 0, 5);
-	qc::VRGiveEntWeapon (pl, qk::cVR_MainHand, 4.0f, 0.0f, 5.0f);
+	qc::VRGiveEntWeapon (pl, qk::cVR_MainHand, WID_SHOTGUN, 0.0f, 5.0f);
 	// self = os;
 	// };
 }
@@ -484,9 +485,9 @@ void VR_DMT_Run (float ask)
 			return;
 		}
 		// vr_dmt_human.takedamage = DAMAGE_NO;
-		G->vr_dmt_human.set (&qfields::takedamage, 0.0f);
+		G->vr_dmt_human.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// vr_dmt_bot.takedamage = DAMAGE_NO;
-		G->vr_dmt_bot.set (&qfields::takedamage, 0.0f);
+		G->vr_dmt_bot.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// vr_dmt_wid = vr_dmt_item.weapon;
 		G->vr_dmt_wid = E (G->vr_dmt_item)->weapon;
 		// vr_dmt_solid = vr_dmt_item.solid;
@@ -1017,12 +1018,12 @@ void VR_DMT_HoldBot ()
 		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// if(VRGetEntWeapon(bot, cVR_MainHand) != WID_SWORD)
-	if ((E (bot)->weapon + (E (bot)->weapon2 * 0.0f)) != 13.0f)
+	if ((E (bot)->weapon + (E (bot)->weapon2 * 0.0f)) != WID_SWORD)
 	{
 		// VR_WeaponUtil_EntAddWeapon(bot, WID_SWORD);
-		qc::VR_WeaponUtil_EntAddWeapon (Ent (bot), 13.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (Ent (bot), WID_SWORD);
 		// VRGiveEntWeapon(bot, cVR_MainHand, WID_SWORD, 0, 0);
-		qc::VRGiveEntWeapon (Ent (bot), qk::cVR_MainHand, 13.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (Ent (bot), qk::cVR_MainHand, WID_SWORD, 0.0f, 0.0f);
 	}
 	// };
 }
@@ -1126,7 +1127,7 @@ void VR_DMT_ArmCrowbar (Ent pl)
 {
 	const FnFrame frame (fnum::VR_DMT_ArmCrowbar);
 	// void(entity pl) VR_DMT_ArmCrowbar = { VR_DMT_ArmWith(pl, WID_CROWBAR); };
-	qc::VR_DMT_ArmWith (pl, 17.0f);
+	qc::VR_DMT_ArmWith (pl, WID_CROWBAR);
 }
 
 // vr_dmrules_test.qc:505
@@ -1213,7 +1214,7 @@ void VR_DMT_Parry (float ask)
 		// vr_dmt_human.health = 999; // (alive through the blow and the bots' own fight)
 		G->vr_dmt_human.set (&qfields::health, 999.0f);
 		// vr_dmt_bot.takedamage = DAMAGE_NO;
-		G->vr_dmt_bot.set (&qfields::takedamage, 0.0f);
+		G->vr_dmt_bot.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// makevectors(vr_dmt_human.v_viewangle_y * '0 1 0'); // (his head's: his aim turns with his hand's yaw, a level guard's)
 		bi::makevectors (E (G->vr_dmt_human)->v_viewangle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 		// vr_dmt_spot = vr_dmt_human.origin + v_forward * 40;
@@ -1263,7 +1264,7 @@ void VR_DMT_Parry (float ask)
 		qc::VR_DMT_ArmCrowbar (G->vr_dmt_human);
 		// if(vr_dmt_n < VR_DMT_HOLD || VRGetEntWeapon(vr_dmt_human, cVR_MainHand) != WID_CROWBAR)
 		if ((G->vr_dmt_n < qk::VR_DMT_HOLD) ||
-		    ((E (G->vr_dmt_human)->weapon + (E (G->vr_dmt_human)->weapon2 * 0.0f)) != 17.0f))
+		    ((E (G->vr_dmt_human)->weapon + (E (G->vr_dmt_human)->weapon2 * 0.0f)) != WID_CROWBAR))
 		{
 			// return;
 			return;
@@ -1491,7 +1492,7 @@ void VR_DMT_Hands (float ask)
 			return;
 		}
 		// vr_dmt_bot.takedamage = DAMAGE_NO;
-		G->vr_dmt_bot.set (&qfields::takedamage, 0.0f);
+		G->vr_dmt_bot.set (&qfields::takedamage, qk::DAMAGE_NO);
 		if (ask == 6.0f)
 		{
 			// (Nothing on his belt: a hip's gun hangs beside the hand it reaches for, and it once drew his holstered
@@ -1566,7 +1567,7 @@ void VR_DMT_Hands (float ask)
 		if (ask == 6.0f)
 		{
 			// VR_DMT_ArmWith(vr_dmt_human, WID_SHOTGUN);
-			qc::VR_DMT_ArmWith (G->vr_dmt_human, 4.0f);
+			qc::VR_DMT_ArmWith (G->vr_dmt_human, WID_SHOTGUN);
 		}
 		// if(vr_dmt_n < VR_DMT_HOLD || bot.vr_botreach || bot.vr_botpunch > 0 ||
 		t14 = E (bot)->vr_botreach.ofs ();
@@ -1585,14 +1586,14 @@ void VR_DMT_Hands (float ask)
 			// self = vr_dmt_human;
 			G->self = G->vr_dmt_human;
 			// VR_WeaponUtil_EntAddWeapon(vr_dmt_human, WID_NAILGUN);
-			qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_human, 6.0f);
+			qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_human, WID_NAILGUN);
 			// VRGiveEntWeapon(vr_dmt_human, cVR_OffHand, WID_NAILGUN, 0, 0);
-			qc::VRGiveEntWeapon (G->vr_dmt_human, qk::cVR_OffHand, 6.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon (G->vr_dmt_human, qk::cVR_OffHand, WID_NAILGUN, 0.0f, 0.0f);
 			// DropWeaponInHand(vr_dmt_human, cVR_OffHand, WID_NAILGUN, VRGetEntWeaponFlags(vr_dmt_human, cVR_OffHand));
 			qc::DropWeaponInHand (game::self (),
 			                      G->vr_dmt_human,
 			                      qk::cVR_OffHand,
-			                      6.0f,
+			                      WID_NAILGUN,
 			                      (E (G->vr_dmt_human)->weaponflags * 0.0f) + E (G->vr_dmt_human)->weaponflags2);
 			// self = os;
 			G->self = Ent (os);
@@ -1699,7 +1700,8 @@ void VR_DMT_Hands (float ask)
 			// float hw = VRGetEntWeapon(vr_dmt_human, cVR_MainHand);
 			hw = E (G->vr_dmt_human)->weapon + (E (G->vr_dmt_human)->weapon2 * 0.0f);
 			// VR_DMT_ArmWith(vr_dmt_human, ((hw == WID_FIST) && (vr_pdg_takes == vr_dmt_takes0)) ? WID_SHOTGUN : hw);
-			qc::VR_DMT_ArmWith (G->vr_dmt_human, (hw == 0.0f) && (G->vr_pdg_takes == G->vr_dmt_takes0) ? 4.0f : hw);
+			qc::VR_DMT_ArmWith (G->vr_dmt_human,
+			                    (hw == WID_FIST) && (G->vr_pdg_takes == G->vr_dmt_takes0) ? WID_SHOTGUN : hw);
 		}
 		// if(bot.vr_botpunch > 0 && !vr_dmt_began)
 		if ((E (bot)->vr_botpunch > 0.0f) && (!G->vr_dmt_began))
@@ -1732,12 +1734,12 @@ void VR_DMT_Hands (float ask)
 		// if(ask == 5) { done = VRGetEntWeapon(bot, cVR_OffHand) == WID_NAILGUN; }
 		if (ask == 5.0f)
 		{
-			done = ((E (bot)->weapon * 0.0f) + E (bot)->weapon2) == 6.0f;
+			done = ((E (bot)->weapon * 0.0f) + E (bot)->weapon2) == WID_NAILGUN;
 		}
 		// if(ask == 6) { done = ((vr_pdg_takes > vr_dmt_takes0) && (VRGetEntWeapon(bot, cVR_OffHand) == WID_SHOTGUN)); }
 		if (ask == 6.0f)
 		{
-			done = (G->vr_pdg_takes > G->vr_dmt_takes0) && (((E (bot)->weapon * 0.0f) + E (bot)->weapon2) == 4.0f);
+			done = (G->vr_pdg_takes > G->vr_dmt_takes0) && (((E (bot)->weapon * 0.0f) + E (bot)->weapon2) == WID_SHOTGUN);
 		}
 		// if(!done && time - vr_dmt_swung < 4)
 		if (!done && ((G->time - G->vr_dmt_swung) < 4.0f))
@@ -2331,12 +2333,12 @@ void VR_DMT_HoldPair ()
 		// b.health = max(b.health, 999);
 		Ent (b).set (&qfields::health, qbi::max_ (E (b)->health, 999.0f));
 		// if(VRGetEntWeapon(b, cVR_MainHand) != WID_SWORD)
-		if ((E (b)->weapon + (E (b)->weapon2 * 0.0f)) != 13.0f)
+		if ((E (b)->weapon + (E (b)->weapon2 * 0.0f)) != WID_SWORD)
 		{
 			// VR_WeaponUtil_EntAddWeapon(b, WID_SWORD);
-			qc::VR_WeaponUtil_EntAddWeapon (Ent (b), 13.0f);
+			qc::VR_WeaponUtil_EntAddWeapon (Ent (b), WID_SWORD);
 			// VRGiveEntWeapon(b, cVR_MainHand, WID_SWORD, 0, 0);
-			qc::VRGiveEntWeapon (Ent (b), qk::cVR_MainHand, 13.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon (Ent (b), qk::cVR_MainHand, WID_SWORD, 0.0f, 0.0f);
 		}
 		// }
 		i = i + 1.0f;
@@ -2459,7 +2461,7 @@ void VR_DMT_Bots (float ask)
 			return;
 		}
 		// VR_WeaponUtil_EntAddWeapon(vr_dmt_bot, WID_NAILGUN);
-		qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_bot, 6.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_bot, WID_NAILGUN);
 		// vr_dm_test_who 1 exercises an off-hand shotgun animation with the same targeting and ammunition test.
 		const bool shotgun = qbi::cvar_hget (G->cvarh_vr_dm_test_who) == 1.0f;
 		qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_bot, shotgun ? 4.0f : 7.0f);
@@ -2467,7 +2469,7 @@ void VR_DMT_Bots (float ask)
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (G->vr_dmt_bot, qk::AID_NAILS, 200.0f);
 		qc::VRGiveEntWeapon (G->vr_dmt_bot, 0.0f, shotgun ? 4.0f : 0.0f, 0.0f, 0.0f);
 		// VRGiveEntWeapon(vr_dmt_bot, cVR_MainHand, WID_NAILGUN, 0, 0);
-		qc::VRGiveEntWeapon (G->vr_dmt_bot, qk::cVR_MainHand, 6.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (G->vr_dmt_bot, qk::cVR_MainHand, WID_NAILGUN, 0.0f, 0.0f);
 		{
 			const SelfScope scope {G->vr_dmt_bot};
 			qc::W_SetCurrentAmmo (game::self ());
@@ -2773,7 +2775,7 @@ void VR_DMT_Coop (float ask)
 			return;
 		}
 		// VR_WeaponUtil_EntAddWeapon(vr_dmt_bot, WID_SUPER_NAILGUN);
-		qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_bot, 7.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_bot, WID_SUPER_NAILGUN);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(vr_dmt_bot, AID_NAILS, 150);
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (G->vr_dmt_bot, qk::AID_NAILS, 150.0f);
 		// vector spot = '0 0 0';

@@ -9,6 +9,8 @@
 #include "gview/vr_armedgrunt_adpose_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 #ifdef QVR_TESTS
 
@@ -77,47 +79,47 @@ float VR_AGAP_Set (float s)
 	// if(s == 1) { return WID_SWORD; }
 	if (s == 1.0f)
 	{
-		return 13.0f;
+		return WID_SWORD;
 	}
 	// if(s == 2) { return WID_AXE; }
 	if (s == 2.0f)
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(s == 3) { return WID_SHOTGUN; }
 	if (s == 3.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(s == 4) { return WID_NAILPISTOL; }
 	if (s == 4.0f)
 	{
-		return 29.0f;
+		return WID_NAILPISTOL;
 	}
 	// if(s == 5) { return WID_ROCKET_LAUNCHER; }
 	if (s == 5.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// if(s == 6) { return WID_LASER_CANNON; }
 	if (s == 6.0f)
 	{
-		return 12.0f;
+		return WID_LASER_CANNON;
 	}
 	// if(s == 7) { vr_agap_w2 = WID_SHOTGUN; return WID_SHOTGUN; }
 	if (s == 7.0f)
 	{
-		G->vr_agap_w2 = 4.0f;
-		return 4.0f;
+		G->vr_agap_w2 = WID_SHOTGUN;
+		return WID_SHOTGUN;
 	}
 	// if(s == 8) { vr_agap_w2 = WID_AXE; return WID_AXE; }
 	if (s == 8.0f)
 	{
-		G->vr_agap_w2 = 2.0f;
-		return 2.0f;
+		G->vr_agap_w2 = WID_AXE;
+		return WID_AXE;
 	}
 	// return WID_CHAINSAW;
-	return 14.0f;
+	return WID_CHAINSAW;
 }
 
 // vr_armedgrunt_adpose_test.qc:55
@@ -142,7 +144,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 		// if(i == 0) { vr_agap_pose = VR_AGK_PICKUP; return TRUE; }
 		if (i == 0.0f)
 		{
-			G->vr_agap_pose = 3.0f;
+			G->vr_agap_pose = VR_AGK_PICKUP;
 			return 1.0f;
 		}
 		// i = i - 1;
@@ -153,27 +155,27 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 	// float n = 0;
 	n = 0.0f;
 	// if(cls == VR_AGK_FISTS) { first = VR_AGK_JAB; n = 4; }
-	if (cls_ == 0.0f)
+	if (cls_ == VR_AGK_FISTS)
 	{
-		first = 10.0f;
+		first = VR_AGK_JAB;
 		n = 4.0f;
 		// else if(cls == VR_AGK_MELEE2 || (cls >= VR_AGK_SWORD && cls <= VR_AGK_HAMMER)) { first = VR_AGK_OVERHEAD; n = 4; }
 	}
-	else if ((cls_ == 3.0f) || ((cls_ >= 23.0f) && (cls_ <= 25.0f)))
+	else if ((cls_ == VR_AGK_MELEE2) || ((cls_ >= VR_AGK_SWORD) && (cls_ <= VR_AGK_HAMMER)))
 	{
-		first = 14.0f;
+		first = VR_AGK_OVERHEAD;
 		n = 4.0f;
 		// else if(cls == VR_AGK_TWOMELEE) { first = VR_AGK_OVERHEAD; n = 5; } // (the scissor, VR_AGK_DUAL, after the four)
 	}
-	else if (cls_ == 5.0f)
+	else if (cls_ == VR_AGK_TWOMELEE)
 	{
-		first = 14.0f;
+		first = VR_AGK_OVERHEAD;
 		n = 5.0f;
 		// else if(cls == VR_AGK_SAW) { first = VR_AGK_SAWTHRUST; n = 1; }
 	}
-	else if (cls_ == 4.0f)
+	else if (cls_ == VR_AGK_SAW)
 	{
-		first = 18.0f;
+		first = VR_AGK_SAWTHRUST;
 		n = 1.0f;
 	}
 	// float s = floor(i / 3);
@@ -184,7 +186,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 	if (s < n)
 	{
 		// vr_agap_pose = (cls == VR_AGK_TWOMELEE && s == 4) ? VR_AGK_DUAL : first + s;
-		if ((cls_ == 5.0f) && (s == 4.0f))
+		if ((cls_ == VR_AGK_TWOMELEE) && (s == 4.0f))
 		{
 			ternary = 19.0f;
 		}
@@ -200,7 +202,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 	if (s == n)
 	{
 		// vr_agap_pose = VR_AGK_SHOVE;
-		G->vr_agap_pose = 20.0f;
+		G->vr_agap_pose = VR_AGK_SHOVE;
 		// return TRUE;
 		return 1.0f;
 	}
@@ -404,7 +406,7 @@ void VR_AGAP_Frame ()
 			// vector m = weapondrawnpose(world, tag, 54);
 			m = bi::weapondrawnpose (G->world, tag, 54.0f);
 			// float take = vr_agap_pose == VR_AGK_PICKUP;
-			take = G->vr_agap_pose == 3.0f;
+			take = G->vr_agap_pose == VR_AGK_PICKUP;
 			// float tol = take ? VR_AGAP_TOL_TAKE : VR_AGAP_TOL;
 			tol = take != 0.0f ? qk::VR_AGAP_TOL_TAKE : qk::VR_AGAP_TOL;
 			// float ok = m_x >= 0 && m_x <= tol && (m_y <= tol || (take && vr_agap_w2)) && m_z <= VR_AGAP_TOL_SECOND;

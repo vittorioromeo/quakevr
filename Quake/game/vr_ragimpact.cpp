@@ -1117,7 +1117,7 @@ void VR_RagImpact_CrushPush (Ent m, Ent p, glm::vec3 xAt, float xSpeed)
 			bi::physicspush (m,
 			                 at,
 			                 ((qbi::normalize ((qbi::normalize (away) * 0.600000024f) + glm::vec3 (0.0f, 0.0f, 1.0f)) * v) *
-			                  0.600000024f) *
+			                  qk::VR_RIMP_PUSH_BODY) *
 			                     f,
 			                 mass);
 			// flung = flung + 1;

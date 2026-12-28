@@ -640,7 +640,7 @@ void cu_zombie_try_stand (Ent self, game::Fn cu_giveup)
 		// self.think = cu_giveup;
 		self.set (&qfields::think, cu_giveup);
 		// self.solid = cu_SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// }
 }
@@ -655,7 +655,7 @@ static void cu_zombie_layidle_act (Ent)
 	// self.cu_customflags = self.cu_customflags | (cu_CFL_INPAIN | cu_CFL_KNOCKEDDOWN);
 	game::self ().set (&qfields::cu_customflags, (float)((int)E (G->self)->cu_customflags | (int)48.0f));
 	// self.solid = cu_SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// }
 }
 
@@ -936,7 +936,7 @@ void cu_zombie_return ()
 	// dprint ("\n");
 	game::dprint (qstr::zreturn_in_wall_at, E (G->self)->origin, qstr::nl);
 	// self.solid = cu_SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = cu_MOVETYPE_BOUNCE;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// setsize (self, '-16 -16 0', '16 16 56');
@@ -1003,7 +1003,7 @@ void cu_monster_zombie_spawn ()
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_CRUCIFIED) != 0.0f)
 	{
 		// self.movetype = cu_MOVETYPE_NONE;
-		game::self ().set (&qfields::movetype, 0.0f);
+		game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.use = cu_zombie_die;
 		game::self ().set (&qfields::use, game::Fn (fnum::cu_zombie_die));
 		// cu_zombie_cruc1 ();

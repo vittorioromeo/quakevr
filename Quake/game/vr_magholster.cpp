@@ -13,6 +13,7 @@
 #include "game_ent.h"
 #include "../vr/vr_mag_return.hpp"
 #include "../vr/tunables/vr_tunables_misc_m.hpp"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -600,7 +601,7 @@ void VR_MagHolster_Fly (Ent self, Ent e, float s)
 	if (t >= 1.0f)
 	{
 		// if(getHolsterWeapon(VR_MagHolster_Hotspot(s)) == WID_FIST)
-		if (qc::getHolsterWeapon (self, qc::VR_MagHolster_Hotspot (s)) == 0.0f)
+		if (qc::getHolsterWeapon (self, qc::VR_MagHolster_Hotspot (s)) == WID_FIST)
 		{
 			// VR_MagHolster_Arrive(e, s);
 			qc::VR_MagHolster_Arrive (self, e, s);
@@ -670,12 +671,12 @@ void VR_MagHolster_Press (Ent self, float xHand)
 		return;
 	}
 	// if(getHolsterWeapon(hs) == WID_FIST)
-	if (qc::getHolsterWeapon (self, hs) == 0.0f)
+	if (qc::getHolsterWeapon (self, hs) == WID_FIST)
 	{
 		// float held = VRGetEntWeapon(self, xHand);
 		held = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
 		// if(held == WID_FIST)
-		if (held == 0.0f)
+		if (held == WID_FIST)
 		{
 			// VRHolsterHapticBuzz(self, xHand, hs);
 			qc::VRHolsterHapticBuzz (self, self, xHand, hs);
@@ -970,7 +971,7 @@ void VR_MagHolster_EncodeParms (Ent self)
 		if (QI (t0))
 		{
 			// getHolsterWeapon(VR_MagHolster_Hotspot(s)) == WID_FIST)
-			t1 = qc::getHolsterWeapon (self, qc::VR_MagHolster_Hotspot (s)) == 0.0f;
+			t1 = qc::getHolsterWeapon (self, qc::VR_MagHolster_Hotspot (s)) == WID_FIST;
 		}
 		if (t0 && t1)
 		{

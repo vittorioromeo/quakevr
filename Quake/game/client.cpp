@@ -37,6 +37,7 @@
 #include "vr_to.h"
 #include "vr_radiuslist.h"
 #include "vr_mpwpnhands.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -714,35 +715,35 @@ void SetNewParms ()
 	// parm7 = 0;
 	G->parm7 = 0.0f;
 	// parm8 = WID_FIST;
-	G->parm8 = 0.0f;
+	G->parm8 = WID_FIST;
 	// parm9 = 0;
 	G->parm9 = 0.0f;
 	// parm10 = WID_FIST;
-	G->parm10 = 0.0f;
+	G->parm10 = WID_FIST;
 	// parm11 = WID_FIST;
-	G->parm11 = 0.0f;
+	G->parm11 = WID_FIST;
 	// parm12 = WID_FIST;
-	G->parm12 = 0.0f;
+	G->parm12 = WID_FIST;
 	// if(VR_GameUtil_InTutorialMap())
 	if (qc::VR_GameUtil_InTutorialMap () != 0.0f)
 	{
 		// parm13 = WID_FIST;
-		G->parm13 = 0.0f;
+		G->parm13 = WID_FIST;
 		// parm14 = WID_FIST;
-		G->parm14 = 0.0f;
+		G->parm14 = WID_FIST;
 		// else
 		// parm13 = WID_AXE;
 	}
 	else
 	{
-		G->parm13 = 2.0f;
+		G->parm13 = WID_AXE;
 		// parm14 = WID_SHOTGUN;
-		G->parm14 = 4.0f;
+		G->parm14 = WID_SHOTGUN;
 		// parm15 = WID_FIST;
 	}
-	G->parm15 = 0.0f;
+	G->parm15 = WID_FIST;
 	// parm16 = WID_FIST;
-	G->parm16 = 0.0f;
+	G->parm16 = WID_FIST;
 	// parm17 = 0;
 	G->parm17 = 0.0f;
 	// if(deathmatch && teamplay >= TEAM_CTF) // (the grapple is Quake VR's own)
@@ -1613,11 +1614,11 @@ void execute_changelevel (Ent self)
 		t1 = QCPP_ADDRESS (G->other, fld::nextthink, 180330);
 		QCPP_STOREP (t1, QI (G->time + 0.5f));
 		// other.takedamage = DAMAGE_NO;
-		G->other.set (&qfields::takedamage, 0.0f);
+		G->other.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// other.solid = SOLID_NOT;
-		G->other.set (&qfields::solid, 0.0f);
+		G->other.set (&qfields::solid, qk::SOLID_NOT);
 		// other.movetype = MOVETYPE_NONE;
-		G->other.set (&qfields::movetype, 0.0f);
+		G->other.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// other.modelindex = 0;
 		G->other.set (&qfields::modelindex, 0.0f);
 		// setorigin(other, pos.origin);
@@ -1876,7 +1877,7 @@ void ClientKill ()
 		// self.health = 0;
 		game::self ().set (&qfields::health, 0.0f);
 		// self.solid = SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// tag_token_drop();
 		qc::tag_token_drop ();
 	}
@@ -2723,7 +2724,7 @@ void PutClientInServer ()
 	// self.th_die = PlayerDie;
 	game::self ().set (&qfields::th_die, game::Fn (fnum::PlayerDie));
 	// self.deadflag = DEAD_NO;
-	game::self ().set (&qfields::deadflag, 0.0f);
+	game::self ().set (&qfields::deadflag, qk::DEAD_NO);
 	// self.pausetime = 0;
 	game::self ().set (&qfields::pausetime, 0.0f);
 	// if(MG_WorldCampaign())
@@ -4516,7 +4517,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 					return;
 				}
 				// if(targ.weapon == WID_GRENADE_LAUNCHER)
-				if (E (targ)->weapon == 8.0f)
+				if (E (targ)->weapon == WID_GRENADE_LAUNCHER)
 				{
 					// bprint(" tries to put the pin back in\n");
 					announce (qstr::tries_to_put_the_pin_back);
@@ -4729,7 +4730,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				// deathstring = " was gibbed by ";
 				deathstring = qstr::was_gibbed_by.id ();
 				// deathstring2 = rnum == WID_GRENADE_LAUNCHER ? "'s grenade\n" : "'s rocket\n";
-				if (rnum == 8.0f)
+				if (rnum == WID_GRENADE_LAUNCHER)
 				{
 					ternary_77513 = qstr::s_grenade_nl.id ();
 				}
@@ -5314,7 +5315,7 @@ void VR_Melee_Deal (float xHand)
 			// VR_ADMelee_Blunt(VR_ADMelee_Kind(VRGetEntWeaponFlags(self, xHand))));
 			blunt = (E (b)->mh_kind == qk::VR_MKIND_POMMEL) ||
 			        ((((E (G->self)->weapon * (xHand != qk::cVR_OffHand)) +
-			           (E (G->self)->weapon2 * (xHand == qk::cVR_OffHand))) == 13.0f) &&
+			           (E (G->self)->weapon2 * (xHand == qk::cVR_OffHand))) == WID_SWORD) &&
 			         qc::VR_ADMelee_Blunt (qc::VR_ADMelee_Kind ((E (G->self)->weaponflags * (xHand != qk::cVR_OffHand)) +
 			                                                    (E (G->self)->weaponflags2 * (xHand == qk::cVR_OffHand)))));
 			// VR_Corpse_Struck(xHand, b.mh_c_ent, b.mh_c_pos, b.mh_c_dir, b.mh_speed, blunt);
@@ -5332,7 +5333,7 @@ void VR_Melee_Deal (float xHand)
 			// VR_ADMelee_Blunt(VR_ADMelee_Kind(VRGetEntWeaponFlags(self, xHand)))));
 			G->vr_melee_blunt = (E (b)->mh_kind == qk::VR_MKIND_POMMEL) ||
 			                    ((((E (G->self)->weapon * (xHand != qk::cVR_OffHand)) +
-			                       (E (G->self)->weapon2 * (xHand == qk::cVR_OffHand))) == 13.0f) &&
+			                       (E (G->self)->weapon2 * (xHand == qk::cVR_OffHand))) == WID_SWORD) &&
 			                     qc::VR_ADMelee_Blunt (qc::VR_ADMelee_Kind (
 			                         (E (G->self)->weaponflags * (xHand != qk::cVR_OffHand)) +
 			                         (E (G->self)->weaponflags2 * (xHand == qk::cVR_OffHand)))));

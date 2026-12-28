@@ -19,6 +19,7 @@
 #include "gview/vr_ad_upgrades_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -221,10 +222,10 @@ void AD_ShadowAxeGive (Ent p, float xShadow)
 	const FnFrame frame (fnum::AD_ShadowAxeGive);
 	float t0;
 	// if(p.weapon != WID_AXE)
-	if (E (p)->weapon != 2.0f)
+	if (E (p)->weapon != WID_AXE)
 	{
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_AXE, 0, WeaponIdToBaseClipSize(WID_AXE));
-		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 2.0f, 0.0f, qc::WeaponIdToBaseClipSize (2.0f));
+		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_AXE, 0.0f, qc::WeaponIdToBaseClipSize (WID_AXE));
 	}
 	// p.weaponinst.wi_adup = xShadow ? ad_IT_UPGRADE_AXE : 0;
 	t0 = E (p)->weaponinst.bits ();
@@ -756,7 +757,7 @@ void AD_PlasmaBoltTestRun ()
 		// p.weaponinst.wi_adup = 0; // (the same record, a plain lightning gun)
 		E (p)->weaponinst.set (&qfields::wi_adup, 0.0f);
 		// p.weaponmodel = WeaponIdToModel(WID_LIGHTNING, 0);
-		Ent (p).set (&qfields::weaponmodel, qc::WeaponIdToModel (11.0f, 0.0f));
+		Ent (p).set (&qfields::weaponmodel, qc::WeaponIdToModel (WID_LIGHTNING, 0.0f));
 		// p.ammo_cells = 100;
 		Ent (p).set (&qfields::ammo_cells, 100.0f);
 		// AD_SyncWeaponModels(p);
@@ -802,7 +803,7 @@ void AD_PlasmaCellTestRun ()
 	{
 		const SelfScope selfScope {Ent (p)};
 		// float h = cVR_OffHand;
-		h = 0.0f;
+		h = qk::cVR_OffHand;
 		// VR_Test_BeginFlags("adplasma", VR_TEST_LOUD);
 		qc::VR_Test_BeginFlags (qstr::adplasma, qk::VR_TEST_LOUD);
 		// float found = p.offloadportpos != '0 0 0' && VR_Reload_HasMagBox(p, h);
@@ -877,7 +878,7 @@ void AD_PlasmaCellTestRun ()
 		// float before = p.ammo_cells;
 		before = E (p)->ammo_cells;
 		// entity full = VR_Reload_MakeRound(WID_LIGHTNING, AID_CELLS, 36, p.offloadportpos, VRGetEntHandRot(p, h));
-		full = qc::VR_Reload_MakeRound (11.0f,
+		full = qc::VR_Reload_MakeRound (WID_LIGHTNING,
 		                                qk::AID_CELLS,
 		                                36.0f,
 		                                E (p)->offloadportpos,
@@ -1139,7 +1140,7 @@ void AD_WidowTubeTestRun ()
 	// self = p;
 	G->self = Ent (p);
 	// float h = cVR_OffHand;
-	h = 0.0f;
+	h = qk::cVR_OffHand;
 	// VR_Test_BeginFlags("adwidow", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::adwidow, qk::VR_TEST_LOUD);
 	// AD_WidowCheck("its shell port is found", p.offloadportpos != '0 0 0' && p.weaponmodel2 == "progs/v_shot3.mdl#vr",
@@ -1348,13 +1349,13 @@ void AD_UpgradesTest (float request, Ent p)
 		{
 			const SelfScope selfScope (p);
 			// VR_WeaponUtil_EntAddWeapon(p, WID_LIGHTNING);
-			qc::VR_WeaponUtil_EntAddWeapon (p, 11.0f);
+			qc::VR_WeaponUtil_EntAddWeapon (p, WID_LIGHTNING);
 			// VRGiveEntWeapon(p, cVR_MainHand, WID_LIGHTNING, 0, WeaponIdToBaseClipSize(WID_LIGHTNING));
-			qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 11.0f, 0.0f, qc::WeaponIdToBaseClipSize (11.0f));
+			qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_LIGHTNING, 0.0f, qc::WeaponIdToBaseClipSize (WID_LIGHTNING));
 			// p.weaponinst.wi_adup = ad_IT_UPGRADE_LG;
 			E (p)->weaponinst.set (&qfields::wi_adup, qk::ad_IT_UPGRADE_LG);
 			// p.weaponmodel = WeaponIdToModel(WID_LIGHTNING, 0); // (AD_SyncWeaponModels: the upgraded one)
-			p.set (&qfields::weaponmodel, qc::WeaponIdToModel (11.0f, 0.0f));
+			p.set (&qfields::weaponmodel, qc::WeaponIdToModel (WID_LIGHTNING, 0.0f));
 			// p.ammo_cells = 100;
 			p.set (&qfields::ammo_cells, 100.0f);
 			// AD_SyncWeaponModels(p);
@@ -1374,13 +1375,13 @@ void AD_UpgradesTest (float request, Ent p)
 		{
 			const SelfScope selfScope2 (p);
 			// VR_WeaponUtil_EntAddWeapon(p, WID_LIGHTNING);
-			qc::VR_WeaponUtil_EntAddWeapon (p, 11.0f);
+			qc::VR_WeaponUtil_EntAddWeapon (p, WID_LIGHTNING);
 			// VRGiveEntWeapon(p, cVR_MainHand, WID_LIGHTNING, 0, WeaponIdToBaseClipSize(WID_LIGHTNING));
-			qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 11.0f, 0.0f, qc::WeaponIdToBaseClipSize (11.0f));
+			qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_LIGHTNING, 0.0f, qc::WeaponIdToBaseClipSize (WID_LIGHTNING));
 			// p.weaponinst.wi_adup = ad_IT_UPGRADE_LG;
 			E (p)->weaponinst.set (&qfields::wi_adup, qk::ad_IT_UPGRADE_LG);
 			// p.weaponmodel = WeaponIdToModel(WID_LIGHTNING, 0); // (AD_SyncWeaponModels: the upgraded one)
-			p.set (&qfields::weaponmodel, qc::WeaponIdToModel (11.0f, 0.0f));
+			p.set (&qfields::weaponmodel, qc::WeaponIdToModel (WID_LIGHTNING, 0.0f));
 			// p.ammo_cells = 100;
 			p.set (&qfields::ammo_cells, 100.0f);
 			// AD_SyncWeaponModels(p);
@@ -1423,7 +1424,7 @@ void AD_UpgradesTest (float request, Ent p)
 		qc::VR_Test_BeginFlags (qstr::adplasmahit, qk::VR_TEST_LOUD);
 		// VR_Test_Check(VRGetEntWeapon(p, cVR_MainHand) == WID_LIGHTNING && (p.weaponinst.wi_adup & ad_IT_UPGRADE_LG) &&
 		t3 = E (p)->weapon + (E (p)->weapon2 * 0.0f);
-		t2_77533 = t3 == 11.0f;
+		t2_77533 = t3 == WID_LIGHTNING;
 		if (QI (t2_77533))
 		{
 			t3 = (float)((int)E (E (p)->weaponinst)->wi_adup & (int)qk::ad_IT_UPGRADE_LG);
@@ -1592,13 +1593,13 @@ void AD_UpgradesTest (float request, Ent p)
 		{
 			const SelfScope selfScope3 (p);
 			// VR_WeaponUtil_EntAddWeapon(p, WID_SUPER_SHOTGUN);
-			qc::VR_WeaponUtil_EntAddWeapon (p, 5.0f);
+			qc::VR_WeaponUtil_EntAddWeapon (p, WID_SUPER_SHOTGUN);
 			// VRGiveEntWeapon(p, cVR_OffHand, WID_SUPER_SHOTGUN, 0, 0);
-			qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 5.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon (p, qk::cVR_OffHand, WID_SUPER_SHOTGUN, 0.0f, 0.0f);
 			// p.weaponinst2.wi_adup = ad_IT_UPGRADE_SSG;
 			E (p)->weaponinst2.set (&qfields::wi_adup, qk::ad_IT_UPGRADE_SSG);
 			// p.weaponmodel2 = WeaponIdToModel(WID_SUPER_SHOTGUN, 0);
-			p.set (&qfields::weaponmodel2, qc::WeaponIdToModel (5.0f, 0.0f));
+			p.set (&qfields::weaponmodel2, qc::WeaponIdToModel (WID_SUPER_SHOTGUN, 0.0f));
 			// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 			qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 			// p.ammo_shells = 100;
@@ -1606,7 +1607,7 @@ void AD_UpgradesTest (float request, Ent p)
 			// AD_SyncWeaponModels(p);
 			qc::AD_SyncWeaponModels (p);
 			// VR_Scene_HoldGiven(p, cVR_OffHand); // (held, the mock's grip unpressed: else let go its first frame, grip mode 0)
-			qc::VR_Scene_HoldGiven (p, 0.0f);
+			qc::VR_Scene_HoldGiven (p, qk::cVR_OffHand);
 			// self = os2;
 		}
 		// entity t2 = spawn();
@@ -1632,13 +1633,13 @@ void AD_UpgradesTest (float request, Ent p)
 		{
 			const SelfScope selfScope4 (p);
 			// VR_WeaponUtil_EntAddWeapon(p, WID_LIGHTNING);
-			qc::VR_WeaponUtil_EntAddWeapon (p, 11.0f);
+			qc::VR_WeaponUtil_EntAddWeapon (p, WID_LIGHTNING);
 			// VRGiveEntWeapon(p, cVR_OffHand, WID_LIGHTNING, 0, WeaponIdToBaseClipSize(WID_LIGHTNING));
-			qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 11.0f, 0.0f, qc::WeaponIdToBaseClipSize (11.0f));
+			qc::VRGiveEntWeapon (p, qk::cVR_OffHand, WID_LIGHTNING, 0.0f, qc::WeaponIdToBaseClipSize (WID_LIGHTNING));
 			// p.weaponinst2.wi_adup = ad_IT_UPGRADE_LG;
 			E (p)->weaponinst2.set (&qfields::wi_adup, qk::ad_IT_UPGRADE_LG);
 			// p.weaponmodel2 = WeaponIdToModel(WID_LIGHTNING, 0); // (AD_SyncWeaponModels: the upgraded one)
-			p.set (&qfields::weaponmodel2, qc::WeaponIdToModel (11.0f, 0.0f));
+			p.set (&qfields::weaponmodel2, qc::WeaponIdToModel (WID_LIGHTNING, 0.0f));
 			// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 			qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 			// p.ammo_cells = 100;
@@ -1646,7 +1647,7 @@ void AD_UpgradesTest (float request, Ent p)
 			// AD_SyncWeaponModels(p);
 			qc::AD_SyncWeaponModels (p);
 			// VR_Scene_HoldGiven(p, cVR_OffHand); // (held, the mock's grip unpressed: else let go its first frame, grip mode 0)
-			qc::VR_Scene_HoldGiven (p, 0.0f);
+			qc::VR_Scene_HoldGiven (p, qk::cVR_OffHand);
 			// self = os;
 		}
 		// entity t = spawn();

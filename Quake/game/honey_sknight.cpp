@@ -416,7 +416,7 @@ void sknight_setup_spears (Ent sknight)
 		// spear.cnt = i;
 		Ent (spear).set (&qfields::cnt, i);
 		// spear.solid = SOLID_NOT;
-		Ent (spear).set (&qfields::solid, 0.0f);
+		Ent (spear).set (&qfields::solid, qk::SOLID_NOT);
 		// spear.movetype = MOVETYPE_NOCLIP;
 		Ent (spear).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		// spear.owner = sknight;

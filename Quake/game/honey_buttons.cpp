@@ -48,7 +48,7 @@ void button_disable (Ent but)
 	// but.velocity = '0 0 0';
 	but.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// but.takedamage = DAMAGE_NO;
-	but.set (&qfields::takedamage, 0.0f);
+	but.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// setorigin(but, but.pos2);
 	bi::setorigin (but, E (but)->pos2);
 	// };

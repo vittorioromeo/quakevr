@@ -414,7 +414,7 @@ void cu_fish_die (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_die);
 	// self.solid = cu_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if (self.health < -30)
 	if (self->health < -30.0f)
 	{

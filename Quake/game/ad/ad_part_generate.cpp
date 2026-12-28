@@ -80,7 +80,7 @@ float ad_emit_checksource (Ent self)
 	if (self->ad_entno_unique != E (self->ad_pemit_source)->ad_entno_unique)
 	{
 		// self.ad_part_style = ad_PARTICLE_STYLE_EMPTY;
-		self.set (&qfields::ad_part_style, 0.0f);
+		self.set (&qfields::ad_part_style, qk::ad_PARTICLE_STYLE_EMPTY);
 	}
 	// if (self.ad_part_style == ad_PARTICLE_STYLE_EMPTY) self.state = ad_STATE_OFF;
 	if (self->ad_part_style == qk::ad_PARTICLE_STYLE_EMPTY)
@@ -304,7 +304,7 @@ void ad_emit_weather_think (Ent self)
 	if (self->origin.z < (self->pos2.z + -4.0f))
 	{
 		// self.movetype = ad_MOVETYPE_NONE;
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// setorigin(self, self.pos2 + '0 0 12');
 		bi::setorigin (self, self->pos2 + glm::vec3 (0.0f, 0.0f, 12.0f));
 		// setmodel(self, self.ad_headmdl);
@@ -1884,7 +1884,7 @@ void ad_particle_dust (Ent self, glm::vec3 ad_dust_center, float ad_dust_qty, fl
 				// ad_part.movetype = ad_MOVETYPE_NOCLIP;
 				G->ad_part.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 				// ad_part.solid = ad_SOLID_NOT;
-				G->ad_part.set (&qfields::solid, 0.0f);
+				G->ad_part.set (&qfields::solid, qk::SOLID_NOT);
 				// ad_particle_style(ad_part, ad_dust_style);
 				qc::ad_particle_style (G->ad_part, ad_dust_style);
 				// setorigin (ad_part, ad_dust_org);

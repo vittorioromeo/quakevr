@@ -109,11 +109,11 @@ void ending_for_coop (Ent self)
 	// self.view_ofs = '0 0 0';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// setorigin(self, self.origin + '0 0 48');
@@ -164,9 +164,9 @@ void xpackEnding (Ent self)
 		return;
 	}
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// spawn_actor(self);
 	qc::spawn_actor (self, self);
 	// move_camera(self);
@@ -217,11 +217,11 @@ void move_camera (Ent self, Ent)
 	// self.view_ofs = '0 0 0';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// setorigin(self, cameraPoint.origin);

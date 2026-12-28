@@ -254,7 +254,7 @@ void rubble_generator (Ent self)
 		self.set (&qfields::delay, 5.0f);
 	}
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.use = rogue_rubble_use;
 	self.set (&qfields::use, game::Fn (fnum::rogue_rubble_use));
 	// if(self.spawnflags & 2)

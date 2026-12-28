@@ -11,6 +11,7 @@
 #include "gview/vr_throwdmg_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -355,7 +356,7 @@ void VR_TD_Frame ()
 		// vr_et_flags = VR_TD_Dagger(vr_td_case) ? VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) : 0;
 		G->vr_et_flags = qc::VR_TD_Dagger (G->vr_td_case) != 0.0f ? qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER) : 0.0f;
 		// vr_et_w = VR_ET_ThrowSword(WID_SWORD, at - go * VR_TD_FROM, go, line, TRUE);
-		G->vr_et_w = qc::VR_ET_ThrowSword (game::self (), 13.0f, at - (go * qk::VR_TD_FROM), go, line, 1.0f);
+		G->vr_et_w = qc::VR_ET_ThrowSword (game::self (), WID_SWORD, at - (go * qk::VR_TD_FROM), go, line, 1.0f);
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vr_et_w.velocity = go * (vr_td_speed * VRMetersToUnits());

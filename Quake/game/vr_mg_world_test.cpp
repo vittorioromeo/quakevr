@@ -285,7 +285,7 @@ void MG_TestFrame ()
 		// float oldsolid = barrel.solid;
 		oldsolid = E (barrel)->solid;
 		// barrel.solid = SOLID_NOT;
-		Ent (barrel).set (&qfields::solid, 0.0f);
+		Ent (barrel).set (&qfields::solid, qk::SOLID_NOT);
 		// entity hazard = spawn();
 		hazard = bi::spawn ().ofs ();
 		// self = hazard;

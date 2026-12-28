@@ -1028,7 +1028,7 @@ float VR_AM_Takes (Ent g_, float wid)
 	}
 	ranged = QF (ternary);
 	// return c == VR_AG_CLASS_MELEE || ranged || g.vr_ag_born_ranged;
-	return ((c == 1.0f) || ranged) || E (g_)->vr_ag_born_ranged;
+	return ((c == VR_AG_CLASS_MELEE) || ranged) || E (g_)->vr_ag_born_ranged;
 }
 
 // vr_armedmon.qc:526

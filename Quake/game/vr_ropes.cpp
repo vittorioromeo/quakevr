@@ -44,9 +44,9 @@ void VR_Rope_Setup (Ent self, float chain)
 		self.set (&qfields::rope_pinned, 1.0f);
 	}
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.takedamage = DAMAGE_YES;
@@ -125,7 +125,7 @@ void vr_pole_solid (Ent self)
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.takedamage = DAMAGE_YES; // (not DAMAGE_AIM: nothing aims at it)
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.modelindex = 0;

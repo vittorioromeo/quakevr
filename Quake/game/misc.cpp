@@ -632,7 +632,7 @@ void barrel_explode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::barrel_explode);
 	// self.takedamage = DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.classname = "explo_box";
 	game::self ().set (&qfields::classname, qstr::explo_box);
 	// VR_Carry_Forget(self); // (blown up in a hand)
@@ -712,7 +712,7 @@ void misc_explobox (Ent self)
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// precache_model("maps/b_explob.bsp");
 	bi::precache_model (qstr::maps_b_explob_bsp);
 	// setmodel(self, "maps/b_explob.bsp");
@@ -762,7 +762,7 @@ void misc_explobox2 (Ent self)
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// precache_model2("maps/b_exbox2.bsp");
 	bi::precache_model2 (qstr::maps_b_exbox2_bsp);
 	// setmodel(self, "maps/b_exbox2.bsp");
@@ -1230,7 +1230,7 @@ void make_bubbles (Ent self)
 	// bubble.movetype = MOVETYPE_NOCLIP;
 	Ent (bubble).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// bubble.solid = SOLID_NOT;
-	Ent (bubble).set (&qfields::solid, 0.0f);
+	Ent (bubble).set (&qfields::solid, qk::SOLID_NOT);
 	// bubble.velocity = '0 0 0';
 	Ent (bubble).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// bubble.velocity_z = self.speed;
@@ -1275,7 +1275,7 @@ void bubble_split (Ent self)
 	// bubble.movetype = MOVETYPE_NOCLIP;
 	Ent (bubble).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// bubble.solid = SOLID_NOT;
-	Ent (bubble).set (&qfields::solid, 0.0f);
+	Ent (bubble).set (&qfields::solid, qk::SOLID_NOT);
 	// bubble.velocity = self.velocity;
 	Ent (bubble).set (&qfields::velocity, self->velocity);
 	// bubble.velocity_z = bubble.velocity_z * 0.9;
@@ -1442,9 +1442,9 @@ void viewthing (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::viewthing);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// precache_model("progs/player.mdl");
 	bi::precache_model (qstr::progs_player_mdl);
 	// setmodel(self, "progs/player.mdl");
@@ -1495,9 +1495,9 @@ void func_illusionary (Ent self)
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// makestatic(self);

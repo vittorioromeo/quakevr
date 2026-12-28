@@ -25,6 +25,7 @@
 #include "vr_to.h"
 #include "vr_dmgflags.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -224,70 +225,70 @@ float VR_ADGun_ForClass (float t)
 	// if(t == ad_CT_MONARMYROCKET)       { wid = WID_ADROCKET; }
 	if (t == qk::ad_CT_MONARMYROCKET)
 	{
-		wid = 20.0f;
+		wid = WID_ADROCKET;
 		// return wid;
 		return wid;
 	}
 	// else if(t == ad_CT_MONARMYGRENADE) { wid = WID_ADGRENADE; }
 	if (t == qk::ad_CT_MONARMYGRENADE)
 	{
-		wid = 21.0f;
+		wid = WID_ADGRENADE;
 		// return wid;
 		return wid;
 	}
 	// else if(t == ad_CT_MONARMYPLASMA)  { wid = WID_ADPLASMA; }
 	if (t == qk::ad_CT_MONARMYPLASMA)
 	{
-		wid = 22.0f;
+		wid = WID_ADPLASMA;
 		// return wid;
 		return wid;
 	}
 	// else if(t == ad_CT_MONDEFENDER)    { wid = WID_ADDEFENDER; }
 	if (t == qk::ad_CT_MONDEFENDER)
 	{
-		wid = 23.0f;
+		wid = WID_ADDEFENDER;
 		// return wid;
 		return wid;
 	}
 	// else if(t == ad_CT_MONELIMATOR || t == ad_CT_MONCENTURION) { wid = WID_ADCENTURION; }
 	if ((t == qk::ad_CT_MONELIMATOR) || (t == qk::ad_CT_MONCENTURION))
 	{
-		wid = 25.0f;
+		wid = WID_ADCENTURION;
 		// return wid;
 		return wid;
 	}
 	// else if(t == ad_CT_MONPYRO)        { wid = WID_ADPYRO; }
 	if (t == qk::ad_CT_MONPYRO)
 	{
-		wid = 26.0f;
+		wid = WID_ADPYRO;
 		// return wid;
 		return wid;
 	}
 	// else if(t == ad_CT_MONFUMIGATOR)   { wid = WID_ADFUMIGATOR; }
 	if (t == qk::ad_CT_MONFUMIGATOR)
 	{
-		wid = 27.0f;
+		wid = WID_ADFUMIGATOR;
 		// return wid;
 		return wid;
 	}
 	// else if(t == ad_CT_MONDCROSS)      { wid = WID_ADCROSSBOW; }   // (the crossbow knight: AD's w_dcrossbow.mdl)
 	if (t == qk::ad_CT_MONDCROSS)
 	{
-		wid = 28.0f;
+		wid = WID_ADCROSSBOW;
 		// return wid;
 		return wid;
 	}
 	// else if(t == ad_CT_MONARMY)        { wid = WID_GRUNTGUN; }  // (AD's plain soldier: the grunt's own kind of gun)
 	if (t == qk::ad_CT_MONARMY)
 	{
-		wid = 15.0f;
+		wid = WID_GRUNTGUN;
 		// return wid;
 		return wid;
 	}
 	// else if(t == ad_CT_MONENFORCER)    { wid = WID_ENFRIFLE; }  // (AD's plain enforcer: the enforcer's laser rifle)
 	if (t == qk::ad_CT_MONENFORCER)
 	{
-		wid = 16.0f;
+		wid = WID_ENFRIFLE;
 	}
 	// return wid;
 	return wid;
@@ -413,13 +414,13 @@ Str VR_ADGun_LegacyModel (float xWid, Str xModel)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_LegacyModel);
 	// if(xWid != WID_ADELIMINATOR || xModel == "")
-	if ((xWid != 24.0f) || QCPP_SEQ (xModel, qstr::empty))
+	if ((xWid != WID_ADELIMINATOR) || QCPP_SEQ (xModel, qstr::empty))
 	{
 		// return xModel;
 		return xModel;
 	}
 	// return VR_ADGun_Model(WID_ADCENTURION);
-	return qc::VR_ADGun_Model (25.0f);
+	return qc::VR_ADGun_Model (WID_ADCENTURION);
 }
 
 // vr_ad_enemyguns.qc:149
@@ -428,7 +429,7 @@ float VR_ADGun_LegacyId (float xWid)
 	const FnFrame frame (fnum::VR_ADGun_LegacyId);
 	float ternary;
 	// return xWid == WID_ADELIMINATOR ? WID_ADCENTURION : xWid;
-	if (xWid == 24.0f)
+	if (xWid == WID_ADELIMINATOR)
 	{
 		ternary = 25.0f;
 		return ternary;
@@ -499,8 +500,8 @@ float VR_ADGun_LegacyWorld ()
 		if (QCPP_SEQ (E (e)->classname, qstr::player))
 		{
 			// float before = (e.weapon == WID_ADELIMINATOR) + (e.weapon2 == WID_ADELIMINATOR);
-			t1 = E (e)->weapon2 == 24.0f;
-			before = (E (e)->weapon == 24.0f) + t1;
+			t1 = E (e)->weapon2 == WID_ADELIMINATOR;
+			before = (E (e)->weapon == WID_ADELIMINATOR) + t1;
 			// VR_ADGun_LegacyIds(e);
 			qc::VR_ADGun_LegacyIds (Ent (e));
 			// n += before;
@@ -518,7 +519,7 @@ float VR_ADGun_LegacyWorld ()
 			if (QF (t0) && t1)
 			{
 				// e.weapon = WID_ADCENTURION;
-				Ent (e).set (&qfields::weapon, 25.0f);
+				Ent (e).set (&qfields::weapon, WID_ADCENTURION);
 				// if(e.model != "")
 				if (QI (QCPP_SNE (E (e)->model, qstr::empty)))
 				{
@@ -526,7 +527,7 @@ float VR_ADGun_LegacyWorld ()
 					mn = E (e)->mins;
 					mx = E (e)->maxs;
 					// VR_ADGun_Ensure(WID_ADCENTURION);
-					qc::VR_ADGun_Ensure (25.0f);
+					qc::VR_ADGun_Ensure (WID_ADCENTURION);
 					// setmodel(e, VR_ADGun_Model(WID_ADCENTURION));
 					bi::setmodel (Ent (e), Str (QI (qc::VR_ADGun_Model (25.0f).bits ())));
 					// setsize(e, mn, mx);
@@ -593,7 +594,7 @@ void VR_ADGun_Drop (Ent self)
 	// VR_DropEnemyGun(wid);
 	qc::VR_DropEnemyGun (self, wid);
 	// if(wid == WID_ADCROSSBOW)
-	if (wid == 28.0f)
+	if (wid == WID_ADCROSSBOW)
 	{
 		// self.ad_gib1mdl = ad_string_null; // (its crossbow fell as ours: AD's gibs throw no second one)
 		self.set (&qfields::ad_gib1mdl, G->ad_string_null);
@@ -622,7 +623,7 @@ float VR_FuelTank_Fuelled (float xWid)
 {
 	const FnFrame frame (fnum::VR_FuelTank_Fuelled);
 	// float(float xWid) VR_FuelTank_Fuelled = { return xWid == WID_ADPYRO || xWid == WID_ADFUMIGATOR; };
-	return (xWid == 26.0f) || (xWid == 27.0f);
+	return (xWid == WID_ADPYRO) || (xWid == WID_ADFUMIGATOR);
 }
 
 // vr_ad_enemyguns.qc:283
@@ -844,8 +845,8 @@ void VR_FuelTank_Attach (Ent xGun, Ent xFrom)
 	Ent (t).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// setmodel(t, xGun.weapon == WID_ADPYRO ? "progs/vr_fueltank.mdl#6" : "progs/vr_fueltank.mdl#7");
 	bi::setmodel (Ent (t),
-	              Str (E (xGun)->weapon == 26.0f ? qstr::progs_vr_fueltank_mdl_6.id ()
-	                                             : qstr::progs_vr_fueltank_mdl_7.id ()));
+	              Str (E (xGun)->weapon == WID_ADPYRO ? qstr::progs_vr_fueltank_mdl_6.id ()
+	                                                  : qstr::progs_vr_fueltank_mdl_7.id ()));
 	// setsize(t, modelbounds(t, 0), modelbounds(t, 1));
 	v0 = bi::modelbounds (Ent (t), 0.0f);
 	bi::setsize (Ent (t), v0, bi::modelbounds (Ent (t), 1.0f));
@@ -1021,7 +1022,7 @@ void VR_HoseCut_Cut (Ent g_, Ent t, glm::vec3 xAt, Ent xBy)
 	// float fuel = g.weaponinst ? g.weaponinst.wi_clip : 0;
 	fuel = E (g_)->weaponinst ? E (E (g_)->weaponinst)->wi_clip : 0.0f;
 	// float poison = g.weapon == WID_ADFUMIGATOR;
-	poison = E (g_)->weapon == 27.0f;
+	poison = E (g_)->weapon == WID_ADFUMIGATOR;
 	// t.vr_fueltank_fuel = full > 0 ? clamp(fuel / full, 0, 1) : 0;
 	if (full > 0.0f)
 	{
@@ -1206,7 +1207,7 @@ void VR_HoseCut_Melee (Ent self, float, Ent b)
 	// (thing == VR_MTHING_AXE && b.mh_wid != WID_AXE && b.mh_wid != WID_SUPERAXE))
 	if (E (b)->mh_free || (E (b)->mh_n <= 0.0f) || (G->vr_rib_n <= 0.0f) ||
 	    ((thing != qk::VR_MTHING_SWORD) && (thing != qk::VR_MTHING_AXE) && (thing != qk::VR_MTHING_SAW)) ||
-	    ((thing == qk::VR_MTHING_AXE) && (E (b)->mh_wid != 2.0f) && (E (b)->mh_wid != 18.0f)))
+	    ((thing == qk::VR_MTHING_AXE) && (E (b)->mh_wid != WID_AXE) && (E (b)->mh_wid != 18.0f)))
 	{
 		// return; // (not a blade: a fist, a club, a gun, the crowbar, Mjolnir, the hammer, the mace; one held off its handle)
 		return;
@@ -1334,7 +1335,7 @@ void VR_ADGun_LimbCut (Ent e, float xTakes)
 		G->vr_adgun_freddie_drops = G->vr_adgun_freddie_drops + 1.0f;
 	}
 	// WeaponIdToBaseClipSize(WID_SUPER_NAILGUN), at));
-	t91 = qc::WeaponIdToBaseClipSize (7.0f);
+	t91 = qc::WeaponIdToBaseClipSize (WID_SUPER_NAILGUN);
 	bi::dprint (bi::sprintf (qstr::adgun_s_s_gun_arm_off, E (e)->classname.bits (), t91, at));
 	// };
 }
@@ -1397,7 +1398,7 @@ void VR_ADGun_FreddieGibbed (Ent self)
 		G->vr_adgun_freddie_drops = G->vr_adgun_freddie_drops + 1.0f;
 	}
 	// WeaponIdToBaseClipSize(WID_SUPER_NAILGUN), at));
-	t92 = qc::WeaponIdToBaseClipSize (7.0f);
+	t92 = qc::WeaponIdToBaseClipSize (WID_SUPER_NAILGUN);
 	bi::dprint (bi::sprintf (qstr::adgun_s_gibbed_a_super_nailgun, self->classname.bits (), t92, at));
 	// };
 }
@@ -1648,7 +1649,7 @@ void VR_ADGun_FirePlasma (Ent self, float xHand, float xWid)
 	// float kind = ad_CT_MONARMYPLASMA;
 	kind = qk::ad_CT_MONARMYPLASMA;
 	// if(xWid == WID_ADCENTURION || xWid == WID_ADELIMINATOR) { kind = ad_CT_MONCENTURION; }
-	if ((xWid == 25.0f) || (xWid == 24.0f))
+	if ((xWid == WID_ADCENTURION) || (xWid == WID_ADELIMINATOR))
 	{
 		kind = qk::ad_CT_MONCENTURION;
 	}
@@ -1793,7 +1794,7 @@ void VR_ADGun_FireCrossbow (Ent self, float xHand)
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
 	dir = qc::VRGetWeaponFireRotFwd (self, xHand);
 	// float speed = max(100, VR_ADGun_Value(WID_ADCROSSBOW, "speed"));
-	speed = qbi::max_ (100.0f, qc::VR_ADGun_Value (28.0f, qstr::speed));
+	speed = qbi::max_ (100.0f, qc::VR_ADGun_Value (WID_ADCROSSBOW, qstr::speed));
 	// vector org = VRGetMuzzlePos(xHand);
 	org = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) + (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
 	// vector ofs = VR_IMPL_SELECT(xHand, self.offlaunchofs, self.launchofs);
@@ -1841,9 +1842,9 @@ void VR_ADGun_FireCrossbow (Ent self, float xHand)
 	// m.angles = vectoangles(m.velocity);
 	Ent (m).set (&qfields::angles, bi::vectoangles (E (m)->velocity));
 	// m.vr_adgun_wid = WID_ADCROSSBOW;
-	Ent (m).set (&qfields::vr_adgun_wid, 28.0f);
+	Ent (m).set (&qfields::vr_adgun_wid, WID_ADCROSSBOW);
 	// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADCROSSBOW, "damage");
-	Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value (28.0f, qstr::damage));
+	Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value (WID_ADCROSSBOW, qstr::damage));
 	// VR_ShotLaunched(m, xHand);
 	qc::VR_ShotLaunched (self, Ent (m), xHand);
 	// VRGunHaptic(xHand, 0.3, 60, 0.7);
@@ -1867,11 +1868,11 @@ void VR_ADGun_FireDefender (float xHand)
 	// self.punchangle_x = -3;
 	QSETF (G->self, fld::punchangle_x, 628110, -3.0f);
 	// float pellets = max(1, rint(VR_ADGun_Value(WID_ADDEFENDER, "pellets")));
-	pellets = qbi::max_ (1.0f, qbi::rint (qc::VR_ADGun_Value (23.0f, qstr::pellets)));
+	pellets = qbi::max_ (1.0f, qbi::rint (qc::VR_ADGun_Value (WID_ADDEFENDER, qstr::pellets)));
 	// float spread = max(0, VR_ADGun_Value(WID_ADDEFENDER, "spread"));
-	spread = qbi::max_ (0.0f, qc::VR_ADGun_Value (23.0f, qstr::spread));
+	spread = qbi::max_ (0.0f, qc::VR_ADGun_Value (WID_ADDEFENDER, qstr::spread));
 	// vr_pellet_damage = VR_ADGun_Value(WID_ADDEFENDER, "damage");
-	G->vr_pellet_damage = qc::VR_ADGun_Value (23.0f, qstr::damage);
+	G->vr_pellet_damage = qc::VR_ADGun_Value (WID_ADDEFENDER, qstr::damage);
 	// FireBullets(xHand, pellets, VRGetWeaponFireRotFwd(xHand), [spread, spread * 0.55, 0]); // (AD's: 0.18 by 0.1)
 	QSETV (OFS_RETURN, qc::VRGetWeaponFireRotFwd (game::self (), xHand));
 	v0.x = spread;
@@ -1988,9 +1989,9 @@ void VR_ADGun_Poison (Ent xVictim, Ent xFrom, Ent xBy, float xDps, float xTime)
 		// p.enemy = xVictim;
 		Ent (p).set (&qfields::enemy, xVictim);
 		// p.movetype = MOVETYPE_NONE;
-		Ent (p).set (&qfields::movetype, 0.0f);
+		Ent (p).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// p.solid = SOLID_NOT;
-		Ent (p).set (&qfields::solid, 0.0f);
+		Ent (p).set (&qfields::solid, qk::SOLID_NOT);
 		// p.think = VR_ADGun_PoisonThink;
 		Ent (p).set (&qfields::think, game::Fn (fnum::VR_ADGun_PoisonThink));
 		// p.nextthink = time + 0.5;
@@ -2096,7 +2097,7 @@ void VR_TankField_Loop (Ent f, float xLevel)
 		{
 			ternary_77504 = 0.600000024f;
 		}
-		qc::sound (f, qk::CHAN_BURN, Str (loop), (ternary_77504 * xLevel) / 4.0f, 1.0f);
+		qc::sound (f, qk::CHAN_BURN, Str (loop), (ternary_77504 * xLevel) / 4.0f, qk::ATTN_NORM);
 		// vr_tankfield_loops += (f.vr_tf_level <= 0);
 		G->vr_tankfield_loops = G->vr_tankfield_loops + (E (f)->vr_tf_level <= 0.0f);
 		// else if(f.vr_tf_level > 0)
@@ -2619,7 +2620,7 @@ void VR_TankField_Flames (Ent f, float s, float xLife)
 			// m.movetype = MOVETYPE_NOCLIP;
 			Ent (m).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 			// m.solid = SOLID_NOT;
-			Ent (m).set (&qfields::solid, 0.0f);
+			Ent (m).set (&qfields::solid, qk::SOLID_NOT);
 			// setmodel(m, "progs/flame2.mdl");
 			bi::setmodel (Ent (m), qstr::progs_flame2_mdl);
 			// setsize(m, '0 0 0', '0 0 0');
@@ -2743,9 +2744,9 @@ Ent VR_TankField_Make (glm::vec3 at, float poison, float s, float xFuel, Ent xBy
 	// f.classname = "vr_tankfield";
 	Ent (f).set (&qfields::classname, qstr::vr_tankfield);
 	// f.movetype = MOVETYPE_NONE;
-	Ent (f).set (&qfields::movetype, 0.0f);
+	Ent (f).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// f.solid = SOLID_NOT;
-	Ent (f).set (&qfields::solid, 0.0f);
+	Ent (f).set (&qfields::solid, qk::SOLID_NOT);
 	// traceline(at, at - '0 0 1024', TRUE, world);
 	bi::traceline (at, at - glm::vec3 (0.0f, 0.0f, 1024.0f), 1.0f, G->world);
 	// setorigin(f, trace_endpos + '0 0 1'); // (on the ground under it: a tank thrown up by another's blast too)
@@ -2951,11 +2952,11 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 	// VR_FuelTank_Hush(t);
 	qc::VR_FuelTank_Hush (t);
 	// t.takedamage = DAMAGE_NO;
-	t.set (&qfields::takedamage, 0.0f);
+	t.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// t.th_die = SUB_Null;
 	t.set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 	// t.solid = SOLID_NOT;
-	t.set (&qfields::solid, 0.0f);
+	t.set (&qfields::solid, qk::SOLID_NOT);
 	// t.vr_fuellink = world;
 	t.set (&qfields::vr_fuellink, G->world);
 	// setmodel(t, "");
@@ -3505,7 +3506,7 @@ void VR_ADGun_FireFlame (Ent self, float xHand, float xWid)
 	int f;
 	glm::vec3 dir, org, v3;
 	// float poison = (xWid == WID_ADFUMIGATOR);
-	poison = xWid == 27.0f;
+	poison = xWid == WID_ADFUMIGATOR;
 	// if(!VR_ADGun_GetStream(xHand))
 	if (!QI (qc::VR_ADGun_GetStream (self, xHand)))
 	{
@@ -3613,7 +3614,7 @@ void VR_ADGun_MonsterStreamEnd (Ent m, float xWid, float xGone)
 	// vr_ag_stream_ends_gone += (xGone != 0);
 	G->vr_ag_stream_ends_gone = G->vr_ag_stream_ends_gone + (xGone != 0.0f);
 	// sound(m, CHAN_WEAPON, xWid == WID_ADFUMIGATOR ? "enforcer/fum_poisonoff.wav" : "enforcer/pyro_flameoff.wav", 1, ATTN_NORM);
-	if (xWid == 27.0f)
+	if (xWid == WID_ADFUMIGATOR)
 	{
 		ternary = qstr::enforcer_fum_poisonoff_wav.id ();
 	}
@@ -3642,15 +3643,15 @@ void VR_ADGun_Frame (Ent self, float xHand)
 	// float wid = VRGetWeapon(xHand);
 	wid = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
 	// float gap = max(0.05, VR_ADGun_Value(WID_ADPYRO, "rate")) * 2 + 0.05;
-	gap = (qbi::max_ (0.0500000007f, qc::VR_ADGun_Value (26.0f, qstr::rate)) * 2.0f) + 0.0500000007f;
+	gap = (qbi::max_ (0.0500000007f, qc::VR_ADGun_Value (WID_ADPYRO, qstr::rate)) * 2.0f) + 0.0500000007f;
 	// if(wid == WID_ADPYRO || wid == WID_ADFUMIGATOR)
-	if ((wid == 26.0f) || (wid == 27.0f))
+	if ((wid == WID_ADPYRO) || (wid == WID_ADFUMIGATOR))
 	{
 		// gap = max(0.05, VR_ADGun_Value(wid, "rate")) * 2 + 0.05;
 		gap = (qbi::max_ (0.0500000007f, qc::VR_ADGun_Value (wid, qstr::rate)) * 2.0f) + 0.0500000007f;
 	}
 	// if(time - last < gap && (wid == WID_ADPYRO || wid == WID_ADFUMIGATOR))
-	if ((G->time - last) < gap && ((wid == 26.0f) || (wid == 27.0f)))
+	if ((G->time - last) < gap && ((wid == WID_ADPYRO) || (wid == WID_ADFUMIGATOR)))
 	{
 		// return;
 		return;
@@ -3689,20 +3690,20 @@ float VR_ADGun_Attack (float xHand, float xWeapon, float, int xOutAttackFinished
 	// self.show_hostile = time + 1; // wake monsters up
 	game::self ().set (&qfields::show_hostile, G->time + 1.0f);
 	// float heardAs = WID_ROCKET_LAUNCHER;
-	heardAs = 10.0f;
+	heardAs = WID_ROCKET_LAUNCHER;
 	// if(xWeapon == WID_ADDEFENDER)       { heardAs = WID_SUPER_SHOTGUN; }
 	switch (qcpp_case (xWeapon))
 	{
 		case 23:
-			heardAs = 5.0f;
+			heardAs = WID_SUPER_SHOTGUN;
 			// else if(xWeapon == WID_ADGRENADE)   { heardAs = WID_GRENADE_LAUNCHER; }
 			break;
 		case 21:
-			heardAs = 8.0f;
+			heardAs = WID_GRENADE_LAUNCHER;
 			// else if(xWeapon == WID_ADCROSSBOW)  { heardAs = WID_NAILGUN; } // (a crossbow: as quiet as the nailgun)
 			break;
 		case 28:
-			heardAs = 6.0f;
+			heardAs = WID_NAILGUN;
 			break;
 	}
 	// VR_Stealth_Shot(self, heardAs); // QVR: heard (vr_stealth.qc)
@@ -3711,7 +3712,7 @@ float VR_ADGun_Attack (float xHand, float xWeapon, float, int xOutAttackFinished
 	t0 = qc::VRGetWeaponClip (game::self (), xHand) - 1.0f;
 	qc::VRSetWeaponClip (game::self (), xHand, t0);
 	// float stream = (xWeapon == WID_ADPYRO || xWeapon == WID_ADFUMIGATOR);
-	stream = (xWeapon == 26.0f) || (xWeapon == 27.0f);
+	stream = (xWeapon == WID_ADPYRO) || (xWeapon == WID_ADFUMIGATOR);
 	// if(!stream)
 	if (!QI (stream))
 	{
@@ -3815,7 +3816,7 @@ Ent VR_ADWeapons_Make (Ent p, float choice, float xDist)
 		return Ent (ternary);
 	}
 	// float wid = WID_ADROCKET + choice - 312;
-	wid = (20.0f + choice) - 312.0f;
+	wid = (WID_ADROCKET + choice) - 312.0f;
 	// for(entity t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
 	t = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	for (;;)
@@ -3915,7 +3916,7 @@ float VR_ADWeapons_Fire (Ent p, Str xWhat)
 	// float spent = 0;
 	spent = 0.0f;
 	// if(wid == WID_AXE)
-	if (wid == 2.0f)
+	if (wid == WID_AXE)
 	{
 		// float scale = AD_AxeScale(cVR_MainHand);
 		scale = qc::AD_AxeScale (qk::cVR_MainHand);
@@ -3948,7 +3949,7 @@ float VR_ADWeapons_Fire (Ent p, Str xWhat)
 	// float want = 1;
 	want = 1.0f;
 	// if(wid == WID_SUPER_SHOTGUN) { want = (code & 2) ? 3 : 2; } // (the Widowmaker: a third shell from the reserve)
-	if (wid == 5.0f)
+	if (wid == WID_SUPER_SHOTGUN)
 	{
 		want = (float)((int)code & (int)2.0f) != 0.0f ? 3.0f : 2.0f;
 	}

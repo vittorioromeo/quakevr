@@ -272,7 +272,7 @@ void cu_ItemTouched ()
 		// self.alpha = 0.2;
 		self.set (&qfields::alpha, 0.200000003f);
 		// self.solid = cu_SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.think = cu_ItemPrespawn;
 		self.set (&qfields::think, game::Fn (fnum::cu_ItemPrespawn));
 		// self.cu_attack_finished = time + self.wait;
@@ -289,7 +289,7 @@ void cu_ItemTouched ()
 			// self.model = cu_string_null;
 			self.set (&qfields::model, G->cu_string_null);
 			// self.solid = cu_SOLID_NOT;
-			self.set (&qfields::solid, 0.0f);
+			self.set (&qfields::solid, qk::SOLID_NOT);
 			// if (self.use != cu_SUB_regen)
 			if (self->use != game::Fn (fnum::cu_SUB_regen))
 			{
@@ -402,7 +402,7 @@ void cu_ItemPlace (Ent self)
 	if (qc::cu_SUB_VerifyTriggerable (self) != 0.0f)
 	{
 		// self.solid = cu_SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.model = cu_string_null;
 		self.set (&qfields::model, G->cu_string_null);
 		// self.use = cu_ItemSpawn;
@@ -426,7 +426,7 @@ void cu_ItemPlace (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::cu_ITEM_SUSPENDED) != 0.0f)
 	{
 		// self.movetype = cu_MOVETYPE_NONE;
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// else
 		// cu_ItemDrop();
 	}

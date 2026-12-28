@@ -14,6 +14,8 @@
 #include "gview/vr_armedrepl_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 #ifdef QVR_TESTS
 
@@ -364,7 +366,7 @@ void VR_AGRT_Roll (float kind, float n, float base)
 			G->vr_agrt_gundagger = G->vr_agrt_gundagger + 1.0f;
 		}
 		// if(vr_agr_code == WID_SUPER_SHOTGUN || vr_agr_code2 == WID_SUPER_SHOTGUN) { vr_agrt_ssg = vr_agrt_ssg + 1; }
-		if ((G->vr_agr_code == 5.0f) || (G->vr_agr_code2 == 5.0f))
+		if ((G->vr_agr_code == WID_SUPER_SHOTGUN) || (G->vr_agr_code2 == WID_SUPER_SHOTGUN))
 		{
 			G->vr_agrt_ssg = G->vr_agrt_ssg + 1.0f;
 		}
@@ -572,13 +574,13 @@ void VR_AGRT_Stats ()
 		// vr_agrt_home = vr_agt_player.origin;
 		G->vr_agrt_home = E (G->vr_agt_player)->origin;
 		// VR_AGRT_Own(WID_SUPER_SHOTGUN, FALSE);
-		qc::VR_AGRT_Own (5.0f, 0.0f);
+		qc::VR_AGRT_Own (WID_SUPER_SHOTGUN, 0.0f);
 		// VR_AGRT_Own(WID_NAILGUN, FALSE);
-		qc::VR_AGRT_Own (6.0f, 0.0f);
+		qc::VR_AGRT_Own (WID_NAILGUN, 0.0f);
 		// VR_AGRT_Own(WID_SUPER_NAILGUN, FALSE);
-		qc::VR_AGRT_Own (7.0f, 0.0f);
+		qc::VR_AGRT_Own (WID_SUPER_NAILGUN, 0.0f);
 		// VR_AGRT_Own(WID_ROCKET_LAUNCHER, FALSE);
-		qc::VR_AGRT_Own (10.0f, 0.0f);
+		qc::VR_AGRT_Own (WID_ROCKET_LAUNCHER, 0.0f);
 		// VR_AGRT_Set(0, 0, 0, 0, 0);
 		qc::VR_AGRT_Set (0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 		// VR_AGRT_Roll(0, n, 0);
@@ -660,7 +662,7 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Set(0, 0.5, 0, 0, 0);
 		qc::VR_AGRT_Set (0.0f, 0.5f, 0.0f, 0.0f, 0.0f);
 		// VR_AGRT_Own(WID_SUPER_SHOTGUN, TRUE);
-		qc::VR_AGRT_Own (5.0f, 1.0f);
+		qc::VR_AGRT_Own (WID_SUPER_SHOTGUN, 1.0f);
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll (0.0f, n, 0.0f);
 		// VR_AGRT_Share("uncommon 0.5, the super shotgun owned", vr_agrt_t2, 0.43, 0.57);
@@ -676,7 +678,7 @@ void VR_AGRT_Stats ()
 		// VR_AGRT_Set(0, 0, 0.5, 0, 0);
 		qc::VR_AGRT_Set (0.0f, 0.0f, 0.5f, 0.0f, 0.0f);
 		// VR_AGRT_Own(WID_ROCKET_LAUNCHER, TRUE);
-		qc::VR_AGRT_Own (10.0f, 1.0f);
+		qc::VR_AGRT_Own (WID_ROCKET_LAUNCHER, 1.0f);
 		// VR_AGRT_Roll(0, n, 0);
 		qc::VR_AGRT_Roll (0.0f, n, 0.0f);
 		// VR_AGRT_Share(sprintf("rare 0.5 on %s (map index %g, from 4)", mapname, VR_AGR_MapIndex()), vr_agrt_t3, 0, 0);
@@ -806,7 +808,7 @@ void VR_AGRT_Stats ()
 			// float dg = wb && wb.weapon == WID_SWORD && VR_ADMelee_Kind(wb.weaponflags) == VR_SWORDKIND_DAGGER;
 			if (wb)
 			{
-				t0 = E (wb)->weapon == 13.0f;
+				t0 = E (wb)->weapon == WID_SWORD;
 			}
 			t0 = QF (wb) && t0;
 			if (QI (t0))
@@ -818,7 +820,7 @@ void VR_AGRT_Stats ()
 			// float ax = wb && wb.weapon == WID_AXE;
 			if (wb)
 			{
-				t0 = E (wb)->weapon == 2.0f;
+				t0 = E (wb)->weapon == WID_AXE;
 			}
 			ax = QF (wb) && t0;
 			// nax = nax + ax;
@@ -1063,7 +1065,7 @@ void VR_AGRT_CountDrops (float c)
 			t0 = QI (E (e)->weapon == 15.0f);
 			if (!t0)
 			{
-				t1 = E (e)->weapon == 16.0f;
+				t1 = E (e)->weapon == WID_ENFRIFLE;
 			}
 			if (QF (t0) || t1)
 			{
@@ -1503,7 +1505,7 @@ float VR_AGRT_OnAxe ()
 	t0 = E (G->vr_agrt_g)->vr_ag_prop.ofs ();
 	if (t0)
 	{
-		t1 = qc::VR_AG_Class (E (G->vr_agrt_g)->vr_ag_wid) == 1.0f;
+		t1 = qc::VR_AG_Class (E (G->vr_agrt_g)->vr_ag_wid) == VR_AG_CLASS_MELEE;
 	}
 	return QF (t0) && t1;
 }
@@ -1563,7 +1565,7 @@ void VR_AGRT_GunAxe ()
 		{
 			t2 = E (E (g_)->vr_ag_prop)->vr_ag_native;
 		}
-		t0 = t0 && t2 && (E (E (g_)->vr_ag_prop2)->weapon == 2.0f);
+		t0 = t0 && t2 && (E (E (g_)->vr_ag_prop2)->weapon == WID_AXE);
 		if (QI (t0))
 		{
 			t2 = E (E (g_)->vr_ag_prop2)->vr_ag_left;
@@ -1644,7 +1646,7 @@ void VR_AGRT_GunAxe ()
 			// g = vr_agrt_g;
 			g_ = G->vr_agrt_g.ofs ();
 			// if(g.vr_ag_prop.weapon == WID_SHOTGUN || g.vr_ag_prop.weapon == WID_NAILPISTOL)
-			if ((E (E (g_)->vr_ag_prop)->weapon == 4.0f) || (E (E (g_)->vr_ag_prop)->weapon == 29.0f))
+			if ((E (E (g_)->vr_ag_prop)->weapon == WID_SHOTGUN) || (E (E (g_)->vr_ag_prop)->weapon == WID_NAILPISTOL))
 			{
 				// g.vr_ag_prop.weaponinst.wi_clip = 0;
 				Ent (E (E (g_)->vr_ag_prop)->weaponinst).set (&qfields::wi_clip, 0.0f);
@@ -1703,7 +1705,9 @@ void VR_AGRT_GunAxe ()
 		if ((E (g_)->vr_ag_pickups > G->vr_agrt_shots0) || timedOut)
 		{
 			// entity gunP = VR_AG_Class(g.vr_ag_wid) == VR_AG_CLASS_MELEE ? g.vr_ag_prop2 : g.vr_ag_prop;
-			gunP = qc::VR_AG_Class (E (g_)->vr_ag_wid) == 1.0f ? E (g_)->vr_ag_prop2.ofs () : E (g_)->vr_ag_prop.ofs ();
+			gunP = qc::VR_AG_Class (E (g_)->vr_ag_wid) == VR_AG_CLASS_MELEE
+			           ? E (g_)->vr_ag_prop2.ofs ()
+			           : E (g_)->vr_ag_prop.ofs ();
 			// float gunR = g.vr_ag_prop2 && gunP.weapon == WID_SHOTGUN && !gunP.vr_ag_left; // (the gun in its right hand)
 			t0 = E (g_)->vr_ag_prop2.bits ();
 			if (QI (t0))
@@ -1801,7 +1805,7 @@ void VR_AGRT_GunAxe ()
 			// entity d = g.vr_ag_prop;
 			d = E (g_)->vr_ag_prop.ofs ();
 			// float dagger = d.weapon == WID_SWORD && VR_ADMelee_Kind(d.weaponflags) == VR_SWORDKIND_DAGGER;
-			dagger = (E (d)->weapon == 13.0f) && (qc::VR_ADMelee_Kind (E (d)->weaponflags) == qk::VR_SWORDKIND_DAGGER);
+			dagger = (E (d)->weapon == WID_SWORD) && (qc::VR_ADMelee_Kind (E (d)->weaponflags) == qk::VR_SWORDKIND_DAGGER);
 			// d.netname, g.vr_ag_strikes - vr_agrt_shots0, vr_ag_player_dmg - max(0, vr_agrt_dmg0), g.vr_agr_switches),
 			t0 = E (g_)->vr_ag_strikes - G->vr_agrt_shots0;
 			// dagger && !timedOut);

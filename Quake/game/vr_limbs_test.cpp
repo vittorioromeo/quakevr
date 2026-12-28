@@ -15,6 +15,7 @@
 #include "game_ent.h"
 #include "console.h"
 #include "../vr/vr_box3d.hpp"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -453,7 +454,7 @@ void VR_Limb_TestLookAtCut (Ent self, float xTest)
 		ang.x = ang.x + 15.0f;
 	}
 	// h.movetype = MOVETYPE_NONE;
-	Ent (h).set (&qfields::movetype, 0.0f);
+	Ent (h).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// h.velocity = '0 0 0';
 	Ent (h).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// h.avelocity = '0 0 0';
@@ -903,7 +904,7 @@ void VR_Limb_Test (float xTest)
 			// float oldWeapon = VRGetEntWeapon(self, cVR_MainHand);
 			oldWeapon = E (G->self)->weapon + (E (G->self)->weapon2 * 0.0f);
 			// VRSetEntWeapon(self, cVR_MainHand, WID_AXE);
-			qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, 2.0f);
+			qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, WID_AXE);
 			// VR_Decap_TestBlow(at, VR_MTHING_AXE, VR_MKIND_SLASH, 0.85, 0, 8);
 			qc::VR_Decap_TestBlow (game::self (), at, qk::VR_MTHING_AXE, qk::VR_MKIND_SLASH, 0.850000024f, 0.0f, 8.0f);
 			// float cutOk = VR_Limb_CorpseBlow(m, cVR_MainHand, at);
@@ -1305,7 +1306,7 @@ void VR_Limb_Test (float xTest)
 			// h.vr_spin = '0 0 0';
 			QSETV3 (h, fld::vr_spin, 240063, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// h.movetype = MOVETYPE_NONE;
-			QSETF (h, fld::movetype, 240065, 0.0f);
+			QSETF (h, fld::movetype, 240065, qk::MOVETYPE_NONE);
 			// h.vr_rigid = 0;
 			QSETF (h, fld::vr_rigid, 240067, 0.0f);
 			// VR_Gore_Print(sprintf("limbtest: 14 %s brought before you at %v (you at %v)\n", h.model, h.origin, self.origin));
@@ -1432,7 +1433,7 @@ void VR_Limb_Test (float xTest)
 					                       glm::vec3 (0.0f, 0.0f, 0.0f))
 					        .ofs ();
 					// t.movetype = MOVETYPE_NONE; // (they hang there to be looked at)
-					QSETF (t, fld::movetype, 240234, 0.0f);
+					QSETF (t, fld::movetype, 240234, qk::MOVETYPE_NONE);
 					// t.vr_rigid = 0;
 					QSETF (t, fld::vr_rigid, 240236, 0.0f);
 					// n++;
@@ -1625,7 +1626,7 @@ void VR_Limb_Test (float xTest)
 			QSETF (m, fld::health, 240438, 60.0f);
 		}
 		// VR_Decap_TestShot(xTest == 6 ? QVR_DECAP_SHOTGUN : QVR_DECAP_LIGHTNING, at);
-		qc::VR_Decap_TestShot (xTest == 6.0f ? qk::QVR_DECAP_SHOTGUN : 6.0f, at_77621);
+		qc::VR_Decap_TestShot (xTest == 6.0f ? qk::QVR_DECAP_SHOTGUN : qk::QVR_DECAP_LIGHTNING, at_77621);
 		// else if(xTest == 5)
 	}
 	else if (xTest == 5.0f)

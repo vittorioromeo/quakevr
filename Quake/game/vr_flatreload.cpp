@@ -12,6 +12,7 @@
 #include "gview/vr_flatreload.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -811,7 +812,7 @@ void VR_FlatReload_Shut (float xHand, Str xWhy)
 	// float w = VRGetEntWeapon(self, xHand);
 	w = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
 	// if(w == WID_SUPER_SHOTGUN && (VRGetEntWeaponFlags(self, xHand) & QVR_WPNFLAG_SSG_OPEN))
-	if (w == 5.0f &&
+	if (w == WID_SUPER_SHOTGUN &&
 	    (float)((int)((self->weaponflags * (xHand != qk::cVR_OffHand)) + (self->weaponflags2 * (xHand == qk::cVR_OffHand))) &
 	            (int)qk::QVR_WPNFLAG_SSG_OPEN))
 	{
@@ -1030,7 +1031,7 @@ float VR_FlatReload_ProcKind (Ent self, float xHand)
 	t5 = self->weapon2 * (xHand == qk::cVR_OffHand);
 	w = (self->weapon * (xHand != qk::cVR_OffHand)) + t5;
 	// return w == WID_SHOTGUN || VR_Reload_UsesMag(w) || (w == WID_SUPER_SHOTGUN && VR_FlatReload_SsgBreaks(self, xHand)) ||
-	t4 = w == 4.0f || qc::VR_Reload_UsesMag (w);
+	t4 = w == WID_SHOTGUN || qc::VR_Reload_UsesMag (w);
 	if (!QI (t4))
 	{
 		t5 = w == 5.0f && qc::VR_FlatReload_SsgBreaks (self, self, xHand);
@@ -1426,7 +1427,7 @@ void VR_FlatReload_ProcOpen ()
 	// float gun = VR_FlatReload_ProcGun();
 	gun = qc::VR_FlatReload_ProcGun (self);
 	// if(gun >= 0 && VRGetEntWeapon(self, gun) == WID_REVOLVER)
-	if ((gun >= 0.0f) && (((self->weapon * (gun != 0.0f)) + (self->weapon2 * (gun == 0.0f))) == 31.0f))
+	if ((gun >= 0.0f) && (((self->weapon * (gun != 0.0f)) + (self->weapon2 * (gun == 0.0f))) == WID_REVOLVER))
 	{
 		// entity rv = VRGetEntWeaponInst(self, gun);
 		rv = qc::VRGetEntWeaponInst (G->self, gun).ofs ();
@@ -1454,7 +1455,7 @@ void VR_FlatReload_ProcOpen ()
 	}
 	// if(gun < 0 || VRGetEntWeapon(self, gun) != WID_SUPER_SHOTGUN || !VR_FlatReload_SsgBreaks(self, gun) ||
 	// (VRGetEntWeaponFlags(self, gun) & QVR_WPNFLAG_SSG_OPEN))
-	if (((gun < 0.0f) || (((self->weapon * (gun != 0.0f)) + (self->weapon2 * (gun == 0.0f))) != 5.0f)) ||
+	if (((gun < 0.0f) || (((self->weapon * (gun != 0.0f)) + (self->weapon2 * (gun == 0.0f))) != WID_SUPER_SHOTGUN)) ||
 	    !qc::VR_FlatReload_SsgBreaks (self, G->self, gun) ||
 	    (float)((int)((self->weaponflags * (gun != 0.0f)) + (self->weaponflags2 * (gun == 0.0f))) &
 	            (int)qk::QVR_WPNFLAG_SSG_OPEN))
@@ -1496,7 +1497,7 @@ void VR_FlatReload_ProcCloseHand (float xHand, Str xHow)
 	const Ent self = game::self ();
 	float t4, t12, t13;
 	// if(VRGetEntWeapon(self, xHand) == WID_SUPER_SHOTGUN && (VRGetEntWeaponFlags(self, xHand) & QVR_WPNFLAG_SSG_OPEN) &&
-	t4 = (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == 5.0f) &&
+	t4 = (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == WID_SUPER_SHOTGUN) &&
 	     (float)((int)((self->weaponflags * (xHand != qk::cVR_OffHand)) + (self->weaponflags2 * (xHand == qk::cVR_OffHand))) &
 	             (int)qk::QVR_WPNFLAG_SSG_OPEN);
 	if (QI (t4))
@@ -1733,7 +1734,7 @@ void VR_FlatReload_Key ()
 		if (!(h < 2.0f))
 			break;
 		// float hand = h == 0 ? cVR_MainHand : cVR_OffHand;
-		hand = h == 0.0f ? qk::cVR_MainHand : 0.0f;
+		hand = h == 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 		// entity prop = VR_PropFire_Held(self, hand); // (a gun stuck by its bayonet, the hand on it: reloaded where it is)
 		prop = qc::VR_PropFire_Held (G->self, hand).ofs ();
 		// if(prop != world)
@@ -1795,7 +1796,7 @@ void VR_FlatReload_CycleOut (Ent self, float xHand, float xWeapon, float xWeapon
 	bool t0, t1;
 	// if(!VR_FlatPlay(self) || xWeapon == WID_FIST || !VRIsWeaponReloadingEnabledForInst(self, xWeapon, VRGetEntWeaponInst(self, xHand)))
 	t0 = !qc::VR_FlatPlay (self);
-	t1 = xWeapon == 0.0f;
+	t1 = xWeapon == WID_FIST;
 	if (t0 || t1 || !qc::VRIsWeaponReloadingEnabledForInst (self, xWeapon, qc::VRGetEntWeaponInst (self, xHand)))
 	{
 		// return;

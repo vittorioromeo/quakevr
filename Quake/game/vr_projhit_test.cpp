@@ -12,6 +12,7 @@
 #include "gview/vr_projhit_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -106,9 +107,9 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 				// m.touch = VR_ADGun_BoltTouch;
 				Ent (m).set (&qfields::touch, game::Fn (fnum::VR_ADGun_BoltTouch));
 				// m.vr_adgun_wid = WID_ADCROSSBOW;
-				Ent (m).set (&qfields::vr_adgun_wid, 28.0f);
+				Ent (m).set (&qfields::vr_adgun_wid, WID_ADCROSSBOW);
 				// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADCROSSBOW, "damage");
-				Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value (28.0f, qstr::damage));
+				Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value (WID_ADCROSSBOW, qstr::damage));
 			}
 			// else if(xKind == 7)
 		}
@@ -124,9 +125,9 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 					// m.touch = VR_ADGun_PlasmaTouch;
 					Ent (m).set (&qfields::touch, game::Fn (fnum::VR_ADGun_PlasmaTouch));
 					// m.vr_adgun_wid = WID_ADPLASMA;
-					Ent (m).set (&qfields::vr_adgun_wid, 22.0f);
+					Ent (m).set (&qfields::vr_adgun_wid, WID_ADPLASMA);
 					// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADPLASMA, "damage");
-					Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value (22.0f, qstr::damage));
+					Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value (WID_ADPLASMA, qstr::damage));
 					// m.vr_adgun_splash = 0;
 					Ent (m).set (&qfields::vr_adgun_splash, 0.0f);
 					// else if(xKind == 9)

@@ -555,9 +555,9 @@ void ad_monster_dog ()
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_idmins = '-32 -32 -24';  // Original mega large bbox
 	game::self ().set (&qfields::ad_idmins, glm::vec3 (-32.0f, -32.0f, -24.0f));
 	// self.ad_idmaxs = '32 32 40';

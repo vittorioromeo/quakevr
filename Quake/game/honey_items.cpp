@@ -191,7 +191,7 @@ void item_unspawn (Ent self)
 	// self.vr_unspawned_solid = self.solid;
 	self.set (&qfields::vr_unspawned_solid, self->solid);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
 	// self.modelindex = 0; // VR: no physics body (Box3D) nor anything else for an item not there yet

@@ -15,6 +15,8 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 namespace
 {
@@ -455,79 +457,79 @@ glm::vec3 weapon_range (float wid)
 	const FnFrame frame (fnum::weapon_range);
 	float c;
 	// if(wid == WID_AXE)              { return '48 0 64'; }
-	if (wid == 2.0f)
+	if (wid == WID_AXE)
 	{
 		return glm::vec3 (48.0f, 0.0f, 64.0f);
 	}
 	// if(wid == WID_MJOLNIR)          { return '48 0 64'; }
-	if (wid == 3.0f)
+	if (wid == WID_MJOLNIR)
 	{
 		return glm::vec3 (48.0f, 0.0f, 64.0f);
 	}
 	// if(wid == WID_SWORD || wid == WID_CROWBAR || wid == WID_SUPERAXE) { return '48 0 64'; } // QVR: its melee weapon
-	if ((wid == 13.0f) || (wid == 17.0f) || (wid == 18.0f))
+	if ((wid == WID_SWORD) || (wid == WID_CROWBAR) || (wid == 18.0f))
 	{
 		return glm::vec3 (48.0f, 0.0f, 64.0f);
 	}
 	// if(wid == WID_SHOTGUN)        { return '128 8 3000'; }
-	if (wid == 4.0f)
+	if (wid == WID_SHOTGUN)
 	{
 		return glm::vec3 (128.0f, 8.0f, 3000.0f);
 	}
 	// if(wid == WID_SUPER_SHOTGUN)    { return '128 0 3000'; }
-	if (wid == 5.0f)
+	if (wid == WID_SUPER_SHOTGUN)
 	{
 		return glm::vec3 (128.0f, 0.0f, 3000.0f);
 	}
 	// if(wid == WID_NAILGUN)          { return '180 0 3000'; }
-	if (wid == 6.0f)
+	if (wid == WID_NAILGUN)
 	{
 		return glm::vec3 (180.0f, 0.0f, 3000.0f);
 	}
 	// if(wid == WID_SUPER_NAILGUN)    { return '180 0 3000'; }
-	if (wid == 7.0f)
+	if (wid == WID_SUPER_NAILGUN)
 	{
 		return glm::vec3 (180.0f, 0.0f, 3000.0f);
 	}
 	// if(wid == WID_GRENADE_LAUNCHER) { return '180 48 3000'; }
-	if (wid == 8.0f)
+	if (wid == WID_GRENADE_LAUNCHER)
 	{
 		return glm::vec3 (180.0f, 48.0f, 3000.0f);
 	}
 	// if(wid == WID_PROXIMITY_GUN)    { return '180 48 3000'; }
-	if (wid == 9.0f)
+	if (wid == WID_PROXIMITY_GUN)
 	{
 		return glm::vec3 (180.0f, 48.0f, 3000.0f);
 	}
 	// if(wid == WID_ROCKET_LAUNCHER)  { return '180 48 3000'; }
-	if (wid == 10.0f)
+	if (wid == WID_ROCKET_LAUNCHER)
 	{
 		return glm::vec3 (180.0f, 48.0f, 3000.0f);
 	}
 	// if(wid == WID_LIGHTNING)        { return '350 0 512'; }
-	if (wid == 11.0f)
+	if (wid == WID_LIGHTNING)
 	{
 		return glm::vec3 (350.0f, 0.0f, 512.0f);
 	}
 	// if(wid == WID_LASER_CANNON)     { return '350 0 512'; }
-	if (wid == 12.0f)
+	if (wid == WID_LASER_CANNON)
 	{
 		return glm::vec3 (350.0f, 0.0f, 512.0f);
 	}
 	// float c = VR_AG_Class(wid);
 	c = qc::VR_AG_Class (wid);
 	// if(c == VR_AG_CLASS_MELEE || c == VR_AG_CLASS_FISTS) { return '48 0 64'; }
-	if ((c == 1.0f) || (c == 0.0f))
+	if ((c == VR_AG_CLASS_MELEE) || (c == VR_AG_CLASS_FISTS))
 	{
 		return glm::vec3 (48.0f, 0.0f, 64.0f);
 	}
 	// if(c == VR_AG_CLASS_EXPLOSIVE)                         { return '180 48 3000'; }
-	if (c == 3.0f)
+	if (c == VR_AG_CLASS_EXPLOSIVE)
 	{
 		return glm::vec3 (180.0f, 48.0f, 3000.0f);
 	}
 	// if(c == VR_AG_CLASS_AUTO)                              { return '180 0 3000'; }
-	if (c == 4.0f)
+	if (c == VR_AG_CLASS_AUTO)
 	{
 		return glm::vec3 (180.0f, 0.0f, 3000.0f);
 	}
@@ -552,7 +554,7 @@ float bot_melee_weapon (Ent self)
 	// float m = self.holsterweapon2;
 	m = self->holsterweapon2;
 	// if(m == WID_SWORD || m == WID_CROWBAR || m == WID_SUPERAXE) { return m; }
-	if ((m == 13.0f) || (m == 17.0f) || (m == 18.0f))
+	if ((m == WID_SWORD) || (m == WID_CROWBAR) || (m == 18.0f))
 	{
 		return m;
 	}
@@ -666,7 +668,7 @@ void bot_clips_to_ammo (Ent self)
 		if (!(hand < 2.0f))
 			break;
 		// float xHand = hand == 0 ? cVR_MainHand : cVR_OffHand;
-		xHand = hand == 0.0f ? qk::cVR_MainHand : 0.0f;
+		xHand = hand == 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 		// float n = VRGetEntWeaponClip(self, xHand);
 		n = qc::VRGetEntWeaponClip (self, xHand);
 		// float wid = VRGetEntWeapon(self, xHand);
@@ -700,7 +702,7 @@ float bot_can_fire (Ent self, float wid)
 	const FnFrame frame (fnum::bot_can_fire);
 	float aid, need;
 	// if(!bot_has_usable(wid) || (wid == WID_LIGHTNING && self.waterlevel > 1))
-	if (!qc::bot_has_usable (self, wid) || (wid == 11.0f && self->waterlevel > 1.0f))
+	if (!qc::bot_has_usable (self, wid) || (wid == WID_LIGHTNING && self->waterlevel > 1.0f))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -714,7 +716,7 @@ float bot_can_fire (Ent self, float wid)
 		return 1.0f;
 	}
 	// float need = (wid == WID_SUPER_SHOTGUN || wid == WID_SUPER_NAILGUN) ? 2 : 1;
-	need = (wid == 5.0f) || (wid == 7.0f) ? 2.0f : 1.0f;
+	need = (wid == WID_SUPER_SHOTGUN) || (wid == WID_SUPER_NAILGUN) ? 2.0f : 1.0f;
 	// return VR_AmmoUtil_GetAmmoCountByAmmoId(self, aid) >= need;
 	return float (qc::VR_AmmoUtil_GetAmmoCountByAmmoId (self, aid) >= need);
 }
@@ -778,7 +780,7 @@ void bot_weapon_switch (Ent self, float brange)
 	}
 	else
 	{
-		if (((wid != self->weapon) && (self->weapon == self->holsterweapon2)) && self->weapon == 13.0f)
+		if (((wid != self->weapon) && (self->weapon == self->holsterweapon2)) && self->weapon == WID_SWORD)
 		{
 			// self.weaponflags = 0; // (the dagger's kind not carried onto a gun)
 			self.set (&qfields::weaponflags, 0.0f);
@@ -1041,7 +1043,7 @@ float bot_blow_coming (Ent self, Ent a)
 		t2 = qc::VR_HandMotionAction (a, qk::cVR_MainHand);
 		if (!(t2 != 0.0f))
 		{
-			F (OFS_RETURN) = qc::VR_HandMotionAction (a, 0.0f);
+			F (OFS_RETURN) = qc::VR_HandMotionAction (a, qk::cVR_OffHand);
 		}
 		return t2 || F (OFS_RETURN);
 	}
@@ -1058,7 +1060,7 @@ void bot_parry_frame (Ent self)
 	float melee, sk, chance, delay, want, ease, was, t2, t3;
 	int a, p;
 	// float melee = VR_AG_Class(VRGetEntWeapon(self, cVR_MainHand)) == VR_AG_CLASS_MELEE;
-	melee = qc::VR_AG_Class (self->weapon + (self->weapon2 * 0.0f)) == 1.0f;
+	melee = qc::VR_AG_Class (self->weapon + (self->weapon2 * 0.0f)) == VR_AG_CLASS_MELEE;
 	// if(self.health <= 0 || !melee)
 	if ((self->health <= 0.0f) || !melee)
 	{
@@ -1508,7 +1510,7 @@ void bot_setvrfields ()
 		synth = qk::VR_HANDACTION_MAIN;
 	}
 	// if(self.vr_botparry >= 0.5 && VR_AG_Class(VRGetEntWeapon(self, cVR_MainHand)) == VR_AG_CLASS_MELEE)
-	if ((self->vr_botparry >= 0.5f) && (qc::VR_AG_Class (self->weapon + (self->weapon2 * 0.0f)) == 1.0f))
+	if ((self->vr_botparry >= 0.5f) && (qc::VR_AG_Class (self->weapon + (self->weapon2 * 0.0f)) == VR_AG_CLASS_MELEE))
 	{
 		// synth = synth | VR_HANDGUARD_MAIN; // (the flat guard's: any blow from the front parried, VR_Parry_FlatGuard)
 		synth = (float)((int)synth | (int)qk::VR_HANDGUARD_MAIN);
@@ -1764,7 +1766,7 @@ float bot_dual_pick (Ent self, float mw, float mf)
 		i = i + 1.0f;
 	}
 	// return WID_FIST;
-	return 0.0f;
+	return WID_FIST;
 }
 
 // frikbot/bot_fight.qc:885
@@ -1793,12 +1795,12 @@ void bot_offhand_ai ()
 	// float dual = cvar_hget(cvarh_vr_bot_dual_wield) != 0;
 	dual = qbi::cvar_hget (G->cvarh_vr_bot_dual_wield) != 0.0f;
 	// if(ow != WID_FIST)
-	if (ow != 0.0f)
+	if (ow != WID_FIST)
 	{
 		// float of = VRGetEntWeaponFlags(self, cVR_OffHand);
 		of = (E (G->self)->weaponflags * 0.0f) + E (G->self)->weaponflags2;
 		// if(dual && VR_AG_Class(ow) != VR_AG_CLASS_MELEE)
-		if (dual && (qc::VR_AG_Class (ow) != 1.0f))
+		if (dual && (qc::VR_AG_Class (ow) != VR_AG_CLASS_MELEE))
 		{
 			// if(!VR_WeaponUtil_EntHasWeapon(self, ow))
 			if (!QI (qc::VR_WeaponUtil_EntHasWeapon (G->self, ow)))
@@ -1821,7 +1823,7 @@ void bot_offhand_ai ()
 		// entity os = self;
 		os = G->self.ofs ();
 		// if(VR_AG_Class(ow) != VR_AG_CLASS_MELEE && !W_CheckNoAmmo(cVR_OffHand))
-		if ((qc::VR_AG_Class (ow) != 1.0f) && !qc::W_CheckNoAmmo (game::self (), qk::cVR_OffHand))
+		if ((qc::VR_AG_Class (ow) != VR_AG_CLASS_MELEE) && !qc::W_CheckNoAmmo (game::self (), qk::cVR_OffHand))
 		{
 			// DropWeaponInHand(self, cVR_OffHand, ow, VRGetEntWeaponFlags(self, cVR_OffHand)); // (spent: its hand free again)
 			qc::DropWeaponInHand (game::self (),
@@ -1934,7 +1936,7 @@ void bot_offhand_ai ()
 		if (QI (t20))
 		{
 			// (VR_AG_Class(e.weapon) != VR_AG_CLASS_MELEE);
-			t22 = qc::VR_AG_Class (E (e)->weapon) != 1.0f;
+			t22 = qc::VR_AG_Class (E (e)->weapon) != VR_AG_CLASS_MELEE;
 		}
 		gun = t20 && t22;
 		// if((gun || e.handtouch == BackpackTouch) && !VR_Run_RefusesEnt(e))

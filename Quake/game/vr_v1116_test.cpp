@@ -11,6 +11,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -132,7 +133,7 @@ Ent VR_V16_Knight (Ent p)
 	bi::vectoyaw (E (p)->origin - at);
 	QSETF (G->self, fld::angles_y, 777191, F (OFS_RETURN));
 	// self.weapon = WID_CHAINSAW;
-	game::self ().set (&qfields::weapon, 14.0f);
+	game::self ().set (&qfields::weapon, WID_CHAINSAW);
 	// VR_AM_Spawn(VR_AM_KNIGHT);
 	qc::VR_AM_Spawn (qk::VR_AM_KNIGHT);
 	// entity g = self;

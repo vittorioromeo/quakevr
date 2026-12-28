@@ -218,13 +218,13 @@ void cu_BecomeBlast (Ent self, float cu_blasttype)
 		bi::setmodel (self, qstr::progs_s_explod_spr);
 		// self.movetype = cu_MOVETYPE_NONE;
 	}
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.touch = cu_SUB_Null;
 	self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// self.solid = cu_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// cu_s_explode1 ();
 	game::playFrame (game::Fn (fnum::cu_s_explode1));
 	// }
@@ -1542,7 +1542,7 @@ Ent cu_bubble_spawn (glm::vec3 cu_org)
 	// cu_bubble.movetype = cu_MOVETYPE_NOCLIP;
 	Ent (cu_bubble).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// cu_bubble.solid = cu_SOLID_NOT;
-	Ent (cu_bubble).set (&qfields::solid, 0.0f);
+	Ent (cu_bubble).set (&qfields::solid, qk::SOLID_NOT);
 	// setsize (cu_bubble, '-8 -8 -8', '8 8 8');
 	bi::setsize (Ent (cu_bubble), glm::vec3 (-8.0f, -8.0f, -8.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
 	// cu_bubble.velocity = '0 0 18';
@@ -1835,7 +1835,7 @@ void cu_target_debris_use (Ent self)
 		// cu_chunk.cu_type = "debris";
 		Ent (cu_chunk).set (&qfields::cu_type, qstr::debris);
 		// cu_chunk.solid = cu_SOLID_NOT;
-		Ent (cu_chunk).set (&qfields::solid, 0.0f);
+		Ent (cu_chunk).set (&qfields::solid, qk::SOLID_NOT);
 		// if (self.cu_cnt == 3 && cu_i % self.cu_cnt == 2)
 		t0 = QI (self->cu_cnt == 3.0f);
 		if (t0)
@@ -2575,7 +2575,7 @@ void cu_target_fade_hold_top ()
 	const FnFrame frame (fnum::cu_target_fade_hold_top);
 	const Ent self = game::self ();
 	// self.state = cu_STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// if (self.noise2 != cu_string_null) sound (self, cu_CHAN_VOICE, self.noise2, self.volume, cu_ATTN_NORM);
 	if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
 	{

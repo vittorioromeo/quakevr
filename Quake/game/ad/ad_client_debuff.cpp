@@ -518,7 +518,7 @@ void ad_BleedDeBuff (Ent ad_targ)
 	}
 	else if (ad_pain_type < 2.0f)
 	{
-		qc::sound (ad_targ, 2.0f, qstr::player_pain5_wav, 1.0f, qk::ATTN_NORM);
+		qc::sound (ad_targ, qk::CHAN_VOICE, qstr::player_pain5_wav, 1.0f, qk::ATTN_NORM);
 		// else sound (ad_targ, ad_CHAN_VOICE, "player/pain6.wav", 1, ad_ATTN_NORM);
 	}
 	else

@@ -24,6 +24,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -255,7 +256,7 @@ float VR_TestImpulse ()
 		}
 		Ent (b).set (&qfields::mh_thing, ternary);
 		// b.mh_kind = VR_MKIND_SLASH;
-		Ent (b).set (&qfields::mh_kind, 0.0f);
+		Ent (b).set (&qfields::mh_kind, qk::VR_MKIND_SLASH);
 		// b.mh_c_blunt = FALSE;
 		Ent (b).set (&qfields::mh_c_blunt, 0.0f);
 		// vector across = v_right;
@@ -302,7 +303,7 @@ float VR_TestImpulse ()
 		// if(VRGetEntWeapon(self, cVR_MainHand) == WID_MJOLNIR && self.ammo_cells >= 15)
 		t0 = E (G->self)->weapon;
 		t3 = t0 + (E (G->self)->weapon2 * 0.0f);
-		t2 = t3 == 3.0f;
+		t2 = t3 == WID_MJOLNIR;
 		if (QI (t2))
 		{
 			t3 = E (G->self)->ammo_cells >= 15.0f;
@@ -596,7 +597,7 @@ float VR_TestImpulse ()
 			v3 = glm::vec3 (0.0f, 1.0f, 0.0f) * (E (spawnPlayer)->v_viewangle.y + 90.0f);
 			game::self ().set (&qfields::angles, v3);
 			// VR_PickupTest_SpawnFunc(WID_SUPER_SHOTGUN);
-			qc::VR_PickupTest_SpawnFunc (game::self (), 5.0f);
+			qc::VR_PickupTest_SpawnFunc (game::self (), WID_SUPER_SHOTGUN);
 			// dprint(sprintf("test spawn: %s at %v\n", self.classname, self.origin));
 			bi::dprint (bi::sprintf (qstr::test_spawn_s_at_v_nl, E (G->self)->classname.bits (), E (G->self)->origin));
 			// spawned = self;
@@ -698,7 +699,7 @@ float VR_TestImpulse ()
 					break;
 				case 104:
 					qc::misc_explobox (game::self ());
-					game::self ().set (&qfields::takedamage, 0.0f);
+					game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 					// else if(spawnKind == 113) { self.classname = "item_key1"; item_key1(); } // the silver key (taken at a holster: vr_collect_fx tests)
 					break;
 				case 113:
@@ -1034,7 +1035,7 @@ float VR_TestImpulse ()
 			// testGib.movetype = MOVETYPE_BOUNCE;
 			Ent (testGib).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 			// testGib.solid = SOLID_NOT;
-			Ent (testGib).set (&qfields::solid, 0.0f);
+			Ent (testGib).set (&qfields::solid, qk::SOLID_NOT);
 			// testGib.think = SUB_Remove;
 			Ent (testGib).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 			// testGib.nextthink = time + 60;

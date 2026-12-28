@@ -10,6 +10,7 @@
 #include "gview/vr_run_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -1394,7 +1395,7 @@ float VR_Run_PresetLaunchCheck (float armed, float reload, float grunts)
 		wid = wid + 1.0f;
 	}
 	// float shot = VR_Reload_ModeOf(WID_SHOTGUN);
-	shot = qc::VR_Reload_ModeOf (4.0f);
+	shot = qc::VR_Reload_ModeOf (WID_SHOTGUN);
 	// if(armed)
 	if (armed != 0.0f)
 	{

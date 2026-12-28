@@ -655,7 +655,7 @@ void ad_zombie_wakeup ()
 		// self.think = self.ad_th_wakeup; // Same function
 		self.set (&qfields::think, self->ad_th_wakeup);
 		// self.solid = ad_SOLID_NOT;   // No world interaction yet
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.count = self.count + 1;
 		self.set (&qfields::count, self->count + 1.0f);
 		// if (self.count > ad_MONAI_ZOMBGRDBLOCK) {
@@ -705,7 +705,7 @@ void ad_zombie_onground (Ent self, float ad_frameno)
 	// self.count = 0;     // Reset get up tries
 	self.set (&qfields::count, 0.0f);
 	// self.solid = ad_SOLID_NOT;   // No world interaction
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_bodyonflr = ad_MON_ONFLR;  // mark body for the chop
 	self.set (&qfields::ad_bodyonflr, game::Str (G->ad_MON_ONFLR));
 	// if (ad_frameno == ad_MONAI_ZOMBIEFLR) {
@@ -988,7 +988,7 @@ void ad_zombie_cruc_spawn (Ent self)
 	// self.velocity = '0 0 0';   // Make sure stationary
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.deadflag = ad_DEAD_NO;   // used to stop death re-triggering
-	self.set (&qfields::deadflag, 0.0f);
+	self.set (&qfields::deadflag, qk::DEAD_NO);
 	// self.view_ofs = '0 0 -24';   // Standard setup
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, -24.0f));
 	// self.ad_pain_timeout = 1;    // Default
@@ -1049,7 +1049,7 @@ void ad_zombie_cruc_setup (Ent self)
 		// setmodel(self, ad_string_null);
 		bi::setmodel (self, G->ad_string_null);
 		// self.solid = ad_SOLID_NOT;    // No world interaction
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.use = ad_zombie_cruc_spawn;  // Wait for trigger
 		self.set (&qfields::use, game::Fn (fnum::ad_zombie_cruc_spawn));
 		// };
@@ -1158,9 +1158,9 @@ void ad_monster_zombie ()
 		bi::precache_model (Str (G->ad_MODEL_PROJ_FLESHP));
 	}
 	// self.solid = ad_SOLID_NOT;     // No interaction with world
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;   // Static item, no movement
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SHORT;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{

@@ -373,7 +373,7 @@ void ad_ftop_pain (Ent self, Ent, Ent, float)
 	// self.ad_pain_finished = time + 3;
 	self.set (&qfields::ad_pain_finished, G->time + 3.0f);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// };
 }
 
@@ -488,7 +488,7 @@ void ad_ftop_deathsequence (Ent self)
 	// self.enemy = world;
 	self.set (&qfields::enemy, G->world);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.deadflag = ad_DEAD_DEAD;
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	// if (self.noise1 != "")
@@ -644,9 +644,9 @@ void ad_monster_firetopboss (Ent self)
 	// precache_sound ("chthon/lavasplash.wav");
 	bi::precache_sound (qstr::chthon_lavasplash_wav);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_bbmins = '-128 -128 -24';  // has own entity setup
 	self.set (&qfields::ad_bbmins, glm::vec3 (-128.0f, -128.0f, -24.0f));
 	// self.ad_bbmaxs = '128 128 256';
@@ -669,7 +669,7 @@ void ad_monster_firetopboss (Ent self)
 	self.set (&qfields::max_health, qk::ad_MEGADEATH);
 	self.set (&qfields::health, qk::ad_MEGADEATH);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.ad_classtype = ad_CT_MONFIRETOP;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONFIRETOP);
 	// self.ad_classgroup = ad_CG_BOSS;
@@ -681,7 +681,7 @@ void ad_monster_firetopboss (Ent self)
 	// self.yaw_speed = 20;   // Fast turner
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.deadflag = ad_DEAD_NO;
-	self.set (&qfields::deadflag, 0.0f);
+	self.set (&qfields::deadflag, qk::DEAD_NO);
 	// self.ad_resist_shells = self.ad_resist_nails = 1;
 	self.set (&qfields::ad_resist_nails, 1.0f);
 	self.set (&qfields::ad_resist_shells, 1.0f);

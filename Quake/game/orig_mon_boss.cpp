@@ -342,7 +342,7 @@ void boss_awake (Ent self)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// setmodel(self, "progs/boss.mdl");
 	bi::setmodel (self, qstr::progs_boss_mdl);
 	// setsize(self, '-128 -128 -24', '128 128 256');

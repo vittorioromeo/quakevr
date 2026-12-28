@@ -1241,7 +1241,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	// float vgrip = vlen(b.mh_vgrip);
 	vgrip = qbi::vlen (E (b)->mh_vgrip);
 	// float kind = VR_MKIND_SLASH;
-	kind = 0.0f;
+	kind = qk::VR_MKIND_SLASH;
 	// float speed = vgrip; // the arm's: the grip's speed
 	speed = vgrip;
 	// float need = minSpeed;

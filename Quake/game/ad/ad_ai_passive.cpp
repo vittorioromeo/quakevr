@@ -158,7 +158,7 @@ float ad_check_passivestate_switch (Ent ad_targ)
 		    !(float)((int)E (ad_targ)->spawnflags & (int)qk::ad_MON_AMBUSH))
 		{
 			// ad_targ.ad_passive_state = ad_MON_PASSIVESTATE_OFF;
-			ad_targ.set (&qfields::ad_passive_state, 0.0f);
+			ad_targ.set (&qfields::ad_passive_state, qk::ad_MON_PASSIVESTATE_OFF);
 			// return ad_FALSE;
 			return 0.0f;
 		}
@@ -168,7 +168,7 @@ float ad_check_passivestate_switch (Ent ad_targ)
 			return 1.0f;
 		}
 		// else ad_targ.ad_passive_state = ad_MON_PASSIVESTATE_OFF;
-		ad_targ.set (&qfields::ad_passive_state, 0.0f);
+		ad_targ.set (&qfields::ad_passive_state, qk::ad_MON_PASSIVESTATE_OFF);
 	}
 	// return ad_FALSE;
 	return 0.0f;
@@ -277,14 +277,14 @@ void ad_change_passivestate (Ent ad_targ, float ad_targstate)
 		}
 		else
 		{
-			ad_targ.set (&qfields::ad_passive_state, 0.0f);
+			ad_targ.set (&qfields::ad_passive_state, qk::ad_MON_PASSIVESTATE_OFF);
 			// else if (ad_targstate == ad_MON_PASSIVESTATE_OFF)
 		}
 	}
 	else if (ad_targstate == qk::ad_MON_PASSIVESTATE_OFF)
 	{
 		// ad_targ.ad_passive_state = ad_MON_PASSIVESTATE_OFF;
-		ad_targ.set (&qfields::ad_passive_state, 0.0f);
+		ad_targ.set (&qfields::ad_passive_state, qk::ad_MON_PASSIVESTATE_OFF);
 		// else if (ad_targstate == ad_MON_PASSIVESTATE_ON)
 	}
 	else if (ad_targstate == qk::ad_MON_PASSIVESTATE_ON)

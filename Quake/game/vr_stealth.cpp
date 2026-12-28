@@ -18,6 +18,7 @@
 #include "vr_radiuslist.h"
 #include "../vr/tunables/vr_tunables_stealth.hpp"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the noise think's zones)
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -1012,7 +1013,7 @@ void VR_Stealth_Reset (Ent m)
 		return;
 	}
 	// m.stl_state = STL_IDLE;
-	m.set (&qfields::stl_state, 0.0f);
+	m.set (&qfields::stl_state, qk::STL_IDLE);
 	// m.stl_phase = 0;
 	m.set (&qfields::stl_phase, 0.0f);
 	// if(m.enemy != world || m.health <= 0)
@@ -1038,7 +1039,7 @@ void VR_Stealth_Finish (Ent m)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_Finish);
 	// m.stl_state = STL_IDLE;
-	m.set (&qfields::stl_state, 0.0f);
+	m.set (&qfields::stl_state, qk::STL_IDLE);
 	// m.stl_phase = 0;
 	m.set (&qfields::stl_phase, 0.0f);
 	// m.stl_wary = time + cvar_hget(cvarh_vr_stealth_sensitive_time);
@@ -1642,7 +1643,7 @@ void VR_Stealth_Hostile (Ent self)
 		qc::VR_Stealth_SetPath (self, self->stl_post_goal);
 	}
 	// self.stl_state = STL_IDLE;
-	self.set (&qfields::stl_state, 0.0f);
+	self.set (&qfields::stl_state, qk::STL_IDLE);
 	// self.stl_phase = 0;
 	self.set (&qfields::stl_phase, 0.0f);
 	// self.stl_meter = 0;
@@ -4372,24 +4373,24 @@ void VR_Stealth_Shot (Ent shooter, float xWeapon)
 			// else if(xWeapon == WID_GRENADE_LAUNCHER || xWeapon == WID_PROXIMITY_GUN) { r = 600; }
 			break;
 		default:
-			if ((xWeapon == 8.0f) || (xWeapon == 9.0f))
+			if ((xWeapon == WID_GRENADE_LAUNCHER) || (xWeapon == WID_PROXIMITY_GUN))
 			{
 				r = 600.0f;
 				// else if(xWeapon == WID_ROCKET_LAUNCHER || xWeapon == WID_LIGHTNING || xWeapon == WID_LASER_CANNON) { r = 900; }
 			}
 			else
 			{
-				if ((xWeapon == 10.0f) || (xWeapon == 11.0f) || (xWeapon == 12.0f))
+				if ((xWeapon == WID_ROCKET_LAUNCHER) || (xWeapon == WID_LIGHTNING) || (xWeapon == WID_LASER_CANNON))
 				{
 					r = 900.0f;
 					// else if(xWeapon == WID_CHAINSAW) { r = 700; }
 				}
-				else if (xWeapon == 14.0f)
+				else if (xWeapon == WID_CHAINSAW)
 				{
 					r = 700.0f;
 					// else if(xWeapon == WID_GRAPPLE) { r = 250; }
 				}
-				else if (xWeapon == 1.0f)
+				else if (xWeapon == WID_GRAPPLE)
 				{
 					r = 250.0f;
 				}
@@ -4594,7 +4595,7 @@ void VR_Stealth_Died (Ent m)
 	t1 = QCPP_ADDRESS (m, fld::stl_notice, 166716);
 	QCPP_STOREP (t1, QI ((float)((int)E (m)->stl_notice | (int)qk::STL_NOTICE_BODY)));
 	// m.stl_state = STL_IDLE;
-	m.set (&qfields::stl_state, 0.0f);
+	m.set (&qfields::stl_state, qk::STL_IDLE);
 	// if(m.stl_marker != world && m.stl_marker.classname == "stl_marker")
 	if ((E (m)->stl_marker != G->world) && QCPP_SEQ (E (E (m)->stl_marker)->classname, qstr::stl_marker))
 	{

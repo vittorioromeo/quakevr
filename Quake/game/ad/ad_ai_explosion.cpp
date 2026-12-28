@@ -337,9 +337,9 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
 	G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 	// ad_newmis.movetype = ad_MOVETYPE_NONE;
-	G->ad_newmis.set (&qfields::movetype, 0.0f);
+	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	G->ad_newmis.set (&qfields::solid, 0.0f);
+	G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
 	// setorigin(ad_newmis, ad_org);
 	bi::setorigin (G->ad_newmis, ad_org);
 	// if (ad_spr_count > 0) {
@@ -393,7 +393,7 @@ void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase
 	// ad_newmis.movetype = ad_MOVETYPE_TOSS;
 	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	G->ad_newmis.set (&qfields::solid, 0.0f);
+	G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(ad_newmis, ad_MODEL_PROJ_SMOKE);
 	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SMOKE));
 	// setorigin(ad_newmis, ad_org);
@@ -432,7 +432,7 @@ void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velb
 	// ad_newmis.movetype = ad_MOVETYPE_TOSS;
 	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	G->ad_newmis.set (&qfields::solid, 0.0f);
+	G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(ad_newmis, ad_MODEL_PROJ_SMOKE);
 	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SMOKE));
 	// setorigin(ad_newmis, ad_org);
@@ -477,7 +477,7 @@ void ad_ProjectileType (Ent ad_source, Ent ad_targ)
 		{
 			bi::setmodel (ad_targ, Str (G->ad_MODEL_PROJ_FLESH));
 			// ad_targ.ad_gibtype = ad_GIBTYPE_BLOOD;
-			ad_targ.set (&qfields::ad_gibtype, 0.0f);
+			ad_targ.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_BLOOD);
 			// if (ad_ext_dppart) ad_DPP_blood_trail(ad_targ);
 		}
 	}
@@ -502,7 +502,7 @@ void ad_SpawnProjectileMeat (Ent ad_source, glm::vec3 ad_org, float ad_velrnd, f
 	// ad_newmis.movetype = ad_MOVETYPE_BOUNCE;
 	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	G->ad_newmis.set (&qfields::solid, 0.0f);
+	G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
 	// ad_ProjectileType(ad_source, ad_newmis);
 	qc::ad_ProjectileType (ad_source, G->ad_newmis);
 	// setorigin (ad_newmis, ad_org);
@@ -672,7 +672,7 @@ void ad_SpawnMeatSpray (Ent ad_source, Ent ad_targ, float ad_side)
 	// ad_newmis.movetype = ad_MOVETYPE_BOUNCE;
 	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	G->ad_newmis.set (&qfields::solid, 0.0f);
+	G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
 	// ad_ProjectileType(ad_targ, ad_newmis);
 	qc::ad_ProjectileType (ad_targ, G->ad_newmis);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);

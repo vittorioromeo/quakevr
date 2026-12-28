@@ -13,6 +13,8 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 namespace
 {
@@ -210,7 +212,7 @@ float VR_DRP_Applies (Ent g_)
 	// return w && VR_AG_Class(w.weapon) == VR_AG_CLASS_MELEE && w.weapon != WID_CHAINSAW;
 	if (w)
 	{
-		t0 = qc::VR_AG_Class (E (w)->weapon) == 1.0f;
+		t0 = qc::VR_AG_Class (E (w)->weapon) == VR_AG_CLASS_MELEE;
 	}
 	return QF (w) && t0 && (E (w)->weapon != 14.0f);
 }
@@ -313,8 +315,8 @@ float VR_DRP_PvpApplies (Ent g_, float blowhand)
 	at = bi::handlineat (g_, blowhand - 1.0f, 0.0f);
 	// if(VR_AG_Class(wid) != VR_AG_CLASS_MELEE || wid == WID_CHAINSAW || at < 0 || time - at > VR_DRP_LOOKBACK ||
 	// vr_blow_a == vr_blow_b)
-	if (((qc::VR_AG_Class (wid) != 1.0f) || (wid == 14.0f) || (at < 0.0f)) || (G->time - at) > qk::VR_DRP_LOOKBACK ||
-	    qveq (G->vr_blow_a, G->vr_blow_b))
+	if (((qc::VR_AG_Class (wid) != VR_AG_CLASS_MELEE) || (wid == WID_CHAINSAW) || (at < 0.0f)) ||
+	    (G->time - at) > qk::VR_DRP_LOOKBACK || qveq (G->vr_blow_a, G->vr_blow_b))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1128,9 +1130,10 @@ void VR_DRP_Frame (Ent g_, Ent w)
 			qc::VR_DRP_Debug (g_,
 			                  pending != 0.0f
 			                      ? qk::VR_DRP_SHOW_HELD
-			                      : 10.0f + (G->vr_drp_score >= thr ? qk::VR_DRP_SHOW_PARRIED
-			                                                        : (G->vr_drp_score > 0.0f ? qk::VR_DRP_SHOW_PARTIAL
-			                                                                                  : qk::VR_DRP_SHOW_MISS)));
+			                      : qk::VR_DRP_SHOW_LIVE +
+			                            (G->vr_drp_score >= thr
+			                                 ? qk::VR_DRP_SHOW_PARRIED
+			                                 : (G->vr_drp_score > 0.0f ? qk::VR_DRP_SHOW_PARTIAL : qk::VR_DRP_SHOW_MISS)));
 		}
 		// if(parried)
 		if (parried != 0.0f)

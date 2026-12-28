@@ -113,7 +113,7 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	// self.use = monster_use;
 	self.set (&qfields::use, game::Fn (fnum::monster_use));
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/zombie.mdl");

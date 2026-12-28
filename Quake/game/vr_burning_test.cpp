@@ -12,6 +12,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -466,7 +467,7 @@ void VR_Burn_TestFrame ()
 		// float wid = VRGetEntWeapon(p, cVR_MainHand);
 		wid = E (p)->weapon + (E (p)->weapon2 * 0.0f);
 		// if(wid != WID_NAILGUN && wid != WID_SUPER_NAILGUN)
-		if ((wid != 6.0f) && (wid != 7.0f))
+		if ((wid != WID_NAILGUN) && (wid != WID_SUPER_NAILGUN))
 		{
 			// dprint("burning: test 5: no nailgun in the main hand\n");
 			bi::dprint (qstr::burning_test_5_no_nailgun_in);
@@ -930,7 +931,11 @@ void VR_Burn_TestFrame ()
 	    bi::sprintf (qstr::burning_test_g_on_s_health, ask, E (best)->classname.bits (), E (best)->health, E (best)->vr_corpse));
 	// VR_Burn_Ignite(best, p, at, mid - p.origin, ask == 2 ? VR_BURN_NAIL : (ask == 3 ? VR_BURN_TOUCH : VR_BURN_BLOW));
 	v0 = mid - E (p)->origin;
-	qc::VR_Burn_Ignite (Ent (best), Ent (p), at, v0, ask == 2.0f ? 2.0f : (ask == 3.0f ? qk::VR_BURN_TOUCH : qk::VR_BURN_BLOW));
+	qc::VR_Burn_Ignite (Ent (best),
+	                    Ent (p),
+	                    at,
+	                    v0,
+	                    ask == 2.0f ? qk::VR_BURN_NAIL : (ask == 3.0f ? qk::VR_BURN_TOUCH : qk::VR_BURN_BLOW));
 	// };
 }
 } // namespace qc

@@ -191,7 +191,7 @@ void shalrath_die (Ent self)
 	// shal_death1();
 	game::playFrame (game::Fn (fnum::shal_death1));
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// };
 }
 
@@ -342,7 +342,7 @@ void ShalMissileTouch ()
 	// setmodel(self, "progs/s_explod.spr");
 	bi::setmodel (G->self, qstr::progs_s_explod_spr);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// s_explode1();
 	game::playFrame (game::Fn (fnum::s_explode1));
 	// };

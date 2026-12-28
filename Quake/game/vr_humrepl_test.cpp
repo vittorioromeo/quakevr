@@ -18,6 +18,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "game_consts.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -639,7 +640,7 @@ void VR_HUM_Test (Ent p)
 	// setorigin(g1, at - hf * 60);
 	bi::setorigin (Ent (g1), at - (hf * 60.0f));
 	// g1.weapon = WID_ROCKET_LAUNCHER;
-	Ent (g1).set (&qfields::weapon, 10.0f);
+	Ent (g1).set (&qfields::weapon, WID_ROCKET_LAUNCHER);
 	// self = g1;
 	G->self = Ent (g1);
 	// monster_vr_grunt();
@@ -649,7 +650,7 @@ void VR_HUM_Test (Ent p)
 	// setorigin(g2, at - hf * 60 + hr * 60);
 	bi::setorigin (Ent (g2), (at - (hf * 60.0f)) + (hr * 60.0f));
 	// g2.weapon = WID_NAILGUN;
-	Ent (g2).set (&qfields::weapon, 6.0f);
+	Ent (g2).set (&qfields::weapon, WID_NAILGUN);
 	// self = g2;
 	G->self = Ent (g2);
 	// monster_vr_enforcer();
@@ -671,7 +672,7 @@ void VR_HUM_Test (Ent p)
 	// setorigin(g4, at - hf * 120);
 	bi::setorigin (Ent (g4), at - (hf * 120.0f));
 	// g4.weapon = WID_ENFRIFLE;
-	Ent (g4).set (&qfields::weapon, 16.0f);
+	Ent (g4).set (&qfields::weapon, WID_ENFRIFLE);
 	// self = g4;
 	G->self = Ent (g4);
 	// monster_vr_enforcer();
@@ -688,7 +689,7 @@ void VR_HUM_Test (Ent p)
 	// setorigin(g3, at - hf * 60 - hr * 60);
 	bi::setorigin (Ent (g3), (at - (hf * 60.0f)) - (hr * 60.0f));
 	// g3.weapon = WID_LIGHTNING;
-	Ent (g3).set (&qfields::weapon, 11.0f);
+	Ent (g3).set (&qfields::weapon, WID_LIGHTNING);
 	// self = g3;
 	G->self = Ent (g3);
 	// monster_vr_enforcer();
@@ -850,11 +851,11 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 	}
 	// }
 	// w[0] = WID_SHOTGUN;
-	F (l_w) = 4.0f;
+	F (l_w) = WID_SHOTGUN;
 	// w[1] = WID_ROCKET_LAUNCHER;
-	F (l_w + 1) = 10.0f;
+	F (l_w + 1) = WID_ROCKET_LAUNCHER;
 	// w[2] = WID_LIGHTNING;
-	F (l_w + 2) = 11.0f;
+	F (l_w + 2) = WID_LIGHTNING;
 	// w[3] = VR_ADGun_Available() ? WID_ADPYRO : WID_FLAREGUN; // (without AD's data: the flare gun, flame too)
 	QCPP_CALL (839516, 0, game::entry<qc::VR_ADGun_Available>);
 	F (88023) = F (l_return) != 0.0f;
@@ -1333,9 +1334,9 @@ Ent VR_HUMO_Prop (Str m, glm::vec3 at, float yaw, float a)
 	// setorigin(e, at);
 	bi::setorigin (Ent (e), at);
 	// e.solid = SOLID_NOT;
-	Ent (e).set (&qfields::solid, 0.0f);
+	Ent (e).set (&qfields::solid, qk::SOLID_NOT);
 	// e.movetype = MOVETYPE_NONE;
-	Ent (e).set (&qfields::movetype, 0.0f);
+	Ent (e).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// e.frame = 0;
 	Ent (e).set (&qfields::frame, 0.0f);
 	// e.angles_y = yaw;

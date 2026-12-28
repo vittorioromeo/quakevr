@@ -526,11 +526,11 @@ static void ad_turretb_closed_act (Ent self)
 	QCPP_VM ();
 	// void() ad_turretb_closed = [ $move1, ad_turretb_closed ] {
 	// self.state = ad_TURRETB_CLOSED;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::ad_TURRETB_CLOSED);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// ad_turretb_resetorigin();
 	qc::ad_turretb_resetorigin (self);
 	// if (self.ad_attack_timer < time) {
@@ -624,9 +624,9 @@ static void ad_turretb_closing1_act (Ent self)
 	// self.state = ad_TURRETB_CLOSING;
 	self.set (&qfields::state, qk::ad_TURRETB_CLOSING);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// sound (self, ad_CHAN_VOICE, "turretb/barrel_idle2.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::turretb_barrel_idle2_wav, 1.0f, qk::ATTN_NORM);
 	// };
@@ -1124,9 +1124,9 @@ void ad_monster_turretbal ()
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SQUARE;
 	if (self->ad_bboxtype < 1.0f)
 	{

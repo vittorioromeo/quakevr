@@ -190,7 +190,7 @@ void ad_func_button_wait ()
 	const FnFrame frame (fnum::ad_func_button_wait);
 	const Ent self = game::self ();
 	// self.state = ad_STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -307,7 +307,7 @@ void ad_func_button_killed (Ent self)
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
 	// self.takedamage = ad_DAMAGE_NO; // wil be reset upon return
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// ad_func_button_fire();
 	qc::ad_func_button_fire (self);
 	// };
@@ -374,15 +374,15 @@ void ad_func_button_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, self.volume, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), self->volume, qk::ATTN_NORM);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// setorigin(self, self.pos1);
 	bi::setorigin (self, self->pos1);
 	// self.state = ad_STATE_BOTTOM;
@@ -402,7 +402,7 @@ void ad_func_button_disable (Ent self)
 	// self.ad_estate = ad_ESTATE_DISABLE;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_DISABLE);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.frame = 1;
 	self.set (&qfields::frame, 1.0f);
 	// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_button_wait);

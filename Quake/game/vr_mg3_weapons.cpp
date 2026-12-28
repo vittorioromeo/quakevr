@@ -15,6 +15,7 @@
 #include "gview/vr_mg3_weapons.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -392,9 +393,9 @@ void MG3_SuperAxe_PlayerFrame (Ent p)
 			if (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 18.0f)
 			{
 				// VR_WeaponUtil_EntAddWeapon(p, WID_AXE);
-				qc::VR_WeaponUtil_EntAddWeapon (p, 2.0f);
+				qc::VR_WeaponUtil_EntAddWeapon (p, WID_AXE);
 				// VRGiveEntWeapon(p, h, WID_AXE, 0, 0);
-				qc::VRGiveEntWeapon (p, h, 2.0f, 0.0f, 0.0f);
+				qc::VRGiveEntWeapon (p, h, WID_AXE, 0.0f, 0.0f);
 				// W_SetCurrentAmmoFor(h);
 				qc::W_SetCurrentAmmoFor (game::self (), h);
 			}
@@ -734,7 +735,7 @@ void MG3_Bloody_Spawn (Ent self, float xWid, float xBit, game::Str xName)
 	const FnFrame frame (fnum::MG3_Bloody_Spawn);
 	int ternary, ternary_77503, check;
 	// self.classname = xWid == WID_SHOTGUN ? "weapon_shotgun" : "weapon_supershotgun"; // (weapon_touch knows it by its class)
-	if (xWid == 4.0f)
+	if (xWid == WID_SHOTGUN)
 	{
 		ternary = qstr::weapon_shotgun.id ();
 	}
@@ -744,7 +745,7 @@ void MG3_Bloody_Spawn (Ent self, float xWid, float xBit, game::Str xName)
 	}
 	self.set (&qfields::classname, game::Str (ternary));
 	// impl_weapon_item(xWid == WID_SHOTGUN ? "progs/g_shot0.mdl" : "progs/g_shot.mdl", xWid);
-	if (xWid == 4.0f)
+	if (xWid == WID_SHOTGUN)
 	{
 		ternary_77503 = qstr::progs_g_shot0_mdl.id ();
 	}
@@ -820,7 +821,7 @@ void toolgun_bloody_sg (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_bloody_sg);
 	// void() toolgun_bloody_sg = { MG3_Bloody_Prop(WID_SHOTGUN, MG3_BLOODY_SG, "Bloody Shotgun"); };
-	qc::MG3_Bloody_Prop (self, 4.0f, qk::MG3_BLOODY_SG, qstr::bloody_shotgun);
+	qc::MG3_Bloody_Prop (self, WID_SHOTGUN, qk::MG3_BLOODY_SG, qstr::bloody_shotgun);
 }
 
 // vr_mg3_weapons.qc:464
@@ -829,7 +830,7 @@ void toolgun_bloody_ssg (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_bloody_ssg);
 	// void() toolgun_bloody_ssg = { MG3_Bloody_Prop(WID_SUPER_SHOTGUN, MG3_BLOODY_SSG, "Bloody Super Shotgun"); };
-	qc::MG3_Bloody_Prop (self, 5.0f, qk::MG3_BLOODY_SSG, qstr::bloody_super_shotgun);
+	qc::MG3_Bloody_Prop (self, WID_SUPER_SHOTGUN, qk::MG3_BLOODY_SSG, qstr::bloody_super_shotgun);
 }
 
 // vr_mg3_weapons.qc:469
@@ -881,7 +882,7 @@ void weapon_bloody_sg (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_bloody_sg);
 	// void() weapon_bloody_sg = { MG3_Bloody_Spawn(WID_SHOTGUN, MG3_BLOODY_SG, "Bloody Shotgun"); };
-	qc::MG3_Bloody_Spawn (self, 4.0f, qk::MG3_BLOODY_SG, qstr::bloody_shotgun);
+	qc::MG3_Bloody_Spawn (self, WID_SHOTGUN, qk::MG3_BLOODY_SG, qstr::bloody_shotgun);
 }
 
 /*QUAKED weapon_bloody_ssg (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -895,7 +896,7 @@ void weapon_bloody_ssg (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_bloody_ssg);
 	// void() weapon_bloody_ssg = { MG3_Bloody_Spawn(WID_SUPER_SHOTGUN, MG3_BLOODY_SSG, "Bloody Super Shotgun"); };
-	qc::MG3_Bloody_Spawn (self, 5.0f, qk::MG3_BLOODY_SSG, qstr::bloody_super_shotgun);
+	qc::MG3_Bloody_Spawn (self, WID_SUPER_SHOTGUN, qk::MG3_BLOODY_SSG, qstr::bloody_super_shotgun);
 }
 } // namespace qc
 

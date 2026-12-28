@@ -105,9 +105,9 @@ void cu_bmodel_vanish (Ent self)
 	// self.cu_buddy.nextthink = self.ltime + 0.1;
 	self->cu_buddy.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// self.solid = cu_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = cu_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.nextthink = time + 0.2;
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
 	// self.think = cu_bmodel_vanish_think;
@@ -152,7 +152,7 @@ void cu_bmodel_vanish_do (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bmodel_vanish_do);
 	// self.state = cu_STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// cu_bmodel_lightstyle(self, 0);
@@ -319,7 +319,7 @@ void cu_func_wall (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_WALL_NONSOLID) != 0.0f)
 	{
 		// self.solid = cu_SOLID_NOT;
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// else
 		// self.solid = cu_SOLID_BSP;
 	}

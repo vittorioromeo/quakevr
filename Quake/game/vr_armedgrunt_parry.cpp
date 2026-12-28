@@ -17,6 +17,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_agpose_shared.h"
 
 namespace
 {
@@ -2473,7 +2474,7 @@ void VR_AGPar_FrameQC (Ent g_)
 		// entity gp = g.vr_agg_pl;
 		gp = E (g_)->vr_agg_pl.ofs ();
 		// float gh = g.vr_agg_hand ? g.vr_agg_hand - 1 : cVR_MainHand;
-		gh = E (g_)->vr_agg_hand != 0.0f ? E (g_)->vr_agg_hand - 1.0f : 1.0f;
+		gh = E (g_)->vr_agg_hand != 0.0f ? E (g_)->vr_agg_hand - 1.0f : qk::cVR_MainHand;
 		// vector ghp = VRGetEntHandPos(gp, gh);
 		ghp = (E (gp)->handpos * float (gh != 0.0f)) + (E (gp)->offhandpos * float (gh == 0.0f));
 		// vector gtip = VR_HAND_FIELD(gp, gh, muzzlepos, offmuzzlepos);
@@ -2638,7 +2639,7 @@ void VR_AGPar_Pose (Ent g_, Ent p)
 	// float cls = VR_AG_Class(p.weapon);
 	cls_ = qc::VR_AG_Class (E (p)->weapon);
 	// if(cls != VR_AG_CLASS_MELEE && cls != VR_AG_CLASS_FISTS)
-	if ((cls_ != 1.0f) && (cls_ != 0.0f))
+	if ((cls_ != VR_AG_CLASS_MELEE) && (cls_ != VR_AG_CLASS_FISTS))
 	{
 		// a = normalize(across + '0 0 0.27' * (1 - high));
 		a = qbi::normalize (across + (glm::vec3 (0.0f, 0.0f, 0.270000011f) * (1.0f - high)));

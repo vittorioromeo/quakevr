@@ -1058,7 +1058,7 @@ void ad_seek_dieframe (Ent self)
 	// if (self.ad_walkframe == 2) self.solid = ad_SOLID_NOT;
 	if (self->ad_walkframe == 2.0f)
 	{
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// if (self.state == ad_SEEKER_ARMS_LEFT) self.frame = $deathL1 + self.ad_walkframe;
 	if (self->state == qk::ad_SEEKER_ARMS_LEFT)
@@ -1374,12 +1374,12 @@ void ad_monster_seeker ()
 	if (self->state < qk::ad_SEEKER_ARMS_LEFT || self->state > qk::ad_SEEKER_ARMS_RIGHT)
 	{
 		// self.state = ad_SEEKER_ARMS_BOTH; // Both arms are active
-		self.set (&qfields::state, 0.0f);
+		self.set (&qfields::state, qk::ad_SEEKER_ARMS_BOTH);
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_GIANT;
 	if (self->ad_bboxtype < 1.0f)
 	{

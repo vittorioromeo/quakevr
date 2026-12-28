@@ -12,6 +12,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_to.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -159,7 +160,7 @@ void W_FireLavaSpikes (Ent self, float xHand, float ox)
 	bi::makevectors (qc::VRGetWeaponFireRot (self, xHand));
 	// if(getCurrentAmmoOrClip(xHand) >= 2 && VRGetWeapon(xHand) == WID_SUPER_NAILGUN)
 	if (qc::getCurrentAmmoOrClip (self, xHand) >= 2.0f &&
-	    ((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == 7.0f)
+	    ((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == WID_SUPER_NAILGUN)
 	{
 		// W_FireSuperLavaSpikes(xHand);
 		qc::W_FireSuperLavaSpikes (self, xHand);
@@ -281,7 +282,7 @@ void lavaspike_touch ()
 		{
 			qc::spike_bullethole (game::self ());
 			// WriteByte(MSG_BROADCAST, TE_SPIKE);
-			qc::WriteByte (to::everyoneLossy (), 0.0f);
+			qc::WriteByte (to::everyoneLossy (), TE_SPIKE);
 			// WriteVec3(MSG_BROADCAST, self.origin);
 		}
 		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);

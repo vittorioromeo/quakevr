@@ -77,7 +77,7 @@ void func_bobbingwater (Ent self)
 	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(self,self.model);
 	bi::setmodel (self, self->model);
 	// self.think = bobbingwater_think;

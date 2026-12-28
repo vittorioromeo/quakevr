@@ -12,6 +12,7 @@
 #include "gview/vr_agtune_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -627,7 +628,7 @@ void VR_AGTune_TestFrame ()
 			return;
 		}
 		// VR_AGTT_Fire(WID_NAILGUN, 0.1, "nailgun");
-		qc::VR_AGTT_Fire (6.0f, 0.100000001f, qstr::nailgun);
+		qc::VR_AGTT_Fire (WID_NAILGUN, 0.100000001f, qstr::nailgun);
 		// if(vr_agtt_phase == 9)
 		if (G->vr_agtt_phase == 9.0f)
 		{
@@ -645,7 +646,7 @@ void VR_AGTune_TestFrame ()
 	if (c == 2.0f)
 	{
 		// float t = VR_AGTT_Reload(vr_agtt_rl0 > 0 ? WID_SUPER_SHOTGUN : WID_SHOTGUN);
-		t = qc::VR_AGTT_Reload (G->vr_agtt_rl0 > 0.0f ? 5.0f : 4.0f);
+		t = qc::VR_AGTT_Reload (G->vr_agtt_rl0 > 0.0f ? WID_SUPER_SHOTGUN : WID_SHOTGUN);
 		// if(t < 0)
 		if (t < 0.0f)
 		{
@@ -683,7 +684,7 @@ void VR_AGTune_TestFrame ()
 		if (G->vr_agtt_phase == 0.0f)
 		{
 			// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, WID_SHOTGUN, 200);
-			G->vr_agtt_g = qc::VR_AGTT_Spawn (qk::VR_AM_GRUNT, 4.0f, 200.0f);
+			G->vr_agtt_g = qc::VR_AGTT_Spawn (qk::VR_AM_GRUNT, WID_SHOTGUN, 200.0f);
 			// VR_AGTT_Hold(vr_agtt_g);
 			qc::VR_AGTT_Hold (G->vr_agtt_g);
 			// vr_agtt_phase = 1;
@@ -725,7 +726,7 @@ void VR_AGTune_TestFrame ()
 			// cvar_set("vr_agrunt_melee_speed", "0.3");
 			bi::cvar_set (qstr::vr_agrunt_melee_speed, qstr::n0_3);
 			// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, WID_SWORD, 60);
-			G->vr_agtt_g = qc::VR_AGTT_Spawn (qk::VR_AM_GRUNT, 13.0f, 60.0f);
+			G->vr_agtt_g = qc::VR_AGTT_Spawn (qk::VR_AM_GRUNT, WID_SWORD, 60.0f);
 			// VR_AGTT_Hold(vr_agtt_g);
 			qc::VR_AGTT_Hold (G->vr_agtt_g);
 			// vr_agtt_phase = 0.5;
@@ -846,7 +847,7 @@ void VR_AGTune_TestFrame ()
 			// self.angles_y = pl.angles_y + 180;
 			QSETF (G->self, fld::angles_y, 747403, E (pl)->angles.y + 180.0f);
 			// self.weapon = WID_SHOTGUN;
-			game::self ().set (&qfields::weapon, 4.0f);
+			game::self ().set (&qfields::weapon, WID_SHOTGUN);
 			// monster_hell_knight();
 			qc::monster_hell_knight ();
 			// vr_agtt_g = self;
@@ -973,7 +974,7 @@ void VR_AGTune_TestFrame ()
 			// self.angles_y = pl.angles_y + 180;
 			QSETF (G->self, fld::angles_y, 747543, E (pl)->angles.y + 180.0f);
 			// self.weapon = WID_SHOTGUN;
-			game::self ().set (&qfields::weapon, 4.0f);
+			game::self ().set (&qfields::weapon, WID_SHOTGUN);
 			// monster_hell_knight();
 			qc::monster_hell_knight ();
 			// vr_agtt_g = self;

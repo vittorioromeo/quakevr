@@ -473,9 +473,9 @@ void ad_func_pushable_controller_setup (Ent self)
 	// self.ad_attachment.ad_classtype = ad_CT_CONTROL;
 	self->ad_attachment.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-	self->ad_attachment.set (&qfields::movetype, 0.0f);
+	self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_attachment.solid = ad_SOLID_NOT;
-	self->ad_attachment.set (&qfields::solid, 0.0f);
+	self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_attachment.origin = ad_bmodel_origin(self);
 	t0 = self->ad_attachment.ofs ();
 	Ent (t0).set (&qfields::origin, qc::ad_bmodel_origin (self));
@@ -544,13 +544,13 @@ void ad_func_pushable_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// };
 }
 

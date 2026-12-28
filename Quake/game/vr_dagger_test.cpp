@@ -12,6 +12,7 @@
 #include "gview/vr_dagger_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -160,7 +161,7 @@ void VR_DG_Frame ()
 	if (G->vr_et_case == 0.0f)
 	{
 		// if(VR_EH_Blow(WID_SWORD, 6, 0, TRUE, t))
-		if (qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, 1.0f, t) != 0.0f)
+		if (qc::VR_EH_Blow (WID_SWORD, 6.0f, 0.0f, 1.0f, t) != 0.0f)
 		{
 			// float kind = VR_ADMelee_Kind(VRGetEntWeaponFlags(p, h));
 			kind = qc::VR_ADMelee_Kind (
@@ -172,7 +173,7 @@ void VR_DG_Frame ()
 			qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(w != world || (VRGetEntWeapon(p, h) == WID_SWORD && kind == VR_SWORDKIND_DAGGER),
 			t4 = (w != G->world.ofs ()) ||
-			     ((((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 13.0f) &&
+			     ((((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD) &&
 			      (kind == qk::VR_SWORDKIND_DAGGER));
 			// sprintf("the dagger is still in the hand (holds %g, kind %g)", VRGetEntWeapon(p, h), kind));
 			bi::sprintf (qstr::the_dagger_is_still_in_the,
@@ -189,7 +190,7 @@ void VR_DG_Frame ()
 	if ((G->vr_et_case == 1.0f) || (G->vr_et_case == 2.0f))
 	{
 		// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
-		if (qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, 0.0f, t) != 0.0f)
+		if (qc::VR_EH_Blow (WID_SWORD, 6.0f, 0.0f, 0.0f, t) != 0.0f)
 		{
 			// string name = vr_et_case == 1 ? "dagger" : "knight's sword";
 			name = G->vr_et_case == 1.0f ? qstr::dagger.id () : qstr::knight_s_sword.id ();
@@ -251,7 +252,7 @@ void VR_DG_Frame ()
 			G->vr_et_flags = qc::VR_DG_Flags ();
 			// vr_et_w = VR_ET_ThrowSword(WID_SWORD, vr_et_at - v_forward * 90, v_forward, v_forward, FALSE);
 			G->vr_et_w = qc::VR_ET_ThrowSword (game::self (),
-			                                   13.0f,
+			                                   WID_SWORD,
 			                                   G->vr_et_at - (G->v_forward * 90.0f),
 			                                   G->v_forward,
 			                                   G->v_forward,
@@ -347,7 +348,7 @@ void VR_DG_Frame ()
 			Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// VR_EH_Give(WID_SWORD, VR_DG_Flags());
 			t90 = qc::VR_DG_Flags ();
-			qc::VR_EH_Give (game::self (), 13.0f, t90);
+			qc::VR_EH_Give (game::self (), WID_SWORD, t90);
 			// vr_et_m = VR_ET_Grunt(34);
 			G->vr_et_m = qc::VR_ET_Grunt (34.0f);
 			// VR_ET_To(1);
@@ -362,7 +363,7 @@ void VR_DG_Frame ()
 			k = qc::VR_ADMelee_Kind (
 			    (E (p)->weaponflags * (h != qk::cVR_OffHand)) + (E (p)->weaponflags2 * (h == qk::cVR_OffHand)));
 			// VR_Test_Check(VRGetEntWeapon(p, h) == WID_SWORD && k == VR_SWORDKIND_DAGGER, sprintf("flat screen: the dagger held in "
-			t20 = (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 13.0f) &&
+			t20 = (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD) &&
 			      (k == qk::VR_SWORDKIND_DAGGER);
 			// "the main hand (holds %g, kind %g)", VRGetEntWeapon(p, h), k));
 			bi::sprintf (qstr::flat_screen_the_dagger_held_in,
@@ -387,7 +388,7 @@ void VR_DG_Frame ()
 			bi::sprintf (qstr::flat_screen_its_swing_hurts_a, G->vr_dg_hp - E (G->vr_et_m)->health);
 			qc::VR_Test_Check (t20, game::Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(VRGetEntWeapon(p, h) == WID_SWORD, sprintf("the dagger still in the hand (holds %g)", VRGetEntWeapon(p, h)));
-			t28 = ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 13.0f;
+			t28 = ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD;
 			bi::sprintf (qstr::the_dagger_still_in_the_hand,
 			             (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)));
 			qc::VR_Test_Check (t28, game::Str (QI (F (OFS_RETURN))));
@@ -430,7 +431,7 @@ void VR_DG_Frame ()
 		{
 			// VR_EH_Give(WID_SWORD, dag ? VR_DG_Flags() : 0);
 			ternary_77516 = dag != 0.0f ? qc::VR_DG_Flags () : 0.0f;
-			qc::VR_EH_Give (game::self (), 13.0f, ternary_77516);
+			qc::VR_EH_Give (game::self (), WID_SWORD, ternary_77516);
 			// VR_Blow(h).mh_far = '0 0 0';
 			t91 = qc::VR_Blow (game::self (), h).ofs ();
 			Ent (t91).set (&qfields::mh_far, glm::vec3 (0.0f, 0.0f, 0.0f));

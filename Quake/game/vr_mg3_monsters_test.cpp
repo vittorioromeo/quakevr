@@ -14,6 +14,7 @@
 #include "gview/vr_mg3_monsters_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -522,13 +523,13 @@ void MG3_MT_Step ()
 		// MG3_MT_CheckTurned(mg3mt_m4, "the death knight", "monster_demon1", "progs/demon.mdl", 300);
 		qc::MG3_MT_CheckTurned (G->mg3mt_m4, qstr::the_death_knight, qstr::monster_demon1, qstr::progs_demon_mdl, 300.0f);
 		// MG3_MT_CheckDrop(mg3mt_m1, "the grunt", WID_GRUNTGUN, 0);
-		qc::MG3_MT_CheckDrop (G->mg3mt_m1, qstr::the_grunt, 15.0f, 0.0f);
+		qc::MG3_MT_CheckDrop (G->mg3mt_m1, qstr::the_grunt, WID_GRUNTGUN, 0.0f);
 		// MG3_MT_CheckDrop(mg3mt_m2, "the knight", WID_SWORD, 0);
-		qc::MG3_MT_CheckDrop (G->mg3mt_m2, qstr::the_knight, 13.0f, 0.0f);
+		qc::MG3_MT_CheckDrop (G->mg3mt_m2, qstr::the_knight, WID_SWORD, 0.0f);
 		// MG3_MT_CheckDrop(mg3mt_m3, "the enforcer", WID_ENFRIFLE, 0);
-		qc::MG3_MT_CheckDrop (G->mg3mt_m3, qstr::the_enforcer, 16.0f, 0.0f);
+		qc::MG3_MT_CheckDrop (G->mg3mt_m3, qstr::the_enforcer, WID_ENFRIFLE, 0.0f);
 		// MG3_MT_CheckDrop(mg3mt_m4, "the death knight", WID_SWORD, QVR_WPNFLAG_USE_SECONDARY_AMMO);
-		qc::MG3_MT_CheckDrop (G->mg3mt_m4, qstr::the_death_knight, 13.0f, qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
+		qc::MG3_MT_CheckDrop (G->mg3mt_m4, qstr::the_death_knight, WID_SWORD, qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
 		// VR_Test_Check(mg3mt_m3.maxs_x == 16 && (mg3mt_m1.maxs_x == 12 || mg3mt_m1.maxs_x == 16), sprintf("their boxes the "
 		t0 = (E (G->mg3mt_m3)->maxs.x == 16.0f) && (E (G->mg3mt_m1)->maxs.x == 12.0f || E (G->mg3mt_m1)->maxs.x == 16.0f);
 		// mg3mt_m3.maxs, mg3mt_m1.maxs));
@@ -715,7 +716,7 @@ void MG3_MT_Step ()
 			QCPP_LOOP ();
 			if (!w)
 				break;
-			if (E (w)->weapon == 14.0f)
+			if (E (w)->weapon == WID_CHAINSAW)
 			{
 				saws = saws + 1.0f;
 			}

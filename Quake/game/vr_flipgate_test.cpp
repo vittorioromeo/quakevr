@@ -10,6 +10,7 @@
 #include "gview/vr_flipgate_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -143,7 +144,7 @@ void VR_FGT_Frame (Ent self)
 	// float h = cVR_MainHand;
 	h = qk::cVR_MainHand;
 	// float off = cVR_OffHand;
-	off = 0.0f;
+	off = qk::cVR_OffHand;
 	// float c = vr_et_case;
 	c = G->vr_et_case;
 	// if(c > 8)
@@ -239,7 +240,7 @@ void VR_FGT_Frame (Ent self)
 	    (t > 0.200000003f))
 	{
 		// VR_EH_Give(WID_SWORD, sword ? 0 : VR_RG_Dagger());
-		qc::VR_EH_Give (self, 13.0f, sword != 0.0f ? 0.0f : qc::VR_RG_Dagger ());
+		qc::VR_EH_Give (self, WID_SWORD, sword != 0.0f ? 0.0f : qc::VR_RG_Dagger ());
 		// VR_ET_To(2);
 		qc::VR_ET_To (2.0f);
 		// };

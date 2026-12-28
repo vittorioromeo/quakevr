@@ -11,6 +11,8 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 #ifdef QVR_TESTS
 
@@ -320,7 +322,7 @@ void VR_BT_Skill ()
 		// cvar_set("vr_bot_reaction", tuned ? "1" : "0");
 		bi::cvar_set (qstr::vr_bot_reaction, Str (tuned != 0.0f ? qstr::n1.id () : qstr::n0.id ()));
 		// VR_BT_Arm(b, WID_SHOTGUN, AID_SHELLS, 100);
-		qc::VR_BT_Arm (Ent (b), 4.0f, qk::AID_SHELLS, 100.0f);
+		qc::VR_BT_Arm (Ent (b), WID_SHOTGUN, qk::AID_SHELLS, 100.0f);
 		// b.enemy = b.vr_botreact_of = world;
 		Ent (b).set (&qfields::vr_botreact_of, G->world);
 		Ent (b).set (&qfields::enemy, G->world);
@@ -456,14 +458,14 @@ void VR_BT_Weapons ()
 	if (G->vr_bt_s == 1.0f)
 	{
 		// for(float w = WID_AXE; w <= WID_LAST; w++)
-		w = 2.0f;
+		w = WID_AXE;
 		for (;;)
 		{
 			frame.loop ();
-			if (!(w <= 31.0f))
+			if (!(w <= WID_LAST))
 				break;
 			// if(w != WID_SWORD && w != WID_AXE) { VR_WeaponUtil_EntDelWeapon(b, w); }
-			if ((w != 13.0f) && (w != 2.0f))
+			if ((w != WID_SWORD) && (w != WID_AXE))
 			{
 				qc::VR_WeaponUtil_EntDelWeapon (Ent (b), w);
 			}
@@ -471,7 +473,7 @@ void VR_BT_Weapons ()
 			w = w + 1.0f;
 		}
 		// VR_WeaponUtil_EntAddWeapon(b, WID_REVOLVER);
-		qc::VR_WeaponUtil_EntAddWeapon (Ent (b), 31.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (Ent (b), WID_REVOLVER);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_SHELLS, 25);
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_SHELLS, 25.0f);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_NAILS, 0);
@@ -479,7 +481,7 @@ void VR_BT_Weapons ()
 		// VRGiveEntWeapon(b, cVR_OffHand, WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon (Ent (b), qk::cVR_OffHand, 0.0f, 0.0f, 0.0f);
 		// VRGiveEntWeapon(b, cVR_MainHand, WID_AXE, 0, 0);
-		qc::VRGiveEntWeapon (Ent (b), qk::cVR_MainHand, 2.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (Ent (b), qk::cVR_MainHand, WID_AXE, 0.0f, 0.0f);
 		// self = b;
 		G->self = Ent (b);
 		// float pick = bot_pick_weapon(-1);
@@ -489,7 +491,7 @@ void VR_BT_Weapons ()
 		// self = os;
 		G->self = Ent (os);
 		// VR_Test_Check(pick == WID_REVOLVER && b.weapon == WID_REVOLVER, sprintf("only a revolver and shells of its own: it "
-		t0 = pick == 31.0f && E (b)->weapon == 31.0f;
+		t0 = pick == WID_REVOLVER && E (b)->weapon == WID_REVOLVER;
 		// "draws the revolver (%s, in hand %s)", WeaponIdToWeaponName(pick), WeaponIdToWeaponName(b.weapon)));
 		t1 = qc::WeaponIdToWeaponName (pick).bits ();
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (E (b)->weapon).id ();
@@ -532,7 +534,7 @@ void VR_BT_Weapons ()
 			G->vr_bt_first = G->time - G->vr_bt_t0;
 		}
 		// float fired = (slugs >= 3 && b.weapon == WID_REVOLVER);
-		fired = slugs >= 3.0f && E (b)->weapon == 31.0f;
+		fired = slugs >= 3.0f && E (b)->weapon == WID_REVOLVER;
 		// if(!fired && vr_bt_n < VR_BT_GIVEUP * 2)
 		if ((!fired) && (G->vr_bt_n < 720.0f))
 		{
@@ -553,7 +555,7 @@ void VR_BT_Weapons ()
 		// float melee = bot_pick_weapon(-1);
 		melee = qc::bot_pick_weapon (game::self (), -1.0f);
 		// VR_WeaponUtil_EntAddWeapon(b, WID_NAILPISTOL);
-		qc::VR_WeaponUtil_EntAddWeapon (Ent (b), 29.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (Ent (b), WID_NAILPISTOL);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_NAILS, 50);
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_NAILS, 50.0f);
 		// float np = bot_pick_weapon(-1);
@@ -561,18 +563,18 @@ void VR_BT_Weapons ()
 		// self = os;
 		G->self = Ent (os);
 		// VR_Test_Check(VR_AG_Class(melee) == VR_AG_CLASS_MELEE, sprintf("no shells, its revolver empty: its melee weapon (%s)",
-		t0 = qc::VR_AG_Class (melee) == 1.0f;
+		t0 = qc::VR_AG_Class (melee) == VR_AG_CLASS_MELEE;
 		// WeaponIdToWeaponName(melee)));
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (melee).id ();
 		bi::sprintf (qstr::no_shells_its_revolver_empty_its, F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(np == WID_NAILPISTOL, sprintf("a nail pistol and nails: the nail pistol (%s)", WeaponIdToWeaponName(np)));
-		t0 = np == 29.0f;
+		t0 = np == WID_NAILPISTOL;
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (np).id ();
 		bi::sprintf (qstr::a_nail_pistol_and_nails_the, F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_WeaponUtil_EntDelWeapon(b, WID_NAILPISTOL);
-		qc::VR_WeaponUtil_EntDelWeapon (Ent (b), 29.0f);
+		qc::VR_WeaponUtil_EntDelWeapon (Ent (b), WID_NAILPISTOL);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_NAILS, 0);
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_NAILS, 0.0f);
 		// vr_bt_case = 0;
@@ -588,7 +590,7 @@ void VR_BT_Weapons ()
 	if (G->vr_bt_s == 3.0f)
 	{
 		// VR_WeaponUtil_EntAddWeapon(b, WID_REVOLVER);
-		qc::VR_WeaponUtil_EntAddWeapon (Ent (b), 31.0f);
+		qc::VR_WeaponUtil_EntAddWeapon (Ent (b), WID_REVOLVER);
 		// if(vr_bt_case == 0)
 		if (G->vr_bt_case == 0.0f)
 		{
@@ -597,21 +599,21 @@ void VR_BT_Weapons ()
 			// VRGiveEntWeapon(b, cVR_OffHand, WID_FIST, 0, 0);
 			qc::VRGiveEntWeapon (Ent (b), qk::cVR_OffHand, 0.0f, 0.0f, 0.0f);
 			// VRGiveEntWeapon(b, cVR_MainHand, WID_REVOLVER, 0, WeaponIdToBaseClipSize(WID_REVOLVER));
-			F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (31.0f);
-			qc::VRGiveEntWeapon (Ent (b), qk::cVR_MainHand, 31.0f, 0.0f, F (OFS_RETURN));
+			F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (WID_REVOLVER);
+			qc::VRGiveEntWeapon (Ent (b), qk::cVR_MainHand, WID_REVOLVER, 0.0f, F (OFS_RETURN));
 			// else
 			// VR_WeaponUtil_EntAddWeapon(b, WID_SHOTGUN);
 		}
 		else
 		{
-			qc::VR_WeaponUtil_EntAddWeapon (Ent (b), 4.0f);
+			qc::VR_WeaponUtil_EntAddWeapon (Ent (b), WID_SHOTGUN);
 			// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_SHELLS, 25);
 			qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_SHELLS, 25.0f);
 			// VRGiveEntWeapon(b, cVR_MainHand, WID_SHOTGUN, 0, 0);
-			qc::VRGiveEntWeapon (Ent (b), qk::cVR_MainHand, 4.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon (Ent (b), qk::cVR_MainHand, WID_SHOTGUN, 0.0f, 0.0f);
 			// VRGiveEntWeapon(b, cVR_OffHand, WID_REVOLVER, 0, WeaponIdToBaseClipSize(WID_REVOLVER));
-			F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (31.0f);
-			qc::VRGiveEntWeapon (Ent (b), qk::cVR_OffHand, 31.0f, 0.0f, F (OFS_RETURN));
+			F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (WID_REVOLVER);
+			qc::VRGiveEntWeapon (Ent (b), qk::cVR_OffHand, WID_REVOLVER, 0.0f, F (OFS_RETURN));
 			// b.weapon = VRGetEntWeapon(b, cVR_MainHand);
 		}
 		Ent (b).set (&qfields::weapon, E (b)->weapon + (E (b)->weapon2 * 0.0f));
@@ -658,7 +660,8 @@ void VR_BT_Weapons ()
 			G->vr_bt_first = G->time - G->vr_bt_t0;
 		}
 		// float ok = (vr_rv_bot_slugs >= 3 && VRGetEntWeapon(b, rh) == WID_REVOLVER);
-		ok = G->vr_rv_bot_slugs >= 3.0f && ((E (b)->weapon * (rh != 0.0f)) + (E (b)->weapon2 * (rh == 0.0f))) == 31.0f;
+		ok = G->vr_rv_bot_slugs >= 3.0f &&
+		     ((E (b)->weapon * (rh != 0.0f)) + (E (b)->weapon2 * (rh == 0.0f))) == WID_REVOLVER;
 		// if(!ok && vr_bt_n < VR_BT_GIVEUP * 2)
 		if ((!ok) && (G->vr_bt_n < 720.0f))
 		{
@@ -897,7 +900,7 @@ void VR_BT_Run (float ask)
 		if (ask != 15.0f)
 		{
 			// vr_dmt_bot.takedamage = DAMAGE_NO; // (15: its blow lands on it)
-			G->vr_dmt_bot.set (&qfields::takedamage, 0.0f);
+			G->vr_dmt_bot.set (&qfields::takedamage, qk::DAMAGE_NO);
 		}
 		// vr_bt_s = 1;
 		G->vr_bt_s = 1.0f;

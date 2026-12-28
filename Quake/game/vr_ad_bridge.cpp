@@ -25,6 +25,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_to.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -303,7 +304,7 @@ float AD_BreakKind (Ent e)
 	    (E (e)->ad_classtype != qk::ad_CT_FUNCBREAK && E (e)->ad_classtype != qk::ad_CT_FUNCBREAKMDL))
 	{
 		// return VR_PROPK_NONE;
-		return 0.0f;
+		return qk::VR_PROPK_NONE;
 	}
 	// float s = e.style;
 	s = E (e)->style;
@@ -1039,7 +1040,7 @@ float AD_ItemStartOff (Ent self)
 	// setmodel(self, "");
 	bi::setmodel (self, qstr::empty);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.use = AD_ItemAppear;
 	self.set (&qfields::use, game::Fn (fnum::AD_ItemAppear));
 	// return TRUE;
@@ -1332,7 +1333,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 				break;
 			// AD_ParmSet(i, WID_FIST);
 			I (g::parm0) = I (l_i);
-			F (g::parm1) = 0.0f;
+			F (g::parm1) = WID_FIST;
 			QCPP_CALL (616726, 2, game::entry<qc::AD_ParmSet>);
 			// }
 			F (l_i) = F (l_i) + 1.0f;
@@ -1384,7 +1385,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 				{
 					// AD_ParmSet(i, WID_FIST);
 					I (g::parm0) = I (l_i);
-					F (g::parm1) = 0.0f;
+					F (g::parm1) = WID_FIST;
 					QCPP_CALL (616756, 2, game::entry<qc::AD_ParmSet>);
 				}
 				// }
@@ -1463,7 +1464,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 					I (OFS_RETURN) = I (l_order + game::arrayIndex (F (OFS_PARM0), 8));
 					I (g::parm0) = I (l_return);
 					QCPP_CALL (616804, 1, game::entry<qc::AD_ParmWid>);
-					F (86473) = F (l_return) == 0.0f;
+					F (86473) = F (l_return) == WID_FIST;
 					if (I (86473))
 					{
 						// slot = order[i];
@@ -1912,11 +1913,11 @@ void AD_FirePellets (Ent self, float xHand, float shotcount, glm::vec3 dir, glm:
 	// float wid = VRGetWeapon(xHand);
 	wid = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
 	// float shotgun = wid == WID_SHOTGUN || wid == WID_SUPER_SHOTGUN || wid == WID_GRUNTGUN;
-	t4 = (wid == 4.0f) || (wid == 5.0f);
-	t5 = wid == 15.0f;
+	t4 = (wid == WID_SHOTGUN) || (wid == WID_SUPER_SHOTGUN);
+	t5 = wid == WID_GRUNTGUN;
 	shotgun = t4 || t5;
 	// if(wid == WID_GRUNTGUN && ((self.flags & FL_CLIENT) || cvar_hget(cvarh_vr_grunt_burst))) shotgun = FALSE;
-	t4 = wid == 15.0f;
+	t4 = wid == WID_GRUNTGUN;
 	if (QI (t4))
 	{
 		t5 = (float)((int)self->flags & (int)qk::FL_CLIENT);
@@ -1984,7 +1985,7 @@ void AD_FirePellets (Ent self, float xHand, float shotcount, glm::vec3 dir, glm:
 		// VR_DamageCredit_FromHand(ad_newmis, self, xHand);
 		qc::VR_DamageCredit_FromHand (G->ad_newmis, self, xHand);
 		// if(wid == WID_SUPER_SHOTGUN && AD_HandUpgraded(xHand, ad_IT_UPGRADE_SSG))
-		t7 = wid == 5.0f;
+		t7 = wid == WID_SUPER_SHOTGUN;
 		if (QI (t7))
 		{
 			t90 = qc::AD_HandUpgraded (self, xHand, qk::ad_IT_UPGRADE_SSG);
@@ -2365,18 +2366,18 @@ void AD_UpgradeGiven (Ent self, Ent xPickup, Ent p, float xHand)
 	                         inst);
 	// if(VRGetEntWeapon(p, xHand) == WID_SUPER_SHOTGUN && AD_Widowmaker(inst) && p.ishuman &&
 	// VRIsWeaponReloadingEnabledForInst(p, WID_SUPER_SHOTGUN, inst))
-	if (((((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == 5.0f) &&
+	if (((((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == WID_SUPER_SHOTGUN) &&
 	     qc::AD_Widowmaker (self, Ent (inst))) &&
-	    E (p)->ishuman && qc::VRIsWeaponReloadingEnabledForInst (p, 5.0f, Ent (inst)))
+	    E (p)->ishuman && qc::VRIsWeaponReloadingEnabledForInst (p, WID_SUPER_SHOTGUN, Ent (inst)))
 	{
 		// VRSetEntWeaponClip(p, xHand, VR_ClipSizeOf(WID_SUPER_SHOTGUN, inst));
-		qc::VRSetEntWeaponClip (p, xHand, qc::VR_ClipSizeOf (self, 5.0f, Ent (inst)));
+		qc::VRSetEntWeaponClip (p, xHand, qc::VR_ClipSizeOf (self, WID_SUPER_SHOTGUN, Ent (inst)));
 	}
 	// float over = VRGetEntWeaponClip(p, xHand) - VR_ClipSizeIn(p, xHand);
 	t8 = qc::VRGetEntWeaponClip (p, xHand);
 	over = t8 - qc::VR_ClipSizeIn (p, xHand);
 	// if(VRGetEntWeapon(p, xHand) == WID_LIGHTNING && over > 0)
-	if ((((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == 11.0f) &&
+	if ((((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == WID_LIGHTNING) &&
 	    (over > 0.0f))
 	{
 		// VRSetEntWeaponClip(p, xHand, VRGetEntWeaponClip(p, xHand) - over);
@@ -2781,7 +2782,7 @@ void AD_ShadowAxeChop (float xHand, Ent b)
 	glm::vec3 lo, hi, v0, v1;
 	// if(VRGetWeapon(xHand) != WID_AXE || !AD_ShadowAxeIn(xHand) || b.mh_n <= 0)
 	t5 = self->weapon2 * (xHand == qk::cVR_OffHand);
-	if ((((self->weapon * (xHand != qk::cVR_OffHand)) + t5) != 2.0f) || !qc::AD_ShadowAxeIn (self, xHand) ||
+	if ((((self->weapon * (xHand != qk::cVR_OffHand)) + t5) != WID_AXE) || !qc::AD_ShadowAxeIn (self, xHand) ||
 	    (E (b)->mh_n <= 0.0f))
 	{
 		// return;
@@ -3195,7 +3196,7 @@ void weapon_upgrade_axe (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_upgrade_axe);
 	// AD_UpgradeItem(AD_UpgradeRow(WID_AXE));
-	qc::AD_UpgradeItem (self, qc::AD_UpgradeRow (2.0f));
+	qc::AD_UpgradeItem (self, qc::AD_UpgradeRow (WID_AXE));
 	// if(!self.vr_pickup_spin)
 	if (!QI (self->vr_pickup_spin))
 	{
@@ -3228,7 +3229,7 @@ void weapon_upgrade_ssg (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_upgrade_ssg);
 	// AD_UpgradeItem(AD_UpgradeRow(WID_SUPER_SHOTGUN));
-	qc::AD_UpgradeItem (self, qc::AD_UpgradeRow (5.0f));
+	qc::AD_UpgradeItem (self, qc::AD_UpgradeRow (WID_SUPER_SHOTGUN));
 	// };
 }
 
@@ -3242,7 +3243,7 @@ void weapon_upgrade_lg (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_upgrade_lg);
 	// AD_UpgradeItem(AD_UpgradeRow(WID_LIGHTNING));
-	qc::AD_UpgradeItem (self, qc::AD_UpgradeRow (11.0f));
+	qc::AD_UpgradeItem (self, qc::AD_UpgradeRow (WID_LIGHTNING));
 	// };
 }
 
@@ -3289,7 +3290,7 @@ void toolgun_upgrade_axe (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_upgrade_axe);
 	// void() toolgun_upgrade_axe = { AD_UpgradeProp(WID_AXE); };
-	qc::AD_UpgradeProp (self, 2.0f);
+	qc::AD_UpgradeProp (self, WID_AXE);
 }
 
 // vr_ad_bridge.qc:1586
@@ -3298,7 +3299,7 @@ void toolgun_upgrade_ssg (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_upgrade_ssg);
 	// void() toolgun_upgrade_ssg = { AD_UpgradeProp(WID_SUPER_SHOTGUN); };
-	qc::AD_UpgradeProp (self, 5.0f);
+	qc::AD_UpgradeProp (self, WID_SUPER_SHOTGUN);
 }
 
 // vr_ad_bridge.qc:1587
@@ -3307,7 +3308,7 @@ void toolgun_upgrade_lg (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_upgrade_lg);
 	// void() toolgun_upgrade_lg = { AD_UpgradeProp(WID_LIGHTNING); };
-	qc::AD_UpgradeProp (self, 11.0f);
+	qc::AD_UpgradeProp (self, WID_LIGHTNING);
 }
 
 /*QUAKED weapon_upgrade_ghook (0 .5 .8) (-16 -16 0) (16 16 56)

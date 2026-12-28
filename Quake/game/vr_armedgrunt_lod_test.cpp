@@ -12,6 +12,7 @@
 #include "gview/vr_armedgrunt_lod_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -453,7 +454,7 @@ void VR_AGLOD_WakeFrame ()
 			return;
 		}
 		// vr_agt_grunt = g = VR_AGT_Spawn(aglod_trial < 2 ? WID_SHOTGUN : -1, 64); // (2, 3: its fists)
-		I (OFS_RETURN) = qc::VR_AGT_Spawn (G->aglod_trial < 2.0f ? 4.0f : -1.0f, 64.0f).ofs ();
+		I (OFS_RETURN) = qc::VR_AGT_Spawn (G->aglod_trial < 2.0f ? WID_SHOTGUN : -1.0f, 64.0f).ofs ();
 		g_ = I (OFS_RETURN);
 		G->vr_agt_grunt = Ent (I (OFS_RETURN));
 		// setorigin(g, p.origin - aglod_fw * AGLOD_WAKE_DIST);
@@ -783,7 +784,7 @@ void VR_AGLOD_PackFrame ()
 		// aglod_fw = normalize(aglod_fw);
 		G->aglod_fw = qbi::normalize (G->aglod_fw);
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 64);
-		t90 = qc::VR_AGT_Spawn (4.0f, 64.0f).ofs ();
+		t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 64.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// aglod_t0 = time;

@@ -244,7 +244,7 @@ void ad_generate_particlechain (Ent self)
 			// ad_part = spawn();
 			G->ad_part = Ent (bi::spawn ().ofs ());
 			// ad_part.solid = ad_SOLID_NOT;
-			G->ad_part.set (&qfields::solid, 0.0f);
+			G->ad_part.set (&qfields::solid, qk::SOLID_NOT);
 			// ad_part.owner = world;
 			G->ad_part.set (&qfields::owner, G->world);
 			// ad_part.ad_part_active = ad_FALSE;
@@ -329,7 +329,7 @@ void ad_setup_particlechain ()
 		// ad_part_control = spawn();
 		G->ad_part_control = Ent (bi::spawn ().ofs ());
 		// ad_part_control.solid = ad_SOLID_NOT;
-		G->ad_part_control.set (&qfields::solid, 0.0f);
+		G->ad_part_control.set (&qfields::solid, qk::SOLID_NOT);
 		// ad_part_control.ad_classtype = ad_CT_PARTICLECONT;
 		G->ad_part_control.set (&qfields::ad_classtype, qk::ad_CT_PARTICLECONT);
 		// dprint("\b[PCHAIN]\b Creating controller\n");

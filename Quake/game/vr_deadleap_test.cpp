@@ -179,7 +179,7 @@ void VR_DL_PreyDie ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DL_PreyDie);
 	// self.takedamage = DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// dl_m.health = 1;
 	G->dl_m.set (&qfields::health, 1.0f);
 	// T_RadiusDamage(self, self, 160, world);
@@ -378,7 +378,7 @@ void VR_DL_DoKill ()
 		// dl_prey.th_die = VR_DL_PreyDie;
 		G->dl_prey.set (&qfields::th_die, game::Fn (fnum::VR_DL_PreyDie));
 		// dl_prey.solid = SOLID_NOT;
-		G->dl_prey.set (&qfields::solid, 0.0f);
+		G->dl_prey.set (&qfields::solid, qk::SOLID_NOT);
 		// setorigin(dl_prey, dl_m.origin + '16 0 0');
 		bi::setorigin (G->dl_prey, E (G->dl_m)->origin + glm::vec3 (16.0f, 0.0f, 0.0f));
 		// dl_m.velocity = '600 0 -50';
@@ -426,7 +426,7 @@ void VR_DL_DoKill ()
 		// dl_prey.classname = "vr_dl_thrown";
 		G->dl_prey.set (&qfields::classname, qstr::vr_dl_thrown);
 		// dl_prey.solid = SOLID_NOT;
-		G->dl_prey.set (&qfields::solid, 0.0f);
+		G->dl_prey.set (&qfields::solid, qk::SOLID_NOT);
 		// VR_DL_Kill(dl_prey, FALSE);
 		qc::VR_DL_Kill (G->dl_prey, 0.0f);
 		// remove(dl_prey);

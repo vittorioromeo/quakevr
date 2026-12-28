@@ -10,6 +10,7 @@
 #include "gview/vr_embeddual_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -234,9 +235,9 @@ void VR_ED_Step ()
 		// p.ammo_shells = 50;
 		Ent (p).set (&qfields::ammo_shells, 50.0f);
 		// VR_ED_Give(vr_ed_hand, WID_AXE);
-		qc::VR_ED_Give (game::self (), G->vr_ed_hand, 2.0f);
+		qc::VR_ED_Give (game::self (), G->vr_ed_hand, WID_AXE);
 		// VR_ED_Give(gun, WID_SHOTGUN);
-		qc::VR_ED_Give (game::self (), gun, 4.0f);
+		qc::VR_ED_Give (game::self (), gun, WID_SHOTGUN);
 		// vr_et_m = VR_ET_Grunt(44);
 		G->vr_et_m = qc::VR_ET_Grunt (44.0f);
 		// VR_ED_HandName(vr_ed_hand), VR_ED_HandName(gun), VR_FlatPlay(p)));
@@ -421,7 +422,7 @@ void VR_ED_Step ()
 		if (G->vr_et_case == 0.0f)
 		{
 			// VR_Test_Check(VRGetEntWeapon(p, vr_ed_hand) == WID_AXE && w == world, sprintf("case 0, pulled out: the axe is in the main hand again (weapon %g)", VRGetEntWeapo
-			t14 = (((E (p)->weapon * (G->vr_ed_hand != 0.0f)) + (E (p)->weapon2 * (G->vr_ed_hand == 0.0f))) == 2.0f) &&
+			t14 = (((E (p)->weapon * (G->vr_ed_hand != 0.0f)) + (E (p)->weapon2 * (G->vr_ed_hand == 0.0f))) == WID_AXE) &&
 			      (w == G->world.ofs ());
 			bi::sprintf (qstr::case_0_pulled_out_the_axe,
 			             (E (p)->weapon * (G->vr_ed_hand != 0.0f)) + (E (p)->weapon2 * float (G->vr_ed_hand == 0.0f)));

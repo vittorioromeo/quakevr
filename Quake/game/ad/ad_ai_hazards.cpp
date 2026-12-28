@@ -502,7 +502,7 @@ void ad_Launch_Flame (Ent ad_targ,
 	// if (ad_newmis.ad_attack_speed <= 0) ad_newmis.movetype = ad_MOVETYPE_NONE;
 	if (E (G->ad_newmis)->ad_attack_speed <= 0.0f)
 	{
-		G->ad_newmis.set (&qfields::movetype, 0.0f);
+		G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// else ad_newmis.movetype = ad_MOVETYPE_BOUNCE;
 	}
 	else
@@ -843,9 +843,9 @@ void ad_Launch_Trail (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pro
 	// self.ad_proj_trcont.ad_classgroup = ad_CG_PROJHAZARD;
 	self->ad_proj_trcont.set (&qfields::ad_classgroup, qk::ad_CG_PROJHAZARD);
 	// self.ad_proj_trcont.solid = ad_SOLID_NOT;
-	self->ad_proj_trcont.set (&qfields::solid, 0.0f);
+	self->ad_proj_trcont.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_proj_trcont.movetype = ad_MOVETYPE_NONE;
-	self->ad_proj_trcont.set (&qfields::movetype, 0.0f);
+	self->ad_proj_trcont.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_proj_trcont.origin = self.origin + '0 0 64';
 	self->ad_proj_trcont.set (&qfields::origin, self->origin + glm::vec3 (0.0f, 0.0f, 64.0f));
 	// setorigin(self.ad_proj_trcont, self.ad_proj_trcont.origin);
@@ -864,7 +864,7 @@ void ad_Launch_Trail (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pro
 	// if (ad_proj_color <= 0) self.ad_proj_trcont.lip = ad_FLAME_RED;
 	if (ad_proj_color <= 0.0f)
 	{
-		self->ad_proj_trcont.set (&qfields::lip, 0.0f);
+		self->ad_proj_trcont.set (&qfields::lip, qk::ad_FLAME_RED);
 		// else self.ad_proj_trcont.lip = ad_proj_color;
 	}
 	else

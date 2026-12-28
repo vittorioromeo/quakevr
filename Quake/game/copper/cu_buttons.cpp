@@ -77,7 +77,7 @@ void cu_button_wait ()
 	const FnFrame frame (fnum::cu_button_wait);
 	const Ent self = game::self ();
 	// self.state = cu_STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// self.nextthink = self.ltime + self.wait;
 	self.set (&qfields::nextthink, self->ltime + self->wait);
 	// self.think = cu_button_return;
@@ -279,7 +279,7 @@ void cu_button_lock (Ent self, float cu_unlock)
 	if (self->max_health != 0.0f)
 	{
 		// self.takedamage = cu_DAMAGE_NO;
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	}
 	// self.state = cu_STATE_UP;
 	self.set (&qfields::state, qk::STATE_UP);
@@ -304,7 +304,7 @@ void cu_button_killed ()
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
 	// self.takedamage = cu_DAMAGE_NO; // wil be reset upon return
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// cu_button_fire();
 	qc::cu_button_fire ();
 	// }
@@ -495,7 +495,7 @@ void cu_skillbutton_go_up ()
 	if (self->max_health != 0.0f)
 	{
 		// self.takedamage = cu_DAMAGE_NO;
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	}
 	// if (cu_initCleanup || time < 1.2)
 	if (G->cu_initCleanup || (G->time < 1.20000005f))
@@ -531,7 +531,7 @@ void cu_skillbutton_hit_top ()
 	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.state = cu_STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// if (!cu_SUB_UseTargetsAlt(cu_target2))
 	if (!QI (qc::cu_SUB_UseTargetsAlt (fld::cu_target2)))
 	{

@@ -437,9 +437,9 @@ void ad_sham_reset_attachment (Ent self)
 		if (E (self->ad_attachment)->state != 0.0f)
 		{
 			// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-			self->ad_attachment.set (&qfields::movetype, 0.0f);
+			self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 			// self.ad_attachment.solid = ad_SOLID_NOT;
-			self->ad_attachment.set (&qfields::solid, 0.0f);
+			self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 			// self.ad_attachment.frame = 0;
 			self->ad_attachment.set (&qfields::frame, 0.0f);
 			// self.ad_attachment.skin = 0;
@@ -468,9 +468,9 @@ void ad_sham_setup_attachment (Ent self)
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel(self.ad_attachment, ad_MODEL_PROJ_SHAMLIT);
 		bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_SHAMLIT));
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -861,9 +861,9 @@ void ad_monster_shambler ()
 		game::self ().set (&qfields::ad_exactskin, 1.0f);
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_MASSIVE;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{

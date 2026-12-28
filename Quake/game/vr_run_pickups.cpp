@@ -9,6 +9,7 @@
 #include "gview/vr_run_pickups.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -156,11 +157,11 @@ void VR_RPK_Build ()
 		if (!(t <= 3.0f))
 			break;
 		// for(float wid = WID_FIST; wid <= WID_LAST; wid++)
-		wid = 0.0f;
+		wid = WID_FIST;
 		for (;;)
 		{
 			frame.loop ();
-			if (!(wid <= 31.0f))
+			if (!(wid <= WID_LAST))
 				break;
 			// if(VR_WEAPONS[wid].classname != "" && VR_RPK_WeaponTier(wid) == t)
 			t0 = QCPP_SNE (I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416)), qstr::empty);
@@ -345,11 +346,11 @@ float VR_RPK_Unclassified ()
 	// float n = 0;
 	n = 0.0f;
 	// for(float wid = WID_FIST; wid <= WID_LAST; wid++)
-	wid = 0.0f;
+	wid = WID_FIST;
 	for (;;)
 	{
 		frame.loop ();
-		if (!(wid <= 31.0f))
+		if (!(wid <= WID_LAST))
 			break;
 		// if(VR_WEAPONS[wid].classname == "" || VR_RPK_WeaponTier(wid) != -2) continue;
 		t0 = QCPP_SEQ (I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416)), qstr::empty);

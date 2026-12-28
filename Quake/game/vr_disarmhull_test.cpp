@@ -12,6 +12,7 @@
 #include "gview/vr_disarmhull_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -84,35 +85,35 @@ float VR_DHT_Wid (float w)
 	// if(w == 0) { return WID_AXE; }
 	if (w == 0.0f)
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(w == 1) { return WID_SWORD; }
 	if (w == 1.0f)
 	{
-		return 13.0f;
+		return WID_SWORD;
 	}
 	// if(w == 2) { return WID_MJOLNIR; }
 	if (w == 2.0f)
 	{
-		return 3.0f;
+		return WID_MJOLNIR;
 	}
 	// if(w == 3) { return WID_CHAINSAW; }
 	if (w == 3.0f)
 	{
-		return 14.0f;
+		return WID_CHAINSAW;
 	}
 	// if(w == 4) { return WID_SHOTGUN; }
 	if (w == 4.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(w == 5) { return WID_ROCKET_LAUNCHER; }
 	if (w == 5.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// return WID_NAILPISTOL;
-	return 29.0f;
+	return WID_NAILPISTOL;
 }
 
 // vr_disarmhull_test.qc:50
@@ -410,9 +411,9 @@ void VR_DHT_Frame ()
 		// vr_agk_test_hold = VR_AGK_AIM + 1;
 		G->vr_agk_test_hold = 2.0f;
 		// vr_agt_weapon2 = dual ? WID_NAILPISTOL : 0;
-		G->vr_agt_weapon2 = dual != 0.0f ? 29.0f : 0.0f;
+		G->vr_agt_weapon2 = dual != 0.0f ? WID_NAILPISTOL : 0.0f;
 		// vr_agt_grunt = g = VR_AGT_Spawn(dual ? WID_NAILPISTOL : VR_DHT_Wid(vr_dht_w), 60);
-		ternary_77505 = dual != 0.0f ? 29.0f : qc::VR_DHT_Wid (G->vr_dht_w);
+		ternary_77505 = dual != 0.0f ? WID_NAILPISTOL : qc::VR_DHT_Wid (G->vr_dht_w);
 		t90 = qc::VR_AGT_Spawn (ternary_77505, 60.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
@@ -539,7 +540,7 @@ void VR_DHT_Frame ()
 		// cvar_set("vr_debug_disarm", "1");
 		bi::cvar_set (qstr::vr_debug_disarm, qstr::n1);
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 200);
-		t92 = qc::VR_AGT_Spawn (4.0f, 200.0f).ofs ();
+		t92 = qc::VR_AGT_Spawn (WID_SHOTGUN, 200.0f).ofs ();
 		g_ = t92;
 		G->vr_agt_grunt = Ent (t92);
 		// vr_dht_n = vr_dht_bad = vr_dht_gmax = vr_dht_srv = vr_dht_gsum = 0;

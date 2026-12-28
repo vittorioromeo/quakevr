@@ -659,7 +659,7 @@ static void ad_dknight_die3_act (Ent)
 	// void() ad_dknight_die3 =[ $death3, ad_dknight_die4 ] {ad_monster_check_gib();
 	qc::ad_monster_check_gib ();
 	// self.solid = ad_SOLID_NOT; ad_ai_forward(7);};
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	qc::ad_ai_forward (game::self (), 7.0f);
 }
 
@@ -833,11 +833,11 @@ void ad_dknight_ghost_off (Ent self)
 	self.set (&qfields::effects, 0.0f);
 	self.set (&qfields::flags, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO;  // No pain/death triggers
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.movetype = ad_MOVETYPE_NONE;  // Stationary
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;    // no world interaction
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);  // No size, no impact
 	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.velocity = self.avelocity = '0 0 0'; // Reset velocity
@@ -847,9 +847,9 @@ void ad_dknight_ghost_off (Ent self)
 	if (self->ad_attachment)
 	{
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE; // Stationary
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;   // no world interaction
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel(self.ad_attachment,"");
 		bi::setmodel (self->ad_attachment, qstr::empty);
 		// self.ad_attachment.velocity = '0 0 0';
@@ -882,11 +882,11 @@ void ad_dknight_ghost_on ()
 	game::self ().set (&qfields::effects, 0.0f);
 	game::self ().set (&qfields::flags, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO;  // No pain/death triggers
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.movetype = ad_MOVETYPE_NONE;  // Regular walking
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;    // no world interaction
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(self, self.mdl);     // Setup model
 	bi::setmodel (G->self, E (G->self)->mdl);
 	// if (self.ad_exactskin) self.skin = self.ad_exactskin;
@@ -912,7 +912,7 @@ void ad_dknight_ghost_on ()
 	// self.ad_attachment.movetype = ad_MOVETYPE_NOCLIP; // No movement
 	Ent (E (G->self)->ad_attachment).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// self.ad_attachment.solid = ad_SOLID_NOT;   // no world interaction
-	Ent (E (G->self)->ad_attachment).set (&qfields::solid, 0.0f);
+	Ent (E (G->self)->ad_attachment).set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(self.ad_attachment, self.ad_headmdl);
 	bi::setmodel (E (G->self)->ad_attachment, E (G->self)->ad_headmdl);
 	// setsize(self.ad_attachment,ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -1067,9 +1067,9 @@ void ad_monster_dknight ()
 		bi::precache_model (Str (G->ad_MODEL_PROJ_HKNGRN));
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (self->ad_bboxtype < 1.0f)
 	{
@@ -1157,11 +1157,11 @@ void ad_monster_dknight ()
 		// self.ad_estate = ad_ESTATE_OFF;
 		self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 		// self.takedamage = ad_DAMAGE_NO;  // No pain/death triggers
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self.movetype = ad_MOVETYPE_NONE;  // Stationary
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.solid = ad_SOLID_NOT;    // no world interaction
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel (self, "");    // invisible
 		bi::setmodel (G->self, qstr::empty);
 		// };

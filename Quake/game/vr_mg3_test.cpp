@@ -12,6 +12,7 @@
 #include "gview/vr_mg3_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -934,7 +935,7 @@ void MG3_T_Triggers ()
 			t0 = t0 && QF (t4);
 			if (QI (t0))
 			{
-				t4 = QI (E (t)->state != 1.0f);
+				t4 = QI (E (t)->state != qk::STATE_BOTTOM);
 			}
 			if (t0 && QF (t4))
 			{
@@ -944,7 +945,7 @@ void MG3_T_Triggers ()
 			t0 = E (t)->MG3_T_want == 2.0f;
 			if (QI (t0))
 			{
-				t4 = QI (E (t)->state != 2.0f);
+				t4 = QI (E (t)->state != qk::STATE_UP);
 			}
 			t0 = t0 && QF (t4);
 			if (QI (t0))
@@ -1097,11 +1098,11 @@ void MG3_T_Triggers ()
 	// d1.category = d2.category = "mg3tt_cat"; d1.state = STATE_TOP; d2.state = STATE_BOTTOM;
 	Ent (d2).set (&qfields::category, qstr::mg3tt_cat);
 	Ent (d1).set (&qfields::category, qstr::mg3tt_cat);
-	Ent (d1).set (&qfields::state, 0.0f);
+	Ent (d1).set (&qfields::state, qk::STATE_TOP);
 	Ent (d2).set (&qfields::state, qk::STATE_BOTTOM);
 	// d1.goal_state = STATE_TOP; d2.goal_state = STATE_TOP;
-	Ent (d1).set (&qfields::goal_state, 0.0f);
-	Ent (d2).set (&qfields::goal_state, 0.0f);
+	Ent (d1).set (&qfields::goal_state, qk::STATE_TOP);
+	Ent (d2).set (&qfields::goal_state, qk::STATE_TOP);
 	// e = MG3_T_Spawn("mg3tt"); e.category = "mg3tt_cat"; e.target = "mg3tt_group"; self = e; trigger_doorgroup_relay(); self = os;
 	e = qc::MG3_T_Spawn (qstr::mg3tt).ofs ();
 	Ent (e).set (&qfields::category, qstr::mg3tt_cat);
@@ -2372,11 +2373,11 @@ void MG3_T_SeedLoadout ()
 		return;
 	}
 	// MG3_T_Holster(p, 0, WID_SUPER_SHOTGUN); MG3_T_Holster(p, 1, WID_LIGHTNING); MG3_T_Holster(p, 2, WID_FIST);
-	qc::MG3_T_Holster (Ent (p), 0.0f, 5.0f);
-	qc::MG3_T_Holster (Ent (p), 1.0f, 11.0f);
+	qc::MG3_T_Holster (Ent (p), 0.0f, WID_SUPER_SHOTGUN);
+	qc::MG3_T_Holster (Ent (p), 1.0f, WID_LIGHTNING);
 	qc::MG3_T_Holster (Ent (p), 2.0f, 0.0f);
 	// MG3_T_Holster(p, 3, WID_SWORD); MG3_T_Holster(p, 4, WID_SHOTGUN); MG3_T_Holster(p, 5, WID_MJOLNIR);
-	qc::MG3_T_Holster (Ent (p), 3.0f, 13.0f);
+	qc::MG3_T_Holster (Ent (p), 3.0f, WID_SWORD);
 	qc::MG3_T_Holster (Ent (p), 4.0f, 4.0f);
 	qc::MG3_T_Holster (Ent (p), 5.0f, 3.0f);
 	// p.items = p.items | IT_ARMOR2; p.armortype = 0.6; p.armorvalue = 120;
@@ -2446,9 +2447,9 @@ void MG3_T_CheckLoadout ()
 	ssg = ternary;
 	// VR_Test_Check(p.holsterweapon0 == ssg && p.holsterweapon1 == WID_FIST && p.holsterweapon2 == WID_AXE && p.holsterweapon3 == WID_FIST
 	// && p.holsterweapon4 == WID_SHOTGUN && p.holsterweapon5 == WID_MJOLNIR, "holsters: guns and sword gone, the axe back in its holster, shotgun and Super Axe kept")
-	qc::VR_Test_Check (float ((E (p)->holsterweapon0 == ssg) && (E (p)->holsterweapon1 == 0.0f) &&
-	                          (E (p)->holsterweapon2 == 2.0f) && (E (p)->holsterweapon3 == 0.0f) &&
-	                          (E (p)->holsterweapon4 == 4.0f) && (E (p)->holsterweapon5 == 3.0f)),
+	qc::VR_Test_Check (float ((E (p)->holsterweapon0 == ssg) && (E (p)->holsterweapon1 == WID_FIST) &&
+	                          (E (p)->holsterweapon2 == WID_AXE) && (E (p)->holsterweapon3 == WID_FIST) &&
+	                          (E (p)->holsterweapon4 == WID_SHOTGUN) && (E (p)->holsterweapon5 == WID_MJOLNIR)),
 	                   qstr::holsters_guns_and_sword_gone_the);
 	// VR_Test_Check((p.items & IT_ARMOR2) && p.armorvalue == 120 && p.ammo_nails == 50 && p.ammo_rockets == 10, "armour and ammunition kept");
 	qc::VR_Test_Check (float ((float)((int)E (p)->items & (int)qk::IT_ARMOR2) && (E (p)->armorvalue == 120.0f) &&
@@ -3220,7 +3221,7 @@ void MG3_TestFrame ()
 		qc::MG3_SetUpgradeMask (qk::AID_NAILS, 8192.0f);
 		// MG3_SetUpgradeMask(AID_ROCKETS, 16384); MG3_SetUpgradeMask(AID_CELLS, 1); MG3_SetBloodyBits(MG3_BLOODY_SG | MG3_BLOODY_SSG);
 		qc::MG3_SetUpgradeMask (qk::AID_ROCKETS, 16384.0f);
-		qc::MG3_SetUpgradeMask (qk::AID_CELLS, 1.0f);
+		qc::MG3_SetUpgradeMask (qk::AID_CELLS, qk::MG3_BLOODY_SG);
 		qc::MG3_SetBloodyBits (3.0f);
 		// dprint("mg3test: seeded masks 5 2 8192 16384 1 bloody 3\n"); MG3_T_Report();
 		bi::dprint (qstr::mg3test_seeded_masks_5_2_8192);

@@ -1257,7 +1257,7 @@ void ad_death_bubble_spawn (Ent self)
 	// ad_bubble.classname = "bubble";
 	Ent (ad_bubble).set (&qfields::classname, qstr::bubble);
 	// ad_bubble.solid = ad_SOLID_NOT;
-	Ent (ad_bubble).set (&qfields::solid, 0.0f);
+	Ent (ad_bubble).set (&qfields::solid, qk::SOLID_NOT);
 	// ad_bubble.movetype = ad_MOVETYPE_NOCLIP;
 	Ent (ad_bubble).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// setmodel (ad_bubble, ad_SBUBBLE_DROWN);
@@ -1523,7 +1523,7 @@ void ad_player_gib (Ent self)
 	// self.deadflag = ad_DEAD_DEAD;
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
 	// self.movetype = ad_MOVETYPE_BOUNCE;
@@ -1619,7 +1619,7 @@ void ad_player_death ()
 	// self.deadflag = ad_DEAD_DYING;
 	self.set (&qfields::deadflag, qk::DEAD_DYING);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
@@ -1699,7 +1699,7 @@ void ad_set_suicide_frame (Ent self)
 	// self.frame = $deatha11;
 	self.set (&qfields::frame, 60.0f);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.deadflag = ad_DEAD_DEAD;

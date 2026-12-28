@@ -467,7 +467,7 @@ void morph_die (Ent self)
 	// sound(self, CHAN_VOICE, "guard/death.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::guard_death_wav, 1.0f, qk::ATTN_NORM);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.think = morph_die1;
 	self.set (&qfields::think, game::Fn (fnum::morph_die1));
 	// self.nextthink = time + 0.1;
@@ -531,7 +531,7 @@ void morph_setup (Ent theMorph)
 	// theMorph.movetype = MOVETYPE_STEP;
 	theMorph.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// theMorph.takedamage = DAMAGE_NO;
-	theMorph.set (&qfields::takedamage, 0.0f);
+	theMorph.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// theMorph.flags = theMorph.flags | FL_MONSTER;
 	theMorph.set (&qfields::flags, (float)((int)E (theMorph)->flags | (int)qk::FL_MONSTER));
 	// theMorph.ideal_yaw = theMorph.angles * '0 1 0';

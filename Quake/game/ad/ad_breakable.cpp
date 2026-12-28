@@ -243,7 +243,7 @@ void ad_breakable_touch ()
 		// self.touch = ad_SUB_Null;    // no more touching
 		game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 		// self.solid = ad_SOLID_NOT;    // Turn off world interaction
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// self.avelocity = '0 0 0';   // Stop any velocity rotation
 		game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// };
@@ -355,15 +355,15 @@ void ad_funcbreakable_use ()
 		// self.use = ad_SUB_Null;   // No more triggers
 		self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 		// self.takedamage = ad_DAMAGE_NO; // No more pain/damage
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self.model = "";    // hide model
 		self.set (&qfields::model, qstr::empty);
 		// self.modelindex = 0;   // Make sure no model
 		self.set (&qfields::modelindex, 0.0f);
 		// self.solid = ad_SOLID_NOT;   // no world interaction
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.movetype = ad_MOVETYPE_NONE;
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.oldorigin = self.ad_attachment.origin - (self.size*0.5);
 		self.set (&qfields::oldorigin, E (self->ad_attachment)->origin - (self->size * 0.5f));
 		// else if (self.ad_classtype == ad_CT_FUNCBREAKMDL) {
@@ -458,7 +458,7 @@ void ad_funcbreakable_use ()
 		// self.use = ad_SUB_Null;   // No more triggers
 		self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 		// self.takedamage = ad_DAMAGE_NO; // No more pain/damage
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self.modelindex = 0;   // Make sure no model
 		self.set (&qfields::modelindex, 0.0f);
 		// self.model = "";    // hide model
@@ -467,9 +467,9 @@ void ad_funcbreakable_use ()
 		self.set (&qfields::skin, 0.0f);
 		self.set (&qfields::frame, 0.0f);
 		// self.solid = ad_SOLID_NOT;   // no world interaction
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.movetype = ad_MOVETYPE_NONE;
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// else self.oldorigin = self.origin;
 	}
 	else
@@ -2420,7 +2420,7 @@ void ad_breakable_trigger_field (Ent ad_targ)
 	// ad_targ.ad_trigger_field.ad_classtype = ad_CT_TEMPTRIG;
 	E (ad_targ)->ad_trigger_field.set (&qfields::ad_classtype, qk::ad_CT_TEMPTRIG);
 	// ad_targ.ad_trigger_field.movetype = ad_MOVETYPE_NONE;
-	E (ad_targ)->ad_trigger_field.set (&qfields::movetype, 0.0f);
+	E (ad_targ)->ad_trigger_field.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_targ.ad_trigger_field.solid = ad_SOLID_TRIGGER;
 	E (ad_targ)->ad_trigger_field.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// ad_targ.ad_trigger_field.owner = ad_targ;
@@ -2469,7 +2469,7 @@ void ad_breakable_on (Ent self)
 	{
 		self.set (&qfields::solid, qk::SOLID_BBOX);
 		// self.movetype = ad_MOVETYPE_NONE;
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// setmodel (self, self.mdl);
 		bi::setmodel (self, self->mdl);
 		// setorigin (self, self.origin);
@@ -2497,7 +2497,7 @@ void ad_breakable_on (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::ad_BREAK_NOSHOOT) != 0.0f)
 	{
 		// self.takedamage = ad_DAMAGE_NO;
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self.ad_th_pain = ad_SUB_Null_pain;
 		self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_SUB_Null_pain));
 		// self.ad_th_die = ad_SUB_Null;
@@ -2510,7 +2510,7 @@ void ad_breakable_on (Ent self)
 		if (self->ad_brkdelaydamage > 0.0f)
 		{
 			// self.takedamage = ad_DAMAGE_NO;
-			self.set (&qfields::takedamage, 0.0f);
+			self.set (&qfields::takedamage, qk::DAMAGE_NO);
 			// self.ad_th_pain = ad_SUB_Null_pain;
 			self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_SUB_Null_pain));
 			// self.ad_th_die = ad_SUB_Null;
@@ -2659,9 +2659,9 @@ void ad_func_breakable_spawner (Ent self)
 	// self.ad_classgroup = ad_CG_BREAKABLE;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_BREAKABLE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_brkvol_x < 8) self.ad_brkvol_x = 8;
 	if (self->ad_brkvol.x < 8.0f)
 	{
@@ -2707,9 +2707,9 @@ void ad_breakable_wall_state (Ent self)
 		}
 		else
 		{
-			self.set (&qfields::solid, 0.0f);
+			self.set (&qfields::solid, qk::SOLID_NOT);
 			// self.movetype = ad_MOVETYPE_NONE;
-			self.set (&qfields::movetype, 0.0f);
+			self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 			// setmodel (self, self.mdl);
 		}
 		bi::setmodel (self, self->mdl);
@@ -2717,9 +2717,9 @@ void ad_breakable_wall_state (Ent self)
 		return;
 	}
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";
@@ -2767,7 +2767,7 @@ void ad_breakable_wall_use (Ent self)
 		// self.think = ad_breakable_remove;
 		self.set (&qfields::think, game::Fn (fnum::ad_breakable_remove));
 		// self.movetype = ad_MOVETYPE_NONE;
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.solid = ad_SOLID_BBOX;
 		self.set (&qfields::solid, qk::SOLID_BBOX);
 	}

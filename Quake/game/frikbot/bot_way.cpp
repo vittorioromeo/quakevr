@@ -372,7 +372,7 @@ Ent make_waypoint (glm::vec3 org)
 	// point.solid = SOLID_TRIGGER;
 	Ent (point).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// point.movetype = MOVETYPE_NONE;
-	Ent (point).set (&qfields::movetype, 0.0f);
+	Ent (point).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// point.items = -1;
 	Ent (point).set (&qfields::items, -1.0f);
 	// setorigin(point, org);
@@ -1491,7 +1491,7 @@ void waypoint (Ent self)
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);

@@ -137,7 +137,7 @@ float VR_AimCone_Kind (Ent m, float site)
 	if (t0 || F (OFS_RETURN))
 	{
 		// return VR_AIM_NONE;
-		return 0.0f;
+		return qk::VR_AIM_NONE;
 	}
 	// if(c == "monster_ogre" || c == "monster_ogre_marksman")
 	if (QCPP_SEQ (c, qstr::monster_ogre) || QCPP_SEQ (c, qstr::monster_ogre_marksman))

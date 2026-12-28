@@ -68,9 +68,9 @@ Ent ad_path_corner_spawnarrow (Str ad_arrowmdl, glm::vec3 ad_arroworg)
 	// ad_arrow.ad_classtype = ad_CT_ATTACHMENT;
 	Ent (ad_arrow).set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
 	// ad_arrow.movetype = ad_MOVETYPE_NONE;
-	Ent (ad_arrow).set (&qfields::movetype, 0.0f);
+	Ent (ad_arrow).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_arrow.solid = ad_SOLID_NOT;
-	Ent (ad_arrow).set (&qfields::solid, 0.0f);
+	Ent (ad_arrow).set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(ad_arrow, ad_arrowmdl);
 	bi::setmodel (Ent (ad_arrow), ad_arrowmdl);
 	// setorigin(ad_arrow, ad_arroworg);
@@ -864,7 +864,7 @@ void ad_path_corner (Ent self)
 	// self.solid = ad_SOLID_TRIGGER;    // always touchable
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = ad_MOVETYPE_NONE;   // Does not move
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_classtype = ad_CT_PATHCORNER;   // Self identification
 	self.set (&qfields::ad_classtype, qk::ad_CT_PATHCORNER);
 	// setsize (self, '-8 -8 -16', '8 8 16'); // Size of trigger

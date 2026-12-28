@@ -165,7 +165,7 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	// t.solid = SOLID_NOT_BUT_TOUCHABLE;
 	Ent (t).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// setmodel(t, p.weapon == WID_ADPYRO ? "progs/vr_fueltank.mdl#6" : "progs/vr_fueltank.mdl#7");
-	if (E (p)->weapon == 26.0f)
+	if (E (p)->weapon == WID_ADPYRO)
 	{
 		ternary = qstr::progs_vr_fueltank_mdl_6.id ();
 	}

@@ -478,9 +478,9 @@ void ad_monster_demon1 ()
 		game::self ().set (&qfields::ad_gib1skin, 1.0f);
 	}
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (ad_CheckZeroVector(self.ad_idmins)) self.ad_idmins = ad_VEC_HULL2_MIN;
 	if (qc::ad_CheckZeroVector (E (G->self)->ad_idmins) != 0.0f)
 	{

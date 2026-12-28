@@ -12,6 +12,8 @@
 #include "gview/vr_armedgrunt_range_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 #ifdef QVR_TESTS
 
@@ -94,50 +96,50 @@ float VR_AGRG_Wid (float i)
 	// if(i == 0) { return WID_SHOTGUN; }
 	if (i == 0.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(i == 1) { return WID_SUPER_SHOTGUN; }
 	if (i == 1.0f)
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// if(i == 2) { return WID_NAILGUN; }
 	if (i == 2.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(i == 3) { return WID_SUPER_NAILGUN; }
 	if (i == 3.0f)
 	{
-		return 7.0f;
+		return WID_SUPER_NAILGUN;
 	}
 	// if(i == 4) { return WID_LIGHTNING; }
 	if (i == 4.0f)
 	{
-		return 11.0f;
+		return WID_LIGHTNING;
 	}
 	// if(i == 5) { return WID_ROCKET_LAUNCHER; }
 	if (i == 5.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// if(i == 6) { return WID_GRUNTGUN; }
 	if (i == 6.0f)
 	{
-		return 15.0f;
+		return WID_GRUNTGUN;
 	}
 	// if(i == 7) { return WID_ENFRIFLE; }
 	if (i == 7.0f)
 	{
-		return 16.0f;
+		return WID_ENFRIFLE;
 	}
 	// if(i == 8) { return WID_AXE; }
 	if (i == 8.0f)
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// return WID_CHAINSAW;
-	return 14.0f;
+	return WID_CHAINSAW;
 }
 
 // vr_armedgrunt_range_test.qc:54
@@ -301,7 +303,7 @@ void VR_AGRG_Frame ()
 		return;
 	}
 	// p.weapon = vr_agrg_case >= 2 ? WID_AXE : WID_SHOTGUN;
-	ternary_77504 = G->vr_agrg_case >= 2.0f ? 2.0f : 4.0f;
+	ternary_77504 = G->vr_agrg_case >= 2.0f ? WID_AXE : WID_SHOTGUN;
 	t0 = QF (QCPP_ADDRESS (p, fld::weapon, 742262));
 	QCPP_STOREP (QI (t0), QI (ternary_77504));
 	// if(g && g.vr_ag_act == VR_AGP_SAW && !vr_agrg_saw_d)
@@ -437,7 +439,7 @@ void VR_AGRG_Frame ()
 	            qstr::colon);
 	s = bi::strcat (Str (QI (t0)), Str (QI (F (OFS_RETURN)))).id ();
 	// if(wid == WID_CHAINSAW && vr_agrg_case == 0)
-	if ((wid == 14.0f) && (G->vr_agrg_case == 0.0f))
+	if ((wid == WID_CHAINSAW) && (G->vr_agrg_case == 0.0f))
 	{
 		// s = strcat(s, sprintf(" first thrust at %.0f (reach %g), %s:", vr_agrg_saw_d, cvar_hget(cvarh_vr_agrunt_saw_start),
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_saw_start);
@@ -507,7 +509,7 @@ void VR_AGRG_Frame ()
 			if (QI (t0))
 			{
 				// (vr_agrg_shots > 0 || VR_AG_Class(wid) == VR_AG_CLASS_EXPLOSIVE));
-				t1 = G->vr_agrg_shots > 0.0f || qc::VR_AG_Class (wid) == 3.0f;
+				t1 = G->vr_agrg_shots > 0.0f || qc::VR_AG_Class (wid) == VR_AG_CLASS_EXPLOSIVE;
 			}
 			qc::VR_AGT_Check (Str (s), float (t0 && t1));
 			// else
@@ -559,25 +561,25 @@ float VR_AGAIM_Wid (float i)
 	// if(i == 0) { return WID_SHOTGUN; }
 	if (i == 0.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(i == 1) { return WID_NAILGUN; }
 	if (i == 1.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(i == 2) { return WID_SUPER_NAILGUN; }
 	if (i == 2.0f)
 	{
-		return 7.0f;
+		return WID_SUPER_NAILGUN;
 	}
 	// if(i == 3) { return WID_GRUNTGUN; }
 	if (i == 3.0f)
 	{
-		return 15.0f;
+		return WID_GRUNTGUN;
 	}
 	// return WID_ENFRIFLE;
-	return 16.0f;
+	return WID_ENFRIFLE;
 }
 
 // vr_armedgrunt_range_test.qc:263

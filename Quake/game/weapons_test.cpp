@@ -587,7 +587,7 @@ void VR_Test_Missiles (float xRockets)
 	// t.velocity = '0 0 0';
 	Ent (t).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// t.takedamage = DAMAGE_NO; // (no pain, no shove: it stands as it was)
-	Ent (t).set (&qfields::takedamage, 0.0f);
+	Ent (t).set (&qfields::takedamage, qk::DAMAGE_NO);
 	// vr_test_on = vr_test_world = vr_test_other = 0;
 	G->vr_test_other = 0.0f;
 	G->vr_test_world = 0.0f;
@@ -1454,7 +1454,7 @@ void VR_Throw_Test2H (Ent self)
 	// setsize(g, '0 0 0', '0 0 0');
 	bi::setsize (Ent (g_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// g.movetype = MOVETYPE_NONE;
-	Ent (g_).set (&qfields::movetype, 0.0f);
+	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// g.solid = SOLID_NOT_BUT_TOUCHABLE;
 	Ent (g_).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// g.takedamage = DAMAGE_YES;

@@ -211,11 +211,11 @@ void finale_1 (Ent self)
 		// pl.nextthink = time + 0.5;
 		Ent (pl).set (&qfields::nextthink, G->time + 0.5f);
 		// pl.takedamage = DAMAGE_NO;
-		Ent (pl).set (&qfields::takedamage, 0.0f);
+		Ent (pl).set (&qfields::takedamage, qk::DAMAGE_NO);
 		// pl.solid = SOLID_NOT;
-		Ent (pl).set (&qfields::solid, 0.0f);
+		Ent (pl).set (&qfields::solid, qk::SOLID_NOT);
 		// pl.movetype = MOVETYPE_NONE;
-		Ent (pl).set (&qfields::movetype, 0.0f);
+		Ent (pl).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// pl.modelindex = 0;
 		Ent (pl).set (&qfields::modelindex, 0.0f);
 		// setorigin(pl, pos.origin);

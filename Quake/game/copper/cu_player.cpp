@@ -646,9 +646,9 @@ void cu_DeathBubbles (Ent self, float cu_num_bubbles)
 	// setorigin (cu_bubble_spawner, self.origin);
 	bi::setorigin (Ent (cu_bubble_spawner), self->origin);
 	// cu_bubble_spawner.movetype = cu_MOVETYPE_NONE;
-	Ent (cu_bubble_spawner).set (&qfields::movetype, 0.0f);
+	Ent (cu_bubble_spawner).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// cu_bubble_spawner.solid = cu_SOLID_NOT;
-	Ent (cu_bubble_spawner).set (&qfields::solid, 0.0f);
+	Ent (cu_bubble_spawner).set (&qfields::solid, qk::SOLID_NOT);
 	// cu_bubble_spawner.nextthink = time + 0.1;
 	Ent (cu_bubble_spawner).set (&qfields::nextthink, G->time + 0.100000001f);
 	// cu_bubble_spawner.think = cu_DeathBubblesSpawn;
@@ -825,7 +825,7 @@ void cu_PlayerDie (Ent self)
 	// self.view_ofs = '0 0 0';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.solid = cu_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.flags = self.flags - (self.flags & cu_FL_ONGROUND);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// self.movetype = cu_MOVETYPE_TOSS;
@@ -913,7 +913,7 @@ void cu_set_suicide_frame (Ent self)
 	// self.frame = $deatha11;
 	self.set (&qfields::frame, 60.0f);
 	// self.solid = cu_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = cu_MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.deadflag = cu_DEAD_DEAD;

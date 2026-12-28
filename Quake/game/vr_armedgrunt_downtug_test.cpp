@@ -12,6 +12,7 @@
 #include "gview/vr_armedgrunt_downtug_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #include <stdio.h>
 
@@ -395,7 +396,7 @@ void VR_AGDT_Down ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 80);
-		t90 = qc::VR_AGT_Spawn (4.0f, 80.0f).ofs ();
+		t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 80.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// g.health = 400; // (a landing's impact damage never kills it)
@@ -778,7 +779,7 @@ void VR_AGDT_Down ()
 	// float hold = ragdollreach(p, cVR_MainHand) >= 0;
 	hold = bi::ragdollreach (Ent (p), qk::cVR_MainHand) >= 0.0f;
 	// float yours = p.weapon == WID_SHOTGUN;
-	yours = E (p)->weapon == 4.0f;
+	yours = E (p)->weapon == WID_SHOTGUN;
 	// if(tug)
 	if (tug != 0.0f)
 	{

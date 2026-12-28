@@ -330,7 +330,7 @@ void cu_projectile_toss_think ()
 		// self.cu_lifetime_finished = 0;
 		game::self ().set (&qfields::cu_lifetime_finished, 0.0f);
 		// self.solid = cu_SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// return;
 		return;
 	}

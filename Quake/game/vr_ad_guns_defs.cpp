@@ -7,6 +7,7 @@
 #include "gview/vr_ad_guns_defs.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -101,7 +102,7 @@ float VR_IsADGun (float wid)
 {
 	const FnFrame frame (fnum::VR_IsADGun);
 	// return wid >= WID_ADROCKET && wid <= WID_ADCROSSBOW;
-	return (wid >= 20.0f) && (wid <= 28.0f);
+	return (wid >= WID_ADROCKET) && (wid <= WID_ADCROSSBOW);
 }
 
 // vr_ad_guns_defs.qc:22
@@ -119,37 +120,37 @@ game::Str VR_ADGun_Key (float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Key);
 	// if(wid == WID_ADROCKET)     { return "rocket"; }
-	if (wid == 20.0f)
+	if (wid == WID_ADROCKET)
 	{
 		return qstr::rocket;
 	}
 	// if(wid == WID_ADGRENADE)    { return "grenade"; }
-	if (wid == 21.0f)
+	if (wid == WID_ADGRENADE)
 	{
 		return qstr::grenade;
 	}
 	// if(wid == WID_ADPLASMA)     { return "plasma"; }
-	if (wid == 22.0f)
+	if (wid == WID_ADPLASMA)
 	{
 		return qstr::plasma;
 	}
 	// if(wid == WID_ADDEFENDER)   { return "defender"; }
-	if (wid == 23.0f)
+	if (wid == WID_ADDEFENDER)
 	{
 		return qstr::defender;
 	}
 	// if(wid == WID_ADCENTURION || wid == WID_ADELIMINATOR) { return "centurion"; } // (the eliminator's: VR_ADGun_LegacyIds)
-	if ((wid == 25.0f) || (wid == 24.0f))
+	if ((wid == WID_ADCENTURION) || (wid == WID_ADELIMINATOR))
 	{
 		return qstr::centurion;
 	}
 	// if(wid == WID_ADPYRO)       { return "pyro"; }
-	if (wid == 26.0f)
+	if (wid == WID_ADPYRO)
 	{
 		return qstr::pyro;
 	}
 	// if(wid == WID_ADCROSSBOW)   { return "crossbow"; }
-	if (wid == 28.0f)
+	if (wid == WID_ADCROSSBOW)
 	{
 		return qstr::crossbow;
 	}
@@ -172,37 +173,37 @@ game::Str VR_ADGun_Name (float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Name);
 	// if(wid == WID_ADROCKET)     { return "Rocket Soldier's Launcher"; }
-	if (wid == 20.0f)
+	if (wid == WID_ADROCKET)
 	{
 		return qstr::rocket_soldier_s_launcher;
 	}
 	// if(wid == WID_ADGRENADE)    { return "Grenade Soldier's Launcher"; }
-	if (wid == 21.0f)
+	if (wid == WID_ADGRENADE)
 	{
 		return qstr::grenade_soldier_s_launcher;
 	}
 	// if(wid == WID_ADPLASMA)     { return "Plasma Soldier's Rifle"; }
-	if (wid == 22.0f)
+	if (wid == WID_ADPLASMA)
 	{
 		return qstr::plasma_soldier_s_rifle;
 	}
 	// if(wid == WID_ADDEFENDER)   { return "Defender's Shotgun"; }
-	if (wid == 23.0f)
+	if (wid == WID_ADDEFENDER)
 	{
 		return qstr::defender_s_shotgun;
 	}
 	// if(wid == WID_ADCENTURION || wid == WID_ADELIMINATOR) { return "Centurion's Plasma Gun"; }
-	if ((wid == 25.0f) || (wid == 24.0f))
+	if ((wid == WID_ADCENTURION) || (wid == WID_ADELIMINATOR))
 	{
 		return qstr::centurion_s_plasma_gun;
 	}
 	// if(wid == WID_ADPYRO)       { return "Pyro's Flamethrower"; }
-	if (wid == 26.0f)
+	if (wid == WID_ADPYRO)
 	{
 		return qstr::pyro_s_flamethrower;
 	}
 	// if(wid == WID_ADCROSSBOW)   { return "Crossbow Knight's Crossbow"; }
-	if (wid == 28.0f)
+	if (wid == WID_ADCROSSBOW)
 	{
 		return qstr::crossbow_knight_s_crossbow;
 	}
@@ -216,37 +217,37 @@ game::Str VR_ADGun_Model (float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Model);
 	// if(wid == WID_ADROCKET)     { return "progs/v_gruntgun.mdl#adv0"; }
-	if (wid == 20.0f)
+	if (wid == WID_ADROCKET)
 	{
 		return qstr::progs_v_gruntgun_mdl_adv0;
 	}
 	// if(wid == WID_ADGRENADE)    { return "progs/v_gruntgun.mdl#adv1"; }
-	if (wid == 21.0f)
+	if (wid == WID_ADGRENADE)
 	{
 		return qstr::progs_v_gruntgun_mdl_adv1;
 	}
 	// if(wid == WID_ADPLASMA)     { return "progs/v_gruntgun.mdl#adv2"; }
-	if (wid == 22.0f)
+	if (wid == WID_ADPLASMA)
 	{
 		return qstr::progs_v_gruntgun_mdl_adv2;
 	}
 	// if(wid == WID_ADDEFENDER)   { return "progs/v_gruntgun.mdl#adv3"; }
-	if (wid == 23.0f)
+	if (wid == WID_ADDEFENDER)
 	{
 		return qstr::progs_v_gruntgun_mdl_adv3;
 	}
 	// if(wid == WID_ADCENTURION || wid == WID_ADELIMINATOR) { return "progs/v_gruntgun.mdl#adv5"; }
-	if ((wid == 25.0f) || (wid == 24.0f))
+	if ((wid == WID_ADCENTURION) || (wid == WID_ADELIMINATOR))
 	{
 		return qstr::progs_v_gruntgun_mdl_adv5;
 	}
 	// if(wid == WID_ADPYRO)       { return "progs/v_gruntgun.mdl#adv6"; }
-	if (wid == 26.0f)
+	if (wid == WID_ADPYRO)
 	{
 		return qstr::progs_v_gruntgun_mdl_adv6;
 	}
 	// if(wid == WID_ADCROSSBOW)   { return "progs/w_dcrossbow.mdl#gun0"; } // (AD's own, its gibs': turned to face +x, vr_adguns.cpp)
-	if (wid == 28.0f)
+	if (wid == WID_ADCROSSBOW)
 	{
 		return qstr::progs_w_dcrossbow_mdl_gun0;
 	}
@@ -260,7 +261,7 @@ float VR_ADGun_ClipSize (float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_ClipSize);
 	// if(wid == WID_ADPYRO || wid == WID_ADFUMIGATOR)
-	if ((wid == 26.0f) || (wid == 27.0f))
+	if ((wid == WID_ADPYRO) || (wid == WID_ADFUMIGATOR))
 	{
 		// return max(1, rint(VR_ADGun_Value(wid, "fuel")));
 		return qbi::max_ (1.0f, qbi::rint (qc::VR_ADGun_Value (wid, qstr::fuel)));

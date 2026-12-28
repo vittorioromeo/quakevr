@@ -221,7 +221,7 @@ void ad_trap_shooter_fire ()
 			// ad_newmis.movetype = ad_MOVETYPE_TOSS;
 			G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 			// ad_newmis.solid = ad_SOLID_NOT;
-			G->ad_newmis.set (&qfields::solid, 0.0f);
+			G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
 			// setmodel(ad_newmis, ad_MODEL_PROJ_SMOKE);
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SMOKE));
 			// setorigin(ad_newmis, trace_endpos);
@@ -1115,9 +1115,9 @@ void ad_trap_gasshooter (Ent self)
 	// self.ad_classtype = ad_CT_GASSHOOTER;
 	self.set (&qfields::ad_classtype, qk::ad_CT_GASSHOOTER);
 	// self.solid = ad_SOLID_NOT;    // No world interaction
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (!self.dmg) self.dmg = 1;
 	if (!QI (self->dmg))
 	{

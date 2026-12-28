@@ -17,6 +17,7 @@
 #include "vr_radiuslist.h"
 #include "vr_dmgflags.h"
 #include "../vr/cvars/vr_cvars_smallgibs.hpp"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -606,7 +607,7 @@ void VR_SmallGib_Touch ()
 	const FnFrame frame (fnum::VR_SmallGib_Touch);
 	float wasRigid, speed;
 	// if(other.vr_gib && self.throwhit != QVR_THROWHIT_NEVER_HIT)
-	if (E (G->other)->vr_gib && (E (G->self)->throwhit != 0.0f))
+	if (E (G->other)->vr_gib && (E (G->self)->throwhit != qk::QVR_THROWHIT_NEVER_HIT))
 	{
 		// return; // another gib in its box (VR_Gib_Touch: a pile's n x n touches a frame)
 		return;
@@ -746,7 +747,7 @@ Ent VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, Ent from, float xBrain)
 	// g.movetype = MOVETYPE_BOUNCE;
 	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// g.solid = SOLID_NOT;
-	Ent (g_).set (&qfields::solid, 0.0f);
+	Ent (g_).set (&qfields::solid, qk::SOLID_NOT);
 	// g.angles = '1 0 0' * (random() * 360) + '0 1 0' * (random() * 360) + '0 0 1' * (random() * 360);
 	v0 = glm::vec3 (1.0f, 0.0f, 0.0f) * (qbi::random () * 360.0f);
 	v0 = v0 + (glm::vec3 (0.0f, 1.0f, 0.0f) * (qbi::random () * 360.0f));
@@ -1127,7 +1128,7 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 		// float w = VRGetEntWeapon(attacker, hit_hand);
 		w = (E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f));
 		// if(w == WID_CHAINSAW)
-		if (w == 14.0f)
+		if (w == WID_CHAINSAW)
 		{
 			// return QVR_SGIB_SAW;
 			return qk::QVR_SGIB_SAW;
@@ -1139,7 +1140,7 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 			return qk::QVR_SGIB_BLUNT;
 		}
 		// if(w == WID_AXE || w == WID_SWORD || w == WID_SUPERAXE)
-		t4 = (w == 2.0f) || (w == 13.0f);
+		t4 = (w == WID_AXE) || (w == WID_SWORD);
 		t9 = w == 18.0f;
 		if (t4 || t9)
 		{
@@ -1147,7 +1148,7 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 			return qk::QVR_SGIB_BLADES;
 		}
 		// if(w == WID_FIST && VR_Carry_Held(attacker, hit_hand) != world)
-		t4 = w == 0.0f;
+		t4 = w == WID_FIST;
 		if (QI (t4))
 		{
 			t90 = qc::VR_Carry_Held (attacker, G->hit_hand).ofs ();
@@ -1175,7 +1176,8 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 		// (hit_hand >= 0 && (attacker.flags & FL_CLIENT) && VRGetEntWeapon(attacker, hit_hand) == WID_LIGHTNING))
 		if (QCPP_SNE (G->hit_weapon, qstr::empty) ||
 		    (G->hit_hand >= 0.0f && (float)((int)E (attacker)->flags & (int)qk::FL_CLIENT) &&
-		     (((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) == 11.0f)))
+		     (((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) ==
+		      WID_LIGHTNING)))
 		{
 			// return QVR_SGIB_OTHER; // lightning
 			return qk::QVR_SGIB_OTHER;
@@ -1217,8 +1219,8 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 	{
 		// return (inflictor.weapon == WID_AXE || inflictor.weapon == WID_SWORD || inflictor.weapon == WID_CHAINSAW ||
 		// inflictor.weapon == WID_SUPERAXE) ?
-		if ((E (inflictor)->weapon == 2.0f) || (E (inflictor)->weapon == 13.0f) || (E (inflictor)->weapon == 14.0f) ||
-		    (E (inflictor)->weapon == 18.0f))
+		if ((E (inflictor)->weapon == WID_AXE) || (E (inflictor)->weapon == WID_SWORD) ||
+		    (E (inflictor)->weapon == WID_CHAINSAW) || (E (inflictor)->weapon == 18.0f))
 		{
 			// QVR_SGIB_BLADES : QVR_SGIB_PROPS;
 			return qk::QVR_SGIB_BLADES;
@@ -1356,7 +1358,8 @@ float VR_Corpse_DamageKind (Ent inflictor, Ent attacker)
 		if (QI (t0))
 		{
 			// VRGetEntWeapon(attacker, hit_hand) == WID_FIST && VR_Carry_Held(attacker, hit_hand) == world)
-			t5 = ((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) == 0.0f;
+			t5 = ((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) ==
+			     WID_FIST;
 		}
 		t0 = t0 && t5;
 		if (QI (t0))

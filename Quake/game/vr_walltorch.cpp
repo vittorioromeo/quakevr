@@ -148,7 +148,7 @@ void VR_WallTorch_SetShootable (Ent t, float xOn)
 	if (!QI (xOn))
 	{
 		// t.takedamage = DAMAGE_NO;
-		t.set (&qfields::takedamage, 0.0f);
+		t.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// t.health = 0;
 		t.set (&qfields::health, 0.0f);
 		// t.vr_shot_radius = 0;
@@ -1581,7 +1581,7 @@ void VR_FlameProp_Setup (Ent self, float xKind, float xCrackle)
 	// self.solid = SOLID_NOT_BUT_TOUCHABLE;
 	self.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// self.movetype = MOVETYPE_NONE; // (hangs where placed: VR_Carry_Loose makes it a falling prop once let go of)
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.flags = self.flags | FL_FORCEGRABBABLE | FL_EASYHANDTOUCH;
@@ -1774,7 +1774,7 @@ void VR_WallTorch_Setup (Ent self)
 	// self.solid = SOLID_NOT_BUT_TOUCHABLE;
 	self.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.flags = self.flags | FL_FORCEGRABBABLE; // (the hand takes it by its drawn shape: vr_physics.cpp handOn)
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_FORCEGRABBABLE));
 	// self.handtouch = VR_WallTorch_Handtouch;

@@ -232,7 +232,7 @@ void MG1_sigil_touch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT; self.model = string_null;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	game::self ().set (&qfields::model, G->string_null);
 	// MGH_RuneHunger();
 	qc::MGH_RuneHunger (game::self ());

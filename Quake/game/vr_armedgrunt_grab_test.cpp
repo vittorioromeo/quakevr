@@ -11,6 +11,8 @@
 #include "gview/vr_armedgrunt_grab_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 #include <stdio.h>
 
@@ -482,7 +484,7 @@ float VR_AGGT_InState (Ent g_, Ent p)
 	    (E (g_)->origin - G->vr_aggt_last) - (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (g_)->origin.z - G->vr_aggt_last.z)));
 	sp = t0 / qbi::max_ (0.00100000005f, G->frametime);
 	// float melee = VR_AG_Class(g.vr_ag_wid) == VR_AG_CLASS_MELEE;
-	melee = qc::VR_AG_Class (E (g_)->vr_ag_wid) == 1.0f;
+	melee = qc::VR_AG_Class (E (g_)->vr_ag_wid) == VR_AG_CLASS_MELEE;
 	// float d = vlen(g.origin - p.origin);
 	d = qbi::vlen (E (g_)->origin - E (p)->origin);
 	// if(vr_aggt_state == 0)
@@ -1151,9 +1153,9 @@ void VR_AGGT_Dual68 ()
 			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear ();
 			// vr_agt_weapon2 = WID_NAILGUN;
-			G->vr_agt_weapon2 = 6.0f;
+			G->vr_agt_weapon2 = WID_NAILGUN;
 			// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 60);
-			t90 = qc::VR_AGT_Spawn (4.0f, 60.0f).ofs ();
+			t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 60.0f).ofs ();
 			g_ = t90;
 			G->vr_agt_grunt = Ent (t90);
 			// vr_agt_weapon2 = 0;
@@ -1248,7 +1250,7 @@ void VR_AGGT_Dual68 ()
 			return;
 		}
 		// float want = vr_aggt_leg == 0 ? WID_NAILGUN : WID_SHOTGUN;
-		want = G->vr_aggt_leg == 0.0f ? 6.0f : 4.0f;
+		want = G->vr_aggt_leg == 0.0f ? WID_NAILGUN : WID_SHOTGUN;
 		// float other = vr_aggt_leg == 0 ? (g.vr_ag_prop2 ? g.vr_ag_prop2.weapon : -1) : -1;
 		other = G->vr_aggt_leg == 0.0f ? (E (g_)->vr_ag_prop2 ? E (E (g_)->vr_ag_prop2)->weapon : -1.0f) : -1.0f;
 		// VR_AGT_Check(sprintf("dual tug %s: a tug %g over its %s (the left %g), its other hand holding %s:", vr_aggt_leg == 0 ? "left" : "right",
@@ -1263,7 +1265,7 @@ void VR_AGGT_Dual68 ()
 		t3 = QI (tug && (E (E (g_)->vr_ag_prop)->weapon == want));
 		if (t3)
 		{
-			t4 = (G->vr_aggt_leg == 1.0f) || ((other == 4.0f) && E (E (g_)->vr_ag_prop)->vr_ag_left);
+			t4 = (G->vr_aggt_leg == 1.0f) || ((other == WID_SHOTGUN) && E (E (g_)->vr_ag_prop)->vr_ag_left);
 		}
 		qc::VR_AGT_Check (Str (QI (t0)), float (QF (t3) && t4));
 		// if(!tug || cvar_hget(cvarh_vr_agrunt_debug))
@@ -1325,7 +1327,7 @@ void VR_AGGT_Dual68 ()
 		// vr_ag_tug_test_force = 0;
 		G->vr_ag_tug_test_force = 0.0f;
 		// float yours = vr_aggt_leg == 0 ? WID_NAILGUN : WID_SHOTGUN;
-		yours = G->vr_aggt_leg == 0.0f ? 6.0f : 4.0f;
+		yours = G->vr_aggt_leg == 0.0f ? WID_NAILGUN : WID_SHOTGUN;
 		// VR_AGT_Check(sprintf("dual tug %s: won (%s): yours %s, it holds %s%s:", vr_aggt_leg == 0 ? "left" : "right", vr_ag_tug_why,
 		// VR_AGT_Name(p.weapon), g.vr_ag_prop ? g.vr_ag_prop.netname : "nothing", g.vr_ag_prop2 ? " and more" : ""),
 		ternary_77522 = G->vr_aggt_leg == 0.0f ? qstr::left.id () : qstr::right.id ();
@@ -1400,7 +1402,7 @@ void VR_AGGT_Saw69 ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_CHAINSAW, 120);
-		t90 = qc::VR_AGT_Spawn (14.0f, 120.0f).ofs ();
+		t90 = qc::VR_AGT_Spawn (WID_CHAINSAW, 120.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// vr_aggt_t0 = time;
@@ -1467,7 +1469,7 @@ void VR_AGGT_Saw69 ()
 		frame.loop ();
 		if (w)
 		{
-			t0 = E (w)->weapon != 14.0f;
+			t0 = E (w)->weapon != WID_CHAINSAW;
 		}
 		t0 = QF (w) && t0;
 		if (!QI (t0))
@@ -1612,7 +1614,7 @@ void VR_AGGT_Hold69 ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 80);
-		t90 = qc::VR_AGT_Spawn (4.0f, 80.0f).ofs ();
+		t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 80.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// g.health = 400; // (a throw's or a landing's impact damage, vr_ragimpact.qc, never kills it: a death drops it anyway)

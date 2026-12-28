@@ -48,6 +48,7 @@
 #include "gview/buttons.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -313,7 +314,7 @@ void button_wait ()
 {
 	QCPP_ENTERF (2245);
 	// self.state = STATE_TOP;
-	QSETF (G->self, fld::state, 176482, 0.0f);
+	QSETF (G->self, fld::state, 176482, qk::STATE_TOP);
 	// self.nextthink = self.ltime + self.wait;
 	QSETF (G->self, fld::nextthink, 176487, E (G->self)->ltime + E (G->self)->wait);
 	// self.think = button_return;
@@ -1333,7 +1334,7 @@ void button_killed (Ent self)
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
 	// self.takedamage = DAMAGE_NO;    // wil be reset upon return
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// button_fire();
 	qc::button_fire (self);
 	// };
@@ -1830,6 +1831,7 @@ void func_worldtext_banner (Ent self)
 	const FnFrame frame (fnum::func_worldtext_banner);
 	float wth;
 	// self.worldtext_halign == 2);
+
 	//
 	// self.movetype = MOVETYPE_NONE;
 	if (!((self->worldtext_halign == 0.0f) || (self->worldtext_halign == 1.0f) || (self->worldtext_halign == 2.0f)))
@@ -1838,9 +1840,9 @@ void func_worldtext_banner (Ent self)
 		bi::bprint (qstr::assertion_failure_nl_func_worldtext);
 	}
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// if(self.worldtext == NULLSTR)
@@ -1923,9 +1925,9 @@ void func_weapon_dispenser (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_weapon_dispenser);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// self.use = func_weapon_dispenser_use;
@@ -2067,9 +2069,9 @@ void func_weapon_grabbable (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_weapon_grabbable);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if(self.model != NULLSTR) { precache_model(self.model); }
 	if (QI (QCPP_SNE (self->model, I (616))))
 	{
@@ -2117,7 +2119,7 @@ void weapon_axe (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_axe);
 	// void() weapon_axe = { VR_WeaponClass_Spawn(WID_AXE, 0); };
-	qc::VR_WeaponClass_Spawn (self, 2.0f, 0.0f);
+	qc::VR_WeaponClass_Spawn (self, WID_AXE, 0.0f);
 }
 
 /*QUAKED weapon_knight_sword (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2130,7 +2132,7 @@ void weapon_knight_sword (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_knight_sword);
 	// void() weapon_knight_sword = { VR_WeaponClass_Spawn(WID_SWORD, 0); };
-	qc::VR_WeaponClass_Spawn (self, 13.0f, 0.0f);
+	qc::VR_WeaponClass_Spawn (self, WID_SWORD, 0.0f);
 }
 
 /*QUAKED weapon_hknight_sword (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2144,7 +2146,7 @@ void weapon_hknight_sword (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_hknight_sword);
 	// void() weapon_hknight_sword = { VR_WeaponClass_Spawn(WID_SWORD, QVR_WPNFLAG_USE_SECONDARY_AMMO); };
-	qc::VR_WeaponClass_Spawn (self, 13.0f, qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
+	qc::VR_WeaponClass_Spawn (self, WID_SWORD, qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
 }
 
 /*QUAKED weapon_dagger (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2160,7 +2162,7 @@ void weapon_dagger (Ent self)
 	// void() weapon_dagger = { VR_WeaponClass_Spawn(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_DAGGER)); };
 	// (tutfix3: the flags as the call returns them; the conversion read a stale OFS_RETURN, 0, so a dagger spawned as a
 	// knight's sword and vrtutorial's dagger restock, seeing no dagger, made one every 6 seconds)
-	qc::VR_WeaponClass_Spawn (self, 13.0f, qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER));
+	qc::VR_WeaponClass_Spawn (self, WID_SWORD, qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER));
 }
 
 /*QUAKED weapon_spear (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2175,7 +2177,7 @@ void weapon_spear (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_spear);
 	// void() weapon_spear = { VR_WeaponClass_Spawn(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_SPEAR)); };
-	qc::VR_WeaponClass_Spawn (self, 13.0f, qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR)); // (tutfix3: as weapon_dagger's)
+	qc::VR_WeaponClass_Spawn (self, WID_SWORD, qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR)); // (tutfix3: as weapon_dagger's)
 }
 
 /*QUAKED weapon_chainsaw (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2189,7 +2191,7 @@ void weapon_chainsaw (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_chainsaw);
 	// void() weapon_chainsaw = { VR_WeaponClass_Spawn(WID_CHAINSAW, 0); };
-	qc::VR_WeaponClass_Spawn (self, 14.0f, 0.0f);
+	qc::VR_WeaponClass_Spawn (self, WID_CHAINSAW, 0.0f);
 }
 
 /*QUAKED weapon_drill (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2216,7 +2218,7 @@ void weapon_gruntgun (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_gruntgun);
 	// void() weapon_gruntgun = { VR_WeaponClass_Spawn(WID_GRUNTGUN, 0); };
-	qc::VR_WeaponClass_Spawn (self, 15.0f, 0.0f);
+	qc::VR_WeaponClass_Spawn (self, WID_GRUNTGUN, 0.0f);
 }
 
 /*QUAKED weapon_enfrifle (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2230,7 +2232,7 @@ void weapon_enfrifle (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_enfrifle);
 	// void() weapon_enfrifle = { VR_WeaponClass_Spawn(WID_ENFRIFLE, 0); };
-	qc::VR_WeaponClass_Spawn (self, 16.0f, 0.0f);
+	qc::VR_WeaponClass_Spawn (self, WID_ENFRIFLE, 0.0f);
 }
 
 // buttons.qc:986
@@ -2933,9 +2935,9 @@ void func_enemy_dispenser (Ent self)
 		}
 		// self.movetype = MOVETYPE_NONE;
 	}
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// self.use = func_enemy_dispenser_use;

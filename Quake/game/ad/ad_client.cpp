@@ -243,7 +243,7 @@ void ad_SetNewParms ()
 	}
 	else
 	{
-		G->parm2 = 100.0f;
+		G->parm2 = qk::ad_HEAL_PLAYMAX;
 		// parm3 = 0;  parm9 = 0;   // Armourtype and value
 	}
 	G->parm3 = 0.0f;
@@ -1561,7 +1561,7 @@ void ad_PutClientInServer ()
 	// self.ad_th_die = ad_player_death;
 	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_player_death));
 	// self.deadflag = ad_DEAD_NO;   // The player is alive!
-	self.set (&qfields::deadflag, 0.0f);
+	self.set (&qfields::deadflag, qk::DEAD_NO);
 	// self.ad_pausetime = 0;     // make sure player has 0 velocity when spawning
 	self.set (&qfields::ad_pausetime, 0.0f);
 	// ad_update_hud_totals(ad_HUD_MONSTERS); // Make screen total is correct

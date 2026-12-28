@@ -1252,9 +1252,9 @@ void ad_light_candle ()
 	// self.frame = 1 + (self.t_width-1)*2; // Def = on state
 	game::self ().set (&qfields::frame, 1.0f + ((E (G->self)->t_width + -1.0f) * 2.0f));
 	// self.movetype = ad_MOVETYPE_NONE;   // Create baseline
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.nextthink = 0;
 	game::self ().set (&qfields::nextthink, 0.0f);
 	// if (!self.lip) self.lip = 16;

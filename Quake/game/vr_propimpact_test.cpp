@@ -20,6 +20,7 @@
 #include "gview/vr_propimpact_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 #include <glm/common.hpp>
 
 #ifdef QVR_TESTS
@@ -242,7 +243,7 @@ void VR_PropImp_StandInDie (Ent self)
 	// vr_propimp_dead = TRUE;
 	G->vr_propimp_dead = 1.0f;
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// };
 }
 
@@ -1002,9 +1003,9 @@ Ent VR_PropImp_LightMake (float k, glm::vec3 xAt)
 		return Ent (c);
 	}
 	// float wid = k == 0 ? WID_NAILGUN : (k == 1 ? WID_SUPER_NAILGUN : (k == 2 ? WID_LIGHTNING : 0));
-	wid = k == 0.0f ? 6.0f : (k == 1.0f ? 7.0f : (k == 2.0f ? 11.0f : 0.0f));
+	wid = k == 0.0f ? WID_NAILGUN : (k == 1.0f ? WID_SUPER_NAILGUN : (k == 2.0f ? WID_LIGHTNING : 0.0f));
 	// float aid = k == 2 ? AID_CELLS : (k == 3 ? AID_SHELLS : AID_NAILS);
-	aid = k == 2.0f ? qk::AID_CELLS : (k == 3.0f ? qk::AID_SHELLS : 2.0f);
+	aid = k == 2.0f ? qk::AID_CELLS : (k == 3.0f ? qk::AID_SHELLS : qk::AID_NAILS);
 	// return VR_Reload_MakeRound(wid, aid, k == 3 ? 1 : 20, xAt, '0 0 0');
 	return qc::VR_Reload_MakeRound (wid, aid, k == 3.0f ? 1.0f : 20.0f, xAt, glm::vec3 (0.0f, 0.0f, 0.0f));
 }
@@ -2091,8 +2092,8 @@ void VR_PropImp_MtStep ()
 		from = mid - (fwd * (E (m)->maxs.x + 40.0f));
 		// t = VR_Reload_MakeRound(c == 0 ? WID_NAILGUN : (c == 1 ? WID_SUPER_NAILGUN : WID_LIGHTNING),
 		// c == 2 ? AID_CELLS : AID_NAILS, 20, from, '0 0 0');
-		t = qc::VR_Reload_MakeRound (c == 0.0f ? 6.0f : (c == 1.0f ? 7.0f : 11.0f),
-		                             c == 2.0f ? qk::AID_CELLS : 2.0f,
+		t = qc::VR_Reload_MakeRound (c == 0.0f ? WID_NAILGUN : (c == 1.0f ? WID_SUPER_NAILGUN : WID_LIGHTNING),
+		                             c == 2.0f ? qk::AID_CELLS : qk::AID_NAILS,
 		                             20.0f,
 		                             from,
 		                             glm::vec3 (0.0f, 0.0f, 0.0f))
@@ -2627,7 +2628,7 @@ float VR_GT_Deliver (Ent m)
 	}
 	else
 	{
-		Ent (pr).set (&qfields::throwhit, 0.0f);
+		Ent (pr).set (&qfields::throwhit, qk::QVR_THROWHIT_NEVER_HIT);
 		// pr.owner = self;
 		Ent (pr).set (&qfields::owner, G->self);
 		// pr.carry_thrown = time;

@@ -21,6 +21,7 @@
 #include "gview/vr_ad_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -448,7 +449,7 @@ void AD_HealthItemsTest (float request, Ent p)
 	// self = p;
 	G->self = p;
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, WeaponIdToBaseClipSize(WID_SHOTGUN));
-	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, qc::WeaponIdToBaseClipSize (4.0f));
+	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_SHOTGUN, 0.0f, qc::WeaponIdToBaseClipSize (WID_SHOTGUN));
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 	// vr_ad_test_clip = VRGetEntWeaponClip(p, cVR_MainHand);
@@ -1094,7 +1095,7 @@ void AD_RulesTest (float request, Ent p)
 		// self = p;
 		G->self = p;
 		// float wid = request == 40 ? WID_SHOTGUN : (request == 41 ? WID_SUPER_SHOTGUN : WID_GRUNTGUN);
-		wid = request == 40.0f ? 4.0f : (request == 41.0f ? 5.0f : 15.0f);
+		wid = request == 40.0f ? WID_SHOTGUN : (request == 41.0f ? WID_SUPER_SHOTGUN : WID_GRUNTGUN);
 		// VRGiveEntWeapon(p, cVR_MainHand, wid, 0, WeaponIdToBaseClipSize(wid));
 		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, wid, 0.0f, qc::WeaponIdToBaseClipSize (wid));
 		// W_SetCurrentAmmoFor(cVR_MainHand);
@@ -1123,7 +1124,7 @@ void AD_RulesTest (float request, Ent p)
 		// g.solid = SOLID_SLIDEBOX;
 		Ent (g_).set (&qfields::solid, qk::SOLID_SLIDEBOX);
 		// g.movetype = MOVETYPE_NONE;
-		Ent (g_).set (&qfields::movetype, 0.0f);
+		Ent (g_).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// g.health = 10000;
 		Ent (g_).set (&qfields::health, 10000.0f);
 		// g.think = SUB_Null;
@@ -1169,14 +1170,14 @@ void AD_RulesTest (float request, Ent p)
 		                         E (g_)->solid,
 		                         E (g_)->flags));
 		// vr_pellet_damage = wid == WID_GRUNTGUN ? cvar_hget(cvarh_vr_gruntgun_damage) : 4;
-		G->vr_pellet_damage = wid == 15.0f ? qbi::cvar_hget (G->cvarh_vr_gruntgun_damage) : 4.0f;
+		G->vr_pellet_damage = wid == WID_GRUNTGUN ? qbi::cvar_hget (G->cvarh_vr_gruntgun_damage) : 4.0f;
 		// AD_FirePellets(cVR_MainHand, wid == WID_GRUNTGUN ? 1 : (wid == WID_SHOTGUN ? 6 : 14), dir,
 		// wid == WID_GRUNTGUN ? VR_BURST_SPREAD : '0.01 0.01 0', muzzle);
 		qc::AD_FirePellets (game::self (),
-		                    1.0f,
-		                    wid == 15.0f ? 1.0f : (wid == 4.0f ? 6.0f : 14.0f),
+		                    qk::cVR_MainHand,
+		                    wid == WID_GRUNTGUN ? 1.0f : (wid == WID_SHOTGUN ? 6.0f : 14.0f),
 		                    dir,
-		                    wid == 15.0f ? qk::VR_BURST_SPREAD : glm::vec3 (0.00999999978f, 0.00999999978f, 0.0f),
+		                    wid == WID_GRUNTGUN ? qk::VR_BURST_SPREAD : glm::vec3 (0.00999999978f, 0.00999999978f, 0.0f),
 		                    muzzle);
 		// vr_pellet_damage = 0;
 		G->vr_pellet_damage = 0.0f;
@@ -1249,11 +1250,11 @@ void AD_RulesTest (float request, Ent p)
 		// self = p;
 		G->self = p;
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 6);
-		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, 6.0f);
+		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_SHOTGUN, 0.0f, 6.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 		// VRGiveEntWeapon(p, cVR_OffHand, WID_SUPER_SHOTGUN, 0, 2);
-		qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 5.0f, 0.0f, 2.0f);
+		qc::VRGiveEntWeapon (p, qk::cVR_OffHand, WID_SUPER_SHOTGUN, 0.0f, 2.0f);
 		// W_SetCurrentAmmoFor(cVR_OffHand);
 		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_OffHand);
 		// string offModel = p.weaponmodel2;

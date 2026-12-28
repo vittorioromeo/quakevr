@@ -15,6 +15,7 @@
 #include "game_ent.h"
 #include "vr_to.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -165,7 +166,7 @@ void HIP_powerup_touch (Ent self)
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// VR_ItemUtil_EntAddItem(other, self.vr_itemId);
 	qc::VR_ItemUtil_EntAddItem (G->other, self->vr_itemId);
 	// self.model = string_null;
@@ -240,7 +241,7 @@ void horn_touch ()
 		self.set (&qfields::think, game::Fn (fnum::SUB_regen));
 	}
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
 	// item_taken = ITEM_TAKEN_FIRED; // (taken; its targets fired here, charmed: itemTouch doesn't fire them again uncharmed)
@@ -361,7 +362,7 @@ void weapon_mjolnir (Ent self)
 		return;
 	}
 	// impl_weapon_item("progs/g_hammer.mdl", WID_MJOLNIR);
-	qc::impl_weapon_item (self, qstr::progs_g_hammer_mdl, 3.0f);
+	qc::impl_weapon_item (self, qstr::progs_g_hammer_mdl, WID_MJOLNIR);
 	// }
 }
 
@@ -373,7 +374,7 @@ void weapon_laser_gun (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_laser_gun);
 	// impl_weapon_item("progs/g_laserg.mdl", WID_LASER_CANNON);
-	qc::impl_weapon_item (self, qstr::progs_g_laserg_mdl, 12.0f);
+	qc::impl_weapon_item (self, qstr::progs_g_laserg_mdl, WID_LASER_CANNON);
 	// }
 }
 
@@ -385,7 +386,7 @@ void weapon_proximity_gun (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_proximity_gun);
 	// impl_weapon_item("progs/g_prox.mdl", WID_PROXIMITY_GUN);
-	qc::impl_weapon_item (self, qstr::progs_g_prox_mdl, 9.0f);
+	qc::impl_weapon_item (self, qstr::progs_g_prox_mdl, WID_PROXIMITY_GUN);
 	// }
 }
 
@@ -552,7 +553,7 @@ void spikemine_Touch ()
 	// setmodel(self, "progs/s_explod.spr");
 	bi::setmodel (G->self, qstr::progs_s_explod_spr);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// s_explode1();
 	game::playFrame (game::Fn (fnum::s_explode1));
 	// };
@@ -1540,7 +1541,7 @@ void trap_gravity_well (Ent self)
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setsize(self, '-16 -16 -16','16 16 16');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 16.0f));
 	// if(self.dmg == 0)

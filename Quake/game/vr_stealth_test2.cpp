@@ -13,6 +13,7 @@
 #include "gview/vr_stealth_test2.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -243,7 +244,7 @@ void VR_STT2_Calm (Ent m, float yaw)
 	m.set (&qfields::oldenemy, G->world);
 	m.set (&qfields::enemy, G->world);
 	// m.stl_state = STL_IDLE;
-	m.set (&qfields::stl_state, 0.0f);
+	m.set (&qfields::stl_state, qk::STL_IDLE);
 	// m.stl_phase = 0;
 	m.set (&qfields::stl_phase, 0.0f);
 	// m.stl_meter = 0;
@@ -543,57 +544,57 @@ float VR_STT2_GunReach (float xWeapon)
 {
 	const FnFrame frame (fnum::VR_STT2_GunReach);
 	// if(xWeapon == WID_SHOTGUN) { return 1100; }
-	if (xWeapon == 4.0f)
+	if (xWeapon == WID_SHOTGUN)
 	{
 		return 1100.0f;
 	}
 	// if(xWeapon == WID_SUPER_SHOTGUN) { return 1300; }
-	if (xWeapon == 5.0f)
+	if (xWeapon == WID_SUPER_SHOTGUN)
 	{
 		return 1300.0f;
 	}
 	// if(xWeapon == WID_NAILGUN) { return 800; }
-	if (xWeapon == 6.0f)
+	if (xWeapon == WID_NAILGUN)
 	{
 		return 800.0f;
 	}
 	// if(xWeapon == WID_NAILPISTOL) { return 700; }
-	if (xWeapon == 29.0f)
+	if (xWeapon == WID_NAILPISTOL)
 	{
 		return 700.0f;
 	}
 	// if(xWeapon == WID_FLAREGUN) { return 600; }
-	if (xWeapon == 30.0f)
+	if (xWeapon == WID_FLAREGUN)
 	{
 		return 600.0f;
 	}
 	// if(xWeapon == WID_REVOLVER) { return 1200; }
-	if (xWeapon == 31.0f)
+	if (xWeapon == WID_REVOLVER)
 	{
 		return 1200.0f;
 	}
 	// if(xWeapon == WID_SUPER_NAILGUN) { return 900; }
-	if (xWeapon == 7.0f)
+	if (xWeapon == WID_SUPER_NAILGUN)
 	{
 		return 900.0f;
 	}
 	// if(xWeapon == WID_GRENADE_LAUNCHER || xWeapon == WID_PROXIMITY_GUN) { return 600; }
-	if ((xWeapon == 8.0f) || (xWeapon == 9.0f))
+	if ((xWeapon == WID_GRENADE_LAUNCHER) || (xWeapon == WID_PROXIMITY_GUN))
 	{
 		return 600.0f;
 	}
 	// if(xWeapon == WID_ROCKET_LAUNCHER || xWeapon == WID_LIGHTNING || xWeapon == WID_LASER_CANNON) { return 900; }
-	if ((xWeapon == 10.0f) || (xWeapon == 11.0f) || (xWeapon == 12.0f))
+	if ((xWeapon == WID_ROCKET_LAUNCHER) || (xWeapon == WID_LIGHTNING) || (xWeapon == WID_LASER_CANNON))
 	{
 		return 900.0f;
 	}
 	// if(xWeapon == WID_CHAINSAW) { return 700; }
-	if (xWeapon == 14.0f)
+	if (xWeapon == WID_CHAINSAW)
 	{
 		return 700.0f;
 	}
 	// if(xWeapon == WID_GRAPPLE) { return 250; }
-	if (xWeapon == 1.0f)
+	if (xWeapon == WID_GRAPPLE)
 	{
 		return 250.0f;
 	}
@@ -1569,7 +1570,7 @@ void VR_STT2_Frame ()
 				{
 					awake = awake + 1.0f;
 				}
-				else if (E (h2)->stl_state == 1.0f)
+				else if (E (h2)->stl_state == qk::STL_ALERT)
 				{
 					alert = alert + 1.0f;
 				}

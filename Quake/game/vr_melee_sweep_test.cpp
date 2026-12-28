@@ -12,6 +12,7 @@
 #include "gview/vr_melee_sweep_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -404,7 +405,7 @@ void VR_Melee_SweepTest (Ent p)
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, qk::SOLID_BBOX);
 	// t.movetype = MOVETYPE_NONE;
-	Ent (t).set (&qfields::movetype, 0.0f);
+	Ent (t).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// t.takedamage = DAMAGE_AIM;
 	Ent (t).set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// t.health = 1000;
@@ -822,7 +823,7 @@ void VR_Melee_BladeShapeTest (Ent p)
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, qk::SOLID_BBOX);
 	// t.movetype = MOVETYPE_NONE;
-	Ent (t).set (&qfields::movetype, 0.0f);
+	Ent (t).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// t.takedamage = DAMAGE_AIM;
 	Ent (t).set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// t.health = 1000;
@@ -958,7 +959,7 @@ float VR_MSWT_FistProbe (Ent self, Ent b, Ent xT, glm::vec3 xGrip, glm::vec3 xFa
 	// VR_Melee_Layout(VR_MTHING_FIST);
 	qc::VR_Melee_Layout (qk::VR_MTHING_FIST);
 	// b.mh_thing = VR_MTHING_FIST;
-	b.set (&qfields::mh_thing, 0.0f);
+	b.set (&qfields::mh_thing, qk::VR_MTHING_FIST);
 	// b.mh_free = FALSE;
 	b.set (&qfields::mh_free, 0.0f);
 	// b.mh_struck = world;
@@ -1073,7 +1074,7 @@ void VR_Melee_FistLineTest (Ent p)
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, qk::SOLID_BBOX);
 	// t.movetype = MOVETYPE_NONE;
-	Ent (t).set (&qfields::movetype, 0.0f);
+	Ent (t).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// t.takedamage = DAMAGE_AIM;
 	Ent (t).set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// t.health = 1000;
@@ -2079,7 +2080,7 @@ void VR_Melee_LineEndsTest (Ent p)
 	// t.solid = SOLID_BBOX;
 	Ent (t).set (&qfields::solid, qk::SOLID_BBOX);
 	// t.movetype = MOVETYPE_NONE;
-	Ent (t).set (&qfields::movetype, 0.0f);
+	Ent (t).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// t.takedamage = DAMAGE_AIM;
 	Ent (t).set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// t.health = 1000;
@@ -2118,7 +2119,7 @@ void VR_B1_Pick (float xI)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_B1_Pick);
 	// vr_b1_wid = WID_SWORD;
-	G->vr_b1_wid = 13.0f;
+	G->vr_b1_wid = WID_SWORD;
 	// vr_b1_flags = 0;
 	G->vr_b1_flags = 0.0f;
 	// vr_b1_name = "the knight's sword";
@@ -2134,7 +2135,7 @@ void VR_B1_Pick (float xI)
 	// else if(xI == 2) { vr_b1_wid = WID_AXE; vr_b1_name = "the axe"; }
 	if (xI == 2.0f)
 	{
-		G->vr_b1_wid = 2.0f;
+		G->vr_b1_wid = WID_AXE;
 		G->vr_b1_name = qstr::the_axe;
 		// };
 		return;
@@ -2150,7 +2151,7 @@ void VR_B1_Pick (float xI)
 	// else if(xI == 4) { vr_b1_wid = WID_CHAINSAW; vr_b1_name = "the chainsaw"; }
 	if (xI == 4.0f)
 	{
-		G->vr_b1_wid = 14.0f;
+		G->vr_b1_wid = WID_CHAINSAW;
 		G->vr_b1_name = qstr::the_chainsaw;
 		// };
 		return;
@@ -2269,7 +2270,7 @@ float VR_B1_DecapShapeNo (Ent self, float xThing, float xOwn, float xF)
 	// b.mh_free = FALSE;
 	Ent (b).set (&qfields::mh_free, 0.0f);
 	// b.mh_kind = VR_MKIND_SLASH;
-	Ent (b).set (&qfields::mh_kind, 0.0f);
+	Ent (b).set (&qfields::mh_kind, qk::VR_MKIND_SLASH);
 	// b.mh_wid = vr_b1_wid;
 	Ent (b).set (&qfields::mh_wid, G->vr_b1_wid);
 	// b.mh_c_f = xF; // (the point that struck: there)

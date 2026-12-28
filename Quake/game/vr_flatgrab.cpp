@@ -184,7 +184,7 @@ float VR_FlatGrab_UsesHoldPose (Ent self)
 		return 0.0f;
 	}
 	// float h = cVR_OffHand;
-	h = 0.0f;
+	h = qk::cVR_OffHand;
 	// while(h <= cVR_MainHand)
 	for (;;)
 	{
@@ -1433,7 +1433,7 @@ void VR_FlatGrab_ReleaseHeld (Ent self, Ent xRag, glm::vec3 xVel)
 		// float dragged = FALSE;
 		dragged = 0.0f;
 		// float h = cVR_OffHand;
-		h = 0.0f;
+		h = qk::cVR_OffHand;
 		// while(h <= cVR_MainHand)
 		for (;;)
 		{
@@ -1514,7 +1514,7 @@ void VR_FlatGrab_ReleaseAll ()
 	// float released = FALSE;
 	released = 0.0f;
 	// float h = cVR_OffHand;
-	h = 0.0f;
+	h = qk::cVR_OffHand;
 	// while(h <= cVR_MainHand)
 	for (;;)
 	{
@@ -1666,8 +1666,8 @@ float VR_FlatGrab_CatchTry ()
 				}
 				else
 				{
-					I (OFS_RETURN) = qc::VR_Blow (self, 0.0f).ofs ();
-					if (qc::VR_Grenade_HandCatches (self, 0.0f, Ent (QI (F (OFS_RETURN)))) != 0.0f)
+					I (OFS_RETURN) = qc::VR_Blow (self, qk::cVR_OffHand).ofs ();
+					if (qc::VR_Grenade_HandCatches (self, qk::cVR_OffHand, Ent (QI (F (OFS_RETURN)))) != 0.0f)
 					{
 						// h = cVR_OffHand;
 						h = qk::cVR_OffHand;

@@ -513,9 +513,9 @@ void ad_setup_fog_controller (Ent self)
 		// ad_fog_control.ad_classtype = ad_CT_CONTROL;
 		G->ad_fog_control.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
 		// ad_fog_control.solid = ad_SOLID_NOT;   // No world interaction
-		G->ad_fog_control.set (&qfields::solid, 0.0f);
+		G->ad_fog_control.set (&qfields::solid, qk::SOLID_NOT);
 		// ad_fog_control.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-		G->ad_fog_control.set (&qfields::movetype, 0.0f);
+		G->ad_fog_control.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// setorigin(ad_fog_control, '0 0 0');
 		bi::setorigin (G->ad_fog_control, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// setsize(ad_fog_control, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -720,9 +720,9 @@ void ad_setup_skyfog_controller (Ent self)
 		// ad_skyfog_control.ad_classtype = ad_CT_CONTROL;
 		G->ad_skyfog_control.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
 		// ad_skyfog_control.solid = ad_SOLID_NOT;   // No world interaction
-		G->ad_skyfog_control.set (&qfields::solid, 0.0f);
+		G->ad_skyfog_control.set (&qfields::solid, qk::SOLID_NOT);
 		// ad_skyfog_control.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-		G->ad_skyfog_control.set (&qfields::movetype, 0.0f);
+		G->ad_skyfog_control.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// setorigin(ad_skyfog_control, '0 0 0');
 		bi::setorigin (G->ad_skyfog_control, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// setsize(ad_skyfog_control, ad_VEC_ORIGIN, ad_VEC_ORIGIN);

@@ -8,6 +8,7 @@
 #include "gview/vr_botgrab_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -134,7 +135,7 @@ void VR_BG_Hold ()
 		if (((E (v)->weapon + (E (v)->weapon2 * 0.0f)) == 0.0f) != 0.0f)
 		{
 			// VR_DMT_ArmWith(v, WID_SHOTGUN); // (held by his grip; its model his client draws: W_SetCurrentAmmoFor)
-			qc::VR_DMT_ArmWith (Ent (v), 4.0f);
+			qc::VR_DMT_ArmWith (Ent (v), WID_SHOTGUN);
 		}
 		// return;
 		return;
@@ -151,7 +152,7 @@ void VR_BG_Hold ()
 	// v.button0 = 0;
 	Ent (v).set (&qfields::button0, 0.0f);
 	// v.takedamage = DAMAGE_NO;
-	Ent (v).set (&qfields::takedamage, 0.0f);
+	Ent (v).set (&qfields::takedamage, qk::DAMAGE_NO);
 	// };
 }
 
@@ -365,9 +366,9 @@ void VR_BG_Run (float ask)
 		// vr_bg_filled = TRUE;
 		G->vr_bg_filled = 1.0f;
 		// VR_FNK_SetHolsters(vr_dmt_human, WID_REVOLVER, WID_REVOLVER, WID_NAILGUN, WID_NAILGUN, WID_SHOTGUN, WID_SHOTGUN);
-		qc::VR_FNK_SetHolsters (G->vr_dmt_human, 31.0f, 31.0f, 6.0f, 6.0f, 4.0f, 4.0f);
+		qc::VR_FNK_SetHolsters (G->vr_dmt_human, WID_REVOLVER, WID_REVOLVER, WID_NAILGUN, WID_NAILGUN, WID_SHOTGUN, WID_SHOTGUN);
 		// VR_FNK_SetHolsters(vr_bg_victim, WID_REVOLVER, WID_REVOLVER, WID_NAILGUN, WID_NAILGUN, WID_SHOTGUN, WID_SHOTGUN);
-		qc::VR_FNK_SetHolsters (G->vr_bg_victim, 31.0f, 31.0f, 6.0f, 6.0f, 4.0f, 4.0f);
+		qc::VR_FNK_SetHolsters (G->vr_bg_victim, WID_REVOLVER, WID_REVOLVER, WID_NAILGUN, WID_NAILGUN, WID_SHOTGUN, WID_SHOTGUN);
 	}
 	// if(ask == 16 || ask == 23 || ask == 24)
 	if ((ask == 16.0f) || (ask == 23.0f) || (ask == 24.0f))

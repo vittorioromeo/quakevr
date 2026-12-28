@@ -9,6 +9,7 @@
 #include "gview/vr_disarmhull_view_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -88,7 +89,7 @@ void VR_DHV_Frame ()
 		// vr_agk_test_hold = VR_AGK_AIM + 1;
 		G->vr_agk_test_hold = 2.0f;
 		// vr_agt_grunt = g = VR_AGT_Spawn(vr_dhv_w ? WID_SWORD : WID_AXE, 48);
-		t90 = qc::VR_AGT_Spawn (G->vr_dhv_w != 0.0f ? 13.0f : 2.0f, 48.0f).ofs ();
+		t90 = qc::VR_AGT_Spawn (G->vr_dhv_w != 0.0f ? WID_SWORD : WID_AXE, 48.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// vr_dhv_still = 0;

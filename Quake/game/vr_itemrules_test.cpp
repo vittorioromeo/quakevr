@@ -13,6 +13,7 @@
 #include "gview/vr_itemrules_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -250,7 +251,7 @@ void VR_ITT_Set (Ent p, float xStep)
 		}
 		else
 		{
-			ternary_77503 = qc::VR_MaxAmmo (p, 1.0f);
+			ternary_77503 = qc::VR_MaxAmmo (p, qk::AID_SHELLS);
 		}
 		p.set (&qfields::ammo_shells, ternary_77503);
 		// };
@@ -425,7 +426,7 @@ void VR_ItemTargetsTest_Run ()
 	}
 	bi::remove (Ent (counter));
 	// VRSetEntWeapon(p, cVR_MainHand, WID_FIST);
-	qc::VRSetEntWeapon (Ent (p), qk::cVR_MainHand, 0.0f);
+	qc::VRSetEntWeapon (Ent (p), qk::cVR_MainHand, WID_FIST);
 	// p.health = oldHealth;
 	Ent (p).set (&qfields::health, oldHealth);
 	// p.ammo_shells = oldShells;
@@ -783,7 +784,7 @@ void VR_ReadyTest_Start (Ent self)
 	// entity p = self;
 	p = self.ofs ();
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, WeaponIdToBaseClipSize(WID_SHOTGUN));
-	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 4.0f, 0.0f, qc::WeaponIdToBaseClipSize (4.0f));
+	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_SHOTGUN, 0.0f, qc::WeaponIdToBaseClipSize (WID_SHOTGUN));
 	// p.ammo_shells = max(p.ammo_shells, 25);
 	F (OFS_RETURN) = qbi::max_ (E (p)->ammo_shells, 25.0f);
 	Ent (p).set (&qfields::ammo_shells, F (OFS_RETURN));
@@ -846,8 +847,8 @@ void VR_ReadyTest_Frame ()
 		// p.vr_readytime = time + 30; // (his own spawn)
 		Ent (p).set (&qfields::vr_readytime, G->time + 30.0f);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, WeaponIdToBaseClipSize(WID_SHOTGUN)); // (loaded again)
-		F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (4.0f);
-		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 4.0f, 0.0f, F (OFS_RETURN));
+		F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (WID_SHOTGUN);
+		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_SHOTGUN, 0.0f, F (OFS_RETURN));
 		// vr_rdt_clip = VR_RDT_Clip();
 		G->vr_rdt_clip = qc::VR_RDT_Clip ();
 		// VR_Test_Check(vr_rdt_clip > 0, sprintf("the shotgun is loaded again (%g)", vr_rdt_clip));
@@ -899,9 +900,9 @@ void VR_MjolnirModelTest_Run ()
 	// entity p = self;
 	p = G->self.ofs ();
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_MJOLNIR, 0, 0);
-	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 3.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_MJOLNIR, 0.0f, 0.0f);
 	// p.weapon = WID_MJOLNIR;
-	Ent (p).set (&qfields::weapon, 3.0f);
+	Ent (p).set (&qfields::weapon, WID_MJOLNIR);
 	// CheckPowerups();
 	qc::CheckPowerups (game::self ());
 	// VR_Test_Check(p.modelindex != 0 && p.modelindex == modelindex_player,
@@ -924,9 +925,9 @@ void VR_MjolnirModelTest_Run ()
 	// p.health = hadHealth;
 	Ent (p).set (&qfields::health, hadHealth);
 	// VRSetEntWeapon(p, cVR_MainHand, WID_FIST);
-	qc::VRSetEntWeapon (Ent (p), qk::cVR_MainHand, 0.0f);
+	qc::VRSetEntWeapon (Ent (p), qk::cVR_MainHand, WID_FIST);
 	// p.weapon = WID_FIST;
-	Ent (p).set (&qfields::weapon, 0.0f);
+	Ent (p).set (&qfields::weapon, WID_FIST);
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict ();
 	// };
@@ -1036,7 +1037,7 @@ void VR_CrucialLiftTest_Run ()
 	t0 = QI (QCPP_SEQ (E (gun)->model, G->string_null));
 	if (t0)
 	{
-		F (OFS_RETURN) = qc::VR_WeaponUtil_EntHasWeapon (Ent (p), 5.0f);
+		F (OFS_RETURN) = qc::VR_WeaponUtil_EntHasWeapon (Ent (p), WID_SUPER_SHOTGUN);
 	}
 	// "the map's super shotgun taken");
 	qc::VR_Test_Check (float (QF (t0) && F (OFS_RETURN)), qstr::the_map_s_super_shotgun_taken);

@@ -69,7 +69,7 @@ void time_chunk (Ent self)
 	// setmodel(timeChunk, "progs/timegib.mdl");
 	bi::setmodel (Ent (timeChunk), qstr::progs_timegib_mdl);
 	// timeChunk.solid = SOLID_NOT;
-	Ent (timeChunk).set (&qfields::solid, 0.0f);
+	Ent (timeChunk).set (&qfields::solid, qk::SOLID_NOT);
 	// timeChunk.movetype = MOVETYPE_TOSS;
 	Ent (timeChunk).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// makevectors(self.owner.angles);
@@ -241,11 +241,11 @@ void time_crash_impl ()
 	const FnFrame frame (fnum::time_crash_impl);
 	const Ent self = game::self ();
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.movetype = MOVETYPE_FLY;
 	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.velocity = '0 0 -50';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, -50.0f));
 	// self.avelocity = '15 0 5';
@@ -476,7 +476,7 @@ void item_time_core (Ent self)
 	// setmodel(self, "progs/timecore.mdl");
 	bi::setmodel (self, qstr::progs_timecore_mdl);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_FLY;
 	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.avelocity = '60 60 60';

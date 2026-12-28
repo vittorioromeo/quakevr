@@ -10,6 +10,7 @@
 #include "gview/vr_elite3_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -71,9 +72,9 @@ void VR_E3_Spawn ()
 	// vr_att_dist = 200;
 	G->vr_att_dist = 200.0f;
 	// e3_ents[0] = VR_ATT_Spawn(0, WID_SHOTGUN, -70, 0);
-	G->e3_ents[0] = qc::VR_ATT_Spawn (0.0f, 4.0f, -70.0f, 0.0f).ofs ();
+	G->e3_ents[0] = qc::VR_ATT_Spawn (0.0f, WID_SHOTGUN, -70.0f, 0.0f).ofs ();
 	// e3_ents[1] = VR_ATT_Spawn(0, WID_SHOTGUN, 70, VR_ATTR_ELITE);
-	G->e3_ents[1] = qc::VR_ATT_Spawn (0.0f, 4.0f, 70.0f, qk::VR_ATTR_ELITE).ofs ();
+	G->e3_ents[1] = qc::VR_ATT_Spawn (0.0f, WID_SHOTGUN, 70.0f, qk::VR_ATTR_ELITE).ofs ();
 	// vr_att_dist = 0;
 	G->vr_att_dist = 0.0f;
 	// e3_done[0] = e3_done[1] = 0;

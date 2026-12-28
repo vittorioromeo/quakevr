@@ -267,11 +267,11 @@ void ad_ogre_fishsetup (Ent self)
 		// self.lefty = 0.01;    // Exponential increase
 		self.set (&qfields::lefty, 0.00999999978f);
 		// self.solid = ad_SOLID_NOT;   // No interaction with world
-		self.set (&qfields::solid, 0.0f);
+		self.set (&qfields::solid, qk::SOLID_NOT);
 		// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-		self.set (&qfields::movetype, 0.0f);
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.takedamage = ad_DAMAGE_NO;
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// self.ad_noradiusdmg = ad_TRUE;
 		self.set (&qfields::ad_noradiusdmg, 1.0f);
 		// self.ad_gibhealth = ad_MON_NEVERGIB;
@@ -361,9 +361,9 @@ void ad_monster_ogre_fishing ()
 	// precache_sound ("ogre/ogrefish_flappy.wav");
 	bi::precache_sound (qstr::ogre_ogrefish_flappy_wav);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_WIDE;
 	if (self->ad_bboxtype < 1.0f)
 	{

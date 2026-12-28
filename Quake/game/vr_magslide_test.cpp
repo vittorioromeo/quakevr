@@ -11,6 +11,7 @@
 #include "gview/vr_magslide_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -147,7 +148,7 @@ void VR_MST_Give (float xWid, float xClip)
 	qc::W_SetCurrentAmmoFor (game::self (), G->vr_mst_hand);
 	// if(VRGetEntWeapon(p, VRGetOtherHand(vr_mst_hand)) != WID_FIST)
 	t3 = (0.0f * (G->vr_mst_hand != 0.0f)) + (G->vr_mst_hand == 0.0f);
-	if (((E (p)->weapon * (t3 != 0.0f)) + (E (p)->weapon2 * (t3 == 0.0f))) != 0.0f)
+	if (((E (p)->weapon * (t3 != 0.0f)) + (E (p)->weapon2 * (t3 == 0.0f))) != WID_FIST)
 	{
 		// VRGiveEntWeapon(p, VRGetOtherHand(vr_mst_hand), WID_FIST, 0, 0);
 		qc::VRGiveEntWeapon (Ent (p), (0.0f * (G->vr_mst_hand != 0.0f)) + (G->vr_mst_hand == 0.0f), 0.0f, 0.0f, 0.0f);
@@ -375,7 +376,7 @@ void VR_MagSlide_TestFrame ()
 		if (f == 1.0f)
 		{
 			// VR_MST_Give(WID_NAILPISTOL, 12);
-			qc::VR_MST_Give (29.0f, 12.0f);
+			qc::VR_MST_Give (WID_NAILPISTOL, 12.0f);
 			// localcmd(sprintf("vr_test_magslide %g\n", vr_mst_hand == cVR_MainHand ? 1 : 2));
 			bi::localcmd (bi::sprintf (qstr::vr_test_magslide_g_nl, G->vr_mst_hand == qk::cVR_MainHand ? 1.0f : 2.0f));
 			// VR_MST_Pose(0);
@@ -465,7 +466,7 @@ void VR_MagSlide_TestFrame ()
 		// vector way = vr_reload_out_way;
 		way = G->vr_reload_out_way;
 		// VR_Test_Check(r != vr_mst_r0 && r.vr_ammo_count == 12 && r.vr_ammo_wid == WID_NAILPISTOL, sprintf("free at its end: a magazine of %g", r.vr_ammo_count));
-		t0 = (r != G->vr_mst_r0.ofs ()) && (E (r)->vr_ammo_count == 12.0f) && (E (r)->vr_ammo_wid == 29.0f);
+		t0 = (r != G->vr_mst_r0.ofs ()) && (E (r)->vr_ammo_count == 12.0f) && (E (r)->vr_ammo_wid == WID_NAILPISTOL);
 		bi::sprintf (qstr::free_at_its_end_a_magazine, E (r)->vr_ammo_count);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 		// vector end = '1 0 0' * cvar_hget(cvarh_vr_test_magslide_x) + '0 1 0' * cvar_hget(cvarh_vr_test_magslide_y) + '0 0 1' * cvar_hget(cvarh_vr_test_magslide_z);
@@ -803,7 +804,7 @@ void VR_MagSlide_TestFrame ()
 		if (f == 1.0f)
 		{
 			// VR_MST_Give(WID_NAILGUN, 0);
-			qc::VR_MST_Give (6.0f, 0.0f);
+			qc::VR_MST_Give (WID_NAILGUN, 0.0f);
 			// VRSetEntWeaponFlags(p, vr_mst_hand, VRGetEntWeaponFlags(p, vr_mst_hand) | QVR_WPNFLAG_NOMAG);
 			qc::VRSetEntWeaponFlags (Ent (p),
 			                         G->vr_mst_hand,
@@ -911,7 +912,7 @@ void VR_MagSlide_TestFrame ()
 			// localcmd("tune vr_nailpistol_mag_eject_time 0\ntune vr_nailpistol_mag_seat_time 0\n");
 			bi::localcmd (qstr::tune_vr_nailpistol_mag_eject_time);
 			// VR_MST_Give(WID_NAILPISTOL, 12);
-			qc::VR_MST_Give (29.0f, 12.0f);
+			qc::VR_MST_Give (WID_NAILPISTOL, 12.0f);
 			// return;
 			return;
 		}

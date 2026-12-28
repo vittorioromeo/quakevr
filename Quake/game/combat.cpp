@@ -963,7 +963,7 @@ void Killed (Ent targ, Ent attacker)
 	// ClientObituary(self, attacker);
 	qc::ClientObituary (game::self (), G->self, attacker);
 	// self.takedamage = DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// MGH_Kill(attacker);
 	qc::MGH_Kill (attacker);
 	// VR_ARENA_MonsterDie(); // QVR: Survival Arena: one of its wave's monsters fell, and what that is worth (vr_arena.qc)
@@ -1351,9 +1351,9 @@ void VR_Corpse_Unwatch (Ent e)
 		if (E (e)->health <= 0.0f && !E (e)->vr_gib)
 		{
 			// e.takedamage = DAMAGE_NO;
-			e.set (&qfields::takedamage, 0.0f);
+			e.set (&qfields::takedamage, qk::DAMAGE_NO);
 			// e.solid = SOLID_NOT;
-			e.set (&qfields::solid, 0.0f);
+			e.set (&qfields::solid, qk::SOLID_NOT);
 			// setorigin(e, e.origin);
 			bi::setorigin (e, E (e)->origin);
 		}
@@ -2017,9 +2017,9 @@ float VR_Corpse_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 		// targ.vr_corpse_dying = 0;
 		targ.set (&qfields::vr_corpse_dying, 0.0f);
 		// targ.takedamage = DAMAGE_NO;
-		targ.set (&qfields::takedamage, 0.0f);
+		targ.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// targ.solid = SOLID_NOT;
-		targ.set (&qfields::solid, 0.0f);
+		targ.set (&qfields::solid, qk::SOLID_NOT);
 		// setorigin(targ, targ.origin);
 		bi::setorigin (targ, E (targ)->origin);
 		// return FALSE;
@@ -2228,7 +2228,7 @@ void VR_Corpse_Gib (Ent c, Ent inflictor, Ent attacker, float damage)
 	// self.vr_corpse_hp = 0;
 	game::self ().set (&qfields::vr_corpse_hp, 0.0f);
 	// self.takedamage = DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// damage_inflictor = inflictor; // the gibs fly away from it (VelocityForDamage)
 	G->damage_inflictor = inflictor;
 	// damage_attacker = attacker;
@@ -2271,7 +2271,7 @@ void VR_Corpse_Gib (Ent c, Ent inflictor, Ent attacker, float damage)
 		// VR_Limb_GibAll(dm); // (and its own limbs: vr_gib_limbs, vr_limbs.qc)
 		qc::VR_Limb_GibAll (game::self (), dm);
 		// self.solid = SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// self.model = string_null;
 		game::self ().set (&qfields::model, G->string_null);
 		// self.modelindex = 0;
@@ -2833,7 +2833,7 @@ float VR_GibKind (Ent inflictor, Ent attacker, float isVRMelee)
 	// float k = hit_kind;
 	k = G->hit_kind;
 	// float r = QVR_GIBKIND_HEAVY;
-	r = 0.0f;
+	r = qk::QVR_GIBKIND_HEAVY;
 	// if(k == QVR_HITKIND_SPLASH)
 	if (k == qk::QVR_HITKIND_SPLASH)
 	{
@@ -2865,7 +2865,7 @@ float VR_GibKind (Ent inflictor, Ent attacker, float isVRMelee)
 	if (!qc::VR_Hit_Hitscan () && ((inflictor == G->world) || (inflictor == attacker)))
 	{
 		// r = (attacker.flags & FL_CLIENT) ? QVR_GIBKIND_LIGHT : QVR_GIBKIND_HEAVY;
-		r = (float)((int)E (attacker)->flags & (int)qk::FL_CLIENT) != 0.0f ? qk::QVR_GIBKIND_LIGHT : 0.0f;
+		r = (float)((int)E (attacker)->flags & (int)qk::FL_CLIENT) != 0.0f ? qk::QVR_GIBKIND_LIGHT : qk::QVR_GIBKIND_HEAVY;
 		// return r;
 		return r;
 	}
@@ -4341,7 +4341,7 @@ void VR_Parry_GuardFrame ()
 	// self.vr_guard_up_m = !up ? 0 : self.vr_guard_up_m ? self.vr_guard_up_m : time;
 	self.set (&qfields::vr_guard_up_m, !QI (up) ? 0.0f : (self->vr_guard_up_m != 0.0f ? self->vr_guard_up_m : G->time));
 	// up = VR_Parry_Guard(self, cVR_OffHand, fwd);
-	up = poseParries ? qc::VR_Parry_Guard (G->self, 0.0f, fwd) : 0.0f;
+	up = poseParries ? qc::VR_Parry_Guard (G->self, qk::cVR_OffHand, fwd) : 0.0f;
 	// self.vr_guard_up_o = !up ? 0 : self.vr_guard_up_o ? self.vr_guard_up_o : time;
 	self.set (&qfields::vr_guard_up_o, !QI (up) ? 0.0f : (self->vr_guard_up_o != 0.0f ? self->vr_guard_up_o : G->time));
 	// up = VR_Parry_ArmsCrossed(self, fwd);
@@ -4731,7 +4731,7 @@ float VR_Parry_HandFor (Ent targ, glm::vec3 to)
 	}
 	else
 	{
-		if (qc::VR_Parry_Blocks (targ, 0.0f, to) != 0.0f)
+		if (qc::VR_Parry_Blocks (targ, qk::cVR_OffHand, to) != 0.0f)
 		{
 			// h = cVR_OffHand;
 			h = qk::cVR_OffHand;

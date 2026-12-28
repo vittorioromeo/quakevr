@@ -357,9 +357,9 @@ float ad_SUB_setupEnemyTarget (Ent self, Ent ad_targ, float ad_zoffset, float ad
 		// setsize (self.ad_enemytarget, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_enemytarget, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_enemytarget.movetype = ad_MOVETYPE_NONE;
-		self->ad_enemytarget.set (&qfields::movetype, 0.0f);
+		self->ad_enemytarget.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_enemytarget.solid = ad_SOLID_NOT;
-		self->ad_enemytarget.set (&qfields::solid, 0.0f);
+		self->ad_enemytarget.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_enemytarget.health = ad_LARGE_TIMER;
 		self->ad_enemytarget.set (&qfields::health, qk::ad_LARGE_TIMER);
 		// self.ad_enemytarget.takedamage = ad_DAMAGE_YES;

@@ -1094,7 +1094,7 @@ float VR_ARENA_PickTierGun (float xTier, float xWave)
 		i = i + 1.0f;
 	}
 	// return WID_SHOTGUN;
-	return 4.0f;
+	return WID_SHOTGUN;
 }
 
 // vr_arena.qc:577
@@ -1149,14 +1149,14 @@ void VR_ARENA_GunRowSet (float i)
 	// if(i == 0)       { VR_ARENA_GunRowIs(WID_SHOTGUN, 0, 1, 0.6, 2, "shotgun"); }
 	if (i == 0.0f)
 	{
-		qc::VR_ARENA_GunRowIs (4.0f, 0.0f, 1.0f, 0.600000024f, 2.0f, qstr::shotgun);
+		qc::VR_ARENA_GunRowIs (WID_SHOTGUN, 0.0f, 1.0f, 0.600000024f, 2.0f, qstr::shotgun);
 		// }
 		return;
 	}
 	// else if(i == 1)  { VR_ARENA_GunRowIs(WID_NAILPISTOL, 0, 1, 0.3, 2, "nail pistol"); }
 	if (i == 1.0f)
 	{
-		qc::VR_ARENA_GunRowIs (29.0f, 0.0f, 1.0f, 0.300000012f, 2.0f, qstr::nail_pistol);
+		qc::VR_ARENA_GunRowIs (WID_NAILPISTOL, 0.0f, 1.0f, 0.300000012f, 2.0f, qstr::nail_pistol);
 		// }
 		return;
 	}
@@ -1170,28 +1170,28 @@ void VR_ARENA_GunRowSet (float i)
 	// else if(i == 3)  { VR_ARENA_GunRowIs(WID_CROWBAR, 0, 1, 0.1, 2, "crowbar"); }
 	if (i == 3.0f)
 	{
-		qc::VR_ARENA_GunRowIs (17.0f, 0.0f, 1.0f, 0.100000001f, 2.0f, qstr::crowbar);
+		qc::VR_ARENA_GunRowIs (WID_CROWBAR, 0.0f, 1.0f, 0.100000001f, 2.0f, qstr::crowbar);
 		// }
 		return;
 	}
 	// else if(i == 4)  { VR_ARENA_GunRowIs(WID_SUPER_SHOTGUN, 3, 2, 0.5, 2, "super shotgun"); }
 	if (i == 4.0f)
 	{
-		qc::VR_ARENA_GunRowIs (5.0f, 3.0f, 2.0f, 0.5f, 2.0f, qstr::super_shotgun);
+		qc::VR_ARENA_GunRowIs (WID_SUPER_SHOTGUN, 3.0f, 2.0f, 0.5f, 2.0f, qstr::super_shotgun);
 		// }
 		return;
 	}
 	// else if(i == 5)  { VR_ARENA_GunRowIs(WID_NAILGUN, 5, 2, 0.5, 2, "nailgun"); }
 	if (i == 5.0f)
 	{
-		qc::VR_ARENA_GunRowIs (6.0f, 5.0f, 2.0f, 0.5f, 2.0f, qstr::nailgun);
+		qc::VR_ARENA_GunRowIs (WID_NAILGUN, 5.0f, 2.0f, 0.5f, 2.0f, qstr::nailgun);
 		// }
 		return;
 	}
 	// else if(i == 6)  { VR_ARENA_GunRowIs(WID_REVOLVER, 6, 2, 0.5, 0, "heavy revolver"); }
 	if (i == 6.0f)
 	{
-		qc::VR_ARENA_GunRowIs (31.0f, 6.0f, 2.0f, 0.5f, 0.0f, qstr::heavy_revolver);
+		qc::VR_ARENA_GunRowIs (WID_REVOLVER, 6.0f, 2.0f, 0.5f, 0.0f, qstr::heavy_revolver);
 		// }
 		return;
 	}
@@ -1205,70 +1205,70 @@ void VR_ARENA_GunRowSet (float i)
 	// else if(i == 8)  { VR_ARENA_GunRowIs(WID_GRUNTGUN, 8, 2, 0.6, 0, "burst rifle"); }
 	if (i == 8.0f)
 	{
-		qc::VR_ARENA_GunRowIs (15.0f, 8.0f, 2.0f, 0.600000024f, 0.0f, qstr::burst_rifle);
+		qc::VR_ARENA_GunRowIs (WID_GRUNTGUN, 8.0f, 2.0f, 0.600000024f, 0.0f, qstr::burst_rifle);
 		// }
 		return;
 	}
 	// else if(i == 9)  { VR_ARENA_GunRowIs(WID_SWORD, 9, 1, 0.3, 0, "knight's sword"); }
 	if (i == 9.0f)
 	{
-		qc::VR_ARENA_GunRowIs (13.0f, 9.0f, 1.0f, 0.300000012f, 0.0f, qstr::knight_s_sword);
+		qc::VR_ARENA_GunRowIs (WID_SWORD, 9.0f, 1.0f, 0.300000012f, 0.0f, qstr::knight_s_sword);
 		// }
 		return;
 	}
 	// else if(i == 10) { VR_ARENA_GunRowIs(WID_GRENADE_LAUNCHER, 10, 3, 1, 2, "grenade launcher"); }
 	if (i == 10.0f)
 	{
-		qc::VR_ARENA_GunRowIs (8.0f, 10.0f, 3.0f, 1.0f, 2.0f, qstr::grenade_launcher);
+		qc::VR_ARENA_GunRowIs (WID_GRENADE_LAUNCHER, 10.0f, 3.0f, 1.0f, 2.0f, qstr::grenade_launcher);
 		// }
 		return;
 	}
 	// else if(i == 11) { VR_ARENA_GunRowIs(WID_ENFRIFLE, 11, 2, 0.6, 0, "enforcer's laser rifle"); }
 	if (i == 11.0f)
 	{
-		qc::VR_ARENA_GunRowIs (16.0f, 11.0f, 2.0f, 0.600000024f, 0.0f, qstr::enforcer_s_laser_rifle);
+		qc::VR_ARENA_GunRowIs (WID_ENFRIFLE, 11.0f, 2.0f, 0.600000024f, 0.0f, qstr::enforcer_s_laser_rifle);
 		// }
 		return;
 	}
 	// else if(i == 12) { VR_ARENA_GunRowIs(WID_ADDEFENDER, 11, 2, 0.5, 0, "defender's shotgun"); }
 	if (i == 12.0f)
 	{
-		qc::VR_ARENA_GunRowIs (23.0f, 11.0f, 2.0f, 0.5f, 0.0f, qstr::defender_s_shotgun);
+		qc::VR_ARENA_GunRowIs (WID_ADDEFENDER, 11.0f, 2.0f, 0.5f, 0.0f, qstr::defender_s_shotgun);
 		// }
 		return;
 	}
 	// else if(i == 13) { VR_ARENA_GunRowIs(WID_PROXIMITY_GUN, 12, 3, 0.5, 2, "proximity gun"); }
 	if (i == 13.0f)
 	{
-		qc::VR_ARENA_GunRowIs (9.0f, 12.0f, 3.0f, 0.5f, 2.0f, qstr::proximity_gun);
+		qc::VR_ARENA_GunRowIs (WID_PROXIMITY_GUN, 12.0f, 3.0f, 0.5f, 2.0f, qstr::proximity_gun);
 		// }
 		return;
 	}
 	// else if(i == 14) { VR_ARENA_GunRowIs(WID_ROCKET_LAUNCHER, 13, 3, 1, 2, "rocket launcher"); }
 	if (i == 14.0f)
 	{
-		qc::VR_ARENA_GunRowIs (10.0f, 13.0f, 3.0f, 1.0f, 2.0f, qstr::rocket_launcher);
+		qc::VR_ARENA_GunRowIs (WID_ROCKET_LAUNCHER, 13.0f, 3.0f, 1.0f, 2.0f, qstr::rocket_launcher);
 		// }
 		return;
 	}
 	// else if(i == 15) { VR_ARENA_GunRowIs(WID_ADCROSSBOW, 13, 2, 0.5, 0, "crossbow"); }
 	if (i == 15.0f)
 	{
-		qc::VR_ARENA_GunRowIs (28.0f, 13.0f, 2.0f, 0.5f, 0.0f, qstr::crossbow);
+		qc::VR_ARENA_GunRowIs (WID_ADCROSSBOW, 13.0f, 2.0f, 0.5f, 0.0f, qstr::crossbow);
 		// }
 		return;
 	}
 	// else if(i == 16) { VR_ARENA_GunRowIs(WID_LIGHTNING, 16, 3, 1, 2, "lightning gun"); }
 	if (i == 16.0f)
 	{
-		qc::VR_ARENA_GunRowIs (11.0f, 16.0f, 3.0f, 1.0f, 2.0f, qstr::lightning_gun);
+		qc::VR_ARENA_GunRowIs (WID_LIGHTNING, 16.0f, 3.0f, 1.0f, 2.0f, qstr::lightning_gun);
 		// }
 		return;
 	}
 	// else if(i == 17) { VR_ARENA_GunRowIs(WID_CHAINSAW, 16, 2, 0.3, 0, "chainsaw"); }
 	if (i == 17.0f)
 	{
-		qc::VR_ARENA_GunRowIs (14.0f, 16.0f, 2.0f, 0.300000012f, 0.0f, qstr::chainsaw);
+		qc::VR_ARENA_GunRowIs (WID_CHAINSAW, 16.0f, 2.0f, 0.300000012f, 0.0f, qstr::chainsaw);
 		// }
 		return;
 	}
@@ -1296,28 +1296,28 @@ void VR_ARENA_GunRowSet (float i)
 	// else if(i == 21) { VR_ARENA_GunRowIs(WID_ADGRENADE, 17, 3, 0.5, 0, "grenade soldier's launcher"); }
 	if (i == 21.0f)
 	{
-		qc::VR_ARENA_GunRowIs (21.0f, 17.0f, 3.0f, 0.5f, 0.0f, qstr::grenade_soldier_s_launcher);
+		qc::VR_ARENA_GunRowIs (WID_ADGRENADE, 17.0f, 3.0f, 0.5f, 0.0f, qstr::grenade_soldier_s_launcher);
 		// }
 		return;
 	}
 	// else if(i == 22) { VR_ARENA_GunRowIs(WID_ADPLASMA, 18, 3, 0.5, 0, "plasma soldier's rifle"); }
 	if (i == 22.0f)
 	{
-		qc::VR_ARENA_GunRowIs (22.0f, 18.0f, 3.0f, 0.5f, 0.0f, qstr::plasma_soldier_s_rifle);
+		qc::VR_ARENA_GunRowIs (WID_ADPLASMA, 18.0f, 3.0f, 0.5f, 0.0f, qstr::plasma_soldier_s_rifle);
 		// }
 		return;
 	}
 	// else if(i == 23) { VR_ARENA_GunRowIs(WID_LASER_CANNON, 19, 3, 1, 2, "laser cannon"); }
 	if (i == 23.0f)
 	{
-		qc::VR_ARENA_GunRowIs (12.0f, 19.0f, 3.0f, 1.0f, 2.0f, qstr::laser_cannon);
+		qc::VR_ARENA_GunRowIs (WID_LASER_CANNON, 19.0f, 3.0f, 1.0f, 2.0f, qstr::laser_cannon);
 		// }
 		return;
 	}
 	// else if(i == 24) { VR_ARENA_GunRowIs(WID_MJOLNIR, 19, 2, 0.3, 0, "Mjolnir"); }
 	if (i == 24.0f)
 	{
-		qc::VR_ARENA_GunRowIs (3.0f, 19.0f, 2.0f, 0.300000012f, 0.0f, qstr::mjolnir);
+		qc::VR_ARENA_GunRowIs (WID_MJOLNIR, 19.0f, 2.0f, 0.300000012f, 0.0f, qstr::mjolnir);
 		// }
 		return;
 	}
@@ -1348,7 +1348,7 @@ void VR_ARENA_GunRowSet (float i)
 	// else if(i == 28) { VR_ARENA_GunRowIs(WID_ADPYRO, 21, 3, 0.5, 0, "flamethrower"); }
 	if (i == 28.0f)
 	{
-		qc::VR_ARENA_GunRowIs (26.0f, 21.0f, 3.0f, 0.5f, 0.0f, qstr::flamethrower);
+		qc::VR_ARENA_GunRowIs (WID_ADPYRO, 21.0f, 3.0f, 0.5f, 0.0f, qstr::flamethrower);
 		// }
 		return;
 	}
@@ -1375,14 +1375,14 @@ void VR_ARENA_GunRowSet (float i)
 	// else if(i == 31) { VR_ARENA_GunRowIs(WID_ADCENTURION, 24, 3, 0.5, 0, "centurion's plasma gun"); }
 	if (i == 31.0f)
 	{
-		qc::VR_ARENA_GunRowIs (25.0f, 24.0f, 3.0f, 0.5f, 0.0f, qstr::centurion_s_plasma_gun);
+		qc::VR_ARENA_GunRowIs (WID_ADCENTURION, 24.0f, 3.0f, 0.5f, 0.0f, qstr::centurion_s_plasma_gun);
 		// }
 		return;
 	}
 	// else if(i == 32) { VR_ARENA_GunRowIs(WID_ADFUMIGATOR, 25, 3, 0.5, 0, "poison sprayer"); }
 	if (i == 32.0f)
 	{
-		qc::VR_ARENA_GunRowIs (27.0f, 25.0f, 3.0f, 0.5f, 0.0f, qstr::poison_sprayer);
+		qc::VR_ARENA_GunRowIs (WID_ADFUMIGATOR, 25.0f, 3.0f, 0.5f, 0.0f, qstr::poison_sprayer);
 		// }
 		return;
 	}
@@ -1725,7 +1725,7 @@ float VR_ARENA_PickGun (float xWave)
 		i = i + 1.0f;
 	}
 	// return WID_SHOTGUN; // (the sum's own rounding)
-	return 4.0f;
+	return WID_SHOTGUN;
 }
 
 // vr_arena.qc:845
@@ -2190,7 +2190,7 @@ void VR_ARENA_PlanFoes (float xWave)
 		if (n < 2.0f)
 		{
 			// VR_ARENA_PlanAdd(AR_SP_GRUNT, WID_NAILPISTOL, 0);
-			qc::VR_ARENA_PlanAdd (qk::AR_SP_GRUNT, 29.0f, 0.0f);
+			qc::VR_ARENA_PlanAdd (qk::AR_SP_GRUNT, WID_NAILPISTOL, 0.0f);
 			// return;
 			return;
 		}
@@ -2203,7 +2203,7 @@ void VR_ARENA_PlanFoes (float xWave)
 			frame.loop ();
 			if (!(i < n))
 				break;
-			qc::VR_ARENA_PlanAdd (qk::AR_SP_GRUNT, 29.0f, 0.0f);
+			qc::VR_ARENA_PlanAdd (qk::AR_SP_GRUNT, WID_NAILPISTOL, 0.0f);
 			i = i + 1.0f;
 		}
 		// return;
@@ -2369,7 +2369,7 @@ void VR_ARENA_PlanFoes (float xWave)
 			frame.loop ();
 			if (!(i < n))
 				break;
-			qc::VR_ARENA_PlanAdd (1.0f, qc::VR_ARENA_PickGun (10.0f), 0.0f);
+			qc::VR_ARENA_PlanAdd (qk::AR_SP_ENFORCER, qc::VR_ARENA_PickGun (10.0f), 0.0f);
 			i = i + 1.0f;
 		}
 		// n = VR_ARENA_WaveCount(2);
@@ -2471,7 +2471,7 @@ void VR_ARENA_PlanFoes (float xWave)
 		frame.loop ();
 		if (!(i < nenf))
 			break;
-		qc::VR_ARENA_PlanAdd (1.0f, qc::VR_ARENA_PickGun (xWave), 0.0f);
+		qc::VR_ARENA_PlanAdd (qk::AR_SP_ENFORCER, qc::VR_ARENA_PickGun (xWave), 0.0f);
 		i = i + 1.0f;
 	}
 	// float nclass = VR_ARENA_WaveCount(clamp(1 + floor((xWave - 13) / 8), 1, 3));
@@ -5887,7 +5887,7 @@ void VR_ARENA_StripPlayer (Ent p)
 	wid = 1.0f;
 	for (;;)
 	{
-		if (!(wid <= 31.0f))
+		if (!(wid <= WID_LAST))
 			break;
 		// VR_Trailer_TakeWeapon(p, wid);
 		qc::VR_Trailer_TakeWeapon (p, wid);

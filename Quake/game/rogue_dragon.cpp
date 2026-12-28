@@ -1344,7 +1344,7 @@ void dragon_corner (Ent self)
 	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.touch = dragon_corner_touch;
 	self.set (&qfields::touch, game::Fn (fnum::dragon_corner_touch));
 	// self.modelindex = 0;

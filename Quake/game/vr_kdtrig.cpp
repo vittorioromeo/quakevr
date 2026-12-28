@@ -20,6 +20,7 @@
 #include "vr_radiuslist.h"
 #include "console.h"
 #include "vr_dmgflags.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -457,7 +458,7 @@ float VR_KdTrig_Blunt (Ent inflictor, Ent attacker)
 		}
 		w = ternary;
 		// r = (w != WID_AXE && w != WID_SUPERAXE && w != WID_SWORD && w != WID_CHAINSAW);
-		r = (w != 2.0f) && (w != 18.0f) && (w != 13.0f) && (w != 14.0f);
+		r = (w != WID_AXE) && (w != 18.0f) && (w != WID_SWORD) && (w != WID_CHAINSAW);
 		// return r;
 		return r;
 	}
@@ -551,8 +552,8 @@ float VR_KdTrig_Match (float i, Ent e, Ent inflictor, Ent attacker, float xDamag
 		        ? G->vr_kdt_test_weapon - 1.0f
 		        : (E (attacker)->weapon * (hand != qk::cVR_OffHand)) + (E (attacker)->weapon2 * (hand == qk::cVR_OffHand));
 		// if(w != WID_SHOTGUN && w != WID_GRUNTGUN && w != WID_SUPER_SHOTGUN)
-		t4 = (w != 4.0f) && (w != 15.0f);
-		t7 = w != 5.0f;
+		t4 = (w != WID_SHOTGUN) && (w != WID_GRUNTGUN);
+		t7 = w != WID_SUPER_SHOTGUN;
 		if (t4 && t7)
 		{
 			// return FALSE;
@@ -1599,7 +1600,7 @@ void VR_KdTrig_BodyHit (Ent m, Ent body, float xMass, glm::vec3 xVel)
 	// float stance = (cvar_hget(cvarh_vr_ragknock) ? VR_RagKnock_Stance(m) : 1) * VR_Attr_Mult(m, VR_ATTR_ST_STEADY); // (an elite's: vr_elite_steady)
 	// (vr_ragknock retired 2026-12-08: the stance always counts)
 	ternary = qc::VR_RagKnock_Stance (m);
-	stance = ternary * qc::VR_Attr_Mult (m, 12.0f);
+	stance = ternary * qc::VR_Attr_Mult (m, qk::VR_ATTR_ST_STEADY);
 	// strike = strike / stance;
 	strike = strike / stance;
 	// stance != 1 ? sprintf(", its stance %.2fx", stance) : ""));
@@ -2648,7 +2649,7 @@ void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 	if ((xMode == 1.0f) || (xMode == 2.0f))
 	{
 		// vr_kdt_test_weapon = 1 + (xMode == 2 ? WID_SUPER_SHOTGUN : WID_SHOTGUN);
-		G->vr_kdt_test_weapon = 1.0f + (xMode == 2.0f ? 5.0f : 4.0f);
+		G->vr_kdt_test_weapon = 1.0f + (xMode == 2.0f ? WID_SUPER_SHOTGUN : WID_SHOTGUN);
 		// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, chest, dir);
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, chest, dir);
 		// hit_blast = TRUE;
@@ -2676,7 +2677,7 @@ void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 		// vr_melee_blunt = xMode == 5;
 		G->vr_melee_blunt = xMode == 5.0f;
 		// vr_kdt_test_weapon = 1 + (xMode == 5 ? WID_FIST : WID_AXE);
-		G->vr_kdt_test_weapon = 1.0f + (xMode == 5.0f ? 0.0f : 2.0f);
+		G->vr_kdt_test_weapon = 1.0f + (xMode == 5.0f ? WID_FIST : WID_AXE);
 		// T_Damage_VRMelee(best, pl, pl, best.health > vr_kdt_test_damage ? vr_kdt_test_damage : 1);
 		qc::T_Damage_VRMelee (best, pl, pl, E (best)->health > G->vr_kdt_test_damage ? G->vr_kdt_test_damage : 1.0f);
 		// vr_melee_blunt = FALSE;

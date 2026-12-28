@@ -16,6 +16,7 @@
 #include "gview/vr_flatitems_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -864,7 +865,7 @@ void VR_FFX_Hold (Ent p)
 	{
 		// if(WeaponIdToAmmoId(VRGetEntWeapon(p, cVR_MainHand), VRGetEntWeaponFlags(p, cVR_MainHand)) == AID_SHELLS)
 		if (qc::WeaponIdToAmmoId (E (p)->weapon + (E (p)->weapon2 * 0.0f),
-		                          E (p)->weaponflags + (E (p)->weaponflags2 * 0.0f)) == 1.0f)
+		                          E (p)->weaponflags + (E (p)->weaponflags2 * 0.0f)) == qk::AID_SHELLS)
 		{
 			// dprint(sprintf("flatitems: 2 gave the main hand weapon %g, off %g, ammo ids %g %g\n", VRGetEntWeapon(p, cVR_MainHand), VRGetEntWeapon(p, cVR_OffHand), p.current
 			bi::dprint (bi::sprintf (qstr::flatitems_2_gave_the_main_hand,
@@ -2697,12 +2698,12 @@ void VR_FFX_RouteSetup (Ent p)
 		if (!(h < 2.0f))
 			break;
 		// float hand = h == 0 ? cVR_OffHand : cVR_MainHand;
-		hand = h == 0.0f ? 0.0f : qk::cVR_MainHand;
+		hand = h == 0.0f ? qk::cVR_OffHand : qk::cVR_MainHand;
 		// float what = VR_FFX_RouteHolds(vr_ffx_case, hand);
 		what = qc::VR_FFX_RouteHolds (G->vr_ffx_case, hand);
 		// VRGiveEntWeapon(p, hand, what == 1 ? WID_SHOTGUN : WID_FIST, 0, what == 1 ? WeaponIdToBaseClipSize(WID_SHOTGUN) : 0);
-		ternary_77505 = what == 1.0f ? 4.0f : 0.0f;
-		qc::VRGiveEntWeapon (p, hand, ternary_77505, 0.0f, what == 1.0f ? qc::WeaponIdToBaseClipSize (4.0f) : 0.0f);
+		ternary_77505 = what == 1.0f ? WID_SHOTGUN : 0.0f;
+		qc::VRGiveEntWeapon (p, hand, ternary_77505, 0.0f, what == 1.0f ? qc::WeaponIdToBaseClipSize (WID_SHOTGUN) : 0.0f);
 		// W_SetCurrentAmmoFor(hand);
 		qc::W_SetCurrentAmmoFor (game::self (), hand);
 		// }
@@ -2720,7 +2721,7 @@ void VR_FFX_RouteSetup (Ent p)
 		if (!(h < 2.0f))
 			break;
 		// float pHand = h == 0 ? cVR_OffHand : cVR_MainHand;
-		pHand = h == 0.0f ? 0.0f : qk::cVR_MainHand;
+		pHand = h == 0.0f ? qk::cVR_OffHand : qk::cVR_MainHand;
 		// if(VR_FFX_RouteHolds(vr_ffx_case, pHand) != 2)
 		if (qc::VR_FFX_RouteHolds (G->vr_ffx_case, pHand) != 2.0f)
 		{
@@ -2885,7 +2886,7 @@ void VR_FFX_RouteCheck (Ent, float rmb, float bits)
 		if (!(h < 2.0f))
 			break;
 		// float hand = h == 0 ? cVR_OffHand : cVR_MainHand;
-		hand = h == 0.0f ? 0.0f : qk::cVR_MainHand;
+		hand = h == 0.0f ? qk::cVR_OffHand : qk::cVR_MainHand;
 		// float acts = hand == cVR_MainHand ? wantMain : wantOff;
 		acts = hand == qk::cVR_MainHand ? wantMain : wantOff;
 		// float what2 = hand == cVR_MainHand ? m : o;
@@ -3055,7 +3056,8 @@ void VR_FFX_Grenade (Ent p)
 		if (G->vr_ffx_case == 0.0f)
 		{
 			// g = VR_HandGrenade_Make(world, WID_GRENADE_LAUNCHER, AID_ROCKETS, at, '0 0 0');
-			g_ = qc::VR_HandGrenade_Make (G->world, 8.0f, qk::AID_ROCKETS, at, glm::vec3 (0.0f, 0.0f, 0.0f)).ofs ();
+			g_ = qc::VR_HandGrenade_Make (G->world, WID_GRENADE_LAUNCHER, qk::AID_ROCKETS, at, glm::vec3 (0.0f, 0.0f, 0.0f))
+			         .ofs ();
 			// else
 			// g = spawn();
 		}
@@ -3258,7 +3260,7 @@ void VR_FFX_GuideGrenade (Ent p)
 	// g.vr_rigid = 0; // (not the physics' body: it stays where it is put, its velocity kept)
 	Ent (g_).set (&qfields::vr_rigid, 0.0f);
 	// g.movetype = MOVETYPE_NONE; // (its solid kept: the palm's sweep finds it, findradius)
-	Ent (g_).set (&qfields::movetype, 0.0f);
+	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// g.touch = SUB_Null; // (inside his box by a hand at rest: no hit on him; the palm's sweep alone, VR_Grenade_CatchCheck)
 	Ent (g_).set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	// g.velocity = palmDir * -300;

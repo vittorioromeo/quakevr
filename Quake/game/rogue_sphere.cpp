@@ -222,7 +222,7 @@ void sphere_spawn (Ent self)
 	// missile.movetype = MOVETYPE_FLYMISSILE;
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	// missile.solid = SOLID_NOT;
-	Ent (missile).set (&qfields::solid, 0.0f);
+	Ent (missile).set (&qfields::solid, qk::SOLID_NOT);
 	// missile.classname = "Vengeance";
 	Ent (missile).set (&qfields::classname, qstr::vengeance);
 	// missile.owner = other;

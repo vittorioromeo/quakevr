@@ -96,13 +96,13 @@ void ad_item_proglist_setup (Ent ad_targ)
 	// setsize (ad_targ, ad_VEC_ORIGIN, ad_VEC_ORIGIN); // No size, no impact
 	bi::setsize (ad_targ, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// ad_targ.movetype = ad_MOVETYPE_NONE;  // Stationary
-	ad_targ.set (&qfields::movetype, 0.0f);
+	ad_targ.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_targ.solid = ad_SOLID_NOT;    // no world interaction
-	ad_targ.set (&qfields::solid, 0.0f);
+	ad_targ.set (&qfields::solid, qk::SOLID_NOT);
 	// ad_targ.ad_estate = ad_ESTATE_OFF;   // Entity state off
 	ad_targ.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// ad_targ.takedamage = ad_DAMAGE_NO;  // No pain/death triggers
-	ad_targ.set (&qfields::takedamage, 0.0f);
+	ad_targ.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// ad_targ.velocity = ad_targ.avelocity = '0 0 0'; // Frozen inplace
 	ad_targ.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	ad_targ.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -165,9 +165,9 @@ void ad_item_progspawn_off (Ent ad_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_progspawn_off);
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
-	ad_targ.set (&qfields::movetype, 0.0f);
+	ad_targ.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_targ.solid = ad_SOLID_NOT;
-	ad_targ.set (&qfields::solid, 0.0f);
+	ad_targ.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (ad_targ, "");
 	bi::setmodel (ad_targ, qstr::empty);
 	// setsize (ad_targ, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -201,7 +201,7 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 	float t1;
 	int t0;
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
-	ad_targ.set (&qfields::movetype, 0.0f);
+	ad_targ.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_targ.solid = ad_SOLID_TRIGGER;
 	ad_targ.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// ad_targ.skin = ad_targ.frame = 0;
@@ -333,7 +333,7 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 					E (ad_targ)->ad_attachment.set (&qfields::owner, ad_targ);
 				}
 				// ad_targ.ad_attachment.solid = ad_SOLID_NOT;
-				E (ad_targ)->ad_attachment.set (&qfields::solid, 0.0f);
+				E (ad_targ)->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 				// ad_targ.ad_attachment.movetype = ad_targ.movetype;
 				E (ad_targ)->ad_attachment.set (&qfields::movetype, E (ad_targ)->movetype);
 				// setmodel(ad_targ.ad_attachment, ad_spnlist.ad_headmdl);
@@ -841,9 +841,9 @@ void ad_item_proglist_controller (Ent self)
 		// self.ad_movetarget.ad_progspawncont.ad_classgroup = ad_CG_PROGRESSION;
 		Ent (E (self->ad_movetarget)->ad_progspawncont).set (&qfields::ad_classgroup, qk::ad_CG_PROGRESSION);
 		// self.ad_movetarget.ad_progspawncont.solid = ad_SOLID_NOT;
-		Ent (E (self->ad_movetarget)->ad_progspawncont).set (&qfields::solid, 0.0f);
+		Ent (E (self->ad_movetarget)->ad_progspawncont).set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_movetarget.ad_progspawncont.movetype = ad_MOVETYPE_NONE;
-		Ent (E (self->ad_movetarget)->ad_progspawncont).set (&qfields::movetype, 0.0f);
+		Ent (E (self->ad_movetarget)->ad_progspawncont).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// setorigin(self.ad_movetarget.ad_progspawncont, self.ad_movetarget.origin+'0 0 32');
 		bi::setorigin (E (self->ad_movetarget)->ad_progspawncont,
 		               E (self->ad_movetarget)->origin + glm::vec3 (0.0f, 0.0f, 32.0f));
@@ -927,9 +927,9 @@ void ad_item_progspawn (Ent self)
 	// self.ad_classgroup = ad_CG_PROGRESSION;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_PROGRESSION);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_bbmins = self.ad_bbmaxs = ad_VEC_ORIGIN;
 	self.set (&qfields::ad_bbmaxs, qk::VEC_ORIGIN);
 	self.set (&qfields::ad_bbmins, qk::VEC_ORIGIN);

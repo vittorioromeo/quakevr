@@ -8,6 +8,7 @@
 #include "gview/vr_armedgrunt_shoveclose_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -66,20 +67,20 @@ float VR_AGSC_Wid (float t)
 	// if(w == 0) { return WID_SHOTGUN; }
 	if (w == 0.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(w == 1) { return WID_NAILPISTOL; }
 	if (w == 1.0f)
 	{
-		return 29.0f;
+		return WID_NAILPISTOL;
 	}
 	// if(w == 2) { return WID_NAILGUN; }
 	if (w == 2.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// return WID_ENFRIFLE;
-	return 16.0f;
+	return WID_ENFRIFLE;
 }
 
 // vr_armedgrunt_shoveclose_test.qc:44
@@ -194,7 +195,7 @@ void VR_AGSC_Frame ()
 		// pl.vr_eshove_speed = 0;
 		Ent (pl).set (&qfields::vr_eshove_speed, 0.0f);
 		// cvar_set("vr_agrunt_test_kind", wid == WID_ENFRIFLE ? "1" : "0");
-		bi::cvar_set (qstr::vr_agrunt_test_kind, Str (wid == 16.0f ? qstr::n1.id () : qstr::n0.id ()));
+		bi::cvar_set (qstr::vr_agrunt_test_kind, Str (wid == WID_ENFRIFLE ? qstr::n1.id () : qstr::n0.id ()));
 		// vr_agt_grunt = VR_AGT_Spawn(wid, 300);
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (wid, 300.0f);
 		// g = vr_agt_grunt;

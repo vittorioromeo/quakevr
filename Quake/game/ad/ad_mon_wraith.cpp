@@ -603,7 +603,7 @@ void ad_wraith_debuff_trail ()
 		// ad_tent.movetype = ad_MOVETYPE_FLYMISSILE; // Needs to float up
 		Ent (ad_tent).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 		// ad_tent.solid = ad_SOLID_NOT;
-		Ent (ad_tent).set (&qfields::solid, 0.0f);
+		Ent (ad_tent).set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel(ad_tent, ad_MODEL_PROJ_WTRAIL);
 		bi::setmodel (Ent (ad_tent), Str (G->ad_MODEL_PROJ_WTRAIL));
 		// setorigin(ad_tent, ad_tvec);
@@ -637,7 +637,7 @@ void ad_wraith_debuff_trail ()
 	// ad_tent.movetype = ad_MOVETYPE_FLYMISSILE;// Needs to float upward
 	Ent (ad_tent).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	// ad_tent.solid = ad_SOLID_NOT;
-	Ent (ad_tent).set (&qfields::solid, 0.0f);
+	Ent (ad_tent).set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(ad_tent, ad_MODEL_PROJ_WBALL); // Initial ball
 	bi::setmodel (Ent (ad_tent), Str (G->ad_MODEL_PROJ_WBALL));
 	// setorigin(ad_tent, self.ad_finaldest); // Move ball to end of final segment
@@ -689,9 +689,9 @@ void ad_wraith_debuffball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, glm::v
 		// setsize (ad_handent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (ad_handent, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// ad_handent.movetype = ad_MOVETYPE_NONE;
-		ad_handent.set (&qfields::movetype, 0.0f);
+		ad_handent.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// ad_handent.solid = ad_SOLID_NOT;
-		ad_handent.set (&qfields::solid, 0.0f);
+		ad_handent.set (&qfields::solid, qk::SOLID_NOT);
 		// ad_handent.skin = ad_BALL_DEBUFF_COL1;
 		ad_handent.set (&qfields::skin, qk::ad_BALL_DEBUFF_COL1);
 	}
@@ -731,9 +731,9 @@ void ad_wraith_debuff (Ent self, glm::vec3 ad_orgofs, float ad_dbframe)
 		// setsize (self.ad_attachment3, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment3, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment3.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment3.set (&qfields::movetype, 0.0f);
+		self->ad_attachment3.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment3.solid = ad_SOLID_NOT;
-		self->ad_attachment3.set (&qfields::solid, 0.0f);
+		self->ad_attachment3.set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// self.skin = self.ad_exactskin + 1;
 	self.set (&qfields::skin, self->ad_exactskin + 1.0f);
@@ -800,9 +800,9 @@ void ad_wraith_nailball (Ent self, glm::vec3 ad_orgofs, float ad_nbframe)
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// if (self.spawnflags & ad_MON_WRAITH_SPIDERS) self.ad_attachment.skin = ad_BALL_NAIL_COL2;
 		if ((float)((int)self->spawnflags & (int)qk::ad_MON_WRAITH_SPIDERS) != 0.0f)
 		{
@@ -929,9 +929,9 @@ void ad_Setup_WraithEgg (Ent self, glm::vec3 ad_eggofs, float ad_eggframe)
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment.set (&qfields::movetype, 0.0f);
+		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		self->ad_attachment.set (&qfields::solid, 0.0f);
+		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_attachment.skin = ad_BALL_SPIDER_COL1;
 		self->ad_attachment.set (&qfields::skin, qk::ad_BALL_SPIDER_COL1);
 		// self.ad_pain_finished = time + 1;
@@ -1194,7 +1194,7 @@ void ad_wraith_die ()
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// self.solid = ad_SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// sound (self, ad_CHAN_VOICE, "wraith/death1.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::wraith_death1_wav, 1.0f, qk::ATTN_NORM);
 	// self.skin = self.ad_exactskin;
@@ -1291,9 +1291,9 @@ void ad_monster_wraith ()
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_WIDE;
 	if (self->ad_bboxtype < 1.0f)
 	{

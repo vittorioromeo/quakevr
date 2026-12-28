@@ -539,7 +539,7 @@ float dw_d1_survive ()
 	// self.health = 1;
 	game::self ().set (&qfields::health, 1.0f);
 	// self.takedamage = DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.enemy = self.goalentity = world;
 	game::self ().set (&qfields::goalentity, G->world);
 	game::self ().set (&qfields::enemy, G->world);
@@ -587,7 +587,7 @@ void dw_d1_die ()
 	// dprint("dwboss: d1boss died\n");
 	bi::dprint (qstr::dwboss_d1boss_died_nl);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// sound(self, CHAN_VOICE, "d1boss/phasechange.wav", 1, ATTN_NONE);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::d1boss_phasechange_wav, 1.0f, qk::ATTN_NONE);
 	// DW_UseNamed(self.cu_target4);
@@ -1343,7 +1343,7 @@ float dw_d2_survive ()
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.avelocity = '0 0 0';
@@ -1421,7 +1421,7 @@ void dw_d2_die ()
 	// self.state = DW_D2_DYING;
 	game::self ().set (&qfields::state, qk::DW_D2_DYING);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.avelocity_x = 0;
@@ -1542,9 +1542,9 @@ void dw_monster_d2boss (Ent self)
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.movetype = MOVETYPE_NOCLIP;
 	self.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// setmodel(self, "progs/mon_d2boss.mdl");
@@ -1554,7 +1554,7 @@ void dw_monster_d2boss (Ent self)
 	// self.angles_x = -90;
 	QSETF (self, fld::angles, 832002, -90.0f);
 	// self.state = DW_D2_DORMANT;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::DW_D2_DORMANT);
 	// self.th_die = dw_d2_die;
 	self.set (&qfields::th_die, game::Fn (fnum::dw_d2_die));
 	// self.th_survive = dw_d2_survive;

@@ -1406,9 +1406,9 @@ void ad_trigger_teleport ()
 		// self.ad_attachment.ad_estate = -1;
 		Ent (E (G->self)->ad_attachment).set (&qfields::ad_estate, -1.0f);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-		Ent (E (G->self)->ad_attachment).set (&qfields::movetype, 0.0f);
+		Ent (E (G->self)->ad_attachment).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
-		Ent (E (G->self)->ad_attachment).set (&qfields::solid, 0.0f);
+		Ent (E (G->self)->ad_attachment).set (&qfields::solid, qk::SOLID_NOT);
 		// setorigin(self.ad_attachment, self.oldorigin);
 		bi::setorigin (E (G->self)->ad_attachment, E (G->self)->oldorigin);
 		// self.ad_attachment.nextthink = time + 1;
@@ -4166,7 +4166,7 @@ void ad_trigger_monsterdrop_use ()
 		if ((float)((int)E (self->ad_oldenemy)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
 			// if (!(self.ad_oldenemy.flags & (ad_FL_FLY || ad_FL_SWIM))) {
-			if (!QI ((float)((int)E (self->ad_oldenemy)->flags & (int)1.0f)))
+			if (!QI ((float)((int)E (self->ad_oldenemy)->flags & (int)qk::FL_FLY)))
 			{
 				// if (self.ad_oldenemy.flags & ad_FL_ONGROUND) {
 				if ((float)((int)E (self->ad_oldenemy)->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -5039,7 +5039,7 @@ void ad_trigger_tsound_on (Ent self)
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.origin = self.oldorigin;
@@ -5104,7 +5104,7 @@ void ad_trigger_tsound_disable (Ent self)
 		return;
 	}
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_estate = ad_ESTATE_DISABLE;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_DISABLE);
 	// if (self.spawnflags & ad_TRIG_TSOUNDDRAIN) {
@@ -5274,9 +5274,9 @@ void ad_trigger_touchsound ()
 		v0 = qc::ad_bmodel_origin (G->self) + glm::vec3 (0.0f, 0.0f, 32.0f);
 		QSETV3 (QI (t0), fld::origin_x, 515407, v0);
 		// self.ad_sound_emitter.solid = ad_SOLID_NOT;
-		self->ad_sound_emitter.set (&qfields::solid, 0.0f);
+		self->ad_sound_emitter.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_sound_emitter.movetype = ad_MOVETYPE_NONE;
-		self->ad_sound_emitter.set (&qfields::movetype, 0.0f);
+		self->ad_sound_emitter.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// setmodel(self.ad_sound_emitter, ad_MODEL_EMPTY);
 		bi::setmodel (self->ad_sound_emitter, Str (G->ad_MODEL_EMPTY));
 		// setorigin(self.ad_sound_emitter, self.ad_sound_emitter.origin);

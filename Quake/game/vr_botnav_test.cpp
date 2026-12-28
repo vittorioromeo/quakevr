@@ -10,6 +10,7 @@
 #include "gview/vr_botnav_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -435,7 +436,7 @@ void VR_BN_Items ()
 			G->vr_bn_way = 1.0f;
 		}
 		// float got = VR_WeaponUtil_EntHasWeapon(b, WID_ROCKET_LAUNCHER);
-		got = qc::VR_WeaponUtil_EntHasWeapon (Ent (b), 10.0f);
+		got = qc::VR_WeaponUtil_EntHasWeapon (Ent (b), WID_ROCKET_LAUNCHER);
 		// if(!got && vr_bn_n < VR_BN_WALK)
 		if ((!got) && (G->vr_bn_n < qk::VR_BN_WALK))
 		{

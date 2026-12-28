@@ -340,7 +340,7 @@ void ad_func_insvolume_on (Ent self)
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
@@ -361,9 +361,9 @@ void ad_func_insvolume_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// };
@@ -483,9 +483,9 @@ void ad_func_insvolume_controller_setup (Ent self)
 	// self.ad_attachment.ad_classtype = ad_CT_CONTROL;
 	self->ad_attachment.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-	self->ad_attachment.set (&qfields::movetype, 0.0f);
+	self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_attachment.solid = ad_SOLID_NOT;
-	self->ad_attachment.set (&qfields::solid, 0.0f);
+	self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 	// self.oldorigin = ad_bmodel_origin(self);
 	self.set (&qfields::oldorigin, qc::ad_bmodel_origin (self));
 	// setorigin(self.ad_attachment, self.oldorigin + '0 0 32');
@@ -533,7 +533,7 @@ void ad_func_insidevolume ()
 	game::self ().set (&qfields::max_health, 0.0f);
 	game::self ().set (&qfields::health, 0.0f);
 	// self.takedamage = ad_DAMAGE_NO;
-	game::self ().set (&qfields::takedamage, 0.0f);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// if (self.delay < 0) self.delay = 0;
 	if (E (G->self)->delay < 0.0f)
 	{

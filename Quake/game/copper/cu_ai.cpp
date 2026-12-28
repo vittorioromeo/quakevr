@@ -156,7 +156,7 @@ float cu_range (Ent self, Ent cu_targ)
 	if (qc::cu_EntitiesTouching (self, cu_targ) != 0.0f)
 	{
 		// return cu_RANGE_MELEE;
-		return 0.0f;
+		return qk::RANGE_MELEE;
 	}
 	// cu_d = cu_eyeline(cu_targ);
 	cu_d = qc::cu_eyeline (self, cu_targ);
@@ -166,7 +166,7 @@ float cu_range (Ent self, Ent cu_targ)
 	if (cu_r < 120.0f)
 	{
 		// return cu_RANGE_MELEE;
-		return 0.0f;
+		return qk::RANGE_MELEE;
 	}
 	// if (cu_r < 500)
 	if (cu_r < 500.0f)
@@ -390,7 +390,7 @@ float cu_enemy_priority (Ent self, Ent cu_targ)
 	float cu_r, cu_d, cu_p;
 	glm::vec3 cu_vec;
 	// cu_r = cu_RANGE_TOOFAR - cu_range(cu_targ); // melee = 4, near = 3 ...
-	cu_r = 4.0f - qc::cu_range (self, cu_targ);
+	cu_r = qk::cu_RANGE_TOOFAR - qc::cu_range (self, cu_targ);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// cu_vec = cu_targ.origin - self.origin;
@@ -1200,11 +1200,11 @@ void cu_ai_freeze_monster (Ent cu_m)
 	// cu_m.oldorigin = cu_m.velocity;
 	cu_m.set (&qfields::oldorigin, E (cu_m)->velocity);
 	// cu_m.movetype = cu_MOVETYPE_NONE;
-	cu_m.set (&qfields::movetype, 0.0f);
+	cu_m.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// cu_m.solid = cu_SOLID_NOT;
-	cu_m.set (&qfields::solid, 0.0f);
+	cu_m.set (&qfields::solid, qk::SOLID_NOT);
 	// cu_m.takedamage = cu_DAMAGE_NO;
-	cu_m.set (&qfields::takedamage, 0.0f);
+	cu_m.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// cu_m.velocity = cu_VEC_ORIGIN;
 	cu_m.set (&qfields::velocity, qk::VEC_ORIGIN);
 	// }

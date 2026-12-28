@@ -16,6 +16,7 @@
 #include "console.h"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/tunables/vr_tunables_agrunt.hpp"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -99,12 +100,12 @@ float VR_AG_RagFireGun (Ent p)
 		return 0.0f;
 	}
 	// return wid == WID_SHOTGUN || wid == WID_NAILGUN || wid == WID_NAILPISTOL || wid == WID_REVOLVER ||
-	t0 = (wid == 4.0f) || (wid == 6.0f);
-	t0 = t0 || (wid == 29.0f);
-	t0 = t0 || (wid == 31.0f);
+	t0 = (wid == WID_SHOTGUN) || (wid == WID_NAILGUN);
+	t0 = t0 || (wid == WID_NAILPISTOL);
+	t0 = t0 || (wid == WID_REVOLVER);
 	// wid == WID_GRUNTGUN || wid == WID_ENFRIFLE;
-	t0 = t0 || (wid == 15.0f);
-	return t0 || (wid == 16.0f);
+	t0 = t0 || (wid == WID_GRUNTGUN);
+	return t0 || (wid == WID_ENFRIFLE);
 }
 
 // groundshots: a pistol's own share of the rate (a revolver's or a nail pistol's: one shot, then a pause; slower, it

@@ -1558,7 +1558,7 @@ Ent VR_AgArmor_DebrisOf (Str m, float type, float i, glm::vec3 at, glm::vec3 ang
 	// h.movetype = MOVETYPE_BOUNCE;
 	Ent (h).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// h.takedamage = DAMAGE_NO;
-	Ent (h).set (&qfields::takedamage, 0.0f);
+	Ent (h).set (&qfields::takedamage, qk::DAMAGE_NO);
 	// h.flags = 0; // (never FL_FORCEGRABBABLE, never an item)
 	Ent (h).set (&qfields::flags, 0.0f);
 	// h.velocity = vel;

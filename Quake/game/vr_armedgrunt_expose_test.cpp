@@ -10,6 +10,7 @@
 #include "game_ent.h"
 #include "cvar.h"
 #include "../vr/cvars/vr_cvars_misc_g.hpp"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -92,25 +93,25 @@ float VR_AGX_Wid (float i)
 	// if(i == 0) { return WID_SHOTGUN; }
 	if (i == 0.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(i == 1) { return WID_NAILGUN; }
 	if (i == 1.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(i == 2) { return WID_ENFRIFLE; }
 	if (i == 2.0f)
 	{
-		return 16.0f;
+		return WID_ENFRIFLE;
 	}
 	// if(i == 3) { return WID_REVOLVER; }
 	if (i == 3.0f)
 	{
-		return 31.0f;
+		return WID_REVOLVER;
 	}
 	// return WID_ROCKET_LAUNCHER;
-	return 10.0f;
+	return WID_ROCKET_LAUNCHER;
 }
 
 // vr_armedgrunt_expose_test.qc:54

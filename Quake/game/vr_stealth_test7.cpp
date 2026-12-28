@@ -423,7 +423,7 @@ void VR_STT7_Frame ()
 	if (G->stt7_plat != G->world)
 	{
 		// if(stt7_held && stt7_plat.state == STATE_TOP)
-		if (G->stt7_held && (E (G->stt7_plat)->state == 0.0f))
+		if (G->stt7_held && (E (G->stt7_plat)->state == qk::STATE_TOP))
 		{
 			// stt7_plat.nextthink = stt7_plat.ltime + 999;
 			t1 = QCPP_ADDRESS (G->stt7_plat, fld::nextthink, 174105);
@@ -571,7 +571,7 @@ void VR_STT7_Frame ()
 			// VR_STT7_BotGoal(stt7_m, 0, '0 0 0');
 			qc::VR_STT7_BotGoal (G->stt7_m, 0.0f, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// stt7_m.takedamage = DAMAGE_NO;
-			G->stt7_m.set (&qfields::takedamage, 0.0f);
+			G->stt7_m.set (&qfields::takedamage, qk::DAMAGE_NO);
 			// p.flags = p.flags | FL_NOTARGET;
 			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 			// VR_STT7_Stage(2);

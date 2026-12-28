@@ -13,6 +13,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -215,7 +216,7 @@ void VR_GrenShot_Update (Ent g_)
 	    (E (g_)->vr_gren_trap != G->world) || (E (g_)->solid == qk::SOLID_NOT))
 	{
 		// g.takedamage = DAMAGE_NO;
-		g_.set (&qfields::takedamage, 0.0f);
+		g_.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// g.vr_shot_radius = 0;
 		g_.set (&qfields::vr_shot_radius, 0.0f);
 		// return;
@@ -771,7 +772,7 @@ void VR_Grenade_Explode ()
 	}
 	qc::VR_Grenade_Spent (G->self);
 	// self.movetype = MOVETYPE_NONE; // (not falling out of the hand)
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.vr_gren_boom();
 	QCALLD (E (G->self)->vr_gren_boom);
 	// if(holder != world)
@@ -1198,7 +1199,7 @@ float VR_Grenade_Trap (Ent self, float xHand, Ent g_)
 	// g.vr_gren_trap_until = time + window;
 	g_.set (&qfields::vr_gren_trap_until, G->time + window);
 	// g.movetype = MOVETYPE_NONE;
-	g_.set (&qfields::movetype, 0.0f);
+	g_.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// g.flags = g.flags - (g.flags & FL_ONGROUND);
 	g_.set (&qfields::flags, E (g_)->flags - (float)((int)E (g_)->flags & (int)qk::FL_ONGROUND));
 	// VR_Grenade_TrapHold(g);
@@ -1903,7 +1904,7 @@ Ent VR_HandGrenade_Make (Ent p, float xFront, float xAid, glm::vec3 xOrg, glm::v
 	int g_, ternary;
 	glm::vec3 a, v0;
 	// float prox = xFront == WID_PROXIMITY_GUN;
-	prox = xFront == 9.0f;
+	prox = xFront == WID_PROXIMITY_GUN;
 	// float multi = !prox && xAid == AID_MULTI_ROCKETS;
 	multi = (!prox) && (xAid == qk::AID_MULTI_ROCKETS);
 	// entity g = spawn();
@@ -2028,7 +2029,7 @@ void VR_HandGrenade_Mine (Ent g_, Ent p)
 	// g.lastvictim = p;
 	g_.set (&qfields::lastvictim, p);
 	// g.takedamage = DAMAGE_NO;
-	g_.set (&qfields::takedamage, 0.0f);
+	g_.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// g.health = 5;
 	g_.set (&qfields::health, 5.0f);
 	// g.state = 0;
@@ -2062,7 +2063,7 @@ void VR_HandGrenade_Take (float xHand)
 	int p, g_, ternary_77509;
 	glm::vec3 v4;
 	// float front = WID_GRENADE_LAUNCHER;
-	front = 8.0f;
+	front = WID_GRENADE_LAUNCHER;
 	// float aid = AID_ROCKETS;
 	aid = qk::AID_ROCKETS;
 	// float other = VRGetOtherHand(xHand);
@@ -2099,10 +2100,10 @@ void VR_HandGrenade_Take (float xHand)
 				return;
 			}
 			// else if(ow == WID_PROXIMITY_GUN)
-			if (ow == 9.0f)
+			if (ow == WID_PROXIMITY_GUN)
 			{
 				// front = WID_PROXIMITY_GUN;
-				front = 9.0f;
+				front = WID_PROXIMITY_GUN;
 			}
 			// else if(wantsMulti)
 		}
@@ -2121,15 +2122,15 @@ void VR_HandGrenade_Take (float xHand)
 			if (qc::VR_WeaponUtil_EntHasWeapon (G->self, 9.0f) != 0.0f)
 			{
 				// front = WID_PROXIMITY_GUN;
-				front = 9.0f;
+				front = WID_PROXIMITY_GUN;
 			}
 			// else if(ow == WID_PROXIMITY_GUN)
 		}
 	}
-	else if (ow == 9.0f)
+	else if (ow == WID_PROXIMITY_GUN)
 	{
 		// front = WID_PROXIMITY_GUN;
-		front = 9.0f;
+		front = WID_PROXIMITY_GUN;
 		// else if(ow == WID_GRENADE_LAUNCHER && WeaponIdToAmmoId(ow, VRGetEntWeaponFlags(self, other)) == AID_MULTI_ROCKETS &&
 	}
 	else
@@ -2157,7 +2158,7 @@ void VR_HandGrenade_Take (float xHand)
 		return;
 	}
 	// if(wantsMulti && aid != AID_MULTI_ROCKETS && front != WID_PROXIMITY_GUN)
-	if ((wantsMulti && (aid != qk::AID_MULTI_ROCKETS)) && (front != 9.0f))
+	if ((wantsMulti && (aid != qk::AID_MULTI_ROCKETS)) && (front != WID_PROXIMITY_GUN))
 	{
 		// dprint("grenade: no multi-rockets: a grenade instead\n");
 		bi::dprint (qstr::grenade_no_multi_rockets_a_grenade);

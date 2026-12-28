@@ -108,7 +108,7 @@ void ad_func_plat_hit_top (Ent self)
 		return;
 	}
 	// self.state = ad_STATE_TOP;
-	self.set (&qfields::state, 0.0f);
+	self.set (&qfields::state, qk::STATE_TOP);
 	// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, self->volume, qk::ATTN_NORM);
 	// self.think = ad_func_plat_go_down;
@@ -194,7 +194,7 @@ void ad_func_plat_trigger_spawn (Ent self)
 	// ad_trigger.touch = ad_func_plat_trigger_touch;
 	Ent (ad_trigger).set (&qfields::touch, game::Fn (fnum::ad_func_plat_trigger_touch));
 	// ad_trigger.movetype = ad_MOVETYPE_NONE;
-	Ent (ad_trigger).set (&qfields::movetype, 0.0f);
+	Ent (ad_trigger).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_trigger.solid = ad_SOLID_TRIGGER;
 	Ent (ad_trigger).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// ad_tmin = self.mins + '25 25 0';
@@ -319,9 +319,9 @@ void ad_func_plat_off (Ent self)
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, self.volume, ad_ATTN_NORM);

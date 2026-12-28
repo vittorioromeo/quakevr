@@ -320,9 +320,9 @@ void ad_misc_targetdummy_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, floa
 	// ad_newmis.ad_classtype = ad_CT_DEVMARKER;
 	G->ad_newmis.set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 	// ad_newmis.movetype = ad_MOVETYPE_NONE;
-	G->ad_newmis.set (&qfields::movetype, 0.0f);
+	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_newmis.solid = ad_SOLID_NOT;
-	G->ad_newmis.set (&qfields::solid, 0.0f);
+	G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(ad_newmis, ad_MODEL_IMPACT);
 	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_IMPACT));
 	// ad_newmis.skin = rint(random()*7);
@@ -503,7 +503,7 @@ void ad_misc_targetdummy (Ent self)
 	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_movespeed = 0;     // Never move monster
 	self.set (&qfields::ad_movespeed, 0.0f);
 	// if (self.wait < 1) self.wait = 2; // impact marker removal time
@@ -532,9 +532,9 @@ void ad_misc_targetdummy (Ent self)
 	// self.ad_attachment = spawn();
 	self.set (&qfields::ad_attachment, bi::spawn ());
 	// self.ad_attachment.solid = ad_SOLID_NOT;
-	self->ad_attachment.set (&qfields::solid, 0.0f);
+	self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
-	self->ad_attachment.set (&qfields::movetype, 0.0f);
+	self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setmodel(self.ad_attachment, self.ad_headmdl);
 	bi::setmodel (self->ad_attachment, self->ad_headmdl);
 	// setorigin(self.ad_attachment, self.origin-self.view_ofs);
@@ -551,9 +551,9 @@ void ad_misc_targetdummy (Ent self)
 		// self.ad_attachment2 = spawn();
 		self.set (&qfields::ad_attachment2, bi::spawn ());
 		// self.ad_attachment2.solid = ad_SOLID_NOT;
-		self->ad_attachment2.set (&qfields::solid, 0.0f);
+		self->ad_attachment2.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_attachment2.movetype = ad_MOVETYPE_NONE;
-		self->ad_attachment2.set (&qfields::movetype, 0.0f);
+		self->ad_attachment2.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// setmodel(self.ad_attachment2, self.noise);
 		bi::setmodel (self->ad_attachment2, self->noise);
 		// setorigin(self.ad_attachment2, self.origin-self.view_ofs);
@@ -725,9 +725,9 @@ Ent ad_misc_targetnumber_spawn (Ent self, float ad_offset, float ad_startno)
 	// ad_tnoent.ad_classtype = ad_CT_TARGETNUMBER;
 	Ent (ad_tnoent).set (&qfields::ad_classtype, qk::ad_CT_TARGETNUMBER);
 	// ad_tnoent.solid = ad_SOLID_NOT;
-	Ent (ad_tnoent).set (&qfields::solid, 0.0f);
+	Ent (ad_tnoent).set (&qfields::solid, qk::SOLID_NOT);
 	// ad_tnoent.movetype = ad_MOVETYPE_NONE;
-	Ent (ad_tnoent).set (&qfields::movetype, 0.0f);
+	Ent (ad_tnoent).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// setmodel(ad_tnoent, self.mdl);
@@ -760,9 +760,9 @@ void ad_misc_targetnumber (Ent self)
 	// self.ad_classtype = ad_CT_TARGETNUMBER;
 	self.set (&qfields::ad_classtype, qk::ad_CT_TARGETNUMBER);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.waitmin <= 0) self.waitmin = 8;
 	if (self->waitmin <= 0.0f)
 	{

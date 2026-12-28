@@ -7,6 +7,7 @@
 #include "gview/vr_deathdoll.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -255,7 +256,7 @@ float VR_DeathDoll_Make (Ent p)
 	// float last = 49;
 	last = 49.0f;
 	// if(p.weapon != WID_AXE)
-	if (E (p)->weapon != 2.0f)
+	if (E (p)->weapon != WID_AXE)
 	{
 		// float i = floor(random() * 5);
 		i = qbi::floor (qbi::random () * 5.0f);

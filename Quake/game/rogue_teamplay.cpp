@@ -813,7 +813,7 @@ void RegenFlag (Ent flg)
 	// flg.angles = flg.mangle;
 	flg.set (&qfields::angles, E (flg)->mangle);
 	// flg.cnt = FLAG_AT_BASE; // it's at home base
-	flg.set (&qfields::cnt, 0.0f);
+	flg.set (&qfields::cnt, qk::FLAG_AT_BASE);
 	// flg.owner = world;
 	flg.set (&qfields::owner, G->world);
 	// };
@@ -1070,7 +1070,7 @@ void TeamFlagTouch ()
 		// self.movetype = MOVETYPE_NOCLIP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		// self.solid = SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// self.owner = other;
 		game::self ().set (&qfields::owner, G->other);
 		// p = VR_Player();
@@ -1308,7 +1308,7 @@ void TeamFlagTouch ()
 	// self.movetype = MOVETYPE_NOCLIP;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.owner = other;
 	game::self ().set (&qfields::owner, G->other);
 	// p = VR_Player();
@@ -1799,7 +1799,7 @@ void place_flag (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.cnt = FLAG_AT_BASE;
-	self.set (&qfields::cnt, 0.0f);
+	self.set (&qfields::cnt, qk::FLAG_AT_BASE);
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.effects = self.effects | EF_DIMLIGHT;
@@ -1869,7 +1869,7 @@ void place_flagbase (Ent flg, Str cname)
 	}
 	else
 	{
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// if(!droptofloor()) {
 	}
 	if (!QI (bi::droptofloor ()))

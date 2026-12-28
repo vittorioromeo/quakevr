@@ -19,6 +19,7 @@
 #include "game_ent.h"
 #include "game_consts.h"
 #include "decls/vr_melee.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -1415,7 +1416,7 @@ void VR_DRPT_BFrame ()
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		// vr_drpt_wid = r == 0 ? WID_FIST : WID_SWORD;
-		G->vr_drpt_wid = r == 0.0f ? 0.0f : 13.0f;
+		G->vr_drpt_wid = r == 0.0f ? WID_FIST : WID_SWORD;
 		// VR_ItemUtil_EntSetItem(p, IID_SWORD, TRUE);
 		qc::VR_ItemUtil_EntSetItem (Ent (p), qk::IID_SWORD, 1.0f);
 		// p.weapon = vr_drpt_wid;
@@ -1536,7 +1537,7 @@ void VR_DRPT_BFrame ()
 		// vr_agt_grunt = k == 8 ? VR_AGT_Spawn(WID_SWORD, dist) :
 		if (k == 8.0f)
 		{
-			t0 = qc::VR_AGT_Spawn (13.0f, dist).bits ();
+			t0 = qc::VR_AGT_Spawn (WID_SWORD, dist).bits ();
 			ternary_77533 = QI (t0);
 			// VR_Test_Spawn(world, ((k == 0) || (k == 6)) ? 5 : k < 3 ? 1 : ((k == 3) || (k == 7)) ? 9 : k == 4 ? 3 : 7, at, vectoyaw(fw * -1));
 		}
@@ -1569,7 +1570,7 @@ void VR_DRPT_BFrame ()
 		if ((r == 4.0f) || t1)
 		{
 			// g.takedamage = DAMAGE_NO; // (your weapon moved or turned in a frame is a blow of yours: a hit reaction would change its attack)
-			Ent (g_).set (&qfields::takedamage, 0.0f);
+			Ent (g_).set (&qfields::takedamage, qk::DAMAGE_NO);
 		}
 		// if(vr_drpt_posed)
 	}
@@ -2091,7 +2092,7 @@ void VR_DRPT_Frame ()
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		// vr_drpt_wid = geo < 2 ? WID_FIST : geo == 6 ? WID_SHOTGUN : WID_SWORD;
-		G->vr_drpt_wid = geo < 2.0f ? 0.0f : (geo == 6.0f ? 4.0f : 13.0f);
+		G->vr_drpt_wid = geo < 2.0f ? WID_FIST : (geo == 6.0f ? WID_SHOTGUN : WID_SWORD);
 		// VR_ItemUtil_EntSetItem(p, IID_SWORD, TRUE); // (owned: kept in your hand)
 		qc::VR_ItemUtil_EntSetItem (Ent (p), qk::IID_SWORD, 1.0f);
 		// VR_ItemUtil_EntSetItem(p, IID_SHOTGUN, TRUE);
@@ -2118,7 +2119,7 @@ void VR_DRPT_Frame ()
 			// vector r = p.handrot;
 			r = E (p)->handrot;
 			// vr_drpt_lm = vr_drpt_wid == WID_SHOTGUN ? '20 0 0' : '24 0 0';
-			G->vr_drpt_lm = G->vr_drpt_wid == 4.0f ? glm::vec3 (20.0f, 0.0f, 0.0f) : glm::vec3 (24.0f, 0.0f, 0.0f);
+			G->vr_drpt_lm = G->vr_drpt_wid == WID_SHOTGUN ? glm::vec3 (20.0f, 0.0f, 0.0f) : glm::vec3 (24.0f, 0.0f, 0.0f);
 			// p.muzzlepos = h + VR_DRPT_World(vr_drpt_lm, r);
 			Ent (p).set (&qfields::muzzlepos, h + qc::VR_DRPT_World (G->vr_drpt_lm, r));
 			// if(p.weapon != vr_drpt_wid || !VR_DRP_PlayerSeg(p, cVR_MainHand) || vlen(vr_drp_pb - vr_drp_pa) < 10)
@@ -2193,7 +2194,7 @@ void VR_DRPT_Frame ()
 		}
 		else
 		{
-			ternary_77546 = c >= 13.0f ? qc::VR_DRPT_LineWid (c) : 13.0f;
+			ternary_77546 = c >= 13.0f ? qc::VR_DRPT_LineWid (c) : WID_SWORD;
 			ternary_77545 = qc::VR_AGT_Spawn (ternary_77546, 60.0f).ofs ();
 		}
 		G->vr_agt_grunt = Ent (ternary_77545);

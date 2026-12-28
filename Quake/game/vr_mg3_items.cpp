@@ -138,7 +138,7 @@ void MG3_armor_shard_touch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// };
@@ -406,7 +406,7 @@ void MG3_hellknight_head_touch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// };
@@ -439,7 +439,7 @@ void MG3_tette_touch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// };
@@ -569,7 +569,7 @@ void MG3_sigil_touch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// serverflags = serverflags | self.style;

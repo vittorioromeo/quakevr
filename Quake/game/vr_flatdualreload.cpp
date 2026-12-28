@@ -11,6 +11,7 @@
 #include "gview/vr_flatdualreload.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -550,7 +551,7 @@ float VR_FlatDual_Put (float xHand)
 	// float spot = VR_FlatHolster_Hotspot(max(0, hs - 1));
 	spot = qc::VR_FlatHolster_Hotspot (qbi::max_ (0.0f, hs - 1.0f));
 	// if(hs <= 0 || getHolsterWeapon(spot) != WID_FIST || !VR_FlatDual_HoldsOwn(xHand))
-	if (((hs <= 0.0f) || (qc::getHolsterWeapon (self, spot) != 0.0f)) || !qc::VR_FlatDual_HoldsOwn (self, xHand))
+	if (((hs <= 0.0f) || (qc::getHolsterWeapon (self, spot) != WID_FIST)) || !qc::VR_FlatDual_HoldsOwn (self, xHand))
 	{
 		// VR_FlatReload_HandName(xHand), hs - 1));
 		bi::dprint (
@@ -773,7 +774,7 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 	// if((!needM && !needO) || (needM && !VR_FlatReload_ProcKind(cVR_MainHand)) || (needO && !VR_FlatReload_ProcKind(cVR_OffHand)))
 	t10 = !needO;
 	if (((!needM) && t10) || (needM && !qc::VR_FlatReload_ProcKind (self, qk::cVR_MainHand)) ||
-	    (needO && !qc::VR_FlatReload_ProcKind (self, 0.0f)))
+	    (needO && !qc::VR_FlatReload_ProcKind (self, qk::cVR_OffHand)))
 	{
 		// return FALSE; // (nothing to load; a gun with no procedural reload: the timed trip as before)
 		return 0.0f;

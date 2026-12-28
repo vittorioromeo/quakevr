@@ -9,6 +9,7 @@
 #include "gview/vr_ammocolor_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -138,25 +139,25 @@ float VR_ACT_Wid (float g_)
 	// if(g == 1) { return WID_NAILGUN; }
 	if (g_ == 1.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(g == 2) { return WID_NAILPISTOL; }
 	if (g_ == 2.0f)
 	{
-		return 29.0f;
+		return WID_NAILPISTOL;
 	}
 	// if(g == 3) { return WID_REVOLVER; }
 	if (g_ == 3.0f)
 	{
-		return 31.0f;
+		return WID_REVOLVER;
 	}
 	// if(g == 4) { return WID_SUPER_SHOTGUN; }
 	if (g_ == 4.0f)
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// return WID_SHOTGUN;
-	return 4.0f;
+	return WID_SHOTGUN;
 }
 
 // vr_ammocolor_test.qc:60
@@ -322,7 +323,7 @@ void VR_ACT_Start ()
 	if (G->vr_act_mode == 2.0f)
 	{
 		// vr_act_size = WeaponIdToBaseClipSize(WID_SHOTGUN);
-		G->vr_act_size = qc::WeaponIdToBaseClipSize (4.0f);
+		G->vr_act_size = qc::WeaponIdToBaseClipSize (WID_SHOTGUN);
 		// vr_act_loaded = fill == 0 ? vr_act_size : fill == 1 ? max(1, floor(vr_act_size * 0.2)) : 0;
 		G->vr_act_loaded = fill == 0.0f
 		                       ? G->vr_act_size
@@ -358,7 +359,7 @@ void VR_ACT_Start ()
 		{
 			const SelfScope selfScope {Ent (p)};
 			// setHolsterWeapon(QVR_HS_LEFT_HIP_HOLSTER, WID_FIST); // (the left hip emptied: the last case's gun, a start's axe)
-			qc::setHolsterWeapon (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, 0.0f);
+			qc::setHolsterWeapon (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, WID_FIST);
 			// setHolsterWeaponModel(QVR_HS_LEFT_HIP_HOLSTER, WeaponIdToModel(WID_FIST, 0));
 			t91 = qc::WeaponIdToModel (0.0f, 0.0f).id ();
 			qc::setHolsterWeaponModel (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, Str (t91));
@@ -457,7 +458,7 @@ void VR_AmmoColor_TestFrame ()
 			return;
 		}
 		// VR_Test_BeginFlags("ammocolor", VR_TEST_LOUD); // (broadcast: its verdict ends a run without developer 1)
-		qc::VR_Test_BeginFlags (qstr::ammocolor, 1.0f);
+		qc::VR_Test_BeginFlags (qstr::ammocolor, qk::VR_TEST_LOUD);
 		// vr_act_warn = cvar_hget(cvarh_vr_ammo_color_warn);
 		G->vr_act_warn = qbi::cvar_hget (G->cvarh_vr_ammo_color_warn);
 		// vr_act_debug = cvar_hget(cvarh_vr_ammo_color_debug);

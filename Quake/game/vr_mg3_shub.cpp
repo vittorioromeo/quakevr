@@ -592,7 +592,7 @@ void oldnew_finale_1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::oldnew_finale_1);
 	// self.takedamage = DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.mg3_shub_immune = 1;
 	self.set (&qfields::mg3_shub_immune, 1.0f);
 	// self.cnt = 0;
@@ -652,7 +652,7 @@ void MG3_Shub_ThrowGibVec (glm::vec3 org, glm::vec3 vec)
 	// g.movetype = MOVETYPE_BOUNCE;
 	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// g.solid = SOLID_NOT;
-	Ent (g_).set (&qfields::solid, 0.0f);
+	Ent (g_).set (&qfields::solid, qk::SOLID_NOT);
 	// g.avelocity_x = random() * 600;
 	QSETF (g_, fld::avelocity_x, 409564, qbi::random () * 600.0f);
 	// g.avelocity_y = random() * 600;
@@ -1116,9 +1116,9 @@ void oldnew_spam_touch ()
 		v0 = glm::vec3 (0.0f, 360.0f, 0.0f) * qbi::random ();
 		game::self ().set (&qfields::angles, v0);
 		// self.movetype = MOVETYPE_NONE;
-		game::self ().set (&qfields::movetype, 0.0f);
+		game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// self.solid = SOLID_NOT;
-		game::self ().set (&qfields::solid, 0.0f);
+		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		// setmodel(self, "owned/mg3/maps/bmodel/b_splash.bsp");
 		bi::setmodel (G->self, qstr::owned_mg3_maps_bmodel_b_splash);
 		// self.touch = SUB_Null;
@@ -1624,7 +1624,7 @@ void spawn_boss_tdeath (glm::vec3 org, Ent death_owner)
 	// death.classname = "teledeath";
 	Ent (death).set (&qfields::classname, qstr::teledeath);
 	// death.movetype = MOVETYPE_NONE;
-	Ent (death).set (&qfields::movetype, 0.0f);
+	Ent (death).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// death.solid = SOLID_TRIGGER;
 	Ent (death).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// death.angles = '0 0 0';

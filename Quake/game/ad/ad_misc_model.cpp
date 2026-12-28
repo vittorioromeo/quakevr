@@ -865,9 +865,9 @@ void ad_misc_model_off (Ent self)
 	// self.model = ad_string_null;    // hide bmodel surface
 	self.set (&qfields::model, G->ad_string_null);
 	// self.movetype = ad_MOVETYPE_NONE;   // Create baseline
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.nextthink = 0;
 	self.set (&qfields::nextthink, 0.0f);
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MISC_MDLSETUP);
@@ -1005,9 +1005,9 @@ void ad_misc_model ()
 	// self.ad_classgroup = ad_CG_MISCENT;
 	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_MISCENT);
 	// self.solid = ad_SOLID_NOT;    // No world interaction
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.oldorigin = self.origin;  // Store for later
 	game::self ().set (&qfields::oldorigin, E (G->self)->origin);
 	// self.ad_estate = ad_ESTATE_OFF;
@@ -1258,7 +1258,7 @@ void ad_misc_model ()
 		// if (self.ad_frameloop < -2) self.ad_frameloop = ad_MMLOOP_CONSTANT;
 		if (E (G->self)->ad_frameloop < -2.0f)
 		{
-			game::self ().set (&qfields::ad_frameloop, 0.0f);
+			game::self ().set (&qfields::ad_frameloop, qk::ad_MMLOOP_CONSTANT);
 			// else self.ad_frameloop = rint(self.ad_frameloop);
 		}
 		else
@@ -1268,7 +1268,7 @@ void ad_misc_model ()
 		}
 		if (E (G->self)->ad_skinloop < -2.0f)
 		{
-			game::self ().set (&qfields::ad_skinloop, 0.0f);
+			game::self ().set (&qfields::ad_skinloop, qk::ad_MMLOOP_CONSTANT);
 			// else self.ad_skinloop = rint(self.ad_skinloop);
 		}
 		else
@@ -1278,7 +1278,7 @@ void ad_misc_model ()
 		}
 		if (E (G->self)->ad_rotateloop < -2.0f)
 		{
-			game::self ().set (&qfields::ad_rotateloop, 0.0f);
+			game::self ().set (&qfields::ad_rotateloop, qk::ad_MMLOOP_CONSTANT);
 			// else self.ad_rotateloop = rint(self.ad_rotateloop);
 		}
 		else

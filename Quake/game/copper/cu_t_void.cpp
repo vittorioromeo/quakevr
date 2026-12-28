@@ -225,9 +225,9 @@ void cu_void_func_touch ()
 		// other.velocity = '0 0 0';
 		G->other.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// other.solid = cu_SOLID_NOT;
-		G->other.set (&qfields::solid, 0.0f);
+		G->other.set (&qfields::solid, qk::SOLID_NOT);
 		// other.movetype = cu_MOVETYPE_NONE;
-		G->other.set (&qfields::movetype, 0.0f);
+		G->other.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// other.weaponmodel = cu_string_null;
 		G->other.set (&qfields::weaponmodel, G->cu_string_null);
 		// other.model = cu_string_null;
@@ -247,7 +247,7 @@ void cu_void_func_touch ()
 			return;
 		}
 		// other.takedamage = cu_DAMAGE_NO;
-		G->other.set (&qfields::takedamage, 0.0f);
+		G->other.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// return;
 		return;
 	}
@@ -693,7 +693,7 @@ void cu_void_lock (Ent self, float cu_unlock)
 		return;
 	}
 	// self.solid = cu_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.enemy.touch = cu_SUB_Null;
 	self->enemy.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// self.cu_buddy.modelindex = 0;
@@ -754,7 +754,7 @@ void cu_func_void (Ent self)
 	// self.solid = cu_SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = cu_MOVETYPE_NONE;
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// self.touch = cu_void_func_touch;
@@ -766,9 +766,9 @@ void cu_func_void (Ent self)
 	// self.cu_buddy = spawn();
 	self.set (&qfields::cu_buddy, bi::spawn ());
 	// self.cu_buddy.solid = cu_SOLID_NOT;
-	self->cu_buddy.set (&qfields::solid, 0.0f);
+	self->cu_buddy.set (&qfields::solid, qk::SOLID_NOT);
 	// self.cu_buddy.movetype = cu_MOVETYPE_NONE;
-	self->cu_buddy.set (&qfields::movetype, 0.0f);
+	self->cu_buddy.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// setorigin(self.cu_buddy, cu_offset);
 	bi::setorigin (self->cu_buddy, cu_offset);
 	// setmodel (self.cu_buddy, self.model);
@@ -795,7 +795,7 @@ void cu_func_void (Ent self)
 	// self.enemy.classname = "void_plunge_trigger";
 	self->enemy.set (&qfields::classname, qstr::void_plunge_trigger);
 	// self.enemy.movetype = cu_MOVETYPE_NONE;
-	self->enemy.set (&qfields::movetype, 0.0f);
+	self->enemy.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.enemy.solid = cu_SOLID_TRIGGER;
 	self->enemy.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.enemy.owner = self;

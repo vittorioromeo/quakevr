@@ -13,6 +13,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_mpwpnhands.h"
+#include "vr/vr_weapon_ids.h"
 
 namespace
 {
@@ -90,7 +91,7 @@ float VR_Attach_HeldDagger (Ent p, float xHand)
 	// return cvar_hget(cvarh_vr_attach_daggers) && VRGetEntWeapon(p, xHand) == WID_SWORD &&
 	// VR_ADMelee_Kind(f) == VR_SWORDKIND_DAGGER && !(f & QVR_WPNFLAG_FOREGRIP_CARRIED);
 	return qbi::cvar_hget (G->cvarh_vr_attach_daggers) &&
-	       (((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == 13.0f) &&
+	       (((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == WID_SWORD) &&
 	       (qc::VR_ADMelee_Kind (f) == qk::VR_SWORDKIND_DAGGER) &&
 	       !(float)((int)f & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED);
 }
@@ -349,7 +350,7 @@ void VR_Attach_TakeOff (Ent p, float xHand, float xByKey)
 		// inst.wi_attach = 0;
 		Ent (inst).set (&qfields::wi_attach, 0.0f);
 		// VRSetEntWeapon(p, xHand, WID_SWORD);
-		qc::VRSetEntWeapon (p, xHand, 13.0f);
+		qc::VRSetEntWeapon (p, xHand, WID_SWORD);
 		// VRSetEntWeaponFlags(p, xHand, VR_ADMelee_Flags(VR_SWORDKIND_DAGGER));
 		qc::VRSetEntWeaponFlags (p, xHand, qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER));
 		// VRSetEntWeaponInst(p, xHand, WeaponInst_Owned(p, WID_SWORD, d));
@@ -717,7 +718,7 @@ void VR_Attach_Key (Ent p)
 		if (!(i < 2.0f))
 			break;
 		// float g = i == 0 ? cVR_MainHand : cVR_OffHand;
-		g_ = i == 0.0f ? qk::cVR_MainHand : 0.0f;
+		g_ = i == 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 		// float o = VRGetOtherHand(g);
 		o = (0.0f * (g_ != 0.0f)) + (g_ == 0.0f);
 		// entity c = VR_Carry_Held(p, o);
@@ -760,7 +761,7 @@ void VR_Attach_Key (Ent p)
 		if (!(j < 2.0f))
 			break;
 		// float gg = j == 0 ? cVR_MainHand : cVR_OffHand;
-		gg = j == 0.0f ? qk::cVR_MainHand : 0.0f;
+		gg = j == 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 		// float oo = VRGetOtherHand(gg);
 		oo = (0.0f * (gg != 0.0f)) + (gg == 0.0f);
 		// if(VR_Attach_Hand(p, gg) && VRIsHandEmpty(p, oo) && VR_Carry_Held(p, oo) == world)

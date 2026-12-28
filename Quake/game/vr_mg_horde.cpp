@@ -1189,7 +1189,7 @@ void MGH_horde_ammo_touch ()
 	// self.model = string_null;
 	game::self ().set (&qfields::model, G->string_null);
 	// self.solid = SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.MGH_pickup_spawn.think = MGH_SpawnAmmo;
 	Ent (E (G->self)->MGH_pickup_spawn).set (&qfields::think, game::Fn (fnum::MGH_SpawnAmmo));
 	// self.MGH_pickup_spawn.nextthink = time + MGH_HORDE_AMMO_RESPAWN_DELAY;
@@ -1227,7 +1227,7 @@ void MGH_horde_health_touch (Ent self)
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.MGH_pickup_spawn.wait = FALSE;
 	self->MGH_pickup_spawn.set (&qfields::wait, 0.0f);
 	// VR_Carry_Forget(self); remove(self);
@@ -1299,12 +1299,12 @@ void MGH_horde_armor_touch (Ent self)
 	// other.armorvalue = value;
 	G->other.set (&qfields::armorvalue, value);
 	// VR_ItemUtil_EntDelItem(other, IID_ARMOR1); VR_ItemUtil_EntDelItem(other, IID_ARMOR2); VR_ItemUtil_EntDelItem(other, IID_ARMOR3); VR_ItemUtil_EntAddItem(other, b
-	qc::VR_ItemUtil_EntDelItem (G->other, 1.0f);
+	qc::VR_ItemUtil_EntDelItem (G->other, qk::IID_ARMOR1);
 	qc::VR_ItemUtil_EntDelItem (G->other, qk::IID_ARMOR2);
 	qc::VR_ItemUtil_EntDelItem (G->other, qk::IID_ARMOR3);
 	qc::VR_ItemUtil_EntAddItem (G->other, bit == 8192.0f ? 1.0f : (bit == 16384.0f ? qk::IID_ARMOR2 : qk::IID_ARMOR3));
 	// self.solid = SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
 	// sprint(other, "You got armor\n");
@@ -3304,7 +3304,7 @@ void MGH_PlacePickup (Ent item, float kind)
 	{
 		item.set (&qfields::carry_use, E (item)->handtouch);
 		// VR_PickupObj_Mark(kind == 3 ? QVR_PICKUPOBJ_ARMOUR : QVR_PICKUPOBJ_HOLSTER);
-		qc::VR_PickupObj_Mark (game::self (), kind == 3.0f ? qk::QVR_PICKUPOBJ_ARMOUR : 3.0f);
+		qc::VR_PickupObj_Mark (game::self (), kind == 3.0f ? qk::QVR_PICKUPOBJ_ARMOUR : qk::QVR_PICKUPOBJ_HOLSTER);
 		// self=caller;
 	}
 	// };

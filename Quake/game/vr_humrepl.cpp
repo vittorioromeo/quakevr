@@ -12,6 +12,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/cvars/vr_cvars_misc_a.hpp"
+#include "vr/vr_agpose_shared.h"
 
 namespace
 {
@@ -121,45 +122,45 @@ float VR_HUM_Weapon (float v)
 	// if(v == VR_HUM_V_ROCKET)     { return WID_ADROCKET; }
 	if (v == qk::VR_HUM_V_ROCKET)
 	{
-		return 20.0f;
+		return WID_ADROCKET;
 	}
 	// if(v == VR_HUM_V_GRENADE)    { return WID_ADGRENADE; }
 	if (v == qk::VR_HUM_V_GRENADE)
 	{
-		return 21.0f;
+		return WID_ADGRENADE;
 	}
 	// if(v == VR_HUM_V_PLASMA)     { return WID_ADPLASMA; }
 	if (v == qk::VR_HUM_V_PLASMA)
 	{
-		return 22.0f;
+		return WID_ADPLASMA;
 	}
 	// if(v == VR_HUM_V_DEFENDER)   { return WID_ADDEFENDER; }
 	if (v == qk::VR_HUM_V_DEFENDER)
 	{
-		return 23.0f;
+		return WID_ADDEFENDER;
 	}
 	// if(v == VR_HUM_V_ELIMINATOR) { return WID_ADCENTURION; }
 	if (v == qk::VR_HUM_V_ELIMINATOR)
 	{
-		return 25.0f;
+		return WID_ADCENTURION;
 	}
 	// if(v == VR_HUM_V_PYRO)       { return WID_ADPYRO; }
 	if (v == qk::VR_HUM_V_PYRO)
 	{
-		return 26.0f;
+		return WID_ADPYRO;
 	}
 	// if(v == VR_HUM_V_FUMIGATOR)  { return WID_ADFUMIGATOR; }
 	if (v == qk::VR_HUM_V_FUMIGATOR)
 	{
-		return 27.0f;
+		return WID_ADFUMIGATOR;
 	}
 	// if(v == VR_HUM_V_DGUARD)     { return WID_SWORD; } // (the Death Guard's Sword: VR_HUM_Replace's flags)
 	if (v == qk::VR_HUM_V_DGUARD)
 	{
-		return 13.0f;
+		return WID_SWORD;
 	}
 	// return WID_ADCROSSBOW;
-	return 28.0f;
+	return WID_ADCROSSBOW;
 }
 
 // vr_humrepl.qc:63
@@ -393,8 +394,9 @@ float VR_HUM_Category (Ent e, float wid, float fl)
 	}
 	// if(wid == WID_LIGHTNING || wid == WID_LASER_CANNON || wid == WID_MJOLNIR || wid == WID_ADPLASMA ||
 	// wid == WID_ADCENTURION || wid == WID_ADELIMINATOR || wid == WID_ENFRIFLE)
-	t0 = (wid == 11.0f) || (wid == 12.0f) || (wid == 3.0f) || (wid == 22.0f) || (wid == 25.0f) || (wid == 24.0f);
-	t1 = wid == 16.0f;
+	t0 = (wid == WID_LIGHTNING) || (wid == WID_LASER_CANNON) || (wid == WID_MJOLNIR) || (wid == WID_ADPLASMA) ||
+	     (wid == WID_ADCENTURION) || (wid == WID_ADELIMINATOR);
+	t1 = wid == WID_ENFRIFLE;
 	if (t0 || t1)
 	{
 		// return VR_HUM_CAT_ENERGY;
@@ -409,25 +411,26 @@ float VR_HUM_Category (Ent e, float wid, float fl)
 	}
 	// if(wid == WID_ROCKET_LAUNCHER || wid == WID_GRENADE_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADROCKET ||
 	// wid == WID_ADGRENADE)
-	if ((wid == 10.0f) || (wid == 8.0f) || (wid == 9.0f) || (wid == 20.0f) || (wid == 21.0f))
+	if ((wid == WID_ROCKET_LAUNCHER) || (wid == WID_GRENADE_LAUNCHER) || (wid == WID_PROXIMITY_GUN) ||
+	    (wid == WID_ADROCKET) || (wid == WID_ADGRENADE))
 	{
 		// return VR_HUM_CAT_EXPLOSIVE;
 		return qk::VR_HUM_CAT_EXPLOSIVE;
 	}
 	// if(wid == WID_ADPYRO || wid == WID_FLAREGUN)
-	if ((wid == 26.0f) || (wid == 30.0f))
+	if ((wid == WID_ADPYRO) || (wid == WID_FLAREGUN))
 	{
 		// return VR_HUM_CAT_FLAME;
 		return qk::VR_HUM_CAT_FLAME;
 	}
 	// if(wid == WID_ADFUMIGATOR)
-	if (wid == 27.0f)
+	if (wid == WID_ADFUMIGATOR)
 	{
 		// return VR_HUM_CAT_POISON;
 		return qk::VR_HUM_CAT_POISON;
 	}
 	// if(wid == WID_NAILGUN || wid == WID_SUPER_NAILGUN || wid == WID_NAILPISTOL)
-	if ((wid == 6.0f) || (wid == 7.0f) || (wid == 29.0f))
+	if ((wid == WID_NAILGUN) || (wid == WID_SUPER_NAILGUN) || (wid == WID_NAILPISTOL))
 	{
 		// return VR_HUM_CAT_NAILS;
 		return qk::VR_HUM_CAT_NAILS;
@@ -435,7 +438,7 @@ float VR_HUM_Category (Ent e, float wid, float fl)
 	// float c = VR_AG_Class(wid);
 	c = qc::VR_AG_Class (wid);
 	// if(c == VR_AG_CLASS_MELEE || c == VR_AG_CLASS_FISTS)
-	if ((c == 1.0f) || (c == 0.0f))
+	if ((c == VR_AG_CLASS_MELEE) || (c == VR_AG_CLASS_FISTS))
 	{
 		// return VR_HUM_CAT_MELEE;
 		return qk::VR_HUM_CAT_MELEE;

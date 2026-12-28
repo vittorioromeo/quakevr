@@ -11,6 +11,7 @@
 #include "gview/vr_nplava_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -179,7 +180,7 @@ Ent VR_NPL_NewMag (float xMark)
 		}
 		else
 		{
-			if (E (e)->vr_ammo_wid == 29.0f && !E (e)->vr_npl_seen)
+			if (E (e)->vr_ammo_wid == WID_NAILPISTOL && !E (e)->vr_npl_seen)
 			{
 				return Ent (e);
 			}
@@ -201,9 +202,9 @@ void VR_NPL_Give ()
 	// entity p = vr_npt_player;
 	p = G->vr_npt_player.ofs ();
 	// VR_WeaponUtil_EntAddWeapon(p, WID_NAILPISTOL);
-	qc::VR_WeaponUtil_EntAddWeapon (Ent (p), 29.0f);
+	qc::VR_WeaponUtil_EntAddWeapon (Ent (p), WID_NAILPISTOL);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_NAILPISTOL, 0, VR_NailPistol_MagSize());
-	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 29.0f, 0.0f, qc::VR_NailPistol_MagSize ());
+	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_NAILPISTOL, 0.0f, qc::VR_NailPistol_MagSize ());
 	// entity os = self;
 	// self = p;
 	{
@@ -229,7 +230,7 @@ float VR_NPL_Total (float xAid)
 	// entity p = vr_npt_player;
 	p = G->vr_npt_player.ofs ();
 	// float aid = WeaponIdToAmmoId(WID_NAILPISTOL, VRGetEntWeaponFlags(p, cVR_MainHand));
-	aid = qc::WeaponIdToAmmoId (29.0f, E (p)->weaponflags + (E (p)->weaponflags2 * 0.0f));
+	aid = qc::WeaponIdToAmmoId (WID_NAILPISTOL, E (p)->weaponflags + (E (p)->weaponflags2 * 0.0f));
 	// float clip = (VRGetEntWeaponFlags(p, cVR_MainHand) & QVR_WPNFLAG_NOMAG) ? 0 : VRGetEntWeaponClip(p, cVR_MainHand);
 	clip = (float)((int)(E (p)->weaponflags + (E (p)->weaponflags2 * 0.0f)) & (int)qk::QVR_WPNFLAG_NOMAG) != 0.0f
 	           ? 0.0f
@@ -261,7 +262,7 @@ float VR_NPL_Ready ()
 	qc::VR_Test_Check (float ((float)((int)flags & (int)qk::QVR_WPNFLAG_NOMAG) != 0.0f),
 	                   qstr::flat_play_n_ejected_the_magazine);
 	// float aid = WeaponIdToAmmoId(WID_NAILPISTOL, flags);
-	aid = qc::WeaponIdToAmmoId (29.0f, flags);
+	aid = qc::WeaponIdToAmmoId (WID_NAILPISTOL, flags);
 	// float n = min(VR_NailPistol_MagSize(), VR_AmmoUtil_GetAmmoCountByAmmoId(p, aid));
 	t2 = qc::VR_NailPistol_MagSize ();
 	n = qbi::min_ (t2, qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (p), aid));
@@ -625,13 +626,13 @@ void VR_NPL_Frame ()
 			return;
 		}
 		// VR_Test_Check(p.vr_pouch_aid == AID_NAILS && p.vr_pouch_kind == 2 + 16 && p.vr_pouch_kind2 == 2 + 16 + 8,
-		t2 = ((E (p)->vr_pouch_aid == 2.0f) && (E (p)->vr_pouch_kind == 18.0f)) && E (p)->vr_pouch_kind2 == 26.0f;
+		t2 = ((E (p)->vr_pouch_aid == qk::AID_NAILS) && (E (p)->vr_pouch_kind == 18.0f)) && E (p)->vr_pouch_kind2 == 26.0f;
 		// p.vr_pouch_kind, p.vr_pouch_kind2));
 		bi::sprintf (qstr::the_pouch_in_halves_nail_pistol, E (p)->vr_pouch_kind, E (p)->vr_pouch_kind2);
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		// entity r = VR_Reload_MakeRound(WID_NAILPISTOL, AID_LAVA_NAILS, VR_NailPistol_MagSize(), p.origin + '0 0 40', '0 0 0');
 		F (OFS_RETURN) = qc::VR_NailPistol_MagSize ();
-		r = qc::VR_Reload_MakeRound (29.0f,
+		r = qc::VR_Reload_MakeRound (WID_NAILPISTOL,
 		                             qk::AID_LAVA_NAILS,
 		                             F (OFS_RETURN),
 		                             E (p)->origin + glm::vec3 (0.0f, 0.0f, 40.0f),

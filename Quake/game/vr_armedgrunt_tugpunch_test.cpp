@@ -9,6 +9,7 @@
 #include "gview/vr_armedgrunt_tugpunch_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -90,7 +91,7 @@ void VR_AGTP_Frame ()
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		// p.weapon2 = WID_FIST;
-		Ent (p).set (&qfields::weapon2, 0.0f);
+		Ent (p).set (&qfields::weapon2, WID_FIST);
 		// cvar_set("vr_mock_hand_pull", "0");
 		bi::cvar_set (qstr::vr_mock_hand_pull, qstr::n0);
 		// cvar_set("vr_mock_hand_pull_off", "0");
@@ -98,7 +99,7 @@ void VR_AGTP_Frame ()
 		// cvar_set("vr_mock_hand_lift", "0");
 		bi::cvar_set (qstr::vr_mock_hand_lift, qstr::n0);
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 60);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (4.0f, 60.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SHOTGUN, 60.0f);
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// vr_agt_until = time + 1;

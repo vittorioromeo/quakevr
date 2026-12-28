@@ -132,7 +132,7 @@ void ad_func_shadow_controller ()
 		if (E (E (G->self)->owner)->count <= qk::ad_SWITCH_ARRAY_OFF)
 		{
 			// self.owner.count = ad_SWITCH_ARRAY_OFF;
-			Ent (E (G->self)->owner).set (&qfields::count, 0.0f);
+			Ent (E (G->self)->owner).set (&qfields::count, qk::ad_SWITCH_ARRAY_OFF);
 			// self.state = 0;
 			game::self ().set (&qfields::state, 0.0f);
 			// else if (self.owner.count >= ad_SWITCH_ARRAY_ON) {
@@ -167,9 +167,9 @@ void ad_func_shadow_setup_controller (Ent self)
 	// self.ad_switchfader.owner = self;
 	self->ad_switchfader.set (&qfields::owner, self);
 	// self.ad_switchfader.movetype = ad_MOVETYPE_NONE;
-	self->ad_switchfader.set (&qfields::movetype, 0.0f);
+	self->ad_switchfader.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_switchfader.solid = ad_SOLID_NOT;
-	self->ad_switchfader.set (&qfields::solid, 0.0f);
+	self->ad_switchfader.set (&qfields::solid, qk::SOLID_NOT);
 	// setorigin(self.ad_switchfader, self.oldorigin);
 	bi::setorigin (self->ad_switchfader, self->oldorigin);
 	// setsize (self.ad_switchfader, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -251,9 +251,9 @@ void ad_func_shadow ()
 		return;
 	}
 	// self.movetype = ad_MOVETYPE_NONE;
-	game::self ().set (&qfields::movetype, 0.0f);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.solid = ad_SOLID_NOT;
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel (self, "");
 	bi::setmodel (G->self, qstr::empty);
 	// if (self.spawnflags & ad_FUNC_SHADOW_FADING) {

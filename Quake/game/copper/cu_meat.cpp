@@ -148,9 +148,9 @@ void cu_ThrowHead (Ent self, Str cu_gibname, float cu_dm)
 	// self.movetype = cu_MOVETYPE_BOUNCE;
 	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// self.takedamage = cu_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.solid = cu_SOLID_NOT;
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.view_ofs = '0 0 8';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 8.0f));
 	// setsize (self, '-16 -16 0', '16 16 56');

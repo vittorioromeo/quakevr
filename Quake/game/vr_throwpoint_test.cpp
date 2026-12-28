@@ -11,6 +11,7 @@
 #include "gview/vr_throwpoint_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -452,7 +453,7 @@ void VR_TP_Throw (Ent self)
 		G->vr_et_flags = (float)((int)i & (int)1.0f) != 0.0f ? qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER) : 0.0f;
 		// vr_et_w = VR_ET_ThrowSword(WID_SWORD, vr_tp_from, go, VR_AxeStick_Turn(go, k, offDeg), FALSE);
 		QSETV (OFS_RETURN, qc::VR_AxeStick_Turn (go, k, offDeg));
-		G->vr_et_w = qc::VR_ET_ThrowSword (self, 13.0f, G->vr_tp_from, go, QV (OFS_RETURN), 0.0f);
+		G->vr_et_w = qc::VR_ET_ThrowSword (self, WID_SWORD, G->vr_tp_from, go, QV (OFS_RETURN), 0.0f);
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vector line = VR_TP_Line(vr_et_w);
@@ -462,8 +463,9 @@ void VR_TP_Throw (Ent self)
 		// float towards = (set == 1) || (set == 4 && VR_TP_Frac(floor((i - VR_TP_GOOD - VR_TP_VR - VR_TP_SPUN - VR_TP_AXES) / 2) * 0.29) < 0.75);
 		towards = (set == 1.0f) ||
 		          (set == 4.0f &&
-		           qc::VR_TP_Frac (qbi::floor (((((i - qk::VR_TP_GOOD) - qk::VR_TP_VR) - qk::VR_TP_SPUN) - 4.0f) / 2.0f) *
-		                           0.289999992f) < 0.75f);
+		           qc::VR_TP_Frac (
+		               qbi::floor (((((i - qk::VR_TP_GOOD) - qk::VR_TP_VR) - qk::VR_TP_SPUN) - qk::VR_TP_AXES) / 2.0f) *
+		               0.289999992f) < 0.75f);
 		// vr_et_w.vr_spin = across * (towards ? -rate : rate);
 		G->vr_et_w.set (&qfields::vr_spin, across * (towards != 0.0f ? 0.0f - rate : rate));
 		// if(set == 1 || set == 4)

@@ -14,6 +14,7 @@
 #include "gview/vr_mg_activation_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -456,20 +457,20 @@ void MG_ProgressTest (float request)
 		Ent (p).set (&qfields::ammo_shells, 42.0f);
 		Ent (p).set (&qfields::ammo_nails, 67.0f);
 		// p.weapon = WID_SHOTGUN; p.weapon2 = WID_NAILGUN;
-		Ent (p).set (&qfields::weapon, 4.0f);
-		Ent (p).set (&qfields::weapon2, 6.0f);
+		Ent (p).set (&qfields::weapon, WID_SHOTGUN);
+		Ent (p).set (&qfields::weapon2, WID_NAILGUN);
 		// p.weaponflags = p.weaponflags2 = 0;
 		Ent (p).set (&qfields::weaponflags2, 0.0f);
 		Ent (p).set (&qfields::weaponflags, 0.0f);
 		// p.weaponinst = WeaponInst_Carried(WID_SHOTGUN, 3, 0);
-		Ent (p).set (&qfields::weaponinst, qc::WeaponInst_Carried (4.0f, 3.0f, 0.0f));
+		Ent (p).set (&qfields::weaponinst, qc::WeaponInst_Carried (WID_SHOTGUN, 3.0f, 0.0f));
 		// p.weaponinst2 = WeaponInst_Carried(WID_NAILGUN, 7, 0);
-		Ent (p).set (&qfields::weaponinst2, qc::WeaponInst_Carried (6.0f, 7.0f, 0.0f));
+		Ent (p).set (&qfields::weaponinst2, qc::WeaponInst_Carried (WID_NAILGUN, 7.0f, 0.0f));
 		// p.holsterweapon0 = WID_SUPER_SHOTGUN; p.holsterweaponflags0 = 0;
-		Ent (p).set (&qfields::holsterweapon0, 5.0f);
+		Ent (p).set (&qfields::holsterweapon0, WID_SUPER_SHOTGUN);
 		Ent (p).set (&qfields::holsterweaponflags0, 0.0f);
 		// p.holsterweaponinst0 = WeaponInst_Carried(WID_SUPER_SHOTGUN, 2, 0);
-		Ent (p).set (&qfields::holsterweaponinst0, qc::WeaponInst_Carried (5.0f, 2.0f, 0.0f));
+		Ent (p).set (&qfields::holsterweaponinst0, qc::WeaponInst_Carried (WID_SUPER_SHOTGUN, 2.0f, 0.0f));
 		// dprint("mgprogresstest: seeded independent hands/holster clips and health\n");
 		bi::dprint (qstr::mgprogresstest_seeded_independent_hands);
 		// } else if(request == 5 || request == 6) {

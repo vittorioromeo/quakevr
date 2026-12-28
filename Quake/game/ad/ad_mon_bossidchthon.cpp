@@ -353,7 +353,7 @@ void ad_idchthon_awake (Ent self)
 	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.takedamage = ad_DAMAGE_NO;
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setmodel(self, self.mdl);     // Setup model
@@ -619,9 +619,9 @@ void ad_monster_boss (Ent self)
 	// precache_sound ("chthon/lavasplash.wav");
 	bi::precache_sound (qstr::chthon_lavasplash_wav);
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.ad_bbmins = '-80 -80 -24'; // has own entity setup
 	self.set (&qfields::ad_bbmins, glm::vec3 (-80.0f, -80.0f, -24.0f));
 	// self.ad_bbmaxs = '80 80 256';
@@ -637,7 +637,7 @@ void ad_monster_boss (Ent self)
 	// self.health = 3;
 	self.set (&qfields::health, 3.0f);
 	// self.takedamage = ad_DAMAGE_NO; // Cannot be damaged
-	self.set (&qfields::takedamage, 0.0f);
+	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.ad_bouncegrenade = ad_TRUE;  // Grenades bounce off!
 	self.set (&qfields::ad_bouncegrenade, 1.0f);
 	// self.ad_dpp_name = "TR_BOSSCHTHON";// Lava smoke and sparks

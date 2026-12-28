@@ -16,6 +16,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -530,7 +531,7 @@ void VR_AKNT_Frame ()
 			             E (g_)->vr_ag_wid);
 			// VR_AKNT_Spells(g) > 0 && g.vr_ag_wid == WID_SWORD && g.vr_ag_prop != world);
 			t0 = F (OFS_RETURN);
-			t1 = (qc::VR_AKNT_Spells (Ent (g_)) > 0.0f) && (E (g_)->vr_ag_wid == 13.0f);
+			t1 = (qc::VR_AKNT_Spells (Ent (g_)) > 0.0f) && (E (g_)->vr_ag_wid == WID_SWORD);
 			if (QI (t1))
 			{
 				t2 = QI (E (g_)->vr_ag_prop != G->world);
@@ -854,7 +855,7 @@ void VR_KMT_Census (float t)
 			if (E (e)->vr_ag != 0.0f)
 			{
 				// if(e.vr_ag_wid != WID_SWORD || !e.vr_ag_prop || e.vr_ag_prop2) { notsword = notsword + 1; }
-				if ((E (e)->vr_ag_wid != 13.0f) || QCPP_ENOT (E (e)->vr_ag_prop) || E (e)->vr_ag_prop2.bits ())
+				if ((E (e)->vr_ag_wid != WID_SWORD) || QCPP_ENOT (E (e)->vr_ag_prop) || E (e)->vr_ag_prop2.bits ())
 				{
 					notsword = notsword + 1.0f;
 				}
@@ -1072,7 +1073,7 @@ void VR_KMT_OnlyGuns ()
 		// entity n = find(e, classname, "thrown_weapon");
 		n = bi::find (Ent (e), fld::classname, qstr::thrown_weapon).ofs ();
 		// if(e.weapon != WID_SHOTGUN)
-		if (E (e)->weapon != 4.0f)
+		if (E (e)->weapon != WID_SHOTGUN)
 		{
 			// remove(e);
 			bi::remove (Ent (e));
@@ -1104,10 +1105,10 @@ void VR_KMT_Rest ()
 	// vector at = trace_endpos - v_forward * 48;
 	at = G->trace_endpos - (G->v_forward * 48.0f);
 	// entity g = VR_KMT_SpawnArmed(FALSE, WID_SHOTGUN, at + v_right * 40);
-	g_ = qc::VR_KMT_SpawnArmed (0.0f, 4.0f, at + (G->v_right * 40.0f)).ofs ();
+	g_ = qc::VR_KMT_SpawnArmed (0.0f, WID_SHOTGUN, at + (G->v_right * 40.0f)).ofs ();
 	// g.vr_ag_wid, g.vr_wp_pack != world, VR_AM_Takes(g, WID_SHOTGUN), cvar_hget(cvarh_vr_agknight_ranged_pickup)),
 	t0 = E (g_)->vr_wp_pack != G->world;
-	t1 = qc::VR_AM_Takes (Ent (g_), 4.0f);
+	t1 = qc::VR_AM_Takes (Ent (g_), WID_SHOTGUN);
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agknight_ranged_pickup);
 	bi::sprintf (qstr::a_knight_spawned_with_a_shotgun, E (g_)->vr_ag_wid, t0, t1, F (OFS_RETURN));
 	// g.vr_ag_wid == WID_SHOTGUN && (g.vr_wp_pack != world || MG3_Campaign()) && VR_AM_Takes(g, WID_SHOTGUN));
@@ -1128,10 +1129,10 @@ void VR_KMT_Rest ()
 	// g.health = 2000; // (the map's own may fight them meanwhile: an Arcane Dimensions room's did)
 	Ent (g_).set (&qfields::health, 2000.0f);
 	// g = VR_KMT_SpawnArmed(TRUE, WID_SHOTGUN, at - v_right * 40);
-	g_ = qc::VR_KMT_SpawnArmed (1.0f, 4.0f, at - (G->v_right * 40.0f)).ofs ();
+	g_ = qc::VR_KMT_SpawnArmed (1.0f, WID_SHOTGUN, at - (G->v_right * 40.0f)).ofs ();
 	// g.vr_ag_wid, g.vr_wp_pack != world, VR_AM_Takes(g, WID_SHOTGUN), cvar_hget(cvarh_vr_agknight_ranged_pickup)),
 	t0 = E (g_)->vr_wp_pack != G->world;
-	t1 = qc::VR_AM_Takes (Ent (g_), 4.0f);
+	t1 = qc::VR_AM_Takes (Ent (g_), WID_SHOTGUN);
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agknight_ranged_pickup);
 	bi::sprintf (qstr::a_death_knight_spawned_with_a, E (g_)->vr_ag_wid, t0, t1, F (OFS_RETURN));
 	// g.vr_ag_wid == WID_SHOTGUN && (g.vr_wp_pack != world || MG3_Campaign()) && VR_AM_Takes(g, WID_SHOTGUN));
@@ -1197,7 +1198,7 @@ void VR_KMT_Rest ()
 	t94 = qc::VR_ARENA_ClassName (qk::AR_SP_AKNIGHT).id ();
 	game::self ().set (&qfields::classname, game::Str (t94));
 	// self.weapon = WID_SHOTGUN;
-	game::self ().set (&qfields::weapon, 4.0f);
+	game::self ().set (&qfields::weapon, WID_SHOTGUN);
 	// vr_ar_hold_roll = 1;
 	G->vr_ar_hold_roll = 1.0f;
 	// VR_ARENA_CallSpawn(AR_SP_AKNIGHT);
@@ -1205,7 +1206,7 @@ void VR_KMT_Rest ()
 	// vr_ar_hold_roll = 0;
 	G->vr_ar_hold_roll = 0.0f;
 	// VR_AGT_Check(sprintf("a wave's armed knight given a shotgun: holds %g, takes guns up (%g)", self.vr_ag_wid, VR_AM_Takes(self, WID_SHOTGUN)),
-	F (OFS_RETURN) = qc::VR_AM_Takes (G->self, 4.0f);
+	F (OFS_RETURN) = qc::VR_AM_Takes (G->self, WID_SHOTGUN);
 	bi::sprintf (qstr::a_wave_s_armed_knight_given, E (G->self)->vr_ag_wid, F (OFS_RETURN));
 	// self.vr_ag_wid == WID_SHOTGUN && VR_AM_Takes(self, WID_SHOTGUN));
 	t0 = E (G->self)->vr_ag_wid == 4.0f;
@@ -1223,7 +1224,7 @@ void VR_KMT_Rest ()
 	t95 = qc::VR_ARENA_ClassName (qk::AR_SP_ADKNIGHT).id ();
 	game::self ().set (&qfields::classname, game::Str (t95));
 	// self.weapon = WID_SHOTGUN;
-	game::self ().set (&qfields::weapon, 4.0f);
+	game::self ().set (&qfields::weapon, WID_SHOTGUN);
 	// vr_ar_hold_roll = 1;
 	G->vr_ar_hold_roll = 1.0f;
 	// VR_ARENA_CallSpawn(AR_SP_ADKNIGHT);
@@ -1231,7 +1232,7 @@ void VR_KMT_Rest ()
 	// vr_ar_hold_roll = 0;
 	G->vr_ar_hold_roll = 0.0f;
 	// VR_AGT_Check(sprintf("a wave's armed death knight given a shotgun: holds %g, takes guns up (%g)", self.vr_ag_wid, VR_AM_Takes(self, WID_SHOTGUN)),
-	F (OFS_RETURN) = qc::VR_AM_Takes (G->self, 4.0f);
+	F (OFS_RETURN) = qc::VR_AM_Takes (G->self, WID_SHOTGUN);
 	bi::sprintf (qstr::a_wave_s_armed_death_knight, E (G->self)->vr_ag_wid, F (OFS_RETURN));
 	// self.vr_ag_wid == WID_SHOTGUN && VR_AM_Takes(self, WID_SHOTGUN));
 	t0 = E (G->self)->vr_ag_wid == 4.0f;
@@ -1298,10 +1299,10 @@ void VR_KMT_Infight ()
 	bi::sprintf (qstr::infighting_hurt_by_an_ogre_a, E (E (k1)->enemy)->classname.bits ());
 	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (E (k1)->enemy.ofs () == ogre));
 	// VR_AGT_Check(sprintf("a knight spawned with its sword takes no gun up (%g)", VR_AM_Takes(k2, WID_SHOTGUN)), !VR_AM_Takes(k2, WID_SHOTGUN));
-	F (OFS_RETURN) = qc::VR_AM_Takes (Ent (k2), 4.0f);
+	F (OFS_RETURN) = qc::VR_AM_Takes (Ent (k2), WID_SHOTGUN);
 	bi::sprintf (qstr::a_knight_spawned_with_its_sword, F (OFS_RETURN));
 	t0 = QI (F (OFS_RETURN));
-	qc::VR_AGT_Check (Str (t0), !qc::VR_AM_Takes (Ent (k2), 4.0f));
+	qc::VR_AGT_Check (Str (t0), !qc::VR_AM_Takes (Ent (k2), WID_SHOTGUN));
 	// VR_AGT_Remove(k1); // (gone, with what they hold: nothing else to take up below)
 	qc::VR_AGT_Remove (Ent (k1));
 	// VR_AGT_Remove(k2);
@@ -1549,7 +1550,7 @@ void VR_KMT_Frame (float t)
 		// traceline(vr_kmt_k.origin, vr_kmt_k.origin + v_forward * 64, TRUE, vr_kmt_k);
 		bi::traceline (E (G->vr_kmt_k)->origin, E (G->vr_kmt_k)->origin + (G->v_forward * 64.0f), 1.0f, G->vr_kmt_k);
 		// vr_kmt_h = VR_KMT_SpawnArmed(FALSE, WID_SHOTGUN, trace_endpos - v_forward * 24);
-		G->vr_kmt_h = qc::VR_KMT_SpawnArmed (0.0f, 4.0f, G->trace_endpos - (G->v_forward * 24.0f));
+		G->vr_kmt_h = qc::VR_KMT_SpawnArmed (0.0f, WID_SHOTGUN, G->trace_endpos - (G->v_forward * 24.0f));
 		// vr_kmt_t0 = time;
 		G->vr_kmt_t0 = G->time;
 		// vr_kmt_step = 3;
@@ -1573,7 +1574,7 @@ void VR_KMT_Frame (float t)
 			qc::T_Damage (G->vr_kmt_h, Ent (p), Ent (p), 5000.0f);
 		}
 		// if(!VR_KMT_Lying(WID_SHOTGUN, vr_kmt_k.origin) && dt < 5)
-		if (QCPP_ENOT (qc::VR_KMT_Lying (4.0f, E (G->vr_kmt_k)->origin)) && (dt < 5.0f))
+		if (QCPP_ENOT (qc::VR_KMT_Lying (WID_SHOTGUN, E (G->vr_kmt_k)->origin)) && (dt < 5.0f))
 		{
 			// return;
 			return;
@@ -1607,7 +1608,7 @@ void VR_KMT_Frame (float t)
 			return;
 		}
 		// entity lies = VR_KMT_Lying(WID_SHOTGUN, vr_kmt_k.origin);
-		lies = qc::VR_KMT_Lying (4.0f, E (G->vr_kmt_k)->origin).ofs ();
+		lies = qc::VR_KMT_Lying (WID_SHOTGUN, E (G->vr_kmt_k)->origin).ofs ();
 		// lies ? vlen(lies.origin - vr_kmt_k.origin) : -1, dt, vr_kmt_k.vr_ag_pickups,
 		// vr_kmt_k.vr_ag_prop ? vr_kmt_k.vr_ag_prop.netname : "nothing"),
 		ternary_77505 = lies ? qbi::vlen (E (lies)->origin - E (G->vr_kmt_k)->origin) : -1.0f;
@@ -1766,7 +1767,7 @@ void VR_KMT_Frame (float t)
 		return;
 	}
 	// entity lying = VR_KMT_Lying(WID_SHOTGUN, vr_kmt_gun2.origin);
-	lying = qc::VR_KMT_Lying (4.0f, E (G->vr_kmt_gun2)->origin).ofs ();
+	lying = qc::VR_KMT_Lying (WID_SHOTGUN, E (G->vr_kmt_gun2)->origin).ofs ();
 	// VR_AGT_Print(sprintf("death knight: a shotgun %.0f away (%.0f up), it reaches it %g, seek %s, health %g, frame %g", lying ? vlen(lying.origin - vr_kmt_gun2.orig
 	// lying ? lying.origin_z - vr_kmt_gun2.origin_z : 0, lying ? VR_AG_Reachable(vr_kmt_gun2, lying) : 0, vr_kmt_gun2.vr_ag_seek.classname, vr_kmt_gun2.health, vr_kmt
 	ternary_77510 = lying ? qbi::vlen (E (lying)->origin - E (G->vr_kmt_gun2)->origin) : -1.0f;

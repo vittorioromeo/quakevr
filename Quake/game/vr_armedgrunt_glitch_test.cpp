@@ -11,6 +11,8 @@
 #include "gview/vr_armedgrunt_glitch_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 #ifdef QVR_TESTS
 
@@ -99,62 +101,62 @@ float VR_AGG_Set (float s)
 	// if(s == 1) { return WID_SWORD; }
 	if (s == 1.0f)
 	{
-		return 13.0f;
+		return WID_SWORD;
 	}
 	// if(s == 2) { return WID_AXE; }
 	if (s == 2.0f)
 	{
-		return 2.0f;
+		return WID_AXE;
 	}
 	// if(s == 3) { return WID_SHOTGUN; }
 	if (s == 3.0f)
 	{
-		return 4.0f;
+		return WID_SHOTGUN;
 	}
 	// if(s == 4) { return WID_SUPER_SHOTGUN; }
 	if (s == 4.0f)
 	{
-		return 5.0f;
+		return WID_SUPER_SHOTGUN;
 	}
 	// if(s == 5) { return WID_NAILGUN; }
 	if (s == 5.0f)
 	{
-		return 6.0f;
+		return WID_NAILGUN;
 	}
 	// if(s == 6) { return WID_ROCKET_LAUNCHER; }
 	if (s == 6.0f)
 	{
-		return 10.0f;
+		return WID_ROCKET_LAUNCHER;
 	}
 	// if(s == 7) { return WID_LIGHTNING; }
 	if (s == 7.0f)
 	{
-		return 11.0f;
+		return WID_LIGHTNING;
 	}
 	// if(s == 8) { return WID_CHAINSAW; }
 	if (s == 8.0f)
 	{
-		return 14.0f;
+		return WID_CHAINSAW;
 	}
 	// if(s == 9) { vr_agt_weapon2 = WID_SHOTGUN; return WID_SHOTGUN; }
 	if (s == 9.0f)
 	{
-		G->vr_agt_weapon2 = 4.0f;
-		return 4.0f;
+		G->vr_agt_weapon2 = WID_SHOTGUN;
+		return WID_SHOTGUN;
 	}
 	// if(s == 10) { vr_agt_weapon2 = WID_AXE; return WID_AXE; }
 	if (s == 10.0f)
 	{
-		G->vr_agt_weapon2 = 2.0f;
-		return 2.0f;
+		G->vr_agt_weapon2 = WID_AXE;
+		return WID_AXE;
 	}
 	// if(s == 11) { return WID_MJOLNIR; }
 	if (s == 11.0f)
 	{
-		return 3.0f;
+		return WID_MJOLNIR;
 	}
 	// return WID_NAILPISTOL; // (archive/ROUND22.md, "Armed humanoids' shoulders": run with a nail pistol, its arm by the torso)
-	return 29.0f;
+	return WID_NAILPISTOL;
 }
 
 // vr_armedgrunt_glitch_test.qc:66
@@ -190,7 +192,7 @@ Ent VR_AGG_Target ()
 		// vr_agg_tgt.solid = SOLID_BBOX;
 		G->vr_agg_tgt.set (&qfields::solid, qk::SOLID_BBOX);
 		// vr_agg_tgt.movetype = MOVETYPE_NONE;
-		G->vr_agg_tgt.set (&qfields::movetype, 0.0f);
+		G->vr_agg_tgt.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		// vr_agg_tgt.takedamage = DAMAGE_AIM;
 		G->vr_agg_tgt.set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// vr_agg_tgt.th_pain = VR_AGG_TargetPain;
@@ -417,7 +419,7 @@ Str VR_AGG_Close (Ent g_)
 	// entity w = g.vr_ag_prop;
 	w = E (g_)->vr_ag_prop.ofs ();
 	// float c = w ? VR_AG_Class(w.weapon) : VR_AG_CLASS_FISTS;
-	c = w ? qc::VR_AG_Class (E (w)->weapon) : 0.0f;
+	c = w ? qc::VR_AG_Class (E (w)->weapon) : VR_AG_CLASS_FISTS;
 	// if(w && c != VR_AG_CLASS_FISTS && c != VR_AG_CLASS_MELEE && s > 0.4)
 	if ((QF (w) && (c != 0.0f)) && (c != 1.0f) && (s > 0.400000006f))
 	{

@@ -1400,7 +1400,7 @@ void VR_CratePiece_Gone (Ent xPiece)
 	// VR_Carry_Forget(xPiece);
 	qc::VR_Carry_Forget (xPiece);
 	// xPiece.takedamage = DAMAGE_NO;
-	xPiece.set (&qfields::takedamage, 0.0f);
+	xPiece.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// xPiece.th_die = SUB_Null;
 	xPiece.set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 	// xPiece.vr_cratekind = 0;
@@ -1414,9 +1414,9 @@ void VR_CratePiece_Gone (Ent xPiece)
 	// xPiece.flags = xPiece.flags - (xPiece.flags & FL_FORCEGRABBABLE);
 	xPiece.set (&qfields::flags, E (xPiece)->flags - (float)((int)E (xPiece)->flags & (int)qk::FL_FORCEGRABBABLE));
 	// xPiece.movetype = MOVETYPE_NONE;
-	xPiece.set (&qfields::movetype, 0.0f);
+	xPiece.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// xPiece.solid = SOLID_NOT;
-	xPiece.set (&qfields::solid, 0.0f);
+	xPiece.set (&qfields::solid, qk::SOLID_NOT);
 	// xPiece.velocity = '0 0 0';
 	xPiece.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// xPiece.avelocity = '0 0 0';
@@ -1705,7 +1705,7 @@ void VR_CratePiece_Setup (Ent p)
 	// p.health = 1;
 	p.set (&qfields::health, 1.0f);
 	// p.takedamage = DAMAGE_NO; // armed in a moment (VR_CratePiece_Think)
-	p.set (&qfields::takedamage, 0.0f);
+	p.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// p.th_die = VR_CratePiece_Die;
 	p.set (&qfields::th_die, game::Fn (fnum::VR_CratePiece_Die));
 	// p.vr_crate_born = time;
@@ -2091,7 +2091,7 @@ void VR_Crate_Break ()
 	ternary = k < 1.0f ? qstr::vr_crate_break1_wav.id ()
 	                   : (k < 2.0f ? qstr::vr_crate_break2_wav.id () : qstr::vr_crate_break3_wav.id ());
 	qc::sound (Ent (crate),
-	           0.0f,
+	           qk::CHAN_AUTO,
 	           Str (ternary),
 	           qc::VR_Crate_Volume (1.0f, qbi::cvar_hget (G->cvarh_vr_crate_break_volume)),
 	           qk::ATTN_NORM);
@@ -2101,7 +2101,7 @@ void VR_Crate_Break ()
 	// particle2(mid, dir, QVR_PARTICLE_PRESET_WOODDUST, crate.vr_cratekind == 2 ? 45 : 30);
 	bi::particle2 (mid, dir, qk::QVR_PARTICLE_PRESET_WOODDUST, E (crate)->vr_cratekind == 2.0f ? 45.0f : 30.0f);
 	// crate.takedamage = DAMAGE_NO;
-	Ent (crate).set (&qfields::takedamage, 0.0f);
+	Ent (crate).set (&qfields::takedamage, qk::DAMAGE_NO);
 	// crate.th_die = SUB_Null;
 	Ent (crate).set (&qfields::th_die, game::Fn (fnum::SUB_Null));
 	// crate.vr_blocksight = 0;
@@ -2109,9 +2109,9 @@ void VR_Crate_Break ()
 	// crate.vr_rigid = 0;
 	Ent (crate).set (&qfields::vr_rigid, 0.0f);
 	// crate.movetype = MOVETYPE_NONE;
-	Ent (crate).set (&qfields::movetype, 0.0f);
+	Ent (crate).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// crate.solid = SOLID_NOT;
-	Ent (crate).set (&qfields::solid, 0.0f);
+	Ent (crate).set (&qfields::solid, qk::SOLID_NOT);
 	// crate.velocity = '0 0 0';
 	Ent (crate).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// crate.avelocity = '0 0 0';

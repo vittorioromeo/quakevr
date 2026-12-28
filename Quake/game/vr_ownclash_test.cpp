@@ -10,6 +10,7 @@
 #include "gview/vr_ownclash_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -314,18 +315,18 @@ void VR_Clash_TestAll (Ent self)
 	                   qstr::fists_none);
 	// VR_Clash_Row(VR_Clash_MatOf(VR_MTHING_SWORD), VR_Clash_MatOfWid(WID_SWORD));
 	t0 = qc::VR_Clash_MatOf (qk::VR_MTHING_SWORD);
-	qc::VR_Clash_Row (t0, qc::VR_Clash_MatOfWid (13.0f));
+	qc::VR_Clash_Row (t0, qc::VR_Clash_MatOfWid (WID_SWORD));
 	// VR_Test_Check(vr_clash_rsparks == 1 && vr_clash_rtink, "enemy: sword on its sword sparks and tinks");
 	qc::VR_Test_Check (float ((G->vr_clash_rsparks == 1.0f) && G->vr_clash_rtink), qstr::enemy_sword_on_its_sword_sparks);
 	// VR_Clash_Row(VR_Clash_MatOf(VR_MTHING_GUN), VR_Clash_MatOfWid(WID_AXE));
 	t0 = qc::VR_Clash_MatOf (qk::VR_MTHING_GUN);
-	qc::VR_Clash_Row (t0, qc::VR_Clash_MatOfWid (2.0f));
+	qc::VR_Clash_Row (t0, qc::VR_Clash_MatOfWid (WID_AXE));
 	// VR_Test_Check(vr_clash_rsparks > 0 && vr_clash_rsparks < 1 && !vr_clash_rtink, "enemy: gun on its axe fewer sparks");
 	qc::VR_Test_Check (float ((G->vr_clash_rsparks > 0.0f) && (G->vr_clash_rsparks < 1.0f) && !G->vr_clash_rtink),
 	                   qstr::enemy_gun_on_its_axe_fewer);
 	// VR_Clash_Row(VR_Clash_MatOf(VR_MTHING_FIST), VR_Clash_MatOfWid(WID_SWORD));
 	t0 = qc::VR_Clash_MatOf (qk::VR_MTHING_FIST);
-	qc::VR_Clash_Row (t0, qc::VR_Clash_MatOfWid (13.0f));
+	qc::VR_Clash_Row (t0, qc::VR_Clash_MatOfWid (WID_SWORD));
 	// VR_Test_Check(vr_clash_rsparks == 0, "enemy: fist on its sword no sparks");
 	qc::VR_Test_Check (float (G->vr_clash_rsparks == 0.0f), qstr::enemy_fist_on_its_sword_no);
 	// cvar_set("vr_clash_melee", ftos(melee));
@@ -386,10 +387,10 @@ void VR_Clash_E2EFrame (Ent self)
 		if (!(h < 2.0f))
 			break;
 		// if(VRGetEntWeapon(self, h) != WID_SWORD)
-		if (((self->weapon * (h != qk::cVR_OffHand)) + (self->weapon2 * (h == qk::cVR_OffHand))) != 13.0f)
+		if (((self->weapon * (h != qk::cVR_OffHand)) + (self->weapon2 * (h == qk::cVR_OffHand))) != WID_SWORD)
 		{
 			// VRGiveEntWeapon(self, h, WID_SWORD, 0, 0);
-			qc::VRGiveEntWeapon (self, h, 13.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon (self, h, WID_SWORD, 0.0f, 0.0f);
 		}
 		// }
 		h = h + 1.0f;
@@ -547,9 +548,9 @@ void VR_Clash_TestFrame ()
 		// VR_Test_Begin("clashtest2");
 		qc::VR_Test_Begin (qstr::clashtest2);
 		// VRGiveEntWeapon(self, cVR_MainHand, WID_SWORD, 0, 0);
-		qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, 13.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, WID_SWORD, 0.0f, 0.0f);
 		// VRGiveEntWeapon(self, cVR_OffHand, WID_SWORD, 0, 0);
-		qc::VRGiveEntWeapon (G->self, qk::cVR_OffHand, 13.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (G->self, qk::cVR_OffHand, WID_SWORD, 0.0f, 0.0f);
 		// self.vr_clash_next = 0;
 		game::self ().set (&qfields::vr_clash_next, 0.0f);
 		// vr_clash_e2e = 1;

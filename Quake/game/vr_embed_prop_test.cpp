@@ -11,6 +11,7 @@
 #include "gview/vr_embed_prop_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
 
@@ -167,7 +168,7 @@ void VR_EQ_Crate ()
 			G->vr_ee_target = qc::VR_EP_Crate (1.0f, 50.0f);
 		}
 		// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
-		if (qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, 0.0f, t) != 0.0f)
+		if (qc::VR_EH_Blow (WID_SWORD, 6.0f, 0.0f, 0.0f, t) != 0.0f)
 		{
 			// VR_ET_To(10);
 			qc::VR_ET_To (10.0f);
@@ -382,7 +383,7 @@ void VR_EQ_Gib ()
 	// entity g = vr_ets_g[0];
 	g_ = G->vr_ets_g[0];
 	// float h = cVR_OffHand;
-	h = 0.0f;
+	h = qk::cVR_OffHand;
 	// if(vr_et_s == 0)
 	if (G->vr_et_s == 0.0f)
 	{
@@ -408,7 +409,7 @@ void VR_EQ_Gib ()
 	                                 ((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * 0.0f))
 	{
 		// VR_EH_Give(WID_SWORD, 0);
-		qc::VR_EH_Give (game::self (), 13.0f, 0.0f);
+		qc::VR_EH_Give (game::self (), WID_SWORD, 0.0f);
 		// VR_Blow(cVR_MainHand).mh_far = '0 0 0';
 		t90 = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
 		Ent (t90).set (&qfields::mh_far, glm::vec3 (0.0f, 0.0f, 0.0f));

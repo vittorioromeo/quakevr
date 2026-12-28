@@ -9,6 +9,8 @@
 #include "gview/vr_armedgrunt_posecat_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_weapon_ids.h"
+#include "vr/vr_agpose_shared.h"
 
 #ifdef QVR_TESTS
 
@@ -69,52 +71,52 @@ float VR_AGPC_Want (float code)
 	const FnFrame frame (fnum::VR_AGPC_Want);
 	// (rigsplit: one-handed melee by weapon)
 	// if(code == WID_AXE) { return VR_AGK_AXE; }
-	if (code == 2.0f)
+	if (code == WID_AXE)
 	{
-		return 24.0f;
+		return VR_AGK_AXE;
 	}
 	// if(code == WID_SWORD || code == WID_CROWBAR) { return VR_AGK_SWORD; }
-	if ((code == 13.0f) || (code == 17.0f))
+	if ((code == WID_SWORD) || (code == WID_CROWBAR))
 	{
-		return 23.0f;
+		return VR_AGK_SWORD;
 	}
 	// if(code == WID_MJOLNIR || code == WID_SUPERAXE) { return VR_AGK_MELEE2; }
-	if ((code == 3.0f) || (code == 18.0f))
+	if ((code == WID_MJOLNIR) || (code == 18.0f))
 	{
-		return 3.0f;
+		return VR_AGK_MELEE2;
 	}
 	// if(code == WID_CHAINSAW) { return VR_AGK_SAW; }
-	if (code == 14.0f)
+	if (code == WID_CHAINSAW)
 	{
-		return 4.0f;
+		return VR_AGK_SAW;
 	}
 	// if(code == WID_NAILPISTOL || code == WID_REVOLVER || code == WID_FLAREGUN) { return VR_AGK_PISTOL; }
-	if ((code == 29.0f) || (code == 31.0f) || (code == 30.0f))
+	if ((code == WID_NAILPISTOL) || (code == WID_REVOLVER) || (code == WID_FLAREGUN))
 	{
-		return 17.0f;
+		return VR_AGK_PISTOL;
 	}
 	// if(code == WID_ROCKET_LAUNCHER || code == WID_ADROCKET) { return VR_AGK_PISTOL + 1; } // a shoulder launcher
-	if ((code == 10.0f) || (code == 20.0f))
+	if ((code == WID_ROCKET_LAUNCHER) || (code == WID_ADROCKET))
 	{
 		return 18.0f;
 	}
 	// if(code == WID_ADPYRO || code == WID_ADFUMIGATOR) { return VR_AGK_PISTOL + 2; }       // a sprayer
-	if ((code == 26.0f) || (code == 27.0f))
+	if ((code == WID_ADPYRO) || (code == WID_ADFUMIGATOR))
 	{
 		return 19.0f;
 	}
 	// if(code == WID_LASER_CANNON) { return VR_AGK_PISTOL + 3; }
-	if (code == 12.0f)
+	if (code == WID_LASER_CANNON)
 	{
 		return 20.0f;
 	}
 	// if(code == VR_AG_CODE_WIDOWMAKER) { return VR_AGK_WIDOWMAKER; }
 	if (code == qk::VR_AG_CODE_WIDOWMAKER)
 	{
-		return 21.0f;
+		return VR_AGK_WIDOWMAKER;
 	}
 	// return VR_AGK_GUN; // (the rifles)
-	return 1.0f;
+	return VR_AGK_GUN;
 }
 
 // vr_armedgrunt_posecat_test.qc:27
@@ -137,7 +139,7 @@ float VR_AGPC_Code (float i)
 	// if(i <= 15) { return WID_SHOTGUN + (i - 2); }        // 4..17: shotgun .. crowbar
 	if (i <= 15.0f)
 	{
-		return 4.0f + (i - 2.0f);
+		return WID_SHOTGUN + (i - 2.0f);
 	}
 	// if(i == 16) { return WID_SUPERAXE; }
 	if (i == 16.0f)
@@ -147,12 +149,12 @@ float VR_AGPC_Code (float i)
 	// if(i <= 20) { return WID_ADROCKET + (i - 17); }      // 20..23
 	if (i <= 20.0f)
 	{
-		return 20.0f + (i - 17.0f);
+		return WID_ADROCKET + (i - 17.0f);
 	}
 	// if(i <= 27) { return WID_ADCENTURION + (i - 21); }   // 25..31
 	if (i <= 27.0f)
 	{
-		return 25.0f + (i - 21.0f);
+		return WID_ADCENTURION + (i - 21.0f);
 	}
 	// if(i == 28) { return VR_AG_CODE_WIDOWMAKER; }
 	if (i == 28.0f)
@@ -242,7 +244,7 @@ glm::vec3 VR_AGPC_Rp (float kind, float code)
 	if (code > 100.0f)
 	{
 		// return weapondrawnpose(world, kind * VR_AGK_KIND + cls * 1000 + 10, 11); // (the Aim key's own)
-		return bi::weapondrawnpose (G->world, ((kind * 100000.0f) + (cls_ * 1000.0f)) + 10.0f, 11.0f);
+		return bi::weapondrawnpose (G->world, ((kind * VR_AGK_KIND) + (cls_ * 1000.0f)) + 10.0f, 11.0f);
 	}
 	// VR_AGK_Keys(vr_agpc_g, vr_agpc_p);
 	qc::VR_AGK_Keys (G->vr_agpc_g, G->vr_agpc_p);
@@ -289,7 +291,7 @@ float VR_AGPC_PistolAim (float kind)
 {
 	const FnFrame frame (fnum::VR_AGPC_PistolAim);
 	// float(float kind) VR_AGPC_PistolAim = { return kind * VR_AGK_KIND + VR_AGK_PISTOL * 1000 + 10; };
-	return ((kind * 100000.0f) + 17000.0f) + 10.0f;
+	return ((kind * VR_AGK_KIND) + 17000.0f) + 10.0f;
 }
 
 // vr_armedgrunt_posecat_test.qc:98
@@ -422,7 +424,7 @@ void VR_AGPC_Frame ()
 				QSETV (OFS_RETURN, qc::VR_AGPC_Rp (k, code));
 				d = QV (OFS_RETURN) - game::at (G->vr_agpc_rp0, (((k * 32.0f) + i) * 3.0f) / 3.0f);
 				// float pistol = VR_AGPC_Want(code) == VR_AGK_PISTOL;
-				pistol = qc::VR_AGPC_Want (code) == 17.0f;
+				pistol = qc::VR_AGPC_Want (code) == VR_AGK_PISTOL;
 				// float ok = pistol ? vlen(d - '5 0 0') < 0.01 : vlen(d) < 0.001;
 				ternary_77512 = pistol != 0.0f ? QI (qbi::vlen (d - glm::vec3 (5.0f, 0.0f, 0.0f)) < 0.00999999978f)
 				                               : QI (qbi::vlen (d) < 0.00100000005f);
@@ -473,7 +475,7 @@ void VR_AGPC_Frame ()
 	if (G->vr_agpc_step == 2.0f)
 	{
 		// vector now = VR_AGPC_Rp(0, WID_NAILPISTOL); // (the nail pistol: i 25)
-		now = qc::VR_AGPC_Rp (0.0f, 29.0f);
+		now = qc::VR_AGPC_Rp (0.0f, WID_NAILPISTOL);
 		// if(vlen(now - vr_agpc_rp0[25]) > 0.001 && ++vr_agpc_wait <= 30)
 		t0 = qbi::vlen (now - G->vr_agpc_rp0[25]) > 0.00100000005f;
 		if (QI (t0))
@@ -496,19 +498,19 @@ void VR_AGPC_Frame ()
 	// cvar_set("vr_agrunt_posecat_grunt_nailpistol", "1");
 	bi::cvar_set (qstr::vr_agrunt_posecat_grunt_nailpistol, qstr::n1);
 	// float g1 = VR_AGPC_Class(0, WID_NAILPISTOL);
-	g1 = qc::VR_AGPC_Class (0.0f, 29.0f);
+	g1 = qc::VR_AGPC_Class (0.0f, WID_NAILPISTOL);
 	// float e1 = VR_AGPC_Class(1, WID_NAILPISTOL);
-	e1 = qc::VR_AGPC_Class (1.0f, 29.0f);
+	e1 = qc::VR_AGPC_Class (1.0f, WID_NAILPISTOL);
 	// cvar_set("vr_agrunt_posecat_grunt_nailpistol", "0");
 	bi::cvar_set (qstr::vr_agrunt_posecat_grunt_nailpistol, qstr::n0);
 	// float g0 = VR_AGPC_Class(0, WID_NAILPISTOL);
-	g0 = qc::VR_AGPC_Class (0.0f, 29.0f);
+	g0 = qc::VR_AGPC_Class (0.0f, WID_NAILPISTOL);
 	// cvar_set("vr_agrunt_posecat_enforcer_rocket", "4"); // (a sprayer)
 	bi::cvar_set (qstr::vr_agrunt_posecat_enforcer_rocket, qstr::n4);
 	// float e2 = VR_AGPC_Class(1, WID_ROCKET_LAUNCHER);
-	e2 = qc::VR_AGPC_Class (1.0f, 10.0f);
+	e2 = qc::VR_AGPC_Class (1.0f, WID_ROCKET_LAUNCHER);
 	// float g2 = VR_AGPC_Class(0, WID_ROCKET_LAUNCHER);
-	g2 = qc::VR_AGPC_Class (0.0f, 10.0f);
+	g2 = qc::VR_AGPC_Class (0.0f, WID_ROCKET_LAUNCHER);
 	// cvar_set("vr_agrunt_posecat_enforcer_rocket", "0");
 	bi::cvar_set (qstr::vr_agrunt_posecat_enforcer_rocket, qstr::n0);
 	// "Sprayer -> %g (grunt's %g)", g1, e1, g0, e2, g2), g1 == VR_AGK_GUN && e1 == VR_AGK_PISTOL && g0 == VR_AGK_PISTOL

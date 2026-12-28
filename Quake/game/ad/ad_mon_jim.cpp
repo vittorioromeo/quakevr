@@ -163,7 +163,7 @@ void ad_jim_update (Ent self, float ad_fstate)
 			if ((self->ad_idlebusy == qk::ad_JS_TURNLEFT) || (self->ad_idlebusy == qk::ad_JS_TURNRIGHT))
 			{
 				// self.ad_idlebusy = ad_JS_IDLE;
-				self.set (&qfields::ad_idlebusy, 0.0f);
+				self.set (&qfields::ad_idlebusy, qk::ad_JS_IDLE);
 				// self.ad_idlereverse = ad_FALSE;
 				self.set (&qfields::ad_idlereverse, 0.0f);
 				// self.waitmin = time + 2 + random() * 4;
@@ -219,7 +219,7 @@ void ad_jim_update (Ent self, float ad_fstate)
 					if ((self->ad_idlebusy == qk::ad_JS_IDLE2) || (self->ad_idlebusy == qk::ad_JS_IDLE3))
 					{
 						// self.ad_idlebusy = ad_JS_IDLE;
-						self.set (&qfields::ad_idlebusy, 0.0f);
+						self.set (&qfields::ad_idlebusy, qk::ad_JS_IDLE);
 						// self.waitmin = time + 2 + random() * 4;
 						t0 = G->time + 2.0f;
 						t0 = t0 + (qbi::random () * 4.0f);
@@ -948,7 +948,7 @@ void ad_jim_die ()
 	// sound (self, ad_CHAN_VOICE, "jim/death1.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::jim_death1_wav, 1.0f, qk::ATTN_NORM);
 	// self.solid = ad_SOLID_NOT;   // No world colision
-	game::self ().set (&qfields::solid, 0.0f);
+	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_FLY; // Free velocity movement
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.touch = ad_jim_is_dead;  // still can touch stuff
@@ -1033,9 +1033,9 @@ void ad_monster_jim ()
 	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
-	self.set (&qfields::solid, 0.0f);
+	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
-	self.set (&qfields::movetype, 0.0f);
+	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SHORT;
 	if (self->ad_bboxtype < 1.0f)
 	{

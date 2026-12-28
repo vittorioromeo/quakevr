@@ -541,13 +541,13 @@ void ad_entity_stop (Ent ad_targ)
 	// ad_targ.ad_estate = ad_ESTATE_OFF;   // Entity state off
 	ad_targ.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// ad_targ.takedamage = ad_DAMAGE_NO;  // No pain/death triggers
-	ad_targ.set (&qfields::takedamage, 0.0f);
+	ad_targ.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// ad_targ.height = 0;     // Model fade functionality
 	ad_targ.set (&qfields::height, 0.0f);
 	// ad_targ.movetype = ad_MOVETYPE_NONE;  // Stationary
-	ad_targ.set (&qfields::movetype, 0.0f);
+	ad_targ.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_targ.solid = ad_SOLID_NOT;    // no world interaction
-	ad_targ.set (&qfields::solid, 0.0f);
+	ad_targ.set (&qfields::solid, qk::SOLID_NOT);
 	// setsize (ad_targ, ad_VEC_ORIGIN, ad_VEC_ORIGIN);  // No size, no impact
 	bi::setsize (ad_targ, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// ad_targ.velocity = ad_targ.avelocity = '0 0 0'; // Frozen velocity
@@ -622,9 +622,9 @@ void ad_spawn_marker (glm::vec3 ad_marker_org, float ad_marker_type)
 	// ad_marker.ad_classtype = ad_CT_DEVMARKER;
 	Ent (ad_marker).set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 	// ad_marker.movetype = ad_MOVETYPE_NONE;
-	Ent (ad_marker).set (&qfields::movetype, 0.0f);
+	Ent (ad_marker).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_marker.solid = ad_SOLID_NOT;
-	Ent (ad_marker).set (&qfields::solid, 0.0f);
+	Ent (ad_marker).set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(ad_marker, ad_MODEL_BROKEN);
 	bi::setmodel (Ent (ad_marker), Str (G->ad_MODEL_BROKEN));
 	// setorigin(ad_marker, ad_marker_org);
@@ -664,9 +664,9 @@ void ad_spawn_arrow (glm::vec3 ad_marker_org, glm::vec3 ad_marker_ang, float ad_
 	// ad_marker.ad_classtype = ad_CT_DEVMARKER;
 	Ent (ad_marker).set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 	// ad_marker.movetype = ad_MOVETYPE_NONE;
-	Ent (ad_marker).set (&qfields::movetype, 0.0f);
+	Ent (ad_marker).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_marker.solid = ad_SOLID_NOT;
-	Ent (ad_marker).set (&qfields::solid, 0.0f);
+	Ent (ad_marker).set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(ad_marker, ad_MODEL_CORNER1);
 	bi::setmodel (Ent (ad_marker), Str (G->ad_MODEL_CORNER1));
 	// setorigin(ad_marker, ad_marker_org);
@@ -700,9 +700,9 @@ Ent ad_spawn_devmarker (glm::vec3 ad_spawn_org)
 	// ad_spawn_ent.ad_classtype = ad_CT_DEVMARKER;
 	Ent (ad_spawn_ent).set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 	// ad_spawn_ent.movetype = ad_MOVETYPE_NONE;
-	Ent (ad_spawn_ent).set (&qfields::movetype, 0.0f);
+	Ent (ad_spawn_ent).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_spawn_ent.solid = ad_SOLID_NOT;
-	Ent (ad_spawn_ent).set (&qfields::solid, 0.0f);
+	Ent (ad_spawn_ent).set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(ad_spawn_ent, ad_MODEL_BROKEN);
 	bi::setmodel (Ent (ad_spawn_ent), Str (G->ad_MODEL_BROKEN));
 	// setorigin(ad_spawn_ent, ad_spawn_org);
@@ -729,9 +729,9 @@ void ad_monster_devmarker (Ent ad_targ)
 		return;
 	}
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
-	ad_targ.set (&qfields::movetype, 0.0f);
+	ad_targ.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_targ.solid = ad_SOLID_NOT;
-	ad_targ.set (&qfields::solid, 0.0f);
+	ad_targ.set (&qfields::solid, qk::SOLID_NOT);
 	// setmodel(ad_targ, ad_MODEL_BROKEN);
 	bi::setmodel (ad_targ, Str (G->ad_MODEL_BROKEN));
 	// if (ad_targ.ad_nomonstercount == 1) ad_targ.skin = ad_SPNMARK_GREEN;

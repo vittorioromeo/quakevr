@@ -223,7 +223,7 @@ void misc_sacrifice (Ent self)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// self.takedamage = DAMAGE_NO;
-		self.set (&qfields::takedamage, 0.0f);
+		self.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// else
 		// self.takedamage = DAMAGE_AIM;
 	}
