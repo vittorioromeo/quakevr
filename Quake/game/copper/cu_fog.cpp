@@ -770,72 +770,9 @@ void cu_target_fogblend (Ent self)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void cu_fog_fixKeys ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_fog_fixKeys (game::self ());
-	QCPP_DONEG ();
-}
-void cu_fog_sigdif ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::cu_fog_sigdif (Ent (I (OFS_PARM0)), F (OFS_PARM1), QV (OFS_PARM2), F (OFS_PARM3));
-}
-void cu_fog_lerpf ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::cu_fog_lerpf (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void cu_fog_lerpHermite ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::cu_fog_lerpHermite (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void cu_fog_save ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_fog_save (Ent (I (OFS_PARM0)), F (OFS_PARM1), QV (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void cu_fog_setFromEnt ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_fog_setFromEnt (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
 void cu_fog_set ()
 {
 	float* const qg = qcvm->globals;
 	qc::cu_fog_set (Ent (I (OFS_PARM0)), F (OFS_PARM1), QV (OFS_PARM2), F (OFS_PARM3));
-}
-void cu_fog_blendTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_fog_blendTouch (game::self ());
-	QCPP_DONEG ();
-}
-void cu_trigger_fogblend ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_trigger_fogblend (game::self ());
-	QCPP_DONEG ();
-}
-void cu_target_fogblend_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_fogblend_use (game::self ());
-	QCPP_DONEG ();
-}
-void cu_fog_blendTimeThink ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_fog_blendTimeThink (game::self ());
-	QCPP_DONEG ();
-}
-void cu_target_fogblend ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_fogblend (game::self ());
-	QCPP_DONEG ();
 }
 } // namespace qct

@@ -18,17 +18,3 @@ void ol_toss (game::Ent, game::Str);
 void monster_super_wrath (game::Ent);
 void info_overlord_destination (game::Ent);
 } // namespace qc
-namespace qct
-{
-void isSpawnPointEmpty ();
-void overlord_find_dest3 ();
-void overlord_find_dest ();
-void overlord_teleport ();
-void overlord_smash ();
-void overlord_melee ();
-void overlord_missile ();
-void overlord_pain ();
-void ol_toss ();
-void monster_super_wrath ();
-void info_overlord_destination ();
-} // namespace qct

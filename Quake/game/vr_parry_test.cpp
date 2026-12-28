@@ -293,32 +293,5 @@ void VR_Parry_SameCallbackTest ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Parry_DragonObserve ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Parry_DragonObserve (game::self ());
-	QCPP_DONEG ();
-}
-void VR_Parry_DragonTest ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Parry_DragonTest ();
-	QCPP_DONEG ();
-}
-void VR_Parry_DragonSwing ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Parry_DragonSwing (game::self ());
-	QCPP_DONEG ();
-}
-void VR_Parry_SameCallbackTest ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Parry_SameCallbackTest ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

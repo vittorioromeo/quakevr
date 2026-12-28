@@ -109,24 +109,3 @@ void DelayCenterprint_think (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void SUB_CalcMove_time ()
-{
-	float* const qg = qcvm->globals;
-	qc::SUB_CalcMove_time (game::self (), QV (OFS_PARM0), F (OFS_PARM1), game::Fn (I (OFS_PARM2)));
-	QCPP_DONEG ();
-}
-void SUB_Activate ()
-{
-	float* const qg = qcvm->globals;
-	qc::SUB_Activate (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void DelayCenterprint_think ()
-{
-	float* const qg = qcvm->globals;
-	qc::DelayCenterprint_think (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

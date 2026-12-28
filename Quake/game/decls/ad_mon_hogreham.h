@@ -12,11 +12,3 @@ void ad_hogreham_die ();
 void ad_hogreham_sound (game::Ent, float);
 void ad_monster_hogreham ();
 } // namespace qc
-namespace qct
-{
-void ad_hogreham_melee ();
-void ad_hogreham_pain ();
-void ad_hogreham_die ();
-void ad_hogreham_sound ();
-void ad_monster_hogreham ();
-} // namespace qct

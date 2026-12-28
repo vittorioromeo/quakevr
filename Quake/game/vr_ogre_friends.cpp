@@ -211,27 +211,3 @@ void VR_Ogre_FriendStepOver (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Ogre_FriendOnLob ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_Ogre_FriendOnLob (game::self (), F (OFS_PARM0)).ofs ();
-}
-void VR_Ogre_FriendInWay ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_Ogre_FriendInWay (game::self ()).ofs ();
-}
-void VR_Ogre_FriendHold ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Ogre_FriendHold (game::self ());
-}
-void VR_Ogre_FriendStepOver ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Ogre_FriendStepOver (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

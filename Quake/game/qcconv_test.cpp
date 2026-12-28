@@ -379,59 +379,5 @@ void qcconv_bench_keep ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void qcconv_bench_id ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::qcconv_bench_id (F (OFS_PARM0));
-}
-void qcconv_bench_empty ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::qcconv_bench_empty (F (OFS_PARM0));
-}
-void qcconv_bench_builtin ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::qcconv_bench_builtin (F (OFS_PARM0));
-}
-void qcconv_bench_vbuiltin ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::qcconv_bench_vbuiltin (F (OFS_PARM0));
-}
-void qcconv_bench_qccall ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::qcconv_bench_qccall (F (OFS_PARM0));
-}
-void qcconv_bench_field ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::qcconv_bench_field (F (OFS_PARM0));
-}
-void qcconv_bench_add2 ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::qcconv_bench_add2 (F (OFS_PARM0), F (OFS_PARM1));
-}
-void qcconv_bench_add3 ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::qcconv_bench_add3 (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void qcconv_fuse_check ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::qcconv_fuse_check (F (OFS_PARM0));
-}
-void qcconv_bench_keep ()
-{
-	float* const qg = qcvm->globals;
-	qc::qcconv_bench_keep ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

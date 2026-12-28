@@ -219,18 +219,3 @@ void VR_MG_PlacedBody (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void misc_corpse ()
-{
-	float* const qg = qcvm->globals;
-	qc::misc_corpse (game::self ());
-	QCPP_DONEG ();
-}
-void VR_MG_PlacedBody ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MG_PlacedBody (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

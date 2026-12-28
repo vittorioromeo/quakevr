@@ -490,32 +490,5 @@ void MG_TestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void MG_TestCheck ()
-{
-	float* const qg = qcvm->globals;
-	qc::MG_TestCheck (F (OFS_PARM0), game::Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void MG_TestTarget ()
-{
-	float* const qg = qcvm->globals;
-	qc::MG_TestTarget ();
-	QCPP_DONEG ();
-}
-void MG_TestFinish ()
-{
-	float* const qg = qcvm->globals;
-	qc::MG_TestFinish (game::self ());
-	QCPP_DONEG ();
-}
-void MG_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::MG_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

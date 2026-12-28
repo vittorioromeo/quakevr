@@ -985,36 +985,3 @@ extern const game::FrameTable ad_mon_dguard_frames {frames_ad_mon_dguard, (int)Q
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_dguard_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dguard_melee (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dguard_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dguard_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_dguard_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dguard_die ();
-	QCPP_DONEG ();
-}
-void ad_dguard_sword_sound ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dguard_sword_sound (game::self ());
-	QCPP_DONEG ();
-}
-void ad_monster_dguard ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_dguard ();
-	QCPP_DONEG ();
-}
-} // namespace qct

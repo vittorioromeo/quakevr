@@ -28,26 +28,3 @@ void trigger_dragon (game::Ent);
 void dragon_corner_touch (game::Ent);
 void dragon_corner (game::Ent);
 } // namespace qc
-namespace qct
-{
-void dragon_stop_attack ();
-void VR_Dragon_ParryInterrupt ();
-void dragon_check_attack ();
-void dragon_move ();
-void FireballTouch ();
-void launch_fireball ();
-void dragon_fireball ();
-void dragon_tail_touch ();
-void dragon_tail ();
-void dragon_pain ();
-void dragon_boom2 ();
-void dragon_boom1 ();
-void dragon_explode ();
-void dragon_squish ();
-void dragon_use ();
-void dragon_activate ();
-void monster_dragon ();
-void trigger_dragon ();
-void dragon_corner_touch ();
-void dragon_corner ();
-} // namespace qct

@@ -90,12 +90,3 @@ void ad_func_spawn ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_func_spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_func_spawn ();
-	QCPP_DONEG ();
-}
-} // namespace qct

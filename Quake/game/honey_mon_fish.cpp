@@ -124,12 +124,3 @@ void fish_start ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void fish_start ()
-{
-	float* const qg = qcvm->globals;
-	qc::fish_start ();
-	QCPP_DONEG ();
-}
-} // namespace qct

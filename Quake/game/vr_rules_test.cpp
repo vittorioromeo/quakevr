@@ -612,47 +612,5 @@ void VR_Boil_ChainTest (int player)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Rules_PathCornerCase ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Rules_PathCornerCase (game::Str (I (OFS_PARM0)), game::Fn (I (OFS_PARM1)));
-}
-void VR_Rules_PathCornerTest ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Rules_PathCornerTest (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_RN_TestTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RN_TestTouch (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), game::Fn (I (OFS_PARM2)));
-	QCPP_DONEG ();
-}
-void VR_RN_TestItem ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_RN_TestItem (game::Str (I (OFS_PARM0))).ofs ();
-}
-void VR_RN_TestArmor ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_RN_TestArmor (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4));
-}
-void VR_RN_TestRot ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RN_TestRot (game::self ());
-	QCPP_DONEG ();
-}
-void VR_RN_Test ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RN_Test (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -1074,32 +1074,5 @@ void VR_Burn_TestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Burn_TestPieces ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Burn_TestPieces ();
-	QCPP_DONEG ();
-}
-void VR_Burn_TestCrate ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Burn_TestCrate (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_Burn_TestFlamesOff ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Burn_TestFlamesOff (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_Burn_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Burn_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -501,43 +501,6 @@ void VR_Footstep_TestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_FST_Way ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_FST_Way ();
-	QSETV (OFS_RETURN, r);
-}
-void VR_FST_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FST_Spawn ();
-}
-void VR_FST_Class ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_FST_Class ().id ();
-}
-void VR_FST_At ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_FST_At (F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_FST_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FST_Next ();
-	QCPP_DONEG ();
-}
-void VR_Footstep_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Footstep_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #else // (a release: the QuakeC's empty stubs)
 
@@ -558,14 +521,5 @@ void VR_Footstep_TestFrame ()
 }
 } // namespace qc
 
-namespace qct
-{
-void VR_Footstep_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Footstep_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

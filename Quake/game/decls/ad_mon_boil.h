@@ -16,11 +16,5 @@ void ad_monster_boil ();
 } // namespace qc
 namespace qct
 {
-void ad_boil_suicide ();
 void ad_boil_checktarget ();
-void ad_boil_squirtblood ();
-void ad_boil_pain ();
-void ad_boil_explode ();
-void ad_boil_die ();
-void ad_monster_boil ();
 } // namespace qct

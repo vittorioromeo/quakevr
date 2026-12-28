@@ -573,36 +573,5 @@ void VR_AGAP_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGAP_Set ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGAP_Set (F (OFS_PARM0));
-}
-void VR_AGAP_Key ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGAP_Key (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_AGAP_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAP_End ();
-	QCPP_DONEG ();
-}
-void VR_AGAP_Fail ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAP_Fail (Str (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AGAP_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAP_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

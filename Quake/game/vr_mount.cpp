@@ -247,33 +247,3 @@ float VR_Mount_BodyHit (Ent m, Ent xBody, float xMass, glm::vec3 xVel)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Mount_Attach ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Mount_Attach (Ent (I (OFS_PARM0)), game::Fn (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_Mount_Detach ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Mount_Detach (I (OFS_PARM0), I (OFS_PARM1), QV (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_Mount_Strong ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Mount_Strong (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_Mount_Touch ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Mount_Touch (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void VR_Mount_BodyHit ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Mount_BodyHit (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), QV (OFS_PARM3));
-}
-} // namespace qct

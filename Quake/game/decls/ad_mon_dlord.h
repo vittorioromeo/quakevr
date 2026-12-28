@@ -17,16 +17,3 @@ void ad_dlord_die ();
 void ad_dlord_sword_sound (game::Ent);
 void ad_monster_death_lord ();
 } // namespace qc
-namespace qct
-{
-void ad_dlord_shieldon ();
-void ad_dlord_shieldoff ();
-void ad_dlord_run ();
-void ad_dlord_lightning ();
-void ad_dlord_spike_think ();
-void ad_dlord_attackb ();
-void ad_dlord_pain ();
-void ad_dlord_die ();
-void ad_dlord_sword_sound ();
-void ad_monster_death_lord ();
-} // namespace qct

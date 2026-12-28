@@ -1,6 +1,7 @@
 // vr_arena_director.cpp -- the game code of QuakeC's vr_arena_director.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_arena.h"
 #include "decls/frikbot.h"
@@ -441,7 +442,7 @@ void VR_ARENA_DirGroupDone (float xN)
 	// ar_dir_gap = VR_ARENA_SkillTime(arenadirget(1, 0, AR_DW_GAP), AR_TICK) * (0.8 + 0.4 * VR_ARENA_Rand()) *
 	F (OFS_PARM0) = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_GAP);
 	F (OFS_PARM1) = qk::AR_TICK;
-	QCPP_CALL (695390, 2, qct::VR_ARENA_SkillTime);
+	QCPP_CALL (695390, 2, game::entry<qc::VR_ARENA_SkillTime>);
 	t0 = F (OFS_RETURN);
 	t1 = 0.400000006f * qc::VR_ARENA_Rand ();
 	t0 = t0 * (0.800000012f + t1);
@@ -660,7 +661,7 @@ float VR_ARENA_DirCadence (float xAlive)
 			I (OFS_RETURN) = qc::VR_ARENA_BossName (G->ar_wave).id ();
 			F (OFS_PARM0) = bi::sprintf (qstr::a_boss_is_coming_nl_nl, F (OFS_RETURN)).bits ();
 			F (OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-			QCPP_CALL (695585, 2, qct::VR_ARENA_ShowAll);
+			QCPP_CALL (695585, 2, game::entry<qc::VR_ARENA_ShowAll>);
 			// else
 			// float ambush = (arenadirget(1, 0, AR_DW_AMBUSH) != 0);
 		}
@@ -972,91 +973,3 @@ void VR_ARENA_DirDrops (float xWave)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_ARENA_DirOn ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_DirOn ();
-}
-void VR_ARENA_DirStart ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ARENA_DirStart ();
-	QCPP_DONEG ();
-}
-void VR_ARENA_DirMask ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_DirMask (F (OFS_PARM0));
-}
-void VR_ARENA_DirPlan ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ARENA_DirPlan (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_ARENA_DirTheme ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ARENA_DirTheme (F (OFS_PARM0)).id ();
-}
-void VR_ARENA_DirWaveStart ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ARENA_DirWaveStart ();
-	QCPP_DONEG ();
-}
-void VR_ARENA_DirThreatUp ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_DirThreatUp ();
-}
-void VR_ARENA_DirStretch ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_DirStretch ();
-}
-void VR_ARENA_DirGroupDone ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ARENA_DirGroupDone (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_ARENA_DirSector ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_DirSector (QV (OFS_PARM0));
-}
-void VR_ARENA_DirSameGroup ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_DirSameGroup (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_ARENA_DirCadence ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_DirCadence (F (OFS_PARM0));
-}
-void VR_ARENA_DirWorth ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_DirWorth (Ent (I (OFS_PARM0)));
-}
-void VR_ARENA_DirClearLine ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ARENA_DirClearLine ().id ();
-}
-void VR_ARENA_DirDropWhat ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_DirDropWhat (F (OFS_PARM0));
-}
-void VR_ARENA_DirDrops ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ARENA_DirDrops (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct

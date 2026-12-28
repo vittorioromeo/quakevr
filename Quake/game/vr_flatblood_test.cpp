@@ -1029,59 +1029,5 @@ void VR_FlatBloodTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_FBT_Dist ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FBT_Dist (F (OFS_PARM0));
-}
-void VR_FBT_Gun ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FBT_Gun (F (OFS_PARM0));
-}
-void VR_FBT_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_FBT_Name (F (OFS_PARM0)).id ();
-}
-void VR_FBT_To ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FBT_To (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_FBT_Finish ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FBT_Finish ();
-	QCPP_DONEG ();
-}
-void VR_FBT_Mid ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_FBT_Mid ();
-	QSETV (OFS_RETURN, r);
-}
-void VR_FBT_Stand ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FBT_Stand (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_FBT_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FBT_Begin (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_FlatBloodTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FlatBloodTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

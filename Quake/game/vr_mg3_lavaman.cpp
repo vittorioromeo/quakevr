@@ -220,34 +220,3 @@ void monster_lava_man_mg3 (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void MG3_LavaMan_Available ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::MG3_LavaMan_Available ();
-}
-void lavaman_force_death ()
-{
-	float* const qg = qcvm->globals;
-	qc::lavaman_force_death ();
-	QCPP_DONEG ();
-}
-void MG3_LavaManDamage ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::MG3_LavaManDamage (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), Ent (I (OFS_PARM2)), F (OFS_PARM3));
-}
-void MG3_LavaMan_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::MG3_LavaMan_Spawn (game::self ());
-	QCPP_DONEG ();
-}
-void monster_lava_man_mg3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_lava_man_mg3 (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

@@ -20,18 +20,3 @@ void ad_bogl_die ();
 void ad_monster_boglord ();
 void ad_monster_gug ();
 } // namespace qc
-namespace qct
-{
-void ad_bogl_create_attachment ();
-void ad_bogl_finish_attachment ();
-void ad_bogl_remove_attachment ();
-void ad_bogl_throwslime ();
-void ad_bogl_slimeball ();
-void ad_bogl_lightning ();
-void ad_bogl_casting ();
-void ad_bogl_tetherattack ();
-void ad_bogl_pain ();
-void ad_bogl_die ();
-void ad_monster_boglord ();
-void ad_monster_gug ();
-} // namespace qct

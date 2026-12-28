@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
@@ -579,7 +580,7 @@ void VR_E3_Frame ()
 		// VR_AGT_Check(sprintf("elite3: case %g trial %g timed out", e3_case, e3_trial), FALSE);
 		F (OFS_PARM0) = bi::sprintf (qstr::elite3_case_g_trial_g_timed, G->e3_case, G->e3_trial).bits ();
 		F (OFS_PARM1) = 0.0f;
-		QCPP_CALL (724910, 2, qct::VR_AGT_Check);
+		QCPP_CALL (724910, 2, game::entry<qc::VR_AGT_Check>);
 	}
 	// for(i = 0; i < 2; i++)
 	i = 0.0f;
@@ -651,50 +652,5 @@ void VR_E3_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_E3_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_E3_Spawn ();
-	QCPP_DONEG ();
-}
-void VR_E3_Clear ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_E3_Clear ();
-	QCPP_DONEG ();
-}
-void VR_E3_Thresholds ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_E3_Thresholds ();
-	QCPP_DONEG ();
-}
-void VR_E3_Watch ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_E3_Watch (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_E3_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_E3_Begin ();
-	QCPP_DONEG ();
-}
-void VR_E3_Over ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_E3_Over ();
-	QCPP_DONEG ();
-}
-void VR_E3_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_E3_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -23,21 +23,3 @@ void ad_monster_shalrathminion ();
 void ad_setup_voreling ();
 void ad_minion_voreling (glm::vec3, game::Ent);
 } // namespace qc
-namespace qct
-{
-void ad_voreling_runpause ();
-void ad_voreling_checkpause ();
-void ad_voreling_spitacid ();
-void ad_voreling_melee ();
-void ad_Voreling_JumpTouch ();
-void ad_voreling_droptouch ();
-void ad_voreling_wakeup ();
-void ad_voreling_growangle ();
-void ad_voreling_grow ();
-void ad_voreling_pain ();
-void ad_voreling_die ();
-void ad_monster_voreling ();
-void ad_monster_shalrathminion ();
-void ad_setup_voreling ();
-void ad_minion_voreling ();
-} // namespace qct

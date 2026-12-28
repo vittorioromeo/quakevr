@@ -20,18 +20,3 @@ void cu_monster_wizard_spawn ();
 void cu_monster_wizard_spawner ();
 void cu_monster_wizard ();
 } // namespace qc
-namespace qct
-{
-void cu_WizardCheckAttack ();
-void cu_WizardAttackFinished ();
-void cu_launch_wizspike ();
-void cu_Wiz_FastFire ();
-void cu_Wiz_Shot ();
-void cu_Wiz_StartFast ();
-void cu_Wiz_idlesound ();
-void cu_wiz_die ();
-void cu_Wiz_Pain ();
-void cu_monster_wizard_spawn ();
-void cu_monster_wizard_spawner ();
-void cu_monster_wizard ();
-} // namespace qct

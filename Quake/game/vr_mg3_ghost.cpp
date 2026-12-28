@@ -429,36 +429,3 @@ extern const game::FrameTable vr_mg3_ghost_frames {frames_vr_mg3_ghost, (int)Q_C
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void mg3_ghost_alpha ()
-{
-	float* const qg = qcvm->globals;
-	qc::mg3_ghost_alpha (game::self ());
-	QCPP_DONEG ();
-}
-void ghost_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ghost_die (game::self ());
-	QCPP_DONEG ();
-}
-void ghost_step ()
-{
-	float* const qg = qcvm->globals;
-	qc::ghost_step (game::self ());
-	QCPP_DONEG ();
-}
-void mg3_ghost_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::mg3_ghost_touch ();
-	QCPP_DONEG ();
-}
-void monster_ghost ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_ghost ();
-	QCPP_DONEG ();
-}
-} // namespace qct

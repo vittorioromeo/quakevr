@@ -12,11 +12,3 @@ void ad_dguard_die ();
 void ad_dguard_sword_sound (game::Ent);
 void ad_monster_dguard ();
 } // namespace qc
-namespace qct
-{
-void ad_dguard_melee ();
-void ad_dguard_pain ();
-void ad_dguard_die ();
-void ad_dguard_sword_sound ();
-void ad_monster_dguard ();
-} // namespace qct

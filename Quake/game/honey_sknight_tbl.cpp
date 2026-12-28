@@ -234,12 +234,3 @@ void sknight_spearpos_init (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void sknight_spearpos_init ()
-{
-	float* const qg = qcvm->globals;
-	qc::sknight_spearpos_init (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

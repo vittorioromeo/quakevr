@@ -145,21 +145,3 @@ float VR_RunMeleeOnly_RefusesEnt (game::Ent e)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_RunMeleeOnly_IsGun ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_RunMeleeOnly_IsGun (F (OFS_PARM0));
-}
-void VR_RunMeleeOnly_Refuses ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_RunMeleeOnly_Refuses (F (OFS_PARM0));
-}
-void VR_RunMeleeOnly_RefusesEnt ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_RunMeleeOnly_RefusesEnt (game::Ent (I (OFS_PARM0)));
-}
-} // namespace qct

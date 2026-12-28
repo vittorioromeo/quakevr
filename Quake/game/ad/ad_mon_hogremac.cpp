@@ -870,36 +870,3 @@ extern const game::FrameTable ad_mon_hogremac_frames {frames_ad_mon_hogremac, (i
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_hogremac_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_hogremac_melee (game::self ());
-	QCPP_DONEG ();
-}
-void ad_hogremac_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_hogremac_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_hogremac_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_hogremac_die ();
-	QCPP_DONEG ();
-}
-void ad_hogremac_sound ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_hogremac_sound (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_monster_hogremac ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_hogremac ();
-	QCPP_DONEG ();
-}
-} // namespace qct

@@ -14,13 +14,3 @@ void ad_steelc_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_steelc_die ();
 void ad_monster_steelclaw ();
 } // namespace qc
-namespace qct
-{
-void ad_steelc_runpause ();
-void ad_steelc_checkpause ();
-void ad_steelc_melee ();
-void ad_steelc_JumpTouch ();
-void ad_steelc_pain ();
-void ad_steelc_die ();
-void ad_monster_steelclaw ();
-} // namespace qct

@@ -1,6 +1,7 @@
 // ad_mon_xmas_snowman.cpp -- the game code of QuakeC's ad/ad_mon_xmas_snowman.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "projectile_speeds.h"
 #include "decls/ad_mon_xmas.h"
@@ -123,7 +124,7 @@ void ad_SnowmMelee ()
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESNOWMAN, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
-	QCPP_CALL (592848, 3, qct::VR_MeleeBlow);
+	QCPP_CALL (592848, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		return;
@@ -551,42 +552,3 @@ extern const game::FrameTable ad_mon_xmas_snowman_frames {frames_ad_mon_xmas_sno
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_SnowmMelee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_SnowmMelee ();
-	QCPP_DONEG ();
-}
-void ad_SnowmFireNails ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_SnowmFireNails (game::self ());
-	QCPP_DONEG ();
-}
-void ad_snowm_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_snowm_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_snowm_explode ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_snowm_explode ();
-	QCPP_DONEG ();
-}
-void ad_snowm_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_snowm_die ();
-	QCPP_DONEG ();
-}
-void ad_monster_xmas_snowman ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_xmas_snowman ();
-	QCPP_DONEG ();
-}
-} // namespace qct

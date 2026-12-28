@@ -860,35 +860,5 @@ void VR_AGAIM_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGRG_Wid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGRG_Wid (F (OFS_PARM0));
-}
-void VR_AGRG_CaseName ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGRG_CaseName (F (OFS_PARM0)).id ();
-}
-void VR_AGRG_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRG_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AGAIM_Wid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGAIM_Wid (F (OFS_PARM0));
-}
-void VR_AGAIM_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAIM_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

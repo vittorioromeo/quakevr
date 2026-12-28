@@ -17,16 +17,3 @@ void ad_monster_ogre ();
 void ad_monster_ogre_marksman ();
 void ad_monster_ogre_flak ();
 } // namespace qc
-namespace qct
-{
-void ad_chainsaw ();
-void ad_ogre_melee ();
-void ad_OgreFireNails ();
-void ad_ogre_pain ();
-void ad_ogre_die ();
-void ad_ogre_fishwakeup ();
-void ad_monster_ogre_precache ();
-void ad_monster_ogre ();
-void ad_monster_ogre_marksman ();
-void ad_monster_ogre_flak ();
-} // namespace qct

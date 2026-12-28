@@ -22,20 +22,3 @@ void ad_monster_minotaurminion ();
 void ad_setup_gargoyle ();
 void ad_minion_gargoyle (glm::vec3, game::Ent);
 } // namespace qc
-namespace qct
-{
-void ad_gargoylewings ();
-void ad_garg_fbthrow ();
-void ad_garg_fbfinish ();
-void ad_garg_fbupdate ();
-void ad_gargoyle_wakeup ();
-void ad_gargoyle_statue ();
-void ad_gargoyle_growangle ();
-void ad_gargoyle_grow ();
-void ad_garg_pain ();
-void ad_garg_die ();
-void ad_monster_gargoyle ();
-void ad_monster_minotaurminion ();
-void ad_setup_gargoyle ();
-void ad_minion_gargoyle ();
-} // namespace qct

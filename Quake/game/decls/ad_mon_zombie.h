@@ -20,18 +20,3 @@ void ad_zombie_cruc_setup (game::Ent);
 void ad_monster_zombie ();
 void ad_monster_mummy ();
 } // namespace qc
-namespace qct
-{
-void ad_ZombieThrowFlesh ();
-void ad_zombie_missile ();
-void ad_zombie_pain ();
-void ad_zombie_wakeup ();
-void ad_zombie_onground ();
-void ad_zombie_sound ();
-void ad_zombie_die ();
-void ad_zombie_cruc_pain ();
-void ad_zombie_cruc_spawn ();
-void ad_zombie_cruc_setup ();
-void ad_monster_zombie ();
-void ad_monster_mummy ();
-} // namespace qct

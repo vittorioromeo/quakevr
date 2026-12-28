@@ -26,24 +26,3 @@ void supsham_die (game::Ent);
 void monster_super_shambler_precache ();
 void monster_super_shambler (game::Ent);
 } // namespace qc
-namespace qct
-{
-void VR_IsShambler ();
-void MG3_SuperShambler_Available ();
-void supsham_setchildframe ();
-void supsham_removechild ();
-void supsham_z_offset ();
-void supsham_plasma ();
-void supsham_blast1 ();
-void supsham_blast2 ();
-void supsham_attack_check ();
-void SupShamClaw ();
-void supsham_melee ();
-void SupCastLightning ();
-void supsham_makechild ();
-void supsham_pain ();
-void supsham_cleanup ();
-void supsham_die ();
-void monster_super_shambler_precache ();
-void monster_super_shambler ();
-} // namespace qct

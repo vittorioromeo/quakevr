@@ -595,28 +595,3 @@ s443755:
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Probe_DispenserKind ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Probe_DispenserKind (F (OFS_PARM0));
-}
-void VR_Probe_ClassKind ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Probe_ClassKind (Str (I (OFS_PARM0)));
-}
-void VR_Probe_Make ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Probe_Make (F (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_Probe_Kinds ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Probe_Kinds (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct

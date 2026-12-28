@@ -437,30 +437,3 @@ void cu_CopyToBodyQueue (Ent cu_ent)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void cu_worldspawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_worldspawn (game::self ());
-	QCPP_DONEG ();
-}
-void cu_bodyqueue ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_bodyqueue ();
-	QCPP_DONEG ();
-}
-void cu_InitBodyQueue ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_InitBodyQueue ();
-	QCPP_DONEG ();
-}
-void cu_CopyToBodyQueue ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_CopyToBodyQueue (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-} // namespace qct

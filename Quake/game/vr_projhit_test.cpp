@@ -501,36 +501,5 @@ void AD_ProjHitTest (float, Ent p)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_ProjTest_Launch ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ProjTest_Launch (game::self (), F (OFS_PARM0), QV (OFS_PARM1), QV (OFS_PARM2)).ofs ();
-}
-void VR_ProjTest_Way ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ProjTest_Way (Ent (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), Ent (I (OFS_PARM4)));
-}
-void VR_ProjTest_Report ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ProjTest_Report (game::self ());
-	QCPP_DONEG ();
-}
-void VR_ProjTest_Fire ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ProjTest_Fire ();
-	QCPP_DONEG ();
-}
-void AD_ProjHitTest ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ProjHitTest (F (OFS_PARM0), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

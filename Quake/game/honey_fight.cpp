@@ -104,11 +104,3 @@ float OgreMarksmanCheckAttack (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void OgreMarksmanCheckAttack ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::OgreMarksmanCheckAttack (game::self ());
-}
-} // namespace qct

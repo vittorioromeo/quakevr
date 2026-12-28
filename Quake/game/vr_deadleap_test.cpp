@@ -759,56 +759,6 @@ void VR_DeadLeap_Start (float xAsk)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_DL_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_DL_Name (F (OFS_PARM0)).id ();
-}
-void VR_DL_PreyDie ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DL_PreyDie ();
-	QCPP_DONEG ();
-}
-void VR_DL_Kill ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DL_Kill (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_DL_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DL_Next ();
-	QCPP_DONEG ();
-}
-void VR_DL_DoKill ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DL_DoKill ();
-	QCPP_DONEG ();
-}
-void VR_DL_Poke ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DL_Poke ();
-	QCPP_DONEG ();
-}
-void VR_DeadLeap_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DeadLeap_Frame ();
-	QCPP_DONEG ();
-}
-void VR_DeadLeap_Start ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DeadLeap_Start (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #else // (a release: the QuakeC's empty stubs)
 
@@ -834,20 +784,5 @@ void VR_DeadLeap_Start (float xAsk)
 }
 } // namespace qc
 
-namespace qct
-{
-void VR_DeadLeap_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DeadLeap_Frame ();
-	QCPP_DONEG ();
-}
-void VR_DeadLeap_Start ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DeadLeap_Start (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

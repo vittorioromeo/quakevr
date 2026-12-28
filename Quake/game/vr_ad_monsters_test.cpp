@@ -438,31 +438,5 @@ void AD_MonstersTestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void AD_MT_Report ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_MT_Report ();
-	QCPP_DONEG ();
-}
-void AD_MT_Find ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::AD_MT_Find ().ofs ();
-}
-void AD_MT_Nearest ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_MT_Nearest ();
-	QCPP_DONEG ();
-}
-void AD_MonstersTestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_MonstersTestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

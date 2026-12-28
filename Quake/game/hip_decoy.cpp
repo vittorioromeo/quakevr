@@ -335,30 +335,3 @@ extern const game::FrameTable hip_decoy_frames {frames_hip_decoy, (int)Q_COUNTOF
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void decoy_stand1_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::decoy_stand1_pain (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void setup_decoy ()
-{
-	float* const qg = qcvm->globals;
-	qc::setup_decoy (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void monster_decoy ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_decoy (game::self ());
-	QCPP_DONEG ();
-}
-void become_decoy ()
-{
-	float* const qg = qcvm->globals;
-	qc::become_decoy (game::Str (I (OFS_PARM0)), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-} // namespace qct

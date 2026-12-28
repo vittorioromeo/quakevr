@@ -107,12 +107,3 @@ void T_EELZap (game::Ent inflictor, game::Ent attacker, float damage)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void T_EELZap ()
-{
-	float* const qg = qcvm->globals;
-	qc::T_EELZap (game::Ent (I (OFS_PARM0)), game::Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-} // namespace qct

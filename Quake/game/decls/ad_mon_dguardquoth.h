@@ -14,13 +14,3 @@ void ad_dguardq_die ();
 void ad_dguardq_sword_sound (game::Ent);
 void ad_monster_death_guard ();
 } // namespace qc
-namespace qct
-{
-void ad_dguardq_smashforward ();
-void ad_dguardq_meleesmash ();
-void ad_dguardq_fireball ();
-void ad_dguardq_pain ();
-void ad_dguardq_die ();
-void ad_dguardq_sword_sound ();
-void ad_monster_death_guard ();
-} // namespace qct

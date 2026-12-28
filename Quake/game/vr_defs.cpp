@@ -50,11 +50,3 @@ float VR_PelletHeavy (game::Ent targ, float xDamage, float xMult, float xHealth)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_PelletHeavy ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_PelletHeavy (game::Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-}
-} // namespace qct

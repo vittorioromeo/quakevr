@@ -111,18 +111,3 @@ void func_bobbingwater (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void bobbingwater_think ()
-{
-	float* const qg = qcvm->globals;
-	qc::bobbingwater_think (game::self ());
-	QCPP_DONEG ();
-}
-void func_bobbingwater ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_bobbingwater (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

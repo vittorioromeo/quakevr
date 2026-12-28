@@ -853,37 +853,5 @@ void VR_EQ_Step ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_EQ_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EQ_Begin ();
-	QCPP_DONEG ();
-}
-void VR_EQ_Across ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_EQ_Across (game::self (), Ent (I (OFS_PARM0)));
-}
-void VR_EQ_Crate ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EQ_Crate ();
-	QCPP_DONEG ();
-}
-void VR_EQ_Gib ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EQ_Gib ();
-	QCPP_DONEG ();
-}
-void VR_EQ_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EQ_Step ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

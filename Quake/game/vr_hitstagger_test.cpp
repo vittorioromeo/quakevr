@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
@@ -122,7 +123,7 @@ void VR_HitStagger_Test (float xMode)
 		F (OFS_PARM1) = 36.0f / meleeRef;
 		F (OFS_PARM2) = 36.0f;
 		t0 = F (OFS_RETURN);
-		QCPP_CALL (420881, 3, qct::VR_HitStagger_Chance);
+		QCPP_CALL (420881, 3, game::entry<qc::VR_HitStagger_Chance>);
 		// VR_HitStagger_Chance(best, 20 / meleeRef * max(0, cvar_hget(cvarh_vr_hit_stagger_head)), 20),
 		t1 = 20.0f / meleeRef;
 		t2 = F (OFS_RETURN);
@@ -133,12 +134,12 @@ void VR_HitStagger_Test (float xMode)
 		F (OFS_PARM1) = 120.0f / throwRef;
 		F (OFS_PARM2) = 16.0f;
 		t1 = F (OFS_RETURN);
-		QCPP_CALL (420899, 3, qct::VR_HitStagger_Chance);
+		QCPP_CALL (420899, 3, game::entry<qc::VR_HitStagger_Chance>);
 		I (OFS_PARM0) = best;
 		F (OFS_PARM1) = 36.0f / throwRef;
 		F (OFS_PARM2) = 24.0f;
 		t3 = F (OFS_RETURN);
-		QCPP_CALL (420905, 3, qct::VR_HitStagger_Chance);
+		QCPP_CALL (420905, 3, game::entry<qc::VR_HitStagger_Chance>);
 		bi::dprint (bi::sprintf (qstr::weak_tap_3f_strong_blow_3f, t0, t2, t1, t3, F (OFS_RETURN)));
 		// return;
 		return;
@@ -308,14 +309,5 @@ void VR_HitStagger_Test (float xMode)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_HitStagger_Test ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HitStagger_Test (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

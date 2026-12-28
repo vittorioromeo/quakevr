@@ -169,26 +169,5 @@ void VR_Climb_TestBlast (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_EnemyShove_TestShoveNearest ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EnemyShove_TestShoveNearest ();
-	QCPP_DONEG ();
-}
-void VR_Climb_TestBlastGo ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Climb_TestBlastGo ();
-	QCPP_DONEG ();
-}
-void VR_Climb_TestBlast ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Climb_TestBlast (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -17,11 +17,5 @@ void monster_enforcer ();
 } // namespace qc
 namespace qct
 {
-void Laser_Touch ();
 void LaunchLaser ();
-void enforcer_fire ();
-void enf_pain ();
-void EnforcerDrop ();
-void enf_die ();
-void monster_enforcer ();
 } // namespace qct

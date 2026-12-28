@@ -1000,41 +1000,5 @@ void VR_Limb_WearTest (float xTest)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Limb_WearTestAimAt ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Limb_WearTestAimAt (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_Limb_WearTestAim ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Limb_WearTestAim (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_Limb_WearTestBone ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Limb_WearTestBone (Ent (I (OFS_PARM0)));
-}
-void VR_Limb_WearTestHit ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Limb_WearTestHit (F (OFS_PARM0), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_Limb_WearTestEvery ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Limb_WearTestEvery (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_Limb_WearTest ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Limb_WearTest (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

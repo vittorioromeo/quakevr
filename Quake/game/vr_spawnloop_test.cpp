@@ -192,14 +192,5 @@ void VR_SpawnLoopTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_SpawnLoopTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SpawnLoopTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

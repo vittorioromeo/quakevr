@@ -695,51 +695,5 @@ s782057:
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_ACT_Gun ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ACT_Gun (F (OFS_PARM0));
-}
-void VR_ACT_Fill ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ACT_Fill (F (OFS_PARM0));
-}
-void VR_ACT_Wid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ACT_Wid (F (OFS_PARM0));
-}
-void VR_ACT_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ACT_Name (F (OFS_PARM0)).id ();
-}
-void VR_ACT_Give ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ACT_Give (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_ACT_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ACT_End ();
-	QCPP_DONEG ();
-}
-void VR_ACT_Start ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ACT_Start ();
-	QCPP_DONEG ();
-}
-void VR_AmmoColor_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AmmoColor_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

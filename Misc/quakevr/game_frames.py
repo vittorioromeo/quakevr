@@ -106,7 +106,7 @@ def derive():
     table = table[table.index('\n') + 1:table.index('\n};')]
     funcs, marked = {}, set()
     for k, line in enumerate(table.split('\n')):
-        g = re.match(r'\t(?:QVR_TEST_FN\(|\{)"(\w+)", &?(qct?::\w+)', line)
+        g = re.match(r'\t(?:QVR_TEST_FN\(|\{)"(\w+)", &?(qct::\w+|game::entry(?:Self)?<qc::\w+>)', line)
         if g:
             funcs.setdefault(g.group(1), k)
             if g.group(2) == 'qct::frameStep':

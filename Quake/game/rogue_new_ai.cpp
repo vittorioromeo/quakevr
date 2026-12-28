@@ -269,35 +269,3 @@ Ent StartGib (Ent self, Str gibname)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ai_orbit ()
-{
-	float* const qg = qcvm->globals;
-	qc::ai_orbit (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1), QV (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ai_track ()
-{
-	float* const qg = qcvm->globals;
-	qc::ai_track (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void AccelerateGib ()
-{
-	float* const qg = qcvm->globals;
-	qc::AccelerateGib (game::self (), Str (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ViolentDeath ()
-{
-	float* const qg = qcvm->globals;
-	qc::ViolentDeath (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void StartGib ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::StartGib (game::self (), Str (I (OFS_PARM0))).ofs ();
-}
-} // namespace qct

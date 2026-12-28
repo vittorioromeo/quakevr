@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
@@ -348,7 +349,7 @@ void VR_AGGD_Frame ()
 		// VR_AGT_Check(sprintf("fists' guard: timed out (%g frames running at you)", vr_aggd_n), FALSE);
 		F (OFS_PARM0) = bi::sprintf (qstr::fists_guard_timed_out_g_frames, G->vr_aggd_n).bits ();
 		F (OFS_PARM1) = 0.0f;
-		QCPP_CALL (769631, 2, qct::VR_AGT_Check);
+		QCPP_CALL (769631, 2, game::entry<qc::VR_AGT_Check>);
 		// VR_AGGD_End(FALSE);
 		qc::VR_AGGD_End (0.0f);
 	}
@@ -359,20 +360,5 @@ void VR_AGGD_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGGD_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGGD_End (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AGGD_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGGD_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

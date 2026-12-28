@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
@@ -279,7 +280,7 @@ void VR_AGRW_Frame ()
 		// VR_AGT_Check(sprintf("ragweapon %s: %s:", name, why), FALSE);
 		F (OFS_PARM0) = bi::sprintf (qstr::ragweapon_s_s, name, why).bits ();
 		F (OFS_PARM1) = 0.0f;
-		QCPP_CALL (739148, 2, qct::VR_AGT_Check);
+		QCPP_CALL (739148, 2, game::entry<qc::VR_AGT_Check>);
 		// else if(!vr_agrw_down || g.vr_knockdown)
 	}
 	else
@@ -315,24 +316,5 @@ void VR_AGRW_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGRW_Cases ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGRW_Cases ();
-}
-void VR_AGRW_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGRW_Name (F (OFS_PARM0)).id ();
-}
-void VR_AGRW_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRW_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

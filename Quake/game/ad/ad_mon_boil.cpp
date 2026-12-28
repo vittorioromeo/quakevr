@@ -893,44 +893,8 @@ extern const game::FrameTable ad_mon_boil_frames {frames_ad_mon_boil, (int)Q_COU
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ad_boil_suicide ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_suicide ();
-	QCPP_DONEG ();
-}
 void ad_boil_checktarget ()
 {
 	qc::ad_boil_checktarget ();
-}
-void ad_boil_squirtblood ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_squirtblood (game::self ());
-	QCPP_DONEG ();
-}
-void ad_boil_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_boil_explode ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_explode ();
-	QCPP_DONEG ();
-}
-void ad_boil_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_boil_die ();
-	QCPP_DONEG ();
-}
-void ad_monster_boil ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_boil ();
-	QCPP_DONEG ();
 }
 } // namespace qct

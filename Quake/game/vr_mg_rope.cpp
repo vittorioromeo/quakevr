@@ -221,23 +221,3 @@ void misc_rope (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void MG_misc_rope_spawn_models ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::MG_misc_rope_spawn_models (game::self (), F (OFS_PARM0));
-}
-void MG_misc_rope_tick ()
-{
-	float* const qg = qcvm->globals;
-	qc::MG_misc_rope_tick (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void misc_rope ()
-{
-	float* const qg = qcvm->globals;
-	qc::misc_rope (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

@@ -15,13 +15,3 @@ void lightning_fire ();
 void lightning_use ();
 void event_lightning (game::Ent);
 } // namespace qc
-namespace qct
-{
-void boss_face ();
-void boss_missile ();
-void boss_awake ();
-void monster_boss ();
-void lightning_fire ();
-void lightning_use ();
-void event_lightning ();
-} // namespace qct

@@ -1,6 +1,7 @@
 // vr_tutorial.cpp -- the game code of QuakeC's vr_tutorial.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "cmd.h"
 #include "common.h"
@@ -1422,7 +1423,7 @@ void func_vr_restock_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_vr_restock_use);
 	// VR_Restock_Put();
-	QCPP_CALL (191721, 0, qct::VR_Restock_Put);
+	QCPP_CALL (191721, 0, game::entry<qc::VR_Restock_Put>);
 	// };
 }
 
@@ -1589,7 +1590,7 @@ void info_vr_checkpoint_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_vr_checkpoint_use);
 	// VR_Checkpoint_Take();
-	QCPP_CALL (191837, 0, qct::VR_Checkpoint_Take);
+	QCPP_CALL (191837, 0, game::entrySelf<qc::VR_Checkpoint_Take>);
 	// };
 }
 
@@ -1944,204 +1945,3 @@ void VR_Tutorial_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Tut_CornerOrigin ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Tut_CornerOrigin (Str (I (OFS_PARM0)));
-}
-void VR_Tut_Make ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_Tut_Make (Str (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2), Str (I (OFS_PARM3)), QV (OFS_PARM4))
-	                     .ofs ();
-}
-void VR_Tut_Precache ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Tut_Precache (Str (I (OFS_PARM0)), Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void trigger_vr_health_gate_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::trigger_vr_health_gate_touch ();
-	QCPP_DONEG ();
-}
-void trigger_vr_health_gate ()
-{
-	float* const qg = qcvm->globals;
-	qc::trigger_vr_health_gate (game::self ());
-	QCPP_DONEG ();
-}
-void VR_Spawner_Alive ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Spawner_Alive (Ent (I (OFS_PARM0)));
-}
-void VR_Spawner_Rouse ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Spawner_Rouse (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_Spawner_Unstrand ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Spawner_Unstrand (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_Spawner_Make ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Spawner_Make ();
-	QCPP_DONEG ();
-}
-void func_vr_spawner_think ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_vr_spawner_think ();
-	QCPP_DONEG ();
-}
-void func_vr_spawner_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_vr_spawner_use (game::self ());
-	QCPP_DONEG ();
-}
-void func_vr_spawner ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_vr_spawner (game::self ());
-	QCPP_DONEG ();
-}
-void func_vr_target_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_vr_target_die ();
-	QCPP_DONEG ();
-}
-void func_vr_target ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_vr_target (game::self ());
-	QCPP_DONEG ();
-}
-void trap_vr_shooter_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::trap_vr_shooter_use ();
-	QCPP_DONEG ();
-}
-void trap_vr_shooter ()
-{
-	float* const qg = qcvm->globals;
-	qc::trap_vr_shooter (game::self ());
-	QCPP_DONEG ();
-}
-void VR_Restock_Near ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Restock_Near (Ent (I (OFS_PARM0)));
-}
-void VR_Restock_Put ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Restock_Put ();
-	QCPP_DONEG ();
-}
-void func_vr_restock_think ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_vr_restock_think ();
-	QCPP_DONEG ();
-}
-void func_vr_restock_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_vr_restock_use ();
-	QCPP_DONEG ();
-}
-void func_vr_restock ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_vr_restock ();
-	QCPP_DONEG ();
-}
-void VR_Checkpoint_SaveName ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_Checkpoint_SaveName ().id ();
-}
-void VR_Checkpoint_Take ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Checkpoint_Take (game::self ());
-	QCPP_DONEG ();
-}
-void info_vr_checkpoint_think ()
-{
-	float* const qg = qcvm->globals;
-	qc::info_vr_checkpoint_think (game::self ());
-	QCPP_DONEG ();
-}
-void info_vr_checkpoint_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::info_vr_checkpoint_use ();
-	QCPP_DONEG ();
-}
-void info_vr_checkpoint ()
-{
-	float* const qg = qcvm->globals;
-	qc::info_vr_checkpoint (game::self ());
-	QCPP_DONEG ();
-}
-void VR_Checkpoint_Latest ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_Checkpoint_Latest ().ofs ();
-}
-void VR_Checkpoint_Respawn ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Checkpoint_Respawn ();
-}
-void target_vr_music_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::target_vr_music_use (game::self ());
-	QCPP_DONEG ();
-}
-void target_vr_music ()
-{
-	float* const qg = qcvm->globals;
-	qc::target_vr_music (game::self ());
-	QCPP_DONEG ();
-}
-void target_vr_message_think ()
-{
-	float* const qg = qcvm->globals;
-	qc::target_vr_message_think (game::self ());
-	QCPP_DONEG ();
-}
-void target_vr_message_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::target_vr_message_use (game::self ());
-	QCPP_DONEG ();
-}
-void target_vr_message ()
-{
-	float* const qg = qcvm->globals;
-	qc::target_vr_message (game::self ());
-	QCPP_DONEG ();
-}
-void VR_Tutorial_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Tutorial_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct

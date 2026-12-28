@@ -18,17 +18,3 @@ void lavaman_missile (game::Ent, float);
 void lavaman_awake (game::Ent);
 void monster_lava_man (game::Ent);
 } // namespace qc
-namespace qct
-{
-void LavaManCheckAttack ();
-void lavaman_hunt ();
-void lavaman_stand ();
-void lavaman_walk ();
-void lavaman_run ();
-void lavaman_charge ();
-void lavaman_pain ();
-void lavaman_touch ();
-void lavaman_missile ();
-void lavaman_awake ();
-void monster_lava_man ();
-} // namespace qct

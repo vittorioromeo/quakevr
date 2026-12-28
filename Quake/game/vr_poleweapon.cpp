@@ -274,32 +274,3 @@ void VR_PoleMelee (float xHand)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_SpearHeld ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_SpearHeld (game::self (), F (OFS_PARM0));
-}
-void VR_PoleWeapon ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_PoleWeapon (F (OFS_PARM0), F (OFS_PARM1));
-}
-void VR_PoleHeld ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_PoleHeld (game::self (), F (OFS_PARM0));
-}
-void VR_PoleHeadFrom ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_PoleHeadFrom (game::self (), F (OFS_PARM0));
-}
-void VR_PoleMelee ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_PoleMelee (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct

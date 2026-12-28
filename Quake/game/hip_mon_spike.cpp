@@ -112,12 +112,3 @@ void monster_spikemine (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void monster_spikemine ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_spikemine (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

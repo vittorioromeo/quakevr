@@ -55,14 +55,5 @@ void VR_HostErrorTest_Raise ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_HostErrorTest_Raise ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HostErrorTest_Raise ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

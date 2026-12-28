@@ -459,30 +459,3 @@ void func_spawn_small ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void spawn_think ()
-{
-	float* const qg = qcvm->globals;
-	qc::spawn_think (game::self ());
-	QCPP_DONEG ();
-}
-void spawn_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::spawn_use (game::self ());
-	QCPP_DONEG ();
-}
-void func_spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_spawn ();
-	QCPP_DONEG ();
-}
-void func_spawn_small ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_spawn_small ();
-	QCPP_DONEG ();
-}
-} // namespace qct

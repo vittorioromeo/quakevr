@@ -1,6 +1,7 @@
 // doors.cpp -- the game code of QuakeC's doors.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -1240,7 +1241,7 @@ void fd_secret_move2 (Ent self)
 	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = qk::ATTN_NORM;
-	QCPP_CALL (185076, 5, qct::sound);
+	QCPP_CALL (185076, 5, game::entry<qc::sound>);
 	// SUB_CalcMove(self.dest2, self.speed, fd_secret_move3);
 	qc::SUB_CalcMove (self, self->dest2, self->speed, G->fd_secret_move3);
 	// };
@@ -1277,7 +1278,7 @@ void fd_secret_move4 (Ent self)
 	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = qk::ATTN_NORM;
-	QCPP_CALL (185104, 5, qct::sound);
+	QCPP_CALL (185104, 5, game::entry<qc::sound>);
 	// SUB_CalcMove(self.dest1, self.speed, fd_secret_move5);
 	qc::SUB_CalcMove (self, self->dest1, self->speed, G->fd_secret_move5);
 	// };
@@ -1308,7 +1309,7 @@ void fd_secret_move6 (Ent self)
 	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = qk::ATTN_NORM;
-	QCPP_CALL (185128, 5, qct::sound);
+	QCPP_CALL (185128, 5, game::entry<qc::sound>);
 	// SUB_CalcMove(self.oldorigin, self.speed, fd_secret_done);
 	qc::SUB_CalcMove (self, self->oldorigin, self->speed, G->fd_secret_done);
 	// };
@@ -1535,160 +1536,3 @@ void func_door_secret (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void door_blocked ()
-{
-	float* const qg = qcvm->globals;
-	qc::door_blocked ();
-	QCPP_DONEG ();
-}
-void door_hit_top ()
-{
-	float* const qg = qcvm->globals;
-	qc::door_hit_top ();
-	QCPP_DONEG ();
-}
-void door_hit_bottom ()
-{
-	float* const qg = qcvm->globals;
-	qc::door_hit_bottom (game::self ());
-	QCPP_DONEG ();
-}
-void door_go_down ()
-{
-	float* const qg = qcvm->globals;
-	qc::door_go_down (game::self ());
-	QCPP_DONEG ();
-}
-void door_go_up ()
-{
-	float* const qg = qcvm->globals;
-	qc::door_go_up ();
-	QCPP_DONEG ();
-}
-void door_fire ()
-{
-	float* const qg = qcvm->globals;
-	qc::door_fire ();
-	QCPP_DONEG ();
-}
-void door_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::door_use ();
-	QCPP_DONEG ();
-}
-void door_trigger_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::door_trigger_touch ();
-	QCPP_DONEG ();
-}
-void door_killed ()
-{
-	float* const qg = qcvm->globals;
-	qc::door_killed ();
-	QCPP_DONEG ();
-}
-void door_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::door_touch ();
-	QCPP_DONEG ();
-}
-void spawn_field ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::spawn_field (game::self (), QV (OFS_PARM0), QV (OFS_PARM1)).ofs ();
-}
-void EntitiesTouching ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::EntitiesTouching (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void LinkDoors ()
-{
-	float* const qg = qcvm->globals;
-	qc::LinkDoors ();
-	QCPP_DONEG ();
-}
-void func_door ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_door (game::self ());
-	QCPP_DONEG ();
-}
-void fd_secret_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::fd_secret_use ();
-	QCPP_DONEG ();
-}
-void fd_secret_use_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::fd_secret_use_pain (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void fd_secret_move1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::fd_secret_move1 (game::self ());
-	QCPP_DONEG ();
-}
-void fd_secret_move2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::fd_secret_move2 (game::self ());
-	QCPP_DONEG ();
-}
-void fd_secret_move3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::fd_secret_move3 (game::self ());
-	QCPP_DONEG ();
-}
-void fd_secret_move4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::fd_secret_move4 (game::self ());
-	QCPP_DONEG ();
-}
-void fd_secret_move5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::fd_secret_move5 (game::self ());
-	QCPP_DONEG ();
-}
-void fd_secret_move6 ()
-{
-	float* const qg = qcvm->globals;
-	qc::fd_secret_move6 (game::self ());
-	QCPP_DONEG ();
-}
-void fd_secret_done ()
-{
-	float* const qg = qcvm->globals;
-	qc::fd_secret_done (game::self ());
-	QCPP_DONEG ();
-}
-void secret_blocked ()
-{
-	float* const qg = qcvm->globals;
-	qc::secret_blocked ();
-	QCPP_DONEG ();
-}
-void secret_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::secret_touch (game::self ());
-	QCPP_DONEG ();
-}
-void func_door_secret ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_door_secret (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

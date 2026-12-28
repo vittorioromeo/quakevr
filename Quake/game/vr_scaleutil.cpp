@@ -55,18 +55,3 @@ glm::vec3 VR_ScaleUtil_GetUniformScaleVector (float xFactor)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_ScaleUtil_SetScale ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ScaleUtil_SetScale (Ent (I (OFS_PARM0)), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_ScaleUtil_GetUniformScaleVector ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_ScaleUtil_GetUniformScaleVector (F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-} // namespace qct

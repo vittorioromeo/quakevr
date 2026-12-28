@@ -1,6 +1,7 @@
 // ad_mon_bossidshub.cpp -- the game code of QuakeC's ad/ad_mon_bossidshub.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
@@ -292,7 +293,7 @@ void ad_finale_3 (Ent self)
 	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = qk::ATTN_NORM;
-	QCPP_CALL (601636, 5, qct::sound);
+	QCPP_CALL (601636, 5, game::entry<qc::sound>);
 	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
 	bi::lightstyle (0.0f, qstr::abcdefghijklmlkjihgfedcb);
 	// ad_idshub_pain1();
@@ -686,48 +687,3 @@ extern const game::FrameTable ad_mon_bossidshub_frames {frames_ad_mon_bossidshub
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_finale_1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_finale_1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_finale_2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_finale_2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_finale_3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_finale_3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_finale_4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_finale_4 ();
-	QCPP_DONEG ();
-}
-void ad_idshub_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_idshub_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idshub_die (game::self ());
-	QCPP_DONEG ();
-}
-void ad_monster_oldone ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_oldone (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

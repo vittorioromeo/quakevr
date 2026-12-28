@@ -21,16 +21,5 @@ void monster_ogre (game::Ent);
 } // namespace qc
 namespace qct
 {
-void OgreGrenadeExplode ();
-void OgreGrenadeTouch ();
 void OgreGrenadeAim ();
-void OgreFireGrenade ();
-void chainsaw ();
-void ogre_pain ();
-void OgreDrop ();
-void ogre_die ();
-void ogre_melee ();
-void monster_ogre_precache ();
-void monster_ogre_real ();
-void monster_ogre ();
 } // namespace qct

@@ -23,21 +23,3 @@ glm::vec3 ad_get_floyd_mins (game::Ent);
 glm::vec3 ad_get_floyd_maxs (game::Ent);
 void ad_monster_floyd ();
 } // namespace qc
-namespace qct
-{
-void ad_floyd_standframe ();
-void ad_floyd_walkframe ();
-void ad_floyd_runframe ();
-void ad_floyd_fire ();
-void ad_floyd_pain ();
-void ad_floyd_explode ();
-void ad_floyd_die ();
-void ad_floyd_default_state ();
-void ad_floyd_awake ();
-void ad_floyd_painawake ();
-void ad_floyd_roll ();
-void ad_test_moos_angle ();
-void ad_get_floyd_mins ();
-void ad_get_floyd_maxs ();
-void ad_monster_floyd ();
-} // namespace qct

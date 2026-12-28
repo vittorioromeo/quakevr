@@ -1,6 +1,7 @@
 // ad_traps_pendulum.cpp -- the game code of QuakeC's ad/ad_traps_pendulum.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -320,7 +321,7 @@ static void ad_pend_swing4_act (Ent self)
 	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 0.5f;
 	F (OFS_PARM4) = qk::ATTN_NORM;
-	QCPP_CALL (535699, 5, qct::sound);
+	QCPP_CALL (535699, 5, game::entry<qc::sound>);
 }
 
 // ad/ad_traps_pendulum.qc:160
@@ -381,7 +382,7 @@ static void ad_pend_swing24_act (Ent self)
 	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 0.5f;
 	F (OFS_PARM4) = qk::ATTN_NORM;
-	QCPP_CALL (535789, 5, qct::sound);
+	QCPP_CALL (535789, 5, game::entry<qc::sound>);
 }
 
 // ad/ad_traps_pendulum.qc:195
@@ -764,78 +765,3 @@ extern const game::FrameTable ad_traps_pendulum_frames {frames_ad_traps_pendulum
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_pendulum_setuparray ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pendulum_setuparray ();
-	QCPP_DONEG ();
-}
-void ad_trap_pendsize ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_trap_pendsize (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_trap_pendulum_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_trap_pendulum_touch ();
-	QCPP_DONEG ();
-}
-void ad_trap_pendulum_fire ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_trap_pendulum_fire (game::self ());
-	QCPP_DONEG ();
-}
-void ad_trap_pendulum_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_trap_pendulum_use ();
-	QCPP_DONEG ();
-}
-void ad_trap_pendulum_on ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_trap_pendulum_on (game::self ());
-	QCPP_DONEG ();
-}
-void ad_trap_pendulum_off ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_trap_pendulum_off (game::self ());
-	QCPP_DONEG ();
-}
-void ad_trap_pendulum_disable ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_trap_pendulum_disable (game::self ());
-	QCPP_DONEG ();
-}
-void ad_trap_pendlong ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_trap_pendlong ();
-	QCPP_DONEG ();
-}
-void ad_trap_pendlongx ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_trap_pendlongx ();
-	QCPP_DONEG ();
-}
-void ad_trap_pendshort ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_trap_pendshort ();
-	QCPP_DONEG ();
-}
-void ad_trap_pendshortx ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_trap_pendshortx ();
-	QCPP_DONEG ();
-}
-} // namespace qct

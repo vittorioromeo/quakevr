@@ -353,38 +353,3 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_StudioSubject ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_StudioSubject (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3)).ofs ();
-}
-void VR_StudioSubject_Remove ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_StudioSubject_Remove (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_ArmourStudio_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ArmourStudio_Spawn (F (OFS_PARM0), F (OFS_PARM1)).ofs ();
-}
-void VR_DazzleStudio_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_DazzleStudio_Spawn (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3)).ofs ();
-}
-void VR_AS_BeastHold ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AS_BeastHold (game::self ());
-	QCPP_DONEG ();
-}
-void VR_ArmourStudio_SpawnBeast ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ArmourStudio_SpawnBeast (game::Str (I (OFS_PARM0)), F (OFS_PARM1)).ofs ();
-}
-} // namespace qct

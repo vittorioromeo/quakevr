@@ -19,18 +19,3 @@ void ad_swampling_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_swampling_die ();
 void ad_monster_swampling ();
 } // namespace qc
-namespace qct
-{
-void ad_swampling_runpause ();
-void ad_swampling_checkpause ();
-void ad_swampling_spitacid ();
-void ad_swampling_melee ();
-void ad_swampling_JumpTouch ();
-void ad_swampling_droptouch ();
-void ad_swampling_wakeup ();
-void ad_swampling_growangle ();
-void ad_swampling_grow ();
-void ad_swampling_pain ();
-void ad_swampling_die ();
-void ad_monster_swampling ();
-} // namespace qct

@@ -19,17 +19,3 @@ void ad_sham_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_sham_die ();
 void ad_monster_shambler ();
 } // namespace qc
-namespace qct
-{
-void ad_sham_meleeattack ();
-void ad_sham_melee ();
-void ad_sham_create_attachment ();
-void ad_sham_reset_attachment ();
-void ad_sham_setup_attachment ();
-void ad_sham_remove_attachment ();
-void ad_sham_lightning ();
-void ad_sham_casting ();
-void ad_sham_pain ();
-void ad_sham_die ();
-void ad_monster_shambler ();
-} // namespace qct

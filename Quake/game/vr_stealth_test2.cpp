@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_stealth.h"
 #include "decls/combat.h"
@@ -989,7 +990,7 @@ void VR_STT2_Frame ()
 				F (OFS_PARM0) = bi::sprintf (qstr::gun_g, E (p)->weapon).bits ();
 				F (OFS_PARM1) = 0.0f;
 				I (OFS_PARM2) = qstr::no_shot_the_trigger_pulled.id ();
-				QCPP_CALL (168596, 3, qct::VR_STT2_Report);
+				QCPP_CALL (168596, 3, game::entry<qc::VR_STT2_Report>);
 				// VR_STT2_RemoveAll();
 				qc::VR_STT2_RemoveAll ();
 				// VR_STT2_End();
@@ -1957,7 +1958,7 @@ void VR_STT2_Frame ()
 			F (OFS_PARM0) = bi::sprintf (qstr::kind_g, kind).bits ();
 			F (OFS_PARM1) = 0.0f;
 			I (OFS_PARM2) = qstr::it_died_or_went.id ();
-			QCPP_CALL (169733, 3, qct::VR_STT2_Report);
+			QCPP_CALL (169733, 3, game::entry<qc::VR_STT2_Report>);
 			// stt2_m1 = world;
 			G->stt2_m1 = G->world;
 			// stt2_kind_i++;
@@ -2468,114 +2469,5 @@ void VR_STT2_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_STT2_Report ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT2_Report (Str (I (OFS_PARM0)), F (OFS_PARM1), Str (I (OFS_PARM2)));
-	QCPP_DONEG ();
-}
-void VR_STT2_Stage ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT2_Stage (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_STT2_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT2_End ();
-	QCPP_DONEG ();
-}
-void VR_STT2_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_STT2_Spawn (QV (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2)).ofs ();
-}
-void VR_STT2_Calm ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT2_Calm (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_STT2_Remove ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT2_Remove (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_STT2_RemoveAll ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT2_RemoveAll ();
-	QCPP_DONEG ();
-}
-void VR_STT2_Room ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_STT2_Room (QV (OFS_PARM0));
-}
-void VR_STT2_ClearWay ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_STT2_ClearWay (QV (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_STT2_Walled ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_STT2_Walled (QV (OFS_PARM0), F (OFS_PARM1));
-}
-void VR_STT2_Way ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_STT2_Way (Ent (I (OFS_PARM0)), QV (OFS_PARM1), Ent (I (OFS_PARM2)));
-	QSETV (OFS_RETURN, r);
-}
-void VR_STT2_Ways ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT2_Ways (QV (OFS_PARM0), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_STT2_Heard ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_STT2_Heard (Ent (I (OFS_PARM0)),
-	                                    Str (I (OFS_PARM1)),
-	                                    QV (OFS_PARM2),
-	                                    Ent (I (OFS_PARM3)),
-	                                    F (OFS_PARM4),
-	                                    F (OFS_PARM5));
-}
-void VR_STT2_NoMissiles ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT2_NoMissiles (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_STT2_GunReach ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_STT2_GunReach (F (OFS_PARM0));
-}
-void VR_STT2_Kind ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_STT2_Kind (F (OFS_PARM0));
-}
-void VR_STT2_Start ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT2_Start (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_STT2_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT2_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

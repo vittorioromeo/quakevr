@@ -18,17 +18,3 @@ void rknight_die (game::Ent);
 void rknight_magic (game::Ent);
 void monster_ranged_knight (game::Ent);
 } // namespace qc
-namespace qct
-{
-void MG3_RKnight_Available ();
-void MG3_RKnight_Precache ();
-void rknight_shot ();
-void rk_idle_sound ();
-void MG3_RKnight_SightSound ();
-void rknight_run ();
-void rknight_pain_sound ();
-void rknight_pain ();
-void rknight_die ();
-void rknight_magic ();
-void monster_ranged_knight ();
-} // namespace qct

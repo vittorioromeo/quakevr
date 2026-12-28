@@ -274,31 +274,5 @@ void VR_SLTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_SLTest_Start ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SLTest_Start ();
-	QCPP_DONEG ();
-}
-void VR_SLTest_Grunts ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_SLTest_Grunts ();
-}
-void VR_SLTest_Hands ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SLTest_Hands (Ent (I (OFS_PARM0)), game::Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_SLTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SLTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_arena.h"
 #include "decls/combat.h"
@@ -2065,7 +2066,7 @@ void VR_AT2_Begin ()
 	{
 		F (OFS_PARM0) = 0.0f;
 		I (OFS_PARM1) = qstr::test_2_needs_the_arena_on.id ();
-		QCPP_CALL (752708, 2, qct::VR_AT_Check);
+		QCPP_CALL (752708, 2, game::entry<qc::VR_AT_Check>);
 		qc::VR_AT_End ();
 		return;
 	}
@@ -2339,7 +2340,7 @@ void VR_AT3_Begin ()
 	{
 		F (OFS_PARM0) = 0.0f;
 		I (OFS_PARM1) = qstr::test_3_needs_the_arena_on.id ();
-		QCPP_CALL (752941, 2, qct::VR_AT_Check);
+		QCPP_CALL (752941, 2, game::entry<qc::VR_AT_Check>);
 		qc::VR_AT_End ();
 		return;
 	}
@@ -2471,7 +2472,7 @@ void VR_AT4_Begin ()
 	{
 		F (OFS_PARM0) = 0.0f;
 		I (OFS_PARM1) = qstr::test_4_needs_the_arena_on.id ();
-		QCPP_CALL (753051, 2, qct::VR_AT_Check);
+		QCPP_CALL (753051, 2, game::entry<qc::VR_AT_Check>);
 		qc::VR_AT_End ();
 		return;
 	}
@@ -4062,7 +4063,7 @@ void VR_AT5_BossWave ()
 		// VR_AT_Check(FALSE, "test 5's live boss wave needs the arena on (vr_arena 1)");
 		F (OFS_PARM0) = 0.0f;
 		I (OFS_PARM1) = qstr::test_5_s_live_boss_wave.id ();
-		QCPP_CALL (754756, 2, qct::VR_AT_Check);
+		QCPP_CALL (754756, 2, game::entry<qc::VR_AT_Check>);
 		// VR_AT_End();
 		qc::VR_AT_End ();
 		// return;
@@ -4312,7 +4313,7 @@ void VR_AT5_Scaling ()
 	{
 		F (OFS_PARM0) = qc::VR_ARENA_Opt_Gap ();
 		F (OFS_PARM1) = qk::AR_TICK;
-		QCPP_CALL (755034, 2, qct::VR_ARENA_SkillTime);
+		QCPP_CALL (755034, 2, game::entry<qc::VR_ARENA_SkillTime>);
 		t1 = F (OFS_RETURN) == 2.0f;
 	}
 	// "at Easy the arena waits longer between waves and between its foes");
@@ -4324,7 +4325,7 @@ void VR_AT5_Scaling ()
 	{
 		F (OFS_PARM0) = qc::VR_ARENA_Opt_Gap ();
 		F (OFS_PARM1) = qk::AR_TICK;
-		QCPP_CALL (755049, 2, qct::VR_ARENA_SkillTime);
+		QCPP_CALL (755049, 2, game::entry<qc::VR_ARENA_SkillTime>);
 		t1 = F (OFS_RETURN) == 1.5f;
 	}
 	// "at Normal the beats are the knobs themselves");
@@ -4336,7 +4337,7 @@ void VR_AT5_Scaling ()
 	{
 		F (OFS_PARM0) = qc::VR_ARENA_Opt_Gap ();
 		F (OFS_PARM1) = qk::AR_TICK;
-		QCPP_CALL (755064, 2, qct::VR_ARENA_SkillTime);
+		QCPP_CALL (755064, 2, game::entry<qc::VR_ARENA_SkillTime>);
 		t1 = F (OFS_RETURN) == 1.20000005f;
 	}
 	// "at Hard they are shorter");
@@ -4348,7 +4349,7 @@ void VR_AT5_Scaling ()
 	{
 		F (OFS_PARM0) = qc::VR_ARENA_Opt_Gap ();
 		F (OFS_PARM1) = qk::AR_TICK;
-		QCPP_CALL (755079, 2, qct::VR_ARENA_SkillTime);
+		QCPP_CALL (755079, 2, game::entry<qc::VR_ARENA_SkillTime>);
 		t1 = F (OFS_RETURN) == 1.0f;
 	}
 	// "at Nightmare shortest");
@@ -4356,7 +4357,7 @@ void VR_AT5_Scaling ()
 	// VR_AT_Check(VR_ARENA_SkillTime(VR_ARENA_Opt_Gap(), AR_TICK) >= AR_TICK, "a wave's foes never come in faster than its beat");
 	F (OFS_PARM0) = qc::VR_ARENA_Opt_Gap ();
 	F (OFS_PARM1) = qk::AR_TICK;
-	QCPP_CALL (755087, 2, qct::VR_ARENA_SkillTime);
+	QCPP_CALL (755087, 2, game::entry<qc::VR_ARENA_SkillTime>);
 	qc::VR_AT_Check (float (F (OFS_RETURN) >= qk::AR_TICK), qstr::a_wave_s_foes_never_come);
 	// cvar_set("vr_arena_skill_impact", "4");
 	bi::cvar_set (qstr::vr_arena_skill_impact, qstr::n4);
@@ -5984,7 +5985,7 @@ void VR_AT9_Frame ()
 		// float lo = VR_ARENA_SkillTime(VR_ARENA_Opt_Gap(), AR_TICK);
 		F (OFS_PARM0) = qc::VR_ARENA_Opt_Gap ();
 		F (OFS_PARM1) = qk::AR_TICK;
-		QCPP_CALL (756644, 2, qct::VR_ARENA_SkillTime);
+		QCPP_CALL (756644, 2, game::entry<qc::VR_ARENA_SkillTime>);
 		lo = F (OFS_RETURN);
 		// ar_plan_live, ar_wave_kills, ar_pool, ar_wave_peak, ar_gap_n));
 		bi::dprint (bi::sprintf (qstr::arena_t9_wave_g_total_g,
@@ -6426,7 +6427,7 @@ void VR_AT10_Tables (float xPart)
 		F (OFS_PARM0) = qbi::max_ (from, 5.0f);
 		F (OFS_PARM1) = 1.0f;
 		F (OFS_PARM2) = 1.0f;
-		QCPP_CALL (757136, 3, qct::VR_AT10_Cell);
+		QCPP_CALL (757136, 3, game::entry<qc::VR_AT10_Cell>);
 		// VR_AT10_Cell(24, TRUE, TRUE);
 		qc::VR_AT10_Cell (24.0f, 1.0f, 1.0f);
 		// VR_AT10_Cell(15, FALSE, TRUE);
@@ -6634,7 +6635,7 @@ void VR_AT10_Begin ()
 	{
 		F (OFS_PARM0) = 0.0f;
 		I (OFS_PARM1) = qstr::test_10_needs_the_arena_vrarena.id ();
-		QCPP_CALL (757361, 2, qct::VR_AT_Check);
+		QCPP_CALL (757361, 2, game::entry<qc::VR_AT_Check>);
 		qc::VR_AT_End ();
 		return;
 	}
@@ -7876,7 +7877,7 @@ void VR_AT12_Run ()
 		F (OFS_PARM0) = sng;
 		F (OFS_PARM1) = pf + 4.0f;
 		t1 = F (OFS_RETURN);
-		QCPP_CALL (758518, 2, qct::VR_ARENA_GunWeight);
+		QCPP_CALL (758518, 2, game::entry<qc::VR_ARENA_GunWeight>);
 		t1 = t1 < F (OFS_RETURN);
 	}
 	// "a gun joining the pool starts rarer than it gets");
@@ -8797,7 +8798,7 @@ void VR_AT15_Begin ()
 	{
 		F (OFS_PARM0) = 0.0f;
 		I (OFS_PARM1) = qstr::test_15_needs_the_arena_vrarena.id ();
-		QCPP_CALL (759459, 2, qct::VR_AT_Check);
+		QCPP_CALL (759459, 2, game::entry<qc::VR_AT_Check>);
 		qc::VR_AT_End ();
 		return;
 	}
@@ -8972,7 +8973,7 @@ void VR_AT16_Begin ()
 	{
 		F (OFS_PARM0) = 0.0f;
 		I (OFS_PARM1) = qstr::test_16_needs_the_arena_vrarena.id ();
-		QCPP_CALL (759564, 2, qct::VR_AT_Check);
+		QCPP_CALL (759564, 2, game::entry<qc::VR_AT_Check>);
 		qc::VR_AT_End ();
 		return;
 	}
@@ -9365,7 +9366,7 @@ void VR_AT19_Begin ()
 	{
 		F (OFS_PARM0) = 0.0f;
 		I (OFS_PARM1) = qstr::test_19_needs_the_arena_vrarena.id ();
-		QCPP_CALL (759921, 2, qct::VR_AT_Check);
+		QCPP_CALL (759921, 2, game::entry<qc::VR_AT_Check>);
 		qc::VR_AT_End ();
 		return;
 	}
@@ -14752,1080 +14753,5 @@ void VR_ARENA_Test_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AT_Save ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT_Save ();
-	QCPP_DONEG ();
-}
-void VR_AT_Restore ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT_Restore ();
-	QCPP_DONEG ();
-}
-void VR_AT_SetSkill ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT_SetSkill (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AT_SetDefaults ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT_SetDefaults ();
-	QCPP_DONEG ();
-}
-void VR_AT_Check ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT_Check (F (OFS_PARM0), Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_AT_Classic ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_Classic (F (OFS_PARM0));
-}
-void VR_AT_DirBack ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT_DirBack ();
-	QCPP_DONEG ();
-}
-void VR_AT_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT_End ();
-	QCPP_DONEG ();
-}
-void VR_AT_CountKind ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_CountKind (F (OFS_PARM0));
-}
-void VR_AT_IsHumanoid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_IsHumanoid (F (OFS_PARM0));
-}
-void VR_AT_HumanoidMaxTier ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_HumanoidMaxTier ();
-}
-void VR_AT_HumanoidCount ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_HumanoidCount ();
-}
-void VR_AT_BossCount ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_BossCount ();
-}
-void VR_AT_GunCount ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_GunCount (F (OFS_PARM0));
-}
-void VR_AT_OffSchedule ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_OffSchedule (F (OFS_PARM0));
-}
-void VR_AT_GunSum ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_GunSum ();
-}
-void VR_AT_Plans ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT_Plans ();
-	QCPP_DONEG ();
-}
-void VR_AT_InUse ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_InUse (Ent (I (OFS_PARM0)));
-}
-void VR_AT_HookCheck ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT_HookCheck ();
-	QCPP_DONEG ();
-}
-void VR_AT2_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT2_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT_KillOne ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_KillOne (F (OFS_PARM0));
-}
-void VR_AT2_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT2_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT3_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT3_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT3_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT3_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT_FloorUnder ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_FloorUnder (QV (OFS_PARM0));
-}
-void VR_AT4_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT4_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT4_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT4_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT5_Factor ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT5_Factor ();
-}
-void VR_AT5_FactorAt ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_FactorAt (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), Str (I (OFS_PARM4)));
-	QCPP_DONEG ();
-}
-void VR_AT5_PlanSize ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT5_PlanSize (F (OFS_PARM0));
-}
-void VR_AT5_PlanSizes ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_PlanSizes (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4), Str (I (OFS_PARM5)));
-	QCPP_DONEG ();
-}
-void VR_AT5_Caps ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_Caps (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4));
-	QCPP_DONEG ();
-}
-void VR_AT5_Gate ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_Gate (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4), Str (I (OFS_PARM5)));
-	QCPP_DONEG ();
-}
-void VR_AT5_Unarmed ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT5_Unarmed ();
-}
-void VR_AT5_Early ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_Early ();
-	QCPP_DONEG ();
-}
-void VR_AT5_Bestiary ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_Bestiary ();
-	QCPP_DONEG ();
-}
-void VR_AT5_ObeyGates ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_ObeyGates (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AT5_PlanBosses ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT5_PlanBosses (F (OFS_PARM0));
-}
-void VR_AT5_BossPlan ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_BossPlan (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), Str (I (OFS_PARM3)));
-	QCPP_DONEG ();
-}
-void VR_AT5_Bosses ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_Bosses ();
-	QCPP_DONEG ();
-}
-void VR_AT5_ArmourGap ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT5_ArmourGap ();
-}
-void VR_AT5_OfferDupes ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT5_OfferDupes (F (OFS_PARM0));
-}
-void VR_AT5_Supplies ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_Supplies ();
-	QCPP_DONEG ();
-}
-void VR_AT5_BossWave ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_BossWave ();
-	QCPP_DONEG ();
-}
-void VR_AT5_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT5_Scaling ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_Scaling ();
-	QCPP_DONEG ();
-}
-void VR_AT5_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT5_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT_LyingBodies ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_LyingBodies ();
-}
-void VR_AT_FoeGuns ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_FoeGuns ();
-}
-void VR_AT_Live ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT_Live (Ent (I (OFS_PARM0)));
-}
-void VR_AT6_Edicts ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT6_Edicts ();
-}
-void VR_AT6_CountClass ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT6_CountClass (Str (I (OFS_PARM0)));
-}
-void VR_AT6_Drops ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT6_Drops ();
-}
-void VR_AT6_Bodies ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT6_Bodies ();
-}
-void VR_AT6_Stuck ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT6_Stuck ();
-}
-void VR_AT6_Passing ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT6_Passing (F (OFS_PARM0));
-}
-void VR_AT_GunBad ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT_GunBad (Ent (I (OFS_PARM0)), Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_AT_GunScan ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT_GunScan ();
-	QCPP_DONEG ();
-}
-void VR_AT6_KillOne ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT6_KillOne (F (OFS_PARM0));
-}
-void VR_AT6_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT6_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT6_Finish ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT6_Finish ();
-	QCPP_DONEG ();
-}
-void VR_AT6_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT6_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT7_Body ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AT7_Body ().ofs ();
-}
-void VR_AT7_Drop ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AT7_Drop (F (OFS_PARM0), Str (I (OFS_PARM1))).ofs ();
-}
-void VR_AT7_Gun ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AT7_Gun (Ent (I (OFS_PARM0))).ofs ();
-}
-void VR_AT7_PutAway ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT7_PutAway (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AT7_Guns ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT7_Guns (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AT7_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT7_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT7_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT7_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT8_Bodies ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT8_Bodies ();
-}
-void VR_AT8_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT8_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT8_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT8_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT9_Wave ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT9_Wave (F (OFS_PARM0));
-}
-void VR_AT9_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT9_Next ();
-	QCPP_DONEG ();
-}
-void VR_AT9_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT9_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT9_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT9_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT10_Plates ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT10_Plates (F (OFS_PARM0));
-}
-void VR_AT10_Cell ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT10_Cell (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_AT10_Gates ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT10_Gates ();
-	QCPP_DONEG ();
-}
-void VR_AT10_Tables ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT10_Tables (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AT10_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT10_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT10_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT10_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT11_Wid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT11_Wid (F (OFS_PARM0));
-}
-void VR_AT11_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AT11_Name (F (OFS_PARM0)).id ();
-}
-void VR_AT11_Lying ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT11_Lying (F (OFS_PARM0));
-}
-void VR_AT11_Clear ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT11_Clear (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AT11_Foe ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AT11_Foe (QV (OFS_PARM0)).ofs ();
-}
-void VR_AT11_Eligible ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT11_Eligible (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AT11_Drops ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT11_Drops (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AT11_Plans ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT11_Plans ();
-	QCPP_DONEG ();
-}
-void VR_AT11_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT11_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT11_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT11_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT12_SkillBegin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT12_SkillBegin (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AT12_Count ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT12_Count ();
-	QCPP_DONEG ();
-}
-void VR_AT12_Seed ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT12_Seed (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AT12_Finish ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT12_Finish (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AT12_SkillAt ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT12_SkillAt (F (OFS_PARM0));
-}
-void VR_AT12_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT12_Run ();
-	QCPP_DONEG ();
-}
-void VR_AT12_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT12_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT13_Wave ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT13_Wave (F (OFS_PARM0));
-}
-void VR_AT13_Blocker ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AT13_Blocker (QV (OFS_PARM0)).ofs ();
-}
-void VR_AT13_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT13_Next ();
-	QCPP_DONEG ();
-}
-void VR_AT13_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT13_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT13_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT13_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT14_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT14_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT14_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT14_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT15_Picks ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT15_Picks (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AT15_OnPlace ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT15_OnPlace (QV (OFS_PARM0));
-}
-void VR_AT15_Places ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT15_Places ();
-	QCPP_DONEG ();
-}
-void VR_AT15_Clear ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT15_Clear ();
-	QCPP_DONEG ();
-}
-void VR_AT15_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT15_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT15_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT15_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT16_Marks ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT16_Marks (F (OFS_PARM0));
-}
-void VR_AT16_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT16_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT16_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT16_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT17_Wall ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT17_Wall (QV (OFS_PARM0), QV (OFS_PARM1), QV (OFS_PARM2), QV (OFS_PARM3), Str (I (OFS_PARM4)));
-	QCPP_DONEG ();
-}
-void VR_AT17_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT17_Run ();
-	QCPP_DONEG ();
-}
-void VR_AT18_Check ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT18_Check ();
-	QCPP_DONEG ();
-}
-void VR_AT18_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT18_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT19_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT19_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT19_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT19_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT30_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT30_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT30_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT30_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT31_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT31_Run ();
-	QCPP_DONEG ();
-}
-void VR_AT32_ClassRow ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT32_ClassRow (Str (I (OFS_PARM0)));
-}
-void VR_AT32_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT32_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT32_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT32_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT33_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT33_Run ();
-	QCPP_DONEG ();
-}
-void VR_AT34_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT34_Run ();
-	QCPP_DONEG ();
-}
-void VR_AT35_Block ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AT35_Block (QV (OFS_PARM0), QV (OFS_PARM1)).ofs ();
-}
-void VR_AT35_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT35_Spawn ();
-	QCPP_DONEG ();
-}
-void VR_AT35_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT35_Next ();
-	QCPP_DONEG ();
-}
-void VR_AT35_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT35_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT35_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT35_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT36_Kind ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT36_Kind (F (OFS_PARM0));
-}
-void VR_AT36_Floor ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AT36_Floor (F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_AT36_Where ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AT36_Where (QV (OFS_PARM0)).id ();
-}
-void VR_AT36_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT36_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT36_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT36_Spawn ();
-	QCPP_DONEG ();
-}
-void VR_AT36_Close ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT36_Close (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AT36_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT36_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT41_Kind ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT41_Kind (F (OFS_PARM0));
-}
-void VR_AT41_Turn ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AT41_Turn (QV (OFS_PARM0), F (OFS_PARM1));
-	QSETV (OFS_RETURN, r);
-}
-void VR_AT41_Top ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AT41_Top (F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_AT41_Floor ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AT41_Floor (F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_AT41_SkipKinds ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT41_SkipKinds ();
-}
-void VR_AT41_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT41_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT41_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT41_Spawn ();
-	QCPP_DONEG ();
-}
-void VR_AT41_Close ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT41_Close (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AT41_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT41_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT43_Crate ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT43_Crate (QV (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_AT43_Clear ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT43_Clear ();
-	QCPP_DONEG ();
-}
-void VR_AT43_Pile ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT43_Pile ();
-	QCPP_DONEG ();
-}
-void VR_AT43_Props ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT43_Props ();
-	QCPP_DONEG ();
-}
-void VR_AT43_Marks ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT43_Marks ();
-}
-void VR_AT43_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT43_Spawn ();
-	QCPP_DONEG ();
-}
-void VR_AT43_Close ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT43_Close (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AT43_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT43_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT43_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT43_Frame ();
-	QCPP_DONEG ();
-}
-void VR_Infect_TestOne ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Infect_TestOne (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_AT37_Hold ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT37_Hold (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4));
-	QCPP_DONEG ();
-}
-void VR_AT37_Row ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT37_Row (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AT38_Board ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AT38_Board ().id ();
-}
-void VR_AT38_Text ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AT38_Text (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4), F (OFS_PARM5))
-	                     .id ();
-}
-void VR_AT38_Fight ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AT38_Fight (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4)).id ();
-}
-void VR_AT38_Read ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT38_Read (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4));
-}
-void VR_AT38_Wave ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT38_Wave ();
-}
-void VR_AT38_Mid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT38_Mid ();
-}
-void VR_AT38_Time ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT38_Time ();
-}
-void VR_AT38_Score ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT38_Score ();
-}
-void VR_AT38_Bar ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT38_Bar ();
-}
-void VR_AT38_Keep ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT38_Keep ();
-	QCPP_DONEG ();
-}
-void VR_AT38_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT38_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT38_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT38_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT37_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT37_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT37_Finish ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT37_Finish ();
-	QCPP_DONEG ();
-}
-void VR_AT37_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT37_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT39_Read ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT39_Read (F (OFS_PARM0));
-}
-void VR_AT39_Hand ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT39_Hand (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AT39_Shown ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT39_Shown (Str (I (OFS_PARM0)));
-}
-void VR_AT39_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT39_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT39_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT39_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT42_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT42_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT42_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT42_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AT40_Next ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AT40_Next ();
-}
-void VR_AT40_ClearDrops ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT40_ClearDrops ();
-	QCPP_DONEG ();
-}
-void VR_AT40_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT40_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AT40_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AT40_Frame ();
-	QCPP_DONEG ();
-}
-void VR_ARENA_Test_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ARENA_Test_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

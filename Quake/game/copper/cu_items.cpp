@@ -1,6 +1,7 @@
 // cu_items.cpp -- the game code of QuakeC's copper/cu_items.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -1449,7 +1450,7 @@ void cu_target_give ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_give);
 	// void() cu_target_give = {cu_target_items();}
-	QCPP_CALL (789347, 0, qct::cu_target_items);
+	QCPP_CALL (789347, 0, game::entrySelf<qc::cu_target_items>);
 }
 
 // copper/cu_items.qc:983
@@ -1509,160 +1510,3 @@ void cu_trigger_inventory ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void cu_ItemFall ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ItemFall (game::self ());
-	QCPP_DONEG ();
-}
-void cu_ItemUse ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ItemUse (game::self ());
-	QCPP_DONEG ();
-}
-void cu_ItemPiff ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ItemPiff (game::self ());
-	QCPP_DONEG ();
-}
-void cu_ItemSpawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ItemSpawn (game::self ());
-	QCPP_DONEG ();
-}
-void cu_SUB_regen ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_SUB_regen (game::self ());
-	QCPP_DONEG ();
-}
-void cu_ItemDespawnBlink ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ItemDespawnBlink (game::self ());
-	QCPP_DONEG ();
-}
-void cu_ItemPrespawnFlicker ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ItemPrespawnFlicker (game::self ());
-	QCPP_DONEG ();
-}
-void cu_ItemPrespawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ItemPrespawn (game::self ());
-	QCPP_DONEG ();
-}
-void cu_ItemTouched ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ItemTouched ();
-	QCPP_DONEG ();
-}
-void cu_ItemRotateAndSize ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ItemRotateAndSize (game::self ());
-	QCPP_DONEG ();
-}
-void cu_ItemDrop ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ItemDrop (game::self ());
-	QCPP_DONEG ();
-}
-void cu_ItemPlace ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ItemPlace (game::self ());
-	QCPP_DONEG ();
-}
-void cu_StartItem ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_StartItem (game::self ());
-	QCPP_DONEG ();
-}
-void cu_target_drop_do ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_drop_do (Str (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void cu_target_drop_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_drop_use ();
-	QCPP_DONEG ();
-}
-void cu_target_drop ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_drop (game::self ());
-	QCPP_DONEG ();
-}
-void cu_target_items_setweapon ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_items_setweapon (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void cu_target_items_giveinv_min ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_items_giveinv_min (game::self (), Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void cu_target_items_giveinv ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_items_giveinv (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void cu_target_items_testinv ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::cu_target_items_testinv (game::self (), Ent (I (OFS_PARM0)));
-}
-void cu_target_items_takeinv ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::cu_target_items_takeinv (Ent (I (OFS_PARM0)));
-}
-void cu_target_items_setinv ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_items_setinv (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void cu_target_items_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_items_use ();
-	QCPP_DONEG ();
-}
-void cu_target_items ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_items (game::self ());
-	QCPP_DONEG ();
-}
-void cu_target_give ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_give ();
-	QCPP_DONEG ();
-}
-void cu_trigger_inventory ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_trigger_inventory ();
-	QCPP_DONEG ();
-}
-} // namespace qct

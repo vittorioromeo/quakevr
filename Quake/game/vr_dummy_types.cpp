@@ -1032,28 +1032,3 @@ float VR_Dummy_Available (float xType)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Dummy_Type ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Dummy_Type (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_Dummy_TypeSpawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Dummy_TypeSpawn (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_Dummy_Make ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Dummy_Make (F (OFS_PARM0));
-}
-void VR_Dummy_Available ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Dummy_Available (F (OFS_PARM0));
-}
-} // namespace qct

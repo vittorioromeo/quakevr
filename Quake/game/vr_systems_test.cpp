@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
@@ -302,7 +303,7 @@ void VR_ST_Run ()
 			// vr_st_a = VR_ST_Grunt(VR_ST_At(160, 0, 0), TRUE);
 			QSETV (OFS_PARM0, qc::VR_ST_At (160.0f, 0.0f, 0.0f));
 			F (OFS_PARM1) = 1.0f;
-			QCPP_CALL (268212, 2, qct::VR_ST_Grunt);
+			QCPP_CALL (268212, 2, game::entry<qc::VR_ST_Grunt>);
 			G->vr_st_a = Ent (I (OFS_RETURN));
 			// vr_st_b = VR_ST_Make(vr_crate, "vr_crate", VR_ST_At(160, 31, 0), 0);
 			QSETV (OFS_RETURN, qc::VR_ST_At (160.0f, 31.0f, 0.0f));
@@ -328,7 +329,7 @@ void VR_ST_Run ()
 				// vr_st_d = VR_ST_Grunt(VR_ST_At(320, 31, 0), TRUE);
 				QSETV (OFS_PARM0, qc::VR_ST_At (320.0f, 31.0f, 0.0f));
 				F (OFS_PARM1) = 1.0f;
-				QCPP_CALL (268259, 2, qct::VR_ST_Grunt);
+				QCPP_CALL (268259, 2, game::entry<qc::VR_ST_Grunt>);
 				G->vr_st_d = Ent (I (OFS_RETURN));
 				// VR_Burn_Ignite(vr_st_c, p, vr_st_c.origin, '0 0 1', VR_BURN_TOUCH);
 				qc::VR_Burn_Ignite (G->vr_st_c, Ent (p), E (G->vr_st_c)->origin, glm::vec3 (0.0f, 0.0f, 1.0f), 1.0f);
@@ -391,7 +392,7 @@ void VR_ST_Run ()
 			// vr_st_c = VR_ST_Grunt(VR_ST_At(260, 0, 0), TRUE);
 			QSETV (OFS_PARM0, qc::VR_ST_At (260.0f, 0.0f, 0.0f));
 			F (OFS_PARM1) = 1.0f;
-			QCPP_CALL (268336, 2, qct::VR_ST_Grunt);
+			QCPP_CALL (268336, 2, game::entry<qc::VR_ST_Grunt>);
 			G->vr_st_c = Ent (I (OFS_RETURN));
 			// VR_ST_Next(1);
 			qc::VR_ST_Next (1.0f);
@@ -482,7 +483,7 @@ void VR_ST_Run ()
 		// entity g = VR_ST_Grunt(VR_ST_At(160, 0, 0), TRUE);
 		QSETV (OFS_PARM0, qc::VR_ST_At (160.0f, 0.0f, 0.0f));
 		F (OFS_PARM1) = 1.0f;
-		QCPP_CALL (268425, 2, qct::VR_ST_Grunt);
+		QCPP_CALL (268425, 2, game::entry<qc::VR_ST_Grunt>);
 		g_ = I (OFS_RETURN);
 		// vector md = b.movedir;
 		md = E (b)->movedir;
@@ -585,7 +586,7 @@ void VR_ST_Run ()
 		// entity cg = VR_ST_Grunt(VR_ST_At(160, 0, 0), TRUE);
 		QSETV (OFS_PARM0, qc::VR_ST_At (160.0f, 0.0f, 0.0f));
 		F (OFS_PARM1) = 1.0f;
-		QCPP_CALL (268514, 2, qct::VR_ST_Grunt);
+		QCPP_CALL (268514, 2, game::entry<qc::VR_ST_Grunt>);
 		cg = I (OFS_RETURN);
 		// entity cw = spawn();
 		cw = bi::spawn ().ofs ();
@@ -685,12 +686,12 @@ void VR_ST_Run ()
 			// vr_st_a = VR_ST_Grunt(VR_ST_At(200, 70, 0), FALSE);
 			QSETV (OFS_PARM0, qc::VR_ST_At (200.0f, 70.0f, 0.0f));
 			F (OFS_PARM1) = 0.0f;
-			QCPP_CALL (268602, 2, qct::VR_ST_Grunt);
+			QCPP_CALL (268602, 2, game::entry<qc::VR_ST_Grunt>);
 			G->vr_st_a = Ent (I (OFS_RETURN));
 			// vr_st_b = VR_ST_Grunt(VR_ST_At(200, -70, 0), FALSE);
 			QSETV (OFS_PARM0, qc::VR_ST_At (200.0f, -70.0f, 0.0f));
 			F (OFS_PARM1) = 0.0f;
-			QCPP_CALL (268610, 2, qct::VR_ST_Grunt);
+			QCPP_CALL (268610, 2, game::entry<qc::VR_ST_Grunt>);
 			G->vr_st_b = Ent (I (OFS_RETURN));
 			// VR_ST_Next(1);
 			qc::VR_ST_Next (1.0f);
@@ -788,7 +789,7 @@ void VR_ST_Run ()
 			// vr_st_a = VR_ST_Grunt(VR_ST_At(160, 0, 0), TRUE);
 			QSETV (OFS_PARM0, qc::VR_ST_At (160.0f, 0.0f, 0.0f));
 			F (OFS_PARM1) = 1.0f;
-			QCPP_CALL (268705, 2, qct::VR_ST_Grunt);
+			QCPP_CALL (268705, 2, game::entry<qc::VR_ST_Grunt>);
 			G->vr_st_a = Ent (I (OFS_RETURN));
 			// VR_Status_Ignite(vr_st_a, p);
 			qc::VR_Status_Ignite (G->vr_st_a, Ent (p));
@@ -876,12 +877,12 @@ void VR_ST_Run ()
 			// vr_st_a = VR_ST_Grunt(VR_ST_At(200, 60, 0), TRUE);
 			QSETV (OFS_PARM0, qc::VR_ST_At (200.0f, 60.0f, 0.0f));
 			F (OFS_PARM1) = 1.0f;
-			QCPP_CALL (268808, 2, qct::VR_ST_Grunt);
+			QCPP_CALL (268808, 2, game::entry<qc::VR_ST_Grunt>);
 			G->vr_st_a = Ent (I (OFS_RETURN));
 			// vr_st_b = VR_ST_Grunt(VR_ST_At(200, -60, 0), TRUE);
 			QSETV (OFS_PARM0, qc::VR_ST_At (200.0f, -60.0f, 0.0f));
 			F (OFS_PARM1) = 1.0f;
-			QCPP_CALL (268816, 2, qct::VR_ST_Grunt);
+			QCPP_CALL (268816, 2, game::entry<qc::VR_ST_Grunt>);
 			G->vr_st_b = Ent (I (OFS_RETURN));
 			// vr_st_a.health = vr_st_b.health = vr_st_a.max_health = vr_st_b.max_health = 100; // (alive after the hit: its chance is rolled)
 			G->vr_st_b.set (&qfields::max_health, 100.0f);
@@ -970,7 +971,7 @@ void VR_ST_Run ()
 			// vr_st_a = VR_ST_Grunt(VR_ST_At(220, 0, 0), TRUE);
 			QSETV (OFS_PARM0, qc::VR_ST_At (220.0f, 0.0f, 0.0f));
 			F (OFS_PARM1) = 1.0f;
-			QCPP_CALL (268922, 2, qct::VR_ST_Grunt);
+			QCPP_CALL (268922, 2, game::entry<qc::VR_ST_Grunt>);
 			G->vr_st_a = Ent (I (OFS_RETURN));
 			// vr_st_b = VR_ST_Make(light_torch_small_walltorch, "light_torch_small_walltorch", VR_ST_At(300, 0, 6), 0);
 			QSETV (OFS_RETURN, qc::VR_ST_At (300.0f, 0.0f, 6.0f));
@@ -1404,60 +1405,5 @@ void VR_SysTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_SysTest_MatLine ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SysTest_MatLine (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_SysTest_MatDump ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SysTest_MatDump ();
-	QCPP_DONEG ();
-}
-void VR_ST_At ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_ST_At (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-	QSETV (OFS_RETURN, r);
-}
-void VR_ST_Make ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ST_Make (game::Fn (I (OFS_PARM0)), Str (I (OFS_PARM1)), QV (OFS_PARM2), F (OFS_PARM3)).ofs ();
-}
-void VR_ST_Grunt ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ST_Grunt (QV (OFS_PARM0), F (OFS_PARM1)).ofs ();
-}
-void VR_ST_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ST_End (F (OFS_PARM0), Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_ST_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ST_Next (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_ST_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ST_Run ();
-	QCPP_DONEG ();
-}
-void VR_SysTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SysTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

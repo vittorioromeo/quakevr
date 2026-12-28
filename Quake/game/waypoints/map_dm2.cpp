@@ -210,12 +210,3 @@ void map_dm2 ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void map_dm2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::map_dm2 ();
-	QCPP_DONEG ();
-}
-} // namespace qct

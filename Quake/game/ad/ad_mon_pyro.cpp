@@ -1,6 +1,7 @@
 // ad_mon_pyro.cpp -- the game code of QuakeC's ad/ad_mon_pyro.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon_pyro.h"
 #include "decls/ad.h"
@@ -526,7 +527,7 @@ static void ad_pyro_atk5_act (Ent self)
 	F (OFS_PARM1) = qk::CHAN_WEAPON;
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = qk::ATTN_NORM;
-	QCPP_CALL (578517, 5, qct::sound);
+	QCPP_CALL (578517, 5, game::entry<qc::sound>);
 	// ad_SUB_CheckRefire (ad_pyro_atk1);
 	qc::ad_SUB_CheckRefire (self, G->ad_pyro_atk1);
 	// };
@@ -1052,60 +1053,3 @@ extern const game::FrameTable ad_mon_pyro_frames {frames_ad_mon_pyro, (int)Q_COU
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_pyro_soundreset ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pyro_soundreset (game::self ());
-	QCPP_DONEG ();
-}
-void ad_pyroflame_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pyroflame_touch ();
-	QCPP_DONEG ();
-}
-void ad_pyroflame_think ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pyroflame_think (game::self ());
-	QCPP_DONEG ();
-}
-void ad_pyroflame_spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pyroflame_spawn (game::self (), QV (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ad_pyro_fire ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pyro_fire (game::self ());
-	QCPP_DONEG ();
-}
-void ad_pyro_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pyro_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_pyro_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_pyro_die ();
-	QCPP_DONEG ();
-}
-void ad_monster_pyro ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_pyro ();
-	QCPP_DONEG ();
-}
-void ad_monster_fumigator ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_fumigator ();
-	QCPP_DONEG ();
-}
-} // namespace qct

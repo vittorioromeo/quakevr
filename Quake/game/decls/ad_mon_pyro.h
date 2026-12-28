@@ -17,15 +17,3 @@ void ad_pyro_die ();
 void ad_monster_pyro ();
 void ad_monster_fumigator ();
 } // namespace qc
-namespace qct
-{
-void ad_pyro_soundreset ();
-void ad_pyroflame_touch ();
-void ad_pyroflame_think ();
-void ad_pyroflame_spawn ();
-void ad_pyro_fire ();
-void ad_pyro_pain ();
-void ad_pyro_die ();
-void ad_monster_pyro ();
-void ad_monster_fumigator ();
-} // namespace qct

@@ -13,12 +13,3 @@ void WrathMissile (game::Ent, float);
 void WrathHome (game::Ent);
 void WrathMissileTouch ();
 } // namespace qc
-namespace qct
-{
-void wrath_attack ();
-void wrath_pain ();
-void monster_wrath ();
-void WrathMissile ();
-void WrathHome ();
-void WrathMissileTouch ();
-} // namespace qct

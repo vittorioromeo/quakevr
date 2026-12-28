@@ -1,6 +1,7 @@
 // ad_client_advinfo.cpp -- the game code of QuakeC's ad/ad_client_advinfo.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_client.h"
 #include "decls/ad.h"
@@ -2264,7 +2265,7 @@ void ad_display_monsqty ()
 	constexpr int l_ad_monfound = 77650;
 	constexpr int l_ad_subtmonhp = 77652;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	QCPP_CALL (494850, 0, qct::ad_impulse_activecameras);
+	QCPP_CALL (494850, 0, game::entrySelf<qc::ad_impulse_activecameras>);
 	F (l_locked_8609) = F (l_return) != 0.0f;
 	if (I (l_locked_8609))
 	{
@@ -2272,7 +2273,7 @@ void ad_display_monsqty ()
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	QCPP_CALL (494854, 0, qct::ad_impulse_playeronly);
+	QCPP_CALL (494854, 0, game::entrySelf<qc::ad_impulse_playeronly>);
 	F (l_locked_8609) = F (l_return) != 0.0f;
 	if (I (l_locked_8609))
 	{
@@ -2571,15 +2572,15 @@ void ad_display_monsqty ()
 		// sprint(self, "--------------------------------------\n");
 		I (g::parm0) = I (g::self);
 		I (g::parm1) = qstr::nl_2.id ();
-		QCPP_CALL (495026, 2, qct::sprint);
+		QCPP_CALL (495026, 2, game::entry<qc::sprint>);
 		// sprint(self, "\b[ERROR]\b Missing any MONSTERS!\n");
 		I (g::parm0) = I (g::self);
 		I (g::parm1) = qstr::missing_any_monsters_nl.id ();
-		QCPP_CALL (495029, 2, qct::sprint);
+		QCPP_CALL (495029, 2, game::entry<qc::sprint>);
 		// sprint(self, " * Cannot create Monster Stats!\n\n");
 		I (g::parm0) = I (g::self);
 		I (g::parm1) = PR_SetEngineString (" * Cannot create Monster Stats!\n\n");
-		QCPP_CALL (495032, 2, qct::sprint);
+		QCPP_CALL (495032, 2, game::entry<qc::sprint>);
 		// return;
 		QCPP_RETURN (0, 495033);
 		return;
@@ -2590,16 +2591,16 @@ void ad_display_monsqty ()
 	I (g::parm0) = I (g::self);
 	I (g::parm1) = PR_SetEngineString (
 	    "\333\255\255\240\301\344\366\341\356\343\345\344\240\315\357\356\363\364\345\362\363\240\323\364\341\364\351\363\364\351\343\363\240\255\255\335\n");
-	QCPP_CALL (495037, 2, qct::sprint);
+	QCPP_CALL (495037, 2, game::entry<qc::sprint>);
 	// sprint(self, "--------------------------------------\n");
 	I (g::parm0) = I (g::self);
 	I (g::parm1) = qstr::nl_2.id ();
-	QCPP_CALL (495040, 2, qct::sprint);
+	QCPP_CALL (495040, 2, game::entry<qc::sprint>);
 	// sprint(self, "\bNo  Qty   HP  Total Classname\b\n");
 	I (g::parm0) = I (g::self);
 	I (g::parm1) = PR_SetEngineString (
 	    "\316\357\240\240\321\364\371\240\240\240\310\320\240\240\324\357\364\341\354\240\303\354\341\363\363\356\341\355\345\n");
-	QCPP_CALL (495043, 2, qct::sprint);
+	QCPP_CALL (495043, 2, game::entry<qc::sprint>);
 	// while (ad_monloop < ad_as_monlist) {
 	for (;;)
 	{
@@ -2615,11 +2616,11 @@ void ad_display_monsqty ()
 		I (g::parm4) = 1; // "" (the string table's empty string)
 		I (g::parm5) = 1; // "" (the string table's empty string)
 		I (g::parm6) = 1; // "" (the string table's empty string)
-		QCPP_CALL (495054, 7, qct::ad_zerofill_number);
+		QCPP_CALL (495054, 7, game::entry<qc::ad_zerofill_number>);
 		// sprint(self, " ");
 		I (g::parm0) = I (g::self);
 		I (g::parm1) = qstr::space.id ();
-		QCPP_CALL (495057, 2, qct::sprint);
+		QCPP_CALL (495057, 2, game::entry<qc::sprint>);
 		// if (ad_asmonent[ad_monloop].ad_reset_health > 0) {
 		I (g::parm0) = I (l_ad_monloop);
 		I (OFS_RETURN) = I (l_ad_asmonent + game::arrayIndex (F (OFS_PARM0), 50));
@@ -2652,11 +2653,11 @@ void ad_display_monsqty ()
 			I (g::parm4) = qstr::space.id ();
 			I (g::parm5) = 1; // "" (the string table's empty string)
 			I (g::parm6) = 1; // "" (the string table's empty string)
-			QCPP_CALL (495083, 7, qct::ad_zerofill_number);
+			QCPP_CALL (495083, 7, game::entry<qc::ad_zerofill_number>);
 			// sprint(self, " ");
 			I (g::parm0) = I (g::self);
 			I (g::parm1) = qstr::space.id ();
-			QCPP_CALL (495086, 2, qct::sprint);
+			QCPP_CALL (495086, 2, game::entry<qc::sprint>);
 			// ad_zerofill_number(self, ad_asmonhp[ad_monloop], "0", " ", " ", "", "");
 			I (g::parm0) = I (l_ad_monloop);
 			I (OFS_RETURN) = I (l_ad_asmonhp + game::arrayIndex (F (OFS_PARM0), 50));
@@ -2667,11 +2668,11 @@ void ad_display_monsqty ()
 			I (g::parm4) = qstr::space.id ();
 			I (g::parm5) = 1; // "" (the string table's empty string)
 			I (g::parm6) = 1; // "" (the string table's empty string)
-			QCPP_CALL (495096, 7, qct::ad_zerofill_number);
+			QCPP_CALL (495096, 7, game::entry<qc::ad_zerofill_number>);
 			// sprint(self, " ");
 			I (g::parm0) = I (g::self);
 			I (g::parm1) = qstr::space.id ();
-			QCPP_CALL (495099, 2, qct::sprint);
+			QCPP_CALL (495099, 2, game::entry<qc::sprint>);
 			// ad_subtmonhp = ad_asmonhp[ad_monloop] * ad_asmonqty[ad_monloop];
 			I (g::parm0) = I (l_ad_monloop);
 			I (OFS_RETURN) = I (l_ad_asmonhp + game::arrayIndex (F (OFS_PARM0), 50));
@@ -2687,7 +2688,7 @@ void ad_display_monsqty ()
 			I (g::parm4) = qstr::space.id ();
 			I (g::parm5) = qstr::space.id ();
 			I (g::parm6) = qstr::space.id ();
-			QCPP_CALL (495113, 7, qct::ad_zerofill_number);
+			QCPP_CALL (495113, 7, game::entry<qc::ad_zerofill_number>);
 			// else {
 			// ad_zerofill_number(self, ad_asmonqty[ad_monloop], "0", " ", " ", "", "");
 		}
@@ -2702,11 +2703,11 @@ void ad_display_monsqty ()
 			I (g::parm4) = qstr::space.id ();
 			I (g::parm5) = 1; // "" (the string table's empty string)
 			I (g::parm6) = 1; // "" (the string table's empty string)
-			QCPP_CALL (495124, 7, qct::ad_zerofill_number);
+			QCPP_CALL (495124, 7, game::entry<qc::ad_zerofill_number>);
 			// sprint(self, " ");
 			I (g::parm0) = I (g::self);
 			I (g::parm1) = qstr::space.id ();
-			QCPP_CALL (495127, 2, qct::sprint);
+			QCPP_CALL (495127, 2, game::entry<qc::sprint>);
 			// ad_zerofill_number(self, 0, " ", " ", " ", "", "");
 			I (g::parm0) = I (g::self);
 			F (g::parm1) = 0.0f;
@@ -2715,11 +2716,11 @@ void ad_display_monsqty ()
 			I (g::parm4) = qstr::space.id ();
 			I (g::parm5) = 1; // "" (the string table's empty string)
 			I (g::parm6) = 1; // "" (the string table's empty string)
-			QCPP_CALL (495135, 7, qct::ad_zerofill_number);
+			QCPP_CALL (495135, 7, game::entry<qc::ad_zerofill_number>);
 			// sprint(self, " ");
 			I (g::parm0) = I (g::self);
 			I (g::parm1) = qstr::space.id ();
-			QCPP_CALL (495138, 2, qct::sprint);
+			QCPP_CALL (495138, 2, game::entry<qc::sprint>);
 			// ad_zerofill_number(self, 0, " ", " ", " ", " ", " ");
 			I (g::parm0) = I (g::self);
 			F (g::parm1) = 0.0f;
@@ -2728,22 +2729,22 @@ void ad_display_monsqty ()
 			I (g::parm4) = qstr::space.id ();
 			I (g::parm5) = qstr::space.id ();
 			I (g::parm6) = qstr::space.id ();
-			QCPP_CALL (495146, 7, qct::ad_zerofill_number);
+			QCPP_CALL (495146, 7, game::entry<qc::ad_zerofill_number>);
 			// sprint(self, " ");
 		}
 		I (g::parm0) = I (g::self);
 		I (g::parm1) = qstr::space.id ();
-		QCPP_CALL (495149, 2, qct::sprint);
+		QCPP_CALL (495149, 2, game::entry<qc::sprint>);
 		// sprint(self, ad_asmonent[ad_monloop].classname);
 		I (g::parm0) = I (l_ad_monloop);
 		I (OFS_RETURN) = I (l_ad_asmonent + game::arrayIndex (F (OFS_PARM0), 50));
 		I (g::parm1) = QCPP_LOAD (I (l_return), fld::classname);
 		I (g::parm0) = I (g::self);
-		QCPP_CALL (495154, 2, qct::sprint);
+		QCPP_CALL (495154, 2, game::entry<qc::sprint>);
 		// sprint(self, "\n");
 		I (g::parm0) = I (g::self);
 		I (g::parm1) = qstr::nl_16.id ();
-		QCPP_CALL (495157, 2, qct::sprint);
+		QCPP_CALL (495157, 2, game::entry<qc::sprint>);
 		// ad_monloop = ad_monloop + 1;
 		F (l_ad_monloop) = F (l_ad_monloop) + 1.0f;
 	}
@@ -2755,11 +2756,11 @@ void ad_display_monsqty ()
 		// sprint(self, " * Monster Array table is incomplete\n");
 		I (g::parm0) = I (g::self);
 		I (g::parm1) = PR_SetEngineString (" * Monster Array table is incomplete\n");
-		QCPP_CALL (495164, 2, qct::sprint);
+		QCPP_CALL (495164, 2, game::entry<qc::sprint>);
 	}
 	// ad_ammostats_monsummary(self);
 	I (g::parm0) = I (g::self);
-	QCPP_CALL (495166, 1, qct::ad_ammostats_monsummary);
+	QCPP_CALL (495166, 1, game::entry<qc::ad_ammostats_monsummary>);
 	// };
 	QCPP_RETURN (0, 495167);
 	return;
@@ -3123,114 +3124,3 @@ void ad_display_secretlocs (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_zerofill_number ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_zerofill_number (Ent (I (OFS_PARM0)),
-	                        F (OFS_PARM1),
-	                        Str (I (OFS_PARM2)),
-	                        Str (I (OFS_PARM3)),
-	                        Str (I (OFS_PARM4)),
-	                        Str (I (OFS_PARM5)),
-	                        Str (I (OFS_PARM6)));
-	QCPP_DONEG ();
-}
-void ad_display_ammostats ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_display_ammostats (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ammostats_phase1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ammostats_phase1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ammostats_phase2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ammostats_phase2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ammostats_monsummary ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ammostats_monsummary (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void ad_ammostats_artsummary ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ammostats_artsummary (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void ad_ammostats_phase3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ammostats_phase3 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ammostats_phase4 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ammostats_phase4 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ammostats_phase5 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ammostats_phase5 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_display_monsleft ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_display_monsleft (game::self ());
-	QCPP_DONEG ();
-}
-void ad_display_monsqty ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_display_monsqty ();
-	QCPP_DONEG ();
-}
-void ad_display_secrets ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_display_secrets (game::self ());
-	QCPP_DONEG ();
-}
-void ad_FinishSecretCamera ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_FinishSecretCamera (game::self ());
-	QCPP_DONEG ();
-}
-void ad_SaveSecretCamera ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_SaveSecretCamera (game::self ());
-	QCPP_DONEG ();
-}
-void ad_NextSecretCamera ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_NextSecretCamera (game::self ());
-	QCPP_DONEG ();
-}
-void ad_CheckSecretCamera ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_CheckSecretCamera (game::self ());
-	QCPP_DONEG ();
-}
-void ad_display_secretlocs ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_display_secretlocs (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

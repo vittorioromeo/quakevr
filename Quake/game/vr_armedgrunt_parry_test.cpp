@@ -749,59 +749,5 @@ void VR_AGPar_Test ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGPT2_Print ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPT2_Print (Str (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AGPT2_Check ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPT2_Check (Str (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AGPT2_Hold ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPT2_Hold (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AGPT2_Miss ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGPT2_Miss (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2), QV (OFS_PARM3));
-}
-void VR_AGPT2_Blow ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGPT2_Blow (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2), QV (OFS_PARM3), QV (OFS_PARM4));
-}
-void VR_AGPT2_At ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AGPT2_At (Ent (I (OFS_PARM0)), QV (OFS_PARM1));
-	QSETV (OFS_RETURN, r);
-}
-void VR_AGPT2_WeaponBlow ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGPT2_WeaponBlow (Ent (I (OFS_PARM0)));
-}
-void VR_AGPT2_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPT2_End ();
-	QCPP_DONEG ();
-}
-void VR_AGPar_Test ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPar_Test ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

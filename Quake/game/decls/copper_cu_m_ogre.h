@@ -22,20 +22,3 @@ void cu_monster_ogre_spawner ();
 void cu_monster_ogre ();
 void cu_monster_ogre_marksman ();
 } // namespace qc
-namespace qct
-{
-void cu_OgreGrenadeExplode ();
-void cu_OgreGrenadeTouch ();
-void cu_OgreAimGrenade ();
-void cu_OgreFireGrenade ();
-void cu_ogre_dropammo ();
-void cu_chainsaw ();
-void cu_OgreCheckAttack ();
-void cu_ogre_pain ();
-void cu_ogre_die ();
-void cu_ogre_melee ();
-void cu_monster_ogre_spawn ();
-void cu_monster_ogre_spawner ();
-void cu_monster_ogre ();
-void cu_monster_ogre_marksman ();
-} // namespace qct

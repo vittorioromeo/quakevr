@@ -356,38 +356,3 @@ float VR_DeathDoll_Make (Ent p)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_DeathDoll_Precache ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DeathDoll_Precache ();
-	QCPP_DONEG ();
-}
-void VR_DeathDoll_Avatar ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DeathDoll_Avatar (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void VR_DeathDoll_Has ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DeathDoll_Has (Ent (I (OFS_PARM0)));
-}
-void VR_DeathDoll_InUse ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DeathDoll_InUse (Ent (I (OFS_PARM0)));
-}
-void VR_DeathDoll_Anim ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DeathDoll_Anim (game::self ());
-	QCPP_DONEG ();
-}
-void VR_DeathDoll_Make ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DeathDoll_Make (Ent (I (OFS_PARM0)));
-}
-} // namespace qct

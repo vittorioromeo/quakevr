@@ -617,48 +617,5 @@ void VR_Clash_TestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Clash_TestLay ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Clash_TestLay (game::self (), F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_Clash_TestCase ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Clash_TestCase (game::self (), F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4));
-}
-void VR_Clash_TestAll ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Clash_TestAll (game::self ());
-	QCPP_DONEG ();
-}
-void VR_Clash_E2EPlace ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Clash_E2EPlace (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_Clash_E2EGap ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Clash_E2EGap (game::self ());
-}
-void VR_Clash_E2EFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Clash_E2EFrame (game::self ());
-	QCPP_DONEG ();
-}
-void VR_Clash_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Clash_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

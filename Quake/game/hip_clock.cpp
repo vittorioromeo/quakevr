@@ -115,26 +115,3 @@ void func_clock (Ent self)
 } // namespace qc
 
 // The function table's entries (OP_DONE's copy of globals 0-2 to OFS_RETURN, as every void function's thunk).
-namespace qct
-{
-void clock_setpos ()
-{
-	qc::clock_setpos (game::self ());
-	game::doneReturn ();
-}
-void clock_think ()
-{
-	qc::clock_think (game::self ());
-	game::doneReturn ();
-}
-void clock_firstthink ()
-{
-	qc::clock_firstthink (game::self ());
-	game::doneReturn ();
-}
-void func_clock ()
-{
-	qc::func_clock (game::self ());
-	game::doneReturn ();
-}
-} // namespace qct

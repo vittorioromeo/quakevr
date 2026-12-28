@@ -1,6 +1,7 @@
 // ad_mon_swampling.cpp -- the game code of QuakeC's ad/ad_mon_swampling.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon_swampling.h"
 #include "decls/ad.h"
@@ -385,7 +386,7 @@ void ad_swampling_melee ()
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESWAMPLING, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
-	QCPP_CALL (586003, 3, qct::VR_MeleeBlow);
+	QCPP_CALL (586003, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		return;
@@ -1240,78 +1241,3 @@ extern const game::FrameTable ad_mon_swampling_frames {frames_ad_mon_swampling, 
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_swampling_runpause ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_swampling_runpause ();
-	QCPP_DONEG ();
-}
-void ad_swampling_checkpause ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_swampling_checkpause (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_swampling_spitacid ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_swampling_spitacid (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_swampling_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_swampling_melee ();
-	QCPP_DONEG ();
-}
-void ad_swampling_JumpTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_swampling_JumpTouch ();
-	QCPP_DONEG ();
-}
-void ad_swampling_droptouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_swampling_droptouch (game::self ());
-	QCPP_DONEG ();
-}
-void ad_swampling_wakeup ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_swampling_wakeup (game::self ());
-	QCPP_DONEG ();
-}
-void ad_swampling_growangle ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_swampling_growangle (game::self ());
-	QCPP_DONEG ();
-}
-void ad_swampling_grow ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_swampling_grow (game::self ());
-	QCPP_DONEG ();
-}
-void ad_swampling_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_swampling_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_swampling_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_swampling_die ();
-	QCPP_DONEG ();
-}
-void ad_monster_swampling ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_swampling ();
-	QCPP_DONEG ();
-}
-} // namespace qct

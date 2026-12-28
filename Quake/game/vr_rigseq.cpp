@@ -180,30 +180,3 @@ void VR_RigSeq_Event (game::Str seq, game::Str ev, float frame)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_RigSeq_Play ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RigSeq_Play (Ent (I (OFS_PARM0)), game::Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_RigSeq_Stop ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RigSeq_Stop (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_RigStudio_Remove ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RigStudio_Remove (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_RigSeq_Event ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RigSeq_Event (game::Str (I (OFS_PARM0)), game::Str (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-} // namespace qct

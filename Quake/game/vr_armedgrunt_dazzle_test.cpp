@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
@@ -574,7 +575,7 @@ void VR_AGDZ_Frame ()
 				F (OFS_PARM0) = bi::sprintf (qstr::dazzle_timed_out_weapon_drawn_g, t0, F (OFS_RETURN), E (g_)->vr_ag_dazzle)
 				                    .bits ();
 				F (OFS_PARM1) = 0.0f;
-				QCPP_CALL (722797, 2, qct::VR_AGT_Check);
+				QCPP_CALL (722797, 2, game::entry<qc::VR_AGT_Check>);
 				// VR_AGDZ_Step(9);
 				qc::VR_AGDZ_Step (9.0f);
 			}
@@ -874,7 +875,7 @@ void VR_AGDZ_Frame ()
 				                             float (E (g_)->vr_ag_prop != G->world))
 				                    .bits ();
 				F (OFS_PARM1) = 0.0f;
-				QCPP_CALL (723105, 2, qct::VR_AGT_Check);
+				QCPP_CALL (723105, 2, game::entry<qc::VR_AGT_Check>);
 				// VR_AGDZ_Step(9);
 				qc::VR_AGDZ_Step (9.0f);
 			}
@@ -1015,7 +1016,7 @@ void VR_AGDZ_Frame ()
 				                             float (E (g_)->vr_ag_prop2 != G->world))
 				                    .bits ();
 				F (OFS_PARM1) = 0.0f;
-				QCPP_CALL (723237, 2, qct::VR_AGT_Check);
+				QCPP_CALL (723237, 2, game::entry<qc::VR_AGT_Check>);
 				// VR_AGDZ_Step(9);
 				qc::VR_AGDZ_Step (9.0f);
 			}
@@ -1146,67 +1147,5 @@ void VR_AGDZ_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGDZ_Dist ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGDZ_Dist ();
-}
-void VR_AGDZ_Forearm ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGDZ_Forearm (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_AGDZ_CheckForearm ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGDZ_CheckForearm (Ent (I (OFS_PARM0)), Str (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_AGDZ_Acc ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGDZ_Acc (Ent (I (OFS_PARM0)));
-}
-void VR_AGDZ_Hold ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGDZ_Hold (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_AGDZ_LampOn ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGDZ_LampOn ();
-}
-void VR_AGDZ_Ready ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGDZ_Ready (Ent (I (OFS_PARM0)));
-}
-void VR_AGDZ_HandUp ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGDZ_HandUp (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_AGDZ_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGDZ_Step (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AGDZ_KindWid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGDZ_KindWid (F (OFS_PARM0));
-}
-void VR_AGDZ_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGDZ_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

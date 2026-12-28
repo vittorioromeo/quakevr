@@ -1,6 +1,7 @@
 // ad_mon_lostsoul.cpp -- the game code of QuakeC's ad/ad_mon_lostsoul.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
@@ -743,7 +744,7 @@ void ad_lost_bite ()
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEELOSTSOUL, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
-	QCPP_CALL (575924, 3, qct::VR_MeleeBlow);
+	QCPP_CALL (575924, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		return;
@@ -1291,120 +1292,3 @@ extern const game::FrameTable ad_mon_lostsoul_frames {frames_ad_mon_lostsoul, (i
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_lost_update ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_update (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_lost_flymode ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_flymode (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_stepmode ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_stepmode (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_guard1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_guard1 ();
-	QCPP_DONEG ();
-}
-void ad_lost_charge_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_charge_touch ();
-	QCPP_DONEG ();
-}
-void ad_lost_charge1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_charge1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_charge2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_charge2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_bite ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_bite ();
-	QCPP_DONEG ();
-}
-void ad_lost_melee2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_melee2 ();
-	QCPP_DONEG ();
-}
-void ad_lost_melee1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_melee1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_growangle ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_growangle (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_grow ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_grow (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_inpain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_inpain (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lost_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_lost_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lost_die ();
-	QCPP_DONEG ();
-}
-void ad_monster_lostsoul ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_lostsoul ();
-	QCPP_DONEG ();
-}
-void ad_monster_skullwizminion ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_skullwizminion ();
-	QCPP_DONEG ();
-}
-void ad_setup_lostsoul ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_setup_lostsoul ();
-	QCPP_DONEG ();
-}
-void ad_minion_lostsoul ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_minion_lostsoul (QV (OFS_PARM0), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-} // namespace qct

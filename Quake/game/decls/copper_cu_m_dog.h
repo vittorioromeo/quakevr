@@ -19,18 +19,3 @@ void cu_monster_dog_spawn ();
 void cu_monster_dog_spawner ();
 void cu_monster_dog ();
 } // namespace qc
-namespace qct
-{
-void cu_dog_bite ();
-void cu_Dog_JumpTouchGround ();
-void cu_Dog_JumpTouch ();
-void cu_dog_airthink ();
-void cu_dog_pain ();
-void cu_dog_die ();
-void cu_CheckDogMelee ();
-void cu_CheckDogJump ();
-void cu_DogCheckAttack ();
-void cu_monster_dog_spawn ();
-void cu_monster_dog_spawner ();
-void cu_monster_dog ();
-} // namespace qct

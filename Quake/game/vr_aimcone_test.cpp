@@ -367,26 +367,5 @@ void VR_AimConeTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AimConeTest_Place ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AimConeTest_Place (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_AimConeTest_Start ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AimConeTest_Start (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AimConeTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AimConeTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

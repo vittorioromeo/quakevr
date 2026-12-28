@@ -81,18 +81,3 @@ void poopy (Str lol)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void splashy ()
-{
-	float* const qg = qcvm->globals;
-	qc::splashy (game::self ());
-	QCPP_DONEG ();
-}
-void poopy ()
-{
-	float* const qg = qcvm->globals;
-	qc::poopy (Str (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-} // namespace qct

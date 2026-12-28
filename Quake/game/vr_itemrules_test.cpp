@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
@@ -488,7 +489,7 @@ void VR_AmmoRollTest_Run ()
 	// VR_Test_BeginFlags("ammoroll", VR_TEST_LOUD);
 	I (g::parm0) = PR_SetEngineString ("ammoroll");
 	I (g::parm1) = I (g::VR_TEST_LOUD_);
-	QCPP_CALL (335798, 2, qct::VR_Test_BeginFlags);
+	QCPP_CALL (335798, 2, game::entry<qc::VR_Test_BeginFlags>);
 	// entity p = self;
 	I (l_p) = I (g::self);
 	// entity probe = spawn();
@@ -520,7 +521,7 @@ void VR_AmmoRollTest_Run ()
 		QCPP_STOREP (I (l_locked_8294), I (l_return));
 		// if(IsAmmoBox(probe) != (i < 7))
 		I (g::parm0) = I (l_probe);
-		QCPP_CALL (335819, 1, qct::IsAmmoBox);
+		QCPP_CALL (335819, 1, game::entry<qc::IsAmmoBox>);
 		F (l_locked_8294) = F (l_i) < 7.0f;
 		F (l_locked_8294) = F (l_return) != F (l_locked_8294);
 		if (I (l_locked_8294))
@@ -532,13 +533,13 @@ void VR_AmmoRollTest_Run ()
 			I (OFS_RETURN) = I (l_names + game::arrayIndex (F (OFS_PARM0), 8));
 			I (g::parm0) = I (l_probe);
 			I (l_locked_8294) = I (g::return_);
-			QCPP_CALL (335828, 1, qct::IsAmmoBox);
+			QCPP_CALL (335828, 1, game::entry<qc::IsAmmoBox>);
 			I (g::parm0) = PR_SetEngineString ("ammoroll: IsAmmoBox(%s) is %g\n");
 			I (g::parm1) = I (l_locked_8294);
 			I (g::parm2) = I (l_return);
 			QCPP_BUILTIN (335832, 3, 65); // sprintf
 			I (g::parm0) = I (l_return);
-			QCPP_CALL (335834, 1, qct::VR_Test_Print);
+			QCPP_CALL (335834, 1, game::entry<qc::VR_Test_Print>);
 		}
 		// }
 		F (l_i) = F (l_i) + 1.0f;
@@ -550,11 +551,11 @@ void VR_AmmoRollTest_Run ()
 	I (g::parm0) = I (l_ok);
 	I (g::parm1) = PR_SetEngineString (
 	    "the seven ammo boxes (Rogue's lava nails, multi-rockets and plasma too) are ammo boxes, health isn't");
-	QCPP_CALL (335841, 2, qct::VR_Test_Check);
+	QCPP_CALL (335841, 2, game::entry<qc::VR_Test_Check>);
 	// VR_Test_Check(vr_ammobox_rolled_map, "the map's roll ran (the first PutClientInServer)");
 	I (g::parm0) = I (g::vr_ammobox_rolled_map);
 	I (g::parm1) = PR_SetEngineString ("the map's roll ran (the first PutClientInServer)");
-	QCPP_CALL (335844, 2, qct::VR_Test_Check);
+	QCPP_CALL (335844, 2, game::entry<qc::VR_Test_Check>);
 	// VR_Test_Check(vr_ammobox_roller == p, sprintf("the last roll was against the player (%s)", vr_ammobox_roller.classname));
 	F (l_locked_8294) = I (g::vr_ammobox_roller) == I (l_p);
 	I (g::parm1) = QCPP_LOAD (I (g::vr_ammobox_roller), fld::classname);
@@ -562,7 +563,7 @@ void VR_AmmoRollTest_Run ()
 	QCPP_BUILTIN (335848, 2, 65); // sprintf
 	I (g::parm0) = I (l_locked_8294);
 	I (g::parm1) = I (l_return);
-	QCPP_CALL (335851, 2, qct::VR_Test_Check);
+	QCPP_CALL (335851, 2, game::entry<qc::VR_Test_Check>);
 	// float boxes = 0, once = 0;
 	F (l_boxes) = 0.0f;
 	F (l_once) = 0.0f;
@@ -576,7 +577,7 @@ void VR_AmmoRollTest_Run ()
 			break;
 		// if(IsAmmoBox(e))
 		I (g::parm0) = I (l_e);
-		QCPP_CALL (335859, 1, qct::IsAmmoBox);
+		QCPP_CALL (335859, 1, game::entry<qc::IsAmmoBox>);
 		F (l_locked_8294) = F (l_return) != 0.0f;
 		if (I (l_locked_8294))
 		{
@@ -598,7 +599,7 @@ void VR_AmmoRollTest_Run ()
 				I (g::parm0) = PR_SetEngineString ("ammoroll: %s at %v rolled %g times\n");
 				QCPP_BUILTIN (335872, 4, 65); // sprintf
 				I (g::parm0) = I (l_return);
-				QCPP_CALL (335874, 1, qct::VR_Test_Print);
+				QCPP_CALL (335874, 1, game::entry<qc::VR_Test_Print>);
 				// }
 			}
 		}
@@ -616,7 +617,7 @@ void VR_AmmoRollTest_Run ()
 	QCPP_BUILTIN (335885, 3, 65); // sprintf
 	I (g::parm0) = I (l_locked_8294);
 	I (g::parm1) = I (l_return);
-	QCPP_CALL (335888, 2, qct::VR_Test_Check);
+	QCPP_CALL (335888, 2, game::entry<qc::VR_Test_Check>);
 	// vr_ammobox_roller = world;
 	I (g::vr_ammobox_roller) = I (g::world);
 	// makevectors(p.v_angle_y * '0 1 0');
@@ -641,9 +642,9 @@ void VR_AmmoRollTest_Run ()
 	// self = box;
 	I (g::self) = I (l_box);
 	// item_shells();
-	QCPP_CALL (335905, 0, qct::item_shells);
+	QCPP_CALL (335905, 0, game::entrySelf<qc::item_shells>);
 	// VRPlaceItemNow();
-	QCPP_CALL (335906, 0, qct::VRPlaceItemNow);
+	QCPP_CALL (335906, 0, game::entry<qc::VRPlaceItemNow>);
 	// self = oldself;
 	I (g::self) = I (l_oldself);
 	// VR_Test_Check(box.vr_ammobox_rolls == 1 && vr_ammobox_roller == p,
@@ -658,10 +659,10 @@ void VR_AmmoRollTest_Run ()
 	QCPP_BUILTIN (335915, 3, 65); // sprintf
 	I (g::parm0) = I (l_locked_8294);
 	I (g::parm1) = I (l_return);
-	QCPP_CALL (335918, 2, qct::VR_Test_Check);
+	QCPP_CALL (335918, 2, game::entry<qc::VR_Test_Check>);
 	// SpawnAllAmmoBoxWeapons(p); // (a coop respawn's PutClientInServer)
 	I (g::parm0) = I (l_p);
-	QCPP_CALL (335920, 1, qct::SpawnAllAmmoBoxWeapons);
+	QCPP_CALL (335920, 1, game::entry<qc::SpawnAllAmmoBoxWeapons>);
 	// float again = 0;
 	F (l_again) = 0.0f;
 	// for(entity e2 = nextent(world); e2; e2 = nextent(e2))
@@ -674,7 +675,7 @@ void VR_AmmoRollTest_Run ()
 			break;
 		// if(IsAmmoBox(e2) && e2.vr_ammobox_rolls != 1) { again = again + 1; }
 		I (g::parm0) = I (l_e2);
-		QCPP_CALL (335927, 1, qct::IsAmmoBox);
+		QCPP_CALL (335927, 1, game::entry<qc::IsAmmoBox>);
 		I (l_locked_8294) = I (g::return_);
 		F (86159) = F (l_locked_8294) != 0.0f;
 		if (I (86159))
@@ -699,12 +700,12 @@ void VR_AmmoRollTest_Run ()
 	QCPP_BUILTIN (335943, 2, 65); // sprintf
 	I (g::parm0) = I (l_locked_8294);
 	I (g::parm1) = I (l_return);
-	QCPP_CALL (335946, 2, qct::VR_Test_Check);
+	QCPP_CALL (335946, 2, game::entry<qc::VR_Test_Check>);
 	// remove(box);
 	I (g::parm0) = I (l_box);
 	QCPP_BUILTIN (335948, 1, 14); // remove
 	// VR_Test_Verdict();
-	QCPP_CALL (335949, 0, qct::VR_Test_Verdict);
+	QCPP_CALL (335949, 0, game::entry<qc::VR_Test_Verdict>);
 	// };
 	QCPP_RETURN (0, 335950);
 	return;
@@ -1096,90 +1097,5 @@ void VR_CrucialLiftTest_Run ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_ITT_Use ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ITT_Use ();
-	QCPP_DONEG ();
-}
-void VR_ITT_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ITT_Spawn (Str (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2)).ofs ();
-}
-void VR_ITT_Touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ITT_Touch (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_ITT_Set ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ITT_Set (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_ITT_Case ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ITT_Case (Ent (I (OFS_PARM0)), Str (I (OFS_PARM1)), Str (I (OFS_PARM2)), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_ItemTargetsTest_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ItemTargetsTest_Run ();
-	QCPP_DONEG ();
-}
-void VR_AmmoRollTest_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AmmoRollTest_Run ();
-	QCPP_DONEG ();
-}
-void VR_CtfParmsTest_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_CtfParmsTest_Run ();
-	QCPP_DONEG ();
-}
-void VR_RDT_Clip ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_RDT_Clip ();
-}
-void VR_ReadyTest_Start ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ReadyTest_Start (game::self ());
-	QCPP_DONEG ();
-}
-void VR_ReadyTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ReadyTest_Frame ();
-	QCPP_DONEG ();
-}
-void VR_MjolnirModelTest_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MjolnirModelTest_Run ();
-	QCPP_DONEG ();
-}
-void VR_CLTest_Wait ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_CLTest_Wait (game::self ());
-	QCPP_DONEG ();
-}
-void VR_CrucialLiftTest_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_CrucialLiftTest_Run ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

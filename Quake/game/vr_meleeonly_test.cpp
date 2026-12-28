@@ -548,34 +548,5 @@ void VR_MeleeOnlyTest_Run ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_MOT_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_MOT_Name (F (OFS_PARM0)).id ();
-}
-void VR_MOT_Make ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_MOT_Make (Ent (I (OFS_PARM0)), F (OFS_PARM1)).ofs ();
-}
-void VR_MOT_Offer ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_MOT_Offer (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_MOT_Eligible ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_MOT_Eligible (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_MeleeOnlyTest_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MeleeOnlyTest_Run ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

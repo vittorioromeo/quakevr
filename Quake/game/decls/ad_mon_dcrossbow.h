@@ -17,16 +17,3 @@ void ad_dcrossbow_die ();
 void ad_dcrossbow_crossbow_sound (game::Ent);
 void ad_monster_dcrossbow ();
 } // namespace qc
-namespace qct
-{
-void VR_ADKnightBoltSpeed ();
-void ad_dcrossbow_shot ();
-void ad_dcrossbow_checkattack ();
-void ad_dcrossbow_checkslide ();
-void ad_dcrossbow_melee ();
-void ad_dcrossbow_checkmelee ();
-void ad_dcrossbow_pain ();
-void ad_dcrossbow_die ();
-void ad_dcrossbow_crossbow_sound ();
-void ad_monster_dcrossbow ();
-} // namespace qct

@@ -371,8 +371,9 @@ the switch's commits). Rules while the code still has the converted shape:
     `qcpp_fields` (`{"name", <offset>, ev_float}`: the offset is the member's, `offsetof (qfields, name) / 4`). Map
     keys of that name are then parsed into it, and saves keep it.
   - a function the engine or a save names (a spawn function, a think): a line at the end of game_table.cpp's
-    `qcpp_functions` (`{"name", &qc::name}`; its number is its index there); a function only C++ calls needs none.
-  - a function's declaration (`qc::name`, typed) and its table thunk's (`qct::name`) go in its file's decls header:
+    `qcpp_functions` (`{"name", &game::entry<qc::name>}`, or `entrySelf` when its first parameter is self
+    (game_entry.h); its number is its index there); a function only C++ calls needs none.
+  - a function's declaration (`qc::name`, typed) goes in its file's decls header:
     the first `decls/<group>.h` the file includes (Quake/game/decls/, one header a group of files by name prefix,
     includes-4); a file calling it includes that header. A new file includes `game_rt.h`, its group's decls header
     (or a new one for a new group: Misc/quakevr/game_unity.py accepts any `decls/*.h`), the decls headers of what it

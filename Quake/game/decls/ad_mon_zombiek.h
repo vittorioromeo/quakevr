@@ -16,15 +16,3 @@ void ad_zombiek_sound (game::Ent, float);
 void ad_zombiek_die ();
 void ad_monster_zombiek ();
 } // namespace qc
-namespace qct
-{
-void ad_zombiek_melee ();
-void ad_zombiek_JumpTouch ();
-void ad_zombiek_pain ();
-void ad_zombiek_wakeup ();
-void ad_zombiek_onground ();
-void ad_zombiek_knockdown ();
-void ad_zombiek_sound ();
-void ad_zombiek_die ();
-void ad_monster_zombiek ();
-} // namespace qct

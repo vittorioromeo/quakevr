@@ -126,12 +126,3 @@ void tarbaby_start ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void tarbaby_start ()
-{
-	float* const qg = qcvm->globals;
-	qc::tarbaby_start ();
-	QCPP_DONEG ();
-}
-} // namespace qct

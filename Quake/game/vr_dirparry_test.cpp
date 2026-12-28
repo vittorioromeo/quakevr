@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/orig_mon_demon.h"
@@ -752,7 +753,7 @@ void VR_DRPT_TimingCurve ()
 	F (OFS_PARM0) = 0.0f;
 	F (OFS_PARM1) = gr + (lf * 0.5f);
 	t2 = F (OFS_RETURN);
-	QCPP_CALL (725419, 2, qct::VR_DRP_TimingShare);
+	QCPP_CALL (725419, 2, game::entry<qc::VR_DRP_TimingShare>);
 	qc::VR_AGT_Check (Str (QI (bi::sprintf (qstr::dirparry_the_timing_s_share_his, t0, t2, t1, F (OFS_RETURN), least).bits ())),
 	                  ok);
 	// };
@@ -1578,7 +1579,7 @@ void VR_DRPT_BFrame ()
 					F (OFS_PARM0) = bi::sprintf (qstr::dirparry_s_timed_out_weapon_g, t0, E (p)->weapon, G->vr_drpt_wid, F (OFS_RETURN))
 					                    .bits ();
 					F (OFS_PARM1) = 0.0f;
-					QCPP_CALL (726178, 2, qct::VR_AGT_Check);
+					QCPP_CALL (726178, 2, game::entry<qc::VR_AGT_Check>);
 					// vr_agt_step = 4;
 					G->vr_agt_step = 4.0f;
 				}
@@ -1838,7 +1839,7 @@ void VR_DRPT_BFrame ()
 				I (OFS_RETURN) = qc::VR_DRPT_BName (c).id ();
 				F (OFS_PARM0) = bi::sprintf (qstr::dirparry_s_timed_out_no_monster, F (OFS_RETURN)).bits ();
 				F (OFS_PARM1) = 0.0f;
-				QCPP_CALL (726416, 2, qct::VR_AGT_Check);
+				QCPP_CALL (726416, 2, game::entry<qc::VR_AGT_Check>);
 				// vr_agt_step = 4;
 				G->vr_agt_step = 4.0f;
 			}
@@ -2328,7 +2329,7 @@ void VR_DRPT_Frame ()
 			// VR_AGT_Check(sprintf("dirparry: run on %s: needs map vrtesthall first", mapname), FALSE);
 			F (OFS_PARM0) = bi::sprintf (qstr::dirparry_run_on_s_needs_map, G->mapname).bits ();
 			F (OFS_PARM1) = 0.0f;
-			QCPP_CALL (726853, 2, qct::VR_AGT_Check);
+			QCPP_CALL (726853, 2, game::entry<qc::VR_AGT_Check>);
 			// cvar_set("vr_agrunt_test", "0"); // (its verdict; nothing set yet to put back)
 			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 			// return;
@@ -2522,7 +2523,7 @@ void VR_DRPT_Frame ()
 					                             F (OFS_RETURN))
 					                    .bits ();
 					F (OFS_PARM1) = 0.0f;
-					QCPP_CALL (727050, 2, qct::VR_AGT_Check);
+					QCPP_CALL (727050, 2, game::entry<qc::VR_AGT_Check>);
 					// vr_agt_step = 4;
 					G->vr_agt_step = 4.0f;
 				}
@@ -2665,7 +2666,7 @@ void VR_DRPT_Frame ()
 				                             float (E (g_)->vr_ag_prop != G->world))
 				                    .bits ();
 				F (OFS_PARM1) = 0.0f;
-				QCPP_CALL (727183, 2, qct::VR_AGT_Check);
+				QCPP_CALL (727183, 2, game::entry<qc::VR_AGT_Check>);
 				// vr_agt_step = 4;
 				G->vr_agt_step = 4.0f;
 			}
@@ -2906,118 +2907,5 @@ void VR_DRPT_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_DRPT_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_DRPT_Name (F (OFS_PARM0)).id ();
-}
-void VR_DRPT_Knight ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_DRPT_Knight (F (OFS_PARM0)).ofs ();
-}
-void VR_DRPT_Geo ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DRPT_Geo (F (OFS_PARM0));
-}
-void VR_DRPT_LineWid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DRPT_LineWid (F (OFS_PARM0));
-}
-void VR_DRPT_Kind ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DRPT_Kind (F (OFS_PARM0));
-}
-void VR_DRPT_Wants ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DRPT_Wants (F (OFS_PARM0));
-}
-void VR_DRPT_Local ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_DRPT_Local (QV (OFS_PARM0), QV (OFS_PARM1));
-	QSETV (OFS_RETURN, r);
-}
-void VR_DRPT_World ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_DRPT_World (QV (OFS_PARM0), QV (OFS_PARM1));
-	QSETV (OFS_RETURN, r);
-}
-void VR_DRPT_Solve ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_DRPT_Solve (QV (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_DRPT_Apply ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DRPT_Apply (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_DRPT_TimingCurve ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DRPT_TimingCurve ();
-	QCPP_DONEG ();
-}
-void VR_DRPT_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DRPT_End ();
-	QCPP_DONEG ();
-}
-void VR_DRPT_Judge ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DRPT_Judge (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_DRPT_BKind ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DRPT_BKind (F (OFS_PARM0));
-}
-void VR_DRPT_BRole ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DRPT_BRole (F (OFS_PARM0));
-}
-void VR_DRPT_BMark ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DRPT_BMark (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_DRPT_BName ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_DRPT_BName (F (OFS_PARM0)).id ();
-}
-void VR_DRPT_BStart ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DRPT_BStart (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_DRPT_BFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DRPT_BFrame ();
-	QCPP_DONEG ();
-}
-void VR_DRPT_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DRPT_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -433,37 +433,5 @@ void VR_AGL_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGL_PhaseName ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGL_PhaseName (F (OFS_PARM0)).id ();
-}
-void VR_AGL_Way ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AGL_Way (F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_AGL_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGL_Step (game::self ());
-	QCPP_DONEG ();
-}
-void VR_AGL_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGL_Spawn ();
-	QCPP_DONEG ();
-}
-void VR_AGL_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGL_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

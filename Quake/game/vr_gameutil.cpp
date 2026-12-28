@@ -111,26 +111,3 @@ float VR_GameUtil_EnableHoneyExtensions ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_GameUtil_InTutorialMap ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_GameUtil_InTutorialMap ();
-}
-void VR_GameUtil_InStartMap ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_GameUtil_InStartMap ();
-}
-void VR_GameUtil_InHoneyMap ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_GameUtil_InHoneyMap ();
-}
-void VR_GameUtil_EnableHoneyExtensions ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_GameUtil_EnableHoneyExtensions ();
-}
-} // namespace qct

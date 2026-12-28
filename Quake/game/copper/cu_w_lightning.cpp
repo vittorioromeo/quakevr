@@ -366,24 +366,3 @@ void cu_W_FireLightning ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void cu_W_ChainLightning ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_W_ChainLightning (game::self (), QV (OFS_PARM0), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void cu_LightningBeam ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_LightningBeam (game::self (), QV (OFS_PARM0), QV (OFS_PARM1), Ent (I (OFS_PARM2)), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void cu_W_FireLightning ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_W_FireLightning ();
-	QCPP_DONEG ();
-}
-} // namespace qct

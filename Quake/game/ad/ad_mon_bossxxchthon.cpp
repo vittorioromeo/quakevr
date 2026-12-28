@@ -1,6 +1,7 @@
 // ad_mon_bossxxchthon.cpp -- the game code of QuakeC's ad/ad_mon_bossxxchthon.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
@@ -754,7 +755,7 @@ static void ad_xxchthon_rise2_act (Ent self)
 	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = qk::ATTN_NORM;
-	QCPP_CALL (602645, 5, qct::sound);
+	QCPP_CALL (602645, 5, game::entry<qc::sound>);
 }
 
 // ad/ad_mon_bossxxchthon.qc:434
@@ -1110,118 +1111,3 @@ extern const game::FrameTable ad_mon_bossxxchthon_frames {frames_ad_mon_bossxxch
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_xxchthon_FindTarget ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_xxchthon_FindTarget (game::self ());
-}
-void ad_xxchthon_WaveSetupHP ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_WaveSetupHP (game::self ());
-	QCPP_DONEG ();
-}
-void ad_xxchthon_WaveCheck ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_xxchthon_WaveCheck ();
-}
-void ad_xxchthon_WaveTrigger ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_WaveTrigger ();
-	QCPP_DONEG ();
-}
-void ad_xxchthon_idleframe ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_idleframe ();
-	QCPP_DONEG ();
-}
-void ad_xxchthon_idle ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_idle ();
-	QCPP_DONEG ();
-}
-void ad_xxchthon_missile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_missile (game::self (), QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_xxchthon_attackframe ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_attackframe ();
-	QCPP_DONEG ();
-}
-void ad_xxchthon_attack ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_attack ();
-	QCPP_DONEG ();
-}
-void ad_xxchthon_shakeattack ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_shakeattack (game::self ());
-	QCPP_DONEG ();
-}
-void ad_xxchthon_shakeframe ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_shakeframe (game::self ());
-	QCPP_DONEG ();
-}
-void ad_xxchthon_shake ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_shake (game::self ());
-	QCPP_DONEG ();
-}
-void ad_xxchthon_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_pain (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_xxchthon_lavasplash ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_lavasplash (game::self ());
-	QCPP_DONEG ();
-}
-void ad_xxchthon_explode ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_explode (game::self ());
-	QCPP_DONEG ();
-}
-void ad_xxchthon_explosion ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_explosion (game::self ());
-	QCPP_DONEG ();
-}
-void ad_xxchthon_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_die (game::self ());
-	QCPP_DONEG ();
-}
-void ad_xxchthon_awake ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_xxchthon_awake (game::self ());
-	QCPP_DONEG ();
-}
-void ad_monster_chthon ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_chthon (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

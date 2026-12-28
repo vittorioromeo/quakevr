@@ -146,36 +146,3 @@ void vr_pole_solid (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Rope_Setup ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Rope_Setup (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void vr_rope ()
-{
-	float* const qg = qcvm->globals;
-	qc::vr_rope (game::self ());
-	QCPP_DONEG ();
-}
-void vr_chain ()
-{
-	float* const qg = qcvm->globals;
-	qc::vr_chain (game::self ());
-	QCPP_DONEG ();
-}
-void vr_pole ()
-{
-	float* const qg = qcvm->globals;
-	qc::vr_pole (game::self ());
-	QCPP_DONEG ();
-}
-void vr_pole_solid ()
-{
-	float* const qg = qcvm->globals;
-	qc::vr_pole_solid (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

@@ -333,29 +333,3 @@ void ad_check_tethertimer (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_display_tethersystem ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_display_tethersystem (game::self (), Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void ad_setup_tethersystem ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_setup_tethersystem (game::self ());
-	QCPP_DONEG ();
-}
-void ad_check_tethersystem ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_check_tethersystem (game::self ());
-}
-void ad_check_tethertimer ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_check_tethertimer (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

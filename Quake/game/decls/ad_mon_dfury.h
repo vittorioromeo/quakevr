@@ -20,19 +20,3 @@ void ad_dfury_sword_sound (game::Ent);
 void ad_dfury_grunt_sound (game::Ent, float);
 void ad_monster_dfury ();
 } // namespace qc
-namespace qct
-{
-void ad_dfury_JumpTouch ();
-void ad_dfury_melee ();
-void ad_dfury_magica_shot ();
-void ad_dfury_magicb_shot ();
-void ad_dfury_attachment_finish ();
-void ad_dfury_attachment_setup ();
-void ad_dfury_attachment_update ();
-void ad_dfury_magic ();
-void ad_dfury_pain ();
-void ad_dfury_die ();
-void ad_dfury_sword_sound ();
-void ad_dfury_grunt_sound ();
-void ad_monster_dfury ();
-} // namespace qct

@@ -124,12 +124,3 @@ void zombie_start2 ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void zombie_start2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::zombie_start2 ();
-	QCPP_DONEG ();
-}
-} // namespace qct

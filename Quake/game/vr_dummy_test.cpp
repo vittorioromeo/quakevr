@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
@@ -136,11 +137,11 @@ void VR_Dummy_Test (float xTest)
 		I (OFS_PARM0) = d;
 		F (OFS_PARM1) = E (d)->maxs.z * 0.300000012f;
 		t0 = F (OFS_RETURN);
-		QCPP_CALL (342589, 2, qct::VR_Dummy_TestZone);
+		QCPP_CALL (342589, 2, game::entrySelf<qc::VR_Dummy_TestZone>);
 		I (OFS_PARM0) = d;
 		F (OFS_PARM1) = E (d)->mins.z * 0.5f;
 		t1 = F (OFS_RETURN);
-		QCPP_CALL (342595, 2, qct::VR_Dummy_TestZone);
+		QCPP_CALL (342595, 2, game::entrySelf<qc::VR_Dummy_TestZone>);
 		bi::bprint (bi::sprintf (qstr::dummytest_zones_head_g_body_g, t0, t1, F (OFS_RETURN)));
 		// return;
 		QCPP_LEAVE ();
@@ -255,25 +256,5 @@ void VR_Dummy_TestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Dummy_TestZone ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Dummy_TestZone (game::self (), game::Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_Dummy_Test ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Dummy_Test (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_Dummy_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Dummy_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

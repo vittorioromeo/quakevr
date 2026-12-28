@@ -27,25 +27,3 @@ void ad_mino_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_mino_die ();
 void ad_monster_minotaur ();
 } // namespace qc
-namespace qct
-{
-void ad_mino_run ();
-void ad_mino_claw ();
-void ad_mino_melee ();
-void ad_mino_JumpTouch ();
-void ad_minotaur_skin_type ();
-void ad_minotaur_create_attachment ();
-void ad_minotaur_finish_attachment ();
-void ad_minotaur_remove_attachment ();
-void ad_minotaur_handball ();
-void ad_minotaur_hands ();
-void ad_minotaur_fire ();
-void ad_mino_sumeffect ();
-void ad_mino_sumball ();
-void ad_mino_magic ();
-void ad_mino_chargecheck ();
-void ad_mino_charge ();
-void ad_mino_pain ();
-void ad_mino_die ();
-void ad_monster_minotaur ();
-} // namespace qct

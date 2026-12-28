@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
@@ -166,7 +167,7 @@ void VR_DHV_Frame ()
 				// VR_AGT_Check(sprintf("disarmhullview %s: timed out (its weapon never drawn and still)", wn), FALSE);
 				F (OFS_PARM0) = bi::sprintf (qstr::disarmhullview_s_timed_out_its_weapon, wn).bits ();
 				F (OFS_PARM1) = 0.0f;
-				QCPP_CALL (742848, 2, qct::VR_AGT_Check);
+				QCPP_CALL (742848, 2, game::entry<qc::VR_AGT_Check>);
 				// vr_agt_step = 4;
 				G->vr_agt_step = 4.0f;
 			}
@@ -240,14 +241,5 @@ void VR_DHV_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_DHV_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DHV_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

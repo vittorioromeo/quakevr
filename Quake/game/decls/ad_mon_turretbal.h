@@ -23,21 +23,3 @@ void ad_turretb_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_turretb_die ();
 void ad_monster_turretbal ();
 } // namespace qc
-namespace qct
-{
-void ad_turretb_resetorigin ();
-void ad_turretb_rotate ();
-void ad_turretb_attvector ();
-void ad_turretb_axischeck ();
-void ad_turretb_ai_return ();
-void ad_turretb_ai_face ();
-void ad_turretb_stand ();
-void ad_turretb_run ();
-void ad_turretb_laser ();
-void ad_turretb_fireframe ();
-void ad_turretb_fire ();
-void ad_turretb_spawnvec ();
-void ad_turretb_pain ();
-void ad_turretb_die ();
-void ad_monster_turretbal ();
-} // namespace qct

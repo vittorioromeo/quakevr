@@ -666,41 +666,5 @@ void VR_STT3_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_STT3_Room ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_STT3_Room (QV (OFS_PARM0));
-}
-void VR_STT3_Gate ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_STT3_Gate (QV (OFS_PARM0));
-}
-void VR_STT3_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT3_End ();
-	QCPP_DONEG ();
-}
-void VR_STT3_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT3_Next (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_STT3_Walk ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_STT3_Walk (Ent (I (OFS_PARM0)), game::Str (I (OFS_PARM1)), F (OFS_PARM2));
-}
-void VR_STT3_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT3_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

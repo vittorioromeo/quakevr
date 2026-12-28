@@ -15,14 +15,3 @@ float CheckDogJump (game::Ent);
 float DogCheckAttack (game::Ent);
 void monster_dog (game::Ent);
 } // namespace qc
-namespace qct
-{
-void dog_bite ();
-void Dog_JumpTouch ();
-void dog_pain ();
-void dog_die ();
-void CheckDogMelee ();
-void CheckDogJump ();
-void DogCheckAttack ();
-void monster_dog ();
-} // namespace qct

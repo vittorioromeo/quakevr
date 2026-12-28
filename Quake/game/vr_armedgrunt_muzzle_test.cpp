@@ -690,30 +690,5 @@ void VR_AGMZ_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGMZ_Case ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGMZ_Case (F (OFS_PARM0));
-}
-void VR_AGMZ_Fire ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AGMZ_Fire (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QSETV (OFS_RETURN, r);
-}
-void VR_AGMZ_Barrel ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGMZ_Barrel (Ent (I (OFS_PARM0)), QV (OFS_PARM1));
-}
-void VR_AGMZ_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGMZ_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

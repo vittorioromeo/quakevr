@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/base.h"
@@ -437,7 +438,7 @@ void VR_AG2_Frame ()
 				// VR_AGT_Check(sprintf("two %g: held still: kept: %s:", ph, vr_ag_tug_why), FALSE);
 				F (OFS_PARM0) = bi::sprintf (qstr::two_g_held_still_kept_s, ph, G->vr_ag_tug_why).bits ();
 				F (OFS_PARM1) = 0.0f;
-				QCPP_CALL (717169, 2, qct::VR_AGT_Check);
+				QCPP_CALL (717169, 2, game::entry<qc::VR_AGT_Check>);
 				// vr_agt_step = 9;
 				G->vr_agt_step = 9.0f;
 				// vr_agt_until = time;
@@ -906,37 +907,5 @@ void VR_AG2_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AG2_Print ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AG2_Print (Str (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AG2_Pull ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AG2_Pull (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AG2_Fresh ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AG2_Fresh ();
-	QCPP_DONEG ();
-}
-void VR_AG2_OffStrike ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AG2_OffStrike (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-}
-void VR_AG2_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AG2_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

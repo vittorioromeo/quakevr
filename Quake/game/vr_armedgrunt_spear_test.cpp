@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_ad.h"
@@ -248,7 +249,7 @@ float VR_AGSP_KeyCase (Ent g_, Ent w)
 		}
 		F (OFS_PARM0) = bi::sprintf (qstr::agspear_timed_out_on_the_pole, G->vr_agt_step, ternary).bits ();
 		F (OFS_PARM1) = 0.0f;
-		QCPP_CALL (714343, 2, qct::VR_AGT_Check);
+		QCPP_CALL (714343, 2, game::entry<qc::VR_AGT_Check>);
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	}
@@ -411,7 +412,7 @@ void VR_AGSP_Frame ()
 			                             E (g_)->vr_ag_act)
 			                    .bits ();
 			F (OFS_PARM1) = 0.0f;
-			QCPP_CALL (714506, 2, qct::VR_AGT_Check);
+			QCPP_CALL (714506, 2, game::entry<qc::VR_AGT_Check>);
 			// cvar_set("vr_agrunt_test", "0");
 			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 		}
@@ -485,25 +486,5 @@ void VR_AGSP_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGSP_Local ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AGSP_Local (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QSETV (OFS_RETURN, r);
-}
-void VR_AGSP_KeyCase ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGSP_KeyCase (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void VR_AGSP_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGSP_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

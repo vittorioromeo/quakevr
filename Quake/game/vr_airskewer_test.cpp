@@ -389,25 +389,5 @@ void VR_AS_Frame (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AS_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AS_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AS_Gib ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AS_Gib (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2)).ofs ();
-}
-void VR_AS_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AS_Frame (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

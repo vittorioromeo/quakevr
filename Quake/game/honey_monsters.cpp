@@ -168,30 +168,3 @@ void monster_check_remove_corpse ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void teleport_glitter ()
-{
-	float* const qg = qcvm->globals;
-	qc::teleport_glitter (game::self ());
-	QCPP_DONEG ();
-}
-void monster_add_to_counter ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_add_to_counter (game::self ());
-	QCPP_DONEG ();
-}
-void monster_SPAWNFLAG_REMOVE_CORPSE ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_SPAWNFLAG_REMOVE_CORPSE (game::self ());
-	QCPP_DONEG ();
-}
-void monster_check_remove_corpse ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_check_remove_corpse ();
-	QCPP_DONEG ();
-}
-} // namespace qct

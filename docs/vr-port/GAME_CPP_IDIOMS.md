@@ -416,6 +416,11 @@ from the QuakeC line above the statement, else from the field (`vrbits0`, `flags
 used only with the global's own value; proven by comparing the code before and after with every constant replaced by its
 value. New code writes `qk::X`, adding it to game_consts.h by hand (game_consts.py, which did one-name lines only, is gone).
 
+gameslim (2026-12-28): **no thunks.** Each function of the table had a hand-sized wrapper (`qct::f`: read the parameters
+from the VM's slots, call `qc::f`, store the value) and its declaration. game_entry.h's `game::entry<qc::f>` /
+`entrySelf<qc::f>` make them from the function's type; 11,781 wrappers whose text was exactly that are gone (17 that did
+something else stay in `namespace qct`). 81,800 lines fewer.
+
 ### Tools to update as files are rewritten
 
 (Since gamefmt the game files are clang-formatted: the tools that still run (game_frames, game_gview, game_types,

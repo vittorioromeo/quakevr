@@ -409,14 +409,5 @@ s86347:
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AI_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AI_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

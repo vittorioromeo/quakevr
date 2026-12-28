@@ -12,11 +12,3 @@ void ad_dog_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_dog_die ();
 void ad_monster_dog ();
 } // namespace qc
-namespace qct
-{
-void ad_dog_bite ();
-void ad_Dog_JumpTouch ();
-void ad_dog_pain ();
-void ad_dog_die ();
-void ad_monster_dog ();
-} // namespace qct

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
@@ -116,7 +117,7 @@ void VR_DPT_Measure (Ent g_, game::Str what)
 		// VR_AGT_Check(sprintf("%s: it holds its weapon", wn), FALSE);
 		F (OFS_PARM0) = bi::sprintf (qstr::s_it_holds_its_weapon, wn).bits ();
 		F (OFS_PARM1) = 0.0f;
-		QCPP_CALL (743462, 2, qct::VR_AGT_Check);
+		QCPP_CALL (743462, 2, game::entry<qc::VR_AGT_Check>);
 		// return;
 		return;
 	}
@@ -422,30 +423,5 @@ void VR_DPT_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_DPT_Wid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DPT_Wid (F (OFS_PARM0));
-}
-void VR_DPT_Measure ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DPT_Measure (Ent (I (OFS_PARM0)), game::Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_DPT_Pellet ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DPT_Pellet (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_DPT_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DPT_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

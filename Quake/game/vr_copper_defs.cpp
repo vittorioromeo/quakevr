@@ -40,11 +40,3 @@ float CU_Rules ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void CU_Rules ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::CU_Rules ();
-}
-} // namespace qct

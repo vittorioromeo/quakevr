@@ -565,44 +565,5 @@ void VR_RST_KeysFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_RST_Event ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RST_Event (Str (I (OFS_PARM0)), Str (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_RST_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RST_Frame ();
-	QCPP_DONEG ();
-}
-void VR_RST_TauntEvent ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RST_TauntEvent (game::self (), Str (I (OFS_PARM0)), Str (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_RST_TauntFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RST_TauntFrame ();
-	QCPP_DONEG ();
-}
-void VR_RST_HoldThink ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RST_HoldThink (game::self ());
-	QCPP_DONEG ();
-}
-void VR_RST_KeysFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RST_KeysFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

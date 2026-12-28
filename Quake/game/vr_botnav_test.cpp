@@ -618,55 +618,5 @@ void VR_BotNavTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_BN_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BN_End ();
-	QCPP_DONEG ();
-}
-void VR_BN_Reset ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BN_Reset ();
-	QCPP_DONEG ();
-}
-void VR_BN_Hold ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BN_Hold (QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_BN_Noticed ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_BN_Noticed ();
-}
-void VR_BN_Door ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BN_Door ();
-	QCPP_DONEG ();
-}
-void VR_BN_Items ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BN_Items ();
-	QCPP_DONEG ();
-}
-void VR_BN_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BN_Run (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_BotNavTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BotNavTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

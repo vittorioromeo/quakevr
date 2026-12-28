@@ -283,30 +283,3 @@ void VR_Shock_Killed (Ent t)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Shock_Burns ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Shock_Burns (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_Shock_Crackle ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Shock_Crackle (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_Shock_Hit ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Shock_Hit (Ent (I (OFS_PARM0)), F (OFS_PARM1), QV (OFS_PARM2), QV (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_Shock_Killed ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Shock_Killed (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-} // namespace qct

@@ -161,21 +161,3 @@ float VR_Grab_Answers (float xHand, float xKind)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Grab_Query ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Grab_Query (F (OFS_PARM0), F (OFS_PARM1));
-}
-void VR_Grab_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_Grab_Name (F (OFS_PARM0)).id ();
-}
-void VR_Grab_Answers ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Grab_Answers (F (OFS_PARM0), F (OFS_PARM1));
-}
-} // namespace qct

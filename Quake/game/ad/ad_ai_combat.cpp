@@ -1127,29 +1127,3 @@ void ad_T_RadiusDamage (Ent ad_inflictor, Ent ad_attacker, float ad_damage, Ent 
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_CanDamage ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_CanDamage (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void ad_Killed ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Killed (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void ad_T_Damage ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_T_Damage (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), Ent (I (OFS_PARM2)), F (OFS_PARM3), F (OFS_PARM4));
-	QCPP_DONEG ();
-}
-void ad_T_RadiusDamage ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_T_RadiusDamage (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), Ent (I (OFS_PARM3)), F (OFS_PARM4));
-	QCPP_DONEG ();
-}
-} // namespace qct

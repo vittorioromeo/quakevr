@@ -441,32 +441,3 @@ Str VR_GunPrep_Model (float k)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_GunPrep_Wid ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_GunPrep_Wid (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_GunPrep_ClassWid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_GunPrep_ClassWid (Str (I (OFS_PARM0)));
-}
-void VR_GunPrep_MonsterWid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_GunPrep_MonsterWid (Str (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_GunPrep_Collect ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_GunPrep_Collect ();
-}
-void VR_GunPrep_Model ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_GunPrep_Model (F (OFS_PARM0)).id ();
-}
-} // namespace qct

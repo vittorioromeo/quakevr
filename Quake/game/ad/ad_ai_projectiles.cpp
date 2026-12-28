@@ -1,6 +1,7 @@
 // ad_ai_projectiles.cpp -- the game code of QuakeC's ad/ad_ai_projectiles.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "projectile_speeds.h"
 #include "decls/ad_ai.h"
@@ -2926,7 +2927,7 @@ void ad_Puff_Missile (Ent self)
 	QSETV (OFS_PARM1, self->origin);
 	F (OFS_PARM0) = qk::ad_EXPLODE_BURST_SMOKE;
 	I (OFS_PARM2) = qstr::empty.id ();
-	QCPP_CALL (477541, 3, qct::ad_SpawnExplosion);
+	QCPP_CALL (477541, 3, game::entry<qc::ad_SpawnExplosion>);
 	// ad_entity_remove(self, 0.1);
 	qc::ad_entity_remove (self, 0.100000001f);
 	// };
@@ -4214,179 +4215,3 @@ void ad_Launch_ShellCasing (Ent self, float ad_shell_qty)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_Particle_Bullet ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Particle_Bullet (game::self ());
-	QCPP_DONEG ();
-}
-void ad_Touch_Bullet ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Touch_Bullet ();
-	QCPP_DONEG ();
-}
-void ad_Launch_Bullet ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Launch_Bullet (game::self (), QV (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void ad_Launch_Shells ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Launch_Shells (game::self (), F (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_Particle_Plasma ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Particle_Plasma (game::self ());
-	QCPP_DONEG ();
-}
-void ad_Touch_PlasmaProjectile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Touch_PlasmaProjectile ();
-	QCPP_DONEG ();
-}
-void ad_launch_plasma ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_launch_plasma (game::self (), QV (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void ad_Think_Projectile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Think_Projectile (game::self ());
-	QCPP_DONEG ();
-}
-void ad_Touch_Projectile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Touch_Projectile ();
-	QCPP_DONEG ();
-}
-void ad_launch_projectile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_launch_projectile (game::self (), QV (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void ad_Touch_HomingMissile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Touch_HomingMissile ();
-	QCPP_DONEG ();
-}
-void ad_ShalMissileTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ShalMissileTouch ();
-	QCPP_DONEG ();
-}
-void ad_Steer_HomingMissile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Steer_HomingMissile (game::self ());
-	QCPP_DONEG ();
-}
-void ad_Launch_HomingMissile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Launch_HomingMissile (game::self (), QV (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void ad_Touch_Missile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Touch_Missile ();
-	QCPP_DONEG ();
-}
-void ad_Puff_Missile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Puff_Missile (game::self ());
-	QCPP_DONEG ();
-}
-void ad_T_MissileTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_T_MissileTouch ();
-	QCPP_DONEG ();
-}
-void ad_Steer_LimitedMissile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Steer_LimitedMissile (game::self ());
-	QCPP_DONEG ();
-}
-void ad_Launch_Missile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Launch_Missile (game::self (), QV (OFS_PARM0), QV (OFS_PARM1), QV (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4));
-	QCPP_DONEG ();
-}
-void ad_Explode_Grenade ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Explode_Grenade ();
-	QCPP_DONEG ();
-}
-void ad_Touch_Grenade ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Touch_Grenade ();
-	QCPP_DONEG ();
-}
-void ad_maphack_grenade ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_maphack_grenade ();
-	QCPP_DONEG ();
-}
-void ad_GrenadeTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_GrenadeTouch ();
-	QCPP_DONEG ();
-}
-void ad_Launch_Grenade ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Launch_Grenade (game::self (), QV (OFS_PARM0), QV (OFS_PARM1), QV (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void ad_MonsterGrenadeSound ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_MonsterGrenadeSound (game::self ());
-	QCPP_DONEG ();
-}
-void ad_MonsterGrenadeSpeed ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_MonsterGrenadeSpeed ();
-}
-void ad_MonsterFireGrenade ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_MonsterFireGrenade (game::self (), QV (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ad_Touch_ShellCasing ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Touch_ShellCasing (game::self ());
-	QCPP_DONEG ();
-}
-void ad_Launch_ShellCasing ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Launch_ShellCasing (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct

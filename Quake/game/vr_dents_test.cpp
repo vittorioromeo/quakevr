@@ -483,25 +483,5 @@ s273294:
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_DentsTest_Find ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DentsTest_Find (Ent (I (OFS_PARM0)));
-}
-void VR_DentsTest_SwordLine ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DentsTest_SwordLine (game::self (), QV (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_DentsTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DentsTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

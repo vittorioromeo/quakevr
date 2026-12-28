@@ -1,6 +1,7 @@
 // weapons.cpp -- the game code of QuakeC's weapons.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "world.h" // (MOVE_)
 #include "game_consts.h"
 #include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
@@ -5893,12 +5894,12 @@ void GrenadeExplode ()
 	F (OFS_PARM0) = E (G->self)->owner.bits ();
 	F (OFS_PARM1) = G->cvarh_vr_dmg_grenade;
 	F (OFS_PARM2) = 120.0f;
-	QCPP_CALL (199139, 3, qct::VR_WpnDmg);
+	QCPP_CALL (199139, 3, game::entry<qc::VR_WpnDmg>);
 	F (OFS_PARM1) = E (G->self)->owner.bits ();
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM2) = F (OFS_RETURN);
 	I (OFS_PARM3) = G->world.ofs ();
-	QCPP_CALL (199144, 4, qct::T_RadiusDamage);
+	QCPP_CALL (199144, 4, game::entry<qc::T_RadiusDamage>);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -6128,12 +6129,12 @@ void ProximityExplode ()
 	F (OFS_PARM0) = E (G->self)->owner.bits ();
 	F (OFS_PARM1) = G->cvarh_vr_dmg_proximity;
 	F (OFS_PARM2) = 95.0f;
-	QCPP_CALL (199389, 3, qct::VR_WpnDmg);
+	QCPP_CALL (199389, 3, game::entry<qc::VR_WpnDmg>);
 	F (OFS_PARM1) = E (G->self)->owner.bits ();
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM2) = F (OFS_RETURN);
 	I (OFS_PARM3) = G->world.ofs ();
-	QCPP_CALL (199394, 4, qct::T_RadiusDamage);
+	QCPP_CALL (199394, 4, game::entry<qc::T_RadiusDamage>);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -7036,7 +7037,7 @@ void W_Fire_Shotgun (float xHand, int xOutAttackFinished)
 	// Six pellets at 5 every 0.625 s keep the old 6 x 4 / 0.5 = 48 DPS. Apply the usual modifiers.
 	F (OFS_PARM0) = qc::MG3_BloodyShotgunRefire (0.625f);
 	I (OFS_PARM1) = G->self.ofs ();
-	QCPP_CALL (200250, 2, qct::RuneApplyHell);
+	QCPP_CALL (200250, 2, game::entry<qc::RuneApplyHell>);
 	QCPP_STOREP (xOutAttackFinished, QI (G->time + F (OFS_RETURN)));
 	// };
 }
@@ -7067,7 +7068,7 @@ void W_Fire_SuperShotgun (float xHand, int xOutAttackFinished)
 		// *xOutAttackFinished = time + RuneApplyHell(max(0.02, cvar_hget(cvarh_vr_ad_widowmaker_refire)), self);
 		F (OFS_PARM0) = qbi::max_ (0.0199999996f, qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_refire));
 		I (OFS_PARM1) = G->self.ofs ();
-		QCPP_CALL (200278, 2, qct::RuneApplyHell);
+		QCPP_CALL (200278, 2, game::entry<qc::RuneApplyHell>);
 		QCPP_STOREP (xOutAttackFinished, QI (G->time + F (OFS_RETURN)));
 		// return;
 		return;
@@ -8282,62 +8283,62 @@ void CheatSpawnAllWeaponDrops ()
 	QSETV (OFS_PARM2, self->origin);
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM1) = 1.0f;
-	QCPP_CALL (201297, 3, qct::CreateWeaponDrop);
+	QCPP_CALL (201297, 3, game::entry<qc::CreateWeaponDrop>);
 	// CreateWeaponDrop(self, WID_AXE, self.origin);
 	QSETV (OFS_PARM2, self->origin);
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM1) = 2.0f;
-	QCPP_CALL (201301, 3, qct::CreateWeaponDrop);
+	QCPP_CALL (201301, 3, game::entry<qc::CreateWeaponDrop>);
 	// CreateWeaponDrop(self, WID_MJOLNIR, self.origin);
 	QSETV (OFS_PARM2, self->origin);
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM1) = 3.0f;
-	QCPP_CALL (201305, 3, qct::CreateWeaponDrop);
+	QCPP_CALL (201305, 3, game::entry<qc::CreateWeaponDrop>);
 	// CreateWeaponDrop(self, WID_SHOTGUN, self.origin);
 	QSETV (OFS_PARM2, self->origin);
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM1) = 4.0f;
-	QCPP_CALL (201309, 3, qct::CreateWeaponDrop);
+	QCPP_CALL (201309, 3, game::entry<qc::CreateWeaponDrop>);
 	// CreateWeaponDrop(self, WID_SUPER_SHOTGUN, self.origin);
 	QSETV (OFS_PARM2, self->origin);
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM1) = 5.0f;
-	QCPP_CALL (201313, 3, qct::CreateWeaponDrop);
+	QCPP_CALL (201313, 3, game::entry<qc::CreateWeaponDrop>);
 	// CreateWeaponDrop(self, WID_NAILGUN, self.origin);
 	QSETV (OFS_PARM2, self->origin);
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM1) = 6.0f;
-	QCPP_CALL (201317, 3, qct::CreateWeaponDrop);
+	QCPP_CALL (201317, 3, game::entry<qc::CreateWeaponDrop>);
 	// CreateWeaponDrop(self, WID_SUPER_NAILGUN, self.origin);
 	QSETV (OFS_PARM2, self->origin);
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM1) = 7.0f;
-	QCPP_CALL (201321, 3, qct::CreateWeaponDrop);
+	QCPP_CALL (201321, 3, game::entry<qc::CreateWeaponDrop>);
 	// CreateWeaponDrop(self, WID_GRENADE_LAUNCHER, self.origin);
 	QSETV (OFS_PARM2, self->origin);
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM1) = 8.0f;
-	QCPP_CALL (201325, 3, qct::CreateWeaponDrop);
+	QCPP_CALL (201325, 3, game::entry<qc::CreateWeaponDrop>);
 	// CreateWeaponDrop(self, WID_PROXIMITY_GUN, self.origin);
 	QSETV (OFS_PARM2, self->origin);
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM1) = 9.0f;
-	QCPP_CALL (201329, 3, qct::CreateWeaponDrop);
+	QCPP_CALL (201329, 3, game::entry<qc::CreateWeaponDrop>);
 	// CreateWeaponDrop(self, WID_ROCKET_LAUNCHER, self.origin);
 	QSETV (OFS_PARM2, self->origin);
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM1) = 10.0f;
-	QCPP_CALL (201333, 3, qct::CreateWeaponDrop);
+	QCPP_CALL (201333, 3, game::entry<qc::CreateWeaponDrop>);
 	// CreateWeaponDrop(self, WID_LIGHTNING, self.origin);
 	QSETV (OFS_PARM2, self->origin);
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM1) = 11.0f;
-	QCPP_CALL (201337, 3, qct::CreateWeaponDrop);
+	QCPP_CALL (201337, 3, game::entry<qc::CreateWeaponDrop>);
 	// CreateWeaponDrop(self, WID_LASER_CANNON, self.origin);
 	QSETV (OFS_PARM2, self->origin);
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM1) = 12.0f;
-	QCPP_CALL (201341, 3, qct::CreateWeaponDrop);
+	QCPP_CALL (201341, 3, game::entry<qc::CreateWeaponDrop>);
 	// }
 }
 
@@ -9062,7 +9063,7 @@ void ImpulseCommands ()
 			F (OFS_PARM1) = 0.0f;
 			F (OFS_PARM2) = 0.0f;
 			I (OFS_PARM3) = G->world.ofs ();
-			QCPP_CALL (202015, 4, qct::VR_FlatHolster_Set);
+			QCPP_CALL (202015, 4, game::entrySelf<qc::VR_FlatHolster_Set>);
 			// }
 			hsc = hsc + 1.0f;
 		}
@@ -10085,470 +10086,6 @@ extern const game::FrameTable weapons_frames {frames_weapons, (int)Q_COUNTOF (fr
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void crandom ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::crandom ();
-}
-void VRGunHaptic ()
-{
-	float* const qg = qcvm->globals;
-	qc::VRGunHaptic (game::self (), F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void BroadcastGunshotEffect ()
-{
-	float* const qg = qcvm->globals;
-	qc::BroadcastGunshotEffect (QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void vrProjectileVelocity ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::vrProjectileVelocity (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QSETV (OFS_RETURN, r);
-}
-void updateAmmoCounter ()
-{
-	float* const qg = qcvm->globals;
-	qc::updateAmmoCounter (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void getCurrentAmmoCount ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::getCurrentAmmoCount (game::self (), F (OFS_PARM0));
-}
-void getCurrentAmmoOrClip ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::getCurrentAmmoOrClip (game::self (), F (OFS_PARM0));
-}
-void updateAmmoCounters ()
-{
-	float* const qg = qcvm->globals;
-	qc::updateAmmoCounters (game::self ());
-	QCPP_DONEG ();
-}
-void addAmmoAndUpdateCounter ()
-{
-	float* const qg = qcvm->globals;
-	qc::addAmmoAndUpdateCounter (game::self (), F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void delAmmoAndUpdateCounter ()
-{
-	float* const qg = qcvm->globals;
-	qc::delAmmoAndUpdateCounter (game::self (), F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void delAmmoOrClipAndUpdateCounter ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::delAmmoOrClipAndUpdateCounter (game::self (), F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_WpnDmg ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_WpnDmg (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_WpnDmgScale ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_WpnDmgScale (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VRMeleeDmgQuadMult ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VRMeleeDmgQuadMult (game::self ());
-}
-void VR_AG_WeaponBlowDmg ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AG_WeaponBlowDmg (game::self ());
-}
-void VRMeleeDmg ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VRMeleeDmg (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-}
-void VR_Corpse_BlowDamage ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Corpse_BlowDamage (game::self (), F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VRMeleeRange ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VRMeleeRange (game::self (), F (OFS_PARM0));
-}
-void VRMeleeHaptic ()
-{
-	float* const qg = qcvm->globals;
-	qc::VRMeleeHaptic (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VRMeleeHapticByHand ()
-{
-	float* const qg = qcvm->globals;
-	qc::VRMeleeHapticByHand (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void PositionalDamageFactor ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::PositionalDamageFactor (F (OFS_PARM0));
-}
-void VR_HeadSide ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_HeadSide (QV (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void PositionalHead ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::PositionalHead (Ent (I (OFS_PARM0)));
-}
-void VR_HeadCentre ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_HeadCentre (Ent (I (OFS_PARM0)));
-	QSETV (OFS_RETURN, r);
-}
-void VR_HeadHolds ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_HeadHolds (Ent (I (OFS_PARM0)), QV (OFS_PARM1));
-}
-void VR_HeadOnRay ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_HeadOnRay (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2));
-}
-void VR_RegionPick ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_RegionPick (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void PositionalPointRegion ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::PositionalPointRegion (Ent (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2));
-}
-void PositionalRegion ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::PositionalRegion (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2));
-}
-void VR_Melee_Positional ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Melee_Positional (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2));
-}
-void PositionalDamage ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::PositionalDamage (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2));
-}
-void PositionalHeadshotFeedback ()
-{
-	float* const qg = qcvm->globals;
-	qc::PositionalHeadshotFeedback (game::self (), Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void HIP_LaserTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::HIP_LaserTouch ();
-	QCPP_DONEG ();
-}
-void HIP_LaserThink ()
-{
-	float* const qg = qcvm->globals;
-	qc::HIP_LaserThink (game::self ());
-	QCPP_DONEG ();
-}
-void VR_ShotBackPoint ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_ShotBackPoint (game::self (), F (OFS_PARM0), QV (OFS_PARM1), QV (OFS_PARM2));
-	QSETV (OFS_RETURN, r);
-}
-void VR_HitModelFlags ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_HitModelFlags (Ent (I (OFS_PARM0)));
-}
-void VR_ShotPlace ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ShotPlace (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_ShotLaunched ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ShotLaunched (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_ShotImpacts ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ShotImpacts ();
-	QCPP_DONEG ();
-}
-void VR_TouchTrace ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_TouchTrace (game::self (), QV (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_LaserBoltDamage ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_LaserBoltDamage (game::self (), F (OFS_PARM0));
-}
-void HIP_LaunchLaser ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::HIP_LaunchLaser (game::self (), QV (OFS_PARM0), QV (OFS_PARM1), QV (OFS_PARM2), F (OFS_PARM3)).ofs ();
-}
-void HIP_FireLaser ()
-{
-	float* const qg = qcvm->globals;
-	qc::HIP_FireLaser (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void HIP_HammerDamage ()
-{
-	float* const qg = qcvm->globals;
-	qc::HIP_HammerDamage (QV (OFS_PARM0), QV (OFS_PARM1), Ent (I (OFS_PARM2)), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void LightningParticles ()
-{
-	float* const qg = qcvm->globals;
-	qc::LightningParticles (QV (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void HIP_LightningThink ()
-{
-	float* const qg = qcvm->globals;
-	qc::HIP_LightningThink ();
-	QCPP_DONEG ();
-}
-void HIP_SpawnMjolnirLightning ()
-{
-	float* const qg = qcvm->globals;
-	qc::HIP_SpawnMjolnirLightning (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void HIP_SpawnMjolnirBase ()
-{
-	float* const qg = qcvm->globals;
-	qc::HIP_SpawnMjolnirBase (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void HIP_FireMjolnirLightning ()
-{
-	float* const qg = qcvm->globals;
-	qc::HIP_FireMjolnirLightning (F (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VRMeleeHitAt ()
-{
-	float* const qg = qcvm->globals;
-	qc::VRMeleeHitAt (QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VRMeleeTraceHit ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VRMeleeTraceHit (QV (OFS_PARM0), F (OFS_PARM1));
-}
-void VRDoMeleeAttackTracelineFor ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VRDoMeleeAttackTracelineFor (game::self (), F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void HIP_FireMjolnir ()
-{
-	float* const qg = qcvm->globals;
-	qc::HIP_FireMjolnir (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void W_Precache ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_Precache ();
-	QCPP_DONEG ();
-}
-void W_FireAxe ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_FireAxe (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void W_GunMelee ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_GunMelee (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void W_SwordMelee ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_SwordMelee (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void W_ChainsawMelee ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_ChainsawMelee (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_DropKnightSword ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DropKnightSword (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void W_FistMelee ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_FistMelee (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void wall_velocity ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::wall_velocity (game::self ());
-	QSETV (OFS_RETURN, r);
-}
-void SpawnMeatSpray ()
-{
-	float* const qg = qcvm->globals;
-	qc::SpawnMeatSpray (game::self (), QV (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void SpawnBlood ()
-{
-	float* const qg = qcvm->globals;
-	qc::SpawnBlood (QV (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void SpawnBloodSplash ()
-{
-	float* const qg = qcvm->globals;
-	qc::SpawnBloodSplash (QV (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void spawn_touchblood ()
-{
-	float* const qg = qcvm->globals;
-	qc::spawn_touchblood (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void SpawnChunk ()
-{
-	float* const qg = qcvm->globals;
-	qc::SpawnChunk (QV (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ClearMultiDamagePellets ()
-{
-	float* const qg = qcvm->globals;
-	qc::ClearMultiDamagePellets ();
-	QCPP_DONEG ();
-}
-void ClearMultiDamage ()
-{
-	float* const qg = qcvm->globals;
-	qc::ClearMultiDamage ();
-	QCPP_DONEG ();
-}
-void ApplyMultiDamage ()
-{
-	float* const qg = qcvm->globals;
-	qc::ApplyMultiDamage ();
-	QCPP_DONEG ();
-}
-void AddMultiDamage ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AddMultiDamage (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_ShotPush_Momentum ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ShotPush_Momentum (F (OFS_PARM0));
-}
-void VR_ShotPush ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ShotPush (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2), QV (OFS_PARM3), F (OFS_PARM4), F (OFS_PARM5))
-	                     .ofs ();
-}
-void VR_ShotPush_Fly ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ShotPush_Fly (game::self ());
-	QCPP_DONEG ();
-}
-void VR_ShotPush_Launch ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ShotPush_Launch (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_ShotPush_Laser ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ShotPush_Laser (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_ShotPush_Touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ShotPush_Touch (game::self ());
-	QCPP_DONEG ();
-}
-void VR_Proj_Mark ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Proj_Mark (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_BodyShield_Take ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_BodyShield_Take (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2));
-}
-void VR_Proj_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Proj_Begin (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_Proj_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Proj_End ();
-	QCPP_DONEG ();
-}
-void TraceAttack ()
-{
-	float* const qg = qcvm->globals;
-	qc::TraceAttack (F (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_WaterShotSplash ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_WaterShotSplash (QV (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void FireBulletsImpl ()
 {
 	float* const qg = qcvm->globals;
@@ -10559,519 +10096,6 @@ void FireBullets ()
 {
 	float* const qg = qcvm->globals;
 	qc::FireBullets (F (OFS_PARM0), F (OFS_PARM1), QV (OFS_PARM2), QV (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void EnemyFireBullets ()
-{
-	float* const qg = qcvm->globals;
-	qc::EnemyFireBullets (F (OFS_PARM0), QV (OFS_PARM1), QV (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void W_FireShotgun ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_FireShotgun (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void W_FireSuperShotgun ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_FireSuperShotgun (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void BecomeExplosion ()
-{
-	float* const qg = qcvm->globals;
-	qc::BecomeExplosion (game::self ());
-	QCPP_DONEG ();
-}
-void T_MissileTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::T_MissileTouch ();
-	QCPP_DONEG ();
-}
-void VR_LaunchRocket ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_LaunchRocket (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2)).ofs ();
-}
-void VR_FireRocketMissile ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_FireRocketMissile (F (OFS_PARM0)).ofs ();
-}
-void W_FireRocket ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::W_FireRocket (F (OFS_PARM0)).ofs ();
-}
-void VR_LightningHit ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_LightningHit (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), QV (OFS_PARM3));
-}
-void LightningDamage ()
-{
-	float* const qg = qcvm->globals;
-	qc::LightningDamage (QV (OFS_PARM0), QV (OFS_PARM1), Ent (I (OFS_PARM2)), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_LGWater_Zap ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_LGWater_Zap (QV (OFS_PARM0), QV (OFS_PARM1));
-	QSETV (OFS_RETURN, r);
-}
-void VR_Lightning_Burn ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Lightning_Burn (game::self (), QV (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_LGWater_ZapBelow ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_LGWater_ZapBelow (QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_LGWater_Spread ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_LGWater_Spread (QV (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), Ent (I (OFS_PARM3)));
-}
-void VR_LGWater_DropAll ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_LGWater_DropAll (game::self ());
-	QCPP_DONEG ();
-}
-void VR_LGWater_ShockAt ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_LGWater_ShockAt (F (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-}
-void VR_LGWater_Shock ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_LGWater_Shock (F (OFS_PARM0));
-}
-void VR_LGWater_Beam ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_LGWater_Beam (QV (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_LGWater_Splash ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_LGWater_Splash (game::self (), QV (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void W_FireLightning ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_FireLightning (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void GrenadeExplode ()
-{
-	float* const qg = qcvm->globals;
-	qc::GrenadeExplode ();
-	QCPP_DONEG ();
-}
-void GrenadeTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::GrenadeTouch ();
-	QCPP_DONEG ();
-}
-void VR_FireGrenadeMissile ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_FireGrenadeMissile (F (OFS_PARM0)).ofs ();
-}
-void W_FireGrenade ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_FireGrenade (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ProximityExplode ()
-{
-	float* const qg = qcvm->globals;
-	qc::ProximityExplode ();
-	QCPP_DONEG ();
-}
-void ProximityGrenadeExplode ()
-{
-	float* const qg = qcvm->globals;
-	qc::ProximityGrenadeExplode (game::self ());
-	QCPP_DONEG ();
-}
-void ProximityGrenadeTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ProximityGrenadeTouch ();
-	QCPP_DONEG ();
-}
-void ProximityBomb ()
-{
-	float* const qg = qcvm->globals;
-	qc::ProximityBomb ();
-	QCPP_DONEG ();
-}
-void W_FireProximityGrenade ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_FireProximityGrenade (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_NailSpeed ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_NailSpeed ();
-}
-void launch_spike ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::launch_spike (QV (OFS_PARM0), QV (OFS_PARM1)).ofs ();
-}
-void W_FireSuperSpikes ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_FireSuperSpikes (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void W_FireSpikes ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_FireSpikes (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void spike_bullethole ()
-{
-	float* const qg = qcvm->globals;
-	qc::spike_bullethole (game::self ());
-	QCPP_DONEG ();
-}
-void makevectors_mdl ()
-{
-	float* const qg = qcvm->globals;
-	qc::makevectors_mdl (QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void makeforward_mdl ()
-{
-	float* const qg = qcvm->globals;
-	qc::makeforward_mdl (QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void spike_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::spike_touch ();
-	QCPP_DONEG ();
-}
-void superspike_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::superspike_touch ();
-	QCPP_DONEG ();
-}
-void W_SetCurrentAmmoImpl ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_SetCurrentAmmoImpl (F (OFS_PARM0), F (OFS_PARM1), I (OFS_PARM2), I (OFS_PARM3), I (OFS_PARM4));
-	QCPP_DONEG ();
-}
-void W_SetCurrentAmmoForImpl ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_SetCurrentAmmoForImpl (game::self (), F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), I (OFS_PARM3), I (OFS_PARM4), I (OFS_PARM5));
-	QCPP_DONEG ();
-}
-void W_SetCurrentAmmoFor ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_SetCurrentAmmoFor (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void W_SetCurrentAmmo ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_SetCurrentAmmo (game::self ());
-	QCPP_DONEG ();
-}
-void W_CheckNoAmmo ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::W_CheckNoAmmo (game::self (), F (OFS_PARM0));
-}
-void W_Fire_Melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_Fire_Melee (game::self (), F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void W_Fire_Shotgun ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_Fire_Shotgun (F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void W_Fire_SuperShotgun ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_Fire_SuperShotgun (F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void W_Fire_Nailgun ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_Fire_Nailgun (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void W_Fire_GrenadeLauncher ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_Fire_GrenadeLauncher (F (OFS_PARM0), F (OFS_PARM1), I (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void W_Fire_RocketLauncher ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_Fire_RocketLauncher (F (OFS_PARM0), F (OFS_PARM1), I (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void W_Fire_Lightning ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_Fire_Lightning (F (OFS_PARM0), F (OFS_PARM1), I (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void W_Fire_Mjolnir ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_Fire_Mjolnir (game::self (), F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void W_Fire_ProximityGun ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_Fire_ProximityGun (F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void W_Fire_Grapple ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_Fire_Grapple (game::self (), F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void W_AttackImpl_Fire ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_AttackImpl_Fire (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), I (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void W_AttackImpl ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_AttackImpl (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), I (OFS_PARM4), I (OFS_PARM5));
-	QCPP_DONEG ();
-}
-void W_Attack ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_Attack ();
-	QCPP_DONEG ();
-}
-void W_OffHandAttack ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_OffHandAttack ();
-	QCPP_DONEG ();
-}
-void W_ChangeWeapon ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_ChangeWeapon (game::self ());
-	QCPP_DONEG ();
-}
-void CheatCommand ()
-{
-	float* const qg = qcvm->globals;
-	qc::CheatCommand (game::self ());
-	QCPP_DONEG ();
-}
-void GetCycledWeapon ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::GetCycledWeapon (I (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), I (OFS_PARM4));
-}
-void getWeaponCycleMode ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::getWeaponCycleMode (game::self ());
-}
-void CycleWeaponCommandImpl ()
-{
-	float* const qg = qcvm->globals;
-	qc::CycleWeaponCommandImpl (game::self (), F (OFS_PARM0), F (OFS_PARM1), I (OFS_PARM2), F (OFS_PARM3), I (OFS_PARM4), F (OFS_PARM5));
-	QCPP_DONEG ();
-}
-void CycleWeaponCommand ()
-{
-	float* const qg = qcvm->globals;
-	qc::CycleWeaponCommand (game::self (), F (OFS_PARM0), F (OFS_PARM1), I (OFS_PARM2), F (OFS_PARM3), I (OFS_PARM4));
-	QCPP_DONEG ();
-}
-void CycleWeaponReverseCommand ()
-{
-	float* const qg = qcvm->globals;
-	qc::CycleWeaponReverseCommand (game::self (), F (OFS_PARM0), F (OFS_PARM1), I (OFS_PARM2), F (OFS_PARM3), I (OFS_PARM4));
-	QCPP_DONEG ();
-}
-void ServerflagsCommand ()
-{
-	float* const qg = qcvm->globals;
-	qc::ServerflagsCommand ();
-	QCPP_DONEG ();
-}
-void QuadCheat ()
-{
-	float* const qg = qcvm->globals;
-	qc::QuadCheat (game::self ());
-	QCPP_DONEG ();
-}
-void InvisibilityCheat ()
-{
-	float* const qg = qcvm->globals;
-	qc::InvisibilityCheat (game::self ());
-	QCPP_DONEG ();
-}
-void WetsuitCheat ()
-{
-	float* const qg = qcvm->globals;
-	qc::WetsuitCheat (game::self ());
-	QCPP_DONEG ();
-}
-void EmpathyShieldsCheat ()
-{
-	float* const qg = qcvm->globals;
-	qc::EmpathyShieldsCheat (game::self ());
-	QCPP_DONEG ();
-}
-void DumpEntities ()
-{
-	float* const qg = qcvm->globals;
-	qc::DumpEntities ();
-	QCPP_DONEG ();
-}
-void DumpLiveEntities ()
-{
-	float* const qg = qcvm->globals;
-	qc::DumpLiveEntities ();
-	QCPP_DONEG ();
-}
-void Genocide ()
-{
-	float* const qg = qcvm->globals;
-	qc::Genocide ();
-	QCPP_DONEG ();
-}
-void ToggleDump ()
-{
-	float* const qg = qcvm->globals;
-	qc::ToggleDump ();
-	QCPP_DONEG ();
-}
-void DumpCoordinates ()
-{
-	float* const qg = qcvm->globals;
-	qc::DumpCoordinates ();
-	QCPP_DONEG ();
-}
-void CheatSpawnAllWeaponDrops ()
-{
-	float* const qg = qcvm->globals;
-	qc::CheatSpawnAllWeaponDrops ();
-	QCPP_DONEG ();
-}
-void CheatSpawnWeaponDrop ()
-{
-	float* const qg = qcvm->globals;
-	qc::CheatSpawnWeaponDrop (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_HasOtherAmmo ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_HasOtherAmmo (game::self (), F (OFS_PARM0));
-}
-void ToggleSecondaryAmmo ()
-{
-	float* const qg = qcvm->globals;
-	qc::ToggleSecondaryAmmo (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_Impulse_HandReady ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Impulse_HandReady (game::self (), F (OFS_PARM0));
-}
-void VR_Impulse_CycleHand ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Impulse_CycleHand (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_Impulse_WeaponButton ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Impulse_WeaponButton (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_FlatToolgun_Toggle ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FlatToolgun_Toggle (game::self ());
-	QCPP_DONEG ();
-}
-void ImpulseCommands ()
-{
-	float* const qg = qcvm->globals;
-	qc::ImpulseCommands ();
-	QCPP_DONEG ();
-}
-void PlayerLightningGunEffect ()
-{
-	float* const qg = qcvm->globals;
-	qc::PlayerLightningGunEffect (game::self (), QV (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void FrameDrawLightningTrail ()
-{
-	float* const qg = qcvm->globals;
-	qc::FrameDrawLightningTrail (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void W_TriggerFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_TriggerFrame (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void W_WeaponFrameImpl ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_WeaponFrameImpl (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void W_HandFireFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_HandFireFrame (F (OFS_PARM0), F (OFS_PARM1));
 	QCPP_DONEG ();
 }
 } // namespace qct

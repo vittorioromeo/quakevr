@@ -851,51 +851,5 @@ void VR_LST_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void LST_Strength ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::LST_Strength (F (OFS_PARM0));
-}
-void LST_Dist ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::LST_Dist (F (OFS_PARM0));
-}
-void LST_Zone ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::LST_Zone (F (OFS_PARM0));
-}
-void LST_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::LST_Name (F (OFS_PARM0)).id ();
-}
-void LST_ShinZ ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::LST_ShinZ (Ent (I (OFS_PARM0)));
-}
-void LST_NextTrial ()
-{
-	float* const qg = qcvm->globals;
-	qc::LST_NextTrial ();
-	QCPP_DONEG ();
-}
-void LST_Verdict ()
-{
-	float* const qg = qcvm->globals;
-	qc::LST_Verdict ();
-	QCPP_DONEG ();
-}
-void VR_LST_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_LST_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

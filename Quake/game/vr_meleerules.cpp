@@ -314,39 +314,3 @@ void VR_MeleeArc_ShowLanded (Ent p)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_MeleeRule_Of ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_MeleeRule_Of (Ent (I (OFS_PARM0)));
-}
-void VR_MeleeRule_Reach ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_MeleeRule_Reach (Ent (I (OFS_PARM0)));
-}
-void VR_MeleeArc_Shown ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_MeleeArc_Shown ();
-}
-void VR_MeleeArc_ShowSwing ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MeleeArc_ShowSwing (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_MeleeArc_ShowSwings ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MeleeArc_ShowSwings (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_MeleeArc_ShowLanded ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MeleeArc_ShowLanded (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-} // namespace qct

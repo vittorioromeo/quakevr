@@ -236,31 +236,3 @@ float VR_MonsterKinds_AllClassified ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_MonsterKind_Row ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_MonsterKind_Row (Str (I (OFS_PARM0)));
-}
-void VR_MonsterKind_DataHere ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_MonsterKind_DataHere (F (OFS_PARM0));
-}
-void VR_MonsterKinds_Helper ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_MonsterKinds_Helper (Str (I (OFS_PARM0)));
-}
-void VR_MonsterKinds_Unclassified ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_MonsterKinds_Unclassified ();
-}
-void VR_MonsterKinds_AllClassified ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_MonsterKinds_AllClassified ();
-}
-} // namespace qct

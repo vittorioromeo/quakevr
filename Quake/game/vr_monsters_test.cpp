@@ -391,26 +391,5 @@ void VR_MonstersTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_MonstersTest_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MonstersTest_Run (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_MonstersTest_HitProbe ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MonstersTest_HitProbe ();
-	QCPP_DONEG ();
-}
-void VR_MonstersTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MonstersTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

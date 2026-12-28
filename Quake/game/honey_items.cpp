@@ -222,24 +222,3 @@ void item_unspawn (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void itemTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::itemTouch ();
-	QCPP_DONEG ();
-}
-void item_spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::item_spawn (game::self ());
-	QCPP_DONEG ();
-}
-void item_unspawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::item_unspawn (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

@@ -21,19 +21,3 @@ void cu_monster_zombie_spawn ();
 void cu_monster_zombie_spawner ();
 void cu_monster_zombie ();
 } // namespace qc
-namespace qct
-{
-void cu_ZombieGrenadeTouch ();
-void cu_ZombieFireGrenade ();
-void cu_zombie_missile ();
-void cu_zombie_forget ();
-void cu_zombie_try_stand ();
-void cu_zombie_knockdown ();
-void cu_zombie_pain ();
-void cu_zombie_die ();
-void cu_zombie_return ();
-void cu_zombie_crucifix ();
-void cu_monster_zombie_spawn ();
-void cu_monster_zombie_spawner ();
-void cu_monster_zombie ();
-} // namespace qct

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
@@ -714,7 +715,7 @@ void VR_Decap_PopTest (float p0)
 				I (l_share) = I (l_ternary_77518);
 				// string line = sprintf("poptest: table %s share %.1f:", VR_Decap_HowName(how), share);
 				I (g::parm0) = I (l_how);
-				QCPP_CALL (230892, 1, qct::VR_Decap_HowName);
+				QCPP_CALL (230892, 1, game::entry<qc::VR_Decap_HowName>);
 				I (g::parm0) = PR_SetEngineString ("poptest: table %s share %.1f:");
 				I (g::parm1) = I (l_return);
 				I (g::parm2) = I (l_share);
@@ -738,7 +739,7 @@ void VR_Decap_PopTest (float p0)
 					I (g::parm0) = I (l_how);
 					I (g::parm1) = I (l_locked_4906);
 					I (g::parm2) = I (l_share);
-					QCPP_CALL (230910, 3, qct::VR_Decap_PopChance);
+					QCPP_CALL (230910, 3, game::entry<qc::VR_Decap_PopChance>);
 					I (g::parm0) = PR_SetEngineString (" %g=%.2f");
 					I (g::parm1) = I (l_locked_4905);
 					I (g::parm2) = I (l_return);
@@ -768,7 +769,7 @@ void VR_Decap_PopTest (float p0)
 	}
 	// entity m = VR_Decap_TestTarget(TRUE);
 	I (g::parm0) = I (g::TRUE_);
-	QCPP_CALL (230932, 1, qct::VR_Decap_TestTarget);
+	QCPP_CALL (230932, 1, game::entrySelf<qc::VR_Decap_TestTarget>);
 	I (l_m) = I (l_return);
 	// if(m == world)
 	F (l_locked_4905) = I (l_m) == I (g::world);
@@ -786,7 +787,7 @@ void VR_Decap_PopTest (float p0)
 	}
 	// VR_Decap_HeadZone(m);
 	I (g::parm0) = I (l_m);
-	QCPP_CALL (230943, 1, qct::VR_Decap_HeadZone);
+	QCPP_CALL (230943, 1, game::entry<qc::VR_Decap_HeadZone>);
 	// makevectors('0 1 0' * m.angles_y);
 	I (l_locked_4905) = QCPP_LOAD (I (l_m), fld::angles_y);
 	QCPP_MULVF (g::parm0, 53614, l_locked_4905);
@@ -796,7 +797,7 @@ void VR_Decap_PopTest (float p0)
 	QCPP_MULVF (l_locked_4928, g::v_forward, g::xHeadForward);
 	QCPP_VADD (l_locked_4919, l_locked_4919, l_locked_4928);
 	QCPP_VSTORE (g::parm0, g::v_forward);
-	QCPP_CALL (230951, 1, qct::VR_HeadSide);
+	QCPP_CALL (230951, 1, game::entry<qc::VR_HeadSide>);
 	QCPP_VADD (l_locked_4919, l_locked_4919, l_return);
 	QCPP_MULVF (l_locked_4928, 47852, g::xHeadUp);
 	QCPP_VADD (l_at, l_locked_4919, l_locked_4928);
@@ -917,7 +918,7 @@ void VR_Decap_PopTest (float p0)
 		QCPP_VSTORE (l_dir, l_return);
 		// vector vel = dir * 16 * VRMetersToUnits();
 		QCPP_MULVF (l_locked_4919, l_dir, 621);
-		QCPP_CALL (231028, 0, qct::VRMetersToUnits);
+		QCPP_CALL (231028, 0, game::entry<qc::VRMetersToUnits>);
 		QCPP_MULVF (l_vel, l_locked_4919, l_return);
 		// entity thing = world;
 		I (l_thing) = I (g::world);
@@ -934,7 +935,7 @@ void VR_Decap_PopTest (float p0)
 			I (l_wid) = I (l_return);
 			// thing = CreateThrownWeapon(self, wid, 0, WeaponInst_New(0), to - dir * 2, vectoangles(dir), vel, '0 0 0',
 			F (g::parm0) = 0.0f;
-			QCPP_CALL (231039, 1, qct::WeaponInst_New);
+			QCPP_CALL (231039, 1, game::entry<qc::WeaponInst_New>);
 			QCPP_MULVF (l_locked_4919, l_dir, 618);
 			QCPP_VSUB (l_locked_4919, l_to, l_locked_4919);
 			QCPP_VSTORE (g::parm0, l_dir);
@@ -943,7 +944,7 @@ void VR_Decap_PopTest (float p0)
 			// FALSE, TRUE, WeaponIdToThrowDamage(wid));
 			I (g::parm0) = I (l_wid);
 			QCPP_VSTORE (l_locked_4928, g::return_);
-			QCPP_CALL (231047, 1, qct::WeaponIdToThrowDamage);
+			QCPP_CALL (231047, 1, game::entry<qc::WeaponIdToThrowDamage>);
 			I (g::parm0) = I (g::self);
 			I (g::parm1) = I (l_wid);
 			F (g::parm2) = 0.0f;
@@ -973,7 +974,7 @@ void VR_Decap_PopTest (float p0)
 			QCPP_VSTORE (g::parm1, l_locked_4919);
 			QCPP_BUILTIN (231069, 2, 3); // setorigin
 			// misc_explobox();
-			QCPP_CALL (231070, 0, qct::misc_explobox);
+			QCPP_CALL (231070, 0, game::entrySelf<qc::misc_explobox>);
 			// thing = self;
 			I (l_thing) = I (g::self);
 			// self = oldSelf;
@@ -1000,7 +1001,7 @@ void VR_Decap_PopTest (float p0)
 			I (l_locked_4905) = QCPP_ADDRESS (I (l_thing), fld::carry_thrown, 231086);
 			QCPP_STOREP (I (l_locked_4905), I (g::time));
 			// thing.throwdmgspeed = 700 * VRMetersToUnits() / 120; // (as VR_Carry_Release throws it)
-			QCPP_CALL (231088, 0, qct::VRMetersToUnits);
+			QCPP_CALL (231088, 0, game::entry<qc::VRMetersToUnits>);
 			F (l_locked_4905) = 700.0f * F (l_return);
 			F (l_locked_4905) = F (l_locked_4905) / 120.0f;
 			I (l_locked_4906) = QCPP_ADDRESS (I (l_thing), fld::throwdmgspeed, 231091);
@@ -1010,7 +1011,7 @@ void VR_Decap_PopTest (float p0)
 			QCPP_BUILTIN (231094, 1, 241); // cvar_hget
 			I (g::parm0) = I (l_thing);
 			I (g::parm1) = I (l_return);
-			QCPP_CALL (231097, 2, qct::SetThrownWeaponBaseDamage);
+			QCPP_CALL (231097, 2, game::entry<qc::SetThrownWeaponBaseDamage>);
 			// float pops0 = vr_decap_pops;
 		}
 		I (l_pops0) = I (g::vr_decap_pops);
@@ -1025,20 +1026,20 @@ void VR_Decap_PopTest (float p0)
 		if (I (l_locked_4905))
 		{
 			// forcegrabbable_touch();
-			QCPP_CALL (231104, 0, qct::forcegrabbable_touch);
+			QCPP_CALL (231104, 0, game::entry<qc::forcegrabbable_touch>);
 			// else
 			// VR_SolidProp_Impact(16);
 		}
 		else
 		{
 			F (g::parm0) = 16.0f;
-			QCPP_CALL (231107, 1, qct::VR_SolidProp_Impact);
+			QCPP_CALL (231107, 1, game::entry<qc::VR_SolidProp_Impact>);
 			// self = me;
 		}
 		I (g::self) = I (l_me);
 		// VR_Thrown_Mass(thing), cvar_hget(cvarh_vr_decap_poptest_body) ? "body" : "head", m.classname));
 		I (g::parm0) = I (l_thing);
-		QCPP_CALL (231110, 1, qct::VR_Thrown_Mass);
+		QCPP_CALL (231110, 1, game::entry<qc::VR_Thrown_Mass>);
 		I (g::parm0) = I (g::cvarh_vr_decap_poptest_body);
 		I (l_locked_4905) = I (g::return_);
 		QCPP_BUILTIN (231113, 1, 241); // cvar_hget
@@ -1122,10 +1123,10 @@ void VR_Decap_PopTest (float p0)
 			// VR_Decap_TestShot(weapon, aim);
 			I (g::parm0) = I (l_weapon);
 			QCPP_VSTORE (g::parm1, l_aim);
-			QCPP_CALL (231166, 2, qct::VR_Decap_TestShot);
+			QCPP_CALL (231166, 2, game::entry<qc::VR_Decap_TestShot>);
 			// bprint(sprintf("poptest: %g %s at the %s of %s from %.0f units (%.1f lengths): ", xTest, VR_Decap_HowName(weapon),
 			I (g::parm0) = I (l_weapon);
-			QCPP_CALL (231168, 1, qct::VR_Decap_HowName);
+			QCPP_CALL (231168, 1, game::entry<qc::VR_Decap_HowName>);
 			// (xTest == 44) ? "body" : "head", m.classname, range, range / VR_DECAP_PLAYER_LENGTH));
 			F (l_locked_4905) = F (l_xTest) == 44.0f;
 			I (l_locked_4906) = I (g::return_);
@@ -1259,7 +1260,7 @@ void VR_Decap_PopTest (float p0)
 					// VR_Decap_TestShot(wpn, at);
 					I (g::parm0) = I (l_wpn);
 					QCPP_VSTORE (g::parm1, l_at);
-					QCPP_CALL (231257, 2, qct::VR_Decap_TestShot);
+					QCPP_CALL (231257, 2, game::entry<qc::VR_Decap_TestShot>);
 					// float hp = (m.vr_decap_bserial == vr_sgib_blastserial) ? m.vr_decap_bn : 0;
 					I (l_locked_4905) = QCPP_LOAD (I (l_m), fld::vr_decap_bserial);
 					F (l_locked_4905) = F (l_locked_4905) == F (g::vr_sgib_blastserial);
@@ -1286,7 +1287,7 @@ void VR_Decap_PopTest (float p0)
 						I (l_c) = I (g::vr_decap_chance);
 						// float won = VR_Decap_Roll(m); // (its roll: random, vr_decap_pop_roll; Quad Damage pops all)
 						I (g::parm0) = I (l_m);
-						QCPP_CALL (231271, 1, qct::VR_Decap_Roll);
+						QCPP_CALL (231271, 1, game::entry<qc::VR_Decap_Roll>);
 						I (l_won) = I (l_return);
 						// armed++;
 						F (l_armed) = F (l_armed) + 1.0f;
@@ -1331,7 +1332,7 @@ void VR_Decap_PopTest (float p0)
 				QCPP_STOREP (I (l_locked_4905), I (737));
 				// bprint(sprintf("poptest: %g %s at %s's head from %.0f units (%.1f lengths): ", xTest, VR_Decap_HowName(wpn),
 				I (g::parm0) = I (l_wpn);
-				QCPP_CALL (231304, 1, qct::VR_Decap_HowName);
+				QCPP_CALL (231304, 1, game::entry<qc::VR_Decap_HowName>);
 				// m.classname, range, range / VR_DECAP_PLAYER_LENGTH));
 				F (l_locked_4905) = F (l_range) / F (g::VR_DECAP_PLAYER_LENGTH_);
 				I (g::parm3) = QCPP_LOAD (I (l_m), fld::classname);
@@ -2445,69 +2446,5 @@ void VR_Decap_TestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Decap_TestTarget ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_Decap_TestTarget (game::self (), F (OFS_PARM0)).ofs ();
-}
-void VR_Decap_TestBlow ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Decap_TestBlow (game::self (), QV (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4), F (OFS_PARM5));
-	QCPP_DONEG ();
-}
-void VR_Decap_TestSweep ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Decap_TestSweep (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1));
-}
-void VR_Decap_TestShot ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Decap_TestShot (F (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_Decap_TestBlastDamage ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Decap_TestBlastDamage (F (OFS_PARM0));
-}
-void VR_Decap_TestHeads ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Decap_TestHeads ();
-}
-void VR_Decap_PopTest ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Decap_PopTest (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_Decap_TestBluntBlow ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Decap_TestBluntBlow (game::self (), QV (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_Decap_BluntTest ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Decap_BluntTest (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_Decap_Test ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Decap_Test (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_Decap_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Decap_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

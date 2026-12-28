@@ -526,36 +526,3 @@ void ad_StartIntermissionCamera ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_SetupIntermissionCamera ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_SetupIntermissionCamera ();
-	QCPP_DONEG ();
-}
-void ad_FinishIntermissionCamera ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_FinishIntermissionCamera ();
-	QCPP_DONEG ();
-}
-void ad_NextIntermissionCamera ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_NextIntermissionCamera ();
-	QCPP_DONEG ();
-}
-void ad_CycleIntermissionCamera ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_CycleIntermissionCamera ();
-	QCPP_DONEG ();
-}
-void ad_StartIntermissionCamera ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_StartIntermissionCamera ();
-	QCPP_DONEG ();
-}
-} // namespace qct

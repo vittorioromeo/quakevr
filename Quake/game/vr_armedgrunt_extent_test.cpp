@@ -191,19 +191,5 @@ void VR_AGXT_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGXT_Front ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGXT_Front (Ent (I (OFS_PARM0)));
-}
-void VR_AGXT_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGXT_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -1,6 +1,7 @@
 // ad_mon_bossfiretop.cpp -- the game code of QuakeC's ad/ad_mon_bossfiretop.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
@@ -545,7 +546,7 @@ static void ad_ftop_rise2_act (Ent self)
 	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = qk::ATTN_NORM;
-	QCPP_CALL (607392, 5, qct::sound);
+	QCPP_CALL (607392, 5, game::entry<qc::sound>);
 }
 
 // ad/ad_mon_bossfiretop.qc:296
@@ -780,66 +781,3 @@ extern const game::FrameTable ad_mon_bossfiretop_frames {frames_ad_mon_bossfiret
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_ftop_track ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_track (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_idleframe ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_idleframe (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_attackframe ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_attackframe (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_fire ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_fire (game::self (), QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ftop_lightning ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_lightning (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_ftop_death11 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_death11 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_deathsequence ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_deathsequence (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ftop_wakeup ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ftop_wakeup (game::self ());
-	QCPP_DONEG ();
-}
-void ad_monster_firetopboss ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_firetopboss (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

@@ -1,6 +1,7 @@
 // cu_lights.cpp -- the game code of QuakeC's copper/cu_lights.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/honey.h"
@@ -786,7 +787,7 @@ void cu_light_torch_small_walltorch (Ent self)
 	I (OFS_PARM1) = qstr::progs_flame_mdl.id ();
 	QCPP_BUILTIN (807875, 2, 4); // setmodel
 	// cu_FireAmbient ();
-	QCPP_CALL (807876, 0, qct::cu_FireAmbient);
+	QCPP_CALL (807876, 0, game::entrySelf<qc::cu_FireAmbient>);
 	// makestatic (self);
 	I (OFS_PARM0) = self.ofs ();
 	QCPP_BUILTIN (807878, 1, 47); // makestatic
@@ -906,7 +907,7 @@ void cu_light_flame_small_yellow (Ent self)
 	I (OFS_PARM1) = qstr::progs_flame2_mdl.id ();
 	QCPP_BUILTIN (807895, 2, 4); // setmodel
 	// cu_FireAmbient ();
-	QCPP_CALL (807896, 0, qct::cu_FireAmbient);
+	QCPP_CALL (807896, 0, game::entrySelf<qc::cu_FireAmbient>);
 	// makestatic (self);
 	I (OFS_PARM0) = self.ofs ();
 	QCPP_BUILTIN (807898, 1, 47); // makestatic
@@ -922,7 +923,7 @@ void cu_light_flame_small_white ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_flame_small_white);
 	// cu_light_flame_small_yellow();
-	QCPP_CALL (807900, 0, qct::cu_light_flame_small_yellow);
+	QCPP_CALL (807900, 0, game::entrySelf<qc::cu_light_flame_small_yellow>);
 	// }
 }
 
@@ -1625,176 +1626,3 @@ void cu_target_lightstyle (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void cu_GetLightStyle ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::cu_GetLightStyle (F (OFS_PARM0)).id ();
-}
-void cu_InitLightStyles ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_InitLightStyles ();
-	QCPP_DONEG ();
-}
-void cu_light_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_use (game::self ());
-	QCPP_DONEG ();
-}
-void cu_bmodel_lightstyle ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_bmodel_lightstyle (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void cu_light_str ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::cu_light_str (F (OFS_PARM0)).id ();
-}
-void cu_light_inc_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_inc_use (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_message ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_message (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_oldstyle ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_oldstyle (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_fluoro ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_fluoro (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_fluorospark ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_fluorospark (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_globe ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_globe (game::self ());
-	QCPP_DONEG ();
-}
-void cu_FireAmbient ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_FireAmbient (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_torch_small_walltorch ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_torch_small_walltorch (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_flame_large_yellow ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_flame_large_yellow (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_flame_small_yellow ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_flame_small_yellow (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_flame_small_white ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_flame_small_white ();
-	QCPP_DONEG ();
-}
-void cu_light_candle_bob ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_candle_bob (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_candle_check_bob ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::cu_light_candle_check_bob (game::self ());
-}
-void cu_light_candle_group_off ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_candle_group_off (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_candle_group_on ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_candle_group_on (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_candle_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_candle_use (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_candle_group ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_candle_group (game::self ());
-	QCPP_DONEG ();
-}
-void cu_light_candle ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_light_candle (game::self ());
-	QCPP_DONEG ();
-}
-void cu_target_lightstyle_next ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::cu_target_lightstyle_next (game::self ()).id ();
-}
-void cu_lightstyle_switch ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_lightstyle_switch (Ent (I (OFS_PARM0)), Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void cu_target_lightstyle_go ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_lightstyle_go (game::self ());
-	QCPP_DONEG ();
-}
-void cu_target_lightstyle_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_lightstyle_use (game::self ());
-	QCPP_DONEG ();
-}
-void cu_target_lightstyle ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_target_lightstyle (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

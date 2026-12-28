@@ -352,37 +352,3 @@ glm::vec3 VR_Lean_Aim (Ent m, glm::vec3 dir, float lobbed)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Lean_Weight ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Lean_Weight (F (OFS_PARM0));
-}
-void VR_Lean_Scan ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Lean_Scan (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), QV (OFS_PARM2));
-}
-void VR_Lean_Sight ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Lean_Sight (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1));
-}
-void VR_Lean_Clear ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Lean_Clear (game::self (), Ent (I (OFS_PARM0)));
-}
-void VR_Lean_Spread ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Lean_Spread (Ent (I (OFS_PARM0)));
-}
-void VR_Lean_Aim ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_Lean_Aim (Ent (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2));
-	QSETV (OFS_RETURN, r);
-}
-} // namespace qct

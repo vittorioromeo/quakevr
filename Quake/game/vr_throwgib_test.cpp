@@ -617,41 +617,5 @@ void VR_TG_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_TG_Flags ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_TG_Flags ();
-}
-void VR_TG_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_TG_Begin ();
-	QCPP_DONEG ();
-}
-void VR_TG_Gibbed ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_TG_Gibbed (Ent (I (OFS_PARM0)));
-}
-void VR_TG_KillSpeed ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_TG_KillSpeed (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_TG_KillPush ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_TG_KillPush ();
-	QCPP_DONEG ();
-}
-void VR_TG_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_TG_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

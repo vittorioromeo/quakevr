@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/combat.h"
@@ -378,7 +379,7 @@ void VR_AGBY_Frame ()
 		F (OFS_PARM0) = bi::sprintf (qstr::agbayonet_timed_out_in_case_g, G->vr_agby_case, E (g_)->vr_ag_act, t0, F (OFS_RETURN))
 		                    .bits ();
 		F (OFS_PARM1) = 0.0f;
-		QCPP_CALL (714799, 2, qct::VR_AGT_Check);
+		QCPP_CALL (714799, 2, game::entry<qc::VR_AGT_Check>);
 		// VR_AGBY_End();
 		qc::VR_AGBY_End ();
 		// return;
@@ -425,7 +426,7 @@ void VR_AGBY_Frame ()
 		// VR_AGT_Check(sprintf("agbayonet: up close it thrusts with the bayonet (act seen %g)", vr_agby_thrust), vr_agby_thrust);
 		F (OFS_PARM0) = bi::sprintf (qstr::agbayonet_up_close_it_thrusts_with, G->vr_agby_thrust).bits ();
 		F (OFS_PARM1) = G->vr_agby_thrust;
-		QCPP_CALL (714833, 2, qct::VR_AGT_Check);
+		QCPP_CALL (714833, 2, game::entry<qc::VR_AGT_Check>);
 		// cvar_hget(cvarh_vr_agrunt_melee_dmg_fist)), vr_agp_stab_on == p &&
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_melee_dmg_fist);
 		bi::sprintf (qstr::agbayonet_its_stab_lands_on_you, G->vr_agp_stab_dmg, F (OFS_RETURN));
@@ -736,7 +737,7 @@ void VR_AGBY_SpawnOne ()
 	qc::VR_AGT_Hunt (G->vr_agt_grunt);
 	// VR_AGBY_Has(vr_agt_grunt)));
 	I (OFS_PARM0) = G->vr_agt_grunt.ofs ();
-	QCPP_CALL (715153, 1, qct::VR_AGBY_Has);
+	QCPP_CALL (715153, 1, game::entry<qc::VR_AGBY_Has>);
 	F (OFS_PARM1) = E (G->vr_agt_grunt)->classname.bits ();
 	I (OFS_PARM0) = qstr::agbayonet_a_s_with_a_bayonet.id ();
 	F (OFS_PARM2) = F (OFS_RETURN);
@@ -1107,77 +1108,5 @@ void VR_AGBY_LoopFrame (float atYou)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGBY_ShotAt ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGBY_ShotAt (F (OFS_PARM0));
-}
-void VR_AGBY_Chances ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGBY_Chances (Str (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AGBY_ChancesBack ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGBY_ChancesBack ();
-	QCPP_DONEG ();
-}
-void VR_AGBY_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGBY_Spawn (F (OFS_PARM0), F (OFS_PARM1), Str (I (OFS_PARM2))).ofs ();
-}
-void VR_AGBY_Has ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGBY_Has (Ent (I (OFS_PARM0)));
-}
-void VR_AGBY_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGBY_End ();
-	QCPP_DONEG ();
-}
-void VR_AGBY_To ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGBY_To (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AGBY_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGBY_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AGBY_SpawnOne ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGBY_SpawnOne ();
-	QCPP_DONEG ();
-}
-void VR_AGBY_StripFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGBY_StripFrame ();
-	QCPP_DONEG ();
-}
-void VR_AGBY_LoopStop ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGBY_LoopStop ();
-	QCPP_DONEG ();
-}
-void VR_AGBY_LoopFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGBY_LoopFrame (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

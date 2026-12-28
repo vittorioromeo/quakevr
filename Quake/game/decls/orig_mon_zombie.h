@@ -23,21 +23,3 @@ void zombie_lay12_pain (game::Ent, game::Ent, float);
 void monster_zombie_precache ();
 void monster_zombie ();
 } // namespace qc
-namespace qct
-{
-void zombie_lurk ();
-void ZombieGrenadeTouch ();
-void ZombieFireGrenade ();
-void zombie_missile ();
-void zombie_lie ();
-void zombie_die ();
-void zombie_fall ();
-void zombie_pain ();
-void VR_Zombie_SawDown ();
-void VR_Zombie_SawHurt ();
-void zombie_wake ();
-void zombie_escape ();
-void zombie_lay12_pain ();
-void monster_zombie_precache ();
-void monster_zombie ();
-} // namespace qct

@@ -11,10 +11,3 @@ void fish_die (game::Ent);
 void fish_pain (game::Ent, float);
 void monster_fish (game::Ent);
 } // namespace qc
-namespace qct
-{
-void fish_melee ();
-void fish_die ();
-void fish_pain ();
-void monster_fish ();
-} // namespace qct

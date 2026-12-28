@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
@@ -214,7 +215,7 @@ void VR_SKL_End ()
 	// VRSetHandEmpty(VR_Player(), cVR_MainHand);
 	F (OFS_PARM0) = bi::find (G->world, fld::classname, qstr::player).bits ();
 	F (OFS_PARM1) = qk::cVR_MainHand;
-	QCPP_CALL (303131, 2, qct::VRSetHandEmpty);
+	QCPP_CALL (303131, 2, game::entry<qc::VRSetHandEmpty>);
 	// vr_et_on = 0;
 	G->vr_et_on = 0.0f;
 	// if(vr_skl_save)
@@ -730,53 +731,5 @@ void VR_SKL_AfterLoad ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_SKL_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SKL_Begin ();
-	QCPP_DONEG ();
-}
-void VR_SKL_StabInto ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_SKL_StabInto (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1))).ofs ();
-}
-void VR_SKL_Stab ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_SKL_Stab (Ent (I (OFS_PARM0))).ofs ();
-}
-void VR_SKL_Shot ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_SKL_Shot (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1))).ofs ();
-}
-void VR_SKL_Gone ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SKL_Gone (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_SKL_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SKL_End ();
-	QCPP_DONEG ();
-}
-void VR_SKL_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SKL_Step ();
-	QCPP_DONEG ();
-}
-void VR_SKL_AfterLoad ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SKL_AfterLoad ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

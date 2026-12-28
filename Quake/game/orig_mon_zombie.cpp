@@ -1,6 +1,7 @@
 // orig_mon_zombie.cpp -- the game code of QuakeC's orig_mon_zombie.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/orig_mon_zombie.h"
 #include "decls/base.h"
@@ -732,19 +733,19 @@ void zombie_die (Ent self)
 	// ThrowHead ("progs/h_zombie.mdl", self.health);
 	F (OFS_PARM1) = self->health;
 	I (OFS_PARM0) = qstr::progs_h_zombie_mdl.id ();
-	QCPP_CALL (365630, 2, qct::ThrowHead);
+	QCPP_CALL (365630, 2, game::entrySelf<qc::ThrowHead>);
 	// ThrowGib("progs/gib1.mdl", self.health);
 	F (OFS_PARM1) = self->health;
 	I (OFS_PARM0) = qstr::progs_gib1_mdl.id ();
-	QCPP_CALL (365633, 2, qct::ThrowGib);
+	QCPP_CALL (365633, 2, game::entrySelf<qc::ThrowGib>);
 	// ThrowGib("progs/gib2.mdl", self.health);
 	F (OFS_PARM1) = self->health;
 	I (OFS_PARM0) = qstr::progs_gib2_mdl.id ();
-	QCPP_CALL (365636, 2, qct::ThrowGib);
+	QCPP_CALL (365636, 2, game::entrySelf<qc::ThrowGib>);
 	// ThrowGib("progs/gib3.mdl", self.health);
 	F (OFS_PARM1) = self->health;
 	I (OFS_PARM0) = qstr::progs_gib3_mdl.id ();
-	QCPP_CALL (365639, 2, qct::ThrowGib);
+	QCPP_CALL (365639, 2, game::entrySelf<qc::ThrowGib>);
 	// };
 }
 
@@ -1624,94 +1625,3 @@ extern const game::FrameTable orig_mon_zombie_frames {frames_orig_mon_zombie, (i
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void zombie_lurk ()
-{
-	float* const qg = qcvm->globals;
-	qc::zombie_lurk ();
-	QCPP_DONEG ();
-}
-void ZombieGrenadeTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ZombieGrenadeTouch ();
-	QCPP_DONEG ();
-}
-void ZombieFireGrenade ()
-{
-	float* const qg = qcvm->globals;
-	qc::ZombieFireGrenade (game::self (), QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void zombie_missile ()
-{
-	float* const qg = qcvm->globals;
-	qc::zombie_missile ();
-	QCPP_DONEG ();
-}
-void zombie_lie ()
-{
-	float* const qg = qcvm->globals;
-	qc::zombie_lie (game::self ());
-	QCPP_DONEG ();
-}
-void zombie_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::zombie_die (game::self ());
-	QCPP_DONEG ();
-}
-void zombie_fall ()
-{
-	float* const qg = qcvm->globals;
-	qc::zombie_fall (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void zombie_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::zombie_pain (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_Zombie_SawDown ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Zombie_SawDown (Ent (I (OFS_PARM0)));
-}
-void VR_Zombie_SawHurt ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Zombie_SawHurt (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void zombie_wake ()
-{
-	float* const qg = qcvm->globals;
-	qc::zombie_wake (game::self ());
-	QCPP_DONEG ();
-}
-void zombie_escape ()
-{
-	float* const qg = qcvm->globals;
-	qc::zombie_escape (game::self ());
-	QCPP_DONEG ();
-}
-void zombie_lay12_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::zombie_lay12_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void monster_zombie_precache ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_zombie_precache ();
-	QCPP_DONEG ();
-}
-void monster_zombie ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_zombie ();
-	QCPP_DONEG ();
-}
-} // namespace qct

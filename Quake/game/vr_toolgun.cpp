@@ -423,36 +423,3 @@ void VR_Toolgun_Remove (Ent e)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Toolgun_Precache ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Toolgun_Precache ();
-	QCPP_DONEG ();
-}
-void VR_SpawnLive_Finish ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SpawnLive_Finish ();
-	QCPP_DONEG ();
-}
-void weapon_toolgun ()
-{
-	float* const qg = qcvm->globals;
-	qc::weapon_toolgun ();
-	QCPP_DONEG ();
-}
-void VR_Toolgun_SpawnInHolster ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Toolgun_SpawnInHolster (game::self ());
-	QCPP_DONEG ();
-}
-void VR_Toolgun_Remove ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Toolgun_Remove (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-} // namespace qct

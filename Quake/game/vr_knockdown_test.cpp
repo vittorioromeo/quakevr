@@ -745,14 +745,5 @@ void VR_Knockdown_Test (float xMode)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Knockdown_Test ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Knockdown_Test (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -624,25 +624,5 @@ void VR_GibProps_TestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_GPT_Nearest ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_GPT_Nearest (F (OFS_PARM0)).ofs ();
-}
-void VR_GPT_Count ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_GPT_Count (game::Str (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_GibProps_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_GibProps_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

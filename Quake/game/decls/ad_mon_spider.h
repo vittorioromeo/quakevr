@@ -23,21 +23,3 @@ void ad_monster_wraithminion ();
 void ad_setup_spider ();
 void ad_minion_spider (glm::vec3, game::Ent);
 } // namespace qc
-namespace qct
-{
-void ad_spider_runpause ();
-void ad_spider_checkpause ();
-void ad_spider_spitacid ();
-void ad_spider_melee ();
-void ad_Spider_JumpTouch ();
-void ad_spider_droptouch ();
-void ad_spider_wakeup ();
-void ad_spider_growangle ();
-void ad_spider_grow ();
-void ad_spider_pain ();
-void ad_spider_die ();
-void ad_monster_spider ();
-void ad_monster_wraithminion ();
-void ad_setup_spider ();
-void ad_minion_spider ();
-} // namespace qct

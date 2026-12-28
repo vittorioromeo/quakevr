@@ -1069,45 +1069,5 @@ void VR_AGRB_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGRB_Trig ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGRB_Trig (F (OFS_PARM0)).id ();
-}
-void VR_AGRB_Point ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGRB_Point (F (OFS_PARM0)).id ();
-}
-void VR_AGRB_Pt ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGRB_Pt (F (OFS_PARM0));
-}
-void VR_AGRB_Bone ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGRB_Bone (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_AGRB_Next ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGRB_Next ();
-}
-void VR_AGRB_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRB_End (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_AGRB_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRB_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

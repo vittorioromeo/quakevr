@@ -480,52 +480,5 @@ void VR_STT5_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_STT5_Home ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_STT5_Home (F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_STT5_Yaw ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_STT5_Yaw (F (OFS_PARM0));
-}
-void VR_STT5_Get ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_STT5_Get (F (OFS_PARM0)).ofs ();
-}
-void VR_STT5_Find ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_STT5_Find (QV (OFS_PARM0)).ofs ();
-}
-void VR_STT5_Reset ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT5_Reset ();
-	QCPP_DONEG ();
-}
-void VR_STT5_State ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_STT5_State (Ent (I (OFS_PARM0)));
-}
-void VR_STT5_Check ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT5_Check (game::Str (I (OFS_PARM0)), game::Str (I (OFS_PARM1)), Ent (I (OFS_PARM2)), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_STT5_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT5_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

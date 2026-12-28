@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
@@ -338,7 +339,7 @@ void VR_MRT_Frame ()
 			// VR_AGT_Check(sprintf("meleerules: case %g timed out (no blow struck)", c), FALSE);
 			F (OFS_PARM0) = bi::sprintf (qstr::meleerules_case_g_timed_out_no, c).bits ();
 			F (OFS_PARM1) = 0.0f;
-			QCPP_CALL (713656, 2, qct::VR_AGT_Check);
+			QCPP_CALL (713656, 2, game::entry<qc::VR_AGT_Check>);
 			// vr_mrt_case = c + 1;
 			G->vr_mrt_case = c + 1.0f;
 			// vr_agt_step = 0;
@@ -832,43 +833,5 @@ void VR_MRT_ParryFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_MRT_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MRT_Spawn (F (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_MRT_HuntAll ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MRT_HuntAll (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_MRT_Shown ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_MRT_Shown (Ent (I (OFS_PARM0)), F (OFS_PARM1)).ofs ();
-}
-void VR_MRT_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MRT_Frame ();
-	QCPP_DONEG ();
-}
-void VR_MRT_SwingFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MRT_SwingFrame ();
-	QCPP_DONEG ();
-}
-void VR_MRT_ParryFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MRT_ParryFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

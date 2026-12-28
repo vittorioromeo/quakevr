@@ -252,20 +252,5 @@ void VR_Grapple_TestTouch ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Grapple_TestTake ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Grapple_TestTake ();
-	QCPP_DONEG ();
-}
-void VR_Grapple_TestTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Grapple_TestTouch ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

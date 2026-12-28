@@ -316,12 +316,3 @@ void map_dm3 ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void map_dm3 ()
-{
-	float* const qg = qcvm->globals;
-	qc::map_dm3 ();
-	QCPP_DONEG ();
-}
-} // namespace qct

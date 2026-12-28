@@ -441,35 +441,5 @@ void VR_AGCD_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGCD_Clients ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGCD_Clients ();
-}
-void VR_AGCD_MapGrunt ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGCD_MapGrunt ().ofs ();
-}
-void VR_AGCD_Gap ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGCD_Gap ();
-}
-void VR_AGCD_Blast ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGCD_Blast (QV (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AGCD_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGCD_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

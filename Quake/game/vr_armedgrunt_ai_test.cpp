@@ -1168,44 +1168,5 @@ void VR_AGLT_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGAIT_Setup ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAIT_Setup (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AGAIT_Defaults ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAIT_Defaults ();
-	QCPP_DONEG ();
-}
-void VR_AGAIT_Table ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAIT_Table (game::self ());
-	QCPP_DONEG ();
-}
-void VR_AGAIT_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAIT_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AGAIT_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAIT_Frame ();
-	QCPP_DONEG ();
-}
-void VR_AGLT_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGLT_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

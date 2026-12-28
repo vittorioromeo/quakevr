@@ -1028,53 +1028,5 @@ void VR_AGDD_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGDD_Method ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGDD_Method (F (OFS_PARM0));
-}
-void VR_AGDD_Kind ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGDD_Kind (F (OFS_PARM0));
-}
-void VR_AGDD_Wid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGDD_Wid (F (OFS_PARM0));
-}
-void VR_AGDD_One ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGDD_One (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_AGDD_Watch ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGDD_Watch (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AGDD_Phase ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGDD_Phase (Str (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AGDD_Knock ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGDD_Knock (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AGDD_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGDD_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

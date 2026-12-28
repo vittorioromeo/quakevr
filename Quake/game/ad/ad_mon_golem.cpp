@@ -1,6 +1,7 @@
 // ad_mon_golem.cpp -- the game code of QuakeC's ad/ad_mon_golem.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon_golem.h"
 #include "decls/ad.h"
@@ -583,7 +584,7 @@ static void ad_golem_stomp2_act (Ent self)
 	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = qk::ATTN_IDLE;
-	QCPP_CALL (569947, 5, qct::sound);
+	QCPP_CALL (569947, 5, game::entry<qc::sound>);
 }
 
 // ad/ad_mon_golem.qc:300
@@ -1513,90 +1514,3 @@ extern const game::FrameTable ad_mon_golem_frames {frames_ad_mon_golem, (int)Q_C
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_golem_ai_walk ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_ai_walk ();
-	QCPP_DONEG ();
-}
-void ad_golem_ai_run ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_ai_run ();
-	QCPP_DONEG ();
-}
-void ad_golem_mcharge ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_mcharge (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_golem_footstomp ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_footstomp (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_melee (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_rockstorm ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_rockstorm (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_magtime ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_magtime (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_golem_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_die ();
-	QCPP_DONEG ();
-}
-void ad_golem_birth ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_birth (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wakefinished ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wakefinished (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_wakeup ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_wakeup (game::self ());
-	QCPP_DONEG ();
-}
-void ad_golem_statue ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_golem_statue (game::self ());
-	QCPP_DONEG ();
-}
-void ad_monster_golem ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_golem ();
-	QCPP_DONEG ();
-}
-} // namespace qct

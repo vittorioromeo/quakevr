@@ -1,6 +1,7 @@
 // ad_mon_dog.cpp -- the game code of QuakeC's ad/ad_mon_dog.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon_dog.h"
 #include "decls/ad.h"
@@ -313,7 +314,7 @@ void ad_dog_bite ()
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEDOG, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
-	QCPP_CALL (538496, 3, qct::VR_MeleeBlow);
+	QCPP_CALL (538496, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		return;
@@ -848,36 +849,3 @@ extern const game::FrameTable ad_mon_dog_frames {frames_ad_mon_dog, (int)Q_COUNT
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_dog_bite ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dog_bite ();
-	QCPP_DONEG ();
-}
-void ad_Dog_JumpTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Dog_JumpTouch ();
-	QCPP_DONEG ();
-}
-void ad_dog_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dog_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_dog_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dog_die ();
-	QCPP_DONEG ();
-}
-void ad_monster_dog ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_dog ();
-	QCPP_DONEG ();
-}
-} // namespace qct

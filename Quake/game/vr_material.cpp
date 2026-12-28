@@ -98,21 +98,3 @@ float VR_Mat_Has (game::Ent e, float xBit)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Mat_Row ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Mat_Row (F (OFS_PARM0));
-}
-void VR_Mat_Is ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Mat_Is (F (OFS_PARM0), F (OFS_PARM1));
-}
-void VR_Mat_Has ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Mat_Has (game::Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-} // namespace qct

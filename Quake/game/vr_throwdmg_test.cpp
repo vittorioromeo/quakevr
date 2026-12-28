@@ -608,50 +608,5 @@ void VR_TD_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_TD_Kind ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_TD_Kind (F (OFS_PARM0));
-}
-void VR_TD_Dagger ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_TD_Dagger (F (OFS_PARM0));
-}
-void VR_TD_Way ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_TD_Way (F (OFS_PARM0));
-}
-void VR_TD_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_TD_Name (F (OFS_PARM0)).id ();
-}
-void VR_TD_Start ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_TD_Start ();
-	QCPP_DONEG ();
-}
-void VR_TD_Gibbed ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_TD_Gibbed (Ent (I (OFS_PARM0)));
-}
-void VR_TD_Off ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_TD_Off (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void VR_TD_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_TD_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

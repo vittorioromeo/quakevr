@@ -1,6 +1,7 @@
 // ad_mon_bossidchthon.cpp -- the game code of QuakeC's ad/ad_mon_bossidchthon.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon_bossidchthon.h"
 #include "decls/ad.h"
@@ -353,7 +354,7 @@ static void ad_idchthon_rise2_act (Ent self)
 	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = qk::ATTN_NORM;
-	QCPP_CALL (600736, 5, qct::sound);
+	QCPP_CALL (600736, 5, game::entry<qc::sound>);
 }
 
 // ad/ad_mon_bossidchthon.qc:193
@@ -571,7 +572,7 @@ static void ad_idchthon_death1_act (Ent self)
 	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = qk::ATTN_NORM;
-	QCPP_CALL (601048, 5, qct::sound);
+	QCPP_CALL (601048, 5, game::entry<qc::sound>);
 }
 
 // ad/ad_mon_bossidchthon.qc:343
@@ -950,72 +951,3 @@ extern const game::FrameTable ad_mon_bossidchthon_frames {frames_ad_mon_bossidch
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_idchthon_tracking ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_tracking ();
-	QCPP_DONEG ();
-}
-void ad_idchthon_missile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_missile (QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_idchthon_face ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_face (game::self ());
-	QCPP_DONEG ();
-}
-void ad_idchthon_awake ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_idchthon_awake (game::self ());
-	QCPP_DONEG ();
-}
-void ad_lightning_fire ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lightning_fire ();
-	QCPP_DONEG ();
-}
-void ad_lightning_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_lightning_use ();
-	QCPP_DONEG ();
-}
-void ad_monster_boss ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_boss (game::self ());
-	QCPP_DONEG ();
-}
-void ad_event_lightning ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_event_lightning (game::self ());
-	QCPP_DONEG ();
-}
-void ad_teleporttrain_target ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_teleporttrain_target (game::self ());
-	QCPP_DONEG ();
-}
-void ad_teleporttrain_next ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_teleporttrain_next (game::self ());
-	QCPP_DONEG ();
-}
-void ad_misc_teleporttrain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_misc_teleporttrain (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

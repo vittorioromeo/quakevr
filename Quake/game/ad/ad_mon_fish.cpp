@@ -1,6 +1,7 @@
 // ad_mon_fish.cpp -- the game code of QuakeC's ad/ad_mon_fish.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
@@ -211,7 +212,7 @@ void ad_fish_melee ()
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEFISH, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
-	QCPP_CALL (539114, 3, qct::VR_MeleeBlow);
+	QCPP_CALL (539114, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		return;
@@ -637,84 +638,3 @@ extern const game::FrameTable ad_mon_fish_frames {frames_ad_mon_fish, (int)Q_COU
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_f_swim ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_f_swim ();
-	QCPP_DONEG ();
-}
-void ad_f_stand ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_f_stand ();
-	QCPP_DONEG ();
-}
-void ad_f_walk ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_f_walk ();
-	QCPP_DONEG ();
-}
-void ad_f_run ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_f_run ();
-	QCPP_DONEG ();
-}
-void ad_fish_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_fish_melee ();
-	QCPP_DONEG ();
-}
-void ad_f_attack2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_f_attack2 ();
-	QCPP_DONEG ();
-}
-void ad_f_attack ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_f_attack (game::self ());
-	QCPP_DONEG ();
-}
-void ad_f_pain2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_f_pain2 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_fish_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_fish_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_f_deathend ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_f_deathend (game::self ());
-	QCPP_DONEG ();
-}
-void ad_f_death2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_f_death2 ();
-	QCPP_DONEG ();
-}
-void ad_fish_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_fish_die ();
-	QCPP_DONEG ();
-}
-void ad_monster_fish ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_fish ();
-	QCPP_DONEG ();
-}
-} // namespace qct

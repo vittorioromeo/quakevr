@@ -1,6 +1,7 @@
 // ad_ai_states.cpp -- the game code of QuakeC's ad/ad_ai_states.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/ad_ai.h"
@@ -317,7 +318,7 @@ void ad_ai_run (float ad_dist)
 	// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
 	F (OFS_PARM0) = qc::ad_SUB_entEnemyTarget (game::self ()).bits ();
 	F (OFS_PARM1) = 0.0f;
-	QCPP_CALL (472002, 2, qct::ad_range_distance);
+	QCPP_CALL (472002, 2, game::entrySelf<qc::ad_range_distance>);
 	game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
 	// if (self.ad_turretactive.ad_classtype == ad_CT_TRIGMONTURRET && ad_enemy_vis && self.ad_th_missile) {
 	if (((E (E (G->self)->ad_turretactive)->ad_classtype == qk::ad_CT_TRIGMONTURRET) && G->ad_enemy_vis) &&
@@ -432,24 +433,3 @@ void ad_ai_run (float ad_dist)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_ai_stand ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_stand ();
-	QCPP_DONEG ();
-}
-void ad_ai_walk ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_walk (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_run ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_run (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct

@@ -23,22 +23,3 @@ void ad_monster_dknight ();
 void ad_monster_dknightghost ();
 void ad_monster_death_knight ();
 } // namespace qc
-namespace qct
-{
-void ad_dk_stand ();
-void ad_dk_walk ();
-void ad_dknight_melee ();
-void ad_dknight_pain ();
-void ad_dknight_die ();
-void ad_dknight_ghostnull ();
-void ad_dknight_ghost_glow ();
-void ad_dknight_ghost_particle ();
-void ad_dknight_ghost_use ();
-void ad_dknight_ghost_fade ();
-void ad_dknight_ghost_off ();
-void ad_dknight_ghost_on ();
-void ad_dknight_sword_sound ();
-void ad_monster_dknight ();
-void ad_monster_dknightghost ();
-void ad_monster_death_knight ();
-} // namespace qct

@@ -325,34 +325,3 @@ void VR_RevGrip_Flip (Ent self, float xHand)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_RevGrip_OnTake ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_RevGrip_OnTake (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4));
-}
-void VR_RevGrip_Embed ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RevGrip_Embed (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_RevGrip_TakeCarried ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_RevGrip_TakeCarried (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_RevGrip_HandFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RevGrip_HandFrame (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_RevGrip_Flip ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RevGrip_Flip (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct

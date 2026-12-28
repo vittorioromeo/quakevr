@@ -146,34 +146,3 @@ float VR_DamageCredit_Accepts (Ent xTarget, Ent xInflictor)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void WeaponIdToDamageCredit ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::WeaponIdToDamageCredit (F (OFS_PARM0));
-}
-void VR_DamageCredit_SetWeapon ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DamageCredit_SetWeapon (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_DamageCredit_FromHand ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DamageCredit_FromHand (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_DamageCredit_Inherit ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DamageCredit_Inherit (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_DamageCredit_Accepts ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DamageCredit_Accepts (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-} // namespace qct

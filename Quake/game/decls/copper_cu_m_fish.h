@@ -20,19 +20,3 @@ void cu_monster_fish_spawn ();
 void cu_monster_fish_spawner ();
 void cu_monster_fish ();
 } // namespace qc
-namespace qct
-{
-void cu_fish_melee ();
-void cu_fish_checkdash ();
-void cu_fish_checkcontinuedash ();
-void cu_f_dash ();
-void cu_f_attack ();
-void cu_fish_pain ();
-void cu_fish_throwgib ();
-void cu_fish_gib ();
-void cu_fish_die ();
-void cu_fish_check_attack ();
-void cu_monster_fish_spawn ();
-void cu_monster_fish_spawner ();
-void cu_monster_fish ();
-} // namespace qct

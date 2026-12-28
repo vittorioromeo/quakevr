@@ -1,6 +1,7 @@
 // vr_arena_supply.cpp -- the game code of QuakeC's vr_arena_supply.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_arena.h"
 #include "decls/vr_util.h"
@@ -627,7 +628,7 @@ void VR_ARENA_SupplyFrame ()
 		{
 			F (OFS_PARM0) = bi::sprintf (qstr::s_nl, s).bits ();
 			F (OFS_PARM1) = qk::AR_SAY;
-			QCPP_CALL (697151, 2, qct::VR_ARENA_ShowAll);
+			QCPP_CALL (697151, 2, game::entry<qc::VR_ARENA_ShowAll>);
 		}
 		// }
 	}
@@ -655,87 +656,3 @@ void VR_ARENA_SupplyReset ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_ARENA_Opt_Scatter ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_Opt_Scatter ();
-}
-void VR_ARENA_Opt_Shards ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_Opt_Shards ();
-}
-void VR_ARENA_DropSeed ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ARENA_DropSeed (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_ARENA_DropRand ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_DropRand ();
-}
-void VR_ARENA_ShardCount ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_ShardCount ();
-}
-void VR_ARNAV_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ARNAV_Frame ();
-	QCPP_DONEG ();
-}
-void VR_ARNAV_Ready ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARNAV_Ready ();
-}
-void VR_ARENA_ScatterBegin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ARENA_ScatterBegin (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_ARENA_ScatterCrowded ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_ScatterCrowded (QV (OFS_PARM0));
-}
-void VR_ARENA_SupplyRoom ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_SupplyRoom (QV (OFS_PARM0));
-}
-void VR_ARENA_ScatterPlace ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_ARENA_ScatterPlace ();
-	QSETV (OFS_RETURN, r);
-}
-void VR_ARENA_ListAdd ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ARENA_ListAdd (game::Str (I (OFS_PARM0)), game::Str (I (OFS_PARM1))).id ();
-}
-void VR_ARENA_SupplyLine ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ARENA_SupplyLine ().id ();
-}
-void VR_ARENA_SupplyFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ARENA_SupplyFrame ();
-	QCPP_DONEG ();
-}
-void VR_ARENA_SupplyReset ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ARENA_SupplyReset ();
-	QCPP_DONEG ();
-}
-} // namespace qct

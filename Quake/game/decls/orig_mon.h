@@ -33,32 +33,3 @@ void Wiz_Missile ();
 void monster_wizard_precache ();
 void monster_wizard (game::Ent);
 } // namespace qc
-namespace qct
-{
-void finale_1 ();
-void finale_2 ();
-void finale_3 ();
-void finale_4 ();
-void nopain ();
-void monster_oldone ();
-void shalrath_pain ();
-void shalrath_die ();
-void ShalMissile ();
-void ShalHome ();
-void ShalMissileTouch ();
-void monster_shalrath ();
-void Tar_JumpTouch ();
-void tbaby_checknew ();
-void tbaby_mitosis ();
-void monster_tarbaby ();
-void WizardCheckAttack ();
-void WizardAttackFinished ();
-void Wiz_FastFire ();
-void Wiz_StartFast ();
-void Wiz_idlesound ();
-void wiz_die ();
-void Wiz_Pain ();
-void Wiz_Missile ();
-void monster_wizard_precache ();
-void monster_wizard ();
-} // namespace qct

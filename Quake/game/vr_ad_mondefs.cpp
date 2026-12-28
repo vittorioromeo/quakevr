@@ -47,11 +47,3 @@ float VR_AD_Code (game::Ent e)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AD_Code ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_Code (game::Ent (I (OFS_PARM0)));
-}
-} // namespace qct

@@ -703,56 +703,5 @@ void VR_AGMR_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGMR_Wid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGMR_Wid (F (OFS_PARM0));
-}
-void VR_AGMR_Flags ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGMR_Flags (F (OFS_PARM0));
-}
-void VR_AGMR_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGMR_Name (F (OFS_PARM0)).id ();
-}
-void VR_AGMR_Kind ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGMR_Kind (F (OFS_PARM0)).id ();
-}
-void VR_AGMR_Dist ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGMR_Dist (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void VR_AGMR_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGMR_Spawn (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3)).ofs ();
-}
-void VR_AGMR_PlaceYou ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGMR_PlaceYou (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_AGMR_Watch ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGMR_Watch (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_AGMR_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGMR_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

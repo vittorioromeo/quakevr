@@ -275,24 +275,3 @@ void item_powerup_belt (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void newitems_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::newitems_touch (game::self ());
-	QCPP_DONEG ();
-}
-void item_powerup_shield ()
-{
-	float* const qg = qcvm->globals;
-	qc::item_powerup_shield (game::self ());
-	QCPP_DONEG ();
-}
-void item_powerup_belt ()
-{
-	float* const qg = qcvm->globals;
-	qc::item_powerup_belt (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

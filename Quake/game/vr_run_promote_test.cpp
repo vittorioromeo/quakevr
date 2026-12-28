@@ -133,13 +133,5 @@ float VR_Run_PromoteCheck (float setting, float, float)
 
 } // namespace qc
 
-namespace qct
-{
-void VR_Run_PromoteCheck ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Run_PromoteCheck (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-} // namespace qct
 
 #endif

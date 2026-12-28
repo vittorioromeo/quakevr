@@ -385,35 +385,3 @@ void superlavaspike_touch ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void launch_lava_spike ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::launch_lava_spike (game::self (), QV (OFS_PARM0), QV (OFS_PARM1)).ofs ();
-}
-void W_FireSuperLavaSpikes ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_FireSuperLavaSpikes (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void W_FireLavaSpikes ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_FireLavaSpikes (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void lavaspike_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::lavaspike_touch ();
-	QCPP_DONEG ();
-}
-void superlavaspike_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::superlavaspike_touch ();
-	QCPP_DONEG ();
-}
-} // namespace qct

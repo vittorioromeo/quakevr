@@ -18,17 +18,3 @@ void cu_monster_tarbaby_spawn ();
 void cu_monster_tarbaby_spawner ();
 void cu_monster_tarbaby ();
 } // namespace qc
-namespace qct
-{
-void cu_tbaby_idle ();
-void cu_tar_visible ();
-void cu_Tar_Max ();
-void cu_Tar_Forget ();
-void cu_Tar_JumpTouchGround ();
-void cu_Tar_JumpTouch ();
-void cu_tbaby_pain ();
-void cu_tbaby_check_attack ();
-void cu_monster_tarbaby_spawn ();
-void cu_monster_tarbaby_spawner ();
-void cu_monster_tarbaby ();
-} // namespace qct

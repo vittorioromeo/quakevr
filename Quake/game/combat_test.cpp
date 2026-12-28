@@ -320,31 +320,5 @@ void VR_TestHurt_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_TestOnly ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_TestOnly (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_TestSkips ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_TestSkips (Ent (I (OFS_PARM0)));
-}
-void VR_TestKill_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_TestKill_Frame ();
-	QCPP_DONEG ();
-}
-void VR_TestHurt_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_TestHurt_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

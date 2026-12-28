@@ -1,6 +1,7 @@
 // ad_mon_dcrossbow.cpp -- the game code of QuakeC's ad/ad_mon_dcrossbow.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon_dcrossbow.h"
 #include "decls/ad.h"
@@ -498,7 +499,7 @@ static void ad_dcrossbow_fire15_act (Ent self)
 	F (OFS_PARM1) = qk::CHAN_WEAPON;
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = qk::ATTN_NORM;
-	QCPP_CALL (552387, 5, qct::sound);
+	QCPP_CALL (552387, 5, game::entry<qc::sound>);
 }
 
 // ad/ad_mon_dcrossbow.qc:366
@@ -1427,65 +1428,3 @@ extern const game::FrameTable ad_mon_dcrossbow_frames {frames_ad_mon_dcrossbow, 
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_ADKnightBoltSpeed ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ADKnightBoltSpeed ();
-}
-void ad_dcrossbow_shot ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dcrossbow_shot (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dcrossbow_checkattack ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dcrossbow_checkattack ();
-	QCPP_DONEG ();
-}
-void ad_dcrossbow_checkslide ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dcrossbow_checkslide ();
-	QCPP_DONEG ();
-}
-void ad_dcrossbow_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dcrossbow_melee (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dcrossbow_checkmelee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dcrossbow_checkmelee ();
-	QCPP_DONEG ();
-}
-void ad_dcrossbow_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dcrossbow_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_dcrossbow_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dcrossbow_die ();
-	QCPP_DONEG ();
-}
-void ad_dcrossbow_crossbow_sound ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dcrossbow_crossbow_sound (game::self ());
-	QCPP_DONEG ();
-}
-void ad_monster_dcrossbow ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_dcrossbow ();
-	QCPP_DONEG ();
-}
-} // namespace qct

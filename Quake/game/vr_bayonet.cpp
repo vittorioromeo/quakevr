@@ -113,18 +113,3 @@ void vr_bayonet (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Bayonet_Precache ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Bayonet_Precache ();
-	QCPP_DONEG ();
-}
-void vr_bayonet ()
-{
-	float* const qg = qcvm->globals;
-	qc::vr_bayonet (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

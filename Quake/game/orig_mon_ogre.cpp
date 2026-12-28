@@ -1419,76 +1419,10 @@ extern const game::FrameTable orig_mon_ogre_frames {frames_orig_mon_ogre, (int)Q
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void OgreGrenadeExplode ()
-{
-	float* const qg = qcvm->globals;
-	qc::OgreGrenadeExplode ();
-	QCPP_DONEG ();
-}
-void OgreGrenadeTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::OgreGrenadeTouch ();
-	QCPP_DONEG ();
-}
 void OgreGrenadeAim ()
 {
 	float* const qg = qcvm->globals;
 	qc::OgreGrenadeAim (game::self (), Ent (I (OFS_PARM0)), game::self ()->origin);
-	QCPP_DONEG ();
-}
-void OgreFireGrenade ()
-{
-	float* const qg = qcvm->globals;
-	qc::OgreFireGrenade (game::self ());
-	QCPP_DONEG ();
-}
-void chainsaw ()
-{
-	float* const qg = qcvm->globals;
-	qc::chainsaw (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ogre_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ogre_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void OgreDrop ()
-{
-	float* const qg = qcvm->globals;
-	qc::OgreDrop ();
-	QCPP_DONEG ();
-}
-void ogre_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ogre_die ();
-	QCPP_DONEG ();
-}
-void ogre_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ogre_melee (game::self ());
-	QCPP_DONEG ();
-}
-void monster_ogre_precache ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_ogre_precache ();
-	QCPP_DONEG ();
-}
-void monster_ogre_real ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_ogre_real (game::self ());
-	QCPP_DONEG ();
-}
-void monster_ogre ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_ogre (game::self ());
 	QCPP_DONEG ();
 }
 } // namespace qct

@@ -369,25 +369,5 @@ void VR_WeaponInst_Test ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_WeaponInst_TestDesc ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_WeaponInst_TestDesc (Ent (I (OFS_PARM0)), F (OFS_PARM1)).id ();
-}
-void VR_WeaponInst_TestList ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_WeaponInst_TestList (game::self ());
-	QCPP_DONEG ();
-}
-void VR_WeaponInst_Test ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_WeaponInst_Test ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

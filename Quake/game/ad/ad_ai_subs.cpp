@@ -1,6 +1,7 @@
 // ad_ai_subs.cpp -- the game code of QuakeC's ad/ad_ai_subs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/ad_ai.h"
@@ -1802,7 +1803,7 @@ void ad_ai_melee ()
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEFRONT, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
-	QCPP_CALL (471340, 3, qct::VR_MeleeBlow);
+	QCPP_CALL (471340, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		return;
@@ -1870,7 +1871,7 @@ void ad_ai_meleesmash (float ad_dmg_multiplier)
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, qk::ad_MONAI_MELEEZTALL);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
-	QCPP_CALL (471408, 3, qct::VR_MeleeBlow);
+	QCPP_CALL (471408, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		return;
@@ -1948,7 +1949,7 @@ void ad_ai_melee_side ()
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESIDE, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
-	QCPP_CALL (471488, 3, qct::VR_MeleeBlow);
+	QCPP_CALL (471488, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		return;
@@ -2219,282 +2220,8 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ad_check_liquidblock ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_check_liquidblock (game::self (), QV (OFS_PARM0), QV (OFS_PARM1));
-}
-void ad_visible ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_visible (game::self (), Ent (I (OFS_PARM0)));
-}
-void ad_visxray ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_visxray (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2), F (OFS_PARM3));
-}
-void ad_visang ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_visang (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2), F (OFS_PARM3));
-}
-void ad_visblocked ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_visblocked (game::self (), Ent (I (OFS_PARM0)));
-}
-void ad_visblocked_wide ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_visblocked_wide (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2));
-}
-void ad_infront ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_infront (game::self (), Ent (I (OFS_PARM0)));
-}
-void ad_range ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_range (game::self (), Ent (I (OFS_PARM0)));
-}
-void ad_range_distance ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void ad_rangeattack_check ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_rangeattack_check (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void ad_targangle ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_targangle (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), F (OFS_PARM3));
-}
-void ad_viewangle ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_viewangle (QV (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4));
-}
-void ad_targzone ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_targzone (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void ad_HuntTarget ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_HuntTarget (game::self ());
-	QCPP_DONEG ();
-}
 void ad_FoundTarget ()
 {
 	qc::ad_FoundTarget (game::self ());
-}
-void ad_FoundHuntTarget ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_FoundHuntTarget (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_FindTarget ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_FindTarget ();
-}
-void ad_ai_face ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_face (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ai_forward ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_forward (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_faceforward ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_faceforward (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_back ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_back (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_backface ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_backface (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_pain (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_painforward ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_painforward (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_turn ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_turn ();
-	QCPP_DONEG ();
-}
-void ad_FacingIdeal ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_FacingIdeal (game::self ());
-}
-void ad_ai_trackenemy ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_ai_trackenemy (game::self ());
-}
-void ad_ai_resetangles ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_resetangles (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ai_charge ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_charge (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_chargenoturn ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_chargenoturn (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_charge_side ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_charge_side (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ai_charge_front ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_charge_front (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ai_run_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_run_melee ();
-	QCPP_DONEG ();
-}
-void ad_ai_run_missile ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_run_missile ();
-	QCPP_DONEG ();
-}
-void ad_ai_run_jump ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_run_jump ();
-	QCPP_DONEG ();
-}
-void ad_ai_run_slide ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_run_slide (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_run_sidestep ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_run_sidestep (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_run_backward ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_run_backward (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_foundbreakable ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_ai_foundbreakable (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-}
-void ad_ai_tracebreakable ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_ai_tracebreakable (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-}
-void ad_ai_immunebreakable ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_ai_immunebreakable (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void ad_ai_damagebreakable ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_damagebreakable (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_jumpbreakable ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_jumpbreakable (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_CheckBlockedBreakable ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_CheckBlockedBreakable (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ai_checkmelee ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_ai_checkmelee (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-}
-void ad_ai_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_melee ();
-	QCPP_DONEG ();
-}
-void ad_ai_meleesmash ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_meleesmash (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_ai_melee_side ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_melee_side ();
-	QCPP_DONEG ();
-}
-void ad_ai_shockwave_think ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_shockwave_think (game::self ());
-	QCPP_DONEG ();
-}
-void ad_ai_shockwave ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ai_shockwave (QV (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4));
-	QCPP_DONEG ();
 }
 } // namespace qct

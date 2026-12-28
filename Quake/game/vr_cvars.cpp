@@ -92,23 +92,3 @@ void VR_CVars_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_CVar_Make ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_CVar_Make (Str (I (OFS_PARM0)));
-}
-void VR_CVars_InitAllHandles ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_CVars_InitAllHandles ();
-	QCPP_DONEG ();
-}
-void VR_CVars_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_CVars_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct

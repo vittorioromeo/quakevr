@@ -1,6 +1,7 @@
 // ad_mon_steelclaw.cpp -- the game code of QuakeC's ad/ad_mon_steelclaw.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon_steelclaw.h"
 #include "decls/ad.h"
@@ -264,7 +265,7 @@ void ad_steelc_melee ()
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESTEELCLAW, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
-	QCPP_CALL (585147, 3, qct::VR_MeleeBlow);
+	QCPP_CALL (585147, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		return;
@@ -820,48 +821,3 @@ extern const game::FrameTable ad_mon_steelclaw_frames {frames_ad_mon_steelclaw, 
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_steelc_runpause ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_runpause ();
-	QCPP_DONEG ();
-}
-void ad_steelc_checkpause ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_checkpause (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_steelc_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_melee ();
-	QCPP_DONEG ();
-}
-void ad_steelc_JumpTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_JumpTouch ();
-	QCPP_DONEG ();
-}
-void ad_steelc_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_steelc_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_steelc_die ();
-	QCPP_DONEG ();
-}
-void ad_monster_steelclaw ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_steelclaw ();
-	QCPP_DONEG ();
-}
-} // namespace qct

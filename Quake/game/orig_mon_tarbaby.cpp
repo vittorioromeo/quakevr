@@ -731,30 +731,3 @@ extern const game::FrameTable orig_mon_tarbaby_frames {frames_orig_mon_tarbaby, 
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void Tar_JumpTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::Tar_JumpTouch ();
-	QCPP_DONEG ();
-}
-void tbaby_checknew ()
-{
-	float* const qg = qcvm->globals;
-	qc::tbaby_checknew ();
-	QCPP_DONEG ();
-}
-void tbaby_mitosis ()
-{
-	float* const qg = qcvm->globals;
-	qc::tbaby_mitosis (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void monster_tarbaby ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_tarbaby (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

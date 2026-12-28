@@ -511,47 +511,5 @@ void VR_ED_Step ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_ED_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ED_Begin ();
-	QCPP_DONEG ();
-}
-void VR_ED_Give ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ED_Give (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_ED_HandName ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ED_HandName (F (OFS_PARM0)).id ();
-}
-void VR_ED_Blade ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ED_Blade (game::self ()).ofs ();
-}
-void VR_ED_Bit ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ED_Bit (F (OFS_PARM0));
-}
-void VR_ED_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ED_Next ();
-	QCPP_DONEG ();
-}
-void VR_ED_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ED_Step ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

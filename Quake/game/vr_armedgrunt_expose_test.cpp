@@ -806,51 +806,5 @@ void VR_AGX_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGX_Wid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGX_Wid (F (OFS_PARM0));
-}
-void VR_AGX_CaseName ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGX_CaseName (F (OFS_PARM0)).id ();
-}
-void VR_AGX_PartName ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGX_PartName (F (OFS_PARM0)).id ();
-}
-void VR_AGX_Blocked ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGX_Blocked ();
-}
-void VR_AGX_Box ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGX_Box (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_AGX_InFlight ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGX_InFlight (Ent (I (OFS_PARM0)));
-}
-void VR_AGX_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGX_End ();
-	QCPP_DONEG ();
-}
-void VR_AGX_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGX_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

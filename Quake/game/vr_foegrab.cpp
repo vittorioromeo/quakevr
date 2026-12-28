@@ -217,26 +217,3 @@ float VR_FoeGrab_Released (Ent, float xHand, float xWhy)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_FoeGrab_Size ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FoeGrab_Size (Ent (I (OFS_PARM0)));
-}
-void VR_FoeGrab_Strength ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FoeGrab_Strength (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_FoeGrab_Taken ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FoeGrab_Taken (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_FoeGrab_Released ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FoeGrab_Released (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-}
-} // namespace qct

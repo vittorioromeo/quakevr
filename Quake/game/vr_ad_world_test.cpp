@@ -593,14 +593,5 @@ void AD_WorldTest (float request, Ent p)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void AD_WorldTest ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_WorldTest (F (OFS_PARM0), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

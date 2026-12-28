@@ -302,30 +302,3 @@ extern const game::FrameTable rogue_invis_sw_frames {frames_rogue_invis_sw, (int
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void sword_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::sword_die (game::self ());
-	QCPP_DONEG ();
-}
-void sword_pause ()
-{
-	float* const qg = qcvm->globals;
-	qc::sword_pause (game::self ());
-	QCPP_DONEG ();
-}
-void sword_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::sword_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void monster_sword ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_sword (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

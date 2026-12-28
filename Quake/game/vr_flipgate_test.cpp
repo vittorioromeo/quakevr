@@ -537,25 +537,5 @@ void VR_FGT_Frame (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_FGT_Spot ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FGT_Spot (game::self (), F (OFS_PARM0));
-}
-void VR_FGT_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FGT_Begin ();
-	QCPP_DONEG ();
-}
-void VR_FGT_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FGT_Frame (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

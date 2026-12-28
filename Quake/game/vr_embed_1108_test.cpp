@@ -870,26 +870,5 @@ void VR_E8_Step ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_E8_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_E8_Begin ();
-	QCPP_DONEG ();
-}
-void VR_E8_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_E8_Next (game::self ());
-	QCPP_DONEG ();
-}
-void VR_E8_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_E8_Step ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -462,25 +462,5 @@ void VR_DropCapTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_DropCapTest_Count ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DropCapTest_Count (F (OFS_PARM0));
-}
-void VR_DropCapTest_Think ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DropCapTest_Think ();
-	QCPP_DONEG ();
-}
-void VR_DropCapTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DropCapTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

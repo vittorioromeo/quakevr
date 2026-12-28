@@ -1467,13 +1467,5 @@ float VR_TestImpulse ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_TestImpulse ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_TestImpulse ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

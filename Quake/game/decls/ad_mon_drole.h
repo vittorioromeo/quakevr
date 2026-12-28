@@ -15,14 +15,3 @@ void ad_drole_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_drole_die ();
 void ad_monster_drole ();
 } // namespace qc
-namespace qct
-{
-void ad_drole_run ();
-void ad_drole_claw ();
-void ad_drole_charge ();
-void ad_drole_melee ();
-void ad_drole_fire ();
-void ad_drole_pain ();
-void ad_drole_die ();
-void ad_monster_drole ();
-} // namespace qct

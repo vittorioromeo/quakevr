@@ -624,36 +624,5 @@ void VR_OGFT_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_OGFT_KindName ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_OGFT_KindName ().id ();
-}
-void VR_OGFT_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_OGFT_Spawn (QV (OFS_PARM0), F (OFS_PARM1)).ofs ();
-}
-void VR_OGFT_Remove ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_OGFT_Remove ();
-	QCPP_DONEG ();
-}
-void VR_OGFT_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_OGFT_End ();
-	QCPP_DONEG ();
-}
-void VR_OGFT_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_OGFT_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

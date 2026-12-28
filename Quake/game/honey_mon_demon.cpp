@@ -126,12 +126,3 @@ void demon1_start ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void demon1_start ()
-{
-	float* const qg = qcvm->globals;
-	qc::demon1_start ();
-	QCPP_DONEG ();
-}
-} // namespace qct

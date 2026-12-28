@@ -17,16 +17,3 @@ void hknight_pause (game::Ent);
 void hknight_pause1 (game::Ent);
 void monster_hell_knight ();
 } // namespace qc
-namespace qct
-{
-void hknight_shot ();
-void CheckForCharge ();
-void CheckContinueCharge ();
-void hknight_die ();
-void hk_idle_sound ();
-void hknight_pain ();
-void hknight_melee ();
-void hknight_pause ();
-void hknight_pause1 ();
-void monster_hell_knight ();
-} // namespace qct

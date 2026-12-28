@@ -16,15 +16,3 @@ void ad_dsergeant_sword_sound (game::Ent);
 void ad_dsergeant_grunt_sound (game::Ent, float);
 void ad_monster_dsergeant ();
 } // namespace qc
-namespace qct
-{
-void ad_CheckForSergeantCharge ();
-void ad_dsergeant_charging ();
-void ad_dsergeant_melee ();
-void ad_SergMissile ();
-void ad_dsergeant_pain ();
-void ad_dsergeant_die ();
-void ad_dsergeant_sword_sound ();
-void ad_dsergeant_grunt_sound ();
-void ad_monster_dsergeant ();
-} // namespace qct

@@ -18,17 +18,3 @@ void cu_monster_shambler_spawn ();
 void cu_monster_shambler_spawner ();
 void cu_monster_shambler ();
 } // namespace qc
-namespace qct
-{
-void cu_ShamSmash ();
-void cu_ShamClaw ();
-void cu_sham_melee ();
-void cu_CastLightning ();
-void cu_sham_spawn_effect ();
-void cu_sham_pain ();
-void cu_ShamCheckAttack ();
-void cu_sham_die ();
-void cu_monster_shambler_spawn ();
-void cu_monster_shambler_spawner ();
-void cu_monster_shambler ();
-} // namespace qct

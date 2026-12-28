@@ -853,45 +853,9 @@ extern const game::FrameTable orig_mon_enforcer_frames {frames_orig_mon_enforcer
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void Laser_Touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::Laser_Touch ();
-	QCPP_DONEG ();
-}
 void LaunchLaser ()
 {
 	float* const qg = qcvm->globals;
 	I (OFS_RETURN) = qc::LaunchLaser (game::self (), QV (OFS_PARM0), QV (OFS_PARM1)).ofs ();
-}
-void enforcer_fire ()
-{
-	float* const qg = qcvm->globals;
-	qc::enforcer_fire (game::self ());
-	QCPP_DONEG ();
-}
-void enf_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::enf_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void EnforcerDrop ()
-{
-	float* const qg = qcvm->globals;
-	qc::EnforcerDrop ();
-	QCPP_DONEG ();
-}
-void enf_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::enf_die ();
-	QCPP_DONEG ();
-}
-void monster_enforcer ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_enforcer ();
-	QCPP_DONEG ();
 }
 } // namespace qct

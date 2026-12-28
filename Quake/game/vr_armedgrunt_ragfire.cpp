@@ -610,22 +610,3 @@ void VR_AG_RagFire (Ent g_, Ent p)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AG_RagFireGun ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AG_RagFireGun (Ent (I (OFS_PARM0)));
-}
-void VR_AG_RagFireInterval ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AG_RagFireInterval (I (OFS_PARM0), I (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_AG_RagFire ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AG_RagFire (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-} // namespace qct

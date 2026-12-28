@@ -16,15 +16,3 @@ void ad_monster_enforcer ();
 void ad_monster_defender ();
 void ad_monster_eliminator ();
 } // namespace qc
-namespace qct
-{
-void ad_enforcer_fire ();
-void ad_defender_ssg ();
-void ad_eliminator_fire ();
-void ad_enf_pain ();
-void ad_enf_die ();
-void ad_monster_base_enforcer ();
-void ad_monster_enforcer ();
-void ad_monster_defender ();
-void ad_monster_eliminator ();
-} // namespace qct

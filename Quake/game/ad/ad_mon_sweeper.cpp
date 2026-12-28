@@ -1,6 +1,7 @@
 // ad_mon_sweeper.cpp -- the game code of QuakeC's ad/ad_mon_sweeper.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
@@ -938,7 +939,7 @@ void ad_sweeper_fire_laser (Ent self, float ad_offset)
 	QSETV (OFS_PARM1, glm::vec3 (0.0f, 0.0f, 0.0f));
 	QSETV (OFS_PARM2, glm::vec3 (0.0f, 0.0f, 12.0f));
 	F (OFS_PARM3) = 0.0f;
-	QCPP_CALL (594721, 4, qct::ad_visxray);
+	QCPP_CALL (594721, 4, game::entrySelf<qc::ad_visxray>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		return;
@@ -1439,126 +1440,3 @@ void ad_monster_sweeper ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_sweeper_create_attachment ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_create_attachment (game::self ());
-	QCPP_DONEG ();
-}
-void ad_sweeper_finish_attachment ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_finish_attachment (game::self ());
-	QCPP_DONEG ();
-}
-void ad_sweeper_remove_attachment ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_remove_attachment (game::self ());
-	QCPP_DONEG ();
-}
-void ad_sweeper_setup_attachment ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_setup_attachment (game::self ());
-	QCPP_DONEG ();
-}
-void ad_sweeper_update_attachment ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_update_attachment (game::self ());
-	QCPP_DONEG ();
-}
-void ad_sweeper_frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_frame ();
-	QCPP_DONEG ();
-}
-void ad_sweeper_stand ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_stand ();
-	QCPP_DONEG ();
-}
-void ad_sweeper_walk ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_walk ();
-	QCPP_DONEG ();
-}
-void ad_sweeper_run ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_run ();
-	QCPP_DONEG ();
-}
-void ad_sweeper_fire ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_fire ();
-	QCPP_DONEG ();
-}
-void ad_sweeper_fire_hazard ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_fire_hazard (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_sweeper_fire_laser ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_fire_laser (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_sweeper_fire_mine ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_fire_mine (game::self ());
-	QCPP_DONEG ();
-}
-void ad_sweeper_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_sweeper_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_die ();
-	QCPP_DONEG ();
-}
-void ad_sweeper_shieldon ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_shieldon (game::self ());
-	QCPP_DONEG ();
-}
-void ad_sweeper_shieldoff ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_shieldoff (game::self ());
-	QCPP_DONEG ();
-}
-void ad_sweeper_shield ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_shield ();
-	QCPP_DONEG ();
-}
-void ad_sweeper_wakeup ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_sweeper_wakeup ();
-	QCPP_DONEG ();
-}
-void ad_monster_sweeper ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_sweeper ();
-	QCPP_DONEG ();
-}
-} // namespace qct

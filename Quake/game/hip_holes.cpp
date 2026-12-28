@@ -220,30 +220,3 @@ void placebullethole (Ent self, glm::vec3 pos)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void wallsprite ()
-{
-	float* const qg = qcvm->globals;
-	qc::wallsprite (game::self ());
-	QCPP_DONEG ();
-}
-void InitBulletHoles ()
-{
-	float* const qg = qcvm->globals;
-	qc::InitBulletHoles ();
-	QCPP_DONEG ();
-}
-void remove_bullethole ()
-{
-	float* const qg = qcvm->globals;
-	qc::remove_bullethole ();
-	QCPP_DONEG ();
-}
-void placebullethole ()
-{
-	float* const qg = qcvm->globals;
-	qc::placebullethole (game::self (), QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct

@@ -64,11 +64,3 @@ float VR_RunIronman_Respawn ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_RunIronman_Respawn ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_RunIronman_Respawn ();
-}
-} // namespace qct

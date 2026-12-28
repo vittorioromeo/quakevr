@@ -92,26 +92,3 @@ float AD_UpgradeScope ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Pack_AD ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Pack_AD ();
-}
-void AD_Rules ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_Rules ();
-}
-void VR_AD_FeatureScope ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_FeatureScope (F (OFS_PARM0));
-}
-void AD_UpgradeScope ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_UpgradeScope ();
-}
-} // namespace qct

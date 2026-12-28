@@ -1,6 +1,7 @@
 // ad_subs_soc.cpp -- the game code of QuakeC's ad/ad_subs_soc.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
@@ -812,7 +813,7 @@ float ad_check_nightmare (Ent self)
 		{
 			QSETV (OFS_PARM0, qc::ad_bmodel_origin (self));
 			F (OFS_PARM1) = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-			QCPP_CALL (445800, 2, qct::ad_spawn_marker);
+			QCPP_CALL (445800, 2, game::entry<qc::ad_spawn_marker>);
 			// else ad_spawn_marker(self.origin, ad_SPNMARK_RED);
 		}
 		else
@@ -857,7 +858,7 @@ float ad_check_coop (Ent self)
 		{
 			QSETV (OFS_PARM0, qc::ad_bmodel_origin (self));
 			F (OFS_PARM1) = qk::ad_SPNMARK_PURPLE;
-			QCPP_CALL (445841, 2, qct::ad_spawn_marker);
+			QCPP_CALL (445841, 2, game::entry<qc::ad_spawn_marker>);
 			// else ad_spawn_marker(self.origin, ad_SPNMARK_PURPLE);
 		}
 		else
@@ -1050,166 +1051,3 @@ float ad_SUB_Elevation (Ent self, float ad_theta, glm::vec3 ad_sorg, glm::vec3 a
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_gen_unique_no ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gen_unique_no (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void ad_attack_vector ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_attack_vector (QV (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void ad_CheckZeroVector ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_CheckZeroVector (QV (OFS_PARM0));
-}
-void ad_CheckRangeVector ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_CheckRangeVector (QV (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void ad_bbox_volume ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_bbox_volume (Ent (I (OFS_PARM0)));
-	QSETV (OFS_RETURN, r);
-}
-void ad_bmodel_origin ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_bmodel_origin (Ent (I (OFS_PARM0)));
-	QSETV (OFS_RETURN, r);
-}
-void ad_bmodel_bborigin ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_bmodel_bborigin (Ent (I (OFS_PARM0)));
-	QSETV (OFS_RETURN, r);
-}
-void ad_vecrand ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_vecrand (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-	QSETV (OFS_RETURN, r);
-}
-void ad_trigger_strs ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_trigger_strs (Str (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void ad_trigger_ent ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_trigger_ent (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void ad_ent_floorcheck ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_ent_floorcheck (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ad_check_skycontent ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_check_skycontent (game::self (), QV (OFS_PARM0));
-}
-void ad_check_skyvector ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_check_skyvector (game::self (), QV (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-}
-void ad_entity_pcontent ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_entity_pcontent (game::self (), QV (OFS_PARM0));
-}
-void ad_update_hud_totals ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_update_hud_totals (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_entity_stop ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_entity_stop (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void ad_entity_hide ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_entity_hide (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void ad_entity_remove ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_entity_remove (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ad_spawn_marker ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_spawn_marker (QV (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ad_spawn_arrow ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_spawn_arrow (QV (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_spawn_devmarker ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::ad_spawn_devmarker (QV (OFS_PARM0)).ofs ();
-}
-void ad_monster_devmarker ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_devmarker (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void ad_check_nightmare ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_check_nightmare (game::self ());
-}
-void ad_check_coop ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_check_coop (game::self ());
-}
-void ad_clear_trigstrs ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_clear_trigstrs (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void ad_model_fade ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_model_fade (game::self ());
-	QCPP_DONEG ();
-}
-void ad_SUB_Tracking ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_SUB_Tracking (game::self (), QV (OFS_PARM0), QV (OFS_PARM1), Ent (I (OFS_PARM2)), F (OFS_PARM3));
-	QSETV (OFS_RETURN, r);
-}
-void ad_SUB_Elevation ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_SUB_Elevation (game::self (), F (OFS_PARM0), QV (OFS_PARM1), QV (OFS_PARM2), F (OFS_PARM3));
-}
-} // namespace qct

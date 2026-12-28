@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
@@ -441,7 +442,7 @@ void VR_SPT_Frame ()
 				// FALSE);
 				F (OFS_PARM0) = bi::sprintf (qstr::stalepose_s_guard_timed_out_its, F (OFS_RETURN)).bits ();
 				F (OFS_PARM1) = 0.0f;
-				QCPP_CALL (744174, 2, qct::VR_AGT_Check);
+				QCPP_CALL (744174, 2, game::entry<qc::VR_AGT_Check>);
 				// vr_spt_still = 10; // (the next part)
 				G->vr_spt_still = 10.0f;
 				// else
@@ -505,7 +506,7 @@ void VR_SPT_Frame ()
 				I (OFS_RETURN) = qc::VR_SPT_Name (G->vr_spt_k).id ();
 				F (OFS_PARM0) = bi::sprintf (qstr::stalepose_s_swing_timed_out_its, F (OFS_RETURN)).bits ();
 				F (OFS_PARM1) = 0.0f;
-				QCPP_CALL (744227, 2, qct::VR_AGT_Check);
+				QCPP_CALL (744227, 2, game::entry<qc::VR_AGT_Check>);
 				// vr_agt_step = 5;
 				G->vr_agt_step = 5.0f;
 			}
@@ -627,7 +628,7 @@ void VR_SPT_Frame ()
 			F (OFS_PARM0) = bi::sprintf (qstr::s_its_drawn_grip_g_units, wn, qk::VR_SPT_GRIP_APART, G->vr_spt_gap, G->vr_spt_swing + 1.0f)
 			                    .bits ();
 			F (OFS_PARM1) = 0.0f;
-			QCPP_CALL (744366, 2, qct::VR_AGT_Check);
+			QCPP_CALL (744366, 2, game::entry<qc::VR_AGT_Check>);
 		}
 		// if(!vr_spt_armdone)
 		if (!QI (G->vr_spt_armdone))
@@ -635,7 +636,7 @@ void VR_SPT_Frame ()
 			// VR_SPT_ARM_APART), FALSE);
 			F (OFS_PARM0) = bi::sprintf (qstr::s_its_drawn_forearm_g_units, wn, qk::VR_SPT_ARM_APART).bits ();
 			F (OFS_PARM1) = 0.0f;
-			QCPP_CALL (744374, 2, qct::VR_AGT_Check);
+			QCPP_CALL (744374, 2, game::entry<qc::VR_AGT_Check>);
 		}
 		// vr_agt_step = 5;
 		G->vr_agt_step = 5.0f;
@@ -684,41 +685,5 @@ void VR_SPT_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_SPT_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_SPT_Name (F (OFS_PARM0)).id ();
-}
-void VR_SPT_Blow ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_SPT_Blow (Ent (I (OFS_PARM0)), QV (OFS_PARM1));
-}
-void VR_SPT_Zone ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SPT_Zone (Ent (I (OFS_PARM0)),
-	                 Str (I (OFS_PARM1)),
-	                 Str (I (OFS_PARM2)),
-	                 QV (OFS_PARM3),
-	                 QV (OFS_PARM4),
-	                 F (OFS_PARM5),
-	                 F (OFS_PARM6));
-	QCPP_DONEG ();
-}
-void VR_SPT_Arm ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_SPT_Arm (Ent (I (OFS_PARM0)), Str (I (OFS_PARM1)));
-}
-void VR_SPT_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SPT_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

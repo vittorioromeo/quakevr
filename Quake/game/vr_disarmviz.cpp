@@ -537,36 +537,3 @@ void VR_DV_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_DV_Mark ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DV_Mark (Ent (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2), Str (I (OFS_PARM3)));
-	QCPP_DONEG ();
-}
-void VR_DV_Weapon ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DV_Weapon (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), Ent (I (OFS_PARM2)));
-	QCPP_DONEG ();
-}
-void VR_DV_Hand ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DV_Hand (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_DV_Player ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DV_Player (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_DV_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DV_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct

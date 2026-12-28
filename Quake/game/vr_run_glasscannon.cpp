@@ -52,11 +52,3 @@ float VR_RunGlassCannon_Damage (game::Ent targ, float damage)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_RunGlassCannon_Damage ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_RunGlassCannon_Damage (game::Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-} // namespace qct

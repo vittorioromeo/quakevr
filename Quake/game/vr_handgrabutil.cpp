@@ -305,28 +305,3 @@ float VR_FoeGrab_HandHolds (game::Ent p, float xHand)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_HandGrabUtil_Impl_UpdateStateForHand ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HandGrabUtil_Impl_UpdateStateForHand (F (OFS_PARM0), F (OFS_PARM1), I (OFS_PARM2), I (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_HandGrabUtil_UpdateState ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HandGrabUtil_UpdateState (game::Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_HandGrabUtil_StartedHandGrabbing ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_HandGrabUtil_StartedHandGrabbing (game::Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_FoeGrab_HandHolds ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FoeGrab_HandHolds (game::Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-} // namespace qct

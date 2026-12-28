@@ -1,6 +1,7 @@
 // ad_mon_gargoyle.cpp -- the game code of QuakeC's ad/ad_mon_gargoyle.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon_gargoyle.h"
 #include "decls/ad.h"
@@ -331,7 +332,7 @@ static void ad_garg_fire10_act (Ent self)
 	// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
 	F (OFS_PARM0) = qc::ad_SUB_entEnemyTarget (self).bits ();
 	F (OFS_PARM1) = 0.0f;
-	QCPP_CALL (567455, 2, qct::ad_range_distance);
+	QCPP_CALL (567455, 2, game::entrySelf<qc::ad_range_distance>);
 	self.set (&qfields::ad_enemydist, F (OFS_RETURN));
 	// if (ad_SUB_healthEnemyTarget() > 0 && self.ad_enemydist < ad_MON_RANGE_CLOSE) self.think = ad_garg_fire1;
 	t0 = QI (qc::ad_SUB_healthEnemyTarget (self) > 0.0f);
@@ -1090,90 +1091,3 @@ extern const game::FrameTable ad_mon_gargoyle_frames {frames_ad_mon_gargoyle, (i
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_gargoylewings ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoylewings (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_fbthrow ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_fbthrow (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_fbfinish ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_fbfinish (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_fbupdate ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_fbupdate (game::self (), F (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ad_gargoyle_wakeup ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_wakeup (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gargoyle_statue ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_statue (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gargoyle_growangle ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_growangle (game::self ());
-	QCPP_DONEG ();
-}
-void ad_gargoyle_grow ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_gargoyle_grow (game::self ());
-	QCPP_DONEG ();
-}
-void ad_garg_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_garg_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_garg_die ();
-	QCPP_DONEG ();
-}
-void ad_monster_gargoyle ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_gargoyle ();
-	QCPP_DONEG ();
-}
-void ad_monster_minotaurminion ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_minotaurminion ();
-	QCPP_DONEG ();
-}
-void ad_setup_gargoyle ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_setup_gargoyle ();
-	QCPP_DONEG ();
-}
-void ad_minion_gargoyle ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_minion_gargoyle (QV (OFS_PARM0), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-} // namespace qct

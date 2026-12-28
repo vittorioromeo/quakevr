@@ -1,6 +1,7 @@
 // vr_agarmor.cpp -- the game code of QuakeC's vr_agarmor.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_agarmor.h"
 #include "decls/combat.h"
@@ -2127,7 +2128,7 @@ void VR_AgArmor_CutDone (Ent p0, float p1, glm::vec3 p2)
 			break;
 		// if(vr_ar_cut_mask & VR_AgArmor_Bit(i))
 		I (g::parm0) = I (l_i);
-		QCPP_CALL (236938, 1, qct::VR_AgArmor_Bit);
+		QCPP_CALL (236938, 1, game::entry<qc::VR_AgArmor_Bit>);
 		F (l_locked_4967) = (float)((int)F (g::vr_ar_cut_mask) & (int)F (l_return));
 		F (l_locked_4967) = F (l_locked_4967) != 0.0f;
 		if (I (l_locked_4967))
@@ -2141,7 +2142,7 @@ void VR_AgArmor_CutDone (Ent p0, float p1, glm::vec3 p2)
 			I (l_locked_4967) = QCPP_LOAD (I (l_e), fld::vr_ar_mask);
 			I (l_locked_4968) = QCPP_LOAD (I (l_e), fld::vr_ar_mask);
 			I (g::parm0) = I (l_i);
-			QCPP_CALL (236949, 1, qct::VR_AgArmor_Bit);
+			QCPP_CALL (236949, 1, game::entry<qc::VR_AgArmor_Bit>);
 			F (l_locked_4968) = (float)((int)F (l_locked_4968) & (int)F (l_return));
 			F (l_locked_4967) = F (l_locked_4967) - F (l_locked_4968);
 			I (l_locked_4968) = QCPP_ADDRESS (I (l_e), fld::vr_ar_mask, 236952);
@@ -2149,12 +2150,12 @@ void VR_AgArmor_CutDone (Ent p0, float p1, glm::vec3 p2)
 			// VR_AgArmor_Wear(e, i);
 			I (g::parm0) = I (l_e);
 			I (g::parm1) = I (l_i);
-			QCPP_CALL (236956, 2, qct::VR_AgArmor_Wear);
+			QCPP_CALL (236956, 2, game::entry<qc::VR_AgArmor_Wear>);
 			// vector v = vel * 0.6 + [crandom() * 60, crandom() * 60, 60 + random() * 60];
 			QCPP_MULVF (l_locked_4972, l_vel, 6484);
-			QCPP_CALL (236958, 0, qct::crandom);
+			QCPP_CALL (236958, 0, game::entry<qc::crandom>);
 			F (l_locked_4967) = F (l_return) * 60.0f;
-			QCPP_CALL (236960, 0, qct::crandom);
+			QCPP_CALL (236960, 0, game::entry<qc::crandom>);
 			F (l_locked_4968) = F (l_return) * 60.0f;
 			QCPP_BUILTIN (236962, 0, 7); // random
 			F (82834) = F (l_return) * 60.0f;
@@ -2176,7 +2177,7 @@ void VR_AgArmor_CutDone (Ent p0, float p1, glm::vec3 p2)
 			QCPP_VSTORE (g::parm2, l_locked_4967);
 			QCPP_VSTORE (g::parm3, l_return);
 			QCPP_VSTORE (g::parm4, l_v);
-			QCPP_CALL (236981, 5, qct::VR_AgArmor_DebrisAt);
+			QCPP_CALL (236981, 5, game::entry<qc::VR_AgArmor_DebrisAt>);
 			F (l_locked_4967) = I (l_return) != I (g::world);
 			F (l_n) = F (l_n) + F (l_locked_4967);
 		}
@@ -2935,256 +2936,3 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AgArmor_Share ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_Share (F (OFS_PARM0));
-}
-void VR_AgArmor_Bit ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_Bit (F (OFS_PARM0));
-}
-void VR_AgArmor_On ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_On (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_AgArmor_Frac ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_Frac (F (OFS_PARM0));
-}
-void VR_AgArmor_Full ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_Full (F (OFS_PARM0), F (OFS_PARM1));
-}
-void VR_AgArmor_ShareOf ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_ShareOf (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_AgArmor_PoolScale ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_PoolScale (Ent (I (OFS_PARM0)));
-}
-void VR_AgArmor_FullOf ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_FullOf (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_AgArmor_Wear ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_Wear (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_Give ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_Give (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_SetCmd ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_SetCmd (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_AgArmor_Rand ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_Rand (F (OFS_PARM0), QV (OFS_PARM1));
-}
-void VR_AgArmor_SkillValue ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_SkillValue (F (OFS_PARM0), F (OFS_PARM1));
-}
-void VR_AgArmor_Roll ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_Roll (F (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_Spawn (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_Toolgun ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_Toolgun (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_ModelOf ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AgArmor_ModelOf (Str (I (OFS_PARM0)), F (OFS_PARM1)).id ();
-}
-void VR_AgArmor_Model ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AgArmor_Model (Ent (I (OFS_PARM0)), F (OFS_PARM1)).id ();
-}
-void VR_AgArmor_PrecacheOf ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_PrecacheOf (Str (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_BeastArmour_Precache ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_BeastArmour_Precache (Ent (I (OFS_PARM0)));
-}
-void VR_BeastArmour_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BeastArmour_Spawn (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_DebrisTime ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_DebrisTime ();
-}
-void VR_AgArmor_DebrisFade ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_DebrisFade (game::self ());
-	QCPP_DONEG ();
-}
-void VR_AgArmor_DebrisGrabbed ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_DebrisGrabbed (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_DebrisOf ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AgArmor_DebrisOf (Str (I (OFS_PARM0)),
-	                                          F (OFS_PARM1),
-	                                          F (OFS_PARM2),
-	                                          QV (OFS_PARM3),
-	                                          QV (OFS_PARM4),
-	                                          QV (OFS_PARM5))
-	                     .ofs ();
-}
-void VR_AgArmor_DebrisAt ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AgArmor_DebrisAt (Ent (I (OFS_PARM0)), F (OFS_PARM1), QV (OFS_PARM2), QV (OFS_PARM3), QV (OFS_PARM4))
-	                     .ofs ();
-}
-void VR_AgArmor_DebrisBroken ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_DebrisBroken (Ent (I (OFS_PARM0)),
-	                                              Str (I (OFS_PARM1)),
-	                                              F (OFS_PARM2),
-	                                              F (OFS_PARM3),
-	                                              QV (OFS_PARM4),
-	                                              QV (OFS_PARM5),
-	                                              QV (OFS_PARM6));
-}
-void VR_AgArmor_Debris ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_Debris (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_AgArmor_Break ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_Break (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_Shed ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_Shed (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_CutPrepare ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_CutPrepare (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_CutDone ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_CutDone (Ent (I (OFS_PARM0)), F (OFS_PARM1), QV (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_Holds ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_Holds (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_AgArmor_Flight ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_Flight (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_Shot ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_Shot (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_PushScale ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_PushScale (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2));
-}
-void VR_AgArmor_PieceAt ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_PieceAt (Ent (I (OFS_PARM0)), QV (OFS_PARM1));
-}
-void VR_AgArmor_Through ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_Through (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-}
-void VR_AgArmor_HitFx ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_HitFx (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2), F (OFS_PARM3));
-}
-void VR_AgArmor_PelletsClear ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_PelletsClear ();
-	QCPP_DONEG ();
-}
-void VR_AgArmor_PelletAdd ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_PelletAdd (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_Guard ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_Guard (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_Damage ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AgArmor_Damage (Ent (I (OFS_PARM0)),
-	                                        Ent (I (OFS_PARM1)),
-	                                        Ent (I (OFS_PARM2)),
-	                                        F (OFS_PARM3),
-	                                        F (OFS_PARM4));
-}
-} // namespace qct

@@ -36,34 +36,3 @@ void ad_nour_awake ();
 void ad_monster_nour ();
 void ad_monster_vermis ();
 } // namespace qc
-namespace qct
-{
-void ad_nour_WaveSetupHP ();
-void ad_nour_WaveCheck ();
-void ad_nour_CheckTether ();
-void ad_NourCheckAttack ();
-void ad_nour_slideframe ();
-void ad_nour_slide1 ();
-void ad_nour_runframe ();
-void ad_nour_run1 ();
-void ad_nour_create_attachment ();
-void ad_nour_finish_attachment ();
-void ad_nour_remove_attachment ();
-void ad_nour_spike ();
-void ad_Fire_NourBomb ();
-void ad_Setup_NourBomb ();
-void ad_Spawn_NourFog ();
-void ad_Fire_NourPlasma ();
-void ad_Spawn_NourMin ();
-void ad_Setup_NourMin ();
-void ad_nour_pain ();
-void ad_nour_explode ();
-void ad_nour_die ();
-void ad_nour_minionsetup ();
-void ad_nour_spawntether ();
-void ad_nour_readyframe ();
-void ad_nour_revealframe ();
-void ad_nour_awake ();
-void ad_monster_nour ();
-void ad_monster_vermis ();
-} // namespace qct

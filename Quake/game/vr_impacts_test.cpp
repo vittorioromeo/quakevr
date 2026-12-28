@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/weapons.h"
@@ -357,7 +358,7 @@ void VR_ImpTest_Frame ()
 		QSETV (OFS_RETURN, QV (l_spots + game::arrayIndex (F (OFS_PARM0), 7) * 3));
 		I (g::parm0) = I (l_i);
 		QCPP_VSTORE (g::parm1, l_return);
-		QCPP_CALL (342930, 2, qct::VR_ImpTest_Target);
+		QCPP_CALL (342930, 2, game::entry<qc::VR_ImpTest_Target>);
 		I (g::parm0) = I (l_i);
 		I (g::parm1) = I (g::return_);
 		I (l_locked_8383) = I (g::return_);
@@ -402,7 +403,7 @@ void VR_ImpTest_Frame ()
 				I (g::parm1) = I (l_locked_8383);
 				QCPP_VSTORE (g::parm2, l_return);
 				I (g::parm3) = I (l_p);
-				QCPP_CALL (342961, 4, qct::VR_ImpTest_One);
+				QCPP_CALL (342961, 4, game::entry<qc::VR_ImpTest_One>);
 				// }
 				F (l_i) = F (l_i) + 1.0f;
 			}
@@ -444,25 +445,5 @@ void VR_ImpTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_ImpTest_Target ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ImpTest_Target (F (OFS_PARM0), QV (OFS_PARM1)).ofs ();
-}
-void VR_ImpTest_One ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ImpTest_One (F (OFS_PARM0), Ent (I (OFS_PARM1)), QV (OFS_PARM2), Ent (I (OFS_PARM3)));
-	QCPP_DONEG ();
-}
-void VR_ImpTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ImpTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

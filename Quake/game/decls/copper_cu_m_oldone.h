@@ -19,18 +19,3 @@ void cu_shub_use ();
 void cu_shub_pain (game::Ent, float);
 void cu_monster_oldone (game::Ent);
 } // namespace qc
-namespace qct
-{
-void cu_shub_set_viewpoints ();
-void cu_shub_dudecycle ();
-void cu_shub_finale_1 ();
-void cu_shub_finale_2 ();
-void cu_shub_finale_3 ();
-void cu_shub_finale_4 ();
-void cu_shub_axefinale_1 ();
-void cu_shub_gibnearby ();
-void cu_shub_die ();
-void cu_shub_use ();
-void cu_shub_pain ();
-void cu_monster_oldone ();
-} // namespace qct

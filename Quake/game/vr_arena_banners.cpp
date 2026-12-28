@@ -304,38 +304,3 @@ void info_arena_banner (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_ARENA_BannerSeconds ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_BannerSeconds ();
-}
-void VR_ARENA_BannerShow ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_BannerShow ();
-}
-void VR_ARENA_BannerValue ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_BannerValue (F (OFS_PARM0));
-}
-void VR_ARENA_BannerText ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ARENA_BannerText ().id ();
-}
-void VR_ARENA_BannerFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ARENA_BannerFrame ();
-	QCPP_DONEG ();
-}
-void info_arena_banner ()
-{
-	float* const qg = qcvm->globals;
-	qc::info_arena_banner (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

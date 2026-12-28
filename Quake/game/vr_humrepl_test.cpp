@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "decls/vr.h"
 #include "decls/ad_mon_dcrossbow.h"
 #include "decls/ad_mon_dguard.h"
@@ -858,10 +859,10 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 		I (l_next) = I (l_return);
 		// VR_AGR_Unmake(e.vr_ag_prop);
 		I (g::parm0) = QCPP_LOAD (I (l_e), fld::vr_ag_prop);
-		QCPP_CALL (839502, 1, qct::VR_AGR_Unmake);
+		QCPP_CALL (839502, 1, game::entry<qc::VR_AGR_Unmake>);
 		// VR_AGR_Unmake(e.vr_ag_prop2);
 		I (g::parm0) = QCPP_LOAD (I (l_e), fld::vr_ag_prop2);
-		QCPP_CALL (839504, 1, qct::VR_AGR_Unmake);
+		QCPP_CALL (839504, 1, game::entry<qc::VR_AGR_Unmake>);
 		// if(e.vr_wp_pack)
 		I (88023) = QCPP_LOAD (I (l_e), fld::vr_wp_pack);
 		if (I (88023))
@@ -884,7 +885,7 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 	// w[2] = WID_LIGHTNING;
 	F (l_w + 2) = 11.0f;
 	// w[3] = VR_ADGun_Available() ? WID_ADPYRO : WID_FLAREGUN; // (without AD's data: the flare gun, flame too)
-	QCPP_CALL (839516, 0, qct::VR_ADGun_Available);
+	QCPP_CALL (839516, 0, game::entry<qc::VR_ADGun_Available>);
 	F (88023) = F (l_return) != 0.0f;
 	if (I (88023))
 	{
@@ -896,7 +897,7 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 	}
 	I (l_w + 3) = I (l_ternary);
 	// w[4] = VR_ADGun_Available() ? WID_ADFUMIGATOR : WID_SUPER_NAILGUN; // (... nails: as it is)
-	QCPP_CALL (839523, 0, qct::VR_ADGun_Available);
+	QCPP_CALL (839523, 0, game::entry<qc::VR_ADGun_Available>);
 	F (88023) = F (l_return) != 0.0f;
 	if (I (88023))
 	{
@@ -964,7 +965,7 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 		I (g::self) = I (l_g);
 		// VR_AM_Spawn(kind);
 		I (g::parm0) = I (l_kind);
-		QCPP_CALL (839564, 1, qct::VR_AM_Spawn);
+		QCPP_CALL (839564, 1, game::entry<qc::VR_AM_Spawn>);
 		// self = os;
 		I (g::self) = I (l_os);
 		// g.vr_humt_row = 1;
@@ -1000,7 +1001,7 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 			I (g::parm0) = I (l_g);
 			F (g::parm1) = 0.0f;
 			F (g::parm2) = 0.0f;
-			QCPP_CALL (839588, 3, qct::VR_AgArmor_Give);
+			QCPP_CALL (839588, 3, game::entry<qc::VR_AgArmor_Give>);
 		}
 		// if(opts & 4)
 		F (88023) = (float)((int)F (l_opts) & (int)F (619));
@@ -1072,7 +1073,7 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 		QCPP_STOREP (I (88023), I (l_kind));
 		// VR_WP_Size(pk);
 		I (g::parm0) = I (l_pk);
-		QCPP_CALL (839635, 1, qct::VR_WP_Size);
+		QCPP_CALL (839635, 1, game::entry<qc::VR_WP_Size>);
 		// pk.solid = SOLID_NOT;
 		I (88023) = QCPP_ADDRESS (I (l_pk), fld::solid, 839636);
 		QCPP_STOREP (I (88023), I (616));
@@ -1129,7 +1130,7 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 		I (g::parm1) = I (l_kind);
 		I (g::parm2) = I (l_opts);
 		I (g::parm3) = I (l_turn);
-		QCPP_CALL (839678, 4, qct::VR_HUM_LineupTurn);
+		QCPP_CALL (839678, 4, game::entry<qc::VR_HUM_LineupTurn>);
 	}
 	// bprint(sprintf("humlineup: row %g: %g made\n", kind, made));
 	I (g::parm0) = PR_SetEngineString ("humlineup: row %g: %g made\n");
@@ -1478,98 +1479,5 @@ void VR_HUM_Overlay (Ent p)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_HUMT_Used ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HUMT_Used ();
-	QCPP_DONEG ();
-}
-void VR_HUMT_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_HUMT_Spawn (F (OFS_PARM0), QV (OFS_PARM1)).ofs ();
-}
-void VR_HUMT_Cat ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_HUMT_Cat (F (OFS_PARM0));
-}
-void VR_HUMT_Looks ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_HUMT_Looks ();
-}
-void VR_HUMT_ClientThink ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HUMT_ClientThink ();
-	QCPP_DONEG ();
-}
-void VR_HUM_Test ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HUM_Test (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_HUM_LineupTurn ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HUM_LineupTurn (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_HUM_LineupKind ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HUM_LineupKind (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_HUM_Lineup ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HUM_Lineup (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_HUM_CensusNow ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HUM_CensusNow ();
-	QCPP_DONEG ();
-}
-void VR_HUM_CensusThink ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HUM_CensusThink (game::self ());
-	QCPP_DONEG ();
-}
-void VR_HUM_Census ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HUM_Census ();
-	QCPP_DONEG ();
-}
-void VR_HUMO_Ours ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_HUMO_Ours (F (OFS_PARM0)).id ();
-}
-void VR_HUMO_Theirs ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_HUMO_Theirs (F (OFS_PARM0)).id ();
-}
-void VR_HUMO_Prop ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_HUMO_Prop (Str (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3)).ofs ();
-}
-void VR_HUM_Overlay ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HUM_Overlay (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

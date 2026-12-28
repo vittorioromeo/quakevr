@@ -911,55 +911,5 @@ void VR_EF_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_EF_To ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EF_To (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_EF_Trigger ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EF_Trigger (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_EF_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EF_Begin (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_EF_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EF_Next (game::self ());
-	QCPP_DONEG ();
-}
-void VR_EF_Note ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EF_Note (game::self ());
-	QCPP_DONEG ();
-}
-void VR_EF_Stab ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_EF_Stab (F (OFS_PARM0));
-}
-void VR_EF_ShotCheck ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EF_ShotCheck (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_EF_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EF_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

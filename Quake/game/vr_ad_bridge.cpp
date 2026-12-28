@@ -1,6 +1,7 @@
 // vr_ad_bridge.cpp -- the game code of QuakeC's vr_ad_bridge.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "projectile_speeds.h"
 #include "decls/vr_ad.h"
@@ -1453,7 +1454,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 	F (86473) = F (l_xNone) != 0.0f;
 	if (I (86473))
 	{
-		QCPP_CALL (616717, 0, qct::AD_Evil);
+		QCPP_CALL (616717, 0, game::entry<qc::AD_Evil>);
 		F (86473) = !F (l_return);
 	}
 	F (86473) = F (l_xNone) && F (86473);
@@ -1469,7 +1470,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 			// AD_ParmSet(i, WID_FIST);
 			I (g::parm0) = I (l_i);
 			F (g::parm1) = 0.0f;
-			QCPP_CALL (616726, 2, qct::AD_ParmSet);
+			QCPP_CALL (616726, 2, game::entry<qc::AD_ParmSet>);
 			// }
 			F (l_i) = F (l_i) + 1.0f;
 		}
@@ -1514,14 +1515,14 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 					break;
 				// if(AD_ParmWid(i) == wid)
 				I (g::parm0) = I (l_i);
-				QCPP_CALL (616751, 1, qct::AD_ParmWid);
+				QCPP_CALL (616751, 1, game::entry<qc::AD_ParmWid>);
 				F (86473) = F (l_return) == F (l_wid);
 				if (I (86473))
 				{
 					// AD_ParmSet(i, WID_FIST);
 					I (g::parm0) = I (l_i);
 					F (g::parm1) = 0.0f;
-					QCPP_CALL (616756, 2, qct::AD_ParmSet);
+					QCPP_CALL (616756, 2, game::entry<qc::AD_ParmSet>);
 				}
 				// }
 				F (l_i) = F (l_i) + 1.0f;
@@ -1531,7 +1532,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 			F (g::parm1_43) = F (g::parm1_43) - F (86473);
 			// dprint(sprintf("VR: AD's take_weapons: the %s taken\n", WeaponIdToWeaponName(wid)));
 			I (g::parm0) = I (l_wid);
-			QCPP_CALL (616762, 1, qct::WeaponIdToWeaponName);
+			QCPP_CALL (616762, 1, game::entry<qc::WeaponIdToWeaponName>);
 			I (g::parm0) = PR_SetEngineString ("VR: AD's take_weapons: the %s taken\n");
 			I (g::parm1) = I (l_return);
 			QCPP_BUILTIN (616765, 2, 65); // sprintf
@@ -1557,7 +1558,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 				if (!I (86473))
 				{
 					I (g::parm0) = I (l_i);
-					QCPP_CALL (616778, 1, qct::AD_ParmWid);
+					QCPP_CALL (616778, 1, game::entry<qc::AD_ParmWid>);
 					F (86473) = F (l_return) == F (l_wid);
 				}
 				F (l_carried) = F (l_carried) || F (86473);
@@ -1598,7 +1599,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 					I (g::parm0) = I (l_i);
 					I (OFS_RETURN) = I (l_order + game::arrayIndex (F (OFS_PARM0), 8));
 					I (g::parm0) = I (l_return);
-					QCPP_CALL (616804, 1, qct::AD_ParmWid);
+					QCPP_CALL (616804, 1, game::entry<qc::AD_ParmWid>);
 					F (86473) = F (l_return) == 0.0f;
 					if (I (86473))
 					{
@@ -1617,11 +1618,11 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 					// AD_ParmSet(slot, wid);
 					I (g::parm0) = I (l_slot);
 					I (g::parm1) = I (l_wid);
-					QCPP_CALL (616816, 2, qct::AD_ParmSet);
+					QCPP_CALL (616816, 2, game::entry<qc::AD_ParmSet>);
 				}
 				// dprint(sprintf("VR: AD's give_weapons: the %s %s\n", WeaponIdToWeaponName(wid),
 				I (g::parm0) = I (l_wid);
-				QCPP_CALL (616818, 1, qct::WeaponIdToWeaponName);
+				QCPP_CALL (616818, 1, game::entry<qc::WeaponIdToWeaponName>);
 				// slot >= 0 ? "put in a free holster or hand" : "owned (no holster or hand free)"));
 				F (86473) = F (l_slot) >= 0.0f;
 				I (86474) = I (g::return_);
@@ -2957,12 +2958,12 @@ void AD_UnpackWeaponUpgrades (Ent p0, float p1)
 		// entity inst = AD_CarriedInst(p, i);
 		I (g::parm0) = I (l_p);
 		I (g::parm1) = I (l_i);
-		QCPP_CALL (617889, 2, qct::AD_CarriedInst);
+		QCPP_CALL (617889, 2, game::entry<qc::AD_CarriedInst>);
 		I (l_inst) = I (l_return);
 		// AD_UpgradeDecode(inst, code);
 		I (g::parm0) = I (l_inst);
 		I (g::parm1) = I (l_code);
-		QCPP_CALL (617893, 2, qct::AD_UpgradeDecode);
+		QCPP_CALL (617893, 2, game::entry<qc::AD_UpgradeDecode>);
 		// if(inst != world)
 		F (l_locked_8685) = I (l_inst) != I (g::world);
 		if (I (l_locked_8685))
@@ -2972,7 +2973,7 @@ void AD_UnpackWeaponUpgrades (Ent p0, float p1)
 			I (g::parm0) = I (l_i);
 			I (OFS_RETURN) = I (l_wids + game::arrayIndex (F (OFS_PARM0), 8));
 			I (g::parm0) = I (l_return);
-			QCPP_CALL (617900, 1, qct::AD_UpgradeFor);
+			QCPP_CALL (617900, 1, game::entry<qc::AD_UpgradeFor>);
 			F (l_locked_8685) = (float)((int)F (l_locked_8685) & (int)F (l_return));
 			I (86550) = QCPP_ADDRESS (I (l_inst), fld::wi_adup, 617902);
 			QCPP_STOREP (I (86550), I (l_locked_8685));
@@ -3029,7 +3030,7 @@ void AD_UpgradesToWeapons (Ent p0)
 		// entity inst = AD_CarriedInst(p, i);
 		I (g::parm0) = I (l_p);
 		I (g::parm1) = I (l_i);
-		QCPP_CALL (617924, 2, qct::AD_CarriedInst);
+		QCPP_CALL (617924, 2, game::entry<qc::AD_CarriedInst>);
 		I (l_inst) = I (l_return);
 		// if(inst != world)
 		F (l_locked_8685) = I (l_inst) != I (g::world);
@@ -3040,7 +3041,7 @@ void AD_UpgradesToWeapons (Ent p0)
 			I (g::parm0) = I (l_i);
 			I (OFS_RETURN) = I (l_wids + game::arrayIndex (F (OFS_PARM0), 8));
 			I (g::parm0) = I (l_return);
-			QCPP_CALL (617932, 1, qct::AD_UpgradeFor);
+			QCPP_CALL (617932, 1, game::entry<qc::AD_UpgradeFor>);
 			F (86550) = (float)((int)F (l_mine) & (int)F (l_return));
 			F (l_locked_8685) = (float)((int)F (l_locked_8685) | (int)F (86550));
 			I (86550) = QCPP_ADDRESS (I (l_inst), fld::wi_adup, 617935);
@@ -4376,590 +4377,3 @@ void VR_AD_ShaftBlocked (Ent xBlocker)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AD_Extensions ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_Extensions ();
-}
-void VR_AD_WaterAlpha ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AD_WaterAlpha (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AD_Fog ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_Fog (Ent (I (OFS_PARM0)), F (OFS_PARM1), QV (OFS_PARM2));
-}
-void VR_AD_RemoveAttachments ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AD_RemoveAttachments (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void AD_BreakKind ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_BreakKind (Ent (I (OFS_PARM0)));
-}
-void AD_Run ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_Run (Ent (I (OFS_PARM0)));
-}
-void VR_AD_DamageOurs ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_DamageOurs (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), Ent (I (OFS_PARM2)), F (OFS_PARM3), F (OFS_PARM4));
-}
-void VR_AD_Hit ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AD_Hit (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), Ent (I (OFS_PARM2)), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_AD_SetCurrentAmmo ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_SetCurrentAmmo (Ent (I (OFS_PARM0)));
-}
-void VR_AD_PelletDamage ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_PelletDamage (Ent (I (OFS_PARM0)));
-}
-void AD_Damage ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_Damage (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), Ent (I (OFS_PARM2)), F (OFS_PARM3), F (OFS_PARM4));
-}
-void AD_WorldSpawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_WorldSpawn (game::self ());
-	QCPP_DONEG ();
-}
-void AD_SendSkybox ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_SendSkybox ();
-	QCPP_DONEG ();
-}
-void VR_AD_Skybox ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_Skybox (Ent (I (OFS_PARM0)));
-}
-void VR_AD_SkyFog ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_SkyFog (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void AD_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_Frame ();
-	QCPP_DONEG ();
-}
-void AD_SelectSpawnPoint ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::AD_SelectSpawnPoint ().ofs ();
-}
-void AD_PlayerSpawned ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_PlayerSpawned (game::self ());
-	QCPP_DONEG ();
-}
-void AD_PlayerPreThink ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_PlayerPreThink (game::self ());
-	QCPP_DONEG ();
-}
-void AD_PlayerPostThink ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_PlayerPostThink ();
-	QCPP_DONEG ();
-}
-void AD_PlayerLanded ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_PlayerLanded ();
-}
-void AD_ItemAppear ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ItemAppear (game::self ());
-	QCPP_DONEG ();
-}
-void AD_ItemStartOff ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_ItemStartOff (game::self ());
-}
-void AD_ItemRespawnUse ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ItemRespawnUse (game::self ());
-	QCPP_DONEG ();
-}
-void AD_ItemTaken ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ItemTaken (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void AD_MegaRot ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_MegaRot (Ent (I (OFS_PARM0)));
-}
-void AD_SetChangeParms ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_SetChangeParms ();
-}
-void AD_ParmWid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_ParmWid (F (OFS_PARM0));
-}
-void AD_ParmSet ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ParmSet (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void AD_WorldWeaponKeysWith ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_WorldWeaponKeysWith (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void AD_WorldWeaponKeys ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_WorldWeaponKeys ();
-	QCPP_DONEG ();
-}
-void AD_DecodeLevelParms ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_DecodeLevelParms ();
-	QCPP_DONEG ();
-}
-void AD_ChangelevelSpawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ChangelevelSpawn (game::self ());
-	QCPP_DONEG ();
-}
-void AD_ChangelevelUse ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ChangelevelUse (game::self ());
-	QCPP_DONEG ();
-}
-void AD_ChangelevelTouch ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_ChangelevelTouch (game::self ());
-}
-void AD_SyncActivator ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_SyncActivator ();
-	QCPP_DONEG ();
-}
-void AD_ShareActivator ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ShareActivator ();
-	QCPP_DONEG ();
-}
-void AD_ForgetKindKeys ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ForgetKindKeys (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void AD_ForgetDeathTarget ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ForgetDeathTarget (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void AD_MonsterKilled ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_MonsterKilled (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void AD_ProjectileRules ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_ProjectileRules ();
-}
-void AD_Pellets ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_Pellets (Ent (I (OFS_PARM0)));
-}
-void AD_MonsterSpeed ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_MonsterSpeed (F (OFS_PARM0), F (OFS_PARM1));
-}
-void AD_FirePellets ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_FirePellets (game::self (), F (OFS_PARM0), F (OFS_PARM1), QV (OFS_PARM2), QV (OFS_PARM3), QV (OFS_PARM4));
-	QCPP_DONEG ();
-}
-void AD_EnemyPellets ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_EnemyPellets (game::self (), F (OFS_PARM0), QV (OFS_PARM1), QV (OFS_PARM2), QV (OFS_PARM3));
-}
-void AD_WeaponUpgraded ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_WeaponUpgraded (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-}
-void AD_UpgradeRow ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_UpgradeRow (F (OFS_PARM0));
-}
-void AD_UpgradeWid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_UpgradeWid (F (OFS_PARM0));
-}
-void AD_UpgradeMapClass ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::AD_UpgradeMapClass (F (OFS_PARM0)).id ();
-}
-void AD_UpgradeVRModel ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::AD_UpgradeVRModel (F (OFS_PARM0)).id ();
-}
-void AD_UpgradeFor ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_UpgradeFor (F (OFS_PARM0));
-}
-void AD_VRModelName ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::AD_VRModelName (F (OFS_PARM0)).id ();
-}
-void AD_EnsureVRModel ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_EnsureVRModel (Str (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void AD_WeaponModel ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::AD_WeaponModel (F (OFS_PARM0), F (OFS_PARM1), Ent (I (OFS_PARM2))).id ();
-}
-void AD_SyncModel ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::AD_SyncModel (F (OFS_PARM0), F (OFS_PARM1), Ent (I (OFS_PARM2)), Str (I (OFS_PARM3))).id ();
-}
-void AD_SyncWeaponModels ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_SyncWeaponModels (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void AD_UpgradeGiven ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_UpgradeGiven (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void AD_UpgradeCode ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_UpgradeCode (Ent (I (OFS_PARM0)));
-}
-void AD_UpgradeDecode ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_UpgradeDecode (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void AD_CarriedInst ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::AD_CarriedInst (Ent (I (OFS_PARM0)), F (OFS_PARM1)).ofs ();
-}
-void AD_PackWeaponUpgrades ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_PackWeaponUpgrades (Ent (I (OFS_PARM0)));
-}
-void AD_UnpackWeaponUpgrades ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_UnpackWeaponUpgrades (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void AD_UpgradesToWeapons ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_UpgradesToWeapons (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void AD_HandUpgraded ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_HandUpgraded (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-}
-void AD_ShadowAxeIn ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_ShadowAxeIn (game::self (), F (OFS_PARM0));
-}
-void AD_AxeScale ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_AxeScale (F (OFS_PARM0));
-}
-void AD_AxeMark ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_AxeMark (F (OFS_PARM0), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_AD_ShadowAxeHit ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_ShadowAxeHit (game::self ());
-}
-void AD_CarriesUpgrade ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_CarriesUpgrade (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_AD_HasUpgrade ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_HasUpgrade (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void AD_ShadowAxeChop ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ShadowAxeChop (F (OFS_PARM0), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void AD_FireWidowmaker ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_FireWidowmaker (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void AD_Widowmaker ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_Widowmaker (game::self (), Ent (I (OFS_PARM0)));
-}
-void AD_WidowmakerSpin ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_WidowmakerSpin (game::self (), F (OFS_PARM0));
-}
-void AD_WidowmakerSpunUp ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_WidowmakerSpunUp (game::self (), F (OFS_PARM0));
-}
-void AD_WidowmakerSpinFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_WidowmakerSpinFrame (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void AD_WidowmakerSpinHook ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_WidowmakerSpinHook (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void AD_WidowmakerIn ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_WidowmakerIn (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void AD_PlasmaGunInst ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_PlasmaGunInst (game::self (), Ent (I (OFS_PARM0)));
-}
-void AD_PlasmaGun ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_PlasmaGun (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-}
-void AD_PlasmaFireSound ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::AD_PlasmaFireSound ().id ();
-}
-void AD_FirePlasma ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_FirePlasma (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AD_WeaponTouch ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_WeaponTouch (game::self ());
-}
-void AD_UpgradeGate ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_UpgradeGate (game::self ());
-}
-void AD_UpgradeItem ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_UpgradeItem (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void weapon_upgrade_axe ()
-{
-	float* const qg = qcvm->globals;
-	qc::weapon_upgrade_axe (game::self ());
-	QCPP_DONEG ();
-}
-void weapon_hammer ()
-{
-	float* const qg = qcvm->globals;
-	qc::weapon_hammer (game::self ());
-	QCPP_DONEG ();
-}
-void weapon_upgrade_ssg ()
-{
-	float* const qg = qcvm->globals;
-	qc::weapon_upgrade_ssg (game::self ());
-	QCPP_DONEG ();
-}
-void weapon_upgrade_lg ()
-{
-	float* const qg = qcvm->globals;
-	qc::weapon_upgrade_lg (game::self ());
-	QCPP_DONEG ();
-}
-void weapon_plasmagun ()
-{
-	float* const qg = qcvm->globals;
-	qc::weapon_plasmagun ();
-	QCPP_DONEG ();
-}
-void AD_UpgradeProp ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_UpgradeProp (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void toolgun_upgrade_axe ()
-{
-	float* const qg = qcvm->globals;
-	qc::toolgun_upgrade_axe (game::self ());
-	QCPP_DONEG ();
-}
-void toolgun_upgrade_ssg ()
-{
-	float* const qg = qcvm->globals;
-	qc::toolgun_upgrade_ssg (game::self ());
-	QCPP_DONEG ();
-}
-void toolgun_upgrade_lg ()
-{
-	float* const qg = qcvm->globals;
-	qc::toolgun_upgrade_lg (game::self ());
-	QCPP_DONEG ();
-}
-void weapon_upgrade_ghook ()
-{
-	float* const qg = qcvm->globals;
-	qc::weapon_upgrade_ghook (game::self ());
-	QCPP_DONEG ();
-}
-void VR_AD_PelletPrepare ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AD_PelletPrepare (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AD_PelletLaunch ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AD_PelletLaunch (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AD_Cuts ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_Cuts (Ent (I (OFS_PARM0)));
-}
-void VR_AD_PopTopUp ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_PopTopUp (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_AD_PelletHit ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AD_PelletHit (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_AD_RocketBoom ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AD_RocketBoom ();
-	QCPP_DONEG ();
-}
-void VR_AD_Ordnance ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AD_Ordnance (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AD_PelletSpeed ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AD_PelletSpeed (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void AD_AmmoModel ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::AD_AmmoModel (F (OFS_PARM0), F (OFS_PARM1), Str (I (OFS_PARM2))).id ();
-}
-void AD_AmmoBoxFit ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_AmmoBoxFit (game::self (), QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AD_ShaftBlocked ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AD_ShaftBlocked (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-} // namespace qct

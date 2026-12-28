@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
@@ -392,7 +393,7 @@ void VR_AGSN_Frame ()
 			F (OFS_RETURN) = qc::VR_AGSN_Dist (c);
 			F (OFS_PARM0) = bi::sprintf (qstr::second_g_0f_away_not_taken, c, F (OFS_RETURN)).bits ();
 			F (OFS_PARM1) = 0.0f;
-			QCPP_CALL (737178, 2, qct::VR_AGT_Check);
+			QCPP_CALL (737178, 2, game::entry<qc::VR_AGT_Check>);
 			// VR_AGT_Remove(g);
 			qc::VR_AGT_Remove (Ent (g_));
 			// vr_agsn_case = c + 1;
@@ -454,24 +455,5 @@ void VR_AGSN_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGSN_Dist ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGSN_Dist (F (OFS_PARM0));
-}
-void VR_AGSN_Combat ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGSN_Combat (F (OFS_PARM0));
-}
-void VR_AGSN_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGSN_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

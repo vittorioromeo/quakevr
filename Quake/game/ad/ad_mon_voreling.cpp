@@ -1,6 +1,7 @@
 // ad_mon_voreling.cpp -- the game code of QuakeC's ad/ad_mon_voreling.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon_voreling.h"
 #include "decls/ad.h"
@@ -386,7 +387,7 @@ void ad_voreling_melee ()
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEVORELING, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
-	QCPP_CALL (587129, 3, qct::VR_MeleeBlow);
+	QCPP_CALL (587129, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		return;
@@ -1367,96 +1368,3 @@ extern const game::FrameTable ad_mon_voreling_frames {frames_ad_mon_voreling, (i
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_voreling_runpause ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_voreling_runpause ();
-	QCPP_DONEG ();
-}
-void ad_voreling_checkpause ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_voreling_checkpause (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_voreling_spitacid ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_voreling_spitacid (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_voreling_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_voreling_melee ();
-	QCPP_DONEG ();
-}
-void ad_Voreling_JumpTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Voreling_JumpTouch ();
-	QCPP_DONEG ();
-}
-void ad_voreling_droptouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_voreling_droptouch (game::self ());
-	QCPP_DONEG ();
-}
-void ad_voreling_wakeup ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_voreling_wakeup (game::self ());
-	QCPP_DONEG ();
-}
-void ad_voreling_growangle ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_voreling_growangle (game::self ());
-	QCPP_DONEG ();
-}
-void ad_voreling_grow ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_voreling_grow (game::self ());
-	QCPP_DONEG ();
-}
-void ad_voreling_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_voreling_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_voreling_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_voreling_die ();
-	QCPP_DONEG ();
-}
-void ad_monster_voreling ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_voreling ();
-	QCPP_DONEG ();
-}
-void ad_monster_shalrathminion ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_shalrathminion ();
-	QCPP_DONEG ();
-}
-void ad_setup_voreling ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_setup_voreling ();
-	QCPP_DONEG ();
-}
-void ad_minion_voreling ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_minion_voreling (QV (OFS_PARM0), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-} // namespace qct

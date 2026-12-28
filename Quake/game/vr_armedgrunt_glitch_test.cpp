@@ -940,58 +940,5 @@ void VR_AGTest_Glitch ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGG_Set ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGG_Set (F (OFS_PARM0));
-}
-void VR_AGG_TargetPain ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGG_TargetPain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AGG_TargetDie ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGG_TargetDie (game::self ());
-	QCPP_DONEG ();
-}
-void VR_AGG_Target ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGG_Target ().ofs ();
-}
-void VR_AGG_State ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGG_State (Ent (I (OFS_PARM0))).id ();
-}
-void VR_AGG_CloseEnd ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGG_CloseEnd (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AGG_Close ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGG_Close (Ent (I (OFS_PARM0))).id ();
-}
-void VR_AGG_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGG_Next ();
-	QCPP_DONEG ();
-}
-void VR_AGTest_Glitch ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGTest_Glitch ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

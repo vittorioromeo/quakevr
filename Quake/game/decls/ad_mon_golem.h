@@ -21,20 +21,3 @@ void ad_golem_wakeup (game::Ent);
 void ad_golem_statue (game::Ent);
 void ad_monster_golem ();
 } // namespace qc
-namespace qct
-{
-void ad_golem_ai_walk ();
-void ad_golem_ai_run ();
-void ad_golem_mcharge ();
-void ad_golem_footstomp ();
-void ad_golem_melee ();
-void ad_golem_rockstorm ();
-void ad_golem_magtime ();
-void ad_golem_pain ();
-void ad_golem_die ();
-void ad_golem_birth ();
-void ad_golem_wakefinished ();
-void ad_golem_wakeup ();
-void ad_golem_statue ();
-void ad_monster_golem ();
-} // namespace qct

@@ -22,20 +22,3 @@ void cu_monster_hell_knight_spawn ();
 void cu_monster_hell_knight_spawner ();
 void cu_monster_hell_knight ();
 } // namespace qc
-namespace qct
-{
-void cu_hkCheckCharge ();
-void cu_hkCheckContinueCharge ();
-void cu_hknight_die ();
-void cu_hknight_bolt ();
-void cu_hknight_shot ();
-void cu_hknight_shot2 ();
-void cu_hk_idle_sound ();
-void cu_hknight_pain_go ();
-void cu_hknight_pain ();
-void cu_hknight_melee ();
-void cu_hknight_ranged ();
-void cu_monster_hell_knight_spawn ();
-void cu_monster_hell_knight_spawner ();
-void cu_monster_hell_knight ();
-} // namespace qct

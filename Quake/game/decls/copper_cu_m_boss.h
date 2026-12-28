@@ -18,16 +18,3 @@ void cu_lightning_fire ();
 void cu_lightning_use ();
 void cu_event_lightning (game::Ent);
 } // namespace qc
-namespace qct
-{
-void cu_boss_missile_touch ();
-void cu_boss_lavahiss ();
-void cu_boss_missile_think ();
-void cu_boss_missile ();
-void cu_boss_pain ();
-void cu_boss_awake ();
-void cu_monster_boss ();
-void cu_lightning_fire ();
-void cu_lightning_use ();
-void cu_event_lightning ();
-} // namespace qct

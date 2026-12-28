@@ -13,12 +13,3 @@ void cu_monster_knight_spawn ();
 void cu_monster_knight_spawner ();
 void cu_monster_knight ();
 } // namespace qc
-namespace qct
-{
-void cu_knight_attack ();
-void cu_knight_pain ();
-void cu_knight_die ();
-void cu_monster_knight_spawn ();
-void cu_monster_knight_spawner ();
-void cu_monster_knight ();
-} // namespace qct

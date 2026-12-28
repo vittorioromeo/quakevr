@@ -494,42 +494,5 @@ void VR_V1116Test_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_V16_To ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_V16_To (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_V16_Case ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_V16_Case (F (OFS_PARM0)).id ();
-}
-void VR_V16_Knight ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_V16_Knight (Ent (I (OFS_PARM0))).ofs ();
-}
-void VR_V16_Saw ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_V16_Saw (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_V16_Wet ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_V16_Wet (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_V1116Test_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_V1116Test_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

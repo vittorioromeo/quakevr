@@ -1191,59 +1191,5 @@ void VR_AGAM_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGAM_Print ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAM_Print (Str (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AGAM_Check ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAM_Check (Str (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AGAM_Code ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGAM_Code (F (OFS_PARM0));
-}
-void VR_AGAM_SpawnOk ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGAM_SpawnOk (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_AGAM_Expected ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAM_Expected (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AGAM_Backpack ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGAM_Backpack ().ofs ();
-}
-void VR_AGAM_ClearBackpacks ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAM_ClearBackpacks ();
-	QCPP_DONEG ();
-}
-void VR_AGAM_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAM_Begin ();
-	QCPP_DONEG ();
-}
-void VR_AGAM_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGAM_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

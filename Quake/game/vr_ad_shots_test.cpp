@@ -940,44 +940,5 @@ void AD_PelletMatTest (Ent p)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void AD_ShotsPain ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ShotsPain (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void AD_ShotsReport ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ShotsReport (game::self ());
-	QCPP_DONEG ();
-}
-void AD_ShotsFire ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ShotsFire ();
-	QCPP_DONEG ();
-}
-void AD_ShotsTest ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_ShotsTest (F (OFS_PARM0), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void AD_PelletMat_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_PelletMat_Step ();
-	QCPP_DONEG ();
-}
-void AD_PelletMatTest ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_PelletMatTest (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

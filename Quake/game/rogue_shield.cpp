@@ -181,23 +181,3 @@ float shield_hit (Ent targ, Ent inflictor, Ent, float damage)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void shield_think ()
-{
-	float* const qg = qcvm->globals;
-	qc::shield_think (game::self ());
-	QCPP_DONEG ();
-}
-void shield_spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::shield_spawn (Ent (I (OFS_PARM0)), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void shield_hit ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::shield_hit (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), Ent (I (OFS_PARM2)), F (OFS_PARM3));
-}
-} // namespace qct

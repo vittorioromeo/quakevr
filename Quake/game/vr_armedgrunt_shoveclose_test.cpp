@@ -422,24 +422,5 @@ void VR_AGSC_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGSC_Wid ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGSC_Wid (F (OFS_PARM0));
-}
-void VR_AGSC_Dist ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGSC_Dist (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void VR_AGSC_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGSC_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

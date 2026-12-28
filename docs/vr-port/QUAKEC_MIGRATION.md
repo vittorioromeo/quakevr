@@ -25,7 +25,7 @@ TESTING.md, ARCHITECTURE.md ("The job system", "Channels between the engine and 
 | `vector` | `glm::vec3` (a field's `.x/.y/.z` are three floats) | `v * v` was a dot product: `glm::dot`, summed `(a0*b0 + a1*b1) + a2*b2` |
 | `string` | an `int` string offset; `QSTR(ofs, "text")`, or `PR_SetEngineString("text")` for a new static one; `PR_GetString` to read | strings compare by contents; tempstrings (`ftos`, `vtos`, `strcat`) rotate: copy before the next one is made |
 | function values (`.think = fn`) | `G->fn` (the function's number from the table); `QSETI(self, fld::think, stmt, G->clock_think)` | a function the engine or a save calls by name must be in game_table.cpp (3.3) |
-| `void() fn = { ... }` | `void fn ()` in `namespace qc`, declared in its `decls/<group>.h`; a thunk `qct::fn` (reads parameters from `OFS_PARM*`) is what the table points at | call C++-to-C++ as `qc::fn(args)`; the engine calls through the table |
+| `void() fn = { ... }` | `void fn ()` in `namespace qc`, declared in its `decls/<group>.h`; the table points at `game::entry<qc::fn>` (game_entry.h: reads the parameters from `OFS_PARM*`; `entrySelf` when the first is self) | call C++-to-C++ as `qc::fn(args)`; the engine calls through the table |
 | `self`/`other` swapping | still the globals; save and restore on **every** return path | the commonest bug source when hand-writing |
 | `think`, `touch`, `use`, `blocked`, `th_*` | fields holding function numbers; the engine (`SV_RunThink`, `SV_Impact`, ...) sets `G->self`/`other`/`time` and calls through the table | unchanged semantics: `nextthink` 0 = never |
 | `$frame` + `void() f = [$a, next] { ... }` | a row of the file's frame table: `{fnum::f, 12, fnum::next, [] (Ent self) { ... }}, // $a` (game_ent.h's `Frame`; CODE_STYLE.md) | after adding or changing one run `python Misc/quakevr/game_frames.py` (it writes Quake/vr/vr_mdl_frames.inc, the models' animation loops; `qvr_checks game_frames` fails the build if stale). The state sets `nextthink` as `time + 0.1` **in double**: keep it |
@@ -35,7 +35,7 @@ TESTING.md, ARCHITECTURE.md ("The job system", "Channels between the engine and 
 | `cvar("x")`, `cvar_set` | by handle: `qbi::cvar_hget(G->cvarh_vr_x)` (the C++ cvar is a `QVR_CVAR` row in `Quake/vr/vr_cvars.inc`) | see 3.5 |
 | `find`, `findradius`, `nextent` | the builtins; `find` by classname goes through the edict index (section 6) | results come in edict order: tests depend on the first match |
 | `random()` | `qbi::random()` (the engine's RNG) | the **order and count of calls is state**; a new call shifts every later roll and breaks seeded tests |
-| `*_test.qc` debug tests | `*_test.cpp`, whole file inside `#ifdef QVR_TESTS`; table entry `QVR_TEST_FN("name", qct::name)` | numbers in `Quake/game/test_numbers.txt` (the build checks dispatch against it) |
+| `*_test.qc` debug tests | `*_test.cpp`, whole file inside `#ifdef QVR_TESTS`; table entry `QVR_TEST_FN("name", game::entry<qc::name>)` | numbers in `Quake/game/test_numbers.txt` (the build checks dispatch against it) |
 | `localcmd`/`stuffcmd` | the builtins | never let a mod `stuffcmd` a cvar of ours |
 | mod code (Arcane Dimensions, Copper, Dwell, Rogue, Hipnotic, FrikBot) | `Quake/game/ad/`, `copper/`, `dwell/`, `frikbot/`, and `rogue_*.cpp`, `hip_*.cpp` | names prefixed per mod (`ad_`, `cu_`, `dw_`), made active by a ruleset row (`Quake/vr/vr_rules.cpp`) |
 
@@ -83,9 +83,8 @@ A member at the end of `qfields` (game_fields.h) and a row at the end of game_ta
 Keep the **type** (float / entity / string / vector / function): saves write by type.
 
 ### 3.3 A function (spawn function, think, touch)
-Define `void name ()` in `namespace qc` in your file; declare it (`void name ();`) in the file's `decls/<group>.h` both
-in the `qc` list and as the thunk's `qct::name` (copy an existing pair in the same header, e.g. `clock_think` in
-`decls/hip.h`); add `{"name", &qct::name}` at the end of `qcpp_functions` in game_table.cpp (its number is its index:
+Define `void name ()` in `namespace qc` in your file; declare it (`void name ();`) in the file's `decls/<group>.h`;
+add `{"name", &game::entry<qc::name>}` (`entrySelf` when its first parameter is self) at the end of `qcpp_functions` in game_table.cpp (its number is its index:
 append, never insert); and a `globaldefs` row `{"name", QG(name), ev_function}` plus a `G->name` member so `QSETI(self,
 fld::think, ..., G->name)` can store it. A function only C++ calls needs only the declaration. Test functions use
 `QVR_TEST_FN` in the table (a release blanks the name).

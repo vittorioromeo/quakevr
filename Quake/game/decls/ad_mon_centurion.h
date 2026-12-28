@@ -13,12 +13,3 @@ void ad_cent_crash (game::Ent);
 void ad_cent_die ();
 void ad_monster_centurion ();
 } // namespace qc
-namespace qct
-{
-void ad_centurionhover ();
-void ad_cent_fire ();
-void ad_cent_pain ();
-void ad_cent_crash ();
-void ad_cent_die ();
-void ad_monster_centurion ();
-} // namespace qct

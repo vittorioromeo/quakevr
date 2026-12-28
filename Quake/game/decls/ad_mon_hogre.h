@@ -13,12 +13,3 @@ void ad_hogre_sound (game::Ent, float);
 void ad_hogre_wakeup1 ();
 void ad_monster_hogre ();
 } // namespace qc
-namespace qct
-{
-void ad_hogre_melee ();
-void ad_hogre_pain ();
-void ad_hogre_die ();
-void ad_hogre_sound ();
-void ad_hogre_wakeup1 ();
-void ad_monster_hogre ();
-} // namespace qct

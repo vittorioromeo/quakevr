@@ -272,20 +272,5 @@ void VR_TestHit_One (Ent pl, Ent best, float part)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_TestHit_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_TestHit_Frame ();
-	QCPP_DONEG ();
-}
-void VR_TestHit_One ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_TestHit_One (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
@@ -690,7 +691,7 @@ void VR_AGRT_Stats ()
 		F (OFS_PARM1) = G->vr_agrt_t3;
 		F (OFS_PARM2) = 0.0f;
 		F (OFS_PARM3) = 0.0f;
-		QCPP_CALL (748980, 4, qct::VR_AGRT_Share);
+		QCPP_CALL (748980, 4, game::entry<qc::VR_AGRT_Share>);
 		// return;
 		return;
 	}
@@ -2246,130 +2247,5 @@ void VR_AGRT_Begin ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGRT_CvarName ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGRT_CvarName (F (OFS_PARM0)).id ();
-}
-void VR_AGRT_Save ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_Save ();
-	QCPP_DONEG ();
-}
-void VR_AGRT_Restore ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_Restore ();
-	QCPP_DONEG ();
-}
-void VR_AGRT_Set ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_Set (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4));
-	QCPP_DONEG ();
-}
-void VR_AGRT_Roll ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_Roll (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_AGRT_Share ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_Share (Str (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_AGRT_Own ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_Own (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AGRT_Make ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGRT_Make (F (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2)).ofs ();
-}
-void VR_AGRT_Ahead ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AGRT_Ahead (F (OFS_PARM0), F (OFS_PARM1));
-	QSETV (OFS_RETURN, r);
-}
-void VR_AGRT_Remove ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_Remove (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AGRT_Stats ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_Stats ();
-	QCPP_DONEG ();
-}
-void VR_AGRT_Clear ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_Clear ();
-	QCPP_DONEG ();
-}
-void VR_AGRT_Shots ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGRT_Shots ();
-}
-void VR_AGRT_CountDrops ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_CountDrops (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AGRT_Balance ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_Balance ();
-	QCPP_DONEG ();
-}
-void VR_AGRT_StepCheck ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_StepCheck (Str (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AGRT_OnAxe ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGRT_OnAxe ();
-}
-void VR_AGRT_GunAxe ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_GunAxe ();
-	QCPP_DONEG ();
-}
-void VR_AGRT_Census ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_Census ();
-	QCPP_DONEG ();
-}
-void VR_AGRT_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_Frame (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AGRT_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGRT_Begin ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

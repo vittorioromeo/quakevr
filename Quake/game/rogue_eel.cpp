@@ -493,36 +493,3 @@ extern const game::FrameTable rogue_eel_frames {frames_rogue_eel, (int)Q_COUNTOF
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void eel_pitch_change ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_pitch_change ();
-	QCPP_DONEG ();
-}
-void eel_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_melee ();
-	QCPP_DONEG ();
-}
-void eel_death ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_death (game::self ());
-	QCPP_DONEG ();
-}
-void eel_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::eel_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void monster_eel ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_eel (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

@@ -582,40 +582,5 @@ void VR_WaterZap_TestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_WZ_WaterAt ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_WZ_WaterAt (QV (OFS_PARM0));
-}
-void VR_WZ_Stretch ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_WZ_Stretch (QV (OFS_PARM0), QV (OFS_PARM1));
-}
-void VR_WZ_Dir ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_WZ_Dir (F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_WZ_FindWater ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_WZ_FindWater ();
-}
-void VR_WZ_Pitch ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_WZ_Pitch (F (OFS_PARM0));
-}
-void VR_WaterZap_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_WaterZap_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

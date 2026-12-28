@@ -497,43 +497,5 @@ void VR_BotGrabTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_BG_Find ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_BG_Find ();
-}
-void VR_BG_Hold ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BG_Hold ();
-	QCPP_DONEG ();
-}
-void VR_BG_Grab ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BG_Grab (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_BG_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BG_End ();
-	QCPP_DONEG ();
-}
-void VR_BG_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BG_Run (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_BotGrabTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BotGrabTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

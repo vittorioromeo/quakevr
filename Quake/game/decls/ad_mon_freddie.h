@@ -18,16 +18,3 @@ void ad_fred_die ();
 void ad_monster_freddie ();
 void ad_monster_edie ();
 } // namespace qc
-namespace qct
-{
-void ad_fred_fireweapon ();
-void ad_fred_standfire ();
-void ad_fred_runframe ();
-void ad_fred_run ();
-void ad_fred_blade ();
-void ad_fred_pain ();
-void ad_fred_explode ();
-void ad_fred_die ();
-void ad_monster_freddie ();
-void ad_monster_edie ();
-} // namespace qct

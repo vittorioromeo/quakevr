@@ -476,18 +476,3 @@ glm::vec3 SUB_NormalizeAngles (glm::vec3 ang)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void SUB_CopyEntity ()
-{
-	float* const qg = qcvm->globals;
-	qc::SUB_CopyEntity (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void SUB_NormalizeAngles ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::SUB_NormalizeAngles (QV (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-} // namespace qct

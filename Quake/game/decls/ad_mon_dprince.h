@@ -16,15 +16,3 @@ void ad_dprince_die ();
 void ad_dprince_sword_sound (game::Ent);
 void ad_monster_dprince ();
 } // namespace qc
-namespace qct
-{
-void ad_dprince_melee ();
-void ad_dprince_rocket ();
-void ad_dprince_hazard ();
-void ad_dprince_magicframe ();
-void ad_dprince_range ();
-void ad_dprince_pain ();
-void ad_dprince_die ();
-void ad_dprince_sword_sound ();
-void ad_monster_dprince ();
-} // namespace qct

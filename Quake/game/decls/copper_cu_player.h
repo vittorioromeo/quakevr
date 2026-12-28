@@ -19,18 +19,3 @@ void cu_GibPlayer (game::Ent);
 void cu_PlayerDie (game::Ent);
 void cu_set_suicide_frame (game::Ent);
 } // namespace qc
-namespace qct
-{
-void cu_player_axecyc ();
-void cu_player_axe ();
-void cu_player_nail ();
-void cu_PainSound ();
-void cu_player_pain ();
-void cu_DeathBubblesSpawn ();
-void cu_DeathBubbles ();
-void cu_DeathSound ();
-void cu_PlayerDead ();
-void cu_GibPlayer ();
-void cu_PlayerDie ();
-void cu_set_suicide_frame ();
-} // namespace qct

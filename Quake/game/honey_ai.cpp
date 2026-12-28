@@ -183,26 +183,3 @@ float canSee (Ent src, Ent targ)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void point_visible ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::point_visible (game::self (), QV (OFS_PARM0), QV (OFS_PARM1));
-}
-void bbox_visible ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::bbox_visible (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1));
-}
-void infront_v ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::infront_v (game::self (), QV (OFS_PARM0));
-}
-void canSee ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::canSee (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-} // namespace qct

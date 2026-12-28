@@ -181,12 +181,3 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Crush_Ragdoll ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Crush_Ragdoll (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), QV (OFS_PARM3), QV (OFS_PARM4));
-	QCPP_DONEG ();
-}
-} // namespace qct

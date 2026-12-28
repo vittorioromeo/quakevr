@@ -24,23 +24,3 @@ void ad_deflect_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_deflect_die ();
 void ad_monster_deflector ();
 } // namespace qc
-namespace qct
-{
-void ad_deflect_shieldon ();
-void ad_deflect_shieldoff ();
-void ad_deflect_shieldsound_on ();
-void ad_deflect_shieldsound_off ();
-void ad_deflect_shieldparticle ();
-void ad_deflect_run ();
-void ad_deflect_fireflame ();
-void ad_deflect_flameframe ();
-void ad_deflect_fireplasma ();
-void ad_deflect_plasmaframe ();
-void ad_deflect_melee ();
-void ad_deflect_fire_rocket ();
-void ad_deflect_rocketframe ();
-void ad_deflector_range ();
-void ad_deflect_pain ();
-void ad_deflect_die ();
-void ad_monster_deflector ();
-} // namespace qct

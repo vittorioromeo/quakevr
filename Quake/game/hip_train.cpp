@@ -320,36 +320,3 @@ void func_train2 (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void HIP_train_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::HIP_train_use ();
-	QCPP_DONEG ();
-}
-void HIP_train_wait ()
-{
-	float* const qg = qcvm->globals;
-	qc::HIP_train_wait (game::self ());
-	QCPP_DONEG ();
-}
-void HIP_train_next ()
-{
-	float* const qg = qcvm->globals;
-	qc::HIP_train_next ();
-	QCPP_DONEG ();
-}
-void HIP_func_train_find ()
-{
-	float* const qg = qcvm->globals;
-	qc::HIP_func_train_find (game::self ());
-	QCPP_DONEG ();
-}
-void func_train2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::func_train2 (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

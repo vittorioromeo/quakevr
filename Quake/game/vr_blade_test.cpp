@@ -148,20 +148,5 @@ void VR_BladeDump (game::Ent p)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_BladeDump_Local ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_BladeDump_Local (game::Ent (I (OFS_PARM0)), QV (OFS_PARM1));
-	QSETV (OFS_RETURN, r);
-}
-void VR_BladeDump ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BladeDump (game::Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

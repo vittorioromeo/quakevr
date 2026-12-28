@@ -39,38 +39,3 @@ void ad_iceg_setup ();
 void ad_monster_icegolem (game::Ent);
 void ad_monster_icegolem_wavetrig (game::Ent);
 } // namespace qc
-namespace qct
-{
-void ad_iceg_FindTarget ();
-void ad_iceg_WaveSetupHP ();
-void ad_iceg_WaveCheck ();
-void ad_iceg_CheckTether ();
-void ad_iceg_CheckCombo ();
-void ad_IcegCheckAttack ();
-void ad_iceg_idleframe ();
-void ad_iceg_stand1 ();
-void ad_iceg_walkframe ();
-void ad_iceg_walk1 ();
-void ad_iceg_runframe ();
-void ad_iceg_run1 ();
-void ad_iceg_mcharge ();
-void ad_iceg_shardanimate ();
-void ad_iceg_shardtrail ();
-void ad_iceg_icestorm ();
-void ad_iceg_magtime ();
-void ad_iceg_ceilingrubble ();
-void ad_iceg_footstomp ();
-void ad_iceg_aiturn ();
-void ad_iceg_waveface ();
-void ad_iceg_turnframe ();
-void ad_iceg_waveboundary ();
-void ad_iceg_pain ();
-void ad_iceg_fadeout ();
-void ad_iceg_startfade ();
-void ad_iceg_brk ();
-void ad_iceg_die ();
-void ad_iceg_birth ();
-void ad_iceg_setup ();
-void ad_monster_icegolem ();
-void ad_monster_icegolem_wavetrig ();
-} // namespace qct

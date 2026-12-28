@@ -367,25 +367,5 @@ void VR_MeleeArcTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_MeleeArcTest_Off ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_MeleeArcTest_Off (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void VR_MeleeArcTest_Start ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MeleeArcTest_Start (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_MeleeArcTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MeleeArcTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

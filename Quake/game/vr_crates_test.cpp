@@ -196,18 +196,5 @@ Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Crate_TestSpawn ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_Crate_TestSpawn (QV (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3)).ofs ();
-}
-void VR_Crate_ClimbTestSpawn ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_Crate_ClimbTestSpawn (QV (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2)).ofs ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

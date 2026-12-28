@@ -16,15 +16,3 @@ void sham_die ();
 void monster_shambler_precache ();
 void monster_shambler (game::Ent);
 } // namespace qc
-namespace qct
-{
-void ShamClaw ();
-void sham_melee ();
-void CastLightning ();
-void sham_pain ();
-void ShamblerDropImpl ();
-void ShamblerDrop ();
-void sham_die ();
-void monster_shambler_precache ();
-void monster_shambler ();
-} // namespace qct

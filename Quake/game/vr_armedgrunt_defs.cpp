@@ -90,16 +90,3 @@ float VR_AG_Freed (game::Ent e)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AG_Still ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AG_Still (game::Ent (I (OFS_PARM0)));
-}
-void VR_AG_Freed ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AG_Freed (game::Ent (I (OFS_PARM0)));
-}
-} // namespace qct

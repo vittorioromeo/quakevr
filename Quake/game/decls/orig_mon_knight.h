@@ -13,12 +13,3 @@ void knight_pause (game::Ent);
 void knight_pause1 (game::Ent);
 void monster_knight ();
 } // namespace qc
-namespace qct
-{
-void kn_idle_sound ();
-void knight_pain ();
-void knight_die ();
-void knight_pause ();
-void knight_pause1 ();
-void monster_knight ();
-} // namespace qct

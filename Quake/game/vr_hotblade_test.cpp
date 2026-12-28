@@ -813,38 +813,5 @@ s271757:
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_HotBlade_TestTip ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_HotBlade_TestTip (game::self ());
-	QSETV (OFS_RETURN, r);
-}
-void VR_HotBlade_TestPut ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HotBlade_TestPut (game::self (), QV (OFS_PARM0), game::Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_HotBlade_TestFlame ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_HotBlade_TestFlame (game::self ());
-	QSETV (OFS_RETURN, r);
-}
-void VR_HotBlade_TestFind ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_HotBlade_TestFind (game::self (), F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_HotBlade_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_HotBlade_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

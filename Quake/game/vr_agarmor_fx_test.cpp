@@ -980,54 +980,5 @@ void VR_AgArmor_FxTestFrame (float start)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AFT_HitUntilCut ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AFT_HitUntilCut (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_AFT_DebrisCount ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AFT_DebrisCount ();
-}
-void VR_AFT_LimbPiece ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AFT_LimbPiece (Ent (I (OFS_PARM0)));
-}
-void VR_AFT_PiecesAt ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AFT_PiecesAt (Ent (I (OFS_PARM0)), Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_AFT_RightLegWear ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AFT_RightLegWear (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AFT_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AFT_Run (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AgArmor_FxTestEnd ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_FxTestEnd ();
-	QCPP_DONEG ();
-}
-void VR_AgArmor_FxTestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AgArmor_FxTestFrame (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

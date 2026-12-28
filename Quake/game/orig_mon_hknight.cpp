@@ -1,6 +1,7 @@
 // orig_mon_hknight.cpp -- the game code of QuakeC's orig_mon_hknight.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/orig_mon_hknight.h"
 #include "decls/base.h"
@@ -313,7 +314,7 @@ void hknight_shot (float offset)
 	// newmis.velocity = vec * AD_MonsterSpeed(MG3_HknightSpikeSpeed(), AD_PROJ_HKNIGHT); // QVR: 300; Dawn of the Machine's Bloody Nightmare 500; AD support: AD's for
 	F (OFS_PARM0) = qc::MG3_HknightSpikeSpeed ();
 	F (OFS_PARM1) = qk::AD_PROJ_HKNIGHT;
-	QCPP_CALL (357228, 2, qct::AD_MonsterSpeed);
+	QCPP_CALL (357228, 2, game::entry<qc::AD_MonsterSpeed>);
 	Ent (newmis).set (&qfields::velocity, vec * F (OFS_RETURN));
 	// sound(self, CHAN_WEAPON, "hknight/attack1.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::hknight_attack1_wav, 1.0f, qk::ATTN_NORM);
@@ -1082,66 +1083,3 @@ extern const game::FrameTable orig_mon_hknight_frames {frames_orig_mon_hknight, 
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void hknight_shot ()
-{
-	float* const qg = qcvm->globals;
-	qc::hknight_shot (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void CheckForCharge ()
-{
-	float* const qg = qcvm->globals;
-	qc::CheckForCharge (game::self ());
-	QCPP_DONEG ();
-}
-void CheckContinueCharge ()
-{
-	float* const qg = qcvm->globals;
-	qc::CheckContinueCharge ();
-	QCPP_DONEG ();
-}
-void hknight_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::hknight_die ();
-	QCPP_DONEG ();
-}
-void hk_idle_sound ()
-{
-	float* const qg = qcvm->globals;
-	qc::hk_idle_sound (game::self ());
-	QCPP_DONEG ();
-}
-void hknight_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::hknight_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void hknight_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::hknight_melee (game::self ());
-	QCPP_DONEG ();
-}
-void hknight_pause ()
-{
-	float* const qg = qcvm->globals;
-	qc::hknight_pause (game::self ());
-	QCPP_DONEG ();
-}
-void hknight_pause1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::hknight_pause1 (game::self ());
-	QCPP_DONEG ();
-}
-void monster_hell_knight ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_hell_knight ();
-	QCPP_DONEG ();
-}
-} // namespace qct

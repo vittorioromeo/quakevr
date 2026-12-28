@@ -830,24 +830,3 @@ extern const game::FrameTable rogue_pendulum_frames {frames_rogue_pendulum, (int
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void pend_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::pend_touch ();
-	QCPP_DONEG ();
-}
-void pend_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::pend_use (game::self ());
-	QCPP_DONEG ();
-}
-void pendulum ()
-{
-	float* const qg = qcvm->globals;
-	qc::pendulum (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

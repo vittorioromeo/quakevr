@@ -1231,38 +1231,5 @@ s347920:
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void MGH_Report ()
-{
-	float* const qg = qcvm->globals;
-	qc::MGH_Report ();
-	QCPP_DONEG ();
-}
-void MGH_Unit ()
-{
-	float* const qg = qcvm->globals;
-	qc::MGH_Unit ();
-	QCPP_DONEG ();
-}
-void MGH_KillWave ()
-{
-	float* const qg = qcvm->globals;
-	qc::MGH_KillWave ();
-	QCPP_DONEG ();
-}
-void MGH_TestMonitor ()
-{
-	float* const qg = qcvm->globals;
-	qc::MGH_TestMonitor ();
-	QCPP_DONEG ();
-}
-void MGH_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::MGH_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

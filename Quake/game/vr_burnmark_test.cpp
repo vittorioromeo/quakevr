@@ -214,14 +214,5 @@ void VR_BurnMark_TestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_BurnMark_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_BurnMark_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

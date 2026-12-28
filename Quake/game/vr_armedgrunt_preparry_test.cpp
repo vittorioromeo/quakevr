@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -907,7 +908,7 @@ void VR_AGPP_Frame (float t)
 				                             tuned)
 				                    .bits ();
 				F (OFS_PARM1) = 0.0f;
-				QCPP_CALL (727952, 2, qct::VR_AGT_Check);
+				QCPP_CALL (727952, 2, game::entry<qc::VR_AGT_Check>);
 				// vr_agt_step = 3;
 				G->vr_agt_step = 3.0f;
 			}
@@ -1021,7 +1022,7 @@ void VR_AGPP_Frame (float t)
 			I (OFS_RETURN) = qc::VR_AGPP_Name (t, G->vr_agpp_case).id ();
 			F (OFS_PARM0) = bi::sprintf (qstr::guard_s, F (OFS_RETURN)).bits ();
 			F (OFS_PARM1) = G->vr_agpp_ok;
-			QCPP_CALL (728043, 2, qct::VR_AGT_Check);
+			QCPP_CALL (728043, 2, game::entry<qc::VR_AGT_Check>);
 		}
 		// return;
 		return;
@@ -1632,97 +1633,5 @@ void VR_AGPP_Case96 (Ent g_, float c)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGPP_KeepName ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGPP_KeepName (F (OFS_PARM0)).id ();
-}
-void VR_AGPP_KeepAll ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPP_KeepAll (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AGPP_Hands ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPP_Hands (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AGPP_Place ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPP_Place (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_AGPP_Setup ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGPP_Setup (F (OFS_PARM0), F (OFS_PARM1)).id ();
-}
-void VR_AGPP_Cases ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGPP_Cases (F (OFS_PARM0));
-}
-void VR_AGPP_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGPP_Name (F (OFS_PARM0), F (OFS_PARM1)).id ();
-}
-void VR_AGPP_Track ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPP_Track (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AGPP_In ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGPP_In (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_AGPP_Note ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPP_Note (F (OFS_PARM0), Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_AGPP_Strike ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPP_Strike (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_AGPP_Punch ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGPP_Punch (Ent (I (OFS_PARM0)));
-}
-void VR_AGPP_Rolls ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGPP_Rolls (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-}
-void VR_AGPP_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPP_Frame (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AGPP_Case95 ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPP_Case95 (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AGPP_Case96 ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGPP_Case96 (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

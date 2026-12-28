@@ -1,6 +1,7 @@
 // vr_flaregun.cpp -- the game code of QuakeC's vr_flaregun.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
@@ -1288,13 +1289,13 @@ void weapon_flaregun (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_flaregun);
 	// VR_FlareGun_Spawn(self, self.origin, self.angles, '0 0 0', VR_FlareGun_Barrels());
-	QCPP_CALL (270263, 0, qct::VR_FlareGun_Barrels);
+	QCPP_CALL (270263, 0, game::entry<qc::VR_FlareGun_Barrels>);
 	QSETV (OFS_PARM1, self->origin);
 	QSETV (OFS_PARM2, self->angles);
 	I (OFS_PARM0) = self.ofs ();
 	QSETV (OFS_PARM3, glm::vec3 (0.0f, 0.0f, 0.0f));
 	F (OFS_PARM4) = F (OFS_RETURN);
-	QCPP_CALL (270269, 5, qct::VR_FlareGun_Spawn);
+	QCPP_CALL (270269, 5, game::entry<qc::VR_FlareGun_Spawn>);
 	// remove(self);
 	bi::remove (self);
 	// };
@@ -1302,150 +1303,3 @@ void weapon_flaregun (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_FlareGun_Precache ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FlareGun_Precache ();
-	QCPP_DONEG ();
-}
-void VR_FlareGun_Barrels ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FlareGun_Barrels ();
-}
-void VR_FlareGun_Skin ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FlareGun_Skin (F (OFS_PARM0));
-}
-void VR_FlareGun_Counter ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FlareGun_Counter (game::self (), F (OFS_PARM0));
-}
-void VR_FlareGun_Muzzle ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_FlareGun_Muzzle (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QSETV (OFS_RETURN, r);
-}
-void VR_Flare_Log ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Flare_Log (Ent (I (OFS_PARM0)), game::Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_Flare_Out ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Flare_Out (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_Flare_Hiss ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Flare_Hiss (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_Flare_Stick ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Flare_Stick (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_Flare_Drop ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Flare_Drop (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_Flare_Ignite ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Flare_Ignite (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_Flare_Strike ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Flare_Strike (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_Flare_Touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Flare_Touch ();
-	QCPP_DONEG ();
-}
-void VR_Flare_Drift ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Flare_Drift (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_Flare_RagdollHit ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Flare_RagdollHit (Ent (I (OFS_PARM0)));
-}
-void VR_Flare_Think ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Flare_Think ();
-	QCPP_DONEG ();
-}
-void VR_Flare_Launch ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_Flare_Launch (game::self (), QV (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2), QV (OFS_PARM3)).ofs ();
-}
-void VR_Flare_Lit ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Flare_Lit (Ent (I (OFS_PARM0)));
-}
-void W_FireFlareGun ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_FireFlareGun (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_FlareGun_Attack ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FlareGun_Attack (game::self (), F (OFS_PARM0), F (OFS_PARM1), I (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_FlareGun_HandFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FlareGun_HandFrame (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_FlareGun_PlayerFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FlareGun_PlayerFrame (game::self ());
-	QCPP_DONEG ();
-}
-void VR_FlareGun_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_FlareGun_Spawn (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2), QV (OFS_PARM3), F (OFS_PARM4))
-	                     .ofs ();
-}
-void VR_FlareGun_OnCrate ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FlareGun_OnCrate (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void weapon_flaregun ()
-{
-	float* const qg = qcvm->globals;
-	qc::weapon_flaregun (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

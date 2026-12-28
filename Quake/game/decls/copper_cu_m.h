@@ -18,16 +18,3 @@ void cu_monster_shalrath_spawn ();
 void cu_monster_shalrath_spawner ();
 void cu_monster_shalrath ();
 } // namespace qc
-namespace qct
-{
-void cu_shalrath_pain ();
-void cu_shalrath_die ();
-void cu_ShalMissileExplode ();
-void cu_ShalMissileTouch ();
-void cu_ShalTurnToward ();
-void cu_ShalHome ();
-void cu_ShalMissile ();
-void cu_monster_shalrath_spawn ();
-void cu_monster_shalrath_spawner ();
-void cu_monster_shalrath ();
-} // namespace qct

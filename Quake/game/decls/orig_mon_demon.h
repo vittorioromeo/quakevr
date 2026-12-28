@@ -16,15 +16,3 @@ float DemonCheckAttack (game::Ent);
 void Demon_Melee (float);
 void Demon_JumpTouch ();
 } // namespace qc
-namespace qct
-{
-void demon1_pain ();
-void demon_die ();
-void Demon_MeleeAttack ();
-void monster_demon1 ();
-void CheckDemonMelee ();
-void CheckDemonJump ();
-void DemonCheckAttack ();
-void Demon_Melee ();
-void Demon_JumpTouch ();
-} // namespace qct

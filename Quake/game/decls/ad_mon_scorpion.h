@@ -20,18 +20,3 @@ void ad_monster_wraithminion2 ();
 void ad_setup_scorpion ();
 void ad_minion_scorpion (glm::vec3, game::Ent);
 } // namespace qc
-namespace qct
-{
-void ad_pinch_melee ();
-void ad_pinch_tailsound ();
-void ad_pinch_tailspike ();
-void ad_pinch_jumptouch ();
-void ad_pinch_growangle ();
-void ad_pinch_grow ();
-void ad_pinch_pain ();
-void ad_pinch_die ();
-void ad_monster_scorpion ();
-void ad_monster_wraithminion2 ();
-void ad_setup_scorpion ();
-void ad_minion_scorpion ();
-} // namespace qct

@@ -749,54 +749,5 @@ void VR_AmmoMags_Test ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AMT_Save ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AMT_Save (game::self ());
-	QCPP_DONEG ();
-}
-void VR_AMT_Restore ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AMT_Restore (game::self ());
-	QCPP_DONEG ();
-}
-void VR_AMT_Give ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AMT_Give (game::self (), F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_AMT_Drop ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AMT_Drop (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AMT_Take ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AMT_Take (F (OFS_PARM0), F (OFS_PARM1)).ofs ();
-}
-void VR_AMT_Count ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AMT_Count (Str (I (OFS_PARM0)));
-}
-void VR_AMT_Launcher ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AMT_Launcher (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AmmoMags_Test ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AmmoMags_Test ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

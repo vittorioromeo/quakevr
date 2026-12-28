@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_embed.h"
 #include "decls/base.h"
@@ -1072,7 +1073,7 @@ void VR_ET_Step ()
 			QSETV (OFS_PARM0, qc::VR_ET_Chest (G->vr_et_m));
 			F (OFS_PARM1) = 72.0f;
 			F (OFS_PARM2) = 1.0f;
-			QCPP_CALL (283817, 3, qct::VR_ET_SwordAt);
+			QCPP_CALL (283817, 3, game::entrySelf<qc::VR_ET_SwordAt>);
 			G->vr_et_w = Ent (I (OFS_RETURN));
 			// VR_ET_To(2);
 			qc::VR_ET_To (2.0f);
@@ -1346,7 +1347,7 @@ void VR_ET_Step ()
 			QSETV (OFS_PARM0, qc::VR_ET_Chest (G->vr_et_m));
 			F (OFS_PARM1) = 72.0f;
 			F (OFS_PARM2) = 0.0f;
-			QCPP_CALL (284158, 3, qct::VR_ET_SwordAt);
+			QCPP_CALL (284158, 3, game::entrySelf<qc::VR_ET_SwordAt>);
 			G->vr_et_w = Ent (I (OFS_RETURN));
 			// VR_ET_To(2);
 			qc::VR_ET_To (2.0f);
@@ -1798,7 +1799,7 @@ void VR_ET_Step ()
 			QSETV (OFS_PARM0, bi::limbplace (G->vr_et_m, G->vr_et_v, 3.0f));
 			F (OFS_PARM1) = 64.0f;
 			F (OFS_PARM2) = 0.0f;
-			QCPP_CALL (284651, 3, qct::VR_ET_SwordAt);
+			QCPP_CALL (284651, 3, game::entrySelf<qc::VR_ET_SwordAt>);
 			G->vr_et_w = Ent (I (OFS_RETURN));
 			// VR_ET_To(2);
 			qc::VR_ET_To (2.0f);
@@ -2575,7 +2576,7 @@ void VR_ET_Scene ()
 		QSETV (OFS_PARM0, qc::VR_ET_Chest (G->vr_et_m));
 		F (OFS_PARM1) = 44.0f;
 		F (OFS_PARM2) = 0.0f;
-		QCPP_CALL (285467, 3, qct::VR_ET_SwordAt);
+		QCPP_CALL (285467, 3, game::entrySelf<qc::VR_ET_SwordAt>);
 		G->vr_et_w2 = Ent (I (OFS_RETURN));
 		// VR_ET_To(3);
 		qc::VR_ET_To (3.0f);
@@ -2623,7 +2624,7 @@ void VR_ET_Scene ()
 		QSETV (OFS_PARM0, qc::VR_ET_Chest (G->vr_et_m));
 		F (OFS_PARM1) = 64.0f;
 		F (OFS_PARM2) = 0.0f;
-		QCPP_CALL (285516, 3, qct::VR_ET_SwordAt);
+		QCPP_CALL (285516, 3, game::entrySelf<qc::VR_ET_SwordAt>);
 		G->vr_et_w = Ent (I (OFS_RETURN));
 		// VR_ET_To(5);
 		qc::VR_ET_To (5.0f);
@@ -13104,357 +13105,5 @@ void VR_Embed_TestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_ET_To ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ET_To (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_ET_Clean ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ET_Clean ();
-	QCPP_DONEG ();
-}
-void VR_ET_NextCase ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ET_NextCase ();
-	QCPP_DONEG ();
-}
-void VR_ET_ThrowSword ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ET_ThrowSword (game::self (), F (OFS_PARM0), QV (OFS_PARM1), QV (OFS_PARM2), QV (OFS_PARM3), F (OFS_PARM4))
-	                     .ofs ();
-}
-void VR_ET_ThrowAxe ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ET_ThrowAxe (game::self (), QV (OFS_PARM0), QV (OFS_PARM1), F (OFS_PARM2)).ofs ();
-}
-void VR_ET_SwordAt ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ET_SwordAt (game::self (), QV (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2)).ofs ();
-}
-void VR_ET_Resolved ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ET_Resolved (Ent (I (OFS_PARM0)));
-}
-void VR_ET_Grunt ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ET_Grunt (F (OFS_PARM0)).ofs ();
-}
-void VR_ET_Chest ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_ET_Chest (Ent (I (OFS_PARM0)));
-	QSETV (OFS_RETURN, r);
-}
-void VR_ET_FaceWall ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_ET_FaceWall (game::self (), F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_ET_CheckTip ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ET_CheckTip (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_ET_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ET_Step ();
-	QCPP_DONEG ();
-}
-void VR_ET_Kinds ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ET_Kinds (game::self ());
-	QCPP_DONEG ();
-}
-void VR_ET_View ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ET_View (Ent (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_ET_Scene ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ET_Scene ();
-	QCPP_DONEG ();
-}
-void VR_ET_AfterLoad ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ET_AfterLoad ();
-	QCPP_DONEG ();
-}
-void VR_EH_Give ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EH_Give (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_EH_HandTo ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EH_HandTo (QV (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_EH_Blade ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_EH_Blade (game::self ()).ofs ();
-}
-void VR_EH_Target ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_EH_Target (Ent (I (OFS_PARM0)));
-	QSETV (OFS_RETURN, r);
-}
-void VR_EH_Blow ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_EH_Blow (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3), F (OFS_PARM4));
-}
-void VR_EH_ClearGibs ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EH_ClearGibs ();
-	QCPP_DONEG ();
-}
-void VR_EH_NextCase ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EH_NextCase (game::self ());
-	QCPP_DONEG ();
-}
-void VR_EH_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EH_Step ();
-	QCPP_DONEG ();
-}
-void VR_EH_Scene ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EH_Scene ();
-	QCPP_DONEG ();
-}
-void VR_EM_InHand ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_EM_InHand (game::self (), QV (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_EM_Speed ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_EM_Speed (Ent (I (OFS_PARM0)));
-}
-void VR_EM_Walk ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EM_Walk (game::self (), QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_EM_Blow ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_EM_Blow (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_EM_NextCase ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EM_NextCase (game::self ());
-	QCPP_DONEG ();
-}
-void VR_EM_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EM_Step ();
-	QCPP_DONEG ();
-}
-void VR_EM_Scene ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EM_Scene ();
-	QCPP_DONEG ();
-}
-void VR_ETS_Gib ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ETS_Gib (Ent (I (OFS_PARM0)), QV (OFS_PARM1)).ofs ();
-}
-void VR_ETS_OnLine ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_ETS_OnLine (game::self (), F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_ETB_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ETB_Step ();
-	QCPP_DONEG ();
-}
-void VR_ETS_Head ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ETS_Head (Ent (I (OFS_PARM0)), QV (OFS_PARM1)).ofs ();
-}
-void VR_ETS_Gripped ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ETS_Gripped ().ofs ();
-}
-void VR_ETS_Side ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_ETS_Side (QV (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_ETS_OffHandOn ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_ETS_OffHandOn (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-	QSETV (OFS_RETURN, r);
-}
-void VR_ETS_OffHandStep ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ETS_OffHandStep (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-}
-void VR_ETS_PutOn ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ETS_PutOn (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_ETS_Blow ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ETS_Blow (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_ETS_Off ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ETS_Off (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void VR_ETS_LetGo ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ETS_LetGo (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2)).ofs ();
-}
-void VR_ETS_Contact ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ETS_Contact (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_ETS_ToEmbedOff ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ETS_ToEmbedOff (game::self (), Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_ETS_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ETS_Step ();
-	QCPP_DONEG ();
-}
-void VR_ETW_Blade ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ETW_Blade (game::self (), Ent (I (OFS_PARM0))).ofs ();
-}
-void VR_ETW_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ETW_Step ();
-	QCPP_DONEG ();
-}
-void VR_EF_Pull ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EF_Pull (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void VR_EF_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EF_Step ();
-	QCPP_DONEG ();
-}
-void VR_EC_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EC_Next (game::self ());
-	QCPP_DONEG ();
-}
-void VR_EC_Again ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EC_Again (game::self (), Str (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_EC_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_EC_Step ();
-	QCPP_DONEG ();
-}
-void VR_LA_Gib ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_LA_Gib (game::self ()).ofs ();
-}
-void VR_LA_Again ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_LA_Again (game::self (), Str (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_LA_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_LA_Next (game::self ());
-	QCPP_DONEG ();
-}
-void VR_LA_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_LA_Step ();
-	QCPP_DONEG ();
-}
-void VR_FS_Deg ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FS_Deg (F (OFS_PARM0));
-}
-void VR_FS_Step ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FS_Step (game::self ());
-	QCPP_DONEG ();
-}
-void VR_Embed_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Embed_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

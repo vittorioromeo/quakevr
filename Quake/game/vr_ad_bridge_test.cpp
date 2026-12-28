@@ -454,38 +454,7 @@ float AD_TestWake (Ent self, Ent p)
 namespace qct
 {
 #ifdef QVR_TESTS
-void AD_Test ()
-{
-	float* const qg = qcvm->globals;
-	qc::AD_Test (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void AD_TestWaiting ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_TestWaiting (Ent (I (OFS_PARM0)));
-}
 #endif
-void AD_HasMelee ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_HasMelee (Ent (I (OFS_PARM0)));
-}
-void AD_HasMissile ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_HasMissile (Ent (I (OFS_PARM0)));
-}
-void AD_IsBoss ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_IsBoss (Ent (I (OFS_PARM0)));
-}
 #ifdef QVR_TESTS
-void AD_TestWake ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::AD_TestWake (game::self (), Ent (I (OFS_PARM0)));
-}
 #endif
 } // namespace qct

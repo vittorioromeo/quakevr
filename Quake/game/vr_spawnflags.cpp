@@ -222,31 +222,3 @@ float VR_OtherFlags ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_SF_Ruleset ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_SF_Ruleset (Ent (I (OFS_PARM0)));
-}
-void VR_SF_Bit ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_SF_Bit (F (OFS_PARM0), F (OFS_PARM1));
-}
-void VR_SF_SpawnInhibited ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_SF_SpawnInhibited (game::self ());
-}
-void VR_SF_Has ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_SF_Has (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-}
-void VR_OtherFlags ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_OtherFlags ();
-}
-} // namespace qct

@@ -20,19 +20,3 @@ void ad_player_gib (game::Ent);
 void ad_player_death ();
 void ad_set_suicide_frame (game::Ent);
 } // namespace qc
-namespace qct
-{
-void ad_frame_pause ();
-void ad_remoteplayer_run ();
-void ad_nail_upd ();
-void ad_snail_upd ();
-void ad_death_bubble_spawn ();
-void ad_death_bubbles ();
-void ad_PainSound ();
-void ad_player_pain ();
-void ad_player_dead ();
-void ad_player_death_sound ();
-void ad_player_gib ();
-void ad_player_death ();
-void ad_set_suicide_frame ();
-} // namespace qct

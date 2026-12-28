@@ -15,13 +15,3 @@ void mummy_pain (game::Ent, game::Ent, float);
 void mummy_wake (game::Ent);
 void monster_mummy (game::Ent);
 } // namespace qc
-namespace qct
-{
-void mummyGrenadeTouch ();
-void mummyFireGrenade ();
-void mummy_missile ();
-void mummy_die ();
-void mummy_pain ();
-void mummy_wake ();
-void monster_mummy ();
-} // namespace qct

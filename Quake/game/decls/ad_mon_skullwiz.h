@@ -32,30 +32,3 @@ void ad_monster_skullwiz ();
 void ad_info_skullwiz_link ();
 void ad_info_skullwiz_destination (game::Ent);
 } // namespace qc
-namespace qct
-{
-void ad_skullw_stand ();
-void ad_skullw_walk ();
-void ad_skullw_blink ();
-void ad_skullw_waitforlink ();
-void ad_skullw_checkblinklist ();
-void ad_skullw_tele13 ();
-void ad_skullw_fire ();
-void ad_skullw_poison_touch ();
-void ad_skullw_poison_think ();
-void ad_skullw_guardian ();
-void ad_skullw_create_attachment ();
-void ad_skullw_finish_attachment ();
-void ad_skullw_remove_attachment ();
-void ad_skullw_sumball ();
-void ad_skullw_magic ();
-void ad_skullw_phased ();
-void ad_skullw_wakeup ();
-void ad_skullw_pain ();
-void ad_skullw_fadeaway ();
-void ad_skullw_explode ();
-void ad_skullw_die ();
-void ad_monster_skullwiz ();
-void ad_info_skullwiz_link ();
-void ad_info_skullwiz_destination ();
-} // namespace qct

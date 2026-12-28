@@ -1470,43 +1470,5 @@ void VR_Stealth_TestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_STT_Report ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT_Report (game::Str (I (OFS_PARM0)), F (OFS_PARM1), game::Str (I (OFS_PARM2)));
-	QCPP_DONEG ();
-}
-void VR_STT_Reset ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT_Reset (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_STT_Stage ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT_Stage (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_STT_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_STT_Next (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_STT_FindWalled ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_STT_FindWalled ();
-}
-void VR_Stealth_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Stealth_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

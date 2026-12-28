@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/base.h"
@@ -469,7 +470,7 @@ void VR_AGLOD_WakeFrame ()
 			// VR_AGT_Check(sprintf("room %g units ahead and behind him (a map with room: vrarena)", AGLOD_WAKE_DIST), FALSE);
 			F (OFS_PARM0) = bi::sprintf (qstr::room_g_units_ahead_and_behind, qk::AGLOD_WAKE_DIST).bits ();
 			F (OFS_PARM1) = 0.0f;
-			QCPP_CALL (735414, 2, qct::VR_AGT_Check);
+			QCPP_CALL (735414, 2, game::entry<qc::VR_AGT_Check>);
 			// aglod_trial = AGLOD_TRIALS;
 			G->aglod_trial = qk::AGLOD_TRIALS;
 			// return;
@@ -926,7 +927,7 @@ void VR_AGLOD_PackFrame ()
 			// VR_AGT_Check(sprintf("room %g units to his right (a map with room: vrarena)", AGLOD_PK_DIST), FALSE);
 			F (OFS_PARM0) = bi::sprintf (qstr::room_g_units_to_his_right, qk::AGLOD_PK_DIST).bits ();
 			F (OFS_PARM1) = 0.0f;
-			QCPP_CALL (735849, 2, qct::VR_AGT_Check);
+			QCPP_CALL (735849, 2, game::entry<qc::VR_AGT_Check>);
 			// VR_AGLOD_PackEnd();
 			qc::VR_AGLOD_PackEnd ();
 			// return;
@@ -1187,65 +1188,5 @@ void VR_AGLOD_CensusFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_AGLOD_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGLOD_Name (F (OFS_PARM0)).id ();
-}
-void VR_AGLOD_Grunt ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_AGLOD_Grunt (Ent (I (OFS_PARM0))).ofs ();
-}
-void VR_AGLOD_State ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_AGLOD_State (Ent (I (OFS_PARM0)));
-}
-void VR_AGLOD_Tally ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGLOD_Tally ();
-	QCPP_DONEG ();
-}
-void VR_AGLOD_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGLOD_Frame (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AGLOD_WakeFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGLOD_WakeFrame ();
-	QCPP_DONEG ();
-}
-void VR_AGLOD_PackEnd ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGLOD_PackEnd ();
-	QCPP_DONEG ();
-}
-void VR_AGLOD_PackAt ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_AGLOD_PackAt (F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_AGLOD_PackFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGLOD_PackFrame ();
-	QCPP_DONEG ();
-}
-void VR_AGLOD_CensusFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGLOD_CensusFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -147,11 +147,3 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_LegSweep_Down ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_LegSweep_Down (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-}
-} // namespace qct

@@ -1,6 +1,7 @@
 // ad_mon_wraith.cpp -- the game code of QuakeC's ad/ad_mon_wraith.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon_wraith.h"
 #include "decls/ad.h"
@@ -584,7 +585,7 @@ void ad_wraith_debuff_trail ()
 		F (OFS_PARM0) = qc::ad_SUB_entEnemyTarget (game::self ()).bits ();
 		F (OFS_PARM1) = qk::ad_DAMAGE_PYROWRAITH;
 		F (OFS_PARM2) = qk::ad_DAMAGE_PYROWRAITH;
-		QCPP_CALL (588491, 3, qct::ad_ApplyFireDmg);
+		QCPP_CALL (588491, 3, game::entry<qc::ad_ApplyFireDmg>);
 		// else if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE))
 	}
 	else
@@ -1591,120 +1592,3 @@ extern const game::FrameTable ad_mon_wraith_frames {frames_ad_mon_wraith, (int)Q
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_wraith_create_attachment ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_create_attachment (game::self ());
-	QCPP_DONEG ();
-}
-void ad_wraith_finish_attachment ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_finish_attachment (game::self ());
-	QCPP_DONEG ();
-}
-void ad_wraith_remove_attachment ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_remove_attachment (game::self ());
-	QCPP_DONEG ();
-}
-void ad_debuff_fade ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_debuff_fade (game::self ());
-	QCPP_DONEG ();
-}
-void ad_wraith_debuff_chunk ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_debuff_chunk (game::self ());
-	QCPP_DONEG ();
-}
-void ad_wraith_debuff_shrink ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_debuff_shrink (game::self ());
-	QCPP_DONEG ();
-}
-void ad_wraith_fire_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_fire_touch (game::self ());
-	QCPP_DONEG ();
-}
-void ad_wraith_fire_think ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_fire_think (game::self ());
-	QCPP_DONEG ();
-}
-void ad_wraith_debuff_explode ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_debuff_explode (QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_wraith_debuff_trail ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_debuff_trail ();
-	QCPP_DONEG ();
-}
-void ad_wraith_debuffball ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_debuffball (game::self (), Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void ad_wraith_debuff ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_debuff (game::self (), QV (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ad_wraith_nailball ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_nailball (game::self (), QV (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ad_wraith_firenails ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_firenails (game::self (), QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_Setup_WraithEgg ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Setup_WraithEgg (game::self (), QV (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ad_wraith_magic ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_magic (game::self ());
-	QCPP_DONEG ();
-}
-void ad_wraith_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_wraith_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_wraith_die ();
-	QCPP_DONEG ();
-}
-void ad_monster_wraith ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_wraith ();
-	QCPP_DONEG ();
-}
-} // namespace qct

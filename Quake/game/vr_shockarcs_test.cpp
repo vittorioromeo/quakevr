@@ -301,19 +301,5 @@ void VR_ShockArcs_TestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_SA_FindYaw ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_SA_FindYaw (QV (OFS_PARM0));
-}
-void VR_ShockArcs_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ShockArcs_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

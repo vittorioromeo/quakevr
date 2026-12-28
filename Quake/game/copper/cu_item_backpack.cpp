@@ -581,36 +581,3 @@ void cu_DropBackpack (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void cu_print_quant ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_print_quant (F (OFS_PARM0), game::Str (I (OFS_PARM1)), Ent (I (OFS_PARM2)));
-	QCPP_DONEG ();
-}
-void cu_BackpackTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_BackpackTouch ();
-	QCPP_DONEG ();
-}
-void cu_BackpackAutoTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_BackpackAutoTouch ();
-	QCPP_DONEG ();
-}
-void cu_item_backpack ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_item_backpack (game::self ());
-	QCPP_DONEG ();
-}
-void cu_DropBackpack ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_DropBackpack (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

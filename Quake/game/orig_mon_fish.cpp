@@ -427,30 +427,3 @@ extern const game::FrameTable orig_mon_fish_frames {frames_orig_mon_fish, (int)Q
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void fish_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::fish_melee ();
-	QCPP_DONEG ();
-}
-void fish_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::fish_die (game::self ());
-	QCPP_DONEG ();
-}
-void fish_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::fish_pain (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void monster_fish ()
-{
-	float* const qg = qcvm->globals;
-	qc::monster_fish (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

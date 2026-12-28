@@ -15,14 +15,3 @@ void army_die ();
 void monster_army_precache ();
 void monster_army ();
 } // namespace qc
-namespace qct
-{
-void army_pain ();
-void army_burst_round ();
-void army_burst ();
-void army_fire ();
-void SoldierDrop ();
-void army_die ();
-void monster_army_precache ();
-void monster_army ();
-} // namespace qct

@@ -493,46 +493,5 @@ void VR_FA_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_FA_Kind ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FA_Kind (F (OFS_PARM0));
-}
-void VR_FA_AtHead ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FA_AtHead (F (OFS_PARM0));
-}
-void VR_FA_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_FA_Name (F (OFS_PARM0)).id ();
-}
-void VR_FA_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FA_Begin ();
-	QCPP_DONEG ();
-}
-void VR_FA_Floats ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FA_Floats (Ent (I (OFS_PARM0)));
-}
-void VR_FA_Head ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_FA_Head (Ent (I (OFS_PARM0)));
-	QSETV (OFS_RETURN, r);
-}
-void VR_FA_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FA_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

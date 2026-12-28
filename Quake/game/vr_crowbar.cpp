@@ -1,6 +1,7 @@
 // vr_crowbar.cpp -- the game code of QuakeC's vr_crowbar.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
@@ -157,7 +158,7 @@ void weapon_crowbar (Ent self)
 	QSETV (OFS_PARM2, self->angles);
 	I (OFS_PARM0) = self.ofs ();
 	QSETV (OFS_PARM3, glm::vec3 (0.0f, 0.0f, 0.0f));
-	QCPP_CALL (242282, 4, qct::VR_Crowbar_Spawn);
+	QCPP_CALL (242282, 4, game::entry<qc::VR_Crowbar_Spawn>);
 	// remove(self);
 	bi::remove (self);
 	// };
@@ -442,53 +443,3 @@ void VR_Crowbar_SpawnAhead (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Crowbar_Precache ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Crowbar_Precache ();
-	QCPP_DONEG ();
-}
-void VR_Crowbar_Spawn ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_Crowbar_Spawn (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2), QV (OFS_PARM3)).ofs ();
-}
-void VR_Crowbar_OnCrate ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Crowbar_OnCrate (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void weapon_crowbar ()
-{
-	float* const qg = qcvm->globals;
-	qc::weapon_crowbar (game::self ());
-	QCPP_DONEG ();
-}
-void W_CrowbarMelee ()
-{
-	float* const qg = qcvm->globals;
-	qc::W_CrowbarMelee (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_Crowbar_TakeNearest ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Crowbar_TakeNearest ();
-	QCPP_DONEG ();
-}
-void VR_Crowbar_Report ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Crowbar_Report (game::self ());
-	QCPP_DONEG ();
-}
-void VR_Crowbar_SpawnAhead ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Crowbar_SpawnAhead (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

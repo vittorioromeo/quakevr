@@ -177,34 +177,3 @@ void VR_Status_Douse (Ent e, game::Str xWhy)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_Status_Soak ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Status_Soak (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_Status_Wet ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Status_Wet (Ent (I (OFS_PARM0)));
-}
-void VR_Status ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Status (Ent (I (OFS_PARM0)));
-}
-void VR_Status_Ignite ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Status_Ignite (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_Status_Douse ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_Status_Douse (Ent (I (OFS_PARM0)), game::Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-} // namespace qct

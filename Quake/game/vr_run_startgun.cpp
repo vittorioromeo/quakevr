@@ -182,22 +182,3 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_RunStartGun_Choice ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_RunStartGun_Choice ();
-}
-void VR_RunStartMelee_Choice ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_RunStartMelee_Choice ();
-}
-void VR_RunStartWeapon_NewParms ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RunStartWeapon_NewParms (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

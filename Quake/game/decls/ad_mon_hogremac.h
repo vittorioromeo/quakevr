@@ -12,11 +12,3 @@ void ad_hogremac_die ();
 void ad_hogremac_sound (game::Ent, float);
 void ad_monster_hogremac ();
 } // namespace qc
-namespace qct
-{
-void ad_hogremac_melee ();
-void ad_hogremac_pain ();
-void ad_hogremac_die ();
-void ad_hogremac_sound ();
-void ad_monster_hogremac ();
-} // namespace qct

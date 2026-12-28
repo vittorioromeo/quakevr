@@ -473,47 +473,5 @@ void VR_DeathDropTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_DDT_Holster ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DDT_Holster (F (OFS_PARM0));
-}
-void VR_DDT_Weapon ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DDT_Weapon (F (OFS_PARM0));
-}
-void VR_DDT_Flags ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_DDT_Flags (F (OFS_PARM0));
-}
-void VR_DDT_Arm ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DDT_Arm (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_DDT_KillAndCheck ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DDT_KillAndCheck (Ent (I (OFS_PARM0)), game::Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void VR_DeathDropTest_Run ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DeathDropTest_Run ();
-	QCPP_DONEG ();
-}
-void VR_DeathDropTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_DeathDropTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

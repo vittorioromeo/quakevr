@@ -1,6 +1,7 @@
 // ad_ai_enemytarget.cpp -- the game code of QuakeC's ad/ad_ai_enemytarget.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
@@ -277,7 +278,7 @@ void ad_SUB_updateEnemyTarget (Ent self)
 			// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
 			F (OFS_PARM0) = qc::ad_SUB_entEnemyTarget (self).bits ();
 			F (OFS_PARM1) = 0.0f;
-			QCPP_CALL (467262, 2, qct::ad_range_distance);
+			QCPP_CALL (467262, 2, game::entrySelf<qc::ad_range_distance>);
 			self.set (&qfields::ad_enemydist, F (OFS_RETURN));
 			// if (self.ad_enemydist < ad_MONAI_ABOVEMELEE) self.view_ofs_z = self.height;
 			if (self->ad_enemydist < qk::ad_MONAI_ABOVEMELEE)
@@ -420,61 +421,3 @@ float ad_SUB_setupEnemyTarget (Ent self, Ent ad_targ, float ad_zoffset, float ad
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_SUB_takedEnemyTarget ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_SUB_takedEnemyTarget (game::self ());
-}
-void ad_SUB_flagsEnemyTarget ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_SUB_flagsEnemyTarget (game::self (), F (OFS_PARM0));
-}
-void ad_SUB_angEnemyTarget ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_SUB_angEnemyTarget (game::self ());
-	QSETV (OFS_RETURN, r);
-}
-void ad_SUB_healthEnemyTarget ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_SUB_healthEnemyTarget (game::self ());
-}
-void ad_SUB_orgEnemyTarget ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::ad_SUB_orgEnemyTarget (game::self ());
-	QSETV (OFS_RETURN, r);
-}
-void ad_SUB_entEnemyTarget ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::ad_SUB_entEnemyTarget (game::self ()).ofs ();
-}
-void ad_SUB_switchEnemyTarget ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_SUB_switchEnemyTarget (game::self ());
-	QCPP_DONEG ();
-}
-void ad_SUB_removeEnemyTarget ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_SUB_removeEnemyTarget (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void ad_SUB_updateEnemyTarget ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_SUB_updateEnemyTarget (game::self ());
-	QCPP_DONEG ();
-}
-void ad_SUB_setupEnemyTarget ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_SUB_setupEnemyTarget (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
-}
-} // namespace qct

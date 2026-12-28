@@ -639,26 +639,5 @@ void MG_ProgressTest (float request)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void MG_ActivationTestFinish ()
-{
-	float* const qg = qcvm->globals;
-	qc::MG_ActivationTestFinish (game::self ());
-	QCPP_DONEG ();
-}
-void MG_ActivationTest ()
-{
-	float* const qg = qcvm->globals;
-	qc::MG_ActivationTest ();
-	QCPP_DONEG ();
-}
-void MG_ProgressTest ()
-{
-	float* const qg = qcvm->globals;
-	qc::MG_ProgressTest (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -22,20 +22,3 @@ void ad_setup_gaunt ();
 void ad_minion_gaunt (glm::vec3, game::Ent, float);
 void ad_monster_polyp ();
 } // namespace qc
-namespace qct
-{
-void ad_gauntwings ();
-void ad_gaunt_create_attachment ();
-void ad_gaunt_finish_attachment ();
-void ad_gaunt_remove_attachment ();
-void ad_gaunt_update_attachment ();
-void ad_gaunt_plasma ();
-void ad_gaunt_wakeup ();
-void ad_gaunt_pain ();
-void ad_gaunt_die ();
-void ad_monster_gaunt ();
-void ad_monster_judgeminion ();
-void ad_setup_gaunt ();
-void ad_minion_gaunt ();
-void ad_monster_polyp ();
-} // namespace qct

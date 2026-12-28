@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment;
 // VR_CVars_InitGenerated is a table and a loop since buildtu2).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "decls/vr.h"
 #include "gview/vr_cvars_gen.h"
 #include "game_fields.h"
@@ -2411,19 +2412,10 @@ void VR_CVars_InitGenerated ()
 	for (const CvarHandleMake& m : cvarHandleMakes)
 	{
 		I (OFS_PARM0) = m.name ? I (m.name) : PR_SetEngineString (m.text);
-		QCPP_CALL (m.stmt, 1, qct::VR_CVar_Make);
+		QCPP_CALL (m.stmt, 1, game::entry<qc::VR_CVar_Make>);
 		(m.pref ? (G->*m.pref).handle : G->*m.handle) = F (OFS_RETURN);
 	}
 }
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_CVars_InitGenerated ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_CVars_InitGenerated ();
-	QCPP_DONEG ();
-}
-} // namespace qct

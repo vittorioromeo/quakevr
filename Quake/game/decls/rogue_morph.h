@@ -19,18 +19,3 @@ void morph_use (game::Ent);
 void morph_teleport (game::Ent);
 void monster_morph (game::Ent);
 } // namespace qc
-namespace qct
-{
-void morph_mface ();
-void morph_stab2 ();
-void morph_smack ();
-void morph_attack ();
-void morph_fire ();
-void morph_pain ();
-void morph_die ();
-void morph_setup ();
-void morph_wake ();
-void morph_use ();
-void morph_teleport ();
-void monster_morph ();
-} // namespace qct

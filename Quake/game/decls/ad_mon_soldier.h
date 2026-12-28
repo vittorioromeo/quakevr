@@ -16,15 +16,3 @@ void ad_monster_army_rocket ();
 void ad_monster_army_grenade ();
 void ad_monster_army_plasma ();
 } // namespace qc
-namespace qct
-{
-void ad_army_fire ();
-void ad_army_fire_rocket ();
-void ad_army_plasma_fire ();
-void ad_army_pain ();
-void ad_army_die ();
-void ad_monster_army ();
-void ad_monster_army_rocket ();
-void ad_monster_army_grenade ();
-void ad_monster_army_plasma ();
-} // namespace qct

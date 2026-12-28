@@ -1,6 +1,7 @@
 // ad_mon_spider.cpp -- the game code of QuakeC's ad/ad_mon_spider.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon_spider.h"
 #include "decls/ad.h"
@@ -416,7 +417,7 @@ void ad_spider_melee ()
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESPIDER, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
-	QCPP_CALL (583887, 3, qct::VR_MeleeBlow);
+	QCPP_CALL (583887, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		return;
@@ -1500,96 +1501,3 @@ extern const game::FrameTable ad_mon_spider_frames {frames_ad_mon_spider, (int)Q
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_spider_runpause ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_spider_runpause ();
-	QCPP_DONEG ();
-}
-void ad_spider_checkpause ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_spider_checkpause (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_spider_spitacid ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_spider_spitacid (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_spider_melee ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_spider_melee ();
-	QCPP_DONEG ();
-}
-void ad_Spider_JumpTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_Spider_JumpTouch ();
-	QCPP_DONEG ();
-}
-void ad_spider_droptouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_spider_droptouch (game::self ());
-	QCPP_DONEG ();
-}
-void ad_spider_wakeup ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_spider_wakeup (game::self ());
-	QCPP_DONEG ();
-}
-void ad_spider_growangle ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_spider_growangle (game::self ());
-	QCPP_DONEG ();
-}
-void ad_spider_grow ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_spider_grow (game::self ());
-	QCPP_DONEG ();
-}
-void ad_spider_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_spider_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_spider_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_spider_die ();
-	QCPP_DONEG ();
-}
-void ad_monster_spider ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_spider ();
-	QCPP_DONEG ();
-}
-void ad_monster_wraithminion ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_wraithminion ();
-	QCPP_DONEG ();
-}
-void ad_setup_spider ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_setup_spider ();
-	QCPP_DONEG ();
-}
-void ad_minion_spider ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_minion_spider (QV (OFS_PARM0), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-} // namespace qct

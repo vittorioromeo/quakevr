@@ -985,43 +985,5 @@ void VR_FW_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_FW_Finish ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FW_Finish ();
-	QCPP_DONEG ();
-}
-void VR_FW_Begin ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FW_Begin ();
-	QCPP_DONEG ();
-}
-void VR_FW_Next ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FW_Next (game::self ());
-	QCPP_DONEG ();
-}
-void VR_FW_Setup ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FW_Setup ();
-	QCPP_DONEG ();
-}
-void VR_FW_How ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FW_How (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void VR_FW_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FW_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

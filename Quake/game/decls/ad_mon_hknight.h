@@ -25,24 +25,3 @@ void ad_hknight_pointuse ();
 void ad_monster_hell_knight ();
 void ad_monster_hell_pointknight ();
 } // namespace qc
-namespace qct
-{
-void ad_CheckForCharge ();
-void ad_CheckContinueCharge ();
-void ad_hknight_melee ();
-void ad_hknight_shot ();
-void ad_hknight_create_attachment ();
-void ad_hknight_remove_attachment ();
-void ad_hknight_pointfire ();
-void ad_hknight_pointsetup ();
-void ad_hknight_pain ();
-void ad_hknight_die ();
-void ad_hknight_sword_sound ();
-void ad_hknight_aistates ();
-void ad_hknight_wakeup ();
-void ad_hknight_pointwakeup ();
-void ad_hknight_pointpain ();
-void ad_hknight_pointuse ();
-void ad_monster_hell_knight ();
-void ad_monster_hell_pointknight ();
-} // namespace qct

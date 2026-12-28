@@ -566,37 +566,5 @@ void VR_FlatMoveTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_FMT_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FMT_End ();
-	QCPP_DONEG ();
-}
-void VR_FMT_Ledge ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FMT_Ledge (Ent (I (OFS_PARM0)), QV (OFS_PARM1), QV (OFS_PARM2));
-}
-void VR_FMT_ScanRow ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FMT_ScanRow (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_FMT_DeepRow ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FMT_DeepRow (Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_FlatMoveTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FlatMoveTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -1,6 +1,7 @@
 // cu_m_shalrath.cpp -- the game code of QuakeC's copper/cu_m_shalrath.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/copper_cu_m.h"
 #include "decls/copper_cu.h"
@@ -251,7 +252,7 @@ void cu_ShalMissileExplode ()
 	F (OFS_PARM2) = 40.0f;
 	I (OFS_PARM3) = G->world.ofs ();
 	F (OFS_PARM4) = qk::cu_DMGTYPE_EXPLOSION;
-	QCPP_CALL (825424, 5, qct::cu_T_RadiusDamage);
+	QCPP_CALL (825424, 5, game::entry<qc::cu_T_RadiusDamage>);
 	// cu_T_ExplosiveTouch();
 	qc::cu_T_ExplosiveTouch ();
 	// }
@@ -768,66 +769,3 @@ extern const game::FrameTable cu_m_shalrath_frames {frames_cu_m_shalrath, (int)Q
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void cu_shalrath_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_shalrath_pain (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void cu_shalrath_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_shalrath_die (game::self ());
-	QCPP_DONEG ();
-}
-void cu_ShalMissileExplode ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ShalMissileExplode ();
-	QCPP_DONEG ();
-}
-void cu_ShalMissileTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ShalMissileTouch ();
-	QCPP_DONEG ();
-}
-void cu_ShalTurnToward ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::cu_ShalTurnToward (game::self (), QV (OFS_PARM0), F (OFS_PARM1));
-	QSETV (OFS_RETURN, r);
-}
-void cu_ShalHome ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ShalHome ();
-	QCPP_DONEG ();
-}
-void cu_ShalMissile ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_ShalMissile (game::self ());
-	QCPP_DONEG ();
-}
-void cu_monster_shalrath_spawn ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_monster_shalrath_spawn ();
-	QCPP_DONEG ();
-}
-void cu_monster_shalrath_spawner ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_monster_shalrath_spawner ();
-	QCPP_DONEG ();
-}
-void cu_monster_shalrath ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_monster_shalrath ();
-	QCPP_DONEG ();
-}
-} // namespace qct

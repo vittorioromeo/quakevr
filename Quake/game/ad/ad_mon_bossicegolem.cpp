@@ -1,6 +1,7 @@
 // ad_mon_bossicegolem.cpp -- the game code of QuakeC's ad/ad_mon_bossicegolem.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon_bossicegolem.h"
 #include "decls/ad.h"
@@ -1249,7 +1250,7 @@ static void ad_iceg_stomp2_act (Ent self)
 	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = qk::ATTN_IDLE;
-	QCPP_CALL (608701, 5, qct::sound);
+	QCPP_CALL (608701, 5, game::entry<qc::sound>);
 }
 
 // ad/ad_mon_bossicegolem.qc:631
@@ -1814,7 +1815,7 @@ static void ad_iceg_tranB1_act (Ent self)
 	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
 	F (OFS_PARM4) = qk::ATTN_NORM;
-	QCPP_CALL (609424, 5, qct::sound);
+	QCPP_CALL (609424, 5, game::entry<qc::sound>);
 	// ad_iceg_birth();
 	qc::ad_iceg_birth (self);
 	// ad_ai_forward(8);
@@ -2375,195 +2376,3 @@ extern const game::FrameTable ad_mon_bossicegolem_frames {frames_ad_mon_bossiceg
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_iceg_FindTarget ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_iceg_FindTarget (game::self ());
-}
-void ad_iceg_WaveSetupHP ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_WaveSetupHP (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_WaveCheck ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_iceg_WaveCheck ();
-}
-void ad_iceg_CheckTether ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::ad_iceg_CheckTether (game::self ());
-}
-void ad_iceg_CheckCombo ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_CheckCombo (game::self ());
-	QCPP_DONEG ();
-}
-void ad_IcegCheckAttack ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_IcegCheckAttack ();
-	QCPP_DONEG ();
-}
-void ad_iceg_idleframe ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_idleframe (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_stand1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_stand1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_walkframe ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_walkframe (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_walk1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_walk1 (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_runframe ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_runframe ();
-	QCPP_DONEG ();
-}
-void ad_iceg_run1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_run1 ();
-	QCPP_DONEG ();
-}
-void ad_iceg_mcharge ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_mcharge (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_iceg_shardanimate ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_shardanimate (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_shardtrail ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_shardtrail (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_icestorm ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_icestorm (game::self (), Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void ad_iceg_magtime ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_magtime (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_ceilingrubble ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_ceilingrubble (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_footstomp ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_footstomp (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_aiturn ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_aiturn (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_waveface ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_waveface (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_turnframe ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_turnframe (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_waveboundary ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_waveboundary (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_pain (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_iceg_fadeout ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_fadeout (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_startfade ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_startfade ();
-	QCPP_DONEG ();
-}
-void ad_iceg_brk ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_brk (game::self (), F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void ad_iceg_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_die (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_birth ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_birth (game::self ());
-	QCPP_DONEG ();
-}
-void ad_iceg_setup ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_iceg_setup ();
-	QCPP_DONEG ();
-}
-void ad_monster_icegolem ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_icegolem (game::self ());
-	QCPP_DONEG ();
-}
-void ad_monster_icegolem_wavetrig ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_icegolem_wavetrig (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

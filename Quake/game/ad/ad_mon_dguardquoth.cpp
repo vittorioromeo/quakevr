@@ -1,6 +1,7 @@
 // ad_mon_dguardquoth.cpp -- the game code of QuakeC's ad/ad_mon_dguardquoth.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon_dguardquoth.h"
 #include "decls/ad.h"
@@ -193,7 +194,7 @@ void ad_dguardq_meleesmash ()
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEDGUARDQ, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
-	QCPP_CALL (557661, 3, qct::VR_MeleeBlow);
+	QCPP_CALL (557661, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	t0 = F (OFS_RETURN);
 	if (t0 != 0.0f)
 	{
@@ -739,48 +740,3 @@ extern const game::FrameTable ad_mon_dguardquoth_frames {frames_ad_mon_dguardquo
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_dguardq_smashforward ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dguardq_smashforward (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dguardq_meleesmash ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dguardq_meleesmash ();
-	QCPP_DONEG ();
-}
-void ad_dguardq_fireball ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dguardq_fireball (game::self ());
-	QCPP_DONEG ();
-}
-void ad_dguardq_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dguardq_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_dguardq_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dguardq_die ();
-	QCPP_DONEG ();
-}
-void ad_dguardq_sword_sound ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_dguardq_sword_sound (game::self ());
-	QCPP_DONEG ();
-}
-void ad_monster_death_guard ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_death_guard ();
-	QCPP_DONEG ();
-}
-} // namespace qct

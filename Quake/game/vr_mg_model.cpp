@@ -199,36 +199,3 @@ void misc_model (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void MG_misc_model_think_loop ()
-{
-	float* const qg = qcvm->globals;
-	qc::MG_misc_model_think_loop (game::self ());
-	QCPP_DONEG ();
-}
-void MG_misc_model_use_loop ()
-{
-	float* const qg = qcvm->globals;
-	qc::MG_misc_model_use_loop (game::self ());
-	QCPP_DONEG ();
-}
-void MG_misc_model_think_once ()
-{
-	float* const qg = qcvm->globals;
-	qc::MG_misc_model_think_once (game::self ());
-	QCPP_DONEG ();
-}
-void MG_misc_model_use_once ()
-{
-	float* const qg = qcvm->globals;
-	qc::MG_misc_model_use_once (game::self ());
-	QCPP_DONEG ();
-}
-void misc_model ()
-{
-	float* const qg = qcvm->globals;
-	qc::misc_model (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

@@ -15,14 +15,3 @@ void cu_monster_army_spawn ();
 void cu_monster_army_spawner ();
 void cu_monster_army ();
 } // namespace qc
-namespace qct
-{
-void cu_army_pain ();
-void cu_army_aim ();
-void cu_army_fire ();
-void cu_SoldierCheckAttack ();
-void cu_army_die ();
-void cu_monster_army_spawn ();
-void cu_monster_army_spawner ();
-void cu_monster_army ();
-} // namespace qct

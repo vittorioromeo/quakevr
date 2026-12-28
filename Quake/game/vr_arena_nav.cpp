@@ -359,33 +359,3 @@ Ent VR_ARENA_NavStep (Ent self, float xDist)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void info_arena_nav ()
-{
-	float* const qg = qcvm->globals;
-	qc::info_arena_nav ();
-	QCPP_DONEG ();
-}
-void VR_ARENA_NavScan ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ARENA_NavScan ();
-	QCPP_DONEG ();
-}
-void VR_ARENA_NavPick ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ARENA_NavPick (game::self (), F (OFS_PARM0), F (OFS_PARM1), QV (OFS_PARM2)).ofs ();
-}
-void VR_ARENA_NavOn ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_ARENA_NavOn ();
-}
-void VR_ARENA_NavStep ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_ARENA_NavStep (game::self (), F (OFS_PARM0)).ofs ();
-}
-} // namespace qct

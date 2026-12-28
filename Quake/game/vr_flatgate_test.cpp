@@ -386,49 +386,5 @@ void VR_FlatGateTest_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_FGT_To ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FGT_To (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_FGT_From ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_FGT_From (F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_FGT_Look ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_FGT_Look (F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void VR_FGT_AngleOff ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_FGT_AngleOff (F (OFS_PARM0), F (OFS_PARM1));
-}
-void VR_FGT_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FGT_End ();
-	QCPP_DONEG ();
-}
-void VR_FGT_Walk ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FGT_Walk (game::Ent (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_FlatGateTest_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_FlatGateTest_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

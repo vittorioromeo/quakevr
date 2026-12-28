@@ -490,36 +490,3 @@ extern const game::FrameTable ad_mon_eel_frames {frames_ad_mon_eel, (int)Q_COUNT
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_eel_swim ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eel_swim ();
-	QCPP_DONEG ();
-}
-void ad_eel_plasma ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eel_plasma (game::self ());
-	QCPP_DONEG ();
-}
-void ad_eel_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eel_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_eel_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_eel_die ();
-	QCPP_DONEG ();
-}
-void ad_monster_eel ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_eel ();
-	QCPP_DONEG ();
-}
-} // namespace qct

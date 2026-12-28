@@ -1,6 +1,7 @@
 // ad_mon_seeker.cpp -- the game code of QuakeC's ad/ad_mon_seeker.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
@@ -625,7 +626,7 @@ void ad_seek_punch ()
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESEEKER, qk::ad_MONAI_MELEEZTALL);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
-	QCPP_CALL (580493, 3, qct::VR_MeleeBlow);
+	QCPP_CALL (580493, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		return;
@@ -1610,150 +1611,3 @@ extern const game::FrameTable ad_mon_seeker_frames {frames_ad_mon_seeker, (int)Q
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void ad_seek_spark ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_spark (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_create_attachment ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_create_attachment (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_finish_attachment ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_finish_attachment (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_remove_attachment ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_remove_attachment (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_setup_attachment ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_setup_attachment (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_update_attachment ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_update_attachment (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_standframe ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_standframe ();
-	QCPP_DONEG ();
-}
-void ad_seek_stand ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_stand ();
-	QCPP_DONEG ();
-}
-void ad_seek_walkframe ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_walkframe ();
-	QCPP_DONEG ();
-}
-void ad_seek_walk ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_walk ();
-	QCPP_DONEG ();
-}
-void ad_seek_run ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_run ();
-	QCPP_DONEG ();
-}
-void ad_seek_punch ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_punch ();
-	QCPP_DONEG ();
-}
-void ad_seek_attack ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_attack (game::self (), QV (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ad_seek_fireframe ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_fireframe (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_fire ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_fire (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_arm_explode ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_arm_explode (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_pain ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_pain (game::self (), Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void ad_seek_explode ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_explode ();
-	QCPP_DONEG ();
-}
-void ad_seek_dieframe ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_dieframe (game::self ());
-	QCPP_DONEG ();
-}
-void ad_seek_die ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_die ();
-	QCPP_DONEG ();
-}
-void ad_seek_shield ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_shield ();
-	QCPP_DONEG ();
-}
-void ad_seek_wakeup ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_seek_wakeup ();
-	QCPP_DONEG ();
-}
-void ad_monster_seeker ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_seeker ();
-	QCPP_DONEG ();
-}
-void ad_monster_juggernaut ()
-{
-	float* const qg = qcvm->globals;
-	qc::ad_monster_juggernaut ();
-	QCPP_DONEG ();
-}
-} // namespace qct

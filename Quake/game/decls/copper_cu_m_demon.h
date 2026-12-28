@@ -23,21 +23,3 @@ void cu_monster_demon_spawn ();
 void cu_monster_demon_spawner ();
 void cu_monster_demon1 ();
 } // namespace qc
-namespace qct
-{
-void cu_demon1_pain ();
-void cu_demon_die ();
-void cu_demon1_airthink ();
-void cu_Demon_JumpTouchGround ();
-void cu_Demon_JumpTouch ();
-void cu_Demon_Jump ();
-void cu_Demon_JumpSweep ();
-void cu_CheckDemonJumpClearance ();
-void cu_CheckDemonJump ();
-void cu_CheckDemonMelee ();
-void cu_Demon_Melee ();
-void cu_DemonCheckAttack ();
-void cu_monster_demon_spawn ();
-void cu_monster_demon_spawner ();
-void cu_monster_demon1 ();
-} // namespace qct

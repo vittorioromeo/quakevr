@@ -15,14 +15,3 @@ void ad_knight_wakeup (game::Ent);
 void ad_knight_statue (game::Ent);
 void ad_monster_knight ();
 } // namespace qc
-namespace qct
-{
-void ad_knight_melee ();
-void ad_knight_pain ();
-void ad_knight_die ();
-void ad_knight_sword_sound ();
-void ad_knight_aistates ();
-void ad_knight_wakeup ();
-void ad_knight_statue ();
-void ad_monster_knight ();
-} // namespace qct

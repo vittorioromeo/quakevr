@@ -1,6 +1,7 @@
 // vr_rules_monsters.cpp -- the game code of QuakeC's vr_rules_monsters.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
@@ -193,7 +194,7 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 	// if(!VR_SF_Bit(VR_Ruleset(), VR_SF_MON_DELAYED))
 	F (OFS_PARM0) = qc::VR_Ruleset ();
 	F (OFS_PARM1) = qk::VR_SF_MON_DELAYED;
-	QCPP_CALL (619151, 2, qct::VR_SF_Bit);
+	QCPP_CALL (619151, 2, game::entry<qc::VR_SF_Bit>);
 	if (!QI (F (OFS_RETURN)))
 	{
 		// return FALSE; // (Quake's and MG's rulesets: MG_MonsterPrepare's own)
@@ -250,33 +251,3 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_SF_MonsterRunStart ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SF_MonsterRunStart ();
-	QCPP_DONEG ();
-}
-void VR_SF_MonsterActivate ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_SF_MonsterActivate (game::self ());
-	QCPP_DONEG ();
-}
-void VR_Rules_MonsterThCheck ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Rules_MonsterThCheck (Ent (I (OFS_PARM0)));
-}
-void VR_Rules_PathCornerTouch ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Rules_PathCornerTouch ();
-}
-void VR_SF_MonsterPrepare ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_SF_MonsterPrepare (game::self (), game::Fn (I (OFS_PARM0)));
-}
-} // namespace qct

@@ -1,6 +1,7 @@
 // dw_items.cpp -- the game code of QuakeC's dwell/dw_items.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/dwell.h"
 #include "decls/base.h"
@@ -986,7 +987,7 @@ void DW_UnpackWeaponVariants (Ent p0, float p1)
 		// entity inst = AD_CarriedInst(p, i);
 		I (g::parm0) = I (l_p);
 		I (g::parm1) = I (l_i);
-		QCPP_CALL (828633, 2, qct::AD_CarriedInst);
+		QCPP_CALL (828633, 2, game::entry<qc::AD_CarriedInst>);
 		I (l_inst) = I (l_return);
 		// if(inst == world) { continue; }
 		F (87925) = I (l_inst) == I (g::world);
@@ -999,7 +1000,7 @@ void DW_UnpackWeaponVariants (Ent p0, float p1)
 			I (g::parm0) = I (l_i);
 			I (OFS_RETURN) = I (l_wids + game::arrayIndex (F (OFS_PARM0), 8));
 			I (g::parm0) = I (l_return);
-			QCPP_CALL (828641, 1, qct::DW_VariantFor);
+			QCPP_CALL (828641, 1, game::entry<qc::DW_VariantFor>);
 			F (87925) = F (l_code) == F (l_return);
 			if (I (87925))
 			{
@@ -1032,7 +1033,7 @@ void DW_UnpackWeaponVariants (Ent p0, float p1)
 	// WeaponInst_OwnedSync(p, FALSE);
 	I (g::parm0) = I (l_p);
 	I (g::parm1) = I (g::FALSE_);
-	QCPP_CALL (828663, 2, qct::WeaponInst_OwnedSync);
+	QCPP_CALL (828663, 2, game::entry<qc::WeaponInst_OwnedSync>);
 	// };
 	QCPP_RETURN (0, 828664);
 	return;
@@ -1904,243 +1905,3 @@ void dw_info_storycamera (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void DW_Yaw ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::DW_Yaw (F (OFS_PARM0));
-	QSETV (OFS_RETURN, r);
-}
-void dw_powerup_touch ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_powerup_touch ();
-	QCPP_DONEG ();
-}
-void dw_powerup ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_powerup (game::self (), Str (I (OFS_PARM0)), Str (I (OFS_PARM1)), Str (I (OFS_PARM2)), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void dw_item_artifact_haste ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_item_artifact_haste (game::self ());
-	QCPP_DONEG ();
-}
-void dw_item_artifact_berserk ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_item_artifact_berserk (game::self ());
-	QCPP_DONEG ();
-}
-void dw_item_artifact_wetsuit ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_item_artifact_wetsuit (game::self ());
-	QCPP_DONEG ();
-}
-void dw_powerup_end ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_powerup_end (game::self (), F (OFS_PARM0), F (OFS_PARM1), Str (I (OFS_PARM2)));
-	QCPP_DONEG ();
-}
-void dw_powerup_tint ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_powerup_tint (game::self ());
-	QCPP_DONEG ();
-}
-void DW_PowerupFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::DW_PowerupFrame (game::self ());
-	QCPP_DONEG ();
-}
-void dw_weapon ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_weapon (game::self (), Str (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), Str (I (OFS_PARM3)));
-	QCPP_DONEG ();
-}
-void dw_weapon_quad_shotgun ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_weapon_quad_shotgun (game::self ());
-	QCPP_DONEG ();
-}
-void dw_weapon_railgun ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_weapon_railgun (game::self ());
-	QCPP_DONEG ();
-}
-void DW_WeaponProp ()
-{
-	float* const qg = qcvm->globals;
-	qc::DW_WeaponProp (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void toolgun_dw_rotary ()
-{
-	float* const qg = qcvm->globals;
-	qc::toolgun_dw_rotary (game::self ());
-	QCPP_DONEG ();
-}
-void toolgun_dw_lance ()
-{
-	float* const qg = qcvm->globals;
-	qc::toolgun_dw_lance (game::self ());
-	QCPP_DONEG ();
-}
-void DW_PickupOwned ()
-{
-	float* const qg = qcvm->globals;
-	qc::DW_PickupOwned (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void DW_PickupNewVariant ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::DW_PickupNewVariant (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)));
-}
-void DW_VariantGiven ()
-{
-	float* const qg = qcvm->globals;
-	qc::DW_VariantGiven (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), F (OFS_PARM2));
-	QCPP_DONEG ();
-}
-void DW_VariantName ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::DW_VariantName (F (OFS_PARM0)).id ();
-}
-void DW_VRModelOf ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::DW_VRModelOf (F (OFS_PARM0)).id ();
-}
-void DW_LancePole ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::DW_LancePole ();
-}
-void DW_RotaryGauntlet ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::DW_RotaryGauntlet ();
-}
-void DW_LanceFedFromPouch ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::DW_LanceFedFromPouch (Ent (I (OFS_PARM0)));
-}
-void DW_LanceHeld ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::DW_LanceHeld (game::self (), F (OFS_PARM0));
-}
-void DW_WeaponModel ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::DW_WeaponModel (F (OFS_PARM0), Ent (I (OFS_PARM1))).id ();
-}
-void DW_VariantFor ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::DW_VariantFor (F (OFS_PARM0));
-}
-void DW_PackWeaponVariants ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::DW_PackWeaponVariants (Ent (I (OFS_PARM0)));
-}
-void DW_UnpackWeaponVariants ()
-{
-	float* const qg = qcvm->globals;
-	qc::DW_UnpackWeaponVariants (Ent (I (OFS_PARM0)), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void dw_fire_lance ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_fire_lance (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void DW_FireVariant ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::DW_FireVariant (F (OFS_PARM0), I (OFS_PARM1));
-}
-void DW_LanceInHand ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::DW_LanceInHand (game::self (), F (OFS_PARM0));
-}
-void DW_LanceCharged ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::DW_LanceCharged (game::self (), F (OFS_PARM0));
-}
-void DW_LanceCanPay ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::DW_LanceCanPay (game::self (), F (OFS_PARM0));
-}
-void DW_LanceChargeSend ()
-{
-	float* const qg = qcvm->globals;
-	qc::DW_LanceChargeSend (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void DW_LanceChargeFrame ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::DW_LanceChargeFrame (game::self (), F (OFS_PARM0), F (OFS_PARM1));
-}
-void dw_misc_crystal ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_misc_crystal (game::self ());
-	QCPP_DONEG ();
-}
-void dw_fade_think ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_fade_think (game::self ());
-	QCPP_DONEG ();
-}
-void dw_fade_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_fade_use (game::self ());
-	QCPP_DONEG ();
-}
-void dw_func_fade ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_func_fade (game::self ());
-	QCPP_DONEG ();
-}
-void dw_storycam_page ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_storycam_page ();
-	QCPP_DONEG ();
-}
-void dw_storycam_use ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_storycam_use ();
-	QCPP_DONEG ();
-}
-void dw_info_storycamera ()
-{
-	float* const qg = qcvm->globals;
-	qc::dw_info_storycamera (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

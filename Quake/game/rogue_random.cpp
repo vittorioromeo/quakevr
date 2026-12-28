@@ -302,24 +302,3 @@ void random_regen (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void random_pick_type ()
-{
-	float* const qg = qcvm->globals;
-	qc::random_pick_type (game::self ());
-	QCPP_DONEG ();
-}
-void item_random_powerup ()
-{
-	float* const qg = qcvm->globals;
-	qc::item_random_powerup (game::self ());
-	QCPP_DONEG ();
-}
-void random_regen ()
-{
-	float* const qg = qcvm->globals;
-	qc::random_regen (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

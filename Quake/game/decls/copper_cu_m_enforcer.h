@@ -18,16 +18,3 @@ void cu_monster_enforcer_spawn ();
 void cu_monster_enforcer_spawner ();
 void cu_monster_enforcer ();
 } // namespace qc
-namespace qct
-{
-void cu_enforcer_muzzle_org ();
-void cu_enforcer_clear_attack ();
-void cu_enforcer_check_attack ();
-void cu_enforcer_fire ();
-void cu_enf_shouldbreak ();
-void cu_enf_pain ();
-void cu_enf_die ();
-void cu_monster_enforcer_spawn ();
-void cu_monster_enforcer_spawner ();
-void cu_monster_enforcer ();
-} // namespace qct

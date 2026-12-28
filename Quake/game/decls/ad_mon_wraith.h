@@ -27,25 +27,3 @@ void ad_wraith_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_wraith_die ();
 void ad_monster_wraith ();
 } // namespace qc
-namespace qct
-{
-void ad_wraith_create_attachment ();
-void ad_wraith_finish_attachment ();
-void ad_wraith_remove_attachment ();
-void ad_debuff_fade ();
-void ad_wraith_debuff_chunk ();
-void ad_wraith_debuff_shrink ();
-void ad_wraith_fire_touch ();
-void ad_wraith_fire_think ();
-void ad_wraith_debuff_explode ();
-void ad_wraith_debuff_trail ();
-void ad_wraith_debuffball ();
-void ad_wraith_debuff ();
-void ad_wraith_nailball ();
-void ad_wraith_firenails ();
-void ad_Setup_WraithEgg ();
-void ad_wraith_magic ();
-void ad_wraith_pain ();
-void ad_wraith_die ();
-void ad_monster_wraith ();
-} // namespace qct

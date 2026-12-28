@@ -1174,55 +1174,5 @@ void VR_MagSlide_TestFrame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_MST_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_MST_Name (F (OFS_PARM0)).id ();
-}
-void VR_MST_Pose ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MST_Pose (F (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_MST_Give ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MST_Give (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_MST_Seat ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MST_Seat ();
-	QCPP_DONEG ();
-}
-void VR_MST_Button ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MST_Button (game::Str (I (OFS_PARM0)));
-	QCPP_DONEG ();
-}
-void VR_MST_CheckSlide ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MST_CheckSlide (game::Str (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), F (OFS_PARM3));
-	QCPP_DONEG ();
-}
-void VR_MST_End ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MST_End ();
-	QCPP_DONEG ();
-}
-void VR_MagSlide_TestFrame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_MagSlide_TestFrame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS

@@ -34,7 +34,8 @@ STEAM_ROOTS = [
 
 # a table thunk's call, nothing passed but self: `qc::monster_ogre (game::self ());`; game_table.cpp's qcpp_fields:
 # `{"health", 84, 2},`, `{"arr[3]", 90, 2},`
-FUNC_RE = re.compile(r'^\s*qc::(\w+)\s*\(\s*(?:game::self\s*\(\s*\)\s*)?\)\s*;', re.M)
+ENTRY_RE = re.compile(r'&?game::entry(Self)?<qc::(\w+)>')
+DECL_RE = re.compile(r'^void (\w+) \((game::Ent)?\);', re.M)
 FIELD_RE = re.compile(r'^\s*\{"([A-Za-z_]\w*)(?:\[\d+\])?",', re.M)
 
 
@@ -68,9 +69,12 @@ def entities(pakfile, files, name):
 def game_names(gamedir):
     """The game code's functions without parameters or result (what a spawn function is) and its entity fields."""
     funcs = set()
-    for p in glob.glob(os.path.join(gamedir, "**", "*.cpp"), recursive=True):
-        funcs |= set(FUNC_RE.findall(open(p, encoding="utf-8").read().partition("\nnamespace qct\n")[2]))
     table = open(os.path.join(gamedir, "game_table.cpp"), encoding="utf-8").read()
+    entries = {name: bool(self_) for self_, name in ENTRY_RE.findall(table)}
+    for p in glob.glob(os.path.join(gamedir, "decls", "*.h")):
+        for name, ent in DECL_RE.findall(open(p, encoding="utf-8").read()):
+            if entries.get(name) == bool(ent):
+                funcs.add(name)
     fields = set(FIELD_RE.findall(table[table.index("qcpp_fields[] = {"):]))
     if not funcs or not fields:
         sys.exit("no functions or fields read from %s (its files' form changed?)" % gamedir)

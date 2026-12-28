@@ -1,6 +1,7 @@
 // cu_w_rockets.cpp -- the game code of QuakeC's copper/cu_w_rockets.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_entry.h"
 #include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -223,7 +224,7 @@ void cu_GrenadeExplode ()
 	F (OFS_PARM2) = 120.0f;
 	I (OFS_PARM3) = G->world.ofs ();
 	F (OFS_PARM4) = qk::cu_DMGTYPE_EXPLOSION;
-	QCPP_CALL (793781, 5, qct::cu_T_RadiusDamage);
+	QCPP_CALL (793781, 5, game::entry<qc::cu_T_RadiusDamage>);
 	// cu_BecomeExplosion ();
 	qc::cu_BecomeExplosion (game::self ());
 	// }
@@ -324,54 +325,3 @@ void cu_W_FireGrenade (Ent self)
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void cu_T_GibDownedZombies ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_T_GibDownedZombies (QV (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void cu_T_ExplosiveTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_T_ExplosiveTouch ();
-	QCPP_DONEG ();
-}
-void cu_T_MissileExplode ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_T_MissileExplode ();
-	QCPP_DONEG ();
-}
-void cu_T_MissileTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_T_MissileTouch ();
-	QCPP_DONEG ();
-}
-void cu_W_FireRocket ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_W_FireRocket (game::self ());
-	QCPP_DONEG ();
-}
-void cu_GrenadeExplode ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_GrenadeExplode ();
-	QCPP_DONEG ();
-}
-void cu_GrenadeTouch ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_GrenadeTouch ();
-	QCPP_DONEG ();
-}
-void cu_W_FireGrenade ()
-{
-	float* const qg = qcvm->globals;
-	qc::cu_W_FireGrenade (game::self ());
-	QCPP_DONEG ();
-}
-} // namespace qct

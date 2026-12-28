@@ -631,25 +631,5 @@ void VR_RK_Frame ()
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
-namespace qct
-{
-void VR_RK_Name ()
-{
-	float* const qg = qcvm->globals;
-	I (OFS_RETURN) = qc::VR_RK_Name (F (OFS_PARM0)).id ();
-}
-void VR_RK_Spot ()
-{
-	float* const qg = qcvm->globals;
-	const glm::vec3 r = qc::VR_RK_Spot ();
-	QSETV (OFS_RETURN, r);
-}
-void VR_RK_Frame ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_RK_Frame ();
-	QCPP_DONEG ();
-}
-} // namespace qct
 
 #endif // QVR_TESTS
