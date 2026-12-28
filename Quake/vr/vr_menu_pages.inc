@@ -432,6 +432,19 @@
     };
 }
 
+// The Spillway. Keep labels short enough for a fingertip-sized row on the fixed-width panels.
+#define T(label, var)       toggle(label, var)
+#define B(n, label, action) command(label, "vr_spill " #n " " action)
+#define SPILL(n, title, a, b, c, d, ...)                                               \
+    [[nodiscard]] za::Vector<Item> pageSpillway##n()                                   \
+    {                                                                                  \
+        return {__VA_ARGS__, command("Retake (reload map)", "vr_spill " #n " reset")}; \
+    }
+#include "vr_spill_stations.inc"
+#undef SPILL
+#undef B
+#undef T
+
 // The melee practice room's panel (the map vrmelee; yardmaps s4, his note vrarena_2026-12-12_21-01-41: "a small bespoke
 // map just for melee", and his answer "let's give full control to the player"): the enemy and its melee weapon (the
 // weapons that enemy may hold: the page is built again when the enemy changes), a random one of each, and the

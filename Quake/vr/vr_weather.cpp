@@ -611,7 +611,9 @@ float windCode()
 
 const char* campaign()
 {
-    const char* folder = VR_IsVrMap(cl.mapname) ? "quakevr" : VR_ActiveCampaignFolder();
+    // The Spillway keeps the active campaign for its weapon selection, but has one authored rain profile.
+    const bool  own    = VR_IsVrMap(cl.mapname) || !q_strcasecmp(cl.mapname, "vrspillway");
+    const char* folder = own ? "quakevr" : VR_ActiveCampaignFolder();
     return folder && folder[0] ? folder : "id1";
 }
 

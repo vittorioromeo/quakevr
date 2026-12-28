@@ -1,0 +1,40 @@
+title The Spillway - PCVR recording tour
+map vrspillway
+start -1056 -2384 26 90
+god
+cvar vr_run_startgun 3
+cvar vr_run_startmelee 2
+cvar vr_teleport_enabled 1
+cvar vr_walljump 1
+cvar vr_prone 1
+cvar vr_prone_crawl 1
+cvar vr_grass 1
+cvar vr_attach_daggers 1
+cvar vr_ragdoll_crush 1
+cvar vr_rain 2
+cvar vr_geomod 1
+cvar vr_geomod_explosions 1
+cvar vr_geomod_doors 1
+cvar vr_geomod_insides 1
+cvar vr_geomod_protect 1
+cvar vr_shootlights 1
+cvar vr_flashlight 1
+cvar vr_crucified_tear 1
+cvar vr_parry 1
+cvar vr_agrunt_parry 1
+cvar vr_limbs 1
+cvar vr_foegrab 1
+cvar vr_foegrab_ragdoll 1
+cvar vr_foegrab_throw 1
+cvar vr_foegrab_rip 1
+cvar vr_lighter 1
+cvar vr_amb_webs 2
+cvar vr_reload_mode 3
+cvar vr_reload_mode_shot -1
+cvar vr_reload_mode_sshot -1
+cvar vr_reload_mode_npistol -1
+cvar vr_reload_mode_revolver -1
+cmd give s 100
+cmd give r 100
+cmd give n 200
+hint Follow the brass arrows. Each stand has its own checklist. Aim and trigger to tick. Retake reloads the whole level at this stop.

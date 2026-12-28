@@ -1875,7 +1875,10 @@ struct WorldRows
 };
 float worldCentreX = 160.f; // seat-shared: the world panel drawn within one render. The middle of the world panel's
                             // rows as last drawn (a section title centres on it)
-float worldCentres[menu::worldInstances]{160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f}; // seat-shared: each world panel's rows' middle as last drawn
+// Each world panel's rows' middle, as last drawn:
+float worldCentres[menu::worldInstances]{160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f,
+                                         160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f,
+                                         160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f, 160.f}; // seat-shared: rows
 struct WorldName
 {
     bool  set{false};

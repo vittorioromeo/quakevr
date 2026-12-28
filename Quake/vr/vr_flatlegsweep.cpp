@@ -36,6 +36,10 @@
 #include "vr_geom.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
+#include "vr_main.hpp"
+#include "vr_seated.hpp"
+#include "vr_slide.hpp"
+#include "vr_units.hpp"
 #include "vr_seat.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -193,14 +197,37 @@ void init()
 
 bool wanted()
 {
+    if (vrActive())
+    {
+        const auto& h = hands::current();
+        // A slide lowers the view too. Only count the player's own crouch or the toggle.
+        const float height = h.headHeight + slide::viewDropNow() / units::metresToUnits();
+        return st().running || (cl.onground && h.valid && (seated::toggled() || seated::realCrouch(height)));
+    }
     return vr_flat_legsweep_enable.value != 0.f &&
            (flatplay::crouchHeld() || flatplay::crouchRatio() > 0.5f || st().running);
+}
+
+bool busy()
+{
+    return seatSweep().running;
+}
+
+void cancelPress(double seconds)
+{
+    Sweep& s = seatSweep();
+    if (s.running && !s.sent && vr_gametime - s.at <= seconds)
+    {
+        s.running = false;
+        s.ready   = vr_gametime;
+        s.sweeps--;
+    }
 }
 
 void press(const char* from)
 {
     Sweep& s = st();
-    if (vr_flat_legsweep_enable.value == 0.f || !flatplay::active())
+    if (vr_flat_legsweep_enable.value == 0.f || !(flatplay::active() || vrActive()))
     {
         return;
     }

@@ -38,6 +38,8 @@ extern "C"
 #include "vr_mem.hpp"
 #include "vr_local_events.hpp"
 #include "vr_progs.hpp"
+#include "vr_toolact.hpp"
+#include "vr_shared_world.hpp"
 #include "vr_rules.hpp"
 #include "vr_testbatch.hpp"
 #include "vr_trace_server.hpp"
@@ -919,17 +921,12 @@ void end()
     state.hintUntil    = 0.0;
 }
 
-// Takes the weapon a toolgun Weapons entry made (`spawner`: a func_weapon_grabbable makes the weapon itself as a new
-// entity, or an AD upgrade's prop is one) into `hand` of `p`, as a grab does (QC VR_ADMelee_Take: either hand, any
-// grabbable weapon). False: none found that a hand can take.
-bool takeIntoHand(edict_t* p, edict_t* spawner, int hand, za::Vector<int>& taken)
+// A func_weapon_grabbable spawner makes a separate weapon entity in the same frame.
+static edict_t* spawnedWeapon(edict_t* p, edict_t* spawner, const za::Vector<int>& taken)
 {
-    const func_t fn        = progs::findFunction("VR_ADMelee_Take");
-    const int    handtouch = progs::fields().handtouch;
-    if (!fn || handtouch < 0)
-    {
-        return false;
-    }
+    const int handtouch = progs::fields().handtouch;
+    if (handtouch < 0)
+        return nullptr;
     // The weapon made now (QC CreateThrownWeapon: its vr_drop_born this frame's time; any free slot, below the
     // spawner's too), a hand able to take it; else the spawner itself (an upgrade's prop). The nearest to it.
     const int born = progs::fields().vr_drop_born;
@@ -951,6 +948,21 @@ bool takeIntoHand(edict_t* p, edict_t* spawner, int hand, za::Vector<int>& taken
             w    = e;
         }
     }
+    return w;
+}
+
+// Takes the weapon a toolgun Weapons entry made (`spawner`: a func_weapon_grabbable makes the weapon itself as a new
+// entity, or an AD upgrade's prop is one) into `hand` of `p`, as a grab does (QC VR_ADMelee_Take: either hand, any
+// grabbable weapon). False: none found that a hand can take.
+bool takeIntoHand(edict_t* p, edict_t* spawner, int hand, za::Vector<int>& taken)
+{
+    const func_t fn        = progs::findFunction("VR_ADMelee_Take");
+    const int    handtouch = progs::fields().handtouch;
+    if (!fn || handtouch < 0)
+    {
+        return false;
+    }
+    edict_t* w = spawnedWeapon(p, spawner, taken);
     if (!w)
     {
         return false;
@@ -2084,8 +2096,12 @@ static void commandLocal(CheckView checkView)
     }
 }
 
+#include "vr_spillway.inc"
+
 void registerRunner()
 {
+    if (!isDedicated)
+        Cmd_AddCommand("vr_spill", spillwayCommand);
     install({&state.status, &state.saved, startLocal, availableLocal, resetLocal, stopLocal, commandLocal, updateLocal});
     if (isDedicated)
         Cmd_AddCommand("vr_scenario", [] { commandLocal(nullptr); });

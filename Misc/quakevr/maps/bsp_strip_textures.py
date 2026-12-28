@@ -5,8 +5,8 @@ player's own Quake maps, by name (Quake/vr/vr_maptex.cpp; MAPPING.md "id's textu
 
     python Misc/quakevr/maps/bsp_strip_textures.py <map.bsp> [--keep <wad> ...] [--quake <folder>] [--dry]
 
---keep: the WADs whose textures stay in the file (default: quakevr/wads/quakevr_dev.wad, qvr_destruct.wad and
-qvr_hubground.wad and qvr_hubpine.wad, the ones we draw and may ship). Nothing else of the file changes: its size, its other lumps and their offsets are the same, so
+--keep: the WADs whose textures stay in the file (default: the project's own WADs listed in OWN).
+Nothing else of the file changes: its size, its other lumps and their offsets are the same, so
 it needs no new .lit or .lux and no new vis; the zeroes pack to nothing in the installer. Run it again on a stripped
 file: nothing to do. --dry: only the report.
 
@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(ROOT, "Misc", "trenchbroom"))
 from make_id_wad import DEFAULT_QUAKE, pak_files  # noqa: E402
 
 OWN = ["quakevr/wads/quakevr_dev.wad", "quakevr/wads/qvr_destruct.wad", "quakevr/wads/qvr_hubground.wad",
-       "quakevr/wads/qvr_hubpine.wad"]
+       "quakevr/wads/qvr_hubpine.wad", "quakevr/wads/qvr_spillway.wad"]
 
 
 def wad_names(path):
@@ -72,7 +72,7 @@ def id_textures(quake):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("bsp")
-    ap.add_argument("--keep", action="append", help="a WAD whose textures stay (repeat; default: our two)")
+    ap.add_argument("--keep", action="append", help="a WAD whose textures stay (repeat; default: project WADs)")
     ap.add_argument("--quake", default=DEFAULT_QUAKE)
     ap.add_argument("--dry", action="store_true", help="report only")
     args = ap.parse_args()

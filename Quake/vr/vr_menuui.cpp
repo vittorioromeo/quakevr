@@ -312,7 +312,8 @@ Highlight drawnHighlight[menu::instanceSlots], seenHighlight[menu::instanceSlots
     }
     // (From the drawn hand's place: the controller moved by the hand calibration, as the hand is drawn.)
     origin += hands::rotateYaw(quakeFromTracking(hands::calibrationOffset(hand)) * units::metresToUnits(), turn);
-    origin += basis * glm::vec3{tip.x, hand == HAND_OFF ? tip.y : -tip.y, tip.z}; // (basis: forward, left, up)
+    // Both drawn tips already include the hand's mirroring. Their Y points right, the basis's left.
+    origin += basis * glm::vec3{tip.x, -tip.y, tip.z};
     return true;
 }
 
@@ -3458,8 +3459,7 @@ void laserFingerTest_f()
             }
             glm::vec3 fwd, right, up;
             hands::angleVectors(s.rot[h], fwd, right, up);
-            const float     out    = h == HAND_OFF ? -1.f : 1.f;
-            const glm::vec3 want   = s.pos[h] + fwd * tip.x + right * (tip.y * out) + up * tip.z;
+            const glm::vec3 want   = s.pos[h] + fwd * tip.x + right * tip.y + up * tip.z;
             const float     dist   = glm::length(o - want) / cm;
             const float     aimDot = glm::dot(d, fwd);
             // The expected tip and the laser share a cache. Check the controller too, in case another

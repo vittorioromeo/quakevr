@@ -827,6 +827,7 @@ constexpr int laidTurns      = 46;
 enum class ThumbStyle
 {
     Wrap,
+    Handle,
     Top,
     Outside,
     OutsideWide,
@@ -840,6 +841,7 @@ enum class ThumbStyle
 {
     return s.thumbAround    ? ThumbStyle::Around
            : s.thumbAlong   ? ThumbStyle::Along
+           : s.thumbHandle  ? ThumbStyle::Handle
            : s.thumbTop     ? ThumbStyle::Top
            : s.thumbOutside ? (s.laid        ? ThumbStyle::OutsideLaid
                                : s.thumbWide ? ThumbStyle::OutsideWide
@@ -856,6 +858,10 @@ enum class ThumbStyle
 // Whether thumb turn `i` fits the style.
 [[nodiscard]] bool thumbStyle(int i, ThumbStyle style)
 {
+    // A torch can sit flush against the palm too. The backwards turns for an open hand
+    // on a flat face drive its thumb through the palm. Lift it over the handle instead.
+    if (style == ThumbStyle::Handle)
+        return (i < wideTurns && thumbTurns[i].swing >= 0.f) || (i >= palmTurns && i < laidTurns);
     if (i >= laidTurns)
         return style == ThumbStyle::WrapLaid || style == ThumbStyle::OutsideLaid;
     if (i >= palmTurns)
@@ -1286,9 +1292,10 @@ mem::Cache<GripCache> gripCache{"grasp meshes and solutions", mem::Never};
 {
     return a.palmLimit == b.palmLimit && a.palmTurnLimit == b.palmTurnLimit && a.overlap == b.overlap &&
            a.thenar == b.thenar && a.thumbTop == b.thumbTop && a.thumbOutside == b.thumbOutside &&
-           a.thumbSink == b.thumbSink && a.thumbWide == b.thumbWide && a.thumbAround == b.thumbAround &&
-           a.thumbAlong == b.thumbAlong && a.fixedPalm == b.fixedPalm && a.palmMove == b.palmMove &&
-           a.palmTurnMove == b.palmTurnMove && a.searchPlace == b.searchPlace && a.laid == b.laid;
+           a.thumbHandle == b.thumbHandle && a.thumbSink == b.thumbSink && a.thumbWide == b.thumbWide &&
+           a.thumbAround == b.thumbAround && a.thumbAlong == b.thumbAlong && a.fixedPalm == b.fixedPalm &&
+           a.palmMove == b.palmMove && a.palmTurnMove == b.palmTurnMove && a.searchPlace == b.searchPlace &&
+           a.laid == b.laid;
 }
 
 [[nodiscard]] bool sameInputs(const Remembered&    r,

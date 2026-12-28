@@ -114,6 +114,7 @@ struct MapLights
     glm::dvec3        minlight{0.0}; // light units
     // skylight: the sky's own light ("_sunlight2", ericw's dome) as the map has it; the first of the holes' slots
     double     sky2Value{0.0};
+    double     skyHoleGain{1.0};
     glm::dvec3 sky2Colour{1.0};
     int        skyFirst{-1};
 };
@@ -345,6 +346,10 @@ const MapLights& lights()
             else if (!ZA_STRCMP(key, "_sunlight_color") || !ZA_STRCMP(key, "_sun_color"))
             {
                 sunColour = parseColour(v);
+            }
+            else if (first && !ZA_STRCMP(key, "_vr_skyhole_gain"))
+            {
+                m.skyHoleGain = za::clamp(atof(v), 0.0, 4.0);
             }
             else if (!ZA_STRCMP(key, "_sunlight2"))
             {
@@ -3164,6 +3169,11 @@ void setSkyLight(int k, bool on, const glm::dvec3& origin, double value, const g
         l.reach  = reach;
         l.least  = least;
     }
+}
+
+double skyHoleGain()
+{
+    return lights().skyHoleGain;
 }
 
 void skyKeys(double& sky, glm::dvec3& skyColour, double& sun, glm::dvec3& sunColour)

@@ -28,6 +28,9 @@ namespace qvr::worldui
 // panel pointed at given its mouse, the near ones queued for the scene (text3d::queueImageBoard).
 void frame(const hands::State& s);
 
+// After carried props follow the drawn hands, so the laser and glass use the same pose.
+void tablets(const hands::State& s);
+
 // The 2D pass's end (VR_End2D, flat and headset): the near panels' images (their pages drawn, the clip copied).
 void render();
 

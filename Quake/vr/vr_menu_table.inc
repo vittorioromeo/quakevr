@@ -555,6 +555,9 @@ inline constexpr Page pages[] = {
     {"Weapon Settings", pageTutorialWeapons, pageImmersionSettings, LevelStandard},
     {"Flashlight and Darkness", pageTutorialFlashlight, pageFlashlight, LevelStandard},
     {"Melee Practice", pageMeleePractice, pageMeleeSettings, LevelStandard}, // (yardmaps: the map vrmelee's panel)
+#define SPILL(n, title, ...) {#n "  " title, pageSpillway##n, pageMeleeSettings, LevelStandard},
+#include "vr_spill_stations.inc"
+#undef SPILL
     // vrstart's settings pavilion's four panels (vr_menu_settings.inc; hutpanels): shown in the world only.
     {"Moving and Turning", pageStartMoving, pageLocomotionSettings, LevelStandard},
     {"Graphics Quality", pageStartGraphics, pageGraphicsPresets, LevelStandard},
@@ -764,6 +767,9 @@ consteval PageRef::PageRef(PageFn build) : index(pageNumberOf(build))
          pageTutorialWeapons,
          pageTutorialFlashlight,
          pageMeleePractice,
+#define SPILL(n, ...) pageSpillway##n,
+#include "vr_spill_stations.inc"
+#undef SPILL
          pageStartMoving,
          pageStartGraphics,
          pageStartImmersion,

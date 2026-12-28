@@ -1,6 +1,7 @@
 #include "vr_flatlegsweep_internal.hpp"
 #include "vr_flatkick.hpp"
 #include "vr_move.hpp"
+#include "vr_protocol.hpp"
 #include "vr_server.hpp"
 #include "vr_connection.hpp"
 #include "vr_api_host.h"
@@ -130,6 +131,14 @@ void hurt(edict_t* player, edict_t* m, float damage)
     pr_global_struct->other = oldOther;
 }
 
+// In a headset v_angle follows the aiming hand. A button sweep goes across the player's view,
+// including when testing the arc against a button on a wall.
+float sweepYaw(const edict_t* player)
+{
+    const VrMove* move = server::clientMove(player);
+    return move && !(move->vrBits0 & protocol::moveFlatplayBit) ? move->headAngles.y : player->v.v_angle[1];
+}
+
 // The leg met `m`'s legs at `theta` (degrees from his facing `yaw`), sweeping `sign`: by its tier, swept down (its feet
 // along the sweep, its top over the other way: the headset sweep's) or not, and the sweep's small damage either way.
 void meet(GameReport& report, edict_t* player, edict_t* m, float yaw, float theta, float sign, float paid, const flatkick::Physical& leg)
@@ -240,7 +249,7 @@ void sweepLeg(GameReport& report, edict_t* player, ServerSweep& s, float u0, flo
     const float radius = s.leg.active ? glm::length(glm::vec2{s.leg.to - org})
                                       : za::clamp(vr_flat_legsweep_hit_radius.value, 8.f, 96.f);
     const float width  = za::clamp(vr_flat_legsweep_hit_width.value, 1.f, 24.f);
-    const float yaw    = s.trackedSide >= 0 ? s.trackedYaw : player->v.v_angle[1];
+    const float yaw    = s.trackedSide >= 0 ? s.trackedYaw : sweepYaw(player);
     const float z      = s.leg.active ? s.leg.to.z
                                       : player->v.absmin[2] + za::clamp(vr_flat_legsweep_hit_height.value, -8.f, 32.f);
     for (int e = 1; e < qcvm->num_edicts && s.metCount < maxMet; e++) // (every edict: a sweep is short)
@@ -1194,7 +1203,7 @@ bool legAt(edict_s* player, float share, glm::vec3& from, glm::vec3& to)
     arc(vr_flat_legsweep_leg.value != 0.f ? 1 : 0, first, last);
     from   = geom::vec(player->v.origin);
     from.z = player->v.absmin[2] + za::clamp(vr_flat_legsweep_hit_height.value, -8.f, 32.f);
-    to     = from + levelDir(player->v.v_angle[1] + glm::mix(first, last, share)) *
+    to     = from + levelDir(sweepYaw(player) + glm::mix(first, last, share)) *
                         za::clamp(vr_flat_legsweep_hit_radius.value, 8.f, 96.f);
     return true;
 }

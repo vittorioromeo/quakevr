@@ -478,8 +478,9 @@ bool update(za::Vector<int>& switched)
         {
             area *= step;
         }
-        area    = step > 1.001 ? area : static_cast<double>(h.columns);
-        s.value = gain * brightest * (area * grid * grid) / (pi * unit * unit);
+        area = step > 1.001 ? area : static_cast<double>(h.columns);
+        // Lift the indirect contribution without adding a light or increasing the maximum trace radius.
+        s.value = gain * brushlight::skyHoleGain() * brightest * (area * grid * grid) / (pi * unit * unit);
         s.cap   = brightest * cap;
         s.reach = reach;
         s.least = least;

@@ -779,8 +779,7 @@ void press(const char* from)
         }
         return;
     }
-    if (!vr &&
-        flatlegsweep::wanted()) // (sweepkick: crouched, the kick key sweeps instead; the front kick refused: vr_flatlegsweep.cpp)
+    if (flatlegsweep::wanted())
     {
         k.blocked++;
         flatlegsweep::press(from);
@@ -884,8 +883,8 @@ void frame(bool on)
     if (testView.seat == 0 && vrActive())
     {
         const auto& hs          = hands::current();
-        const bool  interactive = on && hs.valid && !k.running && key_dest == key_game && !clientState.paused &&
-                                  clientState.stats[STAT_HEALTH] > 0;
+        const bool  interactive = on && hs.valid && !k.running && !flatlegsweep::busy() && key_dest == key_game &&
+                                  !clientState.paused && clientState.stats[STAT_HEALTH] > 0;
         const bool  allowed     = interactive && vr_bodytrack_slime_kicks.value != 0.f && vr_gametime >= k.ready &&
                                   !flatplay::blowBlocked(true);
         const int hit = slimelegs::frame(interactive, allowed, hs.headAngles.y, hs.turnYaw, hs.standingHeight - hs.headHeight);
@@ -950,6 +949,7 @@ bool busy()
 
 void cancelPress(double seconds)
 {
+    flatlegsweep::cancelPress(seconds);
     Kick& k = seatKick();
     if (!k.running || k.sent || vr_gametime - k.at > seconds)
     {

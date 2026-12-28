@@ -1,5 +1,8 @@
 # Quake VR: UNLEASHED 1.2.0 beta 15
 
+> This history describes the tagged betas. The [cumulative patch notes](PATCH_NOTES_1.2.md#after-beta-15-unreleased)
+> also cover work after beta 15, including the new PC graphics requirement and multiplayer version.
+
 **Try a chainsaw in one hand and a grenade launcher in the other.** Armed Ogres join the Toolgun roster, fallen teammates can watch the rest of an arena wave, and split-screen scenes now make room for every local player and scripted bot.
 
 [Full patch notes since 1.1.0](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md)
@@ -15,7 +18,7 @@
 
 ## Combat
 
-- Enable **Gameplay > Enemies > Armed Ogres** to meet them in maps. The default keeps the classic ogres. To try one immediately, open **Toolgun > Spawn > Monsters > Armed Humanoid** and choose **Ogre**. Leave the weapons blank for its chainsaw and launcher.
+- Enable **Advanced Settings > Combat > Armed Humanoid Replacements > Armed Ogres** to meet them in maps. The default keeps the classic ogres. To try one immediately, open **Toolgun > Spawn > Monsters > Armed Humanoid** and choose **Ogre**. Leave the weapons blank for its chainsaw and launcher.
 - Downed enemies are less likely to trap a gun against their hips. Crossbow knights hold the grip higher to clear the floor. Some recoil and clipping issues remain during falls.
 - Flat-screen hands follow the surface of a body or prop as you drag it. Limb tearing is optional and off by default.
 - On a flat screen, the off-hand torch now reaches farther in front of a nailgun to light the nails. Gunfire is a little louder in the sound mix.
@@ -454,7 +457,7 @@ The **FULL PATCH NOTES** button on the main menu opens the [cumulative changes s
 ## Weapons and hands
 
 - **Revolver spin**: flick your wrist to twirl the revolver round your trigger finger; the hand opens while it spins, the nail pistol and the flare gun spin too, and upward flicks work as easily as downward ones.
-- **Kick in VR**: click the right stick: a front kick, a jump kick while jumping, or a stomp looking down.
+- **Kick in VR** by clicking the right stick. Crouching physically or using the crouch toggle turns the kick into a low leg sweep. Jump to kick in midair or look down while standing to stomp.
 - **No reload button in VR**: Simple reloads still happen at the holsters; Immersive reloads are as before.
 - **Flat screen: a free hand presses wall buttons**: it points at a nearby button with an open palm and you walk into it; the hand glides along a row of buttons, sits on the button and goes straight back to a two-handed grip. Your hands reach over a ledge.
 - Blades: a carried blade strikes as a blade in VR; a blade carried by your momentum (a fall, a rope swing) hits as a swing of that speed; the loose bayonet works as a makeshift dagger and sticks when thrown.
