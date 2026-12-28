@@ -96,7 +96,6 @@ constexpr game::StrImm a_laser_bolt {57727}; // "a laser bolt"
 constexpr game::StrImm a_projectile {57869}; // "a projectile"
 constexpr game::StrImm a_slash_at_a_corpse_s {57856}; // "a slash at a corpse's limb"
 constexpr game::StrImm at_a_limb {57871}; // " at a limb"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm corpse_limb_s_blast_1f_of {57861}; // "corpse limb: %s blast %.1f of %.1f worn into its pieces\n"
 constexpr game::StrImm corpse_limb_s_joint_g_held {57860}; // "corpse limb: %s joint %g held on by its armour\n"
 constexpr game::StrImm corpse_limb_s_joint_g_s {57859}; // "corpse limb: %s joint %g %s damage %.1f / %.1f\n"
@@ -132,468 +131,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_limbs.qc:37
-void ArrayGet_vr_limb_wn (float __indexg)
-{
-	QCPP_ENTERF (24876);
-	// .float vr_limb_wn[VR_LIMB_JOINTS];   // its pellets on each piece not yet worn in (0 the head, else the joint; VR_Limb_CorpseWear)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 13.0f)
-		{
-			if (__indexg < 7.0f)
-			{
-				if (__indexg < 4.0f)
-				{
-					if (__indexg < 1.0f)
-					{
-						QCPP_RETURNG (g::vr_limb_wn);
-						return;
-					}
-					if (__indexg < 2.0f)
-					{
-						QCPP_RETURNG (g::vr_limb_wn + 1);
-						return;
-					}
-					if (__indexg < 3.0f)
-					{
-						QCPP_RETURNG (g::vr_limb_wn + 2);
-						return;
-					}
-				}
-				if (__indexg < 4.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_wn + 3);
-					return;
-				}
-				if (__indexg < 5.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_wn + 4);
-					return;
-				}
-				if (__indexg < 6.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_wn + 5);
-					return;
-				}
-			}
-			if (__indexg < 10.0f)
-			{
-				if (__indexg < 7.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_wn + 6);
-					return;
-				}
-				if (__indexg < 8.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_wn + 7);
-					return;
-				}
-				if (__indexg < 9.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_wn + 8);
-					return;
-				}
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_wn + 9);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_wn + 10);
-				return;
-			}
-			if (__indexg < 12.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_wn + 11);
-				return;
-			}
-		}
-		if (__indexg < 19.0f)
-		{
-			if (__indexg < 16.0f)
-			{
-				if (__indexg < 13.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_wn + 12);
-					return;
-				}
-				if (__indexg < 14.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_wn + 13);
-					return;
-				}
-				if (__indexg < 15.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_wn + 14);
-					return;
-				}
-			}
-			if (__indexg < 16.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_wn + 15);
-				return;
-			}
-			if (__indexg < 17.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_wn + 16);
-				return;
-			}
-			if (__indexg < 18.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_wn + 17);
-				return;
-			}
-		}
-		if (__indexg < 22.0f)
-		{
-			if (__indexg < 19.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_wn + 18);
-				return;
-			}
-			if (__indexg < 20.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_wn + 19);
-				return;
-			}
-			if (__indexg < 21.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_wn + 20);
-				return;
-			}
-		}
-		if (__indexg < 22.0f)
-		{
-			QCPP_RETURNG (g::vr_limb_wn + 21);
-			return;
-		}
-		if (__indexg < 23.0f)
-		{
-			QCPP_RETURNG (g::vr_limb_wn + 22);
-			return;
-		}
-		if (__indexg < 24.0f)
-		{
-			QCPP_RETURNG (g::vr_limb_wn + 23);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 24.0f));
-	QCPP_RETURNG (g::vr_limb_wn + 23);
-	return;
-}
-
-// vr_limbs.qc:32
-void ArrayGet_vr_limb_corpse_dmg (float __indexg)
-{
-	QCPP_ENTERF (24877);
-	// .float vr_limb_corpse_dmg[VR_LIMB_JOINTS]; // a corpse's damage worn into each piece, any weapon's (VR_Limb_CorpseWear: 0 the head, else the joint)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 13.0f)
-		{
-			if (__indexg < 7.0f)
-			{
-				if (__indexg < 4.0f)
-				{
-					if (__indexg < 1.0f)
-					{
-						QCPP_RETURNG (g::vr_limb_corpse_dmg);
-						return;
-					}
-					if (__indexg < 2.0f)
-					{
-						QCPP_RETURNG (g::vr_limb_corpse_dmg + 1);
-						return;
-					}
-					if (__indexg < 3.0f)
-					{
-						QCPP_RETURNG (g::vr_limb_corpse_dmg + 2);
-						return;
-					}
-				}
-				if (__indexg < 4.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_corpse_dmg + 3);
-					return;
-				}
-				if (__indexg < 5.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_corpse_dmg + 4);
-					return;
-				}
-				if (__indexg < 6.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_corpse_dmg + 5);
-					return;
-				}
-			}
-			if (__indexg < 10.0f)
-			{
-				if (__indexg < 7.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_corpse_dmg + 6);
-					return;
-				}
-				if (__indexg < 8.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_corpse_dmg + 7);
-					return;
-				}
-				if (__indexg < 9.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_corpse_dmg + 8);
-					return;
-				}
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_corpse_dmg + 9);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_corpse_dmg + 10);
-				return;
-			}
-			if (__indexg < 12.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_corpse_dmg + 11);
-				return;
-			}
-		}
-		if (__indexg < 19.0f)
-		{
-			if (__indexg < 16.0f)
-			{
-				if (__indexg < 13.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_corpse_dmg + 12);
-					return;
-				}
-				if (__indexg < 14.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_corpse_dmg + 13);
-					return;
-				}
-				if (__indexg < 15.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_corpse_dmg + 14);
-					return;
-				}
-			}
-			if (__indexg < 16.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_corpse_dmg + 15);
-				return;
-			}
-			if (__indexg < 17.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_corpse_dmg + 16);
-				return;
-			}
-			if (__indexg < 18.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_corpse_dmg + 17);
-				return;
-			}
-		}
-		if (__indexg < 22.0f)
-		{
-			if (__indexg < 19.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_corpse_dmg + 18);
-				return;
-			}
-			if (__indexg < 20.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_corpse_dmg + 19);
-				return;
-			}
-			if (__indexg < 21.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_corpse_dmg + 20);
-				return;
-			}
-		}
-		if (__indexg < 22.0f)
-		{
-			QCPP_RETURNG (g::vr_limb_corpse_dmg + 21);
-			return;
-		}
-		if (__indexg < 23.0f)
-		{
-			QCPP_RETURNG (g::vr_limb_corpse_dmg + 22);
-			return;
-		}
-		if (__indexg < 24.0f)
-		{
-			QCPP_RETURNG (g::vr_limb_corpse_dmg + 23);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 24.0f));
-	QCPP_RETURNG (g::vr_limb_corpse_dmg + 23);
-	return;
-}
-
-// vr_limbs.qc:31
-void ArrayGet_vr_limb_bdmg (float __indexg)
-{
-	QCPP_ENTERF (24878);
-	// .float vr_limb_bdmg[VR_LIMB_JOINTS]; // the blast's damage at each limb (by its joint)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 13.0f)
-		{
-			if (__indexg < 7.0f)
-			{
-				if (__indexg < 4.0f)
-				{
-					if (__indexg < 1.0f)
-					{
-						QCPP_RETURNG (g::vr_limb_bdmg);
-						return;
-					}
-					if (__indexg < 2.0f)
-					{
-						QCPP_RETURNG (g::vr_limb_bdmg + 1);
-						return;
-					}
-					if (__indexg < 3.0f)
-					{
-						QCPP_RETURNG (g::vr_limb_bdmg + 2);
-						return;
-					}
-				}
-				if (__indexg < 4.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_bdmg + 3);
-					return;
-				}
-				if (__indexg < 5.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_bdmg + 4);
-					return;
-				}
-				if (__indexg < 6.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_bdmg + 5);
-					return;
-				}
-			}
-			if (__indexg < 10.0f)
-			{
-				if (__indexg < 7.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_bdmg + 6);
-					return;
-				}
-				if (__indexg < 8.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_bdmg + 7);
-					return;
-				}
-				if (__indexg < 9.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_bdmg + 8);
-					return;
-				}
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_bdmg + 9);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_bdmg + 10);
-				return;
-			}
-			if (__indexg < 12.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_bdmg + 11);
-				return;
-			}
-		}
-		if (__indexg < 19.0f)
-		{
-			if (__indexg < 16.0f)
-			{
-				if (__indexg < 13.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_bdmg + 12);
-					return;
-				}
-				if (__indexg < 14.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_bdmg + 13);
-					return;
-				}
-				if (__indexg < 15.0f)
-				{
-					QCPP_RETURNG (g::vr_limb_bdmg + 14);
-					return;
-				}
-			}
-			if (__indexg < 16.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_bdmg + 15);
-				return;
-			}
-			if (__indexg < 17.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_bdmg + 16);
-				return;
-			}
-			if (__indexg < 18.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_bdmg + 17);
-				return;
-			}
-		}
-		if (__indexg < 22.0f)
-		{
-			if (__indexg < 19.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_bdmg + 18);
-				return;
-			}
-			if (__indexg < 20.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_bdmg + 19);
-				return;
-			}
-			if (__indexg < 21.0f)
-			{
-				QCPP_RETURNG (g::vr_limb_bdmg + 20);
-				return;
-			}
-		}
-		if (__indexg < 22.0f)
-		{
-			QCPP_RETURNG (g::vr_limb_bdmg + 21);
-			return;
-		}
-		if (__indexg < 23.0f)
-		{
-			QCPP_RETURNG (g::vr_limb_bdmg + 22);
-			return;
-		}
-		if (__indexg < 24.0f)
-		{
-			QCPP_RETURNG (g::vr_limb_bdmg + 23);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 24.0f));
-	QCPP_RETURNG (g::vr_limb_bdmg + 23);
-	return;
-}
 
 
 // vr_limbs.qc:43
@@ -1884,7 +1421,7 @@ void VR_Limb_WearPellet (Ent e, glm::vec3 xAt)
 			if (!(i < 24.0f))
 				break;
 			// e.vr_limb_wn[i] = 0;
-			qc::ArrayGet_vr_limb_wn (i);
+			I (OFS_RETURN) = game::at (G->vr_limb_wn, i);
 			QSETF (e, I (OFS_RETURN), 233793, 0.0f);
 			// }
 			i = i + 1.0f;
@@ -1900,9 +1437,9 @@ void VR_Limb_WearPellet (Ent e, glm::vec3 xAt)
 	if (piece >= 0.0f)
 	{
 		// e.vr_limb_wn[piece] = e.vr_limb_wn[piece] + 1;
-		qc::ArrayGet_vr_limb_wn (piece);
+		I (OFS_RETURN) = game::at (G->vr_limb_wn, piece);
 		t0 = F (OFS_RETURN);
-		t1 = QCPP_LOADF (e, (qc::ArrayGet_vr_limb_wn (piece), I (OFS_RETURN)));
+		t1 = QCPP_LOADF (e, game::at (G->vr_limb_wn, piece));
 		QSETF (e, QI (t0), 233816, t1 + 1.0f);
 	}
 	// };
@@ -1957,12 +1494,12 @@ float VR_Limb_WearInto (Ent targ, Ent attacker, float xPiece, float xDamage, glm
 	const FnFrame frame (fnum::VR_Limb_WearInto);
 	float t0, t1;
 	// targ.vr_limb_corpse_dmg[xPiece] = targ.vr_limb_corpse_dmg[xPiece] + xDamage;
-	qc::ArrayGet_vr_limb_corpse_dmg (xPiece);
+	I (OFS_RETURN) = game::at (G->vr_limb_corpse_dmg, xPiece);
 	t0 = F (OFS_RETURN);
-	t1 = QCPP_LOADF (targ, (qc::ArrayGet_vr_limb_corpse_dmg (xPiece), I (OFS_RETURN)));
+	t1 = QCPP_LOADF (targ, game::at (G->vr_limb_corpse_dmg, xPiece));
 	QSETF (targ, QI (t0), 233849, t1 + xDamage);
 	// targ.vr_limb_corpse_dmg[xPiece], xHp));
-	qc::ArrayGet_vr_limb_corpse_dmg (xPiece);
+	I (OFS_RETURN) = game::at (G->vr_limb_corpse_dmg, xPiece);
 	bi::dprint (bi::sprintf (qstr::corpse_limb_s_joint_g_s,
 	                         E (targ)->classname.bits (),
 	                         xPiece,
@@ -1970,7 +1507,7 @@ float VR_Limb_WearInto (Ent targ, Ent attacker, float xPiece, float xDamage, glm
 	                         QCPP_LOADF (targ, I (OFS_RETURN)),
 	                         xHp));
 	// if(targ.vr_limb_corpse_dmg[xPiece] < xHp)
-	t0 = QCPP_LOADF (targ, (qc::ArrayGet_vr_limb_corpse_dmg (xPiece), I (OFS_RETURN)));
+	t0 = QCPP_LOADF (targ, game::at (G->vr_limb_corpse_dmg, xPiece));
 	if (t0 < xHp)
 	{
 		// return FALSE;
@@ -1981,7 +1518,7 @@ float VR_Limb_WearInto (Ent targ, Ent attacker, float xPiece, float xDamage, glm
 	if (QI (t0))
 	{
 		// targ.vr_limb_corpse_dmg[xPiece] = xHp - 0.01;
-		qc::ArrayGet_vr_limb_corpse_dmg (xPiece);
+		I (OFS_RETURN) = game::at (G->vr_limb_corpse_dmg, xPiece);
 		QSETF (targ, I (OFS_RETURN), 233876, xHp - 0.00999999978f);
 		// dprint(sprintf("corpse limb: %s joint %g held on by its armour\n", targ.classname, xPiece));
 		bi::dprint (bi::sprintf (qstr::corpse_limb_s_joint_g_held, E (targ)->classname.bits (), xPiece));
@@ -2070,9 +1607,9 @@ float VR_Limb_CorpseWear (Ent targ, Ent inflictor, Ent attacker, float damage, f
 			if (!(i < 24.0f))
 				break;
 			// float n = targ.vr_limb_wn[i];
-			n = QCPP_LOADF (targ, (qc::ArrayGet_vr_limb_wn (i), I (OFS_RETURN)));
+			n = QCPP_LOADF (targ, game::at (G->vr_limb_wn, i));
 			// targ.vr_limb_wn[i] = 0; // (worn in: a later hit of the same blast counts its own pellets)
-			qc::ArrayGet_vr_limb_wn (i);
+			I (OFS_RETURN) = game::at (G->vr_limb_wn, i);
 			QSETF (targ, I (OFS_RETURN), 233972, 0.0f);
 			// if(n <= 0 || (i == 0 && targ.vr_headless))
 			t0 = n <= 0.0f;
@@ -2413,7 +1950,7 @@ void VR_Limb_Pellet (Ent e, float xDamage, glm::vec3 xAt, glm::vec3)
 			if (!(i < 24.0f))
 				break;
 			// e.vr_limb_bdmg[i] = 0;
-			qc::ArrayGet_vr_limb_bdmg (i);
+			I (OFS_RETURN) = game::at (G->vr_limb_bdmg, i);
 			QSETF (e, I (OFS_RETURN), 234298, 0.0f);
 			// }
 			i = i + 1.0f;
@@ -2433,9 +1970,9 @@ void VR_Limb_Pellet (Ent e, float xDamage, glm::vec3 xAt, glm::vec3)
 	if ((bone >= 0.0f) && (bone < 24.0f))
 	{
 		// e.vr_limb_bdmg[bone] = e.vr_limb_bdmg[bone] + xDamage;
-		qc::ArrayGet_vr_limb_bdmg (bone);
+		I (OFS_RETURN) = game::at (G->vr_limb_bdmg, bone);
 		t0 = F (OFS_RETURN);
-		t1 = QCPP_LOADF (e, (qc::ArrayGet_vr_limb_bdmg (bone), I (OFS_RETURN)));
+		t1 = QCPP_LOADF (e, game::at (G->vr_limb_bdmg, bone));
 		QSETF (e, QI (t0), 234327, t1 + xDamage);
 		// e.vr_limb_bat = e.vr_limb_bat + xAt;
 		e.set (&qfields::vr_limb_bat, E (e)->vr_limb_bat + xAt);
@@ -2487,11 +2024,11 @@ float VR_Limb_BlastArm (Ent self, Ent targ)
 		if (!(i < 24.0f))
 			break;
 		// if(targ.vr_limb_bdmg[i] > bestDmg)
-		t0 = QCPP_LOADF (targ, (qc::ArrayGet_vr_limb_bdmg (i), I (OFS_RETURN)));
+		t0 = QCPP_LOADF (targ, game::at (G->vr_limb_bdmg, i));
 		if (t0 > bestDmg)
 		{
 			// bestDmg = targ.vr_limb_bdmg[i];
-			bestDmg = QCPP_LOADF (targ, (qc::ArrayGet_vr_limb_bdmg (i), I (OFS_RETURN)));
+			bestDmg = QCPP_LOADF (targ, game::at (G->vr_limb_bdmg, i));
 			// best = i;
 			best = i;
 		}
@@ -3391,21 +2928,6 @@ float VR_Decap_QuadArm (Ent targ, Ent inflictor, Ent attacker, float xDamage)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_vr_limb_wn ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_limb_wn (F (OFS_PARM0));
-}
-void ArrayGet_vr_limb_corpse_dmg ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_limb_corpse_dmg (F (OFS_PARM0));
-}
-void ArrayGet_vr_limb_bdmg ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_limb_bdmg (F (OFS_PARM0));
-}
 void VR_Limb_Bit ()
 {
 	float* const qg = qcvm->globals;

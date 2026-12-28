@@ -56,7 +56,9 @@ struct qgv_vr_juice
 	float vr_seg_t; // 3943
 	int _3944[2426];
 	float VR_RAGDOLL_LETGO_SPARE_; // 6370
-	int _6371[845];
+	int _6371[649];
+	int bat_t[8]; // 7020
+	int _7028[188];
 	float VR_MELEE_FREE_GRIP_; // 7216
 	int _7217[927];
 	float VR_BAT_MIN_SPEED_; // 8144

@@ -397,16 +397,6 @@ void AD_WidowTubeTestRun ();
 void AD_PlasmaHitRun ();
 void AD_PlasmaHitStart (game::Ent, float);
 void AD_UpgradesTest (float, game::Ent);
-void ArrayGet_AD_KEY_WIDS (float);
-void ArrayGet_AD_KEY_BITS (float);
-void ArrayGet_order (float);
-void ArrayGet_AD_UPGRADES (float);
-void ArrayGet_wids_24997 (float);
-void ArrayGet_wids_24998 (float);
-void ArrayGet_wids_24999 (float);
-void ArraySet_holstered (float, float);
-void ArrayGet_holstered (float);
-void ArrayGet_holstered_25006 (float);
 } // namespace qc
 namespace qct
 {
@@ -797,14 +787,4 @@ void AD_WidowTubeTestRun ();
 void AD_PlasmaHitRun ();
 void AD_PlasmaHitStart ();
 void AD_UpgradesTest ();
-void ArrayGet_AD_KEY_WIDS ();
-void ArrayGet_AD_KEY_BITS ();
-void ArrayGet_order ();
-void ArrayGet_AD_UPGRADES ();
-void ArrayGet_wids_24997 ();
-void ArrayGet_wids_24998 ();
-void ArrayGet_wids_24999 ();
-void ArraySet_holstered ();
-void ArrayGet_holstered ();
-void ArrayGet_holstered_25006 ();
 } // namespace qct

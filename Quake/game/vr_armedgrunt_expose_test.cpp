@@ -50,8 +50,6 @@ namespace qstr
 {
 constexpr game::StrImm behind_a_wall {73937}; // "behind a wall"
 constexpr game::StrImm belly {73939}; // "belly"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm chest {73938}; // "chest"
 constexpr game::StrImm crate {59927}; // "crate"
 constexpr game::StrImm door_frame {73936}; // "door frame"
@@ -95,498 +93,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_armedgrunt_expose_test.qc:25
-void ArraySet_vr_agx_pool (float indexs___, float value___)
-{
-	QCPP_ENTERF (25144);
-	// float vr_agx_pool[20];  // over the guns: per case, its shots and hits, old then new (case * 4 + 0..3)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 20.0f))
-		{
-			if (indexs___ < 11.0f)
-			{
-				if (indexs___ < 6.0f)
-				{
-					if (indexs___ < 3.0f)
-					{
-						if (indexs___ < 1.0f)
-						{
-							G->vr_agx_pool[0] = value___;
-							QCPP_LEAVE ();
-							return;
-						}
-						if (indexs___ < 2.0f)
-						{
-							G->vr_agx_pool[1] = value___;
-							QCPP_LEAVE ();
-							return;
-						}
-					}
-					if (indexs___ < 3.0f)
-					{
-						G->vr_agx_pool[2] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 4.0f)
-					{
-						G->vr_agx_pool[3] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 5.0f)
-					{
-						G->vr_agx_pool[4] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 8.0f)
-				{
-					if (indexs___ < 6.0f)
-					{
-						G->vr_agx_pool[5] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 7.0f)
-					{
-						G->vr_agx_pool[6] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 8.0f)
-				{
-					G->vr_agx_pool[7] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 9.0f)
-				{
-					G->vr_agx_pool[8] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 10.0f)
-				{
-					G->vr_agx_pool[9] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 16.0f)
-			{
-				if (indexs___ < 13.0f)
-				{
-					if (indexs___ < 11.0f)
-					{
-						G->vr_agx_pool[10] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 12.0f)
-					{
-						G->vr_agx_pool[11] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 13.0f)
-				{
-					G->vr_agx_pool[12] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 14.0f)
-				{
-					G->vr_agx_pool[13] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 15.0f)
-				{
-					G->vr_agx_pool[14] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 18.0f)
-			{
-				if (indexs___ < 16.0f)
-				{
-					G->vr_agx_pool[15] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 17.0f)
-				{
-					G->vr_agx_pool[16] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 18.0f)
-			{
-				G->vr_agx_pool[17] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 19.0f)
-			{
-				G->vr_agx_pool[18] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 20.0f)
-			{
-				G->vr_agx_pool[19] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_armedgrunt_expose_test.qc:42
-void ArraySet_vr_agx_xs0 (float indexs___, float value___)
-{
-	QCPP_ENTERF (25145);
-	// float vr_agx_xs0[14];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 14.0f))
-		{
-			if (indexs___ < 8.0f)
-			{
-				if (indexs___ < 4.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->vr_agx_xs0[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->vr_agx_xs0[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 3.0f)
-					{
-						G->vr_agx_xs0[2] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_agx_xs0[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->vr_agx_xs0[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_agx_xs0[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 7.0f)
-				{
-					G->vr_agx_xs0[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 11.0f)
-			{
-				if (indexs___ < 8.0f)
-				{
-					G->vr_agx_xs0[7] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 9.0f)
-				{
-					G->vr_agx_xs0[8] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 10.0f)
-				{
-					G->vr_agx_xs0[9] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 11.0f)
-			{
-				G->vr_agx_xs0[10] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 12.0f)
-			{
-				G->vr_agx_xs0[11] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 13.0f)
-			{
-				G->vr_agx_xs0[12] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 14.0f)
-			{
-				G->vr_agx_xs0[13] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_armedgrunt_expose_test.qc:42
-void ArrayGet_vr_agx_xs0 (float __indexg)
-{
-	QCPP_ENTERF (25146);
-	// float vr_agx_xs0[14];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 8.0f)
-		{
-			if (__indexg < 4.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_agx_xs0);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_agx_xs0 + 1);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::vr_agx_xs0 + 2);
-					return;
-				}
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_xs0 + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_xs0 + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_xs0 + 5);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_xs0 + 6);
-				return;
-			}
-		}
-		if (__indexg < 11.0f)
-		{
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_xs0 + 7);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_xs0 + 8);
-				return;
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_xs0 + 9);
-				return;
-			}
-		}
-		if (__indexg < 11.0f)
-		{
-			QCPP_RETURNG (g::vr_agx_xs0 + 10);
-			return;
-		}
-		if (__indexg < 12.0f)
-		{
-			QCPP_RETURNG (g::vr_agx_xs0 + 11);
-			return;
-		}
-		if (__indexg < 13.0f)
-		{
-			QCPP_RETURNG (g::vr_agx_xs0 + 12);
-			return;
-		}
-		if (__indexg < 14.0f)
-		{
-			QCPP_RETURNG (g::vr_agx_xs0 + 13);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 14.0f));
-	QCPP_RETURNG (g::vr_agx_xs0 + 13);
-	return;
-}
-
-// vr_armedgrunt_expose_test.qc:25
-void ArrayGet_vr_agx_pool (float __indexg)
-{
-	QCPP_ENTERF (25147);
-	// float vr_agx_pool[20];  // over the guns: per case, its shots and hits, old then new (case * 4 + 0..3)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 11.0f)
-		{
-			if (__indexg < 6.0f)
-			{
-				if (__indexg < 3.0f)
-				{
-					if (__indexg < 1.0f)
-					{
-						QCPP_RETURNG (g::vr_agx_pool);
-						return;
-					}
-					if (__indexg < 2.0f)
-					{
-						QCPP_RETURNG (g::vr_agx_pool + 1);
-						return;
-					}
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::vr_agx_pool + 2);
-					return;
-				}
-				if (__indexg < 4.0f)
-				{
-					QCPP_RETURNG (g::vr_agx_pool + 3);
-					return;
-				}
-				if (__indexg < 5.0f)
-				{
-					QCPP_RETURNG (g::vr_agx_pool + 4);
-					return;
-				}
-			}
-			if (__indexg < 8.0f)
-			{
-				if (__indexg < 6.0f)
-				{
-					QCPP_RETURNG (g::vr_agx_pool + 5);
-					return;
-				}
-				if (__indexg < 7.0f)
-				{
-					QCPP_RETURNG (g::vr_agx_pool + 6);
-					return;
-				}
-			}
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_pool + 7);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_pool + 8);
-				return;
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_pool + 9);
-				return;
-			}
-		}
-		if (__indexg < 16.0f)
-		{
-			if (__indexg < 13.0f)
-			{
-				if (__indexg < 11.0f)
-				{
-					QCPP_RETURNG (g::vr_agx_pool + 10);
-					return;
-				}
-				if (__indexg < 12.0f)
-				{
-					QCPP_RETURNG (g::vr_agx_pool + 11);
-					return;
-				}
-			}
-			if (__indexg < 13.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_pool + 12);
-				return;
-			}
-			if (__indexg < 14.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_pool + 13);
-				return;
-			}
-			if (__indexg < 15.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_pool + 14);
-				return;
-			}
-		}
-		if (__indexg < 18.0f)
-		{
-			if (__indexg < 16.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_pool + 15);
-				return;
-			}
-			if (__indexg < 17.0f)
-			{
-				QCPP_RETURNG (g::vr_agx_pool + 16);
-				return;
-			}
-		}
-		if (__indexg < 18.0f)
-		{
-			QCPP_RETURNG (g::vr_agx_pool + 17);
-			return;
-		}
-		if (__indexg < 19.0f)
-		{
-			QCPP_RETURNG (g::vr_agx_pool + 18);
-			return;
-		}
-		if (__indexg < 20.0f)
-		{
-			QCPP_RETURNG (g::vr_agx_pool + 19);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 20.0f));
-	QCPP_RETURNG (g::vr_agx_pool + 19);
-	return;
-}
 
 
 // vr_armedgrunt_expose_test.qc:45
@@ -877,7 +383,7 @@ void VR_AGX_Frame ()
 			if (!(i < 20.0f))
 				break;
 			// vr_agx_pool[i] = 0;
-			qc::ArraySet_vr_agx_pool (i, 0.0f);
+			game::ref (G->vr_agx_pool, i) = 0.0f;
 			// }
 			i = i + 1.0f;
 		}
@@ -1029,8 +535,8 @@ void VR_AGX_Frame ()
 			if (!(i < 14.0f))
 				break;
 			// vr_agx_xs0[i] = vr_ag_xshots[i];
-			qc::ArrayGet_vr_ag_xshots (i);
-			qc::ArraySet_vr_agx_xs0 (i, F (OFS_RETURN));
+			F (OFS_RETURN) = game::at (G->vr_ag_xshots, i);
+			game::ref (G->vr_agx_xs0, i) = F (OFS_RETURN);
 			// }
 			i = i + 1.0f;
 		}
@@ -1108,9 +614,8 @@ void VR_AGX_Frame ()
 			if (!(i < 14.0f))
 				break;
 			// float n = vr_ag_xshots[i] - vr_agx_xs0[i];
-			qc::ArrayGet_vr_ag_xshots (i);
-			t0 = F (OFS_RETURN);
-			n = t0 - (qc::ArrayGet_vr_agx_xs0 (i), F (OFS_RETURN));
+			t0 = game::at (G->vr_ag_xshots, i);
+			n = t0 - game::at (G->vr_agx_xs0, i);
 			// if(n > 0)
 			if (n > 0.0f)
 			{
@@ -1152,12 +657,12 @@ void VR_AGX_Frame ()
 		// float pool = vr_agx_case * 4 + vr_agx_mode * 2;
 		pool = (G->vr_agx_case * 4.0f) + (G->vr_agx_mode * 2.0f);
 		// vr_agx_pool[pool] = vr_agx_pool[pool] + shots;
-		t0 = (qc::ArrayGet_vr_agx_pool (pool), F (OFS_RETURN)) + shots;
-		qc::ArraySet_vr_agx_pool (pool, t0);
+		t0 = game::at (G->vr_agx_pool, pool) + shots;
+		game::ref (G->vr_agx_pool, pool) = t0;
 		// vr_agx_pool[pool + 1] = vr_agx_pool[pool + 1] + hits;
 		t0 = pool + 1.0f;
-		t1 = (qc::ArrayGet_vr_agx_pool (pool + 1.0f), F (OFS_RETURN)) + hits;
-		qc::ArraySet_vr_agx_pool (t0, t1);
+		t1 = game::at (G->vr_agx_pool, pool + 1.0f) + hits;
+		game::ref (G->vr_agx_pool, t0) = t1;
 		// if(vr_agx_mode == 0)
 		if (G->vr_agx_mode == 0.0f)
 		{
@@ -1238,15 +743,14 @@ void VR_AGX_Frame ()
 				if (!(i < 4.0f))
 					break;
 				// float oldHit = vr_agx_pool[i * 4 + 1] / max(1, vr_agx_pool[i * 4]);
-				qc::ArrayGet_vr_agx_pool ((i * 4.0f) + 1.0f);
-				t0 = F (OFS_RETURN);
-				qc::ArrayGet_vr_agx_pool (i * 4.0f);
+				t0 = game::at (G->vr_agx_pool, (i * 4.0f) + 1.0f);
+				F (OFS_RETURN) = game::at (G->vr_agx_pool, i * 4.0f);
 				oldHit = t0 / qbi::max_ (1.0f, F (OFS_RETURN));
 				// float newHit = vr_agx_pool[i * 4 + 3] / max(1, vr_agx_pool[i * 4 + 2]);
-				qc::ArrayGet_vr_agx_pool ((i * 4.0f) + 3.0f);
+				F (OFS_RETURN) = game::at (G->vr_agx_pool, (i * 4.0f) + 3.0f);
 				F (OFS_PARM0) = (i * 4.0f) + 2.0f;
 				t0 = F (OFS_RETURN);
-				QCPP_CALL (745727, 1, qct::ArrayGet_vr_agx_pool);
+				F (OFS_RETURN) = game::at (G->vr_agx_pool, F (OFS_PARM0));
 				newHit = t0 / qbi::max_ (1.0f, F (OFS_RETURN));
 				// float pooled = i == 0 ? newHit >= oldHit - 0.1 :
 				if (i == 0.0f)
@@ -1278,10 +782,10 @@ void VR_AGX_Frame ()
 				// vr_agx_pool[i * 4 + 2], 100 * oldHit, vr_agx_pool[i * 4]), pooled);
 				F (OFS_PARM0) = (i * 4.0f) + 2.0f;
 				t1 = F (OFS_RETURN);
-				QCPP_CALL (745756, 1, qct::ArrayGet_vr_agx_pool);
+				F (OFS_RETURN) = game::at (G->vr_agx_pool, F (OFS_PARM0));
 				t2 = 100.0f * oldHit;
 				t3 = F (OFS_RETURN);
-				qc::ArrayGet_vr_agx_pool (i * 4.0f);
+				F (OFS_RETURN) = game::at (G->vr_agx_pool, i * 4.0f);
 				qc::VR_AGT_Check (Str (QI (
 				                      bi::sprintf (qstr::expose_s_all_guns_hits_0f, t1, t0, t3, t2, F (OFS_RETURN)).bits ())),
 				                  pooled);
@@ -1303,28 +807,6 @@ void VR_AGX_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_agx_pool ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_agx_pool (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_agx_xs0 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_agx_xs0 (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_agx_xs0 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_agx_xs0 (F (OFS_PARM0));
-}
-void ArrayGet_vr_agx_pool ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_agx_pool (F (OFS_PARM0));
-}
 void VR_AGX_Wid ()
 {
 	float* const qg = qcvm->globals;

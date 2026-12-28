@@ -124,10 +124,9 @@ void VR_BladeDump (game::Ent p)
 		if (!(i < G->vr_mpt_n))
 			break;
 		// bprint(sprintf("bladedump: %s pt %g f %.2f %v\n", p.weaponmodel, i, vr_mpt_f[i],
-		qc::ArrayGet_vr_mpt_f (i);
 		// VR_BladeDump_Local(p, VR_Melee_At(vr_mpt_f[i]))));
-		t0 = F (OFS_RETURN);
-		QSETV (OFS_RETURN, qc::VR_Melee_At ((qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN))));
+		t0 = game::at (G->vr_mpt_f, i);
+		QSETV (OFS_RETURN, qc::VR_Melee_At (game::at (G->vr_mpt_f, i)));
 		QSETV (OFS_RETURN, qc::VR_BladeDump_Local (p, QV (OFS_RETURN)));
 		bi::bprint (bi::sprintf (qstr::bladedump_s_pt_g_f_2f, E (p)->weaponmodel.bits (), i, t0, QV (OFS_RETURN)));
 		// }

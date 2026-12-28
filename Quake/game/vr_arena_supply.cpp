@@ -51,8 +51,6 @@ constexpr game::StrImm a_ring_of_shadows {72396}; // "a RING OF SHADOWS"
 constexpr game::StrImm an_armour_shard {72391}; // "an armour shard"
 constexpr game::StrImm arena_supply_places_g_g_high {72385}; // "arena: supply places %g (%g high), lowest floor %g%s\n"
 constexpr game::StrImm arena_supply_places_no_floor_under {72384}; // "arena: supply places: no floor under the start %s\n"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm g_armour_shards {72392}; // "%g armour shards"
 constexpr game::StrImm g_boxes_of_shells {72394}; // "%g boxes of shells"
@@ -74,185 +72,6 @@ namespace bi = game::bi;
 
 namespace qc
 {
-
-// vr_arena_supply.qc:38
-void ArrayGet_ar_sc_at (float __indexg)
-{
-	QCPP_ENTERF (25051);
-	// vector ar_sc_at[AR_SCATTER_MAX]; // this clear's supplies so far (ar_sc_n of them, ar_sc_high up high: vr_arena.qc)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 7.0f)
-		{
-			if (__indexg < 4.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::ar_sc_at);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::ar_sc_at + 3);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::ar_sc_at + 6);
-					return;
-				}
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::ar_sc_at + 9);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::ar_sc_at + 12);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::ar_sc_at + 15);
-				return;
-			}
-		}
-		if (__indexg < 10.0f)
-		{
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::ar_sc_at + 18);
-				return;
-			}
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::ar_sc_at + 21);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::ar_sc_at + 24);
-				return;
-			}
-		}
-		if (__indexg < 10.0f)
-		{
-			QCPP_RETURNG (g::ar_sc_at + 27);
-			return;
-		}
-		if (__indexg < 11.0f)
-		{
-			QCPP_RETURNG (g::ar_sc_at + 30);
-			return;
-		}
-		if (__indexg < 12.0f)
-		{
-			QCPP_RETURNG (g::ar_sc_at + 33);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 12.0f));
-	QCPP_RETURNG (g::ar_sc_at + 33);
-	return;
-}
-
-// vr_arena_supply.qc:38
-void ArraySet_ar_sc_at (float indexs___, glm::vec3 value___)
-{
-	QCPP_ENTERF (25052);
-	// vector ar_sc_at[AR_SCATTER_MAX]; // this clear's supplies so far (ar_sc_n of them, ar_sc_high up high: vr_arena.qc)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 12.0f))
-		{
-			if (indexs___ < 7.0f)
-			{
-				if (indexs___ < 4.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->ar_sc_at[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->ar_sc_at[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 3.0f)
-					{
-						G->ar_sc_at[2] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->ar_sc_at[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->ar_sc_at[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->ar_sc_at[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 10.0f)
-			{
-				if (indexs___ < 7.0f)
-				{
-					G->ar_sc_at[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 8.0f)
-				{
-					G->ar_sc_at[7] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 9.0f)
-				{
-					G->ar_sc_at[8] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 10.0f)
-			{
-				G->ar_sc_at[9] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 11.0f)
-			{
-				G->ar_sc_at[10] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 12.0f)
-			{
-				G->ar_sc_at[11] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
 
 
 // vr_arena_supply.qc:42
@@ -492,7 +311,7 @@ float VR_ARENA_ScatterCrowded (glm::vec3 f)
 		frame.loop ();
 		if (!(k < G->ar_sc_n))
 			break;
-		F (OFS_RETURN) = qbi::vlen ((qc::ArrayGet_ar_sc_at ((k * 3.0f) / 3.0f), QV (OFS_RETURN)) - f);
+		F (OFS_RETURN) = qbi::vlen (game::at (G->ar_sc_at, (k * 3.0f) / 3.0f) - f);
 		if (F (OFS_RETURN) < G->ad_SPEED_ROCSTEERDIS)
 		{
 			return G->TRUE_;
@@ -628,7 +447,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 					{
 						if (G->ar_sc_n < 12.0f)
 						{
-							qc::ArraySet_ar_sc_at ((G->ar_sc_n * 3.0f) / 3.0f, f);
+							game::ref (G->ar_sc_at, (G->ar_sc_n * 3.0f) / 3.0f) = f;
 							G->ar_sc_n = G->ar_sc_n + 1.0f;
 						}
 						// if(up) { ar_sc_high = ar_sc_high + 1; }
@@ -837,17 +656,6 @@ void VR_ARENA_SupplyReset ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_ar_sc_at ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_ar_sc_at (F (OFS_PARM0));
-}
-void ArraySet_ar_sc_at ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_ar_sc_at (F (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void VR_ARENA_Opt_Scatter ()
 {
 	float* const qg = qcvm->globals;

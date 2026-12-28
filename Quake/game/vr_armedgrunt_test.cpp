@@ -110,8 +110,6 @@ constexpr game::StrImm blast_g_shots_g_held_0f {72427}; // "blast: %g shots, %g 
 constexpr game::StrImm blow {54630}; // "blow"
 constexpr game::StrImm body {57788}; // "body"
 constexpr game::StrImm both_held {72454}; // "both held"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm clip_g_reserve_g_g_reloads {72411}; // "clip %g, reserve %g, %g reloads, %g disarms:"
 constexpr game::StrImm colon {72407}; // ":"
 constexpr game::StrImm dash {58150}; // "-"
@@ -307,225 +305,6 @@ void VR_AG_BlastCarveTestsEnd ()
 	}
 	Cvar_SetValueQuick (&qvr::vr_geomod_explosions, blastCarveKeptForTests);
 	blastCarveKeptForTests = -1.0f;
-}
-
-// vr_armedgrunt_test.qc:477
-void ArrayGet_vr_agt_kills_by (float __indexg)
-{
-	QCPP_ENTERF (25053);
-	// float vr_agt_kills_by[3];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::vr_agt_kills_by);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::vr_agt_kills_by + 1);
-			return;
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::vr_agt_kills_by + 2);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 3.0f));
-	QCPP_RETURNG (g::vr_agt_kills_by + 2);
-	return;
-}
-
-// vr_armedgrunt_test.qc:477
-void ArraySet_vr_agt_kills_by (float indexs___, float value___)
-{
-	QCPP_ENTERF (25054);
-	// float vr_agt_kills_by[3];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 3.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->vr_agt_kills_by[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->vr_agt_kills_by[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->vr_agt_kills_by[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_armedgrunt_test.qc:592
-void ArraySet_vr_agt_row (float indexs___, int value___)
-{
-	QCPP_ENTERF (25055);
-	// entity vr_agt_row[4];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 4.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->vr_agt_row[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->vr_agt_row[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->vr_agt_row[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->vr_agt_row[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_armedgrunt_test.qc:592
-void ArrayGet_vr_agt_row (float __indexg)
-{
-	QCPP_ENTERF (25056);
-	// entity vr_agt_row[4];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::vr_agt_row);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::vr_agt_row + 1);
-			return;
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::vr_agt_row + 2);
-			return;
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::vr_agt_row + 3);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 4.0f));
-	QCPP_RETURNG (g::vr_agt_row + 3);
-	return;
-}
-
-// vr_armedgrunt_test.qc:1487
-void ArrayGet_w1 (float __indexg)
-{
-	QCPP_ENTERF (25057);
-	constexpr int l_w1 = 77501;
-	// float w1[5];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 3.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (l_w1);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (l_w1 + 1);
-				return;
-			}
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (l_w1 + 2);
-			return;
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (l_w1 + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (l_w1 + 4);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 5.0f));
-	QCPP_RETURNG (l_w1 + 4);
-	return;
-}
-
-// vr_armedgrunt_test.qc:1488
-void ArrayGet_w2 (float __indexg)
-{
-	QCPP_ENTERF (25058);
-	constexpr int l_w2 = 77506;
-	// float w2[5];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 3.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (l_w2);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (l_w2 + 1);
-				return;
-			}
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (l_w2 + 2);
-			return;
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (l_w2 + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (l_w2 + 4);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 5.0f));
-	QCPP_RETURNG (l_w2 + 4);
-	return;
 }
 
 
@@ -1840,8 +1619,8 @@ void VR_AGTest_Blast ()
 		t0 = 3.0f * qbi::floor (G->vr_agt_index / 3.0f);
 		kk = G->vr_agt_index - t0;
 		// vr_agt_kills_by[kk] = vr_agt_kills_by[kk] + 1;
-		t0 = (qc::ArrayGet_vr_agt_kills_by (kk), F (OFS_RETURN)) + 1.0f;
-		qc::ArraySet_vr_agt_kills_by (kk, t0);
+		t0 = game::at (G->vr_agt_kills_by, kk) + 1.0f;
+		game::ref (G->vr_agt_kills_by, kk) = t0;
 	}
 	// VR_AGT_Name(g.vr_ag_lastwid), g.vr_ag_total_shots, g.vr_ag_held,
 	// vr_ag_self_kills > vr_agt_kills0 ? "killed itself" : g.health > 0 ? "alive" : "dead", vlen(g.origin - p.origin)));
@@ -2071,7 +1850,7 @@ void VR_AGT_PoseRow (float t)
 			// setorigin(vr_agt_player, keep);
 			bi::setorigin (G->vr_agt_player, keep);
 			// vr_agt_row[k] = r;
-			qc::ArraySet_vr_agt_row (k, r);
+			game::ref (G->vr_agt_row, k) = r;
 			// }
 			k = k + 1.0f;
 		}
@@ -2086,7 +1865,7 @@ void VR_AGT_PoseRow (float t)
 		if (!(k < 4.0f))
 			break;
 		// entity g = vr_agt_row[k];
-		g_ = (qc::ArrayGet_vr_agt_row (k), I (OFS_RETURN));
+		g_ = game::at (G->vr_agt_row, k);
 		// if(g && g.vr_ag && g.health > 0 && cvar("scratch5") > 0)
 		t0 = QF (g_) && E (g_)->vr_ag;
 		if (QI (t0))
@@ -4644,10 +4423,10 @@ void VR_AGTest_DualRow ()
 		QCPP_BUILTIN (701641, 2, 3); // setorigin
 		// entity r = VR_AGT_SpawnPair(w1[k], w2[k], 300);
 		I (g::parm0) = I (l_k);
-		QCPP_CALL (701643, 1, qct::ArrayGet_w1);
+		I (OFS_RETURN) = I (l_w1 + game::arrayIndex (F (OFS_PARM0), 5));
 		I (g::parm0) = I (l_k);
 		I (l_locked_9780) = I (g::return_);
-		QCPP_CALL (701646, 1, qct::ArrayGet_w2);
+		I (OFS_RETURN) = I (l_w2 + game::arrayIndex (F (OFS_PARM0), 5));
 		I (g::parm0) = I (l_locked_9780);
 		I (g::parm1) = I (l_return);
 		F (g::parm2) = 300.0f;
@@ -5703,38 +5482,6 @@ void VR_AGTest_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_vr_agt_kills_by ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_agt_kills_by (F (OFS_PARM0));
-}
-void ArraySet_vr_agt_kills_by ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_agt_kills_by (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_agt_row ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_agt_row (F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_agt_row ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_agt_row (F (OFS_PARM0));
-}
-void ArrayGet_w1 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_w1 (F (OFS_PARM0));
-}
-void ArrayGet_w2 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_w2 (F (OFS_PARM0));
-}
 void VR_AGT_Kind ()
 {
 	float* const qg = qcvm->globals;

@@ -92,8 +92,6 @@ constexpr game::StrImm ammo_qty_l_e_location_nl {67000}; // "Ammo        Qty L E
 constexpr game::StrImm ammo_seed {66968}; // ") Ammo Seed  ("
 constexpr game::StrImm armor_seed {66970}; // ") Armor Seed ("
 constexpr game::StrImm bf_nl {53897}; // "bf\n"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm box_size {67070}; // "box size ("
 constexpr game::StrImm chaos {67080}; // ".......... Chaos ("
 constexpr game::StrImm chaos_mode {67076}; // ".......... Chaos Mode ("
@@ -263,330 +261,6 @@ using game::Str;
 
 namespace qc
 {
-
-// ad/ad_chaosmode.qc:13
-void ArraySet_ad_randomseed (float indexs___, float value___)
-{
-	QCPP_ENTERF (24958);
-	// float  ad_randomseed[6]; // Random seed for monster, items etc
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 6.0f))
-		{
-			if (indexs___ < 4.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->ad_randomseed[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->ad_randomseed[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->ad_randomseed[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->ad_randomseed[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->ad_randomseed[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->ad_randomseed[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// ad/ad_chaosmode.qc:13
-void ArrayGet_ad_randomseed (float __indexg)
-{
-	QCPP_ENTERF (24959);
-	// float  ad_randomseed[6]; // Random seed for monster, items etc
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 4.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::ad_randomseed);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::ad_randomseed + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::ad_randomseed + 2);
-				return;
-			}
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::ad_randomseed + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::ad_randomseed + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::ad_randomseed + 5);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
-	QCPP_RETURNG (g::ad_randomseed + 5);
-	return;
-}
-
-// ad/ad_chaosmode.qc:15
-void ArrayGet_ad_randomprev (float __indexg)
-{
-	QCPP_ENTERF (24960);
-	// float  ad_randomprev[16]; // Previous random selection
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 9.0f)
-		{
-			if (__indexg < 5.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::ad_randomprev);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::ad_randomprev + 1);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::ad_randomprev + 2);
-					return;
-				}
-				if (__indexg < 4.0f)
-				{
-					QCPP_RETURNG (g::ad_randomprev + 3);
-					return;
-				}
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::ad_randomprev + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::ad_randomprev + 5);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::ad_randomprev + 6);
-				return;
-			}
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::ad_randomprev + 7);
-				return;
-			}
-		}
-		if (__indexg < 13.0f)
-		{
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::ad_randomprev + 8);
-				return;
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::ad_randomprev + 9);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::ad_randomprev + 10);
-				return;
-			}
-			if (__indexg < 12.0f)
-			{
-				QCPP_RETURNG (g::ad_randomprev + 11);
-				return;
-			}
-		}
-		if (__indexg < 13.0f)
-		{
-			QCPP_RETURNG (g::ad_randomprev + 12);
-			return;
-		}
-		if (__indexg < 14.0f)
-		{
-			QCPP_RETURNG (g::ad_randomprev + 13);
-			return;
-		}
-		if (__indexg < 15.0f)
-		{
-			QCPP_RETURNG (g::ad_randomprev + 14);
-			return;
-		}
-		if (__indexg < 16.0f)
-		{
-			QCPP_RETURNG (g::ad_randomprev + 15);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 16.0f));
-	QCPP_RETURNG (g::ad_randomprev + 15);
-	return;
-}
-
-// ad/ad_chaosmode.qc:15
-void ArraySet_ad_randomprev (float indexs___, float value___)
-{
-	QCPP_ENTERF (24961);
-	// float  ad_randomprev[16]; // Previous random selection
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 16.0f))
-		{
-			if (indexs___ < 9.0f)
-			{
-				if (indexs___ < 5.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->ad_randomprev[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->ad_randomprev[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 3.0f)
-					{
-						G->ad_randomprev[2] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 4.0f)
-					{
-						G->ad_randomprev[3] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->ad_randomprev[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->ad_randomprev[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 7.0f)
-				{
-					G->ad_randomprev[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 8.0f)
-				{
-					G->ad_randomprev[7] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 13.0f)
-			{
-				if (indexs___ < 9.0f)
-				{
-					G->ad_randomprev[8] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 10.0f)
-				{
-					G->ad_randomprev[9] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 11.0f)
-				{
-					G->ad_randomprev[10] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 12.0f)
-				{
-					G->ad_randomprev[11] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 13.0f)
-			{
-				G->ad_randomprev[12] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 14.0f)
-			{
-				G->ad_randomprev[13] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 15.0f)
-			{
-				G->ad_randomprev[14] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 16.0f)
-			{
-				G->ad_randomprev[15] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
 
 
 // ad/ad_chaosmode.qc:222
@@ -1468,16 +1142,16 @@ void ad_setup_randomseed ()
 			if (G->ad_randomorg > 4194303.5f)
 			{
 				// ad_randomseed[ad_i] = ad_randomorg - ad_rndoffset;
-				qc::ArraySet_ad_randomseed (ad_i, G->ad_randomorg - ad_rndoffset);
+				game::ref (G->ad_randomseed, ad_i) = G->ad_randomorg - ad_rndoffset;
 				// else ad_randomseed[ad_i] = ad_randomorg + ad_rndoffset;
 			}
 			else
 			{
-				qc::ArraySet_ad_randomseed (ad_i, G->ad_randomorg + ad_rndoffset);
+				game::ref (G->ad_randomseed, ad_i) = G->ad_randomorg + ad_rndoffset;
 				// ad_randomseed[ad_i] = ad_rnd_checkseedrange(ad_randomseed[ad_i]);
 			}
-			F (OFS_RETURN) = qc::ad_rnd_checkseedrange ((qc::ArrayGet_ad_randomseed (ad_i), F (OFS_RETURN)));
-			qc::ArraySet_ad_randomseed (ad_i, F (OFS_RETURN));
+			F (OFS_RETURN) = qc::ad_rnd_checkseedrange (game::at (G->ad_randomseed, ad_i));
+			game::ref (G->ad_randomseed, ad_i) = F (OFS_RETURN);
 			// }
 			ad_i = ad_i + 1.0f;
 		}
@@ -1503,13 +1177,13 @@ float ad_fetch_randomnumber (float ad_seedno)
 	const FnFrame frame (fnum::ad_fetch_randomnumber);
 	float ad_ret_val;
 	// ad_ret_val = ad_srandom(ad_randomseed[ad_seedno]);
-	ad_ret_val = qc::ad_srandom ((qc::ArrayGet_ad_randomseed (ad_seedno), F (OFS_RETURN)));
+	ad_ret_val = qc::ad_srandom (game::at (G->ad_randomseed, ad_seedno));
 	// ad_randomseed[ad_seedno] = ad_randomseed[ad_seedno] + ad_RND_OFFSET;
-	qc::ArrayGet_ad_randomseed (ad_seedno);
-	qc::ArraySet_ad_randomseed (ad_seedno, F (OFS_RETURN) + G->ad_RND_OFFSET);
+	F (OFS_RETURN) = game::at (G->ad_randomseed, ad_seedno);
+	game::ref (G->ad_randomseed, ad_seedno) = F (OFS_RETURN) + G->ad_RND_OFFSET;
 	// ad_randomseed[ad_seedno] = ad_rnd_checkseedrange(ad_randomseed[ad_seedno]);
-	F (OFS_RETURN) = qc::ad_rnd_checkseedrange ((qc::ArrayGet_ad_randomseed (ad_seedno), F (OFS_RETURN)));
-	qc::ArraySet_ad_randomseed (ad_seedno, F (OFS_RETURN));
+	F (OFS_RETURN) = qc::ad_rnd_checkseedrange (game::at (G->ad_randomseed, ad_seedno));
+	game::ref (G->ad_randomseed, ad_seedno) = F (OFS_RETURN);
 	// return ad_ret_val;
 	return ad_ret_val;
 }
@@ -3887,7 +3561,7 @@ void ad_rnd_displaydebug (Ent self)
 	// dprint(" \bIn\b ");
 	bi::dprint (qstr::space_dot_dot_space);
 	// ad_lftos(self,ad_randomprev[self.ad_randomindex], 2,0,ad_BUFFER_DPRINT);
-	qc::ArrayGet_ad_randomprev (self->ad_randomindex);
+	F (OFS_RETURN) = game::at (G->ad_randomprev, self->ad_randomindex);
 	qc::ad_lftos (self, F (OFS_RETURN), 2.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// dprint(" \bPo\b "); dprint(ftos(self.ad_poisonous));
 	bi::dprint (qstr::space_dot_dot_space_2);
@@ -4000,15 +3674,15 @@ void ad_rnd_prevnumber (Ent self, glm::vec3 ad_rndvec, float ad_prevind)
 	// ad_rndgroup = ad_rnd_fetchrange(ad_rndvec, self.ad_randomized);
 	ad_rndgroup = qc::ad_rnd_fetchrange (ad_rndvec, self->ad_randomized);
 	// if (ad_randomprev[ad_prevind] > ad_RND_DUPOFFSET)
-	qc::ArrayGet_ad_randomprev (ad_prevind);
+	F (OFS_RETURN) = game::at (G->ad_randomprev, ad_prevind);
 	if (F (OFS_RETURN) > G->VR_GREN_BOUNCE_)
 	{
 		// ad_randomprev[ad_prevind] = ad_randomprev[ad_prevind] - ad_RND_DUPOFFSET;
-		qc::ArrayGet_ad_randomprev (ad_prevind);
-		qc::ArraySet_ad_randomprev (ad_prevind, F (OFS_RETURN) - G->VR_GREN_BOUNCE_);
+		F (OFS_RETURN) = game::at (G->ad_randomprev, ad_prevind);
+		game::ref (G->ad_randomprev, ad_prevind) = F (OFS_RETURN) - G->VR_GREN_BOUNCE_;
 	}
 	// if (ad_randomprev[ad_prevind] == ad_rndgroup) {
-	t0 = (qc::ArrayGet_ad_randomprev (ad_prevind), F (OFS_RETURN)) == ad_rndgroup;
+	t0 = game::at (G->ad_randomprev, ad_prevind) == ad_rndgroup;
 	if (QI (t0))
 	{
 		// self.ad_randomized = self.ad_randomized + ad_RND_MIDDLE;
@@ -4020,7 +3694,7 @@ void ad_rnd_prevnumber (Ent self, glm::vec3 ad_rndvec, float ad_prevind)
 		ad_rndgroup = G->VR_GREN_BOUNCE_ + F (OFS_RETURN);
 	}
 	// ad_randomprev[ad_prevind] = ad_rndgroup;
-	qc::ArraySet_ad_randomprev (ad_prevind, ad_rndgroup);
+	game::ref (G->ad_randomprev, ad_prevind) = ad_rndgroup;
 	// };
 }
 
@@ -4453,28 +4127,6 @@ void ad_rnd_ResetRandomSeed (Ent self, float ad_entrypoint)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_ad_randomseed ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_ad_randomseed (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_ad_randomseed ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_ad_randomseed (F (OFS_PARM0));
-}
-void ArrayGet_ad_randomprev ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_ad_randomprev (F (OFS_PARM0));
-}
-void ArraySet_ad_randomprev ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_ad_randomprev (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void ad_rnd_cachesounds ()
 {
 	float* const qg = qcvm->globals;

@@ -861,7 +861,7 @@ void VR_Limb_WearTest (float xTest)
 		if (torso || (j == b))
 		{
 			// dmgBefore = dmgBefore + m.vr_limb_corpse_dmg[j];
-			t2 = QCPP_LOADF (m, (qc::ArrayGet_vr_limb_corpse_dmg (j), I (OFS_RETURN)));
+			t2 = QCPP_LOADF (m, game::at (G->vr_limb_corpse_dmg, j));
 			dmgBefore = dmgBefore + t2;
 		}
 		// }
@@ -910,7 +910,7 @@ void VR_Limb_WearTest (float xTest)
 			if (!(i < 24.0f))
 				break;
 			// worn = worn + m.vr_limb_corpse_dmg[i]; // (none worn into a piece: the torso's blasts are the whole body's)
-			t2 = QCPP_LOADF (m, (qc::ArrayGet_vr_limb_corpse_dmg (i), I (OFS_RETURN)));
+			t2 = QCPP_LOADF (m, game::at (G->vr_limb_corpse_dmg, i));
 			worn = worn + t2;
 			// }
 			i = i + 1.0f;
@@ -940,7 +940,7 @@ void VR_Limb_WearTest (float xTest)
 	}
 	else
 	{
-		worn = QCPP_LOADF (m, (qc::ArrayGet_vr_limb_corpse_dmg (b), I (OFS_RETURN)));
+		worn = QCPP_LOADF (m, game::at (G->vr_limb_corpse_dmg, b));
 		// float came = head ? (m.vr_headless && !headless && (off == 0)) : (off == 1); // (a head's pop is no limb's)
 		if (head != 0.0f)
 		{

@@ -55,8 +55,6 @@ constexpr game::StrImm aglod_s_grunts_1f_think_grunt {73641}; // "aglod %s grunt
 constexpr game::StrImm aglod_wake_g_game_3f {73661}; // "aglod wake %g game %.3f"
 constexpr game::StrImm aglod_wake_g_trace_3f {73660}; // "aglod wake %g trace %.3f"
 constexpr game::StrImm alert {73635}; // "alert"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm brought_into_his_view_timed_out {73665}; // "brought into his view (timed out)"
 constexpr game::StrImm dead {54776}; // "dead"
 constexpr game::StrImm empty {53425}; // ""
@@ -92,186 +90,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_armedgrunt_lod_test.qc:20
-void ArrayGet_aglod_cost (float __indexg)
-{
-	QCPP_ENTERF (25120);
-	// float aglod_cost[5];  // the window's thinks by state
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 3.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::aglod_cost);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::aglod_cost + 1);
-				return;
-			}
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::aglod_cost + 2);
-			return;
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::aglod_cost + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::aglod_cost + 4);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 5.0f));
-	QCPP_RETURNG (g::aglod_cost + 4);
-	return;
-}
-
-// vr_armedgrunt_lod_test.qc:20
-void ArraySet_aglod_cost (float indexs___, float value___)
-{
-	QCPP_ENTERF (25121);
-	// float aglod_cost[5];  // the window's thinks by state
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 5.0f))
-		{
-			if (indexs___ < 3.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->aglod_cost[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->aglod_cost[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->aglod_cost[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->aglod_cost[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->aglod_cost[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_armedgrunt_lod_test.qc:21
-void ArrayGet_aglod_count (float __indexg)
-{
-	QCPP_ENTERF (25122);
-	// float aglod_count[5]; // its grunt-frames by state
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 3.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::aglod_count);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::aglod_count + 1);
-				return;
-			}
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::aglod_count + 2);
-			return;
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::aglod_count + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::aglod_count + 4);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 5.0f));
-	QCPP_RETURNG (g::aglod_count + 4);
-	return;
-}
-
-// vr_armedgrunt_lod_test.qc:21
-void ArraySet_aglod_count (float indexs___, float value___)
-{
-	QCPP_ENTERF (25123);
-	// float aglod_count[5]; // its grunt-frames by state
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 5.0f))
-		{
-			if (indexs___ < 3.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->aglod_count[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->aglod_count[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->aglod_count[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->aglod_count[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->aglod_count[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
 
 
 // vr_armedgrunt_lod_test.qc:25
@@ -403,14 +221,14 @@ void VR_AGLOD_Tally ()
 			// float s = VR_AGLOD_State(g);
 			s = qc::VR_AGLOD_State (Ent (g_));
 			// aglod_cost[s] = aglod_cost[s] + c;
-			t0 = (qc::ArrayGet_aglod_cost (s), F (OFS_RETURN)) + c;
-			qc::ArraySet_aglod_cost (s, t0);
+			t0 = game::at (G->aglod_cost, s) + c;
+			game::ref (G->aglod_cost, s) = t0;
 			// if(g == e)
 			if (g_ == e)
 			{
 				// aglod_count[s] = aglod_count[s] + 1;
-				t0 = (qc::ArrayGet_aglod_count (s), F (OFS_RETURN)) + 1.0f;
-				qc::ArraySet_aglod_count (s, t0);
+				t0 = game::at (G->aglod_count, s) + 1.0f;
+				game::ref (G->aglod_count, s) = t0;
 			}
 			// else
 			// aglod_other = aglod_other + c;
@@ -491,9 +309,9 @@ void VR_AGLOD_Frame (float t)
 			if (!(s < 5.0f))
 				break;
 			// aglod_cost[s] = 0;
-			qc::ArraySet_aglod_cost (s, 0.0f);
+			game::ref (G->aglod_cost, s) = 0.0f;
 			// aglod_count[s] = 0;
-			qc::ArraySet_aglod_count (s, 0.0f);
+			game::ref (G->aglod_count, s) = 0.0f;
 			// }
 			s = s + 1.0f;
 		}
@@ -511,9 +329,9 @@ void VR_AGLOD_Frame (float t)
 			if (!(s < 5.0f))
 				break;
 			// aglod_cost[s] = 0;
-			qc::ArraySet_aglod_cost (s, 0.0f);
+			game::ref (G->aglod_cost, s) = 0.0f;
 			// aglod_count[s] = 0;
-			qc::ArraySet_aglod_count (s, 0.0f);
+			game::ref (G->aglod_count, s) = 0.0f;
 			// }
 			s = s + 1.0f;
 		}
@@ -546,25 +364,23 @@ void VR_AGLOD_Frame (float t)
 		if (!(s < 5.0f))
 			break;
 		// all = all + aglod_cost[s];
-		all = all + (qc::ArrayGet_aglod_cost (s), F (OFS_RETURN));
+		all = all + game::at (G->aglod_cost, s);
 		// VR_AGT_Print(sprintf("aglod %s grunts %.1f think/grunt/frame %.2f think/frame %.1f", VR_AGLOD_Name(s),
 		I (OFS_RETURN) = qc::VR_AGLOD_Name (s).id ();
 		// aglod_count[s] / aglod_frames, aglod_count[s] ? aglod_cost[s] / aglod_count[s] : 0, aglod_cost[s] / aglod_frames));
 		t0 = F (OFS_RETURN);
-		qc::ArrayGet_aglod_count (s);
-		t1 = F (OFS_RETURN) / G->aglod_frames;
-		t2 = (qc::ArrayGet_aglod_count (s), F (OFS_RETURN)) != 0.0f;
+		t1 = game::at (G->aglod_count, s) / G->aglod_frames;
+		t2 = game::at (G->aglod_count, s) != 0.0f;
 		if (QI (t2))
 		{
-			qc::ArrayGet_aglod_cost (s);
-			t2 = F (OFS_RETURN);
-			ternary = t2 / (qc::ArrayGet_aglod_count (s), F (OFS_RETURN));
+			t2 = game::at (G->aglod_cost, s);
+			ternary = t2 / game::at (G->aglod_count, s);
 		}
 		else
 		{
 			ternary = 0.0f;
 		}
-		qc::ArrayGet_aglod_cost (s);
+		F (OFS_RETURN) = game::at (G->aglod_cost, s);
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (qstr::aglod_s_grunts_1f_think_grunt, t0, t1, ternary, F (OFS_RETURN) / G->aglod_frames).bits ())));
 		// }
@@ -1372,28 +1188,6 @@ void VR_AGLOD_CensusFrame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_aglod_cost ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_aglod_cost (F (OFS_PARM0));
-}
-void ArraySet_aglod_cost ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_aglod_cost (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_aglod_count ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_aglod_count (F (OFS_PARM0));
-}
-void ArraySet_aglod_count ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_aglod_count (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void VR_AGLOD_Name ()
 {
 	float* const qg = qcvm->globals;

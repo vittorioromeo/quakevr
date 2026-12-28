@@ -104,8 +104,6 @@ game::Str VR_AGPT_PullCase (float);
 void VR_AGPT_Pull ();
 void VR_AGPT_FallKeep ();
 void VR_AGPT_Frame (float);
-void ArrayGet_vr_ag_fall_ring_t (float);
-void ArrayGet_vr_ag_fall_ring (float);
 } // namespace qc
 namespace qct
 {
@@ -205,6 +203,4 @@ void VR_AGPT_PullCase ();
 void VR_AGPT_Pull ();
 void VR_AGPT_FallKeep ();
 void VR_AGPT_Frame ();
-void ArrayGet_vr_ag_fall_ring_t ();
-void ArrayGet_vr_ag_fall_ring ();
 } // namespace qct

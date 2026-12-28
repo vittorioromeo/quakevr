@@ -44,7 +44,9 @@ struct qgv_buttons
 	int _678[4];
 	game::Ent activator; // 682
 	game::Ent damage_attacker; // 683
-	int _684[729];
+	int _684[264];
+	int holsterhover[6]; // 948
+	int _954[459];
 	game::Ent vr_grab_made; // 1413
 	int _1414[63];
 	float cvarh_vr_ad_status; // 1477

@@ -44,8 +44,6 @@ constexpr game::StrImm a_grunt_struck_by_a_flung {73598}; // "a grunt struck by 
 constexpr game::StrImm a_hard_shove_into_it {73595}; // "a hard shove into it"
 constexpr game::StrImm a_light_drop {73593}; // "a light drop"
 constexpr game::StrImm an_ogre_struck_by_a_flung {73597}; // "an ogre struck by a flung corpse"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm down {54440}; // "down"
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm n0 {53525}; // "0"
@@ -82,309 +80,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_ragknock_test.qc:23
-void ArraySet_rk_downs (float indexs___, float value___)
-{
-	QCPP_ENTERF (25114);
-	// float rk_downs[6];     // each case's trials that floored the target
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 6.0f))
-		{
-			if (indexs___ < 4.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->rk_downs[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->rk_downs[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->rk_downs[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->rk_downs[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->rk_downs[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->rk_downs[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_ragknock_test.qc:24
-void ArraySet_rk_bodydowns (float indexs___, float value___)
-{
-	QCPP_ENTERF (25115);
-	// float rk_bodydowns[6]; // ... the shoved body's (case 2)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 6.0f))
-		{
-			if (indexs___ < 4.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->rk_bodydowns[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->rk_bodydowns[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->rk_bodydowns[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->rk_bodydowns[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->rk_bodydowns[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->rk_bodydowns[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_ragknock_test.qc:25
-void ArraySet_rk_staggers (float indexs___, float value___)
-{
-	QCPP_ENTERF (25116);
-	// float rk_staggers[6];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 6.0f))
-		{
-			if (indexs___ < 4.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->rk_staggers[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->rk_staggers[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->rk_staggers[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->rk_staggers[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->rk_staggers[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->rk_staggers[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_ragknock_test.qc:23
-void ArrayGet_rk_downs (float __indexg)
-{
-	QCPP_ENTERF (25117);
-	// float rk_downs[6];     // each case's trials that floored the target
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 4.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::rk_downs);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::rk_downs + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::rk_downs + 2);
-				return;
-			}
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::rk_downs + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::rk_downs + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::rk_downs + 5);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
-	QCPP_RETURNG (g::rk_downs + 5);
-	return;
-}
-
-// vr_ragknock_test.qc:24
-void ArrayGet_rk_bodydowns (float __indexg)
-{
-	QCPP_ENTERF (25118);
-	// float rk_bodydowns[6]; // ... the shoved body's (case 2)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 4.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::rk_bodydowns);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::rk_bodydowns + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::rk_bodydowns + 2);
-				return;
-			}
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::rk_bodydowns + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::rk_bodydowns + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::rk_bodydowns + 5);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
-	QCPP_RETURNG (g::rk_bodydowns + 5);
-	return;
-}
-
-// vr_ragknock_test.qc:25
-void ArrayGet_rk_staggers (float __indexg)
-{
-	QCPP_ENTERF (25119);
-	// float rk_staggers[6];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 4.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::rk_staggers);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::rk_staggers + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::rk_staggers + 2);
-				return;
-			}
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::rk_staggers + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::rk_staggers + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::rk_staggers + 5);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
-	QCPP_RETURNG (g::rk_staggers + 5);
-	return;
-}
 
 
 // vr_ragknock_test.qc:31
@@ -485,11 +180,11 @@ void VR_RK_Frame ()
 				if (!(j < G->QVR_HS_RIGHT_HIP_HOLSTER_))
 					break;
 				// rk_downs[j] = 0;
-				qc::ArraySet_rk_downs (j, 0.0f);
+				game::ref (G->rk_downs, j) = 0.0f;
 				// rk_bodydowns[j] = 0;
-				qc::ArraySet_rk_bodydowns (j, 0.0f);
+				game::ref (G->rk_bodydowns, j) = 0.0f;
 				// rk_staggers[j] = 0;
-				qc::ArraySet_rk_staggers (j, 0.0f);
+				game::ref (G->rk_staggers, j) = 0.0f;
 				// j = j + 1;
 				j = j + 1.0f;
 			}
@@ -867,14 +562,14 @@ void VR_RK_Frame ()
 		G->rk_timeouts = G->rk_timeouts + 1.0f;
 	}
 	// rk_downs[rk_case] = rk_downs[rk_case] + rk_down;
-	qc::ArrayGet_rk_downs (G->rk_case);
-	qc::ArraySet_rk_downs (G->rk_case, F (OFS_RETURN) + G->rk_down);
+	F (OFS_RETURN) = game::at (G->rk_downs, G->rk_case);
+	game::ref (G->rk_downs, G->rk_case) = F (OFS_RETURN) + G->rk_down;
 	// rk_bodydowns[rk_case] = rk_bodydowns[rk_case] + bodyDown;
-	t0 = (qc::ArrayGet_rk_bodydowns (G->rk_case), F (OFS_RETURN)) + bodyDown;
-	qc::ArraySet_rk_bodydowns (G->rk_case, t0);
+	t0 = game::at (G->rk_bodydowns, G->rk_case) + bodyDown;
+	game::ref (G->rk_bodydowns, G->rk_case) = t0;
 	// rk_staggers[rk_case] = rk_staggers[rk_case] + (!rk_down && rk_bumped == 1);
-	qc::ArrayGet_rk_staggers (G->rk_case);
-	qc::ArraySet_rk_staggers (G->rk_case, F (OFS_RETURN) + ((!G->rk_down) && (G->rk_bumped == 1.0f)));
+	F (OFS_RETURN) = game::at (G->rk_staggers, G->rk_case);
+	game::ref (G->rk_staggers, G->rk_case) = F (OFS_RETURN) + ((!G->rk_down) && (G->rk_bumped == 1.0f));
 	// VR_AGT_Print(sprintf("ragknock: %s, trial %g: the target %s%s, %.2f s%s", VR_RK_Name(rk_case), rk_trial + 1,
 	I (OFS_RETURN) = qc::VR_RK_Name (G->rk_case).id ();
 	t0 = G->rk_trial + 1.0f;
@@ -943,39 +638,6 @@ void VR_RK_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_rk_downs ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_rk_downs (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_rk_bodydowns ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_rk_bodydowns (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_rk_staggers ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_rk_staggers (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_rk_downs ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_rk_downs (F (OFS_PARM0));
-}
-void ArrayGet_rk_bodydowns ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_rk_bodydowns (F (OFS_PARM0));
-}
-void ArrayGet_rk_staggers ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_rk_staggers (F (OFS_PARM0));
-}
 void VR_RK_Name ()
 {
 	float* const qg = qcvm->globals;

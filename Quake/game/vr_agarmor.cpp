@@ -99,8 +99,6 @@ constexpr game::StrImm agarmor_s_kind_g_wears_type {57877}; // "agarmor: %s (kin
 constexpr game::StrImm agarmor_s_wears_type_g_pieces {57978}; // "agarmor: %s wears type %g, pieces %g\n"
 constexpr game::StrImm agarmor_the_helmet_stops_the_head {57993}; // "agarmor: the helmet stops the head pop\n"
 constexpr game::StrImm agarmor_toolgun_s_kind_g_wears {57890}; // "agarmor: toolgun: %s (kind %g) wears type %g, pieces %g\n"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm items_armor1_wav {53900}; // "items/armor1.wav"
 constexpr game::StrImm monster_demon1 {53520}; // "monster_demon1"
@@ -209,854 +207,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_agarmor.qc:728
-void ArraySet_vr_ar_cut_at (float indexs___, glm::vec3 value___)
-{
-	QCPP_ENTERF (24880);
-	// vector vr_ar_cut_at[15];  // (VR_AR_SLOTS)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 15.0f))
-		{
-			if (indexs___ < 8.0f)
-			{
-				if (indexs___ < 4.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->vr_ar_cut_at[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->vr_ar_cut_at[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 3.0f)
-					{
-						G->vr_ar_cut_at[2] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_ar_cut_at[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->vr_ar_cut_at[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_ar_cut_at[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 7.0f)
-				{
-					G->vr_ar_cut_at[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 12.0f)
-			{
-				if (indexs___ < 8.0f)
-				{
-					G->vr_ar_cut_at[7] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 9.0f)
-				{
-					G->vr_ar_cut_at[8] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 10.0f)
-				{
-					G->vr_ar_cut_at[9] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 11.0f)
-				{
-					G->vr_ar_cut_at[10] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 12.0f)
-			{
-				G->vr_ar_cut_at[11] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 13.0f)
-			{
-				G->vr_ar_cut_at[12] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 14.0f)
-			{
-				G->vr_ar_cut_at[13] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 15.0f)
-			{
-				G->vr_ar_cut_at[14] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_agarmor.qc:729
-void ArraySet_vr_ar_cut_ang (float indexs___, glm::vec3 value___)
-{
-	QCPP_ENTERF (24881);
-	// vector vr_ar_cut_ang[15];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 15.0f))
-		{
-			if (indexs___ < 8.0f)
-			{
-				if (indexs___ < 4.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->vr_ar_cut_ang[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->vr_ar_cut_ang[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 3.0f)
-					{
-						G->vr_ar_cut_ang[2] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_ar_cut_ang[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->vr_ar_cut_ang[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_ar_cut_ang[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 7.0f)
-				{
-					G->vr_ar_cut_ang[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 12.0f)
-			{
-				if (indexs___ < 8.0f)
-				{
-					G->vr_ar_cut_ang[7] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 9.0f)
-				{
-					G->vr_ar_cut_ang[8] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 10.0f)
-				{
-					G->vr_ar_cut_ang[9] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 11.0f)
-				{
-					G->vr_ar_cut_ang[10] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 12.0f)
-			{
-				G->vr_ar_cut_ang[11] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 13.0f)
-			{
-				G->vr_ar_cut_ang[12] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 14.0f)
-			{
-				G->vr_ar_cut_ang[13] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 15.0f)
-			{
-				G->vr_ar_cut_ang[14] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_agarmor.qc:728
-void ArrayGet_vr_ar_cut_at (float __indexg)
-{
-	QCPP_ENTERF (24882);
-	// vector vr_ar_cut_at[15];  // (VR_AR_SLOTS)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 8.0f)
-		{
-			if (__indexg < 4.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_ar_cut_at);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_ar_cut_at + 3);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::vr_ar_cut_at + 6);
-					return;
-				}
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_at + 9);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_at + 12);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_at + 15);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_at + 18);
-				return;
-			}
-		}
-		if (__indexg < 12.0f)
-		{
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_at + 21);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_at + 24);
-				return;
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_at + 27);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_at + 30);
-				return;
-			}
-		}
-		if (__indexg < 12.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_cut_at + 33);
-			return;
-		}
-		if (__indexg < 13.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_cut_at + 36);
-			return;
-		}
-		if (__indexg < 14.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_cut_at + 39);
-			return;
-		}
-		if (__indexg < 15.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_cut_at + 42);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 15.0f));
-	QCPP_RETURNG (g::vr_ar_cut_at + 42);
-	return;
-}
-
-// vr_agarmor.qc:729
-void ArrayGet_vr_ar_cut_ang (float __indexg)
-{
-	QCPP_ENTERF (24883);
-	// vector vr_ar_cut_ang[15];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 8.0f)
-		{
-			if (__indexg < 4.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_ar_cut_ang);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_ar_cut_ang + 3);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::vr_ar_cut_ang + 6);
-					return;
-				}
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_ang + 9);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_ang + 12);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_ang + 15);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_ang + 18);
-				return;
-			}
-		}
-		if (__indexg < 12.0f)
-		{
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_ang + 21);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_ang + 24);
-				return;
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_ang + 27);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_cut_ang + 30);
-				return;
-			}
-		}
-		if (__indexg < 12.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_cut_ang + 33);
-			return;
-		}
-		if (__indexg < 13.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_cut_ang + 36);
-			return;
-		}
-		if (__indexg < 14.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_cut_ang + 39);
-			return;
-		}
-		if (__indexg < 15.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_cut_ang + 42);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 15.0f));
-	QCPP_RETURNG (g::vr_ar_cut_ang + 42);
-	return;
-}
-
-// vr_agarmor.qc:945
-void ArraySet_vr_ar_pel (float indexs___, float value___)
-{
-	QCPP_ENTERF (24884);
-	// float vr_ar_pel[15]; // (VR_AR_SLOTS)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 15.0f))
-		{
-			if (indexs___ < 8.0f)
-			{
-				if (indexs___ < 4.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->vr_ar_pel[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->vr_ar_pel[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 3.0f)
-					{
-						G->vr_ar_pel[2] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_ar_pel[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->vr_ar_pel[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_ar_pel[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 7.0f)
-				{
-					G->vr_ar_pel[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 12.0f)
-			{
-				if (indexs___ < 8.0f)
-				{
-					G->vr_ar_pel[7] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 9.0f)
-				{
-					G->vr_ar_pel[8] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 10.0f)
-				{
-					G->vr_ar_pel[9] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 11.0f)
-				{
-					G->vr_ar_pel[10] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 12.0f)
-			{
-				G->vr_ar_pel[11] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 13.0f)
-			{
-				G->vr_ar_pel[12] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 14.0f)
-			{
-				G->vr_ar_pel[13] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 15.0f)
-			{
-				G->vr_ar_pel[14] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_agarmor.qc:945
-void ArrayGet_vr_ar_pel (float __indexg)
-{
-	QCPP_ENTERF (24885);
-	// float vr_ar_pel[15]; // (VR_AR_SLOTS)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 8.0f)
-		{
-			if (__indexg < 4.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_ar_pel);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_ar_pel + 1);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::vr_ar_pel + 2);
-					return;
-				}
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_pel + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_pel + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_pel + 5);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_pel + 6);
-				return;
-			}
-		}
-		if (__indexg < 12.0f)
-		{
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_pel + 7);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_pel + 8);
-				return;
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_pel + 9);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_pel + 10);
-				return;
-			}
-		}
-		if (__indexg < 12.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_pel + 11);
-			return;
-		}
-		if (__indexg < 13.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_pel + 12);
-			return;
-		}
-		if (__indexg < 14.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_pel + 13);
-			return;
-		}
-		if (__indexg < 15.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_pel + 14);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 15.0f));
-	QCPP_RETURNG (g::vr_ar_pel + 14);
-	return;
-}
-
-// vr_agarmor.qc:976
-void ArraySet_vr_ar_share (float indexs___, float value___)
-{
-	QCPP_ENTERF (24886);
-	// float vr_ar_share[15];  // this hit's share per piece (VR_AR_SLOTS)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 15.0f))
-		{
-			if (indexs___ < 8.0f)
-			{
-				if (indexs___ < 4.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->vr_ar_share[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->vr_ar_share[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 3.0f)
-					{
-						G->vr_ar_share[2] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_ar_share[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->vr_ar_share[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_ar_share[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 7.0f)
-				{
-					G->vr_ar_share[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 12.0f)
-			{
-				if (indexs___ < 8.0f)
-				{
-					G->vr_ar_share[7] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 9.0f)
-				{
-					G->vr_ar_share[8] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 10.0f)
-				{
-					G->vr_ar_share[9] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 11.0f)
-				{
-					G->vr_ar_share[10] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 12.0f)
-			{
-				G->vr_ar_share[11] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 13.0f)
-			{
-				G->vr_ar_share[12] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 14.0f)
-			{
-				G->vr_ar_share[13] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 15.0f)
-			{
-				G->vr_ar_share[14] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_agarmor.qc:976
-void ArrayGet_vr_ar_share (float __indexg)
-{
-	QCPP_ENTERF (24887);
-	// float vr_ar_share[15];  // this hit's share per piece (VR_AR_SLOTS)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 8.0f)
-		{
-			if (__indexg < 4.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_ar_share);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_ar_share + 1);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::vr_ar_share + 2);
-					return;
-				}
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_share + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_share + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_share + 5);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_share + 6);
-				return;
-			}
-		}
-		if (__indexg < 12.0f)
-		{
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_share + 7);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_share + 8);
-				return;
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_share + 9);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::vr_ar_share + 10);
-				return;
-			}
-		}
-		if (__indexg < 12.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_share + 11);
-			return;
-		}
-		if (__indexg < 13.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_share + 12);
-			return;
-		}
-		if (__indexg < 14.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_share + 13);
-			return;
-		}
-		if (__indexg < 15.0f)
-		{
-			QCPP_RETURNG (g::vr_ar_share + 14);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 15.0f));
-	QCPP_RETURNG (g::vr_ar_share + 14);
-	return;
-}
 
 
 // vr_agarmor.qc:30
@@ -1295,7 +445,7 @@ void VR_AgArmor_Wear (Ent e, float i)
 		return;
 	}
 	// float left = e.vr_ar_hp[i] / VR_AgArmor_FullOf(e, i);
-	t0 = QCPP_LOADF (e, (qc::ArrayGet_vr_ar_hp (i), I (OFS_RETURN)));
+	t0 = QCPP_LOADF (e, game::at (G->vr_ar_hp, i));
 	left = t0 / qc::VR_AgArmor_FullOf (e, i);
 	// if(left <= 0.66) e.vr_ar_wear = e.vr_ar_wear | b;
 	if (left <= 0.660000026f)
@@ -1390,7 +540,7 @@ void VR_AgArmor_Give (Ent e, float type, float mask)
 		}
 		on = t0 && F (OFS_RETURN);
 		// e.vr_ar_hp[i] = on ? VR_AgArmor_FullOf(e, i) : 0;
-		qc::ArrayGet_vr_ar_hp (i);
+		I (OFS_RETURN) = game::at (G->vr_ar_hp, i);
 		t1 = F (OFS_RETURN);
 		if (on != 0.0f)
 		{
@@ -2754,7 +1904,7 @@ void VR_AgArmor_Break (Ent e, float i)
 	float t1;
 	int t0;
 	// e.vr_ar_hp[i] = 0;
-	qc::ArrayGet_vr_ar_hp (i);
+	I (OFS_RETURN) = game::at (G->vr_ar_hp, i);
 	QSETF (e, I (OFS_RETURN), 236728, 0.0f);
 	// e.vr_ar_mask = e.vr_ar_mask - (e.vr_ar_mask & VR_AgArmor_Bit(i));
 	t0 = QI (E (e)->vr_ar_mask);
@@ -2908,10 +2058,10 @@ void VR_AgArmor_CutPrepare (Ent e, float takes)
 			G->vr_ar_cut_mask = (float)((int)G->vr_ar_cut_mask | (int)F (OFS_RETURN));
 			// vr_ar_cut_at[i] = limbpiece(e, i, 10);
 			t0 = i * 3.0f;
-			qc::ArraySet_vr_ar_cut_at (t0 / 3.0f, bi::limbpiece (e, i, 10.0f));
+			game::ref (G->vr_ar_cut_at, t0 / 3.0f) = bi::limbpiece (e, i, 10.0f);
 			// vr_ar_cut_ang[i] = limbpiece(e, i, 11);
 			t0 = i * 3.0f;
-			qc::ArraySet_vr_ar_cut_ang (t0 / 3.0f, bi::limbpiece (e, i, 11.0f));
+			game::ref (G->vr_ar_cut_ang, t0 / 3.0f) = bi::limbpiece (e, i, 11.0f);
 		}
 		// }
 		i = i + 1.0f;
@@ -2924,6 +2074,7 @@ void VR_AgArmor_CutDone (Ent p0, float p1, glm::vec3 p2)
 {
 	qcvm_t* const vm = qcvm;
 	float* const qg = vm->globals;
+	QG_VIEW* const G = (QG_VIEW*)qg;
 	qcpp_parm (qg, OFS_PARM0, p0);
 	qcpp_parm (qg, OFS_PARM1, p1);
 	qcpp_parm (qg, OFS_PARM2, p2);
@@ -2983,7 +2134,7 @@ void VR_AgArmor_CutDone (Ent p0, float p1, glm::vec3 p2)
 		{
 			// e.vr_ar_hp[i] = 0;
 			I (g::parm0) = I (l_i);
-			QCPP_CALL (236943, 1, qct::ArrayGet_vr_ar_hp);
+			I (OFS_RETURN) = game::at (G->vr_ar_hp, F (OFS_PARM0));
 			I (l_locked_4967) = QCPP_ADDRESS (I (l_e), I (l_return), 236944);
 			QCPP_STOREP (I (l_locked_4967), I (616));
 			// e.vr_ar_mask = e.vr_ar_mask - (e.vr_ar_mask & VR_AgArmor_Bit(i));
@@ -3015,11 +2166,11 @@ void VR_AgArmor_CutDone (Ent p0, float p1, glm::vec3 p2)
 			// n = n + (VR_AgArmor_DebrisAt(e, i, vr_ar_cut_at[i], vr_ar_cut_ang[i], v) != world);
 			F (l_locked_4967) = F (l_i) * 3.0f;
 			F (g::parm0) = F (l_locked_4967) / 3.0f;
-			QCPP_CALL (236971, 1, qct::ArrayGet_vr_ar_cut_at);
+			QSETV (OFS_RETURN, game::at (G->vr_ar_cut_at, F (OFS_PARM0)));
 			F (l_locked_4967) = F (l_i) * 3.0f;
 			F (g::parm0) = F (l_locked_4967) / 3.0f;
 			I (l_locked_4967) = I (g::return_);
-			QCPP_CALL (236975, 1, qct::ArrayGet_vr_ar_cut_ang);
+			QSETV (OFS_RETURN, game::at (G->vr_ar_cut_ang, F (OFS_PARM0)));
 			I (g::parm0) = I (l_e);
 			I (g::parm1) = I (l_i);
 			QCPP_VSTORE (g::parm2, l_locked_4967);
@@ -3262,7 +2413,7 @@ float VR_AgArmor_Through (Ent targ, float p, float damage, float rule)
 	// float save = min(ceil(VR_AgArmor_Frac(targ.vr_ar_type) * damage), damage);
 	save = qbi::min_ (qbi::ceil (qc::VR_AgArmor_Frac (E (targ)->vr_ar_type) * damage), damage);
 	// return damage - min(save, targ.vr_ar_hp[p]);
-	t0 = damage - qbi::min_ (save, QCPP_LOADF (targ, (qc::ArrayGet_vr_ar_hp (p), I (OFS_RETURN))));
+	t0 = damage - qbi::min_ (save, QCPP_LOADF (targ, game::at (G->vr_ar_hp, p)));
 	return t0;
 }
 
@@ -3339,7 +2490,7 @@ void VR_AgArmor_PelletsClear ()
 		if (!(i < G->VR_GRAB_AMMO_POUCH_))
 			break;
 		// vr_ar_pel[i] = 0;
-		qc::ArraySet_vr_ar_pel (i, 0.0f);
+		game::ref (G->vr_ar_pel, i) = 0.0f;
 		// }
 		i = i + 1.0f;
 	}
@@ -3379,8 +2530,8 @@ void VR_AgArmor_PelletAdd (Ent hit, float damage)
 	if ((p >= 0.0f) && (p < G->VR_GRAB_AMMO_POUCH_))
 	{
 		// vr_ar_pel[p] = vr_ar_pel[p] + damage;
-		t0 = (qc::ArrayGet_vr_ar_pel (p), F (OFS_RETURN)) + damage;
-		qc::ArraySet_vr_ar_pel (p, t0);
+		t0 = game::at (G->vr_ar_pel, p) + damage;
+		game::ref (G->vr_ar_pel, p) = t0;
 	}
 	// };
 }
@@ -3492,7 +2643,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 		if (!(i < G->VR_GRAB_AMMO_POUCH_))
 			break;
 		// vr_ar_share[i] = 0;
-		qc::ArraySet_vr_ar_share (i, 0.0f);
+		game::ref (G->vr_ar_share, i) = 0.0f;
 		// }
 		i = i + 1.0f;
 	}
@@ -3510,8 +2661,8 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 			if (!(i < G->VR_GRAB_AMMO_POUCH_))
 				break;
 			// vr_ar_share[i] = vr_ar_pel[i] / vr_ar_pel_sum;
-			qc::ArrayGet_vr_ar_pel (i);
-			qc::ArraySet_vr_ar_share (i, F (OFS_RETURN) / G->vr_ar_pel_sum);
+			F (OFS_RETURN) = game::at (G->vr_ar_pel, i);
+			game::ref (G->vr_ar_share, i) = F (OFS_RETURN) / G->vr_ar_pel_sum;
 			// }
 			i = i + 1.0f;
 		}
@@ -3535,7 +2686,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 			if ((p >= 0.0f) && t1)
 			{
 				// vr_ar_share[p] = 1;
-				qc::ArraySet_vr_ar_share (p, 1.0f);
+				game::ref (G->vr_ar_share, p) = 1.0f;
 			}
 			// float head = cvar_hget(cvarh_vr_headshot_mult);
 			head = qbi::cvar_hget (G->cvarh_vr_headshot_mult);
@@ -3568,7 +2719,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 			if ((p >= 0.0f) && t1)
 			{
 				// vr_ar_share[p] = 1;
-				qc::ArraySet_vr_ar_share (p, 1.0f);
+				game::ref (G->vr_ar_share, p) = 1.0f;
 			}
 			// else
 			// vector from = attacker.origin;
@@ -3625,7 +2776,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 					// facing = facing + sh;
 					facing = facing + sh;
 					// vr_ar_share[i] = sh;
-					qc::ArraySet_vr_ar_share (i, sh);
+					game::ref (G->vr_ar_share, i) = sh;
 				}
 				// }
 				i = i + 1.0f;
@@ -3638,10 +2789,10 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 				if (!(i < G->VR_GRAB_AMMO_POUCH_))
 					break;
 				// vr_ar_share[i] = vr_ar_share[i] / max(1, facing);
-				qc::ArrayGet_vr_ar_share (i);
+				F (OFS_RETURN) = game::at (G->vr_ar_share, i);
 				t0 = F (OFS_RETURN);
 				t0 = t0 / qbi::max_ (1.0f, facing);
-				qc::ArraySet_vr_ar_share (i, t0);
+				game::ref (G->vr_ar_share, i) = t0;
 				// }
 				i = i + 1.0f;
 			}
@@ -3676,7 +2827,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 		if (!(i < G->VR_GRAB_AMMO_POUCH_))
 			break;
 		// if(vr_ar_share[i] > 0 && VR_AgArmor_On(targ, i))
-		t0 = (qc::ArrayGet_vr_ar_share (i), F (OFS_RETURN)) > 0.0f;
+		t0 = (F (OFS_RETURN) = game::at (G->vr_ar_share, i)) > 0.0f;
 		if (QI (t0))
 		{
 			F (OFS_RETURN) = qc::VR_AgArmor_On (targ, i);
@@ -3684,7 +2835,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 		if (t0 && F (OFS_RETURN))
 		{
 			// float part = damage * vr_ar_share[i];
-			part = damage * (qc::ArrayGet_vr_ar_share (i), F (OFS_RETURN));
+			part = damage * game::at (G->vr_ar_share, i);
 			// float save = rule ? part : ceil(frac * part);
 			if (rule != 0.0f)
 			{
@@ -3702,26 +2853,26 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 			if (QI (t0))
 			{
 				t1 = save * cost;
-				t2 = QCPP_LOADF (targ, (qc::ArrayGet_vr_ar_hp (i), I (OFS_RETURN)));
+				t2 = QCPP_LOADF (targ, game::at (G->vr_ar_hp, i));
 				t1 = t1 > t2;
 			}
 			if (t0 && t1)
 			{
 				// save = targ.vr_ar_hp[i] / cost;
-				t0 = QCPP_LOADF (targ, (qc::ArrayGet_vr_ar_hp (i), I (OFS_RETURN)));
+				t0 = QCPP_LOADF (targ, game::at (G->vr_ar_hp, i));
 				save = t0 / cost;
 			}
 			// targ.vr_ar_hp[i] = max(0, targ.vr_ar_hp[i] - save * cost);
-			qc::ArrayGet_vr_ar_hp (i);
+			I (OFS_RETURN) = game::at (G->vr_ar_hp, i);
 			t0 = F (OFS_RETURN);
-			t1 = QCPP_LOADF (targ, (qc::ArrayGet_vr_ar_hp (i), I (OFS_RETURN)));
+			t1 = QCPP_LOADF (targ, game::at (G->vr_ar_hp, i));
 			F (OFS_RETURN) = qbi::max_ (0.0f, t1 - (save * cost));
 			t1 = QF (QCPP_ADDRESS (targ, QI (t0), 237604));
 			QCPP_STOREP (QI (t1), I (OFS_RETURN));
 			// saved = saved + save;
 			saved = saved + save;
 			// if(targ.vr_ar_hp[i] <= 0)
-			t0 = QCPP_LOADF (targ, (qc::ArrayGet_vr_ar_hp (i), I (OFS_RETURN)));
+			t0 = QCPP_LOADF (targ, game::at (G->vr_ar_hp, i));
 			if (t0 <= 0.0f)
 			{
 				// VR_AgArmor_Break(targ, i);
@@ -3786,50 +2937,6 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_ar_cut_at ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_ar_cut_at (F (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_ar_cut_ang ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_ar_cut_ang (F (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_ar_cut_at ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_ar_cut_at (F (OFS_PARM0));
-}
-void ArrayGet_vr_ar_cut_ang ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_ar_cut_ang (F (OFS_PARM0));
-}
-void ArraySet_vr_ar_pel ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_ar_pel (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_ar_pel ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_ar_pel (F (OFS_PARM0));
-}
-void ArraySet_vr_ar_share ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_ar_share (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_ar_share ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_ar_share (F (OFS_PARM0));
-}
 void VR_AgArmor_Share ()
 {
 	float* const qg = qcvm->globals;

@@ -50,7 +50,9 @@ struct qgv_vr_ad_enemyguns_test
 	float vr_test_fail; // 4010
 	int _4011[2431];
 	float vr_gore_sent; // 6442
-	int _6443[710];
+	int _6443[674];
+	float vr_mpt_f[9]; // 7117
+	int _7126[27];
 	float vr_mpt_n; // 7153
 	int _7154[41];
 	glm::vec3 vr_mline_near; // 7195

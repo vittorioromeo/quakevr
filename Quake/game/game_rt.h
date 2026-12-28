@@ -40,6 +40,7 @@ extern "C"
 void QCCpp_CallDynamic (qcvm_t* vm, int fnum);
 [[noreturn]] void QCCpp_Runaway (int s);
 [[noreturn]] void QCCpp_WorldError (int s);
+[[noreturn]] void QCCpp_ArrayError (float index, int size); // (game_ent.h's arrayIndex)
 [[noreturn]] void QCCpp_StackOverflow ();
 #define QCPP_MAXFUNCS 32768 // (our progs: ~24,800 functions)
 extern builtin_t qcpp_builtins[QCPP_MAXFUNCS]; // each builtin's engine function by progs function number, or nullptr
@@ -345,6 +346,14 @@ static inline void qcpp_retg (float* qg, int a)
 		QCPP_LEAVE ();       \
 	} while (0)
 #define QCPP_DONEG() qcpp_retg (qg, 0)
+// a vector to OFS_RETURN, where a later read of the slot expects it, and as the value
+static inline glm::vec3 qcpp_slotv (float* qg, const glm::vec3& v)
+{
+	qg[OFS_RETURN] = v.x;
+	qg[OFS_RETURN + 1] = v.y;
+	qg[OFS_RETURN + 2] = v.z;
+	return v;
+}
 
 // calls as expressions (qcc_cpp.c's step 1.7): the arguments to OFS_PARM0.. in order (the VM's parameter stores, all
 // made before the call: no argument reads a parameter, nothing between the VM's stores and the call changed what they

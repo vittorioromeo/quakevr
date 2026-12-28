@@ -14,6 +14,10 @@ namespace
 {
 namespace g
 {
+constexpr int bat_a = 6972;
+constexpr int bat_b = 6996;
+constexpr int bat_va = 7030;
+constexpr int bat_vb = 7054;
 } // namespace g
 namespace fld
 {
@@ -726,7 +730,7 @@ void VR_Deflect (float xHand, Ent b)
 				if (!(c < G->FL_CLIENT_))
 					break;
 				// b.bat_t[c] = 0; // (nor its lines from before the push)
-				qc::ArrayGet_bat_t (c);
+				I (OFS_RETURN) = game::at (G->bat_t, c);
 				QSETF (b, I (OFS_RETURN), 123491, 0.0f);
 				// }
 				c = c + 1.0f;
@@ -765,32 +769,32 @@ void VR_Deflect (float xHand, Ent b)
 			m2u = qc::VRMetersToUnits ();
 			// b.bat_a[b.bat_i] = b.mh_near;
 			t0 = E (b)->bat_i * 3.0f;
-			v0.x = (qc::ArrayGet_bat_a (t0), F (OFS_RETURN));
-			v0.y = (qc::ArrayGet_bat_a (t0 + 1.0f), F (OFS_RETURN));
-			v0.z = (qc::ArrayGet_bat_a (t0 + 2.0f), F (OFS_RETURN));
+			v0.x = F (g::bat_a + game::arrayIndex (t0, 24));
+			v0.y = F (g::bat_a + game::arrayIndex (t0 + 1.0f, 24));
+			v0.z = F (g::bat_a + game::arrayIndex (t0 + 2.0f, 24));
 			QSETV3 (b, QI (v0.x), 123540, E (b)->mh_near);
 			// b.bat_b[b.bat_i] = b.mh_far;
 			t0 = E (b)->bat_i * 3.0f;
-			v0.x = (qc::ArrayGet_bat_b (t0), F (OFS_RETURN));
-			v0.y = (qc::ArrayGet_bat_b (t0 + 1.0f), F (OFS_RETURN));
-			v0.z = (qc::ArrayGet_bat_b (t0 + 2.0f), F (OFS_RETURN));
+			v0.x = F (g::bat_b + game::arrayIndex (t0, 24));
+			v0.y = F (g::bat_b + game::arrayIndex (t0 + 1.0f, 24));
+			v0.z = F (g::bat_b + game::arrayIndex (t0 + 2.0f, 24));
 			QSETV3 (b, QI (v0.x), 123554, E (b)->mh_far);
 			// b.bat_va[b.bat_i] = VR_Blow_ToWorld(b.mh_vnear) * m2u + self.velocity;
 			t0 = E (b)->bat_i * 3.0f;
-			v0.x = (qc::ArrayGet_bat_va (t0), F (OFS_RETURN));
-			v0.y = (qc::ArrayGet_bat_va (t0 + 1.0f), F (OFS_RETURN));
-			v0.z = (qc::ArrayGet_bat_va (t0 + 2.0f), F (OFS_RETURN));
+			v0.x = F (g::bat_va + game::arrayIndex (t0, 24));
+			v0.y = F (g::bat_va + game::arrayIndex (t0 + 1.0f, 24));
+			v0.z = F (g::bat_va + game::arrayIndex (t0 + 2.0f, 24));
 			v1 = qc::VR_Blow_ToWorld (self, E (b)->mh_vnear) * m2u;
 			QSETV3 (b, QI (v0.x), 123572, v1 + self->velocity);
 			// b.bat_vb[b.bat_i] = VR_Blow_ToWorld(b.mh_vfar) * m2u + self.velocity;
 			t0 = E (b)->bat_i * 3.0f;
-			v0.x = (qc::ArrayGet_bat_vb (t0), F (OFS_RETURN));
-			v0.y = (qc::ArrayGet_bat_vb (t0 + 1.0f), F (OFS_RETURN));
-			v0.z = (qc::ArrayGet_bat_vb (t0 + 2.0f), F (OFS_RETURN));
+			v0.x = F (g::bat_vb + game::arrayIndex (t0, 24));
+			v0.y = F (g::bat_vb + game::arrayIndex (t0 + 1.0f, 24));
+			v0.z = F (g::bat_vb + game::arrayIndex (t0 + 2.0f, 24));
 			v1 = qc::VR_Blow_ToWorld (self, E (b)->mh_vfar) * m2u;
 			QSETV3 (b, QI (v0.x), 123590, v1 + self->velocity);
 			// b.bat_t[b.bat_i] = time;
-			qc::ArrayGet_bat_t (E (b)->bat_i);
+			I (OFS_RETURN) = game::at (G->bat_t, E (b)->bat_i);
 			QSETF (b, I (OFS_RETURN), 123594, G->time);
 			// b.bat_newest = time;
 			b.set (&qfields::bat_newest, G->time);
@@ -864,24 +868,24 @@ void VR_Deflect (float xHand, Ent b)
 					if (!((j < G->FL_CLIENT_) && hadSwing))
 						break;
 					// if(b.bat_t[j] > 0 && time - b.bat_t[j] <= window)
-					t1 = QCPP_LOADF (b, (qc::ArrayGet_bat_t (j), I (OFS_RETURN)));
+					t1 = QCPP_LOADF (b, game::at (G->bat_t, j));
 					t1 = t1 > 0.0f;
 					if (QI (t1))
 					{
-						t9 = QCPP_LOADF (b, (qc::ArrayGet_bat_t (j), I (OFS_RETURN)));
+						t9 = QCPP_LOADF (b, game::at (G->bat_t, j));
 						t9 = (G->time - t9) <= window;
 					}
 					if (t1 && t9)
 					{
 						// nearSwing = min(nearSwing, VR_SegmentDistance(from, to, b.bat_a[j], b.bat_b[j]));
 						t1 = j * 3.0f;
-						v3.x = (qc::ArrayGet_bat_a (t1), F (OFS_RETURN));
-						v3.y = (qc::ArrayGet_bat_a (t1 + 1.0f), F (OFS_RETURN));
-						v3.z = (qc::ArrayGet_bat_a (t1 + 2.0f), F (OFS_RETURN));
+						v3.x = F (g::bat_a + game::arrayIndex (t1, 24));
+						v3.y = F (g::bat_a + game::arrayIndex (t1 + 1.0f, 24));
+						v3.z = F (g::bat_a + game::arrayIndex (t1 + 2.0f, 24));
 						t1 = j * 3.0f;
-						v4.x = (qc::ArrayGet_bat_b (t1), F (OFS_RETURN));
-						v4.y = (qc::ArrayGet_bat_b (t1 + 1.0f), F (OFS_RETURN));
-						v4.z = (qc::ArrayGet_bat_b (t1 + 2.0f), F (OFS_RETURN));
+						v4.x = F (g::bat_b + game::arrayIndex (t1, 24));
+						v4.y = F (g::bat_b + game::arrayIndex (t1 + 1.0f, 24));
+						v4.z = F (g::bat_b + game::arrayIndex (t1 + 2.0f, 24));
 						F (OFS_RETURN) = qc::VR_SegmentDistanceEps (from,
 						                                            to,
 						                                            QCPP_LOADV3 (b, QI (v3.x)),
@@ -939,24 +943,24 @@ void VR_Deflect (float xHand, Ent b)
 				if (!(k < G->FL_CLIENT_))
 					break;
 				// if(b.bat_t[k] > 0 && time - b.bat_t[k] <= window)
-				t1 = QCPP_LOADF (b, (qc::ArrayGet_bat_t (k), I (OFS_RETURN)));
+				t1 = QCPP_LOADF (b, game::at (G->bat_t, k));
 				t1 = t1 > 0.0f;
 				if (QI (t1))
 				{
-					t9 = QCPP_LOADF (b, (qc::ArrayGet_bat_t (k), I (OFS_RETURN)));
+					t9 = QCPP_LOADF (b, game::at (G->bat_t, k));
 					t9 = (G->time - t9) <= window;
 				}
 				if (t1 && t9)
 				{
 					// float d = VR_SegmentDistance(from, to, b.bat_a[k], b.bat_b[k]);
 					t1 = k * 3.0f;
-					v3.x = (qc::ArrayGet_bat_a (t1), F (OFS_RETURN));
-					v3.y = (qc::ArrayGet_bat_a (t1 + 1.0f), F (OFS_RETURN));
-					v3.z = (qc::ArrayGet_bat_a (t1 + 2.0f), F (OFS_RETURN));
+					v3.x = F (g::bat_a + game::arrayIndex (t1, 24));
+					v3.y = F (g::bat_a + game::arrayIndex (t1 + 1.0f, 24));
+					v3.z = F (g::bat_a + game::arrayIndex (t1 + 2.0f, 24));
 					t1 = k * 3.0f;
-					v4.x = (qc::ArrayGet_bat_b (t1), F (OFS_RETURN));
-					v4.y = (qc::ArrayGet_bat_b (t1 + 1.0f), F (OFS_RETURN));
-					v4.z = (qc::ArrayGet_bat_b (t1 + 2.0f), F (OFS_RETURN));
+					v4.x = F (g::bat_b + game::arrayIndex (t1, 24));
+					v4.y = F (g::bat_b + game::arrayIndex (t1 + 1.0f, 24));
+					v4.z = F (g::bat_b + game::arrayIndex (t1 + 2.0f, 24));
 					d = qc::VR_SegmentDistanceEps (from,
 					                               to,
 					                               QCPP_LOADV3 (b, QI (v3.x)),
@@ -969,7 +973,7 @@ void VR_Deflect (float xHand, Ent b)
 						// near = d;
 						near_ = d;
 						// when = time - b.bat_t[k];
-						t1 = QCPP_LOADF (b, (qc::ArrayGet_bat_t (k), I (OFS_RETURN)));
+						t1 = QCPP_LOADF (b, game::at (G->bat_t, k));
 						when = G->time - t1;
 						// nearK = k;
 						nearK = k;
@@ -995,21 +999,21 @@ void VR_Deflect (float xHand, Ent b)
 				                         E (b)->bat_run));
 				// VR_Deflect_Bat(e, b.bat_a[nearK], b.bat_b[nearK], b.bat_va[nearK], b.bat_vb[nearK], from, to, nearS,
 				t1 = nearK * 3.0f;
-				v3.x = (qc::ArrayGet_bat_a (t1), F (OFS_RETURN));
-				v3.y = (qc::ArrayGet_bat_a (t1 + 1.0f), F (OFS_RETURN));
-				v3.z = (qc::ArrayGet_bat_a (t1 + 2.0f), F (OFS_RETURN));
+				v3.x = F (g::bat_a + game::arrayIndex (t1, 24));
+				v3.y = F (g::bat_a + game::arrayIndex (t1 + 1.0f, 24));
+				v3.z = F (g::bat_a + game::arrayIndex (t1 + 2.0f, 24));
 				t1 = nearK * 3.0f;
-				v4.x = (qc::ArrayGet_bat_b (t1), F (OFS_RETURN));
-				v4.y = (qc::ArrayGet_bat_b (t1 + 1.0f), F (OFS_RETURN));
-				v4.z = (qc::ArrayGet_bat_b (t1 + 2.0f), F (OFS_RETURN));
+				v4.x = F (g::bat_b + game::arrayIndex (t1, 24));
+				v4.y = F (g::bat_b + game::arrayIndex (t1 + 1.0f, 24));
+				v4.z = F (g::bat_b + game::arrayIndex (t1 + 2.0f, 24));
 				t1 = nearK * 3.0f;
-				t3 = (qc::ArrayGet_bat_va (t1), F (OFS_RETURN));
-				t4 = (qc::ArrayGet_bat_va (t1 + 1.0f), F (OFS_RETURN));
-				t5 = (qc::ArrayGet_bat_va (t1 + 2.0f), F (OFS_RETURN));
+				t3 = F (g::bat_va + game::arrayIndex (t1, 24));
+				t4 = F (g::bat_va + game::arrayIndex (t1 + 1.0f, 24));
+				t5 = F (g::bat_va + game::arrayIndex (t1 + 2.0f, 24));
 				t1 = nearK * 3.0f;
-				t6 = (qc::ArrayGet_bat_vb (t1), F (OFS_RETURN));
-				t7 = (qc::ArrayGet_bat_vb (t1 + 1.0f), F (OFS_RETURN));
-				t8 = (qc::ArrayGet_bat_vb (t1 + 2.0f), F (OFS_RETURN));
+				t6 = F (g::bat_vb + game::arrayIndex (t1, 24));
+				t7 = F (g::bat_vb + game::arrayIndex (t1 + 1.0f, 24));
+				t8 = F (g::bat_vb + game::arrayIndex (t1 + 2.0f, 24));
 				// nearT, radius + e.maxs_x, xHand, b);
 				F (54559) = nearT;
 				F (54562) = radius + E (e)->maxs.x;

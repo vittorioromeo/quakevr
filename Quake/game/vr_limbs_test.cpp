@@ -1054,9 +1054,9 @@ void VR_Limb_Test (float xTest)
 		}
 		b = ternary_77538;
 		// m.vr_limb_corpse_dmg[b], m.vr_limb_corpse_dmg[0], m.vr_limb_corpse_dmg[b] > 0 ? "PASS" : "FAIL"));
-		qc::ArrayGet_vr_limb_corpse_dmg (b);
+		I (OFS_RETURN) = game::at (G->vr_limb_corpse_dmg, b);
 		t0 = F (OFS_RETURN);
-		t1 = QCPP_LOADF (m, (qc::ArrayGet_vr_limb_corpse_dmg (b), I (OFS_RETURN)));
+		t1 = QCPP_LOADF (m, game::at (G->vr_limb_corpse_dmg, b));
 		if (t1 > 0.0f)
 		{
 			ternary_77539 = qstr::pass.id ();
@@ -1258,7 +1258,7 @@ void VR_Limb_Test (float xTest)
 				t2 = QI (((cutN == 0.0f) && t3) && bodyKept);
 				if (t2)
 				{
-					t3 = QCPP_LOADF (m, (qc::ArrayGet_vr_limb_corpse_dmg (b), I (OFS_RETURN)));
+					t3 = QCPP_LOADF (m, game::at (G->vr_limb_corpse_dmg, b));
 					t3 = t3 > 0.0f;
 				}
 				ok = QF (t2) && t3;

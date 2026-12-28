@@ -57,7 +57,7 @@ void VR_ARENA_PlanOgres (float wave)
 	bool seeded = false;
 	for (float i = 0.0f; i < G->ar_plan_n; i += 1.0f)
 	{
-		if ((qc::ArrayGet_ar_plan_kind (i), F (OFS_RETURN)) != VR_ARENA_KIND_OGRE)
+		if (game::at (G->ar_plan_kind, i) != VR_ARENA_KIND_OGRE)
 		{
 			continue;
 		}
@@ -66,13 +66,13 @@ void VR_ARENA_PlanOgres (float wave)
 			qc::VR_ARENA_SeedWaves (wave + arenaogre::seedStream);
 			seeded = true;
 		}
-		float gun = (qc::ArrayGet_ar_plan_gun (i), F (OFS_RETURN));
-		const float gun2 = (qc::ArrayGet_ar_plan_gun2 (i), F (OFS_RETURN));
+		float gun = game::at (G->ar_plan_gun, i);
+		const float gun2 = game::at (G->ar_plan_gun2, i);
 		if (gun2 > 0.0f)
 		{
 			continue;
 		}
-		const bool boss = (qc::ArrayGet_ar_plan_boss (i), F (OFS_RETURN)) > 0.0f;
+		const bool boss = game::at (G->ar_plan_boss, i) > 0.0f;
 		if (gun <= 0.0f)
 		{
 			gun = boss ? qc::VR_ARENA_PickBossGun (wave) : qc::VR_ARENA_PickGun (wave);
@@ -84,10 +84,10 @@ void VR_ARENA_PlanOgres (float wave)
 		                       : armed::chainsaw;
 		if (saw && qc::VR_ARENA_OgrePairs (tool, gun))
 		{
-			qc::ArraySet_ar_plan_gun2 (i, gun);
+			game::ref (G->ar_plan_gun2, i) = gun;
 			gun = tool;
 		}
-		qc::ArraySet_ar_plan_gun (i, gun);
+		game::ref (G->ar_plan_gun, i) = gun;
 	}
 	G->ar_s1 = s1;
 	G->ar_s2 = s2;

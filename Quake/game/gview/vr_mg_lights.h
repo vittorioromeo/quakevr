@@ -16,7 +16,10 @@ struct qgv_vr_mg_lights
 	float TRUE_; // 617
 	int _618[4896];
 	game::Fn SUB_Null; // 5514
-	int _5515[5022];
+	int _5515[4980];
+	int LightStyles[26]; // 10495
+	int LightStylesHalf[13]; // 10521
+	int _10534[3];
 	game::Fn MG_target_lightramp_tick; // 10537
 	game::Fn MG_target_lightramp_use; // 10538
 	game::Fn MG_target_lightramp_init; // 10539

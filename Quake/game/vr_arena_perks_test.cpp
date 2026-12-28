@@ -115,8 +115,6 @@ constexpr game::StrImm arena_perks {75146}; // "arena_perks"
 constexpr game::StrImm arena_perks_test_g_begin_nl {75149}; // "arena_perks: test %g begin\n"
 constexpr game::StrImm arena_perks_test_stopped_nl {75145}; // "arena_perks: test stopped\n"
 constexpr game::StrImm at_least_one_perk_is_offered {75053}; // "at least one perk is offered"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm every_card_shows_a_real_item {75107}; // "every card shows a real item's model and offers its own perk"
 constexpr game::StrImm every_card_shows_a_shipped_item {75116}; // "every card shows a shipped item's model and offers its ow..."
@@ -230,107 +228,6 @@ using game::Str;
 namespace qc
 {
 
-// vr_arena_perks_test.qc:31
-void ArraySet_ark_t_keep (float indexs___, float value___)
-{
-	QCPP_ENTERF (25200);
-	// float ark_t_keep[6];     // the cvars the tests set, put back at the end
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 6.0f))
-		{
-			if (indexs___ < 4.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->ark_t_keep[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->ark_t_keep[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->ark_t_keep[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->ark_t_keep[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->ark_t_keep[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->ark_t_keep[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_arena_perks_test.qc:31
-void ArrayGet_ark_t_keep (float __indexg)
-{
-	QCPP_ENTERF (25201);
-	// float ark_t_keep[6];     // the cvars the tests set, put back at the end
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 4.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::ark_t_keep);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::ark_t_keep + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::ark_t_keep + 2);
-				return;
-			}
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::ark_t_keep + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::ark_t_keep + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::ark_t_keep + 5);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
-	QCPP_RETURNG (g::ark_t_keep + 5);
-	return;
-}
-
 
 // vr_arena_perks_test.qc:36
 Str VR_APK_CvarName (float i)
@@ -384,7 +281,7 @@ void VR_APK_Save ()
 		frame.loop ();
 		if (!(i < G->QVR_HS_RIGHT_HIP_HOLSTER_))
 			break;
-		qc::ArraySet_ark_t_keep (i, bi::cvar (Str (QI (qc::VR_APK_CvarName (i).bits ()))));
+		game::ref (G->ark_t_keep, i) = bi::cvar (Str (QI (qc::VR_APK_CvarName (i).bits ())));
 		i = i + 1.0f;
 	}
 	// }
@@ -405,7 +302,7 @@ void VR_APK_Restore ()
 			break;
 		I (OFS_RETURN) = qc::VR_APK_CvarName (i).id ();
 		t0 = F (OFS_RETURN);
-		bi::cvar_set (Str (QI (t0)), Str (QI (bi::ftos ((qc::ArrayGet_ark_t_keep (i), F (OFS_RETURN))).bits ())));
+		bi::cvar_set (Str (QI (t0)), Str (QI (bi::ftos (game::at (G->ark_t_keep, i)).bits ())));
 		i = i + 1.0f;
 	}
 	// }
@@ -2087,17 +1984,6 @@ void VR_ARENA_PERKS_Test_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_ark_t_keep ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_ark_t_keep (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_ark_t_keep ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_ark_t_keep (F (OFS_PARM0));
-}
 void VR_APK_CvarName ()
 {
 	float* const qg = qcvm->globals;

@@ -74,8 +74,6 @@ constexpr game::StrImm a_nailgun_let_go_of_to {72090}; // "a nailgun let go of, 
 constexpr game::StrImm a_place_clear_of_walls_120 {72122}; // "a place clear of walls 120 units from the bot"
 constexpr game::StrImm a_remote_human_the_lag_compensation {72127}; // "a remote human the lag compensation rewinds for"
 constexpr game::StrImm a_running_bot_s_gun_too {72077}; // "a running bot's gun: too fast to take hold of"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm case_g_a_free_place_for {72112}; // "case %g: a free place for %s 36 units from %s (8 ways tried)"
 constexpr game::StrImm case_g_s_s_sword_swing {72113}; // "case %g: %s's sword swing begun (a flat player's overhead..."
 constexpr game::StrImm damage_g_read_by_its_line {72086}; // "damage %g, read by its line %g, parried %g"
@@ -175,219 +173,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_dmrules_test.qc:855
-void ArraySet_vr_dmt_gibs (float indexs___, int value___)
-{
-	QCPP_ENTERF (25012);
-	// entity vr_dmt_gibs[8];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 8.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_dmt_gibs[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_dmt_gibs[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_dmt_gibs[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_dmt_gibs[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->vr_dmt_gibs[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->vr_dmt_gibs[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->vr_dmt_gibs[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_dmt_gibs[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_dmrules_test.qc:856
-void ArraySet_vr_dmt_wpns (float indexs___, int value___)
-{
-	QCPP_ENTERF (25013);
-	// entity vr_dmt_wpns[5];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 5.0f))
-		{
-			if (indexs___ < 3.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_dmt_wpns[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_dmt_wpns[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->vr_dmt_wpns[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->vr_dmt_wpns[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->vr_dmt_wpns[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_dmrules_test.qc:855
-void ArrayGet_vr_dmt_gibs (float __indexg)
-{
-	QCPP_ENTERF (25014);
-	// entity vr_dmt_gibs[8];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_dmt_gibs);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_dmt_gibs + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_dmt_gibs + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_dmt_gibs + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::vr_dmt_gibs + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::vr_dmt_gibs + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::vr_dmt_gibs + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_dmt_gibs + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (g::vr_dmt_gibs + 7);
-	return;
-}
-
-// vr_dmrules_test.qc:856
-void ArrayGet_vr_dmt_wpns (float __indexg)
-{
-	QCPP_ENTERF (25015);
-	// entity vr_dmt_wpns[5];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 3.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_dmt_wpns);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_dmt_wpns + 1);
-				return;
-			}
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::vr_dmt_wpns + 2);
-			return;
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::vr_dmt_wpns + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::vr_dmt_wpns + 4);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 5.0f));
-	QCPP_RETURNG (g::vr_dmt_wpns + 4);
-	return;
-}
 
 
 // vr_dmrules_test.qc:42
@@ -2312,7 +2097,7 @@ void VR_DMT_LayLoose ()
 			Ent (g_).set (&qfields::vr_gib_made, (G->time - 1000.0f) + i);
 		}
 		// vr_dmt_gibs[i] = g;
-		qc::ArraySet_vr_dmt_gibs (i, g_);
+		game::ref (G->vr_dmt_gibs, i) = g_;
 		// }
 		i = i + 1.0f;
 	}
@@ -2349,7 +2134,7 @@ void VR_DMT_LayLoose ()
 			qc::SetThrownWeaponTimeout (Ent (w), (G->time + 0.5f) + (k * 0.00999999978f));
 		}
 		// vr_dmt_wpns[k] = w;
-		qc::ArraySet_vr_dmt_wpns (k, w);
+		game::ref (G->vr_dmt_wpns, k) = w;
 		// }
 		k = k + 1.0f;
 	}
@@ -2373,11 +2158,11 @@ float VR_DMT_GibsLeft (float a, float b)
 		if (!(i < b))
 			break;
 		// if(vr_dmt_gibs[i].modelindex != 0 && vr_dmt_gibs[i].vr_gib)
-		t0 = E ((qc::ArrayGet_vr_dmt_gibs (i), I (OFS_RETURN)))->modelindex;
+		t0 = E (game::at (G->vr_dmt_gibs, i))->modelindex;
 		t0 = t0 != 0.0f;
 		if (QI (t0))
 		{
-			t1 = E ((qc::ArrayGet_vr_dmt_gibs (i), I (OFS_RETURN)))->vr_gib;
+			t1 = E (game::at (G->vr_dmt_gibs, i))->vr_gib;
 		}
 		if (t0 && t1)
 		{
@@ -2408,11 +2193,11 @@ float VR_DMT_WeaponsLeft (float a, float b)
 		if (!(i < b))
 			break;
 		// if(vr_dmt_wpns[i].modelindex != 0 && vr_dmt_wpns[i].classname == "thrown_weapon")
-		t0 = E ((qc::ArrayGet_vr_dmt_wpns (i), I (OFS_RETURN)))->modelindex;
+		t0 = E (game::at (G->vr_dmt_wpns, i))->modelindex;
 		t0 = t0 != 0.0f;
 		if (QI (t0))
 		{
-			t1 = E ((qc::ArrayGet_vr_dmt_wpns (i), I (OFS_RETURN)))->classname.id ();
+			t1 = E (game::at (G->vr_dmt_wpns, i))->classname.id ();
 			t1 = QI (QCPP_SEQ (t1, qstr::thrown_weapon));
 		}
 		if (t0 && QF (t1))
@@ -3626,28 +3411,6 @@ void VR_DMRulesTest_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_dmt_gibs ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_dmt_gibs (F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_dmt_wpns ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_dmt_wpns (F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_dmt_gibs ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_dmt_gibs (F (OFS_PARM0));
-}
-void ArrayGet_vr_dmt_wpns ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_dmt_wpns (F (OFS_PARM0));
-}
 void VR_DMT_To ()
 {
 	float* const qg = qcvm->globals;

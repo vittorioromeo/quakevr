@@ -112,7 +112,14 @@ struct qgv_vr_ad_enemyguns
 	float forcegrabCatching; // 6141
 	int _6142[343];
 	float VR_SLAP_RADIAL_; // 6485
-	int _6486[1535];
+	int _6486[649];
+	float vr_mpt_kind[9]; // 7135
+	int _7144[157];
+	glm::vec3 vr_rib_p0[48]; // 7301
+	glm::vec3 vr_rib_p1[48]; // 7445
+	float vr_rib_i[48]; // 7589
+	float vr_rib_r[48]; // 7637
+	int _7685[336];
 	float vr_rib_n; // 8021
 	float vr_rib_rmax; // 8022
 	glm::vec3 vr_rib_lo; // 8023

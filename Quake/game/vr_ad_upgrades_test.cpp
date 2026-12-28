@@ -103,8 +103,6 @@ constexpr game::StrImm adshadowaxe_three_ad_zombies_and_an {71071}; // "adshadow
 constexpr game::StrImm adwidow {71045}; // "adwidow"
 constexpr game::StrImm adwidow_s_s_s_nl {71034}; // "adwidow: %s: %s (%s)\n"
 constexpr game::StrImm adwidow_the_widowmaker_in_the_off {71069}; // "adwidow: the Widowmaker in the off hand, empty; the check..."
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm fail {53507}; // "FAIL"
 constexpr game::StrImm first_shot_g_s_after_the {71036}; // "first shot %g s after the press; from rest %g s (spin-up %g)"
@@ -170,188 +168,6 @@ namespace bi = game::bi;
 
 namespace qc
 {
-
-// vr_ad_upgrades_test.qc:150
-void ArraySet_holstered (float indexs___, float value___)
-{
-	QCPP_ENTERF (25004);
-	constexpr int l_holstered = 77516;
-	// float holstered[8];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 8.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					F (l_holstered) = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					F (l_holstered + 1) = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					F (l_holstered + 2) = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					F (l_holstered + 3) = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 5.0f)
-			{
-				F (l_holstered + 4) = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				F (l_holstered + 5) = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 7.0f)
-			{
-				F (l_holstered + 6) = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				F (l_holstered + 7) = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_ad_upgrades_test.qc:150
-void ArrayGet_holstered (float __indexg)
-{
-	QCPP_ENTERF (25005);
-	constexpr int l_holstered = 77516;
-	// float holstered[8];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (l_holstered);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (l_holstered + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (l_holstered + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (l_holstered + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (l_holstered + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (l_holstered + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (l_holstered + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (l_holstered + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (l_holstered + 7);
-	return;
-}
-
-// vr_ad_upgrades_test.qc:150
-void ArrayGet_holstered_25006 (float __indexg)
-{
-	QCPP_ENTERF (25006);
-	constexpr int l_holstered = 77516;
-	// float holstered[8];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (l_holstered);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (l_holstered + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (l_holstered + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (l_holstered + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (l_holstered + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (l_holstered + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (l_holstered + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (l_holstered + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (l_holstered + 7);
-	return;
-}
 
 
 // vr_ad_upgrades_test.qc:17
@@ -523,6 +339,7 @@ void AD_ShadowAxeTestRun ()
 	qcvm_t* const vm = qcvm;
 	float* const qg = vm->globals;
 	QCCpp_EnterFn (vm, 19774);
+	constexpr int l_holstered = 77516;
 	constexpr int l_p = 77499;
 	constexpr int l_os = 77500;
 	constexpr int l_up = 77501;
@@ -812,14 +629,14 @@ void AD_ShadowAxeTestRun ()
 		}
 		I (g::parm0) = I (l_i);
 		I (g::parm1) = I (l_ternary);
-		QCPP_CALL (641956, 2, qct::ArraySet_holstered);
+		F (l_holstered + game::arrayIndex (F (OFS_PARM0), 8)) = F (OFS_PARM1);
 		// if(inst != world) { inst.wi_adup = inst.wi_adup - holstered[i]; }
 		F (l_locked_9074) = I (l_inst) != I (g::world);
 		if (I (l_locked_9074))
 		{
 			I (l_locked_9074) = QCPP_LOAD (I (l_inst), fld::wi_adup);
 			I (g::parm0) = I (l_i);
-			QCPP_CALL (641961, 1, qct::ArrayGet_holstered);
+			I (OFS_RETURN) = I (l_holstered + game::arrayIndex (F (OFS_PARM0), 8));
 			F (l_locked_9074) = F (l_locked_9074) - F (l_return);
 			I (86939) = QCPP_ADDRESS (I (l_inst), fld::wi_adup, 641963);
 			QCPP_STOREP (I (86939), I (l_locked_9074));
@@ -863,7 +680,7 @@ void AD_ShadowAxeTestRun ()
 		{
 			I (l_locked_9074) = QCPP_LOAD (I (l_back), fld::wi_adup);
 			I (g::parm0) = I (l_j);
-			QCPP_CALL (641992, 1, qct::ArrayGet_holstered_25006);
+			I (OFS_RETURN) = I (l_holstered + game::arrayIndex (F (OFS_PARM0), 8));
 			F (l_locked_9074) = (float)((int)F (l_locked_9074) | (int)F (l_return));
 			I (86939) = QCPP_ADDRESS (I (l_back), fld::wi_adup, 641994);
 			QCPP_STOREP (I (86939), I (l_locked_9074));
@@ -1966,22 +1783,6 @@ void AD_UpgradesTest (float request, Ent p)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_holstered ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_holstered (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_holstered ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_holstered (F (OFS_PARM0));
-}
-void ArrayGet_holstered_25006 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_holstered_25006 (F (OFS_PARM0));
-}
 void AD_ShadowAxeCheck ()
 {
 	float* const qg = qcvm->globals;

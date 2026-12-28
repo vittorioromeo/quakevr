@@ -392,7 +392,6 @@ float MG3_BT_Backpacks ();
 float MG3_BT_Flinches (game::Ent, float, float);
 void MG3_BT_StockStep ();
 void MG3_BestiaryTestFrame ();
-void ArrayGet_VR_INFECT_ROWS (float);
 } // namespace qc
 namespace qct
 {
@@ -781,5 +780,4 @@ void MG3_BT_Backpacks ();
 void MG3_BT_Flinches ();
 void MG3_BT_StockStep ();
 void MG3_BestiaryTestFrame ();
-void ArrayGet_VR_INFECT_ROWS ();
 } // namespace qct

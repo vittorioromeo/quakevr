@@ -44,7 +44,11 @@ struct qgv_vr_melee_sweep_test
 	float cvarh_vr_melee_range_multiplier; // 2993
 	int _2994[3];
 	float cvarh_vr_melee_sweep_test; // 2997
-	int _2998[4155];
+	int _2998[4119];
+	float vr_mpt_f[9]; // 7117
+	int _7126[9];
+	float vr_mpt_kind[9]; // 7135
+	int vr_mpt_name[9]; // 7144
 	float vr_mpt_n; // 7153
 	int _7154[19];
 	float vr_mline_slot; // 7173

@@ -62,8 +62,6 @@ constexpr game::StrImm balance_s_damage_a_shot_accuracy {74119}; // "balance %s:
 constexpr game::StrImm balance_s_replaced_g_shots_2f {74114}; // "balance %s replaced: %g shots (%.2f/s), %g damage events,..."
 constexpr game::StrImm balance_s_shots_a_second_within {74118}; // "balance %s: shots a second within 25%%"
 constexpr game::StrImm balance_s_vanilla_g_shots_2f {74113}; // "balance %s vanilla: %g shots (%.2f/s), %g damage events, ..."
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm carried {74126}; // "carried"
 constexpr game::StrImm common_0_3_easy_x0_5 {74081}; // "common 0.3, easy (x0.5)"
 constexpr game::StrImm common_0_3_hard_x1_5 {74082}; // "common 0.3, hard (x1.5), enforcer"
@@ -153,652 +151,6 @@ using game::Str;
 namespace qc
 {
 
-// vr_armedrepl_test.qc:24
-void ArraySet_vr_agrt_keep (float indexs___, float value___)
-{
-	QCPP_ENTERF (25155);
-	// float vr_agrt_keep[16];   // the settings put back at the end
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 16.0f))
-		{
-			if (indexs___ < 9.0f)
-			{
-				if (indexs___ < 5.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->vr_agrt_keep[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->vr_agrt_keep[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 3.0f)
-					{
-						G->vr_agrt_keep[2] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 4.0f)
-					{
-						G->vr_agrt_keep[3] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->vr_agrt_keep[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_agrt_keep[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 7.0f)
-				{
-					G->vr_agrt_keep[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 8.0f)
-				{
-					G->vr_agrt_keep[7] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 13.0f)
-			{
-				if (indexs___ < 9.0f)
-				{
-					G->vr_agrt_keep[8] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 10.0f)
-				{
-					G->vr_agrt_keep[9] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 11.0f)
-				{
-					G->vr_agrt_keep[10] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 12.0f)
-				{
-					G->vr_agrt_keep[11] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 13.0f)
-			{
-				G->vr_agrt_keep[12] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 14.0f)
-			{
-				G->vr_agrt_keep[13] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 15.0f)
-			{
-				G->vr_agrt_keep[14] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 16.0f)
-			{
-				G->vr_agrt_keep[15] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_armedrepl_test.qc:24
-void ArrayGet_vr_agrt_keep (float __indexg)
-{
-	QCPP_ENTERF (25156);
-	// float vr_agrt_keep[16];   // the settings put back at the end
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 9.0f)
-		{
-			if (__indexg < 5.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_keep);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_keep + 1);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_keep + 2);
-					return;
-				}
-				if (__indexg < 4.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_keep + 3);
-					return;
-				}
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_keep + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_keep + 5);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_keep + 6);
-				return;
-			}
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_keep + 7);
-				return;
-			}
-		}
-		if (__indexg < 13.0f)
-		{
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_keep + 8);
-				return;
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_keep + 9);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_keep + 10);
-				return;
-			}
-			if (__indexg < 12.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_keep + 11);
-				return;
-			}
-		}
-		if (__indexg < 13.0f)
-		{
-			QCPP_RETURNG (g::vr_agrt_keep + 12);
-			return;
-		}
-		if (__indexg < 14.0f)
-		{
-			QCPP_RETURNG (g::vr_agrt_keep + 13);
-			return;
-		}
-		if (__indexg < 15.0f)
-		{
-			QCPP_RETURNG (g::vr_agrt_keep + 14);
-			return;
-		}
-		if (__indexg < 16.0f)
-		{
-			QCPP_RETURNG (g::vr_agrt_keep + 15);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 16.0f));
-	QCPP_RETURNG (g::vr_agrt_keep + 15);
-	return;
-}
-
-// vr_armedrepl_test.qc:407
-void ArrayGet_vr_agrt_res (float __indexg)
-{
-	QCPP_ENTERF (25157);
-	// float vr_agrt_res[32];         // per case (kind * 2 + replaced): shots, hits, dmg, guns, packs, ammo, extra, n
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 17.0f)
-		{
-			if (__indexg < 9.0f)
-			{
-				if (__indexg < 5.0f)
-				{
-					if (__indexg < 1.0f)
-					{
-						QCPP_RETURNG (g::vr_agrt_res);
-						return;
-					}
-					if (__indexg < 2.0f)
-					{
-						QCPP_RETURNG (g::vr_agrt_res + 1);
-						return;
-					}
-					if (__indexg < 3.0f)
-					{
-						QCPP_RETURNG (g::vr_agrt_res + 2);
-						return;
-					}
-					if (__indexg < 4.0f)
-					{
-						QCPP_RETURNG (g::vr_agrt_res + 3);
-						return;
-					}
-				}
-				if (__indexg < 5.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_res + 4);
-					return;
-				}
-				if (__indexg < 6.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_res + 5);
-					return;
-				}
-				if (__indexg < 7.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_res + 6);
-					return;
-				}
-				if (__indexg < 8.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_res + 7);
-					return;
-				}
-			}
-			if (__indexg < 13.0f)
-			{
-				if (__indexg < 9.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_res + 8);
-					return;
-				}
-				if (__indexg < 10.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_res + 9);
-					return;
-				}
-				if (__indexg < 11.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_res + 10);
-					return;
-				}
-				if (__indexg < 12.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_res + 11);
-					return;
-				}
-			}
-			if (__indexg < 13.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_res + 12);
-				return;
-			}
-			if (__indexg < 14.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_res + 13);
-				return;
-			}
-			if (__indexg < 15.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_res + 14);
-				return;
-			}
-			if (__indexg < 16.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_res + 15);
-				return;
-			}
-		}
-		if (__indexg < 25.0f)
-		{
-			if (__indexg < 21.0f)
-			{
-				if (__indexg < 17.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_res + 16);
-					return;
-				}
-				if (__indexg < 18.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_res + 17);
-					return;
-				}
-				if (__indexg < 19.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_res + 18);
-					return;
-				}
-				if (__indexg < 20.0f)
-				{
-					QCPP_RETURNG (g::vr_agrt_res + 19);
-					return;
-				}
-			}
-			if (__indexg < 21.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_res + 20);
-				return;
-			}
-			if (__indexg < 22.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_res + 21);
-				return;
-			}
-			if (__indexg < 23.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_res + 22);
-				return;
-			}
-			if (__indexg < 24.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_res + 23);
-				return;
-			}
-		}
-		if (__indexg < 29.0f)
-		{
-			if (__indexg < 25.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_res + 24);
-				return;
-			}
-			if (__indexg < 26.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_res + 25);
-				return;
-			}
-			if (__indexg < 27.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_res + 26);
-				return;
-			}
-			if (__indexg < 28.0f)
-			{
-				QCPP_RETURNG (g::vr_agrt_res + 27);
-				return;
-			}
-		}
-		if (__indexg < 29.0f)
-		{
-			QCPP_RETURNG (g::vr_agrt_res + 28);
-			return;
-		}
-		if (__indexg < 30.0f)
-		{
-			QCPP_RETURNG (g::vr_agrt_res + 29);
-			return;
-		}
-		if (__indexg < 31.0f)
-		{
-			QCPP_RETURNG (g::vr_agrt_res + 30);
-			return;
-		}
-		if (__indexg < 32.0f)
-		{
-			QCPP_RETURNG (g::vr_agrt_res + 31);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 32.0f));
-	QCPP_RETURNG (g::vr_agrt_res + 31);
-	return;
-}
-
-// vr_armedrepl_test.qc:407
-void ArraySet_vr_agrt_res (float indexs___, float value___)
-{
-	QCPP_ENTERF (25158);
-	// float vr_agrt_res[32];         // per case (kind * 2 + replaced): shots, hits, dmg, guns, packs, ammo, extra, n
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 32.0f))
-		{
-			if (indexs___ < 17.0f)
-			{
-				if (indexs___ < 9.0f)
-				{
-					if (indexs___ < 5.0f)
-					{
-						if (indexs___ < 1.0f)
-						{
-							G->vr_agrt_res[0] = value___;
-							QCPP_LEAVE ();
-							return;
-						}
-						if (indexs___ < 2.0f)
-						{
-							G->vr_agrt_res[1] = value___;
-							QCPP_LEAVE ();
-							return;
-						}
-						if (indexs___ < 3.0f)
-						{
-							G->vr_agrt_res[2] = value___;
-							QCPP_LEAVE ();
-							return;
-						}
-						if (indexs___ < 4.0f)
-						{
-							G->vr_agrt_res[3] = value___;
-							QCPP_LEAVE ();
-							return;
-						}
-					}
-					if (indexs___ < 5.0f)
-					{
-						G->vr_agrt_res[4] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 6.0f)
-					{
-						G->vr_agrt_res[5] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 7.0f)
-					{
-						G->vr_agrt_res[6] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 8.0f)
-					{
-						G->vr_agrt_res[7] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 13.0f)
-				{
-					if (indexs___ < 9.0f)
-					{
-						G->vr_agrt_res[8] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 10.0f)
-					{
-						G->vr_agrt_res[9] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 11.0f)
-					{
-						G->vr_agrt_res[10] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 12.0f)
-					{
-						G->vr_agrt_res[11] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 13.0f)
-				{
-					G->vr_agrt_res[12] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 14.0f)
-				{
-					G->vr_agrt_res[13] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 15.0f)
-				{
-					G->vr_agrt_res[14] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 16.0f)
-				{
-					G->vr_agrt_res[15] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 25.0f)
-			{
-				if (indexs___ < 21.0f)
-				{
-					if (indexs___ < 17.0f)
-					{
-						G->vr_agrt_res[16] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 18.0f)
-					{
-						G->vr_agrt_res[17] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 19.0f)
-					{
-						G->vr_agrt_res[18] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 20.0f)
-					{
-						G->vr_agrt_res[19] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 21.0f)
-				{
-					G->vr_agrt_res[20] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 22.0f)
-				{
-					G->vr_agrt_res[21] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 23.0f)
-				{
-					G->vr_agrt_res[22] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 24.0f)
-				{
-					G->vr_agrt_res[23] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 29.0f)
-			{
-				if (indexs___ < 25.0f)
-				{
-					G->vr_agrt_res[24] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 26.0f)
-				{
-					G->vr_agrt_res[25] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 27.0f)
-				{
-					G->vr_agrt_res[26] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 28.0f)
-				{
-					G->vr_agrt_res[27] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 29.0f)
-			{
-				G->vr_agrt_res[28] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 30.0f)
-			{
-				G->vr_agrt_res[29] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 31.0f)
-			{
-				G->vr_agrt_res[30] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 32.0f)
-			{
-				G->vr_agrt_res[31] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
 
 // vr_armedrepl_test.qc:28
 Str VR_AGRT_CvarName (float i)
@@ -878,7 +230,7 @@ void VR_AGRT_Save ()
 		if (!(i < G->IID_WETSUIT_))
 			break;
 		// vr_agrt_keep[i] = cvar(VR_AGRT_CvarName(i));
-		qc::ArraySet_vr_agrt_keep (i, bi::cvar (Str (QI (qc::VR_AGRT_CvarName (i).bits ()))));
+		game::ref (G->vr_agrt_keep, i) = bi::cvar (Str (QI (qc::VR_AGRT_CvarName (i).bits ())));
 		// }
 		i = i + 1.0f;
 	}
@@ -903,7 +255,7 @@ void VR_AGRT_Restore ()
 		// cvar_set(VR_AGRT_CvarName(i), ftos(vr_agrt_keep[i]));
 		I (OFS_RETURN) = qc::VR_AGRT_CvarName (i).id ();
 		t0 = F (OFS_RETURN);
-		bi::cvar_set (Str (QI (t0)), Str (QI (bi::ftos ((qc::ArrayGet_vr_agrt_keep (i), F (OFS_RETURN))).bits ())));
+		bi::cvar_set (Str (QI (t0)), Str (QI (bi::ftos (game::at (G->vr_agrt_keep, i)).bits ())));
 		// }
 		i = i + 1.0f;
 	}
@@ -1758,16 +1110,16 @@ void VR_AGRT_CountDrops (float c)
 			{
 				// vr_agrt_res[at + 3] = vr_agrt_res[at + 3] + on;
 				t0 = QI (at + 3.0f);
-				t1 = (qc::ArrayGet_vr_agrt_res (at + 3.0f), F (OFS_RETURN)) + on;
-				qc::ArraySet_vr_agrt_res (QF (t0), t1);
+				t1 = game::at (G->vr_agrt_res, at + 3.0f) + on;
+				game::ref (G->vr_agrt_res, QF (t0)) = t1;
 				// else
 				// vr_agrt_res[at + 6] = vr_agrt_res[at + 6] + on;
 			}
 			else
 			{
 				t0 = QI (at + 6.0f);
-				t1 = (qc::ArrayGet_vr_agrt_res (at + 6.0f), F (OFS_RETURN)) + on;
-				qc::ArraySet_vr_agrt_res (QF (t0), t1);
+				t1 = game::at (G->vr_agrt_res, at + 6.0f) + on;
+				game::ref (G->vr_agrt_res, QF (t0)) = t1;
 				// e.weaponinst = world;
 			}
 			Ent (e).set (&qfields::weaponinst, G->world);
@@ -1805,16 +1157,16 @@ void VR_AGRT_CountDrops (float c)
 				mine = on && QF (t0);
 				// vr_agrt_res[at + 4] = vr_agrt_res[at + 4] + mine;
 				t0 = QI (at + 4.0f);
-				t1 = (qc::ArrayGet_vr_agrt_res (at + 4.0f), F (OFS_RETURN)) + mine;
-				qc::ArraySet_vr_agrt_res (QF (t0), t1);
+				t1 = game::at (G->vr_agrt_res, at + 4.0f) + mine;
+				game::ref (G->vr_agrt_res, QF (t0)) = t1;
 				// vr_agrt_res[at + 5] = vr_agrt_res[at + 5] + mine * (e.ammo_shells + e.ammo_cells + e.ammo_nails + e.ammo_rockets);
 				t0 = QI (at + 5.0f);
-				qc::ArrayGet_vr_agrt_res (at + 5.0f);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, at + 5.0f);
 				t1 = E (e)->ammo_shells + E (e)->ammo_cells;
 				t1 = t1 + E (e)->ammo_nails;
 				t2 = E (e)->ammo_rockets;
 				t1 = F (OFS_RETURN) + (mine * (t1 + t2));
-				qc::ArraySet_vr_agrt_res (QF (t0), t1);
+				game::ref (G->vr_agrt_res, QF (t0)) = t1;
 				// remove(e);
 				bi::remove (Ent (e));
 			}
@@ -1869,71 +1221,65 @@ void VR_AGRT_Balance ()
 				}
 				nm = ternary;
 				// float dpsA = vr_agrt_res[a * 8 + 2] / VR_AGRT_FIGHT;
-				qc::ArrayGet_vr_agrt_res ((a * 8.0f) + 2.0f);
-				dpsA = F (OFS_RETURN) / G->MIN_CHARMER_DISTANCE_;
+				dpsA = game::at (G->vr_agrt_res, (a * 8.0f) + 2.0f) / G->MIN_CHARMER_DISTANCE_;
 				// float dpsB = vr_agrt_res[b * 8 + 2] / VR_AGRT_FIGHT;
-				qc::ArrayGet_vr_agrt_res ((b * 8.0f) + 2.0f);
-				dpsB = F (OFS_RETURN) / G->MIN_CHARMER_DISTANCE_;
+				dpsB = game::at (G->vr_agrt_res, (b * 8.0f) + 2.0f) / G->MIN_CHARMER_DISTANCE_;
 				// float accA = vr_agrt_res[a * 8 + 2] / max(1, vr_agrt_res[a * 8]); // (damage a shot: its accuracy; a hit may deal in parts)
-				qc::ArrayGet_vr_agrt_res ((a * 8.0f) + 2.0f);
-				t0 = F (OFS_RETURN);
-				qc::ArrayGet_vr_agrt_res (a * 8.0f);
+				t0 = game::at (G->vr_agrt_res, (a * 8.0f) + 2.0f);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, a * 8.0f);
 				accA = t0 / qbi::max_ (1.0f, F (OFS_RETURN));
 				// float accB = vr_agrt_res[b * 8 + 2] / max(1, vr_agrt_res[b * 8]);
-				qc::ArrayGet_vr_agrt_res ((b * 8.0f) + 2.0f);
-				t0 = F (OFS_RETURN);
-				qc::ArrayGet_vr_agrt_res (b * 8.0f);
+				t0 = game::at (G->vr_agrt_res, (b * 8.0f) + 2.0f);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, b * 8.0f);
 				accB = t0 / qbi::max_ (1.0f, F (OFS_RETURN));
 				// float rateA = vr_agrt_res[a * 8] / VR_AGRT_FIGHT;
-				qc::ArrayGet_vr_agrt_res (a * 8.0f);
-				rateA = F (OFS_RETURN) / G->MIN_CHARMER_DISTANCE_;
+				rateA = game::at (G->vr_agrt_res, a * 8.0f) / G->MIN_CHARMER_DISTANCE_;
 				// float rateB = vr_agrt_res[b * 8] / VR_AGRT_FIGHT;
-				qc::ArrayGet_vr_agrt_res (b * 8.0f);
-				rateB = F (OFS_RETURN) / G->MIN_CHARMER_DISTANCE_;
+				rateB = game::at (G->vr_agrt_res, b * 8.0f) / G->MIN_CHARMER_DISTANCE_;
 				// nm, vr_agrt_res[a * 8], rateA, vr_agrt_res[a * 8 + 1], accA, dpsA, vr_agrt_res[a * 8 + 7]));
-				qc::ArrayGet_vr_agrt_res (a * 8.0f);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, a * 8.0f);
 				F (OFS_PARM0) = (a * 8.0f) + 1.0f;
 				t0 = F (OFS_RETURN);
-				QCPP_CALL (749600, 1, qct::ArrayGet_vr_agrt_res);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, F (OFS_PARM0));
 				F (OFS_PARM0) = (a * 8.0f) + 7.0f;
 				t1 = F (OFS_RETURN);
-				QCPP_CALL (749604, 1, qct::ArrayGet_vr_agrt_res);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, F (OFS_PARM0));
 				qc::VR_AGT_Print (Str (QI (
 				    bi::sprintf (qstr::balance_s_vanilla_g_shots_2f, nm, t0, rateA, t1, accA, dpsA, F (OFS_RETURN)).bits ())));
 				// nm, vr_agrt_res[b * 8], rateB, vr_agrt_res[b * 8 + 1], accB, dpsB, vr_agrt_res[b * 8 + 7]));
-				qc::ArrayGet_vr_agrt_res (b * 8.0f);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, b * 8.0f);
 				F (OFS_PARM0) = (b * 8.0f) + 1.0f;
 				t0 = F (OFS_RETURN);
-				QCPP_CALL (749621, 1, qct::ArrayGet_vr_agrt_res);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, F (OFS_PARM0));
 				F (OFS_PARM0) = (b * 8.0f) + 7.0f;
 				t1 = F (OFS_RETURN);
-				QCPP_CALL (749625, 1, qct::ArrayGet_vr_agrt_res);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, F (OFS_PARM0));
 				qc::VR_AGT_Print (Str (QI (
 				    bi::sprintf (qstr::balance_s_replaced_g_shots_2f, nm, t0, rateB, t1, accB, dpsB, F (OFS_RETURN)).bits ())));
 				// nm, VR_AGRT_KILLS, vr_agrt_res[a * 8 + 3], vr_agrt_res[a * 8 + 4], vr_agrt_res[a * 8 + 5], vr_agrt_res[a * 8 + 6]));
-				qc::ArrayGet_vr_agrt_res ((a * 8.0f) + 3.0f);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, (a * 8.0f) + 3.0f);
 				F (OFS_PARM0) = (a * 8.0f) + 4.0f;
 				t0 = F (OFS_RETURN);
-				QCPP_CALL (749643, 1, qct::ArrayGet_vr_agrt_res);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, F (OFS_PARM0));
 				F (OFS_PARM0) = (a * 8.0f) + 5.0f;
 				t1 = F (OFS_RETURN);
-				QCPP_CALL (749647, 1, qct::ArrayGet_vr_agrt_res);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, F (OFS_PARM0));
 				F (OFS_PARM0) = (a * 8.0f) + 6.0f;
 				t2 = F (OFS_RETURN);
-				QCPP_CALL (749651, 1, qct::ArrayGet_vr_agrt_res);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, F (OFS_PARM0));
 				qc::VR_AGT_Print (Str (QI (
 				    bi::sprintf (qstr::drops_s_vanilla_g_kills_guns, nm, G->IID_ANTIGRAV_, t0, t1, t2, F (OFS_RETURN)).bits ())));
 				// nm, VR_AGRT_KILLS, vr_agrt_res[b * 8 + 3], vr_agrt_res[b * 8 + 4], vr_agrt_res[b * 8 + 5], vr_agrt_res[b * 8 + 6]));
-				qc::ArrayGet_vr_agrt_res ((b * 8.0f) + 3.0f);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, (b * 8.0f) + 3.0f);
 				F (OFS_PARM0) = (b * 8.0f) + 4.0f;
 				t0 = F (OFS_RETURN);
-				QCPP_CALL (749668, 1, qct::ArrayGet_vr_agrt_res);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, F (OFS_PARM0));
 				F (OFS_PARM0) = (b * 8.0f) + 5.0f;
 				t1 = F (OFS_RETURN);
-				QCPP_CALL (749672, 1, qct::ArrayGet_vr_agrt_res);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, F (OFS_PARM0));
 				F (OFS_PARM0) = (b * 8.0f) + 6.0f;
 				t2 = F (OFS_RETURN);
-				QCPP_CALL (749676, 1, qct::ArrayGet_vr_agrt_res);
+				F (OFS_RETURN) = game::at (G->vr_agrt_res, F (OFS_PARM0));
 				qc::VR_AGT_Print (Str (QI (
 				    bi::sprintf (qstr::drops_s_replaced_g_kills_guns, nm, G->IID_ANTIGRAV_, t0, t1, t2, F (OFS_RETURN))
 				        .bits ())));
@@ -1960,31 +1306,27 @@ void VR_AGRT_Balance ()
 				// vr_agrt_res[a * 8 + 3] == VR_AGRT_KILLS && vr_agrt_res[b * 8 + 3] == VR_AGRT_KILLS &&
 				F (OFS_PARM0) = (a * 8.0f) + 3.0f;
 				t0 = F (OFS_RETURN);
-				QCPP_CALL (749738, 1, qct::ArrayGet_vr_agrt_res);
-				t1 = F (OFS_RETURN) == G->IID_ANTIGRAV_;
+				t1 = game::at (G->vr_agrt_res, F (OFS_PARM0)) == G->IID_ANTIGRAV_;
 				if (QI (t1))
 				{
-					qc::ArrayGet_vr_agrt_res ((b * 8.0f) + 3.0f);
-					t2 = F (OFS_RETURN) == G->IID_ANTIGRAV_;
+					t2 = game::at (G->vr_agrt_res, (b * 8.0f) + 3.0f) == G->IID_ANTIGRAV_;
 				}
 				t1 = t1 && t2;
 				if (QI (t1))
 				{
 					// vr_agrt_res[a * 8 + 4] == vr_agrt_res[b * 8 + 4] && vr_agrt_res[a * 8 + 5] == vr_agrt_res[b * 8 + 5]);
-					qc::ArrayGet_vr_agrt_res ((a * 8.0f) + 4.0f);
+					F (OFS_RETURN) = game::at (G->vr_agrt_res, (a * 8.0f) + 4.0f);
 					F (OFS_PARM0) = (b * 8.0f) + 4.0f;
 					t2 = F (OFS_RETURN);
-					QCPP_CALL (749753, 1, qct::ArrayGet_vr_agrt_res);
-					t2 = t2 == F (OFS_RETURN);
+					t2 = t2 == game::at (G->vr_agrt_res, F (OFS_PARM0));
 				}
 				t1 = t1 && t2;
 				if (QI (t1))
 				{
-					qc::ArrayGet_vr_agrt_res ((a * 8.0f) + 5.0f);
+					F (OFS_RETURN) = game::at (G->vr_agrt_res, (a * 8.0f) + 5.0f);
 					F (OFS_PARM0) = (b * 8.0f) + 5.0f;
 					t2 = F (OFS_RETURN);
-					QCPP_CALL (749763, 1, qct::ArrayGet_vr_agrt_res);
-					t2 = t2 == F (OFS_RETURN);
+					t2 = t2 == game::at (G->vr_agrt_res, F (OFS_PARM0));
 				}
 				qc::VR_AGT_Check (Str (QI (t0)), float (t1 && t2));
 				// VR_AGT_Check(sprintf("drops %s: no extra weapon from a replaced one, the vanilla one's chance kept", nm),
@@ -1992,11 +1334,10 @@ void VR_AGRT_Balance ()
 				// vr_agrt_res[b * 8 + 6] == 0 && vr_agrt_res[a * 8 + 6] > 0);
 				F (OFS_PARM0) = (b * 8.0f) + 6.0f;
 				t0 = F (OFS_RETURN);
-				QCPP_CALL (749775, 1, qct::ArrayGet_vr_agrt_res);
-				t1 = F (OFS_RETURN) == 0.0f;
+				t1 = game::at (G->vr_agrt_res, F (OFS_PARM0)) == 0.0f;
 				if (QI (t1))
 				{
-					t2 = (qc::ArrayGet_vr_agrt_res ((a * 8.0f) + 6.0f), F (OFS_RETURN)) > 0.0f;
+					t2 = game::at (G->vr_agrt_res, (a * 8.0f) + 6.0f) > 0.0f;
 				}
 				qc::VR_AGT_Check (Str (QI (t0)), float (t1 && t2));
 				// }
@@ -2092,15 +1433,15 @@ void VR_AGRT_Balance ()
 		// vr_agrt_res[c * 8] = VR_AGRT_Shots() - vr_agrt_shots0;
 		t0 = c * 8.0f;
 		F (OFS_RETURN) = qc::VR_AGRT_Shots ();
-		qc::ArraySet_vr_agrt_res (t0, F (OFS_RETURN) - G->vr_agrt_shots0);
+		game::ref (G->vr_agrt_res, t0) = F (OFS_RETURN) - G->vr_agrt_shots0;
 		// vr_agrt_res[c * 8 + 1] = vr_agr_pl_hits - vr_agrt_hits0;
-		qc::ArraySet_vr_agrt_res ((c * 8.0f) + 1.0f, G->vr_agr_pl_hits - G->vr_agrt_hits0);
+		game::ref (G->vr_agrt_res, (c * 8.0f) + 1.0f) = G->vr_agr_pl_hits - G->vr_agrt_hits0;
 		// vr_agrt_res[c * 8 + 2] = vr_agr_pl_dmg - vr_agrt_dmg0;
-		qc::ArraySet_vr_agrt_res ((c * 8.0f) + 2.0f, G->vr_agr_pl_dmg - G->vr_agrt_dmg0);
+		game::ref (G->vr_agrt_res, (c * 8.0f) + 2.0f) = G->vr_agr_pl_dmg - G->vr_agrt_dmg0;
 		// vr_agrt_res[c * 8 + 7] = vr_agrt_dsum / max(1, vr_agrt_dn); // (its mean distance from you)
 		t0 = (c * 8.0f) + 7.0f;
 		F (OFS_RETURN) = qbi::max_ (1.0f, G->vr_agrt_dn);
-		qc::ArraySet_vr_agrt_res (t0, G->vr_agrt_dsum / F (OFS_RETURN));
+		game::ref (G->vr_agrt_res, t0) = G->vr_agrt_dsum / F (OFS_RETURN);
 		// VR_AGRT_Clear();
 		qc::VR_AGRT_Clear ();
 		// vr_agrt_killed = 0;
@@ -2895,7 +2236,7 @@ void VR_AGRT_Begin ()
 		if (!(i < 32.0f))
 			break;
 		// vr_agrt_res[i] = 0;
-		qc::ArraySet_vr_agrt_res (i, 0.0f);
+		game::ref (G->vr_agrt_res, i) = 0.0f;
 		// }
 		i = i + 1.0f;
 	}
@@ -2906,28 +2247,6 @@ void VR_AGRT_Begin ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_agrt_keep ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_agrt_keep (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_agrt_keep ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_agrt_keep (F (OFS_PARM0));
-}
-void ArrayGet_vr_agrt_res ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_agrt_res (F (OFS_PARM0));
-}
-void ArraySet_vr_agrt_res ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_agrt_res (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void VR_AGRT_CvarName ()
 {
 	float* const qg = qcvm->globals;

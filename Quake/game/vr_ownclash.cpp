@@ -14,6 +14,8 @@ namespace
 {
 namespace g
 {
+constexpr int mh_cp = 6534;
+constexpr int mh_pp = 6507;
 } // namespace g
 namespace fld
 {
@@ -701,17 +703,17 @@ void VR_Clash_Frame (Ent self)
 	c0 = E (b0)->mh_cp_0_;
 	// vector c1 = b0.mh_cp[n0];
 	t0 = n0 * 3.0f;
-	t4 = (qc::ArrayGet_mh_cp (t0), F (OFS_RETURN));
-	t5 = (qc::ArrayGet_mh_cp (t0 + 1.0f), F (OFS_RETURN));
-	t6 = (qc::ArrayGet_mh_cp (t0 + 2.0f), F (OFS_RETURN));
+	t4 = F (g::mh_cp + game::arrayIndex (t0, 27));
+	t5 = F (g::mh_cp + game::arrayIndex (t0 + 1.0f, 27));
+	t6 = F (g::mh_cp + game::arrayIndex (t0 + 2.0f, 27));
 	c1 = QCPP_LOADV3 (b0, QI (t4));
 	// vector d0 = b1.mh_cp[0];
 	d0 = E (b1)->mh_cp_0_;
 	// vector d1 = b1.mh_cp[n1];
 	t0 = n1 * 3.0f;
-	t4 = (qc::ArrayGet_mh_cp (t0), F (OFS_RETURN));
-	t5 = (qc::ArrayGet_mh_cp (t0 + 1.0f), F (OFS_RETURN));
-	t6 = (qc::ArrayGet_mh_cp (t0 + 2.0f), F (OFS_RETURN));
+	t4 = F (g::mh_cp + game::arrayIndex (t0, 27));
+	t5 = F (g::mh_cp + game::arrayIndex (t0 + 1.0f, 27));
+	t6 = F (g::mh_cp + game::arrayIndex (t0 + 2.0f, 27));
 	d1 = QCPP_LOADV3 (b1, QI (t4));
 	// vector a0 = b0.mh_fresh ? b0.mh_pp[0] : c0;
 	if (E (b0)->mh_fresh != 0.0f)
@@ -727,9 +729,9 @@ void VR_Clash_Frame (Ent self)
 	if (E (b0)->mh_fresh != 0.0f)
 	{
 		t0 = n0 * 3.0f;
-		t4 = (qc::ArrayGet_mh_pp (t0), F (OFS_RETURN));
-		t5 = (qc::ArrayGet_mh_pp (t0 + 1.0f), F (OFS_RETURN));
-		t6 = (qc::ArrayGet_mh_pp (t0 + 2.0f), F (OFS_RETURN));
+		t4 = F (g::mh_pp + game::arrayIndex (t0, 27));
+		t5 = F (g::mh_pp + game::arrayIndex (t0 + 1.0f, 27));
+		t6 = F (g::mh_pp + game::arrayIndex (t0 + 2.0f, 27));
 		ternary_77530 = QCPP_LOADV3 (b0, QI (t4));
 	}
 	else
@@ -751,9 +753,9 @@ void VR_Clash_Frame (Ent self)
 	if (E (b1)->mh_fresh != 0.0f)
 	{
 		t0 = n1 * 3.0f;
-		t4 = (qc::ArrayGet_mh_pp (t0), F (OFS_RETURN));
-		t5 = (qc::ArrayGet_mh_pp (t0 + 1.0f), F (OFS_RETURN));
-		t6 = (qc::ArrayGet_mh_pp (t0 + 2.0f), F (OFS_RETURN));
+		t4 = F (g::mh_pp + game::arrayIndex (t0, 27));
+		t5 = F (g::mh_pp + game::arrayIndex (t0 + 1.0f, 27));
+		t6 = F (g::mh_pp + game::arrayIndex (t0 + 2.0f, 27));
 		ternary_77542 = QCPP_LOADV3 (b1, QI (t4));
 	}
 	else

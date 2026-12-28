@@ -2311,7 +2311,7 @@ void VR_ADMelee_CurveTest (Ent p)
 		if (!(i < G->vr_mpt_n))
 			break;
 		// if(vr_mpt_kind[i] != VR_MPT_EDGE)
-		qc::ArrayGet_vr_mpt_kind (i);
+		F (OFS_RETURN) = game::at (G->vr_mpt_kind, i);
 		if (F (OFS_RETURN) != G->cVR_OffHand)
 		{
 			// continue;
@@ -2319,10 +2319,10 @@ void VR_ADMelee_CurveTest (Ent p)
 		}
 		else
 		{
-			c0 = qc::VR_Melee_At ((qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN)));
+			c0 = qc::VR_Melee_At (game::at (G->vr_mpt_f, i));
 			// vector l0 = grip + (far - grip) * vr_mpt_f[i];
 			v3 = far_ - grip;
-			v3 = v3 * (qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN));
+			v3 = v3 * game::at (G->vr_mpt_f, i);
 			l0 = grip + v3;
 			// curvedOuter = curvedOuter + (VR_SegmentBox(c0, c0 + d, outer - half, outer + half) >= 0);
 			t2 = qc::VR_SegmentBox (c0, c0 + d, outer - half, outer + half) >= 0.0f;

@@ -98,8 +98,6 @@ constexpr game::StrImm a_slope {63829}; // "a slope"
 constexpr game::StrImm a_test_charge {63891}; // "a test charge"
 constexpr game::StrImm blast {63823}; // "blast"
 constexpr game::StrImm blow {54630}; // "blow"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm charge {63861}; // "charge"
 constexpr game::StrImm charge_hd {63862}; // "charge_hd"
 constexpr game::StrImm charge_ok {63863}; // "charge_ok"
@@ -196,1145 +194,26 @@ namespace bi = game::bi;
 namespace qc
 {
 
-// vr_kdtrig.qc:37
-void ArraySet_vr_kdt_name (float indexs___, int value___)
-{
-	QCPP_ENTERF (24937);
-	// string vr_kdt_name[9];  // (the hits' seven, then the thrown body and the tackle: VR_KDT_THROWN, VR_KDT_TACKLE)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 9.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_kdt_name[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_kdt_name[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_kdt_name[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_kdt_name[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				if (indexs___ < 5.0f)
-				{
-					G->vr_kdt_name[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_kdt_name[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->vr_kdt_name[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_kdt_name[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 9.0f)
-			{
-				G->vr_kdt_name[8] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_kdtrig.qc:38
-void ArraySet_vr_kdt_on_h (float indexs___, float value___)
-{
-	QCPP_ENTERF (24938);
-	// float vr_kdt_on_h[9];     // its switch's cvar
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 9.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_kdt_on_h[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_kdt_on_h[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_kdt_on_h[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_kdt_on_h[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				if (indexs___ < 5.0f)
-				{
-					G->vr_kdt_on_h[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_kdt_on_h[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->vr_kdt_on_h[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_kdt_on_h[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 9.0f)
-			{
-				G->vr_kdt_on_h[8] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_kdtrig.qc:39
-void ArraySet_vr_kdt_chance_h (float indexs___, float value___)
-{
-	QCPP_ENTERF (24939);
-	// float vr_kdt_chance_h[9]; // its chance's cvar
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 9.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_kdt_chance_h[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_kdt_chance_h[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_kdt_chance_h[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_kdt_chance_h[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				if (indexs___ < 5.0f)
-				{
-					G->vr_kdt_chance_h[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_kdt_chance_h[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->vr_kdt_chance_h[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_kdt_chance_h[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 9.0f)
-			{
-				G->vr_kdt_chance_h[8] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_kdtrig.qc:40
-void ArraySet_vr_kdt_min_h (float indexs___, float value___)
-{
-	QCPP_ENTERF (24940);
-	// float vr_kdt_min_h[9];    // its least damage's cvar (0: none)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 9.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_kdt_min_h[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_kdt_min_h[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_kdt_min_h[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_kdt_min_h[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				if (indexs___ < 5.0f)
-				{
-					G->vr_kdt_min_h[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_kdt_min_h[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->vr_kdt_min_h[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_kdt_min_h[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 9.0f)
-			{
-				G->vr_kdt_min_h[8] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_kdtrig.qc:41
-void ArraySet_vr_kdt_push_h (float indexs___, float value___)
-{
-	QCPP_ENTERF (24941);
-	// float vr_kdt_push_h[9];   // its push's cvar
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 9.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_kdt_push_h[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_kdt_push_h[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_kdt_push_h[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_kdt_push_h[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				if (indexs___ < 5.0f)
-				{
-					G->vr_kdt_push_h[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_kdt_push_h[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->vr_kdt_push_h[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_kdt_push_h[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 9.0f)
-			{
-				G->vr_kdt_push_h[8] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_kdtrig.qc:42
-void ArraySet_vr_kdt_edge (float indexs___, float value___)
-{
-	QCPP_ENTERF (24942);
-	// float vr_kdt_edge[9];     // TRUE: pushed whole over an edge (ragdollshovetopple's ledge); FALSE: toppled where it stands
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 9.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_kdt_edge[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_kdt_edge[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_kdt_edge[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_kdt_edge[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				if (indexs___ < 5.0f)
-				{
-					G->vr_kdt_edge[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_kdt_edge[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->vr_kdt_edge[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_kdt_edge[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 9.0f)
-			{
-				G->vr_kdt_edge[8] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_kdtrig.qc:43
-void ArraySet_vr_kdt_throw (float indexs___, float value___)
-{
-	QCPP_ENTERF (24943);
-	// float vr_kdt_throw[9];    // toppled: units it is carried per push (a blast's throw farther)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 9.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_kdt_throw[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_kdt_throw[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_kdt_throw[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_kdt_throw[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				if (indexs___ < 5.0f)
-				{
-					G->vr_kdt_throw[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_kdt_throw[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->vr_kdt_throw[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_kdt_throw[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 9.0f)
-			{
-				G->vr_kdt_throw[8] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_kdtrig.qc:40
-void ArrayGet_vr_kdt_min_h (float __indexg)
-{
-	QCPP_ENTERF (24944);
-	// float vr_kdt_min_h[9];    // its least damage's cvar (0: none)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_min_h);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_min_h + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_min_h + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_min_h + 3);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_min_h + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_min_h + 5);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_min_h + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_min_h + 7);
-			return;
-		}
-		if (__indexg < 9.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_min_h + 8);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 9.0f));
-	QCPP_RETURNG (g::vr_kdt_min_h + 8);
-	return;
-}
-
-// vr_kdtrig.qc:42
-void ArrayGet_vr_kdt_edge (float __indexg)
-{
-	QCPP_ENTERF (24945);
-	// float vr_kdt_edge[9];     // TRUE: pushed whole over an edge (ragdollshovetopple's ledge); FALSE: toppled where it stands
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_edge);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_edge + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_edge + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_edge + 3);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_edge + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_edge + 5);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_edge + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_edge + 7);
-			return;
-		}
-		if (__indexg < 9.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_edge + 8);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 9.0f));
-	QCPP_RETURNG (g::vr_kdt_edge + 8);
-	return;
-}
-
-// vr_kdtrig.qc:43
-void ArrayGet_vr_kdt_throw (float __indexg)
-{
-	QCPP_ENTERF (24946);
-	// float vr_kdt_throw[9];    // toppled: units it is carried per push (a blast's throw farther)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_throw);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_throw + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_throw + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_throw + 3);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_throw + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_throw + 5);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_throw + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_throw + 7);
-			return;
-		}
-		if (__indexg < 9.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_throw + 8);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 9.0f));
-	QCPP_RETURNG (g::vr_kdt_throw + 8);
-	return;
-}
-
-// vr_kdtrig.qc:38
-void ArrayGet_vr_kdt_on_h (float __indexg)
-{
-	QCPP_ENTERF (24947);
-	// float vr_kdt_on_h[9];     // its switch's cvar
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_on_h);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_on_h + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_on_h + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_on_h + 3);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_on_h + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_on_h + 5);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_on_h + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_on_h + 7);
-			return;
-		}
-		if (__indexg < 9.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_on_h + 8);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 9.0f));
-	QCPP_RETURNG (g::vr_kdt_on_h + 8);
-	return;
-}
-
-// vr_kdtrig.qc:39
-void ArrayGet_vr_kdt_chance_h (float __indexg)
-{
-	QCPP_ENTERF (24948);
-	// float vr_kdt_chance_h[9]; // its chance's cvar
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_chance_h);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_chance_h + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_chance_h + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_chance_h + 3);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_chance_h + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_chance_h + 5);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_chance_h + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_chance_h + 7);
-			return;
-		}
-		if (__indexg < 9.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_chance_h + 8);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 9.0f));
-	QCPP_RETURNG (g::vr_kdt_chance_h + 8);
-	return;
-}
-
-// vr_kdtrig.qc:37
-void ArrayGet_vr_kdt_name (float __indexg)
-{
-	QCPP_ENTERF (24949);
-	// string vr_kdt_name[9];  // (the hits' seven, then the thrown body and the tackle: VR_KDT_THROWN, VR_KDT_TACKLE)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_name);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_name + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_name + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_name + 3);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_name + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_name + 5);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_name + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_name + 7);
-			return;
-		}
-		if (__indexg < 9.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_name + 8);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 9.0f));
-	QCPP_RETURNG (g::vr_kdt_name + 8);
-	return;
-}
-
-// vr_kdtrig.qc:41
-void ArrayGet_vr_kdt_push_h (float __indexg)
-{
-	QCPP_ENTERF (24950);
-	// float vr_kdt_push_h[9];   // its push's cvar
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_push_h);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_push_h + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_push_h + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_push_h + 3);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_push_h + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_push_h + 5);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_push_h + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_push_h + 7);
-			return;
-		}
-		if (__indexg < 9.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_push_h + 8);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 9.0f));
-	QCPP_RETURNG (g::vr_kdt_push_h + 8);
-	return;
-}
-
-// vr_kdtrig.qc:1302
-void ArrayGet_vr_kdt_took (float __indexg)
-{
-	QCPP_ENTERF (24951);
-	// float vr_kdt_took[9]; // the trials' (one run at a time): how many each situation took
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_took);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_took + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_took + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_took + 3);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_took + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_kdt_took + 5);
-				return;
-			}
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_took + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_took + 7);
-			return;
-		}
-		if (__indexg < 9.0f)
-		{
-			QCPP_RETURNG (g::vr_kdt_took + 8);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 9.0f));
-	QCPP_RETURNG (g::vr_kdt_took + 8);
-	return;
-}
-
-// vr_kdtrig.qc:1302
-void ArraySet_vr_kdt_took (float indexs___, float value___)
-{
-	QCPP_ENTERF (24952);
-	// float vr_kdt_took[9]; // the trials' (one run at a time): how many each situation took
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 9.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_kdt_took[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_kdt_took[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_kdt_took[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_kdt_took[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				if (indexs___ < 5.0f)
-				{
-					G->vr_kdt_took[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_kdt_took[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->vr_kdt_took[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_kdt_took[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 9.0f)
-			{
-				G->vr_kdt_took[8] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
 
 // vr_kdtrig.qc:68
 void VR_KdTrig_Def (float i, game::Str xName, float xOnH, float xChanceH, float xMinH, float xPushH, float xEdge, float xThrow)
 {
+	QCPP_VM ();
 	const FnFrame frame (fnum::VR_KdTrig_Def);
 	// vr_kdt_name[i] = xName;
-	qc::ArraySet_vr_kdt_name (i, xName.id ());
+	game::ref (G->vr_kdt_name, i) = xName.id ();
 	// vr_kdt_on_h[i] = xOnH;
-	qc::ArraySet_vr_kdt_on_h (i, xOnH);
+	game::ref (G->vr_kdt_on_h, i) = xOnH;
 	// vr_kdt_chance_h[i] = xChanceH;
-	qc::ArraySet_vr_kdt_chance_h (i, xChanceH);
+	game::ref (G->vr_kdt_chance_h, i) = xChanceH;
 	// vr_kdt_min_h[i] = xMinH;
-	qc::ArraySet_vr_kdt_min_h (i, xMinH);
+	game::ref (G->vr_kdt_min_h, i) = xMinH;
 	// vr_kdt_push_h[i] = xPushH;
-	qc::ArraySet_vr_kdt_push_h (i, xPushH);
+	game::ref (G->vr_kdt_push_h, i) = xPushH;
 	// vr_kdt_edge[i] = xEdge;
-	qc::ArraySet_vr_kdt_edge (i, xEdge);
+	game::ref (G->vr_kdt_edge, i) = xEdge;
 	// vr_kdt_throw[i] = xThrow;
-	qc::ArraySet_vr_kdt_throw (i, xThrow);
+	game::ref (G->vr_kdt_throw, i) = xThrow;
 	// };
 }
 
@@ -1621,10 +500,10 @@ float VR_KdTrig_Match (float i, Ent e, Ent inflictor, Ent attacker, float xDamag
 	// vr_kdt_way = dir;
 	G->vr_kdt_way = dir;
 	// float least = vr_kdt_min_h[i] ? max(1, cvar_hget(vr_kdt_min_h[i]) * vr_kdt_resist) : 1;
-	t0 = (qc::ArrayGet_vr_kdt_min_h (i), F (OFS_RETURN)) != 0.0f;
+	t0 = game::at (G->vr_kdt_min_h, i) != 0.0f;
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qbi::cvar_hget ((qc::ArrayGet_vr_kdt_min_h (i), F (OFS_RETURN)));
+		F (OFS_RETURN) = qbi::cvar_hget (game::at (G->vr_kdt_min_h, i));
 		t0 = qbi::max_ (1.0f, F (OFS_RETURN) * G->vr_kdt_resist);
 		ternary = t0;
 	}
@@ -1637,7 +516,7 @@ float VR_KdTrig_Match (float i, Ent e, Ent inflictor, Ent attacker, float xDamag
 	F (OFS_RETURN) = qbi::max_ (1.0f, xDamage / least);
 	G->vr_kdt_weight = qbi::min_ (1.5f, F (OFS_RETURN));
 	// if(vr_kdt_min_h[i] && xDamage < least)
-	t0 = (qc::ArrayGet_vr_kdt_min_h (i), F (OFS_RETURN));
+	t0 = game::at (G->vr_kdt_min_h, i);
 	t1 = xDamage < least;
 	if (t0 && t1)
 	{
@@ -2052,7 +931,7 @@ float VR_KdTrig_Down (Ent e, float i, float xPush)
 		return 0.0f;
 	}
 	// float edge = vr_kdt_edge[i] && vr_kdt_past > 0;
-	t0 = (qc::ArrayGet_vr_kdt_edge (i), F (OFS_RETURN));
+	t0 = game::at (G->vr_kdt_edge, i);
 	edge = t0 && (G->vr_kdt_past > 0.0f);
 	// float reach = edge ? vr_kdt_past : vr_kdt_reach_set > 0 ? vr_kdt_reach_set : 8 + vr_kdt_throw[i] * xPush;
 	if (edge != 0.0f)
@@ -2067,7 +946,7 @@ float VR_KdTrig_Down (Ent e, float i, float xPush)
 		}
 		else
 		{
-			t0 = (qc::ArrayGet_vr_kdt_throw (i), F (OFS_RETURN)) * xPush;
+			t0 = game::at (G->vr_kdt_throw, i) * xPush;
 			ternary_77509 = 8.0f + t0;
 		}
 		ternary = ternary_77509;
@@ -2479,10 +1358,10 @@ float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 		if (!(i < G->AID_PLASMA_))
 			break;
 		// float base = cvar_hget(vr_kdt_on_h[i]) ? max(0, cvar_hget(vr_kdt_chance_h[i])) : 0;
-		t0 = qbi::cvar_hget ((qc::ArrayGet_vr_kdt_on_h (i), F (OFS_RETURN))) != 0.0f;
+		t0 = qbi::cvar_hget (game::at (G->vr_kdt_on_h, i)) != 0.0f;
 		if (QI (t0))
 		{
-			F (OFS_RETURN) = qbi::cvar_hget ((qc::ArrayGet_vr_kdt_chance_h (i), F (OFS_RETURN)));
+			F (OFS_RETURN) = qbi::cvar_hget (game::at (G->vr_kdt_chance_h, i));
 			t0 = qbi::max_ (0.0f, F (OFS_RETURN));
 			ternary_77515 = t0;
 		}
@@ -2502,7 +1381,7 @@ float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 		}
 		else
 		{
-			t0 = (qc::ArrayGet_vr_kdt_edge (i), F (OFS_RETURN));
+			t0 = game::at (G->vr_kdt_edge, i);
 			if (t0 && (!looked))
 			{
 				// VR_KdTrig_Behind(targ, dir);
@@ -2538,7 +1417,7 @@ float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 					if (loud >= 2.0f)
 					{
 						// dprint(sprintf("kdtrig: %s on %s (%.0f damage): chance %.2f, roll %.2f: stands\n", vr_kdt_name[i],
-						qc::ArrayGet_vr_kdt_name (i);
+						I (OFS_RETURN) = game::at (G->vr_kdt_name, i);
 						// targ.classname, dmg, chance, roll));
 						bi::dprint (bi::sprintf (qstr::kdtrig_s_on_s_0f_damage,
 						                         F (OFS_RETURN),
@@ -2555,7 +1434,7 @@ float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 					F (OFS_RETURN) = qbi::max_ (0.600000024f, 0.600000024f * G->vr_kdt_weight);
 					F (OFS_RETURN) = qbi::min_ (1.25f, F (OFS_RETURN));
 					t0 = F (OFS_RETURN);
-					F (OFS_RETURN) = qbi::cvar_hget ((qc::ArrayGet_vr_kdt_push_h (i), F (OFS_RETURN)));
+					F (OFS_RETURN) = qbi::cvar_hget (game::at (G->vr_kdt_push_h, i));
 					push = t0 * qbi::max_ (0.0f, F (OFS_RETURN));
 					// if(!VR_KdTrig_Down(targ, i, push))
 					t0 = qc::VR_KdTrig_Down (targ, i, push);
@@ -2565,7 +1444,7 @@ float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 						if (loud != 0.0f)
 						{
 							// dprint(sprintf("kdtrig: %s on %s: no ragdoll (no room)\n", vr_kdt_name[i], targ.classname));
-							qc::ArrayGet_vr_kdt_name (i);
+							I (OFS_RETURN) = game::at (G->vr_kdt_name, i);
 							bi::dprint (
 							    bi::sprintf (qstr::kdtrig_s_on_s_no_ragdoll, F (OFS_RETURN), E (targ)->classname.bits ()));
 						}
@@ -2577,7 +1456,7 @@ float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 					{
 						// dprint(sprintf("kdtrig: %s on %s (%.0f damage, %g pellets): chance %.2f, roll %.2f: down", vr_kdt_name[i],
 						// targ.classname, dmg, VR_Hit_Pellets(), chance, roll));
-						t0 = (qc::ArrayGet_vr_kdt_name (i), F (OFS_RETURN));
+						t0 = F (g::vr_kdt_name + game::arrayIndex (i, 9));
 						F (OFS_RETURN) = qc::VR_Hit_Pellets ();
 						bi::dprint (bi::sprintf (qstr::kdtrig_s_on_s_0f_damage_2,
 						                         t0,
@@ -2672,7 +1551,7 @@ void VR_KdTrig_Stands (float i, Ent m, game::Str xWhy)
 		// m.vr_kdt_said = time + 0.5;
 		m.set (&qfields::vr_kdt_said, G->time + 0.5f);
 		// dprint(sprintf("kdtrig: %s on %s: stands (%s)\n", vr_kdt_name[i], m.classname, xWhy));
-		qc::ArrayGet_vr_kdt_name (i);
+		I (OFS_RETURN) = game::at (G->vr_kdt_name, i);
 		bi::dprint (bi::sprintf (qstr::kdtrig_s_on_s_stands_s, F (OFS_RETURN), E (m)->classname.bits (), xWhy));
 	}
 	// };
@@ -2726,7 +1605,7 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 		qc::VR_KdTrig_Init ();
 	}
 	// if(!cvar_hget(vr_kdt_on_h[i]))
-	t0 = qbi::cvar_hget ((qc::ArrayGet_vr_kdt_on_h (i), F (OFS_RETURN)));
+	t0 = qbi::cvar_hget (game::at (G->vr_kdt_on_h, i));
 	if (!QI (t0))
 	{
 		// return 0;
@@ -2743,7 +1622,7 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 		return 0.0f;
 	}
 	// float base = max(0, cvar_hget(vr_kdt_chance_h[i])) * max(0, monstergroupget(m, MGP_LEDGE + i)) * VR_KD_Scale(m);
-	F (OFS_RETURN) = qbi::cvar_hget ((qc::ArrayGet_vr_kdt_chance_h (i), F (OFS_RETURN)));
+	F (OFS_RETURN) = qbi::cvar_hget (game::at (G->vr_kdt_chance_h, i));
 	F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
 	I (OFS_PARM0) = m.ofs ();
 	F (OFS_PARM1) = G->VR_ATT_DAGGER_ + i;
@@ -2812,7 +1691,7 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 	}
 	least = ternary;
 	// float pushK = max(0, cvar_hget(vr_kdt_push_h[i]));
-	F (OFS_RETURN) = qbi::cvar_hget ((qc::ArrayGet_vr_kdt_push_h (i), F (OFS_RETURN)));
+	F (OFS_RETURN) = qbi::cvar_hget (game::at (G->vr_kdt_push_h, i));
 	pushK = qbi::max_ (0.0f, F (OFS_RETURN));
 	// float knock = 0;
 	knock = 0.0f;
@@ -2910,7 +1789,7 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 			if (down && loud)
 			{
 				// vr_kdt_name[i], m.classname, about, push, knock > 0 ? knock : 8 + vr_kdt_throw[i] * push,
-				qc::ArrayGet_vr_kdt_name (i);
+				I (OFS_RETURN) = game::at (G->vr_kdt_name, i);
 				t1 = F (OFS_RETURN);
 				if (knock > 0.0f)
 				{
@@ -2918,7 +1797,7 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 				}
 				else
 				{
-					t0 = (qc::ArrayGet_vr_kdt_throw (i), F (OFS_RETURN)) * push;
+					t0 = game::at (G->vr_kdt_throw, i) * push;
 					ternary_77525 = 8.0f + t0;
 					// vr_kdt_launch, vectoyaw(dir)));
 				}
@@ -2948,7 +1827,7 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 			if (loud != 0.0f)
 			{
 				// dprint(sprintf("kdtrig: %s on %s: no ragdoll (no room)\n", vr_kdt_name[i], m.classname));
-				qc::ArrayGet_vr_kdt_name (i);
+				I (OFS_RETURN) = game::at (G->vr_kdt_name, i);
 				bi::dprint (bi::sprintf (qstr::kdtrig_s_on_s_no_ragdoll, F (OFS_RETURN), E (m)->classname.bits ()));
 			}
 			// else if(loud >= 2)
@@ -2956,7 +1835,7 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 		else if (loud >= 2.0f)
 		{
 			// dprint(sprintf("kdtrig: %s on %s: chance %.2f, roll %.2f: staggers instead\n", vr_kdt_name[i], m.classname,
-			qc::ArrayGet_vr_kdt_name (i);
+			I (OFS_RETURN) = game::at (G->vr_kdt_name, i);
 			// chance, roll));
 			bi::dprint (bi::sprintf (qstr::kdtrig_s_on_s_chance_2f, F (OFS_RETURN), E (m)->classname.bits (), chance, roll));
 		}
@@ -2998,7 +1877,7 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 	if (loud != 0.0f)
 	{
 		// dprint(sprintf("kdtrig: %s on %s: staggers (%s%s; back %.0f units)\n", vr_kdt_name[i], m.classname, about,
-		qc::ArrayGet_vr_kdt_name (i);
+		I (OFS_RETURN) = game::at (G->vr_kdt_name, i);
 		// cls == 1 ? ": a heavier class" : "", back));
 		t1 = F (OFS_RETURN);
 		if (cls_ == 1.0f)
@@ -4869,7 +3748,7 @@ void VR_KdTrig_TrialThink ()
 	// k ? vr_kdt_name[k - 1] : "stands", m.vr_knockdown == 1 ? (m.vr_kd_stagger ? ", staggering" : ", down") :
 	if (k != 0.0f)
 	{
-		t0 = (qc::ArrayGet_vr_kdt_name (k - 1.0f), F (OFS_RETURN));
+		t0 = F (g::vr_kdt_name + game::arrayIndex (k - 1.0f, 9));
 		ternary_77525 = QI (t0);
 	}
 	else
@@ -4914,8 +3793,8 @@ void VR_KdTrig_TrialThink ()
 		game::self ().set (&qfields::vr_kdt_trial_fired, E (G->self)->vr_kdt_trial_fired + 1.0f);
 		// vr_kdt_took[k - 1] = vr_kdt_took[k - 1] + 1;
 		t0 = k - 1.0f;
-		t1 = (qc::ArrayGet_vr_kdt_took (k - 1.0f), F (OFS_RETURN)) + 1.0f;
-		qc::ArraySet_vr_kdt_took (t0, t1);
+		t1 = game::at (G->vr_kdt_took, k - 1.0f) + 1.0f;
+		game::ref (G->vr_kdt_took, t0) = t1;
 	}
 	// VR_KdTrig_TestClear();
 	qc::VR_KdTrig_TestClear ();
@@ -5135,7 +4014,7 @@ void VR_KdTrig_Frame ()
 			if (!(j < G->AID_PLASMA_))
 				break;
 			// vr_kdt_took[j] = 0;
-			qc::ArraySet_vr_kdt_took (j, 0.0f);
+			game::ref (G->vr_kdt_took, j) = 0.0f;
 			// }
 			j = j + 1.0f;
 		}
@@ -5186,94 +4065,6 @@ void VR_KdTrig_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_kdt_name ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_kdt_name (F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_kdt_on_h ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_kdt_on_h (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_kdt_chance_h ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_kdt_chance_h (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_kdt_min_h ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_kdt_min_h (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_kdt_push_h ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_kdt_push_h (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_kdt_edge ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_kdt_edge (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_kdt_throw ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_kdt_throw (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_kdt_min_h ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_kdt_min_h (F (OFS_PARM0));
-}
-void ArrayGet_vr_kdt_edge ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_kdt_edge (F (OFS_PARM0));
-}
-void ArrayGet_vr_kdt_throw ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_kdt_throw (F (OFS_PARM0));
-}
-void ArrayGet_vr_kdt_on_h ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_kdt_on_h (F (OFS_PARM0));
-}
-void ArrayGet_vr_kdt_chance_h ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_kdt_chance_h (F (OFS_PARM0));
-}
-void ArrayGet_vr_kdt_name ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_kdt_name (F (OFS_PARM0));
-}
-void ArrayGet_vr_kdt_push_h ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_kdt_push_h (F (OFS_PARM0));
-}
-void ArrayGet_vr_kdt_took ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_kdt_took (F (OFS_PARM0));
-}
-void ArraySet_vr_kdt_took ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_kdt_took (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void VR_KdTrig_Def ()
 {
 	float* const qg = qcvm->globals;

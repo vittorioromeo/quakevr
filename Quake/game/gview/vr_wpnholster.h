@@ -52,7 +52,10 @@ struct qgv_vr_wpnholster
 	float VR_MELEE_JUMP_; // 692
 	int _693[232];
 	float vr_grip_sticky_test; // 925
-	int _926[504];
+	int _926[22];
+	int holsterhover[6]; // 948
+	int holsterprevhover[6]; // 954
+	int _960[470];
 	float cvarh_developer; // 1430
 	int _1431[18];
 	float cvarh_sv_gravity; // 1449

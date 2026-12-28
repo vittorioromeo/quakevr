@@ -397,13 +397,13 @@ float VR_Clash_E2EGap (Ent self)
 	b1 = qc::VR_Blow (self, G->cVR_OffHand).ofs ();
 	// return VR_AG_SegDist(b0.mh_cp[0], b0.mh_cp[b0.mh_n - 1], b1.mh_cp[0], b1.mh_cp[b1.mh_n - 1]);
 	t0 = (E (b0)->mh_n - 1.0f) * 3.0f;
-	t1 = (qc::ArrayGet_mh_cp (t0), F (OFS_RETURN));
-	t2 = (qc::ArrayGet_mh_cp (t0 + 1.0f), F (OFS_RETURN));
-	t3 = (qc::ArrayGet_mh_cp (t0 + 2.0f), F (OFS_RETURN));
+	t1 = F (g::mh_cp + game::arrayIndex (t0, 27));
+	t2 = F (g::mh_cp + game::arrayIndex (t0 + 1.0f, 27));
+	t3 = F (g::mh_cp + game::arrayIndex (t0 + 2.0f, 27));
 	t0 = (E (b1)->mh_n - 1.0f) * 3.0f;
-	t4 = (qc::ArrayGet_mh_cp (t0), F (OFS_RETURN));
-	t5 = (qc::ArrayGet_mh_cp (t0 + 1.0f), F (OFS_RETURN));
-	t6 = (qc::ArrayGet_mh_cp (t0 + 2.0f), F (OFS_RETURN));
+	t4 = F (g::mh_cp + game::arrayIndex (t0, 27));
+	t5 = F (g::mh_cp + game::arrayIndex (t0 + 1.0f, 27));
+	t6 = F (g::mh_cp + game::arrayIndex (t0 + 2.0f, 27));
 	return qc::VR_AG_SegDist (E (b0)->mh_cp_0_, QCPP_LOADV3 (b0, QI (t1)), E (b1)->mh_cp_0_, QCPP_LOADV3 (b1, QI (t4)));
 }
 

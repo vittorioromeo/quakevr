@@ -28,6 +28,8 @@ namespace
 {
 namespace g
 {
+constexpr int mh_cp = 6534;
+constexpr int mh_pp = 6507;
 constexpr int AD_KEY_WIDS_ = 35853;
 constexpr int AD_KEY_BITS_ = 35846;
 constexpr int AD_UPGRADES_ = 35867;
@@ -172,7 +174,6 @@ namespace qstr
 constexpr game::StrImm ad_tears {70369}; // "ad_tears"
 constexpr game::StrImm adshots_pellet_s_part_g_damage {70390}; // "adshots: pellet %s part %g damage %g pop %g at %v\n"
 constexpr game::StrImm adshots_pop_blast_g_chance_3f {70389}; // "adshots: pop blast %g chance %.3f before %.3f roll %.3f\n"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm falling {56575}; // "falling"
 constexpr game::StrImm func_weapon_grabbable {58193}; // "func_weapon_grabbable"
@@ -212,418 +213,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_ad_bridge.qc:641
-void ArrayGet_AD_KEY_WIDS (float __indexg)
-{
-	QCPP_ENTERF (24993);
-	// float AD_KEY_WIDS[7] = { WID_SHOTGUN, WID_SUPER_SHOTGUN, WID_NAILGUN, WID_SUPER_NAILGUN, WID_GRENADE_LAUNCHER,
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 4.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::AD_KEY_WIDS_);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::AD_KEY_WIDS_ + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::AD_KEY_WIDS_ + 2);
-				return;
-			}
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::AD_KEY_WIDS_ + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::AD_KEY_WIDS_ + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::AD_KEY_WIDS_ + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::AD_KEY_WIDS_ + 6);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 7.0f));
-	QCPP_RETURNG (g::AD_KEY_WIDS_ + 6);
-	return;
-}
-
-// vr_ad_bridge.qc:639
-void ArrayGet_AD_KEY_BITS (float __indexg)
-{
-	QCPP_ENTERF (24994);
-	// float AD_KEY_BITS[7] = { ad_IT_SHOTGUN, ad_IT_SUPER_SHOTGUN, ad_IT_NAILGUN, ad_IT_SUPER_NAILGUN, ad_IT_GRENADE_LAUNCHER,
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 4.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::AD_KEY_BITS_);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::AD_KEY_BITS_ + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::AD_KEY_BITS_ + 2);
-				return;
-			}
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::AD_KEY_BITS_ + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::AD_KEY_BITS_ + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::AD_KEY_BITS_ + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::AD_KEY_BITS_ + 6);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 7.0f));
-	QCPP_RETURNG (g::AD_KEY_BITS_ + 6);
-	return;
-}
-
-// vr_ad_bridge.qc:691
-void ArrayGet_order (float __indexg)
-{
-	QCPP_ENTERF (24995);
-	constexpr int l_order = 77508;
-	// float order[8];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (l_order);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (l_order + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (l_order + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (l_order + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (l_order + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (l_order + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (l_order + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (l_order + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (l_order + 7);
-	return;
-}
-
-// vr_ad_bridge.qc:987
-void ArrayGet_AD_UPGRADES (float __indexg)
-{
-	QCPP_ENTERF (24996);
-	// {
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 11.0f)
-		{
-			if (__indexg < 6.0f)
-			{
-				if (__indexg < 3.0f)
-				{
-					if (__indexg < 1.0f)
-					{
-						QCPP_RETURNG (g::AD_UPGRADES_);
-						return;
-					}
-					if (__indexg < 2.0f)
-					{
-						QCPP_RETURNG (g::AD_UPGRADES_ + 1);
-						return;
-					}
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::AD_UPGRADES_ + 2);
-					return;
-				}
-				if (__indexg < 4.0f)
-				{
-					QCPP_RETURNG (g::AD_UPGRADES_ + 3);
-					return;
-				}
-				if (__indexg < 5.0f)
-				{
-					QCPP_RETURNG (g::AD_UPGRADES_ + 4);
-					return;
-				}
-			}
-			if (__indexg < 8.0f)
-			{
-				if (__indexg < 6.0f)
-				{
-					QCPP_RETURNG (g::AD_UPGRADES_ + 5);
-					return;
-				}
-				if (__indexg < 7.0f)
-				{
-					QCPP_RETURNG (g::AD_UPGRADES_ + 6);
-					return;
-				}
-			}
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::AD_UPGRADES_ + 7);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::AD_UPGRADES_ + 8);
-				return;
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::AD_UPGRADES_ + 9);
-				return;
-			}
-		}
-		if (__indexg < 16.0f)
-		{
-			if (__indexg < 13.0f)
-			{
-				if (__indexg < 11.0f)
-				{
-					QCPP_RETURNG (g::AD_UPGRADES_ + 10);
-					return;
-				}
-				if (__indexg < 12.0f)
-				{
-					QCPP_RETURNG (g::AD_UPGRADES_ + 11);
-					return;
-				}
-			}
-			if (__indexg < 13.0f)
-			{
-				QCPP_RETURNG (g::AD_UPGRADES_ + 12);
-				return;
-			}
-			if (__indexg < 14.0f)
-			{
-				QCPP_RETURNG (g::AD_UPGRADES_ + 13);
-				return;
-			}
-			if (__indexg < 15.0f)
-			{
-				QCPP_RETURNG (g::AD_UPGRADES_ + 14);
-				return;
-			}
-		}
-		if (__indexg < 19.0f)
-		{
-			if (__indexg < 16.0f)
-			{
-				QCPP_RETURNG (g::AD_UPGRADES_ + 15);
-				return;
-			}
-			if (__indexg < 17.0f)
-			{
-				QCPP_RETURNG (g::AD_UPGRADES_ + 16);
-				return;
-			}
-			if (__indexg < 18.0f)
-			{
-				QCPP_RETURNG (g::AD_UPGRADES_ + 17);
-				return;
-			}
-		}
-		if (__indexg < 19.0f)
-		{
-			QCPP_RETURNG (g::AD_UPGRADES_ + 18);
-			return;
-		}
-		if (__indexg < 20.0f)
-		{
-			QCPP_RETURNG (g::AD_UPGRADES_ + 19);
-			return;
-		}
-		if (__indexg < 21.0f)
-		{
-			QCPP_RETURNG (g::AD_UPGRADES_ + 20);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 21.0f));
-	QCPP_RETURNG (g::AD_UPGRADES_ + 20);
-	return;
-}
-
-// vr_ad_bridge.qc:1182
-void ArrayGet_wids_24997 (float __indexg)
-{
-	QCPP_ENTERF (24997);
-	constexpr int l_wids = 77501;
-	// float wids[8];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (l_wids);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (l_wids + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (l_wids + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (l_wids + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (l_wids + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (l_wids + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (l_wids + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (l_wids + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (l_wids + 7);
-	return;
-}
-
-// vr_ad_bridge.qc:1207
-void ArrayGet_wids_24998 (float __indexg)
-{
-	QCPP_ENTERF (24998);
-	constexpr int l_wids = 77501;
-	// float wids[8];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (l_wids);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (l_wids + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (l_wids + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (l_wids + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (l_wids + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (l_wids + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (l_wids + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (l_wids + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (l_wids + 7);
-	return;
-}
 
 
 // vr_ad_bridge.qc:19
@@ -1904,11 +1493,11 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 			break;
 		// float wid = AD_KEY_WIDS[n];
 		I (g::parm0) = I (l_n);
-		QCPP_CALL (616739, 1, qct::ArrayGet_AD_KEY_WIDS);
+		I (OFS_RETURN) = I (g::AD_KEY_WIDS_ + game::arrayIndex (F (OFS_PARM0), 7));
 		I (l_wid) = I (l_return);
 		// float bit = AD_KEY_BITS[n];
 		I (g::parm0) = I (l_n);
-		QCPP_CALL (616742, 1, qct::ArrayGet_AD_KEY_BITS);
+		I (OFS_RETURN) = I (g::AD_KEY_BITS_ + game::arrayIndex (F (OFS_PARM0), 7));
 		I (l_bit) = I (l_return);
 		// if(xTake & bit)
 		F (86473) = (float)((int)F (l_xTake) & (int)F (l_bit));
@@ -2006,7 +1595,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 						break;
 					// if(AD_ParmWid(order[i]) == WID_FIST)
 					I (g::parm0) = I (l_i);
-					QCPP_CALL (616802, 1, qct::ArrayGet_order);
+					I (OFS_RETURN) = I (l_order + game::arrayIndex (F (OFS_PARM0), 8));
 					I (g::parm0) = I (l_return);
 					QCPP_CALL (616804, 1, qct::AD_ParmWid);
 					F (86473) = F (l_return) == 0.0f;
@@ -2014,7 +1603,7 @@ void AD_WorldWeaponKeysWith (float p0, float p1, float p2)
 					{
 						// slot = order[i];
 						I (g::parm0) = I (l_i);
-						QCPP_CALL (616808, 1, qct::ArrayGet_order);
+						I (OFS_RETURN) = I (l_order + game::arrayIndex (F (OFS_PARM0), 8));
 						I (l_slot) = I (l_return);
 					}
 					// }
@@ -2836,7 +2425,7 @@ float AD_UpgradeRow (float xWid)
 		if (!(i < 3.0f))
 			break;
 		// if(AD_UPGRADES[i].wid == xWid) return i;
-		t0 = (qc::ArrayGet_AD_UPGRADES (i * 7.0f), F (OFS_RETURN)) == xWid;
+		t0 = F (g::AD_UPGRADES_ + game::arrayIndex (i * 7.0f, 21)) == xWid;
 		if (t0)
 		{
 			return i;
@@ -2854,7 +2443,7 @@ float AD_UpgradeWid (float i)
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_UpgradeWid);
 	// float(float i) AD_UpgradeWid = { return AD_UPGRADES[i].wid; };
-	return (qc::ArrayGet_AD_UPGRADES (i * 7.0f), F (OFS_RETURN));
+	return F (g::AD_UPGRADES_ + game::arrayIndex (i * 7.0f, 21));
 }
 
 // vr_ad_bridge.qc:1006
@@ -2863,7 +2452,7 @@ Str AD_UpgradeMapClass (float i)
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_UpgradeMapClass);
 	// string(float i) AD_UpgradeMapClass = { return AD_UPGRADES[i].mapclass; };
-	return Str ((qc::ArrayGet_AD_UPGRADES ((i * 7.0f) + 6.0f), I (OFS_RETURN)));
+	return Str (I (g::AD_UPGRADES_ + game::arrayIndex ((i * 7.0f) + 6.0f, 21)));
 }
 
 // vr_ad_bridge.qc:1007
@@ -2872,7 +2461,7 @@ Str AD_UpgradeVRModel (float i)
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_UpgradeVRModel);
 	// string(float i) AD_UpgradeVRModel = { return AD_UPGRADES[i].vrmodel; };
-	return Str ((qc::ArrayGet_AD_UPGRADES ((i * 7.0f) + 2.0f), I (OFS_RETURN)));
+	return Str (I (g::AD_UPGRADES_ + game::arrayIndex ((i * 7.0f) + 2.0f, 21)));
 }
 
 // vr_ad_bridge.qc:1011
@@ -2889,7 +2478,7 @@ float AD_UpgradeFor (float xWid)
 		ternary = 0.0f;
 		return ternary;
 	}
-	ternary = (qc::ArrayGet_AD_UPGRADES ((i * 7.0f) + 1.0f), F (OFS_RETURN));
+	ternary = F (g::AD_UPGRADES_ + game::arrayIndex ((i * 7.0f) + 1.0f, 21));
 	return ternary;
 }
 
@@ -2908,7 +2497,7 @@ Str AD_VRModelName (float xWid)
 		ternary = qstr::empty.id ();
 		return Str (ternary);
 	}
-	ternary = (qc::ArrayGet_AD_UPGRADES ((i * 7.0f) + 2.0f), I (OFS_RETURN));
+	ternary = I (g::AD_UPGRADES_ + game::arrayIndex ((i * 7.0f) + 2.0f, 21));
 	return Str (ternary);
 }
 
@@ -2929,7 +2518,7 @@ void AD_EnsureVRModel (Str xModel)
 		if (!(i < 3.0f))
 			break;
 		// if(xModel == AD_UPGRADES[i].vrmodel) bit = pow(2, i);
-		t0 = QCPP_SEQ (xModel, (qc::ArrayGet_AD_UPGRADES ((i * 7.0f) + 2.0f), I (OFS_RETURN)));
+		t0 = QCPP_SEQ (xModel, I (g::AD_UPGRADES_ + game::arrayIndex ((i * 7.0f) + 2.0f, 21)));
 		if (QI (t0))
 		{
 			bit = bi::pow (2.0f, i);
@@ -3380,7 +2969,7 @@ void AD_UnpackWeaponUpgrades (Ent p0, float p1)
 			// inst.wi_adup = inst.wi_adup & AD_UpgradeFor(wids[i]);
 			I (l_locked_8685) = QCPP_LOAD (I (l_inst), fld::wi_adup);
 			I (g::parm0) = I (l_i);
-			QCPP_CALL (617898, 1, qct::ArrayGet_wids_24997);
+			I (OFS_RETURN) = I (l_wids + game::arrayIndex (F (OFS_PARM0), 8));
 			I (g::parm0) = I (l_return);
 			QCPP_CALL (617900, 1, qct::AD_UpgradeFor);
 			F (l_locked_8685) = (float)((int)F (l_locked_8685) & (int)F (l_return));
@@ -3448,7 +3037,7 @@ void AD_UpgradesToWeapons (Ent p0)
 			// inst.wi_adup = inst.wi_adup | (mine & AD_UpgradeFor(wids[i]));
 			I (l_locked_8685) = QCPP_LOAD (I (l_inst), fld::wi_adup);
 			I (g::parm0) = I (l_i);
-			QCPP_CALL (617930, 1, qct::ArrayGet_wids_24998);
+			I (OFS_RETURN) = I (l_wids + game::arrayIndex (F (OFS_PARM0), 8));
 			I (g::parm0) = I (l_return);
 			QCPP_CALL (617932, 1, qct::AD_UpgradeFor);
 			F (86550) = (float)((int)F (l_mine) & (int)F (l_return));
@@ -3649,13 +3238,13 @@ void AD_ShadowAxeChop (float xHand, Ent b)
 				break;
 			// hit = VR_SegmentBox(b.mh_pp[i], b.mh_cp[i], lo, hi) >= 0;
 			t4 = i * 3.0f;
-			v0.x = (qc::ArrayGet_mh_pp (t4), F (OFS_RETURN));
-			v0.y = (qc::ArrayGet_mh_pp (t4 + 1.0f), F (OFS_RETURN));
-			v0.z = (qc::ArrayGet_mh_pp (t4 + 2.0f), F (OFS_RETURN));
+			v0.x = F (g::mh_pp + game::arrayIndex (t4, 27));
+			v0.y = F (g::mh_pp + game::arrayIndex (t4 + 1.0f, 27));
+			v0.z = F (g::mh_pp + game::arrayIndex (t4 + 2.0f, 27));
 			t4 = i * 3.0f;
-			v1.x = (qc::ArrayGet_mh_cp (t4), F (OFS_RETURN));
-			v1.y = (qc::ArrayGet_mh_cp (t4 + 1.0f), F (OFS_RETURN));
-			v1.z = (qc::ArrayGet_mh_cp (t4 + 2.0f), F (OFS_RETURN));
+			v1.x = F (g::mh_cp + game::arrayIndex (t4, 27));
+			v1.y = F (g::mh_cp + game::arrayIndex (t4 + 1.0f, 27));
+			v1.z = F (g::mh_cp + game::arrayIndex (t4 + 2.0f, 27));
 			hit = qc::VR_SegmentBox (QCPP_LOADV3 (b, QI (v0.x)), QCPP_LOADV3 (b, QI (v1.x)), lo, hi) >= 0.0f;
 			// }
 			i = i + 1.0f;
@@ -4044,24 +3633,22 @@ void AD_UpgradeItem (Ent self, float xRow)
 		return;
 	}
 	// float wid = AD_UPGRADES[xRow].wid;
-	wid = (qc::ArrayGet_AD_UPGRADES (xRow * 7.0f), F (OFS_RETURN));
+	wid = F (g::AD_UPGRADES_ + game::arrayIndex (xRow * 7.0f, 21));
 	// self.classname = AD_UPGRADES[xRow].classname; // (weapon_touch reads the weapon from it)
-	qc::ArrayGet_AD_UPGRADES ((xRow * 7.0f) + 4.0f);
-	self.set (&qfields::classname, game::Str (I (OFS_RETURN)));
+	self.set (&qfields::classname, game::Str (I (g::AD_UPGRADES_ + game::arrayIndex ((xRow * 7.0f) + 4.0f, 21))));
 	// impl_weapon_item(AD_UPGRADES[xRow].pickup, wid);
-	qc::impl_weapon_item (self, Str (QI ((qc::ArrayGet_AD_UPGRADES ((xRow * 7.0f) + 3.0f), F (OFS_RETURN)))), wid);
+	qc::impl_weapon_item (self, Str (QI (F (g::AD_UPGRADES_ + game::arrayIndex ((xRow * 7.0f) + 3.0f, 21)))), wid);
 	// self.vr_ad_upgrade = AD_UPGRADES[xRow].upgrade;
-	qc::ArrayGet_AD_UPGRADES ((xRow * 7.0f) + 1.0f);
+	I (OFS_RETURN) = I (g::AD_UPGRADES_ + game::arrayIndex ((xRow * 7.0f) + 1.0f, 21));
 	self.set (&qfields::vr_ad_upgrade, F (OFS_RETURN));
 	// self.netname = AD_UPGRADES[xRow].name;
-	qc::ArrayGet_AD_UPGRADES ((xRow * 7.0f) + 5.0f);
-	self.set (&qfields::netname, game::Str (I (OFS_RETURN)));
+	self.set (&qfields::netname, game::Str (I (g::AD_UPGRADES_ + game::arrayIndex ((xRow * 7.0f) + 5.0f, 21))));
 	// if(self.vr_pickup_spin && vr_ad_data) // (drawn as the weapon: vr_pickup_prop_models) the upgraded weapon's own model
 	t0 = self->vr_pickup_spin;
 	if (t0 && G->vr_ad_data)
 	{
 		// setmodel(self, AD_UPGRADES[xRow].vrmodel);
-		qc::ArrayGet_AD_UPGRADES ((xRow * 7.0f) + 2.0f);
+		I (OFS_RETURN) = I (g::AD_UPGRADES_ + game::arrayIndex ((xRow * 7.0f) + 2.0f, 21));
 		bi::setmodel (self, Str (QI (F (OFS_RETURN))));
 		// VR_WeaponPickup_Centre();
 		qc::VR_WeaponPickup_Centre (self);
@@ -4791,36 +4378,6 @@ void VR_AD_ShaftBlocked (Ent xBlocker)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_AD_KEY_WIDS ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_AD_KEY_WIDS (F (OFS_PARM0));
-}
-void ArrayGet_AD_KEY_BITS ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_AD_KEY_BITS (F (OFS_PARM0));
-}
-void ArrayGet_order ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_order (F (OFS_PARM0));
-}
-void ArrayGet_AD_UPGRADES ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_AD_UPGRADES (F (OFS_PARM0));
-}
-void ArrayGet_wids_24997 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_wids_24997 (F (OFS_PARM0));
-}
-void ArrayGet_wids_24998 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_wids_24998 (F (OFS_PARM0));
-}
 void VR_AD_Extensions ()
 {
 	float* const qg = qcvm->globals;

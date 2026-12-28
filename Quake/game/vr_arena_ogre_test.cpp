@@ -76,16 +76,16 @@ void waves (float seed, bool director, Count& c, Pairs& pairs)
 		qc::VR_ARENA_Plan (w);
 		for (float i = 0.0f; i < G->ar_plan_n; i += 1.0f)
 		{
-			if ((qc::ArrayGet_ar_plan_kind (i), F (OFS_RETURN)) != qc::VR_ARENA_KIND_OGRE)
+			if (game::at (G->ar_plan_kind, i) != qc::VR_ARENA_KIND_OGRE)
 			{
 				continue;
 			}
-			const float gun = (qc::ArrayGet_ar_plan_gun (i), F (OFS_RETURN));
-			const float gun2 = (qc::ArrayGet_ar_plan_gun2 (i), F (OFS_RETURN));
+			const float gun = game::at (G->ar_plan_gun, i);
+			const float gun2 = game::at (G->ar_plan_gun2, i);
 			const bool saw = gun2 > 0.0f;
 			const float row = qc::VR_ARENA_GunRow (saw ? gun2 : gun);
 			c.ogres++;
-			c.bosses += (qc::ArrayGet_ar_plan_boss (i), F (OFS_RETURN)) > 0.0f ? 1 : 0;
+			c.bosses += game::at (G->ar_plan_boss, i) > 0.0f ? 1 : 0;
 			c.saws += saw ? 1 : 0;
 			if (gun <= 0.0f || row < 0.0f || w < qc::VR_ARENA_GunEligible (row) ||
 			    (saw && !qc::VR_ARENA_OgrePairs (gun, gun2)))

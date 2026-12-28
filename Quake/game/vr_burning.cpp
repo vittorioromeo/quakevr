@@ -3287,9 +3287,9 @@ void VR_Burn_MapFrame ()
 					if (!(i < G->vr_fire_spots))
 						break;
 					// vector o = vr_fire_spot[i];
-					o = (qc::ArrayGet_vr_fire_spot ((i * 3.0f) / 3.0f), QV (OFS_RETURN));
+					o = qcpp_slotv (qg, game::at (G->vr_fire_spot, (i * 3.0f) / 3.0f));
 					// float kind = vr_fire_spot_large[i]; // cache both: the scalar array getter clobbers vector call arguments
-					kind = (qc::ArrayGet_vr_fire_spot_large (i), F (OFS_RETURN));
+					kind = (F (OFS_RETURN) = game::at (G->vr_fire_spot_large, i));
 					// if(kind != 3) // (a candle: nails only) (-1: out, its support carved away: VR_Fire_SupportGone)
 					if (kind != 3.0f && kind >= 0.0f)
 					{
@@ -3758,9 +3758,9 @@ static bool fireAlong (Ent n, Ent xTorches, Ent xFires, glm::vec3 a, glm::vec3 b
 		if (!(i < G->vr_fire_spots))
 			break;
 		// vector o = vr_fire_spot[i];
-		o = (qc::ArrayGet_vr_fire_spot ((i * 3.0f) / 3.0f), QV (OFS_RETURN));
+		o = game::at (G->vr_fire_spot, (i * 3.0f) / 3.0f);
 		// float kind = vr_fire_spot_large[i]; // (one array read a statement: the getters clobber vector arguments)
-		kind = (qc::ArrayGet_vr_fire_spot_large (i), F (OFS_RETURN));
+		kind = game::at (G->vr_fire_spot_large, i);
 		// if(VR_Burn_NailInFire(kind, o, a, b, mid, half))
 		t0 = kind >= 0.0f && qc::VR_Burn_NailInFire (kind, o, a, b, mid, half) != 0.0f; // (-1: out: VR_Fire_SupportGone)
 		if (QI (t0))
@@ -4212,9 +4212,9 @@ void VR_Burn_MapBodyLook (Ent e)
 		if (!((i < G->vr_fire_spots) && t4))
 			break;
 		// vector o = vr_fire_spot[i];
-		o = (qc::ArrayGet_vr_fire_spot ((i * 3.0f) / 3.0f), QV (OFS_RETURN));
+		o = game::at (G->vr_fire_spot, (i * 3.0f) / 3.0f);
 		// float kind = vr_fire_spot_large[i]; // (one array read a statement: the getters clobber vector arguments)
-		kind = (qc::ArrayGet_vr_fire_spot_large (i), F (OFS_RETURN));
+		kind = game::at (G->vr_fire_spot_large, i);
 		// if(kind != 3) // (a candle: nails only, as for the player)
 		if (kind != 3.0f && kind >= 0.0f) // (-1: out: VR_Fire_SupportGone)
 		{

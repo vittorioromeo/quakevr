@@ -300,7 +300,7 @@ void VR_ARENA_DirPlan (float xWave)
 			t0 = qc::VR_AM_UiPairs (t0, F (OFS_RETURN)) != 0.0f;
 			if (QI (t0))
 			{
-				qc::ArraySet_ar_plan_gun2 (j, gun2);
+				game::ref (G->ar_plan_gun2, j) = gun2;
 			}
 			// float arm = arenadirget(0, i, AR_DF_ARMOUR);
 		}
@@ -314,9 +314,10 @@ void VR_ARENA_DirPlan (float xWave)
 		if (t0 && F (OFS_RETURN))
 		{
 			// ar_plan_armour[j] = arm;
-			qc::ArraySet_ar_plan_armour (j, arm);
+			game::ref (G->ar_plan_armour, j) = arm;
 			// ar_plan_amask[j] = VR_ARENA_DirMask(arenadirget(0, i, AR_DF_PLATES));
-			qc::ArraySet_ar_plan_amask (j, qc::VR_ARENA_DirMask (bi::arenadirget (0.0f, i, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)));
+			game::ref (G->ar_plan_amask,
+			           j) = qc::VR_ARENA_DirMask (bi::arenadirget (0.0f, i, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
 		}
 		// }
 		i = i + 1.0f;
@@ -528,7 +529,7 @@ float VR_ARENA_DirSameGroup (float i, float xBoss, float xSurge)
 	// if(xBoss) { return ar_plan_boss[i] > 0; }
 	if (xBoss != 0.0f)
 	{
-		t0 = (qc::ArrayGet_ar_plan_boss (i), F (OFS_RETURN)) > 0.0f;
+		t0 = game::at (G->ar_plan_boss, i) > 0.0f;
 		return t0;
 	}
 	// return arenadirget(0, i, AR_DF_SURGE) == xSurge;
@@ -554,7 +555,7 @@ float VR_ARENA_DirCadence (float xAlive)
 	// float i = ar_plan_n - ar_plan_left;
 	i = G->ar_plan_n - G->ar_plan_left;
 	// float boss = (ar_plan_boss[i] > 0);
-	boss = (qc::ArrayGet_ar_plan_boss (i), F (OFS_RETURN)) > 0.0f;
+	boss = game::at (G->ar_plan_boss, i) > 0.0f;
 	// float surge = arenadirget(0, i, AR_DF_SURGE);
 	surge = bi::arenadirget (0.0f, i, G->AID_PLASMA_);
 	// float n = 0;
@@ -715,7 +716,7 @@ float VR_ARENA_DirCadence (float xAlive)
 		// i = ar_plan_n - ar_plan_left;
 		i = G->ar_plan_n - G->ar_plan_left;
 		// if(ar_plan_boss[i] || (arenadirget(0, i, AR_DF_SURGE) > 0)) { break; }
-		t0 = (qc::ArrayGet_ar_plan_boss (i), F (OFS_RETURN));
+		t0 = game::at (G->ar_plan_boss, i);
 		t1 = t0 != 0.0f;
 		if (!QI (t1))
 		{

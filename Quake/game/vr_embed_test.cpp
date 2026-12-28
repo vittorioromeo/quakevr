@@ -204,8 +204,6 @@ constexpr game::StrImm blade_out_your_speed_back_2f {59264}; // "blade out: your
 constexpr game::StrImm blocked_past_reach_out_in_the {59260}; // "blocked, past reach: out, in the hand"
 constexpr game::StrImm both_hands_on_it {59296}; // "both hands on it"
 constexpr game::StrImm both_open_it_stays {59210}; // "both open: it stays"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm burst {54220}; // "burst"
 constexpr game::StrImm by_its_hilt {59077}; // "by its hilt"
 constexpr game::StrImm case_42_stuck_and_gone_active {59346}; // "case 42: stuck and gone active ragdoll (%g, knockdown %g)"
@@ -608,79 +606,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_embed_test.qc:2965
-void ArrayGet_vr_ets_g (float __indexg)
-{
-	QCPP_ENTERF (24902);
-	// entity vr_ets_g[4];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::vr_ets_g);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::vr_ets_g + 1);
-			return;
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::vr_ets_g + 2);
-			return;
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::vr_ets_g + 3);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 4.0f));
-	QCPP_RETURNG (g::vr_ets_g + 3);
-	return;
-}
-
-// vr_embed_test.qc:2965
-void ArraySet_vr_ets_g (float indexs___, int value___)
-{
-	QCPP_ENTERF (24903);
-	// entity vr_ets_g[4];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 4.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->vr_ets_g[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->vr_ets_g[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->vr_ets_g[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->vr_ets_g[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
 
 
 // vr_embed_test.qc:52
@@ -8483,17 +8408,17 @@ Ent VR_ETS_Gripped ()
 		if (!(i < 3.0f))
 			break;
 		// if(vr_ets_g[i].vr_skewer_p != world && vr_ets_g[i].vr_skewer_grip == cVR_OffHand + 1)
-		t0 = E ((qc::ArrayGet_vr_ets_g (i), I (OFS_RETURN)))->vr_skewer_p.bits ();
+		t0 = E (game::at (G->vr_ets_g, i))->vr_skewer_p.bits ();
 		t0 = QI (t0) != G->world.ofs ();
 		if (QI (t0))
 		{
-			t1 = E ((qc::ArrayGet_vr_ets_g (i), I (OFS_RETURN)))->vr_skewer_grip;
+			t1 = E (game::at (G->vr_ets_g, i))->vr_skewer_grip;
 			t1 = t1 == 1.0f;
 		}
 		if (t0 && t1)
 		{
 			// got = vr_ets_g[i];
-			got = (qc::ArrayGet_vr_ets_g (i), I (OFS_RETURN));
+			got = game::at (G->vr_ets_g, i);
 			// vr_ets_n = vr_ets_n + 1;
 			G->vr_ets_n = G->vr_ets_n + 1.0f;
 		}
@@ -8759,7 +8684,7 @@ void VR_ETS_Step ()
 			// vr_ets_g[i] = VR_ETS_Gib(p, VR_ETS_OnLine(i * 3));
 			QSETV (OFS_RETURN, qc::VR_ETS_OnLine (game::self (), i * 3.0f));
 			I (OFS_RETURN) = qc::VR_ETS_Gib (Ent (p), QV (OFS_RETURN)).ofs ();
-			qc::ArraySet_vr_ets_g (i, QI (F (OFS_RETURN)));
+			game::ref (G->vr_ets_g, i) = QI (F (OFS_RETURN));
 			// }
 			i = i + 1.0f;
 		}
@@ -8800,23 +8725,23 @@ void VR_ETS_Step ()
 			if (!(i < 3.0f))
 				break;
 			// VR_ETS_PutOn(vr_ets_g[i], i * 3);
-			qc::ArrayGet_vr_ets_g (i);
+			I (OFS_RETURN) = game::at (G->vr_ets_g, i);
 			qc::VR_ETS_PutOn (Ent (QI (F (OFS_RETURN))), i * 3.0f);
 			// VR_ETS_Blow(p, vr_ets_g[i], VR_MKIND_STAB, 6);
-			qc::ArrayGet_vr_ets_g (i);
+			I (OFS_RETURN) = game::at (G->vr_ets_g, i);
 			qc::VR_ETS_Blow (Ent (p), Ent (QI (F (OFS_RETURN))), G->TRUE_, 6.0f);
 			// VR_Test_Check(vr_ets_g[i].vr_gib && vr_ets_g[i].model != string_null && vr_ets_g[i].vr_skewer_p == p, sprintf("stab %g: not destroyed, on the blade", i));
-			t0 = E ((qc::ArrayGet_vr_ets_g (i), I (OFS_RETURN)))->vr_gib;
+			t0 = E ((I (OFS_RETURN) = game::at (G->vr_ets_g, i)))->vr_gib;
 			t4 = t0 != 0.0f;
 			if (QI (t4))
 			{
-				t4 = E ((qc::ArrayGet_vr_ets_g (i), I (OFS_RETURN)))->model.bits ();
+				t4 = E ((I (OFS_RETURN) = game::at (G->vr_ets_g, i)))->model.bits ();
 				t4 = QCPP_SNE (QI (t4), G->string_null);
 			}
 			t0 = t0 && t4;
 			if (QI (t0))
 			{
-				t4 = E ((qc::ArrayGet_vr_ets_g (i), I (OFS_RETURN)))->vr_skewer_p.bits ();
+				t4 = E ((I (OFS_RETURN) = game::at (G->vr_ets_g, i)))->vr_skewer_p.bits ();
 				t4 = QI (t4) == p;
 			}
 			t0 = t0 && t4;
@@ -13193,17 +13118,6 @@ void VR_Embed_TestFrame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_vr_ets_g ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_ets_g (F (OFS_PARM0));
-}
-void ArraySet_vr_ets_g ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_ets_g (F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void VR_ET_To ()
 {
 	float* const qg = qcvm->globals;

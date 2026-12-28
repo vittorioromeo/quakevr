@@ -124,6 +124,11 @@ void QCCpp_WorldError(int s)
     PR_RunError("assignment to world entity");
 }
 
+void QCCpp_ArrayError(float index, int size)
+{
+    PR_RunError("bounds check failed (0 <= %g < %d)", index, size);
+}
+
 void QCCpp_StackOverflow()
 {
     PR_RunError("stack overflow");

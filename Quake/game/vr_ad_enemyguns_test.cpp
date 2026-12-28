@@ -24,6 +24,8 @@ namespace
 {
 namespace g
 {
+constexpr int mh_cp = 6534;
+constexpr int mh_pp = 6507;
 constexpr int parm0 = 4;
 constexpr int parm1 = 7;
 constexpr int parm2 = 10;
@@ -186,7 +188,6 @@ constexpr game::StrImm adxb_hold_hand_g_weapon_g {70685}; // "adxb: hold (hand %
 constexpr game::StrImm adxb_s_s_nl {70684}; // "adxb: %s: %s\n"
 constexpr game::StrImm angles_v_health_g_a_shot {70743}; // "angles %v, health %g; a shot from your eyes meets %s\n"
 constexpr game::StrImm before_not_counted {70683}; // "(before, not counted)"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm burning_g_poisoned_g_s_nl {70674}; // "burning %g, poisoned %g: %s\n"
 constexpr game::StrImm burst_g_reached_g_fields_made {70764}; // "burst %g, reached %g, fields made %g\n"
 constexpr game::StrImm bursts_g_worn_tanks_made_g {70734}; // "bursts %g, worn tanks made %g, 3D flames made %g (%g now), "
@@ -310,35 +311,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_ad_enemyguns_test.qc:1245
-void ArrayGet_wids_24999 (float __indexg)
-{
-	QCPP_ENTERF (24999);
-	constexpr int l_wids = 77508;
-	// float wids[3];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (l_wids);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (l_wids + 1);
-			return;
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (l_wids + 2);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 3.0f));
-	QCPP_RETURNG (l_wids + 2);
-	return;
-}
 
 
 // vr_ad_enemyguns_test.qc:5
@@ -3353,10 +3325,10 @@ void AD_HoseCutTest (float request, Ent p)
 			G->vr_mline_near = g0 - ((perp * len) * 0.200000003f);
 			// b.mh_pp[i] = VR_Melee_At(vr_mpt_f[i]);
 			t2 = i * 3.0f;
-			v0.x = (qc::ArrayGet_mh_pp (t2), F (OFS_RETURN));
-			v0.y = (qc::ArrayGet_mh_pp (t2 + 1.0f), F (OFS_RETURN));
-			v0.z = (qc::ArrayGet_mh_pp (t2 + 2.0f), F (OFS_RETURN));
-			QSETV (OFS_RETURN, qc::VR_Melee_At ((qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN))));
+			v0.x = F (g::mh_pp + game::arrayIndex (t2, 27));
+			v0.y = F (g::mh_pp + game::arrayIndex (t2 + 1.0f, 27));
+			v0.z = F (g::mh_pp + game::arrayIndex (t2 + 2.0f, 27));
+			QSETV (OFS_RETURN, qc::VR_Melee_At (game::at (G->vr_mpt_f, i)));
 			QSETV3 (b, QI (v0.x), 633798, QV (OFS_RETURN));
 			// vr_mline_grip = g1;
 			G->vr_mline_grip = g1;
@@ -3366,10 +3338,10 @@ void AD_HoseCutTest (float request, Ent p)
 			G->vr_mline_near = g1 - ((perp * len) * 0.200000003f);
 			// b.mh_cp[i] = VR_Melee_At(vr_mpt_f[i]);
 			t2 = i * 3.0f;
-			v0.x = (qc::ArrayGet_mh_cp (t2), F (OFS_RETURN));
-			v0.y = (qc::ArrayGet_mh_cp (t2 + 1.0f), F (OFS_RETURN));
-			v0.z = (qc::ArrayGet_mh_cp (t2 + 2.0f), F (OFS_RETURN));
-			QSETV (OFS_RETURN, qc::VR_Melee_At ((qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN))));
+			v0.x = F (g::mh_cp + game::arrayIndex (t2, 27));
+			v0.y = F (g::mh_cp + game::arrayIndex (t2 + 1.0f, 27));
+			v0.z = F (g::mh_cp + game::arrayIndex (t2 + 2.0f, 27));
+			QSETV (OFS_RETURN, qc::VR_Melee_At (game::at (G->vr_mpt_f, i)));
 			QSETV3 (b, QI (v0.x), 633820, QV (OFS_RETURN));
 			// }
 			i = i + 1.0f;
@@ -3871,7 +3843,7 @@ void AD_GunTest (float p0, Ent p1)
 				break;
 			// float wk = wids[k];
 			I (g::parm0) = I (l_k);
-			QCPP_CALL (634142, 1, qct::ArrayGet_wids_24999);
+			I (OFS_RETURN) = I (l_wids + game::arrayIndex (F (OFS_PARM0), 3));
 			I (l_wk) = I (l_return);
 			// entity inst = WeaponInst_New(WeaponIdToBaseClipSize(wk));
 			I (g::parm0) = I (l_wk);
@@ -5775,11 +5747,6 @@ void AD_GunTest (float p0, Ent p1)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_wids_24999 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_wids_24999 (F (OFS_PARM0));
-}
 void VR_ADGun_TestTargetPain ()
 {
 	float* const qg = qcvm->globals;

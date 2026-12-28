@@ -56,7 +56,6 @@ constexpr game::StrImm a_corpse {58543}; // "a corpse"
 constexpr game::StrImm a_limb_worn_through_by_impacts {63942}; // "a limb worn through by impacts"
 constexpr game::StrImm a_ragdoll {58542}; // "a ragdoll"
 constexpr game::StrImm big {63966}; // ", big"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm crushed_s_s_you_landing_at {63965}; // "crushed (%s%s), you landing at %.1f m/s, wearing %.2f"
 constexpr game::StrImm demon_dland2_wav {53818}; // "demon/dland2.wav"
 constexpr game::StrImm empty {53425}; // ""
@@ -104,165 +103,6 @@ namespace bi = game::bi;
 
 namespace qc
 {
-
-// vr_ragimpact.qc:38
-void ArrayGet_vr_rimp_next (float __indexg)
-{
-	QCPP_ENTERF (24953);
-	// .float vr_rimp_next[VR_LIMB_JOINTS + 1]; // until when a strike on each piece does not count again (the torso 0, the head 1, a limb its joint + 1: every rig joi
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 13.0f)
-		{
-			if (__indexg < 7.0f)
-			{
-				if (__indexg < 4.0f)
-				{
-					if (__indexg < 1.0f)
-					{
-						QCPP_RETURNG (g::vr_rimp_next);
-						return;
-					}
-					if (__indexg < 2.0f)
-					{
-						QCPP_RETURNG (g::vr_rimp_next + 1);
-						return;
-					}
-					if (__indexg < 3.0f)
-					{
-						QCPP_RETURNG (g::vr_rimp_next + 2);
-						return;
-					}
-				}
-				if (__indexg < 4.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_next + 3);
-					return;
-				}
-				if (__indexg < 5.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_next + 4);
-					return;
-				}
-				if (__indexg < 6.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_next + 5);
-					return;
-				}
-			}
-			if (__indexg < 10.0f)
-			{
-				if (__indexg < 7.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_next + 6);
-					return;
-				}
-				if (__indexg < 8.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_next + 7);
-					return;
-				}
-				if (__indexg < 9.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_next + 8);
-					return;
-				}
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_next + 9);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_next + 10);
-				return;
-			}
-			if (__indexg < 12.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_next + 11);
-				return;
-			}
-		}
-		if (__indexg < 19.0f)
-		{
-			if (__indexg < 16.0f)
-			{
-				if (__indexg < 13.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_next + 12);
-					return;
-				}
-				if (__indexg < 14.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_next + 13);
-					return;
-				}
-				if (__indexg < 15.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_next + 14);
-					return;
-				}
-			}
-			if (__indexg < 16.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_next + 15);
-				return;
-			}
-			if (__indexg < 17.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_next + 16);
-				return;
-			}
-			if (__indexg < 18.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_next + 17);
-				return;
-			}
-		}
-		if (__indexg < 22.0f)
-		{
-			if (__indexg < 19.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_next + 18);
-				return;
-			}
-			if (__indexg < 20.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_next + 19);
-				return;
-			}
-			if (__indexg < 21.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_next + 20);
-				return;
-			}
-		}
-		if (__indexg < 22.0f)
-		{
-			QCPP_RETURNG (g::vr_rimp_next + 21);
-			return;
-		}
-		if (__indexg < 23.0f)
-		{
-			QCPP_RETURNG (g::vr_rimp_next + 22);
-			return;
-		}
-		if (__indexg < 24.0f)
-		{
-			QCPP_RETURNG (g::vr_rimp_next + 23);
-			return;
-		}
-		if (__indexg < 25.0f)
-		{
-			QCPP_RETURNG (g::vr_rimp_next + 24);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 25.0f));
-	QCPP_RETURNG (g::vr_rimp_next + 24);
-	return;
-}
 
 
 // vr_ragimpact.qc:46
@@ -661,7 +501,7 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 		if (loud != 0.0f)
 		{
 			// xBy.classname, xDamage, piece, m.vr_limb_corpse_dmg[xPiece] + wear, hp));
-			t0 = QCPP_LOADF (m, (qc::ArrayGet_vr_limb_corpse_dmg (xPiece), I (OFS_RETURN)));
+			t0 = QCPP_LOADF (m, game::at (G->vr_limb_corpse_dmg, xPiece));
 			bi::dprint (bi::sprintf (qstr::ragimpact_s_corpse_s_s_1f,
 			                         E (m)->classname.bits (),
 			                         xWhat,
@@ -690,12 +530,12 @@ void VR_RagImpact_Deal (Ent m, Ent xBy, glm::vec3 xAt, float xPiece, float xDama
 	if (xPiece >= 0.0f)
 	{
 		// m.vr_limb_corpse_dmg[xPiece] = m.vr_limb_corpse_dmg[xPiece] + wear;
-		qc::ArrayGet_vr_limb_corpse_dmg (xPiece);
+		I (OFS_RETURN) = game::at (G->vr_limb_corpse_dmg, xPiece);
 		t0 = F (OFS_RETURN);
-		t1 = QCPP_LOADF (m, (qc::ArrayGet_vr_limb_corpse_dmg (xPiece), I (OFS_RETURN)));
+		t1 = QCPP_LOADF (m, game::at (G->vr_limb_corpse_dmg, xPiece));
 		QSETF (m, QI (t0), 425905, t1 + wear);
 		// worn = m.vr_limb_corpse_dmg[xPiece];
-		worn = QCPP_LOADF (m, (qc::ArrayGet_vr_limb_corpse_dmg (xPiece), I (OFS_RETURN)));
+		worn = QCPP_LOADF (m, game::at (G->vr_limb_corpse_dmg, xPiece));
 	}
 	// float dmg = xDamage;
 	dmg = xDamage;
@@ -935,14 +775,14 @@ void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 		qc::VR_RagSmash (m, xAt, xSpeed, xSpeed - least, xInto);
 	}
 	// if(time < m.vr_rimp_next[slot] || dmg < 0.5)
-	t0 = QCPP_LOADF (m, (qc::ArrayGet_vr_rimp_next (slot), I (OFS_RETURN)));
+	t0 = QCPP_LOADF (m, game::at (G->vr_rimp_next, slot));
 	if ((G->time < t0) || (dmg < 0.5f))
 	{
 		// return;
 		return;
 	}
 	// m.vr_rimp_next[slot] = time + VR_RIMP_GAP;
-	qc::ArrayGet_vr_rimp_next (slot);
+	I (OFS_RETURN) = game::at (G->vr_rimp_next, slot);
 	QSETF (m, I (OFS_RETURN), 426235, G->time + G->VR_PARRY_ROCK_);
 	// float dent = cvar_hget(cvarh_vr_ragimpact_dent);
 	dent = qbi::cvar_hget (G->cvarh_vr_ragimpact_dent);
@@ -1864,11 +1704,6 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_vr_rimp_next ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_rimp_next (F (OFS_PARM0));
-}
 void VR_Manhandle_Shaken ()
 {
 	float* const qg = qcvm->globals;

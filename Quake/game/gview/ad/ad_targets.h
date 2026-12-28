@@ -115,7 +115,9 @@ struct qgv_ad_ad_targets
 	float ad_CT_TRIGMONATT; // 25394
 	int _25395[97];
 	game::Fn ad_entity_state_use; // 25492
-	int _25493[1865];
+	int _25493[1716];
+	int ad_light_style_str[64]; // 27209
+	int _27273[85];
 	game::Fn ad_trigger_relay_fire; // 27358
 	game::Fn ad_trigger_relay_use; // 27359
 	game::Fn ad_trigger_relay_off; // 27360

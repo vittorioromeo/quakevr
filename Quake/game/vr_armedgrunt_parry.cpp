@@ -22,6 +22,8 @@ namespace
 {
 namespace g
 {
+constexpr int mh_cp = 6534;
+constexpr int mh_pp = 6507;
 } // namespace g
 namespace fld
 {
@@ -424,17 +426,17 @@ float VR_AGPar_PlayerMeets (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	a0 = E (b)->mh_pp_0_;
 	// vector a1 = b.mh_pp[n - 1];
 	t0 = (n - 1.0f) * 3.0f;
-	t1 = (qc::ArrayGet_mh_pp (t0), F (OFS_RETURN));
-	t2 = (qc::ArrayGet_mh_pp (t0 + 1.0f), F (OFS_RETURN));
-	t3 = (qc::ArrayGet_mh_pp (t0 + 2.0f), F (OFS_RETURN));
+	t1 = F (g::mh_pp + game::arrayIndex (t0, 27));
+	t2 = F (g::mh_pp + game::arrayIndex (t0 + 1.0f, 27));
+	t3 = F (g::mh_pp + game::arrayIndex (t0 + 2.0f, 27));
 	a1 = QCPP_LOADV3 (b, QI (t1));
 	// vector b0 = b.mh_cp[0];
 	b0 = E (b)->mh_cp_0_;
 	// vector b1 = b.mh_cp[n - 1];
 	t0 = (n - 1.0f) * 3.0f;
-	t1 = (qc::ArrayGet_mh_cp (t0), F (OFS_RETURN));
-	t2 = (qc::ArrayGet_mh_cp (t0 + 1.0f), F (OFS_RETURN));
-	t3 = (qc::ArrayGet_mh_cp (t0 + 2.0f), F (OFS_RETURN));
+	t1 = F (g::mh_cp + game::arrayIndex (t0, 27));
+	t2 = F (g::mh_cp + game::arrayIndex (t0 + 1.0f, 27));
+	t3 = F (g::mh_cp + game::arrayIndex (t0 + 2.0f, 27));
 	b1 = QCPP_LOADV3 (b, QI (t1));
 	// float t = VR_AGPar_SweepHeld(g, a0, a1, b0, b1, VR_AGPAR_R);
 	t = qc::VR_AGPar_SweepHeld (g_, a0, a1, b0, b1, qk::VR_AGPAR_R);
@@ -1024,17 +1026,17 @@ float VR_AG_StrikeMeets (Ent g_, Ent p, Ent pl, float h)
 		G->vr_ag_sw_a0 = E (b)->mh_pp_0_;
 		// vr_ag_sw_a1 = b.mh_pp[n - 1];
 		t1 = (n - 1.0f) * 3.0f;
-		v3.x = (qc::ArrayGet_mh_pp (t1), F (OFS_RETURN));
-		v3.y = (qc::ArrayGet_mh_pp (t1 + 1.0f), F (OFS_RETURN));
-		v3.z = (qc::ArrayGet_mh_pp (t1 + 2.0f), F (OFS_RETURN));
+		v3.x = F (g::mh_pp + game::arrayIndex (t1, 27));
+		v3.y = F (g::mh_pp + game::arrayIndex (t1 + 1.0f, 27));
+		v3.z = F (g::mh_pp + game::arrayIndex (t1 + 2.0f, 27));
 		G->vr_ag_sw_a1 = QCPP_LOADV3 (b, QI (v3.x));
 		// vr_ag_sw_b0 = b.mh_cp[0];
 		G->vr_ag_sw_b0 = E (b)->mh_cp_0_;
 		// vr_ag_sw_b1 = b.mh_cp[n - 1];
 		t1 = (n - 1.0f) * 3.0f;
-		v3.x = (qc::ArrayGet_mh_cp (t1), F (OFS_RETURN));
-		v3.y = (qc::ArrayGet_mh_cp (t1 + 1.0f), F (OFS_RETURN));
-		v3.z = (qc::ArrayGet_mh_cp (t1 + 2.0f), F (OFS_RETURN));
+		v3.x = F (g::mh_cp + game::arrayIndex (t1, 27));
+		v3.y = F (g::mh_cp + game::arrayIndex (t1 + 1.0f, 27));
+		v3.z = F (g::mh_cp + game::arrayIndex (t1 + 2.0f, 27));
 		G->vr_ag_sw_b1 = QCPP_LOADV3 (b, QI (v3.x));
 		// else
 		// vr_ag_sw_a0 = hp;

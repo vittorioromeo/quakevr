@@ -1788,7 +1788,7 @@ void VR_AgArmor_TestFrame ()
 					if (!(i < G->MOVETYPE_BOUNCE_))
 						break;
 					// g.vr_ar_hp[i] = floor(VR_AgArmor_Full(2, i) * (1 - k / 3));
-					qc::ArrayGet_vr_ar_hp (i);
+					I (OFS_RETURN) = game::at (G->vr_ar_hp, i);
 					t0 = F (OFS_RETURN);
 					F (OFS_RETURN) = qc::VR_AgArmor_Full (2.0f, i);
 					F (OFS_RETURN) = qbi::floor (F (OFS_RETURN) * (1.0f - (k / 3.0f)));

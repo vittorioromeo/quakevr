@@ -19,7 +19,9 @@ struct qgv_vr_blade_test
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[2359];
 	float cvarh_vr_melee_range_multiplier; // 2993
-	int _2994[4159];
+	int _2994[4123];
+	float vr_mpt_f[9]; // 7117
+	int _7126[27];
 	float vr_mpt_n; // 7153
 	int _7154[23];
 	glm::vec3 vr_mline_from; // 7177

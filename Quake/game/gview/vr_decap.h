@@ -170,10 +170,6 @@ struct qgv_vr_decap
 	float vr_decap_rollpops; // 14778
 	int _14779[4];
 	float vr_gore_test_quiet; // 14783
-	int _14784[4];
-	float vr_poptest_bn[15]; // 14788
-	float vr_poptest_bpop[15]; // 14803
-	float vr_poptest_bsum[15]; // 14818
 };
 
 #endif

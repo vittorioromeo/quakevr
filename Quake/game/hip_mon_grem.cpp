@@ -299,7 +299,6 @@ constexpr int Gremlin_FlipTouch = 6952;
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
 {
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm demon_dhit2_wav {55573}; // "demon/dhit2.wav"
 constexpr game::StrImm demon_djump_wav {55574}; // "demon/djump.wav"
 constexpr game::StrImm empty {53425}; // ""
@@ -377,63 +376,6 @@ namespace bi = game::bi;
 
 namespace qc
 {
-
-// hip_mon_grem.qc:124
-void ArrayGet_victimWeapons (float __indexg)
-{
-	QCPP_ENTERF (24935);
-	constexpr int l_victimWeapons = 77504;
-	// float victimWeapons[8];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (l_victimWeapons);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (l_victimWeapons + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (l_victimWeapons + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (l_victimWeapons + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (l_victimWeapons + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (l_victimWeapons + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (l_victimWeapons + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (l_victimWeapons + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (l_victimWeapons + 7);
-	return;
-}
 
 
 // hip_mon_grem.qc:77
@@ -578,7 +520,7 @@ float GremlinAttemptWeaponSteal ()
 			// if(victimWeapons[idx] == WID_FIST)
 		}
 		I (g::parm0) = I (l_idx);
-		QCPP_CALL (371031, 1, qct::ArrayGet_victimWeapons);
+		I (OFS_RETURN) = I (l_victimWeapons + game::arrayIndex (F (OFS_PARM0), 8));
 		F (86278) = F (l_return) == 0.0f;
 		if (I (86278))
 		{
@@ -588,7 +530,7 @@ float GremlinAttemptWeaponSteal ()
 		else
 		{
 			I (g::parm0) = I (l_idx);
-			QCPP_CALL (371036, 1, qct::ArrayGet_victimWeapons);
+			I (OFS_RETURN) = I (l_victimWeapons + game::arrayIndex (F (OFS_PARM0), 8));
 			I (l_best) = I (l_return);
 			// break;
 			break;
@@ -4985,11 +4927,6 @@ void Gremlin_FlipTouch (Ent self)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_victimWeapons ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_victimWeapons (F (OFS_PARM0));
-}
 void GremlinDoAmmoAndWeaponSteal ()
 {
 	float* const qg = qcvm->globals;

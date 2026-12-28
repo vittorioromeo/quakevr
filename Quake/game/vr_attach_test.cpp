@@ -126,8 +126,6 @@ constexpr game::StrImm attachrec_set_guns_g_g_g {60140}; // "attachrec: set (gun
 constexpr game::StrImm attack_nl {58719}; // "+attack\n"
 constexpr game::StrImm attack_nl_2 {58720}; // "-attack\n"
 constexpr game::StrImm both {60186}; // "both"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm brought_to_the_shotgun_s_mount {60066}; // "brought to the shotgun's mount, the bayonet snaps on (att..."
 constexpr game::StrImm comma {60158}; // ","
 constexpr game::StrImm daggers_as_bayonets_off_j_leaves {60105}; // "Daggers as Bayonets off: J leaves the dagger in the off h..."
@@ -289,96 +287,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_attach_test.qc:1384
-void ArraySet_vr_atg_pks (float indexs___, int value___)
-{
-	QCPP_ENTERF (24904);
-	// entity vr_atg_pks[5]; // the pickups (removed at the end)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 5.0f))
-		{
-			if (indexs___ < 3.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_atg_pks[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_atg_pks[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->vr_atg_pks[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->vr_atg_pks[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->vr_atg_pks[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_attach_test.qc:1384
-void ArrayGet_vr_atg_pks (float __indexg)
-{
-	QCPP_ENTERF (24905);
-	// entity vr_atg_pks[5]; // the pickups (removed at the end)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 3.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_atg_pks);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_atg_pks + 1);
-				return;
-			}
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::vr_atg_pks + 2);
-			return;
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::vr_atg_pks + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::vr_atg_pks + 4);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 5.0f));
-	QCPP_RETURNG (g::vr_atg_pks + 4);
-	return;
-}
 
 
 // vr_attach_test.qc:44
@@ -4619,7 +4527,7 @@ void VR_ATG_Frame ()
 			v0 = E (oldSelf)->origin + (G->v_forward * 60.0f);
 			bi::setorigin (Ent (e), v0 + ((G->v_right * (k - 2.0f)) * 40.0f));
 			// vr_atg_pks[k] = e;
-			qc::ArraySet_vr_atg_pks (k, e);
+			game::ref (G->vr_atg_pks, k) = e;
 			// self = e;
 			G->self = Ent (e);
 			// if(k == 0) weapon_nailgun();
@@ -4681,20 +4589,19 @@ void VR_ATG_Frame ()
 			if (!(k2 < 5.0f))
 				break;
 			// if(vr_atg_pks[k2] != world && vr_atg_pks[k2].model != "")
-			qc::ArrayGet_vr_atg_pks (k2);
-			t3 = I (OFS_RETURN) != G->world.ofs ();
+			t3 = game::at (G->vr_atg_pks, k2) != G->world.ofs ();
 			if (QI (t3))
 			{
-				t5 = E ((qc::ArrayGet_vr_atg_pks (k2), I (OFS_RETURN)))->model.bits ();
+				t5 = E (game::at (G->vr_atg_pks, k2))->model.bits ();
 				t5 = QCPP_SNE (QI (t5), qstr::empty);
 			}
 			if (t3 && t5)
 			{
 				// remove(vr_atg_pks[k2]);
-				bi::remove (Ent (QI ((qc::ArrayGet_vr_atg_pks (k2), F (OFS_RETURN)))));
+				bi::remove (Ent (QI (F (g::vr_atg_pks + game::arrayIndex (k2, 5)))));
 			}
 			// vr_atg_pks[k2] = world;
-			qc::ArraySet_vr_atg_pks (k2, G->world.ofs ());
+			game::ref (G->vr_atg_pks, k2) = G->world.ofs ();
 			// }
 			k2 = k2 + 1.0f;
 		}
@@ -5321,17 +5228,6 @@ void VR_AER_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_atg_pks ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_atg_pks (F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_atg_pks ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_atg_pks (F (OFS_PARM0));
-}
 void VR_AT_To ()
 {
 	float* const qg = qcvm->globals;

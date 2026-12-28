@@ -16,6 +16,7 @@ namespace
 {
 namespace g
 {
+constexpr int AD_UPGRADES_ = 35867;
 } // namespace g
 namespace fld
 {
@@ -162,11 +163,11 @@ float VR_LMTest_Canon (float k)
 		return 0.0f;
 	}
 	// vr_lm_wid = AD_UPGRADES[row].wid;
-	G->vr_lm_wid = (qc::ArrayGet_AD_UPGRADES (row * 7.0f), F (OFS_RETURN));
+	G->vr_lm_wid = F (g::AD_UPGRADES_ + game::arrayIndex (row * 7.0f, 21));
 	// vr_lm_up = AD_UPGRADES[row].upgrade;
-	G->vr_lm_up = (qc::ArrayGet_AD_UPGRADES ((row * 7.0f) + 1.0f), F (OFS_RETURN));
+	G->vr_lm_up = F (g::AD_UPGRADES_ + game::arrayIndex ((row * 7.0f) + 1.0f, 21));
 	// return VR_LMTest_Installed(AD_UPGRADES[row].vrmodel);
-	return qc::VR_LMTest_Installed (Str (QI ((qc::ArrayGet_AD_UPGRADES ((row * 7.0f) + 2.0f), F (OFS_RETURN)))));
+	return qc::VR_LMTest_Installed (Str (QI (F (g::AD_UPGRADES_ + game::arrayIndex ((row * 7.0f) + 2.0f, 21)))));
 }
 
 // vr_load_models_test.qc:80

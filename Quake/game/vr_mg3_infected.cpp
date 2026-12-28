@@ -71,7 +71,6 @@ constexpr int monster_hell_knight_infected = 8517;
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
 {
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm demon_ddeath_wav {55572}; // "demon/ddeath.wav"
 constexpr game::StrImm demon_dhit2_wav {55573}; // "demon/dhit2.wav"
 constexpr game::StrImm demon_djump_wav {55574}; // "demon/djump.wav"
@@ -153,364 +152,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_mg3_infected.qc:301
-void ArrayGet_VR_INFECT_ROWS (float __indexg)
-{
-	QCPP_ENTERF (24936);
-	// {
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 31.0f)
-		{
-			if (__indexg < 16.0f)
-			{
-				if (__indexg < 8.0f)
-				{
-					if (__indexg < 4.0f)
-					{
-						if (__indexg < 1.0f)
-						{
-							QCPP_RETURNG (g::VR_INFECT_ROWS_);
-							return;
-						}
-						if (__indexg < 2.0f)
-						{
-							QCPP_RETURNG (g::VR_INFECT_ROWS_ + 1);
-							return;
-						}
-						if (__indexg < 3.0f)
-						{
-							QCPP_RETURNG (g::VR_INFECT_ROWS_ + 2);
-							return;
-						}
-					}
-					if (__indexg < 4.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 3);
-						return;
-					}
-					if (__indexg < 5.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 4);
-						return;
-					}
-					if (__indexg < 6.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 5);
-						return;
-					}
-					if (__indexg < 7.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 6);
-						return;
-					}
-				}
-				if (__indexg < 12.0f)
-				{
-					if (__indexg < 8.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 7);
-						return;
-					}
-					if (__indexg < 9.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 8);
-						return;
-					}
-					if (__indexg < 10.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 9);
-						return;
-					}
-					if (__indexg < 11.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 10);
-						return;
-					}
-				}
-				if (__indexg < 12.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 11);
-					return;
-				}
-				if (__indexg < 13.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 12);
-					return;
-				}
-				if (__indexg < 14.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 13);
-					return;
-				}
-				if (__indexg < 15.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 14);
-					return;
-				}
-			}
-			if (__indexg < 23.0f)
-			{
-				if (__indexg < 19.0f)
-				{
-					if (__indexg < 16.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 15);
-						return;
-					}
-					if (__indexg < 17.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 16);
-						return;
-					}
-					if (__indexg < 18.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 17);
-						return;
-					}
-				}
-				if (__indexg < 19.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 18);
-					return;
-				}
-				if (__indexg < 20.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 19);
-					return;
-				}
-				if (__indexg < 21.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 20);
-					return;
-				}
-				if (__indexg < 22.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 21);
-					return;
-				}
-			}
-			if (__indexg < 27.0f)
-			{
-				if (__indexg < 23.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 22);
-					return;
-				}
-				if (__indexg < 24.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 23);
-					return;
-				}
-				if (__indexg < 25.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 24);
-					return;
-				}
-				if (__indexg < 26.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 25);
-					return;
-				}
-			}
-			if (__indexg < 27.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 26);
-				return;
-			}
-			if (__indexg < 28.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 27);
-				return;
-			}
-			if (__indexg < 29.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 28);
-				return;
-			}
-			if (__indexg < 30.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 29);
-				return;
-			}
-		}
-		if (__indexg < 46.0f)
-		{
-			if (__indexg < 38.0f)
-			{
-				if (__indexg < 34.0f)
-				{
-					if (__indexg < 31.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 30);
-						return;
-					}
-					if (__indexg < 32.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 31);
-						return;
-					}
-					if (__indexg < 33.0f)
-					{
-						QCPP_RETURNG (g::VR_INFECT_ROWS_ + 32);
-						return;
-					}
-				}
-				if (__indexg < 34.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 33);
-					return;
-				}
-				if (__indexg < 35.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 34);
-					return;
-				}
-				if (__indexg < 36.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 35);
-					return;
-				}
-				if (__indexg < 37.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 36);
-					return;
-				}
-			}
-			if (__indexg < 42.0f)
-			{
-				if (__indexg < 38.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 37);
-					return;
-				}
-				if (__indexg < 39.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 38);
-					return;
-				}
-				if (__indexg < 40.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 39);
-					return;
-				}
-				if (__indexg < 41.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 40);
-					return;
-				}
-			}
-			if (__indexg < 42.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 41);
-				return;
-			}
-			if (__indexg < 43.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 42);
-				return;
-			}
-			if (__indexg < 44.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 43);
-				return;
-			}
-			if (__indexg < 45.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 44);
-				return;
-			}
-		}
-		if (__indexg < 53.0f)
-		{
-			if (__indexg < 49.0f)
-			{
-				if (__indexg < 46.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 45);
-					return;
-				}
-				if (__indexg < 47.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 46);
-					return;
-				}
-				if (__indexg < 48.0f)
-				{
-					QCPP_RETURNG (g::VR_INFECT_ROWS_ + 47);
-					return;
-				}
-			}
-			if (__indexg < 49.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 48);
-				return;
-			}
-			if (__indexg < 50.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 49);
-				return;
-			}
-			if (__indexg < 51.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 50);
-				return;
-			}
-			if (__indexg < 52.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 51);
-				return;
-			}
-		}
-		if (__indexg < 57.0f)
-		{
-			if (__indexg < 53.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 52);
-				return;
-			}
-			if (__indexg < 54.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 53);
-				return;
-			}
-			if (__indexg < 55.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 54);
-				return;
-			}
-			if (__indexg < 56.0f)
-			{
-				QCPP_RETURNG (g::VR_INFECT_ROWS_ + 55);
-				return;
-			}
-		}
-		if (__indexg < 57.0f)
-		{
-			QCPP_RETURNG (g::VR_INFECT_ROWS_ + 56);
-			return;
-		}
-		if (__indexg < 58.0f)
-		{
-			QCPP_RETURNG (g::VR_INFECT_ROWS_ + 57);
-			return;
-		}
-		if (__indexg < 59.0f)
-		{
-			QCPP_RETURNG (g::VR_INFECT_ROWS_ + 58);
-			return;
-		}
-		if (__indexg < 60.0f)
-		{
-			QCPP_RETURNG (g::VR_INFECT_ROWS_ + 59);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 60.0f));
-	QCPP_RETURNG (g::VR_INFECT_ROWS_ + 59);
-	return;
-}
 
 
 // vr_mg3_infected.qc:66
@@ -984,7 +625,7 @@ float VR_Infect_ByName (Str xName)
 		if (!(i < 10.0f))
 			break;
 		// if(VR_INFECT_ROWS[i].name == xName) { return i; }
-		t0 = QCPP_SEQ ((qc::ArrayGet_VR_INFECT_ROWS (i * 6.0f), I (OFS_RETURN)), xName);
+		t0 = QCPP_SEQ (I (g::VR_INFECT_ROWS_ + game::arrayIndex (i * 6.0f, 60)), xName);
 		if (t0)
 		{
 			return i;
@@ -1009,14 +650,14 @@ void VR_Infect_Precache (float xRow)
 		return;
 	}
 	// void() f = VR_INFECT_ROWS[xRow].precache;
-	f = (qc::ArrayGet_VR_INFECT_ROWS ((xRow * 6.0f) + 2.0f), I (OFS_RETURN));
+	f = I (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 2.0f, 60));
 	// f();
 	QCALLD (f);
 	// if(VR_INFECT_ROWS[xRow].fallback) { VR_Infect_Precache(VR_INFECT_ROWS[xRow].fallback); }
-	t0 = (qc::ArrayGet_VR_INFECT_ROWS ((xRow * 6.0f) + 5.0f), F (OFS_RETURN)) != 0.0f;
+	t0 = F (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 5.0f, 60)) != 0.0f;
 	if (QI (t0))
 	{
-		qc::VR_Infect_Precache ((qc::ArrayGet_VR_INFECT_ROWS ((xRow * 6.0f) + 5.0f), F (OFS_RETURN)));
+		qc::VR_Infect_Precache (F (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 5.0f, 60)));
 	}
 	// precache_sound("player/udeath.wav");
 	bi::precache_sound (qstr::player_udeath_wav);
@@ -1038,7 +679,7 @@ Str VR_Infect_UiName (float xRow)
 	const FnFrame frame (fnum::VR_Infect_UiName);
 	// string(float xRow) VR_Infect_UiName = { return VR_INFECT_ROWS[max(0, min(VR_INFECT_N - 1, xRow))].name; };
 	F (OFS_RETURN) = qbi::min_ (9.0f, xRow);
-	return Str ((qc::ArrayGet_VR_INFECT_ROWS (qbi::max_ (0.0f, F (OFS_RETURN)) * 6.0f), I (OFS_RETURN)));
+	return Str (I (g::VR_INFECT_ROWS_ + game::arrayIndex (qbi::max_ (0.0f, F (OFS_RETURN)) * 6.0f, 60)));
 }
 
 // vr_mg3_infected.qc:342
@@ -1056,7 +697,7 @@ void VR_Infect_Toolgun (Ent e, float xRow)
 	// if(xRow) { dprint(sprintf("infect: toolgun: %s infected with %s\n", e.classname, VR_INFECT_ROWS[xRow].name)); }
 	if (xRow != 0.0f)
 	{
-		qc::ArrayGet_VR_INFECT_ROWS (xRow * 6.0f);
+		I (OFS_RETURN) = I (g::VR_INFECT_ROWS_ + game::arrayIndex (xRow * 6.0f, 60));
 		bi::dprint (bi::sprintf (qstr::infect_toolgun_s_infected_with_s, E (e)->classname.bits (), F (OFS_RETURN)));
 	}
 	// };
@@ -1070,7 +711,7 @@ void VR_Infect_Become (float xRow)
 	float monsters;
 	int f;
 	// self.classname = VR_INFECT_ROWS[xRow].classname;
-	qc::ArrayGet_VR_INFECT_ROWS ((xRow * 6.0f) + 1.0f);
+	I (OFS_RETURN) = I (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 1.0f, 60));
 	game::self ().set (&qfields::classname, game::Str (I (OFS_RETURN)));
 	// self.th_melee = world.th_melee;
 	game::self ().set (&qfields::th_melee, E (G->world)->th_melee);
@@ -1079,7 +720,7 @@ void VR_Infect_Become (float xRow)
 	// self.th_vrshove = world.th_vrshove; // (the grunt's and the enforcer's shove: vr_enemyshove.qc)
 	game::self ().set (&qfields::th_vrshove, E (G->world)->th_vrshove);
 	// void() f = VR_INFECT_ROWS[xRow].become;
-	f = (qc::ArrayGet_VR_INFECT_ROWS ((xRow * 6.0f) + 3.0f), I (OFS_RETURN));
+	f = I (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 3.0f, 60));
 	// if(xRow == MG3_INFECTED_ZOMBIE || xRow == MG3_INFECTED_FIEND)
 	if ((xRow == G->TRUE_) || (xRow == G->VR_ATT_DAGGER_))
 	{
@@ -1280,7 +921,7 @@ void MG3_Infected_Turn (Ent attacker)
 		t1 = room != 0.0f;
 		if (!QI (t1))
 		{
-			t1 = !(qc::ArrayGet_VR_INFECT_ROWS ((row * 6.0f) + 5.0f), F (OFS_RETURN));
+			t1 = !F (g::VR_INFECT_ROWS_ + game::arrayIndex ((row * 6.0f) + 5.0f, 60));
 		}
 		if (room || t1)
 		{
@@ -1288,7 +929,7 @@ void MG3_Infected_Turn (Ent attacker)
 			break;
 		}
 		// row = VR_INFECT_ROWS[row].fallback;
-		row = (qc::ArrayGet_VR_INFECT_ROWS ((row * 6.0f) + 5.0f), F (OFS_RETURN));
+		row = F (g::VR_INFECT_ROWS_ + game::arrayIndex ((row * 6.0f) + 5.0f, 60));
 	}
 	// }
 	// infectdog ghost guard: a second blast can kill the body inside the rise window (after
@@ -1325,10 +966,10 @@ void MG3_Infected_Turn (Ent attacker)
 	}
 	else
 	{
-		t1 = QCPP_SNE ((qc::ArrayGet_VR_INFECT_ROWS ((row * 6.0f) + 4.0f), I (OFS_RETURN)), qstr::empty);
+		t1 = QCPP_SNE (I (g::VR_INFECT_ROWS_ + game::arrayIndex ((row * 6.0f) + 4.0f, 60)), qstr::empty);
 		if (QI (t1))
 		{
-			qc::ArrayGet_VR_INFECT_ROWS ((row * 6.0f) + 4.0f);
+			I (OFS_RETURN) = I (g::VR_INFECT_ROWS_ + game::arrayIndex ((row * 6.0f) + 4.0f, 60));
 			qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (F (OFS_RETURN))), 1.0f, G->TRUE_);
 		}
 		// self.th_run();
@@ -1632,11 +1273,6 @@ void monster_hell_knight_infected ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_VR_INFECT_ROWS ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_VR_INFECT_ROWS (F (OFS_PARM0));
-}
 void MG3_Infected_RiseSound ()
 {
 	float* const qg = qcvm->globals;

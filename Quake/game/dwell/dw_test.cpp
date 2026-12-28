@@ -122,8 +122,6 @@ constexpr game::StrImm b {72507}; // "B"
 constexpr game::StrImm bad {76280}; // "BAD"
 constexpr game::StrImm both_ended_no_tint_g {76303}; // "both ended: no tint (%g)"
 constexpr game::StrImm both_still_owned_bits_g_want {76446}; // "both still owned (bits %g, want 3)"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm charge_time_0_5_full_3f {76381}; // "charge time 0.5: full %.3f s after it began"
 constexpr game::StrImm charge_time_1_half_charged_3f {76376}; // "charge time 1: half charged %.3f s after it began (0.5; c..."
 constexpr game::StrImm crystal_lance {59970}; // "Crystal Lance"
@@ -340,157 +338,6 @@ using game::Str;
 
 namespace qc
 {
-
-// dwell/dw_test.qc:337
-void ArrayGet_dw_gt_g (float __indexg)
-{
-	QCPP_ENTERF (25212);
-	// entity dw_gt_g[2], dw_gt_t[2];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::dw_gt_g);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::dw_gt_g + 1);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG (g::dw_gt_g + 1);
-	return;
-}
-
-// dwell/dw_test.qc:337
-void ArrayGet_dw_gt_t (float __indexg)
-{
-	QCPP_ENTERF (25213);
-	// entity dw_gt_g[2], dw_gt_t[2];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::dw_gt_t);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::dw_gt_t + 1);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG (g::dw_gt_t + 1);
-	return;
-}
-
-// dwell/dw_test.qc:337
-void ArraySet_dw_gt_g (float indexs___, int value___)
-{
-	QCPP_ENTERF (25214);
-	// entity dw_gt_g[2], dw_gt_t[2];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 2.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->dw_gt_g[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->dw_gt_g[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// dwell/dw_test.qc:337
-void ArraySet_dw_gt_t (float indexs___, int value___)
-{
-	QCPP_ENTERF (25215);
-	// entity dw_gt_g[2], dw_gt_t[2];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 2.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->dw_gt_t[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->dw_gt_t[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// dwell/dw_test.qc:1039
-void ArraySet_dw_pt_moved (float indexs___, float value___)
-{
-	QCPP_ENTERF (25216);
-	// float dw_pt_moved[5]; // each trial's distance: the Lance, shotgun, super shotgun, lightning gun (crates), the ragdoll
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 5.0f))
-		{
-			if (indexs___ < 3.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->dw_pt_moved[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->dw_pt_moved[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->dw_pt_moved[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->dw_pt_moved[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->dw_pt_moved[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
 
 
 // dwell/dw_test.qc:20
@@ -1293,7 +1140,7 @@ void DW_GruntTest_Think ()
 		if (!(k < 2.0f))
 			break;
 		// entity g = dw_gt_g[k];
-		g_ = (qc::ArrayGet_dw_gt_g (k), I (OFS_RETURN));
+		g_ = game::at (G->dw_gt_g, k);
 		// entity pr = g.vr_ag_prop;
 		pr = E (g_)->vr_ag_prop.ofs ();
 		// entity inst = pr.weaponinst;
@@ -1306,8 +1153,7 @@ void DW_GruntTest_Think ()
 		{
 			const SelfScope selfScope {Ent (g_)};
 			// g.enemy = dw_gt_t[k];
-			qc::ArrayGet_dw_gt_t (k);
-			Ent (g_).set (&qfields::enemy, Ent (I (OFS_RETURN)));
+			Ent (g_).set (&qfields::enemy, Ent (game::at (G->dw_gt_t, k)));
 			// pr.vr_ag_hk = 0;
 			Ent (pr).set (&qfields::vr_ag_hk, 0.0f);
 			// VR_AG_ShootProp(pr);
@@ -1335,7 +1181,7 @@ void DW_GruntTest_Think ()
 		bi::sprintf (qstr::s_dwell_s_shot_fired_g, E (pr)->netname.bits (), t1_87953, clip, E (inst)->wi_clip);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// remove(dw_gt_t[k]);
-		bi::remove (Ent (QI ((qc::ArrayGet_dw_gt_t (k), F (OFS_RETURN)))));
+		bi::remove (Ent (QI (F (g::dw_gt_t + game::arrayIndex (k, 2)))));
 		// }
 		k = k + 1.0f;
 	}
@@ -1466,18 +1312,18 @@ void DW_GruntTest (Ent p)
 		// makevectors(g.angles);
 		bi::makevectors (E (g_)->angles);
 		// dw_gt_g[k] = g;
-		qc::ArraySet_dw_gt_g (k, g_);
+		game::ref (G->dw_gt_g, k) = g_;
 		// dw_gt_t[k] = VR_Test_Spawn(world, 0, g.origin + v_forward * 128 + '0 0 8', g.angles_y + 180);
 		I (OFS_RETURN) = qc::VR_Test_Spawn (G->world,
 		                                    0.0f,
 		                                    (E (g_)->origin + (G->v_forward * 128.0f)) + glm::vec3 (0.0f, 0.0f, 8.0f),
 		                                    E (g_)->angles.y + 180.0f)
 		                     .ofs ();
-		qc::ArraySet_dw_gt_t (k, QI (F (OFS_RETURN)));
+		game::ref (G->dw_gt_t, k) = QI (F (OFS_RETURN));
 		// DW_WeaponsTest_Hold(dw_gt_t[k], dw_gt_t[k].origin);
-		qc::ArrayGet_dw_gt_t (k);
+		I (OFS_RETURN) = game::at (G->dw_gt_t, k);
 		t0 = F (OFS_RETURN);
-		qc::DW_WeaponsTest_Hold (Ent (QI (t0)), E ((qc::ArrayGet_dw_gt_t (k), I (OFS_RETURN)))->origin);
+		qc::DW_WeaponsTest_Hold (Ent (QI (t0)), E (game::at (G->dw_gt_t, k))->origin);
 		// }
 		k = k + 1.0f;
 	}
@@ -3485,7 +3331,7 @@ void DW_PushTest_Think ()
 	// float d = vlen(now - dw_pt_was);
 	d = qbi::vlen (now - G->dw_pt_was);
 	// dw_pt_moved[dw_pt_trial] = d;
-	qc::ArraySet_dw_pt_moved (G->dw_pt_trial, d);
+	game::ref (G->dw_pt_moved, G->dw_pt_trial) = d;
 	// DW_PushTest_Name(dw_pt_trial), dw_pt_trial < 4 ? "the crate" : "the ragdoll's root", d, dw_pt_was, now,
 	I (OFS_RETURN) = qc::DW_PushTest_Name (G->dw_pt_trial).id ();
 	t2 = F (OFS_RETURN);
@@ -5079,34 +4925,6 @@ void DW_CoexistTest (int p)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_dw_gt_g ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_dw_gt_g (F (OFS_PARM0));
-}
-void ArrayGet_dw_gt_t ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_dw_gt_t (F (OFS_PARM0));
-}
-void ArraySet_dw_gt_g ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_dw_gt_g (F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_dw_gt_t ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_dw_gt_t (F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_dw_pt_moved ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_dw_pt_moved (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void DW_Test_Edicts ()
 {
 	float* const qg = qcvm->globals;

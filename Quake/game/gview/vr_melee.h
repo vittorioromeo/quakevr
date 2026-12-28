@@ -115,9 +115,13 @@ struct qgv_vr_melee
 	int _6486[1];
 	float VR_MELEE_CROWBAR_HOOK_; // 6487
 	float VR_CROWBAR_HOOK_F_; // 6488
-	int _6489[628];
+	int _6489[458];
+	int mh_hdt[24]; // 6947
+	int _6971[146];
 	float vr_mpt_f[9]; // 7117
-	int _7126[27];
+	float vr_mpt_fh[9]; // 7126
+	float vr_mpt_kind[9]; // 7135
+	int vr_mpt_name[9]; // 7144
 	float vr_mpt_n; // 7153
 	int _7154[20];
 	glm::vec3 vr_mline_shape; // 7174

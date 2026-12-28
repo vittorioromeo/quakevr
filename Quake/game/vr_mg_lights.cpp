@@ -38,7 +38,6 @@ constexpr int light_flame_gas = 1757;
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
 {
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm nl_nl_target_lightramp_with_no {55435}; // "\n\ntarget_lightramp with no target.\n\n"
 constexpr game::StrImm nl_nl_target_lightramp_with_no_2 {55436}; // "\n\ntarget_lightramp with no targetname.\n\n"
@@ -55,257 +54,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_mg_lights.qc:19
-void ArrayGet_LightStyles (float __indexg)
-{
-	QCPP_ENTERF (24834);
-	// const string LightStyles[] = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"};
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 14.0f)
-		{
-			if (__indexg < 7.0f)
-			{
-				if (__indexg < 4.0f)
-				{
-					if (__indexg < 1.0f)
-					{
-						QCPP_RETURNG (g::LightStyles);
-						return;
-					}
-					if (__indexg < 2.0f)
-					{
-						QCPP_RETURNG (g::LightStyles + 1);
-						return;
-					}
-					if (__indexg < 3.0f)
-					{
-						QCPP_RETURNG (g::LightStyles + 2);
-						return;
-					}
-				}
-				if (__indexg < 4.0f)
-				{
-					QCPP_RETURNG (g::LightStyles + 3);
-					return;
-				}
-				if (__indexg < 5.0f)
-				{
-					QCPP_RETURNG (g::LightStyles + 4);
-					return;
-				}
-				if (__indexg < 6.0f)
-				{
-					QCPP_RETURNG (g::LightStyles + 5);
-					return;
-				}
-			}
-			if (__indexg < 10.0f)
-			{
-				if (__indexg < 7.0f)
-				{
-					QCPP_RETURNG (g::LightStyles + 6);
-					return;
-				}
-				if (__indexg < 8.0f)
-				{
-					QCPP_RETURNG (g::LightStyles + 7);
-					return;
-				}
-				if (__indexg < 9.0f)
-				{
-					QCPP_RETURNG (g::LightStyles + 8);
-					return;
-				}
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::LightStyles + 9);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::LightStyles + 10);
-				return;
-			}
-			if (__indexg < 12.0f)
-			{
-				QCPP_RETURNG (g::LightStyles + 11);
-				return;
-			}
-			if (__indexg < 13.0f)
-			{
-				QCPP_RETURNG (g::LightStyles + 12);
-				return;
-			}
-		}
-		if (__indexg < 20.0f)
-		{
-			if (__indexg < 17.0f)
-			{
-				if (__indexg < 14.0f)
-				{
-					QCPP_RETURNG (g::LightStyles + 13);
-					return;
-				}
-				if (__indexg < 15.0f)
-				{
-					QCPP_RETURNG (g::LightStyles + 14);
-					return;
-				}
-				if (__indexg < 16.0f)
-				{
-					QCPP_RETURNG (g::LightStyles + 15);
-					return;
-				}
-			}
-			if (__indexg < 17.0f)
-			{
-				QCPP_RETURNG (g::LightStyles + 16);
-				return;
-			}
-			if (__indexg < 18.0f)
-			{
-				QCPP_RETURNG (g::LightStyles + 17);
-				return;
-			}
-			if (__indexg < 19.0f)
-			{
-				QCPP_RETURNG (g::LightStyles + 18);
-				return;
-			}
-		}
-		if (__indexg < 23.0f)
-		{
-			if (__indexg < 20.0f)
-			{
-				QCPP_RETURNG (g::LightStyles + 19);
-				return;
-			}
-			if (__indexg < 21.0f)
-			{
-				QCPP_RETURNG (g::LightStyles + 20);
-				return;
-			}
-			if (__indexg < 22.0f)
-			{
-				QCPP_RETURNG (g::LightStyles + 21);
-				return;
-			}
-		}
-		if (__indexg < 23.0f)
-		{
-			QCPP_RETURNG (g::LightStyles + 22);
-			return;
-		}
-		if (__indexg < 24.0f)
-		{
-			QCPP_RETURNG (g::LightStyles + 23);
-			return;
-		}
-		if (__indexg < 25.0f)
-		{
-			QCPP_RETURNG (g::LightStyles + 24);
-			return;
-		}
-		if (__indexg < 26.0f)
-		{
-			QCPP_RETURNG (g::LightStyles + 25);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 26.0f));
-	QCPP_RETURNG (g::LightStyles + 25);
-	return;
-}
-
-// vr_mg_lights.qc:21
-void ArrayGet_LightStylesHalf (float __indexg)
-{
-	QCPP_ENTERF (24835);
-	// const string LightStylesHalf[] = {"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m"};
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 7.0f)
-		{
-			if (__indexg < 4.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::LightStylesHalf);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::LightStylesHalf + 1);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::LightStylesHalf + 2);
-					return;
-				}
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::LightStylesHalf + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::LightStylesHalf + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::LightStylesHalf + 5);
-				return;
-			}
-		}
-		if (__indexg < 10.0f)
-		{
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::LightStylesHalf + 6);
-				return;
-			}
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::LightStylesHalf + 7);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::LightStylesHalf + 8);
-				return;
-			}
-		}
-		if (__indexg < 10.0f)
-		{
-			QCPP_RETURNG (g::LightStylesHalf + 9);
-			return;
-		}
-		if (__indexg < 11.0f)
-		{
-			QCPP_RETURNG (g::LightStylesHalf + 10);
-			return;
-		}
-		if (__indexg < 12.0f)
-		{
-			QCPP_RETURNG (g::LightStylesHalf + 11);
-			return;
-		}
-		if (__indexg < 13.0f)
-		{
-			QCPP_RETURNG (g::LightStylesHalf + 12);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 13.0f));
-	QCPP_RETURNG (g::LightStylesHalf + 12);
-	return;
-}
 
 
 /*QUAKED dynamiclight (1 .8 .4) (-8 -8 -8) (8 8 8)
@@ -359,7 +107,7 @@ Str MG_LightFractionToStyle (float frac)
 	// frac = floor(frac);
 	frac = qbi::floor (frac);
 	// return LightStyles[frac];
-	return Str ((qc::ArrayGet_LightStyles (frac), I (OFS_RETURN)));
+	return Str (game::at (G->LightStyles, frac));
 }
 
 // vr_mg_lights.qc:100
@@ -384,7 +132,7 @@ Str MG_LightFractionToStyleHalf (float frac)
 	// frac = floor(frac);
 	frac = qbi::floor (frac);
 	// return LightStylesHalf[frac];
-	return Str ((qc::ArrayGet_LightStylesHalf (frac), I (OFS_RETURN)));
+	return Str (game::at (G->LightStylesHalf, frac));
 }
 
 // vr_mg_lights.qc:118
@@ -636,16 +384,6 @@ void light_flame_gas (Ent self)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_LightStyles ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_LightStyles (F (OFS_PARM0));
-}
-void ArrayGet_LightStylesHalf ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_LightStylesHalf (F (OFS_PARM0));
-}
 void dynamiclight ()
 {
 	float* const qg = qcvm->globals;

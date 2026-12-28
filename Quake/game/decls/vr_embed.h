@@ -96,8 +96,6 @@ float VR_EQ_Across (game::Ent, game::Ent);
 void VR_EQ_Crate ();
 void VR_EQ_Gib ();
 void VR_EQ_Step ();
-void ArrayGet_vr_ets_g (float);
-void ArraySet_vr_ets_g (float, int);
 } // namespace qc
 namespace qct
 {
@@ -190,6 +188,4 @@ void VR_EQ_Across ();
 void VR_EQ_Crate ();
 void VR_EQ_Gib ();
 void VR_EQ_Step ();
-void ArrayGet_vr_ets_g ();
-void ArraySet_vr_ets_g ();
 } // namespace qct

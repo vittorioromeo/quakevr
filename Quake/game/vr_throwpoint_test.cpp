@@ -51,8 +51,6 @@ namespace qstr
 {
 constexpr game::StrImm axes_fly_the_same_in_every {60349}; // "axes fly the same in every pass (spin %.3f, %.3f, %.3f ra..."
 constexpr game::StrImm axes_spin_2f_2f_2f_rad {60342}; // "; axes' spin %.2f, %.2f, %.2f rad/s; %g touched first\n"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm daggers_let_go_any_way_settle {60352}; // "daggers let go any way settle point first in most throws ..."
 constexpr game::StrImm daggers_off_g_on_g_extreme {60351}; // " daggers off %g, on %g, extreme %g of %g (mean %.0f degre..."
 constexpr game::StrImm every_throw_read_in_the_air {60343}; // "every throw read in the air at %g m (%g touched something..."
@@ -82,935 +80,6 @@ namespace bi = game::bi;
 
 namespace qc
 {
-
-// vr_throwpoint_test.qc:43
-void ArraySet_vr_tp_hit (float indexs___, float value___)
-{
-	QCPP_ENTERF (24906);
-	// float vr_tp_hit[15];     // point first at the read: [set * 3 + pass] counts
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 15.0f))
-		{
-			if (indexs___ < 8.0f)
-			{
-				if (indexs___ < 4.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->vr_tp_hit[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->vr_tp_hit[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 3.0f)
-					{
-						G->vr_tp_hit[2] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_tp_hit[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->vr_tp_hit[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_tp_hit[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 7.0f)
-				{
-					G->vr_tp_hit[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 12.0f)
-			{
-				if (indexs___ < 8.0f)
-				{
-					G->vr_tp_hit[7] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 9.0f)
-				{
-					G->vr_tp_hit[8] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 10.0f)
-				{
-					G->vr_tp_hit[9] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 11.0f)
-				{
-					G->vr_tp_hit[10] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 12.0f)
-			{
-				G->vr_tp_hit[11] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 13.0f)
-			{
-				G->vr_tp_hit[12] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 14.0f)
-			{
-				G->vr_tp_hit[13] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 15.0f)
-			{
-				G->vr_tp_hit[14] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_throwpoint_test.qc:44
-void ArraySet_vr_tp_angsum (float indexs___, float value___)
-{
-	QCPP_ENTERF (24907);
-	// float vr_tp_angsum[15];  // its angles summed (degrees)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 15.0f))
-		{
-			if (indexs___ < 8.0f)
-			{
-				if (indexs___ < 4.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->vr_tp_angsum[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->vr_tp_angsum[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 3.0f)
-					{
-						G->vr_tp_angsum[2] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_tp_angsum[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->vr_tp_angsum[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_tp_angsum[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 7.0f)
-				{
-					G->vr_tp_angsum[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 12.0f)
-			{
-				if (indexs___ < 8.0f)
-				{
-					G->vr_tp_angsum[7] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 9.0f)
-				{
-					G->vr_tp_angsum[8] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 10.0f)
-				{
-					G->vr_tp_angsum[9] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 11.0f)
-				{
-					G->vr_tp_angsum[10] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 12.0f)
-			{
-				G->vr_tp_angsum[11] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 13.0f)
-			{
-				G->vr_tp_angsum[12] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 14.0f)
-			{
-				G->vr_tp_angsum[13] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 15.0f)
-			{
-				G->vr_tp_angsum[14] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_throwpoint_test.qc:45
-void ArraySet_vr_tp_tumble (float indexs___, float value___)
-{
-	QCPP_ENTERF (24908);
-	// float vr_tp_tumble[6];   // the spun set's tumble across the blade at the read summed (rad/s), [pass]; the axes' spin [3 + pass]
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 6.0f))
-		{
-			if (indexs___ < 4.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_tp_tumble[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_tp_tumble[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_tp_tumble[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->vr_tp_tumble[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->vr_tp_tumble[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->vr_tp_tumble[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_throwpoint_test.qc:34
-void ArraySet_vr_tp_anyb (float indexs___, float value___)
-{
-	QCPP_ENTERF (24909);
-	// float vr_tp_anyb[6];     // the any set's point first: [blade * 3 + pass] (blade 0 the sword, 1 the dagger)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 6.0f))
-		{
-			if (indexs___ < 4.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_tp_anyb[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_tp_anyb[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_tp_anyb[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->vr_tp_anyb[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->vr_tp_anyb[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->vr_tp_anyb[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_throwpoint_test.qc:35
-void ArraySet_vr_tp_spunsw (float indexs___, float value___)
-{
-	QCPP_ENTERF (24910);
-	// float vr_tp_spunsw[3];   // the spun set's swords point first, [pass] (the dagger, throw_point, steadies even a spin)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 3.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->vr_tp_spunsw[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->vr_tp_spunsw[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->vr_tp_spunsw[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_throwpoint_test.qc:36
-void ArraySet_vr_tp_tumblesw (float indexs___, float value___)
-{
-	QCPP_ENTERF (24911);
-	// float vr_tp_tumblesw[3]; // and their tumble summed
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 3.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->vr_tp_tumblesw[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->vr_tp_tumblesw[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->vr_tp_tumblesw[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_throwpoint_test.qc:43
-void ArrayGet_vr_tp_hit (float __indexg)
-{
-	QCPP_ENTERF (24912);
-	// float vr_tp_hit[15];     // point first at the read: [set * 3 + pass] counts
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 8.0f)
-		{
-			if (__indexg < 4.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_tp_hit);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_tp_hit + 1);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::vr_tp_hit + 2);
-					return;
-				}
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_hit + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_hit + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_hit + 5);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_hit + 6);
-				return;
-			}
-		}
-		if (__indexg < 12.0f)
-		{
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_hit + 7);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_hit + 8);
-				return;
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_hit + 9);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_hit + 10);
-				return;
-			}
-		}
-		if (__indexg < 12.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_hit + 11);
-			return;
-		}
-		if (__indexg < 13.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_hit + 12);
-			return;
-		}
-		if (__indexg < 14.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_hit + 13);
-			return;
-		}
-		if (__indexg < 15.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_hit + 14);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 15.0f));
-	QCPP_RETURNG (g::vr_tp_hit + 14);
-	return;
-}
-
-// vr_throwpoint_test.qc:34
-void ArrayGet_vr_tp_anyb (float __indexg)
-{
-	QCPP_ENTERF (24913);
-	// float vr_tp_anyb[6];     // the any set's point first: [blade * 3 + pass] (blade 0 the sword, 1 the dagger)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 4.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_anyb);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_anyb + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_anyb + 2);
-				return;
-			}
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_anyb + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_anyb + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_anyb + 5);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
-	QCPP_RETURNG (g::vr_tp_anyb + 5);
-	return;
-}
-
-// vr_throwpoint_test.qc:35
-void ArrayGet_vr_tp_spunsw (float __indexg)
-{
-	QCPP_ENTERF (24914);
-	// float vr_tp_spunsw[3];   // the spun set's swords point first, [pass] (the dagger, throw_point, steadies even a spin)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_spunsw);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_spunsw + 1);
-			return;
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_spunsw + 2);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 3.0f));
-	QCPP_RETURNG (g::vr_tp_spunsw + 2);
-	return;
-}
-
-// vr_throwpoint_test.qc:44
-void ArrayGet_vr_tp_angsum (float __indexg)
-{
-	QCPP_ENTERF (24915);
-	// float vr_tp_angsum[15];  // its angles summed (degrees)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 8.0f)
-		{
-			if (__indexg < 4.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_tp_angsum);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_tp_angsum + 1);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::vr_tp_angsum + 2);
-					return;
-				}
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_angsum + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_angsum + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_angsum + 5);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_angsum + 6);
-				return;
-			}
-		}
-		if (__indexg < 12.0f)
-		{
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_angsum + 7);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_angsum + 8);
-				return;
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_angsum + 9);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_angsum + 10);
-				return;
-			}
-		}
-		if (__indexg < 12.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_angsum + 11);
-			return;
-		}
-		if (__indexg < 13.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_angsum + 12);
-			return;
-		}
-		if (__indexg < 14.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_angsum + 13);
-			return;
-		}
-		if (__indexg < 15.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_angsum + 14);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 15.0f));
-	QCPP_RETURNG (g::vr_tp_angsum + 14);
-	return;
-}
-
-// vr_throwpoint_test.qc:45
-void ArrayGet_vr_tp_tumble (float __indexg)
-{
-	QCPP_ENTERF (24916);
-	// float vr_tp_tumble[6];   // the spun set's tumble across the blade at the read summed (rad/s), [pass]; the axes' spin [3 + pass]
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 4.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_tumble);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_tumble + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_tumble + 2);
-				return;
-			}
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_tumble + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_tumble + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_tumble + 5);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 6.0f));
-	QCPP_RETURNG (g::vr_tp_tumble + 5);
-	return;
-}
-
-// vr_throwpoint_test.qc:36
-void ArrayGet_vr_tp_tumblesw (float __indexg)
-{
-	QCPP_ENTERF (24917);
-	// float vr_tp_tumblesw[3]; // and their tumble summed
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_tumblesw);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_tumblesw + 1);
-			return;
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_tumblesw + 2);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 3.0f));
-	QCPP_RETURNG (g::vr_tp_tumblesw + 2);
-	return;
-}
-
-// vr_throwpoint_test.qc:46
-void ArraySet_vr_tp_axeang (float indexs___, float value___)
-{
-	QCPP_ENTERF (24918);
-	// float vr_tp_axeang[12];  // the axes: the blade's way at the read (x of the line) per throw and pass, to compare
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 12.0f))
-		{
-			if (indexs___ < 7.0f)
-			{
-				if (indexs___ < 4.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->vr_tp_axeang[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->vr_tp_axeang[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 3.0f)
-					{
-						G->vr_tp_axeang[2] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_tp_axeang[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->vr_tp_axeang[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_tp_axeang[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 10.0f)
-			{
-				if (indexs___ < 7.0f)
-				{
-					G->vr_tp_axeang[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 8.0f)
-				{
-					G->vr_tp_axeang[7] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 9.0f)
-				{
-					G->vr_tp_axeang[8] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 10.0f)
-			{
-				G->vr_tp_axeang[9] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 11.0f)
-			{
-				G->vr_tp_axeang[10] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 12.0f)
-			{
-				G->vr_tp_axeang[11] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_throwpoint_test.qc:46
-void ArrayGet_vr_tp_axeang (float __indexg)
-{
-	QCPP_ENTERF (24919);
-	// float vr_tp_axeang[12];  // the axes: the blade's way at the read (x of the line) per throw and pass, to compare
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 7.0f)
-		{
-			if (__indexg < 4.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_tp_axeang);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_tp_axeang + 1);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::vr_tp_axeang + 2);
-					return;
-				}
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_axeang + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_axeang + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_axeang + 5);
-				return;
-			}
-		}
-		if (__indexg < 10.0f)
-		{
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_axeang + 6);
-				return;
-			}
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_axeang + 7);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::vr_tp_axeang + 8);
-				return;
-			}
-		}
-		if (__indexg < 10.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_axeang + 9);
-			return;
-		}
-		if (__indexg < 11.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_axeang + 10);
-			return;
-		}
-		if (__indexg < 12.0f)
-		{
-			QCPP_RETURNG (g::vr_tp_axeang + 11);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 12.0f));
-	QCPP_RETURNG (g::vr_tp_axeang + 11);
-	return;
-}
 
 
 // vr_throwpoint_test.qc:52
@@ -1133,9 +202,9 @@ void VR_TP_Begin ()
 		if (!(k < 15.0f))
 			break;
 		// vr_tp_hit[k] = 0;
-		qc::ArraySet_vr_tp_hit (k, 0.0f);
+		game::ref (G->vr_tp_hit, k) = 0.0f;
 		// vr_tp_angsum[k] = 0;
-		qc::ArraySet_vr_tp_angsum (k, 0.0f);
+		game::ref (G->vr_tp_angsum, k) = 0.0f;
 		// }
 		k = k + 1.0f;
 	}
@@ -1147,9 +216,9 @@ void VR_TP_Begin ()
 		if (!(k2 < 6.0f))
 			break;
 		// vr_tp_tumble[k2] = 0;
-		qc::ArraySet_vr_tp_tumble (k2, 0.0f);
+		game::ref (G->vr_tp_tumble, k2) = 0.0f;
 		// vr_tp_anyb[k2] = 0;
-		qc::ArraySet_vr_tp_anyb (k2, 0.0f);
+		game::ref (G->vr_tp_anyb, k2) = 0.0f;
 		// }
 		k2 = k2 + 1.0f;
 	}
@@ -1161,9 +230,9 @@ void VR_TP_Begin ()
 		if (!(k3 < 3.0f))
 			break;
 		// vr_tp_spunsw[k3] = 0;
-		qc::ArraySet_vr_tp_spunsw (k3, 0.0f);
+		game::ref (G->vr_tp_spunsw, k3) = 0.0f;
 		// vr_tp_tumblesw[k3] = 0;
-		qc::ArraySet_vr_tp_tumblesw (k3, 0.0f);
+		game::ref (G->vr_tp_tumblesw, k3) = 0.0f;
 		// }
 		k3 = k3 + 1.0f;
 	}
@@ -1602,17 +671,15 @@ void VR_TP_Frame ()
 		if (QI (t0))
 		{
 			// vr_tp_hit[slot] = vr_tp_hit[slot] + 1;
-			t0 = (qc::ArrayGet_vr_tp_hit (slot), F (OFS_RETURN)) + 1.0f;
-			qc::ArraySet_vr_tp_hit (slot, t0);
+			t0 = game::at (G->vr_tp_hit, slot) + 1.0f;
+			game::ref (G->vr_tp_hit, slot) = t0;
 			// if(set == 4)
 			if (set == 4.0f)
 			{
 				// vr_tp_anyb[(vr_tp_i & 1) * 3 + vr_tp_on] = vr_tp_anyb[(vr_tp_i & 1) * 3 + vr_tp_on] + 1;
 				t0 = ((float)((int)G->vr_tp_i & (int)1.0f) * 3.0f) + G->vr_tp_on;
-				t1 = (qc::ArrayGet_vr_tp_anyb (((float)((int)G->vr_tp_i & (int)1.0f) * 3.0f) + G->vr_tp_on),
-				      F (OFS_RETURN)) +
-				     1.0f;
-				qc::ArraySet_vr_tp_anyb (t0, t1);
+				t1 = game::at (G->vr_tp_anyb, ((float)((int)G->vr_tp_i & (int)1.0f) * 3.0f) + G->vr_tp_on) + 1.0f;
+				game::ref (G->vr_tp_anyb, t0) = t1;
 			}
 			// if(set == 2 && !(vr_tp_i & 1))
 			t0 = set == 2.0f;
@@ -1623,33 +690,33 @@ void VR_TP_Frame ()
 			if (t0 && t1)
 			{
 				// vr_tp_spunsw[vr_tp_on] = vr_tp_spunsw[vr_tp_on] + 1;
-				t0 = (qc::ArrayGet_vr_tp_spunsw (G->vr_tp_on), F (OFS_RETURN)) + 1.0f;
-				qc::ArraySet_vr_tp_spunsw (G->vr_tp_on, t0);
+				t0 = game::at (G->vr_tp_spunsw, G->vr_tp_on) + 1.0f;
+				game::ref (G->vr_tp_spunsw, G->vr_tp_on) = t0;
 			}
 			// vr_tp_angsum[slot] = vr_tp_angsum[slot] + ang;
 		}
-		t0 = (qc::ArrayGet_vr_tp_angsum (slot), F (OFS_RETURN)) + ang;
-		qc::ArraySet_vr_tp_angsum (slot, t0);
+		t0 = game::at (G->vr_tp_angsum, slot) + ang;
+		game::ref (G->vr_tp_angsum, slot) = t0;
 		// vector sp = w.vr_spin;
 		sp = E (w)->vr_spin;
 		// if(set == 2)
 		if (set == 2.0f)
 		{
 			// vr_tp_tumble[vr_tp_on] = vr_tp_tumble[vr_tp_on] + vlen(sp - line * (sp * line));
-			qc::ArrayGet_vr_tp_tumble (G->vr_tp_on);
+			F (OFS_RETURN) = game::at (G->vr_tp_tumble, G->vr_tp_on);
 			QSETV (OFS_PARM0, sp - (line * qdot (sp, line)));
 			t0 = F (OFS_RETURN);
 			QCPP_BUILTIN (319097, 1, 11); // vlen
-			qc::ArraySet_vr_tp_tumble (G->vr_tp_on, t0 + F (OFS_RETURN));
+			game::ref (G->vr_tp_tumble, G->vr_tp_on) = t0 + F (OFS_RETURN);
 			// if(!(vr_tp_i & 1))
 			if (!QI ((float)((int)G->vr_tp_i & (int)1.0f)))
 			{
 				// vr_tp_tumblesw[vr_tp_on] = vr_tp_tumblesw[vr_tp_on] + vlen(sp - line * (sp * line));
-				qc::ArrayGet_vr_tp_tumblesw (G->vr_tp_on);
+				F (OFS_RETURN) = game::at (G->vr_tp_tumblesw, G->vr_tp_on);
 				QSETV (OFS_PARM0, sp - (line * qdot (sp, line)));
 				t0 = F (OFS_RETURN);
 				QCPP_BUILTIN (319110, 1, 11); // vlen
-				qc::ArraySet_vr_tp_tumblesw (G->vr_tp_on, t0 + F (OFS_RETURN));
+				game::ref (G->vr_tp_tumblesw, G->vr_tp_on) = t0 + F (OFS_RETURN);
 			}
 			// else if(set == 3)
 		}
@@ -1657,16 +724,14 @@ void VR_TP_Frame ()
 		{
 			// vr_tp_tumble[3 + vr_tp_on] = vr_tp_tumble[3 + vr_tp_on] + vlen(sp);
 			t0 = 3.0f + G->vr_tp_on;
-			qc::ArrayGet_vr_tp_tumble (3.0f + G->vr_tp_on);
-			t1 = F (OFS_RETURN);
+			t1 = game::at (G->vr_tp_tumble, 3.0f + G->vr_tp_on);
 			t1 = t1 + qbi::vlen (sp);
-			qc::ArraySet_vr_tp_tumble (t0, t1);
+			game::ref (G->vr_tp_tumble, t0) = t1;
 			// vr_tp_axeang[(vr_tp_i - VR_TP_GOOD - VR_TP_VR - VR_TP_SPUN) * 3 + vr_tp_on] = line_x + line_y * 10 + line_z * 100;
-			qc::ArraySet_vr_tp_axeang (((((G->vr_tp_i - G->IID_EMPATHY_SHIELDS_) - G->IID_EMPATHY_SHIELDS_) -
-			                             G->QVR_HS_RIGHT_HIP_HOLSTER_) *
-			                            3.0f) +
-			                               G->vr_tp_on,
-			                           (line.x + (line.y * 10.0f)) + (line.z * 100.0f));
+			game::ref (G->vr_tp_axeang,
+			           ((((G->vr_tp_i - G->IID_EMPATHY_SHIELDS_) - G->IID_EMPATHY_SHIELDS_) - G->QVR_HS_RIGHT_HIP_HOLSTER_) *
+			            3.0f) +
+			               G->vr_tp_on) = (line.x + (line.y * 10.0f)) + (line.z * 100.0f);
 		}
 		// remove(w);
 		bi::remove (Ent (w));
@@ -1734,21 +799,21 @@ void VR_TP_Frame ()
 				}
 				ternary_77520 = ternary_77521;
 			}
-			qc::ArrayGet_vr_tp_hit (s * 3.0f);
+			F (OFS_RETURN) = game::at (G->vr_tp_hit, s * 3.0f);
 			F (OFS_PARM0) = (s * 3.0f) + 1.0f;
 			t0 = F (OFS_RETURN);
-			QCPP_CALL (319188, 1, qct::ArrayGet_vr_tp_hit);
+			F (OFS_RETURN) = game::at (G->vr_tp_hit, F (OFS_PARM0));
 			F (OFS_PARM0) = (s * 3.0f) + 2.0f;
 			t1 = F (OFS_RETURN);
-			QCPP_CALL (319192, 1, qct::ArrayGet_vr_tp_hit);
+			F (OFS_RETURN) = game::at (G->vr_tp_hit, F (OFS_PARM0));
 			qc::VR_Test_Print (game::Str (QI (
 			    bi::sprintf (qstr::s_s_throws_point_first_within, G->vr_test_tag, ternary_77520, a, t0, t1, F (OFS_RETURN), n)
 			        .bits ())));
 			// VR_Test_Print(sprintf(" (mean %.0f, %.0f, %.0f degrees off)\n", vr_tp_angsum[s * 3] / n, vr_tp_angsum[s * 3 + 1] / n,
-			t0 = (qc::ArrayGet_vr_tp_angsum (s * 3.0f), F (OFS_RETURN)) / n;
-			t1 = (qc::ArrayGet_vr_tp_angsum ((s * 3.0f) + 1.0f), F (OFS_RETURN)) / n;
+			t0 = game::at (G->vr_tp_angsum, s * 3.0f) / n;
+			t1 = game::at (G->vr_tp_angsum, (s * 3.0f) + 1.0f) / n;
 			// vr_tp_angsum[s * 3 + 2] / n));
-			t5 = (qc::ArrayGet_vr_tp_angsum ((s * 3.0f) + 2.0f), F (OFS_RETURN)) / n;
+			t5 = game::at (G->vr_tp_angsum, (s * 3.0f) + 2.0f) / n;
 			qc::VR_Test_Print (game::Str (QI (bi::sprintf (qstr::mean_0f_0f_0f_degrees_off, t0, t1, t5).bits ())));
 			// }
 			s = s + 1.0f;
@@ -1818,19 +883,19 @@ void VR_TP_Frame ()
 			t0 = same != 0.0f;
 			if (QI (t0))
 			{
-				qc::ArrayGet_vr_tp_axeang (m * 3.0f);
+				F (OFS_RETURN) = game::at (G->vr_tp_axeang, m * 3.0f);
 				F (OFS_PARM0) = (m * 3.0f) + 1.0f;
 				t0 = F (OFS_RETURN);
-				QCPP_CALL (319318, 1, qct::ArrayGet_vr_tp_axeang);
+				F (OFS_RETURN) = game::at (G->vr_tp_axeang, F (OFS_PARM0));
 				t0 = qbi::fabs (t0 - F (OFS_RETURN)) < 0.00100000005f;
 			}
 			t0 = same && t0;
 			if (QI (t0))
 			{
-				qc::ArrayGet_vr_tp_axeang (m * 3.0f);
+				F (OFS_RETURN) = game::at (G->vr_tp_axeang, m * 3.0f);
 				F (OFS_PARM0) = (m * 3.0f) + 2.0f;
 				t1 = F (OFS_RETURN);
-				QCPP_CALL (319329, 1, qct::ArrayGet_vr_tp_axeang);
+				F (OFS_RETURN) = game::at (G->vr_tp_axeang, F (OFS_PARM0));
 				t1 = qbi::fabs (t1 - F (OFS_RETURN)) < 0.00100000005f;
 			}
 			same = t0 && t1;
@@ -1885,83 +950,6 @@ void VR_TP_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_tp_hit ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_tp_hit (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_tp_angsum ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_tp_angsum (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_tp_tumble ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_tp_tumble (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_tp_anyb ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_tp_anyb (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_tp_spunsw ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_tp_spunsw (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_tp_tumblesw ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_tp_tumblesw (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_tp_hit ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_tp_hit (F (OFS_PARM0));
-}
-void ArrayGet_vr_tp_anyb ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_tp_anyb (F (OFS_PARM0));
-}
-void ArrayGet_vr_tp_spunsw ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_tp_spunsw (F (OFS_PARM0));
-}
-void ArrayGet_vr_tp_angsum ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_tp_angsum (F (OFS_PARM0));
-}
-void ArrayGet_vr_tp_tumble ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_tp_tumble (F (OFS_PARM0));
-}
-void ArrayGet_vr_tp_tumblesw ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_tp_tumblesw (F (OFS_PARM0));
-}
-void ArraySet_vr_tp_axeang ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_tp_axeang (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_tp_axeang ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_tp_axeang (F (OFS_PARM0));
-}
 void VR_TP_OpenYaw ()
 {
 	float* const qg = qcvm->globals;

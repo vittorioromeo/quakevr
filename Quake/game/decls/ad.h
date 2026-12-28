@@ -634,18 +634,6 @@ void ad_ambient_custom_rumble ();
 void ad_ambient_custom_wind ();
 void ad_ambient_custom_wood ();
 void ad_ambient_custom_chime ();
-void ArraySet_ad_randomseed (float, float);
-void ArrayGet_ad_randomseed (float);
-void ArrayGet_ad_randomprev (float);
-void ArraySet_ad_randomprev (float, float);
-void ArrayGet_ad_shad_str (float);
-void ArraySet_ad_light_style_str (float, int);
-void ArrayGet_ad_light_style_str (float);
-void ArrayGet_ad_pend_short (float);
-void ArraySet_ad_pend_short (float, glm::vec3);
-void ArrayGet_ad_pend_Y (float);
-void ArraySet_ad_pend_X (float, glm::vec3);
-void ArrayGet_ad_pend_X (float);
 } // namespace qc
 namespace qct
 {
@@ -1276,16 +1264,4 @@ void ad_ambient_custom_rumble ();
 void ad_ambient_custom_wind ();
 void ad_ambient_custom_wood ();
 void ad_ambient_custom_chime ();
-void ArraySet_ad_randomseed ();
-void ArrayGet_ad_randomseed ();
-void ArrayGet_ad_randomprev ();
-void ArraySet_ad_randomprev ();
-void ArrayGet_ad_shad_str ();
-void ArraySet_ad_light_style_str ();
-void ArrayGet_ad_light_style_str ();
-void ArrayGet_ad_pend_short ();
-void ArraySet_ad_pend_short ();
-void ArrayGet_ad_pend_Y ();
-void ArraySet_ad_pend_X ();
-void ArrayGet_ad_pend_X ();
 } // namespace qct

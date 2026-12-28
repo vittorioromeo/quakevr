@@ -63,7 +63,9 @@ struct qgv_vr_beastarmour_test
 	int _2893[811];
 	float cvarh_vr_timescale; // 3704
 	float cvarh_vr_timescale_ramp; // 3705
-	int _3706[1535];
+	int _3706[1005];
+	int vr_ar_hp[15]; // 4711
+	int _4726[515];
 	float VR_PARRY_ROCK_; // 5241
 	int _5242[272];
 	game::Fn SUB_Null; // 5514

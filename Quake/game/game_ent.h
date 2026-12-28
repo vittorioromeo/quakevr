@@ -186,4 +186,24 @@ private:
 	const int depth_;
 };
 
+// The element of a QuakeC array (a member of the globals: `float ad_mapvar[6]`) that a float index names: cut to a whole
+// number; outside [0, size) the game stops with an error, as QuakeC's arrays did. A table of mixed types is read by its
+// offset: `F (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 767))`.
+inline int arrayIndex (float index, int size)
+{
+	if (!(index >= 0.0f && index < (float)size)) // (NaN too)
+		QCCpp_ArrayError (index, size);
+	return (int)index;
+}
+template <typename T, int N>
+inline T at (const T (&array)[N], float index)
+{
+	return array[arrayIndex (index, N)];
+}
+template <typename T, int N>
+inline T& ref (T (&array)[N], float index) // (to store in: game::ref (G->ad_mapvar, bank) = v)
+{
+	return array[arrayIndex (index, N)];
+}
+
 } // namespace game

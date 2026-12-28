@@ -9,7 +9,14 @@ struct qgv_vr_arena_ogre
 {
 	int _0[38326];
 	float ar_plan_n; // 38326
-	int _38327[380];
+	int _38327[2];
+	float ar_plan_kind[40]; // 38329
+	float ar_plan_gun[40]; // 38369
+	int _38409[40];
+	float ar_plan_boss[40]; // 38449
+	int _38489[80];
+	float ar_plan_gun2[40]; // 38569
+	int _38609[98];
 	float ar_s1; // 38707
 	float ar_s2; // 38708
 	float ar_s3; // 38709

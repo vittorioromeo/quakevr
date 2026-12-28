@@ -318,7 +318,7 @@ void VR_AFT_RightLegWear (Ent e)
 		// float d0 = (j >= 0) ? e.vr_limb_corpse_dmg[j] : 0;
 		if (j >= 0.0f)
 		{
-			ternary_77512 = QCPP_LOADF (e, (qc::ArrayGet_vr_limb_corpse_dmg (j), I (OFS_RETURN)));
+			ternary_77512 = QCPP_LOADF (e, game::at (G->vr_limb_corpse_dmg, j));
 		}
 		else
 		{
@@ -334,7 +334,7 @@ void VR_AFT_RightLegWear (Ent e)
 		// float worn = (j >= 0) ? e.vr_limb_corpse_dmg[j] - d0 : 0;
 		if (j >= 0.0f)
 		{
-			t0 = QCPP_LOADF (e, (qc::ArrayGet_vr_limb_corpse_dmg (j), I (OFS_RETURN)));
+			t0 = QCPP_LOADF (e, game::at (G->vr_limb_corpse_dmg, j));
 			ternary_77515 = t0 - d0;
 		}
 		else
@@ -408,23 +408,19 @@ void VR_AFT_Run (Ent p)
 	// at = limbpiece(b, pb, 10);
 	at = bi::limbpiece (Ent (b), pb, 10.0f);
 	// h0 = b.vr_ar_hp[pb];
-	h0 = QCPP_LOADF (b, (qc::ArrayGet_vr_ar_hp (pb), I (OFS_RETURN)));
+	h0 = QCPP_LOADF (b, game::at (G->vr_ar_hp, pb));
 	// float took = VR_ART_Hit(b, at, 2, 10);
 	took = qc::VR_ART_Hit (Ent (b), at, 2.0f, 10.0f);
 	// VR_ART_Check(b.vr_ar_hp[pb] == h0 - 3 && took == 7, sprintf("active ragdoll: 10 on its green plate %g takes %g (7), pool %g -> %g",
-	t0 = QCPP_LOADF (b, (qc::ArrayGet_vr_ar_hp (pb), I (OFS_RETURN)));
+	t0 = QCPP_LOADF (b, game::at (G->vr_ar_hp, pb));
 	t0 = t0 == (h0 - 3.0f);
 	t1 = took == 7.0f;
 	t0 = t0 && t1;
 	// pb, took, h0, b.vr_ar_hp[pb]));
-	bi::sprintf (qstr::active_ragdoll_10_on_its_green,
-	             pb,
-	             took,
-	             h0,
-	             QCPP_LOADF (b, (qc::ArrayGet_vr_ar_hp (pb), I (OFS_RETURN))));
+	bi::sprintf (qstr::active_ragdoll_10_on_its_green, pb, took, h0, QCPP_LOADF (b, game::at (G->vr_ar_hp, pb)));
 	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// b.vr_ar_hp[pb] = 2;
-	qc::ArrayGet_vr_ar_hp (pb);
+	I (OFS_RETURN) = game::at (G->vr_ar_hp, pb);
 	QSETF (b, I (OFS_RETURN), 321348, 2.0f);
 	// b.health = 5;
 	Ent (b).set (&qfields::health, 5.0f);
@@ -488,15 +484,15 @@ void VR_AFT_Run (Ent p)
 	// at = limbpiece(a, pa, 10);
 	at = bi::limbpiece (Ent (a), pa, 10.0f);
 	// h0 = a.vr_ar_hp[pa];
-	h0 = QCPP_LOADF (a, (qc::ArrayGet_vr_ar_hp (pa), I (OFS_RETURN)));
+	h0 = QCPP_LOADF (a, game::at (G->vr_ar_hp, pa));
 	// VR_Hit_End();
 	qc::VR_Hit_End ();
 	// VR_ART_Hit(a, at, 2, 10);
 	qc::VR_ART_Hit (Ent (a), at, 2.0f, 10.0f);
 	// VR_ART_Check(a.vr_ar_hp[pa] < h0, sprintf("dead ragdoll: 10 on its green plate %g: pool %g -> %g (its share saved)", pa, h0, a.vr_ar_hp[pa]));
-	t0 = QCPP_LOADF (a, (qc::ArrayGet_vr_ar_hp (pa), I (OFS_RETURN)));
+	t0 = QCPP_LOADF (a, game::at (G->vr_ar_hp, pa));
 	t0 = t0 < h0;
-	bi::sprintf (qstr::dead_ragdoll_10_on_its_green, pa, h0, QCPP_LOADF (a, (qc::ArrayGet_vr_ar_hp (pa), I (OFS_RETURN))));
+	bi::sprintf (qstr::dead_ragdoll_10_on_its_green, pa, h0, QCPP_LOADF (a, game::at (G->vr_ar_hp, pa)));
 	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_AFT_HitUntilCut(a, pa, 12);
 	qc::VR_AFT_HitUntilCut (Ent (a), pa, 12.0f);

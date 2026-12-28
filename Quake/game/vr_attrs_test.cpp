@@ -46,8 +46,6 @@ namespace qstr
 constexpr game::StrImm accuracy {73185}; // "accuracy"
 constexpr game::StrImm aggressiveness {73186}; // "aggressiveness"
 constexpr game::StrImm b {55408}; // "b"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm death_knight {59054}; // "death knight"
 constexpr game::StrImm elite_a_map_s_vr_attrs {73196}; // "elite: a map's vr_attrs 2: attributes %g, health %g (ordi..."
 constexpr game::StrImm elite_lineup_armoured_the_marker_on {73210}; // "elite lineup, armoured: the marker on every elite's body ..."
@@ -97,129 +95,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_attrs_test.qc:28
-void ArraySet_vr_atl_ents (float indexs___, int value___)
-{
-	QCPP_ENTERF (25073);
-	// entity vr_atl_ents[8];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 8.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_atl_ents[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_atl_ents[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_atl_ents[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_atl_ents[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->vr_atl_ents[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->vr_atl_ents[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->vr_atl_ents[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_atl_ents[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_attrs_test.qc:28
-void ArrayGet_vr_atl_ents (float __indexg)
-{
-	QCPP_ENTERF (25074);
-	// entity vr_atl_ents[8];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_atl_ents);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_atl_ents + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_atl_ents + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_atl_ents + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::vr_atl_ents + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::vr_atl_ents + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::vr_atl_ents + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_atl_ents + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (g::vr_atl_ents + 7);
-	return;
-}
 
 
 // vr_attrs_test.qc:31
@@ -889,9 +764,9 @@ void VR_ATL_Frame ()
 				ternary_77504 = 0.0f;
 			}
 			I (OFS_RETURN) = qc::VR_ATT_Spawn (kind, wid, t0, ternary_77504).ofs ();
-			qc::ArraySet_vr_atl_ents (i, QI (F (OFS_RETURN)));
+			game::ref (G->vr_atl_ents, i) = QI (F (OFS_RETURN));
 			// VR_AgArmor_Give(vr_atl_ents[i], 0, 0);
-			qc::VR_AgArmor_Give (Ent (QI ((qc::ArrayGet_vr_atl_ents (i), F (OFS_RETURN)))), 0.0f, 0.0f);
+			qc::VR_AgArmor_Give (Ent (QI (F (g::vr_atl_ents + game::arrayIndex (i, 8)))), 0.0f, 0.0f);
 			// }
 			i = i + 1.0f;
 		}
@@ -931,21 +806,19 @@ void VR_ATL_Frame ()
 			if (!(i < G->FL_CLIENT_))
 				break;
 			// made = made + (vr_atl_ents[i] != world && ((vr_atl_ents[i].vr_hum_look & VR_HUM_LOOK_ELITE) != 0) == (i & 1));
-			qc::ArrayGet_vr_atl_ents (i);
-			t0 = I (OFS_RETURN) != G->world.ofs ();
+			t0 = game::at (G->vr_atl_ents, i) != G->world.ofs ();
 			if (QI (t0))
 			{
-				t1 = E ((qc::ArrayGet_vr_atl_ents (i), I (OFS_RETURN)))->vr_hum_look;
+				t1 = E (game::at (G->vr_atl_ents, i))->vr_hum_look;
 				t1 = ((float)((int)t1 & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f) ==
 				     (float)((int)i & (int)1.0f);
 			}
 			made = made + (t0 && t1);
 			// bare = bare + (vr_atl_ents[i] != world && vr_atl_ents[i].vr_ar_mask == 0);
-			qc::ArrayGet_vr_atl_ents (i);
-			t0 = I (OFS_RETURN) != G->world.ofs ();
+			t0 = game::at (G->vr_atl_ents, i) != G->world.ofs ();
 			if (QI (t0))
 			{
-				t1 = E ((qc::ArrayGet_vr_atl_ents (i), I (OFS_RETURN)))->vr_ar_mask;
+				t1 = E (game::at (G->vr_atl_ents, i))->vr_ar_mask;
 				t1 = t1 == 0.0f;
 			}
 			bare = bare + (t0 && t1);
@@ -976,7 +849,7 @@ void VR_ATL_Frame ()
 			if (!(i < G->FL_CLIENT_))
 				break;
 			// VR_AgArmor_Give(vr_atl_ents[i], 1 + (floor(i / 2) - 3 * floor(floor(i / 2) / 3)), 1023);
-			qc::ArrayGet_vr_atl_ents (i);
+			I (OFS_RETURN) = game::at (G->vr_atl_ents, i);
 			t0 = F (OFS_RETURN);
 			t1 = qbi::floor (i / 2.0f);
 			t2 = 3.0f * qbi::floor (qbi::floor (i / 2.0f) / 3.0f);
@@ -1068,9 +941,9 @@ void VR_ATL_Frame ()
 			if (!(i < G->FL_CLIENT_))
 				break;
 			// VR_AGT_Remove(vr_atl_ents[i]);
-			qc::VR_AGT_Remove (Ent (QI ((qc::ArrayGet_vr_atl_ents (i), F (OFS_RETURN)))));
+			qc::VR_AGT_Remove (Ent (QI (F (g::vr_atl_ents + game::arrayIndex (i, 8)))));
 			// vr_atl_ents[i] = world;
-			qc::ArraySet_vr_atl_ents (i, G->world.ofs ());
+			game::ref (G->vr_atl_ents, i) = G->world.ofs ();
 			// }
 			i = i + 1.0f;
 		}
@@ -1147,17 +1020,6 @@ float VR_Attr_TestOne (Ent e, float xElite, float xRow)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_atl_ents ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_atl_ents (F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_atl_ents ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_atl_ents (F (OFS_PARM0));
-}
 void VR_ATT_Near ()
 {
 	float* const qg = qcvm->globals;

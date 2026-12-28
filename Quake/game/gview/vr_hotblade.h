@@ -42,7 +42,9 @@ struct qgv_vr_hotblade
 	float VR_BLADE_FROM_CLUB_; // 6480
 	int _6481[3];
 	float VR_MELEE_POMMEL_SWORD_; // 6484
-	int _6485[668];
+	int _6485[650];
+	float vr_mpt_kind[9]; // 7135
+	int _7144[9];
 	float vr_mpt_n; // 7153
 	int _7154[8994];
 	float vr_hot_lying_next; // 16148

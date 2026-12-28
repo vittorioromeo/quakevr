@@ -383,9 +383,6 @@ void map_dm3 ();
 void map_dm4 ();
 void map_dm5 ();
 void map_dm6 ();
-void ArrayGet_VR_OBIT_WEAPONS (float);
-void ArrayGet_VR_OBIT_MONSTERS (float);
-void ArrayGet_VR_OBIT_TRAPS (float);
 } // namespace qc
 namespace qct
 {
@@ -757,7 +754,4 @@ void map_dm3 ();
 void map_dm4 ();
 void map_dm5 ();
 void map_dm6 ();
-void ArrayGet_VR_OBIT_WEAPONS ();
-void ArrayGet_VR_OBIT_MONSTERS ();
-void ArrayGet_VR_OBIT_TRAPS ();
 } // namespace qct

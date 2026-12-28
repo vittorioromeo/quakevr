@@ -116,7 +116,6 @@ constexpr game::StrImm a_wall_0f_units_on_s {71870}; // "a wall %.0f units on (%
 constexpr game::StrImm an_open_hand {59322}; // "an open hand"
 constexpr game::StrImm badly_hurt {71797}; // "badly hurt"
 constexpr game::StrImm both_hands {71809}; // ", both hands"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm disarm_feedback_s {71849}; // "disarm feedback: %s"
 constexpr game::StrImm downed {71834}; // ", downed"
 constexpr game::StrImm dropped_its_weapon_as_it_fell {71865}; // "dropped its weapon as it fell (%s)"
@@ -203,121 +202,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_armedgrunt_play.qc:79
-void ArrayGet_vr_ag_fall_ring_t (float __indexg)
-{
-	QCPP_ENTERF (25010);
-	// .float vr_ag_fall_ring_t[VR_AG_FALL_RING];  // ... and when (0: none yet)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::vr_ag_fall_ring_t);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::vr_ag_fall_ring_t + 1);
-			return;
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::vr_ag_fall_ring_t + 2);
-			return;
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (g::vr_ag_fall_ring_t + 3);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 4.0f));
-	QCPP_RETURNG (g::vr_ag_fall_ring_t + 3);
-	return;
-}
-
-// vr_armedgrunt_play.qc:78
-void ArrayGet_vr_ag_fall_ring (float __indexg)
-{
-	QCPP_ENTERF (25011);
-	// .vector vr_ag_fall_ring[VR_AG_FALL_RING];   // ... its velocity at its last few moments moving fast and sustained
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 7.0f)
-		{
-			if (__indexg < 4.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_ag_fall_ring);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_ag_fall_ring + 1);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::vr_ag_fall_ring + 2);
-					return;
-				}
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_ag_fall_ring + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_ag_fall_ring + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_ag_fall_ring + 5);
-				return;
-			}
-		}
-		if (__indexg < 10.0f)
-		{
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_ag_fall_ring + 6);
-				return;
-			}
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::vr_ag_fall_ring + 7);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::vr_ag_fall_ring + 8);
-				return;
-			}
-		}
-		if (__indexg < 10.0f)
-		{
-			QCPP_RETURNG (g::vr_ag_fall_ring + 9);
-			return;
-		}
-		if (__indexg < 11.0f)
-		{
-			QCPP_RETURNG (g::vr_ag_fall_ring + 10);
-			return;
-		}
-		if (__indexg < 12.0f)
-		{
-			QCPP_RETURNG (g::vr_ag_fall_ring + 11);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 12.0f));
-	QCPP_RETURNG (g::vr_ag_fall_ring + 11);
-	return;
-}
 
 
 // vr_armedgrunt_play.qc:104
@@ -3226,7 +3110,7 @@ Str VR_AG_FallImpact (Ent g_, float most)
 				if (!(k < 4.0f))
 					break;
 				// float at = g.vr_ag_fall_ring_t[k];
-				at = QCPP_LOADF (g_, (qc::ArrayGet_vr_ag_fall_ring_t (k), I (OFS_RETURN)));
+				at = QCPP_LOADF (g_, game::at (G->vr_ag_fall_ring_t, k));
 				// if(at > 0 && at < time && time - at <= window + frametime * 0.5)
 				t1 = at < G->time;
 				t0 = (at > 0.0f) && t1;
@@ -3238,9 +3122,9 @@ Str VR_AG_FallImpact (Ent g_, float most)
 				{
 					// vector was = g.vr_ag_fall_ring[k];
 					t0 = k * 3.0f;
-					v0.x = (qc::ArrayGet_vr_ag_fall_ring (t0), F (OFS_RETURN));
-					v0.y = (qc::ArrayGet_vr_ag_fall_ring (t0 + 1.0f), F (OFS_RETURN));
-					v0.z = (qc::ArrayGet_vr_ag_fall_ring (t0 + 2.0f), F (OFS_RETURN));
+					v0.x = F (g::vr_ag_fall_ring + game::arrayIndex (t0, 12));
+					v0.y = F (g::vr_ag_fall_ring + game::arrayIndex (t0 + 1.0f, 12));
+					v0.z = F (g::vr_ag_fall_ring + game::arrayIndex (t0 + 2.0f, 12));
 					was = QCPP_LOADV3 (g_, QI (v0.x));
 					// vector change = v - was;
 					change = v - was;
@@ -3348,7 +3232,7 @@ Str VR_AG_FallImpact (Ent g_, float most)
 			if (QI (t0))
 			{
 				// if(time - g.vr_ag_fall_ring_t[g.vr_ag_fall_ring_n] >= window / (VR_AG_FALL_RING - 1) - 0.0001)
-				t0 = QCPP_LOADF (g_, (qc::ArrayGet_vr_ag_fall_ring_t (E (g_)->vr_ag_fall_ring_n), I (OFS_RETURN)));
+				t0 = QCPP_LOADF (g_, game::at (G->vr_ag_fall_ring_t, E (g_)->vr_ag_fall_ring_n));
 				t1 = (window / 3.0f) - 9.99999975e-05f;
 				if ((G->time - t0) >= t1)
 				{
@@ -3364,12 +3248,12 @@ Str VR_AG_FallImpact (Ent g_, float most)
 					g_.set (&qfields::vr_ag_fall_ring_n, ternary_77543);
 					// g.vr_ag_fall_ring[g.vr_ag_fall_ring_n] = v;
 					t0 = E (g_)->vr_ag_fall_ring_n * 3.0f;
-					v0.x = (qc::ArrayGet_vr_ag_fall_ring (t0), F (OFS_RETURN));
-					v0.y = (qc::ArrayGet_vr_ag_fall_ring (t0 + 1.0f), F (OFS_RETURN));
-					v0.z = (qc::ArrayGet_vr_ag_fall_ring (t0 + 2.0f), F (OFS_RETURN));
+					v0.x = F (g::vr_ag_fall_ring + game::arrayIndex (t0, 12));
+					v0.y = F (g::vr_ag_fall_ring + game::arrayIndex (t0 + 1.0f, 12));
+					v0.z = F (g::vr_ag_fall_ring + game::arrayIndex (t0 + 2.0f, 12));
 					QSETV3 (g_, QI (v0.x), 668566, v);
 					// g.vr_ag_fall_ring_t[g.vr_ag_fall_ring_n] = time;
-					qc::ArrayGet_vr_ag_fall_ring_t (E (g_)->vr_ag_fall_ring_n);
+					I (OFS_RETURN) = game::at (G->vr_ag_fall_ring_t, E (g_)->vr_ag_fall_ring_n);
 					QSETF (g_, I (OFS_RETURN), 668570, G->time);
 				}
 				// else
@@ -3482,7 +3366,7 @@ Str VR_AG_FallViolent (Ent g_)
 			if (!(k < 4.0f))
 				break;
 			// g.vr_ag_fall_ring_t[k] = 0;
-			qc::ArrayGet_vr_ag_fall_ring_t (k);
+			I (OFS_RETURN) = game::at (G->vr_ag_fall_ring_t, k);
 			QSETF (g_, I (OFS_RETURN), 668676, 0.0f);
 			// }
 			k = k + 1.0f;
@@ -3951,16 +3835,6 @@ float VR_AG_SeekCheck (Ent g_)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_vr_ag_fall_ring_t ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_ag_fall_ring_t (F (OFS_PARM0));
-}
-void ArrayGet_vr_ag_fall_ring ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_ag_fall_ring (F (OFS_PARM0));
-}
 void VR_AG_HealthShare ()
 {
 	float* const qg = qcvm->globals;

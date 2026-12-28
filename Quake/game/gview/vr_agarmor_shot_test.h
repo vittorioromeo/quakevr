@@ -50,7 +50,9 @@ struct qgv_vr_agarmor_shot_test
 	float cvarh_vr_shot_push; // 3427
 	int _3428[3];
 	float cvarh_vr_shot_push_speed; // 3431
-	int _3432[2082];
+	int _3432[1279];
+	int vr_ar_hp[15]; // 4711
+	int _4726[788];
 	game::Fn SUB_Null; // 5514
 	int _5515[6814];
 	game::Ent vr_proj_target; // 12329

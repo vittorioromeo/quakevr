@@ -91,8 +91,6 @@ constexpr game::StrImm attack_nl_forward_nl_offhandattack_nl {60645}; // "-attac
 constexpr game::StrImm axe {59883}; // "axe"
 constexpr game::StrImm backpack {60523}; // "backpack"
 constexpr game::StrImm biosuit {60516}; // "biosuit"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm brick {60599}; // "brick"
 constexpr game::StrImm cells {54059}; // "cells"
 constexpr game::StrImm comes_up {60608}; // "comes up"
@@ -278,57 +276,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_flatitems_test.qc:927
-void ArraySet_vr_ffx_gunStep (float indexs___, float value___)
-{
-	QCPP_ENTERF (24926);
-	// float vr_ffx_gunStep[2];     // the launcher's most a frame, per action
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 2.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->vr_ffx_gunStep[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->vr_ffx_gunStep[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_flatitems_test.qc:927
-void ArrayGet_vr_ffx_gunStep (float __indexg)
-{
-	QCPP_ENTERF (24927);
-	// float vr_ffx_gunStep[2];     // the launcher's most a frame, per action
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::vr_ffx_gunStep);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::vr_ffx_gunStep + 1);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG (g::vr_ffx_gunStep + 1);
-	return;
-}
 
 
 // vr_flatitems_test.qc:43
@@ -2758,12 +2705,12 @@ void VR_FFX_TwoHandGrab (Ent p)
 		if (!QI (weapon))
 		{
 			// vr_ffx_gunStep[action] = vr_ffx_stepMost;
-			qc::ArraySet_vr_ffx_gunStep (action, G->vr_ffx_stepMost);
+			game::ref (G->vr_ffx_gunStep, action) = G->vr_ffx_stepMost;
 		}
 		// float most = weapon ? max(VR_FFX_STEP_MOST, vr_ffx_gunStep[action] + 1) : action == 0 ? VR_FFX_STEP_MOST : 1000;
 		if (weapon != 0.0f)
 		{
-			t0 = (qc::ArrayGet_vr_ffx_gunStep (action), F (OFS_RETURN)) + 1.0f;
+			t0 = game::at (G->vr_ffx_gunStep, action) + 1.0f;
 			t0 = qbi::max_ (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, t0);
 			ternary_77513 = t0;
 		}
@@ -4550,17 +4497,6 @@ void VR_FlatItemsTest_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_ffx_gunStep ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_ffx_gunStep (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_ffx_gunStep ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_ffx_gunStep (F (OFS_PARM0));
-}
 void VR_FFX_To ()
 {
 	float* const qg = qcvm->globals;

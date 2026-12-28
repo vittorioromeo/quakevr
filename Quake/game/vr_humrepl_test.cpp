@@ -88,7 +88,6 @@ constexpr game::StrImm a_thunderbolt_enforcer_s_dropped_pack {76553}; // "a thun
 constexpr game::StrImm ad_s_rules_run_in_an {76535}; // "AD's rules (run in an AD map, or e1m1 in the AD campaign)"
 constexpr game::StrImm an_enforcer_with_a_nailgun_look {76549}; // "an enforcer with a nailgun: look %g"
 constexpr game::StrImm an_enforcer_with_its_laser_rifle {76551}; // "an enforcer with its laser rifle: look %g (want %g)"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm crossbow_off_the_crossbow_knight_ad {76547}; // "crossbow off: the crossbow knight AD's (%s, armed %g)"
 constexpr game::StrImm dguard_off_the_death_guard_ad {76546}; // "dguard off: the death guard AD's (%s, armed %g)"
 constexpr game::StrImm empty {53425}; // ""
@@ -153,48 +152,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_humrepl_test.qc:254
-void ArrayGet_w (float __indexg)
-{
-	QCPP_ENTERF (25217);
-	constexpr int l_w = 77505;
-	// float w[5];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 3.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (l_w);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (l_w + 1);
-				return;
-			}
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (l_w + 2);
-			return;
-		}
-		if (__indexg < 4.0f)
-		{
-			QCPP_RETURNG (l_w + 3);
-			return;
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (l_w + 4);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 5.0f));
-	QCPP_RETURNG (l_w + 4);
-	return;
-}
 
 
 // vr_humrepl_test.qc:13
@@ -999,7 +956,7 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 		else
 		{
 			I (g::parm0) = I (l_i);
-			QCPP_CALL (839559, 1, qct::ArrayGet_w);
+			I (OFS_RETURN) = I (l_w + game::arrayIndex (F (OFS_PARM0), 5));
 		}
 		I (88023) = QCPP_ADDRESS (I (l_g), fld::weapon, 839560);
 		QCPP_STOREP (I (88023), I (l_return));
@@ -1523,11 +1480,6 @@ void VR_HUM_Overlay (Ent p)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_w ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_w (F (OFS_PARM0));
-}
 void VR_HUMT_Used ()
 {
 	float* const qg = qcvm->globals;

@@ -31,7 +31,9 @@ struct qgv_vr_ragimpact_test
 	float vr_decap_count; // 14709
 	int _14710[141];
 	float vr_limb_pops; // 14851
-	int _14852[8546];
+	int _14852[32];
+	int vr_limb_corpse_dmg[24]; // 14884
+	int _14908[8490];
 	float vr_rimp_test; // 23398
 	float vr_rimp_dealt; // 23399
 	float vr_rimp_total; // 23400

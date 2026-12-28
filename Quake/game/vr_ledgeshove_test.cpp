@@ -46,8 +46,6 @@ constexpr int VR_LST_Frame = 21159;
 namespace qstr
 {
 constexpr game::StrImm away_g_s_at_x_0f {73555}; // "away %g: %s, at x %.0f"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm each_shove_s_zone_its_distance {73534}; // "each shove's zone its distance's: %g of %g"
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm fell {73556}; // "FELL"
@@ -88,378 +86,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_ledgeshove_test.qc:38
-void ArrayGet_lst_vn (float __indexg)
-{
-	QCPP_ENTERF (25100);
-	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::lst_vn);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::lst_vn + 1);
-			return;
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::lst_vn + 2);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 3.0f));
-	QCPP_RETURNG (g::lst_vn + 2);
-	return;
-}
-
-// vr_ledgeshove_test.qc:38
-void ArrayGet_lst_vsum (float __indexg)
-{
-	QCPP_ENTERF (25101);
-	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::lst_vsum);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::lst_vsum + 1);
-			return;
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::lst_vsum + 2);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 3.0f));
-	QCPP_RETURNG (g::lst_vsum + 2);
-	return;
-}
-
-// vr_ledgeshove_test.qc:36
-void ArrayGet_lst_n (float __indexg)
-{
-	QCPP_ENTERF (25102);
-	// float lst_n[3];                    // by strength: trials over
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::lst_n);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::lst_n + 1);
-			return;
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::lst_n + 2);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 3.0f));
-	QCPP_RETURNG (g::lst_n + 2);
-	return;
-}
-
-// vr_ledgeshove_test.qc:37
-void ArrayGet_lst_gsum (float __indexg)
-{
-	QCPP_ENTERF (25103);
-	// float lst_gsum[3];                 // ... grounded units, as a share of the way to the lip
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::lst_gsum);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::lst_gsum + 1);
-			return;
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::lst_gsum + 2);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 3.0f));
-	QCPP_RETURNG (g::lst_gsum + 2);
-	return;
-}
-
-// vr_ledgeshove_test.qc:38
-void ArrayGet_lst_vlo (float __indexg)
-{
-	QCPP_ENTERF (25104);
-	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::lst_vlo);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::lst_vlo + 1);
-			return;
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::lst_vlo + 2);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 3.0f));
-	QCPP_RETURNG (g::lst_vlo + 2);
-	return;
-}
-
-// vr_ledgeshove_test.qc:38
-void ArrayGet_lst_vhi (float __indexg)
-{
-	QCPP_ENTERF (25105);
-	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::lst_vhi);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::lst_vhi + 1);
-			return;
-		}
-		if (__indexg < 3.0f)
-		{
-			QCPP_RETURNG (g::lst_vhi + 2);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 3.0f));
-	QCPP_RETURNG (g::lst_vhi + 2);
-	return;
-}
-
-// vr_ledgeshove_test.qc:36
-void ArraySet_lst_n (float indexs___, float value___)
-{
-	QCPP_ENTERF (25106);
-	// float lst_n[3];                    // by strength: trials over
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 3.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->lst_n[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->lst_n[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->lst_n[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_ledgeshove_test.qc:37
-void ArraySet_lst_gsum (float indexs___, float value___)
-{
-	QCPP_ENTERF (25107);
-	// float lst_gsum[3];                 // ... grounded units, as a share of the way to the lip
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 3.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->lst_gsum[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->lst_gsum[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->lst_gsum[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_ledgeshove_test.qc:38
-void ArraySet_lst_vlo (float indexs___, float value___)
-{
-	QCPP_ENTERF (25108);
-	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 3.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->lst_vlo[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->lst_vlo[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->lst_vlo[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_ledgeshove_test.qc:38
-void ArraySet_lst_vhi (float indexs___, float value___)
-{
-	QCPP_ENTERF (25109);
-	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 3.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->lst_vhi[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->lst_vhi[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->lst_vhi[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_ledgeshove_test.qc:38
-void ArraySet_lst_vsum (float indexs___, float value___)
-{
-	QCPP_ENTERF (25110);
-	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 3.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->lst_vsum[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->lst_vsum[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->lst_vsum[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_ledgeshove_test.qc:38
-void ArraySet_lst_vn (float indexs___, float value___)
-{
-	QCPP_ENTERF (25111);
-	// float lst_vsum[3], lst_vn[3], lst_vlo[3], lst_vhi[3]; // ... lip speeds
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 3.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->lst_vn[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->lst_vn[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 3.0f)
-			{
-				G->lst_vn[2] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
 
 
 // vr_ledgeshove_test.qc:40
@@ -636,12 +262,11 @@ void LST_Verdict ()
 		if (!(s < 3.0f))
 			break;
 		// float mean = lst_vn[s] > 0 ? lst_vsum[s] / lst_vn[s] : 0;
-		t0 = (qc::ArrayGet_lst_vn (s), F (OFS_RETURN)) > 0.0f;
+		t0 = game::at (G->lst_vn, s) > 0.0f;
 		if (QI (t0))
 		{
-			qc::ArrayGet_lst_vsum (s);
-			t0 = F (OFS_RETURN);
-			ternary = t0 / (qc::ArrayGet_lst_vn (s), F (OFS_RETURN));
+			t0 = game::at (G->lst_vsum, s);
+			ternary = t0 / game::at (G->lst_vn, s);
 		}
 		else
 		{
@@ -649,12 +274,11 @@ void LST_Verdict ()
 		}
 		mean = ternary;
 		// float share = lst_n[s] > 0 ? lst_gsum[s] / lst_n[s] : 0;
-		t0 = (qc::ArrayGet_lst_n (s), F (OFS_RETURN)) > 0.0f;
+		t0 = game::at (G->lst_n, s) > 0.0f;
 		if (QI (t0))
 		{
-			qc::ArrayGet_lst_gsum (s);
-			t0 = F (OFS_RETURN);
-			ternary_77504 = t0 / (qc::ArrayGet_lst_n (s), F (OFS_RETURN));
+			t0 = game::at (G->lst_gsum, s);
+			ternary_77504 = t0 / game::at (G->lst_n, s);
 		}
 		else
 		{
@@ -664,26 +288,23 @@ void LST_Verdict ()
 		// LST_Name(s), lst_n[s], share * 100, mean, lst_vlo[s], lst_vhi[s]));
 		I (OFS_RETURN) = qc::LST_Name (s).id ();
 		t0 = F (OFS_RETURN);
-		qc::ArrayGet_lst_n (s);
+		F (OFS_RETURN) = game::at (G->lst_n, s);
 		t1 = share * 100.0f;
 		t2 = F (OFS_RETURN);
-		qc::ArrayGet_lst_vlo (s);
-		t3 = F (OFS_RETURN);
-		qc::ArrayGet_lst_vhi (s);
+		t3 = game::at (G->lst_vlo, s);
+		F (OFS_RETURN) = game::at (G->lst_vhi, s);
 		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::s_over_g_on_its_feet, t0, t2, t1, mean, t3, F (OFS_RETURN)).bits ())));
 		// grounded = (grounded && (share >= 0.75));
 		grounded = grounded && (share >= 0.75f);
 		// VR_AGT_Check(sprintf("%s: lip speeds vary (%.0f to %.0f u/s)", LST_Name(s), lst_vlo[s], lst_vhi[s]), lst_vhi[s] - lst_vlo[s] >= 10);
 		I (OFS_RETURN) = qc::LST_Name (s).id ();
 		t0 = F (OFS_RETURN);
-		qc::ArrayGet_lst_vlo (s);
-		t1 = F (OFS_RETURN);
-		qc::ArrayGet_lst_vhi (s);
+		t1 = game::at (G->lst_vlo, s);
+		F (OFS_RETURN) = game::at (G->lst_vhi, s);
 		bi::sprintf (qstr::s_lip_speeds_vary_0f_to, t0, t1, F (OFS_RETURN));
 		t0 = F (OFS_RETURN);
-		qc::ArrayGet_lst_vhi (s);
-		t1 = F (OFS_RETURN);
-		t1 = t1 - (qc::ArrayGet_lst_vlo (s), F (OFS_RETURN));
+		t1 = game::at (G->lst_vhi, s);
+		t1 = t1 - game::at (G->lst_vlo, s);
 		qc::VR_AGT_Check (Str (QI (t0)), float (t1 >= 10.0f));
 		// }
 		s = s + 1.0f;
@@ -1125,8 +746,7 @@ void VR_LST_Frame ()
 			// lst_over_ok = lst_over_ok + 1;
 			G->lst_over_ok = G->lst_over_ok + 1.0f;
 			// lst_n[strength] = lst_n[strength] + (lst_cell < 6 ? 1 : 0);
-			qc::ArrayGet_lst_n (strength);
-			t1 = F (OFS_RETURN);
+			t1 = game::at (G->lst_n, strength);
 			if (G->lst_cell < 6.0f)
 			{
 				ternary_77545 = 1.0f;
@@ -1135,10 +755,9 @@ void VR_LST_Frame ()
 			{
 				ternary_77545 = 0.0f;
 			}
-			qc::ArraySet_lst_n (strength, t1 + ternary_77545);
+			game::ref (G->lst_n, strength) = t1 + ternary_77545;
 			// lst_gsum[strength] = lst_gsum[strength] + (lst_cell < 6 ? share : 0); // (backpedals: the topples are launched)
-			qc::ArrayGet_lst_gsum (strength);
-			t1 = F (OFS_RETURN);
+			t1 = game::at (G->lst_gsum, strength);
 			if (G->lst_cell < 6.0f)
 			{
 				ternary_77546 = share;
@@ -1147,7 +766,7 @@ void VR_LST_Frame ()
 			{
 				ternary_77546 = 0.0f;
 			}
-			qc::ArraySet_lst_gsum (strength, t1 + ternary_77546);
+			game::ref (G->lst_gsum, strength) = t1 + ternary_77546;
 			// if(lst_lipv >= 0 && lst_cell < 6 && (lst_cell & 1) == 0) // (from the same distance: how much of the shove is left)
 			t1 = G->lst_cell < 6.0f;
 			t0 = (G->lst_lipv >= 0.0f) && t1;
@@ -1158,10 +777,10 @@ void VR_LST_Frame ()
 			if (t0 && t1)
 			{
 				// lst_vlo[strength] = lst_vn[strength] > 0 ? min(lst_vlo[strength], lst_lipv) : lst_lipv;
-				t0 = (qc::ArrayGet_lst_vn (strength), F (OFS_RETURN)) > 0.0f;
+				t0 = game::at (G->lst_vn, strength) > 0.0f;
 				if (QI (t0))
 				{
-					F (OFS_PARM0) = (qc::ArrayGet_lst_vlo (strength), F (OFS_RETURN));
+					F (OFS_PARM0) = game::at (G->lst_vlo, strength);
 					F (OFS_PARM1) = G->lst_lipv;
 					QCPP_BUILTIN (734032, 2, 57); // min
 					ternary_77547 = F (OFS_RETURN);
@@ -1170,12 +789,12 @@ void VR_LST_Frame ()
 				{
 					ternary_77547 = G->lst_lipv;
 				}
-				qc::ArraySet_lst_vlo (strength, ternary_77547);
+				game::ref (G->lst_vlo, strength) = ternary_77547;
 				// lst_vhi[strength] = lst_vn[strength] > 0 ? max(lst_vhi[strength], lst_lipv) : lst_lipv;
-				t0 = (qc::ArrayGet_lst_vn (strength), F (OFS_RETURN)) > 0.0f;
+				t0 = game::at (G->lst_vn, strength) > 0.0f;
 				if (QI (t0))
 				{
-					F (OFS_PARM0) = (qc::ArrayGet_lst_vhi (strength), F (OFS_RETURN));
+					F (OFS_PARM0) = game::at (G->lst_vhi, strength);
 					F (OFS_PARM1) = G->lst_lipv;
 					QCPP_BUILTIN (734048, 2, 58); // max
 					ternary_77548 = F (OFS_RETURN);
@@ -1184,13 +803,13 @@ void VR_LST_Frame ()
 				{
 					ternary_77548 = G->lst_lipv;
 				}
-				qc::ArraySet_lst_vhi (strength, ternary_77548);
+				game::ref (G->lst_vhi, strength) = ternary_77548;
 				// lst_vsum[strength] = lst_vsum[strength] + lst_lipv;
-				qc::ArrayGet_lst_vsum (strength);
-				qc::ArraySet_lst_vsum (strength, F (OFS_RETURN) + G->lst_lipv);
+				F (OFS_RETURN) = game::at (G->lst_vsum, strength);
+				game::ref (G->lst_vsum, strength) = F (OFS_RETURN) + G->lst_lipv;
 				// lst_vn[strength] = lst_vn[strength] + 1;
-				t0 = (qc::ArrayGet_lst_vn (strength), F (OFS_RETURN)) + 1.0f;
-				qc::ArraySet_lst_vn (strength, t0);
+				t0 = game::at (G->lst_vn, strength) + 1.0f;
+				game::ref (G->lst_vn, strength) = t0;
 			}
 			// VR_AGT_Print(sprintf("%s, %g from the lip, %g: %s in %.2f s, on its feet %.0f units, lip speed %.0f u/s", LST_Name(strength), d, lst_rep,
 		}
@@ -1233,72 +852,6 @@ void VR_LST_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_lst_vn ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_lst_vn (F (OFS_PARM0));
-}
-void ArrayGet_lst_vsum ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_lst_vsum (F (OFS_PARM0));
-}
-void ArrayGet_lst_n ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_lst_n (F (OFS_PARM0));
-}
-void ArrayGet_lst_gsum ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_lst_gsum (F (OFS_PARM0));
-}
-void ArrayGet_lst_vlo ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_lst_vlo (F (OFS_PARM0));
-}
-void ArrayGet_lst_vhi ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_lst_vhi (F (OFS_PARM0));
-}
-void ArraySet_lst_n ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_lst_n (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_lst_gsum ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_lst_gsum (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_lst_vlo ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_lst_vlo (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_lst_vhi ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_lst_vhi (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_lst_vsum ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_lst_vsum (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_lst_vn ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_lst_vn (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void LST_Strength ()
 {
 	float* const qg = qcvm->globals;

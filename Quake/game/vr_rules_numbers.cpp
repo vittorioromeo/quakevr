@@ -34,7 +34,6 @@ constexpr int VR_RN_LaserDamage = 790;
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
 {
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm monster_army {53651}; // "monster_army"
 constexpr game::StrImm monster_dog {53519}; // "monster_dog"
 constexpr game::StrImm monster_fish {53523}; // "monster_fish"
@@ -47,304 +46,6 @@ namespace bi = game::bi;
 
 namespace qc
 {
-
-// vr_rules_numbers.qc:21
-void ArrayGet_VR_RN (float __indexg)
-{
-	QCPP_ENTERF (24779);
-	// {
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 25.0f)
-		{
-			if (__indexg < 13.0f)
-			{
-				if (__indexg < 7.0f)
-				{
-					if (__indexg < 4.0f)
-					{
-						if (__indexg < 1.0f)
-						{
-							QCPP_RETURNG (g::VR_RN_);
-							return;
-						}
-						if (__indexg < 2.0f)
-						{
-							QCPP_RETURNG (g::VR_RN_ + 1);
-							return;
-						}
-						if (__indexg < 3.0f)
-						{
-							QCPP_RETURNG (g::VR_RN_ + 2);
-							return;
-						}
-					}
-					if (__indexg < 4.0f)
-					{
-						QCPP_RETURNG (g::VR_RN_ + 3);
-						return;
-					}
-					if (__indexg < 5.0f)
-					{
-						QCPP_RETURNG (g::VR_RN_ + 4);
-						return;
-					}
-					if (__indexg < 6.0f)
-					{
-						QCPP_RETURNG (g::VR_RN_ + 5);
-						return;
-					}
-				}
-				if (__indexg < 10.0f)
-				{
-					if (__indexg < 7.0f)
-					{
-						QCPP_RETURNG (g::VR_RN_ + 6);
-						return;
-					}
-					if (__indexg < 8.0f)
-					{
-						QCPP_RETURNG (g::VR_RN_ + 7);
-						return;
-					}
-					if (__indexg < 9.0f)
-					{
-						QCPP_RETURNG (g::VR_RN_ + 8);
-						return;
-					}
-				}
-				if (__indexg < 10.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 9);
-					return;
-				}
-				if (__indexg < 11.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 10);
-					return;
-				}
-				if (__indexg < 12.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 11);
-					return;
-				}
-			}
-			if (__indexg < 19.0f)
-			{
-				if (__indexg < 16.0f)
-				{
-					if (__indexg < 13.0f)
-					{
-						QCPP_RETURNG (g::VR_RN_ + 12);
-						return;
-					}
-					if (__indexg < 14.0f)
-					{
-						QCPP_RETURNG (g::VR_RN_ + 13);
-						return;
-					}
-					if (__indexg < 15.0f)
-					{
-						QCPP_RETURNG (g::VR_RN_ + 14);
-						return;
-					}
-				}
-				if (__indexg < 16.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 15);
-					return;
-				}
-				if (__indexg < 17.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 16);
-					return;
-				}
-				if (__indexg < 18.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 17);
-					return;
-				}
-			}
-			if (__indexg < 22.0f)
-			{
-				if (__indexg < 19.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 18);
-					return;
-				}
-				if (__indexg < 20.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 19);
-					return;
-				}
-				if (__indexg < 21.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 20);
-					return;
-				}
-			}
-			if (__indexg < 22.0f)
-			{
-				QCPP_RETURNG (g::VR_RN_ + 21);
-				return;
-			}
-			if (__indexg < 23.0f)
-			{
-				QCPP_RETURNG (g::VR_RN_ + 22);
-				return;
-			}
-			if (__indexg < 24.0f)
-			{
-				QCPP_RETURNG (g::VR_RN_ + 23);
-				return;
-			}
-		}
-		if (__indexg < 37.0f)
-		{
-			if (__indexg < 31.0f)
-			{
-				if (__indexg < 28.0f)
-				{
-					if (__indexg < 25.0f)
-					{
-						QCPP_RETURNG (g::VR_RN_ + 24);
-						return;
-					}
-					if (__indexg < 26.0f)
-					{
-						QCPP_RETURNG (g::VR_RN_ + 25);
-						return;
-					}
-					if (__indexg < 27.0f)
-					{
-						QCPP_RETURNG (g::VR_RN_ + 26);
-						return;
-					}
-				}
-				if (__indexg < 28.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 27);
-					return;
-				}
-				if (__indexg < 29.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 28);
-					return;
-				}
-				if (__indexg < 30.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 29);
-					return;
-				}
-			}
-			if (__indexg < 34.0f)
-			{
-				if (__indexg < 31.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 30);
-					return;
-				}
-				if (__indexg < 32.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 31);
-					return;
-				}
-				if (__indexg < 33.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 32);
-					return;
-				}
-			}
-			if (__indexg < 34.0f)
-			{
-				QCPP_RETURNG (g::VR_RN_ + 33);
-				return;
-			}
-			if (__indexg < 35.0f)
-			{
-				QCPP_RETURNG (g::VR_RN_ + 34);
-				return;
-			}
-			if (__indexg < 36.0f)
-			{
-				QCPP_RETURNG (g::VR_RN_ + 35);
-				return;
-			}
-		}
-		if (__indexg < 43.0f)
-		{
-			if (__indexg < 40.0f)
-			{
-				if (__indexg < 37.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 36);
-					return;
-				}
-				if (__indexg < 38.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 37);
-					return;
-				}
-				if (__indexg < 39.0f)
-				{
-					QCPP_RETURNG (g::VR_RN_ + 38);
-					return;
-				}
-			}
-			if (__indexg < 40.0f)
-			{
-				QCPP_RETURNG (g::VR_RN_ + 39);
-				return;
-			}
-			if (__indexg < 41.0f)
-			{
-				QCPP_RETURNG (g::VR_RN_ + 40);
-				return;
-			}
-			if (__indexg < 42.0f)
-			{
-				QCPP_RETURNG (g::VR_RN_ + 41);
-				return;
-			}
-		}
-		if (__indexg < 46.0f)
-		{
-			if (__indexg < 43.0f)
-			{
-				QCPP_RETURNG (g::VR_RN_ + 42);
-				return;
-			}
-			if (__indexg < 44.0f)
-			{
-				QCPP_RETURNG (g::VR_RN_ + 43);
-				return;
-			}
-			if (__indexg < 45.0f)
-			{
-				QCPP_RETURNG (g::VR_RN_ + 44);
-				return;
-			}
-		}
-		if (__indexg < 46.0f)
-		{
-			QCPP_RETURNG (g::VR_RN_ + 45);
-			return;
-		}
-		if (__indexg < 47.0f)
-		{
-			QCPP_RETURNG (g::VR_RN_ + 46);
-			return;
-		}
-		if (__indexg < 48.0f)
-		{
-			QCPP_RETURNG (g::VR_RN_ + 47);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 48.0f));
-	QCPP_RETURNG (g::VR_RN_ + 47);
-	return;
-}
 
 
 // vr_rules_numbers.qc:32
@@ -377,18 +78,18 @@ float VR_RN_ArmorType (float xTier)
 	glm::vec3 v0, v4;
 	// vr_rules_nums n = VR_RN[VR_RN_Row()];
 	t0 = qc::VR_RN_Row () * 12.0f;
-	v4.x = (qc::ArrayGet_VR_RN (t0), F (OFS_RETURN));
-	v4.y = (qc::ArrayGet_VR_RN (t0 + 1.0f), F (OFS_RETURN));
-	v4.z = (qc::ArrayGet_VR_RN (t0 + 2.0f), F (OFS_RETURN));
-	v5.x = (qc::ArrayGet_VR_RN (t0 + 3.0f), F (OFS_RETURN));
-	v5.y = (qc::ArrayGet_VR_RN (t0 + 4.0f), F (OFS_RETURN));
-	v5.z = (qc::ArrayGet_VR_RN (t0 + 5.0f), F (OFS_RETURN));
-	v6.x = (qc::ArrayGet_VR_RN (t0 + 6.0f), F (OFS_RETURN));
-	v6.y = (qc::ArrayGet_VR_RN (t0 + 7.0f), F (OFS_RETURN));
-	v6.z = (qc::ArrayGet_VR_RN (t0 + 8.0f), F (OFS_RETURN));
-	v7.x = (qc::ArrayGet_VR_RN (t0 + 9.0f), F (OFS_RETURN));
-	v7.y = (qc::ArrayGet_VR_RN (t0 + 10.0f), F (OFS_RETURN));
-	v7.z = (qc::ArrayGet_VR_RN (t0 + 11.0f), F (OFS_RETURN));
+	v4.x = F (g::VR_RN_ + game::arrayIndex (t0, 48));
+	v4.y = F (g::VR_RN_ + game::arrayIndex (t0 + 1.0f, 48));
+	v4.z = F (g::VR_RN_ + game::arrayIndex (t0 + 2.0f, 48));
+	v5.x = F (g::VR_RN_ + game::arrayIndex (t0 + 3.0f, 48));
+	v5.y = F (g::VR_RN_ + game::arrayIndex (t0 + 4.0f, 48));
+	v5.z = F (g::VR_RN_ + game::arrayIndex (t0 + 5.0f, 48));
+	v6.x = F (g::VR_RN_ + game::arrayIndex (t0 + 6.0f, 48));
+	v6.y = F (g::VR_RN_ + game::arrayIndex (t0 + 7.0f, 48));
+	v6.z = F (g::VR_RN_ + game::arrayIndex (t0 + 8.0f, 48));
+	v7.x = F (g::VR_RN_ + game::arrayIndex (t0 + 9.0f, 48));
+	v7.y = F (g::VR_RN_ + game::arrayIndex (t0 + 10.0f, 48));
+	v7.z = F (g::VR_RN_ + game::arrayIndex (t0 + 11.0f, 48));
 	v0 = v4;
 	// return xTier == 2 ? n.armorRed : xTier == 1 ? n.armorYellow : n.armorGreen;
 	if (xTier == 2.0f)
@@ -419,18 +120,18 @@ float VR_RN_ArmorTake (Ent xPlayer, float xType, float xValue)
 	glm::vec3 v0, v1, v4, v5;
 	// vr_rules_nums n = VR_RN[VR_RN_Row()];
 	t0 = qc::VR_RN_Row () * 12.0f;
-	v4.x = (qc::ArrayGet_VR_RN (t0), F (OFS_RETURN));
-	v4.y = (qc::ArrayGet_VR_RN (t0 + 1.0f), F (OFS_RETURN));
-	v4.z = (qc::ArrayGet_VR_RN (t0 + 2.0f), F (OFS_RETURN));
-	v5.x = (qc::ArrayGet_VR_RN (t0 + 3.0f), F (OFS_RETURN));
-	v5.y = (qc::ArrayGet_VR_RN (t0 + 4.0f), F (OFS_RETURN));
-	v5.z = (qc::ArrayGet_VR_RN (t0 + 5.0f), F (OFS_RETURN));
-	v6.x = (qc::ArrayGet_VR_RN (t0 + 6.0f), F (OFS_RETURN));
-	v6.y = (qc::ArrayGet_VR_RN (t0 + 7.0f), F (OFS_RETURN));
-	v6.z = (qc::ArrayGet_VR_RN (t0 + 8.0f), F (OFS_RETURN));
-	v7.x = (qc::ArrayGet_VR_RN (t0 + 9.0f), F (OFS_RETURN));
-	v7.y = (qc::ArrayGet_VR_RN (t0 + 10.0f), F (OFS_RETURN));
-	v7.z = (qc::ArrayGet_VR_RN (t0 + 11.0f), F (OFS_RETURN));
+	v4.x = F (g::VR_RN_ + game::arrayIndex (t0, 48));
+	v4.y = F (g::VR_RN_ + game::arrayIndex (t0 + 1.0f, 48));
+	v4.z = F (g::VR_RN_ + game::arrayIndex (t0 + 2.0f, 48));
+	v5.x = F (g::VR_RN_ + game::arrayIndex (t0 + 3.0f, 48));
+	v5.y = F (g::VR_RN_ + game::arrayIndex (t0 + 4.0f, 48));
+	v5.z = F (g::VR_RN_ + game::arrayIndex (t0 + 5.0f, 48));
+	v6.x = F (g::VR_RN_ + game::arrayIndex (t0 + 6.0f, 48));
+	v6.y = F (g::VR_RN_ + game::arrayIndex (t0 + 7.0f, 48));
+	v6.z = F (g::VR_RN_ + game::arrayIndex (t0 + 8.0f, 48));
+	v7.x = F (g::VR_RN_ + game::arrayIndex (t0 + 9.0f, 48));
+	v7.y = F (g::VR_RN_ + game::arrayIndex (t0 + 10.0f, 48));
+	v7.z = F (g::VR_RN_ + game::arrayIndex (t0 + 11.0f, 48));
 	v0 = v4;
 	v1 = v5;
 	// float have = xPlayer.armorvalue;
@@ -521,7 +222,7 @@ float VR_RN_MegaRot (Ent xPlayer)
 	float t0;
 	// if(!VR_RN[VR_RN_Row()].rotOne)
 	t0 = qc::VR_RN_Row () * 12.0f;
-	t0 = (qc::ArrayGet_VR_RN (t0 + 5.0f), F (OFS_RETURN));
+	t0 = F (g::VR_RN_ + game::arrayIndex (t0 + 5.0f, 48));
 	if (!QI (t0))
 	{
 		// return FALSE;
@@ -599,7 +300,7 @@ float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 	// if(extra + 2 > VR_RN[VR_RN_Row()].keyStack)
 	t0 = extra + 2.0f;
 	t1 = qc::VR_RN_Row () * 12.0f;
-	t0 = t0 > (qc::ArrayGet_VR_RN (t1 + 6.0f), F (OFS_RETURN));
+	t0 = t0 > F (g::VR_RN_ + game::arrayIndex (t1 + 6.0f, 48));
 	if (QI (t0))
 	{
 		// return FALSE;
@@ -658,18 +359,18 @@ void VR_RN_MonsterNumbers (Ent e)
 	v2 = QV (g::VR_RN_ + 6);
 	v3 = QV (g::VR_RN_ + 9);
 	t0 = row * 12.0f;
-	v8.x = (qc::ArrayGet_VR_RN (t0), F (OFS_RETURN));
-	v8.y = (qc::ArrayGet_VR_RN (t0 + 1.0f), F (OFS_RETURN));
-	v8.z = (qc::ArrayGet_VR_RN (t0 + 2.0f), F (OFS_RETURN));
-	v9.x = (qc::ArrayGet_VR_RN (t0 + 3.0f), F (OFS_RETURN));
-	v9.y = (qc::ArrayGet_VR_RN (t0 + 4.0f), F (OFS_RETURN));
-	v9.z = (qc::ArrayGet_VR_RN (t0 + 5.0f), F (OFS_RETURN));
-	v10.x = (qc::ArrayGet_VR_RN (t0 + 6.0f), F (OFS_RETURN));
-	v10.y = (qc::ArrayGet_VR_RN (t0 + 7.0f), F (OFS_RETURN));
-	v10.z = (qc::ArrayGet_VR_RN (t0 + 8.0f), F (OFS_RETURN));
-	v11.x = (qc::ArrayGet_VR_RN (t0 + 9.0f), F (OFS_RETURN));
-	v11.y = (qc::ArrayGet_VR_RN (t0 + 10.0f), F (OFS_RETURN));
-	v11.z = (qc::ArrayGet_VR_RN (t0 + 11.0f), F (OFS_RETURN));
+	v8.x = F (g::VR_RN_ + game::arrayIndex (t0, 48));
+	v8.y = F (g::VR_RN_ + game::arrayIndex (t0 + 1.0f, 48));
+	v8.z = F (g::VR_RN_ + game::arrayIndex (t0 + 2.0f, 48));
+	v9.x = F (g::VR_RN_ + game::arrayIndex (t0 + 3.0f, 48));
+	v9.y = F (g::VR_RN_ + game::arrayIndex (t0 + 4.0f, 48));
+	v9.z = F (g::VR_RN_ + game::arrayIndex (t0 + 5.0f, 48));
+	v10.x = F (g::VR_RN_ + game::arrayIndex (t0 + 6.0f, 48));
+	v10.y = F (g::VR_RN_ + game::arrayIndex (t0 + 7.0f, 48));
+	v10.z = F (g::VR_RN_ + game::arrayIndex (t0 + 8.0f, 48));
+	v11.x = F (g::VR_RN_ + game::arrayIndex (t0 + 9.0f, 48));
+	v11.y = F (g::VR_RN_ + game::arrayIndex (t0 + 10.0f, 48));
+	v11.z = F (g::VR_RN_ + game::arrayIndex (t0 + 11.0f, 48));
 	v6 = v10;
 	v7 = v11;
 	// if(e.classname == "monster_army" && e.health == q.hpArmy) e.health = n.hpArmy;
@@ -709,18 +410,13 @@ float VR_RN_LaserDamage ()
 	float t0;
 	// return VR_RN[VR_RN_Row()].laserDmg;
 	t0 = qc::VR_RN_Row () * 12.0f;
-	return (qc::ArrayGet_VR_RN (t0 + 11.0f), F (OFS_RETURN));
+	return F (g::VR_RN_ + game::arrayIndex (t0 + 11.0f, 48));
 }
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_VR_RN ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_VR_RN (F (OFS_PARM0));
-}
 void VR_RN_Row ()
 {
 	float* const qg = qcvm->globals;

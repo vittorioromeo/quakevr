@@ -241,8 +241,6 @@ constexpr game::StrImm and_in_its_left_hand {71534}; // " and in its left hand "
 constexpr game::StrImm armed_monster_weapon2_g_with_weapon {71532}; // "armed monster: weapon2 %g with weapon %g: not a pair (VR_..."
 constexpr game::StrImm armed_monster_weapon_g_can_t {71531}; // "armed monster: weapon %g can't be held here: its fists\n"
 constexpr game::StrImm blow_g_1f_from_its_grip {71526}; // "blow %g, %.1f from its grip (part %g)"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm disarmed_otherwise {71487}; // "disarmed otherwise"
 constexpr game::StrImm disarmed_s {71490}; // "disarmed (%s)"
 constexpr game::StrImm dual_s_hand_aim_2f_deg {71503}; // "  dual: %s hand, aim %.2f deg off, kicked up %.2f (now %...."
@@ -318,207 +316,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_armedgrunt.qc:1549
-void ArrayGet_vr_ag_xshots (float __indexg)
-{
-	QCPP_ENTERF (25008);
-	// float vr_ag_xshots[14];     // shots measured (VR_AG_SetHand) by the part aimed at (0 none: its last)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 8.0f)
-		{
-			if (__indexg < 4.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_ag_xshots);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_ag_xshots + 1);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (g::vr_ag_xshots + 2);
-					return;
-				}
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_ag_xshots + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_ag_xshots + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_ag_xshots + 5);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_ag_xshots + 6);
-				return;
-			}
-		}
-		if (__indexg < 11.0f)
-		{
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (g::vr_ag_xshots + 7);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (g::vr_ag_xshots + 8);
-				return;
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_ag_xshots + 9);
-				return;
-			}
-		}
-		if (__indexg < 11.0f)
-		{
-			QCPP_RETURNG (g::vr_ag_xshots + 10);
-			return;
-		}
-		if (__indexg < 12.0f)
-		{
-			QCPP_RETURNG (g::vr_ag_xshots + 11);
-			return;
-		}
-		if (__indexg < 13.0f)
-		{
-			QCPP_RETURNG (g::vr_ag_xshots + 12);
-			return;
-		}
-		if (__indexg < 14.0f)
-		{
-			QCPP_RETURNG (g::vr_ag_xshots + 13);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 14.0f));
-	QCPP_RETURNG (g::vr_ag_xshots + 13);
-	return;
-}
-
-// vr_armedgrunt.qc:1549
-void ArraySet_vr_ag_xshots (float indexs___, float value___)
-{
-	QCPP_ENTERF (25009);
-	// float vr_ag_xshots[14];     // shots measured (VR_AG_SetHand) by the part aimed at (0 none: its last)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 14.0f))
-		{
-			if (indexs___ < 8.0f)
-			{
-				if (indexs___ < 4.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->vr_ag_xshots[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->vr_ag_xshots[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 3.0f)
-					{
-						G->vr_ag_xshots[2] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_ag_xshots[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->vr_ag_xshots[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 6.0f)
-				{
-					G->vr_ag_xshots[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 7.0f)
-				{
-					G->vr_ag_xshots[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 11.0f)
-			{
-				if (indexs___ < 8.0f)
-				{
-					G->vr_ag_xshots[7] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 9.0f)
-				{
-					G->vr_ag_xshots[8] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 10.0f)
-				{
-					G->vr_ag_xshots[9] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 11.0f)
-			{
-				G->vr_ag_xshots[10] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 12.0f)
-			{
-				G->vr_ag_xshots[11] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 13.0f)
-			{
-				G->vr_ag_xshots[12] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 14.0f)
-			{
-				G->vr_ag_xshots[13] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
 
 
 // vr_armedgrunt.qc:53
@@ -4875,8 +4672,8 @@ void VR_AG_SetHand (Ent p, glm::vec3 dir)
 		}
 		xp = ternary;
 		// vr_ag_xshots[xp] = vr_ag_xshots[xp] + 1;
-		t4 = (qc::ArrayGet_vr_ag_xshots (xp), F (OFS_RETURN)) + 1.0f;
-		qc::ArraySet_vr_ag_xshots (xp, t4);
+		t4 = game::at (G->vr_ag_xshots, xp) + 1.0f;
+		game::ref (G->vr_ag_xshots, xp) = t4;
 	}
 	// self.muzzlepos = m;
 	game::self ().set (&qfields::muzzlepos, m);
@@ -9887,17 +9684,6 @@ void VR_AM_ArmAll (float want, float flags, Ent inst, float want2, float flags2)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_vr_ag_xshots ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_ag_xshots (F (OFS_PARM0));
-}
-void ArraySet_vr_ag_xshots ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_ag_xshots (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void modelvertex ()
 {
 	float* const qg = qcvm->globals;

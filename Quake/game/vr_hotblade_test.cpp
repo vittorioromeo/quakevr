@@ -20,6 +20,7 @@ namespace
 {
 namespace g
 {
+constexpr int mh_cp = 6534;
 } // namespace g
 namespace fld
 {
@@ -94,9 +95,9 @@ glm::vec3 VR_HotBlade_TestTip (Ent self)
 	}
 	// return b.mh_cp[b.mh_n - 1];
 	t0 = (E (b)->mh_n - 1.0f) * 3.0f;
-	v0.x = (qc::ArrayGet_mh_cp (t0), F (OFS_RETURN));
-	v0.y = (qc::ArrayGet_mh_cp (t0 + 1.0f), F (OFS_RETURN));
-	v0.z = (qc::ArrayGet_mh_cp (t0 + 2.0f), F (OFS_RETURN));
+	v0.x = F (g::mh_cp + game::arrayIndex (t0, 27));
+	v0.y = F (g::mh_cp + game::arrayIndex (t0 + 1.0f, 27));
+	v0.z = F (g::mh_cp + game::arrayIndex (t0 + 2.0f, 27));
 	return QCPP_LOADV3 (b, QI (v0.x));
 }
 
@@ -151,9 +152,9 @@ glm::vec3 VR_HotBlade_TestFlame (Ent self)
 		if (!(i < G->vr_fire_spots))
 			break;
 		// float kind = vr_fire_spot_large[i]; // (one array read a statement: the getters clobber each other)
-		kind = (qc::ArrayGet_vr_fire_spot_large (i), F (OFS_RETURN));
+		kind = game::at (G->vr_fire_spot_large, i);
 		// vector o = vr_fire_spot[i];
-		o = (qc::ArrayGet_vr_fire_spot ((i * 3.0f) / 3.0f), QV (OFS_RETURN));
+		o = game::at (G->vr_fire_spot, (i * 3.0f) / 3.0f);
 		// if(kind == 3)
 		if (kind == 3.0f)
 		{

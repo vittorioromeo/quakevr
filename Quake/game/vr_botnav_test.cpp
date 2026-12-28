@@ -42,7 +42,6 @@ namespace qstr
 {
 constexpr game::StrImm botnav_case_g_frame_g_at {72160}; // "botnav: case %g frame %g: at %s, enemy %s, navmesh %g, ro..."
 constexpr game::StrImm botnav_navmesh_g_s_in_g {72163}; // "botnav: navmesh %g: %s in %g frames (nearest %.0f units, ..."
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm dmtest {72053}; // "dmtest"
 constexpr game::StrImm e1m1 {56156}; // "e1m1"
 constexpr game::StrImm e1m1_s_a_human_s_a {72169}; // "e1m1 (%s), a human (%s), a living bot (%s), the map's start"
@@ -71,34 +70,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_botnav_test.qc:21
-void ArraySet_vr_bn_got (float indexs___, float value___)
-{
-	QCPP_ENTERF (25019);
-	// float vr_bn_got[2];  // 19: frames to reach him by case (-1 never)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 2.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->vr_bn_got[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->vr_bn_got[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
 
 
 // vr_botnav_test.qc:31
@@ -368,7 +339,7 @@ void VR_BN_Door ()
 		{
 			ternary = -1.0f;
 		}
-		qc::ArraySet_vr_bn_got (G->vr_bn_case, ternary);
+		game::ref (G->vr_bn_got, G->vr_bn_case) = ternary;
 		// vr_bn_case, near ? "reached him" : "never reached him", vr_bn_n, vr_bn_best, vr_bn_used, vtos(b.origin)));
 		if (near_ != 0.0f)
 		{
@@ -653,12 +624,6 @@ void VR_BotNavTest_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_bn_got ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_bn_got (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void VR_BN_End ()
 {
 	float* const qg = qcvm->globals;

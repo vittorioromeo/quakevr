@@ -53,7 +53,6 @@ constexpr game::StrImm ai {73996}; // "ai: "
 constexpr game::StrImm ai_table_impact_g_skill_g {73992}; // "ai: table, impact %g, skill %g: aggressiveness %.2f accur..."
 constexpr game::StrImm ai_table_normal_and_impact_0 {73994}; // "ai: table: Normal and impact 0 every knob 1:"
 constexpr game::StrImm ai_the_shotgun_lies_0f_from {73995}; // "ai: the shotgun lies %.0f from you"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm colon {72407}; // ":"
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm fire_rate_2 {73982}; // "fire rate 2"
@@ -109,193 +108,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_armedgrunt_ai_test.qc:37
-void ArraySet_vr_agait_val (float indexs___, float value___)
-{
-	QCPP_ENTERF (25148);
-	// float vr_agait_val[25]; // each case's measure (the checks compare them)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 25.0f))
-		{
-			if (indexs___ < 13.0f)
-			{
-				if (indexs___ < 7.0f)
-				{
-					if (indexs___ < 4.0f)
-					{
-						if (indexs___ < 1.0f)
-						{
-							G->vr_agait_val[0] = value___;
-							QCPP_LEAVE ();
-							return;
-						}
-						if (indexs___ < 2.0f)
-						{
-							G->vr_agait_val[1] = value___;
-							QCPP_LEAVE ();
-							return;
-						}
-						if (indexs___ < 3.0f)
-						{
-							G->vr_agait_val[2] = value___;
-							QCPP_LEAVE ();
-							return;
-						}
-					}
-					if (indexs___ < 4.0f)
-					{
-						G->vr_agait_val[3] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 5.0f)
-					{
-						G->vr_agait_val[4] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 6.0f)
-					{
-						G->vr_agait_val[5] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 10.0f)
-				{
-					if (indexs___ < 7.0f)
-					{
-						G->vr_agait_val[6] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 8.0f)
-					{
-						G->vr_agait_val[7] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 9.0f)
-					{
-						G->vr_agait_val[8] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 10.0f)
-				{
-					G->vr_agait_val[9] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 11.0f)
-				{
-					G->vr_agait_val[10] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 12.0f)
-				{
-					G->vr_agait_val[11] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 19.0f)
-			{
-				if (indexs___ < 16.0f)
-				{
-					if (indexs___ < 13.0f)
-					{
-						G->vr_agait_val[12] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 14.0f)
-					{
-						G->vr_agait_val[13] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 15.0f)
-					{
-						G->vr_agait_val[14] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 16.0f)
-				{
-					G->vr_agait_val[15] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 17.0f)
-				{
-					G->vr_agait_val[16] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 18.0f)
-				{
-					G->vr_agait_val[17] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 22.0f)
-			{
-				if (indexs___ < 19.0f)
-				{
-					G->vr_agait_val[18] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 20.0f)
-				{
-					G->vr_agait_val[19] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 21.0f)
-				{
-					G->vr_agait_val[20] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 22.0f)
-			{
-				G->vr_agait_val[21] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 23.0f)
-			{
-				G->vr_agait_val[22] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 24.0f)
-			{
-				G->vr_agait_val[23] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 25.0f)
-			{
-				G->vr_agait_val[24] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
 
 
 // vr_armedgrunt_ai_test.qc:50
@@ -984,7 +796,7 @@ void VR_AGAIT_Frame ()
 	if (G->vr_agait_kind == G->cVR_OffHand)
 	{
 		// vr_agait_val[c] = vr_agait_first;
-		qc::ArraySet_vr_agait_val (c, G->vr_agait_first);
+		game::ref (G->vr_agait_val, c) = G->vr_agait_first;
 		// float want = VR_AGAI_Reaction(); // (the case's skill still set)
 		want = qc::VR_AGAI_Reaction (game::self ());
 		// s = strcat(s, sprintf(": waits %.2f s, first shot after %.2f s (reaction %.2f s)", vr_agait_gate, vr_agait_first, want));
@@ -1019,7 +831,7 @@ void VR_AGAIT_Frame ()
 		{
 			ternary_77515 = aim + dev;
 		}
-		qc::ArraySet_vr_agait_val (c, ternary_77515);
+		game::ref (G->vr_agait_val, c) = ternary_77515;
 		// alive ? "" : " (it died)", aim, dev, vr_agait_hits));
 		if (alive != 0.0f)
 		{
@@ -1073,7 +885,7 @@ void VR_AGAIT_Frame ()
 	else if (G->vr_agait_kind == G->VR_ATT_DAGGER_)
 	{
 		// vr_agait_val[c] = mean;
-		qc::ArraySet_vr_agait_val (c, mean);
+		game::ref (G->vr_agait_val, c) = mean;
 		// if(c == 13)
 		if (c == 13.0f)
 		{
@@ -1105,7 +917,7 @@ void VR_AGAIT_Frame ()
 		// float backs = vr_ag_range_backs - vr_agait_backs0;
 		backs = G->vr_ag_range_backs - G->vr_agait_backs0;
 		// vr_agait_val[c] = mean;
-		qc::ArraySet_vr_agait_val (c, mean);
+		game::ref (G->vr_agait_val, c) = mean;
 		// s = strcat(s, sprintf(": mean distance %.0f, %g steps backing off", mean, backs));
 		bi::sprintf (qstr::mean_distance_0f_g_steps_backing, mean, backs);
 		s = bi::strcat (Str (s), Str (QI (F (OFS_RETURN)))).id ();
@@ -1357,12 +1169,6 @@ void VR_AGLT_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_agait_val ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_agait_val (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void VR_AGAIT_Setup ()
 {
 	float* const qg = qcvm->globals;

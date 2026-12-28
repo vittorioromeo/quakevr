@@ -76,7 +76,9 @@ struct qgv_vr_agarmor
 	float cvarh_vr_run_armoredfoes; // 3392
 	int _3393[1279];
 	float vr_map_content_seed; // 4672
-	int _4673[191];
+	int _4673[38];
+	int vr_ar_hp[15]; // 4711
+	int _4726[138];
 	glm::vec3 hit_at; // 4864
 	int _4867[163];
 	float vr_decap_limb; // 5030

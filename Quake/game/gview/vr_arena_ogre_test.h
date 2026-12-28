@@ -12,7 +12,14 @@ struct qgv_vr_arena_ogre_test
 	float vr_ag_dec_flags; // 36787
 	int _36788[1538];
 	float ar_plan_n; // 38326
-	int _38327[399];
+	int _38327[2];
+	float ar_plan_kind[40]; // 38329
+	float ar_plan_gun[40]; // 38369
+	int _38409[40];
+	float ar_plan_boss[40]; // 38449
+	int _38489[80];
+	float ar_plan_gun2[40]; // 38569
+	int _38609[117];
 	float ar_spawn_gun2; // 38726
 	int _38727[444];
 	float ar_dir; // 39171

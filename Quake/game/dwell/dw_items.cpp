@@ -94,7 +94,6 @@ namespace qstr
 {
 constexpr game::StrImm berserk {76160}; // "Berserk"
 constexpr game::StrImm bf_nl {53897}; // "bf\n"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm crystal_lance {59970}; // "Crystal Lance"
 constexpr game::StrImm dwlance_charged_hand_g_after_3f {76191}; // "dwlance: charged (hand %g) after %.3f s\n"
 constexpr game::StrImm dwlance_charging_hand_g_2f_s {76190}; // "dwlance: charging (hand %g, %.2f s)\n"
@@ -147,63 +146,6 @@ using game::Str;
 
 namespace qc
 {
-
-// dwell/dw_items.qc:306
-void ArrayGet_wids_25210 (float __indexg)
-{
-	QCPP_ENTERF (25210);
-	constexpr int l_wids = 77501;
-	// float wids[8];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (l_wids);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (l_wids + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (l_wids + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (l_wids + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (l_wids + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (l_wids + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (l_wids + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (l_wids + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (l_wids + 7);
-	return;
-}
 
 
 // dwell/dw_items.qc:11
@@ -1053,7 +995,7 @@ void DW_UnpackWeaponVariants (Ent p0, float p1)
 		else
 		{
 			I (g::parm0) = I (l_i);
-			QCPP_CALL (828639, 1, qct::ArrayGet_wids_25210);
+			I (OFS_RETURN) = I (l_wids + game::arrayIndex (F (OFS_PARM0), 8));
 			I (g::parm0) = I (l_return);
 			QCPP_CALL (828641, 1, qct::DW_VariantFor);
 			F (87925) = F (l_code) == F (l_return);
@@ -1964,11 +1906,6 @@ void dw_info_storycamera (Ent self)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_wids_25210 ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_wids_25210 (F (OFS_PARM0));
-}
 void DW_Yaw ()
 {
 	float* const qg = qcvm->globals;

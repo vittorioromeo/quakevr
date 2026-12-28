@@ -31,8 +31,6 @@ constexpr int VR_RagImpact_Test = 9434;
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
 {
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm head {57789}; // "head"
 constexpr game::StrImm its_head_at_v_its_feet {63971}; // "; its head at %v, its feet at %.0f; your main hand at %v\n"
 constexpr game::StrImm left_shin {63978}; // "left shin"
@@ -66,341 +64,6 @@ namespace bi = game::bi;
 
 namespace qc
 {
-
-// vr_ragimpact_test.qc:15
-void ArrayGet_vr_rimp_test_parts (float __indexg)
-{
-	QCPP_ENTERF (24954);
-	// vector vr_rimp_test_parts[VR_LIMB_JOINTS];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 13.0f)
-		{
-			if (__indexg < 7.0f)
-			{
-				if (__indexg < 4.0f)
-				{
-					if (__indexg < 1.0f)
-					{
-						QCPP_RETURNG (g::vr_rimp_test_parts);
-						return;
-					}
-					if (__indexg < 2.0f)
-					{
-						QCPP_RETURNG (g::vr_rimp_test_parts + 3);
-						return;
-					}
-					if (__indexg < 3.0f)
-					{
-						QCPP_RETURNG (g::vr_rimp_test_parts + 6);
-						return;
-					}
-				}
-				if (__indexg < 4.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_test_parts + 9);
-					return;
-				}
-				if (__indexg < 5.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_test_parts + 12);
-					return;
-				}
-				if (__indexg < 6.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_test_parts + 15);
-					return;
-				}
-			}
-			if (__indexg < 10.0f)
-			{
-				if (__indexg < 7.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_test_parts + 18);
-					return;
-				}
-				if (__indexg < 8.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_test_parts + 21);
-					return;
-				}
-				if (__indexg < 9.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_test_parts + 24);
-					return;
-				}
-			}
-			if (__indexg < 10.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_test_parts + 27);
-				return;
-			}
-			if (__indexg < 11.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_test_parts + 30);
-				return;
-			}
-			if (__indexg < 12.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_test_parts + 33);
-				return;
-			}
-		}
-		if (__indexg < 19.0f)
-		{
-			if (__indexg < 16.0f)
-			{
-				if (__indexg < 13.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_test_parts + 36);
-					return;
-				}
-				if (__indexg < 14.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_test_parts + 39);
-					return;
-				}
-				if (__indexg < 15.0f)
-				{
-					QCPP_RETURNG (g::vr_rimp_test_parts + 42);
-					return;
-				}
-			}
-			if (__indexg < 16.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_test_parts + 45);
-				return;
-			}
-			if (__indexg < 17.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_test_parts + 48);
-				return;
-			}
-			if (__indexg < 18.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_test_parts + 51);
-				return;
-			}
-		}
-		if (__indexg < 22.0f)
-		{
-			if (__indexg < 19.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_test_parts + 54);
-				return;
-			}
-			if (__indexg < 20.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_test_parts + 57);
-				return;
-			}
-			if (__indexg < 21.0f)
-			{
-				QCPP_RETURNG (g::vr_rimp_test_parts + 60);
-				return;
-			}
-		}
-		if (__indexg < 22.0f)
-		{
-			QCPP_RETURNG (g::vr_rimp_test_parts + 63);
-			return;
-		}
-		if (__indexg < 23.0f)
-		{
-			QCPP_RETURNG (g::vr_rimp_test_parts + 66);
-			return;
-		}
-		if (__indexg < 24.0f)
-		{
-			QCPP_RETURNG (g::vr_rimp_test_parts + 69);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 24.0f));
-	QCPP_RETURNG (g::vr_rimp_test_parts + 69);
-	return;
-}
-
-// vr_ragimpact_test.qc:15
-void ArraySet_vr_rimp_test_parts (float indexs___, glm::vec3 value___)
-{
-	QCPP_ENTERF (24955);
-	// vector vr_rimp_test_parts[VR_LIMB_JOINTS];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 24.0f))
-		{
-			if (indexs___ < 13.0f)
-			{
-				if (indexs___ < 7.0f)
-				{
-					if (indexs___ < 4.0f)
-					{
-						if (indexs___ < 1.0f)
-						{
-							G->vr_rimp_test_parts[0] = value___;
-							QCPP_LEAVE ();
-							return;
-						}
-						if (indexs___ < 2.0f)
-						{
-							G->vr_rimp_test_parts[1] = value___;
-							QCPP_LEAVE ();
-							return;
-						}
-						if (indexs___ < 3.0f)
-						{
-							G->vr_rimp_test_parts[2] = value___;
-							QCPP_LEAVE ();
-							return;
-						}
-					}
-					if (indexs___ < 4.0f)
-					{
-						G->vr_rimp_test_parts[3] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 5.0f)
-					{
-						G->vr_rimp_test_parts[4] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 6.0f)
-					{
-						G->vr_rimp_test_parts[5] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 10.0f)
-				{
-					if (indexs___ < 7.0f)
-					{
-						G->vr_rimp_test_parts[6] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 8.0f)
-					{
-						G->vr_rimp_test_parts[7] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 9.0f)
-					{
-						G->vr_rimp_test_parts[8] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 10.0f)
-				{
-					G->vr_rimp_test_parts[9] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 11.0f)
-				{
-					G->vr_rimp_test_parts[10] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 12.0f)
-				{
-					G->vr_rimp_test_parts[11] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 19.0f)
-			{
-				if (indexs___ < 16.0f)
-				{
-					if (indexs___ < 13.0f)
-					{
-						G->vr_rimp_test_parts[12] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 14.0f)
-					{
-						G->vr_rimp_test_parts[13] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 15.0f)
-					{
-						G->vr_rimp_test_parts[14] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 16.0f)
-				{
-					G->vr_rimp_test_parts[15] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 17.0f)
-				{
-					G->vr_rimp_test_parts[16] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 18.0f)
-				{
-					G->vr_rimp_test_parts[17] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 22.0f)
-			{
-				if (indexs___ < 19.0f)
-				{
-					G->vr_rimp_test_parts[18] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 20.0f)
-				{
-					G->vr_rimp_test_parts[19] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 21.0f)
-				{
-					G->vr_rimp_test_parts[20] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 22.0f)
-			{
-				G->vr_rimp_test_parts[21] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 23.0f)
-			{
-				G->vr_rimp_test_parts[22] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 24.0f)
-			{
-				G->vr_rimp_test_parts[23] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
 
 
 // vr_ragimpact_test.qc:18
@@ -542,7 +205,7 @@ void VR_RagImpact_Test (float xMode)
 			if (!(i < 24.0f))
 				break;
 			// limbs = max(limbs, best.vr_limb_corpse_dmg[i]);
-			limbs = qbi::max_ (limbs, QCPP_LOADF (best, (qc::ArrayGet_vr_limb_corpse_dmg (i), I (OFS_RETURN))));
+			limbs = qbi::max_ (limbs, QCPP_LOADF (best, game::at (G->vr_limb_corpse_dmg, i)));
 			// }
 			i = i + 1.0f;
 		}
@@ -792,7 +455,7 @@ void VR_RagImpact_Test (float xMode)
 			else if (G->vr_rimp_test_kept != 0.0f)
 			{
 				// float moved = vlen(at2 - vr_rimp_test_parts[b]);
-				moved = qbi::vlen (at2 - (qc::ArrayGet_vr_rimp_test_parts ((b * 3.0f) / 3.0f), QV (OFS_RETURN)));
+				moved = qbi::vlen (at2 - game::at (G->vr_rimp_test_parts, (b * 3.0f) / 3.0f));
 				// most = max(most, moved);
 				most = qbi::max_ (most, moved);
 				// sum = sum + moved;
@@ -804,7 +467,7 @@ void VR_RagImpact_Test (float xMode)
 			}
 			else
 			{
-				qc::ArraySet_vr_rimp_test_parts ((b * 3.0f) / 3.0f, at2);
+				game::ref (G->vr_rimp_test_parts, (b * 3.0f) / 3.0f) = at2;
 				// }
 			}
 			b = b + 1.0f;
@@ -969,17 +632,6 @@ void VR_RagImpact_Test (float xMode)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_vr_rimp_test_parts ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_rimp_test_parts (F (OFS_PARM0));
-}
-void ArraySet_vr_rimp_test_parts ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_rimp_test_parts (F (OFS_PARM0), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void VR_RagImpact_Test ()
 {
 	float* const qg = qcvm->globals;

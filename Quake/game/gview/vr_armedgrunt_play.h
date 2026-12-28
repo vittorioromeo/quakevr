@@ -127,7 +127,9 @@ struct qgv_vr_armedgrunt_play
 	float vr_ag_tug_fjoint; // 37421
 	float vr_ag_tug_fstretch; // 37422
 	float vr_ag_tug_ease; // 37423
-	int _37424[43];
+	int _37424[27];
+	int vr_ag_fall_ring_t[4]; // 37451
+	int _37455[12];
 	float vr_ag_tug_force; // 37467
 	float vr_ag_parried_n; // 37468
 	int _37469[10];

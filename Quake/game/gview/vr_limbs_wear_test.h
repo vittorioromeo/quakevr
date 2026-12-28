@@ -59,7 +59,9 @@ struct qgv_vr_limbs_wear_test
 	int _5517[9333];
 	float vr_limb_cuts; // 14850
 	float vr_limb_pops; // 14851
-	int _14852[21558];
+	int _14852[32];
+	int vr_limb_corpse_dmg[24]; // 14884
+	int _14908[21502];
 	glm::vec3 vr_wtest_from; // 36410
 	glm::vec3 vr_wtest_dir; // 36413
 	glm::vec3 vr_wtest_at; // 36416

@@ -64,7 +64,11 @@ struct qgv_vr_decap_test
 	float vr_decap_weapon; // 5084
 	int _5085[189];
 	float vr_dmg_dealonly; // 5274
-	int _5275[1878];
+	int _5275[1842];
+	float vr_mpt_f[9]; // 7117
+	int _7126[9];
+	float vr_mpt_kind[9]; // 7135
+	int _7144[9];
 	float vr_mpt_n; // 7153
 	int _7154[5098];
 	float xHeadForward; // 12252
@@ -84,7 +88,10 @@ struct qgv_vr_decap_test
 	game::Ent vr_gore_test_only; // 14782
 	int _14783[3];
 	float vr_poptest_spread; // 14786
-	int _14787[46];
+	int _14787[1];
+	float vr_poptest_bn[15]; // 14788
+	float vr_poptest_bpop[15]; // 14803
+	float vr_poptest_bsum[15]; // 14818
 	float VR_DECAP_TEST_SPEED_[3]; // 14833
 };
 

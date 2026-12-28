@@ -1254,9 +1254,8 @@ float VRIsHolsterHovered (Ent xEntPlayer, float xHolster)
 	float t1;
 	// return xEntPlayer.holsterhover[VRHolsterToIndex(xHolster)];
 	t1 = QCPP_LOADF (xEntPlayer,
-	                 (qc::ArrayGet_holsterhover (
-	                      (xHolster - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - float (xHolster > G->AID_PLASMA_)),
-	                  I (OFS_RETURN)));
+	                 game::at (G->holsterhover,
+	                           (xHolster - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - float (xHolster > G->AID_PLASMA_)));
 	return t1;
 }
 
@@ -1266,7 +1265,8 @@ void VRSetHolsterHovered (Ent xEntPlayer, float xHolster, float xValue)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetHolsterHovered);
 	// xEntPlayer.holsterhover[VRHolsterToIndex(xHolster)] = xValue;
-	qc::ArrayGet_holsterhover ((xHolster - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - float (xHolster > G->AID_PLASMA_));
+	I (OFS_RETURN) = game::at (G->holsterhover,
+	                           (xHolster - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - float (xHolster > G->AID_PLASMA_));
 	QSETF (xEntPlayer, I (OFS_RETURN), 206669, xValue);
 	// }
 }
@@ -1279,9 +1279,8 @@ float VRIsHolsterPrevHovered (Ent xEntPlayer, float xHolster)
 	float t1;
 	// return xEntPlayer.holsterprevhover[VRHolsterToIndex(xHolster)];
 	t1 = QCPP_LOADF (xEntPlayer,
-	                 (qc::ArrayGet_holsterprevhover (
-	                      (xHolster - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - float (xHolster > G->AID_PLASMA_)),
-	                  I (OFS_RETURN)));
+	                 game::at (G->holsterprevhover,
+	                           (xHolster - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - float (xHolster > G->AID_PLASMA_)));
 	return t1;
 }
 

@@ -32,7 +32,9 @@ struct qgv_vr_burning_test
 	float cvarh_vr_burn_test; // 2018
 	int _2019[1760];
 	float vr_have_lava; // 3779
-	int _3780[6625];
+	int _3780[5601];
+	glm::vec3 vr_fire_spot[256]; // 9381
+	float vr_fire_spot_large[256]; // 10149
 	float vr_fire_spots; // 10405
 	int _10406[5574];
 	glm::vec3 vr_burn_yat; // 15980

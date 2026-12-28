@@ -15,6 +15,9 @@ struct qgv_vr_itemutil
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[91];
 	float IID_LAST_; // 725
+	int _726[4822];
+	float vr_itemutil_flag[62]; // 5548
+	float vr_itemutil_category[62]; // 5610
 };
 
 #endif

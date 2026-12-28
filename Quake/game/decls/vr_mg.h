@@ -235,11 +235,6 @@ void MGH_Unit ();
 void MGH_KillWave ();
 void MGH_TestMonitor ();
 void MGH_TestFrame ();
-void ArrayGet_LightStyles (float);
-void ArrayGet_LightStylesHalf (float);
-void ArrayGet_MG_poses (float);
-void ArrayGet_MGH_SQUADS (float);
-void ArrayGet_MGH_WAVES (float);
 } // namespace qc
 namespace qct
 {
@@ -471,9 +466,4 @@ void MGH_Unit ();
 void MGH_KillWave ();
 void MGH_TestMonitor ();
 void MGH_TestFrame ();
-void ArrayGet_LightStyles ();
-void ArrayGet_LightStylesHalf ();
-void ArrayGet_MG_poses ();
-void ArrayGet_MGH_SQUADS ();
-void ArrayGet_MGH_WAVES ();
 } // namespace qct

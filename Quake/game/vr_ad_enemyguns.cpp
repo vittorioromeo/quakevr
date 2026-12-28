@@ -1307,15 +1307,15 @@ float VR_HoseCut_Ribs (Ent self, Ent b, Ent t, Ent g_, float xFrom)
 		if (!(k < G->vr_rib_n))
 			break;
 		// float i = vr_rib_i[k];
-		i = (qc::ArrayGet_vr_rib_i (k), F (OFS_RETURN));
+		i = game::at (G->vr_rib_i, k);
 		// vector p0 = vr_rib_p0[k];
-		p0 = (qc::ArrayGet_vr_rib_p0 ((k * 3.0f) / 3.0f), QV (OFS_RETURN));
+		p0 = game::at (G->vr_rib_p0, (k * 3.0f) / 3.0f);
 		// vector p1 = vr_rib_p1[k];
-		p1 = (qc::ArrayGet_vr_rib_p1 ((k * 3.0f) / 3.0f), QV (OFS_RETURN));
+		p1 = game::at (G->vr_rib_p1, (k * 3.0f) / 3.0f);
 		// float f = ((p1 - b.mh_grip) * line) / len2; // (the grip 0, the tip 1)
 		f = qdot (p1 - E (b)->mh_grip, line) / len2;
 		// if(vr_mpt_kind[i] != VR_MPT_EDGE || p0 == p1 || f < xFrom)
-		qc::ArrayGet_vr_mpt_kind (i);
+		F (OFS_RETURN) = game::at (G->vr_mpt_kind, i);
 		t0 = (F (OFS_RETURN) != G->cVR_OffHand) || qveq (p0, p1);
 		if (t0 || (f < xFrom))
 		{
@@ -1324,7 +1324,7 @@ float VR_HoseCut_Ribs (Ent self, Ent b, Ent t, Ent g_, float xFrom)
 		}
 		else
 		{
-			qc::ArrayGet_vr_rib_r (k);
+			F (OFS_RETURN) = game::at (G->vr_rib_r, k);
 			t0 = bi::hitmodel_segment (t, p0, p1, F (OFS_RETURN), -1.0f) < 0.0f;
 			if (QI (t0))
 			{

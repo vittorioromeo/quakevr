@@ -69,7 +69,11 @@ struct qgv_vr_ad_melee
 	game::Fn SUB_Null; // 5514
 	int _5515[626];
 	float forcegrabCatching; // 6141
-	int _6142[1011];
+	int _6142[975];
+	float vr_mpt_f[9]; // 7117
+	int _7126[9];
+	float vr_mpt_kind[9]; // 7135
+	int _7144[9];
 	float vr_mpt_n; // 7153
 	int _7154[44];
 	glm::vec3 vr_mline_grip; // 7198

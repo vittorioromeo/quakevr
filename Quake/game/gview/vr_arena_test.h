@@ -209,7 +209,9 @@ struct qgv_vr_arena_test
 	int _38731[74];
 	float ar_gr_lo; // 38805
 	float ar_gr_hi; // 38806
-	int _38807[252];
+	int _38807[72];
+	float ar_plan_dealt[40]; // 38879
+	int _38919[140];
 	float vr_ar_preset_skipped; // 39059
 	float vr_ar_preset_foes; // 39060
 	int _39061[9];
@@ -220,7 +222,8 @@ struct qgv_vr_arena_test
 	float ar_spawn_scans; // 39122
 	int _39123[48];
 	float ar_dir; // 39171
-	int _39172[106];
+	int _39172[98];
+	float ark_offer_bit[8]; // 39270
 	float ark_offer_n; // 39278
 	float ark_open; // 39279
 	int _39280[1];

@@ -15,6 +15,7 @@ namespace
 {
 namespace g
 {
+constexpr int mh_cp = 6534;
 } // namespace g
 namespace fld
 {
@@ -768,7 +769,7 @@ edges:
 		if (!(i < n))
 			break;
 		// if(vr_mpt_kind[i] != VR_MPT_EDGE)
-		qc::ArrayGet_vr_mpt_kind (i);
+		F (OFS_RETURN) = game::at (G->vr_mpt_kind, i);
 		if (F (OFS_RETURN) != G->cVR_OffHand)
 		{
 			// continue;
@@ -777,9 +778,9 @@ edges:
 		else
 		{
 			t7 = i * 3.0f;
-			t0 = (qc::ArrayGet_mh_cp (t7), F (OFS_RETURN));
-			t1 = (qc::ArrayGet_mh_cp (t7 + 1.0f), F (OFS_RETURN));
-			t2 = (qc::ArrayGet_mh_cp (t7 + 2.0f), F (OFS_RETURN));
+			t0 = (F (OFS_RETURN) = F (g::mh_cp + game::arrayIndex (t7, 27)));
+			t1 = (F (OFS_RETURN) = F (g::mh_cp + game::arrayIndex (t7 + 1.0f, 27)));
+			t2 = (F (OFS_RETURN) = F (g::mh_cp + game::arrayIndex (t7 + 2.0f, 27)));
 			p = QCPP_LOADV3 (b, QI (t0));
 			// float c = pointcontents(p);
 			c = bi::pointcontents (p);

@@ -35,7 +35,8 @@ struct qgv_vr_armedgrunt_expose_test
 	int _36734[113];
 	float vr_ag_xtraces; // 36847
 	float vr_ag_xheld; // 36848
-	int _36849[2544];
+	float vr_ag_xshots[14]; // 36849
+	int _36863[2530];
 	float vr_agt_step; // 39393
 	int _39394[4];
 	game::Ent vr_agt_grunt; // 39398

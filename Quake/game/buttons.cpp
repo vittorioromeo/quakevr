@@ -1972,7 +1972,7 @@ float VR_WorldTextUtil_GetPageStringCharStartIdx (Ent xEntWorldText, float xPage
 		bi::bprint (qstr::assertion_failure_nl_vr_worldtextutil_3);
 	}
 	// return xEntWorldText.holsterhover[xPageIdx];
-	t0 = QCPP_LOADF (xEntWorldText, (qc::ArrayGet_holsterhover (xPageIdx), I (OFS_RETURN)));
+	t0 = QCPP_LOADF (xEntWorldText, game::at (G->holsterhover, xPageIdx));
 	return t0;
 }
 
@@ -1997,7 +1997,7 @@ void VR_WorldTextUtil_SetPageStringCharStartIdx (Ent xEntWorldText, float xPageI
 		bi::bprint (qstr::assertion_failure_nl_vr_worldtextutil_6);
 	}
 	// xEntWorldText.holsterhover[xPageIdx] = xCharStartIdx;
-	qc::ArrayGet_holsterhover (xPageIdx);
+	I (OFS_RETURN) = game::at (G->holsterhover, xPageIdx);
 	QSETF (xEntWorldText, I (OFS_RETURN), 177700, xCharStartIdx);
 	// }
 }

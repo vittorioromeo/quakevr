@@ -20,6 +20,8 @@ namespace
 {
 namespace g
 {
+constexpr int VR_DECAP_TEST_SPEED_ = 14833;
+constexpr int VR_DECAP_TEST_STRENGTH_ = 14836;
 constexpr int QVR_DECAP_SHOTGUN_ = 619;
 constexpr int QVR_DECAP_SSG_ = 634;
 constexpr int QVR_DECAP_LIGHTNING_ = 635;
@@ -125,7 +127,6 @@ constexpr game::StrImm an_axe_s_slash_swept_through {57836}; // "an axe's slash 
 constexpr game::StrImm beheaded {57842}; // "beheaded"
 constexpr game::StrImm body {57788}; // "body"
 constexpr game::StrImm bodyshocktest_target_s_health_g_corpse {57816}; // "bodyshocktest: target=%s health=%g corpse=%g\n"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm buttongibtest_small_rejected_g_large {57815}; // "buttongibtest: small_rejected=%g large_allowed=%g\n"
 constexpr game::StrImm dead {54776}; // "dead"
 constexpr game::StrImm decaptest_11_s_at_health_1 {57818}; // "decaptest: 11 %s at health 1\n"
@@ -179,89 +180,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_decap_test.qc:165
-void ArrayGet_lengths (float __indexg)
-{
-	QCPP_ENTERF (24867);
-	constexpr int l_lengths = 77500;
-	// float lengths[12] = {1, 2, 3, 3.5, 5, 7, 9, 11, 13, 14.5, 15, 25};
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 7.0f)
-		{
-			if (__indexg < 4.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (l_lengths);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (l_lengths + 1);
-					return;
-				}
-				if (__indexg < 3.0f)
-				{
-					QCPP_RETURNG (l_lengths + 2);
-					return;
-				}
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (l_lengths + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (l_lengths + 4);
-				return;
-			}
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (l_lengths + 5);
-				return;
-			}
-		}
-		if (__indexg < 10.0f)
-		{
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (l_lengths + 6);
-				return;
-			}
-			if (__indexg < 8.0f)
-			{
-				QCPP_RETURNG (l_lengths + 7);
-				return;
-			}
-			if (__indexg < 9.0f)
-			{
-				QCPP_RETURNG (l_lengths + 8);
-				return;
-			}
-		}
-		if (__indexg < 10.0f)
-		{
-			QCPP_RETURNG (l_lengths + 9);
-			return;
-		}
-		if (__indexg < 11.0f)
-		{
-			QCPP_RETURNG (l_lengths + 10);
-			return;
-		}
-		if (__indexg < 12.0f)
-		{
-			QCPP_RETURNG (l_lengths + 11);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 12.0f));
-	QCPP_RETURNG (l_lengths + 11);
-	return;
-}
 
 
 // vr_decap_test.qc:7
@@ -469,7 +387,7 @@ float VR_Decap_TestSweep (Ent self, Ent m, glm::vec3)
 		// vector p = b.mh_grip + (b.mh_far - b.mh_grip) * vr_mpt_f[k];
 		v0 = E (b)->mh_grip;
 		v1 = E (b)->mh_far - E (b)->mh_grip;
-		v1 = v1 * (qc::ArrayGet_vr_mpt_f (k), F (OFS_RETURN));
+		v1 = v1 * game::at (G->vr_mpt_f, k);
 		p = v0 + v1;
 		// float t = hitmodel_target(m) ? hitmodel_segment(m, p - way * 10, p + way * 10, VR_MELEE_RADIUS, HITCLASS_MELEE) : 0;
 		t0 = bi::hitmodel_target (m) != 0.0f;
@@ -487,7 +405,7 @@ float VR_Decap_TestSweep (Ent self, Ent m, glm::vec3)
 		t0 = (t >= 0.0f) && (t < best);
 		if (QI (t0))
 		{
-			F (OFS_RETURN) = qc::VR_Melee_Strikes ((qc::ArrayGet_vr_mpt_kind (k), F (OFS_RETURN)));
+			F (OFS_RETURN) = qc::VR_Melee_Strikes ((F (OFS_RETURN) = game::at (G->vr_mpt_kind, k)));
 		}
 		if (t0 && F (OFS_RETURN))
 		{
@@ -655,6 +573,7 @@ void VR_Decap_PopTest (float p0)
 {
 	qcvm_t* const vm = qcvm;
 	float* const qg = vm->globals;
+	QG_VIEW* const G = (QG_VIEW*)qg;
 	qcpp_parm (qg, OFS_PARM0, p0);
 	QCCpp_EnterFn (vm, 3396);
 	constexpr int l_locked_4905 = 77587;
@@ -809,11 +728,11 @@ void VR_Decap_PopTest (float p0)
 						break;
 					// line = strcat(line, sprintf(" %g=%.2f", lengths[i],
 					I (g::parm0) = I (l_i);
-					QCPP_CALL (230902, 1, qct::ArrayGet_lengths);
+					I (OFS_RETURN) = I (l_lengths + game::arrayIndex (F (OFS_PARM0), 12));
 					// VR_Decap_PopChance(how, lengths[i] * VR_DECAP_PLAYER_LENGTH, share)));
 					I (g::parm0) = I (l_i);
 					I (l_locked_4905) = I (g::return_);
-					QCPP_CALL (230905, 1, qct::ArrayGet_lengths);
+					I (OFS_RETURN) = I (l_lengths + game::arrayIndex (F (OFS_PARM0), 12));
 					F (l_locked_4906) = F (l_return) * F (g::VR_DECAP_PLAYER_LENGTH_);
 					I (g::parm0) = I (l_how);
 					I (g::parm1) = I (l_locked_4906);
@@ -1286,15 +1205,15 @@ void VR_Decap_PopTest (float p0)
 					// vr_poptest_bn[b] = 0;
 					I (g::parm0) = I (l_b);
 					F (g::parm1) = 0.0f;
-					QCPP_CALL (231223, 2, qct::ArraySet_vr_poptest_bn);
+					game::ref (G->vr_poptest_bn, F (OFS_PARM0)) = F (OFS_PARM1);
 					// vr_poptest_bpop[b] = 0;
 					I (g::parm0) = I (l_b);
 					F (g::parm1) = 0.0f;
-					QCPP_CALL (231226, 2, qct::ArraySet_vr_poptest_bpop);
+					game::ref (G->vr_poptest_bpop, F (OFS_PARM0)) = F (OFS_PARM1);
 					// vr_poptest_bsum[b] = 0;
 					I (g::parm0) = I (l_b);
 					F (g::parm1) = 0.0f;
-					QCPP_CALL (231229, 2, qct::ArraySet_vr_poptest_bsum);
+					game::ref (G->vr_poptest_bsum, F (OFS_PARM0)) = F (OFS_PARM1);
 					// }
 					F (l_b) = F (l_b) + 1.0f;
 				}
@@ -1381,25 +1300,25 @@ void VR_Decap_PopTest (float p0)
 						I (l_hp) = I (l_return);
 						// vr_poptest_bn[hp] += 1;
 						I (g::parm0) = I (l_hp);
-						QCPP_CALL (231281, 1, qct::ArrayGet_vr_poptest_bn);
+						F (OFS_RETURN) = game::at (G->vr_poptest_bn, F (OFS_PARM0));
 						F (l_locked_4905) = F (l_return) + 1.0f;
 						I (g::parm0) = I (l_hp);
 						I (g::parm1) = I (l_locked_4905);
-						QCPP_CALL (231285, 2, qct::ArraySet_vr_poptest_bn);
+						game::ref (G->vr_poptest_bn, F (OFS_PARM0)) = F (OFS_PARM1);
 						// vr_poptest_bpop[hp] += won;
 						I (g::parm0) = I (l_hp);
-						QCPP_CALL (231287, 1, qct::ArrayGet_vr_poptest_bpop);
+						F (OFS_RETURN) = game::at (G->vr_poptest_bpop, F (OFS_PARM0));
 						F (l_locked_4905) = F (l_return) + F (l_won);
 						I (g::parm0) = I (l_hp);
 						I (g::parm1) = I (l_locked_4905);
-						QCPP_CALL (231291, 2, qct::ArraySet_vr_poptest_bpop);
+						game::ref (G->vr_poptest_bpop, F (OFS_PARM0)) = F (OFS_PARM1);
 						// vr_poptest_bsum[hp] += c;
 						I (g::parm0) = I (l_hp);
-						QCPP_CALL (231293, 1, qct::ArrayGet_vr_poptest_bsum);
+						F (OFS_RETURN) = game::at (G->vr_poptest_bsum, F (OFS_PARM0));
 						F (l_locked_4905) = F (l_return) + F (l_c);
 						I (g::parm0) = I (l_hp);
 						I (g::parm1) = I (l_locked_4905);
-						QCPP_CALL (231297, 2, qct::ArraySet_vr_poptest_bsum);
+						game::ref (G->vr_poptest_bsum, F (OFS_PARM0)) = F (OFS_PARM1);
 						// }
 					}
 					F (l_t) = F (l_t) + 1.0f;
@@ -1453,26 +1372,26 @@ void VR_Decap_PopTest (float p0)
 						break;
 					// if(vr_poptest_bn[q] > 0)
 					I (g::parm0) = I (l_q);
-					QCPP_CALL (231337, 1, qct::ArrayGet_vr_poptest_bn);
+					F (OFS_RETURN) = game::at (G->vr_poptest_bn, F (OFS_PARM0));
 					F (l_locked_4905) = F (l_return) > 0.0f;
 					if (I (l_locked_4905))
 					{
 						// byp = strcat(byp, sprintf(" %g:%g %.2f %.2f", q, vr_poptest_bn[q], vr_poptest_bsum[q] / vr_poptest_bn[q],
 						I (g::parm0) = I (l_q);
-						QCPP_CALL (231341, 1, qct::ArrayGet_vr_poptest_bn);
+						F (OFS_RETURN) = game::at (G->vr_poptest_bn, F (OFS_PARM0));
 						I (g::parm0) = I (l_q);
 						I (l_locked_4905) = I (g::return_);
-						QCPP_CALL (231344, 1, qct::ArrayGet_vr_poptest_bsum);
+						F (OFS_RETURN) = game::at (G->vr_poptest_bsum, F (OFS_PARM0));
 						I (g::parm0) = I (l_q);
 						I (l_locked_4906) = I (g::return_);
-						QCPP_CALL (231347, 1, qct::ArrayGet_vr_poptest_bn);
+						F (OFS_RETURN) = game::at (G->vr_poptest_bn, F (OFS_PARM0));
 						F (l_locked_4906) = F (l_locked_4906) / F (l_return);
 						// vr_poptest_bpop[q] / vr_poptest_bn[q]));
 						I (g::parm0) = I (l_q);
-						QCPP_CALL (231350, 1, qct::ArrayGet_vr_poptest_bpop);
+						F (OFS_RETURN) = game::at (G->vr_poptest_bpop, F (OFS_PARM0));
 						I (g::parm0) = I (l_q);
 						I (l_locked_4937) = I (g::return_);
-						QCPP_CALL (231353, 1, qct::ArrayGet_vr_poptest_bn);
+						F (OFS_RETURN) = game::at (G->vr_poptest_bn, F (OFS_PARM0));
 						F (l_locked_4937) = F (l_locked_4937) / F (l_return);
 						I (g::parm0) = PR_SetEngineString (" %g:%g %.2f %.2f");
 						I (g::parm1) = I (l_q);
@@ -1554,7 +1473,7 @@ float VR_Decap_TestBluntBlow (Ent self, glm::vec3 xAt, float xClass, float xLeve
 		base = qbi::cvar_hget (G->cvarh_vr_dmg_mjolnir);
 	}
 	// VR_Decap_TestBlow(xAt, thing, kind, f, 0, VR_DECAP_TEST_SPEED[xLevel]);
-	qc::ArrayGet_VR_DECAP_TEST_SPEED (xLevel);
+	I (OFS_RETURN) = I (g::VR_DECAP_TEST_SPEED_ + game::arrayIndex (xLevel, 3));
 	qc::VR_Decap_TestBlow (self, xAt, thing, kind, f, 0.0f, F (OFS_RETURN));
 	// if(xClass == VR_DECAP_BCLASS_MJOLNIR)
 	if (xClass == G->AID_LAVA_NAILS_)
@@ -1564,7 +1483,7 @@ float VR_Decap_TestBluntBlow (Ent self, glm::vec3 xAt, float xClass, float xLeve
 		Ent (I (OFS_RETURN)).set (&qfields::mh_wid, 3.0f);
 	}
 	// return base * VR_DECAP_TEST_STRENGTH[xLevel];
-	t0 = base * (qc::ArrayGet_VR_DECAP_TEST_STRENGTH (xLevel), F (OFS_RETURN));
+	t0 = base * F (g::VR_DECAP_TEST_STRENGTH_ + game::arrayIndex (xLevel, 3));
 	return t0;
 }
 
@@ -1682,7 +1601,7 @@ void VR_Decap_BluntTest (float xTest)
 					}
 					ternary = ternary_77521;
 				}
-				qc::ArrayGet_VR_DECAP_TEST_SPEED (lvl);
+				I (OFS_RETURN) = I (g::VR_DECAP_TEST_SPEED_ + game::arrayIndex (lvl, 3));
 				// popped / max(1, armed)));
 				t0 = F (OFS_RETURN);
 				t1 = popped / qbi::max_ (1.0f, armed);
@@ -2527,11 +2446,6 @@ void VR_Decap_TestFrame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_lengths ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_lengths (F (OFS_PARM0));
-}
 void VR_Decap_TestTarget ()
 {
 	float* const qg = qcvm->globals;

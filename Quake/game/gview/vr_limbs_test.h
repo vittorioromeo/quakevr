@@ -81,7 +81,9 @@ struct qgv_vr_limbs_test
 	game::Ent vr_limb_last; // 14852
 	int _14853[4];
 	float vr_limb_endspurts; // 14857
-	int _14858[332];
+	int _14858[26];
+	int vr_limb_corpse_dmg[24]; // 14884
+	int _14908[282];
 	float vr_limb_test_sgibs; // 15190
 };
 

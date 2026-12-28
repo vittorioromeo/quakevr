@@ -29,7 +29,9 @@ struct qgv_vr_hotblade_test
 	float cvarh_vr_hotblade_fade; // 2791
 	int _2792[5];
 	float cvarh_vr_hotblade_test; // 2797
-	int _2798[7607];
+	int _2798[6583];
+	glm::vec3 vr_fire_spot[256]; // 9381
+	float vr_fire_spot_large[256]; // 10149
 	float vr_fire_spots; // 10405
 };
 

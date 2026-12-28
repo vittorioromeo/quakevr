@@ -51,7 +51,12 @@ struct qgv_vr_arena_director
 	int _38320[6];
 	float ar_plan_n; // 38326
 	float ar_plan_left; // 38327
-	int _38328[366];
+	int _38328[121];
+	float ar_plan_boss[40]; // 38449
+	float ar_plan_armour[40]; // 38489
+	float ar_plan_amask[40]; // 38529
+	float ar_plan_gun2[40]; // 38569
+	int _38609[85];
 	float ar_drop_health; // 38694
 	float ar_drop_armour; // 38695
 	float ar_drop_armour_kind; // 38696

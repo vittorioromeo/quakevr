@@ -143,8 +143,8 @@ void putFlame (const glm::vec3& at)
 	if (bt.spots0 < 0)
 		bt.spots0 = static_cast<int> (G->vr_fire_spots);
 	const float n = static_cast<float> (bt.spots0);
-	qc::ArraySet_vr_fire_spot (n, at);
-	qc::ArraySet_vr_fire_spot_large (n, 0.0f);
+	game::ref (G->vr_fire_spot, n) = at;
+	game::ref (G->vr_fire_spot_large, n) = 0.0f;
 	G->vr_fire_spots = n + 1.0f;
 }
 

@@ -649,7 +649,7 @@ void VR_Burn_TestFrame ()
 			if (!(i < G->vr_fire_spots))
 				break;
 			// vector so = vr_fire_spot[i];
-			so = (qc::ArrayGet_vr_fire_spot ((i * 3.0f) / 3.0f), QV (OFS_RETURN));
+			so = qcpp_slotv (qg, game::at (G->vr_fire_spot, (i * 3.0f) / 3.0f));
 			// if(vlen(so - p.origin) < bd)
 			t4 = qbi::vlen (so - E (p)->origin) < bd;
 			if (QI (t4))
@@ -671,9 +671,9 @@ void VR_Burn_TestFrame ()
 			return;
 		}
 		// vector fo = vr_fire_spot[bi];
-		fo = (qc::ArrayGet_vr_fire_spot ((bi * 3.0f) / 3.0f), QV (OFS_RETURN));
+		fo = qcpp_slotv (qg, game::at (G->vr_fire_spot, (bi * 3.0f) / 3.0f));
 		// float fk = vr_fire_spot_large[bi];
-		fk = (qc::ArrayGet_vr_fire_spot_large (bi), F (OFS_RETURN));
+		fk = (F (OFS_RETURN) = game::at (G->vr_fire_spot_large, bi));
 		// VR_Burn_FireVolume(fk);
 		qc::VR_Burn_FireVolume (fk);
 		// vector fm = fo + (vr_fv_lo + vr_fv_hi) * 0.5;
@@ -752,9 +752,9 @@ void VR_Burn_TestFrame ()
 			if (!(i13 < G->vr_fire_spots))
 				break;
 			// vector s13 = vr_fire_spot[i13];
-			s13 = (qc::ArrayGet_vr_fire_spot ((i13 * 3.0f) / 3.0f), QV (OFS_RETURN));
+			s13 = qcpp_slotv (qg, game::at (G->vr_fire_spot, (i13 * 3.0f) / 3.0f));
 			// float sk13 = vr_fire_spot_large[i13];
-			sk13 = (qc::ArrayGet_vr_fire_spot_large (i13), F (OFS_RETURN));
+			sk13 = (F (OFS_RETURN) = game::at (G->vr_fire_spot_large, i13));
 			// if(sk13 != 3 && vlen(s13 - p.origin) < fd13)
 			t4 = sk13 != 3.0f;
 			if (QI (t4))

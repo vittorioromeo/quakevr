@@ -206,13 +206,6 @@ void DW_CoexistCheck (int, float, float, float, int);
 void DW_CoexistRound (int, float);
 void DW_CoexistTest_Think ();
 void DW_CoexistTest (int);
-void ArrayGet_wids_25210 (float);
-void ArrayGet_DW_HELL (float);
-void ArrayGet_dw_gt_g (float);
-void ArrayGet_dw_gt_t (float);
-void ArraySet_dw_gt_g (float, int);
-void ArraySet_dw_gt_t (float, int);
-void ArraySet_dw_pt_moved (float, float);
 } // namespace qc
 namespace qct
 {
@@ -415,11 +408,4 @@ void DW_CoexistCheck ();
 void DW_CoexistRound ();
 void DW_CoexistTest_Think ();
 void DW_CoexistTest ();
-void ArrayGet_wids_25210 ();
-void ArrayGet_DW_HELL ();
-void ArrayGet_dw_gt_g ();
-void ArrayGet_dw_gt_t ();
-void ArraySet_dw_gt_g ();
-void ArraySet_dw_gt_t ();
-void ArraySet_dw_pt_moved ();
 } // namespace qct

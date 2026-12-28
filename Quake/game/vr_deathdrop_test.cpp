@@ -41,8 +41,6 @@ constexpr int VR_DeathDropTest_Frame = 9646;
 namespace qstr
 {
 constexpr game::StrImm a_client_slot_free_for_a {64256}; // "a client slot free for a bot (maxplayers 2 or more)"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm deathdrops {64276}; // "deathdrops"
 constexpr game::StrImm deathdrops_s_slot_g_prop_g {64274}; // "deathdrops: %s slot %g: prop %g weapon %g flags %g\n"
 constexpr game::StrImm deathmatch_or_coop_a_death_drops {64277}; // "deathmatch or coop (a death drops the weapons)"
@@ -69,129 +67,6 @@ namespace bi = game::bi;
 
 namespace qc
 {
-
-// vr_deathdrop_test.qc:11
-void ArraySet_vr_ddt_uid (float indexs___, float value___)
-{
-	QCPP_ENTERF (24956);
-	// float vr_ddt_uid[8]; // the eight weapons' record ids, by slot (0, 1: the hands; 2..7: the holsters)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 8.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_ddt_uid[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_ddt_uid[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_ddt_uid[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_ddt_uid[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->vr_ddt_uid[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->vr_ddt_uid[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->vr_ddt_uid[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_ddt_uid[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_deathdrop_test.qc:11
-void ArrayGet_vr_ddt_uid (float __indexg)
-{
-	QCPP_ENTERF (24957);
-	// float vr_ddt_uid[8]; // the eight weapons' record ids, by slot (0, 1: the hands; 2..7: the holsters)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_ddt_uid);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_ddt_uid + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_ddt_uid + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_ddt_uid + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::vr_ddt_uid + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::vr_ddt_uid + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::vr_ddt_uid + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_ddt_uid + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (g::vr_ddt_uid + 7);
-	return;
-}
 
 
 // vr_deathdrop_test.qc:15
@@ -317,7 +192,7 @@ void VR_DDT_Arm (Ent p)
 		// VRSetEntHolsterWeaponInst(p, hs, r);
 		qc::VRSetEntHolsterWeaponInst (p, hs, Ent (r));
 		// vr_ddt_uid[s] = r.wi_uid;
-		qc::ArraySet_vr_ddt_uid (s, E (r)->wi_uid);
+		game::ref (G->vr_ddt_uid, s) = E (r)->wi_uid;
 		// s = s + 1;
 		s = s + 1.0f;
 	}
@@ -370,7 +245,7 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 			if (t0)
 			{
 				t1 = QI (E (E (w)->weaponinst)->wi_uid);
-				t1 = QI (QF (t1) == (qc::ArrayGet_vr_ddt_uid (s), F (OFS_RETURN)));
+				t1 = QI (QF (t1) == game::at (G->vr_ddt_uid, s));
 			}
 			if (QF (t0) && QF (t1))
 			{
@@ -417,7 +292,7 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 			}
 			t0 = QI (QF (t0) && QF (t1));
 			// sprintf("%s: the shotgun from %s dropped with its magazine (3 rounds, record #%g)", who, from, vr_ddt_uid[s]));
-			qc::ArrayGet_vr_ddt_uid (s);
+			F (OFS_RETURN) = game::at (G->vr_ddt_uid, s);
 			bi::sprintf (qstr::s_the_shotgun_from_s_dropped, who, from, F (OFS_RETURN));
 			qc::VR_Test_Check (QF (t0), game::Str (QI (F (OFS_RETURN))));
 			// s = s + 1;
@@ -459,7 +334,7 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 		}
 		t0 = QI (QF (t0) && QF (t1));
 		// sprintf("%s: %s from %s dropped as itself, its own record (#%g)", who, what, from, vr_ddt_uid[s]));
-		qc::ArrayGet_vr_ddt_uid (s);
+		F (OFS_RETURN) = game::at (G->vr_ddt_uid, s);
 		bi::sprintf (qstr::s_s_from_s_dropped_as, who, what, from, F (OFS_RETURN));
 		qc::VR_Test_Check (QF (t0), game::Str (QI (F (OFS_RETURN))));
 		// if(hit == world || VR_ADMelee_Kind(hit.weaponflags) != want)
@@ -599,17 +474,6 @@ void VR_DeathDropTest_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_ddt_uid ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_ddt_uid (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_ddt_uid ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_ddt_uid (F (OFS_PARM0));
-}
 void VR_DDT_Holster ()
 {
 	float* const qg = qcvm->globals;

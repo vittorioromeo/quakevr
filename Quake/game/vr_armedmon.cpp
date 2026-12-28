@@ -47,7 +47,6 @@ constexpr int VR_AM_Pain = 19866;
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
 {
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm crossbow_knight {71265}; // "Crossbow Knight"
 constexpr game::StrImm death_guard {71223}; // "Death Guard"
 constexpr game::StrImm death_knight {66881}; // "Death Knight"
@@ -93,62 +92,6 @@ namespace bi = game::bi;
 
 namespace qc
 {
-
-// vr_armedmon.qc:47
-void ArrayGet_vr_am_rund (float __indexg)
-{
-	QCPP_ENTERF (25007);
-	// float vr_am_rund[8];        // ... each frame's step (its own run's)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_am_rund);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_am_rund + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_am_rund + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_am_rund + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::vr_am_rund + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::vr_am_rund + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::vr_am_rund + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_am_rund + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (g::vr_am_rund + 7);
-	return;
-}
 
 
 // vr_armedmon.qc:93
@@ -1030,7 +973,7 @@ float VR_AM_RunStep (Ent self, float i)
 	const FnFrame frame (fnum::VR_AM_RunStep);
 	// float(float i) VR_AM_RunStep = { VR_AM_Row(self.vr_ag_kind); return vr_am_rund[i]; };
 	qc::VR_AM_Row (self->vr_ag_kind);
-	return (qc::ArrayGet_vr_am_rund (i), F (OFS_RETURN));
+	return game::at (G->vr_am_rund, i);
 }
 
 // vr_armedmon.qc:498
@@ -1147,11 +1090,6 @@ game::Str VR_AM_HeadOf (Ent e, game::Str dflt)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_vr_am_rund ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_am_rund (F (OFS_PARM0));
-}
 void VR_AM_AfterLoad ()
 {
 	float* const qg = qcvm->globals;

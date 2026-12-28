@@ -1603,8 +1603,8 @@ void ad_trigger_lightstyle_use ()
 	if (t1 && t0)
 	{
 		// self.ad_customstyle_string = ad_light_style_str[self.ad_customstyle_remap];
-		qc::ArrayGet_ad_light_style_str (self->ad_customstyle_remap);
-		self.set (&qfields::ad_customstyle_string, game::Str (I (OFS_RETURN)));
+		self.set (&qfields::ad_customstyle_string,
+		          game::Str (game::at (G->ad_light_style_str, self->ad_customstyle_remap)));
 		// dprint("\b[TRIG_LS]\b remap ("); dprint(ftos(self.ad_customstyle_remap));
 		bi::dprint (qstr::remap);
 		bi::dprint (bi::ftos (self->ad_customstyle_remap));
@@ -1619,7 +1619,7 @@ void ad_trigger_lightstyle_use ()
 	{
 		// ad_light_style_str[self.style] = self.ad_customstyle_string;
 		t0 = self->ad_customstyle_string.bits ();
-		qc::ArraySet_ad_light_style_str (self->style, QI (t0));
+		game::ref (G->ad_light_style_str, self->style) = QI (t0);
 		// if (self.ad_customstyle_update == 0 || (self.ad_customstyle_update == 2 && self.enemy.ad_estate == ad_ESTATE_ON))
 		t1 = self->ad_customstyle_update == 0.0f;
 		if (!QI (t1))

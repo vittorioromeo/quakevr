@@ -88,14 +88,6 @@ float VR_ARS_Fire ();
 void VR_ARS_End ();
 glm::vec3 VR_ARS_PartsVel (game::Ent);
 void VR_ARS_Frame (float);
-void ArraySet_vr_ar_cut_at (float, glm::vec3);
-void ArraySet_vr_ar_cut_ang (float, glm::vec3);
-void ArrayGet_vr_ar_cut_at (float);
-void ArrayGet_vr_ar_cut_ang (float);
-void ArraySet_vr_ar_pel (float, float);
-void ArrayGet_vr_ar_pel (float);
-void ArraySet_vr_ar_share (float, float);
-void ArrayGet_vr_ar_share (float);
 } // namespace qc
 namespace qct
 {
@@ -180,12 +172,4 @@ void VR_ARS_Fire ();
 void VR_ARS_End ();
 void VR_ARS_PartsVel ();
 void VR_ARS_Frame ();
-void ArraySet_vr_ar_cut_at ();
-void ArraySet_vr_ar_cut_ang ();
-void ArrayGet_vr_ar_cut_at ();
-void ArrayGet_vr_ar_cut_ang ();
-void ArraySet_vr_ar_pel ();
-void ArrayGet_vr_ar_pel ();
-void ArraySet_vr_ar_share ();
-void ArrayGet_vr_ar_share ();
 } // namespace qct

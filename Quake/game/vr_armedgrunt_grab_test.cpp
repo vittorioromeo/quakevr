@@ -83,8 +83,6 @@ namespace qstr
 {
 constexpr game::StrImm and_more {73454}; // " and more"
 constexpr game::StrImm at_once {73442}; // "at once"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm bullet {73420}; // "bullet"
 constexpr game::StrImm bullet_time {73431}; // "bullet time"
 constexpr game::StrImm colon {72407}; // ":"
@@ -164,210 +162,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_armedgrunt_grab_test.qc:34
-void ArrayGet_vr_aggt_strike_ok (float __indexg)
-{
-	QCPP_ENTERF (25092);
-	// float vr_aggt_strike_ok[2], vr_aggt_strike_n[2]; // striking: reported
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::vr_aggt_strike_ok);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::vr_aggt_strike_ok + 1);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG (g::vr_aggt_strike_ok + 1);
-	return;
-}
-
-// vr_armedgrunt_grab_test.qc:34
-void ArraySet_vr_aggt_strike_ok (float indexs___, float value___)
-{
-	QCPP_ENTERF (25093);
-	// float vr_aggt_strike_ok[2], vr_aggt_strike_n[2]; // striking: reported
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 2.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->vr_aggt_strike_ok[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->vr_aggt_strike_ok[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_armedgrunt_grab_test.qc:34
-void ArrayGet_vr_aggt_strike_n (float __indexg)
-{
-	QCPP_ENTERF (25094);
-	// float vr_aggt_strike_ok[2], vr_aggt_strike_n[2]; // striking: reported
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::vr_aggt_strike_n);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::vr_aggt_strike_n + 1);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG (g::vr_aggt_strike_n + 1);
-	return;
-}
-
-// vr_armedgrunt_grab_test.qc:34
-void ArraySet_vr_aggt_strike_n (float indexs___, float value___)
-{
-	QCPP_ENTERF (25095);
-	// float vr_aggt_strike_ok[2], vr_aggt_strike_n[2]; // striking: reported
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 2.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->vr_aggt_strike_n[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->vr_aggt_strike_n[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_armedgrunt_grab_test.qc:33
-void ArrayGet_vr_aggt_all_ok (float __indexg)
-{
-	QCPP_ENTERF (25096);
-	// float vr_aggt_all_ok[2], vr_aggt_all_n[2];       // idle, ready, running: the verdict's
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::vr_aggt_all_ok);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::vr_aggt_all_ok + 1);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG (g::vr_aggt_all_ok + 1);
-	return;
-}
-
-// vr_armedgrunt_grab_test.qc:33
-void ArraySet_vr_aggt_all_ok (float indexs___, float value___)
-{
-	QCPP_ENTERF (25097);
-	// float vr_aggt_all_ok[2], vr_aggt_all_n[2];       // idle, ready, running: the verdict's
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 2.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->vr_aggt_all_ok[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->vr_aggt_all_ok[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_armedgrunt_grab_test.qc:33
-void ArrayGet_vr_aggt_all_n (float __indexg)
-{
-	QCPP_ENTERF (25098);
-	// float vr_aggt_all_ok[2], vr_aggt_all_n[2];       // idle, ready, running: the verdict's
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 1.0f)
-		{
-			QCPP_RETURNG (g::vr_aggt_all_n);
-			return;
-		}
-		if (__indexg < 2.0f)
-		{
-			QCPP_RETURNG (g::vr_aggt_all_n + 1);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 2.0f));
-	QCPP_RETURNG (g::vr_aggt_all_n + 1);
-	return;
-}
-
-// vr_armedgrunt_grab_test.qc:33
-void ArraySet_vr_aggt_all_n (float indexs___, float value___)
-{
-	QCPP_ENTERF (25099);
-	// float vr_aggt_all_ok[2], vr_aggt_all_n[2];       // idle, ready, running: the verdict's
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 2.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->vr_aggt_all_n[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->vr_aggt_all_n[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
 
 
 // vr_armedgrunt_grab_test.qc:46
@@ -598,21 +392,21 @@ void VR_AGGT_GroupEnd ()
 	if (G->vr_aggt_state == 3.0f)
 	{
 		// vr_aggt_strike_ok[vr_aggt_bt] = vr_aggt_strike_ok[vr_aggt_bt] + vr_aggt_tug + vr_aggt_yank;
-		qc::ArrayGet_vr_aggt_strike_ok (G->vr_aggt_bt);
-		qc::ArraySet_vr_aggt_strike_ok (G->vr_aggt_bt, (F (OFS_RETURN) + G->vr_aggt_tug) + G->vr_aggt_yank);
+		F (OFS_RETURN) = game::at (G->vr_aggt_strike_ok, G->vr_aggt_bt);
+		game::ref (G->vr_aggt_strike_ok, G->vr_aggt_bt) = (F (OFS_RETURN) + G->vr_aggt_tug) + G->vr_aggt_yank;
 		// vr_aggt_strike_n[vr_aggt_bt] = vr_aggt_strike_n[vr_aggt_bt] + n;
-		t0 = (qc::ArrayGet_vr_aggt_strike_n (G->vr_aggt_bt), F (OFS_RETURN)) + n;
-		qc::ArraySet_vr_aggt_strike_n (G->vr_aggt_bt, t0);
+		t0 = game::at (G->vr_aggt_strike_n, G->vr_aggt_bt) + n;
+		game::ref (G->vr_aggt_strike_n, G->vr_aggt_bt) = t0;
 		// else
 		// vr_aggt_all_ok[vr_aggt_bt] = vr_aggt_all_ok[vr_aggt_bt] + vr_aggt_tug + vr_aggt_yank;
 	}
 	else
 	{
-		qc::ArrayGet_vr_aggt_all_ok (G->vr_aggt_bt);
-		qc::ArraySet_vr_aggt_all_ok (G->vr_aggt_bt, (F (OFS_RETURN) + G->vr_aggt_tug) + G->vr_aggt_yank);
+		F (OFS_RETURN) = game::at (G->vr_aggt_all_ok, G->vr_aggt_bt);
+		game::ref (G->vr_aggt_all_ok, G->vr_aggt_bt) = (F (OFS_RETURN) + G->vr_aggt_tug) + G->vr_aggt_yank;
 		// vr_aggt_all_n[vr_aggt_bt] = vr_aggt_all_n[vr_aggt_bt] + n;
-		t0 = (qc::ArrayGet_vr_aggt_all_n (G->vr_aggt_bt), F (OFS_RETURN)) + n;
-		qc::ArraySet_vr_aggt_all_n (G->vr_aggt_bt, t0);
+		t0 = game::at (G->vr_aggt_all_n, G->vr_aggt_bt) + n;
+		game::ref (G->vr_aggt_all_n, G->vr_aggt_bt) = t0;
 		// vr_aggt_tug = 0;
 	}
 	G->vr_aggt_tug = 0.0f;
@@ -1054,7 +848,7 @@ void VR_AGGT_Run ()
 			if (!(i < 2.0f))
 				break;
 			// if(vr_aggt_strike_n[i] > 0)
-			t0 = (qc::ArrayGet_vr_aggt_strike_n (i), F (OFS_RETURN)) > 0.0f;
+			t0 = game::at (G->vr_aggt_strike_n, i) > 0.0f;
 			if (QI (t0))
 			{
 				// VR_AGT_Print(sprintf("grabtable %s, striking: %g/%g taken (reported, no floor)", i ? "bullet time" : "normal time",
@@ -1067,14 +861,13 @@ void VR_AGGT_Run ()
 					ternary_77509 = qstr::normal_time.id ();
 					// vr_aggt_strike_ok[i], vr_aggt_strike_n[i]));
 				}
-				qc::ArrayGet_vr_aggt_strike_ok (i);
-				t0 = F (OFS_RETURN);
-				qc::ArrayGet_vr_aggt_strike_n (i);
+				t0 = game::at (G->vr_aggt_strike_ok, i);
+				F (OFS_RETURN) = game::at (G->vr_aggt_strike_n, i);
 				qc::VR_AGT_Print (Str (
 				    QI (bi::sprintf (qstr::grabtable_s_striking_g_g_taken, ternary_77509, t0, F (OFS_RETURN)).bits ())));
 			}
 			// if(vr_aggt_all_n[i] > 0)
-			t0 = (qc::ArrayGet_vr_aggt_all_n (i), F (OFS_RETURN)) > 0.0f;
+			t0 = game::at (G->vr_aggt_all_n, i) > 0.0f;
 			if (QI (t0))
 			{
 				// VR_AGT_Check(sprintf("grabtable %s, idle, ready and running: %g/%g taken (90%% or more):", i ? "bullet time" : "normal time",
@@ -1087,14 +880,12 @@ void VR_AGGT_Run ()
 					ternary_77510 = qstr::normal_time.id ();
 					// vr_aggt_all_ok[i], vr_aggt_all_n[i]), vr_aggt_all_ok[i] >= 0.9 * vr_aggt_all_n[i]);
 				}
-				qc::ArrayGet_vr_aggt_all_ok (i);
-				t0 = F (OFS_RETURN);
-				qc::ArrayGet_vr_aggt_all_n (i);
+				t0 = game::at (G->vr_aggt_all_ok, i);
+				F (OFS_RETURN) = game::at (G->vr_aggt_all_n, i);
 				bi::sprintf (qstr::grabtable_s_idle_ready_and_running, ternary_77510, t0, F (OFS_RETURN));
 				t0 = F (OFS_RETURN);
-				qc::ArrayGet_vr_aggt_all_ok (i);
-				t1 = F (OFS_RETURN);
-				t2 = 0.899999976f * (qc::ArrayGet_vr_aggt_all_n (i), F (OFS_RETURN));
+				t1 = game::at (G->vr_aggt_all_ok, i);
+				t2 = 0.899999976f * game::at (G->vr_aggt_all_n, i);
 				qc::VR_AGT_Check (Str (QI (t0)), float (t1 >= t2));
 			}
 			// }
@@ -2468,50 +2259,6 @@ void VR_AGGT_Frame (float t)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_vr_aggt_strike_ok ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_aggt_strike_ok (F (OFS_PARM0));
-}
-void ArraySet_vr_aggt_strike_ok ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_aggt_strike_ok (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_aggt_strike_n ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_aggt_strike_n (F (OFS_PARM0));
-}
-void ArraySet_vr_aggt_strike_n ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_aggt_strike_n (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_aggt_all_ok ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_aggt_all_ok (F (OFS_PARM0));
-}
-void ArraySet_vr_aggt_all_ok ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_aggt_all_ok (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_aggt_all_n ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_aggt_all_n (F (OFS_PARM0));
-}
-void ArraySet_vr_aggt_all_n ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_aggt_all_n (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void VR_AGGT_Wid ()
 {
 	float* const qg = qcvm->globals;

@@ -103,7 +103,9 @@ struct qgv_vr_burning
 	float VR_BURN_ON_YOU_; // 5547
 	int _5548[932];
 	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[3924];
+	int _6481[2900];
+	glm::vec3 vr_fire_spot[256]; // 9381
+	float vr_fire_spot_large[256]; // 10149
 	float vr_fire_spots; // 10405
 	int _10406[1981];
 	game::Fn spike_touch; // 12387

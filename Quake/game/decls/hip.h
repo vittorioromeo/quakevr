@@ -639,7 +639,6 @@ void trigger_waterfall_touch (game::Ent);
 void trigger_waterfall (game::Ent);
 void bobbingwater_think (game::Ent);
 void func_bobbingwater (game::Ent);
-void ArrayGet_victimWeapons (float);
 void HipClock_Test (); // (hip_clock_test.cpp: vr_systems_test 18; C++ only, no table line)
 } // namespace qc
 namespace qct
@@ -1276,5 +1275,4 @@ void trigger_waterfall_touch ();
 void trigger_waterfall ();
 void bobbingwater_think ();
 void func_bobbingwater ();
-void ArrayGet_victimWeapons ();
 } // namespace qct

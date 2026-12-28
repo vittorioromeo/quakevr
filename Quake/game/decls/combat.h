@@ -113,22 +113,6 @@ void VR_TestOnly (game::Ent);
 float VR_TestSkips (game::Ent);
 void VR_TestKill_Frame ();
 void VR_TestHurt_Frame ();
-void ArraySet_hit_s_kind (float, float);
-void ArraySet_hit_s_hand (float, float);
-void ArraySet_hit_s_weapon (float, int);
-void ArraySet_hit_s_proj (float, float);
-void ArraySet_hit_s_pos (float, glm::vec3);
-void ArraySet_hit_s_dir (float, glm::vec3);
-void ArraySet_hit_s_nobleed (float, float);
-void ArraySet_hit_s_core (float, float);
-void ArrayGet_hit_s_kind (float);
-void ArrayGet_hit_s_hand (float);
-void ArrayGet_hit_s_weapon (float);
-void ArrayGet_hit_s_proj (float);
-void ArrayGet_hit_s_pos (float);
-void ArrayGet_hit_s_dir (float);
-void ArrayGet_hit_s_nobleed (float);
-void ArrayGet_hit_s_core (float);
 } // namespace qc
 namespace qct
 {
@@ -223,20 +207,4 @@ void VR_TestOnly ();
 void VR_TestSkips ();
 void VR_TestKill_Frame ();
 void VR_TestHurt_Frame ();
-void ArraySet_hit_s_kind ();
-void ArraySet_hit_s_hand ();
-void ArraySet_hit_s_weapon ();
-void ArraySet_hit_s_proj ();
-void ArraySet_hit_s_pos ();
-void ArraySet_hit_s_dir ();
-void ArraySet_hit_s_nobleed ();
-void ArraySet_hit_s_core ();
-void ArrayGet_hit_s_kind ();
-void ArrayGet_hit_s_hand ();
-void ArrayGet_hit_s_weapon ();
-void ArrayGet_hit_s_proj ();
-void ArrayGet_hit_s_pos ();
-void ArrayGet_hit_s_dir ();
-void ArrayGet_hit_s_nobleed ();
-void ArrayGet_hit_s_core ();
 } // namespace qct

@@ -97,8 +97,6 @@ constexpr game::StrImm arena_s_taken_nl {72372}; // "ARENA - %s taken\n"
 constexpr game::StrImm arena_s_taken_nl_nl_s {72371}; // "ARENA - %s taken\n\n%s\n"
 constexpr game::StrImm bf_nl {53897}; // "bf\n"
 constexpr game::StrImm boss_wave_g_cleared {72369}; // "BOSS WAVE %g CLEARED"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm empty {53425}; // ""
 constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm the_arena_s_quad_strike {72376}; // "the arena's Quad Strike"
@@ -110,467 +108,6 @@ namespace bi = game::bi;
 
 namespace qc
 {
-
-// vr_arena_perks.qc:80
-void ArrayGet_VR_ARK_PERKS (float __indexg)
-{
-	QCPP_ENTERF (25048);
-	// {
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 29.0f)
-		{
-			if (__indexg < 15.0f)
-			{
-				if (__indexg < 8.0f)
-				{
-					if (__indexg < 4.0f)
-					{
-						if (__indexg < 1.0f)
-						{
-							QCPP_RETURNG (g::VR_ARK_PERKS_);
-							return;
-						}
-						if (__indexg < 2.0f)
-						{
-							QCPP_RETURNG (g::VR_ARK_PERKS_ + 1);
-							return;
-						}
-						if (__indexg < 3.0f)
-						{
-							QCPP_RETURNG (g::VR_ARK_PERKS_ + 2);
-							return;
-						}
-					}
-					if (__indexg < 4.0f)
-					{
-						QCPP_RETURNG (g::VR_ARK_PERKS_ + 3);
-						return;
-					}
-					if (__indexg < 5.0f)
-					{
-						QCPP_RETURNG (g::VR_ARK_PERKS_ + 4);
-						return;
-					}
-					if (__indexg < 6.0f)
-					{
-						QCPP_RETURNG (g::VR_ARK_PERKS_ + 5);
-						return;
-					}
-					if (__indexg < 7.0f)
-					{
-						QCPP_RETURNG (g::VR_ARK_PERKS_ + 6);
-						return;
-					}
-				}
-				if (__indexg < 11.0f)
-				{
-					if (__indexg < 8.0f)
-					{
-						QCPP_RETURNG (g::VR_ARK_PERKS_ + 7);
-						return;
-					}
-					if (__indexg < 9.0f)
-					{
-						QCPP_RETURNG (g::VR_ARK_PERKS_ + 8);
-						return;
-					}
-					if (__indexg < 10.0f)
-					{
-						QCPP_RETURNG (g::VR_ARK_PERKS_ + 9);
-						return;
-					}
-				}
-				if (__indexg < 11.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 10);
-					return;
-				}
-				if (__indexg < 12.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 11);
-					return;
-				}
-				if (__indexg < 13.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 12);
-					return;
-				}
-				if (__indexg < 14.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 13);
-					return;
-				}
-			}
-			if (__indexg < 22.0f)
-			{
-				if (__indexg < 18.0f)
-				{
-					if (__indexg < 15.0f)
-					{
-						QCPP_RETURNG (g::VR_ARK_PERKS_ + 14);
-						return;
-					}
-					if (__indexg < 16.0f)
-					{
-						QCPP_RETURNG (g::VR_ARK_PERKS_ + 15);
-						return;
-					}
-					if (__indexg < 17.0f)
-					{
-						QCPP_RETURNG (g::VR_ARK_PERKS_ + 16);
-						return;
-					}
-				}
-				if (__indexg < 18.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 17);
-					return;
-				}
-				if (__indexg < 19.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 18);
-					return;
-				}
-				if (__indexg < 20.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 19);
-					return;
-				}
-				if (__indexg < 21.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 20);
-					return;
-				}
-			}
-			if (__indexg < 25.0f)
-			{
-				if (__indexg < 22.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 21);
-					return;
-				}
-				if (__indexg < 23.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 22);
-					return;
-				}
-				if (__indexg < 24.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 23);
-					return;
-				}
-			}
-			if (__indexg < 25.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 24);
-				return;
-			}
-			if (__indexg < 26.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 25);
-				return;
-			}
-			if (__indexg < 27.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 26);
-				return;
-			}
-			if (__indexg < 28.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 27);
-				return;
-			}
-		}
-		if (__indexg < 43.0f)
-		{
-			if (__indexg < 36.0f)
-			{
-				if (__indexg < 32.0f)
-				{
-					if (__indexg < 29.0f)
-					{
-						QCPP_RETURNG (g::VR_ARK_PERKS_ + 28);
-						return;
-					}
-					if (__indexg < 30.0f)
-					{
-						QCPP_RETURNG (g::VR_ARK_PERKS_ + 29);
-						return;
-					}
-					if (__indexg < 31.0f)
-					{
-						QCPP_RETURNG (g::VR_ARK_PERKS_ + 30);
-						return;
-					}
-				}
-				if (__indexg < 32.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 31);
-					return;
-				}
-				if (__indexg < 33.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 32);
-					return;
-				}
-				if (__indexg < 34.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 33);
-					return;
-				}
-				if (__indexg < 35.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 34);
-					return;
-				}
-			}
-			if (__indexg < 39.0f)
-			{
-				if (__indexg < 36.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 35);
-					return;
-				}
-				if (__indexg < 37.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 36);
-					return;
-				}
-				if (__indexg < 38.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 37);
-					return;
-				}
-			}
-			if (__indexg < 39.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 38);
-				return;
-			}
-			if (__indexg < 40.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 39);
-				return;
-			}
-			if (__indexg < 41.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 40);
-				return;
-			}
-			if (__indexg < 42.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 41);
-				return;
-			}
-		}
-		if (__indexg < 50.0f)
-		{
-			if (__indexg < 46.0f)
-			{
-				if (__indexg < 43.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 42);
-					return;
-				}
-				if (__indexg < 44.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 43);
-					return;
-				}
-				if (__indexg < 45.0f)
-				{
-					QCPP_RETURNG (g::VR_ARK_PERKS_ + 44);
-					return;
-				}
-			}
-			if (__indexg < 46.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 45);
-				return;
-			}
-			if (__indexg < 47.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 46);
-				return;
-			}
-			if (__indexg < 48.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 47);
-				return;
-			}
-			if (__indexg < 49.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 48);
-				return;
-			}
-		}
-		if (__indexg < 53.0f)
-		{
-			if (__indexg < 50.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 49);
-				return;
-			}
-			if (__indexg < 51.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 50);
-				return;
-			}
-			if (__indexg < 52.0f)
-			{
-				QCPP_RETURNG (g::VR_ARK_PERKS_ + 51);
-				return;
-			}
-		}
-		if (__indexg < 53.0f)
-		{
-			QCPP_RETURNG (g::VR_ARK_PERKS_ + 52);
-			return;
-		}
-		if (__indexg < 54.0f)
-		{
-			QCPP_RETURNG (g::VR_ARK_PERKS_ + 53);
-			return;
-		}
-		if (__indexg < 55.0f)
-		{
-			QCPP_RETURNG (g::VR_ARK_PERKS_ + 54);
-			return;
-		}
-		if (__indexg < 56.0f)
-		{
-			QCPP_RETURNG (g::VR_ARK_PERKS_ + 55);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 56.0f));
-	QCPP_RETURNG (g::VR_ARK_PERKS_ + 55);
-	return;
-}
-
-// vr_arena_perks.qc:203
-void ArraySet_ark_offer_bit (float indexs___, float value___)
-{
-	QCPP_ENTERF (25049);
-	// float ark_offer_bit[8]; // the perks the last offer showed, ark_offer_n of them
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 8.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->ark_offer_bit[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->ark_offer_bit[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->ark_offer_bit[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->ark_offer_bit[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->ark_offer_bit[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->ark_offer_bit[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->ark_offer_bit[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->ark_offer_bit[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_arena_perks.qc:203
-void ArrayGet_ark_offer_bit (float __indexg)
-{
-	QCPP_ENTERF (25050);
-	// float ark_offer_bit[8]; // the perks the last offer showed, ark_offer_n of them
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::ark_offer_bit);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::ark_offer_bit + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::ark_offer_bit + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::ark_offer_bit + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::ark_offer_bit + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::ark_offer_bit + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::ark_offer_bit + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::ark_offer_bit + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (g::ark_offer_bit + 7);
-	return;
-}
 
 
 // vr_arena_perks.qc:93
@@ -589,7 +126,7 @@ float VR_ARK_PoolBit (float xIndex)
 		// if(xIndex == i) { return VR_ARK_PERKS[i].bit; }
 		if (xIndex == i)
 		{
-			return (qc::ArrayGet_VR_ARK_PERKS (i * 7.0f), F (OFS_RETURN));
+			return F (g::VR_ARK_PERKS_ + game::arrayIndex (i * 7.0f, 56));
 		}
 		// }
 		i = i + 1.0f;
@@ -613,7 +150,7 @@ float VR_ARK_IndexOf (float xBit)
 		if (!(i < G->FL_CLIENT_))
 			break;
 		// if(VR_ARK_PERKS[i].bit == xBit) { return i; }
-		t0 = (qc::ArrayGet_VR_ARK_PERKS (i * 7.0f), F (OFS_RETURN)) == xBit;
+		t0 = F (g::VR_ARK_PERKS_ + game::arrayIndex (i * 7.0f, 56)) == xBit;
 		if (t0)
 		{
 			return i;
@@ -637,7 +174,7 @@ game::Str VR_ARK_Name (float xBit)
 	// return i >= 0 ? VR_ARK_PERKS[i].name : "";
 	if (i >= 0.0f)
 	{
-		t0 = (qc::ArrayGet_VR_ARK_PERKS ((i * 7.0f) + 1.0f), F (OFS_RETURN));
+		t0 = F (g::VR_ARK_PERKS_ + game::arrayIndex ((i * 7.0f) + 1.0f, 56));
 		ternary = QI (t0);
 		return game::Str (ternary);
 	}
@@ -657,7 +194,7 @@ game::Str VR_ARK_What (float xBit)
 	// return i >= 0 ? VR_ARK_PERKS[i].what : "";
 	if (i >= 0.0f)
 	{
-		t0 = (qc::ArrayGet_VR_ARK_PERKS ((i * 7.0f) + 2.0f), F (OFS_RETURN));
+		t0 = F (g::VR_ARK_PERKS_ + game::arrayIndex ((i * 7.0f) + 2.0f, 56));
 		ternary = QI (t0);
 		return game::Str (ternary);
 	}
@@ -677,7 +214,7 @@ game::Str VR_ARK_Model (float xBit)
 	// return i >= 0 ? VR_ARK_PERKS[i].model : "";
 	if (i >= 0.0f)
 	{
-		t0 = (qc::ArrayGet_VR_ARK_PERKS ((i * 7.0f) + 3.0f), F (OFS_RETURN));
+		t0 = F (g::VR_ARK_PERKS_ + game::arrayIndex ((i * 7.0f) + 3.0f, 56));
 		ternary = QI (t0);
 		return game::Str (ternary);
 	}
@@ -698,9 +235,9 @@ glm::vec3 VR_ARK_Colour (float xBit)
 	if (i >= 0.0f)
 	{
 		t0 = (i * 7.0f) + 4.0f;
-		v0.x = (qc::ArrayGet_VR_ARK_PERKS (t0), F (OFS_RETURN));
-		v0.y = (qc::ArrayGet_VR_ARK_PERKS (t0 + 1.0f), F (OFS_RETURN));
-		v0.z = (qc::ArrayGet_VR_ARK_PERKS (t0 + 2.0f), F (OFS_RETURN));
+		v0.x = F (g::VR_ARK_PERKS_ + game::arrayIndex (t0, 56));
+		v0.y = F (g::VR_ARK_PERKS_ + game::arrayIndex (t0 + 1.0f, 56));
+		v0.z = F (g::VR_ARK_PERKS_ + game::arrayIndex (t0 + 2.0f, 56));
 		ternary = v0;
 		return ternary;
 	}
@@ -918,7 +455,7 @@ void VR_ARK_Choose (float xWave)
 		}
 		else
 		{
-			qc::ArraySet_ark_offer_bit (n, bit);
+			game::ref (G->ark_offer_bit, n) = bit;
 			// n = n + 1;
 			n = n + 1.0f;
 			// }
@@ -1141,7 +678,7 @@ float VR_ARK_CardBit (float i)
 		return 0.0f;
 	}
 	// return ark_offer_bit[i];
-	return (qc::ArrayGet_ark_offer_bit (i), F (OFS_RETURN));
+	return game::at (G->ark_offer_bit, i);
 }
 
 // vr_arena_perks.qc:338
@@ -1677,22 +1214,6 @@ float VR_ARK_PlateCost (Ent xBy)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_VR_ARK_PERKS ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_VR_ARK_PERKS (F (OFS_PARM0));
-}
-void ArraySet_ark_offer_bit ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_ark_offer_bit (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_ark_offer_bit ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_ark_offer_bit (F (OFS_PARM0));
-}
 void VR_ARK_PoolBit ()
 {
 	float* const qg = qcvm->globals;

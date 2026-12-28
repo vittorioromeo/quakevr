@@ -50,7 +50,6 @@ constexpr game::StrImm a_human_s_living_bots_s {72150}; // "a human (%s), living
 constexpr game::StrImm a_nail_pistol_and_nails_the {72140}; // "a nail pistol and nails: the nail pistol (%s)"
 constexpr game::StrImm a_revolver_it_took_its_clip {72141}; // "a revolver it took (its clip loaded), %s: %g slugs in %.2..."
 constexpr game::StrImm a_skill_0_bot_its_guard {72149}; // "a skill 0 bot (its guard up 0.3 s after it sees the blow)..."
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm dmtest {72053}; // "dmtest"
 constexpr game::StrImm dmtest_skill_1_s_blow_windup {72146}; // "dmtest: skill 1's blow, windup %s: lands %.3f s after its..."
 constexpr game::StrImm dmtest_table_skill_g_aim_error {72132}; // "dmtest: table: skill %g, aim error %s, reaction %s: first..."
@@ -84,144 +83,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_bots_test.qc:29
-void ArraySet_vr_bt_rate (float indexs___, float value___)
-{
-	QCPP_ENTERF (25016);
-	// float vr_bt_rate[6]; // test 13's hit rates by case
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 6.0f))
-		{
-			if (indexs___ < 4.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_bt_rate[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_bt_rate[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_bt_rate[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->vr_bt_rate[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->vr_bt_rate[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->vr_bt_rate[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_bots_test.qc:30
-void ArraySet_vr_bt_fs (float indexs___, float value___)
-{
-	QCPP_ENTERF (25017);
-	// float vr_bt_fs[6];   // ... first shots
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 6.0f))
-		{
-			if (indexs___ < 4.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_bt_fs[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_bt_fs[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_bt_fs[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 4.0f)
-			{
-				G->vr_bt_fs[3] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->vr_bt_fs[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->vr_bt_fs[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_bots_test.qc:31
-void ArraySet_vr_bt_land (float indexs___, float value___)
-{
-	QCPP_ENTERF (25018);
-	// float vr_bt_land[2]; // test 15's blows' delays (default windup, none)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 2.0f))
-		{
-			if (indexs___ < 1.0f)
-			{
-				G->vr_bt_land[0] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 2.0f)
-			{
-				G->vr_bt_land[1] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
 
 
 // vr_bots_test.qc:40
@@ -612,9 +473,9 @@ void VR_BT_Skill ()
 	}
 	rate = ternary_77514;
 	// vr_bt_rate[vr_bt_case] = rate;
-	qc::ArraySet_vr_bt_rate (G->vr_bt_case, rate);
+	game::ref (G->vr_bt_rate, G->vr_bt_case) = rate;
 	// vr_bt_fs[vr_bt_case] = vr_bt_first;
-	qc::ArraySet_vr_bt_fs (G->vr_bt_case, G->vr_bt_first);
+	game::ref (G->vr_bt_fs, G->vr_bt_case) = G->vr_bt_first;
 	// b.b_skill, ftos(cvar_hget(cvarh_vr_bot_aim_error)), ftos(cvar_hget(cvarh_vr_bot_reaction)), vr_bt_first, vr_bt_shots, vr_bt_hits,
 	t0 = bi::ftos (qbi::cvar_hget (G->cvarh_vr_bot_aim_error)).bits ();
 	bi::ftos (qbi::cvar_hget (G->cvarh_vr_bot_reaction));
@@ -1056,7 +917,7 @@ void VR_BT_Windup ()
 	if (G->vr_bt_case < 2.0f)
 	{
 		// vr_bt_land[vr_bt_case] = vr_bt_first;
-		qc::ArraySet_vr_bt_land (G->vr_bt_case, G->vr_bt_first);
+		game::ref (G->vr_bt_land, G->vr_bt_case) = G->vr_bt_first;
 		// ftos(cvar_hget(cvarh_vr_bot_swing_windup)), vr_bt_first, a.vr_botwindup));
 		bi::ftos (qbi::cvar_hget (G->cvarh_vr_bot_swing_windup));
 		qc::VR_Test_Print (Str (QI (
@@ -1297,24 +1158,6 @@ void VR_STT7_BotGoal (Ent b, float what, glm::vec3 at)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_bt_rate ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_bt_rate (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_bt_fs ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_bt_fs (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_bt_land ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_bt_land (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void VR_BT_End ()
 {
 	float* const qg = qcvm->globals;

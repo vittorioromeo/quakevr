@@ -72,7 +72,6 @@ constexpr game::StrImm a_main_hand_or_a_prop {53479}; // "a main hand or a prop"
 constexpr game::StrImm an_off_hand {53480}; // "an off hand"
 constexpr game::StrImm att1_ok {53472}; // "att1_ok"
 constexpr game::StrImm att2_ok {53471}; // "att2_ok"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm embed {53473}; // "embed"
 constexpr game::StrImm embed_fire {53474}; // "embed_fire"
 constexpr game::StrImm freed_edict {53477}; // "freed edict"
@@ -90,120 +89,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_weaponinst.qc:72
-void ArrayGet_insts (float __indexg)
-{
-	QCPP_ENTERF (24761);
-	constexpr int l_insts = 77509;
-	// entity insts[8];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (l_insts);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (l_insts + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (l_insts + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (l_insts + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (l_insts + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (l_insts + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (l_insts + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (l_insts + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (l_insts + 7);
-	return;
-}
-
-// vr_weaponinst.qc:71
-void ArrayGet_wids (float __indexg)
-{
-	QCPP_ENTERF (24762);
-	constexpr int l_wids = 77501;
-	// float wids[8];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (l_wids);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (l_wids + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (l_wids + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (l_wids + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (l_wids + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (l_wids + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (l_wids + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (l_wids + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (l_wids + 7);
-	return;
-}
 
 
 // weaponident (2026-11-30): a weapon's identity is its record's own and never derived. A weapon is its slot's weapon id
@@ -1284,16 +1169,6 @@ void WeaponInst_UnpackHot (Ent p)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_insts ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_insts (F (OFS_PARM0));
-}
-void ArrayGet_wids ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_wids (F (OFS_PARM0));
-}
 void WeaponInst_Owned ()
 {
 	float* const qg = qcvm->globals;

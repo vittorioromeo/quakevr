@@ -131,7 +131,12 @@ struct qgv_vr_limbs
 	game::Ent vr_limb_last; // 14852
 	int _14853[4];
 	float vr_limb_endspurts; // 14857
-	int _14858[87];
+	int _14858[2];
+	int vr_limb_bdmg[24]; // 14860
+	int vr_limb_corpse_dmg[24]; // 14884
+	int _14908[6];
+	int vr_limb_wn[24]; // 14914
+	int _14938[7];
 	game::Fn VR_Limb_EndFountainThink; // 14945
 };
 

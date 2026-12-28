@@ -48,8 +48,6 @@ namespace qstr
 {
 constexpr game::StrImm after_a_knockdown {73386}; // "after a knockdown"
 constexpr game::StrImm after_its_disarm {73384}; // "after its disarm"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm enforcer {55673}; // "enforcer"
 constexpr game::StrImm friendly_care_g_g_friendly_hits {73398}; // "friendly care %g: %g friendly hits (%g damage), %g shots,..."
 constexpr game::StrImm friendly_fire_g_hits_careless_g {73399}; // "friendly fire: %g hits careless, %g careful, %g damage to..."
@@ -80,129 +78,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_armedgrunt_bugs_test.qc:23
-void ArrayGet_vr_agbt_row (float __indexg)
-{
-	QCPP_ENTERF (25090);
-	// entity vr_agbt_row[8];  // test 63: four gunners, four friends
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::vr_agbt_row);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::vr_agbt_row + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_agbt_row + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_agbt_row + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::vr_agbt_row + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::vr_agbt_row + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::vr_agbt_row + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_agbt_row + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (g::vr_agbt_row + 7);
-	return;
-}
-
-// vr_armedgrunt_bugs_test.qc:23
-void ArraySet_vr_agbt_row (float indexs___, int value___)
-{
-	QCPP_ENTERF (25091);
-	// entity vr_agbt_row[8];  // test 63: four gunners, four friends
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 8.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->vr_agbt_row[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->vr_agbt_row[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_agbt_row[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_agbt_row[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->vr_agbt_row[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->vr_agbt_row[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->vr_agbt_row[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_agbt_row[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
 
 
 // vr_armedgrunt_bugs_test.qc:26
@@ -826,24 +701,24 @@ void VR_AGBT_RowRemove ()
 		if (!(k < 8.0f))
 			break;
 		// if(vr_agbt_row[k] && vr_agbt_row[k].vr_ag && vr_agbt_row[k].health > 0)
-		t0 = (qc::ArrayGet_vr_agbt_row (k), F (OFS_RETURN));
+		t0 = F (g::vr_agbt_row + game::arrayIndex (k, 8));
 		if (QI (t0))
 		{
-			t1 = E ((qc::ArrayGet_vr_agbt_row (k), I (OFS_RETURN)))->vr_ag;
+			t1 = E (game::at (G->vr_agbt_row, k))->vr_ag;
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = E ((qc::ArrayGet_vr_agbt_row (k), I (OFS_RETURN)))->health;
+			t1 = E (game::at (G->vr_agbt_row, k))->health;
 			t1 = t1 > 0.0f;
 		}
 		if (t0 && t1)
 		{
 			// VR_AGT_Remove(vr_agbt_row[k]);
-			qc::VR_AGT_Remove (Ent (QI ((qc::ArrayGet_vr_agbt_row (k), F (OFS_RETURN)))));
+			qc::VR_AGT_Remove (Ent (QI (F (g::vr_agbt_row + game::arrayIndex (k, 8)))));
 		}
 		// vr_agbt_row[k] = world;
-		qc::ArraySet_vr_agbt_row (k, G->world.ofs ());
+		game::ref (G->vr_agbt_row, k) = G->world.ofs ();
 		// }
 		k = k + 1.0f;
 	}
@@ -906,7 +781,7 @@ void VR_AGBT_Friendly ()
 			bi::setorigin (Ent (p), keep + (side * ((k - 1.5f) * 70.0f)));
 			// vr_agbt_row[k] = VR_AGT_Spawn(VR_AGBT_GunWid(k), 420);
 			I (OFS_RETURN) = qc::VR_AGT_Spawn (qc::VR_AGBT_GunWid (k), 420.0f).ofs ();
-			qc::ArraySet_vr_agbt_row (k, QI (F (OFS_RETURN)));
+			game::ref (G->vr_agbt_row, k) = QI (F (OFS_RETURN));
 			// Each shooter aims at the player at the centre, not straight ahead.
 			// Put the blocker on that ray at its own distance from the player.
 			bi::setorigin (Ent (p), keep + side * ((k - 1.5f) * 70.0f * (200.0f / 420.0f)));
@@ -915,10 +790,9 @@ void VR_AGBT_Friendly ()
 			I (OFS_RETURN) = qc::VR_AGT_Spawn (-1.0f, 200.0f).ofs ();
 			F (OFS_PARM0) = t0;
 			F (OFS_PARM1) = F (OFS_RETURN);
-			QCPP_CALL (729310, 2, qct::ArraySet_vr_agbt_row);
+			game::ref (G->vr_agbt_row, F (OFS_PARM0)) = I (OFS_PARM1);
 			// vr_agbt_row[k + 4].health = 1000; // (they stand there: never killed by a stray shot)
-			qc::ArrayGet_vr_agbt_row (k + 4.0f);
-			Ent (I (OFS_RETURN)).set (&qfields::health, 1000.0f);
+			Ent (game::at (G->vr_agbt_row, k + 4.0f)).set (&qfields::health, 1000.0f);
 			// }
 			k = k + 1.0f;
 		}
@@ -957,7 +831,7 @@ void VR_AGBT_Friendly ()
 			if (!(k < 4.0f))
 				break;
 			// VR_AGT_Hunt(vr_agbt_row[k]);
-			qc::VR_AGT_Hunt (Ent (QI ((qc::ArrayGet_vr_agbt_row (k), F (OFS_RETURN)))));
+			qc::VR_AGT_Hunt (Ent (QI (F (g::vr_agbt_row + game::arrayIndex (k, 8)))));
 			// }
 			k = k + 1.0f;
 		}
@@ -976,7 +850,7 @@ void VR_AGBT_Friendly ()
 		if (!(k < 8.0f))
 			break;
 		// entity f = vr_agbt_row[k];
-		f = (qc::ArrayGet_vr_agbt_row (k), I (OFS_RETURN));
+		f = game::at (G->vr_agbt_row, k);
 		// if(f.health > 0)
 		if (E (f)->health > 0.0f)
 		{
@@ -1136,17 +1010,6 @@ void VR_AGBT_Frame (float t)
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_vr_agbt_row ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_agbt_row (F (OFS_PARM0));
-}
-void ArraySet_vr_agbt_row ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_agbt_row (F (OFS_PARM0), I (OFS_PARM1));
-	QCPP_DONEG ();
-}
 void VR_AGBT_MeleeWid ()
 {
 	float* const qg = qcvm->globals;

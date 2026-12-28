@@ -387,6 +387,15 @@ Hot paths first inside each step: the armed grunts' think/pose code, the player,
 (pcperf's hip1m1 fight and ad_sepulcher show them). Steps 2-6 are mostly automatic: about 4-6 weeks of worker time
 for the tree; 7-10 another 4-6 weeks, by reach.
 
+gamearrays (2026-12-28): **the array functions are gone.** FTEQCC turned every `a[i]` with a variable index into a call of
+its own `ArrayGet*a` / `ArraySet*a`, a binary search over the elements that the translation kept as 453 functions of up
+to 800 lines. Each was proven to be exactly "element int (i), an error outside [0, n)" by evaluating its branches for
+every whole, fractional, outside and NaN index; the 1,100+ callers now index the array themselves:
+`game::at (G->ad_mapvar, i)` to read, `game::ref (G->ad_mapvar, i) = v` to store, and for a table of mixed types or a
+frame-mode function's local array the slot, `F (g::VR_WEAPONS_ + game::arrayIndex (i, 767))` (`* 3` for vectors).
+`arrayIndex` stops the game with QuakeC's own message, "bounds check failed". Where something reads OFS_RETURN later, the
+read still stores it there. The table rows stay, empty (a function's number is its row). 121,000 lines fewer.
+
 ### Tools to update as files are rewritten
 
 (Since gamefmt the game files are clang-formatted: the tools that still run (game_frames, game_gview, game_types,

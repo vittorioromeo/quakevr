@@ -128,7 +128,12 @@ struct qgv_vr_smallgibs_test
 	float vr_gore_sent; // 6442
 	int _6443[2176];
 	float vr_blood_sent; // 8619
-	int _8620[611];
+	int _8620[69];
+	float vr_sgib_st_n[10]; // 8689
+	float vr_sgib_st_h[10]; // 8699
+	float vr_sgib_st_v[10]; // 8709
+	int vr_sgib_ring[256]; // 8719
+	float vr_sgib_ringid[256]; // 8975
 	float vr_sgib_serial; // 9231
 	int _9232[3];
 	float vr_sgib_made; // 9235

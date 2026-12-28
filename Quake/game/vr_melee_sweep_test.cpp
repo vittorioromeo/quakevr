@@ -225,10 +225,10 @@ void VR_MSWT_Probe (Ent self, Ent b, float xThing, glm::vec3 xG0, glm::vec3 xA0,
 		G->vr_mline_near = xG0 - ((xA0 * xLen) * 0.200000003f);
 		// b.mh_pp[i] = VR_Melee_At(vr_mpt_f[i]);
 		t0 = QI (i * 3.0f);
-		v0.x = (qc::ArrayGet_mh_pp (QF (t0)), F (OFS_RETURN));
-		v0.y = (qc::ArrayGet_mh_pp (QF (t0) + 1.0f), F (OFS_RETURN));
-		v0.z = (qc::ArrayGet_mh_pp (QF (t0) + 2.0f), F (OFS_RETURN));
-		QSETV (OFS_RETURN, qc::VR_Melee_At ((qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN))));
+		v0.x = F (g::mh_pp + game::arrayIndex (QF (t0), 27));
+		v0.y = F (g::mh_pp + game::arrayIndex (QF (t0) + 1.0f, 27));
+		v0.z = F (g::mh_pp + game::arrayIndex (QF (t0) + 2.0f, 27));
+		QSETV (OFS_RETURN, qc::VR_Melee_At (game::at (G->vr_mpt_f, i)));
 		QSETV3 (b, QI (v0.x), 336398, QV (OFS_RETURN));
 		// vr_mline_grip = xG1;
 		G->vr_mline_grip = xG1;
@@ -238,10 +238,10 @@ void VR_MSWT_Probe (Ent self, Ent b, float xThing, glm::vec3 xG0, glm::vec3 xA0,
 		G->vr_mline_near = xG1 - ((xA1 * xLen) * 0.200000003f);
 		// b.mh_cp[i] = VR_Melee_At(vr_mpt_f[i]);
 		t0 = QI (i * 3.0f);
-		v0.x = (qc::ArrayGet_mh_cp (QF (t0)), F (OFS_RETURN));
-		v0.y = (qc::ArrayGet_mh_cp (QF (t0) + 1.0f), F (OFS_RETURN));
-		v0.z = (qc::ArrayGet_mh_cp (QF (t0) + 2.0f), F (OFS_RETURN));
-		QSETV (OFS_RETURN, qc::VR_Melee_At ((qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN))));
+		v0.x = F (g::mh_cp + game::arrayIndex (QF (t0), 27));
+		v0.y = F (g::mh_cp + game::arrayIndex (QF (t0) + 1.0f, 27));
+		v0.z = F (g::mh_cp + game::arrayIndex (QF (t0) + 2.0f, 27));
+		QSETV (OFS_RETURN, qc::VR_Melee_At (game::at (G->vr_mpt_f, i)));
 		QSETV3 (b, QI (v0.x), 336420, QV (OFS_RETURN));
 		// }
 		i = i + 1.0f;
@@ -329,7 +329,7 @@ void VR_MSWT_Case ()
 	if (hit != 0.0f)
 	{
 		// bprint(sprintf(" by point %g (%s), %.1f along the blade, %.1f off the target's middle", pt, vr_mpt_name[pt],
-		qc::ArrayGet_vr_mpt_name (pt);
+		I (OFS_RETURN) = game::at (G->vr_mpt_name, pt);
 		// (at - xG1) * xA1, vlen(at - xC)));
 		t0 = qdot (at - xG1, xA1);
 		t1 = F (OFS_RETURN);
@@ -495,30 +495,27 @@ void VR_Melee_SweepTest (Ent p)
 		if (!((i + 1.0f) < G->vr_mpt_n))
 			break;
 		// if(VR_Melee_Strikes(vr_mpt_kind[i]) && VR_Melee_Strikes(vr_mpt_kind[i + 1]) && vr_mpt_f[i + 1] - vr_mpt_f[i] > gap)
-		t0 = qc::VR_Melee_Strikes ((qc::ArrayGet_vr_mpt_kind (i), F (OFS_RETURN)));
+		t0 = qc::VR_Melee_Strikes ((F (OFS_RETURN) = game::at (G->vr_mpt_kind, i)));
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			F (OFS_RETURN) = qc::VR_Melee_Strikes ((qc::ArrayGet_vr_mpt_kind (i + 1.0f), F (OFS_RETURN)));
+			F (OFS_RETURN) = qc::VR_Melee_Strikes ((F (OFS_RETURN) = game::at (G->vr_mpt_kind, i + 1.0f)));
 		}
 		t0 = t0 && F (OFS_RETURN);
 		if (QI (t0))
 		{
-			qc::ArrayGet_vr_mpt_f (i + 1.0f);
-			t1 = F (OFS_RETURN);
-			t1 = t1 - (qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN));
+			t1 = game::at (G->vr_mpt_f, i + 1.0f);
+			t1 = t1 - game::at (G->vr_mpt_f, i);
 			t1 = t1 > gap;
 		}
 		if (t0 && t1)
 		{
 			// gap = vr_mpt_f[i + 1] - vr_mpt_f[i];
-			qc::ArrayGet_vr_mpt_f (i + 1.0f);
-			t0 = F (OFS_RETURN);
-			gap = t0 - (qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN));
+			t0 = game::at (G->vr_mpt_f, i + 1.0f);
+			gap = t0 - game::at (G->vr_mpt_f, i);
 			// gapAt = (vr_mpt_f[i] + vr_mpt_f[i + 1]) * 0.5;
-			qc::ArrayGet_vr_mpt_f (i);
-			t0 = F (OFS_RETURN);
-			t0 = t0 + (qc::ArrayGet_vr_mpt_f (i + 1.0f), F (OFS_RETURN));
+			t0 = game::at (G->vr_mpt_f, i);
+			t0 = t0 + game::at (G->vr_mpt_f, i + 1.0f);
 			gapAt = t0 * 0.5f;
 		}
 		// }
@@ -667,11 +664,11 @@ void VR_Melee_SweepTest (Ent p)
 			if (!(i < G->vr_mpt_n))
 				break;
 			// if(VR_Melee_Strikes(vr_mpt_kind[i]))
-			t0 = qc::VR_Melee_Strikes ((qc::ArrayGet_vr_mpt_kind (i), F (OFS_RETURN))) != 0.0f;
+			t0 = qc::VR_Melee_Strikes (game::at (G->vr_mpt_kind, i)) != 0.0f;
 			if (QI (t0))
 			{
 				// s0 = min(s0, vr_mpt_f[i]);
-				qc::ArrayGet_vr_mpt_f (i);
+				F (OFS_RETURN) = game::at (G->vr_mpt_f, i);
 				s0 = qbi::min_ (s0, F (OFS_RETURN));
 			}
 			// }
@@ -765,20 +762,20 @@ float VR_MSWT_LineProbe (Ent self, Ent b, Ent xT, float xThing, glm::vec3 xD, fl
 			break;
 		// b.mh_pp[i] = VR_Melee_At(vr_mpt_f[i]);
 		t0 = QI (i * 3.0f);
-		v0.x = (qc::ArrayGet_mh_pp (QF (t0)), F (OFS_RETURN));
-		v0.y = (qc::ArrayGet_mh_pp (QF (t0) + 1.0f), F (OFS_RETURN));
-		v0.z = (qc::ArrayGet_mh_pp (QF (t0) + 2.0f), F (OFS_RETURN));
-		QSETV (OFS_RETURN, qc::VR_Melee_At ((qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN))));
+		v0.x = F (g::mh_pp + game::arrayIndex (QF (t0), 27));
+		v0.y = F (g::mh_pp + game::arrayIndex (QF (t0) + 1.0f, 27));
+		v0.z = F (g::mh_pp + game::arrayIndex (QF (t0) + 2.0f, 27));
+		QSETV (OFS_RETURN, qc::VR_Melee_At (game::at (G->vr_mpt_f, i)));
 		QSETV3 (b, QI (v0.x), 337037, QV (OFS_RETURN));
 		// b.mh_cp[i] = b.mh_pp[i] + xD;
 		t0 = QI (i * 3.0f);
-		v0.x = (qc::ArrayGet_mh_cp (QF (t0)), F (OFS_RETURN));
-		v0.y = (qc::ArrayGet_mh_cp (QF (t0) + 1.0f), F (OFS_RETURN));
-		v0.z = (qc::ArrayGet_mh_cp (QF (t0) + 2.0f), F (OFS_RETURN));
+		v0.x = F (g::mh_cp + game::arrayIndex (QF (t0), 27));
+		v0.y = F (g::mh_cp + game::arrayIndex (QF (t0) + 1.0f, 27));
+		v0.z = F (g::mh_cp + game::arrayIndex (QF (t0) + 2.0f, 27));
 		t0 = QI (i * 3.0f);
-		v1.x = (qc::ArrayGet_mh_pp (QF (t0)), F (OFS_RETURN));
-		v1.y = (qc::ArrayGet_mh_pp (QF (t0) + 1.0f), F (OFS_RETURN));
-		v1.z = (qc::ArrayGet_mh_pp (QF (t0) + 2.0f), F (OFS_RETURN));
+		v1.x = F (g::mh_pp + game::arrayIndex (QF (t0), 27));
+		v1.y = F (g::mh_pp + game::arrayIndex (QF (t0) + 1.0f, 27));
+		v1.z = F (g::mh_pp + game::arrayIndex (QF (t0) + 2.0f, 27));
 		QSETV3 (b, QI (v0.x), 337061, QCPP_LOADV3 (b, QI (v1.x)) + xD);
 		// }
 		i = i + 1.0f;
@@ -899,7 +896,7 @@ void VR_Melee_BladeShapeTest (Ent p)
 			if (!(i < G->vr_mpt_n))
 				break;
 			// f = vr_mpt_f[i];
-			f = (qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN));
+			f = game::at (G->vr_mpt_f, i);
 			// if(f <= 0)
 			if (f <= 0.0f)
 			{
@@ -1211,10 +1208,10 @@ void VR_MMT_Frame (Ent b, glm::vec3 xG, glm::vec3 xA, float xLen, glm::vec3 xVel
 		G->vr_mline_near = G->vr_mmt_g - ((G->vr_mmt_a * xLen) * 0.200000003f);
 		// b.mh_pp[i] = VR_Melee_At(vr_mpt_f[i]);
 		t0 = QI (i * 3.0f);
-		v0.x = (qc::ArrayGet_mh_pp (QF (t0)), F (OFS_RETURN));
-		v0.y = (qc::ArrayGet_mh_pp (QF (t0) + 1.0f), F (OFS_RETURN));
-		v0.z = (qc::ArrayGet_mh_pp (QF (t0) + 2.0f), F (OFS_RETURN));
-		QSETV (OFS_RETURN, qc::VR_Melee_At ((qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN))));
+		v0.x = F (g::mh_pp + game::arrayIndex (QF (t0), 27));
+		v0.y = F (g::mh_pp + game::arrayIndex (QF (t0) + 1.0f, 27));
+		v0.z = F (g::mh_pp + game::arrayIndex (QF (t0) + 2.0f, 27));
+		QSETV (OFS_RETURN, qc::VR_Melee_At (game::at (G->vr_mpt_f, i)));
 		QSETV3 (b, QI (v0.x), 337605, QV (OFS_RETURN));
 		// vr_mline_grip = xG;
 		G->vr_mline_grip = xG;
@@ -1224,10 +1221,10 @@ void VR_MMT_Frame (Ent b, glm::vec3 xG, glm::vec3 xA, float xLen, glm::vec3 xVel
 		G->vr_mline_near = xG - ((xA * xLen) * 0.200000003f);
 		// b.mh_cp[i] = VR_Melee_At(vr_mpt_f[i]);
 		t0 = QI (i * 3.0f);
-		v0.x = (qc::ArrayGet_mh_cp (QF (t0)), F (OFS_RETURN));
-		v0.y = (qc::ArrayGet_mh_cp (QF (t0) + 1.0f), F (OFS_RETURN));
-		v0.z = (qc::ArrayGet_mh_cp (QF (t0) + 2.0f), F (OFS_RETURN));
-		QSETV (OFS_RETURN, qc::VR_Melee_At ((qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN))));
+		v0.x = F (g::mh_cp + game::arrayIndex (QF (t0), 27));
+		v0.y = F (g::mh_cp + game::arrayIndex (QF (t0) + 1.0f, 27));
+		v0.z = F (g::mh_cp + game::arrayIndex (QF (t0) + 2.0f, 27));
+		QSETV (OFS_RETURN, qc::VR_Melee_At (game::at (G->vr_mpt_f, i)));
 		QSETV3 (b, QI (v0.x), 337627, QV (OFS_RETURN));
 		// }
 		i = i + 1.0f;
@@ -2015,20 +2012,20 @@ float VR_MSWT_EndsProbe (Ent self, Ent b, Ent xT, float xThing, glm::vec3 xGrip,
 			break;
 		// b.mh_pp[i] = VR_Melee_At(vr_mpt_f[i]);
 		t0 = QI (i * 3.0f);
-		v0.x = (qc::ArrayGet_mh_pp (QF (t0)), F (OFS_RETURN));
-		v0.y = (qc::ArrayGet_mh_pp (QF (t0) + 1.0f), F (OFS_RETURN));
-		v0.z = (qc::ArrayGet_mh_pp (QF (t0) + 2.0f), F (OFS_RETURN));
-		QSETV (OFS_RETURN, qc::VR_Melee_At ((qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN))));
+		v0.x = F (g::mh_pp + game::arrayIndex (QF (t0), 27));
+		v0.y = F (g::mh_pp + game::arrayIndex (QF (t0) + 1.0f, 27));
+		v0.z = F (g::mh_pp + game::arrayIndex (QF (t0) + 2.0f, 27));
+		QSETV (OFS_RETURN, qc::VR_Melee_At (game::at (G->vr_mpt_f, i)));
 		QSETV3 (b, QI (v0.x), 338496, QV (OFS_RETURN));
 		// b.mh_cp[i] = b.mh_pp[i] + xD;
 		t0 = QI (i * 3.0f);
-		v0.x = (qc::ArrayGet_mh_cp (QF (t0)), F (OFS_RETURN));
-		v0.y = (qc::ArrayGet_mh_cp (QF (t0) + 1.0f), F (OFS_RETURN));
-		v0.z = (qc::ArrayGet_mh_cp (QF (t0) + 2.0f), F (OFS_RETURN));
+		v0.x = F (g::mh_cp + game::arrayIndex (QF (t0), 27));
+		v0.y = F (g::mh_cp + game::arrayIndex (QF (t0) + 1.0f, 27));
+		v0.z = F (g::mh_cp + game::arrayIndex (QF (t0) + 2.0f, 27));
 		t0 = QI (i * 3.0f);
-		v1.x = (qc::ArrayGet_mh_pp (QF (t0)), F (OFS_RETURN));
-		v1.y = (qc::ArrayGet_mh_pp (QF (t0) + 1.0f), F (OFS_RETURN));
-		v1.z = (qc::ArrayGet_mh_pp (QF (t0) + 2.0f), F (OFS_RETURN));
+		v1.x = F (g::mh_pp + game::arrayIndex (QF (t0), 27));
+		v1.y = F (g::mh_pp + game::arrayIndex (QF (t0) + 1.0f, 27));
+		v1.z = F (g::mh_pp + game::arrayIndex (QF (t0) + 2.0f, 27));
 		QSETV3 (b, QI (v0.x), 338520, QCPP_LOADV3 (b, QI (v1.x)) + xD);
 		// }
 		i = i + 1.0f;
@@ -2132,9 +2129,9 @@ void VR_Melee_LineEndsTest (Ent p)
 		if (!(i < G->vr_mpt_n))
 			break;
 		// vector at = VR_Melee_At(vr_mpt_f[i]);
-		at = qc::VR_Melee_At ((qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN)));
+		at = qc::VR_Melee_At (game::at (G->vr_mpt_f, i));
 		// float off = VR_SegmentDistance(at, at, vr_mpt_f[i] < 0 ? vr_mline_near : grip, far);
-		t0 = (qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN)) < 0.0f;
+		t0 = game::at (G->vr_mpt_f, i) < 0.0f;
 		if (QI (t0))
 		{
 			ternary = G->vr_mline_near;
@@ -2148,19 +2145,18 @@ void VR_Melee_LineEndsTest (Ent p)
 		worst = qbi::max_ (worst, off);
 		// vector was0 = h + (m - h) * vr_mpt_f[i];
 		v6 = m - h;
-		v6 = v6 * (qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN));
+		v6 = v6 * game::at (G->vr_mpt_f, i);
 		was0 = h + v6;
 		// vr_mpt_f[i], off, vlen(at - was0)));
-		qc::ArrayGet_vr_mpt_f (i);
-		t0 = F (OFS_RETURN);
+		t0 = game::at (G->vr_mpt_f, i);
 		F (OFS_RETURN) = qbi::vlen (at - was0);
 		bi::bprint (bi::sprintf (qstr::bladeline_pt_g_f_2f_off, i, t0, off, F (OFS_RETURN)));
 		// if(VR_Melee_Strikes(vr_mpt_kind[i]) && vr_mpt_f[i] > 0 && vlen(at - was0) > bestMove)
-		t0 = qc::VR_Melee_Strikes ((qc::ArrayGet_vr_mpt_kind (i), F (OFS_RETURN)));
+		t0 = qc::VR_Melee_Strikes (game::at (G->vr_mpt_kind, i));
 		t1 = t0 != 0.0f;
 		if (t1)
 		{
-			t1 = (qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN)) > 0.0f;
+			t1 = game::at (G->vr_mpt_f, i) > 0.0f;
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -2174,7 +2170,7 @@ void VR_Melee_LineEndsTest (Ent p)
 			// best = i;
 			best = i;
 			// bestF = vr_mpt_f[i];
-			bestF = (qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN));
+			bestF = game::at (G->vr_mpt_f, i);
 		}
 		// }
 		i = i + 1.0f;
@@ -2495,21 +2491,21 @@ void VR_B1_Check (Ent p)
 		if (!((i < G->vr_mpt_n) && (f0 < 0.0f)))
 			break;
 		// if(VR_Melee_Strikes(vr_mpt_kind[i]) && vr_mpt_f[i] > 0 && vr_mpt_f[i] < 1)
-		t0 = qc::VR_Melee_Strikes ((qc::ArrayGet_vr_mpt_kind (i), F (OFS_RETURN)));
+		t0 = qc::VR_Melee_Strikes (game::at (G->vr_mpt_kind, i));
 		t1 = t0 != 0.0f;
 		if (t1)
 		{
-			t1 = (qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN)) > 0.0f;
+			t1 = game::at (G->vr_mpt_f, i) > 0.0f;
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = (qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN)) < 1.0f;
+			t1 = game::at (G->vr_mpt_f, i) < 1.0f;
 		}
 		if (t0 && t1)
 		{
 			// f0 = vr_mpt_f[i];
-			f0 = (qc::ArrayGet_vr_mpt_f (i), F (OFS_RETURN));
+			f0 = game::at (G->vr_mpt_f, i);
 		}
 		// }
 		i = i + 1.0f;

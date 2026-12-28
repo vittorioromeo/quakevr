@@ -36,7 +36,6 @@ constexpr int ad_func_shadow = 10023;
 namespace qstr
 {
 constexpr game::StrImm a {55407}; // "a"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm c {55409}; // "c"
 constexpr game::StrImm d {55410}; // "d"
 constexpr game::StrImm e {55411}; // "e"
@@ -58,78 +57,6 @@ using game::Str;
 
 namespace qc
 {
-
-// ad/ad_switchshad.qc:24
-void ArrayGet_ad_shad_str (float __indexg)
-{
-	QCPP_ENTERF (24962);
-	// string ad_shad_str[10];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 6.0f)
-		{
-			if (__indexg < 3.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::ad_shad_str);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::ad_shad_str + 1);
-					return;
-				}
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::ad_shad_str + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::ad_shad_str + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::ad_shad_str + 4);
-				return;
-			}
-		}
-		if (__indexg < 8.0f)
-		{
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::ad_shad_str + 5);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::ad_shad_str + 6);
-				return;
-			}
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::ad_shad_str + 7);
-			return;
-		}
-		if (__indexg < 9.0f)
-		{
-			QCPP_RETURNG (g::ad_shad_str + 8);
-			return;
-		}
-		if (__indexg < 10.0f)
-		{
-			QCPP_RETURNG (g::ad_shad_str + 9);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 10.0f));
-	QCPP_RETURNG (g::ad_shad_str + 9);
-	return;
-}
 
 
 // ad/ad_switchshad.qc:33
@@ -227,7 +154,7 @@ void ad_func_shadow_controller ()
 		// self = self.owner;
 		const SelfScope selfScope (E (G->self)->owner);
 		// lightstyle(self.ad_switchshadstyle, ad_shad_str[self.count]);
-		qc::ArrayGet_ad_shad_str (E (G->self)->count);
+		I (OFS_RETURN) = game::at (G->ad_shad_str, E (G->self)->count);
 		bi::lightstyle (E (G->self)->ad_switchshadstyle, Str (QI (F (OFS_RETURN))));
 		// self = ad_tself;
 	}
@@ -380,11 +307,6 @@ void ad_func_shadow ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_ad_shad_str ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_ad_shad_str (F (OFS_PARM0));
-}
 void ad_switch_shadow_setuparray ()
 {
 	float* const qg = qcvm->globals;

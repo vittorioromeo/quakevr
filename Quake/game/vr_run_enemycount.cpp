@@ -12,6 +12,7 @@ namespace
 {
 namespace g
 {
+constexpr int VR_MONSTER_KINDS_ = 12481;
 } // namespace g
 namespace fld
 {
@@ -106,7 +107,7 @@ float VR_RunEnemyCount_Crowded (Ent self, glm::vec3 p, float half)
 			row = qc::VR_MonsterKind_Row (E (e)->vr_run_kind);
 			// float reach = half + 4 + ((row >= 0 && VR_MONSTER_KINDS[row].size == 1) ? 16 : 32);
 			t0 = QI (half + 4.0f);
-			t1 = row >= 0.0f && (qc::ArrayGet_VR_MONSTER_KINDS ((row * 7.0f) + 2.0f), F (OFS_RETURN)) == 1.0f;
+			t1 = row >= 0.0f && F (g::VR_MONSTER_KINDS_ + game::arrayIndex ((row * 7.0f) + 2.0f, 903)) == 1.0f;
 			if (QI (t1))
 			{
 				ternary = 16.0f;
@@ -245,7 +246,7 @@ float VR_RunEnemyCount_Fits (Ent self, glm::vec3 o, glm::vec3 p, float row, glm:
 	// vector mx = VR_RunEnemyRandom_Maxs(row);
 	mx = qc::VR_RunEnemyRandom_Maxs (row);
 	// float move = VR_MONSTER_KINDS[row].move;
-	move = (qc::ArrayGet_VR_MONSTER_KINDS ((row * 7.0f) + 1.0f), F (OFS_RETURN));
+	move = F (g::VR_MONSTER_KINDS_ + game::arrayIndex ((row * 7.0f) + 1.0f, 903));
 	// vector up = '0 0 1';
 	up = glm::vec3 (0.0f, 0.0f, 1.0f);
 	// tracebox(o + up, mn, mx, p + up, TRUE, self);

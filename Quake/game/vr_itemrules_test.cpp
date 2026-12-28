@@ -68,7 +68,6 @@ constexpr game::StrImm ad_crucial_s_lift1_and_its {61016}; // "ad_crucial's lift
 constexpr game::StrImm another_player_s_spawn_doesn_t {61004}; // "another player's spawn doesn't hold him: he fired (magazi..."
 constexpr game::StrImm at_full_health {60977}; // "at full health"
 constexpr game::StrImm at_full_health_a_honey_secret {60982}; // "at full health (a Honey secret)"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
 constexpr game::StrImm by_a_hand_that_doesn_t {60981}; // "by a hand that doesn't grip"
 constexpr game::StrImm crucial_lift {61012}; // "crucial_lift"
 constexpr game::StrImm ctfparms {60994}; // "ctfparms"
@@ -126,63 +125,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_itemrules_test.qc:145
-void ArrayGet_names (float __indexg)
-{
-	QCPP_ENTERF (24928);
-	constexpr int l_names = 77502;
-	// string names[8] = { "item_shells", "item_spikes", "item_rockets", "item_cells", "item_lava_spikes",
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (l_names);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (l_names + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (l_names + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (l_names + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (l_names + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (l_names + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (l_names + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (l_names + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (l_names + 7);
-	return;
-}
 
 
 // vr_itemrules_test.qc:14
@@ -572,7 +514,7 @@ void VR_AmmoRollTest_Run ()
 			break;
 		// probe.classname = names[i];
 		I (g::parm0) = I (l_i);
-		QCPP_CALL (335815, 1, qct::ArrayGet_names);
+		I (OFS_RETURN) = I (l_names + game::arrayIndex (F (OFS_PARM0), 8));
 		I (l_locked_8294) = QCPP_ADDRESS (I (l_probe), fld::classname, 335816);
 		QCPP_STOREP (I (l_locked_8294), I (l_return));
 		// if(IsAmmoBox(probe) != (i < 7))
@@ -586,7 +528,7 @@ void VR_AmmoRollTest_Run ()
 			I (l_ok) = I (g::FALSE_);
 			// VR_Test_Print(sprintf("ammoroll: IsAmmoBox(%s) is %g\n", names[i], IsAmmoBox(probe)));
 			I (g::parm0) = I (l_i);
-			QCPP_CALL (335825, 1, qct::ArrayGet_names);
+			I (OFS_RETURN) = I (l_names + game::arrayIndex (F (OFS_PARM0), 8));
 			I (g::parm0) = I (l_probe);
 			I (l_locked_8294) = I (g::return_);
 			QCPP_CALL (335828, 1, qct::IsAmmoBox);
@@ -1155,11 +1097,6 @@ void VR_CrucialLiftTest_Run ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArrayGet_names ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_names (F (OFS_PARM0));
-}
 void VR_ITT_Use ()
 {
 	float* const qg = qcvm->globals;

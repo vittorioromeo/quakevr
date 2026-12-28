@@ -35,8 +35,6 @@ namespace qstr
 {
 constexpr game::StrImm alive {56219}; // "alive"
 constexpr game::StrImm back_up {73580}; // "back up"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm dead {54776}; // "dead"
 constexpr game::StrImm its_smash_sounding {73579}; // ", its smash sounding"
 constexpr game::StrImm killed_by_its_landing {73577}; // ", killed by its landing"
@@ -73,129 +71,6 @@ using game::Str;
 
 namespace qc
 {
-
-// vr_ragthud_test.qc:22
-void ArraySet_rth_times (float indexs___, float value___)
-{
-	QCPP_ENTERF (25112);
-	// float rth_times[8];          // its last knocks' times (a ring)
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 8.0f))
-		{
-			if (indexs___ < 5.0f)
-			{
-				if (indexs___ < 1.0f)
-				{
-					G->rth_times[0] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 2.0f)
-				{
-					G->rth_times[1] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->rth_times[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->rth_times[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 5.0f)
-			{
-				G->rth_times[4] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 6.0f)
-			{
-				G->rth_times[5] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 7.0f)
-			{
-				G->rth_times[6] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->rth_times[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_ragthud_test.qc:22
-void ArrayGet_rth_times (float __indexg)
-{
-	QCPP_ENTERF (25113);
-	// float rth_times[8];          // its last knocks' times (a ring)
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 5.0f)
-		{
-			if (__indexg < 1.0f)
-			{
-				QCPP_RETURNG (g::rth_times);
-				return;
-			}
-			if (__indexg < 2.0f)
-			{
-				QCPP_RETURNG (g::rth_times + 1);
-				return;
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::rth_times + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::rth_times + 3);
-				return;
-			}
-		}
-		if (__indexg < 5.0f)
-		{
-			QCPP_RETURNG (g::rth_times + 4);
-			return;
-		}
-		if (__indexg < 6.0f)
-		{
-			QCPP_RETURNG (g::rth_times + 5);
-			return;
-		}
-		if (__indexg < 7.0f)
-		{
-			QCPP_RETURNG (g::rth_times + 6);
-			return;
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::rth_times + 7);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 8.0f));
-	QCPP_RETURNG (g::rth_times + 7);
-	return;
-}
 
 
 // vr_ragthud_test.qc:27
@@ -421,7 +296,7 @@ void VR_RTH_Frame ()
 		t0 = 8.0f * qbi::floor (G->rth_n / 8.0f);
 		slot = G->rth_n - t0;
 		// rth_times[slot] = time;
-		qc::ArraySet_rth_times (slot, G->time);
+		game::ref (G->rth_times, slot) = G->time;
 		// float inSecond = 0;
 		inSecond = 0.0f;
 		// float i = 0;
@@ -433,11 +308,10 @@ void VR_RTH_Frame ()
 			if (!(i < 8.0f))
 				break;
 			// inSecond = inSecond + ((rth_times[i] > 0 && time - rth_times[i] < 1) ? 1 : 0);
-			t0 = (qc::ArrayGet_rth_times (i), F (OFS_RETURN)) > 0.0f;
+			t0 = game::at (G->rth_times, i) > 0.0f;
 			if (QI (t0))
 			{
-				qc::ArrayGet_rth_times (i);
-				t4 = (G->time - F (OFS_RETURN)) < 1.0f;
+				t4 = (G->time - game::at (G->rth_times, i)) < 1.0f;
 			}
 			if (t0 && t4)
 			{
@@ -640,7 +514,7 @@ void VR_RTH_Frame ()
 		if (!(i2 < 8.0f))
 			break;
 		// rth_times[i2] = 0;
-		qc::ArraySet_rth_times (i2, 0.0f);
+		game::ref (G->rth_times, i2) = 0.0f;
 		// i2 = i2 + 1;
 		i2 = i2 + 1.0f;
 	}
@@ -658,17 +532,6 @@ void VR_RTH_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_rth_times ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_rth_times (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_rth_times ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_rth_times (F (OFS_PARM0));
-}
 void VR_RTH_Frame ()
 {
 	float* const qg = qcvm->globals;

@@ -177,7 +177,7 @@ float VR_ARS_Pool (Ent e)
 		if (!(i < G->MOVETYPE_BOUNCE_))
 			break;
 		// s = s + e.vr_ar_hp[i];
-		t0 = QCPP_LOADF (e, (qc::ArrayGet_vr_ar_hp (i), I (OFS_RETURN)));
+		t0 = QCPP_LOADF (e, game::at (G->vr_ar_hp, i));
 		s = s + t0;
 		// }
 		i = i + 1.0f;

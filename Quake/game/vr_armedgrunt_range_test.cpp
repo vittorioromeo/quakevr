@@ -50,8 +50,6 @@ constexpr game::StrImm aim {73866}; // "aim: "
 constexpr game::StrImm aim_kind_g {73859}; // "aim: kind %g"
 constexpr game::StrImm alive_holding {73854}; // ", alive, holding "
 constexpr game::StrImm bin_shots_right_of_you_aimed {73867}; // " (bin: shots, right of you aimed from its grip / as fired):"
-constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm bounds_check_failed_nl {76599}; // "bounds check failed\n"
 constexpr game::StrImm charging_axe {73850}; // "charging, axe"
 constexpr game::StrImm colon {72407}; // ":"
 constexpr game::StrImm first_thrust_at_0f_reach_g {73856}; // " first thrust at %.0f (reach %g), %s:"
@@ -95,477 +93,6 @@ constexpr float kIdleMost = 1.0f;
 
 namespace qc
 {
-
-// vr_armedgrunt_range_test.qc:249
-void ArraySet_vr_agaim_raw (float indexs___, float value___)
-{
-	QCPP_ENTERF (25138);
-	// float vr_agaim_raw[10];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 10.0f))
-		{
-			if (indexs___ < 6.0f)
-			{
-				if (indexs___ < 3.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->vr_agaim_raw[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->vr_agaim_raw[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_agaim_raw[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_agaim_raw[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->vr_agaim_raw[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 8.0f)
-			{
-				if (indexs___ < 6.0f)
-				{
-					G->vr_agaim_raw[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 7.0f)
-				{
-					G->vr_agaim_raw[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_agaim_raw[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 9.0f)
-			{
-				G->vr_agaim_raw[8] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 10.0f)
-			{
-				G->vr_agaim_raw[9] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_armedgrunt_range_test.qc:250
-void ArraySet_vr_agaim_lat (float indexs___, float value___)
-{
-	QCPP_ENTERF (25139);
-	// float vr_agaim_lat[10];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 10.0f))
-		{
-			if (indexs___ < 6.0f)
-			{
-				if (indexs___ < 3.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->vr_agaim_lat[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->vr_agaim_lat[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_agaim_lat[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_agaim_lat[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->vr_agaim_lat[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 8.0f)
-			{
-				if (indexs___ < 6.0f)
-				{
-					G->vr_agaim_lat[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 7.0f)
-				{
-					G->vr_agaim_lat[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_agaim_lat[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 9.0f)
-			{
-				G->vr_agaim_lat[8] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 10.0f)
-			{
-				G->vr_agaim_lat[9] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_armedgrunt_range_test.qc:251
-void ArraySet_vr_agaim_cnt (float indexs___, float value___)
-{
-	QCPP_ENTERF (25140);
-	// float vr_agaim_cnt[10];
-	if (!(indexs___ < 0.0f))
-	{
-		if (!(indexs___ >= 10.0f))
-		{
-			if (indexs___ < 6.0f)
-			{
-				if (indexs___ < 3.0f)
-				{
-					if (indexs___ < 1.0f)
-					{
-						G->vr_agaim_cnt[0] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-					if (indexs___ < 2.0f)
-					{
-						G->vr_agaim_cnt[1] = value___;
-						QCPP_LEAVE ();
-						return;
-					}
-				}
-				if (indexs___ < 3.0f)
-				{
-					G->vr_agaim_cnt[2] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 4.0f)
-				{
-					G->vr_agaim_cnt[3] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 5.0f)
-				{
-					G->vr_agaim_cnt[4] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 8.0f)
-			{
-				if (indexs___ < 6.0f)
-				{
-					G->vr_agaim_cnt[5] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-				if (indexs___ < 7.0f)
-				{
-					G->vr_agaim_cnt[6] = value___;
-					QCPP_LEAVE ();
-					return;
-				}
-			}
-			if (indexs___ < 8.0f)
-			{
-				G->vr_agaim_cnt[7] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 9.0f)
-			{
-				G->vr_agaim_cnt[8] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-			if (indexs___ < 10.0f)
-			{
-				G->vr_agaim_cnt[9] = value___;
-				QCPP_LEAVE ();
-				return;
-			}
-		}
-	}
-	bi::error (qstr::bounds_check_failed_nl);
-	QCPP_LEAVE ();
-	return;
-}
-
-// vr_armedgrunt_range_test.qc:249
-void ArrayGet_vr_agaim_raw (float __indexg)
-{
-	QCPP_ENTERF (25141);
-	// float vr_agaim_raw[10];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 6.0f)
-		{
-			if (__indexg < 3.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_agaim_raw);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_agaim_raw + 1);
-					return;
-				}
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_raw + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_raw + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_raw + 4);
-				return;
-			}
-		}
-		if (__indexg < 8.0f)
-		{
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_raw + 5);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_raw + 6);
-				return;
-			}
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_agaim_raw + 7);
-			return;
-		}
-		if (__indexg < 9.0f)
-		{
-			QCPP_RETURNG (g::vr_agaim_raw + 8);
-			return;
-		}
-		if (__indexg < 10.0f)
-		{
-			QCPP_RETURNG (g::vr_agaim_raw + 9);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 10.0f));
-	QCPP_RETURNG (g::vr_agaim_raw + 9);
-	return;
-}
-
-// vr_armedgrunt_range_test.qc:250
-void ArrayGet_vr_agaim_lat (float __indexg)
-{
-	QCPP_ENTERF (25142);
-	// float vr_agaim_lat[10];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 6.0f)
-		{
-			if (__indexg < 3.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_agaim_lat);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_agaim_lat + 1);
-					return;
-				}
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_lat + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_lat + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_lat + 4);
-				return;
-			}
-		}
-		if (__indexg < 8.0f)
-		{
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_lat + 5);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_lat + 6);
-				return;
-			}
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_agaim_lat + 7);
-			return;
-		}
-		if (__indexg < 9.0f)
-		{
-			QCPP_RETURNG (g::vr_agaim_lat + 8);
-			return;
-		}
-		if (__indexg < 10.0f)
-		{
-			QCPP_RETURNG (g::vr_agaim_lat + 9);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 10.0f));
-	QCPP_RETURNG (g::vr_agaim_lat + 9);
-	return;
-}
-
-// vr_armedgrunt_range_test.qc:251
-void ArrayGet_vr_agaim_cnt (float __indexg)
-{
-	QCPP_ENTERF (25143);
-	// float vr_agaim_cnt[10];
-	if (!(__indexg < 0.0f))
-	{
-		if (__indexg < 6.0f)
-		{
-			if (__indexg < 3.0f)
-			{
-				if (__indexg < 1.0f)
-				{
-					QCPP_RETURNG (g::vr_agaim_cnt);
-					return;
-				}
-				if (__indexg < 2.0f)
-				{
-					QCPP_RETURNG (g::vr_agaim_cnt + 1);
-					return;
-				}
-			}
-			if (__indexg < 3.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_cnt + 2);
-				return;
-			}
-			if (__indexg < 4.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_cnt + 3);
-				return;
-			}
-			if (__indexg < 5.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_cnt + 4);
-				return;
-			}
-		}
-		if (__indexg < 8.0f)
-		{
-			if (__indexg < 6.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_cnt + 5);
-				return;
-			}
-			if (__indexg < 7.0f)
-			{
-				QCPP_RETURNG (g::vr_agaim_cnt + 6);
-				return;
-			}
-		}
-		if (__indexg < 8.0f)
-		{
-			QCPP_RETURNG (g::vr_agaim_cnt + 7);
-			return;
-		}
-		if (__indexg < 9.0f)
-		{
-			QCPP_RETURNG (g::vr_agaim_cnt + 8);
-			return;
-		}
-		if (__indexg < 10.0f)
-		{
-			QCPP_RETURNG (g::vr_agaim_cnt + 9);
-			return;
-		}
-	}
-	bi::error (bi::sprintf (qstr::bounds_check_failed_0_g_g, __indexg, 10.0f));
-	QCPP_RETURNG (g::vr_agaim_cnt + 9);
-	return;
-}
 
 
 // vr_armedgrunt_range_test.qc:40
@@ -1199,11 +726,11 @@ void VR_AGAIM_Frame ()
 			if (!(i < 10.0f))
 				break;
 			// vr_agaim_raw[i] = 0;
-			qc::ArraySet_vr_agaim_raw (i, 0.0f);
+			game::ref (G->vr_agaim_raw, i) = 0.0f;
 			// vr_agaim_lat[i] = 0;
-			qc::ArraySet_vr_agaim_lat (i, 0.0f);
+			game::ref (G->vr_agaim_lat, i) = 0.0f;
 			// vr_agaim_cnt[i] = 0;
-			qc::ArraySet_vr_agaim_cnt (i, 0.0f);
+			game::ref (G->vr_agaim_cnt, i) = 0.0f;
 			// }
 			i = i + 1.0f;
 		}
@@ -1229,14 +756,14 @@ void VR_AGAIM_Frame ()
 		// float b = min(9, floor(vr_ag_miss_d / 100));
 		b = qbi::min_ (9.0f, qbi::floor (G->vr_ag_miss_d / 100.0f));
 		// vr_agaim_raw[b] = vr_agaim_raw[b] + vr_ag_miss_raw;
-		qc::ArrayGet_vr_agaim_raw (b);
-		qc::ArraySet_vr_agaim_raw (b, F (OFS_RETURN) + G->vr_ag_miss_raw);
+		F (OFS_RETURN) = game::at (G->vr_agaim_raw, b);
+		game::ref (G->vr_agaim_raw, b) = F (OFS_RETURN) + G->vr_ag_miss_raw;
 		// vr_agaim_lat[b] = vr_agaim_lat[b] + vr_ag_miss_lat;
-		qc::ArrayGet_vr_agaim_lat (b);
-		qc::ArraySet_vr_agaim_lat (b, F (OFS_RETURN) + G->vr_ag_miss_lat);
+		F (OFS_RETURN) = game::at (G->vr_agaim_lat, b);
+		game::ref (G->vr_agaim_lat, b) = F (OFS_RETURN) + G->vr_ag_miss_lat;
 		// vr_agaim_cnt[b] = vr_agaim_cnt[b] + 1;
-		t0 = (qc::ArrayGet_vr_agaim_cnt (b), F (OFS_RETURN)) + 1.0f;
-		qc::ArraySet_vr_agaim_cnt (b, t0);
+		t0 = game::at (G->vr_agaim_cnt, b) + 1.0f;
+		game::ref (G->vr_agaim_cnt, b) = t0;
 	}
 	// float d = g ? vlen(g.origin - p.origin) : 0;
 	if (g_)
@@ -1281,21 +808,21 @@ void VR_AGAIM_Frame ()
 		if (!(i < 10.0f))
 			break;
 		// if(vr_agaim_cnt[i] > 0)
-		t0 = (qc::ArrayGet_vr_agaim_cnt (i), F (OFS_RETURN)) > 0.0f;
+		t0 = game::at (G->vr_agaim_cnt, i) > 0.0f;
 		if (QI (t0))
 		{
 			// float n = vr_agaim_cnt[i];
-			n = (qc::ArrayGet_vr_agaim_cnt (i), F (OFS_RETURN));
+			n = game::at (G->vr_agaim_cnt, i);
 			// s = strcat(s, sprintf(" %g-%g: %g, %+.1f / %+.1f;", i * 100, i * 100 + 100, n, vr_agaim_raw[i] / n,
 			t0 = i * 100.0f;
 			t1 = QI ((i * 100.0f) + 100.0f);
-			t2 = (qc::ArrayGet_vr_agaim_raw (i), F (OFS_RETURN)) / n;
+			t2 = game::at (G->vr_agaim_raw, i) / n;
 			// vr_agaim_lat[i] / n));
-			t3 = (qc::ArrayGet_vr_agaim_lat (i), F (OFS_RETURN)) / n;
+			t3 = game::at (G->vr_agaim_lat, i) / n;
 			bi::sprintf (qstr::g_g_g_1f_1f, t0, t1, n, t2, t3);
 			s = bi::strcat (Str (s), Str (QI (F (OFS_RETURN)))).id ();
 			// if(fabs(vr_agaim_lat[i] / n) > 1.5)
-			t0 = qbi::fabs ((qc::ArrayGet_vr_agaim_lat (i), F (OFS_RETURN)) / n) > 1.5f;
+			t0 = qbi::fabs (game::at (G->vr_agaim_lat, i) / n) > 1.5f;
 			if (QI (t0))
 			{
 				// ok = FALSE;
@@ -1334,39 +861,6 @@ void VR_AGAIM_Frame ()
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).
 namespace qct
 {
-void ArraySet_vr_agaim_raw ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_agaim_raw (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_agaim_lat ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_agaim_lat (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArraySet_vr_agaim_cnt ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArraySet_vr_agaim_cnt (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void ArrayGet_vr_agaim_raw ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_agaim_raw (F (OFS_PARM0));
-}
-void ArrayGet_vr_agaim_lat ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_agaim_lat (F (OFS_PARM0));
-}
-void ArrayGet_vr_agaim_cnt ()
-{
-	float* const qg = qcvm->globals;
-	qc::ArrayGet_vr_agaim_cnt (F (OFS_PARM0));
-}
 void VR_AGRG_Wid ()
 {
 	float* const qg = qcvm->globals;

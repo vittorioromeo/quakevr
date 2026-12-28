@@ -50,7 +50,9 @@ struct qgv_vr_agarmor_test
 	float cvarh_vr_headshot_mult; // 2761
 	int _2762[374];
 	float cvarh_vr_positional_damage; // 3136
-	int _3137[1893];
+	int _3137[1574];
+	int vr_ar_hp[15]; // 4711
+	int _4726[304];
 	float vr_decap_limb; // 5030
 	int _5031[3588];
 	float vr_blood_sent; // 8619
