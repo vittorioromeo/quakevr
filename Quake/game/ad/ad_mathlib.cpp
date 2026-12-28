@@ -8,15 +8,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -71,10 +62,8 @@ namespace qc
 float ad_crandom ()
 {
 	const FnFrame frame (fnum::ad_crandom);
-	float t0;
 	// float() ad_crandom = { return 2*(random() - 0.5); };
-	t0 = qbi::random () - 0.5f;
-	return 2.0f * t0;
+	return 2.0f * (qbi::random () - 0.5f);
 }
 
 // ad/ad_mathlib.qc:46
@@ -224,7 +213,7 @@ float ad_mathlib_pow (float ad_a, float ad_b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mathlib_pow);
-	float ad_e1, ad_e2, ad_f, ad_i, t0;
+	float ad_e1, ad_e2, ad_f, ad_i;
 	// if (ad_mathlib_accuracy <= 0)
 	if (G->ad_mathlib_accuracy <= 0.0f)
 	{
@@ -256,8 +245,7 @@ float ad_mathlib_pow (float ad_a, float ad_b)
 		// ad_e1 = ad_e1 + ad_e2;
 		ad_e1 = ad_e1 + ad_e2;
 		// ad_e2 = ad_e2 * ad_f * ((2 * ad_i) - 1) / ((2 * ad_i) + 1);
-		t0 = (ad_e2 * ad_f) * ((2.0f * ad_i) - 1.0f);
-		ad_e2 = t0 / ((2.0f * ad_i) + 1.0f);
+		ad_e2 = ((ad_e2 * ad_f) * ((2.0f * ad_i) - 1.0f)) / ((2.0f * ad_i) + 1.0f);
 		// ad_i = ad_i + 1;
 		ad_i = ad_i + 1.0f;
 	}
@@ -435,20 +423,16 @@ float ad_mathlib_truncate (float ad_trnum, float ad_topbit, float ad_botbit)
 float ad_mod (float ad_a, float ad_b)
 {
 	const FnFrame frame (fnum::ad_mod);
-	float t0;
 	// return ad_a - (floor(ad_a / ad_b) * ad_b);
-	t0 = qbi::floor (ad_a / ad_b) * ad_b;
-	return ad_a - t0;
+	return ad_a - (qbi::floor (ad_a / ad_b) * ad_b);
 }
 
 // ad/ad_mathlib.qc:299
 float ad_anglemod (float ad_v)
 {
 	const FnFrame frame (fnum::ad_anglemod);
-	float t0;
 	// return ad_v - floor(ad_v/360) * 360;
-	t0 = qbi::floor (ad_v / 360.0f) * 360.0f;
-	return ad_v - t0;
+	return ad_v - (qbi::floor (ad_v / 360.0f) * 360.0f);
 }
 
 // ad/ad_mathlib.qc:306
@@ -745,19 +729,17 @@ float ad_deg2rad (float ad_num)
 glm::vec3 ad_mathlib_vectorotateY (glm::vec3 ad_targvec, float ad_targang)
 {
 	const FnFrame frame (fnum::ad_mathlib_vectorotateY);
-	float t0, t4;
+	float t0;
 	glm::vec3 ad_retvec;
 	// ad_retvec_x = (ad_targvec_x * ad_mathlib_cos(ad_targang)) + (ad_targvec_z * ad_mathlib_sin(ad_targang));
 	t0 = ad_targvec.x * qc::ad_mathlib_cos (ad_targang);
-	t4 = ad_targvec.z * qc::ad_mathlib_sin (ad_targang);
-	ad_retvec.x = t0 + t4;
+	ad_retvec.x = t0 + (ad_targvec.z * qc::ad_mathlib_sin (ad_targang));
 	// ad_retvec_y = ad_targvec_y;
 	ad_retvec.y = ad_targvec.y;
 	// ad_retvec_z = (-ad_targvec_x * ad_mathlib_sin(ad_targang)) + (ad_targvec_z * ad_mathlib_cos(ad_targang));
 	t0 = 0.0f - ad_targvec.x;
 	t0 = t0 * qc::ad_mathlib_sin (ad_targang);
-	t4 = ad_targvec.z * qc::ad_mathlib_cos (ad_targang);
-	ad_retvec.z = t0 + t4;
+	ad_retvec.z = t0 + (ad_targvec.z * qc::ad_mathlib_cos (ad_targang));
 	// return(ad_retvec);
 	return ad_retvec;
 }
@@ -766,16 +748,14 @@ glm::vec3 ad_mathlib_vectorotateY (glm::vec3 ad_targvec, float ad_targang)
 glm::vec3 ad_mathlib_vectorotateZ (glm::vec3 ad_targvec, float ad_targang)
 {
 	const FnFrame frame (fnum::ad_mathlib_vectorotateZ);
-	float t0, t4;
+	float t0;
 	glm::vec3 ad_retvec;
 	// ad_retvec_x = (ad_targvec_x * ad_mathlib_cos(ad_targang)) - (ad_targvec_y * ad_mathlib_sin(ad_targang));
 	t0 = ad_targvec.x * qc::ad_mathlib_cos (ad_targang);
-	t4 = ad_targvec.y * qc::ad_mathlib_sin (ad_targang);
-	ad_retvec.x = t0 - t4;
+	ad_retvec.x = t0 - (ad_targvec.y * qc::ad_mathlib_sin (ad_targang));
 	// ad_retvec_y = (ad_targvec_x * ad_mathlib_sin(ad_targang)) + (ad_targvec_y * ad_mathlib_cos(ad_targang));
 	t0 = ad_targvec.x * qc::ad_mathlib_sin (ad_targang);
-	t4 = ad_targvec.y * qc::ad_mathlib_cos (ad_targang);
-	ad_retvec.y = t0 + t4;
+	ad_retvec.y = t0 + (ad_targvec.y * qc::ad_mathlib_cos (ad_targang));
 	// ad_retvec_z = ad_targvec_z;
 	ad_retvec.z = ad_targvec.z;
 	// return(ad_retvec);

@@ -15,17 +15,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -70,7 +64,7 @@ void VR_Parry_DragonObserve (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Parry_DragonObserve);
 	float t0, t2, t3;
-	int t4 = I (86282); // (read before written on a path: the VM's slot)
+	int t4;
 	int m, t1;
 	// entity m = self.owner;
 	m = self->owner.ofs ();
@@ -96,6 +90,7 @@ void VR_Parry_DragonTest ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Parry_DragonTest);
+	float t92;
 	float first;
 	int p, route;
 	// entity p = VR_Player();
@@ -140,10 +135,8 @@ void VR_Parry_DragonTest ()
 	// route.think = VR_Parry_DragonObserve;
 	Ent (route).set (&qfields::think, game::Fn (fnum::VR_Parry_DragonObserve));
 	// route.nextthink = time + min(3, max(0.1, cvar_hget(cvarh_vr_parry_stagger))) + 0.2;
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_parry_stagger);
-	F (OFS_RETURN) = qbi::max_ (0.100000001f, F (OFS_RETURN));
-	F (OFS_RETURN) = qbi::min_ (3.0f, F (OFS_RETURN));
-	Ent (route).set (&qfields::nextthink, (G->time + F (OFS_RETURN)) + 0.200000003f);
+	t92 = qbi::min_ (3.0f, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_parry_stagger)));
+	Ent (route).set (&qfields::nextthink, (G->time + t92) + 0.200000003f);
 	// self.movetarget = route;
 	game::self ().set (&qfields::movetarget, Ent (route));
 	// self.goalentity = route;
@@ -277,10 +270,8 @@ void VR_Parry_SameCallbackTest ()
 	// float first = p.health;
 	first = E (p)->health;
 	// float restored = self == beforeSelf && v_forward == '1 2 3' && v_right == '4 5 6' && v_up == '7 8 9';
-	t0 = (G->self.ofs () == beforeSelf) && qveq (G->v_forward, glm::vec3 (1.0f, 2.0f, 3.0f));
-	t0 = t0 && qveq (G->v_right, glm::vec3 (4.0f, 5.0f, 6.0f));
-	t1 = QI (qveq (G->v_up, glm::vec3 (7.0f, 8.0f, 9.0f)));
-	restored = t0 && QF (t1);
+	restored = (G->self.ofs () == beforeSelf) && qveq (G->v_forward, glm::vec3 (1.0f, 2.0f, 3.0f)) &&
+	           qveq (G->v_right, glm::vec3 (4.0f, 5.0f, 6.0f)) && float (qveq (G->v_up, glm::vec3 (7.0f, 8.0f, 9.0f)));
 	// T_Damage(p, self, self, 10);
 	qc::T_Damage (Ent (p), G->self, G->self, 10.0f);
 	// T_Damage(p, self, self, 10);

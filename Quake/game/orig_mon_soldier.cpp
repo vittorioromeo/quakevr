@@ -18,15 +18,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -178,10 +169,8 @@ static void army_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void()    army_walk1    =[    $prowl_1,    army_walk2    ] {
-	bool t0;
 	// if(random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound(self, CHAN_VOICE, "soldier/idle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_idle_wav, 1.0f, qk::ATTN_IDLE);
@@ -195,10 +184,8 @@ static void army_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void()    army_run1    =[    $run1,        army_run2    ] {
-	bool t0;
 	// if(random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound(self, CHAN_VOICE, "soldier/idle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_idle_wav, 1.0f, qk::ATTN_IDLE);
@@ -212,11 +199,9 @@ static void army_atk5_act (Ent)
 {
 	QCPP_VM ();
 	// void()    army_atk5    =[    $shoot5,    army_atk6    ] {ai_face();
-	float t0;
 	qc::ai_face (game::self ());
 	// if(VR_AimCone_Wait(army_atk5, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::army_atk5), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::army_atk5), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -231,7 +216,7 @@ void army_pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::army_pain);
-	float r, t0;
+	float r;
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
@@ -239,8 +224,7 @@ void army_pain (Ent self, Ent, float damage)
 		return;
 	}
 	// if(MG3_ShrugsOff(100, damage))
-	t0 = qc::MG3_ShrugsOff (100.0f, damage) != 0.0f;
-	if (QI (t0))
+	if (qc::MG3_ShrugsOff (100.0f, damage) != 0.0f)
 	{
 		// return; // QVR: Dawn of the Machine's skill 3 (vr_mg3_bn.qc)
 		return;
@@ -285,7 +269,8 @@ void army_burst_round ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::army_burst_round);
-	glm::vec3 dir, v0;
+	int t90;
+	glm::vec3 dir;
 	// ai_face();
 	qc::ai_face (game::self ());
 	// if(self.enemy == world)
@@ -295,11 +280,10 @@ void army_burst_round ()
 		return;
 	}
 	// sound(self, CHAN_AUTO, VR_BurstSound(), 1, ATTN_NORM); // (not its weapon channel: each round's tail rings on)
-	I (OFS_RETURN) = qc::VR_BurstSound ().id ();
-	qc::sound (G->self, qk::CHAN_AUTO, game::Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+	t90 = qc::VR_BurstSound ().id ();
+	qc::sound (G->self, qk::CHAN_AUTO, game::Str (t90), 1.0f, qk::ATTN_NORM);
 	// dir = self.enemy.origin - self.enemy.velocity * 0.2; // as the shotgun: aimed a little behind a moving target
-	v0 = E (E (G->self)->enemy)->origin;
-	dir = v0 - (E (E (G->self)->enemy)->velocity * 0.200000003f);
+	dir = E (E (G->self)->enemy)->origin - (E (E (G->self)->enemy)->velocity * 0.200000003f);
 	// dir = normalize(dir - self.origin);
 	dir = qbi::normalize (dir - E (G->self)->origin);
 	// vr_pellet_damage = cvar_hget(cvarh_vr_grunt_burst_damage);
@@ -320,10 +304,8 @@ void army_burst ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::army_burst);
-	float t0;
 	// if(!cvar_hget(cvarh_vr_grunt_burst))
-	t0 = qbi::cvar_hget (G->cvarh_vr_grunt_burst);
-	if (!QI (t0))
+	if (!QI (qbi::cvar_hget (G->cvarh_vr_grunt_burst)))
 	{
 		// return;
 		return;
@@ -340,12 +322,10 @@ void army_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::army_fire);
-	float t0;
 	int en;
 	glm::vec3 dir;
 	// if(cvar_hget(cvarh_vr_grunt_burst))
-	t0 = qbi::cvar_hget (G->cvarh_vr_grunt_burst) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_grunt_burst) != 0.0f)
 	{
 		// army_burst_round();
 		qc::army_burst_round ();
@@ -377,14 +357,13 @@ void SoldierDrop ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::SoldierDrop);
 	const Ent self = game::self ();
-	int entPlayer, t0;
+	int entPlayer;
 	// entPlayer = FindEntPlayerForDrop();
 	entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(VR_AG_SoldierDrop())
-	t0 = QI (qc::VR_AG_SoldierDrop (self) != 0.0f);
-	if (t0)
+	if (qc::VR_AG_SoldierDrop (self) != 0.0f)
 	{
 		// return; // VR: an armed grunt's loot: its reserve's ammo (vr_armedgrunt.qc; its weapon fell as it died)
 		return;
@@ -400,24 +379,16 @@ void SoldierDrop ()
 	// DropBackpack();
 	qc::DropBackpack (self);
 	// if(entPlayer != world && ShouldDropEnemyWpn(0.45))
-	t0 = QI (entPlayer != G->world.ofs ());
-	if (t0)
-	{
-		F (OFS_RETURN) = qc::ShouldDropEnemyWpn (0.449999988f);
-	}
-	if (QF (t0) && F (OFS_RETURN))
+	if ((entPlayer != G->world.ofs ()) && qc::ShouldDropEnemyWpn (0.449999988f))
 	{
 		// if(!TryEnemyDrop(self, entPlayer, WID_AXE, 0.2))
-		t0 = QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 2.0f, 0.200000003f));
-		if (!t0)
+		if (!QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 2.0f, 0.200000003f)))
 		{
 			// if(!TryEnemyDrop(self, entPlayer, WID_SHOTGUN, 0.4))
-			t0 = QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 4.0f, 0.400000006f));
-			if (!t0)
+			if (!QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 4.0f, 0.400000006f)))
 			{
 				// if(!TryEnemyDrop(self, entPlayer, WID_SUPER_SHOTGUN, 0.6))
-				t0 = QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 5.0f, 0.600000024f));
-				if (!t0)
+				if (!QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 5.0f, 0.600000024f)))
 				{
 				}
 				// }
@@ -432,10 +403,8 @@ void army_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::army_die);
 	const Ent self = game::self ();
-	float t0;
 	// if(!VR_AG_Dying())
-	t0 = qc::VR_AG_Dying ();
-	if (!QI (t0))
+	if (!QI (qc::VR_AG_Dying ()))
 	{
 		// VR_DropEnemyGun(WID_GRUNTGUN);
 		qc::VR_DropEnemyGun (self, 15.0f);
@@ -461,8 +430,7 @@ void army_die ()
 	// sound(self, CHAN_VOICE, "soldier/death1.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_death1_wav, 1.0f, qk::ATTN_NORM);
 	// if(random() < 0.5)
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		// army_die1();
 		game::playFrame (game::Fn (fnum::army_die1));
@@ -513,11 +481,8 @@ void monster_army ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_army);
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -530,20 +495,15 @@ void monster_army ()
 		return;
 	}
 	// if(VR_AGR_Replace(0)) return; // VR: its armed version in its place, its own rifle (vr_agrunt_repl: vr_armedrepl.qc)
-	t0 = qc::VR_AGR_Replace (0.0f) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AGR_Replace (0.0f) != 0.0f)
 	{
 		return;
 	}
 	// monster_army_precache();
 	qc::monster_army_precache ();
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt){
-	t0 = !qc::VR_OtherFlags ();
-	if (QI (t0))
-	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
-	}
-	if ((t0 && t1) && !E (G->self)->cnt)
+	if ((!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) &&
+	    !E (G->self)->cnt)
 	{
 		// self.cnt = -1;
 		game::self ().set (&qfields::cnt, -1.0f);

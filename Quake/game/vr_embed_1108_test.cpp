@@ -18,16 +18,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -129,12 +123,12 @@ void VR_E8_Step ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_E8_Step);
-	float t4 = F (77556); // (read before written on a path: the VM's slot)
+	int t90;
+	float t4;
 	float t10 = F (85061); // (read before written on a path: the VM's slot)
-	float t, b, k, before, dummy, wid, ternary, ternary_77524, ternary_77527, off, along, behind, t0, t1, t2;
-	int t5 = I (85056); // (read before written on a path: the VM's slot)
-	int p, w, g_, d, ternary_77528, ternary_77529, found;
-	glm::vec3 at, mid, eye, from, to, torso, c, from_77538, v4;
+	float t, b, k, before, dummy, wid, off, along, behind, t0, t1;
+	int p, w, g_, d, found;
+	glm::vec3 at, mid, eye, from, to, torso, c, from_77538;
 	// entity p = self;
 	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
@@ -159,8 +153,7 @@ void VR_E8_Step ()
 			return;
 		}
 		// else if(vr_et_s == 1 && vr_et_m.takedamage && t > 0.1)
-		t0 = (G->vr_et_s == 1.0f) && E (G->vr_et_m)->takedamage;
-		if (t0 && (t > 0.100000001f))
+		if ((G->vr_et_s == 1.0f) && E (G->vr_et_m)->takedamage && (t > 0.100000001f))
 		{
 			// vr_et_m.health = 1;
 			G->vr_et_m.set (&qfields::health, 1.0f);
@@ -186,8 +179,7 @@ void VR_E8_Step ()
 				if (!(k < 24.0f))
 					break;
 				// if(b & VR_AgArmor_Bit(k))
-				t0 = (float)((int)b & (int)qc::VR_AgArmor_Bit (k));
-				if (t0 != 0.0f)
+				if ((float)((int)b & (int)qc::VR_AgArmor_Bit (k)))
 				{
 					// at = limbplace(vr_et_m, k, 3);
 					at = bi::limbplace (G->vr_et_m, k, 3.0f);
@@ -266,8 +258,7 @@ void VR_E8_Step ()
 			return;
 		}
 		// else if(vr_et_s == 3 && t > 0.2)
-		t1 = t > 0.200000003f;
-		if ((G->vr_et_s == 3.0f) && t1)
+		if ((G->vr_et_s == 3.0f) && (t > 0.200000003f))
 		{
 			// VR_Test_Check(vr_e8_g.vr_skewer_p == p, "case 5: a gib skewered on the blade in the hand");
 			qc::VR_Test_Check (float (E (G->vr_e8_g)->vr_skewer_p.ofs () == p), qstr::case_5_a_gib_skewered_on);
@@ -291,13 +282,7 @@ void VR_E8_Step ()
 				// VR_Gib_TraceHeld(from, to); // (FireBulletsImpl's, after its traceline)
 				qc::VR_Gib_TraceHeld (game::self (), from, to);
 				// VR_Test_Check(trace_ent == vr_e8_g && vr_e8_g.vr_skewer_p == world && vr_e8_g.takedamage,
-				t0 = G->trace_ent == G->vr_e8_g;
-				if (QI (t0))
-				{
-					t1 = E (G->vr_e8_g)->vr_skewer_p == G->world;
-				}
-				t0 = t0 && t1;
-				t0 = t0 && E (G->vr_e8_g)->takedamage;
+				t0 = (G->trace_ent == G->vr_e8_g) && (E (G->vr_e8_g)->vr_skewer_p == G->world) && E (G->vr_e8_g)->takedamage;
 				// sprintf("a shot across it hits it, off the blade (the trace alone met it %g; it hit %s)", before, trace_ent.classname));
 				bi::sprintf (qstr::a_shot_across_it_hits_it, before, E (G->trace_ent)->classname.bits ());
 				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -338,8 +323,7 @@ void VR_E8_Step ()
 			return;
 		}
 		// if(vr_et_s == 0 && vr_e8_rag == 1)
-		t1 = G->vr_e8_rag == 1.0f;
-		if ((G->vr_et_s == 0.0f) && t1)
+		if ((G->vr_et_s == 0.0f) && (G->vr_e8_rag == 1.0f))
 		{
 			// if(vr_et_m.health > 0 && t > 0.1)
 			if ((E (G->vr_et_m)->health > 0.0f) && (t > 0.100000001f))
@@ -357,13 +341,8 @@ void VR_E8_Step ()
 			if ((E (G->vr_et_m)->health <= 0.0f) && (t > 2.5f))
 			{
 				// VR_Test_Check(isragdoll(vr_et_m) && !vr_et_m.vr_gib, "case 6: the grunt lies dead, a ragdoll");
-				t0 = bi::isragdoll (G->vr_et_m);
-				t1 = t0 != 0.0f;
-				if (QI (t1))
-				{
-					t1 = !E (G->vr_et_m)->vr_gib;
-				}
-				qc::VR_Test_Check (float (t0 && t1), qstr::case_6_the_grunt_lies_dead);
+				qc::VR_Test_Check (float (bi::isragdoll (G->vr_et_m) && !E (G->vr_et_m)->vr_gib),
+				                   qstr::case_6_the_grunt_lies_dead);
 				// vr_ee_target = vr_et_m;
 				G->vr_ee_target = G->vr_et_m;
 				// vr_eh_down = 1;
@@ -391,22 +370,16 @@ void VR_E8_Step ()
 			return;
 		}
 		// if(VR_EH_Blow(WID_AXE, 7, 0, TRUE, t))
-		t0 = qc::VR_EH_Blow (2.0f, 7.0f, 0.0f, 1.0f, t) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_EH_Blow (2.0f, 7.0f, 0.0f, 1.0f, t) != 0.0f)
 		{
 			// VR_Test_Check(!vr_et_m.vr_gib && vr_et_m.model != string_null, sprintf("an axe swung into it doesn't gib it (its blow %.1f on its corpse health, overkill %g)",
-			t0 = !E (G->vr_et_m)->vr_gib;
-			if (QI (t0))
-			{
-				t1 = QCPP_SNE (E (G->vr_et_m)->model, G->string_null);
-			}
-			t0 = t0 && t1;
+			t0 = !E (G->vr_et_m)->vr_gib && QCPP_SNE (E (G->vr_et_m)->model, G->string_null);
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_corpse_gib_overkill);
 			bi::sprintf (qstr::an_axe_swung_into_it_doesn, G->vr_corpse_last_hit, F (OFS_RETURN));
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(VR_EH_Blade() != world, "the axe stays in it, held");
-			I (OFS_RETURN) = qc::VR_EH_Blade (game::self ()).ofs ();
-			qc::VR_Test_Check (float (I (OFS_RETURN) != G->world.ofs ()), qstr::the_axe_stays_in_it_held);
+			t90 = qc::VR_EH_Blade (game::self ()).ofs ();
+			qc::VR_Test_Check (float (t90 != G->world.ofs ()), qstr::the_axe_stays_in_it_held);
 			// vr_ee_target = world;
 			G->vr_ee_target = G->world;
 			// vr_eh_down = 0;
@@ -431,15 +404,7 @@ void VR_E8_Step ()
 		// float dummy = vr_et_case <= 8;
 		dummy = G->vr_et_case <= 8.0f;
 		// float wid = (vr_et_case == 7 || vr_et_case == 9) ? WID_AXE : WID_SWORD;
-		if ((G->vr_et_case == 7.0f) || (G->vr_et_case == 9.0f))
-		{
-			ternary = 2.0f;
-		}
-		else
-		{
-			ternary = 13.0f;
-		}
-		wid = ternary;
+		wid = (G->vr_et_case == 7.0f) || (G->vr_et_case == 9.0f) ? 2.0f : 13.0f;
 		// if(vr_et_s == 0 && vr_e8_rag == 0)
 		if ((G->vr_et_s == 0.0f) && (G->vr_e8_rag == 0.0f))
 		{
@@ -450,15 +415,7 @@ void VR_E8_Step ()
 			// localcmd("vr_wounds_debug 1\n");
 			bi::localcmd (qstr::vr_wounds_debug_1_nl);
 			// entity g = VR_ET_Grunt(wid == WID_AXE ? 44 : 54);
-			if (wid == 2.0f)
-			{
-				ternary_77524 = 44.0f;
-			}
-			else
-			{
-				ternary_77524 = 54.0f;
-			}
-			g_ = qc::VR_ET_Grunt (ternary_77524).ofs ();
+			g_ = qc::VR_ET_Grunt (wid == 2.0f ? 44.0f : 54.0f).ofs ();
 			// if(dummy)
 			if (dummy != 0.0f)
 			{
@@ -499,8 +456,7 @@ void VR_E8_Step ()
 			return;
 		}
 		// if(vr_et_s == 0 && vr_e8_rag == 1)
-		t1 = G->vr_e8_rag == 1.0f;
-		if ((G->vr_et_s == 0.0f) && t1)
+		if ((G->vr_et_s == 0.0f) && (G->vr_e8_rag == 1.0f))
 		{
 			// if(t > 0.6)
 			if (t > 0.600000024f)
@@ -525,38 +481,16 @@ void VR_E8_Step ()
 				G->vr_et_m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			}
 			// if(VR_EH_Blow(wid, wid == WID_AXE ? 7 : 6, 0, wid == WID_AXE, t))
-			if (wid == 2.0f)
-			{
-				ternary_77527 = 7.0f;
-			}
-			else
-			{
-				ternary_77527 = 6.0f;
-			}
-			t0 = qc::VR_EH_Blow (wid, ternary_77527, 0.0f, float (wid == 2.0f), t) != 0.0f;
-			if (QI (t0))
+			if (qc::VR_EH_Blow (wid, wid == 2.0f ? 7.0f : 6.0f, 0.0f, float (wid == 2.0f), t) != 0.0f)
 			{
 				// VR_Test_Check(VR_EH_Blade() != world, sprintf("case %g: the %s stays in the %s", vr_et_case,
 				I (OFS_RETURN) = qc::VR_EH_Blade (game::self ()).ofs ();
 				t0 = I (OFS_RETURN) != G->world.ofs ();
 				// wid == WID_AXE ? "axe swung" : "sword's stab", dummy ? "dummy" : "grunt"));
-				if (wid == 2.0f)
-				{
-					ternary_77528 = qstr::axe_swung.id ();
-				}
-				else
-				{
-					ternary_77528 = qstr::sword_s_stab.id ();
-				}
-				if (dummy != 0.0f)
-				{
-					ternary_77529 = qstr::dummy.id ();
-				}
-				else
-				{
-					ternary_77529 = qstr::grunt.id ();
-				}
-				bi::sprintf (qstr::case_g_the_s_stays_in, G->vr_et_case, ternary_77528, ternary_77529);
+				bi::sprintf (qstr::case_g_the_s_stays_in,
+				             G->vr_et_case,
+				             wid == 2.0f ? qstr::axe_swung.id () : qstr::sword_s_stab.id (),
+				             dummy != 0.0f ? qstr::dummy.id () : qstr::grunt.id ());
 				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 				// VR_ET_To(10);
 				qc::VR_ET_To (10.0f);
@@ -565,8 +499,7 @@ void VR_E8_Step ()
 			return;
 		}
 		// if(vr_et_s == 10 && t > 0.2) // (before the stuck blade's own bleeding adds to it)
-		t1 = t > 0.200000003f;
-		if ((G->vr_et_s == 10.0f) && t1)
+		if ((G->vr_et_s == 10.0f) && (t > 0.200000003f))
 		{
 			// localcmd(sprintf("echo embedblood: %g stuck\nvr_gore_hands_info\n", vr_et_case));
 			bi::localcmd (bi::sprintf (qstr::echo_embedblood_g_stuck_nl_vr, G->vr_et_case));
@@ -574,10 +507,11 @@ void VR_E8_Step ()
 			if (w != G->world.ofs ())
 			{
 				// VR_EH_HandTo(VRGetHandPos(cVR_MainHand) - w.vr_stick_dir * 50, 1.6);
-				v4 = (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f);
 				// testfails3: in 0.8 s, not 1.6: eased in, that tug read 0.40 of the 0.80 m/s an axe in a living body needs.
 				// closeswing: 0.6: at 0.8 it read 0.78 in some runs ("tugged too gently"), and the axe stayed in.
-				qc::VR_EH_HandTo (v4 - (E (w)->vr_stick_dir * 50.0f), 0.600000024f);
+				qc::VR_EH_HandTo (((E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f)) -
+				                      (E (w)->vr_stick_dir * 50.0f),
+				                  0.600000024f);
 			}
 			// VR_ET_To(11);
 			qc::VR_ET_To (11.0f);
@@ -585,29 +519,12 @@ void VR_E8_Step ()
 			return;
 		}
 		// else if(vr_et_s == 11 && ((w == world && VRGetEntWeapon(p, cVR_MainHand) == wid) || t > 4))
-		t0 = G->vr_et_s == 11.0f;
-		if (QI (t0))
-		{
-			t1 = w == G->world.ofs ();
-			if (QI (t1))
-			{
-				t2 = E (p)->weapon;
-				t5 = QI (t2 + (E (p)->weapon2 * 0.0f));
-				t4 = QF (t5) == wid;
-			}
-			t1 = t1 && t4;
-			t1 = t1 || (t > 4.0f);
-		}
-		if (t0 && t1)
+		if ((G->vr_et_s == 11.0f) &&
+		    (((w == G->world.ofs ()) && ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == wid)) || (t > 4.0f)))
 		{
 			// VR_Test_Check(w == world && VRGetEntWeapon(p, cVR_MainHand) == wid, "pulled out: back in the hand");
-			t0 = w == G->world.ofs ();
-			if (QI (t0))
-			{
-				t1 = E (p)->weapon;
-				t5 = QI ((t1 + (E (p)->weapon2 * 0.0f)) == wid);
-			}
-			qc::VR_Test_Check (float (t0 && QF (t5)), qstr::pulled_out_back_in_the_hand);
+			qc::VR_Test_Check (float ((w == G->world.ofs ()) && ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == wid)),
+			                   qstr::pulled_out_back_in_the_hand);
 			// VR_ET_To(12);
 			qc::VR_ET_To (12.0f);
 			// return;
@@ -655,12 +572,7 @@ void VR_E8_Step ()
 		return;
 	}
 	// if(vr_et_m != world && vr_et_m.health > 0)
-	t0 = G->vr_et_m != G->world;
-	if (QI (t0))
-	{
-		t5 = QI (E (G->vr_et_m)->health > 0.0f);
-	}
-	if (t0 && QF (t5))
+	if ((G->vr_et_m != G->world) && (E (G->vr_et_m)->health > 0.0f))
 	{
 		// vr_et_m.nextthink = time + 0.5;
 		G->vr_et_m.set (&qfields::nextthink, G->time + 0.5f);
@@ -683,8 +595,7 @@ void VR_E8_Step ()
 			bi::localcmd (qstr::tune_vr_embed_brake_0_nl);
 		}
 		// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
-		t0 = qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, 0.0f, t) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, 0.0f, t) != 0.0f)
 		{
 			// VR_ET_To(10);
 			qc::VR_ET_To (10.0f);
@@ -693,16 +604,10 @@ void VR_E8_Step ()
 		return;
 	}
 	// if(vr_et_case == 0 && vr_et_s == 10)
-	t5 = QI (G->vr_et_s == 10.0f);
-	if ((G->vr_et_case == 0.0f) && QF (t5))
+	if ((G->vr_et_case == 0.0f) && (G->vr_et_s == 10.0f))
 	{
 		// VR_Test_Check(w != world && vr_et_m.health <= 0, sprintf("case 0: a stab that kills is stuck (blade %g, health %g)", w != world, vr_et_m.health));
-		t0 = w != G->world.ofs ();
-		if (QI (t0))
-		{
-			t5 = QI (E (G->vr_et_m)->health <= 0.0f);
-		}
-		t0 = t0 && QF (t5);
+		t0 = (w != G->world.ofs ()) && (E (G->vr_et_m)->health <= 0.0f);
 		bi::sprintf (qstr::case_0_a_stab_that_kills, float (w != G->world.ofs ()), E (G->vr_et_m)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// if(w == world)
@@ -727,21 +632,14 @@ void VR_E8_Step ()
 		return;
 	}
 	// if(vr_et_case == 0 && vr_et_s == 11 && t > 2)
-	t0 = (G->vr_et_case == 0.0f) && (G->vr_et_s == 11.0f);
-	if (t0 && (t > 2.0f))
+	if ((G->vr_et_case == 0.0f) && (G->vr_et_s == 11.0f) && (t > 2.0f))
 	{
 		// vector torso = limbplace(vr_et_m, 0, 3);
 		torso = bi::limbplace (G->vr_et_m, 0.0f, 3.0f);
 		// float off = vlen(vr_et_w.vr_stick_at - torso);
 		off = qbi::vlen (E (G->vr_et_w)->vr_stick_at - torso);
 		// VR_Test_Check(VR_AxeStick_InMonster(vr_et_w) && !VR_Embed_Held(vr_et_w), sprintf("let go: it stays in the body (kind %g)", vr_et_w.vr_stick_kind));
-		t0 = qc::VR_AxeStick_InMonster (G->vr_et_w);
-		t5 = QI (t0 != 0.0f);
-		if (t5)
-		{
-			t5 = QI (!qc::VR_Embed_Held (G->vr_et_w));
-		}
-		t0 = t0 && QF (t5);
+		t0 = qc::VR_AxeStick_InMonster (G->vr_et_w) && !qc::VR_Embed_Held (G->vr_et_w);
 		bi::sprintf (qstr::let_go_it_stays_in_the, E (G->vr_et_w)->vr_stick_kind);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(off < 32, sprintf("the body fallen, the blade with it: its wound %.1f units from the torso (at %v, the torso %v)", off, vr_et_w.vr_stick_at, torso
@@ -754,8 +652,7 @@ void VR_E8_Step ()
 		return;
 	}
 	// if((vr_et_case == 1 || vr_et_case == 2) && vr_et_s == 10)
-	t0 = (G->vr_et_case == 1.0f) || (G->vr_et_case == 2.0f);
-	if (t0 && (G->vr_et_s == 10.0f))
+	if (((G->vr_et_case == 1.0f) || (G->vr_et_case == 2.0f)) && (G->vr_et_s == 10.0f))
 	{
 		// VR_Test_Check(w != world, sprintf("case %g: stuck", vr_et_case));
 		t0 = w != G->world.ofs ();
@@ -789,8 +686,7 @@ void VR_E8_Step ()
 		return;
 	}
 	// if((vr_et_case == 1 || vr_et_case == 2) && vr_et_s == 12)
-	t0 = (G->vr_et_case == 1.0f) || (G->vr_et_case == 2.0f);
-	if (t0 && (G->vr_et_s == 12.0f))
+	if (((G->vr_et_case == 1.0f) || (G->vr_et_case == 2.0f)) && (G->vr_et_s == 12.0f))
 	{
 		// float along = p.velocity * vr_e8_at / VRMetersToUnits();
 		t0 = qdot (E (p)->velocity, G->vr_e8_at);
@@ -841,8 +737,7 @@ void VR_E8_Step ()
 		return;
 	}
 	// if(vr_et_case == 3 && vr_et_s == 13 && t > 0.3)
-	t0 = (G->vr_et_case == 3.0f) && (G->vr_et_s == 13.0f);
-	if (t0 && (t > 0.300000012f))
+	if ((G->vr_et_case == 3.0f) && (G->vr_et_s == 13.0f) && (t > 0.300000012f))
 	{
 		// vector c = VR_Forcegrab_Centre(vr_et_w);
 		c = qc::VR_Forcegrab_Centre (G->vr_et_w);
@@ -856,8 +751,7 @@ void VR_E8_Step ()
 		QSETV (OFS_RETURN, qbi::normalize (c - from_77538));
 		found = qc::VR_Forcegrab_FindTargetAlong (game::self (), from_77538, QV (OFS_RETURN)).ofs ();
 		// VR_Test_Check(VR_AxeStick_InMonster(vr_et_w) && found == vr_et_w, sprintf("a force grab finds the blade in its own host (found %s, the line meets the body first
-		t0 = qc::VR_AxeStick_InMonster (G->vr_et_w);
-		t0 = t0 && (found == G->vr_et_w.ofs ());
+		t0 = qc::VR_AxeStick_InMonster (G->vr_et_w) && (found == G->vr_et_w.ofs ());
 		bi::sprintf (qstr::a_force_grab_finds_the_blade, E (found)->classname.bits (), behind);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_E8_Next();

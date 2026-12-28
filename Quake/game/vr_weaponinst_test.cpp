@@ -14,18 +14,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int weapon = 50;
 constexpr int weaponflags = 124;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -80,23 +74,24 @@ void VR_WeaponInst_TestList (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponInst_TestList);
+	float t90, t92;
+	int t91;
 	float t1 = F (83820); // (read before written on a path: the VM's slot)
 	float hs, records, t0;
 	int t2 = I (83821); // (read before written on a path: the VM's slot)
-	int t3 = I (83822); // (read before written on a path: the VM's slot)
+	int t3;
 	int s, e;
 	// if(self.vr_weapon_load_until > 0)
 	if (self->vr_weapon_load_until > 0.0f)
 	{
 		// max(0, self.vr_weapon_load_until - time),
-		F (OFS_RETURN) = qbi::max_ (0.0f, self->vr_weapon_load_until - G->time);
+		t90 = qbi::max_ (0.0f, self->vr_weapon_load_until - G->time);
 		// self.vr_weapon_load_main != world && self.vr_weapon_load_main == self.weaponinst,
 		t0 = self->vr_weapon_load_main != G->world;
-		t1 = F (OFS_RETURN);
+		t1 = t90;
 		if (QI (t0))
 		{
-			t3 = self->weaponinst.ofs ();
-			t2 = QI (self->vr_weapon_load_main.ofs () == t3);
+			t2 = QI (self->vr_weapon_load_main.ofs () == self->weaponinst.ofs ());
 		}
 		t0 = t0 && QF (t2);
 		// self.vr_weapon_load_off != world && self.vr_weapon_load_off == self.weaponinst2));
@@ -110,8 +105,8 @@ void VR_WeaponInst_TestList (Ent self)
 	// string s = sprintf("weaponinst: main %s | off %s", VR_WeaponInst_TestDesc(self.weaponinst, self.weapon),
 	// VR_WeaponInst_TestDesc(self.weaponinst2, self.weapon2));
 	t0 = qc::VR_WeaponInst_TestDesc (self->weaponinst, self->weapon).bits ();
-	I (OFS_RETURN) = qc::VR_WeaponInst_TestDesc (self->weaponinst2, self->weapon2).id ();
-	s = bi::sprintf (qstr::weaponinst_main_s_off_s, t0, F (OFS_RETURN)).id ();
+	t91 = qc::VR_WeaponInst_TestDesc (self->weaponinst2, self->weapon2).id ();
+	s = bi::sprintf (qstr::weaponinst_main_s_off_s, t0, QF (t91)).id ();
 	// for(hs = QVR_HS_LEFT_SHOULDER_HOLSTER; hs <= QVR_HS_RIGHT_UPPER_HOLSTER; hs++)
 	hs = qk::QVR_HS_LEFT_SHOULDER_HOLSTER;
 	for (;;)
@@ -130,8 +125,8 @@ void VR_WeaponInst_TestList (Ent self)
 			// s = strcat(s, sprintf(" | holster %g %s", hs, VR_WeaponInst_TestDesc(VRGetEntHolsterWeaponInst(self, hs),
 			// getHolsterWeapon(hs))));
 			t0 = qc::VRGetEntHolsterWeaponInst (self, hs).bits ();
-			F (OFS_RETURN) = qc::getHolsterWeapon (self, hs);
-			I (OFS_RETURN) = qc::VR_WeaponInst_TestDesc (Ent (QI (t0)), F (OFS_RETURN)).id ();
+			t92 = qc::getHolsterWeapon (self, hs);
+			I (OFS_RETURN) = qc::VR_WeaponInst_TestDesc (Ent (QI (t0)), t92).id ();
 			bi::sprintf (qstr::holster_g_s, hs, F (OFS_RETURN));
 			s = bi::strcat (Str (s), Str (QI (F (OFS_RETURN)))).id ();
 		}
@@ -163,8 +158,7 @@ void VR_WeaponInst_TestList (Ent self)
 		if (!e)
 			break;
 		// if(vlen(e.origin - self.origin) < 512)
-		t0 = qbi::vlen (E (e)->origin - self->origin) < 512.0f;
-		if (QI (t0))
+		if (qbi::vlen (E (e)->origin - self->origin) < 512.0f)
 		{
 			// s = strcat(s, sprintf(" | lying %s %.0fu", VR_WeaponInst_TestDesc(e.weaponinst, e.weapon), vlen(e.origin - self.origin)));
 			t0 = qc::VR_WeaponInst_TestDesc (E (e)->weaponinst, E (e)->weapon).bits ();
@@ -186,11 +180,9 @@ void VR_WeaponInst_Test ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponInst_Test);
-	float t4 = F (77510); // (read before written on a path: the VM's slot)
-	float t12 = F (77518); // (read before written on a path: the VM's slot)
-	float step, slot, hand, ternary, bestDist, t0, t2, t9, t13, t15, t16, t18;
+	float t12;
+	float step, slot, hand, bestDist, t0, t9, t16;
 	int best, e;
-	bool t19;
 	// float step = cvar_hget(cvarh_vr_test_weaponinst);
 	step = qbi::cvar_hget (G->cvarh_vr_test_weaponinst);
 	// float slot = cvar_hget(cvarh_vr_test_weaponinst_slot);
@@ -206,13 +198,7 @@ void VR_WeaponInst_Test ()
 	{
 		// if(VRIsHandWeaponless(self, cVR_MainHand) || getHolsterWeapon(slot) != WID_FIST)
 		t0 = E (G->self)->weapon;
-		t4 = (t0 + (E (G->self)->weapon2 * 0.0f)) == 0.0f;
-		t2 = t4 != 0.0f;
-		if (!QI (t2))
-		{
-			t2 = qc::getHolsterWeapon (game::self (), slot) != 0.0f;
-		}
-		if (t4 || t2)
+		if (((t0 + (E (G->self)->weapon2 * 0.0f)) == 0.0f) || (qc::getHolsterWeapon (game::self (), slot) != 0.0f))
 		{
 			// bprint("weaponinst test: no weapon in the main hand, or the holster is full\n");
 			bi::bprint (qstr::weaponinst_test_no_weapon_in_the);
@@ -226,12 +212,7 @@ void VR_WeaponInst_Test ()
 	else if (step == 2.0f)
 	{
 		// if(!VRIsHandEmpty(self, cVR_MainHand) || getHolsterWeapon(slot) == WID_FIST)
-		t2 = !qc::VRIsHandEmpty (G->self, qk::cVR_MainHand);
-		if (!QI (t2))
-		{
-			t4 = qc::getHolsterWeapon (game::self (), slot) == 0.0f;
-		}
-		if (t2 || t4)
+		if (!qc::VRIsHandEmpty (G->self, qk::cVR_MainHand) || (qc::getHolsterWeapon (game::self (), slot) == 0.0f))
 		{
 			// bprint("weaponinst test: the main hand isn't empty, or the holster is\n");
 			bi::bprint (qstr::weaponinst_test_the_main_hand_isn);
@@ -245,15 +226,7 @@ void VR_WeaponInst_Test ()
 	else if ((step == 3.0f) || (step == 9.0f))
 	{
 		// float hand = step == 3 ? cVR_MainHand : cVR_OffHand;
-		if (step == 3.0f)
-		{
-			ternary = qk::cVR_MainHand;
-		}
-		else
-		{
-			ternary = qk::cVR_OffHand;
-		}
-		hand = ternary;
+		hand = step == 3.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 		// DropWeaponInHand(self, hand, VRGetEntWeapon(self, hand), VRGetEntWeaponFlags(self, hand));
 		t9 = (E (G->self)->weapon * (hand != qk::cVR_OffHand)) + (E (G->self)->weapon2 * (hand == qk::cVR_OffHand));
 		qc::DropWeaponInHand (game::self (),
@@ -279,8 +252,7 @@ void VR_WeaponInst_Test ()
 			if (!e)
 				break;
 			// if(vlen(e.origin - self.origin) < bestDist)
-			t9 = qbi::vlen (E (e)->origin - E (G->self)->origin) < bestDist;
-			if (QI (t9))
+			if (qbi::vlen (E (e)->origin - E (G->self)->origin) < bestDist)
 			{
 				// best = e;
 				best = e;
@@ -309,13 +281,7 @@ void VR_WeaponInst_Test ()
 	{
 		// if(VRIsHandWeaponless(self, cVR_MainHand) || !VRIsHandEmpty(self, cVR_OffHand))
 		t9 = E (G->self)->weapon;
-		t15 = (t9 + (E (G->self)->weapon2 * 0.0f)) == 0.0f;
-		t13 = t15 != 0.0f;
-		if (!QI (t13))
-		{
-			t13 = !qc::VRIsHandEmpty (G->self, 0.0f);
-		}
-		if (t15 || t13)
+		if (((t9 + (E (G->self)->weapon2 * 0.0f)) == 0.0f) || !qc::VRIsHandEmpty (G->self, 0.0f))
 		{
 			// bprint("weaponinst test: no weapon in the main hand, or the off hand isn't empty\n");
 			bi::bprint (qstr::weaponinst_test_no_weapon_in_the_2);
@@ -338,13 +304,7 @@ void VR_WeaponInst_Test ()
 	{
 		// if(VRIsHandWeaponless(self, cVR_OffHand) || !VRIsHandEmpty(self, cVR_MainHand))
 		t16 = E (G->self)->weapon2;
-		t18 = ((E (G->self)->weapon * 0.0f) + t16) == 0.0f;
-		t19 = t18 != 0.0f;
-		if (!t19)
-		{
-			t19 = !qc::VRIsHandEmpty (G->self, qk::cVR_MainHand);
-		}
-		if (t18 || t19)
+		if ((((E (G->self)->weapon * 0.0f) + t16) == 0.0f) || !qc::VRIsHandEmpty (G->self, qk::cVR_MainHand))
 		{
 			// bprint("weaponinst test: no weapon in the off hand, or the main hand isn't empty\n");
 			bi::bprint (qstr::weaponinst_test_no_weapon_in_the_3);

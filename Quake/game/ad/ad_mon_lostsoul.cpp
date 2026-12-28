@@ -15,9 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int skin = 31;
@@ -30,9 +27,6 @@ constexpr int angles_z = 21;
 constexpr int angles_x = 19;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -99,21 +93,15 @@ void ad_lost_update (Ent self, float ad_fstate)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_update);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0, t2;
-	glm::vec3 v0;
+	float t1;
+	float t0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
 	// if (self.ad_idletimer < time && self.state == ad_LOST_STATE_RUN)
-	t0 = self->ad_idletimer < G->time;
-	if (QI (t0))
-	{
-		t1 = self->state == qk::ad_LOST_STATE_RUN;
-	}
-	if (t0 && t1)
+	if ((self->ad_idletimer < G->time) && (self->state == qk::ad_LOST_STATE_RUN))
 	{
 		// ad_monster_idle_sound();
 		qc::ad_monster_idle_sound (self);
@@ -142,20 +130,10 @@ void ad_lost_update (Ent self, float ad_fstate)
 		QCPP_STOREP (QI (t1), QI (self->ad_exactskin));
 	}
 	// if (self.state == ad_LOST_STATE_STAND || self.state == ad_LOST_STATE_GUARD) {
-	t0 = self->state == qk::ad_LOST_STATE_STAND;
-	if (!QI (t0))
-	{
-		t1 = self->state == qk::ad_LOST_STATE_GUARD;
-	}
-	if (t0 || t1)
+	if ((self->state == qk::ad_LOST_STATE_STAND) || (self->state == qk::ad_LOST_STATE_GUARD))
 	{
 		// if (self.velocity_x == 0 && self.velocity_y == 0) {
-		t0 = self->velocity.x == 0.0f;
-		if (QI (t0))
-		{
-			t1 = self->velocity.y == 0.0f;
-		}
-		if (t0 && t1)
+		if ((self->velocity.x == 0.0f) && (self->velocity.y == 0.0f))
 		{
 			// if (self.ad_attack_timer < time) {
 			if (self->ad_attack_timer < G->time)
@@ -181,35 +159,19 @@ void ad_lost_update (Ent self, float ad_fstate)
 		}
 		else
 		{
-			v0 = self->velocity * self->ad_velocityfriction;
-			self.set (&qfields::velocity, v0);
+			self.set (&qfields::velocity, self->velocity * self->ad_velocityfriction);
 			// if (self.velocity_x > -5 && self.velocity_x < 5) self.velocity_x = 0;
-			t0 = self->velocity.x > -5.0f;
-			if (QI (t0))
-			{
-				t1 = self->velocity.x < 5.0f;
-			}
-			if (t0 && t1)
+			if ((self->velocity.x > -5.0f) && (self->velocity.x < 5.0f))
 			{
 				QSETF (self, fld::velocity, 575426, 0.0f);
 			}
 			// if (self.velocity_y > -5 && self.velocity_y < 5) self.velocity_y = 0;
-			t0 = self->velocity.y > -5.0f;
-			if (QI (t0))
-			{
-				t1 = self->velocity.y < 5.0f;
-			}
-			if (t0 && t1)
+			if ((self->velocity.y > -5.0f) && (self->velocity.y < 5.0f))
 			{
 				QSETF (self, fld::velocity_y, 575435, 0.0f);
 			}
 			// if (self.velocity_z > -5 && self.velocity_z < 5) self.velocity_z = 0;
-			t0 = self->velocity.z > -5.0f;
-			if (QI (t0))
-			{
-				t1 = self->velocity.z < 5.0f;
-			}
-			if (t0 && t1)
+			if ((self->velocity.z > -5.0f) && (self->velocity.z < 5.0f))
 			{
 				QSETF (self, fld::velocity_z, 575444, 0.0f);
 			}
@@ -225,12 +187,9 @@ void ad_lost_update (Ent self, float ad_fstate)
 			t0 = G->time + 4.0f;
 			t1 = qbi::random ();
 			t1 = t1 + qbi::random ();
-			t2 = qbi::random () * 4.0f;
-			t0 = t0 + (t1 + t2);
-			self.set (&qfields::ad_meleeattack, t0);
+			self.set (&qfields::ad_meleeattack, t0 + (t1 + (qbi::random () * 4.0f)));
 			// if (random() < 0.5) self.lefty = 1;
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				self.set (&qfields::lefty, 1.0f);
 				// else self.lefty = -1;
@@ -246,8 +205,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 			// self.ad_attack_sidestep = 0;
 			self.set (&qfields::ad_attack_sidestep, 0.0f);
 			// self.ad_attack_sidedeny = rint(4 + random()*4);
-			t0 = qbi::random () * 4.0f;
-			self.set (&qfields::ad_attack_sidedeny, qbi::rint (4.0f + t0));
+			self.set (&qfields::ad_attack_sidedeny, qbi::rint (4.0f + (qbi::random () * 4.0f)));
 		}
 		// self.ad_attack_sidestep = self.ad_attack_sidestep + 1;
 		self.set (&qfields::ad_attack_sidestep, self->ad_attack_sidestep + 1.0f);
@@ -294,45 +252,26 @@ void ad_lost_update (Ent self, float ad_fstate)
 			}
 		}
 	}
-	t0 = self->state == qk::ad_LOST_STATE_STAND;
-	if (!QI (t0))
-	{
-		t1 = self->state == qk::ad_LOST_STATE_WALK;
-	}
-	if (t0 || t1)
+	if ((self->state == qk::ad_LOST_STATE_STAND) || (self->state == qk::ad_LOST_STATE_WALK))
 	{
 		// if (self.count == 0 && self.ad_idlereverse) {
-		t1 = self->ad_idlereverse;
-		if ((self->count == 0.0f) && t1)
+		if ((self->count == 0.0f) && self->ad_idlereverse)
 		{
 			// if (self.ad_idlebusy == ad_LOST_TURNLEFT || self.ad_idlebusy == ad_LOST_TURNRIGHT) {
-			t0 = self->ad_idlebusy == qk::ad_LOST_TURNLEFT;
-			if (!QI (t0))
-			{
-				t1 = self->ad_idlebusy == qk::ad_LOST_TURNRIGHT;
-			}
-			if (t0 || t1)
+			if ((self->ad_idlebusy == qk::ad_LOST_TURNLEFT) || (self->ad_idlebusy == qk::ad_LOST_TURNRIGHT))
 			{
 				// self.ad_idlebusy = ad_LOST_IDLE;
 				self.set (&qfields::ad_idlebusy, 0.0f);
 				// self.ad_idlereverse = ad_FALSE;
 				self.set (&qfields::ad_idlereverse, 0.0f);
 				// self.waitmin = time + 2 + random() * 4;
-				t0 = G->time + 2.0f;
-				t1 = qbi::random () * 4.0f;
-				t0 = t0 + t1;
-				self.set (&qfields::waitmin, t0);
+				self.set (&qfields::waitmin, (G->time + 2.0f) + (qbi::random () * 4.0f));
 			}
 			// else if (self.count == ad_LOST_ANIMBLOCK-1 && !self.ad_idlereverse) {
 		}
 		else
 		{
-			t0 = self->count == 5.0f;
-			if (QI (t0))
-			{
-				t1 = !self->ad_idlereverse;
-			}
-			if (t0 && t1)
+			if ((self->count == 5.0f) && !self->ad_idlereverse)
 			{
 				// if (self.state == ad_LOST_STATE_WALK) {
 				if (self->state == qk::ad_LOST_STATE_WALK)
@@ -359,22 +298,14 @@ void ad_lost_update (Ent self, float ad_fstate)
 					{
 						self.set (&qfields::ad_idlebusy, 0.0f);
 						// self.waitmin = time + 2 + random() * 4;
-						t0 = G->time + 2.0f;
-						t1 = qbi::random () * 4.0f;
-						t0 = t0 + t1;
-						self.set (&qfields::waitmin, t0);
+						self.set (&qfields::waitmin, (G->time + 2.0f) + (qbi::random () * 4.0f));
 						// else {
 						// if (self.ad_idlebusy == ad_LOST_IDLE && self.waitmin < time) {
 					}
 				}
 				else
 				{
-					t0 = self->ad_idlebusy == qk::ad_LOST_IDLE;
-					if (QI (t0))
-					{
-						t1 = self->waitmin < G->time;
-					}
-					if (t0 && t1)
+					if ((self->ad_idlebusy == qk::ad_LOST_IDLE) && (self->waitmin < G->time))
 					{
 						// self.lip = random();
 						self.set (&qfields::lip, qbi::random ());
@@ -402,20 +333,12 @@ void ad_lost_update (Ent self, float ad_fstate)
 					}
 					else
 					{
-						t0 = self->ad_idlebusy == qk::ad_LOST_IDLEB;
-						if (!QI (t0))
-						{
-							t1 = self->ad_idlebusy == qk::ad_LOST_IDLEF;
-						}
-						if (t0 || t1)
+						if ((self->ad_idlebusy == qk::ad_LOST_IDLEB) || (self->ad_idlebusy == qk::ad_LOST_IDLEF))
 						{
 							// self.ad_idlebusy = ad_LOST_IDLE;
 							self.set (&qfields::ad_idlebusy, 0.0f);
 							// self.waitmin = time + 2 + random() * 4;
-							t0 = G->time + 2.0f;
-							t1 = qbi::random () * 4.0f;
-							t0 = t0 + t1;
-							self.set (&qfields::waitmin, t0);
+							self.set (&qfields::waitmin, (G->time + 2.0f) + (qbi::random () * 4.0f));
 							// else if (self.ad_idlebusy == ad_LOST_TURNLEFT) {
 						}
 						else if (self->ad_idlebusy == qk::ad_LOST_TURNLEFT)
@@ -423,10 +346,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 							// self.ad_idlebusy = ad_LOST_IDLELEFT;
 							self.set (&qfields::ad_idlebusy, qk::ad_LOST_IDLELEFT);
 							// self.waitmin = time + 2 + random() * 4;
-							t0 = G->time + 2.0f;
-							t1 = qbi::random () * 4.0f;
-							t0 = t0 + t1;
-							self.set (&qfields::waitmin, t0);
+							self.set (&qfields::waitmin, (G->time + 2.0f) + (qbi::random () * 4.0f));
 							// else if (self.ad_idlebusy == ad_LOST_TURNRIGHT) {
 						}
 						else if (self->ad_idlebusy == qk::ad_LOST_TURNRIGHT)
@@ -434,10 +354,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 							// self.ad_idlebusy = ad_LOST_IDLERIGHT;
 							self.set (&qfields::ad_idlebusy, qk::ad_LOST_IDLERIGHT);
 							// self.waitmin = time + 2 + random() * 4;
-							t0 = G->time + 2.0f;
-							t1 = qbi::random () * 4.0f;
-							t0 = t0 + t1;
-							self.set (&qfields::waitmin, t0);
+							self.set (&qfields::waitmin, (G->time + 2.0f) + (qbi::random () * 4.0f));
 							// else if (self.ad_idlebusy == ad_LOST_IDLELEFT) {
 						}
 						else if (self->ad_idlebusy == qk::ad_LOST_IDLELEFT)
@@ -502,8 +419,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 		ad_fstate = self->ad_idlebusy;
 	}
 	// self.frame = ad_fstate * ad_LOST_ANIMBLOCK + self.count;
-	t0 = (ad_fstate * qk::ad_LOST_ANIMBLOCK) + self->count;
-	self.set (&qfields::frame, t0);
+	self.set (&qfields::frame, (ad_fstate * qk::ad_LOST_ANIMBLOCK) + self->count);
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// };
@@ -514,14 +430,12 @@ void ad_lost_flymode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_flymode);
-	int t0;
 	// self.solid = ad_SOLID_SLIDEBOX; // Reset just in case
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = ad_MOVETYPE_FLY; // Turn body into projectile
 	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = QI (self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	self.set (&qfields::flags, QF (t0));
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// };
 }
 
@@ -610,14 +524,12 @@ void ad_lost_charge_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_charge_touch);
-	int t0;
 	// self.touch = ad_SUB_Null;
 	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.think = self.ad_th_run;
 	game::self ().set (&qfields::think, E (G->self)->ad_th_run);
 	// if (self.ad_classtype != other.ad_classtype && other.takedamage) {
-	t0 = QI (E (G->self)->ad_classtype != E (G->other)->ad_classtype);
-	if (QF (t0) && E (G->other)->takedamage)
+	if ((E (G->self)->ad_classtype != E (G->other)->ad_classtype) && E (G->other)->takedamage)
 	{
 		// ad_T_Damage (other, self, self, ad_DAMAGE_LOSTCHARGE, ad_DAMARMOR);
 		qc::ad_T_Damage (G->other, G->self, G->self, qk::ad_DAMAGE_LOSTCHARGE, qk::ad_DAMARMOR);
@@ -761,8 +673,7 @@ void ad_lost_bite ()
 	// ad_ldmg = (random() + random() + random()) * 3;
 	t0 = qbi::random ();
 	t0 = t0 + qbi::random ();
-	t0 = t0 + qbi::random ();
-	ad_ldmg = t0 * 3.0f;
+	ad_ldmg = (t0 + qbi::random ()) * 3.0f;
 	// ad_T_Damage (ad_enemy_targ, self, self, ad_ldmg, ad_DAMARMOR);
 	qc::ad_T_Damage (Ent (ad_enemy_targ), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
@@ -835,10 +746,8 @@ void ad_lost_growangle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_growangle);
-	float t0;
 	// void() ad_lost_growangle = {self.angles_y = self.angles_y + self.lefty;};
-	t0 = self->angles.y + self->lefty;
-	QSETF (self, fld::angles_y, 576005, t0);
+	QSETF (self, fld::angles_y, 576005, self->angles.y + self->lefty);
 }
 
 // ad/ad_mon_lostsoul.qc:421
@@ -846,7 +755,6 @@ static void ad_lost_grow10_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_lost_grow10= [ $grow10, ad_lost_run1 ] {
-	float t0;
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
 	if (bi::pointcontents (self->origin) == qk::CONTENT_SOLID)
 	{
@@ -864,8 +772,7 @@ static void ad_lost_grow10_act (Ent self)
 	// ad_lost_update(ad_LOST_IDLE);  // Update skin
 	qc::ad_lost_update (self, qk::ad_LOST_IDLE);
 	// self.angles_y = self.angles_y + self.lefty;
-	t0 = self->angles.y + self->lefty;
-	QSETF (G->self, fld::angles_y, 576055, t0);
+	QSETF (G->self, fld::angles_y, 576055, self->angles.y + self->lefty);
 	// ad_FoundHuntTarget(ad_TRUE);
 	qc::ad_FoundHuntTarget (self, 1.0f);
 	// self.ad_th_stand = ad_lost_stand1;
@@ -898,14 +805,12 @@ void ad_lost_grow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_grow);
-	int t0;
 	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run  = ad_SUB_Null;
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
 	// if (random() < 0.5) self.lefty = 36;
-	t0 = QI (qbi::random () < 0.5f);
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::lefty, 36.0f);
 		// else self.lefty = -36;
@@ -952,7 +857,6 @@ void ad_lost_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_pain);
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.state != ad_LOST_STATE_PAIN) {
@@ -964,8 +868,7 @@ void ad_lost_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	}
 	// if (ad_infront(ad_attacker)) self.ad_attack_rage = ad_LOST_PAINB; // Hit from infront
-	t0 = qc::ad_infront (self, ad_attacker) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_infront (self, ad_attacker) != 0.0f)
 	{
 		self.set (&qfields::ad_attack_rage, qk::ad_LOST_PAINB);
 		// else self.ad_attack_rage = ad_LOST_PAINF;      // Hit from behind
@@ -989,20 +892,17 @@ static void ad_lost_die2_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_lost_die2 = [ $pain2, ad_lost_die2 ] {
-	float t0;
 	// ad_T_RadiusDamage (self, self, ad_DAMAGE_LOSTSOUL, world, ad_DAMAGEALL);
 	qc::ad_T_RadiusDamage (G->self, G->self, qk::ad_DAMAGE_LOSTSOUL, G->world, qk::ad_DAMAGEALL);
 	// if (random() < 0.5) self.lip = ad_EXPLODE_SMALL;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::lip, qk::ad_EXPLODE_SMALL);
 		// else if (random() < 0.9) self.lip = ad_EXPLODE_MED;
 	}
 	else
 	{
-		t0 = qbi::random () < 0.899999976f;
-		if (QI (t0))
+		if (qbi::random () < 0.899999976f)
 		{
 			game::self ().set (&qfields::lip, qk::ad_EXPLODE_MED);
 			// else self.lip = ad_EXPLODE_BIG;
@@ -1042,8 +942,7 @@ void ad_monster_lostsoul ()
 	const FnFrame frame (fnum::ad_monster_lostsoul);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -1096,7 +995,6 @@ void ad_setup_lostsoul ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_lostsoul);
 	const Ent self = game::self ();
-	int t0;
 	// self.solid = ad_SOLID_NOT;   // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
@@ -1141,8 +1039,7 @@ void ad_setup_lostsoul ()
 	// if (self.ad_velocityfriction <= 0) self.ad_velocityfriction = 0.8 + (random() * 0.1);
 	if (self->ad_velocityfriction <= 0.0f)
 	{
-		t0 = QI (qbi::random () * 0.100000001f);
-		self.set (&qfields::ad_velocityfriction, 0.800000012f + QF (t0));
+		self.set (&qfields::ad_velocityfriction, 0.800000012f + (qbi::random () * 0.100000001f));
 	}
 	// self.ad_exactskin = rint(random()*5); // Randomize eye glow
 	self.set (&qfields::ad_exactskin, qbi::rint (qbi::random () * 5.0f));
@@ -1212,11 +1109,9 @@ void ad_minion_lostsoul (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_lostsoul);
-	float t0;
 	int ad_minion;
 	// if (ad_entity_pcontent(ad_minion_org)) return;
-	t0 = qc::ad_entity_pcontent (game::self (), ad_minion_org) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_entity_pcontent (game::self (), ad_minion_org) != 0.0f)
 	{
 		return;
 	}

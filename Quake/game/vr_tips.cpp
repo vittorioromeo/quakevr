@@ -9,18 +9,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 constexpr int classname = 28;
 constexpr int tip_targetname = 654;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -103,7 +97,7 @@ float VR_Tip_Flags (Ent xTip)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Tip_Flags);
-	float flags, t0, t1;
+	float flags;
 	// float flags = 0;
 	flags = 0.0f;
 	// if(xTip.spawnflags & 1)
@@ -134,13 +128,7 @@ float VR_Tip_Flags (Ent xTip)
 		flags = flags + 32.0f;
 	}
 	// if((xTip.spawnflags & (VR_TIP_TRIGGERED | VR_TIP_GRABBED)) && !xTip.tip_on)
-	t0 = (float)((int)E (xTip)->spawnflags & (int)24.0f);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !E (xTip)->tip_on;
-	}
-	if (t0 && t1)
+	if ((float)((int)E (xTip)->spawnflags & (int)24.0f) && !E (xTip)->tip_on)
 	{
 		// flags = flags + QVR_TIP_WAITING;
 		flags = flags + qk::QVR_TIP_WAITING;
@@ -154,6 +142,7 @@ void VR_Tip_Use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Tip_Use);
+	float t90;
 	// if(self.tip_on)
 	if (self->tip_on != 0.0f)
 	{
@@ -163,8 +152,8 @@ void VR_Tip_Use (Ent self)
 	// self.tip_on = TRUE;
 	self.set (&qfields::tip_on, 1.0f);
 	// vr_tip_setflags(self.tiphandle, VR_Tip_Flags(self));
-	F (OFS_RETURN) = qc::VR_Tip_Flags (self);
-	bi::vr_tip_setflags (self->tiphandle, F (OFS_RETURN));
+	t90 = qc::VR_Tip_Flags (self);
+	bi::vr_tip_setflags (self->tiphandle, t90);
 	// };
 }
 
@@ -173,16 +162,10 @@ void VR_Tips_Grabbed (Ent xThing)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Tips_Grabbed);
-	float t0, t1;
+	float t0;
 	int oself, e;
 	// if(xThing.tip_grabbed || xThing.targetname == NULLSTR)
-	t0 = E (xThing)->tip_grabbed;
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = QCPP_SEQ (E (xThing)->targetname, I (616));
-	}
-	if (t0 || t1)
+	if (E (xThing)->tip_grabbed || QCPP_SEQ (E (xThing)->targetname, I (616)))
 	{
 		// return;
 		return;
@@ -200,17 +183,7 @@ void VR_Tips_Grabbed (Ent xThing)
 			break;
 		// if((e.spawnflags & VR_TIP_GRABBED) && !e.tip_on && e.target == xThing.targetname)
 		t0 = (float)((int)E (e)->spawnflags & (int)qk::VR_TIP_GRABBED);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = !E (e)->tip_on;
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = QCPP_SEQ (E (e)->target, E (xThing)->targetname);
-		}
-		if (t0 && t1)
+		if (t0 && (t0 != 0.0f) && !E (e)->tip_on && QCPP_SEQ (E (e)->target, E (xThing)->targetname))
 		{
 			// dprint(sprintf("tips: %s taken in a hand: tip \"%s\" on it\n", xThing.classname, e.tipname));
 			bi::dprint (bi::sprintf (qstr::tips_s_taken_in_a_hand, E (xThing)->classname.bits (), E (e)->tipname.bits ()));
@@ -296,9 +269,9 @@ void func_vr_tip (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_vr_tip);
-	float t1 = F (80717); // (read before written on a path: the VM's slot)
+	float t1;
 	float flags, h;
-	int t, e, t0;
+	int t, e;
 	// if(self.message == NULLSTR)
 	if (QCPP_SEQ (self->message, I (616)))
 	{
@@ -359,12 +332,7 @@ void func_vr_tip (Ent self)
 			bi::vr_tip_setsize (h, self->tip_size);
 		}
 		// if(self.tip_delay != NULLSTR && stof(self.tip_delay) >= 0)
-		t0 = QI (QCPP_SNE (self->tip_delay, I (616)));
-		if (t0)
-		{
-			t1 = bi::stof (self->tip_delay) >= 0.0f;
-		}
-		if (QF (t0) && t1)
+		if (QCPP_SNE (self->tip_delay, I (616)) && (bi::stof (self->tip_delay) >= 0.0f))
 		{
 			// vr_tip_setdelay(h, stof(self.tip_delay));
 			bi::stof (self->tip_delay);
@@ -409,12 +377,7 @@ void func_vr_tip (Ent self)
 		bi::vr_tip_setsize (h, self->tip_size);
 	}
 	// if(self.tip_delay != NULLSTR && stof(self.tip_delay) >= 0)
-	t0 = QI (QCPP_SNE (self->tip_delay, I (616)));
-	if (t0)
-	{
-		t1 = bi::stof (self->tip_delay) >= 0.0f;
-	}
-	if (QF (t0) && t1)
+	if (QCPP_SNE (self->tip_delay, I (616)) && (bi::stof (self->tip_delay) >= 0.0f))
 	{
 		// vr_tip_setdelay(h, stof(self.tip_delay));
 		bi::stof (self->tip_delay);
@@ -431,12 +394,7 @@ void func_vr_tip (Ent self)
 		return;
 	}
 	// else if(self.target != NULLSTR || self.tip_targetname != NULLSTR)
-	t0 = QI (QCPP_SNE (self->target, I (616)));
-	if (!t0)
-	{
-		t1 = QCPP_SNE (self->tip_targetname, I (616));
-	}
-	if (QF (t0) || t1)
+	if (QCPP_SNE (self->target, I (616)) || QCPP_SNE (self->tip_targetname, I (616)))
 	{
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);

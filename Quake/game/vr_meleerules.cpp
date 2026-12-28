@@ -14,15 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -58,7 +49,6 @@ float VR_MeleeRule_Of (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeRule_Of);
-	int t1 = I (87638); // (read before written on a path: the VM's slot)
 	int t0;
 	// if(m.classname == "monster_dragon")
 	if (QCPP_SEQ (E (m)->classname, qstr::monster_dragon))
@@ -79,33 +69,10 @@ float VR_MeleeRule_Of (Ent m)
 		return qk::VR_MELEE_RULE_LEAP;
 	}
 	// if(m.th_melee == zombie_missile || m.th_melee == armagon_stop1 || m.th_melee == spikemine_Home ||
-	t0 = QI (E (m)->th_melee == game::Fn (fnum::zombie_missile));
-	if (!t0)
-	{
-		t1 = QI (E (m)->th_melee == game::Fn (fnum::armagon_stop1));
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		t1 = QI (E (m)->th_melee == game::Fn (fnum::spikemine_Home));
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		// m.th_melee == lavaman_fire1 || m.th_melee == eel_attack1 || m.th_melee == SUB_Null)
-		t1 = QI (E (m)->th_melee == game::Fn (fnum::lavaman_fire1));
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		t1 = QI (E (m)->th_melee == game::Fn (fnum::eel_attack1));
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		t1 = QI (E (m)->th_melee == game::Fn (fnum::SUB_Null));
-	}
-	if (QF (t0) || QF (t1))
+	// m.th_melee == lavaman_fire1 || m.th_melee == eel_attack1 || m.th_melee == SUB_Null)
+	if ((E (m)->th_melee == game::Fn (fnum::zombie_missile)) || (E (m)->th_melee == game::Fn (fnum::armagon_stop1)) ||
+	    (E (m)->th_melee == game::Fn (fnum::spikemine_Home)) || (E (m)->th_melee == game::Fn (fnum::lavaman_fire1)) ||
+	    (E (m)->th_melee == game::Fn (fnum::eel_attack1)) || (E (m)->th_melee == game::Fn (fnum::SUB_Null)))
 	{
 		// return -1;
 		return -1.0f;
@@ -176,8 +143,7 @@ float VR_MeleeRule_Reach (Ent m)
 		// self = m;
 		G->self = m;
 		// float r = cvar_hget(cvarh_vr_enemy_melee_arc) ? VR_MeleeArc_Reach(VR_AG_BlowBase(m, m.vr_ag_prop)) :
-		t0 = QI (qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc) != 0.0f);
-		if (t0)
+		if (qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc) != 0.0f)
 		{
 			t0 = QI (qc::VR_MeleeArc_Reach (game::self (), qc::VR_AG_BlowBase (m, E (m)->vr_ag_prop)));
 			ternary = QF (t0);
@@ -218,7 +184,7 @@ void VR_MeleeArc_ShowSwing (Ent g_, Ent w)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeArc_ShowSwing);
 	float s, fast, t0;
-	int pair, ternary, ternary_77503;
+	int pair;
 	// if(!w || VR_AG_Class(w.weapon) != VR_AG_CLASS_MELEE)
 	if (QCPP_ENOT (w) || qc::VR_AG_Class (E (w)->weapon) != 1.0f)
 	{
@@ -227,15 +193,7 @@ void VR_MeleeArc_ShowSwing (Ent g_, Ent w)
 	}
 	// entity pair = w == g.vr_ag_prop ? g.vr_ag_prop2 : g.vr_ag_prop;
 	t0 = w == E (g_)->vr_ag_prop;
-	if (QI (t0))
-	{
-		ternary = E (g_)->vr_ag_prop2.ofs ();
-	}
-	else
-	{
-		ternary = E (g_)->vr_ag_prop.ofs ();
-	}
-	pair = ternary;
+	pair = QI (t0) ? E (g_)->vr_ag_prop2.ofs () : E (g_)->vr_ag_prop.ofs ();
 	// if(pair && VR_AG_Class(pair.weapon) == VR_AG_CLASS_MELEE)
 	if (pair)
 	{
@@ -244,15 +202,7 @@ void VR_MeleeArc_ShowSwing (Ent g_, Ent w)
 	if (QF (pair) && t0)
 	{
 		// if(w.vr_ag_left ? g.vr_ag_act_hand == 0 : g.vr_ag_act_hand == 1)
-		if (E (w)->vr_ag_left != 0.0f)
-		{
-			ternary_77503 = QI (E (g_)->vr_ag_act_hand == 0.0f);
-		}
-		else
-		{
-			ternary_77503 = QI (E (g_)->vr_ag_act_hand == 1.0f);
-		}
-		if (ternary_77503)
+		if (E (w)->vr_ag_left != 0.0f ? QI (E (g_)->vr_ag_act_hand == 0.0f) : QI (E (g_)->vr_ag_act_hand == 1.0f))
 		{
 			// return;
 			return;
@@ -282,20 +232,9 @@ void VR_MeleeArc_ShowSwings (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeArc_ShowSwings);
-	float t1 = F (87638); // (read before written on a path: the VM's slot)
-	float t0;
 	// if((g.vr_ag_act != VR_AGP_SWING && g.vr_ag_act != VR_AGP_SAW) || g.health <= 0 || !(g.enemy.flags & FL_CLIENT))
-	t0 = E (g_)->vr_ag_act != qk::VR_AGP_SWING;
-	if (QI (t0))
-	{
-		t1 = E (g_)->vr_ag_act != qk::VR_AGP_SAW;
-	}
-	t0 = t0 && t1;
-	if (!QI (t0))
-	{
-		t1 = E (g_)->health <= 0.0f;
-	}
-	if ((t0 || t1) || !(float)((int)E (E (g_)->enemy)->flags & (int)qk::FL_CLIENT))
+	if ((((E (g_)->vr_ag_act != qk::VR_AGP_SWING) && (E (g_)->vr_ag_act != qk::VR_AGP_SAW)) || (E (g_)->health <= 0.0f)) ||
+	    !(float)((int)E (E (g_)->enemy)->flags & (int)qk::FL_CLIENT))
 	{
 		// return;
 		return;

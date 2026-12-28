@@ -21,9 +21,6 @@ constexpr int vr_owned_vars = 718;
 constexpr int wi_adup = 716;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -263,24 +260,14 @@ int WeaponInst_OwnedNew (int p, float xWid, int xInst)
 void WeaponInst_Disown (Ent p, float xWid)
 {
 	const FnFrame frame (fnum::WeaponInst_Disown);
-	float v, ternary, t0, t1;
+	float v;
 	// float v = DW_VariantFor(xWid);
 	v = qc::DW_VariantFor (xWid);
 	// if(v) { p.vr_owned_vars = p.vr_owned_vars - (p.vr_owned_vars & (v == 1 ? 1 : 2)); }
 	if (v != 0.0f)
 	{
-		t0 = E (p)->vr_owned_vars;
-		t1 = E (p)->vr_owned_vars;
-		if (v == 1.0f)
-		{
-			ternary = 1.0f;
-		}
-		else
-		{
-			ternary = 2.0f;
-		}
-		t0 = t0 - (float)((int)t1 & (int)ternary);
-		p.set (&qfields::vr_owned_vars, t0);
+		p.set (&qfields::vr_owned_vars,
+		       E (p)->vr_owned_vars - (float)((int)E (p)->vr_owned_vars & (int)(v == 1.0f ? 1.0f : 2.0f)));
 	}
 	// };
 }
@@ -402,14 +389,15 @@ float WeaponInst_Taken (float xUid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponInst_Taken);
+	int t90;
 	float t1 = F (77865); // (read before written on a path: the VM's slot)
 	float t0;
 	// return xUid < WeaponInst_IdTop() && WeaponInst_Find(xUid) != world;
 	t0 = xUid < qc::WeaponInst_IdTop ();
 	if (QI (t0))
 	{
-		I (OFS_RETURN) = qc::WeaponInst_Find (xUid).ofs ();
-		t1 = I (OFS_RETURN) != G->world.ofs ();
+		t90 = qc::WeaponInst_Find (xUid).ofs ();
+		t1 = t90 != G->world.ofs ();
 	}
 	return t0 && t1;
 }
@@ -421,12 +409,7 @@ float WeaponInst_FreeUid (float xWant)
 	const FnFrame frame (fnum::WeaponInst_FreeUid);
 	float t0;
 	// if(xWant < 1 || WeaponInst_Taken(xWant))
-	t0 = xWant < 1.0f;
-	if (!QI (t0))
-	{
-		F (OFS_RETURN) = qc::WeaponInst_Taken (xWant);
-	}
-	if (t0 || F (OFS_RETURN))
+	if ((xWant < 1.0f) || qc::WeaponInst_Taken (xWant))
 	{
 		// xWant = max(1, qvr_weaponinst_next);
 		xWant = qbi::max_ (1.0f, G->qvr_weaponinst_next);
@@ -581,6 +564,7 @@ float VR_Attach_BladeOn (Str xModel, Ent xInst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attach_BladeOn);
+	int t90;
 	float k, t0;
 	bool t1;
 	// float k = VR_Attach_Of(xInst);
@@ -590,8 +574,8 @@ float VR_Attach_BladeOn (Str xModel, Ent xInst)
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
-		I (OFS_RETURN) = qc::VR_Attach_OkKey (k).id ();
-		t1 = bi::weaponvalue (xModel, Str (QI (F (OFS_RETURN)))) > 0.0f;
+		t90 = qc::VR_Attach_OkKey (k).id ();
+		t1 = bi::weaponvalue (xModel, Str (t90)) > 0.0f;
 	}
 	return t0 && t1;
 }
@@ -602,10 +586,8 @@ float VR_Attach_Embed (Str xModel, Ent xInst)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attach_Embed);
 	float ternary;
-	bool t0;
 	// return VR_Attach_BladeOn(xModel, xInst) ? 1 : weaponvalue(xModel, "embed");
-	t0 = qc::VR_Attach_BladeOn (xModel, xInst) != 0.0f;
-	if (t0)
+	if (qc::VR_Attach_BladeOn (xModel, xInst) != 0.0f)
 	{
 		ternary = 1.0f;
 		return ternary;
@@ -620,10 +602,8 @@ float VR_Attach_EmbedFire (Str xModel, Ent xInst)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attach_EmbedFire);
 	float ternary;
-	bool t0;
 	// return VR_Attach_BladeOn(xModel, xInst) ? 1 : weaponvalue(xModel, "embed_fire");
-	t0 = qc::VR_Attach_BladeOn (xModel, xInst) != 0.0f;
-	if (t0)
+	if (qc::VR_Attach_BladeOn (xModel, xInst) != 0.0f)
 	{
 		ternary = 1.0f;
 		return ternary;
@@ -884,16 +864,9 @@ Ent WeaponInst_Fixed (Ent r, Str xWhat)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponInst_Fixed);
-	float t0;
-	int t1 = I (77865); // (read before written on a path: the VM's slot)
 	int n, ternary, ternary_77503;
 	// if(r == world || r.classname == "weapon_inst")
-	t0 = r == G->world;
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (E (r)->classname, qstr::weapon_inst));
-	}
-	if (t0 || QF (t1))
+	if ((r == G->world) || QCPP_SEQ (E (r)->classname, qstr::weapon_inst))
 	{
 		// return r;
 		return r;
@@ -1082,22 +1055,12 @@ float WeaponInst_HotParm (Ent r)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponInst_HotParm);
-	float t1 = F (77865); // (read before written on a path: the VM's slot)
-	float ternary, t0;
 	// return (r != world && r.wi_hot_end > time) ? ceil((r.wi_hot_end - time) * 10) : 0;
-	t0 = r != G->world;
-	if (QI (t0))
+	if ((r != G->world) && (E (r)->wi_hot_end > G->time))
 	{
-		t1 = E (r)->wi_hot_end > G->time;
+		return qbi::ceil ((E (r)->wi_hot_end - G->time) * 10.0f);
 	}
-	if (t0 && t1)
-	{
-		t0 = qbi::ceil ((E (r)->wi_hot_end - G->time) * 10.0f);
-		ternary = t0;
-		return ternary;
-	}
-	ternary = 0.0f;
-	return ternary;
+	return 0.0f;
 }
 
 // vr_weaponinst.qc:436

@@ -17,17 +17,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int attack_finished = 475;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -348,7 +342,6 @@ float VR_DCTest_Expect (float i)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DCTest_Expect);
 	float wid;
-	bool t0;
 	// float wid = VR_DCTest_Wid(i);
 	wid = qc::VR_DCTest_Wid (i);
 	// if(wid == WID_SHOTGUN || wid == WID_GRUNTGUN)                         { return IT_SHOTGUN; }
@@ -372,8 +365,7 @@ float VR_DCTest_Expect (float i)
 		return qk::IT_SUPER_NAILGUN;
 	}
 	// if(wid == WID_GRENADE_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADGRENADE) { return IT_GRENADE_LAUNCHER; }
-	t0 = (wid == 8.0f) || (wid == 9.0f);
-	if (t0 || (wid == 21.0f))
+	if ((wid == 8.0f) || (wid == 9.0f) || (wid == 21.0f))
 	{
 		return qk::IT_GRENADE_LAUNCHER;
 	}
@@ -401,16 +393,12 @@ float VR_DCTest_Last (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DCTest_Last);
-	float ternary;
 	// float(float i) VR_DCTest_Last = { return VR_DCTest_Expect(i) == IT_AXE ? IT_SHOTGUN : IT_AXE; };
-	F (OFS_RETURN) = qc::VR_DCTest_Expect (i);
-	if (F (OFS_RETURN) == qk::IT_AXE)
+	if (qc::VR_DCTest_Expect (i) == qk::IT_AXE)
 	{
-		ternary = qk::IT_SHOTGUN;
-		return ternary;
+		return qk::IT_SHOTGUN;
 	}
-	ternary = qk::IT_AXE;
-	return ternary;
+	return qk::IT_AXE;
 }
 
 // vr_dmgcredit_test.qc:103
@@ -467,8 +455,7 @@ void VR_DCTest_ClearShots (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DCTest_ClearShots);
-	float t2 = F (86981); // (read before written on a path: the VM's slot)
-	int e, n, t0, t1;
+	int e, n, t1;
 	// entity e = nextent(world);
 	e = bi::nextent (G->world).ofs ();
 	// while(e)
@@ -481,44 +468,13 @@ void VR_DCTest_ClearShots (Ent p)
 		n = bi::nextent (Ent (e)).ofs ();
 		// if(e.owner == p && e.touch && e.touch != SUB_Null &&!(e.flags & FL_CLIENT) &&
 		t1 = E (e)->touch.num ();
-		t0 = QI ((E (e)->owner == p) && QF (t1));
-		if (t0)
-		{
-			t1 = QI (E (e)->touch != game::Fn (fnum::SUB_Null));
-		}
-		t0 = QI (QF (t0) && QF (t1));
-		if (t0)
-		{
-			t1 = QI (!(float)((int)E (e)->flags & (int)qk::FL_CLIENT));
-		}
-		t0 = QI (QF (t0) && QF (t1));
-		if (t0)
-		{
-			// (e.movetype == MOVETYPE_FLYMISSILE || e.movetype == MOVETYPE_BOUNCE || e.movetype == MOVETYPE_FLY ||
-			t1 = QI (E (e)->movetype == qk::MOVETYPE_FLYMISSILE);
-			if (!t1)
-			{
-				t2 = E (e)->movetype == qk::MOVETYPE_BOUNCE;
-			}
-			t1 = QI (QF (t1) || t2);
-			if (!t1)
-			{
-				t2 = E (e)->movetype == qk::MOVETYPE_FLY;
-			}
-			t1 = QI (QF (t1) || t2);
-			if (!t1)
-			{
-				// e.movetype == MOVETYPE_TOSS || e.movetype == MOVETYPE_BOUNCEMISSILE))
-				t2 = E (e)->movetype == qk::MOVETYPE_TOSS;
-			}
-			t1 = QI (QF (t1) || t2);
-			if (!t1)
-			{
-				t2 = E (e)->movetype == qk::MOVETYPE_BOUNCEMISSILE;
-			}
-			t1 = QI (QF (t1) || t2);
-		}
-		if (QF (t0) && QF (t1))
+		// (e.movetype == MOVETYPE_FLYMISSILE || e.movetype == MOVETYPE_BOUNCE || e.movetype == MOVETYPE_FLY ||
+		// e.movetype == MOVETYPE_TOSS || e.movetype == MOVETYPE_BOUNCEMISSILE))
+		if ((E (e)->owner == p) && QF (t1) && (E (e)->touch != game::Fn (fnum::SUB_Null)) &&
+		    !(float)((int)E (e)->flags & (int)qk::FL_CLIENT) &&
+		    ((E (e)->movetype == qk::MOVETYPE_FLYMISSILE) || (E (e)->movetype == qk::MOVETYPE_BOUNCE) ||
+		     (E (e)->movetype == qk::MOVETYPE_FLY) || (E (e)->movetype == qk::MOVETYPE_TOSS) ||
+		     (E (e)->movetype == qk::MOVETYPE_BOUNCEMISSILE)))
 		{
 			// remove(e);
 			bi::remove (Ent (e));
@@ -586,6 +542,7 @@ void VR_DCTest_Fire (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DCTest_Fire);
+	float t90, t91;
 	float h, wid, trigger, t0;
 	glm::vec3 dir, v3, v4, v5;
 	// float h = cVR_MainHand;
@@ -605,17 +562,16 @@ void VR_DCTest_Fire (float i)
 		bi::vectoangles (dir);
 		v3 = dir * 700.0f;
 		v5 = QV (OFS_RETURN);
-		F (OFS_RETURN) = qc::WeaponIdToThrowDamage (wid);
+		t90 = qc::WeaponIdToThrowDamage (wid);
 		F (54559) = 0.0f;
 		F (54562) = 1.0f;
-		F (54605) = F (OFS_RETURN);
+		F (54605) = t90;
 		QCALL (qc::CreateThrownWeapon, G->self, wid, 0.0f, t0, v4, v5, v3, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// return;
 		return;
 	}
 	// if(VR_IsADGun(wid)) { VR_ADGun_Ensure(wid); }
-	t0 = qc::VR_IsADGun (wid) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_IsADGun (wid) != 0.0f)
 	{
 		qc::VR_ADGun_Ensure (wid);
 	}
@@ -623,8 +579,8 @@ void VR_DCTest_Fire (float i)
 	qc::VR_WeaponUtil_EntAddWeapon (G->self, wid);
 	// VRGiveEntWeapon(self, h, wid, VR_DCTest_Flags(i), WeaponIdToBaseClipSize(wid));
 	t0 = qc::VR_DCTest_Flags (i);
-	F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (wid);
-	qc::VRGiveEntWeapon (G->self, h, wid, t0, F (OFS_RETURN));
+	t91 = qc::WeaponIdToBaseClipSize (wid);
+	qc::VRGiveEntWeapon (G->self, h, wid, t0, t91);
 	// self.ammo_shells = self.ammo_nails = self.ammo_rockets = self.ammo_cells = 100;
 	game::self ().set (&qfields::ammo_cells, 100.0f);
 	game::self ().set (&qfields::ammo_rockets, 100.0f);
@@ -639,12 +595,7 @@ void VR_DCTest_Fire (float i)
 	// VRSetAttackFinished(h, 0);
 	qc::VRSetAttackFinished (game::self (), h, 0.0f);
 	// if(wid == WID_GRUNTGUN || wid == WID_ENFRIFLE || VR_IsADGun(wid)) { VR_EnemyGun_Attack(h, wid, 0, &self.attack_finished); }
-	t0 = (wid == 15.0f) || (wid == 16.0f);
-	if (!QI (t0))
-	{
-		F (OFS_RETURN) = qc::VR_IsADGun (wid);
-	}
-	if (t0 || F (OFS_RETURN))
+	if ((wid == 15.0f) || (wid == 16.0f) || qc::VR_IsADGun (wid))
 	{
 		t0 = QF (QCPP_ADDRESS (G->self, fld::attack_finished, 645003));
 		qc::VR_EnemyGun_Attack (h, wid, 0.0f, QI (t0));
@@ -778,8 +729,9 @@ void VR_DCTest_Think ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DCTest_Think);
+	float t90;
 	float i, wid, dist, ternary, clip, own, last, credited, ok, t0;
-	int p, oldSelf, ternary_77510, t1;
+	int p, oldSelf, t1;
 	glm::vec3 v3, v4;
 	// entity p = vr_dctest_player;
 	p = G->vr_dctest_player.ofs ();
@@ -816,22 +768,13 @@ void VR_DCTest_Think ()
 		}
 		else
 		{
-			t0 = (wid == 8.0f) || (wid == 21.0f);
-			if (t0 || (wid == 9.0f))
+			if ((wid == 8.0f) || (wid == 21.0f) || (wid == 9.0f))
 			{
 				dist = 72.0f;
 			}
 			// VR_DCTest_Place(dist, vr_dctest_pass ? VR_DCTest_Last(i) : VR_DCTest_Expect(i));
 		}
-		if (G->vr_dctest_pass != 0.0f)
-		{
-			t0 = qc::VR_DCTest_Last (i);
-			ternary = t0;
-		}
-		else
-		{
-			ternary = qc::VR_DCTest_Expect (i);
-		}
+		ternary = G->vr_dctest_pass != 0.0f ? qc::VR_DCTest_Last (i) : qc::VR_DCTest_Expect (i);
 		qc::VR_DCTest_Place (game::self (), dist, ternary);
 		// p.damage_weapon = VR_DCTest_Last(i); // (the last blow another weapon's)
 		Ent (p).set (&qfields::damage_weapon, qc::VR_DCTest_Last (i));
@@ -847,8 +790,7 @@ void VR_DCTest_Think ()
 		// VR_DCTest_Fire(i);
 		qc::VR_DCTest_Fire (i);
 		// if(cvar_hget(cvarh_developer))
-		t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;
-		if (QI (t0))
+		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
 			// dprint(sprintf("dmgcredit: %s pass %g: muzzle %v aim %v target %v, clip %g -> %g\n", VR_DCTest_Name(i),
 			// vr_dctest_pass, VRGetMuzzlePos(cVR_MainHand), VRGetWeaponFireRotFwd(cVR_MainHand),
@@ -856,7 +798,7 @@ void VR_DCTest_Think ()
 			v4 = (E (G->self)->muzzlepos * 1.0f) + (E (G->self)->offmuzzlepos * 0.0f);
 			// vr_dctest_target.origin, clip, VRGetEntWeaponClip(p, cVR_MainHand)));
 			v3 = qc::VRGetWeaponFireRotFwd (game::self (), 1.0f);
-			F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), 1.0f);
+			t90 = qc::VRGetEntWeaponClip (Ent (p), 1.0f);
 			bi::dprint (bi::sprintf (qstr::dmgcredit_s_pass_g_muzzle_v,
 			                         t0,
 			                         G->vr_dctest_pass,
@@ -864,7 +806,7 @@ void VR_DCTest_Think ()
 			                         v3,
 			                         E (G->vr_dctest_target)->origin,
 			                         clip,
-			                         F (OFS_RETURN)));
+			                         t90));
 		}
 		// self = oldSelf;
 		G->self = Ent (oldSelf);
@@ -918,15 +860,8 @@ void VR_DCTest_Think ()
 	bi::bprint (
 	    bi::sprintf (qstr::dmgcredit_s_own_g_s_last, t0, own, t1, last, qc::VR_DCTest_Hit (G->vr_dctest_hit).bits ()));
 	// bprint(sprintf(" (by %s): credited %g: %s\n", vr_dctest_by, credited, ok ? "PASS" : "FAIL"));
-	if (ok != 0.0f)
-	{
-		ternary_77510 = qstr::pass.id ();
-	}
-	else
-	{
-		ternary_77510 = qstr::fail.id ();
-	}
-	bi::bprint (bi::sprintf (qstr::by_s_credited_g_s_nl, G->vr_dctest_by, credited, ternary_77510));
+	bi::bprint (
+	    bi::sprintf (qstr::by_s_credited_g_s_nl, G->vr_dctest_by, credited, ok != 0.0f ? qstr::pass.id () : qstr::fail.id ()));
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count (ok);
 	// vr_dctest_pass = 0;
@@ -958,8 +893,8 @@ void VR_DCTest_Think ()
 		// VR_DCTest_ClearShots(p);
 		qc::VR_DCTest_ClearShots (Ent (p));
 		// p.flags = p.flags - (p.flags & FL_GODMODE) + vr_dctest_godmode;
-		t0 = (E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE)) + G->vr_dctest_godmode;
-		Ent (p).set (&qfields::flags, t0);
+		Ent (p).set (&qfields::flags,
+		             (E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE)) + G->vr_dctest_godmode);
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_dctest_grip));
 		bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_dctest_grip).bits ())));
 		// remove(vr_dctest_target);
@@ -977,7 +912,7 @@ void VR_DCTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DCTest_Frame);
-	float ask, t0;
+	float ask;
 	int p, d;
 	// float ask = cvar_hget(cvarh_vr_dmgcredit_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_dmgcredit_test);
@@ -1017,8 +952,7 @@ void VR_DCTest_Frame ()
 		G->vr_dctest_end = G->vr_dctest_index + 1.0f;
 	}
 	// if(!VR_DCTest_Available(vr_dctest_index))
-	t0 = qc::VR_DCTest_Available (G->vr_dctest_index);
-	if (!QI (t0))
+	if (!QI (qc::VR_DCTest_Available (G->vr_dctest_index)))
 	{
 		// bprint(sprintf("dmgcredit: %s: not there, skipped\n", VR_DCTest_Name(vr_dctest_index)));
 		bi::bprint (bi::sprintf (qstr::dmgcredit_s_not_there_skipped_nl, qc::VR_DCTest_Name (G->vr_dctest_index).bits ()));

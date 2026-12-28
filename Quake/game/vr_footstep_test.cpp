@@ -20,17 +20,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -236,13 +230,12 @@ void VR_FST_Next ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FST_Next);
-	float t0;
+	int t90;
 	int oldself;
 	// vr_fst_case = vr_fst_case + 1;
 	G->vr_fst_case = G->vr_fst_case + 1.0f;
 	// if(cvar_hget(cvarh_vr_footstep_test) >= 100 && vr_fst_case == 2)
-	t0 = qbi::cvar_hget (G->cvarh_vr_footstep_test) >= 100.0f;
-	if (t0 && (G->vr_fst_case == 2.0f))
+	if ((qbi::cvar_hget (G->cvarh_vr_footstep_test) >= 100.0f) && (G->vr_fst_case == 2.0f))
 	{
 		// vr_fst_case = 6; // (the lone runs: the grunt to compare with, then the heavy ones)
 		G->vr_fst_case = 6.0f;
@@ -254,8 +247,8 @@ void VR_FST_Next ()
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// self.classname = VR_FST_Class();
-	I (OFS_RETURN) = qc::VR_FST_Class ().id ();
-	game::self ().set (&qfields::classname, game::Str (I (OFS_RETURN)));
+	t90 = qc::VR_FST_Class ().id ();
+	game::self ().set (&qfields::classname, game::Str (t90));
 	// setorigin(self, VR_FST_At(120));
 	QSETV (OFS_RETURN, qc::VR_FST_At (120.0f));
 	bi::setorigin (G->self, QV (OFS_RETURN));
@@ -263,8 +256,7 @@ void VR_FST_Next ()
 	bi::vectoyaw (G->vr_fst_way);
 	QSETF (G->self, fld::angles_y, 741924, F (OFS_RETURN));
 	// if(!VR_FST_Spawn())
-	t0 = qc::VR_FST_Spawn ();
-	if (!QI (t0))
+	if (!QI (qc::VR_FST_Spawn ()))
 	{
 		// vr_fst_mon = world;
 		G->vr_fst_mon = G->world;
@@ -289,7 +281,7 @@ void VR_Footstep_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Footstep_TestFrame);
-	float req, i, t0;
+	float req, i;
 	int p, oself, oldself;
 	glm::vec3 v0;
 	// float req = rint(cvar_hget(cvarh_vr_footstep_test));
@@ -338,8 +330,7 @@ void VR_Footstep_TestFrame ()
 		if (req == 2.0f)
 		{
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
-			Ent (p).set (&qfields::flags, t0);
+			Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 			// for(float i = 0; i < 32; i = i + 1)
 			i = 0.0f;
 			for (;;)
@@ -354,10 +345,10 @@ void VR_Footstep_TestFrame ()
 				// self.classname = "monster_army";
 				game::self ().set (&qfields::classname, qstr::monster_army);
 				// setorigin(self, VR_FST_At(200 + floor(i / 6) * 48) + '0 1 0' * ((i - floor(i / 6) * 6) * 40 - 100));
-				t0 = qbi::floor (i / 6.0f) * 48.0f;
-				v0 = qc::VR_FST_At (200.0f + t0);
-				t0 = qbi::floor (i / 6.0f) * 6.0f;
-				bi::setorigin (G->self, v0 + (glm::vec3 (0.0f, 1.0f, 0.0f) * (((i - t0) * 40.0f) - 100.0f)));
+				v0 = qc::VR_FST_At (200.0f + (qbi::floor (i / 6.0f) * 48.0f));
+				bi::setorigin (G->self,
+				               v0 + (glm::vec3 (0.0f, 1.0f, 0.0f) *
+				                     (((i - (qbi::floor (i / 6.0f) * 6.0f)) * 40.0f) - 100.0f)));
 				// monster_army();
 				qc::monster_army ();
 				// self = oself;

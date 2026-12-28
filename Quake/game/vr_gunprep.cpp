@@ -10,17 +10,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int vr_gp_seen = 36237;
-constexpr int vr_gp_order = 36269;
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -90,14 +79,8 @@ void VR_GunPrep_Wid (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GunPrep_Wid);
-	bool t0;
 	// if(wid < 1 || wid > WID_LAST || vr_gp_seen[wid])
-	t0 = (wid < 1.0f) || (wid > 31.0f);
-	if (!t0)
-	{
-		F (OFS_RETURN) = game::at (G->vr_gp_seen, wid);
-	}
-	if (t0 || F (OFS_RETURN))
+	if ((wid < 1.0f) || (wid > 31.0f) || game::at (G->vr_gp_seen, wid))
 	{
 		// return;
 		return;
@@ -116,7 +99,6 @@ float VR_GunPrep_ClassWid (Str c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GunPrep_ClassWid);
-	bool t0;
 	// if(c == "weapon_grapple")         { return WID_GRAPPLE; }
 	if (QCPP_SEQ (c, qstr::weapon_grapple))
 	{
@@ -223,9 +205,8 @@ float VR_GunPrep_ClassWid (Str c)
 		return 17.0f;
 	}
 	// if(c == "weapon_knight_sword" || c == "weapon_hknight_sword" || c == "weapon_dagger" || c == "weapon_spear") { return WID_SWORD; }
-	t0 = QCPP_SEQ (c, qstr::weapon_knight_sword) || QCPP_SEQ (c, qstr::weapon_hknight_sword);
-	t0 = t0 || QCPP_SEQ (c, qstr::weapon_dagger);
-	if (t0 || QCPP_SEQ (c, qstr::weapon_spear))
+	if (QCPP_SEQ (c, qstr::weapon_knight_sword) || QCPP_SEQ (c, qstr::weapon_hknight_sword) ||
+	    QCPP_SEQ (c, qstr::weapon_dagger) || QCPP_SEQ (c, qstr::weapon_spear))
 	{
 		return 13.0f;
 	}
@@ -288,7 +269,7 @@ float VR_GunPrep_Collect ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GunPrep_Collect);
-	float i, t0;
+	float i;
 	int e, c;
 	// for(i = 0; i < 32; i = i + 1)
 	i = 0.0f;
@@ -323,8 +304,7 @@ float VR_GunPrep_Collect ()
 			continue;
 		}
 		// if(substring(c, 0, 7) == "weapon_")
-		t0 = QCPP_SEQ (bi::substring (Str (c), 0.0f, 7.0f).id (), qstr::weapon);
-		if (QI (t0))
+		if (QCPP_SEQ (bi::substring (Str (c), 0.0f, 7.0f).id (), qstr::weapon))
 		{
 			// VR_GunPrep_Wid(VR_GunPrep_ClassWid(c));
 			qc::VR_GunPrep_Wid (qc::VR_GunPrep_ClassWid (Str (c)));
@@ -338,8 +318,7 @@ float VR_GunPrep_Collect ()
 		}
 		else
 		{
-			t0 = QCPP_SEQ (bi::substring (Str (c), 0.0f, 8.0f).id (), qstr::monster);
-			if (QI (t0))
+			if (QCPP_SEQ (bi::substring (Str (c), 0.0f, 8.0f).id (), qstr::monster))
 			{
 				// VR_GunPrep_Wid(VR_GunPrep_MonsterWid(c, e.ad_classtype));
 				qc::VR_GunPrep_Wid (qc::VR_GunPrep_MonsterWid (Str (c), E (e)->ad_classtype));
@@ -417,7 +396,7 @@ Str VR_GunPrep_Model (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GunPrep_Model);
-	float h, ternary, t1;
+	float h, t1;
 	// float h = floor(k / 2);
 	h = qbi::floor (k / 2.0f);
 	// if(h >= vr_gp_n)
@@ -428,15 +407,7 @@ Str VR_GunPrep_Model (float k)
 	}
 	// return WeaponIdToModel(vr_gp_order[h], (k - h * 2) ? QVR_WPNFLAG_USE_SECONDARY_AMMO : 0);
 	t1 = game::at (G->vr_gp_order, h);
-	if ((k - (h * 2.0f)) != 0.0f)
-	{
-		ternary = qk::QVR_WPNFLAG_USE_SECONDARY_AMMO;
-	}
-	else
-	{
-		ternary = 0.0f;
-	}
-	return qc::WeaponIdToModel (t1, ternary);
+	return qc::WeaponIdToModel (t1, (k - (h * 2.0f)) != 0.0f ? qk::QVR_WPNFLAG_USE_SECONDARY_AMMO : 0.0f);
 }
 } // namespace qc
 

@@ -16,19 +16,10 @@
 
 namespace
 {
-namespace g
-{
-constexpr int vr_rt_ang = 17492;
-constexpr int vr_rt_max = 17522;
-constexpr int vr_rt_stuck = 17552;
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -97,19 +88,11 @@ void VR_RT_Tune (float xPass)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Tune);
-	float ternary, t1;
+	float t1;
 	// localcmd(sprintf("tune vr_throw_point_rev_pole %g\ntune vr_throw_point_rev_blade %g\n", VR_RT_PoleFor(xPass),
 	// (xPass == 1) ? 0 : vr_rt_keepb));
 	t1 = qc::VR_RT_PoleFor (xPass);
-	if (xPass == 1.0f)
-	{
-		ternary = 0.0f;
-	}
-	else
-	{
-		ternary = G->vr_rt_keepb;
-	}
-	bi::localcmd (bi::sprintf (qstr::tune_vr_throw_point_rev_pole, t1, ternary));
+	bi::localcmd (bi::sprintf (qstr::tune_vr_throw_point_rev_pole, t1, xPass == 1.0f ? 0.0f : G->vr_rt_keepb));
 	// };
 }
 
@@ -150,7 +133,6 @@ float VR_RT_Angle (glm::vec3 a, glm::vec3 b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Angle);
-	float t3;
 	glm::vec3 c;
 	// c_x = a_y * b_z - a_z * b_y;
 	c.x = (a.y * b.z) - (a.z * b.y);
@@ -159,9 +141,7 @@ float VR_RT_Angle (glm::vec3 a, glm::vec3 b)
 	// c_z = a_x * b_y - a_y * b_x;
 	c.z = (a.x * b.y) - (a.y * b.x);
 	// return atan2(vlen(c), a * b) * (180 / 3.14159265);
-	F (OFS_RETURN) = qbi::vlen (c);
-	t3 = bi::atan2 (F (OFS_RETURN), qdot (a, b)) * 57.2957764f;
-	return t3;
+	return bi::atan2 (qbi::vlen (c), qdot (a, b)) * 57.2957764f;
 }
 
 // vr_revthrow_test.qc:71
@@ -201,9 +181,9 @@ void VR_RT_Throw (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Throw);
-	float i, kind, rate, speed, j, ternary, flags, ternary_77516, ternary_77517, ternary_77518;
+	float i, kind, rate, speed, j, flags, ternary_77516, ternary_77517;
 	int p, t0;
-	glm::vec3 go, side, line, v0;
+	glm::vec3 go, side, line;
 	// entity p = self;
 	p = self.ofs ();
 	// float i = vr_rt_i;
@@ -236,16 +216,7 @@ void VR_RT_Throw (Ent self)
 	}
 	else
 	{
-		t0 = QI (i - qk::VR_RT_SPEARS);
-		if (kind == 2.0f)
-		{
-			ternary = 3.0f;
-		}
-		else
-		{
-			ternary = 0.0f;
-		}
-		j = QF (t0) - ternary;
+		j = (i - qk::VR_RT_SPEARS) - (kind == 2.0f ? 3.0f : 0.0f);
 		// rate = 14 + 4 * j;    // 14, 18, 22 rad/s
 		rate = 14.0f + (4.0f * j);
 		// speed = 12;
@@ -272,15 +243,7 @@ void VR_RT_Throw (Ent self)
 	}
 	flags = ternary_77516;
 	// vr_et_flags = flags | (vr_rt_on == 2 ? 0 : QVR_WPNFLAG_REVGRIP);
-	if (G->vr_rt_on == 2.0f)
-	{
-		ternary_77518 = 0.0f;
-	}
-	else
-	{
-		ternary_77518 = qk::QVR_WPNFLAG_REVGRIP;
-	}
-	G->vr_et_flags = (float)((int)flags | (int)ternary_77518);
+	G->vr_et_flags = (float)((int)flags | (int)(G->vr_rt_on == 2.0f ? 0.0f : qk::QVR_WPNFLAG_REVGRIP));
 	// vr_et_w = VR_ET_ThrowSword(WID_SWORD, p.origin + '0 0 22' + go * 96, go, line, FALSE);
 	G->vr_et_w = qc::VR_ET_ThrowSword (self, 13.0f, (E (p)->origin + glm::vec3 (0.0f, 0.0f, 22.0f)) + (go * 96.0f), go, line, 0.0f);
 	// vr_et_flags = 0;
@@ -290,8 +253,7 @@ void VR_RT_Throw (Ent self)
 	{
 		// vr_et_w.velocity = go * (speed * VRMetersToUnits());
 		t0 = QI (speed * qc::VRMetersToUnits ());
-		v0 = go * QF (t0);
-		G->vr_et_w.set (&qfields::velocity, v0);
+		G->vr_et_w.set (&qfields::velocity, go * QF (t0));
 		// vr_et_w.vr_spin = side * rate; // (about the right: its point turning down, a wrist snap's)
 		G->vr_et_w.set (&qfields::vr_spin, side * rate);
 	}
@@ -342,8 +304,7 @@ void VR_RT_Sum (float xPass, float xKind)
 			}
 			G->vr_rt_sumok = G->vr_rt_sumok + (t0 && t1);
 			// vr_rt_sumang = vr_rt_sumang + (vr_rt_ang[slot] >= 0 ? vr_rt_ang[slot] : 180);
-			t0 = game::at (G->vr_rt_ang, slot) >= 0.0f;
-			if (QI (t0))
+			if (game::at (G->vr_rt_ang, slot) >= 0.0f)
 			{
 				t0 = game::at (G->vr_rt_ang, slot);
 				ternary = t0;
@@ -368,7 +329,7 @@ void VR_RT_Report ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Report);
 	float spOk, spAng, spStuck, spOk1, spAng1, b, ok, ang, same, worst, i, d, t0;
-	int what, ternary;
+	int what;
 	// VR_RT_Sum(0, 0);
 	qc::VR_RT_Sum (0.0f, 0.0f);
 	// float spOk = vr_rt_sumok, spAng = vr_rt_sumang, spStuck = vr_rt_sumstuck;
@@ -413,15 +374,7 @@ void VR_RT_Report ()
 		// VR_RT_Sum(1, b);
 		qc::VR_RT_Sum (1.0f, b);
 		// string what = b == 1 ? "the knight's sword" : "the dagger";
-		if (b == 1.0f)
-		{
-			ternary = qstr::the_knight_s_sword.id ();
-		}
-		else
-		{
-			ternary = qstr::the_dagger.id ();
-		}
-		what = ternary;
+		what = b == 1.0f ? qstr::the_knight_s_sword.id () : qstr::the_dagger.id ();
 		// VR_Test_Check(ok >= vr_rt_sumok && ang < vr_rt_sumang, sprintf("reversed, %s steadier with Reverse Grip Settling: Blades (%g of 3 point first, mean %.1f deg; at
 		t0 = (ok >= G->vr_rt_sumok) && (ang < G->vr_rt_sumang);
 		// what, ok, ang / 3, vr_rt_sumok, vr_rt_sumang / 3));
@@ -464,9 +417,10 @@ void VR_RT_Frame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Frame);
+	float t90;
 	float t1 = F (77511); // (read before written on a path: the VM's slot)
 	float t, stuck, touched, ang, slot, ternary, t0, t2;
-	int w, how, ternary_77507, ternary_77508, ternary_77509;
+	int w, how;
 	glm::vec3 v0;
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
@@ -487,8 +441,7 @@ void VR_RT_Frame (Ent self)
 		}
 		// if(fabs(cvar_hget(cvarh_vr_throw_point_rev_pole) - VR_RT_PoleFor(vr_rt_on)) > 0.001)
 		t0 = qbi::cvar_hget (G->cvarh_vr_throw_point_rev_pole);
-		t0 = qbi::fabs (t0 - qc::VR_RT_PoleFor (G->vr_rt_on)) > 0.00100000005f;
-		if (QI (t0))
+		if (qbi::fabs (t0 - qc::VR_RT_PoleFor (G->vr_rt_on)) > 0.00100000005f)
 		{
 			// return; // (the pass's tune not taken yet)
 			return;
@@ -523,12 +476,7 @@ void VR_RT_Frame (Ent self)
 	// float stuck = w.vr_stick_kind != 0;
 	stuck = E (w)->vr_stick_kind != 0.0f;
 	// float touched = stuck || w.throwhit == QVR_THROWHIT_HIT || vlen(w.velocity) < 3 * VRMetersToUnits();
-	t0 = stuck != 0.0f;
-	if (!QI (t0))
-	{
-		t0 = E (w)->throwhit == qk::QVR_THROWHIT_HIT;
-	}
-	t0 = stuck || t0;
+	t0 = stuck || (E (w)->throwhit == qk::QVR_THROWHIT_HIT);
 	if (!QI (t0))
 	{
 		t1 = qbi::vlen (E (w)->velocity);
@@ -559,68 +507,27 @@ void VR_RT_Frame (Ent self)
 		// vr_rt_ang[slot] = vr_rt_soon;
 		game::ref (G->vr_rt_ang, slot) = G->vr_rt_soon;
 		// vr_rt_max[slot] = vr_rt_soon < 0 ? 180 : vr_rt_most;
-		if (G->vr_rt_soon < 0.0f)
-		{
-			ternary = 180.0f;
-		}
-		else
-		{
-			ternary = G->vr_rt_most;
-		}
+		ternary = G->vr_rt_soon < 0.0f ? 180.0f : G->vr_rt_most;
 		game::ref (G->vr_rt_max, slot) = ternary;
 		// vr_rt_stuck[slot] = 0;
 		game::ref (G->vr_rt_stuck, slot) = 0.0f;
 		// if(stuck && w.vr_stick_embed == AXESTICK_POINT)
-		t0 = stuck != 0.0f;
-		if (QI (t0))
-		{
-			t0 = E (w)->vr_stick_embed == qk::AXESTICK_POINT;
-		}
-		if (stuck && t0)
+		if (stuck && (E (w)->vr_stick_embed == qk::AXESTICK_POINT))
 		{
 			// vr_rt_stuck[slot] = 1;
 			game::ref (G->vr_rt_stuck, slot) = 1.0f;
 		}
 		// if(cvar_hget(cvarh_developer))
-		t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;
-		if (QI (t0))
+		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
 			// string how = stuck ? (w.vr_stick_embed == AXESTICK_POINT ? "stuck by its point" : "stuck") : (t > 1.5 ? "timed out" : "bounced");
-			if (stuck != 0.0f)
-			{
-				if (E (w)->vr_stick_embed == qk::AXESTICK_POINT)
-				{
-					ternary_77507 = qstr::stuck_by_its_point.id ();
-				}
-				else
-				{
-					ternary_77507 = qstr::stuck.id ();
-				}
-				ternary_77508 = ternary_77507;
-			}
-			else
-			{
-				if (t > 1.5f)
-				{
-					ternary_77509 = qstr::timed_out.id ();
-				}
-				else
-				{
-					ternary_77509 = qstr::bounced.id ();
-				}
-				ternary_77508 = ternary_77509;
-			}
-			how = ternary_77508;
+			how = stuck != 0.0f
+			          ? (E (w)->vr_stick_embed == qk::AXESTICK_POINT ? qstr::stuck_by_its_point.id () : qstr::stuck.id ())
+			          : (t > 1.5f ? qstr::timed_out.id () : qstr::bounced.id ());
 			// VR_RT_Kind(vr_rt_i), vr_rt_soon, vr_rt_most, how, t));
-			F (OFS_RETURN) = qc::VR_RT_Kind (G->vr_rt_i);
-			bi::dprint (bi::sprintf (qstr::revthrow_pass_g_throw_g_kind,
-			                         G->vr_rt_on,
-			                         G->vr_rt_i,
-			                         F (OFS_RETURN),
-			                         G->vr_rt_soon,
-			                         G->vr_rt_most,
-			                         how,
-			                         t));
+			t90 = qc::VR_RT_Kind (G->vr_rt_i);
+			bi::dprint (
+			    bi::sprintf (qstr::revthrow_pass_g_throw_g_kind, G->vr_rt_on, G->vr_rt_i, t90, G->vr_rt_soon, G->vr_rt_most, how, t));
 		}
 		// VR_ET_Clean();
 		qc::VR_ET_Clean ();

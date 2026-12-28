@@ -12,15 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -242,9 +233,7 @@ float cu_hkCheckCharge ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hkCheckCharge);
-	float t2 = F (87873); // (read before written on a path: the VM's slot)
-	float cu_dist, t0;
-	int t1;
+	float cu_dist;
 	// if (!cu_enemy_vis)
 	if (!QI (G->cu_enemy_vis))
 	{
@@ -258,9 +247,7 @@ float cu_hkCheckCharge ()
 		return 0.0f;
 	}
 	// if ( fabs(self.origin_z - self.enemy.origin_z) > 32)
-	t1 = QI (E (E (G->self)->enemy)->origin.z);
-	t0 = qbi::fabs (E (G->self)->origin.z - QF (t1)) > 32.0f;
-	if (QI (t0))
+	if (qbi::fabs (E (G->self)->origin.z - E (E (G->self)->enemy)->origin.z) > 32.0f)
 	{
 		// return cu_FALSE;  // too much height change
 		return 0.0f;
@@ -268,17 +255,7 @@ float cu_hkCheckCharge ()
 	// cu_dist = vlen (self.origin - self.enemy.origin);
 	cu_dist = qbi::vlen (E (G->self)->origin - E (E (G->self)->enemy)->origin);
 	// if ( cu_dist < 80 || (cu_dist > 320 && random() < 0.5))
-	t0 = cu_dist < 80.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (cu_dist > 320.0f);
-		if (t1)
-		{
-			t2 = qbi::random () < 0.5f;
-		}
-		t1 = QI (QF (t1) && t2);
-	}
-	if (t0 || QF (t1))
+	if ((cu_dist < 80.0f) || ((cu_dist > 320.0f) && (qbi::random () < 0.5f)))
 	{
 		// return cu_FALSE;  // use regular attack
 		return 0.0f;
@@ -296,7 +273,6 @@ float cu_hkCheckContinueCharge ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hkCheckContinueCharge);
-	float t0;
 	// if (time > self.cu_attack_finished)
 	if (G->time > E (G->self)->cu_attack_finished)
 	{
@@ -308,8 +284,7 @@ float cu_hkCheckContinueCharge ()
 		return 0.0f;
 	}
 	// if (random() > 0.5)
-	t0 = qbi::random () > 0.5f;
-	if (QI (t0))
+	if (qbi::random () > 0.5f)
 	{
 		// sound (self, cu_CHAN_WEAPON, "knight/sword2.wav", 1, cu_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::knight_sword2_wav, 1.0f, qk::ATTN_NORM);
@@ -326,10 +301,8 @@ float cu_hkCheckContinueCharge ()
 static void cu_hknight_run1_act (Ent)
 {
 	// void() cu_hknight_run1 =[ $run1,  cu_hknight_run2 ] {
-	float t0;
 	// if (!cu_hkCheckCharge()) return;
-	t0 = qc::cu_hkCheckCharge ();
-	if (!QI (t0))
+	if (!QI (qc::cu_hkCheckCharge ()))
 	{
 		return;
 	}
@@ -345,7 +318,6 @@ void cu_hknight_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_die);
-	float t0;
 	// if (self.health < -40)
 	if (self->health < -40.0f)
 	{
@@ -357,8 +329,7 @@ void cu_hknight_die (Ent self)
 	// sound (self, cu_CHAN_VOICE, "hknight/death1.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::hknight_death1_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() > 0.5)
-	t0 = qbi::random () > 0.5f;
-	if (QI (t0))
+	if (qbi::random () > 0.5f)
 	{
 		// cu_hknight_die1 ();
 		game::playFrame (game::Fn (fnum::cu_hknight_die1), self);
@@ -375,28 +346,25 @@ void cu_hknight_bolt (Ent self, glm::vec3 cu_dir, glm::vec3 cu_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_bolt);
-	float t0;
 	int cu_spike;
-	glm::vec3 v0;
 	// if (cu_skill == 3)
 	if (G->cu_skill == 3.0f)
 	{
 		// cu_spike = cu_launch_projectile(self.origin + cu_org + cu_dir * 20, cu_dir * 600, "knightspike"); // FLYMISSILE
-		v0 = (self->origin + cu_org) + (cu_dir * 20.0f);
-		cu_spike = qc::cu_launch_projectile (self, v0, cu_dir * 600.0f, qstr::knightspike).ofs ();
+		cu_spike = qc::cu_launch_projectile (self, (self->origin + cu_org) + (cu_dir * 20.0f), cu_dir * 600.0f, qstr::knightspike)
+		               .ofs ();
 		// cu_SUB_ChangeModel (cu_spike, VR_ModelOr("progs/k_spike2.mdl", "progs/k_spike.mdl"));
 		qc::cu_SUB_ChangeModel (Ent (cu_spike),
 		                        Str (QI (qc::VR_ModelOr (qstr::progs_k_spike2_mdl, qstr::progs_k_spike_mdl).bits ())));
 		// cu_spike.dmg = 16 + 8 * random();
-		t0 = 8.0f * qbi::random ();
-		Ent (cu_spike).set (&qfields::dmg, 16.0f + t0);
+		Ent (cu_spike).set (&qfields::dmg, 16.0f + (8.0f * qbi::random ()));
 		// else
 		// cu_spike = cu_launch_projectile(self.origin + cu_org + cu_dir * 20, cu_dir * 400, "knightspike"); // FLYMISSILE
 	}
 	else
 	{
-		v0 = (self->origin + cu_org) + (cu_dir * 20.0f);
-		cu_spike = qc::cu_launch_projectile (self, v0, cu_dir * 400.0f, qstr::knightspike).ofs ();
+		cu_spike = qc::cu_launch_projectile (self, (self->origin + cu_org) + (cu_dir * 20.0f), cu_dir * 400.0f, qstr::knightspike)
+		               .ofs ();
 		// cu_SUB_ChangeModel (cu_spike, "progs/k_spike.mdl");
 		qc::cu_SUB_ChangeModel (Ent (cu_spike), qstr::progs_k_spike_mdl);
 		// cu_spike.dmg = 8;
@@ -539,10 +507,8 @@ static void cu_hknight_magicc10nm_act (Ent self)
 static void cu_hknight_char_b1_act (Ent)
 {
 	// void() cu_hknight_char_b1 =[ $char_b1, cu_hknight_char_b2 ] {
-	bool t0;
 	// if (cu_hkCheckContinueCharge()) return;
-	t0 = qc::cu_hkCheckContinueCharge () != 0.0f;
-	if (t0)
+	if (qc::cu_hkCheckContinueCharge () != 0.0f)
 	{
 		return;
 	}
@@ -584,7 +550,6 @@ void cu_hknight_pain (Ent self, Ent, float cu_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_pain);
-	float t0;
 	// if (self.cu_pain_finished > time)
 	if (self->cu_pain_finished > G->time)
 	{
@@ -600,8 +565,7 @@ void cu_hknight_pain (Ent self, Ent, float cu_damage)
 		return;
 	}
 	// if ( ( random()*30 > cu_damage ) )
-	t0 = qbi::random () * 30.0f;
-	if (t0 > cu_damage)
+	if ((qbi::random () * 30.0f) > cu_damage)
 	{
 		// return;  // didn't flinch
 		return;
@@ -736,16 +700,13 @@ void cu_monster_hell_knight ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_hell_knight);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (game::self ());
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_nomonster (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -790,8 +751,7 @@ void cu_monster_hell_knight ()
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_hell_knight_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_hell_knight_spawner)) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_hell_knight_spawner)) != 0.0f)
 	{
 		return;
 	}

@@ -10,16 +10,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -260,8 +254,7 @@ float ad_check_tethersystem (Ent self)
 	if (self->ad_tetherpause > 0.0f)
 	{
 		// if (random() <= self.ad_tetherpause) return ad_TRUE;
-		F (OFS_RETURN) = qbi::random ();
-		if (F (OFS_RETURN) <= self->ad_tetherpause)
+		if (qbi::random () <= self->ad_tetherpause)
 		{
 			return 1.0f;
 		}
@@ -320,8 +313,7 @@ void ad_check_tethertimer (Ent self)
 		return;
 	}
 	// if (self.ad_tetherturn && self.ad_tetherfocus) {
-	t0 = self->ad_tetherturn;
-	if (t0 && self->ad_tetherfocus.bits ())
+	if (self->ad_tetherturn && self->ad_tetherfocus.bits ())
 	{
 		// self.ideal_yaw = vectoyaw(self.ad_tetherfocus.origin - self.origin);
 		self.set (&qfields::ideal_yaw, bi::vectoyaw (E (self->ad_tetherfocus)->origin - self->origin));

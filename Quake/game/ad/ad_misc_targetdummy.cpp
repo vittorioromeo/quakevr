@@ -12,9 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
@@ -23,9 +20,6 @@ constexpr int count = 527;
 constexpr int pos1_y = 531;
 constexpr int pos1_z = 532;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -332,8 +326,7 @@ void ad_misc_targetdummy_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, floa
 	// setmodel(ad_newmis, ad_MODEL_IMPACT);
 	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_IMPACT));
 	// ad_newmis.skin = rint(random()*7);
-	F (OFS_RETURN) = qbi::rint (qbi::random () * 7.0f);
-	G->ad_newmis.set (&qfields::skin, F (OFS_RETURN));
+	G->ad_newmis.set (&qfields::skin, qbi::rint (qbi::random () * 7.0f));
 	// setorigin(ad_newmis, ad_inflictor.origin);
 	bi::setorigin (G->ad_newmis, E (ad_inflictor)->origin);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -350,7 +343,6 @@ void ad_misc_targetdummy (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_targetdummy);
-	int t0;
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
@@ -582,9 +574,7 @@ void ad_misc_targetdummy (Ent self)
 	// self.think = self.ad_th_stand;
 	self.set (&qfields::think, self->ad_th_stand);
 	// self.nextthink = time + 0.5 + random();
-	t0 = QI (G->time + 0.5f);
-	t0 = QI (QF (t0) + qbi::random ());
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, (G->time + 0.5f) + qbi::random ());
 	// };
 }
 
@@ -594,7 +584,6 @@ void ad_misc_targetnumber_dispno (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_targetnumber_dispno);
 	float ad_str_counter, ad_str_pow, ad_str_result, ad_str_low;
-	int t0;
 	// ad_str_counter = self.pos1_x;  // Upper number length
 	ad_str_counter = self->pos1.x;
 	// ad_str_pow = ad_mathlib_powbit(self.pos1_x,10);// Setup initial base 10 power for checking
@@ -647,8 +636,7 @@ void ad_misc_targetnumber_dispno (Ent self)
 				break;
 		}
 		// self.count = self.count - (ad_str_result * ad_str_pow);
-		t0 = QI (self->count - (ad_str_result * ad_str_pow));
-		self.set (&qfields::count, QF (t0));
+		self.set (&qfields::count, self->count - (ad_str_result * ad_str_pow));
 		// ad_str_counter = ad_str_counter - 1;
 		ad_str_counter = ad_str_counter - 1.0f;
 	}
@@ -706,8 +694,7 @@ void ad_misc_targetnumber_dispno (Ent self)
 				break;
 		}
 		// self.count = self.count - (ad_str_result * ad_str_pow);
-		t0 = QI (self->count - (ad_str_result * ad_str_pow));
-		self.set (&qfields::count, QF (t0));
+		self.set (&qfields::count, self->count - (ad_str_result * ad_str_pow));
 		// ad_str_counter = ad_str_counter - 1;
 		ad_str_counter = ad_str_counter - 1.0f;
 	}
@@ -762,8 +749,7 @@ void ad_misc_targetnumber (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_targetnumber);
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	int t0;
+	int t1;
 	// if (self.mdl == "") self.mdl = "progs/misc_digit.mdl";
 	if (QCPP_SEQ (self->mdl, qstr::empty))
 	{
@@ -789,12 +775,7 @@ void ad_misc_targetnumber (Ent self)
 		QCPP_STOREP (t1, QI (self->cnt));
 	}
 	// if (self.pos1_x > 4 || self.pos1_y > 3) {
-	t0 = QI (self->pos1.x > 4.0f);
-	if (!t0)
-	{
-		t1 = QI (self->pos1.y > 3.0f);
-	}
-	if (QF (t0) || QF (t1))
+	if ((self->pos1.x > 4.0f) || (self->pos1.y > 3.0f))
 	{
 		// dprint("\b[MISCNUM]\b pos1 limited to '4 3 0'\n");
 		bi::dprint (qstr::pos1_limited_to_4_3_0);

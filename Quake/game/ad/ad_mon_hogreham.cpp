@@ -16,15 +16,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -261,11 +252,9 @@ static void ad_hogreham_slam9_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_hogreham_slam9 =[ $slam9,  ad_hogreham_slam10 ] {ad_ai_charge(6);
-	bool t0;
 	qc::ad_ai_charge (self, 6.0f);
 	// if (random() < 0.2) sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_IDLE);
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->ad_sight_sound, 1.0f, qk::ATTN_IDLE);
 		// };
@@ -298,13 +287,11 @@ static void ad_hogreham_slam17_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_hogreham_slam17 =[ $slam17, ad_hogreham_run1 ] {
-	int t0;
 	// if (self.enemy.health > 1) {
 	if (E (self->enemy)->health > 1.0f)
 	{
 		// if (ad_visxray(self.enemy, self.view_ofs, self.enemy.view_ofs, ad_FALSE)) {
-		t0 = QI (qc::ad_visxray (self, self->enemy, self->view_ofs, E (self->enemy)->view_ofs, 0.0f) != 0.0f);
-		if (t0)
+		if (qc::ad_visxray (self, self->enemy, self->view_ofs, E (self->enemy)->view_ofs, 0.0f) != 0.0f)
 		{
 			// self.ad_attack_state = ad_AS_MISSILE;
 			self.set (&qfields::ad_attack_state, qk::AS_MISSILE);
@@ -382,7 +369,6 @@ void ad_hogreham_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogreham_pain);
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
@@ -423,8 +409,7 @@ void ad_hogreham_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// if (random() < 0.5) {
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				// self.ad_pain_finished = time + 1.3;
 				self.set (&qfields::ad_pain_finished, G->time + 1.29999995f);
@@ -483,8 +468,7 @@ void ad_hogreham_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// self.lip = random();
-		F (OFS_RETURN) = qbi::random ();
-		game::self ().set (&qfields::lip, F (OFS_RETURN));
+		game::self ().set (&qfields::lip, qbi::random ());
 		// if (self.lip < 0.5) ad_hogreham_dieA1();
 		if (E (G->self)->lip < 0.5f)
 		{
@@ -538,10 +522,8 @@ void ad_monster_hogreham ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_hogreham);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -641,8 +623,7 @@ void ad_monster_hogreham ()
 	}
 	else
 	{
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			self.set (&qfields::ad_gib1mdl, self->ad_gib4mdl);
 		}

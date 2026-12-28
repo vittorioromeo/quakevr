@@ -13,9 +13,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_x = 19;
@@ -25,9 +22,6 @@ constexpr int classname = 28;
 constexpr int targetname = 91;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -128,11 +122,9 @@ void buzzsaw_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::buzzsaw_touch);
-	float t0;
 	glm::vec3 sprayDir;
 	// if(isragdoll(other))
-	t0 = bi::isragdoll (G->other) != 0.0f;
-	if (QI (t0))
+	if (bi::isragdoll (G->other) != 0.0f)
 	{
 		// return; // QVR: a ragdoll's parts are cut where they are in the blade (VR_Buzzsaw_Ragdolls below)
 		return;
@@ -320,12 +312,7 @@ void VR_Buzzsaw_Ragdolls ()
 				part = bi::ragdollboxpart (Ent (e), lo, hi, part);
 			}
 			// if(torso && !(alive && struck) && isragdoll(e) && e.takedamage)
-			t0 = torso != 0.0f;
-			if (QI (t0))
-			{
-				t0 = !(alive && struck);
-			}
-			t0 = torso && t0;
+			t0 = torso && !(alive && struck);
 			if (QI (t0))
 			{
 				bi::isragdoll (Ent (e));
@@ -438,15 +425,13 @@ void buzzsaw (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::buzzsaw);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/buzzsaw.mdl", "sound/buzz/buzz.wav", "sound/buzz/buzz1.wav", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::progs_buzzsaw_mdl,
-	                                            qstr::sound_buzz_buzz_wav,
-	                                            qstr::sound_buzz_buzz1_wav,
-	                                            qstr::empty),
-	                               qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::progs_buzzsaw_mdl,
+	                                                qstr::sound_buzz_buzz_wav,
+	                                                qstr::sound_buzz_buzz1_wav,
+	                                                qstr::empty),
+	                                   qstr::rogue)))
 	{
 		return;
 	}
@@ -512,8 +497,7 @@ void buzzsaw (Ent self)
 		self.set (&qfields::currentammo, 10.0f);
 	}
 	// self.pain_finished = time + random()*2;
-	t0 = qbi::random () * 2.0f;
-	self.set (&qfields::pain_finished, G->time + t0);
+	self.set (&qfields::pain_finished, G->time + (qbi::random () * 2.0f));
 	// vr_buzzsaws = vr_buzzsaws + 1; // QVR: StartFrame looks for ragdolls in its blade (VR_Buzzsaw_Frame)
 	G->vr_buzzsaws = G->vr_buzzsaws + 1.0f;
 	// if(!self.targetname)
@@ -536,7 +520,7 @@ void VR_Buzzsaw_Test ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Buzzsaw_Test);
-	float bestDist, oldLive, t0, t1;
+	float bestDist, oldLive;
 	int best, e, saw, oself, ternary;
 	// entity best = world;
 	best = G->world.ofs ();
@@ -550,13 +534,7 @@ void VR_Buzzsaw_Test ()
 		if (!e)
 			break;
 		// if(isragdoll(e) && vlen(e.origin - self.origin) < bestDist)
-		t0 = bi::isragdoll (Ent (e));
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = qbi::vlen (E (e)->origin - E (G->self)->origin) < bestDist;
-		}
-		if (t0 && t1)
+		if (bi::isragdoll (Ent (e)) && (qbi::vlen (E (e)->origin - E (G->self)->origin) < bestDist))
 		{
 			// best = e;
 			best = e;

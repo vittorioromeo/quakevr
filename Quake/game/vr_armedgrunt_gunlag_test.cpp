@@ -15,9 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int flags = 76;
@@ -29,9 +26,6 @@ constexpr int attack_finished = 475;
 constexpr int think = 44;
 constexpr int nextthink = 46;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -193,11 +187,12 @@ void VR_AGL_Spawn ()
 // vr_armedgrunt_gunlag_test.qc:85
 void VR_AGL_Frame ()
 {
+	int t90;
 	QCPP_ENTERF (21263);
 	float t9 = F (87718); // (read before written on a path: the VM's slot)
 	float t, along, t0;
 	int p, g_, numbers, t1;
-	glm::vec3 camera, rel, mean, ternary, off, wayM, v0;
+	glm::vec3 camera, rel, mean, off, wayM, v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
@@ -275,9 +270,7 @@ void VR_AGL_Frame ()
 	// float t = time - vr_agl_t0;
 	t = G->time - G->vr_agl_t0;
 	// if(cvar_hget(cvarh_scratch1) == 1 && (t >= VR_AGL_PHASE_SECS * 0.5) && !vr_agl_shot)
-	t0 = qbi::cvar_hget (G->cvarh_scratch1) == 1.0f;
-	t0 = t0 && (t >= 0.800000012f);
-	if (t0 && (!G->vr_agl_shot))
+	if ((qbi::cvar_hget (G->cvarh_scratch1) == 1.0f) && (t >= 0.800000012f) && (!G->vr_agl_shot))
 	{
 		// vr_agl_shot = TRUE; // (its side at its place, as it crosses it)
 		G->vr_agl_shot = 1.0f;
@@ -314,15 +307,7 @@ void VR_AGL_Frame ()
 		return;
 	}
 	// vector mean = vr_agl_n ? vr_agl_sum * (1 / vr_agl_n) : '0 0 0';
-	if (G->vr_agl_n != 0.0f)
-	{
-		ternary = G->vr_agl_sum * (1.0f / G->vr_agl_n);
-	}
-	else
-	{
-		ternary = glm::vec3 (0.0f, 0.0f, 0.0f);
-	}
-	mean = ternary;
+	mean = G->vr_agl_n != 0.0f ? G->vr_agl_sum * (1.0f / G->vr_agl_n) : glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if(vr_agl_phase == 0)
 	if (G->vr_agl_phase == 0.0f)
 	{
@@ -359,9 +344,9 @@ void VR_AGL_Frame ()
 	// VR_AGT_Print(sprintf("gunlag: %s %s: %s, biggest frame step %.2f (%g frames)", VR_AM_UiKindName(vr_agl_kind),
 	// VR_AGL_PhaseName(vr_agl_phase), numbers, vr_agl_jump, vr_agl_n));
 	t0 = qc::VR_AM_UiKindName (G->vr_agl_kind).bits ();
-	I (OFS_RETURN) = qc::VR_AGL_PhaseName (G->vr_agl_phase).id ();
-	qc::VR_AGT_Print (game::Str (QI (
-	    bi::sprintf (qstr::gunlag_s_s_s_biggest_frame, t0, F (OFS_RETURN), numbers, G->vr_agl_jump, G->vr_agl_n).bits ())));
+	t90 = qc::VR_AGL_PhaseName (G->vr_agl_phase).id ();
+	qc::VR_AGT_Print (game::Str (
+	    QI (bi::sprintf (qstr::gunlag_s_s_s_biggest_frame, t0, QF (t90), numbers, G->vr_agl_jump, G->vr_agl_n).bits ())));
 	// if(vr_agl_phase == 0)
 	if (G->vr_agl_phase == 0.0f)
 	{

@@ -11,9 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
@@ -21,9 +18,6 @@ constexpr int velocity_z = 18;
 constexpr int velocity_x = 16;
 constexpr int velocity_y = 17;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -78,15 +72,8 @@ void RuneTouch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::RuneTouch);
-	float t1 = F (86367); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(other.classname != "player" || other.health <= 0)
-	t0 = QI (QCPP_SNE (E (G->other)->classname, qstr::player));
-	if (!t0)
-	{
-		t1 = E (G->other)->health <= 0.0f;
-	}
-	if (QF (t0) || t1)
+	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f))
 	{
 		// return;
 		return;
@@ -106,8 +93,7 @@ void RuneTouch (Ent self)
 		return;
 	}
 	// other.rune = other.rune | self.rune;
-	t0 = QI ((float)((int)E (G->other)->rune | (int)self->rune));
-	G->other.set (&qfields::rune, QF (t0));
+	G->other.set (&qfields::rune, (float)((int)E (G->other)->rune | (int)self->rune));
 	// VR_SoundVaried(other, CHAN_ITEM, "weapons/pkup.wav", 1, ATTN_NORM);
 	qc::VR_SoundVaried (G->other, qk::CHAN_ITEM, qstr::weapons_pkup_wav, 1.0f, qk::ATTN_NORM);
 	// if(self.rune & ITEM_RUNE1)
@@ -160,7 +146,7 @@ void RuneRespawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::RuneRespawn);
-	int spot, t0;
+	int spot;
 	// spot = RuneSpawnPoint();
 	spot = qc::RuneSpawnPoint ().ofs ();
 	// setorigin(self, spot.origin);
@@ -168,11 +154,9 @@ void RuneRespawn (Ent self)
 	// self.velocity_z = 300;
 	QSETF (self, fld::velocity_z, 389344, 300.0f);
 	// self.velocity_x = -300 + (random() * 600);
-	t0 = QI (qbi::random () * 600.0f);
-	QSETF (self, fld::velocity_x, 389349, -300.0f + QF (t0));
+	QSETF (self, fld::velocity_x, 389349, -300.0f + (qbi::random () * 600.0f));
 	// self.velocity_y = -300 + (random() * 600);
-	t0 = QI (qbi::random () * 600.0f);
-	QSETF (self, fld::velocity_y, 389354, -300.0f + QF (t0));
+	QSETF (self, fld::velocity_y, 389354, -300.0f + (qbi::random () * 600.0f));
 	// self.nextthink = time + 120;
 	self.set (&qfields::nextthink, G->time + 120.0f);
 	// };
@@ -183,7 +167,6 @@ void SpawnRune (float r, Ent spot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SpawnRune);
-	float t0;
 	int item;
 	// if(spot == world)
 	if (spot == G->world)
@@ -200,11 +183,9 @@ void SpawnRune (float r, Ent spot)
 	// item.velocity_z = 300;
 	QSETF (item, fld::velocity_z, 389371, 300.0f);
 	// item.velocity_x = -300 + (random() * 600);
-	t0 = qbi::random () * 600.0f;
-	QSETF (item, fld::velocity_x, 389376, -300.0f + t0);
+	QSETF (item, fld::velocity_x, 389376, -300.0f + (qbi::random () * 600.0f));
 	// item.velocity_y = -300 + (random() * 600);
-	t0 = qbi::random () * 600.0f;
-	QSETF (item, fld::velocity_y, 389381, -300.0f + t0);
+	QSETF (item, fld::velocity_y, 389381, -300.0f + (qbi::random () * 600.0f));
 	// item.flags = FL_ITEM;
 	Ent (item).set (&qfields::flags, qk::FL_ITEM);
 	// item.solid = SOLID_TRIGGER;
@@ -303,16 +284,9 @@ void SpawnRunes ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SpawnRunes);
-	float t1 = F (86367); // (read before written on a path: the VM's slot)
-	float t0;
 	int spawner;
 	// if(!deathmatch || !(cvar_hget(cvarh_gamecfg) & GAMECFG_ENABLE_RUNES) || runespawn)
-	t0 = !G->deathmatch;
-	if (!QI (t0))
-	{
-		t1 = !(float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_ENABLE_RUNES);
-	}
-	if ((t0 || t1) || G->runespawn)
+	if ((!G->deathmatch || !(float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_ENABLE_RUNES)) || G->runespawn)
 	{
 		// return;
 		return;
@@ -419,15 +393,8 @@ float VR_HasteActive (Ent who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HasteActive);
-	float t1 = F (86367); // (read before written on a path: the VM's slot)
-	float t0;
 	// return who.dw_haste_finished > time || (who.rune & ITEM_RUNE3);
-	t0 = E (who)->dw_haste_finished > G->time;
-	if (!QI (t0))
-	{
-		t1 = (float)((int)E (who)->rune & (int)qk::ITEM_RUNE3);
-	}
-	return t0 || t1;
+	return (E (who)->dw_haste_finished > G->time) || (float)((int)E (who)->rune & (int)qk::ITEM_RUNE3);
 }
 
 // rogue_runes.qc:199
@@ -450,10 +417,9 @@ void VR_Haste_FramePace (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haste_FramePace);
-	float k, t0;
+	float k;
 	// if(!VR_HasteActive(self))
-	t0 = qc::VR_HasteActive (self);
-	if (!QI (t0))
+	if (!QI (qc::VR_HasteActive (self)))
 	{
 		// return;
 		return;
@@ -521,10 +487,8 @@ void RunePrecache ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::RunePrecache);
-	float t0;
 	// if(cvar_hget(cvarh_deathmatch))
-	t0 = qbi::cvar_hget (G->cvarh_deathmatch) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_deathmatch) != 0.0f)
 	{
 		// if(cvar_hget(cvarh_gamecfg) & GAMECFG_ENABLE_RUNES) {
 		if ((float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_ENABLE_RUNES) != 0.0f)

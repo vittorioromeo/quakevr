@@ -29,9 +29,6 @@
 
 namespace
 {
-namespace qb
-{
-} // namespace qb
 namespace bi = game::bi;
 
 using game::Ent;

@@ -12,16 +12,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -119,7 +113,6 @@ void sknight_spears_do_if (game::Fn conditional, game::Fn call)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sknight_spears_do_if);
 	int spear, oself;
-	bool t0;
 	// spear = find(world, classname, "spear");
 	spear = bi::find (G->world, fld::classname, qstr::spear).ofs ();
 	// oself = self;
@@ -133,8 +126,7 @@ void sknight_spears_do_if (game::Fn conditional, game::Fn call)
 		// self = spear;
 		G->self = Ent (spear);
 		// if(conditional()){
-		t0 = QCALLDF (conditional) != 0.0f;
-		if (t0)
+		if (QCALLDF (conditional) != 0.0f)
 		{
 			// call();
 			QCALLD (call);
@@ -487,7 +479,6 @@ void monster_sknight ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_sknight);
 	const Ent self = game::self ();
-	float t0, t1;
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -529,13 +520,7 @@ void monster_sknight ()
 	// precache_sound("knight/sword2.wav");
 	bi::precache_sound (qstr::knight_sword2_wav);
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && !self.cnt){
-	t0 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !self->cnt;
-	}
-	if (t0 && t1)
+	if ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && !self->cnt)
 	{
 		// self.cnt = -1;
 		self.set (&qfields::cnt, -1.0f);

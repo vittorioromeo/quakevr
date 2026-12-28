@@ -10,9 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int cu_target2 = 4275;
@@ -20,9 +17,6 @@ constexpr int cu_target4 = 4277;
 constexpr int cu_target3 = 4276;
 constexpr int target = 90;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -82,12 +76,10 @@ void cu_button_wait ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_button_wait);
 	const Ent self = game::self ();
-	int t0;
 	// self.state = cu_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// self.nextthink = self.ltime + self.wait;
-	t0 = QI (self->ltime + self->wait);
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, self->ltime + self->wait);
 	// self.think = cu_button_return;
 	self.set (&qfields::think, game::Fn (fnum::cu_button_return));
 	// cu_activator = self.enemy;
@@ -100,8 +92,7 @@ void cu_button_wait ()
 		return;
 	}
 	// if (!cu_SUB_UseTargetsAlt(cu_target2))
-	t0 = QI (qc::cu_SUB_UseTargetsAlt (fld::cu_target2));
-	if (!t0)
+	if (!QI (qc::cu_SUB_UseTargetsAlt (fld::cu_target2)))
 	{
 		// cu_SUB_UseTargets();
 		qc::cu_SUB_UseTargets ();
@@ -226,20 +217,13 @@ void cu_button_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_button_touch);
 	const Ent self = game::self ();
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (self.cu_customflags & cu_CFL_LOCKED) return;
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
 		return;
 	}
 	// if (other.classname != "player" || other.health <= 0)
-	t0 = QCPP_SNE (E (G->other)->classname, qstr::player);
-	if (!QI (t0))
-	{
-		t1 = E (G->other)->health <= 0.0f;
-	}
-	if (t0 || t1)
+	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f))
 	{
 		// return;
 		return;
@@ -400,10 +384,8 @@ void cu_func_button (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_button);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -449,7 +431,6 @@ void cu_func_button_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_button_spawn);
-	glm::vec3 v0;
 	// self.movetype = cu_MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.solid = cu_SOLID_BSP;
@@ -457,14 +438,12 @@ void cu_func_button_spawn (Ent self)
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// fabs(self.movedir*self.size) - self.lip);
-	F (OFS_RETURN) = qbi::fabs (qdot (self->movedir, self->size));
-	F (OFS_RETURN) = qc::cu_zeroconvertdefault (self->distance, F (OFS_RETURN) - self->lip);
-	self.set (&qfields::distance, F (OFS_RETURN));
+	self.set (&qfields::distance,
+	          qc::cu_zeroconvertdefault (self->distance, qbi::fabs (qdot (self->movedir, self->size)) - self->lip));
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// self.pos2 = self.pos1 + self.movedir * self.distance;
-	v0 = self->pos1 + (self->movedir * self->distance);
-	self.set (&qfields::pos2, v0);
+	self.set (&qfields::pos2, self->pos1 + (self->movedir * self->distance));
 	// self.blocked = cu_button_blocked;
 	self.set (&qfields::blocked, game::Fn (fnum::cu_button_blocked));
 	// self.use = cu_button_use;
@@ -554,8 +533,7 @@ void cu_skillbutton_hit_top ()
 	// self.state = cu_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// if (!cu_SUB_UseTargetsAlt(cu_target2))
-	t0 = QI (qc::cu_SUB_UseTargetsAlt (fld::cu_target2));
-	if (!t0)
+	if (!QI (qc::cu_SUB_UseTargetsAlt (fld::cu_target2)))
 	{
 		// cu_SUB_UseTargetsSilent();
 		qc::cu_SUB_UseTargetsSilent ();
@@ -644,28 +622,11 @@ void cu_skillbutton_activate ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_skillbutton_activate);
 	const Ent self = game::self ();
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float cu_match;
-	int t2 = I (87873); // (read before written on a path: the VM's slot)
-	bool t0;
 	// cu_match = ((cu_skill_str == cu_string_null && cu_skill == self.cu_strength) ||
-	t0 = QCPP_SEQ (G->cu_skill_str, G->cu_string_null);
-	if (t0)
-	{
-		t1 = G->cu_skill == self->cu_strength;
-	}
-	t0 = t0 && t1;
-	if (!t0)
-	{
-		// (cu_skill_str != cu_string_null && cu_skill_str == self.netname));
-		t1 = QCPP_SNE (G->cu_skill_str, G->cu_string_null);
-		if (QI (t1))
-		{
-			t2 = QI (QCPP_SEQ (G->cu_skill_str, self->netname));
-		}
-		t1 = t1 && QF (t2);
-	}
-	cu_match = t0 || t1;
+	// (cu_skill_str != cu_string_null && cu_skill_str == self.netname));
+	cu_match = (QCPP_SEQ (G->cu_skill_str, G->cu_string_null) && (G->cu_skill == self->cu_strength)) ||
+	           (QCPP_SNE (G->cu_skill_str, G->cu_string_null) && QCPP_SEQ (G->cu_skill_str, self->netname));
 	// if (cu_match)
 	if (cu_match != 0.0f)
 	{
@@ -684,10 +645,8 @@ void cu_skillbutton_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_skillbutton_touch);
-	float t0;
 	// if (!cu_CheckValidTouch()) return;
-	t0 = qc::cu_CheckValidTouch ();
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
 	}
@@ -751,11 +710,8 @@ void cu_func_button_skill (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_button_skill);
-	float t0;
-	glm::vec3 v0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -790,8 +746,7 @@ void cu_func_button_skill (Ent self)
 	// cu_skill_head = self;
 	G->cu_skill_head = self;
 	// if (self.style || self.cu_switchshadstyle)
-	t0 = self->style;
-	if (t0 || self->cu_switchshadstyle)
+	if (self->style || self->cu_switchshadstyle)
 	{
 		// if (self.style < 0)
 		if (self->style < 0.0f)
@@ -813,14 +768,12 @@ void cu_func_button_skill (Ent self)
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// fabs(self.movedir*self.size) - self.lip);
-	F (OFS_RETURN) = qbi::fabs (qdot (self->movedir, self->size));
-	F (OFS_RETURN) = qc::cu_zeroconvertdefault (self->distance, F (OFS_RETURN) - self->lip);
-	self.set (&qfields::distance, F (OFS_RETURN));
+	self.set (&qfields::distance,
+	          qc::cu_zeroconvertdefault (self->distance, qbi::fabs (qdot (self->movedir, self->size)) - self->lip));
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// self.pos2 = self.pos1 + self.movedir * self.distance;
-	v0 = self->pos1 + (self->movedir * self->distance);
-	self.set (&qfields::pos2, v0);
+	self.set (&qfields::pos2, self->pos1 + (self->movedir * self->distance));
 	// self.blocked = cu_button_blocked;
 	self.set (&qfields::blocked, game::Fn (fnum::cu_button_blocked));
 	// self.use = cu_skillbutton_use;

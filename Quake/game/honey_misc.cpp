@@ -12,15 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -224,10 +215,8 @@ void model_candle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::model_candle);
-	float t0;
 	// if(!fileexists("progs/candle.mdl")) { remove(self); return; }
-	t0 = bi::fileexists (qstr::progs_candle_mdl);
-	if (!QI (t0))
+	if (!QI (bi::fileexists (qstr::progs_candle_mdl)))
 	{
 		bi::remove (self);
 		return;
@@ -327,15 +316,13 @@ void ambient_secret_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_secret_think);
-	float rnd, rnd2, t0;
+	float rnd, rnd2;
 	// rnd = random();
 	rnd = qbi::random ();
 	// rnd2 = 0.5 + 0.5 * random();
-	t0 = 0.5f * qbi::random ();
-	rnd2 = 0.5f + t0;
+	rnd2 = 0.5f + (0.5f * qbi::random ());
 	// if(VR_GameUtil_EnableHoneyExtensions())
-	t0 = qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f)
 	{
 		// if(rnd < 0.25)
 		if (rnd < 0.25f)
@@ -363,8 +350,7 @@ void ambient_secret_think (Ent self)
 			// rnd = 0.2 + 3 * random();
 		}
 	}
-	t0 = 3.0f * qbi::random ();
-	rnd = 0.200000003f + t0;
+	rnd = 0.200000003f + (3.0f * qbi::random ());
 	// self.think = ambient_secret_think;
 	self.set (&qfields::think, game::Fn (fnum::ambient_secret_think));
 	// self.nextthink = time + rnd;

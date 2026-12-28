@@ -12,9 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int origin_z = 12;
@@ -22,9 +19,6 @@ constexpr int angles_y = 20;
 constexpr int targetname = 91;
 constexpr int ad_sighttarget = 3095;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -170,7 +164,6 @@ void ad_item_progspawn_off (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_progspawn_off);
-	int t0;
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
 	ad_targ.set (&qfields::movetype, 0.0f);
 	// ad_targ.solid = ad_SOLID_NOT;
@@ -192,8 +185,7 @@ void ad_item_progspawn_off (Ent ad_targ)
 	// ad_targ.ad_item_skinanim = ad_FALSE;
 	ad_targ.set (&qfields::ad_item_skinanim, 0.0f);
 	// if (ad_query_configflag(ad_SVR_PARTICLES) && ad_targ.ad_part_emitter)
-	t0 = QI (qc::ad_query_configflag (qk::ad_SVR_PARTICLES));
-	if (QF (t0) && E (ad_targ)->ad_part_emitter.bits ())
+	if (qc::ad_query_configflag (qk::ad_SVR_PARTICLES) && E (ad_targ)->ad_part_emitter.bits ())
 	{
 		// ad_misc_particle_off(ad_targ.ad_part_emitter);
 		qc::ad_misc_particle_off (game::self (), E (ad_targ)->ad_part_emitter);
@@ -232,8 +224,7 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 	// if (ad_spnlist.ad_bbmins_z < 0) ad_targ.origin_z = ad_targ.oldorigin_z - ad_spnlist.ad_bbmins_z;
 	if (E (ad_spnlist)->ad_bbmins.z < 0.0f)
 	{
-		t0 = QI (E (ad_targ)->oldorigin.z - E (ad_spnlist)->ad_bbmins.z);
-		QSETF (ad_targ, fld::origin_z, 504206, QF (t0));
+		QSETF (ad_targ, fld::origin_z, 504206, E (ad_targ)->oldorigin.z - E (ad_spnlist)->ad_bbmins.z);
 	}
 	// ad_targ.ad_part_active = ad_spnlist.ad_part_active;
 	ad_targ.set (&qfields::ad_part_active, E (ad_spnlist)->ad_part_active);
@@ -246,12 +237,10 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 	// ad_targ.ad_moditems = ad_spnlist.ad_moditems;
 	ad_targ.set (&qfields::ad_moditems, E (ad_spnlist)->ad_moditems);
 	// if (ad_query_configflag(ad_SVR_PARTICLES) == ad_SVR_PARTICLES) {
-	F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_PARTICLES);
-	if (F (OFS_RETURN) == qk::ad_SVR_PARTICLES)
+	if (qc::ad_query_configflag (qk::ad_SVR_PARTICLES) == qk::ad_SVR_PARTICLES)
 	{
 		// if (ad_spnlist.spawnflags & ad_ITEM_NOEFFECTS && ad_targ.ad_part_emitter)
-		t0 = QI ((float)((int)E (ad_spnlist)->spawnflags & (int)qk::ad_ITEM_NOEFFECTS));
-		if (QF (t0) && E (ad_targ)->ad_part_emitter.bits ())
+		if ((float)((int)E (ad_spnlist)->spawnflags & (int)qk::ad_ITEM_NOEFFECTS) && E (ad_targ)->ad_part_emitter.bits ())
 		{
 			// ad_misc_particle_off(ad_targ.ad_part_emitter);
 			qc::ad_misc_particle_off (game::self (), E (ad_targ)->ad_part_emitter);
@@ -290,8 +279,7 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 		// if (ad_spnlist.angles_y < 1) ad_targ.angles_y = rint(random()*359);
 		if (E (ad_spnlist)->angles.y < 1.0f)
 		{
-			F (OFS_RETURN) = qbi::rint (qbi::random () * 359.0f);
-			QSETF (ad_targ, fld::angles_y, 504274, F (OFS_RETURN));
+			QSETF (ad_targ, fld::angles_y, 504274, qbi::rint (qbi::random () * 359.0f));
 			// else ad_targ.angles = ad_spnlist.angles;
 		}
 		else
@@ -304,8 +292,7 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 			// if (ad_spnlist.ad_frame_box == -1) ad_targ.frame = rint(1 + random()*6);
 			if (E (ad_spnlist)->ad_frame_box == -1.0f)
 			{
-				t0 = QI (qbi::random () * 6.0f);
-				ad_targ.set (&qfields::frame, qbi::rint (1.0f + QF (t0)));
+				ad_targ.set (&qfields::frame, qbi::rint (1.0f + (qbi::random () * 6.0f)));
 				// else if (ad_spnlist.ad_frame_box > 7) ad_spnlist.ad_frame_box = 1;
 			}
 			else if (E (ad_spnlist)->ad_frame_box > 7.0f)
@@ -365,8 +352,7 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 				if (E (ad_spnlist)->ad_frame_box == 0.0f)
 				{
 					t0 = E (ad_targ)->ad_attachment.ofs ();
-					t1 = qbi::random () * 6.0f;
-					Ent (t0).set (&qfields::frame, qbi::rint (1.0f + t1));
+					Ent (t0).set (&qfields::frame, qbi::rint (1.0f + (qbi::random () * 6.0f)));
 					// else if (ad_spnlist.ad_frame_box > 7) ad_spnlist.ad_frame_box = 1;
 				}
 				else if (E (ad_spnlist)->ad_frame_box > 7.0f)
@@ -936,8 +922,6 @@ void ad_item_progspawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_progspawn);
-	float t1;
-	int t0;
 	// self.ad_classtype = ad_CT_PROGSPAWN;
 	self.set (&qfields::ad_classtype, qk::ad_CT_PROGSPAWN);
 	// self.ad_classgroup = ad_CG_PROGRESSION;
@@ -964,10 +948,7 @@ void ad_item_progspawn (Ent self)
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// self.nextthink = time + 0.1 + (random()*0.4);
-	t0 = QI (G->time + 0.100000001f);
-	t1 = qbi::random () * 0.400000006f;
-	t0 = QI (QF (t0) + t1);
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.400000006f));
 	// self.think = ad_item_progspawn_setup;
 	self.set (&qfields::think, game::Fn (fnum::ad_item_progspawn_setup));
 	// };

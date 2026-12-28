@@ -12,18 +12,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity = 16;
 constexpr int velocity_z = 18;
 constexpr int avelocity = 22;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -84,7 +78,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SpawnExplosion);
 	float ad_spr_speed = F (77215); // (read before written on a path: the VM's slot)
-	float ad_spr_count, t0;
+	float ad_spr_count;
 	int ad_spr_name = I (77213); // (read before written on a path: the VM's slot)
 	// ad_spr_count = -1;
 	ad_spr_count = -1.0f;
@@ -231,9 +225,9 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	}
 	else
 	{
-		t0 = (ad_sprite_type == qk::ad_EXPLODE_ELECT_SMALL) || (ad_sprite_type == qk::ad_EXPLODE_ELECT_MED);
 		// || ad_sprite_type == ad_EXPLODE_ELECT_BIG) {
-		if (t0 || (ad_sprite_type == qk::ad_EXPLODE_ELECT_BIG))
+		if ((ad_sprite_type == qk::ad_EXPLODE_ELECT_SMALL) || (ad_sprite_type == qk::ad_EXPLODE_ELECT_MED) ||
+		    (ad_sprite_type == qk::ad_EXPLODE_ELECT_BIG))
 		{
 			// if (ad_ext_dppart)
 			if (G->ad_ext_dppart != 0.0f)
@@ -392,7 +386,6 @@ void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SpawnProjectileSmoke);
-	int t0, t1;
 	// ad_newmis = spawn();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
@@ -419,13 +412,9 @@ void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase
 		G->ad_newmis.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// ad_newmis.velocity_z = ad_upbase + random()*ad_uprnd;
 	}
-	t0 = QI (qbi::random () * ad_uprnd);
-	QSETF (G->ad_newmis, fld::velocity_z, 469230, ad_upbase + QF (t0));
+	QSETF (G->ad_newmis, fld::velocity_z, 469230, ad_upbase + (qbi::random () * ad_uprnd));
 	// ad_newmis.nextthink = time + 1 + random()*3;
-	t0 = QI (G->time + 1.0f);
-	t1 = QI (qbi::random () * 3.0f);
-	t0 = QI (QF (t0) + QF (t1));
-	G->ad_newmis.set (&qfields::nextthink, QF (t0));
+	G->ad_newmis.set (&qfields::nextthink, (G->time + 1.0f) + (qbi::random () * 3.0f));
 	// ad_newmis.think = ad_SUB_Remove;
 	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// };
@@ -436,9 +425,6 @@ void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velb
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SpawnVelocitySmoke);
-	float t1;
-	int t0;
-	glm::vec3 v0;
 	// ad_newmis = spawn();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
@@ -454,14 +440,9 @@ void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velb
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// ad_newmis.velocity = ad_veldir * (ad_velbase + (random()*ad_velrnd));
-	t0 = QI (qbi::random () * ad_velrnd);
-	v0 = ad_veldir * (ad_velbase + QF (t0));
-	G->ad_newmis.set (&qfields::velocity, v0);
+	G->ad_newmis.set (&qfields::velocity, ad_veldir * (ad_velbase + (qbi::random () * ad_velrnd)));
 	// ad_newmis.nextthink = time + 1 + random()*3;
-	t0 = QI (G->time + 1.0f);
-	t1 = qbi::random () * 3.0f;
-	t0 = QI (QF (t0) + t1);
-	G->ad_newmis.set (&qfields::nextthink, QF (t0));
+	G->ad_newmis.set (&qfields::nextthink, (G->time + 1.0f) + (qbi::random () * 3.0f));
 	// ad_newmis.think = ad_SUB_Remove;
 	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// };
@@ -512,8 +493,6 @@ void ad_SpawnProjectileMeat (Ent ad_source, glm::vec3 ad_org, float ad_velrnd, f
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SpawnProjectileMeat);
-	float t1;
-	int t0;
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classtype = ad_CT_TEMPGIB;
@@ -535,15 +514,12 @@ void ad_SpawnProjectileMeat (Ent ad_source, glm::vec3 ad_org, float ad_velrnd, f
 	QSETV3 (G->ad_newmis, fld::velocity, 469330, QV (OFS_RETURN));
 	// ad_newmis.velocity_z = ad_upbase, random()*ad_uprnd;
 	QSETF (G->ad_newmis, fld::velocity_z, 469332, ad_upbase);
-	t0 = QI (qbi::random () * ad_uprnd);
+	(void)qbi::random (); // (drawn for nothing in the original too: a comma for a plus)
 	// ad_newmis.avelocity = ad_vecrand(100,ad_velrnd,ad_FALSE);
 	QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, ad_velrnd, 0.0f));
 	QSETV3 (G->ad_newmis, fld::avelocity, 469340, QV (OFS_RETURN));
 	// ad_newmis.nextthink = time + 1 + random()*3;
-	t0 = QI (G->time + 1.0f);
-	t1 = qbi::random () * 3.0f;
-	t0 = QI (QF (t0) + t1);
-	G->ad_newmis.set (&qfields::nextthink, QF (t0));
+	G->ad_newmis.set (&qfields::nextthink, (G->time + 1.0f) + (qbi::random () * 3.0f));
 	// ad_newmis.think = ad_SUB_Remove;
 	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// };
@@ -554,7 +530,7 @@ void ad_SpawnBlood (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float ad_pa
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SpawnBlood);
-	float ad_loop_count, ad_part_col, t0;
+	float ad_loop_count, ad_part_col;
 	// ad_loop_count = 0;
 	ad_loop_count = 0.0f;
 	// ad_vel = ad_vel * 0.1;
@@ -597,8 +573,7 @@ void ad_SpawnBlood (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float ad_pa
 			ad_part_col = E (ad_targ)->ad_bleedcolour;
 		}
 		// particle (ad_org, ad_vel, ad_part_col + rint(random()*7), ad_part_qty);
-		t0 = ad_part_col + qbi::rint (qbi::random () * 7.0f);
-		bi::particle (ad_org, ad_vel, t0, ad_part_qty);
+		bi::particle (ad_org, ad_vel, ad_part_col + qbi::rint (qbi::random () * 7.0f), ad_part_qty);
 		// ad_loop_count = ad_loop_count + 1;
 		ad_loop_count = ad_loop_count + 1.0f;
 	}
@@ -611,17 +586,11 @@ void ad_spawn_touchblood (Ent ad_source, Ent ad_targ, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_spawn_touchblood);
-	float t0;
 	glm::vec3 ad_org, ad_vel, v0;
 	// if (ad_targ.ad_classgroup != ad_CG_BREAKABLE &&
-	t0 = E (ad_targ)->ad_classgroup != qk::ad_CG_BREAKABLE;
-	if (QI (t0))
-	{
-		// VR_HitNonFlesh(ad_targ, ad_source.origin, ad_source.velocity, max(ad_damage, 1))) return;
-		F (OFS_RETURN) = qbi::max_ (ad_damage, 1.0f);
-		F (OFS_RETURN) = qc::VR_HitNonFlesh (ad_targ, E (ad_source)->origin, E (ad_source)->velocity, F (OFS_RETURN));
-	}
-	if (t0 && F (OFS_RETURN))
+	// VR_HitNonFlesh(ad_targ, ad_source.origin, ad_source.velocity, max(ad_damage, 1))) return;
+	if ((E (ad_targ)->ad_classgroup != qk::ad_CG_BREAKABLE) &&
+	    qc::VR_HitNonFlesh (ad_targ, E (ad_source)->origin, E (ad_source)->velocity, qbi::max_ (ad_damage, 1.0f)))
 	{
 		return;
 	}
@@ -633,8 +602,7 @@ void ad_spawn_touchblood (Ent ad_source, Ent ad_targ, float ad_damage)
 		G->vr_ad_blood_watched = G->vr_ad_blood_watched + 1.0f;
 	}
 	// if (cvar_hget(cvarh_vr_debug_shots)) bprint(sprintf("adshots: blood on %s (%s)\n", ad_targ.classname, ad_source.classname));
-	t0 = qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
 		bi::bprint (
 		    bi::sprintf (qstr::adshots_blood_on_s_s_nl, E (ad_targ)->classname.bits (), E (ad_source)->classname.bits ()));
@@ -644,17 +612,14 @@ void ad_spawn_touchblood (Ent ad_source, Ent ad_targ, float ad_damage)
 	// ad_vel = normalize (ad_source.velocity);
 	ad_vel = qbi::normalize (E (ad_source)->velocity);
 	// ad_vel = normalize(ad_vel + v_up*(random()- 0.5) + v_right*(random()- 0.5));
-	t0 = qbi::random () - 0.5f;
-	v0 = ad_vel + (G->v_up * t0);
-	t0 = qbi::random () - 0.5f;
-	ad_vel = qbi::normalize (v0 + (G->v_right * t0));
+	v0 = ad_vel + (G->v_up * (qbi::random () - 0.5f));
+	ad_vel = qbi::normalize (v0 + (G->v_right * (qbi::random () - 0.5f)));
 	// ad_vel = ad_vel + 2*trace_plane_normal;
 	ad_vel = ad_vel + (2.0f * G->trace_plane_normal);
 	// ad_vel = ad_vel * 0.4;
 	ad_vel = ad_vel * 0.400000006f;
 	// if (ad_CheckZeroVector(ad_source.ad_meleeoffset)) ad_org = '0 0 0';
-	t0 = qc::ad_CheckZeroVector (E (ad_source)->ad_meleeoffset) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (E (ad_source)->ad_meleeoffset) != 0.0f)
 	{
 		ad_org = glm::vec3 (0.0f, 0.0f, 0.0f);
 		// else ad_org = ad_attack_vector(ad_source.ad_meleeoffset);
@@ -673,13 +638,12 @@ void ad_SpawnMeatSpray (Ent ad_source, Ent ad_targ, float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SpawnMeatSpray);
-	float t0, t1;
-	glm::vec3 ad_org, v0;
+	float t0;
+	glm::vec3 ad_org;
 	// makevectors(ad_source.angles);
 	bi::makevectors (E (ad_source)->angles);
 	// if (ad_CheckZeroVector(ad_source.ad_meleeoffset)) ad_org = v_forward * 16;
-	t0 = qc::ad_CheckZeroVector (E (ad_source)->ad_meleeoffset) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (E (ad_source)->ad_meleeoffset) != 0.0f)
 	{
 		ad_org = G->v_forward * 16.0f;
 		// else ad_org = ad_attack_vector(ad_source.ad_meleeoffset);
@@ -717,21 +681,14 @@ void ad_SpawnMeatSpray (Ent ad_source, Ent ad_targ, float ad_side)
 	bi::setorigin (G->ad_newmis, ad_org);
 	// ad_newmis.velocity = ((ad_crandom()*16) * v_forward) + (ad_side * v_right);
 	t0 = qc::ad_crandom () * 16.0f;
-	v0 = (t0 * G->v_forward) + (ad_side * G->v_right);
-	G->ad_newmis.set (&qfields::velocity, v0);
+	G->ad_newmis.set (&qfields::velocity, (t0 * G->v_forward) + (ad_side * G->v_right));
 	// ad_newmis.velocity_z = ad_newmis.velocity_z + 150 + 50*random();
-	t0 = E (G->ad_newmis)->velocity.z + 150.0f;
-	t1 = 50.0f * qbi::random ();
-	t0 = t0 + t1;
-	QSETF (G->ad_newmis, fld::velocity_z, 469515, t0);
+	QSETF (G->ad_newmis, fld::velocity_z, 469515, (E (G->ad_newmis)->velocity.z + 150.0f) + (50.0f * qbi::random ()));
 	// ad_newmis.avelocity = ad_vecrand(100,200,ad_FALSE);
 	QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, 200.0f, 0.0f));
 	QSETV3 (G->ad_newmis, fld::avelocity, 469521, QV (OFS_RETURN));
 	// ad_newmis.nextthink = time + 1 + random()*3;
-	t0 = G->time + 1.0f;
-	t1 = qbi::random () * 3.0f;
-	t0 = t0 + t1;
-	G->ad_newmis.set (&qfields::nextthink, t0);
+	G->ad_newmis.set (&qfields::nextthink, (G->time + 1.0f) + (qbi::random () * 3.0f));
 	// ad_newmis.think = ad_SUB_Remove;
 	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// };

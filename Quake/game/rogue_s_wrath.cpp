@@ -19,16 +19,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -383,7 +377,7 @@ void overlord_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_teleport);
-	float chance, t0;
+	float chance;
 	int theDest;
 	glm::vec3 org;
 	// if(!(self.spawnflags & 2))
@@ -421,8 +415,7 @@ void overlord_teleport (Ent self)
 	// setorigin(self, theDest.origin);
 	bi::setorigin (self, E (theDest)->origin);
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
-	self.set (&qfields::flags, t0);
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// };
 }
 
@@ -432,8 +425,7 @@ void overlord_smash ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_smash);
 	float smashDmg;
-	int t0;
-	glm::vec3 delta, v0;
+	glm::vec3 delta;
 	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{
@@ -441,8 +433,7 @@ void overlord_smash ()
 		return;
 	}
 	// if(!CanDamage(self.enemy, self))
-	t0 = QI (qc::CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->self));
-	if (!t0)
+	if (!QI (qc::CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->self)))
 	{
 		// return;
 		return;
@@ -452,25 +443,21 @@ void overlord_smash ()
 	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, FALSE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 0.0f));
-	if (!t0)
+	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 0.0f)))
 	{
 		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
 		return;
 	}
 	// smashDmg = 20 + random () * 10;
-	t0 = QI (qbi::random () * 10.0f);
-	smashDmg = 20.0f + QF (t0);
+	smashDmg = 20.0f + (qbi::random () * 10.0f);
 	// sound(self, CHAN_WEAPON, "s_wrath/smash.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::s_wrath_smash_wav, 1.0f, qk::ATTN_NORM);
 	// T_Damage(self.enemy, self, self, smashDmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, smashDmg);
 	// delta = normalize(self.enemy.origin - self.origin + self.enemy.view_ofs);
-	v0 = E (E (G->self)->enemy)->origin - E (G->self)->origin;
-	delta = qbi::normalize (v0 + E (E (G->self)->enemy)->view_ofs);
+	delta = qbi::normalize ((E (E (G->self)->enemy)->origin - E (G->self)->origin) + E (E (G->self)->enemy)->view_ofs);
 	// SpawnBlood (self.enemy.origin - delta * 30, delta * -100, smashDmg);
-	v0 = E (E (G->self)->enemy)->origin - (delta * 30.0f);
-	qc::SpawnBlood (v0, delta * -100.0f, smashDmg);
+	qc::SpawnBlood (E (E (G->self)->enemy)->origin - (delta * 30.0f), delta * -100.0f, smashDmg);
 	// };
 }
 
@@ -560,7 +547,6 @@ void ol_toss (Ent self, game::Str gibName)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ol_toss);
-	float t0;
 	int myGib;
 	glm::vec3 flingVelocity;
 	// makevectors(self.angles);
@@ -568,11 +554,9 @@ void ol_toss (Ent self, game::Str gibName)
 	// flingVelocity = v_forward*250 + v_up*300;
 	flingVelocity = (G->v_forward * 250.0f) + (G->v_up * 300.0f);
 	// flingVelocity = flingVelocity + v_up * (random() * 100 - 50);
-	t0 = qbi::random () * 100.0f;
-	flingVelocity = flingVelocity + (G->v_up * (t0 - 50.0f));
+	flingVelocity = flingVelocity + (G->v_up * ((qbi::random () * 100.0f) - 50.0f));
 	// flingVelocity = flingVelocity + v_right * (random() * 200 - 100);
-	t0 = qbi::random () * 200.0f;
-	flingVelocity = flingVelocity + (G->v_right * (t0 - 100.0f));
+	flingVelocity = flingVelocity + (G->v_right * ((qbi::random () * 200.0f) - 100.0f));
 	// myGib = StartGib (gibName);
 	myGib = qc::StartGib (self, gibName).ofs ();
 	// myGib.velocity = flingVelocity;
@@ -710,6 +694,7 @@ void monster_super_wrath (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_super_wrath);
+	float t90;
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/s_wrath.mdl", "progs/s_wrtgb1.mdl", "progs/s_wrtgb2.mdl", "progs/s_wrtgb3.mdl") && VR_Has4("progs/w_ball.mdl", "progs/wr
 	t0 = qc::VR_Has4 (qstr::progs_s_wrath_mdl, qstr::progs_s_wrtgb1_mdl, qstr::progs_s_wrtgb2_mdl, qstr::progs_s_wrtgb3_mdl);
@@ -727,10 +712,9 @@ void monster_super_wrath (Ent self)
 	                  qstr::sound_wrath_wpain_wav);
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_wrath_wsee_wav, qstr::empty, qstr::empty, qstr::empty);
+		t90 = qc::VR_Has4 (qstr::sound_wrath_wsee_wav, qstr::empty, qstr::empty, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && t90), qstr::rogue)))
 	{
 		return;
 	}

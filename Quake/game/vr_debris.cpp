@@ -24,15 +24,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -421,7 +412,6 @@ void VR_Debris_Impact (Ent self, float xSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Debris_Impact);
-	float t0;
 	// if(xSpeed < 1.5 || time < self.vr_debris_sound + 0.1)
 	if (xSpeed < 1.5f || G->time < (self->vr_debris_sound + 0.100000001f))
 	{
@@ -431,8 +421,7 @@ void VR_Debris_Impact (Ent self, float xSpeed)
 	// self.vr_debris_sound = time;
 	self.set (&qfields::vr_debris_sound, G->time);
 	// if(cvar_hget(cvarh_developer)) dprint(sprintf("debris: %s knocks at %.1f m/s\n", self.classname, xSpeed));
-	t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
 		bi::dprint (bi::sprintf (qstr::debris_s_knocks_at_1f_m, self->classname.bits (), xSpeed));
 	}

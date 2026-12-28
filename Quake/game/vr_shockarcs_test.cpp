@@ -14,17 +14,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -107,7 +101,8 @@ void VR_ShockArcs_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ShockArcs_TestFrame);
-	float ask, ternary, since, ternary_77507, lastShot, t0;
+	float t90;
+	float ask, since, lastShot, t0;
 	int who, p, t1;
 	glm::vec3 look, v0;
 	// float ask = cvar_hget(cvarh_vr_shockarcs_test);
@@ -154,15 +149,7 @@ void VR_ShockArcs_TestFrame ()
 		// entity who = VR_Player();
 		who = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// vr_sa_yaw = who == world ? 0 : VR_SA_FindYaw(who.origin + who.view_ofs);
-		if (who == G->world.ofs ())
-		{
-			ternary = 0.0f;
-		}
-		else
-		{
-			ternary = qc::VR_SA_FindYaw (E (who)->origin + E (who)->view_ofs);
-		}
-		G->vr_sa_yaw = ternary;
+		G->vr_sa_yaw = who == G->world.ofs () ? 0.0f : qc::VR_SA_FindYaw (E (who)->origin + E (who)->view_ofs);
 		// bprint(sprintf("shockarcs: case %g: looking along yaw %g, %g down\n", ask, vr_sa_yaw, vr_sa_pitch));
 		bi::bprint (bi::sprintf (qstr::shockarcs_case_g_looking_along_yaw, ask, G->vr_sa_yaw, G->vr_sa_pitch));
 	}
@@ -189,15 +176,7 @@ void VR_ShockArcs_TestFrame ()
 	// vector look = '0 0 0';
 	look = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// look_x = vr_sa_pitch + vr_sa_swing * (since > 0 ? since : 0);
-	if (since > 0.0f)
-	{
-		ternary_77507 = since;
-	}
-	else
-	{
-		ternary_77507 = 0.0f;
-	}
-	look.x = G->vr_sa_pitch + (G->vr_sa_swing * ternary_77507);
+	look.x = G->vr_sa_pitch + (G->vr_sa_swing * (since > 0.0f ? since : 0.0f));
 	// look_y = vr_sa_yaw;
 	look.y = G->vr_sa_yaw;
 	// p.angles = look;
@@ -219,13 +198,7 @@ void VR_ShockArcs_TestFrame ()
 		bi::localcmd (qstr::impulse_161_nl);
 	}
 	// if(since >= 0 && since < VR_SA_BOLTS * VR_SA_BOLT_EVERY && since == floor(since / VR_SA_BOLT_EVERY) * VR_SA_BOLT_EVERY)
-	t1 = QI (since < 21.0f);
-	t0 = (since >= 0.0f) && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (since == (qbi::floor (since / qk::VR_SA_BOLT_EVERY) * qk::VR_SA_BOLT_EVERY));
-	}
-	if (t0 && QF (t1))
+	if ((since >= 0.0f) && (since < 21.0f) && (since == (qbi::floor (since / qk::VR_SA_BOLT_EVERY) * qk::VR_SA_BOLT_EVERY)))
 	{
 		// if(vr_sa_caster == world)
 		if (G->vr_sa_caster == G->world)
@@ -282,8 +255,8 @@ void VR_ShockArcs_TestFrame ()
 		// localcmd("-flatcrouch\n");
 		bi::localcmd (qstr::flatcrouch_nl);
 		// bprint(sprintf("shockarcs: %g: crouched %g, pitch %g: the screenshot's taken\n", vr_sa_case, VR_Stealth_CrouchShare(p), look_x));
-		F (OFS_RETURN) = qc::VR_Stealth_CrouchShare (Ent (p));
-		bi::bprint (bi::sprintf (qstr::shockarcs_g_crouched_g_pitch_g, G->vr_sa_case, F (OFS_RETURN), look.x));
+		t90 = qc::VR_Stealth_CrouchShare (Ent (p));
+		bi::bprint (bi::sprintf (qstr::shockarcs_g_crouched_g_pitch_g, G->vr_sa_case, t90, look.x));
 		// vr_sa_case = 0;
 		G->vr_sa_case = 0.0f;
 		// if(vr_sa_caster != world)

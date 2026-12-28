@@ -18,12 +18,6 @@ namespace g
 constexpr int mh_cp = 6534;
 constexpr int mh_pp = 6507;
 } // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -66,10 +60,8 @@ float VR_Clash_MatOf (float xThing)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_MatOf);
-	bool t0;
 	// if(xThing == VR_MTHING_SWORD || xThing == VR_MTHING_AXE || xThing == VR_MTHING_SAW)
-	t0 = (xThing == qk::VR_MTHING_SWORD) || (xThing == qk::VR_MTHING_AXE);
-	if (t0 || (xThing == qk::VR_MTHING_SAW))
+	if ((xThing == qk::VR_MTHING_SWORD) || (xThing == qk::VR_MTHING_AXE) || (xThing == qk::VR_MTHING_SAW))
 	{
 		// return VR_CLASH_BLADE;
 		return qk::VR_CLASH_BLADE;
@@ -101,12 +93,8 @@ float VR_Clash_MatOfWid (float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_MatOfWid);
-	bool t0;
 	// if(xWid == WID_SWORD || xWid == WID_AXE || xWid == WID_MJOLNIR || xWid == WID_SUPERAXE || xWid == WID_CHAINSAW)
-	t0 = (xWid == 13.0f) || (xWid == 2.0f);
-	t0 = t0 || (xWid == 3.0f);
-	t0 = t0 || (xWid == 18.0f);
-	if (t0 || (xWid == 14.0f))
+	if ((xWid == 13.0f) || (xWid == 2.0f) || (xWid == 3.0f) || (xWid == 18.0f) || (xWid == 14.0f))
 	{
 		// return VR_CLASH_BLADE;
 		return qk::VR_CLASH_BLADE;
@@ -329,13 +317,11 @@ float VR_Clash_On (float xMat)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_On);
-	float t0;
 	// if(xMat == VR_CLASH_GUN)
 	if (xMat == qk::VR_CLASH_GUN)
 	{
 		// return cvar_hget(cvarh_vr_clash_ranged) != 0;
-		t0 = qbi::cvar_hget (G->cvarh_vr_clash_ranged) != 0.0f;
-		return t0;
+		return float (qbi::cvar_hget (G->cvarh_vr_clash_ranged) != 0.0f);
 	}
 	// if(xMat == VR_CLASH_HAND)
 	if (xMat == qk::VR_CLASH_HAND)
@@ -344,8 +330,7 @@ float VR_Clash_On (float xMat)
 		return 0.0f;
 	}
 	// return cvar_hget(cvarh_vr_clash_melee) != 0;
-	t0 = qbi::cvar_hget (G->cvarh_vr_clash_melee) != 0.0f;
-	return t0;
+	return float (qbi::cvar_hget (G->cvarh_vr_clash_melee) != 0.0f);
 }
 
 // vr_ownclash.qc:211
@@ -369,9 +354,7 @@ void VR_Clash_Lines ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_Lines);
-	float xDtA, xDtB, xMa, xMb, r, way, steps, i, t, gap, s, u, speed, need, k, vol, amount, sent, hk, amp, freq,
-	    ternary_77592, t0, t1;
-	int ternary_77593, ternary_77594;
+	float xDtA, xDtB, xMa, xMb, r, way, steps, i, t, gap, s, u, speed, need, k, vol, amount, sent, hk, amp, freq, t0;
 	glm::vec3 a0 = QV (OFS_PARM0);
 	glm::vec3 a1 = QV (OFS_PARM1);
 	glm::vec3 c0 = QV (OFS_PARM2);
@@ -380,7 +363,7 @@ void VR_Clash_Lines ()
 	glm::vec3 b1 = QV (OFS_PARM5);
 	glm::vec3 d0 = QV (OFS_PARM6);
 	glm::vec3 d1 = QV (OFS_PARM7);
-	glm::vec3 pa, pb, e0, e1, f0, f1, qa, qb, n, ternary, va, ternary_77568, vb, ternary_77574, x, dir, v0;
+	glm::vec3 pa, pb, e0, e1, f0, f1, qa, qb, n, va, ternary_77568, vb, ternary_77574, x, dir;
 	// float xMa, float xMb) VR_Clash_Lines =
 	xDtA = F (54559);
 	xDtB = F (54562);
@@ -401,10 +384,8 @@ void VR_Clash_Lines ()
 	// vector pb = b0 + (b1 - b0) * vr_ag_seg_t;
 	pb = b0 + ((b1 - b0) * G->vr_ag_seg_t);
 	// float way = max(max(vlen(c0 - a0), vlen(c1 - a1)), max(vlen(d0 - b0), vlen(d1 - b1)));
-	t0 = qbi::vlen (c0 - a0);
-	t0 = qbi::max_ (t0, qbi::vlen (c1 - a1));
-	t1 = qbi::vlen (d0 - b0);
-	way = qbi::max_ (t0, qbi::max_ (t1, qbi::vlen (d1 - b1)));
+	way = qbi::max_ (qbi::max_ (qbi::vlen (c0 - a0), qbi::vlen (c1 - a1)),
+	                 qbi::max_ (qbi::vlen (d0 - b0), qbi::vlen (d1 - b1)));
 	// float steps = min(VR_CLASH_STEPS, max(2, ceil(way)));
 	steps = qbi::min_ (qk::VR_CLASH_STEPS, qbi::max_ (2.0f, qbi::ceil (way)));
 	// for(i = 1; i <= steps; i++)
@@ -440,24 +421,13 @@ void VR_Clash_Lines ()
 			// vector n = pb - pa;
 			n = pb - pa;
 			// if(vlen(n) < 0.01)
-			t0 = qbi::vlen (n) < 0.00999999978f;
-			if (QI (t0))
+			if (qbi::vlen (n) < 0.00999999978f)
 			{
 				// n = qb - qa;
 				n = qb - qa;
 			}
 			// n = vlen(n) > 0.01 ? normalize(n) : '0 0 1';
-			t0 = qbi::vlen (n) > 0.00999999978f;
-			if (QI (t0))
-			{
-				v0 = qbi::normalize (n);
-				ternary = v0;
-			}
-			else
-			{
-				ternary = glm::vec3 (0.0f, 0.0f, 1.0f);
-			}
-			n = ternary;
+			n = qbi::vlen (n) > 0.00999999978f ? qbi::normalize (n) : glm::vec3 (0.0f, 0.0f, 1.0f);
 			// vector va = xDtA > 0 ? ((c0 + (c1 - c0) * s) - (a0 + (a1 - a0) * s)) * (1 / xDtA) : '0 0 0';
 			if (xDtA > 0.0f)
 			{
@@ -491,8 +461,7 @@ void VR_Clash_Lines ()
 				// vr_clash_slow = vr_clash_slow + 1;
 				G->vr_clash_slow = G->vr_clash_slow + 1.0f;
 				// if(cvar_hget(cvarh_developer))
-				t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;
-				if (QI (t0))
+				if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 				{
 					// dprint(sprintf("clash: %s met %s at %v, %.2f m/s: under %.2f, none\n", VR_Clash_MatName(xMa),
 					// VR_Clash_MatName(xMb), x, speed, need));
@@ -509,11 +478,9 @@ void VR_Clash_Lines ()
 			// vector dir = n + '0 0 0.5';
 			dir = n + glm::vec3 (0.0f, 0.0f, 0.5f);
 			// float vol = (0.3 + 0.35 * k) * max(0, cvar_hget(cvarh_vr_clash_volume));
-			t0 = 0.300000012f + (0.349999994f * k);
-			vol = t0 * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_volume));
+			vol = (0.300000012f + (0.349999994f * k)) * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_volume));
 			// float amount = 20 * min(2, speed / 3) * max(0, cvar_hget(cvarh_vr_clash_sparks));
-			t0 = 20.0f * qbi::min_ (2.0f, speed / 3.0f);
-			amount = t0 * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_sparks));
+			amount = (20.0f * qbi::min_ (2.0f, speed / 3.0f)) * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_sparks));
 			// float sent = VR_Clash_Fx(self, xMa, xMb, x, dir, amount, vol, 4);
 			sent = qc::VR_Clash_Fx (G->self, xMa, xMb, x, dir, amount, vol, 4.0f);
 			// vr_clash_n = vr_clash_n + 1;
@@ -546,47 +513,25 @@ void VR_Clash_Lines ()
 				// float amp = min(1, (0.2 + 0.2 * k) * hk);
 				amp = qbi::min_ (1.0f, (0.200000003f + (0.200000003f * k)) * hk);
 				// float freq = sent > 0 ? 160 : 80;
-				if (sent > 0.0f)
-				{
-					ternary_77592 = 160.0f;
-				}
-				else
-				{
-					ternary_77592 = 80.0f;
-				}
-				freq = ternary_77592;
+				freq = sent > 0.0f ? 160.0f : 80.0f;
 				// haptic(cVR_MainHand, 0, 0.08, freq, amp);
 				bi::haptic (qk::cVR_MainHand, 0.0f, 0.0799999982f, freq, amp);
 				// haptic(cVR_OffHand, 0, 0.08, freq, amp);
 				bi::haptic (qk::cVR_OffHand, 0.0f, 0.0799999982f, freq, amp);
 			}
 			// if(cvar_hget(cvarh_developer))
-			t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;
-			if (QI (t0))
+			if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 			{
 				// dprint(sprintf("clash: %s on %s at %v, %.2f m/s: sparks %.0f, ", VR_Clash_MatName(xMa),
 				// VR_Clash_MatName(xMb), x, speed, sent));
 				t0 = qc::VR_Clash_MatName (xMa).bits ();
 				bi::dprint (bi::sprintf (qstr::clash_s_on_s_at_v, t0, qc::VR_Clash_MatName (xMb).bits (), x, speed, sent));
 				// dprint(sprintf("sound %s (%.2f)%s\n", vr_clash_snd == "" ? "none" : vr_clash_snd, vr_clash_vol,
-				if (QCPP_SEQ (G->vr_clash_snd, qstr::empty))
-				{
-					ternary_77593 = qstr::none.id ();
-				}
-				else
-				{
-					ternary_77593 = G->vr_clash_snd.id ();
-					// vr_clash_rtink ? " and a tink" : ""));
-				}
-				if (G->vr_clash_rtink != 0.0f)
-				{
-					ternary_77594 = qstr::and_a_tink.id ();
-				}
-				else
-				{
-					ternary_77594 = qstr::empty.id ();
-				}
-				bi::dprint (bi::sprintf (qstr::sound_s_2f_s_nl, ternary_77593, G->vr_clash_vol, ternary_77594));
+				// vr_clash_rtink ? " and a tink" : ""));
+				bi::dprint (bi::sprintf (qstr::sound_s_2f_s_nl,
+				                         QCPP_SEQ (G->vr_clash_snd, qstr::empty) ? qstr::none.id () : G->vr_clash_snd.id (),
+				                         G->vr_clash_vol,
+				                         G->vr_clash_rtink != 0.0f ? qstr::and_a_tink.id () : qstr::empty.id ()));
 			}
 			// return TRUE;
 			F (OFS_RETURN) = 1.0f;
@@ -609,12 +554,9 @@ void VR_Clash_Frame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_Frame);
-	[[maybe_unused]] float t5;
-	[[maybe_unused]] float t6;
-	float t7 = F (87267); // (read before written on a path: the VM's slot)
-	float ma, mb, dt0, ternary, dt1, ternary_77506, n0, n1, t0, t4, t8;
+	float ma, mb, dt0, dt1, n0, n1, t0;
 	int b0, b1;
-	glm::vec3 c0, c1, d0, d1, a0, ternary_77524, a1, ternary_77530, e0, ternary_77536, e1, ternary_77542;
+	glm::vec3 c0, c1, d0, d1, a0, a1, ternary_77530, e0, e1, ternary_77542;
 	// if(!cvar_hget(cvarh_vr_clash_melee) && !cvar_hget(cvarh_vr_clash_ranged))
 	if (!qbi::cvar_hget (G->cvarh_vr_clash_melee) && !qbi::cvar_hget (G->cvarh_vr_clash_ranged))
 	{
@@ -650,47 +592,15 @@ void VR_Clash_Frame (Ent self)
 	}
 	// if((b0.mh_fresh && b0.mh_dt <= 0) || (b1.mh_fresh && b1.mh_dt <= 0))
 	t0 = E (b0)->mh_fresh;
-	t7 = t0 != 0.0f;
-	if (QI (t7))
-	{
-		t7 = E (b0)->mh_dt <= 0.0f;
-	}
-	t0 = t0 && t7;
-	if (!QI (t0))
-	{
-		t7 = E (b1)->mh_fresh;
-		t8 = t7 != 0.0f;
-		if (QI (t8))
-		{
-			t8 = E (b1)->mh_dt <= 0.0f;
-		}
-		t7 = t7 && t8;
-	}
-	if (t0 || t7)
+	if ((t0 && (t0 != 0.0f) && (E (b0)->mh_dt <= 0.0f)) || (E (b1)->mh_fresh && (E (b1)->mh_dt <= 0.0f)))
 	{
 		// return;
 		return;
 	}
 	// float dt0 = b0.mh_fresh ? b0.mh_dt : 0;
-	if (E (b0)->mh_fresh != 0.0f)
-	{
-		ternary = E (b0)->mh_dt;
-	}
-	else
-	{
-		ternary = 0.0f;
-	}
-	dt0 = ternary;
+	dt0 = E (b0)->mh_fresh != 0.0f ? E (b0)->mh_dt : 0.0f;
 	// float dt1 = b1.mh_fresh ? b1.mh_dt : 0;
-	if (E (b1)->mh_fresh != 0.0f)
-	{
-		ternary_77506 = E (b1)->mh_dt;
-	}
-	else
-	{
-		ternary_77506 = 0.0f;
-	}
-	dt1 = ternary_77506;
+	dt1 = E (b1)->mh_fresh != 0.0f ? E (b1)->mh_dt : 0.0f;
 	// if(dt0 <= 0 && dt1 <= 0)
 	if ((dt0 <= 0.0f) && (dt1 <= 0.0f))
 	{
@@ -704,37 +614,17 @@ void VR_Clash_Frame (Ent self)
 	// vector c0 = b0.mh_cp[0];
 	c0 = E (b0)->mh_cp_0_;
 	// vector c1 = b0.mh_cp[n0];
-	t0 = n0 * 3.0f;
-	t4 = F (g::mh_cp + game::arrayIndex (t0, 27));
-	t5 = F (g::mh_cp + game::arrayIndex (t0 + 1.0f, 27));
-	t6 = F (g::mh_cp + game::arrayIndex (t0 + 2.0f, 27));
-	c1 = QCPP_LOADV3 (b0, QI (t4));
+	c1 = QCPP_LOADV3 (b0, QI (F (g::mh_cp + game::arrayIndex (n0 * 3.0f, 27))));
 	// vector d0 = b1.mh_cp[0];
 	d0 = E (b1)->mh_cp_0_;
 	// vector d1 = b1.mh_cp[n1];
-	t0 = n1 * 3.0f;
-	t4 = F (g::mh_cp + game::arrayIndex (t0, 27));
-	t5 = F (g::mh_cp + game::arrayIndex (t0 + 1.0f, 27));
-	t6 = F (g::mh_cp + game::arrayIndex (t0 + 2.0f, 27));
-	d1 = QCPP_LOADV3 (b1, QI (t4));
+	d1 = QCPP_LOADV3 (b1, QI (F (g::mh_cp + game::arrayIndex (n1 * 3.0f, 27))));
 	// vector a0 = b0.mh_fresh ? b0.mh_pp[0] : c0;
-	if (E (b0)->mh_fresh != 0.0f)
-	{
-		ternary_77524 = E (b0)->mh_pp_0_;
-	}
-	else
-	{
-		ternary_77524 = c0;
-	}
-	a0 = ternary_77524;
+	a0 = E (b0)->mh_fresh != 0.0f ? E (b0)->mh_pp_0_ : c0;
 	// vector a1 = b0.mh_fresh ? b0.mh_pp[n0] : c1;
 	if (E (b0)->mh_fresh != 0.0f)
 	{
-		t0 = n0 * 3.0f;
-		t4 = F (g::mh_pp + game::arrayIndex (t0, 27));
-		t5 = F (g::mh_pp + game::arrayIndex (t0 + 1.0f, 27));
-		t6 = F (g::mh_pp + game::arrayIndex (t0 + 2.0f, 27));
-		ternary_77530 = QCPP_LOADV3 (b0, QI (t4));
+		ternary_77530 = QCPP_LOADV3 (b0, QI (F (g::mh_pp + game::arrayIndex (n0 * 3.0f, 27))));
 	}
 	else
 	{
@@ -742,23 +632,11 @@ void VR_Clash_Frame (Ent self)
 	}
 	a1 = ternary_77530;
 	// vector e0 = b1.mh_fresh ? b1.mh_pp[0] : d0;
-	if (E (b1)->mh_fresh != 0.0f)
-	{
-		ternary_77536 = E (b1)->mh_pp_0_;
-	}
-	else
-	{
-		ternary_77536 = d0;
-	}
-	e0 = ternary_77536;
+	e0 = E (b1)->mh_fresh != 0.0f ? E (b1)->mh_pp_0_ : d0;
 	// vector e1 = b1.mh_fresh ? b1.mh_pp[n1] : d1;
 	if (E (b1)->mh_fresh != 0.0f)
 	{
-		t0 = n1 * 3.0f;
-		t4 = F (g::mh_pp + game::arrayIndex (t0, 27));
-		t5 = F (g::mh_pp + game::arrayIndex (t0 + 1.0f, 27));
-		t6 = F (g::mh_pp + game::arrayIndex (t0 + 2.0f, 27));
-		ternary_77542 = QCPP_LOADV3 (b1, QI (t4));
+		ternary_77542 = QCPP_LOADV3 (b1, QI (F (g::mh_pp + game::arrayIndex (n1 * 3.0f, 27))));
 	}
 	else
 	{
@@ -770,13 +648,10 @@ void VR_Clash_Frame (Ent self)
 	F (54562) = dt1;
 	F (54605) = ma;
 	F (54608) = mb;
-	t0 = QCALLF (qc::VR_Clash_Lines, a0, a1, c0, c1, e0, e1, d0, d1) != 0.0f;
-	if (QI (t0))
+	if (QCALLF (qc::VR_Clash_Lines, a0, a1, c0, c1, e0, e1, d0, d1) != 0.0f)
 	{
 		// self.vr_clash_next = time + max(0, cvar_hget(cvarh_vr_clash_cooldown));
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_clash_cooldown);
-		F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
-		self.set (&qfields::vr_clash_next, G->time + F (OFS_RETURN));
+		self.set (&qfields::vr_clash_next, G->time + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_cooldown)));
 	}
 	// };
 }

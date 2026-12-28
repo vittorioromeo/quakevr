@@ -12,15 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -39,15 +30,13 @@ float OgreMarksmanCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::OgreMarksmanCheckAttack);
-	float t0;
 	int targ;
 	glm::vec3 spot1, spot2;
 	// if(enemy_range == RANGE_MELEE)
 	if (G->enemy_range == qk::RANGE_MELEE)
 	{
 		// if(CanDamage(self.enemy, self))
-		t0 = qc::CanDamage (self, self->enemy, self) != 0.0f;
-		if (QI (t0))
+		if (qc::CanDamage (self, self->enemy, self) != 0.0f)
 		{
 			// self.attack_state = AS_MELEE;
 			self.set (&qfields::attack_state, qk::AS_MELEE);
@@ -96,8 +85,7 @@ float OgreMarksmanCheckAttack (Ent self)
 	// self.attack_state = AS_MISSILE;
 	self.set (&qfields::attack_state, qk::AS_MISSILE);
 	// SUB_AttackFinished (2 + 2*random());
-	t0 = 2.0f * qbi::random ();
-	qc::SUB_AttackFinished (self, 2.0f + t0);
+	qc::SUB_AttackFinished (self, 2.0f + (2.0f * qbi::random ()));
 	// return TRUE;
 	return 1.0f;
 }

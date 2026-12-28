@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -93,11 +87,9 @@ void fog_updateAll (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fog_updateAll);
-	float t0;
 	int c;
 	// if(!VR_GameUtil_EnableHoneyExtensions() && !foundHoneyFogSettings)
-	t0 = !qc::VR_GameUtil_EnableHoneyExtensions ();
-	if (t0 && (!G->foundHoneyFogSettings))
+	if (!qc::VR_GameUtil_EnableHoneyExtensions () && (!G->foundHoneyFogSettings))
 	{
 		// return;
 		return;
@@ -109,8 +101,7 @@ void fog_updateAll (Ent self)
 	// c.fog_current_density = fog_global_density;
 	Ent (c).set (&qfields::fog_current_density, G->fog_global_density);
 	// c.fog_local_fraction = c.fog_local_fraction + c.fog_local_fractionStep;
-	t0 = E (c)->fog_local_fraction + E (c)->fog_local_fractionStep;
-	Ent (c).set (&qfields::fog_local_fraction, t0);
+	Ent (c).set (&qfields::fog_local_fraction, E (c)->fog_local_fraction + E (c)->fog_local_fractionStep);
 	// c.fog_local_fraction = clamp(c.fog_local_fraction, 0, 1);
 	Ent (c).set (&qfields::fog_local_fraction, qc::clamp (E (c)->fog_local_fraction, 0.0f, 1.0f));
 	// if(c.fog_local_fraction >= 1){ //Local fog is in full effect
@@ -149,8 +140,7 @@ void fog_updateAll (Ent self)
 	if (E (c)->fog_override_fractionStep != qk::FOG_OVERRIDE_DIRECT_CONTROL)
 	{
 		// c.fog_override_fraction = c.fog_override_fraction + c.fog_override_fractionStep;
-		t0 = E (c)->fog_override_fraction + E (c)->fog_override_fractionStep;
-		Ent (c).set (&qfields::fog_override_fraction, t0);
+		Ent (c).set (&qfields::fog_override_fraction, E (c)->fog_override_fraction + E (c)->fog_override_fractionStep);
 		// c.fog_override_fraction = clamp(c.fog_override_fraction, 0, 1);
 		Ent (c).set (&qfields::fog_override_fraction, qc::clamp (E (c)->fog_override_fraction, 0.0f, 1.0f));
 		// if(c.fog_override_fraction >= 1){ //override fog is in full effect
@@ -206,8 +196,6 @@ void fog_setLocal (Ent self, Ent c, glm::vec3 color, float density, float durati
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fog_setLocal);
-	float t1 = F (86367); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(self == c.fog_local_owner) return;
 	if (self == E (c)->fog_local_owner)
 	{
@@ -216,12 +204,7 @@ void fog_setLocal (Ent self, Ent c, glm::vec3 color, float density, float durati
 	// c.fog_local_owner = self;
 	c.set (&qfields::fog_local_owner, self);
 	// if(!(c.fog_local_color == color && c.fog_local_density == density)){
-	t0 = QI (qveq (E (c)->fog_local_color, color));
-	if (t0)
-	{
-		t1 = E (c)->fog_local_density == density;
-	}
-	if (!(QF (t0) && t1))
+	if (!(qveq (E (c)->fog_local_color, color) && (E (c)->fog_local_density == density)))
 	{
 		// c.fog_local_color = color;
 		c.set (&qfields::fog_local_color, color);
@@ -556,10 +539,8 @@ void fogcontroller_think ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fogcontroller_think);
-	float t0;
 	// if(trigger_touching_group(self.enemy)){
-	t0 = qc::trigger_touching_group (Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f;
-	if (QI (t0))
+	if (qc::trigger_touching_group (Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		// self.nextthink = time + 0.1;
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
@@ -596,8 +577,6 @@ void fogcontroller_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fogcontroller_touch);
-	float t1;
-	int t0;
 	// if(other.classname != "player") return;
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -609,13 +588,7 @@ void fogcontroller_touch ()
 		G->self = E (G->self)->owner;
 	}
 	// if(self.state && foggroup_current == self.cnt) return;
-	t0 = QI (E (G->self)->state);
-	t1 = QF (t0) != 0.0f;
-	if (QI (t1))
-	{
-		t1 = G->foggroup_current == E (G->self)->cnt;
-	}
-	if (QF (t0) && t1)
+	if (E (G->self)->state && (G->foggroup_current == E (G->self)->cnt))
 	{
 		return;
 	}

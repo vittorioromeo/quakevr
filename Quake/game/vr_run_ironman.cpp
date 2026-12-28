@@ -8,15 +8,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -40,10 +31,8 @@ float VR_RunIronman_Respawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunIronman_Respawn);
-	bool t0;
 	// if(!cvar_hget(cvarh_vr_run_ironman) || coop || deathmatch)
-	t0 = !qbi::cvar_hget (G->cvarh_vr_run_ironman);
-	if ((t0 || G->coop) || G->deathmatch)
+	if ((!qbi::cvar_hget (G->cvarh_vr_run_ironman) || G->coop) || G->deathmatch)
 	{
 		// return FALSE;
 		return 0.0f;

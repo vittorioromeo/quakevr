@@ -15,17 +15,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -64,23 +58,10 @@ void VR_FuelTank_WornAlert (Ent m, Ent xBy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_WornAlert);
-	float t1 = F (87669); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(!(m.flags & FL_MONSTER) || m.health <= 0 || !xBy || xBy == m || xBy == m.enemy || m.charmer == xBy)
-	t0 = !(float)((int)E (m)->flags & (int)qk::FL_MONSTER);
-	if (!QI (t0))
-	{
-		t1 = E (m)->health <= 0.0f;
-	}
-	t0 = t0 || t1;
-	t0 = t0 || QCPP_ENOT (xBy);
-	t1 = xBy == m;
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = xBy == E (m)->enemy;
-	}
-	if ((t0 || t1) || E (m)->charmer == xBy)
+	if ((!(float)((int)E (m)->flags & (int)qk::FL_MONSTER) || (E (m)->health <= 0.0f) || QCPP_ENOT (xBy) ||
+	     (xBy == m) || (xBy == E (m)->enemy)) ||
+	    E (m)->charmer == xBy)
 	{
 		// return;
 		return;
@@ -110,27 +91,15 @@ void VR_FuelTank_WornThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_WornThink);
-	float t1 = F (87669); // (read before written on a path: the VM's slot)
-	float t0;
 	int m;
 	// entity m = self.owner;
 	m = E (G->self)->owner.ofs ();
 	// if(!VR_FuelTank_WornGun(self) || m.health <= 0 || !cvar_hget(cvarh_vr_adgun_tank_worn))
-	t0 = QCPP_ENOT (qc::VR_FuelTank_WornGun (G->self));
-	if (!QI (t0))
-	{
-		t1 = E (m)->health <= 0.0f;
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = !qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn);
-	}
-	if (t0 || t1)
+	if (QCPP_ENOT (qc::VR_FuelTank_WornGun (G->self)) || (E (m)->health <= 0.0f) ||
+	    !qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn))
 	{
 		// if(cvar_hget(cvarh_developer))
-		t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;
-		if (QI (t0))
+		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
 			// dprint(sprintf("adgun: %s's worn tank goes (its gun gone or spent, or it died)\n", m.classname));
 			bi::dprint (bi::sprintf (qstr::adgun_s_s_worn_tank_goes, E (m)->classname.bits ()));
@@ -145,13 +114,7 @@ void VR_FuelTank_WornThink ()
 		return;
 	}
 	// if(self.vr_fueltank_burstat && time >= self.vr_fueltank_burstat)
-	t0 = E (G->self)->vr_fueltank_burstat;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = G->time >= E (G->self)->vr_fueltank_burstat;
-	}
-	if (t0 && t1)
+	if (E (G->self)->vr_fueltank_burstat && (G->time >= E (G->self)->vr_fueltank_burstat))
 	{
 		// VR_FuelTank_BurstNow(self, self.enemy); // (set off by a neighbour's burst, or its field's flames)
 		qc::VR_FuelTank_BurstNow (G->self, Ent (QI (E (G->self)->enemy.bits ())));
@@ -189,7 +152,7 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_WornMake);
 	float hp;
-	int t, ternary, t0;
+	int t, ternary;
 	glm::vec3 v0;
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
@@ -251,8 +214,7 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	// vr_fueltank_worn_made++;
 	G->vr_fueltank_worn_made = G->vr_fueltank_worn_made + 1.0f;
 	// if(cvar_hget(cvarh_developer))
-	t0 = QI (qbi::cvar_hget (G->cvarh_developer) != 0.0f);
-	if (t0)
+	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
 		// dprint(sprintf("adgun: %s wears %s's tank\n", m.classname, p.netname));
 		bi::dprint (bi::sprintf (qstr::adgun_s_wears_s_s_tank, E (m)->classname.bits (), E (p)->netname.bits ()));
@@ -266,34 +228,14 @@ void VR_FuelTank_Wear (Ent xProp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_Wear);
-	float t1 = F (87669); // (read before written on a path: the VM's slot)
 	int m, t;
-	bool t0;
 	// entity m = xProp.owner;
 	m = E (xProp)->owner.ofs ();
 	// if(!cvar_hget(cvarh_vr_adgun_tank_worn) || !VR_FuelTank_Fuelled(xProp.weapon) || (xProp.weaponflags & QVR_WPNFLAG_TANK_BURST) ||
-	t0 = !qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn);
-	if (!t0)
-	{
-		t1 = !qc::VR_FuelTank_Fuelled (E (xProp)->weapon);
-	}
-	t0 = t0 || t1;
-	if (!t0)
-	{
-		t1 = (float)((int)E (xProp)->weaponflags & (int)qk::QVR_WPNFLAG_TANK_BURST);
-	}
-	t0 = t0 || t1;
-	if (!t0)
-	{
-		// m.vr_ag_prop != xProp || m.health <= 0)
-		t1 = E (m)->vr_ag_prop != xProp;
-	}
-	t0 = t0 || t1;
-	if (!t0)
-	{
-		t1 = E (m)->health <= 0.0f;
-	}
-	if (t0 || t1)
+	// m.vr_ag_prop != xProp || m.health <= 0)
+	if (!qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn) || !qc::VR_FuelTank_Fuelled (E (xProp)->weapon) ||
+	    (float)((int)E (xProp)->weaponflags & (int)qk::QVR_WPNFLAG_TANK_BURST) || (E (m)->vr_ag_prop != xProp) ||
+	    (E (m)->health <= 0.0f))
 	{
 		// return; // (a tank it had goes by its own think)
 		return;
@@ -301,17 +243,8 @@ void VR_FuelTank_Wear (Ent xProp)
 	// entity t = xProp.vr_fuellink;
 	t = E (xProp)->vr_fuellink.ofs ();
 	// if(!t || t.classname != "vr_fueltank_worn" || t.vr_fuellink != xProp || !t.modelindex)
-	t0 = QCPP_ENOT (t);
-	if (!t0)
-	{
-		t1 = QCPP_SNE (E (t)->classname, qstr::vr_fueltank_worn);
-	}
-	t0 = t0 || t1;
-	if (!t0)
-	{
-		t1 = E (t)->vr_fuellink != xProp;
-	}
-	if ((t0 || t1) || !E (t)->modelindex)
+	if ((QCPP_ENOT (t) || QCPP_SNE (E (t)->classname, qstr::vr_fueltank_worn) || (E (t)->vr_fuellink != xProp)) ||
+	    !E (t)->modelindex)
 	{
 		// t = VR_FuelTank_WornMake(xProp, m);
 		t = qc::VR_FuelTank_WornMake (xProp, Ent (m)).ofs ();

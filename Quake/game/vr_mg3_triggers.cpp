@@ -17,9 +17,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
@@ -27,9 +24,6 @@ constexpr int category = 2095;
 constexpr int classname = 28;
 constexpr int aggro_target = 703;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -171,10 +165,8 @@ void trigger_always (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_always);
-	float t0;
 	// if(MG3_CoopRemoved()) return;
-	t0 = qc::MG3_CoopRemoved (self) != 0.0f;
-	if (QI (t0))
+	if (qc::MG3_CoopRemoved (self) != 0.0f)
 	{
 		return;
 	}
@@ -331,20 +323,10 @@ void MG3_doorgroup_relay_use ()
 		}
 		up = t0 || t1;
 		// if((down && t.goal_state == STATE_TOP) || (up && t.goal_state == STATE_BOTTOM)) return;
-		t0 = down != 0.0f;
-		if (QI (t0))
-		{
-			t0 = E (t)->goal_state == 0.0f;
-		}
-		t0 = down && t0;
+		t0 = down && (E (t)->goal_state == 0.0f);
 		if (!QI (t0))
 		{
-			t1 = up != 0.0f;
-			if (QI (t1))
-			{
-				t1 = E (t)->goal_state == qk::STATE_BOTTOM;
-			}
-			t1 = up && t1;
+			t1 = up && (E (t)->goal_state == qk::STATE_BOTTOM);
 		}
 		if (t0 || t1)
 		{
@@ -368,15 +350,8 @@ void trigger_doorgroup_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_doorgroup_relay);
-	int t1 = I (80793); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(!self.category || !self.target) { dprint("trigger_doorgroup_relay without a category or target: removed\n"); remove(self); return; }
-	t0 = QI (QCPP_SNOT (self->category));
-	if (!t0)
-	{
-		t1 = QI (QCPP_SNOT (self->target));
-	}
-	if (QF (t0) || QF (t1))
+	if (QCPP_SNOT (self->category) || QCPP_SNOT (self->target))
 	{
 		bi::dprint (qstr::trigger_doorgroup_relay_without_a);
 		bi::remove (self);
@@ -461,26 +436,14 @@ void MG3_multitouch_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_multitouch_touch);
 	const Ent self = game::self ();
-	float t1 = F (80793); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(other.classname != "player" || other.health <= 0) return;
-	t0 = QI (QCPP_SNE (E (G->other)->classname, qstr::player));
-	if (!t0)
-	{
-		t1 = E (G->other)->health <= 0.0f;
-	}
-	if (QF (t0) || t1)
+	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f))
 	{
 		return;
 	}
 	// if((self.spawnflags & MG3_MULTITOUCH_REQUIRE_ONGROUND) && !(other.flags & FL_ONGROUND)) return;
-	t0 = QI ((float)((int)self->spawnflags & (int)qk::MG3_MULTITOUCH_REQUIRE_ONGROUND));
-	t1 = QF (t0) != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !(float)((int)E (G->other)->flags & (int)qk::FL_ONGROUND);
-	}
-	if (QF (t0) && t1)
+	if ((float)((int)self->spawnflags & (int)qk::MG3_MULTITOUCH_REQUIRE_ONGROUND) &&
+	    !(float)((int)E (G->other)->flags & (int)qk::FL_ONGROUND))
 	{
 		return;
 	}
@@ -548,7 +511,6 @@ void MG3_explosion_repeater_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_explosion_repeater_use);
 	float t0;
-	int t1 = I (80793); // (read before written on a path: the VM's slot)
 	int c;
 	// if(self.delay > 0) { // the first use waits its delay
 	t0 = E (G->self)->delay > 0.0f;
@@ -570,12 +532,7 @@ void MG3_explosion_repeater_use ()
 	{
 		t0 = QCPP_SEQ (E (c)->classname, qstr::spawned_explosion);
 	}
-	t0 = QF (c) && t0;
-	if (QI (t0))
-	{
-		t1 = QI (E (c)->owner == G->self);
-	}
-	if (t0 && QF (t1))
+	if (QF (c) && t0 && (E (c)->owner == G->self))
 	{
 		bi::remove (Ent (c));
 	}
@@ -614,10 +571,7 @@ void MG3_explosion_repeater_use ()
 	}
 	game::self ().set (&qfields::think, game::Fn (fnum::MG3_explosion_repeater_use));
 	// self.nextthink = time + self.wait + random() * self.pausetime;
-	t0 = G->time + E (G->self)->wait;
-	F (OFS_RETURN) = qbi::random ();
-	t0 = t0 + (F (OFS_RETURN) * E (G->self)->pausetime);
-	game::self ().set (&qfields::nextthink, t0);
+	game::self ().set (&qfields::nextthink, (G->time + E (G->self)->wait) + (qbi::random () * E (G->self)->pausetime));
 	// };
 }
 
@@ -750,15 +704,13 @@ void MG3_quad_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_quad_touch);
-	int t0;
 	// if(other.classname != "player") return;
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
 	}
 	// if(!VR_ItemUtil_EntHasItem(other, IID_QUAD)) {
-	t0 = QI (qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_QUAD));
-	if (!t0)
+	if (!QI (qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_QUAD)))
 	{
 		// VR_ItemUtil_EntAddItem(other, IID_QUAD);
 		qc::VR_ItemUtil_EntAddItem (G->other, qk::IID_QUAD);
@@ -794,7 +746,6 @@ void MG3_killmonster_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_killmonster_use);
-	float t0, t1;
 	int f;
 	// entity f = find(world, targetname, self.target);
 	f = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
@@ -805,13 +756,7 @@ void MG3_killmonster_use ()
 		if (!f)
 			break;
 		// if((f.flags & FL_MONSTER) && f.health > 0) T_Damage(f, activator, activator, f.health * 2);
-		t0 = (float)((int)E (f)->flags & (int)qk::FL_MONSTER);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (f)->health > 0.0f;
-		}
-		if (t0 && t1)
+		if ((float)((int)E (f)->flags & (int)qk::FL_MONSTER) && (E (f)->health > 0.0f))
 		{
 			qc::T_Damage (Ent (f), G->activator, G->activator, E (f)->health * 2.0f);
 		}
@@ -830,15 +775,8 @@ void trigger_relay_killmonster (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_relay_killmonster);
-	int t1 = I (80793); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(!self.targetname || !self.target) { dprint("trigger_relay_killmonster without a target or targetname: removed\n"); remove(self); return; }
-	t0 = QI (QCPP_SNOT (self->targetname));
-	if (!t0)
-	{
-		t1 = QI (QCPP_SNOT (self->target));
-	}
-	if (QF (t0) || QF (t1))
+	if (QCPP_SNOT (self->targetname) || QCPP_SNOT (self->target))
 	{
 		bi::dprint (qstr::trigger_relay_killmonster_without_a);
 		bi::remove (self);
@@ -914,10 +852,8 @@ void trigger_health_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_health_relay);
-	float t0;
 	// if(MG3_CoopRemoved()) return;
-	t0 = qc::MG3_CoopRemoved (self) != 0.0f;
-	if (QI (t0))
+	if (qc::MG3_CoopRemoved (self) != 0.0f)
 	{
 		return;
 	}
@@ -975,11 +911,9 @@ void MG3_AggroWake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_AggroWake);
-	float t0;
 	int name, b, t;
 	// if(!cvar_hget(cvarh_vr_mg3_aggro_groups)) return;
-	t0 = qbi::cvar_hget (G->cvarh_vr_mg3_aggro_groups);
-	if (!QI (t0))
+	if (!QI (qbi::cvar_hget (G->cvarh_vr_mg3_aggro_groups)))
 	{
 		return;
 	}
@@ -1041,15 +975,8 @@ void MG3_LorePostThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_LorePostThink);
-	float t0, t1;
 	// if(self.MG3_lore_clear && time > self.MG3_lore_clear) {
-	t0 = self->MG3_lore_clear;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = G->time > self->MG3_lore_clear;
-	}
-	if (t0 && t1)
+	if (self->MG3_lore_clear && (G->time > self->MG3_lore_clear))
 	{
 		// self.MG3_lore_clear = 0;
 		self.set (&qfields::MG3_lore_clear, 0.0f);
@@ -1070,45 +997,26 @@ void trigger_lore (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_lore);
-	float t1 = F (80793); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(mapname == "hub") { // the hub's rune hints, once the rune is home
 	if (QCPP_SEQ (G->mapname, qstr::hub))
 	{
 		// if((serverflags & MG3_SF_RUNE1) && self.message == "$mg3_hub_rune1_hint") self.message = "$mg3_hub_rune1_hint_complete";
-		t0 = (float)((int)G->serverflags & (int)qk::MG3_SF_RUNE1);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = QCPP_SEQ (self->message, qstr::mg3_hub_rune1_hint);
-		}
-		if (t0 && t1)
+		if ((float)((int)G->serverflags & (int)qk::MG3_SF_RUNE1) && QCPP_SEQ (self->message, qstr::mg3_hub_rune1_hint))
 		{
 			self.set (&qfields::message, qstr::mg3_hub_rune1_hint_complete);
 			// else if((serverflags & MG3_SF_RUNE2) && self.message == "$mg3_hub_rune2_hint") self.message = "$mg3_hub_rune2_hint_complete";
 		}
 		else
 		{
-			t0 = (float)((int)G->serverflags & (int)qk::MG3_SF_RUNE2);
-			t1 = t0 != 0.0f;
-			if (QI (t1))
-			{
-				t1 = QCPP_SEQ (self->message, qstr::mg3_hub_rune2_hint);
-			}
-			if (t0 && t1)
+			if ((float)((int)G->serverflags & (int)qk::MG3_SF_RUNE2) && QCPP_SEQ (self->message, qstr::mg3_hub_rune2_hint))
 			{
 				self.set (&qfields::message, qstr::mg3_hub_rune2_hint_complete);
 				// else if((serverflags & MG3_SF_RUNE3) && self.message == "$mg3_hub_rune3_hint") self.message = "$mg3_hub_rune3_hint_complete";
 			}
 			else
 			{
-				t0 = (float)((int)G->serverflags & (int)qk::MG3_SF_RUNE3);
-				t1 = t0 != 0.0f;
-				if (QI (t1))
-				{
-					t1 = QCPP_SEQ (self->message, qstr::mg3_hub_rune3_hint);
-				}
-				if (t0 && t1)
+				if ((float)((int)G->serverflags & (int)qk::MG3_SF_RUNE3) &&
+				    QCPP_SEQ (self->message, qstr::mg3_hub_rune3_hint))
 				{
 					self.set (&qfields::message, qstr::mg3_hub_rune3_hint_complete);
 				}
@@ -1116,9 +1024,9 @@ void trigger_lore (Ent self)
 			}
 		}
 	}
-	t0 = QCPP_SEQ (G->mapname, qstr::map4) && QCPP_SEQ (self->message, qstr::mg3_hint_bloody_nightmare_new);
 	// && (serverflags & (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED | MG3_SF_BN_NEWGAME))) {
-	if (t0 && (float)((int)G->serverflags & (int)448.0f))
+	if (QCPP_SEQ (G->mapname, qstr::map4) && QCPP_SEQ (self->message, qstr::mg3_hint_bloody_nightmare_new) &&
+	    (float)((int)G->serverflags & (int)448.0f))
 	{
 		// remove(self); return; // Bloody Nightmare's hint, once it is known
 		bi::remove (self);
@@ -1157,10 +1065,8 @@ void trigger_rune_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_rune_relay);
-	float t0;
 	// if(MG3_CoopRemoved()) return;
-	t0 = qc::MG3_CoopRemoved (self) != 0.0f;
-	if (QI (t0))
+	if (qc::MG3_CoopRemoved (self) != 0.0f)
 	{
 		return;
 	}
@@ -1174,10 +1080,11 @@ void MG3_rune_counter_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_rune_counter_use);
+	float t90;
 	const Ent self = game::self ();
 	// if(MG3_RuneCount() >= self.count) SUB_UseTargets();
-	F (OFS_RETURN) = qc::MG3_RuneCount ();
-	if (F (OFS_RETURN) >= self->count)
+	t90 = qc::MG3_RuneCount ();
+	if (t90 >= self->count)
 	{
 		qc::SUB_UseTargets ();
 	}
@@ -1192,10 +1099,8 @@ void trigger_rune_counter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_rune_counter);
-	float t0;
 	// if(MG3_CoopRemoved()) return;
-	t0 = qc::MG3_CoopRemoved (self) != 0.0f;
-	if (QI (t0))
+	if (qc::MG3_CoopRemoved (self) != 0.0f)
 	{
 		return;
 	}
@@ -1291,57 +1196,38 @@ void MG3_bn_relay_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_bn_relay_use);
 	const Ent self = game::self ();
-	float sf, t0, t1;
+	float sf;
 	// float sf = self.spawnflags;
 	sf = self->spawnflags;
 	// if((sf & MG3_REQUIRE_BN_ACTIVE) && !(serverflags & MG3_SF_BN_ACTIVE)) return;
-	t0 = (float)((int)sf & (int)qk::MG3_REQUIRE_BN_ACTIVE);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE);
-	}
-	if (t0 && t1)
+	if ((float)((int)sf & (int)qk::MG3_REQUIRE_BN_ACTIVE) && !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE))
 	{
 		return;
 	}
 	// if((sf & MG3_REQUIRE_BN_NEWGAME) && !(serverflags & MG3_SF_BN_NEWGAME)) return;
-	t0 = (float)((int)sf & (int)qk::MG3_REQUIRE_BN_NEWGAME);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME);
-	}
-	if (t0 && t1)
+	if ((float)((int)sf & (int)qk::MG3_REQUIRE_BN_NEWGAME) && !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME))
 	{
 		return;
 	}
 	// if((sf & MG3_REQUIRE_BN_DISCOVERED) && !(serverflags & MG3_SF_BN_DISCOVERED)) return;
-	t0 = (float)((int)sf & (int)qk::MG3_REQUIRE_BN_DISCOVERED);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_DISCOVERED);
-	}
-	if (t0 && t1)
+	if ((float)((int)sf & (int)qk::MG3_REQUIRE_BN_DISCOVERED) &&
+	    !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_DISCOVERED))
 	{
 		return;
 	}
 	// if((sf & MG3_REQUIRE_BN_NOT_ACTIVE) && (serverflags & MG3_SF_BN_ACTIVE)) return;
-	t0 = (float)((int)sf & (int)qk::MG3_REQUIRE_BN_NOT_ACTIVE);
-	if (t0 && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE))
+	if ((float)((int)sf & (int)qk::MG3_REQUIRE_BN_NOT_ACTIVE) && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE))
 	{
 		return;
 	}
 	// if((sf & MG3_REQUIRE_BN_NOT_NEWGAME) && (serverflags & MG3_SF_BN_NEWGAME)) return;
-	t0 = (float)((int)sf & (int)qk::MG3_REQUIRE_BN_NOT_NEWGAME);
-	if (t0 && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME))
+	if ((float)((int)sf & (int)qk::MG3_REQUIRE_BN_NOT_NEWGAME) && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME))
 	{
 		return;
 	}
 	// if((sf & MG3_REQUIRE_BN_NOT_DISCOVERED) && (serverflags & MG3_SF_BN_DISCOVERED)) return;
-	t0 = (float)((int)sf & (int)qk::MG3_REQUIRE_BN_NOT_DISCOVERED);
-	if (t0 && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_DISCOVERED))
+	if ((float)((int)sf & (int)qk::MG3_REQUIRE_BN_NOT_DISCOVERED) &&
+	    (float)((int)G->serverflags & (int)qk::MG3_SF_BN_DISCOVERED))
 	{
 		return;
 	}

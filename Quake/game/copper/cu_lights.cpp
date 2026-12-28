@@ -11,9 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int frame = 30;
@@ -24,9 +21,6 @@ constexpr int height = 536;
 constexpr int angles_y = 20;
 constexpr int count = 527;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -214,6 +208,7 @@ void cu_light_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_use);
+	int t90;
 	// if (self.spawnflags & cu_START_OFF)
 	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
@@ -227,8 +222,8 @@ void cu_light_use (Ent self)
 		}
 		else
 		{
-			I (OFS_RETURN) = qc::cu_GetLightStyle (self->cu_oldstyle).id ();
-			bi::lightstyle (self->style, Str (QI (F (OFS_RETURN))));
+			t90 = qc::cu_GetLightStyle (self->cu_oldstyle).id ();
+			bi::lightstyle (self->style, Str (t90));
 			// self.spawnflags = self.spawnflags - cu_START_OFF;
 		}
 		self.set (&qfields::spawnflags, self->spawnflags - qk::START_OFF);
@@ -378,6 +373,7 @@ void cu_light_inc_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_inc_use);
+	int t90;
 	// if (self.spawnflags & cu_START_OFF)
 	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
@@ -401,8 +397,8 @@ void cu_light_inc_use (Ent self)
 		self.set (&qfields::cu_cnt, self->cu_cnt - 1.0f);
 		// lightstyle(self.style, cu_light_str(self.cu_cnt / self.count));
 	}
-	I (OFS_RETURN) = qc::cu_light_str (self->cu_cnt / self->count).id ();
-	bi::lightstyle (self->style, Str (QI (F (OFS_RETURN))));
+	t90 = qc::cu_light_str (self->cu_cnt / self->count).id ();
+	bi::lightstyle (self->style, Str (t90));
 	// }
 }
 
@@ -445,6 +441,7 @@ void cu_light_oldstyle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_oldstyle);
+	int t90, t91;
 	// if (self.style >= 32)
 	if (self->style >= 32.0f)
 	{
@@ -464,8 +461,8 @@ void cu_light_oldstyle (Ent self)
 				return;
 			}
 			// lightstyle(self.style, cu_GetLightStyle(self.cu_oldstyle));
-			I (OFS_RETURN) = qc::cu_GetLightStyle (self->cu_oldstyle).id ();
-			bi::lightstyle (self->style, Str (QI (F (OFS_RETURN))));
+			t90 = qc::cu_GetLightStyle (self->cu_oldstyle).id ();
+			bi::lightstyle (self->style, Str (t90));
 			// self.cu_cnt = self.count;
 			self.set (&qfields::cu_cnt, self->count);
 			// return;
@@ -482,8 +479,8 @@ void cu_light_oldstyle (Ent self)
 			return;
 		}
 		// lightstyle(self.style, cu_GetLightStyle(self.cu_oldstyle));
-		I (OFS_RETURN) = qc::cu_GetLightStyle (self->cu_oldstyle).id ();
-		bi::lightstyle (self->style, Str (QI (F (OFS_RETURN))));
+		t91 = qc::cu_GetLightStyle (self->cu_oldstyle).id ();
+		bi::lightstyle (self->style, Str (t91));
 	}
 	// }
 }
@@ -529,17 +526,10 @@ void cu_light (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	int t0;
 	// cu_light_message();
 	qc::cu_light_message (self);
 	// if (self.targetname == cu_string_null && !self.impulse)
-	t0 = QI (QCPP_SEQ (self->targetname, G->cu_string_null));
-	if (t0)
-	{
-		t1 = !self->impulse;
-	}
-	if (QF (t0) && t1)
+	if (QCPP_SEQ (self->targetname, G->cu_string_null) && !self->impulse)
 	{
 		// remove(self);
 		bi::remove (self);
@@ -950,15 +940,13 @@ float cu_light_candle_check_bob (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_candle_check_bob);
 	float t0, t1, t2;
-	glm::vec3 v0;
 	// if (!(self.spawnflags & 4)) return cu_FALSE;
 	if (!QI ((float)((int)self->spawnflags & (int)4.0f)))
 	{
 		return 0.0f;
 	}
 	// self.delay = random();
-	F (OFS_RETURN) = qbi::random ();
-	self.set (&qfields::delay, F (OFS_RETURN));
+	self.set (&qfields::delay, qbi::random ());
 	// self.noise = ("misc/null.wav");
 	self.set (&qfields::noise, qstr::misc_null_wav);
 	// self.noise1 = ("misc/null.wav");
@@ -971,8 +959,7 @@ float cu_light_candle_check_bob (Ent self)
 	}
 	// self.distance += 6 * cu_crandom();
 	t0 = 6.0f * qc::cu_crandom ();
-	t0 = self->distance + t0;
-	self.set (&qfields::distance, t0);
+	self.set (&qfields::distance, self->distance + t0);
 	// if (!self.speed)
 	if (!QI (self->speed))
 	{
@@ -983,9 +970,7 @@ float cu_light_candle_check_bob (Ent self)
 	t0 = 1.0f / self->speed;
 	t1 = self->distance;
 	t2 = 2.0f + qbi::random ();
-	t2 = t2 + qbi::random ();
-	t0 = t0 * (t1 / t2);
-	self.set (&qfields::speed, t0);
+	self.set (&qfields::speed, t0 * (t1 / (t2 + qbi::random ())));
 	// self.wait = self.speed;
 	t1 = QF (QCPP_ADDRESS (self, fld::wait, 807959));
 	QCPP_STOREP (QI (t1), QI (self->speed));
@@ -995,15 +980,12 @@ float cu_light_candle_check_bob (Ent self)
 	if (qvnot (self->pos1) && qvnot (self->pos2))
 	{
 		// self.pos1 = self.origin + self.distance * 0.5 * self.movedir;
-		v0 = self->origin + ((self->distance * 0.5f) * self->movedir);
-		self.set (&qfields::pos1, v0);
+		self.set (&qfields::pos1, self->origin + ((self->distance * 0.5f) * self->movedir));
 		// self.pos2 = self.origin - self.distance * 0.5 * self.movedir;
-		v0 = self->origin - ((self->distance * 0.5f) * self->movedir);
-		self.set (&qfields::pos2, v0);
+		self.set (&qfields::pos2, self->origin - ((self->distance * 0.5f) * self->movedir));
 	}
 	// self.cu_length = cu_min(0.1, self.wait / 6);
-	F (OFS_RETURN) = qc::cu_min (0.100000001f, self->wait / 6.0f);
-	self.set (&qfields::cu_length, F (OFS_RETURN));
+	self.set (&qfields::cu_length, qc::cu_min (0.100000001f, self->wait / 6.0f));
 	// self.movetype = cu_MOVETYPE_NOCLIP;
 	self.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// self.think = cu_light_candle_bob;
@@ -1136,14 +1118,13 @@ void cu_light_candle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_candle);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
+	float t1;
 	float t0;
 	// if (!self.cu_width)
 	if (!QI (self->cu_width))
 	{
 		// self.cu_width = 1 + floor(fabs((self.origin_x % 5) + (self.origin_y % 13) - self.origin_z) % 3);
-		F (OFS_RETURN) = qc::mod (self->origin.x, 5.0f);
-		t0 = F (OFS_RETURN);
+		t0 = qc::mod (self->origin.x, 5.0f);
 		t0 = t0 + qc::mod (self->origin.y, 13.0f);
 		t0 = 1.0f + qbi::floor (qc::mod (qbi::fabs (t0 - self->origin.z), 3.0f));
 		t1 = QF (QCPP_ADDRESS (self, fld::cu_width, 808086));
@@ -1153,8 +1134,7 @@ void cu_light_candle (Ent self)
 	if (!QI (self->height))
 	{
 		// self.height = 1 + floor(fabs((self.origin_x % 11) + (self.origin_y % 7) - self.origin_z) % 3);
-		F (OFS_RETURN) = qc::mod (self->origin.x, 11.0f);
-		t0 = F (OFS_RETURN);
+		t0 = qc::mod (self->origin.x, 11.0f);
 		t0 = t0 + qc::mod (self->origin.y, 7.0f);
 		t0 = 1.0f + qbi::floor (qc::mod (qbi::fabs (t0 - self->origin.z), 3.0f));
 		t1 = QF (QCPP_ADDRESS (self, fld::height, 808107));
@@ -1164,8 +1144,7 @@ void cu_light_candle (Ent self)
 	if (qveq (self->angles, qk::VEC_ORIGIN))
 	{
 		// self.angles_y = floor(fabs((self.origin_x % 17) + (self.origin_y % 23) - self.origin_z) % 10) * 36;
-		F (OFS_RETURN) = qc::mod (self->origin.x, 17.0f);
-		t0 = F (OFS_RETURN);
+		t0 = qc::mod (self->origin.x, 17.0f);
 		t0 = t0 + qc::mod (self->origin.y, 23.0f);
 		t0 = qbi::floor (qc::mod (qbi::fabs (t0 - self->origin.z), 10.0f)) * 36.0f;
 		t1 = QF (QCPP_ADDRESS (self, fld::angles_y, 808129));
@@ -1221,12 +1200,7 @@ void cu_light_candle (Ent self)
 	// cu_light_message();
 	qc::cu_light_message (self);
 	// if (self.targetname != cu_string_null || self.style >= 32)
-	t0 = QCPP_SNE (self->targetname, G->cu_string_null);
-	if (!QI (t0))
-	{
-		t1 = self->style >= 32.0f;
-	}
-	if (t0 || t1)
+	if (QCPP_SNE (self->targetname, G->cu_string_null) || (self->style >= 32.0f))
 	{
 		// cu_light_oldstyle();
 		qc::cu_light_oldstyle (self);
@@ -1238,8 +1212,7 @@ void cu_light_candle (Ent self)
 		return;
 	}
 	// if (!cu_light_candle_check_bob())
-	t0 = qc::cu_light_candle_check_bob (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_light_candle_check_bob (self)))
 	{
 		// makestatic(self);
 		bi::makestatic (self);
@@ -1591,10 +1564,8 @@ void cu_target_lightstyle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_lightstyle);
-	float t0, t1;
 	// if (!cu_SUB_ShouldSpawn())
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		// return;
 		return;
@@ -1608,13 +1579,7 @@ void cu_target_lightstyle (Ent self)
 	// self.use = cu_target_lightstyle_use;
 	self.set (&qfields::use, game::Fn (fnum::cu_target_lightstyle_use));
 	// if (self.spawnflags & 1 || self.targetname == cu_string_null)
-	t0 = (float)((int)self->spawnflags & (int)1.0f);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = QCPP_SEQ (self->targetname, G->cu_string_null);
-	}
-	if (t0 || t1)
+	if ((float)((int)self->spawnflags & (int)1.0f) || QCPP_SEQ (self->targetname, G->cu_string_null))
 	{
 		// self.think = cu_target_lightstyle_go;
 		self.set (&qfields::think, game::Fn (fnum::cu_target_lightstyle_go));

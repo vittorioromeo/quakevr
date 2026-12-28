@@ -17,18 +17,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles = 19;
 constexpr int classname = 28;
 constexpr int vr_gib = 554; // (1 on every skewered gib: findflags () steps through the gibs by the edict index)
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -162,6 +156,7 @@ float VR_Skewer_HasBlade (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_HasBlade);
+	int t90;
 	float t14 = F (77516); // (read before written on a path: the VM's slot)
 	float flags, t8, t9;
 	// float flags = VRGetEntWeaponFlags(p, xHand);
@@ -177,9 +172,8 @@ float VR_Skewer_HasBlade (Ent p, float xHand)
 		                               (E (p)->weapon2 * (xHand == qk::cVR_OffHand)),
 		                           flags)
 		          .bits ();
-		I (OFS_RETURN) = qc::VRGetEntWeaponInst (p, xHand).ofs ();
-		F (OFS_RETURN) = qc::VR_Attach_Embed (Str (QI (t14)), Ent (QI (F (OFS_RETURN))));
-		t14 = F (OFS_RETURN) == qk::AXESTICK_POINT;
+		t90 = qc::VRGetEntWeaponInst (p, xHand).ofs ();
+		t14 = qc::VR_Attach_Embed (Str (QI (t14)), Ent (t90)) == qk::AXESTICK_POINT;
 	}
 	return t8 && t14;
 }
@@ -189,7 +183,7 @@ float VR_Skewer_Most (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Most);
-	float most, own, ternary, ternary_77504, t13;
+	float most, own, ternary, t13;
 	// float most = cvar_hget(cvarh_vr_embed_skewer_most);
 	most = qbi::cvar_hget (G->cvarh_vr_embed_skewer_most);
 	// float own = VRIsHandWeaponless(p, xHand) ? 0 : weaponvalue(WeaponIdToModel(VRGetEntWeapon(p, xHand), VRGetEntWeaponFlags(p, xHand)), "skewer_most");
@@ -210,12 +204,9 @@ float VR_Skewer_Most (Ent p, float xHand)
 	// return own > 0 ? min(most, own) : most;
 	if (own > 0.0f)
 	{
-		t13 = qbi::min_ (most, own);
-		ternary_77504 = t13;
-		return ternary_77504;
+		return qbi::min_ (most, own);
 	}
-	ternary_77504 = most;
-	return ternary_77504;
+	return most;
 }
 
 // vr_skewer.qc:113
@@ -223,34 +214,26 @@ float VR_Skewer_CutBlade (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_CutBlade);
-	float t12 = F (77516); // (read before written on a path: the VM's slot)
-	float on, flags, kind, t4, t13, t14;
+	float on, flags, kind, t13;
 	// float on = cvar_hget(cvarh_vr_embed_cuton);
 	on = qbi::cvar_hget (G->cvarh_vr_embed_cuton);
 	// float flags = VRGetEntWeaponFlags(p, xHand);
 	flags = (E (p)->weaponflags * (xHand != qk::cVR_OffHand)) + (E (p)->weaponflags2 * (xHand == qk::cVR_OffHand));
 	// if(on <= 0 || VRIsHandWeaponless(p, xHand) || (flags & QVR_WPNFLAG_FOREGRIP_CARRIED))
-	t4 = on <= 0.0f;
-	if (!QI (t4))
-	{
-		t12 = ((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == 0.0f;
-	}
-	if ((t4 || t12) || (float)((int)flags & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED))
+	if (((on <= 0.0f) ||
+	     (((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == 0.0f)) ||
+	    (float)((int)flags & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// float kind = VR_Attach_Embed(WeaponIdToModel(VRGetEntWeapon(p, xHand), flags), VRGetEntWeaponInst(p, xHand));
-	t14 = E (p)->weapon2 * (xHand == qk::cVR_OffHand);
-	t13 = qc::WeaponIdToModel ((E (p)->weapon * (xHand != qk::cVR_OffHand)) + t14, flags).bits ();
+	t13 = qc::WeaponIdToModel ((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand)),
+	                           flags)
+	          .bits ();
 	kind = qc::VR_Attach_Embed (Str (QI (t13)), Ent (QI (qc::VRGetEntWeaponInst (p, xHand).bits ())));
 	// return kind == AXESTICK_EDGE || (kind == AXESTICK_POINT && on >= 2);
-	t13 = kind == qk::AXESTICK_EDGE;
-	if (!QI (t13))
-	{
-		t14 = (kind == qk::AXESTICK_POINT) && (on >= 2.0f);
-	}
-	return t13 || t14;
+	return (kind == qk::AXESTICK_EDGE) || ((kind == qk::AXESTICK_POINT) && (on >= 2.0f));
 }
 
 // vr_skewer.qc:126
@@ -269,7 +252,7 @@ float VR_Skewer_Mass (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Mass);
-	float ternary, t0;
+	float t0;
 	// if(g.vr_gib_healthmult >= 1.5)
 	if (E (g_)->vr_gib_healthmult >= 1.5f)
 	{
@@ -277,21 +260,11 @@ float VR_Skewer_Mass (Ent g_)
 		return qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_embed_skewer_mass_head));
 	}
 	// return max(0, cvar_hget(g.vr_prop_mass > 0 ? cvarh_vr_embed_skewer_mass_limb : cvarh_vr_embed_skewer_mass_gib)) *
-	if (E (g_)->vr_prop_mass > 0.0f)
-	{
-		ternary = G->cvarh_vr_embed_skewer_mass_limb;
-	}
-	else
-	{
-		ternary = G->cvarh_vr_embed_skewer_mass_gib;
-	}
-	F (OFS_RETURN) = qbi::cvar_hget (ternary);
-	F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
 	// min(1.5, max(0.5, VR_Skewer_Radius(g) / VR_SKEWER_MIDDLING));
-	t0 = F (OFS_RETURN);
-	F (OFS_RETURN) = qc::VR_Skewer_Radius (g_);
-	t0 = t0 * qbi::min_ (1.5f, qbi::max_ (0.5f, F (OFS_RETURN) / qk::VR_SKEWER_MIDDLING));
-	return t0;
+	t0 = qbi::max_ (0.0f,
+	                qbi::cvar_hget (E (g_)->vr_prop_mass > 0.0f ? G->cvarh_vr_embed_skewer_mass_limb
+	                                                            : G->cvarh_vr_embed_skewer_mass_gib));
+	return t0 * qbi::min_ (1.5f, qbi::max_ (0.5f, qc::VR_Skewer_Radius (g_) / qk::VR_SKEWER_MIDDLING));
 }
 
 // vr_skewer.qc:150
@@ -299,7 +272,7 @@ float VR_Skewer_Place0 (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Place0);
-	float share, ternary_77503, t1, t10;
+	float share, t1, t10;
 	int m, ternary, t0;
 	// string m = g.vr_skewer_w != world ? g.vr_skewer_w.model : WeaponIdToModel(VRGetEntWeapon(g.vr_skewer_p, g.vr_skewer_hand), VRGetEntWeaponFlags(g.vr_skewer_p, g.
 	if (E (g_)->vr_skewer_w != G->world)
@@ -320,19 +293,8 @@ float VR_Skewer_Place0 (Ent g_)
 	// float share = weaponvalue(m, "skewer_depth");
 	share = bi::weaponvalue (Str (m), qstr::skewer_depth);
 	// return cvar_hget(cvarh_vr_embed_skewer_depth) * (share > 0 ? share : 1) + g.vr_skewer_slot * cvar_hget(cvarh_vr_embed_skewer_gap);
-	t1 = qbi::cvar_hget (G->cvarh_vr_embed_skewer_depth);
-	if (share > 0.0f)
-	{
-		ternary_77503 = share;
-	}
-	else
-	{
-		ternary_77503 = 1.0f;
-	}
-	t0 = QI (t1 * ternary_77503);
-	t1 = E (g_)->vr_skewer_slot;
-	t1 = t1 * qbi::cvar_hget (G->cvarh_vr_embed_skewer_gap);
-	return QF (t0) + t1;
+	t0 = QI (qbi::cvar_hget (G->cvarh_vr_embed_skewer_depth) * (share > 0.0f ? share : 1.0f));
+	return QF (t0) + (E (g_)->vr_skewer_slot * qbi::cvar_hget (G->cvarh_vr_embed_skewer_gap));
 }
 
 // vr_skewer.qc:159
@@ -340,9 +302,10 @@ float VR_Skewer_Back (Ent g_, float xLen)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Back);
+	float t90;
 	// return min(VR_Skewer_Place0(g) + g.vr_skewer_shift, xLen * VR_SKEWER_HILT);
-	F (OFS_RETURN) = qc::VR_Skewer_Place0 (g_);
-	return qbi::min_ (F (OFS_RETURN) + E (g_)->vr_skewer_shift, xLen * qk::VR_SKEWER_HILT);
+	t90 = qc::VR_Skewer_Place0 (g_);
+	return qbi::min_ (t90 + E (g_)->vr_skewer_shift, xLen * qk::VR_SKEWER_HILT);
 }
 
 // vr_skewer.qc:165
@@ -383,7 +346,7 @@ float VR_Skewer_Line (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Line);
-	float t0;
+	float t90;
 	int w;
 	// entity w = g.vr_skewer_w;
 	w = E (g_)->vr_skewer_w.ofs ();
@@ -400,9 +363,8 @@ float VR_Skewer_Line (Ent g_)
 		return qbi::vlen (G->vr_skewer_tip - E (w)->origin);
 	}
 	// if(!VR_Melee_Line(g.vr_skewer_p, g.vr_skewer_hand, VR_Melee_Thing(g.vr_skewer_p, g.vr_skewer_hand)))
-	F (OFS_RETURN) = qc::VR_Melee_Thing (E (g_)->vr_skewer_p, E (g_)->vr_skewer_hand);
-	t0 = qc::VR_Melee_Line (E (g_)->vr_skewer_p, E (g_)->vr_skewer_hand, F (OFS_RETURN));
-	if (!QI (t0))
+	t90 = qc::VR_Melee_Thing (E (g_)->vr_skewer_p, E (g_)->vr_skewer_hand);
+	if (!QI (qc::VR_Melee_Line (E (g_)->vr_skewer_p, E (g_)->vr_skewer_hand, t90)))
 	{
 		// return 0;
 		return 0.0f;
@@ -420,13 +382,13 @@ void VR_Skewer_SetAt (Ent g_, float xLen)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_SetAt);
+	float t90;
 	// VR_Skewer_Basis(g);
 	qc::VR_Skewer_Basis (g_);
 	// g.vr_skewer_at = VR_Skewer_ToBasis(vr_skewer_tip - vr_skewer_way * VR_Skewer_Back(g, xLen) - g.vr_skewer_w.origin);
-	F (OFS_RETURN) = qc::VR_Skewer_Back (g_, xLen);
+	t90 = qc::VR_Skewer_Back (g_, xLen);
 	QSETV (OFS_RETURN,
-	       qc::VR_Skewer_ToBasis (
-	           (G->vr_skewer_tip - (G->vr_skewer_way * F (OFS_RETURN))) - E (E (g_)->vr_skewer_w)->origin));
+	       qc::VR_Skewer_ToBasis ((G->vr_skewer_tip - (G->vr_skewer_way * t90)) - E (E (g_)->vr_skewer_w)->origin));
 	g_.set (&qfields::vr_skewer_at, QV (OFS_RETURN));
 	// };
 }
@@ -436,7 +398,7 @@ float VR_Skewer_Place (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Place);
-	float h, t4;
+	float h;
 	int p;
 	glm::vec3 c, line, f, u, ang, mid, v0;
 	// vector c = '0 0 0';
@@ -463,8 +425,7 @@ float VR_Skewer_Place (Ent g_)
 		if (E (g_)->vr_skewer_w == G->world)
 		{
 			// if(!VR_Melee_Line(p, h, VR_Melee_Thing(p, h)))
-			t4 = qc::VR_Melee_Line (Ent (p), h, qc::VR_Melee_Thing (Ent (p), h));
-			if (!QI (t4))
+			if (!QI (qc::VR_Melee_Line (Ent (p), h, qc::VR_Melee_Thing (Ent (p), h))))
 			{
 				// return FALSE;
 				return 0.0f;
@@ -473,8 +434,7 @@ float VR_Skewer_Place (Ent g_)
 			line = G->vr_mline_far - G->vr_mline_grip;
 			// c = vr_mline_far - normalize(line) * VR_Skewer_Back(g, vlen(line));
 			v0 = qbi::normalize (line);
-			F (OFS_RETURN) = qbi::vlen (line);
-			v0 = v0 * qc::VR_Skewer_Back (g_, F (OFS_RETURN));
+			v0 = v0 * qc::VR_Skewer_Back (g_, qbi::vlen (line));
 			c = G->vr_mline_far - v0;
 		}
 		// VR_Skewer_Basis(g);
@@ -510,8 +470,7 @@ float VR_Skewer_Place (Ent g_)
 	// g.vr_skewer_c = c;
 	g_.set (&qfields::vr_skewer_c, c);
 	// setorigin(g, c - (v_forward * mid_x - v_right * mid_y + v_up * mid_z));
-	v0 = (G->v_forward * mid.x) - (G->v_right * mid.y);
-	bi::setorigin (g_, c - (v0 + (G->v_up * mid.z)));
+	bi::setorigin (g_, c - (((G->v_forward * mid.x) - (G->v_right * mid.y)) + (G->v_up * mid.z)));
 	// return TRUE;
 	return 1.0f;
 }
@@ -555,20 +514,14 @@ void VR_Skewer_Off (Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Off);
 	float h, inHand;
-	int t1 = I (77513); // (read before written on a path: the VM's slot)
-	int p, t0;
+	int p;
 	glm::vec3 v, ternary, ternary_77509, v4;
 	// entity p = g.vr_skewer_p;
 	p = E (g_)->vr_skewer_p.ofs ();
 	// float h = g.vr_skewer_hand;
 	h = E (g_)->vr_skewer_hand;
 	// float inHand = g.vr_skewer_w == world && p.classname == "player";
-	t0 = QI (E (g_)->vr_skewer_w == G->world);
-	if (t0)
-	{
-		t1 = QI (QCPP_SEQ (E (p)->classname, qstr::player));
-	}
-	inHand = QF (t0) && QF (t1);
+	inHand = (E (g_)->vr_skewer_w == G->world) && QCPP_SEQ (E (p)->classname, qstr::player);
 	// vector v = g.vr_skewer_w != world ? g.vr_skewer_w.velocity : (inHand ? VRGetEntHandVel(p, h) * VRMetersToUnits() : '0 0 0');
 	if (E (g_)->vr_skewer_w != G->world)
 	{
@@ -627,11 +580,10 @@ void VR_Skewer_Take (Ent g_, Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Take);
-	float asHeld, t1;
+	float asHeld;
 	glm::vec3 v6;
 	// float asHeld = g.vr_skewer_grip == xHand + 1 && g.vr_skewer_gripd != '0 0 0';
-	t1 = xHand + 1.0f;
-	asHeld = E (g_)->vr_skewer_grip == t1 && qvne (E (g_)->vr_skewer_gripd, glm::vec3 (0.0f, 0.0f, 0.0f));
+	asHeld = E (g_)->vr_skewer_grip == (xHand + 1.0f) && qvne (E (g_)->vr_skewer_gripd, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// if(asHeld)
 	if (asHeld != 0.0f)
 	{
@@ -832,7 +784,6 @@ float VR_Skewer_Gripper (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Gripper);
-	float t1 = F (83602); // (read before written on a path: the VM's slot)
 	float hand;
 	int t0;
 	// float hand = -1;
@@ -841,26 +792,15 @@ float VR_Skewer_Gripper (Ent g_, Ent p)
 	// self = p; // (carryreach: self's hand)
 	const SelfScope selfScope (p);
 	// if(g.vr_skewer_w != world || g.vr_skewer_hand != cVR_MainHand)
-	t0 = QI (E (g_)->vr_skewer_w != G->world);
-	if (!t0)
-	{
-		t1 = E (g_)->vr_skewer_hand != qk::cVR_MainHand;
-	}
-	if (QF (t0) || t1)
+	if ((E (g_)->vr_skewer_w != G->world) || (E (g_)->vr_skewer_hand != qk::cVR_MainHand))
 	{
 		// if(VR_Carry_GripPressed(p, cVR_MainHand) && VR_Hand_Free(p, cVR_MainHand, 0) && !VR_Carry_IsHolding(p, cVR_MainHand) && carryreach(g, VRGetHandPos(cVR_MainHand)
 		t0 = QI (qc::VR_Carry_GripPressed (p, 1.0f));
-		t1 = QF (t0) != 0.0f;
-		if (QI (t1))
+		if (QF (t0) != 0.0f)
 		{
 			F (OFS_RETURN) = qc::VR_Hand_Free (p, 1.0f, 0.0f);
 		}
-		t0 = QI (QF (t0) && F (OFS_RETURN));
-		if (t0)
-		{
-			t1 = !qc::VR_Carry_IsHolding (p, 1.0f);
-		}
-		t0 = QI (QF (t0) && t1);
+		t0 = QI (QF (t0) && F (OFS_RETURN) && !qc::VR_Carry_IsHolding (p, 1.0f));
 		if (t0)
 		{
 			bi::carryreach (g_, (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f), 1.0f);
@@ -872,26 +812,15 @@ float VR_Skewer_Gripper (Ent g_, Ent p)
 		}
 		// if(hand < 0 && (g.vr_skewer_w != world || g.vr_skewer_hand != cVR_OffHand))
 	}
-	t0 = QI (hand < 0.0f);
-	if (t0)
-	{
-		t1 = E (g_)->vr_skewer_w != G->world || E (g_)->vr_skewer_hand != 0.0f;
-	}
-	if (QF (t0) && t1)
+	if ((hand < 0.0f) && (E (g_)->vr_skewer_w != G->world || E (g_)->vr_skewer_hand != 0.0f))
 	{
 		// if(VR_Carry_GripPressed(p, cVR_OffHand) && VR_Hand_Free(p, cVR_OffHand, 0) && !VR_Carry_IsHolding(p, cVR_OffHand) && carryreach(g, VRGetHandPos(cVR_OffHand), cV
 		t0 = QI (qc::VR_Carry_GripPressed (p, 0.0f));
-		t1 = QF (t0) != 0.0f;
-		if (QI (t1))
+		if (QF (t0) != 0.0f)
 		{
 			F (OFS_RETURN) = qc::VR_Hand_Free (p, 0.0f, 0.0f);
 		}
-		t0 = QI (QF (t0) && F (OFS_RETURN));
-		if (t0)
-		{
-			t1 = !qc::VR_Carry_IsHolding (p, 0.0f);
-		}
-		t0 = QI (QF (t0) && t1);
+		t0 = QI (QF (t0) && F (OFS_RETURN) && !qc::VR_Carry_IsHolding (p, 0.0f));
 		if (t0)
 		{
 			bi::carryreach (g_, (E (G->self)->handpos * 0.0f) + (E (G->self)->offhandpos * 1.0f), 0.0f);
@@ -976,12 +905,10 @@ float VR_Skewer_Grip (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Grip);
-	float t1 = F (77537); // (read before written on a path: the VM's slot)
-	float t8 = F (77610); // (read before written on a path: the VM's slot)
-	float h, len, along, ternary, yank, stretch, ternary_77525, ternary_77526, tugSpeed, tugStretch, want, now, gap,
-	    place, slid, buzz, t0, t7, t9, t11, t12;
+	float h, len, along, yank, stretch, ternary_77525, ternary_77526, tugSpeed, tugStretch, want, now, gap, place, slid,
+	    buzz, t9, t11, t12;
 	int p, e;
-	glm::vec3 d, palmWay, ternary_77511, across, rel, ternary_77520, v10, v27, v28, v33;
+	glm::vec3 d, palmWay, across, rel, ternary_77520, v10, v27, v28, v33;
 	// entity p = g.vr_skewer_p;
 	p = E (g_)->vr_skewer_p.ofs ();
 	// float h = g.vr_skewer_grip - 1;
@@ -992,21 +919,7 @@ float VR_Skewer_Grip (Ent g_)
 		// h = VR_Skewer_Gripper(g, p);
 		h = qc::VR_Skewer_Gripper (g_, Ent (p));
 		// len = ((h >= 0) && (VR_Skewer_ForGrip(p, h) == g)) ? VR_Skewer_Line(g) : 0;
-		t0 = h >= 0.0f;
-		if (QI (t0))
-		{
-			t1 = qc::VR_Skewer_ForGrip (Ent (p), h) == g_;
-		}
-		if (t0 && t1)
-		{
-			t0 = qc::VR_Skewer_Line (g_);
-			ternary = t0;
-		}
-		else
-		{
-			ternary = 0.0f;
-		}
-		len = ternary;
+		len = (h >= 0.0f) && (qc::VR_Skewer_ForGrip (Ent (p), h) == g_) ? qc::VR_Skewer_Line (g_) : 0.0f;
 		// if(len > 0)
 		if (len > 0.0f)
 		{
@@ -1018,24 +931,14 @@ float VR_Skewer_Grip (Ent g_)
 			// g.vr_skewer_grip = h + 1;
 			g_.set (&qfields::vr_skewer_grip, h + 1.0f);
 			// g.vr_skewer_gripat = VR_Skewer_Back(g, len) - along;
-			t1 = qc::VR_Skewer_Back (g_, len) - along;
-			g_.set (&qfields::vr_skewer_gripat, t1);
+			g_.set (&qfields::vr_skewer_gripat, qc::VR_Skewer_Back (g_, len) - along);
 			// g.vr_skewer_gripoff = vlen(d + vr_skewer_way * along);
-			F (OFS_RETURN) = qbi::vlen (d + (G->vr_skewer_way * along));
-			g_.set (&qfields::vr_skewer_gripoff, F (OFS_RETURN));
+			g_.set (&qfields::vr_skewer_gripoff, qbi::vlen (d + (G->vr_skewer_way * along)));
 			// makevectors(VRGetEntHandRot(p, h));
 			bi::makevectors (
 			    (E (p)->handrot * float (h != qk::cVR_OffHand)) + (E (p)->offhandrot * float (h == qk::cVR_OffHand)));
 			// vector palmWay = h == cVR_MainHand ? v_right * -1 : v_right;
-			if (h == qk::cVR_MainHand)
-			{
-				ternary_77511 = G->v_right * -1.0f;
-			}
-			else
-			{
-				ternary_77511 = G->v_right;
-			}
-			palmWay = ternary_77511;
+			palmWay = h == qk::cVR_MainHand ? G->v_right * -1.0f : G->v_right;
 			// g.vr_skewer_gripd = VRGetEntHandPos(p, h) - carryfit(g, VRGetEntHandPos(p, h), palmWay) - g.vr_skewer_c;
 			v10 = (E (p)->handpos * float (h != qk::cVR_OffHand)) + (E (p)->offhandpos * float (h == qk::cVR_OffHand));
 			v10 = v10 - bi::carryfit (g_, v10, palmWay, G->v_forward, G->v_up);
@@ -1078,23 +981,10 @@ float VR_Skewer_Grip (Ent g_)
 	// len = VR_Skewer_Line(g);
 	len = qc::VR_Skewer_Line (g_);
 	// if(!len || !VR_HandGrabUtil_IsHandGrabbing(p, h) || !VR_Hand_Free(p, h, 0) || VR_Carry_IsHolding(p, h))
-	t7 = !len;
-	if (!QI (t7))
-	{
-		t8 = !(((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING))) * (h != qk::cVR_OffHand)) +
-		       ((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * (h == qk::cVR_OffHand)));
-	}
-	t7 = t7 || t8;
-	if (!QI (t7))
-	{
-		t8 = !qc::VR_Hand_Free (Ent (p), h, 0.0f);
-	}
-	t7 = t7 || t8;
-	if (!QI (t7))
-	{
-		F (OFS_RETURN) = qc::VR_Carry_IsHolding (Ent (p), h);
-	}
-	if (t7 || F (OFS_RETURN))
+	if (!len ||
+	    !(((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING))) * (h != qk::cVR_OffHand)) +
+	      ((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * (h == qk::cVR_OffHand))) ||
+	    !qc::VR_Hand_Free (Ent (p), h, 0.0f) || qc::VR_Carry_IsHolding (Ent (p), h))
 	{
 		// VR_Skewer_GripEnd(g);
 		qc::VR_Skewer_GripEnd (g_);
@@ -1113,8 +1003,7 @@ float VR_Skewer_Grip (Ent g_)
 	if (E (g_)->vr_skewer_w != G->world)
 	{
 		v27 = E (E (g_)->vr_skewer_w)->velocity;
-		t9 = 1.0f / qc::VRMetersToUnits ();
-		ternary_77520 = v27 * t9;
+		ternary_77520 = v27 * (1.0f / qc::VRMetersToUnits ());
 	}
 	else
 	{
@@ -1132,8 +1021,7 @@ float VR_Skewer_Grip (Ent g_)
 		QSETV (OFS_RETURN, qc::VR_Skewer_FromBasis (E (g_)->vr_skewer_gripv));
 		across = v33 - (G->vr_skewer_o + QV (OFS_RETURN));
 		// yank = vlen(across) > 1 ? rel * normalize(across) : vlen(rel);
-		t11 = qbi::vlen (across) > 1.0f;
-		if (QI (t11))
+		if (qbi::vlen (across) > 1.0f)
 		{
 			ternary_77525 = qdot (rel, qbi::normalize (across));
 		}
@@ -1144,8 +1032,7 @@ float VR_Skewer_Grip (Ent g_)
 		yank = ternary_77525;
 		// stretch = vlen(across) * (100 / VRMetersToUnits());
 		t11 = qbi::vlen (across);
-		t12 = 100.0f / qc::VRMetersToUnits ();
-		stretch = t11 * t12;
+		stretch = t11 * (100.0f / qc::VRMetersToUnits ());
 		// else
 		// rel = rel - vr_skewer_way * (rel * vr_skewer_way);
 	}
@@ -1153,8 +1040,7 @@ float VR_Skewer_Grip (Ent g_)
 	{
 		rel = rel - (G->vr_skewer_way * qdot (rel, G->vr_skewer_way));
 		// yank = vlen(across) > 1 ? rel * normalize(across) : vlen(rel);
-		t11 = qbi::vlen (across) > 1.0f;
-		if (QI (t11))
+		if (qbi::vlen (across) > 1.0f)
 		{
 			ternary_77526 = qdot (rel, qbi::normalize (across));
 		}
@@ -1165,26 +1051,15 @@ float VR_Skewer_Grip (Ent g_)
 		yank = ternary_77526;
 		// stretch = (vlen(across) - g.vr_skewer_gripoff) * (100 / VRMetersToUnits());
 		t11 = qbi::vlen (across) - E (g_)->vr_skewer_gripoff;
-		t12 = 100.0f / qc::VRMetersToUnits ();
-		stretch = t11 * t12;
+		stretch = t11 * (100.0f / qc::VRMetersToUnits ());
 		// float tugSpeed = cvar_hget(cvarh_vr_embed_skewer_tug_speed);
 	}
 	tugSpeed = qbi::cvar_hget (G->cvarh_vr_embed_skewer_tug_speed);
 	// float tugStretch = cvar_hget(cvarh_vr_embed_skewer_tug_stretch);
 	tugStretch = qbi::cvar_hget (G->cvarh_vr_embed_skewer_tug_stretch);
 	// if((tugSpeed > 0 && yank >= tugSpeed && stretch >= max(VR_SKEWER_YANK_FROM, tugStretch * 0.5)) || (tugStretch > 0 && stretch >= tugStretch))
-	t12 = yank >= tugSpeed;
-	t11 = (tugSpeed > 0.0f) && t12;
-	if (QI (t11))
-	{
-		t12 = stretch >= qbi::max_ (qk::VR_SKEWER_YANK_FROM, tugStretch * 0.5f);
-	}
-	t11 = t11 && t12;
-	if (!QI (t11))
-	{
-		t12 = (tugStretch > 0.0f) && (stretch >= tugStretch);
-	}
-	if (t11 || t12)
+	if (((tugSpeed > 0.0f) && (yank >= tugSpeed) && (stretch >= qbi::max_ (qk::VR_SKEWER_YANK_FROM, tugStretch * 0.5f))) ||
+	    ((tugStretch > 0.0f) && (stretch >= tugStretch)))
 	{
 		// dprint(sprintf("skewer: %s tugged off: %.1f m/s, %.0f cm\n", g.classname, yank, stretch));
 		bi::dprint (bi::sprintf (qstr::skewer_s_tugged_off_1f_m, E (g_)->classname.bits (), yank, stretch));
@@ -1263,17 +1138,14 @@ float VR_Skewer_Grip (Ent g_)
 		e = bi::findflags (Ent (e), fld::vr_gib, 1.0f).ofs ();
 	}
 	// g.vr_skewer_shift = want - VR_Skewer_Place0(g);
-	t11 = want - qc::VR_Skewer_Place0 (g_);
-	g_.set (&qfields::vr_skewer_shift, t11);
+	g_.set (&qfields::vr_skewer_shift, want - qc::VR_Skewer_Place0 (g_));
 	// float slid = want - now;
 	slid = want - now;
 	// if(fabs(slid) > 0.01)
-	t11 = qbi::fabs (slid) > 0.00999999978f;
-	if (QI (t11))
+	if (qbi::fabs (slid) > 0.00999999978f)
 	{
 		// VR_Embed_SlideFlesh(g, slid, 0.01 * VRMetersToUnits());
-		t11 = 0.00999999978f * qc::VRMetersToUnits ();
-		qc::VR_Embed_SlideFlesh (g_, slid, t11);
+		qc::VR_Embed_SlideFlesh (g_, slid, 0.00999999978f * qc::VRMetersToUnits ());
 		// if(time >= g.vr_hold_buzz)
 		if (G->time >= E (g_)->vr_hold_buzz)
 		{
@@ -1282,8 +1154,7 @@ float VR_Skewer_Grip (Ent g_)
 			// float buzz = min(0.6, 0.2 + fabs(slid) / max(0.001, frametime) / VRMetersToUnits() * 0.3); // (by its speed along)
 			t11 = qbi::fabs (slid);
 			t11 = t11 / qbi::max_ (0.00100000005f, G->frametime);
-			t11 = t11 / qc::VRMetersToUnits ();
-			buzz = qbi::min_ (0.600000024f, 0.200000003f + (t11 * 0.300000012f));
+			buzz = qbi::min_ (0.600000024f, 0.200000003f + ((t11 / qc::VRMetersToUnits ()) * 0.300000012f));
 			// VR_Embed_Haptic(p, h, 0.05, 45, buzz);
 			qc::VR_Embed_Haptic (Ent (p), h, 0.0500000007f, 45.0f, buzz);
 			// VR_Embed_Haptic(p, g.vr_skewer_hand, 0.05, 45, buzz * 0.6);
@@ -1316,19 +1187,13 @@ float VR_Skewer_ThrownBounce (Ent g_, Ent w, glm::vec3 xLastV, glm::vec3 xV, flo
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_ThrownBounce);
-	float t1 = F (83707); // (read before written on a path: the VM's slot)
-	float lastLen, far_, i, t0;
-	int ternary;
+	float lastLen, far_, i;
 	glm::vec3 way, tip, at;
 	// float lastLen = vlen(xLastV);
 	lastLen = qbi::vlen (xLastV);
 	// if(lastLen < 0.01 || VR_AxeStick_IsStuck(w) || xV * (xLastV * (1 / lastLen)) > 0.5 * lastLen)
-	t0 = lastLen < 0.00999999978f || qc::VR_AxeStick_IsStuck (w);
-	if (!QI (t0))
-	{
-		t1 = qdot (xV, xLastV * (1.0f / lastLen)) > (0.5f * lastLen);
-	}
-	if (t0 || t1)
+	if (lastLen < 0.00999999978f || qc::VR_AxeStick_IsStuck (w) ||
+	    (qdot (xV, xLastV * (1.0f / lastLen)) > (0.5f * lastLen)))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1351,26 +1216,13 @@ float VR_Skewer_ThrownBounce (Ent g_, Ent w, glm::vec3 xLastV, glm::vec3 xV, flo
 		// traceline(at, at + way * far, MOVE_HITMODEL_MELEE, w);
 		bi::traceline (at, at + (way * far_), qk::MOVE_HITMODEL_MELEE, w);
 		// if(trace_fraction < 1 && trace_ent != g.vr_skewer_p && trace_ent != g && (trace_ent.carry_player != g.vr_skewer_p || trace_ent == world))
-		t0 = G->trace_fraction < 1.0f && G->trace_ent != E (g_)->vr_skewer_p;
-		t1 = G->trace_ent != g_;
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = E (G->trace_ent)->carry_player != E (g_)->vr_skewer_p;
-			t1 = t1 || (G->trace_ent == G->world);
-		}
-		if (t0 && t1)
+		if (G->trace_fraction < 1.0f && G->trace_ent != E (g_)->vr_skewer_p && (G->trace_ent != g_) &&
+		    ((E (G->trace_ent)->carry_player != E (g_)->vr_skewer_p) || (G->trace_ent == G->world)))
 		{
 			// dprint(sprintf("skewer: the thrown %s a gib is on bounced off %s\n", w.netname, trace_ent == world ? "the level" : trace_ent.classname));
-			if (G->trace_ent == G->world)
-			{
-				ternary = qstr::the_level.id ();
-			}
-			else
-			{
-				ternary = E (G->trace_ent)->classname.id ();
-			}
-			bi::dprint (bi::sprintf (qstr::skewer_the_thrown_s_a_gib, E (w)->netname.bits (), ternary));
+			bi::dprint (bi::sprintf (qstr::skewer_the_thrown_s_a_gib,
+			                         E (w)->netname.bits (),
+			                         G->trace_ent == G->world ? qstr::the_level.id () : E (G->trace_ent)->classname.id ()));
 			// return TRUE;
 			return 1.0f;
 		}
@@ -1386,9 +1238,9 @@ float VR_Skewer_Impact (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Impact);
-	float dt, lastsp, first, sp, snap, ternary_77525, ternary_77526, reach, hit, vLen, t0, t1, t3;
-	int w, p, ignore, ternary_77528;
-	glm::vec3 v, lastv, from, own, ternary, across, dir, ahead, ahead2;
+	float dt, lastsp, first, sp, snap, reach, hit, vLen, t0, t1;
+	int w, p, ignore;
+	glm::vec3 v, lastv, from, own, across, dir, ahead, ahead2;
 	// entity w = g.vr_skewer_w;
 	w = E (g_)->vr_skewer_w.ofs ();
 	// entity p = g.vr_skewer_p;
@@ -1421,15 +1273,7 @@ float VR_Skewer_Impact (Ent g_)
 		return 0.0f;
 	}
 	// vector own = w != world ? v : v - p.velocity * dt;
-	if (w != G->world.ofs ())
-	{
-		ternary = v;
-	}
-	else
-	{
-		ternary = v - (E (p)->velocity * dt);
-	}
-	own = ternary;
+	own = w != G->world.ofs () ? v : v - (E (p)->velocity * dt);
 	// float sp = vlen(own) * (1 / dt) * (1 / VRMetersToUnits());
 	t0 = qbi::vlen (own) * (1.0f / dt);
 	t1 = 1.0f / qc::VRMetersToUnits ();
@@ -1443,10 +1287,8 @@ float VR_Skewer_Impact (Ent g_)
 	if (QI (t0))
 	{
 		t1 = qbi::vlen (across) * (1.0f / dt);
-		t3 = 1.0f / qc::VRMetersToUnits ();
-		t1 = t1 * t3;
-		t3 = 0.5f * qbi::cvar_hget (G->cvarh_vr_embed_skewer_throw_burst);
-		t1 = t1 >= t3;
+		t1 = t1 * (1.0f / qc::VRMetersToUnits ());
+		t1 = t1 >= (0.5f * qbi::cvar_hget (G->cvarh_vr_embed_skewer_throw_burst));
 	}
 	if (t0 && t1)
 	{
@@ -1462,25 +1304,11 @@ float VR_Skewer_Impact (Ent g_)
 		sp = 0.0f;
 	}
 	// g.vr_skewer_lastsp = snap ? -1 : sp; // (a snap: no speed read, for VR_Skewer_Fling neither a fast move nor a stop)
-	if (snap != 0.0f)
-	{
-		ternary_77525 = -1.0f;
-	}
-	else
-	{
-		ternary_77525 = sp;
-	}
-	g_.set (&qfields::vr_skewer_lastsp, ternary_77525);
+	g_.set (&qfields::vr_skewer_lastsp, snap != 0.0f ? -1.0f : sp);
 	// g.vr_skewer_lastv = v;
 	g_.set (&qfields::vr_skewer_lastv, v);
 	// if(g.vr_skewer_cut && time < g.vr_skewer_cutt + VR_SKEWER_CUT_SETTLE)
-	t0 = E (g_)->vr_skewer_cut;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = G->time < (E (g_)->vr_skewer_cutt + qk::VR_SKEWER_CUT_SETTLE);
-	}
-	if (t0 && t1)
+	if (E (g_)->vr_skewer_cut && (G->time < (E (g_)->vr_skewer_cutt + qk::VR_SKEWER_CUT_SETTLE)))
 	{
 		// return FALSE; // (the swing that cut it, still going on through the body it came from)
 		return 0.0f;
@@ -1492,35 +1320,15 @@ float VR_Skewer_Impact (Ent g_)
 		return 0.0f;
 	}
 	// if(max(sp, lastsp) < cvar_hget(w != world ? cvarh_vr_embed_skewer_throw_burst : cvarh_vr_embed_skewer_swing_burst) || (w != world && g.vr_skewer_gentle))
-	t1 = qbi::max_ (sp, lastsp);
-	if (w != G->world.ofs ())
-	{
-		ternary_77526 = G->cvarh_vr_embed_skewer_throw_burst;
-	}
-	else
-	{
-		ternary_77526 = G->cvarh_vr_embed_skewer_swing_burst;
-	}
-	t0 = t1 < qbi::cvar_hget (ternary_77526);
-	if (!QI (t0))
-	{
-		t1 = (w != G->world.ofs ()) && E (g_)->vr_skewer_gentle;
-	}
-	if (t0 || t1)
+	if ((qbi::max_ (sp, lastsp) < qbi::cvar_hget (w != G->world.ofs () ? G->cvarh_vr_embed_skewer_throw_burst
+	                                                                   : G->cvarh_vr_embed_skewer_swing_burst)) ||
+	    ((w != G->world.ofs ()) && E (g_)->vr_skewer_gentle))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// entity ignore = w != world ? w : p;
-	if (w != G->world.ofs ())
-	{
-		ternary_77528 = w;
-	}
-	else
-	{
-		ternary_77528 = p;
-	}
-	ignore = ternary_77528;
+	ignore = w != G->world.ofs () ? w : p;
 	// if(w == world)
 	if (w == G->world.ofs ())
 	{
@@ -1555,29 +1363,18 @@ float VR_Skewer_Impact (Ent g_)
 		// traceline(from, g.vr_skewer_c + ahead, MOVE_HITMODEL_MELEE, ignore);
 		bi::traceline (from, E (g_)->vr_skewer_c + ahead, qk::MOVE_HITMODEL_MELEE, Ent (ignore));
 		// hit = ((trace_fraction < 1) && (trace_ent != p) && (trace_ent.carry_player != p || trace_ent == world));
-		t1 = G->trace_ent.ofs () != p;
-		t0 = (G->trace_fraction < 1.0f) && t1;
-		if (QI (t0))
-		{
-			t1 = (E (G->trace_ent)->carry_player.ofs () != p) || (G->trace_ent == G->world);
-		}
-		hit = t0 && t1;
+		hit = (G->trace_fraction < 1.0f) && (G->trace_ent.ofs () != p) &&
+		      ((E (G->trace_ent)->carry_player.ofs () != p) || (G->trace_ent == G->world));
 	}
 	// if((!hit) && (vlen(lastv) > 0.01))
-	t0 = !hit;
-	if (QI (t0))
-	{
-		t1 = qbi::vlen (lastv) > 0.00999999978f;
-	}
-	if (t0 && t1)
+	if (!hit && (qbi::vlen (lastv) > 0.00999999978f))
 	{
 		// vector ahead2 = normalize(lastv) * reach;
 		ahead2 = qbi::normalize (lastv) * reach;
 		// traceline(g.vr_skewer_c, g.vr_skewer_c + ahead2, MOVE_HITMODEL_MELEE, ignore);
 		bi::traceline (E (g_)->vr_skewer_c, E (g_)->vr_skewer_c + ahead2, qk::MOVE_HITMODEL_MELEE, Ent (ignore));
 		// hit = ((trace_fraction < 1) && (trace_ent != p) && (trace_ent.carry_player != p || trace_ent == world));
-		t1 = G->trace_ent.ofs () != p;
-		hit = ((G->trace_fraction < 1.0f) && t1) &&
+		hit = ((G->trace_fraction < 1.0f) && (G->trace_ent.ofs () != p)) &&
 		      ((E (G->trace_ent)->carry_player.ofs () != p) || (G->trace_ent == G->world));
 	}
 	// if((!hit) && w != world)
@@ -1611,9 +1408,9 @@ void VR_Skewer_Tally (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Tally);
-	float m, d, t0, t2;
+	float m, d, t0;
 	int p;
-	glm::vec3 add, v3;
+	glm::vec3 add;
 	// entity p = g.vr_skewer_p;
 	p = E (g_)->vr_skewer_p.ofs ();
 	// float m = VR_Skewer_Mass(g);
@@ -1622,11 +1419,10 @@ void VR_Skewer_Tally (Ent g_)
 	t0 = E (g_)->vr_skewer_hand;
 	t0 = qbi::vlen (
 	    E (g_)->vr_skewer_c - ((E (p)->handpos * float (t0 != 0.0f)) + (E (p)->offhandpos * float (t0 == 0.0f))));
-	t2 = 1.0f / qc::VRMetersToUnits ();
-	d = t0 * t2;
+	d = t0 * (1.0f / qc::VRMetersToUnits ());
 	// vector add = '1 0 0' * m + '0 1 0' * (m * d) + '0 0 1' * (m * d * d);
-	v3 = (glm::vec3 (1.0f, 0.0f, 0.0f) * m) + (glm::vec3 (0.0f, 1.0f, 0.0f) * (m * d));
-	add = v3 + (glm::vec3 (0.0f, 0.0f, 1.0f) * ((m * d) * d));
+	add = ((glm::vec3 (1.0f, 0.0f, 0.0f) * m) + (glm::vec3 (0.0f, 1.0f, 0.0f) * (m * d))) +
+	      (glm::vec3 (0.0f, 0.0f, 1.0f) * ((m * d) * d));
 	// if(g.vr_skewer_hand == cVR_MainHand)
 	if (E (g_)->vr_skewer_hand == qk::cVR_MainHand)
 	{
@@ -1752,8 +1548,7 @@ void VR_Skewer_Think ()
 	// VR_Carry_KeepAlive(g); // (a fade on its other think)
 	qc::VR_Carry_KeepAlive (Ent (g_));
 	// if(!VR_Skewer_Find(g))
-	t0 = QI (qc::VR_Skewer_Find (Ent (g_)));
-	if (!t0)
+	if (!QI (qc::VR_Skewer_Find (Ent (g_))))
 	{
 		// VR_Skewer_Off(g);
 		qc::VR_Skewer_Off (Ent (g_));
@@ -1761,15 +1556,13 @@ void VR_Skewer_Think ()
 		return;
 	}
 	// if(VR_Skewer_Grip(g))
-	t0 = QI (qc::VR_Skewer_Grip (Ent (g_)) != 0.0f);
-	if (t0)
+	if (qc::VR_Skewer_Grip (Ent (g_)) != 0.0f)
 	{
 		// return;
 		return;
 	}
 	// if(!VR_Skewer_Place(g))
-	t0 = QI (qc::VR_Skewer_Place (Ent (g_)));
-	if (!t0)
+	if (!QI (qc::VR_Skewer_Place (Ent (g_))))
 	{
 		// VR_Skewer_Off(g);
 		qc::VR_Skewer_Off (Ent (g_));
@@ -1851,8 +1644,7 @@ float VR_Skewer_FreeSlot (Ent p, float xHand)
 		if (!(s < most))
 			break;
 		// if(!(taken & VR_Skewer_Bit(s)))
-		t0 = QI ((float)((int)taken & (int)qc::VR_Skewer_Bit (s)));
-		if (!t0)
+		if (!((float)((int)taken & (int)qc::VR_Skewer_Bit (s))))
 		{
 			// return s;
 			return s;
@@ -1869,28 +1661,12 @@ float VR_Skewer_Thrust (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Thrust);
-	float t1 = F (83708); // (read before written on a path: the VM's slot)
-	float t0;
+	float t1;
 	glm::vec3 v3;
 	// if(!cvar_hget(cvarh_vr_embed) || !cvar_hget(cvarh_vr_embed_skewer_most) || !VR_Skewer_HasBlade(p, xHand) ||
-	t0 = !qbi::cvar_hget (G->cvarh_vr_embed);
-	if (!QI (t0))
-	{
-		t1 = !qbi::cvar_hget (G->cvarh_vr_embed_skewer_most);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = !qc::VR_Skewer_HasBlade (p, xHand);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		// !VR_Melee_Line(p, xHand, VR_Melee_Thing(p, xHand)))
-		F (OFS_RETURN) = qc::VR_Melee_Thing (p, xHand);
-		t1 = !qc::VR_Melee_Line (p, xHand, F (OFS_RETURN));
-	}
-	if (t0 || t1)
+	// !VR_Melee_Line(p, xHand, VR_Melee_Thing(p, xHand)))
+	if (!qbi::cvar_hget (G->cvarh_vr_embed) || !qbi::cvar_hget (G->cvarh_vr_embed_skewer_most) ||
+	    !qc::VR_Skewer_HasBlade (p, xHand) || !qc::VR_Melee_Line (p, xHand, qc::VR_Melee_Thing (p, xHand)))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1937,36 +1713,11 @@ float VR_Skewer_Can (Ent p, float xHand, Ent g_)
 	const FnFrame frame (fnum::VR_Skewer_Can);
 	float t0, t1;
 	// return cvar_hget(cvarh_vr_embed) && cvar_hget(cvarh_vr_embed_skewer_most) > 0 && p.ishuman && !g.vr_sgib && g.carry_player == world &&
-	t0 = qbi::cvar_hget (G->cvarh_vr_embed);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = qbi::cvar_hget (G->cvarh_vr_embed_skewer_most) > 0.0f;
-	}
-	t0 = t0 && t1;
+	t0 = qbi::cvar_hget (G->cvarh_vr_embed) && (qbi::cvar_hget (G->cvarh_vr_embed_skewer_most) > 0.0f);
 	t1 = E (p)->ishuman;
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = !E (g_)->vr_sgib;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = E (g_)->carry_player == G->world;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		// g.vr_skewer_p == world && VR_Skewer_HasBlade(p, xHand);
-		t1 = E (g_)->vr_skewer_p == G->world;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		F (OFS_RETURN) = qc::VR_Skewer_HasBlade (p, xHand);
-	}
-	return t0 && F (OFS_RETURN);
+	// g.vr_skewer_p == world && VR_Skewer_HasBlade(p, xHand);
+	return t0 && t1 && !E (g_)->vr_sgib && (E (g_)->carry_player == G->world) && (E (g_)->vr_skewer_p == G->world) &&
+	       qc::VR_Skewer_HasBlade (p, xHand);
 }
 
 // vr_skewer.qc:838
@@ -1974,6 +1725,7 @@ float VR_Skewer_GoesBy (Ent self, float xHand, Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_GoesBy);
+	int t90;
 	float t1 = F (83709); // (read before written on a path: the VM's slot)
 	float t0;
 	int g_;
@@ -1988,24 +1740,17 @@ float VR_Skewer_GoesBy (Ent self, float xHand, Ent b)
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		I (OFS_RETURN) = qc::VR_Embed_StabWhy (b, E (b)->mh_c_pos, E (b)->mh_c_dir, E (b)->mh_speed, 0.0f, E (b)->mh_kind)
-		                     .id ();
-		t1 = QCPP_SNE (I (OFS_RETURN), G->string_null);
+		t90 = qc::VR_Embed_StabWhy (b, E (b)->mh_c_pos, E (b)->mh_c_dir, E (b)->mh_speed, 0.0f, E (b)->mh_kind).id ();
+		t1 = QCPP_SNE (t90, G->string_null);
 	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		// VR_Skewer_Through(b, g))
-		F (OFS_RETURN) = qc::VR_Skewer_Through (b, Ent (g_));
-	}
-	if (t0 || F (OFS_RETURN))
+	// VR_Skewer_Through(b, g))
+	if (t0 || t1 || qc::VR_Skewer_Through (b, Ent (g_)))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(cvar_hget(cvarh_vr_debug_embed))
-	t0 = qbi::cvar_hget (G->cvarh_vr_debug_embed) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_debug_embed) != 0.0f)
 	{
 		// embedsay(sprintf("%s NOT SKEWERED: the blade's line goes by it", g.classname));
 		bi::embedsay (bi::sprintf (qstr::s_not_skewered_the_blade_s, E (g_)->classname.bits ()));
@@ -2020,20 +1765,13 @@ float VR_Skewer_SweepPasses (Ent self, float xHand, Ent b, Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_SweepPasses);
 	float t0;
-	bool t1;
 	// return e.vr_gib && VR_Skewer_Can(self, xHand, e) && VR_Skewer_Thrust(self, xHand) && !VR_Skewer_Through(b, e);
 	t0 = E (e)->vr_gib;
-	t1 = t0 != 0.0f;
-	if (t1)
+	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Skewer_Can (self, xHand, e);
 	}
-	t0 = (t0 && F (OFS_RETURN)) && qc::VR_Skewer_Thrust (self, xHand);
-	if (QI (t0))
-	{
-		t1 = !qc::VR_Skewer_Through (b, e);
-	}
-	return t0 && t1;
+	return (t0 && F (OFS_RETURN)) && qc::VR_Skewer_Thrust (self, xHand) && !qc::VR_Skewer_Through (b, e);
 }
 
 // vr_skewer.qc:864
@@ -2041,32 +1779,11 @@ float VR_Skewer_AirTarget (Ent self, float xHand, Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_AirTarget);
-	float t0, t1;
 	// return e.vr_gib && e.owner == self && e.carry_player == world && e.solid == SOLID_NOT_BUT_TOUCHABLE && e.takedamage &&
-	t0 = E (e)->vr_gib;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (e)->owner == self;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = E (e)->carry_player == G->world;
-	}
-	t0 = (t0 && t1) && E (e)->solid == qk::SOLID_NOT_BUT_TOUCHABLE;
-	t0 = t0 && E (e)->takedamage;
-	if (QI (t0))
-	{
-		// VR_Skewer_Can(self, xHand, e) && VR_Skewer_Thrust(self, xHand);
-		F (OFS_RETURN) = qc::VR_Skewer_Can (self, xHand, e);
-	}
-	t0 = t0 && F (OFS_RETURN);
-	if (QI (t0))
-	{
-		F (OFS_RETURN) = qc::VR_Skewer_Thrust (self, xHand);
-	}
-	return t0 && F (OFS_RETURN);
+	// VR_Skewer_Can(self, xHand, e) && VR_Skewer_Thrust(self, xHand);
+	return (E (e)->vr_gib && (E (e)->owner == self) && (E (e)->carry_player == G->world)) &&
+	       E (e)->solid == qk::SOLID_NOT_BUT_TOUCHABLE && E (e)->takedamage && qc::VR_Skewer_Can (self, xHand, e) &&
+	       qc::VR_Skewer_Thrust (self, xHand);
 }
 
 // vr_skewer.qc:871
@@ -2074,12 +1791,11 @@ float VR_Skewer_Blow (Ent self, float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_Blow);
-	float slot, ternary, ternary_77515, t1;
+	float slot, t1;
 	int why, ternary_77513, ternary_77514;
 	glm::vec3 a, f, u;
 	// if(!VR_Skewer_Can(self, xHand, g))
-	t1 = qc::VR_Skewer_Can (self, xHand, g_);
-	if (!QI (t1))
+	if (!QI (qc::VR_Skewer_Can (self, xHand, g_)))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -2087,19 +1803,9 @@ float VR_Skewer_Blow (Ent self, float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::
 	// string why = VR_Embed_StabWhy(b, xAt, xDir, xSpeed, 0, xKind);
 	why = qc::VR_Embed_StabWhy (b, xAt, xDir, xSpeed, 0.0f, xKind).id ();
 	// float slot = why == string_null ? VR_Skewer_FreeSlot(self, xHand) : -1;
-	if (QCPP_SEQ (why, G->string_null))
-	{
-		t1 = qc::VR_Skewer_FreeSlot (self, xHand);
-		ternary = t1;
-	}
-	else
-	{
-		ternary = -1.0f;
-	}
-	slot = ternary;
+	slot = QCPP_SEQ (why, G->string_null) ? qc::VR_Skewer_FreeSlot (self, xHand) : -1.0f;
 	// if(cvar_hget(cvarh_vr_debug_embed))
-	t1 = qbi::cvar_hget (G->cvarh_vr_debug_embed) != 0.0f;
-	if (QI (t1))
+	if (qbi::cvar_hget (G->cvarh_vr_debug_embed) != 0.0f)
 	{
 		// embedsay(why != string_null ? sprintf("%s NOT SKEWERED: %s", g.classname, why) :
 		if (QI (QCPP_SNE (why, G->string_null)))
@@ -2158,15 +1864,7 @@ float VR_Skewer_Blow (Ent self, float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::
 	// g.vr_skewer_think = g.think;
 	g_.set (&qfields::vr_skewer_think, E (g_)->think);
 	// g.vr_skewer_next = g.nextthink > time ? g.nextthink - time : 0;
-	if (E (g_)->nextthink > G->time)
-	{
-		ternary_77515 = E (g_)->nextthink - G->time;
-	}
-	else
-	{
-		ternary_77515 = 0.0f;
-	}
-	g_.set (&qfields::vr_skewer_next, ternary_77515);
+	g_.set (&qfields::vr_skewer_next, E (g_)->nextthink > G->time ? E (g_)->nextthink - G->time : 0.0f);
 	// g.think = VR_Skewer_Think;
 	g_.set (&qfields::think, game::Fn (fnum::VR_Skewer_Think));
 	// g.nextthink = time;
@@ -2190,8 +1888,7 @@ float VR_Skewer_Blow (Ent self, float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::
 	// g.vr_throw_self = 0;
 	g_.set (&qfields::vr_throw_self, 0.0f);
 	// g.flags = g.flags - (g.flags & (FL_FORCEGRABBABLE | FL_ONGROUND));
-	t1 = E (g_)->flags - (float)((int)E (g_)->flags & (int)33280.0f);
-	g_.set (&qfields::flags, t1);
+	g_.set (&qfields::flags, E (g_)->flags - (float)((int)E (g_)->flags & (int)33280.0f));
 	// vector a = g.angles;
 	a = E (g_)->angles;
 	// a_x = -a_x;
@@ -2227,14 +1924,10 @@ void VR_Skewer_SwingHit (Ent self, float xHand, Ent b)
 	const FnFrame frame (fnum::VR_Skewer_SwingHit);
 	float at, reach, ternary, t1, t2;
 	int e, t0;
-	glm::vec3 line, v0;
+	glm::vec3 line;
 	// if(b.mh_c_ent.vr_gib || b.mh_kind == VR_MKIND_STAB || b.mh_c_pos == '0 0 0' || b.mh_speed < cvar_hget(cvarh_vr_embed_skewer_swing_burst))
 	t0 = QI (E (E (b)->mh_c_ent)->vr_gib);
-	t1 = QF (t0) != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = E (b)->mh_kind == qk::VR_MKIND_STAB;
-	}
+	t1 = (QF (t0) != 0.0f) || (E (b)->mh_kind == qk::VR_MKIND_STAB);
 	t0 = QI (QF (t0) || t1);
 	if (!t0)
 	{
@@ -2254,8 +1947,7 @@ void VR_Skewer_SwingHit (Ent self, float xHand, Ent b)
 	// vector line = b.mh_far - b.mh_grip;
 	line = E (b)->mh_far - E (b)->mh_grip;
 	// float at = (b.mh_far - b.mh_c_pos) * normalize(line); // (from the tip)
-	v0 = E (b)->mh_far - E (b)->mh_c_pos;
-	at = qdot (v0, qbi::normalize (line));
+	at = qdot (E (b)->mh_far - E (b)->mh_c_pos, qbi::normalize (line));
 	// float reach = cvar_hget(cvarh_vr_embed_skewer_swing_reach);
 	reach = qbi::cvar_hget (G->cvarh_vr_embed_skewer_swing_reach);
 	// for(entity e = nextent(world); e; e = nextent(e))
@@ -2280,13 +1972,7 @@ void VR_Skewer_SwingHit (Ent self, float xHand, Ent b)
 		if (t0)
 		{
 			// !(e.vr_skewer_cut && time < e.vr_skewer_cutt + VR_SKEWER_CUT_SETTLE) &&
-			t1 = E (e)->vr_skewer_cut;
-			t2 = t1 != 0.0f;
-			if (QI (t2))
-			{
-				t2 = G->time < (E (e)->vr_skewer_cutt + qk::VR_SKEWER_CUT_SETTLE);
-			}
-			t1 = !(t1 && t2);
+			t1 = !(E (e)->vr_skewer_cut && (G->time < (E (e)->vr_skewer_cutt + qk::VR_SKEWER_CUT_SETTLE)));
 		}
 		t0 = QI (QF (t0) && t1);
 		if (t0)
@@ -2294,8 +1980,7 @@ void VR_Skewer_SwingHit (Ent self, float xHand, Ent b)
 			// fabs(at - (e.vr_skewer_cut ? (b.mh_far - e.vr_skewer_c) * normalize(line) : VR_Skewer_Back(e, vlen(line)))) <= VR_Skewer_Radius(e) + reach)
 			if (E (e)->vr_skewer_cut != 0.0f)
 			{
-				v0 = E (b)->mh_far - E (e)->vr_skewer_c;
-				ternary = qdot (v0, qbi::normalize (line));
+				ternary = qdot (E (b)->mh_far - E (e)->vr_skewer_c, qbi::normalize (line));
 			}
 			else
 			{
@@ -2323,10 +2008,10 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Skewer_CutOn);
-	float t9 = F (83709); // (read before written on a path: the VM's slot)
-	float hand, bestD, h, th, d, n, depthShare, ternary, t0;
+	float t9;
+	float hand, bestD, h, th, d, n, depthShare, t0;
 	int e;
-	glm::vec3 on, at, lw, a0, mid0, cNow, sw, want, a, f, u, mid, c0, v0, v3;
+	glm::vec3 on, at, lw, a0, mid0, cNow, sw, want, a, f, u, mid, c0, v3;
 	// if(g == world || !g.vr_gib || xHow != QVR_DECAP_SWING || !(by.flags & FL_CLIENT) || !by.ishuman || by.health <= 0 ||
 	t0 = g_ == G->world || !E (g_)->vr_gib;
 	t9 = xHow != qk::QVR_DECAP_SWING;
@@ -2429,13 +2114,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 		if (!e)
 			break;
 		// if(e.vr_skewer_p == by && e.vr_skewer_cut && e.vr_skewer_hand == hand)
-		t9 = E (e)->vr_skewer_cut;
-		t0 = (E (e)->vr_skewer_p == by) && t9;
-		if (QI (t0))
-		{
-			t9 = E (e)->vr_skewer_hand == hand;
-		}
-		if (t0 && t9)
+		if ((E (e)->vr_skewer_p == by) && E (e)->vr_skewer_cut && (E (e)->vr_skewer_hand == hand))
 		{
 			// n = n + 1;
 			n = n + 1.0f;
@@ -2444,8 +2123,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 		e = bi::findflags (Ent (e), fld::vr_gib, 1.0f).ofs ();
 	}
 	// if(n >= VR_Skewer_Most(by, hand))
-	t0 = n >= qc::VR_Skewer_Most (by, hand);
-	if (QI (t0))
+	if (n >= qc::VR_Skewer_Most (by, hand))
 	{
 		// dprint(sprintf("skewer: %s cut off, not onto the blade: it has %g already\n", g.classname, n));
 		bi::dprint (bi::sprintf (qstr::skewer_s_cut_off_not_onto_2, E (g_)->classname.bits (), n));
@@ -2458,16 +2136,9 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	bi::setorigin (g_, E (g_)->origin + (on - xCut));
 	qvr::box3d::limbGrip (PROG_TO_EDICT (g_.ofs ()), on); // (limbsys: as VR_Skewer_Blow)
 	// float depthShare = max(0, min(1, cvar_hget(cvarh_vr_embed_cuton_depth)));
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed_cuton_depth);
-	depthShare = qbi::max_ (0.0f, qbi::min_ (1.0f, F (OFS_RETURN)));
+	depthShare = qbi::max_ (0.0f, qbi::min_ (1.0f, qbi::cvar_hget (G->cvarh_vr_embed_cuton_depth)));
 	// if(depthShare > 0 && VR_Melee_Line(by, hand, VR_Melee_Thing(by, hand)))
-	t0 = depthShare > 0.0f;
-	if (QI (t0))
-	{
-		F (OFS_RETURN) = qc::VR_Melee_Thing (by, hand);
-		F (OFS_RETURN) = qc::VR_Melee_Line (by, hand, F (OFS_RETURN));
-	}
-	if (t0 && F (OFS_RETURN))
+	if ((depthShare > 0.0f) && qc::VR_Melee_Line (by, hand, qc::VR_Melee_Thing (by, hand)))
 	{
 		// vector lw = normalize(vr_mline_far - vr_mline_grip);
 		lw = qbi::normalize (G->vr_mline_far - G->vr_mline_grip);
@@ -2480,16 +2151,13 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 		// vector mid0 = (g.mins + g.maxs) * 0.5;
 		mid0 = qvr::box3d::limbMid (PROG_TO_EDICT (g_.ofs ()));
 		// vector cNow = g.origin + v_forward * mid0_x - v_right * mid0_y + v_up * mid0_z;
-		v0 = E (g_)->origin + (G->v_forward * mid0.x);
-		v0 = v0 - (G->v_right * mid0.y);
-		cNow = v0 + (G->v_up * mid0.z);
+		cNow = ((E (g_)->origin + (G->v_forward * mid0.x)) - (G->v_right * mid0.y)) + (G->v_up * mid0.z);
 		// vector sw = VRGetEntHandVel(by, hand);
 		sw = (E (by)->handvel * float (hand != qk::cVR_OffHand)) + (E (by)->offhandvel * float (hand == qk::cVR_OffHand));
 		// sw = sw - lw * (sw * lw);
 		sw = sw - (lw * qdot (sw, lw));
 		// if(vlen(sw) < 1) // (m/s: no swing to go by)
-		t9 = qbi::vlen (sw) < 1.0f;
-		if (QI (t9))
+		if (qbi::vlen (sw) < 1.0f)
 		{
 			// sw = cNow - on;
 			sw = cNow - on;
@@ -2497,8 +2165,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 			sw = sw - (lw * qdot (sw, lw));
 		}
 		// if(vlen(sw) > 0.001)
-		t9 = qbi::vlen (sw) > 0.00100000005f;
-		if (QI (t9))
+		if (qbi::vlen (sw) > 0.00100000005f)
 		{
 			// vector want = on + normalize(sw) * (VR_Skewer_Radius(g) * (1 - depthShare));
 			v3 = qbi::normalize (sw);
@@ -2536,15 +2203,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	// g.vr_skewer_think = g.think;
 	g_.set (&qfields::vr_skewer_think, E (g_)->think);
 	// g.vr_skewer_next = g.nextthink > time ? g.nextthink - time : 0;
-	if (E (g_)->nextthink > G->time)
-	{
-		ternary = E (g_)->nextthink - G->time;
-	}
-	else
-	{
-		ternary = 0.0f;
-	}
-	g_.set (&qfields::vr_skewer_next, ternary);
+	g_.set (&qfields::vr_skewer_next, E (g_)->nextthink > G->time ? E (g_)->nextthink - G->time : 0.0f);
 	// g.think = VR_Skewer_Think;
 	g_.set (&qfields::think, game::Fn (fnum::VR_Skewer_Think));
 	// g.nextthink = time;
@@ -2564,8 +2223,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	// g.vr_gib_flingtill = 0; // (no wall to stick to: its fling watch ends)
 	g_.set (&qfields::vr_gib_flingtill, 0.0f);
 	// g.flags = g.flags - (g.flags & (FL_FORCEGRABBABLE | FL_ONGROUND));
-	t9 = E (g_)->flags - (float)((int)E (g_)->flags & (int)33280.0f);
-	g_.set (&qfields::flags, t9);
+	g_.set (&qfields::flags, E (g_)->flags - (float)((int)E (g_)->flags & (int)33280.0f));
 	// vector a = g.angles;
 	a = E (g_)->angles;
 	// a_x = -a_x;
@@ -2579,9 +2237,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	// vector mid = (g.mins + g.maxs) * 0.5;
 	mid = qvr::box3d::limbMid (PROG_TO_EDICT (g_.ofs ())); // (limbsys: a limb by the part on the blade)
 	// vector c0 = g.origin + v_forward * mid_x - v_right * mid_y + v_up * mid_z;
-	v3 = E (g_)->origin + (G->v_forward * mid.x);
-	v3 = v3 - (G->v_right * mid.y);
-	c0 = v3 + (G->v_up * mid.z);
+	c0 = ((E (g_)->origin + (G->v_forward * mid.x)) - (G->v_right * mid.y)) + (G->v_up * mid.z);
 	// VR_Skewer_Basis(g);
 	qc::VR_Skewer_Basis (g_);
 	// g.vr_skewer_fw = VR_Skewer_ToBasis(f);

@@ -35,9 +35,6 @@ namespace fld
 constexpr int angles_y = 20;
 constexpr int origin = 10;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -152,22 +149,14 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ImpTest_One);
 	float fl, t0;
-	int ternary, oself, m;
+	int oself, m;
 	glm::vec3 dir;
 	// vector dir = normalize(at - xFrom.origin);
 	dir = qbi::normalize (at - E (xFrom)->origin);
 	// vr_imptest_calls++;
 	G->vr_imptest_calls = G->vr_imptest_calls + 1.0f;
 	// bprint(sprintf("imptest: ladder %g on %s\n", k, t == world ? "world" : t.classname));
-	if (t == G->world)
-	{
-		ternary = qstr::world.id ();
-	}
-	else
-	{
-		ternary = E (t)->classname.id ();
-	}
-	bi::bprint (bi::sprintf (qstr::imptest_ladder_g_on_s_nl, k, ternary));
+	bi::bprint (bi::sprintf (qstr::imptest_ladder_g_on_s_nl, k, t == G->world ? qstr::world.id () : E (t)->classname.id ()));
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// if(k == 1)

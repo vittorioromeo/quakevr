@@ -15,15 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -112,8 +103,6 @@ float MG3_LavaManDamage (Ent, Ent inflictor, Ent attacker, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_LavaManDamage);
-	float t5 = F (86383); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(attacker.classname == "monster_boss")
 	if (QCPP_SEQ (E (attacker)->classname, qstr::monster_boss))
 	{
@@ -127,14 +116,9 @@ float MG3_LavaManDamage (Ent, Ent inflictor, Ent attacker, float damage)
 		return damage;
 	}
 	// if(attacker.classname == "player" && hit_kind == QVR_HITKIND_SHOT && hit_hand >= 0 &&
-	t0 = QI (QCPP_SEQ (E (attacker)->classname, qstr::player) && (G->hit_kind == qk::QVR_HITKIND_SHOT));
-	t0 = QI (QF (t0) && (G->hit_hand >= 0.0f));
-	if (t0)
-	{
-		// VRGetEntWeapon(attacker, hit_hand) == WID_LIGHTNING)
-		t5 = ((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) == 11.0f;
-	}
-	if (QF (t0) && t5)
+	// VRGetEntWeapon(attacker, hit_hand) == WID_LIGHTNING)
+	if (QCPP_SEQ (E (attacker)->classname, qstr::player) && (G->hit_kind == qk::QVR_HITKIND_SHOT) && (G->hit_hand >= 0.0f) &&
+	    (((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) == 11.0f))
 	{
 		// return damage;
 		return damage;
@@ -148,10 +132,8 @@ void MG3_LavaMan_Spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_LavaMan_Spawn);
-	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
@@ -164,8 +146,7 @@ void MG3_LavaMan_Spawn (Ent self)
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_LavaMan_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn (self, qc::MG3_LavaMan_Available (), qstr::dawn_of_the_machine);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_LavaMan_Available (), qstr::dawn_of_the_machine)))
 	{
 		return;
 	}

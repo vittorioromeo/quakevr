@@ -15,17 +15,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int origin_z = 12;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -124,10 +118,8 @@ void func_explode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_explode);
-	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard (self);
-	if (!QI (t0))
+	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
@@ -223,17 +215,11 @@ void MG_func_hurt_tick (float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_hurt_tick);
-	float t0 = F (77503); // (read before written on a path: the VM's slot)
 	float t4 = F (80529); // (read before written on a path: the VM's slot)
 	float got, t3;
 	int oother, p;
 	// if(!self.state || self.attack_finished > time) return;
-	t3 = !E (G->self)->state;
-	if (!QI (t3))
-	{
-		t0 = E (G->self)->attack_finished > G->time;
-	}
-	if (t3 || t0)
+	if (!E (G->self)->state || (E (G->self)->attack_finished > G->time))
 	{
 		return;
 	}
@@ -248,13 +234,7 @@ void MG_func_hurt_tick (float)
 		if (!p)
 			break;
 		// if(p.ishuman && p.health > 0 && VRHandsTracked(p)) {
-		t3 = E (p)->ishuman;
-		t0 = t3 != 0.0f;
-		if (QI (t0))
-		{
-			t0 = E (p)->health > 0.0f;
-		}
-		t3 = t3 && t0;
+		t3 = E (p)->ishuman && (E (p)->health > 0.0f);
 		if (QI (t3))
 		{
 			t4 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
@@ -307,10 +287,8 @@ void func_hurt (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_hurt);
-	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard (self);
-	if (!QI (t0))
+	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}

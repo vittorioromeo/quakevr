@@ -10,17 +10,10 @@
 
 namespace
 {
-namespace g
-{
-constexpr int ad_shad_str = 26015;
-} // namespace g
 namespace fld
 {
 constexpr int oldorigin = 13;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -119,7 +112,7 @@ void ad_func_shadow_controller ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow_controller);
-	int t1;
+	int t90;
 	// self.think = ad_func_shadow_controller;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_func_shadow_controller));
 	// self.nextthink = time + 0.1;
@@ -134,8 +127,7 @@ void ad_func_shadow_controller ()
 	if (E (G->self)->state != 0.0f)
 	{
 		// self.owner.count = self.owner.count + self.lip;
-		t1 = QI (E (E (G->self)->owner)->count + E (G->self)->lip);
-		Ent (E (G->self)->owner).set (&qfields::count, QF (t1));
+		Ent (E (G->self)->owner).set (&qfields::count, E (E (G->self)->owner)->count + E (G->self)->lip);
 		// if (self.owner.count <= ad_SWITCH_ARRAY_OFF) {
 		if (E (E (G->self)->owner)->count <= qk::ad_SWITCH_ARRAY_OFF)
 		{
@@ -156,8 +148,8 @@ void ad_func_shadow_controller ()
 		// self = self.owner;
 		const SelfScope selfScope (E (G->self)->owner);
 		// lightstyle(self.ad_switchshadstyle, ad_shad_str[self.count]);
-		I (OFS_RETURN) = game::at (G->ad_shad_str, E (G->self)->count);
-		bi::lightstyle (E (G->self)->ad_switchshadstyle, Str (QI (F (OFS_RETURN))));
+		t90 = game::at (G->ad_shad_str, E (G->self)->count);
+		bi::lightstyle (E (G->self)->ad_switchshadstyle, Str (t90));
 		// self = ad_tself;
 	}
 	// };
@@ -196,10 +188,8 @@ void ad_func_shadow_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow_on);
-	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
-	self.set (&qfields::spawnflags, t0);
+	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// if (self.speed == ad_FALSE) ad_switch_shadow_on();
@@ -230,10 +220,8 @@ void ad_func_shadow ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow);
-	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
 		return;
 	}

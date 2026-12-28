@@ -13,15 +13,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -61,55 +52,23 @@ float VR_AD_StealthKind (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthKind);
-	int t1 = I (86632); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(!m.ad_th_run && !m.ad_th_stand)
-	t0 = QI (!(E (m)->ad_th_run));
-	if (t0)
-	{
-		t1 = QI (!(E (m)->ad_th_stand));
-	}
-	if (QF (t0) && QF (t1))
+	if (!(E (m)->ad_th_run) && !(E (m)->ad_th_stand))
 	{
 		// return 0;
 		return 0.0f;
 	}
 	// if(!m.ad_th_stand || !m.ad_th_walk || m.ad_bossflag || m.ad_classmove == ad_MON_MOVEFLY ||
-	t0 = QI (!(E (m)->ad_th_stand));
-	if (!t0)
-	{
-		t1 = QI (!(E (m)->ad_th_walk));
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	t1 = QI (E (m)->ad_bossflag);
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		t1 = QI (E (m)->ad_classmove == qk::ad_MON_MOVEFLY);
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		// m.ad_classmove == ad_MON_MOVESWIM)
-		t1 = QI (E (m)->ad_classmove == qk::ad_MON_MOVESWIM);
-	}
-	if (QF (t0) || QF (t1))
+	// m.ad_classmove == ad_MON_MOVESWIM)
+	if (!(E (m)->ad_th_stand) || !(E (m)->ad_th_walk) || E (m)->ad_bossflag ||
+	    (E (m)->ad_classmove == qk::ad_MON_MOVEFLY) || (E (m)->ad_classmove == qk::ad_MON_MOVESWIM))
 	{
 		// return -1;
 		return -1.0f;
 	}
 	// if(m.ad_movespeed < 0 || m.ad_classmove == ad_MON_MOVESTATIC || m.ad_th_walk == m.ad_th_stand)
-	t0 = QI (E (m)->ad_movespeed < 0.0f);
-	if (!t0)
-	{
-		t1 = QI (E (m)->ad_classmove == qk::ad_MON_MOVESTATIC);
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		t1 = QI (E (m)->ad_th_walk == E (m)->ad_th_stand);
-	}
-	if (QF (t0) || QF (t1))
+	if ((E (m)->ad_movespeed < 0.0f) || (E (m)->ad_classmove == qk::ad_MON_MOVESTATIC) ||
+	    (E (m)->ad_th_walk == E (m)->ad_th_stand))
 	{
 		// return 2; // (a turret: it turns and searches where it stands)
 		return 2.0f;
@@ -169,15 +128,8 @@ float VR_AD_StealthOnPath (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthOnPath);
-	float t1 = F (86632); // (read before written on a path: the VM's slot)
-	int t0;
 	// return m.ad_movetarget.ad_classtype == ad_CT_PATHCORNER && m.ad_pausetime < 99999999;
-	t0 = QI (E (E (m)->ad_movetarget)->ad_classtype == qk::ad_CT_PATHCORNER);
-	if (t0)
-	{
-		t1 = E (m)->ad_pausetime < 100000000.0f;
-	}
-	return QF (t0) && t1;
+	return (E (E (m)->ad_movetarget)->ad_classtype == qk::ad_CT_PATHCORNER) && (E (m)->ad_pausetime < 100000000.0f);
 }
 
 // vr_ad_stealth.qc:57
@@ -241,20 +193,13 @@ float VR_AD_StealthTick ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthTick);
 	const Ent self = game::self ();
-	float t0;
-	int t1 = I (86632); // (read before written on a path: the VM's slot)
 	int was;
 	// entity was = self.enemy;
 	was = self->enemy.ofs ();
 	// VR_Stealth_Tick();
 	qc::VR_Stealth_Tick ();
 	// return was == world && self.enemy != world;
-	t0 = was == G->world.ofs ();
-	if (QI (t0))
-	{
-		t1 = QI (self->enemy != G->world);
-	}
-	return t0 && QF (t1);
+	return (was == G->world.ofs ()) && (self->enemy != G->world);
 }
 
 // vr_ad_stealth.qc:95
@@ -262,31 +207,15 @@ float VR_AD_StealthSight (Ent self, Ent client)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthSight);
-	float t1 = F (86632); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(client.classname != "player" || !VR_Stealth_MeterOn())
-	t0 = QI (QCPP_SNE (E (client)->classname, qstr::player));
-	if (!t0)
-	{
-		t1 = !qc::VR_Stealth_MeterOn (self);
-	}
-	if (QF (t0) || t1)
+	if (QCPP_SNE (E (client)->classname, qstr::player) || !qc::VR_Stealth_MeterOn (self))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// return !(client == ad_sight_entity && ad_sight_entity_time >= time - 0.1 && !(self.spawnflags & ad_MON_AMBUSH));
-	t0 = QI (client == G->ad_sight_entity);
-	if (t0)
-	{
-		t1 = G->ad_sight_entity_time >= (G->time - 0.100000001f);
-	}
-	t0 = QI (QF (t0) && t1);
-	if (t0)
-	{
-		t1 = !(float)((int)self->spawnflags & (int)qk::ad_MON_AMBUSH);
-	}
-	return !(QF (t0) && t1);
+	return !((client == G->ad_sight_entity) && (G->ad_sight_entity_time >= (G->time - 0.100000001f)) &&
+	         !(float)((int)self->spawnflags & (int)qk::ad_MON_AMBUSH));
 }
 
 // vr_ad_stealth.qc:104
@@ -330,10 +259,8 @@ float VR_AD_StealthLose (float xVis)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthLose);
 	const Ent self = game::self ();
-	float t0;
 	// if(!VR_Stealth_Lose(xVis))
-	t0 = qc::VR_Stealth_Lose (xVis);
-	if (!QI (t0))
+	if (!QI (qc::VR_Stealth_Lose (xVis)))
 	{
 		// return FALSE;
 		return 0.0f;

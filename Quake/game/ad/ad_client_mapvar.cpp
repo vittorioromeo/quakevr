@@ -12,18 +12,10 @@
 
 namespace
 {
-namespace g
-{
-constexpr int ad_mapvar = 26706;
-constexpr int ad_bitflags = 26682;
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -412,8 +404,6 @@ void ad_trigger_mapvar_base (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_base);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (self.targetname == "") dprint("\b[MAPVAR]\b Missing targetname!\n");
 	if (QCPP_SEQ (self->targetname, qstr::empty))
 	{
@@ -428,12 +418,7 @@ void ad_trigger_mapvar_base (Ent self)
 		self.set (&qfields::count, 131.0f);
 	}
 	// if (self.cnt < ad_FALSE || self.cnt > ad_TRUE) self.cnt = ad_FALSE;
-	t0 = QI (self->cnt < 0.0f);
-	if (!t0)
-	{
-		t1 = self->cnt > 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((self->cnt < 0.0f) || (self->cnt > 1.0f))
 	{
 		self.set (&qfields::cnt, 0.0f);
 	}
@@ -553,10 +538,8 @@ void ad_trigger_mapvar_multiple ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_multiple);
-	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
 		return;
 	}

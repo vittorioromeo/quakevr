@@ -15,9 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int ad_movespeed = 3089;
@@ -26,9 +23,6 @@ constexpr int ad_pain_finished = 3035;
 constexpr int ad_jumprange_x = 3540;
 constexpr int ad_jumprange_y = 3541;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -164,6 +158,7 @@ void ad_steelc_runpause ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_steelc_runpause);
+	float t90;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -180,8 +175,8 @@ void ad_steelc_runpause ()
 		QCALLD (E (G->self)->ad_th_run);
 	}
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
-	game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
+	t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
+	game::self ().set (&qfields::ad_enemydist, t90);
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) self.ad_th_run();
 	if (E (G->self)->ad_enemydist < qk::ad_MONAI_RUNPAUSE)
 	{
@@ -195,7 +190,7 @@ void ad_steelc_checkpause (float ad_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_steelc_checkpause);
-	int t0, t1;
+	int t1;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -217,16 +212,10 @@ void ad_steelc_checkpause (float ad_dist)
 		return;
 	}
 	// if (self.ad_movespeed > 7 && random() < 0.2) {
-	t0 = QI (E (G->self)->ad_movespeed > 7.0f);
-	if (t0)
-	{
-		t1 = QI (qbi::random () < 0.200000003f);
-	}
-	if (QF (t0) && QF (t1))
+	if ((E (G->self)->ad_movespeed > 7.0f) && (qbi::random () < 0.200000003f))
 	{
 		// self.jump_flag = time + random();
-		F (OFS_RETURN) = qbi::random ();
-		game::self ().set (&qfields::jump_flag, G->time + F (OFS_RETURN));
+		game::self ().set (&qfields::jump_flag, G->time + qbi::random ());
 		// self.think = ad_steelc_runp1;
 		game::self ().set (&qfields::think, game::Fn (fnum::ad_steelc_runp1));
 	}
@@ -278,8 +267,7 @@ void ad_steelc_melee ()
 		return;
 	}
 	// if (random() < 0.5) sound(self, ad_CHAN_WEAPON, "steelclaw/attackmunch.wav", ad_TRUE, ad_TRUE);
-	t0 = QI (qbi::random () < 0.5f);
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::steelclaw_attackmunch_wav, 1.0f, 1.0f);
 		// else sound(self, ad_CHAN_WEAPON, "steelclaw/attacktear.wav", ad_TRUE, ad_TRUE);
@@ -291,8 +279,7 @@ void ad_steelc_melee ()
 	}
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = QF (t0) * 3.0f;
+	ad_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -324,7 +311,6 @@ void ad_steelc_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_steelc_JumpTouch);
-	float t0;
 	// if (self.health <= 0) return;
 	if (E (G->self)->health <= 0.0f)
 	{
@@ -341,8 +327,7 @@ void ad_steelc_JumpTouch ()
 	// self.ad_jumptouch = other;   // Keep track of touch target
 	game::self ().set (&qfields::ad_jumptouch, G->other);
 	// if (self.ad_classgroup != other.ad_classgroup && other.takedamage) {
-	t0 = E (G->self)->ad_classgroup != E (G->other)->ad_classgroup;
-	if (t0 && E (G->other)->takedamage)
+	if ((E (G->self)->ad_classgroup != E (G->other)->ad_classgroup) && E (G->other)->takedamage)
 	{
 		// sound (self, ad_CHAN_VOICE, "steelclaw/jumphit.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::steelclaw_jumphit_wav, 1.0f, qk::ATTN_NORM);
@@ -352,8 +337,7 @@ void ad_steelc_JumpTouch ()
 		qc::ad_spawn_touchblood (G->self, Ent (QI (E (G->self)->enemy.bits ())), 100.0f);
 	}
 	// if (!checkbottom(self)) {
-	t0 = bi::checkbottom (G->self);
-	if (!QI (t0))
+	if (!QI (bi::checkbottom (G->self)))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -375,17 +359,14 @@ static void ad_steelc_leap1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_steelc_leap1 =[ $jump1, ad_steelc_leap2 ] {ad_ai_face();
-	float t0;
 	qc::ad_ai_face (self);
 	// self.jump_flag = time + ad_MONAI_JUMPSTEELTIME; // Stop jumping so much
 	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPSTEELTIME);
 	// if (random() > 0.5) {
-	t0 = qbi::random () > 0.5f;
-	if (QI (t0))
+	if (qbi::random () > 0.5f)
 	{
 		// self.volume = 0.5 + (random()*0.5);
-		t0 = qbi::random () * 0.5f;
-		self.set (&qfields::volume, 0.5f + t0);
+		self.set (&qfields::volume, 0.5f + (qbi::random () * 0.5f));
 		// if (self.lefty < 1) sound (self, ad_CHAN_VOICE, "steelclaw/jumpattack1.wav", self.volume, ad_ATTN_NORM);
 		if (self->lefty < 1.0f)
 		{
@@ -407,17 +388,11 @@ static void ad_steelc_leap3_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_steelc_leap3 =[ $jump5, ad_steelc_leap4 ] {ad_ai_face();
-	float t0;
-	glm::vec3 v0;
 	qc::ad_ai_face (self);
 	// self.ad_attack_speed = self.ad_jumpdist_x + (random()*self.ad_jumpdist_z);
-	t0 = self->ad_jumpdist.x;
-	F (OFS_RETURN) = qbi::random ();
-	t0 = t0 + (F (OFS_RETURN) * self->ad_jumpdist.z);
-	self.set (&qfields::ad_attack_speed, t0);
+	self.set (&qfields::ad_attack_speed, self->ad_jumpdist.x + (qbi::random () * self->ad_jumpdist.z));
 	// self.pos2 = self.enemy.origin + '0 0 24';
-	v0 = E (self->enemy)->origin + glm::vec3 (0.0f, 0.0f, 24.0f);
-	self.set (&qfields::pos2, v0);
+	self.set (&qfields::pos2, E (self->enemy)->origin + glm::vec3 (0.0f, 0.0f, 24.0f));
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.pos2, self.ad_attack_speed);
 	self.set (&qfields::ad_attack_elev,
 	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, self->pos2, self->ad_attack_speed));
@@ -428,15 +403,13 @@ static void ad_steelc_leap3_act (Ent self)
 	// makevectors (self.pos1);
 	bi::makevectors (self->pos1);
 	// self.velocity = v_forward * self.ad_attack_speed;
-	v0 = G->v_forward * self->ad_attack_speed;
-	self.set (&qfields::velocity, v0);
+	self.set (&qfields::velocity, G->v_forward * self->ad_attack_speed);
 	// self.jump_flag = time + ad_MONAI_JUMPSTEELTIME; // Stop jumping so much
 	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPSTEELTIME);
 	// self.touch = ad_steelc_JumpTouch;
 	self.set (&qfields::touch, game::Fn (fnum::ad_steelc_JumpTouch));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
-	self.set (&qfields::flags, t0);
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// };
@@ -447,19 +420,11 @@ static void ad_steelc_leap7_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_steelc_leap7 =[ $jump10, ad_steelc_leap8 ] {
-	float t0, t1;
 	// if (ad_CheckZeroVector(self.velocity) || self.oldorigin == self.origin) {
-	t0 = qc::ad_CheckZeroVector (self->velocity);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = qveq (self->oldorigin, self->origin);
-	}
-	if (t0 || t1)
+	if (qc::ad_CheckZeroVector (self->velocity) || qveq (self->oldorigin, self->origin))
 	{
 		// self.ideal_yaw = random() * 360; //random jump angle
-		t0 = qbi::random () * 360.0f;
-		self.set (&qfields::ideal_yaw, t0);
+		self.set (&qfields::ideal_yaw, qbi::random () * 360.0f);
 		// self.think = ad_steelc_leap3;
 		self.set (&qfields::think, game::Fn (fnum::ad_steelc_leap3));
 	}
@@ -473,7 +438,6 @@ void ad_steelc_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_steelc_pain);
-	float t0;
 	int t1;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
@@ -481,8 +445,7 @@ void ad_steelc_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
@@ -495,12 +458,7 @@ void ad_steelc_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		t1 = QCPP_ADDRESS (self, fld::ad_pain_finished, 585449);
 		QCPP_STOREP (t1, QI (G->time + 1.0f));
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
-		t0 = self->ad_pain_check == 1.0f;
-		if (!QI (t0))
-		{
-			t1 = QI (self->ad_pain_check == 2.0f);
-		}
-		if (t0 || QF (t1))
+		if ((self->ad_pain_check == 1.0f) || (self->ad_pain_check == 2.0f))
 		{
 			// if (self.ad_pain_check == 2) {
 			if (self->ad_pain_check == 2.0f)
@@ -512,12 +470,7 @@ void ad_steelc_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 				self.set (&qfields::ad_axhitme, 0.0f);
 			}
 			// if ( self.frame > $atkup8 && self.frame < $atkloop10 ) ad_steelc_painu1();
-			t0 = self->frame > 65.0f;
-			if (QI (t0))
-			{
-				t1 = QI (self->frame < 79.0f);
-			}
-			if (t0 && QF (t1))
+			if ((self->frame > 65.0f) && (self->frame < 79.0f))
 			{
 				game::playFrame (game::Fn (fnum::ad_steelc_painu1));
 				// };
@@ -556,10 +509,8 @@ void ad_monster_steelclaw ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_steelclaw);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -654,8 +605,7 @@ void ad_monster_steelclaw ()
 	// self.ad_deathstring = " was bled out by a Steelclaw\n";
 	self.set (&qfields::ad_deathstring, qstr::was_bled_out_by_a_steelclaw);
 	// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '650 0 50';
-	t0 = qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f)
 	{
 		self.set (&qfields::ad_jumpdist, glm::vec3 (650.0f, 0.0f, 50.0f));
 	}

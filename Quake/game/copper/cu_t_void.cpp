@@ -11,16 +11,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -99,10 +93,8 @@ void cu_TintScreenColor (Ent cu_who, float cu_amt, glm::vec3 cu_color)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_TintScreenColor);
-	float t0;
 	// if (cu_color_x <= 1 && cu_color_y <= 1 && cu_color_z <= 1)
-	t0 = (cu_color.x <= 1.0f) && (cu_color.y <= 1.0f);
-	if (t0 && (cu_color.z <= 1.0f))
+	if ((cu_color.x <= 1.0f) && (cu_color.y <= 1.0f) && (cu_color.z <= 1.0f))
 	{
 		// cu_color *= 255;
 		cu_color = cu_color * 255.0f;
@@ -152,8 +144,7 @@ void cu_void_unplunge (Ent cu_e)
 	float t0;
 	// cu_e.cu_customflags &~= cu_CFL_PLUNGE;
 	t0 = E (cu_e)->cu_customflags;
-	t0 = t0 - (float)((int)t0 & (int)qk::cu_CFL_PLUNGE);
-	cu_e.set (&qfields::cu_customflags, t0);
+	cu_e.set (&qfields::cu_customflags, t0 - (float)((int)t0 & (int)qk::cu_CFL_PLUNGE));
 	// cu_e.takedamage = cu_DAMAGE_AIM;
 	cu_e.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// cu_e.solid = cu_SOLID_SLIDEBOX;
@@ -178,7 +169,6 @@ float cu_void_salvation (Ent cu_me, Ent cu_o)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_void_salvation);
-	float t0;
 	int cu_spot;
 	// entity cu_spot = cu_void_find_teleport(cu_me);
 	cu_spot = qc::cu_void_find_teleport (cu_me).ofs ();
@@ -189,8 +179,7 @@ float cu_void_salvation (Ent cu_me, Ent cu_o)
 		return 0.0f;
 	}
 	// if ( cu_DamageCanKill(cu_o, cu_me.dmg) )
-	t0 = qc::cu_DamageCanKill (cu_o, E (cu_me)->dmg) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_DamageCanKill (cu_o, E (cu_me)->dmg) != 0.0f)
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -222,7 +211,6 @@ void cu_void_func_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_void_func_touch);
-	float t0;
 	// if ( other.solid == cu_SOLID_BSP || other.solid == cu_SOLID_TRIGGER )
 	if (E (G->other)->solid == qk::SOLID_BSP || E (G->other)->solid == qk::SOLID_TRIGGER)
 	{
@@ -230,8 +218,7 @@ void cu_void_func_touch ()
 		return;
 	}
 	// if ( cu_CheckValidTouch() ) // a living player not in noclip
-	t0 = qc::cu_CheckValidTouch () != 0.0f;
-	if (QI (t0))
+	if (qc::cu_CheckValidTouch () != 0.0f)
 	{
 		// cu_TintScreenColor(other, 255, self.cu_fadecolor);
 		qc::cu_TintScreenColor (G->other, 255.0f, E (G->self)->fog_color);
@@ -251,8 +238,7 @@ void cu_void_func_touch ()
 			// other.armorvalue = 0;
 			G->other.set (&qfields::armorvalue, 0.0f);
 			// if (!cu_void_salvation(self, other))  // maybe save him anyway?
-			t0 = qc::cu_void_salvation (G->self, G->other);
-			if (!QI (t0))
+			if (!QI (qc::cu_void_salvation (G->self, G->other)))
 			{
 				// cu_T_Damage(other, self, self, 5000, cu_DMGTYPE_FALLING); // or just blast him now and forget about it
 				qc::cu_T_Damage (G->other, G->self, G->self, 5000.0f, qk::cu_DMGTYPE_FALLING);
@@ -305,8 +291,7 @@ void cu_void_fall_hitbottom ()
 	// self.enemy.takedamage = cu_DAMAGE_YES; // need this first for salvation damage check
 	Ent (E (G->self)->enemy).set (&qfields::takedamage, qk::DAMAGE_YES);
 	// if (cu_void_salvation(self.owner, self.enemy))
-	t0 = QI (qc::cu_void_salvation (Ent (QI (E (G->self)->owner.bits ())), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f);
-	if (t0)
+	if (qc::cu_void_salvation (Ent (QI (E (G->self)->owner.bits ())), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		// return;
 		return;
@@ -318,8 +303,7 @@ void cu_void_fall_hitbottom ()
 	t0 = E (G->self)->enemy.ofs ();
 	Ent (t0).set (&qfields::flags, qc::cu_not (E (E (G->self)->enemy)->flags, qk::FL_GODMODE));
 	// if (cu_has_invuln(self.enemy))
-	t0 = QI (qc::cu_has_invuln (Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f);
-	if (t0)
+	if (qc::cu_has_invuln (Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		// self.enemy.items = self.enemy.items - (self.enemy.items & cu_IT_INVULNERABILITY);
 		t1 = QI (E (E (G->self)->enemy)->items - (float)((int)E (E (G->self)->enemy)->items & (int)qk::IT_INVULNERABILITY));
@@ -358,17 +342,11 @@ void cu_void_fallthink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_void_fallthink);
-	float cu_plummet, t1;
-	int t0;
+	float cu_plummet;
 	// if ( self.enemy.origin_z > self.oldorigin_z  // player rose back up out of the pit, mostly convenience for noclipping around
-	t1 = E (G->self)->oldorigin.z;
-	t0 = QI (E (E (G->self)->enemy)->origin.z > t1);
 	// || self.owner.flags & cu_CFL_LOCKED )   // player fell into a void as it was LOCKed :(
-	if (!t0)
-	{
-		t1 = (float)((int)E (E (G->self)->owner)->flags & (int)qk::cu_CFL_LOCKED);
-	}
-	if (QF (t0) || t1)
+	if ((E (E (G->self)->enemy)->origin.z > E (G->self)->oldorigin.z) ||
+	    (float)((int)E (E (G->self)->owner)->flags & (int)qk::cu_CFL_LOCKED))
 	{
 		// cu_void_fall_unplunge();
 		qc::cu_void_fall_unplunge ();
@@ -406,8 +384,7 @@ void cu_void_fallthink ()
 		return;
 	}
 	// cu_plummet = (self.enemy.origin_z - self.lip) / self.height;
-	t0 = QI (E (E (G->self)->enemy)->origin.z - E (G->self)->lip);
-	cu_plummet = QF (t0) / E (G->self)->height;
+	cu_plummet = (E (E (G->self)->enemy)->origin.z - E (G->self)->lip) / E (G->self)->height;
 	// cu_plummet = 1 - cu_plummet * cu_plummet; // exponential falloff seems to look more linear, since the player accelerates exponentially
 	cu_plummet = 1.0f - (cu_plummet * cu_plummet);
 	// cu_plummet = cu_min( ceil( cu_plummet * 255 ), 255);
@@ -424,17 +401,9 @@ void cu_player_void_monitor_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_player_void_monitor_think);
-	float t1;
-	int t0;
 	glm::vec3 v0;
 	// if (self.owner.flags & cu_FL_ONGROUND || self.owner.deadflag == cu_DEAD_NO )
-	t0 = QI ((float)((int)E (self->owner)->flags & (int)qk::FL_ONGROUND));
-	t1 = QF (t0) != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = E (self->owner)->deadflag == qk::DEAD_NO;
-	}
-	if (QF (t0) || t1)
+	if ((float)((int)E (self->owner)->flags & (int)qk::FL_ONGROUND) || (E (self->owner)->deadflag == qk::DEAD_NO))
 	{
 		// remove(self);
 		bi::remove (self);
@@ -699,6 +668,7 @@ void cu_void_lock (Ent self, float cu_unlock)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_void_lock);
+	float t90, t91;
 	float t0;
 	// if (cu_unlock)
 	if (cu_unlock != 0.0f)
@@ -713,12 +683,12 @@ void cu_void_lock (Ent self, float cu_unlock)
 		self.set (&qfields::flags, qc::cu_not (self->flags, qk::cu_CFL_LOCKED));
 		// self.enemy.flags = cu_not(self.enemy.flags, cu_CFL_LOCKED);
 		t0 = self->enemy.bits ();
-		F (OFS_RETURN) = qc::cu_not (E (self->enemy)->flags, qk::cu_CFL_LOCKED);
-		Ent (QI (t0)).set (&qfields::flags, F (OFS_RETURN));
+		t90 = qc::cu_not (E (self->enemy)->flags, qk::cu_CFL_LOCKED);
+		Ent (QI (t0)).set (&qfields::flags, t90);
 		// self.cu_buddy.flags = cu_not(self.cu_buddy.flags, cu_CFL_LOCKED);
 		t0 = self->cu_buddy.bits ();
-		F (OFS_RETURN) = qc::cu_not (E (self->cu_buddy)->flags, qk::cu_CFL_LOCKED);
-		Ent (QI (t0)).set (&qfields::flags, F (OFS_RETURN));
+		t91 = qc::cu_not (E (self->cu_buddy)->flags, qk::cu_CFL_LOCKED);
+		Ent (QI (t0)).set (&qfields::flags, t91);
 		// }
 		return;
 	}
@@ -761,11 +731,9 @@ void cu_func_void (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_void);
-	float t0;
 	glm::vec3 cu_offset;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}

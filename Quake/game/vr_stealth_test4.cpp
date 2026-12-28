@@ -13,17 +13,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -206,7 +200,6 @@ void VR_STT4_Crates ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT4_Crates);
-	float t0;
 	int e;
 	// for(entity e = find(world, classname, "vr_crate"); e; e = find(e, classname, "vr_crate"))
 	e = bi::find (G->world, fld::classname, qstr::vr_crate).ofs ();
@@ -216,8 +209,7 @@ void VR_STT4_Crates ()
 		if (!e)
 			break;
 		// if(vlen(e.origin - '-1290 530 40') < 250)
-		t0 = qbi::vlen (E (e)->origin - glm::vec3 (-1290.0f, 530.0f, 40.0f)) < 250.0f;
-		if (QI (t0))
+		if (qbi::vlen (E (e)->origin - glm::vec3 (-1290.0f, 530.0f, 40.0f)) < 250.0f)
 		{
 			// setorigin(e, e.origin - '0 0 4000'); // (out of the way at once: removed next frame)
 			bi::setorigin (Ent (e), E (e)->origin - glm::vec3 (0.0f, 0.0f, 4000.0f));
@@ -356,21 +348,9 @@ float VR_STT4_Saw (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT4_Saw);
-	float t1 = F (80712); // (read before written on a path: the VM's slot)
-	float t0;
 	// return m.stl_meter >= cvar_hget(cvarh_vr_stealth_glimpse) || m.stl_state == STL_ALERT || m.enemy != world;
-	t0 = E (m)->stl_meter;
-	t0 = t0 >= qbi::cvar_hget (G->cvarh_vr_stealth_glimpse);
-	if (!QI (t0))
-	{
-		t1 = E (m)->stl_state == qk::STL_ALERT;
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = E (m)->enemy != G->world;
-	}
-	return t0 || t1;
+	return (E (m)->stl_meter >= qbi::cvar_hget (G->cvarh_vr_stealth_glimpse)) || (E (m)->stl_state == qk::STL_ALERT) ||
+	       (E (m)->enemy != G->world);
 }
 
 // vr_stealth_test4.qc:132
@@ -498,8 +478,7 @@ glm::vec3 VR_STT4_Beyond (Ent m, glm::vec3 p1)
 					{
 						bi::setorigin (G->stt4_probe, c);
 						// if(navreach(m, stt4_probe) > 0) { return c; }
-						t0 = QI (bi::navreach (m, G->stt4_probe) > 0.0f);
-						if (t0)
+						if (bi::navreach (m, G->stt4_probe) > 0.0f)
 						{
 							return c;
 						}
@@ -521,9 +500,7 @@ void VR_STT4_TrailNav (Ent p, Ent m, float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT4_TrailNav);
-	float t3 = F (80712); // (read before written on a path: the VM's slot)
 	float on, gave, steps, t0;
-	int ternary;
 	glm::vec3 d1, v0;
 	// float on = cvar_hget(cvarh_vr_nav_trail);
 	on = qbi::cvar_hget (G->cvarh_vr_nav_trail);
@@ -573,8 +550,7 @@ void VR_STT4_TrailNav (Ent p, Ent m, float t)
 		if (qveq (G->stt4_p2, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
 			// if(navreach(m, p) < 0)
-			t0 = bi::navreach (m, p) < 0.0f;
-			if (QI (t0))
+			if (bi::navreach (m, p) < 0.0f)
 			{
 				// if(t > 20)
 				if (t > 20.0f)
@@ -669,12 +645,7 @@ void VR_STT4_TrailNav (Ent p, Ent m, float t)
 		// stt4_min2 = min(stt4_min2, vlen(m.origin - p.origin));
 		G->stt4_min2 = qbi::min_ (G->stt4_min2, qbi::vlen (E (m)->origin - E (p)->origin));
 		// if(m.goalentity == p && m.stl_trail > 0)
-		t0 = E (m)->goalentity == p;
-		if (QI (t0))
-		{
-			t3 = E (m)->stl_trail > 0.0f;
-		}
-		if (t0 && t3)
+		if ((E (m)->goalentity == p) && (E (m)->stl_trail > 0.0f))
 		{
 			// stt4_omni = stt4_omni + 1;
 			G->stt4_omni = G->stt4_omni + 1.0f;
@@ -705,9 +676,8 @@ void VR_STT4_TrailNav (Ent p, Ent m, float t)
 		bi::sprintf (qstr::within_0f_of_him_0f_on, G->stt4_min2, F (OFS_RETURN), G->stt4_omni, G->stt4_trail);
 		qc::VR_STT2_Report (qstr::trailnav_not_him, t0, Str (QI (F (OFS_RETURN))));
 		// VR_STT2_Report("trailnav_gives_up", m.enemy == world && gave > 14.6 && gave < 15.6 && m.stl_state == STL_ALERT,
-		t0 = (E (m)->enemy == G->world) && (gave > 14.6000004f);
-		t3 = gave < 15.6000004f;
-		t0 = (t0 && t3) && E (m)->stl_state == qk::STL_ALERT;
+		t0 = ((E (m)->enemy == G->world) && (gave > 14.6000004f) && (gave < 15.6000004f)) &&
+		     E (m)->stl_state == qk::STL_ALERT;
 		// sprintf("gave up %.2f s after it last saw him (15), state %g", gave, m.stl_state));
 		bi::sprintf (qstr::gave_up_2f_s_after_it, gave, E (m)->stl_state);
 		qc::VR_STT2_Report (qstr::trailnav_gives_up, t0, Str (QI (F (OFS_RETURN))));
@@ -716,19 +686,10 @@ void VR_STT4_TrailNav (Ent p, Ent m, float t)
 	}
 	else
 	{
-		if (G->stt4_min2 <= 64.0f)
-		{
-			ternary = qstr::reached.id ();
-		}
-		else
-		{
-			ternary = qstr::not_reached.id ();
-		}
-		F (OFS_RETURN) = qbi::vlen (G->stt4_p2 - G->stt2_at);
 		bi::bprint (bi::sprintf (qstr::stealthtest_trailnav_off_info_within_0f,
 		                         G->stt4_min2,
-		                         ternary,
-		                         F (OFS_RETURN),
+		                         G->stt4_min2 <= 64.0f ? qstr::reached.id () : qstr::not_reached.id (),
+		                         qbi::vlen (G->stt4_p2 - G->stt2_at),
 		                         G->stt4_near,
 		                         G->stt4_omni));
 		// bprint(sprintf("stealthtest: trailnav done, %g failed\n", stt2_fails));
@@ -789,8 +750,8 @@ float VR_STT4_CornerFind ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT4_CornerFind);
-	float n, k, a, len, hid, b, ternary_77532, ternary_77533, j, t0;
-	glm::vec3 walked, pp, dir, ternary, ternary_77514, ternary_77517, side, c, mp, eye, v0;
+	float n, k, a, len, hid, b, j, t0;
+	glm::vec3 walked, pp, dir, side, c, mp, eye, v0;
 	bool t4;
 	// stt4_rej = '0 0 0';
 	G->stt4_rej = glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -818,36 +779,13 @@ float VR_STT4_CornerFind ()
 			// vector pp = navplace(floor(stt4_cand / 8));
 			pp = bi::navplace (qbi::floor (G->stt4_cand / 8.0f));
 			// float k = stt4_cand - floor(stt4_cand / 8) * 8;
-			t0 = qbi::floor (G->stt4_cand / 8.0f) * 8.0f;
-			k = G->stt4_cand - t0;
+			k = G->stt4_cand - (qbi::floor (G->stt4_cand / 8.0f) * 8.0f);
 			// float a = floor(k / 2);
 			a = qbi::floor (k / 2.0f);
 			// vector dir = a == 0 ? '1 0 0' : (a == 1 ? '-1 0 0' : (a == 2 ? '0 1 0' : '0 -1 0'));
-			if (a == 0.0f)
-			{
-				ternary = glm::vec3 (1.0f, 0.0f, 0.0f);
-			}
-			else
-			{
-				if (a == 1.0f)
-				{
-					ternary_77514 = glm::vec3 (-1.0f, 0.0f, 0.0f);
-				}
-				else
-				{
-					if (a == 2.0f)
-					{
-						ternary_77517 = glm::vec3 (0.0f, 1.0f, 0.0f);
-					}
-					else
-					{
-						ternary_77517 = glm::vec3 (0.0f, -1.0f, 0.0f);
-					}
-					ternary_77514 = ternary_77517;
-				}
-				ternary = ternary_77514;
-			}
-			dir = ternary;
+			dir = a == 0.0f ? glm::vec3 (1.0f, 0.0f, 0.0f)
+			                : (a == 1.0f ? glm::vec3 (-1.0f, 0.0f, 0.0f)
+			                             : (a == 2.0f ? glm::vec3 (0.0f, 1.0f, 0.0f) : glm::vec3 (0.0f, -1.0f, 0.0f)));
 			// vector side = '1 0 0' * (0 - dir_y) + '0 1 0' * dir_x;
 			side = (glm::vec3 (1.0f, 0.0f, 0.0f) * (0.0f - dir.y)) + (glm::vec3 (0.0f, 1.0f, 0.0f) * dir.x);
 			// if(k - a * 2 > 0) { side = '0 0 0' - side; }
@@ -879,12 +817,7 @@ float VR_STT4_CornerFind ()
 				}
 				else
 				{
-					t0 = !qc::VR_STT4_Floor (c + (side * 96.0f), 80.0f);
-					if (!QI (t0))
-					{
-						t4 = !qc::VR_STT4_Floor (c + (side * 160.0f), 80.0f);
-					}
-					if (t0 || t4)
+					if (!qc::VR_STT4_Floor (c + (side * 96.0f), 80.0f) || !qc::VR_STT4_Floor (c + (side * 160.0f), 80.0f))
 					{
 						// continue;
 						// float hid = FALSE;
@@ -902,34 +835,13 @@ float VR_STT4_CornerFind ()
 							if (!((b < 4.0f) && (!hid)))
 								break;
 							// mp = pp - dir * (b < 2 ? 160 : 256) + side * ((b == 1 || b == 3) ? 48 : 0);
-							if (b < 2.0f)
-							{
-								ternary_77532 = 160.0f;
-							}
-							else
-							{
-								ternary_77532 = 256.0f;
-							}
-							v0 = pp - (dir * ternary_77532);
+							v0 = pp - (dir * (b < 2.0f ? 160.0f : 256.0f));
 							t4 = b == 3.0f;
-							if ((b == 1.0f) || t4)
-							{
-								ternary_77533 = 48.0f;
-							}
-							else
-							{
-								ternary_77533 = 0.0f;
-							}
-							mp = v0 + (side * ternary_77533);
+							mp = v0 + (side * ((b == 1.0f) || t4 ? 48.0f : 0.0f));
 							// tracebox(pp, VEC_HULL_MIN, VEC_HULL_MAX, mp, TRUE, world);
 							bi::tracebox (pp, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX, mp, 1.0f, G->world);
 							// if(trace_fraction < 1 || !VR_STT4_Floor(mp, 80)) { continue; }
-							t0 = G->trace_fraction < 1.0f;
-							if (!QI (t0))
-							{
-								t4 = !qc::VR_STT4_Floor (mp, 80.0f);
-							}
-							if (t0 || t4)
+							if ((G->trace_fraction < 1.0f) || !qc::VR_STT4_Floor (mp, 80.0f))
 							{
 								// vector eye = mp + '0 0 22';
 							}
@@ -1034,8 +946,7 @@ float VR_STT4_CornerScene (Str xName)
 	// cvar_set("vr_stealth_chase_trail", "1");
 	bi::cvar_set (qstr::vr_stealth_chase_trail, qstr::n1);
 	// if(!VR_STT4_CornerFind())
-	t0 = qc::VR_STT4_CornerFind ();
-	if (!QI (t0))
+	if (!QI (qc::VR_STT4_CornerFind ()))
 	{
 		// VR_STT2_Report(xName, FALSE, sprintf("no corner near his spot (%g places; rejects %v)", stt4_n, stt4_rej));
 		bi::sprintf (qstr::no_corner_near_his_spot_g, G->stt4_n, G->stt4_rej);
@@ -1110,7 +1021,7 @@ float VR_STT4_CornerReady (Str xName, Ent m, float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT4_CornerReady);
-	float r, t0;
+	float r;
 	// if(t < 0.5) { return 0; } // (its start first: a monster put down before it never takes damage, nor the rules)
 	if (t < 0.5f)
 	{
@@ -1138,8 +1049,7 @@ float VR_STT4_CornerReady (Str xName, Ent m, float t)
 	if (r == 0.0f)
 	{
 		// if(!VR_STT4_CornerScene(xName)) { return -1; }
-		t0 = qc::VR_STT4_CornerScene (xName);
-		if (!QI (t0))
+		if (!QI (qc::VR_STT4_CornerScene (xName)))
 		{
 			return -1.0f;
 		}
@@ -1155,10 +1065,9 @@ void VR_STT4_Corner (Ent p, Ent m, float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT4_Corner);
-	float t1 = F (80712); // (read before written on a path: the VM's slot)
 	float carry, ok, step, gave, t0;
 	int info;
-	glm::vec3 to, ternary, v0, v1;
+	glm::vec3 to;
 	// float carry = cvar_hget(cvarh_vr_nav_trail_carry);
 	carry = qbi::cvar_hget (G->cvarh_vr_nav_trail_carry);
 	// if(stt2_stage == 0)
@@ -1169,8 +1078,7 @@ void VR_STT4_Corner (Ent p, Ent m, float t)
 		// stt4_seed = 0;
 		G->stt4_seed = 0.0f;
 		// if(!VR_STT4_CornerScene("corner")) { return; }
-		t0 = qc::VR_STT4_CornerScene (qstr::corner);
-		if (!QI (t0))
+		if (!QI (qc::VR_STT4_CornerScene (qstr::corner)))
 		{
 			return;
 		}
@@ -1232,23 +1140,11 @@ void VR_STT4_Corner (Ent p, Ent m, float t)
 		// float step = 300 * frametime;
 		step = 300.0f * G->frametime;
 		// vector to = (vlen(p.origin - stt4_c) > 1 && (p.origin - stt4_c) * stt4_s < 1) ? stt4_c : stt4_c + stt4_s * 32;
-		t0 = qbi::vlen (E (p)->origin - G->stt4_c) > 1.0f;
-		if (QI (t0))
-		{
-			t1 = qdot (E (p)->origin - G->stt4_c, G->stt4_s) < 1.0f;
-		}
-		if (t0 && t1)
-		{
-			ternary = G->stt4_c;
-		}
-		else
-		{
-			ternary = G->stt4_c + (G->stt4_s * 32.0f);
-		}
-		to = ternary;
+		to = (qbi::vlen (E (p)->origin - G->stt4_c) > 1.0f) && (qdot (E (p)->origin - G->stt4_c, G->stt4_s) < 1.0f)
+		         ? G->stt4_c
+		         : G->stt4_c + (G->stt4_s * 32.0f);
 		// if(vlen(to - p.origin) <= step)
-		t0 = qbi::vlen (to - E (p)->origin) <= step;
-		if (QI (t0))
+		if (qbi::vlen (to - E (p)->origin) <= step)
 		{
 			// setorigin(p, to);
 			bi::setorigin (p, to);
@@ -1274,9 +1170,7 @@ void VR_STT4_Corner (Ent p, Ent m, float t)
 			return;
 		}
 		// setorigin(p, p.origin + normalize(to - p.origin) * step);
-		v0 = E (p)->origin;
-		v1 = qbi::normalize (to - E (p)->origin) * step;
-		bi::setorigin (p, v0 + v1);
+		bi::setorigin (p, E (p)->origin + (qbi::normalize (to - E (p)->origin) * step));
 		// return;
 		return;
 	}
@@ -1290,23 +1184,13 @@ void VR_STT4_Corner (Ent p, Ent m, float t)
 		// stt4_prog = max(stt4_prog, (m.origin - stt4_c) * stt4_s);
 		G->stt4_prog = qbi::max_ (G->stt4_prog, qdot (E (m)->origin - G->stt4_c, G->stt4_s));
 		// if(m.stl_trail == 2 && m.stl_marker != world)
-		t0 = E (m)->stl_trail == 2.0f;
-		if (QI (t0))
-		{
-			t1 = E (m)->stl_marker != G->world;
-		}
-		if (t0 && t1)
+		if ((E (m)->stl_trail == 2.0f) && (E (m)->stl_marker != G->world))
 		{
 			// stt4_aprog = max(stt4_aprog, (m.stl_marker.origin - stt4_c) * stt4_s);
 			G->stt4_aprog = qbi::max_ (G->stt4_aprog, qdot (E (E (m)->stl_marker)->origin - G->stt4_c, G->stt4_s));
 		}
 		// if(m.goalentity == p && m.stl_trail > 0) { stt4_omni = stt4_omni + 1; }
-		t0 = E (m)->goalentity == p;
-		if (QI (t0))
-		{
-			t1 = E (m)->stl_trail > 0.0f;
-		}
-		if (t0 && t1)
+		if ((E (m)->goalentity == p) && (E (m)->stl_trail > 0.0f))
 		{
 			G->stt4_omni = G->stt4_omni + 1.0f;
 		}
@@ -1324,13 +1208,11 @@ void VR_STT4_Corner (Ent p, Ent m, float t)
 	if (carry > 0.0f)
 	{
 		// VR_STT2_Report("corner_carry", stt4_aprog >= 128 && stt4_prog >= 96 && stt4_trail >= 3 && !stt4_omni, info);
-		t0 = (G->stt4_aprog >= 128.0f) && (G->stt4_prog >= 96.0f);
-		t0 = t0 && (G->stt4_trail >= 3.0f);
+		t0 = (G->stt4_aprog >= 128.0f) && (G->stt4_prog >= 96.0f) && (G->stt4_trail >= 3.0f);
 		qc::VR_STT2_Report (qstr::corner_carry, float (t0 && (!G->stt4_omni)), Str (info));
 		// VR_STT2_Report("corner_gives_up", m.enemy == world && gave > 14.6 && gave < 15.6 && m.stl_state == STL_ALERT,
-		t0 = (E (m)->enemy == G->world) && (gave > 14.6000004f);
-		t1 = gave < 15.6000004f;
-		t0 = (t0 && t1) && E (m)->stl_state == qk::STL_ALERT;
+		t0 = ((E (m)->enemy == G->world) && (gave > 14.6000004f) && (gave < 15.6000004f)) &&
+		     E (m)->stl_state == qk::STL_ALERT;
 		// sprintf("gave up %.2f s after it last saw him (15), state %g", gave, m.stl_state));
 		bi::sprintf (qstr::gave_up_2f_s_after_it, gave, E (m)->stl_state);
 		qc::VR_STT2_Report (qstr::corner_gives_up, t0, Str (QI (F (OFS_RETURN))));
@@ -1381,9 +1263,10 @@ void VR_STT4_Noises (Ent p, Ent m, float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT4_Noises);
-	float ok, d, n, best, i, df, reach, mk, ternary_77517, steps, far_, back, nsteps, t0, t1;
-	int t2 = I (77535); // (read before written on a path: the VM's slot)
-	int ternary, nm, ternary_77519, ternary_77520, ternary_77531, ternary_77532;
+	float t90;
+	float ok, d, n, best, i, df, reach, mk, steps, far_, back, nsteps, t0, t1;
+	int t2;
+	int nm;
 	glm::vec3 walked, f, dd, dn;
 	// if(stt2_stage == 0)
 	if (G->stt2_stage == 0.0f)
@@ -1393,8 +1276,7 @@ void VR_STT4_Noises (Ent p, Ent m, float t)
 		// stt4_seed = 0;
 		G->stt4_seed = 0.0f;
 		// if(!VR_STT4_CornerScene("noises")) { return; }
-		t0 = qc::VR_STT4_CornerScene (qstr::noises);
-		if (!QI (t0))
+		if (!QI (qc::VR_STT4_CornerScene (qstr::noises)))
 		{
 			return;
 		}
@@ -1422,8 +1304,7 @@ void VR_STT4_Noises (Ent p, Ent m, float t)
 		// stt4_r = 1.3 * d / max(0.01, VR_Stealth_NoisePath(stt4_d, m, world) * VR_Stealth_Hearing(m));
 		t0 = 1.29999995f * d;
 		t1 = qc::VR_Stealth_NoisePath (G->stt4_d, m, G->world);
-		t1 = t1 * qc::VR_Stealth_Hearing (m);
-		G->stt4_r = t0 / qbi::max_ (0.00999999978f, t1);
+		G->stt4_r = t0 / qbi::max_ (0.00999999978f, t1 * qc::VR_Stealth_Hearing (m));
 		// vector walked = navplace(-1, VR_STT4_Seed(stt4_seed), 48, 600);
 		walked = bi::navplace (-1.0f, qc::VR_STT4_Seed (G->stt4_seed), 48.0f, 600.0f);
 		// float n = walked_x;
@@ -1444,20 +1325,14 @@ void VR_STT4_Noises (Ent p, Ent m, float t)
 			// float df = vlen(f + '0 0 22' - stt4_d);
 			df = qbi::vlen ((f + glm::vec3 (0.0f, 0.0f, 22.0f)) - G->stt4_d);
 			// float reach = stt4_r * VR_Stealth_Hearing(m) * VR_Stealth_NoiseLine(stt4_d, f + '0 0 22', m, world);
-			F (OFS_RETURN) = qc::VR_Stealth_Hearing (m);
-			t0 = G->stt4_r * F (OFS_RETURN);
+			t90 = qc::VR_Stealth_Hearing (m);
+			t0 = G->stt4_r * t90;
 			reach = t0 * qc::VR_Stealth_NoiseLine (G->stt4_d, f + glm::vec3 (0.0f, 0.0f, 22.0f), m, G->world);
 			// traceline(f + '0 0 22', stt4_pp + '0 0 22', TRUE, world);
 			bi::traceline (f + glm::vec3 (0.0f, 0.0f, 22.0f), G->stt4_pp + glm::vec3 (0.0f, 0.0f, 22.0f), 1.0f, G->world);
 			// if(reach < df * 0.9 && df < stt4_r * 1.6 && df > best && vlen(f - stt4_mpos) > 128)
-			t0 = reach < (df * 0.899999976f) && df < (G->stt4_r * 1.60000002f);
-			t1 = df > best;
-			t0 = t0 && t1;
-			if (QI (t0))
-			{
-				t1 = qbi::vlen (f - G->stt4_mpos) > 128.0f;
-			}
-			if (t0 && t1)
+			if (reach < (df * 0.899999976f) && df < (G->stt4_r * 1.60000002f) && (df > best) &&
+			    (qbi::vlen (f - G->stt4_mpos) > 128.0f))
 			{
 				// best = df;
 				best = df;
@@ -1474,51 +1349,23 @@ void VR_STT4_Noises (Ent p, Ent m, float t)
 			G->stt2_m2 = qc::VR_STT2_Spawn (G->stt4_fpos, 0.0f, 0.0f);
 		}
 		// stt2_m2 == world ? " (none: not checked)" : ""));
-		if (G->stt2_m2 == G->world)
-		{
-			ternary = qstr::none_not_checked.id ();
-		}
-		else
-		{
-			ternary = qstr::empty.id ();
-		}
-		bi::bprint (bi::sprintf (qstr::stealthtest_noises_info_reach_0f_the, G->stt4_r, d, best, ternary));
+		bi::bprint (bi::sprintf (qstr::stealthtest_noises_info_reach_0f_the,
+		                         G->stt4_r,
+		                         d,
+		                         best,
+		                         G->stt2_m2 == G->world ? qstr::none_not_checked.id () : qstr::empty.id ()));
 		// VR_STT4_NoiseTrial(p, 1);
 		qc::VR_STT4_NoiseTrial (p, 1.0f);
 		// return;
 		return;
 	}
 	// float mk = stt4_trial == 1 ? STL_N_PROP : STL_N_GUN;
-	if (G->stt4_trial == 1.0f)
-	{
-		ternary_77517 = qk::STL_N_PROP;
-	}
-	else
-	{
-		ternary_77517 = qk::STL_N_GUN;
-	}
-	mk = ternary_77517;
+	mk = G->stt4_trial == 1.0f ? qk::STL_N_PROP : qk::STL_N_GUN;
 	// string nm = stt4_trial == 1 ? "noises_knock" : (stt4_trial == 2 ? "noises_shot" : "noises_clue");
-	if (G->stt4_trial == 1.0f)
-	{
-		ternary_77519 = qstr::noises_knock.id ();
-	}
-	else
-	{
-		if (G->stt4_trial == 2.0f)
-		{
-			ternary_77520 = qstr::noises_shot.id ();
-		}
-		else
-		{
-			ternary_77520 = qstr::noises_clue.id ();
-		}
-		ternary_77519 = ternary_77520;
-	}
-	nm = ternary_77519;
+	nm = G->stt4_trial == 1.0f ? qstr::noises_knock.id ()
+	                           : (G->stt4_trial == 2.0f ? qstr::noises_shot.id () : qstr::noises_clue.id ());
 	// if(stt4_trial == 3 && stt2_stage == 13)
-	t1 = G->stt2_stage == 13.0f;
-	if ((G->stt4_trial == 3.0f) && t1)
+	if ((G->stt4_trial == 3.0f) && (G->stt2_stage == 13.0f))
 	{
 		// if(t < 0.1)
 		if (t < 0.100000001f)
@@ -1554,8 +1401,7 @@ void VR_STT4_Noises (Ent p, Ent m, float t)
 			return;
 		}
 		// if(stt4_nt < 0 && t > 2.2)
-		t1 = t > 2.20000005f;
-		if ((G->stt4_nt < 0.0f) && t1)
+		if ((G->stt4_nt < 0.0f) && (t > 2.20000005f))
 		{
 			// stt4_nt = time;
 			G->stt4_nt = G->time;
@@ -1563,11 +1409,10 @@ void VR_STT4_Noises (Ent p, Ent m, float t)
 			qc::VR_Stealth_Noise (G->stt4_d, G->stt4_r * 4.0f, G->world, mk);
 			// m.stl_trail, cvar_hget(cvarh_vr_stealth_hunt_clue), vlen(stt4_d - p.origin), vlen(stt4_d - m.origin)));
 			t0 = qbi::cvar_hget (G->cvarh_vr_stealth_hunt_clue);
-			t1 = qbi::vlen (G->stt4_d - E (p)->origin);
 			bi::bprint (bi::sprintf (qstr::stealthtest_noises_info_the_clue_shot,
 			                         E (m)->stl_trail,
 			                         t0,
-			                         t1,
+			                         qbi::vlen (G->stt4_d - E (p)->origin),
 			                         qbi::vlen (G->stt4_d - E (m)->origin)));
 			// return;
 			return;
@@ -1588,27 +1433,15 @@ void VR_STT4_Noises (Ent p, Ent m, float t)
 			G->stt4_omni = G->stt4_omni + 1.0f;
 		}
 		// if(m.enemy == p && stt4_minD > 64 && time - stt4_nt < 20) { return; }
-		t1 = G->stt4_minD > 64.0f;
-		t0 = (E (m)->enemy == p) && t1;
-		if (QI (t0))
-		{
-			t1 = (G->time - G->stt4_nt) < 20.0f;
-		}
-		if (t0 && t1)
+		if ((E (m)->enemy == p) && (G->stt4_minD > 64.0f) && ((G->time - G->stt4_nt) < 20.0f))
 		{
 			return;
 		}
 		// float steps = vr_nav_trail_steps - stt4_steps0;
 		steps = G->vr_nav_trail_steps - G->stt4_steps0;
 		// VR_STT2_Report(nm, m.enemy == p && vlen(m.stl_lost_at - stt4_d) < 1 && stt4_minD <= 64 && !stt4_omni,
-		t0 = E (m)->enemy == p;
-		if (QI (t0))
-		{
-			t1 = qbi::vlen (E (m)->stl_lost_at - G->stt4_d) < 1.0f;
-		}
-		t0 = t0 && t1;
-		t0 = t0 && (G->stt4_minD <= 64.0f);
-		t0 = t0 && (!G->stt4_omni);
+		t0 = (E (m)->enemy == p) && (qbi::vlen (E (m)->stl_lost_at - G->stt4_d) < 1.0f) && (G->stt4_minD <= 64.0f) &&
+		     (!G->stt4_omni);
 		// vlen(m.stl_lost_at - stt4_d), stt4_minD, time - stt4_nt, steps, stt4_omni, m.enemy.classname));
 		F (OFS_RETURN) = qbi::vlen (E (m)->stl_lost_at - G->stt4_d);
 		bi::sprintf (qstr::its_trail_at_0f_from_the,
@@ -1678,55 +1511,20 @@ void VR_STT4_Noises (Ent p, Ent m, float t)
 		G->stt4_trail = 1.0f;
 	}
 	// float far = stt2_m2 != world && (stt2_m2.stl_state != STL_IDLE || stt2_m2.stl_heard >= stt4_nt || stt2_m2.enemy != world);
-	t0 = G->stt2_m2 != G->world;
-	if (QI (t0))
-	{
-		t1 = E (G->stt2_m2)->stl_state != qk::STL_IDLE;
-		if (!QI (t1))
-		{
-			t2 = QI (E (G->stt2_m2)->stl_heard >= G->stt4_nt);
-		}
-		t1 = t1 || QF (t2);
-		if (!QI (t1))
-		{
-			t2 = QI (E (G->stt2_m2)->enemy != G->world);
-		}
-		t1 = t1 || QF (t2);
-	}
-	far_ = t0 && t1;
+	far_ = (G->stt2_m2 != G->world) && ((E (G->stt2_m2)->stl_state != qk::STL_IDLE) ||
+	                                    (E (G->stt2_m2)->stl_heard >= G->stt4_nt) || (E (G->stt2_m2)->enemy != G->world));
 	// float back = stt4_trail && m.stl_state == STL_IDLE && m.enemy == world && vlen(m.origin - stt4_mpos) < 48;
-	t0 = G->stt4_trail != 0.0f;
-	if (QI (t0))
-	{
-		t0 = E (m)->stl_state == 0.0f;
-	}
-	t0 = G->stt4_trail && t0;
-	if (QI (t0))
-	{
-		t1 = E (m)->enemy == G->world;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = qbi::vlen (E (m)->origin - G->stt4_mpos) < 48.0f;
-	}
-	back = t0 && t1;
+	t0 = (G->stt4_trail != 0.0f) && (E (m)->stl_state == 0.0f);
+	back = G->stt4_trail && t0 && (E (m)->enemy == G->world) && (qbi::vlen (E (m)->origin - G->stt4_mpos) < 48.0f);
 	// if(!back && m.enemy == world && time - stt4_nt < 90) { return; }
-	t0 = !back;
-	if (QI (t0))
-	{
-		t1 = E (m)->enemy == G->world;
-	}
-	if ((t0 && t1) && (G->time - G->stt4_nt) < 90.0f)
+	if ((!back && (E (m)->enemy == G->world)) && (G->time - G->stt4_nt) < 90.0f)
 	{
 		return;
 	}
 	// float nsteps = vr_nav_trail_steps - stt4_steps0;
 	nsteps = G->vr_nav_trail_steps - G->stt4_steps0;
 	// VR_STT2_Report(nm, back && stt4_minD <= 64 && m.stl_scouted >= 1 && stt2_m2 != world && !far,
-	t0 = (back && (G->stt4_minD <= 64.0f)) && E (m)->stl_scouted >= 1.0f;
-	t0 = t0 && (G->stt2_m2 != G->world);
-	t0 = t0 && (!far_);
+	t0 = (back && (G->stt4_minD <= 64.0f)) && E (m)->stl_scouted >= 1.0f && (G->stt2_m2 != G->world) && (!far_);
 	// stt4_minD, m.stl_scouted, vlen(m.origin - stt4_mpos), time - stt4_nt, m.stl_state, m.enemy.classname),
 	F (OFS_RETURN) = qbi::vlen (E (m)->origin - G->stt4_mpos);
 	bi::sprintf (qstr::came_within_0f_of_the_noise,
@@ -1738,23 +1536,10 @@ void VR_STT4_Noises (Ent p, Ent m, float t)
 	             E (E (m)->enemy)->classname.bits ());
 	// sprintf("%g navmesh steps; the far grunt %s", nsteps, stt2_m2 == world ? "none" : (far ? "heard it" : "Idle, didn't hear"))));
 	t2 = QI (F (OFS_RETURN));
-	if (G->stt2_m2 == G->world)
-	{
-		ternary_77531 = qstr::none.id ();
-	}
-	else
-	{
-		if (far_ != 0.0f)
-		{
-			ternary_77532 = qstr::heard_it.id ();
-		}
-		else
-		{
-			ternary_77532 = qstr::idle_didn_t_hear.id ();
-		}
-		ternary_77531 = ternary_77532;
-	}
-	bi::sprintf (qstr::g_navmesh_steps_the_far_grunt, nsteps, ternary_77531);
+	bi::sprintf (qstr::g_navmesh_steps_the_far_grunt,
+	             nsteps,
+	             G->stt2_m2 == G->world ? qstr::none.id ()
+	                                    : (far_ != 0.0f ? qstr::heard_it.id () : qstr::idle_didn_t_hear.id ()));
 	qc::VR_STT2_Report (Str (nm), t0, Str (QI (bi::strcat (Str (t2), Str (QI (F (OFS_RETURN)))).bits ())));
 	// stt4_nt = 0;
 	G->stt4_nt = 0.0f;
@@ -1768,11 +1553,9 @@ void VR_STT4_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT4_Frame);
-	float t2 = F (80712); // (read before written on a path: the VM's slot)
-	float t, ternary_77506, saw, heard, want, k, a, k_77532, gave, aheadWay, gave2, t0;
-	int p, m, ternary, ternary_77507, ternary_77508, name, ternary_77513, ternary_77514, ternary_77515, ternary_77516,
-	    ternary_77517, os, c, ternary_77528;
-	glm::vec3 mid, want_77522, v, side, w, ternary_77536, ternary_77539, ternary_77542, v0, v1;
+	float t, saw, heard, want, k, a, k_77532, gave, aheadWay, gave2, t0;
+	int p, m, name, ternary_77513, os, c;
+	glm::vec3 mid, want_77522, v, side, w, v0;
 	// entity p = stt2_p;
 	p = G->stt2_p.ofs ();
 	// float t = time - stt2_t0;
@@ -1817,15 +1600,7 @@ void VR_STT4_Frame ()
 			// stt4_wall.movetype = MOVETYPE_PUSH;
 			G->stt4_wall.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 			// setmodel(stt4_wall, stt2_dir_y != 0 ? "*29" : "*10");
-			if (G->stt2_dir.y != 0.0f)
-			{
-				ternary = qstr::n29.id ();
-			}
-			else
-			{
-				ternary = qstr::n10.id ();
-			}
-			bi::setmodel (G->stt4_wall, Str (ternary));
+			bi::setmodel (G->stt4_wall, Str (G->stt2_dir.y != 0.0f ? qstr::n29.id () : qstr::n10.id ()));
 			// stt4_alpha = 0;
 			G->stt4_alpha = 0.0f;
 			// stt2_v = 0;
@@ -1842,41 +1617,16 @@ void VR_STT4_Frame ()
 			if (t < 0.100000001f)
 			{
 				// vector mid = (p.origin + p.view_ofs + m.origin + m.view_ofs) * 0.5;
-				v0 = E (p)->origin + E (p)->view_ofs;
-				v0 = v0 + E (m)->origin;
-				mid = (v0 + E (m)->view_ofs) * 0.5f;
+				mid = (((E (p)->origin + E (p)->view_ofs) + E (m)->origin) + E (m)->view_ofs) * 0.5f;
 				// setorigin(stt4_wall, mid - (stt4_wall.mins + stt4_wall.maxs) * 0.5);
 				bi::setorigin (G->stt4_wall, mid - ((E (G->stt4_wall)->mins + E (G->stt4_wall)->maxs) * 0.5f));
 				// stt4_wall.alpha = (stt2_stage == 2 || stt2_stage == 3) ? 0.5 : 0;
-				if ((G->stt2_stage == 2.0f) || (G->stt2_stage == 3.0f))
-				{
-					ternary_77506 = 0.5f;
-				}
-				else
-				{
-					ternary_77506 = 0.0f;
-				}
-				G->stt4_wall.set (&qfields::alpha, ternary_77506);
+				G->stt4_wall.set (&qfields::alpha, (G->stt2_stage == 2.0f) || (G->stt2_stage == 3.0f) ? 0.5f : 0.0f);
 				// cvar_set("vr_stealth_seethrough", stt2_stage == 3 ? "0" : "1");
-				if (G->stt2_stage == 3.0f)
-				{
-					ternary_77507 = qstr::n0.id ();
-				}
-				else
-				{
-					ternary_77507 = qstr::n1.id ();
-				}
-				bi::cvar_set (qstr::vr_stealth_seethrough, Str (ternary_77507));
+				bi::cvar_set (qstr::vr_stealth_seethrough, Str (G->stt2_stage == 3.0f ? qstr::n0.id () : qstr::n1.id ()));
 				// cvar_set("vr_stealth_test_fence", stt2_stage == 4 ? "tech0 key01" : "");
-				if (G->stt2_stage == 4.0f)
-				{
-					ternary_77508 = qstr::tech0_key01.id ();
-				}
-				else
-				{
-					ternary_77508 = qstr::empty.id ();
-				}
-				bi::cvar_set (qstr::vr_stealth_test_fence, Str (ternary_77508));
+				bi::cvar_set (qstr::vr_stealth_test_fence,
+				              Str (G->stt2_stage == 4.0f ? qstr::tech0_key01.id () : qstr::empty.id ()));
 				// VR_STT2_Calm(m, m.angles_y);
 				qc::VR_STT2_Calm (Ent (m), E (m)->angles.y);
 				// stt2_w = 0;
@@ -1892,9 +1642,10 @@ void VR_STT4_Frame ()
 				// stt2_x = m.stl_heard;
 				G->stt2_x = E (m)->stl_heard;
 				// VR_Stealth_Noise(p.origin, vlen(m.origin + m.view_ofs - p.origin) * 1.15, world, STL_N_PROP);
-				v0 = E (m)->origin + E (m)->view_ofs;
-				t0 = qbi::vlen (v0 - E (p)->origin) * 1.14999998f;
-				qc::VR_Stealth_Noise (E (p)->origin, t0, G->world, qk::STL_N_PROP);
+				qc::VR_Stealth_Noise (E (p)->origin,
+				                      qbi::vlen ((E (m)->origin + E (m)->view_ofs) - E (p)->origin) * 1.14999998f,
+				                      G->world,
+				                      qk::STL_N_PROP);
 			}
 			// if(t < 3)
 			if (t < 3.0f)
@@ -1915,32 +1666,12 @@ void VR_STT4_Frame ()
 			}
 			else
 			{
-				if (G->stt2_stage == 2.0f)
-				{
-					ternary_77514 = qstr::seethrough_alpha.id ();
-					// (stt2_stage == 3 ? "seethrough_off" : (stt2_stage == 4 ? "seethrough_fence" : "seethrough_nofence")));
-				}
-				else
-				{
-					if (G->stt2_stage == 3.0f)
-					{
-						ternary_77515 = qstr::seethrough_off.id ();
-					}
-					else
-					{
-						if (G->stt2_stage == 4.0f)
-						{
-							ternary_77516 = qstr::seethrough_fence.id ();
-						}
-						else
-						{
-							ternary_77516 = qstr::seethrough_nofence.id ();
-						}
-						ternary_77515 = ternary_77516;
-					}
-					ternary_77514 = ternary_77515;
-				}
-				ternary_77513 = ternary_77514;
+				// (stt2_stage == 3 ? "seethrough_off" : (stt2_stage == 4 ? "seethrough_fence" : "seethrough_nofence")));
+				ternary_77513 = G->stt2_stage == 2.0f
+				                    ? qstr::seethrough_alpha.id ()
+				                    : (G->stt2_stage == 3.0f ? qstr::seethrough_off.id ()
+				                                             : (G->stt2_stage == 4.0f ? qstr::seethrough_fence.id ()
+				                                                                      : qstr::seethrough_nofence.id ()));
 			}
 			name = ternary_77513;
 			// VR_STT2_Report(name, saw == want && heard == want, sprintf("meter %.2f state %g hostile %g heard %g (want %g)",
@@ -1974,15 +1705,7 @@ void VR_STT4_Frame ()
 			// cvar_set("vr_stealth_light_force", "128");
 			bi::cvar_set (qstr::vr_stealth_light_force, qstr::n128);
 			// cvar_set("vr_ai_props", stt2_stage == 0 ? "1" : "0");
-			if (G->stt2_stage == 0.0f)
-			{
-				ternary_77517 = qstr::n1.id ();
-			}
-			else
-			{
-				ternary_77517 = qstr::n0.id ();
-			}
-			bi::cvar_set (qstr::vr_ai_props, Str (ternary_77517));
+			bi::cvar_set (qstr::vr_ai_props, Str (G->stt2_stage == 0.0f ? qstr::n1.id () : qstr::n0.id ()));
 			// VR_STT2_RemoveAll();
 			qc::VR_STT2_RemoveAll ();
 			// setorigin(p, '-1030 530 24');
@@ -2147,14 +1870,11 @@ void VR_STT4_Frame ()
 				// float a = t * 200;
 				a = t * 200.0f;
 				// vector want = stt2_phome + '1 0 0' * (140 * cos(a * (3.14159 / 180))) + '0 1 0' * (140 * sin(a * (3.14159 / 180)));
-				t0 = 140.0f * qbi::cos (a * 0.0174532793f);
-				v0 = G->stt2_phome + (glm::vec3 (1.0f, 0.0f, 0.0f) * t0);
-				t0 = 140.0f * qbi::sin (a * 0.0174532793f);
-				want_77522 = v0 + (glm::vec3 (0.0f, 1.0f, 0.0f) * t0);
+				v0 = G->stt2_phome + (glm::vec3 (1.0f, 0.0f, 0.0f) * (140.0f * qbi::cos (a * 0.0174532793f)));
+				want_77522 = v0 + (glm::vec3 (0.0f, 1.0f, 0.0f) * (140.0f * qbi::sin (a * 0.0174532793f)));
 				// vector v = '-1 0 0' * sin(a * (3.14159 / 180)) + '0 1 0' * cos(a * (3.14159 / 180));
-				v0 = glm::vec3 (-1.0f, 0.0f, 0.0f) * qbi::sin (a * 0.0174532793f);
-				v1 = glm::vec3 (0.0f, 1.0f, 0.0f) * qbi::cos (a * 0.0174532793f);
-				v = v0 + v1;
+				v = (glm::vec3 (-1.0f, 0.0f, 0.0f) * qbi::sin (a * 0.0174532793f)) +
+				    (glm::vec3 (0.0f, 1.0f, 0.0f) * qbi::cos (a * 0.0174532793f));
 				// v = v * 250 + (want - p.origin) * 4;
 				v = (v * 250.0f) + ((want_77522 - E (p)->origin) * 4.0f);
 				// v_z = p.velocity_z;
@@ -2165,17 +1885,10 @@ void VR_STT4_Frame ()
 				return;
 			}
 			// bprint(sprintf("stealthtest: dog_steps the dog %s, %.0f units off\n", stt2_m1.health > 0 ? "alive" : "dead",
-			if (E (G->stt2_m1)->health > 0.0f)
-			{
-				ternary_77528 = qstr::alive.id ();
-			}
-			else
-			{
-				ternary_77528 = qstr::dead.id ();
-				// vlen(stt2_m1.origin - p.origin)));
-			}
-			F (OFS_RETURN) = qbi::vlen (E (G->stt2_m1)->origin - E (p)->origin);
-			bi::bprint (bi::sprintf (qstr::stealthtest_dog_steps_the_dog_s, ternary_77528, F (OFS_RETURN)));
+			// vlen(stt2_m1.origin - p.origin)));
+			bi::bprint (bi::sprintf (qstr::stealthtest_dog_steps_the_dog_s,
+			                         E (G->stt2_m1)->health > 0.0f ? qstr::alive.id () : qstr::dead.id (),
+			                         qbi::vlen (E (G->stt2_m1)->origin - E (p)->origin)));
 			// bprint("stealthtest: dogs done\n");
 			bi::bprint (qstr::stealthtest_dogs_done_nl);
 			// VR_STT4_End();
@@ -2259,31 +1972,10 @@ void VR_STT4_Frame ()
 				if (!((k_77532 < 4.0f) && qveq (G->stt4_side, glm::vec3 (0.0f, 0.0f, 0.0f))))
 					break;
 				// vector w = k == 0 ? side : (k == 1 ? -side : (k == 2 ? -stt2_dir : stt2_dir));
-				if (k_77532 == 0.0f)
-				{
-					ternary_77536 = side;
-				}
-				else
-				{
-					if (k_77532 == 1.0f)
-					{
-						ternary_77539 = glm::vec3 (0.0f, 0.0f, 0.0f) - side;
-					}
-					else
-					{
-						if (k_77532 == 2.0f)
-						{
-							ternary_77542 = glm::vec3 (0.0f, 0.0f, 0.0f) - G->stt2_dir;
-						}
-						else
-						{
-							ternary_77542 = G->stt2_dir;
-						}
-						ternary_77539 = ternary_77542;
-					}
-					ternary_77536 = ternary_77539;
-				}
-				w = ternary_77536;
+				w = k_77532 == 0.0f
+				        ? side
+				        : (k_77532 == 1.0f ? glm::vec3 (0.0f, 0.0f, 0.0f) - side
+				                           : (k_77532 == 2.0f ? glm::vec3 (0.0f, 0.0f, 0.0f) - G->stt2_dir : G->stt2_dir));
 				// tracebox(p.origin, '-16 -16 -16', '16 16 32', p.origin + w * 200, TRUE, p);
 				bi::tracebox (E (p)->origin,
 				              glm::vec3 (-16.0f, -16.0f, -16.0f),
@@ -2343,12 +2035,7 @@ void VR_STT4_Frame ()
 			// stt2_at = p.origin;
 			G->stt2_at = E (p)->origin;
 			// if(m.enemy != p || VR_STT4_Hide(p, 256) == '0 0 0')
-			t0 = E (m)->enemy.ofs () != p;
-			if (!QI (t0))
-			{
-				t2 = qveq (qc::VR_STT4_Hide (Ent (p), 256.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-			}
-			if (t0 || t2)
+			if ((E (m)->enemy.ofs () != p) || qveq (qc::VR_STT4_Hide (Ent (p), 256.0f), glm::vec3 (0.0f, 0.0f, 0.0f)))
 			{
 				// VR_STT2_Report("hunt", FALSE, sprintf("not hunting him (enemy %s) or no place out of sight", m.enemy.classname));
 				bi::sprintf (qstr::not_hunting_him_enemy_s_or, E (E (m)->enemy)->classname.bits ());
@@ -2390,10 +2077,10 @@ void VR_STT4_Frame ()
 					}
 					// stt4_near = min(stt4_near, vlen((m.origin - m.stl_lost_at) - '0 0 1' * (m.origin_z - m.stl_lost_at_z)));
 				}
-				v0 = E (m)->origin - E (m)->stl_lost_at;
 				G->stt4_near = qbi::min_ (G->stt4_near,
-				                          qbi::vlen (v0 - (glm::vec3 (0.0f, 0.0f, 1.0f) *
-				                                           (E (m)->origin.z - E (m)->stl_lost_at.z))));
+				                          qbi::vlen (
+				                              (E (m)->origin - E (m)->stl_lost_at) -
+				                              (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (m)->origin.z - E (m)->stl_lost_at.z))));
 				// if(t < 20)
 				if (t < 20.0f)
 				{
@@ -2406,20 +2093,13 @@ void VR_STT4_Frame ()
 			// float aheadWay = (stt4_ahead - m.stl_lost_at) * stt4_side;
 			aheadWay = qdot (G->stt4_ahead - E (m)->stl_lost_at, G->stt4_side);
 			// VR_STT2_Report("hunt_trail", stt4_near < 64 && stt4_trail >= 2 && aheadWay > 150,
-			t0 = (G->stt4_near < 64.0f) && (G->stt4_trail >= 2.0f);
-			t0 = t0 && (aheadWay > 150.0f);
+			t0 = (G->stt4_near < 64.0f) && (G->stt4_trail >= 2.0f) && (aheadWay > 150.0f);
 			// stt4_near, stt4_trail, aheadWay));
 			bi::sprintf (qstr::came_within_0f_of_where_it_2, G->stt4_near, G->stt4_trail, aheadWay);
 			qc::VR_STT2_Report (qstr::hunt_trail, t0, Str (QI (F (OFS_RETURN))));
 			// VR_STT2_Report("hunt_gives_up", m.enemy == world && gave > 7.6 && gave < 8.6 && m.stl_state == STL_ALERT,
-			t0 = (E (m)->enemy == G->world) && (gave > 7.5999999f);
-			t2 = gave < 8.60000038f;
-			t0 = t0 && t2;
-			if (QI (t0))
-			{
-				t2 = E (m)->stl_state == qk::STL_ALERT;
-			}
-			t0 = t0 && t2;
+			t0 = (E (m)->enemy == G->world) && (gave > 7.5999999f) && (gave < 8.60000038f) &&
+			     (E (m)->stl_state == qk::STL_ALERT);
 			// sprintf("gave up %.2f s after it last saw him (8), state %g", gave, m.stl_state));
 			bi::sprintf (qstr::gave_up_2f_s_after_it_2, gave, E (m)->stl_state);
 			qc::VR_STT2_Report (qstr::hunt_gives_up, t0, Str (QI (F (OFS_RETURN))));
@@ -2452,12 +2132,7 @@ void VR_STT4_Frame ()
 				return;
 			}
 			// if(m.enemy != p || VR_STT4_Hide(p, 900) == '0 0 0')
-			t0 = E (m)->enemy.ofs () != p;
-			if (!QI (t0))
-			{
-				t2 = qveq (qc::VR_STT4_Hide (Ent (p), 900.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-			}
-			if (t0 || t2)
+			if ((E (m)->enemy.ofs () != p) || qveq (qc::VR_STT4_Hide (Ent (p), 900.0f), glm::vec3 (0.0f, 0.0f, 0.0f)))
 			{
 				// VR_STT2_Report("hunt_far", FALSE, "not hunting him or no place far out of sight");
 				qc::VR_STT2_Report (qstr::hunt_far, 0.0f, qstr::not_hunting_him_or_no_place);
@@ -2483,8 +2158,7 @@ void VR_STT4_Frame ()
 			// float gave2 = time - m.stl_lost_time;
 			gave2 = G->time - E (m)->stl_lost_time;
 			// VR_STT2_Report("hunt_far", m.enemy == world && gave2 > 1.6 && gave2 < 2.6,
-			t0 = (E (m)->enemy == G->world) && (gave2 > 1.60000002f);
-			t0 = t0 && (gave2 < 2.5999999f);
+			t0 = (E (m)->enemy == G->world) && (gave2 > 1.60000002f) && (gave2 < 2.5999999f);
 			// sprintf("him %.0f units off: gave up %.2f s after it last saw him (2)", vlen(p.origin - m.origin), gave2));
 			F (OFS_RETURN) = qbi::vlen (E (p)->origin - E (m)->origin);
 			bi::sprintf (qstr::him_0f_units_off_gave_up, F (OFS_RETURN), gave2);

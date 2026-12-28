@@ -15,16 +15,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -64,23 +58,13 @@ Ent VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_StudioSubject);
-	float last, ternary, t1, t2;
+	float last;
 	int p, g_;
 	glm::vec3 fw;
 	// float last = cvar_hget(cvarh_vr_ad_mounted) ? VR_AM_ROWS : VR_AM_COUNT;
-	t1 = qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f;
-	if (QI (t1))
-	{
-		ternary = qk::VR_AM_ROWS;
-	}
-	else
-	{
-		ternary = qk::VR_AM_COUNT;
-	}
-	last = ternary;
+	last = qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f ? qk::VR_AM_ROWS : qk::VR_AM_COUNT;
 	// if(kind < 0 || kind >= last || self.classname != "player")
-	t2 = kind >= last;
-	if (((kind < 0.0f) || t2) || QCPP_SNE (E (G->self)->classname, qstr::player))
+	if (((kind < 0.0f) || (kind >= last)) || QCPP_SNE (E (G->self)->classname, qstr::player))
 	{
 		// return world;
 		return G->world;
@@ -233,8 +217,7 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ArmourStudio_SpawnBeast);
-	int t2 = I (84051); // (read before written on a path: the VM's slot)
-	int p, g_, t1;
+	int p, g_;
 	glm::vec3 fw, ternary, v0;
 	// if(vr_as_subject)
 	if (G->vr_as_subject)
@@ -323,12 +306,7 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	// self = p;
 	G->self = Ent (p);
 	// if(g.classname == "" || g.model == "")
-	t1 = QI (QCPP_SEQ (E (g_)->classname, qstr::empty));
-	if (!t1)
-	{
-		t2 = QI (QCPP_SEQ (E (g_)->model, qstr::empty));
-	}
-	if (QF (t1) || QF (t2))
+	if (QCPP_SEQ (E (g_)->classname, qstr::empty) || QCPP_SEQ (E (g_)->model, qstr::empty))
 	{
 		// return world;
 		return G->world;

@@ -16,16 +16,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int origin_z = 12;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -137,10 +131,8 @@ static void demon1_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void()    demon1_walk1    =[    $walk1,        demon1_walk2    ] {
-	bool t0;
 	// if(random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound(self, CHAN_VOICE, "demon/idle1.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::demon_idle1_wav, 1.0f, qk::ATTN_IDLE);
@@ -155,10 +147,8 @@ static void demon1_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void()    demon1_run1    =[    $run1,        demon1_run2    ] {
-	bool t0;
 	// if(random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound(self, CHAN_VOICE, "demon/idle1.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::demon_idle1_wav, 1.0f, qk::ATTN_IDLE);
@@ -196,7 +186,6 @@ void demon1_pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::demon1_pain);
-	int t0;
 	// if(self.touch == Demon_JumpTouch)
 	if (self->touch == game::Fn (fnum::Demon_JumpTouch))
 	{
@@ -214,8 +203,7 @@ void demon1_pain (Ent self, Ent, float damage)
 	// sound(self, CHAN_VOICE, "demon/dpain1.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::demon_dpain1_wav, 1.0f, qk::ATTN_NORM);
 	// if(random()*200 > damage)
-	t0 = QI (qbi::random () * 200.0f);
-	if (QF (t0) > damage)
+	if ((qbi::random () * 200.0f) > damage)
 	{
 		// return;        // didn't flinch
 		return;
@@ -269,8 +257,6 @@ void monster_demon1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_demon1);
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
-	float t0;
 	// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_demon, $death9, $death1, -1, -1); // VR: knocked down (vr_knockdown.qc): its death backwards
 	qc::VR_Knockdown_SetupReverse (self, G->cvarh_vr_knockdown_chance_demon, 53.0f, 45.0f, -1.0f, -1.0f);
 	// if(deathmatch)
@@ -282,8 +268,7 @@ void monster_demon1 (Ent self)
 		return;
 	}
 	// if(VR_SF_SpawnInhibited()) return; // (the ruleset's coop bits, as every other monster's: it had none)
-	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
@@ -304,12 +289,7 @@ void monster_demon1 (Ent self)
 	// precache_sound("demon/sight2.wav");
 	bi::precache_sound (qstr::demon_sight2_wav);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
-	t0 = !qc::VR_OtherFlags ();
-	if (QI (t0))
-	{
-		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
-	}
-	if ((t0 && t1) && !self->cnt)
+	if ((!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self->cnt)
 	{
 		// self.cnt = -1;
 		self.set (&qfields::cnt, -1.0f);
@@ -375,22 +355,20 @@ float CheckDemonJump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckDemonJump);
-	float d, t1, t2;
+	float d;
 	glm::vec3 dist;
 	// if(self.origin_z + self.mins_z > self.enemy.origin_z + self.enemy.mins_z
-	t1 = self->origin.z + self->mins.z;
-	t2 = E (self->enemy)->origin.z + E (self->enemy)->mins.z;
 	// + 0.75 * self.enemy.size_z)
-	if (t1 > (t2 + (0.75f * E (self->enemy)->size.z)))
+	if ((self->origin.z + self->mins.z) >
+	    ((E (self->enemy)->origin.z + E (self->enemy)->mins.z) + (0.75f * E (self->enemy)->size.z)))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(self.origin_z + self.maxs_z < self.enemy.origin_z + self.enemy.mins_z
-	t1 = self->origin.z + self->maxs.z;
-	t2 = E (self->enemy)->origin.z + E (self->enemy)->mins.z;
 	// + 0.25 * self.enemy.size_z)
-	if (t1 < (t2 + (0.25f * E (self->enemy)->size.z)))
+	if ((self->origin.z + self->maxs.z) <
+	    ((E (self->enemy)->origin.z + E (self->enemy)->mins.z) + (0.25f * E (self->enemy)->size.z)))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -411,8 +389,7 @@ float CheckDemonJump (Ent self)
 	if (d > 200.0f)
 	{
 		// if(random() < 0.9)
-		t1 = qbi::random () < 0.899999976f;
-		if (QI (t1))
+		if (qbi::random () < 0.899999976f)
 		{
 			// return FALSE;
 			return 0.0f;
@@ -427,10 +404,8 @@ float DemonCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DemonCheckAttack);
-	float t0;
 	// if(CheckDemonMelee ())
-	t0 = qc::CheckDemonMelee (self) != 0.0f;
-	if (QI (t0))
+	if (qc::CheckDemonMelee (self) != 0.0f)
 	{
 		// self.attack_state = AS_MELEE;
 		self.set (&qfields::attack_state, qk::AS_MELEE);
@@ -438,8 +413,7 @@ float DemonCheckAttack (Ent self)
 		return 1.0f;
 	}
 	// if(CheckDemonJump ())
-	t0 = qc::CheckDemonJump (self) != 0.0f;
-	if (QI (t0))
+	if (qc::CheckDemonJump (self) != 0.0f)
 	{
 		// self.attack_state = AS_MISSILE;
 		self.set (&qfields::attack_state, qk::AS_MISSILE);
@@ -458,9 +432,7 @@ void Demon_Melee (float side)
 	QCPP_VM ();
 	const FnFrame frame (fnum::Demon_Melee);
 	float ldmg;
-	int t0;
 	[[maybe_unused]] glm::vec3 delta;
-	glm::vec3 v0;
 	// VR_MeleeArc_Face(); // QVR: (melee arc: fight.qc)
 	qc::VR_MeleeArc_Face (game::self ());
 	// walkmove(self.ideal_yaw, 12);    // allow a little closing
@@ -468,8 +440,7 @@ void Demon_Melee (float side)
 	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, TRUE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 1.0f));
-	if (!t0)
+	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 1.0f)))
 	{
 		// return; // QVR: (reach, melee arc, CanDamage: fight.qc VR_MeleeBlow)
 		return;
@@ -477,15 +448,13 @@ void Demon_Melee (float side)
 	// sound(self, CHAN_WEAPON, "demon/dhit2.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::demon_dhit2_wav, 1.0f, qk::ATTN_NORM);
 	// ldmg = 10 + 5*random();
-	t0 = QI (5.0f * qbi::random ());
-	ldmg = 10.0f + QF (t0);
+	ldmg = 10.0f + (5.0f * qbi::random ());
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// makevectors(self.angles);
 	bi::makevectors (E (G->self)->angles);
 	// SpawnMeatSpray (self.origin + v_forward*16, side * v_right);
-	v0 = E (G->self)->origin + (G->v_forward * 16.0f);
-	qc::SpawnMeatSpray (game::self (), v0, side * G->v_right);
+	qc::SpawnMeatSpray (game::self (), E (G->self)->origin + (G->v_forward * 16.0f), side * G->v_right);
 	// };
 }
 
@@ -494,7 +463,7 @@ void Demon_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Demon_JumpTouch);
-	float ldmg, t0;
+	float ldmg;
 	// if(self.health <= 0)
 	if (E (G->self)->health <= 0.0f)
 	{
@@ -505,19 +474,16 @@ void Demon_JumpTouch ()
 	if (E (G->other)->takedamage != 0.0f)
 	{
 		// if(vlen(self.velocity) > 400)
-		t0 = qbi::vlen (E (G->self)->velocity) > 400.0f;
-		if (QI (t0))
+		if (qbi::vlen (E (G->self)->velocity) > 400.0f)
 		{
 			// ldmg = 40 + 10*random();
-			t0 = 10.0f * qbi::random ();
-			ldmg = 40.0f + t0;
+			ldmg = 40.0f + (10.0f * qbi::random ());
 			// VR_MeleeBlow_Leap(); // QVR: (printed: vr_enemy_melee_arc_debug)
 			qc::VR_MeleeBlow_Leap (game::self ());
 			// T_Damage(other, self, self, ldmg);
 			qc::T_Damage (G->other, G->self, G->self, ldmg);
 			// if(VR_Leap_BlowEnded())
-			t0 = qc::VR_Leap_BlowEnded (game::self ()) != 0.0f;
-			if (QI (t0))
+			if (qc::VR_Leap_BlowEnded (game::self ()) != 0.0f)
 			{
 				// return; // a parry owns the recovery think, its death its dying (VR_Leap_BlowEnded)
 				return;
@@ -525,8 +491,7 @@ void Demon_JumpTouch ()
 			// if(!checkbottom(self))
 		}
 	}
-	t0 = bi::checkbottom (G->self);
-	if (!QI (t0))
+	if (!QI (bi::checkbottom (G->self)))
 	{
 		// if(self.flags & FL_ONGROUND)
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)

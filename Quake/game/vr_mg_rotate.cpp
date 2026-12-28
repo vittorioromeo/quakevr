@@ -10,16 +10,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles = 19;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -99,10 +93,8 @@ void info_rotate_axis (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_rotate_axis);
-	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard (self);
-	if (!QI (t0))
+	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
@@ -126,13 +118,12 @@ void MG_rotate_object_tween_tick (float DeltaTime)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_rotate_object_tween_tick);
-	float t0;
+	float t90;
 	// self.speed += self.distance * DeltaTime;
-	t0 = E (G->self)->speed + (E (G->self)->distance * DeltaTime);
-	game::self ().set (&qfields::speed, t0);
+	game::self ().set (&qfields::speed, E (G->self)->speed + (E (G->self)->distance * DeltaTime));
 	// self.speed = clamp(self.speed, 0, 1);
-	F (OFS_RETURN) = qc::clamp (E (G->self)->speed, 0.0f, 1.0f);
-	game::self ().set (&qfields::speed, F (OFS_RETURN));
+	t90 = qc::clamp (E (G->self)->speed, 0.0f, 1.0f);
+	game::self ().set (&qfields::speed, t90);
 	// if(self.speed == 0)
 	if (E (G->self)->speed == 0.0f)
 	{
@@ -209,8 +200,7 @@ void MG_rotate_object_continuously_use (Ent self)
         // self.MG_tick = MG_rotate_object_tween_tick;
 			self.set (&qfields::MG_tick, game::Fn (fnum::MG_rotate_object_tween_tick));
         // self.distance = -fabs(self.distance);
-			t0 = 0.0f - qbi::fabs (self->distance);
-			self.set (&qfields::distance, t0);
+			self.set (&qfields::distance, 0.0f - qbi::fabs (self->distance));
         // return;
 			return;
 		// self.state = RotateStateDecelDown;
@@ -219,8 +209,7 @@ void MG_rotate_object_continuously_use (Ent self)
         // self.MG_tick = MG_rotate_object_tween_tick;
 			self.set (&qfields::MG_tick, game::Fn (fnum::MG_rotate_object_tween_tick));
         // self.distance = -fabs(self.distance);
-			t0 = 0.0f - qbi::fabs (self->distance);
-			self.set (&qfields::distance, t0);
+			self.set (&qfields::distance, 0.0f - qbi::fabs (self->distance));
         // return;
 			return;
 		// self.state = RotateStateAccelUp;
@@ -245,10 +234,8 @@ void rotate_object_continuously (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_object_continuously);
-	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard (self);
-	if (!QI (t0))
+	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}

@@ -18,9 +18,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
@@ -50,9 +47,6 @@ constexpr int velocity = 16;
 constexpr int flags = 76;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -313,22 +307,14 @@ void MG1_H_Unit ()
 		Ent (rune).set (&qfields::MG1_rune_locked, 1.0f);
 		qc::MG1_sigil_touch ();
 		// VR_Test_Check(serverflags == 0 && rune.model != "","locked rune refuses collection");
-		t0 = G->serverflags == 0.0f;
-		if (QI (t0))
-		{
-			t1 = QI (QCPP_SNE (E (rune)->model, qstr::empty));
-		}
-		qc::VR_Test_Check (float (t0 && QF (t1)), qstr::locked_rune_refuses_collection);
+		qc::VR_Test_Check (float ((G->serverflags == 0.0f) && QCPP_SNE (E (rune)->model, qstr::empty)),
+		                   qstr::locked_rune_refuses_collection);
 		// rune.MG1_rune_locked = FALSE; itemTouch();
 		Ent (rune).set (&qfields::MG1_rune_locked, 0.0f);
 		qc::itemTouch ();
 		// VR_Test_Check((serverflags & 31) == bit && MG1_LastRune() == bit,"rune records owned bit plus last pickup");
-		t0 = (float)((int)G->serverflags & (int)31.0f) == bit;
-		if (QI (t0))
-		{
-			t1 = QI (qc::MG1_LastRune () == bit);
-		}
-		qc::VR_Test_Check (float (t0 && QF (t1)), qstr::rune_records_owned_bit_plus_last);
+		qc::VR_Test_Check (float (((float)((int)G->serverflags & (int)31.0f) == bit) && (qc::MG1_LastRune () == bit)),
+		                   qstr::rune_records_owned_bit_plus_last);
 		// itemTouch(); VR_Test_Check(sink.cnt == i,"rune target fires exactly once");
 		qc::itemTouch ();
 		qc::VR_Test_Check (float (E (sink)->cnt == i), qstr::rune_target_fires_exactly_once);
@@ -336,17 +322,9 @@ void MG1_H_Unit ()
 		spot = qc::MG1_ReturnSpawn ().ofs ();
 		// VR_Test_Check(spot.netname == sprintf("start_%g", i) && MG1_LastRune() == 0 && (serverflags & 31) == bit,"return chooses authored spot and clears only last-pick
 		t0 = E (spot)->netname.bits ();
-		t0 = QCPP_SEQ (QI (t0), bi::sprintf (qstr::start_g, i).id ());
-		if (QI (t0))
-		{
-			t1 = QI (qc::MG1_LastRune () == 0.0f);
-		}
-		t0 = t0 && QF (t1);
-		if (QI (t0))
-		{
-			t1 = QI ((float)((int)G->serverflags & (int)31.0f) == bit);
-		}
-		qc::VR_Test_Check (float (t0 && QF (t1)), qstr::return_chooses_authored_spot_and_clears);
+		qc::VR_Test_Check (float (QCPP_SEQ (QI (t0), bi::sprintf (qstr::start_g, i).id ()) &&
+		                          (qc::MG1_LastRune () == 0.0f) && ((float)((int)G->serverflags & (int)31.0f) == bit)),
+		                   qstr::return_chooses_authored_spot_and_clears);
 		// remove(rune); bit *= 2; i++;
 		bi::remove (Ent (rune));
 		bit = bit * 2.0f;
@@ -370,7 +348,6 @@ void MG1_H_PuzzleDone ()
 	float opened;
 	int t1 = I (86274); // (read before written on a path: the VM's slot)
 	int manager, p, door, rune, t0;
-	glm::vec3 v0;
 	// entity manager = self, p = self.MG1_H_player;
 	manager = G->self.ofs ();
 	p = E (G->self)->MG1_H_player.ofs ();
@@ -392,8 +369,7 @@ void MG1_H_PuzzleDone ()
 		if (QF (t0) && QF (t1))
 		{
 			// if(vlen(door.origin - door.MG1_H_origin - door.dest2) < 0.1 && door.speed == 500) opened++;
-			v0 = E (door)->origin - E (door)->MG1_H_origin;
-			t0 = QI (qbi::vlen (v0 - E (door)->dest2) < 0.100000001f);
+			t0 = QI (qbi::vlen ((E (door)->origin - E (door)->MG1_H_origin) - E (door)->dest2) < 0.100000001f);
 			if (t0)
 			{
 				t1 = QI (E (door)->speed == 500.0f);
@@ -418,18 +394,9 @@ void MG1_H_PuzzleDone ()
 	G->other = Ent (p);
 	qc::MG1_sigil_touch ();
 	// VR_Test_Check((serverflags & 2) && MG1_LastRune() == 2 && rune.model == "","unlocked physical rune awards second episode and runs targets");
-	t0 = QI ((float)((int)G->serverflags & (int)2.0f));
-	t1 = QI (QF (t0) != 0.0f);
-	if (t1)
-	{
-		t1 = QI (qc::MG1_LastRune () == 2.0f);
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (QCPP_SEQ (E (rune)->model, qstr::empty));
-	}
-	qc::VR_Test_Check (float (QF (t0) && QF (t1)), qstr::unlocked_physical_rune_awards_second);
+	qc::VR_Test_Check (float ((float)((int)G->serverflags & (int)2.0f) && (qc::MG1_LastRune () == 2.0f) &&
+	                          QCPP_SEQ (E (rune)->model, qstr::empty)),
+	                   qstr::unlocked_physical_rune_awards_second);
 	// VR_Test_VerdictPart("puzzle");
 	qc::VR_Test_VerdictPart (qstr::puzzle);
 	// remove(manager);
@@ -442,7 +409,7 @@ void MG1_H_PuzzleOpen ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_PuzzleOpen);
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
+	float t1;
 	float panels, t0;
 	int manager, p, counter, enemy, next, door, button;
 	// entity manager = self, p = self.MG1_H_player;
@@ -474,13 +441,7 @@ void MG1_H_PuzzleOpen ()
 		// entity next = nextent(enemy);
 		next = bi::nextent (Ent (enemy)).ofs ();
 		// if((enemy.flags & FL_MONSTER) && enemy.health > 0) { self = enemy; T_Damage(enemy,p,p,100000); }
-		t0 = (float)((int)E (enemy)->flags & (int)qk::FL_MONSTER);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (enemy)->health > 0.0f;
-		}
-		t0 = t0 && t1;
+		t0 = (float)((int)E (enemy)->flags & (int)qk::FL_MONSTER) && (E (enemy)->health > 0.0f);
 		if (QI (t0))
 		{
 			G->self = Ent (enemy);
@@ -499,12 +460,7 @@ void MG1_H_PuzzleOpen ()
 		frame.loop ();
 		if (!door)
 			break;
-		t0 = QCPP_SEQ (E (door)->classname, qstr::door);
-		if (QI (t0))
-		{
-			t1 = E (door)->use == game::Fn (fnum::door_use);
-		}
-		t0 = t0 && t1;
+		t0 = QCPP_SEQ (E (door)->classname, qstr::door) && (E (door)->use == game::Fn (fnum::door_use));
 		if (QI (t0))
 		{
 			t0 = QF (QCPP_ADDRESS (door, fld::MG1_H_origin, 345885));
@@ -569,8 +525,7 @@ void MG1_H_Puzzle ()
 	G->other = Ent (p);
 	// rune.handtouch(); VR_Test_Check(!rune.carry_player && serverflags == flags,"locked physical object cannot be grabbed or collected");
 	QCALLD (E (rune)->handtouch);
-	t1 = G->serverflags == flags;
-	qc::VR_Test_Check (float (float (QCPP_ENOT (E (rune)->carry_player)) && t1),
+	qc::VR_Test_Check (float (QCPP_ENOT (E (rune)->carry_player) && (G->serverflags == flags)),
 	                   qstr::locked_physical_object_cannot_be_grabbed);
 	// MG1_sigil_touch(); VR_Test_Check(serverflags == flags && rune.model != "","locked carry callback cannot bypass puzzle");
 	qc::MG1_sigil_touch ();
@@ -608,12 +563,7 @@ void MG1_H_Puzzle ()
 			// VR_Test_Check(b.MG1_electrode_pressed && b.state == STATE_UP,"physical electrode button invokes native once-only effect");
 		}
 		t0 = E (b)->MG1_electrode_pressed;
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (b)->state == qk::STATE_UP;
-		}
-		qc::VR_Test_Check (float (t0 && t1), qstr::physical_electrode_button_invokes_native);
+		qc::VR_Test_Check (float (t0 && (E (b)->state == qk::STATE_UP)), qstr::physical_electrode_button_invokes_native);
 		// b = find(b,classname,"mge2m2_electrode_button");
 		b = bi::find (Ent (b), fld::classname, qstr::mge2m2_electrode_button).ofs ();
 	}
@@ -735,8 +685,7 @@ void MG1_H_RouteAutorun ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_RouteAutorun);
 	float stage;
-	int ternary;
-	bool t0, t1;
+	bool t1;
 	// float stage = cvar_hget(cvarh_vr_mg_route_stage);
 	stage = qbi::cvar_hget (G->cvarh_vr_mg_route_stage);
 	// if(!stage || MG1_H_autoran || time < 1 || !VR_Player()) return;
@@ -748,16 +697,8 @@ void MG1_H_RouteAutorun ()
 	// MG1_H_autoran = TRUE;
 	G->MG1_H_autoran = 1.0f;
 	// localcmd(sprintf("exec %s%g.cfg\n", MG3_Campaign() ? "mg3route" : "mg1route", stage)); // (MG3: M3-29's sweep)
-	t0 = qc::MG3_Campaign () != 0.0f;
-	if (t0)
-	{
-		ternary = qstr::mg3route.id ();
-	}
-	else
-	{
-		ternary = qstr::mg1route.id ();
-	}
-	bi::localcmd (bi::sprintf (qstr::exec_s_g_cfg_nl, ternary, stage));
+	bi::localcmd (
+	    bi::sprintf (qstr::exec_s_g_cfg_nl, qc::MG3_Campaign () != 0.0f ? qstr::mg3route.id () : qstr::mg1route.id (), stage));
 	// };
 }
 
@@ -766,9 +707,8 @@ void MG1_H_PresserThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_PresserThink);
-	float t1 = F (77502); // (read before written on a path: the VM's slot)
-	float t2 = F (86275); // (read before written on a path: the VM's slot)
-	int p, ternary, t0;
+	float t1;
+	int p, t0;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// self.nextthink = time;
@@ -785,45 +725,24 @@ void MG1_H_PresserThink (Ent self)
 		if (t0)
 		{
 			t1 = qc::MG1_Campaign ();
-			t2 = t1 != 0.0f;
-			if (!QI (t2))
+			if (!(t1 != 0.0f))
 			{
 				F (OFS_RETURN) = qc::MG3_Campaign ();
 			}
 			t1 = t1 || F (OFS_RETURN);
 		}
-		t0 = QI (QF (t0) && t1);
-		t1 = !G->coop;
-		t0 = QI (QF (t0) && t1);
-		if (t0)
-		{
-			// (intermission_running >= 3 || !self.MG1_H_text))
-			t1 = G->intermission_running >= 3.0f || !self->MG1_H_text;
-		}
-		if (QF (t0) && t1)
+		// (intermission_running >= 3 || !self.MG1_H_text))
+		if (QF (t0) && t1 && !G->coop && (G->intermission_running >= 3.0f || !self->MG1_H_text))
 		{
 			// localcmd(MG3_Campaign() ? "exec mg3route_end.cfg\n" : "exec mg1route_end.cfg\n");
-			t0 = QI (qc::MG3_Campaign () != 0.0f);
-			if (t0)
-			{
-				ternary = qstr::exec_mg3route_end_cfg_nl.id ();
-			}
-			else
-			{
-				ternary = qstr::exec_mg1route_end_cfg_nl.id ();
-			}
-			bi::localcmd (Str (ternary));
+			bi::localcmd (Str (qc::MG3_Campaign () != 0.0f ? qstr::exec_mg3route_end_cfg_nl.id ()
+			                                               : qstr::exec_mg1route_end_cfg_nl.id ()));
 		}
 		// self.MG1_H_inter = intermission_running;
 		self.set (&qfields::MG1_H_inter, G->intermission_running);
 	}
 	// self.MG1_H_text = ((strlen(MG_intermissiontext) > 0) || (strlen(world.endtext) > 0));
-	t0 = QI (bi::strlen (G->MG_intermissiontext) > 0.0f);
-	if (!t0)
-	{
-		t1 = bi::strlen (E (G->world)->endtext) > 0.0f;
-	}
-	t0 = QI (QF (t0) || t1);
+	t0 = QI ((bi::strlen (G->MG_intermissiontext) > 0.0f) || (bi::strlen (E (G->world)->endtext) > 0.0f));
 	self.set (&qfields::MG1_H_text, QF (t0));
 	// if(time < self.ltime || self.cnt) return; // (cnt: a watcher only, a test pressing for itself: MG3 route request 38)
 	t1 = self->cnt;
@@ -858,11 +777,9 @@ void MG1_H_Presser ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_Presser);
-	float t0;
 	int e;
 	// if(find(world, classname, "mghub_presser")) return;
-	t0 = bi::find (G->world, fld::classname, qstr::mghub_presser).bits ();
-	if (QI (t0))
+	if (QI (bi::find (G->world, fld::classname, qstr::mghub_presser).bits ()))
 	{
 		return;
 	}
@@ -919,7 +836,7 @@ glm::vec3 MG1_H_SpotIn (Ent t, Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_SpotIn);
 	float fx, fy, fz, t0;
-	glm::vec3 lo, hi, at, v0;
+	glm::vec3 lo, hi, at;
 	// vector lo = t.absmin - p.maxs + '2 2 2', hi = t.absmax - p.mins - '2 2 2', at;
 	lo = (E (t)->absmin - E (p)->maxs) + glm::vec3 (2.0f, 2.0f, 2.0f);
 	hi = (E (t)->absmax - E (p)->mins) - glm::vec3 (2.0f, 2.0f, 2.0f);
@@ -951,16 +868,13 @@ glm::vec3 MG1_H_SpotIn (Ent t, Ent p)
 					break;
 				// at_x = lo_x + (hi_x - lo_x) * MG1_H_GridFrac(fx);
 				t0 = hi.x - lo.x;
-				t0 = t0 * qc::MG1_H_GridFrac (fx);
-				at.x = lo.x + t0;
+				at.x = lo.x + (t0 * qc::MG1_H_GridFrac (fx));
 				// at_y = lo_y + (hi_y - lo_y) * MG1_H_GridFrac(fy);
 				t0 = hi.y - lo.y;
-				t0 = t0 * qc::MG1_H_GridFrac (fy);
-				at.y = lo.y + t0;
+				at.y = lo.y + (t0 * qc::MG1_H_GridFrac (fy));
 				// at_z = lo_z + (hi_z - lo_z) * MG1_H_GridFrac(fz);
 				t0 = hi.z - lo.z;
-				t0 = t0 * qc::MG1_H_GridFrac (fz);
-				at.z = lo.z + t0;
+				at.z = lo.z + (t0 * qc::MG1_H_GridFrac (fz));
 				// tracebox(at, p.mins, p.maxs, at, FALSE, p);
 				bi::tracebox (at, E (p)->mins, E (p)->maxs, at, 0.0f, p);
 				// if(!trace_startsolid && !trace_allsolid) { MG1_H_spotfound = TRUE; return at; }
@@ -982,8 +896,7 @@ glm::vec3 MG1_H_SpotIn (Ent t, Ent p)
 	}
 	// }
 	// return (t.absmin + t.absmax) * 0.5 - (p.mins + p.maxs) * 0.5;
-	v0 = (E (t)->absmin + E (t)->absmax) * 0.5f;
-	return v0 - ((E (p)->mins + E (p)->maxs) * 0.5f);
+	return ((E (t)->absmin + E (t)->absmax) * 0.5f) - ((E (p)->mins + E (p)->maxs) * 0.5f);
 }
 
 // vr_mg_hub_test.qc:193
@@ -1397,7 +1310,7 @@ void MG1_H_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_TestFrame);
-	float request, t0;
+	float request;
 	int oldself, oldother, oldact;
 	// MG1_H_RouteAutorun();
 	qc::MG1_H_RouteAutorun ();
@@ -1410,8 +1323,7 @@ void MG1_H_TestFrame ()
 	// cvar_set("vr_mg_hub_test","0");
 	bi::cvar_set (qstr::vr_mg_hub_test, qstr::n0);
 	// if(!MG1_Campaign()) { dprint("mghubtest: Machine developer campaign required\n"); return; }
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::dprint (qstr::mghubtest_machine_developer_campaign);
 		return;

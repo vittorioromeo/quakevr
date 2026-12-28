@@ -16,15 +16,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -212,11 +203,9 @@ namespace qc
 static void ad_hogremac_walkB8_act (Ent)
 {
 	// void() ad_hogremac_walkB8 =[ $walkB8, ad_hogremac_walkB9 ] {ad_ai_walk(7);
-	bool t0;
 	qc::ad_ai_walk (7.0f);
 	// if (random() < 0.1) ad_hogremac_sound(1);};
-	t0 = qbi::random () < 0.100000001f;
-	if (t0)
+	if (qbi::random () < 0.100000001f)
 	{
 		qc::ad_hogremac_sound (game::self (), 1.0f);
 	}
@@ -226,11 +215,9 @@ static void ad_hogremac_walkB8_act (Ent)
 static void ad_hogremac_walk9_act (Ent)
 {
 	// void() ad_hogremac_walk9 =[ $walk9,  ad_hogremac_walk10] {ad_ai_walk(4);
-	bool t0;
 	qc::ad_ai_walk (4.0f);
 	// if (random() < 0.1) ad_hogremac_sound(1);};
-	t0 = qbi::random () < 0.100000001f;
-	if (t0)
+	if (qbi::random () < 0.100000001f)
 	{
 		qc::ad_hogremac_sound (game::self (), 1.0f);
 	}
@@ -241,11 +228,9 @@ static void ad_hogremac_walk12_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogremac_walk12 =[ $walk12, ad_hogremac_walk1 ] {ad_monster_footstep(ad_FALSE);
-	float t0;
 	qc::ad_monster_footstep (game::self (), 0.0f);
 	// if (random() < 0.05) self.think = ad_hogremac_walkB1;
-	t0 = qbi::random () < 0.0500000007f;
-	if (QI (t0))
+	if (qbi::random () < 0.0500000007f)
 	{
 		game::self ().set (&qfields::think, game::Fn (fnum::ad_hogremac_walkB1));
 	}
@@ -348,7 +333,6 @@ void ad_hogremac_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogremac_pain);
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
@@ -389,8 +373,7 @@ void ad_hogremac_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// if (random() < 0.5) {
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				// self.ad_pain_finished = time + 1.3;
 				self.set (&qfields::ad_pain_finished, G->time + 1.29999995f);
@@ -503,10 +486,8 @@ void ad_monster_hogremac ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_hogremac);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -543,8 +524,7 @@ void ad_monster_hogremac ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_WOOD);
 	// if (random() < 0.5) self.ad_gib1mdl = self.ad_gib4mdl;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib1mdl, self->ad_gib4mdl);
 	}

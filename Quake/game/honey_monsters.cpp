@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -66,30 +60,15 @@ void monster_add_to_counter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_add_to_counter);
-	float t0, t1;
+	float t0;
 	// if(MG_WorldCampaign() && self.classname == "monster_zombie" && (self.spawnflags & 1)) return;
 	t0 = qc::MG_WorldCampaign ();
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = QCPP_SEQ (self->classname, qstr::monster_zombie);
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = (float)((int)self->spawnflags & (int)1.0f);
-	}
-	if (t0 && t1)
+	if (t0 && (t0 != 0.0f) && QCPP_SEQ (self->classname, qstr::monster_zombie) && (float)((int)self->spawnflags & (int)1.0f))
 	{
 		return;
 	}
 	// if(!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)){
-	t0 = !qc::VR_OtherFlags ();
-	if (QI (t0))
-	{
-		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
-	}
-	if (t0 && t1)
+	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE))
 	{
 		// if(self.cnt != -1){
 		if (self->cnt != -1.0f)
@@ -125,16 +104,9 @@ void monster_check_remove_corpse ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_check_remove_corpse);
 	const Ent self = game::self ();
-	float t0, t1;
 	int player;
 	// if(VR_OtherFlags() || !(self.spawnflags & SPAWNFLAG_REMOVE_CORPSE)) { return; }
-	t0 = qc::VR_OtherFlags ();
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = !(float)((int)self->spawnflags & (int)qk::SPAWNFLAG_REMOVE_CORPSE);
-	}
-	if (t0 || t1)
+	if (qc::VR_OtherFlags () || !(float)((int)self->spawnflags & (int)qk::SPAWNFLAG_REMOVE_CORPSE))
 	{
 		return;
 	}
@@ -147,8 +119,7 @@ void monster_check_remove_corpse ()
 		if (!player)
 			break;
 		// if(canSee(player, self)) {
-		t0 = qc::canSee (Ent (player), G->self) != 0.0f;
-		if (QI (t0))
+		if (qc::canSee (Ent (player), G->self) != 0.0f)
 		{
 			// self.think = monster_check_remove_corpse;
 			self.set (&qfields::think, game::Fn (fnum::monster_check_remove_corpse));

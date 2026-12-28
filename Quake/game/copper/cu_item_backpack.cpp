@@ -10,18 +10,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity_z = 18;
 constexpr int velocity_x = 16;
 constexpr int velocity_y = 17;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -109,25 +103,19 @@ void cu_BackpackTouch ()
 	const FnFrame frame (fnum::cu_BackpackTouch);
 	const Ent self = game::self ();
 	float cu_acount = F (77343); // (read before written on a path: the VM's slot)
-	float t0, t1;
 	// if (!cu_CheckValidTouch()) return;
-	t0 = qc::cu_CheckValidTouch ();
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
 	}
 	// other.ammo_shells = other.ammo_shells + self.ammo_shells;
-	t0 = E (G->other)->ammo_shells + self->ammo_shells;
-	G->other.set (&qfields::ammo_shells, t0);
+	G->other.set (&qfields::ammo_shells, E (G->other)->ammo_shells + self->ammo_shells);
 	// other.ammo_nails = other.ammo_nails + self.ammo_nails;
-	t0 = E (G->other)->ammo_nails + self->ammo_nails;
-	G->other.set (&qfields::ammo_nails, t0);
+	G->other.set (&qfields::ammo_nails, E (G->other)->ammo_nails + self->ammo_nails);
 	// other.ammo_rockets = other.ammo_rockets + self.ammo_rockets;
-	t0 = E (G->other)->ammo_rockets + self->ammo_rockets;
-	G->other.set (&qfields::ammo_rockets, t0);
+	G->other.set (&qfields::ammo_rockets, E (G->other)->ammo_rockets + self->ammo_rockets);
 	// other.ammo_cells = other.ammo_cells + self.ammo_cells;
-	t0 = E (G->other)->ammo_cells + self->ammo_cells;
-	G->other.set (&qfields::ammo_cells, t0);
+	G->other.set (&qfields::ammo_cells, E (G->other)->ammo_cells + self->ammo_cells);
 	// cu_bound_ammo(other);
 	qc::cu_bound_ammo (G->other);
 	// cu_armor_give(other, self.armorvalue, 0, cu_FALSE);
@@ -135,19 +123,12 @@ void cu_BackpackTouch ()
 	// sprint (other, "You got ");
 	qc::sprint (G->other, qstr::you_got);
 	// if (self.items && (other.items & self.items) == 0)
-	t0 = self->items;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = (float)((int)E (G->other)->items & (int)self->items) == 0.0f;
-	}
-	if (t0 && t1)
+	if (self->items && ((float)((int)E (G->other)->items & (int)self->items) == 0.0f))
 	{
 		// cu_acount = cu_TRUE;
 		cu_acount = 1.0f;
 		// other.items |= self.items;
-		t0 = (float)((int)E (G->other)->items | (int)self->items);
-		G->other.set (&qfields::items, t0);
+		G->other.set (&qfields::items, (float)((int)E (G->other)->items | (int)self->items));
 		// sprint (other, "the ");
 		qc::sprint (G->other, qstr::the);
 		// sprint (other, self.netname);
@@ -255,19 +236,8 @@ void cu_BackpackTouch ()
 	}
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// if ((coop == 1 && self.cu_buddy && self.cu_buddy == other)
-	t1 = self->cu_buddy.bits ();
-	t0 = (G->coop == 1.0f) && t1;
-	if (QI (t0))
-	{
-		t1 = self->cu_buddy == G->other;
-	}
-	t0 = t0 && t1;
 	// || (!other.weapon))
-	if (!QI (t0))
-	{
-		t1 = !E (G->other)->weapon;
-	}
-	if (t0 || t1)
+	if (((G->coop == 1.0f) && self->cu_buddy.bits () && (self->cu_buddy == G->other)) || !E (G->other)->weapon)
 	{
 		// cu_SUB_CallAsSelf(cu_W_SelectBestWeapon, other);
 		qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_W_SelectBestWeapon), G->other);
@@ -289,10 +259,8 @@ void cu_BackpackAutoTouch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BackpackAutoTouch);
 	const Ent self = game::self ();
-	float t0;
 	// if (!cu_CheckValidTouch()) return;
-	t0 = qc::cu_CheckValidTouch ();
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
 	}
@@ -312,9 +280,8 @@ void cu_BackpackAutoTouch ()
 	if ((E (G->other)->ammo_shells + self->ammo_shells) > qk::cu_MAX_AMMO_SHELLS)
 	{
 		// self.armorvalue += other.ammo_shells + self.ammo_shells - cu_MAX_AMMO_SHELLS;
-		t0 = (E (G->other)->ammo_shells + self->ammo_shells) - qk::cu_MAX_AMMO_SHELLS;
-		t0 = self->armorvalue + t0;
-		self.set (&qfields::armorvalue, t0);
+		self.set (&qfields::armorvalue,
+		          self->armorvalue + ((E (G->other)->ammo_shells + self->ammo_shells) - qk::cu_MAX_AMMO_SHELLS));
 		// self.ammo_shells = cu_MAX_AMMO_SHELLS - other.ammo_shells;
 		self.set (&qfields::ammo_shells, qk::cu_MAX_AMMO_SHELLS - E (G->other)->ammo_shells);
 	}
@@ -332,9 +299,8 @@ void cu_BackpackAutoTouch ()
 	if ((E (G->other)->ammo_rockets + self->ammo_rockets) > qk::cu_MAX_AMMO_ROCKETS)
 	{
 		// self.armorvalue += (other.ammo_rockets + self.ammo_rockets - cu_MAX_AMMO_ROCKETS) * 3;
-		t0 = ((E (G->other)->ammo_rockets + self->ammo_rockets) - qk::cu_MAX_AMMO_ROCKETS) * 3.0f;
-		t0 = self->armorvalue + t0;
-		self.set (&qfields::armorvalue, t0);
+		self.set (&qfields::armorvalue,
+		          self->armorvalue + (((E (G->other)->ammo_rockets + self->ammo_rockets) - qk::cu_MAX_AMMO_ROCKETS) * 3.0f));
 		// self.ammo_rockets = cu_MAX_AMMO_ROCKETS - other.ammo_rockets;
 		self.set (&qfields::ammo_rockets, qk::cu_MAX_AMMO_ROCKETS - E (G->other)->ammo_rockets);
 	}
@@ -342,9 +308,8 @@ void cu_BackpackAutoTouch ()
 	if ((E (G->other)->ammo_cells + self->ammo_cells) > qk::cu_MAX_AMMO_CELLS)
 	{
 		// self.armorvalue += (other.ammo_cells + self.ammo_cells - cu_MAX_AMMO_CELLS) * 3;
-		t0 = ((E (G->other)->ammo_cells + self->ammo_cells) - qk::cu_MAX_AMMO_CELLS) * 3.0f;
-		t0 = self->armorvalue + t0;
-		self.set (&qfields::armorvalue, t0);
+		self.set (&qfields::armorvalue,
+		          self->armorvalue + (((E (G->other)->ammo_cells + self->ammo_cells) - qk::cu_MAX_AMMO_CELLS) * 3.0f));
 		// self.ammo_cells = cu_MAX_AMMO_CELLS - other.ammo_cells;
 		self.set (&qfields::ammo_cells, qk::cu_MAX_AMMO_CELLS - E (G->other)->ammo_cells);
 	}
@@ -356,11 +321,9 @@ void cu_BackpackAutoTouch ()
 	if (self->wait > 0.0f)
 	{
 		// self.ammo_shells = floor(3 * random() + 6);
-		t0 = 3.0f * qbi::random ();
-		self.set (&qfields::ammo_shells, qbi::floor (t0 + 6.0f));
+		self.set (&qfields::ammo_shells, qbi::floor ((3.0f * qbi::random ()) + 6.0f));
 		// self.ammo_nails = floor(5 * random() + 12);
-		t0 = 5.0f * qbi::random ();
-		self.set (&qfields::ammo_nails, qbi::floor (t0 + 12.0f));
+		self.set (&qfields::ammo_nails, qbi::floor ((5.0f * qbi::random ()) + 12.0f));
 		// if (self.spawnflags & 1)
 		if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 		{
@@ -398,10 +361,8 @@ void cu_item_backpack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_backpack);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -418,11 +379,9 @@ void cu_item_backpack (Ent self)
 	// self.skin = 1;
 	self.set (&qfields::skin, 1.0f);
 	// self.ammo_shells = floor(3 * random() + 6);
-	t0 = 3.0f * qbi::random ();
-	self.set (&qfields::ammo_shells, qbi::floor (t0 + 6.0f));
+	self.set (&qfields::ammo_shells, qbi::floor ((3.0f * qbi::random ()) + 6.0f));
 	// self.ammo_nails = floor(5 * random() + 12);
-	t0 = 5.0f * qbi::random ();
-	self.set (&qfields::ammo_nails, qbi::floor (t0 + 12.0f));
+	self.set (&qfields::ammo_nails, qbi::floor ((5.0f * qbi::random ()) + 12.0f));
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -449,12 +408,9 @@ void cu_DropBackpack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_DropBackpack);
-	float t0;
 	int cu_item;
 	// if (!(self.ammo_shells + self.ammo_nails + self.ammo_rockets + self.ammo_cells))
-	t0 = self->ammo_shells + self->ammo_nails;
-	t0 = t0 + self->ammo_rockets;
-	if (!QI (t0 + self->ammo_cells))
+	if (!QI (((self->ammo_shells + self->ammo_nails) + self->ammo_rockets) + self->ammo_cells))
 	{
 		// return; // nothing in it
 		return;
@@ -542,11 +498,9 @@ void cu_DropBackpack (Ent self)
 	// cu_item.velocity_z = 300;
 	QSETF (cu_item, fld::velocity_z, 791607, 300.0f);
 	// cu_item.velocity_x = -100 + (random() * 200);
-	t0 = qbi::random () * 200.0f;
-	QSETF (cu_item, fld::velocity_x, 791612, -100.0f + t0);
+	QSETF (cu_item, fld::velocity_x, 791612, -100.0f + (qbi::random () * 200.0f));
 	// cu_item.velocity_y = -100 + (random() * 200);
-	t0 = qbi::random () * 200.0f;
-	QSETF (cu_item, fld::velocity_y, 791617, -100.0f + t0);
+	QSETF (cu_item, fld::velocity_y, 791617, -100.0f + (qbi::random () * 200.0f));
 	// cu_item.flags = cu_FL_ITEM;
 	Ent (cu_item).set (&qfields::flags, qk::FL_ITEM);
 	// cu_item.solid = cu_SOLID_TRIGGER;

@@ -19,15 +19,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -115,7 +106,8 @@ Ent VR_MOT_Make (Ent pl, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Make);
-	float wid, ternary, ternary_77507, fl, ternary_77509, t0;
+	int t90;
+	float wid, fl;
 	int w, oself;
 	glm::vec3 at;
 	// makevectors(pl.v_angle_y * '0 1 0');
@@ -125,40 +117,14 @@ Ent VR_MOT_Make (Ent pl, float k)
 	// entity w = world;
 	w = G->world.ofs ();
 	// if(k == 0 || k == 4 || k == 5)
-	t0 = (k == 0.0f) || (k == 4.0f);
-	if (t0 || (k == 5.0f))
+	if ((k == 0.0f) || (k == 4.0f) || (k == 5.0f))
 	{
 		// float wid = k == 0 ? WID_GRUNTGUN : (k == 4 ? WID_AXE : WID_SWORD);
-		if (k == 0.0f)
-		{
-			ternary = 15.0f;
-		}
-		else
-		{
-			if (k == 4.0f)
-			{
-				ternary_77507 = 2.0f;
-			}
-			else
-			{
-				ternary_77507 = 13.0f;
-			}
-			ternary = ternary_77507;
-		}
-		wid = ternary;
+		wid = k == 0.0f ? 15.0f : (k == 4.0f ? 2.0f : 13.0f);
 		// float fl = k == 5 ? VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) : 0;
-		if (k == 5.0f)
-		{
-			t0 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
-			ternary_77509 = t0;
-		}
-		else
-		{
-			ternary_77509 = 0.0f;
-		}
-		fl = ternary_77509;
+		fl = k == 5.0f ? qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER) : 0.0f;
 		// return CreateThrownWeapon(pl, wid, fl, WeaponInst_New(WeaponIdToBaseClipSize(wid)), at, '0 0 0', '0 0 0', '0 0 0',
-		I (OFS_RETURN) = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (wid)).ofs ();
+		t90 = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (wid)).ofs ();
 		// FALSE /* disappear on hit ./, FALSE /* deal damage ./, 0);
 		F (54559) = 0.0f;
 		F (54562) = 0.0f;
@@ -167,7 +133,7 @@ Ent VR_MOT_Make (Ent pl, float k)
 		                    pl,
 		                    wid,
 		                    fl,
-		                    F (OFS_RETURN),
+		                    QF (t90),
 		                    at,
 		                    glm::vec3 (0.0f, 0.0f, 0.0f),
 		                    glm::vec3 (0.0f, 0.0f, 0.0f),
@@ -228,7 +194,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Offer);
-	float h, bits, grabT, relT, oldHand, catching, ternary, carry, inHand, held, took, t4, t5, t10, t11;
+	float h, bits, grabT, relT, oldHand, catching, carry, inHand, held, took, t4;
 	int oldOther, oself, w;
 	// float h = cVR_OffHand;
 	h = 0.0f;
@@ -237,8 +203,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// if(!VRIsHandWeaponless(pl, h))
-	t5 = E (pl)->weapon2 * (h == qk::cVR_OffHand);
-	if (!(((E (pl)->weapon * (h != qk::cVR_OffHand)) + t5) == 0.0f))
+	if (!(((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f))
 	{
 		// VRSetHandEmpty(pl, h);
 		qc::VRSetHandEmpty (pl, h);
@@ -248,12 +213,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	// entity w = VR_MOT_Make(pl, k);
 	w = qc::VR_MOT_Make (pl, k).ofs ();
 	// if(w == world || w.model == string_null)
-	t4 = w == G->world.ofs ();
-	if (!QI (t4))
-	{
-		t5 = QCPP_SEQ (E (w)->model, G->string_null);
-	}
-	if (t4 || t5)
+	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, G->string_null))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -283,15 +243,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	// forcegrabCatching = how == 2;
 	G->forcegrabCatching = how == 2.0f;
 	// pl.touchinghand = how == 3 ? cVR_FakeHand : h;
-	if (how == 3.0f)
-	{
-		ternary = qk::cVR_FakeHand;
-	}
-	else
-	{
-		ternary = h;
-	}
-	pl.set (&qfields::touchinghand, ternary);
+	pl.set (&qfields::touchinghand, how == 3.0f ? qk::cVR_FakeHand : h);
 	// w.handtouch_ent = pl;
 	Ent (w).set (&qfields::handtouch_ent, pl);
 	// w.handtouch_hand = h;
@@ -342,22 +294,11 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	// pl.offhand_lastreleasetime = relT;
 	pl.set (&qfields::offhand_lastreleasetime, relT);
 	// float inHand = !VRIsHandWeaponless(pl, h);
-	t11 = E (pl)->weapon2 * (h == qk::cVR_OffHand);
-	inHand = !(((E (pl)->weapon * (h != qk::cVR_OffHand)) + t11) == 0.0f);
+	inHand = !(((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f);
 	// float held = w.model != string_null && w.carry_player == pl;
-	t10 = QCPP_SNE (E (w)->model, G->string_null);
-	if (QI (t10))
-	{
-		t11 = E (w)->carry_player == pl;
-	}
-	held = t10 && t11;
+	held = QCPP_SNE (E (w)->model, G->string_null) && (E (w)->carry_player == pl);
 	// float took = inHand || held || w.model == string_null || pl.ammo_shells > 0;
-	t10 = inHand || held;
-	if (!QI (t10))
-	{
-		t11 = QCPP_SEQ (E (w)->model, G->string_null);
-	}
-	took = (t10 || t11) || E (pl)->ammo_shells > 0.0f;
+	took = (inHand || held || QCPP_SEQ (E (w)->model, G->string_null)) || E (pl)->ammo_shells > 0.0f;
 	// if(held)
 	if (held != 0.0f)
 	{
@@ -396,18 +337,11 @@ float VR_MOT_Eligible (Ent pl, float k)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Eligible);
 	float ok;
-	int t1 = I (86149); // (read before written on a path: the VM's slot)
 	int w;
-	bool t0;
 	// entity w = VR_MOT_Make(pl, k);
 	w = qc::VR_MOT_Make (pl, k).ofs ();
 	// if(w == world || w.model == string_null)
-	t0 = w == G->world.ofs ();
-	if (!t0)
-	{
-		t1 = QI (QCPP_SEQ (E (w)->model, G->string_null));
-	}
-	if (t0 || QF (t1))
+	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, G->string_null))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -425,8 +359,8 @@ void VR_MeleeOnlyTest_Run ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeOnlyTest_Run);
-	float was, holds, holdFlags, k, melee, j, t2, t5, t7, t8;
-	int pl, s, want, ternary, t, t6;
+	float was, holds, holdFlags, k, melee, j;
+	int pl, s, want, t, t6;
 	// entity pl = self;
 	pl = G->self.ofs ();
 	// VR_Test_BeginFlags("meleeonly", VR_TEST_LOUD);
@@ -434,11 +368,9 @@ void VR_MeleeOnlyTest_Run ()
 	// float was = cvar_hget(cvarh_vr_run_meleeonly);
 	was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
 	// float holds = VRGetEntWeapon(pl, cVR_OffHand);
-	t2 = E (pl)->weapon2;
-	holds = (E (pl)->weapon * 0.0f) + t2;
+	holds = (E (pl)->weapon * 0.0f) + E (pl)->weapon2;
 	// float holdFlags = VRGetEntWeaponFlags(pl, cVR_OffHand);
-	t5 = E (pl)->weaponflags2;
-	holdFlags = (E (pl)->weaponflags * 0.0f) + t5;
+	holdFlags = (E (pl)->weaponflags * 0.0f) + E (pl)->weaponflags2;
 	// cvar_set("vr_run_meleeonly", "1");
 	bi::cvar_set (qstr::vr_run_meleeonly, qstr::n1);
 	// for(float k = 0; k < VR_MOT_KINDS; ++k)
@@ -453,15 +385,7 @@ void VR_MeleeOnlyTest_Run ()
 		// string s = VR_MOT_Name(k);
 		s = qc::VR_MOT_Name (k).id ();
 		// string want = melee ? "taken" : "refused";
-		if (melee != 0.0f)
-		{
-			ternary = qstr::taken.id ();
-		}
-		else
-		{
-			ternary = qstr::refused.id ();
-		}
-		want = ternary;
+		want = melee != 0.0f ? qstr::taken.id () : qstr::refused.id ();
 		// VR_Test_Check(VR_MOT_Eligible(pl, k) == melee, sprintf("melee only: %s, force grab %s", s, want));
 		t6 = QI (qc::VR_MOT_Eligible (Ent (pl), k) == melee);
 		bi::sprintf (qstr::melee_only_s_force_grab_s, s, want);
@@ -487,18 +411,13 @@ void VR_MeleeOnlyTest_Run ()
 	}
 	// VR_Test_Check(VR_Run_RefusesFire(WID_GRUNTGUN) && VR_Run_RefusesFire(WID_FLAREGUN) && !VR_Run_RefusesFire(WID_SWORD),
 	t6 = QI (qc::VR_Run_RefusesFire (15.0f));
-	t7 = QF (t6) != 0.0f;
-	if (QI (t7))
+	if (QF (t6) != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Run_RefusesFire (30.0f);
 	}
-	t6 = QI (QF (t6) && F (OFS_RETURN));
-	if (t6)
-	{
-		t7 = !qc::VR_Run_RefusesFire (13.0f);
-	}
 	// "melee only: the burst rifle and the flare gun only click, the sword strikes");
-	qc::VR_Test_Check (float (QF (t6) && t7), qstr::melee_only_the_burst_rifle_and);
+	qc::VR_Test_Check (float (QF (t6) && F (OFS_RETURN) && !qc::VR_Run_RefusesFire (13.0f)),
+	                   qstr::melee_only_the_burst_rifle_and);
 	// cvar_set("vr_run_meleeonly", "0");
 	bi::cvar_set (qstr::vr_run_meleeonly, qstr::n0);
 	// for(float j = 0; j < 4; ++j)
@@ -535,8 +454,7 @@ void VR_MeleeOnlyTest_Run ()
 	// cvar_set("vr_run_meleeonly", ftos(was));
 	bi::cvar_set (qstr::vr_run_meleeonly, Str (QI (bi::ftos (was).bits ())));
 	// if(holds != VRGetEntWeapon(pl, cVR_OffHand))
-	t8 = E (pl)->weapon2;
-	if (holds != ((E (pl)->weapon * 0.0f) + t8))
+	if (holds != ((E (pl)->weapon * 0.0f) + E (pl)->weapon2))
 	{
 		// VRSetEntWeapon(pl, cVR_OffHand, holds);
 		qc::VRSetEntWeapon (Ent (pl), qk::cVR_OffHand, holds);

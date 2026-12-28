@@ -14,9 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int frame = 30;
@@ -29,9 +26,6 @@ constexpr int angles = 19;
 constexpr int angles_y = 20;
 constexpr int angles_z = 21;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -255,9 +249,7 @@ float ad_frame_pause ()
 static void ad_player_axe1_act (Ent self)
 {
 	// void() ad_player_axe1 = [$axatt1, ad_player_axe2 ] {if (!ad_frame_pause()) self.weaponframe=1;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 1.0f);
 	}
@@ -267,9 +259,7 @@ static void ad_player_axe1_act (Ent self)
 static void ad_player_axe2_act (Ent self)
 {
 	// void() ad_player_axe2 = [$axatt2, ad_player_axe3 ] {if (!ad_frame_pause()) self.weaponframe=2;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 2.0f);
 	}
@@ -279,9 +269,7 @@ static void ad_player_axe2_act (Ent self)
 static void ad_player_axe3_act (Ent)
 {
 	// void() ad_player_axe3 = [$axatt3, ad_player_axe4 ] {if (!ad_frame_pause()) {self.weaponframe=3;ad_W_FireAxe();} };
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		game::self ().set (&qfields::weaponframe, 3.0f);
 		qc::ad_W_FireAxe ();
@@ -292,9 +280,7 @@ static void ad_player_axe3_act (Ent)
 static void ad_player_axe4_act (Ent self)
 {
 	// void() ad_player_axe4 = [$axatt4, ad_player_run ] {if (!ad_frame_pause()) self.weaponframe=4;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 4.0f);
 	}
@@ -304,9 +290,7 @@ static void ad_player_axe4_act (Ent self)
 static void ad_player_axeb1_act (Ent self)
 {
 	// void() ad_player_axeb1 = [$axattb1, ad_player_axeb2 ] {if (!ad_frame_pause()) self.weaponframe=5;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 5.0f);
 	}
@@ -316,9 +300,7 @@ static void ad_player_axeb1_act (Ent self)
 static void ad_player_axeb2_act (Ent self)
 {
 	// void() ad_player_axeb2 = [$axattb2, ad_player_axeb3 ] {if (!ad_frame_pause()) self.weaponframe=6;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 6.0f);
 	}
@@ -328,9 +310,7 @@ static void ad_player_axeb2_act (Ent self)
 static void ad_player_axeb3_act (Ent)
 {
 	// void() ad_player_axeb3 = [$axattb3, ad_player_axeb4 ] {if (!ad_frame_pause()) {self.weaponframe=7;ad_W_FireAxe();} };
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		game::self ().set (&qfields::weaponframe, 7.0f);
 		qc::ad_W_FireAxe ();
@@ -341,9 +321,7 @@ static void ad_player_axeb3_act (Ent)
 static void ad_player_axeb4_act (Ent self)
 {
 	// void() ad_player_axeb4 = [$axattb4, ad_player_run ] {if (!ad_frame_pause()) self.weaponframe=8;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 8.0f);
 	}
@@ -353,9 +331,7 @@ static void ad_player_axeb4_act (Ent self)
 static void ad_player_axec1_act (Ent self)
 {
 	// void() ad_player_axec1 = [$axattc1, ad_player_axec2 ] {if (!ad_frame_pause()) self.weaponframe=9;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 9.0f);
 	}
@@ -365,9 +341,7 @@ static void ad_player_axec1_act (Ent self)
 static void ad_player_axec2_act (Ent self)
 {
 	// void() ad_player_axec2 = [$axattc2, ad_player_axec3 ] {if (!ad_frame_pause()) self.weaponframe=10;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 10.0f);
 	}
@@ -377,9 +351,7 @@ static void ad_player_axec2_act (Ent self)
 static void ad_player_axec3_act (Ent)
 {
 	// void() ad_player_axec3 = [$axattc3, ad_player_axec4 ] {if (!ad_frame_pause()) {self.weaponframe=11;ad_W_FireAxe();} };
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		game::self ().set (&qfields::weaponframe, 11.0f);
 		qc::ad_W_FireAxe ();
@@ -390,9 +362,7 @@ static void ad_player_axec3_act (Ent)
 static void ad_player_axec4_act (Ent self)
 {
 	// void() ad_player_axec4 = [$axattc4, ad_player_run ] {if (!ad_frame_pause()) self.weaponframe=12;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 12.0f);
 	}
@@ -402,9 +372,7 @@ static void ad_player_axec4_act (Ent self)
 static void ad_player_axed1_act (Ent self)
 {
 	// void() ad_player_axed1 = [$axattd1, ad_player_axed2 ] {if (!ad_frame_pause()) self.weaponframe=13;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 13.0f);
 	}
@@ -414,9 +382,7 @@ static void ad_player_axed1_act (Ent self)
 static void ad_player_axed2_act (Ent self)
 {
 	// void() ad_player_axed2 = [$axattd2, ad_player_axed3 ] {if (!ad_frame_pause()) self.weaponframe=14;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 14.0f);
 	}
@@ -426,9 +392,7 @@ static void ad_player_axed2_act (Ent self)
 static void ad_player_axed3_act (Ent)
 {
 	// void() ad_player_axed3 = [$axattd3, ad_player_axed4 ] {if (!ad_frame_pause()) {self.weaponframe=15;ad_W_FireAxe();} };
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		game::self ().set (&qfields::weaponframe, 15.0f);
 		qc::ad_W_FireAxe ();
@@ -439,9 +403,7 @@ static void ad_player_axed3_act (Ent)
 static void ad_player_axed4_act (Ent self)
 {
 	// void() ad_player_axed4 = [$axattd4, ad_player_run ] {if (!ad_frame_pause()) self.weaponframe=16;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 16.0f);
 	}
@@ -451,9 +413,7 @@ static void ad_player_axed4_act (Ent self)
 static void ad_player_axee1_act (Ent self)
 {
 	// void() ad_player_axee1 = [$axattd1, ad_player_axee2 ] {if (!ad_frame_pause()) self.weaponframe=17;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 17.0f);
 	}
@@ -463,9 +423,7 @@ static void ad_player_axee1_act (Ent self)
 static void ad_player_axee2_act (Ent self)
 {
 	// void() ad_player_axee2 = [$axattd2, ad_player_axee3 ] {if (!ad_frame_pause()) self.weaponframe=18;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 18.0f);
 	}
@@ -475,9 +433,7 @@ static void ad_player_axee2_act (Ent self)
 static void ad_player_axee3_act (Ent)
 {
 	// void() ad_player_axee3 = [$axattd3, ad_player_axee4 ] {if (!ad_frame_pause()) {self.weaponframe=19;ad_W_FireAxe();} };
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		game::self ().set (&qfields::weaponframe, 19.0f);
 		qc::ad_W_FireAxe ();
@@ -488,9 +444,7 @@ static void ad_player_axee3_act (Ent)
 static void ad_player_axee4_act (Ent self)
 {
 	// void() ad_player_axee4 = [$axattd4, ad_player_run ] {if (!ad_frame_pause()) self.weaponframe=20;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 20.0f);
 	}
@@ -501,18 +455,15 @@ static void ad_player_stand1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_player_stand1 =[ $axstnd1, ad_player_stand1 ] {
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
 	// self.weaponframe=ad_IDLE_WEAPON_FRAME;
 	self.set (&qfields::weaponframe, 0.0f);
 	// if (self.velocity_x || self.velocity_y) {
-	t0 = self->velocity.x;
-	if (t0 || self->velocity.y)
+	if (self->velocity.x || self->velocity.y)
 	{
 		// self.ad_walkframe = 0;
 		self.set (&qfields::ad_walkframe, 0.0f);
@@ -553,23 +504,17 @@ static void ad_player_run_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_player_run =[ $rockrun1, ad_player_run ] {
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
+	float t1;
 	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
 	// self.weaponframe = ad_IDLE_WEAPON_FRAME;
 	self.set (&qfields::weaponframe, 0.0f);
 	// if (!self.velocity_x && !self.velocity_y) {
-	t0 = !self->velocity.x;
-	if (QI (t0))
-	{
-		t1 = !self->velocity.y;
-	}
-	if (t0 && t1)
+	if (!self->velocity.x && !self->velocity.y)
 	{
 		// self.ad_walkframe = 0;
 		self.set (&qfields::ad_walkframe, 0.0f);
@@ -604,18 +549,8 @@ static void ad_player_run_act (Ent self)
 		QCPP_STOREP (QI (t1), QI (t0));
 		// if ((self.ad_walkframe == 2 || self.ad_walkframe == 5) &&
 	}
-	t0 = self->ad_walkframe == 2.0f;
-	if (!QI (t0))
-	{
-		t1 = self->ad_walkframe == 5.0f;
-	}
-	t0 = t0 || t1;
-	if (QI (t0))
-	{
-		// self.flags & ad_FL_ONGROUND) {
-		t1 = (float)((int)self->flags & (int)qk::FL_ONGROUND);
-	}
-	if (t0 && t1)
+	// self.flags & ad_FL_ONGROUND) {
+	if (((self->ad_walkframe == 2.0f) || (self->ad_walkframe == 5.0f)) && (float)((int)self->flags & (int)qk::FL_ONGROUND))
 	{
 		// self.cnt = fabs(self.velocity_x + self.velocity_y);
 		self.set (&qfields::cnt, qbi::fabs (self->velocity.x + self->velocity.y));
@@ -635,23 +570,15 @@ static void ad_player_run_nofeet_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_player_run_nofeet =[ $rockrun1, ad_player_run ] {
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
 	// self.weaponframe = ad_IDLE_WEAPON_FRAME;
 	self.set (&qfields::weaponframe, 0.0f);
 	// if (!self.velocity_x && !self.velocity_y) {
-	t0 = !self->velocity.x;
-	if (QI (t0))
-	{
-		t1 = !self->velocity.y;
-	}
-	if (t0 && t1)
+	if (!self->velocity.x && !self->velocity.y)
 	{
 		// self.ad_walkframe = 0;
 		self.set (&qfields::ad_walkframe, 0.0f);
@@ -680,8 +607,7 @@ static void ad_player_run_nofeet_act (Ent self)
 			self.set (&qfields::ad_walkframe, 0.0f);
 		}
 		// self.frame = self.frame + self.ad_walkframe;
-		t0 = self->frame + self->ad_walkframe;
-		self.set (&qfields::frame, t0);
+		self.set (&qfields::frame, self->frame + self->ad_walkframe);
 		// self.ad_walkframe = self.ad_walkframe + 1;
 	}
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
@@ -706,10 +632,8 @@ static void ad_player_ghreset_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_player_ghreset =[$axattd1, ad_player_grapple2] {
-	float t0;
 	// if (!ad_frame_pause()) self.weaponframe=ad_FIRE_WEAPON_FRAME; };
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, qk::ad_FIRE_WEAPON_FRAME);
 	}
@@ -719,10 +643,8 @@ static void ad_player_ghreset_act (Ent self)
 static void ad_player_grapple1_act (Ent self)
 {
 	// void() ad_player_grapple1 =[$axattd1, ad_player_grapple2] {
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
@@ -735,10 +657,8 @@ static void ad_player_grapple1_act (Ent self)
 static void ad_player_grapple2_act (Ent self)
 {
 	// void() ad_player_grapple2 =[$axattd2, ad_player_grapple3] {
-	float t0;
 	// if (!ad_frame_pause()) self.weaponframe=2;};
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 2.0f);
 	}
@@ -749,10 +669,8 @@ static void ad_player_grapple3_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_player_grapple3 =[$axattd3, ad_player_grapple3] {
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
@@ -784,10 +702,8 @@ static void ad_player_grapple4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_player_grapple4 =[$deathc4, ad_player_grapple4] {
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
@@ -815,10 +731,8 @@ static void ad_player_grapple4_act (Ent self)
 static void ad_player_grapple5_act (Ent self)
 {
 	// void() ad_player_grapple5 = [$axattd4, ad_player_run] {
-	float t0;
 	// if (!ad_frame_pause()) self.weaponframe=1;};
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 1.0f);
 	}
@@ -829,10 +743,8 @@ static void ad_player_sgreset_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_player_sgreset = [$shotatt1, ad_player_sg2] {
-	float t0;
 	// if (!ad_frame_pause()) self.weaponframe=ad_FIRE_WEAPON_FRAME;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, qk::ad_FIRE_WEAPON_FRAME);
 	}
@@ -844,10 +756,8 @@ static void ad_player_sg1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_player_sg1 = [$shotatt1, ad_player_sg1] {
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
@@ -868,9 +778,7 @@ static void ad_player_sg1_act (Ent)
 static void ad_player_sg2_act (Ent self)
 {
 	// void() ad_player_sg2 =[$shotatt2, ad_player_sg3] { if (!ad_frame_pause()) self.weaponframe=2; };
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 2.0f);
 	}
@@ -880,9 +788,7 @@ static void ad_player_sg2_act (Ent self)
 static void ad_player_sg3_act (Ent self)
 {
 	// void() ad_player_sg3 =[$shotatt3, ad_player_sg4] { if (!ad_frame_pause()) self.weaponframe=3; };
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 3.0f);
 	}
@@ -892,9 +798,7 @@ static void ad_player_sg3_act (Ent self)
 static void ad_player_sg4_act (Ent self)
 {
 	// void() ad_player_sg4 =[$shotatt4, ad_player_sg5] { if (!ad_frame_pause()) self.weaponframe=4; };
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 4.0f);
 	}
@@ -904,9 +808,7 @@ static void ad_player_sg4_act (Ent self)
 static void ad_player_sg5_act (Ent self)
 {
 	// void() ad_player_sg5 =[$shotatt5, ad_player_sg1] { if (!ad_frame_pause()) self.weaponframe=5; };
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 5.0f);
 	}
@@ -917,10 +819,8 @@ static void ad_player_ssgreset_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_player_ssgreset =[$shotatt1, ad_player_supersg2] {
-	float t0;
 	// if (!ad_frame_pause()) self.weaponframe=ad_FIRE_WEAPON_FRAME;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, qk::ad_FIRE_WEAPON_FRAME);
 	}
@@ -932,10 +832,8 @@ static void ad_player_supersg1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_player_supersg1 =[$shotatt1, ad_player_supersg1] {
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
@@ -956,9 +854,7 @@ static void ad_player_supersg1_act (Ent)
 static void ad_player_supersg2_act (Ent self)
 {
 	// void() ad_player_supersg2 =[$shotatt2, ad_player_supersg3] { if (!ad_frame_pause()) self.weaponframe=2; };
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 2.0f);
 	}
@@ -968,9 +864,7 @@ static void ad_player_supersg2_act (Ent self)
 static void ad_player_supersg3_act (Ent self)
 {
 	// void() ad_player_supersg3 =[$shotatt3, ad_player_supersg4] { if (!ad_frame_pause()) self.weaponframe=3; };
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 3.0f);
 	}
@@ -980,9 +874,7 @@ static void ad_player_supersg3_act (Ent self)
 static void ad_player_supersg4_act (Ent self)
 {
 	// void() ad_player_supersg4 =[$shotatt4, ad_player_supersg5] { if (!ad_frame_pause()) self.weaponframe=4; };
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 4.0f);
 	}
@@ -992,9 +884,7 @@ static void ad_player_supersg4_act (Ent self)
 static void ad_player_supersg5_act (Ent self)
 {
 	// void() ad_player_supersg5 =[$shotatt5, ad_player_supersg6] { if (!ad_frame_pause()) self.weaponframe=5; };
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 5.0f);
 	}
@@ -1004,10 +894,8 @@ static void ad_player_supersg5_act (Ent self)
 static void ad_player_supersg6_act (Ent self)
 {
 	// void() ad_player_supersg6 =[$shotatt6, ad_player_supersg1] {
-	float t0;
 	// if (!ad_frame_pause()) {
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		// self.weaponframe=6;
 		self.set (&qfields::weaponframe, 6.0f);
@@ -1027,10 +915,8 @@ void ad_nail_upd (float ad_oframe, float ad_ox)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nail_upd);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
@@ -1053,10 +939,8 @@ void ad_snail_upd (float ad_oframe, float ad_oz, float ad_ox)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snail_upd);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
@@ -1078,10 +962,8 @@ static void ad_player_plasma1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_player_plasma1 =[$light1, ad_player_plasma2] {
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
@@ -1108,10 +990,8 @@ static void ad_player_plasma2_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_player_plasma2 =[$light2, ad_player_plasma1] {
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
@@ -1138,10 +1018,8 @@ static void ad_player_light1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_player_light1 =[$light1, ad_player_light2] {
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
@@ -1168,10 +1046,8 @@ static void ad_player_light2_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_player_light2 =[$light2, ad_player_light1] {
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
@@ -1198,10 +1074,8 @@ static void ad_player_rockreset_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_player_rockreset =[$rockatt1, ad_player_rocket2] {
-	float t0;
 	// if (!ad_frame_pause()) self.weaponframe=ad_FIRE_WEAPON_FRAME;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, qk::ad_FIRE_WEAPON_FRAME);
 	}
@@ -1213,10 +1087,8 @@ static void ad_player_rocket1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_player_rocket1 =[$rockatt1, ad_player_rocket1] {
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
@@ -1237,9 +1109,7 @@ static void ad_player_rocket1_act (Ent self)
 static void ad_player_rocket2_act (Ent self)
 {
 	// void() ad_player_rocket2 =[$rockatt2, ad_player_rocket3] { if (!ad_frame_pause()) self.weaponframe=2;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 2.0f);
 	}
@@ -1249,9 +1119,7 @@ static void ad_player_rocket2_act (Ent self)
 static void ad_player_rocket3_act (Ent self)
 {
 	// void() ad_player_rocket3 =[$rockatt3, ad_player_rocket4] { if (!ad_frame_pause()) self.weaponframe=3;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 3.0f);
 	}
@@ -1261,9 +1129,7 @@ static void ad_player_rocket3_act (Ent self)
 static void ad_player_rocket4_act (Ent self)
 {
 	// void() ad_player_rocket4 =[$rockatt4, ad_player_rocket5] { if (!ad_frame_pause()) self.weaponframe=4;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 4.0f);
 	}
@@ -1273,9 +1139,7 @@ static void ad_player_rocket4_act (Ent self)
 static void ad_player_rocket5_act (Ent self)
 {
 	// void() ad_player_rocket5 =[$rockatt5, ad_player_rocket6] { if (!ad_frame_pause()) self.weaponframe=5;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 5.0f);
 	}
@@ -1285,9 +1149,7 @@ static void ad_player_rocket5_act (Ent self)
 static void ad_player_rocket6_act (Ent self)
 {
 	// void() ad_player_rocket6 =[$rockatt6, ad_player_rocket1] { if (!ad_frame_pause()) self.weaponframe=6;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 6.0f);
 	}
@@ -1298,10 +1160,8 @@ static void ad_player_grenreset_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_player_grenreset =[$rockatt1, ad_player_grenade2] {
-	float t0;
 	// if (!ad_frame_pause()) self.weaponframe=ad_FIRE_WEAPON_FRAME;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, qk::ad_FIRE_WEAPON_FRAME);
 	}
@@ -1313,10 +1173,8 @@ static void ad_player_grenade1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_player_grenade1 =[$rockatt1, ad_player_grenade1] {
-	float t0;
 	// if (ad_frame_pause()) return;
-	t0 = qc::ad_frame_pause () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_frame_pause () != 0.0f)
 	{
 		return;
 	}
@@ -1337,9 +1195,7 @@ static void ad_player_grenade1_act (Ent self)
 static void ad_player_grenade2_act (Ent self)
 {
 	// void() ad_player_grenade2 =[$rockatt2, ad_player_grenade3] { if (!ad_frame_pause()) self.weaponframe=2;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 2.0f);
 	}
@@ -1349,9 +1205,7 @@ static void ad_player_grenade2_act (Ent self)
 static void ad_player_grenade3_act (Ent self)
 {
 	// void() ad_player_grenade3 =[$rockatt3, ad_player_grenade4] { if (!ad_frame_pause()) self.weaponframe=3;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 3.0f);
 	}
@@ -1361,9 +1215,7 @@ static void ad_player_grenade3_act (Ent self)
 static void ad_player_grenade4_act (Ent self)
 {
 	// void() ad_player_grenade4 =[$rockatt4, ad_player_grenade5] { if (!ad_frame_pause()) self.weaponframe=4;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 4.0f);
 	}
@@ -1373,9 +1225,7 @@ static void ad_player_grenade4_act (Ent self)
 static void ad_player_grenade5_act (Ent self)
 {
 	// void() ad_player_grenade5 =[$rockatt5, ad_player_grenade6] { if (!ad_frame_pause()) self.weaponframe=5;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 5.0f);
 	}
@@ -1385,9 +1235,7 @@ static void ad_player_grenade5_act (Ent self)
 static void ad_player_grenade6_act (Ent self)
 {
 	// void() ad_player_grenade6 =[$rockatt6, ad_player_grenade1] { if (!ad_frame_pause()) self.weaponframe=6;};
-	float t0;
-	t0 = qc::ad_frame_pause ();
-	if (!QI (t0))
+	if (!QI (qc::ad_frame_pause ()))
 	{
 		self.set (&qfields::weaponframe, 6.0f);
 	}
@@ -1469,7 +1317,6 @@ void ad_PainSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_PainSound);
-	float t0;
 	int t1;
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
@@ -1494,18 +1341,12 @@ void ad_PainSound (Ent self)
 		return;
 	}
 	// else if (self.watertype == ad_CONTENT_WATER && self.waterlevel == 3) {
-	t0 = self->watertype == qk::CONTENT_WATER;
-	if (QI (t0))
-	{
-		t1 = QI (self->waterlevel == 3.0f);
-	}
-	if (t0 && QF (t1))
+	if ((self->watertype == qk::CONTENT_WATER) && (self->waterlevel == 3.0f))
 	{
 		// ad_death_bubbles(1);
 		qc::ad_death_bubbles (self, 1.0f);
 		// if (random() > 0.5) sound (self, ad_CHAN_VOICE, "player/drown1.wav", 1, ad_ATTN_NORM);
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, qstr::player_drown1_wav, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, "player/drown2.wav", 1, ad_ATTN_NORM);
@@ -1519,8 +1360,7 @@ void ad_PainSound (Ent self)
 	if (self->watertype == qk::CONTENT_SLIME)
 	{
 		// if (random() > 0.5) sound (self, ad_CHAN_VOICE, "player/lburn1.wav", 1, ad_ATTN_NORM);
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, qstr::player_lburn1_wav, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, "player/lburn2.wav", 1, ad_ATTN_NORM);
@@ -1534,8 +1374,7 @@ void ad_PainSound (Ent self)
 	if (self->watertype == qk::CONTENT_LAVA)
 	{
 		// if (random() > 0.5) sound (self, ad_CHAN_VOICE, "player/lburn1.wav", 1, ad_ATTN_NORM);
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, qstr::player_lburn1_wav, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, "player/lburn2.wav", 1, ad_ATTN_NORM);
@@ -1556,8 +1395,7 @@ void ad_PainSound (Ent self)
 		return;
 	}
 	// self.lip = rint((random() * 5) + 1);
-	t0 = qbi::random () * 5.0f;
-	self.set (&qfields::lip, qbi::rint (t0 + 1.0f));
+	self.set (&qfields::lip, qbi::rint ((qbi::random () * 5.0f) + 1.0f));
 	// if (self.lip == 1) self.noise = "player/pain1.wav";
 	switch (qcpp_case (self->lip))
 	{
@@ -1634,7 +1472,6 @@ void ad_player_death_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_player_death_sound);
-	float t0;
 	// if (self.waterlevel == 3) {
 	if (self->waterlevel == 3.0f)
 	{
@@ -1646,8 +1483,7 @@ void ad_player_death_sound (Ent self)
 		return;
 	}
 	// self.lip = rint ((random() * 4) + 1);
-	t0 = qbi::random () * 4.0f;
-	self.set (&qfields::lip, qbi::rint (t0 + 1.0f));
+	self.set (&qfields::lip, qbi::rint ((qbi::random () * 4.0f) + 1.0f));
 	// if (self.lip == 2) self.noise = "player/death2.wav";
 	switch (qcpp_case (self->lip))
 	{
@@ -1717,13 +1553,11 @@ void ad_player_gib (Ent self)
 	t0 = QI (50.0f * qc::ad_crandom ());
 	QSETF (self, fld::velocity_y, 508567, QF (t0));
 	// self.velocity_z = 200 + 100 * random();
-	t0 = QI (100.0f * qbi::random ());
-	QSETF (self, fld::velocity_z, 508572, 200.0f + QF (t0));
+	QSETF (self, fld::velocity_z, 508572, 200.0f + (100.0f * qbi::random ()));
 	// self.avelocity = '0 0 0';
 	self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.avelocity_y = 200 + random() * 200;
-	t0 = QI (qbi::random () * 200.0f);
-	QSETF (self, fld::avelocity_y, 508579, 200.0f + QF (t0));
+	QSETF (self, fld::avelocity_y, 508579, 200.0f + (qbi::random () * 200.0f));
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.angles_y = self.ideal_yaw = random() * 360;
@@ -1747,8 +1581,7 @@ void ad_player_gib (Ent self)
 		return;
 	}
 	// if (random() < 0.5) sound (self, ad_CHAN_VOICE, "player/gib.wav", 1, ad_ATTN_NONE);
-	t0 = QI (qbi::random () < 0.5f);
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_gib_wav, 1.0f, qk::ATTN_NONE);
 		// };
@@ -1765,7 +1598,6 @@ void ad_player_death ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_player_death);
 	const Ent self = game::self ();
-	float t0, t1;
 	// if (self.health < -99) self.health = -99;
 	if (self->health < -99.0f)
 	{
@@ -1791,8 +1623,7 @@ void ad_player_death ()
 	// self.movetype = ad_MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
-	self.set (&qfields::flags, t0);
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// setorigin(self, self.origin + '0 0 1');
 	bi::setorigin (G->self, self->origin + glm::vec3 (0.0f, 0.0f, 1.0f));
 	// if (self.health < self.ad_gibhealth) ad_player_gib();
@@ -1811,10 +1642,7 @@ void ad_player_death ()
 	if (self->velocity.z < 10.0f)
 	{
 		// self.velocity_z = self.velocity_z + random()*300;
-		t0 = self->velocity.z;
-		t1 = qbi::random () * 300.0f;
-		t0 = t0 + t1;
-		QSETF (G->self, fld::velocity_z, 508680, t0);
+		QSETF (G->self, fld::velocity_z, 508680, self->velocity.z + (qbi::random () * 300.0f));
 	}
 	// if (self.weapon == ad_IT_AXE) ad_player_die_ax1 ();
 	if (self->weapon == qk::IT_AXE)
@@ -1824,8 +1652,7 @@ void ad_player_death ()
 		return;
 	}
 	// self.lip = 1 + floor(random()*6);
-	t0 = 1.0f + qbi::floor (qbi::random () * 6.0f);
-	self.set (&qfields::lip, t0);
+	self.set (&qfields::lip, 1.0f + qbi::floor (qbi::random () * 6.0f));
 	// if (self.lip == 1) ad_player_diea1();
 	if (self->lip == 1.0f)
 	{

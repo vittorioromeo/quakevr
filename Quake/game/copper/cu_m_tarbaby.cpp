@@ -11,16 +11,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -127,10 +121,8 @@ void cu_tbaby_idle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tbaby_idle);
-	bool t0;
 	// if (random() < 0.4)
-	t0 = qbi::random () < 0.400000006f;
-	if (t0)
+	if (qbi::random () < 0.400000006f)
 	{
 		// sound (self, cu_CHAN_BODY, "blob/idle.wav", 1, cu_ATTN_IDLE);
 		qc::sound (self, qk::CHAN_BODY, qstr::blob_idle_wav, 1.0f, qk::ATTN_IDLE);
@@ -144,20 +136,13 @@ float cu_tar_visible (Ent self, Ent cu_e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tar_visible);
 	float t0;
-	bool t1;
 	// return (cu_alive(cu_e) && cu_visible(cu_e) && !cu_has_invis(cu_e));
 	t0 = qc::cu_alive (cu_e);
-	t1 = t0 != 0.0f;
-	if (t1)
+	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::cu_visible (self, cu_e);
 	}
-	t0 = t0 && F (OFS_RETURN);
-	if (QI (t0))
-	{
-		t1 = !qc::cu_has_invis (cu_e);
-	}
-	return t0 && t1;
+	return t0 && F (OFS_RETURN) && !qc::cu_has_invis (cu_e);
 }
 
 // copper/cu_m_tarbaby.qc:108
@@ -184,7 +169,6 @@ void cu_Tar_Forget ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Tar_Forget);
-	float t0;
 	// self.cu_customflags |= cu_CFL_OMNIVISION; // gain 360 vision in case we fall asleep in a corner
 	game::self ().set (&qfields::cu_customflags, (float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_OMNIVISION));
 	// if (!self.cu_rad_time) // time to be RAD
@@ -200,12 +184,10 @@ void cu_Tar_Forget ()
 		return;
 	}
 	// if (!cu_tar_visible(self.enemy))
-	t0 = qc::cu_tar_visible (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
-	if (!QI (t0))
+	if (!QI (qc::cu_tar_visible (game::self (), Ent (QI (E (G->self)->enemy.bits ())))))
 	{
 		// if (cu_tar_visible(self.cu_oldenemy))
-		t0 = qc::cu_tar_visible (game::self (), Ent (QI (E (G->self)->cu_oldenemy.bits ()))) != 0.0f;
-		if (QI (t0))
+		if (qc::cu_tar_visible (game::self (), Ent (QI (E (G->self)->cu_oldenemy.bits ()))) != 0.0f)
 		{
 			// self.enemy = self.cu_oldenemy;
 			game::self ().set (&qfields::enemy, E (G->self)->cu_oldenemy);
@@ -236,10 +218,8 @@ void cu_Tar_JumpTouchGround (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Tar_JumpTouchGround);
 	float t0;
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	// if (!checkbottom(self))
-	t0 = bi::checkbottom (self);
-	if (!QI (t0))
+	if (!QI (bi::checkbottom (self)))
 	{
 		// if (self.flags & cu_FL_ONGROUND)
 		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -256,12 +236,7 @@ void cu_Tar_JumpTouchGround (Ent self)
 	self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// if (self.cu_cnt > cu_Tar_Max() && (!cu_tar_visible(self.enemy)))
 	t0 = self->cu_cnt;
-	t0 = t0 > qc::cu_Tar_Max ();
-	if (QI (t0))
-	{
-		t1 = QI (!qc::cu_tar_visible (self, self->enemy));
-	}
-	if (t0 && QF (t1))
+	if ((t0 > qc::cu_Tar_Max ()) && !qc::cu_tar_visible (self, self->enemy))
 	{
 		// self.think = cu_tbaby_run1;
 		self.set (&qfields::think, game::Fn (fnum::cu_tbaby_run1));
@@ -289,6 +264,7 @@ void cu_Tar_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Tar_JumpTouch);
+	float t90;
 	float cu_ldmg, t0, t1;
 	// if (other.takedamage &&
 	t0 = E (G->other)->takedamage;
@@ -301,16 +277,10 @@ void cu_Tar_JumpTouch ()
 	if (t0 && t1)
 	{
 		// if ( vlen(self.velocity) > 400 )
-		t0 = qbi::vlen (E (G->self)->velocity) > 400.0f;
-		if (QI (t0))
+		if (qbi::vlen (E (G->self)->velocity) > 400.0f)
 		{
 			// if (other.classname != "player" || time > self.cu_touch_time) // fix for landing on the player's head
-			t0 = QCPP_SNE (E (G->other)->classname, qstr::player);
-			if (!QI (t0))
-			{
-				t1 = G->time > E (G->self)->cu_touch_time;
-			}
-			if (t0 || t1)
+			if (QCPP_SNE (E (G->other)->classname, qstr::player) || (G->time > E (G->self)->cu_touch_time))
 			{
 				// if (other.classname == "player")
 				if (QCPP_SEQ (E (G->other)->classname, qstr::player))
@@ -318,14 +288,13 @@ void cu_Tar_JumpTouch ()
 					// self.cu_touch_time = time + 0.2;
 					game::self ().set (&qfields::cu_touch_time, G->time + 0.200000003f);
 					// self.cu_cnt = cu_max(0, self.cu_cnt - 1);
-					F (OFS_RETURN) = qc::cu_max (0.0f, E (G->self)->cu_cnt - 1.0f);
-					game::self ().set (&qfields::cu_cnt, F (OFS_RETURN));
+					t90 = qc::cu_max (0.0f, E (G->self)->cu_cnt - 1.0f);
+					game::self ().set (&qfields::cu_cnt, t90);
 				}
 				// self.cu_rad_time = time + 60;
 				game::self ().set (&qfields::cu_rad_time, G->time + 60.0f);
 				// cu_ldmg = 10 + 10*random();
-				t0 = 10.0f * qbi::random ();
-				cu_ldmg = 10.0f + t0;
+				cu_ldmg = 10.0f + (10.0f * qbi::random ());
 				// cu_T_Damage (other, self, self, cu_ldmg);
 				qc::cu_T_Damage (G->other, G->self, G->self, cu_ldmg, 0.0f);
 				// sound (self, cu_CHAN_WEAPON, "blob/hit1.wav", 1, cu_ATTN_NORM);
@@ -365,8 +334,6 @@ static void cu_tbaby_jump5_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_tbaby_jump5  =[ $jump5, cu_tbaby_jump6  ]
-	float t1;
-	int t0;
 	// self.movetype = cu_MOVETYPE_BOUNCE;
 	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// self.touch = cu_Tar_JumpTouch;
@@ -376,10 +343,7 @@ static void cu_tbaby_jump5_act (Ent self)
 	// self.velocity = v_forward * 600 + '0 0 200';
 	self.set (&qfields::velocity, (G->v_forward * 600.0f) + glm::vec3 (0.0f, 0.0f, 200.0f));
 	// self.velocity_z = self.velocity_z + random()*150;
-	t0 = QI (self->velocity.z);
-	t1 = qbi::random () * 150.0f;
-	t0 = QI (QF (t0) + t1);
-	QSETF (self, fld::velocity_z, 823200, QF (t0));
+	QSETF (self, fld::velocity_z, 823200, self->velocity.z + (qbi::random () * 150.0f));
 	// if (self.flags & cu_FL_ONGROUND)
 	if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
@@ -387,8 +351,7 @@ static void cu_tbaby_jump5_act (Ent self)
 		self.set (&qfields::flags, self->flags - qk::FL_ONGROUND);
 	}
 	// if (!cu_tar_visible(self.enemy))
-	t0 = QI (qc::cu_tar_visible (self, self->enemy));
-	if (!t0)
+	if (!QI (qc::cu_tar_visible (self, self->enemy)))
 	{
 		// self.cu_cnt = self.cu_cnt + 1;
 		self.set (&qfields::cu_cnt, self->cu_cnt + 1.0f);
@@ -405,18 +368,10 @@ void cu_tbaby_pain (Ent self, Ent cu_attacker, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tbaby_pain);
-	float t0;
-	int t1;
 	// self.cu_rad_time = time + 60;
 	self.set (&qfields::cu_rad_time, G->time + 60.0f);
 	// if (cu_has_invis(cu_attacker) && self.cu_pain_finished < time)
-	t0 = qc::cu_has_invis (cu_attacker);
-	t1 = QI (t0 != 0.0f);
-	if (t1)
-	{
-		t1 = QI (self->cu_pain_finished < G->time);
-	}
-	if (t0 && QF (t1))
+	if (qc::cu_has_invis (cu_attacker) && (self->cu_pain_finished < G->time))
 	{
 		// self.cu_pain_finished = time + 1;
 		self.set (&qfields::cu_pain_finished, G->time + 1.0f);
@@ -451,10 +406,9 @@ float cu_tbaby_check_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tbaby_check_attack);
-	float cu_chance, t0;
+	float cu_chance;
 	// if (cu_has_invis(self.enemy)) return cu_FALSE;
-	t0 = qc::cu_has_invis (self->enemy) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_has_invis (self->enemy) != 0.0f)
 	{
 		return 0.0f;
 	}
@@ -469,8 +423,7 @@ float cu_tbaby_check_attack (Ent self)
 		return 0.0f;
 	}
 	// if (!cu_CheckClearAttack()) return cu_FALSE;
-	t0 = qc::cu_CheckClearAttack (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckClearAttack (self)))
 	{
 		return 0.0f;
 	}
@@ -501,8 +454,7 @@ float cu_tbaby_check_attack (Ent self)
 		cu_chance = 0.0f;
 		// if (random() < cu_chance)
 	}
-	t0 = qbi::random () < cu_chance;
-	if (QI (t0))
+	if (qbi::random () < cu_chance)
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
 		self.set (&qfields::cu_attack_state, qk::AS_MISSILE);
@@ -591,16 +543,13 @@ void cu_monster_tarbaby ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_tarbaby);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (game::self ());
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_nomonster (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -629,8 +578,7 @@ void cu_monster_tarbaby ()
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// if ( cu_monster_spawnsetup( cu_monster_tarbaby_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_tarbaby_spawner)) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_tarbaby_spawner)) != 0.0f)
 	{
 		return;
 	}

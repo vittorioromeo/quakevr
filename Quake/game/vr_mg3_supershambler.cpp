@@ -18,9 +18,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
@@ -30,9 +27,6 @@ constexpr int avelocity_z = 24;
 constexpr int velocity_z = 18;
 constexpr int nextthink = 46;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -206,15 +200,8 @@ float VR_IsShambler (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_IsShambler);
-	int t1 = I (86383); // (read before written on a path: the VM's slot)
-	int t0;
 	// return e.classname == "monster_shambler" || e.classname == "monster_super_shambler";
-	t0 = QI (QCPP_SEQ (E (e)->classname, qstr::monster_shambler));
-	if (!t0)
-	{
-		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::monster_super_shambler));
-	}
-	return QF (t0) || QF (t1);
+	return QCPP_SEQ (E (e)->classname, qstr::monster_shambler) || QCPP_SEQ (E (e)->classname, qstr::monster_super_shambler);
 }
 
 // vr_mg3_supershambler.qc:57
@@ -245,12 +232,7 @@ void supsham_setchildframe (Ent self, float f)
 	{
 		t1 = QI (E (self->supsham_child)->owner == self);
 	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (QCPP_SEQ (E (self->supsham_child)->classname, qstr::lightning_child));
-	}
-	if (QF (t0) && QF (t1))
+	if (QF (t0) && QF (t1) && QCPP_SEQ (E (self->supsham_child)->classname, qstr::lightning_child))
 	{
 		// self.supsham_child.frame = f;
 		self->supsham_child.set (&qfields::frame, f);
@@ -271,12 +253,7 @@ void supsham_removechild (Ent self)
 	{
 		t1 = QI (E (self->supsham_child)->owner == self);
 	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (QCPP_SEQ (E (self->supsham_child)->classname, qstr::lightning_child));
-	}
-	if (QF (t0) && QF (t1))
+	if (QF (t0) && QF (t1) && QCPP_SEQ (E (self->supsham_child)->classname, qstr::lightning_child))
 	{
 		// remove(self.supsham_child);
 		bi::remove (self->supsham_child);
@@ -291,7 +268,7 @@ float supsham_z_offset (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::supsham_z_offset);
-	float z, t1;
+	float z;
 	glm::vec3 at;
 	// vector at = VR_AI_Origin(self.enemy);
 	at = qc::VR_AI_Origin (self, self->enemy);
@@ -301,15 +278,13 @@ float supsham_z_offset (Ent self)
 	if (z > 30.0f)
 	{
 		// return 100 + crandom() * 50;
-		t1 = qc::crandom () * 50.0f;
-		return 100.0f + t1;
+		return 100.0f + (qc::crandom () * 50.0f);
 	}
 	// if(z < -30)
 	if (z < -30.0f)
 	{
 		// return -100 + crandom() * 50;
-		t1 = qc::crandom () * 50.0f;
-		return -100.0f + t1;
+		return -100.0f + (qc::crandom () * 50.0f);
 	}
 	// z = vlen(at - self.origin);
 	z = qbi::vlen (at - self->origin);
@@ -317,15 +292,13 @@ float supsham_z_offset (Ent self)
 	if (z > 300.0f)
 	{
 		// return 50 + crandom() * 25;
-		t1 = qc::crandom () * 25.0f;
-		return 50.0f + t1;
+		return 50.0f + (qc::crandom () * 25.0f);
 	}
 	// if(z < 150)
 	if (z < 150.0f)
 	{
 		// return -50 + crandom() * 25;
-		t1 = qc::crandom () * 25.0f;
-		return -50.0f + t1;
+		return -50.0f + (qc::crandom () * 25.0f);
 	}
 	// return 0;
 	return 0.0f;
@@ -346,17 +319,11 @@ void supsham_plasma (glm::vec3 org, glm::vec3 vec, float speed, float up)
 	// m.avelocity = '300 300 300';
 	Ent (m).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));
 	// m.avelocity_x = m.avelocity_x * crandom();
-	t0 = QI (E (m)->avelocity.x);
-	t0 = QI (QF (t0) * qc::crandom ());
-	QSETF (m, fld::avelocity, 405751, QF (t0));
+	QSETF (m, fld::avelocity, 405751, E (m)->avelocity.x * qc::crandom ());
 	// m.avelocity_y = m.avelocity_y * crandom();
-	t0 = QI (E (m)->avelocity.y);
-	t0 = QI (QF (t0) * qc::crandom ());
-	QSETF (m, fld::avelocity_y, 405756, QF (t0));
+	QSETF (m, fld::avelocity_y, 405756, E (m)->avelocity.y * qc::crandom ());
 	// m.avelocity_z = m.avelocity_z * crandom();
-	t0 = QI (E (m)->avelocity.z);
-	t0 = QI (QF (t0) * qc::crandom ());
-	QSETF (m, fld::avelocity_z, 405761, QF (t0));
+	QSETF (m, fld::avelocity_z, 405761, E (m)->avelocity.z * qc::crandom ());
 	// m.movetype = MOVETYPE_TOSS;
 	Ent (m).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// setsize(m, VEC_ORIGIN, VEC_ORIGIN);
@@ -377,17 +344,11 @@ void supsham_blast1 (glm::vec3 posOffset)
 	QCPP_VM ();
 	const FnFrame frame (fnum::supsham_blast1);
 	const Ent self = game::self ();
-	float t3 = F (86383); // (read before written on a path: the VM's slot)
 	float a;
 	int t0;
-	glm::vec3 offang, org, vec, v0;
+	glm::vec3 offang, org, vec;
 	// if(!self.enemy || !VR_AI_ShotReady(self.origin)) return;
-	t0 = QI (QCPP_ENOT (self->enemy));
-	if (!t0)
-	{
-		t3 = !qc::VR_AI_ShotReady (self, self->origin);
-	}
-	if (QF (t0) || t3)
+	if (QCPP_ENOT (self->enemy) || !qc::VR_AI_ShotReady (self, self->origin))
 	{
 		return;
 	}
@@ -407,20 +368,14 @@ void supsham_blast1 (glm::vec3 posOffset)
 		// makevectors(offang);
 		bi::makevectors (offang);
 		// vector org = self.origin + self.mins + self.size * 0.5 + v_forward * 20 + posOffset;
-		v0 = self->origin + self->mins;
-		v0 = v0 + (self->size * 0.5f);
-		org = (v0 + (G->v_forward * 20.0f)) + posOffset;
+		org = (((self->origin + self->mins) + (self->size * 0.5f)) + (G->v_forward * 20.0f)) + posOffset;
 		// vector vec = normalize(v_forward);
 		vec = qbi::normalize (G->v_forward);
 		// vec_z = 0 - vec_z + (random() - 0.5) * 0.1;
-		t0 = QI (0.0f - vec.z);
-		t3 = qbi::random () - 0.5f;
-		vec.z = QF (t0) + (t3 * 0.100000001f);
+		vec.z = (0.0f - vec.z) + ((qbi::random () - 0.5f) * 0.100000001f);
 		// supsham_plasma(org, vec, crandom() * 100 + 400, 125 + crandom() * 50);
 		t0 = QI (qc::crandom () * 100.0f);
-		t0 = QI (QF (t0) + 400.0f);
-		t3 = qc::crandom () * 50.0f;
-		qc::supsham_plasma (org, vec, QF (t0), 125.0f + t3);
+		qc::supsham_plasma (org, vec, QF (t0) + 400.0f, 125.0f + (qc::crandom () * 50.0f));
 		// a++;
 		a = a + 1.0f;
 	}
@@ -436,17 +391,11 @@ void supsham_blast2 (glm::vec3 posOffset)
 	QCPP_VM ();
 	const FnFrame frame (fnum::supsham_blast2);
 	const Ent self = game::self ();
-	float t3 = F (86383); // (read before written on a path: the VM's slot)
 	float x, y;
 	int t0;
 	glm::vec3 offang, org, v0;
 	// if(!self.enemy || !VR_AI_ShotReady(self.origin)) return;
-	t0 = QI (QCPP_ENOT (self->enemy));
-	if (!t0)
-	{
-		t3 = !qc::VR_AI_ShotReady (self, self->origin);
-	}
-	if (QF (t0) || t3)
+	if (QCPP_ENOT (self->enemy) || !qc::VR_AI_ShotReady (self, self->origin))
 	{
 		return;
 	}
@@ -470,23 +419,17 @@ void supsham_blast2 (glm::vec3 posOffset)
 			QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 			offang = bi::vectoangles (QV (OFS_RETURN) - self->origin);
 			// offang_y = offang_y + x * (12 + crandom() * 4);
-			t0 = QI (qc::crandom () * 4.0f);
-			offang.y = offang.y + (x * (12.0f + QF (t0)));
+			offang.y = offang.y + (x * (12.0f + (qc::crandom () * 4.0f)));
 			// offang_x = offang_x + y * (12 + crandom() * 4);
-			t0 = QI (qc::crandom () * 4.0f);
-			offang.x = offang.x + (y * (12.0f + QF (t0)));
+			offang.x = offang.x + (y * (12.0f + (qc::crandom () * 4.0f)));
 			// makevectors(offang);
 			bi::makevectors (offang);
 			// vector org = self.origin + self.mins + self.size * 0.5 + v_forward * 20 + posOffset;
-			v0 = self->origin + self->mins;
-			v0 = v0 + (self->size * 0.5f);
-			org = (v0 + (G->v_forward * 20.0f)) + posOffset;
+			org = (((self->origin + self->mins) + (self->size * 0.5f)) + (G->v_forward * 20.0f)) + posOffset;
 			// supsham_plasma(org, normalize(v_forward), crandom() * 100 + 500, 100 + crandom() * 50);
 			v0 = qbi::normalize (G->v_forward);
 			t0 = QI (qc::crandom () * 100.0f);
-			t0 = QI (QF (t0) + 500.0f);
-			t3 = qc::crandom () * 50.0f;
-			qc::supsham_plasma (org, v0, QF (t0), 100.0f + t3);
+			qc::supsham_plasma (org, v0, QF (t0) + 500.0f, 100.0f + (qc::crandom () * 50.0f));
 			// y++;
 			y = y + 1.0f;
 		}
@@ -503,13 +446,11 @@ float supsham_attack_check (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::supsham_attack_check);
-	float cap, t0;
+	float cap;
 	// float cap = 3 + floor(random() * 2 + 0.5);
-	t0 = qbi::random () * 2.0f;
-	cap = 3.0f + qbi::floor (t0 + 0.5f);
+	cap = 3.0f + qbi::floor ((qbi::random () * 2.0f) + 0.5f);
 	// if(MG3_BloodyNightmare())
-	t0 = qc::MG3_BloodyNightmare () != 0.0f;
-	if (QI (t0))
+	if (qc::MG3_BloodyNightmare () != 0.0f)
 	{
 		// cap = cap - 1;
 		cap = cap - 1.0f;
@@ -525,12 +466,10 @@ static void supsham_walk12_act (Ent)
 {
 	QCPP_VM ();
 	// void() supsham_walk12 = [$walk12, supsham_walk1]
-	bool t0;
 	// ai_walk(7);
 	qc::ai_walk (7.0f);
 	// if(random() > 0.8)
-	t0 = qbi::random () > 0.800000012f;
-	if (t0)
+	if (qbi::random () > 0.800000012f)
 	{
 		// sound(self, CHAN_VOICE, "shambler/sidle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_sidle_wav, 1.0f, qk::ATTN_IDLE);
@@ -543,12 +482,10 @@ static void supsham_run6_act (Ent)
 {
 	QCPP_VM ();
 	// void() supsham_run6 = [$run6, supsham_run1]
-	bool t0;
 	// ai_run(20);
 	qc::ai_run (20.0f);
 	// if(random() > 0.8)
-	t0 = qbi::random () > 0.800000012f;
-	if (t0)
+	if (qbi::random () > 0.800000012f)
 	{
 		// sound(self, CHAN_VOICE, "shambler/sidle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_sidle_wav, 1.0f, qk::ATTN_IDLE);
@@ -576,7 +513,6 @@ static void supsham_smash10_act (Ent)
 	float ldmg;
 	int t0;
 	[[maybe_unused]] glm::vec3 delta;
-	glm::vec3 v0;
 	// supsham_blast1('0 0 0');
 	qc::supsham_blast1 (glm::vec3 (0.0f, 0.0f, 0.0f));
 	// if(!self.enemy)
@@ -590,8 +526,7 @@ static void supsham_smash10_act (Ent)
 	// vector delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, TRUE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 1.0f));
-	if (!t0)
+	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 1.0f)))
 	{
 		// return; // QVR: (reach, melee arc, CanDamage: fight.qc VR_MeleeBlow)
 		return;
@@ -599,20 +534,15 @@ static void supsham_smash10_act (Ent)
 	// float ldmg = (random() + random() + random()) * 40;
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	ldmg = QF (t0) * 40.0f;
+	ldmg = (QF (t0) + qbi::random ()) * 40.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// sound(self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_smack_wav, 1.0f, qk::ATTN_NORM);
 	// SpawnMeatSpray(self.origin + v_forward * 16, crandom() * 100 * v_right);
-	v0 = E (G->self)->origin + (G->v_forward * 16.0f);
-	t0 = QI (qc::crandom () * 100.0f);
-	qc::SpawnMeatSpray (game::self (), v0, QF (t0) * G->v_right);
+	qc::SpawnMeatSpray (game::self (), E (G->self)->origin + (G->v_forward * 16.0f), (qc::crandom () * 100.0f) * G->v_right);
 	// SpawnMeatSpray(self.origin + v_forward * 16, crandom() * 100 * v_right);
-	v0 = E (G->self)->origin + (G->v_forward * 16.0f);
-	t0 = QI (qc::crandom () * 100.0f);
-	qc::SpawnMeatSpray (game::self (), v0, QF (t0) * G->v_right);
+	qc::SpawnMeatSpray (game::self (), E (G->self)->origin + (G->v_forward * 16.0f), (qc::crandom () * 100.0f) * G->v_right);
 	// };
 }
 
@@ -621,12 +551,10 @@ static void supsham_smash12_act (Ent self)
 {
 	QCPP_VM ();
 	// void() supsham_smash12 = [$smash12, supsham_run1]
-	float t0;
 	// ai_charge(4);
 	qc::ai_charge (self, 4.0f);
 	// if(supsham_attack_check())
-	t0 = qc::supsham_attack_check (self) != 0.0f;
-	if (QI (t0))
+	if (qc::supsham_attack_check (self) != 0.0f)
 	{
 		// self.think = supsham_magic1;
 		self.set (&qfields::think, game::Fn (fnum::supsham_magic1));
@@ -642,7 +570,6 @@ void SupShamClaw (float side)
 	float ldmg;
 	int t0;
 	[[maybe_unused]] glm::vec3 delta;
-	glm::vec3 v0;
 	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{
@@ -654,8 +581,7 @@ void SupShamClaw (float side)
 	// vector delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, TRUE, FALSE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 1.0f, 0.0f));
-	if (!t0)
+	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 1.0f, 0.0f)))
 	{
 		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
 		return;
@@ -663,8 +589,7 @@ void SupShamClaw (float side)
 	// float ldmg = (random() + random() + random()) * 20;
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	ldmg = QF (t0) * 20.0f;
+	ldmg = (QF (t0) + qbi::random ()) * 20.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// sound(self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
@@ -675,8 +600,7 @@ void SupShamClaw (float side)
 		// makevectors(self.angles);
 		bi::makevectors (E (G->self)->angles);
 		// SpawnMeatSpray(self.origin + v_forward * 16, side * v_right);
-		v0 = E (G->self)->origin + (G->v_forward * 16.0f);
-		qc::SpawnMeatSpray (game::self (), v0, side * G->v_right);
+		qc::SpawnMeatSpray (game::self (), E (G->self)->origin + (G->v_forward * 16.0f), side * G->v_right);
 	}
 	// };
 }
@@ -714,14 +638,12 @@ static void supsham_swingl9_act (Ent self)
 {
 	QCPP_VM ();
 	// void() supsham_swingl9 = [$swingl9, supsham_run1]
-	float t0;
 	// ai_charge(8);
 	qc::ai_charge (self, 8.0f);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// if(supsham_attack_check())
-	t0 = qc::supsham_attack_check (self) != 0.0f;
-	if (QI (t0))
+	if (qc::supsham_attack_check (self) != 0.0f)
 	{
 		// self.think = supsham_magic1;
 		self.set (&qfields::think, game::Fn (fnum::supsham_magic1));
@@ -729,8 +651,7 @@ static void supsham_swingl9_act (Ent self)
 		return;
 	}
 	// else if(random() < 0.5)
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		// self.think = supsham_swingr1;
 		self.set (&qfields::think, game::Fn (fnum::supsham_swingr1));
@@ -771,7 +692,6 @@ static void supsham_swingr9_act (Ent self)
 {
 	QCPP_VM ();
 	// void() supsham_swingr9 = [$swingr9, supsham_run1]
-	float t0;
 	// ai_charge(1);
 	qc::ai_charge (self, 1.0f);
 	// ai_charge(10);
@@ -779,8 +699,7 @@ static void supsham_swingr9_act (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// if(supsham_attack_check())
-	t0 = qc::supsham_attack_check (self) != 0.0f;
-	if (QI (t0))
+	if (qc::supsham_attack_check (self) != 0.0f)
 	{
 		// self.think = supsham_magic1;
 		self.set (&qfields::think, game::Fn (fnum::supsham_magic1));
@@ -788,8 +707,7 @@ static void supsham_swingr9_act (Ent self)
 		return;
 	}
 	// else if(random() < 0.5)
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		// self.think = supsham_swingl1;
 		self.set (&qfields::think, game::Fn (fnum::supsham_swingl1));
@@ -802,8 +720,7 @@ void supsham_melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::supsham_melee);
-	float t1 = F (86383); // (read before written on a path: the VM's slot)
-	float dist, chance, t0;
+	float dist, chance;
 	glm::vec3 vec, v0;
 	// vector vec = self.origin - VR_AI_Origin(self.enemy);
 	v0 = self->origin;
@@ -814,16 +731,14 @@ void supsham_melee (Ent self)
 	if (dist < 110.0f)
 	{
 		// if(random() < 0.8)
-		t0 = qbi::random () < 0.800000012f;
-		if (QI (t0))
+		if (qbi::random () < 0.800000012f)
 		{
 			// supsham_smash1();
 			game::playFrame (game::Fn (fnum::supsham_smash1), self);
 			// else if(random() < 0.5)
 			return;
 		}
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			// supsham_swingl1();
 			game::playFrame (game::Fn (fnum::supsham_swingl1), self);
@@ -836,12 +751,7 @@ void supsham_melee (Ent self)
 		return;
 	}
 	// else if(dist < 200 || self.wait > time)
-	t0 = dist < 200.0f;
-	if (!QI (t0))
-	{
-		t1 = self->wait > G->time;
-	}
-	if (t0 || t1)
+	if ((dist < 200.0f) || (self->wait > G->time))
 	{
 		// makevectors(self.angles);
 		bi::makevectors (self->angles);
@@ -870,8 +780,7 @@ void supsham_melee (Ent self)
 	// self.count = 0;
 	self.set (&qfields::count, 0.0f);
 	// if(random() > 0.4)
-	t0 = qbi::random () > 0.400000006f;
-	if (QI (t0))
+	if (qbi::random () > 0.400000006f)
 	{
 		// supsham_magic1();
 		game::playFrame (game::Fn (fnum::supsham_magic1), self);
@@ -1099,7 +1008,6 @@ void supsham_pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::supsham_pain);
-	float t0;
 	// sound(self, CHAN_VOICE, "shambler/shurt2.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_shurt2_wav, 1.0f, qk::ATTN_NORM);
 	// if(self.health <= 0)
@@ -1109,8 +1017,7 @@ void supsham_pain (Ent self, Ent, float damage)
 		return;
 	}
 	// if(25 + random() * 400 > damage)
-	t0 = qbi::random () * 400.0f;
-	if ((25.0f + t0) > damage)
+	if ((25.0f + (qbi::random () * 400.0f)) > damage)
 	{
 		// return; // didn't flinch
 		return;
@@ -1253,10 +1160,8 @@ void monster_super_shambler (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_super_shambler);
-	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
@@ -1271,8 +1176,7 @@ void monster_super_shambler (Ent self)
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_SuperShambler_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn (self, qc::MG3_SuperShambler_Available (), qstr::dawn_of_the_machine);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_SuperShambler_Available (), qstr::dawn_of_the_machine)))
 	{
 		return;
 	}

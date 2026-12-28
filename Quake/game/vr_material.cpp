@@ -7,15 +7,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -81,10 +72,8 @@ float VR_Mat_Row (float m)
 float VR_Mat_Is (float m, float xBit)
 {
 	const FnFrame frame (fnum::VR_Mat_Is);
-	float t0;
 	// float(float m, float xBit) VR_Mat_Is = { return (VR_Mat_Row(m) & xBit) != 0; };
-	t0 = (float)((int)qc::VR_Mat_Row (m) & (int)xBit);
-	return t0 != 0.0f;
+	return ((float)((int)qc::VR_Mat_Row (m) & (int)xBit)) != 0.0f;
 }
 
 // vr_material.qc:29

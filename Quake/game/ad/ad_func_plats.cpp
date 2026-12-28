@@ -14,9 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int mdl = 496;
@@ -26,9 +23,6 @@ constexpr int mins_z = 35;
 constexpr int maxs_z = 38;
 constexpr int pos2_z = 535;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -273,15 +267,13 @@ void ad_func_plat_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_plat_on);
-	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
-	self.set (&qfields::spawnflags, t0);
+	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_PUSH;
@@ -304,8 +296,7 @@ void ad_func_plat_on (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::ad_PLAT_STARTDIS) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_PLAT_STARTDIS);
-		t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_PLAT_STARTDIS);
-		self.set (&qfields::spawnflags, t0);
+		self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_PLAT_STARTDIS));
 		// if (self.state == ad_STATE_DISABLED) ad_func_plat_go_down();
 		if (self->state == qk::ad_STATE_DISABLED)
 		{
@@ -387,12 +378,11 @@ void ad_func_plat ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_plat);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
+	float t1;
 	float t0;
 	glm::vec3 v0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -478,12 +468,7 @@ void ad_func_plat ()
 	// setsize (self, self.mins , self.maxs);
 	bi::setsize (G->self, E (G->self)->mins, E (G->self)->maxs);
 	// if (self.targetname != "" && self.ad_estate > 0) {
-	t0 = QCPP_SNE (E (G->self)->targetname, qstr::empty);
-	if (QI (t0))
-	{
-		t1 = E (G->self)->ad_estate > 0.0f;
-	}
-	if (t0 && t1)
+	if (QCPP_SNE (E (G->self)->targetname, qstr::empty) && (E (G->self)->ad_estate > 0.0f))
 	{
 		// if (self.ad_estate == ad_ESTATE_OFF)
 		if (E (G->self)->ad_estate == qk::ad_ESTATE_OFF)
@@ -504,13 +489,7 @@ void ad_func_plat ()
 		game::self ().set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 		// if (self.spawnflags & ad_PLAT_STARTDIS && self.targetname == "") {
 	}
-	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_PLAT_STARTDIS);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = QCPP_SEQ (E (G->self)->targetname, qstr::empty);
-	}
-	if (t0 && t1)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PLAT_STARTDIS) && QCPP_SEQ (E (G->self)->targetname, qstr::empty))
 	{
 		// dprint("\b[PLAT]\b Starting DISABLED with no targetname!\n");
 		bi::dprint (qstr::starting_disabled_with_no_targetname_nl);
@@ -525,13 +504,7 @@ void ad_func_plat ()
 		return;
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF && self.targetname == "") {
-	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = QCPP_SEQ (E (G->self)->targetname, qstr::empty);
-	}
-	if (t0 && t1)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) && QCPP_SEQ (E (G->self)->targetname, qstr::empty))
 	{
 		// dprint("\b[PLAT]\b Starting OFF with no targetname!\n");
 		bi::dprint (qstr::starting_off_with_no_targetname_nl);
@@ -546,14 +519,12 @@ void ad_func_plat ()
 		return;
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_check_nightmare (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_nightmare (game::self ()) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_check_coop (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_coop (game::self ()) == 1.0f)
 	{
 		return;
 	}
@@ -561,14 +532,11 @@ void ad_func_plat ()
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PLAT_START_OPEN) != 0.0f)
 	{
 		// self.origin_z = self.origin_z + self.height;
-		t0 = E (G->self)->origin.z + E (G->self)->height;
-		QSETF (G->self, fld::origin_z, 524375, t0);
+		QSETF (G->self, fld::origin_z, 524375, E (G->self)->origin.z + E (G->self)->height);
 		// self.mins_z = self.mins_z + self.height;
-		t0 = E (G->self)->mins.z + E (G->self)->height;
-		QSETF (G->self, fld::mins_z, 524380, t0);
+		QSETF (G->self, fld::mins_z, 524380, E (G->self)->mins.z + E (G->self)->height);
 		// self.maxs_z = self.maxs_z + self.height;
-		t0 = E (G->self)->maxs.z + E (G->self)->height;
-		QSETF (G->self, fld::maxs_z, 524385, t0);
+		QSETF (G->self, fld::maxs_z, 524385, E (G->self)->maxs.z + E (G->self)->height);
 	}
 	// self.pos1 = self.pos2 = self.origin;
 	v0 = E (G->self)->origin;
@@ -594,12 +562,8 @@ void ad_func_plat ()
 	// self.blocked = ad_func_plat_blocked;
 	game::self ().set (&qfields::blocked, game::Fn (fnum::ad_func_plat_blocked));
 	// if (self.targetname != "" && !(self.spawnflags & ad_PLAT_START_LOWER) )
-	t0 = QCPP_SNE (E (G->self)->targetname, qstr::empty);
-	if (QI (t0))
-	{
-		t1 = !(float)((int)E (G->self)->spawnflags & (int)qk::ad_PLAT_START_LOWER);
-	}
-	if (t0 && t1)
+	if (QCPP_SNE (E (G->self)->targetname, qstr::empty) &&
+	    !(float)((int)E (G->self)->spawnflags & (int)qk::ad_PLAT_START_LOWER))
 	{
 		// self.state = ad_STATE_DISABLED;
 		game::self ().set (&qfields::state, qk::ad_STATE_DISABLED);

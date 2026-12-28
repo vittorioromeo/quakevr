@@ -15,17 +15,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int nextthink = 46;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -160,7 +154,7 @@ float VR_STT7_InLiveBy (Ent m, float xExtra)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_InLiveBy);
-	float g_, zlo, t4, t5;
+	float g_, zlo;
 	glm::vec3 lo, hi;
 	// float g = cvar_hget(cvarh_vr_shaft_margin) + xExtra;
 	g_ = qbi::cvar_hget (G->cvarh_vr_shaft_margin) + xExtra;
@@ -171,39 +165,10 @@ float VR_STT7_InLiveBy (Ent m, float xExtra)
 	// float zlo = stt7_plat.pos2_z + stt7_plat.mins_z;
 	zlo = E (G->stt7_plat)->pos2.z + E (G->stt7_plat)->mins.z;
 	// return stt7_plat.absmin_z > zlo + 2 && m.absmin_x < hi_x + g && m.absmax_x > lo_x - g && m.absmin_y < hi_y + g &&
-	t5 = zlo + 2.0f;
-	t4 = E (G->stt7_plat)->absmin.z > t5;
-	if (QI (t4))
-	{
-		t5 = E (m)->absmin.x < (hi.x + g_);
-	}
-	t4 = t4 && t5;
-	if (QI (t4))
-	{
-		t5 = E (m)->absmax.x > (lo.x - g_);
-	}
-	t4 = t4 && t5;
-	if (QI (t4))
-	{
-		t5 = E (m)->absmin.y < (hi.y + g_);
-	}
-	t4 = t4 && t5;
-	if (QI (t4))
-	{
-		// m.absmax_y > lo_y - g && m.absmin_z < stt7_plat.absmin_z - 2 && m.absmax_z > zlo;
-		t5 = E (m)->absmax.y > (lo.y - g_);
-	}
-	t4 = t4 && t5;
-	if (QI (t4))
-	{
-		t5 = E (m)->absmin.z < (E (G->stt7_plat)->absmin.z - 2.0f);
-	}
-	t4 = t4 && t5;
-	if (QI (t4))
-	{
-		t5 = E (m)->absmax.z > zlo;
-	}
-	return t4 && t5;
+	// m.absmax_y > lo_y - g && m.absmin_z < stt7_plat.absmin_z - 2 && m.absmax_z > zlo;
+	return (E (G->stt7_plat)->absmin.z > (zlo + 2.0f)) && (E (m)->absmin.x < (hi.x + g_)) &&
+	       (E (m)->absmax.x > (lo.x - g_)) && (E (m)->absmin.y < (hi.y + g_)) && (E (m)->absmax.y > (lo.y - g_)) &&
+	       (E (m)->absmin.z < (E (G->stt7_plat)->absmin.z - 2.0f)) && (E (m)->absmax.z > zlo);
 }
 
 // vr_stealth_test7.qc:68
@@ -231,6 +196,7 @@ glm::vec3 VR_STT7_TopSpot ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_TopSpot);
+	float t90;
 	float d, a, t0;
 	glm::vec3 c, at;
 	// vector c = (stt7_plat.absmin + stt7_plat.absmax) * 0.5;
@@ -264,9 +230,9 @@ glm::vec3 VR_STT7_TopSpot ()
 			t0 = (G->trace_fraction < 1.0f) && (!G->trace_startsolid);
 			if (QI (t0))
 			{
-				F (OFS_RETURN) = qc::VR_STT2_Room (at);
+				t90 = qc::VR_STT2_Room (at);
 			}
-			if (t0 && F (OFS_RETURN))
+			if (t0 && t90)
 			{
 				// return at;
 				return at;
@@ -372,6 +338,7 @@ void VR_STT7_Next ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_Next);
+	int t90;
 	float t0;
 	int t1;
 	// if(stt7_case != 3)
@@ -397,8 +364,8 @@ void VR_STT7_Next ()
 	t0 = (G->stt7_case > G->stt7_last) && QF (t1);
 	if (QI (t0))
 	{
-		I (OFS_RETURN) = qc::VR_STT7_Shaft (G->stt7_lift + 1.0f).ofs ();
-		t1 = QI (I (OFS_RETURN) != G->world.ofs ());
+		t90 = qc::VR_STT7_Shaft (G->stt7_lift + 1.0f).ofs ();
+		t1 = QI (t90 != G->world.ofs ());
 	}
 	if (t0 && QF (t1))
 	{
@@ -441,6 +408,7 @@ void VR_STT7_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_Frame);
+	int t90, t91;
 	float t, d6, t0;
 	int t1 = I (77523); // (read before written on a path: the VM's slot)
 	int p, os, e;
@@ -455,24 +423,14 @@ void VR_STT7_Frame ()
 	if (G->stt7_plat != G->world)
 	{
 		// if(stt7_held && stt7_plat.state == STATE_TOP)
-		t0 = G->stt7_held != 0.0f;
-		if (QI (t0))
-		{
-			t0 = E (G->stt7_plat)->state == 0.0f;
-		}
-		if (G->stt7_held && t0)
+		if (G->stt7_held && (E (G->stt7_plat)->state == 0.0f))
 		{
 			// stt7_plat.nextthink = stt7_plat.ltime + 999;
 			t1 = QCPP_ADDRESS (G->stt7_plat, fld::nextthink, 174105);
 			QCPP_STOREP (t1, QI (E (G->stt7_plat)->ltime + 999.0f));
 		}
 		// if(stt7_prev == STATE_DOWN && stt7_plat.state == STATE_UP)
-		t0 = G->stt7_prev == qk::STATE_DOWN;
-		if (QI (t0))
-		{
-			t1 = QI (E (G->stt7_plat)->state == qk::STATE_UP);
-		}
-		if (t0 && QF (t1))
+		if ((G->stt7_prev == qk::STATE_DOWN) && (E (G->stt7_plat)->state == qk::STATE_UP))
 		{
 			// stt7_bounces = stt7_bounces + 1;
 			G->stt7_bounces = G->stt7_bounces + 1.0f;
@@ -480,12 +438,7 @@ void VR_STT7_Frame ()
 		// stt7_prev = stt7_plat.state;
 		G->stt7_prev = E (G->stt7_plat)->state;
 		// if(stt7_case == 3 && !VR_STT7_InLive(stt7_m))
-		t0 = G->stt7_case == 3.0f;
-		if (QI (t0))
-		{
-			t1 = QI (!qc::VR_STT7_InLive (G->stt7_m));
-		}
-		if (t0 && QF (t1))
+		if ((G->stt7_case == 3.0f) && !qc::VR_STT7_InLive (G->stt7_m))
 		{
 			// stt7_out = TRUE;
 			G->stt7_out = 1.0f;
@@ -546,12 +499,8 @@ void VR_STT7_Frame ()
 			return;
 		}
 		// if(stt7_plat.state != STATE_BOTTOM || stt7_plat.velocity != '0 0 0')
-		t0 = E (G->stt7_plat)->state != qk::STATE_BOTTOM;
-		if (!QI (t0))
-		{
-			t1 = QI (qvne (E (G->stt7_plat)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)));
-		}
-		if (t0 || QF (t1))
+		if ((E (G->stt7_plat)->state != qk::STATE_BOTTOM) ||
+		    qvne (E (G->stt7_plat)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
 			// if(t > 20) { VR_STT7_Fail("timed out: the lift never at its bottom"); }
 			if (t > 20.0f)
@@ -680,8 +629,7 @@ void VR_STT7_Frame ()
 			}
 			bi::setorigin (Ent (p), at);
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
-			Ent (p).set (&qfields::flags, t0);
+			Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 			// stt7_m = VR_STT2_Spawn(spot, vectoyaw(stt7_mid - spot), 5);
 			G->stt7_m = qc::VR_STT2_Spawn (spot, bi::vectoyaw (G->stt7_mid - spot), 5.0f);
 			// p.velocity = '0 0 0';
@@ -723,8 +671,7 @@ void VR_STT7_Frame ()
 			// VR_STT2_Calm(stt7_m, stt7_m.angles_y);
 			qc::VR_STT2_Calm (G->stt7_m, E (G->stt7_m)->angles.y);
 			// vector far = stt7_mid + normalize(stt7_mid - stt7_m.origin) * 40;
-			v0 = qbi::normalize (G->stt7_mid - E (G->stt7_m)->origin) * 40.0f;
-			far_ = G->stt7_mid + v0;
+			far_ = G->stt7_mid + (qbi::normalize (G->stt7_mid - E (G->stt7_m)->origin) * 40.0f);
 			// far_z = stt7_mid_z;
 			far_.z = G->stt7_mid.z;
 			// VR_Stealth_Alert(stt7_m, far, STL_N_PROP, 1, FALSE);
@@ -740,9 +687,9 @@ void VR_STT7_Frame ()
 			// VR_Stealth_Spot(stt7_m, p);
 			qc::VR_Stealth_Spot (G->stt7_m, Ent (p));
 			// bprint(sprintf("shafttest:   %s: the monster after %s (his flags %g)\n", VR_STT7_Name(), stt7_m.enemy.classname, p.flags));
-			I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
+			t90 = qc::VR_STT7_Name ().id ();
 			bi::bprint (bi::sprintf (qstr::shafttest_s_the_monster_after_s,
-			                         F (OFS_RETURN),
+			                         QF (t90),
 			                         E (E (G->stt7_m)->enemy)->classname.bits (),
 			                         E (p)->flags));
 			// stt7_entered = 0;
@@ -757,14 +704,13 @@ void VR_STT7_Frame ()
 	if (G->stt7_stage == 2.0f)
 	{
 		// if(floor(t * 72) % 144 == 0)
-		t0 = qc::mod (qbi::floor (t * 72.0f), 144.0f) == 0.0f;
-		if (QI (t0))
+		if (qc::mod (qbi::floor (t * 72.0f), 144.0f) == 0.0f)
 		{
 			// bprint(sprintf("shafttest:   %s %.0f s: the monster at %v (state %g, phase %g), the shaft at %v\n", VR_STT7_Name(),
-			I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
+			t91 = qc::VR_STT7_Name ().id ();
 			// t, stt7_m.origin, stt7_m.stl_state, stt7_m.stl_phase, stt7_mid));
 			bi::bprint (bi::sprintf (qstr::shafttest_s_0f_s_the_monster,
-			                         F (OFS_RETURN),
+			                         QF (t91),
 			                         t,
 			                         E (G->stt7_m)->origin,
 			                         E (G->stt7_m)->stl_state,
@@ -775,8 +721,7 @@ void VR_STT7_Frame ()
 		if (G->stt7_case == 3.0f)
 		{
 			// if(VR_STT7_InLive(stt7_m))
-			t0 = qc::VR_STT7_InLive (G->stt7_m) != 0.0f;
-			if (QI (t0))
+			if (qc::VR_STT7_InLive (G->stt7_m) != 0.0f)
 			{
 				// if(t > 8) { VR_STT7_Fail("timed out: the bot still in the shaft"); }
 				if (t > 8.0f)
@@ -843,12 +788,7 @@ void VR_STT7_Frame ()
 		else if (G->stt7_case == 0.0f)
 		{
 			// if(stt7_m.stl_state == STL_ALERT && stt7_m.stl_phase == STL_SEARCH) { stt7_wait = stt7_wait + 1; }
-			t0 = E (G->stt7_m)->stl_state == qk::STL_ALERT;
-			if (QI (t0))
-			{
-				t1 = QI (E (G->stt7_m)->stl_phase == qk::STL_SEARCH);
-			}
-			if (t0 && QF (t1))
+			if ((E (G->stt7_m)->stl_state == qk::STL_ALERT) && (E (G->stt7_m)->stl_phase == qk::STL_SEARCH))
 			{
 				G->stt7_wait = G->stt7_wait + 1.0f;
 			}
@@ -878,8 +818,7 @@ void VR_STT7_Frame ()
 			if (G->stt7_case == 1.0f)
 			{
 				// if(!VR_STT7_InLive(stt7_m))
-				t0 = qc::VR_STT7_InLive (G->stt7_m);
-				if (!QI (t0))
+				if (!QI (qc::VR_STT7_InLive (G->stt7_m)))
 				{
 					// if(t > 20) { VR_STT7_Fail("timed out: never went in after him"); }
 					if (t > 20.0f)
@@ -911,12 +850,7 @@ void VR_STT7_Frame ()
 			// d_z = 0;
 			d.z = 0.0f;
 			// if(vlen(d) < 160 && stt7_m.flags & FL_ONGROUND) { stt7_wait = stt7_wait + 1; }
-			t0 = qbi::vlen (d) < 160.0f;
-			if (QI (t0))
-			{
-				t1 = QI ((float)((int)E (G->stt7_m)->flags & (int)qk::FL_ONGROUND));
-			}
-			if (t0 && QF (t1))
+			if ((qbi::vlen (d) < 160.0f) && (float)((int)E (G->stt7_m)->flags & (int)qk::FL_ONGROUND))
 			{
 				G->stt7_wait = G->stt7_wait + 1.0f;
 			}
@@ -988,8 +922,7 @@ void VR_STT7_Frame ()
 	if (G->stt7_stage == 3.0f)
 	{
 		// if(VR_STT7_InLive(stt7_m))
-		t0 = qc::VR_STT7_InLive (G->stt7_m) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_STT7_InLive (G->stt7_m) != 0.0f)
 		{
 			// if(t > 15) { VR_STT7_Fail("timed out: still in the shaft"); }
 			if (t > 15.0f)
@@ -1021,8 +954,7 @@ void VR_STT7_Frame ()
 			// VR_STT7_BotGoal(stt7_m, 2, stt7_mid); // (its goal kept on while the lift comes down and it walks on)
 			qc::VR_STT7_BotGoal (G->stt7_m, 2.0f, G->stt7_mid);
 			// if(floor(t * 72) % 144 == 0)
-			t0 = qc::mod (qbi::floor (t * 72.0f), 144.0f) == 0.0f;
-			if (QI (t0))
+			if (qc::mod (qbi::floor (t * 72.0f), 144.0f) == 0.0f)
 			{
 				// stt7_plat.state));
 				bi::bprint (bi::sprintf (qstr::shafttest_bot_0f_s_at_v,

@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int oldorigin = 13;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -201,15 +195,13 @@ void ad_func_pswitch_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pswitch_on);
-	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
-	self.set (&qfields::spawnflags, t0);
+	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_PUSH;
@@ -265,12 +257,9 @@ void ad_func_pressureswitch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pressureswitch);
-	float t0;
-	int t1;
 	glm::vec3 v0, v1;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -361,13 +350,8 @@ void ad_func_pressureswitch ()
 	v0 = v0 + (v1 * (qbi::fabs (qdot (E (G->self)->movedir, E (G->self)->size)) - E (G->self)->lip));
 	game::self ().set (&qfields::pos2, v0);
 	// if (self.spawnflags & ad_BUTTON_STARTDIS && self.targetname == "") {
-	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_BUTTON_STARTDIS);
-	t1 = QI (t0 != 0.0f);
-	if (t1)
-	{
-		t1 = QI (QCPP_SEQ (E (G->self)->targetname, qstr::empty));
-	}
-	if (t0 && QF (t1))
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_BUTTON_STARTDIS) &&
+	    QCPP_SEQ (E (G->self)->targetname, qstr::empty))
 	{
 		// dprint("\b[PSWITCH]\b Starting DISABLED with no targetname!\n");
 		bi::dprint (qstr::starting_disabled_with_no_targetname_nl);
@@ -382,13 +366,7 @@ void ad_func_pressureswitch ()
 		return;
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF && self.targetname == "") {
-	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF);
-	t1 = QI (t0 != 0.0f);
-	if (t1)
-	{
-		t1 = QI (QCPP_SEQ (E (G->self)->targetname, qstr::empty));
-	}
-	if (t0 && QF (t1))
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) && QCPP_SEQ (E (G->self)->targetname, qstr::empty))
 	{
 		// dprint("\b[PSWITCH]\b Starting OFF with no targetname!\n");
 		bi::dprint (qstr::starting_off_with_no_targetname_nl);
@@ -403,14 +381,12 @@ void ad_func_pressureswitch ()
 		return;
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_check_nightmare (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_nightmare (game::self ()) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_check_coop (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_coop (game::self ()) == 1.0f)
 	{
 		return;
 	}

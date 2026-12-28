@@ -18,15 +18,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -275,6 +266,7 @@ void monster_wrath (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_wrath);
+	float t90;
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/w_ball.mdl", "progs/wrath.mdl", "progs/wrthgib1.mdl", "progs/wrthgib2.mdl") && VR_Has4("progs/wrthgib3.mdl", "sound/wrat
 	t0 = qc::VR_Has4 (qstr::progs_w_ball_mdl, qstr::progs_wrath_mdl, qstr::progs_wrthgib1_mdl, qstr::progs_wrthgib2_mdl);
@@ -288,10 +280,9 @@ void monster_wrath (Ent self)
 	t0 = t0 && F (OFS_RETURN);
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_wrath_wsee_wav, qstr::empty, qstr::empty, qstr::empty);
+		t90 = qc::VR_Has4 (qstr::sound_wrath_wsee_wav, qstr::empty, qstr::empty, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && t90), qstr::rogue)))
 	{
 		return;
 	}
@@ -357,12 +348,11 @@ void WrathMissile (Ent self, float AttackNumber)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WrathMissile);
-	float dist, flytime, t0;
+	float dist, flytime;
 	int missile;
 	glm::vec3 dir, org, v0;
 	// if(!VR_AI_ShotReady(self.origin + self.view_ofs)) { return; }
-	t0 = qc::VR_AI_ShotReady (self, self->origin + self->view_ofs);
-	if (!QI (t0))
+	if (!QI (qc::VR_AI_ShotReady (self, self->origin + self->view_ofs)))
 	{
 		return;
 	}
@@ -432,8 +422,7 @@ void WrathMissile (Ent self, float AttackNumber)
 			// if(!VR_AI_ShotReady(org)) { remove(missile); return; }
 			break;
 	}
-	t0 = qc::VR_AI_ShotReady (self, org);
-	if (!QI (t0))
+	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
 		bi::remove (Ent (missile));
 		return;
@@ -513,22 +502,11 @@ void WrathMissileTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WrathMissileTouch);
-	int t1 = I (86367); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(other == self.owner ||
-	t0 = QI (G->other == E (G->self)->owner);
-	if (!t0)
-	{
-		// other.classname == "monster_wrath" ||
-		t1 = QI (QCPP_SEQ (E (G->other)->classname, qstr::monster_wrath));
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		// other.classname == "monster_super_wrath")
-		t1 = QI (QCPP_SEQ (E (G->other)->classname, qstr::monster_super_wrath));
-	}
-	if (QF (t0) || QF (t1))
+	// other.classname == "monster_wrath" ||
+	// other.classname == "monster_super_wrath")
+	if ((G->other == E (G->self)->owner) || QCPP_SEQ (E (G->other)->classname, qstr::monster_wrath) ||
+	    QCPP_SEQ (E (G->other)->classname, qstr::monster_super_wrath))
 	{
 		// remove(self);
 		bi::remove (G->self);

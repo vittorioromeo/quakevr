@@ -12,9 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int enemy = 75;
@@ -22,9 +19,6 @@ constexpr int cu_search_time = 4292;
 constexpr int nextthink = 46;
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -158,10 +152,8 @@ float cu_range (Ent self, Ent cu_targ)
 	const FnFrame frame (fnum::cu_range);
 	float cu_r;
 	glm::vec3 cu_d;
-	bool t0;
 	// if (cu_EntitiesTouching(self, cu_targ)) // always melee someone standing on your head
-	t0 = qc::cu_EntitiesTouching (self, cu_targ) != 0.0f;
-	if (t0)
+	if (qc::cu_EntitiesTouching (self, cu_targ) != 0.0f)
 	{
 		// return cu_RANGE_MELEE;
 		return 0.0f;
@@ -260,15 +252,8 @@ float cu_z_overlap (Ent self, Ent cu_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_z_overlap);
-	float t0, t1;
 	// return (self.absmin_z < cu_targ.absmax_z && cu_targ.absmin_z < self.absmax_z);
-	t1 = E (cu_targ)->absmax.z;
-	t0 = self->absmin.z < t1;
-	if (QI (t0))
-	{
-		t1 = E (cu_targ)->absmin.z < self->absmax.z;
-	}
-	return t0 && t1;
+	return (self->absmin.z < E (cu_targ)->absmax.z) && (E (cu_targ)->absmin.z < self->absmax.z);
 }
 
 // copper/cu_ai.qc:137
@@ -276,16 +261,10 @@ glm::vec3 cu_enemy_vispos (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enemy_vispos);
-	float cu_hadjust, t2;
-	int t3 = I (87872); // (read before written on a path: the VM's slot)
+	float cu_hadjust;
 	glm::vec3 cu_dir, cu_visOrg, v0;
 	// if (!cu_has_invis(self.enemy) || self.classname == "monster_dog" )
-	t2 = !qc::cu_has_invis (self->enemy);
-	if (!QI (t2))
-	{
-		t3 = QI (QCPP_SEQ (self->classname, qstr::monster_dog));
-	}
-	if (t2 || QF (t3))
+	if (!qc::cu_has_invis (self->enemy) || QCPP_SEQ (self->classname, qstr::monster_dog))
 	{
 		// return self.enemy.origin;
 		return E (self->enemy)->origin;
@@ -299,13 +278,10 @@ glm::vec3 cu_enemy_vispos (Ent self)
 	// cu_dir = self.enemy.origin - self.origin;
 	cu_dir = E (self->enemy)->origin - self->origin;
 	// cu_visOrg = cu_SinCos(time * 121 - self.origin_x - self.origin_y) * (vlen(cu_dir) * 0.8 - 64);// * 0.4 + 64);
-	t2 = (G->time * 121.0f) - self->origin.x;
-	v0 = qc::cu_SinCos (t2 - self->origin.y);
-	t2 = qbi::vlen (cu_dir) * 0.800000012f;
-	cu_visOrg = v0 * (t2 - 64.0f);
+	v0 = qc::cu_SinCos (((G->time * 121.0f) - self->origin.x) - self->origin.y);
+	cu_visOrg = v0 * ((qbi::vlen (cu_dir) * 0.800000012f) - 64.0f);
 	// cu_hadjust = normalize(cu_dir) * normalize(cu_visOrg);
-	v0 = qbi::normalize (cu_dir);
-	cu_hadjust = qdot (v0, qbi::normalize (cu_visOrg));
+	cu_hadjust = qdot (qbi::normalize (cu_dir), qbi::normalize (cu_visOrg));
 	// cu_visOrg_z = cu_dir_z * cu_hadjust * 0.5;
 	cu_visOrg.z = (cu_dir.z * cu_hadjust) * 0.5f;
 	// cu_visOrg += self.enemy.origin;
@@ -358,10 +334,8 @@ float cu_enemy_yaw (Ent self)
 float cu_FacingIdeal (Ent self)
 {
 	const FnFrame frame (fnum::cu_FacingIdeal);
-	float t0;
 	// return (cu_angledif(self.angles_y,self.ideal_yaw) < 45);
-	t0 = qc::cu_angledif (self->angles.y, self->ideal_yaw) < 45.0f;
-	return t0;
+	return float (qc::cu_angledif (self->angles.y, self->ideal_yaw) < 45.0f);
 }
 
 // copper/cu_ai.qc:207
@@ -385,14 +359,11 @@ glm::vec3 cu_LeadTarget (Ent self, glm::vec3 cu_source, float cu_misvel, float c
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_LeadTarget);
-	float t2 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	glm::vec3 cu_vel, cu_lead_offset, cu_evel;
 	// cu_vel = cu_enemy_vispos() - cu_source;
 	cu_vel = qc::cu_enemy_vispos (self) - cu_source;
 	// if (cu_has_invis(self.enemy))
-	t0 = qc::cu_has_invis (self->enemy) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_has_invis (self->enemy) != 0.0f)
 	{
 		// return cu_vel;
 		return cu_vel;
@@ -400,19 +371,13 @@ glm::vec3 cu_LeadTarget (Ent self, glm::vec3 cu_source, float cu_misvel, float c
 	// cu_evel = self.enemy.velocity;
 	cu_evel = E (self->enemy)->velocity;
 	// if( !(self.enemy.flags & cu_FL_ONGROUND) && fabs(cu_evel_z) < 275 )
-	t0 = !(float)((int)E (self->enemy)->flags & (int)qk::FL_ONGROUND);
-	if (QI (t0))
-	{
-		t2 = qbi::fabs (cu_evel.z) < 275.0f;
-	}
-	if (t0 && t2)
+	if (!(float)((int)E (self->enemy)->flags & (int)qk::FL_ONGROUND) && (qbi::fabs (cu_evel.z) < 275.0f))
 	{
 		// cu_evel_z = 0; // ignore if the player is jumping around
 		cu_evel.z = 0.0f;
 	}
 	// cu_lead_offset = (vlen(cu_vel) / cu_misvel) * cu_evel * cu_degree;
-	t0 = qbi::vlen (cu_vel) / cu_misvel;
-	cu_lead_offset = (t0 * cu_evel) * cu_degree;
+	cu_lead_offset = ((qbi::vlen (cu_vel) / cu_misvel) * cu_evel) * cu_degree;
 	// return cu_vel + cu_lead_offset;
 	return cu_vel + cu_lead_offset;
 }
@@ -422,11 +387,10 @@ float cu_enemy_priority (Ent self, Ent cu_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enemy_priority);
-	float cu_r, cu_d, cu_p, t1;
+	float cu_r, cu_d, cu_p;
 	glm::vec3 cu_vec;
 	// cu_r = cu_RANGE_TOOFAR - cu_range(cu_targ); // melee = 4, near = 3 ...
-	F (OFS_RETURN) = qc::cu_range (self, cu_targ);
-	cu_r = 4.0f - F (OFS_RETURN);
+	cu_r = 4.0f - qc::cu_range (self, cu_targ);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// cu_vec = cu_targ.origin - self.origin;
@@ -440,22 +404,19 @@ float cu_enemy_priority (Ent self, Ent cu_targ)
 	// cu_p = cu_r * cu_d;
 	cu_p = cu_r * cu_d;
 	// if (!cu_visible(cu_targ))
-	t1 = qc::cu_visible (self, cu_targ);
-	if (!QI (t1))
+	if (!QI (qc::cu_visible (self, cu_targ)))
 	{
 		// cu_p *= 0.5; // no LOS
 		cu_p = cu_p * 0.5f;
 	}
 	// if (cu_has_invis(cu_targ))
-	t1 = qc::cu_has_invis (cu_targ) != 0.0f;
-	if (QI (t1))
+	if (qc::cu_has_invis (cu_targ) != 0.0f)
 	{
 		// cu_p *= 0.25; // under the radar
 		cu_p = cu_p * 0.25f;
 	}
 	// if (cu_has_quad(cu_targ))
-	t1 = qc::cu_has_quad (cu_targ) != 0.0f;
-	if (QI (t1))
+	if (qc::cu_has_quad (cu_targ) != 0.0f)
 	{
 		// cu_p *= 4;  // way over the radar
 		cu_p = cu_p * 4.0f;
@@ -543,24 +504,16 @@ float cu_CheckClearAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CheckClearAttack);
-	float t1;
-	int t0;
 	glm::vec3 cu_spot1, cu_spot2;
 	// if (self.enemy.cu_customflags & (cu_CFL_PLUNGE|cu_CFL_LIMBO) || self.enemy.deadflag == cu_DEAD_SPECTATING)
-	t0 = QI ((float)((int)E (self->enemy)->cu_customflags & (int)2112.0f));
-	t1 = QF (t0) != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = E (self->enemy)->deadflag == qk::cu_DEAD_SPECTATING;
-	}
-	if (QF (t0) || t1)
+	if ((float)((int)E (self->enemy)->cu_customflags & (int)2112.0f) ||
+	    (E (self->enemy)->deadflag == qk::cu_DEAD_SPECTATING))
 	{
 		// return cu_FALSE;
 		return 0.0f;
 	}
 	// if (cu_has_invis(self.enemy))
-	t0 = QI (qc::cu_has_invis (self->enemy) != 0.0f);
-	if (t0)
+	if (qc::cu_has_invis (self->enemy) != 0.0f)
 	{
 		// return cu_TRUE;
 		return 1.0f;
@@ -609,7 +562,7 @@ void cu_ai_check_refire (Ent self, game::Fn cu_th)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_check_refire);
-	float cu_r, t0;
+	float cu_r;
 	// if (cu_skill != 3)
 	if (G->cu_skill != 3.0f)
 	{
@@ -617,21 +570,19 @@ void cu_ai_check_refire (Ent self, game::Fn cu_th)
 		return;
 	}
 	// if (!cu_alive(self.enemy))
-	t0 = qc::cu_alive (self->enemy);
-	if (!QI (t0))
+	if (!QI (qc::cu_alive (self->enemy)))
 	{
 		// return;
 		return;
 	}
 	// if (cu_has_invis(self.enemy))
-	t0 = qc::cu_has_invis (self->enemy) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_has_invis (self->enemy) != 0.0f)
 	{
 		// return; // let the ring buy breathing room on nightmare
 		return;
 	}
 	// cu_enemy_range == cu_range(self.enemy);
-	F (OFS_RETURN) = qc::cu_range (self, self->enemy);
+	qc::cu_range (self, self->enemy);
 	// if (cu_enemy_range == cu_RANGE_MELEE)
 	if (G->cu_enemy_range == qk::RANGE_MELEE)
 	{
@@ -647,8 +598,7 @@ void cu_ai_check_refire (Ent self, game::Fn cu_th)
 		return;
 	}
 	// if (!cu_CheckClearAttack())
-	t0 = qc::cu_CheckClearAttack (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckClearAttack (self)))
 	{
 		// return;
 		return;
@@ -709,29 +659,15 @@ float cu_CheckAttack (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CheckAttack);
 	float cu_chance = F (77324); // (read before written on a path: the VM's slot)
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
-	bool t2;
 	// if (!cu_CheckClearAttack()) return cu_FALSE;
-	t0 = qc::cu_CheckClearAttack (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckClearAttack (self)))
 	{
 		return 0.0f;
 	}
 	// if ((cu_enemy_range == cu_RANGE_MELEE  && cu_z_overlap(self.enemy)) ||
-	t0 = G->cu_enemy_range == qk::RANGE_MELEE && qc::cu_z_overlap (self, self->enemy);
-	if (!QI (t0))
-	{
-		// (cu_has_invis(self.enemy) && random() < 0.1) ) // wave arms randomly now and then if target is invisible
-		t1 = qc::cu_has_invis (self->enemy);
-		t2 = t1 != 0.0f;
-		if (t2)
-		{
-			t2 = qbi::random () < 0.100000001f;
-		}
-		t1 = t1 && t2;
-	}
-	if (t0 || t1)
+	// (cu_has_invis(self.enemy) && random() < 0.1) ) // wave arms randomly now and then if target is invisible
+	if ((G->cu_enemy_range == qk::RANGE_MELEE && qc::cu_z_overlap (self, self->enemy)) ||
+	    (qc::cu_has_invis (self->enemy) && (qbi::random () < 0.100000001f)))
 	{
 		// if (self.cu_th_melee)
 		if (self->cu_th_melee)
@@ -804,8 +740,7 @@ float cu_CheckAttack (Ent self)
 		cu_chance = 0.0f;
 	}
 	// if (random() < cu_chance)
-	t0 = qbi::random () < cu_chance;
-	if (QI (t0))
+	if (qbi::random () < cu_chance)
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
 		self.set (&qfields::cu_attack_state, qk::AS_MISSILE);
@@ -823,7 +758,7 @@ void cu_HuntTarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_HuntTarget);
-	int t0, t1;
+	int t1;
 	// self.goalentity = self.enemy;
 	self.set (&qfields::goalentity, self->enemy);
 	// self.ideal_yaw = cu_enemy_yaw();
@@ -837,12 +772,7 @@ void cu_HuntTarget (Ent self)
 	if (G->cu_skill == 3.0f)
 	{
 		// if (self.classname == "monster_tarbaby" || self.classname == "monster_army")
-		t0 = QI (QCPP_SEQ (self->classname, qstr::monster_tarbaby));
-		if (!t0)
-		{
-			t1 = QI (QCPP_SEQ (self->classname, qstr::monster_army));
-		}
-		if (QF (t0) || QF (t1))
+		if (QCPP_SEQ (self->classname, qstr::monster_tarbaby) || QCPP_SEQ (self->classname, qstr::monster_army))
 		{
 			// cu_ai_attack_finished(0.3);
 			qc::cu_ai_attack_finished (self, 0.300000012f);
@@ -865,8 +795,6 @@ void cu_SightSound (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SightSound);
 	float cu_rsnd;
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (self.classname == "monster_ogre" )
 	if (QCPP_SEQ (self->classname, qstr::monster_ogre))
 	{
@@ -876,12 +804,7 @@ void cu_SightSound (Ent self)
 		return;
 	}
 	// else if (self.classname == "monster_knight" || self.classname == "monster_axegrunt")
-	t0 = QI (QCPP_SEQ (self->classname, qstr::monster_knight));
-	if (!t0)
-	{
-		t1 = QI (QCPP_SEQ (self->classname, qstr::monster_axegrunt));
-	}
-	if (QF (t0) || QF (t1))
+	if (QCPP_SEQ (self->classname, qstr::monster_knight) || QCPP_SEQ (self->classname, qstr::monster_axegrunt))
 	{
 		// sound (self, cu_CHAN_VOICE, "knight/ksight.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::knight_ksight_wav, 1.0f, qk::ATTN_NORM);
@@ -1073,15 +996,8 @@ float cu_FilterTarget (Ent self, Ent cu_client)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_FilterTarget);
-	float t0, t1;
 	// if (cu_client.flags & cu_FL_NOTARGET || cu_client.movetype == cu_MOVETYPE_NOCLIP)
-	t0 = (float)((int)E (cu_client)->flags & (int)qk::FL_NOTARGET);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = E (cu_client)->movetype == qk::MOVETYPE_NOCLIP;
-	}
-	if (t0 || t1)
+	if ((float)((int)E (cu_client)->flags & (int)qk::FL_NOTARGET) || (E (cu_client)->movetype == qk::MOVETYPE_NOCLIP))
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -1099,8 +1015,7 @@ float cu_FilterTarget (Ent self, Ent cu_client)
 		return 0.0f;
 	}
 	// if (cu_range(cu_client) == cu_RANGE_TOOFAR)
-	F (OFS_RETURN) = qc::cu_range (self, cu_client);
-	if (F (OFS_RETURN) == qk::cu_RANGE_TOOFAR)
+	if (qc::cu_range (self, cu_client) == qk::cu_RANGE_TOOFAR)
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -1262,7 +1177,6 @@ void cu_ai_freeze_monster (Ent cu_m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_freeze_monster);
-	float t1;
 	// if (cu_m == world)
 	if (cu_m == G->world)
 	{
@@ -1270,8 +1184,7 @@ void cu_ai_freeze_monster (Ent cu_m)
 		bi::error (qstr::tried_to_freeze_the_world);
 	}
 	// if (cu_m.nextthink > time + 0.11 || cu_m.nextthink < time)
-	t1 = G->time + 0.109999999f;
-	if (E (cu_m)->nextthink > t1 || E (cu_m)->nextthink < G->time)
+	if (E (cu_m)->nextthink > (G->time + 0.109999999f) || E (cu_m)->nextthink < G->time)
 	{
 		// return; // don't mess with what isn't active anyway
 		return;
@@ -1302,8 +1215,6 @@ void cu_ai_unfreeze_monster (Ent cu_m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_unfreeze_monster);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (cu_m == world)
 	if (cu_m == G->world)
 	{
@@ -1311,19 +1222,13 @@ void cu_ai_unfreeze_monster (Ent cu_m)
 		bi::error (qstr::tried_to_unfreeze_the_world);
 	}
 	// if (!cu_m.button0 && !cu_m.button1 && !cu_m.button2)
-	t0 = !E (cu_m)->button0;
-	if (QI (t0))
-	{
-		t1 = !E (cu_m)->button1;
-	}
-	if ((t0 && t1) && !E (cu_m)->button2)
+	if ((!E (cu_m)->button0 && !E (cu_m)->button1) && !E (cu_m)->button2)
 	{
 		// return; // never frozen
 		return;
 	}
 	// cu_m.nextthink = time + random() * 0.1 + 0.01;
-	t0 = qbi::random () * 0.100000001f;
-	cu_m.set (&qfields::nextthink, (G->time + t0) + 0.00999999978f);
+	cu_m.set (&qfields::nextthink, (G->time + (qbi::random () * 0.100000001f)) + 0.00999999978f);
 	// cu_m.movetype = cu_m.button0;
 	cu_m.set (&qfields::movetype, E (cu_m)->button0);
 	// cu_m.solid = cu_m.button1;
@@ -1344,10 +1249,8 @@ void cu_path_corner_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_path_corner_touch);
-	float t0;
 	// if (VR_Rules_PathCornerTouch()) return; // QVR: our monsters follow it as ours (vr_rules_monsters.qc)
-	t0 = qc::VR_Rules_PathCornerTouch () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Rules_PathCornerTouch () != 0.0f)
 	{
 		return;
 	}
@@ -1438,10 +1341,8 @@ void cu_path_corner (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_path_corner);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -1558,17 +1459,11 @@ float cu_ai_check_liquid ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_check_liquid);
+	float t90;
 	float cu_wl, cu_wt;
-	int t3 = I (87872); // (read before written on a path: the VM's slot)
-	int t2;
 	glm::vec3 cu_wtt;
 	// if (self.cu_type == "boss" || self.classname == "monster_rotfish")
-	t2 = QI (QCPP_SEQ (E (G->self)->cu_type, qstr::boss));
-	if (!t2)
-	{
-		t3 = QI (QCPP_SEQ (E (G->self)->classname, qstr::monster_rotfish));
-	}
-	if (QF (t2) || QF (t3))
+	if (QCPP_SEQ (E (G->self)->cu_type, qstr::boss) || QCPP_SEQ (E (G->self)->classname, qstr::monster_rotfish))
 	{
 		// return cu_TRUE;
 		return 1.0f;
@@ -1589,8 +1484,8 @@ float cu_ai_check_liquid ()
 	if (!QI (cu_wl))
 	{
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_LIQUID_IMMUNE);
-		F (OFS_RETURN) = qc::cu_not (E (G->self)->cu_customflags, qk::cu_CFL_LIQUID_IMMUNE);
-		game::self ().set (&qfields::cu_customflags, F (OFS_RETURN));
+		t90 = qc::cu_not (E (G->self)->cu_customflags, qk::cu_CFL_LIQUID_IMMUNE);
+		game::self ().set (&qfields::cu_customflags, t90);
 		// return cu_TRUE;
 		return 1.0f;
 	}
@@ -1685,34 +1580,28 @@ float cu_ai_floatmove_ceilcheck (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_floatmove_ceilcheck);
-	float t0;
 	// if (!cu_ai_floatmove_ceiltrace('0 0 1')) return cu_FALSE;
-	t0 = qc::cu_ai_floatmove_ceiltrace (self, glm::vec3 (0.0f, 0.0f, 1.0f));
-	if (!QI (t0))
+	if (!QI (qc::cu_ai_floatmove_ceiltrace (self, glm::vec3 (0.0f, 0.0f, 1.0f))))
 	{
 		return 0.0f;
 	}
 	// if (!cu_ai_floatmove_ceiltrace('1 1 1')) return cu_FALSE;
-	t0 = qc::cu_ai_floatmove_ceiltrace (self, glm::vec3 (1.0f, 1.0f, 1.0f));
-	if (!QI (t0))
+	if (!QI (qc::cu_ai_floatmove_ceiltrace (self, glm::vec3 (1.0f, 1.0f, 1.0f))))
 	{
 		return 0.0f;
 	}
 	// if (!cu_ai_floatmove_ceiltrace('-1 1 1')) return cu_FALSE;
-	t0 = qc::cu_ai_floatmove_ceiltrace (self, glm::vec3 (-1.0f, 1.0f, 1.0f));
-	if (!QI (t0))
+	if (!QI (qc::cu_ai_floatmove_ceiltrace (self, glm::vec3 (-1.0f, 1.0f, 1.0f))))
 	{
 		return 0.0f;
 	}
 	// if (!cu_ai_floatmove_ceiltrace('1 -1 1')) return cu_FALSE;
-	t0 = qc::cu_ai_floatmove_ceiltrace (self, glm::vec3 (1.0f, -1.0f, 1.0f));
-	if (!QI (t0))
+	if (!QI (qc::cu_ai_floatmove_ceiltrace (self, glm::vec3 (1.0f, -1.0f, 1.0f))))
 	{
 		return 0.0f;
 	}
 	// if (!cu_ai_floatmove_ceiltrace('-1 -1 1')) return cu_FALSE;
-	t0 = qc::cu_ai_floatmove_ceiltrace (self, glm::vec3 (-1.0f, -1.0f, 1.0f));
-	if (!QI (t0))
+	if (!QI (qc::cu_ai_floatmove_ceiltrace (self, glm::vec3 (-1.0f, -1.0f, 1.0f))))
 	{
 		return 0.0f;
 	}
@@ -1725,25 +1614,15 @@ float cu_ai_fishmovecheck (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_fishmovecheck);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float cu_opc;
-	bool t0;
 	// cu_opc = pointcontents(self.oldorigin);
 	cu_opc = bi::pointcontents (self->oldorigin);
 	// if ( pointcontents(self.origin) != cu_opc ||
-	t0 = bi::pointcontents (self->origin) != cu_opc;
-	if (!t0)
-	{
-		// pointcontents(self.origin + '0 0 16') != cu_opc ||
-		t1 = bi::pointcontents (self->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) != cu_opc;
-	}
-	t0 = t0 || t1;
-	if (!t0)
-	{
-		// !cu_ai_floatmove_ceilcheck()) // goddamn fish noclipping through ceilings
-		t1 = !qc::cu_ai_floatmove_ceilcheck (self);
-	}
-	if (t0 || t1)
+	// pointcontents(self.origin + '0 0 16') != cu_opc ||
+	// !cu_ai_floatmove_ceilcheck()) // goddamn fish noclipping through ceilings
+	if ((bi::pointcontents (self->origin) != cu_opc) ||
+	    (bi::pointcontents (self->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) != cu_opc) ||
+	    !qc::cu_ai_floatmove_ceilcheck (self))
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -1759,7 +1638,6 @@ float cu_ai_floatmove_vertical_nav (Ent self)
 	const FnFrame frame (fnum::cu_ai_floatmove_vertical_nav);
 	float cu_bl_high = F (77326); // (read before written on a path: the VM's slot)
 	float cu_bl_low = F (77327); // (read before written on a path: the VM's slot)
-	float t1;
 	glm::vec3 cu_dir, cu_org;
 	// if (!(self.flags & cu_FL_FLY))
 	if (!QI ((float)((int)self->flags & (int)qk::FL_FLY)))
@@ -1768,8 +1646,7 @@ float cu_ai_floatmove_vertical_nav (Ent self)
 		return 0.0f;
 	}
 	// cu_dir_z = self.enemy.origin_z + self.height - self.origin_z;
-	t1 = E (self->enemy)->origin.z + self->height;
-	cu_dir.z = t1 - self->origin.z;
+	cu_dir.z = (E (self->enemy)->origin.z + self->height) - self->origin.z;
 	// if (fabs(cu_dir_z) > self.size_z) return cu_FALSE; // we're still approaching vertically
 	if (qbi::fabs (cu_dir.z) > self->size.z)
 	{
@@ -1836,9 +1713,9 @@ void cu_ai_floatmove_finish (Ent self, float cu_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_floatmove_finish);
-	float cu_interv, cu_delta, cu_amt, cu_engine_rise_to, cu_engine_sink_to, cu_desired_h, t2;
-	int t3;
-	glm::vec3 cu_move, cu_dst, v0;
+	float t90, t91;
+	float cu_interv, cu_delta, cu_amt, cu_engine_rise_to, cu_engine_sink_to, cu_desired_h;
+	glm::vec3 cu_move, cu_dst;
 	// if ((self.flags & (cu_FL_FLY|cu_FL_SWIM)) == 0)
 	if ((float)((int)self->flags & (int)3.0f) == 0.0f)
 	{
@@ -1875,8 +1752,7 @@ void cu_ai_floatmove_finish (Ent self, float cu_dist)
 		// cu_dst = self.goalentity.origin - self.origin;
 		cu_dst = E (self->goalentity)->origin - self->origin;
 		// if (fabs(cu_dst_z) > 16)
-		t2 = qbi::fabs (cu_dst.z) > 16.0f;
-		if (QI (t2))
+		if (qbi::fabs (cu_dst.z) > 16.0f)
 		{
 			// cu_delta = vlen(cu_move);
 			cu_delta = qbi::vlen (cu_move);
@@ -1890,22 +1766,21 @@ void cu_ai_floatmove_finish (Ent self, float cu_dist)
 	else if (self->goalentity == self->enemy)
 	{
 		// if (!cu_ai_floatmove_vertical_nav())
-		t2 = qc::cu_ai_floatmove_vertical_nav (self);
-		if (!QI (t2))
+		if (!QI (qc::cu_ai_floatmove_vertical_nav (self)))
 		{
 			// if (self.height > self.cu_jump_flag)
 			if (self->height > self->cu_jump_flag)
 			{
 				// self.height -= cu_min(4, self.height - self.cu_jump_flag);
-				F (OFS_RETURN) = qc::cu_min (4.0f, self->height - self->cu_jump_flag);
-				self.set (&qfields::height, self->height - F (OFS_RETURN));
+				t90 = qc::cu_min (4.0f, self->height - self->cu_jump_flag);
+				self.set (&qfields::height, self->height - t90);
 				// else
 				// self.height += cu_min(4, self.cu_jump_flag - self.height);
 			}
 			else
 			{
-				F (OFS_RETURN) = qc::cu_min (4.0f, self->cu_jump_flag - self->height);
-				self.set (&qfields::height, self->height + F (OFS_RETURN));
+				t91 = qc::cu_min (4.0f, self->cu_jump_flag - self->height);
+				self.set (&qfields::height, self->height + t91);
 				// float cu_engine_rise_to = self.enemy.origin_z + 30;
 			}
 		}
@@ -1913,20 +1788,9 @@ void cu_ai_floatmove_finish (Ent self, float cu_dist)
 		// float cu_engine_sink_to = self.enemy.origin_z + 40;
 		cu_engine_sink_to = E (self->enemy)->origin.z + 40.0f;
 		// float cu_desired_h = self.enemy.origin_z + self.height;
-		t3 = QI (self->height);
-		cu_desired_h = E (self->enemy)->origin.z + QF (t3);
+		cu_desired_h = E (self->enemy)->origin.z + self->height;
 		// if (self.height < 40 && self.origin_z < cu_engine_sink_to && self.origin_z > cu_desired_h)
-		t2 = self->height < 40.0f;
-		if (QI (t2))
-		{
-			t3 = QI (self->origin.z < cu_engine_sink_to);
-		}
-		t2 = t2 && QF (t3);
-		if (QI (t2))
-		{
-			t3 = QI (self->origin.z > cu_desired_h);
-		}
-		if (t2 && QF (t3))
+		if ((self->height < 40.0f) && (self->origin.z < cu_engine_sink_to) && (self->origin.z > cu_desired_h))
 		{
 			// cu_move_z = cu_max(-8, cu_desired_h - self.oldorigin_z);
 			cu_move.z = qc::cu_max (-8.0f, cu_desired_h - self->oldorigin.z);
@@ -1934,17 +1798,7 @@ void cu_ai_floatmove_finish (Ent self, float cu_dist)
 		}
 		else
 		{
-			t2 = self->height > 30.0f;
-			if (QI (t2))
-			{
-				t3 = QI (self->origin.z > cu_engine_rise_to);
-			}
-			t2 = t2 && QF (t3);
-			if (QI (t2))
-			{
-				t3 = QI (self->origin.z < cu_desired_h);
-			}
-			if (t2 && QF (t3))
+			if ((self->height > 30.0f) && (self->origin.z > cu_engine_rise_to) && (self->origin.z < cu_desired_h))
 			{
 				// cu_move_z = cu_min(8, cu_desired_h - self.oldorigin_z);
 				cu_move.z = qc::cu_min (8.0f, cu_desired_h - self->oldorigin.z);
@@ -1955,8 +1809,7 @@ void cu_ai_floatmove_finish (Ent self, float cu_dist)
 	if ((float)((int)self->flags & (int)qk::FL_SWIM) != 0.0f)
 	{
 		// if (!cu_ai_fishmovecheck())
-		t2 = qc::cu_ai_fishmovecheck (self);
-		if (!QI (t2))
+		if (!QI (qc::cu_ai_fishmovecheck (self)))
 		{
 			// cu_move_z = -1;
 			cu_move.z = -1.0f;
@@ -1965,8 +1818,7 @@ void cu_ai_floatmove_finish (Ent self, float cu_dist)
 	}
 	bi::setorigin (self, self->oldorigin);
 	// self.velocity = cu_move / cu_interv;
-	v0 = cu_move * (1.0f / cu_interv);
-	self.set (&qfields::velocity, v0);
+	self.set (&qfields::velocity, cu_move * (1.0f / cu_interv));
 	// }
 }
 
@@ -2017,16 +1869,13 @@ float cu_walkmove_jitter (Ent self, float cu_yaw, float cu_dist)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_walkmove_jitter);
 	float cu_yd;
-	bool t0;
 	// if (cu_walkmoveplus(cu_yaw, cu_dist)) return cu_TRUE;
-	t0 = qc::cu_walkmoveplus (self, cu_yaw, cu_dist) != 0.0f;
-	if (t0)
+	if (qc::cu_walkmoveplus (self, cu_yaw, cu_dist) != 0.0f)
 	{
 		return 1.0f;
 	}
 	// if (random() < 0.5) cu_yd = -15;
-	t0 = qbi::random () < 0.5f;
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		cu_yd = -15.0f;
 		// else cu_yd = 15;
@@ -2036,14 +1885,12 @@ float cu_walkmove_jitter (Ent self, float cu_yaw, float cu_dist)
 		cu_yd = 15.0f;
 		// if (cu_walkmoveplus(cu_yaw + cu_yd, cu_dist)) return cu_TRUE;
 	}
-	t0 = qc::cu_walkmoveplus (self, cu_yaw + cu_yd, cu_dist) != 0.0f;
-	if (t0)
+	if (qc::cu_walkmoveplus (self, cu_yaw + cu_yd, cu_dist) != 0.0f)
 	{
 		return 1.0f;
 	}
 	// if (cu_walkmoveplus(cu_yaw - cu_yd, cu_dist)) return cu_TRUE;
-	t0 = qc::cu_walkmoveplus (self, cu_yaw - cu_yd, cu_dist) != 0.0f;
-	if (t0)
+	if (qc::cu_walkmoveplus (self, cu_yaw - cu_yd, cu_dist) != 0.0f)
 	{
 		return 1.0f;
 	}
@@ -2056,30 +1903,24 @@ void cu_ai_rush (float cu_d)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_rush);
-	float t0, t1;
 	// if (!cu_ai_check_liquid()) return;
-	t0 = qc::cu_ai_check_liquid ();
-	if (!QI (t0))
+	if (!QI (qc::cu_ai_check_liquid ()))
 	{
 		return;
 	}
 	// cu_ai_face();
 	qc::cu_ai_face (game::self ());
 	// if ( !cu_walkmove_jitter(self.ideal_yaw, cu_d) )
-	t0 = qc::cu_walkmove_jitter (game::self (), E (G->self)->ideal_yaw, cu_d);
-	if (!QI (t0))
+	if (!QI (qc::cu_walkmove_jitter (game::self (), E (G->self)->ideal_yaw, cu_d)))
 	{
 		// if ( !cu_walkmove_jitter(self.ideal_yaw, cu_d * 0.5) )
-		t0 = qc::cu_walkmove_jitter (game::self (), E (G->self)->ideal_yaw, cu_d * 0.5f);
-		if (!QI (t0))
+		if (!QI (qc::cu_walkmove_jitter (game::self (), E (G->self)->ideal_yaw, cu_d * 0.5f)))
 		{
 			// if (!cu_walkmove_jitter(self.ideal_yaw, 1))
-			t0 = qc::cu_walkmove_jitter (game::self (), E (G->self)->ideal_yaw, 1.0f);
-			if (!QI (t0))
+			if (!QI (qc::cu_walkmove_jitter (game::self (), E (G->self)->ideal_yaw, 1.0f)))
 			{
 				// if (self.oldorigin == self.origin && cu_d > 0)
-				t1 = cu_d > 0.0f;
-				if (qveq (E (G->self)->oldorigin, E (G->self)->origin) && t1)
+				if (qveq (E (G->self)->oldorigin, E (G->self)->origin) && (cu_d > 0.0f))
 				{
 					// if (cu_range(self.enemy) != cu_RANGE_MELEE || !cu_visible(self.enemy))
 					F (OFS_RETURN) = qc::cu_range (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
@@ -2107,26 +1948,21 @@ float cu_ai_charge (float cu_d)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_charge);
-	float t0;
 	// if (!cu_ai_check_liquid()) return cu_FALSE;
-	t0 = qc::cu_ai_check_liquid ();
-	if (!QI (t0))
+	if (!QI (qc::cu_ai_check_liquid ()))
 	{
 		return 0.0f;
 	}
 	// cu_ai_face();
 	qc::cu_ai_face (game::self ());
 	// if ( !cu_walkmove_jitter(self.ideal_yaw, cu_d) )
-	t0 = qc::cu_walkmove_jitter (game::self (), E (G->self)->ideal_yaw, cu_d);
-	if (!QI (t0))
+	if (!QI (qc::cu_walkmove_jitter (game::self (), E (G->self)->ideal_yaw, cu_d)))
 	{
 		// if ( !cu_walkmove_jitter(self.ideal_yaw, cu_d * 0.5) )
-		t0 = qc::cu_walkmove_jitter (game::self (), E (G->self)->ideal_yaw, cu_d * 0.5f);
-		if (!QI (t0))
+		if (!QI (qc::cu_walkmove_jitter (game::self (), E (G->self)->ideal_yaw, cu_d * 0.5f)))
 		{
 			// if (cu_walkmove_jitter(self.ideal_yaw, 1))
-			t0 = qc::cu_walkmove_jitter (game::self (), E (G->self)->ideal_yaw, 1.0f) != 0.0f;
-			if (!QI (t0))
+			if (!(qc::cu_walkmove_jitter (game::self (), E (G->self)->ideal_yaw, 1.0f) != 0.0f))
 			{
 				return 0.0f;
 			}
@@ -2147,17 +1983,17 @@ void cu_ai_charge_side ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_charge_side);
-	float cu_heading, t0;
+	float t90;
+	float cu_heading;
 	glm::vec3 cu_dtemp;
 	// if (!cu_ai_check_liquid()) return;
-	t0 = qc::cu_ai_check_liquid ();
-	if (!QI (t0))
+	if (!QI (qc::cu_ai_check_liquid ()))
 	{
 		return;
 	}
 	// self.ideal_yaw = cu_enemy_yaw();
-	F (OFS_RETURN) = qc::cu_enemy_yaw (game::self ());
-	game::self ().set (&qfields::ideal_yaw, F (OFS_RETURN));
+	t90 = qc::cu_enemy_yaw (game::self ());
+	game::self ().set (&qfields::ideal_yaw, t90);
 	// ChangeYaw ();
 	bi::ChangeYaw ();
 	// makevectors (self.angles);
@@ -2177,7 +2013,6 @@ void cu_ai_melee ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_melee);
 	float cu_ldmg;
-	int t0;
 	// if (!self.enemy)
 	if (!E (G->self)->enemy)
 	{
@@ -2185,16 +2020,11 @@ void cu_ai_melee ()
 		return;
 	}
 	// if (vlen(self.enemy.origin - self.origin) <= 60 || cu_EntitiesTouching(self, self.enemy))
-	t0 = QI (qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin) <= 60.0f);
-	if (!t0)
-	{
-		F (OFS_RETURN) = qc::cu_EntitiesTouching (G->self, Ent (QI (E (G->self)->enemy.bits ())));
-	}
-	if (QF (t0) || F (OFS_RETURN))
+	if ((qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin) <= 60.0f) ||
+	    qc::cu_EntitiesTouching (G->self, Ent (QI (E (G->self)->enemy.bits ()))))
 	{
 		// cu_ldmg = 3 + random() * 2; //(random() + random() + random()) * 3;
-		t0 = QI (qbi::random () * 2.0f);
-		cu_ldmg = 3.0f + QF (t0);
+		cu_ldmg = 3.0f + (qbi::random () * 2.0f);
 		// cu_T_Damage(self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
 		qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, qk::cu_DMGTYPE_MELEE);
 	}
@@ -2217,15 +2047,13 @@ void cu_ai_melee_side ()
 	// cu_ai_charge_side();
 	qc::cu_ai_charge_side ();
 	// if (vlen(self.enemy.origin - self.origin) > 60)
-	t0 = QI (qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin) > 60.0f);
-	if (t0)
+	if (qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin) > 60.0f)
 	{
 		// return;
 		return;
 	}
 	// if (!cu_CanDamage (self.enemy, self.origin))
-	t0 = QI (qc::cu_CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), E (G->self)->origin));
-	if (!t0)
+	if (!QI (qc::cu_CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), E (G->self)->origin)))
 	{
 		// return;
 		return;
@@ -2233,8 +2061,7 @@ void cu_ai_melee_side ()
 	// cu_ldmg = (random() + random() + random()) * 3;
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	cu_ldmg = QF (t0) * 3.0f;
+	cu_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
 	// cu_T_Damage(self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
 	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, qk::cu_DMGTYPE_MELEE);
 	// }
@@ -2282,16 +2109,13 @@ void cu_ai_walk (float cu_dist)
 	QVR_TRACY_SCOPE (tracyZone, "game: cu_ai_walk");
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_walk);
-	float t0;
 	// if (!cu_ai_check_liquid()) return;
-	t0 = qc::cu_ai_check_liquid ();
-	if (!QI (t0))
+	if (!QI (qc::cu_ai_check_liquid ()))
 	{
 		return;
 	}
 	// if (cu_FindTarget ())
-	t0 = qc::cu_FindTarget () != 0.0f;
-	if (QI (t0))
+	if (qc::cu_FindTarget () != 0.0f)
 	{
 		// return;
 		return;
@@ -2306,10 +2130,8 @@ void cu_ai_stand ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_stand);
-	float t0;
 	// if (!cu_ai_check_liquid()) return;
-	t0 = qc::cu_ai_check_liquid ();
-	if (!QI (t0))
+	if (!QI (qc::cu_ai_check_liquid ()))
 	{
 		return;
 	}
@@ -2320,8 +2142,7 @@ void cu_ai_stand ()
 		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 	// if (cu_FindTarget ())
-	t0 = qc::cu_FindTarget () != 0.0f;
-	if (QI (t0))
+	if (qc::cu_FindTarget () != 0.0f)
 	{
 		// return;
 		return;
@@ -2344,10 +2165,8 @@ void cu_ai_turn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_turn);
-	bool t0;
 	// if (cu_FindTarget ())
-	t0 = qc::cu_FindTarget () != 0.0f;
-	if (t0)
+	if (qc::cu_FindTarget () != 0.0f)
 	{
 		// return;
 		return;
@@ -2362,15 +2181,14 @@ void cu_ai_run_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_run_melee);
-	int t0;
+	float t90;
 	// self.ideal_yaw = cu_enemy_yaw();
-	F (OFS_RETURN) = qc::cu_enemy_yaw (game::self ());
-	game::self ().set (&qfields::ideal_yaw, F (OFS_RETURN));
+	t90 = qc::cu_enemy_yaw (game::self ());
+	game::self ().set (&qfields::ideal_yaw, t90);
 	// ChangeYaw ();
 	bi::ChangeYaw ();
 	// if (cu_FacingIdeal())
-	t0 = QI (qc::cu_FacingIdeal (game::self ()) != 0.0f);
-	if (t0)
+	if (qc::cu_FacingIdeal (game::self ()) != 0.0f)
 	{
 		// self.cu_th_melee ();
 		QCALLD (E (G->self)->cu_th_melee);
@@ -2385,15 +2203,14 @@ void cu_ai_run_missile ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_run_missile);
-	int t0;
+	float t90;
 	// self.ideal_yaw = cu_enemy_yaw();
-	F (OFS_RETURN) = qc::cu_enemy_yaw (game::self ());
-	game::self ().set (&qfields::ideal_yaw, F (OFS_RETURN));
+	t90 = qc::cu_enemy_yaw (game::self ());
+	game::self ().set (&qfields::ideal_yaw, t90);
 	// ChangeYaw ();
 	bi::ChangeYaw ();
 	// if (cu_FacingIdeal())
-	t0 = QI (qc::cu_FacingIdeal (game::self ()) != 0.0f);
-	if (t0)
+	if (qc::cu_FacingIdeal (game::self ()) != 0.0f)
 	{
 		// self.cu_th_missile ();
 		QCALLD (E (G->self)->cu_th_missile);
@@ -2413,7 +2230,6 @@ void cu_ai_run_slide (Ent self, float cu_dist)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_run_slide);
 	float cu_ofs;
-	int t0;
 	// self.ideal_yaw = cu_enemy_yaw();
 	self.set (&qfields::ideal_yaw, qc::cu_enemy_yaw (self));
 	// ChangeYaw ();
@@ -2431,8 +2247,7 @@ void cu_ai_run_slide (Ent self, float cu_dist)
 		cu_ofs = -90.0f;
 		// if (cu_walkmoveplus (self.ideal_yaw + cu_ofs, cu_dist))
 	}
-	t0 = QI (qc::cu_walkmoveplus (self, self->ideal_yaw + cu_ofs, cu_dist) != 0.0f);
-	if (t0)
+	if (qc::cu_walkmoveplus (self, self->ideal_yaw + cu_ofs, cu_dist) != 0.0f)
 	{
 		// return;
 		return;
@@ -2451,37 +2266,22 @@ void cu_ai_run (float cu_dist)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ai_run);
 	float t0;
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
+	int t1;
 	int cu_e;
 	// if (!cu_ai_check_liquid()) return; // died in slime/lava already
-	t0 = qc::cu_ai_check_liquid ();
-	if (!QI (t0))
+	if (!QI (qc::cu_ai_check_liquid ()))
 	{
 		return;
 	}
 	// if (self.enemy.classname != "player" && self.cu_oldenemy.classname == "player")
-	t0 = QCPP_SNE (E (E (G->self)->enemy)->classname, qstr::player);
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (E (E (G->self)->cu_oldenemy)->classname, qstr::player));
-	}
-	if (t0 && QF (t1))
+	if (QCPP_SNE (E (E (G->self)->enemy)->classname, qstr::player) &&
+	    QCPP_SEQ (E (E (G->self)->cu_oldenemy)->classname, qstr::player))
 	{
 		// self.frags += 1;
 		game::self ().set (&qfields::frags, E (G->self)->frags + 1.0f);
 		// if (((self.cu_customflags & cu_CFL_MELEEONLY) && self.frags > 100) || self.frags > 150)
 		t0 = (float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_MELEEONLY);
-		t1 = QI (t0 != 0.0f);
-		if (t1)
-		{
-			t1 = QI (E (G->self)->frags > 100.0f);
-		}
-		t0 = t0 && QF (t1);
-		if (!QI (t0))
-		{
-			t1 = QI (E (G->self)->frags > 150.0f);
-		}
-		if (t0 || QF (t1))
+		if ((t0 && (t0 != 0.0f) && (E (G->self)->frags > 100.0f)) || (E (G->self)->frags > 150.0f))
 		{
 			// self.frags = 0;
 			game::self ().set (&qfields::frags, 0.0f);
@@ -2493,8 +2293,7 @@ void cu_ai_run (float cu_dist)
 		}
 		// if (!cu_alive(self.enemy))
 	}
-	t0 = qc::cu_alive (Ent (QI (E (G->self)->enemy.bits ())));
-	if (!QI (t0))
+	if (!QI (qc::cu_alive (Ent (QI (E (G->self)->enemy.bits ())))))
 	{
 		// cu_e = self.enemy;
 		cu_e = E (G->self)->enemy.ofs ();
@@ -2503,8 +2302,7 @@ void cu_ai_run (float cu_dist)
 		// self.frags = 0;
 		game::self ().set (&qfields::frags, 0.0f);
 		// if (cu_alive(self.cu_oldenemy))
-		t0 = qc::cu_alive (Ent (QI (E (G->self)->cu_oldenemy.bits ()))) != 0.0f;
-		if (QI (t0))
+		if (qc::cu_alive (Ent (QI (E (G->self)->cu_oldenemy.bits ()))) != 0.0f)
 		{
 			// self.enemy = self.cu_oldenemy;
 			game::self ().set (&qfields::enemy, E (G->self)->cu_oldenemy);
@@ -2518,12 +2316,7 @@ void cu_ai_run (float cu_dist)
 			if (QCPP_SEQ (E (cu_e)->classname, qstr::player))
 			{
 				// if (!coop || !(cu_ReprioritizeEnemy()))
-				t0 = !G->coop;
-				if (!QI (t0))
-				{
-					t1 = QI (!qc::cu_ReprioritizeEnemy (game::self ()));
-				}
-				if (!(t0 || QF (t1)))
+				if (!(!G->coop || !qc::cu_ReprioritizeEnemy (game::self ())))
 				{
 					return;
 				}
@@ -2545,27 +2338,16 @@ void cu_ai_run (float cu_dist)
 	// cu_enemy_range = cu_range(self.enemy);
 	G->cu_enemy_range = qc::cu_range (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
 	// if (coop && self.cu_search_time < time)
-	t0 = G->coop != 0.0f;
-	if (QI (t0))
-	{
-		t0 = E (G->self)->cu_search_time < G->time;
-	}
-	if (G->coop && t0)
+	if (G->coop && (G->coop != 0.0f) && (E (G->self)->cu_search_time < G->time))
 	{
 		// cu_ReprioritizeEnemy();
 		qc::cu_ReprioritizeEnemy (game::self ());
 	}
 	// if (cu_enemy_vis && !(self.enemy.cu_customflags & (cu_CFL_PLUNGE|cu_CFL_LIMBO)))
-	t0 = G->cu_enemy_vis != 0.0f;
-	if (QI (t0))
-	{
-		t0 = !(float)((int)E (E (G->self)->enemy)->cu_customflags & (int)2112.0f);
-	}
-	if (G->cu_enemy_vis && t0)
+	if (G->cu_enemy_vis && (G->cu_enemy_vis != 0.0f) && !(float)((int)E (E (G->self)->enemy)->cu_customflags & (int)2112.0f))
 	{
 		// if (self.cu_th_checkattack())
-		t0 = QCALLDF (E (G->self)->cu_th_checkattack) != 0.0f;
-		if (QI (t0))
+		if (QCALLDF (E (G->self)->cu_th_checkattack) != 0.0f)
 		{
 			// if (self.cu_attack_state == cu_AS_MISSILE)
 			if (E (G->self)->cu_attack_state == qk::AS_MISSILE)

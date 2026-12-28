@@ -13,9 +13,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity_x = 16;
@@ -25,9 +22,6 @@ constexpr int avelocity_x = 22;
 constexpr int avelocity_y = 23;
 constexpr int avelocity_z = 24;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -69,16 +63,8 @@ void hipRubbleTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hipRubbleTouch);
-	float t0;
-	bool t1;
 	// if(self.lip || vlen(self.velocity) < 10.0)
-	t0 = E (G->self)->lip;
-	t1 = t0 != 0.0f;
-	if (!t1)
-	{
-		t1 = qbi::vlen (E (G->self)->velocity) < 10.0f;
-	}
-	if (t0 || t1)
+	if (E (G->self)->lip || (qbi::vlen (E (G->self)->velocity) < 10.0f))
 	{
 		// return;
 		return;
@@ -101,7 +87,7 @@ void hipThrowRubble (Ent self, Str rubblename)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hipThrowRubble);
-	int newent, t0, t1;
+	int newent;
 	// newent = spawn();
 	newent = bi::spawn ().ofs ();
 	// newent.origin = self.origin;
@@ -111,36 +97,27 @@ void hipThrowRubble (Ent self, Str rubblename)
 	// setsize(newent, '0 0 0', '0 0 0');
 	bi::setsize (Ent (newent), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// newent.velocity_x = 70 * crandom();
-	t0 = QI (70.0f * qc::crandom ());
-	QSETF (newent, fld::velocity_x, 376808, QF (t0));
+	QSETF (newent, fld::velocity_x, 376808, 70.0f * qc::crandom ());
 	// newent.velocity_y = 70 * crandom();
-	t0 = QI (70.0f * qc::crandom ());
-	QSETF (newent, fld::velocity_y, 376812, QF (t0));
+	QSETF (newent, fld::velocity_y, 376812, 70.0f * qc::crandom ());
 	// newent.velocity_z = 140 + 70 * random();
-	t0 = QI (70.0f * qbi::random ());
-	QSETF (newent, fld::velocity_z, 376817, 140.0f + QF (t0));
+	QSETF (newent, fld::velocity_z, 376817, 140.0f + (70.0f * qbi::random ()));
 	// newent.movetype = MOVETYPE_BOUNCE;
 	Ent (newent).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// newent.solid = SOLID_BBOX;
 	Ent (newent).set (&qfields::solid, qk::SOLID_BBOX);
 	// newent.avelocity_x = random()*600;
-	t0 = QI (qbi::random () * 600.0f);
-	QSETF (newent, fld::avelocity_x, 376825, QF (t0));
+	QSETF (newent, fld::avelocity_x, 376825, qbi::random () * 600.0f);
 	// newent.avelocity_y = random()*600;
-	t0 = QI (qbi::random () * 600.0f);
-	QSETF (newent, fld::avelocity_y, 376829, QF (t0));
+	QSETF (newent, fld::avelocity_y, 376829, qbi::random () * 600.0f);
 	// newent.avelocity_z = random()*600;
-	t0 = QI (qbi::random () * 600.0f);
-	QSETF (newent, fld::avelocity_z, 376833, QF (t0));
+	QSETF (newent, fld::avelocity_z, 376833, qbi::random () * 600.0f);
 	// newent.think = SUB_Remove;
 	Ent (newent).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// newent.touch = hipRubbleTouch;
 	Ent (newent).set (&qfields::touch, game::Fn (fnum::hipRubbleTouch));
 	// newent.nextthink = time + 13 + random()*10;
-	t0 = QI (G->time + 13.0f);
-	t1 = QI (qbi::random () * 10.0f);
-	t0 = QI (QF (t0) + QF (t1));
-	Ent (newent).set (&qfields::nextthink, QF (t0));
+	Ent (newent).set (&qfields::nextthink, (G->time + 13.0f) + (qbi::random () * 10.0f));
 	// newent.frame = 0;
 	Ent (newent).set (&qfields::frame, 0.0f);
 	// newent.flags = 0;

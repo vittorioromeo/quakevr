@@ -10,16 +10,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int volume = 540;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -462,7 +456,7 @@ void ad_ambient_custom_play ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_custom_play);
 	const Ent self = game::self ();
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
+	float t1;
 	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
@@ -476,8 +470,7 @@ void ad_ambient_custom_play ()
 	{
 		// self.volume = self.t_width + (random() * self.t_length);
 		t0 = self->t_width;
-		F (OFS_RETURN) = qbi::random ();
-		t0 = t0 + (F (OFS_RETURN) * self->t_length);
+		t0 = t0 + (qbi::random () * self->t_length);
 		t1 = QF (QCPP_ADDRESS (G->self, fld::volume, 536779));
 		QCPP_STOREP (QI (t1), QI (t0));
 		// if (self.volume > 1) self.volume = 1;
@@ -490,8 +483,7 @@ void ad_ambient_custom_play ()
 	if (self->ad_check_weather == 1.0f)
 	{
 		// if (ad_query_weathersystem() == ad_TRUE) {
-		F (OFS_RETURN) = qc::ad_query_weathersystem ();
-		if (F (OFS_RETURN) == 1.0f)
+		if (qc::ad_query_weathersystem () == 1.0f)
 		{
 			// sound (self, self.impulse, self.noise, self.volume, self.speed);
 			qc::sound (G->self, self->impulse, self->noise, self->volume, self->speed);
@@ -501,12 +493,7 @@ void ad_ambient_custom_play ()
 	}
 	else
 	{
-		t0 = QCPP_SNE (self->noise2, qstr::empty);
-		if (QI (t0))
-		{
-			t1 = qbi::random () < 0.5f;
-		}
-		if (t0 && t1)
+		if (QCPP_SNE (self->noise2, qstr::empty) && (qbi::random () < 0.5f))
 		{
 			// sound (self, self.impulse, self.noise2, self.volume, self.speed);
 			qc::sound (G->self, self->impulse, self->noise2, self->volume, self->speed);
@@ -544,10 +531,7 @@ void ad_ambient_custom_play ()
 	}
 	else
 	{
-		t0 = G->time + self->delay;
-		F (OFS_RETURN) = qbi::random ();
-		t0 = t0 + (F (OFS_RETURN) * self->wait);
-		self.set (&qfields::nextthink, t0);
+		self.set (&qfields::nextthink, (G->time + self->delay) + (qbi::random () * self->wait));
 		// self.think = ad_ambient_custom_play;
 	}
 	self.set (&qfields::think, game::Fn (fnum::ad_ambient_custom_play));
@@ -635,8 +619,6 @@ void ad_ambient_custom_sound ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_custom_sound);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (self.noise == "") {
 	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
 	{
@@ -669,12 +651,7 @@ void ad_ambient_custom_sound ()
 	// self.state = ad_STATE_OFF;
 	game::self ().set (&qfields::state, qk::ad_STATE_OFF);
 	// if (self.volume <= 0 || self.volume > 1) self.volume = 1;
-	t0 = QI (E (G->self)->volume <= 0.0f);
-	if (!t0)
-	{
-		t1 = E (G->self)->volume > 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((E (G->self)->volume <= 0.0f) || (E (G->self)->volume > 1.0f))
 	{
 		game::self ().set (&qfields::volume, 1.0f);
 	}
@@ -761,10 +738,7 @@ void ad_ambient_custom_sound ()
 	if (E (G->self)->waitmin > 0.0f)
 	{
 		// self.nextthink = time + self.waitmin + random()*self.waitmin;
-		t0 = QI (G->time + E (G->self)->waitmin);
-		F (OFS_RETURN) = qbi::random ();
-		t0 = QI (QF (t0) + (F (OFS_RETURN) * E (G->self)->waitmin));
-		game::self ().set (&qfields::nextthink, QF (t0));
+		game::self ().set (&qfields::nextthink, (G->time + E (G->self)->waitmin) + (qbi::random () * E (G->self)->waitmin));
 		// self.think = self.ad_estate_on;
 		game::self ().set (&qfields::think, E (G->self)->ad_estate_on);
 		// };
@@ -866,7 +840,6 @@ void ad_ambient_custom_rumble ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_custom_rumble);
-	float t0;
 	// precache_sound ("ambience/rumble1.wav");
 	bi::precache_sound (qstr::ambience_rumble1_wav);
 	// precache_sound ("ambience/rumble2.wav");
@@ -876,8 +849,7 @@ void ad_ambient_custom_rumble ()
 	// if (self.count < 0) self.count = random()*3;
 	if (E (G->self)->count < 0.0f)
 	{
-		t0 = qbi::random () * 3.0f;
-		game::self ().set (&qfields::count, t0);
+		game::self ().set (&qfields::count, qbi::random () * 3.0f);
 	}
 	// if (self.count <= 1) {
 	if (E (G->self)->count <= 1.0f)
@@ -888,8 +860,7 @@ void ad_ambient_custom_rumble ()
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// if (random() < 0.5) self.noise2 = "ambience/rumble2.wav";
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::self ().set (&qfields::noise2, qstr::ambience_rumble2_wav);
 				// else self.noise2 = "ambience/rumble3.wav";
@@ -909,8 +880,7 @@ void ad_ambient_custom_rumble ()
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// if (random() < 0.5) self.noise2 = "ambience/rumble1.wav";
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::self ().set (&qfields::noise2, qstr::ambience_rumble1_wav);
 				// else self.noise2 = "ambience/rumble3.wav";
@@ -930,8 +900,7 @@ void ad_ambient_custom_rumble ()
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// if (random() < 0.5) self.noise2 = "ambience/rumble1.wav";
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::self ().set (&qfields::noise2, qstr::ambience_rumble1_wav);
 				// else self.noise2 = "ambience/rumble2.wav";
@@ -966,8 +935,7 @@ void ad_ambient_custom_rumble ()
 	// if (!self.waitmin) self.waitmin = 6 + random()*6;
 	if (!QI (E (G->self)->waitmin))
 	{
-		t0 = qbi::random () * 6.0f;
-		game::self ().set (&qfields::waitmin, 6.0f + t0);
+		game::self ().set (&qfields::waitmin, 6.0f + (qbi::random () * 6.0f));
 	}
 	// ad_ambient_custom_sound();
 	qc::ad_ambient_custom_sound ();
@@ -979,7 +947,6 @@ void ad_ambient_custom_wind ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_custom_wind);
-	float t0;
 	// precache_sound ("ambience/windgust1.wav");
 	bi::precache_sound (qstr::ambience_windgust1_wav);
 	// precache_sound ("ambience/windgust2.wav");
@@ -995,8 +962,7 @@ void ad_ambient_custom_wind ()
 	// if (self.count < 0) self.count = random()*6;
 	if (E (G->self)->count < 0.0f)
 	{
-		t0 = qbi::random () * 6.0f;
-		game::self ().set (&qfields::count, t0);
+		game::self ().set (&qfields::count, qbi::random () * 6.0f);
 	}
 	// if (self.count <= 1) {
 	if (E (G->self)->count <= 1.0f)
@@ -1007,8 +973,7 @@ void ad_ambient_custom_wind ()
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// if (random() < 0.5) self.noise2 = "ambience/windgust2.wav";
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::self ().set (&qfields::noise2, qstr::ambience_windgust2_wav);
 				// else self.noise2 = "ambience/windgust3.wav";
@@ -1028,8 +993,7 @@ void ad_ambient_custom_wind ()
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// if (random() < 0.5) self.noise2 = "ambience/windgust1.wav";
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::self ().set (&qfields::noise2, qstr::ambience_windgust1_wav);
 				// else self.noise2 = "ambience/windgust3.wav";
@@ -1049,8 +1013,7 @@ void ad_ambient_custom_wind ()
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// if (random() < 0.5) self.noise2 = "ambience/windgust1.wav";
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::self ().set (&qfields::noise2, qstr::ambience_windgust1_wav);
 				// else self.noise2 = "ambience/windgust2.wav";
@@ -1070,8 +1033,7 @@ void ad_ambient_custom_wind ()
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// if (random() < 0.5) self.noise2 = "ambience/windgust5.wav";
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::self ().set (&qfields::noise2, qstr::ambience_windgust5_wav);
 				// else self.noise2 = "ambience/windgust6.wav";
@@ -1091,8 +1053,7 @@ void ad_ambient_custom_wind ()
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// if (random() < 0.5) self.noise2 = "ambience/windgust4.wav";
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::self ().set (&qfields::noise2, qstr::ambience_windgust4_wav);
 				// else self.noise2 = "ambience/windgust6.wav";
@@ -1112,8 +1073,7 @@ void ad_ambient_custom_wind ()
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// if (random() < 0.5) self.noise2 = "ambience/windgust4.wav";
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::self ().set (&qfields::noise2, qstr::ambience_windgust4_wav);
 				// else self.noise2 = "ambience/windgust5.wav";
@@ -1147,8 +1107,7 @@ void ad_ambient_custom_wind ()
 	// if (!self.waitmin) self.waitmin = 4 + random()*4;
 	if (!QI (E (G->self)->waitmin))
 	{
-		t0 = qbi::random () * 4.0f;
-		game::self ().set (&qfields::waitmin, 4.0f + t0);
+		game::self ().set (&qfields::waitmin, 4.0f + (qbi::random () * 4.0f));
 	}
 	// ad_ambient_custom_sound();
 	qc::ad_ambient_custom_sound ();
@@ -1160,7 +1119,6 @@ void ad_ambient_custom_wood ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_custom_wood);
-	float t0;
 	// precache_sound ("ambience/woodcreak2a.wav");
 	bi::precache_sound (qstr::ambience_woodcreak2a_wav);
 	// precache_sound ("ambience/woodcreak2b.wav");
@@ -1172,8 +1130,7 @@ void ad_ambient_custom_wood ()
 	// if (self.count < 0) self.count = random()*4;
 	if (E (G->self)->count < 0.0f)
 	{
-		t0 = qbi::random () * 4.0f;
-		game::self ().set (&qfields::count, t0);
+		game::self ().set (&qfields::count, qbi::random () * 4.0f);
 	}
 	// if (self.count <= 1) {
 	if (E (G->self)->count <= 1.0f)
@@ -1184,8 +1141,7 @@ void ad_ambient_custom_wood ()
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// if (random() < 0.5) self.noise2 = "ambience/woodcreak2b.wav";
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::self ().set (&qfields::noise2, qstr::ambience_woodcreak2b_wav);
 				// else self.noise2 = "ambience/woodcreak2c.wav";
@@ -1205,8 +1161,7 @@ void ad_ambient_custom_wood ()
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// if (random() < 0.5) self.noise2 = "ambience/woodcreak2c.wav";
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::self ().set (&qfields::noise2, qstr::ambience_woodcreak2c_wav);
 				// else self.noise2 = "ambience/woodcreak2d.wav";
@@ -1226,8 +1181,7 @@ void ad_ambient_custom_wood ()
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// if (random() < 0.5) self.noise2 = "ambience/woodcreak2a.wav";
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::self ().set (&qfields::noise2, qstr::ambience_woodcreak2a_wav);
 				// else self.noise2 = "ambience/woodcreak2d.wav";
@@ -1247,8 +1201,7 @@ void ad_ambient_custom_wood ()
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// if (random() < 0.5) self.noise2 = "ambience/woodcreak2a.wav";
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::self ().set (&qfields::noise2, qstr::ambience_woodcreak2a_wav);
 				// else self.noise2 = "ambience/woodcreak2b.wav";
@@ -1282,8 +1235,7 @@ void ad_ambient_custom_wood ()
 	// if (!self.waitmin) self.waitmin = 8 + random()*8;
 	if (!QI (E (G->self)->waitmin))
 	{
-		t0 = qbi::random () * 8.0f;
-		game::self ().set (&qfields::waitmin, 8.0f + t0);
+		game::self ().set (&qfields::waitmin, 8.0f + (qbi::random () * 8.0f));
 	}
 	// ad_ambient_custom_sound();
 	qc::ad_ambient_custom_sound ();
@@ -1295,7 +1247,6 @@ void ad_ambient_custom_chime ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_custom_chime);
-	int t0;
 	// if (self.noise == "") self.noise = "ambience/chimes.wav";
 	if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
 	{
@@ -1324,8 +1275,7 @@ void ad_ambient_custom_chime ()
 	// if (!self.waitmin) self.waitmin = 10 + random()*10;
 	if (!QI (E (G->self)->waitmin))
 	{
-		t0 = QI (qbi::random () * 10.0f);
-		game::self ().set (&qfields::waitmin, 10.0f + QF (t0));
+		game::self ().set (&qfields::waitmin, 10.0f + (qbi::random () * 10.0f));
 	}
 	// if (!self.ad_waitmin2) self.ad_waitmin2 = -1;
 	if (!QI (E (G->self)->ad_waitmin2))

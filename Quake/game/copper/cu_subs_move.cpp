@@ -9,16 +9,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int nextthink = 46;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -184,13 +178,13 @@ void cu_shadowmonitor_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shadowmonitor_think);
+	float t90;
 	float cu_frac, t0;
 	int cu_o, t1;
 	// entity cu_o = self.owner;
 	cu_o = self->owner.ofs ();
 	// cu_frac = vlen(cu_o.origin - self.pos2) / vlen(self.pos2 - self.pos1);
-	t0 = qbi::vlen (E (cu_o)->origin - self->pos2);
-	cu_frac = t0 / qbi::vlen (self->pos2 - self->pos1);
+	cu_frac = qbi::vlen (E (cu_o)->origin - self->pos2) / qbi::vlen (self->pos2 - self->pos1);
 	// if (self.cu_customflags & cu_CFL_INVLIGHT)
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_INVLIGHT) != 0.0f)
 	{
@@ -210,16 +204,11 @@ void cu_shadowmonitor_think (Ent self)
 	if (!QI (t0))
 	{
 		// cu_localtime(cu_o) > self.cu_lifetime_finished ||
-		F (OFS_RETURN) = qc::cu_localtime (Ent (cu_o));
-		t1 = QI (F (OFS_RETURN) > self->cu_lifetime_finished);
+		t90 = qc::cu_localtime (Ent (cu_o));
+		t1 = QI (t90 > self->cu_lifetime_finished);
 	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		// self.state != cu_o.state)
-		t1 = QI (self->state != E (cu_o)->state);
-	}
-	if (t0 || QF (t1))
+	// self.state != cu_o.state)
+	if (t0 || QF (t1) || (self->state != E (cu_o)->state))
 	{
 		// remove(self);
 		bi::remove (self);
@@ -232,11 +221,10 @@ void cu_SUB_CalcMoveLight (Ent self, glm::vec3 cu_tstart, glm::vec3 cu_tdest, fl
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_CalcMoveLight);
-	float t0, t1;
+	float t0;
 	int cu_mon;
 	// if (self.style || self.cu_switchshadstyle)
-	t0 = self->style;
-	if (t0 || self->cu_switchshadstyle)
+	if (self->style || self->cu_switchshadstyle)
 	{
 		// entity cu_mon = spawn();
 		cu_mon = bi::spawn ().ofs ();
@@ -248,9 +236,7 @@ void cu_SUB_CalcMoveLight (Ent self, glm::vec3 cu_tstart, glm::vec3 cu_tdest, fl
 		Ent (cu_mon).set (&qfields::state, self->state);
 		// cu_mon.cu_lifetime_finished = cu_localtime(self) + vlen(cu_tdest - self.origin) / cu_tspeed;
 		t0 = qc::cu_localtime (self);
-		t1 = qbi::vlen (cu_tdest - self->origin) / cu_tspeed;
-		t0 = t0 + t1;
-		Ent (cu_mon).set (&qfields::cu_lifetime_finished, t0);
+		Ent (cu_mon).set (&qfields::cu_lifetime_finished, t0 + (qbi::vlen (cu_tdest - self->origin) / cu_tspeed));
 		// cu_mon.think = cu_shadowmonitor_think;
 		Ent (cu_mon).set (&qfields::think, game::Fn (fnum::cu_shadowmonitor_think));
 		// cu_mon.nextthink = time;

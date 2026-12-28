@@ -9,15 +9,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -56,7 +47,7 @@ float VR_Status_Wet (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Status_Wet);
-	float level, ternary, liquid, ternary_77503, dry, dt, t0;
+	float level, ternary, liquid, ternary_77503, dry, dt;
 	// float level = (e.flags & FL_CLIENT) ? e.waterlevel : VR_Liquid_Level(e);
 	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -78,8 +69,7 @@ float VR_Status_Wet (Ent e)
 	}
 	liquid = ternary_77503;
 	// if(VR_Liquid_IsWet(liquid))
-	t0 = qc::VR_Liquid_IsWet (liquid) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Liquid_IsWet (liquid) != 0.0f)
 	{
 		// VR_Status_Soak(e, level);
 		qc::VR_Status_Soak (e, level);
@@ -109,8 +99,7 @@ float VR_Status (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Status);
-	float s, t1;
-	int t0;
+	float s;
 	// float s = 0;
 	s = 0.0f;
 	// if(e.burn_fire != world)
@@ -120,8 +109,7 @@ float VR_Status (Ent e)
 		s = (float)((int)s | (int)qk::VR_STATUS_BURNING);
 	}
 	// if(VR_Status_Wet(e) > 0)
-	t0 = QI (qc::VR_Status_Wet (e) > 0.0f);
-	if (t0)
+	if (qc::VR_Status_Wet (e) > 0.0f)
 	{
 		// s = s | VR_STATUS_WET;
 		s = (float)((int)s | (int)qk::VR_STATUS_WET);
@@ -133,13 +121,7 @@ float VR_Status (Ent e)
 		s = (float)((int)s | (int)qk::VR_STATUS_SHOCKED);
 	}
 	// if(e.vr_knockdown || e.vr_parry_stagger_until > time)
-	t0 = QI (E (e)->vr_knockdown);
-	t1 = QF (t0) != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = E (e)->vr_parry_stagger_until > G->time;
-	}
-	if (QF (t0) || t1)
+	if (E (e)->vr_knockdown || (E (e)->vr_parry_stagger_until > G->time))
 	{
 		// s = s | VR_STATUS_STUNNED;
 		s = (float)((int)s | (int)qk::VR_STATUS_STUNNED);

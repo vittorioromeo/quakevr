@@ -14,17 +14,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -127,8 +121,6 @@ void ad_ftop_track (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ftop_track);
-	int t0;
-	glm::vec3 v0;
 	// if (self.enemy == world) {
 	if (self->enemy == G->world)
 	{
@@ -163,9 +155,11 @@ void ad_ftop_track (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_particle_debuff(self.origin+v_forward*32, 96, rint(10+random()*40), ad_PARTICLE_BURST_FIRE);
-	v0 = self->origin + (G->v_forward * 32.0f);
-	t0 = QI (qbi::random () * 40.0f);
-	qc::ad_particle_debuff (self, v0, 96.0f, qbi::rint (10.0f + QF (t0)), qk::ad_PARTICLE_BURST_FIRE);
+	qc::ad_particle_debuff (self,
+	                        self->origin + (G->v_forward * 32.0f),
+	                        96.0f,
+	                        qbi::rint (10.0f + (qbi::random () * 40.0f)),
+	                        qk::ad_PARTICLE_BURST_FIRE);
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if (self.enemy == world) {
@@ -619,8 +613,7 @@ void ad_monster_firetopboss (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_firetopboss);
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

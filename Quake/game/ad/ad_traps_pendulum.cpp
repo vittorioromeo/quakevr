@@ -13,21 +13,12 @@
 
 namespace
 {
-namespace g
-{
-constexpr int ad_pend_short = 27878;
-constexpr int ad_pend_Y = 27800;
-constexpr int ad_pend_X = 27722;
-} // namespace g
 namespace fld
 {
 constexpr int velocity_x = 16;
 constexpr int velocity_y = 17;
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -212,7 +203,6 @@ void ad_trap_pendsize (Ent self, float ad_frame_seq)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendsize);
-	float t0;
 	// self.cnt = ad_frame_seq * 2;
 	self.set (&qfields::cnt, ad_frame_seq * 2.0f);
 	// if (self.spawnflags & ad_PEND_SHORT) {
@@ -257,8 +247,8 @@ void ad_trap_pendsize (Ent self, float ad_frame_seq)
 	if (self->think)
 	{
 		// self.cnt = 0.05 + (fabs(ad_PEND_MIDFRAME - (ad_frame_seq + 1)) * 0.02);
-		t0 = qbi::fabs (qk::ad_PEND_MIDFRAME - (ad_frame_seq + 1.0f)) * 0.0199999996f;
-		self.set (&qfields::cnt, 0.0500000007f + t0);
+		self.set (&qfields::cnt,
+		          0.0500000007f + (qbi::fabs (qk::ad_PEND_MIDFRAME - (ad_frame_seq + 1.0f)) * 0.0199999996f));
 		// self.nextthink = time + self.cnt;
 		self.set (&qfields::nextthink, G->time + self->cnt);
 	}
@@ -270,8 +260,6 @@ static void ad_pend_swing1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_pend_swing1 =[ $pend_frame1, ad_pend_swing2 ] {
-	float t0;
-	int t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) self.think = ad_pend_idle1;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -289,13 +277,7 @@ static void ad_pend_swing1_act (Ent self)
 	// self.count = self.count + 1;
 	self.set (&qfields::count, self->count + 1.0f);
 	// if (self.spawnflags & ad_PEND_ONESWING && self.count > 2) {
-	t0 = (float)((int)self->spawnflags & (int)qk::ad_PEND_ONESWING);
-	t1 = QI (t0 != 0.0f);
-	if (t1)
-	{
-		t1 = QI (self->count > 2.0f);
-	}
-	if (t0 && QF (t1))
+	if ((float)((int)self->spawnflags & (int)qk::ad_PEND_ONESWING) && (self->count > 2.0f))
 	{
 		// self.state = ad_STATE_OFF;
 		self.set (&qfields::state, qk::ad_STATE_OFF);
@@ -331,8 +313,6 @@ static void ad_pend_swing21_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_pend_swing21 =[ $pend_frame13, ad_pend_swing22 ] {
-	float t0;
-	int t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) self.think = ad_pend_idle21;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -350,13 +330,7 @@ static void ad_pend_swing21_act (Ent self)
 	// self.count = self.count + 1;
 	self.set (&qfields::count, self->count + 1.0f);
 	// if (self.spawnflags & ad_PEND_ONESWING && self.count > 2) {
-	t0 = (float)((int)self->spawnflags & (int)qk::ad_PEND_ONESWING);
-	t1 = QI (t0 != 0.0f);
-	if (t1)
-	{
-		t1 = QI (self->count > 2.0f);
-	}
-	if (t0 && QF (t1))
+	if ((float)((int)self->spawnflags & (int)qk::ad_PEND_ONESWING) && (self->count > 2.0f))
 	{
 		// self.state = ad_STATE_OFF;
 		self.set (&qfields::state, qk::ad_STATE_OFF);
@@ -399,8 +373,7 @@ void ad_trap_pendulum_touch ()
 		return;
 	}
 	// if (ad_trigger_check_body(other,ad_DEAD_EXPLODE)) return;
-	t0 = qc::ad_trigger_check_body (G->other, qk::ad_DEAD_EXPLODE) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_trigger_check_body (G->other, qk::ad_DEAD_EXPLODE) != 0.0f)
 	{
 		return;
 	}
@@ -462,17 +435,10 @@ void ad_trap_pendulum_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendulum_fire);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// self.count = 0;
 	self.set (&qfields::count, 0.0f);
 	// if (self.frame != 0 && self.frame != ad_PEND_MAXFRAME)
-	t0 = QI (self->frame != 0.0f);
-	if (t0)
-	{
-		t1 = self->frame != qk::ad_PEND_MAXFRAME;
-	}
-	if (QF (t0) && t1)
+	if ((self->frame != 0.0f) && (self->frame != qk::ad_PEND_MAXFRAME))
 	{
 		// self.frame = self.ad_frame_override;
 		self.set (&qfields::frame, self->ad_frame_override);
@@ -488,8 +454,7 @@ void ad_trap_pendulum_fire (Ent self)
 		self.set (&qfields::think, game::Fn (fnum::ad_pend_swing13));
 		// self.nextthink = time + 0.01 + self.wait;
 	}
-	t0 = QI ((G->time + 0.00999999978f) + self->wait);
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, (G->time + 0.00999999978f) + self->wait);
 	// };
 }
 

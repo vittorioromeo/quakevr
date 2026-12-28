@@ -24,9 +24,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
@@ -34,9 +31,6 @@ constexpr int goalentity = 88;
 constexpr int effects = 32;
 constexpr int search_time = 472;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -390,9 +384,7 @@ float range (Ent self, Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::range);
-	float t2 = F (77999); // (read before written on a path: the VM's slot)
-	float r, scale, t0;
-	int t1 = I (77998); // (read before written on a path: the VM's slot)
+	float r, scale;
 	glm::vec3 spot1, spot2;
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
@@ -412,17 +404,7 @@ float range (Ent self, Ent targ)
 		scale = 1.0f;
 		// if(r < 120 && !(self.vr_ai_target == targ && self.vr_ai_gate > 0))
 	}
-	t0 = r < 120.0f;
-	if (QI (t0))
-	{
-		t1 = QI (self->vr_ai_target == targ);
-		if (t1)
-		{
-			t2 = self->vr_ai_gate > 0.0f;
-		}
-		t1 = QI (!(QF (t1) && t2));
-	}
-	if (t0 && QF (t1))
+	if ((r < 120.0f) && !((self->vr_ai_target == targ) && (self->vr_ai_gate > 0.0f)))
 	{
 		// return RANGE_MELEE;
 		return 0.0f;
@@ -448,27 +430,11 @@ glm::vec3 VR_SightOfs (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SightOfs);
-	float t4 = F (77998); // (read before written on a path: the VM's slot)
-	float t0;
 	glm::vec3 o;
 	// if(e.headpos == '0 0 0' || !VRHasBit(e.vrbits0, QVR_VRBITS0_CROUCHED) || e.classname != "player" ||
-	t0 = qveq (E (e)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f));
-	if (!QI (t0))
-	{
-		t4 = !(!(!(float)((int)E (e)->vrbits0 & (int)8388608.0f)));
-	}
-	t0 = t0 || t4;
-	if (!QI (t0))
-	{
-		t4 = QCPP_SNE (E (e)->classname, qstr::player);
-	}
-	t0 = t0 || t4;
-	if (!QI (t0))
-	{
-		// !cvar_hget(cvarh_vr_crouch_sight))
-		t4 = !qbi::cvar_hget (G->cvarh_vr_crouch_sight);
-	}
-	if (t0 || t4)
+	// !cvar_hget(cvarh_vr_crouch_sight))
+	if (qveq (E (e)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f)) || !(!(!(float)((int)E (e)->vrbits0 & (int)8388608.0f))) ||
+	    QCPP_SNE (E (e)->classname, qstr::player) || !qbi::cvar_hget (G->cvarh_vr_crouch_sight))
 	{
 		// return e.view_ofs;
 		return E (e)->view_ofs;
@@ -487,7 +453,6 @@ float visible (Ent self, Ent client)
 	QCPP_VM ();
 	const FnFrame frame (fnum::visible);
 	float res, track, ranged, t0, t1;
-	int t2 = I (78001); // (read before written on a path: the VM's slot)
 	glm::vec3 spot1, spot2, v0;
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
@@ -496,16 +461,7 @@ float visible (Ent self, Ent client)
 	spot2 = v0 + qc::VR_SightOfs (client);
 	// float track = (self.flags & FL_MONSTER) && (client == self.enemy || self.enemy == world);
 	t0 = (float)((int)self->flags & (int)qk::FL_MONSTER);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = client == self->enemy;
-		if (!QI (t1))
-		{
-			t2 = QI (self->enemy == G->world);
-		}
-		t1 = t1 || QF (t2);
-	}
+	t1 = (t0 != 0.0f) && ((client == self->enemy) || (self->enemy == G->world));
 	track = t0 && t1;
 	// if(track)
 	if (track != 0.0f)
@@ -576,13 +532,7 @@ float visible (Ent self, Ent client)
 		// self.vr_ai_gate = portal_ai_sight(self, client, spot1, spot2, 0);
 		self.set (&qfields::vr_ai_gate, bi::portal_ai_sight (self, client, spot1, spot2, 0.0f));
 		// if(!ranged && !(portal_ai_gateinfo(self.vr_ai_gate, 1) & 2)) { self.vr_ai_gate = 0; }
-		t0 = !ranged;
-		if (QI (t0))
-		{
-			t1 = (float)((int)bi::portal_ai_gateinfo (self->vr_ai_gate, 1.0f) & (int)2.0f);
-			t1 = !t1;
-		}
-		if (t0 && t1)
+		if (!ranged && !((float)((int)bi::portal_ai_gateinfo (self->vr_ai_gate, 1.0f) & (int)2.0f)))
 		{
 			self.set (&qfields::vr_ai_gate, 0.0f);
 		}
@@ -733,8 +683,7 @@ void HuntTarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::HuntTarget);
-	float t2 = F (78001); // (read before written on a path: the VM's slot)
-	int t0, t1;
+	int t1;
 	// ghostgun (2026-12-03): one knocked down (a ragdoll, or its get-up's frames: .vr_knockdown) keeps its knockdown's
 	// think: told of a target then (a tug's FoundTarget on a downed armed humanoid, vr_armedgrunt_play), it hunts once
 	// up. Its th_run on a ragdoll lost its get-up for good, its prop still firing as it lay ("a knocked-down grunt could
@@ -746,17 +695,8 @@ void HuntTarget (Ent self)
 	t1 = QCPP_ADDRESS (self, fld::goalentity, 87526);
 	QCPP_STOREP (t1, self->enemy);
 	// if(self.classname == "monster_tarbaby" && (!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TBABY_LIVID)))
-	t0 = QI (QCPP_SEQ (self->classname, qstr::monster_tarbaby));
-	if (t0)
-	{
-		t1 = QI (!qc::VR_OtherFlags ());
-		if (t1)
-		{
-			t2 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TBABY_LIVID);
-		}
-		t1 = QI (QF (t1) && t2);
-	}
-	if (QF (t0) && QF (t1))
+	if (QCPP_SEQ (self->classname, qstr::monster_tarbaby) && !qc::VR_OtherFlags () &&
+	    (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TBABY_LIVID))
 	{
 		// self.think = self.th_missile;
 		self.set (&qfields::think, self->th_missile);
@@ -804,8 +744,11 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_ogre))
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_SIGHT, "ogre/ogwake.wav"), 1, ATTN_NORM); // (QVR: MG3's rocket ogre's)
-		I (OFS_RETURN) = qc::MG3_RocketOgre_Sound (self, qk::MG3_RO_SIGHT, qstr::ogre_ogwake_wav).id ();
-		qc::sound (self, qk::CHAN_VOICE, game::Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+		qc::sound (self,
+		           qk::CHAN_VOICE,
+		           qc::MG3_RocketOgre_Sound (self, qk::MG3_RO_SIGHT, qstr::ogre_ogwake_wav),
+		           1.0f,
+		           qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -879,8 +822,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_ranged_knight))
 	{
 		// sound(self, CHAN_VOICE, MG3_RKnight_SightSound(), 1, ATTN_NORM);
-		I (OFS_RETURN) = qc::MG3_RKnight_SightSound ().id ();
-		qc::sound (self, qk::CHAN_VOICE, game::Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, qc::MG3_RKnight_SightSound (), 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -1013,7 +955,6 @@ void FoundTarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::FoundTarget);
-	int t0, t1;
 	// if(self.enemy.classname == "player")
 	if (QCPP_SEQ (E (self->enemy)->classname, qstr::player))
 	{
@@ -1021,13 +962,7 @@ void FoundTarget (Ent self)
 		if (self->charmed != 0.0f)
 		{
 			// if((self.charmer == self.enemy) || (self.charmer == self.enemy.charmer))
-			t1 = self->enemy.ofs ();
-			t0 = QI (self->charmer.ofs () == t1);
-			if (!t0)
-			{
-				t1 = QI (self->charmer == E (self->enemy)->charmer);
-			}
-			if (QF (t0) || QF (t1))
+			if ((self->charmer.ofs () == self->enemy.ofs ()) || (self->charmer == E (self->enemy)->charmer))
 			{
 				// self.enemy = world;
 				self.set (&qfields::enemy, G->world);
@@ -1428,15 +1363,13 @@ void ai_walk (float dist)
 	// movedist = dist;
 	G->movedist = dist;
 	// if(VR_EnemyShove_Check())
-	t0 = qc::VR_EnemyShove_Check () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_EnemyShove_Check () != 0.0f)
 	{
 		// return;
 		return;
 	}
 	// if(FindTarget ())
-	t0 = qc::FindTarget () != 0.0f;
-	if (QI (t0))
+	if (qc::FindTarget () != 0.0f)
 	{
 		// return;
 		return;
@@ -1453,8 +1386,7 @@ void ai_walk (float dist)
 		return;
 	}
 	// if(VR_Shaft_Leave(dist)) // QVR: out of a raised lift's shaft it has no reason to be in (vr_ai_props.qc)
-	t0 = qc::VR_Shaft_Leave (game::self (), dist) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Shaft_Leave (game::self (), dist) != 0.0f)
 	{
 		// return;
 		return;
@@ -1491,8 +1423,7 @@ void ai_walk (float dist)
 		}
 		// if(VR_Stealth_Walk(dist)) // QVR: Alert: walking to what it noticed, or back to its post (vr_stealth.qc)
 	}
-	t0 = qc::VR_Stealth_Walk (dist) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Stealth_Walk (dist) != 0.0f)
 	{
 		// return;
 		return;
@@ -1520,8 +1451,7 @@ void ai_stand ()
 	const FnFrame frame (fnum::ai_stand);
 	float t0;
 	// if(VR_EnemyShove_Check())
-	t0 = qc::VR_EnemyShove_Check () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_EnemyShove_Check () != 0.0f)
 	{
 		// return;
 		return;
@@ -1530,15 +1460,13 @@ void ai_stand ()
 	// A fall or a shove can leave an idle land monster underwater without a target.
 	if (qc::seekShore (game::self (), 8.f))
 		return;
-	t0 = qc::FindTarget () != 0.0f;
-	if (QI (t0))
+	if (qc::FindTarget () != 0.0f)
 	{
 		// return;
 		return;
 	}
 	// if(VR_Shaft_Stand()) // QVR: standing in a raised lift's shaft for no reason: to its walk, out (vr_ai_props.qc)
-	t0 = qc::VR_Shaft_Stand () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Shaft_Stand () != 0.0f)
 	{
 		// return;
 		return;
@@ -1555,8 +1483,7 @@ void ai_stand ()
 		return;
 	}
 	// if(VR_Stealth_Stand()) // QVR: Alert: turning to look, searching (vr_stealth.qc)
-	t0 = qc::VR_Stealth_Stand () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Stealth_Stand () != 0.0f)
 	{
 		// return;
 		return;
@@ -1577,10 +1504,8 @@ void ai_turn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ai_turn);
-	bool t0;
 	// if(FindTarget ())
-	t0 = qc::FindTarget () != 0.0f;
-	if (t0)
+	if (qc::FindTarget () != 0.0f)
 	{
 		// return;
 		return;
@@ -1641,7 +1566,6 @@ float CheckAnyAttack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckAnyAttack);
-	int t0;
 	// if(!enemy_vis)
 	if (!QI (G->enemy_vis))
 	{
@@ -1676,8 +1600,7 @@ float CheckAnyAttack ()
 	if (QCPP_SEQ (E (G->self)->classname, qstr::monster_ogre_marksman))
 	{
 		// if(!VR_IsHoneyMarksman(self)) return OgreCheckAttack(); // (Dimension of the Machine's and id's)
-		t0 = QI (qc::VR_IsHoneyMarksman (G->self));
-		if (!t0)
+		if (!QI (qc::VR_IsHoneyMarksman (G->self)))
 		{
 			return qc::OgreCheckAttack (game::self ());
 		}
@@ -1741,27 +1664,19 @@ void ai_run_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ai_run_melee);
-	float t1 = F (77998); // (read before written on a path: the VM's slot)
-	int t0;
 	// self.ideal_yaw = enemy_yaw;
 	game::self ().set (&qfields::ideal_yaw, G->enemy_yaw);
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// if(FacingIdeal())
-	t0 = QI (qc::FacingIdeal (game::self ()) != 0.0f);
-	if (t0)
+	if (qc::FacingIdeal (game::self ()) != 0.0f)
 	{
 		// self.vr_melee_begun = time; // VR: one attack's blows, one parry (combat.qc VR_Parry)
 		game::self ().set (&qfields::vr_melee_begun, G->time);
 		// vr_melee_begun_last = time;
 		G->vr_melee_begun_last = G->time;
 		// if(self.classname == "monster_knight" && !self.vr_ag) // (an armed one: its layer's melee, vr_agknight)
-		t0 = QI (QCPP_SEQ (E (G->self)->classname, qstr::monster_knight));
-		if (t0)
-		{
-			t1 = !E (G->self)->vr_ag;
-		}
-		if (QF (t0) && t1)
+		if (QCPP_SEQ (E (G->self)->classname, qstr::monster_knight) && !E (G->self)->vr_ag)
 		{
 			// knight_attack(); // QVR: as CheckAttack's (it turned first here: melee arc)
 			qc::knight_attack (game::self ());
@@ -1783,14 +1698,12 @@ void ai_run_missile ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ai_run_missile);
-	int t0;
 	// self.ideal_yaw = enemy_yaw;
 	game::self ().set (&qfields::ideal_yaw, G->enemy_yaw);
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// if(FacingIdeal())
-	t0 = QI (qc::FacingIdeal (game::self ()) != 0.0f);
-	if (t0)
+	if (qc::FacingIdeal (game::self ()) != 0.0f)
 	{
 		// self.th_missile();
 		QCALLD (E (G->self)->th_missile);
@@ -1805,8 +1718,8 @@ void ai_run_slide (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ai_run_slide);
+	float t90;
 	float ofs, sideStep, ternary;
-	int t0;
 	// self.ideal_yaw = enemy_yaw;
 	self.set (&qfields::ideal_yaw, G->enemy_yaw);
 	// ChangeYaw();
@@ -1826,8 +1739,8 @@ void ai_run_slide (Ent self)
 	}
 	if (self->vr_ag != 0.0f)
 	{
-		F (OFS_RETURN) = qc::VR_AG_StepDir (self, self->ideal_yaw + ofs);
-		ternary = G->movedist * F (OFS_RETURN);
+		t90 = qc::VR_AG_StepDir (self, self->ideal_yaw + ofs);
+		ternary = G->movedist * t90;
 	}
 	else
 	{
@@ -1835,8 +1748,7 @@ void ai_run_slide (Ent self)
 	}
 	sideStep = ternary;
 	// if(walkmove(self.ideal_yaw + ofs, sideStep))
-	t0 = QI (bi::walkmove (self->ideal_yaw + ofs, sideStep) != 0.0f);
-	if (t0)
+	if (bi::walkmove (self->ideal_yaw + ofs, sideStep) != 0.0f)
 	{
 		// return;
 		return;
@@ -1865,7 +1777,7 @@ void ai_run_dodge (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ai_run_dodge);
-	float ofs, newyaw, t0;
+	float ofs, newyaw;
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if(self.lefty)
@@ -1893,8 +1805,7 @@ void ai_run_dodge (Ent self)
 	// self.ideal_yaw = enemy_yaw;
 	self.set (&qfields::ideal_yaw, G->enemy_yaw);
 	// if(walkmove(newyaw, movedist))
-	t0 = bi::walkmove (newyaw, G->movedist) != 0.0f;
-	if (QI (t0))
+	if (bi::walkmove (newyaw, G->movedist) != 0.0f)
 	{
 		// ChangeYaw();
 		bi::ChangeYaw ();
@@ -1922,8 +1833,8 @@ void ai_run (float dist)
 	QVR_TRACY_SCOPE (tracyZone, "game: ai_run");
 	QCPP_VM ();
 	const FnFrame frame (fnum::ai_run);
-	float t1 = F (77998); // (read before written on a path: the VM's slot)
-	float axis, selectedGate, angledelta, t0, t2;
+	float t1;
+	float axis, selectedGate, angledelta, t0;
 	// if(self.vr_parry_stagger_until > time)
 	if (E (G->self)->vr_parry_stagger_until > G->time)
 	{
@@ -1941,18 +1852,8 @@ void ai_run (float dist)
 	// self.vr_melee_begun = 0; // VR: running again, its melee attack (if any) is over (combat.qc VR_Parry)
 	game::self ().set (&qfields::vr_melee_begun, 0.0f);
 	// if(self.enemy.health <= 0 || VR_AG_Freed(self.enemy) || (self.charmed && (self.charmer == self.enemy)))
-	t0 = E (E (G->self)->enemy)->health <= 0.0f || qc::VR_AG_Freed (Ent (QI (E (G->self)->enemy.bits ())));
-	if (!QI (t0))
-	{
-		t1 = E (G->self)->charmed;
-		t2 = t1 != 0.0f;
-		if (QI (t2))
-		{
-			t2 = E (G->self)->charmer == E (G->self)->enemy;
-		}
-		t1 = t1 && t2;
-	}
-	if (t0 || t1)
+	if (E (E (G->self)->enemy)->health <= 0.0f || qc::VR_AG_Freed (Ent (QI (E (G->self)->enemy.bits ()))) ||
+	    (E (G->self)->charmed && (E (G->self)->charmer == E (G->self)->enemy)))
 	{
 		// self.enemy = world;
 		game::self ().set (&qfields::enemy, G->world);
@@ -1992,8 +1893,7 @@ void ai_run (float dist)
 	}
 	game::self ().set (&qfields::show_hostile, G->time + 1.0f);
 	// if(VR_EnemyShove_Check())
-	t0 = qc::VR_EnemyShove_Check () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_EnemyShove_Check () != 0.0f)
 	{
 		// return;
 		return;
@@ -2013,13 +1913,7 @@ void ai_run (float dist)
 	// enemy_vis = visible(self.enemy);
 	G->enemy_vis = qc::visible (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
 	// if(selectedGate > 0 && !enemy_vis && self.attack_state == AS_MISSILE)
-	t1 = !G->enemy_vis;
-	t0 = (selectedGate > 0.0f) && t1;
-	if (QI (t0))
-	{
-		t1 = E (G->self)->attack_state == qk::AS_MISSILE;
-	}
-	if (t0 && t1)
+	if ((selectedGate > 0.0f) && !G->enemy_vis && (E (G->self)->attack_state == qk::AS_MISSILE))
 	{
 		// self.attack_state = AS_STRAIGHT; // A pending remote attack lost its route before the animation began.
 		game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
@@ -2032,28 +1926,16 @@ void ai_run (float dist)
 		QCPP_STOREP (QI (t1), QI (G->time + 5.0f));
 	}
 	// if(VR_Stealth_Lose(enemy_vis)) // QVR: lost him a while: Alert, to where it saw him last (vr_stealth.qc)
-	t0 = qc::VR_Stealth_Lose (G->enemy_vis) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Stealth_Lose (G->enemy_vis) != 0.0f)
 	{
 		// return;
 		return;
 	}
 	// if(coop && self.search_time < time && !self.charmed)
-	t0 = G->coop != 0.0f;
-	if (QI (t0))
-	{
-		t0 = E (G->self)->search_time < G->time;
-	}
-	t0 = G->coop && t0;
-	if (QI (t0))
-	{
-		t1 = !E (G->self)->charmed;
-	}
-	if (t0 && t1)
+	if (G->coop && (G->coop != 0.0f) && (E (G->self)->search_time < G->time) && !E (G->self)->charmed)
 	{
 		// if(FindTarget ())
-		t0 = qc::FindTarget () != 0.0f;
-		if (QI (t0))
+		if (qc::FindTarget () != 0.0f)
 		{
 			// return;
 			return;
@@ -2067,12 +1949,7 @@ void ai_run (float dist)
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))));
 	G->enemy_yaw = bi::vectoyaw (QV (OFS_RETURN) - E (G->self)->origin);
 	// if(self.vr_ai_gate > 0 && enemy_vis && !VR_AI_PortalEligible())
-	t0 = (E (G->self)->vr_ai_gate > 0.0f) && G->enemy_vis;
-	if (QI (t0))
-	{
-		t1 = !qc::VR_AI_PortalEligible (game::self ());
-	}
-	if (t0 && t1)
+	if ((E (G->self)->vr_ai_gate > 0.0f) && G->enemy_vis && !qc::VR_AI_PortalEligible (game::self ()))
 	{
 		// VR_Stealth_ChaseGate(dist);
 		qc::VR_Stealth_ChaseGate (game::self (), dist);
@@ -2110,8 +1987,7 @@ void ai_run (float dist)
 		return;
 	}
 	// if(CheckAnyAttack ())
-	t0 = qc::CheckAnyAttack () != 0.0f;
-	if (QI (t0))
+	if (qc::CheckAnyAttack () != 0.0f)
 	{
 		// return;              // beginning an attack
 		return;
@@ -2120,8 +1996,7 @@ void ai_run (float dist)
 	if ((E (G->self)->vr_ai_gate > 0.0f) && G->enemy_vis)
 	{
 		// if(VR_NAV_Step(dist))
-		t0 = qc::VR_NAV_Step (game::self (), dist) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_NAV_Step (game::self (), dist) != 0.0f)
 		{
 			// return;
 			return;
@@ -2175,12 +2050,7 @@ void ai_run (float dist)
 		return;
 	}
 	// if(RUN_STRAIGHT && time > self.endtime)
-	t0 = G->RUN_STRAIGHT_ != 0.0f;
-	if (QI (t0))
-	{
-		t0 = G->time > E (G->self)->endtime;
-	}
-	if (G->RUN_STRAIGHT_ && t0)
+	if (G->RUN_STRAIGHT_ && (G->RUN_STRAIGHT_ != 0.0f) && (G->time > E (G->self)->endtime))
 	{
 		// RUN_STRAIGHT = 0;
 		G->RUN_STRAIGHT_ = 0.0f;

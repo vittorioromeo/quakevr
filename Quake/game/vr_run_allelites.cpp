@@ -8,15 +8,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -34,15 +25,8 @@ float VR_RunAllElites_Forces (game::Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunAllElites_Forces);
-	float t1 = F (82832); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(!cvar_hget(cvarh_vr_run_allelites) || !e.vr_ag || deathmatch)
-	t0 = !qbi::cvar_hget (G->cvarh_vr_run_allelites);
-	if (!QI (t0))
-	{
-		t1 = !E (e)->vr_ag;
-	}
-	if ((t0 || t1) || G->deathmatch)
+	if ((!qbi::cvar_hget (G->cvarh_vr_run_allelites) || !E (e)->vr_ag) || G->deathmatch)
 	{
 		// return FALSE;
 		return 0.0f;

@@ -16,17 +16,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int nextthink = 46;
 constexpr int angles = 19;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -71,10 +65,8 @@ float DW_Data ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Data);
-	float t0;
 	// return cvar_hget(cvarh_vr_dwell_status) == 1;
-	t0 = qbi::cvar_hget (G->cvarh_vr_dwell_status) == 1.0f;
-	return t0;
+	return float (qbi::cvar_hget (G->cvarh_vr_dwell_status) == 1.0f);
 }
 
 // dwell/dw_common.qc:32
@@ -279,21 +271,9 @@ void DW_MissileTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_MissileTouch);
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
-	int t0, t2;
 	// if(other == self.owner || (other.owner == self.owner && other.classname == self.classname)) { return; }
-	t0 = QI (G->other == E (G->self)->owner);
-	if (!t0)
-	{
-		t2 = E (G->self)->owner.ofs ();
-		t1 = QI (E (G->other)->owner.ofs () == t2);
-		if (t1)
-		{
-			t2 = QI (QCPP_SEQ (E (G->other)->classname, E (G->self)->classname));
-		}
-		t1 = QI (QF (t1) && QF (t2));
-	}
-	if (QF (t0) || QF (t1))
+	if ((G->other == E (G->self)->owner) || ((E (G->other)->owner.ofs () == E (G->self)->owner.ofs ()) &&
+	                                         QCPP_SEQ (E (G->other)->classname, E (G->self)->classname)))
 	{
 		return;
 	}
@@ -306,13 +286,7 @@ void DW_MissileTouch ()
 		return;
 	}
 	// if(other.takedamage && self.dmg > 0) { T_Damage(other, self, self.owner, self.dmg); }
-	t0 = QI (E (G->other)->takedamage);
-	t1 = QI (QF (t0) != 0.0f);
-	if (t1)
-	{
-		t1 = QI (E (G->self)->dmg > 0.0f);
-	}
-	if (QF (t0) && QF (t1))
+	if (E (G->other)->takedamage && (E (G->self)->dmg > 0.0f))
 	{
 		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg);
 	}
@@ -393,7 +367,7 @@ void DW_MissileHome ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_MissileHome);
-	float turn, t0;
+	float turn;
 	int t1;
 	glm::vec3 want, have, v0;
 	// if(time >= self.attack_finished)
@@ -410,17 +384,7 @@ void DW_MissileHome ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 827529);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// if(time > self.pain_finished || !self.enemy || self.enemy.health <= 0) { return; }
-	t0 = G->time > E (G->self)->pain_finished;
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_ENOT (E (G->self)->enemy));
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI (E (E (G->self)->enemy)->health <= 0.0f);
-	}
-	if (t0 || QF (t1))
+	if ((G->time > E (G->self)->pain_finished) || QCPP_ENOT (E (G->self)->enemy) || (E (E (G->self)->enemy)->health <= 0.0f))
 	{
 		return;
 	}
@@ -432,8 +396,7 @@ void DW_MissileHome ()
 	// float turn = 0.25 + 0.35 * (1 - have * want);
 	turn = 0.25f + (0.349999994f * (1.0f - qdot (have, want)));
 	// self.velocity = normalize(have + want * turn) * self.lip;
-	v0 = qbi::normalize (have + (want * turn)) * E (G->self)->lip;
-	game::self ().set (&qfields::velocity, v0);
+	game::self ().set (&qfields::velocity, qbi::normalize (have + (want * turn)) * E (G->self)->lip);
 	// self.angles = vectoangles(self.velocity);
 	bi::vectoangles (E (G->self)->velocity);
 	QSETV3 (G->self, fld::angles, 827567, QV (OFS_RETURN));
@@ -445,6 +408,7 @@ void DW_Blast (Ent inflictor, Ent attacker, float dmg, float radius)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Blast);
+	float t90;
 	float d, f, take, t0;
 	int e;
 	// entity e = findradius(inflictor.origin, radius);
@@ -457,13 +421,12 @@ void DW_Blast (Ent inflictor, Ent attacker, float dmg, float radius)
 		if (!e)
 			break;
 		// if(e.takedamage && e != inflictor && CanDamage(e, inflictor))
-		t0 = E (e)->takedamage;
-		t0 = t0 && (e != inflictor.ofs ());
+		t0 = E (e)->takedamage && (e != inflictor.ofs ());
 		if (QI (t0))
 		{
-			F (OFS_RETURN) = qc::CanDamage (game::self (), Ent (e), inflictor);
+			t90 = qc::CanDamage (game::self (), Ent (e), inflictor);
 		}
-		if (t0 && F (OFS_RETURN))
+		if (t0 && t90)
 		{
 			// float d = vlen(inflictor.origin - (e.origin + (e.mins + e.maxs) * 0.5));
 			d = qbi::vlen (E (inflictor)->origin - (E (e)->origin + ((E (e)->mins + E (e)->maxs) * 0.5f)));
@@ -472,8 +435,7 @@ void DW_Blast (Ent inflictor, Ent attacker, float dmg, float radius)
 			// if(d > 32) { f = (sin(0.02 * d + 0.93) * 50 + 50) / 100; } // (radians: 1 at 32 units, 0 at 190)
 			if (d > 32.0f)
 			{
-				t0 = qbi::sin ((0.0199999996f * d) + 0.930000007f) * 50.0f;
-				f = (t0 + 50.0f) / 100.0f;
+				f = ((qbi::sin ((0.0199999996f * d) + 0.930000007f) * 50.0f) + 50.0f) / 100.0f;
 			}
 			// float take = rint(f * dmg);
 			take = qbi::rint (f * dmg);
@@ -495,7 +457,6 @@ float DW_BruteCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_BruteCheckAttack);
-	float t0;
 	// if(enemy_range == RANGE_MELEE && CanDamage(self.enemy, self))
 	if (G->enemy_range == qk::RANGE_MELEE && qc::CanDamage (self, self->enemy, self))
 	{
@@ -515,8 +476,7 @@ float DW_BruteCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if(!VR_AI_ShotReady(self.origin + '0 0 40')) { return FALSE; }
-	t0 = qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 40.0f));
-	if (!QI (t0))
+	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 40.0f))))
 	{
 		return 0.0f;
 	}
@@ -531,7 +491,6 @@ float DW_ConstructCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_ConstructCheckAttack);
-	float t0;
 	// if(time < self.attack_finished || !enemy_vis) { return FALSE; }
 	if ((G->time < self->attack_finished) || (!G->enemy_vis))
 	{
@@ -546,8 +505,7 @@ float DW_ConstructCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if(!VR_AI_ShotReady(self.origin + '0 0 35')) { return FALSE; }
-	t0 = qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 35.0f));
-	if (!QI (t0))
+	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 35.0f))))
 	{
 		return 0.0f;
 	}
@@ -562,14 +520,8 @@ float DW_DamageScale (Ent targ, Ent attacker, float damage, float isVRMelee)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_DamageScale);
-	float t0;
 	// if(isVRMelee && attacker.dw_berserk_finished > time) { damage = damage * 11; }
-	t0 = isVRMelee != 0.0f;
-	if (QI (t0))
-	{
-		t0 = E (attacker)->dw_berserk_finished > G->time;
-	}
-	if (isVRMelee && t0)
+	if (isVRMelee && (E (attacker)->dw_berserk_finished > G->time))
 	{
 		damage = damage * 11.0f;
 	}

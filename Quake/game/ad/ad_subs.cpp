@@ -12,16 +12,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -196,10 +190,8 @@ void ad_InitTrigger (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_InitTrigger);
-	float t0;
 	// if (!ad_CheckZeroVector(self.angles)) ad_SetMovedir();
-	t0 = qc::ad_CheckZeroVector (self->angles);
-	if (!QI (t0))
+	if (!QI (qc::ad_CheckZeroVector (self->angles)))
 	{
 		qc::ad_SetMovedir (self);
 	}
@@ -229,10 +221,8 @@ void ad_SUB_FacingAngle_Tick ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_FacingAngle_Tick);
-	float t0;
 	// self.ad_faceangle_time = self.ad_faceangle_time - self.ad_faceangle_div;
-	t0 = E (G->self)->ad_faceangle_time - E (G->self)->ad_faceangle_div;
-	game::self ().set (&qfields::ad_faceangle_time, t0);
+	game::self ().set (&qfields::ad_faceangle_time, E (G->self)->ad_faceangle_time - E (G->self)->ad_faceangle_div);
 	// if (self.ad_faceangle_time <= 0) ad_SUB_CalcMoveDone();
 	if (E (G->self)->ad_faceangle_time <= 0.0f)
 	{
@@ -306,9 +296,7 @@ void ad_SUB_CalcMove (Ent self, glm::vec3 ad_tdest, float ad_tspeed, game::Fn ad
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_CalcMove);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float ad_len, ad_traveltime;
-	int t0;
 	glm::vec3 ad_vdestdelta, v0;
 	// if (!ad_tspeed) ad_tspeed = 40;   // Create default speed if none specified
 	if (!QI (ad_tspeed))
@@ -328,22 +316,12 @@ void ad_SUB_CalcMove (Ent self, glm::vec3 ad_tdest, float ad_tspeed, game::Fn ad
 	// ad_traveltime = ad_len / ad_tspeed;   // divide by speed to get time to reach dest
 	ad_traveltime = ad_len / ad_tspeed;
 	// if (self.ad_faceangle > 0 && self.ad_bsporigin > 0) self.ad_faceangle = ad_FALSE;
-	t0 = QI (self->ad_faceangle > 0.0f);
-	if (t0)
-	{
-		t1 = self->ad_bsporigin > 0.0f;
-	}
-	if (QF (t0) && t1)
+	if ((self->ad_faceangle > 0.0f) && (self->ad_bsporigin > 0.0f))
 	{
 		self.set (&qfields::ad_faceangle, 0.0f);
 	}
 	// if (ad_traveltime < 0.1 || ad_tdest == self.origin) {
-	t0 = QI (ad_traveltime < 0.100000001f);
-	if (!t0)
-	{
-		t1 = qveq (ad_tdest, self->origin);
-	}
-	if (QF (t0) || t1)
+	if ((ad_traveltime < 0.100000001f) || qveq (ad_tdest, self->origin))
 	{
 		// if (self.ad_faceangle > 0) self.angles = self.finalangle;
 		if (self->ad_faceangle > 0.0f)
@@ -493,13 +471,8 @@ void ad_SUB_UseTargets ()
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
 		// if (self.targetname == self.target || self.targetname == self.ad_target2) {
-		t1 = E (G->self)->target.id ();
-		t0 = QI (QCPP_SEQ (E (G->self)->targetname, t1));
-		if (!t0)
-		{
-			t1 = QI (QCPP_SEQ (E (G->self)->targetname, E (G->self)->ad_target2));
-		}
-		if (QF (t0) || QF (t1))
+		if (QCPP_SEQ (E (G->self)->targetname, E (G->self)->target.id ()) ||
+		    QCPP_SEQ (E (G->self)->targetname, E (G->self)->ad_target2))
 		{
 			// dprint("\n----------------------------------------\n");
 			// dprint("\b[USE_TARGET]\b target == targetname, really bad!!!\n");
@@ -617,13 +590,7 @@ void ad_SUB_UseTargets ()
 			if (!ad_t)
 				break;
 			// if (ad_t.flags & ad_FL_MONSTER && ad_t.health > 0) {
-			t0 = QI ((float)((int)E (ad_t)->flags & (int)qk::FL_MONSTER));
-			t1 = QI (QF (t0) != 0.0f);
-			if (t1)
-			{
-				t1 = QI (E (ad_t)->health > 0.0f);
-			}
-			if (QF (t0) && QF (t1))
+			if ((float)((int)E (ad_t)->flags & (int)qk::FL_MONSTER) && (E (ad_t)->health > 0.0f))
 			{
 				// if (ad_t.ad_nomonstercount) {
 				if (E (ad_t)->ad_nomonstercount != 0.0f)
@@ -760,21 +727,13 @@ void ad_SUB_AttackFinished (Ent self, float ad_normal)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_AttackFinished);
 	float ad_nightadj;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// self.cnt = 0;   // reset checkfire counter
 	self.set (&qfields::cnt, 0.0f);
 	// if (ad_skill == ad_SKILL_NIGHTMARE && self.enemy.ad_bossflag == ad_FALSE) {
-	t0 = QI (G->ad_skill == qk::ad_SKILL_NIGHTMARE);
-	if (t0)
-	{
-		t1 = QI (E (self->enemy)->ad_bossflag == 0.0f);
-	}
-	if (QF (t0) && QF (t1))
+	if ((G->ad_skill == qk::ad_SKILL_NIGHTMARE) && (E (self->enemy)->ad_bossflag == 0.0f))
 	{
 		// ad_nightadj = 0.5 + (random()*0.25);
-		t0 = QI (qbi::random () * 0.25f);
-		ad_nightadj = 0.5f + QF (t0);
+		ad_nightadj = 0.5f + (qbi::random () * 0.25f);
 		// if (self.ad_minion_active) ad_nightadj = ad_nightadj + 0.25;
 		if (self->ad_minion_active != 0.0f)
 		{
@@ -800,7 +759,6 @@ void ad_SUB_CheckRefire (Ent self, game::Fn ad_thinkst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_CheckRefire);
-	float t0;
 	// if (ad_skill != ad_SKILL_NIGHTMARE) return;
 	if (G->ad_skill != qk::ad_SKILL_NIGHTMARE)
 	{
@@ -812,8 +770,7 @@ void ad_SUB_CheckRefire (Ent self, game::Fn ad_thinkst)
 		return;
 	}
 	// if (!ad_visible (self.enemy)) return;
-	t0 = qc::ad_visible (self, self->enemy);
-	if (!QI (t0))
+	if (!QI (qc::ad_visible (self, self->enemy)))
 	{
 		return;
 	}
@@ -829,10 +786,8 @@ void ad_play_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_play_teleport);
-	float t0;
 	// self.lip = random() * 5;
-	t0 = qbi::random () * 5.0f;
-	self.set (&qfields::lip, t0);
+	self.set (&qfields::lip, qbi::random () * 5.0f);
 	// if (self.lip < 1) self.noise = "misc/r_tele1.wav";
 	if (self->lip < 1.0f)
 	{
@@ -899,7 +854,6 @@ void ad_tdeath_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_tdeath_touch);
-	int t0;
 	// if (other == self.owner) return;
 	if (G->other == E (G->self)->owner)
 	{
@@ -911,8 +865,7 @@ void ad_tdeath_touch ()
 		return;
 	}
 	// if (ad_ai_foundbreakable(self, other, ad_FALSE)) return;
-	t0 = QI (qc::ad_ai_foundbreakable (G->self, G->other, 0.0f) != 0.0f);
-	if (t0)
+	if (qc::ad_ai_foundbreakable (G->self, G->other, 0.0f) != 0.0f)
 	{
 		return;
 	}

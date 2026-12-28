@@ -16,15 +16,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -181,6 +172,7 @@ void ad_sham_meleeattack (float ad_melee_attack, float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sham_meleeattack);
+	float t90;
 	float ad_ldmg, ad_dmg_multiplier;
 	int t0;
 	// if (!self.enemy) return;     // Something to fight?
@@ -196,9 +188,8 @@ void ad_sham_meleeattack (float ad_melee_attack, float ad_side)
 	// ad_ai_damagebreakable(40);      // Damage any breakables
 	qc::ad_ai_damagebreakable (40.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEESHAM, ad_MONAI_MELEEZTALL), ad_side != 0, ad_FALSE)) return;// Too far away // AD support: reach and melee arc
-	F (OFS_RETURN) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESHAM, qk::ad_MONAI_MELEEZTALL);
-	t0 = QI (qc::VR_MeleeBlow (game::self (), F (OFS_RETURN), float (ad_side != 0.0f), 0.0f));
-	if (!t0)
+	t90 = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESHAM, qk::ad_MONAI_MELEEZTALL);
+	if (!QI (qc::VR_MeleeBlow (game::self (), t90, float (ad_side != 0.0f), 0.0f)))
 	{
 		return;
 	}
@@ -215,8 +206,7 @@ void ad_sham_meleeattack (float ad_melee_attack, float ad_side)
 		qc::ad_ai_charge (game::self (), 10.0f);
 	}
 	// if (!ad_CanDamage (self.enemy, self)) return;
-	t0 = QI (qc::ad_CanDamage (Ent (QI (E (G->self)->enemy.bits ())), G->self));
-	if (!t0)
+	if (!QI (qc::ad_CanDamage (Ent (QI (E (G->self)->enemy.bits ())), G->self)))
 	{
 		return;
 	}
@@ -238,8 +228,7 @@ void ad_sham_meleeattack (float ad_melee_attack, float ad_side)
 		// ad_ldmg = (random() + random() + random()) * (40*ad_dmg_multiplier);
 		t0 = QI (qbi::random ());
 		t0 = QI (QF (t0) + qbi::random ());
-		t0 = QI (QF (t0) + qbi::random ());
-		ad_ldmg = QF (t0) * (40.0f * ad_dmg_multiplier);
+		ad_ldmg = (QF (t0) + qbi::random ()) * (40.0f * ad_dmg_multiplier);
 		// if (ad_ldmg < 1) ad_ldmg = 1;
 		if (ad_ldmg < 1.0f)
 		{
@@ -269,8 +258,7 @@ void ad_sham_meleeattack (float ad_melee_attack, float ad_side)
 		// ad_ldmg = (random() + random() + random()) * 20;
 		t0 = QI (qbi::random ());
 		t0 = QI (QF (t0) + qbi::random ());
-		t0 = QI (QF (t0) + qbi::random ());
-		ad_ldmg = QF (t0) * 20.0f;
+		ad_ldmg = (QF (t0) + qbi::random ()) * 20.0f;
 		// if (ad_ldmg < 1) ad_ldmg = 1;
 		if (ad_ldmg < 1.0f)
 		{
@@ -313,8 +301,7 @@ static void ad_sham_swingl9_act (Ent self)
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	qc::ad_ai_charge (self, 8.0f);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESHAM, ad_MONAI_MELEEZTALL)) {
-	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESHAM, qk::ad_MONAI_MELEEZTALL) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESHAM, qk::ad_MONAI_MELEEZTALL) != 0.0f)
 	{
 		// if (self.enemy && self.enemy.health > 1) {
 		t0 = self->enemy.bits ();
@@ -357,8 +344,7 @@ static void ad_sham_swingr9_act (Ent self)
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	qc::ad_ai_charge (self, 10.0f);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESHAM, ad_MONAI_MELEEZTALL)) {
-	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESHAM, qk::ad_MONAI_MELEEZTALL) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESHAM, qk::ad_MONAI_MELEEZTALL) != 0.0f)
 	{
 		// if (self.enemy && self.enemy.health > 1) {
 		t0 = self->enemy.bits ();
@@ -387,18 +373,12 @@ void ad_sham_melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sham_melee);
-	float t1;
 	int t0;
 	// ad_sham_reset_attachment();
 	qc::ad_sham_reset_attachment (self);
 	// if (self.enemy.flags & ad_FL_MONSTER && self.enemy.health < 40) ad_sham_smash1 ();
 	t0 = QI ((float)((int)E (self->enemy)->flags & (int)qk::FL_MONSTER));
-	t1 = QF (t0) != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (self->enemy)->health < 40.0f;
-	}
-	if (QF (t0) && t1)
+	if (QF (t0) && (QF (t0) != 0.0f) && (E (self->enemy)->health < 40.0f))
 	{
 		game::playFrame (game::Fn (fnum::ad_sham_smash1), self);
 		// };
@@ -407,12 +387,7 @@ void ad_sham_melee (Ent self)
 	// self.ad_meleeattack = random();
 	self.set (&qfields::ad_meleeattack, qbi::random ());
 	// if (self.ad_meleeattack > 0.6 || self.health == self.max_health) ad_sham_smash1 ();
-	t0 = QI (self->ad_meleeattack > 0.600000024f);
-	if (!t0)
-	{
-		t1 = self->health == self->max_health;
-	}
-	if (QF (t0) || t1)
+	if ((self->ad_meleeattack > 0.600000024f) || (self->health == self->max_health))
 	{
 		game::playFrame (game::Fn (fnum::ad_sham_smash1), self);
 		// };
@@ -529,11 +504,10 @@ void ad_sham_lightning ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sham_lightning);
-	float t3;
+	float t90;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_sham_lightning, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t3 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_sham_lightning), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t3))
+	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_sham_lightning), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -561,8 +535,8 @@ void ad_sham_lightning ()
 	if (E (G->self)->ad_attack_sniper == 1.0f)
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-		F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
-		game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
+		t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
+		game::self ().set (&qfields::ad_enemydist, t90);
 		// else self.ad_enemydist = ad_MONAI_SHAMRANGE;
 	}
 	else
@@ -591,8 +565,7 @@ void ad_sham_lightning ()
 	// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
 	qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.z);
 	// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) {
-	t3 = qc::ad_ai_foundbreakable (G->self, G->trace_ent, 0.0f) != 0.0f;
-	if (QI (t3))
+	if (qc::ad_ai_foundbreakable (G->self, G->trace_ent, 0.0f) != 0.0f)
 	{
 		// ad_T_Damage (trace_ent, self, self, 80, ad_DAMARMOR);
 		qc::ad_T_Damage (G->trace_ent, G->self, G->self, 80.0f, qk::ad_DAMARMOR);
@@ -610,7 +583,6 @@ void ad_sham_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sham_casting);
 	float ad_litpoint, t0;
-	int t1;
 	glm::vec3 ad_dir, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -641,24 +613,24 @@ void ad_sham_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 	bi::makevectors (self->angles);
 	// self.pos1 = self.origin + ad_attack_vector(ad_leftofs);
 	v0 = self->origin;
-	v0 = v0 + qc::ad_attack_vector (ad_leftofs);
-	self.set (&qfields::pos1, v0);
+	self.set (&qfields::pos1, v0 + qc::ad_attack_vector (ad_leftofs));
 	// self.pos2 = self.origin + ad_attack_vector(ad_rightofs);
 	v0 = self->origin;
-	v0 = v0 + qc::ad_attack_vector (ad_rightofs);
-	self.set (&qfields::pos2, v0);
+	self.set (&qfields::pos2, v0 + qc::ad_attack_vector (ad_rightofs));
 	// ad_dir = normalize(self.pos2 - self.pos1);
 	ad_dir = qbi::normalize (self->pos2 - self->pos1);
 	// ad_litpoint = vlen(self.pos2 - self.pos1) * random();
-	t0 = qbi::vlen (self->pos2 - self->pos1);
-	ad_litpoint = t0 * qbi::random ();
+	ad_litpoint = qbi::vlen (self->pos2 - self->pos1) * qbi::random ();
 	// self.ad_pos3 = self.pos1 + (ad_dir*ad_litpoint);
 	self.set (&qfields::ad_pos3, self->pos1 + (ad_dir * ad_litpoint));
 	// ad_particle_explode(self.ad_pos3, 5+random()*5, 0.2+random(), ad_PARTICLE_BURST_BLUE, ad_PARTICLE_BURST_SKULLUP);
 	t0 = qbi::random () * 5.0f;
-	t0 = 5.0f + t0;
-	t1 = QI (0.200000003f + qbi::random ());
-	qc::ad_particle_explode (self, self->ad_pos3, t0, QF (t1), qk::ad_PARTICLE_BURST_BLUE, qk::ad_PARTICLE_BURST_SKULLUP);
+	qc::ad_particle_explode (self,
+	                         self->ad_pos3,
+	                         5.0f + t0,
+	                         0.200000003f + qbi::random (),
+	                         qk::ad_PARTICLE_BURST_BLUE,
+	                         qk::ad_PARTICLE_BURST_SKULLUP);
 	// };
 }
 
@@ -776,14 +748,12 @@ void ad_monster_shambler ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_shambler);
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
@@ -838,8 +808,7 @@ void ad_monster_shambler ()
 	// precache_model (self.ad_gib4mdl);
 	bi::precache_model (E (G->self)->ad_gib4mdl);
 	// self.lip = random();
-	F (OFS_RETURN) = qbi::random ();
-	game::self ().set (&qfields::lip, F (OFS_RETURN));
+	game::self ().set (&qfields::lip, qbi::random ());
 	// if (self.lip < 0.25) self.ad_gib1mdl = self.ad_gib4mdl;
 	if (E (G->self)->lip < 0.25f)
 	{

@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -95,15 +86,14 @@ float mod (float v, float m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mod);
-	float r, t0;
+	float r;
 	// if(m == 0) objerror("Illegal op: mod(x, 0)!");
 	if (m == 0.0f)
 	{
 		bi::objerror (qstr::illegal_op_mod_x_0);
 	}
 	// if(fabs(v) < m) return v;
-	t0 = qbi::fabs (v) < m;
-	if (QI (t0))
+	if (qbi::fabs (v) < m)
 	{
 		return v;
 	}
@@ -1053,20 +1043,16 @@ float B2_ (float t)
 float B3_ (float t)
 {
 	const FnFrame frame (fnum::B3);
-	float t0;
 	// float(float t) B3 = { return 3 * t * (1 - t) * (1 - t);}
-	t0 = (3.0f * t) * (1.0f - t);
-	return t0 * (1.0f - t);
+	return ((3.0f * t) * (1.0f - t)) * (1.0f - t);
 }
 
 // honey_subs2.qc:746
 float B4_ (float t)
 {
 	const FnFrame frame (fnum::B4);
-	float t0;
 	// float(float t) B4 = { return (1 - t) * (1 - t) * (1 - t);}
-	t0 = (1.0f - t) * (1.0f - t);
-	return t0 * (1.0f - t);
+	return ((1.0f - t) * (1.0f - t)) * (1.0f - t);
 }
 
 // honey_subs2.qc:749

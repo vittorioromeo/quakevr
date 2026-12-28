@@ -30,15 +30,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -929,7 +920,7 @@ float VR_Dummy_Available (float xType)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dummy_Available);
-	float pair, bit, tried, ternary, ternary_77504, available, ternary_77508, ternary_77509, t0;
+	float pair, bit, tried, ternary, ternary_77504, available, ternary_77508, ternary_77509;
 	int oldSelf, probe;
 	// if(xType < 1 || xType >= VR_DUMMY_TYPES)
 	if ((xType < 1.0f) || (xType >= qk::VR_DUMMY_TYPES))
@@ -984,8 +975,7 @@ float VR_Dummy_Available (float xType)
 		// entity probe = self;
 		probe = G->self.ofs ();
 		// if(VR_Dummy_Make(xType))
-		t0 = qc::VR_Dummy_Make (xType) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_Dummy_Make (xType) != 0.0f)
 		{
 			// if(pair == 2) { vr_dummy_available3 = vr_dummy_available3 | bit; }
 			if (pair == 2.0f)

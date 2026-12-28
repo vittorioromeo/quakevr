@@ -13,15 +13,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -326,8 +317,7 @@ static void ad_dsergeant_stand12_act (Ent)
 	// self.ad_idlebusy = ad_FALSE;
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION) {
-	F (OFS_RETURN) = qbi::random ();
-	if (F (OFS_RETURN) < qk::ad_MON_IDLE_ANIMATION)
+	if (qbi::random () < qk::ad_MON_IDLE_ANIMATION)
 	{
 		// self.ad_idlebusy = ad_TRUE;
 		game::self ().set (&qfields::ad_idlebusy, 1.0f);
@@ -339,8 +329,7 @@ static void ad_dsergeant_stand12_act (Ent)
 			QCPP_LOOP ();
 			if (!(E (G->self)->lefty == E (G->self)->lip))
 				break;
-			F (OFS_RETURN) = qbi::rint (qbi::random () * 4.0f);
-			game::self ().set (&qfields::lefty, F (OFS_RETURN));
+			game::self ().set (&qfields::lefty, qbi::rint (qbi::random () * 4.0f));
 		}
 		// self.lip = self.lefty;
 		game::self ().set (&qfields::lip, E (G->self)->lefty);
@@ -395,15 +384,12 @@ void ad_CheckForSergeantCharge (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CheckForSergeantCharge);
-	float t0;
-	int t1;
 	// self.ad_attack_timer = time + 0.3;
 	self.set (&qfields::ad_attack_timer, G->time + 0.300000012f);
 	// self.height = fabs(self.origin_z - self.enemy.origin_z);
 	self.set (&qfields::height, qbi::fabs (self->origin.z - E (self->enemy)->origin.z));
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE)) {
-	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEFRONT, 0.0f) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEFRONT, 0.0f) != 0.0f)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
 		self.set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -413,13 +399,7 @@ void ad_CheckForSergeantCharge (Ent self)
 		return;
 	}
 	// else if (ad_visblocked(self.enemy) || self.height > ad_MONAI_CHARGEZAXIS) {
-	t0 = qc::ad_visblocked (self, self->enemy);
-	t1 = QI (t0 != 0.0f);
-	if (!t1)
-	{
-		t1 = QI (self->height > qk::ad_MONAI_CHARGEZAXIS);
-	}
-	if (t0 || QF (t1))
+	if (qc::ad_visblocked (self, self->enemy) || (self->height > qk::ad_MONAI_CHARGEZAXIS))
 	{
 		// self.ad_attack_state = ad_AS_STRAIGHT;
 		self.set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
@@ -566,10 +546,8 @@ void ad_dsergeant_charging ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dsergeant_charging);
-	bool t0;
 	// if (random() < 0.35) ad_dsergeant_char_a1 (); // Slow left+right swing
-	t0 = qbi::random () < 0.349999994f;
-	if (t0)
+	if (qbi::random () < 0.349999994f)
 	{
 		game::playFrame (game::Fn (fnum::ad_dsergeant_char_a1));
 		// };
@@ -713,11 +691,9 @@ static void ad_dsergeant_magicc1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_dsergeant_magicc1 =[ $magicc2, ad_dsergeant_magicc2 ] {ad_ai_face();
-	float t0;
 	qc::ad_ai_face (self);
 	// ad_SUB_AttackFinished (2 + random()*2);
-	t0 = qbi::random () * 2.0f;
-	qc::ad_SUB_AttackFinished (self, 2.0f + t0);
+	qc::ad_SUB_AttackFinished (self, 2.0f + (qbi::random () * 2.0f));
 	// self.ad_pain_finished = time + 1;
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// };
@@ -728,7 +704,6 @@ void ad_dsergeant_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dsergeant_pain);
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
@@ -740,8 +715,7 @@ void ad_dsergeant_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		if (self->ad_pain_check == 1.0f)
 		{
 			// if (random() < 0.85) ad_dsergeant_painA1 (); // classic, body recoil
-			t0 = qbi::random () < 0.850000024f;
-			if (QI (t0))
+			if (qbi::random () < 0.850000024f)
 			{
 				game::playFrame (game::Fn (fnum::ad_dsergeant_painA1));
 				// else {
@@ -783,7 +757,6 @@ void ad_dsergeant_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dsergeant_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
@@ -792,8 +765,7 @@ void ad_dsergeant_die ()
 		// sound (self, ad_CHAN_VOICE, "hknight/death1.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::hknight_death1_wav, 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_dsergeant_die1 ();
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_dsergeant_die1));
 			// };
@@ -845,7 +817,6 @@ void ad_dsergeant_grunt_sound (Ent self, float ad_soundtype)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dsergeant_grunt_sound);
-	float t0;
 	// if (ad_soundtype == ad_DSERG_SOUND_SIDESWING)
 	if (ad_soundtype == qk::ad_DSERG_SOUND_SIDESWING)
 	{
@@ -863,11 +834,9 @@ void ad_dsergeant_grunt_sound (Ent self, float ad_soundtype)
 		return;
 	}
 	// self.ad_weaponswitch = 0.6 + random()*0.4;
-	t0 = qbi::random () * 0.400000006f;
-	self.set (&qfields::ad_weaponswitch, 0.600000024f + t0);
+	self.set (&qfields::ad_weaponswitch, 0.600000024f + (qbi::random () * 0.400000006f));
 	// if (random() < 0.5) sound (self, ad_CHAN_WEAPON, "dknight/dfury_grunt3.wav", self.ad_weaponswitch, ad_ATTN_NORM);
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::dknight_dfury_grunt3_wav, self->ad_weaponswitch, qk::ATTN_NORM);
 		// };
@@ -885,8 +854,7 @@ void ad_monster_dsergeant ()
 	const FnFrame frame (fnum::ad_monster_dsergeant);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

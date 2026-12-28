@@ -16,9 +16,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 #ifdef QVR_TESTS
@@ -82,7 +79,8 @@ void AD_Test (float request)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_Test);
-	float wid, ternary, shells, cells, before, after, t0, t2, t3, t6;
+	float t91, t93;
+	float wid, shells, cells, before, after, t0, t2, t3;
 	int p, cam, oself, oother, oself5, oself_77506, e, ternary_77514, t7;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -170,20 +168,16 @@ void AD_Test (float request)
 	if (request == 6.0f)
 	{
 		// bprint(sprintf("adtest: upgrades: main hand %s (%g), off hand %s (%g), ", WeaponIdToWeaponName(VRGetEntWeapon(p, cVR_MainHand)),
-		t0 = E (p)->weapon;
 		// AD_UpgradeCode(p.weaponinst), WeaponIdToWeaponName(VRGetEntWeapon(p, cVR_OffHand)), AD_UpgradeCode(p.weaponinst2)));
-		t2 = qc::WeaponIdToWeaponName (t0 + (E (p)->weapon2 * 0.0f)).bits ();
+		t2 = qc::WeaponIdToWeaponName (E (p)->weapon + (E (p)->weapon2 * 0.0f)).bits ();
 		t3 = qc::AD_UpgradeCode (E (p)->weaponinst);
-		t6 = E (p)->weapon2;
-		t7 = QI (qc::WeaponIdToWeaponName ((E (p)->weapon * 0.0f) + t6).bits ());
-		F (OFS_RETURN) = qc::AD_UpgradeCode (E (p)->weaponinst2);
-		bi::bprint (bi::sprintf (qstr::adtest_upgrades_main_hand_s_g, t2, t3, t7, F (OFS_RETURN)));
+		t7 = QI (qc::WeaponIdToWeaponName ((E (p)->weapon * 0.0f) + E (p)->weapon2).bits ());
+		bi::bprint (bi::sprintf (qstr::adtest_upgrades_main_hand_s_g, t2, t3, t7, qc::AD_UpgradeCode (E (p)->weaponinst2)));
 		// bprint(sprintf("packed with the holsters' %g; player's own %g\n", AD_PackWeaponUpgrades(p),
-		F (OFS_RETURN) = qc::AD_PackWeaponUpgrades (Ent (p));
+		t91 = qc::AD_PackWeaponUpgrades (Ent (p));
 		// p.ad_moditems & (ad_IT_UPGRADE_AXE | ad_IT_UPGRADE_SSG | ad_IT_UPGRADE_LG)));
-		bi::bprint (bi::sprintf (qstr::packed_with_the_holsters_g_player,
-		                         F (OFS_RETURN),
-		                         (float)((int)E (p)->ad_moditems & (int)4162.0f)));
+		bi::bprint (
+		    bi::sprintf (qstr::packed_with_the_holsters_g_player, t91, (float)((int)E (p)->ad_moditems & (int)4162.0f)));
 		// return;
 		return;
 	}
@@ -249,22 +243,13 @@ void AD_Test (float request)
 		// self = p;
 		G->self = Ent (p);
 		// float wid = request == 3 ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
-		if (request == 3.0f)
-		{
-			ternary = 5.0f;
-		}
-		else
-		{
-			ternary = 11.0f;
-		}
-		wid = ternary;
+		wid = request == 3.0f ? 5.0f : 11.0f;
 		// p.ammo_shells = 50;
 		Ent (p).set (&qfields::ammo_shells, 50.0f);
 		// p.ammo_cells = 50;
 		Ent (p).set (&qfields::ammo_cells, 50.0f);
 		// VRGiveEntWeapon(p, cVR_MainHand, wid, 0, WeaponIdToBaseClipSize(wid));
-		F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (wid);
-		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, wid, 0.0f, F (OFS_RETURN));
+		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, wid, 0.0f, qc::WeaponIdToBaseClipSize (wid));
 		// p.weaponinst.wi_adup = AD_UpgradeFor(wid); // (that weapon upgraded)
 		t2 = E (p)->weaponinst.bits ();
 		F (OFS_RETURN) = qc::AD_UpgradeFor (wid);
@@ -325,17 +310,10 @@ void AD_Test (float request)
 			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// request == 3 ? "Widowmaker" : "Plasma Gun", after - before, shells, p.ammo_shells, cells, p.ammo_cells,
-		if (request == 3.0f)
-		{
-			ternary_77514 = qstr::widowmaker.id ();
-		}
-		else
-		{
-			ternary_77514 = qstr::plasma_gun.id ();
-		}
+		ternary_77514 = request == 3.0f ? qstr::widowmaker.id () : qstr::plasma_gun.id ();
 		t2 = after - before;
 		// VRGetEntWeaponClip(p, cVR_MainHand)));
-		F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_MainHand);
+		t93 = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_MainHand);
 		bi::bprint (bi::sprintf (qstr::adtest_s_fired_g_projectiles_reserve,
 		                         ternary_77514,
 		                         t2,
@@ -343,7 +321,7 @@ void AD_Test (float request)
 		                         E (p)->ammo_shells,
 		                         cells,
 		                         E (p)->ammo_cells,
-		                         F (OFS_RETURN)));
+		                         t93));
 		// bprint(sprintf("adtest: AD's pellets %g, Shadow Axe x%g\n", AD_Pellets(p), AD_AxeScale(cVR_MainHand)));
 		t2 = qc::AD_Pellets (Ent (p));
 		bi::bprint (bi::sprintf (qstr::adtest_ad_s_pellets_g_shadow, t2, qc::AD_AxeScale (qk::cVR_MainHand)));
@@ -353,8 +331,7 @@ void AD_Test (float request)
 			// bprint(sprintf("adtest: Plasma Gun's shot sound %s (AD's data mounted %g)\n", AD_PlasmaFireSound(),
 			// cvar_hget(cvarh_vr_ad_mounted)));
 			t2 = qc::AD_PlasmaFireSound ().bits ();
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_ad_mounted);
-			bi::bprint (bi::sprintf (qstr::adtest_plasma_gun_s_shot_sound, t2, F (OFS_RETURN)));
+			bi::bprint (bi::sprintf (qstr::adtest_plasma_gun_s_shot_sound, t2, qbi::cvar_hget (G->cvarh_vr_ad_mounted)));
 		}
 		// self = oself;
 		G->self = Ent (oself_77506);
@@ -393,10 +370,8 @@ float AD_HasMelee (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_HasMelee);
-	float t0;
 	// return AD_Run(e) && e.ad_th_melee;
-	t0 = qc::AD_Run (e);
-	return t0 && E (e)->ad_th_melee.bits ();
+	return qc::AD_Run (e) && E (e)->ad_th_melee.bits ();
 }
 
 // vr_ad_bridge_test.qc:133
@@ -404,20 +379,16 @@ float AD_HasMissile (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_HasMissile);
-	float t0;
 	// return AD_Run(e) && e.ad_th_missile;
-	t0 = qc::AD_Run (e);
-	return t0 && E (e)->ad_th_missile.bits ();
+	return qc::AD_Run (e) && E (e)->ad_th_missile.bits ();
 }
 
 // vr_ad_bridge_test.qc:139
 float AD_IsBoss (Ent e)
 {
 	const FnFrame frame (fnum::AD_IsBoss);
-	float t0;
 	// return AD_Run(e) && e.ad_bossflag;
-	t0 = qc::AD_Run (e);
-	return t0 && E (e)->ad_bossflag;
+	return qc::AD_Run (e) && E (e)->ad_bossflag;
 }
 
 #ifdef QVR_TESTS
@@ -426,15 +397,8 @@ float AD_TestWake (Ent self, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_TestWake);
-	float t0;
-	int t1 = I (86613); // (read before written on a path: the VM's slot)
 	// if(!AD_Run(self) || !self.ad_th_run)
-	t0 = !qc::AD_Run (self);
-	if (!QI (t0))
-	{
-		t1 = QI (!(self->ad_th_run));
-	}
-	if (t0 || QF (t1))
+	if (!qc::AD_Run (self) || !(self->ad_th_run))
 	{
 		// return FALSE;
 		return 0.0f;

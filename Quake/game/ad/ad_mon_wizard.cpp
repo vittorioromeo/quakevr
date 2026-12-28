@@ -13,18 +13,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity_x = 16;
 constexpr int velocity_y = 17;
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -156,12 +150,10 @@ void ad_Wiz_FastFire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Wiz_FastFire);
-	float t0;
 	int ad_twizard, ad_tmissile;
 	glm::vec3 ad_vec, ad_dst;
 	// if (VR_AimCone_Wait(ad_Wiz_FastFire, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_Wiz_FastFire), qk::VR_AIM_WIDE) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_Wiz_FastFire), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -323,7 +315,6 @@ void ad_wiz_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wiz_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
@@ -332,17 +323,13 @@ void ad_wiz_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// self.velocity_x = -200 + 400*random();
-		t0 = 400.0f * qbi::random ();
-		QSETF (G->self, fld::velocity_x, 548454, -200.0f + t0);
+		QSETF (G->self, fld::velocity_x, 548454, -200.0f + (400.0f * qbi::random ()));
 		// self.velocity_y = -200 + 400*random();
-		t0 = 400.0f * qbi::random ();
-		QSETF (G->self, fld::velocity_y, 548459, -200.0f + t0);
+		QSETF (G->self, fld::velocity_y, 548459, -200.0f + (400.0f * qbi::random ()));
 		// self.velocity_z = 100 + 100*random();
-		t0 = 100.0f * qbi::random ();
-		QSETF (G->self, fld::velocity_z, 548464, 100.0f + t0);
+		QSETF (G->self, fld::velocity_z, 548464, 100.0f + (100.0f * qbi::random ()));
 		// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-		t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND);
-		game::self ().set (&qfields::flags, t0);
+		game::self ().set (&qfields::flags, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
 		// ad_wiz_death1 ();
 		game::playFrame (game::Fn (fnum::ad_wiz_death1));
 	}
@@ -355,14 +342,12 @@ void ad_monster_wizard ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_wizard);
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
@@ -551,11 +536,9 @@ void ad_minion_wizard (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_min
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_wizard);
 	const Ent self = game::self ();
-	float t0;
 	int ad_minion;
 	// if (ad_entity_pcontent(ad_minion_org)) return;
-	t0 = qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{
 		return;
 	}
@@ -587,12 +570,7 @@ void ad_minion_wizard (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_min
 	// ad_minion.ad_bodyfadeaway = ad_TRUE;    // Get rid of body
 	Ent (ad_minion).set (&qfields::ad_bodyfadeaway, 1.0f);
 	// if (ad_gibpoison && self.ad_poisonous == ad_TRUE) {
-	t0 = G->ad_gibpoison != 0.0f;
-	if (QI (t0))
-	{
-		t0 = self->ad_poisonous == 1.0f;
-	}
-	if (G->ad_gibpoison && t0)
+	if (G->ad_gibpoison && (G->ad_gibpoison != 0.0f) && (self->ad_poisonous == 1.0f))
 	{
 		// ad_minion.ad_poisonous = self.ad_poisonous; // carry over from host spawner
 		Ent (ad_minion).set (&qfields::ad_poisonous, self->ad_poisonous);

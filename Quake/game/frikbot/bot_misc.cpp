@@ -9,17 +9,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int netname = 74;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -331,10 +325,8 @@ void bot_start_topic (Ent self, float tpic)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_start_topic);
-	bool t0;
 	// if(random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// b_topic = tpic;
 		G->b_topic = tpic;
@@ -353,7 +345,7 @@ void bot_chat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_chat);
-	float r, t0;
+	float r;
 	// if(b_options & OPT_NOCHAT)
 	if ((float)((int)G->b_options & (int)qk::OPT_NOCHAT) != 0.0f)
 	{
@@ -868,8 +860,7 @@ void bot_chat (Ent self)
 	if (G->b_topic != 0.0f)
 	{
 		// if(random() < 0.5)
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			// if(self == b_originator)
 			if (self == G->b_originator)
@@ -1200,7 +1191,6 @@ float fov (Ent self, Ent targ)
 	const FnFrame frame (fnum::fov);
 	float g_;
 	glm::vec3 yawn;
-	bool t2;
 	// yawn = realorigin(targ);
 	yawn = qc::realorigin (targ);
 	// yawn = (yawn + targ.view_ofs) - (self.origin + self.view_ofs);
@@ -1212,8 +1202,7 @@ float fov (Ent self, Ent targ)
 	// g = angcomp(self.v_angle_x, yawn_x);
 	g_ = qc::angcomp (self->v_angle.x, yawn.x);
 	// if(fabs(g) > 45)
-	t2 = qbi::fabs (g_) > 45.0f;
-	if (t2)
+	if (qbi::fabs (g_) > 45.0f)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1221,8 +1210,7 @@ float fov (Ent self, Ent targ)
 	// g = angcomp(self.v_angle_y, yawn_y);
 	g_ = qc::angcomp (self->v_angle.y, yawn.y);
 	// if(fabs(g) > 60)
-	t2 = qbi::fabs (g_) > 60.0f;
-	if (t2)
+	if (qbi::fabs (g_) > 60.0f)
 	{
 		// return FALSE;
 		return 0.0f;

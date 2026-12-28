@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -117,6 +108,7 @@ float VR_Grab_Answers (float xHand, float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grab_Answers);
+	int t90;
 	float kind, t1;
 	int ternary, ternary_77503, ternary_77504;
 	// float kind = VR_Grab_Query(xHand, xKind);
@@ -125,33 +117,19 @@ float VR_Grab_Answers (float xHand, float xKind)
 	if (kind != qk::VR_GRAB_NONE && qbi::cvar_hget (G->cvarh_vr_debug_grab))
 	{
 		// bprint(sprintf("grabquery: %s hand, %s (%s, %.1f u)%s\n", xHand == cVR_MainHand ? "main" : "off", VR_Grab_Name(kind),
-		if (xHand == qk::cVR_MainHand)
-		{
-			ternary = qstr::main.id ();
-		}
-		else
-		{
-			ternary = qstr::off.id ();
-		}
+		ternary = xHand == qk::cVR_MainHand ? qstr::main.id () : qstr::off.id ();
 		// vr_grab_ent == world ? "made" : vr_grab_ent.classname, vr_grab_dist,
 		t1 = qc::VR_Grab_Name (kind).bits ();
-		if (G->vr_grab_ent == G->world)
-		{
-			ternary_77503 = qstr::made.id ();
-		}
-		else
-		{
-			ternary_77503 = E (G->vr_grab_ent)->classname.id ();
-			// kind == xKind ? "" : sprintf(", not the %s's", VR_Grab_Name(xKind))));
-		}
+		// kind == xKind ? "" : sprintf(", not the %s's", VR_Grab_Name(xKind))));
+		ternary_77503 = G->vr_grab_ent == G->world ? qstr::made.id () : E (G->vr_grab_ent)->classname.id ();
 		if (kind == xKind)
 		{
 			ternary_77504 = qstr::empty.id ();
 		}
 		else
 		{
-			I (OFS_RETURN) = qc::VR_Grab_Name (xKind).id ();
-			ternary_77504 = bi::sprintf (qstr::not_the_s_s, F (OFS_RETURN)).id ();
+			t90 = qc::VR_Grab_Name (xKind).id ();
+			ternary_77504 = bi::sprintf (qstr::not_the_s_s, QF (t90)).id ();
 		}
 		bi::bprint (bi::sprintf (qstr::grabquery_s_hand_s_s_1f, ternary, t1, ternary_77503, G->vr_grab_dist, ternary_77504));
 	}

@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -118,10 +109,8 @@ float VR_ADGun_Available ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Available);
-	float t0;
 	// return cvar_hget(cvarh_vr_ad_mounted) != 0;
-	t0 = qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f;
-	return t0;
+	return float (qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f);
 }
 
 // vr_ad_guns_defs.qc:28
@@ -285,17 +274,12 @@ float VR_SwordKind_DamageMult (float xFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SwordKind_DamageMult);
-	float ternary, t0;
 	// return VR_ADMelee_Kind(xFlags) == VR_SWORDKIND_DAGGER ? cvar_hget(cvarh_vr_dagger_damage) : 1;
-	F (OFS_RETURN) = qc::VR_ADMelee_Kind (xFlags);
-	if (F (OFS_RETURN) == qk::VR_SWORDKIND_DAGGER)
+	if (qc::VR_ADMelee_Kind (xFlags) == qk::VR_SWORDKIND_DAGGER)
 	{
-		t0 = qbi::cvar_hget (G->cvarh_vr_dagger_damage);
-		ternary = t0;
-		return ternary;
+		return qbi::cvar_hget (G->cvarh_vr_dagger_damage);
 	}
-	ternary = 1.0f;
-	return ternary;
+	return 1.0f;
 }
 
 // vr_ad_guns_defs.qc:127
@@ -330,10 +314,8 @@ float VR_ADMelee_Heavy (float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Heavy);
-	float t0;
 	// return xKind == VR_ADMELEE_HAMMER || xKind == VR_ADMELEE_MACE || xKind == VR_ADMELEE_PHANTOM;
-	t0 = (xKind == qk::VR_ADMELEE_HAMMER) || (xKind == qk::VR_ADMELEE_MACE);
-	return t0 || (xKind == qk::VR_ADMELEE_PHANTOM);
+	return (xKind == qk::VR_ADMELEE_HAMMER) || (xKind == qk::VR_ADMELEE_MACE) || (xKind == qk::VR_ADMELEE_PHANTOM);
 }
 
 // vr_ad_guns_defs.qc:153
@@ -350,13 +332,10 @@ float VR_ADMelee_Holsterable (float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Holsterable);
-	float t0;
 	// return xKind != VR_ADMELEE_HAMMER && xKind != VR_ADMELEE_MACE && xKind != VR_ADMELEE_PHANTOM &&
-	t0 = (xKind != qk::VR_ADMELEE_HAMMER) && (xKind != qk::VR_ADMELEE_MACE);
-	t0 = t0 && (xKind != qk::VR_ADMELEE_PHANTOM);
 	// xKind != VR_ADMELEE_JUDGE && xKind != VR_ADMELEE_FLAIL;
-	t0 = t0 && (xKind != qk::VR_ADMELEE_JUDGE);
-	return t0 && (xKind != qk::VR_ADMELEE_FLAIL);
+	return (xKind != qk::VR_ADMELEE_HAMMER) && (xKind != qk::VR_ADMELEE_MACE) && (xKind != qk::VR_ADMELEE_PHANTOM) &&
+	       (xKind != qk::VR_ADMELEE_JUDGE) && (xKind != qk::VR_ADMELEE_FLAIL);
 }
 
 // vr_ad_guns_defs.qc:169
@@ -364,7 +343,6 @@ game::Str VR_ADMelee_Model (float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Model);
-	float t0;
 	int ternary;
 	// if(xKind == VR_SWORDKIND_DAGGER)
 	if (xKind == qk::VR_SWORDKIND_DAGGER)
@@ -382,8 +360,7 @@ game::Str VR_ADMelee_Model (float xKind)
 	if (xKind == qk::VR_ADMELEE_PHANTOM)
 	{
 		// return VR_Has("progs/sword.mdl") ? "progs/sword.mdl#melee" : "progs/v_ksword.mdl";
-		t0 = qc::VR_Has (qstr::progs_sword_mdl) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_Has (qstr::progs_sword_mdl) != 0.0f)
 		{
 			ternary = qstr::progs_sword_mdl_melee.id ();
 			return game::Str (ternary);
@@ -392,8 +369,7 @@ game::Str VR_ADMelee_Model (float xKind)
 		return game::Str (ternary);
 	}
 	// if(!cvar_hget(cvarh_vr_ad_mounted))
-	t0 = qbi::cvar_hget (G->cvarh_vr_ad_mounted);
-	if (!QI (t0))
+	if (!QI (qbi::cvar_hget (G->cvarh_vr_ad_mounted)))
 	{
 		// return "progs/v_ksword.mdl";
 		return qstr::progs_v_ksword_mdl;

@@ -13,17 +13,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int nextthink = 46;
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -68,7 +62,6 @@ void ad_sent_update ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_update);
-	float t0;
 	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
@@ -102,12 +95,7 @@ void ad_sent_update ()
 		// self.movetype = ad_MOVETYPE_FLY;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 		// if (self.velocity_x == 0 && self.velocity_y == 0) {
-		t0 = E (G->self)->velocity.x == 0.0f;
-		if (QI (t0))
-		{
-			t1 = QI (E (G->self)->velocity.y == 0.0f);
-		}
-		if (t0 && QF (t1))
+		if ((E (G->self)->velocity.x == 0.0f) && (E (G->self)->velocity.y == 0.0f))
 		{
 			// if (self.ad_attack_finished < time) {
 			if (E (G->self)->ad_attack_finished < G->time)
@@ -153,8 +141,7 @@ void ad_sent_update ()
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// if (ad_visible(self.enemy)) {
-		t0 = qc::ad_visible (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f;
-		if (QI (t0))
+		if (qc::ad_visible (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 		{
 			// self.ad_movespeed = -1;
 			game::self ().set (&qfields::ad_movespeed, -1.0f);
@@ -205,6 +192,7 @@ void ad_sent_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_attack);
+	int t90;
 	int t0, t1;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// self.think = ad_sent_run;
@@ -221,10 +209,8 @@ void ad_sent_attack (Ent self)
 	if (QF (t0) && QF (t1))
 	{
 		// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 12', ad_FALSE) ) return;
-		I (OFS_RETURN) = qc::ad_SUB_entEnemyTarget (self).ofs ();
-		t0 = QI (
-		    qc::ad_visxray (self, Ent (QI (F (OFS_RETURN))), self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 12.0f), 0.0f));
-		if (!t0)
+		t90 = qc::ad_SUB_entEnemyTarget (self).ofs ();
+		if (!QI (qc::ad_visxray (self, Ent (t90), self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 12.0f), 0.0f)))
 		{
 			return;
 		}
@@ -245,8 +231,7 @@ void ad_sent_attack (Ent self)
 		if ((float)((int)self->spawnflags & (int)qk::ad_MON_SENTINEL_NAIL) != 0.0f)
 		{
 			// if (random() < 0.2) sound (self, ad_CHAN_WEAPON, "sentinel/nail.wav", 1, ad_ATTN_NORM);
-			t0 = QI (qbi::random () < 0.200000003f);
-			if (t0)
+			if (qbi::random () < 0.200000003f)
 			{
 				qc::sound (self, qk::CHAN_WEAPON, qstr::sentinel_nail_wav, 1.0f, qk::ATTN_NORM);
 				// else sound (self, ad_CHAN_WEAPON, "weapons/rocket1i.wav", 1, ad_ATTN_NORM);
@@ -261,8 +246,7 @@ void ad_sent_attack (Ent self)
 			return;
 		}
 		// if (random() < 0.2) sound (self, ad_CHAN_WEAPON, "sentinel/laser.wav", 1, ad_ATTN_NORM);
-		t0 = QI (qbi::random () < 0.200000003f);
-		if (t0)
+		if (qbi::random () < 0.200000003f)
 		{
 			qc::sound (self, qk::CHAN_WEAPON, qstr::sentinel_laser_wav, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
@@ -282,7 +266,6 @@ void ad_sent_inpain (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_inpain);
-	float t0;
 	// self.frame = $pain1 + self.ad_inpain;
 	self.set (&qfields::frame, 10.0f + self->ad_inpain);
 	// ad_ai_backface(5-self.ad_inpain);
@@ -295,8 +278,7 @@ void ad_sent_inpain (Ent self)
 	if (self->ad_inpain == 0.0f)
 	{
 		// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
-		t0 = qbi::random () * 10.0f;
-		qc::ad_particle_dust (self, self->origin, 10.0f + t0, 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
+		qc::ad_particle_dust (self, self->origin, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 		// else if (self.ad_inpain >= 5) {
 	}
 	else if (self->ad_inpain >= 5.0f)
@@ -336,12 +318,10 @@ void ad_sent_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
-	t0 = qbi::random () * 10.0f;
-	qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + t0, 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
+	qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 150.0f, 50.0f, 150.0f);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
@@ -355,18 +335,15 @@ void ad_sent_die ()
 	// self.health = -100;
 	game::self ().set (&qfields::health, -100.0f);
 	// ad_ThrowGib(4, 2 + rint(random()*4));
-	t0 = 2.0f + qbi::rint (qbi::random () * 4.0f);
-	qc::ad_ThrowGib (game::self (), 4.0f, t0);
+	qc::ad_ThrowGib (game::self (), 4.0f, 2.0f + qbi::rint (qbi::random () * 4.0f));
 	// ad_ThrowGib(5, 1);
 	qc::ad_ThrowGib (game::self (), 5.0f, 1.0f);
 	// self.ad_gibtype = ad_GIBTYPE_METAL;
 	game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_METAL);
 	// ad_ThrowGib(11, 2 + rint(random()*2));
-	t0 = 2.0f + qbi::rint (qbi::random () * 2.0f);
-	qc::ad_ThrowGib (game::self (), 11.0f, t0);
+	qc::ad_ThrowGib (game::self (), 11.0f, 2.0f + qbi::rint (qbi::random () * 2.0f));
 	// ad_ThrowGib(12, 2 + rint(random()*2));
-	t0 = 2.0f + qbi::rint (qbi::random () * 2.0f);
-	qc::ad_ThrowGib (game::self (), 12.0f, t0);
+	qc::ad_ThrowGib (game::self (), 12.0f, 2.0f + qbi::rint (qbi::random () * 2.0f));
 	// };
 }
 
@@ -377,8 +354,7 @@ void ad_monster_sentinel ()
 	const FnFrame frame (fnum::ad_monster_sentinel);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

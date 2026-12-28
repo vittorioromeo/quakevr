@@ -18,15 +18,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -99,7 +90,7 @@ void AD_ShotsReport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ShotsReport);
-	float t0, t1, t2;
+	float t0, t1;
 	int g_;
 	// entity g = self.enemy;
 	g_ = self->enemy.ofs ();
@@ -107,7 +98,6 @@ void AD_ShotsReport (Ent self)
 	t0 = self->dmg - E (g_)->health;
 	// (ragdolllimbs(g, 2) & 2047), g.vr_gib || g.ad_gibbed));
 	t1 = (float)((int)bi::ragdolllimbs (Ent (g_), 2.0f) & (int)2047.0f);
-	t2 = E (g_)->vr_gib;
 	bi::bprint (bi::sprintf (qstr::adshots_test_mode_g_region_g,
 	                         self->weapon,
 	                         self->count,
@@ -115,7 +105,7 @@ void AD_ShotsReport (Ent self)
 	                         t0,
 	                         E (g_)->vr_headless,
 	                         t1,
-	                         float (t2 || E (g_)->ad_gibbed)));
+	                         float (E (g_)->vr_gib || E (g_)->ad_gibbed)));
 	// remove(g);
 	bi::remove (Ent (g_));
 	// remove(self);
@@ -461,9 +451,9 @@ void AD_ShotsTest (float request, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ShotsTest);
-	float ad, corpse, ternary_77512, ternary_77514, playerSpeed, enemySpeed, pmul, emul, pok, eok, bat, t0;
-	int g_, ternary_77511, r, shooter, ternary_77522, shooter_77523, g__77524, rocket;
-	glm::vec3 at, ternary, v0;
+	float ad, corpse, playerSpeed, enemySpeed, pmul, emul, pok, eok, bat, t0;
+	int g_, r, shooter, shooter_77523, g__77524, rocket;
+	glm::vec3 at, v0;
 	// entity os = self;
 	// self = p;
 	const SelfScope selfScope (p);
@@ -471,34 +461,17 @@ void AD_ShotsTest (float request, Ent p)
 	if (request <= 57.0f)
 	{
 		// float ad = request == 50 || request == 51 || request == 54 || request == 55;
-		t0 = (request == 50.0f) || (request == 51.0f);
-		t0 = t0 || (request == 54.0f);
-		ad = t0 || (request == 55.0f);
+		ad = (request == 50.0f) || (request == 51.0f) || (request == 54.0f) || (request == 55.0f);
 		// float corpse = request == 51 || request == 53 || request == 55 || request == 57;
-		t0 = (request == 51.0f) || (request == 53.0f);
-		t0 = t0 || (request == 55.0f);
-		corpse = t0 || (request == 57.0f);
+		corpse = (request == 51.0f) || (request == 53.0f) || (request == 55.0f) || (request == 57.0f);
 		// vector at = p.origin + (corpse ? '200 0 0' : '200 0 80');
-		v0 = E (p)->origin;
-		if (corpse != 0.0f)
-		{
-			ternary = glm::vec3 (200.0f, 0.0f, 0.0f);
-		}
-		else
-		{
-			ternary = glm::vec3 (200.0f, 0.0f, 80.0f);
-		}
-		at = v0 + ternary;
+		at = E (p)->origin + (corpse != 0.0f ? glm::vec3 (200.0f, 0.0f, 0.0f) : glm::vec3 (200.0f, 0.0f, 80.0f));
 		// entity g = AD_TestSpawn("monster_army", ad ? ad_monster_army : monster_army, at);
-		if (ad != 0.0f)
-		{
-			ternary_77511 = game::Fn (fnum::ad_monster_army).num ();
-		}
-		else
-		{
-			ternary_77511 = game::Fn (fnum::monster_army).num ();
-		}
-		g_ = qc::AD_TestSpawn (qstr::monster_army, game::Fn (ternary_77511), at).ofs ();
+		g_ = qc::AD_TestSpawn (qstr::monster_army,
+		                       game::Fn (ad != 0.0f ? game::Fn (fnum::ad_monster_army).num ()
+		                                            : game::Fn (fnum::monster_army).num ()),
+		                       at)
+		         .ofs ();
 		// if(g.mdl != "") setmodel(g, g.mdl);
 		if (QI (QCPP_SNE (E (g_)->mdl, qstr::empty)))
 		{
@@ -535,16 +508,7 @@ void AD_ShotsTest (float request, Ent p)
 		// g.takedamage = DAMAGE_AIM;
 		Ent (g_).set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// g.health = cvar_hget(cvarh_scratch2) ? 10000 : 1;
-		t0 = qbi::cvar_hget (G->cvarh_scratch2) != 0.0f;
-		if (QI (t0))
-		{
-			ternary_77512 = 10000.0f;
-		}
-		else
-		{
-			ternary_77512 = 1.0f;
-		}
-		Ent (g_).set (&qfields::health, ternary_77512);
+		Ent (g_).set (&qfields::health, qbi::cvar_hget (G->cvarh_scratch2) != 0.0f ? 10000.0f : 1.0f);
 		// if(corpse)
 		if (corpse != 0.0f)
 		{
@@ -568,15 +532,7 @@ void AD_ShotsTest (float request, Ent p)
 		// r.think = AD_ShotsFire;
 		Ent (r).set (&qfields::think, game::Fn (fnum::AD_ShotsFire));
 		// r.nextthink = time + (corpse ? 2.5 : 0.1);
-		if (corpse != 0.0f)
-		{
-			ternary_77514 = 2.5f;
-		}
-		else
-		{
-			ternary_77514 = 0.100000001f;
-		}
-		Ent (r).set (&qfields::nextthink, G->time + ternary_77514);
+		Ent (r).set (&qfields::nextthink, G->time + (corpse != 0.0f ? 2.5f : 0.100000001f));
 		// else if(request == 58)
 	}
 	else if (request == 58.0f)
@@ -618,17 +574,9 @@ void AD_ShotsTest (float request, Ent p)
 		eok = qbi::fabs (enemySpeed - ((qk::ad_SPEED_MONSG + (G->skill * qk::ad_SPEED_MONSGMULT)) * emul)) <=
 		      ((10.0f * emul) + 1.0f);
 		// (pok && eok) ? "PASS" : "FAIL", playerSpeed, ad_SPEED_PLAYERSG, pmul, enemySpeed,
-		if (pok && eok)
-		{
-			ternary_77522 = qstr::pass.id ();
-		}
-		else
-		{
-			ternary_77522 = qstr::fail.id ();
-			// ad_SPEED_MONSG + skill * ad_SPEED_MONSGMULT, emul));
-		}
+		// ad_SPEED_MONSG + skill * ad_SPEED_MONSGMULT, emul));
 		bi::bprint (bi::sprintf (qstr::adshots_test_speed_s_player_0f,
-		                         ternary_77522,
+		                         pok && eok ? qstr::pass.id () : qstr::fail.id (),
 		                         playerSpeed,
 		                         2000.0f,
 		                         pmul,

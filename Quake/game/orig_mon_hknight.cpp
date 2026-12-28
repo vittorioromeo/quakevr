@@ -20,15 +20,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -262,48 +253,27 @@ void hknight_shot (float offset)
 	QCPP_VM ();
 	const FnFrame frame (fnum::hknight_shot);
 	const Ent self = game::self ();
-	float t2, t3;
 	int newmis;
-	glm::vec3 offang, org, vec, ternary, ternary_77513, v0;
+	glm::vec3 offang, org, vec, v0;
 	// offang = vectoangles (VR_AI_Origin(self.enemy) - (vr_hk_shot_from ? vr_hk_shot_org : self.origin));
 	v0 = qc::VR_AI_Origin (self, self->enemy);
-	if (G->vr_hk_shot_from != 0.0f)
-	{
-		ternary = G->vr_hk_shot_org;
-	}
-	else
-	{
-		ternary = self->origin;
-	}
-	offang = bi::vectoangles (v0 - ternary);
+	offang = bi::vectoangles (v0 - (G->vr_hk_shot_from != 0.0f ? G->vr_hk_shot_org : self->origin));
 	// offang_y = offang_y + offset * 6;
 	offang.y = offang.y + (offset * 6.0f);
 	// makevectors(offang);
 	bi::makevectors (offang);
 	// org = vr_hk_shot_from ? vr_hk_shot_org : self.origin + self.mins + self.size*0.5 + v_forward * 20;
-	if (G->vr_hk_shot_from != 0.0f)
-	{
-		ternary_77513 = G->vr_hk_shot_org;
-	}
-	else
-	{
-		v0 = self->origin + self->mins;
-		v0 = v0 + (self->size * 0.5f);
-		ternary_77513 = v0 + (G->v_forward * 20.0f);
-	}
-	org = ternary_77513;
+	org = G->vr_hk_shot_from != 0.0f ? G->vr_hk_shot_org
+	                                 : ((self->origin + self->mins) + (self->size * 0.5f)) + (G->v_forward * 20.0f);
 	// if(!VR_AI_ShotReady(org)) { return; }
-	t2 = qc::VR_AI_ShotReady (self, org);
-	if (!QI (t2))
+	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
 		return;
 	}
 	// vec = normalize(v_forward);
 	vec = qbi::normalize (G->v_forward);
 	// vec_z = 0 - vec_z + (random() - 0.5)*0.1;
-	t2 = 0.0f - vec.z;
-	t3 = qbi::random () - 0.5f;
-	vec.z = t2 + (t3 * 0.100000001f);
+	vec.z = (0.0f - vec.z) + ((qbi::random () - 0.5f) * 0.100000001f);
 	// vec = VR_AimCone_Bend(vec, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	vec = qc::VR_AimCone_Bend (self, vec, qk::VR_AIM_WIDE);
 	// newmis = launch_spike (org, vec);
@@ -329,7 +299,6 @@ void CheckForCharge (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckForCharge);
-	float t0;
 	// if(!enemy_vis)
 	if (!QI (G->enemy_vis))
 	{
@@ -355,15 +324,13 @@ void CheckForCharge (Ent self)
 		return;
 	}
 	// if(fabs(self.origin_z - self.enemy.origin_z) > 20)
-	t0 = qbi::fabs (self->origin.z - E (self->enemy)->origin.z) > 20.0f;
-	if (QI (t0))
+	if (qbi::fabs (self->origin.z - E (self->enemy)->origin.z) > 20.0f)
 	{
 		// return;        // too much height change
 		return;
 	}
 	// if(vlen(self.origin - self.enemy.origin) < 80)
-	t0 = qbi::vlen (self->origin - E (self->enemy)->origin) < 80.0f;
-	if (QI (t0))
+	if (qbi::vlen (self->origin - E (self->enemy)->origin) < 80.0f)
 	{
 		// return;        // use regular attack
 		return;
@@ -380,7 +347,6 @@ void CheckContinueCharge ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckContinueCharge);
-	float t0;
 	// if(time > self.attack_finished)
 	if (G->time > E (G->self)->attack_finished)
 	{
@@ -392,8 +358,7 @@ void CheckContinueCharge ()
 		return;
 	}
 	// if(random() > 0.5)
-	t0 = qbi::random () > 0.5f;
-	if (QI (t0))
+	if (qbi::random () > 0.5f)
 	{
 		// VR_SoundVaried(self, CHAN_WEAPON, "knight/sword2.wav", 1, ATTN_NORM);
 		qc::VR_SoundVaried (G->self, qk::CHAN_WEAPON, qstr::knight_sword2_wav, 1.0f, qk::ATTN_NORM);
@@ -432,8 +397,7 @@ static void hknight_pain1_act (Ent self)
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 	{
 		// sound(self, CHAN_VOICE, VR_StatueFile("statue/pain.wav", "hknight/pain1.wav"), 1, ATTN_NORM);
-		I (OFS_RETURN) = qc::VR_StatueFile (qstr::statue_pain_wav, qstr::hknight_pain1_wav).id ();
-		qc::sound (self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, qc::VR_StatueFile (qstr::statue_pain_wav, qstr::hknight_pain1_wav), 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -447,22 +411,10 @@ void hknight_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hknight_die);
+	int t90, t91, t92, t93;
 	const Ent self = game::self ();
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
-	float t2 = F (86275); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(!VR_AG_Dying() && !(!VR_OtherFlags() && (self.spawnflags & 2)))
-	t0 = !qc::VR_AG_Dying ();
-	if (QI (t0))
-	{
-		t1 = !qc::VR_OtherFlags ();
-		if (QI (t1))
-		{
-			t2 = (float)((int)self->spawnflags & (int)2.0f);
-		}
-		t1 = !(t1 && t2);
-	}
-	if (t0 && t1)
+	if (!qc::VR_AG_Dying () && !(!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f)))
 	{
 		// VR_DropKnightSword(TRUE);
 		qc::VR_DropKnightSword (self, 1.0f);
@@ -478,14 +430,14 @@ void hknight_die ()
 		if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 		{
 			// ThrowGib(VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl"), self.health);
-			I (OFS_RETURN) = qc::VR_StatueFile (qstr::progs_statgib1_mdl, qstr::progs_vr_rock1_mdl).id ();
-			qc::ThrowGib (self, Str (QI (F (OFS_RETURN))), self->health);
+			t90 = qc::VR_StatueFile (qstr::progs_statgib1_mdl, qstr::progs_vr_rock1_mdl).id ();
+			qc::ThrowGib (self, Str (t90), self->health);
 			// ThrowGib(VR_StatueFile("progs/statgib2.mdl", "progs/vr_rock2.mdl"), self.health);
-			I (OFS_RETURN) = qc::VR_StatueFile (qstr::progs_statgib2_mdl, qstr::progs_vr_rock2_mdl).id ();
-			qc::ThrowGib (self, Str (QI (F (OFS_RETURN))), self->health);
+			t91 = qc::VR_StatueFile (qstr::progs_statgib2_mdl, qstr::progs_vr_rock2_mdl).id ();
+			qc::ThrowGib (self, Str (t91), self->health);
 			// ThrowGib(VR_StatueFile("progs/statgib3.mdl", "progs/vr_rock3.mdl"), self.health);
-			I (OFS_RETURN) = qc::VR_StatueFile (qstr::progs_statgib3_mdl, qstr::progs_vr_rock3_mdl).id ();
-			qc::ThrowGib (self, Str (QI (F (OFS_RETURN))), self->health);
+			t92 = qc::VR_StatueFile (qstr::progs_statgib3_mdl, qstr::progs_vr_rock3_mdl).id ();
+			qc::ThrowGib (self, Str (t92), self->health);
 			// return;
 			return;
 		}
@@ -502,8 +454,8 @@ void hknight_die ()
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 	{
 		// sound(self, CHAN_VOICE, VR_StatueFile("statue/death.wav", "hknight/death1.wav"), 1, ATTN_NORM);
-		I (OFS_RETURN) = qc::VR_StatueFile (qstr::statue_death_wav, qstr::hknight_death1_wav).id ();
-		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+		t93 = qc::VR_StatueFile (qstr::statue_death_wav, qstr::hknight_death1_wav).id ();
+		qc::sound (G->self, qk::CHAN_VOICE, Str (t93), 1.0f, qk::ATTN_NORM);
 		// else
 		// sound(self, CHAN_VOICE, "hknight/death1.wav", 1, ATTN_NORM);
 	}
@@ -512,8 +464,7 @@ void hknight_die ()
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::hknight_death1_wav, 1.0f, qk::ATTN_NORM);
 		// if(random() > 0.5)
 	}
-	t0 = qbi::random () > 0.5f;
-	if (QI (t0))
+	if (qbi::random () > 0.5f)
 	{
 		// hknight_die1();
 		game::playFrame (game::Fn (fnum::hknight_die1), self);
@@ -530,10 +481,8 @@ static void hknight_magicc6_act (Ent)
 {
 	QCPP_VM ();
 	// void()    hknight_magicc6 =[    $magicc6,    hknight_magicc7    ] {
-	bool t0;
 	// if(VR_AimCone_Wait(hknight_magicc6, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::hknight_magicc6), qk::VR_AIM_WIDE) != 0.0f;
-	if (t0)
+	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::hknight_magicc6), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -546,17 +495,14 @@ void hk_idle_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hk_idle_sound);
-	bool t0;
 	// if(random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
 		if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 		{
 			// sound(self, CHAN_VOICE, VR_StatueFile("statue/idle.wav", "hknight/idle.wav"), 1, ATTN_IDLE);
-			I (OFS_RETURN) = qc::VR_StatueFile (qstr::statue_idle_wav, qstr::hknight_idle_wav).id ();
-			qc::sound (self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_IDLE);
+			qc::sound (self, qk::CHAN_VOICE, qc::VR_StatueFile (qstr::statue_idle_wav, qstr::hknight_idle_wav), 1.0f, qk::ATTN_IDLE);
 			// };
 			return;
 		}
@@ -571,7 +517,6 @@ void hknight_pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hknight_pain);
-	float t0;
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
@@ -582,8 +527,7 @@ void hknight_pain (Ent self, Ent, float damage)
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 	{
 		// sound(self, CHAN_VOICE, VR_StatueFile("statue/pain.wav", "hknight/pain1.wav"), 1, ATTN_NORM);
-		I (OFS_RETURN) = qc::VR_StatueFile (qstr::statue_pain_wav, qstr::hknight_pain1_wav).id ();
-		qc::sound (self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, qc::VR_StatueFile (qstr::statue_pain_wav, qstr::hknight_pain1_wav), 1.0f, qk::ATTN_NORM);
 		// else
 		// sound(self, CHAN_VOICE, "hknight/pain1.wav", 1, ATTN_NORM);
 	}
@@ -602,8 +546,7 @@ void hknight_pain (Ent self, Ent, float damage)
 		return;
 	}
 	// if((random()*30 > damage))
-	t0 = qbi::random () * 30.0f;
-	if (t0 > damage)
+	if ((qbi::random () * 30.0f) > damage)
 	{
 		// return;        // didn't flinch
 		return;
@@ -657,8 +600,7 @@ void hknight_pause (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::hknight_pause);
 	// sound(self, CHAN_VOICE, VR_StatueFile("statue/see.wav", "hknight/sight1.wav"), 1, ATTN_NORM);
-	I (OFS_RETURN) = qc::VR_StatueFile (qstr::statue_see_wav, qstr::hknight_sight1_wav).id ();
-	qc::sound (self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, qc::VR_StatueFile (qstr::statue_see_wav, qstr::hknight_sight1_wav), 1.0f, qk::ATTN_NORM);
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.th_stand = hknight_stand1;
@@ -716,17 +658,13 @@ void monster_hell_knight ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_hell_knight);
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(VR_AKN_Replace()) return; // VR: its armed version, his sword in his hand (vr_agdknight: vr_armedrepl.qc)
-	t0 = qc::VR_AKN_Replace () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AKN_Replace () != 0.0f)
 	{
 		return;
 	}
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -747,12 +685,7 @@ void monster_hell_knight ()
 	// precache_model2("progs/h_hellkn.mdl");
 	bi::precache_model2 (qstr::progs_h_hellkn_mdl);
 	// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
-	t0 = !qc::VR_OtherFlags ();
-	if (QI (t0))
-	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)2.0f);
-	}
-	if (t0 && t1)
+	if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)2.0f))
 	{
 		// precache_model(VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl"));
 		bi::precache_model (Str (QI (qc::VR_StatueFile (qstr::progs_statgib1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
@@ -794,12 +727,8 @@ void monster_hell_knight ()
 	// precache_sound("knight/sword2.wav");
 	bi::precache_sound (qstr::knight_sword2_wav);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
-	t0 = !qc::VR_OtherFlags ();
-	if (QI (t0))
-	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
-	}
-	if ((t0 && t1) && !E (G->self)->cnt)
+	if ((!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) &&
+	    !E (G->self)->cnt)
 	{
 		// self.cnt = -1;
 		game::self ().set (&qfields::cnt, -1.0f);

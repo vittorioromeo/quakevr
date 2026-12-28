@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -52,20 +46,19 @@ void VR_Grapple_TestTake ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grapple_TestTake);
+	float t90;
 	float hand, bestD, oldCatching, t0;
-	int t1 = I (80710); // (read before written on a path: the VM's slot)
+	int t1;
 	int best, e, oldSelf, oldOther;
 	// float hand = cVR_MainHand;
 	hand = qk::cVR_MainHand;
 	// if(!VRIsHandEmpty(self, cVR_MainHand))
-	t0 = qc::VRIsHandEmpty (G->self, qk::cVR_MainHand);
-	if (!QI (t0))
+	if (!QI (qc::VRIsHandEmpty (G->self, qk::cVR_MainHand)))
 	{
 		// hand = cVR_OffHand;
 		hand = qk::cVR_OffHand;
 		// if(!VRIsHandEmpty(self, cVR_OffHand))
-		t0 = qc::VRIsHandEmpty (G->self, qk::cVR_OffHand);
-		if (!QI (t0))
+		if (!QI (qc::VRIsHandEmpty (G->self, qk::cVR_OffHand)))
 		{
 			// dprint("grapple test: no empty hand to take a gun with\n");
 			bi::dprint (qstr::grapple_test_no_empty_hand_to);
@@ -86,19 +79,9 @@ void VR_Grapple_TestTake ()
 		if (!e)
 			break;
 		// if(e.weapon == WID_GRAPPLE && e.model != string_null && e.handtouch && vlen(e.origin - self.origin) < bestD)
-		t0 = E (e)->weapon == 1.0f;
-		if (QI (t0))
-		{
-			t1 = QI (QCPP_SNE (E (e)->model, G->string_null));
-		}
-		t0 = t0 && QF (t1);
+		t0 = (E (e)->weapon == 1.0f) && QCPP_SNE (E (e)->model, G->string_null);
 		t1 = E (e)->handtouch.num ();
-		t0 = t0 && QF (t1);
-		if (QI (t0))
-		{
-			t1 = QI (qbi::vlen (E (e)->origin - E (G->self)->origin) < bestD);
-		}
-		if (t0 && QF (t1))
+		if (t0 && QF (t1) && (qbi::vlen (E (e)->origin - E (G->self)->origin) < bestD))
 		{
 			// best = e;
 			best = e;
@@ -118,8 +101,8 @@ void VR_Grapple_TestTake ()
 		return;
 	}
 	// dprint(sprintf("grapple test: hand %g takes the gun at %v (tag %g)\n", hand, best.origin, VR_Grapple_TagOf(best.weaponflags)));
-	F (OFS_RETURN) = qc::VR_Grapple_TagOf (E (best)->weaponflags);
-	bi::dprint (bi::sprintf (qstr::grapple_test_hand_g_takes_the, hand, E (best)->origin, F (OFS_RETURN)));
+	t90 = qc::VR_Grapple_TagOf (E (best)->weaponflags);
+	bi::dprint (bi::sprintf (qstr::grapple_test_hand_g_takes_the, hand, E (best)->origin, t90));
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// entity oldOther = other;
@@ -154,8 +137,8 @@ void VR_Grapple_TestTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grapple_TestTouch);
-	float hand, oldCatching, t0, t1;
-	int h, t, ternary, oldSelf, oldOther;
+	float hand, oldCatching;
+	int h, t, oldSelf, oldOther;
 	// entity h = find(world, classname, "hook");
 	h = bi::find (G->world, fld::classname, qstr::hook).ofs ();
 	// while(h)
@@ -167,24 +150,14 @@ void VR_Grapple_TestTouch ()
 		// entity t = h.enemy;
 		t = E (h)->enemy.ofs ();
 		// if(h.gh_state == GS_BITTEN && t != world && (t.carry_use || t.handtouch))
-		t1 = t != G->world.ofs ();
-		t0 = (E (h)->gh_state == qk::GS_BITTEN) && t1;
-		if (QI (t0))
-		{
-			t1 = E (t)->carry_use.bits () || E (t)->handtouch.bits ();
-		}
-		if (t0 && t1)
+		if ((E (h)->gh_state == qk::GS_BITTEN) && (t != G->world.ofs ()) &&
+		    (E (t)->carry_use.bits () || E (t)->handtouch.bits ()))
 		{
 			// dprint(sprintf("grapple test: you touch %s (hook %g)\n", t.classname != string_null ? t.classname : t.model, h.gh_tag));
-			if (QI (QCPP_SNE (E (t)->classname, G->string_null)))
-			{
-				ternary = E (t)->classname.id ();
-			}
-			else
-			{
-				ternary = E (t)->model.id ();
-			}
-			bi::dprint (bi::sprintf (qstr::grapple_test_you_touch_s_hook, ternary, E (h)->gh_tag));
+			bi::dprint (
+			    bi::sprintf (qstr::grapple_test_you_touch_s_hook,
+			                 QI (QCPP_SNE (E (t)->classname, G->string_null)) ? E (t)->classname.id () : E (t)->model.id (),
+			                 E (h)->gh_tag));
 			// entity oldSelf = self;
 			oldSelf = G->self.ofs ();
 			// entity oldOther = other;
@@ -195,16 +168,14 @@ void VR_Grapple_TestTouch ()
 			if (QCPP_SEQ (E (t)->classname, qstr::thrown_weapon))
 			{
 				// if(VRIsHandEmpty(self, cVR_MainHand))     { hand = cVR_MainHand; }
-				t0 = qc::VRIsHandEmpty (G->self, qk::cVR_MainHand) != 0.0f;
-				if (QI (t0))
+				if (qc::VRIsHandEmpty (G->self, qk::cVR_MainHand) != 0.0f)
 				{
 					hand = qk::cVR_MainHand;
 					// else if(VRIsHandEmpty(self, cVR_OffHand)) { hand = cVR_OffHand; }
 				}
 				else
 				{
-					t0 = qc::VRIsHandEmpty (G->self, 0.0f) != 0.0f;
-					if (QI (t0))
+					if (qc::VRIsHandEmpty (G->self, 0.0f) != 0.0f)
 					{
 						hand = 0.0f;
 					}

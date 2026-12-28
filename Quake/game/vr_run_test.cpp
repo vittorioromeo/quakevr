@@ -15,17 +15,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -222,10 +216,8 @@ void VR_RT_End ()
 float VR_RT_Mod (float x, float m)
 {
 	const FnFrame frame (fnum::VR_RT_Mod);
-	float t0;
 	// float(float x, float m) VR_RT_Mod = { return x - floor(x / m) * m; };
-	t0 = qbi::floor (x / m) * m;
-	return x - t0;
+	return x - (qbi::floor (x / m) * m);
 }
 
 // vr_run_test.qc:67
@@ -306,8 +298,7 @@ void VR_RT_Layout (float balanced)
 				if ((G->vr_rpk_cat == qk::RPK_WEAPON) && (!gun0))
 				{
 					// if(VR_RunMeleeOnly_Refuses(vr_rpk_wid)) vr_rt_guns++;
-					t0 = qc::VR_RunMeleeOnly_Refuses (G->vr_rpk_wid) != 0.0f;
-					if (QI (t0))
+					if (qc::VR_RunMeleeOnly_Refuses (G->vr_rpk_wid) != 0.0f)
 					{
 						G->vr_rt_guns = G->vr_rt_guns + 1.0f;
 					}
@@ -326,8 +317,7 @@ void VR_RT_Layout (float balanced)
 					if (G->vr_rpk_cat == qk::RPK_ARMOUR)
 					{
 						// if(fabs(vr_rpk_tier - tier0) > 1) ok = FALSE;
-						t0 = qbi::fabs (G->vr_rpk_tier - tier0) > 1.0f;
-						if (QI (t0))
+						if (qbi::fabs (G->vr_rpk_tier - tier0) > 1.0f)
 						{
 							ok = 0.0f;
 						}
@@ -342,8 +332,7 @@ void VR_RT_Layout (float balanced)
 					{
 						// if(!(e.vr_rpk_mask & VR_RPK_AmmoBit(vr_rpk_aid))) ok = FALSE;
 						t0 = E (e)->vr_rpk_mask;
-						t0 = (float)((int)t0 & (int)qc::VR_RPK_AmmoBit (G->vr_rpk_aid));
-						if (!QI (t0))
+						if (!((float)((int)t0 & (int)qc::VR_RPK_AmmoBit (G->vr_rpk_aid))))
 						{
 							ok = 0.0f;
 						}
@@ -435,7 +424,6 @@ void VR_RT_CheckLayout (float balanced, Str what)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_CheckLayout);
 	float t0;
-	int ternary;
 	// VR_RT_Layout(balanced);
 	qc::VR_RT_Layout (balanced);
 	// VR_Test_Check(vr_rt_swapped > 0 && vr_rpk_swapped == vr_rt_swapped, sprintf("%s: %g of %g items swapped, %g of them "
@@ -446,15 +434,10 @@ void VR_RT_CheckLayout (float balanced, Str what)
 	// VR_Test_Check(!vr_rt_broken, sprintf("%s: every swap %s (%g broken)", what,
 	t0 = !G->vr_rt_broken;
 	// balanced ? "of its kind and tier, ammo of a held or nearby gun" : "a kind of the table", vr_rt_broken));
-	if (balanced != 0.0f)
-	{
-		ternary = qstr::of_its_kind_and_tier_ammo.id ();
-	}
-	else
-	{
-		ternary = qstr::a_kind_of_the_table.id ();
-	}
-	bi::sprintf (qstr::s_every_swap_s_g_broken, what, ternary, G->vr_rt_broken);
+	bi::sprintf (qstr::s_every_swap_s_g_broken,
+	             what,
+	             balanced != 0.0f ? qstr::of_its_kind_and_tier_ammo.id () : qstr::a_kind_of_the_table.id (),
+	             G->vr_rt_broken);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_Test_Check(!vr_rt_named, sprintf("%s: the items the map names or counts kept (%g)", what, vr_rpk_kept));
 	t0 = !G->vr_rt_named;
@@ -468,10 +451,11 @@ void VR_RT_Pickups ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Pickups);
-	float t1 = F (77506); // (read before written on a path: the VM's slot)
+	float t92;
+	float t1;
 	float step, mode, t0, t2, t3;
 	[[maybe_unused]] int p;
-	int what, ternary, ternary_77504;
+	int what;
 	// float step = cvar_hget(cvarh_vr_run_test_step);
 	step = qbi::cvar_hget (G->cvarh_vr_run_test_step);
 	// entity p = VR_Player();
@@ -492,12 +476,9 @@ void VR_RT_Pickups ()
 			break;
 		case 2:
 			// VR_Test_Check(mapname == "e1m1" && cvar_hget(cvarh_vr_run_pickups) == 1, "e1m1, Balanced");
-			t0 = QCPP_SEQ (G->mapname, qstr::e1m1);
-			if (QI (t0))
-			{
-				t1 = qbi::cvar_hget (G->cvarh_vr_run_pickups) == 1.0f;
-			}
-			qc::VR_Test_Check (float (t0 && t1), qstr::e1m1_balanced);
+			qc::VR_Test_Check (float (QCPP_SEQ (G->mapname, qstr::e1m1) &&
+			                          (qbi::cvar_hget (G->cvarh_vr_run_pickups) == 1.0f)),
+			                   qstr::e1m1_balanced);
 			// VR_RT_CheckLayout(TRUE, "e1m1 balanced");
 			qc::VR_RT_CheckLayout (1.0f, qstr::e1m1_balanced_2);
 			// VR_Test_Check(!VR_RPK_Unclassified(), "every weapon with a map pickup classified (its weapons.txt pickup_tier)");
@@ -524,8 +505,7 @@ void VR_RT_Pickups ()
 			bi::sprintf (qstr::e1m1_again_the_run_s_seed, G->vr_rt_hash, F (OFS_RETURN));
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(VR_RT_Links() == cvar_hget(cvarh_vr_run_test_b), sprintf("the map's links as before (%g)", VR_RT_Links()));
-			F (OFS_RETURN) = qc::VR_RT_Links ();
-			t0 = F (OFS_RETURN);
+			t0 = qc::VR_RT_Links ();
 			t0 = t0 == qbi::cvar_hget (G->cvarh_vr_run_test_b);
 			F (OFS_RETURN) = qc::VR_RT_Links ();
 			bi::sprintf (qstr::the_map_s_links_as_before, F (OFS_RETURN));
@@ -560,12 +540,9 @@ void VR_RT_Pickups ()
 			break;
 		case 6:
 			// VR_Test_Check(mapname == "e1m2" && cvar_hget(cvarh_vr_run_pickups) == 1, "changelevel to e1m2: still Balanced");
-			t0 = QCPP_SEQ (G->mapname, qstr::e1m2);
-			if (QI (t0))
-			{
-				t1 = qbi::cvar_hget (G->cvarh_vr_run_pickups) == 1.0f;
-			}
-			qc::VR_Test_Check (float (t0 && t1), qstr::changelevel_to_e1m2_still_balanced);
+			qc::VR_Test_Check (float (QCPP_SEQ (G->mapname, qstr::e1m2) &&
+			                          (qbi::cvar_hget (G->cvarh_vr_run_pickups) == 1.0f)),
+			                   qstr::changelevel_to_e1m2_still_balanced);
 			// VR_RT_CheckLayout(TRUE, "e1m2 balanced");
 			qc::VR_RT_CheckLayout (1.0f, qstr::e1m2_balanced);
 			// cvar_set("vr_run_test_a", ftos(vr_rt_hash));
@@ -608,12 +585,7 @@ void VR_RT_Pickups ()
 			// VR_RT_Layout(TRUE);
 			qc::VR_RT_Layout (1.0f);
 			// VR_Test_Check(mapname == "e1m2" && vr_rt_hash == cvar_hget(cvarh_vr_run_test_a),
-			t0 = QCPP_SEQ (G->mapname, qstr::e1m2);
-			if (QI (t0))
-			{
-				t1 = G->vr_rt_hash == qbi::cvar_hget (G->cvarh_vr_run_test_a);
-			}
-			t0 = t0 && t1;
+			t0 = QCPP_SEQ (G->mapname, qstr::e1m2) && (G->vr_rt_hash == qbi::cvar_hget (G->cvarh_vr_run_test_a));
 			// cvar_hget(cvarh_vr_run_test_a)));
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_run_test_a);
 			bi::sprintf (qstr::changelevel_to_e1m2_after_the_load, G->vr_rt_hash, F (OFS_RETURN));
@@ -636,14 +608,9 @@ void VR_RT_Pickups ()
 			bi::sprintf (qstr::melee_only_no_gun_where_there, G->vr_rt_guns);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(VR_RT_Links() == cvar_hget(cvarh_vr_run_test_b) && total_monsters == cvar_hget(cvarh_vr_run_test_c),
-			F (OFS_RETURN) = qc::VR_RT_Links ();
-			t0 = F (OFS_RETURN);
-			t0 = t0 == qbi::cvar_hget (G->cvarh_vr_run_test_b);
-			if (QI (t0))
-			{
-				t1 = G->total_monsters == qbi::cvar_hget (G->cvarh_vr_run_test_c);
-			}
-			t0 = t0 && t1;
+			t0 = qc::VR_RT_Links ();
+			t0 = (t0 == qbi::cvar_hget (G->cvarh_vr_run_test_b)) &&
+			     (G->total_monsters == qbi::cvar_hget (G->cvarh_vr_run_test_c));
 			// sprintf("the map's links (%g) and monsters (%g) as before", VR_RT_Links(), total_monsters));
 			F (OFS_RETURN) = qc::VR_RT_Links ();
 			bi::sprintf (qstr::the_map_s_links_g_and, F (OFS_RETURN), G->total_monsters);
@@ -660,23 +627,16 @@ void VR_RT_Pickups ()
 			// VR_RT_Layout(FALSE);
 			qc::VR_RT_Layout (0.0f);
 			// VR_Test_Check(cvar_hget(cvarh_vr_run_pickups) == 0 && !vr_rt_swapped && !vr_rpk_seen,
-			t0 = qbi::cvar_hget (G->cvarh_vr_run_pickups) == 0.0f;
-			t0 = t0 && (!G->vr_rt_swapped);
-			t1 = !G->vr_rpk_seen;
-			t0 = t0 && t1;
+			t0 = (qbi::cvar_hget (G->cvarh_vr_run_pickups) == 0.0f) && (!G->vr_rt_swapped) && float (!G->vr_rpk_seen);
 			// sprintf("a new run without it: nothing swapped (%g)", vr_rt_swapped));
 			bi::sprintf (qstr::a_new_run_without_it_nothing, G->vr_rt_swapped);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(VR_RT_Links() == cvar_hget(cvarh_vr_run_test_b) && total_monsters == cvar_hget(cvarh_vr_run_test_c),
-			F (OFS_RETURN) = qc::VR_RT_Links ();
-			t0 = F (OFS_RETURN);
-			t0 = t0 == qbi::cvar_hget (G->cvarh_vr_run_test_b);
-			if (QI (t0))
-			{
-				t1 = G->total_monsters == qbi::cvar_hget (G->cvarh_vr_run_test_c);
-			}
+			t92 = qc::VR_RT_Links ();
 			// "the map's links and monsters as with it on");
-			qc::VR_Test_Check (float (t0 && t1), qstr::the_map_s_links_and_monsters);
+			qc::VR_Test_Check (float ((t92 == qbi::cvar_hget (G->cvarh_vr_run_test_b)) &&
+			                          (G->total_monsters == qbi::cvar_hget (G->cvarh_vr_run_test_c))),
+			                   qstr::the_map_s_links_and_monsters);
 			// localcmd("vr_map_seed -1\nvr_runpick_pickups 1\nvr_run start\nmap e1m1\n");
 			bi::localcmd (qstr::vr_map_seed_1_nl_vr);
 			// VR_RT_To(13, TRUE);
@@ -701,18 +661,14 @@ void VR_RT_Pickups ()
 				{
 					// VR_Test_Check(cvar_hget(cvarh_vr_run_seed) != cvar_hget(cvarh_vr_run_test_b) &&
 					t0 = qbi::cvar_hget (G->cvarh_vr_run_seed);
-					t0 = t0 != qbi::cvar_hget (G->cvarh_vr_run_test_b);
-					if (QI (t0))
-					{
-						// vr_map_content_seed != cvar_hget(cvarh_vr_run_test_c) && vr_rt_hash != cvar_hget(cvarh_vr_run_test_a),
-						t1 = G->vr_map_content_seed != qbi::cvar_hget (G->cvarh_vr_run_test_c);
-					}
-					t0 = (t0 && t1) && G->vr_rt_hash != qbi::cvar_hget (G->cvarh_vr_run_test_a);
+					// vr_map_content_seed != cvar_hget(cvarh_vr_run_test_c) && vr_rt_hash != cvar_hget(cvarh_vr_run_test_a),
+					t0 = ((t0 != qbi::cvar_hget (G->cvarh_vr_run_test_b)) &&
+					      (G->vr_map_content_seed != qbi::cvar_hget (G->cvarh_vr_run_test_c))) &&
+					     G->vr_rt_hash != qbi::cvar_hget (G->cvarh_vr_run_test_a);
 					// "pickups (hash %g, was %g)", cvar_hget(cvarh_vr_run_seed), cvar_hget(cvarh_vr_run_test_b),
 					t1 = qbi::cvar_hget (G->cvarh_vr_run_seed);
-					F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_run_test_b);
 					// vr_map_content_seed, cvar_hget(cvarh_vr_run_test_c), vr_rt_hash, cvar_hget(cvarh_vr_run_test_a)));
-					t2 = F (OFS_RETURN);
+					t2 = qbi::cvar_hget (G->cvarh_vr_run_test_b);
 					t3 = qbi::cvar_hget (G->cvarh_vr_run_test_c);
 					F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_run_test_a);
 					bi::sprintf (qstr::a_second_new_run_the_same, t1, t2, G->vr_map_content_seed, t3, G->vr_rt_hash, F (OFS_RETURN));
@@ -764,34 +720,21 @@ void VR_RT_Pickups ()
 			}
 			else
 			{
-				t1 = step == 18.0f;
-				if ((step == 16.0f) || t1)
+				if ((step == 16.0f) || (step == 18.0f))
 				{
 					// VR_RT_Layout(TRUE);
 					qc::VR_RT_Layout (1.0f);
 					// string what = step == 16 ? "back on e1m1 in the run" : "the run's save loaded after another run";
-					if (step == 16.0f)
-					{
-						ternary = qstr::back_on_e1m1_in_the_run.id ();
-					}
-					else
-					{
-						ternary = qstr::the_run_s_save_loaded_after.id ();
-					}
-					what = ternary;
+					what = step == 16.0f ? qstr::back_on_e1m1_in_the_run.id () : qstr::the_run_s_save_loaded_after.id ();
 					// VR_Test_Check(cvar_hget(cvarh_vr_run_seed) == cvar_hget(cvarh_vr_run_test_b) &&
 					t0 = qbi::cvar_hget (G->cvarh_vr_run_seed);
-					t0 = t0 == qbi::cvar_hget (G->cvarh_vr_run_test_b);
-					if (QI (t0))
-					{
-						// vr_map_content_seed == cvar_hget(cvarh_vr_run_test_c) && vr_rt_hash == cvar_hget(cvarh_vr_run_test_a),
-						t1 = G->vr_map_content_seed == qbi::cvar_hget (G->cvarh_vr_run_test_c);
-					}
-					t0 = (t0 && t1) && G->vr_rt_hash == qbi::cvar_hget (G->cvarh_vr_run_test_a);
+					// vr_map_content_seed == cvar_hget(cvarh_vr_run_test_c) && vr_rt_hash == cvar_hget(cvarh_vr_run_test_a),
+					t0 = ((t0 == qbi::cvar_hget (G->cvarh_vr_run_test_b)) &&
+					      (G->vr_map_content_seed == qbi::cvar_hget (G->cvarh_vr_run_test_c))) &&
+					     G->vr_rt_hash == qbi::cvar_hget (G->cvarh_vr_run_test_a);
 					// sprintf("%s: its seed (%g), content seed (%g), pickups (hash %g, was %g)", what, cvar_hget(cvarh_vr_run_seed),
-					F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_run_seed);
 					// vr_map_content_seed, vr_rt_hash, cvar_hget(cvarh_vr_run_test_a)));
-					t1 = F (OFS_RETURN);
+					t1 = qbi::cvar_hget (G->cvarh_vr_run_seed);
 					F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_run_test_a);
 					bi::sprintf (qstr::s_its_seed_g_content_seed, what, t1, G->vr_map_content_seed, G->vr_rt_hash, F (OFS_RETURN));
 					qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -840,15 +783,9 @@ void VR_RT_Pickups ()
 							qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 							// VR_RT_CheckLayout(mode == 1, sprintf("%s %s", mapname, mode == 1 ? "balanced" : "anything goes"));
 							t0 = mode == 1.0f;
-							if (mode == 1.0f)
-							{
-								ternary_77504 = qstr::balanced.id ();
-							}
-							else
-							{
-								ternary_77504 = qstr::anything_goes.id ();
-							}
-							bi::sprintf (qstr::s_s, G->mapname, ternary_77504);
+							bi::sprintf (qstr::s_s,
+							             G->mapname,
+							             mode == 1.0f ? qstr::balanced.id () : qstr::anything_goes.id ());
 							qc::VR_RT_CheckLayout (t0, Str (QI (F (OFS_RETURN))));
 							// cvar_set("vr_run_test_a", ftos(mode));
 							bi::cvar_set (qstr::vr_run_test_a, Str (QI (bi::ftos (mode).bits ())));
@@ -868,21 +805,18 @@ void VR_RT_Pickups ()
 							bi::sprintf (qstr::s_without_it_nothing_swapped, G->mapname);
 							qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 							// VR_Test_Check(VR_RT_Links() == cvar_hget(cvarh_vr_run_test_b) && total_monsters == cvar_hget(cvarh_vr_run_test_c),
-							F (OFS_RETURN) = qc::VR_RT_Links ();
-							t0 = F (OFS_RETURN);
+							t0 = qc::VR_RT_Links ();
 							t0 = t0 == qbi::cvar_hget (G->cvarh_vr_run_test_b) &&
 							     G->total_monsters == qbi::cvar_hget (G->cvarh_vr_run_test_c);
 							// sprintf("%s: its links (%g, with it %g) and monsters (%g, with it %g) as with it on", mapname, VR_RT_Links(),
-							F (OFS_RETURN) = qc::VR_RT_Links ();
 							// cvar_hget(cvarh_vr_run_test_b), total_monsters, cvar_hget(cvarh_vr_run_test_c)));
-							t1 = F (OFS_RETURN);
+							t1 = qc::VR_RT_Links ();
 							t2 = qbi::cvar_hget (G->cvarh_vr_run_test_b);
 							F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_run_test_c);
 							bi::sprintf (qstr::s_its_links_g_with_it, G->mapname, t1, t2, G->total_monsters, F (OFS_RETURN));
 							qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 							// localcmd(sprintf("vr_run pickups %g\n", cvar_hget(cvarh_vr_run_test_a)));
-							F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_run_test_a);
-							bi::localcmd (bi::sprintf (qstr::vr_run_pickups_g_nl, F (OFS_RETURN)));
+							bi::localcmd (bi::sprintf (qstr::vr_run_pickups_g_nl, qbi::cvar_hget (G->cvarh_vr_run_test_a)));
 							// VR_RT_End();
 							qc::VR_RT_End ();
 							break;
@@ -902,7 +836,7 @@ void VR_RT_Ironman ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Ironman);
 	float t1 = F (77504); // (read before written on a path: the VM's slot)
-	float step, refused, t0, t2;
+	float step, refused, t0;
 	int p;
 	// float step = cvar_hget(cvarh_vr_run_test_step);
 	step = qbi::cvar_hget (G->cvarh_vr_run_test_step);
@@ -926,8 +860,9 @@ void VR_RT_Ironman ()
 			break;
 		case 21:
 			// VR_Test_Check(cvar_hget(cvarh_vr_run_ironman) == 1 && mapname == "e1m1", "e1m1, Ironman on");
-			t0 = qbi::cvar_hget (G->cvarh_vr_run_ironman) == 1.0f;
-			qc::VR_Test_Check (float (t0 && float (QCPP_SEQ (G->mapname, qstr::e1m1))), qstr::e1m1_ironman_on);
+			qc::VR_Test_Check (float ((qbi::cvar_hget (G->cvarh_vr_run_ironman) == 1.0f) &&
+			                          QCPP_SEQ (G->mapname, qstr::e1m1)),
+			                   qstr::e1m1_ironman_on);
 			// p.items = p.items | IT_ROCKET_LAUNCHER;
 			Ent (p).set (&qfields::items, (float)((int)E (p)->items | (int)qk::IT_ROCKET_LAUNCHER));
 			// p.ammo_rockets = 50;
@@ -952,8 +887,8 @@ void VR_RT_Ironman ()
 			break;
 		case 23:
 			// VR_Test_Check(refused == cvar_hget(cvarh_vr_run_test_a) + 2, "the menu's Save refused");
-			t0 = qbi::cvar_hget (G->cvarh_vr_run_test_a) + 2.0f;
-			qc::VR_Test_Check (float (refused == t0), qstr::the_menu_s_save_refused);
+			qc::VR_Test_Check (float (refused == (qbi::cvar_hget (G->cvarh_vr_run_test_a) + 2.0f)),
+			                   qstr::the_menu_s_save_refused);
 			// localcmd("changelevel e1m2\n");
 			bi::localcmd (qstr::changelevel_e1m2_nl);
 			// VR_RT_To(24, TRUE);
@@ -962,17 +897,8 @@ void VR_RT_Ironman ()
 			break;
 		case 24:
 			// VR_Test_Check(mapname == "e1m2" && (p.items & IT_ROCKET_LAUNCHER) && p.ammo_rockets == 50,
-			t0 = QCPP_SEQ (G->mapname, qstr::e1m2);
-			if (QI (t0))
-			{
-				t1 = (float)((int)E (p)->items & (int)qk::IT_ROCKET_LAUNCHER);
-			}
-			t0 = t0 && t1;
-			if (QI (t0))
-			{
-				t1 = E (p)->ammo_rockets == 50.0f;
-			}
-			t0 = t0 && t1;
+			t0 = QCPP_SEQ (G->mapname, qstr::e1m2) && (float)((int)E (p)->items & (int)qk::IT_ROCKET_LAUNCHER) &&
+			     (E (p)->ammo_rockets == 50.0f);
 			// sprintf("e1m2 entered with e1m1's rocket launcher and 50 rockets (%g)", p.ammo_rockets));
 			bi::sprintf (qstr::e1m2_entered_with_e1m1_s_rocket, E (p)->ammo_rockets);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -1020,18 +946,13 @@ void VR_RT_Ironman ()
 			if (QI (t0))
 			{
 				t1 = qbi::cvar_hget (G->cvarh_vr_ironman_refused);
-				t2 = qbi::cvar_hget (G->cvarh_vr_run_test_a) + 2.0f;
-				t1 = t1 == t2;
+				t1 = t1 == (qbi::cvar_hget (G->cvarh_vr_run_test_a) + 2.0f);
 			}
 			// "the respawn restarted e1m2 (not a save's load)");
 			qc::VR_Test_Check (float (t0 && t1), qstr::the_respawn_restarted_e1m2_not_a);
 			// VR_Test_Check((p.items & IT_ROCKET_LAUNCHER) && !(p.items & IT_GRENADE_LAUNCHER) && p.ammo_rockets == 50 &&
 			t0 = (float)((int)E (p)->items & (int)qk::IT_ROCKET_LAUNCHER);
-			t1 = t0 != 0.0f;
-			if (QI (t1))
-			{
-				t1 = !(float)((int)E (p)->items & (int)qk::IT_GRENADE_LAUNCHER);
-			}
+			t1 = (t0 != 0.0f) && !(float)((int)E (p)->items & (int)qk::IT_GRENADE_LAUNCHER);
 			t0 = t0 && t1;
 			if (QI (t0))
 			{
@@ -1049,14 +970,10 @@ void VR_RT_Ironman ()
 			bi::sprintf (qstr::e1m2_s_start_loadout_the_rocket, E (p)->ammo_rockets, E (p)->health);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(cvar_hget(cvarh_vr_run_ironman) == 1 && cvar_hget(cvarh_vr_run_pickups) == 1 && vr_rpk_swapped > 0,
-			t0 = qbi::cvar_hget (G->cvarh_vr_run_ironman) == 1.0f;
-			if (QI (t0))
-			{
-				t1 = qbi::cvar_hget (G->cvarh_vr_run_pickups) == 1.0f;
-			}
-			t0 = t0 && t1;
 			// "the run's choices kept (Ironman, Randomized Pickups: swapped again)");
-			qc::VR_Test_Check (float (t0 && float (G->vr_rpk_swapped > 0.0f)), qstr::the_run_s_choices_kept_ironman);
+			qc::VR_Test_Check (float ((qbi::cvar_hget (G->cvarh_vr_run_ironman) == 1.0f) &&
+			                          (qbi::cvar_hget (G->cvarh_vr_run_pickups) == 1.0f) && (G->vr_rpk_swapped > 0.0f)),
+			                   qstr::the_run_s_choices_kept_ironman);
 			// VR_RT_Layout(TRUE);
 			qc::VR_RT_Layout (1.0f);
 			// VR_Test_Check(vr_rt_hash == cvar_hget(cvarh_vr_run_test_c), sprintf("the restarted e1m2's pickups as before the "
@@ -1261,8 +1178,7 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_LaunchCheck);
-	float g_, m, ternary, count, random, pickups, ok, want, ternary_77511, blows, monster, refused, looked, strike, a0,
-	    b0, a, b, gun, ternary_77523, t0, t1;
+	float g_, m, count, random, pickups, ok, want, blows, monster, refused, looked, strike, a0, b0, a, b, gun, t1;
 	int p, e;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -1275,22 +1191,11 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 	// float g = gm & 1;
 	g_ = (float)((int)gm & (int)1.0f);
 	// float m = (gm & 2) ? 1 : 0;
-	if ((float)((int)gm & (int)2.0f) != 0.0f)
-	{
-		ternary = 1.0f;
-	}
-	else
-	{
-		ternary = 0.0f;
-	}
-	m = ternary;
+	m = (float)((int)gm & (int)2.0f) != 0.0f ? 1.0f : 0.0f;
 	// float count = en - floor(en / 3) * 3;
-	t0 = qbi::floor (en / 3.0f) * 3.0f;
-	count = en - t0;
+	count = en - (qbi::floor (en / 3.0f) * 3.0f);
 	// float random = floor(en / 3) - floor(en / 9) * 3;
-	t0 = qbi::floor (en / 3.0f);
-	t1 = qbi::floor (en / 9.0f) * 3.0f;
-	random = t0 - t1;
+	random = qbi::floor (en / 3.0f) - (qbi::floor (en / 9.0f) * 3.0f);
 	// float pickups = floor(en / 9);
 	pickups = qbi::floor (en / 9.0f);
 	// float ok = TRUE;
@@ -1302,15 +1207,7 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 		ok = qc::VR_Run_TestCheck (w, g_, m);
 	}
 	// float want = g ? 2 : 1;
-	if (g_ != 0.0f)
-	{
-		ternary_77511 = 2.0f;
-	}
-	else
-	{
-		ternary_77511 = 1.0f;
-	}
-	want = ternary_77511;
+	want = g_ != 0.0f ? 2.0f : 1.0f;
 	// float blows = 0;
 	blows = 0.0f;
 	// entity e = nextent(world);
@@ -1328,28 +1225,14 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 		if (!e)
 			break;
 		// float strike = (e.flags & FL_MONSTER) && (e.health > 20) && (!e.armorvalue) && e.takedamage;
-		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (e)->health > 20.0f;
-		}
-		t0 = (t0 && t1) && !E (e)->armorvalue;
-		t1 = E (e)->takedamage;
-		strike = t0 && t1;
+		strike = float (((float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 20.0f)) && !E (e)->armorvalue) &&
+		         E (e)->takedamage;
 		// float a0 = 0;
 		a0 = 0.0f;
 		// float b0 = 0;
 		b0 = 0.0f;
 		// if(strike && (VR_IsDummy(e) || (!monster)))
-		t0 = strike != 0.0f;
-		if (QI (t0))
-		{
-			t0 = qc::VR_IsDummy (Ent (e));
-			t1 = !monster;
-			t0 = t0 || t1;
-		}
-		if (strike && t0)
+		if (strike && (qc::VR_IsDummy (Ent (e)) || !monster))
 		{
 			// a0 = VR_RLT_Blow(e, p, 3, 0, FALSE);
 			a0 = qc::VR_RLT_Blow (Ent (e), Ent (p), 3.0f, 0.0f, 0.0f);
@@ -1357,27 +1240,11 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 			b0 = qc::VR_RLT_Blow (Ent (e), Ent (p), 3.0f, 1.0f, 0.0f);
 			// strike = ((a0 > 0) && (b0 > 0) && (VR_RLT_Blow(e, p, 3, 0, FALSE) == a0) && (VR_RLT_Blow(e, p, 3, 1, FALSE) == b0));
 			t1 = b0 > 0.0f;
-			t0 = (a0 > 0.0f) && t1;
-			if (QI (t0))
-			{
-				t1 = qc::VR_RLT_Blow (Ent (e), Ent (p), 3.0f, 0.0f, 0.0f) == a0;
-			}
-			t0 = t0 && t1;
-			if (QI (t0))
-			{
-				t1 = qc::VR_RLT_Blow (Ent (e), Ent (p), 3.0f, 1.0f, 0.0f) == b0;
-			}
-			strike = t0 && t1;
+			strike = (a0 > 0.0f) && t1 && (qc::VR_RLT_Blow (Ent (e), Ent (p), 3.0f, 0.0f, 0.0f) == a0) &&
+			         (qc::VR_RLT_Blow (Ent (e), Ent (p), 3.0f, 1.0f, 0.0f) == b0);
 		}
 		// if(strike && (VR_IsDummy(e) || (!monster)))
-		t0 = strike != 0.0f;
-		if (QI (t0))
-		{
-			t0 = qc::VR_IsDummy (Ent (e));
-			t1 = !monster;
-			t0 = t0 || t1;
-		}
-		if (strike && t0)
+		if (strike && (qc::VR_IsDummy (Ent (e)) || !monster))
 		{
 			// float a = VR_RLT_Blow(e, p, 3, 0, TRUE);
 			a = qc::VR_RLT_Blow (Ent (e), Ent (p), 3.0f, 0.0f, 1.0f);
@@ -1386,18 +1253,7 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 			// blows = blows + 1;
 			blows = blows + 1.0f;
 			// if((a0 <= 0) || (b0 <= 0) || (a != a0 * want) || (b != b0 * want))
-			t1 = b0 <= 0.0f;
-			t0 = (a0 <= 0.0f) || t1;
-			if (!QI (t0))
-			{
-				t1 = a != (a0 * want);
-			}
-			t0 = t0 || t1;
-			if (!QI (t0))
-			{
-				t1 = b != (b0 * want);
-			}
-			if (t0 || t1)
+			if ((a0 <= 0.0f) || (b0 <= 0.0f) || (a != (a0 * want)) || (b != (b0 * want)))
 			{
 				// ok = FALSE;
 				ok = 0.0f;
@@ -1411,37 +1267,21 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 				bi::dprint (bi::sprintf (qstr::runlaunch_s_lost_g_gun_and_2, E (e)->classname.bits (), a, b, a0, b0));
 				// if(!VR_IsDummy(e)) monster = TRUE;
 			}
-			t0 = qc::VR_IsDummy (Ent (e));
-			if (!QI (t0))
+			if (!QI (qc::VR_IsDummy (Ent (e))))
 			{
 				monster = 1.0f;
 			}
 			// float gun = ((e.classname == "thrown_weapon") || (e.handtouch == weapon_touch)) && VR_RunMeleeOnly_IsGun(e.weapon);
 		}
-		t0 = QCPP_SEQ (E (e)->classname, qstr::thrown_weapon);
-		if (!QI (t0))
-		{
-			t1 = E (e)->handtouch == game::Fn (fnum::weapon_touch);
-		}
-		gun = (t0 || t1) && qc::VR_RunMeleeOnly_IsGun (E (e)->weapon);
+		gun = (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon) || (E (e)->handtouch == game::Fn (fnum::weapon_touch))) &&
+		      qc::VR_RunMeleeOnly_IsGun (E (e)->weapon);
 		// if(gun || (e.handtouch == ammo_touch) || (e.touch == ammo_touch))
-		t0 = gun != 0.0f;
-		if (!QI (t0))
-		{
-			t0 = E (e)->handtouch == game::Fn (fnum::ammo_touch);
-		}
-		t0 = gun || t0;
-		if (!QI (t0))
-		{
-			t1 = E (e)->touch == game::Fn (fnum::ammo_touch);
-		}
-		if (t0 || t1)
+		if (gun || (E (e)->handtouch == game::Fn (fnum::ammo_touch)) || (E (e)->touch == game::Fn (fnum::ammo_touch)))
 		{
 			// looked = looked + 1;
 			looked = looked + 1.0f;
 			// if(VR_Run_RefusesEnt(e)) refused = refused + 1;
-			t0 = qc::VR_Run_RefusesEnt (Ent (e)) != 0.0f;
-			if (QI (t0))
+			if (qc::VR_Run_RefusesEnt (Ent (e)) != 0.0f)
 			{
 				refused = refused + 1.0f;
 			}
@@ -1451,15 +1291,7 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 	}
 	// }
 	// if(refused != (m ? looked : 0))
-	if (m != 0.0f)
-	{
-		ternary_77523 = looked;
-	}
-	else
-	{
-		ternary_77523 = 0.0f;
-	}
-	if (refused != ternary_77523)
+	if (refused != (m != 0.0f ? looked : 0.0f))
 	{
 		// ok = FALSE;
 		ok = 0.0f;
@@ -1470,8 +1302,7 @@ float VR_Run_LaunchCheck (float w, float gm, float en)
 	if (QCPP_SEQ (G->mapname, qstr::e1m1))
 	{
 		// if(!VR_Run_EnemiesCheck(count, random)) ok = FALSE;
-		t0 = qc::VR_Run_EnemiesCheck (count, random);
-		if (!QI (t0))
+		if (!QI (qc::VR_Run_EnemiesCheck (count, random)))
 		{
 			ok = 0.0f;
 		}

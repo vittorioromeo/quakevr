@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -148,10 +139,8 @@ void cu_powerup_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_touch);
 	const Ent self = game::self ();
-	float t0;
 	// if ( !cu_CheckValidTouch() ) return;
-	t0 = qc::cu_CheckValidTouch ();
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
 	}
@@ -160,8 +149,7 @@ void cu_powerup_touch ()
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// other.items = other.items | self.items;
-	t0 = (float)((int)E (G->other)->items | (int)self->items);
-	G->other.set (&qfields::items, t0);
+	G->other.set (&qfields::items, (float)((int)E (G->other)->items | (int)self->items));
 	// if (self.classname == "item_artifact_envirosuit")
 	if (QCPP_SEQ (self->classname, qstr::item_artifact_envirosuit))
 	{
@@ -221,10 +209,8 @@ void cu_item_artifact_invulnerability (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_artifact_invulnerability);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -281,10 +267,8 @@ void cu_item_artifact_envirosuit (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_artifact_envirosuit);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -344,10 +328,8 @@ void cu_item_artifact_invisibility (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_artifact_invisibility);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -406,10 +388,8 @@ void cu_item_artifact_super_damage (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_artifact_super_damage);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}

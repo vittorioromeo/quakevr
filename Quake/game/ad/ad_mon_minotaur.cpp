@@ -15,9 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
@@ -25,9 +22,6 @@ constexpr int classname = 28;
 constexpr int ad_jumprange_x = 3540;
 constexpr int ad_jumprange_y = 3541;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -268,9 +262,8 @@ void ad_mino_claw (float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mino_claw);
+	float t90;
 	float ad_ldmg;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -288,13 +281,8 @@ void ad_mino_claw (float ad_side)
 	// ad_ai_damagebreakable(50);   // Damage any breakables
 	qc::ad_ai_damagebreakable (50.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEMINOTAUR, ad_MONAI_MELEEZTALL), ad_side != 0, ad_FALSE) || !self.enemy.takedamage) { // AD support: reach and m
-	F (OFS_RETURN) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEMINOTAUR, qk::ad_MONAI_MELEEZTALL);
-	t0 = QI (!qc::VR_MeleeBlow (game::self (), F (OFS_RETURN), float (ad_side != 0.0f), 0.0f));
-	if (!t0)
-	{
-		t1 = QI (!E (E (G->self)->enemy)->takedamage);
-	}
-	if (QF (t0) || QF (t1))
+	t90 = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEMINOTAUR, qk::ad_MONAI_MELEEZTALL);
+	if (!qc::VR_MeleeBlow (game::self (), t90, float (ad_side != 0.0f), 0.0f) || !E (E (G->self)->enemy)->takedamage)
 	{
 		// sound (self, ad_CHAN_WEAPON, "minotaur/swipe.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::minotaur_swipe_wav, 1.0f, qk::ATTN_NORM);
@@ -314,8 +302,7 @@ void ad_mino_claw (float ad_side)
 	}
 	game::self ().set (&qfields::lefty, 1.0f - E (G->self)->lefty);
 	// ad_ldmg = 12 + 6*random();
-	t0 = QI (6.0f * qbi::random ());
-	ad_ldmg = 12.0f + QF (t0);
+	ad_ldmg = 12.0f + (6.0f * qbi::random ());
 	// if (self.ad_attack_rage) ad_ldmg = ad_ldmg*2;
 	if (E (G->self)->ad_attack_rage != 0.0f)
 	{
@@ -333,17 +320,12 @@ static void ad_mino_slapR6_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_mino_slapR6 =[ $bwalk17, ad_mino_run ] {ad_ai_charge(9);
-	float t0;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	qc::ad_ai_charge (self, 9.0f);
 	// if (random() < 0.5 && ad_ai_checkmelee(ad_MONAI_MELEEMINOTAUR, ad_MONAI_MELEEZTALL) &&
-	t0 = qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEMINOTAUR, qk::ad_MONAI_MELEEZTALL);
-	if (QI (t0))
-	{
-		// self.enemy.health > 0 && ad_visible(self.enemy)) self.think = ad_mino_slapL1;
-		t1 = QI (E (self->enemy)->health > 0.0f);
-	}
-	if ((t0 && QF (t1)) && qc::ad_visible (self, self->enemy))
+	// self.enemy.health > 0 && ad_visible(self.enemy)) self.think = ad_mino_slapL1;
+	if ((qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEMINOTAUR, qk::ad_MONAI_MELEEZTALL) &&
+	     (E (self->enemy)->health > 0.0f)) &&
+	    qc::ad_visible (self, self->enemy))
 	{
 		self.set (&qfields::think, game::Fn (fnum::ad_mino_slapL1));
 	}
@@ -355,7 +337,6 @@ void ad_mino_melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mino_melee);
-	float t0;
 	// if (self.ad_attack_rage) ad_mino_gore1();
 	if (self->ad_attack_rage != 0.0f)
 	{
@@ -364,8 +345,7 @@ void ad_mino_melee (Ent self)
 		return;
 	}
 	// if (random() < 0.5) ad_mino_slapR1();
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::ad_mino_slapR1), self);
 		// };
@@ -381,7 +361,7 @@ void ad_mino_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mino_JumpTouch);
-	float ad_ldmg, t0;
+	float ad_ldmg;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -403,16 +383,13 @@ void ad_mino_JumpTouch ()
 	// self.ad_jumptouch = other;   // Keep track of touch target
 	game::self ().set (&qfields::ad_jumptouch, G->other);
 	// if ( ad_CanDamage(other, self) ) {
-	t0 = qc::ad_CanDamage (G->other, G->self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CanDamage (G->other, G->self) != 0.0f)
 	{
 		// if ( vlen(self.velocity) > 300 ) {
-		t0 = qbi::vlen (E (G->self)->velocity) > 300.0f;
-		if (QI (t0))
+		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
 			// ad_ldmg = 20 + 10*random();
-			t0 = 10.0f * qbi::random ();
-			ad_ldmg = 20.0f + t0;
+			ad_ldmg = 20.0f + (10.0f * qbi::random ());
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 			// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
@@ -425,8 +402,7 @@ void ad_mino_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = bi::checkbottom (G->self);
-	if (!QI (t0))
+	if (!QI (bi::checkbottom (G->self)))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -448,12 +424,10 @@ static void ad_mino_jump1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_mino_jump1 =[ $jump1, ad_mino_jump2 ] {
-	float t0;
 	// self.jump_flag = time + ad_MONAI_JUMPMINOTIME;
 	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPMINOTIME);
 	// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_idle_soundcom, 1, ad_ATTN_NORM);
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->ad_idle_soundcom, 1.0f, qk::ATTN_NORM);
 		// };
@@ -469,8 +443,6 @@ static void ad_mino_jump4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_mino_jump4 =[ $jump7, ad_mino_jump5 ] {
-	float t0;
-	glm::vec3 v0;
 	// ad_ai_face();
 	qc::ad_ai_face (self);
 	// self.jump_flag = time + ad_MONAI_JUMPMINOTIME;
@@ -480,12 +452,10 @@ static void ad_mino_jump4_act (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
-	v0 = G->v_forward * self->ad_jumpdist.x;
-	v0 = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
-	self.set (&qfields::velocity, v0);
+	self.set (&qfields::velocity,
+	          (G->v_forward * self->ad_jumpdist.x) + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
-	self.set (&qfields::flags, t0);
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// };
@@ -496,19 +466,11 @@ static void ad_mino_jump8_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_mino_jump8 =[ $jump15, ad_mino_jump8 ] {
-	float t0, t1;
 	// if (ad_CheckZeroVector(self.velocity) || self.oldorigin == self.origin) {
-	t0 = qc::ad_CheckZeroVector (self->velocity);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = qveq (self->oldorigin, self->origin);
-	}
-	if (t0 || t1)
+	if (qc::ad_CheckZeroVector (self->velocity) || qveq (self->oldorigin, self->origin))
 	{
 		// self.ideal_yaw = random() * 360;  //random jump angle
-		t0 = qbi::random () * 360.0f;
-		self.set (&qfields::ideal_yaw, t0);
+		self.set (&qfields::ideal_yaw, qbi::random () * 360.0f);
 		// self.think = ad_mino_jump4;   // Keep jumping
 		self.set (&qfields::think, game::Fn (fnum::ad_mino_jump4));
 	}
@@ -522,17 +484,10 @@ static void ad_mino_jump12_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_mino_jump12 =[ $jump23, ad_mino_run ] {ad_ai_charge(10);ad_ai_resetangles();
-	float t0, t1;
 	qc::ad_ai_charge (self, 10.0f);
 	qc::ad_ai_resetangles (self);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEMINOTAUR, ad_MONAI_MELEEZTALL) && self.enemy.health > 0)
-	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEMINOTAUR, qk::ad_MONAI_MELEEZTALL);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (self->enemy)->health > 0.0f;
-	}
-	if (t0 && t1)
+	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEMINOTAUR, qk::ad_MONAI_MELEEZTALL) && (E (self->enemy)->health > 0.0f))
 	{
 		// self.think = ad_mino_melee;
 		self.set (&qfields::think, game::Fn (fnum::ad_mino_melee));
@@ -672,8 +627,7 @@ void ad_minotaur_handball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, float 
 	// setorigin(ad_handent, ad_org);
 	bi::setorigin (ad_handent, ad_org);
 	// ad_handent.angles_y = rint(random()*359);
-	F (OFS_RETURN) = qbi::rint (qbi::random () * 359.0f);
-	QSETF (ad_handent, fld::angles_y, 577067, F (OFS_RETURN));
+	QSETF (ad_handent, fld::angles_y, 577067, qbi::rint (qbi::random () * 359.0f));
 	// ad_handent.frame = ad_dbframe;
 	ad_handent.set (&qfields::frame, ad_dbframe);
 	// };
@@ -754,11 +708,9 @@ static void ad_mino_magic1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_mino_magic1 =[ $magic1, ad_mino_magic2 ] {ad_ai_face();
-	bool t0;
 	qc::ad_ai_face (self);
 	// if (random() < 3) sound (self, ad_CHAN_BODY, "minotaur/attack1start.wav", 1, ad_ATTN_NORM);};
-	t0 = qbi::random () < 3.0f;
-	if (t0)
+	if (qbi::random () < 3.0f)
 	{
 		qc::sound (self, qk::CHAN_BODY, qstr::minotaur_attack1start_wav, 1.0f, qk::ATTN_NORM);
 	}
@@ -769,10 +721,8 @@ static void ad_mino_magic8_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_mino_magic8 =[ $magic15, ad_mino_magic9 ] {
-	bool t0;
 	// if (VR_AimCone_Wait(ad_mino_magic8, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_mino_magic8), qk::VR_AIM_NARROW) != 0.0f;
-	if (t0)
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_mino_magic8), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -830,7 +780,6 @@ static void ad_mino_magic13_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_mino_magic13 =[ $magic25, ad_mino_magic14 ] {
-	int t0;
 	glm::vec3 v0;
 	// ad_minotaur_finish_attachment();
 	qc::ad_minotaur_finish_attachment (self);
@@ -844,8 +793,7 @@ static void ad_mino_magic13_act (Ent self)
 	// ad_particle_explode(self.finalangle, 50, 3, self.ad_part_style, ad_PARTICLE_BURST_MINOTAUR);
 	qc::ad_particle_explode (self, self->finalangle, 50.0f, 3.0f, self->ad_part_style, qk::ad_PARTICLE_BURST_MINOTAUR);
 	// if (random() < 0.3) sound (self, ad_CHAN_BODY, "minotaur/attack1end.wav", 1, ad_ATTN_NORM);
-	t0 = QI (qbi::random () < 0.300000012f);
-	if (t0)
+	if (qbi::random () < 0.300000012f)
 	{
 		qc::sound (self, qk::CHAN_BODY, qstr::minotaur_attack1end_wav, 1.0f, qk::ATTN_NORM);
 	}
@@ -857,12 +805,12 @@ void ad_mino_sumeffect (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mino_sumeffect);
-	float t0;
-	glm::vec3 v0;
 	// { ad_particle_debuff(self.origin+'0 0 64', 16, rint(4+random()*4), self.ad_part_style);};
-	v0 = self->origin + glm::vec3 (0.0f, 0.0f, 64.0f);
-	t0 = qbi::random () * 4.0f;
-	qc::ad_particle_debuff (self, v0, 16.0f, qbi::rint (4.0f + t0), self->ad_part_style);
+	qc::ad_particle_debuff (self,
+	                        self->origin + glm::vec3 (0.0f, 0.0f, 64.0f),
+	                        16.0f,
+	                        qbi::rint (4.0f + (qbi::random () * 4.0f)),
+	                        self->ad_part_style);
 }
 
 // ad/ad_mon_minotaur.qc:486
@@ -870,6 +818,7 @@ void ad_mino_sumball (Ent self, float ad_dbframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mino_sumball);
+	float t90;
 	float t0;
 	// if (self.aflag == ad_FALSE) return;
 	if (self->aflag == 0.0f)
@@ -893,13 +842,11 @@ void ad_mino_sumball (Ent self, float ad_dbframe)
 		self->ad_attachment.set (&qfields::solid, 0.0f);
 		// self.ad_attachment.skin = ad_minotaur_skin_type(self);
 		t0 = self->ad_attachment.bits ();
-		F (OFS_RETURN) = qc::ad_minotaur_skin_type (self);
-		Ent (QI (t0)).set (&qfields::skin, F (OFS_RETURN));
+		t90 = qc::ad_minotaur_skin_type (self);
+		Ent (QI (t0)).set (&qfields::skin, t90);
 	}
 	// self.ad_attachment.angles_y = rint(random()*359);
-	t0 = self->ad_attachment.bits ();
-	F (OFS_RETURN) = qbi::rint (qbi::random () * 359.0f);
-	QSETF (QI (t0), fld::angles_y, 577341, F (OFS_RETURN));
+	QSETF (QI (self->ad_attachment.bits ()), fld::angles_y, 577341, qbi::rint (qbi::random () * 359.0f));
 	// self.ad_attachment.frame = ad_dbframe;
 	self->ad_attachment.set (&qfields::frame, ad_dbframe);
 	// self.ad_attachment.lip = 0.3 + ((7-ad_dbframe) * 0.1);
@@ -907,8 +854,7 @@ void ad_mino_sumball (Ent self, float ad_dbframe)
 	// self.ad_attachment.alpha = self.ad_attachment.lip;
 	self->ad_attachment.set (&qfields::alpha, E (self->ad_attachment)->lip);
 	// ad_particle_explode(self.pos2, 5+random()*10, 3, self.ad_part_style, ad_PARTICLE_BURST_MINOTAUR);
-	t0 = qbi::random () * 10.0f;
-	qc::ad_particle_explode (self, self->pos2, 5.0f + t0, 3.0f, self->ad_part_style, qk::ad_PARTICLE_BURST_MINOTAUR);
+	qc::ad_particle_explode (self, self->pos2, 5.0f + (qbi::random () * 10.0f), 3.0f, self->ad_part_style, qk::ad_PARTICLE_BURST_MINOTAUR);
 	// };
 }
 
@@ -968,10 +914,8 @@ static void ad_mino_summon15_act (Ent self)
 static void ad_mino_summon18_act (Ent self)
 {
 	// void() ad_mino_summon18 =[ $howl35, ad_mino_run ] {ad_ai_face();ad_SUB_AttackFinished (1 + 2*random());};
-	float t0;
 	qc::ad_ai_face (self);
-	t0 = 2.0f * qbi::random ();
-	qc::ad_SUB_AttackFinished (self, 1.0f + t0);
+	qc::ad_SUB_AttackFinished (self, 1.0f + (2.0f * qbi::random ()));
 }
 
 // ad/ad_mon_minotaur.qc:552
@@ -979,18 +923,11 @@ void ad_mino_magic ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mino_magic);
-	float t0, t1;
 	int ad_miniondef;
 	// ad_minotaur_create_attachment();
 	qc::ad_minotaur_create_attachment (game::self ());
 	// if (self.spawnflags & ad_MON_MINOTAUR_MINIONS && !self.ad_minion_active) {
-	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_MINOTAUR_MINIONS);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !E (G->self)->ad_minion_active;
-	}
-	if (t0 && t1)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_MINOTAUR_MINIONS) && !E (G->self)->ad_minion_active)
 	{
 		// ad_miniondef = find(world,classname,"monster_minotaurminion");
 		ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_minotaurminion).ofs ();
@@ -1017,8 +954,7 @@ void ad_mino_magic ()
 		if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_MINOTAUR_MINIONS) != 0.0f)
 		{
 			// if (ad_query_minionactive(self) == ad_TRUE) ad_mino_summon1();
-			F (OFS_RETURN) = qc::ad_query_minionactive (G->self);
-			if (F (OFS_RETURN) == 1.0f)
+			if (qc::ad_query_minionactive (G->self) == 1.0f)
 			{
 				game::playFrame (game::Fn (fnum::ad_mino_summon1));
 				// else {
@@ -1049,12 +985,10 @@ void ad_mino_chargecheck (float ad_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mino_chargecheck);
-	float t0;
 	// ad_ai_charge(ad_dist);
 	qc::ad_ai_charge (game::self (), ad_dist);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEMINOTAUR, ad_MONAI_MELEEZTALL)) self.ad_th_melee();
-	t0 = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEMINOTAUR, qk::ad_MONAI_MELEEZTALL) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEMINOTAUR, qk::ad_MONAI_MELEEZTALL) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_th_melee);
 	}
@@ -1073,8 +1007,7 @@ void ad_mino_chargecheck (float ad_dist)
 		return;
 	}
 	// else if (!ad_infront(self.enemy)) self.think = ad_mino_run;
-	t0 = qc::ad_infront (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
-	if (!QI (t0))
+	if (!QI (qc::ad_infront (game::self (), Ent (QI (E (G->self)->enemy.bits ())))))
 	{
 		game::self ().set (&qfields::think, game::Fn (fnum::ad_mino_run));
 	}
@@ -1086,13 +1019,10 @@ void ad_mino_charge ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mino_charge);
-	int t0;
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
 	game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E (E (G->self)->enemy)->origin - E (G->self)->origin));
 	// self.ad_attack_finished = time + 2 + random();
-	t0 = QI (G->time + 2.0f);
-	t0 = QI (QF (t0) + qbi::random ());
-	game::self ().set (&qfields::ad_attack_finished, QF (t0));
+	game::self ().set (&qfields::ad_attack_finished, (G->time + 2.0f) + qbi::random ());
 	// ad_mino_charge1();
 	game::playFrame (game::Fn (fnum::ad_mino_charge1));
 	// };
@@ -1196,10 +1126,8 @@ void ad_monster_minotaur ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_minotaur);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -1334,8 +1262,7 @@ void ad_monster_minotaur ()
 	// self.ad_deathstring = " was gored by a Minotaur\n";
 	self.set (&qfields::ad_deathstring, qstr::was_gored_by_a_minotaur_nl);
 	// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '450 0 250';
-	t0 = qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f)
 	{
 		self.set (&qfields::ad_jumpdist, glm::vec3 (450.0f, 0.0f, 250.0f));
 	}

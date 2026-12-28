@@ -9,15 +9,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -34,14 +25,7 @@ float VR_PelletHeavy (game::Ent targ, float xDamage, float xMult, float xHealth)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PelletHeavy);
-	float t1 = F (77504); // (read before written on a path: the VM's slot)
-	float t0;
-	t0 = xMult > 0.0f;
-	if (QI (t0))
-	{
-		t1 = (float)((int)E (targ)->flags & (int)qk::FL_MONSTER);
-	}
-	if ((t0 && t1) && E (targ)->max_health >= xHealth)
+	if (((xMult > 0.0f) && (float)((int)E (targ)->flags & (int)qk::FL_MONSTER)) && E (targ)->max_health >= xHealth)
 	{
 		return xDamage * xMult;
 	}

@@ -15,18 +15,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int health = 48;
 constexpr int velocity = 16;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -168,35 +162,20 @@ float VR_BN_Noticed ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BN_Noticed);
-	int t1 = I (87638); // (read before written on a path: the VM's slot)
-	int b, h, t0;
+	int b, h;
 	// entity b = vr_dmt_bot, h = vr_dmt_human;
 	b = G->vr_dmt_bot.ofs ();
 	h = G->vr_dmt_human.ofs ();
 	// return (b.enemy == h || b.vr_botnav_foe == h || b.target1 == h || b.target2 == h);
-	t0 = QI (E (b)->enemy.ofs () == h);
-	if (!t0)
-	{
-		t1 = QI (E (b)->vr_botnav_foe.ofs () == h);
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		t1 = QI (E (b)->target1.ofs () == h);
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		t1 = QI (E (b)->target2.ofs () == h);
-	}
-	return QF (t0) || QF (t1);
+	return (E (b)->enemy.ofs () == h) || (E (b)->vr_botnav_foe.ofs () == h) || (E (b)->target1.ofs () == h) ||
+	       (E (b)->target2.ofs () == h);
 }
 
 // vr_botnav_test.qc:81
 void VR_BN_Door ()
 {
 	QCPP_ENTERF (20428);
-	float dz, near_, ternary, t0, t1;
+	float dz, near_, ternary, t0;
 	[[maybe_unused]] int h;
 	int b, ternary_77507;
 	glm::vec3 d;
@@ -234,8 +213,7 @@ void VR_BN_Door ()
 		// b.velocity = '0 0 0';
 		QSETV3 (b, fld::velocity, 685264, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// if(!VR_BN_Noticed() && vr_bn_n < VR_BN_GIVEUP)
-		t0 = !qc::VR_BN_Noticed ();
-		if (t0 && (G->vr_bn_n < qk::VR_BN_GIVEUP))
+		if (!qc::VR_BN_Noticed () && (G->vr_bn_n < qk::VR_BN_GIVEUP))
 		{
 			// return;
 			QCPP_LEAVE ();
@@ -293,23 +271,15 @@ void VR_BN_Door ()
 		// vr_bn_best = min(vr_bn_best, vlen(d));
 		G->vr_bn_best = qbi::min_ (G->vr_bn_best, qbi::vlen (d));
 		// if(cvar_hget(cvarh_developer) && !(vr_bn_n % 72))
-		t0 = qbi::cvar_hget (G->cvarh_developer);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = !qc::mod (G->vr_bn_n, 72.0f);
-		}
-		if (t0 && t1)
+		if (qbi::cvar_hget (G->cvarh_developer) && !qc::mod (G->vr_bn_n, 72.0f))
 		{
 			// vtos(b.origin), b.enemy.netname, cvar_hget(cvarh_vr_bot_navmesh), route_table == b));
 			bi::vtos (E (b)->origin);
-			t0 = E (b)->enemy.bits ();
-			t1 = F (OFS_RETURN);
 			bi::dprint (bi::sprintf (qstr::botnav_case_g_frame_g_at,
 			                         G->vr_bn_case,
 			                         G->vr_bn_n,
-			                         t1,
-			                         E (QI (t0))->netname.bits (),
+			                         F (OFS_RETURN),
+			                         E (QI (E (b)->enemy.bits ()))->netname.bits (),
 			                         qbi::cvar_hget (G->cvarh_vr_bot_navmesh),
 			                         float (G->route_table.ofs () == b)));
 			// dprint(sprintf("foe %s seen %.2f s ago, why %g, target1 %s, keys %g\n", b.vr_botnav_foe.netname,
@@ -322,8 +292,7 @@ void VR_BN_Door ()
 			                         E (b)->keys));
 		}
 		// float near = (vlen(d) <= 96 && dz < 64);
-		t0 = qbi::vlen (d) <= 96.0f;
-		near_ = t0 && (dz < 64.0f);
+		near_ = (qbi::vlen (d) <= 96.0f) && (dz < 64.0f);
 		// if(!near && vr_bn_n < VR_BN_WALK)
 		if ((!near_) && (G->vr_bn_n < qk::VR_BN_WALK))
 		{
@@ -332,24 +301,10 @@ void VR_BN_Door ()
 			return;
 		}
 		// vr_bn_got[vr_bn_case] = near ? vr_bn_n : -1;
-		if (near_ != 0.0f)
-		{
-			ternary = G->vr_bn_n;
-		}
-		else
-		{
-			ternary = -1.0f;
-		}
+		ternary = near_ != 0.0f ? G->vr_bn_n : -1.0f;
 		game::ref (G->vr_bn_got, G->vr_bn_case) = ternary;
 		// vr_bn_case, near ? "reached him" : "never reached him", vr_bn_n, vr_bn_best, vr_bn_used, vtos(b.origin)));
-		if (near_ != 0.0f)
-		{
-			ternary_77507 = qstr::reached_him.id ();
-		}
-		else
-		{
-			ternary_77507 = qstr::never_reached_him.id ();
-		}
+		ternary_77507 = near_ != 0.0f ? qstr::reached_him.id () : qstr::never_reached_him.id ();
 		bi::vtos (E (b)->origin);
 		bi::bprint (bi::sprintf (qstr::botnav_navmesh_g_s_in_g,
 		                         G->vr_bn_case,
@@ -503,7 +458,7 @@ void VR_BN_Run (float ask)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BN_Run);
-	float ok, t0;
+	float ok;
 	int st;
 	// if(vr_bn_on != ask)
 	if (G->vr_bn_on != ask)
@@ -538,8 +493,7 @@ void VR_BN_Run (float ask)
 		// float ok = VR_BT_Find(FALSE);
 		ok = qc::VR_BT_Find (0.0f);
 		// if(!ok && vr_dmt_human && !vr_dmt_bot && vr_bn_n == 36)
-		t0 = ((!ok) && G->vr_dmt_human.bits ()) && QCPP_ENOT (G->vr_dmt_bot);
-		if (t0 && (G->vr_bn_n == 36.0f))
+		if (((!ok) && G->vr_dmt_human.bits ()) && QCPP_ENOT (G->vr_dmt_bot) && (G->vr_bn_n == 36.0f))
 		{
 			// entity os = self;
 			// self = vr_dmt_human;

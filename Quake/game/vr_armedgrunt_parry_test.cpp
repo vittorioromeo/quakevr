@@ -31,9 +31,6 @@ constexpr int mh_pp = 1184;
 constexpr int mh_cp = 1211;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -269,7 +266,6 @@ void VR_AGPT2_End ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPT2_End);
-	float t0;
 	int p, tag;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -296,8 +292,7 @@ void VR_AGPT2_End ()
 	// vr_test_tag = tag;
 	G->vr_test_tag = game::Str (tag);
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
-	Ent (p).set (&qfields::flags, t0);
+	Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	// };
@@ -308,12 +303,13 @@ void VR_AGPar_Test ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPar_Test);
+	float t90;
 	float t6 = F (87702); // (read before written on a path: the VM's slot)
-	float d1, kept, d2, hz, ternary, y, off, ternary_77287, miss, d, d5, able, h0, d7, kept7, t0;
+	float d1, kept, d2, hz, y, off, miss, d, d5, able, h0, d7, kept7, t0;
 	int p, g_, lying, what, oldself, o, t1;
 	glm::vec3 c0 = QV (77270); // (read before written on a path: the VM's slot)
 	glm::vec3 c1 = QV (77273); // (read before written on a path: the VM's slot)
-	glm::vec3 along, at, wl, to, toP, v0, v1;
+	glm::vec3 along, at, wl, to, toP, v0;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
@@ -425,9 +421,7 @@ void VR_AGPar_Test ()
 		{
 			t6 = E (g_)->vr_ag_prop == G->world;
 		}
-		t0 = t0 && t6;
-		t6 = lying != G->world.ofs ();
-		t0 = t0 && t6;
+		t0 = t0 && t6 && float (lying != G->world.ofs ());
 		if (QI (t0))
 		{
 			t6 = G->vr_ag_feedbacks == (G->vr_agpt2_fb0 + 1.0f);
@@ -469,15 +463,7 @@ void VR_AGPar_Test ()
 			// vector wl = VR_AGP_ToLocal((vr_ag_wa + vr_ag_wb) * 0.5 - g.origin);
 			wl = qc::VR_AGP_ToLocal (((G->vr_ag_wa + G->vr_ag_wb) * 0.5f) - E (g_)->origin);
 			// float hz = g.view_ofs_z > 0 ? g.view_ofs_z : 22;
-			if (E (g_)->view_ofs.z > 0.0f)
-			{
-				ternary = E (g_)->view_ofs.z;
-			}
-			else
-			{
-				ternary = 22.0f;
-			}
-			hz = ternary;
+			hz = E (g_)->view_ofs.z > 0.0f ? E (g_)->view_ofs.z : 22.0f;
 			// float y = 0;
 			y = 0.0f;
 			// for(off = 6; off <= 10; off += 2)
@@ -488,15 +474,7 @@ void VR_AGPar_Test ()
 				if (!(off <= 10.0f))
 					break;
 				// y = wl_y < 0 ? off : -off;
-				if (wl.y < 0.0f)
-				{
-					ternary_77287 = off;
-				}
-				else
-				{
-					ternary_77287 = 0.0f - off;
-				}
-				y = ternary_77287;
+				y = wl.y < 0.0f ? off : 0.0f - off;
 				// c0 = VR_AGPT2_At(g, [2, y, hz + 16]);
 				v0.x = 2.0f;
 				v0.y = y;
@@ -550,9 +528,7 @@ void VR_AGPar_Test ()
 		{
 			t6 = qbi::fabs (d - G->vr_agpt2_expect) < 0.00999999978f;
 		}
-		t0 = t0 && t6;
-		t0 = t0 && (d > 0.0f);
-		qc::VR_AGPT2_Check (Str (t1), float (t0 && QCPP_SEQ (G->vr_agpar_why, qstr::missed_its_weapon)));
+		qc::VR_AGPT2_Check (Str (t1), float (t0 && t6 && (d > 0.0f) && QCPP_SEQ (G->vr_agpar_why, qstr::missed_its_weapon)));
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove (Ent (g_));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 70);
@@ -597,8 +573,7 @@ void VR_AGPar_Test ()
 		{
 			t6 = qbi::fabs (d5 - G->vr_agpt2_expect) < 0.00999999978f;
 		}
-		t0 = t0 && t6;
-		qc::VR_AGPT2_Check (Str (t1), float (t0 && QCPP_SEQ (G->vr_agpar_why, qstr::from_behind)));
+		qc::VR_AGPT2_Check (Str (t1), float (t0 && t6 && QCPP_SEQ (G->vr_agpar_why, qstr::from_behind)));
 		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove (Ent (g_));
 		// vr_agt_grunt = VR_AGT_Spawn(WID_SWORD, 110);
@@ -614,9 +589,7 @@ void VR_AGPar_Test ()
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// setorigin(self, g.origin + normalize(to) * 56);
-		v0 = E (g_)->origin;
-		v1 = qbi::normalize (to) * 56.0f;
-		bi::setorigin (G->self, v0 + v1);
+		bi::setorigin (G->self, E (g_)->origin + (qbi::normalize (to) * 56.0f));
 		// self.classname = "monster_ogre";
 		game::self ().set (&qfields::classname, qstr::monster_ogre);
 		// monster_ogre();
@@ -647,11 +620,9 @@ void VR_AGPar_Test ()
 		// toP_z = 0;
 		toP.z = 0.0f;
 		// setorigin(vr_agpt2_ogre, g.origin + normalize(toP) * 56 + '0 0 1' * (vr_agpt2_ogre.origin_z - g.origin_z));
-		v0 = E (g_)->origin;
-		v1 = qbi::normalize (toP) * 56.0f;
-		v0 = v0 + v1;
 		bi::setorigin (G->vr_agpt2_ogre,
-		               v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (G->vr_agpt2_ogre)->origin.z - E (g_)->origin.z)));
+		               (E (g_)->origin + (qbi::normalize (toP) * 56.0f)) +
+		                   (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (G->vr_agpt2_ogre)->origin.z - E (g_)->origin.z)));
 		// vr_agpt2_ogre.velocity = '0 0 0';
 		G->vr_agpt2_ogre.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// vr_agpt2_ogre.angles_y = vectoyaw(g.origin - vr_agpt2_ogre.origin);
@@ -671,9 +642,8 @@ void VR_AGPar_Test ()
 		// vr_melee_begun_last = time;
 		G->vr_melee_begun_last = G->time;
 		// VR_AGPar_MonsterMeets(g, vr_agpt2_ogre), g.vr_agpar_w));
-		F (OFS_RETURN) = qc::VR_AGPar_MonsterMeets (Ent (g_), G->vr_agpt2_ogre);
-		qc::VR_AGPT2_Print (
-		    Str (QI (bi::sprintf (qstr::the_chainsaw_s_way_meets_its, F (OFS_RETURN), E (g_)->vr_agpar_w).bits ())));
+		t90 = qc::VR_AGPar_MonsterMeets (Ent (g_), G->vr_agpt2_ogre);
+		qc::VR_AGPT2_Print (Str (QI (bi::sprintf (qstr::the_chainsaw_s_way_meets_its, t90, E (g_)->vr_agpar_w).bits ())));
 		// vr_agt_step = 7;
 		G->vr_agt_step = 7.0f;
 		// vr_agt_until = time + 0.6;

@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -70,12 +64,10 @@ void light_lantern (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_lantern);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/lantern.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::progs_lantern_mdl, qstr::empty, qstr::empty, qstr::empty),
-	                               qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::progs_lantern_mdl, qstr::empty, qstr::empty, qstr::empty),
+	                                   qstr::rogue)))
 	{
 		return;
 	}
@@ -106,12 +98,10 @@ void light_candle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_candle);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/candle.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::progs_candle_mdl, qstr::empty, qstr::empty, qstr::empty),
-	                               qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::progs_candle_mdl, qstr::empty, qstr::empty, qstr::empty),
+	                                   qstr::rogue)))
 	{
 		return;
 	}
@@ -139,19 +129,11 @@ void rubble_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rubble_touch);
-	float t1 = F (86367); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(other.classname == "player" || other.flags & FL_MONSTER)
-	t0 = QI (QCPP_SEQ (E (G->other)->classname, qstr::player));
-	if (!t0)
-	{
-		t1 = (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
-	}
-	if (QF (t0) || t1)
+	if (QCPP_SEQ (E (G->other)->classname, qstr::player) || (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER))
 	{
 		// if(vlen(self.velocity) > 0)
-		t0 = QI (qbi::vlen (E (G->self)->velocity) > 0.0f);
-		if (t0)
+		if (qbi::vlen (E (G->self)->velocity) > 0.0f)
 		{
 			// T_Damage(other, self, self, 10);
 			qc::T_Damage (G->other, G->self, G->self, 10.0f);
@@ -165,7 +147,6 @@ void rubble_throw (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rubble_throw);
-	float t3;
 	int rubble;
 	glm::vec3 throw_;
 	// rubble = find(world, targetname, self.target);
@@ -173,14 +154,11 @@ void rubble_throw (Ent self)
 	// throw = normalize(rubble.origin - self.origin);
 	throw_ = qbi::normalize (E (rubble)->origin - self->origin);
 	// throw_x = throw_x + (random() * 0.2) - 0.1;
-	t3 = qbi::random () * 0.200000003f;
-	throw_.x = (throw_.x + t3) - 0.100000001f;
+	throw_.x = (throw_.x + (qbi::random () * 0.200000003f)) - 0.100000001f;
 	// throw_y = throw_y + (random() * 0.2) - 0.1;
-	t3 = qbi::random () * 0.200000003f;
-	throw_.y = (throw_.y + t3) - 0.100000001f;
+	throw_.y = (throw_.y + (qbi::random () * 0.200000003f)) - 0.100000001f;
 	// throw_z = throw_z + (random() * 0.2) - 0.1;
-	t3 = qbi::random () * 0.200000003f;
-	throw_.z = (throw_.z + t3) - 0.100000001f;
+	throw_.z = (throw_.z + (qbi::random () * 0.200000003f)) - 0.100000001f;
 	// rubble = spawn();
 	rubble = bi::spawn ().ofs ();
 	// rubble.owner = self;
@@ -315,14 +293,11 @@ void trigger_explosion (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_explosion);
-	float t0;
 	// if(MG_WorldCampaign()) {
-	t0 = qc::MG_WorldCampaign () != 0.0f;
-	if (QI (t0))
+	if (qc::MG_WorldCampaign () != 0.0f)
 	{
 		// if(VR_SF_SpawnInhibited()) return;
-		t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 		{
 			return;
 		}

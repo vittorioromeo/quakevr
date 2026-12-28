@@ -11,15 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -80,8 +71,7 @@ void T_EELZap (game::Ent inflictor, game::Ent attacker, float damage)
 			if (points > 0.0f)
 			{
 				// if(CanDamage(head, inflictor))
-				t0 = qc::CanDamage (game::self (), game::Ent (head), inflictor) != 0.0f;
-				if (QI (t0))
+				if (qc::CanDamage (game::self (), game::Ent (head), inflictor) != 0.0f)
 				{
 					// if(head.classname != "monster_eel" &&
 					t0 = QCPP_SNE (E (head)->classname, qstr::monster_eel);

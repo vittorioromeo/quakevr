@@ -10,9 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int target = 90;
@@ -21,9 +18,6 @@ constexpr int cu_target3 = 4276;
 constexpr int cu_target4 = 4277;
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -345,7 +339,6 @@ void cu_SUB_PrintMessage (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_PrintMessage);
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t2 = F (87873); // (read before written on a path: the VM's slot)
 	int cu_client, t0;
 	// if (self.message == cu_string_null)
 	if (QCPP_SEQ (self->message, G->cu_string_null))
@@ -363,22 +356,8 @@ void cu_SUB_PrintMessage (Ent self)
 		// cu_centerprintlocal(cu_activator, self.message);
 		qc::cu_centerprintlocal (G->cu_activator, self->message);
 		// if (self.noise == cu_string_null && (self.solid == cu_SOLID_TRIGGER || self.solid == cu_SOLID_NOT) && self.sounds != -1)
-		t0 = QI (QCPP_SEQ (self->noise, G->cu_string_null));
-		if (t0)
-		{
-			t1 = self->solid == qk::SOLID_TRIGGER;
-			if (!QI (t1))
-			{
-				t2 = self->solid == qk::SOLID_NOT;
-			}
-			t1 = t1 || t2;
-		}
-		t0 = QI (QF (t0) && t1);
-		if (t0)
-		{
-			t1 = self->sounds != -1.0f;
-		}
-		if (!(QF (t0) && t1))
+		if (!(QCPP_SEQ (self->noise, G->cu_string_null) &&
+		      ((self->solid == qk::SOLID_TRIGGER) || (self->solid == qk::SOLID_NOT)) && (self->sounds != -1.0f)))
 		{
 			return;
 		}
@@ -401,12 +380,7 @@ void cu_SUB_PrintMessage (Ent self)
 		t0 = QI (QCPP_SEQ (self->noise, G->cu_string_null));
 		if (t0)
 		{
-			t1 = self->solid == qk::SOLID_TRIGGER;
-			if (!QI (t1))
-			{
-				t2 = self->solid == qk::SOLID_NOT;
-			}
-			t1 = t1 || t2;
+			t1 = (self->solid == qk::SOLID_TRIGGER) || (self->solid == qk::SOLID_NOT);
 		}
 		if (QF (t0) && t1)
 		{
@@ -651,37 +625,16 @@ void cu_SUB_UseTargetsGo ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_UseTargetsGo);
 	const Ent self = game::self ();
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (self.target == cu_string_null &&
-	t0 = QI (QCPP_SEQ (self->target, G->cu_string_null));
-	if (t0)
-	{
-		// self.cu_target2 == cu_string_null &&
-		t1 = QI (QCPP_SEQ (self->cu_target2, G->cu_string_null));
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		// self.cu_target3 == cu_string_null &&
-		t1 = QI (QCPP_SEQ (self->cu_target3, G->cu_string_null));
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		// self.cu_target4 == cu_string_null &&
-		t1 = QI (QCPP_SEQ (self->cu_target4, G->cu_string_null));
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		// self.killtarget == cu_string_null )
-		t1 = QI (QCPP_SEQ (self->killtarget, G->cu_string_null));
-	}
-	if (QF (t0) && QF (t1))
+	// self.cu_target2 == cu_string_null &&
+	// self.cu_target3 == cu_string_null &&
+	// self.cu_target4 == cu_string_null &&
+	// self.killtarget == cu_string_null )
+	if (QCPP_SEQ (self->target, G->cu_string_null) && QCPP_SEQ (self->cu_target2, G->cu_string_null) &&
+	    QCPP_SEQ (self->cu_target3, G->cu_string_null) && QCPP_SEQ (self->cu_target4, G->cu_string_null) &&
+	    QCPP_SEQ (self->killtarget, G->cu_string_null))
 	{
 		// return cu_FALSE;
-		I (OFS_RETURN) = I (616);
 		return;
 	}
 	// if (self.killtarget != cu_string_null)
@@ -694,26 +647,11 @@ void cu_SUB_UseTargetsGo ()
 			qc::cu_dprint5 (qstr::dot_dot_dot_dot_dot_dot, self->classname, qstr::killtargets_itself, self->killtarget, qstr::nl_4);
 		}
 		// if (self.killtarget == self.target ||
-		t1 = self->target.id ();
-		t0 = QI (QCPP_SEQ (self->killtarget, t1));
-		if (!t0)
-		{
-			// self.killtarget == self.cu_target2 ||
-			t1 = QI (QCPP_SEQ (self->killtarget, self->cu_target2));
-		}
-		t0 = QI (QF (t0) || QF (t1));
-		if (!t0)
-		{
-			// self.killtarget == self.cu_target3 ||
-			t1 = QI (QCPP_SEQ (self->killtarget, self->cu_target3));
-		}
-		t0 = QI (QF (t0) || QF (t1));
-		if (!t0)
-		{
-			// self.killtarget == self.cu_target4 )
-			t1 = QI (QCPP_SEQ (self->killtarget, self->cu_target4));
-		}
-		if (QF (t0) || QF (t1))
+		// self.killtarget == self.cu_target2 ||
+		// self.killtarget == self.cu_target3 ||
+		// self.killtarget == self.cu_target4 )
+		if (QCPP_SEQ (self->killtarget, self->target.id ()) || QCPP_SEQ (self->killtarget, self->cu_target2) ||
+		    QCPP_SEQ (self->killtarget, self->cu_target3) || QCPP_SEQ (self->killtarget, self->cu_target4))
 		{
 			// cu_dprint5("\bwarning:\b ", self.classname, " targets and killtargets the same targetname (", self.killtarget, ")\n");
 			qc::cu_dprint5 (qstr::dot_dot_dot_dot_dot_dot,
@@ -765,10 +703,8 @@ void cu_SUB_UseTargetsSilent ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_UseTargetsSilent);
-	float t0;
 	// if (!cu_SUB_UseCheck(cu_TRUE))
-	t0 = qc::cu_SUB_UseCheck (game::self (), 1.0f).bits ();
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_UseCheck (game::self (), 1.0f).bits ()))
 	{
 		// cu_SUB_UseTargetsGo();
 		qc::cu_SUB_UseTargetsGo ();
@@ -1099,34 +1035,14 @@ float cu_SUB_VerifyTrigger (Ent self, Ent cu_tg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_VerifyTrigger);
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (cu_tg.classname == "light" ||
-	t0 = QI (QCPP_SEQ (E (cu_tg)->classname, qstr::light));
-	if (!t0)
-	{
-		// cu_tg.classname == "trap_shooter" ||
-		t1 = QI (QCPP_SEQ (E (cu_tg)->classname, qstr::trap_shooter));
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		// cu_tg.classname == "target_drop" ||
-		t1 = QI (QCPP_SEQ (E (cu_tg)->classname, qstr::target_drop));
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		// cu_tg.classname == "target_fade" ||
-		t1 = QI (QCPP_SEQ (E (cu_tg)->classname, qstr::target_fade));
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		// cu_tg.classname == "trap_spikeshooter")
-		t1 = QI (QCPP_SEQ (E (cu_tg)->classname, qstr::trap_spikeshooter));
-	}
-	if (QF (t0) || QF (t1))
+	// cu_tg.classname == "trap_shooter" ||
+	// cu_tg.classname == "target_drop" ||
+	// cu_tg.classname == "target_fade" ||
+	// cu_tg.classname == "trap_spikeshooter")
+	if (QCPP_SEQ (E (cu_tg)->classname, qstr::light) || QCPP_SEQ (E (cu_tg)->classname, qstr::trap_shooter) ||
+	    QCPP_SEQ (E (cu_tg)->classname, qstr::target_drop) || QCPP_SEQ (E (cu_tg)->classname, qstr::target_fade) ||
+	    QCPP_SEQ (E (cu_tg)->classname, qstr::trap_spikeshooter))
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -1147,20 +1063,14 @@ float cu_SUB_VerifyTriggerable (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_VerifyTriggerable);
 	float cu_validTriggerers;
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
-	int cu_tg, t0;
+	int cu_tg;
 	// if (self.targetname == cu_string_null) return cu_FALSE;
 	if (QCPP_SEQ (self->targetname, G->cu_string_null))
 	{
 		return 0.0f;
 	}
 	// if (self.use == cu_SUB_regen || self.classname == "info_notnull") return cu_FALSE;
-	t0 = QI (self->use == game::Fn (fnum::cu_SUB_regen));
-	if (!t0)
-	{
-		t1 = QI (QCPP_SEQ (self->classname, qstr::info_notnull));
-	}
-	if (QF (t0) || QF (t1))
+	if ((self->use == game::Fn (fnum::cu_SUB_regen)) || QCPP_SEQ (self->classname, qstr::info_notnull))
 	{
 		return 0.0f;
 	}

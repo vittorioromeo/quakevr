@@ -58,9 +58,6 @@ constexpr int solid = 9;
 constexpr int movetype = 8;
 constexpr int vr_humo_prop = 4387;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -270,7 +267,7 @@ float VR_HUMT_Looks ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUMT_Looks);
-	float n, ternary, t0, t1;
+	float n, ternary;
 	int e;
 	// float n = 0;
 	n = 0.0f;
@@ -283,13 +280,7 @@ float VR_HUMT_Looks ()
 		if (!e)
 			break;
 		// n = n + ((e.vr_ag && e.vr_hum_look > 0) ? 1 : 0);
-		t0 = E (e)->vr_ag;
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (e)->vr_hum_look > 0.0f;
-		}
-		if (t0 && t1)
+		if (E (e)->vr_ag && (E (e)->vr_hum_look > 0.0f))
 		{
 			ternary = 1.0f;
 		}
@@ -311,8 +302,8 @@ void VR_HUMT_ClientThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUMT_ClientThink);
-	float timedOut, killed, known, t0, t1;
-	int r, ternary, ternary_77504;
+	float timedOut, killed, known, t0;
+	int r;
 	// float timedOut = time > self.ltime;
 	timedOut = G->time > E (G->self)->ltime;
 	// entity r = self.enemy;
@@ -321,8 +312,7 @@ void VR_HUMT_ClientThink ()
 	if (r)
 	{
 		// if(r.takedamage == DAMAGE_NO && !timedOut)
-		t1 = !timedOut;
-		if ((E (r)->takedamage == qk::DAMAGE_NO) && t1)
+		if ((E (r)->takedamage == qk::DAMAGE_NO) && !timedOut)
 		{
 			// self.nextthink = time;
 			game::self ().set (&qfields::nextthink, G->time);
@@ -338,15 +328,11 @@ void VR_HUMT_ClientThink ()
 		// VR_Test_Check(vr_humt_used == 1 && killed_monsters == killed + 1, sprintf("a rocket soldier's death fired its target (%g) and counted (%g -> %g)%s",
 		t0 = G->vr_humt_used == 1.0f && G->killed_monsters == (killed + 1.0f);
 		// vr_humt_used, killed, killed_monsters, timedOut ? ": timed out waiting for it to be up" : ""));
-		if (timedOut != 0.0f)
-		{
-			ternary = qstr::timed_out_waiting_for_it_to.id ();
-		}
-		else
-		{
-			ternary = qstr::empty.id ();
-		}
-		bi::sprintf (qstr::a_rocket_soldier_s_death_fired, G->vr_humt_used, killed, G->killed_monsters, ternary);
+		bi::sprintf (qstr::a_rocket_soldier_s_death_fired,
+		             G->vr_humt_used,
+		             killed,
+		             G->killed_monsters,
+		             timedOut != 0.0f ? qstr::timed_out_waiting_for_it_to.id () : qstr::empty.id ());
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// self.enemy = world;
 		game::self ().set (&qfields::enemy, G->world);
@@ -359,15 +345,10 @@ void VR_HUMT_ClientThink ()
 		// VR_Test_Check(known >= self.cnt, sprintf("the client knows %g looks (the armed ones with a look: %g)%s", known,
 		t0 = known >= E (G->self)->cnt;
 		// self.cnt, timedOut ? ": timed out" : ""));
-		if (timedOut != 0.0f)
-		{
-			ternary_77504 = qstr::timed_out.id ();
-		}
-		else
-		{
-			ternary_77504 = qstr::empty.id ();
-		}
-		bi::sprintf (qstr::the_client_knows_g_looks_the, known, E (G->self)->cnt, ternary_77504);
+		bi::sprintf (qstr::the_client_knows_g_looks_the,
+		             known,
+		             E (G->self)->cnt,
+		             timedOut != 0.0f ? qstr::timed_out.id () : qstr::empty.id ());
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// localcmd("vr_humlook_info\n");
 		bi::localcmd (qstr::vr_humlook_info_nl);
@@ -487,8 +468,7 @@ void VR_HUM_Test (Ent p)
 	// VR_Test_BeginFlags("humrepl", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::humrepl, qk::VR_TEST_LOUD);
 	// if(!AD_Rules())
-	t0 = qc::AD_Rules ();
-	if (!QI (t0))
+	if (!QI (qc::AD_Rules ()))
 	{
 		// VR_Test_Check(FALSE, "AD's rules (run in an AD map, or e1m1 in the AD campaign)");
 		qc::VR_Test_Check (0.0f, qstr::ad_s_rules_run_in_an);
@@ -543,13 +523,7 @@ void VR_HUM_Test (Ent p)
 		// float wid = vr_ag_dec_wid;
 		wid = G->vr_ag_dec_wid;
 		// VR_Test_Check(e.vr_ag && e.vr_ag_kind == kind && e.vr_hum_variant == v, sprintf("%s: an armed row %g (want %g, armed %g)",
-		t0 = E (e)->vr_ag;
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (e)->vr_ag_kind == kind;
-		}
-		t0 = (t0 && t1) && E (e)->vr_hum_variant == v;
+		t0 = (E (e)->vr_ag && (E (e)->vr_ag_kind == kind)) && E (e)->vr_hum_variant == v;
 		// VR_HUM_ClassName(v), e.vr_ag_kind, kind, e.vr_ag));
 		I (OFS_RETURN) = qc::VR_HUM_ClassName (v).id ();
 		bi::sprintf (qstr::s_an_armed_row_g_want, F (OFS_RETURN), E (e)->vr_ag_kind, kind, E (e)->vr_ag);
@@ -585,8 +559,7 @@ void VR_HUM_Test (Ent p)
 		if (v == qk::VR_HUM_V_DGUARD)
 		{
 			// VR_Test_Check(VR_ADMelee_Kind(e.vr_ag_wflags) == VR_ADMELEE_DGUARD, sprintf("monster_dguard: its sword's kind %g (want %g)",
-			F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (e)->vr_ag_wflags);
-			t0 = F (OFS_RETURN) == qk::VR_ADMELEE_DGUARD;
+			t0 = qc::VR_ADMelee_Kind (E (e)->vr_ag_wflags) == qk::VR_ADMELEE_DGUARD;
 			// VR_ADMelee_Kind(e.vr_ag_wflags), VR_ADMELEE_DGUARD));
 			F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (e)->vr_ag_wflags);
 			bi::sprintf (qstr::monster_dguard_its_sword_s_kind, F (OFS_RETURN), qk::VR_ADMELEE_DGUARD);
@@ -759,8 +732,7 @@ void VR_HUM_Test (Ent p)
 	// float wantPack = VR_AM_ENFORCER * 16 + VR_HUM_CAT_ENERGY + 4096;
 	wantPack = 4114.0f;
 	// VR_Test_Check(g3.vr_hum_look == VR_AM_ENFORCER * 16 + VR_HUM_CAT_ENERGY && pk != world && pk.vr_hum_look == wantPack,
-	t1 = pk != G->world.ofs ();
-	t0 = ((E (g3)->vr_hum_look == 18.0f) && t1) && E (pk)->vr_hum_look == wantPack;
+	t0 = ((E (g3)->vr_hum_look == 18.0f) && (pk != G->world.ofs ())) && E (pk)->vr_hum_look == wantPack;
 	// sprintf("a thunderbolt enforcer's dropped pack: look %g (want %g; its body %g)", pk.vr_hum_look, wantPack, g3.vr_hum_look));
 	bi::sprintf (qstr::a_thunderbolt_enforcer_s_dropped_pack, E (pk)->vr_hum_look, wantPack, E (g3)->vr_hum_look);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -771,8 +743,7 @@ void VR_HUM_Test (Ent p)
 	// w.classname = "vr_humt_wait";
 	Ent (w).set (&qfields::classname, qstr::vr_humt_wait);
 	// w.cnt = VR_HUMT_Looks() - 1; // (less the rocket soldier killed first: its corpse keeps its look, but it may be gibbed)
-	t0 = qc::VR_HUMT_Looks () - 1.0f;
-	Ent (w).set (&qfields::cnt, t0);
+	Ent (w).set (&qfields::cnt, qc::VR_HUMT_Looks () - 1.0f);
 	// w.enemy = r;
 	Ent (w).set (&qfields::enemy, Ent (r));
 	// w.owner = p;
@@ -1159,7 +1130,7 @@ void VR_HUM_CensusNow ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_CensusNow);
-	float armed, left, ternary, v, ternary_77504, t0, t1;
+	float armed, left, v, t0, t1;
 	int e;
 	// float armed = 0;
 	armed = 0.0f;
@@ -1180,15 +1151,7 @@ void VR_HUM_CensusNow ()
 		{
 			t1 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		}
-		if (t0 && t1)
-		{
-			ternary = 1.0f;
-		}
-		else
-		{
-			ternary = 0.0f;
-		}
-		armed = armed + ternary;
+		armed = armed + (t0 && t1 ? 1.0f : 0.0f);
 		// for(v = 1; v < VR_HUM_V_COUNT; v++)
 		v = 1.0f;
 		for (;;)
@@ -1198,16 +1161,7 @@ void VR_HUM_CensusNow ()
 				break;
 			// left = left + (e.classname == VR_HUM_ClassName(v) ? 1 : 0);
 			t0 = E (e)->classname.bits ();
-			t0 = QCPP_SEQ (QI (t0), qc::VR_HUM_ClassName (v));
-			if (QI (t0))
-			{
-				ternary_77504 = 1.0f;
-			}
-			else
-			{
-				ternary_77504 = 0.0f;
-			}
-			left = left + ternary_77504;
+			left = left + (QCPP_SEQ (QI (t0), qc::VR_HUM_ClassName (v)) ? 1.0f : 0.0f);
 			// }
 			v = v + 1.0f;
 		}

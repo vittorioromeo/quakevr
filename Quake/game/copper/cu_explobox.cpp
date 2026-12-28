@@ -10,16 +10,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int count = 527;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -110,7 +104,7 @@ void cu_explobox_respawn (Ent self)
 void cu_explobox_flicker (Ent self)
 {
 	const FnFrame frame (fnum::cu_explobox_flicker);
-	float t0, t1;
+	float t0;
 	// if (self.ltime >= self.cu_attack_finished)
 	if (self->ltime >= self->cu_attack_finished)
 	{
@@ -121,9 +115,7 @@ void cu_explobox_flicker (Ent self)
 	}
 	// self.alpha = (3.5 - (self.cu_attack_finished - self.ltime)) / 8 + (1 - cu_mod(self.cu_attack_finished - self.ltime, 0.5)) * 0.2;
 	t0 = (3.5f - (self->cu_attack_finished - self->ltime)) / 8.0f;
-	t1 = 1.0f - qc::cu_mod (self->cu_attack_finished - self->ltime, 0.5f);
-	t0 = t0 + (t1 * 0.200000003f);
-	self.set (&qfields::alpha, t0);
+	self.set (&qfields::alpha, t0 + ((1.0f - qc::cu_mod (self->cu_attack_finished - self->ltime, 0.5f)) * 0.200000003f));
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// }
@@ -152,7 +144,8 @@ void cu_explobox_explode_go ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_explobox_explode_go);
-	int cu_boom, t0;
+	float t90;
+	int cu_boom;
 	// self.takedamage = cu_DAMAGE_NO;
 	game::self ().set (&qfields::takedamage, 0.0f);
 	// self.classname = "explo_box";
@@ -226,11 +219,10 @@ void cu_explobox_explode_go ()
 	// self.think = cu_explobox_prespawn;
 	game::self ().set (&qfields::think, game::Fn (fnum::cu_explobox_prespawn));
 	// self.cu_attack_finished = self.ltime + self.wait;
-	t0 = QI (E (G->self)->ltime + E (G->self)->wait);
-	game::self ().set (&qfields::cu_attack_finished, QF (t0));
+	game::self ().set (&qfields::cu_attack_finished, E (G->self)->ltime + E (G->self)->wait);
 	// self.nextthink = cu_max(self.ltime + 0.05, self.cu_attack_finished - 3.5);
-	F (OFS_RETURN) = qc::cu_max (E (G->self)->ltime + 0.0500000007f, E (G->self)->cu_attack_finished - 3.5f);
-	game::self ().set (&qfields::nextthink, F (OFS_RETURN));
+	t90 = qc::cu_max (E (G->self)->ltime + 0.0500000007f, E (G->self)->cu_attack_finished - 3.5f);
+	game::self ().set (&qfields::nextthink, t90);
 	// cu_playercount_convert(count);
 	qc::cu_playercount_convert (game::self (), fld::count);
 	// if (self.count > 0)  // only respawn 'count' more times
@@ -454,10 +446,8 @@ void cu_misc_explobox (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_explobox);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -489,10 +479,8 @@ void cu_misc_explobox2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_explobox2);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -525,10 +513,8 @@ void cu_func_explobox (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_explobox);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}

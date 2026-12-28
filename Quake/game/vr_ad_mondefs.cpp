@@ -9,15 +9,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -34,15 +25,8 @@ float VR_AD_Code (game::Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Code);
-	float t0, t1;
 	// return e.vr_ad_mon && !(e.vr_ad_mon & VR_ADM_OURS);
-	t0 = E (e)->vr_ad_mon;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !(float)((int)E (e)->vr_ad_mon & (int)qk::VR_ADM_OURS);
-	}
-	return t0 && t1;
+	return E (e)->vr_ad_mon && !(float)((int)E (e)->vr_ad_mon & (int)qk::VR_ADM_OURS);
 }
 } // namespace qc
 

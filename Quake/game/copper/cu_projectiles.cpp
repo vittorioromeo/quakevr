@@ -9,15 +9,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -318,6 +309,7 @@ void cu_projectile_toss_think ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_projectile_toss_think);
+	float t90;
 	// if (time > self.cu_lifetime_finished)
 	if (G->time > E (G->self)->cu_lifetime_finished)
 	{
@@ -343,8 +335,8 @@ void cu_projectile_toss_think ()
 		return;
 	}
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	F (OFS_RETURN) = qc::cu_not (E (G->self)->flags, qk::FL_ONGROUND);
-	game::self ().set (&qfields::flags, F (OFS_RETURN));
+	t90 = qc::cu_not (E (G->self)->flags, qk::FL_ONGROUND);
+	game::self ().set (&qfields::flags, t90);
 	// self.cu_oldvelocity = self.velocity;
 	game::self ().set (&qfields::cu_oldvelocity, E (G->self)->velocity);
 	// self.nextthink = time + 0.05; // 10hz is probably enough, but 20hz is surely twice as good
@@ -357,18 +349,12 @@ float cu_projectile_valid_passthru (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_projectile_valid_passthru);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	int t0;
+	float t1;
 	// if (self.cu_type == "gib")
 	if (QCPP_SEQ (self->cu_type, qstr::gib))
 	{
 		// if (other.movetype == cu_MOVETYPE_PUSH || other.solid == cu_SOLID_BSP)
-		t0 = QI (E (G->other)->movetype == qk::MOVETYPE_PUSH);
-		if (!t0)
-		{
-			t1 = E (G->other)->solid == qk::SOLID_BSP;
-		}
-		if (QF (t0) || t1)
+		if ((E (G->other)->movetype == qk::MOVETYPE_PUSH) || (E (G->other)->solid == qk::SOLID_BSP))
 		{
 			// return other.cu_notrace;
 			return E (G->other)->cu_notrace;
@@ -379,25 +365,12 @@ float cu_projectile_valid_passthru (Ent self)
 	// if (other.deadflag == cu_DEAD_DYING || // corpses not yet on the ground
 	// other.cu_notrace  ||     // specially marked (monsterclip)
 	t1 = E (G->other)->cu_notrace;
-	t0 = QI ((E (G->other)->deadflag == qk::DEAD_DYING) || t1);
-	if (!t0)
-	{
-		// cu_invis_miss_check(other,self.origin,self.velocity) ||
-		F (OFS_RETURN) = qc::cu_invis_miss_check (G->other, self->origin, self->velocity);
-	}
-	t0 = QI (QF (t0) || F (OFS_RETURN));
-	if (!t0)
-	{
-		// other.movetype == cu_MOVETYPE_NOCLIP || // ignore noclipping players
-		t1 = E (G->other)->movetype == qk::MOVETYPE_NOCLIP;
-	}
-	t0 = QI (QF (t0) || t1);
-	if (!t0)
-	{
-		// other == self.cu_trueowner )  // still track the original owner - there are cases when monsters
-		t1 = G->other == self->cu_trueowner;
-	}
-	if (QF (t0) || t1)
+	// cu_invis_miss_check(other,self.origin,self.velocity) ||
+	// other.movetype == cu_MOVETYPE_NOCLIP || // ignore noclipping players
+	// other == self.cu_trueowner )  // still track the original owner - there are cases when monsters
+	if ((E (G->other)->deadflag == qk::DEAD_DYING) || t1 ||
+	    qc::cu_invis_miss_check (G->other, self->origin, self->velocity) ||
+	    (E (G->other)->movetype == qk::MOVETYPE_NOCLIP) || (G->other == self->cu_trueowner))
 	{
 		// return cu_TRUE;
 		return 1.0f;
@@ -429,7 +402,6 @@ float cu_CheckProjectilePassthru (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CheckProjectilePassthru);
-	int t0;
 	// if (!other) return cu_FALSE; // always collide with world
 	if (!G->other)
 	{
@@ -449,8 +421,7 @@ float cu_CheckProjectilePassthru (Ent self)
 		return 1.0f;
 	}
 	// if (cu_projectile_valid_passthru())
-	t0 = QI (qc::cu_projectile_valid_passthru (self) != 0.0f);
-	if (t0)
+	if (qc::cu_projectile_valid_passthru (self) != 0.0f)
 	{
 		// cu_projectile_passthru();
 		qc::cu_projectile_passthru (self);
@@ -475,11 +446,10 @@ float cu_invis_miss_check (Ent cu_tgt, glm::vec3 cu_start, glm::vec3 cu_dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_invis_miss_check);
-	float cu_d, t0;
+	float cu_d;
 	glm::vec3 cu_p;
 	// if (!cu_has_invis(cu_tgt))
-	t0 = qc::cu_has_invis (cu_tgt);
-	if (!QI (t0))
+	if (!QI (qc::cu_has_invis (cu_tgt)))
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -489,8 +459,7 @@ float cu_invis_miss_check (Ent cu_tgt, glm::vec3 cu_start, glm::vec3 cu_dir)
 	// float cu_d = (cu_start - cu_tgt.origin) * cu_p;
 	cu_d = qdot (cu_start - E (cu_tgt)->origin, cu_p);
 	// return (fabs(cu_d) >= 10);
-	t0 = qbi::fabs (cu_d) >= 10.0f;
-	return t0;
+	return float (qbi::fabs (cu_d) >= 10.0f);
 }
 
 // copper/cu_projectiles.qc:361
@@ -660,7 +629,7 @@ void cu_GrenadeHandlePhysics (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_GrenadeHandlePhysics);
-	float cu_dot, t2;
+	float cu_dot;
 	glm::vec3 cu_horiz_vel, cu_horiz_normal;
 	// if (self.count == cu_framecount) {
 	if (self->count == G->cu_framecount)
@@ -710,8 +679,7 @@ void cu_GrenadeHandlePhysics (Ent self)
 		return;
 	}
 	// } else if (trace_plane_normal_z < 2*vlen(cu_horiz_normal)) {
-	t2 = 2.0f * qbi::vlen (cu_horiz_normal);
-	if (G->trace_plane_normal.z < t2)
+	if (G->trace_plane_normal.z < (2.0f * qbi::vlen (cu_horiz_normal)))
 	{
 		// cu_GrenadeForceBounce(trace_plane_normal);
 		qc::cu_GrenadeForceBounce (self, G->trace_plane_normal);

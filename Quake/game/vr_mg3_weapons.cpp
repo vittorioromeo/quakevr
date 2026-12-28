@@ -18,16 +18,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -106,10 +100,8 @@ void VR_MG3_Weapons_Precache ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MG3_Weapons_Precache);
-	float t0;
 	// if(!VR_Pack_WeaponAvailable(WID_SUPERAXE))
-	t0 = qc::VR_Pack_WeaponAvailable (18.0f);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_WeaponAvailable (18.0f)))
 	{
 		// return;
 		return;
@@ -119,8 +111,7 @@ void VR_MG3_Weapons_Precache ()
 	// precache_model("owned/mg3/progs/v_hammer_glow.mdl");
 	bi::precache_model (qstr::owned_mg3_progs_v_hammer_glow);
 	// if(fileexists("owned/mg3/progs/g_hammer.mdl"))
-	t0 = bi::fileexists (qstr::owned_mg3_progs_g_hammer_mdl) != 0.0f;
-	if (QI (t0))
+	if (bi::fileexists (qstr::owned_mg3_progs_g_hammer_mdl) != 0.0f)
 	{
 		// precache_model("owned/mg3/progs/g_hammer.mdl"); // (the classic pickup: weapon_superaxe)
 		bi::precache_model (qstr::owned_mg3_progs_g_hammer_mdl);
@@ -191,15 +182,8 @@ float MG3_SuperAxe_Strike (float xHand, Ent xVictim, glm::vec3 xAt, float xDmg)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_SuperAxe_Strike);
 	float second;
-	int t1 = I (83218); // (read before written on a path: the VM's slot)
-	int ternary, t0;
 	// if(xVictim.classname == "monster_zombie" || xVictim.classname == "monster_szombie")
-	t0 = QI (QCPP_SEQ (E (xVictim)->classname, qstr::monster_zombie));
-	if (!t0)
-	{
-		t1 = QI (QCPP_SEQ (E (xVictim)->classname, qstr::monster_szombie));
-	}
-	if (QF (t0) || QF (t1))
+	if (QCPP_SEQ (E (xVictim)->classname, qstr::monster_zombie) || QCPP_SEQ (E (xVictim)->classname, qstr::monster_szombie))
 	{
 		// xDmg *= 3; // MG3: 120 for 40
 		xDmg = xDmg * 3.0f;
@@ -213,22 +197,8 @@ float MG3_SuperAxe_Strike (float xHand, Ent xVictim, glm::vec3 xAt, float xDmg)
 	// float second = self.vr_superaxe_until > time;
 	second = E (G->self)->vr_superaxe_until > G->time;
 	// if(second && self.vr_superaxe_mark == xVictim && self.waterlevel < 2 && self.ammo_cells >= MG3_SUPERAXE_BURST_CELLS)
-	t0 = QI (second != 0.0f);
-	if (t0)
-	{
-		t0 = QI (E (G->self)->vr_superaxe_mark == xVictim);
-	}
-	t0 = QI (second && QF (t0));
-	if (t0)
-	{
-		t1 = QI (E (G->self)->waterlevel < 2.0f);
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (E (G->self)->ammo_cells >= qk::MG3_SUPERAXE_BURST_CELLS);
-	}
-	if (QF (t0) && QF (t1))
+	if (second && (E (G->self)->vr_superaxe_mark == xVictim) && (E (G->self)->waterlevel < 2.0f) &&
+	    (E (G->self)->ammo_cells >= qk::MG3_SUPERAXE_BURST_CELLS))
 	{
 		// MG3_SuperAxe_EndChain(self);
 		qc::MG3_SuperAxe_EndChain (G->self);
@@ -241,8 +211,7 @@ float MG3_SuperAxe_Strike (float xHand, Ent xVictim, glm::vec3 xAt, float xDmg)
 		// vr_superaxe_bursts++;
 		G->vr_superaxe_bursts = G->vr_superaxe_bursts + 1.0f;
 		// if(cvar_hget(cvarh_developer))
-		t0 = QI (qbi::cvar_hget (G->cvarh_developer) != 0.0f);
-		if (t0)
+		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
 			// dprint(sprintf("superaxe: burst on %s (hand %g), %g cells left\n", xVictim.classname, xHand, self.ammo_cells));
 			bi::dprint (
@@ -263,9 +232,8 @@ float MG3_SuperAxe_Strike (float xHand, Ent xVictim, glm::vec3 xAt, float xDmg)
 	{
 		game::self ().set (&qfields::vr_superaxe_mark, xVictim);
 		// self.vr_superaxe_until = time + max(0.05, cvar_hget(cvarh_vr_superaxe_burst_window));
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_superaxe_burst_window);
-		F (OFS_RETURN) = qbi::max_ (0.0500000007f, F (OFS_RETURN));
-		game::self ().set (&qfields::vr_superaxe_until, G->time + F (OFS_RETURN));
+		game::self ().set (&qfields::vr_superaxe_until,
+		                   G->time + qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_superaxe_burst_window)));
 		// self.vr_superaxe_hand = xHand;
 		game::self ().set (&qfields::vr_superaxe_hand, xHand);
 		// if(self.ammo_cells >= MG3_SUPERAXE_BURST_CELLS)
@@ -284,19 +252,14 @@ float MG3_SuperAxe_Strike (float xHand, Ent xVictim, glm::vec3 xAt, float xDmg)
 	// T_Damage_VRMelee(xVictim, self, self, xDmg);
 	qc::T_Damage_VRMelee (xVictim, G->self, G->self, xDmg);
 	// if(cvar_hget(cvarh_developer))
-	t0 = QI (qbi::cvar_hget (G->cvarh_developer) != 0.0f);
-	if (t0)
+	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
 		// dprint(sprintf("superaxe: %s blow on %s: %.1f (hand %g)\n", second ? "second" : "first", xVictim.classname, xDmg, xHand));
-		if (second != 0.0f)
-		{
-			ternary = qstr::second.id ();
-		}
-		else
-		{
-			ternary = qstr::first.id ();
-		}
-		bi::dprint (bi::sprintf (qstr::superaxe_s_blow_on_s_1f, ternary, E (xVictim)->classname.bits (), xDmg, xHand));
+		bi::dprint (bi::sprintf (qstr::superaxe_s_blow_on_s_1f,
+		                         second != 0.0f ? qstr::second.id () : qstr::first.id (),
+		                         E (xVictim)->classname.bits (),
+		                         xDmg,
+		                         xHand));
 	}
 	// return FALSE;
 	return 0.0f;
@@ -307,14 +270,14 @@ void W_SuperAxeMelee (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::W_SuperAxeMelee);
-	float xdmg, t0, t7;
+	int t90;
+	float xdmg, t7;
 	int victim;
 	glm::vec3 org;
 	// float xdmg = VRMeleeDmg(xHand, cvar_hget(cvarh_vr_dmg_superaxe));
 	xdmg = qc::VRMeleeDmg (game::self (), xHand, qbi::cvar_hget (G->cvarh_vr_dmg_superaxe));
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 22, 12))
-	t0 = qc::VRDoMeleeAttackTracelineFor (game::self (), xHand, 22.0f, 12.0f);
-	if (!QI (t0))
+	if (!QI (qc::VRDoMeleeAttackTracelineFor (game::self (), xHand, 22.0f, 12.0f)))
 	{
 		// return;
 		return;
@@ -336,8 +299,8 @@ void W_SuperAxeMelee (float xHand)
 		{
 			// VR_SoundVaried(self, VRGetGunChannel(xHand), VR_Melee_HitSoundOn(victim, "hipweap/mjolslap.wav", TRUE), 1, ATTN_NORM);
 			t7 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
-			I (OFS_RETURN) = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), qstr::hipweap_mjolslap_wav, 1.0f).id ();
-			qc::VR_SoundVaried (G->self, t7, game::Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+			t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), qstr::hipweap_mjolslap_wav, 1.0f).id ();
+			qc::VR_SoundVaried (G->self, t7, game::Str (t90), 1.0f, qk::ATTN_NORM);
 			// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 			qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
 		}
@@ -387,13 +350,8 @@ void MG3_SuperAxe_PlayerFrame (Ent p)
 			t2 = E (p)->vr_superaxe_hand;
 			t2 = ((E (p)->weapon * (t2 != 0.0f)) + (E (p)->weapon2 * (t2 == 0.0f))) != 18.0f;
 		}
-		t1 = t1 || t2;
-		if (!QI (t1))
-		{
-			// p.ammo_cells < MG3_SUPERAXE_BURST_CELLS))
-			t2 = E (p)->ammo_cells < qk::MG3_SUPERAXE_BURST_CELLS;
-		}
-		t1 = t1 || t2;
+		// p.ammo_cells < MG3_SUPERAXE_BURST_CELLS))
+		t1 = t1 || t2 || (E (p)->ammo_cells < qk::MG3_SUPERAXE_BURST_CELLS);
 	}
 	if (t0 && t1)
 	{
@@ -417,8 +375,7 @@ void MG3_SuperAxe_PlayerFrame (Ent p)
 			// if(!VR_Pack_WeaponAvailable(WID_SUPERAXE))
 		}
 	}
-	t0 = qc::VR_Pack_WeaponAvailable (18.0f);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_WeaponAvailable (18.0f)))
 	{
 		// entity oldself = self;
 		oldself = G->self.ofs ();
@@ -455,20 +412,14 @@ void MG3_SuperAxe_Touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_SuperAxe_Touch);
-	int t3 = I (83248); // (read before written on a path: the VM's slot)
-	int taker, t2;
+	int taker;
 	glm::vec3 from, org;
 	// entity taker = other;
 	taker = G->other.ofs ();
 	// weapon_touch();
 	qc::weapon_touch ();
 	// if(self.model != string_null || taker.classname != "player")
-	t2 = QI (QCPP_SNE (E (G->self)->model, G->string_null));
-	if (!t2)
-	{
-		t3 = QI (QCPP_SNE (E (taker)->classname, qstr::player));
-	}
-	if (QF (t2) || QF (t3))
+	if (QCPP_SNE (E (G->self)->model, G->string_null) || QCPP_SNE (E (taker)->classname, qstr::player))
 	{
 		// return; // not taken
 		return;
@@ -511,18 +462,10 @@ void weapon_superaxe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_superaxe);
-	float t1;
-	int t0;
 	// self.classname = "weapon_superaxe"; // (an MG3 map's weapon_mjolnir too: weapon_touch knows it by its class)
 	self.set (&qfields::classname, qstr::weapon_superaxe);
 	// if(self.spawnflags & 128 && !self.height)
-	t0 = QI ((float)((int)self->spawnflags & (int)128.0f));
-	t1 = QF (t0) != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !self->height;
-	}
-	if (QF (t0) && t1)
+	if ((float)((int)self->spawnflags & (int)128.0f) && !self->height)
 	{
 		// self.height = -2048;
 		self.set (&qfields::height, -2048.0f);
@@ -594,31 +537,25 @@ float VR_IsMeleeBlow (Ent xInflictor, Ent xAttacker, float xIsVRMelee)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_IsMeleeBlow);
-	float t0, t1;
+	float t1;
 	// if(xIsVRMelee || hit_kind == QVR_HITKIND_MELEE || hit_kind == QVR_HITKIND_HEADBUTT ||
-	t0 = (xIsVRMelee || (G->hit_kind == qk::QVR_HITKIND_MELEE)) || (G->hit_kind == qk::QVR_HITKIND_HEADBUTT);
 	// hit_kind == QVR_HITKIND_BASH || hit_kind == QVR_HITKIND_SHOVE)
-	t0 = t0 || (G->hit_kind == qk::QVR_HITKIND_BASH);
-	if (t0 || (G->hit_kind == qk::QVR_HITKIND_SHOVE))
+	if ((xIsVRMelee || (G->hit_kind == qk::QVR_HITKIND_MELEE)) || (G->hit_kind == qk::QVR_HITKIND_HEADBUTT) ||
+	    (G->hit_kind == qk::QVR_HITKIND_BASH) || (G->hit_kind == qk::QVR_HITKIND_SHOVE))
 	{
 		// return TRUE;
 		return 1.0f;
 	}
 	// if(hit_kind == QVR_HITKIND_SHOT || hit_kind == QVR_HITKIND_SPLASH || hit_kind == QVR_HITKIND_BLEED)
-	t0 = (G->hit_kind == qk::QVR_HITKIND_SHOT) || (G->hit_kind == qk::QVR_HITKIND_SPLASH);
-	if (t0 || (G->hit_kind == qk::QVR_HITKIND_BLEED))
+	if ((G->hit_kind == qk::QVR_HITKIND_SHOT) || (G->hit_kind == qk::QVR_HITKIND_SPLASH) ||
+	    (G->hit_kind == qk::QVR_HITKIND_BLEED))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// return xInflictor != xAttacker && xInflictor != world && !xInflictor.vr_grenade && VR_Button_Thrown(xInflictor);
 	t1 = xInflictor != G->world;
-	t0 = ((xInflictor != xAttacker) && t1) && !E (xInflictor)->vr_grenade;
-	if (QI (t0))
-	{
-		F (OFS_RETURN) = qc::VR_Button_Thrown (xInflictor);
-	}
-	return t0 && F (OFS_RETURN);
+	return ((xInflictor != xAttacker) && t1) && !E (xInflictor)->vr_grenade && qc::VR_Button_Thrown (xInflictor);
 }
 
 // vr_mg3_weapons.qc:308
@@ -626,11 +563,8 @@ float MG3_AxeButton_Struck (Ent targ, Ent inflictor, Ent attacker, float isVRMel
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_AxeButton_Struck);
-	float t0;
-	int t1 = I (83248); // (read before written on a path: the VM's slot)
 	// if(VR_IsMeleeBlow(inflictor, attacker, isVRMelee))
-	t0 = qc::VR_IsMeleeBlow (inflictor, attacker, isVRMelee) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_IsMeleeBlow (inflictor, attacker, isVRMelee) != 0.0f)
 	{
 		// vr_button_how = "struck";
 		G->vr_button_how = qstr::struck;
@@ -638,17 +572,8 @@ float MG3_AxeButton_Struck (Ent targ, Ent inflictor, Ent attacker, float isVRMel
 		return 1.0f;
 	}
 	// if(!(targ.spawnflags & 1) && attacker.classname == "player" && time >= targ.vr_axebtn_msg)
-	t0 = !(float)((int)E (targ)->spawnflags & (int)1.0f);
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (E (attacker)->classname, qstr::player));
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (G->time >= E (targ)->vr_axebtn_msg);
-	}
-	if (t0 && QF (t1))
+	if (!(float)((int)E (targ)->spawnflags & (int)1.0f) && QCPP_SEQ (E (attacker)->classname, qstr::player) &&
+	    (G->time >= E (targ)->vr_axebtn_msg))
 	{
 		// targ.vr_axebtn_msg = time + 0.5;
 		targ.set (&qfields::vr_axebtn_msg, G->time + 0.5f);
@@ -703,10 +628,9 @@ float MG3_LaserScale (float xLit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_LaserScale);
-	float ternary, t0;
+	float ternary;
 	// if(!MG3_Campaign())
-	t0 = qc::MG3_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG3_Campaign ()))
 	{
 		// return 1;
 		return 1.0f;
@@ -726,9 +650,10 @@ float MG3_BloodyShotgunRefire (float xNormal)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BloodyShotgunRefire);
+	float t90;
 	// if(MG3_BloodyBits() & MG3_BLOODY_SG)
-	F (OFS_RETURN) = qc::MG3_BloodyBits ();
-	if ((float)((int)F (OFS_RETURN) & (int)qk::MG3_BLOODY_SG) != 0.0f)
+	t90 = qc::MG3_BloodyBits ();
+	if ((float)((int)t90 & (int)qk::MG3_BLOODY_SG) != 0.0f)
 	{
 		// return xNormal * 0.28 / 0.5;
 		return (xNormal * 0.280000001f) / 0.5f;
@@ -742,31 +667,26 @@ void MG3_Bloody_Touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Bloody_Touch);
-	int t1 = I (83248); // (read before written on a path: the VM's slot)
+	float t90, t91;
+	int t1;
 	int taker, oldother, t0;
 	// entity taker = other;
 	taker = G->other.ofs ();
 	// weapon_touch();
 	qc::weapon_touch ();
 	// if(self.model != string_null || taker.classname != "player")
-	t0 = QI (QCPP_SNE (E (G->self)->model, G->string_null));
-	if (!t0)
-	{
-		t1 = QI (QCPP_SNE (E (taker)->classname, qstr::player));
-	}
-	if (QF (t0) || QF (t1))
+	if (QCPP_SNE (E (G->self)->model, G->string_null) || QCPP_SNE (E (taker)->classname, qstr::player))
 	{
 		// return; // not taken
 		return;
 	}
 	// MG3_SetBloodyBits(MG3_BloodyBits() | self.vr_bloody_bit);
-	F (OFS_RETURN) = qc::MG3_BloodyBits ();
-	qc::MG3_SetBloodyBits ((float)((int)F (OFS_RETURN) | (int)E (G->self)->vr_bloody_bit));
+	t90 = qc::MG3_BloodyBits ();
+	qc::MG3_SetBloodyBits ((float)((int)t90 | (int)E (G->self)->vr_bloody_bit));
 	// taker.ammo_shells = taker.ammo_shells + max(0, 30 - WeaponIdToInitialAmmoCount(self.weapon));
 	t0 = QI (E (taker)->ammo_shells);
 	t1 = QI (30.0f - qc::WeaponIdToInitialAmmoCount (E (G->self)->weapon));
-	t0 = QI (QF (t0) + qbi::max_ (0.0f, QF (t1)));
-	Ent (taker).set (&qfields::ammo_shells, QF (t0));
+	Ent (taker).set (&qfields::ammo_shells, QF (t0) + qbi::max_ (0.0f, QF (t1)));
 	// entity oldother = other;
 	oldother = G->other.ofs ();
 	// other = taker;
@@ -780,9 +700,8 @@ void MG3_Bloody_Touch ()
 	// sprint(taker, "\n"); // (the string has none)
 	qc::sprint (Ent (taker), qstr::nl);
 	// dprint(sprintf("bloody: %s taken, bloody bits %g, shells %g\n", self.netname, MG3_BloodyBits(), taker.ammo_shells));
-	F (OFS_RETURN) = qc::MG3_BloodyBits ();
-	bi::dprint (
-	    bi::sprintf (qstr::bloody_s_taken_bloody_bits_g, E (G->self)->netname.bits (), F (OFS_RETURN), E (taker)->ammo_shells));
+	t91 = qc::MG3_BloodyBits ();
+	bi::dprint (bi::sprintf (qstr::bloody_s_taken_bloody_bits_g, E (G->self)->netname.bits (), t91, E (taker)->ammo_shells));
 	// };
 }
 
@@ -791,19 +710,12 @@ void MG3_Bloody_Check (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Bloody_Check);
-	float t0;
-	int t1 = I (83248); // (read before written on a path: the VM's slot)
 	int item;
 	// entity item = self.owner;
 	item = self->owner.ofs ();
 	// if(!(serverflags & MG3_SF_BN_NEWGAME) && item.model != string_null && item.vr_bloody_bit)
-	t0 = !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME);
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SNE (E (item)->model, G->string_null));
-	}
-	t0 = t0 && QF (t1);
-	if (t0 && E (item)->vr_bloody_bit)
+	if (!(float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME) && QCPP_SNE (E (item)->model, G->string_null) &&
+	    E (item)->vr_bloody_bit)
 	{
 		// dprint(sprintf("bloody: %s removed (not a Bloody Nightmare new game)\n", item.netname));
 		bi::dprint (bi::sprintf (qstr::bloody_s_removed_not_a_bloody, E (item)->netname.bits ()));
@@ -820,7 +732,6 @@ void MG3_Bloody_Spawn (Ent self, float xWid, float xBit, game::Str xName)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Bloody_Spawn);
-	float t0;
 	int ternary, ternary_77503, check;
 	// self.classname = xWid == WID_SHOTGUN ? "weapon_shotgun" : "weapon_supershotgun"; // (weapon_touch knows it by its class)
 	if (xWid == 4.0f)
@@ -859,8 +770,7 @@ void MG3_Bloody_Spawn (Ent self, float xWid, float xBit, game::Str xName)
 		self.set (&qfields::handtouch, game::Fn (fnum::MG3_Bloody_Touch));
 	}
 	// if(MG3_Campaign() && !vr_spawn_live) // (one the toolgun makes stays: vr_spawn_live, vr_walltorch.qc)
-	t0 = qc::MG3_Campaign ();
-	if (t0 && (!G->vr_spawn_live))
+	if (qc::MG3_Campaign () && (!G->vr_spawn_live))
 	{
 		// entity check = spawn();
 		check = bi::spawn ().ofs ();
@@ -879,10 +789,8 @@ void MG3_Bloody_Prop (Ent self, float xWid, float xBit, game::Str xName)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Bloody_Prop);
-	float t0;
 	// if(!VR_Pack_WeaponAvailable(xWid)) { remove(self); return; }
-	t0 = qc::VR_Pack_WeaponAvailable (xWid);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_WeaponAvailable (xWid)))
 	{
 		bi::remove (self);
 		return;
@@ -929,23 +837,17 @@ void MG3_Bloody_PropTaken (Ent xProp, Ent xTaker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Bloody_PropTaken);
-	float t0;
-	int t1 = I (83248); // (read before written on a path: the VM's slot)
+	float t90, t91;
 	int oldother;
 	// if(!xProp.vr_bloody_bit || xTaker.classname != "player")
-	t0 = !E (xProp)->vr_bloody_bit;
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SNE (E (xTaker)->classname, qstr::player));
-	}
-	if (t0 || QF (t1))
+	if (!E (xProp)->vr_bloody_bit || QCPP_SNE (E (xTaker)->classname, qstr::player))
 	{
 		// return;
 		return;
 	}
 	// MG3_SetBloodyBits(MG3_BloodyBits() | xProp.vr_bloody_bit);
-	F (OFS_RETURN) = qc::MG3_BloodyBits ();
-	qc::MG3_SetBloodyBits ((float)((int)F (OFS_RETURN) | (int)E (xProp)->vr_bloody_bit));
+	t90 = qc::MG3_BloodyBits ();
+	qc::MG3_SetBloodyBits ((float)((int)t90 | (int)E (xProp)->vr_bloody_bit));
 	// xTaker.ammo_shells = xTaker.ammo_shells + 30;
 	xTaker.set (&qfields::ammo_shells, E (xTaker)->ammo_shells + 30.0f);
 	// entity oldother = other;
@@ -961,9 +863,9 @@ void MG3_Bloody_PropTaken (Ent xProp, Ent xTaker)
 	// sprint(xTaker, "\n");
 	qc::sprint (xTaker, qstr::nl);
 	// dprint(sprintf("bloody: %s prop taken, bloody bits %g, shells %g\n", xProp.netname, MG3_BloodyBits(), xTaker.ammo_shells));
-	F (OFS_RETURN) = qc::MG3_BloodyBits ();
+	t91 = qc::MG3_BloodyBits ();
 	bi::dprint (
-	    bi::sprintf (qstr::bloody_s_prop_taken_bloody_bits, E (xProp)->netname.bits (), F (OFS_RETURN), E (xTaker)->ammo_shells));
+	    bi::sprintf (qstr::bloody_s_prop_taken_bloody_bits, E (xProp)->netname.bits (), t91, E (xTaker)->ammo_shells));
 	// xProp.vr_bloody_bit = 0;
 	xProp.set (&qfields::vr_bloody_bit, 0.0f);
 	// };

@@ -13,18 +13,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int vr_agmz_seen = 4268;
 constexpr int wi_clip = 138;
 constexpr int nextthink = 46;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -72,7 +66,6 @@ float VR_AGMZ_Case (float c)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGMZ_Case);
 	float ternary, ternary_77501, ternary_77502;
-	bool t0;
 	// vr_agmz_kind = (c >= 19) ? VR_AM_DKNIGHT : (c >= 17) ? VR_AM_KNIGHT : (c >= 10) ? VR_AM_ENFORCER : 0;
 	if (c >= 19.0f)
 	{
@@ -105,9 +98,7 @@ float VR_AGMZ_Case (float c)
 	// vr_agmz_native = ((c == 9) || (c == 10));
 	G->vr_agmz_native = (c == 9.0f) || (c == 10.0f);
 	// if(c == 0 || c == 11 || c == 18 || c == 20) { return WID_SHOTGUN; }
-	t0 = (c == 0.0f) || (c == 11.0f);
-	t0 = t0 || (c == 18.0f);
-	if (t0 || (c == 20.0f))
+	if ((c == 0.0f) || (c == 11.0f) || (c == 18.0f) || (c == 20.0f))
 	{
 		return 4.0f;
 	}
@@ -127,9 +118,7 @@ float VR_AGMZ_Case (float c)
 		return 7.0f;
 	}
 	// if(c == 4 || c == 16 || c == 17 || c == 19) { return WID_NAILPISTOL; }
-	t0 = (c == 4.0f) || (c == 16.0f);
-	t0 = t0 || (c == 17.0f);
-	if (t0 || (c == 19.0f))
+	if ((c == 4.0f) || (c == 16.0f) || (c == 17.0f) || (c == 19.0f))
 	{
 		return 29.0f;
 	}
@@ -168,30 +157,17 @@ glm::vec3 VR_AGMZ_Fire (Ent g_, Ent pr)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGMZ_Fire);
 	float before, t0, t1;
-	int ternary, ternary_77502, e;
+	int e;
 	glm::vec3 none;
 	// if(!pr || !g)
 	t1 = QCPP_ENOT (g_);
 	if (QCPP_ENOT (pr) || t1)
 	{
 		// VR_AGT_Print(sprintf("muzzle: a gun gone (%s %s)", pr ? pr.netname : "none", g ? g.classname : "no shooter"));
-		if (pr)
-		{
-			ternary = E (pr)->netname.id ();
-		}
-		else
-		{
-			ternary = qstr::none.id ();
-		}
-		if (g_)
-		{
-			ternary_77502 = E (g_)->classname.id ();
-		}
-		else
-		{
-			ternary_77502 = qstr::no_shooter.id ();
-		}
-		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::muzzle_a_gun_gone_s_s, ternary, ternary_77502).bits ())));
+		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::muzzle_a_gun_gone_s_s,
+		                                        pr ? E (pr)->netname.id () : qstr::none.id (),
+		                                        g_ ? E (g_)->classname.id () : qstr::no_shooter.id ())
+		                               .bits ())));
 		// return '0 0 -99999';
 		return glm::vec3 (0.0f, 0.0f, -99999.0f);
 	}
@@ -322,10 +298,8 @@ void VR_AGMZ_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGMZ_Frame);
-	float t2 = F (87733); // (read before written on a path: the VM's slot)
 	float c, wid, bR, sR, aR, bL, sL, aL, moved, n, bad, offR, othR, offL, othL, k, dOwn, dOther, t0;
-	int pl, g_, kn, ternary, ternary_77505, ternary_77506, name, ternary_77508, right, ternary_77510, left,
-	    ternary_77512, e, nx, pr, ternary_77533, oth, ternary_77535, t1;
+	int pl, g_, kn, ternary, name, right, left, e, nx, pr, oth, t1;
 	glm::vec3 at, o, dir, mo, mp;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
@@ -344,38 +318,19 @@ void VR_AGMZ_Frame ()
 	}
 	else
 	{
-		if (G->vr_agmz_kind == qk::VR_AM_KNIGHT)
-		{
-			ternary_77505 = qstr::knight.id ();
-			// : vr_agmz_kind == VR_AM_ENFORCER ? "enforcer" : "grunt";
-		}
-		else
-		{
-			if (G->vr_agmz_kind == qk::VR_AM_ENFORCER)
-			{
-				ternary_77506 = qstr::enforcer.id ();
-			}
-			else
-			{
-				ternary_77506 = qstr::grunt.id ();
-			}
-			ternary_77505 = ternary_77506;
-		}
-		ternary = ternary_77505;
+		// : vr_agmz_kind == VR_AM_ENFORCER ? "enforcer" : "grunt";
+		ternary = G->vr_agmz_kind == qk::VR_AM_KNIGHT
+		              ? qstr::knight.id ()
+		              : (G->vr_agmz_kind == qk::VR_AM_ENFORCER ? qstr::enforcer.id () : qstr::grunt.id ());
 	}
 	kn = ternary;
 	// string name = sprintf("%s, two %s%s", kn, VR_AGT_Name(wid), vr_agmz_native ? " (its own)" : "");
 	I (OFS_RETURN) = qc::VR_AGT_Name (wid).id ();
-	t1 = QI (F (OFS_RETURN));
-	if (G->vr_agmz_native != 0.0f)
-	{
-		ternary_77508 = qstr::its_own.id ();
-	}
-	else
-	{
-		ternary_77508 = qstr::empty.id ();
-	}
-	name = bi::sprintf (qstr::s_two_s_s, kn, t1, ternary_77508).id ();
+	name = bi::sprintf (qstr::s_two_s_s,
+	                    kn,
+	                    QI (F (OFS_RETURN)),
+	                    G->vr_agmz_native != 0.0f ? qstr::its_own.id () : qstr::empty.id ())
+	           .id ();
 	// if(c >= VR_AGMZ_N)
 	if (c >= qk::VR_AGMZ_N)
 	{
@@ -384,8 +339,7 @@ void VR_AGMZ_Frame ()
 		// cvar_set("vr_agrunt_test_kind", "0");
 		bi::cvar_set (qstr::vr_agrunt_test_kind, qstr::n0);
 		// pl.flags = pl.flags - (pl.flags & FL_GODMODE);
-		t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_GODMODE);
-		Ent (pl).set (&qfields::flags, t0);
+		Ent (pl).set (&qfields::flags, E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_GODMODE));
 		// cvar_set("vr_agrunt_shotdisarm", ftos(vr_agmz_keep_sd));
 		bi::cvar_set (qstr::vr_agrunt_shotdisarm, Str (QI (bi::ftos (G->vr_agmz_keep_sd).bits ())));
 		// localcmd("vr_agrunt_grip_fit\n"); // (every kind's hands drawn: the knights' grip fits, vr_aggrip.cpp gripFits)
@@ -415,12 +369,7 @@ void VR_AGMZ_Frame ()
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// if(!g.vr_ag_prop || !g.vr_ag_prop2)
-		t0 = QCPP_ENOT (E (g_)->vr_ag_prop);
-		if (!QI (t0))
-		{
-			t1 = QI (QCPP_ENOT (E (g_)->vr_ag_prop2));
-		}
-		if (t0 || QF (t1))
+		if (QCPP_ENOT (E (g_)->vr_ag_prop) || QCPP_ENOT (E (g_)->vr_ag_prop2))
 		{
 			// VR_AGT_Print(sprintf("muzzle %s: SKIP (not held in both hands)", name));
 			qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::muzzle_s_skip_not_held_in, name).bits ())));
@@ -452,25 +401,9 @@ void VR_AGMZ_Frame ()
 		return;
 	}
 	// entity right = g.vr_ag_prop.vr_ag_left ? g.vr_ag_prop2 : g.vr_ag_prop;
-	if (E (E (g_)->vr_ag_prop)->vr_ag_left != 0.0f)
-	{
-		ternary_77510 = E (g_)->vr_ag_prop2.ofs ();
-	}
-	else
-	{
-		ternary_77510 = E (g_)->vr_ag_prop.ofs ();
-	}
-	right = ternary_77510;
+	right = E (E (g_)->vr_ag_prop)->vr_ag_left != 0.0f ? E (g_)->vr_ag_prop2.ofs () : E (g_)->vr_ag_prop.ofs ();
 	// entity left = g.vr_ag_prop.vr_ag_left ? g.vr_ag_prop : g.vr_ag_prop2;
-	if (E (E (g_)->vr_ag_prop)->vr_ag_left != 0.0f)
-	{
-		ternary_77512 = E (g_)->vr_ag_prop.ofs ();
-	}
-	else
-	{
-		ternary_77512 = E (g_)->vr_ag_prop2.ofs ();
-	}
-	left = ternary_77512;
+	left = E (E (g_)->vr_ag_prop)->vr_ag_left != 0.0f ? E (g_)->vr_ag_prop.ofs () : E (g_)->vr_ag_prop2.ofs ();
 	// vector at = VR_AI_Origin(pl);
 	at = qc::VR_AI_Origin (game::self (), Ent (pl));
 	// if(vr_agt_step == 2)
@@ -489,24 +422,14 @@ void VR_AGMZ_Frame ()
 		// float aL = vr_agmz_turn;
 		aL = G->vr_agmz_turn;
 		// float moved = max(fabs(aR - vr_agmz_lastR), fabs(aL - vr_agmz_lastL));
-		t0 = qbi::fabs (aR - G->vr_agmz_lastR);
-		moved = qbi::max_ (t0, qbi::fabs (aL - G->vr_agmz_lastL));
+		moved = qbi::max_ (qbi::fabs (aR - G->vr_agmz_lastR), qbi::fabs (aL - G->vr_agmz_lastL));
 		// vr_agmz_lastR = aR;
 		G->vr_agmz_lastR = aR;
 		// vr_agmz_lastL = aL;
 		G->vr_agmz_lastL = aL;
 		// if(vr_agmz_frames < vr_agmz_shot + 3 || (moved > 0.05 && vr_agmz_frames < vr_agmz_shot + 144))
-		t0 = G->vr_agmz_frames < (G->vr_agmz_shot + 3.0f);
-		if (!QI (t0))
-		{
-			t1 = QI (moved > 0.0500000007f);
-			if (t1)
-			{
-				t2 = G->vr_agmz_frames < (G->vr_agmz_shot + 144.0f);
-			}
-			t1 = QI (QF (t1) && t2);
-		}
-		if (t0 || QF (t1))
+		if ((G->vr_agmz_frames < (G->vr_agmz_shot + 3.0f)) ||
+		    ((moved > 0.0500000007f) && (G->vr_agmz_frames < (G->vr_agmz_shot + 144.0f))))
 		{
 			// return;
 			return;
@@ -518,12 +441,8 @@ void VR_AGMZ_Frame ()
 		bi::sprintf (qstr::barrel_s_drawn_off_its_pose, name, G->vr_agmz_restR, G->vr_agmz_restL, aR, aL);
 		// max(aR, vr_agmz_restR) <= VR_AGMZ_BARREL && max(aL, vr_agmz_restL) <= VR_AGMZ_BARREL);
 		t0 = F (OFS_RETURN);
-		t1 = QI (qbi::max_ (aR, G->vr_agmz_restR) <= qk::VR_AGMZ_BARREL);
-		if (t1)
-		{
-			t2 = qbi::max_ (aL, G->vr_agmz_restL) <= qk::VR_AGMZ_BARREL;
-		}
-		t1 = QI (QF (t1) && t2);
+		t1 = QI ((qbi::max_ (aR, G->vr_agmz_restR) <= qk::VR_AGMZ_BARREL) &&
+		         (qbi::max_ (aL, G->vr_agmz_restL) <= qk::VR_AGMZ_BARREL));
 		qc::VR_AGT_Check (Str (QI (t0)), QF (t1));
 		// entity e = nextent(world);
 		e = bi::nextent (G->world).ofs ();
@@ -607,25 +526,9 @@ void VR_AGMZ_Frame ()
 		if (!(k < 6.0f))
 			break;
 		// entity pr = (k & 1) ? left : right;
-		if ((float)((int)k & (int)1.0f) != 0.0f)
-		{
-			ternary_77533 = left;
-		}
-		else
-		{
-			ternary_77533 = right;
-		}
-		pr = ternary_77533;
+		pr = (float)((int)k & (int)1.0f) != 0.0f ? left : right;
 		// entity oth = (k & 1) ? right : left;
-		if ((float)((int)k & (int)1.0f) != 0.0f)
-		{
-			ternary_77535 = right;
-		}
-		else
-		{
-			ternary_77535 = left;
-		}
-		oth = ternary_77535;
+		oth = (float)((int)k & (int)1.0f) != 0.0f ? right : left;
 		// vector o = VR_AGMZ_Fire(g, pr);
 		o = qc::VR_AGMZ_Fire (Ent (g_), Ent (pr));
 		// if(o == '0 0 -99999')

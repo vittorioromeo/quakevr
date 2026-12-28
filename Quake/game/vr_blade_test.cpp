@@ -13,15 +13,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -86,8 +77,7 @@ void VR_BladeDump (game::Ent p)
 	// float thing = VR_Melee_Thing(p, cVR_MainHand);
 	thing = qc::VR_Melee_Thing (p, qk::cVR_MainHand);
 	// if(!VR_Melee_Line(p, cVR_MainHand, thing))
-	t0 = qc::VR_Melee_Line (p, qk::cVR_MainHand, thing);
-	if (!QI (t0))
+	if (!QI (qc::VR_Melee_Line (p, qk::cVR_MainHand, thing)))
 	{
 		// bprint(sprintf("bladedump: %s: no line (thing %g)\n", p.weaponmodel, thing));
 		bi::bprint (bi::sprintf (qstr::bladedump_s_no_line_thing_g, E (p)->weaponmodel.bits (), thing));
@@ -110,8 +100,7 @@ void VR_BladeDump (game::Ent p)
 	// bprint(sprintf("bladedump: %s thing %g bend %g len %.4f near %v far %v\n", p.weaponmodel, thing, vr_mline_bend != 0,
 	t0 = G->vr_mline_bend != 0.0f;
 	// vlen(farEnd - vr_mline_grip), VR_BladeDump_Local(p, nearEnd), VR_BladeDump_Local(p, farEnd)));
-	F (OFS_RETURN) = qbi::vlen (farEnd - G->vr_mline_grip);
-	t1 = F (OFS_RETURN);
+	t1 = qbi::vlen (farEnd - G->vr_mline_grip);
 	QSETV (OFS_RETURN, qc::VR_BladeDump_Local (p, nearEnd));
 	v0 = QV (OFS_RETURN);
 	QSETV (OFS_RETURN, qc::VR_BladeDump_Local (p, farEnd));
@@ -136,8 +125,7 @@ void VR_BladeDump (game::Ent p)
 	// entity b = VR_Blow(cVR_MainHand);
 	b = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
 	// float r = VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier));
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier);
-	r = qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, F (OFS_RETURN));
+	r = qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier));
 	// bprint(sprintf("bladedump: %s head %v .. %v radius %.3f\n", p.weaponmodel, b.mh_hd_lo, b.mh_hd_hi, r));
 	bi::bprint (
 	    bi::sprintf (qstr::bladedump_s_head_v_v_radius, E (p)->weaponmodel.bits (), E (b)->mh_hd_lo, E (b)->mh_hd_hi, r));

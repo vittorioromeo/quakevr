@@ -17,15 +17,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -265,7 +256,7 @@ void MG3_OgreFireRocket (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_OgreFireRocket);
-	float offset, t, t1;
+	float offset, t;
 	int missile;
 	glm::vec3 lead, at, v;
 	// makevectors(self.angles);
@@ -273,8 +264,7 @@ void MG3_OgreFireRocket (Ent self)
 	// float offset = self.vr_mg3_volley * 64;
 	offset = self->vr_mg3_volley * 64.0f;
 	// if(random() > 0.5)
-	t1 = qbi::random () > 0.5f;
-	if (QI (t1))
+	if (qbi::random () > 0.5f)
 	{
 		// offset = -offset;
 		offset = 0.0f - offset;
@@ -391,10 +381,8 @@ void monster_ogre_rocket (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_ogre_rocket);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(MG3_RocketOgre_Available(), "Dawn of the Machine"))
-	t0 = qc::VR_Pack_RequireSpawn (self, qc::MG3_RocketOgre_Available (), qstr::dawn_of_the_machine);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_RocketOgre_Available (), qstr::dawn_of_the_machine)))
 	{
 		// return;
 		return;

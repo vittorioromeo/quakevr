@@ -27,9 +27,6 @@ namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -125,8 +122,7 @@ void VR_HotBlade_TestPut (Ent self, glm::vec3 xTo, game::Str xWhat)
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// dprint(sprintf("hotblade: test: blade put in %s at %v (moved %.0f)\n", xWhat, xTo, vlen(d)));
-	F (OFS_RETURN) = qbi::vlen (d);
-	bi::dprint (bi::sprintf (qstr::hotblade_test_blade_put_in_s, xWhat, xTo, F (OFS_RETURN)));
+	bi::dprint (bi::sprintf (qstr::hotblade_test_blade_put_in_s, xWhat, xTo, qbi::vlen (d)));
 	// };
 }
 
@@ -138,7 +134,7 @@ glm::vec3 VR_HotBlade_TestFlame (Ent self)
 	float t1 = F (83977); // (read before written on a path: the VM's slot)
 	float bestD, i, kind, t0;
 	int e;
-	glm::vec3 tip, best, o, ternary;
+	glm::vec3 tip, best, o;
 	// vector tip = VR_HotBlade_TestTip();
 	tip = qc::VR_HotBlade_TestTip (self);
 	// vector best = '0 0 0';
@@ -164,18 +160,9 @@ glm::vec3 VR_HotBlade_TestFlame (Ent self)
 		}
 		else
 		{
-			if (kind == 1.0f)
-			{
-				ternary = glm::vec3 (0.0f, 0.0f, 18.0f);
-			}
-			else
-			{
-				ternary = glm::vec3 (0.0f, 0.0f, 8.0f);
-			}
-			o = o + ternary;
+			o = o + (kind == 1.0f ? glm::vec3 (0.0f, 0.0f, 18.0f) : glm::vec3 (0.0f, 0.0f, 8.0f));
 			// if(vlen(o - tip) < bestD)
-			t0 = qbi::vlen (o - tip) < bestD;
-			if (QI (t0))
+			if (qbi::vlen (o - tip) < bestD)
 			{
 				// bestD = vlen(o - tip);
 				bestD = qbi::vlen (o - tip);

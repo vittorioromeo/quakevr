@@ -61,17 +61,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int health = 48;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -286,19 +280,13 @@ Str VR_PainCrySound (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PainCrySound);
-	float t1 = F (86632); // (read before written on a path: the VM's slot)
 	float t;
-	int ternary, ternary_77502, t0;
+	int ternary, ternary_77502;
 	// if(m.ad_pain_sound != "")
 	if (QI (QCPP_SNE (E (m)->ad_pain_sound, qstr::empty)))
 	{
 		// return (m.ad_pain_sound2 != "" && random() < 0.5) ? m.ad_pain_sound2 : m.ad_pain_sound;
-		t0 = QI (QCPP_SNE (E (m)->ad_pain_sound2, qstr::empty));
-		if (t0)
-		{
-			t1 = qbi::random () < 0.5f;
-		}
-		if (QF (t0) && t1)
+		if (QCPP_SNE (E (m)->ad_pain_sound2, qstr::empty) && (qbi::random () < 0.5f))
 		{
 			ternary = E (m)->ad_pain_sound2.id ();
 			return Str (ternary);
@@ -319,12 +307,7 @@ Str VR_PainCrySound (Ent m)
 		if (QCPP_SEQ (G->vr_dt_class, E (m)->classname))
 		{
 			// return (vr_dt_snd2 != "" && random() < 0.5) ? vr_dt_snd2 : vr_dt_snd1;
-			t0 = QI (QCPP_SNE (G->vr_dt_snd2, qstr::empty));
-			if (t0)
-			{
-				t1 = qbi::random () < 0.5f;
-			}
-			if (QF (t0) && t1)
+			if (QCPP_SNE (G->vr_dt_snd2, qstr::empty) && (qbi::random () < 0.5f))
 			{
 				ternary_77502 = G->vr_dt_snd2.id ();
 				return Str (ternary_77502);
@@ -391,7 +374,6 @@ void VR_AD_ZombiePain (Ent xInflictor, Ent xAttacker, float xTake)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_ZombiePain);
 	const Ent self = game::self ();
-	float t0;
 	int t;
 	// if(self.ad_classtype == ad_CT_MONZOMBIEK)
 	if (self->ad_classtype == qk::ad_CT_MONZOMBIEK)
@@ -414,9 +396,8 @@ void VR_AD_ZombiePain (Ent xInflictor, Ent xAttacker, float xTake)
 	// void() t = self.think;
 	t = self->think.num ();
 	// if(t == ad_zombie_paine2 || t == ad_zombie_painb2 || t == ad_zombiek_paine2 || t == ad_zombiek_paind2)
-	t0 = (t == game::Fn (fnum::ad_zombie_paine2).num ()) || (t == game::Fn (fnum::ad_zombie_painb2).num ());
-	t0 = t0 || (t == game::Fn (fnum::ad_zombiek_paine2).num ());
-	if (t0 || (t == game::Fn (fnum::ad_zombiek_paind2).num ()))
+	if ((t == game::Fn (fnum::ad_zombie_paine2).num ()) || (t == game::Fn (fnum::ad_zombie_painb2).num ()) ||
+	    (t == game::Fn (fnum::ad_zombiek_paine2).num ()) || (t == game::Fn (fnum::ad_zombiek_paind2).num ()))
 	{
 		// VR_Knockdown_ZombieFall(self, xAttacker);
 		qc::VR_Knockdown_ZombieFall (G->self, xAttacker);
@@ -627,7 +608,6 @@ void VR_AD_MonsterSetup ()
 	const FnFrame frame (fnum::VR_AD_MonsterSetup);
 	const Ent self = game::self ();
 	float t;
-	int t0;
 	// float t = self.ad_classtype;
 	t = self->ad_classtype;
 	// VR_AD_DeathPrecache();
@@ -657,9 +637,8 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONARMYROCKET || t == ad_CT_MONARMYGRENADE || t == ad_CT_MONARMYPLASMA || t == ad_CT_MONARMY)
-	t0 = QI ((t == qk::ad_CT_MONARMYROCKET) || (t == qk::ad_CT_MONARMYGRENADE));
-	t0 = QI (QF (t0) || (t == qk::ad_CT_MONARMYPLASMA));
-	if (QF (t0) || (t == qk::ad_CT_MONARMY))
+	if ((t == qk::ad_CT_MONARMYROCKET) || (t == qk::ad_CT_MONARMYGRENADE) || (t == qk::ad_CT_MONARMYPLASMA) ||
+	    (t == qk::ad_CT_MONARMY))
 	{
 		// VR_AD_MonKd(0, 3, 23, 7.2, cvarh_vr_corpse_health_grunt, cvarh_vr_knockdown_chance_army, 17, 8, 28, 18);
 		F (54559) = 28.0f;
@@ -850,8 +829,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONDEFENDER || t == ad_CT_MONELIMATOR || t == ad_CT_MONENFORCER)
-	t0 = QI ((t == qk::ad_CT_MONDEFENDER) || (t == qk::ad_CT_MONELIMATOR));
-	if (QF (t0) || (t == qk::ad_CT_MONENFORCER))
+	if ((t == qk::ad_CT_MONDEFENDER) || (t == qk::ad_CT_MONELIMATOR) || (t == qk::ad_CT_MONENFORCER))
 	{
 		// cvarh_vr_knockdown_chance_enforcer, 54, 41, 65, 55);
 		F (54559) = 65.0f;
@@ -885,8 +863,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONSWAMPLING || t == ad_CT_MONVORELING || t == ad_CT_MINIONVORELING)
-	t0 = QI ((t == qk::ad_CT_MONSWAMPLING) || (t == qk::ad_CT_MONVORELING));
-	if (QF (t0) || (t == qk::ad_CT_MINIONVORELING))
+	if ((t == qk::ad_CT_MONSWAMPLING) || (t == qk::ad_CT_MONVORELING) || (t == qk::ad_CT_MINIONVORELING))
 	{
 		// cvarh_vr_knockdown_chance_dog, 63, 58, 70, 64);
 		F (54559) = 70.0f;
@@ -1074,8 +1051,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONHELLK || t == ad_CT_MONDLORD || t == ad_CT_MONDGUARDQ)
-	t0 = QI ((t == qk::ad_CT_MONHELLK) || (t == qk::ad_CT_MONDLORD));
-	if (QF (t0) || (t == qk::ad_CT_MONDGUARDQ))
+	if ((t == qk::ad_CT_MONHELLK) || (t == qk::ad_CT_MONDLORD) || (t == qk::ad_CT_MONDGUARDQ))
 	{
 		// cvarh_vr_knockdown_chance_hknight, 53, 42, 62, 54);
 		F (54559) = 62.0f;
@@ -1171,8 +1147,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONBOIL || t == ad_CT_MONJIM || t == ad_CT_MONJIMROCKET)
-	t0 = QI ((t == qk::ad_CT_MONBOIL) || (t == qk::ad_CT_MONJIM));
-	if (QF (t0) || (t == qk::ad_CT_MONJIMROCKET))
+	if ((t == qk::ad_CT_MONBOIL) || (t == qk::ad_CT_MONJIM) || (t == qk::ad_CT_MONJIMROCKET))
 	{
 		// VR_AD_Mon(0, 0, 0, 0, 0);
 		qc::VR_AD_Mon (self, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -1180,9 +1155,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONELF || t == ad_CT_MONRAINDEER || t == ad_CT_MONSANTA || t == ad_CT_MONSNOWMAN)
-	t0 = QI ((t == qk::ad_CT_MONELF) || (t == qk::ad_CT_MONRAINDEER));
-	t0 = QI (QF (t0) || (t == qk::ad_CT_MONSANTA));
-	if (QF (t0) || (t == qk::ad_CT_MONSNOWMAN))
+	if ((t == qk::ad_CT_MONELF) || (t == qk::ad_CT_MONRAINDEER) || (t == qk::ad_CT_MONSANTA) || (t == qk::ad_CT_MONSNOWMAN))
 	{
 		// self.vr_ad_parried = TRUE;
 		self.set (&qfields::vr_ad_parried, 1.0f);
@@ -1284,20 +1257,9 @@ Str VR_AD_HeadModel (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_HeadModel);
-	float t0;
-	int t1 = I (86632); // (read before written on a path: the VM's slot)
 	// if(e.vr_ad_headr <= 0 || e.ad_headmdl == "" || (e.vr_ad_mon & VR_ADM_NOHEAD))
-	t0 = E (e)->vr_ad_headr <= 0.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (E (e)->ad_headmdl, qstr::empty));
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI ((float)((int)E (e)->vr_ad_mon & (int)qk::VR_ADM_NOHEAD));
-	}
-	if (t0 || QF (t1))
+	if ((E (e)->vr_ad_headr <= 0.0f) || QCPP_SEQ (E (e)->ad_headmdl, qstr::empty) ||
+	    (float)((int)E (e)->vr_ad_mon & (int)qk::VR_ADM_NOHEAD))
 	{
 		// return "";
 		return qstr::empty;
@@ -1336,15 +1298,8 @@ void VR_AD_Pain (Ent e, Ent attacker, float damage, float xStagger)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Pain);
-	float t1 = F (86632); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(!e.ad_th_pain || e.health <= 0)
-	t0 = QI (!(E (e)->ad_th_pain));
-	if (!t0)
-	{
-		t1 = E (e)->health <= 0.0f;
-	}
-	if (QF (t0) || t1)
+	if (!(E (e)->ad_th_pain) || (E (e)->health <= 0.0f))
 	{
 		// return;
 		return;
@@ -1399,17 +1354,14 @@ float VR_AD_NeckSnapKilled (Ent e, Ent by)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_NeckSnapKilled);
-	float t0;
 	// if(!VR_AD_Code(e))
-	t0 = qc::VR_AD_Code (e);
-	if (!QI (t0))
+	if (!QI (qc::VR_AD_Code (e)))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(VR_Limb_IsZombie(e))
-	t0 = qc::VR_Limb_IsZombie (e) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Limb_IsZombie (e) != 0.0f)
 	{
 		// VR_AD_ZombieKilled(e, by);
 		qc::VR_AD_ZombieKilled (e, by);
@@ -1427,16 +1379,8 @@ float VR_AD_IsRunning (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_IsRunning);
-	float t0, t1;
 	// return VR_AD_Code(e) && e.ad_th_run && e.think == e.ad_th_run;
-	t0 = qc::VR_AD_Code (e);
-	t1 = E (e)->ad_th_run.bits ();
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = E (e)->think == E (e)->ad_th_run;
-	}
-	return t0 && t1;
+	return qc::VR_AD_Code (e) && E (e)->ad_th_run.bits () && (E (e)->think == E (e)->ad_th_run);
 }
 
 // vr_ad_monsters.qc:577
@@ -1480,10 +1424,9 @@ float VR_AD_PainDown (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_PainDown);
-	float t0, t1;
+	float t1;
 	// if(!targ.vr_knockdown || targ != vr_ad_kd_ent)
-	t1 = targ != G->vr_ad_kd_ent;
-	if ((!E (targ)->vr_knockdown) || t1)
+	if ((!E (targ)->vr_knockdown) || (targ != G->vr_ad_kd_ent))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1510,12 +1453,7 @@ float VR_AD_PainDown (Ent targ)
 		QCPP_STOREP (QI (t1), QI (E (targ)->max_health));
 	}
 	// if(targ.ad_pain_sound != "" && targ.ad_pain_finished < time)
-	t0 = QCPP_SNE (E (targ)->ad_pain_sound, qstr::empty);
-	if (QI (t0))
-	{
-		t1 = E (targ)->ad_pain_finished < G->time;
-	}
-	if (t0 && t1)
+	if (QCPP_SNE (E (targ)->ad_pain_sound, qstr::empty) && (E (targ)->ad_pain_finished < G->time))
 	{
 		// sound(targ, CHAN_VOICE, targ.ad_pain_sound, 1, ATTN_NORM);
 		qc::sound (targ, qk::CHAN_VOICE, E (targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
@@ -1637,7 +1575,6 @@ void VR_AD_Died ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Died);
-	float t0;
 	// if(!self.vr_ad_mon)
 	if (!QI (E (G->self)->vr_ad_mon))
 	{
@@ -1645,12 +1582,8 @@ void VR_AD_Died ()
 		return;
 	}
 	// if(vr_ad_kd_down && self.modelindex == vr_ad_kd_model && !self.ad_gibbed)
-	t0 = G->vr_ad_kd_down != 0.0f;
-	if (QI (t0))
-	{
-		t0 = E (G->self)->modelindex == G->vr_ad_kd_model;
-	}
-	if ((G->vr_ad_kd_down && t0) && !E (G->self)->ad_gibbed)
+	if ((G->vr_ad_kd_down && (G->vr_ad_kd_down != 0.0f) && (E (G->self)->modelindex == G->vr_ad_kd_model)) &&
+	    !E (G->self)->ad_gibbed)
 	{
 		// VR_Knockdown_FastForwardDeath(); // (its ragdoll stays as it lies)
 		qc::VR_Knockdown_FastForwardDeath ();
@@ -1684,15 +1617,8 @@ void VR_AD_BodySolid (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_BodySolid);
-	float t0, t1;
 	// if(self.vr_ad_mon && !self.ad_gibbed)
-	t0 = self->vr_ad_mon;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !self->ad_gibbed;
-	}
-	if (t0 && t1)
+	if (self->vr_ad_mon && !self->ad_gibbed)
 	{
 		// self.solid = SOLID_NOT_BUT_TOUCHABLE;
 		self.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
@@ -1711,15 +1637,8 @@ float VR_AD_GibsOurs (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_GibsOurs);
-	float t0;
 	// return ((m.flags & FL_MONSTER) || m.vr_ad_mon) && cvar_hget(cvarh_vr_grab_gibs);
-	t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
-	t0 = t0 || E (m)->vr_ad_mon;
-	if (QI (t0))
-	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_grab_gibs);
-	}
-	return t0 && F (OFS_RETURN);
+	return ((float)((int)E (m)->flags & (int)qk::FL_MONSTER) || E (m)->vr_ad_mon) && qbi::cvar_hget (G->cvarh_vr_grab_gibs);
 }
 
 // vr_ad_monsters.qc:743
@@ -1727,26 +1646,10 @@ float VR_AD_FleshGibs (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_FleshGibs);
-	float t1 = F (86632); // (read before written on a path: the VM's slot)
-	float t0;
 	// return (m.ad_gibtype == ad_GIBTYPE_BLOOD || m.ad_gibtype == ad_GIBTYPE_POISON) && m.ad_classtype != ad_CT_MONFLOYD &&
-	t0 = E (m)->ad_gibtype == qk::ad_GIBTYPE_BLOOD;
-	if (!QI (t0))
-	{
-		t1 = E (m)->ad_gibtype == qk::ad_GIBTYPE_POISON;
-	}
-	t0 = t0 || t1;
-	if (QI (t0))
-	{
-		t1 = E (m)->ad_classtype != qk::ad_CT_MONFLOYD;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		// m.ad_classtype != ad_CT_MONSNOWMAN;
-		t1 = E (m)->ad_classtype != qk::ad_CT_MONSNOWMAN;
-	}
-	return t0 && t1;
+	// m.ad_classtype != ad_CT_MONSNOWMAN;
+	return ((E (m)->ad_gibtype == qk::ad_GIBTYPE_BLOOD) || (E (m)->ad_gibtype == qk::ad_GIBTYPE_POISON)) &&
+	       (E (m)->ad_classtype != qk::ad_CT_MONFLOYD) && (E (m)->ad_classtype != qk::ad_CT_MONSNOWMAN);
 }
 
 // vr_ad_monsters.qc:749
@@ -1778,50 +1681,18 @@ void VR_AD_GibThrown (Ent self, Ent g_, float xNo)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_GibThrown);
-	float t1 = F (86632); // (read before written on a path: the VM's slot)
-	float t2 = F (86633); // (read before written on a path: the VM's slot)
-	float t3 = F (86634); // (read before written on a path: the VM's slot)
-	float head, t0;
-	int t4 = I (86635); // (read before written on a path: the VM's slot)
+	float head;
 	// if(!VR_AD_GibsOurs(self) || g.ad_gib1dmg > 0 || !VR_AD_FleshGibs(self))
-	t0 = !qc::VR_AD_GibsOurs (self);
-	if (!QI (t0))
-	{
-		t1 = E (g_)->ad_gib1dmg > 0.0f;
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = !qc::VR_AD_FleshGibs (self);
-	}
-	if (t0 || t1)
+	if (!qc::VR_AD_GibsOurs (self) || (E (g_)->ad_gib1dmg > 0.0f) || !qc::VR_AD_FleshGibs (self))
 	{
 		// return;
 		return;
 	}
 	// if(xNo >= 11 && (substring(g.mdl, 0, 8) == "progs/w_" || (xNo <= 13 && (g.weapon >= ad_GIB_IMPACT_STONE ||
-	t0 = xNo >= 11.0f;
-	if (QI (t0))
-	{
-		t1 = QCPP_SEQ (bi::substring (E (g_)->mdl, 0.0f, 8.0f).id (), qstr::progs_w);
-		if (!QI (t1))
-		{
-			t2 = xNo <= 13.0f;
-			if (QI (t2))
-			{
-				t3 = E (g_)->weapon >= qk::ad_GIB_IMPACT_STONE;
-				if (!QI (t3))
-				{
-					// g.noise != ""))))
-					t4 = QI (QCPP_SNE (E (g_)->noise, qstr::empty));
-				}
-				t3 = t3 || QF (t4);
-			}
-			t2 = t2 && t3;
-		}
-		t1 = t1 || t2;
-	}
-	if (t0 && t1)
+	// g.noise != ""))))
+	if ((xNo >= 11.0f) &&
+	    (QCPP_SEQ (bi::substring (E (g_)->mdl, 0.0f, 8.0f).id (), qstr::progs_w) ||
+	     ((xNo <= 13.0f) && ((E (g_)->weapon >= qk::ad_GIB_IMPACT_STONE) || QCPP_SNE (E (g_)->noise, qstr::empty)))))
 	{
 		// return; // (a weapon or armour: its own impact sound, AD's)
 		return;
@@ -2344,7 +2215,6 @@ float VR_AD_DispenserSpawn (float choice)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_DispenserSpawn);
-	float t0;
 	bool t1;
 	// if(choice < 200 || choice >= 400)
 	t1 = choice >= 400.0f;
@@ -2354,12 +2224,7 @@ float VR_AD_DispenserSpawn (float choice)
 		return 0.0f;
 	}
 	// if(!cvar_hget(cvarh_vr_ad_mounted) || (!AD_Rules() && !cvar_hget(cvarh_vr_ad_everywhere)))
-	t0 = !qbi::cvar_hget (G->cvarh_vr_ad_mounted);
-	if (!QI (t0))
-	{
-		t1 = !qc::AD_Rules () && !qbi::cvar_hget (G->cvarh_vr_ad_everywhere);
-	}
-	if (t0 || t1)
+	if (!qbi::cvar_hget (G->cvarh_vr_ad_mounted) || (!qc::AD_Rules () && !qbi::cvar_hget (G->cvarh_vr_ad_everywhere)))
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -2367,15 +2232,8 @@ float VR_AD_DispenserSpawn (float choice)
 		return 1.0f;
 	}
 	// if(!AD_Rules() && (choice == 320 || choice == 321 || choice == 322 || choice == 323 || choice == 324)) // (only in an AD map: QVR_AD_SPAWN_MAP)
-	t0 = !qc::AD_Rules ();
-	if (QI (t0))
-	{
-		t1 = (choice == 320.0f) || (choice == 321.0f);
-		t1 = t1 || (choice == 322.0f);
-		t1 = t1 || (choice == 323.0f);
-		t1 = t1 || (choice == 324.0f);
-	}
-	if (t0 && t1)
+	if (!qc::AD_Rules () &&
+	    ((choice == 320.0f) || (choice == 321.0f) || (choice == 322.0f) || (choice == 323.0f) || (choice == 324.0f)))
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -2383,8 +2241,7 @@ float VR_AD_DispenserSpawn (float choice)
 		return 1.0f;
 	}
 	// if(!AD_Rules()) { VR_AD_WorldOnDemand(); }
-	t0 = qc::AD_Rules ();
-	if (!QI (t0))
+	if (!QI (qc::AD_Rules ()))
 	{
 		qc::VR_AD_WorldOnDemand ();
 	}
@@ -3121,10 +2978,8 @@ void VR_AD_DispenserBossPrepare (Ent self, float choice)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_DispenserBossPrepare);
-	float t1;
 	// if((choice == 239 || choice == 242) && self.targetname == "")
-	t1 = choice == 242.0f;
-	if (((choice == 239.0f) || t1) && QCPP_SEQ (self->targetname, qstr::empty))
+	if (((choice == 239.0f) || (choice == 242.0f)) && QCPP_SEQ (self->targetname, qstr::empty))
 	{
 		// self.targetname = "vr_test_boss";
 		self.set (&qfields::targetname, qstr::vr_test_boss);
@@ -3138,15 +2993,9 @@ void VR_AD_DispenserBossWake ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_DispenserBossWake);
 	float t;
-	int t1 = I (86632); // (read before written on a path: the VM's slot)
-	int was, t0;
+	int was;
 	// if(self.targetname != "vr_test_boss" || !self.use)
-	t0 = QI (QCPP_SNE (E (G->self)->targetname, qstr::vr_test_boss));
-	if (!t0)
-	{
-		t1 = QI (!(E (G->self)->use));
-	}
-	if (QF (t0) || QF (t1))
+	if (QCPP_SNE (E (G->self)->targetname, qstr::vr_test_boss) || !(E (G->self)->use))
 	{
 		// return;
 		return;
@@ -3164,12 +3013,7 @@ void VR_AD_DispenserBossWake ()
 	// self.use();
 	QCALLD (E (G->self)->use);
 	// if(t == ad_CT_MONICEGOLEM && self.use == ad_iceg_wake1)
-	t0 = QI (t == qk::ad_CT_MONICEGOLEM);
-	if (t0)
-	{
-		t1 = QI (E (G->self)->use == game::Fn (fnum::ad_iceg_wake1));
-	}
-	if (QF (t0) && QF (t1))
+	if ((t == qk::ad_CT_MONICEGOLEM) && (E (G->self)->use == game::Fn (fnum::ad_iceg_wake1)))
 	{
 		// self.use(); // (its statue set up: now it breaks free)
 		QCALLD (E (G->self)->use);
@@ -3189,15 +3033,10 @@ void VR_AD_LiveBossStart ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_LiveBossStart);
-	int t0, t1;
+	int t1;
 	// if(self.targetname != "" || self.use || self.health <= 0)
 	t1 = E (G->self)->use.num ();
-	t0 = QI (QCPP_SNE (E (G->self)->targetname, qstr::empty) || QF (t1));
-	if (!t0)
-	{
-		t1 = QI (E (G->self)->health <= 0.0f);
-	}
-	if (QF (t0) || QF (t1))
+	if (QCPP_SNE (E (G->self)->targetname, qstr::empty) || QF (t1) || (E (G->self)->health <= 0.0f))
 	{
 		// return;
 		return;

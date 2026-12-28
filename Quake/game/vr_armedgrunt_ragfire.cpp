@@ -19,15 +19,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -258,30 +249,15 @@ void VR_AG_RagFire (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_RagFire);
-	float t12 = F (87330); // (read before written on a path: the VM's slot)
+	float t90;
+	float t12;
 	float reach, aimed, c, ang, blocked, steer, err, before;
-	int t, oldself, ternary_77531, ternary_77548, ternary_77549, t0;
-	glm::vec3 at, fw, m, to, corr, want, barrel, ternary, dir, k, ternary_77540, a, v0, v1;
+	int t, oldself, ternary_77548, t0;
+	glm::vec3 at, fw, m, to, corr, want, barrel, dir, k, a, v0, v1;
 	// if(g.vr_ag_prop != p || g.health <= 0 || !isragdoll(g) || g.vr_kd_rise || g.vr_ag_tug_pl || !VR_AG_RagFireGun(p))
-	t0 = QI (E (g_)->vr_ag_prop != p);
-	if (!t0)
-	{
-		t12 = E (g_)->health <= 0.0f;
-	}
-	t0 = QI (QF (t0) || t12);
-	if (!t0)
-	{
-		t12 = !bi::isragdoll (g_);
-	}
-	t0 = QI (QF (t0) || t12);
-	t0 = QI (QF (t0) || E (g_)->vr_kd_rise);
+	t0 = QI ((E (g_)->vr_ag_prop != p) || (E (g_)->health <= 0.0f) || !bi::isragdoll (g_) || E (g_)->vr_kd_rise);
 	t12 = E (g_)->vr_ag_tug_pl.bits ();
-	t0 = QI (QF (t0) || t12);
-	if (!t0)
-	{
-		t12 = !qc::VR_AG_RagFireGun (p);
-	}
-	if (QF (t0) || t12)
+	if (QF (t0) || t12 || !qc::VR_AG_RagFireGun (p))
 	{
 		// return;
 		return;
@@ -306,13 +282,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	if (!t || E (t)->health <= 0.f || !E (t)->takedamage)
 		return;
 	// if(g.vr_ag_rf_since != g.vr_kd_since || !g.vr_ag_rf_next)
-	t12 = E (g_)->vr_kd_since;
-	t0 = QI (E (g_)->vr_ag_rf_since != t12);
-	if (!t0)
-	{
-		t12 = !E (g_)->vr_ag_rf_next;
-	}
-	if (QF (t0) || t12)
+	if ((E (g_)->vr_ag_rf_since != E (g_)->vr_kd_since) || !E (g_)->vr_ag_rf_next)
 	{
 		// g.vr_ag_rf_since = g.vr_kd_since; // (a new ragdoll: its first shot an interval on)
 		g_.set (&qfields::vr_ag_rf_since, E (g_)->vr_kd_since);
@@ -379,16 +349,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// vector want = normalize(to + corr);
 		want = qbi::normalize (to + corr);
 		// vector barrel = cvar_hget(cvarh_vr_agrunt_ragfire_wrist) ? fw : '0 0 0';
-		t0 = QI (qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_wrist) != 0.0f);
-		if (t0)
-		{
-			ternary = fw;
-		}
-		else
-		{
-			ternary = glm::vec3 (0.0f, 0.0f, 0.0f);
-		}
-		barrel = ternary;
+		barrel = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_wrist) != 0.0f ? fw : glm::vec3 (0.0f, 0.0f, 0.0f);
 		// aimed = ragdollaim(g, m + want * vlen(at - m), VR_AG_RF_AIM_HOLD, p.origin, min(1, reach), barrel, t.origin + t.view_ofs);
 		v0 = want * qbi::vlen (at - m);
 		v0 = m + v0;
@@ -434,20 +395,17 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	if (offCone && !panic)
 	{
 		// if(cvar_hget(cvarh_vr_agrunt_debug) >= 2)
-		t0 = QI (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.0f);
-		if (t0)
+		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.0f)
 		{
 			// p.netname, ang, aimed ? "on" : "not driven", p.origin, m, fw));
-			if (aimed != 0.0f)
-			{
-				ternary_77531 = qstr::on.id ();
-			}
-			else
-			{
-				ternary_77531 = qstr::not_driven.id ();
-			}
 			qc::VR_AG_Log (game::Str (QI (
-			    bi::sprintf (qstr::ragfire_s_pointing_0f_deg_off, E (p)->netname.bits (), ang, ternary_77531, E (p)->origin, m, fw)
+			    bi::sprintf (qstr::ragfire_s_pointing_0f_deg_off,
+			                 E (p)->netname.bits (),
+			                 ang,
+			                 aimed != 0.0f ? qstr::on.id () : qstr::not_driven.id (),
+			                 E (p)->origin,
+			                 m,
+			                 fw)
 			        .bits ())));
 		}
 		ragfireStats ().offCone++;
@@ -476,24 +434,13 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// k_z = fw_x * to_y - fw_y * to_x;
 		k.z = (fw.x * to.y) - (fw.y * to.x);
 		// dir = vlen(k) > 0.001 ? normalize(VR_AG_Rotate(fw, normalize(k), steer)) : fw;
-		t0 = QI (qbi::vlen (k) > 0.00100000005f);
-		if (t0)
-		{
-			v0 = qbi::normalize (qc::VR_AG_Rotate (fw, qbi::normalize (k), steer));
-			ternary_77540 = v0;
-		}
-		else
-		{
-			ternary_77540 = fw;
-		}
-		dir = ternary_77540;
+		dir = qbi::vlen (k) > 0.00100000005f ? qbi::normalize (qc::VR_AG_Rotate (fw, qbi::normalize (k), steer)) : fw;
 	}
 	// if(!blocked)
 	if (!QI (blocked))
 	{
 		// traceline(m, m + dir * vlen(at - m), FALSE, g);
-		v0 = dir * qbi::vlen (at - m);
-		bi::traceline (m, m + v0, 0.0f, g_);
+		bi::traceline (m, m + (dir * qbi::vlen (at - m)), 0.0f, g_);
 		// blocked = (trace_fraction < 1 && trace_ent != t);
 		blocked = (G->trace_fraction < 1.0f) && (G->trace_ent.ofs () != t);
 	}
@@ -505,12 +452,9 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// vector a = VR_AG_Angles(dir);
 		a = qc::VR_AG_Angles (dir);
 		// a_x = -a_x + crandom() * err; // (a view's pitch for makevectors)
-		t0 = QI (0.0f - a.x);
-		t12 = qc::crandom () * err;
-		a.x = QF (t0) + t12;
+		a.x = (0.0f - a.x) + (qc::crandom () * err);
 		// a_y = a_y + crandom() * err;
-		t0 = QI (qc::crandom () * err);
-		a.y = a.y + QF (t0);
+		a.y = a.y + (qc::crandom () * err);
 		// makevectors(a);
 		bi::makevectors (a);
 		// dir = v_forward;
@@ -553,8 +497,8 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	// vr_ag_rf_dir = '0 0 0';
 	G->vr_ag_rf_dir = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// g.vr_ag_rf_next = time + VR_AG_RagFireInterval(p);
-	F (OFS_RETURN) = qc::VR_AG_RagFireInterval (g_.ofs (), p.ofs (), 0.0f);
-	g_.set (&qfields::vr_ag_rf_next, G->time + F (OFS_RETURN));
+	t90 = qc::VR_AG_RagFireInterval (g_.ofs (), p.ofs (), 0.0f);
+	g_.set (&qfields::vr_ag_rf_next, G->time + t90);
 	// (ragfire2 night: emptied, it reloads at once, lying: its next shot the reload time on if that is longer)
 	if (!E (p)->vr_ag_native && E (E (p)->weaponinst)->wi_clip < qc::VR_AG_ShotRounds (p))
 	{
@@ -579,31 +523,16 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		ragfireStats ().shotErr = bi::atan2 (qbi::vlen (dir - to * dc), dc) * 57.2957802f;
 		ragfireStats ().shotGun = ang;
 		// g.vr_kd_stagger ? "staggering" : VR_Knockdown_Held(g) ? "held" : "down", ang, t.classname, min(ang, steer)));
-		if (E (g_)->vr_kd_stagger != 0.0f)
-		{
-			ternary_77548 = qstr::staggering.id ();
-		}
-		else
-		{
-			t0 = QI (qc::VR_Knockdown_Held (g_) != 0.0f);
-			if (t0)
-			{
-				ternary_77549 = qstr::held.id ();
-			}
-			else
-			{
-				ternary_77549 = qstr::down.id ();
-			}
-			ternary_77548 = ternary_77549;
-		}
-		F (OFS_RETURN) = qbi::min_ (ang, steer);
+		ternary_77548 = E (g_)->vr_kd_stagger != 0.0f
+		                    ? qstr::staggering.id ()
+		                    : (qc::VR_Knockdown_Held (g_) != 0.0f ? qstr::held.id () : qstr::down.id ());
 		qc::VR_AG_Log (game::Str (QI (
 		    bi::sprintf (qstr::ragfire_s_fired_as_a_ragdoll,
 		                 E (p)->netname.bits (),
 		                 ternary_77548,
 		                 ang,
 		                 E (t)->classname.bits (),
-		                 F (OFS_RETURN))
+		                 qbi::min_ (ang, steer))
 		        .bits ())));
 	}
 	// };

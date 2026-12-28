@@ -9,16 +9,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_z = 21;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -143,8 +137,7 @@ void placebullethole (Ent self, glm::vec3 pos)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::placebullethole);
-	float t3;
-	int new_, t2;
+	int new_;
 	glm::vec3 norm;
 	// new = spawn();
 	new_ = bi::spawn ().ofs ();
@@ -171,9 +164,7 @@ void placebullethole (Ent self, glm::vec3 pos)
 	// new.angles_z = lastbulletholeroll;
 	QSETF (new_, fld::angles_z, 367176, G->lastbulletholeroll);
 	// lastbulletholeroll = lastbulletholeroll + 35 + 15 * random();
-	t2 = QI (G->lastbulletholeroll + 35.0f);
-	t3 = 15.0f * qbi::random ();
-	G->lastbulletholeroll = QF (t2) + t3;
+	G->lastbulletholeroll = (G->lastbulletholeroll + 35.0f) + (15.0f * qbi::random ());
 	// if(lastbulletholeroll > 360)
 	if (G->lastbulletholeroll > 360.0f)
 	{
@@ -187,10 +178,7 @@ void placebullethole (Ent self, glm::vec3 pos)
 	// new.think = remove_bullethole;
 	Ent (new_).set (&qfields::think, game::Fn (fnum::remove_bullethole));
 	// new.nextthink = time + 250 + (150 * random());
-	t2 = QI (G->time + 250.0f);
-	t3 = 150.0f * qbi::random ();
-	t2 = QI (QF (t2) + t3);
-	Ent (new_).set (&qfields::nextthink, QF (t2));
+	Ent (new_).set (&qfields::nextthink, (G->time + 250.0f) + (150.0f * qbi::random ()));
 	// numbulletholes = numbulletholes + 1;
 	G->numbulletholes = G->numbulletholes + 1.0f;
 	// if(numbulletholes > 64)

@@ -12,15 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -168,8 +159,6 @@ static void ghost_stand5_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ghost_stand5 = [$stand5, ghost_stand1]
-	float t0;
-	glm::vec3 v0;
 	// self.count = self.count - 1;
 	self.set (&qfields::count, self->count - 1.0f);
 	// if(!self.count)
@@ -178,11 +167,9 @@ static void ghost_stand5_act (Ent self)
 		// self.think = ghost_run1;
 		self.set (&qfields::think, game::Fn (fnum::ghost_run1));
 		// makevectors(random() * 360 * '0 1 0');
-		t0 = qbi::random () * 360.0f;
-		bi::makevectors (t0 * glm::vec3 (0.0f, 1.0f, 0.0f));
+		bi::makevectors ((qbi::random () * 360.0f) * glm::vec3 (0.0f, 1.0f, 0.0f));
 		// self.dest2 = self.dest1 + v_forward * self.wait;
-		v0 = self->dest1 + (G->v_forward * self->wait);
-		self.set (&qfields::dest2, v0);
+		self.set (&qfields::dest2, self->dest1 + (G->v_forward * self->wait));
 	}
 	// };
 }
@@ -191,10 +178,7 @@ static void ghost_stand5_act (Ent self)
 static void ghost_run6_act (Ent self)
 {
 	// void() ghost_run6 = [$rockrun6, ghost_stand1] {self.count = floor(random() * 5 + 0.5) + 3;};
-	float t0;
-	t0 = qbi::random () * 5.0f;
-	t0 = qbi::floor (t0 + 0.5f) + 3.0f;
-	self.set (&qfields::count, t0);
+	self.set (&qfields::count, qbi::floor ((qbi::random () * 5.0f) + 0.5f) + 3.0f);
 }
 
 // vr_mg3_ghost.qc:159
@@ -202,15 +186,8 @@ void mg3_ghost_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mg3_ghost_touch);
-	float t1 = F (86367); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(!other || !other.health || self.health <= 0)
-	t0 = QCPP_ENOT (G->other);
-	if (!QI (t0))
-	{
-		t1 = !E (G->other)->health;
-	}
-	if ((t0 || t1) || E (G->self)->health <= 0.0f)
+	if ((QCPP_ENOT (G->other) || !E (G->other)->health) || E (G->self)->health <= 0.0f)
 	{
 		// return; // (dying already: a blow, or a touch before)
 		return;
@@ -246,11 +223,9 @@ void monster_ghost ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_ghost);
-	float r, t0;
-	glm::vec3 v0;
+	float r;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -329,17 +304,13 @@ void monster_ghost ()
 	// self.dest1 = self.origin; // home
 	game::self ().set (&qfields::dest1, E (G->self)->origin);
 	// makevectors(random() * 360 * '0 1 0');
-	t0 = qbi::random () * 360.0f;
-	bi::makevectors (t0 * glm::vec3 (0.0f, 1.0f, 0.0f));
+	bi::makevectors ((qbi::random () * 360.0f) * glm::vec3 (0.0f, 1.0f, 0.0f));
 	// self.dest2 = self.dest1 + v_forward * self.wait;
-	v0 = E (G->self)->dest1 + (G->v_forward * E (G->self)->wait);
-	game::self ().set (&qfields::dest2, v0);
+	game::self ().set (&qfields::dest2, E (G->self)->dest1 + (G->v_forward * E (G->self)->wait));
 	// self.th_stand();
 	QCALLD (E (G->self)->th_stand);
 	// self.count = floor(random() * 5 + 0.5) + 3; // stand loops before the next move
-	t0 = qbi::random () * 5.0f;
-	t0 = qbi::floor (t0 + 0.5f) + 3.0f;
-	game::self ().set (&qfields::count, t0);
+	game::self ().set (&qfields::count, qbi::floor ((qbi::random () * 5.0f) + 0.5f) + 3.0f);
 	// };
 }
 

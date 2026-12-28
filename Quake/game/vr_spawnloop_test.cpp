@@ -14,16 +14,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -118,12 +112,7 @@ void VR_SpawnLoopTest_Frame ()
 		{
 			// if(!vr_slt_bot && vr_slt_n >= 30 && ClientNextAvailable() != -1)
 			t1 = G->vr_slt_n >= 30.0f;
-			t0 = (!G->vr_slt_bot) && t1;
-			if (QI (t0))
-			{
-				t1 = qc::ClientNextAvailable () != -1.0f;
-			}
-			if (t0 && t1)
+			if ((!G->vr_slt_bot) && t1 && (qc::ClientNextAvailable () != -1.0f))
 			{
 				// vr_slt_bot = 1;
 				G->vr_slt_bot = 1.0f;
@@ -160,8 +149,7 @@ void VR_SpawnLoopTest_Frame ()
 			p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 		}
 		// VR_Test_Check(vr_slt_n < VR_SLT_GIVEUP && alive >= 2, sprintf("two players spawned and alive on %s (%g of %g; the bot "
-		t1 = alive >= 2.0f;
-		t0 = (G->vr_slt_n < qk::VR_SLT_GIVEUP) && t1;
+		t0 = (G->vr_slt_n < qk::VR_SLT_GIVEUP) && float (alive >= 2.0f);
 		// "connected by the test %g; timed out if not)", mapname, alive, spawned, vr_slt_bot));
 		bi::sprintf (qstr::two_players_spawned_and_alive_on, G->mapname, alive, spawned, G->vr_slt_bot);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));

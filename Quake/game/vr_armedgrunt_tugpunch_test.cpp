@@ -14,15 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -74,9 +65,10 @@ void VR_AGTP_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTP_Frame);
+	int t90;
 	float t3;
 	int t5 = I (87702); // (read before written on a path: the VM's slot)
-	int p, g_, ternary, ro, ternary_77506, t4;
+	int p, g_, ro, ternary_77506, t4;
 	glm::vec3 ds;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -164,8 +156,8 @@ void VR_AGTP_Frame ()
 		// makevectors('0 1 0' * p.angles_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 		// VR_AGTP_Xyz(vr_agtp_mid - v_right * 28)));
-		I (OFS_RETURN) = qc::VR_AGTP_Xyz (G->vr_agtp_mid - (G->v_right * 28.0f)).id ();
-		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_0_nl, F (OFS_RETURN)));
+		t90 = qc::VR_AGTP_Xyz (G->vr_agtp_mid - (G->v_right * 28.0f)).id ();
+		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_0_nl, QF (t90)));
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// vr_agt_until = time + 0.3;
@@ -177,17 +169,11 @@ void VR_AGTP_Frame ()
 	if (G->vr_agt_step == 4.0f)
 	{
 		// VR_AGT_Check(sprintf("tugpunch: held 0.3 s, the fist beside it: tug %g, second hand %g, it holds %s", g.vr_ag_tug_pl == p,
-		t3 = E (g_)->vr_ag_tug_pl.ofs () == p;
 		// g.vr_ag_tug_two, g.vr_ag_prop ? g.vr_ag_prop.netname : "nothing"), g.vr_ag_tug_pl == p && g.vr_ag_prop != world &&
-		if (E (g_)->vr_ag_prop)
-		{
-			ternary = E (E (g_)->vr_ag_prop)->netname.id ();
-		}
-		else
-		{
-			ternary = qstr::nothing.id ();
-		}
-		bi::sprintf (qstr::tugpunch_held_0_3_s_the, t3, E (g_)->vr_ag_tug_two, ternary);
+		bi::sprintf (qstr::tugpunch_held_0_3_s_the,
+		             float (E (g_)->vr_ag_tug_pl.ofs () == p),
+		             E (g_)->vr_ag_tug_two,
+		             E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : qstr::nothing.id ());
 		t3 = E (g_)->vr_ag_tug_pl.ofs () == p;
 		t4 = QI (F (OFS_RETURN));
 		if (QI (t3))
@@ -209,8 +195,8 @@ void VR_AGTP_Frame ()
 		// "the held point %.2f units from your hand (%.2f without)", g.vr_agk_tugw, vr_agk_tugs, ds_x, ds_y, ds_z),
 		bi::sprintf (qstr::tugpunch_the_tug_s_arm_stretch, E (g_)->vr_agk_tugw, G->vr_agk_tugs, ds.x, ds.y, ds.z);
 		// g.vr_agk_tugw > 0.99 && ds_x > 1 && ds_y < ds_z);
-		t3 = (E (g_)->vr_agk_tugw > 0.99000001f) && (ds.x > 1.0f);
-		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (t3 && (ds.y < ds.z)));
+		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))),
+		                  float ((E (g_)->vr_agk_tugw > 0.99000001f) && (ds.x > 1.0f) && (ds.y < ds.z)));
 		// string ro = VR_AG_TugReadout(g);
 		ro = qc::VR_AG_TugReadout (Ent (g_)).id ();
 		// VR_AGT_Print(sprintf("tugpunch: the tug readout: %s", ro));
@@ -245,15 +231,8 @@ void VR_AGTP_Frame ()
 			return;
 		}
 		// "hand %g (%s; strike: %s)", vr_agtp_frames, g.vr_ag_prop ? g.vr_ag_prop.netname : "nothing",
-		if (E (g_)->vr_ag_prop)
-		{
-			ternary_77506 = E (E (g_)->vr_ag_prop)->netname.id ();
-		}
-		else
-		{
-			ternary_77506 = qstr::nothing.id ();
-			// VR_AGT_Name(p.weapon), g.vr_ag_tug_two, vr_ag_tug_why, vr_ag_strike_why), !g.vr_ag_prop && p.weapon == WID_SHOTGUN);
-		}
+		// VR_AGT_Name(p.weapon), g.vr_ag_tug_two, vr_ag_tug_why, vr_ag_strike_why), !g.vr_ag_prop && p.weapon == WID_SHOTGUN);
+		ternary_77506 = E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : qstr::nothing.id ();
 		I (OFS_RETURN) = qc::VR_AGT_Name (E (p)->weapon).id ();
 		bi::sprintf (qstr::tugpunch_the_other_fist_s_punch,
 		             G->vr_agtp_frames,
@@ -280,8 +259,7 @@ void VR_AGTP_Frame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// p.flags = p.flags - (p.flags & (FL_GODMODE | FL_NOTARGET));
-		t3 = E (p)->flags - (float)((int)E (p)->flags & (int)192.0f);
-		Ent (p).set (&qfields::flags, t3);
+		Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)192.0f));
 		// vr_agt_step = 0;
 		G->vr_agt_step = 0.0f;
 		// cvar_set("vr_agrunt_test", "0");

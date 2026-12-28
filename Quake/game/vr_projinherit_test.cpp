@@ -16,16 +16,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -127,15 +121,13 @@ void VR_PIT_Arm (Ent self, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PIT_Arm);
-	int t0;
 	// p.ammo_shells = p.ammo_nails = p.ammo_rockets = p.ammo_cells = 100;
 	p.set (&qfields::ammo_cells, 100.0f);
 	p.set (&qfields::ammo_rockets, 100.0f);
 	p.set (&qfields::ammo_nails, 100.0f);
 	p.set (&qfields::ammo_shells, 100.0f);
 	// if(VRGetWeapon(cVR_MainHand) != WID_NAILGUN)
-	t0 = QI (self->weapon);
-	if ((QF (t0) + (self->weapon2 * 0.0f)) != 6.0f)
+	if ((self->weapon + (self->weapon2 * 0.0f)) != 6.0f)
 	{
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_NAILGUN, 0, 0);
 		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 6.0f, 0.0f, 0.0f);
@@ -218,36 +210,26 @@ glm::vec3 VR_PIT_LobbedWant (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PIT_LobbedWant);
 	float t3;
-	glm::vec3 hv, ternary, aim, va, v3, v4;
+	glm::vec3 hv, aim, va, v3;
 	// if(!VRHandsTracked(self)) { return VEC_ORIGIN; }
 	if (!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED))
 	{
 		return qk::VEC_ORIGIN;
 	}
 	// vector hv = VR_HandMotionTracked(self, cVR_MainHand) ? VRGetHandVel(cVR_MainHand) : VEC_ORIGIN;
-	t3 = qc::VR_HandMotionTracked (self, qk::cVR_MainHand) != 0.0f;
-	if (QI (t3))
-	{
-		ternary = (self->handvel * 1.0f) + (self->offhandvel * 0.0f);
-	}
-	else
-	{
-		ternary = qk::VEC_ORIGIN;
-	}
-	hv = ternary;
+	hv = qc::VR_HandMotionTracked (self, qk::cVR_MainHand) != 0.0f
+	         ? (self->handvel * 1.0f) + (self->offhandvel * 0.0f)
+	         : qk::VEC_ORIGIN;
 	// vector aim = VRGetWeaponFireRotFwd(cVR_MainHand);
 	aim = qc::VRGetWeaponFireRotFwd (self, qk::cVR_MainHand);
 	// vector va = aim * (self.velocity * aim);
 	va = aim * qdot (self->velocity, aim);
 	// return va * cvar_hget(cvarh_vr_proj_inherit_lobbed_along) + (self.velocity - va) * cvar_hget(cvarh_vr_proj_inherit_lobbed_across) +
 	v3 = va * qbi::cvar_hget (G->cvarh_vr_proj_inherit_lobbed_along);
-	v4 = self->velocity - va;
-	v4 = v4 * qbi::cvar_hget (G->cvarh_vr_proj_inherit_lobbed_across);
-	v3 = v3 + v4;
+	v3 = v3 + ((self->velocity - va) * qbi::cvar_hget (G->cvarh_vr_proj_inherit_lobbed_across));
 	// hv * (VRMetersToUnits() * cvar_hget(cvarh_vr_proj_inherit_lobbed_hand));
 	t3 = qc::VRMetersToUnits ();
-	t3 = t3 * qbi::cvar_hget (G->cvarh_vr_proj_inherit_lobbed_hand);
-	return v3 + (hv * t3);
+	return v3 + (hv * (t3 * qbi::cvar_hget (G->cvarh_vr_proj_inherit_lobbed_hand)));
 }
 
 // vr_projinherit_test.qc:97
@@ -365,7 +347,7 @@ void VR_PIT_Forward (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PIT_Forward);
-	float base, ternary, gn, wn, dn, gr, wr, dr;
+	float base, gn, wn, dn, gr, wr, dr;
 	int n0, n, r, t0;
 	glm::vec3 fwd, vel0;
 	// VR_PIT_Arm(p);
@@ -379,16 +361,7 @@ void VR_PIT_Forward (Ent p)
 	// entity n0 = VR_PIT_Nail(); // (its own speed: the launch is not exactly VR_PIT_NAILSPEED)
 	n0 = qc::VR_PIT_Nail ().ofs ();
 	// float base = n0 != world ? vlen(n0.velocity) : VR_PIT_NAILSPEED;
-	if (n0 != G->world.ofs ())
-	{
-		t0 = QI (qbi::vlen (E (n0)->velocity));
-		ternary = QF (t0);
-	}
-	else
-	{
-		ternary = qk::VR_PIT_NAILSPEED;
-	}
-	base = ternary;
+	base = n0 != G->world.ofs () ? qbi::vlen (E (n0)->velocity) : qk::VR_PIT_NAILSPEED;
 	// if(n0 != world) { remove(n0); }
 	if (n0 != G->world.ofs ())
 	{
@@ -414,8 +387,7 @@ void VR_PIT_Forward (Ent p)
 		// float dn = VR_DegreesBetween(n.velocity, fwd);
 		dn = qc::VR_DegreesBetween (E (n)->velocity, fwd);
 		// VR_Test_Check(fabs(gn - wn) <= 1 && dn <= 0.2,
-		t0 = QI (qbi::fabs (gn - wn) <= 1.0f);
-		t0 = QI (QF (t0) && (dn <= 0.200000003f));
+		t0 = QI ((qbi::fabs (gn - wn) <= 1.0f) && (dn <= 0.200000003f));
 		// sprintf("forward: nail gains %.1f u/s (want %.1f), %.2f deg off the aim", gn, wn, dn));
 		bi::sprintf (qstr::forward_nail_gains_1f_u_s, gn, wn, dn);
 		qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
@@ -431,8 +403,7 @@ void VR_PIT_Forward (Ent p)
 	// float dr = VR_DegreesBetween(r.velocity, fwd);
 	dr = qc::VR_DegreesBetween (E (r)->velocity, fwd);
 	// VR_Test_Check(fabs(gr - wr) <= 1 && dr <= 0.2,
-	t0 = QI (qbi::fabs (gr - wr) <= 1.0f);
-	t0 = QI (QF (t0) && (dr <= 0.200000003f));
+	t0 = QI ((qbi::fabs (gr - wr) <= 1.0f) && (dr <= 0.200000003f));
 	// sprintf("forward: rocket gains %.1f u/s (want %.1f), %.2f deg off the aim", gr, wr, dr));
 	bi::sprintf (qstr::forward_rocket_gains_1f_u_s, gr, wr, dr);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
@@ -448,6 +419,7 @@ void VR_PIT_Flick (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PIT_Flick);
+	float t90;
 	const Ent self = game::self ();
 	float dr, t1, t2, t3;
 	int g_, r, t0;
@@ -470,20 +442,14 @@ void VR_PIT_Flick (Ent p)
 	want = qc::VR_PIT_LobbedWant (self);
 	// VR_Test_Check(VR_HandMotionTracked(p, cVR_MainHand) && vlen(kept - want) <= VR_PIT_SPREAD &&
 	t0 = QI (qc::VR_HandMotionTracked (p, qk::cVR_MainHand));
-	t1 = QF (t0) != 0.0f;
-	if (QI (t1))
-	{
-		t1 = qbi::vlen (kept - want) <= qk::VR_PIT_SPREAD;
-	}
+	t1 = (QF (t0) != 0.0f) && (qbi::vlen (kept - want) <= qk::VR_PIT_SPREAD);
 	t0 = QI (QF (t0) && t1);
 	if (t0)
 	{
 		// vlen(want) >= VR_PIT_SWING * VRMetersToUnits() * cvar_hget(cvarh_vr_proj_inherit_lobbed_hand) * 0.9,
 		t1 = qbi::vlen (want);
-		F (OFS_RETURN) = qc::VRMetersToUnits ();
-		t2 = qk::VR_PIT_SWING * F (OFS_RETURN);
-		t2 = t2 * qbi::cvar_hget (G->cvarh_vr_proj_inherit_lobbed_hand);
-		t1 = t1 >= (t2 * 0.899999976f);
+		t90 = qc::VRMetersToUnits ();
+		t1 = t1 >= (((qk::VR_PIT_SWING * t90) * qbi::cvar_hget (G->cvarh_vr_proj_inherit_lobbed_hand)) * 0.899999976f);
 	}
 	t0 = QI (QF (t0) && t1);
 	// sprintf("flick: hand %.2f m/s, grenade kept %.0f u/s (want %.0f; off by %.1f)", vlen(hv), vlen(kept), vlen(want),
@@ -551,14 +517,14 @@ void VR_PIT_Flat (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PIT_Flat);
+	float t90;
 	const Ent self = game::self ();
-	float t1 = F (77516); // (read before written on a path: the VM's slot)
-	float swing, ternary, t0, t5;
+	float t1;
+	float swing, t0, t5;
 	int g_;
-	glm::vec3 rel, vel0, hv, kept, v4;
+	glm::vec3 rel, vel0, hv, kept;
 	// vector rel = VRGetHandPos(cVR_MainHand) - p.origin;
-	v4 = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
-	rel = v4 - E (p)->origin;
+	rel = ((self->handpos * 1.0f) + (self->offhandpos * 0.0f)) - E (p)->origin;
 	// float swing = vlen(rel - vr_pit_rel) / max(0.001, time - vr_pit_relt) / VRMetersToUnits(); // m/s, from its places
 	F (OFS_RETURN) = qbi::vlen (rel - G->vr_pit_rel);
 	F (OFS_PARM0) = 0.00100000005f;
@@ -575,15 +541,7 @@ void VR_PIT_Flat (Ent p)
 	if (G->vr_pit_s <= 1.0f)
 	{
 		// vr_pit_n = swing >= VR_PIT_SWING ? vr_pit_n + 1 : 0;
-		if (swing >= qk::VR_PIT_SWING)
-		{
-			ternary = G->vr_pit_n + 1.0f;
-		}
-		else
-		{
-			ternary = 0.0f;
-		}
-		G->vr_pit_n = ternary;
+		G->vr_pit_n = swing >= qk::VR_PIT_SWING ? G->vr_pit_n + 1.0f : 0.0f;
 		// if(vr_pit_n < 3)
 		if (G->vr_pit_n < 3.0f)
 		{
@@ -634,9 +592,8 @@ void VR_PIT_Flat (Ent p)
 	{
 		// "motion tracked %g\n", swing, vlen(VRGetHandVel(cVR_MainHand)), VR_HandMotionTracked(p, cVR_MainHand)));
 		t0 = qbi::vlen ((self->handvel * 1.0f) + (self->offhandvel * 0.0f));
-		F (OFS_RETURN) = qc::VR_HandMotionTracked (p, qk::cVR_MainHand);
-		qc::VR_Test_Print (
-		    Str (QI (bi::sprintf (qstr::projinherit_flat_turn_vr_handsource_gate, swing, t0, F (OFS_RETURN)).bits ())));
+		t90 = qc::VR_HandMotionTracked (p, qk::cVR_MainHand);
+		qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::projinherit_flat_turn_vr_handsource_gate, swing, t0, t90).bits ())));
 		// VR_PIT_End();
 		qc::VR_PIT_End ();
 	}

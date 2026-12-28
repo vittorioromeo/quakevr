@@ -15,17 +15,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int frame = 30;
 constexpr int think = 44;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -221,8 +215,7 @@ void ad_fish_melee ()
 	// ad_ldmg = (random() + random() + random()) * 2;
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = QF (t0) * 2.0f;
+	ad_ldmg = (QF (t0) + qbi::random ()) * 2.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -247,7 +240,6 @@ void ad_f_attack2 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_attack2);
-	float t0;
 	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
@@ -278,17 +270,7 @@ void ad_f_attack2 ()
 		QCPP_STOREP (t1, E (G->self)->ad_th_run);
 	}
 	// if (self.ad_walkframe == 2 || self.ad_walkframe == 8 || self.ad_walkframe == 14)
-	t0 = E (G->self)->ad_walkframe == 2.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe == 8.0f);
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe == 14.0f);
-	}
-	if (t0 || QF (t1))
+	if ((E (G->self)->ad_walkframe == 2.0f) || (E (G->self)->ad_walkframe == 8.0f) || (E (G->self)->ad_walkframe == 14.0f))
 	{
 		// ad_fish_melee();
 		qc::ad_fish_melee ();
@@ -468,14 +450,12 @@ void ad_monster_fish ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_fish);
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}

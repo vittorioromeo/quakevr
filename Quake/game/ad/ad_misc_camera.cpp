@@ -13,9 +13,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int ad_attack_finished = 3034;
@@ -28,9 +25,6 @@ constexpr int lip = 528;
 constexpr int angles_z = 21;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -129,10 +123,8 @@ void ad_camera_controller_cshift (Ent ad_targ, glm::vec3 ad_cs_col, float ad_cs_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_camera_controller_cshift);
-	bool t0;
 	// if (VR_AD_Tint(ad_targ, ad_cs_col, ad_cs_den, 1)) return;
-	t0 = qc::VR_AD_Tint (ad_targ, ad_cs_col, ad_cs_den, 1.0f) != 0.0f;
-	if (t0)
+	if (qc::VR_AD_Tint (ad_targ, ad_cs_col, ad_cs_den, 1.0f) != 0.0f)
 	{
 		return;
 	}
@@ -185,14 +177,11 @@ float ad_camera_check_buttons (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_camera_check_buttons);
-	float t0;
 	// if (ad_targ.flags & ad_FL_CLIENT) {
 	if ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// if (ad_targ.button0 || ad_targ.button1 || ad_targ.button2) return ad_TRUE;
-		t0 = E (ad_targ)->button0;
-		t0 = t0 || E (ad_targ)->button1;
-		if (t0 || E (ad_targ)->button2)
+		if (E (ad_targ)->button0 || E (ad_targ)->button1 || E (ad_targ)->button2)
 		{
 			return 1.0f;
 		}
@@ -206,13 +195,11 @@ void ad_camera_check_skip (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_camera_check_skip);
-	bool t0;
 	// if (ad_cam_exit == ad_CINECAM_SKIP_ACTIVE) {
 	if (G->ad_cam_exit == qk::ad_CINECAM_SKIP_ACTIVE)
 	{
 		// if (ad_camera_check_buttons(ad_targ)) {
-		t0 = qc::ad_camera_check_buttons (ad_targ) != 0.0f;
-		if (t0)
+		if (qc::ad_camera_check_buttons (ad_targ) != 0.0f)
 		{
 			// ad_camera_reset_buttons(ad_targ);
 			qc::ad_camera_reset_buttons (ad_targ);
@@ -341,7 +328,7 @@ void ad_camera_controller_think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_camera_controller_think);
 	const Ent self = game::self ();
-	int t0, t1;
+	int t1;
 	glm::vec3 v0;
 	// self.think = ad_camera_controller_think;
 	self.set (&qfields::think, game::Fn (fnum::ad_camera_controller_think));
@@ -400,12 +387,7 @@ void ad_camera_controller_think ()
 				if (self->ad_attachment)
 				{
 					// if (ad_developer > 0 && !self.ad_nodebuginfo)
-					t0 = QI (G->ad_developer > 0.0f);
-					if (t0)
-					{
-						t1 = QI (!self->ad_nodebuginfo);
-					}
-					if (QF (t0) && QF (t1))
+					if ((G->ad_developer > 0.0f) && !self->ad_nodebuginfo)
 					{
 						// ad_spawn_marker(self.ad_attachment.origin, ad_SPNMARK_RED);
 						qc::ad_spawn_marker (E (self->ad_attachment)->origin, qk::ad_SPNMARK_RED);
@@ -414,8 +396,8 @@ void ad_camera_controller_think ()
 					if (E (self->ad_attachment)->ad_classtype == qk::ad_CT_MISCTELEPORT)
 					{
 						// self.ad_attachment.origin = self.ad_attachment.origin - '0 0 27';
-						v0 = E (self->ad_attachment)->origin - glm::vec3 (0.0f, 0.0f, 27.0f);
-						self->ad_attachment.set (&qfields::origin, v0);
+						self->ad_attachment.set (&qfields::origin,
+						                         E (self->ad_attachment)->origin - glm::vec3 (0.0f, 0.0f, 27.0f));
 						// self.ad_attachment.angles = self.ad_attachment.mangle;
 						v0 = E (self->ad_attachment)->mangle;
 						t1 = QCPP_ADDRESS (self->ad_attachment, fld::angles, 531192);
@@ -433,12 +415,7 @@ void ad_camera_controller_think ()
 			if (self->ad_attachment2)
 			{
 				// if (ad_developer > 0 && !self.ad_nodebuginfo)
-				t0 = QI (G->ad_developer > 0.0f);
-				if (t0)
-				{
-					t1 = QI (!self->ad_nodebuginfo);
-				}
-				if (QF (t0) && QF (t1))
+				if ((G->ad_developer > 0.0f) && !self->ad_nodebuginfo)
 				{
 					// ad_spawn_marker(self.ad_attachment2.origin, ad_SPNMARK_RED);
 					qc::ad_spawn_marker (E (self->ad_attachment2)->origin, qk::ad_SPNMARK_RED);
@@ -447,11 +424,10 @@ void ad_camera_controller_think ()
 				if (E (self->ad_attachment2)->ad_classtype == qk::ad_CT_MISCTELEPORT)
 				{
 					// self.ad_attachment2.origin = self.ad_attachment2.origin - '0 0 27';
-					v0 = E (self->ad_attachment2)->origin - glm::vec3 (0.0f, 0.0f, 27.0f);
-					self->ad_attachment2.set (&qfields::origin, v0);
+					self->ad_attachment2.set (&qfields::origin,
+					                          E (self->ad_attachment2)->origin - glm::vec3 (0.0f, 0.0f, 27.0f));
 					// self.ad_attachment2.angles = self.ad_attachment2.mangle;
-					v0 = E (self->ad_attachment2)->mangle;
-					self->ad_attachment2.set (&qfields::angles, v0);
+					self->ad_attachment2.set (&qfields::angles, E (self->ad_attachment2)->mangle);
 				}
 				// if (ad_cam_focus.ad_deathtarget == "") self.ad_deathtarget = "";
 			}
@@ -588,8 +564,7 @@ void ad_camera_controller_think ()
 			if (self->ad_attack_finished == -1.0f)
 			{
 				// if (ad_camera_check_buttons(ad_cam_client)) {
-				t0 = QI (qc::ad_camera_check_buttons (G->ad_cam_client) != 0.0f);
-				if (t0)
+				if (qc::ad_camera_check_buttons (G->ad_cam_client) != 0.0f)
 				{
 					// ad_camera_reset_buttons(ad_cam_client);
 					qc::ad_camera_reset_buttons (G->ad_cam_client);
@@ -713,11 +688,9 @@ void ad_camera_controller_think ()
 			if (self->ad_attachment2)
 			{
 				// self.dest2 = self.ad_attachment2.origin;
-				v0 = E (self->ad_attachment2)->origin;
-				self.set (&qfields::dest2, v0);
+				self.set (&qfields::dest2, E (self->ad_attachment2)->origin);
 				// self.ad_dest3 = self.ad_attachment2.angles;
-				v0 = E (self->ad_attachment2)->angles;
-				self.set (&qfields::ad_dest3, v0);
+				self.set (&qfields::ad_dest3, E (self->ad_attachment2)->angles);
 				// else {
 				// self.dest2 = self.ad_pos4;
 			}
@@ -767,12 +740,7 @@ void ad_camera_controller_think ()
 			// ad_cam_client.view_ofs = ad_cam_focus.view_ofs;
 			G->ad_cam_client.set (&qfields::view_ofs, E (G->ad_cam_focus)->view_ofs);
 			// if (ad_cam_focus.ad_angleblend <= 0 || ad_cam_focus.ad_angleblend >= 1)
-			t0 = QI (E (G->ad_cam_focus)->ad_angleblend <= 0.0f);
-			if (!t0)
-			{
-				t1 = QI (E (G->ad_cam_focus)->ad_angleblend >= 1.0f);
-			}
-			if (QF (t0) || QF (t1))
+			if ((E (G->ad_cam_focus)->ad_angleblend <= 0.0f) || (E (G->ad_cam_focus)->ad_angleblend >= 1.0f))
 			{
 				// ad_cam_focus.ad_angleblend = ad_CINECAM_ANGLEBLEND;
 				G->ad_cam_focus.set (&qfields::ad_angleblend, 0.0299999993f);
@@ -801,12 +769,8 @@ void ad_camera_controller_think ()
 					// ad_cam_track.origin = ad_cam_focus.origin;
 					G->ad_cam_track.set (&qfields::origin, E (G->ad_cam_focus)->origin);
 					// if (ad_cam_focus.ad_waitmin3 <= 0.1 || self.enemy.origin == ad_cam_focus.origin) {
-					t0 = QI (E (G->ad_cam_focus)->ad_waitmin3 <= 0.100000001f);
-					if (!t0)
-					{
-						t1 = QI (qveq (E (self->enemy)->origin, E (G->ad_cam_focus)->origin));
-					}
-					if (QF (t0) || QF (t1))
+					if ((E (G->ad_cam_focus)->ad_waitmin3 <= 0.100000001f) ||
+					    qveq (E (self->enemy)->origin, E (G->ad_cam_focus)->origin))
 					{
 						// setorigin(ad_cam_client, ad_cam_focus.origin);
 						bi::setorigin (G->ad_cam_client, E (G->ad_cam_focus)->origin);
@@ -823,11 +787,9 @@ void ad_camera_controller_think ()
 						// ad_cam_track.ad_pos4 = ad_cam_focus.origin;
 						G->ad_cam_track.set (&qfields::ad_pos4, E (G->ad_cam_focus)->origin);
 						// ad_cam_track.ad_pos5 = self.enemy.origin;
-						v0 = E (self->enemy)->origin;
-						G->ad_cam_track.set (&qfields::ad_pos5, v0);
+						G->ad_cam_track.set (&qfields::ad_pos5, E (self->enemy)->origin);
 						// ad_cam_track.ad_pos6 = self.ad_oldenemy.origin;
-						v0 = E (self->ad_oldenemy)->origin;
-						G->ad_cam_track.set (&qfields::ad_pos6, v0);
+						G->ad_cam_track.set (&qfields::ad_pos6, E (self->ad_oldenemy)->origin);
 						// ad_cam_track.wait = ad_cam_focus.ad_waitmin3;
 						G->ad_cam_track.set (&qfields::wait, E (G->ad_cam_focus)->ad_waitmin3);
 						// ad_cam_track.velocity = '0 0 0';
@@ -863,12 +825,8 @@ void ad_camera_controller_think ()
 						bi::setsize (G->ad_cam_track, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 					}
 					// if (ad_cam_focus.ad_waitmin3 <= 0.1 || self.enemy.origin == ad_cam_focus.origin) {
-					t0 = QI (E (G->ad_cam_focus)->ad_waitmin3 <= 0.100000001f);
-					if (!t0)
-					{
-						t1 = QI (qveq (E (self->enemy)->origin, E (G->ad_cam_focus)->origin));
-					}
-					if (QF (t0) || QF (t1))
+					if ((E (G->ad_cam_focus)->ad_waitmin3 <= 0.100000001f) ||
+					    qveq (E (self->enemy)->origin, E (G->ad_cam_focus)->origin))
 					{
 						// setorigin(ad_cam_client, ad_cam_focus.origin);
 						bi::setorigin (G->ad_cam_client, E (G->ad_cam_focus)->origin);
@@ -885,11 +843,11 @@ void ad_camera_controller_think ()
 						// ad_cam_track.enemy = self.enemy;
 						G->ad_cam_track.set (&qfields::enemy, self->enemy);
 						// ad_cam_track.pos1 = ad_cam_track.enemy.origin - ad_cam_focus.origin;
-						v0 = E (E (G->ad_cam_track)->enemy)->origin - E (G->ad_cam_focus)->origin;
-						G->ad_cam_track.set (&qfields::pos1, v0);
+						G->ad_cam_track.set (&qfields::pos1,
+						                     E (E (G->ad_cam_track)->enemy)->origin - E (G->ad_cam_focus)->origin);
 						// ad_cam_track.velocity = ad_cam_track.pos1 * (1 / ad_cam_focus.ad_waitmin3);
-						v0 = E (G->ad_cam_track)->pos1 * (1.0f / E (G->ad_cam_focus)->ad_waitmin3);
-						G->ad_cam_track.set (&qfields::velocity, v0);
+						G->ad_cam_track.set (&qfields::velocity,
+						                     E (G->ad_cam_track)->pos1 * (1.0f / E (G->ad_cam_focus)->ad_waitmin3));
 						// ad_cam_track.ad_attack_finished = time + ad_cam_focus.ad_waitmin3;
 						G->ad_cam_track.set (&qfields::ad_attack_finished, G->time + E (G->ad_cam_focus)->ad_waitmin3);
 						// ad_cam_track.think = ad_camera_tracking_finish;
@@ -925,12 +883,7 @@ void ad_camera_controller_think ()
 						bi::vectoangles (self->movedir);
 						QSETV3 (G->ad_cam_focus, fld::angles, 531695, QV (OFS_RETURN));
 						// if (!ad_cam_focus.ad_cam_debugarrow && !self.ad_nodebuginfo) {
-						t0 = QI (!E (G->ad_cam_focus)->ad_cam_debugarrow);
-						if (t0)
-						{
-							t1 = QI (!self->ad_nodebuginfo);
-						}
-						if (QF (t0) && QF (t1))
+						if (!E (G->ad_cam_focus)->ad_cam_debugarrow && !self->ad_nodebuginfo)
 						{
 							// ad_spawn_arrow(ad_cam_focus.origin, ad_cam_focus.angles, 3);
 							qc::ad_spawn_arrow (E (G->ad_cam_focus)->origin, E (G->ad_cam_focus)->angles, 3.0f);
@@ -974,11 +927,9 @@ void ad_camera_controller_think ()
 					if (self->ad_attachment)
 					{
 						// self.dest2 = self.ad_attachment.origin;
-						v0 = E (self->ad_attachment)->origin;
-						self.set (&qfields::dest2, v0);
+						self.set (&qfields::dest2, E (self->ad_attachment)->origin);
 						// self.ad_dest3 = self.ad_attachment.angles;
-						v0 = E (self->ad_attachment)->angles;
-						self.set (&qfields::ad_dest3, v0);
+						self.set (&qfields::ad_dest3, E (self->ad_attachment)->angles);
 						// else {
 						// self.dest2 = self.ad_pos4;
 					}
@@ -1016,12 +967,7 @@ void ad_camera_controller_think ()
 				// if (ad_cam_sequence != ad_CINECAM_SEQ_LAST && ad_cam_focus.ad_target2 != "")
 			}
 		}
-		t0 = QI (G->ad_cam_sequence != qk::ad_CINECAM_SEQ_LAST);
-		if (t0)
-		{
-			t1 = QI (QCPP_SNE (E (G->ad_cam_focus)->ad_target2, qstr::empty));
-		}
-		if (QF (t0) && QF (t1))
+		if ((G->ad_cam_sequence != qk::ad_CINECAM_SEQ_LAST) && QCPP_SNE (E (G->ad_cam_focus)->ad_target2, qstr::empty))
 		{
 			// ad_trigger_strs(ad_cam_focus.ad_target2, ad_cam_client);
 			qc::ad_trigger_strs (Str (QI (E (G->ad_cam_focus)->ad_target2.bits ())), G->ad_cam_client);
@@ -1085,8 +1031,8 @@ void ad_camera_controller_think ()
 		// ad_cam_client.ad_air_finished = time + ad_WATER_AIR;
 		G->ad_cam_client.set (&qfields::ad_air_finished, G->time + qk::ad_WATER_AIR);
 		// ad_cam_client.flags = ad_cam_client.flags - (ad_cam_client.flags & ad_FL_ONGROUND);
-		t0 = QI (E (G->ad_cam_client)->flags - (float)((int)E (G->ad_cam_client)->flags & (int)qk::FL_ONGROUND));
-		G->ad_cam_client.set (&qfields::flags, QF (t0));
+		G->ad_cam_client.set (&qfields::flags,
+		                      E (G->ad_cam_client)->flags - (float)((int)E (G->ad_cam_client)->flags & (int)qk::FL_ONGROUND));
 		// ad_cinematic_running = ad_FALSE;
 		G->ad_cinematic_running = 0.0f;
 		// ad_cam_active = ad_CINECAM_OFF;
@@ -1124,14 +1070,12 @@ void ad_camera_controller_think ()
 		}
 		if (self->cnt == qk::ad_CINECAM_FADEUP)
 		{
-			t0 = QI (self->count + self->lip);
-			self.set (&qfields::count, QF (t0));
+			self.set (&qfields::count, self->count + self->lip);
 			// else self.count = self.count - self.lip;
 		}
 		else
 		{
-			t0 = QI (self->count - self->lip);
-			self.set (&qfields::count, QF (t0));
+			self.set (&qfields::count, self->count - self->lip);
 			// if (self.count >= ad_CINECAM_MAXSHIFT) {
 		}
 		if (self->count >= qk::ad_CINECAM_MAXSHIFT)
@@ -1346,8 +1290,6 @@ void ad_misc_camera (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_camera);
-	float t0;
-	int t1;
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
@@ -1412,8 +1354,7 @@ void ad_misc_camera (Ent self)
 		}
 		// if (self.ad_angletarget == "" && self.ad_focalpoint) {
 	}
-	t1 = QI (self->ad_focalpoint);
-	if (QCPP_SEQ (self->ad_angletarget, qstr::empty) && QF (t1))
+	if (QCPP_SEQ (self->ad_angletarget, qstr::empty) && self->ad_focalpoint)
 	{
 		// dprint("\b[MISC_CAM]\b No focalpoint entity defined!\n");
 		bi::dprint (qstr::no_focalpoint_entity_defined_nl);
@@ -1430,12 +1371,7 @@ void ad_misc_camera (Ent self)
 	// ad_camera_controller_setup();
 	qc::ad_camera_controller_setup (self);
 	// if (self.ad_controltarget != "" && !self.ad_nodebuginfo) {
-	t0 = QCPP_SNE (self->ad_controltarget, qstr::empty);
-	if (QI (t0))
-	{
-		t1 = QI (!self->ad_nodebuginfo);
-	}
-	if (t0 && QF (t1))
+	if (QCPP_SNE (self->ad_controltarget, qstr::empty) && !self->ad_nodebuginfo)
 	{
 		// self.think = ad_misc_camera_bezier_debug;
 		self.set (&qfields::think, game::Fn (fnum::ad_misc_camera_bezier_debug));

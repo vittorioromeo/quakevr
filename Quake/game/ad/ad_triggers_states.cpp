@@ -14,18 +14,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int oldorigin = 13;
 constexpr int spawnflags = 89;
 constexpr int pos1_z = 532;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -152,7 +146,7 @@ void ad_trigger_bmodel_inview ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_bmodel_inview);
-	float ad_play_dist, ad_play_range, ad_play_angle, t0;
+	float ad_play_dist, ad_play_range, ad_play_angle;
 	int ad_client;
 	// if (self.ad_attack_finished > time) return;
 	if (E (G->self)->ad_attack_finished > G->time)
@@ -183,8 +177,7 @@ void ad_trigger_bmodel_inview ()
 	if ((float)((int)E (ad_client)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// if (ad_visxray(ad_client, ad_VEC_ORIGIN, ad_VEC_ORIGIN, ad_FALSE)) {
-		t0 = qc::ad_visxray (game::self (), Ent (ad_client), qk::VEC_ORIGIN, qk::VEC_ORIGIN, 0.0f) != 0.0f;
-		if (QI (t0))
+		if (qc::ad_visxray (game::self (), Ent (ad_client), qk::VEC_ORIGIN, qk::VEC_ORIGIN, 0.0f) != 0.0f)
 		{
 			// ad_play_dist = vlen(self.oldorigin - ad_client.origin);
 			ad_play_dist = qbi::vlen (E (G->self)->oldorigin - E (ad_client)->origin);
@@ -205,8 +198,7 @@ void ad_trigger_bmodel_inview ()
 			                                  1.0f,
 			                                  E (ad_client)->v_angle.y);
 			// if (ad_play_dist < ad_play_range && ad_play_angle > 30 && ad_play_angle < 60) {
-			t0 = (ad_play_dist < ad_play_range) && (ad_play_angle > 30.0f);
-			if (t0 && (ad_play_angle < 60.0f))
+			if ((ad_play_dist < ad_play_range) && (ad_play_angle > 30.0f) && (ad_play_angle < 60.0f))
 			{
 				// self.wait = -1;
 				game::self ().set (&qfields::wait, -1.0f);
@@ -232,25 +224,17 @@ void ad_trigger_bmodel_fire ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_bmodel_fire);
 	const Ent self = game::self ();
-	float t0, t1;
 	// if (self.ad_attack_finished > time) return;
 	if (self->ad_attack_finished > G->time)
 	{
 		return;
 	}
 	// if (self.spawnflags & ad_TRIG_DEVMODE && ad_developer == 0) {
-	t0 = (float)((int)self->spawnflags & (int)qk::ad_TRIG_DEVMODE);
-	t1 = G->ad_developer == 0.0f;
-	if (t0 && t1)
+	if (((float)((int)self->spawnflags & (int)qk::ad_TRIG_DEVMODE)) && (G->ad_developer == 0.0f))
 	{
 		// if (self.ad_classtype == ad_CT_TRIGONCE ||
-		t0 = self->ad_classtype == qk::ad_CT_TRIGONCE;
-		if (!QI (t0))
-		{
-			// self.ad_classtype == ad_CT_TRIGMULTI) return;
-			t1 = self->ad_classtype == qk::ad_CT_TRIGMULTI;
-		}
-		if (t0 || t1)
+		// self.ad_classtype == ad_CT_TRIGMULTI) return;
+		if ((self->ad_classtype == qk::ad_CT_TRIGONCE) || (self->ad_classtype == qk::ad_CT_TRIGMULTI))
 		{
 			return;
 		}
@@ -259,35 +243,17 @@ void ad_trigger_bmodel_fire ()
 	if ((float)((int)E (self->ad_bmodel_act)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// if (self.ad_upgrade_axe && !VR_AD_HasUpgrade(self.ad_bmodel_act, ad_IT_UPGRADE_AXE)) return;
-		t0 = self->ad_upgrade_axe;
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = !qc::VR_AD_HasUpgrade (self->ad_bmodel_act, qk::ad_IT_UPGRADE_AXE);
-		}
-		if (t0 && t1)
+		if (self->ad_upgrade_axe && !qc::VR_AD_HasUpgrade (self->ad_bmodel_act, qk::ad_IT_UPGRADE_AXE))
 		{
 			return;
 		}
 		// if (self.ad_upgrade_ssg && !VR_AD_HasUpgrade(self.ad_bmodel_act, ad_IT_UPGRADE_SSG)) return;
-		t0 = self->ad_upgrade_ssg;
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = !qc::VR_AD_HasUpgrade (self->ad_bmodel_act, qk::ad_IT_UPGRADE_SSG);
-		}
-		if (t0 && t1)
+		if (self->ad_upgrade_ssg && !qc::VR_AD_HasUpgrade (self->ad_bmodel_act, qk::ad_IT_UPGRADE_SSG))
 		{
 			return;
 		}
 		// if (self.ad_upgrade_lg && !VR_AD_HasUpgrade(self.ad_bmodel_act, ad_IT_UPGRADE_LG)) return;
-		t0 = self->ad_upgrade_lg;
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = !qc::VR_AD_HasUpgrade (self->ad_bmodel_act, qk::ad_IT_UPGRADE_LG);
-		}
-		if (t0 && t1)
+		if (self->ad_upgrade_lg && !qc::VR_AD_HasUpgrade (self->ad_bmodel_act, qk::ad_IT_UPGRADE_LG))
 		{
 			return;
 		}
@@ -380,28 +346,21 @@ void ad_trigger_bmodel_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_bmodel_touch);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if ( !(self.spawnflags & ad_TRIG_MONSTERS) && !(other.flags & ad_FL_CLIENT) ) return;
-	t0 = !(float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_MONSTERS);
-	if (QI (t0))
-	{
-		t1 = !(float)((int)E (G->other)->flags & (int)qk::FL_CLIENT);
-	}
-	if (t0 && t1)
+	if (!(float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_MONSTERS) &&
+	    !(float)((int)E (G->other)->flags & (int)qk::FL_CLIENT))
 	{
 		return;
 	}
 	// ad_TargetMovedir(self, ad_FALSE);
 	qc::ad_TargetMovedir (game::self (), G->self, 0.0f);
 	// if (!ad_CheckZeroVector(self.movedir)) {
-	t0 = qc::ad_CheckZeroVector (E (G->self)->movedir);
-	if (!QI (t0))
+	if (!QI (qc::ad_CheckZeroVector (E (G->self)->movedir)))
 	{
 		// makevectors (other.angles);
 		bi::makevectors (E (G->other)->angles);
@@ -461,15 +420,8 @@ void ad_trigger_bmodel_restore (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_bmodel_restore);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (self.max_health > 0 && !(self.spawnflags & ad_TRIG_NODAMAGE) ) {
-	t0 = self->max_health > 0.0f;
-	if (QI (t0))
-	{
-		t1 = !(float)((int)self->spawnflags & (int)qk::ad_TRIG_NODAMAGE);
-	}
-	if (t0 && t1)
+	if ((self->max_health > 0.0f) && !(float)((int)self->spawnflags & (int)qk::ad_TRIG_NODAMAGE))
 	{
 		// self.health = self.max_health;
 		self.set (&qfields::health, self->max_health);
@@ -481,12 +433,8 @@ void ad_trigger_bmodel_restore (Ent self)
 	}
 	else
 	{
-		t0 = !(float)((int)self->spawnflags & (int)qk::ad_TRIG_NOTOUCH);
-		if (!QI (t0))
-		{
-			t1 = (float)((int)self->spawnflags & (int)qk::ad_TRIG_ALWAYTOUCH);
-		}
-		if (t0 || t1)
+		if (!(float)((int)self->spawnflags & (int)qk::ad_TRIG_NOTOUCH) ||
+		    (float)((int)self->spawnflags & (int)qk::ad_TRIG_ALWAYTOUCH))
 		{
 			// self.solid = ad_SOLID_TRIGGER;
 			self.set (&qfields::solid, qk::SOLID_TRIGGER);
@@ -500,14 +448,12 @@ void ad_trigger_bmodel_restore (Ent self)
 	}
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_nightmare (self) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_coop (self) == 1.0f)
 	{
 		return;
 	}
@@ -552,13 +498,7 @@ void ad_trigger_bmodel_delay ()
 		return;
 	}
 	// if (self.health && !(self.spawnflags & ad_TRIG_NODAMAGE)) {
-	t0 = E (G->self)->health;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !(float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_NODAMAGE);
-	}
-	if (t0 && t1)
+	if (E (G->self)->health && !(float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_NODAMAGE))
 	{
 		// self.max_health = self.health;   // save health for later
 		game::self ().set (&qfields::max_health, E (G->self)->health);
@@ -569,12 +509,8 @@ void ad_trigger_bmodel_delay ()
 	}
 	else
 	{
-		t0 = !(float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_NOTOUCH);
-		if (!QI (t0))
-		{
-			t1 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_ALWAYTOUCH);
-		}
-		if (t0 || t1)
+		if (!(float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_NOTOUCH) ||
+		    (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_ALWAYTOUCH))
 		{
 			// if (!self.touch) self.touch = ad_trigger_bmodel_touch;
 			if (!E (G->self)->touch)
@@ -593,20 +529,12 @@ void ad_trigger_bmodel_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_bmodel_on);
-	float t1;
-	int t0;
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// if (self.spawnflags & ad_ENT_STARTOFF || self.ad_attack_finished > time)
-	t0 = QI ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
-	t1 = QF (t0) != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = self->ad_attack_finished > G->time;
-	}
-	if (QF (t0) || t1)
+	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) || (self->ad_attack_finished > G->time))
 	{
 		// self.solid = ad_SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
@@ -726,7 +654,6 @@ float ad_check_bmodel_keys (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_bmodel_keys);
-	int t0;
 	// if (self.model == "") {
 	if (QCPP_SEQ (self->model, qstr::empty))
 	{
@@ -755,8 +682,7 @@ float ad_check_bmodel_keys (Ent self)
 		// self.pos1 = '0 0 0';
 		self.set (&qfields::pos1, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.pos1_z = random()*64;
-		t0 = QI (qbi::random () * 64.0f);
-		QSETF (self, fld::pos1_z, 510253, QF (t0));
+		QSETF (self, fld::pos1_z, 510253, qbi::random () * 64.0f);
 		// setorigin(self, self.pos1);
 		bi::setorigin (self, self->pos1);
 		// return ad_TRUE;
@@ -771,15 +697,9 @@ float ad_check_bmodel_notouch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_bmodel_notouch);
-	float t0, t1;
 	// if (self.spawnflags & ad_TRIG_NOTOUCH && self.targetname == "" && self.health < 1) {
-	t0 = (float)((int)self->spawnflags & (int)qk::ad_TRIG_NOTOUCH);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = QCPP_SEQ (self->targetname, qstr::empty);
-	}
-	if ((t0 && t1) && self->health < 1.0f)
+	if (((float)((int)self->spawnflags & (int)qk::ad_TRIG_NOTOUCH) && QCPP_SEQ (self->targetname, qstr::empty)) &&
+	    self->health < 1.0f)
 	{
 		// dprint("\b[TRIGGER]\b NO touch + NO targetname!\n");
 		bi::dprint (qstr::no_touch_no_targetname_nl);
@@ -803,13 +723,11 @@ float ad_check_bmodel_modver (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_bmodel_modver);
-	float t0;
 	// if (self.spawnflags & ad_TRIG_MODCHECK) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_MODCHECK) != 0.0f)
 	{
 		// if (ad_CheckZeroVector(self.ad_modver_check)) {
-		t0 = qc::ad_CheckZeroVector (self->ad_modver_check) != 0.0f;
-		if (QI (t0))
+		if (qc::ad_CheckZeroVector (self->ad_modver_check) != 0.0f)
 		{
 			// ad_entity_hide(self);
 			qc::ad_entity_hide (self);

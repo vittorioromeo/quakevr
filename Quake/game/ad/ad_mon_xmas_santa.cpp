@@ -14,15 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -152,7 +143,6 @@ void ad_santa_trigger ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_santa_trigger);
 	const Ent self = game::self ();
-	float t0;
 	// if (self.waitmin > time) return;
 	if (self->waitmin > G->time)
 	{
@@ -169,9 +159,7 @@ void ad_santa_trigger ()
 	// self.think = ad_model_fade;
 	self.set (&qfields::think, game::Fn (fnum::ad_model_fade));
 	// self.nextthink = time + 2 + random();
-	t0 = G->time + 2.0f;
-	t0 = t0 + qbi::random ();
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + 2.0f) + qbi::random ());
 	// self.ltime = self.nextthink;
 	self.set (&qfields::ltime, self->nextthink);
 	// };
@@ -182,14 +170,12 @@ void ad_santa_seated (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_santa_seated);
-	float t0;
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
 	// self.use = ad_santa_trigger;
 	self.set (&qfields::use, game::Fn (fnum::ad_santa_trigger));
 	// if (random() < 0.5) ad_santa_seatA1();
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::ad_santa_seatA1));
 		// };
@@ -240,8 +226,7 @@ void ad_SantaMelee ()
 	// ad_ldmg = (random() + random() + random()) * 20;
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = QF (t0) * 20.0f;
+	ad_ldmg = (QF (t0) + qbi::random ()) * 20.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -276,15 +261,8 @@ static void ad_santa_sack10_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_santa_sack10 = [ $sack10, ad_santa_run1 ] {
-	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESANTA,ad_FALSE) && self.enemy.health > 0) {
-	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESANTA, 0.0f);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (self->enemy)->health > 0.0f;
-	}
-	if (t0 && t1)
+	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESANTA, 0.0f) && (E (self->enemy)->health > 0.0f))
 	{
 		// if (self.health > 0) self.think = ad_santa_sack3;
 		if (self->health > 0.0f)
@@ -350,14 +328,12 @@ static void ad_santa_snow4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_santa_snow4 = [ $attack4, ad_santa_run1 ] {ad_ai_trackenemy();
-	float t0;
 	qc::ad_ai_trackenemy (self);
 	// if (self.ad_attack_chance < ad_MONAI_SANTAMAX) {
 	if (self->ad_attack_chance < qk::ad_MONAI_SANTAMAX)
 	{
 		// if ( ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE) ) {
-		t0 = qc::ad_visxray (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f) != 0.0f;
-		if (QI (t0))
+		if (qc::ad_visxray (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f) != 0.0f)
 		{
 			// self.ad_attack_timer = time + 0.8;
 			self.set (&qfields::ad_attack_timer, G->time + 0.800000012f);
@@ -393,8 +369,6 @@ void ad_santa_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_santa_pain);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (self.spawnflags & ad_MON_SANTA_GOOD) return;
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SANTA_GOOD) != 0.0f)
 	{
@@ -406,8 +380,7 @@ void ad_santa_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
@@ -417,16 +390,10 @@ void ad_santa_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
 			// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		}
-		t0 = self->ad_pain_check == 1.0f;
-		if (!QI (t0))
-		{
-			t1 = self->ad_pain_check == 2.0f;
-		}
-		if (t0 || t1)
+		if ((self->ad_pain_check == 1.0f) || (self->ad_pain_check == 2.0f))
 		{
 			// if (random() < 0.8) ad_santa_painA1 ();
-			t0 = qbi::random () < 0.800000012f;
-			if (QI (t0))
+			if (qbi::random () < 0.800000012f)
 			{
 				game::playFrame (game::Fn (fnum::ad_santa_painA1));
 				// };
@@ -446,7 +413,6 @@ void ad_santa_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_santa_die);
-	float t0;
 	// if (self.spawnflags & ad_MON_SANTA_GOOD) return;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SANTA_GOOD) != 0.0f)
 	{
@@ -460,8 +426,7 @@ void ad_santa_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_santa_die1 ();
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_santa_die1));
 			// };
@@ -480,8 +445,7 @@ void ad_monster_xmas_santa ()
 	const FnFrame frame (fnum::ad_monster_xmas_santa);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

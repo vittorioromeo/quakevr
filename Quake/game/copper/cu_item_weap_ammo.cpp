@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -142,22 +133,16 @@ void cu_weapon_give (Ent self, Ent cu_to)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_give);
-	float t0;
 	// cu_to.items |= self.items;
-	t0 = (float)((int)E (cu_to)->items | (int)self->items);
-	cu_to.set (&qfields::items, t0);
+	cu_to.set (&qfields::items, (float)((int)E (cu_to)->items | (int)self->items));
 	// cu_to.ammo_shells += self.ammo_shells;
-	t0 = E (cu_to)->ammo_shells + self->ammo_shells;
-	cu_to.set (&qfields::ammo_shells, t0);
+	cu_to.set (&qfields::ammo_shells, E (cu_to)->ammo_shells + self->ammo_shells);
 	// cu_to.ammo_nails += self.ammo_nails;
-	t0 = E (cu_to)->ammo_nails + self->ammo_nails;
-	cu_to.set (&qfields::ammo_nails, t0);
+	cu_to.set (&qfields::ammo_nails, E (cu_to)->ammo_nails + self->ammo_nails);
 	// cu_to.ammo_rockets += self.ammo_rockets;
-	t0 = E (cu_to)->ammo_rockets + self->ammo_rockets;
-	cu_to.set (&qfields::ammo_rockets, t0);
+	cu_to.set (&qfields::ammo_rockets, E (cu_to)->ammo_rockets + self->ammo_rockets);
 	// cu_to.ammo_cells += self.ammo_cells;
-	t0 = E (cu_to)->ammo_cells + self->ammo_cells;
-	cu_to.set (&qfields::ammo_cells, t0);
+	cu_to.set (&qfields::ammo_cells, E (cu_to)->ammo_cells + self->ammo_cells);
 	// cu_bound_ammo(cu_to);
 	qc::cu_bound_ammo (cu_to);
 	// sprint (cu_to, "You got the ");
@@ -180,17 +165,15 @@ void cu_weapon_touch ()
 	const FnFrame frame (fnum::cu_weapon_touch);
 	const Ent self = game::self ();
 	float cu_nsw = F (77341); // (read before written on a path: the VM's slot)
-	float cu_leave, t0;
+	float cu_leave;
 	int cu_pl;
 	// if (!cu_CheckValidTouch()) return;
-	t0 = qc::cu_CheckValidTouch ();
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
 	}
 	// if (deathmatch == 2 || deathmatch == 3 || coop > 1)
-	t0 = (G->deathmatch == 2.0f) || (G->deathmatch == 3.0f);
-	if (t0 || (G->coop > 1.0f))
+	if ((G->deathmatch == 2.0f) || (G->deathmatch == 3.0f) || (G->coop > 1.0f))
 	{
 		// cu_leave = 1;
 		cu_leave = 1.0f;
@@ -205,8 +188,7 @@ void cu_weapon_touch ()
 	if (cu_leave != 0.0f)
 	{
 		// if ((other.items & self.items) == self.items) // already have it
-		t0 = (float)((int)E (G->other)->items & (int)self->items);
-		if (t0 == self->items)
+		if (((float)((int)E (G->other)->items & (int)self->items)) == self->items)
 		{
 			// cu_weapon_touch_coop();
 			qc::cu_weapon_touch_coop ();
@@ -300,10 +282,8 @@ void cu_weapon_shotgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_shotgun);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -336,10 +316,8 @@ void cu_weapon_supershotgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_supershotgun);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -372,10 +350,8 @@ void cu_weapon_nailgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_nailgun);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -408,10 +384,8 @@ void cu_weapon_supernailgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_supernailgun);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -444,10 +418,8 @@ void cu_weapon_grenadelauncher (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_grenadelauncher);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -480,10 +452,8 @@ void cu_weapon_rocketlauncher (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_rocketlauncher);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -516,10 +486,8 @@ void cu_weapon_lightning (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_lightning);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -552,10 +520,8 @@ void cu_weapon_axe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_weapon_axe);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -718,10 +684,8 @@ void cu_item_shells (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_shells);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -771,10 +735,8 @@ void cu_item_spikes (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_spikes);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -824,10 +786,8 @@ void cu_item_rockets (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_rockets);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -877,10 +837,8 @@ void cu_item_cells (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_cells);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}

@@ -15,15 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -117,20 +108,13 @@ float VR_AM_UiPairs (float w1, float w2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiPairs);
-	float m1, m2, t0, t1;
+	float m1, m2;
 	// float m1 = floor(w1 / 4) == VR_AG_CLASS_MELEE;
 	m1 = qbi::floor (w1 / 4.0f) == 1.0f;
 	// float m2 = floor(w2 / 4) == VR_AG_CLASS_MELEE;
 	m2 = qbi::floor (w2 / 4.0f) == 1.0f;
 	// return (w1 & 2) && (w2 & 2) && ((m1 == m2) || (!m1 && m2)); // (a gun and a blade: vr_ag_gunaxe, VR_AM_ArmAll)
-	t0 = (float)((int)w1 & (int)2.0f);
-	t1 = (float)((int)w2 & (int)2.0f);
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = m1 == m2 || ((!m1) && m2);
-	}
-	return t0 && t1;
+	return ((float)((int)w1 & (int)2.0f)) && ((float)((int)w2 & (int)2.0f)) && (m1 == m2 || ((!m1) && m2));
 }
 
 // vr_armedmon_ui.qc:40
@@ -138,7 +122,8 @@ float VR_AM_UiWeapon (float k, float code)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiWeapon);
-	float c, ternary, t0, t1;
+	float t90;
+	float c, t0, t1;
 	// if(code <= 0 || code == WID_FIST || !VR_AG_Decode(code))
 	t1 = code == 0.0f;
 	t0 = (code <= 0.0f) || t1;
@@ -159,8 +144,8 @@ float VR_AM_UiWeapon (float k, float code)
 	t0 = c == 0.0f;
 	if (!QI (t0))
 	{
-		F (OFS_RETURN) = qbi::floor (bi::pow (2.0f, c));
-		t1 = !(float)((int)G->vr_am_classes & (int)F (OFS_RETURN));
+		t90 = qbi::floor (bi::pow (2.0f, c));
+		t1 = !(float)((int)G->vr_am_classes & (int)t90);
 	}
 	if (t0 || t1)
 	{
@@ -169,15 +154,7 @@ float VR_AM_UiWeapon (float k, float code)
 	}
 	// return 1 + (VR_AG_Pairable(vr_ag_dec_wid, vr_ag_dec_flags) ? 2 : 0) + 4 * c;
 	t0 = code != VR_AG_CODE_LANCE && qc::VR_AG_Pairable (G->vr_ag_dec_wid, G->vr_ag_dec_flags) != 0.0f; // (its pole: two hands)
-	if (QI (t0))
-	{
-		ternary = 2.0f;
-	}
-	else
-	{
-		ternary = 0.0f;
-	}
-	return (1.0f + ternary) + (4.0f * c);
+	return (1.0f + (QI (t0) ? 2.0f : 0.0f)) + (4.0f * c);
 }
 
 // vr_armedmon_ui.qc:56
@@ -259,23 +236,14 @@ float VR_AM_UiGhost (float k, float code, float code2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiGhost);
-	float w1, ternary, w2, ternary_77505, keep, ternary_77510, t0;
+	float w1, w2, keep;
 	int g_, p, pl;
 	// vr_am_ui_model1 = "";
 	G->vr_am_ui_model1 = qstr::empty;
 	// vr_am_ui_model2 = "";
 	G->vr_am_ui_model2 = qstr::empty;
 	// float w1 = code > 0 ? VR_AM_UiWeapon(k, code) : 0;
-	if (code > 0.0f)
-	{
-		t0 = qc::VR_AM_UiWeapon (k, code);
-		ternary = t0;
-	}
-	else
-	{
-		ternary = 0.0f;
-	}
-	w1 = ternary;
+	w1 = code > 0.0f ? qc::VR_AM_UiWeapon (k, code) : 0.0f;
 	// if(!w1)
 	if (!QI (w1))
 	{
@@ -283,16 +251,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 		return 0.0f;
 	}
 	// float w2 = code2 > 0 ? VR_AM_UiWeapon(k, code2) : 0;
-	if (code2 > 0.0f)
-	{
-		t0 = qc::VR_AM_UiWeapon (k, code2);
-		ternary_77505 = t0;
-	}
-	else
-	{
-		ternary_77505 = 0.0f;
-	}
-	w2 = ternary_77505;
+	w2 = code2 > 0.0f ? qc::VR_AM_UiWeapon (k, code2) : 0.0f;
 	// VR_AM_Row(k);
 	qc::VR_AM_Row (k);
 	// entity g = spawn();
@@ -322,8 +281,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// if(VR_AM_UiPairs(w1, w2))
 	// (the ogre's saw in one hand: any other weapon it holds in its left, as VR_AG_PairsFor)
 	const bool sawPair = qc::VR_AM_OneSaw (k) && Ent (g_)->vr_ag_wid == armed::chainsaw;
-	t0 = w2 != 0.0f && (sawPair ? !qvr::onesaw::sawCode (static_cast<int> (code2)) : qc::VR_AM_UiPairs (w1, w2) != 0.0f);
-	if (QI (t0))
+	if (w2 != 0.0f && (sawPair ? !qvr::onesaw::sawCode (static_cast<int> (code2)) : qc::VR_AM_UiPairs (w1, w2) != 0.0f))
 	{
 		// pl = VR_AM_UiProp(g, code2);
 		pl = qc::VR_AM_UiProp (Ent (g_), code2).ofs ();
@@ -381,11 +339,9 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// return pl ? 2 : 1;
 	if (pl)
 	{
-		ternary_77510 = 2.0f;
-		return ternary_77510;
+		return 2.0f;
 	}
-	ternary_77510 = 1.0f;
-	return ternary_77510;
+	return 1.0f;
 }
 
 // vr_armedmon_ui.qc:153

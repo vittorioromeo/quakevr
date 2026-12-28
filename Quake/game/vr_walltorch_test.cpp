@@ -15,15 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -59,11 +50,11 @@ void VR_WallTorch_TestShot ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WallTorch_TestShot);
-	float kind, best, all, d, d_77511, speed, ternary, ternary_77520, t0, t7, t8;
+	float kind, best, all, d, d_77511, speed, t0, t7, t8;
 	int t6 = I (80526); // (read before written on a path: the VM's slot)
-	int t9 = I (80529); // (read before written on a path: the VM's slot)
+	int t9;
 	int t, e, blast, p, e_77510;
-	glm::vec3 mid, to, dir, dir_77521, v0;
+	glm::vec3 mid, to, dir, dir_77521;
 	// if(vr_wt_test_until && time >= vr_wt_test_until)
 	if (G->vr_wt_test_until && (G->time >= G->vr_wt_test_until))
 	{
@@ -190,9 +181,7 @@ void VR_WallTorch_TestShot ()
 		return;
 	}
 	// if(kind >= VR_WALLTORCH_TEST_BOLT && kind != 25 && kind != 26) // (25, 26: a prop flung, below)
-	t0 = (kind >= qk::VR_WALLTORCH_TEST_BOLT) && (kind != 25.0f);
-	t6 = QI (kind != 26.0f);
-	if (t0 && QF (t6))
+	if ((kind >= qk::VR_WALLTORCH_TEST_BOLT) && (kind != 25.0f) && (kind != 26.0f))
 	{
 		// if(kind == VR_WALLTORCH_TEST_BOLT)
 		if (kind == qk::VR_WALLTORCH_TEST_BOLT)
@@ -200,8 +189,10 @@ void VR_WallTorch_TestShot ()
 			// dprint("walltorch test: a lightning bolt at it\n");
 			bi::dprint (qstr::walltorch_test_a_lightning_bolt_at);
 			// LightningDamage(self.origin + self.view_ofs, mid, self, cvar_hget(cvarh_vr_dmg_lightning));
-			v0 = E (G->self)->origin + E (G->self)->view_ofs;
-			qc::LightningDamage (v0, mid, G->self, qbi::cvar_hget (G->cvarh_vr_dmg_lightning));
+			qc::LightningDamage (E (G->self)->origin + E (G->self)->view_ofs,
+			                     mid,
+			                     G->self,
+			                     qbi::cvar_hget (G->cvarh_vr_dmg_lightning));
 			// return;
 			return;
 		}
@@ -233,20 +224,9 @@ void VR_WallTorch_TestShot ()
 			if (!(e_77510 != G->world.ofs ()))
 				break;
 			// if(!e.vr_rigid || e.carry_player != world || e == t ||
-			t0 = !E (e_77510)->vr_rigid;
-			if (!QI (t0))
-			{
-				t6 = QI (E (e_77510)->carry_player != G->world);
-			}
-			t0 = t0 || QF (t6);
-			t6 = QI (e_77510 == t);
-			t0 = t0 || QF (t6);
-			if (!QI (t0))
-			{
-				// !(e.touch == forcegrabbable_touch || e.vr_impact))
-				t6 = QI (!((E (e_77510)->touch == game::Fn (fnum::forcegrabbable_touch)) || E (e_77510)->vr_impact.bits ()));
-			}
-			if (t0 || QF (t6))
+			// !(e.touch == forcegrabbable_touch || e.vr_impact))
+			if (!E (e_77510)->vr_rigid || (E (e_77510)->carry_player != G->world) || (e_77510 == t) ||
+			    !((E (e_77510)->touch == game::Fn (fnum::forcegrabbable_touch)) || E (e_77510)->vr_impact.bits ()))
 			{
 				// continue;
 				// float d = vlen(e.origin - self.origin);
@@ -285,15 +265,7 @@ void VR_WallTorch_TestShot ()
 		// float speed = cvar_hget(cvarh_vr_test_fling_speed) * VRMetersToUnits() * (kind == 26 ? 0.2 : 1);
 		t0 = qbi::cvar_hget (G->cvarh_vr_test_fling_speed);
 		t0 = t0 * qc::VRMetersToUnits ();
-		if (kind == 26.0f)
-		{
-			ternary = 0.200000003f;
-		}
-		else
-		{
-			ternary = 1.0f;
-		}
-		speed = t0 * ternary;
+		speed = t0 * (kind == 26.0f ? 0.200000003f : 1.0f);
 		// p.owner = world;
 		Ent (p).set (&qfields::owner, G->world);
 		// p.carry_player = world;
@@ -301,25 +273,18 @@ void VR_WallTorch_TestShot ()
 		// p.carry_letgo = world;
 		Ent (p).set (&qfields::carry_letgo, G->world);
 		// p.throwhit = (kind == 25 || kind == 26) ? QVR_THROWHIT_HIT : QVR_THROWHIT_NEVER_HIT; // (20: a throw, not a prop resting where it fell)
-		if ((kind == 25.0f) || (kind == 26.0f))
-		{
-			ternary_77520 = qk::QVR_THROWHIT_HIT;
-		}
-		else
-		{
-			ternary_77520 = qk::QVR_THROWHIT_NEVER_HIT;
-		}
-		Ent (p).set (&qfields::throwhit, ternary_77520);
+		Ent (p).set (&qfields::throwhit,
+		             (kind == 25.0f) || (kind == 26.0f) ? qk::QVR_THROWHIT_HIT : qk::QVR_THROWHIT_NEVER_HIT);
 		// p.vr_fling_hit = 0;
 		Ent (p).set (&qfields::vr_fling_hit, 0.0f);
 		// p.fg_state = 0;
 		Ent (p).set (&qfields::fg_state, 0.0f);
 		// p.flags = p.flags - (p.flags & FL_ONGROUND);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND);
-		Ent (p).set (&qfields::flags, t0);
+		Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND));
 		// setorigin(p, mid - dir * (0.5 * max(t.size_x, t.size_y) + 40) - 0.5 * (p.mins + p.maxs));
-		t0 = 0.5f * qbi::max_ (E (t)->size.x, E (t)->size.y);
-		bi::setorigin (Ent (p), (mid - (dir * (t0 + 40.0f))) - (0.5f * (E (p)->mins + E (p)->maxs)));
+		bi::setorigin (Ent (p),
+		               (mid - (dir * ((0.5f * qbi::max_ (E (t)->size.x, E (t)->size.y)) + 40.0f))) -
+		                   (0.5f * (E (p)->mins + E (p)->maxs)));
 		// p.velocity = dir * speed;
 		Ent (p).set (&qfields::velocity, dir * speed);
 		// cvar_hget(cvarh_vr_test_fling_speed)));

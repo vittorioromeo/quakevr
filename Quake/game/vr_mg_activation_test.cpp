@@ -19,17 +19,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int target = 90;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -141,73 +135,33 @@ void MG_ActivationTest ()
 	// monster_army();
 	qc::monster_army ();
 	// MG_TestCheck(e.MG_deferred && !e.modelindex && !e.solid && !e.takedamage && !e.nextthink, "deferred monster invisible non-solid idle invulnerable");
-	t0 = QI (E (e)->MG_deferred);
-	t1 = QF (t0) != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !E (e)->modelindex;
-	}
-	t0 = QI (QF (t0) && t1);
-	if (t0)
-	{
-		t1 = !E (e)->solid;
-	}
-	t0 = QI (QF (t0) && t1);
-	if (t0)
-	{
-		t1 = !E (e)->takedamage;
-	}
-	t0 = QI (QF (t0) && t1);
-	if (t0)
-	{
-		t1 = !E (e)->nextthink;
-	}
-	qc::MG_TestCheck (float (QF (t0) && t1), qstr::deferred_monster_invisible_non_solid);
+	qc::MG_TestCheck (float (E (e)->MG_deferred && !E (e)->modelindex && !E (e)->solid && !E (e)->takedamage &&
+	                         !E (e)->nextthink),
+	                  qstr::deferred_monster_invisible_non_solid);
 	// MG_TestCheck(total_monsters == total + 1 && !(e.flags & FL_MONSTER) && e.MG_deferred, "deferred counted exactly once as future monster");
-	t0 = QI (G->total_monsters == (total + 1.0f));
-	if (t0)
-	{
-		t1 = !(float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-	}
-	t0 = QI (QF (t0) && t1);
-	qc::MG_TestCheck (float (QF (t0) && E (e)->MG_deferred), qstr::deferred_counted_exactly_once_as_future);
+	qc::MG_TestCheck (float ((G->total_monsters == (total + 1.0f)) &&
+	                         !(float)((int)E (e)->flags & (int)qk::FL_MONSTER) && E (e)->MG_deferred),
+	                  qstr::deferred_counted_exactly_once_as_future);
 	// activator = p; MG_MonsterActivate();
 	G->activator = Ent (p);
 	qc::MG_MonsterActivate (game::self ());
 	// MG_TestCheck(!e.MG_deferred && e.modelindex && e.solid == SOLID_SLIDEBOX && (e.flags & FL_MONSTER), "activation restores native VR monster model bounds");
-	t1 = E (e)->modelindex;
-	t0 = QI ((!E (e)->MG_deferred) && t1);
-	if (t0)
-	{
-		t1 = E (e)->solid == qk::SOLID_SLIDEBOX;
-	}
-	t0 = QI (QF (t0) && t1);
-	if (t0)
-	{
-		t1 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-	}
-	qc::MG_TestCheck (float (QF (t0) && t1), qstr::activation_restores_native_vr_monster);
+	qc::MG_TestCheck (float ((!E (e)->MG_deferred) && E (e)->modelindex && (E (e)->solid == qk::SOLID_SLIDEBOX) &&
+	                         (float)((int)E (e)->flags & (int)qk::FL_MONSTER)),
+	                  qstr::activation_restores_native_vr_monster);
 	// MG_MonsterRunStart();
 	qc::MG_MonsterRunStart ();
 	// MG_TestCheck(e.enemy == p && e.think == FoundTarget, "angry activation attacks triggering player");
-	t0 = QI (E (e)->enemy.ofs () == p);
-	if (t0)
-	{
-		t1 = E (e)->think == game::Fn (fnum::FoundTarget);
-	}
-	qc::MG_TestCheck (float (QF (t0) && t1), qstr::angry_activation_attacks_triggering);
+	qc::MG_TestCheck (float ((E (e)->enemy.ofs () == p) && (E (e)->think == game::Fn (fnum::FoundTarget))),
+	                  qstr::angry_activation_attacks_triggering);
 	// MG_TestCheck(total_monsters == total + 1, "activation does not count monster twice");
 	qc::MG_TestCheck (float (G->total_monsters == (total + 1.0f)), qstr::activation_does_not_count_monster_twice);
 	// void() thought = e.think; MG_MonsterActivate();
 	thought = E (e)->think.num ();
 	qc::MG_MonsterActivate (game::self ());
 	// MG_TestCheck(e.enemy == p && e.think == thought, "repeated target use cannot corrupt active attack");
-	t0 = QI (E (e)->enemy.ofs () == p);
-	if (t0)
-	{
-		t1 = E (e)->think.num () == thought;
-	}
-	qc::MG_TestCheck (float (QF (t0) && t1), qstr::repeated_target_use_cannot_corrupt);
+	qc::MG_TestCheck (float ((E (e)->enemy.ofs () == p) && (E (e)->think.num () == thought)),
+	                  qstr::repeated_target_use_cannot_corrupt);
 	// e.MG_deferred = FALSE;
 	Ent (e).set (&qfields::MG_deferred, 0.0f);
 	// float kills = killed_monsters; e.health = 1;
@@ -261,12 +215,7 @@ void MG_ActivationTest ()
 	qc::monster_knight ();
 	G->vr_agr_hold = G->vr_agr_hold - 1.0f;
 	// MG_TestCheck(e.health == 75 && e.skin == 0, "official monster flags do not enable Rogue statue"); remove(e);
-	t0 = QI (E (e)->health == 75.0f);
-	if (t0)
-	{
-		t1 = E (e)->skin == 0.0f;
-	}
-	qc::MG_TestCheck (float (QF (t0) && t1), qstr::official_monster_flags_do_not_enable);
+	qc::MG_TestCheck (float ((E (e)->health == 75.0f) && (E (e)->skin == 0.0f)), qstr::official_monster_flags_do_not_enable);
 	bi::remove (Ent (e));
 	// e = spawn(); self = e; e.classname = "monster_army"; e.spawnflags = 4096;
 	e = bi::spawn ().ofs ();
@@ -436,13 +385,7 @@ void MG_ProgressTest (float request)
 			}
 			else
 			{
-				t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-				t1 = t0 != 0.0f;
-				if (QI (t1))
-				{
-					t1 = E (e)->health > 0.0f;
-				}
-				if (t0 && t1)
+				if ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f))
 				{
 					active = active + 1.0f;
 				}
@@ -533,8 +476,7 @@ void MG_ProgressTest (float request)
 	}
 	else
 	{
-		t1 = request == 6.0f;
-		if ((request == 5.0f) || t1)
+		if ((request == 5.0f) || (request == 6.0f))
 		{
 			// entity e = find(world, classname, "trigger_changelevel");
 			e_77508 = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
@@ -586,12 +528,7 @@ void MG_ProgressTest (float request)
 					frame.loop ();
 					if (e_77510)
 					{
-						t0 = !E (e_77510)->MG_deferred;
-						if (!QI (t0))
-						{
-							t1 = QCPP_SEQ (E (e_77510)->targetname, qstr::empty);
-						}
-						t0 = t0 || t1;
+						t0 = !E (e_77510)->MG_deferred || QCPP_SEQ (E (e_77510)->targetname, qstr::empty);
 					}
 					t0 = QF (e_77510) && t0;
 					if (!QI (t0))

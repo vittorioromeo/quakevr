@@ -14,15 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -67,12 +58,10 @@ void VR_DVT_Shot (Str what)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DVT_Shot);
-	float t0;
 	// cvar_set("vr_eyeshot", "3"); // (with the UI pass: the debug lines are drawn in it)
 	bi::cvar_set (qstr::vr_eyeshot, qstr::n3);
 	// if(!cvar_hget(cvarh_vr_enabled))
-	t0 = qbi::cvar_hget (G->cvarh_vr_enabled);
-	if (!QI (t0))
+	if (!QI (qbi::cvar_hget (G->cvarh_vr_enabled)))
 	{
 		// localcmd("screenshot\n"); // (the flat view: its overlay's lines)
 		bi::localcmd (qstr::screenshot_nl);
@@ -87,10 +76,10 @@ void VR_DVT_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DVT_Frame);
+	int t90;
 	float t, n, nw, t0;
-	int t1 = I (87717); // (read before written on a path: the VM's slot)
 	int p, g_;
-	glm::vec3 mid, from, v0;
+	glm::vec3 mid, from;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
@@ -109,9 +98,9 @@ void VR_DVT_Frame ()
 		// vr_dvt_home = p.origin;
 		G->vr_dvt_home = E (p)->origin;
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 60);
-		I (OFS_RETURN) = qc::VR_AGT_Spawn (4.0f, 60.0f).ofs ();
-		g_ = I (OFS_RETURN);
-		G->vr_agt_grunt = Ent (I (OFS_RETURN));
+		t90 = qc::VR_AGT_Spawn (4.0f, 60.0f).ofs ();
+		g_ = t90;
+		G->vr_agt_grunt = Ent (t90);
 		// g.health = 400;
 		Ent (g_).set (&qfields::health, 400.0f);
 		// vr_dvt_t0 = time;
@@ -199,12 +188,7 @@ void VR_DVT_Frame ()
 	if (G->vr_agt_step == 5.0f)
 	{
 		// if(t < 0.3 && g.vr_ag_tug_pl == p)
-		t0 = t < 0.300000012f;
-		if (QI (t0))
-		{
-			t1 = QI (E (g_)->vr_ag_tug_pl.ofs () == p);
-		}
-		if (t0 && QF (t1))
+		if ((t < 0.300000012f) && (E (g_)->vr_ag_tug_pl.ofs () == p))
 		{
 			// return;
 			return;
@@ -244,9 +228,7 @@ void VR_DVT_Frame ()
 	if (G->vr_agt_step == 7.0f)
 	{
 		// if(!(isragdoll(g) && g.vr_knockdown) && t < 1)
-		t0 = bi::isragdoll (Ent (g_));
-		t0 = !(t0 && E (g_)->vr_knockdown);
-		if (t0 && (t < 1.0f))
+		if (!(bi::isragdoll (Ent (g_)) && E (g_)->vr_knockdown) && (t < 1.0f))
 		{
 			// return;
 			return;
@@ -259,12 +241,8 @@ void VR_DVT_Frame ()
 		}
 		// VR_AGT_Check("disarmviz: an active ragdoll holding its weapon", isragdoll(g) && g.vr_ag_prop != world);
 		t0 = bi::isragdoll (Ent (g_));
-		t1 = QI (t0 != 0.0f);
-		if (t1)
-		{
-			t1 = QI (E (g_)->vr_ag_prop != G->world);
-		}
-		qc::VR_AGT_Check (qstr::disarmviz_an_active_ragdoll_holding_its, float (t0 && QF (t1)));
+		qc::VR_AGT_Check (qstr::disarmviz_an_active_ragdoll_holding_its,
+		                  float (t0 && (t0 != 0.0f) && (E (g_)->vr_ag_prop != G->world)));
 		// if(g.vr_ag_prop)
 		if (E (g_)->vr_ag_prop)
 		{
@@ -279,9 +257,12 @@ void VR_DVT_Frame ()
 			// float nw = vr_ags_hits_w;
 			nw = G->vr_ags_hits_w;
 			// VR_AGS_Shot(p, from, mid + normalize(mid - from) * 16, normalize(mid - from), 1, QVR_AGS_PELLET);
-			v0 = qbi::normalize (mid - from) * 16.0f;
-			v0 = mid + v0;
-			qc::VR_AGS_Shot (Ent (p), from, v0, qbi::normalize (mid - from), 1.0f, qk::QVR_AGS_PELLET);
+			qc::VR_AGS_Shot (Ent (p),
+			                 from,
+			                 mid + (qbi::normalize (mid - from) * 16.0f),
+			                 qbi::normalize (mid - from),
+			                 1.0f,
+			                 qk::QVR_AGS_PELLET);
 			// VR_AGT_Check("disarmviz: a pellet through its weapon counted", vr_ags_hits_w + vr_ags_hits_h > n);
 			qc::VR_AGT_Check (qstr::disarmviz_a_pellet_through_its_weapon,
 			                  float ((G->vr_ags_hits_w + G->vr_ags_hits_h) > n));
@@ -315,8 +296,7 @@ void VR_DVT_Frame ()
 	// cvar_set("vr_debug_disarm", ftos(vr_dvt_was));
 	bi::cvar_set (qstr::vr_debug_disarm, Str (QI (bi::ftos (G->vr_dvt_was).bits ())));
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
-	Ent (p).set (&qfields::flags, t0);
+	Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");

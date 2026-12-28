@@ -9,15 +9,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -68,18 +59,15 @@ float VR_GameUtil_InHoneyMap ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GameUtil_InHoneyMap);
-	float t0;
 	// return (mapname == "saint") ||
 	// (mapname == "honey") ||
-	t0 = QCPP_SEQ (G->mapname, qstr::saint) || QCPP_SEQ (G->mapname, qstr::honey);
 	// (mapname == "h_hub1") ||
-	t0 = t0 || QCPP_SEQ (G->mapname, qstr::h_hub1);
 	// (mapname == "h_hub2") ||
-	t0 = t0 || QCPP_SEQ (G->mapname, qstr::h_hub2);
 	// (mapname == "h_end") ||
-	t0 = t0 || QCPP_SEQ (G->mapname, qstr::h_end);
 	// (mapname == "credits");
-	return t0 || QCPP_SEQ (G->mapname, qstr::credits);
+	return QCPP_SEQ (G->mapname, qstr::saint) || QCPP_SEQ (G->mapname, qstr::honey) ||
+	       QCPP_SEQ (G->mapname, qstr::h_hub1) || QCPP_SEQ (G->mapname, qstr::h_hub2) ||
+	       QCPP_SEQ (G->mapname, qstr::h_end) || QCPP_SEQ (G->mapname, qstr::credits);
 }
 
 // vr_gameutil.qc:29
@@ -89,8 +77,7 @@ float VR_GameUtil_EnableHoneyExtensions ()
 	const FnFrame frame (fnum::VR_GameUtil_EnableHoneyExtensions);
 	float t0;
 	// if(MG_WorldCampaign()) return FALSE;
-	t0 = qc::MG_WorldCampaign () != 0.0f;
-	if (QI (t0))
+	if (qc::MG_WorldCampaign () != 0.0f)
 	{
 		return 0.0f;
 	}

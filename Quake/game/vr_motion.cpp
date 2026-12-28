@@ -17,12 +17,6 @@ namespace g
 {
 constexpr int mh_cp = 6534;
 } // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -115,8 +109,9 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Motion_Hit);
-	float hand, ternary_77505, decap;
-	int ternary, sub, point, b, ternary_77515;
+	int t90, t91;
+	float hand, decap;
+	int ternary, sub, point, b;
 	glm::vec3 at;
 	// if(!(xAttacker.flags & FL_CLIENT) || xTarg == xAttacker)
 	if ((!(float)((int)E (xAttacker)->flags & (int)qk::FL_CLIENT)) || (xTarg == xAttacker))
@@ -128,17 +123,10 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 	if (G->hit_kind == qk::QVR_HITKIND_BASH)
 	{
 		// VR_Motion_Event(vr_bash_counter ? "parrybash" : "bash", VR_Motion_HandSub(hit_hand), hit_hand, xDamage,
-		if (G->vr_bash_counter != 0.0f)
-		{
-			ternary = qstr::parrybash.id ();
-		}
-		else
-		{
-			ternary = qstr::bash.id ();
-		}
-		I (OFS_RETURN) = qc::VR_Motion_HandSub (G->hit_hand).id ();
+		ternary = G->vr_bash_counter != 0.0f ? qstr::parrybash.id () : qstr::bash.id ();
+		t90 = qc::VR_Motion_HandSub (G->hit_hand).id ();
 		// hit_pos, xTarg, "");
-		qc::VR_Motion_Event (Str (ternary), Str (QI (F (OFS_RETURN))), G->hit_hand, xDamage, G->hit_pos, xTarg, qstr::empty);
+		qc::VR_Motion_Event (Str (ternary), Str (t90), G->hit_hand, xDamage, G->hit_pos, xTarg, qstr::empty);
 		// return;
 		return;
 	}
@@ -146,8 +134,8 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 	if (G->hit_kind == qk::QVR_HITKIND_SHOVE)
 	{
 		// VR_Motion_Event("shove", VR_Motion_HandSub(hit_hand), hit_hand, xDamage, hit_pos, xTarg, "");
-		I (OFS_RETURN) = qc::VR_Motion_HandSub (G->hit_hand).id ();
-		qc::VR_Motion_Event (qstr::shove, Str (QI (F (OFS_RETURN))), G->hit_hand, xDamage, G->hit_pos, xTarg, qstr::empty);
+		t91 = qc::VR_Motion_HandSub (G->hit_hand).id ();
+		qc::VR_Motion_Event (qstr::shove, Str (t91), G->hit_hand, xDamage, G->hit_pos, xTarg, qstr::empty);
 		// return;
 		return;
 	}
@@ -166,15 +154,7 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 		return;
 	}
 	// float hand = hit_kind == QVR_HITKIND_MELEE ? hit_hand : -1;
-	if (G->hit_kind == qk::QVR_HITKIND_MELEE)
-	{
-		ternary_77505 = G->hit_hand;
-	}
-	else
-	{
-		ternary_77505 = -1.0f;
-	}
-	hand = ternary_77505;
+	hand = G->hit_kind == qk::QVR_HITKIND_MELEE ? G->hit_hand : -1.0f;
 	// string sub = "";
 	sub = qstr::empty.id ();
 	// string point = "";
@@ -220,15 +200,13 @@ void VR_Motion_Hit (Ent xTarg, Ent xAttacker, float xDamage, float xIsVRMelee)
 		if (decap >= 0.0f)
 		{
 			// VR_Motion_Event("decap", decap ? "yes" : "no", hand, 0, at, xTarg, vr_decap_judge_why);
-			if (decap != 0.0f)
-			{
-				ternary_77515 = qstr::yes.id ();
-			}
-			else
-			{
-				ternary_77515 = qstr::no.id ();
-			}
-			qc::VR_Motion_Event (qstr::decap, Str (ternary_77515), hand, 0.0f, at, xTarg, G->vr_decap_judge_why);
+			qc::VR_Motion_Event (qstr::decap,
+			                     Str (decap != 0.0f ? qstr::yes.id () : qstr::no.id ()),
+			                     hand,
+			                     0.0f,
+			                     at,
+			                     xTarg,
+			                     G->vr_decap_judge_why);
 		}
 		// };
 	}
@@ -240,7 +218,7 @@ void VR_Motion_Sample (Ent self, Ent xTarget)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Motion_Sample);
 	float hand, t0, t1;
-	int pb, ternary, ternary_77503, bm, bo;
+	int pb, bm, bo;
 	glm::vec3 to, d, oldForward, oldRight, oldUp, parry, guard, v0;
 	// for(hand = 0; hand < 2; ++hand)
 	hand = 0.0f;
@@ -356,29 +334,12 @@ void VR_Motion_Sample (Ent self, Ent xTarget)
 			}
 			// if(VR_Parry_WeaponLine(self, hand))
 		}
-		t0 = qc::VR_Parry_WeaponLine (self, hand) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_Parry_WeaponLine (self, hand) != 0.0f)
 		{
 			// motionvalue(hand == cVR_MainHand ? "m_butt" : "o_butt", vr_parry_butt);
-			if (hand == qk::cVR_MainHand)
-			{
-				ternary = qstr::m_butt.id ();
-			}
-			else
-			{
-				ternary = qstr::o_butt.id ();
-			}
-			bi::motionvalue (Str (ternary), G->vr_parry_butt);
+			bi::motionvalue (Str (hand == qk::cVR_MainHand ? qstr::m_butt.id () : qstr::o_butt.id ()), G->vr_parry_butt);
 			// motionvalue(hand == cVR_MainHand ? "m_end" : "o_end", vr_parry_end);
-			if (hand == qk::cVR_MainHand)
-			{
-				ternary_77503 = qstr::m_end.id ();
-			}
-			else
-			{
-				ternary_77503 = qstr::o_end.id ();
-			}
-			bi::motionvalue (Str (ternary_77503), G->vr_parry_end);
+			bi::motionvalue (Str (hand == qk::cVR_MainHand ? qstr::m_end.id () : qstr::o_end.id ()), G->vr_parry_end);
 		}
 		// }
 		hand = hand + 1.0f;
@@ -394,8 +355,7 @@ void VR_Motion_Sample (Ent self, Ent xTarget)
 		// d_z = 0;
 		d.z = 0.0f;
 		// if(vlen(d) > 0.1)
-		t0 = qbi::vlen (d) > 0.100000001f;
-		if (QI (t0))
+		if (qbi::vlen (d) > 0.100000001f)
 		{
 			// to = normalize(d);
 			to = qbi::normalize (d);
@@ -496,8 +456,7 @@ void VR_Motion_Equip (Ent self, float xHand, float xWid, float xFlags)
 	}
 	// VRGiveEntWeapon(self, xHand, xWid, xFlags & QVR_WPNFLAG_USE_SECONDARY_AMMO, WeaponIdToBaseClipSize(xWid));
 	t0 = (float)((int)xFlags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
-	F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (xWid);
-	qc::VRGiveEntWeapon (self, xHand, xWid, t0, F (OFS_RETURN));
+	qc::VRGiveEntWeapon (self, xHand, xWid, t0, qc::WeaponIdToBaseClipSize (xWid));
 	// W_SetCurrentAmmoFor(xHand);
 	qc::W_SetCurrentAmmoFor (self, xHand);
 	// };

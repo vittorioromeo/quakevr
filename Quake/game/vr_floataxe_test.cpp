@@ -15,16 +15,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -148,10 +142,7 @@ float VR_FA_Floats (Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FA_Floats);
-	float t0;
-	int t2 = I (85778); // (read before written on a path: the VM's slot)
 	int h;
-	bool t1;
 	// if(w.movetype != MOVETYPE_NONE)
 	if (E (w)->movetype != qk::MOVETYPE_NONE)
 	{
@@ -159,8 +150,7 @@ float VR_FA_Floats (Ent w)
 		return 0.0f;
 	}
 	// if(!VR_AxeStick_IsStuck(w))
-	t0 = qc::VR_AxeStick_IsStuck (w);
-	if (!QI (t0))
+	if (!QI (qc::VR_AxeStick_IsStuck (w)))
 	{
 		// return TRUE;
 		return 1.0f;
@@ -168,23 +158,8 @@ float VR_FA_Floats (Ent w)
 	// entity h = w.vr_stick_ent;
 	h = E (w)->vr_stick_ent.ofs ();
 	// return VR_AxeStick_InMonster(w) && (h == world || h.model == "" || h.modelindex != vr_fa_model);
-	t0 = qc::VR_AxeStick_InMonster (w);
-	t1 = t0 != 0.0f;
-	if (t1)
-	{
-		t1 = h == G->world.ofs ();
-		if (!t1)
-		{
-			t2 = QI (QCPP_SEQ (E (h)->model, qstr::empty));
-		}
-		t1 = t1 || QF (t2);
-		if (!t1)
-		{
-			t2 = QI (E (h)->modelindex != G->vr_fa_model);
-		}
-		t1 = t1 || QF (t2);
-	}
-	return t0 && t1;
+	return qc::VR_AxeStick_InMonster (w) &&
+	       ((h == G->world.ofs ()) || QCPP_SEQ (E (h)->model, qstr::empty) || (E (h)->modelindex != G->vr_fa_model));
 }
 
 // vr_floataxe_test.qc:64
@@ -212,10 +187,11 @@ void VR_FA_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FA_Frame);
-	float t2 = F (85777); // (read before written on a path: the VM's slot)
-	float t, head, fly, drop, ternary_77515, inIt, fell, t0;
+	float t90;
+	int t91, t93;
+	float t, head, fly, drop, inIt, fell, t0;
 	int p, m, w, name;
-	glm::vec3 at, ternary, go, v0;
+	glm::vec3 at, go;
 	// entity p = self;
 	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
@@ -254,8 +230,8 @@ void VR_FA_Frame ()
 		// makevectors([0, p.angles_y, 0]);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 		// vr_et_m = VR_Test_Spawn(p, VR_FA_Kind(vr_fa_case), p.origin + v_forward * 160, p.angles_y + 180);
-		F (OFS_RETURN) = qc::VR_FA_Kind (G->vr_fa_case);
-		G->vr_et_m = qc::VR_Test_Spawn (Ent (p), F (OFS_RETURN), E (p)->origin + (G->v_forward * 160.0f), E (p)->angles.y + 180.0f);
+		t90 = qc::VR_FA_Kind (G->vr_fa_case);
+		G->vr_et_m = qc::VR_Test_Spawn (Ent (p), t90, E (p)->origin + (G->v_forward * 160.0f), E (p)->angles.y + 180.0f);
 		// VR_ET_To(1);
 		qc::VR_ET_To (1.0f);
 		// return;
@@ -287,20 +263,11 @@ void VR_FA_Frame ()
 		// float head = VR_FA_AtHead(vr_fa_case);
 		head = qc::VR_FA_AtHead (G->vr_fa_case);
 		// vector at = head ? VR_FA_Head(m) : (limbplace(m, 0, 3) + '0 0 6');
-		if (head != 0.0f)
-		{
-			v0 = qc::VR_FA_Head (Ent (m));
-			ternary = v0;
-		}
-		else
-		{
-			ternary = bi::limbplace (Ent (m), 0.0f, 3.0f) + glm::vec3 (0.0f, 0.0f, 6.0f);
-		}
-		at = ternary;
+		at = head != 0.0f ? qc::VR_FA_Head (Ent (m)) : bi::limbplace (Ent (m), 0.0f, 3.0f) + glm::vec3 (0.0f, 0.0f, 6.0f);
 		// VR_Test_Print(sprintf("%s: %s: aimed at %v from its origin (box top %g)\n", vr_test_tag, VR_FA_Name(vr_fa_case), at - m.origin, m.maxs_z));
-		I (OFS_RETURN) = qc::VR_FA_Name (G->vr_fa_case).id ();
+		t91 = qc::VR_FA_Name (G->vr_fa_case).id ();
 		qc::VR_Test_Print (Str (QI (
-		    bi::sprintf (qstr::s_s_aimed_at_v_from, G->vr_test_tag, F (OFS_RETURN), at - E (m)->origin, E (m)->maxs.z).bits ())));
+		    bi::sprintf (qstr::s_s_aimed_at_v_from, G->vr_test_tag, QF (t91), at - E (m)->origin, E (m)->maxs.z).bits ())));
 		// vector go = at - (p.origin + '0 0 22');
 		go = at - (E (p)->origin + glm::vec3 (0.0f, 0.0f, 22.0f));
 		// go_z = 0;
@@ -308,21 +275,11 @@ void VR_FA_Frame ()
 		// go = normalize(go);
 		go = qbi::normalize (go);
 		// float fly = VR_FA_FROM / (VR_ET_SPEED * VRMetersToUnits());
-		F (OFS_RETURN) = qc::VRMetersToUnits ();
-		fly = qk::VR_FA_FROM / (qk::VR_ET_SPEED * F (OFS_RETURN));
+		fly = qk::VR_FA_FROM / (qk::VR_ET_SPEED * qc::VRMetersToUnits ());
 		// float drop = 0.5 * cvar_hget(cvarh_sv_gravity) * fly * fly;
-		t0 = 0.5f * qbi::cvar_hget (G->cvarh_sv_gravity);
-		drop = (t0 * fly) * fly;
+		drop = ((0.5f * qbi::cvar_hget (G->cvarh_sv_gravity)) * fly) * fly;
 		// m.health = head ? 1 : max(m.health, 500); // (the head: its blow kills, as decap_test.sh's `thrown`)
-		if (head != 0.0f)
-		{
-			ternary_77515 = 1.0f;
-		}
-		else
-		{
-			ternary_77515 = qbi::max_ (E (m)->health, 500.0f);
-		}
-		Ent (m).set (&qfields::health, ternary_77515);
+		Ent (m).set (&qfields::health, head != 0.0f ? 1.0f : qbi::max_ (E (m)->health, 500.0f));
 		// if(!head)
 		if (!QI (head))
 		{
@@ -347,20 +304,14 @@ void VR_FA_Frame ()
 	if (G->vr_et_s == 2.0f)
 	{
 		// if(w.throwhit == QVR_THROWHIT_HIT || w.vr_stick_kind != 0 || t > VR_FA_GIVEUP)
-		t0 = E (w)->throwhit == qk::QVR_THROWHIT_HIT;
-		if (!QI (t0))
-		{
-			t2 = E (w)->vr_stick_kind != 0.0f;
-		}
-		t0 = t0 || t2;
-		if (t0 || (t > qk::VR_FA_GIVEUP))
+		if ((E (w)->throwhit == qk::QVR_THROWHIT_HIT) || (E (w)->vr_stick_kind != 0.0f) || (t > qk::VR_FA_GIVEUP))
 		{
 			// VR_FA_Name(vr_fa_case), t, w.vr_stick_kind, w.movetype, m.health, m.vr_headless));
-			I (OFS_RETURN) = qc::VR_FA_Name (G->vr_fa_case).id ();
+			t93 = qc::VR_FA_Name (G->vr_fa_case).id ();
 			qc::VR_Test_Print (Str (QI (
 			    bi::sprintf (qstr::s_s_struck_at_2f_s,
 			                 G->vr_test_tag,
-			                 F (OFS_RETURN),
+			                 QF (t93),
 			                 t,
 			                 E (w)->vr_stick_kind,
 			                 E (w)->movetype,
@@ -368,19 +319,12 @@ void VR_FA_Frame ()
 			                 E (m)->vr_headless)
 			        .bits ())));
 			// if(!VR_FA_AtHead(vr_fa_case))
-			t0 = qc::VR_FA_AtHead (G->vr_fa_case);
-			if (!QI (t0))
+			if (!QI (qc::VR_FA_AtHead (G->vr_fa_case)))
 			{
 				// cvar_set("vr_decap_thrown", ftos(vr_fa_keepcut));
 				bi::cvar_set (qstr::vr_decap_thrown, Str (QI (bi::ftos (G->vr_fa_keepcut).bits ())));
 				// float inIt = VR_AxeStick_InMonster(w) && w.vr_stick_ent == m;
-				t0 = qc::VR_AxeStick_InMonster (Ent (w));
-				t2 = t0 != 0.0f;
-				if (QI (t2))
-				{
-					t2 = E (w)->vr_stick_ent.ofs () == m;
-				}
-				inIt = t0 && t2;
+				inIt = qc::VR_AxeStick_InMonster (Ent (w)) && (E (w)->vr_stick_ent.ofs () == m);
 				// VR_Test_Check(inIt, sprintf("%s: the axe stays in the body (kind %g)", VR_FA_Name(vr_fa_case), w.vr_stick_kind));
 				I (OFS_RETURN) = qc::VR_FA_Name (G->vr_fa_case).id ();
 				bi::sprintf (qstr::s_the_axe_stays_in_the, F (OFS_RETURN), E (w)->vr_stick_kind);
@@ -478,8 +422,7 @@ void VR_FA_Frame ()
 		bi::sprintf (qstr::s_never_floating_g_frames_held, name, G->vr_fa_floatcount);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(!VR_AxeStick_IsStuck(w) && w.movetype != MOVETYPE_NONE && fell >= 8,
-		t0 = !qc::VR_AxeStick_IsStuck (Ent (w)) && E (w)->movetype != qk::MOVETYPE_NONE;
-		t0 = t0 && (fell >= 8.0f);
+		t0 = !qc::VR_AxeStick_IsStuck (Ent (w)) && E (w)->movetype != qk::MOVETYPE_NONE && (fell >= 8.0f);
 		// sprintf("%s: the axe falls (%.1f units in %g s, 8 at least; kind %g, movetype %g)", name, fell, VR_FA_WATCH, w.vr_stick_kind, w.movetype));
 		bi::sprintf (qstr::s_the_axe_falls_1f_units, name, fell, qk::VR_FA_WATCH, E (w)->vr_stick_kind, E (w)->movetype);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));

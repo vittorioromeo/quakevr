@@ -14,15 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -99,12 +90,10 @@ void sword_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_die);
-	int t0;
 	// self.effects=0;
 	self.set (&qfields::effects, 0.0f);
 	// if(VR_ADMelee_PhantomDrop())
-	t0 = QI (qc::VR_ADMelee_PhantomDrop (self) != 0.0f);
-	if (t0)
+	if (qc::VR_ADMelee_PhantomDrop (self) != 0.0f)
 	{
 		// self.solid = SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
@@ -118,8 +107,7 @@ void sword_die (Ent self)
 		return;
 	}
 	// if(random() < 0.5)
-	t0 = QI (qbi::random () < 0.5f);
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		// sword_die1();
 		game::playFrame (game::Fn (fnum::sword_die1));
@@ -175,15 +163,13 @@ void monster_sword (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_sword);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/sword.mdl", "sound/knight/ksight.wav", "sound/knight/sword1.wav", "sound/player/axhit2.wav"), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::progs_sword_mdl,
-	                                            qstr::sound_knight_ksight_wav,
-	                                            qstr::sound_knight_sword1_wav,
-	                                            qstr::sound_player_axhit2_wav),
-	                               qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::progs_sword_mdl,
+	                                                qstr::sound_knight_ksight_wav,
+	                                                qstr::sound_knight_sword1_wav,
+	                                                qstr::sound_player_axhit2_wav),
+	                                   qstr::rogue)))
 	{
 		return;
 	}
@@ -204,8 +190,7 @@ void monster_sword (Ent self)
 	// precache_sound("player/axhit2.wav");
 	bi::precache_sound (qstr::player_axhit2_wav);
 	// if(cvar_hget(cvarh_vr_admelee_drops))
-	t0 = qbi::cvar_hget (G->cvarh_vr_admelee_drops) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_admelee_drops) != 0.0f)
 	{
 		// VR_ADMelee_Ensure(VR_ADMELEE_PHANTOM); // (the sword it falls as: made and precached now)
 		qc::VR_ADMelee_Ensure (qk::VR_ADMELEE_PHANTOM);

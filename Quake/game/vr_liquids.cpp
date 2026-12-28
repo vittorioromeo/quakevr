@@ -13,9 +13,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int vr_liquid_next = 2591;
@@ -23,9 +20,6 @@ constexpr int vr_liquid_air = 2593;
 constexpr int flags = 76;
 constexpr int takedamage = 59;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -102,24 +96,17 @@ float VR_Liquid_Touches (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_Touches);
-	float t0;
 	glm::vec3 mid;
 	// if(e.flags & FL_CLIENT)
 	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// return e.waterlevel >= 1 && VR_Liquid_Is(e.watertype);
-		t0 = E (e)->waterlevel >= 1.0f;
-		if (QI (t0))
-		{
-			F (OFS_RETURN) = qc::VR_Liquid_Is (E (e)->watertype);
-		}
-		return t0 && F (OFS_RETURN);
+		return (E (e)->waterlevel >= 1.0f) && qc::VR_Liquid_Is (E (e)->watertype);
 	}
 	// vector mid = (e.absmin + e.absmax) * 0.5;
 	mid = (E (e)->absmin + E (e)->absmax) * 0.5f;
 	// if(VR_Liquid_Is(pointcontents(mid)))
-	t0 = qc::VR_Liquid_Is (bi::pointcontents (mid)) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Liquid_Is (bi::pointcontents (mid)) != 0.0f)
 	{
 		// return TRUE;
 		return 1.0f;
@@ -198,11 +185,10 @@ float VR_Liquid_Level (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_Level);
-	float headContents, c, t1;
+	float headContents, c;
 	glm::vec3 head, p;
 	// if(isragdoll(e))
-	t1 = bi::isragdoll (e) != 0.0f;
-	if (QI (t1))
+	if (bi::isragdoll (e) != 0.0f)
 	{
 		// vector head = ragdollcut(e, 6);
 		head = bi::ragdollcut (e, 6.0f);
@@ -224,8 +210,7 @@ float VR_Liquid_Level (Ent e)
 	// float c = pointcontents(p);
 	c = bi::pointcontents (p);
 	// if(c != CONTENT_WATER && c != CONTENT_SLIME && c != CONTENT_LAVA)
-	t1 = (c != qk::CONTENT_WATER) && (c != qk::CONTENT_SLIME);
-	if (t1 && (c != qk::CONTENT_LAVA))
+	if ((c != qk::CONTENT_WATER) && (c != qk::CONTENT_SLIME) && (c != qk::CONTENT_LAVA))
 	{
 		// vr_liquid_type = CONTENT_EMPTY;
 		G->vr_liquid_type = qk::CONTENT_EMPTY;
@@ -245,8 +230,7 @@ float VR_Liquid_Level (Ent e)
 		return 1.0f;
 	}
 	// if(isragdoll(e))
-	t1 = bi::isragdoll (e) != 0.0f;
-	if (QI (t1))
+	if (bi::isragdoll (e) != 0.0f)
 	{
 		// p = ragdollcut(e, 6);
 		p = bi::ragdollcut (e, 6.0f);
@@ -261,8 +245,7 @@ float VR_Liquid_Level (Ent e)
 	}
 	else
 	{
-		t1 = E (e)->origin.z + E (e)->mins.z;
-		p.z = t1 + ((E (e)->maxs.z - E (e)->mins.z) * 0.75f);
+		p.z = (E (e)->origin.z + E (e)->mins.z) + ((E (e)->maxs.z - E (e)->mins.z) * 0.75f);
 		// c = pointcontents(p);
 	}
 	c = bi::pointcontents (p);
@@ -282,7 +265,7 @@ float VR_Liquid_Immune (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_Immune);
 	float t0;
-	int t1 = I (83838); // (read before written on a path: the VM's slot)
+	int t1;
 	// if(e.flags & FL_SWIM)
 	if ((float)((int)E (e)->flags & (int)qk::FL_SWIM) != 0.0f)
 	{
@@ -290,33 +273,11 @@ float VR_Liquid_Immune (Ent e)
 		return 1.0f;
 	}
 	// if(e.classname == "monster_boss" || e.classname == "monster_oldone" || e.classname == "monster_oldone_new" || e.classname == "monster_armagon" ||
-	t0 = QCPP_SEQ (E (e)->classname, qstr::monster_boss);
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::monster_oldone));
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::monster_oldone_new));
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::monster_armagon));
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		// e.classname == "monster_dragon" || e.classname == "monster_lava_man" || VR_IsDummy(e))
-		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::monster_dragon));
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::monster_lava_man));
-	}
-	if ((t0 || QF (t1)) || qc::VR_IsDummy (e))
+	// e.classname == "monster_dragon" || e.classname == "monster_lava_man" || VR_IsDummy(e))
+	if ((QCPP_SEQ (E (e)->classname, qstr::monster_boss) || QCPP_SEQ (E (e)->classname, qstr::monster_oldone) ||
+	     QCPP_SEQ (E (e)->classname, qstr::monster_oldone_new) || QCPP_SEQ (E (e)->classname, qstr::monster_armagon) ||
+	     QCPP_SEQ (E (e)->classname, qstr::monster_dragon) || QCPP_SEQ (E (e)->classname, qstr::monster_lava_man)) ||
+	    qc::VR_IsDummy (e))
 	{
 		// return TRUE;
 		return 1.0f;
@@ -328,12 +289,7 @@ float VR_Liquid_Immune (Ent e)
 	{
 		t1 = QI ((float)((int)E (e)->spawnflags & (int)16384.0f));
 	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)E (e)->flags & (int)qk::FL_MONSTER));
-	}
-	if (t0 && QF (t1))
+	if (t0 && QF (t1) && (float)((int)E (e)->flags & (int)qk::FL_MONSTER))
 	{
 		// return TRUE;
 		return 1.0f;
@@ -375,8 +331,9 @@ void VR_Liquid_Monster (Ent e, float hurt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_Monster);
-	float level, kind, drownDamage, ternary, dmg, t0;
-	int ternary_77505, ternary_77507, t1;
+	float t90;
+	float level, kind, drownDamage, dmg;
+	int t1;
 	// e.vr_liquid_next = time + VR_LIQUID_LOOK;
 	e.set (&qfields::vr_liquid_next, G->time + qk::VR_LIQUID_LOOK);
 	// if(e.health <= 0)
@@ -386,8 +343,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		return;
 	}
 	// if(VR_Liquid_Immune(e))
-	t0 = qc::VR_Liquid_Immune (e) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Liquid_Immune (e) != 0.0f)
 	{
 		// return;
 		return;
@@ -395,8 +351,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 	// float level = VR_Liquid_Level(e);
 	level = qc::VR_Liquid_Level (e);
 	// if(VR_Liquid_IsWet(vr_liquid_type))
-	t0 = qc::VR_Liquid_IsWet (G->vr_liquid_type) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Liquid_IsWet (G->vr_liquid_type) != 0.0f)
 	{
 		// VR_Status_Soak(e, level); // (wet: the status component, vr_status.qc)
 		qc::VR_Status_Soak (e, level);
@@ -404,8 +359,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 	// float kind = vr_liquid_type;
 	kind = G->vr_liquid_type;
 	// if(kind == CONTENT_WATER && level == 3 && hurt)
-	t1 = QI (level == 3.0f);
-	if (((kind == qk::CONTENT_WATER) && QF (t1)) && hurt)
+	if (((kind == qk::CONTENT_WATER) && (level == 3.0f)) && hurt)
 	{
 		// if(!e.vr_liquid_air)
 		if (!QI (E (e)->vr_liquid_air))
@@ -417,18 +371,12 @@ void VR_Liquid_Monster (Ent e, float hurt)
 			e.set (&qfields::vr_liquid_dmg, 2.0f);
 		}
 		// if(time >= e.vr_liquid_air && time >= e.vr_liquid_drown)
-		t0 = G->time >= E (e)->vr_liquid_air;
-		if (QI (t0))
-		{
-			t1 = QI (G->time >= E (e)->vr_liquid_drown);
-		}
-		if (t0 && QF (t1))
+		if ((G->time >= E (e)->vr_liquid_air) && (G->time >= E (e)->vr_liquid_drown))
 		{
 			// e.vr_liquid_drown = time + 1;
 			e.set (&qfields::vr_liquid_drown, G->time + 1.0f);
 			// if(VR_Knockdown_Drown(e))
-			t0 = qc::VR_Knockdown_Drown (e) != 0.0f;
-			if (QI (t0))
+			if (qc::VR_Knockdown_Drown (e) != 0.0f)
 			{
 				// e.vr_liquid_in = kind;
 				e.set (&qfields::vr_liquid_in, kind);
@@ -438,15 +386,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 			// e.vr_liquid_dmg = min(15, e.vr_liquid_dmg + 2);
 			e.set (&qfields::vr_liquid_dmg, qbi::min_ (15.0f, E (e)->vr_liquid_dmg + 2.0f));
 			// float drownDamage = e.classname == "monster_zombie" ? e.health + 40 : e.vr_liquid_dmg;
-			if (QCPP_SEQ (E (e)->classname, qstr::monster_zombie))
-			{
-				ternary = E (e)->health + 40.0f;
-			}
-			else
-			{
-				ternary = E (e)->vr_liquid_dmg;
-			}
-			drownDamage = ternary;
+			drownDamage = QCPP_SEQ (E (e)->classname, qstr::monster_zombie) ? E (e)->health + 40.0f : E (e)->vr_liquid_dmg;
 			// T_Damage(e, world, world, drownDamage);
 			qc::T_Damage (e, G->world, G->world, drownDamage);
 			// dprint(sprintf("liquid: %s drowned for %g, health %g\n", e.classname, e.vr_liquid_dmg, e.health));
@@ -478,16 +418,12 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		// e.vr_liquid_next = time + 1;
 		e.set (&qfields::vr_liquid_next, G->time + 1.0f);
 		// e.classname, kind == CONTENT_LAVA ? "lava" : "slime", level, time, e.health));
-		if (kind == qk::CONTENT_LAVA)
-		{
-			ternary_77505 = qstr::lava.id ();
-		}
-		else
-		{
-			ternary_77505 = qstr::slime.id ();
-		}
-		bi::dprint (
-		    bi::sprintf (qstr::liquid_s_in_s_level_g, E (e)->classname.bits (), ternary_77505, level, G->time, E (e)->health));
+		bi::dprint (bi::sprintf (qstr::liquid_s_in_s_level_g,
+		                         E (e)->classname.bits (),
+		                         kind == qk::CONTENT_LAVA ? qstr::lava.id () : qstr::slime.id (),
+		                         level,
+		                         G->time,
+		                         E (e)->health));
 		// return;
 		return;
 	}
@@ -519,12 +455,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		// dmg = VR_Liquid_BurnDamage(kind, level);
 		dmg = qc::VR_Liquid_BurnDamage (kind, level);
 		// if(e.health > 0 && e.classname == "monster_zombie")
-		t0 = E (e)->health > 0.0f;
-		if (QI (t0))
-		{
-			t1 = QI (QCPP_SEQ (E (e)->classname, qstr::monster_zombie));
-		}
-		if (t0 && QF (t1))
+		if ((E (e)->health > 0.0f) && QCPP_SEQ (E (e)->classname, qstr::monster_zombie))
 		{
 			// dmg = e.health + 40; // burnt up: a zombie only dies of a hit its size (zombie_pain)
 			dmg = E (e)->health + 40.0f;
@@ -536,29 +467,20 @@ void VR_Liquid_Monster (Ent e, float hurt)
 	}
 	else
 	{
-		F (OFS_RETURN) = qc::VR_Liquid_BurnEvery (kind);
-		e.set (&qfields::vr_liquid_next, G->time + F (OFS_RETURN));
+		t90 = qc::VR_Liquid_BurnEvery (kind);
+		e.set (&qfields::vr_liquid_next, G->time + t90);
 		// dmg = VR_Liquid_BurnDamage(kind, level);
 		dmg = qc::VR_Liquid_BurnDamage (kind, level);
 		// T_Damage(e, world, world, dmg);
 	}
 	qc::T_Damage (e, G->world, G->world, dmg);
 	// if(cvar_hget(cvarh_vr_debug_shots))
-	t0 = qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
 		// kind == CONTENT_LAVA ? "lava" : "slime", level, dmg, time, e.health));
-		if (kind == qk::CONTENT_LAVA)
-		{
-			ternary_77507 = qstr::lava.id ();
-		}
-		else
-		{
-			ternary_77507 = qstr::slime.id ();
-		}
 		bi::dprint (bi::sprintf (qstr::liquid_s_in_s_level_g_2,
 		                         E (e)->classname.bits (),
-		                         ternary_77507,
+		                         kind == qk::CONTENT_LAVA ? qstr::lava.id () : qstr::slime.id (),
 		                         level,
 		                         dmg,
 		                         G->time,

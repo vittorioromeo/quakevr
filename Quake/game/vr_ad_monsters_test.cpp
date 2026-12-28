@@ -14,16 +14,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -64,7 +58,6 @@ void AD_MT_Report ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_MT_Report);
-	float t1 = F (86936); // (read before written on a path: the VM's slot)
 	float n, count, reg, rig, alive, t0;
 	int e, f;
 	// float n = 0;
@@ -77,15 +70,8 @@ void AD_MT_Report ()
 		if (!e)
 			break;
 		// if(!(e.flags & FL_MONSTER) || !(e.ad_classtype || e.dw_mon) || e.vr_ad_tested)
-		t0 = !(float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-		if (!QI (t0))
-		{
-			t1 = E (e)->ad_classtype;
-			t1 = !(t1 || E (e)->dw_mon);
-		}
-		t0 = t0 || t1;
-		t1 = E (e)->vr_ad_tested;
-		if (t0 || t1)
+		if (!(float)((int)E (e)->flags & (int)qk::FL_MONSTER) || !(E (e)->ad_classtype || E (e)->dw_mon) ||
+		    E (e)->vr_ad_tested)
 		{
 			// continue;
 			// float count = 0, reg = 0, rig = 0, alive = 0;
@@ -105,18 +91,8 @@ void AD_MT_Report ()
 					break;
 				// if((f.flags & FL_MONSTER) && (f.ad_classtype || f.dw_mon) && f.classname == e.classname)
 				t0 = (float)((int)E (f)->flags & (int)qk::FL_MONSTER);
-				t1 = t0 != 0.0f;
-				if (QI (t1))
-				{
-					t1 = E (f)->ad_classtype;
-					t1 = t1 || E (f)->dw_mon;
-				}
-				t0 = t0 && t1;
-				if (QI (t0))
-				{
-					t1 = QCPP_SEQ (E (f)->classname, E (e)->classname);
-				}
-				if (t0 && t1)
+				if (t0 && (t0 != 0.0f) && (E (f)->ad_classtype || E (f)->dw_mon) &&
+				    QCPP_SEQ (E (f)->classname, E (e)->classname))
 				{
 					// f.vr_ad_tested = 1;
 					Ent (f).set (&qfields::vr_ad_tested, 1.0f);
@@ -128,8 +104,7 @@ void AD_MT_Report ()
 						reg = reg + 1.0f;
 					}
 					// if(canragdoll(f)) { rig++; }
-					t0 = bi::canragdoll (Ent (f)) != 0.0f;
-					if (QI (t0))
+					if (bi::canragdoll (Ent (f)) != 0.0f)
 					{
 						rig = rig + 1.0f;
 					}
@@ -178,7 +153,7 @@ Ent AD_MT_Find ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_MT_Find);
-	float bestd, t0, t1;
+	float bestd;
 	int p, best, e;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -194,21 +169,8 @@ Ent AD_MT_Find ()
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && (e.ad_classtype || e.dw_mon) && e.modelindex && vlen(e.origin - p.origin) < bestd)
-		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (e)->ad_classtype;
-			t1 = t1 || E (e)->dw_mon;
-		}
-		t0 = t0 && t1;
-		t1 = E (e)->modelindex;
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = qbi::vlen (E (e)->origin - E (p)->origin) < bestd;
-		}
-		if (t0 && t1)
+		if ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->ad_classtype || E (e)->dw_mon) &&
+		    E (e)->modelindex && (qbi::vlen (E (e)->origin - E (p)->origin) < bestd))
 		{
 			// best = e;
 			best = e;
@@ -299,7 +261,7 @@ void AD_MonstersTestFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_MonstersTestFrame);
 	float t2 = F (77512); // (read before written on a path: the VM's slot)
-	float request, ternary, before, r, t0, t1;
+	float request, before, r, t0, t1;
 	int p, m, p5, m5, e5;
 	// float request = cvar_hget(cvarh_vr_ad_mtest);
 	request = qbi::cvar_hget (G->cvarh_vr_ad_mtest);
@@ -344,16 +306,7 @@ void AD_MonstersTestFrame ()
 		{
 			const SelfScope selfScope {Ent (p)};
 			// T_Damage(m, p, p, request == 3 ? max(1, m.health) : 1000);
-			if (request == 3.0f)
-			{
-				t0 = qbi::max_ (1.0f, E (m)->health);
-				ternary = t0;
-			}
-			else
-			{
-				ternary = 1000.0f;
-			}
-			qc::T_Damage (Ent (m), Ent (p), Ent (p), ternary);
+			qc::T_Damage (Ent (m), Ent (p), Ent (p), request == 3.0f ? qbi::max_ (1.0f, E (m)->health) : 1000.0f);
 			// self = oldSelf;
 		}
 		// m.ad_gibbed, m.modelindex != 0));

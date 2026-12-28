@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -92,7 +86,6 @@ void cu_GotoNextMap ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_GotoNextMap);
-	float t0;
 	int cu_e;
 	// entity cu_e = nextent(world);
 	cu_e = bi::nextent (G->world).ofs ();
@@ -109,8 +102,7 @@ void cu_GotoNextMap ()
 	}
 	// }
 	// if (cvar("samelevel")) // if samelevel is set, stay on same level
-	t0 = bi::cvar (qstr::samelevel) != 0.0f;
-	if (QI (t0))
+	if (bi::cvar (qstr::samelevel) != 0.0f)
 	{
 		// changelevel (mapname); // name of current level
 		bi::changelevel (G->mapname);
@@ -127,7 +119,6 @@ void cu_ExitIntermission ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ExitIntermission);
-	float t0;
 	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -168,8 +159,7 @@ void cu_ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e1m7_bsp))
 		{
 			// if (!cvar("registered"))
-			t0 = bi::cvar (qstr::registered);
-			if (!QI (t0))
+			if (!QI (bi::cvar (qstr::registered)))
 			{
 				// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 				qc::WriteByte (to::everyone (), qk::SVC_FINALE);
@@ -222,8 +212,7 @@ void cu_ExitIntermission ()
 	if (G->cu_intermission == 3.0f)
 	{
 		// if (!cvar("registered"))
-		t0 = bi::cvar (qstr::registered);
-		if (!QI (t0))
+		if (!QI (bi::cvar (qstr::registered)))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_SELLSCREEN);
 			qc::WriteByte (to::everyone (), qk::SVC_SELLSCREEN);
@@ -637,6 +626,7 @@ float cu_changelevel_check_coop ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_changelevel_check_coop);
+	int t90;
 	float cu_timelimit, cu_exited;
 	int cu_pl;
 	// if (!coop) return cu_TRUE;
@@ -694,8 +684,8 @@ float cu_changelevel_check_coop ()
 	// cu_activator.deadflag = cu_DEAD_SPECTATING; // never coming back
 	G->cu_activator.set (&qfields::deadflag, qk::cu_DEAD_SPECTATING);
 	// cu_move_player_to_intermission(cu_activator, cu_FindIntermission());
-	I (OFS_RETURN) = qc::cu_FindIntermission ().ofs ();
-	qc::cu_move_player_to_intermission (G->cu_activator, Ent (QI (F (OFS_RETURN))));
+	t90 = qc::cu_FindIntermission ().ofs ();
+	qc::cu_move_player_to_intermission (G->cu_activator, Ent (t90));
 	// return cu_FALSE;
 	return 0.0f;
 }
@@ -705,7 +695,6 @@ void cu_changelevel_do (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_changelevel_do);
-	float t0;
 	// if (coop || deathmatch)
 	if (G->coop || G->deathmatch)
 	{
@@ -722,8 +711,7 @@ void cu_changelevel_do (Ent self)
 		G->cu_inter_text = self->message;
 	}
 	// if ( (self.spawnflags & 1) && (deathmatch == 0) )
-	t0 = (float)((int)self->spawnflags & (int)1.0f);
-	if (t0 && (G->deathmatch == 0.0f))
+	if ((float)((int)self->spawnflags & (int)1.0f) && (G->deathmatch == 0.0f))
 	{
 		// cu_GotoNextMap();
 		qc::cu_GotoNextMap ();
@@ -731,8 +719,7 @@ void cu_changelevel_do (Ent self)
 		return;
 	}
 	// if (cu_changelevel_check_coop())
-	t0 = qc::cu_changelevel_check_coop () != 0.0f;
-	if (QI (t0))
+	if (qc::cu_changelevel_check_coop () != 0.0f)
 	{
 		// self.think = cu_execute_changelevel;
 		self.set (&qfields::think, game::Fn (fnum::cu_execute_changelevel));
@@ -749,11 +736,8 @@ void cu_changelevel_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_changelevel_touch);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (!cu_CheckValidTouch()) return;
-	t0 = qc::cu_CheckValidTouch ();
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
 	}
@@ -766,13 +750,7 @@ void cu_changelevel_touch ()
 	if (G->deathmatch != 0.0f)
 	{
 		// if ((cvar("noexit") == 1) || ((cvar("noexit") == 2) && (mapname != "start")))
-		t0 = bi::cvar (qstr::noexit) == 1.0f;
-		if (!QI (t0))
-		{
-			t1 = bi::cvar (qstr::noexit) == 2.0f;
-			t1 = t1 && QCPP_SNE (G->mapname, qstr::start);
-		}
-		if (t0 || t1)
+		if ((bi::cvar (qstr::noexit) == 1.0f) || ((bi::cvar (qstr::noexit) == 2.0f) && QCPP_SNE (G->mapname, qstr::start)))
 		{
 			// cu_T_Damage (other, self, self, 50000);
 			qc::cu_T_Damage (G->other, G->self, G->self, 50000.0f, 0.0f);
@@ -805,10 +783,8 @@ void cu_trigger_changelevel (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_changelevel);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -838,10 +814,8 @@ void cu_target_changelevel (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_changelevel);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -871,10 +845,8 @@ void cu_info_intermission (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_intermission);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}

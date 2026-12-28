@@ -14,17 +14,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int flags = 76;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -83,8 +77,8 @@ void VR_AGGD_End (float)
 	// cvar_set("vr_agrunt_test_kind", "0");
 	bi::cvar_set (qstr::vr_agrunt_test_kind, qstr::n0);
 	// vr_agt_player.flags = vr_agt_player.flags - (vr_agt_player.flags & FL_GODMODE);
-	t0 = QI (E (G->vr_agt_player)->flags - (float)((int)E (G->vr_agt_player)->flags & (int)qk::FL_GODMODE));
-	G->vr_agt_player.set (&qfields::flags, QF (t0));
+	G->vr_agt_player.set (&qfields::flags,
+	                      E (G->vr_agt_player)->flags - (float)((int)E (G->vr_agt_player)->flags & (int)qk::FL_GODMODE));
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	// };
@@ -155,17 +149,8 @@ void VR_AGGD_Frame ()
 	if (G->vr_aggd_step == 1.0f)
 	{
 		// if(drawn && vlen(r - vr_aggd_lastR) < 0.02 && vlen(l - vr_aggd_lastL) < 0.02)
-		t0 = drawn != 0.0f;
-		if (QI (t0))
-		{
-			t0 = qbi::vlen (r - G->vr_aggd_lastR) < 0.0199999996f;
-		}
-		t0 = drawn && t0;
-		if (QI (t0))
-		{
-			t1 = QI (qbi::vlen (l - G->vr_aggd_lastL) < 0.0199999996f);
-		}
-		if (t0 && QF (t1))
+		if (drawn && (qbi::vlen (r - G->vr_aggd_lastR) < 0.0199999996f) &&
+		    (qbi::vlen (l - G->vr_aggd_lastL) < 0.0199999996f))
 		{
 			// vr_aggd_still = vr_aggd_still + 1;
 			G->vr_aggd_still = G->vr_aggd_still + 1.0f;
@@ -249,27 +234,8 @@ void VR_AGGD_Frame ()
 	}
 	running = t0 && QF (t1);
 	// if(drawn && running && g.vr_agp_runw > 0.95 && g.vr_ag_readyw > 0.74 && !g.vr_ag_act && vlen(to) > 100)
-	t0 = drawn && running;
-	if (QI (t0))
-	{
-		t1 = QI (E (g_)->vr_agp_runw > 0.949999988f);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (E (g_)->vr_ag_readyw > 0.74000001f);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (!E (g_)->vr_ag_act);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (qbi::vlen (to) > 100.0f);
-	}
-	if (t0 && QF (t1))
+	if (drawn && running && (E (g_)->vr_agp_runw > 0.949999988f) && (E (g_)->vr_ag_readyw > 0.74000001f) &&
+	    !E (g_)->vr_ag_act && (qbi::vlen (to) > 100.0f))
 	{
 		// vr_aggd_n = vr_aggd_n + 1;
 		G->vr_aggd_n = G->vr_aggd_n + 1.0f;
@@ -278,18 +244,13 @@ void VR_AGGD_Frame ()
 		// vr_aggd_sumL = vr_aggd_sumL + l;
 		G->vr_aggd_sumL = G->vr_aggd_sumL + l;
 		// vr_aggd_worst = max(vr_aggd_worst, max(vlen(r - vr_aggd_edR), vlen(l - vr_aggd_edL)));
-		t0 = qbi::vlen (r - G->vr_aggd_edR);
-		G->vr_aggd_worst = qbi::max_ (G->vr_aggd_worst, qbi::max_ (t0, qbi::vlen (l - G->vr_aggd_edL)));
+		G->vr_aggd_worst = qbi::max_ (G->vr_aggd_worst,
+		                              qbi::max_ (qbi::vlen (r - G->vr_aggd_edR), qbi::vlen (l - G->vr_aggd_edL)));
 		// vr_aggd_cross = vr_aggd_cross + (r_y >= l_y);
 		G->vr_aggd_cross = G->vr_aggd_cross + (r.y >= l.y);
 	}
 	// if(vr_aggd_n >= VR_AGGD_N || vlen(to) <= 100)
-	t0 = G->vr_aggd_n >= qk::VR_AGGD_N;
-	if (!QI (t0))
-	{
-		t1 = QI (qbi::vlen (to) <= 100.0f);
-	}
-	if (t0 || QF (t1))
+	if ((G->vr_aggd_n >= qk::VR_AGGD_N) || (qbi::vlen (to) <= 100.0f))
 	{
 		// float n = max(1, vr_aggd_n);
 		n = qbi::max_ (1.0f, G->vr_aggd_n);

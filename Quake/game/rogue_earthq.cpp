@@ -12,9 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity_x = 16;
@@ -22,9 +19,6 @@ constexpr int velocity_y = 17;
 constexpr int velocity_z = 18;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -70,8 +64,11 @@ void earthquake_rumble (Ent self)
 		return;
 	}
 	// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NONE);
-	I (OFS_RETURN) = qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).id ();
-	qc::sound (self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NONE);
+	qc::sound (self,
+	           qk::CHAN_VOICE,
+	           qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav),
+	           1.0f,
+	           qk::ATTN_NONE);
 	// self.think = earthquake_rumble;
 	self.set (&qfields::think, game::Fn (fnum::earthquake_rumble));
 	// self.nextthink = time + 1;
@@ -90,8 +87,7 @@ void start_earthquake (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::EQ_RANDOM) != 0.0f)
 	{
 		// self.attack_finished = time + random() * self.delay;
-		F (OFS_RETURN) = qbi::random ();
-		self.set (&qfields::attack_finished, G->time + (F (OFS_RETURN) * self->delay));
+		self.set (&qfields::attack_finished, G->time + (qbi::random () * self->delay));
 		// else
 		// self.attack_finished = time + self.delay;
 	}
@@ -117,8 +113,7 @@ void stop_earthquake (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::EQ_RANDOM) != 0.0f)
 	{
 		// self.nextthink = time + random() * self.wait;
-		F (OFS_RETURN) = qbi::random ();
-		self.set (&qfields::nextthink, G->time + (F (OFS_RETURN) * self->wait));
+		self.set (&qfields::nextthink, G->time + (qbi::random () * self->wait));
 		// };
 		return;
 	}
@@ -184,7 +179,6 @@ void earthquake_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::earthquake_touch);
-	float t0;
 	// if(self.delay)
 	if (self->delay != 0.0f)
 	{
@@ -192,9 +186,11 @@ void earthquake_touch (Ent self)
 		if (self->attack_finished < G->time)
 		{
 			// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NORM);
-			I (OFS_RETURN) = qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav)
-			                     .id ();
-			qc::sound (self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+			qc::sound (self,
+			           qk::CHAN_VOICE,
+			           qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav),
+			           1.0f,
+			           qk::ATTN_NORM);
 			// self.attack_finished = time + 1;
 			self.set (&qfields::attack_finished, G->time + 1.0f);
 		}
@@ -205,29 +201,26 @@ void earthquake_touch (Ent self)
 			if ((float)((int)E (G->other)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 			{
 				// other.velocity_x = other.velocity_x +
-				t0 = E (G->other)->velocity.x;
 				// (random() * self.weapon * 2) -
-				F (OFS_RETURN) = qbi::random ();
-				t0 = t0 + ((F (OFS_RETURN) * self->weapon) * 2.0f);
 				// self.weapon;
-				t0 = t0 - self->weapon;
-				QSETF (G->other, fld::velocity_x, 381045, t0);
+				QSETF (G->other,
+				       fld::velocity_x,
+				       381045,
+				       (E (G->other)->velocity.x + ((qbi::random () * self->weapon) * 2.0f)) - self->weapon);
 				// other.velocity_y = other.velocity_y +
-				t0 = E (G->other)->velocity.y;
 				// (random() * self.weapon * 2) -
-				F (OFS_RETURN) = qbi::random ();
-				t0 = t0 + ((F (OFS_RETURN) * self->weapon) * 2.0f);
 				// self.weapon;
-				t0 = t0 - self->weapon;
-				QSETF (G->other, fld::velocity_y, 381055, t0);
+				QSETF (G->other,
+				       fld::velocity_y,
+				       381055,
+				       (E (G->other)->velocity.y + ((qbi::random () * self->weapon) * 2.0f)) - self->weapon);
 				// other.velocity_z = other.velocity_z +
-				t0 = E (G->other)->velocity.z;
 				// (random() * self.weapon * 2) -
-				F (OFS_RETURN) = qbi::random ();
-				t0 = t0 + ((F (OFS_RETURN) * self->weapon) * 2.0f);
 				// self.weapon;
-				t0 = t0 - self->weapon;
-				QSETF (G->other, fld::velocity_z, 381065, t0);
+				QSETF (G->other,
+				       fld::velocity_z,
+				       381065,
+				       (E (G->other)->velocity.z + ((qbi::random () * self->weapon) * 2.0f)) - self->weapon);
 			}
 			// };
 		}

@@ -11,15 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -81,7 +72,6 @@ float VR_PP_Tier (Ent p)
 float VR_PP_Count (float tier, float value)
 {
 	const FnFrame frame (fnum::VR_PP_Count);
-	float t0;
 	// if(tier <= 0 || value <= 0)
 	if ((tier <= 0.0f) || (value <= 0.0f))
 	{
@@ -89,8 +79,7 @@ float VR_PP_Count (float tier, float value)
 		return 0.0f;
 	}
 	// return 1 + floor(min(1, value / (50 + 50 * tier)) * (VR_PP_NUM - 1));
-	t0 = 1.0f + qbi::floor (qbi::min_ (1.0f, value / (50.0f + (50.0f * tier))) * 9.0f);
-	return t0;
+	return 1.0f + qbi::floor (qbi::min_ (1.0f, value / (50.0f + (50.0f * tier))) * 9.0f);
 }
 
 // vr_playerplates.qc:38
@@ -151,7 +140,7 @@ float VR_PP_CountOf (float mask)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PP_CountOf);
-	float n, i, ternary, t0;
+	float n, i, ternary;
 	// float n = 0;
 	n = 0.0f;
 	// for(float i = 0; i < VR_PP_NUM; i++)
@@ -162,8 +151,7 @@ float VR_PP_CountOf (float mask)
 		if (!(i < qk::VR_PP_NUM))
 			break;
 		// n = n + ((mask & VR_AgArmor_Bit(i)) ? 1 : 0);
-		t0 = (float)((int)mask & (int)qc::VR_AgArmor_Bit (i));
-		if (t0 != 0.0f)
+		if ((float)((int)mask & (int)qc::VR_AgArmor_Bit (i)))
 		{
 			ternary = 1.0f;
 		}
@@ -282,19 +270,13 @@ float VR_PP_NextOff (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PP_NextOff);
-	float t1 = F (82832); // (read before written on a path: the VM's slot)
-	float best, bestDist, hit, k, i, d, ternary, t0;
+	float best, bestDist, hit, k, i, d, t0;
 	// float best = -1;
 	best = -1.0f;
 	// float bestDist = 999999;
 	bestDist = 999999.0f;
 	// float hit = time - p.vr_pp_hit_time < 0.25 && p.vr_pp_hit_time > 0;
-	t0 = (G->time - E (p)->vr_pp_hit_time) < 0.25f;
-	if (QI (t0))
-	{
-		t1 = E (p)->vr_pp_hit_time > 0.0f;
-	}
-	hit = t0 && t1;
+	hit = ((G->time - E (p)->vr_pp_hit_time) < 0.25f) && (E (p)->vr_pp_hit_time > 0.0f);
 	// for(float k = VR_PP_NUM - 1; k >= 1; k--)
 	k = 9.0f;
 	for (;;)
@@ -306,8 +288,7 @@ float VR_PP_NextOff (Ent p)
 		i = qc::VR_PP_Order (k);
 		// if(p.vr_pp_mask & VR_AgArmor_Bit(i))
 		t0 = E (p)->vr_pp_mask;
-		t0 = (float)((int)t0 & (int)qc::VR_AgArmor_Bit (i));
-		if (t0 != 0.0f)
+		if ((float)((int)t0 & (int)qc::VR_AgArmor_Bit (i)))
 		{
 			// if(!hit)
 			if (!QI (hit))
@@ -333,11 +314,9 @@ float VR_PP_NextOff (Ent p)
 	// return best >= 0 ? best : 0;
 	if (best >= 0.0f)
 	{
-		ternary = best;
-		return ternary;
+		return best;
 	}
-	ternary = 0.0f;
-	return ternary;
+	return 0.0f;
 }
 
 // vr_playerplates.qc:102
@@ -358,13 +337,11 @@ void VR_PP_Shed (Ent p, float i, float tier, float crack)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PP_Shed);
 	float t0, t1;
-	glm::vec3 at, out, v0, v1, v2;
+	glm::vec3 at, out;
 	// p.vr_pp_mask = p.vr_pp_mask - (p.vr_pp_mask & VR_AgArmor_Bit(i));
 	t0 = E (p)->vr_pp_mask;
 	t1 = E (p)->vr_pp_mask;
-	t1 = (float)((int)t1 & (int)qc::VR_AgArmor_Bit (i));
-	t0 = t0 - t1;
-	p.set (&qfields::vr_pp_mask, t0);
+	p.set (&qfields::vr_pp_mask, t0 - ((float)((int)t1 & (int)qc::VR_AgArmor_Bit (i))));
 	// vr_pp_pops = vr_pp_pops + 1;
 	G->vr_pp_pops = G->vr_pp_pops + 1.0f;
 	// vr_pp_last_pop = i;
@@ -375,13 +352,9 @@ void VR_PP_Shed (Ent p, float i, float tier, float crack)
 		// precache_sound(VR_AR_BREAK_SOUND);
 		bi::precache_sound (Str (G->VR_AR_BREAK_SOUND_));
 		// sound(p, CHAN_AUTO, VR_AR_BREAK_SOUND, max(0, min(4, cvar_hget(cvarh_vr_agrunt_armor_crack_volume))),
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_armor_crack_volume);
-		F (OFS_RETURN) = qbi::min_ (4.0f, F (OFS_RETURN));
-		F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
 		// max(0, cvar_hget(cvarh_vr_agrunt_armor_crack_attn)));
-		t0 = F (OFS_RETURN);
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_armor_crack_attn);
-		F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
+		t0 = qbi::max_ (0.0f, qbi::min_ (4.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_armor_crack_volume)));
+		F (OFS_RETURN) = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_armor_crack_attn));
 		qc::sound (p, 0.0f, Str (G->VR_AR_BREAK_SOUND_), t0, F (OFS_RETURN));
 		// vr_pp_cracks = vr_pp_cracks + 1;
 		G->vr_pp_cracks = G->vr_pp_cracks + 1.0f;
@@ -405,11 +378,14 @@ void VR_PP_Shed (Ent p, float i, float tier, float crack)
 		t0 = qc::VR_AgArmor_ModelOf (qstr::progs_vrbody_mdl, i).bits ();
 		bi::limbpiece (p, i, 11.0f);
 		// p.velocity + normalize(out) * (60 + 40 * random()) + '0 0 90');
-		v0 = E (p)->velocity;
-		v1 = QV (OFS_RETURN);
-		v2 = qbi::normalize (out);
-		t1 = 40.0f * qbi::random ();
-		qc::VR_AgArmor_DebrisBroken (p, Str (QI (t0)), tier, i, at, v1, (v0 + (v2 * (60.0f + t1))) + glm::vec3 (0.0f, 0.0f, 90.0f));
+		qc::VR_AgArmor_DebrisBroken (p,
+		                             Str (QI (t0)),
+		                             tier,
+		                             i,
+		                             at,
+		                             QV (OFS_RETURN),
+		                             (E (p)->velocity + (qbi::normalize (out) * (60.0f + (40.0f * qbi::random ())))) +
+		                                 glm::vec3 (0.0f, 0.0f, 90.0f));
 	}
 	// };
 }
@@ -419,10 +395,9 @@ void VR_PP_Frame (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PP_Frame);
-	float tier, want, have, shedTier, ternary, crack, k, b, last, t0, t1;
+	float tier, want, have, shedTier, crack, k, b, last, t0, t1;
 	// if(!cvar_hget(cvarh_vr_player_plates))
-	t0 = bi::clientpref (p, G->cvarh_vr_player_plates);
-	if (!QI (t0))
+	if (!QI (bi::clientpref (p, G->cvarh_vr_player_plates)))
 	{
 		// p.vr_pp_type = 0;
 		p.set (&qfields::vr_pp_type, 0.0f);
@@ -438,15 +413,7 @@ void VR_PP_Frame (Ent p)
 	// float have = VR_PP_CountOf(p.vr_pp_mask);
 	have = qc::VR_PP_CountOf (E (p)->vr_pp_mask);
 	// float shedTier = p.vr_pp_type > 0 ? p.vr_pp_type : max(tier, 1);
-	if (E (p)->vr_pp_type > 0.0f)
-	{
-		ternary = E (p)->vr_pp_type;
-	}
-	else
-	{
-		ternary = qbi::max_ (tier, 1.0f);
-	}
-	shedTier = ternary;
+	shedTier = E (p)->vr_pp_type > 0.0f ? E (p)->vr_pp_type : qbi::max_ (tier, 1.0f);
 	// float crack = TRUE;
 	crack = 1.0f;
 	// while(have > want)
@@ -485,21 +452,14 @@ void VR_PP_Frame (Ent p)
 		k = k + 1.0f;
 	}
 	// if(want > 0 && !(p.vr_pp_mask & 1))
-	t0 = want > 0.0f;
-	if (QI (t0))
-	{
-		t1 = !(float)((int)E (p)->vr_pp_mask & (int)1.0f);
-	}
-	if (t0 && t1)
+	if ((want > 0.0f) && !(float)((int)E (p)->vr_pp_mask & (int)1.0f))
 	{
 		// float last = VR_PP_NextOff(p);
 		last = qc::VR_PP_NextOff (p);
 		// p.vr_pp_mask = p.vr_pp_mask - (p.vr_pp_mask & VR_AgArmor_Bit(last)) + 1;
 		t0 = E (p)->vr_pp_mask;
 		t1 = E (p)->vr_pp_mask;
-		t1 = (float)((int)t1 & (int)qc::VR_AgArmor_Bit (last));
-		t0 = (t0 - t1) + 1.0f;
-		p.set (&qfields::vr_pp_mask, t0);
+		p.set (&qfields::vr_pp_mask, (t0 - ((float)((int)t1 & (int)qc::VR_AgArmor_Bit (last)))) + 1.0f);
 	}
 	// p.vr_pp_type = tier;
 	p.set (&qfields::vr_pp_type, tier);

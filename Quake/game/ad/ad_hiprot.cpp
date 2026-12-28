@@ -12,18 +12,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 constexpr int angles = 19;
 constexpr int ad_group = 3671;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -426,7 +420,7 @@ void ad_rotate_entity_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_rotate_entity_think);
-	float ad_t, t0;
+	float ad_t;
 	// ad_t = time - self.ltime;
 	ad_t = G->time - self->ltime;
 	// self.ltime = time;
@@ -435,8 +429,7 @@ void ad_rotate_entity_think (Ent self)
 	if (self->state == qk::ad_RSTATE_SPEEDINGUP)
 	{
 		// self.count = self.count + self.cnt * ad_t;
-		t0 = self->count + (self->cnt * ad_t);
-		self.set (&qfields::count, t0);
+		self.set (&qfields::count, self->count + (self->cnt * ad_t));
 		// if ( self.count > 1 ) self.count = 1;
 		if (self->count > 1.0f)
 		{
@@ -449,8 +442,7 @@ void ad_rotate_entity_think (Ent self)
 	else if (self->state == qk::ad_RSTATE_SLOWINGDOWN)
 	{
 		// self.count = self.count - self.cnt * ad_t;
-		t0 = self->count - (self->cnt * ad_t);
-		self.set (&qfields::count, t0);
+		self.set (&qfields::count, self->count - (self->cnt * ad_t));
 		// if ( self.count < 0 ) {
 		if (self->count < 0.0f)
 		{
@@ -633,19 +625,13 @@ void ad_rotate_train_think ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_rotate_train_think);
-	float ad_t, ad_timeelapsed, t0, t1;
+	float ad_t, ad_timeelapsed;
 	// ad_t = time - self.ltime;
 	ad_t = G->time - E (G->self)->ltime;
 	// self.ltime = time;
 	game::self ().set (&qfields::ltime, G->time);
 	// if ( ( self.ad_endtime ) && ( time >= self.ad_endtime ) ) {
-	t0 = E (G->self)->ad_endtime;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = G->time >= E (G->self)->ad_endtime;
-	}
-	if (t0 && t1)
+	if (E (G->self)->ad_endtime && (G->time >= E (G->self)->ad_endtime))
 	{
 		// self.ad_endtime = 0;
 		game::self ().set (&qfields::ad_endtime, 0.0f);
@@ -715,7 +701,6 @@ void ad_rotate_train_wait (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_rotate_train_wait);
-	int t0;
 	// self.state = ad_RSTATE_WAIT;
 	self.set (&qfields::state, 0.0f);
 	// if ( self.goalentity.noise ) {
@@ -743,8 +728,7 @@ void ad_rotate_train_wait (Ent self)
 		self.set (&qfields::rotate, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 	// self.ad_endtime = self.ltime + self.goalentity.wait;
-	t0 = QI (self->ltime + E (self->goalentity)->wait);
-	self.set (&qfields::ad_endtime, QF (t0));
+	self.set (&qfields::ad_endtime, self->ltime + E (self->goalentity)->wait);
 	// self.ad_think1 = ad_rotate_train_next;
 	self.set (&qfields::ad_think1, game::Fn (fnum::ad_rotate_train_next));
 	// };
@@ -1242,10 +1226,8 @@ void ad_func_movewall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_movewall);
-	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys (self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_bmodel_keys (self) != 0.0f)
 	{
 		return;
 	}
@@ -1312,10 +1294,8 @@ void ad_rotate_object (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_rotate_object);
-	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys (self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_bmodel_keys (self) != 0.0f)
 	{
 		return;
 	}
@@ -1426,8 +1406,7 @@ void ad_rotate_door_reversedirection (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_rotate_door_reversedirection);
-	float t0;
-	glm::vec3 ad_start, v0;
+	glm::vec3 ad_start;
 	// self.frame = 1 - self.frame;
 	self.set (&qfields::frame, 1.0f - self->frame);
 	// if ( self.state == ad_RSTATE_CLOSING ) {
@@ -1453,15 +1432,13 @@ void ad_rotate_door_reversedirection (Ent self)
 	}
 	qc::sound (self, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 	// self.rotate = ( self.ad_dest - ad_start ) * ( 1 / self.speed );
-	v0 = (self->ad_dest - ad_start) * (1.0f / self->speed);
-	self.set (&qfields::rotate, v0);
+	self.set (&qfields::rotate, (self->ad_dest - ad_start) * (1.0f / self->speed));
 	// self.think = ad_rotate_door_think;
 	self.set (&qfields::think, game::Fn (fnum::ad_rotate_door_think));
 	// self.nextthink = time + 0.02;
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// self.ad_endtime = time + self.speed - ( self.ad_endtime - time );
-	t0 = (G->time + self->speed) - (self->ad_endtime - G->time);
-	self.set (&qfields::ad_endtime, t0);
+	self.set (&qfields::ad_endtime, (G->time + self->speed) - (self->ad_endtime - G->time));
 	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
 	// };

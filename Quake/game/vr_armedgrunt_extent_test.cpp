@@ -13,15 +13,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -102,17 +93,8 @@ void VR_AGXT_Frame ()
 		// if(!(g.takedamage && g.vr_ag_prop && g.vr_ag_prop.vr_ag_was_n >= 1 && weapondrawnpose(g.vr_ag_prop, 0, 31) != '0 0 0'))
 		t0 = E (g_)->takedamage;
 		t1 = E (g_)->vr_ag_prop.ofs ();
-		t0 = t0 && QF (t1);
-		if (QI (t0))
-		{
-			t1 = QI (E (E (g_)->vr_ag_prop)->vr_ag_was_n >= 1.0f);
-		}
-		t0 = t0 && QF (t1);
-		if (QI (t0))
-		{
-			t1 = QI (qvne (bi::weapondrawnpose (E (g_)->vr_ag_prop, 0.0f, 31.0f), glm::vec3 (0.0f, 0.0f, 0.0f)));
-		}
-		if (!(t0 && QF (t1)))
+		if (!(t0 && QF (t1) && (E (E (g_)->vr_ag_prop)->vr_ag_was_n >= 1.0f) &&
+		      qvne (bi::weapondrawnpose (E (g_)->vr_ag_prop, 0.0f, 31.0f), glm::vec3 (0.0f, 0.0f, 0.0f))))
 		{
 			// if(time > vr_agxt_until)
 			if (G->time > G->vr_agxt_until)
@@ -163,9 +145,7 @@ void VR_AGXT_Frame ()
 		// VR_AGT_Check(sprintf("extent: vr_gunmodelscale put back, its front end %g (expected %g)", b, vr_agxt_front),
 		bi::sprintf (qstr::extent_vr_gunmodelscale_put_back_its, b, G->vr_agxt_front);
 		// fabs(b - vr_agxt_front) < 0.01);
-		t0 = F (OFS_RETURN);
-		t1 = QI (qbi::fabs (b - G->vr_agxt_front) < 0.00999999978f);
-		qc::VR_AGT_Check (Str (QI (t0)), QF (t1));
+		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), qbi::fabs (b - G->vr_agxt_front) < 0.00999999978f);
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
 		// return;
@@ -182,8 +162,7 @@ void VR_AGXT_Frame ()
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
-	Ent (p).set (&qfields::flags, t0);
+	Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	// };

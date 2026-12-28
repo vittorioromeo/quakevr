@@ -13,17 +13,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int spawnflags = 89;
 constexpr int v_angle = 70;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -71,8 +65,7 @@ void ad_trap_sawblade_touch ()
 		return;
 	}
 	// if (ad_trigger_check_body(other,ad_DEAD_EXPLODE)) return;
-	t0 = qc::ad_trigger_check_body (G->other, qk::ad_DEAD_EXPLODE) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_trigger_check_body (G->other, qk::ad_DEAD_EXPLODE) != 0.0f)
 	{
 		return;
 	}
@@ -129,8 +122,7 @@ void ad_trap_sawblade_stopthink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_sawblade_stopthink);
-	float ad_remaining, t0, t1;
-	glm::vec3 v0;
+	float ad_remaining;
 	// if (self.ad_pain_finished <= time) {
 	if (self->ad_pain_finished <= G->time)
 	{
@@ -143,13 +135,7 @@ void ad_trap_sawblade_stopthink (Ent self)
 	// ad_remaining = (self.ad_pain_finished - time) / self.lip;
 	ad_remaining = (self->ad_pain_finished - G->time) / self->lip;
 	// if (self.ad_rad_time && self.ad_rad_time <= time) {
-	t0 = self->ad_rad_time;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = self->ad_rad_time <= G->time;
-	}
-	if (t0 && t1)
+	if (self->ad_rad_time && (self->ad_rad_time <= G->time))
 	{
 		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -159,16 +145,13 @@ void ad_trap_sawblade_stopthink (Ent self)
 		self.set (&qfields::ad_rad_time, 0.0f);
 	}
 	// if (ad_CheckZeroVector(self.velocity) == ad_FALSE)
-	F (OFS_RETURN) = qc::ad_CheckZeroVector (self->velocity);
-	if (F (OFS_RETURN) == 0.0f)
+	if (qc::ad_CheckZeroVector (self->velocity) == 0.0f)
 	{
 		// self.velocity = normalize(self.velocity) * self.speed * ad_remaining;
-		v0 = (qbi::normalize (self->velocity) * self->speed) * ad_remaining;
-		self.set (&qfields::velocity, v0);
+		self.set (&qfields::velocity, (qbi::normalize (self->velocity) * self->speed) * ad_remaining);
 	}
 	// self.avelocity = normalize(self.avelocity) * self.yaw_speed * ad_remaining;
-	v0 = (qbi::normalize (self->avelocity) * self->yaw_speed) * ad_remaining;
-	self.set (&qfields::avelocity, v0);
+	self.set (&qfields::avelocity, (qbi::normalize (self->avelocity) * self->yaw_speed) * ad_remaining);
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// }

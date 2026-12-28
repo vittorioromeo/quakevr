@@ -13,18 +13,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 constexpr int angles = 19;
 constexpr int group = 2782;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -370,7 +364,7 @@ void rotate_entity_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_entity_think);
-	float t, t0;
+	float t;
 	// t = time - self.ltime;
 	t = G->time - self->ltime;
 	// self.ltime = time;
@@ -379,8 +373,7 @@ void rotate_entity_think (Ent self)
 	if (self->state == qk::STATE_SPEEDINGUP)
 	{
 		// self.count = self.count + self.cnt * t;
-		t0 = self->count + (self->cnt * t);
-		self.set (&qfields::count, t0);
+		self.set (&qfields::count, self->count + (self->cnt * t));
 		// if(self.count > 1)
 		if (self->count > 1.0f)
 		{
@@ -394,8 +387,7 @@ void rotate_entity_think (Ent self)
 	else if (self->state == qk::STATE_SLOWINGDOWN)
 	{
 		// self.count = self.count - self.cnt * t;
-		t0 = self->count - (self->cnt * t);
-		self.set (&qfields::count, t0);
+		self.set (&qfields::count, self->count - (self->cnt * t));
 		// if(self.count < 0)
 		if (self->count < 0.0f)
 		{
@@ -616,19 +608,13 @@ void rotate_train_think ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_train_think);
-	float t, timeelapsed, t0, t1;
+	float t, timeelapsed;
 	// t = time - self.ltime;
 	t = G->time - E (G->self)->ltime;
 	// self.ltime = time;
 	game::self ().set (&qfields::ltime, G->time);
 	// if((self.endtime) && (time >= self.endtime))
-	t0 = E (G->self)->endtime;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = G->time >= E (G->self)->endtime;
-	}
-	if (t0 && t1)
+	if (E (G->self)->endtime && (G->time >= E (G->self)->endtime))
 	{
 		// self.endtime = 0;
 		game::self ().set (&qfields::endtime, 0.0f);
@@ -702,7 +688,6 @@ void rotate_train_wait (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_train_wait);
-	int t0;
 	// self.state = STATE_WAIT;
 	self.set (&qfields::state, 0.0f);
 	// if(self.goalentity.noise != NULLSTR)
@@ -732,8 +717,7 @@ void rotate_train_wait (Ent self)
 		self.set (&qfields::rotate, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 	// self.endtime = self.ltime + self.goalentity.wait;
-	t0 = QI (self->ltime + E (self->goalentity)->wait);
-	self.set (&qfields::endtime, QF (t0));
+	self.set (&qfields::endtime, self->ltime + E (self->goalentity)->wait);
 	// self.think1 = rotate_train_next;
 	self.set (&qfields::think1, game::Fn (fnum::rotate_train_next));
 	// };
@@ -1438,8 +1422,7 @@ void rotate_door_reversedirection (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rotate_door_reversedirection);
-	float t0;
-	glm::vec3 start, v0;
+	glm::vec3 start;
 	// self.frame = 1 - self.frame;
 	self.set (&qfields::frame, 1.0f - self->frame);
 	// if(self.state == STATE_CLOSING)
@@ -1465,15 +1448,13 @@ void rotate_door_reversedirection (Ent self)
 	}
 	qc::sound (self, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 	// self.rotate = (self.dest - start) * (1 / self.speed);
-	v0 = (self->dest - start) * (1.0f / self->speed);
-	self.set (&qfields::rotate, v0);
+	self.set (&qfields::rotate, (self->dest - start) * (1.0f / self->speed));
 	// self.think = rotate_door_think;
 	self.set (&qfields::think, game::Fn (fnum::rotate_door_think));
 	// self.nextthink = time + 0.02;
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
 	// self.endtime = time + self.speed - (self.endtime - time);
-	t0 = (G->time + self->speed) - (self->endtime - G->time);
-	self.set (&qfields::endtime, t0);
+	self.set (&qfields::endtime, (G->time + self->speed) - (self->endtime - G->time));
 	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
 	// };
@@ -1603,8 +1584,7 @@ void func_rotate_door (Ent self)
 		                              qstr::sound_doors_winch2_wav,
 		                              qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::hipnotic);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::hipnotic)))
 	{
 		return;
 	}

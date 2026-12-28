@@ -12,15 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -104,10 +95,8 @@ void ad_Client_SyncEvilmode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_SyncEvilmode);
-	bool t0;
 	// if (cvar("scratch4") > 0) {
-	t0 = bi::cvar (qstr::scratch4) > 0.0f;
-	if (t0)
+	if (bi::cvar (qstr::scratch4) > 0.0f)
 	{
 		// dprint("\b[SKILL4]\b Re-sync skill to scratch4 cvar\n");
 		bi::dprint (qstr::re_sync_skill_to_scratch4_cvar);
@@ -144,10 +133,8 @@ float ad_Client_QueryEvilmode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_QueryEvilmode);
-	bool t0;
 	// if (cvar("scratch4") > 0 || ad_skill >= ad_SKILL_EVIL) return ad_TRUE;
-	t0 = bi::cvar (qstr::scratch4) > 0.0f;
-	if (t0 || (G->ad_skill >= qk::ad_SKILL_EVIL))
+	if ((bi::cvar (qstr::scratch4) > 0.0f) || (G->ad_skill >= qk::ad_SKILL_EVIL))
 	{
 		return 1.0f;
 	}
@@ -174,19 +161,13 @@ void ad_Client_CheckMaxHP (Ent ad_targ, float ad_hpminimum)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_CheckMaxHP);
-	float t0;
 	// if (ad_targ.health > ad_targ.max_health) ad_targ.health = ad_targ.max_health;
 	if (E (ad_targ)->health > E (ad_targ)->max_health)
 	{
 		ad_targ.set (&qfields::health, E (ad_targ)->max_health);
 	}
 	// if (ad_hpminimum && ad_targ.health < (ad_targ.max_health/2))
-	t0 = ad_hpminimum != 0.0f;
-	if (QI (t0))
-	{
-		t0 = E (ad_targ)->health < (E (ad_targ)->max_health / 2.0f);
-	}
-	if (ad_hpminimum && t0)
+	if (ad_hpminimum && (E (ad_targ)->health < (E (ad_targ)->max_health / 2.0f)))
 	{
 		// ad_targ.health = ad_targ.max_health/2;
 		ad_targ.set (&qfields::health, E (ad_targ)->max_health / 2.0f);
@@ -199,10 +180,8 @@ void ad_Client_CheckEvilInv (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_CheckEvilInv);
-	float t0;
 	// if (ad_Client_QueryEvilmode()) {
-	t0 = qc::ad_Client_QueryEvilmode () != 0.0f;
-	if (QI (t0))
+	if (qc::ad_Client_QueryEvilmode () != 0.0f)
 	{
 		// if (!(ad_targ.ad_moditems & ad_IT_UPGRADE_AXE)) {
 		if (!QI ((float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE)))
@@ -212,8 +191,8 @@ void ad_Client_CheckEvilInv (Ent ad_targ)
 			// ad_targ.ad_moditems = ad_targ.ad_moditems | ad_IT_UPGRADE_AXE;
 			ad_targ.set (&qfields::ad_moditems, (float)((int)E (ad_targ)->ad_moditems | (int)qk::ad_IT_UPGRADE_AXE));
 			// ad_targ.ad_moditems = ad_targ.ad_moditems - (ad_targ.ad_moditems & ad_IT_UPGRADE_GHOOK);
-			t0 = E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_UPGRADE_GHOOK);
-			ad_targ.set (&qfields::ad_moditems, t0);
+			ad_targ.set (&qfields::ad_moditems,
+			             E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_UPGRADE_GHOOK));
 			// ad_targ.weapon = ad_IT_AXE;
 			ad_targ.set (&qfields::weapon, qk::IT_AXE);
 			// ad_W_SetCurrentAmmo(ad_targ);
@@ -250,7 +229,6 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_ResetEvilmode);
 	const Ent self = game::self ();
-	float t0, t1;
 	// dprint("\b[SKILL4]\b EvilMode Disabled!\n");
 	bi::dprint (qstr::evilmode_disabled_nl);
 	// ad_Client_ClearEvilFlag();
@@ -267,30 +245,14 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 	}
 	else
 	{
-		t0 = (float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_EASY);
-		t1 = G->ad_skill == qk::ad_SKILL_EASY;
-		t0 = t0 && t1;
-		if (!QI (t0))
-		{
-			// (world.ad_player_health_z & ad_HP_NORMAL && ad_skill == ad_SKILL_NORMAL) ||
-			t1 = (float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_NORMAL);
-			t1 = t1 && (G->ad_skill == qk::ad_SKILL_NORMAL);
-		}
-		t0 = t0 || t1;
-		if (!QI (t0))
-		{
-			// (world.ad_player_health_z & ad_HP_HARD && ad_skill == ad_SKILL_HARD) ||
-			t1 = (float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_HARD);
-			t1 = t1 && (G->ad_skill == qk::ad_SKILL_HARD);
-		}
-		t0 = t0 || t1;
-		if (!QI (t0))
-		{
-			// (world.ad_player_health_z & ad_HP_NIGHTMARE && ad_skill >= ad_SKILL_NIGHTMARE) ) {
-			t1 = (float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_NIGHTMARE);
-			t1 = t1 && (G->ad_skill >= qk::ad_SKILL_NIGHTMARE);
-		}
-		if (t0 || t1)
+		// (world.ad_player_health_z & ad_HP_NORMAL && ad_skill == ad_SKILL_NORMAL) ||
+		// (world.ad_player_health_z & ad_HP_HARD && ad_skill == ad_SKILL_HARD) ||
+		// (world.ad_player_health_z & ad_HP_NIGHTMARE && ad_skill >= ad_SKILL_NIGHTMARE) ) {
+		if (((float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_EASY) && (G->ad_skill == qk::ad_SKILL_EASY)) ||
+		    ((float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_NORMAL) && (G->ad_skill == qk::ad_SKILL_NORMAL)) ||
+		    ((float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_HARD) && (G->ad_skill == qk::ad_SKILL_HARD)) ||
+		    ((float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_NIGHTMARE) &&
+		     (G->ad_skill >= qk::ad_SKILL_NIGHTMARE)))
 		{
 			// if (world.ad_player_health_x <= 0) self.max_health = ad_HEAL_PLAYMAX;
 			if (E (G->world)->ad_player_health.x <= 0.0f)
@@ -329,8 +291,8 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 			// stuffcmd(self, "bf\n");
 			qc::stuffcmd (G->self, qstr::bf_nl);
 			// self.ad_moditems = self.ad_moditems - (self.ad_moditems & ad_IT_UPGRADE_AXE);
-			t0 = self->ad_moditems - (float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE);
-			self.set (&qfields::ad_moditems, t0);
+			self.set (&qfields::ad_moditems,
+			          self->ad_moditems - (float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE));
 			// self.items = self.items | ad_IT_AXE;
 			self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_AXE));
 			// self.weapon = ad_IT_AXE;

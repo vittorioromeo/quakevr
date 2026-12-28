@@ -12,15 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -62,7 +53,6 @@ void elvtr_button_wait ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::elvtr_button_wait);
 	const Ent self = game::self ();
-	float t0;
 	// ELV_BUTN_DIR = 0;
 	G->ELV_BUTN_DIR_ = 0.0f;
 	// if(self.spawnflags & ELVTR_DOWN)
@@ -80,8 +70,7 @@ void elvtr_button_wait ()
 	}
 	self.set (&qfields::state, 0.0f);
 	// self.nextthink = self.ltime + self.wait;
-	t0 = self->ltime + self->wait;
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, self->ltime + self->wait);
 	// self.think = elvtr_button_return;
 	self.set (&qfields::think, game::Fn (fnum::elvtr_button_return));
 	// activator = self.enemy;
@@ -221,16 +210,14 @@ void func_elvtr_button (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_elvtr_button);
-	float t0;
 	glm::vec3 v0, v1;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/buttons/airbut1.wav", "sound/buttons/switch02.wav", "sound/buttons/switch04.wav", "sound/buttons/switch21.wav"), "Rogue"
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::sound_buttons_airbut1_wav,
-	                                            qstr::sound_buttons_switch02_wav,
-	                                            qstr::sound_buttons_switch04_wav,
-	                                            qstr::sound_buttons_switch21_wav),
-	                               qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::sound_buttons_airbut1_wav,
+	                                                qstr::sound_buttons_switch02_wav,
+	                                                qstr::sound_buttons_switch04_wav,
+	                                                qstr::sound_buttons_switch21_wav),
+	                                   qstr::rogue)))
 	{
 		return;
 	}

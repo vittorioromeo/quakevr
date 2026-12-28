@@ -16,17 +16,10 @@
 
 namespace
 {
-namespace g
-{
-constexpr int vr_ddt_uid = 23815;
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -124,6 +117,7 @@ float VR_DDT_Flags (float s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DDT_Flags);
+	float t90;
 	// if(s >= 6) { return 0; }
 	if (s >= 6.0f)
 	{
@@ -132,8 +126,8 @@ float VR_DDT_Flags (float s)
 	// if(s == 1) { return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; }
 	if (s == 1.0f)
 	{
-		F (OFS_RETURN) = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
-		return (float)((int)F (OFS_RETURN) | (int)qk::QVR_WPNFLAG_REVGRIP);
+		t90 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
+		return (float)((int)t90 | (int)qk::QVR_WPNFLAG_REVGRIP);
 	}
 	// return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER);
 	return qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
@@ -144,18 +138,18 @@ void VR_DDT_Arm (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DDT_Arm);
-	float s, hs, wid, ternary;
+	float t92;
+	int t93;
+	float s, hs, wid;
 	int oself, r;
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// self = p;
 	G->self = p;
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SWORD, VR_DDT_Flags(0), 0);
-	F (OFS_RETURN) = qc::VR_DDT_Flags (0.0f);
-	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 13.0f, F (OFS_RETURN), 0.0f);
+	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 13.0f, qc::VR_DDT_Flags (0.0f), 0.0f);
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_SWORD, VR_DDT_Flags(1), 0);
-	F (OFS_RETURN) = qc::VR_DDT_Flags (1.0f);
-	qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 13.0f, F (OFS_RETURN), 0.0f);
+	qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 13.0f, qc::VR_DDT_Flags (1.0f), 0.0f);
 	// vr_ddt_uid[0] = p.weaponinst.wi_uid;
 	G->vr_ddt_uid[0] = E (E (p)->weaponinst)->wi_uid;
 	// vr_ddt_uid[1] = p.weaponinst2.wi_uid;
@@ -173,23 +167,15 @@ void VR_DDT_Arm (Ent p)
 		// float wid = VR_DDT_Weapon(s);
 		wid = qc::VR_DDT_Weapon (s);
 		// entity r = WeaponInst_New(wid == WID_SHOTGUN ? 3 : 0); // (the shotgun's magazine: 3 rounds, not a full one)
-		if (wid == 4.0f)
-		{
-			ternary = 3.0f;
-		}
-		else
-		{
-			ternary = 0.0f;
-		}
-		r = qc::WeaponInst_New (ternary).ofs ();
+		r = qc::WeaponInst_New (wid == 4.0f ? 3.0f : 0.0f).ofs ();
 		// setHolsterWeapon(hs, wid);
 		qc::setHolsterWeapon (game::self (), hs, wid);
 		// setHolsterWeaponFlags(hs, VR_DDT_Flags(s));
 		qc::setHolsterWeaponFlags (game::self (), hs, qc::VR_DDT_Flags (s));
 		// setHolsterWeaponModel(hs, WeaponIdToModel(wid, VR_DDT_Flags(s)));
-		F (OFS_RETURN) = qc::VR_DDT_Flags (s);
-		I (OFS_RETURN) = qc::WeaponIdToModel (wid, F (OFS_RETURN)).id ();
-		qc::setHolsterWeaponModel (game::self (), hs, game::Str (QI (F (OFS_RETURN))));
+		t92 = qc::VR_DDT_Flags (s);
+		t93 = qc::WeaponIdToModel (wid, t92).id ();
+		qc::setHolsterWeaponModel (game::self (), hs, game::Str (t93));
 		// VRSetEntHolsterWeaponInst(p, hs, r);
 		qc::VRSetEntHolsterWeaponInst (p, hs, Ent (r));
 		// vr_ddt_uid[s] = r.wi_uid;
@@ -208,9 +194,10 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DDT_KillAndCheck);
+	float t90, t91;
 	float s, want, rev;
 	int t1 = I (77513); // (read before written on a path: the VM's slot)
-	int w, hit, from, ternary, ternary_77507, what, ternary_77511, t0;
+	int w, hit, from, ternary, ternary_77507, what, t0;
 	// VR_DDT_Arm(p);
 	qc::VR_DDT_Arm (p);
 	// entity oself = self;
@@ -270,15 +257,14 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 			}
 			else
 			{
-				F (OFS_RETURN) = qc::VR_DDT_Holster (s);
-				ternary_77507 = bi::sprintf (qstr::holster_g, F (OFS_RETURN)).id ();
+				t90 = qc::VR_DDT_Holster (s);
+				ternary_77507 = bi::sprintf (qstr::holster_g, t90).id ();
 			}
 			ternary = ternary_77507;
 		}
 		from = ternary;
 		// if(VR_DDT_Weapon(s) == WID_SHOTGUN)
-		t0 = QI (qc::VR_DDT_Weapon (s) == 4.0f);
-		if (t0)
+		if (qc::VR_DDT_Weapon (s) == 4.0f)
 		{
 			// VR_Test_Check(hit != world && hit.weapon == WID_SHOTGUN && hit.weaponinst.wi_clip == 3,
 			t0 = QI (hit != G->world.ofs ());
@@ -304,18 +290,10 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 		// float want = VR_ADMelee_Kind(VR_DDT_Flags(s));
 		want = qc::VR_ADMelee_Kind (qc::VR_DDT_Flags (s));
 		// float rev = (VR_DDT_Flags(s) & QVR_WPNFLAG_REVGRIP) != 0;
-		F (OFS_RETURN) = qc::VR_DDT_Flags (s);
-		rev = (float)((int)F (OFS_RETURN) & (int)qk::QVR_WPNFLAG_REVGRIP) != 0.0f;
+		t91 = qc::VR_DDT_Flags (s);
+		rev = (float)((int)t91 & (int)qk::QVR_WPNFLAG_REVGRIP) != 0.0f;
 		// string what = want == VR_SWORDKIND_DAGGER ? "the dagger" : "the knight's sword";
-		if (want == qk::VR_SWORDKIND_DAGGER)
-		{
-			ternary_77511 = qstr::the_dagger.id ();
-		}
-		else
-		{
-			ternary_77511 = qstr::the_knight_s_sword.id ();
-		}
-		what = ternary_77511;
+		what = want == qk::VR_SWORDKIND_DAGGER ? qstr::the_dagger.id () : qstr::the_knight_s_sword.id ();
 		// VR_Test_Check(hit != world && hit.weapon == WID_SWORD && VR_ADMelee_Kind(hit.weaponflags) == want &&
 		t0 = QI (hit != G->world.ofs ());
 		if (t0)
@@ -360,43 +338,11 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 	}
 	// }
 	// VR_Test_Check(!p.weaponinst && !p.weaponinst2 && !p.holsterweaponinst0 && !p.holsterweaponinst1 &&
-	t0 = QI (QCPP_ENOT (E (p)->weaponinst));
-	if (t0)
-	{
-		t1 = QI (QCPP_ENOT (E (p)->weaponinst2));
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (QCPP_ENOT (E (p)->holsterweaponinst0));
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (QCPP_ENOT (E (p)->holsterweaponinst1));
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		// !p.holsterweaponinst2 && !p.holsterweaponinst3 && !p.holsterweaponinst4 && !p.holsterweaponinst5,
-		t1 = QI (QCPP_ENOT (E (p)->holsterweaponinst2));
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (QCPP_ENOT (E (p)->holsterweaponinst3));
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (QCPP_ENOT (E (p)->holsterweaponinst4));
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (QCPP_ENOT (E (p)->holsterweaponinst5));
-	}
-	t0 = QI (QF (t0) && QF (t1));
+	// !p.holsterweaponinst2 && !p.holsterweaponinst3 && !p.holsterweaponinst4 && !p.holsterweaponinst5,
+	t0 = QI (QCPP_ENOT (E (p)->weaponinst) && QCPP_ENOT (E (p)->weaponinst2) && QCPP_ENOT (E (p)->holsterweaponinst0) &&
+	         QCPP_ENOT (E (p)->holsterweaponinst1) && QCPP_ENOT (E (p)->holsterweaponinst2) &&
+	         QCPP_ENOT (E (p)->holsterweaponinst3) && QCPP_ENOT (E (p)->holsterweaponinst4) &&
+	         QCPP_ENOT (E (p)->holsterweaponinst5));
 	// sprintf("%s: the dead one's records moved to the drops (none left on him)", who));
 	bi::sprintf (qstr::s_the_dead_one_s_records, who);
 	qc::VR_Test_Check (QF (t0), game::Str (QI (F (OFS_RETURN))));

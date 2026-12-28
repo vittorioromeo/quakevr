@@ -13,17 +13,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int origin_z = 12;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -233,21 +227,11 @@ void MG3_UpgradeTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_UpgradeTouch);
-	float t1 = F (80529); // (read before written on a path: the VM's slot)
 	float mask, newmax;
-	int os, oo, t0;
+	int os, oo;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
-	t0 = QI (QCPP_SNE (E (G->other)->classname, qstr::player));
-	if (!t0)
-	{
-		t1 = E (G->other)->health <= 0.0f;
-	}
-	t0 = QI (QF (t0) || t1);
-	if (!t0)
-	{
-		t1 = QCPP_SEQ (E (G->self)->model, G->string_null);
-	}
-	if (QF (t0) || t1)
+	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
+	    QCPP_SEQ (E (G->self)->model, G->string_null))
 	{
 		return;
 	}
@@ -272,8 +256,7 @@ void MG3_UpgradeTouch ()
 		// float newmax = MG3_ApplyUpgrade(self.MG3_upgrade_kind, other);
 		newmax = qc::MG3_ApplyUpgrade (E (G->self)->MG3_upgrade_kind, G->other);
 		// if(!MG3_Campaign()) { if(other.ishuman) sprint(other, sprintf("Ammo backpack: filled to %s\n", ftos(newmax))); }
-		t0 = QI (qc::MG3_Campaign ());
-		if (!t0)
+		if (!QI (qc::MG3_Campaign ()))
 		{
 			if (E (G->other)->ishuman != 0.0f)
 			{
@@ -318,17 +301,16 @@ void MG3_UpgradeStart (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_UpgradeStart);
-	float t0;
+	float t90;
 	// if(!VR_Player()) { self.nextthink = time + 0.1; return; }
-	t0 = bi::find (G->world, fld::classname, qstr::player).bits ();
-	if (!QI (t0))
+	if (!QI (bi::find (G->world, fld::classname, qstr::player).bits ()))
 	{
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		return;
 	}
 	// if(MG3_UpgradeMask(self.MG3_upgrade_kind) & self.upgrade_flag) self.alpha = 0.6;
-	F (OFS_RETURN) = qc::MG3_UpgradeMask (self->MG3_upgrade_kind);
-	if ((float)((int)F (OFS_RETURN) & (int)self->upgrade_flag) != 0.0f)
+	t90 = qc::MG3_UpgradeMask (self->MG3_upgrade_kind);
+	if ((float)((int)t90 & (int)self->upgrade_flag) != 0.0f)
 	{
 		self.set (&qfields::alpha, 0.600000024f);
 	}
@@ -346,10 +328,9 @@ void MG3_UpgradeSpawn (Ent self, float kind, Str mdl, Str owned, Str snd, Str na
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_UpgradeSpawn);
-	float t0, t1;
+	float t1;
 	// if(!MG3_Campaign())
-	t0 = qc::MG3_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG3_Campaign ()))
 	{
 		// if(!vr_spawn_live || owned == "" || !VR_Has(owned)) { remove(self); return; }
 		t1 = QCPP_SEQ (owned, qstr::empty);

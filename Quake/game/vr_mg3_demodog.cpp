@@ -16,15 +16,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -169,7 +160,7 @@ void MG3_DemoDog_Grenade (Ent self, float xUp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_DemoDog_Grenade);
-	float fuse, t3;
+	float fuse;
 	int g_;
 	glm::vec3 v;
 	// v_x = 100 * crandom();
@@ -177,8 +168,7 @@ void MG3_DemoDog_Grenade (Ent self, float xUp)
 	// v_y = 100 * crandom();
 	v.y = 100.0f * qc::crandom ();
 	// v_z = 200 + 100 * random();
-	t3 = 100.0f * qbi::random ();
-	v.z = 200.0f + t3;
+	v.z = 200.0f + (100.0f * qbi::random ());
 	// v = v * 1.5;
 	v = v * 1.5f;
 	// if(xUp)
@@ -216,8 +206,7 @@ void MG3_DemoDog_Grenade (Ent self, float xUp)
 	// g.touch = MG3_DemoGrenadeTouch;
 	Ent (g_).set (&qfields::touch, game::Fn (fnum::MG3_DemoGrenadeTouch));
 	// float fuse = 2.5 + 0.25 * crandom();
-	t3 = 0.25f * qc::crandom ();
-	fuse = 2.5f + t3;
+	fuse = 2.5f + (0.25f * qc::crandom ());
 	// g.nextthink = time + fuse;
 	Ent (g_).set (&qfields::nextthink, G->time + fuse);
 	// g.think = MG3_DemoGrenadeExplode;
@@ -240,7 +229,6 @@ void MG3_DemoDog_Die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_DemoDog_Die);
-	float t0;
 	// MG3_DemoDog_Grenade(FALSE);
 	qc::MG3_DemoDog_Grenade (self, 0.0f);
 	// MG3_DemoDog_Grenade(FALSE);
@@ -256,8 +244,7 @@ void MG3_DemoDog_Die (Ent self)
 	// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 	// if(self.vr_headless || self.vr_limbcut)
-	t0 = self->vr_headless;
-	if (t0 || self->vr_limbcut)
+	if (self->vr_headless || self->vr_limbcut)
 	{
 		// VR_Decap_ZombieDie(); // (its ragdoll, headless or a limb short: vr_decap.qc)
 		qc::VR_Decap_ZombieDie (self);
@@ -282,15 +269,9 @@ float MG3_DemoDog_LeapHit ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_DemoDog_LeapHit);
-	float t1 = F (86367); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(self.vr_mg3_mon != MG3_MON_DEMODOG || !(other.flags & FL_CLIENT) || self.health <= 0)
-	t0 = E (G->self)->vr_mg3_mon != qk::MG3_MON_DEMODOG;
-	if (!QI (t0))
-	{
-		t1 = !(float)((int)E (G->other)->flags & (int)qk::FL_CLIENT);
-	}
-	if ((t0 || t1) || E (G->self)->health <= 0.0f)
+	if (((E (G->self)->vr_mg3_mon != qk::MG3_MON_DEMODOG) || !(float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)) ||
+	    E (G->self)->health <= 0.0f)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -311,10 +292,8 @@ void monster_demodog (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_demodog);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(MG3_DemoDog_Available(), "Dawn of the Machine"))
-	t0 = qc::VR_Pack_RequireSpawn (self, qc::MG3_DemoDog_Available (), qstr::dawn_of_the_machine);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_DemoDog_Available (), qstr::dawn_of_the_machine)))
 	{
 		// return;
 		return;

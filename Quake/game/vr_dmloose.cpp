@@ -11,18 +11,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int vr_gib = 554;
 constexpr int vr_dml_next = 2124;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -59,41 +53,11 @@ float VR_DMLoose_GibCounts (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMLoose_GibCounts);
-	float t0;
-	int t1 = I (81780); // (read before written on a path: the VM's slot)
 	// return !(g.flags & FL_CLIENT) && g.classname != "bodyque" && !g.vr_sgib && g.classname != "vr_limb" &&
-	t0 = !(float)((int)E (g_)->flags & (int)qk::FL_CLIENT);
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SNE (E (g_)->classname, qstr::bodyque));
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (!E (g_)->vr_sgib);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SNE (E (g_)->classname, qstr::vr_limb));
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		// g.carry_player == world && g.vr_skewer_p == world && g.fg_state == 0;
-		t1 = QI (E (g_)->carry_player == G->world);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (E (g_)->vr_skewer_p == G->world);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (E (g_)->fg_state == 0.0f);
-	}
-	return t0 && QF (t1);
+	// g.carry_player == world && g.vr_skewer_p == world && g.fg_state == 0;
+	return !(float)((int)E (g_)->flags & (int)qk::FL_CLIENT) && QCPP_SNE (E (g_)->classname, qstr::bodyque) &&
+	       !E (g_)->vr_sgib && QCPP_SNE (E (g_)->classname, qstr::vr_limb) && (E (g_)->carry_player == G->world) &&
+	       (E (g_)->vr_skewer_p == G->world) && (E (g_)->fg_state == 0.0f);
 }
 
 // vr_dmloose.qc:23
@@ -101,6 +65,7 @@ float VR_DMLoose_WeaponCounts (Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMLoose_WeaponCounts);
+	float t90;
 	float t1 = F (81780); // (read before written on a path: the VM's slot)
 	int t0;
 	// return w.carry_player == world && w.fg_state == 0 && time <= GetThrownWeaponTimeout(w);
@@ -112,8 +77,8 @@ float VR_DMLoose_WeaponCounts (Ent w)
 	t0 = QI (QF (t0) && t1);
 	if (t0)
 	{
-		F (OFS_RETURN) = qc::GetThrownWeaponTimeout (w);
-		t1 = G->time <= F (OFS_RETURN);
+		t90 = qc::GetThrownWeaponTimeout (w);
+		t1 = G->time <= t90;
 	}
 	return QF (t0) && t1;
 }
@@ -123,7 +88,7 @@ Ent VR_DMLoose_Chain (float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMLoose_Chain);
-	float ternary_77504, t0;
+	float t0;
 	int first, last, e, ternary, ternary_77505;
 	// entity first = world, last = world;
 	first = G->world.ofs ();
@@ -148,16 +113,7 @@ Ent VR_DMLoose_Chain (float kind)
 		if (!e)
 			break;
 		// if(kind ? VR_DMLoose_WeaponCounts(e) : VR_DMLoose_GibCounts(e))
-		if (kind != 0.0f)
-		{
-			t0 = qc::VR_DMLoose_WeaponCounts (Ent (e));
-			ternary_77504 = t0;
-		}
-		else
-		{
-			ternary_77504 = qc::VR_DMLoose_GibCounts (Ent (e));
-		}
-		if (ternary_77504 != 0.0f)
+		if ((kind != 0.0f ? qc::VR_DMLoose_WeaponCounts (Ent (e)) : qc::VR_DMLoose_GibCounts (Ent (e))) != 0.0f)
 		{
 			// e.vr_dml_next = world;
 			Ent (e).set (&qfields::vr_dml_next, G->world);
@@ -196,16 +152,12 @@ Ent VR_DMLoose_Chain (float kind)
 float VR_DMLoose_Age (Ent e, float kind)
 {
 	const FnFrame frame (fnum::VR_DMLoose_Age);
-	float ternary, t0;
 	// return kind ? GetThrownWeaponTimeout(e) : e.vr_gib_made;
 	if (kind != 0.0f)
 	{
-		t0 = qc::GetThrownWeaponTimeout (e);
-		ternary = t0;
-		return ternary;
+		return qc::GetThrownWeaponTimeout (e);
 	}
-	ternary = E (e)->vr_gib_made;
-	return ternary;
+	return E (e)->vr_gib_made;
 }
 
 // vr_dmloose.qc:59
@@ -327,36 +279,11 @@ float VR_GoreTrim_Counts (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GoreTrim_Counts);
-	float t0;
-	int t1 = I (81780); // (read before written on a path: the VM's slot)
 	// return !(g.flags & FL_CLIENT) && g.classname != "bodyque" && !g.vr_sgib && g.carry_player == world &&
-	t0 = !(float)((int)E (g_)->flags & (int)qk::FL_CLIENT);
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SNE (E (g_)->classname, qstr::bodyque));
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (!E (g_)->vr_sgib);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (E (g_)->carry_player == G->world);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		// g.vr_skewer_p == world && g.fg_state == 0;
-		t1 = QI (E (g_)->vr_skewer_p == G->world);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (E (g_)->fg_state == 0.0f);
-	}
-	return t0 && QF (t1);
+	// g.vr_skewer_p == world && g.fg_state == 0;
+	return !(float)((int)E (g_)->flags & (int)qk::FL_CLIENT) && QCPP_SNE (E (g_)->classname, qstr::bodyque) &&
+	       !E (g_)->vr_sgib && (E (g_)->carry_player == G->world) && (E (g_)->vr_skewer_p == G->world) &&
+	       (E (g_)->fg_state == 0.0f);
 }
 
 // vr_dmloose.qc:134
@@ -389,7 +316,7 @@ void VR_GoreTrim_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GoreTrim_Frame);
-	float most, age, near_, n, d, t0, t1, t2;
+	float most, age, near_, n, d, t0, t1;
 	int first, last, e, far_, before, prev, c;
 	// float most = floor(cvar_hget(cvarh_vr_gore_trim_max));
 	most = qbi::floor (qbi::cvar_hget (G->cvarh_vr_gore_trim_max));
@@ -419,8 +346,7 @@ void VR_GoreTrim_Frame ()
 		if (!e)
 			break;
 		// if(!VR_GoreTrim_Counts(e))
-		t0 = qc::VR_GoreTrim_Counts (Ent (e));
-		if (!QI (t0))
+		if (!QI (qc::VR_GoreTrim_Counts (Ent (e))))
 		{
 			// continue;
 			// n++;
@@ -492,13 +418,7 @@ void VR_GoreTrim_Frame ()
 			if (!QI (t0))
 			{
 				// (c.vr_gtrim_dist == far.vr_gtrim_dist && c.vr_gib_made < far.vr_gib_made))
-				t2 = E (far_)->vr_gtrim_dist;
-				t1 = E (c)->vr_gtrim_dist == t2;
-				if (QI (t1))
-				{
-					t2 = E (c)->vr_gib_made < E (far_)->vr_gib_made;
-				}
-				t1 = t1 && t2;
+				t1 = (E (c)->vr_gtrim_dist == E (far_)->vr_gtrim_dist) && (E (c)->vr_gib_made < E (far_)->vr_gib_made);
 			}
 			if (t0 || t1)
 			{
@@ -527,8 +447,7 @@ void VR_GoreTrim_Frame ()
 		// vr_gtrim_gone++;
 		G->vr_gtrim_gone = G->vr_gtrim_gone + 1.0f;
 		// if(cvar_hget(cvarh_developer)) dprint(sprintf("goretrim: %s removed at %d units (the most is %d)\n", far.model, far.vr_gtrim_dist, most));
-		t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;
-		if (QI (t0))
+		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
 			bi::dprint (
 			    bi::sprintf (qstr::goretrim_s_removed_at_d_units, E (far_)->model.bits (), E (far_)->vr_gtrim_dist, most));

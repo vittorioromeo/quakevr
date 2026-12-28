@@ -10,16 +10,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -192,10 +186,9 @@ void cu_dev_hitpoints ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_hitpoints);
-	float cu_zdif, t0;
+	float cu_zdif;
 	// if (!cvar("developer"))
-	t0 = bi::cvar (qstr::developer);
-	if (!QI (t0))
+	if (!QI (bi::cvar (qstr::developer)))
 	{
 		// bprint("start the map with developer 1 first\n");
 		bi::bprint (qstr::start_the_map_with_developer_1);
@@ -382,7 +375,6 @@ void cu_dev_reveal (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_reveal);
-	float t0;
 	glm::vec3 cu_org;
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
@@ -408,8 +400,7 @@ void cu_dev_reveal (Ent self)
 			bi::bprint (qstr::entity_is_partial_ground_nl);
 		}
 		// if (checkbottom(trace_ent)) bprint("  checkbottom is true\n");
-		t0 = bi::checkbottom (G->trace_ent) != 0.0f;
-		if (QI (t0))
+		if (bi::checkbottom (G->trace_ent) != 0.0f)
 		{
 			bi::bprint (qstr::checkbottom_is_true_nl);
 			// }

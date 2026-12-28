@@ -12,18 +12,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int cu_customflags = 4335;
 constexpr int velocity_z = 18;
 constexpr int punchangle_x = 25;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -51,11 +45,9 @@ void cu_W_ChainLightning (Ent self, glm::vec3 cu_start, Ent cu_from, float dmg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_ChainLightning);
-	float t2 = F (87873); // (read before written on a path: the VM's slot)
-	float cu_len, cu_dist, cu_dot, cu_zpc, t1;
+	float cu_len, cu_dist, cu_dot, cu_zpc;
 	int cu_head, cu_targ;
 	glm::vec3 cu_dir, cu_h_org;
-	bool t0;
 	// cu_dir = normalize(cu_start - self.origin); // self still attacker (player)
 	cu_dir = qbi::normalize (cu_start - self->origin);
 	// cu_head = findradius(cu_start + cu_dir * 120, 100);
@@ -73,25 +65,11 @@ void cu_W_ChainLightning (Ent self, glm::vec3 cu_start, Ent cu_from, float dmg)
 			break;
 		// if (cu_head != cu_from &&
 		// cu_head.takedamage &&
-		t1 = E (cu_head)->takedamage;
-		t0 = (cu_head != cu_from.ofs ()) && t1;
-		if (t0)
-		{
-			// !(cu_head.cu_customflags & cu_CFL_ZAPPED) &&
-			t1 = !(float)((int)E (cu_head)->cu_customflags & (int)qk::cu_CFL_ZAPPED);
-		}
-		t0 = t0 && t1;
-		if (t0)
-		{
-			// (cu_head.movetype >= cu_MOVETYPE_WALK && cu_head.movetype <= cu_MOVETYPE_FLY))
-			t1 = E (cu_head)->movetype >= qk::MOVETYPE_WALK;
-			if (QI (t1))
-			{
-				t2 = E (cu_head)->movetype <= qk::MOVETYPE_FLY;
-			}
-			t1 = t1 && t2;
-		}
-		if (t0 && t1)
+		// !(cu_head.cu_customflags & cu_CFL_ZAPPED) &&
+		// (cu_head.movetype >= cu_MOVETYPE_WALK && cu_head.movetype <= cu_MOVETYPE_FLY))
+		if ((cu_head != cu_from.ofs ()) && E (cu_head)->takedamage &&
+		    !(float)((int)E (cu_head)->cu_customflags & (int)qk::cu_CFL_ZAPPED) &&
+		    (E (cu_head)->movetype >= qk::MOVETYPE_WALK) && (E (cu_head)->movetype <= qk::MOVETYPE_FLY))
 		{
 			// cu_h_org = cu_BoundsCenter(cu_head);
 			cu_h_org = qc::cu_BoundsCenter (Ent (cu_head));
@@ -110,30 +88,11 @@ void cu_W_ChainLightning (Ent self, glm::vec3 cu_start, Ent cu_from, float dmg)
 					// cu_zpc = pointcontents(cu_from.origin);
 					cu_zpc = bi::pointcontents (E (cu_from)->origin);
 					// if ( cu_dot > 0.825 ||
-					t0 = cu_dot > 0.824999988f;
-					if (!t0)
-					{
-						// (cu_dist < 72 && cu_dot > 0.725) ||
-						t2 = cu_dot > 0.725000024f;
-						t1 = (cu_dist < 72.0f) && t2;
-					}
-					t0 = t0 || t1;
-					if (!t0)
-					{
-						// (cu_dot > 0.25 && (cu_zpc == cu_CONTENT_WATER || cu_zpc == cu_CONTENT_SLIME) && pointcontents(cu_head.origin) == cu_zpc ) )
-						t1 = cu_dot > 0.25f;
-						if (QI (t1))
-						{
-							t2 = (cu_zpc == qk::CONTENT_WATER) || (cu_zpc == qk::CONTENT_SLIME);
-						}
-						t1 = t1 && t2;
-						if (QI (t1))
-						{
-							t2 = bi::pointcontents (E (cu_head)->origin) == cu_zpc;
-						}
-						t1 = t1 && t2;
-					}
-					if (t0 || t1)
+					// (cu_dist < 72 && cu_dot > 0.725) ||
+					// (cu_dot > 0.25 && (cu_zpc == cu_CONTENT_WATER || cu_zpc == cu_CONTENT_SLIME) && pointcontents(cu_head.origin) == cu_zpc ) )
+					if ((cu_dot > 0.824999988f) || ((cu_dist < 72.0f) && (cu_dot > 0.725000024f)) ||
+					    ((cu_dot > 0.25f) && ((cu_zpc == qk::CONTENT_WATER) || (cu_zpc == qk::CONTENT_SLIME)) &&
+					     (bi::pointcontents (E (cu_head)->origin) == cu_zpc)))
 					{
 						// cu_targ = cu_head;
 						cu_targ = cu_head;
@@ -161,7 +120,7 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_LightningBeam);
-	float t5, t6;
+	float t6;
 	int cu_targ = I (77361); // (read before written on a path: the VM's slot)
 	glm::vec3 cu_left, cu_end;
 	// cu_left = cu_limit - cu_start;
@@ -187,13 +146,7 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 	// cu_end = trace_endpos;
 	cu_end = G->trace_endpos;
 	// if (trace_ent.takedamage && !(trace_ent.cu_customflags & cu_CFL_ZAPPED))
-	t5 = E (G->trace_ent)->takedamage;
-	t6 = t5 != 0.0f;
-	if (QI (t6))
-	{
-		t6 = !(float)((int)E (G->trace_ent)->cu_customflags & (int)qk::cu_CFL_ZAPPED);
-	}
-	if (t5 && t6)
+	if (E (G->trace_ent)->takedamage && !(float)((int)E (G->trace_ent)->cu_customflags & (int)qk::cu_CFL_ZAPPED))
 	{
 		// cu_targ = trace_ent;
 		cu_targ = G->trace_ent.ofs ();
@@ -201,10 +154,9 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 		t6 = QF (QCPP_ADDRESS (cu_targ, fld::cu_customflags, 793224));
 		QCPP_STOREP (QI (t6), QI ((float)((int)E (cu_targ)->cu_customflags | (int)qk::cu_CFL_ZAPPED)));
 		// if ((cu_targ.solid == cu_SOLID_BBOX || cu_targ.solid == cu_SOLID_SLIDEBOX) &&
-		t5 = E (cu_targ)->solid == qk::SOLID_BBOX || E (cu_targ)->solid == qk::SOLID_SLIDEBOX;
 		// cu_targ.movetype && cu_targ.movetype != cu_MOVETYPE_PUSH)
-		t6 = E (cu_targ)->movetype;
-		if ((t5 && t6) && E (cu_targ)->movetype != qk::MOVETYPE_PUSH)
+		if (((E (cu_targ)->solid == qk::SOLID_BBOX || E (cu_targ)->solid == qk::SOLID_SLIDEBOX) && E (cu_targ)->movetype) &&
+		    E (cu_targ)->movetype != qk::MOVETYPE_PUSH)
 		{
 			// cu_end = trace_endpos;
 			cu_end = G->trace_endpos;
@@ -272,13 +224,7 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 	// cu_traceline2(cu_start + cu_left, cu_end + cu_left, cu_from, 0);
 	qc::cu_traceline2 (cu_start + cu_left, cu_end + cu_left, cu_from, 0.0f);
 	// if (trace_ent.takedamage && !(trace_ent.cu_customflags & cu_CFL_ZAPPED)) // don't add damage to any target twice
-	t5 = E (G->trace_ent)->takedamage;
-	t6 = t5 != 0.0f;
-	if (QI (t6))
-	{
-		t6 = !(float)((int)E (G->trace_ent)->cu_customflags & (int)qk::cu_CFL_ZAPPED);
-	}
-	if (t5 && t6)
+	if (E (G->trace_ent)->takedamage && !(float)((int)E (G->trace_ent)->cu_customflags & (int)qk::cu_CFL_ZAPPED))
 	{
 		// trace_ent.cu_customflags |= cu_CFL_ZAPPED;
 		G->trace_ent.set (&qfields::cu_customflags, (float)((int)E (G->trace_ent)->cu_customflags | (int)qk::cu_CFL_ZAPPED));
@@ -290,13 +236,7 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 	// cu_traceline2(cu_start - cu_left, cu_end - cu_left, cu_from, 0);
 	qc::cu_traceline2 (cu_start - cu_left, cu_end - cu_left, cu_from, 0.0f);
 	// if (trace_ent.takedamage && !(trace_ent.cu_customflags & cu_CFL_ZAPPED))
-	t5 = E (G->trace_ent)->takedamage;
-	t6 = t5 != 0.0f;
-	if (QI (t6))
-	{
-		t6 = !(float)((int)E (G->trace_ent)->cu_customflags & (int)qk::cu_CFL_ZAPPED);
-	}
-	if (t5 && t6)
+	if (E (G->trace_ent)->takedamage && !(float)((int)E (G->trace_ent)->cu_customflags & (int)qk::cu_CFL_ZAPPED))
 	{
 		// trace_ent.cu_customflags |= cu_CFL_ZAPPED;
 		G->trace_ent.set (&qfields::cu_customflags, (float)((int)E (G->trace_ent)->cu_customflags | (int)qk::cu_CFL_ZAPPED));

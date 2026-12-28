@@ -12,18 +12,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int pos1_x = 530;
 constexpr int pos1_y = 531;
 constexpr int pos1_z = 532;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -355,25 +349,16 @@ static void ad_knight_stand1_act (Ent)
 static void ad_knight_stand9_act (Ent self)
 {
 	QCPP_VM ();
+	float t90;
 	// void() ad_knight_stand9 =[ $stand9, ad_knight_stand1 ] {
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// self.ad_idlebusy = ad_KNIGHT_STANDING;
 	self.set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION && self.ad_weaponswitch < time) {
-	F (OFS_RETURN) = qbi::random ();
-	t0 = QI (F (OFS_RETURN) < qk::ad_MON_IDLE_ANIMATION);
-	if (t0)
-	{
-		t1 = self->ad_weaponswitch < G->time;
-	}
-	if (QF (t0) && t1)
+	t90 = qbi::random ();
+	if ((t90 < qk::ad_MON_IDLE_ANIMATION) && (self->ad_weaponswitch < G->time))
 	{
 		// self.ad_weaponswitch = time + 1 + random()*3;
-		t0 = QI (G->time + 1.0f);
-		t1 = qbi::random () * 3.0f;
-		t0 = QI (QF (t0) + t1);
-		self.set (&qfields::ad_weaponswitch, QF (t0));
+		self.set (&qfields::ad_weaponswitch, (G->time + 1.0f) + (qbi::random () * 3.0f));
 		// self.ad_idlebusy = ad_TRUE;
 		self.set (&qfields::ad_idlebusy, 1.0f);
 		// self.lefty = 1 - self.lefty;
@@ -407,10 +392,8 @@ void ad_knight_melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_melee);
-	bool t0;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEKNIGHT,ad_FALSE)) ad_knight_atk1 ();
-	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEKNIGHT, 0.0f) != 0.0f;
-	if (t0)
+	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEKNIGHT, 0.0f) != 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::ad_knight_atk1), self);
 		// };
@@ -426,7 +409,6 @@ void ad_knight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_pain);
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
@@ -438,8 +420,7 @@ void ad_knight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		if (self->ad_pain_check == 1.0f)
 		{
 			// if (random() < 0.85) ad_knight_pain1 (); // classic, body recoil
-			t0 = qbi::random () < 0.850000024f;
-			if (QI (t0))
+			if (qbi::random () < 0.850000024f)
 			{
 				game::playFrame (game::Fn (fnum::ad_knight_pain1));
 				// else {
@@ -471,7 +452,6 @@ void ad_knight_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
@@ -480,8 +460,7 @@ void ad_knight_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_knight_die1 ();  // Forward
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_knight_die1));
 			// };
@@ -498,10 +477,8 @@ void ad_knight_sword_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_sword_sound);
-	bool t0;
 	// if (random() > 0.5) sound (self, ad_CHAN_WEAPON, "knight/sword2.wav", 1, ad_ATTN_NORM);
-	t0 = qbi::random () > 0.5f;
-	if (t0)
+	if (qbi::random () > 0.5f)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::knight_sword2_wav, 1.0f, qk::ATTN_NORM);
 		// };
@@ -560,21 +537,16 @@ void ad_knight_statue (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_statue);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float ad_targ_angle, ad_new_frame, t0;
+	float t90;
+	float ad_targ_angle, ad_new_frame;
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
 	{
 		return;
 	}
 	// if (random() < ad_MON_IDLE_SOUND && self.pos1_z > 1) {
-	F (OFS_RETURN) = qbi::random ();
-	t0 = F (OFS_RETURN) < qk::ad_MON_IDLE_SOUND;
-	if (QI (t0))
-	{
-		t1 = self->pos1.z > 1.0f;
-	}
-	if (t0 && t1)
+	t90 = qbi::random ();
+	if ((t90 < qk::ad_MON_IDLE_SOUND) && (self->pos1.z > 1.0f))
 	{
 		// ad_new_frame = ad_TRUE;
 		ad_new_frame = 1.0f;
@@ -596,10 +568,7 @@ void ad_knight_statue (Ent self)
 			}
 			// self.lip = self.pos1_x + rint(random()*self.pos1_z);
 		}
-		t0 = self->pos1.x;
-		F (OFS_RETURN) = qbi::random ();
-		t0 = t0 + qbi::rint (F (OFS_RETURN) * self->pos1.z);
-		self.set (&qfields::lip, t0);
+		self.set (&qfields::lip, self->pos1.x + qbi::rint (qbi::random () * self->pos1.z));
 		// if (ad_new_frame) {
 		if (ad_new_frame != 0.0f)
 		{
@@ -612,10 +581,7 @@ void ad_knight_statue (Ent self)
 	}
 	self.set (&qfields::think, game::Fn (fnum::ad_knight_statue));
 	// self.nextthink = time + 5 + random()*5;
-	t0 = G->time + 5.0f;
-	t1 = qbi::random () * 5.0f;
-	t0 = t0 + t1;
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + 5.0f) + (qbi::random () * 5.0f));
 	// };
 }
 
@@ -625,16 +591,13 @@ void ad_monster_knight ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_knight);
 	float t0;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
@@ -661,14 +624,12 @@ void ad_monster_knight ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	game::self ().set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	// if (random() < 0.5) self.ad_gib2mdl = "";
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib2mdl, qstr::empty);
 	}
 	// if (random() < 0.5) self.ad_gib3mdl = "";
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib3mdl, qstr::empty);
 	}
@@ -838,8 +799,7 @@ void ad_monster_knight ()
 				QSETF (G->self, fld::pos1_x, 542011, t0);
 			}
 			// self.pos1_z = fabs(self.pos1_y - self.pos1_x);
-			F (OFS_RETURN) = qbi::fabs (E (G->self)->pos1.y - E (G->self)->pos1.x);
-			QSETF (G->self, fld::pos1_z, 542017, F (OFS_RETURN));
+			QSETF (G->self, fld::pos1_z, 542017, qbi::fabs (E (G->self)->pos1.y - E (G->self)->pos1.x));
 			// self.frame = self.pos1_x;  // Setup frame / pose
 			game::self ().set (&qfields::frame, E (G->self)->pos1.x);
 			// else {
@@ -853,12 +813,7 @@ void ad_monster_knight ()
 			game::self ().set (&qfields::ad_randomskin, 4.0f);
 		}
 		// if (!self.ad_exactskin && world.ad_knight_defskin > 0)
-		t0 = !E (G->self)->ad_exactskin;
-		if (QI (t0))
-		{
-			t1 = QI (E (G->world)->ad_knight_defskin > 0.0f);
-		}
-		if (t0 && QF (t1))
+		if (!E (G->self)->ad_exactskin && (E (G->world)->ad_knight_defskin > 0.0f))
 		{
 			// self.ad_exactskin = world.ad_knight_defskin;
 			game::self ().set (&qfields::ad_exactskin, E (G->world)->ad_knight_defskin);

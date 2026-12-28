@@ -14,9 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
@@ -24,9 +21,6 @@ constexpr int pos1 = 530;
 constexpr int pos1_y = 531;
 constexpr int pos1_z = 532;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -347,8 +341,7 @@ static void ad_dknight_stand12_act (Ent self)
 	// self.ad_idlebusy = ad_FALSE;
 	self.set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION) {
-	F (OFS_RETURN) = qbi::random ();
-	if (F (OFS_RETURN) < qk::ad_MON_IDLE_ANIMATION)
+	if (qbi::random () < qk::ad_MON_IDLE_ANIMATION)
 	{
 		// self.ad_idlebusy = ad_TRUE;
 		self.set (&qfields::ad_idlebusy, 1.0f);
@@ -396,6 +389,7 @@ void ad_dk_walk (float ad_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dk_walk);
+	float t90;
 	// if (self.spawnflags & ad_MON_GHOST_ONLY) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
@@ -411,8 +405,8 @@ void ad_dk_walk (float ad_dist)
 		// ad_dknight_ghost_glow();
 		qc::ad_dknight_ghost_glow (game::self ());
 		// self.ad_enemydist = ad_range_distance(self.goalentity, ad_FALSE);
-		F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->goalentity.bits ())), 0.0f);
-		game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
+		t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->goalentity.bits ())), 0.0f);
+		game::self ().set (&qfields::ad_enemydist, t90);
 		// if (self.ad_enemydist < 64) {
 		if (!(E (G->self)->ad_enemydist < 64.0f))
 		{
@@ -602,10 +596,8 @@ static void ad_dknight_magicc6_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_dknight_magicc6 =[ $magicc7, ad_dknight_magicc7 ] {
-	bool t0;
 	// if (VR_AimCone_Wait(ad_dknight_magicc6, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_dknight_magicc6), qk::VR_AIM_WIDE) != 0.0f;
-	if (t0)
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_dknight_magicc6), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -618,7 +610,6 @@ void ad_dknight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dknight_pain);
-	float t0;
 	// if (self.spawnflags & ad_MON_GHOST_ONLY) return;
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
@@ -635,8 +626,7 @@ void ad_dknight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		if (self->ad_pain_check == 1.0f)
 		{
 			// if (random() < 0.85) ad_dknight_painA1 (); // classic, body recoil
-			t0 = qbi::random () < 0.850000024f;
-			if (QI (t0))
+			if (qbi::random () < 0.850000024f)
 			{
 				game::playFrame (game::Fn (fnum::ad_dknight_painA1));
 				// else {
@@ -678,7 +668,6 @@ void ad_dknight_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dknight_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
@@ -687,8 +676,7 @@ void ad_dknight_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_dknight_die1 ();
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_dknight_die1));
 			// };
@@ -712,7 +700,6 @@ void ad_dknight_ghost_glow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dknight_ghost_glow);
-	int t0;
 	// if (self.ad_attachment) {
 	if (self->ad_attachment)
 	{
@@ -721,8 +708,7 @@ void ad_dknight_ghost_glow (Ent self)
 		// setorigin(self.ad_attachment, self.origin);
 		bi::setorigin (self->ad_attachment, self->origin);
 		// if (random() < 0.5) self.ad_attachment.alpha = 0.02;
-		t0 = QI (qbi::random () < 0.5f);
-		if (t0)
+		if (qbi::random () < 0.5f)
 		{
 			self->ad_attachment.set (&qfields::alpha, 0.0199999996f);
 			// else self.ad_attachment.alpha = 0.05;
@@ -744,25 +730,18 @@ void ad_dknight_ghost_particle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dknight_ghost_particle);
-	float t0;
-	int t1;
 	// self.alpha = 0.5 + (0.1*random());
-	t0 = 0.100000001f * qbi::random ();
-	self.set (&qfields::alpha, 0.5f + t0);
+	self.set (&qfields::alpha, 0.5f + (0.100000001f * qbi::random ()));
 	// self.pos1 = '0 0 0';
 	self.set (&qfields::pos1, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.pos1_x = ad_crandom()*16;
-	t0 = qc::ad_crandom () * 16.0f;
-	QSETF (self, fld::pos1, 559322, t0);
+	QSETF (self, fld::pos1, 559322, qc::ad_crandom () * 16.0f);
 	// self.pos1_y = ad_crandom()*16;
-	t0 = qc::ad_crandom () * 16.0f;
-	QSETF (self, fld::pos1_y, 559326, t0);
+	QSETF (self, fld::pos1_y, 559326, qc::ad_crandom () * 16.0f);
 	// self.pos1_z = ad_crandom()*24;
-	t0 = qc::ad_crandom () * 24.0f;
-	QSETF (self, fld::pos1_z, 559330, t0);
+	QSETF (self, fld::pos1_z, 559330, qc::ad_crandom () * 24.0f);
 	// if (random() < 0.5)
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		// ad_particle_explode(self.origin+self.pos1, 2, 1, ad_PARTICLE_BURST_WHITE, ad_PARTICLE_BURST_LOSTUP);
 		qc::ad_particle_explode (self, self->origin + self->pos1, 2.0f, 1.0f, qk::ad_PARTICLE_BURST_WHITE, qk::ad_PARTICLE_BURST_LOSTUP);
@@ -771,10 +750,7 @@ void ad_dknight_ghost_particle (Ent self)
 	if (self->ad_idletimer < G->time)
 	{
 		// self.ad_idletimer = time + 7 + (random() * 3);
-		t0 = G->time + 7.0f;
-		t1 = QI (qbi::random () * 3.0f);
-		t0 = t0 + QF (t1);
-		self.set (&qfields::ad_idletimer, t0);
+		self.set (&qfields::ad_idletimer, (G->time + 7.0f) + (qbi::random () * 3.0f));
 		// self.lefty = 1 - self.lefty;
 		self.set (&qfields::lefty, 1.0f - self->lefty);
 		// if (self.lefty) sound (self, ad_CHAN_VOICE, self.ad_idle_sound, 1, ad_ATTN_NORM);
@@ -795,15 +771,8 @@ void ad_dknight_ghost_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dknight_ghost_use);
-	float t0;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// if (self.ad_estate == ad_ESTATE_ON && self.ad_target2 != "") {
-	t0 = E (G->self)->ad_estate == qk::ad_ESTATE_ON;
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SNE (E (G->self)->ad_target2, qstr::empty));
-	}
-	if (t0 && QF (t1))
+	if ((E (G->self)->ad_estate == qk::ad_ESTATE_ON) && QCPP_SNE (E (G->self)->ad_target2, qstr::empty))
 	{
 		// self.target = self.ad_target2;
 		game::self ().set (&qfields::target, E (G->self)->ad_target2);
@@ -900,7 +869,6 @@ void ad_dknight_ghost_on ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dknight_ghost_on);
-	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
 	if (E (G->self)->ad_estate == qk::ad_ESTATE_ON)
 	{
@@ -927,8 +895,7 @@ void ad_dknight_ghost_on ()
 		game::self ().set (&qfields::skin, E (G->self)->ad_exactskin);
 	}
 	// if (ad_CheckZeroVector(self.ad_bbmins)) ad_monster_bbox();
-	t0 = qc::ad_CheckZeroVector (E (G->self)->ad_bbmins) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (E (G->self)->ad_bbmins) != 0.0f)
 	{
 		qc::ad_monster_bbox (game::self ());
 	}
@@ -1022,10 +989,8 @@ void ad_monster_dknight ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_dknight);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -1054,14 +1019,12 @@ void ad_monster_dknight ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	// if (random() < 0.5) self.ad_gib2mdl = "";
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib2mdl, qstr::empty);
 	}
 	// if (random() < 0.5) self.ad_gib3mdl = "";
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib3mdl, qstr::empty);
 	}

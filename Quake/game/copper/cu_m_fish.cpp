@@ -11,16 +11,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int cu_customflags = 4335;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -166,7 +160,6 @@ static void cu_f_run1_act (Ent)
 	QCPP_VM ();
 	// void() cu_f_run1 =[ $swim1, cu_f_run2 ] {cu_nmfast(); cu_ai_run(12);
 	float cu_r;
-	bool t0;
 	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (12.0f);
 	// float cu_r = 0.33;
@@ -177,8 +170,7 @@ static void cu_f_run1_act (Ent)
 		cu_r = 0.200000003f;
 	}
 	// if (random() < cu_r)
-	t0 = qbi::random () < cu_r;
-	if (t0)
+	if (qbi::random () < cu_r)
 	{
 		// sound (self, cu_CHAN_VOICE, "fish/idle.wav", 1, cu_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_idle_wav, 1.0f, qk::ATTN_NORM);
@@ -193,23 +185,15 @@ void cu_fish_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_melee);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float cu_ldmg;
-	int t0;
 	// if (!self.enemy || !cu_alive(self.enemy))
-	t0 = QI (QCPP_ENOT (E (G->self)->enemy));
-	if (!t0)
-	{
-		t1 = !qc::cu_alive (Ent (QI (E (G->self)->enemy.bits ())));
-	}
-	if (QF (t0) || t1)
+	if (QCPP_ENOT (E (G->self)->enemy) || !qc::cu_alive (Ent (QI (E (G->self)->enemy.bits ()))))
 	{
 		// return;  // removed before stroke
 		return;
 	}
 	// if (vlen(self.enemy.origin - self.origin) > 60)
-	t0 = QI (qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin) > 60.0f);
-	if (t0)
+	if (qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin) > 60.0f)
 	{
 		// self.think = cu_f_run1;
 		game::self ().set (&qfields::think, game::Fn (fnum::cu_f_run1));
@@ -221,8 +205,7 @@ void cu_fish_melee ()
 	// sound (self, cu_CHAN_VOICE, "fish/bite.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_bite_wav, 1.0f, qk::ATTN_NORM);
 	// cu_ldmg = 6 + random() * 6;
-	t0 = QI (qbi::random () * 6.0f);
-	cu_ldmg = 6.0f + QF (t0);
+	cu_ldmg = 6.0f + (qbi::random () * 6.0f);
 	// cu_T_Damage (self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
 	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, qk::cu_DMGTYPE_MELEE);
 	// }
@@ -233,7 +216,6 @@ float cu_fish_checkdash (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_checkdash);
-	bool t0;
 	// if (cu_skill != 3)
 	if (G->cu_skill != 3.0f)
 	{
@@ -247,8 +229,7 @@ float cu_fish_checkdash (Ent self)
 		return 0.0f;
 	}
 	// if (random() < 0.3)
-	t0 = qbi::random () < 0.300000012f;
-	if (t0)
+	if (qbi::random () < 0.300000012f)
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -262,15 +243,11 @@ void cu_fish_checkcontinuedash ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_checkcontinuedash);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (vlen(self.origin - self.enemy.origin) < 60)
-	t0 = QI (qbi::vlen (E (G->self)->origin - E (E (G->self)->enemy)->origin) < 60.0f);
-	if (t0)
+	if (qbi::vlen (E (G->self)->origin - E (E (G->self)->enemy)->origin) < 60.0f)
 	{
 		// if(cu_infront(self.enemy))
-		t0 = QI (qc::cu_infront (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f);
-		if (t0)
+		if (qc::cu_infront (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 		{
 			// cu_f_attack3();
 			game::playFrame (game::Fn (fnum::cu_f_attack3));
@@ -283,12 +260,7 @@ void cu_fish_checkcontinuedash ()
 		return;
 	}
 	// if (!cu_ai_fishmovecheck() || self.velocity != self.cu_oldvelocity)
-	t0 = QI (!qc::cu_ai_fishmovecheck (game::self ()));
-	if (!t0)
-	{
-		t1 = qvne (E (G->self)->velocity, E (G->self)->cu_oldvelocity);
-	}
-	if (QF (t0) || t1)
+	if (!qc::cu_ai_fishmovecheck (game::self ()) || qvne (E (G->self)->velocity, E (G->self)->cu_oldvelocity))
 	{
 		// cu_f_run1();
 		game::playFrame (game::Fn (fnum::cu_f_run1));
@@ -324,10 +296,8 @@ static void cu_f_dash1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_f_dash1 =[ $swim1, cu_f_dash2 ] {
-	bool t0;
 	// if (random() < 0.1)
-	t0 = qbi::random () < 0.100000001f;
-	if (t0)
+	if (qbi::random () < 0.100000001f)
 	{
 		// sound (self, cu_CHAN_VOICE, "fish/idle.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::fish_idle_wav, 1.0f, qk::ATTN_NORM);
@@ -386,15 +356,12 @@ void cu_fish_throwgib (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_throwgib);
-	float t3;
 	int cu_meat;
 	glm::vec3 cu_mvel;
 	// cu_mvel_x = random() * 256 - 128;
-	t3 = qbi::random () * 256.0f;
-	cu_mvel.x = t3 - 128.0f;
+	cu_mvel.x = (qbi::random () * 256.0f) - 128.0f;
 	// cu_mvel_y = random() * 256 - 128;
-	t3 = qbi::random () * 256.0f;
-	cu_mvel.y = t3 - 128.0f;
+	cu_mvel.y = (qbi::random () * 256.0f) - 128.0f;
 	// cu_mvel_z = random() * 256;
 	cu_mvel.z = qbi::random () * 256.0f;
 	// cu_meat = cu_ThrowGib("progs/zom_gib.mdl", cu_mvel);
@@ -525,7 +492,7 @@ void cu_monster_fish_spawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_fish_spawn);
-	int t0, t1;
+	int t1;
 	// self.classname = "monster_fish";
 	game::self ().set (&qfields::classname, qstr::monster_fish);
 	// self.solid = cu_SOLID_SLIDEBOX;
@@ -557,12 +524,7 @@ void cu_monster_fish_spawn ()
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
 		// if (cu_skill == 3 && random() < 0.5)
-		t0 = QI (G->cu_skill == 3.0f);
-		if (t0)
-		{
-			t1 = QI (qbi::random () < 0.5f);
-		}
-		if (QF (t0) && QF (t1))
+		if ((G->cu_skill == 3.0f) && (qbi::random () < 0.5f))
 		{
 			// self.deathtype = "died from fish damage";
 			game::self ().set (&qfields::deathtype, qstr::died_from_fish_damage);
@@ -609,16 +571,13 @@ void cu_monster_fish ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_fish);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (game::self ());
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_nomonster (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -647,8 +606,7 @@ void cu_monster_fish ()
 	// setorigin(self,self.origin - '0 0 8');
 	bi::setorigin (G->self, E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 8.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_fish_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_fish_spawner)) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_fish_spawner)) != 0.0f)
 	{
 		return;
 	}

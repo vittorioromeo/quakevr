@@ -12,17 +12,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int ad_jumprange_x = 3540;
 constexpr int ad_jumprange_y = 3541;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -319,12 +313,8 @@ static void ad_dfury_standB8_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_dfury_standB8 =[ $standB8, ad_dfury_standB9 ] {ad_ai_stand();self.nextthink = self.nextthink + random()*0.2;};
-	float t0, t1;
 	qc::ad_ai_stand ();
-	t0 = E (G->self)->nextthink;
-	t1 = qbi::random () * 0.200000003f;
-	t0 = t0 + t1;
-	game::self ().set (&qfields::nextthink, t0);
+	game::self ().set (&qfields::nextthink, E (G->self)->nextthink + (qbi::random () * 0.200000003f));
 }
 
 // ad/ad_mon_dfury.qc:111
@@ -332,12 +322,8 @@ static void ad_dfury_standB9_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_dfury_standB9 =[ $standB9, ad_dfury_standB10 ] {ad_ai_stand();self.nextthink = self.nextthink + random()*0.2;};
-	float t0, t1;
 	qc::ad_ai_stand ();
-	t0 = E (G->self)->nextthink;
-	t1 = qbi::random () * 0.200000003f;
-	t0 = t0 + t1;
-	game::self ().set (&qfields::nextthink, t0);
+	game::self ().set (&qfields::nextthink, E (G->self)->nextthink + (qbi::random () * 0.200000003f));
 }
 
 // ad/ad_mon_dfury.qc:112
@@ -345,23 +331,20 @@ static void ad_dfury_standB10_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_dfury_standB10 =[ $standB10, ad_dfury_standB11 ] {ad_ai_stand();self.nextthink = self.nextthink + random()*0.2;};
-	float t0, t1;
 	qc::ad_ai_stand ();
-	t0 = E (G->self)->nextthink;
-	t1 = qbi::random () * 0.200000003f;
-	t0 = t0 + t1;
-	game::self ().set (&qfields::nextthink, t0);
+	game::self ().set (&qfields::nextthink, E (G->self)->nextthink + (qbi::random () * 0.200000003f));
 }
 
 // ad/ad_mon_dfury.qc:148
 static void ad_dfury_standR1_act (Ent)
 {
 	QCPP_VM ();
+	float t90;
 	// void() ad_dfury_standR1 =[ $standR1, ad_dfury_standR2 ] {ad_monster_idle_sound();
 	qc::ad_monster_idle_sound (game::self ());
 	// if (random() < ad_MON_IDLE_ANIMATION && self.ad_weaponswitch < time)
-	F (OFS_RETURN) = qbi::random ();
-	if (F (OFS_RETURN) < qk::ad_MON_IDLE_ANIMATION && E (G->self)->ad_weaponswitch < G->time)
+	t90 = qbi::random ();
+	if (t90 < qk::ad_MON_IDLE_ANIMATION && E (G->self)->ad_weaponswitch < G->time)
 	{
 		// self.think = ad_dfury_standRL1; // Switch weapon stance
 		game::self ().set (&qfields::think, game::Fn (fnum::ad_dfury_standRL1));
@@ -375,26 +358,17 @@ static void ad_dfury_standR1_act (Ent)
 static void ad_dfury_standL1_act (Ent)
 {
 	QCPP_VM ();
+	float t90;
 	// void() ad_dfury_standL1 =[ $standL1, ad_dfury_standL2 ] {ad_monster_idle_sound();
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	qc::ad_monster_idle_sound (game::self ());
 	// self.ad_idlebusy = ad_FALSE;
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION && self.ad_weaponswitch < time) {
-	F (OFS_RETURN) = qbi::random ();
-	t0 = QI (F (OFS_RETURN) < qk::ad_MON_IDLE_ANIMATION);
-	if (t0)
-	{
-		t1 = E (G->self)->ad_weaponswitch < G->time;
-	}
-	if (QF (t0) && t1)
+	t90 = qbi::random ();
+	if ((t90 < qk::ad_MON_IDLE_ANIMATION) && (E (G->self)->ad_weaponswitch < G->time))
 	{
 		// self.ad_weaponswitch = time + 1 + random()*3;
-		t0 = QI (G->time + 1.0f);
-		t1 = qbi::random () * 3.0f;
-		t0 = QI (QF (t0) + t1);
-		game::self ().set (&qfields::ad_weaponswitch, QF (t0));
+		game::self ().set (&qfields::ad_weaponswitch, (G->time + 1.0f) + (qbi::random () * 3.0f));
 		// self.ad_idlebusy = ad_TRUE;
 		game::self ().set (&qfields::ad_idlebusy, 1.0f);
 		// self.lefty = self.lip;
@@ -405,8 +379,7 @@ static void ad_dfury_standL1_act (Ent)
 			QCPP_LOOP ();
 			if (!(E (G->self)->lefty == E (G->self)->lip))
 				break;
-			F (OFS_RETURN) = qbi::rint (qbi::random () * 4.0f);
-			game::self ().set (&qfields::lefty, F (OFS_RETURN));
+			game::self ().set (&qfields::lefty, qbi::rint (qbi::random () * 4.0f));
 		}
 		// self.lip = self.lefty;
 		game::self ().set (&qfields::lip, E (G->self)->lefty);
@@ -465,16 +438,9 @@ static void ad_dfury_rswing8_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_dfury_rswing8 =[ $rswing8, ad_dfury_run1 ] {ad_ai_charge(1);
-	float t0, t1;
 	qc::ad_ai_charge (self, 1.0f);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE) && self.enemy.health > 0) self.think = ad_dfury_lswing3;
-	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEFRONT, 0.0f);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (self->enemy)->health > 0.0f;
-	}
-	if (t0 && t1)
+	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEFRONT, 0.0f) && (E (self->enemy)->health > 0.0f))
 	{
 		self.set (&qfields::think, game::Fn (fnum::ad_dfury_lswing3));
 	}
@@ -505,16 +471,9 @@ static void ad_dfury_lswing8_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_dfury_lswing8 =[ $lswing8, ad_dfury_run1 ] {ad_ai_charge(1);
-	float t0, t1;
 	qc::ad_ai_charge (self, 1.0f);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE) && self.enemy.health > 0) self.think = ad_dfury_rswing3;
-	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEFRONT, 0.0f);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (self->enemy)->health > 0.0f;
-	}
-	if (t0 && t1)
+	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEFRONT, 0.0f) && (E (self->enemy)->health > 0.0f))
 	{
 		self.set (&qfields::think, game::Fn (fnum::ad_dfury_rswing3));
 	}
@@ -526,7 +485,7 @@ void ad_dfury_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_JumpTouch);
-	float ad_ldmg, t0;
+	float ad_ldmg;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -541,16 +500,13 @@ void ad_dfury_JumpTouch ()
 	// self.ad_jumptouch = other;   // Keep track of touch target
 	game::self ().set (&qfields::ad_jumptouch, G->other);
 	// if ( ad_CanDamage(other, self) ) {
-	t0 = qc::ad_CanDamage (G->other, G->self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CanDamage (G->other, G->self) != 0.0f)
 	{
 		// if ( vlen(self.velocity) > 300 ) {
-		t0 = qbi::vlen (E (G->self)->velocity) > 300.0f;
-		if (QI (t0))
+		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
 			// ad_ldmg = 20 + 10*random();
-			t0 = 10.0f * qbi::random ();
-			ad_ldmg = 20.0f + t0;
+			ad_ldmg = 20.0f + (10.0f * qbi::random ());
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 			// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
@@ -563,8 +519,7 @@ void ad_dfury_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = bi::checkbottom (G->self);
-	if (!QI (t0))
+	if (!QI (bi::checkbottom (G->self)))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -599,8 +554,6 @@ static void ad_dfury_lunge4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_dfury_lunge4 =[ $lunge4, ad_dfury_lunge5 ] {
-	float t0;
-	glm::vec3 v0;
 	// ad_ai_face();
 	qc::ad_ai_face (self);
 	// self.jump_flag = time + ad_MONAI_JUMPFURYTIME;
@@ -610,12 +563,10 @@ static void ad_dfury_lunge4_act (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
-	v0 = G->v_forward * self->ad_jumpdist.x;
-	v0 = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
-	self.set (&qfields::velocity, v0);
+	self.set (&qfields::velocity,
+	          (G->v_forward * self->ad_jumpdist.x) + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
-	self.set (&qfields::flags, t0);
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// };
@@ -626,19 +577,11 @@ static void ad_dfury_lunge8_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_dfury_lunge8 =[ $lunge8, ad_dfury_lunge8 ] {
-	float t0, t1;
 	// if (ad_CheckZeroVector(self.velocity) || self.oldorigin == self.origin) {
-	t0 = qc::ad_CheckZeroVector (self->velocity);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = qveq (self->oldorigin, self->origin);
-	}
-	if (t0 || t1)
+	if (qc::ad_CheckZeroVector (self->velocity) || qveq (self->oldorigin, self->origin))
 	{
 		// self.ideal_yaw = random() * 360;  //random jump angle
-		t0 = qbi::random () * 360.0f;
-		self.set (&qfields::ideal_yaw, t0);
+		self.set (&qfields::ideal_yaw, qbi::random () * 360.0f);
 		// self.think = ad_dfury_lunge4;   // Keep jumping
 		self.set (&qfields::think, game::Fn (fnum::ad_dfury_lunge4));
 	}
@@ -662,16 +605,9 @@ static void ad_dfury_lunge15_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_dfury_lunge15 =[ $lunge15, ad_dfury_run1 ] {ad_ai_resetangles();
-	float t0, t1;
 	qc::ad_ai_resetangles (self);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE) && self.enemy.health > 0) self.think = ad_dfury_rswing3;
-	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEFRONT, 0.0f);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (self->enemy)->health > 0.0f;
-	}
-	if (t0 && t1)
+	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEFRONT, 0.0f) && (E (self->enemy)->health > 0.0f))
 	{
 		self.set (&qfields::think, game::Fn (fnum::ad_dfury_rswing3));
 	}
@@ -702,30 +638,26 @@ static void ad_dfury_watk22_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_dfury_watk22=[ $w_attack22,ad_dfury_run1 ] {ad_ai_charge(21);
-	int t0;
 	qc::ad_ai_charge (self, 21.0f);
 	// if (self.enemy.health > 0) {
 	if (E (self->enemy)->health > 0.0f)
 	{
 		// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE)) self.think = ad_dfury_rswing3;
-		t0 = QI (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEFRONT, 0.0f) != 0.0f);
-		if (t0)
+		if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEFRONT, 0.0f) != 0.0f)
 		{
 			self.set (&qfields::think, game::Fn (fnum::ad_dfury_rswing3));
 			// };
 			return;
 		}
 		// else if (ad_ai_checkmelee(ad_MONAI_JUMPFURYNEAR,ad_FALSE)) self.think = ad_dfury_slice1;
-		t0 = QI (qc::ad_ai_checkmelee (self, qk::ad_MONAI_JUMPFURYNEAR, 0.0f) != 0.0f);
-		if (t0)
+		if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_JUMPFURYNEAR, 0.0f) != 0.0f)
 		{
 			self.set (&qfields::think, game::Fn (fnum::ad_dfury_slice1));
 			// };
 			return;
 		}
 		// else if (random() < 0.3) self.think = ad_dfury_magic;
-		t0 = QI (qbi::random () < 0.300000012f);
-		if (t0)
+		if (qbi::random () < 0.300000012f)
 		{
 			self.set (&qfields::think, game::Fn (fnum::ad_dfury_magic));
 		}
@@ -781,9 +713,8 @@ void ad_dfury_magica_shot (Ent self, float ad_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_magica_shot);
-	float ad_shotcount, t3;
-	int t2;
-	glm::vec3 ad_soffset, ad_dir, ad_offang, v0;
+	float ad_shotcount;
+	glm::vec3 ad_soffset, ad_dir, ad_offang;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -797,8 +728,7 @@ void ad_dfury_magica_shot (Ent self, float ad_offset)
 	// sound (self, ad_CHAN_WEAPON, "hknight/attack1.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::hknight_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() < 0.5) ad_shotcount = 2;
-	t2 = QI (qbi::random () < 0.5f);
-	if (t2)
+	if (qbi::random () < 0.5f)
 	{
 		ad_shotcount = 2.0f;
 		// else ad_shotcount = 3;
@@ -820,12 +750,9 @@ void ad_dfury_magica_shot (Ent self, float ad_offset)
 		if (!(ad_shotcount > 0.0f))
 			break;
 		// ad_soffset = v_forward * 20 + v_up * random() * 20;
-		v0 = G->v_forward * 20.0f;
-		F (OFS_RETURN) = qbi::random ();
-		ad_soffset = v0 + ((G->v_up * F (OFS_RETURN)) * 20.0f);
+		ad_soffset = (G->v_forward * 20.0f) + ((G->v_up * qbi::random ()) * 20.0f);
 		// if (!ad_visxray(self.enemy, ad_soffset, '0 0 0', ad_TRUE)) ad_soffset = ad_soffset + '0 0 24';
-		t2 = QI (qc::ad_visxray (self, self->enemy, ad_soffset, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f));
-		if (!t2)
+		if (!QI (qc::ad_visxray (self, self->enemy, ad_soffset, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f)))
 		{
 			ad_soffset = ad_soffset + glm::vec3 (0.0f, 0.0f, 24.0f);
 		}
@@ -834,14 +761,10 @@ void ad_dfury_magica_shot (Ent self, float ad_offset)
 		// ad_dir = normalize (v_forward);
 		ad_dir = qbi::normalize (G->v_forward);
 		// ad_dir_z = 0 - ad_dir_z + (random() - 0.5)*0.1; // Slight wiggle up/down
-		t2 = QI (0.0f - ad_dir.z);
-		t3 = qbi::random () - 0.5f;
-		ad_dir.z = QF (t2) + (t3 * 0.100000001f);
+		ad_dir.z = (0.0f - ad_dir.z) + ((qbi::random () - 0.5f) * 0.100000001f);
 		// self.ad_attack_speed = ad_SPEED_DFURYSPIKE + (ad_skill * ad_SPEED_DFURYSKILL) + random()*10;
-		t2 = QI (qk::ad_SPEED_DFURYSPIKE + (G->ad_skill * qk::ad_SPEED_DFURYSKILL));
-		t3 = qbi::random () * 10.0f;
-		t2 = QI (QF (t2) + t3);
-		self.set (&qfields::ad_attack_speed, QF (t2));
+		self.set (&qfields::ad_attack_speed,
+		          (qk::ad_SPEED_DFURYSPIKE + (G->ad_skill * qk::ad_SPEED_DFURYSKILL)) + (qbi::random () * 10.0f));
 		// ad_launch_projectile (ad_soffset, ad_dir, ad_CT_PROJ_FURY2, self.ad_attack_speed);
 		qc::ad_launch_projectile (self, ad_soffset, ad_dir, qk::ad_CT_PROJ_FURY2, self->ad_attack_speed);
 		// ad_shotcount = ad_shotcount - 1;
@@ -856,9 +779,8 @@ void ad_dfury_magicb_shot (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_magicb_shot);
-	float ad_offset, ad_shotcount, t3;
-	int t2;
-	glm::vec3 ad_soffset, ad_dir, ad_offang, ad_avel, v0;
+	float ad_offset, ad_shotcount;
+	glm::vec3 ad_soffset, ad_dir, ad_offang, ad_avel;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -887,12 +809,9 @@ void ad_dfury_magicb_shot (Ent self)
 		// makevectors (ad_offang);
 		bi::makevectors (ad_offang);
 		// ad_soffset = v_forward * 20 + v_up * (5 + random() * 10);
-		v0 = G->v_forward * 20.0f;
-		t2 = QI (qbi::random () * 10.0f);
-		ad_soffset = v0 + (G->v_up * (5.0f + QF (t2)));
+		ad_soffset = (G->v_forward * 20.0f) + (G->v_up * (5.0f + (qbi::random () * 10.0f)));
 		// if (!ad_visxray(self.enemy, ad_soffset, '0 0 0', ad_TRUE)) ad_soffset = ad_soffset + '0 0 24';
-		t2 = QI (qc::ad_visxray (self, self->enemy, ad_soffset, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f));
-		if (!t2)
+		if (!QI (qc::ad_visxray (self, self->enemy, ad_soffset, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f)))
 		{
 			ad_soffset = ad_soffset + glm::vec3 (0.0f, 0.0f, 24.0f);
 		}
@@ -901,16 +820,12 @@ void ad_dfury_magicb_shot (Ent self)
 		// ad_dir = normalize (v_forward);
 		ad_dir = qbi::normalize (G->v_forward);
 		// ad_dir_z = 0 - ad_dir_z + (random() - 0.5)*0.1; // Slight wiggle up/down
-		t2 = QI (0.0f - ad_dir.z);
-		t3 = qbi::random () - 0.5f;
-		ad_dir.z = QF (t2) + (t3 * 0.100000001f);
+		ad_dir.z = (0.0f - ad_dir.z) + ((qbi::random () - 0.5f) * 0.100000001f);
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
 		ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 		// self.ad_attack_speed = ad_SPEED_DFURYSPIKE + (ad_skill * ad_SPEED_DFURYSKILL) + random()*10;
-		t2 = QI (qk::ad_SPEED_DFURYSPIKE + (G->ad_skill * qk::ad_SPEED_DFURYSKILL));
-		t3 = qbi::random () * 10.0f;
-		t2 = QI (QF (t2) + t3);
-		self.set (&qfields::ad_attack_speed, QF (t2));
+		self.set (&qfields::ad_attack_speed,
+		          (qk::ad_SPEED_DFURYSPIKE + (G->ad_skill * qk::ad_SPEED_DFURYSKILL)) + (qbi::random () * 10.0f));
 		// ad_Launch_Missile (ad_soffset, ad_dir, ad_avel, ad_CT_PROJ_FURY1, self.ad_attack_speed );
 		qc::ad_Launch_Missile (self, ad_soffset, ad_dir, ad_avel, qk::ad_CT_PROJ_FURY1, self->ad_attack_speed);
 		// ad_offset = ad_offset + 4;
@@ -998,8 +913,7 @@ void ad_dfury_attachment_update (Ent self)
 		self->ad_attachment.set (&qfields::frame, self->frame);
 		// self.ad_attachment.alpha = 0.3 + random()*0.7;
 		t0 = self->ad_attachment.ofs ();
-		t1 = QI (qbi::random () * 0.699999988f);
-		Ent (t0).set (&qfields::alpha, 0.300000012f + QF (t1));
+		Ent (t0).set (&qfields::alpha, 0.300000012f + (qbi::random () * 0.699999988f));
 		// self.ad_attachment.nextthink = time + 0.15;
 		self->ad_attachment.set (&qfields::nextthink, G->time + 0.150000006f);
 		// self.ad_attachment.think = ad_dfury_attachment_finish;
@@ -1013,7 +927,6 @@ void ad_dfury_magic (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_magic);
-	int t0;
 	// ad_SUB_AttackFinished (2 + random());
 	qc::ad_SUB_AttackFinished (self, 2.0f + qbi::random ());
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
@@ -1026,8 +939,7 @@ void ad_dfury_magic (Ent self)
 		return;
 	}
 	// if (random() < 0.2) ad_dfury_magica1();
-	t0 = QI (qbi::random () < 0.200000003f);
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		game::playFrame (game::Fn (fnum::ad_dfury_magica1), self);
 		// };
@@ -1043,7 +955,6 @@ void ad_dfury_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_pain);
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
@@ -1055,8 +966,7 @@ void ad_dfury_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		if (self->ad_pain_check == 1.0f)
 		{
 			// if (random() < 0.9) ad_dfury_painA1 ();  // classic, body recoil
-			t0 = qbi::random () < 0.899999976f;
-			if (QI (t0))
+			if (qbi::random () < 0.899999976f)
 			{
 				game::playFrame (game::Fn (fnum::ad_dfury_painA1));
 				// else {
@@ -1088,7 +998,6 @@ void ad_dfury_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
@@ -1097,8 +1006,7 @@ void ad_dfury_die ()
 		// sound (self, ad_CHAN_VOICE, "hknight/death1.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::hknight_death1_wav, 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_dfury_die1 ();
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_dfury_die1));
 			// };
@@ -1148,7 +1056,6 @@ void ad_dfury_grunt_sound (Ent self, float ad_soundtype)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_grunt_sound);
-	float t0;
 	// if (ad_soundtype == ad_DFURY_SOUND_PULLAPART)
 	if (ad_soundtype == qk::ad_DFURY_SOUND_PULLAPART)
 	{
@@ -1181,8 +1088,7 @@ void ad_dfury_grunt_sound (Ent self, float ad_soundtype)
 	// self.ad_weaponstate = random();
 	self.set (&qfields::ad_weaponstate, qbi::random ());
 	// self.ad_weaponswitch = 0.6 + random()*0.4;
-	t0 = qbi::random () * 0.400000006f;
-	self.set (&qfields::ad_weaponswitch, 0.600000024f + t0);
+	self.set (&qfields::ad_weaponswitch, 0.600000024f + (qbi::random () * 0.400000006f));
 	// if (self.ad_weaponstate < 0.25) sound (self, ad_CHAN_WEAPON, "dknight/dfury_grunt1.wav", self.ad_weaponswitch, ad_ATTN_NORM);
 	if (self->ad_weaponstate < 0.25f)
 	{
@@ -1215,10 +1121,8 @@ void ad_monster_dfury ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_dfury);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -1347,8 +1251,7 @@ void ad_monster_dfury ()
 	// self.ad_deathstring = " was sliced by a Fury Knight\n";
 	self.set (&qfields::ad_deathstring, qstr::was_sliced_by_a_fury_knight);
 	// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '500 0 250';
-	t0 = qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f)
 	{
 		self.set (&qfields::ad_jumpdist, glm::vec3 (500.0f, 0.0f, 250.0f));
 	}

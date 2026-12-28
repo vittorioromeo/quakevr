@@ -16,15 +16,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -254,9 +245,9 @@ void rknight_shot (float xOffset, float xVariant)
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_shot);
 	const Ent self = game::self ();
-	float nudge, ternary, t4, t5;
+	float nudge;
 	int newmis;
-	glm::vec3 org, vec, offang, v0;
+	glm::vec3 org, vec, offang;
 	// if(!xVariant)
 	if (!QI (xVariant))
 	{
@@ -268,15 +259,11 @@ void rknight_shot (float xOffset, float xVariant)
 		// makevectors(offang);
 		bi::makevectors (offang);
 		// org = self.origin + self.mins + self.size * 0.5 + v_forward * 20;
-		v0 = self->origin + self->mins;
-		v0 = v0 + (self->size * 0.5f);
-		org = v0 + (G->v_forward * 20.0f);
+		org = ((self->origin + self->mins) + (self->size * 0.5f)) + (G->v_forward * 20.0f);
 		// vec = normalize(v_forward);
 		vec = qbi::normalize (G->v_forward);
 		// vec_z = 0 - vec_z + (random() - 0.5) * 0.1;
-		t4 = 0.0f - vec.z;
-		t5 = qbi::random () - 0.5f;
-		vec.z = t4 + (t5 * 0.100000001f);
+		vec.z = (0.0f - vec.z) + ((qbi::random () - 0.5f) * 0.100000001f);
 		// else
 		// makevectors(self.angles);
 	}
@@ -284,9 +271,7 @@ void rknight_shot (float xOffset, float xVariant)
 	{
 		bi::makevectors (self->angles);
 		// org = self.origin + self.mins + self.size * 0.5 + v_forward * 10;
-		v0 = self->origin + self->mins;
-		v0 = v0 + (self->size * 0.5f);
-		org = v0 + (G->v_forward * 10.0f);
+		org = ((self->origin + self->mins) + (self->size * 0.5f)) + (G->v_forward * 10.0f);
 		// vec = normalize(VR_AI_Origin(self.enemy) - self.origin);
 		QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 		vec = qbi::normalize (QV (OFS_RETURN) - self->origin);
@@ -300,8 +285,7 @@ void rknight_shot (float xOffset, float xVariant)
 			// vec_z = vec_z + nudge;
 			vec.z = vec.z + nudge;
 			// vec_y = vec_y + (random() - 0.5) * 0.2;
-			t4 = qbi::random () - 0.5f;
-			vec.y = vec.y + (t4 * 0.200000003f);
+			vec.y = vec.y + ((qbi::random () - 0.5f) * 0.200000003f);
 			// else
 			// org_z = org_z + 14;
 		}
@@ -309,18 +293,15 @@ void rknight_shot (float xOffset, float xVariant)
 		{
 			org.z = org.z + 14.0f;
 			// vec_y = vec_y + (random() - 0.5) * 0.1 * (xOffset + 2);
-			t4 = qbi::random () - 0.5f;
-			vec.y = vec.y + ((t4 * 0.100000001f) * (xOffset + 2.0f));
+			vec.y = vec.y + (((qbi::random () - 0.5f) * 0.100000001f) * (xOffset + 2.0f));
 			// vec_z = vec_z + (random() - 0.5) * 0.1 * (xOffset + 2);
-			t4 = qbi::random () - 0.5f;
-			vec.z = vec.z + ((t4 * 0.100000001f) * (xOffset + 2.0f));
+			vec.z = vec.z + (((qbi::random () - 0.5f) * 0.100000001f) * (xOffset + 2.0f));
 			// vec = normalize(vec);
 		}
 		vec = qbi::normalize (vec);
 		// if(!VR_AI_ShotReady(org))
 	}
-	t4 = qc::VR_AI_ShotReady (self, org);
-	if (!QI (t4))
+	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
 		// return;
 		return;
@@ -336,16 +317,7 @@ void rknight_shot (float xOffset, float xVariant)
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
 	bi::setsize (Ent (newmis), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// newmis.velocity = vec * (MG3_BloodyNightmare() ? 600 : 400);
-	t4 = qc::MG3_BloodyNightmare () != 0.0f;
-	if (QI (t4))
-	{
-		ternary = 600.0f;
-	}
-	else
-	{
-		ternary = 400.0f;
-	}
-	Ent (newmis).set (&qfields::velocity, vec * ternary);
+	Ent (newmis).set (&qfields::velocity, vec * (qc::MG3_BloodyNightmare () != 0.0f ? 600.0f : 400.0f));
 	// sound(self, CHAN_WEAPON, "hknight/attack1.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::hknight_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// vr_mg3_diamonds = vr_mg3_diamonds + 1;
@@ -359,10 +331,8 @@ void rk_idle_sound (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::rk_idle_sound);
 	float r;
-	bool t0;
 	// if(random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// float r = random();
 		r = qbi::random ();
@@ -392,10 +362,8 @@ Str MG3_RKnight_SightSound ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RKnight_SightSound);
 	int ternary;
-	bool t0;
 	// return random() < 0.5 ? "owned/mg3/rknight/sight_01.wav" : "owned/mg3/rknight/sight_03.wav";
-	t0 = qbi::random () < 0.5f;
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		ternary = qstr::owned_mg3_rknight_sight_01_wav.id ();
 		return Str (ternary);
@@ -454,7 +422,6 @@ void rknight_pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_pain);
-	float t0;
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
@@ -472,8 +439,7 @@ void rknight_pain (Ent self, Ent, float damage)
 		return;
 	}
 	// if(random() * 30 > damage)
-	t0 = qbi::random () * 30.0f;
-	if (t0 > damage)
+	if ((qbi::random () * 30.0f) > damage)
 	{
 		// return; // didn't flinch
 		return;
@@ -490,7 +456,6 @@ void rknight_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_die);
-	float t0;
 	int ternary;
 	// if(self.health < -40)
 	if (self->health < -40.0f)
@@ -509,8 +474,7 @@ void rknight_die (Ent self)
 		return;
 	}
 	// sound(self, CHAN_VOICE, random() < 0.5 ? "owned/mg3/rknight/death_01.wav" : "owned/mg3/rknight/death_02.wav", 1, ATTN_NORM);
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		ternary = qstr::owned_mg3_rknight_death_01_wav.id ();
 	}
@@ -520,8 +484,7 @@ void rknight_die (Ent self)
 	}
 	qc::sound (self, qk::CHAN_VOICE, Str (ternary), 1.0f, qk::ATTN_NORM);
 	// if(random() > 0.5)
-	t0 = qbi::random () > 0.5f;
-	if (QI (t0))
+	if (qbi::random () > 0.5f)
 	{
 		// rknight_die1();
 		game::playFrame (game::Fn (fnum::rknight_die1), self);
@@ -538,10 +501,8 @@ static void rknight_magica8_act (Ent)
 {
 	QCPP_VM ();
 	// void() rknight_magica8 =[ $magica8, rknight_magica9 ] {
-	bool t0;
 	// if(VR_AimCone_Wait(rknight_magica8, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::rknight_magica8), qk::VR_AIM_WIDE) != 0.0f;
-	if (t0)
+	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::rknight_magica8), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -554,10 +515,8 @@ static void rknight_magica8_act (Ent)
 static void rknight_magicb6_act (Ent self)
 {
 	// void() rknight_magicb6 =[ $magicb6, rknight_magicb7 ] {ai_face(); self.ammo_nails = floor(random() * 8 + 0.5);};
-	float t0;
 	qc::ai_face (self);
-	t0 = qbi::random () * 8.0f;
-	self.set (&qfields::ammo_nails, qbi::floor (t0 + 0.5f));
+	self.set (&qfields::ammo_nails, qbi::floor ((qbi::random () * 8.0f) + 0.5f));
 }
 
 // vr_mg3_rknight.qc:357
@@ -565,10 +524,8 @@ static void rknight_magicb7_act (Ent)
 {
 	QCPP_VM ();
 	// void() rknight_magicb7 =[ $magicb7, rknight_magicb8 ] {
-	bool t0;
 	// if(VR_AimCone_Wait(rknight_magicb7, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::rknight_magicb7), qk::VR_AIM_WIDE) != 0.0f;
-	if (t0)
+	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::rknight_magicb7), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -602,10 +559,8 @@ static void rknight_magicc6_act (Ent)
 {
 	QCPP_VM ();
 	// void() rknight_magicc6 =[ $magicc6, rknight_magicc7 ] {
-	bool t0;
 	// if(VR_AimCone_Wait(rknight_magicc6, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::rknight_magicc6), qk::VR_AIM_WIDE) != 0.0f;
-	if (t0)
+	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::rknight_magicc6), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -620,13 +575,11 @@ void rknight_magic (Ent self)
 	const FnFrame frame (fnum::rknight_magic);
 	float r, ternary, ternary_77504;
 	glm::vec3 vec;
-	bool t1;
 	// vector vec = VR_AI_Origin(self.enemy) - self.origin;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 	vec = QV (OFS_RETURN) - self->origin;
 	// float r = vlen(vec) > 300 ? 0.6 : 0.2;
-	t1 = qbi::vlen (vec) > 300.0f;
-	if (t1)
+	if (qbi::vlen (vec) > 300.0f)
 	{
 		ternary = 0.600000024f;
 	}
@@ -636,8 +589,7 @@ void rknight_magic (Ent self)
 	}
 	r = ternary;
 	// if(random() < r)
-	t1 = qbi::random () < r;
-	if (t1)
+	if (qbi::random () < r)
 	{
 		// rknight_magicb1();
 		game::playFrame (game::Fn (fnum::rknight_magicb1), self);
@@ -655,8 +607,7 @@ void rknight_magic (Ent self)
 	}
 	r = ternary_77504;
 	// if(random() > r)
-	t1 = qbi::random () > r;
-	if (t1)
+	if (qbi::random () > r)
 	{
 		// rknight_magica1();
 		game::playFrame (game::Fn (fnum::rknight_magica1), self);
@@ -677,11 +628,9 @@ void monster_ranged_knight (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_ranged_knight);
-	float t0;
 	int ternary;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
@@ -694,8 +643,7 @@ void monster_ranged_knight (Ent self)
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_RKnight_Available(), "Dawn of the Machine"))
-	t0 = qc::VR_Pack_RequireSpawn (self, qc::MG3_RKnight_Available (), qstr::dawn_of_the_machine);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_RKnight_Available (), qstr::dawn_of_the_machine)))
 	{
 		// return;
 		return;

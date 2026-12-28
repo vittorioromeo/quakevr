@@ -15,15 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -152,11 +143,9 @@ static void f_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void() f_run1  =[      $swim1, f_run2 ] {ai_run(12);
-	bool t0;
 	qc::ai_run (12.0f);
 	// if(random() < 0.5)
-	t0 = qbi::random () < 0.5f;
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		// sound(self, CHAN_VOICE, "fish/idle.wav", 1, ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_idle_wav, 1.0f, qk::ATTN_NORM);
@@ -181,8 +170,7 @@ void fish_melee ()
 	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(60, FALSE, FALSE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 60.0f, 0.0f, 0.0f));
-	if (!t0)
+	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 60.0f, 0.0f, 0.0f)))
 	{
 		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
 		return;
@@ -191,8 +179,7 @@ void fish_melee ()
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_bite_wav, 1.0f, qk::ATTN_NORM);
 	// ldmg = (random() + random()) * 3;
 	t0 = QI (qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	ldmg = QF (t0) * 3.0f;
+	ldmg = (QF (t0) + qbi::random ()) * 3.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// };
@@ -243,11 +230,8 @@ void monster_fish (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_fish);
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
@@ -268,12 +252,7 @@ void monster_fish (Ent self)
 	// precache_sound2("fish/idle.wav");
 	bi::precache_sound2 (qstr::fish_idle_wav);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
-	t0 = !qc::VR_OtherFlags ();
-	if (QI (t0))
-	{
-		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
-	}
-	if ((t0 && t1) && !self->cnt)
+	if ((!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self->cnt)
 	{
 		// self.cnt = -1;
 		self.set (&qfields::cnt, -1.0f);

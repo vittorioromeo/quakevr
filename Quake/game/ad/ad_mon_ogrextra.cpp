@@ -12,18 +12,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int pos1 = 530;
 constexpr int pos1_y = 531;
 constexpr int pos1_z = 532;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -145,7 +139,6 @@ void ad_ogre_fishing (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ogre_fishing);
-	float t0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -195,11 +188,9 @@ void ad_ogre_fishing (Ent self)
 			if (self->ad_respawn_time < G->time)
 			{
 				// self.alpha = self.alpha + self.lefty;
-				t0 = self->alpha + self->lefty;
-				self.set (&qfields::alpha, t0);
+				self.set (&qfields::alpha, self->alpha + self->lefty);
 				// self.lefty = self.lefty + self.lefty;
-				t0 = self->lefty + self->lefty;
-				self.set (&qfields::lefty, t0);
+				self.set (&qfields::lefty, self->lefty + self->lefty);
 				// if (self.alpha >= 1) self.alpha = 1;
 				if (self->alpha >= 1.0f)
 				{
@@ -213,17 +204,13 @@ void ad_ogre_fishing (Ent self)
 		{
 			self.set (&qfields::pos1, glm::vec3 (0.0f, 0.0f, 0.0f));
 			// self.pos1_x = ad_crandom()*16;
-			t0 = qc::ad_crandom () * 16.0f;
-			QSETF (self, fld::pos1, 543380, t0);
+			QSETF (self, fld::pos1, 543380, qc::ad_crandom () * 16.0f);
 			// self.pos1_y = ad_crandom()*16;
-			t0 = qc::ad_crandom () * 16.0f;
-			QSETF (self, fld::pos1_y, 543384, t0);
+			QSETF (self, fld::pos1_y, 543384, qc::ad_crandom () * 16.0f);
 			// self.pos1_z = ad_crandom()*24;
-			t0 = qc::ad_crandom () * 24.0f;
-			QSETF (self, fld::pos1_z, 543388, t0);
+			QSETF (self, fld::pos1_z, 543388, qc::ad_crandom () * 24.0f);
 			// if (random() < 0.5)
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				// ad_particle_explode(self.origin+self.pos1, 2, 1, ad_PARTICLE_BURST_WHITE, ad_PARTICLE_BURST_LOSTUP);
 				qc::ad_particle_explode (self,
@@ -354,10 +341,8 @@ void ad_monster_ogre_fishing ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_ogre_fishing);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -471,8 +456,7 @@ void ad_monster_ogre_fishing ()
 		self.set (&qfields::health, 150.0f);
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_OGRE_NAIL);
 	}
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_OGRE_NAIL);
-	self.set (&qfields::spawnflags, t0);
+	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_OGRE_NAIL));
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);

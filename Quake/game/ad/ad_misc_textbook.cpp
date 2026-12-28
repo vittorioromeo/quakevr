@@ -12,9 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int lip = 528;
@@ -26,9 +23,6 @@ constexpr int angles = 19;
 constexpr int angles_y = 20;
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -170,22 +164,12 @@ static void ad_book_closed1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_book_closed1 = [$closed1, ad_book_closed2 ] {self.state = ad_MISCBOOK_CLOSED;
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	self.set (&qfields::state, qk::ad_MISCBOOK_CLOSED);
 	// if (random() < 0.1 && self.ad_search_time < time) {
-	t0 = QI (qbi::random () < 0.100000001f);
-	if (t0)
-	{
-		t1 = self->ad_search_time < G->time;
-	}
-	if (QF (t0) && t1)
+	if ((qbi::random () < 0.100000001f) && (self->ad_search_time < G->time))
 	{
 		// self.ad_search_time = time + 2 + (random()*5);
-		t0 = QI (G->time + 2.0f);
-		t1 = qbi::random () * 5.0f;
-		t0 = QI (QF (t0) + t1);
-		self.set (&qfields::ad_search_time, QF (t0));
+		self.set (&qfields::ad_search_time, (G->time + 2.0f) + (qbi::random () * 5.0f));
 		// self.lefty = 1 - self.lefty;
 		self.set (&qfields::lefty, 1.0f - self->lefty);
 		// if (self.lefty > 0) ad_book_idleb1(); // Turn left and right
@@ -206,15 +190,10 @@ static void ad_book_closing1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_book_closing1 = [$opening10, ad_book_closing2 ] {
-	float t1;
-	int t0;
 	// self.state = ad_MISCBOOK_CLOSING;
 	self.set (&qfields::state, qk::ad_MISCBOOK_CLOSING);
 	// self.ad_search_time = time + 2 + (random()*5);
-	t0 = QI (G->time + 2.0f);
-	t1 = qbi::random () * 5.0f;
-	t0 = QI (QF (t0) + t1);
-	self.set (&qfields::ad_search_time, QF (t0));
+	self.set (&qfields::ad_search_time, (G->time + 2.0f) + (qbi::random () * 5.0f));
 	// };
 }
 
@@ -332,16 +311,10 @@ void ad_info_book_fade (Ent self)
 		QCPP_STOREP (QI (t1), QI (G->time + 0.00999999978f));
 		// if ((!self.enemy.ad_cshift_upd) && ((self.enemy.items & ad_ALL_ITARTIFACTS) == 0)) {
 	}
-	t0 = !E (self->enemy)->ad_cshift_upd;
-	if (QI (t0))
-	{
-		t1 = (float)((int)E (self->enemy)->items & (int)qk::ad_ALL_ITARTIFACTS) == 0.0f;
-	}
-	if (t0 && t1)
+	if (!E (self->enemy)->ad_cshift_upd && ((float)((int)E (self->enemy)->items & (int)qk::ad_ALL_ITARTIFACTS) == 0.0f))
 	{
 		// if (VR_AD_Tint(self.enemy, '0 0 0', self.lip, 0)) return;
-		t0 = qc::VR_AD_Tint (self->enemy, glm::vec3 (0.0f, 0.0f, 0.0f), self->lip, 0.0f) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_AD_Tint (self->enemy, glm::vec3 (0.0f, 0.0f, 0.0f), self->lip, 0.0f) != 0.0f)
 		{
 			return;
 		}
@@ -360,8 +333,6 @@ void ad_info_book_fadesetup (Ent self, float ad_fadedir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_fadesetup);
-	float t0;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -371,22 +342,12 @@ void ad_info_book_fadesetup (Ent self, float ad_fadedir)
 	if (self->ad_attachment)
 	{
 		// if (ad_fadedir > 0 && self.ad_attachment.lip == ad_MISCBOOK_FADEOUT) return;
-		t0 = ad_fadedir > 0.0f;
-		if (QI (t0))
-		{
-			t1 = QI (E (self->ad_attachment)->lip == qk::ad_MISCBOOK_FADEOUT);
-		}
-		if (t0 && QF (t1))
+		if ((ad_fadedir > 0.0f) && (E (self->ad_attachment)->lip == qk::ad_MISCBOOK_FADEOUT))
 		{
 			return;
 		}
 		// if (ad_fadedir < 0 && self.ad_attachment.lip == 0) return;
-		t0 = ad_fadedir < 0.0f;
-		if (QI (t0))
-		{
-			t1 = QI (E (self->ad_attachment)->lip == 0.0f);
-		}
-		if (t0 && QF (t1))
+		if ((ad_fadedir < 0.0f) && (E (self->ad_attachment)->lip == 0.0f))
 		{
 			return;
 		}
@@ -438,12 +399,7 @@ void ad_info_book_displaystory ()
 			QCPP_STOREP (QI (t1), E (E (self->ad_attachment)->ad_oldenemy)->ad_message4);
 			// if (self.ad_message3 != "" && self.ad_message4 != "") self.cnt = 2;
 		}
-		t0 = QCPP_SNE (self->ad_message3, qstr::empty);
-		if (QI (t0))
-		{
-			t1 = QCPP_SNE (self->ad_message4, qstr::empty);
-		}
-		if (t0 && t1)
+		if (QCPP_SNE (self->ad_message3, qstr::empty) && QCPP_SNE (self->ad_message4, qstr::empty))
 		{
 			self.set (&qfields::cnt, 2.0f);
 			// else if (self.ad_message3 != "") self.cnt = 1;
@@ -504,7 +460,6 @@ void ad_info_book_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_touch);
 	const Ent self = game::self ();
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float ad_book_yaw, ad_book_angle1, ad_book_angle2, ad_play_yaw, ad_play_angle;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
@@ -550,8 +505,7 @@ void ad_info_book_touch ()
 		// ad_book_angle2 = ad_anglemod(self.angles_y + 180 + ad_book_yaw);
 		ad_book_angle2 = qc::ad_anglemod ((self->angles.y + 180.0f) + ad_book_yaw);
 		// if (ad_play_angle < ad_book_angle1 || ad_play_angle > ad_book_angle2) return;
-		t1 = ad_play_angle > ad_book_angle2;
-		if ((ad_play_angle < ad_book_angle1) || t1)
+		if ((ad_play_angle < ad_book_angle1) || (ad_play_angle > ad_book_angle2))
 		{
 			return;
 		}
@@ -633,7 +587,6 @@ void ad_info_book_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_on);
-	int t0, t1;
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -677,10 +630,7 @@ void ad_info_book_on (Ent self)
 			bi::setmodel (self->ad_attachment2, self->noise1);
 		}
 		// self.ad_search_time = time + 5 + (random()*5); // delay idle animation
-		t0 = QI (G->time + 5.0f);
-		t1 = QI (qbi::random () * 5.0f);
-		t0 = QI (QF (t0) + QF (t1));
-		self.set (&qfields::ad_search_time, QF (t0));
+		self.set (&qfields::ad_search_time, (G->time + 5.0f) + (qbi::random () * 5.0f));
 		// if (self.state == ad_MISCBOOK_CLOSED) ad_book_closed1();
 		if (self->state == qk::ad_MISCBOOK_CLOSED)
 		{
@@ -699,7 +649,7 @@ void ad_info_book_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_off);
-	int t0, t1;
+	int t1;
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.solid = ad_SOLID_NOT;
@@ -719,12 +669,8 @@ void ad_info_book_off (Ent self)
 			t1 = QCPP_ADDRESS (self->ad_attachment, fld::lip, 533098);
 			QCPP_STOREP (t1, I (616));
 			// if ((!self.enemy.ad_cshift_upd) && ((self.enemy.items & ad_ALL_ITARTIFACTS) == 0)) {
-			t0 = QI (!E (self->enemy)->ad_cshift_upd);
-			if (t0)
-			{
-				t1 = QI ((float)((int)E (self->enemy)->items & (int)qk::ad_ALL_ITARTIFACTS) == 0.0f);
-			}
-			if (QF (t0) && QF (t1))
+			if (!E (self->enemy)->ad_cshift_upd &&
+			    ((float)((int)E (self->enemy)->items & (int)qk::ad_ALL_ITARTIFACTS) == 0.0f))
 			{
 				// VR_AD_Tint(self.enemy, '0 0 0', 0, 0);
 				qc::VR_AD_Tint (self->enemy, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f, 0.0f);
@@ -953,8 +899,6 @@ void ad_misc_textbook (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_textbook);
-	float t1;
-	int t0;
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;
@@ -962,14 +906,12 @@ void ad_misc_textbook (Ent self)
 	// self.ad_classtype = ad_CT_STORYBOOK;
 	self.set (&qfields::ad_classtype, qk::ad_CT_STORYBOOK);
 	// if (ad_CheckZeroVector(self.pos1)) self.pos1 = '-48 -48 -32';
-	t0 = QI (qc::ad_CheckZeroVector (self->pos1) != 0.0f);
-	if (t0)
+	if (qc::ad_CheckZeroVector (self->pos1) != 0.0f)
 	{
 		self.set (&qfields::pos1, glm::vec3 (-48.0f, -48.0f, -32.0f));
 	}
 	// if (ad_CheckZeroVector(self.pos2)) self.pos2 = '48 48 32';
-	t0 = QI (qc::ad_CheckZeroVector (self->pos2) != 0.0f);
-	if (t0)
+	if (qc::ad_CheckZeroVector (self->pos2) != 0.0f)
 	{
 		self.set (&qfields::pos2, glm::vec3 (48.0f, 48.0f, 32.0f));
 	}
@@ -1016,10 +958,7 @@ void ad_misc_textbook (Ent self)
 		}
 		// self.nextthink = time + 0.1 + random()*0.4;
 	}
-	t0 = QI (G->time + 0.100000001f);
-	t1 = qbi::random () * 0.400000006f;
-	t0 = QI (QF (t0) + t1);
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.400000006f));
 	// self.think = ad_info_book_setup;
 	self.set (&qfields::think, game::Fn (fnum::ad_info_book_setup));
 	// };
@@ -1101,7 +1040,6 @@ void ad_misc_textstoryctrl (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_textstoryctrl);
-	int t0;
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;
@@ -1121,9 +1059,7 @@ void ad_misc_textstoryctrl (Ent self)
 		return;
 	}
 	// self.nextthink = time + 1 + random();
-	t0 = QI (G->time + 1.0f);
-	t0 = QI (QF (t0) + qbi::random ());
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, (G->time + 1.0f) + qbi::random ());
 	// self.think = ad_info_bookcont_setup;
 	self.set (&qfields::think, game::Fn (fnum::ad_info_bookcont_setup));
 	// };

@@ -23,15 +23,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -502,7 +493,7 @@ void worldspawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::worldspawn);
-	float t0, t1;
+	float t0;
 	// elitereload (2026-12-05): the skill global as StartFrame sets it, now before the map's entities spawn. StartFrame
 	// runs only after them, so every spawn function read 0 (Easy): no Hard/Nightmare elite roll, no skill alternative ammo,
 	// Easy's bayonet chance, whatever the skill (ROUND26 "elitereload").
@@ -513,8 +504,7 @@ void worldspawn ()
 	G->vr_save_campaign = qbi::cvar_hget (G->cvarh_vr_campaign);
 	// vr_save_packmask = 1 + VR_Pack_Hipnotic() + 2 * VR_Pack_Rogue();
 	t0 = 1.0f + qc::VR_Pack_Hipnotic ();
-	t1 = 2.0f * qc::VR_Pack_Rogue ();
-	G->vr_save_packmask = t0 + t1;
+	G->vr_save_packmask = t0 + (2.0f * qc::VR_Pack_Rogue ());
 	// lastspawn = world;
 	G->lastspawn = G->world;
 	// self.health = 0;
@@ -610,8 +600,7 @@ void worldspawn ()
 	// precache_sound("misc/secret.wav");
 	bi::precache_sound (qstr::misc_secret_wav);
 	// if(VR_GameUtil_EnableHoneyExtensions())
-	t0 = qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f)
 	{
 		// precache_sound("honey/ting1.wav");
 		bi::precache_sound (qstr::honey_ting1_wav);

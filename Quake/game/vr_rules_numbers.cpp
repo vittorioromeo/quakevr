@@ -13,12 +13,6 @@ namespace g
 {
 constexpr int VR_RN_ = 5355;
 } // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -72,7 +66,7 @@ float VR_RN_ArmorType (float xTier)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_ArmorType);
-	float ternary, ternary_77513, t0;
+	float t0;
 	[[maybe_unused]] glm::vec3 v5;
 	[[maybe_unused]] glm::vec3 v6;
 	[[maybe_unused]] glm::vec3 v7;
@@ -95,19 +89,9 @@ float VR_RN_ArmorType (float xTier)
 	// return xTier == 2 ? n.armorRed : xTier == 1 ? n.armorYellow : n.armorGreen;
 	if (xTier == 2.0f)
 	{
-		ternary = v0.z;
-		return ternary;
+		return v0.z;
 	}
-	if (xTier == 1.0f)
-	{
-		ternary_77513 = v0.y;
-	}
-	else
-	{
-		ternary_77513 = v0.x;
-	}
-	ternary = ternary_77513;
-	return ternary;
+	return xTier == 1.0f ? v0.y : v0.x;
 }
 
 // vr_rules_numbers.qc:50
@@ -223,8 +207,7 @@ float VR_RN_MegaRot (Ent xPlayer)
 	float t0;
 	// if(!VR_RN[VR_RN_Row()].rotOne)
 	t0 = qc::VR_RN_Row () * 12.0f;
-	t0 = F (g::VR_RN_ + game::arrayIndex (t0 + 5.0f, 48));
-	if (!QI (t0))
+	if (!QI (F (g::VR_RN_ + game::arrayIndex (t0 + 5.0f, 48))))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -270,7 +253,7 @@ float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_KeyTake);
-	float unit, ternary, extra, t0, t1;
+	float unit, extra, t0, t1;
 	// if(xIid != IID_KEY1 && xIid != IID_KEY2)
 	if ((xIid != qk::IID_KEY1) && (xIid != qk::IID_KEY2))
 	{
@@ -278,31 +261,21 @@ float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 		return !xHad;
 	}
 	// float unit = xIid == IID_KEY2 ? 16 : 1;
-	if (xIid == qk::IID_KEY2)
-	{
-		ternary = 16.0f;
-	}
-	else
-	{
-		ternary = 1.0f;
-	}
-	unit = ternary;
+	unit = xIid == qk::IID_KEY2 ? 16.0f : 1.0f;
 	// float extra = floor(xPlayer.worldtype / unit) & 15;
 	extra = (float)((int)qbi::floor (E (xPlayer)->worldtype / unit) & (int)15.0f);
 	// if(!xHad)
 	if (!QI (xHad))
 	{
 		// xPlayer.worldtype = xPlayer.worldtype - extra * unit; // (a stale count from keys lost otherwise)
-		t0 = E (xPlayer)->worldtype - (extra * unit);
-		xPlayer.set (&qfields::worldtype, t0);
+		xPlayer.set (&qfields::worldtype, E (xPlayer)->worldtype - (extra * unit));
 		// return TRUE;
 		return 1.0f;
 	}
 	// if(extra + 2 > VR_RN[VR_RN_Row()].keyStack)
 	t0 = extra + 2.0f;
 	t1 = qc::VR_RN_Row () * 12.0f;
-	t0 = t0 > F (g::VR_RN_ + game::arrayIndex (t1 + 6.0f, 48));
-	if (QI (t0))
+	if (t0 > F (g::VR_RN_ + game::arrayIndex (t1 + 6.0f, 48)))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -318,7 +291,6 @@ float VR_RN_KeyCount (Ent xPlayer, float xIid, float xHas)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_KeyCount);
-	float ternary, t0;
 	// if(!xHas)
 	if (!QI (xHas))
 	{
@@ -326,17 +298,7 @@ float VR_RN_KeyCount (Ent xPlayer, float xIid, float xHas)
 		return 0.0f;
 	}
 	// return (floor(xPlayer.worldtype / (xIid == IID_KEY2 ? 16 : 1)) & 15) + 1;
-	t0 = E (xPlayer)->worldtype;
-	if (xIid == qk::IID_KEY2)
-	{
-		ternary = 16.0f;
-	}
-	else
-	{
-		ternary = 1.0f;
-	}
-	t0 = (float)((int)qbi::floor (t0 / ternary) & (int)15.0f);
-	return t0 + 1.0f;
+	return ((float)((int)qbi::floor (E (xPlayer)->worldtype / (xIid == qk::IID_KEY2 ? 16.0f : 1.0f)) & (int)15.0f)) + 1.0f;
 }
 
 // vr_rules_numbers.qc:157

@@ -15,15 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -85,31 +76,16 @@ void VR_DPT_Measure (Ent g_, game::Str what)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DPT_Measure);
-	float ang, len, grip, ternary_77523, want, ternary_77529, t0, t1, t6;
-	int p, wn, ternary, ternary_77504, pk;
+	float ang, len, grip, want, t0, t1, t6;
+	int p, wn, ternary, pk;
 	glm::vec3 dfw, dat, ax, size, hv, src, at, v0;
 	// entity p = g.vr_ag_prop;
 	p = E (g_)->vr_ag_prop.ofs ();
 	// string wn = sprintf("drawnpose %s %s", VR_DPT_Wid(vr_dpt_k) == WID_NAILPISTOL ? "nail pistol" :
-	t0 = qc::VR_DPT_Wid (G->vr_dpt_k) == 29.0f;
-	if (QI (t0))
-	{
-		ternary = qstr::nail_pistol.id ();
-		// VR_DPT_Wid(vr_dpt_k) == WID_SHOTGUN ? "shotgun" : "rocket launcher", what);
-	}
-	else
-	{
-		t0 = qc::VR_DPT_Wid (G->vr_dpt_k) == 4.0f;
-		if (QI (t0))
-		{
-			ternary_77504 = qstr::shotgun.id ();
-		}
-		else
-		{
-			ternary_77504 = qstr::rocket_launcher.id ();
-		}
-		ternary = ternary_77504;
-	}
+	// VR_DPT_Wid(vr_dpt_k) == WID_SHOTGUN ? "shotgun" : "rocket launcher", what);
+	ternary = qc::VR_DPT_Wid (G->vr_dpt_k) == 29.0f
+	              ? qstr::nail_pistol.id ()
+	              : (qc::VR_DPT_Wid (G->vr_dpt_k) == 4.0f ? qstr::shotgun.id () : qstr::rocket_launcher.id ());
 	wn = bi::sprintf (qstr::drawnpose_s_s, ternary, what).id ();
 	// if(!p)
 	if (!p)
@@ -163,19 +139,10 @@ void VR_DPT_Measure (Ent g_, game::Str what)
 	}
 	qc::VR_AGT_Check (game::Str (QI (t1)), float (t0 && t6));
 	// if(isragdoll(g))
-	t0 = bi::isragdoll (g_) != 0.0f;
-	if (QI (t0))
+	if (bi::isragdoll (g_) != 0.0f)
 	{
 		// vector hv = weapondrawnpose(g, p.vr_ag_left ? 1 : 0, 36);
-		if (E (p)->vr_ag_left != 0.0f)
-		{
-			ternary_77523 = 1.0f;
-		}
-		else
-		{
-			ternary_77523 = 0.0f;
-		}
-		hv = bi::weapondrawnpose (g_, ternary_77523, 36.0f);
+		hv = bi::weapondrawnpose (g_, E (p)->vr_ag_left != 0.0f ? 1.0f : 0.0f, 36.0f);
 		// VR_AGT_Check(sprintf("%s: its weapon rides limb %g, the hand holding it %g", wn, p.vr_ag_rb - 1, hv_x),
 		bi::sprintf (qstr::s_its_weapon_rides_limb_g, wn, E (p)->vr_ag_rb - 1.0f, hv.x);
 		// hv_x >= 0 && p.vr_ag_rb - 1 == hv_x);
@@ -195,16 +162,7 @@ void VR_DPT_Measure (Ent g_, game::Str what)
 		// vector src = limbpiece(g, 0, 26);
 		src = bi::limbpiece (g_, 0.0f, 26.0f);
 		// float want = isragdoll(g) ? 1 : 2;
-		t0 = bi::isragdoll (g_) != 0.0f;
-		if (QI (t0))
-		{
-			ternary_77529 = 1.0f;
-		}
-		else
-		{
-			ternary_77529 = 2.0f;
-		}
-		want = ternary_77529;
+		want = bi::isragdoll (g_) != 0.0f ? 1.0f : 2.0f;
 		// vector at = limbpiece(g, 0, 20);
 		at = bi::limbpiece (g_, 0.0f, 20.0f);
 		// wn, src_y, src_x, want, vlen(pk.origin - at), vlen(limbpiece(g, 0, 22) - limbpiece(g, 0, 25))),
@@ -270,8 +228,8 @@ void VR_DPT_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DPT_Frame);
-	float t, ternary, t0;
-	int t1 = I (87717); // (read before written on a path: the VM's slot)
+	int t90;
+	float t, t0;
 	int pl, g_;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
@@ -295,9 +253,9 @@ void VR_DPT_Frame ()
 	if (G->vr_agt_step == 1.0f)
 	{
 		// vr_agt_grunt = g = VR_AGT_Spawn(VR_DPT_Wid(vr_dpt_k), 60);
-		I (OFS_RETURN) = qc::VR_AGT_Spawn (qc::VR_DPT_Wid (G->vr_dpt_k), 60.0f).ofs ();
-		g_ = I (OFS_RETURN);
-		G->vr_agt_grunt = Ent (I (OFS_RETURN));
+		t90 = qc::VR_AGT_Spawn (qc::VR_DPT_Wid (G->vr_dpt_k), 60.0f).ofs ();
+		g_ = t90;
+		G->vr_agt_grunt = Ent (t90);
 		// g.health = 400;
 		Ent (g_).set (&qfields::health, 400.0f);
 		// vr_dpt_t0 = time;
@@ -319,13 +277,11 @@ void VR_DPT_Frame ()
 		// VR_DPT_Measure(g, "standing");
 		qc::VR_DPT_Measure (Ent (g_), qstr::standing);
 		// if(VR_DPT_Wid(vr_dpt_k) == WID_NAILPISTOL && g.vr_ag_prop)
-		t0 = qc::VR_DPT_Wid (G->vr_dpt_k) == 29.0f;
-		if (t0 && E (g_)->vr_ag_prop.bits ())
+		if ((qc::VR_DPT_Wid (G->vr_dpt_k) == 29.0f) && E (g_)->vr_ag_prop.bits ())
 		{
 			// VR_AGT_Check("drawnpose nail pistol: a pellet 3 units past its front end not counted", !VR_DPT_Pellet(g, 1 + 3 / max(1, vlen(vr_ag_wb - vr_ag_wa))));
 			t0 = 3.0f / qbi::max_ (1.0f, qbi::vlen (G->vr_ag_wb - G->vr_ag_wa));
-			t0 = !qc::VR_DPT_Pellet (Ent (g_), 1.0f + t0);
-			qc::VR_AGT_Check (qstr::drawnpose_nail_pistol_a_pellet_3, t0);
+			qc::VR_AGT_Check (qstr::drawnpose_nail_pistol_a_pellet_3, !qc::VR_DPT_Pellet (Ent (g_), 1.0f + t0));
 			// VR_AGT_Check("drawnpose nail pistol: a pellet across its middle counted", VR_DPT_Pellet(g, 0.5));
 			qc::VR_AGT_Check (qstr::drawnpose_nail_pistol_a_pellet_across, qc::VR_DPT_Pellet (Ent (g_), 0.5f));
 		}
@@ -346,8 +302,7 @@ void VR_DPT_Frame ()
 	if (G->vr_agt_step == 3.0f)
 	{
 		// if(!isragdoll(g) && t < 1)
-		t0 = !bi::isragdoll (Ent (g_));
-		if (t0 && (t < 1.0f))
+		if (!bi::isragdoll (Ent (g_)) && (t < 1.0f))
 		{
 			// return;
 			return;
@@ -374,12 +329,7 @@ void VR_DPT_Frame ()
 	if (G->vr_agt_step == 4.0f)
 	{
 		// if(t < 1.2 && vlen(g.velocity) > 5)
-		t0 = t < 1.20000005f;
-		if (QI (t0))
-		{
-			t1 = QI (qbi::vlen (E (g_)->velocity) > 5.0f);
-		}
-		if (t0 && QF (t1))
+		if ((t < 1.20000005f) && (qbi::vlen (E (g_)->velocity) > 5.0f))
 		{
 			// return; // (lying: down and still, or its give-up)
 			return;
@@ -399,21 +349,12 @@ void VR_DPT_Frame ()
 		// vr_dpt_k = vr_dpt_k + 1;
 		G->vr_dpt_k = G->vr_dpt_k + 1.0f;
 		// vr_agt_step = vr_dpt_k < 3 ? 1 : 5;
-		if (G->vr_dpt_k < 3.0f)
-		{
-			ternary = 1.0f;
-		}
-		else
-		{
-			ternary = 5.0f;
-		}
-		G->vr_agt_step = ternary;
+		G->vr_agt_step = G->vr_dpt_k < 3.0f ? 1.0f : 5.0f;
 		// return;
 		return;
 	}
 	// pl.flags = pl.flags - (pl.flags & FL_NOTARGET);
-	t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_NOTARGET);
-	Ent (pl).set (&qfields::flags, t0);
+	Ent (pl).set (&qfields::flags, E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_NOTARGET));
 	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");

@@ -14,15 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -58,25 +49,9 @@ float VR_AI_IsSolidProp (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_IsSolidProp);
-	float t1 = F (80712); // (read before written on a path: the VM's slot)
-	float t0;
 	// return e != world && e.solid == SOLID_BBOX && (e.vr_rigid >= 2 || e.carry_rigid == 2) && !(e.flags & FL_MONSTER);
-	t0 = e != G->world;
-	if (QI (t0))
-	{
-		t1 = E (e)->solid == qk::SOLID_BBOX;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = E (e)->vr_rigid >= 2.0f || E (e)->carry_rigid == 2.0f;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = !(float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-	}
-	return t0 && t1;
+	return (e != G->world) && (E (e)->solid == qk::SOLID_BBOX) &&
+	       (E (e)->vr_rigid >= 2.0f || E (e)->carry_rigid == 2.0f) && !(float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 }
 
 // vr_ai_props.qc:24
@@ -84,7 +59,6 @@ float VR_AI_Detour (Ent self, float dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_Detour);
-	float t1;
 	glm::vec3 d;
 	// vector d = self.vr_detour_at - self.origin;
 	d = self->vr_detour_at - self->origin;
@@ -103,10 +77,7 @@ float VR_AI_Detour (Ent self, float dist)
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// if(walkmove(self.ideal_yaw, min(dist, vlen(d))))
-	F (OFS_RETURN) = qbi::vlen (d);
-	F (OFS_RETURN) = qbi::min_ (dist, F (OFS_RETURN));
-	t1 = bi::walkmove (self->ideal_yaw, F (OFS_RETURN)) != 0.0f;
-	if (QI (t1))
+	if (bi::walkmove (self->ideal_yaw, qbi::min_ (dist, qbi::vlen (d))) != 0.0f)
 	{
 		// return TRUE;
 		return 1.0f;
@@ -122,7 +93,7 @@ glm::vec3 VR_AI_Beside (Ent self, Ent p, glm::vec3 dir, float s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_Beside);
-	float r, t0, t1, t4;
+	float r, t0, t1;
 	glm::vec3 c, half, side, at;
 	// vector c = (p.absmin + p.absmax) * 0.5;
 	c = (E (p)->absmin + E (p)->absmax) * 0.5f;
@@ -147,8 +118,7 @@ glm::vec3 VR_AI_Beside (Ent self, Ent p, glm::vec3 dir, float s)
 	if (QI (t0))
 	{
 		t1 = qbi::vlen (G->trace_endpos - self->origin);
-		t4 = 0.5f * qbi::vlen (at - self->origin);
-		t1 = t1 < t4;
+		t1 = t1 < (0.5f * qbi::vlen (at - self->origin));
 	}
 	if (t0 && t1)
 	{
@@ -166,7 +136,6 @@ float VR_AI_PropBlocked (Ent self, float dist)
 	const FnFrame frame (fnum::VR_AI_PropBlocked);
 	float t1 = F (77523); // (read before written on a path: the VM's slot)
 	float t2 = F (77524); // (read before written on a path: the VM's slot)
-	float t3;
 	int p, t0;
 	glm::vec3 goal, dir, a, b, at, v0, v1;
 	// vector goal = self.goalentity.origin;
@@ -176,8 +145,7 @@ float VR_AI_PropBlocked (Ent self, float dist)
 	// dir_z = 0;
 	dir.z = 0.0f;
 	// if(vlen(dir) < 1)
-	t0 = QI (qbi::vlen (dir) < 1.0f);
-	if (t0)
+	if (qbi::vlen (dir) < 1.0f)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -185,10 +153,12 @@ float VR_AI_PropBlocked (Ent self, float dist)
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
 	// tracebox(self.origin, self.mins, self.maxs, self.origin + dir * min(dist + 32, vlen(goal - self.origin)), FALSE, self);
-	v0 = self->origin;
-	t0 = QI (dist + 32.0f);
-	v1 = dir * qbi::min_ (QF (t0), qbi::vlen (goal - self->origin));
-	bi::tracebox (self->origin, self->mins, self->maxs, v0 + v1, 0.0f, self);
+	bi::tracebox (self->origin,
+	              self->mins,
+	              self->maxs,
+	              self->origin + (dir * qbi::min_ (dist + 32.0f, qbi::vlen (goal - self->origin))),
+	              0.0f,
+	              self);
 	// entity p = trace_ent;
 	p = G->trace_ent.ofs ();
 	// if(trace_fraction >= 1 || !VR_AI_IsSolidProp(p))
@@ -203,8 +173,7 @@ float VR_AI_PropBlocked (Ent self, float dist)
 		return 0.0f;
 	}
 	// if(cvar_hget(cvarh_vr_ai_prop_push))
-	t0 = QI (qbi::cvar_hget (G->cvarh_vr_ai_prop_push) != 0.0f);
-	if (t0)
+	if (qbi::cvar_hget (G->cvarh_vr_ai_prop_push) != 0.0f)
 	{
 		// physicspush(p, trace_endpos + dir * max(self.maxs_x, 8), dir * dist * 10, VR_Grapple_MonsterMass(self));
 		v0 = dir * qbi::max_ (self->maxs.x, 8.0f);
@@ -227,9 +196,7 @@ float VR_AI_PropBlocked (Ent self, float dist)
 		{
 			t2 = qbi::vlen (b - self->origin);
 			t2 = t2 + qbi::vlen (goal - b);
-			t3 = qbi::vlen (a - self->origin);
-			t3 = t3 + qbi::vlen (goal - a);
-			t2 = t2 < t3;
+			t2 = t2 < (qbi::vlen (a - self->origin) + qbi::vlen (goal - a));
 		}
 		t1 = t1 && t2;
 	}
@@ -239,12 +206,7 @@ float VR_AI_PropBlocked (Ent self, float dist)
 		at = b;
 	}
 	// if(at == '0 0 0' || vlen(at - self.origin) < 4)
-	t0 = QI (qveq (at, glm::vec3 (0.0f, 0.0f, 0.0f)));
-	if (!t0)
-	{
-		t1 = qbi::vlen (at - self->origin) < 4.0f;
-	}
-	if (QF (t0) || t1)
+	if (qveq (at, glm::vec3 (0.0f, 0.0f, 0.0f)) || (qbi::vlen (at - self->origin) < 4.0f))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -254,13 +216,9 @@ float VR_AI_PropBlocked (Ent self, float dist)
 	// self.vr_detour_prop = p;
 	self.set (&qfields::vr_detour_prop, Ent (p));
 	// self.vr_detour_until = time + 1 + vlen(at - self.origin) / 50;
-	t0 = QI (G->time + 1.0f);
-	t1 = qbi::vlen (at - self->origin) / 50.0f;
-	t0 = QI (QF (t0) + t1);
-	self.set (&qfields::vr_detour_until, QF (t0));
+	self.set (&qfields::vr_detour_until, (G->time + 1.0f) + (qbi::vlen (at - self->origin) / 50.0f));
 	// if(cvar_hget(cvarh_vr_stealth_debug))
-	t0 = QI (qbi::cvar_hget (G->cvarh_vr_stealth_debug) != 0.0f);
-	if (t0)
+	if (qbi::cvar_hget (G->cvarh_vr_stealth_debug) != 0.0f)
 	{
 		// dprint(sprintf("ai_props: %s blocked by %s at %v: round it by %v\n", self.classname, p.classname, p.origin, at));
 		bi::dprint (
@@ -275,31 +233,11 @@ void VR_AI_MoveRound (Ent self, float dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_MoveRound);
-	float t1 = F (80712); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(!cvar_hget(cvarh_vr_ai_props) || !VR_Stealth_On() || !(self.flags & FL_MONSTER) || (self.flags & (FL_FLY | FL_SWIM)) ||
-	t0 = !qbi::cvar_hget (G->cvarh_vr_ai_props);
-	if (!QI (t0))
-	{
-		t1 = !qc::VR_Stealth_On ();
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = !(float)((int)self->flags & (int)qk::FL_MONSTER);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = (float)((int)self->flags & (int)3.0f);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		// self.goalentity == world)
-		t1 = self->goalentity == G->world;
-	}
-	if (t0 || t1)
+	// self.goalentity == world)
+	if (!qbi::cvar_hget (G->cvarh_vr_ai_props) || !qc::VR_Stealth_On () ||
+	    !(float)((int)self->flags & (int)qk::FL_MONSTER) || (float)((int)self->flags & (int)3.0f) ||
+	    (self->goalentity == G->world))
 	{
 		// movetogoal(dist);
 		bi::movetogoal (dist);
@@ -328,21 +266,13 @@ float VR_NAV_Melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NAV_Melee);
-	float t0;
-	int t1 = I (80712); // (read before written on a path: the VM's slot)
 	// if(self.vr_ag) { return !VR_WP_CarriesRanged(self); }
 	if (self->vr_ag != 0.0f)
 	{
-		t0 = !qc::VR_WP_CarriesRanged (self);
-		return t0;
+		return float (!qc::VR_WP_CarriesRanged (self));
 	}
 	// return !self.th_missile || self.th_missile == dog_leap1;
-	t0 = !(self->th_missile);
-	if (!QI (t0))
-	{
-		t1 = QI (self->th_missile == game::Fn (fnum::dog_leap1));
-	}
-	return t0 || QF (t1);
+	return !(self->th_missile) || (self->th_missile == game::Fn (fnum::dog_leap1));
 }
 
 // vr_ai_props.qc:144
@@ -388,8 +318,7 @@ float VR_NAV_MeleeOff (Ent self)
 		return 0.0f;
 	}
 	// return navreach(self, self.enemy) > 0;
-	t0 = bi::navreach (self, self->enemy) > 0.0f;
-	return t0;
+	return float (bi::navreach (self, self->enemy) > 0.0f);
 }
 
 // A step along its path over a floor as steep as the mesh allows (45 degrees: a crater's sides), where a wide monster's
@@ -439,82 +368,34 @@ float VR_NAV_Step (Ent self, float dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NAV_Step);
-	float toGate, via, trail, ternary, yaw, act, side, t0;
-	int t1 = I (80712); // (read before written on a path: the VM's slot)
+	float toGate, via, trail, yaw, act, side, t0;
 	int g_;
 	glm::vec3 keep;
 	// entity g = self.goalentity;
 	g_ = self->goalentity.ofs ();
 	// float toGate = g != world && g == self.stl_marker && self.stl_trail_gate != world;
-	t0 = g_ != G->world.ofs ();
-	if (QI (t0))
-	{
-		t1 = QI (g_ == self->stl_marker.ofs ());
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (self->stl_trail_gate != G->world);
-	}
-	toGate = t0 && QF (t1);
+	toGate = (g_ != G->world.ofs ()) && (g_ == self->stl_marker.ofs ()) && (self->stl_trail_gate != G->world);
 	// float via = 0;
 	via = 0.0f;
 	// if(g != world && g == self.stl_marker) { via = VR_Stealth_MarkerVia(self); }
-	t0 = g_ != G->world.ofs ();
-	if (QI (t0))
-	{
-		t1 = QI (g_ == self->stl_marker.ofs ());
-	}
-	if (t0 && QF (t1))
+	if ((g_ != G->world.ofs ()) && (g_ == self->stl_marker.ofs ()))
 	{
 		via = qc::VR_Stealth_MarkerVia (self);
 	}
 	// float trail = g != world && g == self.stl_marker && !toGate && !via && VR_Stealth_TrailNav(self);
-	t0 = g_ != G->world.ofs ();
-	if (QI (t0))
-	{
-		t1 = QI (g_ == self->stl_marker.ofs ());
-	}
-	t0 = t0 && QF (t1);
-	t0 = t0 && (!toGate);
-	trail = (t0 && (!via)) && qc::VR_Stealth_TrailNav (self);
+	trail = ((g_ != G->world.ofs ()) && (g_ == self->stl_marker.ofs ()) && (!toGate) && (!via)) &&
+	        qc::VR_Stealth_TrailNav (self);
 	// if(!cvar_hget(cvarh_vr_nav) || dist <= 0 || g == world || (g != self.enemy && !toGate && !via && !trail) ||
-	t0 = !qbi::cvar_hget (G->cvarh_vr_nav);
-	t0 = t0 || (dist <= 0.0f);
-	t1 = QI (g_ == G->world.ofs ());
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI ((g_ != self->enemy.ofs ()) && (!toGate));
-		t1 = QI (QF (t1) && (!via));
-		t1 = QI (QF (t1) && (!trail));
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		// !(self.flags & FL_MONSTER) || (self.flags & (FL_FLY | FL_SWIM)))
-		t1 = QI (!(float)((int)self->flags & (int)qk::FL_MONSTER));
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI ((float)((int)self->flags & (int)3.0f));
-	}
-	if (t0 || QF (t1))
+	// !(self.flags & FL_MONSTER) || (self.flags & (FL_FLY | FL_SWIM)))
+	if (!qbi::cvar_hget (G->cvarh_vr_nav) || (dist <= 0.0f) || (g_ == G->world.ofs ()) ||
+	    ((g_ != self->enemy.ofs ()) && (!toGate) && (!via) && (!trail)) ||
+	    !(float)((int)self->flags & (int)qk::FL_MONSTER) || (float)((int)self->flags & (int)3.0f))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// self.vr_nav_melee = trail ? FALSE : VR_NAV_Melee();
-	if (trail != 0.0f)
-	{
-		ternary = 0.0f;
-	}
-	else
-	{
-		ternary = qc::VR_NAV_Melee (self);
-	}
-	self.set (&qfields::vr_nav_melee, ternary);
+	self.set (&qfields::vr_nav_melee, trail != 0.0f ? 0.0f : qc::VR_NAV_Melee (self));
 	// if(via)
 	if (via != 0.0f)
 	{
@@ -561,8 +442,7 @@ float VR_NAV_Step (Ent self, float dist)
 		self.set (&qfields::flags, (float)((int)self->flags & ~(int)qk::FL_PARTIALGROUND));
 	}
 	// if(walkmove(yaw, dist)) { return TRUE; }
-	t0 = bi::walkmove (yaw, dist) != 0.0f;
-	if (QI (t0))
+	if (bi::walkmove (yaw, dist) != 0.0f)
 	{
 		return 1.0f;
 	}
@@ -606,14 +486,12 @@ float VR_NAV_Step (Ent self, float dist)
 		return 0.0f;
 	}
 	// if(random() < 0.5) { side = 0 - side; }
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		side = 0.0f - side;
 	}
 	// if(walkmove(yaw + side, dist)) { return TRUE; }
-	t0 = bi::walkmove (yaw + side, dist) != 0.0f;
-	if (QI (t0))
+	if (bi::walkmove (yaw + side, dist) != 0.0f)
 	{
 		return 1.0f;
 	}
@@ -629,16 +507,11 @@ float VR_Shaft_Leave (Ent self, float dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shaft_Leave);
-	float t1 = F (80712); // (read before written on a path: the VM's slot)
-	float yaw, t0;
+	float yaw;
 	// if(dist <= 0 || !(self.flags & FL_MONSTER) || !(self.flags & FL_ONGROUND))
 	// (FALSE on a no-step frame is not "out of the shaft": ai_walk asks navshaft itself before it stands one -- reviewfix)
-	t0 = dist <= 0.0f;
-	if (!QI (t0))
-	{
-		t1 = !(float)((int)self->flags & (int)qk::FL_MONSTER);
-	}
-	if ((t0 || t1) || !(float)((int)self->flags & (int)qk::FL_ONGROUND))
+	if (((dist <= 0.0f) || !(float)((int)self->flags & (int)qk::FL_MONSTER)) ||
+	    !(float)((int)self->flags & (int)qk::FL_ONGROUND))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -656,26 +529,22 @@ float VR_Shaft_Leave (Ent self, float dist)
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// if(walkmove(yaw, dist)) { return TRUE; }
-	t0 = bi::walkmove (yaw, dist) != 0.0f;
-	if (QI (t0))
+	if (bi::walkmove (yaw, dist) != 0.0f)
 	{
 		return 1.0f;
 	}
 	// if(walkmove(yaw + 45, dist)) { return TRUE; }
-	t0 = bi::walkmove (yaw + 45.0f, dist) != 0.0f;
-	if (QI (t0))
+	if (bi::walkmove (yaw + 45.0f, dist) != 0.0f)
 	{
 		return 1.0f;
 	}
 	// if(walkmove(yaw - 45, dist)) { return TRUE; }
-	t0 = bi::walkmove (yaw - 45.0f, dist) != 0.0f;
-	if (QI (t0))
+	if (bi::walkmove (yaw - 45.0f, dist) != 0.0f)
 	{
 		return 1.0f;
 	}
 	// if(walkmove(yaw + 90, dist)) { return TRUE; }
-	t0 = bi::walkmove (yaw + 90.0f, dist) != 0.0f;
-	if (QI (t0))
+	if (bi::walkmove (yaw + 90.0f, dist) != 0.0f)
 	{
 		return 1.0f;
 	}
@@ -690,22 +559,16 @@ float VR_Shaft_Stand ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shaft_Stand);
-	float t1 = F (80712); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(!(self.flags & FL_MONSTER) || !(self.flags & FL_ONGROUND) || !self.th_walk)
-	t0 = !(float)((int)E (G->self)->flags & (int)qk::FL_MONSTER);
-	if (!QI (t0))
-	{
-		t1 = !(float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND);
-	}
-	if ((t0 || t1) || !(E (G->self)->th_walk))
+	if ((!(float)((int)E (G->self)->flags & (int)qk::FL_MONSTER) ||
+	     !(float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND)) ||
+	    !(E (G->self)->th_walk))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(navshaft(self, time < self.vr_shaft_flee) < 0)
-	t0 = bi::navshaft (G->self, float (G->time < E (G->self)->vr_shaft_flee)) < 0.0f;
-	if (QI (t0))
+	if (bi::navshaft (G->self, float (G->time < E (G->self)->vr_shaft_flee)) < 0.0f)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -734,27 +597,11 @@ void VR_Shaft_Blocked (Ent xBlocker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shaft_Blocked);
-	float t0, t1, t2;
 	// if((xBlocker.flags & FL_MONSTER || (xBlocker.flags & FL_CLIENT && !xBlocker.ishuman)) && xBlocker.health > 0 &&
-	t0 = (float)((int)E (xBlocker)->flags & (int)qk::FL_MONSTER);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = (float)((int)E (xBlocker)->flags & (int)qk::FL_CLIENT);
-		t2 = t1 != 0.0f;
-		if (QI (t2))
-		{
-			t2 = !E (xBlocker)->ishuman;
-		}
-		t1 = t1 && t2;
-	}
-	t0 = (t0 || t1) && E (xBlocker)->health > 0.0f;
-	if (QI (t0))
-	{
-		// cvar_hget(cvarh_vr_shaft))
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_shaft);
-	}
-	if (t0 && F (OFS_RETURN))
+	// cvar_hget(cvarh_vr_shaft))
+	if (((float)((int)E (xBlocker)->flags & (int)qk::FL_MONSTER) ||
+	     ((float)((int)E (xBlocker)->flags & (int)qk::FL_CLIENT) && !E (xBlocker)->ishuman)) &&
+	    E (xBlocker)->health > 0.0f && qbi::cvar_hget (G->cvarh_vr_shaft))
 	{
 		// xBlocker.vr_shaft_flee = time + 3;
 		xBlocker.set (&qfields::vr_shaft_flee, G->time + 3.0f);
@@ -842,36 +689,22 @@ void VR_AI_MoveToGoal (Ent self, float dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_MoveToGoal);
-	float t0;
-	int t1 = I (80712); // (read before written on a path: the VM's slot)
 	int nav, goal;
 	glm::vec3 keep;
 	if (seekShore (self, dist))
 		return;
 	// if(VR_Shaft_Leave(dist)) { return; }
-	t0 = qc::VR_Shaft_Leave (self, dist) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Shaft_Leave (self, dist) != 0.0f)
 	{
 		return;
 	}
 	// if(VR_NAV_Step(dist)) { return; }
-	t0 = qc::VR_NAV_Step (self, dist) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_NAV_Step (self, dist) != 0.0f)
 	{
 		return;
 	}
 	// if(self.stl_trail_gate != world && self.goalentity == self.stl_marker && self.stl_marker != world)
-	t0 = self->stl_trail_gate != G->world;
-	if (QI (t0))
-	{
-		t1 = QI (self->goalentity == self->stl_marker);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (self->stl_marker != G->world);
-	}
-	if (t0 && QF (t1))
+	if ((self->stl_trail_gate != G->world) && (self->goalentity == self->stl_marker) && (self->stl_marker != G->world))
 	{
 		// vector keep = self.stl_marker.origin;
 		keep = E (self->stl_marker)->origin;

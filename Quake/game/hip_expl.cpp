@@ -14,18 +14,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int origin_x = 10;
 constexpr int origin_y = 11;
 constexpr int origin_z = 12;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -173,7 +167,6 @@ void multi_exploder_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::multi_exploder_fire);
-	float t1;
 	int t0, expl;
 	// self.nextthink = time + self.wait;
 	game::self ().set (&qfields::nextthink, G->time + E (G->self)->wait);
@@ -210,20 +203,20 @@ void multi_exploder_fire ()
 	// expl.dmg = self.dmg;
 	Ent (expl).set (&qfields::dmg, E (G->self)->dmg);
 	// expl.origin_x = self.absmin_x + (random() * (self.absmax_x - self.absmin_x));
-	t1 = E (G->self)->absmin.x;
-	F (OFS_RETURN) = qbi::random ();
-	t1 = t1 + (F (OFS_RETURN) * (E (G->self)->absmax.x - E (G->self)->absmin.x));
-	QSETF (expl, fld::origin_x, 366950, t1);
+	QSETF (expl,
+	       fld::origin_x,
+	       366950,
+	       E (G->self)->absmin.x + (qbi::random () * (E (G->self)->absmax.x - E (G->self)->absmin.x)));
 	// expl.origin_y = self.absmin_y + (random() * (self.absmax_y - self.absmin_y));
-	t1 = E (G->self)->absmin.y;
-	F (OFS_RETURN) = qbi::random ();
-	t1 = t1 + (F (OFS_RETURN) * (E (G->self)->absmax.y - E (G->self)->absmin.y));
-	QSETF (expl, fld::origin_y, 366959, t1);
+	QSETF (expl,
+	       fld::origin_y,
+	       366959,
+	       E (G->self)->absmin.y + (qbi::random () * (E (G->self)->absmax.y - E (G->self)->absmin.y)));
 	// expl.origin_z = self.absmin_z + (random() * (self.absmax_z - self.absmin_z));
-	t1 = E (G->self)->absmin.z;
-	F (OFS_RETURN) = qbi::random ();
-	t1 = t1 + (F (OFS_RETURN) * (E (G->self)->absmax.z - E (G->self)->absmin.z));
-	QSETF (expl, fld::origin_z, 366968, t1);
+	QSETF (expl,
+	       fld::origin_z,
+	       366968,
+	       E (G->self)->absmin.z + (qbi::random () * (E (G->self)->absmax.z - E (G->self)->absmin.z)));
 	// sound(expl , CHAN_VOICE, "misc/shortexp.wav", self.volume, self.speed);
 	qc::sound (Ent (expl), qk::CHAN_VOICE, qstr::misc_shortexp_wav, E (G->self)->volume, E (G->self)->speed);
 	// T_RadiusDamage(expl, self.owner, self.dmg, other);

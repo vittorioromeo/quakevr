@@ -17,18 +17,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int angles_y = 20;
 constexpr int enemy = 75;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -311,7 +305,7 @@ void VR_DL_DoKill ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DL_DoKill);
-	float s, t1;
+	float s;
 	int p, oself;
 	glm::vec3 dir;
 	// entity p = VR_Player();
@@ -360,8 +354,7 @@ void VR_DL_DoKill ()
 	if (s == 8.0f)
 	{
 		// if(ragdollcanstagger(dl_m))
-		t1 = bi::ragdollcanstagger (G->dl_m) != 0.0f;
-		if (QI (t1))
+		if (bi::ragdollcanstagger (G->dl_m) != 0.0f)
 		{
 			// VR_Knockdown_Stagger(dl_m, dir, 0.4, 1);
 			qc::VR_Knockdown_Stagger (G->dl_m, dir, 0.400000006f, 1.0f);
@@ -531,9 +524,9 @@ void VR_DL_Poke ()
 // vr_deadleap_test.qc:238
 void VR_DeadLeap_Frame ()
 {
+	int t90;
 	QCPP_ENTERF (19756);
-	float t1 = F (86936); // (read before written on a path: the VM's slot)
-	float s, pass, t0;
+	float s, pass;
 	int p, state;
 	// if(!dl_ask)
 	if (!QI (G->dl_ask))
@@ -555,12 +548,7 @@ void VR_DeadLeap_Frame ()
 	if (G->dl_stage == 0.0f)
 	{
 		// if((time < dl_t0 + 0.8) || !dl_m.takedamage)
-		t0 = G->time < (G->dl_t0 + 0.800000012f);
-		if (!QI (t0))
-		{
-			t1 = !E (G->dl_m)->takedamage;
-		}
-		if (t0 || t1)
+		if ((G->time < (G->dl_t0 + 0.800000012f)) || !E (G->dl_m)->takedamage)
 		{
 			// return;
 			QCPP_LEAVE ();
@@ -573,10 +561,7 @@ void VR_DeadLeap_Frame ()
 		// float s = dl_scene;
 		s = G->dl_scene;
 		// if(s == 2 || s == 4 || s == 6 || s == 9 || s == 11)
-		t0 = (s == 2.0f) || (s == 4.0f);
-		t0 = t0 || (s == 6.0f);
-		t0 = t0 || (s == 9.0f);
-		if (t0 || (s == 11.0f))
+		if ((s == 2.0f) || (s == 4.0f) || (s == 6.0f) || (s == 9.0f) || (s == 11.0f))
 		{
 			// entity oself = self;
 			// self = dl_m;
@@ -608,12 +593,7 @@ void VR_DeadLeap_Frame ()
 	if (G->dl_stage == 1.0f)
 	{
 		// if(!(dl_m.flags & FL_ONGROUND) && (dl_m.velocity_z != 0))
-		t0 = !(float)((int)E (G->dl_m)->flags & (int)qk::FL_ONGROUND);
-		if (QI (t0))
-		{
-			t1 = E (G->dl_m)->velocity.z != 0.0f;
-		}
-		if (t0 && t1)
+		if (!(float)((int)E (G->dl_m)->flags & (int)qk::FL_ONGROUND) && (E (G->dl_m)->velocity.z != 0.0f))
 		{
 			// VR_DL_DoKill();
 			qc::VR_DL_DoKill ();
@@ -629,8 +609,8 @@ void VR_DeadLeap_Frame ()
 		if (G->time > (G->dl_t0 + 3.0f))
 		{
 			// bprint(sprintf("deadleap: %g %s: never left the ground: killed where it stands\n", dl_scene, VR_DL_Name(dl_scene)));
-			I (OFS_RETURN) = qc::VR_DL_Name (G->dl_scene).id ();
-			bi::bprint (bi::sprintf (qstr::deadleap_g_s_never_left_the, G->dl_scene, F (OFS_RETURN)));
+			t90 = qc::VR_DL_Name (G->dl_scene).id ();
+			bi::bprint (bi::sprintf (qstr::deadleap_g_s_never_left_the, G->dl_scene, QF (t90)));
 			// VR_DL_DoKill();
 			qc::VR_DL_DoKill ();
 			// dl_stage = 2;
@@ -656,8 +636,7 @@ void VR_DeadLeap_Frame ()
 		return;
 	}
 	// if((dl_scene >= 12) && !dl_poked && (time > dl_t0 + 2))
-	t1 = !G->dl_poked;
-	if (((G->dl_scene >= 12.0f) && t1) && G->time > (G->dl_t0 + 2.0f))
+	if (((G->dl_scene >= 12.0f) && !G->dl_poked) && G->time > (G->dl_t0 + 2.0f))
 	{
 		// dl_poked = TRUE;
 		G->dl_poked = 1.0f;
@@ -665,13 +644,7 @@ void VR_DeadLeap_Frame ()
 		qc::VR_DL_Poke ();
 	}
 	// if(VR_DeadAnim_AiThink(dl_m) && (dl_m.nextthink > 0))
-	t0 = qc::VR_DeadAnim_AiThink (G->dl_m);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (G->dl_m)->nextthink > 0.0f;
-	}
-	if (t0 && t1)
+	if (qc::VR_DeadAnim_AiThink (G->dl_m) && (E (G->dl_m)->nextthink > 0.0f))
 	{
 		// if(!dl_ai)
 		if (!QI (G->dl_ai))
@@ -713,9 +686,7 @@ void VR_DeadLeap_Frame ()
 		return;
 	}
 	// float pass = ((dl_ai == 0) && (dl_touch == 0) && (dl_far <= VR_DL_FAR) && (dl_m.health <= 0));
-	t0 = (G->dl_ai == 0.0f) && (G->dl_touch == 0.0f);
-	t1 = G->dl_far <= qk::VR_DL_FAR;
-	pass = (t0 && t1) && E (G->dl_m)->health <= 0.0f;
+	pass = ((G->dl_ai == 0.0f) && (G->dl_touch == 0.0f) && (G->dl_far <= qk::VR_DL_FAR)) && E (G->dl_m)->health <= 0.0f;
 	// string state = sprintf("health %g, frame %g, ragdoll %g, corpse %g, solid %g", dl_m.health, dl_m.frame, isragdoll(dl_m),
 	bi::isragdoll (G->dl_m);
 	// dl_m.vr_corpse, dl_m.solid);

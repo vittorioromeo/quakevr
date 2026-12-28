@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -109,10 +100,8 @@ float VR_Pack_Hipnotic ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_Hipnotic);
-	float t0;
 	// float() VR_Pack_Hipnotic = { return cvar_hget(cvarh_vr_hipnotic_status) == 1; };
-	t0 = qbi::cvar_hget (G->cvarh_vr_hipnotic_status) == 1.0f;
-	return t0;
+	return float (qbi::cvar_hget (G->cvarh_vr_hipnotic_status) == 1.0f);
 }
 
 // vr_packutil.qc:22
@@ -120,10 +109,8 @@ float VR_Pack_Rogue ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_Rogue);
-	float t0;
 	// float() VR_Pack_Rogue = { return cvar_hget(cvarh_vr_rogue_status) == 1; };
-	t0 = qbi::cvar_hget (G->cvarh_vr_rogue_status) == 1.0f;
-	return t0;
+	return float (qbi::cvar_hget (G->cvarh_vr_rogue_status) == 1.0f);
 }
 
 // vr_packutil.qc:32
@@ -153,12 +140,7 @@ float VR_Has4 (Str a, Str b, Str c, Str d)
 	{
 		F (OFS_RETURN) = qc::VR_Has (b);
 	}
-	t0 = (t0 && F (OFS_RETURN)) && qc::VR_Has (c);
-	if (QI (t0))
-	{
-		F (OFS_RETURN) = qc::VR_Has (d);
-	}
-	return t0 && F (OFS_RETURN);
+	return (t0 && F (OFS_RETURN)) && qc::VR_Has (c) && qc::VR_Has (d);
 }
 
 // vr_packutil.qc:36
@@ -166,10 +148,8 @@ Str VR_ModelOr (Str xPack, Str xOwn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ModelOr);
-	bool t0;
 	// string(string xPack, string xOwn) VR_ModelOr = { if(fileexists(xPack)) { return xPack; } return xOwn; };
-	t0 = bi::fileexists (xPack) != 0.0f;
-	if (t0)
+	if (bi::fileexists (xPack) != 0.0f)
 	{
 		return xPack;
 	}
@@ -198,10 +178,8 @@ Str VR_SoundOr (Str xPack, Str xOwn, Str xPackFile)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SoundOr);
-	bool t0;
 	// string(string xPack, string xOwn, string xPackFile) VR_SoundOr = { if(fileexists(xPackFile)) { return xPack; } return xOwn; };
-	t0 = bi::fileexists (xPackFile) != 0.0f;
-	if (t0)
+	if (bi::fileexists (xPackFile) != 0.0f)
 	{
 		return xPack;
 	}
@@ -287,7 +265,6 @@ float VR_Pack_WeaponAvailable (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_WeaponAvailable);
-	bool t0;
 	// if(wid == WID_SUPERAXE) { if(!vr_pack_refreshed) { VR_Pack_Refresh(); } return vr_have_superaxe; } // (MG3's, read in place)
 	if (wid == 18.0f)
 	{
@@ -298,8 +275,7 @@ float VR_Pack_WeaponAvailable (float wid)
 		return G->vr_have_superaxe;
 	}
 	// if(VR_IsADGun(wid)) { return VR_ADGun_Available(); } // AD support: AD's soldiers' guns (vr_ad_guns_defs.qc)
-	t0 = qc::VR_IsADGun (wid) != 0.0f;
-	if (t0)
+	if (qc::VR_IsADGun (wid) != 0.0f)
 	{
 		return qc::VR_ADGun_Available ();
 	}
@@ -344,16 +320,10 @@ float VR_Pack_WeaponFlags (float wid, float flags)
 		qc::VR_Pack_Refresh ();
 	}
 	// if(((wid == WID_NAILGUN || wid == WID_SUPER_NAILGUN || wid == WID_NAILPISTOL) && !vr_have_lava) ||
-	t0 = (wid == 6.0f) || (wid == 7.0f);
-	t0 = t0 || (wid == 29.0f);
+	t0 = (wid == 6.0f) || (wid == 7.0f) || (wid == 29.0f);
 	t1 = !G->vr_have_lava;
-	t0 = t0 && t1;
-	if (!QI (t0))
-	{
-		// (wid == WID_ROCKET_LAUNCHER && !vr_have_multirockets) || (wid == WID_LIGHTNING && !vr_have_plasma))
-		t1 = (wid == 10.0f) && (!G->vr_have_multirockets);
-	}
-	if ((t0 || t1) || ((wid == 11.0f) && (!G->vr_have_plasma)))
+	// (wid == WID_ROCKET_LAUNCHER && !vr_have_multirockets) || (wid == WID_LIGHTNING && !vr_have_plasma))
+	if (((t0 && t1) || ((wid == 10.0f) && (!G->vr_have_multirockets))) || ((wid == 11.0f) && (!G->vr_have_plasma)))
 	{
 		// return flags - (flags & QVR_WPNFLAG_USE_SECONDARY_AMMO);
 		return flags - (float)((int)flags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
@@ -367,7 +337,6 @@ float VR_Pack_ItemAvailable (float iid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_ItemAvailable);
-	bool t0;
 	// if(!vr_pack_refreshed) { VR_Pack_Refresh(); }
 	if (!QI (G->vr_pack_refreshed))
 	{
@@ -389,8 +358,7 @@ float VR_Pack_ItemAvailable (float iid)
 		return G->vr_have_horn;
 	}
 	// if(iid == IID_LAVA_NAILGUN || iid == IID_LAVA_SUPER_NAILGUN || iid == IID_LAVA_NAILS) { return vr_have_lava; }
-	t0 = (iid == qk::IID_LAVA_NAILGUN) || (iid == qk::IID_LAVA_SUPER_NAILGUN);
-	if (t0 || (iid == qk::IID_LAVA_NAILS))
+	if ((iid == qk::IID_LAVA_NAILGUN) || (iid == qk::IID_LAVA_SUPER_NAILGUN) || (iid == qk::IID_LAVA_NAILS))
 	{
 		return G->vr_have_lava;
 	}
@@ -433,10 +401,8 @@ float VR_Pack_KeepBit (float bits, float bit, float iid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_KeepBit);
-	float t0;
 	// if(VR_Pack_ItemAvailable(iid)) { return bits; }
-	t0 = qc::VR_Pack_ItemAvailable (iid) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Pack_ItemAvailable (iid) != 0.0f)
 	{
 		return bits;
 	}

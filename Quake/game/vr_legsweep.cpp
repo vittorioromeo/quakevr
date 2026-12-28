@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -51,8 +42,7 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	// unless anchored (vr_dummy_anchored: never knocked down, for recording takes), when it stands on its spot, "swept",
 	// and takes the sweep's kick to its shins (its flinch, its board, its hit sound). (Before: always only "swept".)
 	// if(VR_IsDummy(m) && cvar_hget(cvarh_vr_dummy_anchored))
-	t0 = qc::VR_IsDummy (m) != 0.0f && qbi::cvar_hget (G->cvarh_vr_dummy_anchored) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_IsDummy (m) != 0.0f && qbi::cvar_hget (G->cvarh_vr_dummy_anchored) != 0.0f)
 	{
 		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "swept", '0.4 1 0.4', 0.6);
 		bi::floattext (E (m)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (m)->maxs.z + 8.0f)),
@@ -81,8 +71,7 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	if (staggering != 0.0f)
 	{
 		// if(cvar_hget(cvarh_vr_knockdown_debug))
-		t0 = qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f;
-		if (QI (t0))
+		if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 		{
 			// dprint(sprintf("legsweep: %s swept while staggering (%.2f s in)\n", m.classname, time - m.vr_kd_since));
 			bi::dprint (bi::sprintf (qstr::legsweep_s_swept_while_staggering_2f,
@@ -95,17 +84,7 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	{
 		t0 = (float)((int)E (m)->flags & (int)3.0f);
 		t1 = E (m)->vr_knockdown;
-		t0 = t0 || t1;
-		if (!QI (t0))
-		{
-			t1 = !E (m)->vr_kd_chance_h;
-		}
-		t0 = t0 || t1;
-		if (!QI (t0))
-		{
-			t1 = !bi::canragdoll (m);
-		}
-		if ((t0 || t1) || !qc::VR_Knockdown_MakeRoom (m))
+		if ((t0 || t1 || !E (m)->vr_kd_chance_h || !bi::canragdoll (m)) || !qc::VR_Knockdown_MakeRoom (m))
 		{
 			// return -2;
 			return -2.0f;
@@ -115,8 +94,7 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 		// m.velocity = '0 0 0'; // (the engine's topple launches it: its feet along the sweep, its top over the other way)
 		m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// if(!VR_Knockdown_Start(m))
-		t0 = qc::VR_Knockdown_Start (m);
-		if (!QI (t0))
+		if (!QI (qc::VR_Knockdown_Start (m)))
 		{
 			// m.velocity = was;
 			m.set (&qfields::velocity, was);

@@ -11,17 +11,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int view_ofs_z = 64;
 constexpr int ad_classtype = 3226;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -238,7 +232,7 @@ void ad_SUB_updateEnemyTarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_updateEnemyTarget);
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
+	int t1;
 	int t0;
 	// if (self.owner.health < 1) {
 	if (E (self->owner)->health < 1.0f)
@@ -264,18 +258,12 @@ void ad_SUB_updateEnemyTarget (Ent self)
 	if (self->state == qk::ad_STATE_ON)
 	{
 		// if (self.waitmin < time && self.wait > 0) {
-		t0 = QI (self->waitmin < G->time);
-		if (t0)
-		{
-			t1 = QI (self->wait > 0.0f);
-		}
-		if (QF (t0) && QF (t1))
+		if ((self->waitmin < G->time) && (self->wait > 0.0f))
 		{
 			// self.waitmin = time + self.wait + random()*self.wait;
 			t0 = QI (G->time + self->wait);
 			F (OFS_RETURN) = qbi::random ();
-			t0 = QI (QF (t0) + (F (OFS_RETURN) * self->wait));
-			self.set (&qfields::waitmin, QF (t0));
+			self.set (&qfields::waitmin, QF (t0) + (F (OFS_RETURN) * self->wait));
 			// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
 			F (OFS_PARM0) = qc::ad_SUB_entEnemyTarget (self).bits ();
 			F (OFS_PARM1) = 0.0f;
@@ -291,9 +279,7 @@ void ad_SUB_updateEnemyTarget (Ent self)
 			else
 			{
 				t0 = QI (self->height * 0.25f);
-				t1 = QI (self->height * 0.75f);
-				t1 = QI (QF (t1) * qbi::random ());
-				t0 = QI (QF (t0) + QF (t1));
+				t0 = QI (QF (t0) + ((self->height * 0.75f) * qbi::random ()));
 				t1 = QCPP_ADDRESS (self, fld::view_ofs_z, 467279);
 				QCPP_STOREP (t1, t0);
 				// self.lip = pointcontents(self.enemy.origin + self.view_ofs);
@@ -301,12 +287,7 @@ void ad_SUB_updateEnemyTarget (Ent self)
 		}
 		self.set (&qfields::lip, bi::pointcontents (E (self->enemy)->origin + self->view_ofs));
 		// if (self.lip == ad_CONTENT_SOLID || self.lip == ad_CONTENT_SKY) {
-		t0 = QI (self->lip == qk::CONTENT_SOLID);
-		if (!t0)
-		{
-			t1 = QI (self->lip == qk::CONTENT_SKY);
-		}
-		if (QF (t0) || QF (t1))
+		if ((self->lip == qk::CONTENT_SOLID) || (self->lip == qk::CONTENT_SKY))
 		{
 			// traceline(self.enemy.origin, self.enemy.origin + self.view_ofs, ad_TRUE, self);
 			bi::traceline (E (self->enemy)->origin, E (self->enemy)->origin + self->view_ofs, 1.0f, self);
@@ -364,12 +345,7 @@ float ad_SUB_setupEnemyTarget (Ent self, Ent ad_targ, float ad_zoffset, float ad
 		t1 = QCPP_ADDRESS (self->ad_enemytarget, fld::ad_classtype, 467349);
 		QCPP_STOREP (t1, QI (qk::ad_CT_ENEMYTARGET));
 		// if (ad_developer > 0 && !ad_query_configflag(ad_SVR_DEVHELPER)) {
-		t0 = G->ad_developer > 0.0f;
-		if (QI (t0))
-		{
-			t1 = QI (!qc::ad_query_configflag (qk::ad_SVR_DEVHELPER));
-		}
-		if (t0 && QF (t1))
+		if ((G->ad_developer > 0.0f) && !qc::ad_query_configflag (qk::ad_SVR_DEVHELPER))
 		{
 			// self.ad_enemytarget.mdl = ad_MODEL_BROKEN;
 			self->ad_enemytarget.set (&qfields::mdl, game::Str (G->ad_MODEL_BROKEN));

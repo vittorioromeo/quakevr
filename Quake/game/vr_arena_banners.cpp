@@ -8,16 +8,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -75,7 +69,7 @@ float VR_ARENA_BannerShow ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_BannerShow);
-	float ternary, t0;
+	float ternary;
 	// if(ar_down) { return AR_BANNER_SHOW_FELL; }
 	if (G->ar_down != 0.0f)
 	{
@@ -92,8 +86,7 @@ float VR_ARENA_BannerShow ()
 		return 2.0f;
 	}
 	// return VR_ARENA_Between() ? AR_BANNER_SHOW_NEXT : AR_BANNER_SHOW_FOES;
-	t0 = qc::VR_ARENA_Between () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_ARENA_Between () != 0.0f)
 	{
 		ternary = 1.0f;
 		return ternary;
@@ -139,22 +132,16 @@ Str VR_ARENA_BannerText ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_BannerText);
+	float t90;
 	float show, ternary, t0;
 	// float show = VR_ARENA_BannerShow();
 	show = qc::VR_ARENA_BannerShow ();
 	// return sprintf("{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}", ar_wave, (ar_wave > 0 && VR_ARENA_IsBossWave(ar_wave)) ? 1 : 0, show,
-	if (G->ar_wave > 0.0f && qc::VR_ARENA_IsBossWave (G->ar_wave))
-	{
-		ternary = 1.0f;
-	}
-	else
-	{
-		ternary = 0.0f;
-		// VR_ARENA_BannerValue(show), ar_plan_n, VR_ARENA_BannerSeconds(), ar_score);
-	}
+	// VR_ARENA_BannerValue(show), ar_plan_n, VR_ARENA_BannerSeconds(), ar_score);
+	ternary = G->ar_wave > 0.0f && qc::VR_ARENA_IsBossWave (G->ar_wave) ? 1.0f : 0.0f;
 	t0 = qc::VR_ARENA_BannerValue (show);
-	F (OFS_RETURN) = qc::VR_ARENA_BannerSeconds ();
-	return bi::sprintf (qstr::arena_0f_0f_0f_0f_0f, G->ar_wave, ternary, show, t0, G->ar_plan_n, F (OFS_RETURN), G->ar_score);
+	t90 = qc::VR_ARENA_BannerSeconds ();
+	return bi::sprintf (qstr::arena_0f_0f_0f_0f_0f, G->ar_wave, ternary, show, t0, G->ar_plan_n, t90, G->ar_score);
 }
 
 // vr_arena_banners.qc:75
@@ -162,9 +149,7 @@ void VR_ARENA_BannerFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_BannerFrame);
-	float t1 = F (87669); // (read before written on a path: the VM's slot)
-	float t2 = F (87679); // (read before written on a path: the VM's slot)
-	float on, ternary, show, value, secs, t0;
+	float on, show, value, secs, t0;
 	int text, ternary_77505, e;
 	// if(ar_banner_n <= 0) { return; }
 	if (G->ar_banner_n <= 0.0f)
@@ -185,16 +170,7 @@ void VR_ARENA_BannerFrame ()
 		G->ar_run_end = 0.0f;
 		// float on = cvar_hget(cvarh_vr_arena_banners) != 0 ? 2 : 1;
 	}
-	t0 = qbi::cvar_hget (G->cvarh_vr_arena_banners) != 0.0f;
-	if (QI (t0))
-	{
-		ternary = 2.0f;
-	}
-	else
-	{
-		ternary = 1.0f;
-	}
-	on = ternary;
+	on = qbi::cvar_hget (G->cvarh_vr_arena_banners) != 0.0f ? 2.0f : 1.0f;
 	// float show = VR_ARENA_BannerShow();
 	show = qc::VR_ARENA_BannerShow ();
 	// float value = VR_ARENA_BannerValue(show);
@@ -202,22 +178,10 @@ void VR_ARENA_BannerFrame ()
 	// float secs = VR_ARENA_BannerSeconds();
 	secs = qc::VR_ARENA_BannerSeconds ();
 	// if(on == ar_bn_on && (on == 1 || (ar_wave == ar_bn_wave && show == ar_bn_show && value == ar_bn_value &&
-	t0 = on == G->ar_bn_on;
-	if (QI (t0))
-	{
-		t1 = on == 1.0f;
-		if (!QI (t1))
-		{
-			t2 = (G->ar_wave == G->ar_bn_wave) && (show == G->ar_bn_show);
-			t2 = t2 && (value == G->ar_bn_value);
-			// ar_plan_n == ar_bn_total && secs == ar_bn_secs && ar_score == ar_bn_score)))
-			t2 = t2 && (G->ar_plan_n == G->ar_bn_total);
-			t2 = t2 && (secs == G->ar_bn_secs);
-			t2 = t2 && (G->ar_score == G->ar_bn_score);
-		}
-		t1 = t1 || t2;
-	}
-	if (t0 && t1)
+	// ar_plan_n == ar_bn_total && secs == ar_bn_secs && ar_score == ar_bn_score)))
+	if ((on == G->ar_bn_on) &&
+	    ((on == 1.0f) || ((G->ar_wave == G->ar_bn_wave) && (show == G->ar_bn_show) && (value == G->ar_bn_value) &&
+	                      (G->ar_plan_n == G->ar_bn_total) && (secs == G->ar_bn_secs) && (G->ar_score == G->ar_bn_score))))
 	{
 		// return;
 		return;

@@ -24,17 +24,11 @@ float keptGruntDisarm = -1.0f; // vr_agrunt_disarm before the melee test (-1: no
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -347,12 +341,7 @@ void VR_PDT_Run (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_Run);
-	float t6 = F (77506); // (read before written on a path: the VM's slot)
-	float t9 = F (77509); // (read before written on a path: the VM's slot)
-	float t14 = F (77514); // (read before written on a path: the VM's slot)
-	float t16 = F (87515); // (read before written on a path: the VM's slot)
-	float t0, t2, t12;
-	int t4 = I (77504); // (read before written on a path: the VM's slot)
+	float t0, t2;
 	// vr_pdt_n = vr_pdt_n + 1;
 	G->vr_pdt_n = G->vr_pdt_n + 1.0f;
 	// if(vr_pdt_s == 0)
@@ -387,14 +376,13 @@ void VR_PDT_Run (Ent p)
 	if (G->vr_pdt_s == 2.0f)
 	{
 		// VR_Test_Check(vr_pd_disarms == vr_pdt_dis0 + 1 && vr_pd_last_hand == cVR_MainHand && vr_pd_warns == vr_pdt_warn0,
-		t0 = (G->vr_pd_disarms == (G->vr_pdt_dis0 + 1.0f)) && (G->vr_pd_last_hand == qk::cVR_MainHand);
-		t0 = t0 && (G->vr_pd_warns == G->vr_pdt_warn0);
+		t0 = (G->vr_pd_disarms == (G->vr_pdt_dis0 + 1.0f)) && (G->vr_pd_last_hand == qk::cVR_MainHand) &&
+		     (G->vr_pd_warns == G->vr_pdt_warn0);
 		// vr_pd_disarms - vr_pdt_dis0, vr_pd_warns - vr_pdt_warn0));
 		bi::sprintf (qstr::a_full_blast_across_the_gun, G->vr_pd_disarms - G->vr_pdt_dis0, G->vr_pd_warns - G->vr_pdt_warn0);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(VRIsHandWeaponless(p, cVR_MainHand), "the main hand empty");
-		t0 = E (p)->weapon;
-		qc::VR_Test_Check (float ((t0 + (E (p)->weapon2 * 0.0f)) == 0.0f), qstr::the_main_hand_empty);
+		qc::VR_Test_Check (float ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 0.0f), qstr::the_main_hand_empty);
 		// VR_Test_Check(vr_pd_sounds == vr_pd_disarms, sprintf("its sounds started (the clang, the sting): %g of %g disarms",
 		t2 = G->vr_pd_sounds == G->vr_pd_disarms;
 		// vr_pd_sounds, vr_pd_disarms));
@@ -403,23 +391,10 @@ void VR_PDT_Run (Ent p)
 		// vr_pdt_drop = vr_wpn_dropped;
 		G->vr_pdt_drop = G->vr_wpn_dropped;
 		// VR_Test_Check(vr_pdt_drop != world && vr_pdt_drop.classname == "thrown_weapon" && vr_pdt_drop.weapon == WID_SHOTGUN &&
-		t2 = G->vr_pdt_drop != G->world;
-		if (QI (t2))
-		{
-			t4 = QI (QCPP_SEQ (E (G->vr_pdt_drop)->classname, qstr::thrown_weapon));
-		}
-		t2 = t2 && QF (t4);
-		if (QI (t2))
-		{
-			t4 = QI (E (G->vr_pdt_drop)->weapon == 4.0f);
-		}
-		t2 = t2 && QF (t4);
-		if (QI (t2))
-		{
-			// vr_pdt_drop.handtouch == wpnthrow_handtouch,
-			t4 = QI (E (G->vr_pdt_drop)->handtouch == game::Fn (fnum::wpnthrow_handtouch));
-		}
-		t2 = t2 && QF (t4);
+		// vr_pdt_drop.handtouch == wpnthrow_handtouch,
+		t2 = (G->vr_pdt_drop != G->world) && QCPP_SEQ (E (G->vr_pdt_drop)->classname, qstr::thrown_weapon) &&
+		     (E (G->vr_pdt_drop)->weapon == 4.0f) &&
+		     (E (G->vr_pdt_drop)->handtouch == game::Fn (fnum::wpnthrow_handtouch));
 		// sprintf("dropped as a world weapon you can take: %s, weapon %g", vr_pdt_drop.classname, vr_pdt_drop.weapon));
 		bi::sprintf (qstr::dropped_as_a_world_weapon_you, E (G->vr_pdt_drop)->classname.bits (), E (G->vr_pdt_drop)->weapon);
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
@@ -437,12 +412,7 @@ void VR_PDT_Run (Ent p)
 	if (G->vr_pdt_s == 3.0f)
 	{
 		// if(vr_pdt_drop == world || vlen(vr_pdt_drop.velocity) > 1)
-		t2 = G->vr_pdt_drop == G->world;
-		if (!QI (t2))
-		{
-			t4 = QI (qbi::vlen (E (G->vr_pdt_drop)->velocity) > 1.0f);
-		}
-		if (t2 || QF (t4))
+		if ((G->vr_pdt_drop == G->world) || (qbi::vlen (E (G->vr_pdt_drop)->velocity) > 1.0f))
 		{
 			// vr_pdt_n = 0;
 			G->vr_pdt_n = 0.0f;
@@ -458,17 +428,8 @@ void VR_PDT_Run (Ent p)
 		// traceline(vr_pdt_drop.origin, vr_pdt_drop.origin - '0 0 32', TRUE, vr_pdt_drop);
 		bi::traceline (E (G->vr_pdt_drop)->origin, E (G->vr_pdt_drop)->origin - glm::vec3 (0.0f, 0.0f, 32.0f), 1.0f, G->vr_pdt_drop);
 		// VR_Test_Check(trace_fraction < 1 && vr_pdt_drop.origin_z - trace_endpos_z < 16 && vr_pdt_drop.origin_z < p.origin_z,
-		t2 = G->trace_fraction < 1.0f;
-		if (QI (t2))
-		{
-			t4 = QI ((E (G->vr_pdt_drop)->origin.z - G->trace_endpos.z) < 16.0f);
-		}
-		t2 = t2 && QF (t4);
-		if (QI (t2))
-		{
-			t4 = QI (E (G->vr_pdt_drop)->origin.z < E (p)->origin.z);
-		}
-		t2 = t2 && QF (t4);
+		t2 = (G->trace_fraction < 1.0f) && ((E (G->vr_pdt_drop)->origin.z - G->trace_endpos.z) < 16.0f) &&
+		     (E (G->vr_pdt_drop)->origin.z < E (p)->origin.z);
 		// sprintf("it lies on the floor: %.1f units over it (you at %.1f, it at %.1f)", vr_pdt_drop.origin_z - trace_endpos_z,
 		// p.origin_z, vr_pdt_drop.origin_z));
 		bi::sprintf (qstr::it_lies_on_the_floor_1f,
@@ -503,13 +464,8 @@ void VR_PDT_Run (Ent p)
 	if (G->vr_pdt_s == 5.0f)
 	{
 		// VR_Test_Check(vr_pd_disarms == vr_pdt_dis0 && vr_pd_hits == vr_pdt_hits0 && !VRIsHandWeaponless(p, cVR_MainHand),
-		t2 = (G->vr_pd_disarms == G->vr_pdt_dis0) && (G->vr_pd_hits == G->vr_pdt_hits0);
-		if (QI (t2))
-		{
-			t4 = QI (E (p)->weapon);
-			t6 = !((QF (t4) + (E (p)->weapon2 * 0.0f)) == 0.0f);
-		}
-		t2 = t2 && t6;
+		t2 = (G->vr_pd_disarms == G->vr_pdt_dis0) && (G->vr_pd_hits == G->vr_pdt_hits0) &&
+		     !((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 0.0f);
 		// sprintf("a blast across the body: no hit on the gun (%g), not disarmed (%g)", vr_pd_hits - vr_pdt_hits0,
 		// vr_pd_disarms - vr_pdt_dis0));
 		bi::sprintf (qstr::a_blast_across_the_body_no, G->vr_pd_hits - G->vr_pdt_hits0, G->vr_pd_disarms - G->vr_pdt_dis0);
@@ -531,17 +487,8 @@ void VR_PDT_Run (Ent p)
 	if (G->vr_pdt_s == 6.0f)
 	{
 		// if(vr_pd_disarms == vr_pdt_dis0 && vr_pdt_laser.solid == SOLID_BBOX && vr_pdt_laser.touch == Laser_Touch)
-		t2 = G->vr_pd_disarms == G->vr_pdt_dis0;
-		if (QI (t2))
-		{
-			t6 = E (G->vr_pdt_laser)->solid == qk::SOLID_BBOX;
-		}
-		t2 = t2 && t6;
-		if (QI (t2))
-		{
-			t6 = E (G->vr_pdt_laser)->touch == game::Fn (fnum::Laser_Touch);
-		}
-		if (t2 && t6)
+		if ((G->vr_pd_disarms == G->vr_pdt_dis0) && (E (G->vr_pdt_laser)->solid == qk::SOLID_BBOX) &&
+		    (E (G->vr_pdt_laser)->touch == game::Fn (fnum::Laser_Touch)))
 		{
 			// return; // (on its way: 200 units at 600 a second)
 			return;
@@ -556,13 +503,8 @@ void VR_PDT_Run (Ent p)
 		if (G->vr_pdt_case == 0.0f)
 		{
 			// VR_Test_Check(vr_pd_warns == vr_pdt_warn0 + 1 && vr_pd_disarms == vr_pdt_dis0 && !VRIsHandWeaponless(p, cVR_MainHand),
-			t2 = (G->vr_pd_warns == (G->vr_pdt_warn0 + 1.0f)) && (G->vr_pd_disarms == G->vr_pdt_dis0);
-			if (QI (t2))
-			{
-				t6 = E (p)->weapon;
-				t9 = !((t6 + (E (p)->weapon2 * 0.0f)) == 0.0f);
-			}
-			t2 = t2 && t9;
+			t2 = (G->vr_pd_warns == (G->vr_pdt_warn0 + 1.0f)) && (G->vr_pd_disarms == G->vr_pdt_dis0) &&
+			     !((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 0.0f);
 			// vr_pd_warns - vr_pdt_warn0, vr_pd_disarms - vr_pdt_dis0));
 			bi::sprintf (qstr::an_enforcer_s_laser_across_the,
 			             G->vr_pd_warns - G->vr_pdt_warn0,
@@ -580,13 +522,7 @@ void VR_PDT_Run (Ent p)
 			return;
 		}
 		// VR_Test_Check(vr_pd_disarms == vr_pdt_dis0 + 1 && VRIsHandWeaponless(p, cVR_MainHand),
-		t2 = G->vr_pd_disarms == (G->vr_pdt_dis0 + 1.0f);
-		if (QI (t2))
-		{
-			t9 = E (p)->weapon;
-			t14 = (t9 + (E (p)->weapon2 * 0.0f)) == 0.0f;
-		}
-		t2 = t2 && t14;
+		t2 = (G->vr_pd_disarms == (G->vr_pdt_dis0 + 1.0f)) && ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 0.0f);
 		// sprintf("a second laser within the window: knocked out (%g)", vr_pd_disarms - vr_pdt_dis0));
 		bi::sprintf (qstr::a_second_laser_within_the_window, G->vr_pd_disarms - G->vr_pdt_dis0);
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
@@ -625,13 +561,8 @@ void VR_PDT_Run (Ent p)
 	if (G->vr_pdt_s == 8.0f)
 	{
 		// VR_Test_Check(vr_pd_disarms == vr_pdt_dis0 && vr_pd_hits == vr_pdt_hits0 && !VRIsHandWeaponless(p, cVR_MainHand),
-		t2 = (G->vr_pd_disarms == G->vr_pdt_dis0) && (G->vr_pd_hits == G->vr_pdt_hits0);
-		if (QI (t2))
-		{
-			t12 = E (p)->weapon;
-			t16 = !((t12 + (E (p)->weapon2 * 0.0f)) == 0.0f);
-		}
-		t2 = t2 && t16;
+		t2 = (G->vr_pd_disarms == G->vr_pdt_dis0) && (G->vr_pd_hits == G->vr_pdt_hits0) &&
+		     !((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 0.0f);
 		// sprintf("vr_player_disarm 0 (the default): a blast across the gun does nothing (%g hits, %g disarms)", vr_pd_hits - vr_pdt_hits0,
 		// vr_pd_disarms - vr_pdt_dis0));
 		bi::sprintf (qstr::vr_player_disarm_0_the_default, G->vr_pd_hits - G->vr_pdt_hits0, G->vr_pd_disarms - G->vr_pdt_dis0);
@@ -701,9 +632,8 @@ void VR_PDT_Melee (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_Melee);
-	float t1 = F (77511); // (read before written on a path: the VM's slot)
-	float ternary, ternary_77501, blows, held, ended, rolls, dis, t0, t2, t4;
-	int g_, what, ternary_77509;
+	float blows, held, ended, rolls, dis, t0, t2;
+	int g_, what;
 	// vr_pdt_n = vr_pdt_n + 1;
 	G->vr_pdt_n = G->vr_pdt_n + 1.0f;
 	// if(vr_pdt_s == 0)
@@ -716,23 +646,7 @@ void VR_PDT_Melee (Ent p)
 		// vr_pdt_hurt = 0;
 		G->vr_pdt_hurt = 0.0f;
 		// vr_pdt_g = VR_PDT_Grunt(vr_pdt_case == 0 ? WID_SHOTGUN : WID_AXE, vr_pdt_case == 0 ? WID_AXE : 0);
-		if (G->vr_pdt_case == 0.0f)
-		{
-			ternary = 4.0f;
-		}
-		else
-		{
-			ternary = 2.0f;
-		}
-		if (G->vr_pdt_case == 0.0f)
-		{
-			ternary_77501 = 2.0f;
-		}
-		else
-		{
-			ternary_77501 = 0.0f;
-		}
-		G->vr_pdt_g = qc::VR_PDT_Grunt (ternary, ternary_77501);
+		G->vr_pdt_g = qc::VR_PDT_Grunt (G->vr_pdt_case == 0.0f ? 4.0f : 2.0f, G->vr_pdt_case == 0.0f ? 2.0f : 0.0f);
 		// vr_pdt_h0 = vr_drp_held_n;
 		G->vr_pdt_h0 = G->vr_drp_held_n;
 		// vr_pdt_hd0 = vr_drp_held_done;
@@ -744,18 +658,8 @@ void VR_PDT_Melee (Ent p)
 		// vr_pdt_strikes0 = vr_pdt_g.vr_ag_strikes;
 		G->vr_pdt_strikes0 = E (G->vr_pdt_g)->vr_ag_strikes;
 		// VR_Test_Check(vr_pdt_case == 1 || (vr_pdt_g.vr_ag_gunaxe && vr_pdt_g.vr_ag_wid == WID_SHOTGUN && vr_pdt_g.vr_ag_wid2 == WID_AXE),
-		t0 = G->vr_pdt_case == 1.0f;
-		if (!QI (t0))
-		{
-			t1 = E (G->vr_pdt_g)->vr_ag_gunaxe;
-			t2 = t1 != 0.0f;
-			if (QI (t2))
-			{
-				t2 = E (G->vr_pdt_g)->vr_ag_wid == 4.0f;
-			}
-			t1 = (t1 && t2) && E (G->vr_pdt_g)->vr_ag_wid2 == 2.0f;
-		}
-		t0 = t0 || t1;
+		t0 = (G->vr_pdt_case == 1.0f) || ((E (G->vr_pdt_g)->vr_ag_gunaxe && (E (G->vr_pdt_g)->vr_ag_wid == 4.0f)) &&
+		                                  E (G->vr_pdt_g)->vr_ag_wid2 == 2.0f);
 		// vr_pdt_g.vr_ag_gunaxe));
 		bi::sprintf (qstr::case_g_spawned_holding_g_and,
 		             G->vr_pdt_case,
@@ -777,9 +681,7 @@ void VR_PDT_Melee (Ent p)
 		p.set (&qfields::health, 1000.0f);
 	}
 	// if(VRIsHandWeaponless(p, cVR_MainHand))
-	t0 = E (p)->weapon;
-	t4 = (t0 + (E (p)->weapon2 * 0.0f)) == 0.0f;
-	if (t4 != 0.0f)
+	if ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 0.0f)
 	{
 		// if(vr_wpn_dropped != world)
 		if (G->vr_wpn_dropped != G->world)
@@ -818,15 +720,7 @@ void VR_PDT_Melee (Ent p)
 	// float dis = vr_pd_disarms - vr_pdt_dis0;
 	dis = G->vr_pd_disarms - G->vr_pdt_dis0;
 	// string what = vr_pdt_case == 0 ? "gun and axe" : "axe only";
-	if (G->vr_pdt_case == 0.0f)
-	{
-		ternary_77509 = qstr::gun_and_axe.id ();
-	}
-	else
-	{
-		ternary_77509 = qstr::axe_only.id ();
-	}
-	what = ternary_77509;
+	what = G->vr_pdt_case == 0.0f ? qstr::gun_and_axe.id () : qstr::axe_only.id ();
 	// VR_Test_Check(held == ended, sprintf("%s: %g blows; every one held back for your weapon near its way ended (%g of %g)", what,
 	t2 = held == ended;
 	// blows, ended, held));
@@ -1000,8 +894,7 @@ void VR_PDT_Rules (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_Rules);
-	float k, ternary, d, w, j, held, wantD, wantW, wantJ, ternary_77509, ternary_77510, t0, t2, t4;
-	int ternary_77511, ternary_77512;
+	float k, d, w, j, held, wantD, wantW, wantJ, t2;
 	// vr_pdt_n = vr_pdt_n + 1;
 	G->vr_pdt_n = G->vr_pdt_n + 1.0f;
 	// float k = vr_pdt_k;
@@ -1020,15 +913,7 @@ void VR_PDT_Rules (Ent p)
 			return;
 		}
 		// VR_PDT_To(1, k == 4 ? 30 : 0); // (case 4: the 0.25 s window over)
-		if (k == 4.0f)
-		{
-			ternary = 30.0f;
-		}
-		else
-		{
-			ternary = 0.0f;
-		}
-		qc::VR_PDT_To (1.0f, ternary);
+		qc::VR_PDT_To (1.0f, k == 4.0f ? 30.0f : 0.0f);
 		// return;
 		return;
 	}
@@ -1049,56 +934,24 @@ void VR_PDT_Rules (Ent p)
 	// float j = vr_pd_jolted - vr_pdt_j0;
 	j = G->vr_pd_jolted - G->vr_pdt_j0;
 	// float held = !VRIsHandWeaponless(p, cVR_MainHand);
-	t0 = E (p)->weapon;
-	held = !((t0 + (E (p)->weapon2 * 0.0f)) == 0.0f);
+	held = !((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 0.0f);
 	// float wantD = (k == 1 || k == 2 || k == 9);
-	t2 = (k == 1.0f) || (k == 2.0f);
-	wantD = t2 || (k == 9.0f);
+	wantD = (k == 1.0f) || (k == 2.0f) || (k == 9.0f);
 	// float wantW = (k == 0 || k == 3 || k == 4 || k == 7);
-	t2 = (k == 0.0f) || (k == 3.0f);
-	t2 = t2 || (k == 4.0f);
-	wantW = t2 || (k == 7.0f);
+	wantW = (k == 0.0f) || (k == 3.0f) || (k == 4.0f) || (k == 7.0f);
 	// float wantJ = (k == 2) ? 2 : ((k == 5 || k == 6 || k == 8) ? 0 : 1);
-	if (k == 2.0f)
-	{
-		ternary_77509 = 2.0f;
-	}
-	else
-	{
-		t2 = (k == 5.0f) || (k == 6.0f);
-		if (t2 || (k == 8.0f))
-		{
-			ternary_77510 = 0.0f;
-		}
-		else
-		{
-			ternary_77510 = 1.0f;
-		}
-		ternary_77509 = ternary_77510;
-	}
-	wantJ = ternary_77509;
+	wantJ = k == 2.0f ? 2.0f : ((k == 5.0f) || (k == 6.0f) || (k == 8.0f) ? 0.0f : 1.0f);
 	// VR_Test_Check(d == wantD && w == wantW && j == wantJ && held == !wantD,
-	t2 = (d == wantD) && (w == wantW);
-	t4 = j == wantJ;
-	t2 = (t2 && t4) && held == (!wantD);
+	t2 = ((d == wantD) && (w == wantW) && (j == wantJ)) && held == (!wantD);
 	// wantD ? "knocked out" : (wantW ? "the warning, still held" : "nothing"), j, w, d, held));
-	if (wantD != 0.0f)
-	{
-		ternary_77511 = qstr::knocked_out.id ();
-	}
-	else
-	{
-		if (wantW != 0.0f)
-		{
-			ternary_77512 = qstr::the_warning_still_held.id ();
-		}
-		else
-		{
-			ternary_77512 = qstr::nothing.id ();
-		}
-		ternary_77511 = ternary_77512;
-	}
-	bi::sprintf (qstr::s_s_jolts_g_warnings_g, G->vr_pdt_name, ternary_77511, j, w, d, held);
+	bi::sprintf (qstr::s_s_jolts_g_warnings_g,
+	             G->vr_pdt_name,
+	             wantD != 0.0f ? qstr::knocked_out.id ()
+	                           : (wantW != 0.0f ? qstr::the_warning_still_held.id () : qstr::nothing.id ()),
+	             j,
+	             w,
+	             d,
+	             held);
 	qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 	// if(k == 8) { cvar_set("vr_player_disarm", "1"); }
 	if (k == 8.0f)
@@ -1202,8 +1055,7 @@ void VR_PlayerDisarmTest_Frame ()
 		// vr_pdt_volblow = cvar_hget(cvarh_vr_agrunt_vol_blow);
 		G->vr_pdt_volblow = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_blow);
 		// if(VR_PDT_IsMelee())
-		t0 = qc::VR_PDT_IsMelee () != 0.0f;
-		if (QI (t0))
+		if (qc::VR_PDT_IsMelee () != 0.0f)
 		{
 			// cvar_set("vr_agrunt_vol_blow", "40");
 			bi::cvar_set (qstr::vr_agrunt_vol_blow, qstr::n40);
@@ -1222,15 +1074,7 @@ void VR_PlayerDisarmTest_Frame ()
 	}
 	// if(time - vr_pdt_t0 > (VR_PDT_IsMelee() ? 25 : VR_PDT_GIVEUP)) // (test 2: four blows, each a swing's while)
 	t0 = G->time - G->vr_pdt_t0;
-	t1 = qc::VR_PDT_IsMelee () != 0.0f;
-	if (QI (t1))
-	{
-		ternary = 25.0f;
-	}
-	else
-	{
-		ternary = qk::VR_PDT_GIVEUP;
-	}
+	ternary = qc::VR_PDT_IsMelee () != 0.0f ? 25.0f : qk::VR_PDT_GIVEUP;
 	if (t0 > ternary)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: state %g, case %g, rule case %g%s", vr_pdt_s, vr_pdt_case, vr_pdt_k, !vr_pdt_g ? "" :
@@ -1261,8 +1105,7 @@ void VR_PlayerDisarmTest_Frame ()
 		bi::sprintf (qstr::timed_out_state_g_case_g, G->vr_pdt_s, G->vr_pdt_case, G->vr_pdt_k, ternary_77502);
 		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// if(VR_PDT_IsMelee())
-		t0 = qc::VR_PDT_IsMelee () != 0.0f;
-		if (QI (t0))
+		if (qc::VR_PDT_IsMelee () != 0.0f)
 		{
 			// cvar_set("vr_agrunt_vol_blow", ftos(vr_pdt_volblow));
 			bi::cvar_set (qstr::vr_agrunt_vol_blow, Str (QI (bi::ftos (G->vr_pdt_volblow).bits ())));

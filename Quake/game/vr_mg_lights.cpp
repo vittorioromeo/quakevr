@@ -19,9 +19,6 @@ namespace fld
 {
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -68,8 +65,7 @@ void dynamiclight (Ent self)
 	const FnFrame frame (fnum::dynamiclight);
 	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard (self);
-	if (!QI (t0))
+	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
@@ -293,10 +289,8 @@ void target_lightramp (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_lightramp);
-	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard (self);
-	if (!QI (t0))
+	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
@@ -319,22 +313,18 @@ Str VR_MG_FlameModel ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MG_FlameModel);
-	bool t0;
 	// if(fileexists("progs/flame3.mdl")) { return "progs/flame3.mdl"; }
-	t0 = bi::fileexists (qstr::progs_flame3_mdl) != 0.0f;
-	if (t0)
+	if (bi::fileexists (qstr::progs_flame3_mdl) != 0.0f)
 	{
 		return qstr::progs_flame3_mdl;
 	}
 	// if(fileexists("owned/mg1/progs/flame3.mdl")) { return "owned/mg1/progs/flame3.mdl"; }
-	t0 = bi::fileexists (qstr::owned_mg1_progs_flame3_mdl) != 0.0f;
-	if (t0)
+	if (bi::fileexists (qstr::owned_mg1_progs_flame3_mdl) != 0.0f)
 	{
 		return qstr::owned_mg1_progs_flame3_mdl;
 	}
 	// if(fileexists("owned/mg3/progs/flame3.mdl")) { return "owned/mg3/progs/flame3.mdl"; }
-	t0 = bi::fileexists (qstr::owned_mg3_progs_flame3_mdl) != 0.0f;
-	if (t0)
+	if (bi::fileexists (qstr::owned_mg3_progs_flame3_mdl) != 0.0f)
 	{
 		return qstr::owned_mg3_progs_flame3_mdl;
 	}

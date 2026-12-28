@@ -12,17 +12,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int spawnflags = 89;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -350,12 +344,7 @@ void ad_shal_magic (Ent self)
 	qc::ad_shalrath_create_attachment (self);
 	// if (self.spawnflags & ad_MON_SHALRATH_MINIONS && !self.ad_minion_active) {
 	t0 = (float)((int)self->spawnflags & (int)qk::ad_MON_SHALRATH_MINIONS);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !self->ad_minion_active;
-	}
-	if (t0 && t1)
+	if (t0 && (t0 != 0.0f) && !self->ad_minion_active)
 	{
 		// ad_miniondef = find(world,classname,"monster_shalrathminion");
 		ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_shalrathminion).ofs ();
@@ -383,20 +372,14 @@ void ad_shal_magic (Ent self)
 			// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
 			self.set (&qfields::ad_enemydist, qc::ad_range_distance (self, self->enemy, 1.0f));
 			// if (self.ad_minion_baseattack > 0 && self.ad_enemydist < ad_MON_RANGE_MELEE) ad_shal_attack1();
-			t0 = self->ad_minion_baseattack > 0.0f;
-			if (QI (t0))
-			{
-				t1 = self->ad_enemydist < qk::ad_MON_RANGE_MELEE;
-			}
-			if (t0 && t1)
+			if ((self->ad_minion_baseattack > 0.0f) && (self->ad_enemydist < qk::ad_MON_RANGE_MELEE))
 			{
 				game::playFrame (game::Fn (fnum::ad_shal_attack1), self);
 				// else {
 				return;
 			}
 			// if (ad_query_minionactive(self) == ad_TRUE) ad_shal_minion1();
-			F (OFS_RETURN) = qc::ad_query_minionactive (self);
-			if (F (OFS_RETURN) == 1.0f)
+			if (qc::ad_query_minionactive (self) == 1.0f)
 			{
 				game::playFrame (game::Fn (fnum::ad_shal_minion1), self);
 				// else self.think = self.ad_th_run;
@@ -476,14 +459,12 @@ void ad_monster_shalrath ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_shalrath);
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}

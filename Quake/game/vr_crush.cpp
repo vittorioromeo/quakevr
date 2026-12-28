@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -44,18 +35,12 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crush_Ragdoll);
-	float live, ternary, before, t0, t1;
+	float live, ternary, before;
 	glm::vec3 vel;
 	// vr_crush_calls++;
 	G->vr_crush_calls = G->vr_crush_calls + 1.0f;
 	// if(m.vr_gib || !(m.flags & FL_MONSTER) || !isragdoll(m))
-	t0 = E (m)->vr_gib;
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = !(float)((int)E (m)->flags & (int)qk::FL_MONSTER);
-	}
-	if ((t0 || t1) || !bi::isragdoll (m))
+	if ((E (m)->vr_gib || !(float)((int)E (m)->flags & (int)qk::FL_MONSTER)) || !bi::isragdoll (m))
 	{
 		// return;
 		return;
@@ -100,12 +85,10 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		return;
 	}
 	// if(xJoint == ragdolllimbs(m, 3))
-	t0 = xJoint == bi::ragdolllimbs (m, 3.0f);
-	if (QI (t0))
+	if (xJoint == bi::ragdolllimbs (m, 3.0f))
 	{
 		// if(!VR_Decap_Allowed(m))
-		t0 = qc::VR_Decap_Allowed (m);
-		if (!QI (t0))
+		if (!QI (qc::VR_Decap_Allowed (m)))
 		{
 			// return;
 			return;
@@ -114,8 +97,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		if (live != 0.0f)
 		{
 			// if(VR_Decap_Arm(m, mover, xAt, vel, QVR_DECAP_CRUSH))
-			t0 = qc::VR_Decap_Arm (m, mover, xAt, vel, qk::QVR_DECAP_CRUSH) != 0.0f;
-			if (QI (t0))
+			if (qc::VR_Decap_Arm (m, mover, xAt, vel, qk::QVR_DECAP_CRUSH) != 0.0f)
 			{
 				// T_Damage(m, mover, mover, m.health + 20);
 				qc::T_Damage (m, mover, mover, E (m)->health + 20.0f);
@@ -134,8 +116,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 			return;
 		}
 		// if(VR_Decap_Cut(m, mover, vel, QVR_DECAP_CRUSH))
-		t0 = qc::VR_Decap_Cut (m, mover, vel, qk::QVR_DECAP_CRUSH) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_Decap_Cut (m, mover, vel, qk::QVR_DECAP_CRUSH) != 0.0f)
 		{
 			// vr_crush_heads++;
 			G->vr_crush_heads = G->vr_crush_heads + 1.0f;
@@ -144,8 +125,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		return;
 	}
 	// if(!VR_Limb_Allowed(m))
-	t0 = qc::VR_Limb_Allowed (m);
-	if (!QI (t0))
+	if (!QI (qc::VR_Limb_Allowed (m)))
 	{
 		// return;
 		return;
@@ -156,8 +136,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 	if (live != 0.0f)
 	{
 		// if(VR_Limb_Arm(m, mover, xAt, vel, QVR_DECAP_CRUSH, xJoint))
-		t0 = qc::VR_Limb_Arm (m, mover, xAt, vel, qk::QVR_DECAP_CRUSH, xJoint) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_Limb_Arm (m, mover, xAt, vel, qk::QVR_DECAP_CRUSH, xJoint) != 0.0f)
 		{
 			// T_Damage(m, mover, mover, m.health + 20);
 			qc::T_Damage (m, mover, mover, E (m)->health + 20.0f);
@@ -170,8 +149,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		qc::VR_Limb_Cut (m, mover, vel, qk::QVR_DECAP_CRUSH, xJoint, 0.0f);
 		// if(ragdolllimbs(m, 2) != before)
 	}
-	t0 = bi::ragdolllimbs (m, 2.0f) != before;
-	if (QI (t0))
+	if (bi::ragdolllimbs (m, 2.0f) != before)
 	{
 		// vr_crush_cuts++;
 		G->vr_crush_cuts = G->vr_crush_cuts + 1.0f;

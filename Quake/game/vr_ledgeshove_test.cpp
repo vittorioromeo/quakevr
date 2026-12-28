@@ -15,22 +15,10 @@
 
 namespace
 {
-namespace g
-{
-constexpr int lst_vn = 40650;
-constexpr int lst_vsum = 40647;
-constexpr int lst_n = 40641;
-constexpr int lst_gsum = 40644;
-constexpr int lst_vlo = 40653;
-constexpr int lst_vhi = 40656;
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -93,18 +81,12 @@ namespace qc
 float LST_Strength (float c)
 {
 	const FnFrame frame (fnum::LST_Strength);
-	float ternary, t0, t1;
 	// float(float c) LST_Strength = { return c < 6 ? floor(c / 2) : (c - 6) - 3 * floor((c - 6) / 3); };
 	if (c < 6.0f)
 	{
-		t0 = qbi::floor (c / 2.0f);
-		ternary = t0;
-		return ternary;
+		return qbi::floor (c / 2.0f);
 	}
-	t0 = c - 6.0f;
-	t1 = 3.0f * qbi::floor ((c - 6.0f) / 3.0f);
-	ternary = t0 - t1;
-	return ternary;
+	return (c - 6.0f) - (3.0f * qbi::floor ((c - 6.0f) / 3.0f));
 }
 
 // vr_ledgeshove_test.qc:42
@@ -245,6 +227,8 @@ void LST_Verdict ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::LST_Verdict);
+	float t91, t92;
+	int t90, t93;
 	float t2 = F (77510); // (read before written on a path: the VM's slot)
 	float s, grounded, mean, ternary, share, ternary_77504, m0, m1, m2, t0, t1, t3;
 	// VR_AGT_Check(sprintf("each shove's zone its distance's: %g of %g", lst_zone_ok, lst_zone_n), lst_zone_ok == lst_zone_n);
@@ -263,8 +247,7 @@ void LST_Verdict ()
 		if (!(s < 3.0f))
 			break;
 		// float mean = lst_vn[s] > 0 ? lst_vsum[s] / lst_vn[s] : 0;
-		t0 = game::at (G->lst_vn, s) > 0.0f;
-		if (QI (t0))
+		if (game::at (G->lst_vn, s) > 0.0f)
 		{
 			t0 = game::at (G->lst_vsum, s);
 			ternary = t0 / game::at (G->lst_vn, s);
@@ -275,8 +258,7 @@ void LST_Verdict ()
 		}
 		mean = ternary;
 		// float share = lst_n[s] > 0 ? lst_gsum[s] / lst_n[s] : 0;
-		t0 = game::at (G->lst_n, s) > 0.0f;
-		if (QI (t0))
+		if (game::at (G->lst_n, s) > 0.0f)
 		{
 			t0 = game::at (G->lst_gsum, s);
 			ternary_77504 = t0 / game::at (G->lst_n, s);
@@ -287,19 +269,19 @@ void LST_Verdict ()
 		}
 		share = ternary_77504;
 		// LST_Name(s), lst_n[s], share * 100, mean, lst_vlo[s], lst_vhi[s]));
-		I (OFS_RETURN) = qc::LST_Name (s).id ();
-		t0 = F (OFS_RETURN);
-		F (OFS_RETURN) = game::at (G->lst_n, s);
+		t90 = qc::LST_Name (s).id ();
+		t0 = QF (t90);
+		t91 = game::at (G->lst_n, s);
 		t1 = share * 100.0f;
-		t2 = F (OFS_RETURN);
+		t2 = t91;
 		t3 = game::at (G->lst_vlo, s);
-		F (OFS_RETURN) = game::at (G->lst_vhi, s);
-		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::s_over_g_on_its_feet, t0, t2, t1, mean, t3, F (OFS_RETURN)).bits ())));
+		t92 = game::at (G->lst_vhi, s);
+		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::s_over_g_on_its_feet, t0, t2, t1, mean, t3, t92).bits ())));
 		// grounded = (grounded && (share >= 0.75));
 		grounded = grounded && (share >= 0.75f);
 		// VR_AGT_Check(sprintf("%s: lip speeds vary (%.0f to %.0f u/s)", LST_Name(s), lst_vlo[s], lst_vhi[s]), lst_vhi[s] - lst_vlo[s] >= 10);
-		I (OFS_RETURN) = qc::LST_Name (s).id ();
-		t0 = F (OFS_RETURN);
+		t93 = qc::LST_Name (s).id ();
+		t0 = QF (t93);
 		t1 = game::at (G->lst_vlo, s);
 		F (OFS_RETURN) = game::at (G->lst_vhi, s);
 		bi::sprintf (qstr::s_lip_speeds_vary_0f_to, t0, t1, F (OFS_RETURN));
@@ -338,12 +320,13 @@ void VR_LST_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_LST_Frame);
-	float t1 = F (77553); // (read before written on a path: the VM's slot)
-	float away, d, ternary, ternary_77510, s, ternary_77513, hand, ternary_77515, want, zoneOk, ternary_77521, x, gone,
-	    shin, pelvisUp, sunk, ternary_77531, ternary_77535, fell, back, lying, timedout, strength, ternary_77541, share,
+	float t91;
+	int t90, t92, t93;
+	float t1;
+	float away, d, s, hand, want, zoneOk, x, gone, shin, pelvisUp, sunk, fell, back, lying, timedout, strength, share,
 	    ternary_77545, ternary_77546, ternary_77547, ternary_77548, t0;
-	int p, g_, ternary_77522, ternary_77542, ternary_77543, ternary_77549, ternary_77550, ternary_77551;
-	glm::vec3 at, ternary_77507, ternary_77516, pelvisAt, step;
+	int p, g_, ternary_77522, ternary_77549;
+	glm::vec3 at, ternary_77516, pelvisAt, step;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
@@ -361,15 +344,7 @@ void VR_LST_Frame ()
 	// float away = lst_cell >= LST_CELLS;
 	away = G->lst_cell >= qk::LST_CELLS;
 	// float d = away ? 96 : LST_Dist(lst_cell);
-	if (away != 0.0f)
-	{
-		ternary = 96.0f;
-	}
-	else
-	{
-		ternary = qc::LST_Dist (G->lst_cell);
-	}
-	d = ternary;
+	d = away != 0.0f ? 96.0f : qc::LST_Dist (G->lst_cell);
 	// if(lst_step == 0)
 	if (G->lst_step == 0.0f)
 	{
@@ -381,8 +356,7 @@ void VR_LST_Frame ()
 			// LST_Verdict();
 			qc::LST_Verdict ();
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
-			Ent (p).set (&qfields::flags, t0);
+			Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 			// vr_test_shove_run = 0;
 			G->vr_test_shove_run = 0.0f;
 			// cvar_set("vr_knockdown_chance", ftos(lst_keep_chance));
@@ -423,33 +397,17 @@ void VR_LST_Frame ()
 		// at_z = LST_TOP + 24;
 		at.z = 72.0f;
 		// setorigin(p, at + (away ? '-48 0 0' : '48 0 0'));
-		if (away != 0.0f)
-		{
-			ternary_77507 = glm::vec3 (-48.0f, 0.0f, 0.0f);
-		}
-		else
-		{
-			ternary_77507 = glm::vec3 (48.0f, 0.0f, 0.0f);
-		}
-		bi::setorigin (Ent (p), at + ternary_77507);
+		bi::setorigin (Ent (p), at + (away != 0.0f ? glm::vec3 (-48.0f, 0.0f, 0.0f) : glm::vec3 (48.0f, 0.0f, 0.0f)));
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 40);
-		I (OFS_RETURN) = qc::VR_AGT_Spawn (4.0f, 40.0f).ofs ();
-		g_ = I (OFS_RETURN);
-		G->vr_agt_grunt = Ent (I (OFS_RETURN));
+		t90 = qc::VR_AGT_Spawn (4.0f, 40.0f).ofs ();
+		g_ = t90;
+		G->vr_agt_grunt = Ent (t90);
 		// setorigin(g, at);
 		bi::setorigin (Ent (g_), at);
 		// g.angles_y = away ? 180 : 0; // (facing the shover)
-		if (away != 0.0f)
-		{
-			ternary_77510 = 180.0f;
-		}
-		else
-		{
-			ternary_77510 = 0.0f;
-		}
-		QSETF (g_, fld::angles_y, 733731, ternary_77510);
+		QSETF (g_, fld::angles_y, 733731, away != 0.0f ? 180.0f : 0.0f);
 		// lst_t0 = time;
 		G->lst_t0 = G->time;
 		// lst_step = 1;
@@ -461,12 +419,7 @@ void VR_LST_Frame ()
 	if (G->lst_step == 1.0f)
 	{
 		// if(!g.takedamage || time < lst_t0 + 0.4)
-		t0 = !E (g_)->takedamage;
-		if (!QI (t0))
-		{
-			t1 = G->time < (G->lst_t0 + 0.400000006f);
-		}
-		if (t0 || t1)
+		if (!E (g_)->takedamage || (G->time < (G->lst_t0 + 0.400000006f)))
 		{
 			// return; // (started)
 			return;
@@ -508,75 +461,31 @@ void VR_LST_Frame ()
 			// vr_bash_exhaust_push = 0;
 			G->vr_bash_exhaust_push = 0.0f;
 			// vr_test_shove_run = (!away && s == 2) ? 200 : 0;
-			if ((!away) && (s == 2.0f))
-			{
-				ternary_77513 = 200.0f;
-			}
-			else
-			{
-				ternary_77513 = 0.0f;
-			}
-			G->vr_test_shove_run = ternary_77513;
+			G->vr_test_shove_run = (!away) && (s == 2.0f) ? 200.0f : 0.0f;
 			// float hand = (!away && s == 0) ? 0 : -1;
-			t1 = s == 0.0f;
-			if ((!away) && t1)
-			{
-				ternary_77515 = 0.0f;
-			}
-			else
-			{
-				ternary_77515 = -1.0f;
-			}
-			hand = ternary_77515;
+			hand = (!away) && float (s == 0.0f) ? 0.0f : -1.0f;
 			// vr_kd_ledge_zone = -1;
 			G->vr_kd_ledge_zone = -1.0f;
 			// VR_Bash_Hit(g, g.origin, away ? '1 0 0' : '-1 0 0', QVR_HITKIND_SHOVE, hand, 1, VR_Shove_HandsPush(hand == -1));
-			if (away != 0.0f)
-			{
-				ternary_77516 = glm::vec3 (1.0f, 0.0f, 0.0f);
-			}
-			else
-			{
-				ternary_77516 = glm::vec3 (-1.0f, 0.0f, 0.0f);
-			}
-			F (OFS_RETURN) = qc::VR_Shove_HandsPush (float (hand == -1.0f));
-			qc::VR_Bash_Hit (Ent (g_), E (g_)->origin, ternary_77516, qk::QVR_HITKIND_SHOVE, hand, 1.0f, F (OFS_RETURN));
+			ternary_77516 = away != 0.0f ? glm::vec3 (1.0f, 0.0f, 0.0f) : glm::vec3 (-1.0f, 0.0f, 0.0f);
+			t91 = qc::VR_Shove_HandsPush (float (hand == -1.0f));
+			qc::VR_Bash_Hit (Ent (g_), E (g_)->origin, ternary_77516, qk::QVR_HITKIND_SHOVE, hand, 1.0f, t91);
 			// if(!away)
 			if (!QI (away))
 			{
 				// float want = LST_Zone(lst_cell);
 				want = qc::LST_Zone (G->lst_cell);
 				// float zoneOk = vr_kd_ledge_zone == want || (want == 3 && vr_kd_ledge_zone == 0);
-				t0 = G->vr_kd_ledge_zone == want;
-				if (!QI (t0))
-				{
-					t1 = (want == 3.0f) && (G->vr_kd_ledge_zone == 0.0f);
-				}
-				zoneOk = t0 || t1;
+				zoneOk = (G->vr_kd_ledge_zone == want) || ((want == 3.0f) && (G->vr_kd_ledge_zone == 0.0f));
 				// lst_zone_n = lst_zone_n + 1;
 				G->lst_zone_n = G->lst_zone_n + 1.0f;
 				// lst_zone_ok = lst_zone_ok + (zoneOk ? 1 : 0);
-				if (zoneOk != 0.0f)
-				{
-					ternary_77521 = 1.0f;
-				}
-				else
-				{
-					ternary_77521 = 0.0f;
-				}
-				G->lst_zone_ok = G->lst_zone_ok + ternary_77521;
+				G->lst_zone_ok = G->lst_zone_ok + (zoneOk != 0.0f ? 1.0f : 0.0f);
 				// VR_AGT_Print(sprintf("%s, %g from the lip: zone %g (edge %.0f on)%s", LST_Name(s), d, vr_kd_ledge_zone,
-				I (OFS_RETURN) = qc::LST_Name (s).id ();
+				t92 = qc::LST_Name (s).id ();
 				// vr_kd_ledge_edge, zoneOk ? "" : sprintf(", WANTED %g", want)));
-				t1 = F (OFS_RETURN);
-				if (zoneOk != 0.0f)
-				{
-					ternary_77522 = qstr::empty.id ();
-				}
-				else
-				{
-					ternary_77522 = bi::sprintf (qstr::wanted_g, want).id ();
-				}
+				t1 = QF (t92);
+				ternary_77522 = zoneOk != 0.0f ? qstr::empty.id () : bi::sprintf (qstr::wanted_g, want).id ();
 				qc::VR_AGT_Print (Str (QI (
 				    bi::sprintf (qstr::s_g_from_the_lip_zone, t1, d, G->vr_kd_ledge_zone, G->vr_kd_ledge_edge, ternary_77522)
 				        .bits ())));
@@ -599,8 +508,7 @@ void VR_LST_Frame ()
 	// float gone = x < LST_LIP; // (its middle past the lip)
 	gone = x < qk::LST_LIP;
 	// if(!gone && !lst_flying)
-	t1 = !G->lst_flying;
-	if ((!gone) && t1)
+	if ((!gone) && !G->lst_flying)
 	{
 		// float shin = LST_ShinZ(g);
 		shin = qc::LST_ShinZ (Ent (g_));
@@ -619,27 +527,9 @@ void VR_LST_Frame ()
 		// float sunk = pelvisUp < LST_SAG * lst_pelvis0;
 		sunk = pelvisUp < (qk::LST_SAG * G->lst_pelvis0);
 		// lst_air = (((shin != 0) && (shin > lst_shin0 + LST_FOOT)) || sunk) ? lst_air + 1 : 0;
-		t0 = shin != 0.0f;
-		if (QI (t0))
-		{
-			t1 = shin > (G->lst_shin0 + qk::LST_FOOT);
-		}
-		if ((t0 && t1) || sunk)
-		{
-			ternary_77531 = G->lst_air + 1.0f;
-		}
-		else
-		{
-			ternary_77531 = 0.0f;
-		}
-		G->lst_air = ternary_77531;
+		G->lst_air = ((shin != 0.0f) && (shin > (G->lst_shin0 + qk::LST_FOOT))) || sunk ? G->lst_air + 1.0f : 0.0f;
 		// lst_flying = ((lst_air >= LST_AIRFRAMES) || !isragdoll(g));
-		t0 = G->lst_air >= qk::LST_AIRFRAMES;
-		if (!QI (t0))
-		{
-			t1 = !bi::isragdoll (Ent (g_));
-		}
-		G->lst_flying = t0 || t1;
+		G->lst_flying = (G->lst_air >= qk::LST_AIRFRAMES) || !bi::isragdoll (Ent (g_));
 		// if(!lst_flying)
 		if (!QI (G->lst_flying))
 		{
@@ -664,16 +554,7 @@ void VR_LST_Frame ()
 		}
 		// lst_still = vlen(g.origin - lst_last) < 0.5 ? lst_still + 1 : 0;
 	}
-	t0 = qbi::vlen (E (g_)->origin - G->lst_last) < 0.5f;
-	if (QI (t0))
-	{
-		ternary_77535 = G->lst_still + 1.0f;
-	}
-	else
-	{
-		ternary_77535 = 0.0f;
-	}
-	G->lst_still = ternary_77535;
+	G->lst_still = qbi::vlen (E (g_)->origin - G->lst_last) < 0.5f ? G->lst_still + 1.0f : 0.0f;
 	// lst_last = g.origin;
 	G->lst_last = E (g_)->origin;
 	// float fell = g.origin_z < lst_z0 - 64;
@@ -685,9 +566,7 @@ void VR_LST_Frame ()
 	// float timedout = time > lst_t0 + 6;
 	timedout = G->time > (G->lst_t0 + 6.0f);
 	// if(!fell && !back && !lying && !timedout)
-	t0 = (!fell) && (!back);
-	t0 = t0 && (!lying);
-	if (t0 && (!timedout))
+	if ((!fell) && (!back) && (!lying) && (!timedout))
 	{
 		// return;
 		return;
@@ -698,41 +577,23 @@ void VR_LST_Frame ()
 	if (away != 0.0f)
 	{
 		// lst_away_ok = lst_away_ok + (fell ? 0 : 1);
-		if (fell != 0.0f)
-		{
-			ternary_77541 = 0.0f;
-		}
-		else
-		{
-			ternary_77541 = 1.0f;
-		}
-		G->lst_away_ok = G->lst_away_ok + ternary_77541;
+		G->lst_away_ok = G->lst_away_ok + (fell != 0.0f ? 0.0f : 1.0f);
 		// VR_AGT_Print(sprintf("away %g: %s, at x %.0f", lst_rep, fell ? "FELL" : "stayed up", x));
-		if (fell != 0.0f)
-		{
-			ternary_77542 = qstr::fell.id ();
-		}
-		else
-		{
-			ternary_77542 = qstr::stayed_up.id ();
-		}
-		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::away_g_s_at_x_0f, G->lst_rep, ternary_77542, x).bits ())));
+		qc::VR_AGT_Print (Str (QI (
+		    bi::sprintf (qstr::away_g_s_at_x_0f, G->lst_rep, fell != 0.0f ? qstr::fell.id () : qstr::stayed_up.id (), x)
+		        .bits ())));
 		// else if(lst_cell >= 9)
 	}
 	else if (G->lst_cell >= 9.0f)
 	{
 		// VR_AGT_Print(sprintf("%s, %g from the lip (too far), %g: %s", LST_Name(strength), d, lst_rep, fell ? "went over" : "stayed up"));
-		I (OFS_RETURN) = qc::LST_Name (strength).id ();
-		t1 = F (OFS_RETURN);
-		if (fell != 0.0f)
-		{
-			ternary_77543 = qstr::went_over.id ();
-		}
-		else
-		{
-			ternary_77543 = qstr::stayed_up.id ();
-		}
-		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::s_g_from_the_lip_too, t1, d, G->lst_rep, ternary_77543).bits ())));
+		t93 = qc::LST_Name (strength).id ();
+		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::s_g_from_the_lip_too,
+		                                        QF (t93),
+		                                        d,
+		                                        G->lst_rep,
+		                                        fell != 0.0f ? qstr::went_over.id () : qstr::stayed_up.id ())
+		                               .bits ())));
 		// else
 		// lst_over_n = lst_over_n + 1;
 	}
@@ -748,38 +609,17 @@ void VR_LST_Frame ()
 			G->lst_over_ok = G->lst_over_ok + 1.0f;
 			// lst_n[strength] = lst_n[strength] + (lst_cell < 6 ? 1 : 0);
 			t1 = game::at (G->lst_n, strength);
-			if (G->lst_cell < 6.0f)
-			{
-				ternary_77545 = 1.0f;
-			}
-			else
-			{
-				ternary_77545 = 0.0f;
-			}
+			ternary_77545 = G->lst_cell < 6.0f ? 1.0f : 0.0f;
 			game::ref (G->lst_n, strength) = t1 + ternary_77545;
 			// lst_gsum[strength] = lst_gsum[strength] + (lst_cell < 6 ? share : 0); // (backpedals: the topples are launched)
 			t1 = game::at (G->lst_gsum, strength);
-			if (G->lst_cell < 6.0f)
-			{
-				ternary_77546 = share;
-			}
-			else
-			{
-				ternary_77546 = 0.0f;
-			}
+			ternary_77546 = G->lst_cell < 6.0f ? share : 0.0f;
 			game::ref (G->lst_gsum, strength) = t1 + ternary_77546;
 			// if(lst_lipv >= 0 && lst_cell < 6 && (lst_cell & 1) == 0) // (from the same distance: how much of the shove is left)
-			t1 = G->lst_cell < 6.0f;
-			t0 = (G->lst_lipv >= 0.0f) && t1;
-			if (QI (t0))
-			{
-				t1 = (float)((int)G->lst_cell & (int)1.0f) == 0.0f;
-			}
-			if (t0 && t1)
+			if ((G->lst_lipv >= 0.0f) && (G->lst_cell < 6.0f) && ((float)((int)G->lst_cell & (int)1.0f) == 0.0f))
 			{
 				// lst_vlo[strength] = lst_vn[strength] > 0 ? min(lst_vlo[strength], lst_lipv) : lst_lipv;
-				t0 = game::at (G->lst_vn, strength) > 0.0f;
-				if (QI (t0))
+				if (game::at (G->lst_vn, strength) > 0.0f)
 				{
 					F (OFS_PARM0) = game::at (G->lst_vlo, strength);
 					F (OFS_PARM1) = G->lst_lipv;
@@ -792,8 +632,7 @@ void VR_LST_Frame ()
 				}
 				game::ref (G->lst_vlo, strength) = ternary_77547;
 				// lst_vhi[strength] = lst_vn[strength] > 0 ? max(lst_vhi[strength], lst_lipv) : lst_lipv;
-				t0 = game::at (G->lst_vn, strength) > 0.0f;
-				if (QI (t0))
+				if (game::at (G->lst_vn, strength) > 0.0f)
 				{
 					F (OFS_PARM0) = game::at (G->lst_vhi, strength);
 					F (OFS_PARM1) = G->lst_lipv;
@@ -816,30 +655,11 @@ void VR_LST_Frame ()
 		}
 		// fell ? "over" : back ? "STAYED (up again)" : lying ? "STAYED (lying on top)" : "STAYED (timed out)", time - lst_t0, lst_grounded, lst_lipv));
 		t1 = qc::LST_Name (strength).bits ();
-		if (fell != 0.0f)
-		{
-			ternary_77549 = qstr::over.id ();
-		}
-		else
-		{
-			if (back != 0.0f)
-			{
-				ternary_77550 = qstr::stayed_up_again.id ();
-			}
-			else
-			{
-				if (lying != 0.0f)
-				{
-					ternary_77551 = qstr::stayed_lying_on_top.id ();
-				}
-				else
-				{
-					ternary_77551 = qstr::stayed_timed_out.id ();
-				}
-				ternary_77550 = ternary_77551;
-			}
-			ternary_77549 = ternary_77550;
-		}
+		ternary_77549 = fell != 0.0f
+		                    ? qstr::over.id ()
+		                    : (back != 0.0f
+		                           ? qstr::stayed_up_again.id ()
+		                           : (lying != 0.0f ? qstr::stayed_lying_on_top.id () : qstr::stayed_timed_out.id ()));
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (qstr::s_g_from_the_lip_g, t1, d, G->lst_rep, ternary_77549, G->time - G->lst_t0, G->lst_grounded, G->lst_lipv)
 		        .bits ())));

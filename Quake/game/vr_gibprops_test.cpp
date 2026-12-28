@@ -15,16 +15,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -77,7 +71,7 @@ Ent VR_GPT_Nearest (float xLive)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GPT_Nearest);
-	float ok, t0, t1, t2;
+	float ok;
 	int p, best, e, ternary, ternary_77505;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -91,14 +85,7 @@ Ent VR_GPT_Nearest (float xLive)
 		if (!e)
 			break;
 		// if(e.vr_gib || !e.modelindex || e == p)
-		t0 = E (e)->vr_gib;
-		t1 = t0 != 0.0f;
-		if (!QI (t1))
-		{
-			t1 = !E (e)->modelindex;
-		}
-		t0 = t0 || t1;
-		if (t0 || (e == p))
+		if (E (e)->vr_gib || !E (e)->modelindex || (e == p))
 		{
 			// continue;
 			// float ok = xLive ? ((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage) :
@@ -107,32 +94,14 @@ Ent VR_GPT_Nearest (float xLive)
 		{
 			if (xLive != 0.0f)
 			{
-				t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-				t1 = t0 != 0.0f;
-				if (QI (t1))
-				{
-					t1 = E (e)->health > 0.0f;
-				}
-				t0 = t0 && t1;
-				ternary = QI (t0 && E (e)->takedamage);
+				ternary = QI ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f) &&
+				              E (e)->takedamage);
 				// (e.vr_corpse || ((e.flags & FL_MONSTER) && e.health <= 0 && e.takedamage));
 			}
 			else
 			{
-				t0 = E (e)->vr_corpse;
-				t1 = t0 != 0.0f;
-				if (!QI (t1))
-				{
-					t1 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-					t2 = t1 != 0.0f;
-					if (QI (t2))
-					{
-						t2 = E (e)->health <= 0.0f;
-					}
-					t1 = t1 && t2;
-					t1 = t1 && E (e)->takedamage;
-				}
-				ternary = QI (t0 || t1);
+				ternary = QI (E (e)->vr_corpse || ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) &&
+				                                   (E (e)->health <= 0.0f) && E (e)->takedamage));
 			}
 			ok = QF (ternary);
 			// if(ok) // (the newest: the one the spawner just made, not a map's own nearer)
@@ -168,8 +137,8 @@ void VR_GPT_Count (game::Str xHow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GPT_Count);
-	float t1 = F (77509); // (read before written on a path: the VM's slot)
-	float t2 = F (86966); // (read before written on a path: the VM's slot)
+	float t1;
+	float t2;
 	float gibs, destroy, grab, adLeft, heads, t0;
 	int e, h, ternary;
 	// float gibs = 0, destroy = 0, grab = 0, adLeft = 0, heads = 0;
@@ -191,11 +160,7 @@ void VR_GPT_Count (game::Str xHow)
 			break;
 		// if(e.vr_gib && e.vr_gib_made == time && !e.vr_sgib)
 		t0 = E (e)->vr_gib;
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (e)->vr_gib_made == G->time;
-		}
+		t1 = (t0 != 0.0f) && (E (e)->vr_gib_made == G->time);
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
@@ -236,8 +201,7 @@ void VR_GPT_Count (game::Str xHow)
 				// destroy += e.th_die == VR_Gib_Die;
 				destroy = destroy + (E (e)->th_die == game::Fn (fnum::VR_Gib_Die));
 				// if(cvar_hget(cvarh_developer) >= 2)
-				t0 = qbi::cvar_hget (G->cvarh_developer) >= 2.0f;
-				if (QI (t0))
+				if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
 				{
 					// bprint(sprintf("gibprops:   gib %s %s flags %g solid %g\n", e.classname, e.model, e.flags, e.solid));
 					bi::bprint (bi::sprintf (qstr::gibprops_gib_s_s_flags_g,
@@ -251,23 +215,8 @@ void VR_GPT_Count (game::Str xHow)
 		}
 		else
 		{
-			t0 = QCPP_SEQ (E (e)->classname, qstr::item_gib);
-			if (QI (t0))
-			{
-				t1 = !E (e)->vr_gib;
-			}
-			t0 = t0 && t1;
-			if (QI (t0))
-			{
-				t1 = QCPP_SNE (E (e)->model, qstr::empty);
-			}
-			t0 = t0 && t1;
-			if (QI (t0))
-			{
-				t2 = G->time + 9.0f;
-				t1 = E (e)->ad_pain_finished > t2;
-			}
-			if (t0 && t1)
+			if (QCPP_SEQ (E (e)->classname, qstr::item_gib) && !E (e)->vr_gib && QCPP_SNE (E (e)->model, qstr::empty) &&
+			    (E (e)->ad_pain_finished > (G->time + 9.0f)))
 			{
 				// adLeft++; // (AD's own, just thrown: not ours)
 				adLeft = adLeft + 1.0f;
@@ -281,15 +230,8 @@ void VR_GPT_Count (game::Str xHow)
 	// bprint(sprintf("gibprops: %s %s\n", vr_gpt_class, xHow));
 	bi::bprint (bi::sprintf (qstr::gibprops_s_s_nl, G->vr_gpt_class, xHow));
 	// bprint(sprintf("gibprops: heads %g head %s grabbable %g destroyable %g;\n", heads, h != world ? h.model : "-",
-	if (h != G->world.ofs ())
-	{
-		ternary = E (h)->model.id ();
-	}
-	else
-	{
-		ternary = qstr::dash.id ();
-		// h != world && (h.flags & FL_FORCEGRABBABLE) != 0, h != world && h.th_die == VR_Gib_Die));
-	}
+	// h != world && (h.flags & FL_FORCEGRABBABLE) != 0, h != world && h.th_die == VR_Gib_Die));
+	ternary = h != G->world.ofs () ? E (h)->model.id () : qstr::dash.id ();
 	t0 = h != G->world.ofs () && (float)((int)E (h)->flags & (int)qk::FL_FORCEGRABBABLE) != 0.0f;
 	t1 = h != G->world.ofs ();
 	if (QI (t1))
@@ -307,9 +249,8 @@ void VR_GibProps_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GibProps_TestFrame);
-	float t2 = F (77530); // (read before written on a path: the VM's slot)
-	float request, dmg, ternary, n, g_, d, ad, box3d, held, armed, made, t0, t1;
-	int t3 = I (86967); // (read before written on a path: the VM's slot)
+	float t2;
+	float request, dmg, n, g_, d, ad, box3d, held, armed, made, t0, t1;
 	int p, os, m, h, e8, os2, oo2, ternary_77515, e;
 	glm::vec3 v4;
 	// float request = cvar_hget(cvarh_vr_gibprops_test);
@@ -335,8 +276,7 @@ void VR_GibProps_TestFrame ()
 		G->vr_gpt_head = G->world;
 	}
 	// if(request == 1 || request == 2)
-	t1 = request == 2.0f;
-	if ((request == 1.0f) || t1)
+	if ((request == 1.0f) || (request == 2.0f))
 	{
 		// m = VR_GPT_Nearest(TRUE);
 		m = qc::VR_GPT_Nearest (1.0f).ofs ();
@@ -355,17 +295,8 @@ void VR_GibProps_TestFrame ()
 		if (request == 1.0f)
 		{
 			// dmg = m.ad_classtype ? m.health - min(m.ad_gibhealth, -40) + 40 : m.health + 100;
-			if (E (m)->ad_classtype != 0.0f)
-			{
-				t0 = E (m)->health;
-				t0 = t0 - qbi::min_ (E (m)->ad_gibhealth, -40.0f);
-				ternary = t0 + 40.0f;
-			}
-			else
-			{
-				ternary = E (m)->health + 100.0f;
-			}
-			dmg = ternary;
+			dmg = E (m)->ad_classtype != 0.0f ? (E (m)->health - qbi::min_ (E (m)->ad_gibhealth, -40.0f)) + 40.0f
+			                                  : E (m)->health + 100.0f;
 		}
 		// self = p;
 		G->self = Ent (p);
@@ -431,28 +362,8 @@ void VR_GibProps_TestFrame ()
 			if (!e8)
 				break;
 			// if(e8.vr_gib && !e8.vr_sgib && !e8.gorging && !e8.vr_limb_bone && e8.vr_gib_made >= vr_gpt_time)
-			t0 = E (e8)->vr_gib;
-			t1 = t0 != 0.0f;
-			if (QI (t1))
-			{
-				t1 = !E (e8)->vr_sgib;
-			}
-			t0 = t0 && t1;
-			if (QI (t0))
-			{
-				t1 = !E (e8)->gorging;
-			}
-			t0 = t0 && t1;
-			if (QI (t0))
-			{
-				t1 = !E (e8)->vr_limb_bone;
-			}
-			t0 = t0 && t1;
-			if (QI (t0))
-			{
-				t1 = E (e8)->vr_gib_made >= G->vr_gpt_time;
-			}
-			if (t0 && t1)
+			if (E (e8)->vr_gib && !E (e8)->vr_sgib && !E (e8)->gorging && !E (e8)->vr_limb_bone &&
+			    (E (e8)->vr_gib_made >= G->vr_gpt_time))
 			{
 				// n++;
 				n = n + 1.0f;
@@ -462,12 +373,7 @@ void VR_GibProps_TestFrame ()
 				d = d + (E (e8)->th_die == game::Fn (fnum::VR_Gib_Die));
 			}
 			// ad += (e8.classname == "item_gib" && !e8.vr_gib && e8.model != "");
-			t0 = QCPP_SEQ (E (e8)->classname, qstr::item_gib);
-			if (QI (t0))
-			{
-				t1 = !E (e8)->vr_gib;
-			}
-			t0 = t0 && t1;
+			t0 = QCPP_SEQ (E (e8)->classname, qstr::item_gib) && !E (e8)->vr_gib;
 			if (QI (t0))
 			{
 				t1 = QCPP_SNE (E (e8)->model, qstr::empty);
@@ -482,27 +388,7 @@ void VR_GibProps_TestFrame ()
 		return;
 	}
 	// else if(h == world || !h.modelindex || (request == 4 && (!h.vr_gib || !h.handtouch)))
-	t0 = h == G->world.ofs ();
-	if (!QI (t0))
-	{
-		t1 = !E (h)->modelindex;
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = request == 4.0f;
-		if (QI (t1))
-		{
-			t2 = !E (h)->vr_gib;
-			if (!QI (t2))
-			{
-				t3 = QI (!(E (h)->handtouch));
-			}
-			t2 = t2 || QF (t3);
-		}
-		t1 = t1 && t2;
-	}
-	if (t0 || t1)
+	if ((h == G->world.ofs ()) || !E (h)->modelindex || ((request == 4.0f) && (!E (h)->vr_gib || !(E (h)->handtouch))))
 	{
 		// bprint("gibprops: no head\n");
 		bi::bprint (qstr::gibprops_no_head_nl);
@@ -544,20 +430,12 @@ void VR_GibProps_TestFrame ()
 		return;
 	}
 	// else if(request == 5 || request == 7)
-	t1 = request == 7.0f;
-	if ((request == 5.0f) || t1)
+	if ((request == 5.0f) || (request == 7.0f))
 	{
 		// float held = heldbox(h, h.absmin, h.absmax, 4);
 		held = bi::heldbox (Ent (h), E (h)->absmin, E (h)->absmax, 4.0f);
 		// request == 5 ? "gripped" : "let go", h.carry_player == p, VR_Carry_Held(p, cVR_MainHand) == h, held != -1,
-		if (request == 5.0f)
-		{
-			ternary_77515 = qstr::gripped.id ();
-		}
-		else
-		{
-			ternary_77515 = qstr::let_go.id ();
-		}
+		ternary_77515 = request == 5.0f ? qstr::gripped.id () : qstr::let_go.id ();
 		t0 = E (h)->carry_player.ofs () == p;
 		t1 = qc::VR_Carry_Held (Ent (p), qk::cVR_MainHand).ofs () == h;
 		t2 = held != -1.0f;

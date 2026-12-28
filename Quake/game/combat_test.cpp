@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -77,7 +71,7 @@ void VR_TestKill_Frame ()
 	const FnFrame frame (fnum::VR_TestKill_Frame);
 	float want, bestD, part, lo, hi, t0, t7;
 	int pl, best, e;
-	glm::vec3 dir, right, at, v0;
+	glm::vec3 dir, right, at;
 	// float want = cvar_hget(cvarh_vr_test_kill);
 	want = qbi::cvar_hget (G->cvarh_vr_test_kill);
 	// if(want < 1)
@@ -103,31 +97,11 @@ void VR_TestKill_Frame ()
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e) &&
-		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-		t7 = t0 != 0.0f;
-		if (QI (t7))
-		{
-			t7 = E (e)->health > 0.0f;
-		}
-		t0 = t0 && t7;
+		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f);
 		t7 = E (e)->takedamage;
-		t0 = t0 && t7;
-		if (QI (t0))
-		{
-			t7 = !qc::VR_IsDummy (Ent (e));
-		}
-		t0 = t0 && t7;
-		if (QI (t0))
-		{
-			t7 = !qc::VR_TestSkips (Ent (e));
-		}
-		t0 = t0 && t7;
-		if (QI (t0))
-		{
-			// vlen(e.origin - pl.origin) < bestD)
-			t7 = qbi::vlen (E (e)->origin - E (pl)->origin) < bestD;
-		}
-		if (t0 && t7)
+		// vlen(e.origin - pl.origin) < bestD)
+		if (t0 && t7 && !qc::VR_IsDummy (Ent (e)) && !qc::VR_TestSkips (Ent (e)) &&
+		    (qbi::vlen (E (e)->origin - E (pl)->origin) < bestD))
 		{
 			// bestD = vlen(e.origin - pl.origin);
 			bestD = qbi::vlen (E (e)->origin - E (pl)->origin);
@@ -165,8 +139,7 @@ void VR_TestKill_Frame ()
 	// float hi = best.absmax_z;
 	hi = E (best)->absmax.z;
 	// vector at = (best.absmin + best.absmax) * 0.5 - dir * ((best.maxs_x - best.mins_x) * 0.35);
-	v0 = (E (best)->absmin + E (best)->absmax) * 0.5f;
-	at = v0 - (dir * ((E (best)->maxs.x - E (best)->mins.x) * 0.349999994f));
+	at = ((E (best)->absmin + E (best)->absmax) * 0.5f) - (dir * ((E (best)->maxs.x - E (best)->mins.x) * 0.349999994f));
 	// at_z = lo + (hi - lo) * 0.6;
 	at.z = lo + ((hi - lo) * 0.600000024f);
 	// if(part == 1)
@@ -251,31 +224,11 @@ void VR_TestHurt_Frame ()
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e) &&
-		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-		t2 = t0 != 0.0f;
-		if (QI (t2))
-		{
-			t2 = E (e)->health > 0.0f;
-		}
-		t0 = t0 && t2;
+		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f);
 		t2 = E (e)->takedamage;
-		t0 = t0 && t2;
-		if (QI (t0))
-		{
-			t2 = !qc::VR_IsDummy (Ent (e));
-		}
-		t0 = t0 && t2;
-		if (QI (t0))
-		{
-			t2 = !qc::VR_TestSkips (Ent (e));
-		}
-		t0 = t0 && t2;
-		if (QI (t0))
-		{
-			// vlen(e.origin - pl.origin) < bestD)
-			t2 = qbi::vlen (E (e)->origin - E (pl)->origin) < bestD;
-		}
-		if (t0 && t2)
+		// vlen(e.origin - pl.origin) < bestD)
+		if (t0 && t2 && !qc::VR_IsDummy (Ent (e)) && !qc::VR_TestSkips (Ent (e)) &&
+		    (qbi::vlen (E (e)->origin - E (pl)->origin) < bestD))
 		{
 			// bestD = vlen(e.origin - pl.origin);
 			bestD = qbi::vlen (E (e)->origin - E (pl)->origin);

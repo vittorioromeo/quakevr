@@ -18,16 +18,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -142,8 +136,8 @@ void VR_FT_Case ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FT_Case);
+	float t90;
 	float c;
-	int ternary;
 	// float c = vr_et_case;
 	c = G->vr_et_case;
 	// vr_ft_wid = WID_SWORD;
@@ -157,15 +151,7 @@ void VR_FT_Case ()
 	{
 		G->vr_ft_wid = 0.0f;
 		G->vr_ft_ahead = 42.0f;
-		if (c == 1.0f)
-		{
-			ternary = qstr::held_the_lance_h.id ();
-		}
-		else
-		{
-			ternary = qstr::held_the_lance.id ();
-		}
-		G->vr_ft_name = game::Str (ternary);
+		G->vr_ft_name = game::Str (c == 1.0f ? qstr::held_the_lance_h.id () : qstr::held_the_lance.id ());
 		return;
 	}
 	// if(c == 0) { vr_ft_name = "sword"; return; }
@@ -194,8 +180,8 @@ void VR_FT_Case ()
 	if (c == 3.0f)
 	{
 		// vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP;
-		F (OFS_RETURN) = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
-		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)qk::QVR_WPNFLAG_REVGRIP);
+		t90 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
+		G->vr_ft_flags = (float)((int)t90 | (int)qk::QVR_WPNFLAG_REVGRIP);
 		// vr_ft_ahead = 30;
 		G->vr_ft_ahead = 30.0f;
 		// vr_ft_name = "dagger flipped";
@@ -215,12 +201,9 @@ float VR_FT_Shots ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FT_Shots);
-	float t0;
 	// float() VR_FT_Shots = { return (cvar_hget(cvarh_scratch1) == 1) && (vr_et_on == 58) && (vr_et_case != 2) && (vr_et_case != 4); };
-	t0 = qbi::cvar_hget (G->cvarh_scratch1) == 1.0f;
-	t0 = t0 && (G->vr_et_on == 58.0f);
-	t0 = t0 && (G->vr_et_case != 2.0f);
-	return t0 && (G->vr_et_case != 4.0f);
+	return (qbi::cvar_hget (G->cvarh_scratch1) == 1.0f) && (G->vr_et_on == 58.0f) && (G->vr_et_case != 2.0f) &&
+	       (G->vr_et_case != 4.0f);
 }
 
 // vr_flatthrust_test.qc:63
@@ -266,9 +249,7 @@ void VR_FT_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FT_Frame);
-	float t1 = F (77508); // (read before written on a path: the VM's slot)
-	float t8 = F (77515); // (read before written on a path: the VM's slot)
-	float t, h, dmg, ternary, still, ternary_77506, t0, t7, t12;
+	float t, h, dmg, still, t0, t7;
 	int p, w;
 	// entity p = self;
 	p = G->self.ofs ();
@@ -279,8 +260,7 @@ void VR_FT_Frame ()
 	// entity w = VR_EH_Blade();
 	w = qc::VR_EH_Blade (game::self ()).ofs ();
 	// if(!VR_FlatPlay(p))
-	t0 = qc::VR_FlatPlay (Ent (p));
-	if (!QI (t0))
+	if (!QI (qc::VR_FlatPlay (Ent (p))))
 	{
 		// VR_Test_Check(FALSE, "flat-screen play only (-flatscreenmode)");
 		qc::VR_Test_Check (0.0f, qstr::flat_screen_play_only_flatscreenmode);
@@ -327,8 +307,7 @@ void VR_FT_Frame ()
 	{
 		F (OFS_RETURN) = qc::VR_FT_Shots ();
 	}
-	t0 = (t0 && F (OFS_RETURN)) && (G->vr_ft_shot == 0.0f);
-	if (t0 && (t >= 0.180000007f))
+	if ((t0 && F (OFS_RETURN)) && (G->vr_ft_shot == 0.0f) && (t >= 0.180000007f))
 	{
 		// vr_ft_shot = 1;
 		G->vr_ft_shot = 1.0f;
@@ -341,8 +320,7 @@ void VR_FT_Frame ()
 	{
 		F (OFS_RETURN) = qc::VR_FT_Shots ();
 	}
-	t1 = G->vr_ft_shot == 1.0f;
-	if (((t0 && F (OFS_RETURN)) && t1) && ((t >= 0.300000012f) || (w != G->world.ofs ())))
+	if (((t0 && F (OFS_RETURN)) && (G->vr_ft_shot == 1.0f)) && ((t >= 0.300000012f) || (w != G->world.ofs ())))
 	{
 		// vr_ft_shot = 2;
 		G->vr_ft_shot = 2.0f;
@@ -387,14 +365,13 @@ void VR_FT_Frame ()
 		if ((G->vr_et_on == 59.0f) && (G->vr_et_case == 0.0f))
 		{
 			// VR_Test_Check(VRGet2HAiming(p), "held (the Lance): off hand attached 2H immediately on equip without swinging");
-			qc::VR_Test_Check (float (!float (!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING))),
+			qc::VR_Test_Check (float (!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING))),
 			                   qstr::held_the_lance_off_hand_attached);
 		}
 		// vr_ft_hp = vr_et_m.health;
 		G->vr_ft_hp = E (G->vr_et_m)->health;
 		// if(VR_FT_Shots() && (vr_et_case == 0))
-		t7 = qc::VR_FT_Shots ();
-		if (t7 && (G->vr_et_case == 0.0f))
+		if (qc::VR_FT_Shots () && (G->vr_et_case == 0.0f))
 		{
 			// localcmd("screenshot\n"); // (the sword at rest)
 			bi::localcmd (qstr::screenshot_nl);
@@ -411,12 +388,7 @@ void VR_FT_Frame ()
 		return;
 	}
 	// else if(vr_et_s == 2 && ((w != world) || (t > 0.9))) // (stuck, or the thrust's 0.64 s over)
-	t7 = G->vr_et_s == 2.0f;
-	if (QI (t7))
-	{
-		t8 = (w != G->world.ofs ()) || (t > 0.899999976f);
-	}
-	if (t7 && t8)
+	if ((G->vr_et_s == 2.0f) && ((w != G->world.ofs ()) || (t > 0.899999976f)))
 	{
 		// float dmg = vr_ft_hp - vr_et_m.health;
 		dmg = G->vr_ft_hp - E (G->vr_et_m)->health;
@@ -435,22 +407,9 @@ void VR_FT_Frame ()
 		bi::sprintf (qstr::s_v_s_thrust_hurts_a, G->vr_ft_name, G->vr_ft_ahead, dmg);
 		qc::VR_Test_Check (t7, game::Str (QI (F (OFS_RETURN))));
 		// vr_ft_stuck = ((w != world) && (w.vr_stick_embed == AXESTICK_POINT));
-		t7 = w != G->world.ofs ();
-		if (QI (t7))
-		{
-			t8 = E (w)->vr_stick_embed == qk::AXESTICK_POINT;
-		}
-		G->vr_ft_stuck = t7 && t8;
+		G->vr_ft_stuck = (w != G->world.ofs ()) && (E (w)->vr_stick_embed == qk::AXESTICK_POINT);
 		// VR_Test_Check(vr_ft_stuck, sprintf("%s: stuck in it by its point (depth %.1f units)", vr_ft_name, (w != world) ? w.vr_stick_depth : 0));
-		if (w != G->world.ofs ())
-		{
-			ternary = E (w)->vr_stick_depth;
-		}
-		else
-		{
-			ternary = 0.0f;
-		}
-		bi::sprintf (qstr::s_stuck_in_it_by_its, G->vr_ft_name, ternary);
+		bi::sprintf (qstr::s_stuck_in_it_by_its, G->vr_ft_name, w != G->world.ofs () ? E (w)->vr_stick_depth : 0.0f);
 		qc::VR_Test_Check (G->vr_ft_stuck, game::Str (QI (F (OFS_RETURN))));
 		// VR_ET_To(3);
 		qc::VR_ET_To (3.0f);
@@ -463,8 +422,7 @@ void VR_FT_Frame ()
 	{
 		F (OFS_RETURN) = qc::VR_FT_DropCase ();
 	}
-	t7 = (t7 && F (OFS_RETURN)) && (w != G->world.ofs ());
-	if (t7 && (t > 0.75f))
+	if ((t7 && F (OFS_RETURN)) && (w != G->world.ofs ()) && (t > 0.75f))
 	{
 		// vr_ft_held = w;
 		G->vr_ft_held = Ent (w);
@@ -496,15 +454,7 @@ void VR_FT_Frame ()
 		bi::sprintf (qstr::s_tap_b_lets_go_of, G->vr_ft_name);
 		qc::VR_Test_Check (t7, game::Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(still, sprintf("%s: it stays in the grunt (depth %.1f units)", vr_ft_name, still ? vr_ft_held.vr_stick_depth : 0));
-		if (still != 0.0f)
-		{
-			ternary_77506 = E (G->vr_ft_held)->vr_stick_depth;
-		}
-		else
-		{
-			ternary_77506 = 0.0f;
-		}
-		bi::sprintf (qstr::s_it_stays_in_the_grunt, G->vr_ft_name, ternary_77506);
+		bi::sprintf (qstr::s_it_stays_in_the_grunt, G->vr_ft_name, still != 0.0f ? E (G->vr_ft_held)->vr_stick_depth : 0.0f);
 		qc::VR_Test_Check (still, game::Str (QI (F (OFS_RETURN))));
 		// vr_ft_held = world;
 		G->vr_ft_held = G->world;
@@ -514,9 +464,7 @@ void VR_FT_Frame ()
 		return;
 	}
 	// else if(vr_et_s == 3 && w != world && t > 0.75 && vr_ft_n < 8) // (the last pull's 0.65 s over)
-	t7 = (G->vr_et_s == 3.0f) && (w != G->world.ofs ());
-	t7 = t7 && (t > 0.75f);
-	if (t7 && (G->vr_ft_n < 8.0f))
+	if ((G->vr_et_s == 3.0f) && (w != G->world.ofs ()) && (t > 0.75f) && (G->vr_ft_n < 8.0f))
 	{
 		// localcmd("+attack\n"); // (a fresh press of the fire button pulls a stuck blade: VR_Embed_FlatPull)
 		bi::localcmd (qstr::attack_nl);
@@ -528,8 +476,7 @@ void VR_FT_Frame ()
 		return;
 	}
 	// else if(vr_et_s == 4 && t > 0.1)
-	t12 = t > 0.100000001f;
-	if ((G->vr_et_s == 4.0f) && t12)
+	if ((G->vr_et_s == 4.0f) && (t > 0.100000001f))
 	{
 		// localcmd("-attack\n"); // (let go: the next press is a fresh one)
 		bi::localcmd (qstr::attack_nl_2);
@@ -539,8 +486,7 @@ void VR_FT_Frame ()
 		return;
 	}
 	// else if(vr_et_s == 3 && (w == world || vr_ft_n >= 8) && t > 0.75)
-	t7 = G->vr_et_s == 3.0f && ((w == G->world.ofs ()) || (G->vr_ft_n >= 8.0f));
-	if (t7 && (t > 0.75f))
+	if (G->vr_et_s == 3.0f && ((w == G->world.ofs ()) || (G->vr_ft_n >= 8.0f)) && (t > 0.75f))
 	{
 		// if(vr_ft_stuck)
 		if (G->vr_ft_stuck != 0.0f)
@@ -585,6 +531,7 @@ void VR_FM5_Case ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FM5_Case);
+	float t90, t91, t92, t93;
 	float c;
 	// float c = vr_et_case;
 	c = G->vr_et_case;
@@ -638,8 +585,8 @@ void VR_FM5_Case ()
 	// if(c == 6) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; vr_ft_name = "rev throw dagger"; return; }
 	if (c == 6.0f)
 	{
-		F (OFS_RETURN) = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
-		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)qk::QVR_WPNFLAG_REVGRIP);
+		t90 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
+		G->vr_ft_flags = (float)((int)t90 | (int)qk::QVR_WPNFLAG_REVGRIP);
 		G->vr_ft_name = qstr::rev_throw_dagger;
 		return;
 	}
@@ -653,16 +600,16 @@ void VR_FM5_Case ()
 	// if(c == 8) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR) | QVR_WPNFLAG_REVGRIP; vr_ft_name = "rev throw spear"; return; }
 	if (c == 8.0f)
 	{
-		F (OFS_RETURN) = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
-		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)qk::QVR_WPNFLAG_REVGRIP);
+		t91 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
+		G->vr_ft_flags = (float)((int)t91 | (int)qk::QVR_WPNFLAG_REVGRIP);
 		G->vr_ft_name = qstr::rev_throw_spear;
 		return;
 	}
 	// if(c == 9) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 30; vr_ft_name = "rev swing dagger"; return; }
 	if (c == 9.0f)
 	{
-		F (OFS_RETURN) = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
-		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)qk::QVR_WPNFLAG_REVGRIP);
+		t92 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
+		G->vr_ft_flags = (float)((int)t92 | (int)qk::QVR_WPNFLAG_REVGRIP);
 		G->vr_ft_ahead = 30.0f;
 		G->vr_ft_name = qstr::rev_swing_dagger;
 		return;
@@ -686,8 +633,8 @@ void VR_FM5_Case ()
 	// if(c == 12) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR) | QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 40; vr_ft_name = "rev thrust spear"; return; }
 	if (c == 12.0f)
 	{
-		F (OFS_RETURN) = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
-		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)qk::QVR_WPNFLAG_REVGRIP);
+		t93 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
+		G->vr_ft_flags = (float)((int)t93 | (int)qk::QVR_WPNFLAG_REVGRIP);
 		G->vr_ft_ahead = 40.0f;
 		G->vr_ft_name = qstr::rev_thrust_spear;
 		return;
@@ -720,8 +667,7 @@ void VR_FM5_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FM5_Frame);
-	float t1 = F (77515); // (read before written on a path: the VM's slot)
-	float t, h, is2h, c, deg, dmg, stuck, ternary, t0, t3, t4;
+	float t, h, is2h, c, deg, dmg, stuck, t3;
 	int p, w, bh, d;
 	glm::vec3 tline;
 	// entity p = self;
@@ -733,8 +679,7 @@ void VR_FM5_Frame ()
 	// entity w = VR_EH_Blade();
 	w = qc::VR_EH_Blade (game::self ()).ofs ();
 	// if(!VR_FlatPlay(p))
-	t0 = qc::VR_FlatPlay (Ent (p));
-	if (!QI (t0))
+	if (!QI (qc::VR_FlatPlay (Ent (p))))
 	{
 		// VR_Test_Check(FALSE, "flat-screen play only (-flatscreenmode)");
 		qc::VR_Test_Check (0.0f, qstr::flat_screen_play_only_flatscreenmode);
@@ -775,10 +720,8 @@ void VR_FM5_Frame ()
 		G->vr_et_m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 	// if(vr_et_case >= 9 && vr_et_s == 2 && vr_et_m != world && !vr_fm5_hit && vr_et_m.health < vr_ft_hp)
-	t0 = (G->vr_et_case >= 9.0f) && (G->vr_et_s == 2.0f);
-	t0 = t0 && (G->vr_et_m != G->world);
-	t1 = !G->vr_fm5_hit;
-	if ((t0 && t1) && E (G->vr_et_m)->health < G->vr_ft_hp)
+	if (((G->vr_et_case >= 9.0f) && (G->vr_et_s == 2.0f) && (G->vr_et_m != G->world) && !G->vr_fm5_hit) &&
+	    E (G->vr_et_m)->health < G->vr_ft_hp)
 	{
 		// entity bh = VR_Blow(h);
 		bh = qc::VR_Blow (game::self (), h).ofs ();
@@ -830,8 +773,7 @@ void VR_FM5_Frame ()
 		return;
 	}
 	// else if(vr_et_case <= 5 && vr_et_s == 1 && t > 0.7)
-	t0 = (G->vr_et_case <= 5.0f) && (G->vr_et_s == 1.0f);
-	if (t0 && (t > 0.699999988f))
+	if ((G->vr_et_case <= 5.0f) && (G->vr_et_s == 1.0f) && (t > 0.699999988f))
 	{
 		// float is2h = VRGet2HAiming(p);
 		is2h = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
@@ -856,9 +798,7 @@ void VR_FM5_Frame ()
 		return;
 	}
 	// else if(vr_et_case >= 6 && vr_et_case <= 8 && vr_et_s == 1 && t > 0.45)
-	t3 = (G->vr_et_case >= 6.0f) && (G->vr_et_case <= 8.0f);
-	t3 = t3 && (G->vr_et_s == 1.0f);
-	if (t3 && (t > 0.449999988f))
+	if ((G->vr_et_case >= 6.0f) && (G->vr_et_case <= 8.0f) && (G->vr_et_s == 1.0f) && (t > 0.449999988f))
 	{
 		// vr_fm5_thrown0 = vr_flatthrow_count;
 		G->vr_fm5_thrown0 = G->vr_flatthrow_count;
@@ -870,9 +810,7 @@ void VR_FM5_Frame ()
 		return;
 	}
 	// else if(vr_et_case >= 6 && vr_et_case <= 8 && vr_et_s == 2 && t > 0.30)
-	t3 = (G->vr_et_case >= 6.0f) && (G->vr_et_case <= 8.0f);
-	t3 = t3 && (G->vr_et_s == 2.0f);
-	if (t3 && (t > 0.300000012f))
+	if ((G->vr_et_case >= 6.0f) && (G->vr_et_case <= 8.0f) && (G->vr_et_s == 2.0f) && (t > 0.300000012f))
 	{
 		// VR_Melee_Line(p, h, VR_MTHING_SWORD);
 		qc::VR_Melee_Line (Ent (p), h, qk::VR_MTHING_SWORD);
@@ -886,14 +824,8 @@ void VR_FM5_Frame ()
 		return;
 	}
 	// else if(vr_et_case >= 6 && vr_et_case <= 8 && vr_et_s == 3 && (vr_flatthrow_count > vr_fm5_thrown0 || t > 0.5))
-	t3 = (G->vr_et_case >= 6.0f) && (G->vr_et_case <= 8.0f);
-	t4 = G->vr_et_s == 3.0f;
-	t3 = t3 && t4;
-	if (QI (t3))
-	{
-		t4 = (G->vr_flatthrow_count > G->vr_fm5_thrown0) || (t > 0.5f);
-	}
-	if (t3 && t4)
+	if ((G->vr_et_case >= 6.0f) && (G->vr_et_case <= 8.0f) && (G->vr_et_s == 3.0f) &&
+	    ((G->vr_flatthrow_count > G->vr_fm5_thrown0) || (t > 0.5f)))
 	{
 		// entity d = vr_flatthrow_last;
 		d = G->vr_flatthrow_last.ofs ();
@@ -926,14 +858,12 @@ void VR_FM5_Frame ()
 		return;
 	}
 	// else if(vr_et_case >= 9 && vr_et_s == 1 && t > 0.5)
-	t3 = (G->vr_et_case >= 9.0f) && (G->vr_et_s == 1.0f);
-	if (t3 && (t > 0.5f))
+	if ((G->vr_et_case >= 9.0f) && (G->vr_et_s == 1.0f) && (t > 0.5f))
 	{
 		// vr_ft_hp = vr_et_m.health;
 		G->vr_ft_hp = E (G->vr_et_m)->health;
 		// if(vr_et_case == 9 || vr_et_case == 10 || vr_et_case == 13)
-		t3 = (G->vr_et_case == 9.0f) || (G->vr_et_case == 10.0f);
-		if (t3 || (G->vr_et_case == 13.0f))
+		if ((G->vr_et_case == 9.0f) || (G->vr_et_case == 10.0f) || (G->vr_et_case == 13.0f))
 		{
 			// localcmd("vr_flat_punch main\n");
 			bi::localcmd (qstr::vr_flat_punch_main_nl);
@@ -950,15 +880,9 @@ void VR_FM5_Frame ()
 		return;
 	}
 	// else if(vr_et_case >= 9 && vr_et_s == 2 && ((vr_fm5_hit && vr_et_case != 11 && vr_et_case != 12) || w != world || t > 0.9))
-	t4 = G->vr_et_s == 2.0f;
-	t3 = (G->vr_et_case >= 9.0f) && t4;
-	if (QI (t3))
-	{
-		t4 = (G->vr_fm5_hit && (G->vr_et_case != 11.0f)) && (G->vr_et_case != 12.0f);
-		t4 = t4 || (w != G->world.ofs ());
-		t4 = t4 || (t > 0.899999976f);
-	}
-	if (t3 && t4)
+	if ((G->vr_et_case >= 9.0f) && (G->vr_et_s == 2.0f) &&
+	    (((G->vr_fm5_hit && (G->vr_et_case != 11.0f)) && (G->vr_et_case != 12.0f)) || (w != G->world.ofs ()) ||
+	     (t > 0.899999976f)))
 	{
 		// float dmg = vr_ft_hp - vr_et_m.health;
 		dmg = G->vr_ft_hp - E (G->vr_et_m)->health;
@@ -967,26 +891,14 @@ void VR_FM5_Frame ()
 		bi::sprintf (qstr::s_attack_connects_and_deals_damage, G->vr_ft_name, dmg, G->vr_fm5_kind, G->vr_fm5_cf);
 		qc::VR_Test_Check (t3, game::Str (QI (F (OFS_RETURN))));
 		// if(vr_et_case == 11 || vr_et_case == 12)
-		t4 = G->vr_et_case == 12.0f;
-		if ((G->vr_et_case == 11.0f) || t4)
+		if ((G->vr_et_case == 11.0f) || (G->vr_et_case == 12.0f))
 		{
 			// float stuck = ((w != world) && (w.vr_stick_embed == AXESTICK_POINT));
-			t3 = w != G->world.ofs ();
-			if (QI (t3))
-			{
-				t4 = E (w)->vr_stick_embed == qk::AXESTICK_POINT;
-			}
-			stuck = t3 && t4;
+			stuck = (w != G->world.ofs ()) && (E (w)->vr_stick_embed == qk::AXESTICK_POINT);
 			// VR_Test_Check(stuck, sprintf("%s: flipped thrust embeds by point (depth %.1f)", vr_ft_name, (w != world) ? w.vr_stick_depth : 0));
-			if (w != G->world.ofs ())
-			{
-				ternary = E (w)->vr_stick_depth;
-			}
-			else
-			{
-				ternary = 0.0f;
-			}
-			bi::sprintf (qstr::s_flipped_thrust_embeds_by_point, G->vr_ft_name, ternary);
+			bi::sprintf (qstr::s_flipped_thrust_embeds_by_point,
+			             G->vr_ft_name,
+			             w != G->world.ofs () ? E (w)->vr_stick_depth : 0.0f);
 			qc::VR_Test_Check (stuck, game::Str (QI (F (OFS_RETURN))));
 		}
 		// if(vr_et_case == 13)

@@ -19,16 +19,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -109,7 +103,6 @@ void VR_MRT_HuntAll (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MRT_HuntAll);
-	float t0, t1;
 	int m;
 	// entity m = findradius(p.origin, 800);
 	RadiusList inRange (E (p)->origin, 800.0f);
@@ -121,13 +114,7 @@ void VR_MRT_HuntAll (Ent p)
 		if (!m)
 			break;
 		// if((m.flags & FL_MONSTER) && m.health > 0)
-		t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (m)->health > 0.0f;
-		}
-		if (t0 && t1)
+		if ((float)((int)E (m)->flags & (int)qk::FL_MONSTER) && (E (m)->health > 0.0f))
 		{
 			// VR_AGT_Hunt(m);
 			qc::VR_AGT_Hunt (Ent (m));
@@ -157,28 +144,10 @@ Ent VR_MRT_Shown (Ent p, float rule)
 			break;
 		// if((m.flags & FL_MONSTER) && m.health > 0 && m.vr_melee_rule == rule && m.vr_melee_shown > time - 0.5 &&
 		t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (m)->health > 0.0f;
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = E (m)->vr_melee_rule == rule;
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = E (m)->vr_melee_shown > (G->time - 0.5f);
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			// m.vr_melee_reach > 0)
-			t1 = E (m)->vr_melee_reach > 0.0f;
-		}
-		if (t0 && t1)
+		t1 = (t0 != 0.0f) && (E (m)->health > 0.0f);
+		// m.vr_melee_reach > 0)
+		if (t0 && t1 && (E (m)->vr_melee_rule == rule) && (E (m)->vr_melee_shown > (G->time - 0.5f)) &&
+		    (E (m)->vr_melee_reach > 0.0f))
 		{
 			// return m;
 			return Ent (m);
@@ -196,9 +165,10 @@ void VR_MRT_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MRT_Frame);
+	int t90;
 	float c, d, dmg, cone, t0, t1, t4;
 	int p, g_, arc, ag, m, leap, round, shove;
-	glm::vec3 to, a, v0;
+	glm::vec3 to, a;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
@@ -220,9 +190,9 @@ void VR_MRT_Frame ()
 			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear ();
 			// vr_agt_grunt = g = VR_AGT_Spawn(WID_SWORD, 56);
-			I (OFS_RETURN) = qc::VR_AGT_Spawn (13.0f, 56.0f).ofs ();
-			g_ = I (OFS_RETURN);
-			G->vr_agt_grunt = Ent (I (OFS_RETURN));
+			t90 = qc::VR_AGT_Spawn (13.0f, 56.0f).ofs ();
+			g_ = t90;
+			G->vr_agt_grunt = Ent (t90);
 			// VR_AGT_Hunt(g);
 			qc::VR_AGT_Hunt (Ent (g_));
 			// vr_mrt_s0 = g.vr_ag_strikes;
@@ -279,13 +249,7 @@ void VR_MRT_Frame ()
 	if (c <= 1.0f)
 	{
 		// if(c == 1 && !vr_mrt_stepped && g.vr_ag_act == VR_AGP_SWING)
-		t1 = !G->vr_mrt_stepped;
-		t0 = (c == 1.0f) && t1;
-		if (QI (t0))
-		{
-			t1 = E (g_)->vr_ag_act == qk::VR_AGP_SWING;
-		}
-		if (t0 && t1)
+		if ((c == 1.0f) && !G->vr_mrt_stepped && (E (g_)->vr_ag_act == qk::VR_AGP_SWING))
 		{
 			// vector to = p.origin - g.origin;
 			to = E (p)->origin - E (g_)->origin;
@@ -300,8 +264,9 @@ void VR_MRT_Frame ()
 			// makevectors(a);
 			bi::makevectors (a);
 			// setorigin(p, g.origin + v_forward * d + '0 0 1' * (p.origin_z - g.origin_z));
-			v0 = E (g_)->origin + (G->v_forward * d);
-			bi::setorigin (Ent (p), v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (p)->origin.z - E (g_)->origin.z)));
+			bi::setorigin (Ent (p),
+			               (E (g_)->origin + (G->v_forward * d)) +
+			                   (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (p)->origin.z - E (g_)->origin.z)));
 			// vr_mrt_stepped = time;
 			G->vr_mrt_stepped = G->time;
 			// VR_AGT_Print(sprintf("meleerules: stepped aside (%.0f units, 100 deg off its facing)", d));
@@ -383,18 +348,7 @@ void VR_MRT_Frame ()
 			        .bits ())));
 		}
 		// if(m.vr_ag && m.vr_melee_shown > time - 0.5 && m.vr_melee_rule == VR_MELEE_RULE_ARC)
-		t0 = E (m)->vr_ag;
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (m)->vr_melee_shown > (G->time - 0.5f);
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = E (m)->vr_melee_rule == qk::VR_MELEE_RULE_ARC;
-		}
-		if (t0 && t1)
+		if (E (m)->vr_ag && (E (m)->vr_melee_shown > (G->time - 0.5f)) && (E (m)->vr_melee_rule == qk::VR_MELEE_RULE_ARC))
 		{
 			// ag = m;
 			ag = m;
@@ -478,8 +432,9 @@ void VR_MRT_SwingFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MRT_SwingFrame);
-	float c, struck, sent, fast, drawn, remote, t0, t1;
-	int g_, ternary;
+	int t90;
+	float c, struck, sent, fast, drawn, remote, t0;
+	int g_;
 	// entity g = vr_agt_grunt;
 	g_ = G->vr_agt_grunt.ofs ();
 	// float c = vr_mrt_case;
@@ -494,21 +449,13 @@ void VR_MRT_SwingFrame ()
 			G->vr_mrt_keep_show = qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc_show);
 		}
 		// cvar_set("vr_enemy_melee_arc_show", c == 0 ? "1" : "0");
-		if (c == 0.0f)
-		{
-			ternary = qstr::n1.id ();
-		}
-		else
-		{
-			ternary = qstr::n0.id ();
-		}
-		bi::cvar_set (qstr::vr_enemy_melee_arc_show, Str (ternary));
+		bi::cvar_set (qstr::vr_enemy_melee_arc_show, Str (c == 0.0f ? qstr::n1.id () : qstr::n0.id ()));
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SWORD, 56);
-		I (OFS_RETURN) = qc::VR_AGT_Spawn (13.0f, 56.0f).ofs ();
-		g_ = I (OFS_RETURN);
-		G->vr_agt_grunt = Ent (I (OFS_RETURN));
+		t90 = qc::VR_AGT_Spawn (13.0f, 56.0f).ofs ();
+		g_ = t90;
+		G->vr_agt_grunt = Ent (t90);
 		// VR_AGT_Hunt(g);
 		qc::VR_AGT_Hunt (Ent (g_));
 		// vr_mrt_s0 = g.vr_ag_strikes;
@@ -546,8 +493,7 @@ void VR_MRT_SwingFrame ()
 	{
 		// "its swing-through; drawn %g frames)", struck, sent, fast, drawn), struck && sent > 0 && fast > 0 && drawn > 0);
 		t0 = bi::sprintf (qstr::meleerules_show_melee_arcs_on_an, struck, sent, fast, drawn).bits ();
-		t1 = (struck && (sent > 0.0f)) && (fast > 0.0f);
-		qc::VR_AGT_Check (Str (QI (t0)), float (t1 && (drawn > 0.0f)));
+		qc::VR_AGT_Check (Str (QI (t0)), float ((struck && (sent > 0.0f)) && (fast > 0.0f) && (drawn > 0.0f)));
 		// vr_mrt_case = 1;
 		G->vr_mrt_case = 1.0f;
 		// vr_agt_step = 0;
@@ -559,12 +505,7 @@ void VR_MRT_SwingFrame ()
 	remote = bi::meleeshowfoe (G->world, -2.0f, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f);
 	// "remote client drawing them %g)", struck, sent, drawn, remote), struck && (sent == 0 || remote) && drawn == 0);
 	t0 = bi::sprintf (qstr::meleerules_show_melee_arcs_off_its, struck, sent, drawn, remote).bits ();
-	t1 = struck != 0.0f;
-	if (QI (t1))
-	{
-		t1 = (sent == 0.0f) || remote;
-	}
-	qc::VR_AGT_Check (Str (QI (t0)), float ((struck && t1) && (drawn == 0.0f)));
+	qc::VR_AGT_Check (Str (QI (t0)), float ((struck && ((sent == 0.0f) || remote)) && (drawn == 0.0f)));
 	// cvar_set("vr_enemy_melee_arc_show", ftos(vr_mrt_keep_show));
 	bi::cvar_set (qstr::vr_enemy_melee_arc_show, Str (QI (bi::ftos (G->vr_mrt_keep_show).bits ())));
 	// vr_mrt_case = 0;
@@ -579,8 +520,7 @@ void VR_MRT_ParryFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MRT_ParryFrame);
-	float t1 = F (87690); // (read before written on a path: the VM's slot)
-	float d, bestyaw, a, best, woke, chomp, chomping, t0;
+	float d, bestyaw, a, best, woke, chomp, chomping;
 	int p, m, mon, en, via;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
@@ -597,8 +537,7 @@ void VR_MRT_ParryFrame ()
 			{
 				const SelfScope selfScope {Ent (p)};
 				// VRGiveEntWeapon(p, cVR_MainHand, WID_CROWBAR, 0, WeaponIdToBaseClipSize(WID_CROWBAR));
-				F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (17.0f);
-				qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 17.0f, 0.0f, F (OFS_RETURN));
+				qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 17.0f, 0.0f, qc::WeaponIdToBaseClipSize (17.0f));
 				// W_SetCurrentAmmoFor(cVR_MainHand);
 				qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 				// self = wasGive;
@@ -656,14 +595,8 @@ void VR_MRT_ParryFrame ()
 			if (!m)
 				break;
 			// if(m.classname == "monster_lostsoul" && m.health > 0 && m.takedamage && vlen(m.origin - p.origin) < best)
-			t0 = QCPP_SEQ (E (m)->classname, qstr::monster_lostsoul) && E (m)->health > 0.0f;
-			t1 = E (m)->takedamage;
-			t0 = t0 && t1;
-			if (QI (t0))
-			{
-				t1 = qbi::vlen (E (m)->origin - E (p)->origin) < best;
-			}
-			if (t0 && t1)
+			if (QCPP_SEQ (E (m)->classname, qstr::monster_lostsoul) && E (m)->health > 0.0f && E (m)->takedamage &&
+			    (qbi::vlen (E (m)->origin - E (p)->origin) < best))
 			{
 				// vr_mrt_mon = m;
 				G->vr_mrt_mon = Ent (m);
@@ -763,12 +696,7 @@ void VR_MRT_ParryFrame ()
 		Ent (p).set (&qfields::fixangle, 1.0f);
 	}
 	// if(chomping && !cvar_hget(cvarh_vr_parry_test_guard))
-	t0 = chomping != 0.0f;
-	if (QI (t0))
-	{
-		t0 = !qbi::cvar_hget (G->cvarh_vr_parry_test_guard);
-	}
-	if (chomping && t0)
+	if (chomping && !qbi::cvar_hget (G->cvarh_vr_parry_test_guard))
 	{
 		// cvar_set("vr_parry_test_guard", "1");
 		bi::cvar_set (qstr::vr_parry_test_guard, qstr::n1);
@@ -794,8 +722,7 @@ void VR_MRT_ParryFrame ()
 			// if(vr_mrt_bites > 0 || time >= vr_agt_until)
 		}
 	}
-	t1 = G->time >= G->vr_agt_until;
-	if ((G->vr_mrt_bites > 0.0f) || t1)
+	if ((G->vr_mrt_bites > 0.0f) || (G->time >= G->vr_agt_until))
 	{
 		// entity en = mon.enemy;
 		en = E (mon)->enemy.ofs ();

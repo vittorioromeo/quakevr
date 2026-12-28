@@ -14,16 +14,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int flags = 76;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -240,8 +234,8 @@ void VR_AGAP_End ()
 	// cvar_set("vr_agrunt_test_kind", "0");
 	bi::cvar_set (qstr::vr_agrunt_test_kind, qstr::n0);
 	// vr_agt_player.flags = vr_agt_player.flags - (vr_agt_player.flags & FL_GODMODE);
-	t0 = QI (E (G->vr_agt_player)->flags - (float)((int)E (G->vr_agt_player)->flags & (int)qk::FL_GODMODE));
-	G->vr_agt_player.set (&qfields::flags, QF (t0));
+	G->vr_agt_player.set (&qfields::flags,
+	                      E (G->vr_agt_player)->flags - (float)((int)E (G->vr_agt_player)->flags & (int)qk::FL_GODMODE));
 	// VR_AGT_Print(sprintf("adpose: %g keys held on AD's knights", vr_agap_keys));
 	qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::adpose_g_keys_held_on_ad, G->vr_agap_keys).bits ())));
 	// VR_Test_Check(vr_agap_keys > 0, "keys held");
@@ -269,7 +263,7 @@ void VR_AGAP_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAP_Frame);
 	float t5 = F (87733); // (read before written on a path: the VM's slot)
-	float ternary, ternary_77501, w1, cls_, tag, take, tol, ternary_77511, ok, drawn, ternary_77521, t0;
+	float w1, cls_, tag, take, tol, ok, drawn, t0;
 	int pl, g_, what, t1;
 	glm::vec3 m, r, l, v0;
 	// entity pl = vr_agt_player;
@@ -283,27 +277,10 @@ void VR_AGAP_Frame ()
 		// vr_agap_row = 0;
 		G->vr_agap_row = 0.0f;
 		// vr_agap_first = cvar_hget(cvarh_scratch1) > 0 ? cvar_hget(cvarh_scratch1) - 1 : VR_AM_DGUARD;
-		t0 = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f;
-		if (QI (t0))
-		{
-			ternary = qbi::cvar_hget (G->cvarh_scratch1) - 1.0f;
-		}
-		else
-		{
-			ternary = qk::VR_AM_DGUARD;
-		}
-		G->vr_agap_first = ternary;
+		G->vr_agap_first = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch1) - 1.0f
+		                                                             : qk::VR_AM_DGUARD;
 		// vr_agap_last = cvar_hget(cvarh_scratch1) > 0 ? vr_agap_first : VR_AM_DCROSSBOW;
-		t0 = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f;
-		if (QI (t0))
-		{
-			ternary_77501 = G->vr_agap_first;
-		}
-		else
-		{
-			ternary_77501 = qk::VR_AM_DCROSSBOW;
-		}
-		G->vr_agap_last = ternary_77501;
+		G->vr_agap_last = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f ? G->vr_agap_first : qk::VR_AM_DCROSSBOW;
 		// vr_agap_set = 0;
 		G->vr_agap_set = 0.0f;
 		// VR_Test_BeginFlags("adpose", VR_TEST_LOUD | VR_TEST_QUIET);
@@ -311,12 +288,7 @@ void VR_AGAP_Frame ()
 		// vr_agap_keys = 0;
 		G->vr_agap_keys = 0.0f;
 		// if(vr_agap_last >= VR_AM_DGUARD && !cvar_hget(cvarh_vr_ad_mounted))
-		t0 = G->vr_agap_last >= qk::VR_AM_DGUARD;
-		if (QI (t0))
-		{
-			t1 = QI (!qbi::cvar_hget (G->cvarh_vr_ad_mounted));
-		}
-		if (t0 && QF (t1))
+		if ((G->vr_agap_last >= qk::VR_AM_DGUARD) && !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
 		{
 			// VR_AGAP_Fail("needs AD's data (vr_campaign_native ad first)");
 			qc::VR_AGAP_Fail (qstr::needs_ad_s_data_vr_campaign);
@@ -375,12 +347,7 @@ void VR_AGAP_Frame ()
 	// entity g = vr_agt_grunt;
 	g_ = G->vr_agt_grunt.ofs ();
 	// if(!g || g.health <= 0)
-	t0 = QCPP_ENOT (g_);
-	if (!QI (t0))
-	{
-		t1 = QI (E (g_)->health <= 0.0f);
-	}
-	if (t0 || QF (t1))
+	if (QCPP_ENOT (g_) || (E (g_)->health <= 0.0f))
 	{
 		// VR_AGAP_Fail(sprintf("row %g set %g: its subject gone", vr_agap_first + vr_agap_row, vr_agap_set));
 		qc::VR_AGAP_Fail (Str (
@@ -393,8 +360,7 @@ void VR_AGAP_Frame ()
 	// float cls = VR_AGK_Class(g, g.vr_ag_prop);
 	cls_ = qc::VR_AGK_Class (Ent (g_), E (g_)->vr_ag_prop);
 	// if(!VR_AGAP_Key(cls, g.vr_ag_prop != world, vr_agap_key))
-	t0 = qc::VR_AGAP_Key (cls_, float (E (g_)->vr_ag_prop != G->world), G->vr_agap_key);
-	if (!QI (t0))
+	if (!QI (qc::VR_AGAP_Key (cls_, float (E (g_)->vr_ag_prop != G->world), G->vr_agap_key)))
 	{
 		// vr_agap_set = vr_agap_set + 1;
 		G->vr_agap_set = G->vr_agap_set + 1.0f;
@@ -424,8 +390,7 @@ void VR_AGAP_Frame ()
 	// vr_agk_test_phase = vr_agap_phase;
 	G->vr_agk_test_phase = G->vr_agap_phase;
 	// float tag = vr_agap_row * 512 + vr_agap_set * 48 + vr_agap_key;
-	t1 = QI (G->vr_agap_set * 48.0f);
-	tag = ((G->vr_agap_row * 512.0f) + QF (t1)) + G->vr_agap_key;
+	tag = ((G->vr_agap_row * 512.0f) + (G->vr_agap_set * 48.0f)) + G->vr_agap_key;
 	// if(vr_agap_meas >= 0)
 	if (G->vr_agap_meas >= 0.0f)
 	{
@@ -441,15 +406,7 @@ void VR_AGAP_Frame ()
 			// float take = vr_agap_pose == VR_AGK_PICKUP;
 			take = G->vr_agap_pose == 3.0f;
 			// float tol = take ? VR_AGAP_TOL_TAKE : VR_AGAP_TOL;
-			if (take != 0.0f)
-			{
-				ternary_77511 = qk::VR_AGAP_TOL_TAKE;
-			}
-			else
-			{
-				ternary_77511 = qk::VR_AGAP_TOL;
-			}
-			tol = ternary_77511;
+			tol = take != 0.0f ? qk::VR_AGAP_TOL_TAKE : qk::VR_AGAP_TOL;
 			// float ok = m_x >= 0 && m_x <= tol && (m_y <= tol || (take && vr_agap_w2)) && m_z <= VR_AGAP_TOL_SECOND;
 			t1 = QI (m.x <= tol);
 			t0 = (m.x >= 0.0f) && QF (t1);
@@ -466,8 +423,7 @@ void VR_AGAP_Frame ()
 				}
 				t1 = QI (QF (t1) || t5);
 			}
-			t0 = t0 && QF (t1);
-			ok = t0 && (m.z <= 4.5f);
+			ok = t0 && QF (t1) && (m.z <= 4.5f);
 			// string what = sprintf("tag %g: row %g %s class %g pose %g phase %g", tag, vr_agap_first + vr_agap_row,
 			t0 = G->vr_agap_first + G->vr_agap_row;
 			// VR_AGT_Name(VR_AGAP_Set(vr_agap_set)), cls, vr_agap_pose, vr_agap_phase);
@@ -504,48 +460,18 @@ void VR_AGAP_Frame ()
 	// vector l = weapondrawnpose(g, 1, 29);
 	l = bi::weapondrawnpose (Ent (g_), 1.0f, 29.0f);
 	// float drawn = vlen(r) > 0.001 && vlen(l) > 0.001;
-	t0 = qbi::vlen (r) > 0.00100000005f;
-	if (QI (t0))
-	{
-		t1 = QI (qbi::vlen (l) > 0.00100000005f);
-	}
-	drawn = t0 && QF (t1);
+	drawn = (qbi::vlen (r) > 0.00100000005f) && (qbi::vlen (l) > 0.00100000005f);
 	// vr_agap_still = (drawn && vlen(r - vr_agap_lastR) < 0.02 && vlen(l - vr_agap_lastL) < 0.02) ? vr_agap_still + 1 : 0;
-	t0 = drawn != 0.0f;
-	if (QI (t0))
-	{
-		t0 = qbi::vlen (r - G->vr_agap_lastR) < 0.0199999996f;
-	}
-	t0 = drawn && t0;
-	if (QI (t0))
-	{
-		t1 = QI (qbi::vlen (l - G->vr_agap_lastL) < 0.0199999996f);
-	}
-	if (t0 && QF (t1))
-	{
-		ternary_77521 = G->vr_agap_still + 1.0f;
-	}
-	else
-	{
-		ternary_77521 = 0.0f;
-	}
-	G->vr_agap_still = ternary_77521;
+	G->vr_agap_still = drawn && (qbi::vlen (r - G->vr_agap_lastR) < 0.0199999996f) &&
+	                           (qbi::vlen (l - G->vr_agap_lastL) < 0.0199999996f)
+	                       ? G->vr_agap_still + 1.0f
+	                       : 0.0f;
 	// vr_agap_lastR = r;
 	G->vr_agap_lastR = r;
 	// vr_agap_lastL = l;
 	G->vr_agap_lastL = l;
 	// if(vr_agap_still >= 6 || (drawn && time - vr_agap_at > 1))
-	t0 = G->vr_agap_still >= 6.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (drawn != 0.0f);
-		if (t1)
-		{
-			t1 = QI ((G->time - G->vr_agap_at) > 1.0f);
-		}
-		t1 = QI (drawn && QF (t1));
-	}
-	if (t0 || QF (t1))
+	if ((G->vr_agap_still >= 6.0f) || (drawn && ((G->time - G->vr_agap_at) > 1.0f)))
 	{
 		// cvar_set("vr_agrunt_ik_tag", ftos(tag));
 		bi::cvar_set (qstr::vr_agrunt_ik_tag, Str (QI (bi::ftos (tag).bits ())));

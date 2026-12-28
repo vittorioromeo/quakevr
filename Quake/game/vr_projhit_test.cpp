@@ -17,15 +17,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -69,7 +60,7 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ProjTest_Launch);
-	float speed, t, ternary, ternary_77510, t0;
+	float speed, t, ternary, ternary_77510;
 	int m;
 	glm::vec3 v0;
 	// entity m = world;
@@ -85,8 +76,7 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 	}
 	else
 	{
-		t0 = (xKind == 6.0f) || (xKind == 8.0f);
-		if (t0 || (xKind == 11.0f))
+		if ((xKind == 6.0f) || (xKind == 8.0f) || (xKind == 11.0f))
 		{
 			// float t = xKind == 6 ? ad_CT_PROJ_BOLT1 : (xKind == 8 ? ad_CT_PROJ_NG : ad_CT_PROJ_LASER);
 			if (xKind == 6.0f)
@@ -179,7 +169,7 @@ float VR_ProjTest_Way (Ent g_, glm::vec3 xAt, float xPart, float xDist, Ent p)
 	const FnFrame frame (fnum::VR_ProjTest_Way);
 	float t1 = F (86936); // (read before written on a path: the VM's slot)
 	float elevation, angle, head, limb;
-	glm::vec3 trial, flight, v0;
+	glm::vec3 trial, flight;
 	bool t0;
 	// for(float elevation = 0; elevation < 3; elevation++)
 	elevation = 0.0f;
@@ -198,8 +188,7 @@ float VR_ProjTest_Way (Ent g_, glm::vec3 xAt, float xPart, float xDist, Ent p)
 			// makevectors('0 1 0' * angle * 22.5);
 			bi::makevectors ((glm::vec3 (0.0f, 1.0f, 0.0f) * angle) * 22.5f);
 			// vector trial = xAt + normalize(v_forward + '0 0 0.6' * elevation) * xDist;
-			v0 = qbi::normalize (G->v_forward + (glm::vec3 (0.0f, 0.0f, 0.600000024f) * elevation)) * xDist;
-			trial = xAt + v0;
+			trial = xAt + (qbi::normalize (G->v_forward + (glm::vec3 (0.0f, 0.0f, 0.600000024f) * elevation)) * xDist);
 			// vector flight = normalize(xAt - trial);
 			flight = qbi::normalize (xAt - trial);
 			// traceline(trial, xAt + flight * 8, MOVE_HITMODEL | MOVE_HITGIBS, p);
@@ -219,14 +208,12 @@ float VR_ProjTest_Way (Ent g_, glm::vec3 xAt, float xPart, float xDist, Ent p)
 				t0 = (xPart == 0.0f) && head;
 				if (!t0)
 				{
-					t1 = (xPart > 0.0f) && (limb == xPart);
-					t1 = t1 && (!head);
+					t1 = (xPart > 0.0f) && (limb == xPart) && (!head);
 				}
 				t0 = t0 || t1;
 				if (!t0)
 				{
-					t1 = (xPart < 0.0f) && (!head);
-					t1 = t1 && (limb < 0.0f);
+					t1 = (xPart < 0.0f) && (!head) && (limb < 0.0f);
 				}
 				if (t0 || t1)
 				{
@@ -282,7 +269,7 @@ void VR_ProjTest_Fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ProjTest_Fire);
-	float part, ternary, ternary_77504, ternary_77508, t0;
+	float part, ternary, ternary_77504, ternary_77508;
 	int report, p, g_;
 	glm::vec3 at, v0;
 	// entity report = self, p = self.owner, g = vr_projtest_g;
@@ -336,8 +323,7 @@ void VR_ProjTest_Fire ()
 	}
 	G->self = Ent (p);
 	// if(!VR_ProjTest_Way(g, at, part, 48, p))
-	t0 = qc::VR_ProjTest_Way (Ent (g_), at, part, 48.0f, Ent (p));
-	if (!QI (t0))
+	if (!QI (qc::VR_ProjTest_Way (Ent (g_), at, part, 48.0f, Ent (p))))
 	{
 		// bprint(sprintf("projhit: kind %g case %g: no clear way to the part: FAIL\n", report.weapon, report.count));
 		bi::bprint (bi::sprintf (qstr::projhit_kind_g_case_g_no, E (report)->weapon, E (report)->count));
@@ -370,9 +356,8 @@ void AD_ProjHitTest (float, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ProjHitTest);
-	float t1 = F (86936); // (read before written on a path: the VM's slot)
-	float kind, scenario, ternary, wait, down, t0;
-	int os, g_, ternary_77507, r;
+	float kind, scenario, wait, down, t0;
+	int os, g_, r;
 	// float kind = cvar_hget(cvarh_scratch1);
 	kind = qbi::cvar_hget (G->cvarh_scratch1);
 	// float scenario = cvar_hget(cvarh_scratch2);
@@ -380,17 +365,8 @@ void AD_ProjHitTest (float, Ent p)
 	// entity os = self;
 	os = G->self.ofs ();
 	// if(vr_projtest_g != world && !vr_projtest_g.vr_gib && vr_projtest_g.classname == "monster_army")
-	t0 = G->vr_projtest_g != G->world;
-	if (QI (t0))
-	{
-		t1 = !E (G->vr_projtest_g)->vr_gib;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = QCPP_SEQ (E (G->vr_projtest_g)->classname, qstr::monster_army);
-	}
-	if (t0 && t1)
+	if ((G->vr_projtest_g != G->world) && !E (G->vr_projtest_g)->vr_gib &&
+	    QCPP_SEQ (E (G->vr_projtest_g)->classname, qstr::monster_army))
 	{
 		// VR_Knockdown_RemoveBody(vr_projtest_g); // (the last case's body out of the way)
 		qc::VR_Knockdown_RemoveBody (G->vr_projtest_g);
@@ -433,15 +409,7 @@ void AD_ProjHitTest (float, Ent p)
 	// setorigin(g, g.origin);
 	bi::setorigin (Ent (g_), E (g_)->origin);
 	// g.health = scenario == 0 ? 1 : 100;
-	if (scenario == 0.0f)
-	{
-		ternary = 1.0f;
-	}
-	else
-	{
-		ternary = 100.0f;
-	}
-	Ent (g_).set (&qfields::health, ternary);
+	Ent (g_).set (&qfields::health, scenario == 0.0f ? 1.0f : 100.0f);
 	// g.think = SUB_Null;
 	Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// g.nextthink = -1;
@@ -453,15 +421,7 @@ void AD_ProjHitTest (float, Ent p)
 	// float wait = 0.1;
 	wait = 0.100000001f;
 	// cvar_set("vr_corpse_nogib", scenario == 2 ? "1" : "0"); // (the push's corpse kept whole: its motion measured)
-	if (scenario == 2.0f)
-	{
-		ternary_77507 = qstr::n1.id ();
-	}
-	else
-	{
-		ternary_77507 = qstr::n0.id ();
-	}
-	bi::cvar_set (qstr::vr_corpse_nogib, Str (ternary_77507));
+	bi::cvar_set (qstr::vr_corpse_nogib, Str (scenario == 2.0f ? qstr::n1.id () : qstr::n0.id ()));
 	// if(scenario == 1 || scenario == 2)
 	if ((scenario == 1.0f) || (scenario == 2.0f))
 	{

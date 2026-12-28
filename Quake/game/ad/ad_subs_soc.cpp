@@ -12,18 +12,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 constexpr int origin_z = 12;
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -90,8 +84,7 @@ void ad_gen_unique_no (Ent ad_targ)
 	{
 		// ad_targ.ad_entno_unique = rint(random()*1000) * rint(random()*1000);
 		t0 = qbi::rint (qbi::random () * 1000.0f);
-		t0 = t0 * qbi::rint (qbi::random () * 1000.0f);
-		ad_targ.set (&qfields::ad_entno_unique, t0);
+		ad_targ.set (&qfields::ad_entno_unique, t0 * qbi::rint (qbi::random () * 1000.0f));
 	}
 	// };
 }
@@ -117,10 +110,8 @@ float ad_CheckZeroVector (glm::vec3 ad_check_vec)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CheckZeroVector);
-	bool t0;
 	// if (ad_check_vec_x == 0 && ad_check_vec_y == 0 && ad_check_vec_z == 0)
-	t0 = (ad_check_vec.x == 0.0f) && (ad_check_vec.y == 0.0f);
-	if (t0 && (ad_check_vec.z == 0.0f))
+	if ((ad_check_vec.x == 0.0f) && (ad_check_vec.y == 0.0f) && (ad_check_vec.z == 0.0f))
 	{
 		// return ad_TRUE;
 		return 1.0f;
@@ -148,17 +139,13 @@ glm::vec3 ad_CheckRangeVector (glm::vec3 ad_mrange)
 glm::vec3 ad_bbox_volume (Ent ad_targ)
 {
 	const FnFrame frame (fnum::ad_bbox_volume);
-	float t0;
 	glm::vec3 ad_retvec;
 	// ad_retvec_x = fabs(ad_targ.ad_bbmins_x) + fabs(ad_targ.ad_bbmaxs_x);
-	t0 = qbi::fabs (E (ad_targ)->ad_bbmins.x);
-	ad_retvec.x = t0 + qbi::fabs (E (ad_targ)->ad_bbmaxs.x);
+	ad_retvec.x = qbi::fabs (E (ad_targ)->ad_bbmins.x) + qbi::fabs (E (ad_targ)->ad_bbmaxs.x);
 	// ad_retvec_y = fabs(ad_targ.ad_bbmins_y) + fabs(ad_targ.ad_bbmaxs_y);
-	t0 = qbi::fabs (E (ad_targ)->ad_bbmins.y);
-	ad_retvec.y = t0 + qbi::fabs (E (ad_targ)->ad_bbmaxs.y);
+	ad_retvec.y = qbi::fabs (E (ad_targ)->ad_bbmins.y) + qbi::fabs (E (ad_targ)->ad_bbmaxs.y);
 	// ad_retvec_z = fabs(ad_targ.ad_bbmins_z) + fabs(ad_targ.ad_bbmaxs_z);
-	t0 = qbi::fabs (E (ad_targ)->ad_bbmins.z);
-	ad_retvec.z = t0 + qbi::fabs (E (ad_targ)->ad_bbmaxs.z);
+	ad_retvec.z = qbi::fabs (E (ad_targ)->ad_bbmins.z) + qbi::fabs (E (ad_targ)->ad_bbmaxs.z);
 	// return ad_retvec;
 	return ad_retvec;
 }
@@ -201,32 +188,25 @@ glm::vec3 ad_bmodel_bborigin (Ent ad_bmodel_ent)
 glm::vec3 ad_vecrand (float ad_base, float ad_rndmix, float ad_plusminus)
 {
 	const FnFrame frame (fnum::ad_vecrand);
-	float t3;
 	glm::vec3 ad_vecmix;
 	// if (ad_plusminus) {
 	if (ad_plusminus != 0.0f)
 	{
 		// ad_vecmix_x = ad_base + ad_crandom() * ad_rndmix;
-		t3 = qc::ad_crandom () * ad_rndmix;
-		ad_vecmix.x = ad_base + t3;
+		ad_vecmix.x = ad_base + (qc::ad_crandom () * ad_rndmix);
 		// ad_vecmix_y = ad_base + ad_crandom() * ad_rndmix;
-		t3 = qc::ad_crandom () * ad_rndmix;
-		ad_vecmix.y = ad_base + t3;
+		ad_vecmix.y = ad_base + (qc::ad_crandom () * ad_rndmix);
 		// ad_vecmix_z = ad_base + ad_crandom() * ad_rndmix;
-		t3 = qc::ad_crandom () * ad_rndmix;
-		ad_vecmix.z = ad_base + t3;
+		ad_vecmix.z = ad_base + (qc::ad_crandom () * ad_rndmix);
 		// return ad_vecmix;
 		return ad_vecmix;
 	}
 	// ad_vecmix_x = ad_base + random() * ad_rndmix;
-	t3 = qbi::random () * ad_rndmix;
-	ad_vecmix.x = ad_base + t3;
+	ad_vecmix.x = ad_base + (qbi::random () * ad_rndmix);
 	// ad_vecmix_y = ad_base + random() * ad_rndmix;
-	t3 = qbi::random () * ad_rndmix;
-	ad_vecmix.y = ad_base + t3;
+	ad_vecmix.y = ad_base + (qbi::random () * ad_rndmix);
 	// ad_vecmix_z = ad_base + random() * ad_rndmix;
-	t3 = qbi::random () * ad_rndmix;
-	ad_vecmix.z = ad_base + t3;
+	ad_vecmix.z = ad_base + (qbi::random () * ad_rndmix);
 	// return ad_vecmix;
 	return ad_vecmix;
 }
@@ -372,8 +352,8 @@ void ad_ent_floorcheck (Ent ad_source, float ad_floor_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ent_floorcheck);
-	float t2 = F (86474); // (read before written on a path: the VM's slot)
-	float ad_trace_dist, t1;
+	float t2;
+	float ad_trace_dist;
 	glm::vec3 ad_trace_pos1;
 	// ad_trace_pos1 = ad_source.origin;
 	ad_trace_pos1 = E (ad_source)->origin;
@@ -384,12 +364,7 @@ void ad_ent_floorcheck (Ent ad_source, float ad_floor_dist)
 	// ad_trace_dist = ad_source.origin_z - trace_endpos_z;
 	ad_trace_dist = E (ad_source)->origin.z - G->trace_endpos.z;
 	// if (ad_trace_dist > ad_floor_dist && ad_source.flags & ad_FL_ONGROUND) {
-	t1 = ad_trace_dist > ad_floor_dist;
-	if (QI (t1))
-	{
-		t2 = (float)((int)E (ad_source)->flags & (int)qk::FL_ONGROUND);
-	}
-	if (t1 && t2)
+	if ((ad_trace_dist > ad_floor_dist) && (float)((int)E (ad_source)->flags & (int)qk::FL_ONGROUND))
 	{
 		// ad_source.oldorigin = ad_source.origin;
 		ad_source.set (&qfields::oldorigin, E (ad_source)->origin);
@@ -401,11 +376,10 @@ void ad_ent_floorcheck (Ent ad_source, float ad_floor_dist)
 		if (qvne (E (ad_source)->oldorigin, E (ad_source)->origin))
 		{
 			// ad_source.flags = ad_source.flags - (ad_source.flags & ad_FL_ONGROUND);
-			t1 = E (ad_source)->flags - (float)((int)E (ad_source)->flags & (int)qk::FL_ONGROUND);
-			ad_source.set (&qfields::flags, t1);
+			ad_source.set (&qfields::flags,
+			               E (ad_source)->flags - (float)((int)E (ad_source)->flags & (int)qk::FL_ONGROUND));
 			// ad_source.velocity_z = 10 + 10*random();
-			t1 = 10.0f * qbi::random ();
-			QSETF (ad_source, fld::velocity_z, 445479, 10.0f + t1);
+			QSETF (ad_source, fld::velocity_z, 445479, 10.0f + (10.0f * qbi::random ()));
 			// if (ad_source.ad_classgroup == ad_CG_AMMOITEM && ad_source.ad_attachment) {
 			if ((E (ad_source)->ad_classgroup == qk::ad_CG_AMMOITEM) && E (ad_source)->ad_attachment.bits ())
 			{
@@ -429,7 +403,7 @@ float ad_check_skycontent (Ent self, glm::vec3 ad_targ_origin)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_skycontent);
 	float ad_surfnum;
-	int ad_texturename, t0;
+	int ad_texturename;
 	// if (self.owner.ad_proj_noskycheck == ad_TRUE) return ad_FALSE;
 	if (E (self->owner)->ad_proj_noskycheck == 1.0f)
 	{
@@ -448,8 +422,7 @@ float ad_check_skycontent (Ent self, glm::vec3 ad_targ_origin)
 		// ad_texturename = getsurfacetexture(world, ad_surfnum);
 		ad_texturename = bi::getsurfacetexture (G->world, ad_surfnum).id ();
 		// if (strncasecmp(ad_texturename, "SKY", 3) == 0) return ad_TRUE;
-		t0 = QI (bi::strncasecmp (Str (ad_texturename), qstr::sky, 3.0f) == 0.0f);
-		if (!t0)
+		if (!(bi::strncasecmp (Str (ad_texturename), qstr::sky, 3.0f) == 0.0f))
 		{
 			return 0.0f;
 		}
@@ -477,8 +450,7 @@ float ad_check_skyvector (Ent self, glm::vec3 ad_bborg, float ad_bbx, float ad_b
 	// ad_skyorg_z = ad_bborg_z + ad_bbz;
 	ad_skyorg.z = ad_bborg.z + ad_bbz;
 	// if (ad_check_skycontent(ad_skyorg) == ad_TRUE) return ad_TRUE;
-	F (OFS_RETURN) = qc::ad_check_skycontent (self, ad_skyorg);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_skycontent (self, ad_skyorg) == 1.0f)
 	{
 		return 1.0f;
 	}
@@ -492,7 +464,6 @@ float ad_entity_pcontent (Ent self, glm::vec3 ad_pc_org)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_entity_pcontent);
 	float ad_pcontent;
-	bool t0;
 	// ad_pcontent = pointcontents(ad_pc_org);
 	ad_pcontent = bi::pointcontents (ad_pc_org);
 	// if (ad_pcontent == ad_CONTENT_SOLID) return ad_TRUE;
@@ -501,8 +472,7 @@ float ad_entity_pcontent (Ent self, glm::vec3 ad_pc_org)
 		return 1.0f;
 	}
 	// if (ad_check_skycontent(ad_pc_org)) return ad_TRUE;
-	t0 = qc::ad_check_skycontent (self, ad_pc_org) != 0.0f;
-	if (t0)
+	if (qc::ad_check_skycontent (self, ad_pc_org) != 0.0f)
 	{
 		return 1.0f;
 	}
@@ -636,11 +606,9 @@ void ad_spawn_marker (glm::vec3 ad_marker_org, float ad_marker_type)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_spawn_marker);
-	float t0;
 	int ad_marker;
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) return;
-	t0 = qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f)
 	{
 		return;
 	}
@@ -680,11 +648,9 @@ void ad_spawn_arrow (glm::vec3 ad_marker_org, glm::vec3 ad_marker_ang, float ad_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_spawn_arrow);
-	float t0;
 	int ad_marker;
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) return;
-	t0 = qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f)
 	{
 		return;
 	}
@@ -714,8 +680,7 @@ void ad_spawn_arrow (glm::vec3 ad_marker_org, glm::vec3 ad_marker_ang, float ad_
 	// ad_marker.frame = 0;
 	Ent (ad_marker).set (&qfields::frame, 0.0f);
 	// ad_marker.alpha = 0.5 + random()*0.5;
-	t0 = qbi::random () * 0.5f;
-	Ent (ad_marker).set (&qfields::alpha, 0.5f + t0);
+	Ent (ad_marker).set (&qfields::alpha, 0.5f + (qbi::random () * 0.5f));
 	// if (ad_engine == ad_ENG_DPEXT) ad_marker.effects = ad_marker.effects + ad_EF_NOSHADOW;
 	if (G->ad_engine == qk::ad_ENG_DPEXT)
 	{
@@ -753,10 +718,8 @@ void ad_monster_devmarker (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_devmarker);
-	float t0;
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) return;
-	t0 = qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f)
 	{
 		return;
 	}
@@ -973,8 +936,7 @@ float ad_SUB_Elevation (Ent self, float ad_theta, glm::vec3 ad_sorg, glm::vec3 a
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_Elevation);
-	float t2 = F (86474); // (read before written on a path: the VM's slot)
-	float ad_a, ad_b, ad_c, y, z, ad_tan_theta, ad_dist, ad_sperc, t1;
+	float ad_a, ad_b, ad_c, y, z, ad_tan_theta, ad_dist, ad_sperc;
 	glm::vec3 ad_ofs, ad_vec, ad_eorg;
 	// if (self.ad_classtype == ad_CT_MONSPIDER) ad_mdest = ad_mdest + ad_ELEV_SPID_OFS;
 	if (self->ad_classtype == qk::ad_CT_MONSPIDER)
@@ -987,18 +949,9 @@ float ad_SUB_Elevation (Ent self, float ad_theta, glm::vec3 ad_sorg, glm::vec3 a
 		ad_mdest = ad_mdest + qk::ad_ELEV_VIEW_OFS;
 		// if (self.ad_classgroup != ad_CG_ZOMBIE && self.ad_classtype != ad_CT_MONSPIDER
 	}
-	t1 = self->ad_classgroup != qk::ad_CG_ZOMBIE;
-	if (QI (t1))
-	{
-		t2 = self->ad_classtype != qk::ad_CT_MONSPIDER;
-	}
-	t1 = t1 && t2;
 	// && self.ad_classtype != ad_CT_MONBOGLORD) {
-	if (QI (t1))
-	{
-		t2 = self->ad_classtype != qk::ad_CT_MONBOGLORD;
-	}
-	if (t1 && t2)
+	if ((self->ad_classgroup != qk::ad_CG_ZOMBIE) && (self->ad_classtype != qk::ad_CT_MONSPIDER) &&
+	    (self->ad_classtype != qk::ad_CT_MONBOGLORD))
 	{
 		// ad_vec = ad_mdest - ad_sorg;
 		ad_vec = ad_mdest - ad_sorg;

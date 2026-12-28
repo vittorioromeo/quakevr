@@ -12,9 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int frame = 30;
@@ -24,9 +21,6 @@ constexpr int ad_pos3_z = 3077;
 constexpr int ad_finaldest_z = 3070;
 constexpr int angles = 19;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -196,20 +190,14 @@ void ad_Animate_HazardProjectile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Animate_HazardProjectile);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
+	float t1;
 	int t0;
 	glm::vec3 v0;
 	// if (self.owner.ad_part_exitbusy > 0 && self.ad_part_exitbusy == ad_FALSE) {
-	t0 = QI (E (self->owner)->ad_part_exitbusy > 0.0f);
-	if (t0)
-	{
-		t1 = self->ad_part_exitbusy == 0.0f;
-	}
-	if (QF (t0) && t1)
+	if ((E (self->owner)->ad_part_exitbusy > 0.0f) && (self->ad_part_exitbusy == 0.0f))
 	{
 		// if (random() < 0.5) self.ad_attack_finished = 0;
-		t0 = QI (qbi::random () < 0.5f);
-		if (t0)
+		if (qbi::random () < 0.5f)
 		{
 			self.set (&qfields::ad_attack_finished, 0.0f);
 			// else self.ad_attack_finished = time + 0.05;
@@ -219,13 +207,7 @@ void ad_Animate_HazardProjectile (Ent self)
 			self.set (&qfields::ad_attack_finished, G->time + 0.0500000007f);
 			// if (self.ad_part_exitpuff && random() < 0.5)
 		}
-		t0 = QI (self->ad_part_exitpuff);
-		t1 = QF (t0) != 0.0f;
-		if (QI (t1))
-		{
-			t1 = qbi::random () < 0.5f;
-		}
-		if (QF (t0) && t1)
+		if (self->ad_part_exitpuff && (qbi::random () < 0.5f))
 		{
 			// self.ad_part_exitpuff = ad_FALSE;
 			self.set (&qfields::ad_part_exitpuff, 0.0f);
@@ -293,23 +275,18 @@ void ad_Animate_HazardProjectile (Ent self)
 	}
 	else
 	{
-		t0 = QI (qbi::random () < 0.0500000007f);
-		if (t0)
+		if (qbi::random () < 0.0500000007f)
 		{
 			qc::ad_SpawnProjectileSmoke (self->origin, 200.0f, 50.0f, 250.0f);
 		}
 		// if (random() < self.ad_part_chance)
-		F (OFS_RETURN) = qbi::random ();
-		if (F (OFS_RETURN) < self->ad_part_chance)
+		if (qbi::random () < self->ad_part_chance)
 		{
 			// ad_particle_explode(self.origin+self.ad_part_ofs, self.ad_part_base+random()*self.ad_part_rand, self.ad_part_life+random(), self.ad_part_style, 0);
 			v0 = self->origin + self->ad_part_ofs;
 			t0 = QI (self->ad_part_base);
-			F (OFS_RETURN) = qbi::random ();
-			t0 = QI (QF (t0) + (F (OFS_RETURN) * self->ad_part_rand));
-			t1 = self->ad_part_life;
-			t1 = t1 + qbi::random ();
-			qc::ad_particle_explode (self, v0, QF (t0), t1, self->ad_part_style, 0.0f);
+			t0 = QI (QF (t0) + (qbi::random () * self->ad_part_rand));
+			qc::ad_particle_explode (self, v0, QF (t0), self->ad_part_life + qbi::random (), self->ad_part_style, 0.0f);
 		}
 		// self.think = ad_Animate_HazardProjectile;
 	}
@@ -332,8 +309,7 @@ void ad_Touch_HazardProjectile ()
 		return;
 	}
 	// if (ad_check_skycontent(self.origin)) { ad_HazardProjectile_Finished(self); return;}
-	t0 = qc::ad_check_skycontent (game::self (), E (G->self)->origin) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_skycontent (game::self (), E (G->self)->origin) != 0.0f)
 	{
 		qc::ad_HazardProjectile_Finished (G->self);
 		return;
@@ -399,9 +375,7 @@ void ad_Touch_HazardProjectile ()
 				if (!(E (G->self)->cnt > 0.0f))
 					break;
 				// self.dmg = self.dmg + random();
-				t0 = E (G->self)->dmg;
-				t0 = t0 + qbi::random ();
-				game::self ().set (&qfields::dmg, t0);
+				game::self ().set (&qfields::dmg, E (G->self)->dmg + qbi::random ());
 				// self.cnt = self.cnt - 1;
 				game::self ().set (&qfields::cnt, E (G->self)->cnt - 1.0f);
 			}
@@ -432,8 +406,7 @@ void ad_Touch_HazardProjectile ()
 		// if (self.dmg > 0) self.dmg = floor(self.ad_infightextra * self.dmg);
 		if (E (G->self)->dmg > 0.0f)
 		{
-			t1 = QI (E (G->self)->dmg);
-			game::self ().set (&qfields::dmg, qbi::floor (E (G->self)->ad_infightextra * QF (t1)));
+			game::self ().set (&qfields::dmg, qbi::floor (E (G->self)->ad_infightextra * E (G->self)->dmg));
 		}
 		// if (self.dmg > 0) {
 		if (!(E (G->self)->dmg > 0.0f))
@@ -445,20 +418,14 @@ void ad_Touch_HazardProjectile ()
 		// ad_T_Damage (other, self, self.owner, self.dmg, ad_DAMARMOR);
 		qc::ad_T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg, qk::ad_DAMARMOR);
 		// if (self.ad_part_soundtouch != "" && self.ad_part_soundtimer < time) {
-		t0 = QCPP_SNE (E (G->self)->ad_part_soundtouch, qstr::empty);
-		if (QI (t0))
-		{
-			t1 = QI (E (G->self)->ad_part_soundtimer < G->time);
-		}
-		if (!(t0 && QF (t1)))
+		if (!(QCPP_SNE (E (G->self)->ad_part_soundtouch, qstr::empty) && (E (G->self)->ad_part_soundtimer < G->time)))
 		{
 			return;
 		}
 		// self.ad_part_soundtimer = time + 0.3;
 		game::self ().set (&qfields::ad_part_soundtimer, G->time + 0.300000012f);
 		// self.volume = 0.5 + (random() * 0.5);
-		t0 = qbi::random () * 0.5f;
-		game::self ().set (&qfields::volume, 0.5f + t0);
+		game::self ().set (&qfields::volume, 0.5f + (qbi::random () * 0.5f));
 		// sound (self, ad_CHAN_WEAPON, self.ad_part_soundtouch, self.volume, ad_ATTN_FEET);
 		qc::sound (G->self,
 		           qk::CHAN_WEAPON,
@@ -509,8 +476,7 @@ void ad_Launch_Flame (Ent ad_targ,
 	const FnFrame frame (fnum::ad_Launch_Flame);
 	float t0, t1;
 	// if ( !(ad_HazardProjectile_CheckLimit(ad_targ,1)) ) return;
-	t0 = qc::ad_HazardProjectile_CheckLimit (ad_targ, 1.0f);
-	if (!QI (t0))
+	if (!QI (qc::ad_HazardProjectile_CheckLimit (ad_targ, 1.0f)))
 	{
 		return;
 	}
@@ -565,8 +531,7 @@ void ad_Launch_Flame (Ent ad_targ,
 		// ad_newmis.ad_attack_finished = time + ad_LIFE_FLAME + random() + random();
 		t0 = G->time + qk::ad_LIFE_FLAME;
 		t0 = t0 + qbi::random ();
-		t0 = t0 + qbi::random ();
-		G->ad_newmis.set (&qfields::ad_attack_finished, t0);
+		G->ad_newmis.set (&qfields::ad_attack_finished, t0 + qbi::random ());
 		// else ad_newmis.ad_attack_finished = time + ad_proj_life;
 	}
 	else
@@ -587,8 +552,7 @@ void ad_Launch_Flame (Ent ad_targ,
 	if (ad_proj_size <= 0.0f)
 	{
 		// ad_newmis.lip = random();
-		F (OFS_RETURN) = qbi::random ();
-		G->ad_newmis.set (&qfields::lip, F (OFS_RETURN));
+		G->ad_newmis.set (&qfields::lip, qbi::random ());
 		// if (ad_newmis.lip < 0.2) ad_proj_size = ad_FLAME_MED;
 		if (E (G->ad_newmis)->lip < 0.200000003f)
 		{
@@ -659,9 +623,7 @@ void ad_Launch_Flame (Ent ad_targ,
 	}
 	bi::setsize (G->ad_newmis, E (G->ad_newmis)->ad_bbmins, E (G->ad_newmis)->ad_bbmaxs);
 	// ad_newmis.ad_walkframe = rint(random() * ad_FRAME_FLAME);
-	F (OFS_RETURN) = qbi::random ();
-	F (OFS_RETURN) = qbi::rint (F (OFS_RETURN) * qk::ad_FRAME_FLAME);
-	G->ad_newmis.set (&qfields::ad_walkframe, F (OFS_RETURN));
+	G->ad_newmis.set (&qfields::ad_walkframe, qbi::rint (qbi::random () * qk::ad_FRAME_FLAME));
 	// if (ad_newmis.ad_walkframe >= ad_FRAME_FLAME) ad_newmis.ad_walkframe = 0;
 	if (E (G->ad_newmis)->ad_walkframe >= qk::ad_FRAME_FLAME)
 	{
@@ -674,8 +636,7 @@ void ad_Launch_Flame (Ent ad_targ,
 	// ad_newmis.avelocity = '0 0 0';
 	G->ad_newmis.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// ad_newmis.lip = random();
-	F (OFS_RETURN) = qbi::random ();
-	G->ad_newmis.set (&qfields::lip, F (OFS_RETURN));
+	G->ad_newmis.set (&qfields::lip, qbi::random ());
 	// if (ad_newmis.lip < 0.25) ad_newmis.noise = "ambience/flames1.wav";
 	if (E (G->ad_newmis)->lip < 0.25f)
 	{
@@ -722,15 +683,13 @@ void ad_Fire_Trail ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Fire_Trail);
 	float ad_trblocked, ad_trstepup, t0;
-	glm::vec3 v0;
 	// if (self.count < 0) return;
 	if (E (G->self)->count < 0.0f)
 	{
 		return;
 	}
 	// if ( !(ad_HazardProjectile_CheckLimit(self.owner,1)) ) ad_trblocked = ad_TRUE;
-	t0 = qc::ad_HazardProjectile_CheckLimit (Ent (QI (E (G->self)->owner.bits ())), 1.0f);
-	if (!QI (t0))
+	if (!QI (qc::ad_HazardProjectile_CheckLimit (Ent (QI (E (G->self)->owner.bits ())), 1.0f)))
 	{
 		ad_trblocked = 1.0f;
 		// else {
@@ -741,8 +700,8 @@ void ad_Fire_Trail ()
 		ad_trstepup = 0.0f;
 		ad_trblocked = 0.0f;
 		// self.pos2 = self.pos1 + (self.movedir * self.owner.ad_proj_trdist);
-		v0 = E (G->self)->pos1 + (E (G->self)->movedir * E (E (G->self)->owner)->ad_proj_trdist);
-		game::self ().set (&qfields::pos2, v0);
+		game::self ().set (&qfields::pos2,
+		                   E (G->self)->pos1 + (E (G->self)->movedir * E (E (G->self)->owner)->ad_proj_trdist));
 		// if (pointcontents(self.pos2) == ad_CONTENT_SOLID) {
 		if (bi::pointcontents (E (G->self)->pos2) == qk::CONTENT_SOLID)
 		{
@@ -804,8 +763,7 @@ void ad_Fire_Trail ()
 			// self.height = self.owner.ad_proj_trlife + random() + random();
 			t0 = E (E (G->self)->owner)->ad_proj_trlife;
 			t0 = t0 + qbi::random ();
-			t0 = t0 + qbi::random ();
-			game::self ().set (&qfields::height, t0);
+			game::self ().set (&qfields::height, t0 + qbi::random ());
 			// self.ad_pos3 = ad_vecrand(0, self.owner.ad_proj_trwobble, ad_TRUE);
 			QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, E (E (G->self)->owner)->ad_proj_trwobble, 1.0f));
 			QSETV3 (G->self, fld::ad_pos3, 474161, QV (OFS_RETURN));
@@ -861,10 +819,8 @@ void ad_Launch_Trail (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pro
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Launch_Trail);
-	float t0;
 	// if ( !(ad_HazardProjectile_CheckLimit(self,1)) ) return;
-	t0 = qc::ad_HazardProjectile_CheckLimit (self, 1.0f);
-	if (!QI (t0))
+	if (!QI (qc::ad_HazardProjectile_CheckLimit (self, 1.0f)))
 	{
 		return;
 	}
@@ -1007,8 +963,7 @@ void ad_Launch_Hazard (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 a
 	float t0;
 	int t1;
 	// if ( !(ad_HazardProjectile_CheckLimit(self,1)) ) return;
-	t0 = qc::ad_HazardProjectile_CheckLimit (self, 1.0f);
-	if (!QI (t0))
+	if (!QI (qc::ad_HazardProjectile_CheckLimit (self, 1.0f)))
 	{
 		return;
 	}
@@ -1035,8 +990,7 @@ void ad_Launch_Hazard (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 a
 	// ad_newmis.ad_attack_finished = time + ad_LIFE_HAZARD + random() + random();
 	t0 = G->time + qk::ad_LIFE_HAZARD;
 	t0 = t0 + qbi::random ();
-	t0 = t0 + qbi::random ();
-	G->ad_newmis.set (&qfields::ad_attack_finished, t0);
+	G->ad_newmis.set (&qfields::ad_attack_finished, t0 + qbi::random ());
 	// ad_newmis.ad_proj_source = self;
 	G->ad_newmis.set (&qfields::ad_proj_source, self);
 	// ad_HazardProjectile_AddCounter(ad_newmis);

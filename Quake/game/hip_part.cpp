@@ -11,18 +11,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int dest1 = 505;
 constexpr int dest1_z = 507;
 constexpr int dest1_y = 506;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -55,6 +49,7 @@ void particlefield_XZ (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_XZ);
+	float t90;
 	float t0, t9;
 	glm::vec3 pos, start, end;
 	// vector pos = '0 0 0';
@@ -65,8 +60,8 @@ void particlefield_XZ (Ent self)
 	if (QI (t9))
 	{
 		// (counter_GetCount(other) != self.cnt))
-		F (OFS_RETURN) = qc::counter_GetCount (G->other);
-		t9 = F (OFS_RETURN) != self->cnt;
+		t90 = qc::counter_GetCount (G->other);
+		t9 = t90 != self->cnt;
 	}
 	if (t0 && t9)
 	{
@@ -82,8 +77,7 @@ void particlefield_XZ (Ent self)
 		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// if(!checkclient())
-	t0 = bi::checkclient ().bits ();
-	if (!QI (t0))
+	if (!QI (bi::checkclient ().bits ()))
 	{
 		// return;
 		return;
@@ -128,6 +122,7 @@ void particlefield_YZ (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_YZ);
+	float t90;
 	float t0, t9;
 	glm::vec3 pos, start, end;
 	// vector pos = '0 0 0';
@@ -138,8 +133,8 @@ void particlefield_YZ (Ent self)
 	if (QI (t9))
 	{
 		// (counter_GetCount(other) != self.cnt))
-		F (OFS_RETURN) = qc::counter_GetCount (G->other);
-		t9 = F (OFS_RETURN) != self->cnt;
+		t90 = qc::counter_GetCount (G->other);
+		t9 = t90 != self->cnt;
 	}
 	if (t0 && t9)
 	{
@@ -155,8 +150,7 @@ void particlefield_YZ (Ent self)
 		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// if(!checkclient())
-	t0 = bi::checkclient ().bits ();
-	if (!QI (t0))
+	if (!QI (bi::checkclient ().bits ()))
 	{
 		// return;
 		return;
@@ -201,6 +195,7 @@ void particlefield_XY (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_XY);
+	float t90;
 	float t0, t9;
 	glm::vec3 pos, start, end;
 	// vector pos = '0 0 0';
@@ -211,8 +206,8 @@ void particlefield_XY (Ent self)
 	if (QI (t9))
 	{
 		// (counter_GetCount(other) != self.cnt))
-		F (OFS_RETURN) = qc::counter_GetCount (G->other);
-		t9 = F (OFS_RETURN) != self->cnt;
+		t90 = qc::counter_GetCount (G->other);
+		t9 = t90 != self->cnt;
 	}
 	if (t0 && t9)
 	{
@@ -228,8 +223,7 @@ void particlefield_XY (Ent self)
 		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// if(!checkclient())
-	t0 = bi::checkclient ().bits ();
-	if (!QI (t0))
+	if (!QI (bi::checkclient ().bits ()))
 	{
 		// return;
 		return;
@@ -318,7 +312,6 @@ void func_particlefield (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_particlefield);
-	float t0;
 	// if(!self.color)
 	if (!QI (self->color))
 	{
@@ -364,8 +357,7 @@ void func_particlefield (Ent self)
 			// self.use = particlefield_XY;
 			self.set (&qfields::use, game::Fn (fnum::particlefield_XY));
 			// self.dest1_z = (self.dest1_z + self.dest2_z) / 2;
-			t0 = (self->dest1.z + self->dest2.z) / 2.0f;
-			QSETF (self, fld::dest1_z, 375060, t0);
+			QSETF (self, fld::dest1_z, 375060, (self->dest1.z + self->dest2.z) / 2.0f);
 			// else
 			// self.use = particlefield_XZ;
 		}
@@ -373,8 +365,7 @@ void func_particlefield (Ent self)
 		{
 			self.set (&qfields::use, game::Fn (fnum::particlefield_XZ));
 			// self.dest1_y = (self.dest1_y + self.dest2_y) / 2;
-			t0 = (self->dest1.y + self->dest2.y) / 2.0f;
-			QSETF (self, fld::dest1_y, 375069, t0);
+			QSETF (self, fld::dest1_y, 375069, (self->dest1.y + self->dest2.y) / 2.0f);
 			// else
 			// if(self.dest_y > self.dest_x)
 		}
@@ -384,8 +375,7 @@ void func_particlefield (Ent self)
 		// self.use = particlefield_YZ;
 		self.set (&qfields::use, game::Fn (fnum::particlefield_YZ));
 		// self.dest1_x = (self.dest1_x + self.dest2_x) / 2;
-		t0 = (self->dest1.x + self->dest2.x) / 2.0f;
-		QSETF (self, fld::dest1, 375082, t0);
+		QSETF (self, fld::dest1, 375082, (self->dest1.x + self->dest2.x) / 2.0f);
 		// else
 		// self.use = particlefield_XZ;
 	}
@@ -393,8 +383,7 @@ void func_particlefield (Ent self)
 	{
 		self.set (&qfields::use, game::Fn (fnum::particlefield_XZ));
 		// self.dest1_y = (self.dest1_y + self.dest2_y) / 2;
-		t0 = (self->dest1.y + self->dest2.y) / 2.0f;
-		QSETF (self, fld::dest1_y, 375091, t0);
+		QSETF (self, fld::dest1_y, 375091, (self->dest1.y + self->dest2.y) / 2.0f);
 		// if(self.noise != NULLSTR)
 	}
 	if (QI (QCPP_SNE (self->noise, I (616))))

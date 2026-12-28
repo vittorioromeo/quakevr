@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -39,10 +30,8 @@ float VR_Pack_AD ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_AD);
-	float t0;
 	// return cvar_hget(cvarh_vr_ad_status) == 1;
-	t0 = qbi::cvar_hget (G->cvarh_vr_ad_status) == 1.0f;
-	return t0;
+	return float (qbi::cvar_hget (G->cvarh_vr_ad_status) == 1.0f);
 }
 
 // vr_ad_defs.qc:14
@@ -51,8 +40,7 @@ float AD_Rules ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_Rules);
 	// float() AD_Rules = { return VR_Ruleset() == VR_RULES_AD; };
-	F (OFS_RETURN) = qc::VR_Ruleset ();
-	return F (OFS_RETURN) == qk::VR_RULES_AD;
+	return qc::VR_Ruleset () == qk::VR_RULES_AD;
 }
 
 // vr_ad_defs.qc:18
@@ -60,16 +48,8 @@ float VR_AD_FeatureScope (float scope)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_FeatureScope);
-	float t0;
-	bool t1;
 	// return cvar_hget(cvarh_vr_ad_mounted) && (scope == 2 || (scope == 1 && AD_Rules()));
-	t0 = qbi::cvar_hget (G->cvarh_vr_ad_mounted);
-	t1 = t0 != 0.0f;
-	if (t1)
-	{
-		t1 = scope == 2.0f || (scope == 1.0f && qc::AD_Rules ());
-	}
-	return t0 && t1;
+	return qbi::cvar_hget (G->cvarh_vr_ad_mounted) && (scope == 2.0f || (scope == 1.0f && qc::AD_Rules ()));
 }
 
 // vr_ad_defs.qc:26

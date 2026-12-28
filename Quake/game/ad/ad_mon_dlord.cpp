@@ -14,15 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -236,8 +227,6 @@ void ad_dlord_run (float ad_movespd)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dlord_run);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -257,17 +246,10 @@ void ad_dlord_run (float ad_movespd)
 	if (E (G->self)->enemy)
 	{
 		// if (self.ad_walkframe > 0 && self.ad_attack_timer < time) {
-		t0 = E (G->self)->ad_walkframe > 0.0f;
-		if (QI (t0))
-		{
-			t1 = E (G->self)->ad_attack_timer < G->time;
-		}
-		if (t0 && t1)
+		if ((E (G->self)->ad_walkframe > 0.0f) && (E (G->self)->ad_attack_timer < G->time))
 		{
 			// self.ad_attack_timer = time + 1 + random();
-			t0 = G->time + 1.0f;
-			t0 = t0 + qbi::random ();
-			game::self ().set (&qfields::ad_attack_timer, t0);
+			game::self ().set (&qfields::ad_attack_timer, (G->time + 1.0f) + qbi::random ());
 			// ad_enemy_vis = ad_visible(self.enemy);
 			G->ad_enemy_vis = qc::ad_visible (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
 			// if (!ad_enemy_vis) self.think = ad_dlord_fast1;
@@ -294,7 +276,7 @@ void ad_dlord_lightning (float ad_zoffset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dlord_lightning);
-	float t4;
+	float t90;
 	glm::vec3 ad_org, ad_dir, ad_sword_offset, v0;
 	// if (self.health < 1) return; // Alive?
 	if (E (G->self)->health < 1.0f)
@@ -325,8 +307,8 @@ void ad_dlord_lightning (float ad_zoffset)
 	// ad_dir = normalize (ad_dir);
 	ad_dir = qbi::normalize (ad_dir);
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
-	game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
+	t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
+	game::self ().set (&qfields::ad_enemydist, t90);
 	// traceline (ad_org, self.origin + ad_dir*self.ad_enemydist, ad_TRUE, self);
 	bi::traceline (ad_org, E (G->self)->origin + (ad_dir * E (G->self)->ad_enemydist), 1.0f, G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -349,8 +331,7 @@ void ad_dlord_lightning (float ad_zoffset)
 	// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
 	qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.z);
 	// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) {
-	t4 = qc::ad_ai_foundbreakable (G->self, G->trace_ent, 0.0f) != 0.0f;
-	if (QI (t4))
+	if (qc::ad_ai_foundbreakable (G->self, G->trace_ent, 0.0f) != 0.0f)
 	{
 		// ad_T_Damage (trace_ent, self, self, 80, ad_DAMARMOR);
 		qc::ad_T_Damage (G->trace_ent, G->self, G->self, 80.0f, qk::ad_DAMARMOR);
@@ -367,10 +348,8 @@ static void ad_dlord_magica7_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_dlord_magica7 =[ $magica7, ad_dlord_magica8 ] {
-	bool t0;
 	// if (VR_AimCone_Wait(ad_dlord_magica7, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_dlord_magica7), qk::VR_AIM_NARROW) != 0.0f;
-	if (t0)
+	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_dlord_magica7), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -434,8 +413,6 @@ void ad_dlord_attackb (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dlord_attackb);
-	float t2;
-	int t3;
 	glm::vec3 ad_org, ad_dir, ad_offang, v0;
 	// self.ad_attack_chance = self.ad_attack_chance + 1;
 	self.set (&qfields::ad_attack_chance, self->ad_attack_chance + 1.0f);
@@ -444,8 +421,7 @@ void ad_dlord_attackb (Ent self)
 	// sound (self, ad_CHAN_WEAPON, "hknight/attack1.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::hknight_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() < 0.4) self.ad_weaponstate = 0;
-	t2 = qbi::random () < 0.400000006f;
-	if (QI (t2))
+	if (qbi::random () < 0.400000006f)
 	{
 		self.set (&qfields::ad_weaponstate, 0.0f);
 		// else {
@@ -453,8 +429,7 @@ void ad_dlord_attackb (Ent self)
 	}
 	else
 	{
-		t2 = qbi::random () <= 0.699999988f;
-		if (QI (t2))
+		if (qbi::random () <= 0.699999988f)
 		{
 			self.set (&qfields::ad_weaponstate, -1.0f);
 			// else self.ad_weaponstate = 1;
@@ -478,9 +453,7 @@ void ad_dlord_attackb (Ent self)
 	// ad_dir = normalize (v_forward);
 	ad_dir = qbi::normalize (G->v_forward);
 	// ad_dir_z = 0 - ad_dir_z + (random() - 0.5) * 0.2;
-	t2 = 0.0f - ad_dir.z;
-	t3 = QI (qbi::random () - 0.5f);
-	ad_dir.z = t2 + (QF (t3) * 0.200000003f);
+	ad_dir.z = (0.0f - ad_dir.z) + ((qbi::random () - 0.5f) * 0.200000003f);
 	// self.ad_attack_speed = ad_SPEED_DLORDMISSILE + (ad_skill * ad_SPEED_DLORDSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_DLORDMISSILE + (G->ad_skill * qk::ad_SPEED_DLORDSKILL));
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_DLORD, self.ad_attack_speed);
@@ -512,8 +485,7 @@ static void ad_dlord_magicb9_act (Ent self)
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (VR_AimCone_Wait(ad_dlord_magicb9, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_dlord_magicb9), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_dlord_magicb9), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -531,8 +503,7 @@ static void ad_dlord_magicb9_act (Ent self)
 		if (self->ad_attack_chance < qk::ad_MONAI_DLORDMAX)
 		{
 			// if ( ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE) ) {
-			t0 = qc::ad_visxray (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f) != 0.0f;
-			if (QI (t0))
+			if (qc::ad_visxray (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f) != 0.0f)
 			{
 				// self.ad_attack_timer = time + 0.8;
 				self.set (&qfields::ad_attack_timer, G->time + 0.800000012f);
@@ -585,7 +556,6 @@ void ad_dlord_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dlord_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
@@ -594,8 +564,7 @@ void ad_dlord_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_dlord_die1 (); // Forward - standard
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_dlord_die1));
 			// };
@@ -646,10 +615,8 @@ void ad_monster_death_lord ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_death_lord);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -678,14 +645,12 @@ void ad_monster_death_lord ()
 	// self.ad_gib2sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib2sound, qk::ad_GIB_IMPACT_METALA);
 	// if (random() < 0.5) self.ad_gib3mdl = ad_string_null;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib3mdl, G->ad_string_null);
 	}
 	// if (random() < 0.5) self.ad_gib4mdl = ad_string_null;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib4mdl, G->ad_string_null);
 	}

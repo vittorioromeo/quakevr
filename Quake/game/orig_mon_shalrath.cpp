@@ -18,15 +18,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -129,10 +120,8 @@ static void shal_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() shal_walk1     =[      $walk2,       shal_walk2    ] {
-	bool t0;
 	// if(random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound(self, CHAN_VOICE, "shalrath/idle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shalrath_idle_wav, 1.0f, qk::ATTN_IDLE);
@@ -146,10 +135,8 @@ static void shal_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void() shal_run1     =[      $walk2,       shal_run2    ] {
-	bool t0;
 	// if(random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound(self, CHAN_VOICE, "shalrath/idle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shalrath_idle_wav, 1.0f, qk::ATTN_IDLE);
@@ -213,12 +200,11 @@ void ShalMissile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShalMissile);
-	float dist, flytime, t0;
+	float dist, flytime;
 	int missile;
 	glm::vec3 dir, v0;
 	// if(!VR_AI_ShotReady(self.origin + '0 0 10')) { return; }
-	t0 = qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 10.0f));
-	if (!QI (t0))
+	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 10.0f))))
 	{
 		return;
 	}
@@ -265,8 +251,7 @@ void ShalMissile (Ent self)
 	// missile.think = ShalHome;
 	Ent (missile).set (&qfields::think, game::Fn (fnum::ShalHome));
 	// if(MG3_Campaign())
-	t0 = qc::MG3_Campaign () != 0.0f;
-	if (QI (t0))
+	if (qc::MG3_Campaign () != 0.0f)
 	{
 		// missile.classname = "shal_missile"; // (Dawn of the Machine's balls keep apart: MG3_ShalSteer)
 		Ent (missile).set (&qfields::classname, qstr::shal_missile);
@@ -283,7 +268,6 @@ void ShalHome (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShalHome);
-	int t0;
 	glm::vec3 dir, vtemp;
 	// vtemp = VR_AI_HomePoint(self.enemy.origin + '0 0 10');
 	vtemp = qc::VR_AI_HomePoint (self, E (self->enemy)->origin + glm::vec3 (0.0f, 0.0f, 10.0f));
@@ -298,8 +282,7 @@ void ShalHome (Ent self)
 	// dir = normalize(vtemp - self.origin);
 	dir = qbi::normalize (vtemp - self->origin);
 	// if(MG3_ShalSteer(dir))
-	t0 = QI (qc::MG3_ShalSteer (self, dir) != 0.0f);
-	if (t0)
+	if (qc::MG3_ShalSteer (self, dir) != 0.0f)
 	{
 		// return; // QVR: Dawn of the Machine's (vr_mg3_bn.qc)
 		return;
@@ -372,11 +355,8 @@ void monster_shalrath (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_shalrath);
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
@@ -407,12 +387,7 @@ void monster_shalrath (Ent self)
 	// precache_sound2("shalrath/sight.wav");
 	bi::precache_sound2 (qstr::shalrath_sight_wav);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt){
-	t0 = !qc::VR_OtherFlags ();
-	if (QI (t0))
-	{
-		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
-	}
-	if ((t0 && t1) && !self->cnt)
+	if ((!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self->cnt)
 	{
 		// self.cnt = -1;
 		self.set (&qfields::cnt, -1.0f);

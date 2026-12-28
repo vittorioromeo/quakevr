@@ -11,9 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int cu_target3 = 4276;
@@ -24,9 +21,6 @@ constexpr int count = 527;
 constexpr int targetname = 91;
 constexpr int cu_rand = 1085;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -172,13 +166,7 @@ void cu_trigger_relay_use ()
 		return;
 	}
 	// if (self.spawnflags & cu_SPAWN_RELAY_HOLD && self.cu_attack_finished > time)
-	t0 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_RELAY_HOLD);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = self->cu_attack_finished > G->time;
-	}
-	if (t0 && t1)
+	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_RELAY_HOLD) && (self->cu_attack_finished > G->time))
 	{
 		// self.cu_attack_finished = time + self.wait;
 		self.set (&qfields::cu_attack_finished, G->time + self->wait);
@@ -302,10 +290,8 @@ void cu_trigger_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_relay);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -368,7 +354,7 @@ void cu_target_state_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_state_use);
 	const Ent self = game::self ();
-	float cu_mx, t0;
+	float cu_mx;
 	int cu_inc;
 	// if (self.cu_customflags & cu_CFL_LOCKED)
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
@@ -385,8 +371,7 @@ void cu_target_state_use ()
 		if (cu_inc)
 		{
 			// if (cu_target_state_compare(cu_inc))
-			t0 = qc::cu_target_state_compare (self, Ent (cu_inc)) != 0.0f;
-			if (QI (t0))
+			if (qc::cu_target_state_compare (self, Ent (cu_inc)) != 0.0f)
 			{
 				// cu_SUB_UseTargets();
 				qc::cu_SUB_UseTargets ();
@@ -452,11 +437,8 @@ void cu_target_state (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_state);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -467,13 +449,7 @@ void cu_target_state (Ent self)
 		bi::objerror (qstr::target_state_not_targeted_by_anything);
 	}
 	// if (self.spawnflags & 1 && self.cu_include == cu_string_null)
-	t0 = (float)((int)self->spawnflags & (int)1.0f);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = QCPP_SEQ (self->wad, G->cu_string_null);
-	}
-	if (t0 && t1)
+	if ((float)((int)self->spawnflags & (int)1.0f) && QCPP_SEQ (self->wad, G->cu_string_null))
 	{
 		// objerror("target_state relay has no include");
 		bi::objerror (qstr::target_state_relay_has_no_include);
@@ -598,18 +574,14 @@ void cu_target_lock_use ()
 	const FnFrame frame (fnum::cu_target_lock_use);
 	const Ent self = game::self ();
 	float cu_undoing = F (77399); // (read before written on a path: the VM's slot)
-	float cu_locking, t0;
+	float cu_locking;
 	// if (self.wait || self.cu_rand)
-	t0 = self->wait;
-	if (t0 || self->healamount)
+	if (self->wait || self->healamount)
 	{
 		// cu_undoing = cu_TRUE;
 		cu_undoing = 1.0f;
 		// self.nextthink = time + self.wait + random() * self.cu_rand;
-		t0 = G->time + self->wait;
-		F (OFS_RETURN) = qbi::random ();
-		t0 = t0 + (F (OFS_RETURN) * self->healamount);
-		self.set (&qfields::nextthink, t0);
+		self.set (&qfields::nextthink, (G->time + self->wait) + (qbi::random () * self->healamount));
 	}
 	// if (!(self.spawnflags & cu_SPAWN_LOCK_NOTOGGLE))
 	if (!QI ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_LOCK_NOTOGGLE)))
@@ -674,10 +646,8 @@ void cu_target_lock (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_lock);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -722,8 +692,7 @@ void cu_counter_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_counter_use);
 	const Ent self = game::self ();
-	float cu_rem, t0;
-	int t1;
+	float cu_rem;
 	// cu_playercount_convert(count);
 	qc::cu_playercount_convert (self, fld::count);
 	// if (time < self.cu_attack_finished) return;
@@ -750,19 +719,13 @@ void cu_counter_use ()
 		return;
 	}
 	// if (self.state != self.count)
-	t1 = QI (self->count);
-	if (self->state != QF (t1))
+	if (self->state != self->count)
 	{
 		// float cu_rem = self.count - self.state;
-		t1 = QI (self->state);
-		cu_rem = self->count - QF (t1);
+		cu_rem = self->count - self->state;
 		// if (self.enemy.classname == "player" && !(self.spawnflags & cu_SPAWNFLAG_NOMESSAGE))
-		t0 = QCPP_SEQ (E (self->enemy)->classname, qstr::player);
-		if (QI (t0))
-		{
-			t1 = QI (!(float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE));
-		}
-		if (t0 && QF (t1))
+		if (QCPP_SEQ (E (self->enemy)->classname, qstr::player) &&
+		    !(float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE))
 		{
 			// if (cu_rem >= 6)
 			if (cu_rem >= 6.0f)
@@ -813,12 +776,7 @@ void cu_counter_use ()
 	// self.nextthink = 0;
 	self.set (&qfields::nextthink, 0.0f);
 	// if (self.enemy.classname == "player" && self.message != cu_string_null)
-	t0 = QCPP_SEQ (E (self->enemy)->classname, qstr::player);
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SNE (self->message, G->cu_string_null));
-	}
-	if (t0 && QF (t1))
+	if (QCPP_SEQ (E (self->enemy)->classname, qstr::player) && QCPP_SNE (self->message, G->cu_string_null))
 	{
 		// cu_SUB_PrintMessage();
 		qc::cu_SUB_PrintMessage (self);
@@ -860,11 +818,8 @@ void cu_trigger_counter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_counter);
-	float t0;
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -891,12 +846,7 @@ void cu_trigger_counter (Ent self)
 		self.set (&qfields::count, 2.0f);
 	}
 	// if (!(self.spawnflags & cu_SPAWNFLAG_NOMESSAGE) && self.message == cu_string_null)
-	t0 = !(float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE);
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (self->message, G->cu_string_null));
-	}
-	if (t0 && QF (t1))
+	if (!(float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) && QCPP_SEQ (self->message, G->cu_string_null))
 	{
 		// self.message = "Sequence completed!";
 		self.set (&qfields::message, qstr::sequence_completed);
@@ -912,7 +862,6 @@ void cu_timer_think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_timer_think);
 	const Ent self = game::self ();
-	float t0;
 	// cu_playercount_convert(count);
 	qc::cu_playercount_convert (self, fld::count);
 	// if (self.state == self.count) {
@@ -930,10 +879,7 @@ void cu_timer_think ()
 		return;
 	}
 	// self.nextthink = time + self.wait + random() * self.cu_rand;
-	t0 = G->time + self->wait;
-	F (OFS_RETURN) = qbi::random ();
-	t0 = t0 + (F (OFS_RETURN) * self->healamount);
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + self->wait) + (qbi::random () * self->healamount));
 	// self.state += 1;
 	self.set (&qfields::state, self->state + 1.0f);
 	// cu_activator = self.owner;
@@ -971,10 +917,8 @@ void cu_trigger_timer (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_timer);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -1129,10 +1073,8 @@ void cu_target_playercount (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_playercount);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn())
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		// return;
 		return;

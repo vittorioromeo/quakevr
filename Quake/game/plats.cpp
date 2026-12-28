@@ -16,18 +16,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int pos1_z = 532;
 constexpr int pos2_z = 535;
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -214,23 +208,12 @@ void plat_center_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_center_touch);
-	float t1 = F (80749); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		// if(!(other.flags & FL_MONSTER) || !cvar_hget(cvarh_vr_nav) || !cvar_hget(cvarh_vr_nav_plat_monsters))
-		t0 = QI (!(float)((int)E (G->other)->flags & (int)qk::FL_MONSTER));
-		if (!t0)
-		{
-			t1 = !qbi::cvar_hget (G->cvarh_vr_nav);
-		}
-		t0 = QI (QF (t0) || t1);
-		if (!t0)
-		{
-			t1 = !qbi::cvar_hget (G->cvarh_vr_nav_plat_monsters);
-		}
-		if (QF (t0) || t1)
+		if (!(float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) || !qbi::cvar_hget (G->cvarh_vr_nav) ||
+		    !qbi::cvar_hget (G->cvarh_vr_nav_plat_monsters))
 		{
 			// return;
 			return;
@@ -262,12 +245,7 @@ void plat_center_touch ()
 		return;
 	}
 	// else if(self.state == STATE_TOP && other.classname == "player")
-	t0 = QI (E (G->self)->state == qk::STATE_TOP);
-	if (t0)
-	{
-		t1 = QCPP_SEQ (E (G->other)->classname, qstr::player);
-	}
-	if (QF (t0) && t1)
+	if ((E (G->self)->state == qk::STATE_TOP) && QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
 		// self.nextthink = self.ltime + 1;    // delay going down (QVR: a player's stand only: a monster on it rides it down,
 		game::self ().set (&qfields::nextthink, E (G->self)->ltime + 1.0f);
@@ -408,7 +386,6 @@ void func_plat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_plat);
-	float t0;
 	// if(!self.t_length)
 	if (!QI (self->t_length))
 	{
@@ -481,8 +458,7 @@ void func_plat (Ent self)
 	if (self->distance != 0.0f)
 	{
 		// self.pos1_z = self.origin_z + self.distance;
-		t0 = self->origin.z + self->distance;
-		QSETF (self, fld::pos1_z, 187439, t0);
+		QSETF (self, fld::pos1_z, 187439, self->origin.z + self->distance);
 	}
 	// self.pos2 = self.origin;
 	self.set (&qfields::pos2, self->origin);
@@ -490,15 +466,13 @@ void func_plat (Ent self)
 	if (self->height != 0.0f)
 	{
 		// self.pos2_z = self.origin_z - self.height;
-		t0 = self->origin.z - self->height;
-		QSETF (self, fld::pos2_z, 187450, t0);
+		QSETF (self, fld::pos2_z, 187450, self->origin.z - self->height);
 		// else
 		// self.pos2_z = self.origin_z - self.size_z + 8;
 	}
 	else
 	{
-		t0 = (self->origin.z - self->size.z) + 8.0f;
-		QSETF (self, fld::pos2_z, 187457, t0);
+		QSETF (self, fld::pos2_z, 187457, (self->origin.z - self->size.z) + 8.0f);
 		// self.use = plat_trigger_use;
 	}
 	self.set (&qfields::use, game::Fn (fnum::plat_trigger_use));
@@ -562,13 +536,11 @@ void train_wait (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::train_wait);
-	float t0;
 	// if(self.wait)
 	if (self->wait != 0.0f)
 	{
 		// self.nextthink = self.ltime + self.wait;
-		t0 = self->ltime + self->wait;
-		self.set (&qfields::nextthink, t0);
+		self.set (&qfields::nextthink, self->ltime + self->wait);
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 		// else

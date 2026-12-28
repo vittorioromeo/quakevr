@@ -13,17 +13,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int frame = 30;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -305,12 +299,10 @@ static void ad_floyd_ready4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_floyd_ready4 =[$run4, ad_floyd_attack1] {
-	float t0;
 	// ad_ai_face();
 	qc::ad_ai_face (self);
 	// if (ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0'))
-	t0 = qc::ad_visblocked_wide (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f)) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_visblocked_wide (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f)) != 0.0f)
 	{
 		// self.think = ad_floyd_run5;
 		self.set (&qfields::think, game::Fn (fnum::ad_floyd_run5));
@@ -323,8 +315,6 @@ void ad_floyd_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_pain);
-	float t0;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
@@ -348,23 +338,12 @@ void ad_floyd_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			return;
 		}
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
-		t0 = self->ad_pain_check == 1.0f;
-		if (!QI (t0))
-		{
-			t1 = QI (self->ad_pain_check == 2.0f);
-		}
-		if (t0 || QF (t1))
+		if ((self->ad_pain_check == 1.0f) || (self->ad_pain_check == 2.0f))
 		{
 			// self.lip = ad_anglemod(self.angles_y - self.ideal_yaw);
-			t1 = QI (self->ideal_yaw);
-			self.set (&qfields::lip, qc::ad_anglemod (self->angles.y - QF (t1)));
+			self.set (&qfields::lip, qc::ad_anglemod (self->angles.y - self->ideal_yaw));
 			// if (self.lip > 90 && self.lip < 270) {
-			t0 = self->lip > 90.0f;
-			if (QI (t0))
-			{
-				t1 = QI (self->lip < 270.0f);
-			}
-			if (t0 && QF (t1))
+			if ((self->lip > 90.0f) && (self->lip < 270.0f))
 			{
 				// ad_floyd_painc1 ();
 				game::playFrame (game::Fn (fnum::ad_floyd_painc1));
@@ -374,8 +353,7 @@ void ad_floyd_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 				return;
 			}
 			// else if (random() < 0.4) {
-			t0 = qbi::random () < 0.400000006f;
-			if (QI (t0))
+			if (qbi::random () < 0.400000006f)
 			{
 				// ad_floyd_paina1 ();
 				game::playFrame (game::Fn (fnum::ad_floyd_paina1));
@@ -398,7 +376,6 @@ void ad_floyd_explode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_explode);
-	int t0;
 	// ad_entity_hide (self);
 	qc::ad_entity_hide (G->self);
 	// self.max_health = ad_MON_GIBFOUNTAIN;
@@ -431,14 +408,11 @@ void ad_floyd_explode ()
 	// self.ad_gibtype = ad_GIBTYPE_METAL;
 	game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_METAL);
 	// ad_ThrowGib(11, 2 + rint(random()*2));
-	t0 = QI (2.0f + qbi::rint (qbi::random () * 2.0f));
-	qc::ad_ThrowGib (game::self (), 11.0f, QF (t0));
+	qc::ad_ThrowGib (game::self (), 11.0f, 2.0f + qbi::rint (qbi::random () * 2.0f));
 	// ad_ThrowGib(12, 4 + rint(random()*2));
-	t0 = QI (4.0f + qbi::rint (qbi::random () * 2.0f));
-	qc::ad_ThrowGib (game::self (), 12.0f, QF (t0));
+	qc::ad_ThrowGib (game::self (), 12.0f, 4.0f + qbi::rint (qbi::random () * 2.0f));
 	// ad_ThrowGib(13, 4 + rint(random()*2));
-	t0 = QI (4.0f + qbi::rint (qbi::random () * 2.0f));
-	qc::ad_ThrowGib (game::self (), 13.0f, QF (t0));
+	qc::ad_ThrowGib (game::self (), 13.0f, 4.0f + qbi::rint (qbi::random () * 2.0f));
 	// };
 }
 
@@ -556,18 +530,12 @@ void ad_floyd_roll (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_roll);
-	float t0;
 	int t1;
 	// self.frame = self.frame + 1;
 	t1 = QCPP_ADDRESS (self, fld::frame, 565565);
 	QCPP_STOREP (t1, QI (self->frame + 1.0f));
 	// if (self.frame > $death15 || self.frame < $death10) {
-	t0 = self->frame > 79.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (self->frame < 74.0f);
-	}
-	if (t0 || QF (t1))
+	if ((self->frame > 79.0f) || (self->frame < 74.0f))
 	{
 		// self.frame = $death10;
 		self.set (&qfields::frame, 74.0f);
@@ -686,8 +654,7 @@ void ad_monster_floyd ()
 	const Ent self = game::self ();
 	glm::vec3 v0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -826,8 +793,7 @@ void ad_monster_floyd ()
 		// if (self.angles_y < 0) self.angles_y = rint(random()*359);
 		if (self->angles.y < 0.0f)
 		{
-			F (OFS_RETURN) = qbi::rint (qbi::random () * 359.0f);
-			QSETF (G->self, fld::angles_y, 565835, F (OFS_RETURN));
+			QSETF (G->self, fld::angles_y, 565835, qbi::rint (qbi::random () * 359.0f));
 		}
 		// setsize(self, ad_get_floyd_mins(self), ad_get_floyd_maxs(self));
 		v0 = qc::ad_get_floyd_mins (G->self);

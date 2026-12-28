@@ -15,18 +15,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity_x = 16;
 constexpr int velocity_y = 17;
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -169,15 +163,11 @@ void ad_centurionhover (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_centurionhover);
-	float t0, t1;
 	// if (self.waitmin < time) {
 	if (self->waitmin < G->time)
 	{
 		// self.waitmin = time + 4 + random()*4;
-		t0 = G->time + 4.0f;
-		t1 = qbi::random () * 4.0f;
-		t0 = t0 + t1;
-		self.set (&qfields::waitmin, t0);
+		self.set (&qfields::waitmin, (G->time + 4.0f) + (qbi::random () * 4.0f));
 		// sound(self, ad_CHAN_ITEM, "enforcer/cent_hover.wav", 1, ad_ATTN_IDLE);
 		qc::sound (self, qk::CHAN_ITEM, qstr::enforcer_cent_hover_wav, 1.0f, qk::ATTN_IDLE);
 	}
@@ -189,7 +179,6 @@ static void ad_cent_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_cent_run1 =[ $stand1, ad_cent_run2 ] {
-	float t0, t1;
 	// ad_centurionhover();ad_monster_idle_sound();
 	qc::ad_centurionhover (game::self ());
 	qc::ad_monster_idle_sound (game::self ());
@@ -197,10 +186,7 @@ static void ad_cent_run1_act (Ent)
 	if (E (G->self)->ad_meleeattack < G->time)
 	{
 		// self.ad_meleeattack = time + 4 + (random() * 4);
-		t0 = G->time + 4.0f;
-		t1 = qbi::random () * 4.0f;
-		t0 = t0 + t1;
-		game::self ().set (&qfields::ad_meleeattack, t0);
+		game::self ().set (&qfields::ad_meleeattack, (G->time + 4.0f) + (qbi::random () * 4.0f));
 		// self.lefty = rint(1 - self.lefty);
 		game::self ().set (&qfields::lefty, qbi::rint (1.0f - E (G->self)->lefty));
 	}
@@ -213,11 +199,9 @@ void ad_cent_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_cent_fire);
-	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_cent_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_cent_fire), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_cent_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -314,14 +298,12 @@ void ad_cent_crash (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_cent_crash);
-	float t0;
 	glm::vec3 v0;
 	// if (self.state) {
 	if (self->state != 0.0f)
 	{
 		// if (random() < 0.5) ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			qc::ad_SpawnProjectileSmoke (self->origin, 150.0f, 50.0f, 150.0f);
 			// else {
@@ -382,7 +364,6 @@ void ad_cent_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_cent_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// sound(self, ad_CHAN_ITEM, ad_SOUND_EMPTY, 1, ad_ATTN_IDLE);
@@ -395,22 +376,17 @@ void ad_cent_die ()
 		// sound (self, ad_CHAN_VOICE, "enforcer/death1.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_death1_wav, 1.0f, qk::ATTN_NORM);
 		// self.velocity_x = -200 + 400*random();
-		t0 = 400.0f * qbi::random ();
-		QSETF (G->self, fld::velocity_x, 551572, -200.0f + t0);
+		QSETF (G->self, fld::velocity_x, 551572, -200.0f + (400.0f * qbi::random ()));
 		// self.velocity_y = -200 + 400*random();
-		t0 = 400.0f * qbi::random ();
-		QSETF (G->self, fld::velocity_y, 551577, -200.0f + t0);
+		QSETF (G->self, fld::velocity_y, 551577, -200.0f + (400.0f * qbi::random ()));
 		// self.velocity_z = 100 + 100*random();
-		t0 = 100.0f * qbi::random ();
-		QSETF (G->self, fld::velocity_z, 551582, 100.0f + t0);
+		QSETF (G->self, fld::velocity_z, 551582, 100.0f + (100.0f * qbi::random ()));
 		// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-		t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND);
-		game::self ().set (&qfields::flags, t0);
+		game::self ().set (&qfields::flags, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
 		// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, ad_SOUND_REXP3);
 		qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, E (G->self)->origin, Str (G->ad_SOUND_REXP3));
 		// if (random() > 0.5) ad_cent_die1 ();
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_cent_die1));
 			// };
@@ -429,8 +405,7 @@ void ad_monster_centurion ()
 	const FnFrame frame (fnum::ad_monster_centurion);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

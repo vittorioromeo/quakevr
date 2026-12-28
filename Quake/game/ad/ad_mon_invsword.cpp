@@ -12,16 +12,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int nextthink = 46;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -139,7 +133,6 @@ void ad_invsword_runframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_invsword_runframe);
-	float t0;
 	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
@@ -161,12 +154,7 @@ void ad_invsword_runframe ()
 		qc::ad_invsword_sword_sound (game::self ());
 	}
 	// if (self.ad_walkframe == 4 && self.state == ad_SWORD_RUN)
-	t0 = E (G->self)->ad_walkframe == 4.0f;
-	if (QI (t0))
-	{
-		t1 = QI (E (G->self)->state == qk::ad_SWORD_RUN);
-	}
-	if (t0 && QF (t1))
+	if ((E (G->self)->ad_walkframe == 4.0f) && (E (G->self)->state == qk::ad_SWORD_RUN))
 	{
 		// ad_invsword_sword_sound();
 		qc::ad_invsword_sword_sound (game::self ());
@@ -259,14 +247,12 @@ void ad_invsword_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_invsword_die);
-	bool t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 	// if (random() > 0.5) ad_invsword_die1 (); // Forward
-	t0 = qbi::random () > 0.5f;
-	if (t0)
+	if (qbi::random () > 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::ad_invsword_die1));
 		// };
@@ -283,10 +269,8 @@ void ad_monster_sword ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_sword);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -297,14 +281,12 @@ void ad_monster_sword ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	// if (random() < 0.5) self.ad_gib2mdl = "";
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib2mdl, qstr::empty);
 	}
 	// if (random() < 0.5) self.ad_gib3mdl = "";
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib3mdl, qstr::empty);
 	}

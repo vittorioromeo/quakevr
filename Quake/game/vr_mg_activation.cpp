@@ -14,16 +14,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -113,8 +107,7 @@ void MG_MonsterRunStart ()
 	// self.MG_monster_start();
 	QCALLD (E (G->self)->MG_monster_start);
 	// if(MGH_Active()) MGH_MarkMonster();
-	t0 = QI (qc::MGH_Active () != 0.0f);
-	if (t0)
+	if (qc::MGH_Active () != 0.0f)
 	{
 		qc::MGH_MarkMonster (game::self ());
 	}
@@ -177,10 +170,8 @@ float MG_MonsterPrepare (Ent self, game::Fn start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterPrepare);
-	float t0;
 	// if(MG3_RuneRemoved()) return TRUE; // Dawn of the Machine: not with this many runes (every monster's start)
-	t0 = qc::MG3_RuneRemoved (self) != 0.0f;
-	if (QI (t0))
+	if (qc::MG3_RuneRemoved (self) != 0.0f)
 	{
 		return 1.0f;
 	}
@@ -216,8 +207,7 @@ float MG_MonsterPrepare (Ent self, game::Fn start)
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.flags = self.flags - (self.flags & FL_MONSTER); // Official FL_FUTUREMONSTER collides with VR FL_SPECIFICDAMAGE; MG_deferred owns it.
-	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_MONSTER);
-	self.set (&qfields::flags, t0);
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_MONSTER));
 	// setmodel(self, "");
 	bi::setmodel (self, qstr::empty);
 	// return TRUE;
@@ -229,7 +219,6 @@ void MG_KillTarget (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_KillTarget);
-	float t0, t1;
 	// if(t.MG_deferred) MG_MonsterKillDeferred(t, activator);
 	if (E (t)->MG_deferred != 0.0f)
 	{
@@ -238,13 +227,7 @@ void MG_KillTarget (Ent t)
 		return;
 	}
 	// else if(t.flags & FL_MONSTER && t.health > 0) Killed(t, activator);
-	t0 = (float)((int)E (t)->flags & (int)qk::FL_MONSTER);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (t)->health > 0.0f;
-	}
-	if (t0 && t1)
+	if ((float)((int)E (t)->flags & (int)qk::FL_MONSTER) && (E (t)->health > 0.0f))
 	{
 		qc::Killed (t, G->activator);
 		// };
@@ -313,10 +296,8 @@ void trigger_activate_coop_spawns (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_activate_coop_spawns);
-	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard (self);
-	if (!QI (t0))
+	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}

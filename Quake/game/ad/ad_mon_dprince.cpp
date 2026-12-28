@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int nextthink = 46;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -297,8 +291,7 @@ static void ad_dprince_stand12_act (Ent self)
 	// self.ad_idlebusy = ad_FALSE;
 	self.set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION) {
-	F (OFS_RETURN) = qbi::random ();
-	if (F (OFS_RETURN) < qk::ad_MON_IDLE_ANIMATION)
+	if (qbi::random () < qk::ad_MON_IDLE_ANIMATION)
 	{
 		// self.ad_idlebusy = ad_TRUE;
 		self.set (&qfields::ad_idlebusy, 1.0f);
@@ -619,9 +612,8 @@ void ad_dprince_hazard (Ent self, float ad_offset)
 		// makevectors (ad_ang);
 		bi::makevectors (ad_ang);
 		// ad_dir = ( (v_forward * (0.75 + random()*0.25)) + (v_right * (ad_offset*0.1)) ) * ad_SPEED_DPRINCE;
-		t3 = QI (qbi::random () * 0.25f);
-		v0 = G->v_forward * (0.75f + QF (t3));
-		ad_dir = (v0 + (G->v_right * (ad_offset * 0.100000001f))) * qk::ad_SPEED_DPRINCE;
+		ad_dir = ((G->v_forward * (0.75f + (qbi::random () * 0.25f))) + (G->v_right * (ad_offset * 0.100000001f))) *
+		         qk::ad_SPEED_DPRINCE;
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
 		ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 		// ad_Launch_Hazard(ad_org, ad_dir, ad_avel, ad_CT_PROJ_DPRINCE2);
@@ -636,9 +628,8 @@ void ad_dprince_magicframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dprince_magicframe);
-	float t0;
+	float t90, t91;
 	int t1;
-	glm::vec3 v0;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -660,8 +651,7 @@ void ad_dprince_magicframe ()
 		// if (self.ad_walkframe == 0) self.ad_attack_track = self.enemy.origin;
 		if (E (G->self)->ad_walkframe == 0.0f)
 		{
-			v0 = E (E (G->self)->enemy)->origin;
-			game::self ().set (&qfields::ad_attack_track, v0);
+			game::self ().set (&qfields::ad_attack_track, E (E (G->self)->enemy)->origin);
 			// else ad_ai_trackenemy();
 		}
 		else
@@ -696,30 +686,25 @@ void ad_dprince_magicframe ()
 		if (E (G->self)->ad_walkframe == 0.0f)
 		{
 			// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, ad_SPEED_DPRINCE);
-			F (OFS_RETURN) = qc::ad_SUB_Elevation (game::self (),
-			                                       qk::ad_ELEV_DEFAULT,
-			                                       E (G->self)->origin,
-			                                       E (E (G->self)->enemy)->origin,
-			                                       qk::ad_SPEED_DPRINCE);
-			game::self ().set (&qfields::ad_attack_elev, F (OFS_RETURN));
+			t90 = qc::ad_SUB_Elevation (game::self (),
+			                            qk::ad_ELEV_DEFAULT,
+			                            E (G->self)->origin,
+			                            E (E (G->self)->enemy)->origin,
+			                            qk::ad_SPEED_DPRINCE);
+			game::self ().set (&qfields::ad_attack_elev, t90);
 			// else if (self.ad_walkframe > 0 && self.ad_walkframe < 5)
 		}
 		else
 		{
-			t0 = E (G->self)->ad_walkframe > 0.0f;
-			if (QI (t0))
-			{
-				t1 = QI (E (G->self)->ad_walkframe < 5.0f);
-			}
-			if (t0 && QF (t1))
+			if ((E (G->self)->ad_walkframe > 0.0f) && (E (G->self)->ad_walkframe < 5.0f))
 			{
 				// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_DPRINCE);
-				F (OFS_RETURN) = qc::ad_SUB_Elevation (game::self (),
-				                                       E (G->self)->ad_attack_elev,
-				                                       E (G->self)->origin,
-				                                       E (E (G->self)->enemy)->origin,
-				                                       qk::ad_SPEED_DPRINCE);
-				game::self ().set (&qfields::ad_attack_elev, F (OFS_RETURN));
+				t91 = qc::ad_SUB_Elevation (game::self (),
+				                            E (G->self)->ad_attack_elev,
+				                            E (G->self)->origin,
+				                            E (E (G->self)->enemy)->origin,
+				                            qk::ad_SPEED_DPRINCE);
+				game::self ().set (&qfields::ad_attack_elev, t91);
 			}
 			// if (self.ad_walkframe == 5) ad_dprince_hazard(-2);
 		}
@@ -776,7 +761,6 @@ void ad_dprince_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dprince_pain);
-	float t0;
 	// if (self.spawnflags & ad_MON_GHOST_ONLY) return;
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
@@ -793,8 +777,7 @@ void ad_dprince_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		if (self->ad_pain_check == 1.0f)
 		{
 			// if (random() < 0.85) ad_dprince_painA1 (); // classic, body recoil
-			t0 = qbi::random () < 0.850000024f;
-			if (QI (t0))
+			if (qbi::random () < 0.850000024f)
 			{
 				game::playFrame (game::Fn (fnum::ad_dprince_painA1));
 				// else {
@@ -836,7 +819,6 @@ void ad_dprince_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dprince_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
@@ -845,8 +827,7 @@ void ad_dprince_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_dprince_die1 ();
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_dprince_die1));
 			// };
@@ -897,10 +878,8 @@ void ad_monster_dprince ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_dprince);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -927,14 +906,12 @@ void ad_monster_dprince ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	// if (random() < 0.5) self.ad_gib2mdl = "";
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib2mdl, qstr::empty);
 	}
 	// if (random() < 0.5) self.ad_gib3mdl = "";
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib3mdl, qstr::empty);
 	}

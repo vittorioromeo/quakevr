@@ -18,18 +18,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int nextthink = 46;
 constexpr int targetname = 91;
 constexpr int attack_state = 473;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -85,8 +79,6 @@ constexpr game::StrImm hipnotic {62108}; // "Hipnotic"
 constexpr game::StrImm hipweap_mjolhit_wav {56968}; // "hipweap/mjolhit.wav"
 constexpr game::StrImm horn_of_conjuring {62113}; // "Horn of Conjuring"
 constexpr game::StrImm is_electrocuted {62132}; // "is electrocuted"
-constexpr game::StrImm item_artifact_empathy_shields {57161}; // "item_artifact_empathy_shields"
-constexpr game::StrImm item_artifact_wetsuit {57162}; // "item_artifact_wetsuit"
 constexpr game::StrImm items_suit2_wav {54008}; // "items/suit2.wav"
 constexpr game::StrImm misc_null_wav {54326}; // "misc/null.wav"
 constexpr game::StrImm misc_tesla_wav {62134}; // "misc/tesla.wav"
@@ -191,12 +183,10 @@ void item_artifact_wetsuit (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_artifact_wetsuit);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/wetsuit.mdl", "sound/items/suit2.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::progs_wetsuit_mdl, qstr::sound_items_suit2_wav, qstr::empty, qstr::empty),
-	                               qstr::hipnotic);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::progs_wetsuit_mdl, qstr::sound_items_suit2_wav, qstr::empty, qstr::empty),
+	                                   qstr::hipnotic)))
 	{
 		return;
 	}
@@ -284,12 +274,10 @@ void item_hornofconjuring (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_hornofconjuring);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/horn.mdl", "sound/hipitems/horn.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::progs_horn_mdl, qstr::sound_hipitems_horn_wav, qstr::empty, qstr::empty),
-	                               qstr::hipnotic);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::progs_horn_mdl, qstr::sound_hipitems_horn_wav, qstr::empty, qstr::empty),
+	                                   qstr::hipnotic)))
 	{
 		return;
 	}
@@ -322,15 +310,13 @@ void item_artifact_empathy_shields (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_artifact_empathy_shields);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/empathy.mdl", "sound/hipitems/empathy.wav", "sound/hipitems/empathy2.wav", "sound/items/suit2.wav"), "Hipnotic")) { retu
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::progs_empathy_mdl,
-	                                            qstr::sound_hipitems_empathy_wav,
-	                                            qstr::sound_hipitems_empathy2_wav,
-	                                            qstr::sound_items_suit2_wav),
-	                               qstr::hipnotic);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::progs_empathy_mdl,
+	                                                qstr::sound_hipitems_empathy_wav,
+	                                                qstr::sound_hipitems_empathy2_wav,
+	                                                qstr::sound_items_suit2_wav),
+	                                   qstr::hipnotic)))
 	{
 		return;
 	}
@@ -366,10 +352,8 @@ void weapon_mjolnir (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_mjolnir);
-	bool t0;
 	// if(MG3_Campaign())
-	t0 = qc::MG3_Campaign () != 0.0f;
-	if (t0)
+	if (qc::MG3_Campaign () != 0.0f)
 	{
 		// weapon_superaxe(); // Dawn of the Machine's weapon_mjolnir is its Super Axe (vr_mg3_weapons.qc)
 		qc::weapon_superaxe (self);
@@ -412,7 +396,7 @@ void spikemine_Home (Ent self)
 	const FnFrame frame (fnum::spikemine_Home);
 	float cur_dist, head_dist, t0;
 	int head, selected, t1;
-	glm::vec3 dir, vtemp, v0;
+	glm::vec3 dir, vtemp;
 	// self.frame = self.frame + 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
 	// if(self.frame==9) self.frame = 0;
@@ -451,11 +435,7 @@ void spikemine_Home (Ent self)
 			{
 				// if(visible(head) && (head.health > 0))
 				t0 = qc::visible (self, Ent (head));
-				t1 = QI (t0 != 0.0f);
-				if (t1)
-				{
-					t1 = QI (E (head)->health > 0.0f);
-				}
+				t1 = QI ((t0 != 0.0f) && (E (head)->health > 0.0f));
 				if (t0 && QF (t1))
 				{
 					// head_dist = vlen(head.origin-self.origin);
@@ -500,18 +480,15 @@ void spikemine_Home (Ent self)
 	// dir = normalize(vtemp - self.origin);
 	dir = qbi::normalize (vtemp - self->origin);
 	// if(infront(self.enemy))
-	t0 = qc::infront (self, self->enemy) != 0.0f;
-	if (QI (t0))
+	if (qc::infront (self, self->enemy) != 0.0f)
 	{
 		// self.velocity = dir * ((skill*50) + 50);
-		v0 = dir * ((G->skill * 50.0f) + 50.0f);
-		self.set (&qfields::velocity, v0);
+		self.set (&qfields::velocity, dir * ((G->skill * 50.0f) + 50.0f));
 		// };
 		return;
 	}
 	// self.velocity = dir * ((skill*50) + 150);
-	v0 = dir * ((G->skill * 50.0f) + 150.0f);
-	self.set (&qfields::velocity, v0);
+	self.set (&qfields::velocity, dir * ((G->skill * 50.0f) + 150.0f));
 	// };
 }
 
@@ -606,15 +583,13 @@ void trap_spike_mine (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_spike_mine);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/spikmine.mdl", "sound/hipitems/spikmine.wav", "sound/misc/null.wav", "sound/weapons/r_exp3.wav"), "Hipnotic")) { return;
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::progs_spikmine_mdl,
-	                                            qstr::sound_hipitems_spikmine_wav,
-	                                            qstr::sound_misc_null_wav,
-	                                            qstr::sound_weapons_r_exp3_wav),
-	                               qstr::hipnotic);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::progs_spikmine_mdl,
+	                                                qstr::sound_hipitems_spikmine_wav,
+	                                                qstr::sound_misc_null_wav,
+	                                                qstr::sound_weapons_r_exp3_wav),
+	                                   qstr::hipnotic)))
 	{
 		return;
 	}
@@ -647,8 +622,7 @@ void trap_spike_mine (Ent self)
 	// self.avelocity = '-50 100 150';
 	self.set (&qfields::avelocity, glm::vec3 (-50.0f, 100.0f, 150.0f));
 	// if(cvar_hget(cvarh_skill) <= 1)
-	t0 = qbi::cvar_hget (G->cvarh_skill) <= 1.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_skill) <= 1.0f)
 	{
 		// self.health = 200;
 		self.set (&qfields::health, 200.0f);
@@ -693,7 +667,6 @@ void SpawnLightningThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SpawnLightningThink);
-	float t0;
 	// if(time > self.delay)
 	if (G->time > E (G->self)->delay)
 	{
@@ -705,8 +678,7 @@ void SpawnLightningThink ()
 	// self.think = SpawnLightningThink;
 	game::self ().set (&qfields::think, game::Fn (fnum::SpawnLightningThink));
 	// if(checkclient())
-	t0 = bi::checkclient ().bits ();
-	if (QI (t0))
+	if (QI (bi::checkclient ().bits ()))
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
@@ -736,7 +708,7 @@ void trap_lightning_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_lightning_use);
-	float dst, remainder, t1;
+	float dst, remainder;
 	int t0;
 	glm::vec3 p1, p2, dir;
 	// if(time >= self.pausetime)
@@ -828,8 +800,7 @@ void trap_lightning_use ()
 		return;
 	}
 	// else if(checkclient())
-	t1 = bi::checkclient ().bits ();
-	if (QI (t1))
+	if (QI (bi::checkclient ().bits ()))
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
@@ -858,7 +829,7 @@ void lightning_think ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lightning_think);
-	float timedelay, t0;
+	float timedelay;
 	// if(self.state)
 	if (E (G->self)->state != 0.0f)
 	{
@@ -872,8 +843,7 @@ void lightning_think ()
 		if ((float)((int)E (G->self)->spawnflags & (int)qk::LIGHTNING_RANDOM) != 0.0f)
 		{
 			// timedelay = self.wait*random();
-			t0 = E (G->self)->wait;
-			timedelay = t0 * qbi::random ();
+			timedelay = E (G->self)->wait * qbi::random ();
 			// else
 			// timedelay = self.wait;
 		}
@@ -922,7 +892,7 @@ void lightning_firstthink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lightning_firstthink);
-	int targ, t0;
+	int targ;
 	// if(self.target != NULLSTR)
 	if (QI (QCPP_SNE (self->target, I (616))))
 	{
@@ -941,9 +911,7 @@ void lightning_firstthink (Ent self)
 	if (QI (QCPP_SNE (self->classname, qstr::trap_lightning_triggered)))
 	{
 		// self.nextthink = self.huntingcharmer + self.wait + self.ltime;
-		t0 = QI (self->huntingcharmer + self->wait);
-		t0 = QI (QF (t0) + self->ltime);
-		self.set (&qfields::nextthink, QF (t0));
+		self.set (&qfields::nextthink, (self->huntingcharmer + self->wait) + self->ltime);
 		// self.think = lightning_think;
 		self.set (&qfields::think, game::Fn (fnum::lightning_think));
 	}
@@ -962,12 +930,10 @@ void trap_lightning_triggered (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_lightning_triggered);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "sound/weapons/lstart.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty),
-	                               qstr::hipnotic);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty),
+	                                   qstr::hipnotic)))
 	{
 		return;
 	}
@@ -1021,12 +987,10 @@ void trap_lightning (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_lightning);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "sound/weapons/lstart.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty),
-	                               qstr::hipnotic);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty),
+	                                   qstr::hipnotic)))
 	{
 		return;
 	}
@@ -1066,12 +1030,10 @@ void trap_lightning_switched (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_lightning_switched);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "sound/weapons/lstart.wav", "", ""), "Hipnotic")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty),
-	                               qstr::hipnotic);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::sound_weapons_lstart_wav, qstr::empty, qstr::empty),
+	                                   qstr::hipnotic)))
 	{
 		return;
 	}
@@ -1113,11 +1075,7 @@ void trap_tesla_scan (Ent self)
 		{
 			// if(visible(head) && (head.health > 0) &&
 			t0 = qc::visible (self, Ent (head));
-			t1 = t0 != 0.0f;
-			if (QI (t1))
-			{
-				t1 = E (head)->health > 0.0f;
-			}
+			t1 = (t0 != 0.0f) && (E (head)->health > 0.0f);
 			t0 = t0 && t1;
 			if (QI (t0))
 			{
@@ -1166,7 +1124,7 @@ void TeslaLightningThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::TeslaLightningThink);
-	int t0, t1;
+	int t1;
 	// self.owner.attack_state = 2;
 	t1 = QCPP_ADDRESS (E (G->self)->owner, fld::attack_state, 368073);
 	QCPP_STOREP (t1, I (618));
@@ -1183,17 +1141,8 @@ void TeslaLightningThink ()
 	// traceline(self.origin, self.enemy.origin, TRUE, self);
 	bi::traceline (E (G->self)->origin, E (E (G->self)->enemy)->origin, 1.0f, G->self);
 	// if(trace_fraction != 1.0 || self.enemy.health<=0 || vlen(self.origin-self.enemy.origin) > (self.distance+10))
-	t0 = QI (G->trace_fraction != 1.0f);
-	if (!t0)
-	{
-		t1 = QI (E (E (G->self)->enemy)->health <= 0.0f);
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		t1 = QI (qbi::vlen (E (G->self)->origin - E (E (G->self)->enemy)->origin) > (E (G->self)->distance + 10.0f));
-	}
-	if (QF (t0) || QF (t1))
+	if ((G->trace_fraction != 1.0f) || (E (E (G->self)->enemy)->health <= 0.0f) ||
+	    (qbi::vlen (E (G->self)->origin - E (E (G->self)->enemy)->origin) > (E (G->self)->distance + 10.0f)))
 	{
 		// self.enemy.struck_by_mjolnir = 0;
 		Ent (E (G->self)->enemy).set (&qfields::struck_by_mjolnir, 0.0f);
@@ -1386,7 +1335,6 @@ void trap_tesla_coil (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_tesla_coil);
-	float t0;
 	// precache_sound("misc/tesla.wav");
 	bi::precache_sound (qstr::misc_tesla_wav);
 	// precache_sound("hipweap/mjolhit.wav");   // lightning sound
@@ -1401,8 +1349,7 @@ void trap_tesla_coil (Ent self)
 	if (self->dmg == 0.0f)
 	{
 		// self.dmg = 2 + (5*cvar_hget(cvarh_skill));
-		t0 = 5.0f * qbi::cvar_hget (G->cvarh_skill);
-		self.set (&qfields::dmg, 2.0f + t0);
+		self.set (&qfields::dmg, 2.0f + (5.0f * qbi::cvar_hget (G->cvarh_skill)));
 	}
 	// if(self.duration == 0)
 	if (self->duration == 0.0f)
@@ -1437,8 +1384,7 @@ void trap_tesla_coil (Ent self)
 		self.set (&qfields::delay, -1.0f);
 	}
 	// self.nextthink = time + random();
-	F (OFS_RETURN) = qbi::random ();
-	self.set (&qfields::nextthink, G->time + F (OFS_RETURN));
+	self.set (&qfields::nextthink, G->time + qbi::random ());
 	// self.think = trap_tesla_think;
 	self.set (&qfields::think, game::Fn (fnum::trap_tesla_think));
 	// self.lastvictim = world;

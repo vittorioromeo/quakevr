@@ -12,17 +12,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int ad_pain_finished = 3035;
 constexpr int ad_lightning_timer = 3625;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -63,10 +57,8 @@ float ad_Resist_Damage (Ent ad_targ, float ad_resist_type, float ad_damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Resist_Damage);
 	float ad_ret_damage = F (77219); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return ad_damage;
-	t0 = qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance));
-	if (!QI (t0))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
 		return ad_damage;
 	}
@@ -219,10 +211,8 @@ void ad_Resist_Axe (Ent ad_targ, glm::vec3 ad_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Resist_Axe);
-	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
-	t0 = qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance));
-	if (!QI (t0))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
 		return;
 	}
@@ -231,8 +221,7 @@ void ad_Resist_Axe (Ent ad_targ, glm::vec3 ad_org)
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// if (random() < 0.5) WriteByte (ad_MSG_BROADCAST, ad_TE_SPIKE);
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		qc::WriteByte (to::everyoneLossy (), 0.0f);
 		// else WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
@@ -248,8 +237,7 @@ void ad_Resist_Axe (Ent ad_targ, glm::vec3 ad_org)
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_z);
 	qc::WriteCoord (to::everyoneLossy (), ad_org.z);
 	// if (random() < 0.5) ad_SpawnProjectileSmoke(ad_org, 200, 50, 150);
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		qc::ad_SpawnProjectileSmoke (ad_org, 200.0f, 50.0f, 150.0f);
 	}
@@ -261,27 +249,16 @@ void ad_Resist_Shells (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Resist_Shells);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
-	glm::vec3 v0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
-	t0 = qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance));
-	if (!QI (t0))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
 		return;
 	}
 	// if (ad_targ.health > 0 && ad_targ.ad_pain_finished < time) {
-	t0 = E (ad_targ)->health > 0.0f;
-	if (QI (t0))
-	{
-		t1 = E (ad_targ)->ad_pain_finished < G->time;
-	}
-	if (t0 && t1)
+	if ((E (ad_targ)->health > 0.0f) && (E (ad_targ)->ad_pain_finished < G->time))
 	{
 		// ad_targ.ad_pain_finished = time + 0.3 + random();
-		t0 = G->time + 0.300000012f;
-		t0 = t0 + qbi::random ();
-		ad_targ.set (&qfields::ad_pain_finished, t0);
+		ad_targ.set (&qfields::ad_pain_finished, (G->time + 0.300000012f) + qbi::random ());
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (ad_targ, qk::CHAN_VOICE, E (ad_targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	}
@@ -289,18 +266,18 @@ void ad_Resist_Shells (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 	if (E (ad_targ)->ad_resist_shells < 1.0f)
 	{
 		// ad_SpawnBlood (ad_targ, ad_org, ad_vel*0.2, rint(ad_DAMAGE_SHELL*ad_targ.ad_resist_shells));
-		v0 = ad_vel * 0.200000003f;
-		qc::ad_SpawnBlood (ad_targ, ad_org, v0, qbi::rint (qk::ad_DAMAGE_SHELL * E (ad_targ)->ad_resist_shells));
+		qc::ad_SpawnBlood (ad_targ,
+		                   ad_org,
+		                   ad_vel * 0.200000003f,
+		                   qbi::rint (qk::ad_DAMAGE_SHELL * E (ad_targ)->ad_resist_shells));
 	}
 	// if (random() < 0.3) {
-	t0 = qbi::random () < 0.300000012f;
-	if (QI (t0))
+	if (qbi::random () < 0.300000012f)
 	{
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// if (random() < 0.5) WriteByte (ad_MSG_BROADCAST, ad_TE_SPIKE);
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			qc::WriteByte (to::everyoneLossy (), 0.0f);
 			// else WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
@@ -316,8 +293,7 @@ void ad_Resist_Shells (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 		// WriteCoord (ad_MSG_BROADCAST, ad_org_z);
 		qc::WriteCoord (to::everyoneLossy (), ad_org.z);
 		// if (random() < 0.5) ad_SpawnProjectileSmoke(ad_org, 200, 50, 150);
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			qc::ad_SpawnProjectileSmoke (ad_org, 200.0f, 50.0f, 150.0f);
 		}
@@ -330,39 +306,23 @@ void ad_Resist_Nails (Ent ad_targ, glm::vec3 ad_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Resist_Nails);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
-	t0 = qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance));
-	if (!QI (t0))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
 		return;
 	}
 	// if (ad_targ.health > 0 && ad_targ.ad_pain_finished < time && ad_targ.ad_resist_nails < 1) {
-	t0 = E (ad_targ)->health > 0.0f;
-	if (QI (t0))
-	{
-		t1 = E (ad_targ)->ad_pain_finished < G->time;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = E (ad_targ)->ad_resist_nails < 1.0f;
-	}
-	if (t0 && t1)
+	if ((E (ad_targ)->health > 0.0f) && (E (ad_targ)->ad_pain_finished < G->time) && (E (ad_targ)->ad_resist_nails < 1.0f))
 	{
 		// ad_targ.ad_pain_finished = time + 0.3 + random();
-		t0 = G->time + 0.300000012f;
-		t0 = t0 + qbi::random ();
-		ad_targ.set (&qfields::ad_pain_finished, t0);
+		ad_targ.set (&qfields::ad_pain_finished, (G->time + 0.300000012f) + qbi::random ());
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (ad_targ, qk::CHAN_VOICE, E (ad_targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// if (random() < 0.5) WriteByte (ad_MSG_BROADCAST, ad_TE_SPIKE);
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		qc::WriteByte (to::everyoneLossy (), 0.0f);
 		// else WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
@@ -378,8 +338,7 @@ void ad_Resist_Nails (Ent ad_targ, glm::vec3 ad_org)
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_z);
 	qc::WriteCoord (to::everyoneLossy (), ad_org.z);
 	// if (random() < 0.5) ad_SpawnProjectileSmoke(ad_org, 200, 50, 150);
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		qc::ad_SpawnProjectileSmoke (ad_org, 200.0f, 50.0f, 150.0f);
 	}
@@ -391,31 +350,16 @@ void ad_Resist_Rockets (Ent ad_targ, glm::vec3 ad_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Resist_Rockets);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
-	t0 = qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance));
-	if (!QI (t0))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
 		return;
 	}
 	// if (ad_targ.health > 0 && ad_targ.ad_pain_finished < time && ad_targ.ad_resist_rockets < 1) {
-	t0 = E (ad_targ)->health > 0.0f;
-	if (QI (t0))
-	{
-		t1 = E (ad_targ)->ad_pain_finished < G->time;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = E (ad_targ)->ad_resist_rockets < 1.0f;
-	}
-	if (t0 && t1)
+	if ((E (ad_targ)->health > 0.0f) && (E (ad_targ)->ad_pain_finished < G->time) && (E (ad_targ)->ad_resist_rockets < 1.0f))
 	{
 		// ad_targ.ad_pain_finished = time + 0.3 + random();
-		t0 = G->time + 0.300000012f;
-		t0 = t0 + qbi::random ();
-		ad_targ.set (&qfields::ad_pain_finished, t0);
+		ad_targ.set (&qfields::ad_pain_finished, (G->time + 0.300000012f) + qbi::random ());
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (ad_targ, qk::CHAN_VOICE, E (ad_targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	}
@@ -443,26 +387,15 @@ void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Resist_Lightning);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
+	float t1;
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
-	t0 = qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance));
-	if (!QI (t0))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
 		return;
 	}
 	// if (ad_targ.health > 0 && ad_targ.ad_pain_finished < time && ad_targ.ad_resist_cells < 1) {
-	t0 = E (ad_targ)->health > 0.0f;
-	if (QI (t0))
-	{
-		t1 = E (ad_targ)->ad_pain_finished < G->time;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = E (ad_targ)->ad_resist_cells < 1.0f;
-	}
-	if (t0 && t1)
+	if ((E (ad_targ)->health > 0.0f) && (E (ad_targ)->ad_pain_finished < G->time) && (E (ad_targ)->ad_resist_cells < 1.0f))
 	{
 		// ad_targ.ad_pain_finished = time + 0.3 + random();
 		t0 = G->time + 0.300000012f;
@@ -497,26 +430,15 @@ void ad_Resist_Plasma (Ent ad_targ, glm::vec3 ad_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Resist_Plasma);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
+	float t1;
 	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
-	t0 = qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance));
-	if (!QI (t0))
+	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
 		return;
 	}
 	// if (ad_targ.health > 0 && ad_targ.ad_pain_finished < time && ad_targ.ad_resist_cells < 1) {
-	t0 = E (ad_targ)->health > 0.0f;
-	if (QI (t0))
-	{
-		t1 = E (ad_targ)->ad_pain_finished < G->time;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = E (ad_targ)->ad_resist_cells < 1.0f;
-	}
-	if (t0 && t1)
+	if ((E (ad_targ)->health > 0.0f) && (E (ad_targ)->ad_pain_finished < G->time) && (E (ad_targ)->ad_resist_cells < 1.0f))
 	{
 		// ad_targ.ad_pain_finished = time + 0.3 + random();
 		t0 = G->time + 0.300000012f;

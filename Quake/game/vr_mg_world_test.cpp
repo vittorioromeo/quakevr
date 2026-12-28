@@ -15,18 +15,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int fog_info_entity = 1969;
 constexpr int target = 90;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -119,18 +113,12 @@ void MG_TestFinish (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_TestFinish);
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
-	float t0;
 	// MG_TestCheck(MG_test_targets == 1, "barrel fires its target once");
 	qc::MG_TestCheck (float (G->MG_test_targets == 1.0f), qstr::barrel_fires_its_target_once);
 	// MG_TestCheck(!MG_test_barrel.MG_test_tag || MG_test_barrel.solid == SOLID_NOT,
-	t0 = !E (G->MG_test_barrel)->MG_test_tag;
-	if (!QI (t0))
-	{
-		t1 = E (G->MG_test_barrel)->solid == qk::SOLID_NOT;
-	}
 	// "barrel ceases blocking after its delayed explosion");
-	qc::MG_TestCheck (float (t0 || t1), qstr::barrel_ceases_blocking_after_its_delayed);
+	qc::MG_TestCheck (float (!E (G->MG_test_barrel)->MG_test_tag || (E (G->MG_test_barrel)->solid == qk::SOLID_NOT)),
+	                  qstr::barrel_ceases_blocking_after_its_delayed);
 	// MG_TestCheck(MG_test_actor.classname == "player", "target retains the attacking player as activator");
 	qc::MG_TestCheck (float (QCPP_SEQ (E (G->MG_test_actor)->classname, qstr::player)),
 	                  qstr::target_retains_the_attacking_player_as);
@@ -146,7 +134,7 @@ void MG_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_TestFrame);
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
+	float t1;
 	float request, oldsolid, t0;
 	int oself, oother, p, fog, e, barrel, hazard, player, receiver, projectile;
 	glm::vec3 porigin;
@@ -160,8 +148,7 @@ void MG_TestFrame ()
 	// cvar_set("vr_mg_world_test", "0");
 	bi::cvar_set (qstr::vr_mg_world_test, qstr::n0);
 	// if(!MG_WorldCampaign()) { dprint("mgworldtest: select a native developer campaign first\n"); return; }
-	t0 = qc::MG_WorldCampaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG_WorldCampaign ()))
 	{
 		bi::dprint (qstr::mgworldtest_select_a_native_developer);
 		return;
@@ -231,12 +218,8 @@ void MG_TestFrame ()
 	// MG_rotate_object_continuously_tick(1);
 	qc::MG_rotate_object_continuously_tick (game::self (), 1.0f);
 	// MG_TestCheck(e.angles_y == 90 && e.angles_z == 345, "rotation and negative roll normalization");
-	t0 = E (e)->angles.y == 90.0f;
-	if (QI (t0))
-	{
-		t1 = E (e)->angles.z == 345.0f;
-	}
-	qc::MG_TestCheck (float (t0 && t1), qstr::rotation_and_negative_roll_normalization);
+	qc::MG_TestCheck (float ((E (e)->angles.y == 90.0f) && (E (e)->angles.z == 345.0f)),
+	                  qstr::rotation_and_negative_roll_normalization);
 	// e.delay = 1;
 	Ent (e).set (&qfields::delay, 1.0f);
 	// e.distance = 1;
@@ -252,23 +235,13 @@ void MG_TestFrame ()
 	// MG_rotate_object_tween_tick(1);
 	qc::MG_rotate_object_tween_tick (1.0f);
 	// MG_TestCheck(e.state == RotateStateOn && e.speed == 1, "rotation accelerates on");
-	t0 = E (e)->state == 2.0f;
-	if (QI (t0))
-	{
-		t1 = E (e)->speed == 1.0f;
-	}
-	qc::MG_TestCheck (float (t0 && t1), qstr::rotation_accelerates_on);
+	qc::MG_TestCheck (float ((E (e)->state == 2.0f) && (E (e)->speed == 1.0f)), qstr::rotation_accelerates_on);
 	// MG_rotate_object_continuously_use();
 	qc::MG_rotate_object_continuously_use (game::self ());
 	// MG_rotate_object_tween_tick(1);
 	qc::MG_rotate_object_tween_tick (1.0f);
 	// MG_TestCheck(e.state == RotateStateOff && !e.MG_registered, "rotation decelerates off");
-	t0 = E (e)->state == 0.0f;
-	if (QI (t0))
-	{
-		t1 = !E (e)->MG_registered;
-	}
-	qc::MG_TestCheck (float (t0 && t1), qstr::rotation_decelerates_off);
+	qc::MG_TestCheck (float ((E (e)->state == 0.0f) && !E (e)->MG_registered), qstr::rotation_decelerates_off);
 	// e.style = 0;
 	Ent (e).set (&qfields::style, 0.0f);
 	// e.mins = '-10 0 0';
@@ -289,14 +262,9 @@ void MG_TestFrame ()
 	// p.origin = porigin;
 	Ent (p).set (&qfields::origin, porigin);
 	// MG_TestCheck(p.MG_fog_valid && fabs(p.fog_density - fog.fog_density) < 0.001,
-	t0 = E (p)->MG_fog_valid;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = qbi::fabs (E (p)->fog_density - E (fog)->fog_density) < 0.00100000005f;
-	}
 	// "spawnpoint falls back to authored world fog");
-	qc::MG_TestCheck (float (t0 && t1), qstr::spawnpoint_falls_back_to_authored_world);
+	qc::MG_TestCheck (float (E (p)->MG_fog_valid && (qbi::fabs (E (p)->fog_density - E (fog)->fog_density) < 0.00100000005f)),
+	                  qstr::spawnpoint_falls_back_to_authored_world);
 	// remove(e);
 	bi::remove (Ent (e));
 	// MG_test_barrel = find(world, classname, "func_explode");
@@ -468,13 +436,10 @@ void MG_TestFrame ()
 		// T_Damage(MG_test_barrel, p, p, 25);
 		qc::T_Damage (G->MG_test_barrel, Ent (p), Ent (p), 25.0f);
 		// MG_TestCheck(MG_test_barrel.takedamage == DAMAGE_NO && MG_test_barrel.nextthink > MG_test_barrel.ltime,
-		t0 = E (G->MG_test_barrel)->takedamage == qk::DAMAGE_NO;
-		if (QI (t0))
-		{
-			t1 = E (G->MG_test_barrel)->nextthink > E (G->MG_test_barrel)->ltime;
-		}
 		// "barrel starts delayed detonation");
-		qc::MG_TestCheck (float (t0 && t1), qstr::barrel_starts_delayed_detonation);
+		qc::MG_TestCheck (float ((E (G->MG_test_barrel)->takedamage == qk::DAMAGE_NO) &&
+		                         (E (G->MG_test_barrel)->nextthink > E (G->MG_test_barrel)->ltime)),
+		                  qstr::barrel_starts_delayed_detonation);
 		// e = spawn();
 		e = bi::spawn ().ofs ();
 		// e.think = MG_TestFinish;

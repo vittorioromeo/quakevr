@@ -15,16 +15,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -80,16 +74,9 @@ float VR_WZ_WaterAt (glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WZ_WaterAt);
-	float t0;
-	bool t1;
 	// return VR_Liquid_Is(pointcontents(xAt - '0 0 8')) && pointcontents(xAt + '0 0 8') == CONTENT_EMPTY;
-	t0 = qc::VR_Liquid_Is (bi::pointcontents (xAt - glm::vec3 (0.0f, 0.0f, 8.0f)));
-	t1 = t0 != 0.0f;
-	if (t1)
-	{
-		t1 = bi::pointcontents (xAt + glm::vec3 (0.0f, 0.0f, 8.0f)) == qk::CONTENT_EMPTY;
-	}
-	return t0 && t1;
+	return qc::VR_Liquid_Is (bi::pointcontents (xAt - glm::vec3 (0.0f, 0.0f, 8.0f))) &&
+	       (bi::pointcontents (xAt + glm::vec3 (0.0f, 0.0f, 8.0f)) == qk::CONTENT_EMPTY);
 }
 
 // vr_waterzap_test.qc:45
@@ -97,6 +84,7 @@ float VR_WZ_Stretch (glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WZ_Stretch);
+	float t90;
 	float d, t0;
 	// float d = 32;
 	d = 32.0f;
@@ -107,9 +95,9 @@ float VR_WZ_Stretch (glm::vec3 xAt, glm::vec3 xDir)
 		t0 = d <= qk::VR_WZ_REACH;
 		if (QI (t0))
 		{
-			F (OFS_RETURN) = qc::VR_WZ_WaterAt (xAt + (xDir * d));
+			t90 = qc::VR_WZ_WaterAt (xAt + (xDir * d));
 		}
-		if (!(t0 && F (OFS_RETURN)))
+		if (!(t0 && t90))
 			break;
 		// d = d + 32;
 		d = d + 32.0f;
@@ -303,10 +291,10 @@ void VR_WaterZap_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WaterZap_TestFrame);
-	float ask, ternary_77505, t0, t4;
-	int ternary = I (77501); // (read before written on a path: the VM's slot)
-	int p, ternary_77506, m;
-	glm::vec3 look, ahead, head, v0, v1, v3;
+	float ask, t0, t4;
+	int ternary;
+	int p, m;
+	glm::vec3 look, ahead, head, v0, v3;
 	// float ask = cvar_hget(cvarh_vr_waterzap_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_waterzap_test);
 	// if(ask)
@@ -315,8 +303,7 @@ void VR_WaterZap_TestFrame ()
 		// cvar_set("vr_waterzap_test", "0");
 		bi::cvar_set (qstr::vr_waterzap_test, qstr::n0);
 		// if(!VR_WZ_FindWater())
-		t0 = qc::VR_WZ_FindWater ();
-		if (!QI (t0))
+		if (!QI (qc::VR_WZ_FindWater ()))
 		{
 			// bprint("waterzap: no open water on this map: the screenshot's taken\n");
 			bi::bprint (qstr::waterzap_no_open_water_on_this);
@@ -349,8 +336,7 @@ void VR_WaterZap_TestFrame ()
 		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 		// localcmd(sprintf("vr_mock_look %g 0\nvr_mock_hand main 0.2 1.2 -0.4 %g 0 0\n", VR_WZ_Pitch(ask), 70 - VR_WZ_Pitch(ask)));
 		t0 = qc::VR_WZ_Pitch (ask);
-		t4 = 70.0f - qc::VR_WZ_Pitch (ask);
-		bi::localcmd (bi::sprintf (qstr::vr_mock_look_g_0_nl, t0, t4));
+		bi::localcmd (bi::sprintf (qstr::vr_mock_look_g_0_nl, t0, 70.0f - qc::VR_WZ_Pitch (ask)));
 	}
 	// if(!vr_wz_case)
 	if (!QI (G->vr_wz_case))
@@ -397,8 +383,7 @@ void VR_WaterZap_TestFrame ()
 		{
 			// vr_wz_eye = vr_wz_surface + '0 0 150' - VR_WZ_Dir(vr_wz_yaw) * 90;
 			v0 = G->vr_wz_surface + glm::vec3 (0.0f, 0.0f, 150.0f);
-			v1 = qc::VR_WZ_Dir (G->vr_wz_yaw) * 90.0f;
-			G->vr_wz_eye = v0 - v1;
+			G->vr_wz_eye = v0 - (qc::VR_WZ_Dir (G->vr_wz_yaw) * 90.0f);
 			// localcmd("vr_mock_look 35 0\n");
 			bi::localcmd (qstr::vr_mock_look_35_0_nl);
 		}
@@ -407,14 +392,8 @@ void VR_WaterZap_TestFrame ()
 	t0 = !G->vr_wz_shot;
 	if (QI (t0))
 	{
-		if (G->vr_wz_lit != 0.0f)
-		{
-			ternary = QI (G->vr_wz_frame >= (G->vr_wz_lit + qk::VR_WZ_FRAME_LIT));
-		}
-		else
-		{
-			ternary = QI (G->vr_wz_frame >= 160.0f);
-		}
+		ternary = G->vr_wz_lit != 0.0f ? QI (G->vr_wz_frame >= (G->vr_wz_lit + qk::VR_WZ_FRAME_LIT))
+		                               : QI (G->vr_wz_frame >= 160.0f);
 	}
 	if (t0 && QF (ternary))
 	{
@@ -428,15 +407,7 @@ void VR_WaterZap_TestFrame ()
 	// vector look = '0 0 0';
 	look = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// look_x = (vr_wz_case == 3 && vr_wz_lit) ? 35 : VR_WZ_Pitch(vr_wz_case);
-	if ((G->vr_wz_case == 3.0f) && G->vr_wz_lit)
-	{
-		ternary_77505 = 35.0f;
-	}
-	else
-	{
-		ternary_77505 = qc::VR_WZ_Pitch (G->vr_wz_case);
-	}
-	look.x = ternary_77505;
+	look.x = (G->vr_wz_case == 3.0f) && G->vr_wz_lit ? 35.0f : qc::VR_WZ_Pitch (G->vr_wz_case);
 	// look_y = vr_wz_yaw;
 	look.y = G->vr_wz_yaw;
 	// p.angles = look;
@@ -455,15 +426,7 @@ void VR_WaterZap_TestFrame ()
 	else if (G->vr_wz_frame == qk::VR_WZ_FRAME_HAND)
 	{
 		// localcmd(vr_wz_case == 3 ? "impulse 153\n" : "impulse 161\n");
-		if (G->vr_wz_case == 3.0f)
-		{
-			ternary_77506 = qstr::impulse_153_nl.id ();
-		}
-		else
-		{
-			ternary_77506 = qstr::impulse_161_nl.id ();
-		}
-		bi::localcmd (Str (ternary_77506));
+		bi::localcmd (Str (G->vr_wz_case == 3.0f ? qstr::impulse_153_nl.id () : qstr::impulse_161_nl.id ()));
 		// else if(vr_wz_frame == VR_WZ_FRAME_HAND + 6 && vr_wz_case == 3)
 	}
 	else if ((G->vr_wz_frame == 14.0f) && (G->vr_wz_case == 3.0f))
@@ -491,12 +454,7 @@ void VR_WaterZap_TestFrame ()
 	}
 	else
 	{
-		t0 = G->vr_wz_shot != 0.0f;
-		if (QI (t0))
-		{
-			t0 = G->vr_wz_frame == (G->vr_wz_shot + qk::VR_WZ_FRAME_END);
-		}
-		if (G->vr_wz_shot && t0)
+		if (G->vr_wz_shot && (G->vr_wz_shot != 0.0f) && (G->vr_wz_frame == (G->vr_wz_shot + qk::VR_WZ_FRAME_END)))
 		{
 			// localcmd("-attack\n");
 			bi::localcmd (qstr::attack_nl_2);
@@ -538,16 +496,14 @@ void VR_WaterZap_TestFrame ()
 				// ahead_z = 0;
 				ahead.z = 0.0f;
 				// vr_wz_knight = head + normalize(ahead) * 14 - '0 0 12';
-				v3 = qbi::normalize (ahead) * 14.0f;
-				G->vr_wz_knight = (head + v3) - glm::vec3 (0.0f, 0.0f, 12.0f);
+				G->vr_wz_knight = (head + (qbi::normalize (ahead) * 14.0f)) - glm::vec3 (0.0f, 0.0f, 12.0f);
 			}
 			// setorigin(m, vr_wz_knight);
 			bi::setorigin (Ent (m), G->vr_wz_knight);
 		}
 		// if(vr_wz_case == 4 && vr_wz_frame >= VR_WZ_FRAME_FIRE && !vr_wz_shot)
 	}
-	t0 = (G->vr_wz_case == 4.0f) && (G->vr_wz_frame >= qk::VR_WZ_FRAME_FIRE);
-	if (t0 && (!G->vr_wz_shot))
+	if ((G->vr_wz_case == 4.0f) && (G->vr_wz_frame >= qk::VR_WZ_FRAME_FIRE) && (!G->vr_wz_shot))
 	{
 		// if(vr_wz_caster == world)
 		if (G->vr_wz_caster == G->world)
@@ -565,9 +521,7 @@ void VR_WaterZap_TestFrame ()
 			G->vr_wz_caster.set (&qfields::enemy, Ent (p));
 		}
 		// if(vr_wz_frame - VR_WZ_FRAME_FIRE == floor((vr_wz_frame - VR_WZ_FRAME_FIRE) / 7) * 7)
-		t0 = G->vr_wz_frame - qk::VR_WZ_FRAME_FIRE;
-		t4 = qbi::floor ((G->vr_wz_frame - qk::VR_WZ_FRAME_FIRE) / 7.0f) * 7.0f;
-		if (t0 == t4)
+		if ((G->vr_wz_frame - qk::VR_WZ_FRAME_FIRE) == (qbi::floor ((G->vr_wz_frame - qk::VR_WZ_FRAME_FIRE) / 7.0f) * 7.0f))
 		{
 			// entity oself = self;
 			// self = vr_wz_caster;

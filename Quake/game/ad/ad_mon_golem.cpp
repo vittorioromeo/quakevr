@@ -14,9 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int nextthink = 46;
@@ -25,9 +22,6 @@ constexpr int pos1_z = 532;
 constexpr int velocity_z = 18;
 constexpr int pos1_y = 531;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -345,7 +339,7 @@ void ad_golem_ai_walk ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_golem_ai_walk);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
+	float t1;
 	// if (self.frame == $walk1 || self.frame == $walk17)
 	if (E (G->self)->frame == 51.0f || E (G->self)->frame == 67.0f)
 	{
@@ -382,7 +376,7 @@ void ad_golem_ai_run ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_golem_ai_run);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
+	float t1;
 	// if (self.frame == $run1 || self.frame == $run13)
 	if (E (G->self)->frame == 85.0f || E (G->self)->frame == 97.0f)
 	{
@@ -491,8 +485,6 @@ static void ad_golem_knock16_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_golem_knock16 = [ $knock16, ad_golem_knock17 ] {ad_golem_mcharge(1);
-	int t1;
-	glm::vec3 v0;
 	qc::ad_golem_mcharge (game::self (), 1.0f);
 	// self.ad_meleehitsound = "golem/melee_punch.wav";
 	game::self ().set (&qfields::ad_meleehitsound, qstr::golem_melee_punch_wav);
@@ -503,21 +495,20 @@ static void ad_golem_knock16_act (Ent)
 	if (E (G->self)->ad_meleecontact == 0.0f)
 	{
 		// self.pos1 = self.enemy.origin - self.origin;
-		v0 = E (E (G->self)->enemy)->origin - E (G->self)->origin;
-		game::self ().set (&qfields::pos1, v0);
+		game::self ().set (&qfields::pos1, E (E (G->self)->enemy)->origin - E (G->self)->origin);
 		// self.pos1_z = 0;
 		QSETF (G->self, fld::pos1_z, 569843, 0.0f);
 		// self.pos1 = normalize(self.pos1);
 		QSETV (OFS_RETURN, qbi::normalize (E (G->self)->pos1));
 		QSETV3 (G->self, fld::pos1, 569847, QV (OFS_RETURN));
 		// self.enemy.velocity = self.enemy.velocity + self.pos1 * 400;
-		v0 = E (E (G->self)->enemy)->velocity + (E (G->self)->pos1 * 400.0f);
-		Ent (E (G->self)->enemy).set (&qfields::velocity, v0);
+		Ent (E (G->self)->enemy).set (&qfields::velocity, E (E (G->self)->enemy)->velocity + (E (G->self)->pos1 * 400.0f));
 		// self.enemy.velocity_z = self.enemy.velocity_z + 250;
 		QSETF (E (G->self)->enemy, fld::velocity_z, 569861, E (E (G->self)->enemy)->velocity.z + 250.0f);
 		// self.enemy.flags = self.enemy.flags - (self.enemy.flags & ad_FL_ONGROUND);
-		t1 = QI (E (E (G->self)->enemy)->flags - (float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_ONGROUND));
-		Ent (E (G->self)->enemy).set (&qfields::flags, QF (t1));
+		Ent (E (G->self)->enemy)
+		    .set (&qfields::flags,
+		          E (E (G->self)->enemy)->flags - (float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_ONGROUND));
 	}
 	// self.ad_meleecontact = ad_FALSE;
 	game::self ().set (&qfields::ad_meleecontact, 0.0f);
@@ -529,25 +520,16 @@ static void ad_golem_knock24_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_golem_knock24 = [ $knock24, ad_golem_run1 ] {
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// ad_golem_mcharge(5);
 	qc::ad_golem_mcharge (self, 5.0f);
 	// if (self.enemy.health > 1 && !(self.spawnflags & ad_MON_GOLEM_MELEEONLY)) {
-	t0 = QI (E (self->enemy)->health > 1.0f);
-	if (t0)
-	{
-		t1 = !(float)((int)self->spawnflags & (int)qk::ad_MON_GOLEM_MELEEONLY);
-	}
-	if (QF (t0) && t1)
+	if ((E (self->enemy)->health > 1.0f) && !(float)((int)self->spawnflags & (int)qk::ad_MON_GOLEM_MELEEONLY))
 	{
 		// if (!ad_visblocked_wide(self.enemy, '0 0 34', '0 0 24')) {
-		t0 = QI (qc::ad_visblocked_wide (self, self->enemy, glm::vec3 (0.0f, 0.0f, 34.0f), glm::vec3 (0.0f, 0.0f, 24.0f)));
-		if (!t0)
+		if (!QI (qc::ad_visblocked_wide (self, self->enemy, glm::vec3 (0.0f, 0.0f, 34.0f), glm::vec3 (0.0f, 0.0f, 24.0f))))
 		{
 			// ad_SUB_AttackFinished (2 + 2*random());
-			t0 = QI (2.0f * qbi::random ());
-			qc::ad_SUB_AttackFinished (self, 2.0f + QF (t0));
+			qc::ad_SUB_AttackFinished (self, 2.0f + (2.0f * qbi::random ()));
 			// self.think = self.ad_th_missile;
 			self.set (&qfields::think, self->ad_th_missile);
 		}
@@ -611,26 +593,17 @@ static void ad_golem_stomp24_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_golem_stomp24 = [ $stomp24, ad_golem_run1 ] {
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// ad_golem_footstomp(); ad_monster_footstep(ad_FALSE);
 	qc::ad_golem_footstomp (self);
 	qc::ad_monster_footstep (self, 0.0f);
 	// if (self.enemy.health > 1 && !(self.spawnflags & ad_MON_GOLEM_MELEEONLY)) {
-	t0 = QI (E (self->enemy)->health > 1.0f);
-	if (t0)
-	{
-		t1 = !(float)((int)self->spawnflags & (int)qk::ad_MON_GOLEM_MELEEONLY);
-	}
-	if (QF (t0) && t1)
+	if ((E (self->enemy)->health > 1.0f) && !(float)((int)self->spawnflags & (int)qk::ad_MON_GOLEM_MELEEONLY))
 	{
 		// if (!ad_visblocked_wide(self.enemy, '0 0 34', '0 0 24')) {
-		t0 = QI (qc::ad_visblocked_wide (self, self->enemy, glm::vec3 (0.0f, 0.0f, 34.0f), glm::vec3 (0.0f, 0.0f, 24.0f)));
-		if (!t0)
+		if (!QI (qc::ad_visblocked_wide (self, self->enemy, glm::vec3 (0.0f, 0.0f, 34.0f), glm::vec3 (0.0f, 0.0f, 24.0f))))
 		{
 			// ad_SUB_AttackFinished (2 + 2*random());
-			t0 = QI (2.0f * qbi::random ());
-			qc::ad_SUB_AttackFinished (self, 2.0f + QF (t0));
+			qc::ad_SUB_AttackFinished (self, 2.0f + (2.0f * qbi::random ()));
 			// self.think = self.ad_th_missile;
 			self.set (&qfields::think, self->ad_th_missile);
 		}
@@ -676,7 +649,7 @@ void ad_golem_rockstorm (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_golem_rockstorm);
-	float ad_shotcount, ad_zpart, t1;
+	float ad_shotcount, ad_zpart;
 	int t0;
 	glm::vec3 ad_org, ad_dir, ad_yrand, ad_zrand, v0;
 	// if (!self.enemy) return;
@@ -700,8 +673,7 @@ void ad_golem_rockstorm (Ent self)
 	// ad_particle_explode(ad_org, ad_zpart, 2, ad_PARTICLE_BURST_WHITE, ad_PARTICLE_BURST_UPWARD);
 	qc::ad_particle_explode (self, ad_org, ad_zpart, 2.0f, qk::ad_PARTICLE_BURST_WHITE, qk::ad_PARTICLE_BURST_UPWARD);
 	// if (random() < 0.5) ad_shotcount = 2;
-	t0 = QI (qbi::random () < 0.5f);
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		ad_shotcount = 2.0f;
 		// else ad_shotcount = 3;
@@ -724,8 +696,7 @@ void ad_golem_rockstorm (Ent self)
 		ad_zrand = QF (t0) * G->v_up;
 		// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset) + ad_yrand + ad_zrand;
 		v0 = self->origin;
-		v0 = v0 + qc::ad_attack_vector (self->ad_attack_offset);
-		ad_org = (v0 + ad_yrand) + ad_zrand;
+		ad_org = ((v0 + qc::ad_attack_vector (self->ad_attack_offset)) + ad_yrand) + ad_zrand;
 		// ad_dir = (self.enemy.origin - ad_org) + (v_right*(ad_crandom()*50));
 		v0 = E (self->enemy)->origin - ad_org;
 		t0 = QI (qc::ad_crandom () * 50.0f);
@@ -733,10 +704,8 @@ void ad_golem_rockstorm (Ent self)
 		// ad_dir = normalize (ad_dir);
 		ad_dir = qbi::normalize (ad_dir);
 		// self.ad_attack_speed = ad_SPEED_GOLEMSPIKE + (ad_skill * ad_SPEED_GOLEMSKILL) + random()*10;
-		t0 = QI (qk::ad_SPEED_GOLEMSPIKE + (G->ad_skill * qk::ad_SPEED_GOLEMSKILL));
-		t1 = qbi::random () * 10.0f;
-		t0 = QI (QF (t0) + t1);
-		self.set (&qfields::ad_attack_speed, QF (t0));
+		self.set (&qfields::ad_attack_speed,
+		          (qk::ad_SPEED_GOLEMSPIKE + (G->ad_skill * qk::ad_SPEED_GOLEMSKILL)) + (qbi::random () * 10.0f));
 		// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_GROCK, self.ad_attack_speed);
 		qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_GROCK, self->ad_attack_speed);
 		// ad_shotcount = ad_shotcount - 1;
@@ -774,10 +743,8 @@ static void ad_golem_magic13_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_golem_magic13 = [ $magic13, ad_golem_magic14 ] {
-	bool t0;
 	// if (VR_AimCone_Wait(ad_golem_magic13, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_golem_magic13), qk::VR_AIM_WIDE) != 0.0f;
-	if (t0)
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_golem_magic13), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -791,15 +758,13 @@ void ad_golem_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_golem_pain);
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
 		// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
@@ -865,10 +830,8 @@ void ad_golem_birth (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_golem_birth);
-	float t0;
 	// if (random() < 0.8) ad_SpawnProjectileSmoke(self.origin, 200, 50, 250);
-	t0 = qbi::random () < 0.800000012f;
-	if (QI (t0))
+	if (qbi::random () < 0.800000012f)
 	{
 		qc::ad_SpawnProjectileSmoke (self->origin, 200.0f, 50.0f, 250.0f);
 	}
@@ -957,21 +920,16 @@ void ad_golem_statue (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_golem_statue);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float ad_targ_angle, ad_new_frame, t0;
+	float t90;
+	float ad_targ_angle, ad_new_frame;
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
 	{
 		return;
 	}
 	// if (random() < ad_MON_IDLE_SOUND && self.pos1_z > 1) {
-	F (OFS_RETURN) = qbi::random ();
-	t0 = F (OFS_RETURN) < qk::ad_MON_IDLE_SOUND;
-	if (QI (t0))
-	{
-		t1 = self->pos1.z > 1.0f;
-	}
-	if (t0 && t1)
+	t90 = qbi::random ();
+	if ((t90 < qk::ad_MON_IDLE_SOUND) && (self->pos1.z > 1.0f))
 	{
 		// ad_new_frame = ad_TRUE;
 		ad_new_frame = 1.0f;
@@ -993,10 +951,7 @@ void ad_golem_statue (Ent self)
 			}
 			// self.lip = self.pos1_x + rint(random()*self.pos1_z);
 		}
-		t0 = self->pos1.x;
-		F (OFS_RETURN) = qbi::random ();
-		t0 = t0 + qbi::rint (F (OFS_RETURN) * self->pos1.z);
-		self.set (&qfields::lip, t0);
+		self.set (&qfields::lip, self->pos1.x + qbi::rint (qbi::random () * self->pos1.z));
 		// if (ad_new_frame) {
 		if (ad_new_frame != 0.0f)
 		{
@@ -1009,10 +964,7 @@ void ad_golem_statue (Ent self)
 	}
 	self.set (&qfields::think, game::Fn (fnum::ad_golem_statue));
 	// self.nextthink = time + 5 + random()*5;
-	t0 = G->time + 5.0f;
-	t1 = qbi::random () * 5.0f;
-	t0 = t0 + t1;
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + 5.0f) + (qbi::random () * 5.0f));
 	// };
 }
 
@@ -1024,8 +976,7 @@ void ad_monster_golem ()
 	const Ent self = game::self ();
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -1172,8 +1123,7 @@ void ad_monster_golem ()
 			QSETF (G->self, fld::pos1, 570819, t0);
 		}
 		// self.pos1_z = fabs(self.pos1_y - self.pos1_x);
-		F (OFS_RETURN) = qbi::fabs (self->pos1.y - self->pos1.x);
-		QSETF (G->self, fld::pos1_z, 570825, F (OFS_RETURN));
+		QSETF (G->self, fld::pos1_z, 570825, qbi::fabs (self->pos1.y - self->pos1.x));
 		// self.frame = self.pos1_x;  // Setup frame / pose
 		self.set (&qfields::frame, self->pos1.x);
 		// self.ad_spawnstatue = ad_TRUE;  // Start as a statue

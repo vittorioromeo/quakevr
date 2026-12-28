@@ -12,9 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles = 19;
@@ -27,9 +24,6 @@ constexpr int ad_corner_switch = 3307;
 constexpr int speed = 470;
 constexpr int lip = 528;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -97,15 +91,8 @@ void ad_path_corner_updatearrow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_path_corner_updatearrow);
-	float t0, t1;
 	// if (self.spawnflags & ad_PATHC_TARGET2 && self.state == ad_STATE_ROUTE2) {
-	t0 = (float)((int)self->spawnflags & (int)qk::ad_PATHC_TARGET2);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = self->state == qk::ad_STATE_ROUTE2;
-	}
-	if (t0 && t1)
+	if ((float)((int)self->spawnflags & (int)qk::ad_PATHC_TARGET2) && (self->state == qk::ad_STATE_ROUTE2))
 	{
 		// if (self.ad_attachment) { self.ad_attachment.skin = ad_ARROW_GREENL; self.ad_attachment.alpha = self.alpha; }
 		if (self->ad_attachment)
@@ -129,13 +116,7 @@ void ad_path_corner_updatearrow (Ent self)
 	}
 	else
 	{
-		t0 = (float)((int)self->spawnflags & (int)qk::ad_PATHC_BACKLINK);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = self->state == qk::ad_STATE_ROUTE3;
-		}
-		if (t0 && t1)
+		if ((float)((int)self->spawnflags & (int)qk::ad_PATHC_BACKLINK) && (self->state == qk::ad_STATE_ROUTE3))
 		{
 			// if (self.ad_attachment) { self.ad_attachment.skin = ad_ARROW_GREEND; self.ad_attachment.alpha = self.alpha; }
 			if (self->ad_attachment)
@@ -211,8 +192,7 @@ void ad_path_corner_setuparrow (Ent self)
 	float t0;
 	glm::vec3 v0;
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) return;
-	t0 = qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f)
 	{
 		return;
 	}
@@ -504,7 +484,7 @@ void ad_path_corner_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_path_corner_use);
 	float t0;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
+	int t1;
 	// if (other.ad_corner_pause) {
 	if (E (G->other)->ad_corner_pause != 0.0f)
 	{
@@ -597,39 +577,27 @@ void ad_path_corner_use (Ent self)
 	if (E (G->other)->ad_corner_route != 0.0f)
 	{
 		// if (other.ad_corner_route == ad_STATE_ROUTE1 &&
-		t0 = E (G->other)->ad_corner_route == qk::ad_STATE_ROUTE1;
-		if (QI (t0))
-		{
-			// self.spawnflags & ad_PATHC_TARGET1) self.state = ad_STATE_ROUTE1;
-			t1 = QI ((float)((int)self->spawnflags & (int)qk::ad_PATHC_TARGET1));
-		}
-		if (t0 && QF (t1))
+		// self.spawnflags & ad_PATHC_TARGET1) self.state = ad_STATE_ROUTE1;
+		if ((E (G->other)->ad_corner_route == qk::ad_STATE_ROUTE1) &&
+		    (float)((int)self->spawnflags & (int)qk::ad_PATHC_TARGET1))
 		{
 			self.set (&qfields::state, qk::ad_STATE_ROUTE1);
 			// else if (other.ad_corner_route == ad_STATE_ROUTE2 &&
 		}
 		else
 		{
-			t0 = E (G->other)->ad_corner_route == qk::ad_STATE_ROUTE2;
-			if (QI (t0))
-			{
-				// self.spawnflags & ad_PATHC_TARGET2) self.state = ad_STATE_ROUTE2;
-				t1 = QI ((float)((int)self->spawnflags & (int)qk::ad_PATHC_TARGET2));
-			}
-			if (t0 && QF (t1))
+			// self.spawnflags & ad_PATHC_TARGET2) self.state = ad_STATE_ROUTE2;
+			if ((E (G->other)->ad_corner_route == qk::ad_STATE_ROUTE2) &&
+			    (float)((int)self->spawnflags & (int)qk::ad_PATHC_TARGET2))
 			{
 				self.set (&qfields::state, qk::ad_STATE_ROUTE2);
 				// else if (other.ad_corner_route == ad_STATE_ROUTE3 &&
 			}
 			else
 			{
-				t0 = E (G->other)->ad_corner_route == qk::ad_STATE_ROUTE3;
-				if (QI (t0))
-				{
-					// self.spawnflags & ad_PATHC_BACKLINK) self.state = ad_STATE_ROUTE3;
-					t1 = QI ((float)((int)self->spawnflags & (int)qk::ad_PATHC_BACKLINK));
-				}
-				if (t0 && QF (t1))
+				// self.spawnflags & ad_PATHC_BACKLINK) self.state = ad_STATE_ROUTE3;
+				if ((E (G->other)->ad_corner_route == qk::ad_STATE_ROUTE3) &&
+				    (float)((int)self->spawnflags & (int)qk::ad_PATHC_BACKLINK))
 				{
 					self.set (&qfields::state, qk::ad_STATE_ROUTE3);
 					// else if (other.ad_corner_route == ad_STATE_EXACT) {
@@ -718,11 +686,8 @@ void ad_path_corner_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_path_corner_touch);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (VR_Rules_PathCornerTouch()) return;
-	t0 = qc::VR_Rules_PathCornerTouch () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Rules_PathCornerTouch () != 0.0f)
 	{
 		return;
 	}
@@ -747,16 +712,10 @@ void ad_path_corner_touch ()
 		return;
 	}
 	// if (other.ad_classtype == ad_CT_MONOGRE || other.ad_classtype == ad_CT_MONHOGRE)
-	t0 = E (G->other)->ad_classtype == qk::ad_CT_MONOGRE;
-	if (!QI (t0))
-	{
-		t1 = E (G->other)->ad_classtype == qk::ad_CT_MONHOGRE;
-	}
-	if (t0 || t1)
+	if ((E (G->other)->ad_classtype == qk::ad_CT_MONOGRE) || (E (G->other)->ad_classtype == qk::ad_CT_MONHOGRE))
 	{
 		// if (random() > 0.5) sound (other, ad_CHAN_VOICE, "ogre/ogdrag.wav", 1, ad_ATTN_IDLE);
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			qc::sound (G->other, qk::CHAN_VOICE, qstr::ogre_ogdrag_wav, 1.0f, qk::ATTN_IDLE);
 		}
@@ -834,10 +793,7 @@ void ad_path_corner_touch ()
 		if (E (G->self)->wait > 0.0f)
 		{
 			// other.ad_pausetime = time + self.wait + random()*self.delay;
-			t0 = G->time + E (G->self)->wait;
-			F (OFS_RETURN) = qbi::random ();
-			t0 = t0 + (F (OFS_RETURN) * E (G->self)->delay);
-			G->other.set (&qfields::ad_pausetime, t0);
+			G->other.set (&qfields::ad_pausetime, (G->time + E (G->self)->wait) + (qbi::random () * E (G->self)->delay));
 			// other.think = other.ad_th_stand;
 			G->other.set (&qfields::think, E (G->other)->ad_th_stand);
 			// other.nextthink = time + 0.05;
@@ -863,7 +819,7 @@ void ad_path_corner (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_path_corner);
-	int t0, t1;
+	int t1;
 	// if (self.targetname == "") {
 	if (QCPP_SEQ (self->targetname, qstr::empty))
 	{
@@ -921,12 +877,7 @@ void ad_path_corner (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::ad_PATHC_EXACT) != 0.0f)
 	{
 		// if (self.state < ad_STATE_ROUTE1 || self.state > ad_STATE_ROUTE3)
-		t0 = QI (self->state < qk::ad_STATE_ROUTE1);
-		if (!t0)
-		{
-			t1 = QI (self->state > qk::ad_STATE_ROUTE3);
-		}
-		if (QF (t0) || QF (t1))
+		if ((self->state < qk::ad_STATE_ROUTE1) || (self->state > qk::ad_STATE_ROUTE3))
 		{
 			// self.state = ad_STATE_ROUTE1;
 			self.set (&qfields::state, qk::ad_STATE_ROUTE1);
@@ -938,12 +889,7 @@ void ad_path_corner (Ent self)
 		self.set (&qfields::state, qk::ad_STATE_ROUTE1);
 		// if (self.state == ad_STATE_ROUTE2 && self.ad_target2 == "") self.state = ad_STATE_ROUTE1;
 	}
-	t0 = QI (self->state == qk::ad_STATE_ROUTE2);
-	if (t0)
-	{
-		t1 = QI (QCPP_SEQ (self->ad_target2, qstr::empty));
-	}
-	if (QF (t0) && QF (t1))
+	if ((self->state == qk::ad_STATE_ROUTE2) && QCPP_SEQ (self->ad_target2, qstr::empty))
 	{
 		self.set (&qfields::state, qk::ad_STATE_ROUTE1);
 	}
@@ -980,12 +926,7 @@ void ad_path_corner (Ent self)
 		self.set (&qfields::oldorigin, self->origin);
 	}
 	// if (self.ad_corner_speed > 0 && self.speed == 0)
-	t0 = QI (self->ad_corner_speed > 0.0f);
-	if (t0)
-	{
-		t1 = QI (self->speed == 0.0f);
-	}
-	if (QF (t0) && QF (t1))
+	if ((self->ad_corner_speed > 0.0f) && (self->speed == 0.0f))
 	{
 		// self.speed = self.ad_corner_speed;
 		self.set (&qfields::speed, self->ad_corner_speed);

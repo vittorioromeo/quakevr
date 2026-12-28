@@ -14,9 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
@@ -24,9 +21,6 @@ constexpr int angles = 19;
 constexpr int ammo_rockets = 56;
 constexpr int carry_player = 1096;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -195,7 +189,6 @@ Ent VR_GFT_Launch (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GFT_Launch);
-	float t2;
 	int g_, e;
 	glm::vec3 far_, near_;
 	// entity g = world;
@@ -214,8 +207,7 @@ Ent VR_GFT_Launch (Ent p)
 		return Ent (g_);
 	}
 	// if(vr_gft_case == 1 || vr_gft_case == 3 || vr_gft_case == 4)
-	t2 = (G->vr_gft_case == 1.0f) || (G->vr_gft_case == 3.0f);
-	if (t2 || (G->vr_gft_case == 4.0f))
+	if ((G->vr_gft_case == 1.0f) || (G->vr_gft_case == 3.0f) || (G->vr_gft_case == 4.0f))
 	{
 		// return VR_FireGrenadeMissile(cVR_MainHand);
 		return qc::VR_FireGrenadeMissile (qk::cVR_MainHand);
@@ -280,15 +272,8 @@ float VR_GFT_Gone (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GFT_Gone);
-	float t0;
-	int t1 = I (85996); // (read before written on a path: the VM's slot)
 	// return !g.vr_grenade || g.think != VR_Grenade_Think;
-	t0 = !E (g_)->vr_grenade;
-	if (!QI (t0))
-	{
-		t1 = QI (E (g_)->think != game::Fn (fnum::VR_Grenade_Think));
-	}
-	return t0 || QF (t1);
+	return !E (g_)->vr_grenade || (E (g_)->think != game::Fn (fnum::VR_Grenade_Think));
 }
 
 // vr_grenfuse_test.qc:142
@@ -296,7 +281,7 @@ void VR_GFT_Run (Ent p)
 {
 	QCPP_ENTERF (4526);
 	float fuse, dt, ticks, lo, hi, t0, t1;
-	int n, ternary, ternary_77503, ternary_77506;
+	int n;
 	// float fuse = VR_Grenade_Fuse();
 	fuse = qc::VR_Grenade_Fuse ();
 	// string n = VR_GFT_Name(vr_gft_case);
@@ -305,8 +290,7 @@ void VR_GFT_Run (Ent p)
 	if (G->vr_gft_s == 0.0f)
 	{
 		// p.ammo_rockets = max(p.ammo_rockets, 10);
-		F (OFS_RETURN) = qbi::max_ (E (p)->ammo_rockets, 10.0f);
-		QSETF (p, fld::ammo_rockets, 329961, F (OFS_RETURN));
+		QSETF (p, fld::ammo_rockets, 329961, qbi::max_ (E (p)->ammo_rockets, 10.0f));
 		// VR_GFT_To(1, 2);
 		qc::VR_GFT_To (1.0f, 2.0f);
 		// return;
@@ -317,15 +301,7 @@ void VR_GFT_Run (Ent p)
 	if (G->vr_gft_s == 1.0f)
 	{
 		// cvar_set("vr_grenade_countdown", vr_gft_case == 3 ? "0" : "1");
-		if (G->vr_gft_case == 3.0f)
-		{
-			ternary = qstr::n0.id ();
-		}
-		else
-		{
-			ternary = qstr::n1.id ();
-		}
-		bi::cvar_set (qstr::vr_grenade_countdown, Str (ternary));
+		bi::cvar_set (qstr::vr_grenade_countdown, Str (G->vr_gft_case == 3.0f ? qstr::n0.id () : qstr::n1.id ()));
 		// vr_gft_ticks0 = vr_gren_ticks;
 		G->vr_gft_ticks0 = G->vr_gren_ticks;
 		// vr_gft_arm = time;
@@ -358,15 +334,7 @@ void VR_GFT_Run (Ent p)
 		}
 		else
 		{
-			if (G->vr_gft_case == 0.0f)
-			{
-				ternary_77503 = qstr::armed.id ();
-			}
-			else
-			{
-				ternary_77503 = qstr::thrown.id ();
-			}
-			bi::sprintf (qstr::s_lit_as_it_is_s, n, ternary_77503);
+			bi::sprintf (qstr::s_lit_as_it_is_s, n, G->vr_gft_case == 0.0f ? qstr::armed.id () : qstr::thrown.id ());
 			qc::VR_Test_Check (E (G->vr_gft_g)->vr_gren_lit, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(fabs(vr_gft_g.vr_gren_full - fuse) < 0.001, sprintf("%s: its ticks timed to its %.2f s fuse (%.2f s)",
 			t0 = qbi::fabs (E (G->vr_gft_g)->vr_gren_full - fuse) < 0.00100000005f;
@@ -385,17 +353,8 @@ void VR_GFT_Run (Ent p)
 	{
 		// if(vr_gft_case == 4 && !vr_gft_grab && time - vr_gft_arm >= VR_GFT_GRABAT && !VR_GFT_Gone(vr_gft_g))
 		t1 = !G->vr_gft_grab;
-		t0 = (G->vr_gft_case == 4.0f) && t1;
-		if (QI (t0))
-		{
-			t1 = (G->time - G->vr_gft_arm) >= qk::VR_GFT_GRABAT;
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = !qc::VR_GFT_Gone (G->vr_gft_g);
-		}
-		if (t0 && t1)
+		if ((G->vr_gft_case == 4.0f) && t1 && ((G->time - G->vr_gft_arm) >= qk::VR_GFT_GRABAT) &&
+		    !qc::VR_GFT_Gone (G->vr_gft_g))
 		{
 			// vr_gft_grab = TRUE;
 			G->vr_gft_grab = 1.0f;
@@ -412,24 +371,14 @@ void VR_GFT_Run (Ent p)
 			return;
 		}
 		// if(vr_gft_case == 4 && vr_gft_grab && vr_gft_g.carry_player != world && time - vr_gft_arm > 3 * VR_GFT_FRAME)
-		t0 = (G->vr_gft_case == 4.0f) && G->vr_gft_grab;
-		if (QI (t0))
-		{
-			t1 = E (G->vr_gft_g)->carry_player != G->world;
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = (G->time - G->vr_gft_arm) > 0.0416999981f;
-		}
-		if (t0 && t1)
+		if ((G->vr_gft_case == 4.0f) && G->vr_gft_grab && (E (G->vr_gft_g)->carry_player != G->world) &&
+		    ((G->time - G->vr_gft_arm) > 0.0416999981f))
 		{
 			// vr_gft_g.carry_player = world; // (the catch seen: it flies on, as if thrown again)
 			QSETI (G->vr_gft_g, fld::carry_player, 330065, G->world);
 		}
 		// if(!VR_GFT_Gone(vr_gft_g))
-		t0 = qc::VR_GFT_Gone (G->vr_gft_g);
-		if (!QI (t0))
+		if (!QI (qc::VR_GFT_Gone (G->vr_gft_g)))
 		{
 			// return;
 			QCPP_LEAVE ();
@@ -448,8 +397,7 @@ void VR_GFT_Run (Ent p)
 			// VR_Test_Check(vr_gren_rearms - vr_gft_rearm0 == 1, sprintf("%s: the restart cue played once (%g)", n,
 			t0 = (G->vr_gren_rearms - G->vr_gft_rearm0) == 1.0f;
 			// vr_gren_rearms - vr_gft_rearm0));
-			t1 = G->vr_gren_rearms - G->vr_gft_rearm0;
-			bi::sprintf (qstr::s_the_restart_cue_played_once, n, t1);
+			bi::sprintf (qstr::s_the_restart_cue_played_once, n, G->vr_gren_rearms - G->vr_gft_rearm0);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(ticks <= vr_gft_tk1 + 1, sprintf("%s: one tick stream, not two (%g ticks vs %g in a plain fuse)", n,
 			t0 = ticks <= (G->vr_gft_tk1 + 1.0f);
@@ -460,15 +408,7 @@ void VR_GFT_Run (Ent p)
 		// VR_Test_Check(dt >= fuse - 0.001 && dt <= fuse + 2 * VR_GFT_FRAME, sprintf("%s: went off %.3f s after it was %s (the fuse %.2f s)",
 		t0 = dt >= (fuse - 0.00100000005f) && dt <= (fuse + 0.0277999993f);
 		// n, dt, vr_gft_case == 0 ? "armed" : "thrown", fuse));
-		if (G->vr_gft_case == 0.0f)
-		{
-			ternary_77506 = qstr::armed.id ();
-		}
-		else
-		{
-			ternary_77506 = qstr::thrown.id ();
-		}
-		bi::sprintf (qstr::s_went_off_3f_s_after, n, dt, ternary_77506, fuse);
+		bi::sprintf (qstr::s_went_off_3f_s_after, n, dt, G->vr_gft_case == 0.0f ? qstr::armed.id () : qstr::thrown.id (), fuse);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// if(vr_gft_case == 3)
 		if (G->vr_gft_case == 3.0f)

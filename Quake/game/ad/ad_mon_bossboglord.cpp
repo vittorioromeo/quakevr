@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -322,7 +316,6 @@ void ad_bogl_slimeball (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, f
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_bogl_slimeball);
-	float t0;
 	glm::vec3 ad_org, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -386,9 +379,7 @@ void ad_bogl_slimeball (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, f
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles_y = rint(random()*359);
-	t0 = self->ad_attachment.bits ();
-	F (OFS_RETURN) = qbi::rint (qbi::random () * 359.0f);
-	QSETF (QI (t0), fld::angles_y, 604216, F (OFS_RETURN));
+	QSETF (QI (self->ad_attachment.bits ()), fld::angles_y, 604216, qbi::rint (qbi::random () * 359.0f));
 	// self.ad_attachment.frame = ad_sbframe;
 	self->ad_attachment.set (&qfields::frame, ad_sbframe);
 	// ad_org = self.origin + ad_attack_vector(ad_rightofs);
@@ -397,9 +388,7 @@ void ad_bogl_slimeball (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, f
 	// setorigin(self.ad_attachment2, ad_org);
 	bi::setorigin (self->ad_attachment2, ad_org);
 	// self.ad_attachment2.angles_y = rint(random()*359);
-	t0 = self->ad_attachment2.bits ();
-	F (OFS_RETURN) = qbi::rint (qbi::random () * 359.0f);
-	QSETF (QI (t0), fld::angles_y, 604232, F (OFS_RETURN));
+	QSETF (QI (self->ad_attachment2.bits ()), fld::angles_y, 604232, qbi::rint (qbi::random () * 359.0f));
 	// self.ad_attachment2.frame = ad_sbframe;
 	self->ad_attachment2.set (&qfields::frame, ad_sbframe);
 	// };
@@ -503,7 +492,6 @@ void ad_bogl_lightning (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_bogl_lightning);
 	float t0;
-	int t1;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -525,8 +513,7 @@ void ad_bogl_lightning (Ent self)
 	ad_org = v0 + qc::ad_vecrand (10.0f, 10.0f, 1.0f);
 	// ad_vec = v_right*(ad_crandom()*(20+random()*50));
 	t0 = qc::ad_crandom ();
-	t1 = QI (qbi::random () * 50.0f);
-	ad_vec = G->v_right * (t0 * (20.0f + QF (t1)));
+	ad_vec = G->v_right * (t0 * (20.0f + (qbi::random () * 50.0f)));
 	// ad_dir = normalize((self.enemy.origin + ad_vec) - ad_org);
 	ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
 	// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_BLBOLT, self.ad_attack_speed);
@@ -536,8 +523,7 @@ void ad_bogl_lightning (Ent self)
 	ad_org = v0 + qc::ad_vecrand (10.0f, 10.0f, 1.0f);
 	// ad_vec = v_right*(ad_crandom()*(20+random()*50));
 	t0 = qc::ad_crandom ();
-	t1 = QI (qbi::random () * 50.0f);
-	ad_vec = G->v_right * (t0 * (20.0f + QF (t1)));
+	ad_vec = G->v_right * (t0 * (20.0f + (qbi::random () * 50.0f)));
 	// ad_dir = normalize((self.enemy.origin + ad_vec) - ad_org);
 	ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
 	// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_BLBOLT, self.ad_attack_speed);
@@ -633,12 +619,10 @@ void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 	bi::makevectors (self->angles);
 	// self.pos1 = self.origin + ad_attack_vector(ad_leftofs);
 	v0 = self->origin;
-	v0 = v0 + qc::ad_attack_vector (ad_leftofs);
-	self.set (&qfields::pos1, v0);
+	self.set (&qfields::pos1, v0 + qc::ad_attack_vector (ad_leftofs));
 	// self.pos2 = self.origin + ad_attack_vector(ad_rightofs);
 	v0 = self->origin;
-	v0 = v0 + qc::ad_attack_vector (ad_rightofs);
-	self.set (&qfields::pos2, v0);
+	self.set (&qfields::pos2, v0 + qc::ad_attack_vector (ad_rightofs));
 	// ad_dir = normalize(self.pos2 - self.pos1);
 	ad_dir = qbi::normalize (self->pos2 - self->pos1);
 	// ad_tang = vectoangles(ad_dir);
@@ -658,17 +642,13 @@ void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 	// setorigin(self.ad_attachment3, self.ad_pos3);
 	bi::setorigin (self->ad_attachment3, self->ad_pos3);
 	// self.ad_attachment3.angles_y = rint(random()*359);
-	t0 = self->ad_attachment3.bits ();
-	F (OFS_RETURN) = qbi::rint (qbi::random () * 359.0f);
-	QSETF (QI (t0), fld::angles_y, 604560, F (OFS_RETURN));
+	QSETF (QI (self->ad_attachment3.bits ()), fld::angles_y, 604560, qbi::rint (qbi::random () * 359.0f));
 	// self.ad_attachment3.frame = ad_sbframe+8;
 	self->ad_attachment3.set (&qfields::frame, ad_sbframe + 8.0f);
 	// ad_particle_explode(self.pos1, 5+random()*5, 1, self.ad_part_style, ad_PARTICLE_BURST_LOSTUP);
-	t0 = qbi::random () * 5.0f;
-	qc::ad_particle_explode (self, self->pos1, 5.0f + t0, 1.0f, self->ad_part_style, qk::ad_PARTICLE_BURST_LOSTUP);
+	qc::ad_particle_explode (self, self->pos1, 5.0f + (qbi::random () * 5.0f), 1.0f, self->ad_part_style, qk::ad_PARTICLE_BURST_LOSTUP);
 	// ad_particle_explode(self.pos2, 5+random()*5, 1, self.ad_part_style, ad_PARTICLE_BURST_LOSTUP);
-	t0 = qbi::random () * 5.0f;
-	qc::ad_particle_explode (self, self->pos2, 5.0f + t0, 1.0f, self->ad_part_style, qk::ad_PARTICLE_BURST_LOSTUP);
+	qc::ad_particle_explode (self, self->pos2, 5.0f + (qbi::random () * 5.0f), 1.0f, self->ad_part_style, qk::ad_PARTICLE_BURST_LOSTUP);
 	// };
 }
 
@@ -723,10 +703,8 @@ void ad_bogl_tetherattack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_bogl_tetherattack);
-	float t0;
 	// if (random() > 0.5) self.ad_th_melee();
-	t0 = qbi::random () > 0.5f;
-	if (QI (t0))
+	if (qbi::random () > 0.5f)
 	{
 		QCALLD (E (G->self)->ad_th_melee);
 		// };
@@ -742,7 +720,6 @@ void ad_bogl_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_bogl_pain);
-	float t0;
 	// ad_bogl_finish_attachment();
 	qc::ad_bogl_finish_attachment (self);
 	// ad_monster_pain_check(ad_attacker, ad_damage);
@@ -751,8 +728,7 @@ void ad_bogl_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
@@ -815,8 +791,7 @@ void ad_monster_boglord ()
 	const FnFrame frame (fnum::ad_monster_boglord);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

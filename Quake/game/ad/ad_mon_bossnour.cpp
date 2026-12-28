@@ -14,9 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int enemy = 75;
@@ -30,9 +27,6 @@ constexpr int velocity_z = 18;
 constexpr int t_width = 501;
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -222,7 +216,6 @@ void ad_nour_WaveSetupHP (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nour_WaveSetupHP);
-	float t0;
 	// if (self.ad_bosswave >= self.ad_bosswavetotal) {
 	if (self->ad_bosswave >= self->ad_bosswavetotal)
 	{
@@ -235,12 +228,9 @@ void ad_nour_WaveSetupHP (Ent self)
 	}
 	else
 	{
-		t0 = (self->ad_bosswavetotal - self->ad_bosswave) + 1.0f;
-		t0 = t0 * self->ad_bosswaveqty;
-		self.set (&qfields::health, t0);
+		self.set (&qfields::health, ((self->ad_bosswavetotal - self->ad_bosswave) + 1.0f) * self->ad_bosswaveqty);
 		// self.ad_bosswavetrig = self.health - self.ad_bosswaveqty;
-		t0 = self->health - self->ad_bosswaveqty;
-		self.set (&qfields::ad_bosswavetrig, t0);
+		self.set (&qfields::ad_bosswavetrig, self->health - self->ad_bosswaveqty);
 		// dprint("\b[BOSS]\b Wave ("); dprint(ftos(self.ad_bosswave));
 	}
 	// dprint(" / "); dprint(ftos(self.ad_bosswavetotal));
@@ -351,8 +341,7 @@ void ad_NourCheckAttack (Ent self)
 	if (E (self->enemy)->ad_classtype != qk::ad_CT_ENEMYTARGET)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = QI (qc::ad_SUB_setupEnemyTarget (self, self->enemy, self->height, qk::ad_MONAI_ABOVETIMER) != 0.0f);
-		if (t0)
+		if (qc::ad_SUB_setupEnemyTarget (self, self->enemy, self->height, qk::ad_MONAI_ABOVETIMER) != 0.0f)
 		{
 			// self.enemy = self.ad_enemytarget;
 			t1 = QCPP_ADDRESS (self, fld::enemy, 613784);
@@ -382,9 +371,7 @@ void ad_NourCheckAttack (Ent self)
 			// self.ad_attack_speed = (4 - ad_skill) * 0.75;
 			self.set (&qfields::ad_attack_speed, (4.0f - G->ad_skill) * 0.75f);
 			// self.ad_attack_finished = time + self.ad_attack_speed + random();
-			t0 = QI (G->time + self->ad_attack_speed);
-			t0 = QI (QF (t0) + qbi::random ());
-			self.set (&qfields::ad_attack_finished, QF (t0));
+			self.set (&qfields::ad_attack_finished, (G->time + self->ad_attack_speed) + qbi::random ());
 			// self.ad_attack_state = ad_AS_MELEE;
 			self.set (&qfields::ad_attack_state, qk::AS_MELEE);
 			// return;
@@ -393,9 +380,7 @@ void ad_NourCheckAttack (Ent self)
 		// self.ad_attack_speed = (4 - ad_skill) * 1;
 		self.set (&qfields::ad_attack_speed, 4.0f - G->ad_skill);
 		// self.ad_attack_finished = time + self.ad_attack_speed + random();
-		t0 = QI (G->time + self->ad_attack_speed);
-		t0 = QI (QF (t0) + qbi::random ());
-		self.set (&qfields::ad_attack_finished, QF (t0));
+		self.set (&qfields::ad_attack_finished, (G->time + self->ad_attack_speed) + qbi::random ());
 		// self.ad_attack_state = ad_AS_MISSILE;
 		self.set (&qfields::ad_attack_state, qk::AS_MISSILE);
 		// return;
@@ -423,7 +408,6 @@ void ad_nour_slideframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nour_slideframe);
-	float t0;
 	// if (self.spawnflags & ad_MON_NOUR_BOSS) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOUR_BOSS) != 0.0f)
 	{
@@ -433,8 +417,7 @@ void ad_nour_slideframe ()
 			return;
 		}
 		// if (ad_nour_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-		F (OFS_RETURN) = qc::ad_nour_WaveCheck ();
-		if (F (OFS_RETURN) == 1.0f)
+		if (qc::ad_nour_WaveCheck () == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -467,8 +450,7 @@ void ad_nour_slideframe ()
 	QSETV (OFS_RETURN, qc::ad_SUB_orgEnemyTarget (game::self ()));
 	game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (QV (OFS_RETURN) - E (G->self)->origin));
 	// if (ad_nour_CheckTether()) ad_ai_run(0);
-	t0 = qc::ad_nour_CheckTether (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_nour_CheckTether (game::self ()) != 0.0f)
 	{
 		qc::ad_ai_run (0.0f);
 		// };
@@ -493,7 +475,6 @@ void ad_nour_runframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nour_runframe);
-	float t0;
 	// if (self.spawnflags & ad_MON_NOUR_BOSS) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOUR_BOSS) != 0.0f)
 	{
@@ -503,8 +484,7 @@ void ad_nour_runframe ()
 			return;
 		}
 		// if (ad_nour_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-		F (OFS_RETURN) = qc::ad_nour_WaveCheck ();
-		if (F (OFS_RETURN) == 1.0f)
+		if (qc::ad_nour_WaveCheck () == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -537,8 +517,7 @@ void ad_nour_runframe ()
 	QSETV (OFS_RETURN, qc::ad_SUB_orgEnemyTarget (game::self ()));
 	game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (QV (OFS_RETURN) - E (G->self)->origin));
 	// if (ad_nour_CheckTether()) ad_ai_run(0);
-	t0 = qc::ad_nour_CheckTether (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_nour_CheckTether (game::self ()) != 0.0f)
 	{
 		qc::ad_ai_run (0.0f);
 		// };
@@ -735,7 +714,7 @@ void ad_Setup_NourBomb (Ent self, glm::vec3 ad_bombofs, float ad_bombframe)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Setup_NourBomb);
 	float t0;
-	int t1, t2;
+	int t1;
 	glm::vec3 ad_org, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -779,17 +758,13 @@ void ad_Setup_NourBomb (Ent self, glm::vec3 ad_bombofs, float ad_bombframe)
 	// self.ad_attachment.angles = self.angles;
 	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.angles_x = random()*360;
-	t0 = self->ad_attachment.bits ();
-	t1 = QI (qbi::random () * 360.0f);
-	QSETF (QI (t0), fld::angles, 614285, QF (t1));
+	QSETF (QI (self->ad_attachment.bits ()), fld::angles, 614285, qbi::random () * 360.0f);
 	// self.ad_attachment.frame = ad_bombframe;
 	self->ad_attachment.set (&qfields::frame, ad_bombframe);
 	// ad_particle_explode(self.ad_attachment.origin, 10+random()*10, 0.5+random(), ad_PARTICLE_BURST_YELLOW, 0);
 	t0 = self->ad_attachment.bits ();
 	t1 = QI (qbi::random () * 10.0f);
-	t1 = QI (10.0f + QF (t1));
-	t2 = QI (0.5f + qbi::random ());
-	qc::ad_particle_explode (self, E (QI (t0))->origin, QF (t1), QF (t2), qk::ad_PARTICLE_BURST_YELLOW, 0.0f);
+	qc::ad_particle_explode (self, E (QI (t0))->origin, 10.0f + QF (t1), 0.5f + qbi::random (), qk::ad_PARTICLE_BURST_YELLOW, 0.0f);
 	// };
 }
 
@@ -798,10 +773,8 @@ void ad_Spawn_NourFog (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Spawn_NourFog);
-	float t0;
 	// self.lip = random() * 5;
-	t0 = qbi::random () * 5.0f;
-	self.set (&qfields::lip, t0);
+	self.set (&qfields::lip, qbi::random () * 5.0f);
 	// if (self.lip < 1) self.noise = "misc/r_tele1.wav";
 	if (self->lip < 1.0f)
 	{
@@ -868,9 +841,7 @@ void ad_Spawn_NourMin (glm::vec3 ad_minofs)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Spawn_NourMin);
 	const Ent self = game::self ();
-	float t0, t2;
-	int t1;
-	glm::vec3 v0;
+	float t0;
 	// ad_nour_finish_attachment();
 	qc::ad_nour_finish_attachment (self);
 	// ad_Fire_NourPlasma(ad_minofs);
@@ -887,21 +858,16 @@ void ad_Spawn_NourMin (glm::vec3 ad_minofs)
 		self->ad_bossminchain.set (&qfields::think, game::Fn (fnum::ad_Spawn_NourFog));
 		// self.ad_bossminchain.nextthink = time + 0.01 + random()*0.3;
 		t0 = self->ad_bossminchain.bits ();
-		t1 = QI (G->time + 0.00999999978f);
-		t2 = qbi::random () * 0.300000012f;
-		t1 = QI (QF (t1) + t2);
-		Ent (QI (t0)).set (&qfields::nextthink, QF (t1));
+		Ent (QI (t0)).set (&qfields::nextthink, (G->time + 0.00999999978f) + (qbi::random () * 0.300000012f));
 		// self.pos1 = self.ad_bossminchain.origin;
-		v0 = E (self->ad_bossminchain)->origin;
-		self.set (&qfields::pos1, v0);
+		self.set (&qfields::pos1, E (self->ad_bossminchain)->origin);
 		// self.aflag = ad_find_minionspace(self.pos1);
 		self.set (&qfields::aflag, qc::ad_find_minionspace (self->pos1));
 		// if (self.aflag == ad_TRUE) {
 		if (self->aflag == 1.0f)
 		{
 			// if (random() < 0.5)
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				// ad_minion_wizard(self.pos1, self.enemy, ad_MON_WIZARD_ABOVE);
 				qc::ad_minion_wizard (self->pos1, self->enemy, qk::ad_MON_WIZARD_ABOVE);
@@ -926,7 +892,6 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Setup_NourMin);
-	int t3, t4;
 	glm::vec3 ad_org, v0;
 	// if (!self.ad_attachment) ad_nour_create_attachment();
 	if (!self->ad_attachment)
@@ -963,14 +928,11 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 	// self.ad_attachment.angles = self.angles;
 	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.angles_x = random()*360;
-	t3 = self->ad_attachment.ofs ();
-	t4 = QI (qbi::random () * 360.0f);
-	QSETF (t3, fld::angles, 614545, QF (t4));
+	QSETF (self->ad_attachment.ofs (), fld::angles, 614545, qbi::random () * 360.0f);
 	// self.ad_attachment.frame = ad_minframe;
 	self->ad_attachment.set (&qfields::frame, ad_minframe);
 	// ad_particle_implode(ad_org, 20+random()*20, 75, 75, ad_PARTICLE_BURST_BLUE);
-	t3 = QI (qbi::random () * 20.0f);
-	qc::ad_particle_implode (self, ad_org, 20.0f + QF (t3), 75.0f, 75.0f, qk::ad_PARTICLE_BURST_BLUE);
+	qc::ad_particle_implode (self, ad_org, 20.0f + (qbi::random () * 20.0f), 75.0f, 75.0f, qk::ad_PARTICLE_BURST_BLUE);
 	// self.lip = self.ad_attack_summon;
 	self.set (&qfields::lip, self->ad_attack_summon);
 	// while(self.lip > 0) {
@@ -980,8 +942,7 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 		if (!(self->lip > 0.0f))
 			break;
 		// self.pos1 = self.ad_bossminchain.origin - ad_org;
-		v0 = E (self->ad_bossminchain)->origin - ad_org;
-		self.set (&qfields::pos1, v0);
+		self.set (&qfields::pos1, E (self->ad_bossminchain)->origin - ad_org);
 		// self.pos2 = ad_vecrand(0,50,ad_TRUE);
 		self.set (&qfields::pos2, qc::ad_vecrand (0.0f, 50.0f, 1.0f));
 		// self.ad_pos3 = normalize(self.pos1 + self.pos2);
@@ -1008,12 +969,10 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 		// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
 		qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.z);
 		// if (random() < 0.5) {
-		t3 = QI (qbi::random () < 0.5f);
-		if (t3)
+		if (qbi::random () < 0.5f)
 		{
 			// if (random() < 0.5) sound (self.ad_bossminchain, ad_CHAN_BODY, "nour/elec_arch1.wav", 1, ad_ATTN_NORM);
-			t3 = QI (qbi::random () < 0.5f);
-			if (t3)
+			if (qbi::random () < 0.5f)
 			{
 				qc::sound (self->ad_bossminchain, qk::CHAN_BODY, qstr::nour_elec_arch1_wav, 1.0f, qk::ATTN_NORM);
 				// else sound (self.ad_bossminchain, ad_CHAN_BODY, "nour/elec_arch2.wav", 1, ad_ATTN_NORM);
@@ -1122,16 +1081,13 @@ void ad_nour_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nour_pain);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// ad_nour_finish_attachment();
 	qc::ad_nour_finish_attachment (game::self ());
 	// if (self.spawnflags & ad_MON_NOUR_BOSS) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOUR_BOSS) != 0.0f)
 	{
 		// if (ad_nour_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-		F (OFS_RETURN) = qc::ad_nour_WaveCheck ();
-		if (F (OFS_RETURN) == 1.0f)
+		if (qc::ad_nour_WaveCheck () == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -1145,16 +1101,10 @@ void ad_nour_pain (Ent, Ent ad_attacker, float ad_damage)
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_pain_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
-		t0 = E (G->self)->ad_pain_check == 1.0f;
-		if (!QI (t0))
-		{
-			t1 = E (G->self)->ad_pain_check == 2.0f;
-		}
-		if (t0 || t1)
+		if ((E (G->self)->ad_pain_check == 1.0f) || (E (G->self)->ad_pain_check == 2.0f))
 		{
 			// if (random() < 0.8) ad_nour_paina1 ();  // Short recoil right
-			t0 = qbi::random () < 0.800000012f;
-			if (QI (t0))
+			if (qbi::random () < 0.800000012f)
 			{
 				game::playFrame (game::Fn (fnum::ad_nour_paina1));
 				// };
@@ -1174,7 +1124,6 @@ void ad_nour_explode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nour_explode);
-	int t0;
 	// if (self.ad_message2 != "") ad_trigger_strs(self.ad_message2,self);
 	if (QI (QCPP_SNE (E (G->self)->ad_message2, qstr::empty)))
 	{
@@ -1213,11 +1162,9 @@ void ad_nour_explode ()
 	// ad_ThrowGib(13, 1); // Tail
 	qc::ad_ThrowGib (game::self (), 13.0f, 1.0f);
 	// ad_ThrowGib(4, 10 + rint(random()*3));
-	t0 = QI (10.0f + qbi::rint (qbi::random () * 3.0f));
-	qc::ad_ThrowGib (game::self (), 4.0f, QF (t0));
+	qc::ad_ThrowGib (game::self (), 4.0f, 10.0f + qbi::rint (qbi::random () * 3.0f));
 	// ad_ThrowGib(5, 10 + rint(random()*3));
-	t0 = QI (10.0f + qbi::rint (qbi::random () * 3.0f));
-	qc::ad_ThrowGib (game::self (), 5.0f, QF (t0));
+	qc::ad_ThrowGib (game::self (), 5.0f, 10.0f + qbi::rint (qbi::random () * 3.0f));
 	// };
 }
 
@@ -1226,14 +1173,16 @@ static void ad_nour_die9_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_nour_die9 = [ $death9, ad_nour_die9 ] {
-	float t0;
 	// if (random() < 0.5)
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		// ad_particle_implode(self.origin, 20+random()*20, 100, 100, ad_PARTICLE_BURST_BLUE);
-		t0 = qbi::random () * 20.0f;
-		qc::ad_particle_implode (game::self (), E (G->self)->origin, 20.0f + t0, 100.0f, 100.0f, qk::ad_PARTICLE_BURST_BLUE);
+		qc::ad_particle_implode (game::self (),
+		                         E (G->self)->origin,
+		                         20.0f + (qbi::random () * 20.0f),
+		                         100.0f,
+		                         100.0f,
+		                         qk::ad_PARTICLE_BURST_BLUE);
 		// else {
 		// ad_SpawnProjectileSmoke(self.origin, 150, 100, 300);
 	}
@@ -1241,12 +1190,10 @@ static void ad_nour_die9_act (Ent)
 	{
 		qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 150.0f, 100.0f, 300.0f);
 		// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_BLUE);
-		t0 = qbi::random () * 10.0f;
-		qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + t0, 16.0f, qk::ad_PARTICLE_BURST_BLUE);
+		qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_BLUE);
 		// if (random() < 0.5) {
 	}
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		// self.pos1 = self.origin - '0 0 16';
 		game::self ().set (&qfields::pos1, E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 16.0f));
@@ -1254,8 +1201,7 @@ static void ad_nour_die9_act (Ent)
 		QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, 50.0f, 1.0f));
 		QSETV3 (G->self, fld::pos2, 615013, QV (OFS_RETURN));
 		// self.pos2_z = 25 + random()*25; // Always up!
-		t0 = qbi::random () * 25.0f;
-		QSETF (G->self, fld::pos2_z, 615018, 25.0f + t0);
+		QSETF (G->self, fld::pos2_z, 615018, 25.0f + (qbi::random () * 25.0f));
 		// self.ad_pos3 = normalize(self.pos2);
 		QSETV (OFS_RETURN, qbi::normalize (E (G->self)->pos2));
 		QSETV3 (G->self, fld::ad_pos3, 615022, QV (OFS_RETURN));
@@ -1281,12 +1227,10 @@ static void ad_nour_die9_act (Ent)
 		// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
 		qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.z);
 		// if (random() < 0.5) {
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			// if (random() < 0.5) sound (self, ad_CHAN_BODY, "nour/elec_arch1.wav", 1, ad_ATTN_NORM);
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				qc::sound (G->self, qk::CHAN_BODY, qstr::nour_elec_arch1_wav, 1.0f, qk::ATTN_NORM);
 				// else sound (self, ad_CHAN_BODY, "nour/elec_arch2.wav", 1, ad_ATTN_NORM);
@@ -1298,8 +1242,7 @@ static void ad_nour_die9_act (Ent)
 			}
 		}
 	}
-	t0 = qbi::random () < 0.200000003f;
-	if (QI (t0))
+	if (qbi::random () < 0.200000003f)
 	{
 		qc::ad_Fire_NourPlasma (game::self (), glm::vec3 (0.0f, 0.0f, -16.0f));
 	}
@@ -1323,7 +1266,6 @@ void ad_nour_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nour_die);
-	int t0;
 	// dprint("[NOUR] Dying State ("); dprint(ftos(self.style));
 	// dprint(") HP ("); dprint(ftos(self.health));
 	// dprint(")\n");
@@ -1339,17 +1281,13 @@ void ad_nour_die (Ent self)
 	// sound (self, ad_CHAN_VOICE, "nour/death.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::nour_death_wav, 1.0f, qk::ATTN_NORM);
 	// self.velocity_x = -200 + 400*random();
-	t0 = QI (400.0f * qbi::random ());
-	QSETF (self, fld::velocity_x, 615134, -200.0f + QF (t0));
+	QSETF (self, fld::velocity_x, 615134, -200.0f + (400.0f * qbi::random ()));
 	// self.velocity_y = -200 + 400*random();
-	t0 = QI (400.0f * qbi::random ());
-	QSETF (self, fld::velocity_y, 615139, -200.0f + QF (t0));
+	QSETF (self, fld::velocity_y, 615139, -200.0f + (400.0f * qbi::random ()));
 	// self.velocity_z = 100 + 100*random();
-	t0 = QI (100.0f * qbi::random ());
-	QSETF (self, fld::velocity_z, 615144, 100.0f + QF (t0));
+	QSETF (self, fld::velocity_z, 615144, 100.0f + (100.0f * qbi::random ()));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = QI (self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	self.set (&qfields::flags, QF (t0));
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// ad_nour_die1 ();
 	game::playFrame (game::Fn (fnum::ad_nour_die1));
 	// };
@@ -1470,9 +1408,7 @@ void ad_nour_revealframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nour_revealframe);
-	float t0;
 	int t1;
-	glm::vec3 v0;
 	// if (self.ad_walkframe == 3)
 	if (E (G->self)->ad_walkframe == 3.0f)
 	{
@@ -1489,8 +1425,7 @@ void ad_nour_revealframe ()
 	if (E (G->self)->ad_movetarget2 != G->world)
 	{
 		// self.movedir = self.ad_movetarget2.origin - self.origin;
-		v0 = E (E (G->self)->ad_movetarget2)->origin - E (G->self)->origin;
-		game::self ().set (&qfields::movedir, v0);
+		game::self ().set (&qfields::movedir, E (E (G->self)->ad_movetarget2)->origin - E (G->self)->origin);
 		// self.t_length = vlen(self.movedir);
 		game::self ().set (&qfields::t_length, qbi::vlen (E (G->self)->movedir));
 		// self.lip = (self.ad_pausetime - time) / 3.6;
@@ -1499,12 +1434,7 @@ void ad_nour_revealframe ()
 		t1 = QCPP_ADDRESS (G->self, fld::t_width, 615274);
 		QCPP_STOREP (t1, QI (1.0f + (E (G->self)->lip / 2.0f)));
 		// if (self.lip < 0.1 || self.t_length < 2) {
-		t0 = E (G->self)->lip < 0.100000001f;
-		if (!QI (t0))
-		{
-			t1 = QI (E (G->self)->t_length < 2.0f);
-		}
-		if (t0 || QF (t1))
+		if ((E (G->self)->lip < 0.100000001f) || (E (G->self)->t_length < 2.0f))
 		{
 			// self.velocity = '0 0 0';
 			QSETV3 (G->self, fld::velocity_x, 615283, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -1512,8 +1442,7 @@ void ad_nour_revealframe ()
 		}
 		else
 		{
-			v0 = E (G->self)->movedir * E (G->self)->t_width;
-			QSETV3 (G->self, fld::velocity_x, 615289, v0);
+			QSETV3 (G->self, fld::velocity_x, 615289, E (G->self)->movedir * E (G->self)->t_width);
 			// if (self.enemy) ad_ai_face();
 		}
 	}
@@ -1544,7 +1473,6 @@ void ad_nour_awake ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nour_awake);
-	float t0;
 	// if (!(self.spawnflags & ad_MON_NOUR_BOSS)) return;
 	if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOUR_BOSS)))
 	{
@@ -1594,8 +1522,7 @@ void ad_nour_awake ()
 		game::self ().set (&qfields::ad_attack_summon, 3.0f);
 	}
 	// if (ad_nour_minionsetup()) {
-	t0 = qc::ad_nour_minionsetup (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_nour_minionsetup (game::self ()) != 0.0f)
 	{
 		// dprint("\b[NOUR]\b Cannot create minion chain!\n");
 		bi::dprint (qstr::cannot_create_minion_chain_nl);
@@ -1736,8 +1663,7 @@ void ad_nour_awake ()
 		game::self ().set (&qfields::ad_bosswaveqty, 500.0f);
 	}
 	// self.max_health = self.ad_bosswavetotal * self.ad_bosswaveqty;
-	t0 = E (G->self)->ad_bosswavetotal * E (G->self)->ad_bosswaveqty;
-	game::self ().set (&qfields::max_health, t0);
+	game::self ().set (&qfields::max_health, E (G->self)->ad_bosswavetotal * E (G->self)->ad_bosswaveqty);
 	// ad_nour_WaveSetupHP();
 	qc::ad_nour_WaveSetupHP (game::self ());
 	// self.ad_pain_finished = time + 3;  // Make pain go away
@@ -1772,8 +1698,7 @@ void ad_monster_nour ()
 	const FnFrame frame (fnum::ad_monster_nour);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

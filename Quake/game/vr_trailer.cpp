@@ -12,17 +12,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int flags = 76;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -84,20 +78,12 @@ float VR_Trailer_Take (Ent targ, Ent attacker, float take)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Trailer_Take);
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(!targ.vr_oblivious || !(attacker.flags & FL_CLIENT) || vr_decap_ent != targ || vr_decap_time != time ||
-	t0 = !E (targ)->vr_oblivious || !(float)((int)E (attacker)->flags & (int)qk::FL_CLIENT);
-	t0 = t0 || (G->vr_decap_ent != targ);
-	t0 = t0 || (G->vr_decap_time != G->time);
 	// vr_decap_limb >= 0 || (vr_decap_how != QVR_DECAP_SWING && vr_decap_how != QVR_DECAP_SAW) || take >= targ.health)
-	t1 = G->vr_decap_limb >= 0.0f;
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = (G->vr_decap_how != qk::QVR_DECAP_SWING) && (G->vr_decap_how != qk::QVR_DECAP_SAW);
-	}
-	if ((t0 || t1) || take >= E (targ)->health)
+	if ((!E (targ)->vr_oblivious || !(float)((int)E (attacker)->flags & (int)qk::FL_CLIENT) ||
+	     (G->vr_decap_ent != targ) || (G->vr_decap_time != G->time) || (G->vr_decap_limb >= 0.0f) ||
+	     ((G->vr_decap_how != qk::QVR_DECAP_SWING) && (G->vr_decap_how != qk::QVR_DECAP_SAW))) ||
+	    take >= E (targ)->health)
 	{
 		// return take;
 		return take;
@@ -201,9 +187,7 @@ void VR_Trailer_Setup ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Trailer_Setup);
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
 	int e;
-	bool t0;
 	// vr_trailer_ready = TRUE;
 	G->vr_trailer_ready = 1.0f;
 	// vr_trailer_grunt = world;
@@ -219,25 +203,14 @@ void VR_Trailer_Setup ()
 		if (!(e != G->world.ofs ()))
 			break;
 		// if(vr_trailer_grunt == world && (e.flags & FL_MONSTER) && e.vr_oblivious)
-		t0 = G->vr_trailer_grunt == G->world && (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-		t1 = E (e)->vr_oblivious;
-		if (t0 && t1)
+		if (G->vr_trailer_grunt == G->world && (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && E (e)->vr_oblivious)
 		{
 			// vr_trailer_grunt = e;
 			G->vr_trailer_grunt = Ent (e);
 		}
 		// if(vr_trailer_axe == world && e.classname == "func_weapon_grabbable" && (e.spawnflags & WEAPON_GRABBABLE_AS_PLACED))
-		t0 = G->vr_trailer_axe == G->world;
-		if (t0)
-		{
-			t1 = QCPP_SEQ (E (e)->classname, qstr::func_weapon_grabbable);
-		}
-		t0 = t0 && t1;
-		if (t0)
-		{
-			t1 = (float)((int)E (e)->spawnflags & (int)qk::WEAPON_GRABBABLE_AS_PLACED);
-		}
-		if (t0 && t1)
+		if ((G->vr_trailer_axe == G->world) && QCPP_SEQ (E (e)->classname, qstr::func_weapon_grabbable) &&
+		    (float)((int)E (e)->spawnflags & (int)qk::WEAPON_GRABBABLE_AS_PLACED))
 		{
 			// vr_trailer_axe = e;
 			G->vr_trailer_axe = Ent (e);
@@ -272,17 +245,14 @@ void VR_Trailer_TakeWeapon (Ent p, float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Trailer_TakeWeapon);
-	float t0, t4;
 	int m;
 	// if(VRGetEntWeapon(p, cVR_MainHand) == xWid) { VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0); }
-	t0 = E (p)->weapon;
-	if ((t0 + (E (p)->weapon2 * 0.0f)) == xWid)
+	if ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == xWid)
 	{
 		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 	}
 	// if(VRGetEntWeapon(p, cVR_OffHand) == xWid) { VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0); }
-	t4 = E (p)->weapon2;
-	if (((E (p)->weapon * 0.0f) + t4) == xWid)
+	if (((E (p)->weapon * 0.0f) + E (p)->weapon2) == xWid)
 	{
 		qc::VRGiveEntWeapon (p, 0.0f, 0.0f, 0.0f, 0.0f);
 	}
@@ -347,7 +317,6 @@ void VR_Trailer_Reset ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Trailer_Reset);
 	float t2 = F (77508); // (read before written on a path: the VM's slot)
-	float t4 = F (86282); // (read before written on a path: the VM's slot)
 	float removed, t0, t1;
 	int t3 = I (86281); // (read before written on a path: the VM's slot)
 	int e, nx, oself, g_, p, nt;
@@ -407,12 +376,8 @@ void VR_Trailer_Reset ()
 				if (!QI (t2))
 				{
 					// (e.classname == "thrown_weapon" && e.weapon != vr_trailer_axe.weapon)) &&
-					t3 = QI (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon));
-					if (t3)
-					{
-						t4 = E (e)->weapon != E (G->vr_trailer_axe)->weapon;
-					}
-					t3 = QI (QF (t3) && t4);
+					t3 = QI (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon) &&
+					         (E (e)->weapon != E (G->vr_trailer_axe)->weapon));
 				}
 				t2 = t2 || QF (t3);
 				if (QI (t2))
@@ -528,12 +493,7 @@ void VR_Trailer_Reset ()
 		t1 = QF (QCPP_ADDRESS (p, fld::flags, 363160));
 		QCPP_STOREP (QI (t1), QI (t0));
 		// if(p.health > 0 && p.health < 100) { p.health = 100; }
-		t0 = E (p)->health > 0.0f;
-		if (QI (t0))
-		{
-			t1 = E (p)->health < 100.0f;
-		}
-		if (t0 && t1)
+		if ((E (p)->health > 0.0f) && (E (p)->health < 100.0f))
 		{
 			Ent (p).set (&qfields::health, 100.0f);
 		}
@@ -592,38 +552,12 @@ void VR_Trailer_Log ()
 	// string doing = "other";
 	doing = qstr::other.id ();
 	// if(g.think == army_stand1 || g.think == army_stand2 || g.think == army_stand3 || g.think == army_stand4 ||
-	t0 = E (g_)->think == game::Fn (fnum::army_stand1);
-	if (!QI (t0))
-	{
-		t1 = E (g_)->think == game::Fn (fnum::army_stand2);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = E (g_)->think == game::Fn (fnum::army_stand3);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = E (g_)->think == game::Fn (fnum::army_stand4);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		// g.think == army_stand5 || g.think == army_stand6 || g.think == army_stand7 || g.think == army_stand8)
-		t1 = E (g_)->think == game::Fn (fnum::army_stand5);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = E (g_)->think == game::Fn (fnum::army_stand6);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = E (g_)->think == game::Fn (fnum::army_stand7);
-	}
-	if ((t0 || t1) || E (g_)->think == game::Fn (fnum::army_stand8))
+	// g.think == army_stand5 || g.think == army_stand6 || g.think == army_stand7 || g.think == army_stand8)
+	if (((E (g_)->think == game::Fn (fnum::army_stand1)) || (E (g_)->think == game::Fn (fnum::army_stand2)) ||
+	     (E (g_)->think == game::Fn (fnum::army_stand3)) || (E (g_)->think == game::Fn (fnum::army_stand4)) ||
+	     (E (g_)->think == game::Fn (fnum::army_stand5)) || (E (g_)->think == game::Fn (fnum::army_stand6)) ||
+	     (E (g_)->think == game::Fn (fnum::army_stand7))) ||
+	    E (g_)->think == game::Fn (fnum::army_stand8))
 	{
 		// doing = "stand";
 		doing = qstr::stand.id ();
@@ -656,13 +590,11 @@ void VR_Trailer_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Trailer_Frame);
-	float t0;
 	// if(vr_trailer == world)
 	if (G->vr_trailer == G->world)
 	{
 		// if(cvar_hget(cvarh_vr_trailer_reset))
-		t0 = qbi::cvar_hget (G->cvarh_vr_trailer_reset) != 0.0f;
-		if (QI (t0))
+		if (qbi::cvar_hget (G->cvarh_vr_trailer_reset) != 0.0f)
 		{
 			// cvar_set("vr_trailer_reset", "0");
 			bi::cvar_set (qstr::vr_trailer_reset, qstr::n0);
@@ -679,8 +611,7 @@ void VR_Trailer_Frame ()
 		qc::VR_Trailer_Setup ();
 	}
 	// if(cvar_hget(cvarh_vr_trailer_reset))
-	t0 = qbi::cvar_hget (G->cvarh_vr_trailer_reset) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_trailer_reset) != 0.0f)
 	{
 		// cvar_set("vr_trailer_reset", "0");
 		bi::cvar_set (qstr::vr_trailer_reset, qstr::n0);
@@ -688,8 +619,7 @@ void VR_Trailer_Frame ()
 		qc::VR_Trailer_Reset ();
 	}
 	// if(cvar_hget(cvarh_vr_trailer_log) && time >= vr_trailer_next_log && vr_trailer_ready)
-	t0 = qbi::cvar_hget (G->cvarh_vr_trailer_log);
-	if ((t0 && (G->time >= G->vr_trailer_next_log)) && G->vr_trailer_ready)
+	if ((qbi::cvar_hget (G->cvarh_vr_trailer_log) && (G->time >= G->vr_trailer_next_log)) && G->vr_trailer_ready)
 	{
 		// vr_trailer_next_log = time + 0.25;
 		G->vr_trailer_next_log = G->time + 0.25f;

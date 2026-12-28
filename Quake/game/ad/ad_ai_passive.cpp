@@ -10,16 +10,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -100,20 +94,14 @@ void ad_setup_passivestate (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_passivestate);
-	float t0;
 	// if (ad_check_passivestate_exception(ad_targ)) return;
-	t0 = qc::ad_check_passivestate_exception (ad_targ) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_passivestate_exception (ad_targ) != 0.0f)
 	{
 		return;
 	}
 	// if (ad_map_passivestate || ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_ON) {
-	t0 = G->ad_map_passivestate != 0.0f;
-	if (!QI (t0))
-	{
-		t0 = E (ad_targ)->ad_passive_state == qk::ad_MON_PASSIVESTATE_ON;
-	}
-	if (G->ad_map_passivestate || t0)
+	if (G->ad_map_passivestate || (G->ad_map_passivestate != 0.0f) ||
+	    (E (ad_targ)->ad_passive_state == qk::ad_MON_PASSIVESTATE_ON))
 	{
 		// ad_targ.ad_passive_mode = ad_TRUE;
 		ad_targ.set (&qfields::ad_passive_mode, 1.0f);
@@ -138,15 +126,9 @@ void ad_trigger_passivestate_event (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_passivestate_event);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (ad_targ.ad_passive_eventon != "" && ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_ON)
-	t0 = QI (QCPP_SNE (E (ad_targ)->ad_passive_eventon, qstr::empty));
-	if (t0)
-	{
-		t1 = E (ad_targ)->ad_passive_state == qk::ad_MON_PASSIVESTATE_ON;
-	}
-	if (QF (t0) && t1)
+	if (QCPP_SNE (E (ad_targ)->ad_passive_eventon, qstr::empty) &&
+	    (E (ad_targ)->ad_passive_state == qk::ad_MON_PASSIVESTATE_ON))
 	{
 		// ad_trigger_strs(ad_targ.ad_passive_eventon, world);
 		qc::ad_trigger_strs (E (ad_targ)->ad_passive_eventon, G->world);
@@ -154,12 +136,8 @@ void ad_trigger_passivestate_event (Ent ad_targ)
 		return;
 	}
 	// else if (ad_targ.ad_passive_eventoff != "" && ad_targ.ad_passive_state == ad_MON_PASSIVESTATE_OFF)
-	t0 = QI (QCPP_SNE (E (ad_targ)->ad_passive_eventoff, qstr::empty));
-	if (t0)
-	{
-		t1 = E (ad_targ)->ad_passive_state == qk::ad_MON_PASSIVESTATE_OFF;
-	}
-	if (QF (t0) && t1)
+	if (QCPP_SNE (E (ad_targ)->ad_passive_eventoff, qstr::empty) &&
+	    (E (ad_targ)->ad_passive_state == qk::ad_MON_PASSIVESTATE_OFF))
 	{
 		// ad_trigger_strs(ad_targ.ad_passive_eventoff, world);
 		qc::ad_trigger_strs (E (ad_targ)->ad_passive_eventoff, G->world);
@@ -201,10 +179,8 @@ float ad_check_passivestate_system (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_passivestate_system);
-	float t0;
 	// if (ad_check_passivestate_exception(ad_targ)) return ad_FALSE;
-	t0 = qc::ad_check_passivestate_exception (ad_targ) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_passivestate_exception (ad_targ) != 0.0f)
 	{
 		return 0.0f;
 	}
@@ -276,10 +252,8 @@ void ad_change_passivestate (Ent ad_targ, float ad_targstate)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_change_passivestate);
-	float t0;
 	// if (ad_check_passivestate_exception(ad_targ)) return;
-	t0 = qc::ad_check_passivestate_exception (ad_targ) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_passivestate_exception (ad_targ) != 0.0f)
 	{
 		return;
 	}
@@ -366,8 +340,6 @@ void ad_trigger_monsterpassivestate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_monsterpassivestate);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// self.ad_classtype = ad_CT_TRIGMONATTACK;
 	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGMONATTACK);
 	// if (self.target == "") {
@@ -379,24 +351,17 @@ void ad_trigger_monsterpassivestate (Ent self)
 		bi::remove (self);
 	}
 	// if (self.state < -1 || self.state > 1) self.state = 0;
-	t0 = QI (self->state < -1.0f);
-	if (!t0)
-	{
-		t1 = self->state > 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((self->state < -1.0f) || (self->state > 1.0f))
 	{
 		self.set (&qfields::state, 0.0f);
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_nightmare (self) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_coop (self) == 1.0f)
 	{
 		return;
 	}

@@ -12,16 +12,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -160,7 +154,6 @@ void ad_FinishIntermissionCamera ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_FinishIntermissionCamera);
-	float t0;
 	// if (deathmatch) { ad_GotoNextMap (); return; }
 	if (G->deathmatch != 0.0f)
 	{
@@ -184,8 +177,7 @@ void ad_FinishIntermissionCamera ()
 			// WriteByte (ad_MSG_ALL, 3);
 			qc::WriteByte (to::everyone (), 3.0f);
 			// if (!cvar("registered")) {
-			t0 = bi::cvar (qstr::registered);
-			if (!QI (t0))
+			if (!QI (bi::cvar (qstr::registered)))
 			{
 				// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 				qc::WriteByte (to::everyone (), qk::SVC_FINALE);
@@ -258,8 +250,7 @@ void ad_FinishIntermissionCamera ()
 	if (G->ad_intermission_running == qk::ad_INTERMISSION_ENDGAME)
 	{
 		// if (!cvar("registered")) {
-		t0 = bi::cvar (qstr::registered);
-		if (!QI (t0))
+		if (!QI (bi::cvar (qstr::registered)))
 		{
 			// WriteByte (ad_MSG_ALL, ad_SVC_SELLSCREEN);
 			qc::WriteByte (to::everyone (), qk::SVC_SELLSCREEN);
@@ -289,12 +280,11 @@ void ad_NextIntermissionCamera ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_NextIntermissionCamera);
 	const Ent self = game::self ();
-	float t0;
 	glm::vec3 v0;
 	// if (ad_camera_ent.count > 1 && ad_intermission_running > 0
-	t0 = (E (G->ad_camera_ent)->count > 1.0f) && (G->ad_intermission_running > 0.0f);
 	// && ad_intermission_running < ad_INTERMISSION_CAMERA) {
-	if (t0 && (G->ad_intermission_running < qk::ad_INTERMISSION_CAMERA))
+	if ((E (G->ad_camera_ent)->count > 1.0f) && (G->ad_intermission_running > 0.0f) &&
+	    (G->ad_intermission_running < qk::ad_INTERMISSION_CAMERA))
 	{
 		// while(self.goalentity.spawnflags & ad_CAMERA_NOINTERMIS) {
 		for (;;)
@@ -342,23 +332,13 @@ void ad_NextIntermissionCamera ()
 		self->goalentity.set (&qfields::target, qstr::empty);
 	}
 	// if (ad_fog_active && self.goalentity.fog_density > 0) {
-	t0 = G->ad_fog_active != 0.0f;
-	if (QI (t0))
-	{
-		t0 = E (self->goalentity)->fog_density > 0.0f;
-	}
-	if (G->ad_fog_active && t0)
+	if (G->ad_fog_active && (G->ad_fog_active != 0.0f) && (E (self->goalentity)->fog_density > 0.0f))
 	{
 		// ad_fade_fog(self.goalentity.fog_density, self.goalentity.ad_fog_colour, self.goalentity.speed);
 		qc::ad_fade_fog (E (self->goalentity)->fog_density, E (self->goalentity)->ad_fog_colour, E (self->goalentity)->speed);
 	}
 	// if (ad_fog_active && self.goalentity.ad_skyfog_density > 0) {
-	t0 = G->ad_fog_active != 0.0f;
-	if (QI (t0))
-	{
-		t0 = E (self->goalentity)->ad_skyfog_density > 0.0f;
-	}
-	if (G->ad_fog_active && t0)
+	if (G->ad_fog_active && (G->ad_fog_active != 0.0f) && (E (self->goalentity)->ad_skyfog_density > 0.0f))
 	{
 		// ad_fade_skyfog(self.goalentity.ad_skyfog_density, self.goalentity.speed);
 		qc::ad_fade_skyfog (E (self->goalentity)->ad_skyfog_density, E (self->goalentity)->speed);
@@ -380,7 +360,6 @@ void ad_CycleIntermissionCamera ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CycleIntermissionCamera);
 	const Ent self = game::self ();
-	float t0, t1, t2;
 	// if (ad_intermission_running < ad_INTERMISSION_ACTIVE) return;
 	if (G->ad_intermission_running < qk::ad_INTERMISSION_ACTIVE)
 	{
@@ -392,20 +371,7 @@ void ad_CycleIntermissionCamera ()
 		return;
 	}
 	// if (self.button1 || self.button2 || (self.button0 && ad_camera_ent.count == 1) ) {
-	t0 = self->button1;
-	t1 = self->button2;
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = self->button0;
-		t2 = t1 != 0.0f;
-		if (QI (t2))
-		{
-			t2 = E (G->ad_camera_ent)->count == 1.0f;
-		}
-		t1 = t1 && t2;
-	}
-	if (t0 || t1)
+	if (self->button1 || self->button2 || (self->button0 && (E (G->ad_camera_ent)->count == 1.0f)))
 	{
 		// self.button0 = self.button1 = self.button2 = 0;
 		self.set (&qfields::button2, 0.0f);
@@ -449,7 +415,6 @@ void ad_StartIntermissionCamera ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_StartIntermissionCamera);
-	float t0;
 	// if (ad_camera_ent) {
 	if (G->ad_camera_ent)
 	{
@@ -458,8 +423,7 @@ void ad_StartIntermissionCamera ()
 		// self.flags = self.flags + (ad_FL_NOTARGET || ad_FL_GODMODE);
 		game::self ().set (&qfields::flags, E (G->self)->flags + 1.0f);
 		// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-		t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND);
-		game::self ().set (&qfields::flags, t0);
+		game::self ().set (&qfields::flags, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
 		// self.view_ofs = self.velocity = self.avelocity = '0 0 0';
 		game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -491,9 +455,7 @@ void ad_StartIntermissionCamera ()
 		if ((E (G->ad_camera_ent)->count > 1.0f) && (G->ad_intermission_running > 0.0f))
 		{
 			// self.lip = rint(random() * ad_camera_ent.count);
-			F (OFS_RETURN) = qbi::random ();
-			F (OFS_RETURN) = qbi::rint (F (OFS_RETURN) * E (G->ad_camera_ent)->count);
-			game::self ().set (&qfields::lip, F (OFS_RETURN));
+			game::self ().set (&qfields::lip, qbi::rint (qbi::random () * E (G->ad_camera_ent)->count));
 			// while (self.lip > 0) {
 			for (;;)
 			{

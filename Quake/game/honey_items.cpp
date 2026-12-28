@@ -15,16 +15,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int spawnflags = 89;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -57,13 +51,7 @@ void itemTouch ()
 	const FnFrame frame (fnum::itemTouch);
 	float t0, t1;
 	// if(MG1_Campaign() && self.classname == "item_sigil") { MG1_sigil_touch(); return; }
-	t0 = qc::MG1_Campaign ();
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = QCPP_SEQ (E (G->self)->classname, qstr::item_sigil);
-	}
-	if (t0 && t1)
+	if (qc::MG1_Campaign () && QCPP_SEQ (E (G->self)->classname, qstr::item_sigil))
 	{
 		qc::MG1_sigil_touch ();
 		return;
@@ -91,8 +79,7 @@ void itemTouch ()
 		return;
 	}
 	// if(VR_GameUtil_EnableHoneyExtensions())
-	t0 = qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f)
 	{
 		// if(self.spawnflags & HONEY_SPAWNFLAG_ITEM_SECRET)
 		if ((float)((int)E (G->self)->spawnflags & (int)qk::HONEY_SPAWNFLAG_ITEM_SECRET) != 0.0f)
@@ -127,13 +114,7 @@ void itemTouch ()
 			}
 		}
 	}
-	t0 = E (G->self)->wait;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (G->self)->solid == qk::SOLID_NOT;
-	}
-	if (t0 && t1)
+	if (E (G->self)->wait && (E (G->self)->solid == qk::SOLID_NOT))
 	{
 		// self.nextthink2 = time + self.wait;
 		game::self ().set (&qfields::nextthink2, G->time + E (G->self)->wait);

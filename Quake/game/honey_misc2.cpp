@@ -14,9 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
@@ -26,9 +23,6 @@ constexpr int angles_z = 21;
 constexpr int velocity_z = 18;
 constexpr int dest_z = 504;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -138,10 +132,8 @@ void misc_tree (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_tree);
-	float t0;
 	// if(!fileexists("progs/tree1.mdl")) { remove(self); return; }
-	t0 = bi::fileexists (qstr::progs_tree1_mdl);
-	if (!QI (t0))
+	if (!QI (bi::fileexists (qstr::progs_tree1_mdl)))
 	{
 		bi::remove (self);
 		return;
@@ -415,8 +407,7 @@ glm::vec3 missile_check_aimhelp (Ent client, glm::vec3 morg, glm::vec3 defaultve
 	int aimhelp;
 	glm::vec3 aimPoint;
 	// if(cvar_hget(cvarh_sv_aim) >= 3)
-	t0 = qbi::cvar_hget (G->cvarh_sv_aim) >= 3.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_sv_aim) >= 3.0f)
 	{
 		// return defaultvec;
 		return defaultvec;
@@ -508,12 +499,10 @@ void PlayerHitPitBottom (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlayerHitPitBottom);
-	float t0;
 	// sound(self, CHAN_VOICE, "player/land2.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::player_land2_wav, 1.0f, qk::ATTN_NORM);
 	// self.items = self.items - (self.items & IT_INVISIBILITY);
-	t0 = self->items - (float)((int)self->items & (int)qk::IT_INVISIBILITY);
-	self.set (&qfields::items, t0);
+	self.set (&qfields::items, self->items - (float)((int)self->items & (int)qk::IT_INVISIBILITY));
 	// self.invisible_finished = 0;    // don't die as eyes
 	self.set (&qfields::invisible_finished, 0.0f);
 	// self.invincible_finished = 0;
@@ -543,8 +532,7 @@ void PlayerHitPitBottom (Ent self)
 	// self.deadflag = DEAD_DEAD;
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	// self.health = -45 - (30*random());
-	t0 = 30.0f * qbi::random ();
-	self.set (&qfields::health, -45.0f - t0);
+	self.set (&qfields::health, -45.0f - (30.0f * qbi::random ()));
 	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
 	// self.think = PlayerLingerInPit;
@@ -557,7 +545,6 @@ void PlayerStartFallInPit (Ent client)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlayerStartFallInPit);
-	float t0;
 	// if(client.state == STATE_FALLING) return;
 	if (E (client)->state == qk::STATE_FALLING)
 	{
@@ -576,8 +563,7 @@ void PlayerStartFallInPit (Ent client)
 	// client.deadflag = DEAD_DYING;
 	client.set (&qfields::deadflag, qk::DEAD_DYING);
 	// client.flags = client.flags - (client.flags & FL_ONGROUND);
-	t0 = E (client)->flags - (float)((int)E (client)->flags & (int)qk::FL_ONGROUND);
-	client.set (&qfields::flags, t0);
+	client.set (&qfields::flags, E (client)->flags - (float)((int)E (client)->flags & (int)qk::FL_ONGROUND));
 	// client.movetype = MOVETYPE_TOSS;
 	client.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// client.enemy = self.owner;
@@ -586,8 +572,7 @@ void PlayerStartFallInPit (Ent client)
 	// self = client;
 	const SelfScope selfScope (client);
 	// SUB_DoLater(PlayerHitPitBottom, 1.5 + (random() * 2.5));
-	t0 = qbi::random () * 2.5f;
-	qc::SUB_DoLater (game::Fn (fnum::PlayerHitPitBottom), 1.5f + t0);
+	qc::SUB_DoLater (game::Fn (fnum::PlayerHitPitBottom), 1.5f + (qbi::random () * 2.5f));
 	// self = oself;
 	// };
 }
@@ -1251,9 +1236,7 @@ void hublevel_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hublevel_touch);
-	float t1 = F (86367); // (read before written on a path: the VM's slot)
 	float noexit;
-	int t0;
 	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -1263,12 +1246,7 @@ void hublevel_touch ()
 	// noexit = cvar_hget(cvarh_noexit);
 	noexit = qbi::cvar_hget (G->cvarh_noexit);
 	// if((noexit == 1) || ((noexit == 2) && (mapname != "start")))
-	t0 = QI (noexit == 1.0f);
-	if (!t0)
-	{
-		t1 = (noexit == 2.0f) && QCPP_SNE (G->mapname, qstr::start);
-	}
-	if (QF (t0) || t1)
+	if ((noexit == 1.0f) || ((noexit == 2.0f) && QCPP_SNE (G->mapname, qstr::start)))
 	{
 		// T_Damage(other, self, self, 50000);
 		qc::T_Damage (G->other, G->self, G->self, 50000.0f);
@@ -1306,8 +1284,7 @@ void hublevel_touch ()
 	// SUB_UseTargets ();
 	qc::SUB_UseTargets ();
 	// if((self.spawnflags & 1) && (deathmatch == 0))
-	t0 = QI ((float)((int)E (G->self)->spawnflags & (int)1.0f));
-	if (QF (t0) && (G->deathmatch == 0.0f))
+	if ((float)((int)E (G->self)->spawnflags & (int)1.0f) && (G->deathmatch == 0.0f))
 	{
 		// GotoNextMap();
 		qc::GotoNextMap ();
@@ -1460,7 +1437,7 @@ void ghost_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_touch);
-	int oself, t0;
+	int oself;
 	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -1484,8 +1461,7 @@ void ghost_touch ()
 	// self = other;
 	G->self = G->other;
 	// if(!infront_v(oself.dest)){
-	t0 = QI (qc::infront_v (game::self (), E (oself)->dest));
-	if (!t0)
+	if (!QI (qc::infront_v (game::self (), E (oself)->dest)))
 	{
 		// self = oself;
 		G->self = Ent (oself);
@@ -1508,7 +1484,6 @@ void ghost (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost);
-	int t0;
 	// if(!ghost_boss.think){
 	if (!E (G->ghost_boss)->think)
 	{
@@ -1540,14 +1515,12 @@ void ghost (Ent self)
 	}
 	if (!QI (self->speed))
 	{
-		t0 = QI (qbi::random () * 3.0f);
-		self.set (&qfields::speed, 1.0f + QF (t0));
+		self.set (&qfields::speed, 1.0f + (qbi::random () * 3.0f));
 	}
 	// if(!self.delay) self.delay = 1 + random() * self.speed;
 	if (!QI (self->delay))
 	{
-		F (OFS_RETURN) = qbi::random ();
-		self.set (&qfields::delay, 1.0f + (F (OFS_RETURN) * self->speed));
+		self.set (&qfields::delay, 1.0f + (qbi::random () * self->speed));
 	}
 	// self.dmg = 8;
 	self.set (&qfields::dmg, 8.0f);
@@ -1620,7 +1593,7 @@ void func_pump_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_pump_think);
-	float sin, dir, t, t0;
+	float sin, dir, t;
 	// if(!self.search_time){
 	if (!QI (self->search_time))
 	{
@@ -1628,9 +1601,7 @@ void func_pump_think (Ent self)
 		self.set (&qfields::search_time, self->ltime);
 	}
 	// t = ((self.ltime - self.search_time + self.delay) * self.speed) + 5.6; //Magyck numbre!!
-	t0 = self->ltime - self->search_time;
-	t0 = t0 + self->delay;
-	t = (t0 * self->speed) + 5.5999999f;
+	t = (((self->ltime - self->search_time) + self->delay) * self->speed) + 5.5999999f;
 	// sin = sin_interpolate(t);
 	sin = qc::sin_interpolate (t);
 	// self.velocity = self.pos2 * sin;

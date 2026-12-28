@@ -12,16 +12,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int vr_rigseq_on = 3993;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -125,7 +119,7 @@ void VR_RST_Event (Str seq, Str ev, float frame)
 void VR_RST_Frame ()
 {
 	QCPP_ENTERF (21586);
-	float t1 = F (87732); // (read before written on a path: the VM's slot)
+	float t1;
 	float t0, t2;
 	int g_;
 	// entity g = vr_agt_grunt;
@@ -200,8 +194,7 @@ void VR_RST_Frame ()
 			G->vr_rst_lastframe = E (g_)->vr_rigseq_frame;
 		}
 		// if(vr_rst_end > 0 || vr_rst_stopped || vr_rst_len < 0 || time > vr_agt_until)
-		t0 = ((G->vr_rst_end > 0.0f) || G->vr_rst_stopped) || (G->vr_rst_len < 0.0f);
-		if (t0 || (G->time > G->vr_agt_until))
+		if (((G->vr_rst_end > 0.0f) || G->vr_rst_stopped) || (G->vr_rst_len < 0.0f) || (G->time > G->vr_agt_until))
 		{
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
@@ -212,9 +205,7 @@ void VR_RST_Frame ()
 	}
 	// VR_AGT_Check(sprintf("rigseq: its length %g s (1)", vr_rst_len), fabs(vr_rst_len - 1) < 0.001);
 	bi::sprintf (qstr::rigseq_its_length_g_s_1, G->vr_rst_len);
-	t0 = F (OFS_RETURN);
-	t1 = qbi::fabs (G->vr_rst_len - 1.0f) < 0.00100000005f;
-	qc::VR_AGT_Check (Str (QI (t0)), t1);
+	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), qbi::fabs (G->vr_rst_len - 1.0f) < 0.00100000005f);
 	// VR_AGT_Check(sprintf("rigseq: %g events, %g at their frames' times (2, 2)", vr_rst_events, vr_rst_timely),
 	bi::sprintf (qstr::rigseq_g_events_g_at_their, G->vr_rst_events, G->vr_rst_timely);
 	// vr_rst_events == 2 && vr_rst_timely == 2);
@@ -283,7 +274,7 @@ void VR_RST_TauntEvent (Ent self, Str seq, Str ev, float frame)
 void VR_RST_TauntFrame ()
 {
 	QCPP_ENTERF (21588);
-	float t1 = F (87732); // (read before written on a path: the VM's slot)
+	float t1;
 	float t0, t2;
 	int g_;
 	// entity g = vr_agt_grunt;
@@ -374,9 +365,7 @@ void VR_RST_TauntFrame ()
 	}
 	// VR_AGT_Check(sprintf("taunt: its taunt %g s long (1.6)", vr_rst_len), fabs(vr_rst_len - 1.6) < 0.001);
 	bi::sprintf (qstr::taunt_its_taunt_g_s_long, G->vr_rst_len);
-	t0 = F (OFS_RETURN);
-	t1 = qbi::fabs (G->vr_rst_len - 1.60000002f) < 0.00100000005f;
-	qc::VR_AGT_Check (Str (QI (t0)), t1);
+	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), qbi::fabs (G->vr_rst_len - 1.60000002f) < 0.00100000005f);
 	// VR_AGT_Check(sprintf("taunt: it stood %g frames in it, then went on after %.2f s", vr_rst_waiting, vr_rst_end),
 	bi::sprintf (qstr::taunt_it_stood_g_frames_in, G->vr_rst_waiting, G->vr_rst_end);
 	// vr_rst_waiting > 50 && vr_rst_end >= 1.5 && vr_rst_end <= 2.1);
@@ -396,8 +385,7 @@ void VR_RST_TauntFrame ()
 	// VR_AGT_Check(sprintf("taunt: its shout at %.3f s (frame 6: 0.6), its end at %.3f s (1.6)", vr_rst_shout, vr_rst_tend),
 	bi::sprintf (qstr::taunt_its_shout_at_3f_s, G->vr_rst_shout, G->vr_rst_tend);
 	// vr_rst_shout >= 0.599 && vr_rst_shout <= 0.621 && vr_rst_tend >= 1.599 && vr_rst_tend <= 1.621);
-	t0 = (G->vr_rst_shout >= 0.598999977f) && (G->vr_rst_shout <= 0.620999992f);
-	t0 = t0 && (G->vr_rst_tend >= 1.59899998f);
+	t0 = (G->vr_rst_shout >= 0.598999977f) && (G->vr_rst_shout <= 0.620999992f) && (G->vr_rst_tend >= 1.59899998f);
 	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (t0 && (G->vr_rst_tend <= 1.62100005f)));
 	// VR_Test_VerdictPart("taunt:");
 	qc::VR_Test_VerdictPart (qstr::taunt);

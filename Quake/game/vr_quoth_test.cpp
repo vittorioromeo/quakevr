@@ -16,9 +16,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
@@ -27,9 +24,6 @@ constexpr int target = 90;
 constexpr int flags = 76;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -145,7 +139,7 @@ float VR_QT_Grunts ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_QT_Grunts);
 	float n = F (77491); // (read before written on a path: the VM's slot)
-	float t0, t1;
+	float t0;
 	int e;
 	// for (e = find(world, classname, "monster_army"); e; e = find(e, classname, "monster_army"))
 	e = bi::find (G->world, fld::classname, qstr::monster_army).ofs ();
@@ -156,17 +150,7 @@ float VR_QT_Grunts ()
 			break;
 		// if (e.flags & FL_MONSTER && e.health > 0 && e.target == "vr_qt_wave")
 		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (e)->health > 0.0f;
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = QCPP_SEQ (E (e)->target, qstr::vr_qt_wave);
-		}
-		if (t0 && t1)
+		if (t0 && (t0 != 0.0f) && (E (e)->health > 0.0f) && QCPP_SEQ (E (e)->target, qstr::vr_qt_wave))
 		{
 			// n = n + 1;
 			n = n + 1.0f;
@@ -182,6 +166,7 @@ void VR_QT_SpawnersDone (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_QT_SpawnersDone);
+	float t90;
 	float t0;
 	int t1;
 	// if (vr_qt_map)
@@ -189,19 +174,14 @@ void VR_QT_SpawnersDone (Ent self)
 	{
 		// VR_Test_Check(vr_qt_map.cnt == 0 && vr_qt_map.enemy && vr_qt_map.enemy.modelindex,
 		t1 = E (G->vr_qt_map)->enemy.ofs ();
-		t0 = (E (G->vr_qt_map)->cnt == 0.0f) && QF (t1);
-		if (QI (t0))
-		{
-			t1 = QI (E (E (G->vr_qt_map)->enemy)->modelindex);
-		}
-		t0 = t0 && QF (t1);
+		t0 = (E (G->vr_qt_map)->cnt == 0.0f) && QF (t1) && E (E (G->vr_qt_map)->enemy)->modelindex;
 		// sprintf("the map's spawner made its %g %s", vr_qt_map.count, vr_qt_map.spawnclassname));
 		bi::sprintf (qstr::the_map_s_spawner_made_its, E (G->vr_qt_map)->count, E (G->vr_qt_map)->spawnclassname.bits ());
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	}
 	// VR_Test_Check(VR_QT_Grunts() - vr_qt_before == 2,
-	F (OFS_RETURN) = qc::VR_QT_Grunts ();
-	t0 = (F (OFS_RETURN) - G->vr_qt_before) == 2.0f;
+	t90 = qc::VR_QT_Grunts ();
+	t0 = (t90 - G->vr_qt_before) == 2.0f;
 	// sprintf("the made spawner made 2 grunts carrying its target (%g)", VR_QT_Grunts() - vr_qt_before));
 	F (OFS_RETURN) = qc::VR_QT_Grunts ();
 	bi::sprintf (qstr::the_made_spawner_made_2_grunts, F (OFS_RETURN) - G->vr_qt_before);
@@ -362,12 +342,7 @@ void VR_Quoth_Test (Ent p)
 		{
 			t1 = QI (QCPP_SNE (E (G->vr_qt_map)->spawnclassname, qstr::empty));
 		}
-		t0 = QI (QF (t0) && QF (t1));
-		if (t0)
-		{
-			t1 = QI (QCPP_SNE (E (G->vr_qt_map)->spawnclassname, qstr::monster));
-		}
-		t0 = QI (QF (t0) && QF (t1));
+		t0 = QI (QF (t0) && QF (t1) && QCPP_SNE (E (G->vr_qt_map)->spawnclassname, qstr::monster));
 		// sprintf("the map's spawner named its thing from spawnfunction (%s)", vr_qt_map.spawnclassname));
 		bi::sprintf (qstr::the_map_s_spawner_named_its, E (G->vr_qt_map)->spawnclassname.bits ());
 		qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
@@ -459,8 +434,9 @@ void VR_QP_Round ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_QP_Round);
+	int t90, t91;
 	float awake = F (77495); // (read before written on a path: the VM's slot)
-	int t1 = I (77498); // (read before written on a path: the VM's slot)
+	int t1;
 	int e, oself, oother, ternary, t0, t2;
 	// if (vr_qp_player.classname != "player")
 	if (QI (QCPP_SNE (E (G->vr_qp_player)->classname, qstr::player)))
@@ -490,11 +466,7 @@ void VR_QP_Round ()
 			break;
 		// if (e.flags & FL_MONSTER && !e.vr_qp_mark)
 		t0 = QI ((float)((int)E (e)->flags & (int)qk::FL_MONSTER));
-		t2 = QI (QF (t0) != 0.0f);
-		if (t2)
-		{
-			t2 = QI (!E (e)->vr_qp_mark);
-		}
+		t2 = QI ((QF (t0) != 0.0f) && !E (e)->vr_qp_mark);
 		if (QF (t0) && QF (t2))
 		{
 			// e.vr_qp_mark = 1;
@@ -535,28 +507,12 @@ void VR_QP_Round ()
 		if (t0)
 		{
 			// (e.classname == "trigger_once" || e.classname == "trigger_multiple" || e.classname == "trigger_once_point" ||
-			t2 = QI (QCPP_SEQ (E (e)->classname, qstr::trigger_once));
-			if (!t2)
-			{
-				t1 = QI (QCPP_SEQ (E (e)->classname, qstr::trigger_multiple));
-			}
-			t2 = QI (QF (t2) || QF (t1));
-			if (!t2)
-			{
-				t1 = QI (QCPP_SEQ (E (e)->classname, qstr::trigger_once_point));
-			}
-			t2 = QI (QF (t2) || QF (t1));
-			if (!t2)
-			{
-				// e.classname == "trigger_secret" || e.classname == "trigger_secret_point"))
-				t1 = QI (QCPP_SEQ (E (e)->classname, qstr::trigger_secret));
-			}
-			t2 = QI (QF (t2) || QF (t1));
-			if (!t2)
-			{
-				t1 = QI (QCPP_SEQ (E (e)->classname, qstr::trigger_secret_point));
-			}
-			t2 = QI (QF (t2) || QF (t1));
+			// e.classname == "trigger_secret" || e.classname == "trigger_secret_point"))
+			t2 = QI (QCPP_SEQ (E (e)->classname, qstr::trigger_once) ||
+			         QCPP_SEQ (E (e)->classname, qstr::trigger_multiple) ||
+			         QCPP_SEQ (E (e)->classname, qstr::trigger_once_point) ||
+			         QCPP_SEQ (E (e)->classname, qstr::trigger_secret) ||
+			         QCPP_SEQ (E (e)->classname, qstr::trigger_secret_point));
 		}
 		if (QF (t0) && QF (t2))
 		{
@@ -664,21 +620,8 @@ void VR_QP_Round ()
 		if (!e)
 			break;
 		// if (e.flags & FL_MONSTER && e.health > 0 && e.takedamage && e.solid != SOLID_NOT && e.modelindex)
-		t0 = QI ((float)((int)E (e)->flags & (int)qk::FL_MONSTER));
-		t2 = QI (QF (t0) != 0.0f);
-		if (t2)
-		{
-			t2 = QI (E (e)->health > 0.0f);
-		}
-		t0 = QI (QF (t0) && QF (t2));
-		t2 = QI (E (e)->takedamage);
-		t0 = QI (QF (t0) && QF (t2));
-		if (t0)
-		{
-			t2 = QI (E (e)->solid != qk::SOLID_NOT);
-		}
-		t0 = QI (QF (t0) && QF (t2));
-		if (QF (t0) && E (e)->modelindex)
+		if ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f) && E (e)->takedamage &&
+		    (E (e)->solid != qk::SOLID_NOT) && E (e)->modelindex)
 		{
 			// awake = awake + 1;
 			awake = awake + 1.0f;
@@ -698,13 +641,7 @@ void VR_QP_Round ()
 	}
 	// if (vr_qp_after >= 2 || vr_qp_round >= 90 || (VR_QP_Goal() == "" && vr_qp_round >= 30))
 	t2 = QI (G->vr_qp_round >= 90.0f);
-	t0 = QI ((G->vr_qp_after >= 2.0f) || QF (t2));
-	if (!t0)
-	{
-		t2 = QI (QCPP_SEQ (qc::VR_QP_Goal (), qstr::empty));
-		t2 = QI (QF (t2) && (G->vr_qp_round >= 30.0f));
-	}
-	if (QF (t0) || QF (t2))
+	if ((G->vr_qp_after >= 2.0f) || QF (t2) || (QCPP_SEQ (qc::VR_QP_Goal (), qstr::empty) && (G->vr_qp_round >= 30.0f)))
 	{
 		// VR_Test_Check(vr_qp_killed > 0,
 		t0 = QI (G->vr_qp_killed > 0.0f);
@@ -718,30 +655,21 @@ void VR_QP_Round ()
 		             G->vr_qp_pressed);
 		qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 		// if (VR_QP_Goal() != "")
-		t0 = QI (QCPP_SNE (qc::VR_QP_Goal (), qstr::empty));
-		if (t0)
+		if (QCPP_SNE (qc::VR_QP_Goal (), qstr::empty))
 		{
 			// VR_Test_Check(vr_qp_goalused > 0, sprintf("%s: its last stage (%s) %s", mapname, VR_QP_Goal(),
 			t0 = QI (G->vr_qp_goalused > 0.0f);
 			I (OFS_RETURN) = qc::VR_QP_Goal ().id ();
 			// vr_qp_goalused ? sprintf("reached in round %g", vr_qp_round - vr_qp_after) : "timed out"));
 			t1 = QI (F (OFS_RETURN));
-			if (G->vr_qp_goalused != 0.0f)
-			{
-				t2 = QI (bi::sprintf (qstr::reached_in_round_g, G->vr_qp_round - G->vr_qp_after).bits ());
-				ternary = t2;
-			}
-			else
-			{
-				ternary = qstr::timed_out.id ();
-			}
+			ternary = G->vr_qp_goalused != 0.0f
+			              ? QI (bi::sprintf (qstr::reached_in_round_g, G->vr_qp_round - G->vr_qp_after).bits ())
+			              : qstr::timed_out.id ();
 			bi::sprintf (qstr::s_its_last_stage_s_s, G->mapname, t1, ternary);
 			qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 		}
 		// if (VR_QP_Goal() != "" && !vr_qp_goalused) // (where the flow stopped: each counter's uses still to come, and
-		t0 = QI (QCPP_SNE (qc::VR_QP_Goal (), qstr::empty));
-		t2 = QI (!G->vr_qp_goalused);
-		if (QF (t0) && QF (t2))
+		if (QCPP_SNE (qc::VR_QP_Goal (), qstr::empty) && !G->vr_qp_goalused)
 		{
 			// for (e = find(world, classname, "trigger_counter"); e; e = find(e, classname, "trigger_counter"))
 			e = bi::find (G->world, fld::classname, qstr::trigger_counter).ofs ();
@@ -760,32 +688,26 @@ void VR_QP_Round ()
 				e = bi::find (Ent (e), fld::classname, qstr::trigger_counter).ofs ();
 			}
 			// for (e = find(world, target, VR_QP_Goal()); e; e = find(e, target, VR_QP_Goal()))
-			I (OFS_RETURN) = qc::VR_QP_Goal ().id ();
-			e = bi::find (G->world, fld::target, Str (QI (F (OFS_RETURN)))).ofs ();
+			t90 = qc::VR_QP_Goal ().id ();
+			e = bi::find (G->world, fld::target, Str (t90)).ofs ();
 			for (;;)
 			{
 				frame.loop ();
 				if (!e)
 					break;
 				// e.targetname, e.solid, e.touch != SUB_Null && e.touch != __NULL__, e.use != __NULL__, e.ad_estate,
-				t0 = QI (E (e)->touch != game::Fn (fnum::SUB_Null));
-				if (t0)
-				{
-					t2 = QI (E (e)->touch.num () != I (616));
-				}
-				t0 = QI (QF (t0) && QF (t2));
-				t2 = QI (E (e)->use.num () != I (616));
+				t0 = QI ((E (e)->touch != game::Fn (fnum::SUB_Null)) && (E (e)->touch.num () != I (616)));
 				// e.size));
 				bi::bprint (bi::sprintf (qstr::quothplay_source_s_s_solid_g,
 				                         E (e)->classname.bits (),
 				                         E (e)->targetname.bits (),
 				                         E (e)->solid,
 				                         t0,
-				                         t2,
+				                         QI (E (e)->use.num () != I (616)),
 				                         E (e)->ad_estate,
 				                         E (e)->size));
-				I (OFS_RETURN) = qc::VR_QP_Goal ().id ();
-				e = bi::find (Ent (e), fld::target, Str (QI (F (OFS_RETURN)))).ofs ();
+				t91 = qc::VR_QP_Goal ().id ();
+				e = bi::find (Ent (e), fld::target, Str (t91)).ofs ();
 			}
 		}
 		// VR_Test_Check(vr_qp_player.health > 0, "the player alive (god)");
@@ -809,7 +731,6 @@ void VR_Quoth_Play (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_Play);
-	float t0;
 	int s, w;
 	// VR_Test_BeginFlags("quothplay", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::quothplay, qk::VR_TEST_LOUD);
@@ -824,8 +745,7 @@ void VR_Quoth_Play (Ent p)
 	G->vr_qp_killed = 0.0f;
 	G->vr_qp_round = 0.0f;
 	// if (VR_QP_Goal() != "")
-	t0 = QCPP_SNE (qc::VR_QP_Goal (), qstr::empty);
-	if (QI (t0))
+	if (QCPP_SNE (qc::VR_QP_Goal (), qstr::empty))
 	{
 		// s = spawn();
 		s = bi::spawn ().ofs ();
@@ -864,18 +784,12 @@ void VR_QF_Think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_QF_Think);
 	float hits, t0;
-	int t1 = I (88024); // (read before written on a path: the VM's slot)
 	int fx;
 	// if (time < vr_qf_end)
 	if (G->time < G->vr_qf_end)
 	{
 		// if (vr_qf_foe.health > 0 && vr_qf_foe.enemy != vr_qf_player)
-		t0 = E (G->vr_qf_foe)->health > 0.0f;
-		if (QI (t0))
-		{
-			t1 = QI (E (G->vr_qf_foe)->enemy != G->vr_qf_player);
-		}
-		if (t0 && QF (t1))
+		if ((E (G->vr_qf_foe)->health > 0.0f) && (E (G->vr_qf_foe)->enemy != G->vr_qf_player))
 		{
 			// local entity os = self;
 			// self = vr_qf_foe;
@@ -908,17 +822,7 @@ void VR_QF_Think ()
 	{
 		t0 = E (fx)->owner == G->vr_qf_wall;
 	}
-	t0 = QF (fx) && t0;
-	if (QI (t0))
-	{
-		t1 = QI (E (fx)->color == 47.0f);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (E (fx)->count == 50.0f);
-	}
-	t0 = t0 && QF (t1);
+	t0 = QF (fx) && t0 && (E (fx)->color == 47.0f) && (E (fx)->count == 50.0f);
 	// sprintf("its particle field made (Quoth's spawnflag 2: colour %g, %g sparks a tenth)", fx.color, fx.count));
 	bi::sprintf (qstr::its_particle_field_made_quoth_s, E (fx)->color, E (fx)->count);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));

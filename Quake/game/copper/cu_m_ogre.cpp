@@ -12,15 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -229,15 +220,13 @@ void cu_OgreGrenadeTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_OgreGrenadeTouch);
-	int t0;
 	// if (other == self.owner) return;  // don't explode on owner
 	if (G->other == E (G->self)->owner)
 	{
 		return;
 	}
 	// if (cu_CheckProjectilePassthru()) return;
-	t0 = QI (qc::cu_CheckProjectilePassthru (game::self ()) != 0.0f);
-	if (t0)
+	if (qc::cu_CheckProjectilePassthru (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -279,7 +268,7 @@ glm::vec3 cu_OgreAimGrenade (glm::vec3 dest, float speed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_OgreAimGrenade);
-	float cu_theta, cu_a, t2;
+	float cu_theta, cu_a;
 	glm::vec3 cu_angs;
 	// cu_theta = cu_BallisticTheta(dest,speed,18);  // stock quake ogre firing angle is 18
 	cu_theta = qc::cu_BallisticTheta (dest, speed, 18.0f);
@@ -295,8 +284,7 @@ glm::vec3 cu_OgreAimGrenade (glm::vec3 dest, float speed)
 	// cu_angs_y = cu_a;
 	cu_angs.y = cu_a;
 	// if (vlen(dest) < 160)
-	t2 = qbi::vlen (dest) < 160.0f;
-	if (QI (t2))
+	if (qbi::vlen (dest) < 160.0f)
 	{
 		// cu_theta = cu_clamp(cu_theta, -80, 70);
 		cu_theta = qc::cu_clamp (cu_theta, -80.0f, 70.0f);
@@ -379,8 +367,7 @@ void cu_chainsaw (float cu_side)
 		return;
 	}
 	// if (!cu_CanDamage (self.enemy, self.origin))
-	t0 = QI (qc::cu_CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), E (G->self)->origin));
-	if (!t0)
+	if (!QI (qc::cu_CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), E (G->self)->origin)))
 	{
 		// return;
 		return;
@@ -395,8 +382,7 @@ void cu_chainsaw (float cu_side)
 	// cu_delta = self.enemy.origin - self.origin;
 	cu_delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if (vlen(cu_delta) > 100)
-	t0 = QI (qbi::vlen (cu_delta) > 100.0f);
-	if (t0)
+	if (qbi::vlen (cu_delta) > 100.0f)
 	{
 		// return;
 		return;
@@ -404,8 +390,7 @@ void cu_chainsaw (float cu_side)
 	// cu_ldmg = (random() + random() + random()) * 4;
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	cu_ldmg = QF (t0) * 4.0f;
+	cu_ldmg = (QF (t0) + qbi::random ()) * 4.0f;
 	// cu_T_Damage (self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
 	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, qk::cu_DMGTYPE_MELEE);
 	// if (cu_side)
@@ -424,8 +409,7 @@ void cu_chainsaw (float cu_side)
 			return;
 		}
 		// cu_SpawnMeatSpray (self.origin + v_forward*16, cu_side * v_right);
-		v0 = E (G->self)->origin + (G->v_forward * 16.0f);
-		qc::cu_SpawnMeatSpray (v0, cu_side * G->v_right);
+		qc::cu_SpawnMeatSpray (E (G->self)->origin + (G->v_forward * 16.0f), cu_side * G->v_right);
 	}
 	// }
 }
@@ -435,10 +419,8 @@ static void cu_ogre_stand5_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_ogre_stand5 =[ $stand5, cu_ogre_stand6 ] {
-	bool t0;
 	// if (random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound (self, cu_CHAN_VOICE, "ogre/ogidle.wav", 1, cu_ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::ogre_ogidle_wav, 1.0f, qk::ATTN_IDLE);
@@ -453,12 +435,10 @@ static void cu_ogre_walk3_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_ogre_walk3 =[ $walk3,  cu_ogre_walk4 ] {
-	bool t0;
 	// cu_ai_walk(2);
 	qc::cu_ai_walk (2.0f);
 	// if (random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound (self, cu_CHAN_VOICE, "ogre/ogidle.wav", 1, cu_ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::ogre_ogidle_wav, 1.0f, qk::ATTN_IDLE);
@@ -471,12 +451,10 @@ static void cu_ogre_walk6_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_ogre_walk6 =[ $walk6,  cu_ogre_walk7 ] {
-	bool t0;
 	// cu_ai_walk(5);
 	qc::cu_ai_walk (5.0f);
 	// if (random() < 0.1)
-	t0 = qbi::random () < 0.100000001f;
-	if (t0)
+	if (qbi::random () < 0.100000001f)
 	{
 		// sound (self, cu_CHAN_VOICE, "ogre/ogdrag.wav", 1, cu_ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::ogre_ogdrag_wav, 1.0f, qk::ATTN_IDLE);
@@ -504,26 +482,20 @@ static void cu_ogre_smash11_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_ogre_smash11 =[ $smash11,  cu_ogre_smash12 ] {cu_ai_charge(2); cu_chainsaw(0);
-	float t0, t1;
 	qc::cu_ai_charge (2.0f);
 	qc::cu_chainsaw (0.0f);
 	// self.nextthink = self.nextthink + random()*0.2;} // slight variation
-	t0 = E (G->self)->nextthink;
-	t1 = qbi::random () * 0.200000003f;
-	t0 = t0 + t1;
-	game::self ().set (&qfields::nextthink, t0);
+	game::self ().set (&qfields::nextthink, E (G->self)->nextthink + (qbi::random () * 0.200000003f));
 }
 
 // copper/cu_m_ogre.qc:284
 static void cu_ogre_nail7_act (Ent self)
 {
 	// void() cu_ogre_nail7 =[ $shoot6,  cu_ogre_run1 ] {
-	float t0;
 	// cu_ai_face();
 	qc::cu_ai_face (self);
 	// cu_ai_attack_finished (1 + 2*random());
-	t0 = 2.0f * qbi::random ();
-	qc::cu_ai_attack_finished (self, 1.0f + t0);
+	qc::cu_ai_attack_finished (self, 1.0f + (2.0f * qbi::random ()));
 	// }
 }
 
@@ -532,18 +504,11 @@ float cu_OgreCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_OgreCheckAttack);
-	float t0;
 	// if (cu_enemy_range == cu_RANGE_MELEE && cu_z_overlap(self.enemy))
-	t0 = G->cu_enemy_range == qk::RANGE_MELEE;
-	if (QI (t0))
-	{
-		F (OFS_RETURN) = qc::cu_z_overlap (self, self->enemy);
-	}
-	if (t0 && F (OFS_RETURN))
+	if ((G->cu_enemy_range == qk::RANGE_MELEE) && qc::cu_z_overlap (self, self->enemy))
 	{
 		// if (cu_CanDamage (self.enemy, self.origin))
-		t0 = qc::cu_CanDamage (self, self->enemy, self->origin) != 0.0f;
-		if (QI (t0))
+		if (qc::cu_CanDamage (self, self->enemy, self->origin) != 0.0f)
 		{
 			// self.cu_attack_state = cu_AS_MELEE;
 			self.set (&qfields::cu_attack_state, qk::AS_MELEE);
@@ -564,12 +529,10 @@ float cu_OgreCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if (cu_has_invis(self.enemy))
-	t0 = qc::cu_has_invis (self->enemy) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_has_invis (self->enemy) != 0.0f)
 	{
 		// if (random() < 0.2)
-		t0 = qbi::random () < 0.200000003f;
-		if (QI (t0))
+		if (qbi::random () < 0.200000003f)
 		{
 			// self.cu_attack_state = cu_AS_MELEE;
 			self.set (&qfields::cu_attack_state, qk::AS_MELEE);
@@ -578,8 +541,7 @@ float cu_OgreCheckAttack (Ent self)
 		}
 		// if (!cu_CheckClearAttack()) return cu_FALSE;
 	}
-	t0 = qc::cu_CheckClearAttack (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckClearAttack (self)))
 	{
 		return 0.0f;
 	}
@@ -665,7 +627,6 @@ void cu_ogre_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_die);
-	float t0;
 	// if (self.health < -80)
 	if (self->health < -80.0f)
 	{
@@ -679,8 +640,7 @@ void cu_ogre_die (Ent self)
 	// sound (self, cu_CHAN_VOICE, "ogre/ogdth.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogdth_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() < 0.5)
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		// cu_ogre_die1 ();
 		game::playFrame (game::Fn (fnum::cu_ogre_die1));
@@ -697,10 +657,8 @@ void cu_ogre_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_melee);
-	bool t0;
 	// if (random() > 0.5)
-	t0 = qbi::random () > 0.5f;
-	if (t0)
+	if (qbi::random () > 0.5f)
 	{
 		// cu_ogre_smash1 ();
 		game::playFrame (game::Fn (fnum::cu_ogre_smash1));
@@ -786,16 +744,13 @@ void cu_monster_ogre ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_ogre);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (game::self ());
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_nomonster (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -832,8 +787,7 @@ void cu_monster_ogre ()
 	// setsize (self, cu_VEC_HULL2_MIN, '32 32 40');
 	bi::setsize (G->self, qk::VEC_HULL2_MIN, glm::vec3 (32.0f, 32.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_ogre_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_ogre_spawner)) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_ogre_spawner)) != 0.0f)
 	{
 		return;
 	}

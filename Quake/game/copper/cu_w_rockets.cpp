@@ -12,17 +12,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int cu_type = 4339;
 constexpr int punchangle_x = 25;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -76,19 +70,10 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 			break;
 		// if ( cu_head.cu_customflags & cu_CFL_KNOCKEDDOWN && // on ground
 		t0 = (float)((int)E (cu_head)->cu_customflags & (int)qk::cu_CFL_KNOCKEDDOWN);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			// cu_head.solid == cu_SOLID_NOT && // can't be hurt otherwise
-			t1 = E (cu_head)->solid == qk::SOLID_NOT;
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			// cu_CanDamage(cu_head, cu_org) && // in sight
-			F (OFS_RETURN) = qc::cu_CanDamage (game::self (), Ent (cu_head), cu_org);
-		}
-		t0 = t0 && F (OFS_RETURN);
+		// cu_head.solid == cu_SOLID_NOT && // can't be hurt otherwise
+		t1 = (t0 != 0.0f) && (E (cu_head)->solid == qk::SOLID_NOT);
+		// cu_CanDamage(cu_head, cu_org) && // in sight
+		t0 = t0 && t1 && qc::cu_CanDamage (game::self (), Ent (cu_head), cu_org);
 		if (QI (t0))
 		{
 			// cu_rad - vlen(cu_head.origin - cu_org) > 0.5 * cu_head.health // close enough to hurt
@@ -134,10 +119,9 @@ void cu_T_MissileExplode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_T_MissileExplode);
-	float cu_damg, t0;
+	float cu_damg;
 	// cu_damg = 100 + random()*20;
-	t0 = qbi::random () * 20.0f;
-	cu_damg = 100.0f + t0;
+	cu_damg = 100.0f + (qbi::random () * 20.0f);
 	// if (other.health)
 	if (E (G->other)->health != 0.0f)
 	{
@@ -154,7 +138,6 @@ void cu_T_MissileTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_T_MissileTouch);
-	int t0;
 	glm::vec3 v0, v1;
 	// if (other == self.owner) return;  // don't explode on owner
 	if (G->other == E (G->self)->owner)
@@ -162,8 +145,7 @@ void cu_T_MissileTouch ()
 		return;
 	}
 	// if (cu_CheckProjectilePassthru()) return;
-	t0 = QI (qc::cu_CheckProjectilePassthru (game::self ()) != 0.0f);
-	if (t0)
+	if (qc::cu_CheckProjectilePassthru (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -235,15 +217,13 @@ void cu_GrenadeTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_GrenadeTouch);
-	int t0;
 	// if (other == self.owner ) return;  // don't explode on owner
 	if (G->other == E (G->self)->owner)
 	{
 		return;
 	}
 	// if (cu_CheckProjectilePassthru()) return;
-	t0 = QI (qc::cu_CheckProjectilePassthru (game::self ()) != 0.0f);
-	if (t0)
+	if (qc::cu_CheckProjectilePassthru (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -277,6 +257,7 @@ void cu_W_FireGrenade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_FireGrenade);
+	float t90, t91;
 	float cu_base, t1;
 	int cu_g;
 	glm::vec3 cu_gvel, v0;
@@ -297,10 +278,10 @@ void cu_W_FireGrenade (Ent self)
 	{
 		// cu_gvel = v_forward * cu_base * 3 + v_up * cu_base + cu_crandom() * v_right * 10 + cu_crandom() * v_up * 10;
 		v0 = ((G->v_forward * cu_base) * 3.0f) + (G->v_up * cu_base);
-		F (OFS_RETURN) = qc::cu_crandom ();
-		v0 = v0 + ((F (OFS_RETURN) * G->v_right) * 10.0f);
-		F (OFS_RETURN) = qc::cu_crandom ();
-		cu_gvel = v0 + ((F (OFS_RETURN) * G->v_up) * 10.0f);
+		t90 = qc::cu_crandom ();
+		v0 = v0 + ((t90 * G->v_right) * 10.0f);
+		t91 = qc::cu_crandom ();
+		cu_gvel = v0 + ((t91 * G->v_up) * 10.0f);
 		// else
 		// cu_gvel = aim(self, cu_AUTOAIM_DIST);
 	}

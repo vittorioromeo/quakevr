@@ -14,18 +14,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 constexpr int fog_info_entity = 1969;
 constexpr int target = 90;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -137,12 +131,7 @@ float VR_Fog_PushFrom (Ent client, Ent source, float transitionTime)
 	t0 = QI (E (source)->fog_density);
 	v0 = E (source)->fog_color;
 	t1 = qdot (v0, v0);
-	t0 = QI (QF (t0) || t1);
-	if (!t0)
-	{
-		t1 = (float)((int)E (source)->spawnflags & (int)qk::MG_FORCE_SET_FOG);
-	}
-	if (QF (t0) || t1)
+	if (QF (t0) || t1 || (float)((int)E (source)->spawnflags & (int)qk::MG_FORCE_SET_FOG))
 	{
 		// VR_Fog_Set(client, source.fog_density, source.fog_color, transitionTime);
 		qc::VR_Fog_Set (client, E (source)->fog_density, E (source)->fog_color, transitionTime);
@@ -163,11 +152,8 @@ void info_fog (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_fog);
-	float t1 = F (80526); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard (self);
-	if (!QI (t0))
+	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
@@ -177,12 +163,7 @@ void info_fog (Ent self)
 		self.set (&qfields::fog_density, 0.0500000007f);
 	}
 	// if(self.fog_color_x > 1.0 || self.fog_color_y > 1.0 || self.fog_color_z > 1.0) //Not in 0..1 range?
-	t0 = self->fog_color.x > 1.0f;
-	if (!QI (t0))
-	{
-		t1 = self->fog_color.y > 1.0f;
-	}
-	if ((t0 || t1) || self->fog_color.z > 1.0f)
+	if (((self->fog_color.x > 1.0f) || (self->fog_color.y > 1.0f)) || self->fog_color.z > 1.0f)
 	{
 		// self.fog_color = self.fog_color * (1.0 / 255);
 		self.set (&qfields::fog_color, self->fog_color * 0.00392156886f);
@@ -240,10 +221,8 @@ void trigger_fog (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_fog);
-	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard (self);
-	if (!QI (t0))
+	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
@@ -332,7 +311,7 @@ void MG_trigger_fog_transition_touch (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_trigger_fog_transition_touch);
 	float tween, density;
-	int fog1, fog2, t0;
+	int fog1, fog2;
 	glm::vec3 color;
 	// if(other.classname != "player") return;
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
@@ -346,8 +325,7 @@ void MG_trigger_fog_transition_touch (Ent self)
 	// entity fog2 = VR_Fog_InfoEntity(self, target);
 	fog2 = qc::VR_Fog_InfoEntity (self, fld::target).ofs ();
 	// float density = ((1 - tween) * fog1.fog_density) + (tween * fog2.fog_density);
-	t0 = QI ((1.0f - tween) * E (fog1)->fog_density);
-	density = QF (t0) + (tween * E (fog2)->fog_density);
+	density = ((1.0f - tween) * E (fog1)->fog_density) + (tween * E (fog2)->fog_density);
 	// vector color = ((1 - tween) * fog1.fog_color) + (tween * fog2.fog_color);
 	color = ((1.0f - tween) * E (fog1)->fog_color) + (tween * E (fog2)->fog_color);
 	// VR_Fog_Set(other, density, color);
@@ -366,10 +344,8 @@ void trigger_fog_transition (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_fog_transition);
-	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard (self);
-	if (!QI (t0))
+	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}

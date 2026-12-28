@@ -15,12 +15,6 @@ namespace g
 {
 constexpr int MG_poses = 10556;
 } // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -87,8 +81,7 @@ void misc_corpse (Ent self)
 		return;
 	}
 	// if(MG3_RuneRemoved()) return; // Dawn of the Machine: not with this many runes
-	t0 = qc::MG3_RuneRemoved (self) != 0.0f;
-	if (QI (t0))
+	if (qc::MG3_RuneRemoved (self) != 0.0f)
 	{
 		return;
 	}
@@ -126,11 +119,9 @@ void VR_MG_PlacedBody (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MG_PlacedBody);
-	float t0;
 	int m;
 	// if(!cvar_hget(cvarh_vr_corpse_placed))
-	t0 = qbi::cvar_hget (G->cvarh_vr_corpse_placed);
-	if (!QI (t0))
+	if (!QI (qbi::cvar_hget (G->cvarh_vr_corpse_placed)))
 	{
 		// return;
 		return;

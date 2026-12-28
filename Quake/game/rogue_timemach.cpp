@@ -14,16 +14,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -125,17 +119,11 @@ void time_boom ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::time_boom);
 	const Ent self = game::self ();
-	int t1 = I (86367); // (read before written on a path: the VM's slot)
-	int stopShakeEnt, t0;
+	int stopShakeEnt;
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// if(self.owner.health < 1250 && self.owner.frame > 0)
-	t0 = QI (E (self->owner)->health < 1250.0f);
-	if (t0)
-	{
-		t1 = QI (E (self->owner)->frame > 0.0f);
-	}
-	if (QF (t0) && QF (t1))
+	if ((E (self->owner)->health < 1250.0f) && (E (self->owner)->frame > 0.0f))
 	{
 		// if(self.owner.skin < 2)
 		if (E (self->owner)->skin < 2.0f)
@@ -163,8 +151,7 @@ void time_boom ()
 	}
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NONE);
 	// if(random() < 0.5)
-	t0 = QI (qbi::random () < 0.5f);
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
@@ -205,7 +192,6 @@ void time_fall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::time_fall);
-	float t0;
 	// if(!self.pain_finished)
 	if (!QI (self->pain_finished))
 	{
@@ -228,8 +214,7 @@ void time_fall (Ent self)
 		}
 		else
 		{
-			t0 = qbi::random () < 0.300000012f;
-			if (QI (t0))
+			if (qbi::random () < 0.300000012f)
 			{
 				// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 				qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
@@ -312,9 +297,8 @@ void time_pain_impl (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::time_pain_impl);
-	float painRnd, t0;
-	int painEnt, t1;
-	glm::vec3 v0;
+	float painRnd;
+	int painEnt;
 	// if(self.health > 1100)
 	if (self->health > 1100.0f)
 	{
@@ -342,23 +326,20 @@ void time_pain_impl (Ent self)
 		if (painRnd < 0.330000013f)
 		{
 			// painEnt.origin = self.origin + v_forward*80 - v_up*64;
-			v0 = self->origin + (G->v_forward * 80.0f);
-			Ent (painEnt).set (&qfields::origin, v0 - (G->v_up * 64.0f));
+			Ent (painEnt).set (&qfields::origin, (self->origin + (G->v_forward * 80.0f)) - (G->v_up * 64.0f));
 			// else if(painRnd < 0.66)
 		}
 		else if (painRnd < 0.660000026f)
 		{
 			// painEnt.origin = self.origin + v_right*80 - v_up*24;
-			v0 = self->origin + (G->v_right * 80.0f);
-			Ent (painEnt).set (&qfields::origin, v0 - (G->v_up * 24.0f));
+			Ent (painEnt).set (&qfields::origin, (self->origin + (G->v_right * 80.0f)) - (G->v_up * 24.0f));
 			// else
 			// painEnt.origin = self.origin + v_forward*64 - v_up*48 - v_right*48;
 		}
 		else
 		{
-			v0 = self->origin + (G->v_forward * 64.0f);
-			v0 = v0 - (G->v_up * 48.0f);
-			Ent (painEnt).set (&qfields::origin, v0 - (G->v_right * 48.0f));
+			Ent (painEnt).set (&qfields::origin,
+			                   ((self->origin + (G->v_forward * 64.0f)) - (G->v_up * 48.0f)) - (G->v_right * 48.0f));
 			// painEnt.target = self.target;
 		}
 		Ent (painEnt).set (&qfields::target, self->target);
@@ -367,10 +348,7 @@ void time_pain_impl (Ent self)
 		// painEnt.think = time_boom;
 		Ent (painEnt).set (&qfields::think, game::Fn (fnum::time_boom));
 		// painEnt.nextthink = time + 0.2 + random() * 0.3;
-		t0 = G->time + 0.200000003f;
-		t1 = QI (qbi::random () * 0.300000012f);
-		t0 = t0 + QF (t1);
-		Ent (painEnt).set (&qfields::nextthink, t0);
+		Ent (painEnt).set (&qfields::nextthink, (G->time + 0.200000003f) + (qbi::random () * 0.300000012f));
 	}
 	// if(self.health < 1000)
 	if (self->health < 1000.0f)
@@ -415,12 +393,10 @@ void item_time_machine (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_time_machine);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/timegib.mdl", "progs/timemach.mdl", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::progs_timegib_mdl, qstr::progs_timemach_mdl, qstr::empty, qstr::empty),
-	                               qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::progs_timegib_mdl, qstr::progs_timemach_mdl, qstr::empty, qstr::empty),
+	                                   qstr::rogue)))
 	{
 		return;
 	}
@@ -480,12 +456,10 @@ void item_time_core (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_time_core);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/timecore.mdl", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::progs_timecore_mdl, qstr::empty, qstr::empty, qstr::empty),
-	                               qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::progs_timecore_mdl, qstr::empty, qstr::empty, qstr::empty),
+	                                   qstr::rogue)))
 	{
 		return;
 	}

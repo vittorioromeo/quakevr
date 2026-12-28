@@ -8,15 +8,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -70,23 +61,15 @@ void VR_CVars_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CVars_Frame);
-	float ternary, t0;
 	// vr_weapondrop_particles_on = cvar_hget(cvarh_vr_weapondrop_particles);
 	G->vr_weapondrop_particles_on = qbi::cvar_hget (G->cvarh_vr_weapondrop_particles);
 	// vr_grab_gibs_level = cvar_hget(cvarh_vr_grab_gibs);
 	G->vr_grab_gibs_level = qbi::cvar_hget (G->cvarh_vr_grab_gibs);
 	// vr_forcegrabbable_return = deathmatch ? cvar_hget(cvarh_vr_forcegrabbable_return_time_deathmatch)
-	if (G->deathmatch != 0.0f)
-	{
-		t0 = qbi::cvar_hget (G->cvarh_vr_forcegrabbable_return_time_deathmatch);
-		ternary = t0;
-		// : cvar_hget(cvarh_vr_forcegrabbable_return_time_singleplayer);
-	}
-	else
-	{
-		ternary = qbi::cvar_hget (G->cvarh_vr_forcegrabbable_return_time_singleplayer);
-	}
-	G->vr_forcegrabbable_return = ternary;
+	// : cvar_hget(cvarh_vr_forcegrabbable_return_time_singleplayer);
+	G->vr_forcegrabbable_return = G->deathmatch != 0.0f
+	                                  ? qbi::cvar_hget (G->cvarh_vr_forcegrabbable_return_time_deathmatch)
+	                                  : qbi::cvar_hget (G->cvarh_vr_forcegrabbable_return_time_singleplayer);
 	// }
 }
 } // namespace qc

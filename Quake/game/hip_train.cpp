@@ -11,16 +11,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -75,7 +69,6 @@ void HIP_train_wait (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::HIP_train_wait);
-	float t0;
 	// if(self.wait)
 	if (self->wait != 0.0f)
 	{
@@ -85,8 +78,7 @@ void HIP_train_wait (Ent self)
 		if (self->wait != -1.0f)
 		{
 			// self.nextthink = self.ltime + self.wait;
-			t0 = self->ltime + self->wait;
-			self.set (&qfields::nextthink, t0);
+			self.set (&qfields::nextthink, self->ltime + self->wait);
 			// self.wait = 0;
 			self.set (&qfields::wait, 0.0f);
 		}

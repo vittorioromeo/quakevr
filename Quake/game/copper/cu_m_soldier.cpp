@@ -11,15 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -167,10 +158,8 @@ static void cu_army_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_army_walk1 =[ $prowl_1, cu_army_walk2 ] {
-	bool t0;
 	// if (random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound (self, cu_CHAN_VOICE, "soldier/idle.wav", 1, cu_ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_idle_wav, 1.0f, qk::ATTN_IDLE);
@@ -305,8 +294,7 @@ float cu_SoldierCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if (!cu_CheckClearAttack()) return cu_FALSE;
-	t0 = qc::cu_CheckClearAttack (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckClearAttack (self)))
 	{
 		return 0.0f;
 	}
@@ -335,8 +323,7 @@ float cu_SoldierCheckAttack (Ent self)
 		cu_chance = 0.0f;
 		// if (random () < cu_chance)
 	}
-	t0 = qbi::random () < cu_chance;
-	if (QI (t0))
+	if (qbi::random () < cu_chance)
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
 		self.set (&qfields::cu_attack_state, qk::AS_MISSILE);
@@ -366,7 +353,6 @@ void cu_army_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_army_die);
-	float t0;
 	// if (self.health < -35)
 	if (self->health < -35.0f)
 	{
@@ -382,8 +368,7 @@ void cu_army_die (Ent self)
 	// sound (self, cu_CHAN_VOICE, "soldier/death1.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::soldier_death1_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() < 0.5)
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		// cu_army_die1 ();
 		game::playFrame (game::Fn (fnum::cu_army_die1));
@@ -465,16 +450,13 @@ void cu_monster_army ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_army);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (game::self ());
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_nomonster (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -515,8 +497,7 @@ void cu_monster_army ()
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_army_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_army_spawner)) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_army_spawner)) != 0.0f)
 	{
 		return;
 	}

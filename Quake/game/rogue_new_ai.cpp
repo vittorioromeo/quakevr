@@ -9,18 +9,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int avelocity_x = 22;
 constexpr int avelocity_y = 23;
 constexpr int avelocity_z = 24;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -156,7 +150,7 @@ void AccelerateGib (Ent self, Str gibname, float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::AccelerateGib);
 	float offset1;
-	int new_, t0, t1;
+	int new_;
 	// new = spawn();
 	new_ = bi::spawn ().ofs ();
 	// new.origin = self.origin;
@@ -170,13 +164,11 @@ void AccelerateGib (Ent self, Str gibname, float)
 	// makevectors(new.velocity);
 	bi::makevectors (E (new_)->velocity);
 	// offset1 = random() * 300 - 150;
-	t0 = QI (qbi::random () * 300.0f);
-	offset1 = QF (t0) - 150.0f;
+	offset1 = (qbi::random () * 300.0f) - 150.0f;
 	// new.velocity = new.velocity + v_right * offset1;
 	Ent (new_).set (&qfields::velocity, E (new_)->velocity + (G->v_right * offset1));
 	// offset1 = random() * 300 - 150;
-	t0 = QI (qbi::random () * 300.0f);
-	offset1 = QF (t0) - 150.0f;
+	offset1 = (qbi::random () * 300.0f) - 150.0f;
 	// new.velocity = new.velocity + v_up * offset1;
 	Ent (new_).set (&qfields::velocity, E (new_)->velocity + (G->v_up * offset1));
 	// new.movetype = MOVETYPE_BOUNCE;
@@ -184,23 +176,17 @@ void AccelerateGib (Ent self, Str gibname, float)
 	// new.solid = SOLID_NOT;
 	Ent (new_).set (&qfields::solid, 0.0f);
 	// new.avelocity_x = random()*600;
-	t0 = QI (qbi::random () * 600.0f);
-	QSETF (new_, fld::avelocity_x, 387125, QF (t0));
+	QSETF (new_, fld::avelocity_x, 387125, qbi::random () * 600.0f);
 	// new.avelocity_y = random()*600;
-	t0 = QI (qbi::random () * 600.0f);
-	QSETF (new_, fld::avelocity_y, 387129, QF (t0));
+	QSETF (new_, fld::avelocity_y, 387129, qbi::random () * 600.0f);
 	// new.avelocity_z = random()*600;
-	t0 = QI (qbi::random () * 600.0f);
-	QSETF (new_, fld::avelocity_z, 387133, QF (t0));
+	QSETF (new_, fld::avelocity_z, 387133, qbi::random () * 600.0f);
 	// new.think = SUB_Remove;
 	Ent (new_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	// new.ltime = time;
 	Ent (new_).set (&qfields::ltime, G->time);
 	// new.nextthink = time + 10 + random()*10;
-	t0 = QI (G->time + 10.0f);
-	t1 = QI (qbi::random () * 10.0f);
-	t0 = QI (QF (t0) + QF (t1));
-	Ent (new_).set (&qfields::nextthink, QF (t0));
+	Ent (new_).set (&qfields::nextthink, (G->time + 10.0f) + (qbi::random () * 10.0f));
 	// new.frame = 0;
 	Ent (new_).set (&qfields::frame, 0.0f);
 	// new.flags = 0;
@@ -237,8 +223,7 @@ Ent StartGib (Ent self, Str gibname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::StartGib);
-	float t1;
-	int new_, t0;
+	int new_;
 	// new = spawn();
 	new_ = bi::spawn ().ofs ();
 	// new.origin = self.origin;
@@ -256,10 +241,7 @@ Ent StartGib (Ent self, Str gibname)
 	// new.ltime = time;
 	Ent (new_).set (&qfields::ltime, G->time);
 	// new.nextthink = time + 10 + random()*10;
-	t0 = QI (G->time + 10.0f);
-	t1 = qbi::random () * 10.0f;
-	t0 = QI (QF (t0) + t1);
-	Ent (new_).set (&qfields::nextthink, QF (t0));
+	Ent (new_).set (&qfields::nextthink, (G->time + 10.0f) + (qbi::random () * 10.0f));
 	// new.frame = 0;
 	Ent (new_).set (&qfields::frame, 0.0f);
 	// new.flags = 0;

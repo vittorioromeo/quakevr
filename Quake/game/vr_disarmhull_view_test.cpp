@@ -14,16 +14,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int flags = 76;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -59,9 +53,10 @@ void VR_DHV_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DHV_Frame);
-	float t, ternary, ternary_77512, ternary_77513, t0;
-	int pl, g_, wn, ternary_77504, p, t1;
-	glm::vec3 o, ternary_77509, v0;
+	int t90;
+	float t, t0;
+	int pl, g_, wn, p, t1;
+	glm::vec3 o;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
@@ -93,17 +88,9 @@ void VR_DHV_Frame ()
 		// vr_agk_test_hold = VR_AGK_AIM + 1;
 		G->vr_agk_test_hold = 2.0f;
 		// vr_agt_grunt = g = VR_AGT_Spawn(vr_dhv_w ? WID_SWORD : WID_AXE, 48);
-		if (G->vr_dhv_w != 0.0f)
-		{
-			ternary = 13.0f;
-		}
-		else
-		{
-			ternary = 2.0f;
-		}
-		I (OFS_RETURN) = qc::VR_AGT_Spawn (ternary, 48.0f).ofs ();
-		g_ = I (OFS_RETURN);
-		G->vr_agt_grunt = Ent (I (OFS_RETURN));
+		t90 = qc::VR_AGT_Spawn (G->vr_dhv_w != 0.0f ? 13.0f : 2.0f, 48.0f).ofs ();
+		g_ = t90;
+		G->vr_agt_grunt = Ent (t90);
 		// vr_dhv_still = 0;
 		G->vr_dhv_still = 0.0f;
 		// vr_dhv_last = '0 0 0';
@@ -116,46 +103,21 @@ void VR_DHV_Frame ()
 		return;
 	}
 	// string wn = vr_dhv_w ? "Knight's Sword" : "axe";
-	if (G->vr_dhv_w != 0.0f)
-	{
-		ternary_77504 = qstr::knight_s_sword.id ();
-	}
-	else
-	{
-		ternary_77504 = qstr::axe.id ();
-	}
-	wn = ternary_77504;
+	wn = G->vr_dhv_w != 0.0f ? qstr::knight_s_sword.id () : qstr::axe.id ();
 	// if(vr_agt_step == 2)
 	if (G->vr_agt_step == 2.0f)
 	{
 		// entity p = g.vr_ag_prop;
 		p = E (g_)->vr_ag_prop.ofs ();
 		// vector o = p ? weapondrawnpose(p, 0, 30) : '0 0 0';
-		if (p)
-		{
-			v0 = bi::weapondrawnpose (Ent (p), 0.0f, 30.0f);
-			ternary_77509 = v0;
-		}
-		else
-		{
-			ternary_77509 = glm::vec3 (0.0f, 0.0f, 0.0f);
-		}
-		o = ternary_77509;
+		o = p ? bi::weapondrawnpose (Ent (p), 0.0f, 30.0f) : glm::vec3 (0.0f, 0.0f, 0.0f);
 		// vr_dhv_still = (o != '0 0 0' && vlen(o - vr_dhv_last) < 0.05) ? vr_dhv_still + 1 : 0;
 		t0 = qvne (o, glm::vec3 (0.0f, 0.0f, 0.0f));
 		if (QI (t0))
 		{
 			t1 = QI (qbi::vlen (o - G->vr_dhv_last) < 0.0500000007f);
 		}
-		if (t0 && QF (t1))
-		{
-			ternary_77512 = G->vr_dhv_still + 1.0f;
-		}
-		else
-		{
-			ternary_77512 = 0.0f;
-		}
-		G->vr_dhv_still = ternary_77512;
+		G->vr_dhv_still = t0 && QF (t1) ? G->vr_dhv_still + 1.0f : 0.0f;
 		// vr_dhv_last = o;
 		G->vr_dhv_last = o;
 		// if(vr_dhv_still < 10)
@@ -215,23 +177,14 @@ void VR_DHV_Frame ()
 		// vr_dhv_w = vr_dhv_w + 1;
 		G->vr_dhv_w = G->vr_dhv_w + 1.0f;
 		// vr_agt_step = vr_dhv_w < 2 ? 1 : 5;
-		if (G->vr_dhv_w < 2.0f)
-		{
-			ternary_77513 = 1.0f;
-		}
-		else
-		{
-			ternary_77513 = 5.0f;
-		}
-		G->vr_agt_step = ternary_77513;
+		G->vr_agt_step = G->vr_dhv_w < 2.0f ? 1.0f : 5.0f;
 		// return;
 		return;
 	}
 	// cvar_set("vr_debug_disarm", ftos(vr_dhv_was));
 	bi::cvar_set (qstr::vr_debug_disarm, Str (QI (bi::ftos (G->vr_dhv_was).bits ())));
 	// pl.flags = pl.flags - (pl.flags & (FL_GODMODE | FL_NOTARGET));
-	t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)192.0f);
-	Ent (pl).set (&qfields::flags, t0);
+	Ent (pl).set (&qfields::flags, E (pl)->flags - (float)((int)E (pl)->flags & (int)192.0f));
 	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;
 	// cvar_set("vr_agrunt_test", "0");

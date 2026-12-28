@@ -12,15 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -40,10 +31,8 @@ float VR_RunStartGun_Choice ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunStartGun_Choice);
-	bool t0;
 	// if(cvar_hget(cvarh_vr_run_meleeonly)) return RUN_SG_NOTHING;
-	t0 = qbi::cvar_hget (G->cvarh_vr_run_meleeonly) != 0.0f;
-	if (t0)
+	if (qbi::cvar_hget (G->cvarh_vr_run_meleeonly) != 0.0f)
 	{
 		return qk::RUN_SG_NOTHING;
 	}
@@ -67,8 +56,7 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunStartWeapon_NewParms);
-	float g_, m, items, t0;
-	bool t1;
+	float g_, m, items;
 	// float g = VR_RunStartGun_Choice();
 	g_ = qc::VR_RunStartGun_Choice ();
 	// float m = VR_RunStartMelee_Choice();
@@ -120,13 +108,7 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 		// parm17 = parm17 | HIP_IT_REVOLVER;
 		G->parm17 = (float)((int)G->parm17 | (int)qk::HIP_IT_REVOLVER);
 		// if(VR_Reload_ManualFor(parm14) && !VR_FlatReload_NewGameCycles())
-		t0 = qc::VR_Reload_ManualFor (G->parm14);
-		t1 = t0 != 0.0f;
-		if (t1)
-		{
-			t1 = !qc::VR_FlatReload_NewGameCycles (self);
-		}
-		if (t0 && t1)
+		if (qc::VR_Reload_ManualFor (G->parm14) && !qc::VR_FlatReload_NewGameCycles (self))
 		{
 			// parm36 = min(WeaponIdToBaseClipSize(parm14), parm4);
 			F (OFS_PARM0) = qc::WeaponIdToBaseClipSize (G->parm14);

@@ -16,16 +16,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -91,6 +85,7 @@ Ent VR_Crowbar_Spawn (Ent xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 xV
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crowbar_Spawn);
+	float t90;
 	float t0;
 	glm::vec3 ternary;
 	// if(xAngles == '0 0 0')
@@ -102,19 +97,12 @@ Ent VR_Crowbar_Spawn (Ent xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 xV
 	// return CreateThrownWeapon(xFrom, WID_CROWBAR, 0 /* weaponflags ./, WeaponInst_New(0),
 	// xVel, xVel == '0 0 0' ? '0 0 0' : randomVec(60),
 	t0 = qc::WeaponInst_New (0.0f).bits ();
-	if (qveq (xVel, glm::vec3 (0.0f, 0.0f, 0.0f)))
-	{
-		ternary = glm::vec3 (0.0f, 0.0f, 0.0f);
-	}
-	else
-	{
-		ternary = qc::randomVec (60.0f);
-		// WeaponIdToThrowDamage(WID_CROWBAR));
-	}
-	F (OFS_RETURN) = qc::WeaponIdToThrowDamage (17.0f);
+	// WeaponIdToThrowDamage(WID_CROWBAR));
+	ternary = qveq (xVel, glm::vec3 (0.0f, 0.0f, 0.0f)) ? glm::vec3 (0.0f, 0.0f, 0.0f) : qc::randomVec (60.0f);
+	t90 = qc::WeaponIdToThrowDamage (17.0f);
 	F (54559) = 0.0f;
 	F (54562) = 0.0f;
-	F (54605) = F (OFS_RETURN);
+	F (54605) = t90;
 	return Ent (QCALLI (qc::CreateThrownWeapon, xFrom, 17.0f, 0.0f, t0, xOrg, xAngles, xVel, ternary));
 }
 
@@ -123,7 +111,6 @@ void VR_Crowbar_OnCrate (Ent xCrate, float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crowbar_OnCrate);
-	float t0;
 	int c;
 	// if(!(cratecrowbar(i) & CRATETOP_CROWBAR))
 	bi::cratecrowbar (i);
@@ -135,8 +122,7 @@ void VR_Crowbar_OnCrate (Ent xCrate, float i)
 	// entity c = VR_Crowbar_Spawn(xCrate, xCrate.origin, '0 0 90', '0 0 0');
 	c = qc::VR_Crowbar_Spawn (xCrate, E (xCrate)->origin, glm::vec3 (0.0f, 0.0f, 90.0f), glm::vec3 (0.0f, 0.0f, 0.0f)).ofs ();
 	// if(!cratecrowbarput(c, i, CRATETOP_CROWBAR))
-	t0 = bi::cratecrowbarput (Ent (c), i, qk::CRATETOP_CROWBAR);
-	if (!QI (t0))
+	if (!QI (bi::cratecrowbarput (Ent (c), i, qk::CRATETOP_CROWBAR)))
 	{
 		// remove(c);
 		bi::remove (Ent (c));
@@ -169,14 +155,14 @@ void W_CrowbarMelee (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::W_CrowbarMelee);
-	float xdmg, k, t0, t4, t7, t12, t13;
-	int victim, s, ternary, ternary_77508, ternary_77509;
+	int t91;
+	float xdmg, k, t7, t13;
+	int victim, s;
 	glm::vec3 org;
 	// float xdmg = VRMeleeDmg(xHand, cvar_hget(cvarh_vr_crowbar_damage));
 	xdmg = qc::VRMeleeDmg (game::self (), xHand, qbi::cvar_hget (G->cvarh_vr_crowbar_damage));
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 22, 30))
-	t0 = qc::VRDoMeleeAttackTracelineFor (game::self (), xHand, 22.0f, 30.0f);
-	if (!QI (t0))
+	if (!QI (qc::VRDoMeleeAttackTracelineFor (game::self (), xHand, 22.0f, 30.0f)))
 	{
 		// return;
 		return;
@@ -193,8 +179,7 @@ void W_CrowbarMelee (float xHand)
 		// VR_DamageCredit_SetWeapon(self, WID_CROWBAR);
 		qc::VR_DamageCredit_SetWeapon (G->self, 17.0f);
 		// if(T_Damage_VRMelee(trace_ent, self, self, xdmg))
-		t0 = qc::T_Damage_VRMelee (G->trace_ent, G->self, G->self, xdmg) != 0.0f;
-		if (QI (t0))
+		if (qc::T_Damage_VRMelee (G->trace_ent, G->self, G->self, xdmg) != 0.0f)
 		{
 			// VR_HitBloodSplash(victim, org, xdmg);
 			qc::VR_HitBloodSplash (Ent (victim), org, xdmg);
@@ -206,31 +191,14 @@ void W_CrowbarMelee (float xHand)
 			// VRMeleeHapticByHand(xHand);
 			qc::VRMeleeHapticByHand (game::self (), xHand);
 			// float k = min(VR_CROWBAR_HIT_SOUNDS, 1 + floor(random() * VR_CROWBAR_HIT_SOUNDS));
-			F (OFS_RETURN) = qbi::random ();
-			t4 = 1.0f + qbi::floor (F (OFS_RETURN) * qk::VR_CROWBAR_HIT_SOUNDS);
-			k = qbi::min_ (qk::VR_CROWBAR_HIT_SOUNDS, t4);
+			k = qbi::min_ (qk::VR_CROWBAR_HIT_SOUNDS, 1.0f + qbi::floor (qbi::random () * qk::VR_CROWBAR_HIT_SOUNDS));
 			// string s = k == 1 ? "vr/crowbar_hit1.wav" : (k == 2 ? "vr/crowbar_hit2.wav" : "vr/crowbar_hit3.wav");
-			if (k == 1.0f)
-			{
-				ternary = qstr::vr_crowbar_hit1_wav.id ();
-			}
-			else
-			{
-				if (k == 2.0f)
-				{
-					ternary_77508 = qstr::vr_crowbar_hit2_wav.id ();
-				}
-				else
-				{
-					ternary_77508 = qstr::vr_crowbar_hit3_wav.id ();
-				}
-				ternary = ternary_77508;
-			}
-			s = ternary;
+			s = k == 1.0f ? qstr::vr_crowbar_hit1_wav.id ()
+			              : (k == 2.0f ? qstr::vr_crowbar_hit2_wav.id () : qstr::vr_crowbar_hit3_wav.id ());
 			// VR_SoundVaried(self, VRGetGunChannel(xHand), VR_Melee_HitSoundOn(victim, s, TRUE), 1.0, ATTN_NORM);
 			t7 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
-			I (OFS_RETURN) = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), game::Str (s), 1.0f).id ();
-			qc::VR_SoundVaried (G->self, t7, game::Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+			t91 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), game::Str (s), 1.0f).id ();
+			qc::VR_SoundVaried (G->self, t7, game::Str (t91), 1.0f, qk::ATTN_NORM);
 			// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 			qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
 		}
@@ -247,16 +215,11 @@ void W_CrowbarMelee (float xHand)
 		qc::VRMeleeHapticByHand (game::self (), xHand);
 		// sound(self, VRGetGunChannel(xHand), random() < 0.5 ? "vr/crowbar_wall1.wav" : "vr/crowbar_wall2.wav", 1, ATTN_NORM);
 		t13 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
-		t12 = qbi::random () < 0.5f;
-		if (QI (t12))
-		{
-			ternary_77509 = qstr::vr_crowbar_wall1_wav.id ();
-		}
-		else
-		{
-			ternary_77509 = qstr::vr_crowbar_wall2_wav.id ();
-		}
-		qc::sound (G->self, t13, game::Str (ternary_77509), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self,
+		           t13,
+		           game::Str (qbi::random () < 0.5f ? qstr::vr_crowbar_wall1_wav.id () : qstr::vr_crowbar_wall2_wav.id ()),
+		           1.0f,
+		           qk::ATTN_NORM);
 		// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 		qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
 	}
@@ -271,8 +234,8 @@ void VR_Crowbar_TakeNearest ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crowbar_TakeNearest);
 	float t1 = F (82968); // (read before written on a path: the VM's slot)
-	float bestDist, hand, ternary, ternary_77504, oldCatching, t0;
-	int best, e, ternary_77505, oldSelf, oldOther;
+	float bestDist, hand, oldCatching, t0;
+	int best, e, oldSelf, oldOther;
 	// entity best = world;
 	best = G->world.ofs ();
 	// float bestDist = 1000;
@@ -303,28 +266,11 @@ void VR_Crowbar_TakeNearest ()
 	}
 	// }
 	// float hand = VRIsHandEmpty(self, cVR_MainHand) ? cVR_MainHand : VRIsHandEmpty(self, cVR_OffHand) ? cVR_OffHand : -1;
-	t0 = qc::VRIsHandEmpty (G->self, qk::cVR_MainHand) != 0.0f;
-	if (QI (t0))
-	{
-		ternary = qk::cVR_MainHand;
-	}
-	else
-	{
-		t0 = qc::VRIsHandEmpty (G->self, 0.0f) != 0.0f;
-		if (QI (t0))
-		{
-			ternary_77504 = 0.0f;
-		}
-		else
-		{
-			ternary_77504 = -1.0f;
-		}
-		ternary = ternary_77504;
-	}
-	hand = ternary;
+	hand = qc::VRIsHandEmpty (G->self, qk::cVR_MainHand) != 0.0f
+	           ? qk::cVR_MainHand
+	           : (qc::VRIsHandEmpty (G->self, 0.0f) != 0.0f ? 0.0f : -1.0f);
 	// if(best == world || hand < 0 || !best.handtouch)
-	t1 = hand < 0.0f;
-	if (((best == G->world.ofs ()) || t1) || !(E (best)->handtouch))
+	if (((best == G->world.ofs ()) || (hand < 0.0f)) || !(E (best)->handtouch))
 	{
 		// bprint("crowbar: none lying within 1000 units, or no empty hand\n");
 		bi::bprint (qstr::crowbar_none_lying_within_1000_units);
@@ -332,15 +278,9 @@ void VR_Crowbar_TakeNearest ()
 		return;
 	}
 	// hand == cVR_MainHand ? "main" : "off"));
-	if (hand == qk::cVR_MainHand)
-	{
-		ternary_77505 = qstr::main.id ();
-	}
-	else
-	{
-		ternary_77505 = qstr::off.id ();
-	}
-	bi::bprint (bi::sprintf (qstr::crowbar_taking_the_one_g_units, bestDist, ternary_77505));
+	bi::bprint (bi::sprintf (qstr::crowbar_taking_the_one_g_units,
+	                         bestDist,
+	                         hand == qk::cVR_MainHand ? qstr::main.id () : qstr::off.id ()));
 	// entity oldSelf = self;
 	oldSelf = G->self.ofs ();
 	// entity oldOther = other;
@@ -375,8 +315,7 @@ void VR_Crowbar_Report (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crowbar_Report);
-	float t0, t4;
-	int e, ternary, ternary_77501;
+	int e;
 	// entity e = find(world, classname, "thrown_weapon");
 	e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	// while(e)
@@ -397,26 +336,10 @@ void VR_Crowbar_Report (Ent self)
 	}
 	// }
 	// VRGetEntWeapon(self, cVR_MainHand) == WID_CROWBAR ? "yes" : "no",
-	t0 = self->weapon;
-	if ((t0 + (self->weapon2 * 0.0f)) == 17.0f)
-	{
-		ternary = qstr::yes.id ();
-	}
-	else
-	{
-		ternary = qstr::no.id ();
-		// VRGetEntWeapon(self, cVR_OffHand) == WID_CROWBAR ? "yes" : "no"));
-	}
-	t4 = self->weapon2;
-	if (((self->weapon * 0.0f) + t4) == 17.0f)
-	{
-		ternary_77501 = qstr::yes.id ();
-	}
-	else
-	{
-		ternary_77501 = qstr::no.id ();
-	}
-	bi::bprint (bi::sprintf (qstr::crowbar_in_the_main_hand_s, ternary, ternary_77501));
+	// VRGetEntWeapon(self, cVR_OffHand) == WID_CROWBAR ? "yes" : "no"));
+	bi::bprint (bi::sprintf (qstr::crowbar_in_the_main_hand_s,
+	                         (self->weapon + (self->weapon2 * 0.0f)) == 17.0f ? qstr::yes.id () : qstr::no.id (),
+	                         ((self->weapon * 0.0f) + self->weapon2) == 17.0f ? qstr::yes.id () : qstr::no.id ()));
 	// };
 }
 

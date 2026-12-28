@@ -13,9 +13,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int items = 58;
@@ -24,9 +21,6 @@ constexpr int classname = 28;
 constexpr int frags = 49;
 constexpr int cu_svflags = 4308;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -188,6 +182,7 @@ void cu_SetChangeParms ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SetChangeParms);
+	float t90, t91, t92;
 	float t0, t1;
 	int cu_pl;
 	// if(cu_reset_flag)
@@ -232,21 +227,21 @@ void cu_SetChangeParms ()
 		// }
 	}
 	// self.health = cu_min(self.health, self.max_health);
-	F (OFS_RETURN) = qc::cu_min (E (G->self)->health, E (G->self)->max_health);
-	game::self ().set (&qfields::health, F (OFS_RETURN));
+	t90 = qc::cu_min (E (G->self)->health, E (G->self)->max_health);
+	game::self ().set (&qfields::health, t90);
 	// if (cu_skill == 3) // nightmare players get just enough not to crater
 	if (G->cu_skill == 3.0f)
 	{
 		// self.health = cu_max(self.health, 10);
-		F (OFS_RETURN) = qc::cu_max (E (G->self)->health, 10.0f);
-		game::self ().set (&qfields::health, F (OFS_RETURN));
+		t91 = qc::cu_max (E (G->self)->health, 10.0f);
+		game::self ().set (&qfields::health, t91);
 		// else
 		// self.health = cu_max(self.health, 50);
 	}
 	else
 	{
-		F (OFS_RETURN) = qc::cu_max (E (G->self)->health, 50.0f);
-		game::self ().set (&qfields::health, F (OFS_RETURN));
+		t92 = qc::cu_max (E (G->self)->health, 50.0f);
+		game::self ().set (&qfields::health, t92);
 		// parm1 = self.items;
 	}
 	G->parm1 = E (G->self)->items;
@@ -255,12 +250,7 @@ void cu_SetChangeParms ()
 	// parm3 = self.armorvalue;
 	G->parm3 = E (G->self)->armorvalue;
 	// if (cu_skill < 2 && self.ammo_shells < 25 && self.ammo_nails < 50)
-	t0 = G->cu_skill < 2.0f;
-	if (QI (t0))
-	{
-		t1 = E (G->self)->ammo_shells < 25.0f;
-	}
-	if ((t0 && t1) && E (G->self)->ammo_nails < 50.0f)
+	if (((G->cu_skill < 2.0f) && (E (G->self)->ammo_shells < 25.0f)) && E (G->self)->ammo_nails < 50.0f)
 	{
 		// parm4 = cu_max(self.ammo_shells, floor((50 - self.ammo_nails) / 2));
 		G->parm4 = qc::cu_max (E (G->self)->ammo_shells, qbi::floor ((50.0f - E (G->self)->ammo_nails) / 2.0f));
@@ -351,7 +341,6 @@ void cu_DecodeLevelParms (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_DecodeLevelParms);
-	int t0;
 	// if (world.model == "maps/start.bsp")
 	if (QCPP_SEQ (E (G->world)->model, qstr::maps_start_bsp))
 	{
@@ -375,8 +364,7 @@ void cu_DecodeLevelParms (Ent self)
 	// self.armortype = parm9;
 	self.set (&qfields::armortype, G->parm9);
 	// if (!cu_W_Select(parm8))
-	t0 = QI (qc::cu_W_Select (self, G->parm8));
-	if (!t0)
+	if (!QI (qc::cu_W_Select (self, G->parm8)))
 	{
 		// cu_W_SelectBestWeapon();
 		qc::cu_W_SelectBestWeapon (self);
@@ -460,7 +448,7 @@ float cu_TransferKeys (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_TransferKeys);
-	float cu_silver, cu_gold, cu_give, t0;
+	float cu_silver, cu_gold, cu_give;
 	int cu_recipient;
 	// if (!coop) return cu_TRUE;
 	if (!QI (G->coop))
@@ -507,8 +495,7 @@ float cu_TransferKeys (Ent self)
 				{
 					Ent (cu_recipient).set (&qfields::items, (float)((int)E (cu_recipient)->items | (int)qk::IT_KEY1));
 					// cu_recipient.worldtype += cu_give - 1;
-					t0 = E (cu_recipient)->worldtype + (cu_give - 1.0f);
-					Ent (cu_recipient).set (&qfields::worldtype, t0);
+					Ent (cu_recipient).set (&qfields::worldtype, E (cu_recipient)->worldtype + (cu_give - 1.0f));
 					// cu_silver -= cu_give;
 				}
 				cu_silver = cu_silver - cu_give;
@@ -543,8 +530,7 @@ float cu_TransferKeys (Ent self)
 				// stuffcmd(cu_recipient, "bf\n");
 				qc::stuffcmd (Ent (cu_recipient), qstr::bf_nl);
 				// sound (cu_recipient, cu_CHAN_ITEM, cu_key_sound(), 1, cu_ATTN_NORM);
-				I (OFS_RETURN) = qc::cu_key_sound ().id ();
-				qc::sound (Ent (cu_recipient), qk::CHAN_ITEM, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+				qc::sound (Ent (cu_recipient), qk::CHAN_ITEM, qc::cu_key_sound (), 1.0f, qk::ATTN_NORM);
 			}
 			// if (cu_gold > 0)
 		}
@@ -561,8 +547,7 @@ float cu_TransferKeys (Ent self)
 				if ((float)((int)E (cu_recipient)->items & (int)qk::IT_KEY2) != 0.0f)
 				{
 					// cu_recipient.worldtype += cu_give * 16;
-					t0 = E (cu_recipient)->worldtype + (cu_give * 16.0f);
-					Ent (cu_recipient).set (&qfields::worldtype, t0);
+					Ent (cu_recipient).set (&qfields::worldtype, E (cu_recipient)->worldtype + (cu_give * 16.0f));
 					// else
 					// cu_recipient.items |= cu_IT_KEY2;
 				}
@@ -570,8 +555,7 @@ float cu_TransferKeys (Ent self)
 				{
 					Ent (cu_recipient).set (&qfields::items, (float)((int)E (cu_recipient)->items | (int)qk::IT_KEY2));
 					// cu_recipient.worldtype += (cu_give - 1) * 16;
-					t0 = E (cu_recipient)->worldtype + ((cu_give - 1.0f) * 16.0f);
-					Ent (cu_recipient).set (&qfields::worldtype, t0);
+					Ent (cu_recipient).set (&qfields::worldtype, E (cu_recipient)->worldtype + ((cu_give - 1.0f) * 16.0f));
 					// cu_gold -= cu_give;
 				}
 				cu_gold = cu_gold - cu_give;
@@ -606,8 +590,7 @@ float cu_TransferKeys (Ent self)
 				// stuffcmd(cu_recipient, "bf\n");
 				qc::stuffcmd (Ent (cu_recipient), qstr::bf_nl);
 				// sound (cu_recipient, cu_CHAN_ITEM, cu_key_sound(), 1, cu_ATTN_NORM);
-				I (OFS_RETURN) = qc::cu_key_sound ().id ();
-				qc::sound (Ent (cu_recipient), qk::CHAN_ITEM, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
+				qc::sound (Ent (cu_recipient), qk::CHAN_ITEM, qc::cu_key_sound (), 1.0f, qk::ATTN_NORM);
 			}
 			// if (!cu_silver && !cu_gold)
 		}
@@ -1067,7 +1050,7 @@ void cu_PutClientInServer ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_PutClientInServer);
-	int cu_spot, t0, t1;
+	int cu_spot, t1;
 	glm::vec3 v0;
 	// cu_spot = cu_SelectSpawnPoint();
 	cu_spot = qc::cu_SelectSpawnPoint (game::self ()).ofs ();
@@ -1116,8 +1099,8 @@ void cu_PutClientInServer ()
 	// cu_W_ResetWeaponState();
 	qc::cu_W_ResetWeaponState (game::self ());
 	// self.worldtype = (self.worldtype & 255) + world.worldtype * 256;
-	t0 = QI ((float)((int)E (G->self)->worldtype & (int)255.0f) + (E (G->world)->worldtype * 256.0f));
-	game::self ().set (&qfields::worldtype, QF (t0));
+	game::self ().set (&qfields::worldtype,
+	                   (float)((int)E (G->self)->worldtype & (int)255.0f) + (E (G->world)->worldtype * 256.0f));
 	// if (self.worldtype & 15) self.items |= cu_IT_KEY1;
 	if ((float)((int)E (G->self)->worldtype & (int)15.0f) != 0.0f)
 	{
@@ -1161,12 +1144,7 @@ void cu_PutClientInServer ()
 	// if (cu_spot.fog_density != -1 || cu_spot.fog_color || cu_spot.cu_fog_sky != -1)
 	v0 = E (cu_spot)->fog_color;
 	t1 = QI (qdot (v0, v0));
-	t0 = QI ((E (cu_spot)->fog_density != -1.0f) || QF (t1));
-	if (!t0)
-	{
-		t1 = QI (E (cu_spot)->cu_fog_sky != -1.0f);
-	}
-	if (QF (t0) || QF (t1))
+	if ((E (cu_spot)->fog_density != -1.0f) || QF (t1) || (E (cu_spot)->cu_fog_sky != -1.0f))
 	{
 		// cu_fog_save(self, cu_spot.fog_density, cu_spot.fog_color, cu_spot.cu_fog_sky);
 		qc::cu_fog_save (G->self, E (cu_spot)->fog_density, E (cu_spot)->fog_color, E (cu_spot)->cu_fog_sky);
@@ -1176,12 +1154,7 @@ void cu_PutClientInServer ()
 	{
 		v0 = E (G->world)->fog_color;
 		t1 = QI (qdot (v0, v0));
-		t0 = QI ((E (G->world)->fog_density != -1.0f) || QF (t1));
-		if (!t0)
-		{
-			t1 = QI (E (G->world)->cu_fog_sky != -1.0f);
-		}
-		if (QF (t0) || QF (t1))
+		if ((E (G->world)->fog_density != -1.0f) || QF (t1) || (E (G->world)->cu_fog_sky != -1.0f))
 		{
 			// cu_fog_save(self, world.fog_density, world.fog_color, world.cu_fog_sky);
 			qc::cu_fog_save (G->self, E (G->world)->fog_density, E (G->world)->fog_color, E (G->world)->cu_fog_sky);
@@ -1228,8 +1201,7 @@ void cu_PutClientInServer ()
 	if (G->coop != 0.0f)
 	{
 		// if (cu_teleport_check_for_client(cu_spot))
-		t0 = QI (qc::cu_teleport_check_for_client (game::self (), Ent (cu_spot)) != 0.0f);
-		if (t0)
+		if (qc::cu_teleport_check_for_client (game::self (), Ent (cu_spot)) != 0.0f)
 		{
 			// cu_teleport_enter_limbo(self, cu_spot, cu_TRUE, cu_TRUE);
 			qc::cu_teleport_enter_limbo (G->self, Ent (cu_spot), 1.0f, 1.0f);
@@ -1255,14 +1227,12 @@ void cu_NextLevel ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_NextLevel);
-	float t0;
 	int cu_o;
 	// if (mapname == "start")
 	if (QCPP_SEQ (G->mapname, qstr::start))
 	{
 		// if (!cvar("registered"))
-		t0 = bi::cvar (qstr::registered);
-		if (!QI (t0))
+		if (!QI (bi::cvar (qstr::registered)))
 		{
 			// mapname = "e1m1";
 			G->mapname = qstr::e1m1;
@@ -1340,8 +1310,7 @@ void cu_IntermissionThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_IntermissionThink);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	int t0;
+	float t1;
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
 	self.set (&qfields::flags, qc::cu_not (self->flags, qk::FL_ONGROUND));
 	// if (self.impulse)
@@ -1351,12 +1320,7 @@ void cu_IntermissionThink (Ent self)
 		if (self->cu_attack_finished < G->time)
 		{
 			// if (self.impulse == 10 || self.impulse == 14)
-			t0 = QI (self->impulse == 10.0f);
-			if (!t0)
-			{
-				t1 = self->impulse == 14.0f;
-			}
-			if (QF (t0) || t1)
+			if ((self->impulse == 10.0f) || (self->impulse == 14.0f))
 			{
 				// cu_move_player_to_next_intermission();
 				qc::cu_move_player_to_next_intermission (self);
@@ -1369,12 +1333,7 @@ void cu_IntermissionThink (Ent self)
 			}
 			else
 			{
-				t0 = QI (self->impulse == 12.0f);
-				if (!t0)
-				{
-					t1 = self->impulse == 13.0f;
-				}
-				if (QF (t0) || t1)
+				if ((self->impulse == 12.0f) || (self->impulse == 13.0f))
 				{
 					// cu_move_player_to_previous_intermission();
 					qc::cu_move_player_to_previous_intermission (self);
@@ -1410,17 +1369,7 @@ void cu_IntermissionThink (Ent self)
 		return;
 	}
 	// if (!self.button0 && !self.button1 && !self.button2) {
-	t0 = QI (!self->button0);
-	if (t0)
-	{
-		t1 = !self->button1;
-	}
-	t0 = QI (QF (t0) && t1);
-	if (t0)
-	{
-		t1 = !self->button2;
-	}
-	if (QF (t0) && t1)
+	if (!self->button0 && !self->button1 && !self->button2)
 	{
 		// if (self.wait) cu_ExitIntermission ();
 		if (self->wait != 0.0f)
@@ -1442,9 +1391,7 @@ void cu_PlayerDeathThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_PlayerDeathThink);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float cu_forward, t0;
-	glm::vec3 v0;
+	float cu_forward;
 	// if ((self.flags & cu_FL_ONGROUND))
 	if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
@@ -1462,8 +1409,7 @@ void cu_PlayerDeathThink ()
 		}
 		else
 		{
-			v0 = cu_forward * qbi::normalize (E (G->self)->velocity);
-			game::self ().set (&qfields::velocity, v0);
+			game::self ().set (&qfields::velocity, cu_forward * qbi::normalize (E (G->self)->velocity));
 			// if (self.movetype != cu_MOVETYPE_NOCLIP && self.movetype != cu_MOVETYPE_TOSS)
 		}
 	}
@@ -1473,9 +1419,7 @@ void cu_PlayerDeathThink ()
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	}
 	// if (self.flags & cu_FL_GODMODE && self.deadflag)
-	t0 = (float)((int)E (G->self)->flags & (int)qk::FL_GODMODE);
-	t1 = E (G->self)->deadflag;
-	if (t0 && t1)
+	if (((float)((int)E (G->self)->flags & (int)qk::FL_GODMODE)) && E (G->self)->deadflag)
 	{
 		// cu_CopyToBodyQueue (self);
 		qc::cu_CopyToBodyQueue (G->self);
@@ -1530,12 +1474,7 @@ void cu_PlayerDeathThink ()
 		return;
 	}
 	// if (!self.button0 && !self.button1 && !self.button2) {
-	t0 = !E (G->self)->button0;
-	if (QI (t0))
-	{
-		t1 = !E (G->self)->button1;
-	}
-	if ((t0 && t1) && !E (G->self)->button2)
+	if ((!E (G->self)->button0 && !E (G->self)->button1) && !E (G->self)->button2)
 	{
 		// if (self.wait)
 		if (E (G->self)->wait != 0.0f)
@@ -1679,12 +1618,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 		return;
 	}
 	// if (cu_attacker.deathtype != cu_string_null && cu_attacker.classname != "player" )
-	t0 = QCPP_SNE (E (cu_attacker)->deathtype, G->cu_string_null);
-	if (QI (t0))
-	{
-		t1 = QCPP_SNE (E (cu_attacker)->classname, qstr::player);
-	}
-	if (t0 && t1)
+	if (QCPP_SNE (E (cu_attacker)->deathtype, G->cu_string_null) && QCPP_SNE (E (cu_attacker)->classname, qstr::player))
 	{
 		// bprint(self.netname);
 		bi::bprint (self->netname);
@@ -1695,16 +1629,8 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 		// bprint("\n");
 		bi::bprint (qstr::nl);
 		// if (deathmatch && (cu_attacker.classname == "trigger_void" || cu_attacker.classname == "func_void"))
-		t0 = G->deathmatch != 0.0f;
-		if (QI (t0))
-		{
-			t0 = QCPP_SEQ (E (cu_attacker)->classname, qstr::trigger_void);
-			if (!QI (t0))
-			{
-				t1 = QCPP_SEQ (E (cu_attacker)->classname, qstr::func_void);
-			}
-			t0 = t0 || t1;
-		}
+		t0 = (G->deathmatch != 0.0f) && (QCPP_SEQ (E (cu_attacker)->classname, qstr::trigger_void) ||
+		                                 QCPP_SEQ (E (cu_attacker)->classname, qstr::func_void));
 		if (G->deathmatch && t0)
 		{
 			// self.frags = self.frags - 1;
@@ -1734,12 +1660,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 		return;
 	}
 	// if (cu_attacker.classname == "trigger_void" || cu_attacker.classname == "func_void")
-	t0 = QCPP_SEQ (E (cu_attacker)->classname, qstr::trigger_void);
-	if (!QI (t0))
-	{
-		t1 = QCPP_SEQ (E (cu_attacker)->classname, qstr::func_void);
-	}
-	if (t0 || t1)
+	if (QCPP_SEQ (E (cu_attacker)->classname, qstr::trigger_void) || QCPP_SEQ (E (cu_attacker)->classname, qstr::func_void))
 	{
 		// bprint (self.netname);
 		bi::bprint (self->netname);
@@ -1784,12 +1705,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 			// bprint (self.netname);
 			bi::bprint (self->netname);
 			// if (self.weapon == cu_IT_LIGHTNING && self.waterlevel >= cu_WL_WAIST)
-			t0 = self->weapon == qk::IT_LIGHTNING;
-			if (QI (t0))
-			{
-				t1 = self->waterlevel >= qk::cu_WL_WAIST;
-			}
-			if (t0 && t1)
+			if ((self->weapon == qk::IT_LIGHTNING) && (self->waterlevel >= qk::cu_WL_WAIST))
 			{
 				// bprint (" discharges into the water\n");
 				bi::bprint (qstr::discharges_into_the_water_nl);
@@ -1808,8 +1724,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 			if (self->weapon == qk::IT_ROCKET_LAUNCHER)
 			{
 				// if (random() < 0.5)
-				t0 = qbi::random () < 0.5f;
-				if (QI (t0))
+				if (qbi::random () < 0.5f)
 				{
 					// bprint (" rocket-jumps into the next world\n");
 					bi::bprint (qstr::rocket_jumps_into_the_next_world);
@@ -1839,17 +1754,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 			return;
 		}
 		// if ( (teamplay == 2) && (self.team > 0) && (self.team == cu_attacker.team) )
-		t0 = G->teamplay == 2.0f;
-		if (QI (t0))
-		{
-			t1 = self->team > 0.0f;
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = self->team == E (cu_attacker)->team;
-		}
-		if (t0 && t1)
+		if ((G->teamplay == 2.0f) && (self->team > 0.0f) && (self->team == E (cu_attacker)->team))
 		{
 			// if (cu_rnum < 0.25)
 			if (cu_rnum < 0.25f)
@@ -1900,8 +1805,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 		if (cu_rnum == qk::IT_AXE)
 		{
 			// if (random() < 0.5)
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				// cu_deathstring = " was axe-murdered by ";
 				cu_deathstring = qstr::was_axe_murdered_by.id ();
@@ -2027,9 +1931,8 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 		return;
 	}
 	// if (cu_attacker.solid == cu_SOLID_BSP && cu_attacker != world || (cu_dmgtype & cu_DMGTYPE_CRUSH) )
-	t0 = (E (cu_attacker)->solid == qk::SOLID_BSP) && (cu_attacker != G->world.ofs ());
-	t1 = (float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_CRUSH);
-	if (t0 || t1)
+	if (((E (cu_attacker)->solid == qk::SOLID_BSP) && (cu_attacker != G->world.ofs ())) ||
+	    ((float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_CRUSH)))
 	{
 		// bprint (" was squished\n");
 		bi::bprint (qstr::was_squished_nl);
@@ -2037,12 +1940,8 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 		return;
 	}
 	// if (cu_attacker.classname == "trap_shooter" || cu_attacker.classname == "trap_spikeshooter")
-	t0 = QCPP_SEQ (E (cu_attacker)->classname, qstr::trap_shooter);
-	if (!QI (t0))
-	{
-		t1 = QCPP_SEQ (E (cu_attacker)->classname, qstr::trap_spikeshooter);
-	}
-	if (t0 || t1)
+	if (QCPP_SEQ (E (cu_attacker)->classname, qstr::trap_shooter) ||
+	    QCPP_SEQ (E (cu_attacker)->classname, qstr::trap_spikeshooter))
 	{
 		// bprint (" was spiked\n");
 		bi::bprint (qstr::was_spiked_nl);
@@ -2069,8 +1968,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 	if ((float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_DROWNING) != 0.0f)
 	{
 		// if (random() < 0.5)
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			// bprint (" sleeps with the fishes\n");
 			bi::bprint (qstr::sleeps_with_the_fishes_nl);
@@ -2086,8 +1984,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 	if ((float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_SLIME) != 0.0f)
 	{
 		// if (random() < 0.5)
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			// bprint (" gulped a load of slime\n");
 			bi::bprint (qstr::gulped_a_load_of_slime_nl);
@@ -2111,8 +2008,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 			return;
 		}
 		// if (random() < 0.5)
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			// bprint (" turned into hot slag\n");
 			bi::bprint (qstr::turned_into_hot_slag_nl);
@@ -2128,8 +2024,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 	if ((float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_FALLING) != 0.0f)
 	{
 		// if (random() < 0.5)
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			// bprint (" cratered\n");
 			bi::bprint (qstr::cratered_nl);
@@ -2182,8 +2077,6 @@ void cu_info_player_start2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_player_start2);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	int t0;
 	// setsize(self,cu_VEC_HULL_MIN,cu_VEC_HULL_MAX); // for telefrag testing
 	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// self.mangle = self.angles;
@@ -2197,12 +2090,7 @@ void cu_info_player_start2 (Ent self)
 		QSETF (self, fld::cu_svflags, 797769, 2097151.0f);
 	}
 	// if (self.style < 0 || self.style > 2)
-	t0 = QI (self->style < 0.0f);
-	if (!t0)
-	{
-		t1 = self->style > 2.0f;
-	}
-	if (QF (t0) || t1)
+	if ((self->style < 0.0f) || (self->style > 2.0f))
 	{
 		// self.style = 0;
 		self.set (&qfields::style, 0.0f);

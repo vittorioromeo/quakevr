@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -61,15 +55,8 @@ float CU_Run (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_Run);
-	float t0;
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	// return !(e.flags & FL_CLIENT) && (e.cu_th_die || e.cu_th_pain);
-	t0 = !(float)((int)E (e)->flags & (int)qk::FL_CLIENT);
-	if (QI (t0))
-	{
-		t1 = QI (E (e)->cu_th_die.bits () || E (e)->cu_th_pain.bits ());
-	}
-	return t0 && QF (t1);
+	return !(float)((int)E (e)->flags & (int)qk::FL_CLIENT) && (E (e)->cu_th_die.bits () || E (e)->cu_th_pain.bits ());
 }
 
 // vr_copper_bridge.qc:23
@@ -77,17 +64,14 @@ float VR_CU_DamageOurs (Ent targ, Ent inflictor, Ent attacker, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CU_DamageOurs);
-	float t0;
 	// if(CU_Run(targ))
-	t0 = qc::CU_Run (targ) != 0.0f;
-	if (QI (t0))
+	if (qc::CU_Run (targ) != 0.0f)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(targ.takedamage && damage > 0)
-	t0 = E (targ)->takedamage;
-	if (t0 && (damage > 0.0f))
+	if (E (targ)->takedamage && (damage > 0.0f))
 	{
 		// T_Damage(targ, inflictor, attacker, damage);
 		qc::T_Damage (targ, inflictor, attacker, damage);
@@ -142,10 +126,8 @@ void CU_WorldSpawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_WorldSpawn);
-	float t0;
 	// if(!CU_Rules())
-	t0 = qc::CU_Rules ();
-	if (!QI (t0))
+	if (!QI (qc::CU_Rules ()))
 	{
 		// return;
 		return;
@@ -160,11 +142,9 @@ void CU_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_Frame);
-	float t0;
 	int oself, b;
 	// if(!CU_Rules())
-	t0 = qc::CU_Rules ();
-	if (!QI (t0))
+	if (!QI (qc::CU_Rules ()))
 	{
 		// return;
 		return;
@@ -230,7 +210,7 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_PlayerSpawnedAt);
-	float after, ternary, t0, t1;
+	float after, t0, t1;
 	int l, t;
 	// if(!CU_Rules() || xSpot == world || xSpot.target == "" ||
 	t0 = !qc::CU_Rules ();
@@ -284,15 +264,7 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 	// t.think = CU_SpawnTargets_Think;
 	Ent (t).set (&qfields::think, game::Fn (fnum::CU_SpawnTargets_Think));
 	// t.nextthink = after > 0 ? after + 0.05 : time;
-	if (after > 0.0f)
-	{
-		ternary = after + 0.0500000007f;
-	}
-	else
-	{
-		ternary = G->time;
-	}
-	Ent (t).set (&qfields::nextthink, ternary);
+	Ent (t).set (&qfields::nextthink, after > 0.0f ? after + 0.0500000007f : G->time);
 	// };
 }
 

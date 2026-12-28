@@ -16,18 +16,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int targetname = 91;
 constexpr int nextthink = 46;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -211,36 +205,10 @@ float VR_Quoth_KellInCorridor (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_KellInCorridor);
-	float t1 = F (88024); // (read before written on a path: the VM's slot)
-	float t0;
 	// return e.origin_x > -159 && e.origin_x < 223 && e.origin_y > -1169 && e.origin_y < -745 && e.origin_z > 600 &&
-	t0 = E (e)->origin.x > -159.0f;
-	if (QI (t0))
-	{
-		t1 = E (e)->origin.x < 223.0f;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = E (e)->origin.y > -1169.0f;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = E (e)->origin.y < -745.0f;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = E (e)->origin.z > 600.0f;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		// e.origin_z < 800;
-		t1 = E (e)->origin.z < 800.0f;
-	}
-	return t0 && t1;
+	// e.origin_z < 800;
+	return (E (e)->origin.x > -159.0f) && (E (e)->origin.x < 223.0f) && (E (e)->origin.y > -1169.0f) &&
+	       (E (e)->origin.y < -745.0f) && (E (e)->origin.z > 600.0f) && (E (e)->origin.z < 800.0f);
 }
 
 // vr_quoth.qc:88
@@ -249,7 +217,6 @@ float VR_Quoth_KellDoorsShut (Str name, float southOnly)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_KellDoorsShut);
 	float t1 = F (88024); // (read before written on a path: the VM's slot)
-	float t2 = F (88025); // (read before written on a path: the VM's slot)
 	int d, t0;
 	// for (d = find(world, targetname, name); d; d = find(d, targetname, name))
 	d = bi::find (G->world, fld::targetname, name).ofs ();
@@ -262,22 +229,12 @@ float VR_Quoth_KellDoorsShut (Str name, float southOnly)
 		t0 = QI (QCPP_SEQ (E (d)->classname, qstr::func_door));
 		if (t0)
 		{
-			t1 = !southOnly;
-			if (!QI (t1))
-			{
-				t2 = E (d)->absmax.y < -700.0f;
-			}
-			t1 = t1 || t2;
+			t1 = !southOnly || (E (d)->absmax.y < -700.0f);
 		}
 		t0 = QI (QF (t0) && t1);
 		if (t0)
 		{
-			t1 = qbi::vlen (E (d)->origin - E (d)->pos1) > 1.0f;
-			if (!QI (t1))
-			{
-				t2 = qvne (E (d)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-			}
-			t1 = t1 || t2;
+			t1 = (qbi::vlen (E (d)->origin - E (d)->pos1) > 1.0f) || qvne (E (d)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		}
 		if (QF (t0) && t1)
 		{
@@ -295,6 +252,7 @@ void VR_Quoth_KellThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_KellThink);
+	float t90, t91;
 	const Ent self = game::self ();
 	float t0;
 	int e, p, t1;
@@ -314,9 +272,9 @@ void VR_Quoth_KellThink ()
 		t0 = E (e)->health > 0.0f;
 		if (QI (t0))
 		{
-			F (OFS_RETURN) = qc::VR_Quoth_KellInCorridor (Ent (e));
+			t90 = qc::VR_Quoth_KellInCorridor (Ent (e));
 		}
-		if (t0 && F (OFS_RETURN))
+		if (t0 && t90)
 		{
 			// p = e;
 			p = e;
@@ -332,17 +290,12 @@ void VR_Quoth_KellThink ()
 			break;
 		// if ((e.flags & FL_MONSTER) && e.health > 0 && VR_Quoth_KellInCorridor(e))
 		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-		t1 = QI (t0 != 0.0f);
-		if (t1)
-		{
-			t1 = QI (E (e)->health > 0.0f);
-		}
-		t0 = t0 && QF (t1);
+		t0 = t0 && float ((t0 != 0.0f) && (E (e)->health > 0.0f));
 		if (QI (t0))
 		{
-			F (OFS_RETURN) = qc::VR_Quoth_KellInCorridor (Ent (e));
+			t91 = qc::VR_Quoth_KellInCorridor (Ent (e));
 		}
-		if (t0 && F (OFS_RETURN))
+		if (t0 && t91)
 		{
 			// p = world;
 			p = G->world.ofs ();
@@ -350,17 +303,8 @@ void VR_Quoth_KellThink ()
 		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// if (!p || !VR_Quoth_KellDoorsShut("topdoors", FALSE) || !VR_Quoth_KellDoorsShut("exitlock", TRUE))
-	t0 = QCPP_ENOT (p);
-	if (!QI (t0))
-	{
-		t1 = QI (!qc::VR_Quoth_KellDoorsShut (qstr::topdoors, 0.0f));
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI (!qc::VR_Quoth_KellDoorsShut (qstr::exitlock, 1.0f));
-	}
-	if (t0 || QF (t1))
+	if (QCPP_ENOT (p) || !qc::VR_Quoth_KellDoorsShut (qstr::topdoors, 0.0f) ||
+	    !qc::VR_Quoth_KellDoorsShut (qstr::exitlock, 1.0f))
 	{
 		// vr_quoth_kell_trapped = 0;
 		G->vr_quoth_kell_trapped = 0.0f;

@@ -12,16 +12,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -270,7 +264,6 @@ void ad_info_teleport_destination (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_teleport_destination);
-	int t0;
 	// self.ad_classtype = ad_CT_MISCTELEPORT;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MISCTELEPORT);
 	// self.ad_estate = ad_ESTATE_ON;
@@ -309,9 +302,7 @@ void ad_info_teleport_destination (Ent self)
 	if (QI (QCPP_SNE (self->ad_angletarget, qstr::empty)))
 	{
 		// self.nextthink = time + 0.1 + random();
-		t0 = QI (G->time + 0.100000001f);
-		t0 = QI (QF (t0) + qbi::random ());
-		self.set (&qfields::nextthink, QF (t0));
+		self.set (&qfields::nextthink, (G->time + 0.100000001f) + qbi::random ());
 		// self.think = ad_info_teleport_angle;
 		self.set (&qfields::think, game::Fn (fnum::ad_info_teleport_angle));
 	}
@@ -323,10 +314,8 @@ void ad_info_teleportinstant_dest (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_teleportinstant_dest);
-	float t0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys (self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_bmodel_keys (self) != 0.0f)
 	{
 		return;
 	}
@@ -386,9 +375,7 @@ void ad_info_teleportinstant_dest (Ent self)
 	if (QI (QCPP_SNE (self->ad_angletarget, qstr::empty)))
 	{
 		// self.nextthink = time + 0.1 + random();
-		t0 = G->time + 0.100000001f;
-		t0 = t0 + qbi::random ();
-		self.set (&qfields::nextthink, t0);
+		self.set (&qfields::nextthink, (G->time + 0.100000001f) + qbi::random ());
 		// self.think = ad_info_teleport_angle;
 		self.set (&qfields::think, game::Fn (fnum::ad_info_teleport_angle));
 	}
@@ -412,7 +399,6 @@ void ad_info_intermission (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_intermission);
-	int t0;
 	// self.ad_classtype = ad_CT_CAMERA;
 	self.set (&qfields::ad_classtype, qk::ad_CT_CAMERA);
 	// self.ad_estate = ad_ESTATE_ON;
@@ -443,8 +429,7 @@ void ad_info_intermission (Ent self)
 			self.set (&qfields::fog_density, 1.0f);
 		}
 		// if (ad_CheckZeroVector(self.ad_fog_colour)) self.ad_fog_colour = '0.1 0.1 0.1';
-		t0 = QI (qc::ad_CheckZeroVector (self->ad_fog_colour) != 0.0f);
-		if (!t0)
+		if (!(qc::ad_CheckZeroVector (self->ad_fog_colour) != 0.0f))
 		{
 			return;
 		}

@@ -15,9 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity_z = 18;
@@ -25,9 +22,6 @@ constexpr int angles_y = 20;
 constexpr int classname = 28;
 constexpr int spawnflags = 89;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -194,7 +188,7 @@ static void ad_wraith_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_wraith_run1 =[ $stand3, ad_wraith_run2 ] {ad_monster_idle_sound();
-	float t0, t1, t2;
+	float t0, t1;
 	qc::ad_monster_idle_sound (game::self ());
 	// if (self.ad_meleeattack < time) {
 	if (E (G->self)->ad_meleeattack < G->time)
@@ -203,9 +197,7 @@ static void ad_wraith_run1_act (Ent)
 		t0 = G->time + 4.0f;
 		t1 = qbi::random ();
 		t1 = t1 + qbi::random ();
-		t2 = qbi::random () * 4.0f;
-		t0 = t0 + (t1 + t2);
-		game::self ().set (&qfields::ad_meleeattack, t0);
+		game::self ().set (&qfields::ad_meleeattack, t0 + (t1 + (qbi::random () * 4.0f)));
 		// self.lefty = rint(1 - self.lefty);
 		game::self ().set (&qfields::lefty, qbi::rint (1.0f - E (G->self)->lefty));
 	}
@@ -438,12 +430,8 @@ void ad_wraith_fire_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_fire_think);
-	float t0, t1;
 	// self.velocity_z = self.velocity_z + 10 + (random() * 20);
-	t0 = self->velocity.z + 10.0f;
-	t1 = qbi::random () * 20.0f;
-	t0 = t0 + t1;
-	QSETF (self, fld::velocity_z, 588346, t0);
+	QSETF (self, fld::velocity_z, 588346, (self->velocity.z + 10.0f) + (qbi::random () * 20.0f));
 	// self.velocity = self.velocity - (self.velocity * 0.125);
 	self.set (&qfields::velocity, self->velocity - (self->velocity * 0.125f));
 	// self.frame = self.frame + 1;
@@ -465,7 +453,7 @@ void ad_wraith_debuff_explode (glm::vec3 ad_start_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_debuff_explode);
-	float ad_fire_loop, t2;
+	float ad_fire_loop;
 	glm::vec3 ad_fire_angles, ad_org, ad_dir;
 	// ad_fire_loop = 0;
 	ad_fire_loop = 0.0f;
@@ -490,8 +478,7 @@ void ad_wraith_debuff_explode (glm::vec3 ad_start_org)
 		// ad_org = ad_start_org;
 		ad_org = ad_start_org;
 		// ad_org_z = ad_org_z + (ad_crandom() * 24);
-		t2 = qc::ad_crandom () * 24.0f;
-		ad_org.z = ad_org.z + t2;
+		ad_org.z = ad_org.z + (qc::ad_crandom () * 24.0f);
 		// setorigin(ad_newmis, ad_org);
 		bi::setorigin (G->ad_newmis, ad_org);
 		// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -503,15 +490,13 @@ void ad_wraith_debuff_explode (glm::vec3 ad_start_org)
 		// ad_dir = ad_vecrand(0,50,ad_FALSE);
 		ad_dir = qc::ad_vecrand (0.0f, 50.0f, 0.0f);
 		// ad_dir = ad_dir + (v_forward * (400 + random() * 50));
-		t2 = qbi::random () * 50.0f;
-		ad_dir = ad_dir + (G->v_forward * (400.0f + t2));
+		ad_dir = ad_dir + (G->v_forward * (400.0f + (qbi::random () * 50.0f)));
 		// ad_newmis.velocity = ad_dir;
 		G->ad_newmis.set (&qfields::velocity, ad_dir);
 		// ad_newmis.count = 6;
 		G->ad_newmis.set (&qfields::count, 6.0f);
 		// ad_newmis.frame = rint(random()*2);
-		F (OFS_RETURN) = qbi::rint (qbi::random () * 2.0f);
-		G->ad_newmis.set (&qfields::frame, F (OFS_RETURN));
+		G->ad_newmis.set (&qfields::frame, qbi::rint (qbi::random () * 2.0f));
 		// if (ad_engine == ad_ENG_DPEXT) ad_newmis.effects = ad_newmis.effects + ad_EF_NOSHADOW;
 		if (G->ad_engine == qk::ad_ENG_DPEXT)
 		{
@@ -535,7 +520,7 @@ void ad_wraith_debuff_trail ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_debuff_trail);
-	float ad_tdist, ad_tloop, ad_tcount, ad_tpc, t0;
+	float ad_tdist, ad_tloop, ad_tcount, ad_tpc;
 	int ad_tent;
 	glm::vec3 ad_org, ad_orgofs, ad_dir, ad_tvec, ad_tang, v0;
 	// makevectors (self.angles);
@@ -593,8 +578,7 @@ void ad_wraith_debuff_trail ()
 	}
 	else
 	{
-		t0 = qc::ad_ai_foundbreakable (G->self, G->trace_ent, 0.0f) != 0.0f;
-		if (QI (t0))
+		if (qc::ad_ai_foundbreakable (G->self, G->trace_ent, 0.0f) != 0.0f)
 		{
 			// ad_T_Damage (trace_ent, self, self, 100, ad_DAMARMOR);
 			qc::ad_T_Damage (G->trace_ent, G->self, G->self, 100.0f, qk::ad_DAMARMOR);
@@ -692,7 +676,7 @@ void ad_wraith_debuffball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, glm::v
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_debuffball);
-	glm::vec3 ad_org, v0;
+	glm::vec3 ad_org;
 	// if (ad_dbframe == 0) {
 	if (ad_dbframe == 0.0f)
 	{
@@ -712,14 +696,11 @@ void ad_wraith_debuffball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, glm::v
 		ad_handent.set (&qfields::skin, qk::ad_BALL_DEBUFF_COL1);
 	}
 	// ad_org = self.origin + v_forward*ad_orgofs_x + ad_orgside*ad_orgofs_y + v_up*ad_orgofs_z;
-	v0 = self->origin + (G->v_forward * ad_orgofs.x);
-	v0 = v0 + (ad_orgside * ad_orgofs.y);
-	ad_org = v0 + (G->v_up * ad_orgofs.z);
+	ad_org = ((self->origin + (G->v_forward * ad_orgofs.x)) + (ad_orgside * ad_orgofs.y)) + (G->v_up * ad_orgofs.z);
 	// setorigin(ad_handent, ad_org);
 	bi::setorigin (ad_handent, ad_org);
 	// ad_handent.angles_y = rint(random()*359);
-	F (OFS_RETURN) = qbi::rint (qbi::random () * 359.0f);
-	QSETF (ad_handent, fld::angles_y, 588645, F (OFS_RETURN));
+	QSETF (ad_handent, fld::angles_y, 588645, qbi::rint (qbi::random () * 359.0f));
 	// ad_handent.frame = ad_dbframe;
 	ad_handent.set (&qfields::frame, ad_dbframe);
 	// };
@@ -731,7 +712,6 @@ void ad_wraith_debuff (Ent self, glm::vec3 ad_orgofs, float ad_dbframe)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_debuff);
 	float t0;
-	int t1;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -769,8 +749,7 @@ void ad_wraith_debuff (Ent self, glm::vec3 ad_orgofs, float ad_dbframe)
 	self->ad_attachment3.set (&qfields::velocity, self->velocity);
 	// self.ad_attachment3.alpha = 0.1 + random()*0.5;
 	t0 = self->ad_attachment3.bits ();
-	t1 = QI (qbi::random () * 0.5f);
-	Ent (QI (t0)).set (&qfields::alpha, 0.100000001f + QF (t1));
+	Ent (QI (t0)).set (&qfields::alpha, 0.100000001f + (qbi::random () * 0.5f));
 	// ad_ai_face();
 	qc::ad_ai_face (self);
 	// makevectors(self.angles);
@@ -803,7 +782,6 @@ void ad_wraith_nailball (Ent self, glm::vec3 ad_orgofs, float ad_nbframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_nailball);
-	float t0;
 	glm::vec3 ad_org, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -850,9 +828,7 @@ void ad_wraith_nailball (Ent self, glm::vec3 ad_orgofs, float ad_nbframe)
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles_y = rint(random()*359);
-	t0 = self->ad_attachment.bits ();
-	F (OFS_RETURN) = qbi::rint (qbi::random () * 359.0f);
-	QSETF (QI (t0), fld::angles_y, 588854, F (OFS_RETURN));
+	QSETF (QI (self->ad_attachment.bits ()), fld::angles_y, 588854, qbi::rint (qbi::random () * 359.0f));
 	// self.ad_attachment.frame = ad_nbframe;
 	self->ad_attachment.set (&qfields::frame, ad_nbframe);
 	// };
@@ -863,8 +839,6 @@ void ad_wraith_firenails (Ent self, glm::vec3 ad_boneofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_firenails);
-	float t0;
-	int t1;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -884,36 +858,28 @@ void ad_wraith_firenails (Ent self, glm::vec3 ad_boneofs)
 	// ad_dir = normalize(ad_dir - ad_org);
 	ad_dir = qbi::normalize (ad_dir - ad_org);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_WBONE, self.ad_attack_speed+random()*25);
-	t0 = self->ad_attack_speed;
-	t1 = QI (qbi::random () * 25.0f);
-	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_WBONE, t0 + QF (t1));
+	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_WBONE, self->ad_attack_speed + (qbi::random () * 25.0f));
 	// ad_dir = ad_SUB_orgEnemyTarget() - v_right*(ad_BONEOFFSET*3);
 	QSETV (OFS_RETURN, qc::ad_SUB_orgEnemyTarget (self));
 	ad_dir = QV (OFS_RETURN) - (G->v_right * 24.0f);
 	// ad_dir = normalize(ad_dir - ad_org);
 	ad_dir = qbi::normalize (ad_dir - ad_org);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_WBONE, self.ad_attack_speed+random()*25);
-	t0 = self->ad_attack_speed;
-	t1 = QI (qbi::random () * 25.0f);
-	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_WBONE, t0 + QF (t1));
+	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_WBONE, self->ad_attack_speed + (qbi::random () * 25.0f));
 	// ad_dir = ad_SUB_orgEnemyTarget() + v_up*ad_BONEOFFSET;
 	QSETV (OFS_RETURN, qc::ad_SUB_orgEnemyTarget (self));
 	ad_dir = QV (OFS_RETURN) + (G->v_up * qk::ad_BONEOFFSET);
 	// ad_dir = normalize(ad_dir - ad_org);
 	ad_dir = qbi::normalize (ad_dir - ad_org);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_WBONE, self.ad_attack_speed+random()*25);
-	t0 = self->ad_attack_speed;
-	t1 = QI (qbi::random () * 25.0f);
-	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_WBONE, t0 + QF (t1));
+	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_WBONE, self->ad_attack_speed + (qbi::random () * 25.0f));
 	// ad_dir = ad_SUB_orgEnemyTarget() - v_up*ad_BONEOFFSET;
 	QSETV (OFS_RETURN, qc::ad_SUB_orgEnemyTarget (self));
 	ad_dir = QV (OFS_RETURN) - (G->v_up * qk::ad_BONEOFFSET);
 	// ad_dir = normalize(ad_dir - ad_org);
 	ad_dir = qbi::normalize (ad_dir - ad_org);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_WBONE, self.ad_attack_speed+random()*25);
-	t0 = self->ad_attack_speed;
-	t1 = QI (qbi::random () * 25.0f);
-	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_WBONE, t0 + QF (t1));
+	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_WBONE, self->ad_attack_speed + (qbi::random () * 25.0f));
 	// };
 }
 
@@ -1023,13 +989,7 @@ void ad_wraith_magic (Ent self)
 	// ad_truetarg = ad_SUB_entEnemyTarget();
 	ad_truetarg = qc::ad_SUB_entEnemyTarget (self).ofs ();
 	// if (self.spawnflags & ad_MON_WRAITH_SPIDERS && !self.ad_minion_active) {
-	t0 = (float)((int)self->spawnflags & (int)qk::ad_MON_WRAITH_SPIDERS);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !self->ad_minion_active;
-	}
-	if (t0 && t1)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_WRAITH_SPIDERS) && !self->ad_minion_active)
 	{
 		// ad_miniondef = find(world,classname,"monster_wraithminion");
 		ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_wraithminion).ofs ();
@@ -1051,12 +1011,7 @@ void ad_wraith_magic (Ent self)
 		}
 	}
 	t0 = (float)((int)self->spawnflags & (int)qk::ad_MON_WRAITH_SCORPIONS);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !self->ad_minion_active;
-	}
-	if (t0 && t1)
+	if (t0 && (t0 != 0.0f) && !self->ad_minion_active)
 	{
 		// ad_miniondef = find(world,classname,"monster_wraithminion2");
 		ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_wraithminion2).ofs ();
@@ -1084,12 +1039,7 @@ void ad_wraith_magic (Ent self)
 			// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
 			self.set (&qfields::ad_enemydist, qc::ad_range_distance (self, self->enemy, 1.0f));
 			// if (self.ad_minion_baseattack > 0 && self.ad_enemydist < ad_MON_RANGE_MELEE) ad_wraith_nails1();
-			t0 = self->ad_minion_baseattack > 0.0f;
-			if (QI (t0))
-			{
-				t1 = self->ad_enemydist < qk::ad_MON_RANGE_MELEE;
-			}
-			if (t0 && t1)
+			if ((self->ad_minion_baseattack > 0.0f) && (self->ad_enemydist < qk::ad_MON_RANGE_MELEE))
 			{
 				game::playFrame (game::Fn (fnum::ad_wraith_nails1), self);
 				// else {
@@ -1097,8 +1047,7 @@ void ad_wraith_magic (Ent self)
 			}
 			else
 			{
-				F (OFS_RETURN) = qc::ad_query_minionactive (self);
-				if (F (OFS_RETURN) == 1.0f)
+				if (qc::ad_query_minionactive (self) == 1.0f)
 				{
 					game::playFrame (game::Fn (fnum::ad_wraith_minion1), self);
 					// else ad_wraith_nails1();
@@ -1123,8 +1072,7 @@ void ad_wraith_magic (Ent self)
 		}
 		else
 		{
-			t0 = qbi::random () < 0.699999988f;
-			if (QI (t0))
+			if (qbi::random () < 0.699999988f)
 			{
 				game::playFrame (game::Fn (fnum::ad_wraith_debuff1), self);
 				// else ad_wraith_nails1();
@@ -1149,7 +1097,6 @@ void ad_wraith_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_wraith_pain);
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// self.skin = self.ad_exactskin;
@@ -1167,8 +1114,7 @@ void ad_wraith_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		if (self->ad_pain_check == 1.0f)
 		{
 			// if (random() < 0.85) ad_wraith_painA1 ();
-			t0 = qbi::random () < 0.850000024f;
-			if (QI (t0))
+			if (qbi::random () < 0.850000024f)
 			{
 				game::playFrame (game::Fn (fnum::ad_wraith_painA1));
 				// else {
@@ -1274,8 +1220,7 @@ void ad_monster_wraith ()
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

@@ -14,16 +14,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -188,12 +182,10 @@ void ltrail_start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_start);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
-	                               qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
+	                                   qstr::rogue)))
 	{
 		return;
 	}
@@ -254,12 +246,10 @@ void ltrail_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_relay);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
-	                               qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
+	                                   qstr::rogue)))
 	{
 		return;
 	}
@@ -304,12 +294,10 @@ void ltrail_end (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_end);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
-	                               qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
+	                                   qstr::rogue)))
 	{
 		return;
 	}

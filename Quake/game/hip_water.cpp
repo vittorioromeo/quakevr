@@ -9,16 +9,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int origin_z = 12;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -38,11 +32,9 @@ void bobbingwater_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bobbingwater_think);
-	float t3;
 	glm::vec3 ang;
 	// self.count = self.count + self.speed * (time - self.ltime);
-	t3 = self->count + (self->speed * (G->time - self->ltime));
-	self.set (&qfields::count, t3);
+	self.set (&qfields::count, self->count + (self->speed * (G->time - self->ltime)));
 	// if(self.count > 360)
 	if (self->count > 360.0f)
 	{

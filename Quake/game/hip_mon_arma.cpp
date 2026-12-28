@@ -17,17 +17,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int punchangle_x = 25;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -248,7 +242,7 @@ void armagon_launch_missile (Ent self, float ofs, float turn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_launch_missile);
-	float dist, t1;
+	float dist;
 	int missile;
 	glm::vec3 src, vec, targ, ang, v0;
 	// ang = self.angles;
@@ -273,8 +267,7 @@ void armagon_launch_missile (Ent self, float ofs, float turn)
 	v0 = (self->origin + glm::vec3 (0.0f, 0.0f, 66.0f)) + (G->v_right * ofs);
 	src = v0 + (G->v_forward * 84.0f);
 	// if(!VR_AI_ShotReady(src)) { return; }
-	t1 = qc::VR_AI_ShotReady (self, src);
-	if (!QI (t1))
+	if (!QI (qc::VR_AI_ShotReady (self, src)))
 	{
 		return;
 	}
@@ -343,7 +336,7 @@ void armagon_launch_laser (Ent self, float ofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_launch_laser);
-	float dist, t1;
+	float dist;
 	glm::vec3 src, vec, targ, ang, v0;
 	// ang = self.angles;
 	ang = self->angles;
@@ -355,8 +348,7 @@ void armagon_launch_laser (Ent self, float ofs)
 	v0 = (self->origin + glm::vec3 (0.0f, 0.0f, 66.0f)) + (G->v_right * ofs);
 	src = v0 + (G->v_forward * 84.0f);
 	// if(!VR_AI_ShotReady(src)) { return; }
-	t1 = qc::VR_AI_ShotReady (self, src);
-	if (!QI (t1))
+	if (!QI (qc::VR_AI_ShotReady (self, src)))
 	{
 		return;
 	}
@@ -395,10 +387,8 @@ void armagon_turn (Ent self, float angdelta, float delta)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_turn);
-	float t0;
 	// if(fabs(angdelta)<10)
-	t0 = qbi::fabs (angdelta) < 10.0f;
-	if (QI (t0))
+	if (qbi::fabs (angdelta) < 10.0f)
 	{
 		// self.fixangle = delta;
 		self.set (&qfields::fixangle, delta);
@@ -432,7 +422,6 @@ void armagon_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_think);
 	float delta, angdelta, r;
-	int t0, t1;
 	// setorigin(self.trigger_field, self.origin);
 	bi::setorigin (self->trigger_field, self->origin);
 	// self.trigger_field.angles = self.angles;
@@ -440,8 +429,7 @@ void armagon_think (Ent self)
 	// self.trigger_field.frame = self.frame;
 	self->trigger_field.set (&qfields::frame, self->frame);
 	// self.trigger_field.angles_y = self.trigger_field.angles_y + self.fixangle;
-	t1 = QI (E (self->trigger_field)->angles.y + self->fixangle);
-	QSETF (self->trigger_field, fld::angles_y, 369122, QF (t1));
+	QSETF (self->trigger_field, fld::angles_y, 369122, E (self->trigger_field)->angles.y + self->fixangle);
 	// enemy_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 	G->enemy_yaw = bi::vectoyaw (QV (OFS_RETURN) - self->origin);
@@ -462,8 +450,7 @@ void armagon_think (Ent self)
 		delta = delta + 360.0f;
 	}
 	// if(fabs(delta) > 90)
-	t0 = QI (qbi::fabs (delta) > 90.0f);
-	if (t0)
+	if (qbi::fabs (delta) > 90.0f)
 	{
 		// delta = 0;
 		delta = 0.0f;
@@ -486,8 +473,7 @@ void armagon_think (Ent self)
 		// self.super_time = time + 3;
 		self.set (&qfields::super_time, G->time + 3.0f);
 		// if(random() < 0.5)
-		t0 = QI (qbi::random () < 0.5f);
-		if (t0)
+		if (qbi::random () < 0.5f)
 		{
 			// r = random();
 			r = qbi::random ();
@@ -528,7 +514,7 @@ void armagon_walkthink (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_walkthink);
 	float delta, angdelta, r;
-	int client, t0, t1;
+	int client;
 	// setorigin(self.trigger_field, self.origin);
 	bi::setorigin (self->trigger_field, self->origin);
 	// self.trigger_field.angles = self.angles;
@@ -536,8 +522,7 @@ void armagon_walkthink (Ent self)
 	// self.trigger_field.frame = self.frame;
 	self->trigger_field.set (&qfields::frame, self->frame);
 	// self.trigger_field.angles_y = self.trigger_field.angles_y + self.fixangle;
-	t1 = QI (E (self->trigger_field)->angles.y + self->fixangle);
-	QSETF (self->trigger_field, fld::angles_y, 369220, QF (t1));
+	QSETF (self->trigger_field, fld::angles_y, 369220, E (self->trigger_field)->angles.y + self->fixangle);
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// delta = 0;
@@ -555,8 +540,7 @@ void armagon_walkthink (Ent self)
 		delta = delta + 360.0f;
 	}
 	// if(fabs(delta) > 90)
-	t0 = QI (qbi::fabs (delta) > 90.0f);
-	if (t0)
+	if (qbi::fabs (delta) > 90.0f)
 	{
 		// delta = 0;
 		delta = 0.0f;
@@ -579,8 +563,7 @@ void armagon_walkthink (Ent self)
 		// self.super_time = time + 3;
 		self.set (&qfields::super_time, G->time + 3.0f);
 		// if(random() < 0.5)
-		t0 = QI (qbi::random () < 0.5f);
-		if (t0)
+		if (qbi::random () < 0.5f)
 		{
 			// r = random();
 			r = qbi::random ();
@@ -619,8 +602,7 @@ void armagon_walkthink (Ent self)
 		return;
 	}
 	// if(visible(client))
-	t0 = QI (qc::visible (self, Ent (client)) != 0.0f);
-	if (t0)
+	if (qc::visible (self, Ent (client)) != 0.0f)
 	{
 		// self.enemy = client;
 		self.set (&qfields::enemy, Ent (client));
@@ -636,7 +618,6 @@ void armagon_overleft_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overleft_think);
 	float delta, angdelta;
-	int t1;
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// walkmove(self.angles_y, 14);
@@ -648,8 +629,7 @@ void armagon_overleft_think (Ent self)
 	// self.trigger_field.frame = self.frame;
 	self->trigger_field.set (&qfields::frame, self->frame);
 	// self.trigger_field.angles_y = self.trigger_field.angles_y + self.fixangle;
-	t1 = QI (E (self->trigger_field)->angles.y + self->fixangle);
-	QSETF (self->trigger_field, fld::angles_y, 369324, QF (t1));
+	QSETF (self->trigger_field, fld::angles_y, 369324, E (self->trigger_field)->angles.y + self->fixangle);
 	// if(self.count == 0)
 	if (self->count == 0.0f)
 	{
@@ -699,7 +679,6 @@ void armagon_overright_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_overright_think);
 	float delta, angdelta;
-	int t1;
 	// ChangeYaw();
 	bi::ChangeYaw ();
 	// walkmove(self.angles_y, 14);
@@ -711,8 +690,7 @@ void armagon_overright_think (Ent self)
 	// self.trigger_field.frame = self.frame;
 	self->trigger_field.set (&qfields::frame, self->frame);
 	// self.trigger_field.angles_y = self.trigger_field.angles_y + self.fixangle;
-	t1 = QI (E (self->trigger_field)->angles.y + self->fixangle);
-	QSETF (self->trigger_field, fld::angles_y, 369384, QF (t1));
+	QSETF (self->trigger_field, fld::angles_y, 369384, E (self->trigger_field)->angles.y + self->fixangle);
 	// if(self.count == 0)
 	if (self->count == 0.0f)
 	{
@@ -1465,10 +1443,8 @@ void armagon_missile_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_missile_attack);
-	bool t0;
 	// if(random()<0.5)
-	t0 = qbi::random () < 0.5f;
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		// armagon_watk1();
 		game::playFrame (game::Fn (fnum::armagon_watk1), self);
@@ -1525,11 +1501,7 @@ void armagon_repulse_attack ()
 			{
 				// if(visible(head) && (head.health > 0))
 				t0 = qc::visible (game::self (), Ent (head));
-				t1 = t0 != 0.0f;
-				if (QI (t1))
-				{
-					t1 = E (head)->health > 0.0f;
-				}
+				t1 = (t0 != 0.0f) && (E (head)->health > 0.0f);
 				if (t0 && t1)
 				{
 					// dir = head.origin - (self.origin - '0 0 24');
@@ -1559,9 +1531,7 @@ void armagon_stand_attack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armagon_stand_attack);
-	float t1 = F (86279); // (read before written on a path: the VM's slot)
 	float ternary;
-	int t0;
 	glm::vec3 spot1, spot2;
 	// spot1 = self.origin + self.view_ofs;
 	spot1 = E (G->self)->origin + E (G->self)->view_ofs;
@@ -1579,12 +1549,7 @@ void armagon_stand_attack ()
 	}
 	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_ent != self.enemy && !VR_Lean_Clear(self.enemy)) // (QVR: vr_leanaim.qc)
-	t0 = QI (G->trace_ent != E (G->self)->enemy);
-	if (t0)
-	{
-		t1 = !qc::VR_Lean_Clear (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
-	}
-	if (QF (t0) && t1)
+	if ((G->trace_ent != E (G->self)->enemy) && !qc::VR_Lean_Clear (game::self (), Ent (QI (E (G->self)->enemy.bits ()))))
 	{
 		// armagon_run1();
 		game::playFrame (game::Fn (fnum::armagon_run1));
@@ -1606,17 +1571,8 @@ void armagon_stand_attack ()
 		return;
 	}
 	// if(self.vr_ai_gate <= 0 && (vlen(spot2-spot1) < 200) && (self.enemy.classname == "player"))
-	t0 = QI (E (G->self)->vr_ai_gate <= 0.0f);
-	if (t0)
-	{
-		t1 = qbi::vlen (spot2 - spot1) < 200.0f;
-	}
-	t0 = QI (QF (t0) && t1);
-	if (t0)
-	{
-		t1 = QCPP_SEQ (E (E (G->self)->enemy)->classname, qstr::player);
-	}
-	if (QF (t0) && t1)
+	if ((E (G->self)->vr_ai_gate <= 0.0f) && (qbi::vlen (spot2 - spot1) < 200.0f) &&
+	    QCPP_SEQ (E (E (G->self)->enemy)->classname, qstr::player))
 	{
 		// armagon_repulse_attack();
 		qc::armagon_repulse_attack ();
@@ -1626,8 +1582,7 @@ void armagon_stand_attack ()
 	// self.state = 0;
 	game::self ().set (&qfields::state, 0.0f);
 	// if(vlen(spot2-spot1) > 450)
-	t0 = QI (qbi::vlen (spot2 - spot1) > 450.0f);
-	if (t0)
+	if (qbi::vlen (spot2 - spot1) > 450.0f)
 	{
 		// armagon_run1();
 		game::playFrame (game::Fn (fnum::armagon_run1));
@@ -1635,8 +1590,7 @@ void armagon_stand_attack ()
 		return;
 	}
 	// if(random()<0.5)
-	t0 = QI (qbi::random () < 0.5f);
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		// armagon_satk1();
 		game::playFrame (game::Fn (fnum::armagon_satk1));
@@ -1663,9 +1617,8 @@ float ArmagonCheckAttack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ArmagonCheckAttack);
-	float t1 = F (86279); // (read before written on a path: the VM's slot)
 	float ang, delta, dist, ternary;
-	int targ, t0;
+	int targ;
 	glm::vec3 spot1, spot2;
 	// self.lefty = 0;
 	game::self ().set (&qfields::lefty, 0.0f);
@@ -1687,17 +1640,7 @@ float ArmagonCheckAttack ()
 	}
 	bi::traceline (spot1, spot2, ternary, G->self);
 	// if((trace_ent != targ) && (!self.charmed) && !VR_Lean_Clear(targ)) // (QVR: vr_leanaim.qc)
-	t0 = QI (G->trace_ent.ofs () != targ);
-	if (t0)
-	{
-		t1 = !E (G->self)->charmed;
-	}
-	t0 = QI (QF (t0) && t1);
-	if (t0)
-	{
-		t1 = !qc::VR_Lean_Clear (game::self (), Ent (targ));
-	}
-	if (QF (t0) && t1)
+	if ((G->trace_ent.ofs () != targ) && !E (G->self)->charmed && !qc::VR_Lean_Clear (game::self (), Ent (targ)))
 	{
 		// return FALSE;     // don't have a clear shot
 		return 0.0f;
@@ -1721,25 +1664,13 @@ float ArmagonCheckAttack ()
 	// dist = vlen(spot2-spot1);
 	dist = qbi::vlen (spot2 - spot1);
 	// if((fabs(delta) > 10 && (dist > 200)) || (self.enemy.classname != "player"))
-	t0 = QI (qbi::fabs (delta) > 10.0f);
-	t1 = dist > 200.0f;
-	t0 = QI (QF (t0) && t1);
-	if (!t0)
-	{
-		t1 = QCPP_SNE (E (E (G->self)->enemy)->classname, qstr::player);
-	}
-	if (QF (t0) || t1)
+	if (((qbi::fabs (delta) > 10.0f) && (dist > 200.0f)) || QCPP_SNE (E (E (G->self)->enemy)->classname, qstr::player))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(dist < 400 && self.vr_ai_gate <= 0)
-	t0 = QI (dist < 400.0f);
-	if (t0)
-	{
-		t1 = E (G->self)->vr_ai_gate <= 0.0f;
-	}
-	if (QF (t0) && t1)
+	if ((dist < 400.0f) && (E (G->self)->vr_ai_gate <= 0.0f))
 	{
 		// self.th_melee();
 		QCALLD (E (G->self)->th_melee);
@@ -1765,6 +1696,7 @@ void monster_armagon (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_armagon);
+	float t91;
 	float sk, t0;
 	int body;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/armabody.mdl", "progs/armalegs.mdl", "sound/armagon/sight.wav", "sound/armagon/death.wav") &&
@@ -1780,23 +1712,18 @@ void monster_armagon (Ent self)
 		                              qstr::sound_armagon_repel_wav,
 		                              qstr::sound_armagon_servo_wav);
 	}
-	t0 = t0 && F (OFS_RETURN);
-	if (QI (t0))
-	{
-		// VR_Has4("sound/armagon/idle.wav", "sound/armagon/idle1.wav", "sound/armagon/idle2.wav", "sound/armagon/idle3.wav") &&
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_armagon_idle_wav,
-		                              qstr::sound_armagon_idle1_wav,
-		                              qstr::sound_armagon_idle2_wav,
-		                              qstr::sound_armagon_idle3_wav);
-	}
-	t0 = t0 && F (OFS_RETURN);
+	// VR_Has4("sound/armagon/idle.wav", "sound/armagon/idle1.wav", "sound/armagon/idle2.wav", "sound/armagon/idle3.wav") &&
+	t0 = t0 && F (OFS_RETURN) &&
+	     qc::VR_Has4 (qstr::sound_armagon_idle_wav,
+	                  qstr::sound_armagon_idle1_wav,
+	                  qstr::sound_armagon_idle2_wav,
+	                  qstr::sound_armagon_idle3_wav);
 	if (QI (t0))
 	{
 		// VR_Has("sound/armagon/idle4.wav"), "Hipnotic")) { return; }
-		F (OFS_RETURN) = qc::VR_Has (qstr::sound_armagon_idle4_wav);
+		t91 = qc::VR_Has (qstr::sound_armagon_idle4_wav);
 	}
-	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::hipnotic);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && t91), qstr::hipnotic)))
 	{
 		return;
 	}

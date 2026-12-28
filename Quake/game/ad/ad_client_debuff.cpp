@@ -13,17 +13,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int ad_burning_qty = 3896;
 constexpr int ad_burning_time = 3895;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -93,7 +87,6 @@ void ad_ResetDebuffRotting (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ResetDebuffRotting);
-	int t0;
 	// ad_targ.ad_rotting = 0;
 	ad_targ.set (&qfields::ad_rotting, 0.0f);
 	// if (ad_targ.health > ad_targ.max_health) ad_targ.health = ad_targ.max_health;
@@ -102,8 +95,7 @@ void ad_ResetDebuffRotting (Ent ad_targ)
 		ad_targ.set (&qfields::health, E (ad_targ)->max_health);
 	}
 	// ad_targ.items = ad_targ.items - (ad_targ.items & ad_IT_SUPERHEALTH);
-	t0 = QI (E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_SUPERHEALTH));
-	ad_targ.set (&qfields::items, QF (t0));
+	ad_targ.set (&qfields::items, E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_SUPERHEALTH));
 	// };
 }
 
@@ -151,7 +143,7 @@ void ad_ClientDeBuff ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ClientDeBuff);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
+	float t1;
 	float t0;
 	// if (!(self.flags & ad_FL_CLIENT)) return;
 	if (!QI ((float)((int)E (G->self)->flags & (int)qk::FL_CLIENT)))
@@ -159,12 +151,7 @@ void ad_ClientDeBuff ()
 		return;
 	}
 	// if (ad_intermission_running > 0 || self.health < 1) {
-	t0 = G->ad_intermission_running > 0.0f;
-	if (!QI (t0))
-	{
-		t1 = E (G->self)->health < 1.0f;
-	}
-	if (t0 || t1)
+	if ((G->ad_intermission_running > 0.0f) || (E (G->self)->health < 1.0f))
 	{
 		// ad_ResetDebuffSystem(self);
 		qc::ad_ResetDebuffSystem (G->self);
@@ -218,12 +205,7 @@ void ad_ClientDeBuff ()
 			}
 			// if (self.waterlevel >= 2 || self.ad_burning_qty < 1) {
 		}
-		t0 = E (G->self)->waterlevel >= 2.0f;
-		if (!QI (t0))
-		{
-			t1 = E (G->self)->ad_burning_qty < 1.0f;
-		}
-		if (t0 || t1)
+		if ((E (G->self)->waterlevel >= 2.0f) || (E (G->self)->ad_burning_qty < 1.0f))
 		{
 			// ad_ResetDebuffBurning(self);
 			qc::ad_ResetDebuffBurning (G->self);
@@ -267,8 +249,7 @@ void ad_ClientDeBuff ()
 					game::self ().set (&qfields::ad_debuff_qty, E (G->self)->ad_poisoned_qty);
 				}
 				// self.ad_poisoned_qty = self.ad_poisoned_qty - self.ad_debuff_qty;
-				t0 = E (G->self)->ad_poisoned_qty - E (G->self)->ad_debuff_qty;
-				game::self ().set (&qfields::ad_poisoned_qty, t0);
+				game::self ().set (&qfields::ad_poisoned_qty, E (G->self)->ad_poisoned_qty - E (G->self)->ad_debuff_qty);
 				// ad_T_Damage (self, world, world, self.ad_debuff_qty, ad_NOARMOR);
 				qc::ad_T_Damage (G->self, G->world, G->world, E (G->self)->ad_debuff_qty, qk::ad_NOARMOR);
 			}
@@ -316,11 +297,9 @@ void ad_ClientDeBuff ()
 					game::self ().set (&qfields::ad_debuff_qty, G->ad_map_bleedingdmg.y);
 					// self.ad_bleeding_qty = self.ad_bleeding_qty - self.ad_debuff_qty;
 				}
-				t0 = E (G->self)->ad_bleeding_qty - E (G->self)->ad_debuff_qty;
-				game::self ().set (&qfields::ad_bleeding_qty, t0);
+				game::self ().set (&qfields::ad_bleeding_qty, E (G->self)->ad_bleeding_qty - E (G->self)->ad_debuff_qty);
 				// self.health = self.health + self.ad_debuff_qty;
-				t0 = E (G->self)->health + E (G->self)->ad_debuff_qty;
-				game::self ().set (&qfields::health, t0);
+				game::self ().set (&qfields::health, E (G->self)->health + E (G->self)->ad_debuff_qty);
 				// if (self.health > self.max_health) self.health = self.max_health;
 				if (E (G->self)->health > E (G->self)->max_health)
 				{
@@ -329,13 +308,7 @@ void ad_ClientDeBuff ()
 				// if (self.health >= self.max_health || self.ad_bleeding_qty < 1) {
 			}
 		}
-		t1 = E (G->self)->max_health;
-		t0 = E (G->self)->health >= t1;
-		if (!QI (t0))
-		{
-			t1 = E (G->self)->ad_bleeding_qty < 1.0f;
-		}
-		if (t0 || t1)
+		if ((E (G->self)->health >= E (G->self)->max_health) || (E (G->self)->ad_bleeding_qty < 1.0f))
 		{
 			// ad_ResetDebuffBleeding(self);
 			qc::ad_ResetDebuffBleeding (G->self);
@@ -353,8 +326,7 @@ void ad_ClientDeBuff ()
 				// self.ad_rotting_time = time + 1;
 				game::self ().set (&qfields::ad_rotting_time, G->time + 1.0f);
 				// self.health = self.health - self.ad_rotting_qty;
-				t0 = E (G->self)->health - E (G->self)->ad_rotting_qty;
-				game::self ().set (&qfields::health, t0);
+				game::self ().set (&qfields::health, E (G->self)->health - E (G->self)->ad_rotting_qty);
 			}
 			// if (self.health <= self.max_health) ad_ResetDebuffRotting(self);
 		}
@@ -377,13 +349,7 @@ void ad_ClientDeBuff ()
 			// self.ad_debuff_sound = -1;  // Reset
 			game::self ().set (&qfields::ad_debuff_sound, -1.0f);
 			// if (self.flags & ad_FL_GODMODE || self.ad_invincible_finished >= time) {
-			t0 = (float)((int)E (G->self)->flags & (int)qk::FL_GODMODE);
-			t1 = t0 != 0.0f;
-			if (!QI (t1))
-			{
-				t1 = E (G->self)->ad_invincible_finished >= G->time;
-			}
-			if (t0 || t1)
+			if ((float)((int)E (G->self)->flags & (int)qk::FL_GODMODE) || (E (G->self)->ad_invincible_finished >= G->time))
 			{
 				// ad_PlayPentagramSound(self);
 				qc::ad_PlayPentagramSound (G->self);
@@ -399,8 +365,7 @@ void ad_ClientDeBuff ()
 			else if (E (G->self)->ad_poisoned != 0.0f)
 			{
 				// if (random() < 0.5) sound (self, ad_CHAN_VOICE, "player/pain2.wav", 1, ad_ATTN_IDLE);
-				t0 = qbi::random () < 0.5f;
-				if (QI (t0))
+				if (qbi::random () < 0.5f)
 				{
 					qc::sound (G->self, qk::CHAN_VOICE, qstr::player_pain2_wav, 1.0f, qk::ATTN_IDLE);
 					// else sound (self, ad_CHAN_VOICE, "player/pain3.wav", 1, ad_ATTN_IDLE);
@@ -414,8 +379,7 @@ void ad_ClientDeBuff ()
 			else if (E (G->self)->ad_burning != 0.0f)
 			{
 				// if (random() < 0.5) sound (self, ad_CHAN_VOICE, "player/pain1.wav", 1, ad_ATTN_IDLE);
-				t0 = qbi::random () < 0.5f;
-				if (QI (t0))
+				if (qbi::random () < 0.5f)
 				{
 					qc::sound (G->self, qk::CHAN_VOICE, qstr::player_pain1_wav, 1.0f, qk::ATTN_IDLE);
 					// else sound (self, ad_CHAN_VOICE, "player/pain4.wav", 1, ad_ATTN_IDLE);
@@ -434,24 +398,32 @@ void ad_ClientDeBuff ()
 		// if (self.ad_bleeding) ad_particle_debuff(self.origin, 16, rint(1+random()*4), ad_PARTICLE_BURST_RED);
 		if (E (G->self)->ad_bleeding != 0.0f)
 		{
-			t0 = qbi::random () * 4.0f;
-			qc::ad_particle_debuff (game::self (), E (G->self)->origin, 16.0f, qbi::rint (1.0f + t0), qk::ad_PARTICLE_BURST_RED);
+			qc::ad_particle_debuff (game::self (),
+			                        E (G->self)->origin,
+			                        16.0f,
+			                        qbi::rint (1.0f + (qbi::random () * 4.0f)),
+			                        qk::ad_PARTICLE_BURST_RED);
 			// else if (self.ad_poisoned) ad_particle_debuff(self.origin, 16, rint(1+random()*4), ad_PARTICLE_BURST_GREEN);
 		}
 		else if (E (G->self)->ad_poisoned != 0.0f)
 		{
-			t0 = qbi::random () * 4.0f;
-			qc::ad_particle_debuff (game::self (), E (G->self)->origin, 16.0f, qbi::rint (1.0f + t0), qk::ad_PARTICLE_BURST_GREEN);
+			qc::ad_particle_debuff (game::self (),
+			                        E (G->self)->origin,
+			                        16.0f,
+			                        qbi::rint (1.0f + (qbi::random () * 4.0f)),
+			                        qk::ad_PARTICLE_BURST_GREEN);
 			// else if (self.ad_burning) ad_particle_debuff(self.origin, 16, rint(1+random()*4), ad_PARTICLE_BURST_YELLOW);
 		}
 		else if (E (G->self)->ad_burning != 0.0f)
 		{
-			t0 = qbi::random () * 4.0f;
-			qc::ad_particle_debuff (game::self (), E (G->self)->origin, 16.0f, qbi::rint (1.0f + t0), qk::ad_PARTICLE_BURST_YELLOW);
+			qc::ad_particle_debuff (game::self (),
+			                        E (G->self)->origin,
+			                        16.0f,
+			                        qbi::rint (1.0f + (qbi::random () * 4.0f)),
+			                        qk::ad_PARTICLE_BURST_YELLOW);
 		}
 		// self.ad_cshift_den = self.ad_cshift_den - self.ad_cshift_step;
-		t0 = E (G->self)->ad_cshift_den - E (G->self)->ad_cshift_step;
-		game::self ().set (&qfields::ad_cshift_den, t0);
+		game::self ().set (&qfields::ad_cshift_den, E (G->self)->ad_cshift_den - E (G->self)->ad_cshift_step);
 		// if (self.ad_cshift_den < 1) ad_ResetDebuffScreen(self);
 		if (E (G->self)->ad_cshift_den < 1.0f)
 		{
@@ -467,8 +439,7 @@ void ad_ClientDeBuff ()
 			return;
 		}
 		// if (VR_AD_Tint(self, self.ad_cshift_col, self.ad_cshift_den, 0)) return;
-		t0 = qc::VR_AD_Tint (G->self, E (G->self)->ad_cshift_col, E (G->self)->ad_cshift_den, 0.0f) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_AD_Tint (G->self, E (G->self)->ad_cshift_col, E (G->self)->ad_cshift_den, 0.0f) != 0.0f)
 		{
 			return;
 		}
@@ -506,7 +477,7 @@ void ad_BleedDeBuff (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_BleedDeBuff);
-	float ad_pain_type, t0;
+	float ad_pain_type;
 	// if (!(ad_targ.flags & ad_FL_CLIENT)) return;
 	if (!QI ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT)))
 	{
@@ -564,8 +535,7 @@ void ad_BleedDeBuff (Ent ad_targ)
 	// ad_targ.health = rint(ad_targ.ad_bleeding_qty * ad_map_bleedingdmg_x);
 	ad_targ.set (&qfields::health, qbi::rint (E (ad_targ)->ad_bleeding_qty * G->ad_map_bleedingdmg.x));
 	// ad_targ.ad_bleeding_qty = ad_targ.ad_bleeding_qty - ad_targ.health;
-	t0 = E (ad_targ)->ad_bleeding_qty - E (ad_targ)->health;
-	ad_targ.set (&qfields::ad_bleeding_qty, t0);
+	ad_targ.set (&qfields::ad_bleeding_qty, E (ad_targ)->ad_bleeding_qty - E (ad_targ)->health);
 	// ad_targ.ad_cshift_upd = ad_TRUE;  // Update screen colour
 	ad_targ.set (&qfields::ad_cshift_upd, 1.0f);
 	// ad_targ.ad_cshift_time = -1;  // Update striaght away
@@ -613,10 +583,9 @@ void ad_BurnDeBuff (Ent self, Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_BurnDeBuff);
-	float ad_debuffqty, t0, t1;
+	float ad_debuffqty;
 	// if (VR_AD_BurnDebuff(ad_targ)) return;
-	t0 = qc::VR_AD_BurnDebuff (self, ad_targ) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AD_BurnDebuff (self, ad_targ) != 0.0f)
 	{
 		return;
 	}
@@ -649,9 +618,7 @@ void ad_BurnDeBuff (Ent self, Ent ad_targ)
 		ad_targ.set (&qfields::ad_burning_time, -1.0f);
 	}
 	// ad_debuffqty = rint(5*ad_skill + 3 + 2*random());
-	t0 = (5.0f * G->ad_skill) + 3.0f;
-	t1 = 2.0f * qbi::random ();
-	ad_debuffqty = qbi::rint (t0 + t1);
+	ad_debuffqty = qbi::rint (((5.0f * G->ad_skill) + 3.0f) + (2.0f * qbi::random ()));
 	// ad_targ.ad_burning_qty = ad_targ.ad_burning_qty + ad_debuffqty;
 	ad_targ.set (&qfields::ad_burning_qty, E (ad_targ)->ad_burning_qty + ad_debuffqty);
 	// if (ad_targ.ad_burning_qty > ad_DEBUFF_BURN_MAX) ad_targ.ad_burning_qty = ad_DEBUFF_BURN_MAX;
@@ -677,7 +644,7 @@ void ad_PoisonDeBuff (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_PoisonDeBuff);
-	float ad_debuffqty, t0, t1;
+	float ad_debuffqty;
 	// if ((ad_targ.flags & ad_FL_CLIENT) == ad_FALSE) return;
 	if ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT) == 0.0f)
 	{
@@ -694,9 +661,7 @@ void ad_PoisonDeBuff (Ent ad_targ)
 		return;
 	}
 	// ad_debuffqty = floor(ad_skill + 3 + 2*random());
-	t0 = G->ad_skill + 3.0f;
-	t1 = 2.0f * qbi::random ();
-	ad_debuffqty = qbi::floor (t0 + t1);
+	ad_debuffqty = qbi::floor ((G->ad_skill + 3.0f) + (2.0f * qbi::random ()));
 	// if (ad_targ.ad_moditems & ad_IT_ARTAIRTANK) ad_debuffqty = floor(ad_debuffqty * 0.5);
 	if ((float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTAIRTANK) != 0.0f)
 	{

@@ -18,18 +18,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity = 16;
 constexpr int velocity_y = 17;
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -136,7 +130,7 @@ float WizardCheckAttack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WizardCheckAttack);
-	float chance, ternary, t0;
+	float chance, ternary;
 	int targ;
 	glm::vec3 spot1, spot2;
 	// if(time < self.attack_finished)
@@ -221,8 +215,7 @@ float WizardCheckAttack ()
 		chance = 0.0f;
 		// if(random () < chance)
 	}
-	t0 = qbi::random () < chance;
-	if (QI (t0))
+	if (qbi::random () < chance)
 	{
 		// self.attack_state = AS_MISSILE;
 		game::self ().set (&qfields::attack_state, qk::AS_MISSILE);
@@ -284,18 +277,15 @@ void Wiz_FastFire ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::Wiz_FastFire);
 	const Ent self = game::self ();
-	float t0;
 	int newmis;
 	glm::vec3 vec, dst, v0;
 	// if(VR_AimCone_Wait(Wiz_FastFire, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::Wiz_FastFire), qk::VR_AIM_WIDE) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::Wiz_FastFire), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
 	// if(!VR_AI_ShotReady(self.origin)) { remove(self); return; }
-	t0 = qc::VR_AI_ShotReady (self, self->origin);
-	if (!QI (t0))
+	if (!QI (qc::VR_AI_ShotReady (self, self->origin)))
 	{
 		bi::remove (G->self);
 		return;
@@ -431,19 +421,14 @@ static void wiz_death1_act (Ent self)
 {
 	QCPP_VM ();
 	// void()    wiz_death1    =[    $death1,        wiz_death2    ] {
-	float t0;
 	// self.velocity_x = -200 + 400*random();
-	t0 = 400.0f * qbi::random ();
-	QSETF (self, fld::velocity, 364540, -200.0f + t0);
+	QSETF (self, fld::velocity, 364540, -200.0f + (400.0f * qbi::random ()));
 	// self.velocity_y = -200 + 400*random();
-	t0 = 400.0f * qbi::random ();
-	QSETF (self, fld::velocity_y, 364545, -200.0f + t0);
+	QSETF (self, fld::velocity_y, 364545, -200.0f + (400.0f * qbi::random ()));
 	// self.velocity_z = 100 + 100*random();
-	t0 = 100.0f * qbi::random ();
-	QSETF (self, fld::velocity_z, 364550, 100.0f + t0);
+	QSETF (self, fld::velocity_z, 364550, 100.0f + (100.0f * qbi::random ()));
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
-	self.set (&qfields::flags, t0);
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// sound(self, CHAN_VOICE, "wizard/wdeath.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::wizard_wdeath_wav, 1.0f, qk::ATTN_NORM);
 	// };
@@ -480,12 +465,10 @@ void Wiz_Pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Wiz_Pain);
-	float t0;
 	// sound(self, CHAN_VOICE, "wizard/wpain.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::wizard_wpain_wav, 1.0f, qk::ATTN_NORM);
 	// if(random()*70 > damage)
-	t0 = qbi::random () * 70.0f;
-	if (t0 > damage)
+	if ((qbi::random () * 70.0f) > damage)
 	{
 		// return;        // didn't flinch
 		return;
@@ -542,11 +525,8 @@ void monster_wizard (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_wizard);
-	float t1 = F (86279); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
@@ -561,12 +541,7 @@ void monster_wizard (Ent self)
 	// monster_wizard_precache();
 	qc::monster_wizard_precache ();
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt){
-	t0 = !qc::VR_OtherFlags ();
-	if (QI (t0))
-	{
-		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
-	}
-	if ((t0 && t1) && !self->cnt)
+	if ((!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self->cnt)
 	{
 		// self.cnt = -1;
 		self.set (&qfields::cnt, -1.0f);

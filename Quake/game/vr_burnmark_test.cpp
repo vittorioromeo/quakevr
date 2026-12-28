@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -64,8 +58,8 @@ void VR_BurnMark_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BurnMark_TestFrame);
-	float ask, t0;
-	int p, t1;
+	float ask;
+	int p;
 	// float ask = cvar_hget(cvarh_vr_burnmark_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_burnmark_test);
 	// if(ask > 0)
@@ -175,8 +169,7 @@ void VR_BurnMark_TestFrame ()
 		G->vr_bmt_case = 0.0f;
 	}
 	// if(vr_bmt_case == 2 && vr_bmt_frame >= VR_BMT_FRAME_FIRE && vr_bmt_frame < VR_BMT_FRAME_STOP)
-	t0 = (G->vr_bmt_case == 2.0f) && (G->vr_bmt_frame >= qk::VR_BMT_FRAME_FIRE);
-	if (t0 && (G->vr_bmt_frame < qk::VR_BMT_FRAME_STOP))
+	if ((G->vr_bmt_case == 2.0f) && (G->vr_bmt_frame >= qk::VR_BMT_FRAME_FIRE) && (G->vr_bmt_frame < qk::VR_BMT_FRAME_STOP))
 	{
 		// if(vr_bmt_caster == world)
 		if (G->vr_bmt_caster == G->world)
@@ -197,9 +190,8 @@ void VR_BurnMark_TestFrame ()
 			G->vr_bmt_caster.set (&qfields::enemy, G->vr_bmt_mark);
 		}
 		// if(vr_bmt_frame - VR_BMT_FRAME_FIRE == floor((vr_bmt_frame - VR_BMT_FRAME_FIRE) / 7) * 7)
-		t0 = G->vr_bmt_frame - qk::VR_BMT_FRAME_FIRE;
-		t1 = QI (qbi::floor ((G->vr_bmt_frame - qk::VR_BMT_FRAME_FIRE) / 7.0f) * 7.0f);
-		if (t0 == QF (t1))
+		if ((G->vr_bmt_frame - qk::VR_BMT_FRAME_FIRE) ==
+		    (qbi::floor ((G->vr_bmt_frame - qk::VR_BMT_FRAME_FIRE) / 7.0f) * 7.0f))
 		{
 			// entity oself = self;
 			// self = vr_bmt_caster;

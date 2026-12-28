@@ -9,17 +9,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int cu_light_lev = 4310;
 constexpr int sounds = 100;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -151,7 +145,6 @@ void cu_worldspawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_worldspawn);
-	float t0;
 	// cu_lastspawn = world;
 	G->cu_lastspawn = G->world;
 	// cu_startingserverflags = serverflags;
@@ -194,12 +187,10 @@ void cu_worldspawn (Ent self)
 	// cu_keyType = "Key"; // default if there are no keys placed in the map
 	G->cu_keyType = qstr::key;
 	// if (cvar("pr_checkextension"))
-	t0 = bi::cvar (qstr::pr_checkextension) != 0.0f;
-	if (QI (t0))
+	if (bi::cvar (qstr::pr_checkextension) != 0.0f)
 	{
 		// if (cu_checkextension("QUAKE_EX"))
-		t0 = bi::cu_checkextension (qstr::quake_ex.id ()) != 0.0f;
-		if (QI (t0))
+		if (bi::cu_checkextension (qstr::quake_ex.id ()) != 0.0f)
 		{
 			// cu_isKex = cu_TRUE;
 			G->cu_isKex = 1.0f;

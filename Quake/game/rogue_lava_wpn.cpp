@@ -15,16 +15,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int punchangle_x = 25;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -159,7 +153,6 @@ void W_FireLavaSpikes (Ent self, float xHand, float ox)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::W_FireLavaSpikes);
-	float t0;
 	int newmis;
 	glm::vec3 dir, v4, v7;
 	// makevectors(VRGetWeaponFireRot(xHand));
@@ -174,8 +167,7 @@ void W_FireLavaSpikes (Ent self, float xHand, float ox)
 		return;
 	}
 	// if(getCurrentAmmoOrClip(xHand) < 1)
-	t0 = qc::getCurrentAmmoOrClip (self, xHand) < 1.0f;
-	if (QI (t0))
+	if (qc::getCurrentAmmoOrClip (self, xHand) < 1.0f)
 	{
 		// return;
 		return;
@@ -217,6 +209,7 @@ void lavaspike_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaspike_touch);
+	float t90;
 	int t0;
 	// if(other == self.owner)
 	if (G->other == E (G->self)->owner)
@@ -261,8 +254,8 @@ void lavaspike_touch ()
 		else if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_lava_man)))
 		{
 			// T_Damage(other, self, self.owner, VR_WpnDmg(self.owner, cvarh_vr_dmg_lava_nail, 15));
-			F (OFS_RETURN) = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_lava_nail, 15.0f);
-			qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), F (OFS_RETURN));
+			t90 = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_lava_nail, 15.0f);
+			qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), t90);
 		}
 		// else
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
@@ -305,6 +298,7 @@ void superlavaspike_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::superlavaspike_touch);
+	float t90;
 	float old_armortype;
 	int t0;
 	// if(other == self.owner)
@@ -361,8 +355,8 @@ void superlavaspike_touch ()
 		else if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_lava_man)))
 		{
 			// T_Damage(other, self, self.owner, VR_WpnDmg(self.owner, cvarh_vr_dmg_super_lava_nail, 30));
-			F (OFS_RETURN) = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_super_lava_nail, 30.0f);
-			qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), F (OFS_RETURN));
+			t90 = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_super_lava_nail, 30.0f);
+			qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), t90);
 		}
 		// else
 		// spike_bullethole();

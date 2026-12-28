@@ -9,15 +9,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -35,8 +26,7 @@ float CU_Rules ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_Rules);
 	// return VR_Ruleset() == VR_RULES_COPPER;
-	F (OFS_RETURN) = qc::VR_Ruleset ();
-	return F (OFS_RETURN) == qk::VR_RULES_COPPER;
+	return qc::VR_Ruleset () == qk::VR_RULES_COPPER;
 }
 } // namespace qc
 

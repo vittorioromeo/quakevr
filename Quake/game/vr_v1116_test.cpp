@@ -16,17 +16,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -193,8 +187,8 @@ void VR_V16_Saw (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_V16_Saw);
-	float t2 = F (87828); // (read before written on a path: the VM's slot)
-	float ternary, t1;
+	float t2;
+	float t1;
 	int n, g_;
 	glm::vec3 dir;
 	// string n = VR_V16_Case(vr_v16_case);
@@ -324,15 +318,7 @@ void VR_V16_Saw (Ent p)
 		// vr_v16_case++;
 		G->vr_v16_case = G->vr_v16_case + 1.0f;
 		// VR_V16_To(vr_v16_case <= 4 ? 0 : 3);
-		if (G->vr_v16_case <= 4.0f)
-		{
-			ternary = 0.0f;
-		}
-		else
-		{
-			ternary = 3.0f;
-		}
-		qc::VR_V16_To (ternary);
+		qc::VR_V16_To (G->vr_v16_case <= 4.0f ? 0.0f : 3.0f);
 		// return;
 		return;
 	}
@@ -351,7 +337,7 @@ void VR_V16_Wet (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_V16_Wet);
-	float n, t0, t1;
+	float n;
 	int e;
 	// vr_v16_frames++;
 	G->vr_v16_frames = G->vr_v16_frames + 1.0f;
@@ -370,13 +356,7 @@ void VR_V16_Wet (Ent p)
 			if (!e)
 				break;
 			// if((e.flags & FL_MONSTER) && e.health > 0)
-			t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-			t1 = t0 != 0.0f;
-			if (QI (t1))
-			{
-				t1 = E (e)->health > 0.0f;
-			}
-			if (t0 && t1)
+			if ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f))
 			{
 				// T_Damage(e, e, e, e.health + 5); // (its own blow: no push, killed where it stands)
 				qc::T_Damage (Ent (e), Ent (e), Ent (e), E (e)->health + 5.0f);

@@ -12,15 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -72,7 +63,6 @@ void newitems_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::newitems_touch);
-	int t0;
 	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -89,8 +79,7 @@ void newitems_touch (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::item_sphere))
 	{
 		// if(VR_ItemUtil_EntHasItem(other, IID_V_SPHERE))
-		t0 = QI (qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_V_SPHERE) != 0.0f);
-		if (t0)
+		if (qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_V_SPHERE) != 0.0f)
 		{
 			// return;
 			return;
@@ -198,8 +187,7 @@ void item_powerup_shield (Ent self)
 	{
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_shield_pickup_wav, qstr::empty, qstr::empty, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue)))
 	{
 		return;
 	}
@@ -238,15 +226,13 @@ void item_powerup_belt (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_powerup_belt);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "sound/belt/fadeout.wav", "sound/belt/pickup.wav", "sound/belt/use.wav"), "Rogue")) { return; }
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::progs_beltup_mdl,
-	                                            qstr::sound_belt_fadeout_wav,
-	                                            qstr::sound_belt_pickup_wav,
-	                                            qstr::sound_belt_use_wav),
-	                               qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::progs_beltup_mdl,
+	                                                qstr::sound_belt_fadeout_wav,
+	                                                qstr::sound_belt_pickup_wav,
+	                                                qstr::sound_belt_use_wav),
+	                                   qstr::rogue)))
 	{
 		return;
 	}

@@ -11,9 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int ad_fog_currcol = 3163;
@@ -23,9 +20,6 @@ constexpr int ad_fog_diffcol_z = 3171;
 constexpr int ad_fog_currcol_y = 3164;
 constexpr int ad_fog_currcol_z = 3165;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -67,7 +61,7 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lftos);
 	[[maybe_unused]] float ad_str_remain;
-	float ad_str_counter, ad_str_pow, ad_str_result, ad_str_first, t0;
+	float ad_str_counter, ad_str_pow, ad_str_result, ad_str_first;
 	// ad_str_counter = ad_topbit;  // Upper number length
 	ad_str_counter = ad_topbit;
 	// ad_str_pow = ad_mathlib_powbit(ad_topbit,10);// Setup initial base 10 power for checking
@@ -101,8 +95,7 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 	if (ad_str_num > ad_str_pow)
 	{
 		// ad_str_num = ad_str_num - (floor(ad_str_num / ad_str_pow) * ad_str_pow);
-		t0 = qbi::floor (ad_str_num / ad_str_pow) * ad_str_pow;
-		ad_str_num = ad_str_num - t0;
+		ad_str_num = ad_str_num - (qbi::floor (ad_str_num / ad_str_pow) * ad_str_pow);
 	}
 	// while(ad_str_counter > 0) {
 	for (;;)
@@ -125,8 +118,7 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 			ad_str_result = 0.0f;
 		}
 		// if (ad_str_counter > 1 && ad_str_result == 0 && ad_str_first == ad_FALSE) {
-		t0 = (ad_str_counter > 1.0f) && (ad_str_result == 0.0f);
-		if (t0 && (ad_str_first == 0.0f))
+		if ((ad_str_counter > 1.0f) && (ad_str_result == 0.0f) && (ad_str_first == 0.0f))
 		{
 			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, " ");
 			if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_STUFFCMD) != 0.0f)
@@ -335,15 +327,13 @@ void ad_change_fog (Ent ad_client)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_change_fog);
-	bool t0;
 	// if (!ad_fog_control) return;
 	if (!G->ad_fog_control)
 	{
 		return;
 	}
 	// if (VR_AD_Fog(ad_client, ad_fog_control.ad_fog_currden, ad_fog_control.ad_fog_currcol)) return;
-	t0 = qc::VR_AD_Fog (ad_client, E (G->ad_fog_control)->ad_fog_currden, E (G->ad_fog_control)->ad_fog_currcol) != 0.0f;
-	if (t0)
+	if (qc::VR_AD_Fog (ad_client, E (G->ad_fog_control)->ad_fog_currden, E (G->ad_fog_control)->ad_fog_currcol) != 0.0f)
 	{
 		return;
 	}
@@ -381,8 +371,6 @@ void ad_fog_controller_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fog_controller_think);
-	float t0;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// if (self.state == ad_STATE_SETUP) {
 	if (self->state == qk::ad_STATE_SETUP)
 	{
@@ -408,33 +396,23 @@ void ad_fog_controller_think (Ent self)
 			// self.ad_fog_difftime = self.ad_fog_steptime * ad_FADEFOG_TIME;
 			self.set (&qfields::ad_fog_difftime, self->ad_fog_steptime * 0.0500000007f);
 			// self.ad_fog_diffden = self.ad_fog_targden - self.ad_fog_currden;
-			t0 = self->ad_fog_targden - self->ad_fog_currden;
-			self.set (&qfields::ad_fog_diffden, t0);
+			self.set (&qfields::ad_fog_diffden, self->ad_fog_targden - self->ad_fog_currden);
 			// self.ad_fog_diffcol = self.ad_fog_targcol - self.ad_fog_currcol;
 			self.set (&qfields::ad_fog_diffcol, self->ad_fog_targcol - self->ad_fog_currcol);
 			// self.ad_fog_diffden = self.ad_fog_diffden / self.ad_fog_steptime;
-			t0 = self->ad_fog_diffden / self->ad_fog_steptime;
-			self.set (&qfields::ad_fog_diffden, t0);
+			self.set (&qfields::ad_fog_diffden, self->ad_fog_diffden / self->ad_fog_steptime);
 			// self.ad_fog_diffcol_x = self.ad_fog_diffcol_x / self.ad_fog_steptime;
-			t0 = self->ad_fog_diffcol.x / self->ad_fog_steptime;
-			QSETF (self, fld::ad_fog_diffcol, 448083, t0);
+			QSETF (self, fld::ad_fog_diffcol, 448083, self->ad_fog_diffcol.x / self->ad_fog_steptime);
 			// self.ad_fog_diffcol_y = self.ad_fog_diffcol_y / self.ad_fog_steptime;
-			t0 = self->ad_fog_diffcol.y / self->ad_fog_steptime;
-			QSETF (self, fld::ad_fog_diffcol_y, 448088, t0);
+			QSETF (self, fld::ad_fog_diffcol_y, 448088, self->ad_fog_diffcol.y / self->ad_fog_steptime);
 			// self.ad_fog_diffcol_z = self.ad_fog_diffcol_z / self.ad_fog_steptime;
-			t0 = self->ad_fog_diffcol.z / self->ad_fog_steptime;
-			QSETF (self, fld::ad_fog_diffcol_z, 448093, t0);
+			QSETF (self, fld::ad_fog_diffcol_z, 448093, self->ad_fog_diffcol.z / self->ad_fog_steptime);
 			// else if (self.ad_fog_steptime < 0 && self.state != ad_STATE_OFF) {
 		}
 	}
 	else
 	{
-		t0 = self->ad_fog_steptime < 0.0f;
-		if (QI (t0))
-		{
-			t1 = QI (self->state != qk::ad_STATE_OFF);
-		}
-		if (t0 && QF (t1))
+		if ((self->ad_fog_steptime < 0.0f) && (self->state != qk::ad_STATE_OFF))
 		{
 			// self.state = ad_STATE_OFF;
 			self.set (&qfields::state, qk::ad_STATE_OFF);
@@ -453,14 +431,11 @@ void ad_fog_controller_think (Ent self)
 				self.set (&qfields::ad_fog_currden, 99.0f);
 			}
 			// self.ad_fog_currcol_x = ad_fog_check_range(self.ad_fog_currcol_x);
-			F (OFS_RETURN) = qc::ad_fog_check_range (self->ad_fog_currcol.x);
-			QSETF (self, fld::ad_fog_currcol, 448123, F (OFS_RETURN));
+			QSETF (self, fld::ad_fog_currcol, 448123, qc::ad_fog_check_range (self->ad_fog_currcol.x));
 			// self.ad_fog_currcol_y = ad_fog_check_range(self.ad_fog_currcol_y);
-			F (OFS_RETURN) = qc::ad_fog_check_range (self->ad_fog_currcol.y);
-			QSETF (self, fld::ad_fog_currcol_y, 448127, F (OFS_RETURN));
+			QSETF (self, fld::ad_fog_currcol_y, 448127, qc::ad_fog_check_range (self->ad_fog_currcol.y));
 			// self.ad_fog_currcol_z = ad_fog_check_range(self.ad_fog_currcol_z);
-			F (OFS_RETURN) = qc::ad_fog_check_range (self->ad_fog_currcol.z);
-			QSETF (self, fld::ad_fog_currcol_z, 448131, F (OFS_RETURN));
+			QSETF (self, fld::ad_fog_currcol_z, 448131, qc::ad_fog_check_range (self->ad_fog_currcol.z));
 			// ad_change_fog(self.owner);
 			qc::ad_change_fog (self->owner);
 			// else if (self.state == ad_STATE_ON) {
@@ -470,8 +445,7 @@ void ad_fog_controller_think (Ent self)
 			// self.ad_fog_steptime = self.ad_fog_steptime - 1;
 			self.set (&qfields::ad_fog_steptime, self->ad_fog_steptime - 1.0f);
 			// self.ad_fog_currden = self.ad_fog_currden + self.ad_fog_diffden;
-			t0 = self->ad_fog_currden + self->ad_fog_diffden;
-			self.set (&qfields::ad_fog_currden, t0);
+			self.set (&qfields::ad_fog_currden, self->ad_fog_currden + self->ad_fog_diffden);
 			// self.ad_fog_currcol = self.ad_fog_currcol + self.ad_fog_diffcol;
 			self.set (&qfields::ad_fog_currcol, self->ad_fog_currcol + self->ad_fog_diffcol);
 			// ad_change_fog(self.owner);
@@ -527,7 +501,6 @@ void ad_setup_fog_controller (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_fog_controller);
-	int t0;
 	// if (!ad_fog_control) {
 	if (!G->ad_fog_control)
 	{
@@ -570,8 +543,7 @@ void ad_setup_fog_controller (Ent self)
 		}
 		G->ad_fog_control.set (&qfields::ad_fog_diffden, 0.0f);
 		// if (ad_CheckZeroVector(world.ad_fog_colour)) {
-		t0 = QI (qc::ad_CheckZeroVector (E (G->world)->ad_fog_colour) != 0.0f);
-		if (t0)
+		if (qc::ad_CheckZeroVector (E (G->world)->ad_fog_colour) != 0.0f)
 		{
 			// ad_fog_active = ad_FALSE;      // out of sync
 			G->ad_fog_active = 0.0f;
@@ -626,15 +598,13 @@ void ad_change_skyfog (Ent ad_client)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_change_skyfog);
-	bool t0;
 	// if (!ad_skyfog_control) return;
 	if (!G->ad_skyfog_control)
 	{
 		return;
 	}
 	// if (VR_AD_SkyFog(ad_client, ad_skyfog_control.ad_skyfog_currden)) return;
-	t0 = qc::VR_AD_SkyFog (ad_client, E (G->ad_skyfog_control)->ad_skyfog_currden) != 0.0f;
-	if (t0)
+	if (qc::VR_AD_SkyFog (ad_client, E (G->ad_skyfog_control)->ad_skyfog_currden) != 0.0f)
 	{
 		return;
 	}
@@ -652,8 +622,6 @@ void ad_skyfog_controller_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skyfog_controller_think);
-	float t0;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// if (self.state == ad_STATE_SETUP) {
 	if (self->state == qk::ad_STATE_SETUP)
 	{
@@ -677,22 +645,15 @@ void ad_skyfog_controller_think (Ent self)
 			// self.ad_skyfog_difftime = self.ad_skyfog_steptime * ad_FADEFOG_TIME;
 			self.set (&qfields::ad_skyfog_difftime, self->ad_skyfog_steptime * 0.0500000007f);
 			// self.ad_skyfog_diffden = self.ad_skyfog_targden - self.ad_skyfog_currden;
-			t0 = self->ad_skyfog_targden - self->ad_skyfog_currden;
-			self.set (&qfields::ad_skyfog_diffden, t0);
+			self.set (&qfields::ad_skyfog_diffden, self->ad_skyfog_targden - self->ad_skyfog_currden);
 			// self.ad_skyfog_diffden = self.ad_skyfog_diffden / self.ad_skyfog_steptime;
-			t0 = self->ad_skyfog_diffden / self->ad_skyfog_steptime;
-			self.set (&qfields::ad_skyfog_diffden, t0);
+			self.set (&qfields::ad_skyfog_diffden, self->ad_skyfog_diffden / self->ad_skyfog_steptime);
 			// else if (self.ad_skyfog_steptime < 0 && self.state != ad_STATE_OFF) {
 		}
 	}
 	else
 	{
-		t0 = self->ad_skyfog_steptime < 0.0f;
-		if (QI (t0))
-		{
-			t1 = QI (self->state != qk::ad_STATE_OFF);
-		}
-		if (t0 && QF (t1))
+		if ((self->ad_skyfog_steptime < 0.0f) && (self->state != qk::ad_STATE_OFF))
 		{
 			// self.state = ad_STATE_OFF;
 			self.set (&qfields::state, qk::ad_STATE_OFF);
@@ -709,8 +670,7 @@ void ad_skyfog_controller_think (Ent self)
 			// self.ad_skyfog_steptime = self.ad_skyfog_steptime - 1;
 			self.set (&qfields::ad_skyfog_steptime, self->ad_skyfog_steptime - 1.0f);
 			// self.ad_skyfog_currden = self.ad_skyfog_currden + self.ad_skyfog_diffden;
-			t0 = self->ad_skyfog_currden + self->ad_skyfog_diffden;
-			self.set (&qfields::ad_skyfog_currden, t0);
+			self.set (&qfields::ad_skyfog_currden, self->ad_skyfog_currden + self->ad_skyfog_diffden);
 			// ad_change_skyfog(self.owner);
 			qc::ad_change_skyfog (self->owner);
 		}

@@ -10,9 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
@@ -21,9 +18,6 @@ constexpr int cu_target2 = 4275;
 constexpr int cu_target3 = 4276;
 constexpr int cu_target4 = 4277;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -521,15 +515,8 @@ float cu_has_invis (Ent cu_who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_has_invis);
-	float t0, t1;
 	// float(entity cu_who) cu_has_invis = { return (cu_who.items & cu_IT_INVISIBILITY || cu_who.cu_invisible_finished > time); }
-	t0 = (float)((int)E (cu_who)->items & (int)qk::IT_INVISIBILITY);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = E (cu_who)->cu_invisible_finished > G->time;
-	}
-	return t0 || t1;
+	return (float)((int)E (cu_who)->items & (int)qk::IT_INVISIBILITY) || (E (cu_who)->cu_invisible_finished > G->time);
 }
 
 // copper/cu_utility.qc:199
@@ -537,15 +524,8 @@ float cu_has_quad (Ent cu_who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_has_quad);
-	float t0, t1;
 	// float(entity cu_who) cu_has_quad = { return (cu_who.items & cu_IT_QUAD || cu_who.cu_super_damage_finished > time); }
-	t0 = (float)((int)E (cu_who)->items & (int)qk::IT_QUAD);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = E (cu_who)->cu_super_damage_finished > G->time;
-	}
-	return t0 || t1;
+	return (float)((int)E (cu_who)->items & (int)qk::IT_QUAD) || (E (cu_who)->cu_super_damage_finished > G->time);
 }
 
 // copper/cu_utility.qc:200
@@ -553,15 +533,8 @@ float cu_has_invuln (Ent cu_who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_has_invuln);
-	float t0, t1;
 	// float(entity cu_who) cu_has_invuln = { return (cu_who.items & cu_IT_INVULNERABILITY || cu_who.cu_invincible_finished > time); }
-	t0 = (float)((int)E (cu_who)->items & (int)qk::IT_INVULNERABILITY);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = E (cu_who)->cu_invincible_finished > G->time;
-	}
-	return t0 || t1;
+	return (float)((int)E (cu_who)->items & (int)qk::IT_INVULNERABILITY) || (E (cu_who)->cu_invincible_finished > G->time);
 }
 
 // copper/cu_utility.qc:201
@@ -569,15 +542,8 @@ float cu_has_biosuit (Ent cu_who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_has_biosuit);
-	float t0, t1;
 	// float(entity cu_who) cu_has_biosuit = { return (cu_who.items & cu_IT_SUIT || cu_who.cu_radsuit_finished > time); }
-	t0 = (float)((int)E (cu_who)->items & (int)qk::IT_SUIT);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = E (cu_who)->cu_radsuit_finished > G->time;
-	}
-	return t0 || t1;
+	return (float)((int)E (cu_who)->items & (int)qk::IT_SUIT) || (E (cu_who)->cu_radsuit_finished > G->time);
 }
 
 // copper/cu_utility.qc:207
@@ -585,7 +551,7 @@ Ent cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, Str cu_matc
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findradiusplus);
-	float cu_found, t0;
+	float cu_found;
 	int cu_head, cu_prev;
 	// cu_prev = world;
 	cu_prev = G->world.ofs ();
@@ -600,8 +566,7 @@ Ent cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, Str cu_matc
 		if (!cu_head)
 			break;
 		// if ( vlen(cu_point - cu_head.origin) <= cu_rad )
-		t0 = qbi::vlen (cu_point - E (cu_head)->origin) <= cu_rad;
-		if (QI (t0))
+		if (qbi::vlen (cu_point - E (cu_head)->origin) <= cu_rad)
 		{
 			// cu_head.chain = cu_prev;
 			Ent (cu_head).set (&qfields::chain, Ent (cu_prev));
@@ -991,20 +956,13 @@ void cu_precache_model_safe (Ent self, Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_model_safe);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (cu_framecount) return;
 	if (G->cu_framecount != 0.0f)
 	{
 		return;
 	}
 	// if (cu_s != cu_string_null && !self.modelindex)
-	t0 = QCPP_SNE (cu_s, G->cu_string_null);
-	if (QI (t0))
-	{
-		t1 = !self->modelindex;
-	}
-	if (t0 && t1)
+	if (QCPP_SNE (cu_s, G->cu_string_null) && !self->modelindex)
 	{
 		// precache_model(cu_s);
 		bi::precache_model (cu_s);
@@ -1017,20 +975,13 @@ void cu_precache_model2_safe (Ent self, Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_model2_safe);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (cu_framecount) return;
 	if (G->cu_framecount != 0.0f)
 	{
 		return;
 	}
 	// if (cu_s != cu_string_null && !self.modelindex)
-	t0 = QCPP_SNE (cu_s, G->cu_string_null);
-	if (QI (t0))
-	{
-		t1 = !self->modelindex;
-	}
-	if (t0 && t1)
+	if (QCPP_SNE (cu_s, G->cu_string_null) && !self->modelindex)
 	{
 		// precache_model2(cu_s);
 		bi::precache_model2 (cu_s);
@@ -1265,62 +1216,53 @@ float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, gl
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BoxPlaneTest);
 	float cu_outCount;
-	bool t0;
 	// cu_outCount = 0;
 	cu_outCount = 0.0f;
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mn_x, cu_mn_y, cu_mn_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mn.y, cu_mn.z));
-	t0 = qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f;
-	if (t0)
+	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mx_x, cu_mn_y, cu_mn_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mx.x, cu_mn.y, cu_mn.z));
-	t0 = qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f;
-	if (t0)
+	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mn_x, cu_mx_y, cu_mn_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mx.y, cu_mn.z));
-	t0 = qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f;
-	if (t0)
+	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mx_x, cu_mx_y, cu_mn_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mx.x, cu_mx.y, cu_mn.z));
-	t0 = qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f;
-	if (t0)
+	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mn_x, cu_mn_y, cu_mx_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mn.y, cu_mx.z));
-	t0 = qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f;
-	if (t0)
+	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mx_x, cu_mn_y, cu_mx_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mx.x, cu_mn.y, cu_mx.z));
-	t0 = qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f;
-	if (t0)
+	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mn_x, cu_mx_y, cu_mx_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mx.y, cu_mx.z));
-	t0 = qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f;
-	if (t0)
+	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mx_x, cu_mx_y, cu_mx_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mx.x, cu_mx.y, cu_mx.z));
-	t0 = qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f;
-	if (t0)
+	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}

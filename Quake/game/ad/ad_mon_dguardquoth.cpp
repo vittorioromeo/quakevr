@@ -16,15 +16,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -227,8 +218,7 @@ void ad_dguardq_meleesmash ()
 		return;
 	}
 	// if (random() < 0.5)
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		// sound(self, ad_CHAN_WEAPON, "dguard/slmiss1.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::dguard_slmiss1_wav, 1.0f, qk::ATTN_NORM);
@@ -269,11 +259,10 @@ void ad_dguardq_fireball (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dguardq_fireball);
-	float t0;
+	int t90;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_dguardq_fireball, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_dguardq_fireball), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_dguardq_fireball), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -288,9 +277,8 @@ void ad_dguardq_fireball (Ent self)
 		return;
 	}
 	// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 -16', ad_FALSE) ) {
-	I (OFS_RETURN) = qc::ad_SUB_entEnemyTarget (self).ofs ();
-	t0 = qc::ad_visxray (self, Ent (QI (F (OFS_RETURN))), self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, -16.0f), 0.0f);
-	if (!QI (t0))
+	t90 = qc::ad_SUB_entEnemyTarget (self).ofs ();
+	if (!QI (qc::ad_visxray (self, Ent (t90), self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, -16.0f), 0.0f)))
 	{
 		// self.think = self.ad_th_run;
 		self.set (&qfields::think, self->ad_th_run);
@@ -332,15 +320,13 @@ void ad_dguardq_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dguardq_pain);
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
 		// if (random() < 0.5)
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
@@ -386,7 +372,6 @@ void ad_dguardq_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dguardq_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
@@ -395,8 +380,7 @@ void ad_dguardq_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_dguardq_die1 (); // Forward - standard
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_dguardq_die1));
 			// };
@@ -447,10 +431,8 @@ void ad_monster_death_guard ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_death_guard);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -479,14 +461,12 @@ void ad_monster_death_guard ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	// if (random() < 0.5) self.ad_gib2mdl = ad_string_null;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib2mdl, G->ad_string_null);
 	}
 	// if (random() < 0.5) self.ad_gib3mdl = ad_string_null;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib3mdl, G->ad_string_null);
 	}

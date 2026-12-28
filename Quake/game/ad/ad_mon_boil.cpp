@@ -16,19 +16,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
-constexpr int ad_enemytarget = 3376;
 constexpr int dmg = 518;
 constexpr int angles_y = 20;
 constexpr int movedir_y = 97;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -171,6 +164,7 @@ void ad_boil_checktarget ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_checktarget);
+	float t90;
 	int ad_client;
 	// self.enemy = self.goalentity = world;
 	game::self ().set (&qfields::goalentity, G->world);
@@ -198,7 +192,6 @@ void ad_boil_checktarget ()
 	// if (!ad_client) return ad_FALSE;
 	if (!ad_client)
 	{
-		I (OFS_RETURN) = I (616);
 		return;
 	}
 	// if (!(ad_client.flags & ad_FL_CLIENT)) return;
@@ -230,8 +223,8 @@ void ad_boil_checktarget ()
 	// self.enemy = ad_client;
 	game::self ().set (&qfields::enemy, Ent (ad_client));
 	// self.ad_enemydist = ad_range_distance(ad_client, ad_FALSE);
-	F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (ad_client), 0.0f);
-	game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
+	t90 = qc::ad_range_distance (game::self (), Ent (ad_client), 0.0f);
+	game::self ().set (&qfields::ad_enemydist, t90);
 	// if (self.ad_enemydist < self.t_width) self.ad_th_melee();
 	if (E (G->self)->ad_enemydist < E (G->self)->t_width)
 	{
@@ -247,15 +240,11 @@ void ad_boil_squirtblood (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_squirtblood);
-	float t0;
 	// if (self.waitmin < time) {
 	if (self->waitmin < G->time)
 	{
 		// self.waitmin = time + self.wait + random() * self.wait;
-		t0 = G->time + self->wait;
-		F (OFS_RETURN) = qbi::random ();
-		t0 = t0 + (F (OFS_RETURN) * self->wait);
-		self.set (&qfields::waitmin, t0);
+		self.set (&qfields::waitmin, (G->time + self->wait) + (qbi::random () * self->wait));
 		// sound (self, ad_CHAN_WEAPON, "zombie/boil_squirt.wav", 1, ad_ATTN_IDLE);
 		qc::sound (self, qk::CHAN_WEAPON, qstr::zombie_boil_squirt_wav, 1.0f, qk::ATTN_IDLE);
 		// ad_SpawnProjectileMeat(self,self.origin,self.ad_brkvelbase_x, self.ad_brkvelbase_y, self.ad_brkvelbase_z);
@@ -265,8 +254,7 @@ void ad_boil_squirtblood (Ent self)
 		                            self->ad_brkvelbase.y,
 		                            self->ad_brkvelbase.z);
 		// if (random() < 0.25) ad_SpawnProjectileMeat(self,self.origin,self.ad_brkvelbase_x, self.ad_brkvelbase_y, self.ad_brkvelbase_z);
-		t0 = qbi::random () < 0.25f;
-		if (QI (t0))
+		if (qbi::random () < 0.25f)
 		{
 			qc::ad_SpawnProjectileMeat (self,
 			                            self->origin,
@@ -283,12 +271,8 @@ static void ad_boil_hoba1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_boil_hoba1 = [ $hobA1, ad_boil_hoba2 ] {
-	float t0, t1;
 	// self.nextthink = self.nextthink + random()*0.2;
-	t0 = E (G->self)->nextthink;
-	t1 = qbi::random () * 0.200000003f;
-	t0 = t0 + t1;
-	game::self ().set (&qfields::nextthink, t0);
+	game::self ().set (&qfields::nextthink, E (G->self)->nextthink + (qbi::random () * 0.200000003f));
 	// ad_monster_idle_sound();ad_boil_squirtblood();ad_boil_checktarget();
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_boil_squirtblood (game::self ());
@@ -301,12 +285,8 @@ static void ad_boil_hoba3_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_boil_hoba3 = [ $hobA3, ad_boil_hoba4 ] {
-	float t0, t1;
 	// self.nextthink = self.nextthink + random()*0.2;
-	t0 = E (G->self)->nextthink;
-	t1 = qbi::random () * 0.200000003f;
-	t0 = t0 + t1;
-	game::self ().set (&qfields::nextthink, t0);
+	game::self ().set (&qfields::nextthink, E (G->self)->nextthink + (qbi::random () * 0.200000003f));
 	// ad_boil_checktarget();};
 	qc::ad_boil_checktarget ();
 }
@@ -316,12 +296,8 @@ static void ad_boil_hobb1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_boil_hobb1 = [ $hobB1, ad_boil_hobb2 ] {
-	float t0, t1;
 	// self.nextthink = self.nextthink + random()*0.2;
-	t0 = E (G->self)->nextthink;
-	t1 = qbi::random () * 0.200000003f;
-	t0 = t0 + t1;
-	game::self ().set (&qfields::nextthink, t0);
+	game::self ().set (&qfields::nextthink, E (G->self)->nextthink + (qbi::random () * 0.200000003f));
 	// ad_monster_idle_sound();ad_boil_squirtblood();ad_boil_checktarget();
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_boil_squirtblood (game::self ());
@@ -334,12 +310,8 @@ static void ad_boil_hobb3_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_boil_hobb3 = [ $hobB3, ad_boil_hobb4 ] {
-	float t0, t1;
 	// self.nextthink = self.nextthink + random()*0.2;
-	t0 = E (G->self)->nextthink;
-	t1 = qbi::random () * 0.200000003f;
-	t0 = t0 + t1;
-	game::self ().set (&qfields::nextthink, t0);
+	game::self ().set (&qfields::nextthink, E (G->self)->nextthink + (qbi::random () * 0.200000003f));
 	// ad_boil_checktarget();};
 	qc::ad_boil_checktarget ();
 }
@@ -349,14 +321,12 @@ void ad_boil_pain (Ent self, Ent, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_pain);
-	bool t0;
 	// ad_SpawnProjectileSmoke(self.origin, self.ad_brkvelbase_x, self.ad_brkvelbase_y, self.ad_brkvelbase_z);
 	qc::ad_SpawnProjectileSmoke (self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
 	// ad_SpawnProjectileMeat(self,self.origin, self.ad_brkvelbase_x, self.ad_brkvelbase_y, self.ad_brkvelbase_z);
 	qc::ad_SpawnProjectileMeat (self, self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
 	// if (random() < 0.5) {
-	t0 = qbi::random () < 0.5f;
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		// ad_SpawnProjectileSmoke(self.origin, self.ad_brkvelbase_x, self.ad_brkvelbase_y, self.ad_brkvelbase_z);
 		qc::ad_SpawnProjectileSmoke (self->origin, self->ad_brkvelbase.x, self->ad_brkvelbase.y, self->ad_brkvelbase.z);
@@ -377,7 +347,6 @@ void ad_boil_explode ()
 	const FnFrame frame (fnum::ad_boil_explode);
 	float t0;
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	glm::vec3 v0, v1;
 	// self.ad_enemytarget = findradius(self.origin, self.ad_death_dmg+40);
 	// (Listed first, as ad_T_RadiusDamage's: what blows up at once here, a loose fuel tank or id1's own box, links .chain
 	// anew. AD's boxes burst a moment later, so AD's boil never lost a victim to one.)
@@ -406,12 +375,8 @@ void ad_boil_explode ()
 			t0 = qc::ad_ai_foundbreakable (Ent (QI (E (G->self)->enemy.bits ())),
 			                               Ent (QI (E (G->self)->ad_enemytarget.bits ())),
 			                               1.0f);
-			t1 = QI (t0 != 0.0f);
-			if (t1)
-			{
-				// self.ad_enemytarget.ad_brktrigmissile != 0) {
-				t1 = QI (E (E (G->self)->ad_enemytarget)->ad_brktrigmissile != 0.0f);
-			}
+			// self.ad_enemytarget.ad_brktrigmissile != 0) {
+			t1 = QI ((t0 != 0.0f) && (E (E (G->self)->ad_enemytarget)->ad_brktrigmissile != 0.0f));
 			if (t0 && QF (t1))
 			{
 				// ad_trigger_ent(self.ad_enemytarget, self.enemy);
@@ -440,13 +405,12 @@ void ad_boil_explode ()
 					}
 					else
 					{
-						v0 = E (E (G->self)->ad_enemytarget)->origin;
-						v1 = E (E (G->self)->ad_enemytarget)->mins;
-						v0 = v0 + ((v1 + E (E (G->self)->ad_enemytarget)->maxs) * 0.5f);
-						game::self ().set (&qfields::pos1, v0);
+						game::self ().set (&qfields::pos1,
+						                   E (E (G->self)->ad_enemytarget)->origin +
+						                       ((E (E (G->self)->ad_enemytarget)->mins + E (E (G->self)->ad_enemytarget)->maxs) *
+						                        0.5f));
 						// self.dmg = 0.5*vlen (self.origin - self.pos1);
-						t0 = 0.5f * qbi::vlen (E (G->self)->origin - E (G->self)->pos1);
-						game::self ().set (&qfields::dmg, t0);
+						game::self ().set (&qfields::dmg, 0.5f * qbi::vlen (E (G->self)->origin - E (G->self)->pos1));
 						// if (self.dmg < 0) self.dmg = 0;
 						if (E (G->self)->dmg < 0.0f)
 						{
@@ -466,8 +430,7 @@ void ad_boil_explode ()
 					if (t0 && QF (t1))
 					{
 						// if (ad_CanDamage (self.ad_enemytarget, self))
-						t0 = qc::ad_CanDamage (Ent (QI (E (G->self)->ad_enemytarget.bits ())), G->self) != 0.0f;
-						if (QI (t0))
+						if (qc::ad_CanDamage (Ent (QI (E (G->self)->ad_enemytarget.bits ())), G->self) != 0.0f)
 						{
 							// ad_T_Damage (self.ad_enemytarget, self, self.enemy, self.dmg, ad_DAMARMOR);
 							qc::ad_T_Damage (Ent (QI (E (G->self)->ad_enemytarget.bits ())),
@@ -557,12 +520,11 @@ void ad_monster_boil ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_boil);
+	float t92;
 	const Ent self = game::self ();
-	float t0, t1;
 	glm::vec3 v0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -649,10 +611,7 @@ void ad_monster_boil ()
 		self.set (&qfields::wait, 4.0f);
 	}
 	// self.waitmin = time + self.wait + random() * self.wait;
-	t0 = G->time + self->wait;
-	F (OFS_RETURN) = qbi::random ();
-	t0 = t0 + (F (OFS_RETURN) * self->wait);
-	self.set (&qfields::waitmin, t0);
+	self.set (&qfields::waitmin, (G->time + self->wait) + (qbi::random () * self->wait));
 	// if (!self.ad_exactskin) self.ad_randomskin = 4;
 	if (!QI (self->ad_exactskin))
 	{
@@ -682,8 +641,7 @@ void ad_monster_boil ()
 	if ((float)((int)self->spawnflags & (int)6.0f) != 0.0f)
 	{
 		// if (random() < 0.5) {
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_boil_hoba1;
 			self.set (&qfields::ad_th_run, game::Fn (fnum::ad_boil_hoba1));
@@ -705,8 +663,7 @@ void ad_monster_boil ()
 		}
 		self.set (&qfields::ad_movespeed, -1.0f);
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_SPAWN_ANGRY);
-		t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_ANGRY);
-		self.set (&qfields::spawnflags, t0);
+		self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_ANGRY));
 		// self.ad_angrytarget = "";
 		self.set (&qfields::ad_angrytarget, qstr::empty);
 		// self.ad_think1 = ad_boil_suicide;
@@ -730,14 +687,13 @@ void ad_monster_boil ()
 		// self.movedir = '0 0 0';
 		self.set (&qfields::movedir, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.movedir_y = ad_anglemod(self.angles_y + 180);
-		F (OFS_RETURN) = qc::ad_anglemod (self->angles.y + 180.0f);
-		QSETF (G->self, fld::movedir_y, 551017, F (OFS_RETURN));
+		t92 = qc::ad_anglemod (self->angles.y + 180.0f);
+		QSETF (G->self, fld::movedir_y, 551017, t92);
 		// makevectors(self.angles);
 		bi::makevectors (self->angles);
 		// self.angles = self.movedir + vectoangles(v_up);
 		v0 = self->movedir;
-		v0 = v0 + bi::vectoangles (G->v_up);
-		self.set (&qfields::angles, v0);
+		self.set (&qfields::angles, v0 + bi::vectoangles (G->v_up));
 		// self.origin = self.origin + v_forward*10;
 		self.set (&qfields::origin, self->origin + (G->v_forward * 10.0f));
 		// self.ad_classmove = ad_MON_MOVEFLY;
@@ -753,8 +709,7 @@ void ad_monster_boil ()
 		// if (self.angles_y < 0) self.angles_y = rint(random()*360);
 		if (self->angles.y < 0.0f)
 		{
-			F (OFS_RETURN) = qbi::rint (qbi::random () * 360.0f);
-			QSETF (G->self, fld::angles_y, 551051, F (OFS_RETURN));
+			QSETF (G->self, fld::angles_y, 551051, qbi::rint (qbi::random () * 360.0f));
 		}
 		// self.ad_brkvelbase = '100 300 100';
 		self.set (&qfields::ad_brkvelbase, glm::vec3 (100.0f, 300.0f, 100.0f));
@@ -780,10 +735,7 @@ void ad_monster_boil ()
 	if (self->ad_randomized > 0.0f)
 	{
 		// self.nextthink = time + 0.1 + (random()*0.2);
-		t0 = G->time + 0.100000001f;
-		t1 = qbi::random () * 0.200000003f;
-		t0 = t0 + t1;
-		self.set (&qfields::nextthink, t0);
+		self.set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.200000003f));
 		// self.think = ad_monster_start;
 		self.set (&qfields::think, game::Fn (fnum::ad_monster_start));
 		// };

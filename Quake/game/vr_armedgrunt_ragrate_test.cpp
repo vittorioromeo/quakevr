@@ -21,9 +21,6 @@ constexpr int flags = 76;
 constexpr int health = 48;
 constexpr int enemy = 75;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 namespace bi = game::bi;
 using game::Str;
 

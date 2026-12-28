@@ -12,15 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -55,10 +46,8 @@ float VR_HitStagger_Head (Ent e, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitStagger_Head);
-	float t0;
 	// if(VR_Hit_On(e))
-	t0 = qc::VR_Hit_On (e) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Hit_On (e) != 0.0f)
 	{
 		// return hit_zone == VR_REGION_HEAD;
 		return G->hit_zone == 1.0f;
@@ -78,32 +67,13 @@ float VR_HitStagger_Chance (Ent e, float xImpact, float xDamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitStagger_Chance);
-	float full, ternary, share, ternary_77505, score, lo, p, resist, t0;
+	float full, share, score, lo, p, resist, t0;
 	// float full = e.max_health > 0 ? e.max_health : e.health;
-	if (E (e)->max_health > 0.0f)
-	{
-		ternary = E (e)->max_health;
-	}
-	else
-	{
-		ternary = E (e)->health;
-	}
-	full = ternary;
+	full = E (e)->max_health > 0.0f ? E (e)->max_health : E (e)->health;
 	// float share = full > 0 ? min(1, max(0, xDamage) / full) : 0;
-	if (full > 0.0f)
-	{
-		t0 = qbi::max_ (0.0f, xDamage) / full;
-		t0 = qbi::min_ (1.0f, t0);
-		ternary_77505 = t0;
-	}
-	else
-	{
-		ternary_77505 = 0.0f;
-	}
-	share = ternary_77505;
+	share = full > 0.0f ? qbi::min_ (1.0f, qbi::max_ (0.0f, xDamage) / full) : 0.0f;
 	// float score = xImpact + max(0, cvar_hget(cvarh_vr_hit_stagger_damage)) * share;
-	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_damage)) * share;
-	score = xImpact + t0;
+	score = xImpact + (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_damage)) * share);
 	// float lo = min(0.99, max(0, cvar_hget(cvarh_vr_hit_stagger_min)));
 	lo = qbi::min_ (0.99000001f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_min)));
 	// float p = min(1, max(0, (score - lo) / (1 - lo)));
@@ -119,8 +89,7 @@ float VR_HitStagger_Chance (Ent e, float xImpact, float xDamage)
 	// return p * max(0, cvar_hget(cvarh_vr_hit_stagger_chance)) * max(0, monstergroupget(e, MGP_STAGGER)) * VR_Poise_Factor(e);
 	t0 = p * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_chance));
 	t0 = t0 * qbi::max_ (0.0f, bi::monstergroupget (e, qk::MGP_STAGGER));
-	t0 = t0 * qc::VR_Poise_Factor (e);
-	return t0;
+	return t0 * qc::VR_Poise_Factor (e);
 }
 
 // vr_hitstagger.qc:61
@@ -128,23 +97,14 @@ float VR_HitStagger_Can (Ent e, Ent xBy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitStagger_Can);
-	float t1 = F (77504); // (read before written on a path: the VM's slot)
-	float full, ternary, t0;
+	float t1;
+	float full, t0;
 	// if(!cvar_hget(cvarh_vr_hit_stagger) || (!(xBy.flags & FL_CLIENT) && !vr_hst_impact) || !(e.flags & FL_MONSTER) || e.health <= 0 ||
-	t0 = !qbi::cvar_hget (G->cvarh_vr_hit_stagger);
-	if (!QI (t0))
-	{
-		t1 = (!(float)((int)E (xBy)->flags & (int)qk::FL_CLIENT)) && (!G->vr_hst_impact);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = !(float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-	}
-	t0 = (t0 || t1) || E (e)->health <= 0.0f;
 	// e.vr_knockdown || e.vr_corpse || e.vr_corpse_dying || time < e.vr_hst_next || e.solid == SOLID_BSP ||
-	t0 = t0 || E (e)->vr_knockdown;
-	t0 = t0 || E (e)->vr_corpse;
+	t0 = (!qbi::cvar_hget (G->cvarh_vr_hit_stagger) ||
+	      ((!(float)((int)E (xBy)->flags & (int)qk::FL_CLIENT)) && (!G->vr_hst_impact)) ||
+	      !(float)((int)E (e)->flags & (int)qk::FL_MONSTER)) ||
+	     E (e)->health <= 0.0f || E (e)->vr_knockdown || E (e)->vr_corpse;
 	t1 = E (e)->vr_corpse_dying;
 	t0 = t0 || t1;
 	if (!QI (t0))
@@ -178,15 +138,7 @@ float VR_HitStagger_Can (Ent e, Ent xBy)
 		return 0.0f;
 	}
 	// float full = e.max_health > 0 ? e.max_health : e.health;
-	if (E (e)->max_health > 0.0f)
-	{
-		ternary = E (e)->max_health;
-	}
-	else
-	{
-		ternary = E (e)->health;
-	}
-	full = ternary;
+	full = E (e)->max_health > 0.0f ? E (e)->max_health : E (e)->health;
 	// return full < VR_HST_BOSS;
 	return full < qk::VR_HST_BOSS;
 }
@@ -199,8 +151,7 @@ float VR_HitStagger_Try (Ent e, Ent xBy, glm::vec3 xDir, float xImpact, float xD
 	float chance, roll, loud, push, bashPush, kd, kdRoll, balance, t0;
 	int oldSelf, t1;
 	// if(!VR_HitStagger_Can(e, xBy))
-	t0 = qc::VR_HitStagger_Can (e, xBy);
-	if (!QI (t0))
+	if (!QI (qc::VR_HitStagger_Can (e, xBy)))
 	{
 		// return 0;
 		return 0.0f;
@@ -245,14 +196,12 @@ float VR_HitStagger_Try (Ent e, Ent xBy, glm::vec3 xDir, float xImpact, float xD
 		xDir = qbi::normalize (xDir);
 	}
 	// e.vr_hst_next = time + max(0, cvar_hget(cvarh_vr_hit_stagger_cooldown));
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_hit_stagger_cooldown);
-	F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
+	F (OFS_RETURN) = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_cooldown));
 	e.set (&qfields::vr_hst_next, G->time + F (OFS_RETURN));
 	// VR_Manhandle_Shaken(e); // (a hand's hold may knock it down a moment: vr_foegrab_manhandle_stagger)
 	qc::VR_Manhandle_Shaken (e);
 	// float push = min(1.25, max(0.5, xImpact)) * max(0, cvar_hget(cvarh_vr_hit_stagger_push));
-	t0 = qbi::min_ (1.25f, qbi::max_ (0.5f, xImpact));
-	push = t0 * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_push));
+	push = qbi::min_ (1.25f, qbi::max_ (0.5f, xImpact)) * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_push));
 	// float bashPush = cvar_hget(cvarh_vr_bash_push) * push * max(0, monstergroupget(e, MGP_PUSH)); // (its group's push)
 	t0 = qbi::cvar_hget (G->cvarh_vr_bash_push) * push;
 	bashPush = t0 * qbi::max_ (0.0f, bi::monstergroupget (e, qk::MGP_PUSH));
@@ -291,8 +240,7 @@ float VR_HitStagger_Try (Ent e, Ent xBy, glm::vec3 xDir, float xImpact, float xD
 		// float balance = min(1, max(0, 0.5 + (kdRoll - kd) * VR_KD_STAGGER_SLOPE));
 		balance = qbi::min_ (1.0f, qbi::max_ (0.0f, 0.5f + ((kdRoll - kd) * qk::VR_KD_STAGGER_SLOPE)));
 		// if(VR_Knockdown_Stagger(e, xDir, bashPush, balance))
-		t0 = qc::VR_Knockdown_Stagger (e, xDir, bashPush, balance) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_Knockdown_Stagger (e, xDir, bashPush, balance) != 0.0f)
 		{
 			// if(loud)
 			if (loud != 0.0f)
@@ -333,18 +281,11 @@ float VR_HitStagger_Try (Ent e, Ent xBy, glm::vec3 xDir, float xImpact, float xD
 	}
 	else
 	{
-		t0 = qc::VR_AD_Code (e);
-		t1 = QI (t0 != 0.0f);
-		if (t1)
-		{
-			t1 = QI (!E (e)->vr_knockdown);
-		}
-		if (t0 && QF (t1))
+		if (qc::VR_AD_Code (e) && !E (e)->vr_knockdown)
 		{
 			// VR_AD_Pain(e, xBy, xDamage, VR_HST_PAIN_TIME * push / VR_Attr_Mult(e, VR_ATTR_ST_RECOVER)); // AD support: AD's pain function (vr_ad_monsters.qc)
 			t0 = qk::VR_HST_PAIN_TIME * push;
-			t0 = t0 / qc::VR_Attr_Mult (e, qk::VR_ATTR_ST_RECOVER);
-			qc::VR_AD_Pain (e, xBy, xDamage, t0);
+			qc::VR_AD_Pain (e, xBy, xDamage, t0 / qc::VR_Attr_Mult (e, qk::VR_ATTR_ST_RECOVER));
 		}
 		// if(loud)
 	}

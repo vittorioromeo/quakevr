@@ -15,15 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -219,10 +210,8 @@ void ad_army_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_army_fire);
-	float t0;
 	// if (VR_AimCone_Wait(ad_army_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_army_fire), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_army_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -243,8 +232,7 @@ void ad_army_fire ()
 	// sound (self, ad_CHAN_WEAPON, "soldier/sattck1.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::soldier_sattck1_wav, 1.0f, qk::ATTN_NORM);
 	// if (ad_query_configflag(ad_SVR_SHOTGPROJ))
-	t0 = qc::ad_query_configflag (qk::ad_SVR_SHOTGPROJ) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_query_configflag (qk::ad_SVR_SHOTGPROJ) != 0.0f)
 	{
 		// ad_FireBullets (ad_QUANTITY_GRUNT, ad_SPREAD_GRUNT);
 		qc::ad_FireBullets (qk::ad_QUANTITY_GRUNT, qk::ad_SPREAD_GRUNT);
@@ -263,11 +251,9 @@ void ad_army_fire_rocket (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_army_fire_rocket);
-	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_army_fire_rocket, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_army_fire_rocket), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_army_fire_rocket), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -375,11 +361,9 @@ static void ad_army_grenade_atk5_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_army_grenade_atk5 =[ $shoot5, ad_army_grenade_atk6 ] {
-	float t0;
 	glm::vec3 v0;
 	// if (VR_AimCone_Wait(ad_army_grenade_atk5, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_army_grenade_atk5), qk::VR_AIM_WIDE) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_army_grenade_atk5), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -401,11 +385,9 @@ void ad_army_plasma_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_army_plasma_fire);
-	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_army_plasma_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_army_plasma_fire), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_army_plasma_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -453,7 +435,6 @@ void ad_army_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_army_pain);
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
@@ -504,8 +485,7 @@ void ad_army_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 				// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
@@ -515,8 +495,7 @@ void ad_army_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 				qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
 				// if (random() < 0.5) ad_army_painb1();
 			}
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				game::playFrame (game::Fn (fnum::ad_army_painb1));
 				// };
@@ -563,7 +542,6 @@ void ad_army_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_army_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
@@ -572,8 +550,7 @@ void ad_army_die ()
 		// sound (self, ad_CHAN_VOICE, "soldier/death1.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_death1_wav, 1.0f, qk::ATTN_NORM);
 		// if (random() < 0.5) ad_army_die1 ();  // Forward
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_army_die1));
 			// };
@@ -590,16 +567,13 @@ void ad_monster_army ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_army);
-	float t0;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
@@ -626,20 +600,17 @@ void ad_monster_army ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
 	game::self ().set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_WOOD);
 	// if (random() < 0.5) self.ad_gib1skin = 1;  // Bloody weapon
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib1skin, 1.0f);
 	}
 	// if (random() < 0.5) self.ad_gib2mdl = ad_string_null;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib2mdl, G->ad_string_null);
 	}
 	// if (random() < 0.5) self.ad_gib3mdl = ad_string_null;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
 	}
@@ -763,16 +734,13 @@ void ad_monster_army_rocket ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_army_rocket);
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_ROCKET)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
-	t0 = qc::VR_HUM_Replace (qk::VR_HUM_V_ROCKET) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_HUM_Replace (qk::VR_HUM_V_ROCKET) != 0.0f)
 	{
 		return;
 	}
@@ -791,8 +759,7 @@ void ad_monster_army_rocket ()
 		game::self ().set (&qfields::health, 45.0f);
 	}
 	// if (random() < 0.5) self.ad_exactskin = 4;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_exactskin, 4.0f);
 		// else self.ad_exactskin = 5;
@@ -835,16 +802,13 @@ void ad_monster_army_grenade ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_army_grenade);
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_GRENADE)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
-	t0 = qc::VR_HUM_Replace (qk::VR_HUM_V_GRENADE) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_HUM_Replace (qk::VR_HUM_V_GRENADE) != 0.0f)
 	{
 		return;
 	}
@@ -863,8 +827,7 @@ void ad_monster_army_grenade ()
 		game::self ().set (&qfields::health, 60.0f);
 	}
 	// if (random() < 0.5) self.ad_exactskin = 6;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_exactskin, 6.0f);
 		// else self.ad_exactskin = 7;
@@ -903,16 +866,13 @@ void ad_monster_army_plasma ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_army_plasma);
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_PLASMA)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
-	t0 = qc::VR_HUM_Replace (qk::VR_HUM_V_PLASMA) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_HUM_Replace (qk::VR_HUM_V_PLASMA) != 0.0f)
 	{
 		return;
 	}
@@ -931,8 +891,7 @@ void ad_monster_army_plasma ()
 		game::self ().set (&qfields::health, 75.0f);
 	}
 	// if (random() < 0.5) self.ad_exactskin = 8;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_exactskin, 8.0f);
 		// else self.ad_exactskin = 9;

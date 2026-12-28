@@ -24,9 +24,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int vr_flatgrab_hands = 2204;
@@ -34,9 +31,6 @@ constexpr int carry_offset_x = 1097;
 constexpr int carry_offset_y = 1098;
 constexpr int carry_offset_z = 1099;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -133,38 +127,15 @@ Ent VR_FlatGrab_Held (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_Held);
-	float t1 = F (82469); // (read before written on a path: the VM's slot)
-	float ternary;
-	int t, ternary_77503;
-	bool t0;
+	int t;
 	// entity t = VR_Carry_Held(p, xHand);
 	t = qc::VR_Carry_Held (p, xHand).ofs ();
 	// if(t == world && VR_Hand_Kind(p, xHand) == VR_HOLD_DRAG)
-	t0 = t == G->world.ofs ();
-	if (t0)
-	{
-		if (xHand == qk::cVR_OffHand)
-		{
-			ternary = E (p)->vr_hold_kind_off;
-		}
-		else
-		{
-			ternary = E (p)->vr_hold_kind_main;
-		}
-		t1 = ternary == qk::VR_HOLD_DRAG;
-	}
-	if (t0 && t1)
+	if ((t == G->world.ofs ()) &&
+	    ((xHand == qk::cVR_OffHand ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main) == qk::VR_HOLD_DRAG))
 	{
 		// t = VR_Hand_BusyEnt(p, xHand);
-		if (xHand == qk::cVR_OffHand)
-		{
-			ternary_77503 = E (p)->vr_hold_ent_off.ofs ();
-		}
-		else
-		{
-			ternary_77503 = E (p)->vr_hold_ent_main.ofs ();
-		}
-		t = ternary_77503;
+		t = xHand == qk::cVR_OffHand ? E (p)->vr_hold_ent_off.ofs () : E (p)->vr_hold_ent_main.ofs ();
 	}
 	// return t;
 	return Ent (t);
@@ -204,7 +175,7 @@ float VR_FlatGrab_UsesHoldPose (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_UsesHoldPose);
 	float t1 = F (82469); // (read before written on a path: the VM's slot)
-	float h, ternary_77502, t0, t2;
+	float h, t0;
 	int e, ternary;
 	// if(!self.vr_flatgrab_hands)
 	if (!QI (self->vr_flatgrab_hands))
@@ -222,8 +193,7 @@ float VR_FlatGrab_UsesHoldPose (Ent self)
 			break;
 		// entity e = (self.vr_flatgrab_hands & VR_FlatGrab_HandBit(h)) ? VR_FlatGrab_Held(self, h) : world;
 		t0 = self->vr_flatgrab_hands;
-		t0 = (float)((int)t0 & (int)qc::VR_FlatGrab_HandBit (h));
-		if (t0 != 0.0f)
+		if ((float)((int)t0 & (int)qc::VR_FlatGrab_HandBit (h)))
 		{
 			t0 = qc::VR_FlatGrab_Held (self, h).bits ();
 			ternary = QI (t0);
@@ -237,22 +207,8 @@ float VR_FlatGrab_UsesHoldPose (Ent self)
 		t0 = e != G->world.ofs ();
 		if (QI (t0))
 		{
-			t1 = bi::isragdoll (Ent (e));
-			t2 = E (e)->carry_2h;
-			t1 = t1 || t2;
-			if (!QI (t1))
-			{
-				if (h == qk::cVR_OffHand)
-				{
-					ternary_77502 = self->vr_hold_kind_off;
-				}
-				else
-				{
-					ternary_77502 = self->vr_hold_kind_main;
-				}
-				t2 = ternary_77502 == qk::VR_HOLD_DRAG;
-			}
-			t1 = t1 || t2;
+			t1 = bi::isragdoll (Ent (e)) || E (e)->carry_2h ||
+			     ((h == qk::cVR_OffHand ? self->vr_hold_kind_off : self->vr_hold_kind_main) == qk::VR_HOLD_DRAG);
 		}
 		if (t0 && t1)
 		{
@@ -272,12 +228,11 @@ float VR_FlatGrab_Bits (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_Bits);
-	float bits, t0;
+	float bits;
 	// float bits = (self.vr_flatgrab_hands & 3) * 256;
 	bits = (float)((int)self->vr_flatgrab_hands & (int)3.0f) * 256.0f;
 	// if(VR_FlatGrab_UsesHoldPose())
-	t0 = qc::VR_FlatGrab_UsesHoldPose (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_FlatGrab_UsesHoldPose (self) != 0.0f)
 	{
 		// bits = bits + 1024;
 		bits = bits + 1024.0f;
@@ -294,8 +249,7 @@ void VR_FlatGrab_SyncStat (Ent self)
 	// self.vr_flatgren = VR_FlatGrenade_SlotBits() + VR_FlatThrow_Bits() + VR_FlatGrab_Bits();
 	t0 = qc::VR_FlatGrenade_SlotBits (self);
 	t0 = t0 + qc::VR_FlatThrow_Bits (self);
-	t0 = t0 + qc::VR_FlatGrab_Bits (self);
-	self.set (&qfields::vr_flatgren, t0);
+	self.set (&qfields::vr_flatgren, t0 + qc::VR_FlatGrab_Bits (self));
 	// };
 }
 
@@ -322,17 +276,14 @@ float VR_FlatGrab_CanHandGrab (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_CanHandGrab);
-	float t0;
 	// if(VR_FlatReload_Busy(self, xHand))
-	t0 = qc::VR_FlatReload_Busy (self, xHand) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_FlatReload_Busy (self, xHand) != 0.0f)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(VR_FlatGrenade_HandBusy(xHand)) // (either hand's quick grenade: flatmenu4)
-	t0 = qc::VR_FlatGrenade_HandBusy (self, xHand) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_FlatGrenade_HandBusy (self, xHand) != 0.0f)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -375,8 +326,7 @@ float VR_FlatGrab_Reach ()
 	float t0;
 	// return clamp(cvar_hget(cvarh_vr_flat_grab_reach), 0.3, 4) * VRMetersToUnits();
 	t0 = qc::clamp (qbi::cvar_hget (G->cvarh_vr_flat_grab_reach), 0.300000012f, 4.0f);
-	t0 = t0 * qc::VRMetersToUnits ();
-	return t0;
+	return t0 * qc::VRMetersToUnits ();
 }
 
 // vr_flatgrab.qc:172
@@ -403,9 +353,8 @@ glm::vec3 VR_FlatGrab_RayEntry (Ent e, glm::vec3 eye, glm::vec3 aim)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_RayEntry);
-	float t0, t1, axis, hits, o, ternary, ternary_77512, d, ternary_77514, ternary_77515, lo, ternary_77517,
-	    ternary_77518, hi, ternary_77520, ternary_77521, ta, tb, t6;
-	glm::vec3 centre, rayPt, pt, v0;
+	float t0, t1, axis, hits, o, d, lo, hi, ta, tb;
+	glm::vec3 centre, rayPt, pt;
 	// float t0 = 0;
 	t0 = 0.0f;
 	// float t1 = 100000;
@@ -421,80 +370,15 @@ glm::vec3 VR_FlatGrab_RayEntry (Ent e, glm::vec3 eye, glm::vec3 aim)
 		if (!((axis < 3.0f) && hits))
 			break;
 		// float o = (axis == 0) ? eye_x : ((axis == 1) ? eye_y : eye_z);
-		if (axis == 0.0f)
-		{
-			ternary = eye.x;
-		}
-		else
-		{
-			if (axis == 1.0f)
-			{
-				ternary_77512 = eye.y;
-			}
-			else
-			{
-				ternary_77512 = eye.z;
-			}
-			ternary = ternary_77512;
-		}
-		o = ternary;
+		o = axis == 0.0f ? eye.x : (axis == 1.0f ? eye.y : eye.z);
 		// float d = (axis == 0) ? aim_x : ((axis == 1) ? aim_y : aim_z);
-		if (axis == 0.0f)
-		{
-			ternary_77514 = aim.x;
-		}
-		else
-		{
-			if (axis == 1.0f)
-			{
-				ternary_77515 = aim.y;
-			}
-			else
-			{
-				ternary_77515 = aim.z;
-			}
-			ternary_77514 = ternary_77515;
-		}
-		d = ternary_77514;
+		d = axis == 0.0f ? aim.x : (axis == 1.0f ? aim.y : aim.z);
 		// float lo = (axis == 0) ? e.absmin_x : ((axis == 1) ? e.absmin_y : e.absmin_z);
-		if (axis == 0.0f)
-		{
-			ternary_77517 = E (e)->absmin.x;
-		}
-		else
-		{
-			if (axis == 1.0f)
-			{
-				ternary_77518 = E (e)->absmin.y;
-			}
-			else
-			{
-				ternary_77518 = E (e)->absmin.z;
-			}
-			ternary_77517 = ternary_77518;
-		}
-		lo = ternary_77517;
+		lo = axis == 0.0f ? E (e)->absmin.x : (axis == 1.0f ? E (e)->absmin.y : E (e)->absmin.z);
 		// float hi = (axis == 0) ? e.absmax_x : ((axis == 1) ? e.absmax_y : e.absmax_z);
-		if (axis == 0.0f)
-		{
-			ternary_77520 = E (e)->absmax.x;
-		}
-		else
-		{
-			if (axis == 1.0f)
-			{
-				ternary_77521 = E (e)->absmax.y;
-			}
-			else
-			{
-				ternary_77521 = E (e)->absmax.z;
-			}
-			ternary_77520 = ternary_77521;
-		}
-		hi = ternary_77520;
+		hi = axis == 0.0f ? E (e)->absmax.x : (axis == 1.0f ? E (e)->absmax.y : E (e)->absmax.z);
 		// if(fabs(d) < 0.0001)
-		t6 = qbi::fabs (d) < 9.99999975e-05f;
-		if (QI (t6))
+		if (qbi::fabs (d) < 9.99999975e-05f)
 		{
 			// hits = ((o >= lo) && (o <= hi));
 			hits = (o >= lo) && (o <= hi);
@@ -526,8 +410,7 @@ glm::vec3 VR_FlatGrab_RayEntry (Ent e, glm::vec3 eye, glm::vec3 aim)
 	// vector centre = VR_Forcegrab_Centre(e);
 	centre = qc::VR_Forcegrab_Centre (e);
 	// vector rayPt = eye + aim * max(0, (centre - eye) * aim);
-	v0 = aim * qbi::max_ (0.0f, qdot (centre - eye, aim));
-	rayPt = eye + v0;
+	rayPt = eye + (aim * qbi::max_ (0.0f, qdot (centre - eye, aim)));
 	// pt_x = clamp(rayPt_x, e.absmin_x, e.absmax_x);
 	pt.x = qc::clamp (rayPt.x, E (e)->absmin.x, E (e)->absmax.x);
 	// pt_y = clamp(rayPt_y, e.absmin_y, e.absmax_y);
@@ -543,15 +426,8 @@ glm::vec3 VR_FlatGrab_TargetPoint (Ent e, glm::vec3 eye, glm::vec3 aim)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_TargetPoint);
-	float t0, t1;
 	// if(e.absmax_x > e.absmin_x || e.absmax_y > e.absmin_y || e.absmax_z > e.absmin_z)
-	t1 = E (e)->absmin.x;
-	t0 = E (e)->absmax.x > t1;
-	if (!QI (t0))
-	{
-		t1 = E (e)->absmax.y > E (e)->absmin.y;
-	}
-	if ((t0 || t1) || E (e)->absmax.z > E (e)->absmin.z)
+	if (((E (e)->absmax.x > E (e)->absmin.x) || (E (e)->absmax.y > E (e)->absmin.y)) || E (e)->absmax.z > E (e)->absmin.z)
 	{
 		// return VR_FlatGrab_RayEntry(e, eye, aim); // (its near side where the crosshair meets it: what the hand reaches)
 		return qc::VR_FlatGrab_RayEntry (e, eye, aim);
@@ -730,18 +606,17 @@ float VR_FlatGrab_TakeRagdoll (Ent self, Ent e, float canMain, float canOff, flo
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_TakeRagdoll);
-	float h1, part1, takenBoth, h2, part2, t0, t2, t4;
+	int t90;
+	float h1, part1, takenBoth, h2, part2, t2, t4;
 	int ternary_77512, ternary_77513;
 	h1 = sideHand (self, G->vr_flatgrab_hitpt, canMain, canOff);
 	// if(VR_Carry_Held(self, h1) == e)
-	t0 = qc::VR_Carry_Held (self, h1) == e;
-	if (QI (t0))
+	if (qc::VR_Carry_Held (self, h1) == e)
 	{
 		// h1 = VRGetOtherHand(h1);
 		h1 = (0.0f * (h1 != 0.0f)) + (h1 == 0.0f);
 		// if(!VR_FlatGrab_CanHandGrab(h1))
-		t2 = qc::VR_FlatGrab_CanHandGrab (self, h1);
-		if (!QI (t2))
+		if (!QI (qc::VR_FlatGrab_CanHandGrab (self, h1)))
 		{
 			// return FALSE;
 			return 0.0f;
@@ -765,8 +640,7 @@ float VR_FlatGrab_TakeRagdoll (Ent self, Ent e, float canMain, float canOff, flo
 	qc::VR_Haptic_RagdollTouch (h1);
 	// self.vr_flatgrab_hands = self.vr_flatgrab_hands | VR_FlatGrab_HandBit(h1);
 	t2 = self->vr_flatgrab_hands;
-	t2 = (float)((int)t2 | (int)qc::VR_FlatGrab_HandBit (h1));
-	self.set (&qfields::vr_flatgrab_hands, t2);
+	self.set (&qfields::vr_flatgrab_hands, (float)((int)t2 | (int)qc::VR_FlatGrab_HandBit (h1)));
 	// float takenBoth = FALSE;
 	takenBoth = 0.0f;
 	// if(canMain && canOff)
@@ -785,8 +659,7 @@ float VR_FlatGrab_TakeRagdoll (Ent self, Ent e, float canMain, float canOff, flo
 			qc::VR_Haptic_RagdollTouch (h2);
 			// self.vr_flatgrab_hands = self.vr_flatgrab_hands | VR_FlatGrab_HandBit(h2);
 			t4 = self->vr_flatgrab_hands;
-			t4 = (float)((int)t4 | (int)qc::VR_FlatGrab_HandBit (h2));
-			self.set (&qfields::vr_flatgrab_hands, t4);
+			self.set (&qfields::vr_flatgrab_hands, (float)((int)t4 | (int)qc::VR_FlatGrab_HandBit (h2)));
 			// takenBoth = TRUE;
 			takenBoth = 1.0f;
 		}
@@ -794,23 +667,16 @@ float VR_FlatGrab_TakeRagdoll (Ent self, Ent e, float canMain, float canOff, flo
 	}
 	G->vr_flatgrab_count = G->vr_flatgrab_count + 1.0f;
 	// dprint(sprintf("flat grab: took ragdoll %s (%s)%s\n", e.classname, e.health > 0 ? "active" : "dead",
-	if (E (e)->health > 0.0f)
-	{
-		ternary_77512 = qstr::active.id ();
-	}
-	else
-	{
-		ternary_77512 = qstr::dead.id ();
-		// takenBoth ? " with both hands" : sprintf(" with %s hand", VR_FlatGrenade_HandName(h1))));
-	}
+	// takenBoth ? " with both hands" : sprintf(" with %s hand", VR_FlatGrenade_HandName(h1))));
+	ternary_77512 = E (e)->health > 0.0f ? qstr::active.id () : qstr::dead.id ();
 	if (takenBoth != 0.0f)
 	{
 		ternary_77513 = qstr::with_both_hands.id ();
 	}
 	else
 	{
-		I (OFS_RETURN) = qc::VR_FlatGrenade_HandName (h1).id ();
-		ternary_77513 = bi::sprintf (qstr::with_s_hand, F (OFS_RETURN)).id ();
+		t90 = qc::VR_FlatGrenade_HandName (h1).id ();
+		ternary_77513 = bi::sprintf (qstr::with_s_hand, QF (t90)).id ();
 	}
 	bi::dprint (bi::sprintf (qstr::flat_grab_took_ragdoll_s_s, E (e)->classname.bits (), ternary_77512, ternary_77513));
 	// return TRUE;
@@ -844,15 +710,12 @@ float VR_FlatGrab_DragHold (Ent self, Ent e, float xHand, glm::vec3 xTarget)
 	float t0, t1, t2, t3;
 	// return propdrag(e, self, xHand, xTarget, max(0, cvar_hget(cvarh_vr_flat_grab_drag_force)), max(0, cvar_hget(cvarh_vr_flat_grab_drag_lift)),
 	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_grab_drag_force));
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_flat_grab_drag_lift);
-	F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
 	// cvar_hget(cvarh_vr_flat_grab_drag_hertz), max(0.1, cvar_hget(cvarh_vr_flat_grab_drag_letgo)) * VRMetersToUnits()) >= 0;
-	t1 = F (OFS_RETURN);
+	t1 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_grab_drag_lift));
 	t2 = qbi::cvar_hget (G->cvarh_vr_flat_grab_drag_hertz);
 	t3 = qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_flat_grab_drag_letgo));
 	t3 = t3 * qc::VRMetersToUnits ();
-	t0 = bi::propdrag (e, self, xHand, xTarget, t0, t1, t2, t3) >= 0.0f;
-	return t0;
+	return float (bi::propdrag (e, self, xHand, xTarget, t0, t1, t2, t3) >= 0.0f);
 }
 
 // vr_flatgrab.qc:369
@@ -868,9 +731,7 @@ void VR_FlatGrab_LetGoDrag (Ent self, float xHand)
 	// self.vr_flatgrab_hands = self.vr_flatgrab_hands - (self.vr_flatgrab_hands & VR_FlatGrab_HandBit(xHand));
 	t0 = self->vr_flatgrab_hands;
 	t1 = self->vr_flatgrab_hands;
-	t1 = (float)((int)t1 & (int)qc::VR_FlatGrab_HandBit (xHand));
-	t0 = t0 - t1;
-	self.set (&qfields::vr_flatgrab_hands, t0);
+	self.set (&qfields::vr_flatgrab_hands, t0 - ((float)((int)t1 & (int)qc::VR_FlatGrab_HandBit (xHand))));
 	// };
 }
 
@@ -879,7 +740,8 @@ float VR_FlatGrab_TakeDrag (Ent self, Ent e, glm::vec3 eye, glm::vec3 aim, float
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_TakeDrag);
-	float both, half, ternary, took, first, h, can, ternary_77521, side, t0, t1;
+	int t90;
+	float both, half, ternary, took, first, h, can, side, t1;
 	int grab, ternary_77525, t2;
 	glm::vec3 entry, right, v4;
 	// vector entry = VR_FlatGrab_RayEntry(e, eye, aim);
@@ -894,8 +756,9 @@ float VR_FlatGrab_TakeDrag (Ent self, Ent e, glm::vec3 eye, glm::vec3 aim, float
 	if (both != 0.0f)
 	{
 		v4 = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
-		t0 = qc::clamp (0.5f * qbi::fabs (qdot (v4 - ((self->handpos * 0.0f) + (self->offhandpos * 1.0f)), right)), 3.0f, 12.0f);
-		ternary = t0;
+		ternary = qc::clamp (0.5f * qbi::fabs (qdot (v4 - ((self->handpos * 0.0f) + (self->offhandpos * 1.0f)), right)),
+		                     3.0f,
+		                     12.0f);
 	}
 	else
 	{
@@ -915,15 +778,7 @@ float VR_FlatGrab_TakeDrag (Ent self, Ent e, glm::vec3 eye, glm::vec3 aim, float
 		if (!(h >= qk::cVR_OffHand))
 			break;
 		// float can = h == cVR_MainHand ? canMain : canOff;
-		if (h == qk::cVR_MainHand)
-		{
-			ternary_77521 = canMain;
-		}
-		else
-		{
-			ternary_77521 = canOff;
-		}
-		can = ternary_77521;
+		can = h == qk::cVR_MainHand ? canMain : canOff;
 		// if(can && VR_Hand_Free(self, h, 0)) // (not on the gun's grip either: a busy kind of its own)
 		if (can != 0.0f)
 		{
@@ -934,15 +789,13 @@ float VR_FlatGrab_TakeDrag (Ent self, Ent e, glm::vec3 eye, glm::vec3 aim, float
 			// (handgrab: the right hand's place is right of the left one's, wherever both are now)
 			side = mainOnRight (self, right) == (h == qk::cVR_MainHand) ? 1.0f : -1.0f;
 			// if(VR_FlatGrab_DragHold(e, h, entry + right * (side * half)))
-			t1 = qc::VR_FlatGrab_DragHold (self, e, h, entry + (right * (side * half))) != 0.0f;
-			if (QI (t1))
+			if (qc::VR_FlatGrab_DragHold (self, e, h, entry + (right * (side * half))) != 0.0f)
 			{
 				// VR_Hand_Busy(self, h, VR_HOLD_DRAG, e, "drag");
 				qc::VR_Hand_Busy (self, h, qk::VR_HOLD_DRAG, e, qstr::drag);
 				// self.vr_flatgrab_hands = self.vr_flatgrab_hands | VR_FlatGrab_HandBit(h);
 				t1 = self->vr_flatgrab_hands;
-				t1 = (float)((int)t1 | (int)qc::VR_FlatGrab_HandBit (h));
-				self.set (&qfields::vr_flatgrab_hands, t1);
+				self.set (&qfields::vr_flatgrab_hands, (float)((int)t1 | (int)qc::VR_FlatGrab_HandBit (h)));
 				// VR_Haptic_GrabProp(h);
 				qc::VR_Haptic_GrabProp (h);
 				// if(!took)
@@ -984,8 +837,8 @@ float VR_FlatGrab_TakeDrag (Ent self, Ent e, glm::vec3 eye, glm::vec3 aim, float
 	}
 	else
 	{
-		I (OFS_RETURN) = qc::VR_FlatGrenade_HandName (first).id ();
-		ternary_77525 = bi::sprintf (qstr::with_s_hand_2, F (OFS_RETURN)).id ();
+		t90 = qc::VR_FlatGrenade_HandName (first).id ();
+		ternary_77525 = bi::sprintf (qstr::with_s_hand_2, QF (t90)).id ();
 	}
 	bi::dprint (bi::sprintf (qstr::flat_grab_drags_s_0f_kg, E (e)->classname.bits (), t2, ternary_77525));
 	// return TRUE;
@@ -997,25 +850,22 @@ float VR_FlatGrab_TakeCarry (Ent e, glm::vec3 eye, glm::vec3 aim, float canMain,
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_TakeCarry);
+	int t93;
 	const Ent self = game::self ();
-	float t1 = F (77529); // (read before written on a path: the VM's slot)
-	float twoH, halfExt, wantDist, curDist, useDist, h, ternary, dist1h, t0;
-	glm::vec3 handMid, placeAt, handPos, placeAt_77524, v4;
+	float t1;
+	float twoH, halfExt, wantDist, curDist, useDist, h, dist1h;
+	glm::vec3 handMid, placeAt, handPos, placeAt_77524;
 	// float twoH = (canMain && canOff && propvalue(e, "two_hands") != 0);
-	t0 = canMain && canOff;
-	if (QI (t0))
-	{
-		t1 = bi::propvalue (e, qstr::two_hands) != 0.0f;
-	}
-	twoH = t0 && t1;
+	twoH = canMain && canOff && (bi::propvalue (e, qstr::two_hands) != 0.0f);
 	// float halfExt = clamp(vlen(e.maxs - e.mins) * 0.35, 4, 28);
 	halfExt = qc::clamp (qbi::vlen (E (e)->maxs - E (e)->mins) * 0.349999994f, 4.0f, 28.0f);
 	// if(twoH)
 	if (twoH != 0.0f)
 	{
 		// vector handMid = (VRGetHandPos(cVR_MainHand) + VRGetHandPos(cVR_OffHand)) * 0.5;
-		v4 = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
-		handMid = (v4 + ((self->handpos * 0.0f) + (self->offhandpos * 1.0f))) * 0.5f;
+		handMid = (((self->handpos * 1.0f) + (self->offhandpos * 0.0f)) +
+		           ((self->handpos * 0.0f) + (self->offhandpos * 1.0f))) *
+		          0.5f;
 		// float wantDist = max(clamp(cvar_hget(cvarh_vr_flat_grab_carry_dist), 8, 96), halfExt + 14);
 		wantDist = qbi::max_ (qc::clamp (qbi::cvar_hget (G->cvarh_vr_flat_grab_carry_dist), 8.0f, 96.0f), halfExt + 14.0f);
 		// float curDist = vlen(e.origin - handMid);
@@ -1031,8 +881,7 @@ float VR_FlatGrab_TakeCarry (Ent e, glm::vec3 eye, glm::vec3 aim, float canMain,
 		// VR_Carry_Start(self, cVR_MainHand, e);
 		qc::VR_Carry_Start (G->self, qk::cVR_MainHand, e);
 		// if(VR_Carry_Held(self, cVR_MainHand) != e)
-		t0 = qc::VR_Carry_Held (G->self, qk::cVR_MainHand) != e;
-		if (QI (t0))
+		if (qc::VR_Carry_Held (G->self, qk::cVR_MainHand) != e)
 		{
 			// return FALSE;
 			return 0.0f;
@@ -1055,15 +904,7 @@ float VR_FlatGrab_TakeCarry (Ent e, glm::vec3 eye, glm::vec3 aim, float canMain,
 		return 1.0f;
 	}
 	// float h = canMain ? cVR_MainHand : cVR_OffHand;
-	if (canMain != 0.0f)
-	{
-		ternary = qk::cVR_MainHand;
-	}
-	else
-	{
-		ternary = qk::cVR_OffHand;
-	}
-	h = ternary;
+	h = canMain != 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 	// vector handPos = VRGetHandPos(h);
 	handPos = (self->handpos * float (h != qk::cVR_OffHand)) + (self->offhandpos * float (h == qk::cVR_OffHand));
 	// vector placeAt = handPos;
@@ -1085,31 +926,26 @@ float VR_FlatGrab_TakeCarry (Ent e, glm::vec3 eye, glm::vec3 aim, float canMain,
 	// VR_Carry_Start(self, h, e);
 	qc::VR_Carry_Start (G->self, h, e);
 	// if(VR_Carry_Held(self, h) == e)
-	t1 = qc::VR_Carry_Held (G->self, h) == e;
-	if (QI (t1))
+	if (qc::VR_Carry_Held (G->self, h) == e)
 	{
 		// if(halfExt > 8)
 		if (halfExt > 8.0f)
 		{
 			// e.carry_offset_x = max(e.carry_offset_x, halfExt + 2);
-			F (OFS_RETURN) = qbi::max_ (E (e)->carry_offset.x, halfExt + 2.0f);
-			QSETF (e, fld::carry_offset_x, 221873, F (OFS_RETURN));
+			QSETF (e, fld::carry_offset_x, 221873, qbi::max_ (E (e)->carry_offset.x, halfExt + 2.0f));
 			// e.carry_offset_y = clamp(e.carry_offset_y, -8, 8);
-			F (OFS_RETURN) = qc::clamp (E (e)->carry_offset.y, -8.0f, 8.0f);
-			QSETF (e, fld::carry_offset_y, 221879, F (OFS_RETURN));
+			QSETF (e, fld::carry_offset_y, 221879, qc::clamp (E (e)->carry_offset.y, -8.0f, 8.0f));
 			// e.carry_offset_z = clamp(e.carry_offset_z, -6, 6);
-			F (OFS_RETURN) = qc::clamp (E (e)->carry_offset.z, -6.0f, 6.0f);
-			QSETF (e, fld::carry_offset_z, 221885, F (OFS_RETURN));
+			QSETF (e, fld::carry_offset_z, 221885, qc::clamp (E (e)->carry_offset.z, -6.0f, 6.0f));
 		}
 		// self.vr_flatgrab_hands = self.vr_flatgrab_hands | VR_FlatGrab_HandBit(h);
 		t1 = self->vr_flatgrab_hands;
-		t1 = (float)((int)t1 | (int)qc::VR_FlatGrab_HandBit (h));
-		self.set (&qfields::vr_flatgrab_hands, t1);
+		self.set (&qfields::vr_flatgrab_hands, (float)((int)t1 | (int)qc::VR_FlatGrab_HandBit (h)));
 		// vr_flatgrab_count++;
 		G->vr_flatgrab_count = G->vr_flatgrab_count + 1.0f;
 		// dprint(sprintf("flat grab: took %s with %s hand\n", e.classname, VR_FlatGrenade_HandName(h)));
-		I (OFS_RETURN) = qc::VR_FlatGrenade_HandName (h).id ();
-		bi::dprint (bi::sprintf (qstr::flat_grab_took_s_with_s, E (e)->classname.bits (), F (OFS_RETURN)));
+		t93 = qc::VR_FlatGrenade_HandName (h).id ();
+		bi::dprint (bi::sprintf (qstr::flat_grab_took_s_with_s, E (e)->classname.bits (), QF (t93)));
 		// return TRUE;
 		return 1.0f;
 	}
@@ -1151,6 +987,7 @@ void VR_FlatGrab_EndReach (Ent self, float xHand)
 static float takeByHand (Ent self, Ent e, float xHand)
 {
 	QCPP_VM ();
+	int t90;
 	const bool off = xHand == qk::cVR_OffHand;
 	qc::VR_WP_Taken (e); // (a dead one's worn backpack comes off its back)
 	if (qc::VR_WallTorch_OnWall (e) != 0.0f)
@@ -1180,8 +1017,8 @@ static float takeByHand (Ent self, Ent e, float xHand)
 		self.set (&qfields::vr_flatgrab_hands,
 		          (float)((int)self->vr_flatgrab_hands | (int)qc::VR_FlatGrab_HandBit (xHand)));
 		G->vr_flatgrab_count = G->vr_flatgrab_count + 1.0f;
-		I (OFS_RETURN) = qc::VR_FlatGrenade_HandName (xHand).id ();
-		bi::dprint (bi::sprintf (qstr::flat_grab_took_s_with_s, E (e)->classname.bits (), F (OFS_RETURN)));
+		t90 = qc::VR_FlatGrenade_HandName (xHand).id ();
+		bi::dprint (bi::sprintf (qstr::flat_grab_took_s_with_s, E (e)->classname.bits (), QF (t90)));
 	}
 	else if (e->solid != 0.0f && E (e)->carry_player == G->world)
 	{
@@ -1338,19 +1175,12 @@ float VR_FlatGrab_TakeHandTouch (Ent e, float canMain, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_TakeHandTouch);
-	float h, ternary, t1;
+	int t90, t91, t92;
+	float h, t1;
 	int oldSelf, oldOther;
 	glm::vec3 oldOrg, oldAng, handPos, grabPoint;
 	// float h = canMain ? cVR_MainHand : cVR_OffHand;
-	if (canMain != 0.0f)
-	{
-		ternary = qk::cVR_MainHand;
-	}
-	else
-	{
-		ternary = qk::cVR_OffHand;
-	}
-	h = ternary;
+	h = canMain != 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 	// vector oldOrg = e.origin;
 	oldOrg = E (e)->origin;
 	// vector oldAng = e.angles;
@@ -1387,8 +1217,8 @@ float VR_FlatGrab_TakeHandTouch (Ent e, float canMain, float)
 	// other = oldOther;
 	G->other = Ent (oldOther);
 	// if(VR_Carry_Held(self, h) != world)
-	I (OFS_RETURN) = qc::VR_Carry_Held (G->self, h).ofs ();
-	if (I (OFS_RETURN) != G->world.ofs ())
+	t90 = qc::VR_Carry_Held (G->self, h).ofs ();
+	if (t90 != G->world.ofs ())
 	{
 		// self.vr_flatgrab_hands = self.vr_flatgrab_hands | VR_FlatGrab_HandBit(h);
 		t1 = E (G->self)->vr_flatgrab_hands;
@@ -1397,8 +1227,8 @@ float VR_FlatGrab_TakeHandTouch (Ent e, float canMain, float)
 		// vr_flatgrab_count++;
 		G->vr_flatgrab_count = G->vr_flatgrab_count + 1.0f;
 		// dprint(sprintf("flat grab: took %s with %s hand\n", e.classname, VR_FlatGrenade_HandName(h)));
-		I (OFS_RETURN) = qc::VR_FlatGrenade_HandName (h).id ();
-		bi::dprint (bi::sprintf (qstr::flat_grab_took_s_with_s, E (e)->classname.bits (), F (OFS_RETURN)));
+		t91 = qc::VR_FlatGrenade_HandName (h).id ();
+		bi::dprint (bi::sprintf (qstr::flat_grab_took_s_with_s, E (e)->classname.bits (), QF (t91)));
 		// return TRUE;
 		return 1.0f;
 	}
@@ -1410,8 +1240,8 @@ float VR_FlatGrab_TakeHandTouch (Ent e, float canMain, float)
 		// vr_flatgrab_count++;
 		G->vr_flatgrab_count = G->vr_flatgrab_count + 1.0f;
 		// dprint(sprintf("flat grab: equipped weapon %s with %s hand\n", e.classname, VR_FlatGrenade_HandName(h)));
-		I (OFS_RETURN) = qc::VR_FlatGrenade_HandName (h).id ();
-		bi::dprint (bi::sprintf (qstr::flat_grab_equipped_weapon_s_with, E (e)->classname.bits (), F (OFS_RETURN)));
+		t92 = qc::VR_FlatGrenade_HandName (h).id ();
+		bi::dprint (bi::sprintf (qstr::flat_grab_equipped_weapon_s_with, E (e)->classname.bits (), QF (t92)));
 		// return TRUE;
 		return 1.0f;
 	}
@@ -1425,6 +1255,7 @@ float VR_FlatGrab_TakeHandTouch (Ent e, float canMain, float)
 float VR_FlatGrab_TakePickup (Ent self, Ent e, float canMain)
 {
 	QCPP_VM ();
+	int t90;
 	const float h = canMain != 0.0f ? 1.0f : 0.0f;
 	const float cls = e->classname.bits ();
 	const float items0 = self->items;
@@ -1450,8 +1281,8 @@ float VR_FlatGrab_TakePickup (Ent self, Ent e, float canMain)
 	if (taken)
 	{
 		G->vr_flatgrab_count = G->vr_flatgrab_count + 1.0f;
-		I (OFS_RETURN) = qc::VR_FlatGrenade_HandName (h).id ();
-		bi::dprint (bi::sprintf (qstr::flat_grab_took_s_with_s, cls, F (OFS_RETURN)));
+		t90 = qc::VR_FlatGrenade_HandName (h).id ();
+		bi::dprint (bi::sprintf (qstr::flat_grab_took_s_with_s, cls, QF (t90)));
 	}
 	return taken ? 1.0f : 0.0f;
 }
@@ -1462,22 +1293,12 @@ float VR_FlatGrab_TryGrab ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_TryGrab);
 	const Ent self = game::self ();
-	float t1 = F (82540); // (read before written on a path: the VM's slot)
+	float t1;
 	float canMain, canOff, reach, ok, ternary, t0;
 	int e;
 	glm::vec3 eye, aim;
 	// if(!VR_FlatPlay(self) || self.health <= 0 || !self.ishuman)
-	t0 = !qc::VR_FlatPlay (G->self);
-	if (!QI (t0))
-	{
-		t1 = self->health <= 0.0f;
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = !self->ishuman;
-	}
-	if (t0 || t1)
+	if (!qc::VR_FlatPlay (G->self) || (self->health <= 0.0f) || !self->ishuman)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1542,31 +1363,21 @@ float VR_FlatGrab_TryGrab ()
 	if (e == G->world.ofs ())
 	{
 		// dprint(sprintf("flat grab: nothing grabbable in reach (%.2f m)\n", reach / VRMetersToUnits()));
-		t0 = reach / qc::VRMetersToUnits ();
-		bi::dprint (bi::sprintf (qstr::flat_grab_nothing_grabbable_in_reach, t0));
+		bi::dprint (bi::sprintf (qstr::flat_grab_nothing_grabbable_in_reach, reach / qc::VRMetersToUnits ()));
 		// return FALSE;
 		return 0.0f;
 	}
 	// float ok = FALSE;
 	ok = 0.0f;
 	// dprint(sprintf("flat grab: target %s, %.0f kg, %.2f m away (reach %.2f m)\n", e.classname, isragdoll(e) ? 0 : propvalue(e, "mass"),
-	t0 = bi::isragdoll (Ent (e)) != 0.0f;
-	if (QI (t0))
-	{
-		ternary = 0.0f;
-	}
-	else
-	{
-		ternary = bi::propvalue (Ent (e), qstr::mass);
-		// VR_FlatGrab_ReachDist(eye, vr_flatgrab_hitpt) / VRMetersToUnits(), reach / VRMetersToUnits()));
-	}
+	// VR_FlatGrab_ReachDist(eye, vr_flatgrab_hitpt) / VRMetersToUnits(), reach / VRMetersToUnits()));
+	ternary = bi::isragdoll (Ent (e)) != 0.0f ? 0.0f : bi::propvalue (Ent (e), qstr::mass);
 	t0 = qc::VR_FlatGrab_ReachDist (self, eye, G->vr_flatgrab_hitpt);
 	t0 = t0 / qc::VRMetersToUnits ();
 	t1 = reach / qc::VRMetersToUnits ();
 	bi::dprint (bi::sprintf (qstr::flat_grab_target_s_0f_kg, E (e)->classname.bits (), ternary, t0, t1));
 	// if(isragdoll(e))
-	t0 = bi::isragdoll (Ent (e)) != 0.0f;
-	if (QI (t0))
+	if (bi::isragdoll (Ent (e)) != 0.0f)
 	{
 		// ok = VR_FlatGrab_TakeRagdoll(e, canMain, canOff, reach, aim);
 		ok = qc::VR_FlatGrab_TakeRagdoll (self, Ent (e), canMain, canOff, reach, aim);
@@ -1609,9 +1420,7 @@ void VR_FlatGrab_ReleaseHeld (Ent self, Ent xRag, glm::vec3 xVel)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_ReleaseHeld);
 	float t1 = F (82540); // (read before written on a path: the VM's slot)
-	float dragged, h, ternary, hadOff, hadMain, t0;
-	int ternary_77506;
-	glm::vec3 v0;
+	float dragged, h, hadOff, hadMain, t0;
 	// if(xRag == world)
 	if (xRag == G->world)
 	{
@@ -1619,8 +1428,7 @@ void VR_FlatGrab_ReleaseHeld (Ent self, Ent xRag, glm::vec3 xVel)
 		return;
 	}
 	// if(!isragdoll(xRag))
-	t0 = bi::isragdoll (xRag);
-	if (!QI (t0))
+	if (!QI (bi::isragdoll (xRag)))
 	{
 		// float dragged = FALSE;
 		dragged = 0.0f;
@@ -1633,26 +1441,10 @@ void VR_FlatGrab_ReleaseHeld (Ent self, Ent xRag, glm::vec3 xVel)
 			if (!(h <= qk::cVR_MainHand))
 				break;
 			// if(VR_Hand_Kind(self, h) == VR_HOLD_DRAG && VR_Hand_BusyEnt(self, h) == xRag)
-			if (h == qk::cVR_OffHand)
-			{
-				ternary = self->vr_hold_kind_off;
-			}
-			else
-			{
-				ternary = self->vr_hold_kind_main;
-			}
-			t0 = ternary == qk::VR_HOLD_DRAG;
+			t0 = (h == qk::cVR_OffHand ? self->vr_hold_kind_off : self->vr_hold_kind_main) == qk::VR_HOLD_DRAG;
 			if (QI (t0))
 			{
-				if (h == qk::cVR_OffHand)
-				{
-					ternary_77506 = self->vr_hold_ent_off.ofs ();
-				}
-				else
-				{
-					ternary_77506 = self->vr_hold_ent_main.ofs ();
-				}
-				t1 = ternary_77506 == xRag.ofs ();
+				t1 = (h == qk::cVR_OffHand ? self->vr_hold_ent_off.ofs () : self->vr_hold_ent_main.ofs ()) == xRag.ofs ();
 			}
 			if (t0 && t1)
 			{
@@ -1669,8 +1461,7 @@ void VR_FlatGrab_ReleaseHeld (Ent self, Ent xRag, glm::vec3 xVel)
 		if (dragged && qvne (xVel, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
 			// xRag.velocity = xVel * VR_Thrown_Lenient(xRag);
-			v0 = xVel * qc::VR_Thrown_Lenient (xRag);
-			xRag.set (&qfields::velocity, v0);
+			xRag.set (&qfields::velocity, xVel * qc::VR_Thrown_Lenient (xRag));
 			// VR_Throw_SelfStart(xRag, self);
 			qc::VR_Throw_SelfStart (xRag, self);
 		}
@@ -1691,8 +1482,7 @@ void VR_FlatGrab_ReleaseHeld (Ent self, Ent xRag, glm::vec3 xVel)
 		// VR_Ragdoll_LetGo(cVR_OffHand, xRag);
 		qc::VR_Ragdoll_LetGo (self, qk::cVR_OffHand, xRag);
 		// self.vr_flatgrab_hands = self.vr_flatgrab_hands - (self.vr_flatgrab_hands & 1);
-		t0 = self->vr_flatgrab_hands - (float)((int)self->vr_flatgrab_hands & (int)1.0f);
-		self.set (&qfields::vr_flatgrab_hands, t0);
+		self.set (&qfields::vr_flatgrab_hands, self->vr_flatgrab_hands - (float)((int)self->vr_flatgrab_hands & (int)1.0f));
 	}
 	// if(hadMain)
 	if (hadMain != 0.0f)
@@ -1702,8 +1492,7 @@ void VR_FlatGrab_ReleaseHeld (Ent self, Ent xRag, glm::vec3 xVel)
 		// VR_Ragdoll_LetGo(cVR_MainHand, xRag);
 		qc::VR_Ragdoll_LetGo (self, qk::cVR_MainHand, xRag);
 		// self.vr_flatgrab_hands = self.vr_flatgrab_hands - (self.vr_flatgrab_hands & 2);
-		t0 = self->vr_flatgrab_hands - (float)((int)self->vr_flatgrab_hands & (int)2.0f);
-		self.set (&qfields::vr_flatgrab_hands, t0);
+		self.set (&qfields::vr_flatgrab_hands, self->vr_flatgrab_hands - (float)((int)self->vr_flatgrab_hands & (int)2.0f));
 	}
 	// };
 }
@@ -1714,7 +1503,7 @@ void VR_FlatGrab_ReleaseAll ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_ReleaseAll);
 	const Ent self = game::self ();
-	float released, h, bit, ternary, t0;
+	float released, h, bit;
 	int e;
 	// if(!self.vr_flatgrab_hands)
 	if (!QI (self->vr_flatgrab_hands))
@@ -1755,15 +1544,7 @@ void VR_FlatGrab_ReleaseAll ()
 			if (e != G->world.ofs ())
 			{
 				// if(VR_Hand_Kind(self, h) == VR_HOLD_DRAG)
-				if (h == qk::cVR_OffHand)
-				{
-					ternary = self->vr_hold_kind_off;
-				}
-				else
-				{
-					ternary = self->vr_hold_kind_main;
-				}
-				if (ternary == qk::VR_HOLD_DRAG)
+				if ((h == qk::cVR_OffHand ? self->vr_hold_kind_off : self->vr_hold_kind_main) == qk::VR_HOLD_DRAG)
 				{
 					// VR_FlatGrab_LetGoDrag(h);
 					qc::VR_FlatGrab_LetGoDrag (self, h);
@@ -1775,8 +1556,7 @@ void VR_FlatGrab_ReleaseAll ()
 				}
 				else
 				{
-					t0 = bi::isragdoll (Ent (e)) != 0.0f;
-					if (QI (t0))
+					if (bi::isragdoll (Ent (e)) != 0.0f)
 					{
 						// VR_FlatGrab_ReleaseHeld(e, '0 0 0');
 						qc::VR_FlatGrab_ReleaseHeld (self, Ent (e), glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -1788,8 +1568,7 @@ void VR_FlatGrab_ReleaseAll ()
 					}
 					else
 					{
-						t0 = qc::VR_Forcegrab_FlatDropHand (h) != 0.0f;
-						if (QI (t0))
+						if (qc::VR_Forcegrab_FlatDropHand (h) != 0.0f)
 						{
 							// dprint(sprintf("flat grab: released %s\n", e.classname));
 							bi::dprint (bi::sprintf (qstr::flat_grab_released_s_nl, E (e)->classname.bits ()));
@@ -1800,8 +1579,8 @@ void VR_FlatGrab_ReleaseAll ()
 					}
 				}
 			}
-			t0 = self->vr_flatgrab_hands - (float)((int)self->vr_flatgrab_hands & (int)bit);
-			self.set (&qfields::vr_flatgrab_hands, t0);
+			self.set (&qfields::vr_flatgrab_hands,
+			          self->vr_flatgrab_hands - (float)((int)self->vr_flatgrab_hands & (int)bit));
 		}
 		// h = h + 1;
 		h = h + 1.0f;
@@ -1832,12 +1611,7 @@ float VR_FlatGrab_CatchTry ()
 	bool t1;
 	// if(time > self.vr_flatcatch_until || time >= vr_gren_fuse_last || !VR_Grenade_On(FALSE))
 	t1 = G->time >= G->vr_gren_fuse_last;
-	t0 = (G->time > self->vr_flatcatch_until) || t1;
-	if (!QI (t0))
-	{
-		t1 = !qc::VR_Grenade_On (0.0f);
-	}
-	if (t0 || t1)
+	if ((G->time > self->vr_flatcatch_until) || t1 || !qc::VR_Grenade_On (0.0f))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1858,8 +1632,7 @@ float VR_FlatGrab_CatchTry ()
 		if (!g_)
 			break;
 		// if(!VR_Grenade_Catchable(g))
-		t0 = qc::VR_Grenade_Catchable (Ent (g_));
-		if (!QI (t0))
+		if (!QI (qc::VR_Grenade_Catchable (Ent (g_))))
 		{
 			// continue;
 			// vector at = g.origin + (g.mins + g.maxs) * 0.5;
@@ -1885,8 +1658,7 @@ float VR_FlatGrab_CatchTry ()
 				h = -1.0f;
 				// if(VR_Grenade_HandCatches(cVR_MainHand, VR_Blow(cVR_MainHand)))
 				I (OFS_RETURN) = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
-				t0 = qc::VR_Grenade_HandCatches (self, qk::cVR_MainHand, Ent (QI (F (OFS_RETURN)))) != 0.0f;
-				if (QI (t0))
+				if (qc::VR_Grenade_HandCatches (self, qk::cVR_MainHand, Ent (QI (F (OFS_RETURN)))) != 0.0f)
 				{
 					// h = cVR_MainHand;
 					h = qk::cVR_MainHand;
@@ -1895,8 +1667,7 @@ float VR_FlatGrab_CatchTry ()
 				else
 				{
 					I (OFS_RETURN) = qc::VR_Blow (self, 0.0f).ofs ();
-					t0 = qc::VR_Grenade_HandCatches (self, 0.0f, Ent (QI (F (OFS_RETURN)))) != 0.0f;
-					if (QI (t0))
+					if (qc::VR_Grenade_HandCatches (self, 0.0f, Ent (QI (F (OFS_RETURN)))) != 0.0f)
 					{
 						// h = cVR_OffHand;
 						h = qk::cVR_OffHand;
@@ -1933,10 +1704,11 @@ float VR_FlatGrab_CatchOpen ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_CatchOpen);
+	float t90;
 	const Ent self = game::self ();
 	// self.vr_flatcatch_until = time + clamp(cvar_hget(cvarh_vr_flat_grab_catch_window), 0.05, 1);
-	F (OFS_RETURN) = qc::clamp (qbi::cvar_hget (G->cvarh_vr_flat_grab_catch_window), 0.0500000007f, 1.0f);
-	self.set (&qfields::vr_flatcatch_until, G->time + F (OFS_RETURN));
+	t90 = qc::clamp (qbi::cvar_hget (G->cvarh_vr_flat_grab_catch_window), 0.0500000007f, 1.0f);
+	self.set (&qfields::vr_flatcatch_until, G->time + t90);
 	// return VR_FlatGrab_CatchTry();
 	return qc::VR_FlatGrab_CatchTry ();
 }
@@ -1947,15 +1719,8 @@ void VR_FlatGrab_Toggle ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_Toggle);
 	const Ent self = game::self ();
-	float t1 = F (82540); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(!VR_FlatPlay(self) || self.health <= 0 || !self.ishuman)
-	t0 = !qc::VR_FlatPlay (G->self);
-	if (!QI (t0))
-	{
-		t1 = self->health <= 0.0f;
-	}
-	if ((t0 || t1) || !self->ishuman)
+	if ((!qc::VR_FlatPlay (G->self) || (self->health <= 0.0f)) || !self->ishuman)
 	{
 		// return;
 		return;
@@ -1965,8 +1730,7 @@ void VR_FlatGrab_Toggle ()
 	// self.vr_flatgrab_hold_done = FALSE;
 	self.set (&qfields::vr_flatgrab_hold_done, 0.0f);
 	// if(VR_FlatGrab_CatchOpen()) // (a grenade coming at him caught: that is all this press does)
-	t0 = qc::VR_FlatGrab_CatchOpen () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_FlatGrab_CatchOpen () != 0.0f)
 	{
 		// return;
 		return;
@@ -1990,15 +1754,9 @@ void VR_FlatGrab_HoldStart ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatGrab_HoldStart);
 	const Ent self = game::self ();
-	float t1 = F (82540); // (read before written on a path: the VM's slot)
-	float fresh, t0;
+	float fresh;
 	// if(!VR_FlatPlay(self) || self.health <= 0 || !self.ishuman)
-	t0 = !qc::VR_FlatPlay (G->self);
-	if (!QI (t0))
-	{
-		t1 = self->health <= 0.0f;
-	}
-	if ((t0 || t1) || !self->ishuman)
+	if ((!qc::VR_FlatPlay (G->self) || (self->health <= 0.0f)) || !self->ishuman)
 	{
 		// return;
 		return;
@@ -2018,8 +1776,7 @@ void VR_FlatGrab_HoldStart ()
 		return;
 	}
 	// if(self.vr_flatgrab_hands || self.vr_flatgrab_hold_done)
-	t0 = self->vr_flatgrab_hands;
-	if (t0 || self->vr_flatgrab_hold_done)
+	if (self->vr_flatgrab_hands || self->vr_flatgrab_hold_done)
 	{
 		// return;
 		return;
@@ -2054,8 +1811,8 @@ void VR_FlatGrab_Frame ()
 	const FnFrame frame (fnum::VR_FlatGrab_Frame);
 	const Ent self = game::self ();
 	float t1 = F (82540); // (read before written on a path: the VM's slot)
-	float h, ternary, before, bit, ternary_77503, t0;
-	int e, ternary_77505, ternary_77506;
+	float h, before, bit, ternary_77503, t0;
+	int e;
 	// if(self.vr_flatcatch_until) // (H's catch window: VR_FlatGrab_CatchTry)
 	if (self->vr_flatcatch_until != 0.0f)
 	{
@@ -2099,15 +1856,7 @@ void VR_FlatGrab_Frame ()
 			if (!(h <= qk::cVR_MainHand))
 				break;
 			// if(VR_Hand_Kind(self, h) == VR_HOLD_DRAG)
-			if (h == qk::cVR_OffHand)
-			{
-				ternary = self->vr_hold_kind_off;
-			}
-			else
-			{
-				ternary = self->vr_hold_kind_main;
-			}
-			if (ternary == qk::VR_HOLD_DRAG)
+			if ((h == qk::cVR_OffHand ? self->vr_hold_kind_off : self->vr_hold_kind_main) == qk::VR_HOLD_DRAG)
 			{
 				// VR_FlatGrab_LetGoDrag(h);
 				qc::VR_FlatGrab_LetGoDrag (self, h);
@@ -2149,26 +1898,11 @@ void VR_FlatGrab_Frame ()
 		}
 		else
 		{
-			if (h == qk::cVR_OffHand)
-			{
-				ternary_77503 = self->vr_hold_kind_off;
-			}
-			else
-			{
-				ternary_77503 = self->vr_hold_kind_main;
-			}
+			ternary_77503 = h == qk::cVR_OffHand ? self->vr_hold_kind_off : self->vr_hold_kind_main;
 			if (ternary_77503 == qk::VR_HOLD_DRAG)
 			{
 				// entity e = VR_Hand_BusyEnt(self, h);
-				if (h == qk::cVR_OffHand)
-				{
-					ternary_77505 = self->vr_hold_ent_off.ofs ();
-				}
-				else
-				{
-					ternary_77505 = self->vr_hold_ent_main.ofs ();
-				}
-				e = ternary_77505;
+				e = h == qk::cVR_OffHand ? self->vr_hold_ent_off.ofs () : self->vr_hold_ent_main.ofs ();
 				// if(e == world || e.model == string_null || !VR_FlatGrab_DragHold(e, h, '0 0 0'))
 				t0 = e == G->world.ofs ();
 				if (!QI (t0))
@@ -2184,15 +1918,9 @@ void VR_FlatGrab_Frame ()
 				{
 					// dprint(sprintf("flat grab: the %s hand loses its hold on the dragged %s\n", VR_FlatGrenade_HandName(h), e == world ? "prop" : e.classname));
 					t1 = qc::VR_FlatGrenade_HandName (h).bits ();
-					if (e == G->world.ofs ())
-					{
-						ternary_77506 = qstr::prop.id ();
-					}
-					else
-					{
-						ternary_77506 = E (e)->classname.id ();
-					}
-					bi::dprint (bi::sprintf (qstr::flat_grab_the_s_hand_loses, t1, ternary_77506));
+					bi::dprint (bi::sprintf (qstr::flat_grab_the_s_hand_loses,
+					                         t1,
+					                         e == G->world.ofs () ? qstr::prop.id () : E (e)->classname.id ()));
 					// VR_FlatGrab_LetGoDrag(h);
 					qc::VR_FlatGrab_LetGoDrag (self, h);
 				}

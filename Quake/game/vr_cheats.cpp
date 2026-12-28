@@ -16,15 +16,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -143,15 +134,9 @@ void VR_Cheat_Die (float xHow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Cheat_Die);
-	float ternary, t0;
 	int blow;
 	// if(deathmatch || self.health <= 0)
-	t0 = G->deathmatch != 0.0f;
-	if (!QI (t0))
-	{
-		t0 = E (G->self)->health <= 0.0f;
-	}
-	if (G->deathmatch || t0)
+	if (G->deathmatch || (G->deathmatch != 0.0f) || (E (G->self)->health <= 0.0f))
 	{
 		// return;
 		return;
@@ -161,8 +146,7 @@ void VR_Cheat_Die (float xHow)
 	// self.invincible_finished = 0;
 	game::self ().set (&qfields::invincible_finished, 0.0f);
 	// self.flags = self.flags - (self.flags & FL_GODMODE);
-	t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_GODMODE);
-	game::self ().set (&qfields::flags, t0);
+	game::self ().set (&qfields::flags, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_GODMODE));
 	// if(xHow == 1)
 	if (xHow == 1.0f)
 	{
@@ -182,16 +166,7 @@ void VR_Cheat_Die (float xHow)
 		return;
 	}
 	// T_Damage(self, world, world, self.health + (xHow == 2 ? 60 : 5));
-	t0 = E (G->self)->health;
-	if (xHow == 2.0f)
-	{
-		ternary = 60.0f;
-	}
-	else
-	{
-		ternary = 5.0f;
-	}
-	qc::T_Damage (G->self, G->world, G->world, t0 + ternary);
+	qc::T_Damage (G->self, G->world, G->world, E (G->self)->health + (xHow == 2.0f ? 60.0f : 5.0f));
 	// };
 }
 
@@ -223,22 +198,15 @@ void VR_Cheat_AmmoFrame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Cheat_AmmoFrame);
-	float before, t0;
+	float before;
 	// if(deathmatch || !cvar_hget(cvarh_vr_cheat_ammo))
-	t0 = G->deathmatch != 0.0f;
-	if (!QI (t0))
-	{
-		t0 = !qbi::cvar_hget (G->cvarh_vr_cheat_ammo);
-	}
-	if (G->deathmatch || t0)
+	if (G->deathmatch || (G->deathmatch != 0.0f) || !qbi::cvar_hget (G->cvarh_vr_cheat_ammo))
 	{
 		// return;
 		return;
 	}
 	// float before = self.ammo_shells + self.ammo_nails + self.ammo_rockets + self.ammo_cells;
-	t0 = self->ammo_shells + self->ammo_nails;
-	t0 = t0 + self->ammo_rockets;
-	before = t0 + self->ammo_cells;
+	before = ((self->ammo_shells + self->ammo_nails) + self->ammo_rockets) + self->ammo_cells;
 	// self.ammo_shells = max(self.ammo_shells, 100);
 	self.set (&qfields::ammo_shells, qbi::max_ (self->ammo_shells, 100.0f));
 	// self.ammo_nails = max(self.ammo_nails, 200);
@@ -248,16 +216,14 @@ void VR_Cheat_AmmoFrame (Ent self)
 	// self.ammo_cells = max(self.ammo_cells, 200);
 	self.set (&qfields::ammo_cells, qbi::max_ (self->ammo_cells, 200.0f));
 	// if(VR_Pack_AmmoAvailable(AID_LAVA_NAILS)) { self.ammo_lava_nails = max(self.ammo_lava_nails, 200); }
-	t0 = qc::VR_Pack_AmmoAvailable (qk::AID_LAVA_NAILS) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Pack_AmmoAvailable (qk::AID_LAVA_NAILS) != 0.0f)
 	{
 		self.set (&qfields::ammo_lava_nails, qbi::max_ (self->ammo_lava_nails, 200.0f));
 	}
 	// self.ammo_multi_rockets = max(self.ammo_multi_rockets, 100);
 	self.set (&qfields::ammo_multi_rockets, qbi::max_ (self->ammo_multi_rockets, 100.0f));
 	// if(VR_Pack_AmmoAvailable(AID_PLASMA)) { self.ammo_plasma = max(self.ammo_plasma, 100); }
-	t0 = qc::VR_Pack_AmmoAvailable (qk::AID_PLASMA) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Pack_AmmoAvailable (qk::AID_PLASMA) != 0.0f)
 	{
 		self.set (&qfields::ammo_plasma, qbi::max_ (self->ammo_plasma, 100.0f));
 	}
@@ -266,9 +232,7 @@ void VR_Cheat_AmmoFrame (Ent self)
 	// VR_Cheat_FillClip(cVR_OffHand);
 	qc::VR_Cheat_FillClip (self, qk::cVR_OffHand);
 	// if(self.ammo_shells + self.ammo_nails + self.ammo_rockets + self.ammo_cells != before)
-	t0 = self->ammo_shells + self->ammo_nails;
-	t0 = t0 + self->ammo_rockets;
-	if ((t0 + self->ammo_cells) != before)
+	if ((((self->ammo_shells + self->ammo_nails) + self->ammo_rockets) + self->ammo_cells) != before)
 	{
 		// updateAmmoCounters();
 		qc::updateAmmoCounters (self);
@@ -281,103 +245,52 @@ float VR_Scene_IsRuntimeProp (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Scene_IsRuntimeProp);
-	int t1 = I (83987); // (read before written on a path: the VM's slot)
+	int t1;
 	int t0;
 	// if((e.classname == "vr_rope" || e.classname == "vr_chain") && e.vr_born > VR_SCENE_LOADED)
-	t0 = QI (QCPP_SEQ (E (e)->classname, qstr::vr_rope));
-	if (!t0)
-	{
-		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::vr_chain));
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (t0)
-	{
-		t1 = QI (E (e)->vr_born > qk::VR_SCENE_LOADED);
-	}
-	if (QF (t0) && QF (t1))
+	if ((QCPP_SEQ (E (e)->classname, qstr::vr_rope) || QCPP_SEQ (E (e)->classname, qstr::vr_chain)) &&
+	    (E (e)->vr_born > qk::VR_SCENE_LOADED))
 	{
 		// return TRUE; // (a climbable rope the toolgun made: no model, drawn by the engine; vr_ropes.qc)
 		return 1.0f;
 	}
 	// if(e.vr_born <= VR_SCENE_LOADED || !e.model)
-	t0 = QI (E (e)->vr_born <= qk::VR_SCENE_LOADED);
-	if (!t0)
-	{
-		t1 = QI (QCPP_SNOT (E (e)->model));
-	}
-	if (QF (t0) || QF (t1))
+	if ((E (e)->vr_born <= qk::VR_SCENE_LOADED) || QCPP_SNOT (E (e)->model))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if((e.flags & (FL_MONSTER | FL_CLIENT)) || e.solid == SOLID_BSP)
 	t0 = QI ((float)((int)E (e)->flags & (int)40.0f));
-	t1 = QI (QF (t0) != 0.0f);
-	if (!t1)
-	{
-		t1 = QI (E (e)->solid == qk::SOLID_BSP);
-	}
-	if (QF (t0) || QF (t1))
+	if (QF (t0) || (QF (t0) != 0.0f) || (E (e)->solid == qk::SOLID_BSP))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(e.movetype == MOVETYPE_FLYMISSILE || e.movetype == MOVETYPE_PUSH || e.movetype == MOVETYPE_NOCLIP)
-	t0 = QI (E (e)->movetype == qk::MOVETYPE_FLYMISSILE);
-	if (!t0)
-	{
-		t1 = QI (E (e)->movetype == qk::MOVETYPE_PUSH);
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		t1 = QI (E (e)->movetype == qk::MOVETYPE_NOCLIP);
-	}
-	if (QF (t0) || QF (t1))
+	if ((E (e)->movetype == qk::MOVETYPE_FLYMISSILE) || (E (e)->movetype == qk::MOVETYPE_PUSH) ||
+	    (E (e)->movetype == qk::MOVETYPE_NOCLIP))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(e.classname == "vr_wornpack" && e.vr_wp_state != VR_WP_STATE_OFF)
-	t0 = QI (QCPP_SEQ (E (e)->classname, qstr::vr_wornpack));
-	if (t0)
-	{
-		t1 = QI (E (e)->vr_wp_state != 3.0f);
-	}
-	if (QF (t0) && QF (t1))
+	if (QCPP_SEQ (E (e)->classname, qstr::vr_wornpack) && (E (e)->vr_wp_state != 3.0f))
 	{
 		// return FALSE; // (a pack on a wearer's back, living or dead: part of it, gone with it)
 		return 0.0f;
 	}
 	// if(e.vr_rigid || e.classname == "thrown_weapon" || e.classname == "vr_crate_piece" || e.model == "progs/backpack.mdl")
 	t0 = QI (E (e)->vr_rigid);
-	t1 = QI (QF (t0) != 0.0f);
-	if (!t1)
-	{
-		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon));
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::vr_crate_piece));
-	}
-	t0 = QI (QF (t0) || QF (t1));
-	if (!t0)
-	{
-		t1 = QI (QCPP_SEQ (E (e)->model, qstr::progs_backpack_mdl));
-	}
-	if (QF (t0) || QF (t1))
+	t1 = QI ((QF (t0) != 0.0f) || QCPP_SEQ (E (e)->classname, qstr::thrown_weapon));
+	if (QF (t0) || QF (t1) || QCPP_SEQ (E (e)->classname, qstr::vr_crate_piece) ||
+	    QCPP_SEQ (E (e)->model, qstr::progs_backpack_mdl))
 	{
 		// return TRUE;
 		return 1.0f;
 	}
 	// return e.movetype == MOVETYPE_TOSS || e.movetype == MOVETYPE_BOUNCE;
-	t0 = QI (E (e)->movetype == qk::MOVETYPE_TOSS);
-	if (!t0)
-	{
-		t1 = QI (E (e)->movetype == qk::MOVETYPE_BOUNCE);
-	}
-	return QF (t0) || QF (t1);
+	return (E (e)->movetype == qk::MOVETYPE_TOSS) || (E (e)->movetype == qk::MOVETYPE_BOUNCE);
 }
 
 // vr_cheats.qc:155
@@ -386,7 +299,6 @@ float VR_Scene_Kind (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Scene_Kind);
 	float t0;
-	int t1 = I (83987); // (read before written on a path: the VM's slot)
 	// if(e.flags & FL_CLIENT)
 	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -400,21 +312,10 @@ float VR_Scene_Kind (Ent e)
 		return qk::VR_SCENE_FIRES;
 	}
 	// if(e.classname == "vr_limb_fountain" || e.classname == "vr_decap_fountain")
-	t0 = QCPP_SEQ (E (e)->classname, qstr::vr_limb_fountain);
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::vr_decap_fountain));
-	}
-	if (t0 || QF (t1))
+	if (QCPP_SEQ (E (e)->classname, qstr::vr_limb_fountain) || QCPP_SEQ (E (e)->classname, qstr::vr_decap_fountain))
 	{
 		// if((e.owner.flags & FL_MONSTER) && e.owner.health <= 0)
-		t0 = (float)((int)E (E (e)->owner)->flags & (int)qk::FL_MONSTER);
-		t1 = QI (t0 != 0.0f);
-		if (t1)
-		{
-			t1 = QI (E (E (e)->owner)->health <= 0.0f);
-		}
-		if (t0 && QF (t1))
+		if ((float)((int)E (E (e)->owner)->flags & (int)qk::FL_MONSTER) && (E (E (e)->owner)->health <= 0.0f))
 		{
 			// return VR_SCENE_GIBS | VR_SCENE_CORPSES;
 			return 3.0f;
@@ -424,29 +325,13 @@ float VR_Scene_Kind (Ent e)
 	}
 	// if(e.vr_gib || e.classname == "vr_smallgib" || e.classname == "vr_limb")
 	t0 = E (e)->vr_gib;
-	t1 = QI (t0 != 0.0f);
-	if (!t1)
-	{
-		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::vr_smallgib));
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (E (e)->classname, qstr::vr_limb));
-	}
-	if (t0 || QF (t1))
+	if (t0 || (t0 != 0.0f) || QCPP_SEQ (E (e)->classname, qstr::vr_smallgib) || QCPP_SEQ (E (e)->classname, qstr::vr_limb))
 	{
 		// return VR_SCENE_GIBS;
 		return qk::VR_SCENE_GIBS;
 	}
 	// if((e.flags & FL_MONSTER) && e.health <= 0)
-	t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-	t1 = QI (t0 != 0.0f);
-	if (t1)
-	{
-		t1 = QI (E (e)->health <= 0.0f);
-	}
-	if (t0 && QF (t1))
+	if ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health <= 0.0f))
 	{
 		// return VR_SCENE_CORPSES;
 		return qk::VR_SCENE_CORPSES;
@@ -458,8 +343,7 @@ float VR_Scene_Kind (Ent e)
 		return qk::VR_SCENE_CORPSES;
 	}
 	// if(VR_Scene_IsRuntimeProp(e))
-	t0 = qc::VR_Scene_IsRuntimeProp (e) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Scene_IsRuntimeProp (e) != 0.0f)
 	{
 		// return VR_SCENE_PROPS;
 		return qk::VR_SCENE_PROPS;
@@ -526,7 +410,7 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Scene_Clean);
 	float gibs, heads, limbs, sgibs, brains, fountains, corpses, props, fires, held, removed, kind, t0, t1;
-	int e, ternary, ternary_77515;
+	int e, ternary_77515;
 	// float gibs = 0, heads = 0, limbs = 0, sgibs = 0, brains = 0, fountains = 0, corpses = 0, props = 0;
 	gibs = 0.0f;
 	heads = 0.0f;
@@ -561,13 +445,7 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 			}
 			else
 			{
-				t0 = (float)((int)kind & (int)qk::VR_SCENE_CORPSES);
-				t1 = t0 != 0.0f;
-				if (QI (t1))
-				{
-					t1 = !(float)((int)kind & 1);
-				}
-				if (t0 && t1)
+				if ((float)((int)kind & (int)qk::VR_SCENE_CORPSES) && !(float)((int)kind & 1))
 				{
 					corpses = corpses + 1.0f;
 					// else if(e.classname == "vr_smallgib") { sgibs++; if(e.vr_sgib_brain) { brains++; } }
@@ -594,18 +472,12 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 					{
 						t1 = QCPP_SNE (E (e)->classname, qstr::vr_limb_fountain);
 					}
-					t0 = t0 && t1;
-					if (QI (t0))
-					{
-						t1 = QCPP_SNE (E (e)->classname, qstr::vr_decap_fountain);
-					}
-					if (t0 && t1)
+					if (t0 && t1 && QCPP_SNE (E (e)->classname, qstr::vr_decap_fountain))
 					{
 						// gibs++;
 						gibs = gibs + 1.0f;
 						// if(e.vr_was_monster || e.vr_flies) { heads++; }
-						t0 = E (e)->vr_was_monster;
-						if (t0 || E (e)->vr_flies)
+						if (E (e)->vr_was_monster || E (e)->vr_flies)
 						{
 							heads = heads + 1.0f;
 						}
@@ -646,16 +518,14 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 	}
 	// }
 	// sprint(self, sprintf("scene%s: gibs %g (heads %g), limbs %g, small gibs %g (brains %g), ", xCountOnly ? "" : " before",
-	if (xCountOnly != 0.0f)
-	{
-		ternary = qstr::empty.id ();
-	}
-	else
-	{
-		ternary = qstr::before.id ();
-		// gibs, heads, limbs, sgibs, brains));
-	}
-	bi::sprintf (qstr::scene_s_gibs_g_heads_g, ternary, gibs, heads, limbs, sgibs, brains);
+	// gibs, heads, limbs, sgibs, brains));
+	bi::sprintf (qstr::scene_s_gibs_g_heads_g,
+	             xCountOnly != 0.0f ? qstr::empty.id () : qstr::before.id (),
+	             gibs,
+	             heads,
+	             limbs,
+	             sgibs,
+	             brains);
 	qc::sprint (self, game::Str (QI (F (OFS_RETURN))));
 	// props, fires));
 	bi::sprintf (qstr::fountains_g_corpses_g_props_made, fountains, corpses, props, fires);

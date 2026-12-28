@@ -37,9 +37,6 @@ constexpr int targetname = 91;
 constexpr int alpha = 662;
 constexpr int MGH_expiring = 1996;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -536,10 +533,8 @@ void info_monster_start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_monster_start);
-	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::remove (self);
 		return;
@@ -560,10 +555,8 @@ void info_monster_start_ranged (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_monster_start_ranged);
-	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::remove (self);
 		return;
@@ -584,10 +577,8 @@ void info_monster_start_flying (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_monster_start_flying);
-	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::remove (self);
 		return;
@@ -608,10 +599,8 @@ void info_monster_start_boss (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_monster_start_boss);
-	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::remove (self);
 		return;
@@ -632,10 +621,8 @@ void info_horde_ammo (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_horde_ammo);
-	float t0, t1;
 	// if(!MG1_Campaign()) { remove(self); return; }
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::remove (self);
 		return;
@@ -643,10 +630,7 @@ void info_horde_ammo (Ent self)
 	// self.think = MGH_SpawnAmmo;
 	self.set (&qfields::think, game::Fn (fnum::MGH_SpawnAmmo));
 	// self.nextthink = time + MGH_HORDE_START_DELAY + random() * 3;
-	t0 = G->time + qk::MGH_HORDE_START_DELAY;
-	t1 = qbi::random () * 3.0f;
-	t0 = t0 + t1;
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + qk::MGH_HORDE_START_DELAY) + (qbi::random () * 3.0f));
 	// };
 }
 
@@ -655,10 +639,8 @@ void info_horde_item (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_horde_item);
-	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::remove (self);
 		return;
@@ -673,10 +655,8 @@ void info_horde_key (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_horde_key);
-	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::remove (self);
 		return;
@@ -1053,11 +1033,12 @@ void MGH_MonsterStart ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_MonsterStart);
+	int t90;
 	// self.MGH_start();
 	QCALLD (E (G->self)->MGH_start);
 	// self.enemy = MGH_HordeFindTarget();
-	I (OFS_RETURN) = qc::MGH_HordeFindTarget ().ofs ();
-	game::self ().set (&qfields::enemy, Ent (I (OFS_RETURN)));
+	t90 = qc::MGH_HordeFindTarget ().ofs ();
+	game::self ().set (&qfields::enemy, Ent (t90));
 	// if(self.enemy) { self.think = FoundTarget; self.nextthink = time + 0.1; }
 	if (E (G->self)->enemy)
 	{
@@ -1088,8 +1069,7 @@ void MGH_horde_ammo_touch ()
 		return;
 	}
 	// if (VR_Run_RefusesEnt(self)) return; // QVR: Melee Only, no rounds (vr_run_meleeonly.qc)
-	t1 = QI (qc::VR_Run_RefusesEnt (G->self) != 0.0f);
-	if (t1)
+	if (qc::VR_Run_RefusesEnt (G->self) != 0.0f)
 	{
 		return;
 	}
@@ -1167,26 +1147,22 @@ void MGH_horde_ammo_touch ()
 			{
 				case 1:
 					// temp_player.ammo_shells += self.aflag;
-					t1 = QI (E (t0)->ammo_shells + E (G->self)->aflag);
-					Ent (t0).set (&qfields::ammo_shells, QF (t1));
+					Ent (t0).set (&qfields::ammo_shells, E (t0)->ammo_shells + E (G->self)->aflag);
 					// else if (self.weapon == 2) // spikes
 					break;
 				case 2:
 					// temp_player.ammo_nails += self.aflag;
-					t1 = QI (E (t0)->ammo_nails + E (G->self)->aflag);
-					Ent (t0).set (&qfields::ammo_nails, QF (t1));
+					Ent (t0).set (&qfields::ammo_nails, E (t0)->ammo_nails + E (G->self)->aflag);
 					// else if (self.weapon == 3) // rockets
 					break;
 				case 3:
 					// temp_player.ammo_rockets += self.aflag;
-					t1 = QI (E (t0)->ammo_rockets + E (G->self)->aflag);
-					Ent (t0).set (&qfields::ammo_rockets, QF (t1));
+					Ent (t0).set (&qfields::ammo_rockets, E (t0)->ammo_rockets + E (G->self)->aflag);
 					// else if (self.weapon == 4) // cells
 					break;
 				case 4:
 					// temp_player.ammo_cells += self.aflag;
-					t1 = QI (E (t0)->ammo_cells + E (G->self)->aflag);
-					Ent (t0).set (&qfields::ammo_cells, QF (t1));
+					Ent (t0).set (&qfields::ammo_cells, E (t0)->ammo_cells + E (G->self)->aflag);
 					break;
 			}
 			// t = other;
@@ -1229,7 +1205,6 @@ void MGH_horde_health_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_horde_health_touch);
-	int t0;
 	// if (other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -1237,8 +1212,7 @@ void MGH_horde_health_touch (Ent self)
 		return;
 	}
 	// if (!T_Heal(other, self.healamount, 0))
-	t0 = QI (qc::T_Heal (G->other, self->healamount, 0.0f));
-	if (!t0)
+	if (!QI (qc::T_Heal (G->other, self->healamount, 0.0f)))
 	{
 		// return;
 		return;
@@ -1267,7 +1241,7 @@ void MGH_horde_armor_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_horde_armor_touch);
-	float type, value, bit, ternary, ternary_77503, t0;
+	float type, value, bit;
 	// local float type = 0, value = 0, bit = 0;
 	type = 0.0f;
 	value = 0.0f;
@@ -1315,8 +1289,7 @@ void MGH_horde_armor_touch (Ent self)
 		bit = qk::IT_ARMOR3;
 	}
 	// if (other.armortype*other.armorvalue >= type*value)
-	t0 = E (G->other)->armortype * E (G->other)->armorvalue;
-	if (t0 >= (type * value))
+	if ((E (G->other)->armortype * E (G->other)->armorvalue) >= (type * value))
 	{
 		// return;
 		return;
@@ -1329,23 +1302,7 @@ void MGH_horde_armor_touch (Ent self)
 	qc::VR_ItemUtil_EntDelItem (G->other, 1.0f);
 	qc::VR_ItemUtil_EntDelItem (G->other, qk::IID_ARMOR2);
 	qc::VR_ItemUtil_EntDelItem (G->other, qk::IID_ARMOR3);
-	if (bit == 8192.0f)
-	{
-		ternary = 1.0f;
-	}
-	else
-	{
-		if (bit == 16384.0f)
-		{
-			ternary_77503 = qk::IID_ARMOR2;
-		}
-		else
-		{
-			ternary_77503 = qk::IID_ARMOR3;
-		}
-		ternary = ternary_77503;
-	}
-	qc::VR_ItemUtil_EntAddItem (G->other, ternary);
+	qc::VR_ItemUtil_EntAddItem (G->other, bit == 8192.0f ? 1.0f : (bit == 16384.0f ? qk::IID_ARMOR2 : qk::IID_ARMOR3));
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.model = string_null;
@@ -1406,7 +1363,6 @@ void MGH_horde_key_set_all (float key_item, float xGive)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_horde_key_set_all);
-	float ternary, ternary_77503;
 	int t0;
 	// temp_player = VR_Player();
 	t0 = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -1420,29 +1376,13 @@ void MGH_horde_key_set_all (float key_item, float xGive)
 		if (xGive != 0.0f)
 		{
 			// VR_ItemUtil_EntAddItem(temp_player, key_item == IT_KEY1 ? IID_KEY1 : IID_KEY2);
-			if (key_item == qk::IT_KEY1)
-			{
-				ternary = qk::IID_KEY1;
-			}
-			else
-			{
-				ternary = qk::IID_KEY2;
-			}
-			qc::VR_ItemUtil_EntAddItem (Ent (t0), ternary);
+			qc::VR_ItemUtil_EntAddItem (Ent (t0), key_item == qk::IT_KEY1 ? qk::IID_KEY1 : qk::IID_KEY2);
 			// else
 			// VR_ItemUtil_EntDelItem(temp_player, key_item == IT_KEY1 ? IID_KEY1 : IID_KEY2);
 		}
 		else
 		{
-			if (key_item == qk::IT_KEY1)
-			{
-				ternary_77503 = qk::IID_KEY1;
-			}
-			else
-			{
-				ternary_77503 = qk::IID_KEY2;
-			}
-			qc::VR_ItemUtil_EntDelItem (Ent (t0), ternary_77503);
+			qc::VR_ItemUtil_EntDelItem (Ent (t0), key_item == qk::IT_KEY1 ? qk::IID_KEY1 : qk::IID_KEY2);
 			// temp_player = VR_NextPlayer(temp_player);
 		}
 		t0 = bi::find (Ent (t0), fld::classname, qstr::player).ofs ();
@@ -1606,7 +1546,7 @@ void MGH_SpawnAmmo ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_SpawnAmmo);
 	const Ent self = game::self ();
-	float r, is_big, t0;
+	float r, is_big;
 	int item;
 	glm::vec3 pos;
 	// pos = self.origin;
@@ -1614,8 +1554,7 @@ void MGH_SpawnAmmo ()
 	// item = spawn();
 	item = bi::spawn ().ofs ();
 	// is_big = (random() * 4) <= 1;
-	t0 = qbi::random () * 4.0f;
-	is_big = t0 <= 1.0f;
+	is_big = (qbi::random () * 4.0f) <= 1.0f;
 	// if (is_big)
 	if (is_big != 0.0f)
 	{
@@ -2113,6 +2052,7 @@ void MGH_SpawnSquad2 (Str name, glm::vec3 org, glm::vec3 v0)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_SpawnSquad2);
+	int t90;
 	float t1 = F (77513); // (read before written on a path: the VM's slot)
 	float found, i, skills, t0;
 	glm::vec3 v1;
@@ -2120,12 +2060,7 @@ void MGH_SpawnSquad2 (Str name, glm::vec3 org, glm::vec3 v0)
 	if (QCPP_SEQ (name, qstr::double_demon))
 	{
 		// if (skill >= 3 && random() > 0.8)
-		t0 = G->skill >= 3.0f;
-		if (QI (t0))
-		{
-			t1 = qbi::random () > 0.800000012f;
-		}
-		if (t0 && t1)
+		if ((G->skill >= 3.0f) && (qbi::random () > 0.800000012f))
 		{
 			// MGH_SpawnMonster("shambler", org + '40 40 0', temp_angles);
 			qc::MGH_SpawnMonster (qstr::shambler, org + glm::vec3 (40.0f, 40.0f, 0.0f), v0);
@@ -2160,8 +2095,7 @@ void MGH_SpawnSquad2 (Str name, glm::vec3 org, glm::vec3 v0)
 			if (!(i < 30.0f))
 				break;
 			// if (MGH_SQUADS[i].squad == name)
-			t0 = QCPP_SEQ (I (g::MGH_SQUADS_ + game::arrayIndex (i * 6.0f, 180)), name);
-			if (QI (t0))
+			if (QCPP_SEQ (I (g::MGH_SQUADS_ + game::arrayIndex (i * 6.0f, 180)), name))
 			{
 				// found = TRUE;
 				found = 1.0f;
@@ -2176,9 +2110,9 @@ void MGH_SpawnSquad2 (Str name, glm::vec3 org, glm::vec3 v0)
 				if (t0 || t1)
 				{
 					// MGH_SpawnMonster(MGH_SQUADS[i].monster, org + MGH_SQUADS[i].at, temp_angles);
-					I (OFS_RETURN) = I (g::MGH_SQUADS_ + game::arrayIndex ((i * 6.0f) + 2.0f, 180));
+					t90 = I (g::MGH_SQUADS_ + game::arrayIndex ((i * 6.0f) + 2.0f, 180));
 					t0 = (i * 6.0f) + 3.0f;
-					t1 = F (OFS_RETURN);
+					t1 = QF (t90);
 					v1.x = F (g::MGH_SQUADS_ + game::arrayIndex (t0, 180));
 					v1.y = F (g::MGH_SQUADS_ + game::arrayIndex (t0 + 1.0f, 180));
 					v1.z = F (g::MGH_SQUADS_ + game::arrayIndex (t0 + 2.0f, 180));
@@ -2247,8 +2181,7 @@ float MGH_WaveRow (float xArmy, float xCat, float xRoll)
 		if (!(i < last))
 			break;
 		// if (r < MGH_WAVES[i].below)
-		t0 = r < F (g::MGH_WAVES_ + game::arrayIndex ((i * 5.0f) + 2.0f, 80));
-		if (QI (t0))
+		if (r < F (g::MGH_WAVES_ + game::arrayIndex ((i * 5.0f) + 2.0f, 80)))
 		{
 			// return i;
 			return i;
@@ -2478,7 +2411,7 @@ void MGH_SpawnWave2 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_SpawnWave2);
-	float squad_type, squad_cat, row, ternary, t0, t1;
+	float squad_type, squad_cat, row;
 	int t, squad_name;
 	// local float squad_type = 0;
 	squad_type = 0.0f;
@@ -2505,9 +2438,7 @@ void MGH_SpawnWave2 ()
 		squad_cat = qk::MGH_HORDE_SQUAD_CAT_BOSS;
 	}
 	// if (self.army && squad_cat == MGH_HORDE_SQUAD_CAT_BOSS)
-	t0 = E (G->self)->army;
-	t1 = squad_cat == qk::MGH_HORDE_SQUAD_CAT_BOSS;
-	if (t0 && t1)
+	if (E (G->self)->army && (squad_cat == qk::MGH_HORDE_SQUAD_CAT_BOSS))
 	{
 		// dprint("ERROR: should not spawn boss squad in army wave\n");
 		bi::dprint (qstr::error_should_not_spawn_boss_squad);
@@ -2519,29 +2450,10 @@ void MGH_SpawnWave2 ()
 	}
 	else
 	{
-		t0 = E (G->self)->fodder > 0.0f;
-		if (!QI (t0))
-		{
-			t1 = E (G->self)->elites > 0.0f;
-		}
-		t0 = t0 || t1;
-		if (!QI (t0))
-		{
-			t1 = E (G->self)->bosses > 0.0f;
-		}
-		if (t0 || t1)
+		if ((E (G->self)->fodder > 0.0f) || (E (G->self)->elites > 0.0f) || (E (G->self)->bosses > 0.0f))
 		{
 			// float row = MGH_WaveRow(self.army ? TRUE : FALSE, squad_cat, random());
-			if (E (G->self)->army != 0.0f)
-			{
-				ternary = 1.0f;
-			}
-			else
-			{
-				ternary = 0.0f;
-			}
-			F (OFS_RETURN) = qbi::random ();
-			row = qc::MGH_WaveRow (ternary, squad_cat, F (OFS_RETURN));
+			row = qc::MGH_WaveRow (E (G->self)->army != 0.0f ? 1.0f : 0.0f, squad_cat, qbi::random ());
 			// squad_name = MGH_WAVES[row].squad;
 			squad_name = I (g::MGH_WAVES_ + game::arrayIndex ((row * 5.0f) + 3.0f, 80));
 			// squad_type = MGH_WAVES[row].type;
@@ -2598,8 +2510,7 @@ void MGH_SpawnWave2 ()
 			game::self ().set (&qfields::bosses, E (G->self)->bosses + -1.0f);
 		}
 		// if ((self.fodder + self.elites + self.bosses) <= 0) // max spawns hit
-		t0 = E (G->self)->fodder + E (G->self)->elites;
-		if ((t0 + E (G->self)->bosses) <= 0.0f)
+		if (((E (G->self)->fodder + E (G->self)->elites) + E (G->self)->bosses) <= 0.0f)
 		{
 			// dprint("wave spawn completed!\n");
 			bi::dprint (qstr::wave_spawn_completed_nl);
@@ -2615,9 +2526,7 @@ void MGH_SpawnWave2 ()
 		// self.think = MGH_SpawnWave2;
 		game::self ().set (&qfields::think, game::Fn (fnum::MGH_SpawnWave2));
 		// self.nextthink = time + 1 + random() + 1;
-		t0 = G->time + 1.0f;
-		t0 = t0 + qbi::random ();
-		game::self ().set (&qfields::nextthink, t0 + 1.0f);
+		game::self ().set (&qfields::nextthink, ((G->time + 1.0f) + qbi::random ()) + 1.0f);
 		// };
 		return;
 	}
@@ -2640,8 +2549,7 @@ float MGH_SpawnWavePrep ()
 	// MGH_key_spawned = FALSE;
 	G->MGH_key_spawned = 0.0f;
 	// if (MGH_HordeGetPlayersAlive() < 1)
-	t1 = qc::MGH_HordeGetPlayersAlive () < 1.0f;
-	if (QI (t1))
+	if (qc::MGH_HordeGetPlayersAlive () < 1.0f)
 	{
 		// dprint("WARNING: Last player died at round end, don't start new round!\n");
 		bi::dprint (qstr::warning_last_player_died_at_round);
@@ -2662,8 +2570,7 @@ float MGH_SpawnWavePrep ()
 			// p.think = MGH_SpawnItem;
 			Ent (p).set (&qfields::think, game::Fn (fnum::MGH_SpawnItem));
 			// p.nextthink = time + random() * 2;
-			t1 = qbi::random () * 2.0f;
-			Ent (p).set (&qfields::nextthink, G->time + t1);
+			Ent (p).set (&qfields::nextthink, G->time + (qbi::random () * 2.0f));
 		}
 		// p = find (p, classname, "info_horde_item");
 		p = bi::find (Ent (p), fld::classname, qstr::info_horde_item).ofs ();
@@ -2677,26 +2584,14 @@ float MGH_SpawnWavePrep ()
 	// dprint("\n");
 	game::dprint (qstr::wave, E (G->self)->wave, qstr::nl);
 	// if (skill >= 3)
-	if (G->skill >= 3.0f)
-	{
-		// temp_wave = self.wave + 6;
-		t0 = E (G->self)->wave + 6.0f;
-		// else if (skill >= 2)
-	}
-	else if (G->skill >= 2.0f)
-	{
-		// temp_wave = self.wave + 3;
-		t0 = E (G->self)->wave + 3.0f;
-		// else
-		// temp_wave = self.wave;
-	}
-	else
-	{
-		t0 = E (G->self)->wave;
-		// if ((temp_wave + 2) % 3 == 0)
-	}
-	t1 = qc::mod (t0 + 2.0f, 3.0f) == 0.0f;
-	if (QI (t1))
+	// temp_wave = self.wave + 6;
+	// else if (skill >= 2)
+	// temp_wave = self.wave + 3;
+	// else
+	// temp_wave = self.wave;
+	// if ((temp_wave + 2) % 3 == 0)
+	t0 = G->skill >= 3.0f ? E (G->self)->wave + 6.0f : (G->skill >= 2.0f ? E (G->self)->wave + 3.0f : E (G->self)->wave);
+	if (qc::mod (t0 + 2.0f, 3.0f) == 0.0f)
 	{
 		// self.army = TRUE;
 		game::self ().set (&qfields::army, 1.0f);
@@ -2734,8 +2629,7 @@ float MGH_SpawnWavePrep ()
 		playerscalar = 1.0f;
 		// if (temp_wave % 3 == 0)
 	}
-	t1 = qc::mod (t0, 3.0f) == 0.0f;
-	if (QI (t1))
+	if (qc::mod (t0, 3.0f) == 0.0f)
 	{
 		// self.bosses = floor((temp_wave+1)/4);
 		game::self ().set (&qfields::bosses, qbi::floor ((t0 + 1.0f) / 4.0f));
@@ -2743,13 +2637,7 @@ float MGH_SpawnWavePrep ()
 	}
 	else
 	{
-		t1 = G->skill > 1.0f;
-		if (QI (t1))
-		{
-			t2 = QI (!E (G->self)->army);
-		}
-		t1 = t1 && QF (t2);
-		if (t1 && (t0 > 9.0f))
+		if ((G->skill > 1.0f) && !E (G->self)->army && (t0 > 9.0f))
 		{
 			// self.bosses = floor((temp_wave+1)/8);
 			game::self ().set (&qfields::bosses, qbi::floor ((t0 + 1.0f) / 8.0f));
@@ -2764,8 +2652,7 @@ float MGH_SpawnWavePrep ()
 	// self.elites = floor(self.elites * playerscalar);
 	game::self ().set (&qfields::elites, qbi::floor (E (G->self)->elites * playerscalar));
 	// self.fodder = (temp_wave + 2) - (self.bosses * 2 + self.elites);
-	t1 = (t0 + 2.0f) - ((E (G->self)->bosses * 2.0f) + E (G->self)->elites);
-	game::self ().set (&qfields::fodder, t1);
+	game::self ().set (&qfields::fodder, (t0 + 2.0f) - ((E (G->self)->bosses * 2.0f) + E (G->self)->elites));
 	// self.fodder = floor(self.fodder * playerscalar);
 	game::self ().set (&qfields::fodder, qbi::floor (E (G->self)->fodder * playerscalar));
 	// p = find (world, targetname, self.target);
@@ -2808,10 +2695,8 @@ void MGH_Countdown4 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_Countdown4);
 	const Ent self = game::self ();
-	bool t0;
 	// if (self.wave % 3 == 0)
-	t0 = qc::mod (self->wave, 3.0f) == 0.0f;
-	if (t0)
+	if (qc::mod (self->wave, 3.0f) == 0.0f)
 	{
 		// MGH_CenterprintAll("$qc_horde_boss_wave");
 		qc::MGH_CenterprintAll (qstr::qc_horde_boss_wave);
@@ -2867,10 +2752,8 @@ void MGH_Countdown ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_Countdown);
 	const Ent self = game::self ();
-	float t0;
 	// if (!MGH_SpawnWavePrep())
-	t0 = qc::MGH_SpawnWavePrep ();
-	if (!QI (t0))
+	if (!QI (qc::MGH_SpawnWavePrep ()))
 	{
 		// return;
 		return;
@@ -3039,7 +2922,7 @@ void MGH_SetHorde (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_SetHorde);
-	float t0, t1;
+	float t0;
 	int m;
 	// dprint("TEST: It is September 23, 2021!\n"); // yoder sanity test
 	bi::dprint (qstr::test_it_is_september_23_2021);
@@ -3051,17 +2934,7 @@ void MGH_SetHorde (Ent self)
 		if (!m)
 			break;
 		t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (m)->health > 0.0f;
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = !E (m)->MG_deferred;
-		}
-		if (t0 && t1)
+		if (t0 && (t0 != 0.0f) && (E (m)->health > 0.0f) && !E (m)->MG_deferred)
 		{
 			Ent (m).set (&qfields::MGH_category, game::Str (G->MGH_CATEGORY_MONSTER_));
 		}
@@ -3082,10 +2955,8 @@ void horde_manager (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::horde_manager);
-	float t0;
 	// if(!MG1_Campaign() || deathmatch) { remove(self); return; }
-	t0 = !qc::MG1_Campaign ();
-	if (t0 || G->deathmatch)
+	if (!qc::MG1_Campaign () || G->deathmatch)
 	{
 		bi::remove (self);
 		return;
@@ -3123,13 +2994,11 @@ void MGH_PowerupFade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_PowerupFade);
-	float t0;
 	// if (self.alpha > 0)
 	if (self->alpha > 0.0f)
 	{
 		// self.alpha = self.alpha - 0.25 * frametime;
-		t0 = self->alpha - (0.25f * G->frametime);
-		self.set (&qfields::alpha, t0);
+		self.set (&qfields::alpha, self->alpha - (0.25f * G->frametime));
 		// self.nextthink = time; // think next frame
 		self.set (&qfields::nextthink, G->time);
 		// }
@@ -3171,7 +3040,6 @@ void MGH_horde_spawn_powerup ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_horde_spawn_powerup);
-	float t0;
 	int powerup;
 	// if (!MGH_powerup_chance)
 	if (!QI (G->MGH_powerup_chance))
@@ -3180,8 +3048,7 @@ void MGH_horde_spawn_powerup ()
 		G->MGH_powerup_chance = qk::MGH_DEFAULT_POWERUP_CHANCE;
 	}
 	// if (random() < MGH_powerup_chance) // "if(1)" to guarantee powerup drop
-	F (OFS_RETURN) = qbi::random ();
-	if (F (OFS_RETURN) < G->MGH_powerup_chance)
+	if (qbi::random () < G->MGH_powerup_chance)
 	{
 		// dprint("powerup chance was: ");
 		// dprint(ftos(MGH_powerup_chance));
@@ -3212,8 +3079,7 @@ void MGH_horde_spawn_powerup ()
 		// powerup.nextthink = 0;
 		Ent (powerup).set (&qfields::nextthink, 0.0f);
 		// if (random() < 0.25) // spawn pentagram (invulnerability)
-		t0 = qbi::random () < 0.25f;
-		if (QI (t0))
+		if (qbi::random () < 0.25f)
 		{
 			// powerup.noise = "items/protect.wav";
 			Ent (powerup).set (&qfields::noise, qstr::items_protect_wav);
@@ -3370,10 +3236,8 @@ float MGH_Active ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_Active);
-	float t0;
 	// float() MGH_Active = { return MG1_Campaign() && MGH_horde_ent != world; };
-	t0 = qc::MG1_Campaign ();
-	return t0 && (G->MGH_horde_ent != G->world);
+	return qc::MG1_Campaign () && (G->MGH_horde_ent != G->world);
 }
 
 // vr_mg_horde.qc:1815
@@ -3415,8 +3279,6 @@ void MGH_PlacePickup (Ent item, float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_PlacePickup);
-	float ternary, ternary_77503;
-	int t0;
 	// entity caller=self; self=item;
 	const SelfScope selfScope (item);
 	// item.handtouch=item.touch;
@@ -3425,16 +3287,8 @@ void MGH_PlacePickup (Ent item, float kind)
 	if ((kind == 1.0f) || (kind == 2.0f))
 	{
 		// if(kind == 1 ? cvar_hget(cvarh_vr_forcegrabbable_ammo_boxes) : cvar_hget(cvarh_vr_forcegrabbable_health_boxes)) MakeItemGrabbable();
-		if (kind == 1.0f)
-		{
-			t0 = QI (qbi::cvar_hget (G->cvarh_vr_forcegrabbable_ammo_boxes));
-			ternary = QF (t0);
-		}
-		else
-		{
-			ternary = qbi::cvar_hget (G->cvarh_vr_forcegrabbable_health_boxes);
-		}
-		if (ternary != 0.0f)
+		if ((kind == 1.0f ? qbi::cvar_hget (G->cvarh_vr_forcegrabbable_ammo_boxes)
+		                  : qbi::cvar_hget (G->cvarh_vr_forcegrabbable_health_boxes)) != 0.0f)
 		{
 			qc::MakeItemGrabbable (game::self ());
 			// else VRScalePickup();
@@ -3450,15 +3304,7 @@ void MGH_PlacePickup (Ent item, float kind)
 	{
 		item.set (&qfields::carry_use, E (item)->handtouch);
 		// VR_PickupObj_Mark(kind == 3 ? QVR_PICKUPOBJ_ARMOUR : QVR_PICKUPOBJ_HOLSTER);
-		if (kind == 3.0f)
-		{
-			ternary_77503 = qk::QVR_PICKUPOBJ_ARMOUR;
-		}
-		else
-		{
-			ternary_77503 = 3.0f;
-		}
-		qc::VR_PickupObj_Mark (game::self (), ternary_77503);
+		qc::VR_PickupObj_Mark (game::self (), kind == 3.0f ? qk::QVR_PICKUPOBJ_ARMOUR : 3.0f);
 		// self=caller;
 	}
 	// };
@@ -3520,11 +3366,7 @@ void MGH_DeathThink ()
 	const FnFrame frame (fnum::MGH_DeathThink);
 	bool t0;
 	// if(coop && MGH_HordeGetPlayersAlive() > 0) return;
-	t0 = G->coop != 0.0f;
-	if (t0)
-	{
-		t0 = qc::MGH_HordeGetPlayersAlive () > 0.0f;
-	}
+	t0 = (G->coop != 0.0f) && (qc::MGH_HordeGetPlayersAlive () > 0.0f);
 	if (G->coop && t0)
 	{
 		return;
@@ -3548,10 +3390,8 @@ void MGH_ResetHunger (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_ResetHunger);
-	float t0;
 	// void(entity p) MGH_ResetHunger = { if(MGH_Active() && (serverflags & 2)) p.MGH_hunger_time=time+10; };
-	t0 = qc::MGH_Active ();
-	if (t0 && (float)((int)G->serverflags & (int)2.0f))
+	if (qc::MGH_Active () && (float)((int)G->serverflags & (int)2.0f))
 	{
 		p.set (&qfields::MGH_hunger_time, G->time + 10.0f);
 	}
@@ -3587,10 +3427,8 @@ void MGH_Kill (Ent attacker)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_Kill);
 	const Ent self = game::self ();
-	float t0, t1;
 	// if(!MGH_Active()) return;
-	t0 = qc::MGH_Active ();
-	if (!QI (t0))
+	if (!QI (qc::MGH_Active ()))
 	{
 		return;
 	}
@@ -3635,10 +3473,7 @@ void MGH_Kill (Ent attacker)
 		}
 		// self.MGH_corpse_expire=time+11+random()*5; self.MGH_expiring=TRUE;
 	}
-	t0 = G->time + 11.0f;
-	t1 = qbi::random () * 5.0f;
-	t0 = t0 + t1;
-	self.set (&qfields::MGH_corpse_expire, t0);
+	self.set (&qfields::MGH_corpse_expire, (G->time + 11.0f) + (qbi::random () * 5.0f));
 	self.set (&qfields::MGH_expiring, 1.0f);
 	// MGH_horde_spawn_powerup();
 	qc::MGH_horde_spawn_powerup ();
@@ -3656,8 +3491,7 @@ void MGH_PowerupFrame ()
 	float t0;
 	int e, next;
 	// if(!MGH_Active()) return;
-	t0 = qc::MGH_Active ();
-	if (!QI (t0))
+	if (!QI (qc::MGH_Active ()))
 	{
 		return;
 	}
@@ -3722,12 +3556,10 @@ Ent MGH_SelectSpawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_SelectSpawn);
-	float t1 = F (80529); // (read before written on a path: the VM's slot)
-	float blocked, t0;
+	float blocked;
 	int spot, thing;
 	// if(!MGH_Active()) return world;
-	t0 = qc::MGH_Active ();
-	if (!QI (t0))
+	if (!QI (qc::MGH_Active ()))
 	{
 		return G->world;
 	}
@@ -3749,9 +3581,7 @@ Ent MGH_SelectSpawn (Ent self)
 			frame.loop ();
 			if (!thing)
 				break;
-			t0 = QCPP_SEQ (E (thing)->classname, qstr::player) && E (thing)->health > 0.0f;
-			t1 = thing != self.ofs ();
-			if (t0 && t1)
+			if (QCPP_SEQ (E (thing)->classname, qstr::player) && E (thing)->health > 0.0f && (thing != self.ofs ()))
 			{
 				blocked = 1.0f;
 			}
@@ -3775,20 +3605,9 @@ void MGH_powerup_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_powerup_touch);
-	float t1 = F (80529); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
-	t0 = QI (QCPP_SNE (E (G->other)->classname, qstr::player));
-	if (!t0)
-	{
-		t1 = E (G->other)->health <= 0.0f;
-	}
-	t0 = QI (QF (t0) || t1);
-	if (!t0)
-	{
-		t1 = QCPP_SEQ (E (G->self)->model, G->string_null);
-	}
-	if (QF (t0) || t1)
+	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
+	    QCPP_SEQ (E (G->self)->model, G->string_null))
 	{
 		return;
 	}
@@ -3804,15 +3623,8 @@ void MGH_MarkMonster (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_MarkMonster);
-	float t0, t1;
 	// void() MGH_MarkMonster = { if((self.flags & FL_MONSTER) && self.health > 0) self.MGH_category=MGH_CATEGORY_MONSTER; };
-	t0 = (float)((int)self->flags & (int)qk::FL_MONSTER);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = self->health > 0.0f;
-	}
-	if (t0 && t1)
+	if ((float)((int)self->flags & (int)qk::FL_MONSTER) && (self->health > 0.0f))
 	{
 		self.set (&qfields::MGH_category, game::Str (G->MGH_CATEGORY_MONSTER_));
 	}
@@ -3825,7 +3637,6 @@ Str MGH_NextArena ()
 	const FnFrame frame (fnum::MGH_NextArena);
 	float current, i, tries;
 	int name;
-	bool t0;
 	// float current=0, i=1;
 	current = 0.0f;
 	i = 1.0f;
@@ -3856,8 +3667,7 @@ Str MGH_NextArena ()
 			i = 1.0f;
 		}
 		name = bi::sprintf (qstr::horde_g, i).id ();
-		t0 = bi::fileexists (bi::sprintf (qstr::maps_s_bsp, name)) != 0.0f;
-		if (t0)
+		if (bi::fileexists (bi::sprintf (qstr::maps_s_bsp, name)) != 0.0f)
 		{
 			return Str (name);
 		}

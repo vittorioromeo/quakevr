@@ -12,9 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int pos1_x = 530;
@@ -22,9 +19,6 @@ constexpr int pos1_y = 531;
 constexpr int pos1_z = 532;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -91,14 +85,11 @@ void clear_idlescale ()
 	const FnFrame frame (fnum::clear_idlescale);
 	int p;
 	// endcam.pos1_x = cvar_hget(cvarh_v_iyaw_level);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_v_iyaw_level);
-	QSETF (G->endcam, fld::pos1_x, 394830, F (OFS_RETURN));
+	QSETF (G->endcam, fld::pos1_x, 394830, qbi::cvar_hget (G->cvarh_v_iyaw_level));
 	// endcam.pos1_y = cvar_hget(cvarh_v_iroll_level);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_v_iroll_level);
-	QSETF (G->endcam, fld::pos1_y, 394834, F (OFS_RETURN));
+	QSETF (G->endcam, fld::pos1_y, 394834, qbi::cvar_hget (G->cvarh_v_iroll_level));
 	// endcam.pos1_z = cvar_hget(cvarh_v_ipitch_level);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_v_ipitch_level);
-	QSETF (G->endcam, fld::pos1_z, 394838, F (OFS_RETURN));
+	QSETF (G->endcam, fld::pos1_z, 394838, qbi::cvar_hget (G->cvarh_v_ipitch_level));
 	// p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while (p != world)
@@ -314,7 +305,6 @@ void func_slide_done ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_slide_done);
 	const Ent self = game::self ();
-	float t0;
 	// if(self.cnt){
 	if (self->cnt != 0.0f)
 	{
@@ -323,8 +313,7 @@ void func_slide_done ()
 		// self.think = func_slide_think;
 		self.set (&qfields::think, game::Fn (fnum::func_slide_think));
 		// self.nextthink = self.ltime + self.wait;
-		t0 = self->ltime + self->wait;
-		self.set (&qfields::nextthink, t0);
+		self.set (&qfields::nextthink, self->ltime + self->wait);
 		// if(self.cnt == 3)
 		if (self->cnt == 3.0f)
 		{
@@ -394,7 +383,6 @@ void func_slide_repeating_think_first (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_slide_repeating_think_first);
-	int t0;
 	// self.pos1 = self.origin;
 	QSETV3 (self, fld::pos1_x, 395074, self->origin);
 	// self.pos2 = self.pos1 + self.movedir;
@@ -409,8 +397,7 @@ void func_slide_repeating_think_first (Ent self)
 		// self.think = func_slide_repeating_think;
 		self.set (&qfields::think, game::Fn (fnum::func_slide_repeating_think));
 		// self.nextthink = self.ltime + self.delay;
-		t0 = QI (self->ltime + self->delay);
-		self.set (&qfields::nextthink, QF (t0));
+		self.set (&qfields::nextthink, self->ltime + self->delay);
 		// }
 		return;
 	}

@@ -14,16 +14,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int origin_z = 12;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -310,7 +304,6 @@ void ad_Explode_Egg (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Explode_Egg);
-	float t0;
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// if (self.ad_classgroup == ad_CT_MONWRAITH) self.ad_gib1mdl = ad_MODEL_PROJ_WSHELL;
@@ -328,8 +321,7 @@ void ad_Explode_Egg (Ent self)
 	// self.max_health = ad_MON_GIBFOUNTAIN;
 	self.set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);
 	// ad_ThrowGib(11,rint(2+random()*4));
-	t0 = qbi::random () * 4.0f;
-	qc::ad_ThrowGib (self, 11.0f, qbi::rint (2.0f + t0));
+	qc::ad_ThrowGib (self, 11.0f, qbi::rint (2.0f + (qbi::random () * 4.0f)));
 	// self.think = ad_SUB_Remove;
 	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	// self.nextthink = time + 0.1;
@@ -343,7 +335,6 @@ void ad_Hatch_Egg ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Hatch_Egg);
 	const Ent self = game::self ();
-	float t0;
 	int t1;
 	// if (self.state == ad_STATE_DISABLED) return;
 	if (self->state == qk::ad_STATE_DISABLED)
@@ -397,21 +388,14 @@ void ad_Hatch_Egg ()
 	// droptofloor();
 	bi::droptofloor ();
 	// if (!ad_walkmove(0,0) || pointcontents(self.origin) == ad_CONTENT_SOLID) {
-	t0 = !qc::ad_walkmove (self, 0.0f, 0.0f);
-	if (!QI (t0))
-	{
-		t1 = QI (bi::pointcontents (self->origin) == qk::CONTENT_SOLID);
-	}
-	if (t0 || QF (t1))
+	if (!qc::ad_walkmove (self, 0.0f, 0.0f) || (bi::pointcontents (self->origin) == qk::CONTENT_SOLID))
 	{
 		// self.origin = self.oldorigin;
 		self.set (&qfields::origin, self->oldorigin);
 		// self.think = ad_Hatch_Egg;
 		self.set (&qfields::think, game::Fn (fnum::ad_Hatch_Egg));
 		// self.nextthink = time + 1 + random();
-		t0 = G->time + 1.0f;
-		t0 = t0 + qbi::random ();
-		self.set (&qfields::nextthink, t0);
+		self.set (&qfields::nextthink, (G->time + 1.0f) + qbi::random ());
 		// self.solid = ad_SOLID_NOT;  // turn off again
 		self.set (&qfields::solid, 0.0f);
 		// return;
@@ -454,7 +438,8 @@ void ad_Create_Egg (Ent self, glm::vec3 ad_eggofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Create_Egg);
-	float ad_egg_speed, t0;
+	float t91;
+	float ad_egg_speed;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -467,13 +452,11 @@ void ad_Create_Egg (Ent self, glm::vec3 ad_eggofs)
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector (ad_eggofs);
 	// ad_egg_speed = self.ad_minion_throwspeed + (random() * self.ad_minion_throwextra);
-	t0 = self->ad_minion_throwspeed;
-	F (OFS_RETURN) = qbi::random ();
-	ad_egg_speed = t0 + (F (OFS_RETURN) * self->ad_minion_throwextra);
+	ad_egg_speed = self->ad_minion_throwspeed + (qbi::random () * self->ad_minion_throwextra);
 	// ad_dir = (v_forward * ad_egg_speed) + (v_right * (ad_crandom()*self.ad_minion_throwside));
 	v0 = G->v_forward * ad_egg_speed;
-	F (OFS_RETURN) = qc::ad_crandom ();
-	ad_dir = v0 + (G->v_right * (F (OFS_RETURN) * self->ad_minion_throwside));
+	t91 = qc::ad_crandom ();
+	ad_dir = v0 + (G->v_right * (t91 * self->ad_minion_throwside));
 	// ad_Launch_Grenade(ad_org,ad_dir,'0 0 0',ad_CT_PROJ_MEGG);
 	qc::ad_Launch_Grenade (self, ad_org, ad_dir, glm::vec3 (0.0f, 0.0f, 0.0f), qk::ad_CT_PROJ_MEGG);
 	// ad_SUB_AttackFinished (2 + random());

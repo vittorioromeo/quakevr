@@ -15,17 +15,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -90,7 +84,7 @@ Ent VR_AGCD_MapGrunt ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGCD_MapGrunt);
-	float bestDist, t0, t2;
+	float bestDist;
 	int p, best, e;
 	glm::vec3 fw, at;
 	// entity p = vr_agt_player;
@@ -108,20 +102,8 @@ Ent VR_AGCD_MapGrunt ()
 		if (!e)
 			break;
 		// if(e.vr_ag && e.health > 0 && e.vr_ag_prop && vlen(e.origin - p.origin) < bestDist)
-		t0 = E (e)->vr_ag;
-		t2 = t0 != 0.0f;
-		if (QI (t2))
-		{
-			t2 = E (e)->health > 0.0f;
-		}
-		t0 = t0 && t2;
-		t2 = E (e)->vr_ag_prop.bits ();
-		t0 = t0 && t2;
-		if (QI (t0))
-		{
-			t2 = qbi::vlen (E (e)->origin - E (p)->origin) < bestDist;
-		}
-		if (t0 && t2)
+		if (E (e)->vr_ag && (E (e)->health > 0.0f) && E (e)->vr_ag_prop.bits () &&
+		    (qbi::vlen (E (e)->origin - E (p)->origin) < bestDist))
 		{
 			// best = e;
 			best = e;
@@ -208,7 +190,8 @@ void VR_AGCD_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGCD_Frame);
-	float t1 = F (87701); // (read before written on a path: the VM's slot)
+	float t91, t92;
+	float t1;
 	float t2 = F (87702); // (read before written on a path: the VM's slot)
 	float h, t0;
 	[[maybe_unused]] int p;
@@ -223,8 +206,7 @@ void VR_AGCD_Frame ()
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons ();
 		// if(cvar_hget(cvarh_scratch3) & 1) // (a map's own: its nearest armed grunt, a replacement, brought ahead)
-		t0 = (float)((int)qbi::cvar_hget (G->cvarh_scratch3) & (int)1.0f);
-		if (t0 != 0.0f)
+		if ((float)((int)qbi::cvar_hget (G->cvarh_scratch3) & (int)1.0f))
 		{
 			// vr_agt_grunt = VR_AGCD_MapGrunt();
 			G->vr_agt_grunt = qc::VR_AGCD_MapGrunt ();
@@ -286,13 +268,7 @@ void VR_AGCD_Frame ()
 	if (G->vr_agt_step == 2.0f)
 	{
 		// if(!g.vr_ag_prop || g.health <= 0 || time > vr_agcd_until)
-		t0 = QCPP_ENOT (E (g_)->vr_ag_prop);
-		if (!QI (t0))
-		{
-			t1 = E (g_)->health <= 0.0f;
-		}
-		t0 = t0 || t1;
-		if (t0 || (G->time > G->vr_agcd_until))
+		if (QCPP_ENOT (E (g_)->vr_ag_prop) || (E (g_)->health <= 0.0f) || (G->time > G->vr_agcd_until))
 		{
 			// if(g.health > 0)
 			if (E (g_)->health > 0.0f)
@@ -311,8 +287,7 @@ void VR_AGCD_Frame ()
 			}
 			qc::VR_AGT_Check (game::Str (QI (t1)), float (t0 && t2));
 			// vr_agcd_until = time + max(1, cvar_hget(cvarh_scratch4)); // (disarmed a while: seeking a weapon, its fists)
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_scratch4);
-			G->vr_agcd_until = G->time + qbi::max_ (1.0f, F (OFS_RETURN));
+			G->vr_agcd_until = G->time + qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_scratch4));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
 			// vr_agcd_h0 = g.health;
@@ -341,8 +316,8 @@ void VR_AGCD_Frame ()
 			// vr_agcd_shots = vr_agcd_shots + 1;
 			G->vr_agcd_shots = G->vr_agcd_shots + 1.0f;
 			// vr_agcd_next = time + VR_AGCD_Gap();
-			F (OFS_RETURN) = qc::VR_AGCD_Gap ();
-			G->vr_agcd_next = G->time + F (OFS_RETURN);
+			t91 = qc::VR_AGCD_Gap ();
+			G->vr_agcd_next = G->time + t91;
 		}
 		// return;
 		return;
@@ -426,8 +401,8 @@ void VR_AGCD_Frame ()
 				    QI (bi::sprintf (qstr::coopdisarm_blast_g_health_g_g, G->vr_agcd_shots, h, E (g_)->health).bits ())));
 			}
 			// vr_agcd_next = time + VR_AGCD_Gap();
-			F (OFS_RETURN) = qc::VR_AGCD_Gap ();
-			G->vr_agcd_next = G->time + F (OFS_RETURN);
+			t92 = qc::VR_AGCD_Gap ();
+			G->vr_agcd_next = G->time + t92;
 		}
 		// return;
 		return;

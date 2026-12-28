@@ -11,15 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -220,8 +211,8 @@ float qcconv_fuse_check (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_fuse_check);
-	float i, h, x, y, t1;
-	int e, t0;
+	float i, h, x, y;
+	int e;
 	glm::vec3 v;
 	// local float i = 0, h = 7, x, y;
 	i = 0.0f;
@@ -261,20 +252,13 @@ float qcconv_fuse_check (float n)
 			h = h + 1.0f;
 		}
 		// if(x == 2 || y == 5 || x == y)
-		t0 = QI ((x == 2.0f) || (y == 5.0f));
-		t1 = x == y;
-		if (QF (t0) || t1)
+		if ((x == 2.0f) || (y == 5.0f) || (x == y))
 		{
 			// h = h * 2;
 			h = h * 2.0f;
 		}
 		// if(x != y && !(h > 1000))
-		t0 = QI (x != y);
-		if (t0)
-		{
-			t1 = !(h > 1000.0f);
-		}
-		if (QF (t0) && t1)
+		if ((x != y) && !(h > 1000.0f))
 		{
 			// h = h + 3;
 			h = h + 3.0f;
@@ -298,8 +282,7 @@ float qcconv_fuse_check (float n)
 			h = h + 100.0f;
 		}
 		// if(e.frags == x && e != world)
-		t1 = e != G->world.ofs ();
-		if ((E (e)->frags == x) && t1)
+		if ((E (e)->frags == x) && (e != G->world.ofs ()))
 		{
 			// h = h + 2;
 			h = h + 2.0f;
@@ -317,12 +300,7 @@ float qcconv_fuse_check (float n)
 			h = h + 9.0f;
 		}
 		// if(e.frags < 4 || e.frags > 90)
-		t0 = QI (E (e)->frags < 4.0f);
-		if (!t0)
-		{
-			t1 = E (e)->frags > 90.0f;
-		}
-		if (QF (t0) || t1)
+		if ((E (e)->frags < 4.0f) || (E (e)->frags > 90.0f))
 		{
 			// h = h + 4;
 			h = h + 4.0f;
@@ -350,8 +328,7 @@ float qcconv_fuse_check (float n)
 	}
 	// }
 	// return h + vlen(v);
-	t0 = QI (h + qbi::vlen (v));
-	return QF (t0);
+	return h + qbi::vlen (v);
 }
 
 // qcconv_test.qc:144

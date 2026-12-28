@@ -19,9 +19,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
@@ -30,9 +27,6 @@ constexpr int velocity_y = 17;
 constexpr int velocity_z = 18;
 constexpr int origin_z = 12;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -250,7 +244,7 @@ void light (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::light);
-	int e, t0;
+	int e;
 	// if(!self.targetname)
 	if (QCPP_SNOT (self->targetname))
 	{
@@ -280,8 +274,7 @@ void light (Ent self)
 		}
 		// }
 		// if(e.style == self.style && e != self) {
-		t0 = QI (E (e)->style == self->style);
-		if (QF (t0) && (e != self.ofs ()))
+		if ((E (e)->style == self->style) && (e != self.ofs ()))
 		{
 			// remove(self);
 			bi::remove (self);
@@ -411,7 +404,6 @@ void light_torch_small_walltorch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_torch_small_walltorch);
-	float t0;
 	// precache_model("progs/flame.mdl");
 	bi::precache_model (qstr::progs_flame_mdl);
 	// setmodel(self, "progs/flame.mdl");
@@ -420,8 +412,7 @@ void light_torch_small_walltorch (Ent self)
 	if (G->vr_spawn_live != 0.0f)
 	{
 		// if(cvar_hget(cvarh_vr_walltorch))
-		t0 = qbi::cvar_hget (G->cvarh_vr_walltorch) != 0.0f;
-		if (QI (t0))
+		if (qbi::cvar_hget (G->cvarh_vr_walltorch) != 0.0f)
 		{
 			// VR_WallTorch_Setup();
 			qc::VR_WallTorch_Setup (self);
@@ -452,8 +443,7 @@ void light_torch_small_walltorch (Ent self)
 		qc::FireAmbient (self);
 	}
 	// if(cvar_hget(cvarh_vr_walltorch))
-	t0 = qbi::cvar_hget (G->cvarh_vr_walltorch) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_walltorch) != 0.0f)
 	{
 		// VR_WallTorch_Setup();
 		qc::VR_WallTorch_Setup (self);
@@ -564,14 +554,12 @@ void misc_fireball (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_fireball);
-	int t0;
 	// precache_model("progs/lavaball.mdl");
 	bi::precache_model (qstr::progs_lavaball_mdl);
 	// self.classname = "fireball";
 	self.set (&qfields::classname, qstr::fireball);
 	// self.nextthink = time + (random() * 5);
-	t0 = QI (qbi::random () * 5.0f);
-	self.set (&qfields::nextthink, G->time + QF (t0));
+	self.set (&qfields::nextthink, G->time + (qbi::random () * 5.0f));
 	// self.think = fire_fly;
 	self.set (&qfields::think, game::Fn (fnum::fire_fly));
 	// if(!self.speed)
@@ -588,7 +576,7 @@ void fire_fly (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fire_fly);
-	int fireball, t0, t1;
+	int fireball;
 	// fireball = spawn();
 	fireball = bi::spawn ().ofs ();
 	// fireball.solid = SOLID_TRIGGER;
@@ -598,16 +586,11 @@ void fire_fly (Ent self)
 	// fireball.velocity = '0 0 1000';
 	Ent (fireball).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 1000.0f));
 	// fireball.velocity_x = (random() * 100) - 50;
-	t0 = QI (qbi::random () * 100.0f);
-	QSETF (fireball, fld::velocity, 185599, QF (t0) - 50.0f);
+	QSETF (fireball, fld::velocity, 185599, (qbi::random () * 100.0f) - 50.0f);
 	// fireball.velocity_y = (random() * 100) - 50;
-	t0 = QI (qbi::random () * 100.0f);
-	QSETF (fireball, fld::velocity_y, 185604, QF (t0) - 50.0f);
+	QSETF (fireball, fld::velocity_y, 185604, (qbi::random () * 100.0f) - 50.0f);
 	// fireball.velocity_z = self.speed + (random() * 200);
-	t0 = QI (self->speed);
-	t1 = QI (qbi::random () * 200.0f);
-	t0 = QI (QF (t0) + QF (t1));
-	QSETF (fireball, fld::velocity_z, 185610, QF (t0));
+	QSETF (fireball, fld::velocity_z, 185610, self->speed + (qbi::random () * 200.0f));
 	// fireball.classname = "fireball";
 	Ent (fireball).set (&qfields::classname, qstr::fireball);
 	// setmodel(fireball, "progs/lavaball.mdl");
@@ -623,8 +606,7 @@ void fire_fly (Ent self)
 	// fireball.touch = fire_touch;
 	Ent (fireball).set (&qfields::touch, game::Fn (fnum::fire_touch));
 	// self.nextthink = time + (random() * 5) + 3;
-	t0 = QI (qbi::random () * 5.0f);
-	self.set (&qfields::nextthink, (G->time + QF (t0)) + 3.0f);
+	self.set (&qfields::nextthink, (G->time + (qbi::random () * 5.0f)) + 3.0f);
 	// self.think = fire_fly;
 	self.set (&qfields::think, game::Fn (fnum::fire_fly));
 	// };
@@ -677,20 +659,14 @@ void VR_Explobox_Impact (float xSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Explobox_Impact);
-	float threshold, t0, t1;
-	int ternary;
+	float threshold, t0;
 	// VR_SolidProp_Impact(xSpeed);
 	qc::VR_SolidProp_Impact (xSpeed);
 	// float threshold = cvar_hget(cvarh_vr_explobox_impact);
 	threshold = qbi::cvar_hget (G->cvarh_vr_explobox_impact);
 	// if(threshold <= 0 || xSpeed < threshold || self.takedamage == DAMAGE_NO || self.health <= 0)
-	t1 = xSpeed < threshold;
-	t0 = (threshold <= 0.0f) || t1;
-	if (!QI (t0))
-	{
-		t1 = E (G->self)->takedamage == qk::DAMAGE_NO;
-	}
-	if ((t0 || t1) || E (G->self)->health <= 0.0f)
+	if (((threshold <= 0.0f) || (xSpeed < threshold) || (E (G->self)->takedamage == qk::DAMAGE_NO)) ||
+	    E (G->self)->health <= 0.0f)
 	{
 		// return;
 		return;
@@ -698,15 +674,7 @@ void VR_Explobox_Impact (float xSpeed)
 	// VR_Prop_Impact(self, xSpeed / threshold, self.velocity, sprintf("hit %s at %.1f m/s",
 	t0 = xSpeed / threshold;
 	// other == world ? "the level" : other.classname, xSpeed), world);
-	if (G->other == G->world)
-	{
-		ternary = qstr::the_level.id ();
-	}
-	else
-	{
-		ternary = E (G->other)->classname.id ();
-	}
-	bi::sprintf (qstr::hit_s_at_1f_m_s, ternary, xSpeed);
+	bi::sprintf (qstr::hit_s_at_1f_m_s, G->other == G->world ? qstr::the_level.id () : E (G->other)->classname.id (), xSpeed);
 	qc::VR_Prop_Impact (G->self, t0, E (G->self)->velocity, Str (QI (F (OFS_RETURN))), G->world);
 	// };
 }
@@ -716,10 +684,8 @@ void VR_Explobox_Setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Explobox_Setup);
-	float t0;
 	// if(!cvar_hget(cvarh_vr_explobox_physics))
-	t0 = qbi::cvar_hget (G->cvarh_vr_explobox_physics);
-	if (!QI (t0))
+	if (!QI (qbi::cvar_hget (G->cvarh_vr_explobox_physics)))
 	{
 		// return;
 		return;
@@ -840,26 +806,16 @@ void spikeshooter_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::spikeshooter_use);
 	const Ent self = game::self ();
-	float kind, t0, t1;
+	float kind;
 	int newmis, lavaball;
 	// float kind = spikeshooter_kind(self); // (the same choice its spawn precached for: misc.qc's fallbacks)
 	kind = qc::spikeshooter_kind (G->self);
 	// if(mapname == "e2m3" || // VR: There is a bug in e2m3 where spikeshooters
 	// mapname == "r1m7" || // VR: There is a bug in r1m7 where spikeshooters
-	t1 = QCPP_SEQ (G->mapname, qstr::r1m7);
-	t0 = QCPP_SEQ (G->mapname, qstr::e2m3) || t1;
-	if (!QI (t0))
-	{
-		// (self.spawnflags & SPAWNFLAG_SUPERSPIKE) ||
-		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SUPERSPIKE);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		// !(self.spawnflags))
-		t1 = !self->spawnflags;
-	}
-	if (t0 || t1)
+	// (self.spawnflags & SPAWNFLAG_SUPERSPIKE) ||
+	// !(self.spawnflags))
+	if (QCPP_SEQ (G->mapname, qstr::e2m3) || QCPP_SEQ (G->mapname, qstr::r1m7) ||
+	    (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SUPERSPIKE) || !self->spawnflags)
 	{
 		// sound(self, CHAN_VOICE, "weapons/spike2.wav", 1, ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_spike2_wav, 1.0f, qk::ATTN_NORM);
@@ -974,8 +930,7 @@ void spikeshooter_use ()
 			// else if((self.spawnflags & SPAWNFLAG_LAVASKILL) && (skill > 1))
 			return;
 		}
-		t0 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_LAVASKILL);
-		if (!(t0 && (G->skill > 1.0f)))
+		if (!((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_LAVASKILL) && (G->skill > 1.0f)))
 		{
 			return;
 		}
@@ -1025,15 +980,10 @@ float spikeshooter_kind (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spikeshooter_kind);
-	float ternary, t0, t1;
 	// if(mapname == "e2m3" || mapname == "r1m7" || (e.spawnflags & SPAWNFLAG_SUPERSPIKE) || !e.spawnflags)
-	t1 = QCPP_SEQ (G->mapname, qstr::r1m7);
-	t0 = QCPP_SEQ (G->mapname, qstr::e2m3) || t1;
-	if (!QI (t0))
-	{
-		t1 = (float)((int)E (e)->spawnflags & (int)qk::SPAWNFLAG_SUPERSPIKE);
-	}
-	if ((t0 || t1) || !E (e)->spawnflags)
+	if ((QCPP_SEQ (G->mapname, qstr::e2m3) || QCPP_SEQ (G->mapname, qstr::r1m7) ||
+	     (float)((int)E (e)->spawnflags & (int)qk::SPAWNFLAG_SUPERSPIKE)) ||
+	    !E (e)->spawnflags)
 	{
 		// return 0;
 		return 0.0f;
@@ -1045,8 +995,7 @@ float spikeshooter_kind (Ent e)
 		return 1.0f;
 	}
 	// if((e.spawnflags & SPAWNFLAG_FIREBALL) && vr_have_fireball)
-	t0 = (float)((int)E (e)->spawnflags & (int)qk::SPAWNFLAG_FIREBALL);
-	if (t0 && G->vr_have_fireball)
+	if ((float)((int)E (e)->spawnflags & (int)qk::SPAWNFLAG_FIREBALL) && G->vr_have_fireball)
 	{
 		// return 2;
 		return 2.0f;
@@ -1069,11 +1018,9 @@ float spikeshooter_kind (Ent e)
 		// return vr_have_lava ? 5 : 0;
 		if (G->vr_have_lava != 0.0f)
 		{
-			ternary = 5.0f;
-			return ternary;
+			return 5.0f;
 		}
-		ternary = 0.0f;
-		return ternary;
+		return 0.0f;
 	}
 	// return 0;
 	return 0.0f;
@@ -1164,7 +1111,6 @@ void trap_shooter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_shooter);
-	float t0;
 	// trap_spikeshooter();
 	qc::trap_spikeshooter (self);
 	// if(self.wait == 0)
@@ -1176,9 +1122,7 @@ void trap_shooter (Ent self)
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// self.nextthink = self.nextthink + self.wait + self.ltime;
-	t0 = self->nextthink + self->wait;
-	t0 = t0 + self->ltime;
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (self->nextthink + self->wait) + self->ltime);
 	// self.think = shooter_think;
 	self.set (&qfields::think, game::Fn (fnum::shooter_think));
 	// };
@@ -1204,7 +1148,6 @@ void trap_switched_shooter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_switched_shooter);
-	float t0;
 	// trap_spikeshooter();
 	qc::trap_spikeshooter (self);
 	// if(self.wait == 0)
@@ -1214,9 +1157,7 @@ void trap_switched_shooter (Ent self)
 		self.set (&qfields::wait, 1.0f);
 	}
 	// self.nextthink = self.nextthink + self.wait + self.ltime;
-	t0 = self->nextthink + self->wait;
-	t0 = t0 + self->ltime;
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (self->nextthink + self->wait) + self->ltime);
 	// self.think = shooter_think;
 	self.set (&qfields::think, game::Fn (fnum::shooter_think));
 	// self.use = trap_shooter_use;
@@ -1277,7 +1218,7 @@ void make_bubbles (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::make_bubbles);
-	int bubble, t0;
+	int bubble;
 	// bubble = spawn();
 	bubble = bi::spawn ().ofs ();
 	// bubble.owner = self;
@@ -1295,8 +1236,7 @@ void make_bubbles (Ent self)
 	// bubble.velocity_z = self.speed;
 	QSETF (bubble, fld::velocity_z, 186224, self->speed);
 	// bubble.nextthink = time +  0.5 * random();
-	t0 = QI (0.5f * qbi::random ());
-	Ent (bubble).set (&qfields::nextthink, G->time + QF (t0));
+	Ent (bubble).set (&qfields::nextthink, G->time + (0.5f * qbi::random ()));
 	// bubble.think = bubble_bob;
 	Ent (bubble).set (&qfields::think, game::Fn (fnum::bubble_bob));
 	// bubble.touch = bubble_remove;
@@ -1312,9 +1252,7 @@ void make_bubbles (Ent self)
 	// setsize(bubble, '-8 -8 -8', '8 8 8');
 	bi::setsize (Ent (bubble), glm::vec3 (-8.0f, -8.0f, -8.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
 	// self.nextthink = time + self.waitmin + random(); (no waitmin: 0, a bubble each half second or so)
-	t0 = QI (G->time + self->waitmin);
-	t0 = QI (QF (t0) + qbi::random ());
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, (G->time + self->waitmin) + qbi::random ());
 	// self.think = make_bubbles;
 	self.set (&qfields::think, game::Fn (fnum::make_bubbles));
 	// };
@@ -1345,8 +1283,7 @@ void bubble_split (Ent self)
 	// bubble.alpha = self.alpha;
 	Ent (bubble).set (&qfields::alpha, self->alpha);
 	// bubble.nextthink = time + 0.5 * random();
-	t0 = QI (0.5f * qbi::random ());
-	Ent (bubble).set (&qfields::nextthink, G->time + QF (t0));
+	Ent (bubble).set (&qfields::nextthink, G->time + (0.5f * qbi::random ()));
 	// bubble.think = bubble_bob;
 	Ent (bubble).set (&qfields::think, game::Fn (fnum::bubble_bob));
 	// bubble.touch = bubble_remove;
@@ -1391,8 +1328,7 @@ void bubble_bob (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bubble_bob);
-	float rnd1, rnd2, rnd3, maxz, minz, t0;
-	int t1;
+	float rnd1, rnd2, rnd3, maxz, minz;
 	// rnd1 = pointcontents(self.origin);
 	rnd1 = bi::pointcontents (self->origin);
 	// if(rnd1 == CONTENT_SOLID)
@@ -1414,9 +1350,7 @@ void bubble_bob (Ent self)
 	}
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	// if(self.cnt == ceil(self.count * 0.2)) // HONEY
-	t0 = self->cnt;
-	t0 = t0 == qbi::ceil (self->count * 0.200000003f);
-	if (QI (t0))
+	if (self->cnt == qbi::ceil (self->count * 0.200000003f))
 	{
 		// bubble_split();
 		qc::bubble_split (self);
@@ -1428,17 +1362,11 @@ void bubble_bob (Ent self)
 		bi::remove (self);
 	}
 	// rnd1 = self.velocity_x + (-10 + (random() * 20));
-	t0 = self->velocity.x;
-	t1 = QI (qbi::random () * 20.0f);
-	rnd1 = t0 + (-10.0f + QF (t1));
+	rnd1 = self->velocity.x + (-10.0f + (qbi::random () * 20.0f));
 	// rnd2 = self.velocity_y + (-10 + (random() * 20));
-	t0 = self->velocity.y;
-	t1 = QI (qbi::random () * 20.0f);
-	rnd2 = t0 + (-10.0f + QF (t1));
+	rnd2 = self->velocity.y + (-10.0f + (qbi::random () * 20.0f));
 	// rnd3 = self.velocity_z + 10 + random() * 10;
-	t0 = self->velocity.z + 10.0f;
-	t1 = QI (qbi::random () * 10.0f);
-	rnd3 = t0 + QF (t1);
+	rnd3 = (self->velocity.z + 10.0f) + (qbi::random () * 10.0f);
 	// if(rnd1 > 10)
 	if (rnd1 > 10.0f)
 	{
@@ -1498,8 +1426,7 @@ void bubble_bob (Ent self)
 	// self.velocity_z = rnd3;
 	QSETF (self, fld::velocity_z, 186399, rnd3);
 	// self.nextthink = time  + 0.5 * random();
-	t0 = 0.5f * qbi::random ();
-	self.set (&qfields::nextthink, G->time + t0);
+	self.set (&qfields::nextthink, G->time + (0.5f * qbi::random ()));
 	// self.think = bubble_bob;
 	self.set (&qfields::think, game::Fn (fnum::bubble_bob));
 	// };
@@ -1809,7 +1736,6 @@ void misc_noisemaker (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_noisemaker);
-	float t0;
 	// precache_sound2("enforcer/enfire.wav");
 	bi::precache_sound2 (qstr::enforcer_enfire_wav);
 	// precache_sound2("enforcer/enfstop.wav");
@@ -1831,9 +1757,7 @@ void misc_noisemaker (Ent self)
 	// precache_sound2("enforcer/idle1.wav");
 	bi::precache_sound2 (qstr::enforcer_idle1_wav);
 	// self.nextthink = time + 0.1 + random();
-	t0 = G->time + 0.100000001f;
-	t0 = t0 + qbi::random ();
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + 0.100000001f) + qbi::random ());
 	// self.think = noise_think;
 	self.set (&qfields::think, game::Fn (fnum::noise_think));
 	// };

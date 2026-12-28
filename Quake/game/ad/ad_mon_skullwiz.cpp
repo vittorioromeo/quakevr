@@ -16,9 +16,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
@@ -26,9 +23,6 @@ constexpr int targetname = 91;
 constexpr int velocity_z = 18;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -307,7 +301,6 @@ void ad_skullw_blink (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_blink);
 	float ad_dist, ad_edist, ad_blinkfinished, ad_blinkcount;
-	int t2;
 	glm::vec3 ad_org, ad_org_ofs, ad_angle_vec;
 	// ad_blinkfinished = ad_TRUE; ad_blinkcount = 0;
 	ad_blinkfinished = 1.0f;
@@ -337,9 +330,7 @@ void ad_skullw_blink (Ent self)
 		// makevectors(ad_angle_vec);    // make vector
 		bi::makevectors (ad_angle_vec);
 		// ad_dist = self.ad_distmin + (random() * self.ad_distmax);
-		t2 = QI (self->ad_distmin);
-		F (OFS_RETURN) = qbi::random ();
-		ad_dist = QF (t2) + (F (OFS_RETURN) * self->ad_distmax);
+		ad_dist = self->ad_distmin + (qbi::random () * self->ad_distmax);
 		// ad_org = ad_org_ofs + (v_forward * ad_dist);
 		ad_org = ad_org_ofs + (G->v_forward * ad_dist);
 		// traceline(ad_org_ofs, ad_org, ad_TRUE, self);
@@ -383,8 +374,7 @@ void ad_skullw_blink (Ent self)
 	// setorigin(self, ad_org);      // move to new location
 	bi::setorigin (self, ad_org);
 	// if (!ad_walkmove (0, 0)) {
-	t2 = QI (qc::ad_walkmove (self, 0.0f, 0.0f));
-	if (!t2)
+	if (!QI (qc::ad_walkmove (self, 0.0f, 0.0f)))
 	{
 		// self.solid = ad_SOLID_NOT;     // No world interaction yet
 		self.set (&qfields::solid, 0.0f);
@@ -409,12 +399,8 @@ void ad_skullw_waitforlink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_waitforlink);
-	float t0;
-	int t1;
 	// self.nextthink = time + 0.5 + random();
-	t0 = G->time + 0.5f;
-	t0 = t0 + qbi::random ();
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + 0.5f) + qbi::random ());
 	// self.think = ad_skullw_waitforlink;
 	self.set (&qfields::think, game::Fn (fnum::ad_skullw_waitforlink));
 	// setorigin(self, self.ad_movelast.origin); // move to new location
@@ -422,13 +408,7 @@ void ad_skullw_waitforlink (Ent self)
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
 	self.set (&qfields::ad_enemydist, qc::ad_range_distance (self, self->enemy, 0.0f));
 	// if (self.ad_enemydist > self.ad_movelast.distance || self.enemy.health < 1) {
-	t1 = QI (E (self->ad_movelast)->distance);
-	t0 = self->ad_enemydist > QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI (E (self->enemy)->health < 1.0f);
-	}
-	if (t0 || QF (t1))
+	if ((self->ad_enemydist > E (self->ad_movelast)->distance) || (E (self->enemy)->health < 1.0f))
 	{
 		// self.solid = ad_SOLID_SLIDEBOX;    // Standard monster movement
 		self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
@@ -437,8 +417,7 @@ void ad_skullw_waitforlink (Ent self)
 		// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
 		bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 		// if (!ad_walkmove (0, 0)) {
-		t0 = qc::ad_walkmove (self, 0.0f, 0.0f);
-		if (!QI (t0))
+		if (!QI (qc::ad_walkmove (self, 0.0f, 0.0f)))
 		{
 			// self.solid = ad_SOLID_NOT;     // No world interaction yet
 			self.set (&qfields::solid, 0.0f);
@@ -490,12 +469,10 @@ static void ad_skullw_tele1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_skullw_tele1 =[ $spellB3, ad_skullw_tele2    ] {
-	float t0;
 	// self.ad_pain_finished = time + 1;    // no pain during teleportation
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// if (random() < 0.5) sound (self, ad_CHAN_VOICE, "skullwiz/blinkspk1.wav", 1, ad_ATTN_NORM);
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::skullwiz_blinkspk1_wav, 1.0f, qk::ATTN_NORM);
 		// };
@@ -548,7 +525,6 @@ void ad_skullw_fire (Ent self, glm::vec3 ad_orgofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_fire);
-	int t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
@@ -563,8 +539,7 @@ void ad_skullw_fire (Ent self, glm::vec3 ad_orgofs)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// if (random() < 0.5) sound (self, ad_CHAN_WEAPON, "skullwiz/skull1.wav", 1, ad_ATTN_NORM);
-	t0 = QI (qbi::random () < 0.5f);
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::skullwiz_skull1_wav, 1.0f, qk::ATTN_NORM);
 		// else sound (self, ad_CHAN_WEAPON, "skullwiz/skull2.wav", 1, ad_ATTN_NORM);
@@ -594,10 +569,8 @@ static void ad_skullw_attack6_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_skullw_attack6 =[ $spellA12, ad_skullw_attack7 ] {
-	bool t0;
 	// if (VR_AimCone_Wait(ad_skullw_attack6, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_skullw_attack6), qk::VR_AIM_WIDE) != 0.0f;
-	if (t0)
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_skullw_attack6), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -648,12 +621,8 @@ void ad_skullw_poison_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_poison_think);
-	float t0, t1;
 	// self.velocity_z = self.velocity_z + 10 + (random() * 20);
-	t0 = self->velocity.z + 10.0f;
-	t1 = qbi::random () * 20.0f;
-	t0 = t0 + t1;
-	QSETF (self, fld::velocity_z, 582590, t0);
+	QSETF (self, fld::velocity_z, 582590, (self->velocity.z + 10.0f) + (qbi::random () * 20.0f));
 	// self.velocity = self.velocity - (self.velocity * 0.125);
 	self.set (&qfields::velocity, self->velocity - (self->velocity * 0.125f));
 	// self.frame = self.frame + 1;
@@ -675,7 +644,7 @@ void ad_skullw_guardian ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_guardian);
-	float ad_poison_loop, t2;
+	float ad_poison_loop;
 	glm::vec3 ad_poison_angles, ad_org, ad_dir;
 	// if (!self.ad_poisonous) return;
 	if (!QI (E (G->self)->ad_poisonous))
@@ -720,8 +689,7 @@ void ad_skullw_guardian ()
 		// ad_org = self.origin;
 		ad_org = E (G->self)->origin;
 		// ad_org_z = ad_org_z + (ad_crandom() * 24);
-		t2 = qc::ad_crandom () * 24.0f;
-		ad_org.z = ad_org.z + t2;
+		ad_org.z = ad_org.z + (qc::ad_crandom () * 24.0f);
 		// setorigin(ad_newmis, ad_org);
 		bi::setorigin (G->ad_newmis, ad_org);
 		// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -733,15 +701,13 @@ void ad_skullw_guardian ()
 		// ad_dir = ad_vecrand(0,50,ad_FALSE);
 		ad_dir = qc::ad_vecrand (0.0f, 50.0f, 0.0f);
 		// ad_dir = ad_dir + (v_forward * (400 + random() * 50));
-		t2 = qbi::random () * 50.0f;
-		ad_dir = ad_dir + (G->v_forward * (400.0f + t2));
+		ad_dir = ad_dir + (G->v_forward * (400.0f + (qbi::random () * 50.0f)));
 		// ad_newmis.velocity = ad_dir;
 		G->ad_newmis.set (&qfields::velocity, ad_dir);
 		// ad_newmis.count = 6;
 		G->ad_newmis.set (&qfields::count, 6.0f);
 		// ad_newmis.frame = rint(random()*2);
-		F (OFS_RETURN) = qbi::rint (qbi::random () * 2.0f);
-		G->ad_newmis.set (&qfields::frame, F (OFS_RETURN));
+		G->ad_newmis.set (&qfields::frame, qbi::rint (qbi::random () * 2.0f));
 		// if (ad_engine == ad_ENG_DPEXT) ad_newmis.effects = ad_newmis.effects + ad_EF_NOSHADOW;
 		if (G->ad_engine == qk::ad_ENG_DPEXT)
 		{
@@ -817,7 +783,6 @@ void ad_skullw_sumball (Ent self, glm::vec3 ad_orgofs, float ad_dbframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_sumball);
-	float t0;
 	glm::vec3 ad_org, v0;
 	// if (ad_dbframe == 0) {
 	if (ad_dbframe == 0.0f)
@@ -847,9 +812,7 @@ void ad_skullw_sumball (Ent self, glm::vec3 ad_orgofs, float ad_dbframe)
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles_y = rint(random()*359);
-	t0 = self->ad_attachment.bits ();
-	F (OFS_RETURN) = qbi::rint (qbi::random () * 359.0f);
-	QSETF (QI (t0), fld::angles_y, 582781, F (OFS_RETURN));
+	QSETF (QI (self->ad_attachment.bits ()), fld::angles_y, 582781, qbi::rint (qbi::random () * 359.0f));
 	// self.ad_attachment.frame = ad_dbframe;
 	self->ad_attachment.set (&qfields::frame, ad_dbframe);
 	// if (self.aflag == ad_TRUE) ad_particle_explode(self.pos2, 3, 1, self.ad_part_style, ad_PARTICLE_BURST_MINOTAUR);
@@ -917,11 +880,9 @@ static void ad_skullw_summon13_act (Ent self)
 static void ad_skullw_summon15_act (Ent self)
 {
 	// void() ad_skullw_summon15 =[ $summon29, ad_skullw_run1 ] {
-	float t0;
 	// ad_ai_face();ad_SUB_AttackFinished (1 + 2*random());};
 	qc::ad_ai_face (self);
-	t0 = 2.0f * qbi::random ();
-	qc::ad_SUB_AttackFinished (self, 1.0f + t0);
+	qc::ad_SUB_AttackFinished (self, 1.0f + (2.0f * qbi::random ()));
 }
 
 // ad/ad_mon_skullwiz.qc:554
@@ -929,18 +890,11 @@ void ad_skullw_magic ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_magic);
-	float t0, t1;
 	int ad_miniondef;
 	// ad_skullw_create_attachment();
 	qc::ad_skullw_create_attachment (game::self ());
 	// if (self.spawnflags & ad_MON_SKULLWIZ_MINIONS && !self.ad_minion_active) {
-	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SKULLWIZ_MINIONS);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !E (G->self)->ad_minion_active;
-	}
-	if (t0 && t1)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SKULLWIZ_MINIONS) && !E (G->self)->ad_minion_active)
 	{
 		// ad_miniondef = find(world,classname,"monster_skullwizminion");
 		ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_skullwizminion).ofs ();
@@ -965,8 +919,7 @@ void ad_skullw_magic ()
 		if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SKULLWIZ_MINIONS) != 0.0f)
 		{
 			// if (ad_query_minionactive(self) == ad_TRUE) ad_skullw_summon1();
-			F (OFS_RETURN) = qc::ad_query_minionactive (G->self);
-			if (F (OFS_RETURN) == 1.0f)
+			if (qc::ad_query_minionactive (G->self) == 1.0f)
 			{
 				game::playFrame (game::Fn (fnum::ad_skullw_summon1));
 				// else {
@@ -997,20 +950,17 @@ void ad_skullw_phased ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_phased);
-	float t0;
 	// self.nextthink = time + 0.1; // Keep looking for player
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = ad_skullw_phased;  // Keep looping
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_skullw_phased));
 	// if (random() < 0.02)
-	t0 = qbi::random () < 0.0199999996f;
-	if (QI (t0))
+	if (qbi::random () < 0.0199999996f)
 	{
 		// ad_particle_explode(self.origin, rint(10+random()*10), 1, self.ad_part_style, ad_PARTICLE_BURST_SKULLUP);
-		t0 = qbi::random () * 10.0f;
 		qc::ad_particle_explode (game::self (),
 		                         E (G->self)->origin,
-		                         qbi::rint (10.0f + t0),
+		                         qbi::rint (10.0f + (qbi::random () * 10.0f)),
 		                         1.0f,
 		                         E (G->self)->ad_part_style,
 		                         qk::ad_PARTICLE_BURST_SKULLUP);
@@ -1027,7 +977,6 @@ void ad_skullw_wakeup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_wakeup);
-	int t0;
 	// self.ad_th_stand = ad_skullw_stand;
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_skullw_stand));
 	// self.ad_th_walk = ad_skullw_walk;
@@ -1049,8 +998,7 @@ void ad_skullw_wakeup (Ent self)
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// if (!ad_walkmove (0, 0)) {
-	t0 = QI (qc::ad_walkmove (self, 0.0f, 0.0f));
-	if (!t0)
+	if (!QI (qc::ad_walkmove (self, 0.0f, 0.0f)))
 	{
 		// self.solid = ad_SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
@@ -1073,8 +1021,6 @@ void ad_skullw_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_pain);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (self.ad_bodyphased == ad_MONAI_SKULLWINVIS) return;
 	if (self->ad_bodyphased == qk::ad_MONAI_SKULLWINVIS)
 	{
@@ -1088,8 +1034,7 @@ void ad_skullw_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
@@ -1099,16 +1044,10 @@ void ad_skullw_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
 			// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		}
-		t0 = self->ad_pain_check == 1.0f;
-		if (!QI (t0))
-		{
-			t1 = self->ad_pain_check == 2.0f;
-		}
-		if (t0 || t1)
+		if ((self->ad_pain_check == 1.0f) || (self->ad_pain_check == 2.0f))
 		{
 			// if (random() < 0.85) ad_skullw_painA1(); // classic, body recoil
-			t0 = qbi::random () < 0.850000024f;
-			if (QI (t0))
+			if (qbi::random () < 0.850000024f)
 			{
 				game::playFrame (game::Fn (fnum::ad_skullw_painA1));
 				// };
@@ -1159,15 +1098,10 @@ static void ad_skullw_death14_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_skullw_death14 =[ $death15, ad_skullw_death14] {
-	float t1;
-	int t0;
 	// self.think = ad_skullw_fadeaway;
 	self.set (&qfields::think, game::Fn (fnum::ad_skullw_fadeaway));
 	// self.nextthink = time + 8 + random() * 8;
-	t0 = QI (G->time + 8.0f);
-	t1 = qbi::random () * 8.0f;
-	t0 = QI (QF (t0) + t1);
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, (G->time + 8.0f) + (qbi::random () * 8.0f));
 	// };
 }
 
@@ -1223,8 +1157,7 @@ void ad_monster_skullwiz ()
 	const FnFrame frame (fnum::ad_monster_skullwiz);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -1491,15 +1424,8 @@ void ad_info_skullwiz_destination (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_skullwiz_destination);
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (self.targetname == "" || self.target == "") {
-	t0 = QI (QCPP_SEQ (self->targetname, qstr::empty));
-	if (!t0)
-	{
-		t1 = QI (QCPP_SEQ (self->target, qstr::empty));
-	}
-	if (QF (t0) || QF (t1))
+	if (QCPP_SEQ (self->targetname, qstr::empty) || QCPP_SEQ (self->target, qstr::empty))
 	{
 		// dprint("\b[SKULLWIZ_DEST]\b missing target or targetname\n");
 		bi::dprint (qstr::missing_target_or_targetname_nl);
@@ -1534,9 +1460,7 @@ void ad_info_skullwiz_destination (Ent self)
 	// self.think = ad_info_skullwiz_link;
 	self.set (&qfields::think, game::Fn (fnum::ad_info_skullwiz_link));
 	// self.nextthink = time + 0.2 + random();
-	t0 = QI (G->time + 0.200000003f);
-	t0 = QI (QF (t0) + qbi::random ());
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, (G->time + 0.200000003f) + qbi::random ());
 	// };
 }
 

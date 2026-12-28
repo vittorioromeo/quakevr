@@ -21,17 +21,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -157,7 +151,7 @@ void VR_Test_HitsMode (Ent self, Ent t)
 	const FnFrame frame (fnum::VR_Test_HitsMode);
 	float halfw, halfh, gunFlags, onC, behindC, onB, meleeC, meleeB, thrownC, thrownB, grappleC, grappleB, k, sx, sz,
 	    mt, heads, headOn, chestOn, chestHead, chestLimb, chestLegs, meleeHeadOn, meleeHeads, mb, hasHead, yaw, a,
-	    mt_77555, reg, t11;
+	    mt_77555, reg;
 	int mode;
 	glm::vec3 lo, hi, c, dir, side, at, chest, head, r, v0, v1;
 	// vector lo = t.origin + t.mins;
@@ -221,8 +215,7 @@ void VR_Test_HitsMode (Ent self, Ent t)
 		// at = c + side * halfw * sx + '0 0 1' * halfh * sz;
 		at = (c + ((side * halfw) * sx)) + ((glm::vec3 (0.0f, 0.0f, 1.0f) * halfh) * sz);
 		// if(VR_Test_HitRay(t, at - dir * 64, at + dir * 128, gunFlags)) { onC++; }
-		t11 = qc::VR_Test_HitRay (self, t, at - (dir * 64.0f), at + (dir * 128.0f), gunFlags) != 0.0f;
-		if (QI (t11))
+		if (qc::VR_Test_HitRay (self, t, at - (dir * 64.0f), at + (dir * 128.0f), gunFlags) != 0.0f)
 		{
 			onC = onC + 1.0f;
 			// else if(trace_fraction < 1 && trace_ent == world) { behindC++; }
@@ -232,14 +225,12 @@ void VR_Test_HitsMode (Ent self, Ent t)
 			behindC = behindC + 1.0f;
 		}
 		// if(VR_Test_HitRay(t, at - dir * 64, at + dir * 128, MOVE_HITMODEL_GRAPPLE)) { grappleC++; }
-		t11 = qc::VR_Test_HitRay (self, t, at - (dir * 64.0f), at + (dir * 128.0f), qk::MOVE_HITMODEL_GRAPPLE) != 0.0f;
-		if (QI (t11))
+		if (qc::VR_Test_HitRay (self, t, at - (dir * 64.0f), at + (dir * 128.0f), qk::MOVE_HITMODEL_GRAPPLE) != 0.0f)
 		{
 			grappleC = grappleC + 1.0f;
 		}
 		// if(hitmodel_target(t)) { mt = hitmodel_segment(t, at - dir * 24, at + dir * 24, 3, HITCLASS_MELEE); }
-		t11 = bi::hitmodel_target (t) != 0.0f;
-		if (QI (t11))
+		if (bi::hitmodel_target (t) != 0.0f)
 		{
 			mt = bi::hitmodel_segment (t, at - (dir * 24.0f), at + (dir * 24.0f), 3.0f, qk::HITCLASS_MELEE);
 			// else { mt = VR_SegmentBox(at - dir * 24, at + dir * 24, lo - '3 3 3', hi + '3 3 3'); }
@@ -283,8 +274,7 @@ void VR_Test_HitsMode (Ent self, Ent t)
 	// vector chest = c + '0 0 1' * halfh * 0.35;
 	chest = c + ((glm::vec3 (0.0f, 0.0f, 1.0f) * halfh) * 0.349999994f);
 	// if(VR_Test_HitRay(t, chest - dir * 64, chest + dir * 128, gunFlags)) { onB++; }
-	t11 = qc::VR_Test_HitRay (self, t, chest - (dir * 64.0f), chest + (dir * 128.0f), gunFlags) != 0.0f;
-	if (QI (t11))
+	if (qc::VR_Test_HitRay (self, t, chest - (dir * 64.0f), chest + (dir * 128.0f), gunFlags) != 0.0f)
 	{
 		onB = onB + 1.0f;
 	}
@@ -307,14 +297,12 @@ void VR_Test_HitsMode (Ent self, Ent t)
 	// dprint("\n");
 	bi::dprint (qstr::nl);
 	// if(VR_Test_HitRay(t, chest - dir * 64, chest + dir * 128, MOVE_HITMODEL_GRAPPLE)) { grappleB++; }
-	t11 = qc::VR_Test_HitRay (self, t, chest - (dir * 64.0f), chest + (dir * 128.0f), qk::MOVE_HITMODEL_GRAPPLE) != 0.0f;
-	if (QI (t11))
+	if (qc::VR_Test_HitRay (self, t, chest - (dir * 64.0f), chest + (dir * 128.0f), qk::MOVE_HITMODEL_GRAPPLE) != 0.0f)
 	{
 		grappleB = grappleB + 1.0f;
 	}
 	// if(hitmodel_target(t)) { mb = hitmodel_segment(t, chest - dir * 24, chest + dir * 24, 3, HITCLASS_MELEE); }
-	t11 = bi::hitmodel_target (t) != 0.0f;
-	if (QI (t11))
+	if (bi::hitmodel_target (t) != 0.0f)
 	{
 		mb = bi::hitmodel_segment (t, chest - (dir * 24.0f), chest + (dir * 24.0f), 3.0f, qk::HITCLASS_MELEE);
 		// else { mb = VR_SegmentBox(chest - dir * 24, chest + dir * 24, lo - '3 3 3', hi + '3 3 3'); }
@@ -382,14 +370,12 @@ void VR_Test_HitsMode (Ent self, Ent t)
 			// headOn++;
 			headOn = headOn + 1.0f;
 			// if(PositionalRegion(t, trace_endpos, r) == 1) { heads++; }
-			t11 = qc::PositionalRegion (t, G->trace_endpos, r) == 1.0f;
-			if (QI (t11))
+			if (qc::PositionalRegion (t, G->trace_endpos, r) == 1.0f)
 			{
 				heads = heads + 1.0f;
 			}
 			// if(cvar_hget(cvarh_developer) > 1)
-			t11 = qbi::cvar_hget (G->cvarh_developer) > 1.0f;
-			if (QI (t11))
+			if (qbi::cvar_hget (G->cvarh_developer) > 1.0f)
 			{
 				// vlen(hitmodel_rest(t, trace_endpos) - head), xHeadRadius));
 				F (OFS_RETURN) = qbi::vlen (bi::hitmodel_rest (t, G->trace_endpos) - head);
@@ -411,16 +397,14 @@ void VR_Test_HitsMode (Ent self, Ent t)
 				// meleeHeadOn++;
 				meleeHeadOn = meleeHeadOn + 1.0f;
 				// if(PositionalRegion(t, head - r * 24 + r * 24 * mt, r) == 1) { meleeHeads++; }
-				t11 = qc::PositionalRegion (t, (head - (r * 24.0f)) + ((r * 24.0f) * mt_77555), r) == 1.0f;
-				if (QI (t11))
+				if (qc::PositionalRegion (t, (head - (r * 24.0f)) + ((r * 24.0f) * mt_77555), r) == 1.0f)
 				{
 					meleeHeads = meleeHeads + 1.0f;
 				}
 				// if(VR_Test_HitRay(t, chest - r * 64, chest + r * 128, gunFlags))
 			}
 		}
-		t11 = qc::VR_Test_HitRay (self, t, chest - (r * 64.0f), chest + (r * 128.0f), gunFlags) != 0.0f;
-		if (QI (t11))
+		if (qc::VR_Test_HitRay (self, t, chest - (r * 64.0f), chest + (r * 128.0f), gunFlags) != 0.0f)
 		{
 			// chestOn++;
 			chestOn = chestOn + 1.0f;
@@ -478,8 +462,7 @@ void VR_Test_Hits (Ent self)
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && e != self)
-		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-		if (t0 && (e != self.ofs ()))
+		if ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (e != self.ofs ()))
 		{
 			// t = e;
 			t = e;
@@ -511,12 +494,7 @@ void VR_Test_Hits (Ent self)
 		// if((e.flags & FL_MONSTER) && e != self && vlen(e.origin - at) < 64)
 		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		t1 = e != self.ofs ();
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = qbi::vlen (E (e)->origin - at) < 64.0f;
-		}
-		if (t0 && t1)
+		if (t0 && t1 && (qbi::vlen (E (e)->origin - at) < 64.0f))
 		{
 			// remove(e);
 			bi::remove (Ent (e));
@@ -566,7 +544,7 @@ void VR_Test_Missiles (float xRockets)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_Missiles);
 	const Ent self = game::self ();
-	float halfw, halfh, k, sx, sz, t6;
+	float halfw, halfh, k, sx, sz;
 	int t, e, m, kind;
 	glm::vec3 lo, hi, c, dir, side, at;
 	// entity t = world;
@@ -580,8 +558,7 @@ void VR_Test_Missiles (float xRockets)
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && e != self) { t = e; }
-		t6 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-		if (t6 && (e != G->self.ofs ()))
+		if ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (e != G->self.ofs ()))
 		{
 			t = e;
 		}
@@ -897,14 +874,8 @@ void VR_GrenShot_TestShoot ()
 		if (!e)
 			break;
 		// if(VR_GrenShot_Is(e) && e.takedamage && vlen(e.origin - self.origin) < bestDist)
-		t0 = qc::VR_GrenShot_Is (Ent (e));
-		t1 = E (e)->takedamage;
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = qbi::vlen (E (e)->origin - E (G->self)->origin) < bestDist;
-		}
-		if (t0 && t1)
+		if (qc::VR_GrenShot_Is (Ent (e)) && E (e)->takedamage &&
+		    (qbi::vlen (E (e)->origin - E (G->self)->origin) < bestDist))
 		{
 			// best = e;
 			best = e;
@@ -929,13 +900,12 @@ void VR_GrenShot_TestShoot ()
 	// best.owner.classname, at, vlen(at - (self.origin + self.view_ofs)), vlen(best.velocity), best.vr_shot_radius, kind));
 	t0 = E (best)->owner.bits ();
 	t1 = qbi::vlen (at - (E (G->self)->origin + E (G->self)->view_ofs));
-	F (OFS_RETURN) = qbi::vlen (E (best)->velocity);
 	bi::dprint (bi::sprintf (qstr::test_shooting_s_s_s_at,
 	                         E (best)->classname.bits (),
 	                         E (QI (t0))->classname.bits (),
 	                         at,
 	                         t1,
-	                         F (OFS_RETURN),
+	                         qbi::vlen (E (best)->velocity),
 	                         E (best)->vr_shot_radius,
 	                         kind));
 	// VR_Test_Fire(kind, at);
@@ -951,7 +921,7 @@ void VR_Test_HeldProp (float xPick, float xHand)
 	const Ent self = game::self ();
 	float t1 = F (82555); // (read before written on a path: the VM's slot)
 	float crateDist, heldDist, t0;
-	int ternary, crateNear, crateE, heldClass, ternary_77506, ternary_77507, ternary_77508, heldNear, heldE, ternary_77512;
+	int crateNear, crateE, heldClass, heldNear, heldE;
 	glm::vec3 v4;
 	// if(xPick == 10)
 	if (xPick == 10.0f)
@@ -965,15 +935,8 @@ void VR_Test_HeldProp (float xPick, float xHand)
 		// VR_HandGrenade_Take(xHand);
 		qc::VR_HandGrenade_Take (xHand);
 		// dprint(xHand == cVR_MainHand ? "test: a hand grenade in the main hand\n" : "test: a hand grenade in the off hand\n");
-		if (xHand == qk::cVR_MainHand)
-		{
-			ternary = qstr::test_a_hand_grenade_in_the.id ();
-		}
-		else
-		{
-			ternary = qstr::test_a_hand_grenade_in_the_2.id ();
-		}
-		bi::dprint (Str (ternary));
+		bi::dprint (Str (xHand == qk::cVR_MainHand ? qstr::test_a_hand_grenade_in_the.id ()
+		                                           : qstr::test_a_hand_grenade_in_the_2.id ()));
 		// return;
 		return;
 	}
@@ -992,18 +955,8 @@ void VR_Test_HeldProp (float xPick, float xHand)
 			if (!crateE)
 				break;
 			// if(VR_Crate_Is(crateE) && crateE.carry_player == world && vlen(crateE.origin - self.origin) < crateDist)
-			t0 = qc::VR_Crate_Is (Ent (crateE));
-			t1 = t0 != 0.0f;
-			if (QI (t1))
-			{
-				t1 = E (crateE)->carry_player == G->world;
-			}
-			t0 = t0 && t1;
-			if (QI (t0))
-			{
-				t1 = qbi::vlen (E (crateE)->origin - self->origin) < crateDist;
-			}
-			if (t0 && t1)
+			if (qc::VR_Crate_Is (Ent (crateE)) && (E (crateE)->carry_player == G->world) &&
+			    (qbi::vlen (E (crateE)->origin - self->origin) < crateDist))
 			{
 				// crateNear = crateE;
 				crateNear = crateE;
@@ -1033,31 +986,9 @@ void VR_Test_HeldProp (float xPick, float xHand)
 		return;
 	}
 	// string heldClass = xPick == 9 ? "vr_rock" : (xPick == 11 ? "item_shells" : (xPick == 14 ? "vr_bayonet" : "vr_brick"));
-	if (xPick == 9.0f)
-	{
-		ternary_77506 = qstr::vr_rock.id ();
-	}
-	else
-	{
-		if (xPick == 11.0f)
-		{
-			ternary_77507 = qstr::item_shells.id ();
-		}
-		else
-		{
-			if (xPick == 14.0f)
-			{
-				ternary_77508 = qstr::vr_bayonet.id ();
-			}
-			else
-			{
-				ternary_77508 = qstr::vr_brick.id ();
-			}
-			ternary_77507 = ternary_77508;
-		}
-		ternary_77506 = ternary_77507;
-	}
-	heldClass = ternary_77506;
+	heldClass = xPick == 9.0f ? qstr::vr_rock.id ()
+	                          : (xPick == 11.0f ? qstr::item_shells.id ()
+	                                            : (xPick == 14.0f ? qstr::vr_bayonet.id () : qstr::vr_brick.id ()));
 	// entity heldNear = world;
 	heldNear = G->world.ofs ();
 	// float heldDist = 100000;
@@ -1105,15 +1036,10 @@ void VR_Test_HeldProp (float xPick, float xHand)
 	// VR_Carry_Start(self, xHand, heldNear);
 	qc::VR_Carry_Start (G->self, xHand, Ent (heldNear));
 	// dprint(sprintf("test: %s (%s) in the %s hand\n", heldNear.model, heldClass, xHand == cVR_MainHand ? "main" : "off"));
-	if (xHand == qk::cVR_MainHand)
-	{
-		ternary_77512 = qstr::main.id ();
-	}
-	else
-	{
-		ternary_77512 = qstr::off.id ();
-	}
-	bi::dprint (bi::sprintf (qstr::test_s_s_in_the_s, E (heldNear)->model.bits (), heldClass, ternary_77512));
+	bi::dprint (bi::sprintf (qstr::test_s_s_in_the_s,
+	                         E (heldNear)->model.bits (),
+	                         heldClass,
+	                         xHand == qk::cVR_MainHand ? qstr::main.id () : qstr::off.id ()));
 	// };
 }
 
@@ -1122,17 +1048,18 @@ void VR_GrenShot_TestDud ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GrenShot_TestDud);
+	int t90;
 	const Ent self = game::self ();
 	float t1 = F (82583); // (read before written on a path: the VM's slot)
 	float t0;
 	int g_;
-	glm::vec3 ahead, v0;
+	glm::vec3 ahead;
 	// if(!VRIsHandEmpty(self, cVR_OffHand) || VR_Carry_Held(self, cVR_OffHand) != world)
 	t0 = !qc::VRIsHandEmpty (G->self, qk::cVR_OffHand);
 	if (!QI (t0))
 	{
-		I (OFS_RETURN) = qc::VR_Carry_Held (G->self, qk::cVR_OffHand).ofs ();
-		t1 = I (OFS_RETURN) != G->world.ofs ();
+		t90 = qc::VR_Carry_Held (G->self, qk::cVR_OffHand).ofs ();
+		t1 = t90 != G->world.ofs ();
 	}
 	if (t0 || t1)
 	{
@@ -1164,14 +1091,14 @@ void VR_GrenShot_TestDud ()
 	// makevectors('0 1 0' * self.v_viewangle_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * self->v_viewangle.y);
 	// vector ahead = self.origin + v_forward * cvar_hget(cvarh_vr_test_grenade_dist);
-	v0 = self->origin;
-	ahead = v0 + (G->v_forward * qbi::cvar_hget (G->cvarh_vr_test_grenade_dist));
+	ahead = self->origin + (G->v_forward * qbi::cvar_hget (G->cvarh_vr_test_grenade_dist));
 	// traceline(ahead + '0 0 16', ahead - '0 0 256', TRUE, self);
 	bi::traceline (ahead + glm::vec3 (0.0f, 0.0f, 16.0f), ahead - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, G->self);
 	// setorigin(g, trace_endpos - g.mins + '0 0 1' * (1 + max(0, cvar_hget(cvarh_vr_test_grenade_height))));
-	v0 = G->trace_endpos - E (g_)->mins;
-	t0 = 1.0f + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_test_grenade_height));
-	bi::setorigin (Ent (g_), v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * t0));
+	bi::setorigin (Ent (g_),
+	               (G->trace_endpos - E (g_)->mins) +
+	                   (glm::vec3 (0.0f, 0.0f, 1.0f) *
+	                    (1.0f + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_test_grenade_height)))));
 	// g.velocity = '0 0 0';
 	Ent (g_).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// g.vr_spin = '0 0 0';
@@ -1181,8 +1108,7 @@ void VR_GrenShot_TestDud ()
 	// g.vr_gren_lastorg = g.origin;
 	Ent (g_).set (&qfields::vr_gren_lastorg, E (g_)->origin);
 	// if(!cvar_hget(cvarh_vr_test_grenade_yours))
-	t0 = qbi::cvar_hget (G->cvarh_vr_test_grenade_yours);
-	if (!QI (t0))
+	if (!QI (qbi::cvar_hget (G->cvarh_vr_test_grenade_yours)))
 	{
 		// g.owner = world; // (nobody's, as an enemy's lying about: your blows meet it, VR_Blow_Strikable)
 		Ent (g_).set (&qfields::owner, G->world);
@@ -1201,9 +1127,10 @@ void VR_Test_CrateCover ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_CrateCover);
+	float t90;
 	float yaw;
 	int player, cover, grunt;
-	glm::vec3 fwd, right, at, from, v0;
+	glm::vec3 fwd, right, at, from;
 	// entity player = self;
 	player = G->self.ofs ();
 	// float yaw = player.v_viewangle_y;
@@ -1221,8 +1148,7 @@ void VR_Test_CrateCover ()
 	// entity cover = VR_Crate_TestSpawn(trace_endpos, 2, yaw, FALSE);
 	cover = qc::VR_Crate_TestSpawn (G->trace_endpos, 2.0f, yaw, 0.0f).ofs ();
 	// at = player.origin + right * 48 + fwd * 8;
-	v0 = E (player)->origin + (right * 48.0f);
-	at = v0 + (fwd * 8.0f);
+	at = (E (player)->origin + (right * 48.0f)) + (fwd * 8.0f);
 	// traceline(at + '0 0 8', at - '0 0 256', TRUE, player);
 	bi::traceline (at + glm::vec3 (0.0f, 0.0f, 8.0f), at - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, Ent (player));
 	// VR_Crate_TestSpawn(trace_endpos, 1, yaw + 15, FALSE);
@@ -1250,13 +1176,9 @@ void VR_Test_CrateCover ()
 	// vr_test_cover_grunt = grunt;
 	G->vr_test_cover_grunt = Ent (grunt);
 	// cover.mins, cover.maxs, grunt.origin, vlen(grunt.origin - player.origin)));
-	F (OFS_RETURN) = qbi::vlen (E (grunt)->origin - E (player)->origin);
-	bi::dprint (bi::sprintf (qstr::cover_test_large_crate_at_v,
-	                         E (cover)->origin,
-	                         E (cover)->mins,
-	                         E (cover)->maxs,
-	                         E (grunt)->origin,
-	                         F (OFS_RETURN)));
+	t90 = qbi::vlen (E (grunt)->origin - E (player)->origin);
+	bi::dprint (
+	    bi::sprintf (qstr::cover_test_large_crate_at_v, E (cover)->origin, E (cover)->mins, E (cover)->maxs, E (grunt)->origin, t90));
 	// centerprint(player, "Crouch behind the large crate:\nthe grunt shouldn't see you.\nStand up, or hold up the small one:\nit should.");
 	qc::centerprint (Ent (player), qstr::crouch_behind_the_large_crate_nl);
 	// };
@@ -1268,25 +1190,14 @@ void VR_Test_CrateCoverReport ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_CrateCoverReport);
 	float sees, t1;
-	int t2 = I (82583); // (read before written on a path: the VM's slot)
-	int player, grunt, msg, ternary, ternary_77507;
+	int player, grunt, msg, ternary;
 	glm::vec3 head;
 	// entity player = self;
 	player = G->self.ofs ();
 	// entity grunt = vr_test_cover_grunt;
 	grunt = G->vr_test_cover_grunt.ofs ();
 	// if(grunt == world || grunt.classname != "monster_army" || grunt.health <= 0)
-	t1 = grunt == G->world.ofs ();
-	if (!QI (t1))
-	{
-		t2 = QI (QCPP_SNE (E (grunt)->classname, qstr::monster_army));
-	}
-	t1 = t1 || QF (t2);
-	if (!QI (t1))
-	{
-		t2 = QI (E (grunt)->health <= 0.0f);
-	}
-	if (t1 || QF (t2))
+	if ((grunt == G->world.ofs ()) || QCPP_SNE (E (grunt)->classname, qstr::monster_army) || (E (grunt)->health <= 0.0f))
 	{
 		// sprint(player, "cover test: no grunt (Crate Cover first)\n");
 		qc::sprint (Ent (player), qstr::cover_test_no_grunt_crate_cover);
@@ -1302,25 +1213,14 @@ void VR_Test_CrateCoverReport ()
 	// vector head = VRGetHeadPos(player);
 	head = qc::VRGetHeadPos (Ent (player));
 	// string msg = sprintf("cover test: the grunt %s you (your head %.0f units up), %s\n", sees ? "SEES" : "can't see",
-	if (sees != 0.0f)
-	{
-		ternary = qstr::sees.id ();
-	}
-	else
-	{
-		ternary = qstr::can_t_see.id ();
-		// head_z - (player.origin_z + player.mins_z), grunt.enemy == player ? "awake, after you" : "asleep");
-	}
+	// head_z - (player.origin_z + player.mins_z), grunt.enemy == player ? "awake, after you" : "asleep");
+	ternary = sees != 0.0f ? qstr::sees.id () : qstr::can_t_see.id ();
 	t1 = head.z - (E (player)->origin.z + E (player)->mins.z);
-	if (E (grunt)->enemy.ofs () == player)
-	{
-		ternary_77507 = qstr::awake_after_you.id ();
-	}
-	else
-	{
-		ternary_77507 = qstr::asleep.id ();
-	}
-	msg = bi::sprintf (qstr::cover_test_the_grunt_s_you, ternary, t1, ternary_77507).id ();
+	msg = bi::sprintf (qstr::cover_test_the_grunt_s_you,
+	                   ternary,
+	                   t1,
+	                   E (grunt)->enemy.ofs () == player ? qstr::awake_after_you.id () : qstr::asleep.id ())
+	          .id ();
 	// sprint(player, msg);
 	qc::sprint (Ent (player), Str (msg));
 	// centerprint(player, msg);
@@ -1333,7 +1233,7 @@ float VR_TestSpawn_FacingYaw (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TestSpawn_FacingYaw);
-	float f, ternary, t0;
+	float f;
 	// float f = cvar_hget(cvarh_vr_test_spawn_facing);
 	f = qbi::cvar_hget (G->cvarh_vr_test_spawn_facing);
 	// if(f == 1)
@@ -1352,16 +1252,7 @@ float VR_TestSpawn_FacingYaw (Ent p)
 	if ((f == 4.0f) || (f == 5.0f))
 	{
 		// return anglemod(p.v_viewangle_y + (f == 4 ? 90 : -90));
-		t0 = E (p)->v_viewangle.y;
-		if (f == 4.0f)
-		{
-			ternary = 90.0f;
-		}
-		else
-		{
-			ternary = -90.0f;
-		}
-		return bi::anglemod (t0 + ternary);
+		return bi::anglemod (E (p)->v_viewangle.y + (f == 4.0f ? 90.0f : -90.0f));
 	}
 	// return -1;
 	return -1.0f;
@@ -1373,15 +1264,14 @@ void VR_Test_Fling (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_Fling);
 	float best, half, speed, t0, t1;
-	int p, target, e, prop, ternary, t3;
+	int p, target, e, prop, ternary;
 	glm::vec3 mid, dir, at, vel;
 	// entity p = self;
 	p = self.ofs ();
 	// entity target = p;
 	target = p;
 	// if(!cvar_hget(cvarh_vr_test_fling_at))
-	t0 = qbi::cvar_hget (G->cvarh_vr_test_fling_at);
-	if (!QI (t0))
+	if (!QI (qbi::cvar_hget (G->cvarh_vr_test_fling_at)))
 	{
 		// target = world;
 		target = G->world.ofs ();
@@ -1396,17 +1286,7 @@ void VR_Test_Fling (Ent self)
 				break;
 			// if(e.flags & FL_MONSTER && e.health > 0 && vlen(e.origin - p.origin) < best)
 			t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-			t1 = t0 != 0.0f;
-			if (QI (t1))
-			{
-				t1 = E (e)->health > 0.0f;
-			}
-			t0 = t0 && t1;
-			if (QI (t0))
-			{
-				t1 = qbi::vlen (E (e)->origin - E (p)->origin) < best;
-			}
-			if (t0 && t1)
+			if (t0 && (t0 != 0.0f) && (E (e)->health > 0.0f) && (qbi::vlen (E (e)->origin - E (p)->origin) < best))
 			{
 				// best = vlen(e.origin - p.origin);
 				best = qbi::vlen (E (e)->origin - E (p)->origin);
@@ -1430,23 +1310,10 @@ void VR_Test_Fling (Ent self)
 			break;
 		// if(e.vr_rigid && e.carry_player == world && (e.touch == forcegrabbable_touch || e.vr_impact) &&
 		t0 = E (e)->vr_rigid;
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (e)->carry_player == G->world;
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = (E (e)->touch == game::Fn (fnum::forcegrabbable_touch)) || E (e)->vr_impact.bits ();
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			// vlen(e.origin - p.origin) < best)
-			t1 = qbi::vlen (E (e)->origin - E (p)->origin) < best;
-		}
-		if (t0 && t1)
+		t1 = (t0 != 0.0f) && (E (e)->carry_player == G->world);
+		// vlen(e.origin - p.origin) < best)
+		if (t0 && t1 && ((E (e)->touch == game::Fn (fnum::forcegrabbable_touch)) || E (e)->vr_impact.bits ()) &&
+		    (qbi::vlen (E (e)->origin - E (p)->origin) < best))
 		{
 			// best = vlen(e.origin - p.origin);
 			best = qbi::vlen (E (e)->origin - E (p)->origin);
@@ -1494,8 +1361,7 @@ void VR_Test_Fling (Ent self)
 	// vector vel = dir * speed;
 	vel = dir * speed;
 	// if(cvar_hget(cvarh_vr_test_fling_away))
-	t0 = qbi::cvar_hget (G->cvarh_vr_test_fling_away) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_test_fling_away) != 0.0f)
 	{
 		// at = mid - dir * (half - 4);
 		at = mid - (dir * (half - 4.0f));
@@ -1513,8 +1379,7 @@ void VR_Test_Fling (Ent self)
 	// prop.fg_state = 0;
 	Ent (prop).set (&qfields::fg_state, 0.0f);
 	// prop.flags = prop.flags - (prop.flags & FL_ONGROUND);
-	t0 = E (prop)->flags - (float)((int)E (prop)->flags & (int)qk::FL_ONGROUND);
-	Ent (prop).set (&qfields::flags, t0);
+	Ent (prop).set (&qfields::flags, E (prop)->flags - (float)((int)E (prop)->flags & (int)qk::FL_ONGROUND));
 	// setorigin(prop, at - 0.5 * (prop.mins + prop.maxs));
 	bi::setorigin (Ent (prop), at - (0.5f * (E (prop)->mins + E (prop)->maxs)));
 	// prop.velocity = vel;
@@ -1523,15 +1388,7 @@ void VR_Test_Fling (Ent self)
 	t0 = qc::VR_Thrown_Mass (Ent (prop));
 	// cvar_hget(cvarh_vr_test_fling_away) ? ", away from it" : "", target.health));
 	t1 = qbi::cvar_hget (G->cvarh_vr_test_fling_speed);
-	t3 = QI (qbi::cvar_hget (G->cvarh_vr_test_fling_away) != 0.0f);
-	if (t3)
-	{
-		ternary = qstr::away_from_it.id ();
-	}
-	else
-	{
-		ternary = qstr::empty.id ();
-	}
+	ternary = qbi::cvar_hget (G->cvarh_vr_test_fling_away) != 0.0f ? qstr::away_from_it.id () : qstr::empty.id ();
 	bi::dprint (bi::sprintf (qstr::fling_test_s_1f_kg_at,
 	                         E (prop)->classname.bits (),
 	                         t0,
@@ -1649,23 +1506,10 @@ void VR_Throw_TestUp (Ent self)
 			break;
 		// if(e.vr_rigid && e.carry_player == world && (e.touch == forcegrabbable_touch || e.vr_impact) &&
 		t0 = E (e)->vr_rigid;
-		t2 = t0 != 0.0f;
-		if (QI (t2))
-		{
-			t2 = E (e)->carry_player == G->world;
-		}
-		t0 = t0 && t2;
-		if (QI (t0))
-		{
-			t2 = (E (e)->touch == game::Fn (fnum::forcegrabbable_touch)) || E (e)->vr_impact.bits ();
-		}
-		t0 = t0 && t2;
-		if (QI (t0))
-		{
-			// vlen(e.origin - self.origin) < best)
-			t2 = qbi::vlen (E (e)->origin - self->origin) < best;
-		}
-		if (t0 && t2)
+		t2 = (t0 != 0.0f) && (E (e)->carry_player == G->world);
+		// vlen(e.origin - self.origin) < best)
+		if (t0 && t2 && ((E (e)->touch == game::Fn (fnum::forcegrabbable_touch)) || E (e)->vr_impact.bits ()) &&
+		    (qbi::vlen (E (e)->origin - self->origin) < best))
 		{
 			// best = vlen(e.origin - self.origin);
 			best = qbi::vlen (E (e)->origin - self->origin);
@@ -1692,16 +1536,13 @@ void VR_Throw_TestUp (Ent self)
 	// prop.fg_state = 0;
 	Ent (prop).set (&qfields::fg_state, 0.0f);
 	// prop.flags = prop.flags - (prop.flags & FL_ONGROUND);
-	t0 = E (prop)->flags - (float)((int)E (prop)->flags & (int)qk::FL_ONGROUND);
-	Ent (prop).set (&qfields::flags, t0);
+	Ent (prop).set (&qfields::flags, E (prop)->flags - (float)((int)E (prop)->flags & (int)qk::FL_ONGROUND));
 	// vector top = VRGetHeadPos(self);
 	top = qc::VRGetHeadPos (self);
 	// top_z = max(top_z, self.absmax_z) + 4 - prop.mins_z; // (its bottom just over your head)
-	t0 = qbi::max_ (top.z, self->absmax.z) + 4.0f;
-	top.z = t0 - E (prop)->mins.z;
+	top.z = (qbi::max_ (top.z, self->absmax.z) + 4.0f) - E (prop)->mins.z;
 	// if(cvar_hget(cvarh_vr_test_throw_up_body))
-	t0 = qbi::cvar_hget (G->cvarh_vr_test_throw_up_body) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_test_throw_up_body) != 0.0f)
 	{
 		// top = self.origin + '0 0 16' - '0 0 0.5' * (prop.mins_z + prop.maxs_z); // (at your chest, in your box)
 		top = (self->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) -
@@ -1720,8 +1561,7 @@ void VR_Throw_TestUp (Ent self)
 	Ent (prop).set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// VR_Carry_Throw(prop, '0 0 1' * cvar_hget(cvarh_vr_test_throw_up_speed) * VRMetersToUnits());
 	v0 = glm::vec3 (0.0f, 0.0f, 1.0f) * qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
-	v0 = v0 * qc::VRMetersToUnits ();
-	qc::VR_Carry_Throw (self, Ent (prop), v0);
+	qc::VR_Carry_Throw (self, Ent (prop), v0 * qc::VRMetersToUnits ());
 	// cvar_hget(cvarh_vr_test_throw_up_speed), self.health));
 	bi::dprint (bi::sprintf (qstr::throw_test_s_thrown_up_from,
 	                         E (prop)->classname.bits (),

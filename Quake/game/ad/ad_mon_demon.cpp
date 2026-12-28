@@ -15,17 +15,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int ad_jumprange_x = 3540;
 constexpr int ad_jumprange_y = 3541;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -152,8 +146,6 @@ void ad_Demon_Claw (float ad_side)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Demon_Claw);
 	float ad_ldmg;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	glm::vec3 ad_before;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
@@ -182,16 +174,10 @@ void ad_Demon_Claw (float ad_side)
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
 	QCPP_CALL (537599, 3, game::entrySelf<qc::VR_MeleeBlow>);
-	t0 = QI (!F (OFS_RETURN));
-	if (!t0)
-	{
-		t1 = QI (!E (E (G->self)->enemy)->takedamage);
-	}
-	if (QF (t0) || QF (t1))
+	if (!F (OFS_RETURN) || !E (E (G->self)->enemy)->takedamage)
 	{
 		// if (random() < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
-		t0 = QI (qbi::random () < 0.5f);
-		if (t0)
+		if (qbi::random () < 0.5f)
 		{
 			qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_sword1a_wav, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
@@ -209,8 +195,7 @@ void ad_Demon_Claw (float ad_side)
 	// sound (self, ad_CHAN_WEAPON, "demon/dhit2.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::demon_dhit2_wav, 1.0f, qk::ATTN_NORM);
 	// ad_ldmg = 10 + 5*random();
-	t0 = QI (5.0f * qbi::random ());
-	ad_ldmg = 10.0f + QF (t0);
+	ad_ldmg = 10.0f + (5.0f * qbi::random ());
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
 	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
@@ -223,7 +208,7 @@ void ad_Demon_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Demon_JumpTouch);
-	float ad_ldmg, t0;
+	float ad_ldmg;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -245,16 +230,13 @@ void ad_Demon_JumpTouch ()
 	// self.ad_jumptouch = other;    // Keep track of touch target
 	game::self ().set (&qfields::ad_jumptouch, G->other);
 	// if (self.ad_classtype != other.ad_classtype && other.takedamage) {
-	t0 = E (G->self)->ad_classtype != E (G->other)->ad_classtype;
-	if (t0 && E (G->other)->takedamage)
+	if ((E (G->self)->ad_classtype != E (G->other)->ad_classtype) && E (G->other)->takedamage)
 	{
 		// if ( vlen(self.velocity) > 300 ) {
-		t0 = qbi::vlen (E (G->self)->velocity) > 300.0f;
-		if (QI (t0))
+		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
 			// ad_ldmg = 40 + 10*random();
-			t0 = 10.0f * qbi::random ();
-			ad_ldmg = 40.0f + t0;
+			ad_ldmg = 40.0f + (10.0f * qbi::random ());
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 			// ad_SpawnMeatSpray(self, other, ad_FALSE);
@@ -276,8 +258,7 @@ void ad_Demon_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = bi::checkbottom (G->self);
-	if (!QI (t0))
+	if (!QI (bi::checkbottom (G->self)))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -312,8 +293,6 @@ static void ad_demon1_jump4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_demon1_jump4 =[ $leap4,  ad_demon1_jump5 ] {
-	int t0;
-	glm::vec3 v0;
 	// ad_ai_face();
 	qc::ad_ai_face (self);
 	// self.jump_flag = time; // No jump time limits
@@ -323,12 +302,10 @@ static void ad_demon1_jump4_act (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
-	v0 = G->v_forward * self->ad_jumpdist.x;
-	v0 = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
-	self.set (&qfields::velocity, v0);
+	self.set (&qfields::velocity,
+	          (G->v_forward * self->ad_jumpdist.x) + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = QI (self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	self.set (&qfields::flags, QF (t0));
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// };
@@ -339,19 +316,11 @@ static void ad_demon1_jump10_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_demon1_jump10 =[  $leap10, ad_demon1_jump1 ] {
-	float t0, t1;
 	// if (ad_CheckZeroVector(self.velocity) || self.oldorigin == self.origin) {
-	t0 = qc::ad_CheckZeroVector (self->velocity);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = qveq (self->oldorigin, self->origin);
-	}
-	if (t0 || t1)
+	if (qc::ad_CheckZeroVector (self->velocity) || qveq (self->oldorigin, self->origin))
 	{
 		// self.ideal_yaw = random() * 360; //random jump angle
-		t0 = qbi::random () * 360.0f;
-		self.set (&qfields::ideal_yaw, t0);
+		self.set (&qfields::ideal_yaw, qbi::random () * 360.0f);
 		// self.think = ad_demon1_jump3;
 		self.set (&qfields::think, game::Fn (fnum::ad_demon1_jump3));
 	}
@@ -421,16 +390,13 @@ void ad_monster_demon1 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_demon1);
-	float t0;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
@@ -463,14 +429,12 @@ void ad_monster_demon1 ()
 	// precache_model (self.ad_gib5mdl);  // regardless if picked or not
 	bi::precache_model (E (G->self)->ad_gib5mdl);
 	// if (random() < 0.5) self.ad_gib1mdl = self.ad_gib4mdl;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib1mdl, E (G->self)->ad_gib4mdl);
 	}
 	// if (random() < 0.5) self.ad_gib2mdl = self.ad_gib5mdl;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib2mdl, E (G->self)->ad_gib5mdl);
 	}
@@ -518,14 +482,12 @@ void ad_monster_demon1 ()
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
 	game::self ().set (&qfields::movetype, 0.0f);
 	// if (ad_CheckZeroVector(self.ad_idmins)) self.ad_idmins = ad_VEC_HULL2_MIN;
-	t0 = qc::ad_CheckZeroVector (E (G->self)->ad_idmins) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (E (G->self)->ad_idmins) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_idmins, qk::VEC_HULL2_MIN);
 	}
 	// if (ad_CheckZeroVector(self.ad_idmaxs)) self.ad_idmaxs = ad_VEC_HULL2_MAX;
-	t0 = qc::ad_CheckZeroVector (E (G->self)->ad_idmaxs) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (E (G->self)->ad_idmaxs) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_idmaxs, qk::VEC_HULL2_MAX);
 	}
@@ -558,8 +520,7 @@ void ad_monster_demon1 ()
 	// self.ad_deathstring = " was eviscerated by a Fiend\n";
 	game::self ().set (&qfields::ad_deathstring, qstr::was_eviscerated_by_a_fiend_nl);
 	// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '600 0 250';
-	t0 = qc::ad_CheckZeroVector (E (G->self)->ad_jumpdist) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (E (G->self)->ad_jumpdist) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_jumpdist, glm::vec3 (600.0f, 0.0f, 250.0f));
 	}

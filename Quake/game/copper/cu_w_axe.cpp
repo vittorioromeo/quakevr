@@ -12,17 +12,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int cu_customflags = 4335;
 constexpr int origin_z = 12;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -70,10 +64,8 @@ void cu_W_AxeHitSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_AxeHitSound);
-	bool t0;
 	// if (random() < 0.5)
-	t0 = qbi::random () < 0.5f;
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		// sound (self, cu_CHAN_WEAPON, "weapons/axhit1.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_axhit1_wav, 1.0f, qk::ATTN_NORM);
@@ -90,10 +82,10 @@ void cu_W_AxeCycle (float cu_foff)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_AxeCycle);
-	float t0, t1;
+	float t90;
 	// self.weaponframe = cu_min(57, self.weaponframe + cu_foff);
-	F (OFS_RETURN) = qc::cu_min (57.0f, E (G->self)->weaponframe + cu_foff);
-	game::self ().set (&qfields::weaponframe, F (OFS_RETURN));
+	t90 = qc::cu_min (57.0f, E (G->self)->weaponframe + cu_foff);
+	game::self ().set (&qfields::weaponframe, t90);
 	// if (self.cu_attack_finished <= time)
 	if (E (G->self)->cu_attack_finished <= G->time)
 	{
@@ -105,13 +97,7 @@ void cu_W_AxeCycle (float cu_foff)
 		return;
 	}
 	// if (self.cu_touch_time && self.cu_touch_time <= time)
-	t0 = E (G->self)->cu_touch_time;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (G->self)->cu_touch_time <= G->time;
-	}
-	if (t0 && t1)
+	if (E (G->self)->cu_touch_time && (E (G->self)->cu_touch_time <= G->time))
 	{
 		// self.cu_touch_time = 0;
 		game::self ().set (&qfields::cu_touch_time, 0.0f);
@@ -156,12 +142,10 @@ void cu_W_AxeSwing ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_AxeSwing);
-	float t0;
 	// cu_W_AxeWhiffSound();
 	qc::cu_W_AxeWhiffSound (game::self ());
 	// self.weaponframe = 10 * (floor(4.99 * random()));
-	t0 = 10.0f * qbi::floor (4.98999977f * qbi::random ());
-	game::self ().set (&qfields::weaponframe, t0);
+	game::self ().set (&qfields::weaponframe, 10.0f * qbi::floor (4.98999977f * qbi::random ()));
 	// self.cu_touch_time = time + 0.1;
 	game::self ().set (&qfields::cu_touch_time, G->time + 0.100000001f);
 	// self.cu_attack_finished = time + 0.49;
@@ -178,7 +162,7 @@ void cu_W_FireAxe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_FireAxe);
-	float t1;
+	float t90;
 	int t2;
 	glm::vec3 cu_source, cu_org, cu_toss;
 	// if (self.health <= 0)
@@ -238,34 +222,15 @@ void cu_W_FireAxe ()
 			qc::sound (G->self, qk::CHAN_WEAPON, qstr::zombie_z_hit_wav, 1.0f, qk::ATTN_IDLE);
 			// if (cu_has_quad(self))
 		}
-		t1 = qc::cu_has_quad (G->self) != 0.0f;
-		if (!QI (t1))
+		if (!(qc::cu_has_quad (G->self) != 0.0f))
 		{
 			return;
 		}
 		// if ((trace_ent.movetype == cu_MOVETYPE_STEP || trace_ent.movetype == cu_MOVETYPE_WALK) &&
-		t1 = E (G->trace_ent)->movetype == qk::MOVETYPE_STEP;
-		if (!QI (t1))
-		{
-			t2 = QI (E (G->trace_ent)->movetype == qk::MOVETYPE_WALK);
-		}
-		t1 = t1 || QF (t2);
-		if (QI (t1))
-		{
-			// trace_ent.maxs_x <= 32 && trace_ent.health > 0 && trace_ent.cu_type != "boss")
-			t2 = QI (E (G->trace_ent)->maxs.x <= 32.0f);
-		}
-		t1 = t1 && QF (t2);
-		if (QI (t1))
-		{
-			t2 = QI (E (G->trace_ent)->health > 0.0f);
-		}
-		t1 = t1 && QF (t2);
-		if (QI (t1))
-		{
-			t2 = QI (QCPP_SNE (E (G->trace_ent)->cu_type, qstr::boss));
-		}
-		if (!(t1 && QF (t2)))
+		// trace_ent.maxs_x <= 32 && trace_ent.health > 0 && trace_ent.cu_type != "boss")
+		if (!(((E (G->trace_ent)->movetype == qk::MOVETYPE_STEP) || (E (G->trace_ent)->movetype == qk::MOVETYPE_WALK)) &&
+		      (E (G->trace_ent)->maxs.x <= 32.0f) && (E (G->trace_ent)->health > 0.0f) &&
+		      QCPP_SNE (E (G->trace_ent)->cu_type, qstr::boss)))
 		{
 			return;
 		}
@@ -282,8 +247,8 @@ void cu_W_FireAxe ()
 		// trace_ent.velocity = cu_toss;
 		G->trace_ent.set (&qfields::velocity, cu_toss);
 		// trace_ent.flags = cu_not(trace_ent.flags, cu_FL_ONGROUND);
-		F (OFS_RETURN) = qc::cu_not (E (G->trace_ent)->flags, qk::FL_ONGROUND);
-		G->trace_ent.set (&qfields::flags, F (OFS_RETURN));
+		t90 = qc::cu_not (E (G->trace_ent)->flags, qk::FL_ONGROUND);
+		G->trace_ent.set (&qfields::flags, t90);
 		// }
 		return;
 	}

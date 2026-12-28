@@ -14,9 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int nextthink = 46;
@@ -30,9 +27,6 @@ constexpr int targetname = 91;
 constexpr int ad_jumprange_x = 3540;
 constexpr int ad_jumprange_y = 3541;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -242,7 +236,6 @@ void ad_judge_WaveSetupHP (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_WaveSetupHP);
-	float t0;
 	// if (self.ad_bosswave >= self.ad_bosswavetotal) {
 	if (self->ad_bosswave >= self->ad_bosswavetotal)
 	{
@@ -255,12 +248,9 @@ void ad_judge_WaveSetupHP (Ent self)
 	}
 	else
 	{
-		t0 = (self->ad_bosswavetotal - self->ad_bosswave) + 1.0f;
-		t0 = t0 * self->ad_bosswaveqty;
-		self.set (&qfields::health, t0);
+		self.set (&qfields::health, ((self->ad_bosswavetotal - self->ad_bosswave) + 1.0f) * self->ad_bosswaveqty);
 		// self.ad_bosswavetrig = self.health - self.ad_bosswaveqty;
-		t0 = self->health - self->ad_bosswaveqty;
-		self.set (&qfields::ad_bosswavetrig, t0);
+		self.set (&qfields::ad_bosswavetrig, self->health - self->ad_bosswaveqty);
 		// dprint("\b[BOSS]\b Wave ("); dprint(ftos(self.ad_bosswave));
 	}
 	// dprint(" / "); dprint(ftos(self.ad_bosswavetotal));
@@ -397,8 +387,7 @@ void ad_JudgeCheckAttack ()
 	if (QF (t0) && t1)
 	{
 		// self.ad_attack_chance = random();
-		F (OFS_RETURN) = qbi::random ();
-		game::self ().set (&qfields::ad_attack_chance, F (OFS_RETURN));
+		game::self ().set (&qfields::ad_attack_chance, qbi::random ());
 		// else self.ad_attack_chance = 0;
 	}
 	else
@@ -406,12 +395,7 @@ void ad_JudgeCheckAttack ()
 		game::self ().set (&qfields::ad_attack_chance, 0.0f);
 		// if (self.ad_enemydist < ad_MONAI_MELEEJUDGE && self.ad_attack_chance < 0.5) {
 	}
-	t0 = QI (E (G->self)->ad_enemydist < qk::ad_MONAI_MELEEJUDGE);
-	if (t0)
-	{
-		t1 = E (G->self)->ad_attack_chance < 0.5f;
-	}
-	if (QF (t0) && t1)
+	if ((E (G->self)->ad_enemydist < qk::ad_MONAI_MELEEJUDGE) && (E (G->self)->ad_attack_chance < 0.5f))
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
@@ -424,31 +408,20 @@ void ad_JudgeCheckAttack ()
 		return;
 	}
 	// if (ad_visblocked(self.enemy)) return;
-	t0 = QI (qc::ad_visblocked (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f);
-	if (t0)
+	if (qc::ad_visblocked (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 	{
 		return;
 	}
 	// if ( self.jump_flag < time && ad_infront(self.enemy) ) {
-	t0 = QI (E (G->self)->jump_flag < G->time);
-	if (t0)
-	{
-		F (OFS_RETURN) = qc::ad_infront (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
-	}
-	if (QF (t0) && F (OFS_RETURN))
+	if ((E (G->self)->jump_flag < G->time) && qc::ad_infront (game::self (), Ent (QI (E (G->self)->enemy.bits ()))))
 	{
 		// if (self.enemy.origin_z <= self.origin_z) {
 		if (E (E (G->self)->enemy)->origin.z <= E (G->self)->origin.z)
 		{
 			// if (self.ad_enemydist > self.ad_jumprange_x &&
-			t1 = E (G->self)->ad_jumprange.x;
-			t0 = QI (E (G->self)->ad_enemydist > t1);
-			if (t0)
-			{
-				// self.ad_enemydist < self.ad_jumprange_y) {
-				t1 = E (G->self)->ad_enemydist < E (G->self)->ad_jumprange.y;
-			}
-			if (QF (t0) && t1)
+			// self.ad_enemydist < self.ad_jumprange_y) {
+			if ((E (G->self)->ad_enemydist > E (G->self)->ad_jumprange.x) &&
+			    (E (G->self)->ad_enemydist < E (G->self)->ad_jumprange.y))
 			{
 				// ad_SUB_AttackFinished (random());
 				qc::ad_SUB_AttackFinished (game::self (), qbi::random ());
@@ -537,8 +510,7 @@ void ad_justice_update_attachment (Ent self, float ad_att_frame)
 	// self.ad_attachment.origin = self.origin + ad_attack_vector(self.ad_meleeoffset);
 	t0 = self->ad_attachment.ofs ();
 	v0 = self->origin;
-	v0 = v0 + qc::ad_attack_vector (self->ad_meleeoffset);
-	Ent (t0).set (&qfields::origin, v0);
+	Ent (t0).set (&qfields::origin, v0 + qc::ad_attack_vector (self->ad_meleeoffset));
 	// setorigin(self.ad_attachment, self.ad_attachment.origin);
 	bi::setorigin (self->ad_attachment, E (self->ad_attachment)->origin);
 	// self.ad_attachment.frame = ad_att_frame;
@@ -621,8 +593,7 @@ void ad_judge_standframe ()
 		}
 		else
 		{
-			F (OFS_RETURN) = qbi::random ();
-			game::self ().set (&qfields::lip, F (OFS_RETURN));
+			game::self ().set (&qfields::lip, qbi::random ());
 			// if (self.lip < ad_MON_IDLE_ANIMATION) {
 		}
 		if (!(E (G->self)->lip < qk::ad_MON_IDLE_ANIMATION))
@@ -644,8 +615,7 @@ void ad_judge_standframe ()
 			if (!(E (G->self)->lefty == E (G->self)->lip))
 				break;
 			// self.lefty = rint(random()*3); }
-			F (OFS_RETURN) = qbi::rint (qbi::random () * 3.0f);
-			game::self ().set (&qfields::lefty, F (OFS_RETURN));
+			game::self ().set (&qfields::lefty, qbi::rint (qbi::random () * 3.0f));
 		}
 		// if (self.lefty <= 1) {
 		if (E (G->self)->lefty <= 1.0f)
@@ -690,7 +660,6 @@ void ad_judge_tauntframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_tauntframe);
-	float t0;
 	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
@@ -714,12 +683,7 @@ void ad_judge_tauntframe ()
 		QCPP_STOREP (t1, QI (E (G->self)->ad_pausetime + 0.100000001f));
 	}
 	// if (self.ad_walkframe == 3 || self.ad_walkframe == 12) ad_judge_sword_sound();
-	t0 = E (G->self)->ad_walkframe == 3.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe == 12.0f);
-	}
-	if (t0 || QF (t1))
+	if ((E (G->self)->ad_walkframe == 3.0f) || (E (G->self)->ad_walkframe == 12.0f))
 	{
 		qc::ad_judge_sword_sound (game::self ());
 	}
@@ -757,7 +721,6 @@ void ad_judge_idleCframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_idleCframe);
-	float t0;
 	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
@@ -781,12 +744,7 @@ void ad_judge_idleCframe ()
 		QCPP_STOREP (t1, QI (E (G->self)->ad_pausetime + 0.100000001f));
 	}
 	// if (self.ad_walkframe == 1 || self.ad_walkframe == 22) ad_judge_sword_sound();
-	t0 = E (G->self)->ad_walkframe == 1.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe == 22.0f);
-	}
-	if (t0 || QF (t1))
+	if ((E (G->self)->ad_walkframe == 1.0f) || (E (G->self)->ad_walkframe == 22.0f))
 	{
 		qc::ad_judge_sword_sound (game::self ());
 	}
@@ -846,8 +804,7 @@ void ad_judge_idleDframe ()
 	if (E (G->self)->ad_walkframe > 13.0f)
 	{
 		// if (random() < self.ad_attack_chance) {
-		F (OFS_RETURN) = qbi::random ();
-		if (F (OFS_RETURN) < E (G->self)->ad_attack_chance)
+		if (qbi::random () < E (G->self)->ad_attack_chance)
 		{
 			// self.state = ad_JUDGE_STAND;
 			game::self ().set (&qfields::state, qk::ad_JUDGE_STAND);
@@ -874,7 +831,6 @@ void ad_judge_walkframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_walkframe);
-	float t0;
 	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
@@ -899,12 +855,7 @@ void ad_judge_walkframe ()
 		qc::ad_justice_finish_attachment (game::self ());
 	}
 	// if (self.ad_walkframe == 0 || self.ad_walkframe == 7) ad_monster_footstep(ad_FALSE);
-	t0 = E (G->self)->ad_walkframe == 0.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe == 7.0f);
-	}
-	if (t0 || QF (t1))
+	if ((E (G->self)->ad_walkframe == 0.0f) || (E (G->self)->ad_walkframe == 7.0f))
 	{
 		qc::ad_monster_footstep (game::self (), 0.0f);
 	}
@@ -947,7 +898,6 @@ void ad_judge_runframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_runframe);
-	float t0;
 	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
@@ -963,8 +913,7 @@ void ad_judge_runframe ()
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
 	{
 		// if (ad_judge_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-		F (OFS_RETURN) = qc::ad_judge_WaveCheck ();
-		if (F (OFS_RETURN) == 1.0f)
+		if (qc::ad_judge_WaveCheck () == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -981,12 +930,7 @@ void ad_judge_runframe ()
 		qc::ad_justice_finish_attachment (game::self ());
 	}
 	// if (self.ad_walkframe == 0 || self.ad_walkframe == 4) ad_monster_footstep(ad_FALSE);
-	t0 = E (G->self)->ad_walkframe == 0.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe == 4.0f);
-	}
-	if (t0 || QF (t1))
+	if ((E (G->self)->ad_walkframe == 0.0f) || (E (G->self)->ad_walkframe == 4.0f))
 	{
 		qc::ad_monster_footstep (game::self (), 0.0f);
 	}
@@ -1019,8 +963,7 @@ void ad_judge_runframe ()
 		return;
 	}
 	// if (ad_judge_CheckTether()) ad_ai_run(0);
-	t0 = qc::ad_judge_CheckTether (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_judge_CheckTether (game::self ()) != 0.0f)
 	{
 		qc::ad_ai_run (0.0f);
 		// };
@@ -1036,7 +979,7 @@ void ad_judge_fistframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_fistframe);
-	float t0;
+	float t91;
 	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
@@ -1054,8 +997,7 @@ void ad_judge_fistframe ()
 		return;
 	}
 	// if (ad_judge_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-	F (OFS_RETURN) = qc::ad_judge_WaveCheck ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_judge_WaveCheck () == 1.0f)
 	{
 		QCALLD (E (G->self)->ad_th_summon);
 		return;
@@ -1066,12 +1008,7 @@ void ad_judge_fistframe ()
 	// self.think = ad_judge_fistframe;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_judge_fistframe));
 	// if (self.ad_walkframe >= 0  && self.ad_walkframe <= 7) ad_ai_face();
-	t0 = E (G->self)->ad_walkframe >= 0.0f;
-	if (QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe <= 7.0f);
-	}
-	if (t0 && QF (t1))
+	if ((E (G->self)->ad_walkframe >= 0.0f) && (E (G->self)->ad_walkframe <= 7.0f))
 	{
 		qc::ad_ai_face (game::self ());
 	}
@@ -1087,8 +1024,8 @@ void ad_judge_fistframe ()
 	else if ((E (G->self)->ad_walkframe == 6.0f) && E (G->self)->enemy.bits ())
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-		F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
-		game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
+		t91 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
+		game::self ().set (&qfields::ad_enemydist, t91);
 		// if (self.ad_enemydist > ad_MONAI_MELEEJUDGE)
 		if (E (G->self)->ad_enemydist > qk::ad_MONAI_MELEEJUDGE)
 		{
@@ -1116,8 +1053,7 @@ void ad_judge_fistframe ()
 		// self.ad_walkframe = 0;
 		game::self ().set (&qfields::ad_walkframe, 0.0f);
 		// if (random() < 0.7) self.ad_th_jump();
-		t0 = qbi::random () < 0.699999988f;
-		if (QI (t0))
+		if (qbi::random () < 0.699999988f)
 		{
 			QCALLD (E (G->self)->ad_th_jump);
 			// else self.ad_th_missile();
@@ -1142,7 +1078,6 @@ void ad_judge_chargeframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_chargeframe);
-	float t0;
 	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
@@ -1170,58 +1105,29 @@ void ad_judge_chargeframe ()
 		qc::ad_justice_finish_attachment (game::self ());
 	}
 	// if (self.ad_walkframe == 2 || self.ad_walkframe == 8) ad_judge_sword_sound();
-	t0 = E (G->self)->ad_walkframe == 2.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe == 8.0f);
-	}
-	if (t0 || QF (t1))
+	if ((E (G->self)->ad_walkframe == 2.0f) || (E (G->self)->ad_walkframe == 8.0f))
 	{
 		qc::ad_judge_sword_sound (game::self ());
 		// else if (self.ad_walkframe == 0 || self.ad_walkframe == 3 ||
 	}
 	else
 	{
-		t0 = E (G->self)->ad_walkframe == 0.0f;
-		if (!QI (t0))
-		{
-			t1 = QI (E (G->self)->ad_walkframe == 3.0f);
-		}
-		t0 = t0 || QF (t1);
-		if (!QI (t0))
-		{
-			// self.ad_walkframe == 6 || self.ad_walkframe == 9) ad_monster_footstep(ad_FALSE);
-			t1 = QI (E (G->self)->ad_walkframe == 6.0f);
-		}
-		t0 = t0 || QF (t1);
-		if (!QI (t0))
-		{
-			t1 = QI (E (G->self)->ad_walkframe == 9.0f);
-		}
-		if (t0 || QF (t1))
+		// self.ad_walkframe == 6 || self.ad_walkframe == 9) ad_monster_footstep(ad_FALSE);
+		if ((E (G->self)->ad_walkframe == 0.0f) || (E (G->self)->ad_walkframe == 3.0f) ||
+		    (E (G->self)->ad_walkframe == 6.0f) || (E (G->self)->ad_walkframe == 9.0f))
 		{
 			qc::ad_monster_footstep (game::self (), 0.0f);
 		}
 		// if (self.ad_walkframe == 1 || self.ad_walkframe == 2) ad_ai_melee();
 	}
-	t0 = E (G->self)->ad_walkframe == 1.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe == 2.0f);
-	}
-	if (t0 || QF (t1))
+	if ((E (G->self)->ad_walkframe == 1.0f) || (E (G->self)->ad_walkframe == 2.0f))
 	{
 		qc::ad_ai_melee ();
 		// else if (self.ad_walkframe >= 5 && self.frame <= 9) ad_ai_melee();
 	}
 	else
 	{
-		t0 = E (G->self)->ad_walkframe >= 5.0f;
-		if (QI (t0))
-		{
-			t1 = QI (E (G->self)->frame <= 9.0f);
-		}
-		if (t0 && QF (t1))
+		if ((E (G->self)->ad_walkframe >= 5.0f) && (E (G->self)->frame <= 9.0f))
 		{
 			qc::ad_ai_melee ();
 		}
@@ -1254,7 +1160,6 @@ void ad_judge_swingframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_swingframe);
-	float t0;
 	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
@@ -1270,8 +1175,7 @@ void ad_judge_swingframe ()
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
 	{
 		// if (ad_judge_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-		F (OFS_RETURN) = qc::ad_judge_WaveCheck ();
-		if (F (OFS_RETURN) == 1.0f)
+		if (qc::ad_judge_WaveCheck () == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -1290,12 +1194,7 @@ void ad_judge_swingframe ()
 	// ad_ai_face();
 	qc::ad_ai_face (game::self ());
 	// if (self.ad_walkframe >= 1 && self.ad_walkframe <= 4) {
-	t0 = E (G->self)->ad_walkframe >= 1.0f;
-	if (QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe <= 4.0f);
-	}
-	if (t0 && QF (t1))
+	if ((E (G->self)->ad_walkframe >= 1.0f) && (E (G->self)->ad_walkframe <= 4.0f))
 	{
 		// if (self.ad_classtype == ad_CT_MONJUDGE) ad_ai_forward(ad_JUDGESPD_SWING/4);
 		if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
@@ -1309,24 +1208,14 @@ void ad_judge_swingframe ()
 			// if (self.ad_walkframe == 2 || self.ad_walkframe == 7) ad_judge_sword_sound();
 		}
 	}
-	t0 = E (G->self)->ad_walkframe == 2.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe == 7.0f);
-	}
-	if (t0 || QF (t1))
+	if ((E (G->self)->ad_walkframe == 2.0f) || (E (G->self)->ad_walkframe == 7.0f))
 	{
 		qc::ad_judge_sword_sound (game::self ());
 		// else if (self.ad_walkframe == 3 || self.ad_walkframe == 8) {
 	}
 	else
 	{
-		t0 = E (G->self)->ad_walkframe == 3.0f;
-		if (!QI (t0))
-		{
-			t1 = QI (E (G->self)->ad_walkframe == 8.0f);
-		}
-		if (t0 || QF (t1))
+		if ((E (G->self)->ad_walkframe == 3.0f) || (E (G->self)->ad_walkframe == 8.0f))
 		{
 			// if (self.ad_classtype == ad_CT_MONJUDGE)
 			if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
@@ -1362,7 +1251,6 @@ void ad_judge_smashframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_smashframe);
-	float t0;
 	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
@@ -1378,8 +1266,7 @@ void ad_judge_smashframe ()
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
 	{
 		// if (ad_judge_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-		F (OFS_RETURN) = qc::ad_judge_WaveCheck ();
-		if (F (OFS_RETURN) == 1.0f)
+		if (qc::ad_judge_WaveCheck () == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -1398,12 +1285,7 @@ void ad_judge_smashframe ()
 	// ad_ai_face();
 	qc::ad_ai_face (game::self ());
 	// if (self.ad_walkframe >= 1 && self.ad_walkframe <= 5) {
-	t0 = E (G->self)->ad_walkframe >= 1.0f;
-	if (QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe <= 5.0f);
-	}
-	if (t0 && QF (t1))
+	if ((E (G->self)->ad_walkframe >= 1.0f) && (E (G->self)->ad_walkframe <= 5.0f))
 	{
 		// if (self.ad_classtype == ad_CT_MONJUDGE) ad_ai_forward(ad_JUDGESPD_SMASH/5);
 		if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
@@ -1457,7 +1339,6 @@ void ad_judge_firemagicA (Ent self, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_firemagicA);
-	int t0, t1;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
@@ -1483,10 +1364,8 @@ void ad_judge_firemagicA (Ent self, float)
 	// ad_dir = normalize(self.enemy.origin - ad_org);
 	ad_dir = qbi::normalize (E (self->enemy)->origin - ad_org);
 	// self.ad_attack_speed = ad_SPEED_JUSTICEMISSILE + (ad_skill * ad_SPEED_JUSTICESKILL) + random()*10;
-	t0 = QI (qk::ad_SPEED_JUSTICEMISSILE + (G->ad_skill * qk::ad_SPEED_JUSTICESKILL));
-	t1 = QI (qbi::random () * 10.0f);
-	t0 = QI (QF (t0) + QF (t1));
-	self.set (&qfields::ad_attack_speed, QF (t0));
+	self.set (&qfields::ad_attack_speed,
+	          (qk::ad_SPEED_JUSTICEMISSILE + (G->ad_skill * qk::ad_SPEED_JUSTICESKILL)) + (qbi::random () * 10.0f));
 	// ad_Launch_Missile (ad_org, ad_dir, '0 0 0', ad_CT_PROJ_JUSTICER, self.ad_attack_speed);
 	qc::ad_Launch_Missile (self, ad_org, ad_dir, glm::vec3 (0.0f, 0.0f, 0.0f), qk::ad_CT_PROJ_JUSTICER, self->ad_attack_speed);
 	// };
@@ -1497,9 +1376,7 @@ void ad_judge_magicAframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_magicAframe);
-	float t0;
 	int t1;
-	glm::vec3 v0;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -1532,39 +1409,31 @@ void ad_judge_magicAframe ()
 		// ad_justice_setup_attachment();
 		qc::ad_justice_setup_attachment (game::self ());
 		// self.ad_attack_track = self.enemy.origin;
-		v0 = E (E (G->self)->enemy)->origin;
-		game::self ().set (&qfields::ad_attack_track, v0);
+		game::self ().set (&qfields::ad_attack_track, E (E (G->self)->enemy)->origin);
 		// else if (self.ad_walkframe >= 1 && self.ad_walkframe <= 3) {
 	}
 	else
 	{
-		t0 = E (G->self)->ad_walkframe >= 1.0f;
-		if (QI (t0))
-		{
-			t1 = QI (E (G->self)->ad_walkframe <= 3.0f);
-		}
-		if (t0 && QF (t1))
+		if ((E (G->self)->ad_walkframe >= 1.0f) && (E (G->self)->ad_walkframe <= 3.0f))
 		{
 			// self.frame = $magicA2;
 			game::self ().set (&qfields::frame, 227.0f);
 			// ad_justice_update_attachment(self.ad_walkframe);
 			qc::ad_justice_update_attachment (game::self (), E (G->self)->ad_walkframe);
 			// ad_particle_implode(self.ad_attachment.origin, 20+random()*20, 100, 100, ad_PARTICLE_BURST_YELLOW);
-			t0 = E (G->self)->ad_attachment.bits ();
-			t1 = QI (qbi::random () * 20.0f);
-			qc::ad_particle_implode (game::self (), E (QI (t0))->origin, 20.0f + QF (t1), 100.0f, 100.0f, qk::ad_PARTICLE_BURST_YELLOW);
+			qc::ad_particle_implode (game::self (),
+			                         E (QI (E (G->self)->ad_attachment.bits ()))->origin,
+			                         20.0f + (qbi::random () * 20.0f),
+			                         100.0f,
+			                         100.0f,
+			                         qk::ad_PARTICLE_BURST_YELLOW);
 			// ad_ai_trackenemy();
 			qc::ad_ai_trackenemy (game::self ());
 			// else if (self.ad_walkframe >= 4 && self.ad_walkframe <= 7) {
 		}
 		else
 		{
-			t0 = E (G->self)->ad_walkframe >= 4.0f;
-			if (QI (t0))
-			{
-				t1 = QI (E (G->self)->ad_walkframe <= 7.0f);
-			}
-			if (t0 && QF (t1))
+			if ((E (G->self)->ad_walkframe >= 4.0f) && (E (G->self)->ad_walkframe <= 7.0f))
 			{
 				// self.frame = $magicA3 + (self.ad_walkframe-4);
 				game::self ().set (&qfields::frame, 228.0f + (E (G->self)->ad_walkframe + -4.0f));
@@ -1632,8 +1501,7 @@ void ad_judge_fireflamewall (Ent self, float ad_fire_explode)
 		// self.ad_proj_attarc = -self.ad_proj_attarc;
 		self.set (&qfields::ad_proj_attarc, 0.0f - self->ad_proj_attarc);
 		// if (random() < 0.5) ad_expl_type = ad_EXPLODE_MED;
-		t1 = QI (qbi::random () < 0.5f);
-		if (t1)
+		if (qbi::random () < 0.5f)
 		{
 			ad_expl_type = qk::ad_EXPLODE_MED;
 			// else ad_expl_type = ad_EXPLODE_BIG;
@@ -1651,8 +1519,7 @@ void ad_judge_fireflamewall (Ent self, float ad_fire_explode)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::justice_flame_fire_wav, 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_SpawnProjectileSmoke(ad_eorg, 200, 50, 250);
-		t1 = QI (qbi::random () > 0.5f);
-		if (t1)
+		if (qbi::random () > 0.5f)
 		{
 			qc::ad_SpawnProjectileSmoke (ad_eorg, 200.0f, 50.0f, 250.0f);
 		}
@@ -1660,8 +1527,7 @@ void ad_judge_fireflamewall (Ent self, float ad_fire_explode)
 	}
 	bi::makevectors (self->angles);
 	// ad_torg = self.enemy.origin + (v_right * (self.ad_proj_attarc*24));
-	v0 = E (self->enemy)->origin;
-	ad_torg = v0 + (G->v_right * (self->ad_proj_attarc * 24.0f));
+	ad_torg = E (self->enemy)->origin + (G->v_right * (self->ad_proj_attarc * 24.0f));
 	// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, ad_torg, ad_SPEED_FLAME);
 	ad_targetang = qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, ad_torg, qk::ad_SPEED_FLAME);
 	// ad_ang = vectoangles(ad_torg - ad_org);
@@ -1671,14 +1537,12 @@ void ad_judge_fireflamewall (Ent self, float ad_fire_explode)
 	// makevectors (ad_ang);
 	bi::makevectors (ad_ang);
 	// ad_dir = (v_forward + (v_up * (random()*0.2)) ) * ad_SPEED_FLAME;
-	t1 = QI (qbi::random () * 0.200000003f);
-	ad_dir = (G->v_forward + (G->v_up * QF (t1))) * qk::ad_SPEED_FLAME;
+	ad_dir = (G->v_forward + (G->v_up * (qbi::random () * 0.200000003f))) * qk::ad_SPEED_FLAME;
 	// ad_fire_life = (ad_LIFE_FLAME/2) + random() + random();
 	t1 = QI (2.5f + qbi::random ());
 	ad_fire_life = QF (t1) + qbi::random ();
 	// if (random() < 0.5) self.ad_part_exitpuff = ad_FALSE;
-	t1 = QI (qbi::random () < 0.5f);
-	if (t1)
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_part_exitpuff, 0.0f);
 		// else self.ad_part_exitpuff = ad_TRUE;
@@ -1699,7 +1563,6 @@ void ad_judge_flamewall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_flamewall);
-	float t0;
 	int t1;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
@@ -1724,12 +1587,7 @@ void ad_judge_flamewall (Ent self)
 	t1 = QCPP_ADDRESS (self, fld::frame, 611198);
 	QCPP_STOREP (t1, QI (43.0f + self->ad_walkframe));
 	// if (self.ad_walkframe >= 0 && self.ad_walkframe <=6) ad_ai_face();
-	t0 = self->ad_walkframe >= 0.0f;
-	if (QI (t0))
-	{
-		t1 = QI (self->ad_walkframe <= 6.0f);
-	}
-	if (t0 && QF (t1))
+	if ((self->ad_walkframe >= 0.0f) && (self->ad_walkframe <= 6.0f))
 	{
 		qc::ad_ai_face (self);
 	}
@@ -1755,9 +1613,7 @@ void ad_judge_flamewall (Ent self)
 		// ad_ai_face();
 		qc::ad_ai_face (self);
 		// self.ad_attack_timer = time + 1 + random();
-		t0 = G->time + 1.0f;
-		t0 = t0 + qbi::random ();
-		self.set (&qfields::ad_attack_timer, t0);
+		self.set (&qfields::ad_attack_timer, (G->time + 1.0f) + qbi::random ());
 		// self.ad_attack_state = ad_AS_STRAIGHT;
 		self.set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
 		// self.think = self.ad_th_run;
@@ -1766,16 +1622,10 @@ void ad_judge_flamewall (Ent self)
 	}
 	else
 	{
-		t0 = self->ad_walkframe >= 7.0f;
-		if (QI (t0))
-		{
-			t1 = QI (self->ad_walkframe <= 10.0f);
-		}
-		if (t0 && QF (t1))
+		if ((self->ad_walkframe >= 7.0f) && (self->ad_walkframe <= 10.0f))
 		{
 			// if (ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0')) {
-			t0 = qc::ad_visblocked_wide (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f)) != 0.0f;
-			if (QI (t0))
+			if (qc::ad_visblocked_wide (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f)) != 0.0f)
 			{
 				// self.ad_walkframe = 11;
 				self.set (&qfields::ad_walkframe, 11.0f);
@@ -1815,8 +1665,7 @@ void ad_judge_flamewall (Ent self)
 						// self.ad_attack_count = ad_SpriteCount_Flame(self.ad_proj_attqty);
 						self.set (&qfields::ad_attack_count, qc::ad_SpriteCount_Flame (self->ad_proj_attqty));
 						// if (ad_HazardProjectile_CheckLimit(self, self.ad_attack_count)) {
-						t0 = qc::ad_HazardProjectile_CheckLimit (self, self->ad_attack_count) != 0.0f;
-						if (QI (t0))
+						if (qc::ad_HazardProjectile_CheckLimit (self, self->ad_attack_count) != 0.0f)
 						{
 							// self.ad_walkframe = 1;
 							self.set (&qfields::ad_walkframe, 1.0f);
@@ -1837,7 +1686,6 @@ void ad_judge_firemagicB (Ent self, float ad_offset)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_firemagicB);
 	float ad_projcol, ad_fire_col;
-	int t0;
 	glm::vec3 ad_org, ad_dir, ad_fire_pat, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
@@ -1884,16 +1732,10 @@ void ad_judge_firemagicB (Ent self, float ad_offset)
 	if (ad_offset == 0.0f)
 	{
 		// if (random() < 0.1 && ad_HazardProjectile_CheckLimit(self, 1)) {
-		t0 = QI (qbi::random () < 0.100000001f);
-		if (t0)
-		{
-			F (OFS_RETURN) = qc::ad_HazardProjectile_CheckLimit (self, 1.0f);
-		}
-		if (QF (t0) && F (OFS_RETURN))
+		if ((qbi::random () < 0.100000001f) && qc::ad_HazardProjectile_CheckLimit (self, 1.0f))
 		{
 			// ad_dir = v_forward * (100 + (100 * random()));
-			t0 = QI (100.0f * qbi::random ());
-			ad_dir = G->v_forward * (100.0f + QF (t0));
+			ad_dir = G->v_forward * (100.0f + (100.0f * qbi::random ()));
 			// ad_Launch_Flame (self, ad_org, ad_dir, ad_fire_col, ad_FLAME_TINY, -1, ad_SPEED_FLAME);
 			qc::ad_Launch_Flame (self, ad_org, ad_dir, ad_fire_col, qk::ad_FLAME_TINY, -1.0f, qk::ad_SPEED_FLAME);
 			// else ad_SpawnVelocitySmoke(ad_org, ad_dir+v_up, 200, 50);
@@ -1913,9 +1755,7 @@ void ad_judge_magicBframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_magicBframe);
-	float t0;
 	int t1;
-	glm::vec3 v0;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -1932,8 +1772,7 @@ void ad_judge_magicBframe ()
 		return;
 	}
 	// if (ad_judge_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-	F (OFS_RETURN) = qc::ad_judge_WaveCheck ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_judge_WaveCheck () == 1.0f)
 	{
 		QCALLD (E (G->self)->ad_th_summon);
 		return;
@@ -1953,18 +1792,12 @@ void ad_judge_magicBframe ()
 		// sound (self, ad_CHAN_WEAPON, "judge/magic_attack.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::judge_magic_attack_wav, 1.0f, qk::ATTN_NORM);
 		// self.ad_attack_track = self.enemy.origin;
-		v0 = E (E (G->self)->enemy)->origin;
-		game::self ().set (&qfields::ad_attack_track, v0);
+		game::self ().set (&qfields::ad_attack_track, E (E (G->self)->enemy)->origin);
 		// else if (self.ad_walkframe >= 1 && self.ad_walkframe <= 4) {
 	}
 	else
 	{
-		t0 = E (G->self)->ad_walkframe >= 1.0f;
-		if (QI (t0))
-		{
-			t1 = QI (E (G->self)->ad_walkframe <= 4.0f);
-		}
-		if (t0 && QF (t1))
+		if ((E (G->self)->ad_walkframe >= 1.0f) && (E (G->self)->ad_walkframe <= 4.0f))
 		{
 			// ad_ai_trackenemy();
 			qc::ad_ai_trackenemy (game::self ());
@@ -1972,12 +1805,7 @@ void ad_judge_magicBframe ()
 		}
 		else
 		{
-			t0 = E (G->self)->ad_walkframe >= 5.0f;
-			if (QI (t0))
-			{
-				t1 = QI (E (G->self)->ad_walkframe <= 8.0f);
-			}
-			if (t0 && QF (t1))
+			if ((E (G->self)->ad_walkframe >= 5.0f) && (E (G->self)->ad_walkframe <= 8.0f))
 			{
 				// ad_judge_firemagicB(self.ad_walkframe-5);
 				qc::ad_judge_firemagicB (game::self (), E (G->self)->ad_walkframe + -5.0f);
@@ -2027,7 +1855,6 @@ void ad_judge_flameline ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_flameline);
-	float t0;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -2044,8 +1871,7 @@ void ad_judge_flameline ()
 		return;
 	}
 	// if (ad_judge_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-	F (OFS_RETURN) = qc::ad_judge_WaveCheck ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_judge_WaveCheck () == 1.0f)
 	{
 		QCALLD (E (G->self)->ad_th_summon);
 		return;
@@ -2077,9 +1903,7 @@ void ad_judge_flameline ()
 	else if (E (G->self)->ad_walkframe > 11.0f)
 	{
 		// self.ad_attack_timer = time + 1 + random();
-		t0 = G->time + 1.0f;
-		t0 = t0 + qbi::random ();
-		game::self ().set (&qfields::ad_attack_timer, t0);
+		game::self ().set (&qfields::ad_attack_timer, (G->time + 1.0f) + qbi::random ());
 		// self.ad_attack_state = ad_AS_STRAIGHT;
 		game::self ().set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
 		// self.think = self.ad_th_run;
@@ -2095,7 +1919,7 @@ void ad_judge_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_JumpTouch);
-	float ad_ldmg, t0;
+	float ad_ldmg;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -2129,16 +1953,13 @@ void ad_judge_JumpTouch ()
 	// self.ad_jumptouch = other;   // Keep track of touch target
 	game::self ().set (&qfields::ad_jumptouch, G->other);
 	// if (self.ad_classtype != other.ad_classtype && other.takedamage) {
-	t0 = E (G->self)->ad_classtype != E (G->other)->ad_classtype;
-	if (t0 && E (G->other)->takedamage)
+	if ((E (G->self)->ad_classtype != E (G->other)->ad_classtype) && E (G->other)->takedamage)
 	{
 		// if ( vlen(self.velocity) > 300 ) {
-		t0 = qbi::vlen (E (G->self)->velocity) > 300.0f;
-		if (QI (t0))
+		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
 			// ad_ldmg = 20 + 10*random();
-			t0 = 10.0f * qbi::random ();
-			ad_ldmg = 20.0f + t0;
+			ad_ldmg = 20.0f + (10.0f * qbi::random ());
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 			// ad_SpawnMeatSpray(self, other, ad_FALSE);
@@ -2155,8 +1976,7 @@ void ad_judge_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = bi::checkbottom (G->self);
-	if (!QI (t0))
+	if (!QI (bi::checkbottom (G->self)))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
 		if (!((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f))
@@ -2182,8 +2002,6 @@ static void ad_judge_jump2_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_judge_jump2 = [ $jump2, ad_judge_jump3 ] {
-	int t0;
-	glm::vec3 v0;
 	// ad_ai_face();
 	qc::ad_ai_face (self);
 	// self.touch = ad_judge_JumpTouch;
@@ -2207,12 +2025,10 @@ static void ad_judge_jump2_act (Ent self)
 	}
 	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
-	v0 = G->v_forward * self->ad_jumpdist.x;
-	v0 = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
-	self.set (&qfields::velocity, v0);
+	self.set (&qfields::velocity,
+	          (G->v_forward * self->ad_jumpdist.x) + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = QI (self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	self.set (&qfields::flags, QF (t0));
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// };
@@ -2222,19 +2038,11 @@ static void ad_judge_jump2_act (Ent self)
 static void ad_judge_jump5_act (Ent self)
 {
 	// void() ad_judge_jump5 = [ $jump5, ad_judge_jump5 ] {
-	float t0, t1;
 	// if (ad_CheckZeroVector(self.velocity) || self.oldorigin == self.origin) {
-	t0 = qc::ad_CheckZeroVector (self->velocity);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = qveq (self->oldorigin, self->origin);
-	}
-	if (t0 || t1)
+	if (qc::ad_CheckZeroVector (self->velocity) || qveq (self->oldorigin, self->origin))
 	{
 		// self.ideal_yaw = random() * 360;  //random jump angle
-		t0 = qbi::random () * 360.0f;
-		self.set (&qfields::ideal_yaw, t0);
+		self.set (&qfields::ideal_yaw, qbi::random () * 360.0f);
 		// self.think = self.ad_th_jumpexit;
 		self.set (&qfields::think, self->ad_th_jumpexit);
 	}
@@ -2270,8 +2078,7 @@ void ad_judge_jump ()
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
 	{
 		// if (ad_judge_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-		F (OFS_RETURN) = qc::ad_judge_WaveCheck ();
-		if (F (OFS_RETURN) == 1.0f)
+		if (qc::ad_judge_WaveCheck () == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -2354,8 +2161,7 @@ void ad_judge_run ()
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
 	{
 		// if (ad_judge_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-		F (OFS_RETURN) = qc::ad_judge_WaveCheck ();
-		if (F (OFS_RETURN) == 1.0f)
+		if (qc::ad_judge_WaveCheck () == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -2386,8 +2192,7 @@ void ad_judge_melee ()
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
 	{
 		// if (ad_judge_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-		F (OFS_RETURN) = qc::ad_judge_WaveCheck ();
-		if (F (OFS_RETURN) == 1.0f)
+		if (qc::ad_judge_WaveCheck () == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -2407,7 +2212,7 @@ void ad_judge_range ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_range);
-	int t0;
+	float t91, t93;
 	// self.ad_attack_active = ad_TRUE;
 	game::self ().set (&qfields::ad_attack_active, 1.0f);
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) ad_justice_finish_attachment();
@@ -2419,8 +2224,7 @@ void ad_judge_range ()
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
 	{
 		// if (ad_judge_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-		F (OFS_RETURN) = qc::ad_judge_WaveCheck ();
-		if (F (OFS_RETURN) == 1.0f)
+		if (qc::ad_judge_WaveCheck () == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -2438,8 +2242,8 @@ void ad_judge_range ()
 		}
 		else
 		{
-			F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 1.0f);
-			game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
+			t91 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 1.0f);
+			game::self ().set (&qfields::ad_enemydist, t91);
 			// if (self.ad_enemydist < ad_MONAI_FLAMELINEJUDGE) self.state = ad_JUDGE_LINE;
 			if (E (G->self)->ad_enemydist < qk::ad_MONAI_FLAMELINEJUDGE)
 			{
@@ -2454,8 +2258,7 @@ void ad_judge_range ()
 			if (E (G->self)->ad_attack_timer < G->time)
 			{
 				// if ( !(ad_HazardProjectile_CheckLimit(self, ad_FLAME_TRCOUNT)) )
-				t0 = QI (qc::ad_HazardProjectile_CheckLimit (G->self, qk::ad_FLAME_TRCOUNT));
-				if (!t0)
+				if (!QI (qc::ad_HazardProjectile_CheckLimit (G->self, qk::ad_FLAME_TRCOUNT)))
 				{
 					// self.state = ad_JUDGE_MAGICB;
 					game::self ().set (&qfields::state, qk::ad_JUDGE_MAGICB);
@@ -2480,8 +2283,7 @@ void ad_judge_range ()
 	{
 		game::self ().set (&qfields::ad_attack_chance, 0.600000024f - (G->ad_skill * 0.100000001f));
 		// if (random() > self.ad_attack_chance) self.state = ad_JUDGE_FLAME;
-		F (OFS_RETURN) = qbi::random ();
-		if (F (OFS_RETURN) > E (G->self)->ad_attack_chance)
+		if (qbi::random () > E (G->self)->ad_attack_chance)
 		{
 			game::self ().set (&qfields::state, qk::ad_JUDGE_FLAME);
 			// else self.state = ad_JUDGE_MAGICA;
@@ -2500,11 +2302,10 @@ void ad_judge_range ()
 		if (E (G->self)->ad_attack_timer < G->time)
 		{
 			// self.ad_attack_count = ad_SpriteCount_Flame(self.ad_proj_attqty);
-			F (OFS_RETURN) = qc::ad_SpriteCount_Flame (E (G->self)->ad_proj_attqty);
-			game::self ().set (&qfields::ad_attack_count, F (OFS_RETURN));
+			t93 = qc::ad_SpriteCount_Flame (E (G->self)->ad_proj_attqty);
+			game::self ().set (&qfields::ad_attack_count, t93);
 			// if ( !(ad_HazardProjectile_CheckLimit(self, self.ad_attack_count)) )
-			t0 = QI (qc::ad_HazardProjectile_CheckLimit (G->self, E (G->self)->ad_attack_count));
-			if (!t0)
+			if (!QI (qc::ad_HazardProjectile_CheckLimit (G->self, E (G->self)->ad_attack_count)))
 			{
 				// self.state = ad_JUDGE_MAGICA;
 				game::self ().set (&qfields::state, qk::ad_JUDGE_MAGICA);
@@ -2528,7 +2329,7 @@ void ad_judge_finishsword ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_finishsword);
-	int t0;
+	float t90;
 	// self.ad_walkframe = self.ad_attack_chance = 0;
 	game::self ().set (&qfields::ad_attack_chance, 0.0f);
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
@@ -2580,8 +2381,7 @@ void ad_judge_finishsword ()
 				// else if (ad_ai_checkmelee(self.ad_meleerange, ad_MONAI_MELEEZTALL))
 				return;
 			}
-			t0 = QI (qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, qk::ad_MONAI_MELEEZTALL) != 0.0f);
-			if (t0)
+			if (qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, qk::ad_MONAI_MELEEZTALL) != 0.0f)
 			{
 				// ad_judge_swingframe();
 				qc::ad_judge_swingframe ();
@@ -2593,8 +2393,8 @@ void ad_judge_finishsword ()
 			return;
 		}
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_TRUE);
-		F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 1.0f);
-		game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
+		t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 1.0f);
+		game::self ().set (&qfields::ad_enemydist, t90);
 		// if (self.ad_enemydist < ad_MONAI_CLOSEJUSTICE) ad_judge_smashframe();
 		if (E (G->self)->ad_enemydist < qk::ad_MONAI_CLOSEJUSTICE)
 		{
@@ -2651,13 +2451,11 @@ void ad_judge_movesword ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_movesword);
-	float t0;
 	// if (self.ad_classtype == ad_CT_MONJUDGE) {
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
 	{
 		// if (ad_judge_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-		F (OFS_RETURN) = qc::ad_judge_WaveCheck ();
-		if (F (OFS_RETURN) == 1.0f)
+		if (qc::ad_judge_WaveCheck () == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -2713,14 +2511,12 @@ void ad_judge_movesword ()
 	}
 	if (E (G->self)->ad_blenddir == 1.0f)
 	{
-		t0 = E (G->self)->ad_blendstart + E (G->self)->ad_walkframe;
-		game::self ().set (&qfields::frame, t0);
+		game::self ().set (&qfields::frame, E (G->self)->ad_blendstart + E (G->self)->ad_walkframe);
 		// else self.frame = self.ad_blendstart + (4-self.ad_walkframe);
 	}
 	else
 	{
-		t0 = E (G->self)->ad_blendstart + (4.0f - E (G->self)->ad_walkframe);
-		game::self ().set (&qfields::frame, t0);
+		game::self ().set (&qfields::frame, E (G->self)->ad_blendstart + (4.0f - E (G->self)->ad_walkframe));
 		// self.ad_walkframe = self.ad_walkframe + 1;
 	}
 	game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 1.0f);
@@ -2938,10 +2734,8 @@ void ad_Spawn_judgeMinFX (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Spawn_judgeMinFX);
-	float t0;
 	// self.lip = random() * 5;
-	t0 = qbi::random () * 5.0f;
-	self.set (&qfields::lip, t0);
+	self.set (&qfields::lip, qbi::random () * 5.0f);
 	// if (self.lip < 1) self.noise = "misc/r_tele1.wav";
 	if (self->lip < 1.0f)
 	{
@@ -2991,9 +2785,7 @@ void ad_Fire_judgePlasma (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_ovec = self.ad_attack_offset3 + (random() * self.ad_attack_offset4);
-	v0 = self->ad_attack_offset3;
-	F (OFS_RETURN) = qbi::random ();
-	ad_ovec = v0 + (F (OFS_RETURN) * self->ad_attack_offset4);
+	ad_ovec = self->ad_attack_offset3 + (qbi::random () * self->ad_attack_offset4);
 	// ad_org = self.origin + ad_attack_vector(ad_ovec);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector (ad_ovec);
@@ -3012,9 +2804,7 @@ void ad_Spawn_judgeMin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Spawn_judgeMin);
 	const Ent self = game::self ();
-	float t0, t2;
-	int t1;
-	glm::vec3 v0;
+	float t0;
 	// ad_Fire_judgePlasma();
 	qc::ad_Fire_judgePlasma (self);
 	// self.lip = self.ad_attack_summon;
@@ -3029,13 +2819,9 @@ void ad_Spawn_judgeMin ()
 		self->ad_bossminchain.set (&qfields::think, game::Fn (fnum::ad_Spawn_judgeMinFX));
 		// self.ad_bossminchain.nextthink = time + 0.01 + random()*0.3;
 		t0 = self->ad_bossminchain.bits ();
-		t1 = QI (G->time + 0.00999999978f);
-		t2 = qbi::random () * 0.300000012f;
-		t1 = QI (QF (t1) + t2);
-		Ent (QI (t0)).set (&qfields::nextthink, QF (t1));
+		Ent (QI (t0)).set (&qfields::nextthink, (G->time + 0.00999999978f) + (qbi::random () * 0.300000012f));
 		// self.pos1 = self.ad_bossminchain.origin;
-		v0 = E (self->ad_bossminchain)->origin;
-		self.set (&qfields::pos1, v0);
+		self.set (&qfields::pos1, E (self->ad_bossminchain)->origin);
 		// self.aflag = ad_find_minionspace(self.pos1);
 		self.set (&qfields::aflag, qc::ad_find_minionspace (self->pos1));
 		// if (self.aflag == ad_TRUE)
@@ -3058,20 +2844,16 @@ void ad_Setup_judgeMin (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Setup_judgeMin);
-	float t3;
 	glm::vec3 ad_org, ad_ovec, v0;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_ovec = self.ad_attack_offset3 + (random() * self.ad_attack_offset4);
-	v0 = self->ad_attack_offset3;
-	F (OFS_RETURN) = qbi::random ();
-	ad_ovec = v0 + (F (OFS_RETURN) * self->ad_attack_offset4);
+	ad_ovec = self->ad_attack_offset3 + (qbi::random () * self->ad_attack_offset4);
 	// ad_org = self.origin + ad_attack_vector(ad_ovec);
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector (ad_ovec);
 	// ad_particle_implode(ad_org, 20+random()*20, 75, 75, ad_PARTICLE_BURST_BLUE);
-	t3 = qbi::random () * 20.0f;
-	qc::ad_particle_implode (self, ad_org, 20.0f + t3, 75.0f, 75.0f, qk::ad_PARTICLE_BURST_BLUE);
+	qc::ad_particle_implode (self, ad_org, 20.0f + (qbi::random () * 20.0f), 75.0f, 75.0f, qk::ad_PARTICLE_BURST_BLUE);
 	// ad_Fire_judgePlasma();
 	qc::ad_Fire_judgePlasma (self);
 	// self.lip = self.ad_attack_summon;
@@ -3083,8 +2865,7 @@ void ad_Setup_judgeMin (Ent self)
 		if (!(self->lip > 0.0f))
 			break;
 		// self.pos1 = self.ad_bossminchain.origin - ad_org;
-		v0 = E (self->ad_bossminchain)->origin - ad_org;
-		self.set (&qfields::pos1, v0);
+		self.set (&qfields::pos1, E (self->ad_bossminchain)->origin - ad_org);
 		// self.pos2 = ad_vecrand(0,50,ad_TRUE);
 		self.set (&qfields::pos2, qc::ad_vecrand (0.0f, 50.0f, 1.0f));
 		// self.ad_pos3 = normalize(self.pos1 + self.pos2);
@@ -3111,12 +2892,10 @@ void ad_Setup_judgeMin (Ent self)
 		// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
 		qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.z);
 		// if (random() < 0.5) {
-		t3 = qbi::random () < 0.5f;
-		if (QI (t3))
+		if (qbi::random () < 0.5f)
 		{
 			// if (random() < 0.5) sound (self.ad_bossminchain, ad_CHAN_BODY, "judge/elec_arch1.wav", 1, ad_ATTN_NORM);
-			t3 = qbi::random () < 0.5f;
-			if (QI (t3))
+			if (qbi::random () < 0.5f)
 			{
 				qc::sound (self->ad_bossminchain, qk::CHAN_BODY, qstr::judge_elec_arch1_wav, 1.0f, qk::ATTN_NORM);
 				// else sound (self.ad_bossminchain, ad_CHAN_BODY, "judge/elec_arch2.wav", 1, ad_ATTN_NORM);
@@ -3140,7 +2919,6 @@ void ad_judge_summonframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_summonframe);
-	float t0;
 	int t1;
 	// self.nextthink = time + 0.1;
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 612514);
@@ -3150,22 +2928,12 @@ void ad_judge_summonframe ()
 	// self.ad_part_exitbusy = ad_TRUE;
 	game::self ().set (&qfields::ad_part_exitbusy, 1.0f);
 	// if (self.ad_walkframe < 4 || self.ad_walkframe > 9) ad_ai_face();
-	t0 = E (G->self)->ad_walkframe < 4.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe > 9.0f);
-	}
-	if (t0 || QF (t1))
+	if ((E (G->self)->ad_walkframe < 4.0f) || (E (G->self)->ad_walkframe > 9.0f))
 	{
 		qc::ad_ai_face (game::self ());
 	}
 	// if (self.ad_walkframe >= 0 && self.ad_walkframe <= 3) {
-	t0 = E (G->self)->ad_walkframe >= 0.0f;
-	if (QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe <= 3.0f);
-	}
-	if (t0 && QF (t1))
+	if ((E (G->self)->ad_walkframe >= 0.0f) && (E (G->self)->ad_walkframe <= 3.0f))
 	{
 		// self.frame = $summon1 + self.ad_walkframe;
 		game::self ().set (&qfields::frame, 33.0f + E (G->self)->ad_walkframe);
@@ -3179,23 +2947,13 @@ void ad_judge_summonframe ()
 	}
 	else
 	{
-		t0 = E (G->self)->ad_walkframe >= 4.0f;
-		if (QI (t0))
-		{
-			t1 = QI (E (G->self)->ad_walkframe <= 9.0f);
-		}
-		if (t0 && QF (t1))
+		if ((E (G->self)->ad_walkframe >= 4.0f) && (E (G->self)->ad_walkframe <= 9.0f))
 		{
 			// self.frame = $summon1 + self.ad_walkframe;
 			t1 = QCPP_ADDRESS (G->self, fld::frame, 612558);
 			QCPP_STOREP (t1, QI (33.0f + E (G->self)->ad_walkframe));
 			// if (self.ad_walkframe == 9 && self.ad_attack_count == 1) ad_Spawn_judgeMin();
-			t0 = E (G->self)->ad_walkframe == 9.0f;
-			if (QI (t0))
-			{
-				t1 = QI (E (G->self)->ad_attack_count == 1.0f);
-			}
-			if (t0 && QF (t1))
+			if ((E (G->self)->ad_walkframe == 9.0f) && (E (G->self)->ad_attack_count == 1.0f))
 			{
 				qc::ad_Spawn_judgeMin ();
 				// else ad_Setup_judgeMin();
@@ -3246,6 +3004,7 @@ void ad_judge_summon ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_summon);
+	float t90;
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) {
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
@@ -3288,8 +3047,8 @@ void ad_judge_summon ()
 			// self.pos1 = self.origin + self.pos2;
 			game::self ().set (&qfields::pos1, E (G->self)->origin + E (G->self)->pos2);
 			// self.aflag = ad_find_minionspace(self.pos1);
-			F (OFS_RETURN) = qc::ad_find_minionspace (E (G->self)->pos1);
-			game::self ().set (&qfields::aflag, F (OFS_RETURN));
+			t90 = qc::ad_find_minionspace (E (G->self)->pos1);
+			game::self ().set (&qfields::aflag, t90);
 			// self.cnt = self.cnt - 1;
 			game::self ().set (&qfields::cnt, E (G->self)->cnt - 1.0f);
 			// if (self.aflag == ad_TRUE) self.cnt = -10;
@@ -3327,7 +3086,6 @@ void ad_judge_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_pain);
-	float t0;
 	int t1;
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) ad_justice_finish_attachment();
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUSTICE)
@@ -3338,8 +3096,7 @@ void ad_judge_pain (Ent, Ent ad_attacker, float ad_damage)
 	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
 	{
 		// if (ad_judge_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
-		F (OFS_RETURN) = qc::ad_judge_WaveCheck ();
-		if (F (OFS_RETURN) == 1.0f)
+		if (qc::ad_judge_WaveCheck () == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -3356,12 +3113,7 @@ void ad_judge_pain (Ent, Ent ad_attacker, float ad_damage)
 		t1 = QCPP_ADDRESS (G->self, fld::ad_pain_finished, 612728);
 		QCPP_STOREP (t1, QI (G->time + 2.0f));
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2)
-		t0 = E (G->self)->ad_pain_check == 1.0f;
-		if (!QI (t0))
-		{
-			t1 = QI (E (G->self)->ad_pain_check == 2.0f);
-		}
-		if (t0 || QF (t1))
+		if ((E (G->self)->ad_pain_check == 1.0f) || (E (G->self)->ad_pain_check == 2.0f))
 		{
 			// ad_judge_painA1 ();
 			game::playFrame (game::Fn (fnum::ad_judge_painA1));
@@ -3375,7 +3127,6 @@ void ad_judge_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_die);
-	int t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// self.state = ad_JUDGE_DEAD; // Finally Judge Dead!
@@ -3405,8 +3156,7 @@ void ad_judge_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_judge_dieA1 ();
-		t0 = QI (qbi::random () > 0.5f);
-		if (t0)
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_judge_dieA1));
 			// };
@@ -3521,7 +3271,6 @@ void ad_judge_awake ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_judge_awake);
 	const Ent self = game::self ();
-	float t0;
 	// if (self.ad_classtype == ad_CT_MONJUSTICE) return;
 	if (self->ad_classtype == qk::ad_CT_MONJUSTICE)
 	{
@@ -3569,8 +3318,7 @@ void ad_judge_awake ()
 		self.set (&qfields::ad_attack_summon, 3.0f);
 	}
 	// if (ad_judge_minionsetup()) {
-	t0 = qc::ad_judge_minionsetup (self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_judge_minionsetup (self) != 0.0f)
 	{
 		// dprint("\b[JUDGE]\b Cannot create minion chain!\n");
 		bi::dprint (qstr::cannot_create_minion_chain_nl);
@@ -3669,8 +3417,7 @@ void ad_judge_awake ()
 		self.set (&qfields::ad_bosswaveqty, 500.0f);
 	}
 	// self.max_health = self.ad_bosswavetotal * self.ad_bosswaveqty;
-	t0 = self->ad_bosswavetotal * self->ad_bosswaveqty;
-	self.set (&qfields::max_health, t0);
+	self.set (&qfields::max_health, self->ad_bosswavetotal * self->ad_bosswaveqty);
 	// ad_judge_WaveSetupHP();
 	qc::ad_judge_WaveSetupHP (self);
 	// self.ad_pain_finished = time + 3;  // Make pain go away
@@ -3705,10 +3452,8 @@ void ad_monster_judicator (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_judicator);
-	float t0, t1;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -3885,14 +3630,12 @@ void ad_monster_judicator (Ent self)
 		self.set (&qfields::ad_proj_limit, qk::ad_PROJ_MAXLIMIT);
 	}
 	// if (ad_CheckZeroVector(self.ad_proj_attqty)) self.ad_proj_attqty = '3 2 7';
-	t0 = qc::ad_CheckZeroVector (self->ad_proj_attqty) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (self->ad_proj_attqty) != 0.0f)
 	{
 		self.set (&qfields::ad_proj_attqty, glm::vec3 (3.0f, 2.0f, 7.0f));
 	}
 	// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '450 0 225';
-	t0 = qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f)
 	{
 		self.set (&qfields::ad_jumpdist, glm::vec3 (450.0f, 0.0f, 225.0f));
 	}
@@ -3902,8 +3645,7 @@ void ad_monster_judicator (Ent self)
 		QSETF (self, fld::ad_jumprange_x, 613282, qk::ad_MONAI_JUMPJUDGENEAR);
 	}
 	// if (self.ad_jumprange_y <= self.ad_jumprange_x) self.ad_jumprange_y = ad_MONAI_JUMPJUDGEFAR;
-	t1 = self->ad_jumprange.x;
-	if (self->ad_jumprange.y <= t1)
+	if (self->ad_jumprange.y <= self->ad_jumprange.x)
 	{
 		QSETF (self, fld::ad_jumprange_y, 613288, qk::ad_MONAI_JUMPJUDGEFAR);
 	}
@@ -4010,7 +3752,6 @@ void ad_monster_justice ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_justice);
 	const Ent self = game::self ();
-	int t0;
 	// self.mdl = "progs/mon_justice.mdl";    // Justice Knight
 	self.set (&qfields::mdl, qstr::progs_mon_justice_mdl);
 	// self.ad_headmdl = "progs/h_justice.mdl";   // Bloody head
@@ -4153,14 +3894,12 @@ void ad_monster_justice ()
 		self.set (&qfields::ad_proj_limit, qk::ad_PROJ_MAXLIMIT);
 	}
 	// if (ad_CheckZeroVector(self.ad_proj_attqty)) self.ad_proj_attqty = '3 2 7';
-	t0 = QI (qc::ad_CheckZeroVector (self->ad_proj_attqty) != 0.0f);
-	if (t0)
+	if (qc::ad_CheckZeroVector (self->ad_proj_attqty) != 0.0f)
 	{
 		self.set (&qfields::ad_proj_attqty, glm::vec3 (3.0f, 2.0f, 7.0f));
 	}
 	// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '500 0 250';
-	t0 = QI (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f);
-	if (t0)
+	if (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f)
 	{
 		self.set (&qfields::ad_jumpdist, glm::vec3 (500.0f, 0.0f, 250.0f));
 	}

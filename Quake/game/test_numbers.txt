@@ -10,7 +10,7 @@
 #   dispatch <cvar> <file> <function> <variable> [within A-B|A+] [loose]
 #       a game function (Quake/game) whose `if (<variable> == N)` / `if (<variable> >= A && <variable> <= B)`
 #       branches, or `case N:` labels of a `switch (qcpp_case(<variable>))`, dispatch the cvar (qvr_checks reads
-#       the C++: whole-number literals as `48.0f` too, a condition first evaluated into a temp too);
+#       the C++: whole-number literals as `48.0f` too; the condition in the `if` itself);
 #       a branch calling another dispatch function hands it those numbers (its own branches are the numbers then);
 #       `loose`: its own branches may share a number (a set-up branch, then the case's): only the registry's
 #       claims, the coverage and the clashes with the cvar's other dispatchers are checked

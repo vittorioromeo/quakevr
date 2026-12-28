@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -174,7 +165,6 @@ void cu_func_wall_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_wall_use);
-	float t0;
 	// if (self.wait == -1)
 	if (self->wait == -1.0f)
 	{
@@ -197,8 +187,7 @@ void cu_func_wall_use (Ent self)
 		// self.think = cu_func_wall_flip;
 		self.set (&qfields::think, game::Fn (fnum::cu_func_wall_flip));
 		// self.nextthink = self.ltime + self.wait;
-		t0 = self->ltime + self->wait;
-		self.set (&qfields::nextthink, t0);
+		self.set (&qfields::nextthink, self->ltime + self->wait);
 		// return;
 		return;
 	}
@@ -295,10 +284,8 @@ void cu_func_wall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_wall);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -378,18 +365,10 @@ void cu_func_wall_point (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_wall_point);
-	float t0;
 	glm::vec3 v0;
-	bool t1;
 	// if (self.angles && self.mangle == cu_VEC_ORIGIN)
 	v0 = self->angles;
-	t0 = qdot (v0, v0);
-	t1 = t0 != 0.0f;
-	if (t1)
-	{
-		t1 = qveq (self->mangle, qk::VEC_ORIGIN);
-	}
-	if (t0 && t1)
+	if (qdot (v0, v0) && qveq (self->mangle, qk::VEC_ORIGIN))
 	{
 		// self.mangle = self.angles;
 		self.set (&qfields::mangle, self->angles);
@@ -407,10 +386,8 @@ void cu_func_static (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_static);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -474,10 +451,9 @@ void cu_func_episodegate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_episodegate);
-	float cu_runes, cu_inhibit, t0;
+	float cu_runes, cu_inhibit;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -539,10 +515,8 @@ void cu_func_bossgate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_bossgate);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}

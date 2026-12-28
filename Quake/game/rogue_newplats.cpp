@@ -13,18 +13,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int elevatorDestination_z = 2800;
 constexpr int pos2_z = 535;
 constexpr int pos1_z = 532;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -97,7 +91,6 @@ void dn_and_wait_hit_bottom (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dn_and_wait_hit_bottom);
-	int t0;
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_BOTTOM;
@@ -105,8 +98,7 @@ void dn_and_wait_hit_bottom (Ent self)
 	// self.think = dn_and_wait_go_up;
 	self.set (&qfields::think, game::Fn (fnum::dn_and_wait_go_up));
 	// self.nextthink = self.ltime + self.health;
-	t0 = QI (self->ltime + self->health);
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, self->ltime + self->health);
 	// };
 }
 
@@ -309,13 +301,11 @@ void elvtr_go (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::elvtr_go);
-	int t0;
 	// self.elevatorDestination = self.pos2;
 	self.set (&qfields::elevatorDestination, self->pos2);
 	// self.elevatorDestination_z = self.pos2_z +
 	// (self.height * self.elevatorToFloor);
-	t0 = QI (self->pos2.z + (self->height * self->elevatorToFloor));
-	QSETF (self, fld::elevatorDestination_z, 387777, QF (t0));
+	QSETF (self, fld::elevatorDestination_z, 387777, self->pos2.z + (self->height * self->elevatorToFloor));
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_UP;
@@ -370,9 +360,8 @@ void elvtr_use (Ent self)
 	{
 		// tempDist = (elvPos - btnPos) / self.height;
 		// tempDist = ceil (tempDist);
-		t0 = qbi::ceil ((elvPos - btnPos) / self->height);
 		// self.elevatorToFloor = self.elevatorOnFloor - tempDist;
-		self.set (&qfields::elevatorToFloor, self->elevatorOnFloor - t0);
+		self.set (&qfields::elevatorToFloor, self->elevatorOnFloor - qbi::ceil ((elvPos - btnPos) / self->height));
 		// elvtr_go ();
 		qc::elvtr_go (self);
 		// return;
@@ -385,9 +374,8 @@ void elvtr_use (Ent self)
 	{
 		// tempDist = tempDist / self.height;
 		// tempDist = floor (tempDist);
-		t0 = qbi::floor (t0 / self->height);
 		// self.elevatorToFloor = self.elevatorOnFloor + tempDist;
-		self.set (&qfields::elevatorToFloor, self->elevatorOnFloor + t0);
+		self.set (&qfields::elevatorToFloor, self->elevatorOnFloor + qbi::floor (t0 / self->height));
 		// elvtr_go ();
 		qc::elvtr_go (self);
 		// return;
@@ -478,7 +466,6 @@ void plat2_hit_top (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat2_hit_top);
-	int t0;
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_TOP;
@@ -505,8 +492,7 @@ void plat2_hit_top (Ent self)
 		// self.think = plat2_go_down;
 		self.set (&qfields::think, game::Fn (fnum::plat2_go_down));
 		// self.nextthink = self.ltime + self.delay;
-		t0 = QI (self->ltime + self->delay);
-		self.set (&qfields::nextthink, QF (t0));
+		self.set (&qfields::nextthink, self->ltime + self->delay);
 		// self.plat2Called = 0;
 		self.set (&qfields::plat2Called, 0.0f);
 	}
@@ -518,7 +504,6 @@ void plat2_hit_bottom (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat2_hit_bottom);
-	int t0;
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_BOTTOM;
@@ -545,8 +530,7 @@ void plat2_hit_bottom (Ent self)
 		// self.think = plat2_go_up;
 		self.set (&qfields::think, game::Fn (fnum::plat2_go_up));
 		// self.nextthink = self.ltime + self.delay;
-		t0 = QI (self->ltime + self->delay);
-		self.set (&qfields::nextthink, QF (t0));
+		self.set (&qfields::nextthink, self->ltime + self->delay);
 		// self.plat2Called = 0;
 		self.set (&qfields::plat2Called, 0.0f);
 	}
@@ -791,15 +775,14 @@ void func_new_plat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_new_plat);
-	float negativeHeight, t0;
+	float negativeHeight;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/plats/medplat1.wav", "sound/plats/medplat2.wav", "sound/plats/plat1.wav", "sound/plats/plat2.wav"), "Rogue")) { return;
-	t0 = qc::VR_Pack_RequireSpawn (self,
-	                               qc::VR_Has4 (qstr::sound_plats_medplat1_wav,
-	                                            qstr::sound_plats_medplat2_wav,
-	                                            qstr::sound_plats_plat1_wav,
-	                                            qstr::sound_plats_plat2_wav),
-	                               qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self,
+	                                   qc::VR_Has4 (qstr::sound_plats_medplat1_wav,
+	                                                qstr::sound_plats_medplat2_wav,
+	                                                qstr::sound_plats_plat1_wav,
+	                                                qstr::sound_plats_plat2_wav),
+	                                   qstr::rogue)))
 	{
 		return;
 	}
@@ -885,8 +868,7 @@ void func_new_plat (Ent self)
 	if (self->height != 0.0f)
 	{
 		// self.pos2_z = self.origin_z - self.height;
-		t0 = self->origin.z - self->height;
-		QSETF (self, fld::pos2_z, 388223, t0);
+		QSETF (self, fld::pos2_z, 388223, self->origin.z - self->height);
 		// else
 		// negativeHeight = 1;
 	}
@@ -896,8 +878,7 @@ void func_new_plat (Ent self)
 		// self.height = self.size_z - 8;
 		self.set (&qfields::height, self->size.z - 8.0f);
 		// self.pos2_z = self.origin_z - self.height;
-		t0 = self->origin.z - self->height;
-		QSETF (self, fld::pos2_z, 388234, t0);
+		QSETF (self, fld::pos2_z, 388234, self->origin.z - self->height);
 		// if(self.spawnflags & DN_N_WAIT)
 	}
 	if ((float)((int)self->spawnflags & (int)qk::DN_N_WAIT) != 0.0f)
@@ -969,8 +950,7 @@ void func_new_plat (Ent self)
 			// self.pos2 = self.origin;
 			self.set (&qfields::pos2, self->origin);
 			// self.pos2_z = self.origin_z - (self.height * (self.cnt - 1));
-			t0 = self->origin.z - (self->height * (self->cnt - 1.0f));
-			QSETF (self, fld::pos2_z, 388304, t0);
+			QSETF (self, fld::pos2_z, 388304, self->origin.z - (self->height * (self->cnt - 1.0f)));
 			// self.elevatorOnFloor = self.cnt - 1;
 			self.set (&qfields::elevatorOnFloor, self->cnt - 1.0f);
 			// else
@@ -982,8 +962,7 @@ void func_new_plat (Ent self)
 			// self.pos2 = self.origin;
 			self.set (&qfields::pos2, self->origin);
 			// self.pos1_z = self.origin_z + (self.height * (self.cnt - 1));
-			t0 = self->origin.z + (self->height * (self->cnt - 1.0f));
-			QSETF (self, fld::pos1_z, 388323, t0);
+			QSETF (self, fld::pos1_z, 388323, self->origin.z + (self->height * (self->cnt - 1.0f)));
 			// self.elevatorOnFloor = 0;
 			self.set (&qfields::elevatorOnFloor, 0.0f);
 			// self.use = elvtr_use;

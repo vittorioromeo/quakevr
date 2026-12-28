@@ -14,9 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int ad_direction = 3305;
@@ -32,9 +29,6 @@ constexpr int finalangle = 524;
 constexpr int spawnflags = 89;
 constexpr int ad_dest0 = 3052;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -87,15 +81,8 @@ void ad_func_train_stop (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_train_stop);
-	float t0;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// if ( self.sounds > 0 && self.noise != "" )
-	t0 = self->sounds > 0.0f;
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SNE (self->noise, qstr::empty));
-	}
-	if (t0 && QF (t1))
+	if ((self->sounds > 0.0f) && QCPP_SNE (self->noise, qstr::empty))
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
@@ -175,12 +162,7 @@ void ad_func_train_pause ()
 		game::self ().set (&qfields::ltime, G->time);
 	}
 	// if (self.state == ad_STATE_OFF || self.wait < 0) ad_func_train_stop();
-	t0 = E (G->self)->state == qk::ad_STATE_OFF;
-	if (!QI (t0))
-	{
-		t1 = QI (E (G->self)->wait < 0.0f);
-	}
-	if (t0 || QF (t1))
+	if ((E (G->self)->state == qk::ad_STATE_OFF) || (E (G->self)->wait < 0.0f))
 	{
 		qc::ad_func_train_stop (game::self ());
 		// };
@@ -197,11 +179,8 @@ void ad_func_train_pause ()
 	if (E (G->self)->wait > 0.0f)
 	{
 		// self.nextthink = self.ltime + self.wait + (self.delay * random());
-		t0 = E (G->self)->ltime + E (G->self)->wait;
-		t1 = QI (E (G->self)->delay);
-		t1 = QI (QF (t1) * qbi::random ());
-		t0 = t0 + QF (t1);
-		game::self ().set (&qfields::nextthink, t0);
+		game::self ().set (&qfields::nextthink,
+		                   (E (G->self)->ltime + E (G->self)->wait) + (E (G->self)->delay * qbi::random ()));
 		// if ( self.sounds > 0 ) sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
 		if (E (G->self)->sounds > 0.0f)
 		{
@@ -600,9 +579,7 @@ void ad_func_train_resume ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_train_resume);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float ad_pc_dist;
-	int t0;
 	// if (self.goalentity.ad_classtype != ad_CT_PATHCORNER) self.ad_estate_fire();
 	if (E (E (G->self)->goalentity)->ad_classtype != qk::ad_CT_PATHCORNER)
 	{
@@ -622,17 +599,7 @@ void ad_func_train_resume ()
 		if (E (G->self)->ad_classtype == qk::ad_CT_SAWBLADE)
 		{
 			// if (self.movedir_x > 0 || self.movedir_y > 0 || self.movedir_z > 0)
-			t0 = QI (E (G->self)->movedir.x > 0.0f);
-			if (!t0)
-			{
-				t1 = E (G->self)->movedir.y > 0.0f;
-			}
-			t0 = QI (QF (t0) || t1);
-			if (!t0)
-			{
-				t1 = E (G->self)->movedir.z > 0.0f;
-			}
-			if (QF (t0) || t1)
+			if ((E (G->self)->movedir.x > 0.0f) || (E (G->self)->movedir.y > 0.0f) || (E (G->self)->movedir.z > 0.0f))
 			{
 				// self.avelocity = -self.v_angle;
 				game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f) - E (G->self)->v_angle);

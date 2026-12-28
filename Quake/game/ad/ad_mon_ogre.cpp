@@ -18,16 +18,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -243,11 +237,9 @@ static void ad_ogre_walk6_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_ogre_walk6 =[ $walk6,  ad_ogre_walk7 ] {ad_ai_walk(5);
-	bool t0;
 	qc::ad_ai_walk (5.0f);
 	// if (random() < 0.1) sound (self, ad_CHAN_VOICE, "ogre/ogdrag.wav", 1, ad_ATTN_IDLE);};
-	t0 = qbi::random () < 0.100000001f;
-	if (t0)
+	if (qbi::random () < 0.100000001f)
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::ogre_ogdrag_wav, 1.0f, qk::ATTN_IDLE);
 	}
@@ -258,6 +250,7 @@ void ad_chainsaw (float ad_side, float ad_dmgmultipler)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_chainsaw);
+	float t90;
 	float ad_ldmg;
 	int t0;
 	// if (!self.enemy) return;
@@ -273,23 +266,20 @@ void ad_chainsaw (float ad_side, float ad_dmgmultipler)
 	// ad_ai_damagebreakable(20);       // Damage any breakables
 	qc::ad_ai_damagebreakable (20.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(self.ad_meleerange,ad_FALSE), !vr_melee_ahead, ad_FALSE)) return; // Too far away // AD support: reach and melee arc (fight.q
-	F (OFS_RETURN) = qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, 0.0f);
-	t0 = QI (qc::VR_MeleeBlow (game::self (), F (OFS_RETURN), float (!G->vr_melee_ahead), 0.0f));
-	if (!t0)
+	t90 = qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, 0.0f);
+	if (!QI (qc::VR_MeleeBlow (game::self (), t90, float (!G->vr_melee_ahead), 0.0f)))
 	{
 		return;
 	}
 	// if (!ad_CanDamage (self.enemy, self)) return;
-	t0 = QI (qc::ad_CanDamage (Ent (QI (E (G->self)->enemy.bits ())), G->self));
-	if (!t0)
+	if (!QI (qc::ad_CanDamage (Ent (QI (E (G->self)->enemy.bits ())), G->self)))
 	{
 		return;
 	}
 	// ad_ldmg = (random() + random() + random()) * (4*ad_dmgmultipler);
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = QF (t0) * (4.0f * ad_dmgmultipler);
+	ad_ldmg = (QF (t0) + qbi::random ()) * (4.0f * ad_dmgmultipler);
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -312,15 +302,11 @@ static void ad_ogre_swing5_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_ogre_swing5 =[ $swing5,  ad_ogre_swing6 ] {ad_monster_footstep(ad_FALSE);
-	float t0, t1;
 	qc::ad_monster_footstep (game::self (), 0.0f);
 	// ad_ai_charge(9); ad_chainsaw(0,1);self.angles_y = self.angles_y + random()*25;};
 	qc::ad_ai_charge (game::self (), 9.0f);
 	qc::ad_chainsaw (0.0f, 1.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 542273, t0);
+	QSETF (G->self, fld::angles_y, 542273, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_ogre.qc:124
@@ -328,12 +314,8 @@ static void ad_ogre_swing6_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_ogre_swing6 =[ $swing6,  ad_ogre_swing7 ] {ad_chainsaw(200,1);self.angles_y = self.angles_y + random()* 25;};
-	float t0, t1;
 	qc::ad_chainsaw (200.0f, 1.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 542284, t0);
+	QSETF (G->self, fld::angles_y, 542284, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_ogre.qc:125
@@ -341,12 +323,8 @@ static void ad_ogre_swing7_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_ogre_swing7 =[ $swing7,  ad_ogre_swing8 ] {ad_chainsaw(0,1);self.angles_y = self.angles_y + random()* 25;};
-	float t0, t1;
 	qc::ad_chainsaw (0.0f, 1.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 542295, t0);
+	QSETF (G->self, fld::angles_y, 542295, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_ogre.qc:126
@@ -354,12 +332,8 @@ static void ad_ogre_swing8_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_ogre_swing8 =[ $swing8,  ad_ogre_swing9 ] {ad_chainsaw(0,1);self.angles_y = self.angles_y + random()* 25;};
-	float t0, t1;
 	qc::ad_chainsaw (0.0f, 1.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 542306, t0);
+	QSETF (G->self, fld::angles_y, 542306, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_ogre.qc:127
@@ -367,12 +341,8 @@ static void ad_ogre_swing9_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_ogre_swing9 =[ $swing9,  ad_ogre_swing10 ] {ad_chainsaw(0,1);self.angles_y = self.angles_y + random()* 25;};
-	float t0, t1;
 	qc::ad_chainsaw (0.0f, 1.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 542317, t0);
+	QSETF (G->self, fld::angles_y, 542317, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_ogre.qc:128
@@ -380,12 +350,8 @@ static void ad_ogre_swing10_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_ogre_swing10 =[ $swing10,  ad_ogre_swing11 ] {ad_chainsaw(-200,1);self.angles_y = self.angles_y + random()* 25;};
-	float t0, t1;
 	qc::ad_chainsaw (-200.0f, 1.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 542328, t0);
+	QSETF (G->self, fld::angles_y, 542328, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_ogre.qc:129
@@ -393,12 +359,8 @@ static void ad_ogre_swing11_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_ogre_swing11 =[ $swing11,  ad_ogre_swing12 ] {ad_chainsaw(0,1);self.angles_y = self.angles_y + random()* 25;};
-	float t0, t1;
 	qc::ad_chainsaw (0.0f, 1.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 542339, t0);
+	QSETF (G->self, fld::angles_y, 542339, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_ogre.qc:140
@@ -406,9 +368,7 @@ static void ad_ogre_smash6_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_ogre_smash6 =[ $smash6,  ad_ogre_smash7 ] {if (VR_MeleeArc_On()) VR_MeleeArc_ChargeAhead(4); else ad_ai_charge(4); vr_melee_ahead = ad_TRUE; ad_chains
-	bool t0;
-	t0 = qc::VR_MeleeArc_On (game::self ()) != 0.0f;
-	if (t0)
+	if (qc::VR_MeleeArc_On (game::self ()) != 0.0f)
 	{
 		qc::VR_MeleeArc_ChargeAhead (game::self (), 4.0f);
 	}
@@ -426,9 +386,7 @@ static void ad_ogre_smash7_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_ogre_smash7 =[ $smash7,  ad_ogre_smash8 ] {if (VR_MeleeArc_On()) VR_MeleeArc_ChargeAhead(4); else ad_ai_charge(4); vr_melee_ahead = ad_TRUE; ad_chains
-	bool t0;
-	t0 = qc::VR_MeleeArc_On (game::self ()) != 0.0f;
-	if (t0)
+	if (qc::VR_MeleeArc_On (game::self ()) != 0.0f)
 	{
 		qc::VR_MeleeArc_ChargeAhead (game::self (), 4.0f);
 	}
@@ -446,9 +404,7 @@ static void ad_ogre_smash8_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_ogre_smash8 =[ $smash8,  ad_ogre_smash9 ] {if (VR_MeleeArc_On()) VR_MeleeArc_ChargeAhead(10); else ad_ai_charge(10); vr_melee_ahead = ad_TRUE; ad_chai
-	bool t0;
-	t0 = qc::VR_MeleeArc_On (game::self ()) != 0.0f;
-	if (t0)
+	if (qc::VR_MeleeArc_On (game::self ()) != 0.0f)
 	{
 		qc::VR_MeleeArc_ChargeAhead (game::self (), 10.0f);
 	}
@@ -466,10 +422,8 @@ static void ad_ogre_smash9_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_ogre_smash9 =[ $smash9,  ad_ogre_smash10 ] {ad_monster_footstep(ad_FALSE); if (VR_MeleeArc_On()) VR_MeleeArc_ChargeAhead(13); else ad_ai_charge(13); v
-	bool t0;
 	qc::ad_monster_footstep (game::self (), 0.0f);
-	t0 = qc::VR_MeleeArc_On (game::self ()) != 0.0f;
-	if (t0)
+	if (qc::VR_MeleeArc_On (game::self ()) != 0.0f)
 	{
 		qc::VR_MeleeArc_ChargeAhead (game::self (), 13.0f);
 	}
@@ -487,9 +441,7 @@ static void ad_ogre_smash11_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_ogre_smash11 =[ $smash11,  ad_ogre_smash12 ] {if (VR_MeleeArc_On()) VR_MeleeArc_ChargeAhead(2); else ad_ai_charge(2); vr_melee_ahead = ad_TRUE; ad_cha
-	float t0, t1;
-	t0 = qc::VR_MeleeArc_On (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_MeleeArc_On (game::self ()) != 0.0f)
 	{
 		qc::VR_MeleeArc_ChargeAhead (game::self (), 2.0f);
 	}
@@ -501,10 +453,7 @@ static void ad_ogre_smash11_act (Ent)
 	qc::ad_chainsaw (0.0f, 1.0f);
 	G->vr_melee_ahead = 0.0f;
 	// self.nextthink = self.nextthink + random()*0.2;}; // slight variation
-	t0 = E (G->self)->nextthink;
-	t1 = qbi::random () * 0.200000003f;
-	t0 = t0 + t1;
-	game::self ().set (&qfields::nextthink, t0);
+	game::self ().set (&qfields::nextthink, E (G->self)->nextthink + (qbi::random () * 0.200000003f));
 }
 
 // ad/ad_mon_ogre.qc:153
@@ -512,12 +461,10 @@ void ad_ogre_melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ogre_melee);
-	bool t0;
 	// sound (self, ad_CHAN_WEAPON, "ogre/ogsawatk.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::ogre_ogsawatk_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() > 0.5) ad_ogre_smash1 ();
-	t0 = qbi::random () > 0.5f;
-	if (t0)
+	if (qbi::random () > 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::ad_ogre_smash1), self);
 		// };
@@ -536,8 +483,7 @@ void ad_OgreFireNails (Ent self)
 	float ad_loopvar, t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_OgreFireNails, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_OgreFireNails), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_OgreFireNails), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -628,10 +574,8 @@ static void ad_ogre_shoot4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_ogre_shoot4 =[ $shoot3, ad_ogre_shoot5 ] {
-	float t0;
 	// if (VR_AimCone_Wait(ad_ogre_shoot4, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_ogre_shoot4), qk::VR_AIM_WIDE) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_ogre_shoot4), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -647,7 +591,6 @@ void ad_ogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ogre_pain);
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
@@ -698,8 +641,7 @@ void ad_ogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// if (random() < 0.5) {
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				// self.ad_pain_finished = time + 1.6;
 				self.set (&qfields::ad_pain_finished, G->time + 1.60000002f);
@@ -758,8 +700,7 @@ void ad_ogre_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// self.lip = random();
-		F (OFS_RETURN) = qbi::random ();
-		game::self ().set (&qfields::lip, F (OFS_RETURN));
+		game::self ().set (&qfields::lip, qbi::random ());
 		// if (self.lip < 0.5) ad_ogre_die1();
 		if (E (G->self)->lip < 0.5f)
 		{
@@ -859,7 +800,6 @@ void ad_monster_ogre_precache (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_ogre_precache);
-	int t0;
 	// self.mdl = "progs/mon_ogre.mdl";  // ID + Rogue Ogre
 	self.set (&qfields::mdl, qstr::progs_mon_ogre_mdl);
 	// self.ad_headmdl = "progs/h_ogre.mdl";
@@ -889,8 +829,7 @@ void ad_monster_ogre_precache (Ent self)
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_WOOD);
 	// if (random() < 0.5) self.ad_gib1mdl = self.ad_gib4mdl;
-	t0 = QI (qbi::random () < 0.5f);
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib1mdl, self->ad_gib4mdl);
 	}
@@ -951,16 +890,13 @@ void ad_monster_ogre ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_ogre);
-	float t0;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
@@ -975,14 +911,12 @@ void ad_monster_ogre ()
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
 	game::self ().set (&qfields::movetype, 0.0f);
 	// if (ad_CheckZeroVector(self.ad_idmins)) self.ad_idmins = ad_VEC_HULL2_MIN;
-	t0 = qc::ad_CheckZeroVector (E (G->self)->ad_idmins) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (E (G->self)->ad_idmins) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_idmins, qk::VEC_HULL2_MIN);
 	}
 	// if (ad_CheckZeroVector(self.ad_idmaxs)) self.ad_idmaxs = ad_VEC_HULL2_MAX;
-	t0 = qc::ad_CheckZeroVector (E (G->self)->ad_idmaxs) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (E (G->self)->ad_idmaxs) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_idmaxs, qk::VEC_HULL2_MAX);
 	}

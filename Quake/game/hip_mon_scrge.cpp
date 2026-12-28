@@ -18,16 +18,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int nextthink = 46;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -163,8 +157,7 @@ float ScourgeCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ScourgeCheckAttack);
-	float t3 = F (86279); // (read before written on a path: the VM's slot)
-	float chance, ternary, t0;
+	float chance, ternary;
 	int targ;
 	glm::vec3 spot1, spot2;
 	// entity targ = self.enemy;
@@ -175,16 +168,10 @@ float ScourgeCheckAttack (Ent self)
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, Ent (targ)));
 	spot2 = QV (OFS_RETURN) + E (targ)->view_ofs;
 	// if(self.vr_ai_gate <= 0 && vlen(spot1 - spot2) <= 100)
-	t0 = self->vr_ai_gate <= 0.0f;
-	if (QI (t0))
-	{
-		t3 = qbi::vlen (spot1 - spot2) <= 100.0f;
-	}
-	if (t0 && t3)
+	if ((self->vr_ai_gate <= 0.0f) && (qbi::vlen (spot1 - spot2) <= 100.0f))
 	{
 		// if(CanDamage(self.enemy, self))
-		t0 = qc::CanDamage (self, self->enemy, self) != 0.0f;
-		if (QI (t0))
+		if (qc::CanDamage (self, self->enemy, self) != 0.0f)
 		{
 			// self.attack_state = AS_MELEE;
 			self.set (&qfields::attack_state, qk::AS_MELEE);
@@ -219,15 +206,13 @@ float ScourgeCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if(vlen(spot1 - spot2) > 1000)
-	t0 = qbi::vlen (spot1 - spot2) > 1000.0f;
-	if (QI (t0))
+	if (qbi::vlen (spot1 - spot2) > 1000.0f)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(vlen(spot1 - spot2) < 150)
-	t0 = qbi::vlen (spot1 - spot2) < 150.0f;
-	if (QI (t0))
+	if (qbi::vlen (spot1 - spot2) < 150.0f)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -257,8 +242,7 @@ float ScourgeCheckAttack (Ent self)
 	// self.attack_state = AS_MISSILE;
 	self.set (&qfields::attack_state, qk::AS_MISSILE);
 	// SUB_AttackFinished (2 + 2*random());
-	t0 = 2.0f * qbi::random ();
-	qc::SUB_AttackFinished (self, 2.0f + t0);
+	qc::SUB_AttackFinished (self, 2.0f + (2.0f * qbi::random ()));
 	// return TRUE;
 	return 1.0f;
 }
@@ -269,7 +253,6 @@ void SCOURGE_FireSpikes (float ox)
 	QCPP_VM ();
 	const FnFrame frame (fnum::SCOURGE_FireSpikes);
 	const Ent self = game::self ();
-	float t0;
 	glm::vec3 src, vec, v0;
 	// ai_face();
 	qc::ai_face (self);
@@ -279,8 +262,7 @@ void SCOURGE_FireSpikes (float ox)
 	v0 = (self->origin - glm::vec3 (0.0f, 0.0f, 19.0f)) + (G->v_right * ox);
 	src = v0 + (G->v_forward * 14.0f);
 	// if(!VR_AI_ShotReady(src)) { return; }
-	t0 = qc::VR_AI_ShotReady (self, src);
-	if (!QI (t0))
+	if (!QI (qc::VR_AI_ShotReady (self, src)))
 	{
 		return;
 	}
@@ -306,14 +288,12 @@ void Attack_With_Tail ()
 	float ldmg;
 	int t0;
 	[[maybe_unused]] glm::vec3 delta;
-	glm::vec3 v0;
 	// VR_MeleeArc_Face(); // QVR: (melee arc: fight.qc)
 	qc::VR_MeleeArc_Face (game::self ());
 	// vector delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, TRUE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 1.0f));
-	if (!t0)
+	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 1.0f)))
 	{
 		// return; // QVR: (reach, melee arc, CanDamage: fight.qc VR_MeleeBlow)
 		return;
@@ -321,16 +301,13 @@ void Attack_With_Tail ()
 	// float ldmg = (random() + random() + random()) * 40;
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	ldmg = QF (t0) * 40.0f;
+	ldmg = (QF (t0) + qbi::random ()) * 40.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// sound(self, CHAN_WEAPON, "shambler/smack.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::shambler_smack_wav, 1.0f, qk::ATTN_NORM);
 	// SpawnMeatSpray(self.origin + v_forward*16, crandom() * 50 * v_right);
-	v0 = E (G->self)->origin + (G->v_forward * 16.0f);
-	t0 = QI (qc::crandom () * 50.0f);
-	qc::SpawnMeatSpray (game::self (), v0, QF (t0) * G->v_right);
+	qc::SpawnMeatSpray (game::self (), E (G->self)->origin + (G->v_forward * 16.0f), (qc::crandom () * 50.0f) * G->v_right);
 	// };
 }
 
@@ -340,7 +317,7 @@ void scourge_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_think);
 	float t0;
-	int t1 = I (86279); // (read before written on a path: the VM's slot)
+	int t1;
 	int trig;
 	// if(!self.state)
 	if (!QI (self->state))
@@ -380,12 +357,7 @@ void scourge_think (Ent self)
 		self.set (&qfields::state, 1.0f);
 	}
 	// if((self.spawnsilent == 0) && (self.spawnmulti == 1))
-	t0 = self->spawnsilent == 0.0f;
-	if (QI (t0))
-	{
-		t1 = QI (self->spawnmulti == 1.0f);
-	}
-	if (t0 && QF (t1))
+	if ((self->spawnsilent == 0.0f) && (self->spawnmulti == 1.0f))
 	{
 		// sound(self, CHAN_BODY, "misc/null.wav", 1, ATTN_IDLE);
 		qc::sound (self, qk::CHAN_BODY, qstr::misc_null_wav, 1.0f, qk::ATTN_IDLE);
@@ -393,12 +365,7 @@ void scourge_think (Ent self)
 	}
 	else
 	{
-		t0 = self->spawnsilent == 1.0f;
-		if (QI (t0))
-		{
-			t1 = QI (self->spawnmulti == 0.0f);
-		}
-		if (t0 && QF (t1))
+		if ((self->spawnsilent == 1.0f) && (self->spawnmulti == 0.0f))
 		{
 			// sound(self, CHAN_BODY, "scourge/walk.wav", 1, ATTN_IDLE);
 			qc::sound (self, qk::CHAN_BODY, qstr::scourge_walk_wav, 1.0f, qk::ATTN_IDLE);
@@ -434,10 +401,8 @@ static void scourge_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void()   scourge_walk1   =[ $walk1.asc , scourge_walk2   ] {
-	float t0;
 	// if(random() < 0.1)
-	t0 = qbi::random () < 0.100000001f;
-	if (QI (t0))
+	if (qbi::random () < 0.100000001f)
 	{
 		// sound(self, CHAN_VOICE, "scourge/idle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::scourge_idle_wav, 1.0f, qk::ATTN_IDLE);
@@ -455,10 +420,8 @@ static void scourge_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void()   scourge_run1 =[ $walk1.asc  , scourge_run2 ] {
-	float t0;
 	// if(random() < 0.1)
-	t0 = qbi::random () < 0.100000001f;
-	if (QI (t0))
+	if (qbi::random () < 0.100000001f)
 	{
 		// sound(self, CHAN_VOICE, "scourge/idle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::scourge_idle_wav, 1.0f, qk::ATTN_IDLE);
@@ -591,10 +554,8 @@ void scourge_pain (Ent self, Ent, float damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_pain);
 	[[maybe_unused]] float r;
-	float t0;
 	// if(random()*50 > damage)
-	t0 = qbi::random () * 50.0f;
-	if (t0 > damage)
+	if ((qbi::random () * 50.0f) > damage)
 	{
 		// return; // didn't flinch
 		return;
@@ -622,26 +583,19 @@ void ScourgeDrop ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ScourgeDrop);
 	const Ent self = game::self ();
-	int entPlayer, t0;
+	int entPlayer;
 	// entity entPlayer = FindEntPlayerForDrop();
 	entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(entPlayer != world && ShouldDropEnemyWpn(0.45))
-	t0 = QI (entPlayer != G->world.ofs ());
-	if (t0)
-	{
-		F (OFS_RETURN) = qc::ShouldDropEnemyWpn (0.449999988f);
-	}
-	if (QF (t0) && F (OFS_RETURN))
+	if ((entPlayer != G->world.ofs ()) && qc::ShouldDropEnemyWpn (0.449999988f))
 	{
 		// if(!TryEnemyDrop(self, entPlayer, WID_SUPER_NAILGUN, 0.4))
-		t0 = QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 7.0f, 0.400000006f));
-		if (!t0)
+		if (!QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 7.0f, 0.400000006f)))
 		{
 			// if(!TryEnemyDrop(self, entPlayer, WID_NAILGUN, 0.5))
-			t0 = QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 6.0f, 0.5f));
-			if (!t0)
+			if (!QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 6.0f, 0.5f)))
 			{
 			}
 			// }
@@ -777,8 +731,7 @@ void ScourgeTriggerTouch ()
 		{
 			const SelfScope selfScope {Ent (targ)};
 			// if(random()<0.5)
-			t1 = qbi::random () < 0.5f;
-			if (QI (t1))
+			if (qbi::random () < 0.5f)
 			{
 				// scourge_strafeleft1();
 				game::playFrame (game::Fn (fnum::scourge_strafeleft1));
@@ -805,6 +758,7 @@ void monster_scourge (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_scourge);
+	float t90;
 	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/h_scourg.mdl", "progs/laser.mdl", "progs/s_light.mdl", "progs/scor.mdl") && VR_Has4("sound/misc/null.wav", "sound/scourg
 	t0 = qc::VR_Has4 (qstr::progs_h_scourg_mdl, qstr::progs_laser_mdl, qstr::progs_s_light_mdl, qstr::progs_scor_mdl);
@@ -822,10 +776,9 @@ void monster_scourge (Ent self)
 	                  qstr::sound_shambler_smack_wav);
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_weapons_rocket1i_wav, qstr::empty, qstr::empty, qstr::empty);
+		t90 = qc::VR_Has4 (qstr::sound_weapons_rocket1i_wav, qstr::empty, qstr::empty, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::hipnotic);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && t90), qstr::hipnotic)))
 	{
 		return;
 	}

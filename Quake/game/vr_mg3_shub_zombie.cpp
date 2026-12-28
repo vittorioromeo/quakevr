@@ -11,16 +11,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -160,7 +154,7 @@ void MG3_SZombie_Raise ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_SZombie_Raise);
-	float count, pick, t0, t1;
+	float count, pick;
 	int e, oldself;
 	// float count = 0;
 	count = 0.0f;
@@ -173,8 +167,7 @@ void MG3_SZombie_Raise ()
 		if (!e)
 			break;
 		// if(MG3_SZombie_Is(e)) count++;
-		t0 = qc::MG3_SZombie_Is (Ent (e)) != 0.0f;
-		if (QI (t0))
+		if (qc::MG3_SZombie_Is (Ent (e)) != 0.0f)
 		{
 			count = count + 1.0f;
 		}
@@ -205,13 +198,7 @@ void MG3_SZombie_Raise ()
 		if (!e)
 			break;
 		// if(e.wait && (e.wait < time)) count++;
-		t0 = E (e)->wait;
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (e)->wait < G->time;
-		}
-		if (t0 && t1)
+		if (E (e)->wait && (E (e)->wait < G->time))
 		{
 			count = count + 1.0f;
 		}
@@ -272,10 +259,8 @@ void monster_szombie (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_szombie);
-	bool t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-	if (t0)
+	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}

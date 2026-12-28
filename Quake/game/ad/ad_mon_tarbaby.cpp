@@ -15,17 +15,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int origin_z = 12;
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -81,8 +75,6 @@ void ad_tbaby_standframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_tbaby_standframe);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (self.deadflag > ad_DEAD_NO) { ad_tbaby_finaldeath(); return; }
 	if (E (G->self)->deadflag > qk::DEAD_NO)
 	{
@@ -90,16 +82,10 @@ void ad_tbaby_standframe ()
 		return;
 	}
 	// if (self.ad_walkframe == 4 || self.ad_walkframe == 7)
-	t0 = E (G->self)->ad_walkframe == 4.0f;
-	if (!QI (t0))
-	{
-		t1 = E (G->self)->ad_walkframe == 7.0f;
-	}
-	if (t0 || t1)
+	if ((E (G->self)->ad_walkframe == 4.0f) || (E (G->self)->ad_walkframe == 7.0f))
 	{
 		// self.nextthink = 0.1 + random()*0.3;
-		t0 = qbi::random () * 0.300000012f;
-		game::self ().set (&qfields::nextthink, 0.100000001f + t0);
+		game::self ().set (&qfields::nextthink, 0.100000001f + (qbi::random () * 0.300000012f));
 		// else self.nextthink = time + 0.1;
 	}
 	else
@@ -260,15 +246,12 @@ void ad_Tar_JumpTouch ()
 	if (t0 && t1)
 	{
 		// if ( vlen(self.velocity) > 400 ) {
-		t0 = qbi::vlen (E (G->self)->velocity) > 400.0f;
-		if (QI (t0))
+		if (qbi::vlen (E (G->self)->velocity) > 400.0f)
 		{
 			// ad_ldmg = 10 + 10*random();
-			t0 = 10.0f * qbi::random ();
-			ad_ldmg = 10.0f + t0;
+			ad_ldmg = 10.0f + (10.0f * qbi::random ());
 			// if (other.flags & ad_FL_CLIENT && self.ad_poisonous) {
-			t0 = (float)((int)E (G->other)->flags & (int)qk::FL_CLIENT);
-			if (t0 && E (G->self)->ad_poisonous)
+			if ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT) && E (G->self)->ad_poisonous)
 			{
 				// if (other.ad_poisoned) ad_T_Damage (other, self, self, ad_ldmg * 0.25, ad_DAMARMOR);
 				if (E (G->other)->ad_poisoned != 0.0f)
@@ -301,8 +284,7 @@ void ad_Tar_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = bi::checkbottom (G->self);
-	if (!QI (t0))
+	if (!QI (bi::checkbottom (G->self)))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -325,8 +307,7 @@ void ad_Tar_JumpTouch ()
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_TARBYLESSJUMP) != 0.0f)
 	{
 		// if (random() > ad_skill / 5) self.think =  self.ad_th_run;
-		F (OFS_RETURN) = qbi::random ();
-		if (F (OFS_RETURN) > (G->ad_skill / 5.0f))
+		if (qbi::random () > (G->ad_skill / 5.0f))
 		{
 			game::self ().set (&qfields::think, E (G->self)->ad_th_run);
 			// else self.think = self.ad_th_jump;
@@ -366,7 +347,6 @@ static void ad_tbaby_jump5_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_tbaby_jump5 =[$jump5, ad_tbaby_jump6]
-	int t0, t1;
 	// self.movetype = ad_MOVETYPE_BOUNCE;
 	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// self.touch = ad_Tar_JumpTouch;
@@ -378,13 +358,9 @@ static void ad_tbaby_jump5_act (Ent self)
 	// self.velocity = v_forward * 600 + '0 0 200';
 	self.set (&qfields::velocity, (G->v_forward * 600.0f) + glm::vec3 (0.0f, 0.0f, 200.0f));
 	// self.velocity_z = self.velocity_z + random()*150;
-	t0 = QI (self->velocity.z);
-	t1 = QI (qbi::random () * 150.0f);
-	t0 = QI (QF (t0) + QF (t1));
-	QSETF (self, fld::velocity_z, 547807, QF (t0));
+	QSETF (self, fld::velocity_z, 547807, self->velocity.z + (qbi::random () * 150.0f));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = QI (self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	self.set (&qfields::flags, QF (t0));
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
 	// };
@@ -527,17 +503,13 @@ void ad_monster_tarbaby ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_tarbaby);
-	float t0;
-	int t1;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
@@ -640,10 +612,7 @@ void ad_monster_tarbaby ()
 	if (E (G->self)->ad_randomized > 0.0f)
 	{
 		// self.nextthink = time + 0.1 + (random()*0.2);
-		t0 = G->time + 0.100000001f;
-		t1 = QI (qbi::random () * 0.200000003f);
-		t0 = t0 + QF (t1);
-		game::self ().set (&qfields::nextthink, t0);
+		game::self ().set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.200000003f));
 		// self.think = ad_monster_start;
 		game::self ().set (&qfields::think, game::Fn (fnum::ad_monster_start));
 		// };

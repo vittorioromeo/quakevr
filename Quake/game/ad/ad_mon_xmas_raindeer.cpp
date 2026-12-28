@@ -16,15 +16,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -116,8 +107,7 @@ static void ad_raind_stand8_act (Ent self)
 	// self.ad_idlebusy = ad_FALSE;
 	self.set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION) self.think = ad_raind_idlefeet1;
-	F (OFS_RETURN) = qbi::random ();
-	if (F (OFS_RETURN) < qk::ad_MON_IDLE_ANIMATION)
+	if (qbi::random () < qk::ad_MON_IDLE_ANIMATION)
 	{
 		self.set (&qfields::think, game::Fn (fnum::ad_raind_idlefeet1));
 	}
@@ -164,8 +154,7 @@ void ad_raind_melee ()
 	// ad_ldmg = (random() + random() + random()) * 3;
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = QF (t0) * 3.0f;
+	ad_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -183,15 +172,8 @@ static void ad_raind_ram4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_raind_ram4 = [ $rattack4, ad_raind_run1 ] {
-	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEERAINDEER,ad_FALSE) && self.enemy.health > 0) {
-	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEERAINDEER, 0.0f);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (self->enemy)->health > 0.0f;
-	}
-	if (t0 && t1)
+	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEERAINDEER, 0.0f) && (E (self->enemy)->health > 0.0f))
 	{
 		// if (self.health > 0) self.think = ad_raind_ram1;
 		if (self->health > 0.0f)
@@ -207,7 +189,6 @@ void ad_raind_attack (Ent self, glm::vec3 ad_sideofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_attack);
-	int t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
@@ -245,8 +226,7 @@ void ad_raind_attack (Ent self, glm::vec3 ad_sideofs)
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector (ad_sideofs);
 	// ad_vec = v_right*(ad_sideofs_x+(random()*10));
-	t0 = QI (qbi::random () * 10.0f);
-	ad_vec = G->v_right * (ad_sideofs.x + QF (t0));
+	ad_vec = G->v_right * (ad_sideofs.x + (qbi::random () * 10.0f));
 	// ad_dir = normalize((self.enemy.origin + ad_vec) - ad_org);
 	ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
 	// ad_Launch_Missile (ad_org, ad_dir, '0 0 0', ad_CT_PROJ_RAINDEER, self.ad_attack_speed);
@@ -259,15 +239,13 @@ static void ad_raind_shoot4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_raind_shoot4 = [ $rattack4, ad_raind_shoot5 ] {
-	float t0;
 	// if (ad_skill < ad_SKILL_HARD) {
 	if (G->ad_skill < qk::ad_SKILL_HARD)
 	{
 		// self.think = ad_raind_run1;
 		self.set (&qfields::think, game::Fn (fnum::ad_raind_run1));
 		// if (random() < 0.5) ad_raind_attack('-2 -12 12');
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			qc::ad_raind_attack (self, glm::vec3 (-2.0f, -12.0f, 12.0f));
 			// else ad_raind_attack('-2 12 12');
@@ -320,7 +298,6 @@ void ad_raind_explode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_explode);
-	int t0;
 	// ad_entity_hide (self);
 	qc::ad_entity_hide (G->self);
 	// self.max_health = ad_MON_GIBFOUNTAIN;
@@ -350,16 +327,13 @@ void ad_raind_explode ()
 	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 200.0f, 250.0f, 100.0f);
 	// ad_ThrowGib(4, 2 + rint(random()*4));
-	t0 = QI (2.0f + qbi::rint (qbi::random () * 4.0f));
-	qc::ad_ThrowGib (game::self (), 4.0f, QF (t0));
+	qc::ad_ThrowGib (game::self (), 4.0f, 2.0f + qbi::rint (qbi::random () * 4.0f));
 	// ad_ThrowGib(5, 2 + rint(random()*4));
-	t0 = QI (2.0f + qbi::rint (qbi::random () * 4.0f));
-	qc::ad_ThrowGib (game::self (), 5.0f, QF (t0));
+	qc::ad_ThrowGib (game::self (), 5.0f, 2.0f + qbi::rint (qbi::random () * 4.0f));
 	// ad_ThrowGib(25, 1);
 	qc::ad_ThrowGib (game::self (), 25.0f, 1.0f);
 	// ad_ThrowGib(11, 2 + rint(random()*2));
-	t0 = QI (2.0f + qbi::rint (qbi::random () * 2.0f));
-	qc::ad_ThrowGib (game::self (), 11.0f, QF (t0));
+	qc::ad_ThrowGib (game::self (), 11.0f, 2.0f + qbi::rint (qbi::random () * 2.0f));
 	// self.ad_gibtype = ad_GIBTYPE_METAL;
 	game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_METAL);
 	// ad_ThrowGib(12, rint(random()*2));
@@ -391,7 +365,6 @@ void ad_raind_deadbody ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_deadbody);
-	float t0;
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{
@@ -407,14 +380,12 @@ void ad_raind_deadbody ()
 	// self.ad_gib2mdl = self.ad_gib1mdl;
 	game::self ().set (&qfields::ad_gib2mdl, E (G->self)->ad_gib1mdl);
 	// if (random() < 0.5) self.ad_gib3mdl = self.ad_gib1mdl;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib3mdl, E (G->self)->ad_gib1mdl);
 	}
 	// if (random() < 0.5) self.ad_gib4mdl = self.ad_gib1mdl;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib4mdl, E (G->self)->ad_gib1mdl);
 	}
@@ -429,8 +400,7 @@ void ad_monster_xmas_raindeer ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_xmas_raindeer);
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}

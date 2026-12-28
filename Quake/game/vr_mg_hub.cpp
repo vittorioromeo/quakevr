@@ -12,18 +12,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int netname = 74;
 constexpr int classname = 28;
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -104,15 +98,8 @@ float MG1_Hub ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_Hub);
-	float t0, t1;
 	// float() MG1_Hub = { return MG1_Campaign() && world.worldtype == 3; };
-	t0 = qc::MG1_Campaign ();
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (G->world)->worldtype == 3.0f;
-	}
-	return t0 && t1;
+	return qc::MG1_Campaign () && (E (G->world)->worldtype == 3.0f);
 }
 
 // vr_mg_hub.qc:25
@@ -120,10 +107,8 @@ float MG1_LastRune ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_LastRune);
-	float t0;
 	// float() MG1_LastRune = { return floor(serverflags / 64) & 31; };
-	t0 = (float)((int)qbi::floor (G->serverflags / 64.0f) & (int)31.0f);
-	return t0;
+	return (float)((int)qbi::floor (G->serverflags / 64.0f) & (int)31.0f);
 }
 
 // vr_mg_hub.qc:26
@@ -140,13 +125,12 @@ Ent MG1_ReturnSpawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_ReturnSpawn);
-	float rune, t0;
+	float rune;
 	int name, spot;
 	// float rune = MG1_LastRune();
 	rune = qc::MG1_LastRune ();
 	// if(!MG1_Campaign() || !rune) return world;
-	t0 = !qc::MG1_Campaign ();
-	if (t0 || (!rune))
+	if (!qc::MG1_Campaign () || (!rune))
 	{
 		return G->world;
 	}
@@ -201,10 +185,8 @@ void info_player_start_hub (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_player_start_hub);
-	float t0;
 	// void() info_player_start_hub = { if(!MG1_Campaign()) remove(self); };
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::remove (self);
 	}
@@ -234,23 +216,10 @@ void MG1_sigil_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_sigil_touch);
-	float t1 = F (80529); // (read before written on a path: the VM's slot)
 	float rune;
-	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.MG1_rune_locked || self.model == string_null) return;
-	t0 = QI (QCPP_SNE (E (G->other)->classname, qstr::player));
-	if (!t0)
-	{
-		t1 = E (G->other)->health <= 0.0f;
-	}
-	t0 = QI (QF (t0) || t1);
-	t1 = E (G->self)->MG1_rune_locked;
-	t0 = QI (QF (t0) || t1);
-	if (!t0)
-	{
-		t1 = QCPP_SEQ (E (G->self)->model, G->string_null);
-	}
-	if (QF (t0) || t1)
+	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
+	    E (G->self)->MG1_rune_locked || QCPP_SEQ (E (G->self)->model, G->string_null))
 	{
 		return;
 	}
@@ -284,8 +253,7 @@ void MG1_item_sigil (Ent self)
 	const FnFrame frame (fnum::MG1_item_sigil);
 	float t1 = F (80529); // (read before written on a path: the VM's slot)
 	float bit, i, t0;
-	int mdl, ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508,
-	    ternary_77509, ternary_77510, ternary_77511;
+	int mdl, ternary, ternary_77503, ternary_77507, ternary_77508;
 	// if(!self.spawnflags) self.spawnflags = 1;
 	if (!QI (self->spawnflags))
 	{
@@ -326,31 +294,11 @@ void MG1_item_sigil (Ent self)
 		}
 		else
 		{
-			if (i == 3.0f)
-			{
-				ternary_77504 = qstr::progs_mg1_rune3_mdl.id ();
-			}
-			else
-			{
-				if (i == 4.0f)
-				{
-					ternary_77505 = qstr::progs_mg1_rune4_mdl.id ();
-				}
-				else
-				{
-					if (i == 5.0f)
-					{
-						ternary_77506 = qstr::progs_mg1_rune5_mdl.id ();
-					}
-					else
-					{
-						ternary_77506 = qstr::progs_mg1_rune6_mdl.id ();
-					}
-					ternary_77505 = ternary_77506;
-				}
-				ternary_77504 = ternary_77505;
-			}
-			ternary_77503 = ternary_77504;
+			ternary_77503 = i == 3.0f
+			                    ? qstr::progs_mg1_rune3_mdl.id ()
+			                    : (i == 4.0f
+			                           ? qstr::progs_mg1_rune4_mdl.id ()
+			                           : (i == 5.0f ? qstr::progs_mg1_rune5_mdl.id () : qstr::progs_mg1_rune6_mdl.id ()));
 		}
 		ternary = ternary_77503;
 	}
@@ -371,31 +319,11 @@ void MG1_item_sigil (Ent self)
 		}
 		else
 		{
-			if (i == 3.0f)
-			{
-				ternary_77509 = qstr::qc_mg1_pickup_rune3.id ();
-			}
-			else
-			{
-				if (i == 4.0f)
-				{
-					ternary_77510 = qstr::qc_mg1_pickup_rune4.id ();
-				}
-				else
-				{
-					if (i == 5.0f)
-					{
-						ternary_77511 = qstr::qc_mg1_pickup_rune5.id ();
-					}
-					else
-					{
-						ternary_77511 = qstr::qc_mg1_pickup_rune6.id ();
-					}
-					ternary_77510 = ternary_77511;
-				}
-				ternary_77509 = ternary_77510;
-			}
-			ternary_77508 = ternary_77509;
+			ternary_77508 = i == 3.0f
+			                    ? qstr::qc_mg1_pickup_rune3.id ()
+			                    : (i == 4.0f
+			                           ? qstr::qc_mg1_pickup_rune4.id ()
+			                           : (i == 5.0f ? qstr::qc_mg1_pickup_rune5.id () : qstr::qc_mg1_pickup_rune6.id ()));
 		}
 		ternary_77507 = ternary_77508;
 	}
@@ -451,10 +379,8 @@ void mge2m2_electrode_target (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mge2m2_electrode_target);
-	float t0;
 	// void() mge2m2_electrode_target = { if(!MG1_Campaign()) remove(self); };
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::remove (self);
 	}
@@ -468,10 +394,8 @@ void mge2m2_electrode_button (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mge2m2_electrode_button);
-	float t0;
 	// void() mge2m2_electrode_button = { if(!MG1_Campaign()) { remove(self); return; } func_button(); };
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::remove (self);
 		return;
@@ -535,10 +459,8 @@ void mge2m2_rune_egg_opener (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mge2m2_rune_egg_opener);
-	float t0;
 	// void() mge2m2_rune_egg_opener = { if(!MG1_Campaign()) { remove(self); return; } self.use = mge2m2_rune_egg_opener_use; };
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::remove (self);
 		return;
@@ -584,10 +506,8 @@ void mge2m2_rune_pickup_fixer (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mge2m2_rune_pickup_fixer);
-	float t0;
 	// if(!MG1_Campaign()) { remove(self); return; }
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::remove (self);
 		return;
@@ -616,28 +536,18 @@ void misc_rune_indicator (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_rune_indicator);
-	float active, ternary, t0;
+	float active;
 	int mdl;
 	// if(!MG1_Campaign()) { remove(self); return; }
-	t0 = qc::MG1_Campaign ();
-	if (!QI (t0))
+	if (!QI (qc::MG1_Campaign ()))
 	{
 		bi::remove (self);
 		return;
 	}
 	// float active = self.spawnflags & MG1_RUNE_INDICATOR_ACTIVE ? TRUE : FALSE;
-	if ((float)((int)self->spawnflags & (int)qk::MG1_RUNE_INDICATOR_ACTIVE) != 0.0f)
-	{
-		ternary = 1.0f;
-	}
-	else
-	{
-		ternary = 0.0f;
-	}
-	active = ternary;
+	active = (float)((int)self->spawnflags & (int)qk::MG1_RUNE_INDICATOR_ACTIVE) != 0.0f ? 1.0f : 0.0f;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & MG1_RUNE_INDICATOR_ACTIVE);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::MG1_RUNE_INDICATOR_ACTIVE);
-	self.set (&qfields::spawnflags, t0);
+	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::MG1_RUNE_INDICATOR_ACTIVE));
 	// if (!self.spawnflags)
 	if (!QI (self->spawnflags))
 	{

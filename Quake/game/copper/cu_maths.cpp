@@ -9,15 +9,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -102,10 +93,8 @@ float cu_hdist (glm::vec3 cu_a, glm::vec3 cu_b)
 float cu_vlensqr (glm::vec3 cu_v)
 {
 	const FnFrame frame (fnum::cu_vlensqr);
-	float t0;
 	// return cu_v_x * cu_v_x + cu_v_y * cu_v_y + cu_v_z * cu_v_z;
-	t0 = (cu_v.x * cu_v.x) + (cu_v.y * cu_v.y);
-	return t0 + (cu_v.z * cu_v.z);
+	return ((cu_v.x * cu_v.x) + (cu_v.y * cu_v.y)) + (cu_v.z * cu_v.z);
 }
 
 // copper/cu_maths.qc:39
@@ -309,12 +298,11 @@ glm::vec3 cu_bez (glm::vec3 cu_start, glm::vec3 cu_ctrl, glm::vec3 cu_end, float
 float cu_bez_lenApprox (glm::vec3 cu_start, glm::vec3 cu_ctrl, glm::vec3 cu_end)
 {
 	const FnFrame frame (fnum::cu_bez_lenApprox);
-	float cu_chord, cu_peri, t0;
+	float cu_chord, cu_peri;
 	// cu_chord = vlen(cu_start - cu_end);
 	cu_chord = qbi::vlen (cu_start - cu_end);
 	// cu_peri = vlen(cu_start - cu_ctrl) + vlen(cu_ctrl - cu_end);
-	t0 = qbi::vlen (cu_start - cu_ctrl);
-	cu_peri = t0 + qbi::vlen (cu_ctrl - cu_end);
+	cu_peri = qbi::vlen (cu_start - cu_ctrl) + qbi::vlen (cu_ctrl - cu_end);
 	// return (2 * cu_chord + cu_peri) / 3;
 	return ((2.0f * cu_chord) + cu_peri) / 3.0f;
 }
@@ -344,10 +332,8 @@ glm::vec3 cu_rotateVectorAround (glm::vec3 cu_b, glm::vec3 cu_a, float cu_r)
 float cu_crandom ()
 {
 	const FnFrame frame (fnum::cu_crandom);
-	float t0;
 	// return 2*(random() - 0.5);
-	t0 = qbi::random () - 0.5f;
-	return 2.0f * t0;
+	return 2.0f * (qbi::random () - 0.5f);
 }
 
 // copper/cu_maths.qc:210
@@ -355,11 +341,8 @@ glm::vec3 cu_vabs (glm::vec3 cu_v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_vabs);
-	float t0, t1;
 	// return cu_Vector(fabs(cu_v_x),fabs(cu_v_y),fabs(cu_v_z));
-	t0 = qbi::fabs (cu_v.x);
-	t1 = qbi::fabs (cu_v.y);
-	return qc::cu_Vector (t0, t1, qbi::fabs (cu_v.z));
+	return qc::cu_Vector (qbi::fabs (cu_v.x), qbi::fabs (cu_v.y), qbi::fabs (cu_v.z));
 }
 
 // copper/cu_maths.qc:215
@@ -375,20 +358,8 @@ float cu_is_angular (glm::vec3 cu_ang)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_is_angular);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	// return (fabs(cu_ang_x) > 1 || fabs(cu_ang_y) > 1 || fabs(cu_ang_z) > 1);
-	t0 = qbi::fabs (cu_ang.x) > 1.0f;
-	if (!QI (t0))
-	{
-		t1 = qbi::fabs (cu_ang.y) > 1.0f;
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = qbi::fabs (cu_ang.z) > 1.0f;
-	}
-	return t0 || t1;
+	return (qbi::fabs (cu_ang.x) > 1.0f) || (qbi::fabs (cu_ang.y) > 1.0f) || (qbi::fabs (cu_ang.z) > 1.0f);
 }
 
 // copper/cu_maths.qc:224
@@ -560,20 +531,16 @@ float cu_ipow (float cu_base, float cu_exp)
 float cu_mod (float cu_a, float cu_b)
 {
 	const FnFrame frame (fnum::cu_mod);
-	float t0;
 	// return cu_a - (floor(cu_a / cu_b) * cu_b);
-	t0 = qbi::floor (cu_a / cu_b) * cu_b;
-	return cu_a - t0;
+	return cu_a - (qbi::floor (cu_a / cu_b) * cu_b);
 }
 
 // copper/cu_maths.qc:315
 float cu_anglemod (float cu_v)
 {
 	const FnFrame frame (fnum::cu_anglemod);
-	float t0;
 	// return cu_v - floor(cu_v/360) * 360;
-	t0 = qbi::floor (cu_v / 360.0f) * 360.0f;
-	return cu_v - t0;
+	return cu_v - (qbi::floor (cu_v / 360.0f) * 360.0f);
 }
 
 // copper/cu_maths.qc:320

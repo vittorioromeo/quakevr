@@ -15,16 +15,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -91,10 +85,8 @@ void SetMovedir (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SetMovedir);
-	float t0;
 	// if(MG_ExplicitMoveDir()) { self.angles = '0 0 0'; return; }
-	t0 = qc::MG_ExplicitMoveDir (self) != 0.0f;
-	if (QI (t0))
+	if (qc::MG_ExplicitMoveDir (self) != 0.0f)
 	{
 		self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 		return;
@@ -276,19 +268,12 @@ void DelayThink ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::DelayThink);
 	const Ent self = game::self ();
-	float t0;
-	int t1 = I (78229); // (read before written on a path: the VM's slot)
 	// activator = self.enemy;
 	G->activator = self->enemy;
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// if(!MG_WorldCampaign() && self.owner.delayedThink == self) self.owner.delayedThink = world;
-	t0 = !qc::MG_WorldCampaign ();
-	if (QI (t0))
-	{
-		t1 = QI (E (self->owner)->delayedThink == G->self);
-	}
-	if (t0 && QF (t1))
+	if (!qc::MG_WorldCampaign () && (E (self->owner)->delayedThink == G->self))
 	{
 		self->owner.set (&qfields::delayedThink, G->world);
 	}
@@ -302,8 +287,6 @@ void Honey_KillTarget (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Honey_KillTarget);
-	float t1;
-	int t0;
 	// if(t.delayedThink) remove(t.delayedThink);
 	if (E (t)->delayedThink)
 	{
@@ -340,13 +323,7 @@ void Honey_KillTarget (Ent t)
 		return;
 	}
 	// }else if(t.flags & FL_MONSTER && t.health > 0){
-	t0 = QI ((float)((int)E (t)->flags & (int)qk::FL_MONSTER));
-	t1 = QF (t0) != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (t)->health > 0.0f;
-	}
-	if (QF (t0) && t1)
+	if ((float)((int)E (t)->flags & (int)qk::FL_MONSTER) && (E (t)->health > 0.0f))
 	{
 		// Killed (t, activator);
 		qc::Killed (t, G->activator);
@@ -362,10 +339,8 @@ void Honey_KillTarget (Ent t)
 void SUB_KillTarget (Ent t)
 {
 	const FnFrame frame (fnum::SUB_KillTarget);
-	bool t0;
 	// if(MG_WorldCampaign()) MG_KillTarget(t); else Honey_KillTarget(t);
-	t0 = qc::MG_WorldCampaign () != 0.0f;
-	if (t0)
+	if (qc::MG_WorldCampaign () != 0.0f)
 	{
 		qc::MG_KillTarget (t);
 		// };
@@ -382,8 +357,6 @@ void SUB_UseTargets ()
 	QVR_TRACY_SCOPE (tracyZone, "game: SUB_UseTargets");
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_UseTargets);
-	float t0;
-	int t1 = I (78229); // (read before written on a path: the VM's slot)
 	int t, stemp, otemp, act;
 	// AD_ShareActivator(); // AD support: AD's entities it fires read AD's activator (vr_ad_bridge.qc)
 	qc::AD_ShareActivator ();
@@ -407,8 +380,7 @@ void SUB_UseTargets ()
 		// t.target = self.target;
 		Ent (t).set (&qfields::target, E (G->self)->target);
 		// if(MG_WorldCampaign()) {
-		t0 = qc::MG_WorldCampaign () != 0.0f;
-		if (QI (t0))
+		if (qc::MG_WorldCampaign () != 0.0f)
 		{
 			// t.targetname = self.targetname;
 			Ent (t).set (&qfields::targetname, E (G->self)->targetname);
@@ -427,16 +399,11 @@ void SUB_UseTargets ()
 		return;
 	}
 	// if((activator.classname == "player" || MG_MessageAll(self)) && self.message != "")
-	t0 = QCPP_SEQ (E (G->activator)->classname, qstr::player) || qc::MG_MessageAll (G->self);
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SNE (E (G->self)->message, qstr::empty));
-	}
-	if (t0 && QF (t1))
+	if ((QCPP_SEQ (E (G->activator)->classname, qstr::player) || qc::MG_MessageAll (G->self)) &&
+	    QCPP_SNE (E (G->self)->message, qstr::empty))
 	{
 		// if(MG_MessageAll(self)) MG_PrintAll(self.message);
-		t0 = qc::MG_MessageAll (G->self) != 0.0f;
-		if (QI (t0))
+		if (qc::MG_MessageAll (G->self) != 0.0f)
 		{
 			qc::MG_PrintAll (game::Str (QI (E (G->self)->message.bits ())));
 			// else centerprint(activator, self.message);
@@ -539,7 +506,6 @@ void SUB_CheckRefire (Ent self, game::Fn thinkst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CheckRefire);
-	float t0;
 	// if(skill != 3)
 	if (G->skill != 3.0f)
 	{
@@ -553,8 +519,7 @@ void SUB_CheckRefire (Ent self, game::Fn thinkst)
 		return;
 	}
 	// if(!visible (self.enemy))
-	t0 = qc::visible (self, self->enemy);
-	if (!QI (t0))
+	if (!QI (qc::visible (self, self->enemy)))
 	{
 		// return;
 		return;

@@ -11,9 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int ad_invisible_time = 3041;
@@ -29,9 +26,6 @@ constexpr int ad_jumpboots_time = 3646;
 constexpr int ad_airtank_sound = 3635;
 constexpr int ad_airtank_level = 3637;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -80,13 +74,11 @@ void ad_ResetPowerInvRing (Ent ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ResetPowerInvRing);
-	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
 	{
 		// ad_targ.items = ad_targ.items - (ad_targ.items & ad_IT_INVISIBILITY);
-		t0 = E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_INVISIBILITY);
-		ad_targ.set (&qfields::items, t0);
+		ad_targ.set (&qfields::items, E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_INVISIBILITY));
 		// ad_targ.ad_invisible_finished = ad_targ.ad_invisible_time = 0;
 		ad_targ.set (&qfields::ad_invisible_time, 0.0f);
 		ad_targ.set (&qfields::ad_invisible_finished, 0.0f);
@@ -117,13 +109,11 @@ void ad_ResetPowerPent (Ent ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ResetPowerPent);
-	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
 	{
 		// ad_targ.items = ad_targ.items - (ad_targ.items & ad_IT_INVULNERABILITY);
-		t0 = E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_INVULNERABILITY);
-		ad_targ.set (&qfields::items, t0);
+		ad_targ.set (&qfields::items, E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_INVULNERABILITY));
 		// ad_targ.ad_invincible_finished = ad_targ.ad_invincible_time = 0;
 		ad_targ.set (&qfields::ad_invincible_time, 0.0f);
 		ad_targ.set (&qfields::ad_invincible_finished, 0.0f);
@@ -150,13 +140,11 @@ void ad_ResetPowerEnvSuit (Ent ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ResetPowerEnvSuit);
-	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
 	{
 		// ad_targ.items = ad_targ.items - (ad_targ.items & ad_IT_SUIT);
-		t0 = E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_SUIT);
-		ad_targ.set (&qfields::items, t0);
+		ad_targ.set (&qfields::items, E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_SUIT));
 		// ad_targ.ad_radsuit_finished = ad_targ.ad_rad_time = 0;
 		ad_targ.set (&qfields::ad_rad_time, 0.0f);
 		ad_targ.set (&qfields::ad_radsuit_finished, 0.0f);
@@ -212,10 +200,8 @@ void ad_ResetPowerQuadItem (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ResetPowerQuadItem);
-	float t0;
 	// ad_targ.items = ad_targ.items - (ad_targ.items & ad_IT_QUAD);
-	t0 = E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_QUAD);
-	ad_targ.set (&qfields::items, t0);
+	ad_targ.set (&qfields::items, E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)qk::IT_QUAD));
 	// };
 }
 
@@ -224,13 +210,12 @@ void ad_ResetPowerSharp (Ent ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ResetPowerSharp);
-	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
 	{
 		// ad_targ.ad_moditems = ad_targ.ad_moditems - (ad_targ.ad_moditems & ad_IT_ARTSHARP);
-		t0 = E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTSHARP);
-		ad_targ.set (&qfields::ad_moditems, t0);
+		ad_targ.set (&qfields::ad_moditems,
+		             E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTSHARP));
 		// ad_targ.ad_sharpshoot_finished = ad_targ.ad_sharpshoot_time = 0;
 		ad_targ.set (&qfields::ad_sharpshoot_time, 0.0f);
 		ad_targ.set (&qfields::ad_sharpshoot_finished, 0.0f);
@@ -257,13 +242,12 @@ void ad_ResetPowerPiercer (Ent ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ResetPowerPiercer);
-	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
 	{
 		// ad_targ.ad_moditems = ad_targ.ad_moditems - (ad_targ.ad_moditems & ad_IT_ARTPIERCE);
-		t0 = E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTPIERCE);
-		ad_targ.set (&qfields::ad_moditems, t0);
+		ad_targ.set (&qfields::ad_moditems,
+		             E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTPIERCE));
 		// ad_targ.ad_nailpiercer_finished = ad_targ.ad_nailpiercer_time = 0;
 		ad_targ.set (&qfields::ad_nailpiercer_time, 0.0f);
 		ad_targ.set (&qfields::ad_nailpiercer_finished, 0.0f);
@@ -290,13 +274,12 @@ void ad_ResetPowerLavaShield (Ent ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ResetPowerLavaShield);
-	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
 	{
 		// ad_targ.ad_moditems = ad_targ.ad_moditems - (ad_targ.ad_moditems & ad_IT_ARTLAVASHIELD);
-		t0 = E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTLAVASHIELD);
-		ad_targ.set (&qfields::ad_moditems, t0);
+		ad_targ.set (&qfields::ad_moditems,
+		             E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTLAVASHIELD));
 		// ad_targ.ad_lavashield_finished = ad_targ.ad_lavashield_time = 0;
 		ad_targ.set (&qfields::ad_lavashield_time, 0.0f);
 		ad_targ.set (&qfields::ad_lavashield_finished, 0.0f);
@@ -323,13 +306,12 @@ void ad_ResetPowerAirTank (Ent ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ResetPowerAirTank);
-	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
 	{
 		// ad_targ.ad_moditems = ad_targ.ad_moditems - (ad_targ.ad_moditems & ad_IT_ARTAIRTANK);
-		t0 = E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTAIRTANK);
-		ad_targ.set (&qfields::ad_moditems, t0);
+		ad_targ.set (&qfields::ad_moditems,
+		             E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTAIRTANK));
 		// ad_targ.ad_airtank_finished = ad_targ.ad_airtank_time = 0;
 		ad_targ.set (&qfields::ad_airtank_time, 0.0f);
 		ad_targ.set (&qfields::ad_airtank_finished, 0.0f);
@@ -356,13 +338,12 @@ void ad_ResetPowerBlastbelt (Ent ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ResetPowerBlastbelt);
-	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
 	{
 		// ad_targ.ad_moditems = ad_targ.ad_moditems - (ad_targ.ad_moditems & ad_IT_ARTBLASTBELT);
-		t0 = E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTBLASTBELT);
-		ad_targ.set (&qfields::ad_moditems, t0);
+		ad_targ.set (&qfields::ad_moditems,
+		             E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTBLASTBELT));
 		// ad_targ.ad_blastbelt_finished = ad_targ.ad_blastbelt_time = 0;
 		ad_targ.set (&qfields::ad_blastbelt_time, 0.0f);
 		ad_targ.set (&qfields::ad_blastbelt_finished, 0.0f);
@@ -389,13 +370,12 @@ void ad_ResetPowerJumpBoots (Ent ad_targ, float ad_powtimer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ResetPowerJumpBoots);
-	float t0;
 	// if (ad_powtimer == 0) {
 	if (ad_powtimer == 0.0f)
 	{
 		// ad_targ.ad_moditems = ad_targ.ad_moditems - (ad_targ.ad_moditems & ad_IT_ARTJUMPBOOTS);
-		t0 = E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTJUMPBOOTS);
-		ad_targ.set (&qfields::ad_moditems, t0);
+		ad_targ.set (&qfields::ad_moditems,
+		             E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTJUMPBOOTS));
 		// ad_targ.ad_jumpboots_finished = ad_targ.ad_jumpboots_time = 0;
 		ad_targ.set (&qfields::ad_jumpboots_time, 0.0f);
 		ad_targ.set (&qfields::ad_jumpboots_finished, 0.0f);
@@ -461,7 +441,6 @@ void ad_PlayLavaShieldSound (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_PlayLavaShieldSound);
-	float t0;
 	// if (!(ad_targ.flags & ad_FL_CLIENT)) return;
 	if (!QI ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT)))
 	{
@@ -476,9 +455,7 @@ void ad_PlayLavaShieldSound (Ent ad_targ)
 		if (E (ad_targ)->ad_lavashield_volume > 0.0f)
 		{
 			// ad_targ.volume = (0.5 + random() * 0.5) * ad_targ.ad_lavashield_volume;
-			t0 = qbi::random () * 0.5f;
-			t0 = (0.5f + t0) * E (ad_targ)->ad_lavashield_volume;
-			ad_targ.set (&qfields::volume, t0);
+			ad_targ.set (&qfields::volume, (0.5f + (qbi::random () * 0.5f)) * E (ad_targ)->ad_lavashield_volume);
 			// if (ad_targ.volume > 1) ad_targ.volume = 1;
 			if (E (ad_targ)->volume > 1.0f)
 			{
@@ -498,7 +475,6 @@ void ad_PlayBlastBeltSound (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_PlayBlastBeltSound);
-	float t0;
 	// if (!(ad_targ.flags & ad_FL_CLIENT)) return;
 	if (!QI ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT)))
 	{
@@ -511,9 +487,7 @@ void ad_PlayBlastBeltSound (Ent ad_targ)
 		if (E (ad_targ)->ad_blastbelt_volume > 0.0f)
 		{
 			// ad_targ.volume = (0.5 + random() * 0.5) * ad_targ.ad_blastbelt_volume;
-			t0 = qbi::random () * 0.5f;
-			t0 = (0.5f + t0) * E (ad_targ)->ad_blastbelt_volume;
-			ad_targ.set (&qfields::volume, t0);
+			ad_targ.set (&qfields::volume, (0.5f + (qbi::random () * 0.5f)) * E (ad_targ)->ad_blastbelt_volume);
 			// if (ad_targ.volume > 1) ad_targ.volume = 1;
 			if (E (ad_targ)->volume > 1.0f)
 			{
@@ -555,7 +529,7 @@ void ad_ClientPowerups (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ClientPowerups);
 	float t0;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
+	int t1;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -580,12 +554,10 @@ void ad_ClientPowerups (Ent self)
 			// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTINV3, 0.5, ad_ATTN_IDLE);
 			qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTINV3), 0.5f, qk::ATTN_IDLE);
 			// self.ad_invisible_sound = time + ((random() * 3) + 1);
-			t0 = qbi::random () * 3.0f;
-			self.set (&qfields::ad_invisible_sound, G->time + (t0 + 1.0f));
+			self.set (&qfields::ad_invisible_sound, G->time + ((qbi::random () * 3.0f) + 1.0f));
 		}
 		// if (self.ad_invisible_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + qk::ad_PWR_FADING);
-		if (self->ad_invisible_finished < QF (t1))
+		if (self->ad_invisible_finished < (G->time + qk::ad_PWR_FADING))
 		{
 			// if (self.ad_invisible_time == 1) {
 			if (self->ad_invisible_time == 1.0f)
@@ -630,8 +602,7 @@ void ad_ClientPowerups (Ent self)
 		// self.ad_air_finished = time + ad_WATER_AIR; // don't drown
 		self.set (&qfields::ad_air_finished, G->time + qk::ad_WATER_AIR);
 		// if (self.ad_radsuit_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + qk::ad_PWR_FADING);
-		if (self->ad_radsuit_finished < QF (t1))
+		if (self->ad_radsuit_finished < (G->time + qk::ad_PWR_FADING))
 		{
 			// if (self.ad_rad_time == 1) {
 			if (self->ad_rad_time == 1.0f)
@@ -666,8 +637,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->ad_invincible_finished > 0.0f)
 	{
 		// if (self.ad_invincible_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + qk::ad_PWR_FADING);
-		if (self->ad_invincible_finished < QF (t1))
+		if (self->ad_invincible_finished < (G->time + qk::ad_PWR_FADING))
 		{
 			// if (self.ad_invincible_time == 1) {
 			if (self->ad_invincible_time == 1.0f)
@@ -702,8 +672,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->super_damage_finished > 0.0f)
 	{
 		// if (self.super_damage_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + qk::ad_PWR_FADING);
-		if (self->super_damage_finished < QF (t1))
+		if (self->super_damage_finished < (G->time + qk::ad_PWR_FADING))
 		{
 			// if (self.super_time == 1) {
 			if (self->super_time == 1.0f)
@@ -738,8 +707,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->ad_lavashield_finished > 0.0f)
 	{
 		// if (self.ad_lavashield_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + qk::ad_PWR_FADING);
-		if (self->ad_lavashield_finished < QF (t1))
+		if (self->ad_lavashield_finished < (G->time + qk::ad_PWR_FADING))
 		{
 			// if (self.ad_lavashield_time == 1) {
 			if (self->ad_lavashield_time == 1.0f)
@@ -771,12 +739,7 @@ void ad_ClientPowerups (Ent self)
 		}
 		// if (self.ad_airtank_finished > 0 || self.ad_airtank_finished == -1) {
 	}
-	t0 = self->ad_airtank_finished > 0.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (self->ad_airtank_finished == -1.0f);
-	}
-	if (t0 || QF (t1))
+	if ((self->ad_airtank_finished > 0.0f) || (self->ad_airtank_finished == -1.0f))
 	{
 		// self.ad_air_finished = time + 12;  // don't drown
 		self.set (&qfields::ad_air_finished, G->time + 12.0f);
@@ -787,25 +750,20 @@ void ad_ClientPowerups (Ent self)
 			if (self->ad_airtank_bubbles < G->time)
 			{
 				// self.ad_airtank_bubbles = time + 0.5 + random();
-				t0 = G->time + 0.5f;
-				t0 = t0 + qbi::random ();
-				self.set (&qfields::ad_airtank_bubbles, t0);
+				self.set (&qfields::ad_airtank_bubbles, (G->time + 0.5f) + qbi::random ());
 				// ad_particle_debuff(self.origin, 16, rint(10+random()*40), ad_PARTICLE_BURST_BLUE);
-				t0 = qbi::random () * 40.0f;
-				qc::ad_particle_debuff (self, self->origin, 16.0f, qbi::rint (10.0f + t0), qk::ad_PARTICLE_BURST_BLUE);
+				qc::ad_particle_debuff (self,
+				                        self->origin,
+				                        16.0f,
+				                        qbi::rint (10.0f + (qbi::random () * 40.0f)),
+				                        qk::ad_PARTICLE_BURST_BLUE);
 			}
 			// if (self.ad_airtank_level != self.waterlevel) {
 		}
-		t1 = QI (self->waterlevel);
-		if (self->ad_airtank_level != QF (t1))
+		if (self->ad_airtank_level != self->waterlevel)
 		{
 			// if (self.ad_airtank_level > 2 && self.waterlevel < 3)
-			t0 = self->ad_airtank_level > 2.0f;
-			if (QI (t0))
-			{
-				t1 = QI (self->waterlevel < 3.0f);
-			}
-			if (t0 && QF (t1))
+			if ((self->ad_airtank_level > 2.0f) && (self->waterlevel < 3.0f))
 			{
 				// self.ad_airtank_sound = 0;
 				self.set (&qfields::ad_airtank_sound, 0.0f);
@@ -813,12 +771,7 @@ void ad_ClientPowerups (Ent self)
 			}
 			else
 			{
-				t0 = self->ad_airtank_level < 3.0f;
-				if (QI (t0))
-				{
-					t1 = QI (self->waterlevel > 2.0f);
-				}
-				if (t0 && QF (t1))
+				if ((self->ad_airtank_level < 3.0f) && (self->waterlevel > 2.0f))
 				{
 					// self.ad_airtank_sound = 0;
 					self.set (&qfields::ad_airtank_sound, 0.0f);
@@ -829,12 +782,7 @@ void ad_ClientPowerups (Ent self)
 			QCPP_STOREP (t1, QI (self->waterlevel));
 		}
 		// if (self.ad_airtank_sound < time && self.ad_airtank_silent == ad_FALSE) {
-		t0 = self->ad_airtank_sound < G->time;
-		if (QI (t0))
-		{
-			t1 = QI (self->ad_airtank_silent == 0.0f);
-		}
-		if (t0 && QF (t1))
+		if ((self->ad_airtank_sound < G->time) && (self->ad_airtank_silent == 0.0f))
 		{
 			// if (self.waterlevel == 3) {
 			if (self->waterlevel == 3.0f)
@@ -843,9 +791,7 @@ void ad_ClientPowerups (Ent self)
 				if (self->ad_airtank_volume > 0.0f)
 				{
 					// self.volume = (0.5 + random() * 0.5) * self.ad_airtank_volume;
-					t0 = qbi::random () * 0.5f;
-					t0 = (0.5f + t0) * self->ad_airtank_volume;
-					self.set (&qfields::volume, t0);
+					self.set (&qfields::volume, (0.5f + (qbi::random () * 0.5f)) * self->ad_airtank_volume);
 					// if (self.volume > 1) self.volume = 1;
 					if (self->volume > 1.0f)
 					{
@@ -866,9 +812,7 @@ void ad_ClientPowerups (Ent self)
 				if (self->ad_airtank_volume > 0.0f)
 				{
 					// self.volume = (0.3 + random() * 0.3) * self.ad_airtank_volume;
-					t0 = qbi::random () * 0.300000012f;
-					t0 = (0.300000012f + t0) * self->ad_airtank_volume;
-					self.set (&qfields::volume, t0);
+					self.set (&qfields::volume, (0.300000012f + (qbi::random () * 0.300000012f)) * self->ad_airtank_volume);
 					// if (self.volume > 1) self.volume = 1;
 					if (self->volume > 1.0f)
 					{
@@ -888,8 +832,7 @@ void ad_ClientPowerups (Ent self)
 		if (self->ad_airtank_finished > -1.0f)
 		{
 			// if (self.ad_airtank_finished < time + ad_PWR_FADING) {
-			t1 = QI (G->time + qk::ad_PWR_FADING);
-			if (self->ad_airtank_finished < QF (t1))
+			if (self->ad_airtank_finished < (G->time + qk::ad_PWR_FADING))
 			{
 				// self.ad_airtank_sound = time + 4; // Stop breathing sound
 				t1 = QCPP_ADDRESS (self, fld::ad_airtank_sound, 485716);
@@ -930,8 +873,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->ad_blastbelt_finished > 0.0f)
 	{
 		// if (self.ad_blastbelt_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + qk::ad_PWR_FADING);
-		if (self->ad_blastbelt_finished < QF (t1))
+		if (self->ad_blastbelt_finished < (G->time + qk::ad_PWR_FADING))
 		{
 			// if (self.ad_blastbelt_time == 1) {
 			if (self->ad_blastbelt_time == 1.0f)
@@ -966,8 +908,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->ad_jumpboots_finished > 0.0f)
 	{
 		// if (self.ad_jumpboots_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + qk::ad_PWR_FADING);
-		if (self->ad_jumpboots_finished < QF (t1))
+		if (self->ad_jumpboots_finished < (G->time + qk::ad_PWR_FADING))
 		{
 			// if (self.ad_jumpboots_time == 1) {
 			if (self->ad_jumpboots_time == 1.0f)
@@ -1002,8 +943,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->ad_sharpshoot_finished > 0.0f)
 	{
 		// if (self.ad_sharpshoot_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + qk::ad_PWR_FADING);
-		if (self->ad_sharpshoot_finished < QF (t1))
+		if (self->ad_sharpshoot_finished < (G->time + qk::ad_PWR_FADING))
 		{
 			// if (self.ad_sharpshoot_time == 1) {
 			if (self->ad_sharpshoot_time == 1.0f)
@@ -1038,8 +978,7 @@ void ad_ClientPowerups (Ent self)
 	if (self->ad_nailpiercer_finished > 0.0f)
 	{
 		// if (self.ad_nailpiercer_finished < time + ad_PWR_FADING) {
-		t1 = QI (G->time + qk::ad_PWR_FADING);
-		if (self->ad_nailpiercer_finished < QF (t1))
+		if (self->ad_nailpiercer_finished < (G->time + qk::ad_PWR_FADING))
 		{
 			// if (self.ad_nailpiercer_time == 1) {
 			if (self->ad_nailpiercer_time == 1.0f)
@@ -1071,40 +1010,17 @@ void ad_ClientPowerups (Ent self)
 		}
 		// if (self.super_damage_finished == 0 && self.ad_sharpshoot_finished == 0
 	}
-	t0 = self->super_damage_finished == 0.0f;
-	if (QI (t0))
-	{
-		t1 = QI (self->ad_sharpshoot_finished == 0.0f);
-	}
-	t0 = t0 && QF (t1);
 	// && self.ad_nailpiercer_finished == 0)
-	if (QI (t0))
-	{
-		t1 = QI (self->ad_nailpiercer_finished == 0.0f);
-	}
-	if (t0 && QF (t1))
+	if ((self->super_damage_finished == 0.0f) && (self->ad_sharpshoot_finished == 0.0f) &&
+	    (self->ad_nailpiercer_finished == 0.0f))
 	{
 		// ad_ResetPowerQuadItem(self);
 		qc::ad_ResetPowerQuadItem (self);
 	}
 	// if (self.super_damage_finished > 0 || self.ad_invincible_finished > 0 ||
-	t0 = self->super_damage_finished > 0.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (self->ad_invincible_finished > 0.0f);
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		// self.ad_sharpshoot_finished > 0 || self.ad_nailpiercer_finished > 0) {
-		t1 = QI (self->ad_sharpshoot_finished > 0.0f);
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI (self->ad_nailpiercer_finished > 0.0f);
-	}
-	if (t0 || QF (t1))
+	// self.ad_sharpshoot_finished > 0 || self.ad_nailpiercer_finished > 0) {
+	if ((self->super_damage_finished > 0.0f) || (self->ad_invincible_finished > 0.0f) ||
+	    (self->ad_sharpshoot_finished > 0.0f) || (self->ad_nailpiercer_finished > 0.0f))
 	{
 		// self.effects = self.effects | ad_EF_DIMLIGHT;
 		self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_DIMLIGHT));
@@ -1112,8 +1028,7 @@ void ad_ClientPowerups (Ent self)
 		return;
 	}
 	// else self.effects = self.effects - (self.effects & ad_EF_DIMLIGHT);
-	t0 = self->effects - (float)((int)self->effects & (int)qk::EF_DIMLIGHT);
-	self.set (&qfields::effects, t0);
+	self.set (&qfields::effects, self->effects - (float)((int)self->effects & (int)qk::EF_DIMLIGHT));
 	// };
 }
 } // namespace qc

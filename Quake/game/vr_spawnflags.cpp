@@ -11,15 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -42,10 +33,8 @@ float VR_SF_Ruleset (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_Ruleset);
-	bool t0;
 	// if(AD_Run(e))
-	t0 = qc::AD_Run (e) != 0.0f;
-	if (t0)
+	if (qc::AD_Run (e) != 0.0f)
 	{
 		// return VR_RULES_AD;
 		return qk::VR_RULES_AD;
@@ -156,8 +145,7 @@ float VR_SF_SpawnInhibited (Ent self)
 	float r;
 	bool t0;
 	// if(MG3_RuneRemoved()) return TRUE; // (MG3's campaign only)
-	t0 = qc::MG3_RuneRemoved (self) != 0.0f;
-	if (t0)
+	if (qc::MG3_RuneRemoved (self) != 0.0f)
 	{
 		return 1.0f;
 	}
@@ -197,17 +185,11 @@ float VR_SF_Has (Ent e, float m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_Has);
-	float t1 = F (77998); // (read before written on a path: the VM's slot)
-	float b, t0;
+	float b;
 	// float b = VR_SF_Bit(VR_SF_Ruleset(e), m);
 	b = qc::VR_SF_Bit (qc::VR_SF_Ruleset (e), m);
 	// return b != 0 && (e.spawnflags & b) != 0;
-	t0 = b != 0.0f;
-	if (QI (t0))
-	{
-		t1 = (float)((int)E (e)->spawnflags & (int)b) != 0.0f;
-	}
-	return t0 && t1;
+	return (b != 0.0f) && ((float)((int)E (e)->spawnflags & (int)b) != 0.0f);
 }
 
 // vr_spawnflags.qc:103
@@ -216,8 +198,7 @@ float VR_OtherFlags ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_OtherFlags);
 	// return VR_Ruleset() != VR_RULES_ID;
-	F (OFS_RETURN) = qc::VR_Ruleset ();
-	return F (OFS_RETURN) != qk::VR_RULES_ID;
+	return qc::VR_Ruleset () != qk::VR_RULES_ID;
 }
 } // namespace qc
 

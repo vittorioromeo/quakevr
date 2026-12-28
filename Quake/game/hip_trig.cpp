@@ -12,17 +12,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity = 16;
 constexpr int velocity_y = 17;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -84,7 +78,6 @@ void keytrigger_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::keytrigger_use);
 	const Ent self = game::self ();
-	int t0;
 	// if(activator.classname != "player")
 	if (QI (QCPP_SNE (E (G->activator)->classname, qstr::player)))
 	{
@@ -100,8 +93,7 @@ void keytrigger_use ()
 	// self.attack_finished = time + 2;
 	self.set (&qfields::attack_finished, G->time + 2.0f);
 	// if(!VR_ItemUtil_EntHasItem(activator, self.vr_itemId))
-	t0 = QI (qc::VR_ItemUtil_EntHasItem (G->activator, self->vr_itemId));
-	if (!t0)
+	if (!QI (qc::VR_ItemUtil_EntHasItem (G->activator, self->vr_itemId)))
 	{
 		// if(self.message != "")
 		if (QI (QCPP_SNE (self->message, qstr::empty)))
@@ -210,8 +202,7 @@ void trigger_usekey (Ent self)
 	{
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_doors_runetry_wav, qstr::sound_doors_runeuse_wav, qstr::empty, qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::hipnotic);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::hipnotic)))
 	{
 		return;
 	}
@@ -470,7 +461,6 @@ void trigger_waterfall_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_waterfall_touch);
-	float t0, t1, t2;
 	// if(!(other.flags & FL_CLIENT))
 	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)))
 	{
@@ -480,17 +470,9 @@ void trigger_waterfall_touch (Ent self)
 	// other.velocity = other.velocity + self.movedir;
 	G->other.set (&qfields::velocity, E (G->other)->velocity + self->movedir);
 	// other.velocity_x = other.velocity_x + self.count * (random() - 0.5);
-	t0 = E (G->other)->velocity.x;
-	t1 = self->count;
-	t2 = qbi::random () - 0.5f;
-	t0 = t0 + (t1 * t2);
-	QSETF (G->other, fld::velocity, 378461, t0);
+	QSETF (G->other, fld::velocity, 378461, E (G->other)->velocity.x + (self->count * (qbi::random () - 0.5f)));
 	// other.velocity_y = other.velocity_y + self.count * (random() - 0.5);
-	t0 = E (G->other)->velocity.y;
-	t1 = self->count;
-	t2 = qbi::random () - 0.5f;
-	t0 = t0 + (t1 * t2);
-	QSETF (G->other, fld::velocity_y, 378469, t0);
+	QSETF (G->other, fld::velocity_y, 378469, E (G->other)->velocity.y + (self->count * (qbi::random () - 0.5f)));
 	// };
 }
 

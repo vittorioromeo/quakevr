@@ -12,15 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -55,7 +46,7 @@ void VR_SF_MonsterRunStart ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_MonsterRunStart);
-	int oldact, t0;
+	int oldact;
 	// entity oldact = activator;
 	oldact = G->activator.ofs ();
 	// activator = self.MG_monster_activator;
@@ -63,8 +54,7 @@ void VR_SF_MonsterRunStart ()
 	// self.MG_monster_start();
 	QCALLD (E (G->self)->MG_monster_start);
 	// if(VR_SF_Has(self, VR_SF_MON_ANGRY)) monster_use();
-	t0 = QI (qc::VR_SF_Has (G->self, qk::VR_SF_MON_ANGRY) != 0.0f);
-	if (t0)
+	if (qc::VR_SF_Has (G->self, qk::VR_SF_MON_ANGRY) != 0.0f)
 	{
 		qc::monster_use (game::self ());
 	}
@@ -78,7 +68,6 @@ void VR_SF_MonsterActivate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_MonsterActivate);
-	float t0;
 	// AD_SyncActivator();
 	qc::AD_SyncActivator ();
 	// if(!self.MG_deferred) return;
@@ -101,14 +90,12 @@ void VR_SF_MonsterActivate (Ent self)
 	// self.MG_monster_activator = activator;
 	self.set (&qfields::MG_monster_activator, G->activator);
 	// if(!VR_SF_Has(self, VR_SF_MON_NOTELEFRAG)) spawn_tdeath(self.origin, self);
-	t0 = qc::VR_SF_Has (self, qk::VR_SF_MON_NOTELEFRAG);
-	if (!QI (t0))
+	if (!QI (qc::VR_SF_Has (self, qk::VR_SF_MON_NOTELEFRAG)))
 	{
 		qc::spawn_tdeath (self->origin, self);
 	}
 	// if(!VR_SF_Has(self, VR_SF_MON_NOSPAWNFX)) spawn_tfog(self.origin);
-	t0 = qc::VR_SF_Has (self, qk::VR_SF_MON_NOSPAWNFX);
-	if (!QI (t0))
+	if (!QI (qc::VR_SF_Has (self, qk::VR_SF_MON_NOSPAWNFX)))
 	{
 		qc::spawn_tfog (self->origin);
 	}
@@ -187,7 +174,6 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_MonsterPrepare);
-	float t0;
 	// VR_Rules_MonsterThCheck(self);
 	qc::VR_Rules_MonsterThCheck (self);
 	// VR_RN_MonsterNumbers(self); // the ruleset's health for our vanilla monster (vr_rules_numbers.qc)
@@ -202,15 +188,13 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 		return 0.0f;
 	}
 	// if(AD_Rules() && self.ad_nomonstercount)
-	t0 = qc::AD_Rules ();
-	if (t0 && self->ad_nomonstercount)
+	if (qc::AD_Rules () && self->ad_nomonstercount)
 	{
 		// total_monsters = total_monsters - 1;
 		G->total_monsters = G->total_monsters - 1.0f;
 	}
 	// if(!VR_SF_Has(self, VR_SF_MON_DELAYED))
-	t0 = qc::VR_SF_Has (self, qk::VR_SF_MON_DELAYED);
-	if (!QI (t0))
+	if (!QI (qc::VR_SF_Has (self, qk::VR_SF_MON_DELAYED)))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -242,8 +226,7 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.flags = self.flags - (self.flags & FL_MONSTER);
-	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_MONSTER);
-	self.set (&qfields::flags, t0);
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_MONSTER));
 	// setmodel(self, "");
 	bi::setmodel (self, qstr::empty);
 	// return TRUE;

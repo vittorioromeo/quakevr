@@ -16,17 +16,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int flags = 76;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -59,9 +53,8 @@ void VR_MonstersTest_Run (float xRequest)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MonstersTest_Run);
-	float live, dead, awake, waiting, acted, sees, t0, t1;
+	float live, dead, awake, waiting, acted, sees, t0;
 	int p, oself, oother, oact, e;
-	glm::vec3 v0;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// float live = 0, dead = 0, awake = 0, waiting = 0, acted = 0;
@@ -83,8 +76,7 @@ void VR_MonstersTest_Run (float xRequest)
 			break;
 		// if(e.MG_deferred || AD_TestWaiting(e)) // (AD support: AD's own delayed monsters too)
 		t0 = E (e)->MG_deferred;
-		t1 = t0 != 0.0f;
-		if (!QI (t1))
+		if (!(t0 != 0.0f))
 		{
 			F (OFS_RETURN) = qc::AD_TestWaiting (Ent (e));
 		}
@@ -118,12 +110,7 @@ void VR_MonstersTest_Run (float xRequest)
 		}
 		else
 		{
-			t0 = E (e)->health <= 0.0f;
-			if (!QI (t0))
-			{
-				t1 = E (e)->deadflag != qk::DEAD_NO;
-			}
-			if (t0 || t1)
+			if ((E (e)->health <= 0.0f) || (E (e)->deadflag != qk::DEAD_NO))
 			{
 				// dead++;
 				dead = dead + 1.0f;
@@ -132,12 +119,7 @@ void VR_MonstersTest_Run (float xRequest)
 			}
 			else
 			{
-				t0 = QF (p) && (xRequest == 2.0f);
-				if (QI (t0))
-				{
-					t1 = E (e)->enemy.ofs () != p;
-				}
-				t0 = t0 && t1;
+				t0 = QF (p) && (xRequest == 2.0f) && (E (e)->enemy.ofs () != p);
 				if (QI (t0))
 				{
 					F (OFS_RETURN) = qc::AD_Run (Ent (e));
@@ -147,8 +129,7 @@ void VR_MonstersTest_Run (float xRequest)
 					// self = e;
 					G->self = game::Ent (e);
 					// if(AD_TestWake(p)) acted++; // AD support: AD's monsters by AD's AI
-					t0 = qc::AD_TestWake (game::self (), Ent (p)) != 0.0f;
-					if (QI (t0))
+					if (qc::AD_TestWake (game::self (), Ent (p)) != 0.0f)
 					{
 						acted = acted + 1.0f;
 					}
@@ -156,13 +137,7 @@ void VR_MonstersTest_Run (float xRequest)
 				}
 				else
 				{
-					t0 = QF (p) && (xRequest == 2.0f);
-					if (QI (t0))
-					{
-						t1 = E (e)->enemy.ofs () != p;
-					}
-					t0 = t0 && t1;
-					if (t0 && E (e)->th_run.bits ())
+					if (QF (p) && (xRequest == 2.0f) && (E (e)->enemy.ofs () != p) && E (e)->th_run.bits ())
 					{
 						// self = e;
 						G->self = game::Ent (e);
@@ -195,8 +170,7 @@ void VR_MonstersTest_Run (float xRequest)
 					if (p)
 					{
 						// traceline(e.origin + e.view_ofs, p.origin + p.view_ofs, TRUE, e);
-						v0 = E (e)->origin + E (e)->view_ofs;
-						bi::traceline (v0, E (p)->origin + E (p)->view_ofs, 1.0f, Ent (e));
+						bi::traceline (E (e)->origin + E (e)->view_ofs, E (p)->origin + E (p)->view_ofs, 1.0f, Ent (e));
 						// sees = trace_fraction == 1;
 						sees = G->trace_fraction == 1.0f;
 					}
@@ -238,7 +212,7 @@ void VR_MonstersTest_HitProbe ()
 	float t2 = F (86274); // (read before written on a path: the VM's slot)
 	float best, from, last, open, hits, z, k, t0;
 	int p, m, e;
-	glm::vec3 dir, a, b, v0;
+	glm::vec3 dir, a, b;
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity m = world;
@@ -295,8 +269,7 @@ void VR_MonstersTest_HitProbe ()
 		if (!(z <= (E (m)->maxs.z + 160.0f)))
 			break;
 		// vector a = m.origin - dir * (m.maxs_x + 72) + '0 0 1' * z;
-		v0 = E (m)->origin - (dir * (E (m)->maxs.x + 72.0f));
-		a = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * z);
+		a = (E (m)->origin - (dir * (E (m)->maxs.x + 72.0f))) + (glm::vec3 (0.0f, 0.0f, 1.0f) * z);
 		// vector b = a + dir * (2 * m.maxs_x + 144);
 		b = a + (dir * ((2.0f * E (m)->maxs.x) + 144.0f));
 		// traceline(a, b, MOVE_HITMODEL, p);
@@ -306,8 +279,7 @@ void VR_MonstersTest_HitProbe ()
 		for (;;)
 		{
 			frame.loop ();
-			t0 = (k < 4.0f) && (G->trace_ent.ofs () != m);
-			t0 = t0 && (G->trace_ent != G->world);
+			t0 = (k < 4.0f) && (G->trace_ent.ofs () != m) && (G->trace_ent != G->world);
 			if (!(t0 && (G->trace_fraction < 1.0f)))
 				break;
 			// traceline(trace_endpos + dir, b, MOVE_HITMODEL, trace_ent);

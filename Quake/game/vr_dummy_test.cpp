@@ -15,16 +15,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -62,20 +56,13 @@ float VR_Dummy_TestZone (game::Ent self, game::Ent d, float xUp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dummy_TestZone);
-	float t0, t1;
 	glm::vec3 at, from, v0;
 	// makevectors('0 1 0' * d.angles_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (d)->angles.y);
 	// vector at = d.origin + '0 0 1' * xUp;
 	at = E (d)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * xUp);
 	// if(PositionalHead(d) && xUp > d.maxs_z * 0.5)
-	t0 = qc::PositionalHead (d);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = xUp > (E (d)->maxs.z * 0.5f);
-	}
-	if (t0 && t1)
+	if (qc::PositionalHead (d) && (xUp > (E (d)->maxs.z * 0.5f)))
 	{
 		// at = d.origin + v_forward * xHeadForward + VR_HeadSide(v_forward) + '0 0 1' * xHeadUp; // (its head sphere's middle)
 		v0 = E (d)->origin + (G->v_forward * G->xHeadForward);
@@ -99,8 +86,9 @@ float VR_Dummy_TestZone (game::Ent self, game::Ent d, float xUp)
 // vr_dummy_test.qc:24
 void VR_Dummy_Test (float xTest)
 {
+	int t90;
 	QCPP_ENTERF (4686);
-	float hurt, ternary, down, t0, t1;
+	float hurt, down, t0, t1;
 	int d, ternary_77503;
 	glm::vec3 dir;
 	// entity d = VR_Dummy_Nearest(self);
@@ -120,10 +108,10 @@ void VR_Dummy_Test (float xTest)
 	if (xTest == 1.0f)
 	{
 		// bprint(sprintf("dummytest: %s (%s) model %s box %v .. %v\n", VR_Dummy_Name(d), d.classname, d.model, d.mins,
-		I (OFS_RETURN) = qc::VR_Dummy_Name (game::Ent (d)).id ();
+		t90 = qc::VR_Dummy_Name (game::Ent (d)).id ();
 		// d.maxs));
 		bi::bprint (bi::sprintf (qstr::dummytest_s_s_model_s_box,
-		                         F (OFS_RETURN),
+		                         QF (t90),
 		                         E (d)->classname.bits (),
 		                         E (d)->model.bits (),
 		                         E (d)->mins,
@@ -152,27 +140,13 @@ void VR_Dummy_Test (float xTest)
 	if ((xTest == 2.0f) || (xTest == 3.0f))
 	{
 		// float hurt = xTest == 2 ? 10 : max(1, d.vr_dummy_hp);
-		if (xTest == 2.0f)
-		{
-			ternary = 10.0f;
-		}
-		else
-		{
-			ternary = qbi::max_ (1.0f, E (d)->vr_dummy_hp);
-		}
-		hurt = ternary;
+		hurt = xTest == 2.0f ? 10.0f : qbi::max_ (1.0f, E (d)->vr_dummy_hp);
 		// T_Damage(d, self, self, hurt);
 		qc::T_Damage (game::Ent (d), G->self, G->self, hurt);
 		// VR_IsDummy(d) ? "standing" : sprintf("killed (%s, health %g)", d.classname, d.health)));
-		t0 = qc::VR_IsDummy (game::Ent (d)) != 0.0f;
-		if (QI (t0))
-		{
-			ternary_77503 = qstr::standing.id ();
-		}
-		else
-		{
-			ternary_77503 = bi::sprintf (qstr::killed_s_health_g, E (d)->classname.bits (), E (d)->health).id ();
-		}
+		ternary_77503 = qc::VR_IsDummy (game::Ent (d)) != 0.0f
+		                    ? qstr::standing.id ()
+		                    : bi::sprintf (qstr::killed_s_health_g, E (d)->classname.bits (), E (d)->health).id ();
 		bi::bprint (
 		    bi::sprintf (qstr::dummytest_hit_for_g_health_g, hurt, E (d)->vr_dummy_hp, E (d)->vr_dummy_hpmax, ternary_77503));
 		// return;

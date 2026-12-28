@@ -17,16 +17,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -249,10 +243,8 @@ namespace qc
 static void ad_hogre_walk9_act (Ent)
 {
 	// void() ad_hogre_walk9 =[ $walk9,  ad_hogre_walk10] {ad_ai_walk(4); if (random() < 0.1) ad_hogre_sound(1);};
-	bool t0;
 	qc::ad_ai_walk (4.0f);
-	t0 = qbi::random () < 0.100000001f;
-	if (t0)
+	if (qbi::random () < 0.100000001f)
 	{
 		qc::ad_hogre_sound (game::self (), 1.0f);
 	}
@@ -263,11 +255,9 @@ static void ad_hogre_walk12_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_walk12 =[ $walk12, ad_hogre_walk1 ] {ad_monster_footstep(ad_FALSE);
-	float t0;
 	qc::ad_monster_footstep (game::self (), 0.0f);
 	// if (random() < 0.05) self.think = ad_hogre_walkB1;   // Alternative walk
-	t0 = qbi::random () < 0.0500000007f;
-	if (QI (t0))
+	if (qbi::random () < 0.0500000007f)
 	{
 		game::self ().set (&qfields::think, game::Fn (fnum::ad_hogre_walkB1));
 	}
@@ -280,13 +270,9 @@ static void ad_hogre_swing5_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_swing5 =[ $swing5, ad_hogre_swing6 ] {ad_ai_charge(7); ad_chainsaw(0,1);self.angles_y = self.angles_y + random()*25;};
-	float t0, t1;
 	qc::ad_ai_charge (game::self (), 7.0f);
 	qc::ad_chainsaw (0.0f, 1.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 571072, t0);
+	QSETF (G->self, fld::angles_y, 571072, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_hogre.qc:141
@@ -294,13 +280,9 @@ static void ad_hogre_swing6_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_swing6 =[ $swing6, ad_hogre_swing7 ] {ad_ai_forward(7); ad_chainsaw(200,1);self.angles_y = self.angles_y + random()* 25;};
-	float t0, t1;
 	qc::ad_ai_forward (game::self (), 7.0f);
 	qc::ad_chainsaw (200.0f, 1.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 571085, t0);
+	QSETF (G->self, fld::angles_y, 571085, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_hogre.qc:142
@@ -308,14 +290,10 @@ static void ad_hogre_swing7_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_swing7 =[ $swing7, ad_hogre_swing8 ] {ad_ai_forward(4); ad_chainsaw(0,1);ad_monster_footstep(ad_FALSE); self.angles_y = self.angles_y + random()
-	float t0, t1;
 	qc::ad_ai_forward (game::self (), 4.0f);
 	qc::ad_chainsaw (0.0f, 1.0f);
 	qc::ad_monster_footstep (game::self (), 0.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 571100, t0);
+	QSETF (G->self, fld::angles_y, 571100, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_hogre.qc:143
@@ -323,13 +301,9 @@ static void ad_hogre_swing8_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_swing8 =[ $swing8, ad_hogre_swing9 ] {ad_ai_forward(4); ad_chainsaw(0,1);self.angles_y = self.angles_y + random()* 25;};
-	float t0, t1;
 	qc::ad_ai_forward (game::self (), 4.0f);
 	qc::ad_chainsaw (0.0f, 1.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 571113, t0);
+	QSETF (G->self, fld::angles_y, 571113, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_hogre.qc:144
@@ -337,13 +311,9 @@ static void ad_hogre_swing9_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_swing9 =[ $swing9, ad_hogre_swing10 ] {ad_ai_forward(4); ad_chainsaw(0,1);self.angles_y = self.angles_y + random()* 25;};
-	float t0, t1;
 	qc::ad_ai_forward (game::self (), 4.0f);
 	qc::ad_chainsaw (0.0f, 1.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 571126, t0);
+	QSETF (G->self, fld::angles_y, 571126, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_hogre.qc:145
@@ -351,13 +321,9 @@ static void ad_hogre_swing10_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_swing10=[ $swing10, ad_hogre_swing11 ] {ad_ai_forward(4); ad_chainsaw(-200,1);self.angles_y = self.angles_y + random()* 25;};
-	float t0, t1;
 	qc::ad_ai_forward (game::self (), 4.0f);
 	qc::ad_chainsaw (-200.0f, 1.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 571139, t0);
+	QSETF (G->self, fld::angles_y, 571139, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_hogre.qc:146
@@ -365,13 +331,9 @@ static void ad_hogre_swing11_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_swing11=[ $swing11, ad_hogre_swing12 ] {ad_ai_forward(4); ad_chainsaw(0,1);self.angles_y = self.angles_y + random()* 25;};
-	float t0, t1;
 	qc::ad_ai_forward (game::self (), 4.0f);
 	qc::ad_chainsaw (0.0f, 1.0f);
-	t0 = E (G->self)->angles.y;
-	t1 = qbi::random () * 25.0f;
-	t0 = t0 + t1;
-	QSETF (G->self, fld::angles_y, 571152, t0);
+	QSETF (G->self, fld::angles_y, 571152, E (G->self)->angles.y + (qbi::random () * 25.0f));
 }
 
 // ad/ad_mon_hogre.qc:157
@@ -379,9 +341,7 @@ static void ad_hogre_smash6_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_smash6 =[ $smash6, ad_hogre_smash7 ] {if (VR_MeleeArc_On()) VR_MeleeArc_ChargeAhead(5); else ad_ai_charge(5); vr_melee_ahead = ad_TRUE; ad_chain
-	bool t0;
-	t0 = qc::VR_MeleeArc_On (game::self ()) != 0.0f;
-	if (t0)
+	if (qc::VR_MeleeArc_On (game::self ()) != 0.0f)
 	{
 		qc::VR_MeleeArc_ChargeAhead (game::self (), 5.0f);
 	}
@@ -400,9 +360,7 @@ static void ad_hogre_smash7_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_smash7 =[ $smash7, ad_hogre_smash8 ] {if (VR_MeleeArc_On()) VR_MeleeArc_ChargeAhead(5); else ad_ai_charge(5); vr_melee_ahead = ad_TRUE; ad_chain
-	bool t0;
-	t0 = qc::VR_MeleeArc_On (game::self ()) != 0.0f;
-	if (t0)
+	if (qc::VR_MeleeArc_On (game::self ()) != 0.0f)
 	{
 		qc::VR_MeleeArc_ChargeAhead (game::self (), 5.0f);
 	}
@@ -420,9 +378,7 @@ static void ad_hogre_smash8_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_smash8 =[ $smash8, ad_hogre_smash9 ] {if (!VR_MeleeArc_On()) ad_ai_face(); vr_melee_ahead = ad_TRUE; ad_chainsaw(0,1); vr_melee_ahead = ad_FALSE
-	float t0;
-	t0 = qc::VR_MeleeArc_On (game::self ());
-	if (!QI (t0))
+	if (!QI (qc::VR_MeleeArc_On (game::self ())))
 	{
 		qc::ad_ai_face (game::self ());
 	}
@@ -436,9 +392,7 @@ static void ad_hogre_smash9_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_smash9 =[ $smash9, ad_hogre_smash10 ] {if (!VR_MeleeArc_On()) ad_ai_face(); vr_melee_ahead = ad_TRUE; ad_chainsaw(0,1); vr_melee_ahead = ad_FALS
-	float t0;
-	t0 = qc::VR_MeleeArc_On (game::self ());
-	if (!QI (t0))
+	if (!QI (qc::VR_MeleeArc_On (game::self ())))
 	{
 		qc::ad_ai_face (game::self ());
 	}
@@ -452,9 +406,7 @@ static void ad_hogre_smash10_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_smash10=[ $smash10, ad_hogre_smash11 ] {if (!VR_MeleeArc_On()) ad_ai_face(); vr_melee_ahead = ad_TRUE; ad_chainsaw(0,1); vr_melee_ahead = ad_FAL
-	float t0;
-	t0 = qc::VR_MeleeArc_On (game::self ());
-	if (!QI (t0))
+	if (!QI (qc::VR_MeleeArc_On (game::self ())))
 	{
 		qc::ad_ai_face (game::self ());
 	}
@@ -468,9 +420,7 @@ static void ad_hogre_smash11_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogre_smash11=[ $smash11, ad_hogre_smash12 ] {if (!VR_MeleeArc_On()) ad_ai_face(); vr_melee_ahead = ad_TRUE; ad_chainsaw(0,1); vr_melee_ahead = ad_FAL
-	float t0, t1;
-	t0 = qc::VR_MeleeArc_On (game::self ());
-	if (!QI (t0))
+	if (!QI (qc::VR_MeleeArc_On (game::self ())))
 	{
 		qc::ad_ai_face (game::self ());
 	}
@@ -478,10 +428,7 @@ static void ad_hogre_smash11_act (Ent)
 	qc::ad_chainsaw (0.0f, 1.0f);
 	G->vr_melee_ahead = 0.0f;
 	// self.nextthink = self.nextthink + random()*0.2;}; // slight variation
-	t0 = E (G->self)->nextthink;
-	t1 = qbi::random () * 0.200000003f;
-	t0 = t0 + t1;
-	game::self ().set (&qfields::nextthink, t0);
+	game::self ().set (&qfields::nextthink, E (G->self)->nextthink + (qbi::random () * 0.200000003f));
 }
 
 // ad/ad_mon_hogre.qc:186
@@ -549,7 +496,6 @@ void ad_hogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_pain);
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
@@ -590,8 +536,7 @@ void ad_hogre_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
 			// if (random() < 0.5) {
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				// self.ad_pain_finished = time + 1.3;
 				self.set (&qfields::ad_pain_finished, G->time + 1.29999995f);
@@ -667,8 +612,7 @@ void ad_hogre_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// self.lip = random();
-		F (OFS_RETURN) = qbi::random ();
-		game::self ().set (&qfields::lip, F (OFS_RETURN));
+		game::self ().set (&qfields::lip, qbi::random ());
 		// if (self.lip < 0.05) ad_hogre_dieS1();
 		if (E (G->self)->lip < 0.0500000007f)
 		{
@@ -728,10 +672,8 @@ void ad_hogre_wakeup1 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hogre_wakeup1);
-	bool t0;
 	// if (random() < 0.7) ad_hogre_wakeup1a(); // More over head swing than thrust
-	t0 = qbi::random () < 0.699999988f;
-	if (t0)
+	if (qbi::random () < 0.699999988f)
 	{
 		game::playFrame (game::Fn (fnum::ad_hogre_wakeup1a));
 		// };
@@ -748,10 +690,8 @@ void ad_monster_hogre ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_hogre);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -792,8 +732,7 @@ void ad_monster_hogre ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_WOOD);
 	// if (random() < 0.5) self.ad_gib1mdl = self.ad_gib4mdl;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib1mdl, self->ad_gib4mdl);
 	}

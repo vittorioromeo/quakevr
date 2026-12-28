@@ -15,15 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -276,14 +267,12 @@ static void ad_drole_standC30_act (Ent)
 	// self.ad_idlebusy = ad_FALSE;
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION) {
-	F (OFS_RETURN) = qbi::random ();
-	if (F (OFS_RETURN) < qk::ad_MON_IDLE_ANIMATION)
+	if (qbi::random () < qk::ad_MON_IDLE_ANIMATION)
 	{
 		// self.ad_idlebusy = ad_TRUE;
 		game::self ().set (&qfields::ad_idlebusy, 1.0f);
 		// self.lefty = random();
-		F (OFS_RETURN) = qbi::random ();
-		game::self ().set (&qfields::lefty, F (OFS_RETURN));
+		game::self ().set (&qfields::lefty, qbi::random ());
 		// if (self.lefty < 0.3) self.think = ad_drole_standA1;
 		if (E (G->self)->lefty < 0.300000012f)
 		{
@@ -338,9 +327,8 @@ void ad_drole_claw (float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_claw);
+	float t90;
 	float ad_ldmg;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -358,14 +346,9 @@ void ad_drole_claw (float ad_side)
 	// ad_ai_damagebreakable(50);   // Damage any breakables
 	qc::ad_ai_damagebreakable (50.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEDROLE1,ad_MONAI_MELEEZTALL), ad_side != 0, ad_FALSE) // AD support: reach and melee arc (fight.qc VR_MeleeBlow)
-	F (OFS_RETURN) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEDROLE1, qk::ad_MONAI_MELEEZTALL);
-	t0 = QI (!qc::VR_MeleeBlow (game::self (), F (OFS_RETURN), float (ad_side != 0.0f), 0.0f));
+	t90 = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEDROLE1, qk::ad_MONAI_MELEEZTALL);
 	// || !self.enemy.takedamage) {
-	if (!t0)
-	{
-		t1 = QI (!E (E (G->self)->enemy)->takedamage);
-	}
-	if (QF (t0) || QF (t1))
+	if (!qc::VR_MeleeBlow (game::self (), t90, float (ad_side != 0.0f), 0.0f) || !E (E (G->self)->enemy)->takedamage)
 	{
 		// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::drole_swipe_wav, 1.0f, qk::ATTN_NORM);
@@ -373,8 +356,7 @@ void ad_drole_claw (float ad_side)
 		return;
 	}
 	// if (random() < 0.5) sound (self, ad_CHAN_WEAPON, "drole/strike1.wav", 1, ad_ATTN_NORM);
-	t0 = QI (qbi::random () < 0.5f);
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::drole_strike1_wav, 1.0f, qk::ATTN_NORM);
 		// else sound (self, ad_CHAN_WEAPON, "drole/strike2.wav", 1, ad_ATTN_NORM);
@@ -384,8 +366,7 @@ void ad_drole_claw (float ad_side)
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::drole_strike2_wav, 1.0f, qk::ATTN_NORM);
 		// ad_ldmg = 12 + 6*random();
 	}
-	t0 = QI (6.0f * qbi::random ());
-	ad_ldmg = 12.0f + QF (t0);
+	ad_ldmg = 12.0f + (6.0f * qbi::random ());
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
 	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
@@ -450,17 +431,12 @@ static void ad_drole_clawR16_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_drole_clawR16 = [ $clawR16, ad_drole_run ] {ad_drole_charge(28);
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	bool t0;
 	qc::ad_drole_charge (self, 28.0f);
 	// if (random() < 0.5 && ad_ai_checkmelee(ad_MONAI_MELEEDROLE2, ad_MONAI_MELEEZTALL) &&
-	t0 = qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEDROLE2, qk::ad_MONAI_MELEEZTALL);
-	if (t0)
-	{
-		// self.enemy.health > 0 && ad_visible(self.enemy)) ad_drole_clawL1();
-		t1 = QI (E (self->enemy)->health > 0.0f);
-	}
-	if ((t0 && QF (t1)) && qc::ad_visible (self, self->enemy))
+	// self.enemy.health > 0 && ad_visible(self.enemy)) ad_drole_clawL1();
+	if ((qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEDROLE2, qk::ad_MONAI_MELEEZTALL) &&
+	     (E (self->enemy)->health > 0.0f)) &&
+	    qc::ad_visible (self, self->enemy))
 	{
 		game::playFrame (game::Fn (fnum::ad_drole_clawL1), self);
 	}
@@ -503,17 +479,12 @@ static void ad_drole_clawL16_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_drole_clawL16 = [ $clawL16, ad_drole_run ] {ad_drole_charge(28);
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	bool t0;
 	qc::ad_drole_charge (self, 28.0f);
 	// if (random() < 0.5 && ad_ai_checkmelee(ad_MONAI_MELEEDROLE2, ad_MONAI_MELEEZTALL) &&
-	t0 = qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEDROLE2, qk::ad_MONAI_MELEEZTALL);
-	if (t0)
-	{
-		// self.enemy.health > 0 && ad_visible(self.enemy)) ad_drole_clawR1();
-		t1 = QI (E (self->enemy)->health > 0.0f);
-	}
-	if ((t0 && QF (t1)) && qc::ad_visible (self, self->enemy))
+	// self.enemy.health > 0 && ad_visible(self.enemy)) ad_drole_clawR1();
+	if ((qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEDROLE2, qk::ad_MONAI_MELEEZTALL) &&
+	     (E (self->enemy)->health > 0.0f)) &&
+	    qc::ad_visible (self, self->enemy))
 	{
 		game::playFrame (game::Fn (fnum::ad_drole_clawR1), self);
 	}
@@ -525,10 +496,8 @@ void ad_drole_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_melee);
-	bool t0;
 	// if (random() < 0.5) ad_drole_clawR1();
-	t0 = qbi::random () < 0.5f;
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::ad_drole_clawR1));
 		// };
@@ -563,11 +532,9 @@ void ad_drole_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_fire);
-	float t0;
 	glm::vec3 ad_org, ad_dir, ad_avel, v0;
 	// if (VR_AimCone_Wait(ad_drole_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_drole_fire), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_drole_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -679,8 +646,7 @@ void ad_monster_drole ()
 	const FnFrame frame (fnum::ad_monster_drole);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

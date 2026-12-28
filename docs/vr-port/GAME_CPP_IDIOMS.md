@@ -426,6 +426,16 @@ member, a definition and a value: `G->ogre_run1`), each field one holding its of
 and `fld::`; 23,214 + 2,632 such globals and 223 constants nothing read are gone, padding in their place, so every other
 global keeps its offset. The three function *variables* (`vr_ad_kd_think`, `vr_am_spawn`, `vr_am_spell`) stay.
 
+gameslim (2026-12-28): **conditions and values where they are used.** FTEQCC computed every `&&`, `||` and `? :` through
+a temporary and an if/else ladder, and passed most values through a temporary or the shared return slot
+(`F (OFS_RETURN)`). They are expressions now: `if (a && !b)`, `x = c ? 1.0f : 0.0f`, `self.set (&qfields::f, qc::g (self))`.
+A value moved only where nothing between could change it (a builtin or a game function may write any field or global, so
+no read crosses one; the random numbers are drawn in the same order). 77,000 lines fewer. **The return slot still counts
+in an untyped function** (nine parameters or more: `void f ()` with a bare `&qc::f` table row, called with QCALL*):
+CreateThrownWeapon, VR_Clash_Lines and VR_AG_StrikeBroad return through it. Proof: an interpreter ran the old and new
+form of each changed function over the same random outcomes and compared their calls, stores and results;
+vr_bench_statetrace the same.
+
 ### Tools to update as files are rewritten
 
 (Since gamefmt the game files are clang-formatted: the tools that still run (game_frames, game_gview, game_types,
@@ -437,12 +447,11 @@ formatted files needs its regexes loosened the same way first.)
 - `game_frames.py` finds a function by `QCPP_ENTERF(<num>,` and its `QCPP_STATE` lines: it must also read
   `FnFrame frame (fnum::<name>, n)` with the file's `namespace fnum` and the new state form (needed before the first
   monster is rewritten; hip_clock has no frames).
-- `fgdgen.py` reads keys and spawnflags from the QuakeC comments: it now also reads `self->f` / `self.set (&qfields::f`
-  (qcidiom3). A spawn function keeps its body in `qc::<name>` (fgdgen does not follow helper calls) and its
+- `fgdgen.py` reads keys, spawnflags, models and thinks from the C++ (`cpp_view`; not from the QuakeC comments since
+  gameslim): `self->f`, `(int)self->spawnflags & (int)qk::NAME`, `bi::setmodel (self, qstr::x)`, `Fn (fnum::x)`. A spawn function keeps its body in `qc::<name>` (fgdgen does not follow helper calls) and its
   `// <file>.qc:<line>` origin line; spawnflag names stay in the QUAKED comment (the body's `& NAME` scan needs the
   QuakeC form or a `spawnflags` read fgdgen learns).
-- `qvr_checks test_numbers` reads a dispatcher's `// if(x == N)` comments: a rewritten dispatcher keeps them, or the
-  checker learns the C++ conditions.
+- `qvr_checks test_numbers` reads a dispatcher's C++ conditions (`request == 12.0f`, `>=`, a `switch`).
 - A new check (qvr_checks): each `namespace fnum` constant matches its game_table.cpp line's name and index.
 - `game_unity.py`: game_ent.h is a game header, `fnum` is renamed per member like g/fld/qb; other file-local names in a
   rewritten file must be its own (prefix them: `clockSetPos`), since an anonymous namespace is shared in a group.

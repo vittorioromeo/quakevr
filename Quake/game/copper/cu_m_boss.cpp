@@ -12,18 +12,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int target = 90;
 constexpr int cu_attack_finished = 4290;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -205,7 +199,6 @@ static void cu_boss_missile1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_boss_missile1 =[ $attack1, cu_boss_missile2 ] {
-	float t0;
 	// if (self.cu_lifetime_finished == -1)
 	if (self->cu_lifetime_finished == -1.0f)
 	{
@@ -217,14 +210,12 @@ static void cu_boss_missile1_act (Ent self)
 	// cu_ai_face();
 	qc::cu_ai_face (self);
 	// if (!cu_alive(self.enemy)) self.enemy = cu_get_closest_client(); // break out of infights with dead monsters
-	t0 = qc::cu_alive (self->enemy);
-	if (!QI (t0))
+	if (!QI (qc::cu_alive (self->enemy)))
 	{
 		self.set (&qfields::enemy, qc::cu_get_closest_client (self));
 	}
 	// if (random() < 0.66) cu_ReprioritizeEnemy();
-	t0 = qbi::random () < 0.660000026f;
-	if (QI (t0))
+	if (qbi::random () < 0.660000026f)
 	{
 		qc::cu_ReprioritizeEnemy (self);
 	}
@@ -235,18 +226,15 @@ static void cu_boss_missile1_act (Ent self)
 static void cu_boss_missile12_act (Ent self)
 {
 	// void() cu_boss_missile12 =[ $attack12, cu_boss_missile13 ] {
-	float t0;
 	// cu_ai_face();
 	qc::cu_ai_face (self);
 	// if (!cu_alive(self.enemy)) self.enemy = cu_get_closest_client(); // break out of infights with dead monsters
-	t0 = qc::cu_alive (self->enemy);
-	if (!QI (t0))
+	if (!QI (qc::cu_alive (self->enemy)))
 	{
 		self.set (&qfields::enemy, qc::cu_get_closest_client (self));
 	}
 	// if (random() < 0.66) cu_ReprioritizeEnemy();
-	t0 = qbi::random () < 0.660000026f;
-	if (QI (t0))
+	if (qbi::random () < 0.660000026f)
 	{
 		qc::cu_ReprioritizeEnemy (self);
 	}
@@ -258,15 +246,8 @@ static void cu_boss_shockc10_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_boss_shockc10 =[ $shockc10, cu_boss_death1 ] {
-	float t0, t1;
 	// if ((self.spawnflags & 1) && self.health > 0)
-	t0 = (float)((int)self->spawnflags & (int)1.0f);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = self->health > 0.0f;
-	}
-	if (t0 && t1)
+	if ((float)((int)self->spawnflags & (int)1.0f) && (self->health > 0.0f))
 	{
 		// self.think = cu_boss_missile1;
 		self.set (&qfields::think, game::Fn (fnum::cu_boss_missile1));
@@ -422,23 +403,19 @@ void cu_boss_missile (Ent self, glm::vec3 cu_p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_boss_missile);
-	float cu_hard, cu_spd, cu_lead, t0, t1;
+	float cu_hard, cu_spd, cu_lead;
 	int cu_missile;
-	glm::vec3 cu_org, cu_vec, cu_dir, v0;
+	glm::vec3 cu_org, cu_vec, cu_dir;
 	// cu_org = self.origin + cu_p_x*v_forward + cu_p_y*v_right + cu_p_z * '0 0 1';
-	v0 = self->origin + (cu_p.x * G->v_forward);
-	v0 = v0 + (cu_p.y * G->v_right);
-	cu_org = v0 + (cu_p.z * glm::vec3 (0.0f, 0.0f, 1.0f));
+	cu_org = ((self->origin + (cu_p.x * G->v_forward)) + (cu_p.y * G->v_right)) + (cu_p.z * glm::vec3 (0.0f, 0.0f, 1.0f));
 	// cu_hard = (1 - (self.health+self.armorvalue)/self.max_health);
-	t0 = self->health + self->armorvalue;
-	cu_hard = 1.0f - (t0 / self->max_health);
+	cu_hard = 1.0f - ((self->health + self->armorvalue) / self->max_health);
 	// cu_spd = 300 + 200 * cu_hard;
 	cu_spd = 300.0f + (200.0f * cu_hard);
 	// cu_lead = cu_skill * 0.333;
 	cu_lead = G->cu_skill * 0.333000004f;
 	// cu_lead = cu_lead * cu_lead + 0.05 * cu_hard;
-	t1 = 0.0500000007f * cu_hard;
-	cu_lead = (cu_lead * cu_lead) + t1;
+	cu_lead = (cu_lead * cu_lead) + (0.0500000007f * cu_hard);
 	// if (self.enemy.teleport_time > time) // don't instantly snipe the player the moment he teleports in
 	if (E (self->enemy)->teleport_time > G->time)
 	{
@@ -468,19 +445,13 @@ void cu_boss_missile (Ent self, glm::vec3 cu_p)
 	// sound (self, cu_CHAN_WEAPON, "boss1/throw.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::boss1_throw_wav, 1.0f, qk::ATTN_NORM);
 	// if (!cu_alive(self.enemy))
-	t0 = qc::cu_alive (self->enemy);
-	if (!QI (t0))
+	if (!QI (qc::cu_alive (self->enemy)))
 	{
 		// if (self.enemy.classname == "player")
 		if (QCPP_SEQ (E (self->enemy)->classname, qstr::player))
 		{
 			// if (!coop || (coop == 1 && !cu_clientsAlive))
-			t0 = !G->coop;
-			if (!QI (t0))
-			{
-				t1 = (G->coop == 1.0f) && (!G->cu_clientsAlive);
-			}
-			if (t0 || t1)
+			if (!G->coop || ((G->coop == 1.0f) && (!G->cu_clientsAlive)))
 			{
 				// cu_boss_idle1 ();
 				game::playFrame (game::Fn (fnum::cu_boss_idle1), self);
@@ -503,7 +474,7 @@ void cu_boss_pain (Ent self, Ent, float cu_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_boss_pain);
-	float cu_d, t0, t1;
+	float cu_d, t0;
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -535,8 +506,7 @@ void cu_boss_pain (Ent self, Ent, float cu_damage)
 				return;
 			}
 			// if (cu_d < random() * 400)
-			t0 = qbi::random () * 400.0f;
-			if (cu_d < t0)
+			if (cu_d < (qbi::random () * 400.0f))
 			{
 				// return;
 				return;
@@ -568,9 +538,7 @@ void cu_boss_pain (Ent self, Ent, float cu_damage)
 	// self.cu_pain_finished = time + 1 + random() + random() * 2;
 	t0 = G->time + 1.0f;
 	t0 = t0 + qbi::random ();
-	t1 = qbi::random () * 2.0f;
-	t0 = t0 + t1;
-	self.set (&qfields::cu_pain_finished, t0);
+	self.set (&qfields::cu_pain_finished, t0 + (qbi::random () * 2.0f));
 	// }
 }
 
@@ -579,7 +547,6 @@ void cu_boss_awake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_boss_awake);
-	int t0;
 	// self.cu_type = "boss"; // so nobody gets mad at us
 	self.set (&qfields::cu_type, qstr::boss);
 	// self.classname = "monster_boss"; // map hack back compat
@@ -621,8 +588,7 @@ void cu_boss_awake (Ent self)
 			// self.max_health = self.health + self.armorvalue; // for hacked takedamage cthons
 		}
 	}
-	t0 = QI (self->health + self->armorvalue);
-	self.set (&qfields::max_health, QF (t0));
+	self.set (&qfields::max_health, self->health + self->armorvalue);
 	// self.enemy = cu_activator;
 	self.set (&qfields::enemy, G->cu_activator);
 	// if (self.enemy.classname != "player")
@@ -660,10 +626,8 @@ void cu_monster_boss (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_boss);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -724,8 +688,7 @@ void cu_monster_boss (Ent self)
 	// self.cu_th_walk = cu_boss_missile1;
 	self.set (&qfields::cu_th_walk, game::Fn (fnum::cu_boss_missile1));
 	// if (cvar("nomonsters") != 0)
-	t0 = bi::cvar (qstr::nomonsters) != 0.0f;
-	if (QI (t0))
+	if (bi::cvar (qstr::nomonsters) != 0.0f)
 	{
 		// self.cu_lifetime_finished = -1;
 		self.set (&qfields::cu_lifetime_finished, -1.0f);
@@ -799,7 +762,7 @@ void cu_lightning_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_lightning_use);
-	float t0, t1;
+	float t1;
 	int cu_le1, cu_le2;
 	// if (self.cu_attack_finished >= time + 1)
 	if (E (G->self)->cu_attack_finished >= (G->time + 1.0f))
@@ -824,20 +787,11 @@ void cu_lightning_use ()
 	// cu_le1.cu_buddy = cu_le2;
 	Ent (cu_le1).set (&qfields::cu_buddy, Ent (cu_le2));
 	// if ((cu_le1.state != cu_le2.state) ||
-	t1 = E (cu_le2)->state;
-	t0 = E (cu_le1)->state != t1;
-	if (!QI (t0))
-	{
-		// (cu_le1.state != cu_STATE_TOP && cu_le1.state != cu_STATE_BOTTOM) ||
-		t1 = E (cu_le1)->state != qk::STATE_TOP && E (cu_le1)->state != qk::STATE_BOTTOM;
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		// (cu_le2.state != cu_STATE_TOP && cu_le2.state != cu_STATE_BOTTOM) )
-		t1 = E (cu_le2)->state != qk::STATE_TOP && E (cu_le2)->state != qk::STATE_BOTTOM;
-	}
-	if (t0 || t1)
+	// (cu_le1.state != cu_STATE_TOP && cu_le1.state != cu_STATE_BOTTOM) ||
+	// (cu_le2.state != cu_STATE_TOP && cu_le2.state != cu_STATE_BOTTOM) )
+	if ((E (cu_le1)->state != E (cu_le2)->state) ||
+	    (E (cu_le1)->state != qk::STATE_TOP && E (cu_le1)->state != qk::STATE_BOTTOM) ||
+	    (E (cu_le2)->state != qk::STATE_TOP && E (cu_le2)->state != qk::STATE_BOTTOM))
 	{
 		// return;
 		return;
@@ -888,10 +842,8 @@ void cu_event_lightning (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_event_lightning);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}

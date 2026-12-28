@@ -13,17 +13,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
 constexpr int v_angle_y = 71;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -106,9 +100,10 @@ void VR_AGSC_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGSC_Frame);
+	int t90;
 	float t3 = F (87733); // (read before written on a path: the VM's slot)
 	float nearOk, wid, reach, close, d, t, dNow, shoved, backs, ins, done, ok, t1;
-	int pl, g_, ternary, what, ternary_77518, ternary_77519, ternary_77520, ternary_77521, t2;
+	int pl, g_, what, t2;
 	glm::vec3 at;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
@@ -117,9 +112,7 @@ void VR_AGSC_Frame ()
 	// pl.flags = pl.flags | FL_GODMODE;
 	Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)qk::FL_GODMODE));
 	// if(vr_agsc_trial == 0 && vr_agsc_step == 0 && !vr_agsc_yaw)
-	t1 = (G->vr_agsc_trial == 0.0f) && (G->vr_agsc_step == 0.0f);
-	t2 = QI (!G->vr_agsc_yaw);
-	if (t1 && QF (t2))
+	if ((G->vr_agsc_trial == 0.0f) && (G->vr_agsc_step == 0.0f) && !G->vr_agsc_yaw)
 	{
 		// vr_agsc_home = pl.origin;
 		G->vr_agsc_home = E (pl)->origin;
@@ -143,8 +136,7 @@ void VR_AGSC_Frame ()
 		{
 			t3 = G->vr_agsc_band_ok >= (0.75f * G->vr_agsc_band_n);
 		}
-		t1 = t1 && t3;
-		qc::VR_AGT_Check (Str (t2), float (t1 && (G->vr_agsc_band_shoved == 0.0f)));
+		qc::VR_AGT_Check (Str (t2), float (t1 && t3 && (G->vr_agsc_band_shoved == 0.0f)));
 		// VR_AGT_Check(sprintf("shove close: far: %g of %g as before (no step-ins, no shove):", vr_agsc_far_ok, vr_agsc_far_n),
 		bi::sprintf (qstr::shove_close_far_g_of_g, G->vr_agsc_far_ok, G->vr_agsc_far_n);
 		// vr_agsc_far_n > 0 && vr_agsc_far_ok == vr_agsc_far_n);
@@ -164,8 +156,7 @@ void VR_AGSC_Frame ()
 		// cvar_set("vr_agrunt_test_kind", "0");
 		bi::cvar_set (qstr::vr_agrunt_test_kind, qstr::n0);
 		// pl.flags = pl.flags - (pl.flags & FL_GODMODE);
-		t1 = E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_GODMODE);
-		Ent (pl).set (&qfields::flags, t1);
+		Ent (pl).set (&qfields::flags, E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_GODMODE));
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 		// return;
@@ -184,12 +175,7 @@ void VR_AGSC_Frame ()
 		{
 			t1 = QCPP_SNE (E (g_)->classname, qstr::empty);
 		}
-		t1 = QF (g_) && t1;
-		if (QI (t1))
-		{
-			t2 = QI (E (g_)->health > 0.0f);
-		}
-		if (t1 && QF (t2))
+		if (QF (g_) && t1 && (E (g_)->health > 0.0f))
 		{
 			qc::VR_AGT_Remove (Ent (g_));
 		}
@@ -208,15 +194,7 @@ void VR_AGSC_Frame ()
 		// pl.vr_eshove_speed = 0;
 		Ent (pl).set (&qfields::vr_eshove_speed, 0.0f);
 		// cvar_set("vr_agrunt_test_kind", wid == WID_ENFRIFLE ? "1" : "0");
-		if (wid == 16.0f)
-		{
-			ternary = qstr::n1.id ();
-		}
-		else
-		{
-			ternary = qstr::n0.id ();
-		}
-		bi::cvar_set (qstr::vr_agrunt_test_kind, Str (ternary));
+		bi::cvar_set (qstr::vr_agrunt_test_kind, Str (wid == 16.0f ? qstr::n1.id () : qstr::n0.id ()));
 		// vr_agt_grunt = VR_AGT_Spawn(wid, 300);
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (wid, 300.0f);
 		// g = vr_agt_grunt;
@@ -270,11 +248,11 @@ void VR_AGSC_Frame ()
 		// vr_agsc_step = 1;
 		G->vr_agsc_step = 1.0f;
 		// "%.0f)", vr_agsc_trial, VR_AGT_Name(wid), vr_agsc_band, vr_agsc_d0, reach, reach + close, vr_ag_rmin));
-		I (OFS_RETURN) = qc::VR_AGT_Name (wid).id ();
+		t90 = qc::VR_AGT_Name (wid).id ();
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (qstr::shove_close_trial_g_s_band,
 		                 G->vr_agsc_trial,
-		                 F (OFS_RETURN),
+		                 QF (t90),
 		                 G->vr_agsc_band,
 		                 G->vr_agsc_d0,
 		                 reach,
@@ -299,12 +277,7 @@ void VR_AGSC_Frame ()
 	// string what = "";
 	what = qstr::empty.id ();
 	// if(!g || g.health <= 0)
-	t1 = QCPP_ENOT (g_);
-	if (!QI (t1))
-	{
-		t2 = QI (E (g_)->health <= 0.0f);
-	}
-	if (t1 || QF (t2))
+	if (QCPP_ENOT (g_) || (E (g_)->health <= 0.0f))
 	{
 		// what = "its monster gone";
 		what = qstr::its_monster_gone.id ();
@@ -326,16 +299,14 @@ void VR_AGSC_Frame ()
 			// vr_agsc_stepins = vr_agsc_stepins + ins;
 			G->vr_agsc_stepins = G->vr_agsc_stepins + ins;
 			// what = sprintf("%s after %.2f s, %g backing steps, %g step-ins, %.0f apart", shoved ? "shoved" : "no shove",
-			if (shoved != 0.0f)
-			{
-				ternary_77518 = qstr::shoved.id ();
-			}
-			else
-			{
-				ternary_77518 = qstr::no_shove.id ();
-				// t, backs, ins, dNow);
-			}
-			what = bi::sprintf (qstr::s_after_2f_s_g_backing, ternary_77518, t, backs, ins, dNow).id ();
+			// t, backs, ins, dNow);
+			what = bi::sprintf (qstr::s_after_2f_s_g_backing,
+			                    shoved != 0.0f ? qstr::shoved.id () : qstr::no_shove.id (),
+			                    t,
+			                    backs,
+			                    ins,
+			                    dNow)
+			           .id ();
 			// done = TRUE;
 			done = 1.0f;
 		}
@@ -344,13 +315,7 @@ void VR_AGSC_Frame ()
 	else if (G->vr_agsc_band == 2.0f)
 	{
 		// if(shoved || dNow > vr_agsc_d0 + 24 || t > 4)
-		t1 = shoved != 0.0f;
-		if (!QI (t1))
-		{
-			t1 = dNow > (G->vr_agsc_d0 + 24.0f);
-		}
-		t2 = QI (t > 4.0f);
-		if ((shoved || t1) || QF (t2))
+		if ((shoved || (shoved != 0.0f) || (dNow > (G->vr_agsc_d0 + 24.0f))) || (t > 4.0f))
 		{
 			// vr_agsc_band_n = vr_agsc_band_n + 1;
 			G->vr_agsc_band_n = G->vr_agsc_band_n + 1.0f;
@@ -364,24 +329,16 @@ void VR_AGSC_Frame ()
 			}
 			G->vr_agsc_band_ok = G->vr_agsc_band_ok + (t1 && QF (t2));
 			// what = sprintf("%s after %.2f s, %g backing steps, %g step-ins, %.0f apart", shoved ? "shoved" :
-			if (shoved != 0.0f)
-			{
-				ternary_77519 = qstr::shoved.id ();
-				// (dNow > vr_agsc_d0 + 24 ? "backed off" : "stayed"), t, backs, ins, dNow);
-			}
-			else
-			{
-				if (dNow > (G->vr_agsc_d0 + 24.0f))
-				{
-					ternary_77520 = qstr::backed_off.id ();
-				}
-				else
-				{
-					ternary_77520 = qstr::stayed.id ();
-				}
-				ternary_77519 = ternary_77520;
-			}
-			what = bi::sprintf (qstr::s_after_2f_s_g_backing, ternary_77519, t, backs, ins, dNow).id ();
+			// (dNow > vr_agsc_d0 + 24 ? "backed off" : "stayed"), t, backs, ins, dNow);
+			what = bi::sprintf (qstr::s_after_2f_s_g_backing,
+			                    shoved != 0.0f
+			                        ? qstr::shoved.id ()
+			                        : (dNow > (G->vr_agsc_d0 + 24.0f) ? qstr::backed_off.id () : qstr::stayed.id ()),
+			                    t,
+			                    backs,
+			                    ins,
+			                    dNow)
+			           .id ();
 			// done = TRUE;
 			done = 1.0f;
 		}
@@ -395,15 +352,8 @@ void VR_AGSC_Frame ()
 		// vr_agsc_far_ok = vr_agsc_far_ok + (!shoved && ins == 0);
 		G->vr_agsc_far_ok = G->vr_agsc_far_ok + ((!shoved) && (ins == 0.0f));
 		// what = sprintf("%s after %.2f s, %g step-ins, %.0f apart", shoved ? "shoved" : "as before", t, ins, dNow);
-		if (shoved != 0.0f)
-		{
-			ternary_77521 = qstr::shoved.id ();
-		}
-		else
-		{
-			ternary_77521 = qstr::as_before.id ();
-		}
-		what = bi::sprintf (qstr::s_after_2f_s_g_step, ternary_77521, t, ins, dNow).id ();
+		what = bi::sprintf (qstr::s_after_2f_s_g_step, shoved != 0.0f ? qstr::shoved.id () : qstr::as_before.id (), t, ins, dNow)
+		           .id ();
 		// done = TRUE;
 		done = 1.0f;
 	}

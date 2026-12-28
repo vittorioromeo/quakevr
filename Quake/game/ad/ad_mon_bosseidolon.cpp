@@ -13,9 +13,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
@@ -24,9 +21,6 @@ constexpr int angles = 19;
 constexpr int pos2_z = 535;
 constexpr int origin_z = 12;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -145,7 +139,6 @@ float ad_eidolon_FindTarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_FindTarget);
-	float t0;
 	int ad_client;
 	// if (self.health < 1) return ad_FALSE;
 	if (self->health < 1.0f)
@@ -192,8 +185,7 @@ float ad_eidolon_FindTarget (Ent self)
 		return 0.0f;
 	}
 	// if (!ad_infront(ad_client)) return ad_FALSE;
-	t0 = qc::ad_infront (self, Ent (ad_client));
-	if (!QI (t0))
+	if (!QI (qc::ad_infront (self, Ent (ad_client))))
 	{
 		return 0.0f;
 	}
@@ -225,7 +217,6 @@ void ad_eidolon_WaveSetupHP (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_WaveSetupHP);
-	float t0;
 	// if (self.ad_bosswave >= self.ad_bosswavetotal) {
 	if (self->ad_bosswave >= self->ad_bosswavetotal)
 	{
@@ -238,12 +229,9 @@ void ad_eidolon_WaveSetupHP (Ent self)
 	}
 	else
 	{
-		t0 = (self->ad_bosswavetotal - self->ad_bosswave) + 1.0f;
-		t0 = t0 * self->ad_bosswaveqty;
-		self.set (&qfields::health, t0);
+		self.set (&qfields::health, ((self->ad_bosswavetotal - self->ad_bosswave) + 1.0f) * self->ad_bosswaveqty);
 		// self.ad_bosswavetrig = self.health - self.ad_bosswaveqty;
-		t0 = self->health - self->ad_bosswaveqty;
-		self.set (&qfields::ad_bosswavetrig, t0);
+		self.set (&qfields::ad_bosswavetrig, self->health - self->ad_bosswaveqty);
 		// dprint("\b[BOSS]\b Wave ("); dprint(ftos(self.ad_bosswave));
 	}
 	// dprint(" / "); dprint(ftos(self.ad_bosswavetotal));
@@ -326,10 +314,8 @@ void ad_EidolonCheckAttack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_EidolonCheckAttack);
 	float ad_currentdist, t0;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// if (ad_eidolon_WaveCheck() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_eidolon_WaveCheck ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_eidolon_WaveCheck () == 1.0f)
 	{
 		return;
 	}
@@ -372,19 +358,12 @@ void ad_EidolonCheckAttack ()
 	if (G->time > E (G->self)->ad_attack_finished)
 	{
 		// if (self.ad_enemydist < ad_MONAI_MEDIUMEIDO && random() < 0.75) {
-		t0 = E (G->self)->ad_enemydist < qk::ad_MONAI_MEDIUMEIDO;
-		if (QI (t0))
-		{
-			t1 = QI (qbi::random () < 0.75f);
-		}
-		if (t0 && QF (t1))
+		if ((E (G->self)->ad_enemydist < qk::ad_MONAI_MEDIUMEIDO) && (qbi::random () < 0.75f))
 		{
 			// self.ad_attack_speed = (4 - ad_skill) * 0.75;
 			game::self ().set (&qfields::ad_attack_speed, (4.0f - G->ad_skill) * 0.75f);
 			// self.ad_attack_finished = time + self.ad_attack_speed + random();
-			t0 = G->time + E (G->self)->ad_attack_speed;
-			t0 = t0 + qbi::random ();
-			game::self ().set (&qfields::ad_attack_finished, t0);
+			game::self ().set (&qfields::ad_attack_finished, (G->time + E (G->self)->ad_attack_speed) + qbi::random ());
 			// self.ad_attack_state = ad_AS_MELEE;
 			game::self ().set (&qfields::ad_attack_state, qk::AS_MELEE);
 			// return;
@@ -393,9 +372,7 @@ void ad_EidolonCheckAttack ()
 		// self.ad_attack_speed = (4 - ad_skill) * 1;
 		game::self ().set (&qfields::ad_attack_speed, 4.0f - G->ad_skill);
 		// self.ad_attack_finished = time + self.ad_attack_speed + random();
-		t0 = G->time + E (G->self)->ad_attack_speed;
-		t0 = t0 + qbi::random ();
-		game::self ().set (&qfields::ad_attack_finished, t0);
+		game::self ().set (&qfields::ad_attack_finished, (G->time + E (G->self)->ad_attack_speed) + qbi::random ());
 		// self.ad_attack_state = ad_AS_MISSILE;
 		game::self ().set (&qfields::ad_attack_state, qk::AS_MISSILE);
 		// return;
@@ -409,7 +386,6 @@ void ad_eidolon_idle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_idle);
-	float t0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -442,8 +418,7 @@ void ad_eidolon_idle (Ent self)
 		if ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
 			// if (ad_eidolon_angcheck(self.enemy.origin, 60))
-			t0 = qc::ad_eidolon_angcheck (self, E (self->enemy)->origin, 60.0f) != 0.0f;
-			if (QI (t0))
+			if (qc::ad_eidolon_angcheck (self, E (self->enemy)->origin, 60.0f) != 0.0f)
 			{
 				// self.think = self.ad_th_walk;
 				self.set (&qfields::think, self->ad_th_walk);
@@ -458,7 +433,6 @@ void ad_eidolon_move (float ad_fstate)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_move);
-	float t0;
 	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
@@ -483,12 +457,7 @@ void ad_eidolon_move (float ad_fstate)
 		qc::ad_monster_idle_sound (game::self ());
 	}
 	// if (self.frame == $walk2 || self.frame == $walk14)
-	t0 = E (G->self)->frame == 16.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (E (G->self)->frame == 28.0f);
-	}
-	if (t0 || QF (t1))
+	if ((E (G->self)->frame == 16.0f) || (E (G->self)->frame == 28.0f))
 	{
 		// ad_monster_footstep(ad_FALSE);
 		qc::ad_monster_footstep (game::self (), 0.0f);
@@ -497,20 +466,14 @@ void ad_eidolon_move (float ad_fstate)
 	if (E (G->self)->style == qk::ad_EIDOLON_PHASE1)
 	{
 		// if (ad_eidolon_angcheck(self.enemy.origin, 10)) ChangeYaw();
-		t0 = qc::ad_eidolon_angcheck (game::self (), E (E (G->self)->enemy)->origin, 10.0f) != 0.0f;
-		if (QI (t0))
+		if (qc::ad_eidolon_angcheck (game::self (), E (E (G->self)->enemy)->origin, 10.0f) != 0.0f)
 		{
 			bi::ChangeYaw ();
 			// else {
 			return;
 		}
 		// if (self.ad_walkframe < 4 || self.ad_walkframe > 20)
-		t0 = E (G->self)->ad_walkframe < 4.0f;
-		if (!QI (t0))
-		{
-			t1 = QI (E (G->self)->ad_walkframe > 20.0f);
-		}
-		if (!(t0 || QF (t1)))
+		if (!((E (G->self)->ad_walkframe < 4.0f) || (E (G->self)->ad_walkframe > 20.0f)))
 		{
 			return;
 		}
@@ -523,8 +486,7 @@ void ad_eidolon_move (float ad_fstate)
 	if ((E (G->self)->style == qk::ad_EIDOLON_PHASE2) && (ad_fstate == qk::ad_EIDOLON_WALK))
 	{
 		// if (ad_eidolon_FindTarget ()) return;
-		t0 = qc::ad_eidolon_FindTarget (game::self ()) != 0.0f;
-		if (QI (t0))
+		if (qc::ad_eidolon_FindTarget (game::self ()) != 0.0f)
 		{
 			return;
 		}
@@ -542,8 +504,7 @@ void ad_eidolon_move (float ad_fstate)
 				game::self ().set (&qfields::ad_enemytarget, G->world);
 			}
 			// if (ad_eidolon_angcheck(self.enemy.origin, 10)) ChangeYaw();
-			t0 = qc::ad_eidolon_angcheck (game::self (), E (E (G->self)->enemy)->origin, 10.0f) != 0.0f;
-			if (QI (t0))
+			if (qc::ad_eidolon_angcheck (game::self (), E (E (G->self)->enemy)->origin, 10.0f) != 0.0f)
 			{
 				bi::ChangeYaw ();
 				// else self.think = self.ad_th_stand;
@@ -658,7 +619,6 @@ void ad_Fire_attackA (Ent self, glm::vec3 ad_rockofs)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Fire_attackA);
 	float ad_foffset, ad_offset, ad_shotcount;
-	int t2, t3;
 	glm::vec3 ad_org, ad_sorg, ad_dir, ad_offang, ad_avel, v0;
 	// ad_eidolon_finish_attachment();
 	qc::ad_eidolon_finish_attachment (self);
@@ -697,21 +657,16 @@ void ad_Fire_attackA (Ent self, glm::vec3 ad_rockofs)
 		// makevectors (ad_offang);
 		bi::makevectors (ad_offang);
 		// ad_sorg = ad_org + v_up * (5 + random() * 10);
-		t2 = QI (qbi::random () * 10.0f);
-		ad_sorg = ad_org + (G->v_up * (5.0f + QF (t2)));
+		ad_sorg = ad_org + (G->v_up * (5.0f + (qbi::random () * 10.0f)));
 		// ad_dir = normalize (v_forward);
 		ad_dir = qbi::normalize (G->v_forward);
 		// ad_dir_z = 0 - ad_dir_z + (random() - 0.5)*0.1; // Slight wiggle up/down
-		t2 = QI (0.0f - ad_dir.z);
-		t3 = QI (qbi::random () - 0.5f);
-		ad_dir.z = QF (t2) + (QF (t3) * 0.100000001f);
+		ad_dir.z = (0.0f - ad_dir.z) + ((qbi::random () - 0.5f) * 0.100000001f);
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
 		ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 		// self.ad_attack_speed = ad_SPEED_EIDOROCK + (ad_skill * ad_SPEED_EIDOSKILL) + random()*10;
-		t2 = QI (qk::ad_SPEED_EIDOROCK + (G->ad_skill * qk::ad_SPEED_EIDOSKILL));
-		t3 = QI (qbi::random () * 10.0f);
-		t2 = QI (QF (t2) + QF (t3));
-		self.set (&qfields::ad_attack_speed, QF (t2));
+		self.set (&qfields::ad_attack_speed,
+		          (qk::ad_SPEED_EIDOROCK + (G->ad_skill * qk::ad_SPEED_EIDOSKILL)) + (qbi::random () * 10.0f));
 		// ad_Launch_Missile (ad_sorg, ad_dir, ad_avel, ad_CT_PROJ_EIDO1, self.ad_attack_speed );
 		qc::ad_Launch_Missile (self, ad_sorg, ad_dir, ad_avel, qk::ad_CT_PROJ_EIDO1, self->ad_attack_speed);
 		// ad_offset = ad_offset + ad_foffset;
@@ -728,7 +683,7 @@ void ad_Setup_attackA (Ent self, glm::vec3 ad_rockofs, float ad_rockframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Setup_attackA);
-	int t0, t1, t2;
+	int t0, t1;
 	glm::vec3 ad_org, v0;
 	// if (!self.ad_attachment) ad_eidolon_create_attachment();
 	if (!self->ad_attachment)
@@ -761,17 +716,13 @@ void ad_Setup_attackA (Ent self, glm::vec3 ad_rockofs, float ad_rockframe)
 	// self.ad_attachment.angles = self.angles;
 	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.angles_x = random()*360;
-	t0 = self->ad_attachment.ofs ();
-	t1 = QI (qbi::random () * 360.0f);
-	QSETF (t0, fld::angles, 605649, QF (t1));
+	QSETF (self->ad_attachment.ofs (), fld::angles, 605649, qbi::random () * 360.0f);
 	// self.ad_attachment.frame = ad_rockframe;
 	self->ad_attachment.set (&qfields::frame, ad_rockframe);
 	// ad_particle_explode(self.ad_attachment.origin, 10+random()*10, 0.5+random(), ad_PARTICLE_BURST_WHITE, 0);
 	t0 = self->ad_attachment.ofs ();
 	t1 = QI (qbi::random () * 10.0f);
-	t1 = QI (10.0f + QF (t1));
-	t2 = QI (0.5f + qbi::random ());
-	qc::ad_particle_explode (self, E (t0)->origin, QF (t1), QF (t2), qk::ad_PARTICLE_BURST_WHITE, 0.0f);
+	qc::ad_particle_explode (self, E (t0)->origin, 10.0f + QF (t1), 0.5f + qbi::random (), qk::ad_PARTICLE_BURST_WHITE, 0.0f);
 	// };
 }
 
@@ -921,8 +872,12 @@ void ad_Fire_attackC (Ent self, glm::vec3 ad_rockofs)
 	// ad_dir = normalize(self.enemy.origin - ad_org);
 	ad_dir = qbi::normalize (E (self->enemy)->origin - ad_org);
 	// ad_particle_explode(ad_org, 5 + rint(random()*5), 2, ad_PARTICLE_BURST_WHITE, ad_PARTICLE_BURST_UPWARD);
-	t0 = QI (5.0f + qbi::rint (qbi::random () * 5.0f));
-	qc::ad_particle_explode (self, ad_org, QF (t0), 2.0f, qk::ad_PARTICLE_BURST_WHITE, qk::ad_PARTICLE_BURST_UPWARD);
+	qc::ad_particle_explode (self,
+	                         ad_org,
+	                         5.0f + qbi::rint (qbi::random () * 5.0f),
+	                         2.0f,
+	                         qk::ad_PARTICLE_BURST_WHITE,
+	                         qk::ad_PARTICLE_BURST_UPWARD);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.ad_attack_speed = ad_SPEED_EIDOSPIKE + (ad_skill * ad_SPEED_EIDOSKILLSP);
@@ -937,7 +892,6 @@ void ad_eidolon_attackC2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_attackC2);
-	float t0;
 	int t1;
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
@@ -965,12 +919,7 @@ void ad_eidolon_attackC2 (Ent self)
 		qc::sound (self, qk::CHAN_WEAPON, qstr::eidolon_attackc_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// if (self.frame > $breath17 && self.frame < $breath35)
-	t0 = self->frame > 172.0f;
-	if (QI (t0))
-	{
-		t1 = QI (self->frame < 190.0f);
-	}
-	if (t0 && QF (t1))
+	if ((self->frame > 172.0f) && (self->frame < 190.0f))
 	{
 		// ad_Fire_attackC('56 0 44');
 		qc::ad_Fire_attackC (self, glm::vec3 (56.0f, 0.0f, 44.0f));
@@ -997,7 +946,7 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Setup_attackE);
 	const Ent self = game::self ();
-	int t0, t1, t2;
+	int t0, t1;
 	glm::vec3 ad_org, v0;
 	// if (!self.ad_attachment) ad_eidolon_create_attachment();
 	if (!self->ad_attachment)
@@ -1051,17 +1000,13 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 	// self.ad_attachment.angles = self.angles;
 	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.angles_x = random()*360;
-	t0 = self->ad_attachment.ofs ();
-	t1 = QI (qbi::random () * 360.0f);
-	QSETF (t0, fld::angles, 605943, QF (t1));
+	QSETF (self->ad_attachment.ofs (), fld::angles, 605943, qbi::random () * 360.0f);
 	// self.ad_attachment.frame = ad_rockframe;
 	self->ad_attachment.set (&qfields::frame, ad_rockframe);
 	// ad_particle_explode(self.ad_attachment.origin, 10+random()*10, 0.5+random(), ad_PARTICLE_BURST_BLUE, 0);
 	t0 = self->ad_attachment.ofs ();
 	t1 = QI (qbi::random () * 10.0f);
-	t1 = QI (10.0f + QF (t1));
-	t2 = QI (0.5f + qbi::random ());
-	qc::ad_particle_explode (self, E (t0)->origin, QF (t1), QF (t2), qk::ad_PARTICLE_BURST_BLUE, 0.0f);
+	qc::ad_particle_explode (self, E (t0)->origin, 10.0f + QF (t1), 0.5f + qbi::random (), qk::ad_PARTICLE_BURST_BLUE, 0.0f);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -1167,13 +1112,11 @@ void ad_eidolon_attackE_turning (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_attackE_turning);
-	float t0;
 	int t1;
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// if (ad_eidolon_angcheck(self.ad_attachment2.origin,5)) ChangeYaw();
-	t0 = qc::ad_eidolon_angcheck (self, E (self->ad_attachment2)->origin, 5.0f) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_eidolon_angcheck (self, E (self->ad_attachment2)->origin, 5.0f) != 0.0f)
 	{
 		bi::ChangeYaw ();
 	}
@@ -1191,12 +1134,7 @@ void ad_eidolon_attackE_turning (Ent self)
 	t1 = QCPP_ADDRESS (self, fld::frame, 606104);
 	QCPP_STOREP (t1, QI (15.0f + self->ad_walkframe));
 	// if (self.frame == $walk2 || self.frame == $walk14)
-	t0 = self->frame == 16.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (self->frame == 28.0f);
-	}
-	if (t0 || QF (t1))
+	if ((self->frame == 16.0f) || (self->frame == 28.0f))
 	{
 		// ad_monster_footstep(ad_FALSE);
 		qc::ad_monster_footstep (self, 0.0f);
@@ -1220,7 +1158,6 @@ static void ad_eidolon_attackE1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_eidolon_attackE1 = [ $walk1, ad_eidolon_attackE_turning ] {
-	int t0;
 	// ad_Resist_ChangeType(self, ad_TRUE);
 	qc::ad_Resist_ChangeType (self, 1.0f);
 	// self.takedamage = ad_DAMAGE_NO;
@@ -1232,8 +1169,7 @@ static void ad_eidolon_attackE1_act (Ent self)
 	// self.ad_walkframe = 0;  // Reset animation counter
 	self.set (&qfields::ad_walkframe, 0.0f);
 	// if (!ad_eidolon_angcheck(self.ad_attachment2.origin,5))
-	t0 = QI (qc::ad_eidolon_angcheck (self, E (self->ad_attachment2)->origin, 5.0f));
-	if (!t0)
+	if (!QI (qc::ad_eidolon_angcheck (self, E (self->ad_attachment2)->origin, 5.0f)))
 	{
 		// self.think = ad_eidolon_attackE2;
 		self.set (&qfields::think, game::Fn (fnum::ad_eidolon_attackE2));
@@ -1304,13 +1240,10 @@ void ad_eidolon_pain (Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_pain);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// ad_eidolon_finish_attachment();
 	qc::ad_eidolon_finish_attachment (game::self ());
 	// if (ad_eidolon_WaveCheck() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_eidolon_WaveCheck ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_eidolon_WaveCheck () == 1.0f)
 	{
 		return;
 	}
@@ -1322,16 +1255,10 @@ void ad_eidolon_pain (Ent, Ent ad_attacker, float ad_damage)
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_pain_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
-		t0 = E (G->self)->ad_pain_check == 1.0f;
-		if (!QI (t0))
-		{
-			t1 = E (G->self)->ad_pain_check == 2.0f;
-		}
-		if (t0 || t1)
+		if ((E (G->self)->ad_pain_check == 1.0f) || (E (G->self)->ad_pain_check == 2.0f))
 		{
 			// if (random() < 0.7) ad_eidolon_painA1 (); // Short recoil
-			t0 = qbi::random () < 0.699999988f;
-			if (QI (t0))
+			if (qbi::random () < 0.699999988f)
 			{
 				game::playFrame (game::Fn (fnum::ad_eidolon_painA1));
 				// };
@@ -1352,7 +1279,6 @@ void ad_eidolon_explode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_explode);
 	const Ent self = game::self ();
-	int t0;
 	// if (self.ad_message2 != "") ad_trigger_strs(self.ad_message2,self);
 	if (QI (QCPP_SNE (self->ad_message2, qstr::empty)))
 	{
@@ -1379,17 +1305,13 @@ void ad_eidolon_explode ()
 	// self.max_health = ad_MON_GIBEXPLOSION;
 	self.set (&qfields::max_health, qk::ad_MON_GIBEXPLOSION);
 	// ad_ThrowGib(11, 10 + rint(random()*10)); // Small Golem rock
-	t0 = QI (10.0f + qbi::rint (qbi::random () * 10.0f));
-	qc::ad_ThrowGib (self, 11.0f, QF (t0));
+	qc::ad_ThrowGib (self, 11.0f, 10.0f + qbi::rint (qbi::random () * 10.0f));
 	// ad_ThrowGib(12, 10 + rint(random()*10)); // Large Golem rock
-	t0 = QI (10.0f + qbi::rint (qbi::random () * 10.0f));
-	qc::ad_ThrowGib (self, 12.0f, QF (t0));
+	qc::ad_ThrowGib (self, 12.0f, 10.0f + qbi::rint (qbi::random () * 10.0f));
 	// ad_ThrowGib(4, 5 + rint(random()*3));  // Some flesh bits
-	t0 = QI (5.0f + qbi::rint (qbi::random () * 3.0f));
-	qc::ad_ThrowGib (self, 4.0f, QF (t0));
+	qc::ad_ThrowGib (self, 4.0f, 5.0f + qbi::rint (qbi::random () * 3.0f));
 	// ad_ThrowGib(5, 5 + rint(random()*3));
-	t0 = QI (5.0f + qbi::rint (qbi::random () * 3.0f));
-	qc::ad_ThrowGib (self, 5.0f, QF (t0));
+	qc::ad_ThrowGib (self, 5.0f, 5.0f + qbi::rint (qbi::random () * 3.0f));
 	// };
 }
 
@@ -1399,7 +1321,6 @@ void ad_eidolon_die2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_die2);
 	const Ent self = game::self ();
-	float t0;
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if (self.frame == $crouch3) self.solid = ad_SOLID_NOT;
@@ -1420,12 +1341,10 @@ void ad_eidolon_die2 ()
 	// self.frame = $crouch30;
 	self.set (&qfields::frame, 116.0f);
 	// if (random() < 0.5)
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		// ad_particle_implode(self.origin, 20+random()*20, 100, 100, ad_PARTICLE_BURST_WHITE);
-		t0 = qbi::random () * 20.0f;
-		qc::ad_particle_implode (self, self->origin, 20.0f + t0, 100.0f, 100.0f, qk::ad_PARTICLE_BURST_WHITE);
+		qc::ad_particle_implode (self, self->origin, 20.0f + (qbi::random () * 20.0f), 100.0f, 100.0f, qk::ad_PARTICLE_BURST_WHITE);
 		// else {
 		// ad_SpawnProjectileSmoke(self.origin, 150, 100, 300);
 	}
@@ -1433,20 +1352,17 @@ void ad_eidolon_die2 ()
 	{
 		qc::ad_SpawnProjectileSmoke (self->origin, 150.0f, 100.0f, 300.0f);
 		// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_WHITE);
-		t0 = qbi::random () * 10.0f;
-		qc::ad_particle_dust (self, self->origin, 10.0f + t0, 16.0f, qk::ad_PARTICLE_BURST_WHITE);
+		qc::ad_particle_dust (self, self->origin, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_WHITE);
 		// if (random() < 0.5) {
 	}
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		// self.pos1 = self.origin - '0 0 16';
 		self.set (&qfields::pos1, self->origin - glm::vec3 (0.0f, 0.0f, 16.0f));
 		// self.pos2 = ad_vecrand(0,50,ad_TRUE);
 		self.set (&qfields::pos2, qc::ad_vecrand (0.0f, 50.0f, 1.0f));
 		// self.pos2_z = 25 + random()*25; // Always up!
-		t0 = qbi::random () * 25.0f;
-		QSETF (G->self, fld::pos2_z, 606371, 25.0f + t0);
+		QSETF (G->self, fld::pos2_z, 606371, 25.0f + (qbi::random () * 25.0f));
 		// self.ad_pos3 = normalize(self.pos2);
 		self.set (&qfields::ad_pos3, qbi::normalize (self->pos2));
 		// traceline(self.pos1, self.pos1 + self.ad_pos3 * 600, ad_FALSE, self);
@@ -1471,12 +1387,10 @@ void ad_eidolon_die2 ()
 		// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
 		qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.z);
 		// if (random() < 0.5) {
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			// if (random() < 0.5) sound (self, ad_CHAN_BODY, "eidolon/elec_arch1.wav", 1, ad_ATTN_NORM);
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				qc::sound (G->self, qk::CHAN_BODY, qstr::eidolon_elec_arch1_wav, 1.0f, qk::ATTN_NORM);
 				// else sound (self, ad_CHAN_BODY, "eidolon/elec_arch2.wav", 1, ad_ATTN_NORM);
@@ -1608,7 +1522,6 @@ void ad_eidolon_start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_start);
-	int t0;
 	// self.use = ad_SUB_Null;   // Suppress trigger events
 	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
 	// self.style = ad_EIDOLON_PHASE1; // Trapped in cage
@@ -1667,8 +1580,7 @@ void ad_eidolon_start (Ent self)
 	// self.ad_bosswaveqty = 500;
 	self.set (&qfields::ad_bosswaveqty, 500.0f);
 	// self.max_health = self.ad_bosswavetotal * self.ad_bosswaveqty;
-	t0 = QI (self->ad_bosswavetotal * self->ad_bosswaveqty);
-	self.set (&qfields::max_health, QF (t0));
+	self.set (&qfields::max_health, self->ad_bosswavetotal * self->ad_bosswaveqty);
 	// ad_eidolon_WaveSetupHP();
 	qc::ad_eidolon_WaveSetupHP (self);
 	// self.ad_th_checkattack = ad_EidolonCheckAttack;
@@ -1687,8 +1599,7 @@ void ad_eidolon_start (Ent self)
 	// droptofloor();
 	bi::droptofloor ();
 	// if (!ad_walkmove(0,0)) {
-	t0 = QI (qc::ad_walkmove (self, 0.0f, 0.0f));
-	if (!t0)
+	if (!QI (qc::ad_walkmove (self, 0.0f, 0.0f)))
 	{
 		// dprint ("\b[STUCK]\b "); dprint (self.classname);
 		// dprint (" at "); dprint (vtos(self.origin));
@@ -1746,8 +1657,7 @@ void ad_monster_eidolon (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_eidolon);
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

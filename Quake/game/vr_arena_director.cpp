@@ -15,17 +15,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int ar_slot = 4240;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -103,12 +97,10 @@ void VR_ARENA_DirStart ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirStart);
 	float lo, hi, bit, i, seed;
-	bool t0;
 	// ar_dir = 0;
 	G->ar_dir = 0.0f;
 	// if(cvar_hget(cvarh_vr_arena_director) == 0 || ar_preset_n > 0) { return; }
-	t0 = qbi::cvar_hget (G->cvarh_vr_arena_director) == 0.0f;
-	if (t0 || (G->ar_preset_n > 0.0f))
+	if ((qbi::cvar_hget (G->cvarh_vr_arena_director) == 0.0f) || (G->ar_preset_n > 0.0f))
 	{
 		return;
 	}
@@ -131,8 +123,7 @@ void VR_ARENA_DirStart ()
 			bit = 1.0f;
 		}
 		// if(VR_ARENA_GunOk(i))
-		t0 = qc::VR_ARENA_GunOk (i) != 0.0f;
-		if (t0)
+		if (qc::VR_ARENA_GunOk (i) != 0.0f)
 		{
 			// if(i < 17) { lo = lo + bit; } else { hi = hi + bit; }
 			if (i < 17.0f)
@@ -250,6 +241,7 @@ void VR_ARENA_DirPlan (float xWave)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirPlan);
+	float t91;
 	float n, i, kind, row, gun, j, row2, am, gun2, arm, t0;
 	// VR_ARENA_SeedWaves(xWave + 3000); // (a run row's gun and the plates: their own stream)
 	qc::VR_ARENA_SeedWaves (xWave + 3000.0f);
@@ -291,16 +283,13 @@ void VR_ARENA_DirPlan (float xWave)
 		// float am = VR_ARENA_ArmedRow(kind);
 		am = qc::VR_ARENA_ArmedRow (kind);
 		// if(row2 >= 0 && gun > 0 && am >= 0)
-		t0 = (row2 >= 0.0f) && (gun > 0.0f);
-		if (t0 && (am >= 0.0f))
+		if ((row2 >= 0.0f) && (gun > 0.0f) && (am >= 0.0f))
 		{
 			// float gun2 = VR_ARENA_GunDeal(row2);
 			gun2 = qc::VR_ARENA_GunDeal (row2);
 			// if(VR_AM_UiPairs(VR_AM_UiWeapon(am, gun), VR_AM_UiWeapon(am, gun2))) { ar_plan_gun2[j] = gun2; }
 			t0 = qc::VR_AM_UiWeapon (am, gun);
-			F (OFS_RETURN) = qc::VR_AM_UiWeapon (am, gun2);
-			t0 = qc::VR_AM_UiPairs (t0, F (OFS_RETURN)) != 0.0f;
-			if (QI (t0))
+			if (qc::VR_AM_UiPairs (t0, qc::VR_AM_UiWeapon (am, gun2)) != 0.0f)
 			{
 				game::ref (G->ar_plan_gun2, j) = gun2;
 			}
@@ -311,9 +300,9 @@ void VR_ARENA_DirPlan (float xWave)
 		t0 = arm > 0.0f;
 		if (QI (t0))
 		{
-			F (OFS_RETURN) = qc::VR_ARENA_ArmsHumanoid (kind);
+			t91 = qc::VR_ARENA_ArmsHumanoid (kind);
 		}
-		if (t0 && F (OFS_RETURN))
+		if (t0 && t91)
 		{
 			// ar_plan_armour[j] = arm;
 			game::ref (G->ar_plan_armour, j) = arm;
@@ -349,7 +338,7 @@ void VR_ARENA_DirWaveStart ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirWaveStart);
-	float ternary, t0;
+	float t0;
 	// ar_pool = clamp(cvar_hget(cvarh_vr_arena_alive_cap), 1, AR_PLAN_MAX); // (a safety cap, not the pacing)
 	// (each further player: more of them -- vr_arena_coop.cpp)
 	t0 = qc::clamp (qbi::cvar_hget (G->cvarh_vr_arena_alive_cap), 1.0f, 40.0f);
@@ -374,8 +363,7 @@ void VR_ARENA_DirWaveStart ()
 	G->ar_dir_group_max = 0.0f;
 	// ar_dir_hp0 = p ? max(1, p.health + 0.5 * p.armorvalue) : 100; (the living player in most need)
 	t0 = qc::VR_ARENA_LowestHealth (0.5f);
-	ternary = t0 > 0.0f ? qbi::max_ (1.0f, t0) : 100.0f;
-	G->ar_dir_hp0 = ternary;
+	G->ar_dir_hp0 = t0 > 0.0f ? qbi::max_ (1.0f, t0) : 100.0f;
 	// }
 }
 
@@ -419,11 +407,9 @@ float VR_ARENA_DirStretch ()
 	t0 = qc::VR_ARENA_DirThreatUp ();
 	share = t0 / qbi::max_ (1.0f, G->ar_dir_threat);
 	// float s = 1 + arenadirget(1, 0, AR_DW_STRETCH) * share;
-	t0 = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_STRETCH) * share;
-	s = 1.0f + t0;
+	s = 1.0f + (bi::arenadirget (1.0f, 0.0f, qk::AR_DW_STRETCH) * share);
 	// if(share > arenadirget(1, 0, AR_DW_SOFT)) { s = s * 2; }
-	t0 = share > bi::arenadirget (1.0f, 0.0f, qk::AR_DW_SOFT);
-	if (QI (t0))
+	if (share > bi::arenadirget (1.0f, 0.0f, qk::AR_DW_SOFT))
 	{
 		s = s * 2.0f;
 	}
@@ -436,7 +422,8 @@ void VR_ARENA_DirGroupDone (float xN)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirGroupDone);
-	float t0, t1;
+	float t90;
+	float t0;
 	// ar_dir_last = time;
 	G->ar_dir_last = G->time;
 	// ar_dir_gap = VR_ARENA_SkillTime(arenadirget(1, 0, AR_DW_GAP), AR_TICK) * (0.8 + 0.4 * VR_ARENA_Rand()) *
@@ -444,8 +431,7 @@ void VR_ARENA_DirGroupDone (float xN)
 	F (OFS_PARM1) = qk::AR_TICK;
 	QCPP_CALL (695390, 2, game::entry<qc::VR_ARENA_SkillTime>);
 	t0 = F (OFS_RETURN);
-	t1 = 0.400000006f * qc::VR_ARENA_Rand ();
-	t0 = t0 * (0.800000012f + t1);
+	t0 = t0 * (0.800000012f + (0.400000006f * qc::VR_ARENA_Rand ()));
 	// max(1, ar_dir_group_cost / max(1, arenadirget(1, 0, AR_DW_GAPREF)));
 	bi::arenadirget (1.0f, 0.0f, qk::AR_DW_GAPREF);
 	G->ar_dir_gap = t0 * qbi::max_ (1.0f, G->ar_dir_group_cost / qbi::max_ (1.0f, F (OFS_RETURN)));
@@ -459,9 +445,8 @@ void VR_ARENA_DirGroupDone (float xN)
 	G->ar_dir_group_max = qbi::max_ (G->ar_dir_group_max, xN);
 	// ar_dir_gap, VR_ARENA_DirStretch(), VR_ARENA_DirThreatUp(), ar_dir_threat));
 	t0 = qc::VR_ARENA_DirStretch ();
-	F (OFS_RETURN) = qc::VR_ARENA_DirThreatUp ();
-	bi::dprint (
-	    bi::sprintf (qstr::arena_group_g_of_g_foes, G->ar_dir_groups, xN, G->ar_dir_gap, t0, F (OFS_RETURN), G->ar_dir_threat));
+	t90 = qc::VR_ARENA_DirThreatUp ();
+	bi::dprint (bi::sprintf (qstr::arena_group_g_of_g_foes, G->ar_dir_groups, xN, G->ar_dir_gap, t0, t90, G->ar_dir_threat));
 	// }
 }
 
@@ -470,7 +455,7 @@ float VR_ARENA_DirSector (glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirSector);
-	float yaw, s, bit, k, t0;
+	float yaw, s, bit, k;
 	int p;
 	// if(!ar_dir_spread) { return TRUE; }
 	if (!QI (G->ar_dir_spread))
@@ -506,12 +491,8 @@ float VR_ARENA_DirSector (glm::vec3 xAt)
 		return 0.0f;
 	}
 	// if(ar_dir_ambush && !(ar_dir_sectors & (4 | 8 | 16)) && (s < 2 || s > 4)) { return FALSE; }
-	t0 = G->ar_dir_ambush != 0.0f;
-	if (QI (t0))
-	{
-		t0 = !(float)((int)G->ar_dir_sectors & (int)28.0f);
-	}
-	if ((G->ar_dir_ambush && t0) && ((s < 2.0f) || (s > 4.0f)))
+	if ((G->ar_dir_ambush && (G->ar_dir_ambush != 0.0f) && !(float)((int)G->ar_dir_sectors & (int)28.0f)) &&
+	    ((s < 2.0f) || (s > 4.0f)))
 	{
 		return 0.0f;
 	}
@@ -526,16 +507,13 @@ float VR_ARENA_DirSameGroup (float i, float xBoss, float xSurge)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirSameGroup);
-	float t0;
 	// if(xBoss) { return ar_plan_boss[i] > 0; }
 	if (xBoss != 0.0f)
 	{
-		t0 = game::at (G->ar_plan_boss, i) > 0.0f;
-		return t0;
+		return float (game::at (G->ar_plan_boss, i) > 0.0f);
 	}
 	// return arenadirget(0, i, AR_DF_SURGE) == xSurge;
-	t0 = bi::arenadirget (0.0f, i, qk::AR_DF_SURGE) == xSurge;
-	return t0;
+	return float (bi::arenadirget (0.0f, i, qk::AR_DF_SURGE) == xSurge);
 }
 
 // vr_arena_director.qc:249
@@ -543,7 +521,9 @@ float VR_ARENA_DirCadence (float xAlive)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirCadence);
-	float t1 = F (87669); // (read before written on a path: the VM's slot)
+	float t91;
+	int t92;
+	float t1;
 	float cap, i, boss, surge, n, warn, ambush, gmin, g_, t0;
 	int say, p;
 	// if(ar_plan_left <= 0) { return xAlive; }
@@ -574,12 +554,7 @@ float VR_ARENA_DirCadence (float xAlive)
 		// ar_dir_spread = (boss == 0);
 		G->ar_dir_spread = boss == 0.0f;
 		// ar_dir_ambush = ((boss == 0) && (arenadirget(1, 0, AR_DW_AMBUSH) != 0));
-		t0 = boss == 0.0f;
-		if (QI (t0))
-		{
-			t1 = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_AMBUSH) != 0.0f;
-		}
-		G->ar_dir_ambush = t0 && t1;
+		G->ar_dir_ambush = (boss == 0.0f) && (bi::arenadirget (1.0f, 0.0f, qk::AR_DW_AMBUSH) != 0.0f);
 		// while(ar_plan_left > 0 && xAlive < cap)
 		for (;;)
 		{
@@ -621,12 +596,7 @@ float VR_ARENA_DirCadence (float xAlive)
 		// i = ar_plan_n - ar_plan_left;
 		i = G->ar_plan_n - G->ar_plan_left;
 		// if(ar_plan_left > 0 && VR_ARENA_DirSameGroup(i, boss, surge))
-		t0 = G->ar_plan_left > 0.0f;
-		if (QI (t0))
-		{
-			F (OFS_RETURN) = qc::VR_ARENA_DirSameGroup (i, boss, surge);
-		}
-		if (t0 && F (OFS_RETURN))
+		if ((G->ar_plan_left > 0.0f) && qc::VR_ARENA_DirSameGroup (i, boss, surge))
 		{
 			// ar_dir_warn_at = time + AR_TICK; // (the rest of it a beat later: the cap, a place not free)
 			G->ar_dir_warn_at = G->time + qk::AR_TICK;
@@ -640,8 +610,8 @@ float VR_ARENA_DirCadence (float xAlive)
 		return xAlive;
 	}
 	// if(time < ar_dir_last + ar_dir_gap * VR_ARENA_DirStretch()) { return xAlive; }
-	F (OFS_RETURN) = qc::VR_ARENA_DirStretch ();
-	if (G->time < (G->ar_dir_last + (G->ar_dir_gap * F (OFS_RETURN))))
+	t91 = qc::VR_ARENA_DirStretch ();
+	if (G->time < (G->ar_dir_last + (G->ar_dir_gap * t91)))
 	{
 		return xAlive;
 	}
@@ -658,8 +628,8 @@ float VR_ARENA_DirCadence (float xAlive)
 		// if(boss) { VR_ARENA_ShowAll(sprintf("A BOSS IS COMING\n\n%s\n", VR_ARENA_BossName(ar_wave)), AR_BOSS_WARN); }
 		if (boss != 0.0f)
 		{
-			I (OFS_RETURN) = qc::VR_ARENA_BossName (G->ar_wave).id ();
-			F (OFS_PARM0) = bi::sprintf (qstr::a_boss_is_coming_nl_nl, F (OFS_RETURN)).bits ();
+			t92 = qc::VR_ARENA_BossName (G->ar_wave).id ();
+			F (OFS_PARM0) = bi::sprintf (qstr::a_boss_is_coming_nl_nl, QF (t92)).bits ();
 			F (OFS_PARM1) = qk::AR_BOSS_WARN;
 			QCPP_CALL (695585, 2, game::entry<qc::VR_ARENA_ShowAll>);
 			// else
@@ -702,11 +672,9 @@ float VR_ARENA_DirCadence (float xAlive)
 	// float g = gmin + floor(VR_ARENA_Rand() * (arenadirget(1, 0, AR_DW_GMAX) - gmin + 1));
 	F (OFS_RETURN) = qc::VR_ARENA_Rand ();
 	t0 = F (OFS_RETURN);
-	t1 = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_GMAX) - gmin;
-	g_ = gmin + qbi::floor (t0 * (t1 + 1.0f));
+	g_ = gmin + qbi::floor (t0 * ((bi::arenadirget (1.0f, 0.0f, qk::AR_DW_GMAX) - gmin) + 1.0f));
 	// ar_dir_spread = ((arenadirget(1, 0, AR_DW_SPREAD) != 0) && (g > 1));
-	t0 = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_SPREAD) != 0.0f;
-	G->ar_dir_spread = t0 && (g_ > 1.0f);
+	G->ar_dir_spread = (bi::arenadirget (1.0f, 0.0f, qk::AR_DW_SPREAD) != 0.0f) && (g_ > 1.0f);
 	// while(n < g && ar_plan_left > 0 && xAlive < cap)
 	for (;;)
 	{
@@ -718,11 +686,7 @@ float VR_ARENA_DirCadence (float xAlive)
 		i = G->ar_plan_n - G->ar_plan_left;
 		// if(ar_plan_boss[i] || (arenadirget(0, i, AR_DF_SURGE) > 0)) { break; }
 		t0 = game::at (G->ar_plan_boss, i);
-		t1 = t0 != 0.0f;
-		if (!QI (t1))
-		{
-			t1 = bi::arenadirget (0.0f, i, qk::AR_DF_SURGE) > 0.0f;
-		}
+		t1 = (t0 != 0.0f) || (bi::arenadirget (0.0f, i, qk::AR_DF_SURGE) > 0.0f);
 		if (t0 || t1)
 		{
 			break;
@@ -758,11 +722,12 @@ float VR_ARENA_DirWorth (Ent xFoe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirWorth);
+	float t90;
 	float t1 = F (77503); // (read before written on a path: the VM's slot)
 	float worth, more, t0;
 	// float worth = VR_ARENA_SkillWorth(VR_ARENA_Opt_ScoreKill() * xFoe.ar_cost / 8);
-	F (OFS_RETURN) = qc::VR_ARENA_Opt_ScoreKill ();
-	worth = qc::VR_ARENA_SkillWorth ((F (OFS_RETURN) * E (xFoe)->ar_cost) / 8.0f);
+	t90 = qc::VR_ARENA_Opt_ScoreKill ();
+	worth = qc::VR_ARENA_SkillWorth ((t90 * E (xFoe)->ar_cost) / 8.0f);
 	// if(cvar_hget(cvarh_vr_arena_quick_kill) != 0 && time - xFoe.ar_born <= arenadirget(1, 0, AR_DW_QTIME))
 	t0 = qbi::cvar_hget (G->cvarh_vr_arena_quick_kill) != 0.0f;
 	if (QI (t0))
@@ -792,10 +757,8 @@ game::Str VR_ARENA_DirClearLine ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirClearLine);
-	bool t0;
 	// if(!VR_ARENA_DirOn() || ar_dir_quick <= 0) { return ""; }
-	t0 = !qc::VR_ARENA_DirOn ();
-	if (t0 || (G->ar_dir_quick <= 0.0f))
+	if (!qc::VR_ARENA_DirOn () || (G->ar_dir_quick <= 0.0f))
 	{
 		return qstr::empty;
 	}
@@ -866,7 +829,7 @@ void VR_ARENA_DirDrops (float xWave)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirDrops);
-	float hp, dom, n, i, code, what, ternary_77512, t0;
+	float hp, dom, n, i, code, what, t0;
 	glm::vec3 at;
 	// (the living player in most need, by health and by health and armour against the wave's start)
 	t0 = qc::VR_ARENA_LowestHealth (0.0f);
@@ -912,8 +875,7 @@ void VR_ARENA_DirDrops (float xWave)
 		}
 		else
 		{
-			t0 = qc::VR_ARENA_SpawnDrop (what, at).bits ();
-			if (!QI (t0))
+			if (!QI (qc::VR_ARENA_SpawnDrop (what, at).bits ()))
 			{
 				// if(what == 1 || what == 5) { ar_drop_health = ar_drop_health + 1; }
 			}
@@ -929,19 +891,10 @@ void VR_ARENA_DirDrops (float xWave)
 			}
 			else
 			{
-				t0 = (what == 2.0f) || (what == 3.0f);
-				if (t0 || (what == 7.0f))
+				if ((what == 2.0f) || (what == 3.0f) || (what == 7.0f))
 				{
 					G->ar_drop_armour = 1.0f;
-					if (what == 7.0f)
-					{
-						ternary_77512 = 4.0f;
-					}
-					else
-					{
-						ternary_77512 = what;
-					}
-					G->ar_drop_armour_kind = ternary_77512;
+					G->ar_drop_armour_kind = what == 7.0f ? 4.0f : what;
 					// else if(what == 6) { ar_dir_drop_mega = ar_dir_drop_mega + 1; }
 				}
 				else if (what == 6.0f)

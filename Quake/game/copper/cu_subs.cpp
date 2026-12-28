@@ -11,15 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -92,15 +83,8 @@ void cu_RemoveTarget (Ent self, Ent cu_victim)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_RemoveTarget);
-	float t0, t1;
 	// if (cu_victim.flags & cu_FL_MONSTER && cu_victim.deadflag == cu_DEAD_NO) // iw -- don't change kill count when removing a dead monster
-	t0 = (float)((int)E (cu_victim)->flags & (int)qk::FL_MONSTER);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (cu_victim)->deadflag == qk::DEAD_NO;
-	}
-	if (t0 && t1)
+	if ((float)((int)E (cu_victim)->flags & (int)qk::FL_MONSTER) && (E (cu_victim)->deadflag == qk::DEAD_NO))
 	{
 		// cu_addmonster(-1);
 		qc::cu_addmonster (self, -1.0f);
@@ -177,13 +161,7 @@ float cu_SUB_ShouldSpawn (Ent self)
 	float t0, t1;
 	int cu_t;
 	// if (self.cu_version && self.cu_version <= cu_version_f)
-	t0 = self->worldtype;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = self->worldtype <= 1.29999995f;
-	}
-	if (t0 && t1)
+	if (self->worldtype && (self->worldtype <= 1.29999995f))
 	{
 		// remove(self);
 		bi::remove (self);
@@ -203,15 +181,8 @@ float cu_SUB_ShouldSpawn (Ent self)
 		bi::dprint (qstr::cooponly_and_notincoop_flags_both_set);
 	}
 	// if ( ((self.spawnflags & cu_SPAWN_NOTCOOP) && coop) || ((self.spawnflags & cu_SPAWN_COOPONLY) && !(coop)) )
-	t0 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_NOTCOOP);
-	t1 = t0 != 0.0f;
-	t0 = t0 && G->coop;
-	if (!QI (t0))
-	{
-		t1 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_COOPONLY);
-		t1 = t1 && (!G->coop);
-	}
-	if (t0 || t1)
+	if (((float)((int)self->spawnflags & (int)qk::cu_SPAWN_NOTCOOP) && G->coop) ||
+	    ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_COOPONLY) && (!G->coop)))
 	{
 		// remove(self);
 		bi::remove (self);

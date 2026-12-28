@@ -14,17 +14,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -89,10 +83,8 @@ void MG3_Slime_StartCheck (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Slime_StartCheck);
-	float t0;
 	// if(!walkmove(0, 0))
-	t0 = bi::walkmove (0.0f, 0.0f);
-	if (!QI (t0))
+	if (!QI (bi::walkmove (0.0f, 0.0f)))
 	{
 		// mg3_slime_stuck = mg3_slime_stuck + 1;
 		G->mg3_slime_stuck = G->mg3_slime_stuck + 1.0f;
@@ -125,7 +117,7 @@ void MG3_Slime_BlobTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Slime_BlobTouch);
-	int c, t0;
+	int c;
 	// if(other == self.owner)
 	if (G->other == E (G->self)->owner)
 	{
@@ -151,8 +143,7 @@ void MG3_Slime_BlobTouch ()
 	// c.classname = "monster_tarbaby";
 	Ent (c).set (&qfields::classname, qstr::monster_tarbaby);
 	// c.angles_y = crandom() * 180;
-	t0 = QI (qc::crandom () * 180.0f);
-	QSETF (c, fld::angles_y, 405393, QF (t0));
+	QSETF (c, fld::angles_y, 405393, qc::crandom () * 180.0f);
 	// c.health = 80;
 	Ent (c).set (&qfields::health, 80.0f);
 	// setorigin(c, self.origin + '0 0 25');
@@ -254,7 +245,7 @@ void MG3_Slime_Split (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Slime_Split);
-	float offset, t0;
+	float offset;
 	// if(self.mg3_slime <= 0)
 	if (self->mg3_slime <= 0.0f)
 	{
@@ -264,15 +255,12 @@ void MG3_Slime_Split (Ent self)
 	// self.mg3_slime = self.mg3_slime - 1;
 	self.set (&qfields::mg3_slime, self->mg3_slime - 1.0f);
 	// float offset = 180 + crandom() * 20;
-	t0 = qc::crandom () * 20.0f;
-	offset = 180.0f + t0;
+	offset = 180.0f + (qc::crandom () * 20.0f);
 	// if(random() > 0.7)
-	t0 = qbi::random () > 0.699999988f;
-	if (QI (t0))
+	if (qbi::random () > 0.699999988f)
 	{
 		// offset = 120 + crandom() * 20;
-		t0 = qc::crandom () * 20.0f;
-		offset = 120.0f + t0;
+		offset = 120.0f + (qc::crandom () * 20.0f);
 		// MG3_Slime_Blob(-offset);
 		qc::MG3_Slime_Blob (self, 0.0f - offset);
 	}

@@ -17,15 +17,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -108,20 +99,9 @@ void MG3_armor_shard_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_armor_shard_touch);
-	float t0;
-	int t1 = I (80793); // (read before written on a path: the VM's slot)
 	// if(other.health <= 0 || other.classname != "player" || self.model == string_null) return;
-	t0 = E (G->other)->health <= 0.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SNE (E (G->other)->classname, qstr::player));
-	}
-	t0 = t0 || QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (E (G->self)->model, G->string_null));
-	}
-	if (t0 || QF (t1))
+	if ((E (G->other)->health <= 0.0f) || QCPP_SNE (E (G->other)->classname, qstr::player) ||
+	    QCPP_SEQ (E (G->self)->model, G->string_null))
 	{
 		return;
 	}
@@ -138,24 +118,14 @@ void MG3_armor_shard_touch ()
 	// item_taken = TRUE; // (itemTouch: its targets fire)
 	G->item_taken = 1.0f;
 	// if(!VR_ItemUtil_EntHasItem(other, IID_ARMOR1) && !VR_ItemUtil_EntHasItem(other, IID_ARMOR2) && !VR_ItemUtil_EntHasItem(other, IID_ARMOR3))
-	t0 = !qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_ARMOR1);
-	if (QI (t0))
-	{
-		t1 = QI (!qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_ARMOR2));
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (!qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_ARMOR3));
-	}
-	if (t0 && QF (t1))
+	if (!qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_ARMOR1) &&
+	    !qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_ARMOR2) && !qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_ARMOR3))
 	{
 		// VR_ItemUtil_EntAddItem(other, IID_ARMOR1);
 		qc::VR_ItemUtil_EntAddItem (G->other, qk::IID_ARMOR1);
 	}
 	// other.armorvalue = min(200, other.armorvalue + 5);
-	F (OFS_RETURN) = qbi::min_ (200.0f, E (G->other)->armorvalue + 5.0f);
-	G->other.set (&qfields::armorvalue, F (OFS_RETURN));
+	G->other.set (&qfields::armorvalue, qbi::min_ (200.0f, E (G->other)->armorvalue + 5.0f));
 	// if(other.ishuman) sprint(other, "$mg3_qc_armor_shard_touch");
 	if (E (G->other)->ishuman != 0.0f)
 	{
@@ -189,16 +159,14 @@ void item_armor_shard (Ent self)
 	{
 		F (OFS_RETURN) = qc::VR_Has (qstr::owned_mg3_progs_armorshard_mdl);
 	}
-	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 || F (OFS_RETURN)), qstr::dawn_of_the_machine);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 || F (OFS_RETURN)), qstr::dawn_of_the_machine)))
 	{
 		return;
 	}
 	// precache_sound("items/armor1.wav");
 	bi::precache_sound (qstr::items_armor1_wav);
 	// if(VR_Has("progs/armorshard.mdl"))
-	t0 = qc::VR_Has (qstr::progs_armorshard_mdl) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_Has (qstr::progs_armorshard_mdl) != 0.0f)
 	{
 		// precache_model("progs/armorshard.mdl");
 		bi::precache_model (qstr::progs_armorshard_mdl);
@@ -230,21 +198,12 @@ void MG3_ring_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ring_touch);
 	const Ent self = game::self ();
-	float t2 = F (80793); // (read before written on a path: the VM's slot)
+	float t2;
 	int t1;
 	glm::vec3 from, org;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
-	t1 = QI (QCPP_SNE (E (G->other)->classname, qstr::player));
-	if (!t1)
-	{
-		t2 = E (G->other)->health <= 0.0f;
-	}
-	t1 = QI (QF (t1) || t2);
-	if (!t1)
-	{
-		t2 = QCPP_SEQ (self->model, G->string_null);
-	}
-	if (QF (t1) || t2)
+	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
+	    QCPP_SEQ (self->model, G->string_null))
 	{
 		return;
 	}
@@ -313,10 +272,8 @@ void MG3_DraughtSpawn (Str mdl, Str name, float defheight)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_DraughtSpawn);
 	const Ent self = game::self ();
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has(mdl), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn (self, qc::VR_Has (mdl), qstr::dawn_of_the_machine);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::VR_Has (mdl), qstr::dawn_of_the_machine)))
 	{
 		return;
 	}
@@ -423,20 +380,9 @@ void MG3_hellknight_head_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_hellknight_head_touch);
-	float t1 = F (80793); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
-	t0 = QI (QCPP_SNE (E (G->other)->classname, qstr::player));
-	if (!t0)
-	{
-		t1 = E (G->other)->health <= 0.0f;
-	}
-	t0 = QI (QF (t0) || t1);
-	if (!t0)
-	{
-		t1 = QCPP_SEQ (E (G->self)->model, G->string_null);
-	}
-	if (QF (t0) || t1)
+	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
+	    QCPP_SEQ (E (G->self)->model, G->string_null))
 	{
 		return;
 	}
@@ -471,20 +417,9 @@ void MG3_tette_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_tette_touch);
-	float t1 = F (80793); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
-	t0 = QI (QCPP_SNE (E (G->other)->classname, qstr::player));
-	if (!t0)
-	{
-		t1 = E (G->other)->health <= 0.0f;
-	}
-	t0 = QI (QF (t0) || t1);
-	if (!t0)
-	{
-		t1 = QCPP_SEQ (E (G->self)->model, G->string_null);
-	}
-	if (QF (t0) || t1)
+	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
+	    QCPP_SEQ (E (G->self)->model, G->string_null))
 	{
 		return;
 	}
@@ -617,20 +552,9 @@ void MG3_sigil_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_sigil_touch);
-	float t1 = F (80793); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
-	t0 = QI (QCPP_SNE (E (G->other)->classname, qstr::player));
-	if (!t0)
-	{
-		t1 = E (G->other)->health <= 0.0f;
-	}
-	t0 = QI (QF (t0) || t1);
-	if (!t0)
-	{
-		t1 = QCPP_SEQ (E (G->self)->model, G->string_null);
-	}
-	if (QF (t0) || t1)
+	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
+	    QCPP_SEQ (E (G->self)->model, G->string_null))
 	{
 		return;
 	}

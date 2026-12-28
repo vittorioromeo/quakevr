@@ -13,15 +13,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -310,12 +301,10 @@ static void ad_dguard_stand12_act (Ent)
 	QCPP_VM ();
 	// void() ad_dguard_stand12 =[ $stand12, ad_dguard_stand1 ] {
 	// if (random() < ad_MON_IDLE_ANIMATION) {
-	F (OFS_RETURN) = qbi::random ();
-	if (F (OFS_RETURN) < qk::ad_MON_IDLE_ANIMATION)
+	if (qbi::random () < qk::ad_MON_IDLE_ANIMATION)
 	{
 		// self.lip = random();
-		F (OFS_RETURN) = qbi::random ();
-		game::self ().set (&qfields::lip, F (OFS_RETURN));
+		game::self ().set (&qfields::lip, qbi::random ());
 		// if (self.lip < 0.2) self.think = ad_dguard_standD1;   // Poke the ground
 		if (E (G->self)->lip < 0.200000003f)
 		{
@@ -400,7 +389,6 @@ void ad_dguard_melee (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dguard_melee);
 	float ad_len;
-	int t0;
 	glm::vec3 v0;
 	// ad_len = vlen(self.enemy.origin + self.enemy.view_ofs - (self.origin + self.view_ofs));
 	v0 = E (self->enemy)->origin;
@@ -410,8 +398,7 @@ void ad_dguard_melee (Ent self)
 	if (ad_len < qk::ad_MONAI_MELEEKNIGHT)
 	{
 		// if (random() > 0.5) ad_dguard_atk1();
-		t0 = QI (qbi::random () > 0.5f);
-		if (t0)
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_dguard_atk1), self);
 			// else ad_dguard_atkB1();
@@ -422,8 +409,7 @@ void ad_dguard_melee (Ent self)
 		return;
 	}
 	// if (random() > 0.5) ad_dguard_runatk1();
-	t0 = QI (qbi::random () > 0.5f);
-	if (t0)
+	if (qbi::random () > 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::ad_dguard_runatk1), self);
 		// };
@@ -439,8 +425,6 @@ void ad_dguard_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dguard_pain);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
@@ -449,16 +433,10 @@ void ad_dguard_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
-		t0 = self->ad_pain_check == 1.0f;
-		if (!QI (t0))
-		{
-			t1 = self->ad_pain_check == 2.0f;
-		}
-		if (t0 || t1)
+		if ((self->ad_pain_check == 1.0f) || (self->ad_pain_check == 2.0f))
 		{
 			// if (random() < 0.85) ad_dguard_painA1 ();  // classic, body recoil
-			t0 = qbi::random () < 0.850000024f;
-			if (QI (t0))
+			if (qbi::random () < 0.850000024f)
 			{
 				game::playFrame (game::Fn (fnum::ad_dguard_painA1));
 				// };
@@ -498,7 +476,6 @@ void ad_dguard_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dguard_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
@@ -507,16 +484,14 @@ void ad_dguard_die ()
 		// sound (self, ad_CHAN_VOICE, "knight/kdeath.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::knight_kdeath_wav, 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.75) ad_dguard_dieC1 ();    // Forward - platoon like
-		t0 = qbi::random () > 0.75f;
-		if (QI (t0))
+		if (qbi::random () > 0.75f)
 		{
 			game::playFrame (game::Fn (fnum::ad_dguard_dieC1));
 			// };
 			return;
 		}
 		// else if (random() > 0.5) ad_dguard_dieA1 ();  // Forward - standard
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_dguard_dieA1));
 			// };
@@ -566,16 +541,13 @@ void ad_monster_dguard ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_dguard);
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_DGUARD)) return; // AD support: an armed death guard with its sword (vr_humrepl.qc; vr_agrunt_repl_dguard)
-	t0 = qc::VR_HUM_Replace (qk::VR_HUM_V_DGUARD) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_HUM_Replace (qk::VR_HUM_V_DGUARD) != 0.0f)
 	{
 		return;
 	}
@@ -602,14 +574,12 @@ void ad_monster_dguard ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	game::self ().set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	// if (random() < 0.5) self.ad_gib2mdl = "";
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib2mdl, qstr::empty);
 	}
 	// if (random() < 0.5) self.ad_gib3mdl = "";
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib3mdl, qstr::empty);
 	}

@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -65,7 +59,7 @@ float VR_BG_Find ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BG_Find);
-	float who, t0, t1;
+	float who;
 	int p;
 	// vr_dmt_human = world;
 	G->vr_dmt_human = G->world;
@@ -81,13 +75,7 @@ float VR_BG_Find ()
 		if (!p)
 			break;
 		// if(p.ishuman && p.health > 0)
-		t0 = E (p)->ishuman;
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (p)->health > 0.0f;
-		}
-		if (t0 && t1)
+		if (E (p)->ishuman && (E (p)->health > 0.0f))
 		{
 			// if(!vr_dmt_human) { vr_dmt_human = p; }
 			if (!G->vr_dmt_human)
@@ -103,18 +91,8 @@ float VR_BG_Find ()
 		}
 		else
 		{
-			t0 = who == 0.0f;
-			if (QI (t0))
-			{
-				t1 = (float)((int)E (p)->flags & (int)qk::FL_CLIENT);
-			}
-			t0 = t0 && t1;
-			if (QI (t0))
-			{
-				t1 = E (p)->health > 0.0f;
-			}
-			t0 = t0 && t1;
-			if (t0 && QCPP_ENOT (G->vr_bg_victim))
+			if ((who == 0.0f) && (float)((int)E (p)->flags & (int)qk::FL_CLIENT) && (E (p)->health > 0.0f) &&
+			    QCPP_ENOT (G->vr_bg_victim))
 			{
 				G->vr_bg_victim = Ent (p);
 			}
@@ -131,18 +109,11 @@ void VR_BG_Hold ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BG_Hold);
-	float t1 = F (77501); // (read before written on a path: the VM's slot)
-	float t0;
 	int v;
 	// entity v = vr_bg_victim;
 	v = G->vr_bg_victim.ofs ();
 	// if(vr_bg_n <= 1 && !VR_BT_Place(64, 8))
-	t0 = G->vr_bg_n <= 1.0f;
-	if (QI (t0))
-	{
-		t1 = !qc::VR_BT_Place (64.0f, 8.0f);
-	}
-	if (t0 && t1)
+	if ((G->vr_bg_n <= 1.0f) && !qc::VR_BT_Place (64.0f, 8.0f))
 	{
 		// vr_bt_spot = vr_dmt_human.origin; // (no room: the test's grab still runs, at its drawn weapon wherever it is)
 		G->vr_bt_spot = E (G->vr_dmt_human)->origin;
@@ -160,8 +131,7 @@ void VR_BG_Hold ()
 	if (E (v)->ishuman != 0.0f)
 	{
 		// if(VRIsHandWeaponless(v, cVR_MainHand))
-		t0 = E (v)->weapon;
-		if (((t0 + (E (v)->weapon2 * 0.0f)) == 0.0f) != 0.0f)
+		if (((E (v)->weapon + (E (v)->weapon2 * 0.0f)) == 0.0f) != 0.0f)
 		{
 			// VR_DMT_ArmWith(v, WID_SHOTGUN); // (held by his grip; its model his client draws: W_SetCurrentAmmoFor)
 			qc::VR_DMT_ArmWith (Ent (v), 4.0f);
@@ -190,11 +160,8 @@ void VR_BG_Grab (float ask)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BG_Grab);
-	float t5 = F (77530); // (read before written on a path: the VM's slot)
-	float t9 = F (77534); // (read before written on a path: the VM's slot)
-	float t16 = F (87635); // (read before written on a path: the VM's slot)
 	float gun, pvp, grab, lc, gap, takes, held, t2, t3, t7;
-	int him, v, where, t0;
+	int him, v, where;
 	glm::vec3 at, wasPos, wasVel, wasBody, away, v0;
 	// entity him = vr_dmt_human, v = vr_bg_victim;
 	him = G->vr_dmt_human.ofs ();
@@ -210,8 +177,7 @@ void VR_BG_Grab (float ask)
 	// him.vr_pdg_of = world;
 	Ent (him).set (&qfields::vr_pdg_of, G->world);
 	// float gun = VRGetEntWeapon(v, cVR_MainHand);
-	t0 = QI (E (v)->weapon);
-	gun = QF (t0) + (E (v)->weapon2 * 0.0f);
+	gun = E (v)->weapon + (E (v)->weapon2 * 0.0f);
 	// float pvp = cvar_hget(cvarh_vr_player_disarm_pvp), grab = cvar_hget(cvarh_vr_player_disarm_grab);
 	pvp = qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp);
 	grab = qbi::cvar_hget (G->cvarh_vr_player_disarm_grab);
@@ -242,13 +208,7 @@ void VR_BG_Grab (float ask)
 	// float takes = vr_pdg_takes;
 	takes = G->vr_pdg_takes;
 	// float held = VR_PDG_Try(him, cVR_MainHand) && him.vr_pdg_of == v;
-	t2 = qc::VR_PDG_Try (Ent (him), qk::cVR_MainHand);
-	t3 = t2 != 0.0f;
-	if (QI (t3))
-	{
-		t3 = E (him)->vr_pdg_of.ofs () == v;
-	}
-	held = t2 && t3;
+	held = qc::VR_PDG_Try (Ent (him), qk::cVR_MainHand) && (E (him)->vr_pdg_of.ofs () == v);
 	// if(held)
 	if (held != 0.0f)
 	{
@@ -261,8 +221,7 @@ void VR_BG_Grab (float ask)
 		// Supply the same relative pull against a moving hand and a supported or heavy weapon.
 		// The separate sysweap checks cover the hold factor itself.
 		const float factor = qc::VR_PD_HoldFactor (Ent (v), 1.0f);
-		t2 = qbi::cvar_hget (G->cvarh_vr_player_disarm_pull) + 1.0f;
-		v0 = E (v)->handvel + away * (t2 / factor);
+		v0 = E (v)->handvel + away * ((qbi::cvar_hget (G->cvarh_vr_player_disarm_pull) + 1.0f) / factor);
 		Ent (him).set (&qfields::handvel, v0);
 		// VR_PDG_Hold(him);
 		qc::VR_PDG_Hold (Ent (him));
@@ -292,37 +251,19 @@ void VR_BG_Grab (float ask)
 		bi::sprintf (qstr::a_grab_at_the_drawn_weapon, where);
 		qc::VR_Test_Check (held, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(vr_pdg_takes == takes + 1 && VRGetEntWeapon(him, cVR_MainHand) == gun &&
-		t2 = G->vr_pdg_takes == (takes + 1.0f);
-		if (QI (t2))
-		{
-			t3 = E (him)->weapon;
-			t5 = (t3 + (E (him)->weapon2 * 0.0f)) == gun;
-		}
-		t2 = t2 && t5;
-		if (QI (t2))
-		{
-			// VRIsHandWeaponless(v, cVR_MainHand), sprintf("pulled away: the %s in the human's hand (%s)",
-			t5 = E (v)->weapon;
-			t9 = (t5 + (E (v)->weapon2 * 0.0f)) == 0.0f;
-		}
-		t2 = t2 && t9;
+		// VRIsHandWeaponless(v, cVR_MainHand), sprintf("pulled away: the %s in the human's hand (%s)",
+		t2 = (G->vr_pdg_takes == (takes + 1.0f)) && ((E (him)->weapon + (E (him)->weapon2 * 0.0f)) == gun) &&
+		     ((E (v)->weapon + (E (v)->weapon2 * 0.0f)) == 0.0f);
 		// WeaponIdToWeaponName(gun), WeaponIdToWeaponName(VRGetEntWeapon(him, cVR_MainHand))));
 		t7 = qc::WeaponIdToWeaponName (gun).bits ();
-		t9 = E (him)->weapon;
-		I (OFS_RETURN) = qc::WeaponIdToWeaponName (t9 + (E (him)->weapon2 * 0.0f)).id ();
+		I (OFS_RETURN) = qc::WeaponIdToWeaponName (E (him)->weapon + (E (him)->weapon2 * 0.0f)).id ();
 		bi::sprintf (qstr::pulled_away_the_s_in_the, t7, F (OFS_RETURN));
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		// };
 		return;
 	}
 	// VR_Test_Check(!held && vr_pdg_takes == takes && !VRIsHandWeaponless(v, cVR_MainHand),
-	t2 = (!held) && (G->vr_pdg_takes == takes);
-	if (QI (t2))
-	{
-		t7 = E (v)->weapon;
-		t16 = !((t7 + (E (v)->weapon2 * 0.0f)) == 0.0f);
-	}
-	t2 = t2 && t16;
+	t2 = (!held) && (G->vr_pdg_takes == takes) && !((E (v)->weapon + (E (v)->weapon2 * 0.0f)) == 0.0f);
 	// sprintf("a grab off the drawn weapon takes nothing: %s", where));
 	bi::sprintf (qstr::a_grab_off_the_drawn_weapon, where);
 	qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
@@ -357,7 +298,8 @@ void VR_BG_Run (float ask)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BG_Run);
-	float ternary, t0;
+	int t90;
+	float ternary;
 	// if(vr_bg_on != ask)
 	if (G->vr_bg_on != ask)
 	{
@@ -375,8 +317,7 @@ void VR_BG_Run (float ask)
 	// vr_bg_n++;
 	G->vr_bg_n = G->vr_bg_n + 1.0f;
 	// if(!VR_BG_Find())
-	t0 = qc::VR_BG_Find ();
-	if (!QI (t0))
+	if (!QI (qc::VR_BG_Find ()))
 	{
 		// if(vr_bg_n >= VR_BG_GIVEUP)
 		if (G->vr_bg_n >= qk::VR_BG_GIVEUP)
@@ -429,8 +370,7 @@ void VR_BG_Run (float ask)
 		qc::VR_FNK_SetHolsters (G->vr_bg_victim, 31.0f, 31.0f, 6.0f, 6.0f, 4.0f, 4.0f);
 	}
 	// if(ask == 16 || ask == 23 || ask == 24)
-	t0 = (ask == 16.0f) || (ask == 23.0f);
-	if (t0 || (ask == 24.0f))
+	if ((ask == 16.0f) || (ask == 23.0f) || (ask == 24.0f))
 	{
 		// if(!vr_bg_ready && vr_bg_n >= VR_DMT_HOLD)
 		if ((!G->vr_bg_ready) && (G->vr_bg_n >= qk::VR_DMT_HOLD))
@@ -438,23 +378,15 @@ void VR_BG_Run (float ask)
 			// vr_bg_ready = TRUE;
 			G->vr_bg_ready = 1.0f;
 			// vr_bg_victim.ishuman ? 1 : 0, vr_dmt_human.netname, WeaponIdToWeaponName(VRGetEntWeapon(vr_bg_victim,
-			if (E (G->vr_bg_victim)->ishuman != 0.0f)
-			{
-				ternary = 1.0f;
-			}
-			else
-			{
-				ternary = 0.0f;
-				// cVR_MainHand))));
-			}
-			t0 = E (G->vr_bg_victim)->weapon;
-			I (OFS_RETURN) = qc::WeaponIdToWeaponName (t0 + (E (G->vr_bg_victim)->weapon2 * 0.0f)).id ();
+			// cVR_MainHand))));
+			ternary = E (G->vr_bg_victim)->ishuman != 0.0f ? 1.0f : 0.0f;
+			t90 = qc::WeaponIdToWeaponName (E (G->vr_bg_victim)->weapon + (E (G->vr_bg_victim)->weapon2 * 0.0f)).id ();
 			qc::VR_Test_Print (Str (
 			    QI (bi::sprintf (qstr::dmtest_hold_s_human_g_held,
 			                     E (G->vr_bg_victim)->netname.bits (),
 			                     ternary,
 			                     E (G->vr_dmt_human)->netname.bits (),
-			                     F (OFS_RETURN))
+			                     QF (t90))
 			            .bits ())));
 		}
 		// return;
@@ -475,13 +407,10 @@ void VR_BotGrabTest_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BotGrabTest_Frame);
 	float ask;
-	bool t0;
 	// float ask = cvar_hget(cvarh_vr_dm_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
 	// if((ask >= 16 && ask <= 18) || ask == 23 || ask == 24) { VR_BG_Run(ask); }
-	t0 = (ask >= 16.0f) && (ask <= 18.0f);
-	t0 = t0 || (ask == 23.0f);
-	if (t0 || (ask == 24.0f))
+	if (((ask >= 16.0f) && (ask <= 18.0f)) || (ask == 23.0f) || (ask == 24.0f))
 	{
 		qc::VR_BG_Run (ask);
 		// };

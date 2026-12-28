@@ -13,18 +13,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 constexpr int angles_y = 20;
 constexpr int oldorigin = 13;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -195,7 +189,6 @@ void ad_func_button_wait ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_button_wait);
 	const Ent self = game::self ();
-	int t0;
 	// self.state = ad_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
@@ -204,8 +197,7 @@ void ad_func_button_wait ()
 		return;
 	}
 	// self.nextthink = self.ltime + self.wait;
-	t0 = QI (self->ltime + self->wait);
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, self->ltime + self->wait);
 	// self.think = ad_func_button_return;
 	self.set (&qfields::think, game::Fn (fnum::ad_func_button_return));
 	// ad_activator = self.enemy;
@@ -333,15 +325,13 @@ void ad_func_button_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_button_on);
-	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
-	self.set (&qfields::spawnflags, t0);
+	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_PUSH;
@@ -425,12 +415,9 @@ void ad_func_button ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_button);
-	float t0;
-	int t1;
 	glm::vec3 v0, v1;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -524,15 +511,13 @@ void ad_func_button ()
 	QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
 	QSETV3 (G->self, fld::oldorigin, 522913, QV (OFS_RETURN));
 	// if (ad_check_nightmare() == ad_TRUE) { ad_entity_hide(self); return; }
-	F (OFS_RETURN) = qc::ad_check_nightmare (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_nightmare (game::self ()) == 1.0f)
 	{
 		qc::ad_entity_hide (G->self);
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) { ad_entity_hide(self); return; }
-	F (OFS_RETURN) = qc::ad_check_coop (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_coop (game::self ()) == 1.0f)
 	{
 		qc::ad_entity_hide (G->self);
 		return;
@@ -540,8 +525,7 @@ void ad_func_button ()
 	// if (self.height > 0) self.pos2 = self.pos1 + (self.movedir*self.height);
 	if (E (G->self)->height > 0.0f)
 	{
-		v0 = E (G->self)->pos1 + (E (G->self)->movedir * E (G->self)->height);
-		game::self ().set (&qfields::pos2, v0);
+		game::self ().set (&qfields::pos2, E (G->self)->pos1 + (E (G->self)->movedir * E (G->self)->height));
 		// else {
 		// self.pos2 = self.pos1 + self.movedir*(fabs(self.movedir*self.size) - self.lip);
 	}
@@ -553,13 +537,8 @@ void ad_func_button ()
 		game::self ().set (&qfields::pos2, v0);
 		// if (self.spawnflags & ad_BUTTON_STARTDIS && self.targetname == "") {
 	}
-	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_BUTTON_STARTDIS);
-	t1 = QI (t0 != 0.0f);
-	if (t1)
-	{
-		t1 = QI (QCPP_SEQ (E (G->self)->targetname, qstr::empty));
-	}
-	if (t0 && QF (t1))
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_BUTTON_STARTDIS) &&
+	    QCPP_SEQ (E (G->self)->targetname, qstr::empty))
 	{
 		// dprint("\b[BUTTON]\b Starting DISABLED with no targetname!\n");
 		bi::dprint (qstr::starting_disabled_with_no_targetname_nl);
@@ -571,13 +550,7 @@ void ad_func_button ()
 		return;
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF && self.targetname == "") {
-	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF);
-	t1 = QI (t0 != 0.0f);
-	if (t1)
-	{
-		t1 = QI (QCPP_SEQ (E (G->self)->targetname, qstr::empty));
-	}
-	if (t0 && QF (t1))
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) && QCPP_SEQ (E (G->self)->targetname, qstr::empty))
 	{
 		// dprint("\b[BUTTON]\b Starting OFF with no targetname!\n");
 		bi::dprint (qstr::starting_off_with_no_targetname_nl);

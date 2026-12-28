@@ -15,15 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -272,19 +263,13 @@ float VR_HUM_On (float v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_On);
-	float t1 = F (87669); // (read before written on a path: the VM's slot)
-	float t0;
 	if (armed::ogreVariant (v))
 	{
 		return qvr::vr_agogre.value != 0.0f && qc::VR_AGR_InScope () != 0.0f ? 1.0f : 0.0f;
 	}
 	// if(!cvar_hget(cvarh_vr_agrunt_repl_variants) || !cvar_hget(cvarh_vr_agrunt_repl) || !VR_AGR_InScope())
-	t0 = !qbi::cvar_hget (G->cvarh_vr_agrunt_repl_variants);
-	if (!QI (t0))
-	{
-		t1 = !qbi::cvar_hget (G->cvarh_vr_agrunt_repl);
-	}
-	if ((t0 || t1) || !qc::VR_AGR_InScope ())
+	if ((!qbi::cvar_hget (G->cvarh_vr_agrunt_repl_variants) || !qbi::cvar_hget (G->cvarh_vr_agrunt_repl)) ||
+	    !qc::VR_AGR_InScope ())
 	{
 		// return FALSE;
 		return 0.0f;
@@ -302,12 +287,7 @@ float VR_HUM_On (float v)
 		return 0.0f;
 	}
 	// return !VR_AKN_IsKnight(VR_HUM_Row(v)) || cvar_hget(cvarh_vr_agknight);
-	t0 = !qc::VR_AKN_IsKnight (qc::VR_HUM_Row (v));
-	if (!QI (t0))
-	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agknight);
-	}
-	return t0 || F (OFS_RETURN);
+	return !qc::VR_AKN_IsKnight (qc::VR_HUM_Row (v)) || qbi::cvar_hget (G->cvarh_vr_agknight);
 }
 
 // vr_humrepl.qc:109
@@ -315,19 +295,14 @@ float VR_HUM_Replace (float v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_Replace);
-	float kind, hp, ternary, ternary_77503, t0, t1;
+	float t90;
+	float kind, hp, ternary_77503, t0, t1;
 	int me;
 	const armed::OgreVariant* const ogre = armed::ogreVariant (v);
 	// if(vr_am_spawning || vr_agr_hold > 0 || self.vr_mg3_infected || v < 1 || v >= VR_HUM_V_COUNT || !VR_HUM_On(v))
-	t0 = (G->vr_am_spawning || (G->vr_agr_hold > 0.0f)) || E (G->self)->vr_mg3_infected;
-	t0 = t0 || (v < 1.0f);
+	t0 = (G->vr_am_spawning || (G->vr_agr_hold > 0.0f)) || E (G->self)->vr_mg3_infected || (v < 1.0f);
 	t1 = v >= qk::VR_HUM_V_COUNT && !ogre;
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = !qc::VR_HUM_On (v);
-	}
-	if (t0 || t1)
+	if (t0 || t1 || !qc::VR_HUM_On (v))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -339,15 +314,7 @@ float VR_HUM_Replace (float v)
 	// float kind = VR_HUM_Row(v);
 	kind = qc::VR_HUM_Row (v);
 	// float hp = self.health > 0 ? self.health : VR_HUM_Health(v); // (the map's "health", as AD reads it)
-	if (E (G->self)->health > 0.0f)
-	{
-		ternary = E (G->self)->health;
-	}
-	else
-	{
-		ternary = qc::VR_HUM_Health (v);
-	}
-	hp = ternary;
+	hp = E (G->self)->health > 0.0f ? E (G->self)->health : qc::VR_HUM_Health (v);
 	if (ogre)
 	{
 		// (AD's sturdier ones, whatever their health; id's family's: their own spawn's)
@@ -367,18 +334,10 @@ float VR_HUM_Replace (float v)
 	// self.vr_hum_variant = v;
 	game::self ().set (&qfields::vr_hum_variant, v);
 	// self.weapon = VR_HUM_Weapon(v);
-	F (OFS_RETURN) = qc::VR_HUM_Weapon (v);
-	game::self ().set (&qfields::weapon, F (OFS_RETURN));
+	t90 = qc::VR_HUM_Weapon (v);
+	game::self ().set (&qfields::weapon, t90);
 	// self.weaponflags = v == VR_HUM_V_DGUARD ? VR_ADMelee_Flags(VR_ADMELEE_DGUARD) : 0;
-	if (v == qk::VR_HUM_V_DGUARD)
-	{
-		t0 = qc::VR_ADMelee_Flags (qk::VR_ADMELEE_DGUARD);
-		ternary_77503 = t0;
-	}
-	else
-	{
-		ternary_77503 = 0.0f;
-	}
+	ternary_77503 = v == qk::VR_HUM_V_DGUARD ? qc::VR_ADMelee_Flags (qk::VR_ADMELEE_DGUARD) : 0.0f;
 	game::self ().set (&qfields::weaponflags, ternary_77503);
 	// self.weapon2 = 0;
 	game::self ().set (&qfields::weapon2, ogre ? static_cast<float> (ogre->code2) : 0.0f);
@@ -425,7 +384,6 @@ float VR_HUM_Category (Ent e, float wid, float fl)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_Category);
 	float c;
-	int ternary;
 	bool t0, t1;
 	// if(wid < 0)
 	if (wid < 0.0f)
@@ -434,12 +392,8 @@ float VR_HUM_Category (Ent e, float wid, float fl)
 		return 0.0f;
 	}
 	// if(wid == WID_LIGHTNING || wid == WID_LASER_CANNON || wid == WID_MJOLNIR || wid == WID_ADPLASMA ||
-	t0 = (wid == 11.0f) || (wid == 12.0f);
-	t0 = t0 || (wid == 3.0f);
-	t0 = t0 || (wid == 22.0f);
 	// wid == WID_ADCENTURION || wid == WID_ADELIMINATOR || wid == WID_ENFRIFLE)
-	t0 = t0 || (wid == 25.0f);
-	t0 = t0 || (wid == 24.0f);
+	t0 = (wid == 11.0f) || (wid == 12.0f) || (wid == 3.0f) || (wid == 22.0f) || (wid == 25.0f) || (wid == 24.0f);
 	t1 = wid == 16.0f;
 	if (t0 || t1)
 	{
@@ -447,31 +401,15 @@ float VR_HUM_Category (Ent e, float wid, float fl)
 		return qk::VR_HUM_CAT_ENERGY;
 	}
 	// if(VR_AKN_IsKnight(e.vr_ag_kind) ? wid == WID_SWORD && VR_ADMelee_Kind(fl) == 0 : wid == VR_AGR_NativeOf(e.vr_ag_kind))
-	t0 = qc::VR_AKN_IsKnight (E (e)->vr_ag_kind) != 0.0f;
-	if (t0)
-	{
-		t0 = wid == 13.0f;
-		if (t0)
-		{
-			t1 = qc::VR_ADMelee_Kind (fl) == 0.0f;
-		}
-		ternary = QI (t0 && t1);
-	}
-	else
-	{
-		ternary = QI (wid == qc::VR_AGR_NativeOf (E (e)->vr_ag_kind));
-	}
-	if (ternary)
+	if (qc::VR_AKN_IsKnight (E (e)->vr_ag_kind) != 0.0f ? QI ((wid == 13.0f) && (qc::VR_ADMelee_Kind (fl) == 0.0f))
+	                                                    : QI (wid == qc::VR_AGR_NativeOf (E (e)->vr_ag_kind)))
 	{
 		// return VR_HUM_CAT_OWN;
 		return qk::VR_HUM_CAT_OWN;
 	}
 	// if(wid == WID_ROCKET_LAUNCHER || wid == WID_GRENADE_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADROCKET ||
-	t0 = (wid == 10.0f) || (wid == 8.0f);
-	t0 = t0 || (wid == 9.0f);
-	t0 = t0 || (wid == 20.0f);
 	// wid == WID_ADGRENADE)
-	if (t0 || (wid == 21.0f))
+	if ((wid == 10.0f) || (wid == 8.0f) || (wid == 9.0f) || (wid == 20.0f) || (wid == 21.0f))
 	{
 		// return VR_HUM_CAT_EXPLOSIVE;
 		return qk::VR_HUM_CAT_EXPLOSIVE;
@@ -489,8 +427,7 @@ float VR_HUM_Category (Ent e, float wid, float fl)
 		return qk::VR_HUM_CAT_POISON;
 	}
 	// if(wid == WID_NAILGUN || wid == WID_SUPER_NAILGUN || wid == WID_NAILPISTOL)
-	t0 = (wid == 6.0f) || (wid == 7.0f);
-	if (t0 || (wid == 29.0f))
+	if ((wid == 6.0f) || (wid == 7.0f) || (wid == 29.0f))
 	{
 		// return VR_HUM_CAT_NAILS;
 		return qk::VR_HUM_CAT_NAILS;
@@ -512,8 +449,7 @@ void VR_HUM_Look (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_Look);
-	float t1 = F (87669); // (read before written on a path: the VM's slot)
-	float c1, ternary, c2, ternary_77503, c, ternary_77505;
+	float c1, ternary, c2, ternary_77503, c;
 	int t0;
 	// float c1 = e.vr_ag_prop ? VR_HUM_Category(e, e.vr_ag_wid, e.vr_ag_wflags) : 0;
 	if (E (e)->vr_ag_prop)
@@ -540,28 +476,13 @@ void VR_HUM_Look (Ent e)
 	// float c = c1;
 	c = c1;
 	// if(c == 0 || (c == VR_HUM_CAT_MELEE && c2 != 0 && c2 != VR_HUM_CAT_MELEE))
-	t0 = QI (c == 0.0f);
-	if (!t0)
-	{
-		t1 = (c == qk::VR_HUM_CAT_MELEE) && (c2 != 0.0f);
-		t1 = t1 && (c2 != qk::VR_HUM_CAT_MELEE);
-	}
-	if (QF (t0) || t1)
+	if ((c == 0.0f) || ((c == qk::VR_HUM_CAT_MELEE) && (c2 != 0.0f) && (c2 != qk::VR_HUM_CAT_MELEE)))
 	{
 		// c = c2;
 		c = c2;
 	}
 	// e.vr_hum_look = c > 0 ? e.vr_ag_kind * 16 + c : 0; // (AD's armed knights too: the Texture Studio edits them; humlook.txt has no rows of theirs as shipped: AD's skins as they are)
-	t0 = QI (c > 0.0f);
-	if (t0)
-	{
-		ternary_77505 = (E (e)->vr_ag_kind * 16.0f) + c;
-	}
-	else
-	{
-		ternary_77505 = 0.0f;
-	}
-	e.set (&qfields::vr_hum_look, ternary_77505);
+	e.set (&qfields::vr_hum_look, c > 0.0f ? (E (e)->vr_ag_kind * 16.0f) + c : 0.0f);
 	// VR_Attr_Look(e); // (an elite's bit kept: vr_attrs.qc)
 	qc::VR_Attr_Look (e);
 	// };

@@ -10,18 +10,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int origin_x = 10;
 constexpr int origin_y = 11;
 constexpr int origin_z = 12;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -183,7 +177,7 @@ void bot_menu_display ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_menu_display);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
+	float t1;
 	float t0;
 	int h, t, s1, s2, s3, s4, s5, s6, s7, t2;
 	// if(self.impulse > 0 && self.impulse < 11 && self.b_menu)
@@ -334,8 +328,7 @@ void bot_menu_display ()
 					// t = make_waypoint(self.origin + self.view_ofs);
 					t = qc::make_waypoint (E (G->self)->origin + E (G->self)->view_ofs).ofs ();
 					// if(!LinkWays(self.current_way, t))
-					t0 = qc::LinkWays (Ent (QI (E (G->self)->current_way.bits ())), Ent (t));
-					if (!QI (t0))
+					if (!QI (qc::LinkWays (Ent (QI (E (G->self)->current_way.bits ())), Ent (t))))
 					{
 						// sprint(self, "Unable to link them\n");
 						qc::sprint (G->self, qstr::unable_to_link_them_nl);
@@ -346,8 +339,7 @@ void bot_menu_display ()
 					// t = make_waypoint(self.origin + self.view_ofs);
 					t = qc::make_waypoint (E (G->self)->origin + E (G->self)->view_ofs).ofs ();
 					// if(!LinkWays(self.current_way, t))
-					t0 = qc::LinkWays (Ent (QI (E (G->self)->current_way.bits ())), Ent (t));
-					if (!QI (t0))
+					if (!QI (qc::LinkWays (Ent (QI (E (G->self)->current_way.bits ())), Ent (t))))
 					{
 						// sprint(self, "Unable to link old to new\n");
 						qc::sprint (G->self, qstr::unable_to_link_old_to_new);
@@ -360,8 +352,7 @@ void bot_menu_display ()
 					// t = make_waypoint(self.origin + self.view_ofs);
 					t = qc::make_waypoint (E (G->self)->origin + E (G->self)->view_ofs).ofs ();
 					// if(!TeleLinkWays(self.current_way, t))
-					t0 = qc::TeleLinkWays (Ent (QI (E (G->self)->current_way.bits ())), Ent (t));
-					if (!QI (t0))
+					if (!QI (qc::TeleLinkWays (Ent (QI (E (G->self)->current_way.bits ())), Ent (t))))
 					{
 						// sprint(self, "Unable to link them\n");
 						qc::sprint (G->self, qstr::unable_to_link_them_nl);
@@ -1261,9 +1252,8 @@ void bot_menu_display ()
 						if (E (G->self)->current_way)
 						{
 							// if(!LinkWays(self.last_way, self.current_way))
-							t0 = qc::LinkWays (Ent (QI (E (G->self)->last_way.bits ())),
-							                   Ent (QI (E (G->self)->current_way.bits ())));
-							if (!QI (t0))
+							if (!QI (qc::LinkWays (Ent (QI (E (G->self)->last_way.bits ())),
+							                       Ent (QI (E (G->self)->current_way.bits ())))))
 							{
 								// sprint(self, "Unable to link them\n");
 								qc::sprint (G->self, qstr::unable_to_link_them_nl);
@@ -1292,9 +1282,8 @@ void bot_menu_display ()
 						if (E (G->self)->current_way)
 						{
 							// if(!TeleLinkWays(self.last_way, self.current_way))
-							t0 = qc::TeleLinkWays (Ent (QI (E (G->self)->last_way.bits ())),
-							                       Ent (QI (E (G->self)->current_way.bits ())));
-							if (!QI (t0))
+							if (!QI (qc::TeleLinkWays (Ent (QI (E (G->self)->last_way.bits ())),
+							                           Ent (QI (E (G->self)->current_way.bits ())))))
 							{
 								// sprint(self, "Unable to link them\n");
 								qc::sprint (G->self, qstr::unable_to_link_them_nl);
@@ -1349,17 +1338,15 @@ void bot_menu_display ()
 						if (E (G->self)->current_way)
 						{
 							// if(!LinkWays(self.last_way, self.current_way))
-							t0 = qc::LinkWays (Ent (QI (E (G->self)->last_way.bits ())),
-							                   Ent (QI (E (G->self)->current_way.bits ())));
-							if (!QI (t0))
+							if (!QI (qc::LinkWays (Ent (QI (E (G->self)->last_way.bits ())),
+							                       Ent (QI (E (G->self)->current_way.bits ())))))
 							{
 								// sprint(self, "Unable to link 1 to 2\n");
 								qc::sprint (G->self, qstr::unable_to_link_1_to_2);
 							}
 							// if(!LinkWays(self.current_way, self.last_way))
-							t0 = qc::LinkWays (Ent (QI (E (G->self)->current_way.bits ())),
-							                   Ent (QI (E (G->self)->last_way.bits ())));
-							if (!QI (t0))
+							if (!QI (qc::LinkWays (Ent (QI (E (G->self)->current_way.bits ())),
+							                       Ent (QI (E (G->self)->last_way.bits ())))))
 							{
 								// sprint(self, "Unable to link 2 to 1\n");
 								qc::sprint (G->self, qstr::unable_to_link_2_to_1);
@@ -1438,8 +1425,7 @@ void bot_menu_display ()
 						game::self ().set (&qfields::impulse, 0.0f);
 					}
 					// self.b_menu_value = self.b_menu_value * 10 + self.impulse;
-					t0 = (E (G->self)->b_menu_value * 10.0f) + E (G->self)->impulse;
-					game::self ().set (&qfields::b_menu_value, t0);
+					game::self ().set (&qfields::b_menu_value, (E (G->self)->b_menu_value * 10.0f) + E (G->self)->impulse);
 					// self.b_menu_time = 0;
 					game::self ().set (&qfields::b_menu_time, 0.0f);
 					// else if(self.b_menu == 15)
@@ -1883,7 +1869,7 @@ void bot_way_edit ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_way_edit);
-	float f, t0;
+	float f;
 	int t;
 	// if(self.b_menu_value)
 	if (E (G->self)->b_menu_value != 0.0f)
@@ -1972,9 +1958,7 @@ void bot_way_edit ()
 		// bot_menu_display();
 		qc::bot_menu_display ();
 		// if(self.b_menu == floor(saved2/16))
-		t0 = E (G->self)->b_menu;
-		t0 = t0 == qbi::floor (G->saved2 / 16.0f);
-		if (QI (t0))
+		if (E (G->self)->b_menu == qbi::floor (G->saved2 / 16.0f))
 		{
 			// self.b_menu = f;
 			game::self ().set (&qfields::b_menu, f);
@@ -2010,9 +1994,8 @@ void PrintWaypoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PrintWaypoint);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float needcolon;
-	int t, h, t0;
+	int t, h;
 	// if(self.enemy == world)
 	if (self->enemy == G->world)
 	{
@@ -2060,23 +2043,15 @@ void PrintWaypoint (Ent self)
 		return;
 	}
 	// t.origin_x = rint(t.origin_x);
-	F (OFS_RETURN) = qbi::rint (E (t)->origin.x);
-	QSETF (t, fld::origin_x, 438942, F (OFS_RETURN));
+	QSETF (t, fld::origin_x, 438942, qbi::rint (E (t)->origin.x));
 	// t.origin_y = rint(t.origin_y);
-	F (OFS_RETURN) = qbi::rint (E (t)->origin.y);
-	QSETF (t, fld::origin_y, 438946, F (OFS_RETURN));
+	QSETF (t, fld::origin_y, 438946, qbi::rint (E (t)->origin.y));
 	// t.origin_z = rint(t.origin_z);
-	F (OFS_RETURN) = qbi::rint (E (t)->origin.z);
-	QSETF (t, fld::origin_z, 438950, F (OFS_RETURN));
+	QSETF (t, fld::origin_z, 438950, qbi::rint (E (t)->origin.z));
 	// float needcolon = FALSE;
 	needcolon = 0.0f;
 	// if((t.origin_x != saved1) || (t.count == 1))
-	t0 = QI (E (t)->origin.x != G->saved1);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((E (t)->origin.x != G->saved1) || (E (t)->count == 1.0f))
 	{
 		// bprint("saved1 ");
 		bi::bprint (qstr::saved1);
@@ -2092,12 +2067,7 @@ void PrintWaypoint (Ent self)
 		needcolon = 1.0f;
 	}
 	// if((t.origin_y != saved2) || (t.count == 1))
-	t0 = QI (E (t)->origin.y != G->saved2);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((E (t)->origin.y != G->saved2) || (E (t)->count == 1.0f))
 	{
 		// if(needcolon)
 		if (needcolon != 0.0f)
@@ -2125,12 +2095,7 @@ void PrintWaypoint (Ent self)
 		G->saved2 = E (t)->origin.y;
 	}
 	// if((t.origin_z != saved3) || (t.count == 1))
-	t0 = QI (E (t)->origin.z != G->saved3);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((E (t)->origin.z != G->saved3) || (E (t)->count == 1.0f))
 	{
 		// if(needcolon)
 		if (needcolon != 0.0f)
@@ -2168,12 +2133,7 @@ void PrintWaypoint (Ent self)
 		needcolon = 0.0f;
 	}
 	// if((scratch1 != t.target1.count) || t.count == 1)
-	t0 = QI (G->scratch1 != E (E (t)->target1)->count);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((G->scratch1 != E (E (t)->target1)->count) || (E (t)->count == 1.0f))
 	{
 		// needcolon = TRUE;
 		needcolon = 1.0f;
@@ -2189,12 +2149,7 @@ void PrintWaypoint (Ent self)
 		G->scratch1 = E (E (t)->target1)->count;
 	}
 	// if((scratch2 != t.target2.count) || t.count == 1)
-	t0 = QI (G->scratch2 != E (E (t)->target2)->count);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((G->scratch2 != E (E (t)->target2)->count) || (E (t)->count == 1.0f))
 	{
 		// if(needcolon)
 		if (needcolon != 0.0f)
@@ -2222,12 +2177,7 @@ void PrintWaypoint (Ent self)
 		G->scratch2 = E (E (t)->target2)->count;
 	}
 	// if((scratch3 != t.target3.count) || t.count == 1)
-	t0 = QI (G->scratch3 != E (E (t)->target3)->count);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((G->scratch3 != E (E (t)->target3)->count) || (E (t)->count == 1.0f))
 	{
 		// if(needcolon)
 		if (needcolon != 0.0f)
@@ -2255,12 +2205,7 @@ void PrintWaypoint (Ent self)
 		G->scratch3 = E (E (t)->target3)->count;
 	}
 	// if((scratch4 != t.target4.count) || t.count == 1)
-	t0 = QI (G->scratch4 != E (E (t)->target4)->count);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((G->scratch4 != E (E (t)->target4)->count) || (E (t)->count == 1.0f))
 	{
 		// if(needcolon)
 		if (needcolon != 0.0f)
@@ -2395,14 +2340,11 @@ void PrintQCWaypoint (Ent self)
 	// bprint("    make_way(");
 	bi::bprint (qstr::make_way);
 	// t.origin_x = rint(t.origin_x);
-	F (OFS_RETURN) = qbi::rint (E (t)->origin.x);
-	QSETF (t, fld::origin_x, 439200, F (OFS_RETURN));
+	QSETF (t, fld::origin_x, 439200, qbi::rint (E (t)->origin.x));
 	// t.origin_y = rint(t.origin_y);
-	F (OFS_RETURN) = qbi::rint (E (t)->origin.y);
-	QSETF (t, fld::origin_y, 439204, F (OFS_RETURN));
+	QSETF (t, fld::origin_y, 439204, qbi::rint (E (t)->origin.y));
 	// t.origin_z = rint(t.origin_z);
-	F (OFS_RETURN) = qbi::rint (E (t)->origin.z);
-	QSETF (t, fld::origin_z, 439208, F (OFS_RETURN));
+	QSETF (t, fld::origin_z, 439208, qbi::rint (E (t)->origin.z));
 	// h = vtos(t.origin);
 	h = bi::vtos (E (t)->origin).id ();
 	// bprint(h);
@@ -2511,14 +2453,11 @@ void PrintBSPWaypoint (Ent self)
 	// bprint("{\n\"classname\" \"waypoint\"\n\"origin\" \"");
 	bi::bprint (qstr::nl_classname_waypoint_nl_origin);
 	// t.origin_x = rint(t.origin_x);
-	F (OFS_RETURN) = qbi::rint (E (t)->origin.x);
-	QSETF (t, fld::origin_x, 439310, F (OFS_RETURN));
+	QSETF (t, fld::origin_x, 439310, qbi::rint (E (t)->origin.x));
 	// t.origin_y = rint(t.origin_y);
-	F (OFS_RETURN) = qbi::rint (E (t)->origin.y);
-	QSETF (t, fld::origin_y, 439314, F (OFS_RETURN));
+	QSETF (t, fld::origin_y, 439314, qbi::rint (E (t)->origin.y));
 	// t.origin_z = rint(t.origin_z);
-	F (OFS_RETURN) = qbi::rint (E (t)->origin.z);
-	QSETF (t, fld::origin_z, 439318, F (OFS_RETURN));
+	QSETF (t, fld::origin_z, 439318, qbi::rint (E (t)->origin.z));
 	// h = ftos(t.origin_x);
 	h = bi::ftos (E (t)->origin.x).id ();
 	// bprint(h);
@@ -2621,9 +2560,8 @@ void SaveWaypoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SaveWaypoint);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float needcolon;
-	int t, h, j, k, l, t0;
+	int t, h, j, k, l;
 	// if(self.enemy == world)
 	if (self->enemy == G->world)
 	{
@@ -2703,23 +2641,15 @@ void SaveWaypoint (Ent self)
 		return;
 	}
 	// t.origin_x = rint(t.origin_x);
-	F (OFS_RETURN) = qbi::rint (E (t)->origin.x);
-	QSETF (t, fld::origin_x, 439502, F (OFS_RETURN));
+	QSETF (t, fld::origin_x, 439502, qbi::rint (E (t)->origin.x));
 	// t.origin_y = rint(t.origin_y);
-	F (OFS_RETURN) = qbi::rint (E (t)->origin.y);
-	QSETF (t, fld::origin_y, 439506, F (OFS_RETURN));
+	QSETF (t, fld::origin_y, 439506, qbi::rint (E (t)->origin.y));
 	// t.origin_z = rint(t.origin_z);
-	F (OFS_RETURN) = qbi::rint (E (t)->origin.z);
-	QSETF (t, fld::origin_z, 439510, F (OFS_RETURN));
+	QSETF (t, fld::origin_z, 439510, qbi::rint (E (t)->origin.z));
 	// float needcolon = FALSE;
 	needcolon = 0.0f;
 	// if((t.origin_x != saved1) || (t.count == 1))
-	t0 = QI (E (t)->origin.x != G->saved1);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((E (t)->origin.x != G->saved1) || (E (t)->count == 1.0f))
 	{
 		// write(file, "saved1 ");
 		bi::write (G->file, qstr::saved1.id ());
@@ -2735,12 +2665,7 @@ void SaveWaypoint (Ent self)
 		needcolon = 1.0f;
 	}
 	// if((t.origin_y != saved2) || (t.count == 1))
-	t0 = QI (E (t)->origin.y != G->saved2);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((E (t)->origin.y != G->saved2) || (E (t)->count == 1.0f))
 	{
 		// if(needcolon)
 		if (needcolon != 0.0f)
@@ -2768,12 +2693,7 @@ void SaveWaypoint (Ent self)
 		G->saved2 = E (t)->origin.y;
 	}
 	// if((t.origin_z != saved3) || (t.count == 1))
-	t0 = QI (E (t)->origin.z != G->saved3);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((E (t)->origin.z != G->saved3) || (E (t)->count == 1.0f))
 	{
 		// if(needcolon)
 		if (needcolon != 0.0f)
@@ -2811,12 +2731,7 @@ void SaveWaypoint (Ent self)
 		needcolon = 0.0f;
 	}
 	// if((scratch1 != t.target1.count) || t.count == 1)
-	t0 = QI (G->scratch1 != E (E (t)->target1)->count);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((G->scratch1 != E (E (t)->target1)->count) || (E (t)->count == 1.0f))
 	{
 		// needcolon = TRUE;
 		needcolon = 1.0f;
@@ -2832,12 +2747,7 @@ void SaveWaypoint (Ent self)
 		G->scratch1 = E (E (t)->target1)->count;
 	}
 	// if((scratch2 != t.target2.count) || t.count == 1)
-	t0 = QI (G->scratch2 != E (E (t)->target2)->count);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((G->scratch2 != E (E (t)->target2)->count) || (E (t)->count == 1.0f))
 	{
 		// if(needcolon)
 		if (needcolon != 0.0f)
@@ -2865,12 +2775,7 @@ void SaveWaypoint (Ent self)
 		G->scratch2 = E (E (t)->target2)->count;
 	}
 	// if((scratch3 != t.target3.count) || t.count == 1)
-	t0 = QI (G->scratch3 != E (E (t)->target3)->count);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((G->scratch3 != E (E (t)->target3)->count) || (E (t)->count == 1.0f))
 	{
 		// if(needcolon)
 		if (needcolon != 0.0f)
@@ -2898,12 +2803,7 @@ void SaveWaypoint (Ent self)
 		G->scratch3 = E (E (t)->target3)->count;
 	}
 	// if((scratch4 != t.target4.count) || t.count == 1)
-	t0 = QI (G->scratch4 != E (E (t)->target4)->count);
-	if (!t0)
-	{
-		t1 = E (t)->count == 1.0f;
-	}
-	if (QF (t0) || t1)
+	if ((G->scratch4 != E (E (t)->target4)->count) || (E (t)->count == 1.0f))
 	{
 		// if(needcolon)
 		if (needcolon != 0.0f)

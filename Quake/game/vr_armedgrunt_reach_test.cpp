@@ -14,9 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
@@ -24,9 +21,6 @@ constexpr int velocity = 16;
 constexpr int v_angle_y = 71;
 constexpr int velocity_y = 17;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -260,10 +254,9 @@ void VR_AGMR_Watch (Ent pl, Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGMR_Watch);
-	float t1 = F (87732); // (read before written on a path: the VM's slot)
 	float d, on, hit, t0;
 	int met;
-	glm::vec3 dir, v0;
+	glm::vec3 dir;
 	// float d = VR_AGMR_Dist(g, pl);
 	d = qc::VR_AGMR_Dist (g_, pl);
 	// if(g.vr_ag_strikes != vr_agmr_strikes)
@@ -272,8 +265,7 @@ void VR_AGMR_Watch (Ent pl, Ent g_)
 		// vr_agmr_strikes = g.vr_ag_strikes;
 		G->vr_agmr_strikes = E (g_)->vr_ag_strikes;
 		// if(vr_agmr_actat && !vr_agmr_struck && vr_agmr_actph == vr_agmr_phase)
-		t1 = G->vr_agmr_actph == G->vr_agmr_phase;
-		if ((G->vr_agmr_actat && (!G->vr_agmr_struck)) && t1)
+		if ((G->vr_agmr_actat && (!G->vr_agmr_struck)) && (G->vr_agmr_actph == G->vr_agmr_phase))
 		{
 			// vr_agmr_struck = 1;
 			G->vr_agmr_struck = 1.0f;
@@ -296,31 +288,16 @@ void VR_AGMR_Watch (Ent pl, Ent g_)
 			}
 		}
 	}
-	t0 = E (g_)->vr_ag_act != 0.0f;
-	if (QI (t0))
-	{
-		t1 = E (g_)->vr_ag_act != qk::VR_AGP_SHOVE;
-	}
-	on = (t0 && t1) && E (g_)->vr_ag_act != qk::VR_AGP_CAST;
+	on = ((E (g_)->vr_ag_act != 0.0f) && (E (g_)->vr_ag_act != qk::VR_AGP_SHOVE)) && E (g_)->vr_ag_act != qk::VR_AGP_CAST;
 	// if(vr_agmr_actat && (!on || g.vr_ag_act_at != vr_agmr_actat) && vr_agmr_actph != vr_agmr_phase)
-	t0 = G->vr_agmr_actat != 0.0f;
-	if (QI (t0))
-	{
-		t0 = !on || E (g_)->vr_ag_act_at != G->vr_agmr_actat;
-	}
-	t1 = G->vr_agmr_actph != G->vr_agmr_phase;
-	if ((G->vr_agmr_actat && t0) && t1)
+	t0 = (G->vr_agmr_actat != 0.0f) && (!on || E (g_)->vr_ag_act_at != G->vr_agmr_actat);
+	if ((G->vr_agmr_actat && t0) && (G->vr_agmr_actph != G->vr_agmr_phase))
 	{
 		// vr_agmr_actat = 0; // (begun before you moved: not the phase's)
 		G->vr_agmr_actat = 0.0f;
 	}
 	// if(vr_agmr_actat && (!on || g.vr_ag_act_at != vr_agmr_actat))
-	t0 = G->vr_agmr_actat != 0.0f;
-	if (QI (t0))
-	{
-		t0 = !on || E (g_)->vr_ag_act_at != G->vr_agmr_actat;
-	}
-	if (G->vr_agmr_actat && t0)
+	if (G->vr_agmr_actat && (G->vr_agmr_actat != 0.0f) && (!on || E (g_)->vr_ag_act_at != G->vr_agmr_actat))
 	{
 		// float hit = vr_ag_player_dmg > vr_agmr_dmg0;
 		hit = G->vr_ag_player_dmg > G->vr_agmr_dmg0;
@@ -336,20 +313,18 @@ void VR_AGMR_Watch (Ent pl, Ent g_)
 			// vector dir = normalize(g.handvel);
 			dir = qbi::normalize (E (g_)->handvel);
 			// traceline(g.handpos - dir * 6, g.handpos + dir * 85, MOVE_HITMODEL_MELEE, g);
-			v0 = E (g_)->handpos - (dir * 6.0f);
-			bi::traceline (v0, E (g_)->handpos + (dir * 85.0f), qk::MOVE_HITMODEL_MELEE, g_);
+			bi::traceline (E (g_)->handpos - (dir * 6.0f), E (g_)->handpos + (dir * 85.0f), qk::MOVE_HITMODEL_MELEE, g_);
 			// vr_drp_parries);
 			met = bi::sprintf (qstr::the_line_met_s_at_2f, E (G->trace_ent)->classname.bits (), G->trace_fraction, G->vr_drp_parries)
 			          .id ();
 			// "its tip %v, its way %v: %s)", vr_agmr_phase, vr_agmr_d0, d, g.handpos - pl.origin,
-			v0 = E (g_)->handpos - E (pl)->origin;
 			// g.muzzlepos - pl.origin, dir, met));
 			qc::VR_AGT_Print (Str (QI (
 			    bi::sprintf (qstr::melee_reach_an_attack_missed_phase,
 			                 G->vr_agmr_phase,
 			                 G->vr_agmr_d0,
 			                 d,
-			                 v0,
+			                 E (g_)->handpos - E (pl)->origin,
 			                 E (g_)->muzzlepos - E (pl)->origin,
 			                 dir,
 			                 met)
@@ -386,16 +361,16 @@ void VR_AGMR_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGMR_Frame);
-	float k, w, done, t, dA, ternary, standOk, heldOk, ok, t0, t1;
+	float t91, t92;
+	int t90;
+	float k, w, done, t, dA, standOk, heldOk, ok, t0;
 	int pl, g_, ternary_77508, inC, ternary_77512, what;
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
 	g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agmr_trial == 0 && vr_agmr_phase == 0 && !vr_agmr_yaw)
-	t0 = (G->vr_agmr_trial == 0.0f) && (G->vr_agmr_phase == 0.0f);
-	t1 = !G->vr_agmr_yaw;
-	if (t0 && t1)
+	if ((G->vr_agmr_trial == 0.0f) && (G->vr_agmr_phase == 0.0f) && !G->vr_agmr_yaw)
 	{
 		// vr_agmr_home = pl.origin;
 		G->vr_agmr_home = E (pl)->origin;
@@ -439,12 +414,7 @@ void VR_AGMR_Frame ()
 		{
 			t0 = QCPP_SNE (E (g_)->classname, qstr::empty);
 		}
-		t0 = QF (g_) && t0;
-		if (QI (t0))
-		{
-			t1 = E (g_)->health > 0.0f;
-		}
-		if (t0 && t1)
+		if (QF (g_) && t0 && (E (g_)->health > 0.0f))
 		{
 			qc::VR_AGT_Remove (Ent (g_));
 		}
@@ -473,13 +443,13 @@ void VR_AGMR_Frame ()
 		G->vr_agmr_s = qc::VR_AG_MeleeStandoff (Ent (g_));
 		// "standoff %.1f (raw %.1f)", vr_agmr_trial, VR_AGMR_Kind(k), VR_AGMR_Name(w), vr_ag_msp_len,
 		t0 = qc::VR_AGMR_Kind (k).bits ();
-		I (OFS_RETURN) = qc::VR_AGMR_Name (w).id ();
+		t90 = qc::VR_AGMR_Name (w).id ();
 		// vr_ag_msp_arm, vr_agmr_s, vr_ag_msp_raw));
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (qstr::melee_reach_trial_g_s_with,
 		                 G->vr_agmr_trial,
 		                 t0,
-		                 F (OFS_RETURN),
+		                 QF (t90),
 		                 G->vr_ag_msp_len,
 		                 G->vr_ag_msp_arm,
 		                 G->vr_agmr_s,
@@ -519,17 +489,7 @@ void VR_AGMR_Frame ()
 	// float done = FALSE;
 	done = 0.0f;
 	// if(!g || g.classname == "" || g.health <= 0)
-	t0 = QCPP_ENOT (g_);
-	if (!QI (t0))
-	{
-		t1 = QCPP_SEQ (E (g_)->classname, qstr::empty);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = E (g_)->health <= 0.0f;
-	}
-	if (t0 || t1)
+	if (QCPP_ENOT (g_) || QCPP_SEQ (E (g_)->classname, qstr::empty) || (E (g_)->health <= 0.0f))
 	{
 		// vr_agmr_stuck = 1;
 		G->vr_agmr_stuck = 1.0f;
@@ -546,12 +506,11 @@ void VR_AGMR_Frame ()
 		// VR_AGMR_Watch(pl, g);
 		qc::VR_AGMR_Watch (Ent (pl), Ent (g_));
 		// if(vr_agmr_phase == 3 && !vr_agmr_placed)
-		t1 = !G->vr_agmr_placed;
-		if ((G->vr_agmr_phase == 3.0f) && t1)
+		if ((G->vr_agmr_phase == 3.0f) && !G->vr_agmr_placed)
 		{
 			// vr_agmr_placed = fabs(VR_AGMR_Dist(g, pl) - vr_agmr_dC0) <= 4;
-			F (OFS_RETURN) = qc::VR_AGMR_Dist (Ent (g_), Ent (pl));
-			G->vr_agmr_placed = qbi::fabs (F (OFS_RETURN) - G->vr_agmr_dC0) <= 4.0f;
+			t91 = qc::VR_AGMR_Dist (Ent (g_), Ent (pl));
+			G->vr_agmr_placed = qbi::fabs (t91 - G->vr_agmr_dC0) <= 4.0f;
 			// if(!vr_agmr_placed)
 			if (!QI (G->vr_agmr_placed))
 			{
@@ -565,9 +524,9 @@ void VR_AGMR_Frame ()
 		if (t > 12.0f)
 		{
 			// VR_AGMR_Dist(g, pl)));
-			F (OFS_RETURN) = qc::VR_AGMR_Dist (Ent (g_), Ent (pl));
-			qc::VR_AGT_Print (Str (QI (
-			    bi::sprintf (qstr::melee_reach_phase_g_timed_out, G->vr_agmr_phase, G->vr_agmr_n, F (OFS_RETURN)).bits ())));
+			t92 = qc::VR_AGMR_Dist (Ent (g_), Ent (pl));
+			qc::VR_AGT_Print (Str (
+			    QI (bi::sprintf (qstr::melee_reach_phase_g_timed_out, G->vr_agmr_phase, G->vr_agmr_n, t92).bits ())));
 			// vr_agmr_stuck = 1;
 			G->vr_agmr_stuck = 1.0f;
 			// done = TRUE;
@@ -576,12 +535,10 @@ void VR_AGMR_Frame ()
 		}
 		else
 		{
-			t1 = G->vr_agmr_n >= 3.0f;
-			if ((G->vr_agmr_phase == 1.0f) && t1)
+			if ((G->vr_agmr_phase == 1.0f) && (G->vr_agmr_n >= 3.0f))
 			{
 				// VR_AGMR_PlaceYou(pl, g, VR_AGMR_Dist(g, pl) + 80);
-				t0 = qc::VR_AGMR_Dist (Ent (g_), Ent (pl)) + 80.0f;
-				qc::VR_AGMR_PlaceYou (Ent (pl), Ent (g_), t0);
+				qc::VR_AGMR_PlaceYou (Ent (pl), Ent (g_), qc::VR_AGMR_Dist (Ent (g_), Ent (pl)) + 80.0f);
 				// vr_agmr_phase = 2;
 				G->vr_agmr_phase = 2.0f;
 				// vr_agmr_at = time;
@@ -592,8 +549,7 @@ void VR_AGMR_Frame ()
 			}
 			else
 			{
-				t1 = G->vr_agmr_n >= 1.0f;
-				if ((G->vr_agmr_phase == 2.0f) && t1)
+				if ((G->vr_agmr_phase == 2.0f) && (G->vr_agmr_n >= 1.0f))
 				{
 					// if(vr_agmr_s > 0)
 					if (G->vr_agmr_s > 0.0f)
@@ -621,8 +577,7 @@ void VR_AGMR_Frame ()
 				}
 				else
 				{
-					t1 = G->vr_agmr_n >= 1.0f;
-					if ((G->vr_agmr_phase == 3.0f) && t1)
+					if ((G->vr_agmr_phase == 3.0f) && (G->vr_agmr_n >= 1.0f))
 					{
 						// done = TRUE;
 						done = 1.0f;
@@ -638,31 +593,14 @@ void VR_AGMR_Frame ()
 		return;
 	}
 	// float dA = vr_agmr_dn > 0 ? vr_agmr_dsum / vr_agmr_dn : -1;
-	if (G->vr_agmr_dn > 0.0f)
-	{
-		ternary = G->vr_agmr_dsum / G->vr_agmr_dn;
-	}
-	else
-	{
-		ternary = -1.0f;
-	}
-	dA = ternary;
+	dA = G->vr_agmr_dn > 0.0f ? G->vr_agmr_dsum / G->vr_agmr_dn : -1.0f;
 	// float standOk = vr_agmr_s > 0 ? fabs(dA - vr_agmr_s) <= 8 : dA > 0 && dA <= 62;
-	if (G->vr_agmr_s > 0.0f)
-	{
-		ternary_77508 = QI (qbi::fabs (dA - G->vr_agmr_s) <= 8.0f);
-	}
-	else
-	{
-		t1 = dA <= 62.0f;
-		ternary_77508 = QI ((dA > 0.0f) && t1);
-	}
+	ternary_77508 = G->vr_agmr_s > 0.0f ? QI (qbi::fabs (dA - G->vr_agmr_s) <= 8.0f) : QI ((dA > 0.0f) && (dA <= 62.0f));
 	standOk = QF (ternary_77508);
 	// float heldOk = vr_agmr_s <= 0 || (vr_agmr_dC > 0 && vr_agmr_dC <= vr_agmr_dC0 + 6);
 	heldOk = G->vr_agmr_s <= 0.0f || (G->vr_agmr_dC > 0.0f && G->vr_agmr_dC <= (G->vr_agmr_dC0 + 6.0f));
 	// float ok = !vr_agmr_stuck && vr_agmr_all > 0 && vr_agmr_hits == vr_agmr_all && standOk && heldOk;
-	t0 = (!G->vr_agmr_stuck) && (G->vr_agmr_all > 0.0f);
-	ok = ((t0 && (G->vr_agmr_hits == G->vr_agmr_all)) && standOk) && heldOk;
+	ok = (((!G->vr_agmr_stuck) && (G->vr_agmr_all > 0.0f) && (G->vr_agmr_hits == G->vr_agmr_all)) && standOk) && heldOk;
 	// string inC = vr_agmr_s > 0 ? sprintf("stepped in to %.0f, it struck from %.1f", vr_agmr_dC0, vr_agmr_dC) :
 	if (G->vr_agmr_s > 0.0f)
 	{

@@ -15,18 +15,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int target = 90;
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -237,19 +231,11 @@ void ad_idchthon_missile (glm::vec3 ad_orgofs)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_idchthon_missile);
 	float ad_projlen;
-	int t2 = I (86474); // (read before written on a path: the VM's slot)
-	int t1;
 	glm::vec3 ad_offang, ad_org, ad_vec, ad_dir, ad_mdest, ad_avel, v0;
 	// if (!self.enemy || self.enemy.health < 1 ||
-	t1 = QI (QCPP_ENOT (E (G->self)->enemy));
-	if (!t1)
-	{
-		t2 = QI (E (E (G->self)->enemy)->health < 1.0f);
-	}
-	t1 = QI (QF (t1) || QF (t2));
 	// ad_intermission_running > 0 || ad_cinematic_running > 0) {
-	t1 = QI (QF (t1) || (G->ad_intermission_running > 0.0f));
-	if (QF (t1) || (G->ad_cinematic_running > 0.0f))
+	if (QCPP_ENOT (E (G->self)->enemy) || (E (E (G->self)->enemy)->health < 1.0f) ||
+	    (G->ad_intermission_running > 0.0f) || (G->ad_cinematic_running > 0.0f))
 	{
 		// self.ad_th_stand();
 		QCALLD (E (G->self)->ad_th_stand);
@@ -470,7 +456,6 @@ void ad_lightning_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lightning_use);
-	float t0, t1;
 	// if (ad_lightning_end >= time + 1) return;
 	if (G->ad_lightning_end >= (G->time + 1.0f))
 	{
@@ -481,8 +466,7 @@ void ad_lightning_use ()
 	// ad_le2 = find( ad_le1, target, "lightning");
 	G->ad_le2 = Ent (bi::find (G->ad_le1, fld::target, qstr::lightning).ofs ());
 	// if (!ad_le1 || !ad_le2) {
-	t1 = QCPP_ENOT (G->ad_le2);
-	if (QCPP_ENOT (G->ad_le1) || t1)
+	if (QCPP_ENOT (G->ad_le1) || QCPP_ENOT (G->ad_le2))
 	{
 		// dprint ("\b[CHTHON]\b missing lightning targets\n");
 		bi::dprint (qstr::missing_lightning_targets_nl);
@@ -490,24 +474,11 @@ void ad_lightning_use ()
 		return;
 	}
 	// (ad_le1.state != ad_STATE_TOP && ad_le1.state != ad_STATE_BOTTOM)
-	t0 = E (G->ad_le1)->state != qk::STATE_TOP;
-	if (QI (t0))
-	{
-		t1 = E (G->ad_le1)->state != qk::STATE_BOTTOM;
-	}
-	t0 = t0 && t1;
 	// || (ad_le2.state != ad_STATE_TOP && ad_le2.state != ad_STATE_BOTTOM)
-	if (!QI (t0))
-	{
-		t1 = E (G->ad_le2)->state != qk::STATE_TOP && E (G->ad_le2)->state != qk::STATE_BOTTOM;
-	}
-	t0 = t0 || t1;
 	// || (ad_le1.state != ad_le2.state) )
-	if (!QI (t0))
-	{
-		t1 = E (G->ad_le1)->state != E (G->ad_le2)->state;
-	}
-	if (t0 || t1)
+	if (((E (G->ad_le1)->state != qk::STATE_TOP) && (E (G->ad_le1)->state != qk::STATE_BOTTOM)) ||
+	    (E (G->ad_le2)->state != qk::STATE_TOP && E (G->ad_le2)->state != qk::STATE_BOTTOM) ||
+	    (E (G->ad_le1)->state != E (G->ad_le2)->state))
 	{
 		// { return; }
 		return;
@@ -617,8 +588,7 @@ void ad_monster_boss (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_boss);
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

@@ -69,9 +69,6 @@ constexpr int ad_reset_health = 3124;
 constexpr int ad_classtype = 3226;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -260,16 +257,14 @@ void ad_display_ammostats (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_ammostats);
-	float ad_statloop, t0;
+	float ad_statloop;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras (self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly (self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_impulse_playeronly (self) != 0.0f)
 	{
 		return;
 	}
@@ -358,7 +353,7 @@ void ad_ammostats_phase1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ammostats_phase1);
-	float ad_as_shadaxe, ad_as_windowmaker, ad_as_plasmagun, t0, t1;
+	float ad_as_shadaxe, ad_as_windowmaker, ad_as_plasmagun;
 	int ad_entlist;
 	// ad_as_wpnqty = ad_as_shadaxe = ad_as_plasmagun = ad_as_windowmaker = 0;
 	ad_as_windowmaker = 0.0f;
@@ -385,29 +380,15 @@ void ad_ammostats_phase1 (Ent self)
 		if (!ad_entlist)
 			break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_WEAPON) {
-		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (ad_entlist)->ad_classgroup == qk::ad_CG_WEAPON;
-		}
-		if (t0 && t1)
+		if ((float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM) && (E (ad_entlist)->ad_classgroup == qk::ad_CG_WEAPON))
 		{
 			// ad_as_wpnqty = ad_as_wpnqty + 1;
 			G->ad_as_wpnqty = G->ad_as_wpnqty + 1.0f;
 			// if (ad_entlist.ad_classtype == ad_CT_SHOTGUN || ad_entlist.ad_classtype == ad_CT_SUPER_SHOTGUN
-			t0 = E (ad_entlist)->ad_classtype == qk::ad_CT_SHOTGUN;
-			if (!QI (t0))
-			{
-				t1 = E (ad_entlist)->ad_classtype == qk::ad_CT_SUPER_SHOTGUN;
-			}
-			t0 = t0 || t1;
 			// || ad_entlist.ad_classtype == ad_CT_UPGRADE_SSG) {
-			if (!QI (t0))
-			{
-				t1 = E (ad_entlist)->ad_classtype == qk::ad_CT_UPGRADE_SSG;
-			}
-			if (t0 || t1)
+			if ((E (ad_entlist)->ad_classtype == qk::ad_CT_SHOTGUN) ||
+			    (E (ad_entlist)->ad_classtype == qk::ad_CT_SUPER_SHOTGUN) ||
+			    (E (ad_entlist)->ad_classtype == qk::ad_CT_UPGRADE_SSG))
 			{
 				// ad_shellqty[ad_AC_WEAPON] = ad_shellqty[ad_AC_WEAPON] + ad_entlist.aflag;
 				G->ad_shellqty[5] = G->ad_shellqty[5] + E (ad_entlist)->aflag;
@@ -599,13 +580,7 @@ void ad_ammostats_phase1 (Ent self)
 				}
 			}
 		}
-		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (ad_entlist)->ad_classgroup == qk::ad_CG_ARTIFACT;
-		}
-		if (t0 && t1)
+		if ((float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM) && (E (ad_entlist)->ad_classgroup == qk::ad_CG_ARTIFACT))
 		{
 			// if (ad_entlist.ad_classtype == ad_CT_ARTSUIT)
 			if (E (ad_entlist)->ad_classtype == qk::ad_CT_ARTSUIT)
@@ -673,7 +648,7 @@ void ad_ammostats_phase2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ammostats_phase2);
-	float ad_mixedval, t0, t1;
+	float ad_mixedval;
 	int ad_entlist;
 	// ad_as_wpnqty = ad_as_backammo = 0;
 	G->ad_as_backammo = 0.0f;
@@ -691,13 +666,7 @@ void ad_ammostats_phase2 (Ent self)
 		if (!ad_entlist)
 			break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_AMMOITEM) {
-		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (ad_entlist)->ad_classgroup == qk::ad_CG_AMMOITEM;
-		}
-		if (t0 && t1)
+		if ((float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM) && (E (ad_entlist)->ad_classgroup == qk::ad_CG_AMMOITEM))
 		{
 			// if (ad_entlist.ad_classtype == ad_CT_AMMOSHELLS) {
 			if (E (ad_entlist)->ad_classtype == qk::ad_CT_AMMOSHELLS)
@@ -717,13 +686,8 @@ void ad_ammostats_phase2 (Ent self)
 					G->ad_shellqty[1] = G->ad_shellqty[1] + 1.0f;
 					// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN || ad_entlist.use == ad_SUB_regen)
 				}
-				t0 = (float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN);
-				t1 = t0 != 0.0f;
-				if (!QI (t1))
-				{
-					t1 = E (ad_entlist)->use == game::Fn (fnum::ad_SUB_regen);
-				}
-				if (t0 || t1)
+				if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN) ||
+				    (E (ad_entlist)->use == game::Fn (fnum::ad_SUB_regen)))
 				{
 					// ad_shellqty[ad_AC_RESPAWN] = ad_shellqty[ad_AC_RESPAWN] + ad_entlist.aflag;
 					G->ad_shellqty[3] = G->ad_shellqty[3] + E (ad_entlist)->aflag;
@@ -797,13 +761,8 @@ void ad_ammostats_phase2 (Ent self)
 					G->ad_nailqty[1] = G->ad_nailqty[1] + 1.0f;
 					// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN || ad_entlist.use == ad_SUB_regen)
 				}
-				t0 = (float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN);
-				t1 = t0 != 0.0f;
-				if (!QI (t1))
-				{
-					t1 = E (ad_entlist)->use == game::Fn (fnum::ad_SUB_regen);
-				}
-				if (t0 || t1)
+				if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN) ||
+				    (E (ad_entlist)->use == game::Fn (fnum::ad_SUB_regen)))
 				{
 					// ad_nailqty[ad_AC_RESPAWN] = ad_nailqty[ad_AC_RESPAWN] + ad_entlist.aflag;
 					G->ad_nailqty[3] = G->ad_nailqty[3] + E (ad_entlist)->aflag;
@@ -877,13 +836,8 @@ void ad_ammostats_phase2 (Ent self)
 					G->ad_rockqty[1] = G->ad_rockqty[1] + 1.0f;
 					// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN || ad_entlist.use == ad_SUB_regen)
 				}
-				t0 = (float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN);
-				t1 = t0 != 0.0f;
-				if (!QI (t1))
-				{
-					t1 = E (ad_entlist)->use == game::Fn (fnum::ad_SUB_regen);
-				}
-				if (t0 || t1)
+				if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN) ||
+				    (E (ad_entlist)->use == game::Fn (fnum::ad_SUB_regen)))
 				{
 					// ad_rockqty[ad_AC_RESPAWN] = ad_rockqty[ad_AC_RESPAWN] + ad_entlist.aflag;
 					G->ad_rockqty[3] = G->ad_rockqty[3] + E (ad_entlist)->aflag;
@@ -957,13 +911,8 @@ void ad_ammostats_phase2 (Ent self)
 					G->ad_cellqty[1] = G->ad_cellqty[1] + 1.0f;
 					// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN || ad_entlist.use == ad_SUB_regen)
 				}
-				t0 = (float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN);
-				t1 = t0 != 0.0f;
-				if (!QI (t1))
-				{
-					t1 = E (ad_entlist)->use == game::Fn (fnum::ad_SUB_regen);
-				}
-				if (t0 || t1)
+				if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN) ||
+				    (E (ad_entlist)->use == game::Fn (fnum::ad_SUB_regen)))
 				{
 					// ad_cellqty[ad_AC_RESPAWN] = ad_cellqty[ad_AC_RESPAWN] + ad_entlist.aflag;
 					G->ad_cellqty[3] = G->ad_cellqty[3] + E (ad_entlist)->aflag;
@@ -1022,12 +971,7 @@ void ad_ammostats_phase2 (Ent self)
 			}
 			else
 			{
-				t0 = E (ad_entlist)->ad_classtype == qk::ad_CT_AMMOITEMPACK;
-				if (QI (t0))
-				{
-					t1 = E (ad_entlist)->count == 0.0f;
-				}
-				if (t0 && t1)
+				if ((E (ad_entlist)->ad_classtype == qk::ad_CT_AMMOITEMPACK) && (E (ad_entlist)->count == 0.0f))
 				{
 					// ad_mixedval = 0;
 					ad_mixedval = 0.0f;
@@ -1247,7 +1191,6 @@ void ad_ammostats_phase3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ammostats_phase3);
-	float t0, t1;
 	int ad_entlist;
 	// ad_as_monqty = ad_as_monlist = ad_as_finalmonhp = ad_as_zombiehp = 0;
 	G->ad_as_zombiehp = 0.0f;
@@ -1285,16 +1228,13 @@ void ad_ammostats_phase3 (Ent self)
 				G->ad_as_cooponly = G->ad_as_cooponly + 1.0f;
 			}
 			// if (ad_entlist.ad_nightmare && ad_skill != ad_SKILL_NIGHTMARE) {
-			t0 = E (ad_entlist)->ad_nightmare;
-			if (t0 && (G->ad_skill != qk::ad_SKILL_NIGHTMARE))
+			if (E (ad_entlist)->ad_nightmare && (G->ad_skill != qk::ad_SKILL_NIGHTMARE))
 			{
 				// else if (ad_entlist.ad_cooponly && coop == ad_FALSE) {
 			}
 			else
 			{
-				t0 = E (ad_entlist)->ad_cooponly;
-				t1 = G->coop == 0.0f;
-				if (t0 && t1)
+				if (E (ad_entlist)->ad_cooponly && (G->coop == 0.0f))
 				{
 					// else {
 					// ad_as_monqty = ad_as_monqty + 1;
@@ -1329,23 +1269,13 @@ void ad_ammostats_phase3 (Ent self)
 						G->ad_as_mondelay = G->ad_as_mondelay + 1.0f;
 					}
 					// if (ad_entlist.ad_nomonstercount > 0 || ad_entlist.ad_delaymonstercount > 0)
-					t0 = E (ad_entlist)->ad_nomonstercount > 0.0f;
-					if (!QI (t0))
-					{
-						t1 = E (ad_entlist)->ad_delaymonstercount > 0.0f;
-					}
-					if (t0 || t1)
+					if ((E (ad_entlist)->ad_nomonstercount > 0.0f) || (E (ad_entlist)->ad_delaymonstercount > 0.0f))
 					{
 						// ad_as_monnocount = ad_as_monnocount + 1;
 						G->ad_as_monnocount = G->ad_as_monnocount + 1.0f;
 					}
 					// if (ad_entlist.max_health > 0 && !ad_entlist.ad_bossflag) {
-					t0 = E (ad_entlist)->max_health > 0.0f;
-					if (QI (t0))
-					{
-						t1 = !E (ad_entlist)->ad_bossflag;
-					}
-					if (t0 && t1)
+					if ((E (ad_entlist)->max_health > 0.0f) && !E (ad_entlist)->ad_bossflag)
 					{
 						// if (ad_entlist.ad_reset_health > 0)
 						if (E (ad_entlist)->ad_reset_health > 0.0f)
@@ -1399,7 +1329,7 @@ void ad_ammostats_phase4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ammostats_phase4);
-	float t0, t1;
+	float t0;
 	int ad_entlist;
 	// ad_as_armgrnqty = ad_as_armyelqty = ad_as_armredqty = ad_as_armhpqty = 0;
 	G->ad_as_armhpqty = 0.0f;
@@ -1429,13 +1359,7 @@ void ad_ammostats_phase4 (Ent self)
 		if (!ad_entlist)
 			break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_HEALTH) {
-		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (ad_entlist)->ad_classgroup == qk::ad_CG_HEALTH;
-		}
-		if (t0 && t1)
+		if ((float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM) && (E (ad_entlist)->ad_classgroup == qk::ad_CG_HEALTH))
 		{
 			// ad_as_hpqty = ad_as_hpqty + ad_entlist.healamount;
 			G->ad_as_hpqty = G->ad_as_hpqty + E (ad_entlist)->healamount;
@@ -1459,13 +1383,7 @@ void ad_ammostats_phase4 (Ent self)
 			}
 			// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_ARMOR) {
 		}
-		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (ad_entlist)->ad_classgroup == qk::ad_CG_ARMOR;
-		}
-		if (t0 && t1)
+		if ((float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM) && (E (ad_entlist)->ad_classgroup == qk::ad_CG_ARMOR))
 		{
 			// ad_as_armhpqty = ad_as_armhpqty + ad_entlist.armorvalue;
 			G->ad_as_armhpqty = G->ad_as_armhpqty + E (ad_entlist)->armorvalue;
@@ -1490,12 +1408,7 @@ void ad_ammostats_phase4 (Ent self)
 			// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classtype == ad_CT_ARMORITEMPACK) {
 		}
 		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (ad_entlist)->ad_classtype == qk::ad_CT_ARMORITEMPACK;
-		}
-		if (t0 && t1)
+		if (t0 && (t0 != 0.0f) && (E (ad_entlist)->ad_classtype == qk::ad_CT_ARMORITEMPACK))
 		{
 			// if (ad_entlist.armorvalue > 0) {
 			if (E (ad_entlist)->armorvalue > 0.0f)
@@ -1503,12 +1416,7 @@ void ad_ammostats_phase4 (Ent self)
 				// ad_as_backarmqty = ad_as_backarmqty + ad_entlist.armorvalue;
 				G->ad_as_backarmqty = G->ad_as_backarmqty + E (ad_entlist)->armorvalue;
 				// if (ad_entlist.armortype == ad_ARMOR_GRN_TYPE || ad_entlist.armortype == 0)
-				t0 = E (ad_entlist)->armortype == qk::ad_ARMOR_GRN_TYPE;
-				if (!QI (t0))
-				{
-					t1 = E (ad_entlist)->armortype == 0.0f;
-				}
-				if (t0 || t1)
+				if ((E (ad_entlist)->armortype == qk::ad_ARMOR_GRN_TYPE) || (E (ad_entlist)->armortype == 0.0f))
 				{
 					// ad_as_backgrnqty = ad_as_backgrnqty + 1;
 					G->ad_as_backgrnqty = G->ad_as_backgrnqty + 1.0f;
@@ -1526,12 +1434,8 @@ void ad_ammostats_phase4 (Ent self)
 					G->ad_as_backredqty = G->ad_as_backredqty + 1.0f;
 				}
 				// if (ad_entlist.armortype != ad_ARMOR_YEL_TYPE && ad_entlist.armortype != ad_ARMOR_RED_TYPE)
-				t0 = E (ad_entlist)->armortype != qk::ad_ARMOR_YEL_TYPE;
-				if (QI (t0))
-				{
-					t1 = E (ad_entlist)->armortype != qk::ad_ARMOR_RED_TYPE;
-				}
-				if (t0 && t1)
+				if ((E (ad_entlist)->armortype != qk::ad_ARMOR_YEL_TYPE) &&
+				    (E (ad_entlist)->armortype != qk::ad_ARMOR_RED_TYPE))
 				{
 					// ad_as_backarmsec = ad_as_backarmsec + ad_entlist.armorvalue;
 					G->ad_as_backarmsec = G->ad_as_backarmsec + E (ad_entlist)->armorvalue;
@@ -1635,7 +1539,6 @@ void ad_ammostats_phase5 (Ent self)
 	const FnFrame frame (fnum::ad_ammostats_phase5);
 	float ad_subtwbm, ad_subtsml, ad_subtlrg, ad_totalrock, ad_hpmon_ammo_ratio, ad_hparm_hpmon_ratio, ad_nozombammo,
 	    ad_nozombmonhp, ad_nobackammo, ad_shotgunstart, ad_nobackshell, ad_nobacknail, ad_nobackrock, ad_nobackcell;
-	int t0;
 	// sprint(self.owner,   "--------------------------------------\n");
 	qc::sprint (self->owner, qstr::nl_2);
 	// sprint(self.owner, "\bSource        Shell  Nail  Rock   Cell\b\n");
@@ -1735,9 +1638,8 @@ void ad_ammostats_phase5 (Ent self)
 	// sprint(self.owner,"\n");
 	qc::sprint (self->owner, qstr::nl_4);
 	// ad_subtwbm = world.ammo_shells + world.ammo_nails + world.ammo_rockets + world.ammo_cells;
-	t0 = QI (E (G->world)->ammo_shells + E (G->world)->ammo_nails);
-	t0 = QI (QF (t0) + E (G->world)->ammo_rockets);
-	ad_subtwbm = QF (t0) + E (G->world)->ammo_cells;
+	ad_subtwbm = ((E (G->world)->ammo_shells + E (G->world)->ammo_nails) + E (G->world)->ammo_rockets) +
+	             E (G->world)->ammo_cells;
 	// if (ad_subtwbm > 0) {
 	if (ad_subtwbm > 0.0f)
 	{
@@ -2126,17 +2028,15 @@ void ad_display_monsleft (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_monsleft);
-	float ad_entcount, ad_montotal, ad_monalive, ad_mondead, t0;
+	float ad_entcount, ad_montotal, ad_monalive, ad_mondead;
 	int ad_entlist;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras (self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly (self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_impulse_playeronly (self) != 0.0f)
 	{
 		return;
 	}
@@ -2164,8 +2064,7 @@ void ad_display_monsleft (Ent self)
 		// ad_entcount = ad_entcount + 1;
 		ad_entcount = ad_entcount + 1.0f;
 		// if (ad_entlist.flags & ad_FL_MONSTER || ad_entlist.ad_bossflag) {
-		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_MONSTER);
-		if (t0 || E (ad_entlist)->ad_bossflag)
+		if ((float)((int)E (ad_entlist)->flags & (int)qk::FL_MONSTER) || E (ad_entlist)->ad_bossflag)
 		{
 			// ad_montotal = ad_montotal + 1;
 			ad_montotal = ad_montotal + 1.0f;
@@ -2772,16 +2671,13 @@ void ad_display_secrets (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_secrets);
-	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras (self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly (self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_impulse_playeronly (self) != 0.0f)
 	{
 		return;
 	}
@@ -2843,8 +2739,7 @@ void ad_display_secrets (Ent self)
 		// sprint(self, vtos(ad_secloc_cam.enemy.oldorigin));
 		qc::sprint (self, Str (QI (bi::vtos (E (E (G->ad_secloc_cam)->enemy)->oldorigin).bits ())));
 		// if (ad_CheckZeroVector(ad_secloc_cam.enemy.oldorigin)) sprint(self, " [Err]");
-		t0 = qc::ad_CheckZeroVector (E (E (G->ad_secloc_cam)->enemy)->oldorigin) != 0.0f;
-		if (QI (t0))
+		if (qc::ad_CheckZeroVector (E (E (G->ad_secloc_cam)->enemy)->oldorigin) != 0.0f)
 		{
 			qc::sprint (self, qstr::err);
 		}
@@ -3010,10 +2905,8 @@ void ad_CheckSecretCamera (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CheckSecretCamera);
-	float t0;
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly (self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_impulse_playeronly (self) != 0.0f)
 	{
 		return;
 	}
@@ -3028,8 +2921,7 @@ void ad_CheckSecretCamera (Ent self)
 		return;
 	}
 	// if (self.button1 || self.button2) {
-	t0 = self->button1;
-	if (t0 || self->button2)
+	if (self->button1 || self->button2)
 	{
 		// ad_FinishSecretCamera();
 		qc::ad_FinishSecretCamera (self);
@@ -3056,16 +2948,13 @@ void ad_display_secretlocs (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_secretlocs);
-	float t0;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
-	t0 = qc::ad_impulse_activecameras (self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
 		return;
 	}
 	// if (ad_impulse_playeronly()) return;  // Player only
-	t0 = qc::ad_impulse_playeronly (self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_impulse_playeronly (self) != 0.0f)
 	{
 		return;
 	}
@@ -3097,8 +2986,7 @@ void ad_display_secretlocs (Ent self)
 	// self.flags = self.flags + (ad_FL_NOTARGET || ad_FL_GODMODE);
 	self.set (&qfields::flags, self->flags + 1.0f);
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
-	self.set (&qfields::flags, t0);
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// self.view_ofs = self.velocity = self.avelocity = '0 0 0';
 	self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));

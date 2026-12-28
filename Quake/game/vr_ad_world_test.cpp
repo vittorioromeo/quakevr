@@ -19,16 +19,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -82,10 +76,11 @@ void AD_WorldTest (float request, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_WorldTest);
+	int t90;
 	float t10 = F (86619); // (read before written on a path: the VM's slot)
 	float best, d, savedbits, estate, mode, count, physical, savedflags, savedbits_77524, savedhotspot, bits, oldflags,
-	    oldgrav, ladders, cfg, mode_77542, ternary_77543, t9;
-	int os, oo, button, b, prop, b_77519, donor, bag, b_77522, placed, ladder, ternary_77541, flat;
+	    oldgrav, ladders, cfg, mode_77542, t9;
+	int os, oo, button, b, prop, b_77519, donor, bag, b_77522, placed, ladder, flat;
 	glm::vec3 savedhand, savedrot, savedhand_77526, firstsize, wall, n, lo, hi;
 	// entity os = self, oo = other;
 	os = G->self.ofs ();
@@ -284,11 +279,7 @@ void AD_WorldTest (float request, Ent p)
 				count = count + 1.0f;
 				// if(b.vr_rigid && b.handtouch == VR_Carry_Handtouch && b.touch == forcegrabbable_touch) physical++;
 				t9 = E (b_77519)->vr_rigid;
-				t10 = t9 != 0.0f;
-				if (QI (t10))
-				{
-					t10 = E (b_77519)->handtouch == game::Fn (fnum::VR_Carry_Handtouch);
-				}
+				t10 = (t9 != 0.0f) && (E (b_77519)->handtouch == game::Fn (fnum::VR_Carry_Handtouch));
 				t9 = t9 && t10;
 				if (QI (t9))
 				{
@@ -360,8 +351,7 @@ void AD_WorldTest (float request, Ent p)
 		// vector savedhand = p.handpos;
 		savedhand_77526 = E (p)->handpos;
 		// p.flags -= p.flags & FL_NOTARGET;
-		t9 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
-		p.set (&qfields::flags, t9);
+		p.set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 		// p.vrbits0 |= QVR_VRBITS0_HANDSTRACKED;
 		p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)qk::QVR_VRBITS0_HANDSTRACKED));
 		// p.ammo_shells = 0;
@@ -398,10 +388,10 @@ void AD_WorldTest (float request, Ent p)
 		G->self = p;
 		qc::VR_Carry_HandFrame (qk::cVR_MainHand);
 		// VR_Carry_Held(p, cVR_MainHand) != world, p.weaponmodel, p.weaponmodel2));
-		I (OFS_RETURN) = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs ();
+		t90 = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs ();
 		bi::bprint (bi::sprintf (qstr::adworld_holster_ammo_g_held_g,
 		                         E (p)->ammo_shells,
-		                         float (I (OFS_RETURN) != G->world.ofs ()),
+		                         float (t90 != G->world.ofs ()),
 		                         E (p)->weaponmodel.bits (),
 		                         E (p)->weaponmodel2.bits ()));
 		// entity placed = spawn(); placed.classname = "item_backpack";
@@ -425,18 +415,8 @@ void AD_WorldTest (float request, Ent p)
 		qc::ad_item_off (game::self ());
 		qc::ad_item_on ();
 		// placed.vr_rigid && placed.touch == forcegrabbable_touch && placed.handtouch == VR_Carry_Handtouch,
-		t9 = E (placed)->vr_rigid;
-		t10 = t9 != 0.0f;
-		if (QI (t10))
-		{
-			t10 = E (placed)->touch == game::Fn (fnum::forcegrabbable_touch);
-		}
-		t9 = t9 && t10;
-		if (QI (t9))
-		{
-			t10 = E (placed)->handtouch == game::Fn (fnum::VR_Carry_Handtouch);
-		}
-		t9 = t9 && t10;
+		t9 = E (placed)->vr_rigid && (E (placed)->touch == game::Fn (fnum::forcegrabbable_touch)) &&
+		     (E (placed)->handtouch == game::Fn (fnum::VR_Carry_Handtouch));
 		// firstsize == placed.maxs - placed.mins, placed.vr_pickup_obj == QVR_PICKUPOBJ_HOLSTER));
 		bi::bprint (bi::sprintf (qstr::adworld_restored_bag_physical_g_same,
 		                         t9,
@@ -480,15 +460,7 @@ void AD_WorldTest (float request, Ent p)
 			if (!(cfg < 3.0f))
 				break;
 			// cvar_set("vr_climb_ladders", cfg ? "0" : "1");
-			if (cfg != 0.0f)
-			{
-				ternary_77541 = qstr::n0.id ();
-			}
-			else
-			{
-				ternary_77541 = qstr::n1.id ();
-			}
-			bi::cvar_set (qstr::vr_climb_ladders, Str (ternary_77541));
+			bi::cvar_set (qstr::vr_climb_ladders, Str (cfg != 0.0f ? qstr::n0.id () : qstr::n1.id ()));
 			// for(float mode = 0; mode < 2; ++mode)
 			mode_77542 = 0.0f;
 			for (;;)
@@ -504,15 +476,7 @@ void AD_WorldTest (float request, Ent p)
 				// p.vr_ad_laddergravity = 0;
 				p.set (&qfields::vr_ad_laddergravity, 0.0f);
 				// ladder.spawnflags = mode ? ad_TRIG_LADDERVELOCITY : 0;
-				if (mode_77542 != 0.0f)
-				{
-					ternary_77543 = qk::ad_TRIG_LADDERVELOCITY;
-				}
-				else
-				{
-					ternary_77543 = 0.0f;
-				}
-				Ent (ladder).set (&qfields::spawnflags, ternary_77543);
+				Ent (ladder).set (&qfields::spawnflags, mode_77542 != 0.0f ? qk::ad_TRIG_LADDERVELOCITY : 0.0f);
 				// self = ladder; ad_trigger_ladder_fire();
 				G->self = Ent (ladder);
 				qc::ad_trigger_ladder_fire (game::self ());

@@ -16,15 +16,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -63,16 +54,9 @@ void ogre_start ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_start);
-	float t0, t1;
 	int n;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && self.cnt != 0)
-	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (G->self)->cnt != 0.0f;
-	}
-	if (t0 && t1)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{
 		// self.cnt = self.cnt - 1;
 		game::self ().set (&qfields::cnt, E (G->self)->cnt - 1.0f);
@@ -151,15 +135,8 @@ float VR_IsHoneyMarksman (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_IsHoneyMarksman);
-	int t1 = I (86367); // (read before written on a path: the VM's slot)
-	int t0;
 	// float(entity e) VR_IsHoneyMarksman = { return e.classname == "monster_ogre_marksman" && e.wad == "progs/mogre.mdl"; };
-	t0 = QI (QCPP_SEQ (E (e)->classname, qstr::monster_ogre_marksman));
-	if (t0)
-	{
-		t1 = QI (QCPP_SEQ (E (e)->wad, qstr::progs_mogre_mdl));
-	}
-	return QF (t0) && QF (t1);
+	return QCPP_SEQ (E (e)->classname, qstr::monster_ogre_marksman) && QCPP_SEQ (E (e)->wad, qstr::progs_mogre_mdl);
 }
 
 // honey_mon_ogre.qc:55
@@ -186,12 +163,7 @@ void monster_ogre_marksman (Ent self)
 	}
 	honeyMap = t0 && t1;
 	// if(!honeyMap || !VR_Has("progs/mogre.mdl") || !VR_Has("progs/s_light2.spr"))
-	t0 = !honeyMap;
-	if (!QI (t0))
-	{
-		t1 = !qc::VR_Has (qstr::progs_mogre_mdl);
-	}
-	if ((t0 || t1) || !qc::VR_Has (qstr::progs_s_light2_spr))
+	if ((!honeyMap || !qc::VR_Has (qstr::progs_mogre_mdl)) || !qc::VR_Has (qstr::progs_s_light2_spr))
 	{
 		// self.wad = "progs/ogre.mdl";
 		self.set (&qfields::wad, qstr::progs_ogre_mdl);
@@ -214,8 +186,7 @@ void ogre_crown_update (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_crown_update);
-	float tm, overshoot, t9;
-	int t8;
+	float tm, overshoot;
 	glm::vec3 ogr_org, ogr_ang, offs;
 	// if(self.owner.enemy){     tm = 3;        offs = '4 4 32';    overshoot = 40;}
 	if (E (self->owner)->enemy)
@@ -234,33 +205,25 @@ void ogre_crown_update (Ent self)
 	}
 	ogr_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ogr_ang_x = (4 * random()) - 2;
-	t8 = QI (4.0f * qbi::random ());
-	ogr_ang.x = QF (t8) - 2.0f;
+	ogr_ang.x = (4.0f * qbi::random ()) - 2.0f;
 	// if(self.owner.enemy)    ogr_ang_y = self.owner.angles_y + ((40 * random()) - 20);
 	if (E (self->owner)->enemy)
 	{
-		t8 = QI (E (self->owner)->angles.y);
-		t9 = 40.0f * qbi::random ();
-		ogr_ang.y = QF (t8) + (t9 - 20.0f);
+		ogr_ang.y = E (self->owner)->angles.y + ((40.0f * qbi::random ()) - 20.0f);
 		// else                    ogr_ang_y = self.angles_y + ((20 * random()) - 10) + 180;
 	}
 	else
 	{
-		t8 = QI (self->angles.y);
-		t9 = 20.0f * qbi::random ();
-		ogr_ang.y = (QF (t8) + (t9 - 10.0f)) + 180.0f;
+		ogr_ang.y = (self->angles.y + ((20.0f * qbi::random ()) - 10.0f)) + 180.0f;
 		// ogr_org = self.owner.origin + ogre_crownheight;
 	}
 	ogr_org = E (self->owner)->origin + qk::ogre_crownheight;
 	// ogr_org_x = ogr_org_x + (random() * offs_x) - (offs_x / 2);
-	t8 = QI (qbi::random () * offs.x);
-	ogr_org.x = (ogr_org.x + QF (t8)) - (offs.x / 2.0f);
+	ogr_org.x = (ogr_org.x + (qbi::random () * offs.x)) - (offs.x / 2.0f);
 	// ogr_org_y = ogr_org_y + (random() * offs_y) - (offs_y / 2);
-	t8 = QI (qbi::random () * offs.y);
-	ogr_org.y = (ogr_org.y + QF (t8)) - (offs.y / 2.0f);
+	ogr_org.y = (ogr_org.y + (qbi::random () * offs.y)) - (offs.y / 2.0f);
 	// ogr_org_z = ogr_org_z + (random() * offs_z);
-	t8 = QI (qbi::random () * offs.z);
-	ogr_org.z = ogr_org.z + QF (t8);
+	ogr_org.z = ogr_org.z + (qbi::random () * offs.z);
 	// SUB_CalcMoveSpline_norotate(ogr_org, ogr_ang, tm, overshoot, ogre_crown_update);
 	qc::SUB_CalcMoveSpline_norotate (self, ogr_org, ogr_ang, tm, overshoot, game::Fn (fnum::ogre_crown_update));
 	// };
@@ -271,11 +234,9 @@ void ogre_spawncrown (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_spawncrown);
-	float t0;
 	int tf;
 	// if(!VR_IsHoneyMarksman(self)) return;
-	t0 = qc::VR_IsHoneyMarksman (self);
-	if (!QI (t0))
+	if (!QI (qc::VR_IsHoneyMarksman (self)))
 	{
 		return;
 	}

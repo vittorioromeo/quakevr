@@ -13,17 +13,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int mdl = 496;
 constexpr int yaw_speed = 86;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -189,7 +183,6 @@ void ad_func_door_secret_move3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_secret_move3);
-	float t0;
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
@@ -201,8 +194,7 @@ void ad_func_door_secret_move3 (Ent self)
 	if (!QI ((float)((int)self->spawnflags & (int)qk::SECRET_OPEN_ONCE)))
 	{
 		// self.nextthink = self.ltime + self.wait;
-		t0 = self->ltime + self->wait;
-		self.set (&qfields::nextthink, t0);
+		self.set (&qfields::nextthink, self->ltime + self->wait);
 		// self.think = ad_func_door_secret_move4;
 		self.set (&qfields::think, game::Fn (fnum::ad_func_door_secret_move4));
 	}
@@ -305,15 +297,13 @@ void ad_func_door_secret_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_secret_on);
-	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
-	self.set (&qfields::spawnflags, t0);
+	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_PUSH;
@@ -460,12 +450,9 @@ void ad_func_door_secret ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_secret);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
-	glm::vec3 v0;
+	float t1;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
-	t0 = qc::ad_check_bmodel_keys (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -589,8 +576,7 @@ void ad_func_door_secret ()
 	// self.mangle = self.angles;
 	game::self ().set (&qfields::mangle, E (G->self)->angles);
 	// if (ad_CheckZeroVector(self.angles)) self.angles = '0 360 0';
-	t0 = qc::ad_CheckZeroVector (E (G->self)->angles) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_CheckZeroVector (E (G->self)->angles) != 0.0f)
 	{
 		game::self ().set (&qfields::angles, glm::vec3 (0.0f, 360.0f, 0.0f));
 	}
@@ -637,14 +623,12 @@ void ad_func_door_secret ()
 	// setsize (self, self.mins , self.maxs);
 	bi::setsize (G->self, E (G->self)->mins, E (G->self)->maxs);
 	// if (ad_check_nightmare() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_check_nightmare (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_nightmare (game::self ()) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_check_coop (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_coop (game::self ()) == 1.0f)
 	{
 		return;
 	}
@@ -691,14 +675,12 @@ void ad_func_door_secret ()
 	}
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SECRET_1ST_DOWN) != 0.0f)
 	{
-		v0 = E (G->self)->origin - (G->v_up * E (G->self)->t_width);
-		game::self ().set (&qfields::dest1, v0);
+		game::self ().set (&qfields::dest1, E (G->self)->origin - (G->v_up * E (G->self)->t_width));
 		// else self.dest1 = self.origin + v_right * (self.t_width * self.lip);
 	}
 	else
 	{
-		v0 = E (G->self)->origin + (G->v_right * (E (G->self)->t_width * E (G->self)->lip));
-		game::self ().set (&qfields::dest1, v0);
+		game::self ().set (&qfields::dest1, E (G->self)->origin + (G->v_right * (E (G->self)->t_width * E (G->self)->lip)));
 		// if (!self.t_length) self.t_length = fabs(self.movedir * self.size);
 	}
 	if (!QI (E (G->self)->t_length))
@@ -706,8 +688,7 @@ void ad_func_door_secret ()
 		game::self ().set (&qfields::t_length, qbi::fabs (qdot (E (G->self)->movedir, E (G->self)->size)));
 	}
 	// self.dest2 = self.dest1 + self.movedir * self.t_length;
-	v0 = E (G->self)->dest1 + (E (G->self)->movedir * E (G->self)->t_length);
-	game::self ().set (&qfields::dest2, v0);
+	game::self ().set (&qfields::dest2, E (G->self)->dest1 + (E (G->self)->movedir * E (G->self)->t_length));
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{

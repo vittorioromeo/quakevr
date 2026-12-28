@@ -22,9 +22,6 @@ namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -266,8 +263,7 @@ float VR_HotBlade_BuildUp (Ent r)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_BuildUp);
-	float t1 = F (83969); // (read before written on a path: the VM's slot)
-	float out, t0;
+	float out;
 	// if(r == world || r.wi_heat <= 0)
 	if (r == G->world || E (r)->wi_heat <= 0.0f)
 	{
@@ -277,9 +273,8 @@ float VR_HotBlade_BuildUp (Ent r)
 	// float out = max(0, time - r.wi_heat_at - VR_HOT_GRACE);
 	out = qbi::max_ (0.0f, (G->time - E (r)->wi_heat_at) - qk::VR_HOT_GRACE);
 	// return max(0, r.wi_heat - out / max(0.1, cvar_hget(cvarh_vr_hotblade_heat_time)));
-	t0 = E (r)->wi_heat;
-	t1 = out / qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_hotblade_heat_time));
-	return qbi::max_ (0.0f, t0 - t1);
+	return qbi::max_ (0.0f,
+	                  E (r)->wi_heat - (out / qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_hotblade_heat_time))));
 }
 
 // vr_hotblade.qc:50
@@ -287,20 +282,8 @@ float VR_HotBlade_IsHot (Ent r)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_IsHot);
-	float t1 = F (83969); // (read before written on a path: the VM's slot)
-	float t0;
 	// return r != world && time < r.wi_hot_end && cvar_hget(cvarh_vr_hotblade) != 0;
-	t0 = r != G->world;
-	if (QI (t0))
-	{
-		t1 = G->time < E (r)->wi_hot_end;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = qbi::cvar_hget (G->cvarh_vr_hotblade) != 0.0f;
-	}
-	return t0 && t1;
+	return (r != G->world) && (G->time < E (r)->wi_hot_end) && (qbi::cvar_hget (G->cvarh_vr_hotblade) != 0.0f);
 }
 
 // vr_hotblade.qc:57
@@ -308,7 +291,7 @@ float VR_HotBlade_Glow (Ent r)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_Glow);
-	float left, fade, ternary;
+	float left, fade;
 	// if(r == world || !cvar_hget(cvarh_vr_hotblade))
 	if (r == G->world || !qbi::cvar_hget (G->cvarh_vr_hotblade))
 	{
@@ -325,15 +308,12 @@ float VR_HotBlade_Glow (Ent r)
 		// return (fade > 0 && left < fade) ? left / fade : 1;
 		if ((fade > 0.0f) && (left < fade))
 		{
-			ternary = left / fade;
-			return ternary;
+			return left / fade;
 		}
-		ternary = 1.0f;
-		return ternary;
+		return 1.0f;
 	}
 	// return VR_HOT_BUILD_GLOW * VR_HotBlade_BuildUp(r);
-	F (OFS_RETURN) = qc::VR_HotBlade_BuildUp (r);
-	return qk::VR_HOT_BUILD_GLOW * F (OFS_RETURN);
+	return qk::VR_HOT_BUILD_GLOW * qc::VR_HotBlade_BuildUp (r);
 }
 
 // vr_hotblade.qc:73
@@ -360,9 +340,10 @@ float VR_HotBlade_Extra (Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_Extra);
+	int t90;
 	// if(VR_HotBlade_HotIn(p, xHand) == world)
-	I (OFS_RETURN) = qc::VR_HotBlade_HotIn (p, xHand).ofs ();
-	if (I (OFS_RETURN) == G->world.ofs ())
+	t90 = qc::VR_HotBlade_HotIn (p, xHand).ofs ();
+	if (t90 == G->world.ofs ())
 	{
 		// return 0;
 		return 0.0f;
@@ -376,8 +357,8 @@ void VR_HotBlade_Struck (Ent p, float xHand, Ent xTarg, float xAlive, glm::vec3 
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_Struck);
-	float ternary, t0, t1;
-	int ternary_77510;
+	int t90;
+	float t0, t1;
 	// if(xTarg == world || xTarg == p || !(p.flags & FL_CLIENT) || VR_HotBlade_HotIn(p, xHand) == world)
 	t1 = xTarg == p;
 	t0 = (xTarg == G->world) || t1;
@@ -388,8 +369,8 @@ void VR_HotBlade_Struck (Ent p, float xHand, Ent xTarg, float xAlive, glm::vec3 
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		I (OFS_RETURN) = qc::VR_HotBlade_HotIn (p, xHand).ofs ();
-		t1 = I (OFS_RETURN) == G->world.ofs ();
+		t90 = qc::VR_HotBlade_HotIn (p, xHand).ofs ();
+		t1 = t90 == G->world.ofs ();
 	}
 	if (t0 || t1)
 	{
@@ -397,16 +378,7 @@ void VR_HotBlade_Struck (Ent p, float xHand, Ent xTarg, float xAlive, glm::vec3 
 		return;
 	}
 	// if(!cvar_hget(xAlive ? cvarh_vr_hotblade_ignite : cvarh_vr_hotblade_ignite_corpses))
-	if (xAlive != 0.0f)
-	{
-		ternary = G->cvarh_vr_hotblade_ignite;
-	}
-	else
-	{
-		ternary = G->cvarh_vr_hotblade_ignite_corpses;
-	}
-	t0 = qbi::cvar_hget (ternary);
-	if (!QI (t0))
+	if (!QI (qbi::cvar_hget (xAlive != 0.0f ? G->cvarh_vr_hotblade_ignite : G->cvarh_vr_hotblade_ignite_corpses)))
 	{
 		// return;
 		return;
@@ -418,15 +390,10 @@ void VR_HotBlade_Struck (Ent p, float xHand, Ent xTarg, float xAlive, glm::vec3 
 		xAt = (E (xTarg)->absmin + E (xTarg)->absmax) * 0.5f;
 	}
 	// dprint(sprintf("hotblade: hand %g struck %s (%s): set on fire\n", xHand, xTarg.classname, xAlive ? "alive" : "a corpse"));
-	if (xAlive != 0.0f)
-	{
-		ternary_77510 = qstr::alive.id ();
-	}
-	else
-	{
-		ternary_77510 = qstr::a_corpse.id ();
-	}
-	bi::dprint (bi::sprintf (qstr::hotblade_hand_g_struck_s_s, xHand, E (xTarg)->classname.bits (), ternary_77510));
+	bi::dprint (bi::sprintf (qstr::hotblade_hand_g_struck_s_s,
+	                         xHand,
+	                         E (xTarg)->classname.bits (),
+	                         xAlive != 0.0f ? qstr::alive.id () : qstr::a_corpse.id ()));
 	// VR_Burn_Ignite(xTarg, p, xAt, xDir, VR_BURN_BLOW);
 	qc::VR_Burn_Ignite (xTarg, p, xAt, xDir, qk::VR_BURN_BLOW);
 	// };
@@ -454,17 +421,12 @@ float VR_HotBlade_ThrownExtra (Ent xThing)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_ThrownExtra);
-	float ternary, t0;
 	// return VR_HotBlade_ThingHot(xThing) ? max(0, cvar_hget(cvarh_vr_hotblade_damage)) : 0;
-	t0 = qc::VR_HotBlade_ThingHot (xThing) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_HotBlade_ThingHot (xThing) != 0.0f)
 	{
-		t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_hotblade_damage));
-		ternary = t0;
-		return ternary;
+		return qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_hotblade_damage));
 	}
-	ternary = 0.0f;
-	return ternary;
+	return 0.0f;
 }
 
 // vr_hotblade.qc:128
@@ -472,8 +434,6 @@ void VR_HotBlade_ThrownStruck (Ent xThing, Ent xTarg, Ent xBy, float xAlive, glm
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_ThrownStruck);
-	float ternary, t0;
-	int ternary_77510, ternary_77511;
 	bool t1;
 	// if(xTarg == world || xTarg == xBy || !VR_HotBlade_ThingHot(xThing))
 	t1 = xTarg == xBy;
@@ -483,41 +443,18 @@ void VR_HotBlade_ThrownStruck (Ent xThing, Ent xTarg, Ent xBy, float xAlive, glm
 		return;
 	}
 	// if(!cvar_hget(xAlive ? cvarh_vr_hotblade_ignite : cvarh_vr_hotblade_ignite_corpses))
-	if (xAlive != 0.0f)
-	{
-		ternary = G->cvarh_vr_hotblade_ignite;
-	}
-	else
-	{
-		ternary = G->cvarh_vr_hotblade_ignite_corpses;
-	}
-	t0 = qbi::cvar_hget (ternary);
-	if (!QI (t0))
+	if (!QI (qbi::cvar_hget (xAlive != 0.0f ? G->cvarh_vr_hotblade_ignite : G->cvarh_vr_hotblade_ignite_corpses)))
 	{
 		// return;
 		return;
 	}
 	// xAlive ? "alive" : "a corpse"));
-	if (xAlive != 0.0f)
-	{
-		ternary_77510 = qstr::alive.id ();
-	}
-	else
-	{
-		ternary_77510 = qstr::a_corpse.id ();
-	}
-	bi::dprint (
-	    bi::sprintf (qstr::hotblade_a_thrown_weapon_g_struck, E (xThing)->weapon, E (xTarg)->classname.bits (), ternary_77510));
+	bi::dprint (bi::sprintf (qstr::hotblade_a_thrown_weapon_g_struck,
+	                         E (xThing)->weapon,
+	                         E (xTarg)->classname.bits (),
+	                         xAlive != 0.0f ? qstr::alive.id () : qstr::a_corpse.id ()));
 	// VR_Burn_FromThing(xTarg, xThing, xBy != world ? xBy : xThing, xAt, xDir);
-	if (xBy != G->world)
-	{
-		ternary_77511 = xBy.ofs ();
-	}
-	else
-	{
-		ternary_77511 = xThing.ofs ();
-	}
-	qc::VR_Burn_FromThing (xTarg, xThing, Ent (ternary_77511), xAt, xDir);
+	qc::VR_Burn_FromThing (xTarg, xThing, Ent (xBy != G->world ? xBy.ofs () : xThing.ofs ()), xAt, xDir);
 	// };
 }
 
@@ -536,9 +473,7 @@ void VR_HotBlade_Heat (Ent r)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_Heat);
 	// r.wi_hot_end = time + max(0.1, cvar_hget(cvarh_vr_hotblade_time));
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_hotblade_time);
-	F (OFS_RETURN) = qbi::max_ (0.100000001f, F (OFS_RETURN));
-	r.set (&qfields::wi_hot_end, G->time + F (OFS_RETURN));
+	r.set (&qfields::wi_hot_end, G->time + qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_hotblade_time)));
 	// r.wi_heat = 0;
 	r.set (&qfields::wi_heat, 0.0f);
 	// vr_hot_any_until = max(vr_hot_any_until, r.wi_hot_end);
@@ -551,15 +486,13 @@ void VR_HotBlade_Lying ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_Lying);
-	float t1 = F (83973); // (read before written on a path: the VM's slot)
-	float vol, g_, ternary, c, t0;
+	float t90;
+	float vol, g_, c, t0;
 	int t, r;
 	glm::vec3 mid;
 	// if(time < vr_hot_lying_next || (time > vr_hot_any_until + 2 * VR_HOT_TICK && vr_hot_any_until > 0))
 	// (blades: every tick, hot or not: a cold blade lying in a fire heats; the find loops are over blades alone)
-	t0 = G->time < G->vr_hot_lying_next;
-	t1 = 0.0f;
-	if (t0 || t1)
+	if ((G->time < G->vr_hot_lying_next) || 0.0f)
 	{
 		// return;
 		return;
@@ -590,16 +523,7 @@ void VR_HotBlade_Lying ()
 		{
 			lyingHeat (Ent (t), Ent (r), vol); // (blades: lying, thrown, stuck in a fire: it heats)
 		}
-		if (QI (t0))
-		{
-			t0 = qc::VR_HotBlade_Glow (Ent (r));
-			ternary = t0;
-		}
-		else
-		{
-			ternary = 0.0f;
-		}
-		g_ = ternary;
+		g_ = QI (t0) ? qc::VR_HotBlade_Glow (Ent (r)) : 0.0f;
 		// t.vr_hot_glow = g;
 		Ent (t).set (&qfields::vr_hot_glow, g_);
 		// if(g <= 0)
@@ -617,9 +541,9 @@ void VR_HotBlade_Lying ()
 			t0 = (c == qk::CONTENT_WATER) || (c == qk::CONTENT_SLIME);
 			if (QI (t0))
 			{
-				F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_hotblade_quench);
+				t90 = qbi::cvar_hget (G->cvarh_vr_hotblade_quench);
 			}
-			if (t0 && F (OFS_RETURN))
+			if (t0 && t90)
 			{
 				// t.vr_hot_glow = 0;
 				Ent (t).set (&qfields::vr_hot_glow, 0.0f);
@@ -961,9 +885,7 @@ float VR_HotBlade_Level (Ent r, float xLevels)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_Level);
 	// return rint(xLevels * min(1, max(0, VR_HotBlade_Glow(r))));
-	F (OFS_RETURN) = qc::VR_HotBlade_Glow (r);
-	F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
-	return qbi::rint (xLevels * qbi::min_ (1.0f, F (OFS_RETURN)));
+	return qbi::rint (xLevels * qbi::min_ (1.0f, qbi::max_ (0.0f, qc::VR_HotBlade_Glow (r))));
 }
 
 // vr_hotblade.qc:338
@@ -971,7 +893,7 @@ void VR_HotBlade_Hud (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_Hud);
-	float hud, t0, t1;
+	float hud, t0;
 	// float hud = 0;
 	hud = 0.0f;
 	// if(VR_HotBlade_Heatable(self.weapon2))
@@ -986,26 +908,20 @@ void VR_HotBlade_Hud (Ent self)
 	if (heatableRec (self->weapon, self->weaponflags, self->weaponinst))
 	{
 		// hud = hud + 256 * VR_HotBlade_Level(self.weaponinst, 255);
-		t0 = 256.0f * qc::VR_HotBlade_Level (heatRecord (self->weaponinst), 255.0f);
-		hud = hud + t0;
+		hud = hud + (256.0f * qc::VR_HotBlade_Level (heatRecord (self->weaponinst), 255.0f));
 	}
 	// self.vr_hot_hud = hud;
 	self.set (&qfields::vr_hot_hud, hud);
 	// self.vr_hot_hud2 = VR_HotBlade_Level(self.holsterweaponinst0, 15) + 16 * VR_HotBlade_Level(self.holsterweaponinst1, 15) +
 	t0 = qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst0), 15.0f);
-	t1 = 16.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst1), 15.0f);
-	t0 = t0 + t1;
+	t0 = t0 + (16.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst1), 15.0f));
 	// 256 * VR_HotBlade_Level(self.holsterweaponinst2, 15) + 4096 * VR_HotBlade_Level(self.holsterweaponinst3, 15) +
-	t1 = 256.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst2), 15.0f);
-	t0 = t0 + t1;
-	t1 = 4096.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst3), 15.0f);
-	t0 = t0 + t1;
+	t0 = t0 + (256.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst2), 15.0f));
+	t0 = t0 + (4096.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst3), 15.0f));
 	// 65536 * VR_HotBlade_Level(self.holsterweaponinst4, 15) + 1048576 * VR_HotBlade_Level(self.holsterweaponinst5, 15);
-	t1 = 65536.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst4), 15.0f);
-	t0 = t0 + t1;
-	t1 = 1048576.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst5), 15.0f);
-	t0 = t0 + t1;
-	self.set (&qfields::vr_hot_hud2, t0);
+	t0 = t0 + (65536.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst4), 15.0f));
+	self.set (&qfields::vr_hot_hud2,
+	          t0 + (1048576.0f * qc::VR_HotBlade_Level (heatRecord (self->holsterweaponinst5), 15.0f)));
 	// };
 }
 
@@ -1014,11 +930,10 @@ void VR_HotBlade_Frame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_Frame);
-	float dt, t0;
+	float dt;
 	int t;
 	// if(!cvar_hget(cvarh_vr_hotblade))
-	t0 = qbi::cvar_hget (G->cvarh_vr_hotblade);
-	if (!QI (t0))
+	if (!QI (qbi::cvar_hget (G->cvarh_vr_hotblade)))
 	{
 		// self.vr_hot_hud = 0;
 		self.set (&qfields::vr_hot_hud, 0.0f);
@@ -1103,6 +1018,7 @@ game::Str VR_HotBlade_Desc (Ent r, float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_Desc);
+	float t90;
 	float left, t0, t1;
 	// if(r == world)
 	if (r == G->world)
@@ -1116,8 +1032,8 @@ game::Str VR_HotBlade_Desc (Ent r, float xWid)
 	// VR_HotBlade_Glow(r), VR_HotBlade_IsHot(r), left);
 	t0 = qc::VR_HotBlade_BuildUp (r);
 	t1 = qc::VR_HotBlade_Glow (r);
-	F (OFS_RETURN) = qc::VR_HotBlade_IsHot (r);
-	return bi::sprintf (qstr::wid_g_g_heat_2f_glow, xWid, E (r)->wi_uid, t0, t1, F (OFS_RETURN), left);
+	t90 = qc::VR_HotBlade_IsHot (r);
+	return bi::sprintf (qstr::wid_g_g_heat_2f_glow, xWid, E (r)->wi_uid, t0, t1, t90, left);
 }
 } // namespace qc
 

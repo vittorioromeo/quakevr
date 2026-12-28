@@ -14,16 +14,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -63,9 +57,8 @@ void VR_FlatKeysTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatKeysTest_Frame);
-	float mode, ternary_77505, ternary_77506, ternary_77507, ternary_77509, ternary_77510, ternary_77511, ternary_77512,
-	    ternary_77514, eye, ternary_77517, state, lit, worn, ternary_77523, t0, t3, t5, t7, t10, t12, t14, t19, t20;
-	int player, g_, hMain, hOff, ternary, ternary_77508, left, ternary_77515, cMain, cOff, ternary_77524, ternary_77525;
+	float mode, ternary_77514, eye, state, lit, worn, ternary_77523, t3, t20;
+	int player, g_, hMain, hOff, ternary, ternary_77508, left, cMain, cOff;
 	// float mode = cvar_hget(cvarh_vr_flatkeys_test);
 	mode = qbi::cvar_hget (G->cvarh_vr_flatkeys_test);
 	// if(!mode)
@@ -85,8 +78,7 @@ void VR_FlatKeysTest_Frame ()
 		return;
 	}
 	// if(!VR_FlatPlay(player))
-	t0 = qc::VR_FlatPlay (Ent (player));
-	if (!QI (t0))
+	if (!QI (qc::VR_FlatPlay (Ent (player))))
 	{
 		// bprint("flatkeys: flat play off: run with -flatscreenmode (Left Ctrl, F and G belong to the flatscreen)\n");
 		bi::bprint (qstr::flatkeys_flat_play_off_run_with);
@@ -133,84 +125,28 @@ void VR_FlatKeysTest_Frame ()
 		// entity hOff = VR_FlatGrab_Held(player, cVR_OffHand);
 		hOff = qc::VR_FlatGrab_Held (Ent (player), qk::cVR_OffHand).ofs ();
 		// bprint(sprintf("flatkeys: held main %s %.0f %.0f %.0f ", hMain == world ? "-" : hMain.classname,
-		if (hMain == G->world.ofs ())
-		{
-			ternary = qstr::dash.id ();
-		}
-		else
-		{
-			ternary = E (hMain)->classname.id ();
-			// hMain == world ? 0 : hMain.origin_x, hMain == world ? 0 : hMain.origin_y, hMain == world ? 0 : hMain.origin_z));
-		}
-		if (hMain == G->world.ofs ())
-		{
-			ternary_77505 = 0.0f;
-		}
-		else
-		{
-			ternary_77505 = E (hMain)->origin.x;
-		}
-		if (hMain == G->world.ofs ())
-		{
-			ternary_77506 = 0.0f;
-		}
-		else
-		{
-			ternary_77506 = E (hMain)->origin.y;
-		}
-		if (hMain == G->world.ofs ())
-		{
-			ternary_77507 = 0.0f;
-		}
-		else
-		{
-			ternary_77507 = E (hMain)->origin.z;
-		}
-		bi::bprint (bi::sprintf (qstr::flatkeys_held_main_s_0f_0f, ternary, ternary_77505, ternary_77506, ternary_77507));
+		// hMain == world ? 0 : hMain.origin_x, hMain == world ? 0 : hMain.origin_y, hMain == world ? 0 : hMain.origin_z));
+		ternary = hMain == G->world.ofs () ? qstr::dash.id () : E (hMain)->classname.id ();
+		bi::bprint (bi::sprintf (qstr::flatkeys_held_main_s_0f_0f,
+		                         ternary,
+		                         hMain == G->world.ofs () ? 0.0f : E (hMain)->origin.x,
+		                         hMain == G->world.ofs () ? 0.0f : E (hMain)->origin.y,
+		                         hMain == G->world.ofs () ? 0.0f : E (hMain)->origin.z));
 		// bprint(sprintf("off %s %.0f %.0f %.0f ", hOff == world ? "-" : hOff.classname,
-		if (hOff == G->world.ofs ())
-		{
-			ternary_77508 = qstr::dash.id ();
-		}
-		else
-		{
-			ternary_77508 = E (hOff)->classname.id ();
-			// hOff == world ? 0 : hOff.origin_x, hOff == world ? 0 : hOff.origin_y, hOff == world ? 0 : hOff.origin_z));
-		}
-		if (hOff == G->world.ofs ())
-		{
-			ternary_77509 = 0.0f;
-		}
-		else
-		{
-			ternary_77509 = E (hOff)->origin.x;
-		}
-		if (hOff == G->world.ofs ())
-		{
-			ternary_77510 = 0.0f;
-		}
-		else
-		{
-			ternary_77510 = E (hOff)->origin.y;
-		}
-		if (hOff == G->world.ofs ())
-		{
-			ternary_77511 = 0.0f;
-		}
-		else
-		{
-			ternary_77511 = E (hOff)->origin.z;
-		}
-		bi::bprint (bi::sprintf (qstr::off_s_0f_0f_0f, ternary_77508, ternary_77509, ternary_77510, ternary_77511));
+		// hOff == world ? 0 : hOff.origin_x, hOff == world ? 0 : hOff.origin_y, hOff == world ? 0 : hOff.origin_z));
+		ternary_77508 = hOff == G->world.ofs () ? qstr::dash.id () : E (hOff)->classname.id ();
+		bi::bprint (bi::sprintf (qstr::off_s_0f_0f_0f,
+		                         ternary_77508,
+		                         hOff == G->world.ofs () ? 0.0f : E (hOff)->origin.x,
+		                         hOff == G->world.ofs () ? 0.0f : E (hOff)->origin.y,
+		                         hOff == G->world.ofs () ? 0.0f : E (hOff)->origin.z));
 		// bprint(sprintf("grab %g wpn %g %g me %.0f %.0f %.0f\n", player.vr_flatgrab_hands, VRGetEntWeapon(player, cVR_MainHand),
-		t0 = E (player)->weapon;
-		t3 = t0 + (E (player)->weapon2 * 0.0f);
+		t3 = E (player)->weapon + (E (player)->weapon2 * 0.0f);
 		// VRGetEntWeapon(player, cVR_OffHand), player.origin_x, player.origin_y, player.origin_z));
-		t5 = E (player)->weapon2;
 		bi::bprint (bi::sprintf (qstr::grab_g_wpn_g_g_me,
 		                         E (player)->vr_flatgrab_hands,
 		                         t3,
-		                         (E (player)->weapon * 0.0f) + t5,
+		                         (E (player)->weapon * 0.0f) + E (player)->weapon2,
 		                         E (player)->origin.x,
 		                         E (player)->origin.y,
 		                         E (player)->origin.z));
@@ -226,17 +162,9 @@ void VR_FlatKeysTest_Frame ()
 		if (G->flatkeysTestStep <= 0.0f)
 		{
 			// flatkeysTestWas = VRIsHandWeaponless(player, cVR_MainHand) ? 0 : VRGetEntWeapon(player, cVR_MainHand);
-			t3 = E (player)->weapon;
-			if (((t3 + (E (player)->weapon2 * 0.0f)) == 0.0f) != 0.0f)
-			{
-				ternary_77512 = 0.0f;
-			}
-			else
-			{
-				t7 = E (player)->weapon;
-				ternary_77512 = t7 + (E (player)->weapon2 * 0.0f);
-			}
-			G->flatkeysTestWas = ternary_77512;
+			G->flatkeysTestWas = ((E (player)->weapon + (E (player)->weapon2 * 0.0f)) == 0.0f) != 0.0f
+			                         ? 0.0f
+			                         : E (player)->weapon + (E (player)->weapon2 * 0.0f);
 			// player.impulse = 47; // G, through the game's own impulse path
 			Ent (player).set (&qfields::impulse, 47.0f);
 			// flatkeysTestStep = 3;
@@ -256,92 +184,46 @@ void VR_FlatKeysTest_Frame ()
 		// entity left = VR_Carry_Held(player, cVR_MainHand);
 		left = qc::VR_Carry_Held (Ent (player), qk::cVR_MainHand).ofs ();
 		// VRIsHandWeaponless(player, cVR_MainHand) ? 1 : 0, left == world ? "empty" : left.classname));
-		t10 = E (player)->weapon;
-		if (((t10 + (E (player)->weapon2 * 0.0f)) == 0.0f) != 0.0f)
-		{
-			ternary_77514 = 1.0f;
-		}
-		else
-		{
-			ternary_77514 = 0.0f;
-		}
-		if (left == G->world.ofs ())
-		{
-			ternary_77515 = qstr::empty.id ();
-		}
-		else
-		{
-			ternary_77515 = E (left)->classname.id ();
-		}
-		bi::bprint (
-		    bi::sprintf (qstr::flatkeys_dropped_g_main_hand_weaponless, G->flatkeysTestWas, ternary_77514, ternary_77515));
+		ternary_77514 = ((E (player)->weapon + (E (player)->weapon2 * 0.0f)) == 0.0f) != 0.0f ? 1.0f : 0.0f;
+		bi::bprint (bi::sprintf (qstr::flatkeys_dropped_g_main_hand_weaponless,
+		                         G->flatkeysTestWas,
+		                         ternary_77514,
+		                         left == G->world.ofs () ? qstr::empty.id () : E (left)->classname.id ()));
 		// cvar_set("vr_flatkeys_test", "0");
 		bi::cvar_set (qstr::vr_flatkeys_test, qstr::n0);
 		// return;
 		return;
 	}
 	// float eye = player.headpos == '0 0 0' ? 0 : player.headpos_z - player.absmin_z;
-	if (qveq (E (player)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f)))
-	{
-		ternary_77517 = 0.0f;
-	}
-	else
-	{
-		ternary_77517 = E (player)->headpos.z - E (player)->absmin.z;
-	}
-	eye = ternary_77517;
+	eye = qveq (E (player)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f)) ? 0.0f : E (player)->headpos.z - E (player)->absmin.z;
 	// float state = player.vr_flashlight_state;
 	state = E (player)->vr_flashlight_state;
 	// float lit = state - floor(state / 2) * 2;             // bit 0: the lamp lit
-	t12 = qbi::floor (state / 2.0f) * 2.0f;
-	lit = state - t12;
+	lit = state - (qbi::floor (state / 2.0f) * 2.0f);
 	// float worn = floor(state / 2) - floor(state / 16) * 8; // bits 1..3: mounted, held, returning, on the gun, on the head
-	t12 = qbi::floor (state / 2.0f);
-	t14 = qbi::floor (state / 16.0f) * 8.0f;
-	worn = t12 - t14;
+	worn = qbi::floor (state / 2.0f) - (qbi::floor (state / 16.0f) * 8.0f);
 	// entity cMain = VR_Carry_Held(player, cVR_MainHand);
 	cMain = qc::VR_Carry_Held (Ent (player), qk::cVR_MainHand).ofs ();
 	// entity cOff = VR_Carry_Held(player, cVR_OffHand);
 	cOff = qc::VR_Carry_Held (Ent (player), qk::cVR_OffHand).ofs ();
 	// VRHasBit(player.vrbits0, QVR_VRBITS0_CROUCHED) ? 1 : 0, player.vr_stand, eye, player.origin_z,
-	if (!((!(float)((int)E (player)->vrbits0 & (int)8388608.0f)) != 0.0f))
-	{
-		ternary_77523 = 1.0f;
-	}
-	else
-	{
-		ternary_77523 = 0.0f;
-		// VRGetEntWeapon(player, cVR_MainHand), VRGetEntWeapon(player, cVR_OffHand)));
-	}
-	t12 = E (player)->weapon;
-	t20 = t12 + (E (player)->weapon2 * 0.0f);
-	t19 = E (player)->weapon2;
+	// VRGetEntWeapon(player, cVR_MainHand), VRGetEntWeapon(player, cVR_OffHand)));
+	ternary_77523 = !((!(float)((int)E (player)->vrbits0 & (int)8388608.0f)) != 0.0f) ? 1.0f : 0.0f;
+	t20 = E (player)->weapon + (E (player)->weapon2 * 0.0f);
 	bi::bprint (bi::sprintf (qstr::flatkeys_crouched_g_stand_g_eye,
 	                         ternary_77523,
 	                         E (player)->vr_stand,
 	                         eye,
 	                         E (player)->origin.z,
 	                         t20,
-	                         (E (player)->weapon * 0.0f) + t19));
+	                         (E (player)->weapon * 0.0f) + E (player)->weapon2));
 	// bprint(sprintf("flatkeys: carry %s %s torch lit %g worn %g\n", cMain == world ? "-" : cMain.classname,
-	if (cMain == G->world.ofs ())
-	{
-		ternary_77524 = qstr::dash.id ();
-	}
-	else
-	{
-		ternary_77524 = E (cMain)->classname.id ();
-		// cOff == world ? "-" : cOff.classname, lit, worn));
-	}
-	if (cOff == G->world.ofs ())
-	{
-		ternary_77525 = qstr::dash.id ();
-	}
-	else
-	{
-		ternary_77525 = E (cOff)->classname.id ();
-	}
-	bi::bprint (bi::sprintf (qstr::flatkeys_carry_s_s_torch_lit, ternary_77524, ternary_77525, lit, worn));
+	// cOff == world ? "-" : cOff.classname, lit, worn));
+	bi::bprint (bi::sprintf (qstr::flatkeys_carry_s_s_torch_lit,
+	                         cMain == G->world.ofs () ? qstr::dash.id () : E (cMain)->classname.id (),
+	                         cOff == G->world.ofs () ? qstr::dash.id () : E (cOff)->classname.id (),
+	                         lit,
+	                         worn));
 	// cvar_set("vr_flatkeys_test", "0");
 	bi::cvar_set (qstr::vr_flatkeys_test, qstr::n0);
 	// };

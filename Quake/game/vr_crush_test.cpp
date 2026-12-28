@@ -14,17 +14,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -222,26 +216,10 @@ float VR_CST_InBox (glm::vec3 xAt, glm::vec3 xLo, glm::vec3 xHi)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_InBox);
-	float t1 = F (87690); // (read before written on a path: the VM's slot)
-	float t0;
 	// return (xAt_x >= xLo_x - VR_CST_GIRTH) && (xAt_x <= xHi_x + VR_CST_GIRTH) && (xAt_y >= xLo_y - VR_CST_GIRTH) &&
-	t0 = xAt.x >= (xLo.x - qk::VR_CST_GIRTH);
-	if (QI (t0))
-	{
-		t1 = xAt.x <= (xHi.x + qk::VR_CST_GIRTH);
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = xAt.y >= (xLo.y - qk::VR_CST_GIRTH);
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		// (xAt_y <= xHi_y + VR_CST_GIRTH);
-		t1 = xAt.y <= (xHi.y + qk::VR_CST_GIRTH);
-	}
-	return t0 && t1;
+	// (xAt_y <= xHi_y + VR_CST_GIRTH);
+	return (xAt.x >= (xLo.x - qk::VR_CST_GIRTH)) && (xAt.x <= (xHi.x + qk::VR_CST_GIRTH)) &&
+	       (xAt.y >= (xLo.y - qk::VR_CST_GIRTH)) && (xAt.y <= (xHi.y + qk::VR_CST_GIRTH));
 }
 
 // vr_crush_test.qc:102
@@ -249,8 +227,7 @@ float VR_CST_Clear (Ent g_, glm::vec3 xLo, glm::vec3 xHi, float xAllowed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Clear);
-	float b, t0;
-	bool t1;
+	float b;
 	// for(float b = 0; b < 20; b++)
 	b = 0.0f;
 	for (;;)
@@ -259,21 +236,15 @@ float VR_CST_Clear (Ent g_, glm::vec3 xLo, glm::vec3 xHi, float xAllowed)
 		if (!(b < 20.0f))
 			break;
 		// if(xAllowed & VR_Limb_Bit(b))
-		t0 = (float)((int)xAllowed & (int)qc::VR_Limb_Bit (b));
-		if (t0 != 0.0f)
+		if ((float)((int)xAllowed & (int)qc::VR_Limb_Bit (b)))
 		{
 			// continue;
 			// if(VR_CST_InBox(ragdollpoint(g, b, '0 0 0', 2), xLo, xHi) || (b > 0 && VR_CST_InBox(ragdollcut(g, 4, b), xLo, xHi)))
 		}
 		else
 		{
-			t0 = qc::VR_CST_InBox (bi::ragdollpoint (g_, b, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f), xLo, xHi);
-			t1 = t0 != 0.0f;
-			if (!t1)
-			{
-				t1 = b > 0.0f && qc::VR_CST_InBox (bi::ragdollcut (g_, 4.0f, b), xLo, xHi);
-			}
-			if (t0 || t1)
+			if (qc::VR_CST_InBox (bi::ragdollpoint (g_, b, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f), xLo, xHi) ||
+			    (b > 0.0f && qc::VR_CST_InBox (bi::ragdollcut (g_, 4.0f, b), xLo, xHi)))
 			{
 				// VR_Test_Print(sprintf("crushtest: part %g lies under the doors\n", b));
 				qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::crushtest_part_g_lies_under_the, b).bits ())));
@@ -293,21 +264,16 @@ glm::vec3 VR_CST_Across (Ent g_, float j)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Across);
-	float t0;
-	glm::vec3 along, ternary, v0;
+	glm::vec3 along, v0;
 	// vector along = ragdollpoint(g, j + 1, '0 0 0', 2) - ragdollpoint(g, j, '0 0 0', 2);
 	v0 = bi::ragdollpoint (g_, j + 1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
 	along = v0 - bi::ragdollpoint (g_, j, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
 	// return (fabs(along_x) < fabs(along_y)) ? '1 0 0' : '0 1 0';
-	t0 = qbi::fabs (along.x);
-	t0 = t0 < qbi::fabs (along.y);
-	if (QI (t0))
+	if (qbi::fabs (along.x) < qbi::fabs (along.y))
 	{
-		ternary = glm::vec3 (1.0f, 0.0f, 0.0f);
-		return ternary;
+		return glm::vec3 (1.0f, 0.0f, 0.0f);
 	}
-	ternary = glm::vec3 (0.0f, 1.0f, 0.0f);
-	return ternary;
+	return glm::vec3 (0.0f, 1.0f, 0.0f);
 }
 
 // vr_crush_test.qc:130
@@ -350,9 +316,7 @@ float VR_CST_Forearm (Ent g_)
 			v1 = (at + half) + glm::vec3 (0.0f, 0.0f, 48.0f);
 			t0 = qc::VR_Limb_Bit (j);
 			t0 = (float)((int)t0 | (int)qc::VR_Limb_Bit (j + 1.0f));
-			t0 = (float)((int)t0 | (int)qc::VR_Limb_Bit (qk::VR_CST_WEAPON));
-			t0 = qc::VR_CST_Clear (g_, v0, v1, t0) != 0.0f;
-			if (QI (t0))
+			if (qc::VR_CST_Clear (g_, v0, v1, (float)((int)t0 | (int)qc::VR_Limb_Bit (qk::VR_CST_WEAPON))) != 0.0f)
 			{
 				// return j;
 				return j;
@@ -482,11 +446,11 @@ void VR_CST_Again ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Again);
+	int t90;
 	// VR_Test_Print(sprintf("crushtest: %s: grunt %g lies with the piece too near the rest of it: another\n", VR_CST_Name(vr_cst_case),
-	I (OFS_RETURN) = qc::VR_CST_Name (G->vr_cst_case).id ();
+	t90 = qc::VR_CST_Name (G->vr_cst_case).id ();
 	// vr_cst_tries));
-	qc::VR_Test_Print (
-	    Str (QI (bi::sprintf (qstr::crushtest_s_grunt_g_lies_with, F (OFS_RETURN), G->vr_cst_tries).bits ())));
+	qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::crushtest_s_grunt_g_lies_with, QF (t90), G->vr_cst_tries).bits ())));
 	// if(vr_cst_tries >= 12)
 	if (G->vr_cst_tries >= 12.0f)
 	{
@@ -509,6 +473,7 @@ void VR_CST_Doors ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Doors);
+	int t90;
 	float t0;
 	int g_, s, a, b, h, w;
 	glm::vec3 at, side, base, out, lo, v0;
@@ -584,8 +549,7 @@ void VR_CST_Doors ()
 		// out_z = 0;                  // clear of its chest)
 		out.z = 0.0f;
 		// at = at + normalize(out) * 5;
-		v0 = qbi::normalize (out) * 5.0f;
-		at = at + v0;
+		at = at + (qbi::normalize (out) * 5.0f);
 		// vector lo = at - '8 8 0';
 		lo = at - glm::vec3 (8.0f, 8.0f, 0.0f);
 		// lo_z = -2;
@@ -594,8 +558,7 @@ void VR_CST_Doors ()
 		v0 = at + glm::vec3 (8.0f, 8.0f, 48.0f);
 		t0 = qc::VR_Limb_Bit (3.0f);
 		t0 = (float)((int)t0 | (int)qc::VR_Limb_Bit (4.0f));
-		t0 = qc::VR_CST_Clear (Ent (g_), lo, v0, t0);
-		if (!QI (t0))
+		if (!QI (qc::VR_CST_Clear (Ent (g_), lo, v0, t0)))
 		{
 			// VR_CST_Again();
 			qc::VR_CST_Again ();
@@ -638,9 +601,9 @@ void VR_CST_Doors ()
 		qc::VR_CST_Move (Ent (QI (t0)), v0);
 		// VR_Test_Print(sprintf("crushtest: %s: doors moving (body at %v, joint %g)\n", VR_CST_Name(vr_cst_case), g.origin, vr_cst_joint));
 	}
-	I (OFS_RETURN) = qc::VR_CST_Name (G->vr_cst_case).id ();
-	qc::VR_Test_Print (Str (QI (
-	    bi::sprintf (qstr::crushtest_s_doors_moving_body_at, F (OFS_RETURN), E (g_)->origin, G->vr_cst_joint).bits ())));
+	t90 = qc::VR_CST_Name (G->vr_cst_case).id ();
+	qc::VR_Test_Print (Str (
+	    QI (bi::sprintf (qstr::crushtest_s_doors_moving_body_at, QF (t90), E (g_)->origin, G->vr_cst_joint).bits ())));
 	// vr_cst_state = 3;
 	G->vr_cst_state = 3.0f;
 	// vr_cst_frames = 0;
@@ -653,7 +616,7 @@ void VR_CST_Judge ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Judge);
-	float cut, gibbed, calls, arm, t0, t1;
+	float cut, gibbed, calls, arm, t0;
 	int g_, n;
 	// entity g = vr_cst_g;
 	g_ = G->vr_cst_g.ofs ();
@@ -672,15 +635,12 @@ void VR_CST_Judge ()
 	    bi::sprintf (qstr::crushtest_s_g_crushes_bones_cut, n, calls, cut, gibbed, E (g_)->vr_headless, E (g_)->origin.z, G->vr_cst_z0)
 	        .bits ())));
 	// if(vr_cst_case == 1 || vr_cst_case == 6)
-	t1 = G->vr_cst_case == 6.0f;
-	if ((G->vr_cst_case == 1.0f) || t1)
+	if ((G->vr_cst_case == 1.0f) || (G->vr_cst_case == 6.0f))
 	{
 		// float arm = vr_cst_arm;
 		arm = G->vr_cst_arm;
 		// VR_Test_Check((cut != 0) && ((cut & arm) == cut) && !gibbed && !g.vr_headless,
-		t0 = cut != 0.0f && (float)((int)cut & (int)arm) == cut;
-		t1 = !gibbed;
-		t0 = (t0 && t1) && !E (g_)->vr_headless;
+		t0 = (cut != 0.0f && (float)((int)cut & (int)arm) == cut && !gibbed) && !E (g_)->vr_headless;
 		// sprintf("%s: the forearm's arm cut (bones %g of %g), nothing else, no gib", n, cut, arm));
 		bi::sprintf (qstr::s_the_forearm_s_arm_cut, n, cut, arm);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -689,8 +649,7 @@ void VR_CST_Judge ()
 	else if (G->vr_cst_case == 2.0f)
 	{
 		// VR_Test_Check(g.vr_headless && !gibbed, sprintf("%s: beheaded, no gib", n));
-		t0 = E (g_)->vr_headless;
-		t0 = t0 && (!gibbed);
+		t0 = E (g_)->vr_headless && (!gibbed);
 		bi::sprintf (qstr::s_beheaded_no_gib, n);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// else if(vr_cst_case == 3)
@@ -705,8 +664,7 @@ void VR_CST_Judge ()
 	else if (G->vr_cst_case == 4.0f)
 	{
 		// VR_Test_Check((calls == 0) && (cut == 0) && !gibbed, sprintf("%s: nothing crushed", n));
-		t0 = (calls == 0.0f) && (cut == 0.0f);
-		t0 = t0 && (!gibbed);
+		t0 = (calls == 0.0f) && (cut == 0.0f) && (!gibbed);
 		bi::sprintf (qstr::s_nothing_crushed, n);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// else
@@ -714,8 +672,7 @@ void VR_CST_Judge ()
 	}
 	else
 	{
-		t0 = (calls == 0.0f) && (cut == 0.0f);
-		t0 = t0 && (!gibbed);
+		t0 = (calls == 0.0f) && (cut == 0.0f) && (!gibbed);
 		bi::sprintf (qstr::s_nothing_crushed, n);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(g.origin_z > vr_cst_z0 + 60, sprintf("%s: the body carried up (%.0f units)", n, g.origin_z - vr_cst_z0));
@@ -739,9 +696,7 @@ void VR_CrushTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CrushTest_Frame);
-	float t2 = F (87690); // (read before written on a path: the VM's slot)
-	float t3 = F (87691); // (read before written on a path: the VM's slot)
-	float req, ternary, moving, ternary_77510, t1;
+	float req, moving;
 	int p, e;
 	glm::vec3 spot, m;
 	// entity p = VR_Player();
@@ -826,21 +781,11 @@ void VR_CrushTest_Frame ()
 		// vector m = (vr_cst_g.absmin + vr_cst_g.absmax) * 0.5;
 		m = (E (G->vr_cst_g)->absmin + E (G->vr_cst_g)->absmax) * 0.5f;
 		// vr_cst_still = (vlen(m - vr_cst_mid) < 0.6) ? vr_cst_still + 1 : 0;
-		t1 = qbi::vlen (m - G->vr_cst_mid) < 0.600000024f;
-		if (QI (t1))
-		{
-			ternary = G->vr_cst_still + 1.0f;
-		}
-		else
-		{
-			ternary = 0.0f;
-		}
-		G->vr_cst_still = ternary;
+		G->vr_cst_still = qbi::vlen (m - G->vr_cst_mid) < 0.600000024f ? G->vr_cst_still + 1.0f : 0.0f;
 		// vr_cst_mid = m;
 		G->vr_cst_mid = m;
 		// if(isragdoll(vr_cst_g) && (vr_cst_still >= 36))
-		t1 = bi::isragdoll (G->vr_cst_g);
-		if (t1 && (G->vr_cst_still >= 36.0f))
+		if (bi::isragdoll (G->vr_cst_g) && (G->vr_cst_still >= 36.0f))
 		{
 			// VR_CST_Doors();
 			qc::VR_CST_Doors ();
@@ -891,25 +836,8 @@ void VR_CrushTest_Frame ()
 		return;
 	}
 	// if((vr_cst_state == 4) && ((vr_crush_gibs != vr_cst_gibs0) || (vr_cst_frames >= ((vr_cst_case == 5) ? 36 : 12))))
-	t1 = G->vr_cst_state == 4.0f;
-	if (QI (t1))
-	{
-		t2 = G->vr_crush_gibs != G->vr_cst_gibs0;
-		if (!QI (t2))
-		{
-			if (G->vr_cst_case == 5.0f)
-			{
-				ternary_77510 = 36.0f;
-			}
-			else
-			{
-				ternary_77510 = 12.0f;
-			}
-			t3 = G->vr_cst_frames >= ternary_77510;
-		}
-		t2 = t2 || t3;
-	}
-	if (t1 && t2)
+	if ((G->vr_cst_state == 4.0f) &&
+	    ((G->vr_crush_gibs != G->vr_cst_gibs0) || (G->vr_cst_frames >= (G->vr_cst_case == 5.0f ? 36.0f : 12.0f))))
 	{
 		// VR_CST_Judge();
 		qc::VR_CST_Judge ();

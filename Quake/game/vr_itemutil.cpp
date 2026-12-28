@@ -10,17 +10,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int vr_itemutil_flag = 5548;
-constexpr int vr_itemutil_category = 5610;
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -123,10 +112,9 @@ float VR_ItemUtil_EntHasItem (Ent xEnt, float xItemId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_EntHasItem);
-	float itemCategory, itemFlag, t6;
+	float itemCategory, itemFlag;
 	// if(!VR_Pack_ItemAvailable(xItemId)) { return FALSE; }
-	t6 = qc::VR_Pack_ItemAvailable (xItemId);
-	if (!QI (t6))
+	if (!QI (qc::VR_Pack_ItemAvailable (xItemId)))
 	{
 		return 0.0f;
 	}
@@ -163,14 +151,9 @@ void VR_ItemUtil_EntSetItem (Ent xEnt, float xItemId, float xOwned)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_EntSetItem);
-	float itemCategory, itemFlag, t0;
+	float itemCategory, itemFlag;
 	// if(xOwned && !VR_Pack_ItemAvailable(xItemId)) { return; }
-	t0 = xOwned != 0.0f;
-	if (QI (t0))
-	{
-		t0 = !qc::VR_Pack_ItemAvailable (xItemId);
-	}
-	if (xOwned && t0)
+	if (xOwned && !qc::VR_Pack_ItemAvailable (xItemId))
 	{
 		return;
 	}

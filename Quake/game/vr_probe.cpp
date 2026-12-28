@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -309,7 +300,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Probe_Make);
-	float bit, choice, total, gremlins, dm, t0;
+	float bit, choice, total, gremlins, dm;
 	int oldSelf, mdl;
 	bool t1;
 	// if(kind < 0 || kind >= VR_PROBE_KINDS)
@@ -341,8 +332,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 		// vr_dummy_tried = vr_dummy_tried | bit;
 		G->vr_dummy_tried = (float)((int)G->vr_dummy_tried | (int)bit);
 		// if(VR_Dummy_Make(kind))
-		t0 = qc::VR_Dummy_Make (kind) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_Dummy_Make (kind) != 0.0f)
 		{
 			// vr_dummy_available = vr_dummy_available | bit;
 			G->vr_dummy_available = (float)((int)G->vr_dummy_available | (int)bit);
@@ -372,12 +362,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 	// string mdl = VR_EnemyDispenser_Model(choice);
 	mdl = qc::VR_EnemyDispenser_Model (choice).id ();
 	// if(mdl != NULLSTR && !fileexists(mdl))
-	t0 = QCPP_SNE (mdl, I (616));
-	if (QI (t0))
-	{
-		t1 = !bi::fileexists (Str (mdl));
-	}
-	if (t0 && t1)
+	if (QCPP_SNE (mdl, I (616)) && !bi::fileexists (Str (mdl)))
 	{
 		// remove(self);
 		bi::remove (G->self);

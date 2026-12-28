@@ -11,15 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -44,7 +35,6 @@ Ent VR_Ogre_FriendOnLob (Ent self, float deg)
 	float i, ternary, ternary_77509;
 	int probe;
 	glm::vec3 vel, ternary_77506;
-	bool t0;
 	// entity probe = spawn();
 	probe = bi::spawn ().ofs ();
 	// OgreGrenadeAim(probe);
@@ -87,8 +77,7 @@ Ent VR_Ogre_FriendOnLob (Ent self, float deg)
 		}
 		qc::VR_AG_ArcBurst (self, self->origin, ternary_77506, 0.0f);
 		// if(VR_AI_IsFriend(vr_ag_arc_hit))
-		t0 = qc::VR_AI_IsFriend (self, G->vr_ag_arc_hit) != 0.0f;
-		if (t0)
+		if (qc::VR_AI_IsFriend (self, G->vr_ag_arc_hit) != 0.0f)
 		{
 			// return vr_ag_arc_hit;
 			return G->vr_ag_arc_hit;
@@ -105,17 +94,10 @@ Ent VR_Ogre_FriendInWay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Ogre_FriendInWay);
-	float t1 = F (87042); // (read before written on a path: the VM's slot)
 	float deg, d, ternary;
-	int t0;
 	glm::vec3 v0;
 	// if(!self.enemy || self.vr_ai_gate > 0)
-	t0 = QI (QCPP_ENOT (self->enemy));
-	if (!t0)
-	{
-		t1 = self->vr_ai_gate > 0.0f;
-	}
-	if (QF (t0) || t1)
+	if (QCPP_ENOT (self->enemy) || (self->vr_ai_gate > 0.0f))
 	{
 		// return world;
 		return G->world;
@@ -148,7 +130,7 @@ float VR_Ogre_FriendHold (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Ogre_FriendHold);
-	float care, giveup, t0, t1;
+	float care, giveup, t0;
 	// float care = cvar_hget(cvarh_vr_ogre_friendly_care);
 	care = qbi::cvar_hget (G->cvarh_vr_ogre_friendly_care);
 	// if(care <= 0)
@@ -163,9 +145,12 @@ float VR_Ogre_FriendHold (Ent self)
 	giveup = qbi::cvar_hget (G->cvarh_vr_ogre_friendly_giveup);
 	// if(!VR_AI_FriendCare(VR_Ogre_FriendInWay(), care, giveup, cvar_hget(cvarh_vr_ogre_friendly_step), max(2, giveup)))
 	t0 = qc::VR_Ogre_FriendInWay (self).bits ();
-	t1 = qbi::cvar_hget (G->cvarh_vr_ogre_friendly_step);
-	t0 = qc::VR_AI_FriendCare (self, Ent (QI (t0)), care, giveup, t1, qbi::max_ (2.0f, giveup));
-	if (!QI (t0))
+	if (!QI (qc::VR_AI_FriendCare (self,
+	                               Ent (QI (t0)),
+	                               care,
+	                               giveup,
+	                               qbi::cvar_hget (G->cvarh_vr_ogre_friendly_step),
+	                               qbi::max_ (2.0f, giveup))))
 	{
 		// vr_ogre_ff_shots = vr_ogre_ff_shots + 1;
 		G->vr_ogre_ff_shots = G->vr_ogre_ff_shots + 1.0f;
@@ -191,15 +176,8 @@ void VR_Ogre_FriendStepOver (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Ogre_FriendStepOver);
-	float t1 = F (87042); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(self.vr_ag_ff_until > 0 && time >= self.vr_ag_ff_until && self.attack_state == AS_SLIDING)
-	t0 = self->vr_ag_ff_until > 0.0f;
-	if (QI (t0))
-	{
-		t1 = G->time >= self->vr_ag_ff_until;
-	}
-	if ((t0 && t1) && self->attack_state == qk::AS_SLIDING)
+	if (((self->vr_ag_ff_until > 0.0f) && (G->time >= self->vr_ag_ff_until)) && self->attack_state == qk::AS_SLIDING)
 	{
 		// self.attack_state = AS_STRAIGHT;
 		self.set (&qfields::attack_state, qk::AS_STRAIGHT);

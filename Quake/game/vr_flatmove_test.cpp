@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -75,7 +69,6 @@ float VR_FMT_Ledge (Ent pl, glm::vec3 p, glm::vec3 d)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FMT_Ledge);
-	float t0;
 	glm::vec3 back;
 	// traceline(p + '0 0 8', p + '0 0 8' + d * 24, TRUE, pl);
 	bi::traceline (p + glm::vec3 (0.0f, 0.0f, 8.0f), (p + glm::vec3 (0.0f, 0.0f, 8.0f)) + (d * 24.0f), 1.0f, pl);
@@ -104,8 +97,7 @@ float VR_FMT_Ledge (Ent pl, glm::vec3 p, glm::vec3 d)
 	// tracebox(back, pl.mins, pl.maxs, p, TRUE, pl);
 	bi::tracebox (back, E (pl)->mins, E (pl)->maxs, p, 1.0f, pl);
 	// return !trace_startsolid && !trace_allsolid && trace_fraction == 1;
-	t0 = (!G->trace_startsolid) && (!G->trace_allsolid);
-	return t0 && (G->trace_fraction == 1.0f);
+	return (!G->trace_startsolid) && (!G->trace_allsolid) && (G->trace_fraction == 1.0f);
 }
 
 // vr_flatmove_test.qc:61
@@ -131,12 +123,8 @@ void VR_FMT_ScanRow (Ent pl)
 		v0.z = G->vr_fmt_from.z;
 		p = v0;
 		// if(pointcontents(p + '0 0 4') != CONTENT_WATER || pointcontents(p + '0 0 22') == CONTENT_WATER)
-		t0 = bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 4.0f)) != qk::CONTENT_WATER;
-		if (!QI (t0))
-		{
-			t4 = bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 22.0f)) == qk::CONTENT_WATER;
-		}
-		if (t0 || t4)
+		if ((bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 4.0f)) != qk::CONTENT_WATER) ||
+		    (bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 22.0f)) == qk::CONTENT_WATER))
 		{
 			// continue; // not waterlevel 2
 			// tracebox(p, pl.mins, pl.maxs, p, TRUE, pl);
@@ -194,7 +182,7 @@ void VR_FMT_DeepRow (Ent pl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FMT_DeepRow);
-	float x, y, z, t0, t4;
+	float x, y, z, t4;
 	glm::vec3 p, v0;
 	// float x = vr_fmt_from_x - VR_FMT_SCAN + vr_fmt_n * 32;
 	x = (G->vr_fmt_from.x - qk::VR_FMT_SCAN) + (G->vr_fmt_n * 32.0f);
@@ -219,18 +207,10 @@ void VR_FMT_DeepRow (Ent pl)
 			v0.z = z;
 			p = v0;
 			// if(pointcontents(p + '0 0 150') != CONTENT_WATER || pointcontents(p - '0 0 152') != CONTENT_WATER ||
-			t0 = bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 150.0f)) != qk::CONTENT_WATER;
-			if (!QI (t0))
-			{
-				t4 = bi::pointcontents (p - glm::vec3 (0.0f, 0.0f, 152.0f)) != qk::CONTENT_WATER;
-			}
-			t0 = t0 || t4;
-			if (!QI (t0))
-			{
-				// pointcontents(p) != CONTENT_WATER)
-				t4 = bi::pointcontents (p) != qk::CONTENT_WATER;
-			}
-			if (t0 || t4)
+			// pointcontents(p) != CONTENT_WATER)
+			if ((bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 150.0f)) != qk::CONTENT_WATER) ||
+			    (bi::pointcontents (p - glm::vec3 (0.0f, 0.0f, 152.0f)) != qk::CONTENT_WATER) ||
+			    (bi::pointcontents (p) != qk::CONTENT_WATER))
 			{
 				// continue;
 				// tracebox(p, pl.mins, pl.maxs, p + '0 0 128', TRUE, pl);
@@ -275,9 +255,7 @@ void VR_FlatMoveTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatMoveTest_Frame);
-	float t3 = F (77522); // (read before written on a path: the VM's slot)
-	float ask, s, ternary, ternary_77503, feet, eye, ternary_77509, ternary_77510, roof, k, ternary_77516,
-	    ternary_77517, ternary_77518, t0, t1;
+	float ask, s, feet, eye, roof, k, t1;
 	int p;
 	glm::vec3 d, at, v0;
 	// float ask = cvar_hget(cvarh_vr_flatmove_test);
@@ -316,8 +294,7 @@ void VR_FlatMoveTest_Frame ()
 		// vr_fmt_found = 0;
 		G->vr_fmt_found = 0.0f;
 		// if(!VR_FlatPlay(p))
-		t0 = qc::VR_FlatPlay (Ent (p));
-		if (!QI (t0))
+		if (!QI (qc::VR_FlatPlay (Ent (p))))
 		{
 			// bprint("flatmove: flat play off: run with -flatscreenmode\n");
 			bi::bprint (qstr::flatmove_flat_play_off_run_with);
@@ -385,36 +362,17 @@ void VR_FlatMoveTest_Frame ()
 		v0.z = 0.0f;
 		s = qbi::vlen (v0);
 		// vr_fmt_same = ((s > 50) && (fabs(s - vr_fmt_last) < 0.5)) ? vr_fmt_same + 1 : 0;
-		t0 = s > 50.0f;
-		if (QI (t0))
-		{
-			t1 = qbi::fabs (s - G->vr_fmt_last) < 0.5f;
-		}
-		if (t0 && t1)
-		{
-			ternary = G->vr_fmt_same + 1.0f;
-		}
-		else
-		{
-			ternary = 0.0f;
-		}
-		G->vr_fmt_same = ternary;
+		G->vr_fmt_same = (s > 50.0f) && (qbi::fabs (s - G->vr_fmt_last) < 0.5f) ? G->vr_fmt_same + 1.0f : 0.0f;
 		// vr_fmt_last = s;
 		G->vr_fmt_last = s;
 		// if(vr_fmt_same >= 24)
 		if (G->vr_fmt_same >= 24.0f)
 		{
 			// VRHasBit(p.vrbits0, QVR_VRBITS0_CROUCHED) ? 1 : 0, p.headpos_z - p.absmin_z));
-			if (!((!(float)((int)E (p)->vrbits0 & (int)8388608.0f)) != 0.0f))
-			{
-				ternary_77503 = 1.0f;
-			}
-			else
-			{
-				ternary_77503 = 0.0f;
-			}
-			bi::bprint (
-			    bi::sprintf (qstr::flatmove_speed_1f_crouched_g_eye, s, ternary_77503, E (p)->headpos.z - E (p)->absmin.z));
+			bi::bprint (bi::sprintf (qstr::flatmove_speed_1f_crouched_g_eye,
+			                         s,
+			                         !((!(float)((int)E (p)->vrbits0 & (int)8388608.0f)) != 0.0f) ? 1.0f : 0.0f,
+			                         E (p)->headpos.z - E (p)->absmin.z));
 			// VR_FMT_End();
 			qc::VR_FMT_End ();
 		}
@@ -450,12 +408,7 @@ void VR_FlatMoveTest_Frame ()
 			G->vr_fmt_jumped = 1.0f;
 		}
 		// if(p.waterlevel == 0 && (p.flags & FL_ONGROUND))
-		t0 = E (p)->waterlevel == 0.0f;
-		if (QI (t0))
-		{
-			t3 = (float)((int)E (p)->flags & (int)qk::FL_ONGROUND);
-		}
-		if (t0 && t3)
+		if ((E (p)->waterlevel == 0.0f) && (float)((int)E (p)->flags & (int)qk::FL_ONGROUND))
 		{
 			// bprint(sprintf("flatmove: out z %.1f waterjumped %g\n", p.origin_z, vr_fmt_jumped));
 			bi::bprint (bi::sprintf (qstr::flatmove_out_z_1f_waterjumped_g, E (p)->origin.z, G->vr_fmt_jumped));
@@ -471,26 +424,9 @@ void VR_FlatMoveTest_Frame ()
 		// float feet = p.origin_z + p.mins_z;
 		feet = E (p)->origin.z + E (p)->mins.z;
 		// float eye = p.headpos == '0 0 0' ? 0 : p.headpos_z - feet;
-		if (qveq (E (p)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f)))
-		{
-			ternary_77509 = 0.0f;
-		}
-		else
-		{
-			ternary_77509 = E (p)->headpos.z - feet;
-		}
-		eye = ternary_77509;
+		eye = qveq (E (p)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f)) ? 0.0f : E (p)->headpos.z - feet;
 		// vr_fmt_same = (fabs(eye - vr_fmt_last) < 0.1) ? vr_fmt_same + 1 : 0;
-		t0 = qbi::fabs (eye - G->vr_fmt_last) < 0.100000001f;
-		if (QI (t0))
-		{
-			ternary_77510 = G->vr_fmt_same + 1.0f;
-		}
-		else
-		{
-			ternary_77510 = 0.0f;
-		}
-		G->vr_fmt_same = ternary_77510;
+		G->vr_fmt_same = qbi::fabs (eye - G->vr_fmt_last) < 0.100000001f ? G->vr_fmt_same + 1.0f : 0.0f;
 		// vr_fmt_last = eye;
 		G->vr_fmt_last = eye;
 		// if(vr_fmt_same >= 12)
@@ -514,25 +450,9 @@ void VR_FlatMoveTest_Frame ()
 				if (k > 0.0f)
 				{
 					// at_x += ((k == 1) || (k == 2)) ? (p.mins_x + 1) : (p.maxs_x - 1);
-					if ((k == 1.0f) || (k == 2.0f))
-					{
-						ternary_77516 = E (p)->mins.x + 1.0f;
-					}
-					else
-					{
-						ternary_77516 = E (p)->maxs.x - 1.0f;
-					}
-					at.x = at.x + ternary_77516;
+					at.x = at.x + ((k == 1.0f) || (k == 2.0f) ? E (p)->mins.x + 1.0f : E (p)->maxs.x - 1.0f);
 					// at_y += ((k == 1) || (k == 3)) ? (p.mins_y + 1) : (p.maxs_y - 1);
-					if ((k == 1.0f) || (k == 3.0f))
-					{
-						ternary_77517 = E (p)->mins.y + 1.0f;
-					}
-					else
-					{
-						ternary_77517 = E (p)->maxs.y - 1.0f;
-					}
-					at.y = at.y + ternary_77517;
+					at.y = at.y + ((k == 1.0f) || (k == 3.0f) ? E (p)->mins.y + 1.0f : E (p)->maxs.y - 1.0f);
 				}
 				// traceline(at, at + '0 0 99', TRUE, p);
 				bi::traceline (at, at + glm::vec3 (0.0f, 0.0f, 99.0f), 1.0f, Ent (p));
@@ -542,15 +462,10 @@ void VR_FlatMoveTest_Frame ()
 				k = k + 1.0f;
 			}
 			// VRHasBit(p.vrbits0, QVR_VRBITS0_CROUCHED) ? 1 : 0));
-			if (!((!(float)((int)E (p)->vrbits0 & (int)8388608.0f)) != 0.0f))
-			{
-				ternary_77518 = 1.0f;
-			}
-			else
-			{
-				ternary_77518 = 0.0f;
-			}
-			bi::bprint (bi::sprintf (qstr::flatmove_room_eye_1f_ceiling_1f, eye, roof, ternary_77518));
+			bi::bprint (bi::sprintf (qstr::flatmove_room_eye_1f_ceiling_1f,
+			                         eye,
+			                         roof,
+			                         !((!(float)((int)E (p)->vrbits0 & (int)8388608.0f)) != 0.0f) ? 1.0f : 0.0f));
 			// VR_FMT_End();
 			qc::VR_FMT_End ();
 		}

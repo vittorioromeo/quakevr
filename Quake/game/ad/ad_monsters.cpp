@@ -15,9 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int ad_liquidcheck = 3396;
@@ -33,9 +30,6 @@ constexpr int angles_z = 21;
 constexpr int origin_z = 12;
 constexpr int max_health = 79;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -103,8 +97,6 @@ void ad_monster_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_use);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (self.enemy) return;
 	if (E (G->self)->enemy)
 	{
@@ -116,34 +108,14 @@ void ad_monster_use ()
 		return;
 	}
 	// if (((((self.ad_classtype == ad_CT_MONSPIDER && (self.spawnflags & ad_MON_SPIDER_CEILING)) ||
-	t0 = QI (E (G->self)->ad_classtype == qk::ad_CT_MONSPIDER);
-	if (t0)
-	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SPIDER_CEILING);
-	}
-	t0 = QI (QF (t0) && t1);
-	if (!t0)
-	{
-		// self.ad_classtype == ad_CT_MONSWAMPLING) && (self.spawnflags & ad_MON_SWAMPLING_CEILING)) ||
-		t1 = E (G->self)->ad_classtype == qk::ad_CT_MONSWAMPLING;
-	}
-	t0 = QI (QF (t0) || t1);
-	if (t0)
-	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SWAMPLING_CEILING);
-	}
-	t0 = QI (QF (t0) && t1);
-	if (!t0)
-	{
-		// self.ad_classtype == ad_CT_MONVORELING) && (self.spawnflags & ad_MON_VORELING_CEILING)) {
-		t1 = E (G->self)->ad_classtype == qk::ad_CT_MONVORELING;
-	}
-	t0 = QI (QF (t0) || t1);
-	if (t0)
-	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_VORELING_CEILING);
-	}
-	if (QF (t0) && t1)
+	// self.ad_classtype == ad_CT_MONSWAMPLING) && (self.spawnflags & ad_MON_SWAMPLING_CEILING)) ||
+	// self.ad_classtype == ad_CT_MONVORELING) && (self.spawnflags & ad_MON_VORELING_CEILING)) {
+	if ((((((E (G->self)->ad_classtype == qk::ad_CT_MONSPIDER) &&
+	        (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SPIDER_CEILING)) ||
+	       (E (G->self)->ad_classtype == qk::ad_CT_MONSWAMPLING)) &&
+	      (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SWAMPLING_CEILING)) ||
+	     (E (G->self)->ad_classtype == qk::ad_CT_MONVORELING)) &&
+	    (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_VORELING_CEILING))
 	{
 		// self.enemy = ad_activator;
 		game::self ().set (&qfields::enemy, G->ad_activator);
@@ -185,8 +157,7 @@ void ad_monster_use ()
 	// self.enemy = ad_activator;
 	game::self ().set (&qfields::enemy, G->ad_activator);
 	// if (self.ad_wakeuptrigger && self.ad_th_wakeup) {
-	t0 = QI (E (G->self)->ad_wakeuptrigger);
-	if (QF (t0) && E (G->self)->ad_th_wakeup.bits ())
+	if (E (G->self)->ad_wakeuptrigger && E (G->self)->ad_th_wakeup.bits ())
 	{
 		// self.ad_wakeuptrigger = ad_FALSE; // Trigger no longer needed, reset
 		game::self ().set (&qfields::ad_wakeuptrigger, 0.0f);
@@ -209,7 +180,7 @@ void ad_monster_liquid_check ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_liquid_check);
-	float ad_monster_dmg, t1;
+	float ad_monster_dmg;
 	int t2;
 	glm::vec3 ad_monster_feet;
 	// if (self.ad_no_liquiddmg) return;
@@ -218,8 +189,7 @@ void ad_monster_liquid_check ()
 		return;
 	}
 	// if (ad_query_configflag(ad_SVR_LIQDAM)) return;
-	t1 = qc::ad_query_configflag (qk::ad_SVR_LIQDAM) != 0.0f;
-	if (QI (t1))
+	if (qc::ad_query_configflag (qk::ad_SVR_LIQDAM) != 0.0f)
 	{
 		return;
 	}
@@ -251,12 +221,7 @@ void ad_monster_liquid_check ()
 	if (G->ad_framecount < 50.0f)
 	{
 		// if (self.ad_liquidbase == ad_CONTENT_SLIME || self.ad_liquidbase == ad_CONTENT_LAVA)
-		t1 = E (G->self)->ad_liquidbase == qk::CONTENT_SLIME;
-		if (!QI (t1))
-		{
-			t2 = QI (E (G->self)->ad_liquidbase == qk::CONTENT_LAVA);
-		}
-		if (t1 || QF (t2))
+		if ((E (G->self)->ad_liquidbase == qk::CONTENT_SLIME) || (E (G->self)->ad_liquidbase == qk::CONTENT_LAVA))
 		{
 			// self.ad_no_liquiddmg = ad_TRUE;
 			game::self ().set (&qfields::ad_no_liquiddmg, 1.0f);
@@ -338,16 +303,14 @@ void ad_monster_idle_sound (Ent self)
 	}
 	// self.ad_idletimer = time + 5 + (random() * 3);
 	t0 = G->time + 5.0f;
-	t1 = qbi::random () * 3.0f;
-	t0 = t0 + t1;
+	t0 = t0 + (qbi::random () * 3.0f);
 	t1 = QF (QCPP_ADDRESS (self, fld::ad_idletimer, 495750));
 	QCPP_STOREP (QI (t1), QI (t0));
 	// if (!self.ad_idlemoreoften && random() > ad_MON_IDLE_SOUND) return;
 	t0 = !self->ad_idlemoreoften;
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qbi::random ();
-		t1 = F (OFS_RETURN) > qk::ad_MON_IDLE_SOUND;
+		t1 = qbi::random () > qk::ad_MON_IDLE_SOUND;
 	}
 	if (t0 && t1)
 	{
@@ -365,8 +328,7 @@ void ad_monster_idle_sound (Ent self)
 		if (QI (QCPP_SNE (self->ad_idle_soundcom2, qstr::empty)))
 		{
 			// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_idle_soundcom, 1, ad_ATTN_NORM);
-			t0 = qbi::random () < 0.5f;
-			if (QI (t0))
+			if (qbi::random () < 0.5f)
 			{
 				qc::sound (self, qk::CHAN_VOICE, self->ad_idle_soundcom, 1.0f, qk::ATTN_NORM);
 				// else sound (self, ad_CHAN_VOICE, self.ad_idle_soundcom2, 1, ad_ATTN_NORM);
@@ -384,8 +346,7 @@ void ad_monster_idle_sound (Ent self)
 	if (QI (QCPP_SNE (self->ad_idle_sound2, qstr::empty)))
 	{
 		// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_idle_sound, 1, ad_ATTN_NORM);
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_idle_sound, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, self.ad_idle_sound2, 1, ad_ATTN_NORM);
@@ -517,8 +478,7 @@ void ad_monster_footstep (Ent self, float ad_altfoot)
 	float ad_footstep, ad_footstepnext, ad_footvol, t0;
 	int ad_footstepwav;
 	// if (ad_query_configflag(ad_SVR_FOOTSTEP)) return; // Default(0) = ON
-	t0 = qc::ad_query_configflag (qk::ad_SVR_FOOTSTEP) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_query_configflag (qk::ad_SVR_FOOTSTEP) != 0.0f)
 	{
 		return;
 	}
@@ -545,8 +505,7 @@ void ad_monster_footstep (Ent self, float ad_altfoot)
 	// if (self.flags & ad_FL_CLIENT) ad_footvol = 0.2 + random()*0.6;
 	if ((float)((int)self->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
-		t0 = qbi::random () * 0.600000024f;
-		ad_footvol = 0.200000003f + t0;
+		ad_footvol = 0.200000003f + (qbi::random () * 0.600000024f);
 		// else if (self.enemy) ad_footvol = 1;
 	}
 	else if (self->enemy)
@@ -556,14 +515,12 @@ void ad_monster_footstep (Ent self, float ad_altfoot)
 	}
 	else if (self->ad_classtype == qk::ad_CT_MONDOG)
 	{
-		t0 = qbi::random () * 0.600000024f;
-		ad_footvol = 0.200000003f + t0;
+		ad_footvol = 0.200000003f + (qbi::random () * 0.600000024f);
 		// else ad_footvol = 0.7 + random()*0.3;
 	}
 	else
 	{
-		t0 = qbi::random () * 0.300000012f;
-		ad_footvol = 0.699999988f + t0;
+		ad_footvol = 0.699999988f + (qbi::random () * 0.300000012f);
 		// if (ad_altfoot) {
 	}
 	if (ad_altfoot != 0.0f)
@@ -573,16 +530,14 @@ void ad_monster_footstep (Ent self, float ad_altfoot)
 		// if (self.ad_altsteplast < 1) self.ad_altsteplast = rint(1 + random()*4);
 		if (self->ad_altsteplast < 1.0f)
 		{
-			t0 = qbi::random () * 4.0f;
-			self.set (&qfields::ad_altsteplast, qbi::rint (1.0f + t0));
+			self.set (&qfields::ad_altsteplast, qbi::rint (1.0f + (qbi::random () * 4.0f)));
 		}
 		// ad_footstepnext = rint(self.ad_altsteplast + 1);
 		ad_footstepnext = qbi::rint (self->ad_altsteplast + 1.0f);
 		// if (ad_footstepnext > 5) ad_footstepnext = rint(1 + random()*4);
 		if (ad_footstepnext > 5.0f)
 		{
-			t0 = qbi::random () * 4.0f;
-			ad_footstepnext = qbi::rint (1.0f + t0);
+			ad_footstepnext = qbi::rint (1.0f + (qbi::random () * 4.0f));
 		}
 		// self.ad_altsteplast = ad_footstepnext;
 		self.set (&qfields::ad_altsteplast, ad_footstepnext);
@@ -595,8 +550,7 @@ void ad_monster_footstep (Ent self, float ad_altfoot)
 		// if (self.ad_steplast < 1) self.ad_steplast = rint(1 + random()*4);
 		if (self->ad_steplast < 1.0f)
 		{
-			t0 = qbi::random () * 4.0f;
-			self.set (&qfields::ad_steplast, qbi::rint (1.0f + t0));
+			self.set (&qfields::ad_steplast, qbi::rint (1.0f + (qbi::random () * 4.0f)));
 		}
 		// if (self.flags & ad_FL_CLIENT) {
 		if ((float)((int)self->flags & (int)qk::FL_CLIENT) != 0.0f)
@@ -620,8 +574,7 @@ void ad_monster_footstep (Ent self, float ad_altfoot)
 			// if (ad_footstepnext > 5) ad_footstepnext = rint(1 + random()*4);
 			if (ad_footstepnext > 5.0f)
 			{
-				t0 = qbi::random () * 4.0f;
-				ad_footstepnext = qbi::rint (1.0f + t0);
+				ad_footstepnext = qbi::rint (1.0f + (qbi::random () * 4.0f));
 			}
 			// self.ad_steplast = ad_footstepnext;
 		}
@@ -917,7 +870,6 @@ void ad_monster_death_postcheck (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_death_postcheck);
 	float ad_bodytimer;
-	int t0, t1;
 	// self.ad_blockudeath = ad_TRUE; // Body is dead, no human death noise
 	self.set (&qfields::ad_blockudeath, 1.0f);
 	// if (!self.ad_gibbed) self.ad_bodyonflr = ad_MON_ONFLR;
@@ -952,10 +904,7 @@ void ad_monster_death_postcheck (Ent self)
 			ad_bodytimer = self->ad_bodyfadeaway;
 			// self.ad_pain_finished = time + 10 + random() * ad_bodytimer;
 		}
-		t0 = QI (G->time + 10.0f);
-		t1 = QI (qbi::random () * ad_bodytimer);
-		t0 = QI (QF (t0) + QF (t1));
-		self.set (&qfields::ad_pain_finished, QF (t0));
+		self.set (&qfields::ad_pain_finished, (G->time + 10.0f) + (qbi::random () * ad_bodytimer));
 		// };
 		return;
 	}
@@ -969,8 +918,6 @@ void ad_monster_deadbody_check (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_deadbody_check);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (self.ad_pain_finished < time) { ad_monster_fade(); return; }
 	if (self->ad_pain_finished < G->time)
 	{
@@ -983,18 +930,8 @@ void ad_monster_deadbody_check (Ent self)
 		return;
 	}
 	// if ((self.deadflag == ad_DEAD_REMOVE || self.deadflag == ad_DEAD_EXPLODE)
-	t0 = self->deadflag == qk::ad_DEAD_REMOVE;
-	if (!QI (t0))
-	{
-		t1 = self->deadflag == qk::ad_DEAD_EXPLODE;
-	}
-	t0 = t0 || t1;
 	// && self.ad_gibbed == ad_FALSE) {
-	if (QI (t0))
-	{
-		t1 = self->ad_gibbed == 0.0f;
-	}
-	if (t0 && t1)
+	if (((self->deadflag == qk::ad_DEAD_REMOVE) || (self->deadflag == qk::ad_DEAD_EXPLODE)) && (self->ad_gibbed == 0.0f))
 	{
 		// self.touch = ad_SUB_Null;
 		self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
@@ -1078,18 +1015,11 @@ void ad_monster_remove_kill (Ent ad_targ, float ad_deathfunc, float ad_gibdeath)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_remove_kill);
-	float t0, t1;
 	// dprint("\b[MON_KILL]\b "); dprint(ad_targ.classname);
 	// dprint(" dropped dead!\n");
 	game::dprint (qstr::dot_dot_dot_dot_dot_dot_2, E (ad_targ)->classname, qstr::dropped_dead_nl);
 	// if (ad_targ.spawnflags & ad_MON_POINT_KNIGHT && ad_targ.health > 0)
-	t0 = (float)((int)E (ad_targ)->spawnflags & (int)qk::ad_MON_POINT_KNIGHT);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (ad_targ)->health > 0.0f;
-	}
-	if (t0 && t1)
+	if ((float)((int)E (ad_targ)->spawnflags & (int)qk::ad_MON_POINT_KNIGHT) && (E (ad_targ)->health > 0.0f))
 	{
 		// ad_targ.flags = ad_targ.flags | ad_FL_MONSTER;
 		ad_targ.set (&qfields::flags, (float)((int)E (ad_targ)->flags | (int)qk::FL_MONSTER));
@@ -1105,13 +1035,7 @@ void ad_monster_remove_kill (Ent ad_targ, float ad_deathfunc, float ad_gibdeath)
 		return;
 	}
 	// if (ad_targ.flags & ad_FL_MONSTER && ad_targ.health > 0 && !ad_targ.deadflag) {
-	t0 = (float)((int)E (ad_targ)->flags & (int)qk::FL_MONSTER);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (ad_targ)->health > 0.0f;
-	}
-	if ((t0 && t1) && !E (ad_targ)->deadflag)
+	if (((float)((int)E (ad_targ)->flags & (int)qk::FL_MONSTER) && (E (ad_targ)->health > 0.0f)) && !E (ad_targ)->deadflag)
 	{
 		// if (self.target != "") ad_trigger_strs(self.target, self);
 		if (QI (QCPP_SNE (E (G->self)->target, qstr::empty)))
@@ -1186,7 +1110,6 @@ void ad_monster_pain_check (Ent self, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_pain_check);
-	float t1;
 	int t0;
 	// self.ad_pain_check = 0; // Reset pain check
 	self.set (&qfields::ad_pain_check, 0.0f);
@@ -1199,19 +1122,11 @@ void ad_monster_pain_check (Ent self, Ent ad_attacker, float ad_damage)
 	}
 	// else if ((ad_attacker.ad_moditems & ad_IT_UPGRADE_AXE || VR_AD_ShadowAxeHit()) && self.ad_axhitme > 0 && self.ad_pain_longanim) self.ad_pain_check = 2;
 	t0 = QI ((float)((int)E (ad_attacker)->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE));
-	t1 = QF (t0) != 0.0f;
-	if (!QI (t1))
+	if (!(QF (t0) != 0.0f))
 	{
 		F (OFS_RETURN) = qc::VR_AD_ShadowAxeHit (self);
 	}
-	t0 = QI (QF (t0) || F (OFS_RETURN));
-	if (t0)
-	{
-		t1 = self->ad_axhitme > 0.0f;
-	}
-	t0 = QI (QF (t0) && t1);
-	t1 = self->ad_pain_longanim;
-	if (QF (t0) && t1)
+	if ((QF (t0) || F (OFS_RETURN)) && (self->ad_axhitme > 0.0f) && self->ad_pain_longanim)
 	{
 		self.set (&qfields::ad_pain_check, 2.0f);
 		// };
@@ -1225,12 +1140,7 @@ void ad_monster_pain_check (Ent self, Ent ad_attacker, float ad_damage)
 		return;
 	}
 	// else if (self.ad_liquidbase == ad_CONTENT_SLIME || self.ad_liquidbase == ad_CONTENT_LAVA) self.ad_pain_check = 1;
-	t0 = QI (self->ad_liquidbase == qk::CONTENT_SLIME);
-	if (!t0)
-	{
-		t1 = self->ad_liquidbase == qk::CONTENT_LAVA;
-	}
-	if (QF (t0) || t1)
+	if ((self->ad_liquidbase == qk::CONTENT_SLIME) || (self->ad_liquidbase == qk::CONTENT_LAVA))
 	{
 		self.set (&qfields::ad_pain_check, 1.0f);
 		// };
@@ -1244,8 +1154,7 @@ void ad_monster_pain_check (Ent self, Ent ad_attacker, float ad_damage)
 		return;
 	}
 	// else if (random()* self.ad_pain_flinch > ad_damage ) self.ad_pain_check = 3;
-	F (OFS_RETURN) = qbi::random ();
-	if ((F (OFS_RETURN) * self->ad_pain_flinch) > ad_damage)
+	if ((qbi::random () * self->ad_pain_flinch) > ad_damage)
 	{
 		self.set (&qfields::ad_pain_check, 3.0f);
 		// };
@@ -1386,7 +1295,7 @@ void ad_monster_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_spawn);
 	float t0;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
+	int t1;
 	// if (self.ad_spawnnotelefrag > 0) {
 	if (E (G->self)->ad_spawnnotelefrag > 0.0f)
 	{
@@ -1425,8 +1334,7 @@ void ad_monster_spawn ()
 			QCPP_STOREP (t1, QI ((float)((int)E (G->self)->flags | (int)qk::FL_SWIM)));
 		}
 		// if (!ad_walkmove (0, 0)) {
-		t0 = qc::ad_walkmove (game::self (), 0.0f, 0.0f);
-		if (!QI (t0))
+		if (!QI (qc::ad_walkmove (game::self (), 0.0f, 0.0f)))
 		{
 			// self.solid = ad_SOLID_NOT;
 			game::self ().set (&qfields::solid, 0.0f);
@@ -1437,10 +1345,7 @@ void ad_monster_spawn ()
 			// self.think = ad_monster_spawn;
 			game::self ().set (&qfields::think, game::Fn (fnum::ad_monster_spawn));
 			// self.nextthink = time + 0.1 + random()*0.5;
-			t0 = G->time + 0.100000001f;
-			t1 = QI (qbi::random () * 0.5f);
-			t0 = t0 + QF (t1);
-			game::self ().set (&qfields::nextthink, t0);
+			game::self ().set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.5f));
 			// return;
 			return;
 		}
@@ -1490,8 +1395,7 @@ void ad_monster_spawn ()
 					F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->ad_oldenemy.bits ())), 0.0f);
 					game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
 					// if (self.ad_enemydist > self.ad_spawnnosight)
-					t1 = QI (E (G->self)->ad_spawnnosight);
-					if (E (G->self)->ad_enemydist > QF (t1))
+					if (E (G->self)->ad_enemydist > E (G->self)->ad_spawnnosight)
 					{
 						// self.lefty = ad_FALSE;
 						game::self ().set (&qfields::lefty, 0.0f);
@@ -1500,12 +1404,7 @@ void ad_monster_spawn ()
 				}
 			}
 		}
-		t0 = E (G->self)->lefty == 1.0f;
-		if (QI (t0))
-		{
-			t1 = QI (E (G->self)->ad_attack_finished > G->time);
-		}
-		if (t0 && QF (t1))
+		if ((E (G->self)->lefty == 1.0f) && (E (G->self)->ad_attack_finished > G->time))
 		{
 			// self.think = ad_monster_spawn;
 			game::self ().set (&qfields::think, game::Fn (fnum::ad_monster_spawn));
@@ -1603,17 +1502,12 @@ void ad_monster_spawn ()
 		// if (self.ad_classtype == ad_CT_MONSCORPION) self.ad_idletimer = time + 0.1 + random();
 		if (E (G->self)->ad_classtype == qk::ad_CT_MONSCORPION)
 		{
-			t0 = G->time + 0.100000001f;
-			t0 = t0 + qbi::random ();
-			game::self ().set (&qfields::ad_idletimer, t0);
+			game::self ().set (&qfields::ad_idletimer, (G->time + 0.100000001f) + qbi::random ());
 			// else self.ad_idletimer = time + 4 + (random() * 4);
 		}
 		else
 		{
-			t0 = G->time + 4.0f;
-			t1 = QI (qbi::random () * 4.0f);
-			t0 = t0 + QF (t1);
-			game::self ().set (&qfields::ad_idletimer, t0);
+			game::self ().set (&qfields::ad_idletimer, (G->time + 4.0f) + (qbi::random () * 4.0f));
 			// if (!self.enemy) self.enemy = self.ad_movetarget = self.goalentity = world;
 		}
 	}
@@ -1648,8 +1542,7 @@ void ad_monster_spawn ()
 	}
 	else if (E (G->self)->ad_randomskin > 1.0f)
 	{
-		F (OFS_RETURN) = qbi::random ();
-		F (OFS_RETURN) = qbi::rint (F (OFS_RETURN) * (E (G->self)->ad_randomskin + -1.0f));
+		F (OFS_RETURN) = qbi::rint (qbi::random () * (E (G->self)->ad_randomskin + -1.0f));
 		game::self ().set (&qfields::skin, F (OFS_RETURN));
 	}
 	// if (self.skin < 0) self.skin = 0; // Double check no negatives
@@ -1703,12 +1596,7 @@ void ad_monster_spawn ()
 		}
 	}
 	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ONFLOOR);
-	t1 = QI (t0 != 0.0f);
-	if (t1)
-	{
-		t1 = QI (E (G->self)->ad_classgroup == qk::ad_CG_ZOMBIE);
-	}
-	if (t0 && QF (t1))
+	if (t0 && (t0 != 0.0f) && (E (G->self)->ad_classgroup == qk::ad_CG_ZOMBIE))
 	{
 		// if (self.ad_classtype == ad_CT_MONZOMBIEK) ad_zombiek_onground(ad_MONAI_ZOMBIEFLR);
 		if (E (G->self)->ad_classtype == qk::ad_CT_MONZOMBIEK)
@@ -1741,23 +1629,11 @@ void ad_monster_spawn ()
 		return;
 	}
 	// if (((self.ad_classtype == ad_CT_MONGARGOYLE && (self.spawnflags & ad_MON_GARGOYLE_PERCH)) ||
-	t0 = E (G->self)->ad_classtype == qk::ad_CT_MONGARGOYLE;
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GARGOYLE_PERCH));
-	}
-	t0 = t0 && QF (t1);
-	if (!QI (t0))
-	{
-		// self.ad_classtype == ad_CT_MONGAUNT) && (self.spawnflags & ad_MON_GAUNT_PERCH) )
-		t1 = QI (E (G->self)->ad_classtype == qk::ad_CT_MONGAUNT);
-	}
-	t0 = t0 || QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GAUNT_PERCH));
-	}
-	if (t0 && QF (t1))
+	// self.ad_classtype == ad_CT_MONGAUNT) && (self.spawnflags & ad_MON_GAUNT_PERCH) )
+	if ((((E (G->self)->ad_classtype == qk::ad_CT_MONGARGOYLE) &&
+	      (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GARGOYLE_PERCH)) ||
+	     (E (G->self)->ad_classtype == qk::ad_CT_MONGAUNT)) &&
+	    (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GAUNT_PERCH))
 	{
 		// self.flags = self.flags | ad_FL_FLY; // Stop any ground checks
 		game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_FLY));
@@ -1767,34 +1643,14 @@ void ad_monster_spawn ()
 		return;
 	}
 	// if (((((self.ad_classtype == ad_CT_MONSPIDER && (self.spawnflags & ad_MON_SPIDER_CEILING)) ||
-	t0 = E (G->self)->ad_classtype == qk::ad_CT_MONSPIDER;
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SPIDER_CEILING));
-	}
-	t0 = t0 && QF (t1);
-	if (!QI (t0))
-	{
-		// self.ad_classtype == ad_CT_MONSWAMPLING) && (self.spawnflags & ad_MON_SWAMPLING_CEILING)) ||
-		t1 = QI (E (G->self)->ad_classtype == qk::ad_CT_MONSWAMPLING);
-	}
-	t0 = t0 || QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SWAMPLING_CEILING));
-	}
-	t0 = t0 && QF (t1);
-	if (!QI (t0))
-	{
-		// self.ad_classtype == ad_CT_MONVORELING) && (self.spawnflags & ad_MON_VORELING_CEILING)) {
-		t1 = QI (E (G->self)->ad_classtype == qk::ad_CT_MONVORELING);
-	}
-	t0 = t0 || QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_VORELING_CEILING));
-	}
-	if (t0 && QF (t1))
+	// self.ad_classtype == ad_CT_MONSWAMPLING) && (self.spawnflags & ad_MON_SWAMPLING_CEILING)) ||
+	// self.ad_classtype == ad_CT_MONVORELING) && (self.spawnflags & ad_MON_VORELING_CEILING)) {
+	if ((((((E (G->self)->ad_classtype == qk::ad_CT_MONSPIDER) &&
+	        (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SPIDER_CEILING)) ||
+	       (E (G->self)->ad_classtype == qk::ad_CT_MONSWAMPLING)) &&
+	      (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SWAMPLING_CEILING)) ||
+	     (E (G->self)->ad_classtype == qk::ad_CT_MONVORELING)) &&
+	    (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_VORELING_CEILING))
 	{
 		// traceline (self.origin, self.origin+'0 0 4096', ad_TRUE, self);
 		bi::traceline (E (G->self)->origin, E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 4096.0f), 1.0f, G->self);
@@ -1839,14 +1695,12 @@ void ad_monster_spawn ()
 		// droptofloor();
 		bi::droptofloor ();
 		// if (!ad_walkmove(0,0)) {
-		t0 = qc::ad_walkmove (game::self (), 0.0f, 0.0f);
-		if (!QI (t0))
+		if (!QI (qc::ad_walkmove (game::self (), 0.0f, 0.0f)))
 		{
 			// self.lip = ad_TRUE;
 			game::self ().set (&qfields::lip, 1.0f);
 			// if (ad_CheckZeroVector(self.ad_idmins) == ad_FALSE) {
-			F (OFS_RETURN) = qc::ad_CheckZeroVector (E (G->self)->ad_idmins);
-			if (F (OFS_RETURN) == 0.0f)
+			if (qc::ad_CheckZeroVector (E (G->self)->ad_idmins) == 0.0f)
 			{
 				// self.ad_bbmins = self.ad_idmins; self.ad_bbmaxs = self.ad_idmaxs;
 				game::self ().set (&qfields::ad_bbmins, E (G->self)->ad_idmins);
@@ -1859,8 +1713,7 @@ void ad_monster_spawn ()
 				// droptofloor();
 				bi::droptofloor ();
 				// if (ad_walkmove(0,0)) self.lip = ad_FALSE;
-				t0 = qc::ad_walkmove (game::self (), 0.0f, 0.0f) != 0.0f;
-				if (QI (t0))
+				if (qc::ad_walkmove (game::self (), 0.0f, 0.0f) != 0.0f)
 				{
 					game::self ().set (&qfields::lip, 0.0f);
 				}
@@ -1901,30 +1754,18 @@ void ad_monster_spawn ()
 		}
 		// if (self.spawnflags & ad_MON_SPAWN_DELAY && !(self.spawnflags & ad_MON_SPAWN_NOGFX))
 		t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SPAWN_DELAY);
-		t1 = QI (t0 != 0.0f);
-		if (t1)
-		{
-			t1 = QI (!(float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SPAWN_NOGFX));
-		}
-		if (t0 && QF (t1))
+		if (t0 && (t0 != 0.0f) && !(float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SPAWN_NOGFX))
 		{
 			// ad_spawn_tfog(self.origin);
 			qc::ad_spawn_tfog (E (G->self)->origin);
 		}
 		// if (self.ad_classtype == ad_CT_MONHELLK && self.spawnflags & ad_MON_POINT_KNIGHT) {
 	}
-	t0 = E (G->self)->ad_classtype == qk::ad_CT_MONHELLK;
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_POINT_KNIGHT));
-	}
-	if (t0 && QF (t1))
+	if ((E (G->self)->ad_classtype == qk::ad_CT_MONHELLK) &&
+	    (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_POINT_KNIGHT))
 	{
 		// self.nextthink = time + 0.1 + random()*0.5;
-		t0 = G->time + 0.100000001f;
-		t1 = QI (qbi::random () * 0.5f);
-		t0 = t0 + QF (t1);
-		game::self ().set (&qfields::nextthink, t0);
+		game::self ().set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.5f));
 		// self.think = self.ad_th_stand;   // statue function
 		game::self ().set (&qfields::think, E (G->self)->ad_th_stand);
 		// return;
@@ -1942,80 +1783,51 @@ void ad_monster_spawn ()
 		// self.takedamage = ad_DAMAGE_NO;  // No damage till wakeup
 		game::self ().set (&qfields::takedamage, 0.0f);
 		// self.nextthink = time + 0.1 + random()*0.5;
-		t0 = G->time + 0.100000001f;
-		t1 = QI (qbi::random () * 0.5f);
-		t0 = t0 + QF (t1);
-		game::self ().set (&qfields::nextthink, t0);
+		game::self ().set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.5f));
 		// self.think = self.ad_th_stand;   // statue function
 		game::self ().set (&qfields::think, E (G->self)->ad_th_stand);
 		// return;
 		return;
 	}
 	// if (self.ad_classtype == ad_CT_MONFLOYD && self.spawnflags & ad_MON_FLOYDCUSTOM) {
-	t0 = E (G->self)->ad_classtype == qk::ad_CT_MONFLOYD;
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_FLOYDCUSTOM));
-	}
-	if (t0 && QF (t1))
+	if ((E (G->self)->ad_classtype == qk::ad_CT_MONFLOYD) &&
+	    (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_FLOYDCUSTOM))
 	{
 		// self.nextthink = time + 0.1 + random()*0.5;
-		t0 = G->time + 0.100000001f;
-		t1 = QI (qbi::random () * 0.5f);
-		t0 = t0 + QF (t1);
-		game::self ().set (&qfields::nextthink, t0);
+		game::self ().set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.5f));
 		// self.think = self.ad_th_stand;   // custom function
 		game::self ().set (&qfields::think, E (G->self)->ad_th_stand);
 		// return;
 		return;
 	}
 	// if (self.ad_classtype == ad_CT_MONSEEKER && self.spawnflags & ad_MON_SEEK_SHIELD) {
-	t0 = E (G->self)->ad_classtype == qk::ad_CT_MONSEEKER;
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SEEK_SHIELD));
-	}
-	if (t0 && QF (t1))
+	if ((E (G->self)->ad_classtype == qk::ad_CT_MONSEEKER) &&
+	    (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SEEK_SHIELD))
 	{
 		// self.takedamage = ad_DAMAGE_NO;  // No damage till wakeup
 		game::self ().set (&qfields::takedamage, 0.0f);
 		// self.nextthink = time + 0.1 + random()*0.5;
-		t0 = G->time + 0.100000001f;
-		t1 = QI (qbi::random () * 0.5f);
-		t0 = t0 + QF (t1);
-		game::self ().set (&qfields::nextthink, t0);
+		game::self ().set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.5f));
 		// self.think = self.ad_th_stand;   // statue function
 		game::self ().set (&qfields::think, E (G->self)->ad_th_stand);
 		// return;
 		return;
 	}
 	// if (self.ad_classtype == ad_CT_MONSWEEPER && self.spawnflags & ad_MON_SWEEPER_SHIELD) {
-	t0 = E (G->self)->ad_classtype == qk::ad_CT_MONSWEEPER;
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SWEEPER_SHIELD));
-	}
-	if (t0 && QF (t1))
+	if ((E (G->self)->ad_classtype == qk::ad_CT_MONSWEEPER) &&
+	    (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SWEEPER_SHIELD))
 	{
 		// self.takedamage = ad_DAMAGE_YES;  // Resist damage only till wakeup
 		game::self ().set (&qfields::takedamage, qk::DAMAGE_YES);
 		// self.nextthink = time + 0.1 + random()*0.5;
-		t0 = G->time + 0.100000001f;
-		t1 = QI (qbi::random () * 0.5f);
-		t0 = t0 + QF (t1);
-		game::self ().set (&qfields::nextthink, t0);
+		game::self ().set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.5f));
 		// self.think = self.ad_th_stand;   // statue function
 		game::self ().set (&qfields::think, E (G->self)->ad_th_stand);
 		// return;
 		return;
 	}
 	// if (self.ad_classtype == ad_CT_MONSKULLW && self.ad_bodyphased == ad_MONAI_SKULLWINVIS) {
-	t0 = E (G->self)->ad_classtype == qk::ad_CT_MONSKULLW;
-	if (QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_bodyphased == qk::ad_MONAI_SKULLWINVIS);
-	}
-	if (t0 && QF (t1))
+	if ((E (G->self)->ad_classtype == qk::ad_CT_MONSKULLW) && (E (G->self)->ad_bodyphased == qk::ad_MONAI_SKULLWINVIS))
 	{
 		// self.takedamage = ad_DAMAGE_NO;
 		game::self ().set (&qfields::takedamage, 0.0f);
@@ -2227,7 +2039,6 @@ float ad_monster_checkspawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_checkspawn);
-	bool t0;
 	// if (deathmatch) { remove(self); return ad_TRUE; }
 	if (G->deathmatch != 0.0f)
 	{
@@ -2235,21 +2046,18 @@ float ad_monster_checkspawn (Ent self)
 		return 1.0f;
 	}
 	// if (cvar("nomonsters") != 0) { remove(self); return ad_TRUE; }
-	t0 = bi::cvar (qstr::nomonsters) != 0.0f;
-	if (t0)
+	if (bi::cvar (qstr::nomonsters) != 0.0f)
 	{
 		bi::remove (self);
 		return 1.0f;
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return ad_TRUE;
-	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_nightmare (self) == 1.0f)
 	{
 		return 1.0f;
 	}
 	// if (ad_check_coop() == ad_TRUE) return ad_TRUE;
-	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_check_coop (self) == 1.0f)
 	{
 		return 1.0f;
 	}
@@ -2296,12 +2104,7 @@ void ad_monster_start ()
 		QCPP_STOREP (t1, QI (0.0f - self->health));
 	}
 	// if (self.ad_turrethealth < 0 || self.ad_turrethealth > 1) self.ad_turrethealth = 0.5;
-	t0 = QI (self->ad_turrethealth < 0.0f);
-	if (!t0)
-	{
-		t1 = QI (self->ad_turrethealth > 1.0f);
-	}
-	if (QF (t0) || QF (t1))
+	if ((self->ad_turrethealth < 0.0f) || (self->ad_turrethealth > 1.0f))
 	{
 		self.set (&qfields::ad_turrethealth, 0.5f);
 	}
@@ -2323,12 +2126,7 @@ void ad_monster_start ()
 	// if (self.ad_no_zaware && ad_developer > 0 && !ad_query_configflag(ad_SVR_DEVHELPER))
 	t0 = QI (self->ad_no_zaware);
 	t1 = QI (G->ad_developer > 0.0f);
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (!qc::ad_query_configflag (qk::ad_SVR_DEVHELPER));
-	}
-	if (QF (t0) && QF (t1))
+	if (QF (t0) && QF (t1) && !qc::ad_query_configflag (qk::ad_SVR_DEVHELPER))
 	{
 		// ad_spawn_marker(self.origin+'0 0 32', ad_SPNMARK_WHITE);
 		qc::ad_spawn_marker (self->origin + glm::vec3 (0.0f, 0.0f, 32.0f), qk::ad_SPNMARK_WHITE);
@@ -2337,12 +2135,7 @@ void ad_monster_start ()
 	qc::ad_monster_bbox (self);
 	// if (self.spawnflags & ad_MON_SPAWN_DELAY && self.targetname == "") {
 	t0 = QI ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_DELAY));
-	t1 = QI (QF (t0) != 0.0f);
-	if (t1)
-	{
-		t1 = QI (QCPP_SEQ (self->targetname, qstr::empty));
-	}
-	if (QF (t0) && QF (t1))
+	if (QF (t0) && (QF (t0) != 0.0f) && QCPP_SEQ (self->targetname, qstr::empty))
 	{
 		// dprint("\b[MONSTER]\b Cannot delay spawn without targetname!\n");
 		bi::dprint (qstr::cannot_delay_spawn_without_targetname_nl);
@@ -2354,12 +2147,7 @@ void ad_monster_start ()
 		return;
 	}
 	// if (self.ad_nomonstercount > 0 || self.ad_delaymonstercount > 0)  {
-	t0 = QI (self->ad_nomonstercount > 0.0f);
-	if (!t0)
-	{
-		t1 = QI (self->ad_delaymonstercount > 0.0f);
-	}
-	if (QF (t0) || QF (t1))
+	if ((self->ad_nomonstercount > 0.0f) || (self->ad_delaymonstercount > 0.0f))
 	{
 		// if (world.ad_no_moncountdevmsg <= 0) {
 		if (E (G->world)->ad_no_moncountdevmsg <= 0.0f)
@@ -2375,8 +2163,7 @@ void ad_monster_start ()
 		G->total_monsters = G->total_monsters + 1.0f;
 		// if (self.armorvalue || self.armortype) {
 	}
-	t0 = QI (self->armorvalue);
-	if (QF (t0) || self->armortype)
+	if (self->armorvalue || self->armortype)
 	{
 		// dprint("\b[MAPHACKS]\b Using armor on monsters, use health key instead!\n");
 		bi::dprint (qstr::using_armor_on_monsters_use_health);
@@ -2396,8 +2183,7 @@ void ad_monster_start ()
 			// if (self.ad_spawndelay <= 0) self.ad_spawndelay = 0.1 + random()*0.4;
 			if (self->ad_spawndelay <= 0.0f)
 			{
-				t0 = QI (qbi::random () * 0.400000006f);
-				self.set (&qfields::ad_spawndelay, 0.100000001f + QF (t0));
+				self.set (&qfields::ad_spawndelay, 0.100000001f + (qbi::random () * 0.400000006f));
 			}
 			// self.use = ad_monster_spawndelay;
 			self.set (&qfields::use, game::Fn (fnum::ad_monster_spawndelay));
@@ -2408,10 +2194,7 @@ void ad_monster_start ()
 		return;
 	}
 	// self.nextthink = time + 0.1 + random()*0.4;
-	t0 = QI (G->time + 0.100000001f);
-	t1 = QI (qbi::random () * 0.400000006f);
-	t0 = QI (QF (t0) + QF (t1));
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.400000006f));
 	// self.think = ad_monster_spawn;
 	self.set (&qfields::think, game::Fn (fnum::ad_monster_spawn));
 	// };

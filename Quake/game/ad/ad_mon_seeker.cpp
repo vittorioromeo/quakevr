@@ -15,9 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int nextthink = 46;
@@ -27,9 +24,6 @@ constexpr int ad_attack_speed = 3422;
 constexpr int pos1_y = 531;
 constexpr int pos1_z = 532;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -159,8 +153,7 @@ void ad_seek_spark (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_spark);
-	float ad_loopvar, t0;
-	int t1 = I (86474); // (read before written on a path: the VM's slot)
+	float ad_loopvar;
 	int ad_spark;
 	glm::vec3 v0;
 	// if (self.state == ad_SEEKER_ARMS_BOTH) return;
@@ -169,18 +162,12 @@ void ad_seek_spark (Ent self)
 		return;
 	}
 	// if (random() > 0.1 && !self.enemy) return;
-	t0 = qbi::random () > 0.100000001f;
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_ENOT (self->enemy));
-	}
-	if (t0 && QF (t1))
+	if ((qbi::random () > 0.100000001f) && QCPP_ENOT (self->enemy))
 	{
 		return;
 	}
 	// if (random() > 0.4 && self.enemy) return;
-	t0 = qbi::random () > 0.400000006f;
-	if (t0 && self->enemy.bits ())
+	if ((qbi::random () > 0.400000006f) && self->enemy.bits ())
 	{
 		return;
 	}
@@ -195,8 +182,7 @@ void ad_seek_spark (Ent self)
 	{
 		// self.pos1 = self.origin + ad_attack_vector('-4 -30 48');
 		v0 = self->origin;
-		v0 = v0 + qc::ad_attack_vector (glm::vec3 (-4.0f, -30.0f, 48.0f));
-		self.set (&qfields::pos1, v0);
+		self.set (&qfields::pos1, v0 + qc::ad_attack_vector (glm::vec3 (-4.0f, -30.0f, 48.0f)));
 		// self.pos2 = -v_right*25;
 		self.set (&qfields::pos2, (glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_right) * 25.0f);
 		// else {
@@ -205,14 +191,12 @@ void ad_seek_spark (Ent self)
 	else
 	{
 		v0 = self->origin;
-		v0 = v0 + qc::ad_attack_vector (glm::vec3 (-4.0f, 30.0f, 48.0f));
-		self.set (&qfields::pos1, v0);
+		self.set (&qfields::pos1, v0 + qc::ad_attack_vector (glm::vec3 (-4.0f, 30.0f, 48.0f)));
 		// self.pos2 = v_right*25;
 		self.set (&qfields::pos2, G->v_right * 25.0f);
 		// ad_loopvar = rint(5 + random()*5);
 	}
-	t0 = qbi::random () * 5.0f;
-	ad_loopvar = qbi::rint (5.0f + t0);
+	ad_loopvar = qbi::rint (5.0f + (qbi::random () * 5.0f));
 	// while (ad_loopvar > 0) {
 	for (;;)
 	{
@@ -248,10 +232,7 @@ void ad_seek_spark (Ent self)
 		// ad_spark.avelocity = '300 300 300';
 		Ent (ad_spark).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));
 		// ad_spark.nextthink = time + 0.5 + 1.5*random();
-		t0 = G->time + 0.5f;
-		t1 = QI (1.5f * qbi::random ());
-		t0 = t0 + QF (t1);
-		Ent (ad_spark).set (&qfields::nextthink, t0);
+		Ent (ad_spark).set (&qfields::nextthink, (G->time + 0.5f) + (1.5f * qbi::random ()));
 		// ad_spark.think = ad_seek_sparks_fade1;
 		Ent (ad_spark).set (&qfields::think, game::Fn (fnum::ad_seek_sparks_fade1));
 		// if (ad_engine == ad_ENG_DPEXT) ad_spark.effects = ad_spark.effects + ad_EF_NOSHADOW;
@@ -340,7 +321,7 @@ void ad_seek_update_attachment (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_update_attachment);
-	int t0, t1;
+	int t0;
 	// setorigin(self.ad_attachment, self.origin);
 	bi::setorigin (self->ad_attachment, self->origin);
 	// self.ad_attachment.angles = self.angles;
@@ -349,8 +330,7 @@ void ad_seek_update_attachment (Ent self)
 	self->ad_attachment.set (&qfields::frame, self->frame);
 	// self.ad_attachment.alpha = 0.3 + random()*0.7;
 	t0 = self->ad_attachment.ofs ();
-	t1 = QI (qbi::random () * 0.699999988f);
-	Ent (t0).set (&qfields::alpha, 0.300000012f + QF (t1));
+	Ent (t0).set (&qfields::alpha, 0.300000012f + (qbi::random () * 0.699999988f));
 	// };
 }
 
@@ -431,7 +411,6 @@ void ad_seek_walkframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_walkframe);
-	float t0;
 	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
@@ -464,12 +443,7 @@ void ad_seek_walkframe ()
 		qc::ad_monster_idle_sound (game::self ());
 	}
 	// if (self.ad_walkframe == 2 || self.ad_walkframe == 12) ad_monster_footstep(ad_FALSE);
-	t0 = E (G->self)->ad_walkframe == 2.0f;
-	if (!QI (t0))
-	{
-		t1 = QI (E (G->self)->ad_walkframe == 12.0f);
-	}
-	if (t0 || QF (t1))
+	if ((E (G->self)->ad_walkframe == 2.0f) || (E (G->self)->ad_walkframe == 12.0f))
 	{
 		qc::ad_monster_footstep (game::self (), 0.0f);
 	}
@@ -638,8 +612,7 @@ void ad_seek_punch ()
 	// ad_ldmg = (random() + random() + random()) * 20;
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = QF (t0) * 20.0f;
+	ad_ldmg = (QF (t0) + qbi::random ()) * 20.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -671,7 +644,7 @@ void ad_seek_attack (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_attack);
-	int t0, t1;
+	int t1;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
@@ -704,24 +677,17 @@ void ad_seek_attack (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// if (self.state == ad_SEEKER_ARMS_BOTH || self.state == ad_SEEKER_ARMS_LEFT) {
-	t0 = QI (self->state == qk::ad_SEEKER_ARMS_BOTH);
-	if (!t0)
-	{
-		t1 = QI (self->state == qk::ad_SEEKER_ARMS_LEFT);
-	}
-	if (QF (t0) || QF (t1))
+	if ((self->state == qk::ad_SEEKER_ARMS_BOTH) || (self->state == qk::ad_SEEKER_ARMS_LEFT))
 	{
 		// ad_org = self.origin + ad_attack_vector(ad_leftofs);
 		v0 = self->origin;
 		ad_org = v0 + qc::ad_attack_vector (ad_leftofs);
 		// ad_vec = v_right*(10+random()*10);
-		t0 = QI (qbi::random () * 10.0f);
-		ad_vec = G->v_right * (10.0f + QF (t0));
+		ad_vec = G->v_right * (10.0f + (qbi::random () * 10.0f));
 		// ad_dir = normalize((self.enemy.origin + ad_vec) - ad_org);
 		ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
 		// if (ad_visxray(self.enemy, ad_leftofs, '0 0 0', ad_FALSE)) {
-		t0 = QI (qc::ad_visxray (self, self->enemy, ad_leftofs, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f) != 0.0f);
-		if (t0)
+		if (qc::ad_visxray (self, self->enemy, ad_leftofs, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f) != 0.0f)
 		{
 			// if (self.ad_weaponstate == ad_TRUE) {
 			if (self->ad_weaponstate == 1.0f)
@@ -754,24 +720,17 @@ void ad_seek_attack (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 			}
 		}
 	}
-	t0 = QI (self->state == qk::ad_SEEKER_ARMS_BOTH);
-	if (!t0)
-	{
-		t1 = QI (self->state == qk::ad_SEEKER_ARMS_RIGHT);
-	}
-	if (QF (t0) || QF (t1))
+	if ((self->state == qk::ad_SEEKER_ARMS_BOTH) || (self->state == qk::ad_SEEKER_ARMS_RIGHT))
 	{
 		// ad_org = self.origin + ad_attack_vector(ad_rightofs);
 		v0 = self->origin;
 		ad_org = v0 + qc::ad_attack_vector (ad_rightofs);
 		// ad_vec = v_right*(10+random()*10);
-		t0 = QI (qbi::random () * 10.0f);
-		ad_vec = G->v_right * (10.0f + QF (t0));
+		ad_vec = G->v_right * (10.0f + (qbi::random () * 10.0f));
 		// ad_dir = normalize((self.enemy.origin - ad_vec) - ad_org);
 		ad_dir = qbi::normalize ((E (self->enemy)->origin - ad_vec) - ad_org);
 		// if (ad_visxray(self.enemy, ad_rightofs, '0 0 0', ad_FALSE)) {
-		t0 = QI (qc::ad_visxray (self, self->enemy, ad_rightofs, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f) != 0.0f);
-		if (t0)
+		if (qc::ad_visxray (self, self->enemy, ad_rightofs, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f) != 0.0f)
 		{
 			// if (self.ad_weaponstate == ad_TRUE) {
 			if (self->ad_weaponstate == 1.0f)
@@ -908,11 +867,9 @@ void ad_seek_arm_explode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_arm_explode);
-	float t0;
 	glm::vec3 v0;
 	// ad_particle_dust(self.pos2, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
-	t0 = qbi::random () * 10.0f;
-	qc::ad_particle_dust (self, self->pos2, 10.0f + t0, 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
+	qc::ad_particle_dust (self, self->pos2, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.pos2, "seeker/explode_major.wav");
 	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, self->pos2, qstr::seeker_explode_major_wav);
 	// ad_SpawnProjectileSmoke(self.pos2, 150, 50, 150);
@@ -962,8 +919,7 @@ void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
@@ -976,8 +932,7 @@ void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 		if (self->state == qk::ad_SEEKER_ARMS_BOTH)
 		{
 			// self.pos1_x = self.health / self.max_health;
-			t0 = self->health / self->max_health;
-			QSETF (self, fld::pos1, 580927, t0);
+			QSETF (self, fld::pos1, 580927, self->health / self->max_health);
 			// self.pos1_y = ad_skill / 10;
 			QSETF (self, fld::pos1_y, 580930, G->ad_skill / 10.0f);
 			// self.pos1_z = self.pos1_x + self.pos1_y;
@@ -985,17 +940,10 @@ void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 			t1 = QF (QCPP_ADDRESS (self, fld::pos1_z, 580935));
 			QCPP_STOREP (QI (t1), QI (t0));
 			// if (ad_damage > 25 && random() > self.pos1_z) {
-			t0 = ad_damage > 25.0f;
-			if (QI (t0))
-			{
-				F (OFS_RETURN) = qbi::random ();
-				t1 = F (OFS_RETURN) > self->pos1.z;
-			}
-			if (t0 && t1)
+			if ((ad_damage > 25.0f) && (qbi::random () > self->pos1.z))
 			{
 				// if (random() > 0.5) {
-				t0 = qbi::random () > 0.5f;
-				if (QI (t0))
+				if (qbi::random () > 0.5f)
 				{
 					// self.state = ad_SEEKER_ARMS_LEFT;
 					self.set (&qfields::state, qk::ad_SEEKER_ARMS_LEFT);
@@ -1003,8 +951,7 @@ void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 					bi::makevectors (self->angles);
 					// self.pos2 = self.origin + ad_attack_vector('0 -35 44');
 					v0 = self->origin;
-					v0 = v0 + qc::ad_attack_vector (glm::vec3 (0.0f, -35.0f, 44.0f));
-					self.set (&qfields::pos2, v0);
+					self.set (&qfields::pos2, v0 + qc::ad_attack_vector (glm::vec3 (0.0f, -35.0f, 44.0f)));
 					// ad_seek_arm_explode();
 					qc::ad_seek_arm_explode (self);
 					// else {
@@ -1016,16 +963,14 @@ void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 				bi::makevectors (self->angles);
 				// self.pos2 = self.origin + ad_attack_vector('0 35 44');
 				v0 = self->origin;
-				v0 = v0 + qc::ad_attack_vector (glm::vec3 (0.0f, 35.0f, 44.0f));
-				self.set (&qfields::pos2, v0);
+				self.set (&qfields::pos2, v0 + qc::ad_attack_vector (glm::vec3 (0.0f, 35.0f, 44.0f)));
 				// ad_seek_arm_explode();
 				qc::ad_seek_arm_explode (self);
 				// else {
 				return;
 			}
 			// ad_particle_dust(ad_inflictor.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
-			t0 = qbi::random () * 10.0f;
-			qc::ad_particle_dust (self, E (ad_inflictor)->origin, 10.0f + t0, 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
+			qc::ad_particle_dust (self, E (ad_inflictor)->origin, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 			// ad_SpawnProjectileSmoke(ad_inflictor.origin, 150, 50, 150);
 			qc::ad_SpawnProjectileSmoke (E (ad_inflictor)->origin, 150.0f, 50.0f, 150.0f);
 			// ad_SpawnProjectileSmoke(ad_inflictor.origin, 150, 50, 150);
@@ -1036,8 +981,7 @@ void ad_seek_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float ad_damage)
 			return;
 		}
 		// ad_particle_dust(ad_inflictor.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
-		t0 = qbi::random () * 10.0f;
-		qc::ad_particle_dust (self, E (ad_inflictor)->origin, 10.0f + t0, 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
+		qc::ad_particle_dust (self, E (ad_inflictor)->origin, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 		// ad_SpawnProjectileSmoke(ad_inflictor.origin, 150, 50, 150);
 		qc::ad_SpawnProjectileSmoke (E (ad_inflictor)->origin, 150.0f, 50.0f, 150.0f);
 		// ad_SpawnProjectileSmoke(ad_inflictor.origin, 150, 50, 150);
@@ -1053,7 +997,6 @@ void ad_seek_explode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_explode);
-	float t0;
 	// ad_entity_hide(self);
 	qc::ad_entity_hide (G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -1077,8 +1020,7 @@ void ad_seek_explode ()
 	// ad_SpawnProjectileSmoke(self.origin, 150, 150, 150);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 150.0f, 150.0f, 150.0f);
 	// if (random() < 0.5) ad_ThrowGib(11, 1);
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		qc::ad_ThrowGib (game::self (), 11.0f, 1.0f);
 		// else ad_ThrowGib(11, 2);
@@ -1093,11 +1035,9 @@ void ad_seek_explode ()
 		qc::ad_ThrowGib (game::self (), 12.0f, 1.0f);
 	}
 	// ad_ThrowGib(13, 5 + rint(random()*5));
-	t0 = 5.0f + qbi::rint (qbi::random () * 5.0f);
-	qc::ad_ThrowGib (game::self (), 13.0f, t0);
+	qc::ad_ThrowGib (game::self (), 13.0f, 5.0f + qbi::rint (qbi::random () * 5.0f));
 	// ad_ThrowGib(14, 5 + rint(random()*5));
-	t0 = 5.0f + qbi::rint (qbi::random () * 5.0f);
-	qc::ad_ThrowGib (game::self (), 14.0f, t0);
+	qc::ad_ThrowGib (game::self (), 14.0f, 5.0f + qbi::rint (qbi::random () * 5.0f));
 	// if (self.state != ad_SEEKER_HEADLESS) ad_ThrowGib(25, 1);
 	if (E (G->self)->state != qk::ad_SEEKER_HEADLESS)
 	{
@@ -1112,7 +1052,7 @@ void ad_seek_dieframe (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_dieframe);
 	int t0, t1;
-	glm::vec3 v0, v1;
+	glm::vec3 v0;
 	// self.ad_attack_timer = ad_SEEKER_DIE;
 	self.set (&qfields::ad_attack_timer, qk::ad_SEEKER_DIE);
 	// if (self.ad_walkframe == 2) self.solid = ad_SOLID_NOT;
@@ -1161,34 +1101,25 @@ void ad_seek_dieframe (Ent self)
 	else
 	{
 		t0 = QI (G->time + 3.0f);
-		t1 = QI (qbi::random () * 2.0f);
-		t0 = QI (QF (t0) + QF (t1));
+		t0 = QI (QF (t0) + (qbi::random () * 2.0f));
 		t1 = QCPP_ADDRESS (self, fld::nextthink, 581158);
 		QCPP_STOREP (t1, t0);
 		// self.think = ad_seek_explode;
 		self.set (&qfields::think, game::Fn (fnum::ad_seek_explode));
 		// if (self.ad_walkframe > 1 && random() < 0.5) {
 	}
-	t0 = QI (self->ad_walkframe > 1.0f);
-	if (t0)
-	{
-		t1 = QI (qbi::random () < 0.5f);
-	}
-	if (QF (t0) && QF (t1))
+	if ((self->ad_walkframe > 1.0f) && (qbi::random () < 0.5f))
 	{
 		// self.pos1 = self.origin + (ad_crandom()*'16 16 0') + (random()*'0 0 24');
 		v0 = self->origin;
-		v1 = qc::ad_crandom () * glm::vec3 (16.0f, 16.0f, 0.0f);
-		v0 = v0 + v1;
-		v1 = qbi::random () * glm::vec3 (0.0f, 0.0f, 24.0f);
-		self.set (&qfields::pos1, v0 + v1);
+		v0 = v0 + (qc::ad_crandom () * glm::vec3 (16.0f, 16.0f, 0.0f));
+		self.set (&qfields::pos1, v0 + (qbi::random () * glm::vec3 (0.0f, 0.0f, 24.0f)));
 		// ad_SpawnProjectileSmoke(self.pos1, 200, 250, 100);
 		qc::ad_SpawnProjectileSmoke (self->pos1, 200.0f, 250.0f, 100.0f);
 		// ad_SpawnProjectileSmoke(self.pos1, 200, 250, 100);
 		qc::ad_SpawnProjectileSmoke (self->pos1, 200.0f, 250.0f, 100.0f);
 		// if (random() < 0.5)
-		t0 = QI (qbi::random () < 0.5f);
-		if (t0)
+		if (qbi::random () < 0.5f)
 		{
 			// ad_SpawnExplosion(ad_EXPLODE_MED, self.pos1, "seeker/explode_minor.wav");
 			qc::ad_SpawnExplosion (qk::ad_EXPLODE_MED, self->pos1, qstr::seeker_explode_minor_wav);
@@ -1202,8 +1133,6 @@ void ad_seek_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_die);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	glm::vec3 v0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
@@ -1223,19 +1152,13 @@ void ad_seek_die ()
 	v0 = v0 + qc::ad_attack_vector (glm::vec3 (8.0f, 0.0f, 24.0f));
 	game::self ().set (&qfields::pos1, v0);
 	// ad_particle_dust(self.pos1, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
-	t0 = QI (qbi::random () * 10.0f);
-	qc::ad_particle_dust (game::self (), E (G->self)->pos1, 10.0f + QF (t0), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
+	qc::ad_particle_dust (game::self (), E (G->self)->pos1, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.pos1, "seeker/explode_major.wav");
 	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, E (G->self)->pos1, qstr::seeker_explode_major_wav);
 	// ad_SpawnProjectileSmoke(self.pos1, 200, 250, 100);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->pos1, 200.0f, 250.0f, 100.0f);
 	// if (self.state == ad_SEEKER_ARMS_BOTH && random() > 0.6) {
-	t0 = QI (E (G->self)->state == qk::ad_SEEKER_ARMS_BOTH);
-	if (t0)
-	{
-		t1 = qbi::random () > 0.600000024f;
-	}
-	if (QF (t0) && t1)
+	if ((E (G->self)->state == qk::ad_SEEKER_ARMS_BOTH) && (qbi::random () > 0.600000024f))
 	{
 		// self.state = ad_SEEKER_HEADLESS;
 		game::self ().set (&qfields::state, qk::ad_SEEKER_HEADLESS);
@@ -1245,12 +1168,7 @@ void ad_seek_die ()
 	}
 	else
 	{
-		t0 = QI (E (G->self)->state < qk::ad_SEEKER_ARMSLESS);
-		if (t0)
-		{
-			t1 = qbi::random () > 0.899999976f;
-		}
-		if (QF (t0) && t1)
+		if ((E (G->self)->state < qk::ad_SEEKER_ARMSLESS) && (qbi::random () > 0.899999976f))
 		{
 			// self.state = ad_SEEKER_ARMSLESS;
 			game::self ().set (&qfields::state, qk::ad_SEEKER_ARMSLESS);
@@ -1270,6 +1188,7 @@ void ad_seek_shield ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_shield);
+	int t90;
 	// self.ad_part_active = ad_PARTICLE_STYLE_FFIELD;
 	game::self ().set (&qfields::ad_part_active, qk::ad_PARTICLE_STYLE_FFIELD);
 	// self.ad_spr_frame = ad_PARTICLE_BURST_BLUE;
@@ -1285,8 +1204,8 @@ void ad_seek_shield ()
 	// self.ad_part_vel = '0 0 4';  // Move up from monster origin
 	game::self ().set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 4.0f));
 	// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
-	I (OFS_RETURN) = qc::ad_spawn_pemitter (G->self, G->self, E (G->self)->ad_part_active, qk::ad_PARTICLE_START_ON).ofs ();
-	game::self ().set (&qfields::ad_part_emitter, Ent (I (OFS_RETURN)));
+	t90 = qc::ad_spawn_pemitter (G->self, G->self, E (G->self)->ad_part_active, qk::ad_PARTICLE_START_ON).ofs ();
+	game::self ().set (&qfields::ad_part_emitter, Ent (t90));
 	// ad_seek_stand();
 	qc::ad_seek_stand ();
 	// };
@@ -1298,7 +1217,6 @@ void ad_seek_wakeup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_seek_wakeup);
 	const Ent self = game::self ();
-	float t0;
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
 	{
@@ -1309,8 +1227,7 @@ void ad_seek_wakeup ()
 	// ad_seek_finish_attachment();   // Remove shield + spawnflag
 	qc::ad_seek_finish_attachment (self);
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_SEEK_SHIELD);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_SEEK_SHIELD);
-	self.set (&qfields::spawnflags, t0);
+	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_SEEK_SHIELD));
 	// sound (self, ad_CHAN_WEAPON, "ambience/power_off.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::ambience_power_off_wav, 1.0f, qk::ATTN_NORM);
 	// if (self.ad_part_emitter) ad_misc_particle_off(self.ad_part_emitter);
@@ -1355,8 +1272,7 @@ void ad_monster_seeker ()
 	const FnFrame frame (fnum::ad_monster_seeker);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

@@ -11,17 +11,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -100,9 +94,7 @@ static void decoy_walk1_act (Ent self)
 {
 	QCPP_VM ();
 	// void()   decoy_walk1 =[  $rockrun1,  decoy_walk1  ]
-	float t1 = F (86279); // (read before written on a path: the VM's slot)
 	float r;
-	int t0;
 	// movetogoal (12);
 	bi::movetogoal (12.0f);
 	// self.weaponframe=0;
@@ -114,12 +106,7 @@ static void decoy_walk1_act (Ent self)
 		self.set (&qfields::walkframe, 0.0f);
 	}
 	// if(self.walkframe == 2 || self.walkframe == 5)
-	t0 = QI (self->walkframe == 2.0f);
-	if (!t0)
-	{
-		t1 = self->walkframe == 5.0f;
-	}
-	if (QF (t0) || t1)
+	if ((self->walkframe == 2.0f) || (self->walkframe == 5.0f))
 	{
 		// r = random();
 		r = qbi::random ();
@@ -167,8 +154,7 @@ static void decoy_walk1_act (Ent self)
 			// self.frame = self.frame + self.walkframe;
 		}
 	}
-	t0 = QI (self->frame + self->walkframe);
-	self.set (&qfields::frame, QF (t0));
+	self.set (&qfields::frame, self->frame + self->walkframe);
 	// self.walkframe = self.walkframe + 1;
 	self.set (&qfields::walkframe, self->walkframe + 1.0f);
 	// };
@@ -242,7 +228,7 @@ void become_decoy (game::Str targ, glm::vec3 orig)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::become_decoy);
-	int decoy, t1, t2;
+	int decoy;
 	// decoy = hipdecoy = spawn();
 	G->hipdecoy = bi::spawn ();
 	decoy = I (OFS_RETURN);
@@ -313,10 +299,7 @@ void become_decoy (game::Str targ, glm::vec3 orig)
 		QCALLD (E (decoy)->th_stand);
 		// decoy.nextthink = decoy.nextthink + random()*0.5;
 	}
-	t1 = QI (E (decoy)->nextthink);
-	t2 = QI (qbi::random () * 0.5f);
-	t1 = QI (QF (t1) + QF (t2));
-	Ent (decoy).set (&qfields::nextthink, QF (t1));
+	Ent (decoy).set (&qfields::nextthink, E (decoy)->nextthink + (qbi::random () * 0.5f));
 	// self = temp;
 	// };
 }

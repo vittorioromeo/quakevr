@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -65,29 +56,20 @@ void cu_health_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_health_touch);
 	const Ent self = game::self ();
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	int cu_pl;
 	// if (!cu_CheckValidTouch()) return;
-	t0 = qc::cu_CheckValidTouch ();
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
 	}
 	// if (!cu_T_Heal(other, self.healamount, (self.spawnflags & cu_ITEM_HEALTH_MEGA)))
-	t0 = qc::cu_T_Heal (G->other, self->healamount, (float)((int)self->spawnflags & (int)qk::cu_ITEM_HEALTH_MEGA));
-	if (!QI (t0))
+	if (!QI (qc::cu_T_Heal (G->other, self->healamount, (float)((int)self->spawnflags & (int)qk::cu_ITEM_HEALTH_MEGA))))
 	{
 		// return;
 		return;
 	}
 	// if (coop == 1 && self.spawnflags & cu_ITEM_HEALTH_MEGA)
-	t0 = G->coop == 1.0f;
-	if (QI (t0))
-	{
-		t1 = (float)((int)self->spawnflags & (int)qk::cu_ITEM_HEALTH_MEGA);
-	}
-	if (t0 && t1)
+	if ((G->coop == 1.0f) && (float)((int)self->spawnflags & (int)qk::cu_ITEM_HEALTH_MEGA))
 	{
 		// cu_pl = cu_get_next_client(other);
 		cu_pl = qc::cu_get_next_client (G->other).ofs ();
@@ -98,8 +80,7 @@ void cu_health_touch ()
 			if (!(cu_pl != G->other.ofs ()))
 				break;
 			// if (cu_T_Heal(cu_pl, 100, cu_FALSE))
-			t0 = qc::cu_T_Heal (Ent (cu_pl), 100.0f, 0.0f) != 0.0f;
-			if (QI (t0))
+			if (qc::cu_T_Heal (Ent (cu_pl), 100.0f, 0.0f) != 0.0f)
 			{
 				// sprint(cu_pl, "You were restored by ");
 				qc::sprint (Ent (cu_pl), qstr::you_were_restored_by);
@@ -202,10 +183,8 @@ void cu_item_health (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_health);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -415,16 +394,13 @@ void cu_armor_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_armor_touch);
 	const Ent self = game::self ();
-	float t0;
 	// if (!cu_CheckValidTouch()) return;
-	t0 = qc::cu_CheckValidTouch ();
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
 	}
 	// if (!cu_armor_give(other, self.armorvalue, self.armortype, cu_TRUE))
-	t0 = qc::cu_armor_give (G->other, self->armorvalue, self->armortype, 1.0f);
-	if (!QI (t0))
+	if (!QI (qc::cu_armor_give (G->other, self->armorvalue, self->armortype, 1.0f)))
 	{
 		// return;
 		return;
@@ -445,10 +421,8 @@ void cu_StartArmor (Ent self, float cu_skn, float cu_amt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_StartArmor);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}

@@ -14,17 +14,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int origin_z = 12;
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -63,14 +57,12 @@ void ad_ai_stand ()
 	// ad_check_tethertimer();    // Check for tethering system
 	qc::ad_check_tethertimer (game::self ());
 	// if (ad_FindTarget ()) return;   // Found a player?
-	t0 = QI (qc::ad_FindTarget () != 0.0f);
-	if (t0)
+	if (qc::ad_FindTarget () != 0.0f)
 	{
 		return;
 	}
 	// if (VR_AD_StealthStand()) return;
-	t0 = QI (qc::VR_AD_StealthStand () != 0.0f);
-	if (t0)
+	if (qc::VR_AD_StealthStand () != 0.0f)
 	{
 		return;
 	}
@@ -80,12 +72,7 @@ void ad_ai_stand ()
 	{
 		t1 = G->time > E (G->self)->ad_pausetime;
 	}
-	t0 = QI (QF (t0) && t1);
-	if (t0)
-	{
-		t1 = E (G->self)->ad_movespeed >= 0.0f;
-	}
-	if (QF (t0) && t1)
+	if (QF (t0) && t1 && (E (G->self)->ad_movespeed >= 0.0f))
 	{
 		// self.ideal_yaw = vectoyaw(self.goalentity.origin - self.origin);
 		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E (E (G->self)->goalentity)->origin - E (G->self)->origin));
@@ -97,12 +84,7 @@ void ad_ai_stand ()
 		return;
 	}
 	// if (ad_map_bodyflrcheck == ad_TRUE && self.ad_classmove == ad_MON_MOVEWALK)
-	t0 = QI (G->ad_map_bodyflrcheck == 1.0f);
-	if (t0)
-	{
-		t1 = E (G->self)->ad_classmove == qk::ad_MON_MOVEWALK;
-	}
-	if (QF (t0) && t1)
+	if ((G->ad_map_bodyflrcheck == 1.0f) && (E (G->self)->ad_classmove == qk::ad_MON_MOVEWALK))
 	{
 		// ad_ent_floorcheck(self, ad_FLOOR_TRACE_MONSTER);
 		qc::ad_ent_floorcheck (G->self, qk::ad_FLOOR_TRACE_MONSTER);
@@ -116,7 +98,6 @@ void ad_ai_walk (float ad_dist)
 	QVR_TRACY_SCOPE (tracyZone, "game: ad_ai_walk");
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_walk);
-	float t2;
 	glm::vec3 ad_vertdiff;
 	// if (self.health < 1) return;  // Health < 0, no more walking
 	if (E (G->self)->health < 1.0f)
@@ -136,14 +117,12 @@ void ad_ai_walk (float ad_dist)
 	// ad_movedist = ad_dist;
 	G->ad_movedist = ad_dist;
 	// if (ad_FindTarget ()) return;   // Found a player?
-	t2 = qc::ad_FindTarget () != 0.0f;
-	if (QI (t2))
+	if (qc::ad_FindTarget () != 0.0f)
 	{
 		return;
 	}
 	// if (VR_AD_StealthWalk(ad_dist)) return;
-	t2 = qc::VR_AD_StealthWalk (ad_dist) != 0.0f;
-	if (QI (t2))
+	if (qc::VR_AD_StealthWalk (ad_dist) != 0.0f)
 	{
 		return;
 	}
@@ -162,14 +141,12 @@ void ad_ai_walk (float ad_dist)
 			if (E (G->self)->origin.z < E (E (G->self)->goalentity)->origin.z)
 			{
 				// self.origin_z = self.origin_z + self.ad_move_elev;
-				t2 = E (G->self)->origin.z + E (G->self)->ad_move_elev;
-				QSETF (G->self, fld::origin_z, 471855, t2);
+				QSETF (G->self, fld::origin_z, 471855, E (G->self)->origin.z + E (G->self)->ad_move_elev);
 				// else self.origin_z = self.origin_z - self.ad_move_elev;
 			}
 			else
 			{
-				t2 = E (G->self)->origin.z - E (G->self)->ad_move_elev;
-				QSETF (G->self, fld::origin_z, 471861, t2);
+				QSETF (G->self, fld::origin_z, 471861, E (G->self)->origin.z - E (G->self)->ad_move_elev);
 				// ad_vertdiff = '0 0 0';
 			}
 			ad_vertdiff = glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -195,8 +172,6 @@ void ad_ai_run (float ad_dist)
 	QVR_TRACY_SCOPE (tracyZone, "game: ad_ai_run");
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_run);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (self.health < 1) return; // Health < 0, no more running
 	if (E (G->self)->health < 1.0f)
 	{
@@ -209,15 +184,8 @@ void ad_ai_run (float ad_dist)
 	// ad_movedist = ad_dist;
 	G->ad_movedist = ad_dist;
 	// if (ad_SUB_healthEnemyTarget() < 1 || ad_SUB_takedEnemyTarget() == ad_DAMAGE_NO || self.ad_enemyexit) {
-	t0 = qc::ad_SUB_healthEnemyTarget (game::self ()) < 1.0f;
-	if (!QI (t0))
-	{
-		F (OFS_RETURN) = qc::ad_SUB_takedEnemyTarget (game::self ());
-		t1 = F (OFS_RETURN) == qk::DAMAGE_NO;
-	}
-	t0 = t0 || t1;
-	t1 = E (G->self)->ad_enemyexit;
-	if (t0 || t1)
+	if ((qc::ad_SUB_healthEnemyTarget (game::self ()) < 1.0f) ||
+	    (qc::ad_SUB_takedEnemyTarget (game::self ()) == qk::DAMAGE_NO) || E (G->self)->ad_enemyexit)
 	{
 		// self.ad_enemyexit = ad_FALSE;
 		game::self ().set (&qfields::ad_enemyexit, 0.0f);
@@ -228,12 +196,7 @@ void ad_ai_run (float ad_dist)
 		game::self ().set (&qfields::goalentity, G->world);
 		game::self ().set (&qfields::enemy, G->world);
 		// if (self.ad_oldenemy.health > 0 && self.ad_oldenemy.takedamage > 0) {
-		t0 = E (E (G->self)->ad_oldenemy)->health > 0.0f;
-		if (QI (t0))
-		{
-			t1 = E (E (G->self)->ad_oldenemy)->takedamage > 0.0f;
-		}
-		if (t0 && t1)
+		if ((E (E (G->self)->ad_oldenemy)->health > 0.0f) && (E (E (G->self)->ad_oldenemy)->takedamage > 0.0f))
 		{
 			// self.enemy = self.ad_oldenemy;
 			game::self ().set (&qfields::enemy, E (G->self)->ad_oldenemy);
@@ -288,22 +251,15 @@ void ad_ai_run (float ad_dist)
 		game::self ().set (&qfields::ad_enemylastseen, G->time);
 	}
 	// if (VR_AD_StealthLose(ad_enemy_vis)) return;
-	t0 = qc::VR_AD_StealthLose (G->ad_enemy_vis) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AD_StealthLose (G->ad_enemy_vis) != 0.0f)
 	{
 		return;
 	}
 	// if (coop && self.ad_search_time < time) {
-	t0 = G->coop != 0.0f;
-	if (QI (t0))
-	{
-		t0 = E (G->self)->ad_search_time < G->time;
-	}
-	if (G->coop && t0)
+	if (G->coop && (G->coop != 0.0f) && (E (G->self)->ad_search_time < G->time))
 	{
 		// if (ad_FindTarget ()) return;
-		t0 = qc::ad_FindTarget () != 0.0f;
-		if (QI (t0))
+		if (qc::ad_FindTarget () != 0.0f)
 		{
 			return;
 		}
@@ -328,14 +284,10 @@ void ad_ai_run (float ad_dist)
 		if (E (G->self)->ad_turrettimer < G->time)
 		{
 			// if (random() < self.ad_turretactive.count)
-			F (OFS_RETURN) = qbi::random ();
-			if (F (OFS_RETURN) < E (E (G->self)->ad_turretactive)->count)
+			if (qbi::random () < E (E (G->self)->ad_turretactive)->count)
 			{
 				// self.ad_turrettimer = time + 1 + random()*2;
-				t0 = G->time + 1.0f;
-				t1 = qbi::random () * 2.0f;
-				t0 = t0 + t1;
-				game::self ().set (&qfields::ad_turrettimer, t0);
+				game::self ().set (&qfields::ad_turrettimer, (G->time + 1.0f) + (qbi::random () * 2.0f));
 			}
 			// self.ad_attack_state = ad_AS_TURRET;
 			game::self ().set (&qfields::ad_attack_state, qk::ad_AS_TURRET);
@@ -346,13 +298,7 @@ void ad_ai_run (float ad_dist)
 		}
 		// if (ad_check_tethersystem() && self.health > 0) {
 	}
-	t0 = qc::ad_check_tethersystem (game::self ());
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (G->self)->health > 0.0f;
-	}
-	if (t0 && t1)
+	if (qc::ad_check_tethersystem (game::self ()) && (E (G->self)->health > 0.0f))
 	{
 		// self.ad_tetherlock = ad_TRUE;
 		game::self ().set (&qfields::ad_tetherlock, 1.0f);
@@ -365,8 +311,7 @@ void ad_ai_run (float ad_dist)
 		return;
 	}
 	// if (ad_check_passivestate_system(self)) return;
-	t0 = qc::ad_check_passivestate_system (G->self) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_check_passivestate_system (G->self) != 0.0f)
 	{
 		return;
 	}
@@ -394,13 +339,7 @@ void ad_ai_run (float ad_dist)
 		return;
 	}
 	// if (self.ad_enemymaxdist || self.ad_enemydist < ad_MON_MAX_RANGE)
-	t0 = E (G->self)->ad_enemymaxdist;
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = E (G->self)->ad_enemydist < qk::ad_MON_MAX_RANGE;
-	}
-	if (t0 || t1)
+	if (E (G->self)->ad_enemymaxdist || (E (G->self)->ad_enemydist < qk::ad_MON_MAX_RANGE))
 	{
 		// self.ad_th_checkattack ();
 		QCALLD (E (G->self)->ad_th_checkattack);

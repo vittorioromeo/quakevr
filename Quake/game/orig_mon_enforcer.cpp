@@ -21,15 +21,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -194,13 +185,11 @@ void Laser_Touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Laser_Touch);
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
-	float dmg, ternary, t0;
+	float dmg, ternary;
 	int ternary_77504;
 	glm::vec3 org, v0, v1;
 	// if(VR_OwnerSpared(other))
-	t0 = qc::VR_OwnerSpared (game::self (), G->other) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_OwnerSpared (game::self (), G->other) != 0.0f)
 	{
 		// return;        // don't explode on owner (QVR: unless through a teleporter)
 		return;
@@ -214,12 +203,7 @@ void Laser_Touch ()
 		return;
 	}
 	// if(!((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_SILENT))))
-	t0 = !qc::VR_OtherFlags ();
-	if (QI (t0))
-	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_SILENT);
-	}
-	if (!(t0 && t1))
+	if (!(!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_SILENT)))
 	{
 		// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_STATIC);
@@ -241,8 +225,7 @@ void Laser_Touch ()
 	// VR_Proj_Begin(QVR_PROJ_LASER, dmg);
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_LASER, dmg);
 	// if(cvar_hget(cvarh_vr_debug_shots))
-	t0 = qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
 		// dprint(sprintf("shot: a laser met %s (health %g) at %v\n", other == world ? "the world" : other.classname,
 		if (G->other == G->world)
@@ -348,11 +331,9 @@ void enforcer_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enforcer_fire);
-	float t0;
 	glm::vec3 org, v0;
 	// if(VR_AimCone_Wait(enforcer_fire, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::enforcer_fire), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::enforcer_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -364,8 +345,7 @@ void enforcer_fire (Ent self)
 	v0 = self->origin + (G->v_forward * 30.0f);
 	org = (v0 + (G->v_right * 8.5f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// if(!VR_AI_ShotReady(org)) { return; }
-	t0 = qc::VR_AI_ShotReady (self, org);
-	if (!QI (t0))
+	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
 		return;
 	}
@@ -386,10 +366,8 @@ static void enf_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void()    enf_walk1    =[    $walk1 ,    enf_walk2    ] {
-	bool t0;
 	// if(random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound(self, CHAN_VOICE, "enforcer/idle1.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_idle1_wav, 1.0f, qk::ATTN_IDLE);
@@ -403,10 +381,8 @@ static void enf_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void()    enf_run1    =[    $run1  ,    enf_run2    ] {
-	bool t0;
 	// if(random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound(self, CHAN_VOICE, "enforcer/idle1.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_idle1_wav, 1.0f, qk::ATTN_IDLE);
@@ -420,7 +396,7 @@ void enf_pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_pain);
-	float r, t0;
+	float r;
 	// r = random();
 	r = qbi::random ();
 	// if(self.pain_finished > time)
@@ -430,8 +406,7 @@ void enf_pain (Ent self, Ent, float damage)
 		return;
 	}
 	// if(MG3_ShrugsOff(200, damage))
-	t0 = qc::MG3_ShrugsOff (200.0f, damage) != 0.0f;
-	if (QI (t0))
+	if (qc::MG3_ShrugsOff (200.0f, damage) != 0.0f)
 	{
 		// return; // QVR: Dawn of the Machine's skill 3 (vr_mg3_bn.qc)
 		return;
@@ -491,14 +466,13 @@ void EnforcerDrop ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::EnforcerDrop);
 	const Ent self = game::self ();
-	int entPlayer, t0;
+	int entPlayer;
 	// entPlayer = FindEntPlayerForDrop();
 	entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if(VR_AG_SoldierDrop())
-	t0 = QI (qc::VR_AG_SoldierDrop (self) != 0.0f);
-	if (t0)
+	if (qc::VR_AG_SoldierDrop (self) != 0.0f)
 	{
 		// return; // VR: an armed enforcer's loot: its reserve's ammo (vr_armedgrunt.qc; its weapon fell as it died)
 		return;
@@ -508,40 +482,28 @@ void EnforcerDrop ()
 	// DropBackpack();
 	qc::DropBackpack (self);
 	// if(entPlayer != world && ShouldDropEnemyWpn(0.45))
-	t0 = QI (entPlayer != G->world.ofs ());
-	if (t0)
-	{
-		F (OFS_RETURN) = qc::ShouldDropEnemyWpn (0.449999988f);
-	}
-	if (QF (t0) && F (OFS_RETURN))
+	if ((entPlayer != G->world.ofs ()) && qc::ShouldDropEnemyWpn (0.449999988f))
 	{
 		// if(!TryEnemyDrop(self, entPlayer, WID_NAILGUN, 0.5))
-		t0 = QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 6.0f, 0.5f));
-		if (!t0)
+		if (!QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 6.0f, 0.5f)))
 		{
 			// if(!TryEnemyDrop(self, entPlayer, WID_SUPER_NAILGUN, 0.5))
-			t0 = QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 7.0f, 0.5f));
-			if (!t0)
+			if (!QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 7.0f, 0.5f)))
 			{
 				// if(!TryEnemyDrop(self, entPlayer, WID_LASER_CANNON, 0.5))
-				t0 = QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 12.0f, 0.5f));
-				if (!t0)
+				if (!QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 12.0f, 0.5f)))
 				{
 					// if(!TryEnemyDrop(self, entPlayer, WID_LIGHTNING, 0.5))
-					t0 = QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 11.0f, 0.5f));
-					if (!t0)
+					if (!QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 11.0f, 0.5f)))
 					{
 						// if(!TryEnemyDrop(self, entPlayer, WID_AXE, 0.5))
-						t0 = QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 2.0f, 0.5f));
-						if (!t0)
+						if (!QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 2.0f, 0.5f)))
 						{
 							// if(!TryEnemyDrop(self, entPlayer, WID_SUPER_SHOTGUN, 0.2))
-							t0 = QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 5.0f, 0.200000003f));
-							if (!t0)
+							if (!QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 5.0f, 0.200000003f)))
 							{
 								// if(!TryEnemyDrop(self, entPlayer, WID_SHOTGUN, 0.2))
-								t0 = QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 4.0f, 0.200000003f));
-								if (!t0)
+								if (!QI (qc::TryEnemyDrop (G->self, Ent (entPlayer), 4.0f, 0.200000003f)))
 								{
 								}
 								// }
@@ -560,10 +522,8 @@ void enf_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_die);
 	const Ent self = game::self ();
-	float t0;
 	// if(!VR_AG_Dying())
-	t0 = qc::VR_AG_Dying ();
-	if (!QI (t0))
+	if (!QI (qc::VR_AG_Dying ()))
 	{
 		// VR_DropEnemyGun(WID_ENFRIFLE);
 		qc::VR_DropEnemyGun (self, 16.0f);
@@ -589,8 +549,7 @@ void enf_die ()
 	// sound(self, CHAN_VOICE, "enforcer/death1.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_death1_wav, 1.0f, qk::ATTN_NORM);
 	// if(random() > 0.5)
-	t0 = qbi::random () > 0.5f;
-	if (QI (t0))
+	if (qbi::random () > 0.5f)
 	{
 		// enf_die1();
 		game::playFrame (game::Fn (fnum::enf_die1));
@@ -610,11 +569,8 @@ void monster_enforcer ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_enforcer);
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -627,8 +583,7 @@ void monster_enforcer ()
 		return;
 	}
 	// if(VR_AGR_Replace(1)) return; // VR: its armed version in its place, its own rifle (vr_agrunt_repl: vr_armedrepl.qc)
-	t0 = qc::VR_AGR_Replace (1.0f) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AGR_Replace (1.0f) != 0.0f)
 	{
 		return;
 	}
@@ -659,12 +614,8 @@ void monster_enforcer ()
 	// precache_sound2("enforcer/sight4.wav");
 	bi::precache_sound2 (qstr::enforcer_sight4_wav);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
-	t0 = !qc::VR_OtherFlags ();
-	if (QI (t0))
-	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
-	}
-	if ((t0 && t1) && !E (G->self)->cnt)
+	if ((!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) &&
+	    !E (G->self)->cnt)
 	{
 		// self.cnt = -1;
 		game::self ().set (&qfields::cnt, -1.0f);

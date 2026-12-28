@@ -9,15 +9,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -71,16 +62,10 @@ void VR_RigStudio_Remove (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RigStudio_Remove);
-	float t1 = F (86981); // (read before written on a path: the VM's slot)
-	float pass, mine, t0;
+	float pass, mine;
 	int e, o, ternary;
 	// if(m == world || (m.flags & FL_CLIENT))
-	t0 = m == G->world;
-	if (!QI (t0))
-	{
-		t1 = (float)((int)E (m)->flags & (int)qk::FL_CLIENT);
-	}
-	if (t0 || t1)
+	if ((m == G->world) || (float)((int)E (m)->flags & (int)qk::FL_CLIENT))
 	{
 		// return;
 		return;
@@ -103,37 +88,15 @@ void VR_RigStudio_Remove (Ent m)
 			// entity o = e.owner;
 			o = E (e)->owner.ofs ();
 			// float mine = pass == 0 ? (o != world && o != m && o.owner == m) : o == m;
-			if (pass == 0.0f)
-			{
-				t1 = o != m.ofs ();
-				t0 = (o != G->world.ofs ()) && t1;
-				if (QI (t0))
-				{
-					t1 = E (o)->owner == m;
-				}
-				ternary = QI (t0 && t1);
-			}
-			else
-			{
-				ternary = QI (o == m.ofs ());
-			}
+			ternary = pass == 0.0f ? QI ((o != G->world.ofs ()) && (o != m.ofs ()) && (E (o)->owner == m))
+			                       : QI (o == m.ofs ());
 			mine = QF (ternary);
 			// if(mine && !(e.flags & (FL_CLIENT | FL_MONSTER)))
-			t0 = mine != 0.0f;
-			if (QI (t0))
-			{
-				t0 = !(float)((int)E (e)->flags & (int)40.0f);
-			}
-			if (mine && t0)
+			if (mine && !(float)((int)E (e)->flags & (int)40.0f))
 			{
 				// if(e.classname == "vr_ag_weapon" && e.weaponinst && e.weaponinst.classname == "weapon_inst")
-				t1 = E (e)->weaponinst.bits ();
-				t0 = QCPP_SEQ (E (e)->classname, qstr::vr_ag_weapon) && t1;
-				if (QI (t0))
-				{
-					t1 = QCPP_SEQ (E (E (e)->weaponinst)->classname, qstr::weapon_inst);
-				}
-				if (t0 && t1)
+				if (QCPP_SEQ (E (e)->classname, qstr::vr_ag_weapon) && E (e)->weaponinst.bits () &&
+				    QCPP_SEQ (E (E (e)->weaponinst)->classname, qstr::weapon_inst))
 				{
 					// remove(e.weaponinst);
 					bi::remove (E (e)->weaponinst);

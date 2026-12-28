@@ -10,16 +10,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int punchangle_x = 25;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -72,12 +66,13 @@ glm::vec3 cu_BulletImpact (float cu_damage, glm::vec3 cu_dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BulletImpact);
+	float t90, t91;
 	glm::vec3 cu_vel, cu_org, v0;
 	// cu_vel = normalize(cu_dir + v_up*cu_crandom() + v_right*cu_crandom());
-	F (OFS_RETURN) = qc::cu_crandom ();
-	v0 = cu_dir + (G->v_up * F (OFS_RETURN));
-	F (OFS_RETURN) = qc::cu_crandom ();
-	cu_vel = qbi::normalize (v0 + (G->v_right * F (OFS_RETURN)));
+	t90 = qc::cu_crandom ();
+	v0 = cu_dir + (G->v_up * t90);
+	t91 = qc::cu_crandom ();
+	cu_vel = qbi::normalize (v0 + (G->v_right * t91));
 	// cu_vel = cu_vel + 2*trace_plane_normal;
 	cu_vel = cu_vel + (2.0f * G->trace_plane_normal);
 	// cu_org = trace_endpos - cu_dir*4;
@@ -103,15 +98,13 @@ float cu_HasBeenShotToDeath (Ent cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_HasBeenShotToDeath);
-	float t0;
 	// if (cu_t.cu_multi_dmg < cu_t.health) return cu_FALSE;
 	if (E (cu_t)->cu_multi_dmg < E (cu_t)->health)
 	{
 		return 0.0f;
 	}
 	// if (cu_DamageCanKill(cu_t,cu_t.cu_multi_dmg)) return cu_TRUE;
-	t0 = qc::cu_DamageCanKill (cu_t, E (cu_t)->cu_multi_dmg) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_DamageCanKill (cu_t, E (cu_t)->cu_multi_dmg) != 0.0f)
 	{
 		return 1.0f;
 	}
@@ -124,7 +117,8 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_FireBullets);
-	float cu_s, cu_lim, t0, t2, t3;
+	float t90;
+	float cu_s, cu_lim, t0;
 	int cu_ig;
 	glm::vec3 cu_src, cu_direction;
 	// if (cu_shotcount <= 0) return;
@@ -175,30 +169,18 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 				return;
 			}
 			// if (trace_ent.takedamage &&
-			t0 = E (G->trace_ent)->takedamage;
-			t2 = t0 != 0.0f;
-			if (QI (t2))
-			{
-				// (trace_ent.flags & cu_FL_MONSTER || trace_ent.classname == "player" ) &&
-				t2 = (float)((int)E (G->trace_ent)->flags & (int)qk::FL_MONSTER);
-				t3 = t2 != 0.0f;
-				if (!QI (t3))
-				{
-					t3 = QCPP_SEQ (E (G->trace_ent)->classname, qstr::player);
-				}
-				t2 = t2 || t3;
-			}
-			t0 = t0 && t2;
+			// (trace_ent.flags & cu_FL_MONSTER || trace_ent.classname == "player" ) &&
+			t0 = E (G->trace_ent)->takedamage && ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_MONSTER) ||
+			                                      QCPP_SEQ (E (G->trace_ent)->classname, qstr::player));
 			if (QI (t0))
 			{
 				// cu_HasBeenShotToDeath(trace_ent) )
-				F (OFS_RETURN) = qc::cu_HasBeenShotToDeath (G->trace_ent);
+				t90 = qc::cu_HasBeenShotToDeath (G->trace_ent);
 			}
-			if (t0 && F (OFS_RETURN))
+			if (t0 && t90)
 			{
 				// cu_BulletImpact (2+2*random(), cu_direction);
-				t0 = 2.0f * qbi::random ();
-				qc::cu_BulletImpact (2.0f + t0, cu_direction);
+				qc::cu_BulletImpact (2.0f + (2.0f * qbi::random ()), cu_direction);
 				// cu_src = trace_endpos + cu_direction * 0.1;
 				cu_src = G->trace_endpos + (cu_direction * 0.100000001f);
 				// cu_ig = trace_ent;

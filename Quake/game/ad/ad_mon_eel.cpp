@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -176,17 +170,14 @@ void ad_eel_plasma (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_plasma);
-	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_eel_plasma, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_eel_plasma), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_eel_plasma), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
 	// if (ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0')) return;
-	t0 = qc::ad_visblocked_wide (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f)) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_visblocked_wide (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f)) != 0.0f)
 	{
 		return;
 	}
@@ -244,8 +235,6 @@ void ad_eel_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_pain);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// self.skin = 0;
 	self.set (&qfields::skin, 0.0f);
 	// ad_monster_pain_check(ad_attacker, ad_damage);
@@ -256,12 +245,7 @@ void ad_eel_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) ad_eel_pain1();
-		t0 = QI (self->ad_pain_check == 1.0f);
-		if (!t0)
-		{
-			t1 = self->ad_pain_check == 2.0f;
-		}
-		if (QF (t0) || t1)
+		if ((self->ad_pain_check == 1.0f) || (self->ad_pain_check == 2.0f))
 		{
 			game::playFrame (game::Fn (fnum::ad_eel_pain1));
 		}
@@ -274,15 +258,12 @@ static void ad_eel_die4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_eel_die4 = [ $edeath4, ad_eel_die5 ] {
-	int t0;
 	// self.movetype = ad_MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.velocity_z = 10 + random()*10;
-	t0 = QI (qbi::random () * 10.0f);
-	QSETF (self, fld::velocity_z, 564826, 10.0f + QF (t0));
+	QSETF (self, fld::velocity_z, 564826, 10.0f + (qbi::random () * 10.0f));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = QI (self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	self.set (&qfields::flags, QF (t0));
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// };
 }
 
@@ -328,8 +309,7 @@ void ad_monster_eel ()
 	const FnFrame frame (fnum::ad_monster_eel);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

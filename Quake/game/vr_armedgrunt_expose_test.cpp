@@ -24,17 +24,6 @@ float geomodKeptForTest = 0.0f;
 constexpr float shotsPerCase = 32.0f;
 constexpr float secsPerCase = 40.0f;
 
-namespace g
-{
-constexpr int vr_agx_xs0 = 41986;
-constexpr int vr_agx_pool = 41942;
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -268,7 +257,6 @@ float VR_AGX_InFlight (Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGX_InFlight);
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
-	float t2 = F (87718); // (read before written on a path: the VM's slot)
 	int e, t0;
 	// entity e = nextent(world);
 	e = bi::nextent (G->world).ofs ();
@@ -282,17 +270,8 @@ float VR_AGX_InFlight (Ent g_)
 		t0 = QI (E (e)->owner == g_);
 		if (t0)
 		{
-			t1 = E (e)->movetype == qk::MOVETYPE_FLYMISSILE;
-			if (!QI (t1))
-			{
-				t2 = E (e)->movetype == qk::MOVETYPE_FLY;
-			}
-			t1 = t1 || t2;
-			if (!QI (t1))
-			{
-				t2 = E (e)->movetype == qk::MOVETYPE_BOUNCE;
-			}
-			t1 = t1 || t2;
+			t1 = (E (e)->movetype == qk::MOVETYPE_FLYMISSILE) || (E (e)->movetype == qk::MOVETYPE_FLY) ||
+			     (E (e)->movetype == qk::MOVETYPE_BOUNCE);
 		}
 		if (QF (t0) && t1)
 		{
@@ -322,10 +301,11 @@ void VR_AGX_End ()
 	bi::cvar_set (qstr::vr_agrunt_aim_exposed, Str (QI (bi::ftos (G->vr_agx_keep).bits ())));
 	Cvar_SetValueQuick (&qvr::vr_geomod_explosions, geomodKeptForTest);
 	// vr_agx_tr_n / max(0.1, vr_agx_tr_secs), vr_agx_tr_n, vr_agx_tr_secs));
-	F (OFS_RETURN) = qbi::max_ (0.100000001f, G->vr_agx_tr_secs);
-	qc::VR_AGT_Print (Str (QI (
-	    bi::sprintf (qstr::expose_the_looks_traces_1f_a, G->vr_agx_tr_n / F (OFS_RETURN), G->vr_agx_tr_n, G->vr_agx_tr_secs)
-	        .bits ())));
+	qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::expose_the_looks_traces_1f_a,
+	                                        G->vr_agx_tr_n / qbi::max_ (0.100000001f, G->vr_agx_tr_secs),
+	                                        G->vr_agx_tr_n,
+	                                        G->vr_agx_tr_secs)
+	                               .bits ())));
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	// };
@@ -336,9 +316,11 @@ void VR_AGX_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGX_Frame);
-	float t1 = F (77520); // (read before written on a path: the VM's slot)
+	float t91, t92, t93, t95, t96;
+	int t90, t94;
+	float t1;
 	float i, ternary, shots, hits, held, chest, aimed, n, pool, ok, oldHit, newHit, pooled, t0, t2, t3;
-	int p, g_, parts, what, ternary_77511, ternary_77517, ternary_77518;
+	int p, g_, parts, what, ternary_77517;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
@@ -389,15 +371,9 @@ void VR_AGX_Frame ()
 			i = i + 1.0f;
 		}
 		// p.mins, p.maxs, p.view_ofs_z, p.headpos != '0 0 0' ? p.headpos_z - p.origin_z : p.view_ofs_z, VR_AGT_Kind()));
-		if (qvne (E (p)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f)))
-		{
-			t1 = E (p)->origin.z;
-			ternary = E (p)->headpos.z - t1;
-		}
-		else
-		{
-			ternary = E (p)->view_ofs.z;
-		}
+		ternary = qvne (E (p)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f))
+		              ? E (p)->headpos.z - E (p)->origin.z
+		              : E (p)->view_ofs.z;
 		F (OFS_RETURN) = qc::VR_AGT_Kind ();
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (qstr::expose_yaw_1f_your_box_v, E (p)->angles.y, E (p)->mins, E (p)->maxs, E (p)->view_ofs.z, ternary, F (OFS_RETURN))
@@ -444,8 +420,7 @@ void VR_AGX_Frame ()
 	if (G->vr_agt_step == 2.0f)
 	{
 		// if(VR_AGX_Blocked())
-		t0 = qc::VR_AGX_Blocked () != 0.0f;
-		if (QI (t0))
+		if (qc::VR_AGX_Blocked () != 0.0f)
 		{
 			// if(time - vr_agx_t0 > 2)
 			if ((G->time - G->vr_agx_t0) > 2.0f)
@@ -502,12 +477,7 @@ void VR_AGX_Frame ()
 	if (G->vr_agt_step == 3.0f)
 	{
 		// if(vr_agx_case > 0 && !VR_AGX_Blocked())
-		t0 = G->vr_agx_case > 0.0f;
-		if (QI (t0))
-		{
-			t1 = !qc::VR_AGX_Blocked ();
-		}
-		if (t0 && t1)
+		if ((G->vr_agx_case > 0.0f) && !qc::VR_AGX_Blocked ())
 		{
 			// if(time - vr_agx_t0 > 2)
 			if ((G->time - G->vr_agx_t0) > 2.0f)
@@ -557,17 +527,8 @@ void VR_AGX_Frame ()
 		{
 			t0 = E (g_)->health > 0.0f;
 		}
-		t0 = QF (g_) && t0;
-		if (QI (t0))
-		{
-			t1 = (G->vr_ag_shots_fired - G->vr_agx_shots0) < shotsPerCase;
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = (G->time - G->vr_agx_t0) < secsPerCase;
-		}
-		if (t0 && t1)
+		if (QF (g_) && t0 && ((G->vr_ag_shots_fired - G->vr_agx_shots0) < shotsPerCase) &&
+		    ((G->time - G->vr_agx_t0) < secsPerCase))
 		{
 			// return;
 			return;
@@ -585,12 +546,7 @@ void VR_AGX_Frame ()
 		{
 			F (OFS_RETURN) = qc::VR_AGX_InFlight (Ent (g_));
 		}
-		t0 = QF (g_) && F (OFS_RETURN);
-		if (QI (t0))
-		{
-			t1 = (G->time - G->vr_agx_t1) < 2.0f;
-		}
-		if (t0 && t1)
+		if (QF (g_) && F (OFS_RETURN) && ((G->time - G->vr_agx_t1) < 2.0f))
 		{
 			// return;
 			return;
@@ -636,24 +592,17 @@ void VR_AGX_Frame ()
 			i = i + 1.0f;
 		}
 		// string what = sprintf("expose: %s, %s, %s: ", VR_AGT_Name(VR_AGX_Wid(vr_agx_w)), VR_AGX_CaseName(vr_agx_case),
-		I (OFS_RETURN) = qc::VR_AGT_Name (qc::VR_AGX_Wid (G->vr_agx_w)).id ();
-		t0 = F (OFS_RETURN);
+		t90 = qc::VR_AGT_Name (qc::VR_AGX_Wid (G->vr_agx_w)).id ();
+		t0 = QF (t90);
 		I (OFS_RETURN) = qc::VR_AGX_CaseName (G->vr_agx_case).id ();
 		// vr_agx_mode ? "new" : "old");
-		t2 = F (OFS_RETURN);
-		if (G->vr_agx_mode != 0.0f)
-		{
-			ternary_77511 = qstr::new_.id ();
-		}
-		else
-		{
-			ternary_77511 = qstr::old.id ();
-		}
-		what = bi::sprintf (qstr::expose_s_s_s, t0, t2, ternary_77511).id ();
+		what = bi::sprintf (qstr::expose_s_s_s,
+		                    t0,
+		                    F (OFS_RETURN),
+		                    G->vr_agx_mode != 0.0f ? qstr::new_.id () : qstr::old.id ())
+		           .id ();
 		// 100 * hits / max(1, shots), held, parts));
-		t0 = 100.0f * hits;
-		t0 = t0 / qbi::max_ (1.0f, shots);
-		bi::sprintf (qstr::shots_g_hits_g_0f_held, shots, hits, t0, held, parts);
+		bi::sprintf (qstr::shots_g_hits_g_0f_held, shots, hits, (100.0f * hits) / qbi::max_ (1.0f, shots), held, parts);
 		what = bi::strcat (Str (what), Str (QI (F (OFS_RETURN)))).id ();
 		// float pool = vr_agx_case * 4 + vr_agx_mode * 2;
 		pool = (G->vr_agx_case * 4.0f) + (G->vr_agx_mode * 2.0f);
@@ -684,12 +633,7 @@ void VR_AGX_Frame ()
 			{
 				case 0:
 					// ok = (shots > 0 && chest >= 0.7 * aimed);
-					t0 = shots > 0.0f;
-					if (QI (t0))
-					{
-						t1 = chest >= (0.699999988f * aimed);
-					}
-					ok = t0 && t1;
+					ok = (shots > 0.0f) && (chest >= (0.699999988f * aimed));
 					// else if(vr_agx_case == 4)
 					break;
 				case 4:
@@ -704,8 +648,7 @@ void VR_AGX_Frame ()
 					// ok = (shots > 0 && chest == 0); // (your chest behind it)
 					break;
 				default:
-					t1 = chest == 0.0f;
-					ok = (shots > 0.0f) && t1;
+					ok = (shots > 0.0f) && float (chest == 0.0f);
 					// VR_AGT_Check(what, ok);
 					break;
 			}
@@ -724,17 +667,8 @@ void VR_AGX_Frame ()
 			}
 			// if(vr_agx_w >= VR_AGX_GUNS || (cvar_hget(cvarh_scratch1) > 0 && vr_agx_w >= cvar_hget(cvarh_scratch1)))
 		}
-		t0 = G->vr_agx_w >= qk::VR_AGX_GUNS;
-		if (!QI (t0))
-		{
-			t1 = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f;
-			if (QI (t1))
-			{
-				t2 = G->vr_agx_w >= qbi::cvar_hget (G->cvarh_scratch1);
-			}
-			t1 = t1 && t2;
-		}
-		if (t0 || t1)
+		if ((G->vr_agx_w >= qk::VR_AGX_GUNS) ||
+		    ((qbi::cvar_hget (G->cvarh_scratch1) > 0.0f) && (G->vr_agx_w >= qbi::cvar_hget (G->cvarh_scratch1))))
 		{
 			// for(i = 0; i < VR_AGX_CASES - 1; i++)
 			i = 0.0f;
@@ -745,50 +679,31 @@ void VR_AGX_Frame ()
 					break;
 				// float oldHit = vr_agx_pool[i * 4 + 1] / max(1, vr_agx_pool[i * 4]);
 				t0 = game::at (G->vr_agx_pool, (i * 4.0f) + 1.0f);
-				F (OFS_RETURN) = game::at (G->vr_agx_pool, i * 4.0f);
-				oldHit = t0 / qbi::max_ (1.0f, F (OFS_RETURN));
+				t91 = game::at (G->vr_agx_pool, i * 4.0f);
+				oldHit = t0 / qbi::max_ (1.0f, t91);
 				// float newHit = vr_agx_pool[i * 4 + 3] / max(1, vr_agx_pool[i * 4 + 2]);
-				F (OFS_RETURN) = game::at (G->vr_agx_pool, (i * 4.0f) + 3.0f);
+				t92 = game::at (G->vr_agx_pool, (i * 4.0f) + 3.0f);
 				F (OFS_PARM0) = (i * 4.0f) + 2.0f;
-				t0 = F (OFS_RETURN);
-				F (OFS_RETURN) = game::at (G->vr_agx_pool, F (OFS_PARM0));
-				newHit = t0 / qbi::max_ (1.0f, F (OFS_RETURN));
+				t0 = t92;
+				t93 = game::at (G->vr_agx_pool, F (OFS_PARM0));
+				newHit = t0 / qbi::max_ (1.0f, t93);
 				// float pooled = i == 0 ? newHit >= oldHit - 0.1 :
-				if (i == 0.0f)
-				{
-					ternary_77517 = QI (newHit >= (oldHit - 0.100000001f));
-					// i == 2 ? (newHit >= 0.25 && newHit >= oldHit - 0.1) : (newHit >= 0.25 && newHit > oldHit);
-				}
-				else
-				{
-					if (i == 2.0f)
-					{
-						t0 = newHit >= 0.25f;
-						if (QI (t0))
-						{
-							t1 = newHit >= (oldHit - 0.100000001f);
-						}
-						ternary_77518 = QI (t0 && t1);
-					}
-					else
-					{
-						ternary_77518 = QI ((newHit >= 0.25f) && (newHit > oldHit));
-					}
-					ternary_77517 = ternary_77518;
-				}
+				// i == 2 ? (newHit >= 0.25 && newHit >= oldHit - 0.1) : (newHit >= 0.25 && newHit > oldHit);
+				ternary_77517 = i == 0.0f ? QI (newHit >= (oldHit - 0.100000001f))
+				                          : (i == 2.0f ? QI ((newHit >= 0.25f) && (newHit >= (oldHit - 0.100000001f)))
+				                                       : QI ((newHit >= 0.25f) && (newHit > oldHit)));
 				pooled = QF (ternary_77517);
 				// VR_AGT_Check(sprintf("expose: %s, all guns: hits %.0f%% of %g shots, before %.0f%% of %g", VR_AGX_CaseName(i), 100 * newHit,
-				I (OFS_RETURN) = qc::VR_AGX_CaseName (i).id ();
+				t94 = qc::VR_AGX_CaseName (i).id ();
 				t0 = 100.0f * newHit;
 				// vr_agx_pool[i * 4 + 2], 100 * oldHit, vr_agx_pool[i * 4]), pooled);
 				F (OFS_PARM0) = (i * 4.0f) + 2.0f;
-				t1 = F (OFS_RETURN);
-				F (OFS_RETURN) = game::at (G->vr_agx_pool, F (OFS_PARM0));
+				t1 = QF (t94);
+				t95 = game::at (G->vr_agx_pool, F (OFS_PARM0));
 				t2 = 100.0f * oldHit;
-				t3 = F (OFS_RETURN);
-				F (OFS_RETURN) = game::at (G->vr_agx_pool, i * 4.0f);
-				qc::VR_AGT_Check (Str (QI (
-				                      bi::sprintf (qstr::expose_s_all_guns_hits_0f, t1, t0, t3, t2, F (OFS_RETURN)).bits ())),
+				t3 = t95;
+				t96 = game::at (G->vr_agx_pool, i * 4.0f);
+				qc::VR_AGT_Check (Str (QI (bi::sprintf (qstr::expose_s_all_guns_hits_0f, t1, t0, t3, t2, t96).bits ())),
 				                  pooled);
 				// }
 				i = i + 1.0f;

@@ -14,9 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
@@ -26,9 +23,6 @@ constexpr int origin_z = 12;
 constexpr int angles_y = 20;
 constexpr int model = 29;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -173,18 +167,11 @@ static void cu_old_thrash18_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_old_thrash18 =[ $shake18, cu_old_thrash19 ] {lightstyle(0, "j");
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	bi::lightstyle (0.0f, qstr::j);
 	// sound (self, cu_CHAN_VOICE, "misc/null.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
 	// if (!(self.spawnflags & 1) && self.health <= 0)
-	t0 = !(float)((int)self->spawnflags & (int)1.0f);
-	if (QI (t0))
-	{
-		t1 = self->health <= 0.0f;
-	}
-	if (t0 && t1)
+	if (!(float)((int)self->spawnflags & (int)1.0f) && (self->health <= 0.0f))
 	{
 		// if (self.cu_strength > 0)
 		if (self->cu_strength > 0.0f)
@@ -344,7 +331,7 @@ void cu_shub_finale_4 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_finale_4);
-	float x, y, z, cu_r, t3;
+	float x, y, z, cu_r;
 	int cu_n;
 	glm::vec3 cu_org;
 	// sound (self, cu_CHAN_VOICE, "boss2/pop2.wav", 1, cu_ATTN_NONE);
@@ -384,22 +371,25 @@ void cu_shub_finale_4 ()
 				if (cu_r < 0.300000012f)
 				{
 					// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
-					t3 = qbi::random () * 180.0f;
-					qc::cu_ThrowGib (game::self (), qstr::progs_gib1_mdl, qc::cu_GibVelocityForHealth (-150.0f - t3));
+					qc::cu_ThrowGib (game::self (),
+					                 qstr::progs_gib1_mdl,
+					                 qc::cu_GibVelocityForHealth (-150.0f - (qbi::random () * 180.0f)));
 					// else if (cu_r < 0.6)
 				}
 				else if (cu_r < 0.600000024f)
 				{
 					// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
-					t3 = qbi::random () * 180.0f;
-					qc::cu_ThrowGib (game::self (), qstr::progs_gib2_mdl, qc::cu_GibVelocityForHealth (-150.0f - t3));
+					qc::cu_ThrowGib (game::self (),
+					                 qstr::progs_gib2_mdl,
+					                 qc::cu_GibVelocityForHealth (-150.0f - (qbi::random () * 180.0f)));
 					// else
 					// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
 				}
 				else
 				{
-					t3 = qbi::random () * 180.0f;
-					qc::cu_ThrowGib (game::self (), qstr::progs_gib3_mdl, qc::cu_GibVelocityForHealth (-150.0f - t3));
+					qc::cu_ThrowGib (game::self (),
+					                 qstr::progs_gib3_mdl,
+					                 qc::cu_GibVelocityForHealth (-150.0f - (qbi::random () * 180.0f)));
 					// }
 				}
 				y = y + 32.0f;
@@ -445,8 +435,7 @@ void cu_shub_finale_4 ()
 			// cu_n.angles_y -= 35;
 			QSETF (cu_n, fld::angles_y, 826958, E (cu_n)->angles.y - 35.0f);
 			// cu_n.frame = 17 + floor(random() * 9.9);
-			t3 = 17.0f + qbi::floor (qbi::random () * 9.89999962f);
-			Ent (cu_n).set (&qfields::frame, t3);
+			Ent (cu_n).set (&qfields::frame, 17.0f + qbi::floor (qbi::random () * 9.89999962f));
 			// else
 			// cu_n.angles_y += 25;
 		}
@@ -454,8 +443,7 @@ void cu_shub_finale_4 ()
 		{
 			QSETF (cu_n, fld::angles_y, 826969, E (cu_n)->angles.y + 25.0f);
 			// cu_n.frame = 12 + floor(random() * 2.9);
-			t3 = 12.0f + qbi::floor (qbi::random () * 2.9000001f);
-			Ent (cu_n).set (&qfields::frame, t3);
+			Ent (cu_n).set (&qfields::frame, 12.0f + qbi::floor (qbi::random () * 2.9000001f));
 			// cu_n.think = cu_shub_dudecycle;
 		}
 		Ent (cu_n).set (&qfields::think, game::Fn (fnum::cu_shub_dudecycle));
@@ -625,10 +613,8 @@ void cu_monster_oldone (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_oldone);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}

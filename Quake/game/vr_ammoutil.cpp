@@ -12,15 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -113,10 +104,8 @@ float VR_AmmoUtil_GetAmmoCountByAmmoId (Ent xEnt, float xAid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AmmoUtil_GetAmmoCountByAmmoId);
-	float t0;
 	// if(!VR_Pack_AmmoAvailable(xAid)) { return 0; }
-	t0 = qc::VR_Pack_AmmoAvailable (xAid);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_AmmoAvailable (xAid)))
 	{
 		return 0.0f;
 	}
@@ -166,10 +155,8 @@ void VR_AmmoUtil_SetAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AmmoUtil_SetAmmoCountByAmmoId);
-	float t0;
 	// if(!VR_Pack_AmmoAvailable(xAid)) { return; }
-	t0 = qc::VR_Pack_AmmoAvailable (xAid);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_AmmoAvailable (xAid)))
 	{
 		return;
 	}
@@ -225,10 +212,8 @@ void VR_AmmoUtil_AddAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AmmoUtil_AddAmmoCountByAmmoId);
-	float t0;
 	// if(!VR_Pack_AmmoAvailable(xAid)) { return; }
-	t0 = qc::VR_Pack_AmmoAvailable (xAid);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_AmmoAvailable (xAid)))
 	{
 		return;
 	}
@@ -376,12 +361,10 @@ void VR_AmmoUtil_DelAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AmmoUtil_DelAmmoCountByAmmoId);
-	float t0;
 	// VR_AmmoUtil_AddAmmoCountByAmmoId(xEnt, xAid, -xValue);
 	qc::VR_AmmoUtil_AddAmmoCountByAmmoId (xEnt, xAid, 0.0f - xValue);
 	// if(VR_AmmoUtil_GetAmmoCountByAmmoId(xEnt, xAid) < 0)
-	t0 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (xEnt, xAid) < 0.0f;
-	if (QI (t0))
+	if (qc::VR_AmmoUtil_GetAmmoCountByAmmoId (xEnt, xAid) < 0.0f)
 	{
 		// bprint("ERROR: ammo count less than zero!\n");
 		bi::bprint (qstr::error_ammo_count_less_than_zero);
@@ -413,21 +396,19 @@ float VR_BaseHealth ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BaseHealth);
-	float ternary, t0;
+	float t0;
 	// if(deathmatch) { return 100; }
 	if (G->deathmatch != 0.0f)
 	{
 		return 100.0f;
 	}
 	// if(AD_Evil()) { return 50; } // AD support: AD's Evil skill (vr_ad_player.qc)
-	t0 = qc::AD_Evil () != 0.0f;
-	if (QI (t0))
+	if (qc::AD_Evil () != 0.0f)
 	{
 		return 50.0f;
 	}
 	// if(MG3_Campaign()) { return MG3_BASE_HEALTH; }
-	t0 = qc::MG3_Campaign () != 0.0f;
-	if (QI (t0))
+	if (qc::MG3_Campaign () != 0.0f)
 	{
 		return qk::MG3_BASE_HEALTH;
 	}
@@ -439,11 +420,9 @@ float VR_BaseHealth ()
 	}
 	if ((t0 || F (OFS_RETURN)) && (G->skill == 3.0f))
 	{
-		ternary = 50.0f;
-		return ternary;
+		return 50.0f;
 	}
-	ternary = 100.0f;
-	return ternary;
+	return 100.0f;
 }
 
 // vr_ammoutil.qc:131
@@ -451,16 +430,13 @@ float VR_MaxHealth (Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MaxHealth);
-	bool t0;
 	// if(AD_Evil()) { return 50; } // AD support: AD's Evil skill (vr_ad_player.qc)
-	t0 = qc::AD_Evil () != 0.0f;
-	if (t0)
+	if (qc::AD_Evil () != 0.0f)
 	{
 		return 50.0f;
 	}
 	// if(MG3_Campaign()) { return MG3_Capacity(MG3_UPGRADE_HEALTH); }
-	t0 = qc::MG3_Campaign () != 0.0f;
-	if (t0)
+	if (qc::MG3_Campaign () != 0.0f)
 	{
 		return qc::MG3_Capacity (qk::MG3_UPGRADE_HEALTH);
 	}
@@ -473,16 +449,13 @@ float VR_MegaHealthCap (Ent)
 {
 	const FnFrame frame (fnum::VR_MegaHealthCap);
 	float ternary;
-	bool t0;
 	// if(AD_Evil()) { return 100; } // AD support: AD's Evil skill: megahealth to 100 (vr_ad_player.qc)
-	t0 = qc::AD_Evil () != 0.0f;
-	if (t0)
+	if (qc::AD_Evil () != 0.0f)
 	{
 		return 100.0f;
 	}
 	// return MG3_Campaign() ? 500 : 250;
-	t0 = qc::MG3_Campaign () != 0.0f;
-	if (t0)
+	if (qc::MG3_Campaign () != 0.0f)
 	{
 		ternary = 500.0f;
 		return ternary;

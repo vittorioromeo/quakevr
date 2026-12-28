@@ -13,9 +13,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int ad_moditems = 3188;
@@ -28,9 +25,6 @@ constexpr int ad_ckeyskin2 = 3271;
 constexpr int ad_ckeyskin3 = 3272;
 constexpr int ad_ckeyskin4 = 3273;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -459,8 +453,6 @@ void ad_worldspawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_worldspawn);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// dprint ("\b[WORLDSPAWN]\b function started ...\n");
 	bi::dprint (qstr::function_started_nl_2);
 	// ad_lastspawn = world;
@@ -913,8 +905,7 @@ void ad_worldspawn (Ent self)
 		// ad_ext_sprintf = ad_checkextension("DP_QC_SPRINTF");
 		G->ad_ext_sprintf = bi::ad_checkextension (qstr::dp_qc_sprintf.id ());
 		// if (cvar("scratch1") < 0) cvar_set("cl_nocsqc", "1");
-		t0 = QI (bi::cvar (qstr::scratch1) < 0.0f);
-		if (t0)
+		if (bi::cvar (qstr::scratch1) < 0.0f)
 		{
 			bi::cvar_set (qstr::cl_nocsqc, qstr::n1);
 		}
@@ -1033,8 +1024,7 @@ void ad_worldspawn (Ent self)
 	// ad_player_fallspeed_setup();
 	qc::ad_player_fallspeed_setup (self);
 	// if (!ad_CheckZeroVector(world.ad_plasmagun_dmg)) ad_map_plasmagundmg = world.ad_plasmagun_dmg;
-	t0 = QI (qc::ad_CheckZeroVector (E (G->world)->ad_plasmagun_dmg));
-	if (!t0)
+	if (!QI (qc::ad_CheckZeroVector (E (G->world)->ad_plasmagun_dmg)))
 	{
 		G->ad_map_plasmagundmg = E (G->world)->ad_plasmagun_dmg;
 		// else ad_map_plasmagundmg = ad_DAMAGE_PGPLAYER;
@@ -1044,8 +1034,7 @@ void ad_worldspawn (Ent self)
 		G->ad_map_plasmagundmg = qk::ad_DAMAGE_PGPLAYER;
 		// if (!ad_CheckZeroVector(world.ad_bleeding_dmg)) ad_map_bleedingdmg = world.ad_bleeding_dmg;
 	}
-	t0 = QI (qc::ad_CheckZeroVector (E (G->world)->ad_bleeding_dmg));
-	if (!t0)
+	if (!QI (qc::ad_CheckZeroVector (E (G->world)->ad_bleeding_dmg)))
 	{
 		G->ad_map_bleedingdmg = E (G->world)->ad_bleeding_dmg;
 		// else ad_map_bleedingdmg = ad_DAMAGE_BLEEDING;
@@ -1126,8 +1115,7 @@ void ad_worldspawn (Ent self)
 	bi::dprint (bi::ftos (G->ad_temp1flag));
 	bi::dprint (qstr::nl_2);
 	// if (ad_query_configflag(ad_SVR_PARTICLES) == ad_SVR_PARTICLES) {
-	F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_PARTICLES);
-	if (F (OFS_RETURN) == qk::ad_SVR_PARTICLES)
+	if (qc::ad_query_configflag (qk::ad_SVR_PARTICLES) == qk::ad_SVR_PARTICLES)
 	{
 		// if (self.ad_particlemax > ad_PARTICLE_MAXENTS) ad_part_max = self.ad_particlemax;
 		if (self->ad_particlemax > qk::ad_PARTICLE_MAXENTS)
@@ -1140,19 +1128,9 @@ void ad_worldspawn (Ent self)
 			G->ad_part_max = qk::ad_PARTICLE_MAXENTS;
 			// if (ad_engine == ad_ENG_DPEXT && ad_query_configflag(ad_SVR_SPRPARTON) == ad_FALSE
 		}
-		t0 = QI (G->ad_engine == qk::ad_ENG_DPEXT);
-		if (t0)
-		{
-			F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
-			t1 = F (OFS_RETURN) == 0.0f;
-		}
-		t0 = QI (QF (t0) && t1);
 		// && self.ad_sprite_particles == ad_FALSE)
-		if (t0)
-		{
-			t1 = self->ad_sprite_particles == 0.0f;
-		}
-		if (QF (t0) && t1)
+		if ((G->ad_engine == qk::ad_ENG_DPEXT) && (qc::ad_query_configflag (qk::ad_SVR_SPRPARTON) == 0.0f) &&
+		    (self->ad_sprite_particles == 0.0f))
 		{
 			// ad_part_multiplier = 0.5;
 			G->ad_part_multiplier = 0.5f;
@@ -1176,8 +1154,7 @@ void ad_worldspawn (Ent self)
 	if (G->ad_ext_ftepart == 1.0f)
 	{
 		// if (ad_query_configflag(ad_SVR_SPRPARTON) == ad_SVR_SPRPARTON) {
-		F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
-		if (F (OFS_RETURN) == qk::ad_SVR_SPRPARTON)
+		if (qc::ad_query_configflag (qk::ad_SVR_SPRPARTON) == qk::ad_SVR_SPRPARTON)
 		{
 			// particleeffectnum("effectvanilla.txt");
 			bi::particleeffectnum (qstr::effectvanilla_txt);
@@ -1194,8 +1171,7 @@ void ad_worldspawn (Ent self)
 			G->ad_ext_ftepart = 1.0f;
 			G->ad_ext_dppart = 1.0f;
 			// if (ad_checkextension("FTE_PART_NAMESPACE_EFFECTINFO")) {
-			t0 = QI (bi::ad_checkextension (qstr::fte_part_namespace_effectinfo.id ()) != 0.0f);
-			if (t0)
+			if (bi::ad_checkextension (qstr::fte_part_namespace_effectinfo.id ()) != 0.0f)
 			{
 				// particleeffectnum("effectinfo.txt");
 				bi::particleeffectnum (qstr::effectinfo_txt);
@@ -1418,7 +1394,6 @@ void ad_trigger_onlyregistered_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_onlyregistered_touch);
 	const Ent self = game::self ();
-	float t0;
 	// if ( !(other.flags & ad_FL_CLIENT) ) return;
 	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)))
 	{
@@ -1432,8 +1407,7 @@ void ad_trigger_onlyregistered_touch ()
 	// self.ad_attack_finished = time + 2;
 	self.set (&qfields::ad_attack_finished, G->time + 2.0f);
 	// if (cvar("registered")) {
-	t0 = bi::cvar (qstr::registered) != 0.0f;
-	if (QI (t0))
+	if (bi::cvar (qstr::registered) != 0.0f)
 	{
 		// self.message = "";
 		self.set (&qfields::message, qstr::empty);

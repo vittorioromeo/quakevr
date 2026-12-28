@@ -11,9 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int netname = 74;
@@ -21,9 +18,6 @@ constexpr int movedir = 96;
 constexpr int movedir_y = 97;
 constexpr int movedir_z = 98;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -142,7 +136,6 @@ void MG_func_toss_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_toss_use);
-	int t0;
 	// self.use = SUB_Null;
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// if(self.delay)
@@ -151,8 +144,7 @@ void MG_func_toss_use (Ent self)
 		// self.think = MG_func_toss_toss;
 		self.set (&qfields::think, game::Fn (fnum::MG_func_toss_toss));
 		// self.nextthink = self.ltime + self.delay;
-		t0 = QI (self->ltime + self->delay);
-		self.set (&qfields::nextthink, QF (t0));
+		self.set (&qfields::nextthink, self->ltime + self->delay);
 		// }
 		return;
 	}
@@ -212,10 +204,8 @@ void func_toss (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_toss);
-	float t0;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard (self);
-	if (!QI (t0))
+	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
@@ -241,17 +231,11 @@ void func_toss (Ent self)
 	if (!qvnot (self->dest))
 	{
 		// self.movedir_x += crandom() * self.dest_x;
-		F (OFS_RETURN) = qc::crandom ();
-		t0 = self->movedir.x + (F (OFS_RETURN) * self->dest.x);
-		QSETF (self, fld::movedir, 148973, t0);
+		QSETF (self, fld::movedir, 148973, self->movedir.x + (qc::crandom () * self->dest.x));
 		// self.movedir_y += crandom() * self.dest_y;
-		F (OFS_RETURN) = qc::crandom ();
-		t0 = self->movedir.y + (F (OFS_RETURN) * self->dest.y);
-		QSETF (self, fld::movedir_y, 148980, t0);
+		QSETF (self, fld::movedir_y, 148980, self->movedir.y + (qc::crandom () * self->dest.y));
 		// self.movedir_z += crandom() * self.dest_z;
-		F (OFS_RETURN) = qc::crandom ();
-		t0 = self->movedir.z + (F (OFS_RETURN) * self->dest.z);
-		QSETF (self, fld::movedir_z, 148987, t0);
+		QSETF (self, fld::movedir_z, 148987, self->movedir.z + (qc::crandom () * self->dest.z));
 	}
 	// if(self.spawnflags & TOSS_WAVE_ORIGIN)
 	if ((float)((int)self->spawnflags & (int)qk::TOSS_WAVE_ORIGIN) != 0.0f)
@@ -302,11 +286,9 @@ void func_shatter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_shatter);
-	float dist, t0;
-	glm::vec3 v0;
+	float dist;
 	// if(!MG_WorldGuard()) return;
-	t0 = qc::MG_WorldGuard (self);
-	if (!QI (t0))
+	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
@@ -347,23 +329,13 @@ void func_shatter (Ent self)
 		self.set (&qfields::wait, 10.0f);
 	}
 	// self.movedir = normalize(self.pos1 - self.pos2) * self.speed;
-	v0 = qbi::normalize (self->pos1 - self->pos2) * self->speed;
-	self.set (&qfields::movedir, v0);
+	self.set (&qfields::movedir, qbi::normalize (self->pos1 - self->pos2) * self->speed);
 	// self.movedir_x = self.movedir_x + crandom() * self.wait;
-	t0 = self->movedir.x;
-	F (OFS_RETURN) = qc::crandom ();
-	t0 = t0 + (F (OFS_RETURN) * self->wait);
-	QSETF (self, fld::movedir, 149085, t0);
+	QSETF (self, fld::movedir, 149085, self->movedir.x + (qc::crandom () * self->wait));
 	// self.movedir_y = self.movedir_y + crandom() * self.wait;
-	t0 = self->movedir.y;
-	F (OFS_RETURN) = qc::crandom ();
-	t0 = t0 + (F (OFS_RETURN) * self->wait);
-	QSETF (self, fld::movedir_y, 149092, t0);
+	QSETF (self, fld::movedir_y, 149092, self->movedir.y + (qc::crandom () * self->wait));
 	// self.movedir_z = self.movedir_z + crandom() * self.wait;
-	t0 = self->movedir.z;
-	F (OFS_RETURN) = qc::crandom ();
-	t0 = t0 + (F (OFS_RETURN) * self->wait);
-	QSETF (self, fld::movedir_z, 149099, t0);
+	QSETF (self, fld::movedir_z, 149099, self->movedir.z + (qc::crandom () * self->wait));
 	// self.use = MG_func_shatter_use;
 	self.set (&qfields::use, game::Fn (fnum::MG_func_shatter_use));
 	// }

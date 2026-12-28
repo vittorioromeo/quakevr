@@ -16,16 +16,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -239,10 +233,8 @@ float VR_AGDZ_Dist ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDZ_Dist);
 	float ternary;
-	bool t0;
 	// float() VR_AGDZ_Dist = { return cvar_hget(cvarh_scratch1) == 232 ? 64 : 120; };
-	t0 = qbi::cvar_hget (G->cvarh_scratch1) == 232.0f;
-	if (t0)
+	if (qbi::cvar_hget (G->cvarh_scratch1) == 232.0f)
 	{
 		ternary = 64.0f;
 		return ternary;
@@ -307,16 +299,14 @@ float VR_AGDZ_Forearm (Ent g_, float side)
 	// vr_agdz_fa_off = best;
 	G->vr_agdz_fa_off = best;
 	// vr_agdz_fa_ang = atan2(along, sqrt(max(0, 1 - along * along))) * (180 / 3.14159265);
-	F (OFS_RETURN) = qbi::sqrt (qbi::max_ (0.0f, 1.0f - (along * along)));
-	G->vr_agdz_fa_ang = bi::atan2 (along, F (OFS_RETURN)) * 57.2957764f;
+	G->vr_agdz_fa_ang = bi::atan2 (along, qbi::sqrt (qbi::max_ (0.0f, 1.0f - (along * along)))) * 57.2957764f;
 	// vr_agdz_fa_tilt = atan2(fabs(f_z), sqrt(max(0, 1 - f_z * f_z))) * (180 / 3.14159265);
 	F (OFS_RETURN) = qbi::fabs (f.z);
 	F (OFS_PARM0) = 0.0f;
 	F (OFS_PARM1) = 1.0f - (f.z * f.z);
 	t0 = F (OFS_RETURN);
 	QCPP_BUILTIN (722584, 2, 58); // max
-	F (OFS_RETURN) = qbi::sqrt (F (OFS_RETURN));
-	G->vr_agdz_fa_tilt = bi::atan2 (t0, F (OFS_RETURN)) * 57.2957764f;
+	G->vr_agdz_fa_tilt = bi::atan2 (t0, qbi::sqrt (F (OFS_RETURN))) * 57.2957764f;
 	// return TRUE;
 	return 1.0f;
 }
@@ -333,8 +323,7 @@ void VR_AGDZ_CheckForearm (Ent g_, Str who, float most)
 	// drawn && vr_agdz_fa_off >= 0 && vr_agdz_fa_off < most && vr_agdz_fa_ang < 50 && vr_agdz_fa_tilt < 50);
 	t0 = bi::sprintf (qstr::dazzle_s_its_forearm_before_its, who, G->vr_agdz_fa_off, G->vr_agdz_fa_ang, G->vr_agdz_fa_tilt)
 	         .bits ();
-	t1 = (drawn && (G->vr_agdz_fa_off >= 0.0f)) && (G->vr_agdz_fa_off < most);
-	t1 = t1 && (G->vr_agdz_fa_ang < 50.0f);
+	t1 = (drawn && (G->vr_agdz_fa_off >= 0.0f)) && (G->vr_agdz_fa_off < most) && (G->vr_agdz_fa_ang < 50.0f);
 	qc::VR_AGT_Check (Str (QI (t0)), float (t1 && (G->vr_agdz_fa_tilt < 50.0f)));
 	// };
 }
@@ -360,7 +349,7 @@ void VR_AGDZ_Hold (Ent g_, float ang, float dist, float away)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDZ_Hold);
-	float ternary, t2, t3;
+	float t3;
 	glm::vec3 lens, dir, a, eye, v0;
 	// vector lens = flashlightbeam(vr_agt_player, 0);
 	lens = bi::flashlightbeam (G->vr_agt_player, 0.0f);
@@ -387,16 +376,7 @@ void VR_AGDZ_Hold (Ent g_, float ang, float dist, float away)
 	bi::setorigin (g_, v0 + E (g_)->origin);
 	// g.angles_y = vectoyaw(lens - eye) + (away ? 180 : 0);
 	t3 = bi::vectoyaw (lens - eye);
-	if (away != 0.0f)
-	{
-		ternary = 180.0f;
-	}
-	else
-	{
-		ternary = 0.0f;
-	}
-	t2 = t3 + ternary;
-	QSETF (g_, fld::angles_y, 722659, t2);
+	QSETF (g_, fld::angles_y, 722659, t3 + (away != 0.0f ? 180.0f : 0.0f));
 	// g.velocity = '0 0 0';
 	g_.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// g.enemy = world;
@@ -426,18 +406,10 @@ float VR_AGDZ_Ready (Ent g_)
 	// return g.takedamage && g.vr_ag_prop && g.vr_ag_prop.vr_ag_was_n >= 1 && weapondrawnpose(g.vr_ag_prop, 0, 31) != '0 0 0' &&
 	t0 = E (g_)->takedamage;
 	t1 = E (g_)->vr_ag_prop.bits ();
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = E (E (g_)->vr_ag_prop)->vr_ag_was_n >= 1.0f;
-	}
-	t0 = (t0 && t1) && qvne (bi::weapondrawnpose (E (g_)->vr_ag_prop, 0.0f, 31.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	if (QI (t0))
-	{
-		// VR_AGDZ_LampOn();
-		F (OFS_RETURN) = qc::VR_AGDZ_LampOn ();
-	}
-	return t0 && F (OFS_RETURN);
+	// VR_AGDZ_LampOn();
+	return (t0 && t1 && (E (E (g_)->vr_ag_prop)->vr_ag_was_n >= 1.0f)) &&
+	       qvne (bi::weapondrawnpose (E (g_)->vr_ag_prop, 0.0f, 31.0f), glm::vec3 (0.0f, 0.0f, 0.0f)) &&
+	       qc::VR_AGDZ_LampOn ();
 }
 
 // vr_armedgrunt_dazzle_test.qc:122
@@ -445,20 +417,13 @@ float VR_AGDZ_HandUp (Ent g_, float most)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDZ_HandUp);
-	float t1 = F (87717); // (read before written on a path: the VM's slot)
-	float t0;
 	glm::vec3 eye, toLens;
 	// vector eye = VR_AG_DazzleEye(g);
 	eye = qc::VR_AG_DazzleEye (g_);
 	// vector toLens = normalize(flashlightbeam(vr_agt_player, 0) - eye);
 	toLens = qbi::normalize (bi::flashlightbeam (G->vr_agt_player, 0.0f) - eye);
 	// return vlen(g.vr_ag_shield_at - eye) < most && (g.vr_ag_shield_at - eye) * toLens > 1;
-	t0 = qbi::vlen (E (g_)->vr_ag_shield_at - eye) < most;
-	if (QI (t0))
-	{
-		t1 = qdot (E (g_)->vr_ag_shield_at - eye, toLens) > 1.0f;
-	}
-	return t0 && t1;
+	return (qbi::vlen (E (g_)->vr_ag_shield_at - eye) < most) && (qdot (E (g_)->vr_ag_shield_at - eye, toLens) > 1.0f);
 }
 
 // vr_armedgrunt_dazzle_test.qc:128

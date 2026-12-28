@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int flags = 76;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -249,20 +243,13 @@ float VR_STT5_State (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_State);
-	float t1 = F (80712); // (read before written on a path: the VM's slot)
-	int t0;
 	// if(m.enemy == stt2_p) { return 2; }
 	if (E (m)->enemy == G->stt2_p)
 	{
 		return 2.0f;
 	}
 	// if(m.enemy == world && m.stl_state == STL_ALERT) { return 1; }
-	t0 = QI (E (m)->enemy == G->world);
-	if (t0)
-	{
-		t1 = E (m)->stl_state == qk::STL_ALERT;
-	}
-	if (QF (t0) && t1)
+	if ((E (m)->enemy == G->world) && (E (m)->stl_state == qk::STL_ALERT))
 	{
 		return 1.0f;
 	}
@@ -280,6 +267,7 @@ void VR_STT5_Check (game::Str xScene, game::Str xName, Ent m, float xWant)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_Check);
+	float t90;
 	float s, pass, off, t0, t1;
 	int info, ternary;
 	glm::vec3 cry, v0;
@@ -291,8 +279,8 @@ void VR_STT5_Check (game::Str xScene, game::Str xName, Ent m, float xWant)
 	t0 = E (m)->stl_heard > 0.0f;
 	v0 = E (m)->origin;
 	t1 = qbi::vlen (v0 - qc::VR_STT5_Home (0.0f));
-	F (OFS_RETURN) = qc::VR_Stealth_NoisePath (cry, m, G->stt5_v);
-	info = bi::sprintf (qstr::state_g_0_idle_1_alert, s, t0, E (m)->stl_heard_kind, t1, F (OFS_RETURN)).id ();
+	t90 = qc::VR_Stealth_NoisePath (cry, m, G->stt5_v);
+	info = bi::sprintf (qstr::state_g_0_idle_1_alert, s, t0, E (m)->stl_heard_kind, t1, t90).id ();
 	// if(xWant < 0)
 	if (xWant < 0.0f)
 	{
@@ -302,14 +290,7 @@ void VR_STT5_Check (game::Str xScene, game::Str xName, Ent m, float xWant)
 		return;
 	}
 	// float pass = (xWant == 4) ? (s == 1 || s == 2) : (s == xWant);
-	if (xWant == 4.0f)
-	{
-		ternary = QI ((s == 1.0f) || (s == 2.0f));
-	}
-	else
-	{
-		ternary = QI (s == xWant);
-	}
+	ternary = xWant == 4.0f ? QI ((s == 1.0f) || (s == 2.0f)) : QI (s == xWant);
 	pass = QF (ternary);
 	// if(xWant == 5)
 	if (xWant == 5.0f)
@@ -318,8 +299,7 @@ void VR_STT5_Check (game::Str xScene, game::Str xName, Ent m, float xWant)
 		v0 = E (m)->origin;
 		off = qbi::vlen (v0 - qc::VR_STT5_Home (3.0f));
 		// pass = ((s == 0 || s == 1) && (off < 24));
-		t0 = (s == 0.0f) || (s == 1.0f);
-		pass = t0 && (off < 24.0f);
+		pass = ((s == 0.0f) || (s == 1.0f)) && (off < 24.0f);
 		// info = sprintf("%s, %.0f units off its post", info, off);
 		info = bi::sprintf (qstr::s_0f_units_off_its_post, info, off).id ();
 	}
@@ -333,7 +313,7 @@ void VR_STT5_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_Frame);
-	float t, t0;
+	float t;
 	int p, sc, ternary, ternary_77503;
 	// entity p = stt2_p;
 	p = G->stt2_p.ofs ();
@@ -355,11 +335,8 @@ void VR_STT5_Frame ()
 		// stt5_f = VR_STT5_Find(VR_STT5_Home(5));
 		G->stt5_f = qc::VR_STT5_Find (qc::VR_STT5_Home (5.0f));
 		// if(!stt5_v || !stt5_n || !stt5_s || !stt5_a || !stt5_w || !stt5_f)
-		t0 = QCPP_ENOT (G->stt5_v) || QCPP_ENOT (G->stt5_n);
-		t0 = t0 || QCPP_ENOT (G->stt5_s);
-		t0 = t0 || QCPP_ENOT (G->stt5_a);
-		t0 = t0 || QCPP_ENOT (G->stt5_w);
-		if (t0 || QCPP_ENOT (G->stt5_f))
+		if (QCPP_ENOT (G->stt5_v) || QCPP_ENOT (G->stt5_n) || QCPP_ENOT (G->stt5_s) || QCPP_ENOT (G->stt5_a) ||
+		    QCPP_ENOT (G->stt5_w) || QCPP_ENOT (G->stt5_f))
 		{
 			// VR_STT2_Report("alarm", FALSE, "not on vralert (a grunt missing from its mark)");
 			qc::VR_STT2_Report (qstr::alarm, 0.0f, qstr::not_on_vralert_a_grunt_missing);

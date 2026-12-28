@@ -12,12 +12,6 @@ namespace g
 {
 constexpr int VR_MONSTER_KINDS_ = 12481;
 } // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -73,7 +67,7 @@ float VR_MonsterKind_Row (Str xCls)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MonsterKind_Row);
-	float i, ternary, t0;
+	float i, ternary;
 	// for(float i = 0; i < VR_MONSTER_KINDS_N; i++)
 	i = 0.0f;
 	for (;;)
@@ -82,11 +76,9 @@ float VR_MonsterKind_Row (Str xCls)
 		if (!(i < 129.0f))
 			break;
 		// if(VR_MONSTER_KINDS[i].cls == xCls) { return VR_MONSTER_KINDS[i].tier > 0 ? i : -1; }
-		t0 = QCPP_SEQ (I (g::VR_MONSTER_KINDS_ + game::arrayIndex (i * 7.0f, 903)), xCls);
-		if (QI (t0))
+		if (QCPP_SEQ (I (g::VR_MONSTER_KINDS_ + game::arrayIndex (i * 7.0f, 903)), xCls))
 		{
-			t0 = F (g::VR_MONSTER_KINDS_ + game::arrayIndex ((i * 7.0f) + 3.0f, 903)) > 0.0f;
-			if (QI (t0))
+			if (F (g::VR_MONSTER_KINDS_ + game::arrayIndex ((i * 7.0f) + 3.0f, 903)) > 0.0f)
 			{
 				ternary = i;
 				return ternary;
@@ -115,7 +107,7 @@ float VR_MonsterKinds_Helper (Str xName)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MonsterKinds_Helper);
-	float n, t0;
+	float n;
 	// float n = strlen(xName);
 	n = bi::strlen (xName);
 	// if(n > 9 && substring(xName, n - 9, 9) == "_precache") return TRUE;
@@ -124,35 +116,25 @@ float VR_MonsterKinds_Helper (Str xName)
 		return 1.0f;
 	}
 	// return xName == "monster_SPAWNFLAG_REMOVE_CORPSE" || xName == "monster_add_to_counter" || xName == "monster_use" ||
-	t0 = QCPP_SEQ (xName, qstr::monster_spawnflag_remove_corpse) || QCPP_SEQ (xName, qstr::monster_add_to_counter);
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_use);
 	// xName == "monster_check_remove_corpse" || xName == "monster_death_use" || xName == "monster_ogre_real" ||
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_check_remove_corpse);
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_death_use);
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_ogre_real);
 	// xName == "monster_ThrowGib" || xName == "monster_bbox" || xName == "monster_check_gib" ||
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_throwgib);
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_bbox);
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_check_gib);
 	// xName == "monster_deadbody_check" || xName == "monster_death_postcheck" || xName == "monster_death_precheck" ||
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_deadbody_check);
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_death_postcheck);
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_death_precheck);
 	// xName == "monster_idle_sound" || xName == "monster_liquid_check" || xName == "monster_sightsound" ||
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_idle_sound);
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_liquid_check);
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_sightsound);
 	// xName == "monster_spawn" || xName == "monster_spawndelay" || xName == "monster_start" ||
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_spawn);
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_spawndelay);
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_start);
 	// xName == "monster_targets" || xName == "monster_eidolon_wavetrig" || xName == "monster_icegolem_wavetrig" ||
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_targets);
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_eidolon_wavetrig);
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_icegolem_wavetrig);
 	// xName == "monster_gibrandomizer" || xName == "monster_base_enforcer";
-	t0 = t0 || QCPP_SEQ (xName, qstr::monster_gibrandomizer);
-	return t0 || QCPP_SEQ (xName, qstr::monster_base_enforcer);
+	return QCPP_SEQ (xName, qstr::monster_spawnflag_remove_corpse) || QCPP_SEQ (xName, qstr::monster_add_to_counter) ||
+	       QCPP_SEQ (xName, qstr::monster_use) || QCPP_SEQ (xName, qstr::monster_check_remove_corpse) ||
+	       QCPP_SEQ (xName, qstr::monster_death_use) || QCPP_SEQ (xName, qstr::monster_ogre_real) ||
+	       QCPP_SEQ (xName, qstr::monster_throwgib) || QCPP_SEQ (xName, qstr::monster_bbox) ||
+	       QCPP_SEQ (xName, qstr::monster_check_gib) || QCPP_SEQ (xName, qstr::monster_deadbody_check) ||
+	       QCPP_SEQ (xName, qstr::monster_death_postcheck) || QCPP_SEQ (xName, qstr::monster_death_precheck) ||
+	       QCPP_SEQ (xName, qstr::monster_idle_sound) || QCPP_SEQ (xName, qstr::monster_liquid_check) ||
+	       QCPP_SEQ (xName, qstr::monster_sightsound) || QCPP_SEQ (xName, qstr::monster_spawn) ||
+	       QCPP_SEQ (xName, qstr::monster_spawndelay) || QCPP_SEQ (xName, qstr::monster_start) ||
+	       QCPP_SEQ (xName, qstr::monster_targets) || QCPP_SEQ (xName, qstr::monster_eidolon_wavetrig) ||
+	       QCPP_SEQ (xName, qstr::monster_icegolem_wavetrig) || QCPP_SEQ (xName, qstr::monster_gibrandomizer) ||
+	       QCPP_SEQ (xName, qstr::monster_base_enforcer);
 }
 
 // vr_monster_kinds.qc:186
@@ -180,8 +162,7 @@ float VR_MonsterKinds_Unclassified ()
 			return n;
 		}
 		// if(substring(name, 0, 3) == "ad_") name = substring(name, 3, -1);
-		t0 = QCPP_SEQ (bi::substring (Str (name), 0.0f, 3.0f).id (), qstr::ad);
-		if (QI (t0))
+		if (QCPP_SEQ (bi::substring (Str (name), 0.0f, 3.0f).id (), qstr::ad))
 		{
 			name = bi::substring (Str (name), 3.0f, -1.0f).id ();
 		}
@@ -228,10 +209,8 @@ float VR_MonsterKinds_Unclassified ()
 float VR_MonsterKinds_AllClassified ()
 {
 	const FnFrame frame (fnum::VR_MonsterKinds_AllClassified);
-	float t0;
 	// float() VR_MonsterKinds_AllClassified = { return !VR_MonsterKinds_Unclassified(); };
-	t0 = !qc::VR_MonsterKinds_Unclassified ();
-	return t0;
+	return float (!qc::VR_MonsterKinds_Unclassified ());
 }
 } // namespace qc
 

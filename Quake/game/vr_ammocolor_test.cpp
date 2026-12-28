@@ -14,16 +14,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -114,31 +108,19 @@ float VR_ACT_Gun (float c)
 float VR_ACT_Fill (float c)
 {
 	const FnFrame frame (fnum::VR_ACT_Fill);
-	float ternary, ternary_77501, t0;
 	// if(c >= 19) { return c == 19 ? 0 : (c == 20 || c == 22) ? 1 : 2; }
 	if (c >= 19.0f)
 	{
 		if (c == 19.0f)
 		{
-			ternary = 0.0f;
-			return ternary;
+			return 0.0f;
 		}
-		if ((c == 20.0f) || (c == 22.0f))
-		{
-			ternary_77501 = 1.0f;
-		}
-		else
-		{
-			ternary_77501 = 2.0f;
-		}
-		ternary = ternary_77501;
-		return ternary;
+		return (c == 20.0f) || (c == 22.0f) ? 1.0f : 2.0f;
 	}
 	// if(c < 15) { return c - 3 * floor(c / 3); }
 	if (c < 15.0f)
 	{
-		t0 = 3.0f * qbi::floor (c / 3.0f);
-		return c - t0;
+		return c - (3.0f * qbi::floor (c / 3.0f));
 	}
 	// if(c == 15 || c == 18) { return 1; }
 	if ((c == 15.0f) || (c == 18.0f))
@@ -301,9 +283,9 @@ void VR_ACT_Start ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ACT_Start);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float c, g_, fill, warn, ternary_77504, ternary_77505, ternary_77506, ternary_77508, ternary_77509, t0;
-	int ternary, p;
+	int t90, t91;
+	float c, g_, fill, warn;
+	int p;
 	// float c = vr_act_case;
 	c = G->vr_act_case;
 	// float g = VR_ACT_Gun(c);
@@ -311,50 +293,13 @@ void VR_ACT_Start ()
 	// float fill = VR_ACT_Fill(c);
 	fill = qc::VR_ACT_Fill (c);
 	// float warn = c < 17 || (c >= 19 && c < 24);
-	t0 = c < 17.0f;
-	if (!QI (t0))
-	{
-		t1 = (c >= 19.0f) && (c < 24.0f);
-	}
-	warn = t0 || t1;
+	warn = (c < 17.0f) || ((c >= 19.0f) && (c < 24.0f));
 	// cvar_set("vr_ammo_color_warn", warn ? "1" : "0");
-	if (warn != 0.0f)
-	{
-		ternary = qstr::n1_2.id ();
-	}
-	else
-	{
-		ternary = qstr::n0.id ();
-	}
-	bi::cvar_set (qstr::vr_ammo_color_warn, Str (ternary));
+	bi::cvar_set (qstr::vr_ammo_color_warn, Str (warn != 0.0f ? qstr::n1_2.id () : qstr::n0.id ()));
 	// vr_act_hand = (c == 15 || c == 16) ? cVR_OffHand : cVR_MainHand;
-	if ((c == 15.0f) || (c == 16.0f))
-	{
-		ternary_77504 = qk::cVR_OffHand;
-	}
-	else
-	{
-		ternary_77504 = qk::cVR_MainHand;
-	}
-	G->vr_act_hand = ternary_77504;
+	G->vr_act_hand = (c == 15.0f) || (c == 16.0f) ? qk::cVR_OffHand : qk::cVR_MainHand;
 	// vr_act_mode = c < 19 ? 0 : c < 22 ? 1 : 2;
-	if (c < 19.0f)
-	{
-		ternary_77505 = 0.0f;
-	}
-	else
-	{
-		if (c < 22.0f)
-		{
-			ternary_77506 = 1.0f;
-		}
-		else
-		{
-			ternary_77506 = 2.0f;
-		}
-		ternary_77505 = ternary_77506;
-	}
-	G->vr_act_mode = ternary_77505;
+	G->vr_act_mode = c < 19.0f ? 0.0f : (c < 22.0f ? 1.0f : 2.0f);
 	// if(vr_act_prop != world) { remove(vr_act_prop); vr_act_prop = world; }
 	if (G->vr_act_prop != G->world)
 	{
@@ -379,26 +324,11 @@ void VR_ACT_Start ()
 		// vr_act_size = WeaponIdToBaseClipSize(WID_SHOTGUN);
 		G->vr_act_size = qc::WeaponIdToBaseClipSize (4.0f);
 		// vr_act_loaded = fill == 0 ? vr_act_size : fill == 1 ? max(1, floor(vr_act_size * 0.2)) : 0;
-		if (fill == 0.0f)
-		{
-			ternary_77508 = G->vr_act_size;
-		}
-		else
-		{
-			if (fill == 1.0f)
-			{
-				t0 = qbi::max_ (1.0f, qbi::floor (G->vr_act_size * 0.200000003f));
-				ternary_77509 = t0;
-			}
-			else
-			{
-				ternary_77509 = 0.0f;
-			}
-			ternary_77508 = ternary_77509;
-		}
-		G->vr_act_loaded = ternary_77508;
+		G->vr_act_loaded = fill == 0.0f
+		                       ? G->vr_act_size
+		                       : (fill == 1.0f ? qbi::max_ (1.0f, qbi::floor (G->vr_act_size * 0.200000003f)) : 0.0f);
 		// vr_act_prop = CreateThrownWeapon(p, WID_SHOTGUN, 0, WeaponInst_New(vr_act_loaded),
-		I (OFS_RETURN) = qc::WeaponInst_New (G->vr_act_loaded).ofs ();
+		t90 = qc::WeaponInst_New (G->vr_act_loaded).ofs ();
 		// p.origin + '0 0 30', '0 0 0', '0 0 0', '0 0 0', 0, 0, 0);
 		F (54559) = 0.0f;
 		F (54562) = 0.0f;
@@ -408,7 +338,7 @@ void VR_ACT_Start ()
 		            p,
 		            4.0f,
 		            0.0f,
-		            F (OFS_RETURN),
+		            QF (t90),
 		            E (p)->origin + glm::vec3 (0.0f, 0.0f, 30.0f),
 		            glm::vec3 (0.0f, 0.0f, 0.0f),
 		            glm::vec3 (0.0f, 0.0f, 0.0f),
@@ -430,8 +360,8 @@ void VR_ACT_Start ()
 			// setHolsterWeapon(QVR_HS_LEFT_HIP_HOLSTER, WID_FIST); // (the left hip emptied: the last case's gun, a start's axe)
 			qc::setHolsterWeapon (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, 0.0f);
 			// setHolsterWeaponModel(QVR_HS_LEFT_HIP_HOLSTER, WeaponIdToModel(WID_FIST, 0));
-			I (OFS_RETURN) = qc::WeaponIdToModel (0.0f, 0.0f).id ();
-			qc::setHolsterWeaponModel (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, Str (QI (F (OFS_RETURN))));
+			t91 = qc::WeaponIdToModel (0.0f, 0.0f).id ();
+			qc::setHolsterWeaponModel (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, Str (t91));
 			// setHolsterWeaponFlags(QVR_HS_LEFT_HIP_HOLSTER, 0);
 			qc::setHolsterWeaponFlags (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, 0.0f);
 			// VRSetEntHolsterWeaponInst(p, QVR_HS_LEFT_HIP_HOLSTER, world);

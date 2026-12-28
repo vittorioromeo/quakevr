@@ -11,16 +11,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -67,10 +61,8 @@ namespace qc
 void VR_Run_NewParms ()
 {
 	const FnFrame frame (fnum::VR_Run_NewParms);
-	bool t0;
 	// if(VR_GameUtil_InTutorialMap()) return; // (the tutorial's own loadout)
-	t0 = qc::VR_GameUtil_InTutorialMap () != 0.0f;
-	if (t0)
+	if (qc::VR_GameUtil_InTutorialMap () != 0.0f)
 	{
 		return;
 	}
@@ -152,10 +144,8 @@ float VR_Run_MonsterSpawning (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_MonsterSpawning);
-	float t0;
 	// if(VR_GameUtil_InTutorialMap()) return 0;
-	t0 = qc::VR_GameUtil_InTutorialMap () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_GameUtil_InTutorialMap () != 0.0f)
 	{
 		return 0.0f;
 	}
@@ -204,12 +194,11 @@ float VR_Run_MonsterCopy (Ent self, float k)
 float VR_Run_EnemiesCheck (float count, float random)
 {
 	const FnFrame frame (fnum::VR_Run_EnemiesCheck);
-	float ok, t0;
+	float ok;
 	// float ok = VR_RunEnemyRandom_Check(random);
 	ok = qc::VR_RunEnemyRandom_Check (random);
 	// return VR_RunEnemyCount_Check(count) && ok;
-	t0 = qc::VR_RunEnemyCount_Check (count);
-	return t0 && ok;
+	return qc::VR_RunEnemyCount_Check (count) && ok;
 }
 
 // vr_run.qc:104
@@ -226,21 +215,14 @@ float VR_Run_HubAsks (Ent trig)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_HubAsks);
-	float inside, t0;
-	int t1 = I (81444); // (read before written on a path: the VM's slot)
+	float inside;
 	// if(mapname != "vrstart" || trig.map != "start" || deathmatch || coop) return FALSE;
-	t0 = QCPP_SNE (G->mapname, qstr::vrstart);
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SNE (E (trig)->map, qstr::start));
-	}
-	if (((t0 || QF (t1)) || G->deathmatch) || G->coop)
+	if (((QCPP_SNE (G->mapname, qstr::vrstart) || QCPP_SNE (E (trig)->map, qstr::start)) || G->deathmatch) || G->coop)
 	{
 		return 0.0f;
 	}
 	// if(cvar_hget(cvarh_vr_run_hubgo))
-	t0 = qbi::cvar_hget (G->cvarh_vr_run_hubgo) != 0.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_run_hubgo) != 0.0f)
 	{
 		// cvar_set("vr_run_hubgo", "0");
 		bi::cvar_set (qstr::vr_run_hubgo, qstr::n0);
@@ -248,8 +230,7 @@ float VR_Run_HubAsks (Ent trig)
 		return 0.0f;
 	}
 	// if(!cvar_hget(cvarh_vr_runsetup_ask)) return FALSE;
-	t0 = qbi::cvar_hget (G->cvarh_vr_runsetup_ask);
-	if (!QI (t0))
+	if (!QI (qbi::cvar_hget (G->cvarh_vr_runsetup_ask)))
 	{
 		return 0.0f;
 	}
@@ -271,7 +252,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_TestCheck);
-	float t1 = F (81444); // (read before written on a path: the VM's slot)
+	float t1;
 	float ok, sg, sm, load, noShotgun, noAxe, gunHolster, meleeHolster, ternary, t0;
 	int p;
 	// entity p = VR_Player();
@@ -308,16 +289,11 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	else if (sg == qk::RUN_SG_NAILPISTOL)
 	{
 		// load = (noShotgun && (gunHolster == WID_NAILPISTOL) && ((p.hipnotic_items & HIP_IT_NAILPISTOL) != 0));
-		t0 = noShotgun && (gunHolster == 29.0f);
-		if (QI (t0))
-		{
-			t1 = (float)((int)E (p)->hipnotic_items & (int)qk::HIP_IT_NAILPISTOL) != 0.0f;
-		}
-		load = t0 && t1;
+		load = noShotgun && (gunHolster == 29.0f) &&
+		       ((float)((int)E (p)->hipnotic_items & (int)qk::HIP_IT_NAILPISTOL) != 0.0f);
 		// if(p.holsterweaponinst3.wi_clip != VR_NailPistol_MagSize()) load = FALSE;
 		t0 = E (E (p)->holsterweaponinst3)->wi_clip;
-		t0 = t0 != qc::VR_NailPistol_MagSize ();
-		if (QI (t0))
+		if (t0 != qc::VR_NailPistol_MagSize ())
 		{
 			load = 0.0f;
 		}
@@ -331,12 +307,8 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	else if (sg == qk::RUN_SG_REVOLVER)
 	{
 		// load = (noShotgun && (gunHolster == WID_REVOLVER) && ((p.hipnotic_items & HIP_IT_REVOLVER) != 0));
-		t0 = noShotgun && (gunHolster == 31.0f);
-		if (QI (t0))
-		{
-			t1 = (float)((int)E (p)->hipnotic_items & (int)qk::HIP_IT_REVOLVER) != 0.0f;
-		}
-		load = t0 && t1;
+		load = noShotgun && (gunHolster == 31.0f) &&
+		       ((float)((int)E (p)->hipnotic_items & (int)qk::HIP_IT_REVOLVER) != 0.0f);
 		// else
 		// load = (noShotgun && (gunHolster == WID_FIST));
 	}
@@ -358,13 +330,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	{
 		// if(!noAxe || meleeHolster != WID_SWORD || VR_ADMelee_Kind(p.holsterweaponflags2) != VR_SWORDKIND_DAGGER) load = FALSE;
 		t1 = meleeHolster != 13.0f;
-		t0 = (!noAxe) || t1;
-		if (!QI (t0))
-		{
-			F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (p)->holsterweaponflags2);
-			t1 = F (OFS_RETURN) != qk::VR_SWORDKIND_DAGGER;
-		}
-		if (t0 || t1)
+		if ((!noAxe) || t1 || (qc::VR_ADMelee_Kind (E (p)->holsterweaponflags2) != qk::VR_SWORDKIND_DAGGER))
 		{
 			load = 0.0f;
 		}
@@ -374,13 +340,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	{
 		// if(!noAxe || meleeHolster != WID_SWORD || VR_ADMelee_Kind(p.holsterweaponflags2) != VR_SWORDKIND_SPEAR) load = FALSE;
 		t1 = meleeHolster != 13.0f;
-		t0 = (!noAxe) || t1;
-		if (!QI (t0))
-		{
-			F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (p)->holsterweaponflags2);
-			t1 = F (OFS_RETURN) != 13.0f;
-		}
-		if (t0 || t1)
+		if ((!noAxe) || t1 || (qc::VR_ADMelee_Kind (E (p)->holsterweaponflags2) != 13.0f))
 		{
 			load = 0.0f;
 		}
@@ -400,14 +360,7 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	}
 	// if((VR_Run_Damage(p, world, 10) != (g ? 20 : 10)) || (VR_Run_Damage(world, p, 10) != 10))
 	t1 = qc::VR_Run_Damage (Ent (p), G->world, 10.0f);
-	if (g_ != 0.0f)
-	{
-		ternary = 20.0f;
-	}
-	else
-	{
-		ternary = 10.0f;
-	}
+	ternary = g_ != 0.0f ? 20.0f : 10.0f;
 	if (t1 != ternary || qc::VR_Run_Damage (G->world, Ent (p), 10.0f) != 10.0f)
 	{
 		// { ok = FALSE; bprint(sprintf("vr_run_check: a 10 hit does %g, glass cannon %g\n", VR_Run_Damage(p, world, 10), g)); }

@@ -26,17 +26,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int ad_moditems = 3188;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -308,8 +302,9 @@ void AD_HealthItemsTest (float request, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_HealthItemsTest);
-	float clip, savedbits, savedhotspot, savedflags, k, eligible, amount, held, t0;
-	int os, oo, e, ternary, a;
+	float t90;
+	float clip, savedbits, savedhotspot, savedflags, k, eligible, amount, held;
+	int os, oo, e, a;
 	// entity os = self, oo = other;
 	os = G->self.ofs ();
 	oo = G->other.ofs ();
@@ -340,8 +335,8 @@ void AD_HealthItemsTest (float request, Ent p)
 		return;
 	}
 	// bprint(sprintf("adhealth: cap now %g (Quake VR's %g)\n", p.ad_mega_health, VR_MegaHealthCap(p)));
-	F (OFS_RETURN) = qc::VR_MegaHealthCap (p);
-	bi::bprint (bi::sprintf (qstr::adhealth_cap_now_g_quake_vr, E (p)->ad_mega_health, F (OFS_RETURN)));
+	t90 = qc::VR_MegaHealthCap (p);
+	bi::bprint (bi::sprintf (qstr::adhealth_cap_now_g_quake_vr, E (p)->ad_mega_health, t90));
 	// makevectors(p.angles);
 	bi::makevectors (E (p)->angles);
 	// float savedbits = p.vrbits0, savedhotspot = p.mainhand_hotspot, savedflags = p.flags;
@@ -349,8 +344,7 @@ void AD_HealthItemsTest (float request, Ent p)
 	savedhotspot = E (p)->mainhand_hotspot;
 	savedflags = E (p)->flags;
 	// p.flags -= p.flags & FL_NOTARGET;
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
-	p.set (&qfields::flags, t0);
+	p.set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 	// p.vrbits0 |= QVR_VRBITS0_HANDSTRACKED;
 	p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)qk::QVR_VRBITS0_HANDSTRACKED));
 	// float k = 0;
@@ -364,15 +358,7 @@ void AD_HealthItemsTest (float request, Ent p)
 		// entity e = spawn();
 		e = bi::spawn ().ofs ();
 		// e.classname = k == 0 ? "item_healthvial" : "item_healthgem";
-		if (k == 0.0f)
-		{
-			ternary = qstr::item_healthvial.id ();
-		}
-		else
-		{
-			ternary = qstr::item_healthgem.id ();
-		}
-		Ent (e).set (&qfields::classname, game::Str (ternary));
+		Ent (e).set (&qfields::classname, game::Str (k == 0.0f ? qstr::item_healthvial.id () : qstr::item_healthgem.id ()));
 		// setorigin(e, p.origin + v_forward * 48);
 		bi::setorigin (Ent (e), E (p)->origin + (G->v_forward * 48.0f));
 		// self = e;
@@ -462,8 +448,7 @@ void AD_HealthItemsTest (float request, Ent p)
 	// self = p;
 	G->self = p;
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, WeaponIdToBaseClipSize(WID_SHOTGUN));
-	F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (4.0f);
-	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, F (OFS_RETURN));
+	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, qc::WeaponIdToBaseClipSize (4.0f));
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 	// vr_ad_test_clip = VRGetEntWeaponClip(p, cVR_MainHand);
@@ -698,12 +683,12 @@ void AD_RulesTest (float request, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_RulesTest);
-	float kind, big, wid, ternary, ternary_77515, distance, ternary_77525, ternary_77526, ternary_77527, scope,
-	    wid_77541, h0, a0, beltHealth, beltArmor, beltPush, bareHealth, air, jump1, jump2, h, dShot, dNail, dBlow,
-	    dRocket, dBolt, adOne, ourOne, axe, s4, e4, n_77583, t0, t1, t2, t3, t4, t5, t6, t7;
+	float t91, t92, t93;
+	float kind, big, wid, distance, scope, wid_77541, h0, a0, beltHealth, beltArmor, beltPush, bareHealth, air, jump1,
+	    jump2, h, dShot, dNail, dBlow, dRocket, dBolt, adOne, ourOne, axe, s4, e4, n_77583, t0, t1, t2, t3, t4, t5, t6, t7;
 	int os, mainBefore, offBefore, standIn, upInst, box, report, g_, report_77524, g1, k1, k2, r1, offModel, model,
 	    boom, n, k, pyro, claw, g__77568, nail, rocket, standIn_77577, first, l, mon, item, art;
-	glm::vec3 ahead, dir, muzzle, ternary_77528, at, sg, ssg, v0, flat, mid, v0_77595;
+	glm::vec3 ahead, dir, muzzle, at, sg, ssg, v0, flat, mid, v0_77595;
 	// if(request >= 142 && request <= 144) { AD_HealthItemsTest(request, p); return; } // AD's health vials and gems
 	if ((request >= 142.0f) && (request <= 144.0f))
 	{
@@ -945,11 +930,8 @@ void AD_RulesTest (float request, Ent p)
 		return;
 	}
 	// if((request >= 103 && request <= 106) || request == 140 || request == 141 || request == 148 || request == 149) { AD_UpgradesTest(request, p); return; } // the u
-	t0 = (request >= 103.0f) && (request <= 106.0f);
-	t0 = t0 || (request == 140.0f);
-	t0 = t0 || (request == 141.0f);
-	t0 = t0 || (request == 148.0f);
-	if (t0 || (request == 149.0f))
+	if (((request >= 103.0f) && (request <= 106.0f)) || (request == 140.0f) || (request == 141.0f) ||
+	    (request == 148.0f) || (request == 149.0f))
 	{
 		qc::AD_UpgradesTest (request, p);
 		return;
@@ -1112,26 +1094,9 @@ void AD_RulesTest (float request, Ent p)
 		// self = p;
 		G->self = p;
 		// float wid = request == 40 ? WID_SHOTGUN : (request == 41 ? WID_SUPER_SHOTGUN : WID_GRUNTGUN);
-		if (request == 40.0f)
-		{
-			ternary = 4.0f;
-		}
-		else
-		{
-			if (request == 41.0f)
-			{
-				ternary_77515 = 5.0f;
-			}
-			else
-			{
-				ternary_77515 = 15.0f;
-			}
-			ternary = ternary_77515;
-		}
-		wid = ternary;
+		wid = request == 40.0f ? 4.0f : (request == 41.0f ? 5.0f : 15.0f);
 		// VRGiveEntWeapon(p, cVR_MainHand, wid, 0, WeaponIdToBaseClipSize(wid));
-		F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (wid);
-		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, wid, 0.0f, F (OFS_RETURN));
+		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, wid, 0.0f, qc::WeaponIdToBaseClipSize (wid));
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 		// vector dir = v_forward;
@@ -1204,43 +1169,15 @@ void AD_RulesTest (float request, Ent p)
 		                         E (g_)->solid,
 		                         E (g_)->flags));
 		// vr_pellet_damage = wid == WID_GRUNTGUN ? cvar_hget(cvarh_vr_gruntgun_damage) : 4;
-		if (wid == 15.0f)
-		{
-			t0 = qbi::cvar_hget (G->cvarh_vr_gruntgun_damage);
-			ternary_77525 = t0;
-		}
-		else
-		{
-			ternary_77525 = 4.0f;
-		}
-		G->vr_pellet_damage = ternary_77525;
+		G->vr_pellet_damage = wid == 15.0f ? qbi::cvar_hget (G->cvarh_vr_gruntgun_damage) : 4.0f;
 		// AD_FirePellets(cVR_MainHand, wid == WID_GRUNTGUN ? 1 : (wid == WID_SHOTGUN ? 6 : 14), dir,
-		if (wid == 15.0f)
-		{
-			ternary_77526 = 1.0f;
-		}
-		else
-		{
-			if (wid == 4.0f)
-			{
-				ternary_77527 = 6.0f;
-			}
-			else
-			{
-				ternary_77527 = 14.0f;
-			}
-			ternary_77526 = ternary_77527;
-			// wid == WID_GRUNTGUN ? VR_BURST_SPREAD : '0.01 0.01 0', muzzle);
-		}
-		if (wid == 15.0f)
-		{
-			ternary_77528 = qk::VR_BURST_SPREAD;
-		}
-		else
-		{
-			ternary_77528 = glm::vec3 (0.00999999978f, 0.00999999978f, 0.0f);
-		}
-		qc::AD_FirePellets (game::self (), 1.0f, ternary_77526, dir, ternary_77528, muzzle);
+		// wid == WID_GRUNTGUN ? VR_BURST_SPREAD : '0.01 0.01 0', muzzle);
+		qc::AD_FirePellets (game::self (),
+		                    1.0f,
+		                    wid == 15.0f ? 1.0f : (wid == 4.0f ? 6.0f : 14.0f),
+		                    dir,
+		                    wid == 15.0f ? qk::VR_BURST_SPREAD : glm::vec3 (0.00999999978f, 0.00999999978f, 0.0f),
+		                    muzzle);
 		// vr_pellet_damage = 0;
 		G->vr_pellet_damage = 0.0f;
 		// self = os;
@@ -1274,13 +1211,8 @@ void AD_RulesTest (float request, Ent p)
 		k1 = qc::AD_TestSpawn (qstr::monster_hell_knight, game::Fn (fnum::monster_hell_knight), at + (G->v_right * 80.0f))
 		         .ofs ();
 		// VR_Test_Check(k1.vr_ag || !cvar_hget(cvarh_vr_agdknight), "a plain monster_hell_knight armed");
-		t0 = E (k1)->vr_ag;
-		t1 = t0 != 0.0f;
-		if (!QI (t1))
-		{
-			t1 = !qbi::cvar_hget (G->cvarh_vr_agdknight);
-		}
-		qc::VR_Test_Check (float (t0 || t1), qstr::a_plain_monster_hell_knight_armed);
+		qc::VR_Test_Check (float (E (k1)->vr_ag || !qbi::cvar_hget (G->cvarh_vr_agdknight)),
+		                   qstr::a_plain_monster_hell_knight_armed);
 		// entity k2 = spawn();
 		k2 = bi::spawn ().ofs ();
 		// k2.classname = "monster_hell_knight";
@@ -1302,8 +1234,7 @@ void AD_RulesTest (float request, Ent p)
 		         .ofs ();
 		// VR_Test_Check((r1.vr_ag != 0) == (cvar_hget(cvarh_vr_agrunt_repl_variants) != 0),
 		t0 = E (r1)->vr_ag != 0.0f;
-		t1 = qbi::cvar_hget (G->cvarh_vr_agrunt_repl_variants) != 0.0f;
-		t0 = t0 == t1;
+		t0 = t0 == float (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_variants) != 0.0f);
 		// sprintf("AD's rocket soldier (monster_army_rocket) armed as vr_agrunt_repl_variants says (%g)", r1.vr_ag));
 		bi::sprintf (qstr::ad_s_rocket_soldier_monster_army, E (r1)->vr_ag);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -1433,8 +1364,8 @@ void AD_RulesTest (float request, Ent p)
 		// float air = p.air_finished - time;
 		air = E (p)->air_finished - G->time;
 		// p.flags = (p.flags - (p.flags & FL_ONGROUND)) | FL_JUMPRELEASED;
-		t0 = (float)((int)(E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND)) | (int)qk::FL_JUMPRELEASED);
-		p.set (&qfields::flags, t0);
+		p.set (&qfields::flags,
+		       (float)((int)(E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND)) | (int)qk::FL_JUMPRELEASED));
 		// p.velocity = '0 0 0';
 		p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// AD_JumpBoots();
@@ -1577,10 +1508,10 @@ void AD_RulesTest (float request, Ent p)
 		// vr_ad_test_health = p.health;
 		G->vr_ad_test_health = E (p)->health;
 		// bprint(sprintf("adrules: burning %g ad %g for %.1f s; ad counters %g %g\n", AD_Burning(p),
-		F (OFS_RETURN) = qc::AD_Burning (p);
+		t91 = qc::AD_Burning (p);
 		// p.burn_fire.vr_ad_burn, p.burn_fire.burn_end - time, p.ad_burning, p.ad_burning_qty));
 		bi::bprint (bi::sprintf (qstr::adrules_burning_g_ad_g_for,
-		                         F (OFS_RETURN),
+		                         t91,
 		                         E (E (p)->burn_fire)->vr_ad_burn,
 		                         E (E (p)->burn_fire)->burn_end - G->time,
 		                         E (p)->ad_burning,
@@ -1593,9 +1524,9 @@ void AD_RulesTest (float request, Ent p)
 	{
 		// bprint(sprintf("adrules: burnt %g health lost; burning %g hud %g\n", vr_ad_test_health - p.health, AD_Burning(p),
 		t0 = G->vr_ad_test_health - E (p)->health;
-		F (OFS_RETURN) = qc::AD_Burning (p);
+		t92 = qc::AD_Burning (p);
 		// p.vr_ad_hud));
-		bi::bprint (bi::sprintf (qstr::adrules_burnt_g_health_lost_burning, t0, F (OFS_RETURN), E (p)->vr_ad_hud));
+		bi::bprint (bi::sprintf (qstr::adrules_burnt_g_health_lost_burning, t0, t92, E (p)->vr_ad_hud));
 		// return;
 		return;
 	}
@@ -1773,8 +1704,8 @@ void AD_RulesTest (float request, Ent p)
 		                         G->skill,
 		                         G->ad_skill));
 		// bprint(sprintf(" health %g/%g mega %g axe %g\n", p.health, p.max_health, VR_MegaHealthCap(p), axe));
-		F (OFS_RETURN) = qc::VR_MegaHealthCap (p);
-		bi::bprint (bi::sprintf (qstr::health_g_g_mega_g_axe, E (p)->health, E (p)->max_health, F (OFS_RETURN), axe));
+		t93 = qc::VR_MegaHealthCap (p);
+		bi::bprint (bi::sprintf (qstr::health_g_g_mega_g_axe, E (p)->health, E (p)->max_health, t93, axe));
 		// return;
 		return;
 	}
@@ -1790,8 +1721,11 @@ void AD_RulesTest (float request, Ent p)
 		qc::VR_AD_SetSkill (1.0f);
 		// bprint(sprintf("adrules: setskill 4 -> skill %g evil %g; 1 -> skill %g evil %g\n", s4, e4, cvar_hget(cvarh_skill),
 		// cvar_hget(cvarh_vr_ad_evil)));
-		t0 = qbi::cvar_hget (G->cvarh_skill);
-		bi::bprint (bi::sprintf (qstr::adrules_setskill_4_skill_g_evil, s4, e4, t0, qbi::cvar_hget (G->cvarh_vr_ad_evil)));
+		bi::bprint (bi::sprintf (qstr::adrules_setskill_4_skill_g_evil,
+		                         s4,
+		                         e4,
+		                         qbi::cvar_hget (G->cvarh_skill),
+		                         qbi::cvar_hget (G->cvarh_vr_ad_evil)));
 		// return;
 		return;
 	}

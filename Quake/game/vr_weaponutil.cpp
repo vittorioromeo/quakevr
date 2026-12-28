@@ -23,9 +23,6 @@ namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -132,16 +129,13 @@ float VR_WeaponUtil_EntHasWeapon (game::Ent xEnt, float xWeaponId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponUtil_EntHasWeapon);
-	float t0;
 	// ASSERT(VR_WeaponUtil_IsValidWeaponId(xWeaponId));
-	t0 = qc::VR_WeaponUtil_IsValidWeaponId (xWeaponId);
-	if (!QI (t0))
+	if (!QI (qc::VR_WeaponUtil_IsValidWeaponId (xWeaponId)))
 	{
 		bi::bprint (qstr::assertion_failure_nl_vr_weaponutil);
 	}
 	// if(!VR_Pack_WeaponAvailable(xWeaponId)) { return FALSE; }
-	t0 = qc::VR_Pack_WeaponAvailable (xWeaponId);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_WeaponAvailable (xWeaponId)))
 	{
 		return 0.0f;
 	}
@@ -160,7 +154,6 @@ float VR_WeaponUtil_EntIsEligibleForWeapon (game::Ent xEnt, float xWeaponId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponUtil_EntIsEligibleForWeapon);
-	bool t0;
 	// if(xWeaponId == WID_FIST)    { return TRUE; }
 	if (xWeaponId == 0.0f)
 	{
@@ -177,8 +170,7 @@ float VR_WeaponUtil_EntIsEligibleForWeapon (game::Ent xEnt, float xWeaponId)
 		return 1.0f;
 	}
 	// if(VR_ARK_Running()) { return VR_Pack_WeaponAvailable(xWeaponId); }
-	t0 = qc::VR_ARK_Running () != 0.0f;
-	if (t0)
+	if (qc::VR_ARK_Running () != 0.0f)
 	{
 		return qc::VR_Pack_WeaponAvailable (xWeaponId);
 	}
@@ -212,8 +204,7 @@ game::Ent FindEntPlayerForDrop ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::FindEntPlayerForDrop);
 	// if(VR_WeaponUtil_Impl_GetEnemyDrops() == QVR_ENEMYDROPS_DISABLE)
-	F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetEnemyDrops ();
-	if (F (OFS_RETURN) == qk::QVR_ENEMYDROPS_DISABLE)
+	if (qc::VR_WeaponUtil_Impl_GetEnemyDrops () == qk::QVR_ENEMYDROPS_DISABLE)
 	{
 		// return world;
 		return G->world;
@@ -282,21 +273,18 @@ float TryEnemyDrop (game::Ent entEnemy, game::Ent entPlayer, float xWeapon, floa
 	const FnFrame frame (fnum::TryEnemyDrop);
 	float eligible, roll, t0;
 	// if(!VR_Pack_WeaponAvailable(xWeapon)) { return FALSE; }
-	t0 = qc::VR_Pack_WeaponAvailable (xWeapon);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_WeaponAvailable (xWeapon)))
 	{
 		return 0.0f;
 	}
 	// if(VR_WeaponUtil_Impl_GetEnemyDrops() == QVR_ENEMYDROPS_DISABLE)
-	F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetEnemyDrops ();
-	if (F (OFS_RETURN) == qk::QVR_ENEMYDROPS_DISABLE)
+	if (qc::VR_WeaponUtil_Impl_GetEnemyDrops () == qk::QVR_ENEMYDROPS_DISABLE)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// float eligible = (VR_WeaponUtil_Impl_GetEnemyDrops() == QVR_ENEMYDROPS_ALWAYS) |
-	F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetEnemyDrops ();
-	t0 = F (OFS_RETURN) == qk::QVR_ENEMYDROPS_ALWAYS;
+	t0 = qc::VR_WeaponUtil_Impl_GetEnemyDrops () == qk::QVR_ENEMYDROPS_ALWAYS;
 	// (party-aware: the killer when entPlayer killed, else any connected player; VR_Loot_Eligible)
 	eligible = (float)((int)t0 |
 	                   (int)qc::VR_Loot_Eligible (entPlayer == qc::VR_Loot_Killer () ? entPlayer : G->world, xWeapon, false));
@@ -319,30 +307,25 @@ float TryAmmoBoxDropRule (game::Ent entAmmoBox, game::Ent entPlayer, float xWeap
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::TryAmmoBoxDropRule);
-	float t2 = F (78235); // (read before written on a path: the VM's slot)
 	float eligible, roll, t0;
 	glm::vec3 at;
 	// if(!VR_Pack_WeaponAvailable(xWeapon)) { return FALSE; }
-	t0 = qc::VR_Pack_WeaponAvailable (xWeapon);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_WeaponAvailable (xWeapon)))
 	{
 		return 0.0f;
 	}
 	// if(VR_WeaponUtil_Impl_GetAmmoBoxDrops() == QVR_AMMOBOXDROPS_DISABLE)
-	F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetAmmoBoxDrops ();
-	if (F (OFS_RETURN) == qk::QVR_AMMOBOXDROPS_DISABLE)
+	if (qc::VR_WeaponUtil_Impl_GetAmmoBoxDrops () == qk::QVR_AMMOBOXDROPS_DISABLE)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// float eligible = (VR_WeaponUtil_Impl_GetAmmoBoxDrops() == QVR_AMMOBOXDROPS_ALWAYS) |
-	F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetAmmoBoxDrops ();
-	t0 = F (OFS_RETURN) == qk::QVR_AMMOBOXDROPS_ALWAYS;
+	t0 = qc::VR_WeaponUtil_Impl_GetAmmoBoxDrops () == qk::QVR_AMMOBOXDROPS_ALWAYS;
 	// (party-aware: a box has no opener when it rolls, so any connected player; VR_Loot_Eligible)
 	eligible = (float)((int)t0 | (int)qc::VR_Loot_Eligible (G->world, xWeapon, false));
 	// if(!VR_ARK_Running())
-	t0 = qc::VR_ARK_Running ();
-	if (!QI (t0))
+	if (!QI (qc::VR_ARK_Running ()))
 	{
 		// if(xRule == AMMOBOX_RULE_ANYONE) { eligible = TRUE; }
 		if (xRule == 1.0f)
@@ -350,13 +333,7 @@ float TryAmmoBoxDropRule (game::Ent entAmmoBox, game::Ent entPlayer, float xWeap
 			eligible = 1.0f;
 		}
 		// if(xRule == AMMOBOX_RULE_SSG_OR_SELF && VR_WeaponUtil_Impl_GetAmmoBoxDrops() != QVR_AMMOBOXDROPS_ALWAYS)
-		t0 = xRule == 2.0f;
-		if (QI (t0))
-		{
-			F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetAmmoBoxDrops ();
-			t2 = F (OFS_RETURN) != qk::QVR_AMMOBOXDROPS_ALWAYS;
-		}
-		if (t0 && t2)
+		if ((xRule == 2.0f) && (qc::VR_WeaponUtil_Impl_GetAmmoBoxDrops () != qk::QVR_AMMOBOXDROPS_ALWAYS))
 		{
 			// eligible = VR_WeaponUtil_EntHasWeapon(entPlayer, WID_SUPER_SHOTGUN) |
 			// VR_WeaponUtil_EntHasWeapon(entPlayer, xWeapon);
@@ -412,7 +389,6 @@ game::Str WeaponIdToModel (float wid, float xWeaponFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponIdToModel);
-	float t0;
 	// //
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return ""; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
@@ -428,8 +404,7 @@ game::Str WeaponIdToModel (float wid, float xWeaponFlags)
 		return qc::VR_ADMelee_Model (qc::VR_ADMelee_Kind (xWeaponFlags));
 	}
 	// if(VR_IsADGun(wid)) { return VR_ADGun_Model(wid); } // AD support (vr_ad_guns_defs.qc)
-	t0 = qc::VR_IsADGun (wid) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_IsADGun (wid) != 0.0f)
 	{
 		return qc::VR_ADGun_Model (wid);
 	}
@@ -483,7 +458,7 @@ float PlayerHasAmmoForWeapon (game::Ent xPlayer, float wid, float xWeaponFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlayerHasAmmoForWeapon);
-	float ammoId, t0;
+	float ammoId;
 	// ammoId = WeaponIdToAmmoId(wid, xWeaponFlags);
 	ammoId = qc::WeaponIdToAmmoId (wid, xWeaponFlags);
 	// if(ammoId == AID_NONE)
@@ -493,8 +468,7 @@ float PlayerHasAmmoForWeapon (game::Ent xPlayer, float wid, float xWeaponFlags)
 		return 1.0f;
 	}
 	// return VR_AmmoUtil_GetAmmoCountByAmmoId(xPlayer, ammoId) > 0;
-	t0 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (xPlayer, ammoId) > 0.0f;
-	return t0;
+	return float (qc::VR_AmmoUtil_GetAmmoCountByAmmoId (xPlayer, ammoId) > 0.0f);
 }
 
 // vr_weaponutil.qc:284
@@ -518,7 +492,7 @@ float WeaponIdToThrowStabilizeDim (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponIdToThrowStabilizeDim);
-	float ternary, t0;
+	float ternary;
 	// //
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return 0; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
@@ -527,8 +501,7 @@ float WeaponIdToThrowStabilizeDim (float wid)
 		return 0.0f;
 	}
 	// return (VR_WEAPONS[wid].flags & VR_WROW_STABILIZE) ? 2 : 0;
-	t0 = (float)((int)F (g::VR_WEAPONS_ + game::arrayIndex ((wid * 13.0f) + 12.0f, 416)) & (int)8.0f);
-	if (t0 != 0.0f)
+	if ((float)((int)F (g::VR_WEAPONS_ + game::arrayIndex ((wid * 13.0f) + 12.0f, 416)) & (int)8.0f))
 	{
 		ternary = 2.0f;
 		return ternary;
@@ -574,7 +547,7 @@ float WeaponClassNameToWeaponId (game::Str wpnClassname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponClassNameToWeaponId);
-	float wid, t0;
+	float wid;
 	// if(wpnClassname != "")
 	if (QI (QCPP_SNE (wpnClassname, qstr::empty)))
 	{
@@ -586,8 +559,7 @@ float WeaponClassNameToWeaponId (game::Str wpnClassname)
 			if (!(wid <= 31.0f))
 				break;
 			// if(VR_WEAPONS[wid].classname == wpnClassname) { return wid; }
-			t0 = QCPP_SEQ (I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416)), wpnClassname);
-			if (QI (t0))
+			if (QCPP_SEQ (I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416)), wpnClassname))
 			{
 				return wid;
 			}
@@ -648,7 +620,6 @@ game::Str WeaponIdToWeaponName (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponIdToWeaponName);
-	float t0;
 	// //
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return ""; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
@@ -657,8 +628,7 @@ game::Str WeaponIdToWeaponName (float wid)
 		return qstr::empty;
 	}
 	// if(VR_IsADGun(wid)) { return VR_ADGun_Name(wid); } // AD support (vr_ad_guns_defs.qc)
-	t0 = qc::VR_IsADGun (wid) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_IsADGun (wid) != 0.0f)
 	{
 		return qc::VR_ADGun_Name (wid);
 	}
@@ -671,16 +641,10 @@ float WeaponSupportsSecondaryAmmoFlag (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponSupportsSecondaryAmmoFlag);
-	float t0, t1;
 	// //
-	t1 = wid <= 31.0f;
-	t0 = (wid >= 0.0f) && t1;
 	// return VR_WROW_OK(wid) && (VR_WEAPONS[wid].flags & VR_WROW_SECONDARY);
-	if (QI (t0))
-	{
-		t1 = (float)((int)F (g::VR_WEAPONS_ + game::arrayIndex ((wid * 13.0f) + 12.0f, 416)) & (int)1.0f);
-	}
-	return t0 && t1;
+	return (wid >= 0.0f) && (wid <= 31.0f) &&
+	       (float)((int)F (g::VR_WEAPONS_ + game::arrayIndex ((wid * 13.0f) + 12.0f, 416)) & (int)1.0f);
 }
 
 // vr_weaponutil.qc:357
@@ -688,7 +652,7 @@ float WeaponIdToSupportsReload (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponIdToSupportsReload);
-	float ternary, t0;
+	float ternary;
 	// //
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return -1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
@@ -697,8 +661,7 @@ float WeaponIdToSupportsReload (float wid)
 		return -1.0f;
 	}
 	// return (VR_WEAPONS[wid].flags & VR_WROW_RELOAD) ? TRUE : FALSE;
-	t0 = (float)((int)F (g::VR_WEAPONS_ + game::arrayIndex ((wid * 13.0f) + 12.0f, 416)) & (int)2.0f);
-	if (t0 != 0.0f)
+	if ((float)((int)F (g::VR_WEAPONS_ + game::arrayIndex ((wid * 13.0f) + 12.0f, 416)) & (int)2.0f))
 	{
 		ternary = 1.0f;
 		return ternary;
@@ -849,7 +812,7 @@ float WeaponIdToSupportsReloadFlicking (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponIdToSupportsReloadFlicking);
-	float ternary, t0;
+	float ternary;
 	// //
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return -1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
@@ -858,8 +821,7 @@ float WeaponIdToSupportsReloadFlicking (float wid)
 		return -1.0f;
 	}
 	// return (VR_WEAPONS[wid].flags & VR_WROW_FLICK) ? TRUE : FALSE;
-	t0 = (float)((int)F (g::VR_WEAPONS_ + game::arrayIndex ((wid * 13.0f) + 12.0f, 416)) & (int)4.0f);
-	if (t0 != 0.0f)
+	if ((float)((int)F (g::VR_WEAPONS_ + game::arrayIndex ((wid * 13.0f) + 12.0f, 416)) & (int)4.0f))
 	{
 		ternary = 1.0f;
 		return ternary;
@@ -873,7 +835,6 @@ float WeaponIdToBaseClipSize (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponIdToBaseClipSize);
-	float t0;
 	// //
 	// if(!VR_WROW_OK(wid)) { ASSERT(FALSE); return -1; }
 	if (!((wid >= 0.0f) && (wid <= 31.0f)))
@@ -907,8 +868,7 @@ float WeaponIdToBaseClipSize (float wid)
 		return qc::VR_Revolver_Chambers ();
 	}
 	// if(VR_IsADGun(wid))       { return VR_ADGun_ClipSize(wid); } // AD support (vr_ad_guns_defs.qc)
-	t0 = qc::VR_IsADGun (wid) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_IsADGun (wid) != 0.0f)
 	{
 		return qc::VR_ADGun_ClipSize (wid);
 	}

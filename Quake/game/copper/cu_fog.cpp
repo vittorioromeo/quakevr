@@ -11,15 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -58,8 +49,6 @@ void cu_fog_fixKeys (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_fixKeys);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (self.fog_color == cu_VEC_ORIGIN)
 	if (qveq (self->fog_color, qk::VEC_ORIGIN))
 	{
@@ -87,28 +76,13 @@ void cu_fog_fixKeys (Ent self)
 		self.set (&qfields::cu_fog_density2, 0.0f);
 	}
 	// if (self.fog_color_x > 1 || self.fog_color_y > 1 || self.fog_color_z > 1)
-	t0 = self->fog_color.x > 1.0f;
-	if (!QI (t0))
-	{
-		t1 = self->fog_color.y > 1.0f;
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = self->fog_color.z > 1.0f;
-	}
-	if (t0 || t1)
+	if ((self->fog_color.x > 1.0f) || (self->fog_color.y > 1.0f) || (self->fog_color.z > 1.0f))
 	{
 		// self.fog_color /= 255;
 		self.set (&qfields::fog_color, self->fog_color * 0.00392156886f);
 	}
 	// if (self.cu_fog_color2_x > 1 || self.cu_fog_color2_y > 1 || self.cu_fog_color2_z > 1)
-	t0 = self->cu_fog_color2.x > 1.0f;
-	if (!QI (t0))
-	{
-		t1 = self->cu_fog_color2.y > 1.0f;
-	}
-	if ((t0 || t1) || self->cu_fog_color2.z > 1.0f)
+	if (((self->cu_fog_color2.x > 1.0f) || (self->cu_fog_color2.y > 1.0f)) || self->cu_fog_color2.z > 1.0f)
 	{
 		// self.cu_fog_color2 /= 255;
 		self.set (&qfields::cu_fog_color2, self->cu_fog_color2 * 0.00392156886f);
@@ -125,7 +99,7 @@ float cu_fog_sigdif (Ent cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_sigdif);
-	float cu_sig, t0;
+	float cu_sig;
 	// if ((cu_e.fog_density + cu_dens) * 0.5 < 0.1) cu_sig = 0.0025;
 	if (((E (cu_e)->fog_density + cu_dens) * 0.5f) < 0.100000001f)
 	{
@@ -137,8 +111,7 @@ float cu_fog_sigdif (Ent cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 		cu_sig = 0.00499999989f;
 		// if (fabs(cu_e.fog_density - cu_dens) > cu_sig) return cu_TRUE;
 	}
-	t0 = qbi::fabs (E (cu_e)->fog_density - cu_dens) > cu_sig;
-	if (QI (t0))
+	if (qbi::fabs (E (cu_e)->fog_density - cu_dens) > cu_sig)
 	{
 		return 1.0f;
 	}
@@ -153,8 +126,7 @@ float cu_fog_sigdif (Ent cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 		cu_sig = 0.00999999978f;
 		// if (fabs(cu_e.cu_fog_sky - cu_sky) > cu_sig) return cu_TRUE;
 	}
-	t0 = qbi::fabs (E (cu_e)->cu_fog_sky - cu_sky) > cu_sig;
-	if (QI (t0))
+	if (qbi::fabs (E (cu_e)->cu_fog_sky - cu_sky) > cu_sig)
 	{
 		return 1.0f;
 	}
@@ -169,8 +141,7 @@ float cu_fog_sigdif (Ent cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 		cu_sig = 0.00999999978f;
 		// if (fabs(cu_e.fog_color_x - cu_col_x) > cu_sig) return cu_TRUE;
 	}
-	t0 = qbi::fabs (E (cu_e)->fog_color.x - cu_col.x) > cu_sig;
-	if (QI (t0))
+	if (qbi::fabs (E (cu_e)->fog_color.x - cu_col.x) > cu_sig)
 	{
 		return 1.0f;
 	}
@@ -185,8 +156,7 @@ float cu_fog_sigdif (Ent cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 		cu_sig = 0.00999999978f;
 		// if (fabs(cu_e.fog_color_y - cu_col_y) > cu_sig) return cu_TRUE;
 	}
-	t0 = qbi::fabs (E (cu_e)->fog_color.y - cu_col.y) > cu_sig;
-	if (QI (t0))
+	if (qbi::fabs (E (cu_e)->fog_color.y - cu_col.y) > cu_sig)
 	{
 		return 1.0f;
 	}
@@ -201,8 +171,7 @@ float cu_fog_sigdif (Ent cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 		cu_sig = 0.00999999978f;
 		// if (fabs(cu_e.fog_color_z - cu_col_z) > cu_sig) return cu_TRUE;
 	}
-	t0 = qbi::fabs (E (cu_e)->fog_color.z - cu_col.z) > cu_sig;
-	if (QI (t0))
+	if (qbi::fabs (E (cu_e)->fog_color.z - cu_col.z) > cu_sig)
 	{
 		return 1.0f;
 	}
@@ -288,7 +257,6 @@ void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_set);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float cu_skyz;
 	int t0;
 	// if (cu_client.classname != "player") return;
@@ -301,20 +269,10 @@ void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 	if (!QI (G->cu_initCleanup))
 	{
 		// if (cu_client.fog_density == cu_density && cu_client.fog_color == cu_color && cu_client.cu_fog_sky == cu_sky)
-		t0 = QI (E (cu_client)->fog_density == cu_density);
-		if (t0)
-		{
-			t1 = qveq (E (cu_client)->fog_color, cu_color);
-		}
-		t0 = QI (QF (t0) && t1);
-		if (t0)
-		{
-			t1 = E (cu_client)->cu_fog_sky == cu_sky;
-		}
-		if (QF (t0) && t1)
+		if ((E (cu_client)->fog_density == cu_density) && qveq (E (cu_client)->fog_color, cu_color) &&
+		    (E (cu_client)->cu_fog_sky == cu_sky))
 		{
 			// return cu_FALSE;
-			I (OFS_RETURN) = I (616);
 			return;
 		}
 		// if (cu_noTint && (cu_client.cu_customflags & cu_CFL_PLUNGE)) // don't interfere with no-tint void fog
@@ -369,11 +327,10 @@ void cu_fog_blendTouch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_blendTouch);
-	float cu_f, cu_ldensity, cu_lsky, cu_leaving, cu_force, t3, t4;
+	float cu_f, cu_ldensity, cu_lsky, cu_leaving, cu_force;
 	glm::vec3 cu_dorg, cu_mid, cu_ovel, cu_lcolor;
 	// if (!cu_CheckValidTouch()) return;
-	t3 = qc::cu_CheckValidTouch ();
-	if (!QI (t3))
+	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
 	}
@@ -392,38 +349,17 @@ void cu_fog_blendTouch (Ent self)
 	// cu_ovel = (other.groundentity.velocity + other.velocity) * cu_FOG_INTERVAL;
 	cu_ovel = (E (E (G->other)->groundentity)->velocity + E (G->other)->velocity) * 0.0500000007f;
 	// cu_leaving = ( (other.absmax_x + cu_ovel_x < self.absmin_x) ||
-	t4 = self->absmin.x;
-	t3 = (E (G->other)->absmax.x + cu_ovel.x) < t4;
-	if (!QI (t3))
-	{
-		// (other.absmax_y + cu_ovel_y < self.absmin_y) ||
-		t4 = (E (G->other)->absmax.y + cu_ovel.y) < self->absmin.y;
-	}
-	t3 = t3 || t4;
-	if (!QI (t3))
-	{
-		// (other.absmax_z + cu_ovel_z < self.absmin_z) ||
-		t4 = (E (G->other)->absmax.z + cu_ovel.z) < self->absmin.z;
-	}
-	t3 = t3 || t4;
-	if (!QI (t3))
-	{
-		// (other.absmin_x + cu_ovel_x > self.absmax_x) ||
-		t4 = (E (G->other)->absmin.x + cu_ovel.x) > self->absmax.x;
-	}
-	t3 = t3 || t4;
-	if (!QI (t3))
-	{
-		// (other.absmin_y + cu_ovel_y > self.absmax_y) ||
-		t4 = (E (G->other)->absmin.y + cu_ovel.y) > self->absmax.y;
-	}
-	t3 = t3 || t4;
-	if (!QI (t3))
-	{
-		// (other.absmin_z + cu_ovel_z > self.absmax_z) );
-		t4 = (E (G->other)->absmin.z + cu_ovel.z) > self->absmax.z;
-	}
-	cu_leaving = t3 || t4;
+	// (other.absmax_y + cu_ovel_y < self.absmin_y) ||
+	// (other.absmax_z + cu_ovel_z < self.absmin_z) ||
+	// (other.absmin_x + cu_ovel_x > self.absmax_x) ||
+	// (other.absmin_y + cu_ovel_y > self.absmax_y) ||
+	// (other.absmin_z + cu_ovel_z > self.absmax_z) );
+	cu_leaving = ((E (G->other)->absmax.x + cu_ovel.x) < self->absmin.x) ||
+	             ((E (G->other)->absmax.y + cu_ovel.y) < self->absmin.y) ||
+	             ((E (G->other)->absmax.z + cu_ovel.z) < self->absmin.z) ||
+	             ((E (G->other)->absmin.x + cu_ovel.x) > self->absmax.x) ||
+	             ((E (G->other)->absmin.y + cu_ovel.y) > self->absmax.y) ||
+	             ((E (G->other)->absmin.z + cu_ovel.z) > self->absmax.z);
 	// if (cu_leaving)
 	if (cu_leaving != 0.0f)
 	{
@@ -507,10 +443,9 @@ void cu_trigger_fogblend (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_fogblend);
-	float t0;
+	float t90;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -525,9 +460,8 @@ void cu_trigger_fogblend (Ent self)
 	// self.touch = cu_fog_blendTouch;
 	self.set (&qfields::touch, game::Fn (fnum::cu_fog_blendTouch));
 	// self.distance = cu_zeroconvertdefault(self.distance, cu_BoundsAngleSize(self.movedir, self.size));
-	F (OFS_RETURN) = qc::cu_BoundsAngleSize (self->movedir, self->size);
-	F (OFS_RETURN) = qc::cu_zeroconvertdefault (self->distance, F (OFS_RETURN));
-	self.set (&qfields::distance, F (OFS_RETURN));
+	t90 = qc::cu_BoundsAngleSize (self->movedir, self->size);
+	self.set (&qfields::distance, qc::cu_zeroconvertdefault (self->distance, t90));
 	// cu_fog_fixKeys();
 	qc::cu_fog_fixKeys (self);
 	// }
@@ -538,7 +472,6 @@ void cu_target_fogblend_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fogblend_use);
-	int t0;
 	// self.enemy = cu_SUB_PlayerizeActivator();
 	self.set (&qfields::enemy, qc::cu_SUB_PlayerizeActivator ());
 	// if (!(self.spawnflags & 1))
@@ -551,15 +484,13 @@ void cu_target_fogblend_use (Ent self)
 	if (self->state != 0.0f)
 	{
 		// self.cu_pain_finished = time + self.delay + self.speed;
-		t0 = QI ((G->time + self->delay) + self->speed);
-		self.set (&qfields::cu_pain_finished, QF (t0));
+		self.set (&qfields::cu_pain_finished, (G->time + self->delay) + self->speed);
 		// else
 		// self.cu_pain_finished = time + self.delay + self.speed2;
 	}
 	else
 	{
-		t0 = QI ((G->time + self->delay) + self->speed2);
-		self.set (&qfields::cu_pain_finished, QF (t0));
+		self.set (&qfields::cu_pain_finished, (G->time + self->delay) + self->speed2);
 		// if (self.delay > 0)
 	}
 	if (self->delay > 0.0f)
@@ -582,7 +513,7 @@ void cu_fog_blendTimeThink (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_blendTimeThink);
 	float cu_force = F (77437); // (read before written on a path: the VM's slot)
-	float cu_f, cu_ldensity, cu_lsky, t0;
+	float cu_f, cu_ldensity, cu_lsky;
 	int cu_pl = I (77441); // (read before written on a path: the VM's slot)
 	glm::vec3 cu_lcolor;
 	// if (time >= self.cu_pain_finished)
@@ -601,8 +532,7 @@ void cu_fog_blendTimeThink (Ent self)
 		// self.nextthink = time + cu_FOG_INTERVAL;//self.delay;//wtf
 		self.set (&qfields::nextthink, G->time + 0.0500000007f);
 		// if (self.state && self.speed)
-		t0 = self->state;
-		if (t0 && self->speed)
+		if (self->state && self->speed)
 		{
 			// cu_f = 1 - (self.cu_pain_finished - time) / self.speed;
 			cu_f = 1.0f - ((self->cu_pain_finished - G->time) / self->speed);
@@ -713,10 +643,8 @@ void cu_target_fogblend (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fogblend);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}

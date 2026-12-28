@@ -15,9 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
@@ -25,9 +22,6 @@ constexpr int view_ofs = 62;
 constexpr int view_ofs_y = 63;
 constexpr int view_ofs_z = 64;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -242,7 +236,6 @@ void ad_finale_2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_finale_2);
-	float t0;
 	// if (self.count < 0) ad_finale_3();
 	if (self->count < 0.0f)
 	{
@@ -253,13 +246,11 @@ void ad_finale_2 (Ent self)
 	// sound (self, ad_CHAN_VOICE, "misc/r_tele1.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::misc_r_tele1_wav, 1.0f, qk::ATTN_NORM);
 	// self.view_ofs_x = ad_crandom()*50;
-	t0 = qc::ad_crandom () * 50.0f;
-	QSETF (self, fld::view_ofs, 601591, t0);
+	QSETF (self, fld::view_ofs, 601591, qc::ad_crandom () * 50.0f);
 	// self.view_ofs_y = -100;
 	QSETF (self, fld::view_ofs_y, 601593, -100.0f);
 	// self.view_ofs_z = random()*100;
-	t0 = qbi::random () * 100.0f;
-	QSETF (self, fld::view_ofs_z, 601597, t0);
+	QSETF (self, fld::view_ofs_z, 601597, qbi::random () * 100.0f);
 	// self.oldorigin = self.origin + self.view_ofs;
 	self.set (&qfields::oldorigin, self->origin + self->view_ofs);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -275,8 +266,7 @@ void ad_finale_2 (Ent self)
 	// self.count = self.count - 1;
 	self.set (&qfields::count, self->count - 1.0f);
 	// self.nextthink = time + random()*0.5;
-	t0 = qbi::random () * 0.5f;
-	self.set (&qfields::nextthink, G->time + t0);
+	self.set (&qfields::nextthink, G->time + (qbi::random () * 0.5f));
 	// self.think = ad_finale_2;
 	self.set (&qfields::think, game::Fn (fnum::ad_finale_2));
 	// };
@@ -306,8 +296,7 @@ void ad_finale_4 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_finale_4);
-	float t1;
-	int ad_entlist, t0;
+	int ad_entlist;
 	glm::vec3 v0;
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound2, 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound2.bits ())), 1.0f, qk::ATTN_NORM);
@@ -322,21 +311,14 @@ void ad_finale_4 ()
 		if (!ad_entlist)
 			break;
 		// if (ad_entlist.flags & ad_FL_MONSTER && ad_entlist.health > 0) {
-		t0 = QI ((float)((int)E (ad_entlist)->flags & (int)qk::FL_MONSTER));
-		t1 = QF (t0) != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (ad_entlist)->health > 0.0f;
-		}
-		if (QF (t0) && t1)
+		if ((float)((int)E (ad_entlist)->flags & (int)qk::FL_MONSTER) && (E (ad_entlist)->health > 0.0f))
 		{
 			// self.view_ofs = self.origin + ad_vecrand(0,64,ad_TRUE);
 			v0 = E (G->self)->origin;
 			v0 = v0 + qc::ad_vecrand (0.0f, 64.0f, 1.0f);
 			game::self ().set (&qfields::view_ofs, v0);
 			// self.view_ofs_z = 50 + random()*200;
-			t0 = QI (qbi::random () * 200.0f);
-			QSETF (G->self, fld::view_ofs_z, 601674, 50.0f + QF (t0));
+			QSETF (G->self, fld::view_ofs_z, 601674, 50.0f + (qbi::random () * 200.0f));
 			// setorigin(ad_entlist, self.view_ofs);
 			bi::setorigin (Ent (ad_entlist), E (G->self)->view_ofs);
 			// ad_entlist.max_health = ad_MON_GIBFOUNTAIN;
@@ -370,16 +352,13 @@ void ad_finale_4 ()
 		QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, 64.0f, 1.0f));
 		QSETV3 (G->self, fld::view_ofs, 601716, QV (OFS_RETURN));
 		// self.view_ofs_z = 50 + random()*200;   // Extra lift up
-		t0 = QI (qbi::random () * 200.0f);
-		QSETF (G->self, fld::view_ofs_z, 601721, 50.0f + QF (t0));
+		QSETF (G->self, fld::view_ofs_z, 601721, 50.0f + (qbi::random () * 200.0f));
 		// self.origin = self.oldorigin + self.view_ofs; // Move origin around
 		game::self ().set (&qfields::origin, E (G->self)->oldorigin + E (G->self)->view_ofs);
 		// self.health = 0 - random()*200;     // Velocity boast
-		t0 = QI (qbi::random () * 200.0f);
-		game::self ().set (&qfields::health, 0.0f - QF (t0));
+		game::self ().set (&qfields::health, 0.0f - (qbi::random () * 200.0f));
 		// self.lip = random();
-		F (OFS_RETURN) = qbi::random ();
-		game::self ().set (&qfields::lip, F (OFS_RETURN));
+		game::self ().set (&qfields::lip, qbi::random ());
 		// if (self.lip < 0.1) ad_ThrowGib(1, 1);
 		if (E (G->self)->lip < 0.100000001f)
 		{
@@ -393,22 +372,19 @@ void ad_finale_4 ()
 		}
 		else if (E (G->self)->lip < 0.5f)
 		{
-			t0 = QI (qbi::random () * 3.0f);
-			qc::ad_ThrowGib (game::self (), 4.0f, 1.0f + QF (t0));
+			qc::ad_ThrowGib (game::self (), 4.0f, 1.0f + (qbi::random () * 3.0f));
 			// else ad_ThrowGib(5, 1+random()*3);
 		}
 		else
 		{
-			t0 = QI (qbi::random () * 3.0f);
-			qc::ad_ThrowGib (game::self (), 5.0f, 1.0f + QF (t0));
+			qc::ad_ThrowGib (game::self (), 5.0f, 1.0f + (qbi::random () * 3.0f));
 			// self.count = self.count - 1;
 		}
 		game::self ().set (&qfields::count, E (G->self)->count - 1.0f);
 	}
 	// }
 	// if (ad_Client_QueryEvilmode()) {
-	t0 = QI (qc::ad_Client_QueryEvilmode () != 0.0f);
-	if (t0)
+	if (qc::ad_Client_QueryEvilmode () != 0.0f)
 	{
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 		qc::WriteByte (to::everyone (), qk::SVC_FINALE);
@@ -495,8 +471,7 @@ void ad_monster_oldone (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_oldone);
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

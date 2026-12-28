@@ -11,16 +11,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -292,7 +286,6 @@ void ad_trigger_entitystate_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_entitystate_use);
 	const Ent self = game::self ();
-	float t0;
 	// if (self.ad_attack_finished > time) return;
 	if (self->ad_attack_finished > G->time)
 	{
@@ -309,10 +302,7 @@ void ad_trigger_entitystate_use ()
 			self.set (&qfields::cnt, 0.0f);
 		}
 		// self.nextthink = time + self.delay + (random() * self.cnt);
-		t0 = G->time + self->delay;
-		F (OFS_RETURN) = qbi::random ();
-		t0 = t0 + (F (OFS_RETURN) * self->cnt);
-		self.set (&qfields::nextthink, t0);
+		self.set (&qfields::nextthink, (G->time + self->delay) + (qbi::random () * self->cnt));
 		// };
 		return;
 	}

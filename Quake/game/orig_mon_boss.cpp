@@ -14,9 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
@@ -25,9 +22,6 @@ constexpr int velocity_y = 17;
 constexpr int velocity_z = 18;
 constexpr int target = 90;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -181,16 +175,10 @@ void boss_face (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::boss_face);
-	float t1 = F (86274); // (read before written on a path: the VM's slot)
 	float selectedGate;
-	int selectedTarget, t0;
+	int selectedTarget;
 	// if(self.enemy.health <= 0 || random() < 0.02)
-	t0 = QI (E (self->enemy)->health <= 0.0f);
-	if (!t0)
-	{
-		t1 = qbi::random () < 0.0199999996f;
-	}
-	if (QF (t0) || t1)
+	if ((E (self->enemy)->health <= 0.0f) || (qbi::random () < 0.0199999996f))
 	{
 		// self.enemy = VR_NextPlayer(self.enemy);
 		self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, qstr::player));
@@ -206,14 +194,7 @@ void boss_face (Ent self)
 	// entity selectedTarget = self.vr_ai_target;
 	selectedTarget = self->vr_ai_target.ofs ();
 	// if(!visible(self.enemy) && selectedGate > 0 && selectedTarget == self.enemy)
-	t0 = QI (!qc::visible (self, self->enemy));
-	t1 = selectedGate > 0.0f;
-	t0 = QI (QF (t0) && t1);
-	if (t0)
-	{
-		t1 = selectedTarget == self->enemy.ofs ();
-	}
-	if (QF (t0) && t1)
+	if (!qc::visible (self, self->enemy) && (selectedGate > 0.0f) && (selectedTarget == self->enemy.ofs ()))
 	{
 		// self.vr_ai_gate = selectedGate; // Retain the route so the firing-frame check cancels a closed gate.
 		self.set (&qfields::vr_ai_gate, selectedGate);
@@ -261,22 +242,20 @@ void boss_missile (float r, glm::vec3 p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::boss_missile);
 	const Ent self = game::self ();
-	float t, vel, t0, t2;
+	float t, vel;
 	int newmis;
-	glm::vec3 offang, org, vec, d, v0;
+	glm::vec3 offang, org, vec, d;
 	// if(r == 0)
 	if (r == 0.0f)
 	{
 		// vel = 450 + random() * 150;
-		t0 = qbi::random () * 150.0f;
-		vel = 450.0f + t0;
+		vel = 450.0f + (qbi::random () * 150.0f);
 		// else
 		// vel = 100 + random() * 150;
 	}
 	else
 	{
-		t0 = qbi::random () * 150.0f;
-		vel = 100.0f + t0;
+		vel = 100.0f + (qbi::random () * 150.0f);
 		// offang = vectoangles (VR_AI_Origin(self.enemy) - self.origin);
 	}
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
@@ -284,12 +263,9 @@ void boss_missile (float r, glm::vec3 p)
 	// makevectors(offang);
 	bi::makevectors (offang);
 	// org = self.origin + p_x*v_forward + p_y*v_right + p_z*'0 0 1';
-	v0 = self->origin + (p.x * G->v_forward);
-	v0 = v0 + (p.y * G->v_right);
-	org = v0 + (p.z * glm::vec3 (0.0f, 0.0f, 1.0f));
+	org = ((self->origin + (p.x * G->v_forward)) + (p.y * G->v_right)) + (p.z * glm::vec3 (0.0f, 0.0f, 1.0f));
 	// if(!VR_AI_ShotReady(org)) { return; }
-	t0 = qc::VR_AI_ShotReady (self, org);
-	if (!QI (t0))
+	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
 		return;
 	}
@@ -337,20 +313,11 @@ void boss_missile (float r, glm::vec3 p)
 	if (r == 1.0f)
 	{
 		// newmis.velocity_x = newmis.velocity_x + crandom() * 100;
-		t0 = E (newmis)->velocity.x;
-		t2 = qc::crandom () * 100.0f;
-		t0 = t0 + t2;
-		QSETF (newmis, fld::velocity, 354514, t0);
+		QSETF (newmis, fld::velocity, 354514, E (newmis)->velocity.x + (qc::crandom () * 100.0f));
 		// newmis.velocity_y = newmis.velocity_y + crandom() * 100;
-		t0 = E (newmis)->velocity.y;
-		t2 = qc::crandom () * 100.0f;
-		t0 = t0 + t2;
-		QSETF (newmis, fld::velocity_y, 354520, t0);
+		QSETF (newmis, fld::velocity_y, 354520, E (newmis)->velocity.y + (qc::crandom () * 100.0f));
 		// newmis.velocity_z = newmis.velocity_z + crandom() * 100;
-		t0 = E (newmis)->velocity.z;
-		t2 = qc::crandom () * 100.0f;
-		t0 = t0 + t2;
-		QSETF (newmis, fld::velocity_z, 354526, t0);
+		QSETF (newmis, fld::velocity_z, 354526, E (newmis)->velocity.z + (qc::crandom () * 100.0f));
 	}
 	// newmis.touch = T_MissileTouch; // rocket explosion
 	Ent (newmis).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
@@ -414,10 +381,8 @@ void monster_boss (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_boss);
-	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
@@ -509,7 +474,6 @@ void lightning_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lightning_use);
-	float t0, t1;
 	// if(lightning_end >= time + 1)
 	if (G->lightning_end >= (G->time + 1.0f))
 	{
@@ -521,8 +485,7 @@ void lightning_use ()
 	// le2 = find(le1, target, "lightning");
 	G->le2 = Ent (bi::find (G->le1, fld::target, qstr::lightning).ofs ());
 	// if(!le1 || !le2)
-	t1 = QCPP_ENOT (G->le2);
-	if (QCPP_ENOT (G->le1) || t1)
+	if (QCPP_ENOT (G->le1) || QCPP_ENOT (G->le2))
 	{
 		// objerror("missing lightning targets\n");
 		bi::objerror (qstr::missing_lightning_targets_nl);
@@ -530,24 +493,11 @@ void lightning_use ()
 		return;
 	}
 	// (le1.state != STATE_TOP && le1.state != STATE_BOTTOM)
-	t0 = E (G->le1)->state != qk::STATE_TOP;
-	if (QI (t0))
-	{
-		t1 = E (G->le1)->state != qk::STATE_BOTTOM;
-	}
-	t0 = t0 && t1;
 	// || (le2.state != STATE_TOP && le2.state != STATE_BOTTOM)
-	if (!QI (t0))
-	{
-		t1 = E (G->le2)->state != qk::STATE_TOP && E (G->le2)->state != qk::STATE_BOTTOM;
-	}
-	t0 = t0 || t1;
 	// || (le1.state != le2.state))
-	if (!QI (t0))
-	{
-		t1 = E (G->le1)->state != E (G->le2)->state;
-	}
-	if (t0 || t1)
+	if (((E (G->le1)->state != qk::STATE_TOP) && (E (G->le1)->state != qk::STATE_BOTTOM)) ||
+	    (E (G->le2)->state != qk::STATE_TOP && E (G->le2)->state != qk::STATE_BOTTOM) ||
+	    (E (G->le1)->state != E (G->le2)->state))
 	{
 		// return;
 		return;

@@ -14,15 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -66,7 +57,7 @@ void VR_MeleeOnlyBotTest_Run ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeOnlyBotTest_Run);
-	float t2 = F (86474); // (read before written on a path: the VM's slot)
+	float t92;
 	float was, wasMelee, f, pr, t0;
 	int pl, bot, e, g_;
 	glm::vec3 a, v0;
@@ -105,32 +96,20 @@ void VR_MeleeOnlyBotTest_Run ()
 	// self = bot;
 	G->self = Ent (bot);
 	// VR_Test_Check(bot.holsterweapon2 == WID_SWORD && VR_ADMelee_Kind(bot.holsterweaponflags2) == VR_SWORDKIND_DAGGER,
-	t0 = E (bot)->holsterweapon2 == 13.0f;
-	if (QI (t0))
-	{
-		F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (bot)->holsterweaponflags2);
-		t2 = F (OFS_RETURN) == qk::VR_SWORDKIND_DAGGER;
-	}
 	// "the bot starts with the run's dagger");
-	qc::VR_Test_Check (float (t0 && t2), qstr::the_bot_starts_with_the_run);
+	qc::VR_Test_Check (float ((E (bot)->holsterweapon2 == 13.0f) &&
+	                          (qc::VR_ADMelee_Kind (E (bot)->holsterweaponflags2) == qk::VR_SWORDKIND_DAGGER)),
+	                   qstr::the_bot_starts_with_the_run);
 	// VR_Test_Check(!(bot.items & IT_SHOTGUN) && bot.holsterweapon3 == WID_FIST, "the bot starts with no gun");
-	t0 = !(float)((int)E (bot)->items & (int)qk::IT_SHOTGUN);
-	if (QI (t0))
-	{
-		t2 = E (bot)->holsterweapon3 == 0.0f;
-	}
-	qc::VR_Test_Check (float (t0 && t2), qstr::the_bot_starts_with_no_gun);
+	qc::VR_Test_Check (float (!(float)((int)E (bot)->items & (int)qk::IT_SHOTGUN) && (E (bot)->holsterweapon3 == 0.0f)),
+	                   qstr::the_bot_starts_with_no_gun);
 	// bot_weapon_switch(-1);
 	qc::bot_weapon_switch (game::self (), -1.0f);
 	// VR_Test_Check(bot.weapon == WID_SWORD && VR_ADMelee_Kind(bot.weaponflags) == VR_SWORDKIND_DAGGER,
-	t0 = E (bot)->weapon == 13.0f;
-	if (QI (t0))
-	{
-		F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (bot)->weaponflags);
-		t2 = F (OFS_RETURN) == qk::VR_SWORDKIND_DAGGER;
-	}
 	// "the bot draws its dagger");
-	qc::VR_Test_Check (float (t0 && t2), qstr::the_bot_draws_its_dagger);
+	qc::VR_Test_Check (float ((E (bot)->weapon == 13.0f) &&
+	                          (qc::VR_ADMelee_Kind (E (bot)->weaponflags) == qk::VR_SWORDKIND_DAGGER)),
+	                   qstr::the_bot_draws_its_dagger);
 	// VR_WeaponUtil_EntAddWeapon(bot, WID_SHOTGUN);
 	qc::VR_WeaponUtil_EntAddWeapon (Ent (bot), 4.0f);
 	// VR_WeaponUtil_EntAddWeapon(bot, WID_ROCKET_LAUNCHER);
@@ -140,27 +119,16 @@ void VR_MeleeOnlyBotTest_Run ()
 	// bot.ammo_rockets = 10;
 	Ent (bot).set (&qfields::ammo_rockets, 10.0f);
 	// VR_Test_Check(bot_pick_weapon(-1) == WID_SWORD && bot_pick_weapon(300) == WID_SWORD && bot_pick_weapon(40) == WID_SWORD,
-	t0 = qc::bot_pick_weapon (game::self (), -1.0f) == 13.0f;
-	if (QI (t0))
-	{
-		t2 = qc::bot_pick_weapon (game::self (), 300.0f) == 13.0f;
-	}
-	t0 = t0 && t2;
-	if (QI (t0))
-	{
-		t2 = qc::bot_pick_weapon (game::self (), 40.0f) == 13.0f;
-	}
 	// "given a shotgun and a rocket launcher, it keeps the dagger");
-	qc::VR_Test_Check (float (t0 && t2), qstr::given_a_shotgun_and_a_rocket);
+	qc::VR_Test_Check (float ((qc::bot_pick_weapon (game::self (), -1.0f) == 13.0f) &&
+	                          (qc::bot_pick_weapon (game::self (), 300.0f) == 13.0f) &&
+	                          (qc::bot_pick_weapon (game::self (), 40.0f) == 13.0f)),
+	                   qstr::given_a_shotgun_and_a_rocket);
 	// entity e = VR_MOT_Make(bot, 1);
 	e = qc::VR_MOT_Make (Ent (bot), 1.0f).ofs ();
 	// VR_Test_Check(e != world && priority_for_thing(e) == 0, "a map's shotgun pickup is no goal");
-	t0 = e != G->world.ofs ();
-	if (QI (t0))
-	{
-		t2 = qc::priority_for_thing (Ent (e)) == 0.0f;
-	}
-	qc::VR_Test_Check (float (t0 && t2), qstr::a_map_s_shotgun_pickup_is);
+	qc::VR_Test_Check (float ((e != G->world.ofs ()) && (qc::priority_for_thing (Ent (e)) == 0.0f)),
+	                   qstr::a_map_s_shotgun_pickup_is);
 	// if(e != world) { remove(e); }
 	if (e != G->world.ofs ())
 	{
@@ -169,12 +137,8 @@ void VR_MeleeOnlyBotTest_Run ()
 	// e = VR_MOT_Make(bot, 3);
 	e = qc::VR_MOT_Make (Ent (bot), 3.0f).ofs ();
 	// VR_Test_Check(e != world && priority_for_thing(e) == 0, "a box of shells is no goal");
-	t0 = e != G->world.ofs ();
-	if (QI (t0))
-	{
-		t2 = qc::priority_for_thing (Ent (e)) == 0.0f;
-	}
-	qc::VR_Test_Check (float (t0 && t2), qstr::a_box_of_shells_is_no);
+	qc::VR_Test_Check (float ((e != G->world.ofs ()) && (qc::priority_for_thing (Ent (e)) == 0.0f)),
+	                   qstr::a_box_of_shells_is_no);
 	// if(e != world) { remove(e); }
 	if (e != G->world.ofs ())
 	{
@@ -185,17 +149,8 @@ void VR_MeleeOnlyBotTest_Run ()
 	// float pr = priority_for_thing(e);
 	pr = qc::priority_for_thing (Ent (e));
 	// VR_Test_Check(pr == 0 && e.model != string_null && bot.weapon != WID_GRUNTGUN, "a thrown burst rifle near it: not snatched");
-	t0 = pr == 0.0f;
-	if (QI (t0))
-	{
-		t2 = QCPP_SNE (E (e)->model, G->string_null);
-	}
-	t0 = t0 && t2;
-	if (QI (t0))
-	{
-		t2 = E (bot)->weapon != 15.0f;
-	}
-	qc::VR_Test_Check (float (t0 && t2), qstr::a_thrown_burst_rifle_near_it);
+	qc::VR_Test_Check (float ((pr == 0.0f) && QCPP_SNE (E (e)->model, G->string_null) && (E (bot)->weapon != 15.0f)),
+	                   qstr::a_thrown_burst_rifle_near_it);
 	// if(e.model != string_null) { remove(e); }
 	if (QI (QCPP_SNE (E (e)->model, G->string_null)))
 	{
@@ -206,12 +161,8 @@ void VR_MeleeOnlyBotTest_Run ()
 	// pr = priority_for_thing(e);
 	pr = qc::priority_for_thing (Ent (e));
 	// VR_Test_Check(e.model == string_null || bot.weapon == WID_AXE, "a thrown axe near it: snatched");
-	t0 = QCPP_SEQ (E (e)->model, G->string_null);
-	if (!QI (t0))
-	{
-		t2 = E (bot)->weapon == 2.0f;
-	}
-	qc::VR_Test_Check (float (t0 || t2), qstr::a_thrown_axe_near_it_snatched);
+	qc::VR_Test_Check (float (QCPP_SEQ (E (e)->model, G->string_null) || (E (bot)->weapon == 2.0f)),
+	                   qstr::a_thrown_axe_near_it_snatched);
 	// if(e.model != string_null) { remove(e); }
 	if (QI (QCPP_SNE (E (e)->model, G->string_null)))
 	{
@@ -263,28 +214,21 @@ void VR_MeleeOnlyBotTest_Run ()
 		// bot_fight_style();
 		qc::bot_fight_style ();
 		// VR_Test_Check(bot.button0 && bot.weapon == WID_SWORD, "a grunt in reach: it swings the dagger");
-		t0 = E (bot)->button0;
-		t2 = t0 != 0.0f;
-		if (QI (t2))
-		{
-			t2 = E (bot)->weapon == 13.0f;
-		}
-		qc::VR_Test_Check (float (t0 && t2), qstr::a_grunt_in_reach_it_swings);
+		qc::VR_Test_Check (float (E (bot)->button0 && (E (bot)->weapon == 13.0f)), qstr::a_grunt_in_reach_it_swings);
 		// if(!bot.button0)
 		if (!QI (E (bot)->button0))
 		{
 			// g.takedamage, fisible(g), vlen(realorigin(g) - bot.origin), bot.weapon, bot.enemy == g));
 			t0 = qc::fisible (game::self (), Ent (g_));
 			QSETV (OFS_RETURN, qc::realorigin (Ent (g_)));
-			F (OFS_RETURN) = qbi::vlen (QV (OFS_RETURN) - E (bot)->origin);
-			t2 = E (bot)->enemy.ofs () == g_;
+			t92 = qbi::vlen (QV (OFS_RETURN) - E (bot)->origin);
 			bi::bprint (bi::sprintf (qstr::meleeonlybots_grunt_health_g_takedamage,
 			                         E (g_)->health,
 			                         E (g_)->takedamage,
 			                         t0,
-			                         F (OFS_RETURN),
+			                         t92,
 			                         E (bot)->weapon,
-			                         t2));
+			                         float (E (bot)->enemy.ofs () == g_)));
 		}
 		// bot.enemy = world;
 		Ent (bot).set (&qfields::enemy, G->world);
@@ -298,12 +242,8 @@ void VR_MeleeOnlyBotTest_Run ()
 	// e = VR_MOT_Make(bot, 1);
 	e = qc::VR_MOT_Make (Ent (bot), 1.0f).ofs ();
 	// VR_Test_Check(e != world && priority_for_thing(e) > 0, "off: a map's shotgun pickup is a goal");
-	t0 = e != G->world.ofs ();
-	if (QI (t0))
-	{
-		t2 = qc::priority_for_thing (Ent (e)) > 0.0f;
-	}
-	qc::VR_Test_Check (float (t0 && t2), qstr::off_a_map_s_shotgun_pickup);
+	qc::VR_Test_Check (float ((e != G->world.ofs ()) && (qc::priority_for_thing (Ent (e)) > 0.0f)),
+	                   qstr::off_a_map_s_shotgun_pickup);
 	// if(e != world) { remove(e); }
 	if (e != G->world.ofs ())
 	{

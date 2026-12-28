@@ -12,15 +12,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -188,11 +179,9 @@ float cu_enforcer_clear_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enforcer_clear_attack);
-	float t0;
 	glm::vec3 cu_spot1, cu_spot2;
 	// if (cu_has_invis(self.enemy)) return cu_TRUE; // blast away
-	t0 = qc::cu_has_invis (self->enemy) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_has_invis (self->enemy) != 0.0f)
 	{
 		return 1.0f;
 	}
@@ -222,7 +211,7 @@ float cu_enforcer_check_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enforcer_check_attack);
-	float cu_chance, t0;
+	float cu_chance;
 	// if (time < self.cu_attack_finished) return cu_FALSE;
 	if (G->time < self->cu_attack_finished)
 	{
@@ -234,8 +223,7 @@ float cu_enforcer_check_attack (Ent self)
 		return 0.0f;
 	}
 	// if (!cu_enforcer_clear_attack()) return cu_FALSE;
-	t0 = qc::cu_enforcer_clear_attack (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_enforcer_clear_attack (self)))
 	{
 		return 0.0f;
 	}
@@ -266,8 +254,7 @@ float cu_enforcer_check_attack (Ent self)
 		cu_chance = 0.0f;
 		// if (random() < cu_chance)
 	}
-	t0 = qbi::random () < cu_chance;
-	if (QI (t0))
+	if (qbi::random () < cu_chance)
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
 		self.set (&qfields::cu_attack_state, qk::AS_MISSILE);
@@ -285,7 +272,6 @@ void cu_enforcer_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enforcer_fire);
-	float t2;
 	glm::vec3 cu_org, cu_vec, v0;
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
@@ -299,8 +285,7 @@ void cu_enforcer_fire (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// if (cu_angledif(self.ideal_yaw, self.angles_y) > 80) // no ass lasers
-	t2 = qc::cu_angledif (self->ideal_yaw, self->angles.y) > 80.0f;
-	if (QI (t2))
+	if (qc::cu_angledif (self->ideal_yaw, self->angles.y) > 80.0f)
 	{
 		// cu_vec_x = v_forward_x;
 		cu_vec.x = G->v_forward.x;
@@ -319,10 +304,8 @@ static void cu_enf_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_enf_walk1 =[ $walk1 , cu_enf_walk2 ] {
-	bool t0;
 	// if (random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/idle1.wav", 1, cu_ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_idle1_wav, 1.0f, qk::ATTN_IDLE);
@@ -354,15 +337,8 @@ float cu_enf_shouldbreak (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enf_shouldbreak);
-	float t0;
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	// if (!cu_alive(self.enemy) || self.enemy.cu_customflags & cu_CFL_LIMBO )
-	t0 = !qc::cu_alive (self->enemy);
-	if (!QI (t0))
-	{
-		t1 = QI ((float)((int)E (self->enemy)->cu_customflags & (int)qk::cu_CFL_LIMBO));
-	}
-	if (t0 || QF (t1))
+	if (!qc::cu_alive (self->enemy) || (float)((int)E (self->enemy)->cu_customflags & (int)qk::cu_CFL_LIMBO))
 	{
 		// return cu_TRUE;
 		return 1.0f;
@@ -376,21 +352,13 @@ float cu_enf_shouldbreak (Ent self)
 		return 1.0f;
 	}
 	// if (cu_angledif(self.ideal_yaw, self.angles_y) > 80) // player got behind us
-	t0 = qc::cu_angledif (self->ideal_yaw, self->angles.y) > 80.0f;
-	if (QI (t0))
+	if (qc::cu_angledif (self->ideal_yaw, self->angles.y) > 80.0f)
 	{
 		// return cu_TRUE;
 		return 1.0f;
 	}
 	// if ((cu_has_invis(self.enemy) || cu_enemy_range >= cu_RANGE_FAR) && random() > 0.80)
-	t0 = qc::cu_has_invis (self->enemy);
-	t1 = QI (G->cu_enemy_range >= qk::RANGE_FAR);
-	t0 = t0 || QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (qbi::random () > 0.800000012f);
-	}
-	if (t0 && QF (t1))
+	if ((qc::cu_has_invis (self->enemy) || (G->cu_enemy_range >= qk::RANGE_FAR)) && (qbi::random () > 0.800000012f))
 	{
 		// cu_ai_attack_finished(0.25 + random());
 		qc::cu_ai_attack_finished (self, 0.25f + qbi::random ());
@@ -398,8 +366,7 @@ float cu_enf_shouldbreak (Ent self)
 		return 1.0f;
 	}
 	// if (!cu_enforcer_clear_attack())
-	t0 = qc::cu_enforcer_clear_attack (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_enforcer_clear_attack (self)))
 	{
 		// cu_ai_attack_finished(1 + random());
 		qc::cu_ai_attack_finished (self, 1.0f + qbi::random ());
@@ -429,10 +396,8 @@ static void cu_enf_atk9_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_enf_atk9 =[ $attack9, cu_enf_atk10 ] {cu_ai_face(); if (!cu_enf_shouldbreak()) self.think = cu_enf_atk6; }
-	float t0;
 	qc::cu_ai_face (self);
-	t0 = qc::cu_enf_shouldbreak (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_enf_shouldbreak (self)))
 	{
 		self.set (&qfields::think, game::Fn (fnum::cu_enf_atk6));
 	}
@@ -505,7 +470,6 @@ void cu_enf_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enf_die);
-	float t0;
 	// if (self.health < -35)
 	if (self->health < -35.0f)
 	{
@@ -517,8 +481,7 @@ void cu_enf_die (Ent self)
 	// sound (self, cu_CHAN_VOICE, "enforcer/death1.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_death1_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() > 0.5)
-	t0 = qbi::random () > 0.5f;
-	if (QI (t0))
+	if (qbi::random () > 0.5f)
 	{
 		// cu_enf_die1 ();
 		game::playFrame (game::Fn (fnum::cu_enf_die1));
@@ -599,16 +562,13 @@ void cu_monster_enforcer ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_enforcer);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (game::self ());
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_nomonster (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -651,8 +611,7 @@ void cu_monster_enforcer ()
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_enforcer_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_enforcer_spawner)) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_enforcer_spawner)) != 0.0f)
 	{
 		return;
 	}

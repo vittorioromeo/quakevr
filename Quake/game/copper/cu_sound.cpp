@@ -12,17 +12,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int count = 527;
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -207,10 +201,8 @@ void cu_ambient_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ambient_sound);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -239,10 +231,8 @@ void cu_ambient_suck_wind (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ambient_suck_wind);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -267,10 +257,8 @@ void cu_ambient_drone (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ambient_drone);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -295,10 +283,8 @@ void cu_ambient_flouro_buzz (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ambient_flouro_buzz);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -323,10 +309,8 @@ void cu_ambient_drip (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ambient_drip);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -351,10 +335,8 @@ void cu_ambient_comp_hum (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ambient_comp_hum);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -379,10 +361,8 @@ void cu_ambient_thunder (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ambient_thunder);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -407,10 +387,8 @@ void cu_ambient_light_buzz (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ambient_light_buzz);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -435,10 +413,8 @@ void cu_ambient_swamp1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ambient_swamp1);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -463,10 +439,8 @@ void cu_ambient_swamp2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ambient_swamp2);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -575,21 +549,13 @@ void cu_target_sound_find (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_sound_find);
-	float t1;
-	int t0;
 	// if (self.cu_buddy != world) return;
 	if (self->cu_buddy != G->world)
 	{
 		return;
 	}
 	// if ((self.spawnflags & 2) && cu_activator.classname == "player")
-	t0 = QI ((float)((int)self->spawnflags & (int)2.0f));
-	t1 = QF (t0) != 0.0f;
-	if (QI (t1))
-	{
-		t1 = QCPP_SEQ (E (G->cu_activator)->classname, qstr::player);
-	}
-	if (QF (t0) && t1)
+	if ((float)((int)self->spawnflags & (int)2.0f) && QCPP_SEQ (E (G->cu_activator)->classname, qstr::player))
 	{
 		// self.cu_buddy = cu_activator;
 		self.set (&qfields::cu_buddy, G->cu_activator);
@@ -641,7 +607,6 @@ void cu_target_sound_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_sound_think);
-	float t0;
 	// cu_target_sound_go();
 	qc::cu_target_sound_go (self);
 	// if (self.count > 0)
@@ -661,10 +626,7 @@ void cu_target_sound_think (Ent self)
 		}
 		// self.nextthink = time + self.wait + random() * self.cu_rand;
 	}
-	t0 = G->time + self->wait;
-	F (OFS_RETURN) = qbi::random ();
-	t0 = t0 + (F (OFS_RETURN) * self->healamount);
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + self->wait) + (qbi::random () * self->healamount));
 	// }
 }
 
@@ -746,19 +708,12 @@ void cu_target_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_sound);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	int t0;
 	// cu_sound_setup(1);
 	qc::cu_sound_setup (self, 1.0f);
 	// self.use = cu_target_sound_use;
 	self.set (&qfields::use, game::Fn (fnum::cu_target_sound_use));
 	// if ((self.style < 0) || (self.style > 7)) self.style = 0;
-	t0 = QI (self->style < 0.0f);
-	if (!t0)
-	{
-		t1 = self->style > 7.0f;
-	}
-	if (QF (t0) || t1)
+	if ((self->style < 0.0f) || (self->style > 7.0f))
 	{
 		self.set (&qfields::style, 0.0f);
 	}
@@ -792,8 +747,7 @@ void cu_target_music (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_music);
 	// self.sounds = cu_zeroconvertdefault(self.sounds, 2);
-	F (OFS_RETURN) = qc::cu_zeroconvertdefault (self->sounds, 2.0f);
-	self.set (&qfields::sounds, F (OFS_RETURN));
+	self.set (&qfields::sounds, qc::cu_zeroconvertdefault (self->sounds, 2.0f));
 	// self.use = cu_target_music_use;
 	self.set (&qfields::use, game::Fn (fnum::cu_target_music_use));
 	// }
@@ -828,7 +782,6 @@ void cu_misc_noisemaker (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_noisemaker);
-	float t0;
 	// precache_sound2 ("enforcer/enfire.wav");
 	bi::precache_sound2 (qstr::enforcer_enfire_wav);
 	// precache_sound2 ("enforcer/enfstop.wav");
@@ -850,9 +803,7 @@ void cu_misc_noisemaker (Ent self)
 	// precache_sound2 ("enforcer/idle1.wav");
 	bi::precache_sound2 (qstr::enforcer_idle1_wav);
 	// self.nextthink = time + 0.1 + random();
-	t0 = G->time + 0.100000001f;
-	t0 = t0 + qbi::random ();
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + 0.100000001f) + qbi::random ());
 	// self.think = cu_noise_think;
 	self.set (&qfields::think, game::Fn (fnum::cu_noise_think));
 	// }

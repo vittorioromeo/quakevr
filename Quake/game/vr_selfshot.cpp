@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -55,7 +46,6 @@ float VR_SelfShot_On (Ent pl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_On);
-	float t4 = F (77920); // (read before written on a path: the VM's slot)
 	float t0, t1;
 	// return cvar_hget(cvarh_vr_selfshot) && (pl.flags & FL_CLIENT) && VRHandsTracked(pl) && !VR_FlatPlay(pl);
 	t0 = qbi::cvar_hget (G->cvarh_vr_selfshot);
@@ -64,17 +54,7 @@ float VR_SelfShot_On (Ent pl)
 	{
 		t1 = (float)((int)E (pl)->flags & (int)qk::FL_CLIENT);
 	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t4 = !(!(float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
-	}
-	t0 = t0 && t4;
-	if (QI (t0))
-	{
-		t4 = !qc::VR_FlatPlay (pl);
-	}
-	return t0 && t4;
+	return t0 && t1 && !(!(float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED)) && !qc::VR_FlatPlay (pl);
 }
 
 // vr_selfshot.qc:54
@@ -111,10 +91,8 @@ float VR_SelfShot_Live (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Live);
-	float t0;
 	// return targ == vr_ss_ent && vr_ss_time == time && targ != world;
-	t0 = (targ == G->vr_ss_ent) && (G->vr_ss_time == G->time);
-	return t0 && (targ != G->world);
+	return (targ == G->vr_ss_ent) && (G->vr_ss_time == G->time) && (targ != G->world);
 }
 
 // vr_selfshot.qc:71
@@ -122,7 +100,6 @@ void VR_SelfShot_Note (Ent pl, glm::vec3 xAt, glm::vec3 xDir, float xPart, float
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Note);
-	bool t0;
 	// vr_ss_ent = pl;
 	G->vr_ss_ent = pl;
 	// vr_ss_time = time;
@@ -138,8 +115,7 @@ void VR_SelfShot_Note (Ent pl, glm::vec3 xAt, glm::vec3 xDir, float xPart, float
 	// vr_ss_hits++;
 	G->vr_ss_hits = G->vr_ss_hits + 1.0f;
 	// if(cvar_hget(cvarh_vr_selfshot_debug))
-	t0 = qbi::cvar_hget (G->cvarh_vr_selfshot_debug) != 0.0f;
-	if (t0)
+	if (qbi::cvar_hget (G->cvarh_vr_selfshot_debug) != 0.0f)
 	{
 		// dprint(sprintf("selfshot: hand %g hit part %g at %v going %v\n", xHand, xPart, xAt, xDir));
 		bi::dprint (bi::sprintf (qstr::selfshot_hand_g_hit_part_g, xHand, xPart, xAt, xDir));
@@ -155,19 +131,16 @@ float VR_SelfShot_Segment (Ent pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 	float f, t0, t4;
 	glm::vec3 v0, v1;
 	// if(!VR_SelfShot_On(pl) || xFrom == xTo)
-	t0 = !qc::VR_SelfShot_On (pl);
-	if (t0 || qveq (xFrom, xTo))
+	if (!qc::VR_SelfShot_On (pl) || qveq (xFrom, xTo))
 	{
 		// if(cvar_hget(cvarh_vr_selfshot_debug) >= 2)
-		t0 = qbi::cvar_hget (G->cvarh_vr_selfshot_debug) >= 2.0f;
-		if (QI (t0))
+		if (qbi::cvar_hget (G->cvarh_vr_selfshot_debug) >= 2.0f)
 		{
 			// dprint(sprintf("selfshot: off (option %g, tracked %g, flat %g)\n", cvar_hget(cvarh_vr_selfshot),
 			// VRHandsTracked(pl), VR_FlatPlay(pl)));
 			t0 = qbi::cvar_hget (G->cvarh_vr_selfshot);
 			t4 = !(!(float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
-			F (OFS_RETURN) = qc::VR_FlatPlay (pl);
-			bi::dprint (bi::sprintf (qstr::selfshot_off_option_g_tracked_g, t0, t4, F (OFS_RETURN)));
+			bi::dprint (bi::sprintf (qstr::selfshot_off_option_g_tracked_g, t0, t4, qc::VR_FlatPlay (pl)));
 		}
 		// return FALSE;
 		return 0.0f;
@@ -175,8 +148,7 @@ float VR_SelfShot_Segment (Ent pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 	// float f = selfhit_segment(pl, xFrom, xTo, 0, VR_SelfShot_Skip(pl, xHand));
 	f = bi::selfhit_segment (pl, xFrom, xTo, 0.0f, qc::VR_SelfShot_Skip (pl, xHand));
 	// if(cvar_hget(cvarh_vr_selfshot_debug) >= 2)
-	t0 = qbi::cvar_hget (G->cvarh_vr_selfshot_debug) >= 2.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_selfshot_debug) >= 2.0f)
 	{
 		// dprint(sprintf("selfshot: hand %g segment %v .. %v: %g\n", xHand, xFrom, xTo, f));
 		bi::dprint (bi::sprintf (qstr::selfshot_hand_g_segment_v_v, xHand, xFrom, xTo, f));
@@ -200,16 +172,9 @@ void VR_SelfShot_Pellet (Ent self, float xHand, glm::vec3 xMuzzle, glm::vec3 xSr
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Pellet);
-	float t1 = F (77926); // (read before written on a path: the VM's slot)
-	float from, to, t0;
-	glm::vec3 v0;
+	float from, to;
 	// if(!(self.flags & FL_CLIENT) || portal_crossings() > 0)
-	t0 = !(float)((int)self->flags & (int)qk::FL_CLIENT);
-	if (!QI (t0))
-	{
-		t1 = bi::portal_crossings () > 0.0f;
-	}
-	if (t0 || t1)
+	if (!(float)((int)self->flags & (int)qk::FL_CLIENT) || (bi::portal_crossings () > 0.0f))
 	{
 		// return;
 		return;
@@ -219,20 +184,13 @@ void VR_SelfShot_Pellet (Ent self, float xHand, glm::vec3 xMuzzle, glm::vec3 xSr
 	// float to = (trace_endpos - xSrc) * xDir;
 	to = qdot (G->trace_endpos - xSrc, xDir);
 	// if(cvar_hget(cvarh_vr_selfshot_debug) >= 2)
-	t0 = qbi::cvar_hget (G->cvarh_vr_selfshot_debug) >= 2.0f;
-	if (QI (t0))
+	if (qbi::cvar_hget (G->cvarh_vr_selfshot_debug) >= 2.0f)
 	{
 		// dprint(sprintf("selfshot: pellet from %g to %g (struck %s)\n", from, to, trace_ent.classname));
 		bi::dprint (bi::sprintf (qstr::selfshot_pellet_from_g_to_g, from, to, E (G->trace_ent)->classname.bits ()));
 	}
 	// if(to <= from ||!VR_SelfShot_Segment(self, xHand, xSrc + xDir * max(0, from), trace_endpos))
-	t0 = to <= from;
-	if (!QI (t0))
-	{
-		v0 = xDir * qbi::max_ (0.0f, from);
-		t1 = !qc::VR_SelfShot_Segment (self, xHand, xSrc + v0, G->trace_endpos);
-	}
-	if (t0 || t1)
+	if ((to <= from) || !qc::VR_SelfShot_Segment (self, xHand, xSrc + (xDir * qbi::max_ (0.0f, from)), G->trace_endpos))
 	{
 		// return;
 		return;
@@ -256,10 +214,9 @@ void VR_SelfShot_Launched (Ent self, Ent xMissile, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SelfShot_Launched);
-	float ternary, t0;
+	float ternary;
 	// xMissile.vr_ss_skip = VR_SelfShot_On(self) ? 64 + VR_SelfShot_Skip(self, xHand) : 0;
-	t0 = qc::VR_SelfShot_On (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SelfShot_On (self) != 0.0f)
 	{
 		ternary = 64.0f + qc::VR_SelfShot_Skip (self, xHand);
 	}
@@ -296,12 +253,7 @@ float VR_SelfShot_Head (Ent xTarget, glm::vec3 xAt)
 	// return VR_SelfShot_Live(xTarget) && vr_ss_part == QVR_SS_PART_HEAD && vlen(xAt - vr_ss_at) < 2;
 	t0 = qc::VR_SelfShot_Live (xTarget);
 	t1 = G->vr_ss_part == qk::QVR_SS_PART_HEAD;
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		t1 = qbi::vlen (xAt - G->vr_ss_at) < 2.0f;
-	}
-	return t0 && t1;
+	return t0 && t1 && (qbi::vlen (xAt - G->vr_ss_at) < 2.0f);
 }
 
 // vr_selfshot.qc:162

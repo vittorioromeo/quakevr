@@ -18,17 +18,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity_z = 18;
 constexpr int angles_z = 21;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -178,7 +172,6 @@ void ad_pyroflame_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyroflame_touch);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (other == self.owner) return;
 	if (G->other == E (G->self)->owner)
@@ -191,12 +184,7 @@ void ad_pyroflame_touch ()
 		return;
 	}
 	// if (other == world || other.solid == ad_SOLID_BSP) VR_ADGun_FlameScorch(self);
-	t0 = QI (G->other == G->world);
-	if (!t0)
-	{
-		t1 = E (G->other)->solid == qk::SOLID_BSP;
-	}
-	if (QF (t0) || t1)
+	if ((G->other == G->world) || (E (G->other)->solid == qk::SOLID_BSP))
 	{
 		qc::VR_ADGun_FlameScorch (G->self);
 	}
@@ -281,11 +269,8 @@ void ad_pyroflame_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyroflame_think);
-	float t0;
-	int t1;
 	// if (VR_ADGun_FlameDoused(self, 0.1)) { remove(self); return; }
-	t0 = qc::VR_ADGun_FlameDoused (self, 0.100000001f) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_ADGun_FlameDoused (self, 0.100000001f) != 0.0f)
 	{
 		bi::remove (self);
 		return;
@@ -302,10 +287,7 @@ void ad_pyroflame_think (Ent self)
 	// self.frame = self.cnt;
 	self.set (&qfields::frame, self->cnt);
 	// self.velocity_z = self.velocity_z + 10 + (random() * 20);
-	t0 = self->velocity.z + 10.0f;
-	t1 = QI (qbi::random () * 20.0f);
-	t0 = t0 + QF (t1);
-	QSETF (self, fld::velocity_z, 578279, t0);
+	QSETF (self, fld::velocity_z, 578279, (self->velocity.z + 10.0f) + (qbi::random () * 20.0f));
 	// self.velocity = self.velocity - (self.movedir * 0.125);
 	self.set (&qfields::velocity, self->velocity - (self->movedir * 0.125f));
 	// self.nextthink = time + 0.1;
@@ -320,9 +302,10 @@ void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyroflame_spawn);
+	float t90;
 	float ad_roll, ad_pointc;
 	int t0;
-	glm::vec3 ad_variance, v0;
+	glm::vec3 ad_variance;
 	// ad_newmis = spawn();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classtype = ad_CT_TEMPSTREAM;
@@ -406,16 +389,15 @@ void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 	// ad_newmis.ad_attack_speed = ad_SPEED_PYROFLAME + ad_skill * ad_SPEED_PYROSKILL;
 	G->ad_newmis.set (&qfields::ad_attack_speed, qk::ad_SPEED_PYROFLAME + (G->ad_skill * qk::ad_SPEED_PYROSKILL));
 	// ad_newmis.movedir = (ad_dir * ad_newmis.ad_attack_speed) + '0 0 -50' + ad_variance;
-	v0 = ((ad_dir * E (G->ad_newmis)->ad_attack_speed) + glm::vec3 (0.0f, 0.0f, -50.0f)) + ad_variance;
-	G->ad_newmis.set (&qfields::movedir, v0);
+	G->ad_newmis.set (&qfields::movedir,
+	                  ((ad_dir * E (G->ad_newmis)->ad_attack_speed) + glm::vec3 (0.0f, 0.0f, -50.0f)) + ad_variance);
 	// ad_newmis.velocity = ad_newmis.movedir;
 	G->ad_newmis.set (&qfields::velocity, E (G->ad_newmis)->movedir);
 	// ad_roll = 350 + random() * 20;
-	t0 = QI (qbi::random () * 20.0f);
-	ad_roll = 350.0f + QF (t0);
+	ad_roll = 350.0f + (qbi::random () * 20.0f);
 	// ad_newmis.angles_z = ad_anglemod(ad_roll);
-	F (OFS_RETURN) = qc::ad_anglemod (ad_roll);
-	QSETF (G->ad_newmis, fld::angles_z, 578409, F (OFS_RETURN));
+	t90 = qc::ad_anglemod (ad_roll);
+	QSETF (G->ad_newmis, fld::angles_z, 578409, t90);
 	// if (ad_engine == ad_ENG_DPEXT) ad_newmis.effects = ad_newmis.effects + ad_EF_NOSHADOW;
 	if (G->ad_engine == qk::ad_ENG_DPEXT)
 	{
@@ -488,10 +470,10 @@ static void ad_pyro_atk3_act (Ent self)
 static void ad_pyro_atk4_act (Ent self)
 {
 	QCPP_VM ();
+	float t90;
 	// void() ad_pyro_atk4 =[ $attack5, ad_pyro_atk5 ] {ad_ai_face();
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
-	int t2 = I (86476); // (read before written on a path: the VM's slot)
 	qc::ad_ai_face (self);
 	// ad_pyro_fire();
 	qc::ad_pyro_fire (self);
@@ -500,13 +482,8 @@ static void ad_pyro_atk4_act (Ent self)
 	if (!QI (t0))
 	{
 		// (ad_range(self.enemy) == ad_RANGE_MELEE && self.enemy.health > 0) )
-		F (OFS_RETURN) = qc::ad_range (self, self->enemy);
-		t1 = F (OFS_RETURN) == qk::RANGE_MELEE;
-		if (QI (t1))
-		{
-			t2 = QI (E (self->enemy)->health > 0.0f);
-		}
-		t1 = t1 && QF (t2);
+		t90 = qc::ad_range (self, self->enemy);
+		t1 = (t90 == qk::RANGE_MELEE) && (E (self->enemy)->health > 0.0f);
 	}
 	if (t0 || t1)
 	{
@@ -625,7 +602,6 @@ void ad_pyro_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// ad_pyro_soundreset();
@@ -636,8 +612,7 @@ void ad_pyro_die ()
 		// sound (self, ad_CHAN_VOICE, "enforcer/death1.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_death1_wav, 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_pyro_die1 ();
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_pyro_die1));
 			// };
@@ -654,7 +629,6 @@ void ad_monster_pyro ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_pyro);
-	float t0;
 	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
@@ -662,8 +636,7 @@ void ad_monster_pyro ()
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_PYRO)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
-	t0 = qc::VR_HUM_Replace (qk::VR_HUM_V_PYRO) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_HUM_Replace (qk::VR_HUM_V_PYRO) != 0.0f)
 	{
 		return;
 	}
@@ -804,16 +777,13 @@ void ad_monster_fumigator ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_fumigator);
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_FUMIGATOR)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
-	t0 = qc::VR_HUM_Replace (qk::VR_HUM_V_FUMIGATOR) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_HUM_Replace (qk::VR_HUM_V_FUMIGATOR) != 0.0f)
 	{
 		return;
 	}

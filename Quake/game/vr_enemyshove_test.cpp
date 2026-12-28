@@ -18,15 +18,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -54,7 +45,7 @@ namespace qc
 void VR_EnemyShove_TestShoveNearest ()
 {
 	QCPP_ENTERF (2038);
-	float bestDist, t0, t2;
+	float bestDist, t0;
 	int best, e;
 	glm::vec3 dir;
 	// entity best = world;
@@ -72,17 +63,7 @@ void VR_EnemyShove_TestShoveNearest ()
 			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && vlen(e.origin - self.origin) < bestDist)
 		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-		t2 = t0 != 0.0f;
-		if (QI (t2))
-		{
-			t2 = E (e)->health > 0.0f;
-		}
-		t0 = t0 && t2;
-		if (QI (t0))
-		{
-			t2 = qbi::vlen (E (e)->origin - E (G->self)->origin) < bestDist;
-		}
-		if (t0 && t2)
+		if (t0 && (t0 != 0.0f) && (E (e)->health > 0.0f) && (qbi::vlen (E (e)->origin - E (G->self)->origin) < bestDist))
 		{
 			// best = e;
 			best = e;

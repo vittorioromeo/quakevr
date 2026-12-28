@@ -14,17 +14,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int count = 527;
 constexpr int targetname = 91;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -95,7 +89,6 @@ void MG3_Sacrifice_Gib (float xTargets)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Sacrifice_Gib);
 	const Ent self = game::self ();
-	int t0;
 	// if(self.model == "")
 	if (QCPP_SEQ (self->model, qstr::empty))
 	{
@@ -111,8 +104,7 @@ void MG3_Sacrifice_Gib (float xTargets)
 	// ThrowGib("progs/gib3.mdl", -10);
 	qc::ThrowGib (self, qstr::progs_gib3_mdl, -10.0f);
 	// if(random() < 0.5)
-	t0 = QI (qbi::random () < 0.5f);
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		// sound(self, CHAN_VOICE, "player/gib.wav", 1, ATTN_NONE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_gib_wav, 1.0f, qk::ATTN_NONE);
@@ -201,16 +193,13 @@ void misc_sacrifice (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_sacrifice);
-	float t0;
 	// if(MG3_RuneRemoved()) return;
-	t0 = qc::MG3_RuneRemoved (self) != 0.0f;
-	if (QI (t0))
+	if (qc::MG3_RuneRemoved (self) != 0.0f)
 	{
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(MG3_Sacrifice_Available(), "Dawn of the Machine")) return;
-	t0 = qc::VR_Pack_RequireSpawn (self, qc::MG3_Sacrifice_Available (), qstr::dawn_of_the_machine);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_Sacrifice_Available (), qstr::dawn_of_the_machine)))
 	{
 		return;
 	}
@@ -266,9 +255,7 @@ void misc_sacrifice (Ent self)
 	{
 		bi::setmodel (self, qstr::owned_mg3_progs_player_hanging_animated);
 		// self.count = 5 + floor(random() * 65 + 0.5);
-		t0 = qbi::random () * 65.0f;
-		t0 = 5.0f + qbi::floor (t0 + 0.5f);
-		self.set (&qfields::count, t0);
+		self.set (&qfields::count, 5.0f + qbi::floor ((qbi::random () * 65.0f) + 0.5f));
 		// self.frame = self.count;
 		self.set (&qfields::frame, self->count);
 		// self.think = sacrifice_animate;
@@ -359,7 +346,6 @@ void sacrifice_counter_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sacrifice_counter_use);
 	const Ent self = game::self ();
-	float t0;
 	int t1;
 	// self.count = self.count - 1;
 	t1 = QCPP_ADDRESS (G->self, fld::count, 405236);
@@ -374,12 +360,8 @@ void sacrifice_counter_use ()
 	if (self->count != 0.0f)
 	{
 		// if(activator.classname == "player" && (self.spawnflags & SPAWNFLAG_NOMESSAGE) == 0)
-		t0 = QCPP_SEQ (E (G->activator)->classname, qstr::player);
-		if (QI (t0))
-		{
-			t1 = QI ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) == 0.0f);
-		}
-		if (t0 && QF (t1))
+		if (QCPP_SEQ (E (G->activator)->classname, qstr::player) &&
+		    ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) == 0.0f))
 		{
 			// get_sacrifice_count(self);
 			qc::get_sacrifice_count (G->self);
@@ -388,12 +370,8 @@ void sacrifice_counter_use ()
 		return;
 	}
 	// if(activator.classname == "player" && (self.spawnflags & SPAWNFLAG_NOMESSAGE) == 0)
-	t0 = QCPP_SEQ (E (G->activator)->classname, qstr::player);
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) == 0.0f);
-	}
-	if (t0 && QF (t1))
+	if (QCPP_SEQ (E (G->activator)->classname, qstr::player) &&
+	    ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) == 0.0f))
 	{
 		// MG_PrintAll("$mg3_qc_sacricie_count_complete");
 		qc::MG_PrintAll (qstr::mg3_qc_sacricie_count_complete);
@@ -444,15 +422,9 @@ void check_sacrifices_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::check_sacrifices_touch);
-	float t1 = F (86367); // (read before written on a path: the VM's slot)
-	int f, t0;
+	int f;
 	// if(other.classname != "player" || other.health <= 0)
-	t0 = QI (QCPP_SNE (E (G->other)->classname, qstr::player));
-	if (!t0)
-	{
-		t1 = E (G->other)->health <= 0.0f;
-	}
-	if (QF (t0) || t1)
+	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f))
 	{
 		// return;
 		return;

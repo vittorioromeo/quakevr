@@ -12,18 +12,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity_x = 16;
 constexpr int velocity_y = 17;
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -155,7 +149,7 @@ float cu_WizardCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_WizardCheckAttack);
-	float cu_chance, t0;
+	float cu_chance;
 	glm::vec3 cu_spot1, cu_spot2, v0;
 	// if (time < self.cu_attack_finished)
 	if (G->time < self->cu_attack_finished)
@@ -178,8 +172,7 @@ float cu_WizardCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if (!cu_has_invis(self.enemy)) // but not if we can't see him
-	t0 = qc::cu_has_invis (self->enemy);
-	if (!QI (t0))
+	if (!QI (qc::cu_has_invis (self->enemy)))
 	{
 		// cu_spot1 = self.origin + self.view_ofs;
 		cu_spot1 = self->origin + self->view_ofs;
@@ -222,8 +215,7 @@ float cu_WizardCheckAttack (Ent self)
 		cu_chance = 0.0f;
 		// if (random () < cu_chance)
 	}
-	t0 = qbi::random () < cu_chance;
-	if (QI (t0))
+	if (qbi::random () < cu_chance)
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
 		self.set (&qfields::cu_attack_state, qk::AS_MISSILE);
@@ -494,16 +486,12 @@ static void cu_wiz_death1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_wiz_death1 =[ $death1,  cu_wiz_death2 ] {
-	float t0;
 	// self.velocity_x = -200 + 400*random();
-	t0 = 400.0f * qbi::random ();
-	QSETF (self, fld::velocity_x, 819619, -200.0f + t0);
+	QSETF (self, fld::velocity_x, 819619, -200.0f + (400.0f * qbi::random ()));
 	// self.velocity_y = -200 + 400*random();
-	t0 = 400.0f * qbi::random ();
-	QSETF (self, fld::velocity_y, 819624, -200.0f + t0);
+	QSETF (self, fld::velocity_y, 819624, -200.0f + (400.0f * qbi::random ()));
 	// self.velocity_z = 100 + 100*random();
-	t0 = 100.0f * qbi::random ();
-	QSETF (self, fld::velocity_z, 819629, 100.0f + t0);
+	QSETF (self, fld::velocity_z, 819629, 100.0f + (100.0f * qbi::random ()));
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
 	self.set (&qfields::flags, qc::cu_not (self->flags, qk::FL_ONGROUND));
 	// sound (self, cu_CHAN_VOICE, "wizard/wdeath.wav", 1, cu_ATTN_NORM);
@@ -543,12 +531,10 @@ void cu_Wiz_Pain (Ent self, Ent, float cu_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Wiz_Pain);
-	float t0;
 	// sound (self, cu_CHAN_VOICE, "wizard/wpain.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::wizard_wpain_wav, 1.0f, qk::ATTN_NORM);
 	// if (random()*70 > cu_damage)
-	t0 = qbi::random () * 70.0f;
-	if (t0 > cu_damage)
+	if ((qbi::random () * 70.0f) > cu_damage)
 	{
 		// return;  // didn't flinch
 		return;
@@ -563,6 +549,7 @@ void cu_monster_wizard_spawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_wizard_spawn);
+	float t90;
 	// self.classname = "monster_wizard";
 	game::self ().set (&qfields::classname, qstr::monster_wizard);
 	// self.solid = cu_SOLID_SLIDEBOX;
@@ -594,8 +581,8 @@ void cu_monster_wizard_spawn ()
 		game::self ().set (&qfields::deathtype, qstr::was_scragged_by_a_scrag);
 	}
 	// self.height = cu_zeroconvertdefault(self.height, 35);
-	F (OFS_RETURN) = qc::cu_zeroconvertdefault (E (G->self)->height, 35.0f);
-	game::self ().set (&qfields::height, F (OFS_RETURN));
+	t90 = qc::cu_zeroconvertdefault (E (G->self)->height, 35.0f);
+	game::self ().set (&qfields::height, t90);
 	// self.cu_jump_flag = self.height; // remember original value for short term nav tweaking
 	game::self ().set (&qfields::cu_jump_flag, E (G->self)->height);
 	// cu_flymonster_start();
@@ -632,16 +619,13 @@ void cu_monster_wizard ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_wizard);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (game::self ());
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_nomonster (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -680,8 +664,7 @@ void cu_monster_wizard ()
 	// setsize (self, cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);
 	bi::setsize (G->self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// if ( cu_monster_spawnsetup( cu_monster_wizard_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_wizard_spawner)) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_wizard_spawner)) != 0.0f)
 	{
 		return;
 	}

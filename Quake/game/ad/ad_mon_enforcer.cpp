@@ -15,15 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -221,11 +212,9 @@ void ad_enforcer_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_enforcer_fire);
-	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_enforcer_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_enforcer_fire), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_enforcer_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -260,10 +249,8 @@ void ad_defender_ssg ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_defender_ssg);
-	float t0;
 	// if (VR_AimCone_Wait(ad_defender_ssg, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_defender_ssg), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_defender_ssg), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -282,8 +269,7 @@ void ad_defender_ssg ()
 	// sound (self, ad_CHAN_WEAPON, "enforcer/def_ssg_fire.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_def_ssg_fire_wav, 1.0f, qk::ATTN_NORM);
 	// if (ad_query_configflag(ad_SVR_SHOTGPROJ))
-	t0 = qc::ad_query_configflag (qk::ad_SVR_SHOTGPROJ) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_query_configflag (qk::ad_SVR_SHOTGPROJ) != 0.0f)
 	{
 		// ad_FireBullets (ad_QUANTITY_DEFENDER, ad_SPREAD_DEF);
 		qc::ad_FireBullets (qk::ad_QUANTITY_DEFENDER, qk::ad_SPREAD_DEF);
@@ -336,11 +322,9 @@ static void ad_def_atkgl6_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_def_atkgl6 =[ $attack6, ad_def_atkgl7 ] {
-	float t0;
 	glm::vec3 v0;
 	// if (VR_AimCone_Wait(ad_def_atkgl6, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_def_atkgl6), qk::VR_AIM_WIDE) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_def_atkgl6), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -362,11 +346,9 @@ void ad_eliminator_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eliminator_fire);
-	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_eliminator_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_eliminator_fire), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_eliminator_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -494,7 +476,6 @@ void ad_enf_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_enf_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// if (!self.ad_gibbed) {
@@ -503,8 +484,7 @@ void ad_enf_die ()
 		// sound (self, ad_CHAN_VOICE, "enforcer/death1.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_death1_wav, 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_enf_die1 ();
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_enf_die1));
 			// };
@@ -613,16 +593,13 @@ void ad_monster_enforcer ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_enforcer);
-	float t0;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
@@ -656,8 +633,7 @@ void ad_monster_enforcer ()
 		game::self ().set (&qfields::ammo_cells, 3.0f);
 	}
 	// self.ad_exactskin = rint((random()*3)-0.5);
-	t0 = qbi::random () * 3.0f;
-	game::self ().set (&qfields::ad_exactskin, qbi::rint (t0 + -0.5f));
+	game::self ().set (&qfields::ad_exactskin, qbi::rint ((qbi::random () * 3.0f) + -0.5f));
 	// self.ad_gib1skin = 0;
 	game::self ().set (&qfields::ad_gib1skin, 0.0f);
 	// self.ad_idle_sound = "enforcer/idle1.wav";
@@ -698,16 +674,13 @@ void ad_monster_defender ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_defender);
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_DEFENDER)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
-	t0 = qc::VR_HUM_Replace (qk::VR_HUM_V_DEFENDER) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_HUM_Replace (qk::VR_HUM_V_DEFENDER) != 0.0f)
 	{
 		return;
 	}
@@ -741,9 +714,7 @@ void ad_monster_defender ()
 		game::self ().set (&qfields::ammo_shells, 5.0f);
 	}
 	// self.ad_exactskin = 3 + rint((random()*3)-0.5);
-	t0 = qbi::random () * 3.0f;
-	t0 = 3.0f + qbi::rint (t0 + -0.5f);
-	game::self ().set (&qfields::ad_exactskin, t0);
+	game::self ().set (&qfields::ad_exactskin, 3.0f + qbi::rint ((qbi::random () * 3.0f) + -0.5f));
 	// self.ad_gib1skin = 1;
 	game::self ().set (&qfields::ad_gib1skin, 1.0f);
 	// self.ad_idle_sound = "enforcer/def_idle1.wav";
@@ -782,16 +753,13 @@ void ad_monster_eliminator ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_eliminator);
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_ELIMINATOR)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
-	t0 = qc::VR_HUM_Replace (qk::VR_HUM_V_ELIMINATOR) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_HUM_Replace (qk::VR_HUM_V_ELIMINATOR) != 0.0f)
 	{
 		return;
 	}
@@ -825,9 +793,7 @@ void ad_monster_eliminator ()
 		game::self ().set (&qfields::ammo_cells, 5.0f);
 	}
 	// self.ad_exactskin = 6 + rint((random()*3)-0.5);
-	t0 = qbi::random () * 3.0f;
-	t0 = 6.0f + qbi::rint (t0 + -0.5f);
-	game::self ().set (&qfields::ad_exactskin, t0);
+	game::self ().set (&qfields::ad_exactskin, 6.0f + qbi::rint ((qbi::random () * 3.0f) + -0.5f));
 	// self.ad_gib1skin = 2;
 	game::self ().set (&qfields::ad_gib1skin, 2.0f);
 	// self.ad_idle_sound = "enforcer/elim_idle1.wav";

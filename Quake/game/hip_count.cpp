@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -51,19 +42,15 @@ void counter_think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::counter_think);
 	const Ent self = game::self ();
-	float t0;
-	int t1;
 	// self.cnt = self.cnt + 1;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	// if(self.spawnflags & COUNTER_RANDOM)
 	if ((float)((int)self->spawnflags & (int)qk::COUNTER_RANDOM) != 0.0f)
 	{
 		// self.state = random() * self.count;
-		F (OFS_RETURN) = qbi::random ();
-		self.set (&qfields::state, F (OFS_RETURN) * self->count);
+		self.set (&qfields::state, qbi::random () * self->count);
 		// self.state = floor(self.state) + 1;
-		t0 = qbi::floor (self->state) + 1.0f;
-		self.set (&qfields::state, t0);
+		self.set (&qfields::state, qbi::floor (self->state) + 1.0f);
 		// else
 		// self.state = self.cnt;
 	}
@@ -89,13 +76,7 @@ void counter_think ()
 		// self.cnt = 0;
 		self.set (&qfields::cnt, 0.0f);
 		// if((self.aflag) || !(self.spawnflags & COUNTER_LOOP))
-		t0 = self->aflag;
-		t1 = QI (t0 != 0.0f);
-		if (!t1)
-		{
-			t1 = QI (!(float)((int)self->spawnflags & (int)qk::COUNTER_LOOP));
-		}
-		if (t0 || QF (t1))
+		if (self->aflag || !(float)((int)self->spawnflags & (int)qk::COUNTER_LOOP))
 		{
 			// if(self.spawnflags & COUNTER_TOGGLE)
 			if ((float)((int)self->spawnflags & (int)qk::COUNTER_TOGGLE) != 0.0f)
@@ -264,10 +245,11 @@ void oncount_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oncount_use);
+	float t90;
 	const Ent self = game::self ();
 	// if(counter_GetCount(other) == self.count)
-	F (OFS_RETURN) = qc::counter_GetCount (G->other);
-	if (F (OFS_RETURN) == self->count)
+	t90 = qc::counter_GetCount (G->other);
+	if (t90 == self->count)
 	{
 		// activator = other;
 		G->activator = G->other;

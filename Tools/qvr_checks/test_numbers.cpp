@@ -1,8 +1,8 @@
 // test_numbers: the numbered test dispatchers against their registry (Quake/game/test_numbers.txt).
 //
 // The numbered test cvars (`vr_agrunt_test N`, `vr_ad_test N`, ...) are dispatched by game functions (Quake/game) as
-// chains of `if(t == N)` / `if(t >= A && t <= B)` branches (read from the QuakeC line the C++ keeps above each
-// statement, the extent from the C++ block) or `switch (qcpp_case(t))` cases. Parallel workers picking "the next free
+// chains of `if (t == N.0f)` / `if ((t >= A.0f) && (t <= B.0f))` branches or `switch (qcpp_case (t))` cases. Parallel
+// workers picking "the next free
 // number" have clashed (the second branch on a number is dead code). This check fails when:
 //   - two registry lines claim the same number of the same cvar;
 //   - two dispatch branches (not nested in one another) take the same number;
@@ -87,45 +87,6 @@ struct Entry
     int       line;
     bool      fallthrough;
 };
-
-za::String stripComments(za::StringView text)
-{
-    za::String out;
-    out.reserve(text.size());
-    za::SizeT i = 0;
-    while (i < text.size())
-    {
-        if (text[i] == '/' && i + 1 < text.size() && text[i + 1] == '/')
-        {
-            const za::SizeT j = text.find('\n', i);
-            i                 = j == npos ? text.size() : j;
-        }
-        else if (text[i] == '/' && i + 1 < text.size() && text[i + 1] == '*')
-        {
-            const za::SizeT j = text.find("*/", i + 2);
-            const za::SizeT k = j == npos ? text.size() : j + 2;
-            out += blankKeepNewlines(text.substrByPosLen(i, k - i));
-            i = k;
-        }
-        else if (text[i] == '"')
-        {
-            za::SizeT j = i + 1;
-            while (j < text.size() && text[j] != '"')
-            {
-                j += text[j] == '\\' ? 2 : 1;
-            }
-            out += '"';
-            out.append(j - i - 1, ' ');
-            out += '"';
-            i = j + 1;
-        }
-        else
-        {
-            out += text[i++];
-        }
-    }
-    return out;
-}
 
 struct Branch
 {
@@ -457,175 +418,57 @@ void switchBranches(za::StringView body, za::StringView var, za::Vector<Branch>&
     }
 }
 
-int indentOf(za::StringView line)
-{
-    int n = 0;
-    while (static_cast<za::SizeT>(n) < line.size() && (line[n] == '\t' || line[n] == ' '))
-    {
-        ++n;
-    }
-    return n;
-}
-
-// A temp assignment (`t0 = ...;`, `t12 = ...;`): the C++ evaluating a QuakeC condition before its `if`.
-bool isTempAssign(za::StringView s)
-{
-    if (s.size() < 4 || s[0] != 't' || !isDigit(s[1]))
-    {
-        return false;
-    }
-    za::SizeT k = 1;
-    while (k < s.size() && isDigit(s[k]))
-    {
-        ++k;
-    }
-    k = skipSpace(s, k);
-    return k + 1 < s.size() && s[k] == '=' && s[k + 1] != '=' && endsWith(s, ";");
-}
-
-// The branches of a dispatcher's C++ body testing only `var`. Each QuakeC `if(...)` / `else if(...)` (the comment the
-// generator keeps above its statements) whose condition tests only var gives the numbers; its extent is the C++
-// `if`/`else if` block it governs: the first one after the comment, not indented deeper than it, past the temps'
-// assignments and the blocks that only assign temps (the C++ evaluating `||`/`&&` chains). A `switch
-// (qcpp_case(var))` gives a branch per case. (ranges, start, end of its block, line offset)
+// The branches of a dispatcher's C++ body testing only `var`: each `if (...)` / `else if (...)` whose condition tests
+// only var against numbers, with its block. A `switch (qcpp_case(var))` gives a branch per case. (ranges, start, end of
+// its block, line offset)
 za::Vector<Branch> branches(za::StringView body, za::StringView var)
 {
     za::Vector<Branch> found;
     const za::String   blank = blankComments(body);
     switchBranches(blank, var, found);
-    za::Vector<za::SizeT>      starts; // each line's offset
-    za::Vector<za::StringView> lines;
-    for (za::SizeT a = 0; a <= body.size();)
+    const za::StringView b    = blank;
+    int                  line = 0;
+    for (za::SizeT i = 0; i + 1 < b.size(); ++i)
     {
-        const za::SizeT e    = body.find('\n', a);
-        const za::SizeT stop = e == npos ? body.size() : e;
-        starts.pushBack(a);
-        lines.pushBack(body.substrByPosLen(a, stop - a));
-        if (e == npos)
+        if (b[i] == '\n')
         {
-            break;
+            ++line;
         }
-        a = e + 1;
-    }
-    // the line of the brace that closes the block opened on line j's next `{` line at its indent
-    auto blockEnd = [&](za::SizeT j) -> za::SizeT
-    {
-        if (j + 1 >= lines.size() || trim(lines[j + 1]) != "{")
-        {
-            return npos;
-        }
-        const int ind = indentOf(lines[j + 1]);
-        for (za::SizeT k = j + 2; k < lines.size(); ++k)
-        {
-            if (indentOf(lines[k]) == ind && trim(lines[k]) == "}")
-            {
-                return k;
-            }
-        }
-        return npos;
-    };
-    for (za::SizeT i = 0; i < lines.size(); ++i)
-    {
-        const za::StringView s = trim(lines[i]);
-        if (!startsWith(s, "// "))
+        if (b[i] != 'i' || b[i + 1] != 'f' || !wordStart(b, i) || !wordEnd(b, i + 2))
         {
             continue;
         }
-        const za::String qc = stripComments(s.substrByPosLen(3));
-        za::StringView   q  = trim(qc);
-        while (!q.empty() && (q.front() == '}' || isSpace(q.front())))
-        {
-            q.removePrefix(1); // (`} else if(...)`)
-        }
-        if (startsWith(q, "else"))
-        {
-            q = trim(q.substrByPosLen(4));
-        }
-        if (!startsWith(q, "if") || (q.size() > 2 && isWord(q[2])))
-        {
-            continue;
-        }
-        const za::SizeT c0 = skipSpace(q, 2);
-        if (c0 >= q.size() || q[c0] != '(')
-        {
-            continue;
-        }
-        const za::SizeT c1 = matchClose(q, c0, '(', ')');
+        const za::SizeT c0 = skipSpace(b, i + 2);
+        const za::SizeT c1 = c0 < b.size() && b[c0] == '(' ? matchClose(b, c0, '(', ')') : npos;
         if (c1 == npos)
         {
             continue;
         }
-        auto nums = conditionNumbers(q.substrByPosLen(c0 + 1, c1 - c0 - 1), var);
+        // (`t == 3.0f` read as `t == 3`)
+        za::String cond;
+        for (za::SizeT m = c0 + 1; m < c1; ++m)
+        {
+            if (b.substrByPosLen(m, 3) == ".0f" && isDigit(b[m - 1]))
+            {
+                m += 2;
+                continue;
+            }
+            cond += b[m] == '\n' || b[m] == '\t' ? ' ' : b[m];
+        }
+        auto nums = conditionNumbers(cond, var);
         if (!nums)
         {
             continue;
         }
-        const int ci = indentOf(lines[i]);
-        for (za::SizeT j = i + 1; j < lines.size(); ++j)
+        za::SizeT end = c1 + 1;
+        while (end < b.size() && isSpace(b[end]))
         {
-            const za::StringView t   = trim(lines[j]);
-            const int            ind = indentOf(lines[j]);
-            if (t.empty() || t == "}" || t == "{" || t == "else" || (ind > ci && !startsWith(t, "//")) ||
-                (endsWith(t, ";") && !startsWith(t, "//")))
-            {
-                continue; // (the previous block's end, its rest, a statement evaluating the condition)
-            }
-            if (startsWith(t, "//") || startsWith(t, "case ") || startsWith(t, "default:") || startsWith(t, "switch") ||
-                startsWith(t, "for") || startsWith(t, "while") || startsWith(t, "do"))
-            {
-                if (startsWith(t, "//") && ind > ci)
-                {
-                    continue;
-                }
-                break; // (another statement first: no block of its own here)
-            }
-            if (!(startsWith(t, "if (") || startsWith(t, "else if (")))
-            {
-                break;
-            }
-            const za::SizeT k = blockEnd(j);
-            if (k == npos)
-            {
-                break;
-            }
-            bool temps = true;
-            for (za::SizeT m = j + 2; m < k && temps; ++m)
-            {
-                const za::StringView u = trim(lines[m]);
-                temps                  = u.empty() || isTempAssign(u);
-            }
-            if (temps)
-            {
-                j = k;
-                continue; // (it only evaluates the condition)
-            }
-            // (a QuakeC line of several ifs, `if(r == 2) a(); else if(r == 3) b();`, is kept above each one's C++: the
-            // numbers then are the C++ condition's, `r == 3.0f` read as `r == 3`)
-            if (q.find("if", c1) != npos)
-            {
-                const za::SizeT p0 = t.find('(');
-                const za::SizeT p1 = p0 == npos ? npos : matchClose(t, p0, '(', ')');
-                if (p1 != npos)
-                {
-                    za::String           cond;
-                    const za::StringView cv = t.substrByPosLen(p0 + 1, p1 - p0 - 1);
-                    for (za::SizeT m = 0; m < cv.size(); ++m)
-                    {
-                        if (cv.substrByPosLen(m, 3) == ".0f" && m > 0 && isDigit(cv[m - 1]))
-                        {
-                            m += 2;
-                            continue;
-                        }
-                        cond += cv[m];
-                    }
-                    if (auto own = conditionNumbers(cond, var))
-                    {
-                        nums = ZA_MOVE(own);
-                    }
-                }
-            }
-            found.pushBack({ZA_MOVE(*nums), starts[j], starts[k] + lines[k].size() - 1, static_cast<int>(j)});
-            break;
+            ++end;
+        }
+        const za::SizeT k = end < b.size() && b[end] == '{' ? matchClose(b, end, '{', '}') : b.find(';', end);
+        if (k != npos)
+        {
+            found.pushBack({ZA_MOVE(*nums), i, k, line});
         }
     }
     // (a branch inside another's block refines it: not a dispatch of its own)
@@ -644,6 +487,51 @@ za::Vector<Branch> branches(za::StringView body, za::StringView var)
         }
     }
     return top;
+}
+
+// The numbers a dispatcher's code compares `var` with anywhere (`var == 3.0f`, `var >= 40.0f) && (var <= 43.0f`), also
+// where the result goes through a local first: what it runs, though not which branch does.
+za::Vector<Range> comparedWith(za::StringView body, za::StringView var)
+{
+    za::Vector<Range>    out;
+    const za::String     blank = blankComments(body);
+    const za::StringView b     = blank;
+    // the number after `var <op>` at i, and the first character after it; -1: not that
+    const auto after = [&](za::SizeT i, za::StringView op, za::SizeT& end) -> long long
+    {
+        za::SizeT p = skipSpace(b, i + var.size());
+        if (b.substrByPosLen(i, var.size()) != var || !wordEnd(b, i + var.size()) || b.substrByPosLen(p, 2) != op)
+        {
+            return -1;
+        }
+        p   = skipSpace(b, p + 2);
+        end = p;
+        while (end < b.size() && isDigit(b[end]))
+        {
+            ++end;
+        }
+        return end == p ? -1 : toInt(b.substrByPosLen(p, end - p));
+    };
+    for (za::SizeT i = 0; (i = b.find(var, i)) != npos; i += var.size())
+    {
+        za::SizeT end = 0;
+        if (!wordStart(b, i))
+        {
+            continue;
+        }
+        if (const long long k = after(i, "==", end); k >= 0)
+        {
+            out.pushBack(Range{k, k});
+        }
+        else if (const long long lo = after(i, ">=", end); lo >= 0)
+        {
+            // (alone: its other end is tested elsewhere; the lower one is run)
+            const za::SizeT next = b.find(var, end);
+            const long long hi   = next != npos && next < end + 16 ? after(next, "<=", end) : -1;
+            out.pushBack(Range{lo, za::max(lo, hi)});
+        }
+    }
+    return out;
 }
 
 // Every identifier followed by `(` in body[start..end].
@@ -833,8 +721,9 @@ int checkTestNumbers(const Ctx& ctx, const Args& args, Out& out)
     {
         subsOf[d.cvar].insert(d.func);
     }
-    Map<za::String, za::Vector<Leaf>> leaves;
-    za::Vector<za::String>            leafOrder; // (Python dicts keep insertion order)
+    Map<za::String, za::Vector<Leaf>>  leaves;
+    Map<za::String, za::Vector<Range>> compared;
+    za::Vector<za::String>             leafOrder; // (Python dicts keep insertion order)
     for (const auto& d : dispatchers)
     {
         bool             fileOk = false;
@@ -854,6 +743,10 @@ int checkTestNumbers(const Ctx& ctx, const Args& args, Out& out)
         const za::StringView body   = text;
         Set<za::String>      others = subsOf[d.cvar];
         others.erase(d.func);
+        for (const auto& r : comparedWith(body, d.var))
+        {
+            compared[d.cvar].pushBack(r);
+        }
         for (const auto& b : branches(body, d.var))
         {
             const za::String where   = fmt("{}:{} ({})", d.file, line0 + b.lineOffset, d.func);
@@ -979,6 +872,13 @@ int checkTestNumbers(const Ctx& ctx, const Args& args, Out& out)
                 for (const auto& l : it->second)
                 {
                     run |= overlap(e.lo, e.hi, l.lo, l.hi);
+                }
+            }
+            if (const auto it = compared.find(cvar); it != compared.end())
+            {
+                for (const auto& r : it->second)
+                {
+                    run |= overlap(e.lo, e.hi, r.first, r.second);
                 }
             }
             if (!e.fallthrough && !run)

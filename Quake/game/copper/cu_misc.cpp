@@ -11,9 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
@@ -22,9 +19,6 @@ constexpr int cu_strength = 4341;
 constexpr int cu_cnt = 4334;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -104,10 +98,8 @@ void cu_info_notnull (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_notnull);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -119,8 +111,6 @@ void cu_misc_model_animate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_model_animate);
-	float t2;
-	int t3;
 	glm::vec3 cu_anim;
 	// if (self.state) cu_anim = self.pos2;
 	if (self->state != 0.0f)
@@ -140,13 +130,7 @@ void cu_misc_model_animate (Ent self)
 		// self.frame = cu_anim_x;
 		self.set (&qfields::frame, cu_anim.x);
 		// if (self.spawnflags & cu_SPAWN_MODEL_ANIMONCE && !self.state)
-		t2 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_MODEL_ANIMONCE);
-		t3 = QI (t2 != 0.0f);
-		if (t3)
-		{
-			t3 = QI (!self->state);
-		}
-		if (t2 && QF (t3))
+		if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_MODEL_ANIMONCE) && !self->state)
 		{
 			// self.state = !self.state;
 			self.set (&qfields::state, !self->state);
@@ -251,10 +235,9 @@ void cu_misc_model (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_model);
 	float t0;
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
+	int t1;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -303,22 +286,8 @@ void cu_misc_model (Ent self)
 		self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	}
 	// if (self.targetname == cu_string_null && !self.impulse && !self.pos1 && self.avelocity == cu_VEC_ORIGIN)
-	t0 = QCPP_SEQ (self->targetname, G->cu_string_null);
-	if (QI (t0))
-	{
-		t1 = QI (!self->impulse);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (qvnot (self->pos1));
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (qveq (self->avelocity, qk::VEC_ORIGIN));
-	}
-	if (t0 && QF (t1))
+	if (QCPP_SEQ (self->targetname, G->cu_string_null) && !self->impulse && qvnot (self->pos1) &&
+	    qveq (self->avelocity, qk::VEC_ORIGIN))
 	{
 		// makestatic(self);
 		bi::makestatic (self);
@@ -371,20 +340,17 @@ void cu_target_heal_setmax (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_heal_setmax);
-	float t0;
 	// if (self.max_health)
 	if (self->max_health != 0.0f)
 	{
 		// self.count = self.max_health - cu_activator.health;
-		t0 = self->max_health - E (G->cu_activator)->health;
-		self.set (&qfields::count, t0);
+		self.set (&qfields::count, self->max_health - E (G->cu_activator)->health);
 		// else
 		// self.count = cu_activator.max_health - cu_activator.health;
 	}
 	else
 	{
-		t0 = E (G->cu_activator)->max_health - E (G->cu_activator)->health;
-		self.set (&qfields::count, t0);
+		self.set (&qfields::count, E (G->cu_activator)->max_health - E (G->cu_activator)->health);
 		// if (self.cu_strength > 0)
 	}
 	if (self->cu_strength > 0.0f)
@@ -403,7 +369,7 @@ void cu_target_heal_do (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_heal_do);
 	float cu_h, t0;
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
+	int t1;
 	int cu_tgt;
 	// if (self.count > 0)
 	if (self->count > 0.0f)
@@ -418,25 +384,11 @@ void cu_target_heal_do (Ent self)
 		cu_h = self->healamount;
 		// if (self.target == cu_string_null &&
 	}
-	t0 = QCPP_SEQ (self->target, G->cu_string_null);
-	if (QI (t0))
-	{
-		// self.cu_target2 == cu_string_null &&
-		t1 = QI (QCPP_SEQ (self->cu_target2, G->cu_string_null));
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		// self.cu_target3 == cu_string_null &&
-		t1 = QI (QCPP_SEQ (self->cu_target3, G->cu_string_null));
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		// self.cu_target4 == cu_string_null)
-		t1 = QI (QCPP_SEQ (self->cu_target4, G->cu_string_null));
-	}
-	if (t0 && QF (t1))
+	// self.cu_target2 == cu_string_null &&
+	// self.cu_target3 == cu_string_null &&
+	// self.cu_target4 == cu_string_null)
+	if (QCPP_SEQ (self->target, G->cu_string_null) && QCPP_SEQ (self->cu_target2, G->cu_string_null) &&
+	    QCPP_SEQ (self->cu_target3, G->cu_string_null) && QCPP_SEQ (self->cu_target4, G->cu_string_null))
 	{
 		// cu_tgt = cu_activator;
 		cu_tgt = G->cu_activator.ofs ();
@@ -453,13 +405,7 @@ void cu_target_heal_do (Ent self)
 			return;
 		}
 		// if (cu_T_Heal(cu_tgt, cu_h, (self.spawnflags & 1)) && self.count > 0)
-		t0 = qc::cu_T_Heal (Ent (cu_tgt), cu_h, (float)((int)self->spawnflags & (int)1.0f));
-		t1 = QI (t0 != 0.0f);
-		if (t1)
-		{
-			t1 = QI (self->count > 0.0f);
-		}
-		if (t0 && QF (t1))
+		if (qc::cu_T_Heal (Ent (cu_tgt), cu_h, (float)((int)self->spawnflags & (int)1.0f)) && (self->count > 0.0f))
 		{
 			// self.count -= cu_h;
 			self.set (&qfields::count, self->count - cu_h);
@@ -485,11 +431,7 @@ void cu_target_heal_do (Ent self)
 		}
 		// if (cu_T_Heal(cu_tgt, cu_h, (self.spawnflags & 1)) && self.count > 0)
 		t0 = qc::cu_T_Heal (Ent (cu_tgt), cu_h, (float)((int)self->spawnflags & (int)1.0f));
-		t1 = QI (t0 != 0.0f);
-		if (t1)
-		{
-			t1 = QI (self->count > 0.0f);
-		}
+		t1 = QI ((t0 != 0.0f) && (self->count > 0.0f));
 		if (!(t0 && QF (t1)))
 			continue;
 		// self.count -= cu_h;
@@ -514,11 +456,7 @@ void cu_target_heal_do (Ent self)
 		}
 		// if (cu_T_Heal(cu_tgt, cu_h, (self.spawnflags & 1)) && self.count > 0)
 		t0 = qc::cu_T_Heal (Ent (cu_tgt), cu_h, (float)((int)self->spawnflags & (int)1.0f));
-		t1 = QI (t0 != 0.0f);
-		if (t1)
-		{
-			t1 = QI (self->count > 0.0f);
-		}
+		t1 = QI ((t0 != 0.0f) && (self->count > 0.0f));
 		if (!(t0 && QF (t1)))
 			continue;
 		// self.count -= cu_h;
@@ -543,11 +481,7 @@ void cu_target_heal_do (Ent self)
 		}
 		// if (cu_T_Heal(cu_tgt, cu_h, (self.spawnflags & 1)) && self.count > 0)
 		t0 = qc::cu_T_Heal (Ent (cu_tgt), cu_h, (float)((int)self->spawnflags & (int)1.0f));
-		t1 = QI (t0 != 0.0f);
-		if (t1)
-		{
-			t1 = QI (self->count > 0.0f);
-		}
+		t1 = QI ((t0 != 0.0f) && (self->count > 0.0f));
 		if (!(t0 && QF (t1)))
 			continue;
 		// self.count -= cu_h;
@@ -573,11 +507,7 @@ void cu_target_heal_do (Ent self)
 		}
 		// if (cu_T_Heal(cu_tgt, cu_h, (self.spawnflags & 1)) && self.count > 0)
 		t0 = qc::cu_T_Heal (Ent (cu_tgt), cu_h, (float)((int)self->spawnflags & (int)1.0f));
-		t1 = QI (t0 != 0.0f);
-		if (t1)
-		{
-			t1 = QI (self->count > 0.0f);
-		}
+		t1 = QI ((t0 != 0.0f) && (self->count > 0.0f));
 		if (!(t0 && QF (t1)))
 			continue;
 		// self.count -= cu_h;
@@ -591,7 +521,6 @@ void cu_target_heal_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_heal_use);
-	float t0, t1;
 	// if (self.cu_customflags & cu_CFL_LOCKED)
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
@@ -612,14 +541,8 @@ void cu_target_heal_use (Ent self)
 		// self.state = 1;
 		self.set (&qfields::state, 1.0f);
 		// if ((self.spawnflags & 8) && cu_activator.health >= 0 && cu_activator.max_health)
-		t0 = (float)((int)self->spawnflags & (int)8.0f);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (G->cu_activator)->health >= 0.0f;
-		}
-		t0 = t0 && t1;
-		if (t0 && E (G->cu_activator)->max_health)
+		if ((float)((int)self->spawnflags & (int)8.0f) && (E (G->cu_activator)->health >= 0.0f) &&
+		    E (G->cu_activator)->max_health)
 		{
 			// cu_target_heal_setmax();
 			qc::cu_target_heal_setmax (self);
@@ -697,7 +620,6 @@ void cu_target_kill_remove (Ent cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_kill_remove);
-	float t0, t1;
 	// if ((self.spawnflags & 1) == 0)
 	if ((float)((int)E (G->self)->spawnflags & (int)1.0f) == 0.0f)
 	{
@@ -707,13 +629,7 @@ void cu_target_kill_remove (Ent cu_t)
 		return;
 	}
 	// if ((cu_t.flags & cu_FL_MONSTER) && (cu_t.deadflag == cu_DEAD_NO))
-	t0 = (float)((int)E (cu_t)->flags & (int)qk::FL_MONSTER);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (cu_t)->deadflag == qk::DEAD_NO;
-	}
-	if (t0 && t1)
+	if ((float)((int)E (cu_t)->flags & (int)qk::FL_MONSTER) && (E (cu_t)->deadflag == qk::DEAD_NO))
 	{
 		// cu_T_Damage(cu_t, cu_activator, self, cu_t.health + 20, cu_DMGTYPE_SCRIPT);
 		qc::cu_T_Damage (cu_t, G->cu_activator, G->self, E (cu_t)->health + 20.0f, qk::cu_DMGTYPE_SCRIPT);
@@ -766,8 +682,7 @@ void cu_target_kill_rando ()
 		return;
 	}
 	// cu_randy = ceil( random() * self.cu_cnt );
-	F (OFS_RETURN) = qbi::random ();
-	cu_randy = qbi::ceil (F (OFS_RETURN) * E (G->self)->cu_cnt);
+	cu_randy = qbi::ceil (qbi::random () * E (G->self)->cu_cnt);
 	// cu_t = world;
 	cu_t = G->world.ofs ();
 	// if (self.target != cu_string_null) while ( cu_randy > 0 )
@@ -791,12 +706,7 @@ void cu_target_kill_rando ()
 		// }
 	}
 	// if (!cu_t && self.cu_target2 != cu_string_null) while ( cu_randy > 0 )
-	t0 = QCPP_ENOT (cu_t);
-	if (QI (t0))
-	{
-		t1 = QCPP_SNE (E (G->self)->cu_target2, G->cu_string_null);
-	}
-	if (t0 && t1)
+	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->cu_target2, G->cu_string_null))
 	{
 		for (;;)
 		{
@@ -816,12 +726,7 @@ void cu_target_kill_rando ()
 		// }
 	}
 	// if (!cu_t && self.cu_target3 != cu_string_null) while ( cu_randy > 0 )
-	t0 = QCPP_ENOT (cu_t);
-	if (QI (t0))
-	{
-		t1 = QCPP_SNE (E (G->self)->cu_target3, G->cu_string_null);
-	}
-	if (t0 && t1)
+	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->cu_target3, G->cu_string_null))
 	{
 		for (;;)
 		{
@@ -841,12 +746,7 @@ void cu_target_kill_rando ()
 		// }
 	}
 	// if (!cu_t && self.cu_target4 != cu_string_null) while ( cu_randy > 0 )
-	t0 = QCPP_ENOT (cu_t);
-	if (QI (t0))
-	{
-		t1 = QCPP_SNE (E (G->self)->cu_target4, G->cu_string_null);
-	}
-	if (t0 && t1)
+	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->cu_target4, G->cu_string_null))
 	{
 		for (;;)
 		{
@@ -866,12 +766,7 @@ void cu_target_kill_rando ()
 		// }
 	}
 	// if (!cu_t && self.killtarget != cu_string_null) while ( cu_randy > 0 )
-	t0 = QCPP_ENOT (cu_t);
-	if (QI (t0))
-	{
-		t1 = QCPP_SNE (E (G->self)->killtarget, G->cu_string_null);
-	}
-	if (t0 && t1)
+	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->killtarget, G->cu_string_null))
 	{
 		for (;;)
 		{
@@ -1051,10 +946,8 @@ void cu_target_kill (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_kill);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -1183,7 +1076,7 @@ void cu_target_autosave (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_autosave);
-	float t0;
+	float t90;
 	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -1193,11 +1086,10 @@ void cu_target_autosave (Ent self)
 		return;
 	}
 	// self.spawnflags = cu_not(self.spawnflags, cu_SPAWN_COOPONLY) | cu_SPAWN_NOTCOOP;
-	F (OFS_RETURN) = qc::cu_not (self->spawnflags, qk::cu_SPAWN_COOPONLY);
-	self.set (&qfields::spawnflags, (float)((int)F (OFS_RETURN) | (int)qk::cu_SPAWN_NOTCOOP));
+	t90 = qc::cu_not (self->spawnflags, qk::cu_SPAWN_COOPONLY);
+	self.set (&qfields::spawnflags, (float)((int)t90 | (int)qk::cu_SPAWN_NOTCOOP));
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -1219,12 +1111,9 @@ void cu_lavaball_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_lavaball_touch);
-	float t0;
 	// if (cu_CheckProjectilePassthru()) return cu_FALSE;
-	t0 = qc::cu_CheckProjectilePassthru (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_CheckProjectilePassthru (game::self ()) != 0.0f)
 	{
-		I (OFS_RETURN) = I (616);
 		return;
 	}
 	// if (other.takedamage)
@@ -1247,19 +1136,20 @@ void cu_lavaball_fly (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_lavaball_fly);
+	float t90, t91, t92;
 	int cu_fireball;
 	glm::vec3 cu_vel;
 	// cu_vel = self.movedir * self.speed;
 	cu_vel = self->movedir * self->speed;
 	// cu_vel_x += cu_crandom() * self.mangle_x;
-	F (OFS_RETURN) = qc::cu_crandom ();
-	cu_vel.x = cu_vel.x + (F (OFS_RETURN) * self->mangle.x);
+	t90 = qc::cu_crandom ();
+	cu_vel.x = cu_vel.x + (t90 * self->mangle.x);
 	// cu_vel_y += cu_crandom() * self.mangle_y;
-	F (OFS_RETURN) = qc::cu_crandom ();
-	cu_vel.y = cu_vel.y + (F (OFS_RETURN) * self->mangle.y);
+	t91 = qc::cu_crandom ();
+	cu_vel.y = cu_vel.y + (t91 * self->mangle.y);
 	// cu_vel_z += cu_crandom() * self.mangle_z;
-	F (OFS_RETURN) = qc::cu_crandom ();
-	cu_vel.z = cu_vel.z + (F (OFS_RETURN) * self->mangle.z);
+	t92 = qc::cu_crandom ();
+	cu_vel.z = cu_vel.z + (t92 * self->mangle.z);
 	// cu_fireball = cu_launch_lavamissile(self.origin, cu_vel);
 	cu_fireball = qc::cu_launch_lavamissile (self->origin, cu_vel).ofs ();
 	// cu_fireball.movetype = cu_MOVETYPE_TOSS;
@@ -1282,7 +1172,6 @@ void cu_lavaball_toggle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_lavaball_toggle);
-	float t0;
 	// self.state = !self.state;
 	self.set (&qfields::state, !self->state);
 	// if (!self.state)
@@ -1296,10 +1185,7 @@ void cu_lavaball_toggle (Ent self)
 	// self.think = cu_lavaball_idle;
 	self.set (&qfields::think, game::Fn (fnum::cu_lavaball_idle));
 	// self.nextthink = time + self.delay + random() * self.cu_rand;
-	t0 = G->time + self->delay;
-	F (OFS_RETURN) = qbi::random ();
-	t0 = t0 + (F (OFS_RETURN) * self->healamount);
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + self->delay) + (qbi::random () * self->healamount));
 	// }
 }
 
@@ -1308,12 +1194,8 @@ void cu_lavaball_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_lavaball_use);
-	float t0;
 	// self.nextthink = time + self.delay + random() * self.cu_rand;
-	t0 = G->time + self->delay;
-	F (OFS_RETURN) = qbi::random ();
-	t0 = t0 + (F (OFS_RETURN) * self->healamount);
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + self->delay) + (qbi::random () * self->healamount));
 	// self.think = cu_lavaball_fly;
 	self.set (&qfields::think, game::Fn (fnum::cu_lavaball_fly));
 	// }
@@ -1324,14 +1206,10 @@ void cu_lavaball_idle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_lavaball_idle);
-	float t0;
 	// cu_lavaball_fly();
 	qc::cu_lavaball_fly (self);
 	// self.nextthink = time + self.wait + random() * self.cu_rand;
-	t0 = G->time + self->wait;
-	F (OFS_RETURN) = qbi::random ();
-	t0 = t0 + (F (OFS_RETURN) * self->healamount);
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + self->wait) + (qbi::random () * self->healamount));
 	// }
 }
 
@@ -1356,10 +1234,8 @@ void cu_misc_fireball (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_fireball);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -1379,10 +1255,7 @@ void cu_misc_fireball (Ent self)
 		// self.think = cu_lavaball_idle;
 		self.set (&qfields::think, game::Fn (fnum::cu_lavaball_idle));
 		// self.nextthink = time + self.delay + (random() * self.cu_rand);
-		t0 = G->time + self->delay;
-		F (OFS_RETURN) = qbi::random ();
-		t0 = t0 + (F (OFS_RETURN) * self->healamount);
-		self.set (&qfields::nextthink, t0);
+		self.set (&qfields::nextthink, (G->time + self->delay) + (qbi::random () * self->healamount));
 		// else // targeted
 		// if (self.spawnflags & 2) // fire on trigger
 	}
@@ -1474,10 +1347,8 @@ void cu_target_multiprint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_multiprint);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}

@@ -13,9 +13,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int flags = 76;
@@ -29,9 +26,6 @@ constexpr int cu_target4 = 4277;
 constexpr int ideal_yaw = 85;
 constexpr int origin_z = 12;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -105,21 +99,14 @@ void cu_TallyHitpoints (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_TallyHitpoints);
-	float cu_num, t0;
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
+	float cu_num;
 	// if (!cvar("developer")) return;
-	t0 = bi::cvar (qstr::developer);
-	if (!QI (t0))
+	if (!QI (bi::cvar (qstr::developer)))
 	{
 		return;
 	}
 	// if (self.classname == "monster_boss" || self.classname == "monster_oldone")
-	t0 = QCPP_SEQ (self->classname, qstr::monster_boss);
-	if (!QI (t0))
-	{
-		t1 = QI (QCPP_SEQ (self->classname, qstr::monster_oldone));
-	}
-	if (t0 || QF (t1))
+	if (QCPP_SEQ (self->classname, qstr::monster_boss) || QCPP_SEQ (self->classname, qstr::monster_oldone))
 	{
 		// return;
 		return;
@@ -172,7 +159,6 @@ void cu_monster_spawnsetup_go (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_spawnsetup_go);
-	int t0;
 	// self.think = cu_SUB_Null;  // just to tidy up after ourselves
 	self.set (&qfields::think, game::Fn (fnum::cu_SUB_Null));
 	// if (self.targetname == cu_string_null)
@@ -190,12 +176,10 @@ void cu_monster_spawnsetup_go (Ent self)
 		return;
 	}
 	// if (cvar("developer"))
-	t0 = QI (bi::cvar (qstr::developer) != 0.0f);
-	if (t0)
+	if (bi::cvar (qstr::developer) != 0.0f)
 	{
 		// if (!cu_SUB_VerifyTriggerable())
-		t0 = QI (qc::cu_SUB_VerifyTriggerable (self));
-		if (!t0)
+		if (!QI (qc::cu_SUB_VerifyTriggerable (self)))
 		{
 			// " with unmatched targetname '", self.targetname);
 			qc::cu_dprint4 (qstr::triggered_spawn, self->classname, qstr::with_unmatched_targetname, self->targetname);
@@ -237,8 +221,6 @@ float cu_monster_spawnsetup (Ent self, game::Fn cu_spawnthink)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_spawnsetup);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	// cu_TallyHitpoints();
 	qc::cu_TallyHitpoints (self);
 	// if (!(self.spawnflags & cu_SPAWN_TRIGGERED))
@@ -258,10 +240,7 @@ float cu_monster_spawnsetup (Ent self, game::Fn cu_spawnthink)
 	// self.think = cu_monster_spawnsetup_go;
 	self.set (&qfields::think, game::Fn (fnum::cu_monster_spawnsetup_go));
 	// self.nextthink = time + 0.1 + random() * 0.05; // spread thinks to not ram quake to death with sub_verifytriggerable checks
-	t0 = G->time + 0.100000001f;
-	t1 = qbi::random () * 0.0500000007f;
-	t0 = t0 + t1;
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.0500000007f));
 	// return cu_TRUE;
 	return 1.0f;
 }
@@ -298,16 +277,8 @@ float cu_monster_check_enemy_activator (Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_check_enemy_activator);
-	float t0;
-	bool t1;
 	// if ((cu_activator.flags & (cu_FL_CLIENT|cu_FL_MONSTER)) && !cu_alive(cu_activator))
-	t0 = (float)((int)E (G->cu_activator)->flags & (int)40.0f);
-	t1 = t0 != 0.0f;
-	if (t1)
-	{
-		t1 = !qc::cu_alive (G->cu_activator);
-	}
-	if (t0 && t1)
+	if ((float)((int)E (G->cu_activator)->flags & (int)40.0f) && !qc::cu_alive (G->cu_activator))
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -321,8 +292,6 @@ float cu_monster_check_enemy_inheritance (Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_check_enemy_inheritance);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (!(cu_activator.flags & cu_FL_MONSTER))
 	if (!QI ((float)((int)E (G->cu_activator)->flags & (int)qk::FL_MONSTER)))
 	{
@@ -330,23 +299,15 @@ float cu_monster_check_enemy_inheritance (Ent)
 		return 0.0f;
 	}
 	// if (!cu_alive(cu_activator.enemy) && !cu_alive(cu_activator.cu_oldenemy))
-	t0 = !qc::cu_alive (Ent (QI (E (G->cu_activator)->enemy.bits ())));
-	if (QI (t0))
-	{
-		t1 = !qc::cu_alive (Ent (QI (E (G->cu_activator)->cu_oldenemy.bits ())));
-	}
-	if (t0 && t1)
+	if (!qc::cu_alive (Ent (QI (E (G->cu_activator)->enemy.bits ()))) &&
+	    !qc::cu_alive (Ent (QI (E (G->cu_activator)->cu_oldenemy.bits ()))))
 	{
 		// return cu_FALSE;
 		return 0.0f;
 	}
 	// if (!(cu_activator.enemy.classname == "player" || cu_activator.cu_oldenemy.classname == "player"))
-	t0 = QCPP_SEQ (E (E (G->cu_activator)->enemy)->classname, qstr::player);
-	if (!QI (t0))
-	{
-		t1 = QCPP_SEQ (E (E (G->cu_activator)->cu_oldenemy)->classname, qstr::player);
-	}
-	if (!(t0 || t1))
+	if (!(QCPP_SEQ (E (E (G->cu_activator)->enemy)->classname, qstr::player) ||
+	      QCPP_SEQ (E (E (G->cu_activator)->cu_oldenemy)->classname, qstr::player)))
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -392,12 +353,7 @@ Ent cu_find_touching (Ent self, float cu_onlymonsters)
 		if (!QI (t0))
 		{
 			// (cu_onlymonsters && !(cu_head.flags & cu_FL_MONSTER)) )
-			t1 = cu_onlymonsters != 0.0f;
-			if (QI (t1))
-			{
-				t1 = !(float)((int)E (cu_head)->flags & (int)qk::FL_MONSTER);
-			}
-			t1 = cu_onlymonsters && t1;
+			t1 = cu_onlymonsters && !(float)((int)E (cu_head)->flags & (int)qk::FL_MONSTER);
 		}
 		if (!(t0 || t1))
 			break;
@@ -415,10 +371,8 @@ void cu_mon_spawner_tryspawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_mon_spawner_tryspawn);
-	float t0;
 	// if (cu_find_touching(cu_TRUE))
-	t0 = qc::cu_find_touching (game::self (), 1.0f).bits ();
-	if (QI (t0))
+	if (QI (qc::cu_find_touching (game::self (), 1.0f).bits ()))
 	{
 		// self.nextthink = time + 0.25;
 		game::self ().set (&qfields::nextthink, G->time + 0.25f);
@@ -442,7 +396,7 @@ Ent cu_mon_spawner_use (game::Fn cu_spawnthink)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_mon_spawner_use);
 	const Ent self = game::self ();
-	float cu_pause, t0;
+	float cu_pause;
 	int cu_mon, t1;
 	// if (self.count == -4)
 	if (self->count == -4.0f)
@@ -461,9 +415,7 @@ Ent cu_mon_spawner_use (game::Fn cu_spawnthink)
 	// cu_mon.angles = self.angles;
 	Ent (cu_mon).set (&qfields::angles, self->angles);
 	// cu_pause = self.wait + random() * self.cu_rand;
-	t0 = self->wait;
-	F (OFS_RETURN) = qbi::random ();
-	cu_pause = t0 + (F (OFS_RETURN) * self->healamount);
+	cu_pause = self->wait + (qbi::random () * self->healamount);
 	// cu_mon.nextthink = time + cu_pause;
 	Ent (cu_mon).set (&qfields::nextthink, G->time + cu_pause);
 	// cu_mon.spawnflags = self.spawnflags;
@@ -537,21 +489,11 @@ Ent cu_mon_spawner_use (game::Fn cu_spawnthink)
 		}
 		// if ( !self.enemy && (self.spawnflags & cu_SPAWN_INSTAWAKE) && cu_monster_check_enemy_activator(cu_mon) )
 	}
-	t0 = QCPP_ENOT (self->enemy);
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_INSTAWAKE));
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		F (OFS_RETURN) = qc::cu_monster_check_enemy_activator (Ent (cu_mon));
-	}
-	if (t0 && F (OFS_RETURN))
+	if (QCPP_ENOT (self->enemy) && (float)((int)self->spawnflags & (int)qk::cu_SPAWN_INSTAWAKE) &&
+	    qc::cu_monster_check_enemy_activator (Ent (cu_mon)))
 	{
 		// if (cu_monster_check_enemy_inheritance(cu_mon))
-		t0 = qc::cu_monster_check_enemy_inheritance (Ent (cu_mon)) != 0.0f;
-		if (QI (t0))
+		if (qc::cu_monster_check_enemy_inheritance (Ent (cu_mon)) != 0.0f)
 		{
 			// cu_mon.enemy = cu_activator.enemy;
 			Ent (cu_mon).set (&qfields::enemy, E (G->cu_activator)->enemy);
@@ -608,7 +550,6 @@ void cu_monster_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_use);
-	float t0;
 	// if (self.health <= 0)
 	if (self->health <= 0.0f)
 	{
@@ -622,8 +563,7 @@ void cu_monster_use (Ent self)
 		return;
 	}
 	// if (cu_has_invis(cu_activator))
-	t0 = qc::cu_has_invis (G->cu_activator) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_has_invis (G->cu_activator) != 0.0f)
 	{
 		// return;
 		return;
@@ -635,14 +575,12 @@ void cu_monster_use (Ent self)
 		return;
 	}
 	// if (!cu_monster_check_enemy_activator(self)) return;
-	t0 = qc::cu_monster_check_enemy_activator (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_monster_check_enemy_activator (self)))
 	{
 		return;
 	}
 	// if (cu_monster_check_enemy_inheritance(self))
-	t0 = qc::cu_monster_check_enemy_inheritance (self) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_monster_check_enemy_inheritance (self) != 0.0f)
 	{
 		// self.enemy = cu_activator.enemy;
 		self.set (&qfields::enemy, E (G->cu_activator)->enemy);
@@ -793,30 +731,9 @@ void cu_monster_death_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_death_use);
 	const Ent self = game::self ();
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (!self.target && !self.cu_target2 && !self.cu_target3 && !self.cu_target4 && !self.killtarget)
-	t0 = QI (QCPP_SNOT (self->target));
-	if (t0)
-	{
-		t1 = QI (QCPP_SNOT (self->cu_target2));
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (QCPP_SNOT (self->cu_target3));
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (QCPP_SNOT (self->cu_target4));
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (QCPP_SNOT (self->killtarget));
-	}
-	if (QF (t0) && QF (t1))
+	if (QCPP_SNOT (self->target) && QCPP_SNOT (self->cu_target2) && QCPP_SNOT (self->cu_target3) &&
+	    QCPP_SNOT (self->cu_target4) && QCPP_SNOT (self->killtarget))
 	{
 		// return;
 		return;
@@ -843,8 +760,7 @@ void cu_monster_death_use ()
 		G->cu_activator = self->enemy;
 		// if (cu_monster_alt_use((self.enemy.flags & cu_FL_CLIENT), cu_TRUE, cu_TRUE, cu_TRUE))
 	}
-	t0 = QI (qc::cu_monster_alt_use ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT), 1.0f, 1.0f, 1.0f) != 0.0f);
-	if (t0)
+	if (qc::cu_monster_alt_use ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT), 1.0f, 1.0f, 1.0f) != 0.0f)
 	{
 		// return;
 		return;
@@ -859,31 +775,23 @@ void cu_monster_start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_start);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float t0;
 	int cu_tdeath;
-	glm::vec3 v0;
 	// if (self.cu_rmovedir != cu_VEC_ORIGIN)
 	if (qvne (self->cu_finaldest, qk::VEC_ORIGIN))
 	{
 		// makevectors(self.angles);
 		bi::makevectors (self->angles);
 		// self.movedir = v_forward * self.cu_rmovedir_x + v_right * self.cu_rmovedir_y + v_up * self.cu_rmovedir_z;
-		v0 = G->v_forward * self->cu_finaldest.x;
-		v0 = v0 + (G->v_right * self->cu_finaldest.y);
-		v0 = v0 + (G->v_up * self->cu_finaldest.z);
-		self.set (&qfields::movedir, v0);
+		self.set (&qfields::movedir,
+		          ((G->v_forward * self->cu_finaldest.x) + (G->v_right * self->cu_finaldest.y)) +
+		              (G->v_up * self->cu_finaldest.z));
 	}
 	// if (time > 2)
 	if (G->time > 2.0f)
 	{
 		// if ((self.cu_type != "zombie" || !(self.spawnflags & cu_SPAWN_LYING))) // lying zombies are nonsolid
-		t0 = QCPP_SNE (self->cu_type, qstr::zombie);
-		if (!QI (t0))
-		{
-			t1 = !(float)((int)self->spawnflags & (int)qk::SPAWN_LYING);
-		}
-		t0 = t0 || t1;
+		t0 = QCPP_SNE (self->cu_type, qstr::zombie) || !(float)((int)self->spawnflags & (int)qk::SPAWN_LYING);
 		if (QI (t0))
 		{
 			// entity cu_tdeath = cu_spawn_tdeath(self.origin, self);
@@ -918,7 +826,7 @@ void cu_monster_start_go ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_start_go);
-	int cu_pathgoal, t2, t3;
+	int cu_pathgoal;
 	glm::vec3 cu_wtt;
 	// self.takedamage = cu_DAMAGE_AIM;
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
@@ -956,13 +864,8 @@ void cu_monster_start_go ()
 		}
 		// if (self.enemy.flags & cu_FL_NOTARGET || self.enemy.movetype == cu_MOVETYPE_NOCLIP)
 	}
-	t2 = QI ((float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_NOTARGET));
-	t3 = QI (QF (t2) != 0.0f);
-	if (!t3)
-	{
-		t3 = QI (E (E (G->self)->enemy)->movetype == qk::MOVETYPE_NOCLIP);
-	}
-	if (QF (t2) || QF (t3))
+	if ((float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_NOTARGET) ||
+	    (E (E (G->self)->enemy)->movetype == qk::MOVETYPE_NOCLIP))
 	{
 		// self.enemy = world;
 		game::self ().set (&qfields::enemy, G->world);
@@ -1018,8 +921,7 @@ void cu_monster_start_go ()
 		QCALLD (E (G->self)->cu_th_stand);
 		// self.nextthink = time + random()*0.1 + 0.05;
 	}
-	t2 = QI (qbi::random () * 0.100000001f);
-	game::self ().set (&qfields::nextthink, (G->time + QF (t2)) + 0.0500000007f);
+	game::self ().set (&qfields::nextthink, (G->time + (qbi::random () * 0.100000001f)) + 0.0500000007f);
 	// }
 }
 
@@ -1028,8 +930,6 @@ void cu_walkmonster_start_go ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_walkmonster_start_go);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	int t0;
 	glm::vec3 v0;
 	// self.movetype = cu_MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
@@ -1040,19 +940,13 @@ void cu_walkmonster_start_go ()
 		bi::makevectors (E (G->self)->angles);
 		// self.movedir = v_forward * self.cu_rmovedir_x + v_right * self.cu_rmovedir_y + v_up * self.cu_rmovedir_z;
 		v0 = G->v_forward * E (G->self)->cu_finaldest.x;
-		v0 = v0 + (G->v_right * E (G->self)->cu_finaldest.y);
-		v0 = v0 + (G->v_up * E (G->self)->cu_finaldest.z);
-		game::self ().set (&qfields::movedir, v0);
+		game::self ().set (&qfields::movedir,
+		                   (v0 + (G->v_right * E (G->self)->cu_finaldest.y)) + (G->v_up * E (G->self)->cu_finaldest.z));
 		// self.cu_rmovedir = cu_VEC_ORIGIN;
 		QSETV3 (G->self, fld::cu_rmovedir, 799631, qk::VEC_ORIGIN);
 	}
 	// if (self.movedir == cu_VEC_ORIGIN && !(self.spawnflags & cu_SPAWN_TRIGGERED) ) // always put telespawned monsters where the mapper wants
-	t0 = QI (qveq (E (G->self)->movedir, qk::VEC_ORIGIN));
-	if (t0)
-	{
-		t1 = !(float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TRIGGERED);
-	}
-	if (QF (t0) && t1)
+	if (qveq (E (G->self)->movedir, qk::VEC_ORIGIN) && !(float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TRIGGERED))
 	{
 		// self.origin_z = self.origin_z + 1; // raise off floor a bit
 		QSETF (G->self, fld::origin_z, 799643, E (G->self)->origin.z + 1.0f);
@@ -1060,8 +954,7 @@ void cu_walkmonster_start_go ()
 		bi::droptofloor ();
 	}
 	// if (!walkmove(0,0))
-	t0 = QI (bi::walkmove (0.0f, 0.0f));
-	if (!t0)
+	if (!QI (bi::walkmove (0.0f, 0.0f)))
 	{
 		// dprint ("walkmonster in wall at: ");
 		bi::dprint (qstr::walkmonster_in_wall_at);
@@ -1079,13 +972,7 @@ void cu_walkmonster_start_go ()
 	// self.view_ofs = '0 0 25';
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// if (self.spawnflags & cu_SPAWN_TRIGGERED && self.movedir != cu_VEC_ORIGIN)
-	t0 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TRIGGERED));
-	t1 = QF (t0) != 0.0f;
-	if (QI (t1))
-	{
-		t1 = qvne (E (G->self)->movedir, qk::VEC_ORIGIN);
-	}
-	if (QF (t0) && t1)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TRIGGERED) && qvne (E (G->self)->movedir, qk::VEC_ORIGIN))
 	{
 		// self.velocity = self.movedir;
 		game::self ().set (&qfields::velocity, E (G->self)->movedir);
@@ -1122,7 +1009,6 @@ void cu_flymonster_start_go ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_flymonster_start_go);
-	int t0;
 	// self.movetype = cu_MOVETYPE_FLY;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// if (self.oldorigin != cu_VEC_ORIGIN)
@@ -1140,8 +1026,7 @@ void cu_flymonster_start_go ()
 	// self.view_ofs = '0 0 25';
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// if (!walkmove(0,0))
-	t0 = QI (bi::walkmove (0.0f, 0.0f));
-	if (!t0)
+	if (!QI (bi::walkmove (0.0f, 0.0f)))
 	{
 		// dprint ("flymonster in wall at: ");
 		// dprint (vtos(self.origin));
@@ -1288,10 +1173,8 @@ void cu_nomonster_sleep ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_nomonster_sleep);
 	const Ent self = game::self ();
-	float t0;
 	// if (cu_nomonster_findtarget())
-	t0 = qc::cu_nomonster_findtarget (self) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_nomonster_findtarget (self) != 0.0f)
 	{
 		// cu_sight_entity = self;
 		G->cu_sight_entity = G->self;
@@ -1417,7 +1300,6 @@ void cu_nomonster_go (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_nomonster_go);
-	int t0;
 	// self.solid = cu_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	// self.movetype = cu_MOVETYPE_FLY;
@@ -1429,9 +1311,7 @@ void cu_nomonster_go (Ent self)
 	// self.view_ofs = '0 0 25';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// self.nextthink = time + 0.2 + random();
-	t0 = QI (G->time + 0.200000003f);
-	t0 = QI (QF (t0) + qbi::random ());
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, (G->time + 0.200000003f) + qbi::random ());
 	// }
 }
 
@@ -1440,41 +1320,21 @@ float cu_nomonster (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_nomonster);
-	float t0;
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
+	int t1;
 	// if (cvar("nomonsters") == 0)
-	t0 = bi::cvar (qstr::nomonsters) == 0.0f;
-	if (QI (t0))
+	if (bi::cvar (qstr::nomonsters) == 0.0f)
 	{
 		// return cu_FALSE;
 		return 0.0f;
 	}
 	// if (self.target == cu_string_null &&
-	t0 = QCPP_SEQ (self->target, G->cu_string_null);
-	if (QI (t0))
-	{
-		// self.cu_target2 == cu_string_null &&
-		t1 = QI (QCPP_SEQ (self->cu_target2, G->cu_string_null));
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		// self.cu_target3 == cu_string_null &&
-		t1 = QI (QCPP_SEQ (self->cu_target3, G->cu_string_null));
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		// self.cu_target4 == cu_string_null &&
-		t1 = QI (QCPP_SEQ (self->cu_target4, G->cu_string_null));
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		// self.killtarget == cu_string_null)
-		t1 = QI (QCPP_SEQ (self->killtarget, G->cu_string_null));
-	}
-	if (t0 && QF (t1))
+	// self.cu_target2 == cu_string_null &&
+	// self.cu_target3 == cu_string_null &&
+	// self.cu_target4 == cu_string_null &&
+	// self.killtarget == cu_string_null)
+	if (QCPP_SEQ (self->target, G->cu_string_null) && QCPP_SEQ (self->cu_target2, G->cu_string_null) &&
+	    QCPP_SEQ (self->cu_target3, G->cu_string_null) && QCPP_SEQ (self->cu_target4, G->cu_string_null) &&
+	    QCPP_SEQ (self->killtarget, G->cu_string_null))
 	{
 		// remove(self);
 		bi::remove (self);
@@ -1487,12 +1347,7 @@ float cu_nomonster (Ent self)
 	t1 = QCPP_ADDRESS (self, fld::flags, 799944);
 	QCPP_STOREP (t1, QI (self->flags + qk::FL_MONSTER));
 	// if (self.targetname != cu_string_null && self.spawnflags & cu_SPAWN_TRIGGERED)
-	t0 = QCPP_SNE (self->targetname, G->cu_string_null);
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_TRIGGERED));
-	}
-	if (t0 && QF (t1))
+	if (QCPP_SNE (self->targetname, G->cu_string_null) && (float)((int)self->spawnflags & (int)qk::cu_SPAWN_TRIGGERED))
 	{
 		// self.use = cu_nomonster_go;
 		self.set (&qfields::use, game::Fn (fnum::cu_nomonster_go));

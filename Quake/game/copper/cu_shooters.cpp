@@ -12,17 +12,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
 constexpr int cu_nextmovesound = 4306;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -231,15 +225,10 @@ void cu_shooter_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shooter_think);
-	float t0, t1;
 	// cu_spikeshooter_fire ();
 	qc::cu_spikeshooter_fire (self);
 	// self.nextthink = time + self.wait + self.cu_rand * random();
-	t0 = G->time + self->wait;
-	t1 = self->healamount;
-	t1 = t1 * qbi::random ();
-	t0 = t0 + t1;
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, (G->time + self->wait) + (self->healamount * qbi::random ()));
 	// }
 }
 
@@ -285,18 +274,15 @@ void cu_trap_spikeshooter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trap_spikeshooter);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
 	// cu_SetMovedir ();
 	qc::cu_SetMovedir (self);
 	// self.volume = cu_zeroconvertdefault_saturate(self.volume, 1);
-	F (OFS_RETURN) = qc::cu_zeroconvertdefault_saturate (self->volume, 1.0f);
-	self.set (&qfields::volume, F (OFS_RETURN));
+	self.set (&qfields::volume, qc::cu_zeroconvertdefault_saturate (self->volume, 1.0f));
 	// self.use = cu_shooter_once_think;
 	self.set (&qfields::use, game::Fn (fnum::cu_shooter_once_think));
 	// if (self.spawnflags & (cu_SF_SHOOT_OGRENADE | cu_SF_SHOOT_ROCKET))
@@ -309,8 +295,7 @@ void cu_trap_spikeshooter (Ent self)
 			self.set (&qfields::deathtype, qstr::blew_up);
 		}
 		// self.speed = cu_zeroconvertdefault(self.speed, 400);
-		F (OFS_RETURN) = qc::cu_zeroconvertdefault (self->speed, 400.0f);
-		self.set (&qfields::speed, F (OFS_RETURN));
+		self.set (&qfields::speed, qc::cu_zeroconvertdefault (self->speed, 400.0f));
 	}
 	// if (self.spawnflags & cu_SF_SHOOT_LASER)
 	if ((float)((int)self->spawnflags & (int)qk::cu_SF_SHOOT_LASER) != 0.0f)
@@ -354,10 +339,8 @@ void cu_trap_shooter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trap_shooter);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -378,10 +361,7 @@ void cu_trap_shooter (Ent self)
 		self.set (&qfields::wait, 1.0f);
 	}
 	// self.nextthink = self.nextthink + self.delay + self.wait + self.ltime;
-	t0 = self->nextthink + self->delay;
-	t0 = t0 + self->wait;
-	t0 = t0 + self->ltime;
-	self.set (&qfields::nextthink, t0);
+	self.set (&qfields::nextthink, ((self->nextthink + self->delay) + self->wait) + self->ltime);
 	// self.think = cu_shooter_think;
 	self.set (&qfields::think, game::Fn (fnum::cu_shooter_think));
 	// }
@@ -836,28 +816,21 @@ void cu_trap_lightning (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trap_lightning);
-	float t0;
-	glm::vec3 v0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
 	// cu_SetMovedir();
 	qc::cu_SetMovedir (self);
 	// if (vlen(self.movedir) < 32)
-	t0 = qbi::vlen (self->movedir) < 32.0f;
-	if (QI (t0))
+	if (qbi::vlen (self->movedir) < 32.0f)
 	{
 		// self.movedir = normalize(self.movedir) * 768;
-		v0 = qbi::normalize (self->movedir) * 768.0f;
-		self.set (&qfields::movedir, v0);
+		self.set (&qfields::movedir, qbi::normalize (self->movedir) * 768.0f);
 	}
 	// self.cu_strength = cu_min(3, cu_max(1, self.cu_strength));
-	F (OFS_RETURN) = qc::cu_max (1.0f, self->cu_strength);
-	F (OFS_RETURN) = qc::cu_min (3.0f, F (OFS_RETURN));
-	self.set (&qfields::cu_strength, F (OFS_RETURN));
+	self.set (&qfields::cu_strength, qc::cu_min (3.0f, qc::cu_max (1.0f, self->cu_strength)));
 	// precache_sound ("weapons/lstart.wav");
 	bi::precache_sound (qstr::weapons_lstart_wav);
 	// precache_sound ("misc/power.wav");
@@ -865,8 +838,7 @@ void cu_trap_lightning (Ent self)
 	// precache_sound ("weapons/lhit.wav");
 	bi::precache_sound (qstr::weapons_lhit_wav);
 	// self.volume = cu_zeroconvertdefault_saturate(self.volume, 1);
-	F (OFS_RETURN) = qc::cu_zeroconvertdefault_saturate (self->volume, 1.0f);
-	self.set (&qfields::volume, F (OFS_RETURN));
+	self.set (&qfields::volume, qc::cu_zeroconvertdefault_saturate (self->volume, 1.0f));
 	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
 	// self.count = 0;

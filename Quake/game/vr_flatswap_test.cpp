@@ -17,16 +17,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -486,7 +480,7 @@ void VR_FSW_DropAll (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_DropAll);
-	float i, t0;
+	float i;
 	int b, ternary;
 	// for(i = 0; i < 2; i++)
 	i = 0.0f;
@@ -513,15 +507,13 @@ void VR_FSW_DropAll (Ent p)
 		}
 		else
 		{
-			t0 = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs () == b;
-			if (QI (t0))
+			if (qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs () == b)
 			{
 				// VR_Hand_Release(p, cVR_MainHand, "test");
 				qc::VR_Hand_Release (p, qk::cVR_MainHand, qstr::test);
 			}
 			// if(VR_Carry_Held(p, cVR_OffHand) == b)
-			t0 = qc::VR_Carry_Held (p, qk::cVR_OffHand).ofs () == b;
-			if (QI (t0))
+			if (qc::VR_Carry_Held (p, qk::cVR_OffHand).ofs () == b)
 			{
 				// VR_Hand_Release(p, cVR_OffHand, "test");
 				qc::VR_Hand_Release (p, qk::cVR_OffHand, qstr::test);
@@ -578,7 +570,7 @@ void VR_FSW_Weapons (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Weapons);
-	float w, seen, om, oo, t0, t4;
+	float w, seen, om, oo, t0;
 	int t5;
 	// float w = VR_FSW_Weapon(vr_fsw_case);
 	w = qc::VR_FSW_Weapon (G->vr_fsw_case);
@@ -632,11 +624,9 @@ void VR_FSW_Weapons (Ent p)
 	if (G->vr_fsw_s == 3.0f)
 	{
 		// float om = VRGetEntWeapon(p, cVR_MainHand);
-		t0 = E (p)->weapon;
-		om = t0 + (E (p)->weapon2 * 0.0f);
+		om = E (p)->weapon + (E (p)->weapon2 * 0.0f);
 		// float oo = VRGetEntWeapon(p, cVR_OffHand);
-		t4 = E (p)->weapon2;
-		oo = (E (p)->weapon * 0.0f) + t4;
+		oo = (E (p)->weapon * 0.0f) + E (p)->weapon2;
 		// VR_Test_Check(oo == w && om == WID_FIST, sprintf("weapon %g: now in the left hand (left %g, right %g)", w, oo, om));
 		t5 = QI ((oo == w) && (om == 0.0f));
 		bi::sprintf (qstr::weapon_g_now_in_the_left, w, oo, om);
@@ -777,10 +767,7 @@ void VR_FSW_Melee (Ent p, float first)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Melee);
-	float t1 = F (77505); // (read before written on a path: the VM's slot)
-	float t6 = F (77510); // (read before written on a path: the VM's slot)
-	float w, kind, ternary, t0, t2, t4, t7, t10;
-	int t11 = I (86082); // (read before written on a path: the VM's slot)
+	float w, kind, t7;
 	int t3;
 	// vr_fsw_case = max(vr_fsw_case, first);
 	G->vr_fsw_case = qbi::max_ (G->vr_fsw_case, first);
@@ -792,17 +779,7 @@ void VR_FSW_Melee (Ent p, float first)
 	if (G->vr_fsw_s == 0.0f)
 	{
 		// if(vr_fsw_case >= VR_FSW_MELEE_CASES || (kind && !cvar_hget(cvarh_vr_ad_mounted)))
-		t0 = G->vr_fsw_case >= qk::VR_FSW_MELEE_CASES;
-		if (!QI (t0))
-		{
-			t1 = kind != 0.0f;
-			if (QI (t1))
-			{
-				t1 = !qbi::cvar_hget (G->cvarh_vr_ad_mounted);
-			}
-			t1 = kind && t1;
-		}
-		if (t0 || t1)
+		if ((G->vr_fsw_case >= qk::VR_FSW_MELEE_CASES) || (kind && !qbi::cvar_hget (G->cvarh_vr_ad_mounted)))
 		{
 			// if(kind)
 			if (kind != 0.0f)
@@ -827,8 +804,7 @@ void VR_FSW_Melee (Ent p, float first)
 			// VR_ADMelee_Ensure(kind);
 			qc::VR_ADMelee_Ensure (kind);
 			// VR_ADMelee_Hand(p, cVR_MainHand, VR_ADMelee_Flags(kind));
-			F (OFS_RETURN) = qc::VR_ADMelee_Flags (kind);
-			qc::VR_ADMelee_Hand (p, qk::cVR_MainHand, F (OFS_RETURN));
+			qc::VR_ADMelee_Hand (p, qk::cVR_MainHand, qc::VR_ADMelee_Flags (kind));
 			// else
 			// localcmd(sprintf("wait\nimpulse %g\n", 150 + w));
 		}
@@ -855,21 +831,13 @@ void VR_FSW_Melee (Ent p, float first)
 	if (G->vr_fsw_s == 2.0f)
 	{
 		// if(!VR_FSW_Watched(w, "right to left"))
-		t0 = qc::VR_FSW_Watched (w, qstr::right_to_left);
-		if (!QI (t0))
+		if (!QI (qc::VR_FSW_Watched (w, qstr::right_to_left)))
 		{
 			// return;
 			return;
 		}
 		// VR_Test_Check(VRGetEntWeapon(p, cVR_OffHand) == w && VRGetEntWeapon(p, cVR_MainHand) == WID_FIST,
-		t2 = E (p)->weapon2;
-		t3 = QI (((E (p)->weapon * 0.0f) + t2) == w);
-		if (t3)
-		{
-			t4 = E (p)->weapon;
-			t6 = (t4 + (E (p)->weapon2 * 0.0f)) == 0.0f;
-		}
-		t3 = QI (QF (t3) && t6);
+		t3 = QI ((((E (p)->weapon * 0.0f) + E (p)->weapon2) == w) && ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 0.0f));
 		// sprintf("weapon %g, stance %g: now in the left hand", w, vr_fsw_stance));
 		bi::sprintf (qstr::weapon_g_stance_g_now_in, w, G->vr_fsw_stance);
 		qc::VR_Test_Check (QF (t3), Str (QI (F (OFS_RETURN))));
@@ -884,34 +852,18 @@ void VR_FSW_Melee (Ent p, float first)
 	if (G->vr_fsw_s == 3.0f)
 	{
 		// if(!VR_FSW_Watched(w, "left to right"))
-		t3 = QI (qc::VR_FSW_Watched (w, qstr::left_to_right));
-		if (!t3)
+		if (!QI (qc::VR_FSW_Watched (w, qstr::left_to_right)))
 		{
 			// return;
 			return;
 		}
 		// VR_Test_Check(VRGetEntWeapon(p, cVR_MainHand) == w && VRGetEntWeapon(p, cVR_OffHand) == WID_FIST,
-		t3 = QI (E (p)->weapon);
-		t7 = (QF (t3) + (E (p)->weapon2 * 0.0f)) == w;
-		if (QI (t7))
-		{
-			t10 = E (p)->weapon2;
-			t11 = QI (((E (p)->weapon * 0.0f) + t10) == 0.0f);
-		}
-		t7 = t7 && QF (t11);
+		t7 = ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == w) && (((E (p)->weapon * 0.0f) + E (p)->weapon2) == 0.0f);
 		// sprintf("weapon %g, stance %g: back in the right hand", w, vr_fsw_stance));
 		bi::sprintf (qstr::weapon_g_stance_g_back_in, w, G->vr_fsw_stance);
 		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
 		// vr_fsw_stance = vr_fsw_stance ? 0 : 1; // (each weapon: the stance off, then on)
-		if (G->vr_fsw_stance != 0.0f)
-		{
-			ternary = 0.0f;
-		}
-		else
-		{
-			ternary = 1.0f;
-		}
-		G->vr_fsw_stance = ternary;
+		G->vr_fsw_stance = G->vr_fsw_stance != 0.0f ? 0.0f : 1.0f;
 		// if(!vr_fsw_stance)
 		if (!QI (G->vr_fsw_stance))
 		{
@@ -931,16 +883,17 @@ void VR_FSW_Things (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Things);
-	float t6 = F (77533); // (read before written on a path: the VM's slot)
-	float m, o, seen, want, ternary, wm, wo, h, hand, ternary_77517, d, t0, t4;
-	int what, ternary_77506, tm, to, wantM, ternary_77512, wantO, ternary_77514, b, ternary_77520, t5;
+	int t90;
+	float t6;
+	float m, o, seen, want, wm, wo, h, hand, d, t0;
+	int what, tm, to, wantM, wantO, b, t5;
 	// float m = VR_FSW_Holds(vr_fsw_case, cVR_MainHand);
 	m = qc::VR_FSW_Holds (G->vr_fsw_case, qk::cVR_MainHand);
 	// float o = VR_FSW_Holds(vr_fsw_case, cVR_OffHand);
 	o = qc::VR_FSW_Holds (G->vr_fsw_case, qk::cVR_OffHand);
 	// string what = sprintf("%s right, %s left", VR_FSW_HoldName(m), VR_FSW_HoldName(o));
-	I (OFS_RETURN) = qc::VR_FSW_HoldName (m).id ();
-	t0 = F (OFS_RETURN);
+	t90 = qc::VR_FSW_HoldName (m).id ();
+	t0 = QF (t90);
 	I (OFS_RETURN) = qc::VR_FSW_HoldName (o).id ();
 	what = bi::sprintf (qstr::s_right_s_left, t0, F (OFS_RETURN)).id ();
 	// if(vr_fsw_s == 0)
@@ -977,26 +930,13 @@ void VR_FSW_Things (Ent p)
 		// float seen = cvar_hget(cvarh_vr_flat_swap_seen);
 		seen = qbi::cvar_hget (G->cvarh_vr_flat_swap_seen);
 		// float want = m == 3 ? 0 : 1;
-		if (m == 3.0f)
-		{
-			ternary = 0.0f;
-		}
-		else
-		{
-			ternary = 1.0f;
-		}
-		want = ternary;
+		want = m == 3.0f ? 0.0f : 1.0f;
 		// VR_Test_Check(seen == want, sprintf("%s: %s (seen %g)", what, want ? "the hands meet" : "nothing to change, nothing drawn", seen));
 		t0 = seen == want;
-		if (want != 0.0f)
-		{
-			ternary_77506 = qstr::the_hands_meet.id ();
-		}
-		else
-		{
-			ternary_77506 = qstr::nothing_to_change_nothing_drawn.id ();
-		}
-		bi::sprintf (qstr::s_s_seen_g, what, ternary_77506, seen);
+		bi::sprintf (qstr::s_s_seen_g,
+		             what,
+		             want != 0.0f ? qstr::the_hands_meet.id () : qstr::nothing_to_change_nothing_drawn.id (),
+		             seen);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_FSW_To(3, 60);
 		qc::VR_FSW_To (3.0f, 60.0f);
@@ -1007,11 +947,9 @@ void VR_FSW_Things (Ent p)
 	if (G->vr_fsw_s == 3.0f)
 	{
 		// float wm = VRGetEntWeapon(p, cVR_MainHand) == WID_SHOTGUN;
-		t0 = E (p)->weapon;
-		wm = (t0 + (E (p)->weapon2 * 0.0f)) == 4.0f;
+		wm = (E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 4.0f;
 		// float wo = VRGetEntWeapon(p, cVR_OffHand) == WID_SHOTGUN;
-		t4 = E (p)->weapon2;
-		wo = ((E (p)->weapon * 0.0f) + t4) == 4.0f;
+		wo = ((E (p)->weapon * 0.0f) + E (p)->weapon2) == 4.0f;
 		// entity tm = VR_Carry_Held(p, cVR_MainHand);
 		tm = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs ();
 		// entity to = VR_Carry_Held(p, cVR_OffHand);
@@ -1028,32 +966,11 @@ void VR_FSW_Things (Ent p)
 		}
 		else
 		{
-			if (o == 2.0f)
-			{
-				ternary_77512 = G->vr_fsw_bo.ofs ();
-			}
-			else
-			{
-				ternary_77512 = G->world.ofs ();
-			}
-			wantM = ternary_77512;
+			wantM = o == 2.0f ? G->vr_fsw_bo.ofs () : G->world.ofs ();
 			// entity wantO = m == 2 ? vr_fsw_bm : world;
-			if (m == 2.0f)
-			{
-				ternary_77514 = G->vr_fsw_bm.ofs ();
-			}
-			else
-			{
-				ternary_77514 = G->world.ofs ();
-			}
-			wantO = ternary_77514;
+			wantO = m == 2.0f ? G->vr_fsw_bm.ofs () : G->world.ofs ();
 			// VR_Test_Check(wm == (o == 1) && wo == (m == 1), sprintf("%s: the shotguns changed hands (right %g, left %g)", what, wm, wo));
-			t5 = QI (wm == (o == 1.0f));
-			if (t5)
-			{
-				t6 = wo == (m == 1.0f);
-			}
-			t5 = QI (QF (t5) && t6);
+			t5 = QI ((wm == (o == 1.0f)) && (wo == (m == 1.0f)));
 			bi::sprintf (qstr::s_the_shotguns_changed_hands_right, what, wm, wo);
 			qc::VR_Test_Check (QF (t5), Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(tm == wantM && to == wantO, sprintf("%s: the bricks changed hands (right %s, left %s)", what,
@@ -1069,15 +986,7 @@ void VR_FSW_Things (Ent p)
 				if (!(h < 2.0f))
 					break;
 				// float hand = h == 0 ? cVR_OffHand : cVR_MainHand;
-				if (h == 0.0f)
-				{
-					ternary_77517 = 0.0f;
-				}
-				else
-				{
-					ternary_77517 = qk::cVR_MainHand;
-				}
-				hand = ternary_77517;
+				hand = h == 0.0f ? 0.0f : qk::cVR_MainHand;
 				// entity b = VR_Carry_Held(p, hand);
 				b = qc::VR_Carry_Held (p, hand).ofs ();
 				// if(b == world)
@@ -1092,15 +1001,10 @@ void VR_FSW_Things (Ent p)
 					                                (E (p)->offhandpos * float (hand == qk::cVR_OffHand))));
 					// VR_Test_Check(d < 16, sprintf("%s: the brick in the %s hand, %.1f units off it", what, hand == cVR_MainHand ? "right" : "left", d));
 					t6 = d < 16.0f;
-					if (hand == qk::cVR_MainHand)
-					{
-						ternary_77520 = qstr::right.id ();
-					}
-					else
-					{
-						ternary_77520 = qstr::left.id ();
-					}
-					bi::sprintf (qstr::s_the_brick_in_the_s, what, ternary_77520, d);
+					bi::sprintf (qstr::s_the_brick_in_the_s,
+					             what,
+					             hand == qk::cVR_MainHand ? qstr::right.id () : qstr::left.id (),
+					             d);
 					qc::VR_Test_Check (t6, Str (QI (F (OFS_RETURN))));
 					// }
 				}
@@ -1124,14 +1028,13 @@ void VR_FSW_Strip (Ent p, float ask)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Strip);
-	float ternary, ternary_77502, t2;
+	int t91;
 	int t3;
 	// if(vr_fsw_s == 0)
 	if (G->vr_fsw_s == 0.0f)
 	{
 		// VR_FSW_Give(p, cVR_MainHand, VR_FSW_StripWeapon(ask));
-		F (OFS_RETURN) = qc::VR_FSW_StripWeapon (ask);
-		qc::VR_FSW_Give (p, qk::cVR_MainHand, F (OFS_RETURN));
+		qc::VR_FSW_Give (p, qk::cVR_MainHand, qc::VR_FSW_StripWeapon (ask));
 		// VR_FSW_Give(p, cVR_OffHand, WID_FIST);
 		qc::VR_FSW_Give (p, qk::cVR_OffHand, 0.0f);
 		// vr_fsw_bm = world;
@@ -1171,23 +1074,7 @@ void VR_FSW_Strip (Ent p, float ask)
 		// vr_fsw_shot = vr_fsw_shot + 1;
 		G->vr_fsw_shot = G->vr_fsw_shot + 1.0f;
 		// VR_FSW_To(vr_fsw_shot >= 6 ? 3 : 2, vr_fsw_shot >= 6 ? 36 : 5);
-		if (G->vr_fsw_shot >= 6.0f)
-		{
-			ternary = 3.0f;
-		}
-		else
-		{
-			ternary = 2.0f;
-		}
-		if (G->vr_fsw_shot >= 6.0f)
-		{
-			ternary_77502 = 36.0f;
-		}
-		else
-		{
-			ternary_77502 = 5.0f;
-		}
-		qc::VR_FSW_To (ternary, ternary_77502);
+		qc::VR_FSW_To (G->vr_fsw_shot >= 6.0f ? 3.0f : 2.0f, G->vr_fsw_shot >= 6.0f ? 36.0f : 5.0f);
 		// return;
 		return;
 	}
@@ -1197,15 +1084,14 @@ void VR_FSW_Strip (Ent p, float ask)
 		// localcmd("screenshot\n");
 		bi::localcmd (qstr::screenshot_nl);
 		// VR_Test_Check(VRGetEntWeapon(p, cVR_OffHand) == VR_FSW_StripWeapon(ask), "the weapon in the left hand at the strip's end");
-		t2 = E (p)->weapon2;
-		t3 = QI ((E (p)->weapon * 0.0f) + t2);
+		t3 = QI ((E (p)->weapon * 0.0f) + E (p)->weapon2);
 		qc::VR_Test_Check (float (QF (t3) == qc::VR_FSW_StripWeapon (ask)), qstr::the_weapon_in_the_left_hand);
 		// if(ask == 15)
 		if (ask == 15.0f)
 		{
 			// VR_Test_Check(VR_Carry_Held(p, cVR_MainHand) == vr_fsw_bo, "the brick in the right hand at the strip's end");
-			I (OFS_RETURN) = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs ();
-			qc::VR_Test_Check (float (I (OFS_RETURN) == G->vr_fsw_bo.ofs ()), qstr::the_brick_in_the_right_hand);
+			t91 = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs ();
+			qc::VR_Test_Check (float (t91 == G->vr_fsw_bo.ofs ()), qstr::the_brick_in_the_right_hand);
 		}
 		// VR_FSW_To(4, 4);
 		qc::VR_FSW_To (4.0f, 4.0f);
@@ -1307,18 +1193,12 @@ float VR_FSW_ClipStep (Ent p, float c, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_ClipStep);
-	float i, ternary, t0, t1;
+	float i;
 	int oself;
 	// if(c == 0 || c == 1) { if(k == 1 || (c == 1 && k == 2)) { p.impulse = 48; return TRUE; } return FALSE; }
-	t1 = c == 1.0f;
-	if ((c == 0.0f) || t1)
+	if ((c == 0.0f) || (c == 1.0f))
 	{
-		t0 = k == 1.0f;
-		if (!QI (t0))
-		{
-			t1 = (c == 1.0f) && (k == 2.0f);
-		}
-		if (t0 || t1)
+		if ((k == 1.0f) || ((c == 1.0f) && (k == 2.0f)))
 		{
 			p.set (&qfields::impulse, 48.0f);
 			return 1.0f;
@@ -1365,8 +1245,7 @@ float VR_FSW_ClipStep (Ent p, float c, float k)
 				if (!((i < 6.0f) && (G->vr_fsw_hs < 0.0f)))
 					break;
 				// if(getHolsterWeapon(VR_FlatHolster_Hotspot(i)) == WID_FIST) { vr_fsw_hs = i; }
-				t0 = qc::getHolsterWeapon (game::self (), qc::VR_FlatHolster_Hotspot (i)) == 0.0f;
-				if (QI (t0))
+				if (qc::getHolsterWeapon (game::self (), qc::VR_FlatHolster_Hotspot (i)) == 0.0f)
 				{
 					G->vr_fsw_hs = i;
 				}
@@ -1379,16 +1258,7 @@ float VR_FSW_ClipStep (Ent p, float c, float k)
 		// if(k <= 2 && vr_fsw_hs >= 0) { p.impulse = 60 + 3 * vr_fsw_hs + (c == 4 ? 0 : 2); return TRUE; }
 		if ((k <= 2.0f) && (G->vr_fsw_hs >= 0.0f))
 		{
-			t0 = 60.0f + (3.0f * G->vr_fsw_hs);
-			if (c == 4.0f)
-			{
-				ternary = 0.0f;
-			}
-			else
-			{
-				ternary = 2.0f;
-			}
-			p.set (&qfields::impulse, t0 + ternary);
+			p.set (&qfields::impulse, (60.0f + (3.0f * G->vr_fsw_hs)) + (c == 4.0f ? 0.0f : 2.0f));
 			return 1.0f;
 		}
 		// return FALSE;
@@ -1475,9 +1345,8 @@ void VR_FSW_Clip (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_Clip);
-	float c, k, acted, settle, fired, j, h, ternary, w, want, mirror, ternary_77513, c0, short0, c1, c1want,
-	    ternary_77519, t0, t1, t8, t9, t13, t14, t15;
-	int os, ternary_77514, ternary_77520;
+	float c, k, acted, settle, fired, j, h, w, want, mirror, c0, short0, c1, c1want, t8, t14;
+	int os;
 	// float c = vr_fsw_case;
 	c = G->vr_fsw_case;
 	// if(vr_fsw_s == 0)
@@ -1516,13 +1385,7 @@ void VR_FSW_Clip (Ent p)
 	if ((G->vr_fsw_s >= 1.0f) && (G->vr_fsw_s <= 3.0f))
 	{
 		// if(VR_FSW_ReloadBusy(p) && !(c == 7 && vr_fsw_s == 2))
-		t0 = qc::VR_FSW_ReloadBusy (p);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = !((c == 7.0f) && (G->vr_fsw_s == 2.0f));
-		}
-		if (t0 && t1)
+		if (qc::VR_FSW_ReloadBusy (p) && !((c == 7.0f) && (G->vr_fsw_s == 2.0f)))
 		{
 			// return; // (the trip's end; FAIL "timed out" past VR_FSW_GIVEUP)
 			return;
@@ -1559,8 +1422,7 @@ void VR_FSW_Clip (Ent p)
 	if (G->vr_fsw_s == 4.0f)
 	{
 		// if(VR_FSW_ReloadBusy(p))
-		t0 = qc::VR_FSW_ReloadBusy (p) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_FSW_ReloadBusy (p) != 0.0f)
 		{
 			// return;
 			return;
@@ -1579,15 +1441,7 @@ void VR_FSW_Clip (Ent p)
 			if (!(j < 2.0f))
 				break;
 			// float h = j == 0 ? cVR_MainHand : cVR_OffHand;
-			if (j == 0.0f)
-			{
-				ternary = qk::cVR_MainHand;
-			}
-			else
-			{
-				ternary = 0.0f;
-			}
-			h = ternary;
+			h = j == 0.0f ? qk::cVR_MainHand : 0.0f;
 			// float w = VRGetEntWeapon(p, h);
 			w = (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand));
 			// float want = WeaponIdToAmmoId(w, VRGetEntWeaponFlags(p, h));
@@ -1595,15 +1449,7 @@ void VR_FSW_Clip (Ent p)
 			                             (E (p)->weaponflags * (h != qk::cVR_OffHand)) +
 			                                 (E (p)->weaponflags2 * (h == qk::cVR_OffHand)));
 			// float mirror = h == cVR_MainHand ? p.currentammo : p.currentammo2;
-			if (h == qk::cVR_MainHand)
-			{
-				ternary_77513 = E (p)->currentammo;
-			}
-			else
-			{
-				ternary_77513 = E (p)->currentammo2;
-			}
-			mirror = ternary_77513;
+			mirror = h == qk::cVR_MainHand ? E (p)->currentammo : E (p)->currentammo2;
 			// if(c != 10)
 			if (c != 10.0f)
 			{
@@ -1611,16 +1457,13 @@ void VR_FSW_Clip (Ent p)
 				t8 = mirror == want;
 				// VR_FSW_ClipCaseName(c), h == cVR_MainHand ? "right" : "left", w, want, mirror));
 				I (OFS_RETURN) = qc::VR_FSW_ClipCaseName (c).id ();
-				t9 = F (OFS_RETURN);
-				if (h == qk::cVR_MainHand)
-				{
-					ternary_77514 = qstr::right.id ();
-				}
-				else
-				{
-					ternary_77514 = qstr::left.id ();
-				}
-				bi::sprintf (qstr::case_g_s_s_hand_weapon, c, t9, ternary_77514, w, want, mirror);
+				bi::sprintf (qstr::case_g_s_s_hand_weapon,
+				             c,
+				             F (OFS_RETURN),
+				             h == qk::cVR_MainHand ? qstr::right.id () : qstr::left.id (),
+				             w,
+				             want,
+				             mirror);
 				qc::VR_Test_Check (t8, Str (QI (F (OFS_RETURN))));
 			}
 			// if(w != WID_SHOTGUN)
@@ -1652,29 +1495,18 @@ void VR_FSW_Clip (Ent p)
 				}
 				c1 = qc::VRGetEntWeaponClip (p, h);
 				// float c1want = c0 >= 1 ? c0 - 1 : c0; // (a round fired, or a dry click, the clip as it was)
-				if (c0 >= 1.0f)
-				{
-					ternary_77519 = c0 - 1.0f;
-				}
-				else
-				{
-					ternary_77519 = c0;
-				}
-				c1want = ternary_77519;
+				c1want = c0 >= 1.0f ? c0 - 1.0f : c0;
 				// VR_Test_Check(c1 == c1want && vr_clip_short == short0, sprintf("case %g (%s): the %s hand's shotgun fired with clip %g: now %g, %g shots unpaid",
 				t8 = (c1 == c1want) && (G->vr_clip_short == short0);
 				// c, VR_FSW_ClipCaseName(c), h == cVR_MainHand ? "right" : "left", c0, c1, vr_clip_short - short0));
 				I (OFS_RETURN) = qc::VR_FSW_ClipCaseName (c).id ();
-				t9 = F (OFS_RETURN);
-				if (h == qk::cVR_MainHand)
-				{
-					ternary_77520 = qstr::right.id ();
-				}
-				else
-				{
-					ternary_77520 = qstr::left.id ();
-				}
-				bi::sprintf (qstr::case_g_s_the_s_hand, c, t9, ternary_77520, c0, c1, G->vr_clip_short - short0);
+				bi::sprintf (qstr::case_g_s_the_s_hand,
+				             c,
+				             F (OFS_RETURN),
+				             h == qk::cVR_MainHand ? qstr::right.id () : qstr::left.id (),
+				             c0,
+				             c1,
+				             G->vr_clip_short - short0);
 				qc::VR_Test_Check (t8, Str (QI (F (OFS_RETURN))));
 				// }
 			}
@@ -1686,10 +1518,11 @@ void VR_FSW_Clip (Ent p)
 		t8 = fired > 0.0f;
 		// VR_FSW_ClipCaseName(c), VRGetEntWeapon(p, cVR_MainHand), VRGetEntWeapon(p, cVR_OffHand)));
 		t14 = qc::VR_FSW_ClipCaseName (c).bits ();
-		t9 = E (p)->weapon;
-		t15 = t9 + (E (p)->weapon2 * 0.0f);
-		t13 = E (p)->weapon2;
-		bi::sprintf (qstr::case_g_s_a_hand_holds, c, t14, t15, (E (p)->weapon * 0.0f) + t13);
+		bi::sprintf (qstr::case_g_s_a_hand_holds,
+		             c,
+		             t14,
+		             E (p)->weapon + (E (p)->weapon2 * 0.0f),
+		             (E (p)->weapon * 0.0f) + E (p)->weapon2);
 		qc::VR_Test_Check (t8, Str (QI (F (OFS_RETURN))));
 		// VR_FSW_Give(p, cVR_MainHand, WID_FIST);
 		qc::VR_FSW_Give (p, qk::cVR_MainHand, 0.0f);
@@ -1821,54 +1654,52 @@ float VR_FNK_Matches (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FNK_Matches);
+	float t90, t91, t92, t93, t94, t95;
 	float t6 = F (86121); // (read before written on a path: the VM's slot)
-	float t2, t4;
 	int t3;
 	// return VRGetEntWeapon(p, cVR_OffHand) == vr_fnk_wl && VRGetEntWeapon(p, cVR_MainHand) == vr_fnk_wr &&
-	t2 = E (p)->weapon2;
-	t3 = QI (((E (p)->weapon * 0.0f) + t2) == G->vr_fnk_wl);
+	t3 = QI (((E (p)->weapon * 0.0f) + E (p)->weapon2) == G->vr_fnk_wl);
 	if (t3)
 	{
-		t4 = E (p)->weapon;
-		t6 = (t4 + (E (p)->weapon2 * 0.0f)) == G->vr_fnk_wr;
+		t6 = (E (p)->weapon + (E (p)->weapon2 * 0.0f)) == G->vr_fnk_wr;
 	}
 	t3 = QI (QF (t3) && t6);
 	if (t3)
 	{
 		// VR_FNK_Hol(p, 0) == vr_fnk_e0 && VR_FNK_Hol(p, 1) == vr_fnk_e1 && VR_FNK_Hol(p, 2) == vr_fnk_e2 &&
-		F (OFS_RETURN) = qc::VR_FNK_Hol (p, 0.0f);
-		t6 = F (OFS_RETURN) == G->vr_fnk_e0;
+		t90 = qc::VR_FNK_Hol (p, 0.0f);
+		t6 = t90 == G->vr_fnk_e0;
 	}
 	t3 = QI (QF (t3) && t6);
 	if (t3)
 	{
-		F (OFS_RETURN) = qc::VR_FNK_Hol (p, 1.0f);
-		t6 = F (OFS_RETURN) == G->vr_fnk_e1;
+		t91 = qc::VR_FNK_Hol (p, 1.0f);
+		t6 = t91 == G->vr_fnk_e1;
 	}
 	t3 = QI (QF (t3) && t6);
 	if (t3)
 	{
-		F (OFS_RETURN) = qc::VR_FNK_Hol (p, 2.0f);
-		t6 = F (OFS_RETURN) == G->vr_fnk_e2;
+		t92 = qc::VR_FNK_Hol (p, 2.0f);
+		t6 = t92 == G->vr_fnk_e2;
 	}
 	t3 = QI (QF (t3) && t6);
 	if (t3)
 	{
 		// VR_FNK_Hol(p, 3) == vr_fnk_e3 && VR_FNK_Hol(p, 4) == vr_fnk_e4 && VR_FNK_Hol(p, 5) == vr_fnk_e5;
-		F (OFS_RETURN) = qc::VR_FNK_Hol (p, 3.0f);
-		t6 = F (OFS_RETURN) == G->vr_fnk_e3;
+		t93 = qc::VR_FNK_Hol (p, 3.0f);
+		t6 = t93 == G->vr_fnk_e3;
 	}
 	t3 = QI (QF (t3) && t6);
 	if (t3)
 	{
-		F (OFS_RETURN) = qc::VR_FNK_Hol (p, 4.0f);
-		t6 = F (OFS_RETURN) == G->vr_fnk_e4;
+		t94 = qc::VR_FNK_Hol (p, 4.0f);
+		t6 = t94 == G->vr_fnk_e4;
 	}
 	t3 = QI (QF (t3) && t6);
 	if (t3)
 	{
-		F (OFS_RETURN) = qc::VR_FNK_Hol (p, 5.0f);
-		t6 = F (OFS_RETURN) == G->vr_fnk_e5;
+		t95 = qc::VR_FNK_Hol (p, 5.0f);
+		t6 = t95 == G->vr_fnk_e5;
 	}
 	return QF (t3) && t6;
 }
@@ -2041,7 +1872,7 @@ void VR_FSW_NumKeys (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FSW_NumKeys);
-	float t0, t1, t2, t3, t4, t5, t8, t11, t13, t16;
+	float t0, t1, t2, t3, t4, t8, t16;
 	int hols, t12;
 	// if(vr_fsw_s == 0)
 	if (G->vr_fsw_s == 0.0f)
@@ -2082,13 +1913,11 @@ void VR_FSW_NumKeys (Ent p)
 		// VR_Test_Check(VR_FNK_Matches(p), sprintf("step %g, %s (left %g, right %g; holsters %s)", vr_fsw_case, vr_fnk_what,
 		// VRGetEntWeapon(p, cVR_OffHand), VRGetEntWeapon(p, cVR_MainHand), hols));
 		t0 = qc::VR_FNK_Matches (p);
-		t3 = E (p)->weapon2;
-		t5 = E (p)->weapon;
 		bi::sprintf (qstr::step_g_s_left_g_right,
 		             G->vr_fsw_case,
 		             G->vr_fnk_what,
-		             (E (p)->weapon * 0.0f) + t3,
-		             t5 + (E (p)->weapon2 * 0.0f),
+		             (E (p)->weapon * 0.0f) + E (p)->weapon2,
+		             E (p)->weapon + (E (p)->weapon2 * 0.0f),
 		             hols);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// if(vr_fsw_case == 15)
@@ -2156,10 +1985,8 @@ void VR_FSW_NumKeys (Ent p)
 		// VR_Test_Check(VR_FNK_Matches(p), sprintf("%s (left %g, right %g, holster 0 %g)", vr_fnk_what,
 		// VRGetEntWeapon(p, cVR_OffHand), VRGetEntWeapon(p, cVR_MainHand), VR_FNK_Hol(p, 0)));
 		t8 = qc::VR_FNK_Matches (p);
-		t11 = E (p)->weapon2;
-		t12 = QI ((E (p)->weapon * 0.0f) + t11);
-		t13 = E (p)->weapon;
-		t16 = t13 + (E (p)->weapon2 * 0.0f);
+		t12 = QI ((E (p)->weapon * 0.0f) + E (p)->weapon2);
+		t16 = E (p)->weapon + (E (p)->weapon2 * 0.0f);
 		F (OFS_RETURN) = qc::VR_FNK_Hol (p, 0.0f);
 		bi::sprintf (qstr::s_left_g_right_g_holster, G->vr_fnk_what, t12, t16, F (OFS_RETURN));
 		qc::VR_Test_Check (t8, Str (QI (F (OFS_RETURN))));
@@ -2217,7 +2044,7 @@ void VR_FlatSwapTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatSwapTest_Frame);
-	float ask, t0;
+	float ask;
 	int p;
 	// float ask = cvar_hget(cvarh_vr_flatswap_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_flatswap_test);
@@ -2249,8 +2076,7 @@ void VR_FlatSwapTest_Frame ()
 		// VR_FSW_To(0, 0);
 		qc::VR_FSW_To (0.0f, 0.0f);
 		// if(!VR_FlatPlay(p))
-		t0 = qc::VR_FlatPlay (Ent (p));
-		if (!QI (t0))
+		if (!QI (qc::VR_FlatPlay (Ent (p))))
 		{
 			// bprint("flatswap_test: flat play off: run with -flatscreenmode\n");
 			bi::bprint (qstr::flatswap_test_flat_play_off_run);

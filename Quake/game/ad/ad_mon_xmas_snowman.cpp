@@ -16,15 +16,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -140,8 +131,7 @@ void ad_SnowmMelee ()
 	// ad_ldmg = (random() + random() + random()) * 5;
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = QF (t0) * 5.0f;
+	ad_ldmg = (QF (t0) + qbi::random ()) * 5.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -159,15 +149,8 @@ static void ad_snowm_claw5_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_snowm_claw5 = [ $claw5, ad_snowm_run1 ] {
-	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESNOWMAN,ad_FALSE) && self.enemy.health > 0) {
-	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESNOWMAN, 0.0f);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (self->enemy)->health > 0.0f;
-	}
-	if (t0 && t1)
+	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESNOWMAN, 0.0f) && (E (self->enemy)->health > 0.0f))
 	{
 		// if (self.health > 0) self.think = ad_snowm_claw1;
 		if (self->health > 0.0f)
@@ -231,15 +214,13 @@ void ad_snowm_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_pain);
-	float t0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
 		// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
@@ -274,7 +255,6 @@ void ad_snowm_explode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_explode);
-	int t0;
 	// ad_entity_hide (self);
 	qc::ad_entity_hide (G->self);
 	// self.max_health = ad_MON_GIBFOUNTAIN;
@@ -310,8 +290,7 @@ void ad_snowm_explode ()
 	// ad_ThrowGib(12, 1);
 	qc::ad_ThrowGib (game::self (), 12.0f, 1.0f);
 	// ad_ThrowGib(13, 8 + rint(random()*8));
-	t0 = QI (8.0f + qbi::rint (qbi::random () * 8.0f));
-	qc::ad_ThrowGib (game::self (), 13.0f, QF (t0));
+	qc::ad_ThrowGib (game::self (), 13.0f, 8.0f + qbi::rint (qbi::random () * 8.0f));
 	// };
 }
 
@@ -320,12 +299,10 @@ void ad_snowm_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_snowm_die);
-	bool t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// if (random() < 0.5)
-	t0 = qbi::random () < 0.5f;
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		// sound (self, ad_CHAN_BODY, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_BODY, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
@@ -347,8 +324,7 @@ void ad_monster_xmas_snowman ()
 	const FnFrame frame (fnum::ad_monster_xmas_snowman);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}

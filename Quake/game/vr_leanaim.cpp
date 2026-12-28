@@ -11,15 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -146,26 +137,12 @@ float VR_Lean_Sight (Ent self, Ent client, glm::vec3 spot1)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Lean_Sight);
-	float t1 = F (77998); // (read before written on a path: the VM's slot)
-	float expo, t0;
+	float expo;
 	// if(!cvar_hget(cvarh_vr_monster_lean) || !(self.flags & FL_MONSTER) || client.classname != "player" ||
-	t0 = !qbi::cvar_hget (G->cvarh_vr_monster_lean);
-	if (!QI (t0))
-	{
-		t1 = !(float)((int)self->flags & (int)qk::FL_MONSTER);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		t1 = QCPP_SNE (E (client)->classname, qstr::player);
-	}
-	t0 = t0 || t1;
-	if (!QI (t0))
-	{
-		// client.health <= 0 || vlen(client.origin - self.origin) > VR_LEAN_RANGE)
-		t1 = E (client)->health <= 0.0f;
-	}
-	if ((t0 || t1) || qbi::vlen (E (client)->origin - self->origin) > qk::VR_LEAN_RANGE)
+	// client.health <= 0 || vlen(client.origin - self.origin) > VR_LEAN_RANGE)
+	if ((!qbi::cvar_hget (G->cvarh_vr_monster_lean) || !(float)((int)self->flags & (int)qk::FL_MONSTER) ||
+	     QCPP_SNE (E (client)->classname, qstr::player) || (E (client)->health <= 0.0f)) ||
+	    qbi::vlen (E (client)->origin - self->origin) > qk::VR_LEAN_RANGE)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -189,9 +166,7 @@ float VR_Lean_Sight (Ent self, Ent client, glm::vec3 spot1)
 	// self.vr_lean_expo = expo;
 	self.set (&qfields::vr_lean_expo, expo);
 	// return time - self.vr_lean_since >= cvar_hget(cvarh_vr_monster_lean_react);
-	t0 = G->time - self->vr_lean_since;
-	t0 = t0 >= qbi::cvar_hget (G->cvarh_vr_monster_lean_react);
-	return t0;
+	return float ((G->time - self->vr_lean_since) >= qbi::cvar_hget (G->cvarh_vr_monster_lean_react));
 }
 
 // vr_leanaim.qc:101
@@ -228,9 +203,7 @@ float VR_Lean_Spread (Ent m)
 		return 0.0f;
 	}
 	// return max(0, cvar_hget(cvarh_vr_monster_lean_spread)) * (1 - 0.5 * m.vr_lean_expo);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_monster_lean_spread);
-	F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
-	return F (OFS_RETURN) * (1.0f - (0.5f * E (m)->vr_lean_expo));
+	return qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_monster_lean_spread)) * (1.0f - (0.5f * E (m)->vr_lean_expo));
 }
 
 // vr_leanaim.qc:120
@@ -238,31 +211,15 @@ glm::vec3 VR_Lean_Aim (Ent m, glm::vec3 dir, float lobbed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Lean_Aim);
-	float expo, s, len, flat, tf, t9, t10;
+	float expo, s, len, flat, tf;
 	int t;
-	glm::vec3 eye, to, right, ternary, up, v0, v1;
+	glm::vec3 eye, to, right, up, v0, v1;
 	// entity t = m.enemy;
 	t = E (m)->enemy.ofs ();
 	// if(!cvar_hget(cvarh_vr_monster_lean) || !t || t.classname != "player" || time - m.vr_lean_seen > VR_LEAN_GAP ||
-	t9 = !qbi::cvar_hget (G->cvarh_vr_monster_lean);
-	t10 = QCPP_ENOT (t);
-	t9 = t9 || t10;
-	if (!QI (t9))
-	{
-		t10 = QCPP_SNE (E (t)->classname, qstr::player);
-	}
-	t9 = t9 || t10;
-	if (!QI (t9))
-	{
-		t10 = (G->time - E (m)->vr_lean_seen) > qk::VR_LEAN_GAP;
-	}
-	t9 = t9 || t10;
-	if (!QI (t9))
-	{
-		// m.vr_ai_gate > 0)
-		t10 = E (m)->vr_ai_gate > 0.0f;
-	}
-	if (t9 || t10)
+	// m.vr_ai_gate > 0)
+	if (!qbi::cvar_hget (G->cvarh_vr_monster_lean) || QCPP_ENOT (t) || QCPP_SNE (E (t)->classname, qstr::player) ||
+	    ((G->time - E (m)->vr_lean_seen) > qk::VR_LEAN_GAP) || (E (m)->vr_ai_gate > 0.0f))
 	{
 		// return dir;
 		return dir;
@@ -303,17 +260,7 @@ glm::vec3 VR_Lean_Aim (Ent m, glm::vec3 dir, float lobbed)
 		// right_z = 0;
 		right.z = 0.0f;
 		// right = vlen(right) > 0.0001 ? normalize(right) : '0 1 0';
-		t9 = qbi::vlen (right) > 9.99999975e-05f;
-		if (QI (t9))
-		{
-			v0 = qbi::normalize (right);
-			ternary = v0;
-		}
-		else
-		{
-			ternary = glm::vec3 (0.0f, 1.0f, 0.0f);
-		}
-		right = ternary;
+		right = qbi::vlen (right) > 9.99999975e-05f ? qbi::normalize (right) : glm::vec3 (0.0f, 1.0f, 0.0f);
 		// up_x = right_y * to_z;
 		up.x = right.y * to.z;
 		// up_y = -right_x * to_z;

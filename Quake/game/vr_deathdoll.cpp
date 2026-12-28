@@ -10,16 +10,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -151,15 +145,8 @@ float VR_DeathDoll_Has (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeathDoll_Has);
-	int t1 = I (80717); // (read before written on a path: the VM's slot)
-	int t0;
 	// return p.vr_deathdoll_body != world && p.vr_deathdoll_body.vr_deathdoll == p;
-	t0 = QI (E (p)->vr_deathdoll_body != G->world);
-	if (t0)
-	{
-		t1 = QI (E (E (p)->vr_deathdoll_body)->vr_deathdoll == p);
-	}
-	return QF (t0) && QF (t1);
+	return (E (p)->vr_deathdoll_body != G->world) && (E (E (p)->vr_deathdoll_body)->vr_deathdoll == p);
 }
 
 // vr_deathdoll.qc:69
@@ -167,20 +154,9 @@ float VR_DeathDoll_InUse (Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeathDoll_InUse);
-	int t1 = I (80717); // (read before written on a path: the VM's slot)
-	int t0;
 	// return b.vr_deathdoll != world && b.vr_deathdoll.health <= 0 && b.vr_deathdoll.vr_deathdoll_body == b;
-	t0 = QI (E (b)->vr_deathdoll != G->world);
-	if (t0)
-	{
-		t1 = QI (E (E (b)->vr_deathdoll)->health <= 0.0f);
-	}
-	t0 = QI (QF (t0) && QF (t1));
-	if (t0)
-	{
-		t1 = QI (E (E (b)->vr_deathdoll)->vr_deathdoll_body == b);
-	}
-	return QF (t0) && QF (t1);
+	return (E (b)->vr_deathdoll != G->world) && (E (E (b)->vr_deathdoll)->health <= 0.0f) &&
+	       (E (E (b)->vr_deathdoll)->vr_deathdoll_body == b);
 }
 
 // vr_deathdoll.qc:75
@@ -210,10 +186,8 @@ float VR_DeathDoll_Make (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeathDoll_Make);
-	float t1 = F (80717); // (read before written on a path: the VM's slot)
-	float first, last, i, t0;
+	float first, last, i;
 	int b;
-	glm::vec3 v0, v1;
 	// if(cvar_hget(cvarh_vr_death_view) < 1 || p.health < -40)
 	if (bi::clientpref (p, G->cvarh_vr_death_view) < 1.0f || E (p)->health < -40.0f)
 	{
@@ -237,13 +211,7 @@ float VR_DeathDoll_Make (Ent p)
 	// b.frame = p.frame;
 	Ent (b).set (&qfields::frame, E (p)->frame);
 	// if(p.modelindex != b.modelindex || b.frame > 142)
-	t1 = E (b)->modelindex;
-	t0 = E (p)->modelindex != t1;
-	if (!QI (t0))
-	{
-		t1 = E (b)->frame > 142.0f;
-	}
-	if (t0 || t1)
+	if ((E (p)->modelindex != E (b)->modelindex) || (E (b)->frame > 142.0f))
 	{
 		// b.frame = 12; // (the eyes', the hammer's: standing)
 		Ent (b).set (&qfields::frame, 12.0f);
@@ -264,11 +232,9 @@ float VR_DeathDoll_Make (Ent p)
 	if (E (p)->vr_deathdoll_pushtime == G->time)
 	{
 		// b.velocity = b.velocity + p.vr_deathdoll_push * (cvar_hget(cvarh_vr_death_ragdoll_push) - 1);
-		v0 = E (b)->velocity;
-		v1 = E (p)->vr_deathdoll_push;
-		t0 = qbi::cvar_hget (G->cvarh_vr_death_ragdoll_push) - 1.0f;
-		v0 = v0 + (v1 * t0);
-		Ent (b).set (&qfields::velocity, v0);
+		Ent (b).set (&qfields::velocity,
+		             E (b)->velocity +
+		                 (E (p)->vr_deathdoll_push * (qbi::cvar_hget (G->cvarh_vr_death_ragdoll_push) - 1.0f)));
 	}
 	// if(vlen(b.velocity) > VR_DEATHDOLL_MAXSPEED)
 	if (qbi::vlen (E (b)->velocity) > qk::VR_DEATHDOLL_MAXSPEED)
@@ -333,8 +299,7 @@ float VR_DeathDoll_Make (Ent p)
 	// b.nextthink = time + 0.1;
 	Ent (b).set (&qfields::nextthink, G->time + 0.100000001f);
 	// if(VR_DeathDoll_Avatar(b, p))
-	t0 = qc::VR_DeathDoll_Avatar (Ent (b), p) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_DeathDoll_Avatar (Ent (b), p) != 0.0f)
 	{
 		// b.think = SUB_Null; // (one frame, no death animation: a client drawing no ragdoll draws it standing)
 		Ent (b).set (&qfields::think, game::Fn (fnum::SUB_Null));

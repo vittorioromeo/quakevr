@@ -16,16 +16,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -241,7 +235,7 @@ void VR_SKL_Step ()
 	const FnFrame frame (fnum::VR_SKL_Step);
 	float t10 = F (85100); // (read before written on a path: the VM's slot)
 	float t, s, k, k2, t0, t1, t4;
-	int p, none, hit, hit2, filler, e, hit3, again, e2, hit4, rest, ternary, hit5;
+	int p, none, hit, hit2, filler, e, hit3, again, e2, hit4, rest, hit5;
 	// entity p = self;
 	p = G->self.ofs ();
 	// float t = time - vr_et_t0;
@@ -287,8 +281,7 @@ void VR_SKL_Step ()
 			// entity none = VR_SKL_Shot(p, world);
 			none = qc::VR_SKL_Shot (Ent (p), G->world).ofs ();
 			// VR_Test_Check(none == world && vr_skewer_walked == 0 && vr_skewer_head == world,
-			t0 = (none == G->world.ofs ()) && (G->vr_skewer_walked == 0.0f);
-			t0 = t0 && (G->vr_skewer_head == G->world);
+			t0 = (none == G->world.ofs ()) && (G->vr_skewer_walked == 0.0f) && (G->vr_skewer_head == G->world);
 			// sprintf("none skewered: a shot's walk visits nothing (%g visited)", vr_skewer_walked));
 			bi::sprintf (qstr::none_skewered_a_shot_s_walk, G->vr_skewer_walked);
 			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
@@ -311,16 +304,11 @@ void VR_SKL_Step ()
 		return;
 	}
 	// else if(s == 4 && t > 0.2)
-	t1 = t > 0.200000003f;
-	if ((s == 4.0f) && t1)
+	if ((s == 4.0f) && (t > 0.200000003f))
 	{
 		// VR_Test_Check(vr_skl_g1.vr_skewer_p == p && vr_skl_g2.vr_skewer_p == p, "two gibs on the blade");
-		t0 = E (G->vr_skl_g1)->vr_skewer_p.ofs () == p;
-		if (QI (t0))
-		{
-			t1 = E (G->vr_skl_g2)->vr_skewer_p.ofs () == p;
-		}
-		qc::VR_Test_Check (float (t0 && t1), qstr::two_gibs_on_the_blade);
+		qc::VR_Test_Check (float ((E (G->vr_skl_g1)->vr_skewer_p.ofs () == p) && (E (G->vr_skl_g2)->vr_skewer_p.ofs () == p)),
+		                   qstr::two_gibs_on_the_blade);
 		// if(vr_skl_save)
 		if (G->vr_skl_save != 0.0f)
 		{
@@ -444,12 +432,7 @@ void VR_SKL_Step ()
 		// entity hit3 = VR_SKL_Shot(p, vr_skl_g2);
 		hit3 = qc::VR_SKL_Shot (Ent (p), G->vr_skl_g2).ofs ();
 		// VR_Test_Check(hit3 == vr_skl_g2 && vr_skewer_rebuilds == vr_skl_reb + 1,
-		t0 = hit3 == G->vr_skl_g2.ofs ();
-		if (QI (t0))
-		{
-			t1 = G->vr_skewer_rebuilds == (G->vr_skl_reb + 1.0f);
-		}
-		t0 = t0 && t1;
+		t0 = (hit3 == G->vr_skl_g2.ofs ()) && (G->vr_skewer_rebuilds == (G->vr_skl_reb + 1.0f));
 		// vr_skewer_rebuilds - vr_skl_reb, hit3.classname));
 		bi::sprintf (qstr::its_edict_reused_the_walk_made, G->vr_skewer_rebuilds - G->vr_skl_reb, E (hit3)->classname.bits ());
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
@@ -532,39 +515,25 @@ void VR_SKL_Step ()
 		return;
 	}
 	// else if(s == 13 && t > 0.2)
-	t1 = t > 0.200000003f;
-	if ((s == 13.0f) && t1)
+	if ((s == 13.0f) && (t > 0.200000003f))
 	{
 		// vr_skl_reb = vr_skewer_rebuilds;
 		G->vr_skl_reb = G->vr_skewer_rebuilds;
 		// VR_SKL_Shot(p, world); // (a walk: the shot through the air above)
 		qc::VR_SKL_Shot (Ent (p), G->world);
 		// VR_Test_Check(vr_skl_g1 != world && vr_skewer_rebuilds == vr_skl_reb + 1 && vr_skewer_walked == 2,
-		t0 = G->vr_skl_g1 != G->world && G->vr_skewer_rebuilds == (G->vr_skl_reb + 1.0f);
-		t0 = t0 && (G->vr_skewer_walked == 2.0f);
+		t0 = G->vr_skl_g1 != G->world && G->vr_skewer_rebuilds == (G->vr_skl_reb + 1.0f) && (G->vr_skewer_walked == 2.0f);
 		// vr_skewer_rebuilds - vr_skl_reb, vr_skewer_walked));
-		t1 = G->vr_skewer_rebuilds - G->vr_skl_reb;
-		bi::sprintf (qstr::a_loop_the_reused_edict_skewered, t1, G->vr_skewer_walked);
+		bi::sprintf (qstr::a_loop_the_reused_edict_skewered, G->vr_skewer_rebuilds - G->vr_skl_reb, G->vr_skewer_walked);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 		// entity hit4 = VR_SKL_Shot(p, vr_skl_g2);
 		hit4 = qc::VR_SKL_Shot (Ent (p), G->vr_skl_g2).ofs ();
 		// VR_Test_Check(hit4 != world && (hit4 == vr_skl_g1 || hit4 == vr_skl_g2), "a shot across them hits one");
-		t0 = hit4 != G->world.ofs ();
-		if (QI (t0))
-		{
-			t1 = (hit4 == G->vr_skl_g1.ofs ()) || (hit4 == G->vr_skl_g2.ofs ());
-		}
-		qc::VR_Test_Check (float (t0 && t1), qstr::a_shot_across_them_hits_one);
+		qc::VR_Test_Check (float ((hit4 != G->world.ofs ()) &&
+		                          ((hit4 == G->vr_skl_g1.ofs ()) || (hit4 == G->vr_skl_g2.ofs ()))),
+		                   qstr::a_shot_across_them_hits_one);
 		// entity rest = hit4 == vr_skl_g1 ? vr_skl_g2 : vr_skl_g1;
-		if (hit4 == G->vr_skl_g1.ofs ())
-		{
-			ternary = G->vr_skl_g2.ofs ();
-		}
-		else
-		{
-			ternary = G->vr_skl_g1.ofs ();
-		}
-		rest = ternary;
+		rest = hit4 == G->vr_skl_g1.ofs () ? G->vr_skl_g2.ofs () : G->vr_skl_g1.ofs ();
 		// entity hit5 = VR_SKL_Shot(p, rest);
 		hit5 = qc::VR_SKL_Shot (Ent (p), Ent (rest)).ofs ();
 		// VR_Test_Check(hit5 == rest && vr_skewer_rebuilds == vr_skl_reb + 1,
@@ -594,16 +563,11 @@ void VR_SKL_Step ()
 		return;
 	}
 	// else if(s == 15 && t > 0.2)
-	t1 = t > 0.200000003f;
-	if ((s == 15.0f) && t1)
+	if ((s == 15.0f) && (t > 0.200000003f))
 	{
 		// VR_Test_Check(vr_skl_g1.vr_skewer_p == p && vr_skl_g2.vr_skewer_p == p, "two gibs on the blade again");
-		t0 = E (G->vr_skl_g1)->vr_skewer_p.ofs () == p;
-		if (QI (t0))
-		{
-			t1 = E (G->vr_skl_g2)->vr_skewer_p.ofs () == p;
-		}
-		qc::VR_Test_Check (float (t0 && t1), qstr::two_gibs_on_the_blade_again);
+		qc::VR_Test_Check (float ((E (G->vr_skl_g1)->vr_skewer_p.ofs () == p) && (E (G->vr_skl_g2)->vr_skewer_p.ofs () == p)),
+		                   qstr::two_gibs_on_the_blade_again);
 		// VRSetHandEmpty(p, cVR_MainHand); // (the blade gone: as a disconnect's or a death's, VR_Skewer_Find finds none)
 		qc::VRSetHandEmpty (Ent (p), qk::cVR_MainHand);
 		// VR_ET_To(16);
@@ -612,16 +576,14 @@ void VR_SKL_Step ()
 		return;
 	}
 	// else if(s == 16 && t > 0.3)
-	t1 = t > 0.300000012f;
-	if ((s == 16.0f) && t1)
+	if ((s == 16.0f) && (t > 0.300000012f))
 	{
 		// VR_SKL_Shot(p, world);
 		qc::VR_SKL_Shot (Ent (p), G->world);
 		// VR_Test_Check(vr_skl_g1.vr_skewer_p == world && vr_skl_g2.vr_skewer_p == world && vr_skewer_walked == 0 &&
-		t0 = E (G->vr_skl_g1)->vr_skewer_p == G->world && E (G->vr_skl_g2)->vr_skewer_p == G->world;
-		t0 = t0 && (G->vr_skewer_walked == 0.0f);
 		// vr_skewer_head == world, sprintf("the blade gone: both fell off, the walk visits nothing (%g) and the list is empty",
-		t0 = t0 && (G->vr_skewer_head == G->world);
+		t0 = E (G->vr_skl_g1)->vr_skewer_p == G->world && E (G->vr_skl_g2)->vr_skewer_p == G->world &&
+		     (G->vr_skewer_walked == 0.0f) && (G->vr_skewer_head == G->world);
 		// vr_skewer_walked));
 		bi::sprintf (qstr::the_blade_gone_both_fell_off, G->vr_skewer_walked);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
@@ -635,14 +597,12 @@ void VR_SKL_Step ()
 		return;
 	}
 	// else if(s == 17 && t > 0.3)
-	t1 = t > 0.300000012f;
-	if ((s == 17.0f) && t1)
+	if ((s == 17.0f) && (t > 0.300000012f))
 	{
 		// VR_SKL_Shot(p, world);
 		qc::VR_SKL_Shot (Ent (p), G->world);
 		// VR_Test_Check(!vr_skl_g1.modelindex && !vr_skl_g2.modelindex && vr_skewer_walked == 0,
-		t0 = !E (G->vr_skl_g1)->modelindex && !E (G->vr_skl_g2)->modelindex;
-		t0 = t0 && (G->vr_skewer_walked == 0.0f);
+		t0 = !E (G->vr_skl_g1)->modelindex && !E (G->vr_skl_g2)->modelindex && (G->vr_skewer_walked == 0.0f);
 		// sprintf("removed by their own fade: the walk still visits nothing (%g)", vr_skewer_walked));
 		bi::sprintf (qstr::removed_by_their_own_fade_the, G->vr_skewer_walked);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
@@ -679,8 +639,7 @@ void VR_SKL_AfterLoad ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SKL_AfterLoad);
-	int t1 = I (85062); // (read before written on a path: the VM's slot)
-	int p, hit, rest, ternary, hit2, t0;
+	int p, hit, rest, hit2, t0;
 	// vr_skl_phase = 0;
 	G->vr_skl_phase = 0.0f;
 	// VR_Test_BeginFlags("skewerlist", VR_TEST_LOUD);
@@ -688,12 +647,8 @@ void VR_SKL_AfterLoad ()
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// VR_Test_Check(vr_skl_g1.vr_skewer_p == p && vr_skl_g2.vr_skewer_p == p, "after the load, both gibs on the blade");
-	t0 = QI (E (G->vr_skl_g1)->vr_skewer_p.ofs () == p);
-	if (t0)
-	{
-		t1 = QI (E (G->vr_skl_g2)->vr_skewer_p.ofs () == p);
-	}
-	qc::VR_Test_Check (float (QF (t0) && QF (t1)), qstr::after_the_load_both_gibs_on);
+	qc::VR_Test_Check (float ((E (G->vr_skl_g1)->vr_skewer_p.ofs () == p) && (E (G->vr_skl_g2)->vr_skewer_p.ofs () == p)),
+	                   qstr::after_the_load_both_gibs_on);
 	// VR_SKL_Shot(p, world);
 	qc::VR_SKL_Shot (Ent (p), G->world);
 	// VR_Test_Check(vr_skewer_walked == 2, sprintf("the list made at the load holds both (%g visited)", vr_skewer_walked));
@@ -703,18 +658,10 @@ void VR_SKL_AfterLoad ()
 	// entity hit = VR_SKL_Shot(p, vr_skl_g2);
 	hit = qc::VR_SKL_Shot (Ent (p), G->vr_skl_g2).ofs ();
 	// VR_Test_Check(hit == vr_skl_g1 || hit == vr_skl_g2, "a shot across them hits one");
-	qc::VR_Test_Check (float (float (hit == G->vr_skl_g1.ofs ()) || float (hit == G->vr_skl_g2.ofs ())),
+	qc::VR_Test_Check (float ((hit == G->vr_skl_g1.ofs ()) || (hit == G->vr_skl_g2.ofs ())),
 	                   qstr::a_shot_across_them_hits_one);
 	// entity rest = hit == vr_skl_g1 ? vr_skl_g2 : vr_skl_g1;
-	if (hit == G->vr_skl_g1.ofs ())
-	{
-		ternary = G->vr_skl_g2.ofs ();
-	}
-	else
-	{
-		ternary = G->vr_skl_g1.ofs ();
-	}
-	rest = ternary;
+	rest = hit == G->vr_skl_g1.ofs () ? G->vr_skl_g2.ofs () : G->vr_skl_g1.ofs ();
 	// entity hit2 = VR_SKL_Shot(p, rest);
 	hit2 = qc::VR_SKL_Shot (Ent (p), Ent (rest)).ofs ();
 	// VR_Test_Check(hit2 == rest, "a second across the other hits it");

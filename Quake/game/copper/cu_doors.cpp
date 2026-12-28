@@ -11,9 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int cu_target2 = 4275;
@@ -35,9 +32,6 @@ constexpr int speed2 = 1983;
 constexpr int cu_t_width = 4331;
 constexpr int cu_t_length = 4330;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -163,7 +157,6 @@ void cu_door_hit_top ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_door_hit_top);
 	const Ent self = game::self ();
-	int t0;
 	// sound (self, cu_CHAN_VOICE, self.noise1, 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.state = cu_STATE_TOP;
@@ -179,8 +172,7 @@ void cu_door_hit_top ()
 	// self.think = cu_door_go_down;
 	self.set (&qfields::think, game::Fn (fnum::cu_door_go_down));
 	// self.nextthink = self.ltime + self.wait;
-	t0 = QI (self->ltime + self->wait);
-	self.set (&qfields::nextthink, QF (t0));
+	self.set (&qfields::nextthink, self->ltime + self->wait);
 	// }
 }
 
@@ -232,7 +224,6 @@ void cu_door_go_up ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_door_go_up);
 	const Ent self = game::self ();
-	float t0;
 	// if (self.state == cu_STATE_UP)
 	if (self->state == qk::STATE_UP)
 	{
@@ -249,8 +240,7 @@ void cu_door_go_up ()
 			return;
 		}
 		// self.nextthink = self.ltime + self.wait;
-		t0 = self->ltime + self->wait;
-		self.set (&qfields::nextthink, t0);
+		self.set (&qfields::nextthink, self->ltime + self->wait);
 		// return;
 		return;
 	}
@@ -263,8 +253,7 @@ void cu_door_go_up ()
 	// self.frame = !self.skin;
 	self.set (&qfields::frame, !self->skin);
 	// if (!cu_SUB_UseTargetsAlt(target))
-	t0 = qc::cu_SUB_UseTargetsAlt (fld::target);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_UseTargetsAlt (fld::target)))
 	{
 		// cu_SUB_UseTargetsSilent(); // door messages are for when they *don't* open
 		qc::cu_SUB_UseTargetsSilent ();
@@ -395,7 +384,6 @@ void cu_door_trigger_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_door_trigger_touch);
-	float t0, t1;
 	// if (other.health <= 0) return;
 	if (E (G->other)->health <= 0.0f)
 	{
@@ -412,13 +400,8 @@ void cu_door_trigger_touch ()
 		return;
 	}
 	// if (other.flags & cu_FL_MONSTER && other.enemy == world && other.goalentity == world) return;
-	t0 = (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (G->other)->enemy == G->world;
-	}
-	if ((t0 && t1) && E (G->other)->goalentity == G->world)
+	if (((float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) && (E (G->other)->enemy == G->world)) &&
+	    E (G->other)->goalentity == G->world)
 	{
 		return;
 	}
@@ -479,8 +462,7 @@ void cu_door_touch ()
 	float t0;
 	int cu_t, t1;
 	// if (!cu_CheckValidTouch()) return;
-	t0 = qc::cu_CheckValidTouch ();
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
 	}
@@ -496,17 +478,7 @@ void cu_door_touch ()
 	t1 = QCPP_ADDRESS (G->self, fld::cu_attack_finished, 800232);
 	QCPP_STOREP (t1, QI (G->time + 1.0f));
 	// if (self.message != cu_string_null && self.state == cu_STATE_BOTTOM && !(self.items))
-	t0 = QCPP_SNE (E (G->self)->message, G->cu_string_null);
-	if (QI (t0))
-	{
-		t1 = QI (E (G->self)->state == qk::STATE_BOTTOM);
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (!E (G->self)->items);
-	}
-	if (t0 && QF (t1))
+	if (QCPP_SNE (E (G->self)->message, G->cu_string_null) && (E (G->self)->state == qk::STATE_BOTTOM) && !E (G->self)->items)
 	{
 		// centerprint (other, self.message);
 		qc::centerprint (G->other, game::Str (QI (E (G->self)->message.bits ())));
@@ -521,13 +493,7 @@ void cu_door_touch ()
 	}
 	// if ( (self.items & other.items) != self.items || self.cu_customflags & cu_CFL_LOCKED )
 	t0 = (float)((int)E (G->self)->items & (int)E (G->other)->items);
-	t1 = QI (E (G->self)->items);
-	t0 = t0 != QF (t1);
-	if (!QI (t0))
-	{
-		t1 = QI ((float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_LOCKED));
-	}
-	if (t0 || QF (t1))
+	if ((t0 != E (G->self)->items) || (float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_LOCKED))
 	{
 		// centerprint (other, self.owner.message);
 		qc::centerprint (G->other, game::Str (QI (E (E (G->self)->owner)->message.bits ())));
@@ -552,8 +518,7 @@ void cu_door_touch ()
 	}
 	else
 	{
-		t0 = E (G->other)->items - E (G->self)->items;
-		G->other.set (&qfields::items, t0);
+		G->other.set (&qfields::items, E (G->other)->items - E (G->self)->items);
 		// self.touch = cu_SUB_Null;
 	}
 	game::self ().set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
@@ -936,8 +901,6 @@ float cu_door_can_link (Ent cu_door, Ent cu_master)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_door_can_link);
-	float t0;
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	// if (cu_door == cu_master) return cu_TRUE; // first door
 	if (cu_door == cu_master)
 	{
@@ -954,30 +917,14 @@ float cu_door_can_link (Ent cu_door, Ent cu_master)
 		return 0.0f;
 	}
 	// if (cu_door.targetname != cu_string_null && cu_master.targetname != cu_string_null && cu_master.targetname != cu_door.targetname)
-	t0 = QCPP_SNE (E (cu_door)->targetname, G->cu_string_null);
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SNE (E (cu_master)->targetname, G->cu_string_null));
-	}
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SNE (E (cu_master)->targetname, E (cu_door)->targetname));
-	}
-	if (t0 && QF (t1))
+	if (QCPP_SNE (E (cu_door)->targetname, G->cu_string_null) && QCPP_SNE (E (cu_master)->targetname, G->cu_string_null) &&
+	    QCPP_SNE (E (cu_master)->targetname, E (cu_door)->targetname))
 	{
 		// return cu_FALSE; // part of different systems, might only touch coincidentally
 		return 0.0f;
 	}
 	// if (cu_door.items && cu_master.items && !(cu_master.items & cu_door.items))
-	t0 = E (cu_door)->items;
-	t1 = QI (E (cu_master)->items);
-	t0 = t0 && QF (t1);
-	if (QI (t0))
-	{
-		t1 = QI (!(float)((int)E (cu_master)->items & (int)E (cu_door)->items));
-	}
-	if (t0 && QF (t1))
+	if (E (cu_door)->items && E (cu_master)->items && !(float)((int)E (cu_master)->items & (int)E (cu_door)->items))
 	{
 		// return cu_FALSE; // different items requirements
 		return 0.0f;
@@ -1397,10 +1344,8 @@ void cu_func_door ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_door);
 	const Ent self = game::self ();
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -1470,6 +1415,7 @@ void cu_func_door_spawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_door_spawn);
+	float t90;
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
@@ -1482,9 +1428,8 @@ void cu_func_door_spawn ()
 	// setmodel (self, self.model);
 	bi::setmodel (G->self, self->model);
 	// cu_BoundsAngleSize( self.movedir, self.size ) - self.lip);
-	F (OFS_RETURN) = qc::cu_BoundsAngleSize (self->movedir, self->size);
-	F (OFS_RETURN) = qc::cu_zeroconvertdefault (self->distance, F (OFS_RETURN) - self->lip);
-	self.set (&qfields::distance, F (OFS_RETURN));
+	t90 = qc::cu_BoundsAngleSize (self->movedir, self->size);
+	self.set (&qfields::distance, qc::cu_zeroconvertdefault (self->distance, t90 - self->lip));
 	// if (self.pos1 && self.pos2)
 	v0 = self->pos1;
 	t0 = QI (qdot (v0, v0));
@@ -1500,8 +1445,7 @@ void cu_func_door_spawn ()
 	{
 		self.set (&qfields::pos1, self->origin);
 		// self.pos2 = self.pos1 + self.movedir * self.distance;
-		v0 = self->pos1 + (self->movedir * self->distance);
-		self.set (&qfields::pos2, v0);
+		self.set (&qfields::pos2, self->pos1 + (self->movedir * self->distance));
 		// self.state = cu_STATE_BOTTOM;
 	}
 	self.set (&qfields::state, qk::STATE_BOTTOM);
@@ -1577,8 +1521,6 @@ void cu_secret_door_force (Ent cu_door)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secret_door_force);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	int t0;
 	// cu_oself = self;
 	// self = cu_door;
 	const SelfScope selfScope (cu_door);
@@ -1586,8 +1528,7 @@ void cu_secret_door_force (Ent cu_door)
 	if (E (G->self)->think == game::Fn (fnum::cu_secretdoor_move4))
 	{
 		// self.nextthink = self.ltime + self.wait;
-		t0 = QI (E (G->self)->ltime + E (G->self)->wait);
-		game::self ().set (&qfields::nextthink, QF (t0));
+		game::self ().set (&qfields::nextthink, E (G->self)->ltime + E (G->self)->wait);
 		// else if (self.cu_think1 == cu_secretdoor_move5) // 2nd reverse move in progress or done
 	}
 	else if (E (G->self)->cu_think1 == game::Fn (fnum::cu_secretdoor_move5))
@@ -1598,12 +1539,8 @@ void cu_secret_door_force (Ent cu_door)
 	}
 	else
 	{
-		t0 = QI (E (G->self)->think == game::Fn (fnum::cu_secretdoor_move6));
-		if (!t0)
-		{
-			t1 = qveq (E (G->self)->origin, E (G->self)->oldorigin);
-		}
-		if (QF (t0) || t1)
+		if ((E (G->self)->think == game::Fn (fnum::cu_secretdoor_move6)) ||
+		    qveq (E (G->self)->origin, E (G->self)->oldorigin))
 		{
 			// cu_secretdoor_move0(); // restart 1st open move
 			qc::cu_secretdoor_move0 (game::self ());
@@ -1634,7 +1571,7 @@ void cu_secret_shadowmonitor_go (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secret_shadowmonitor_go);
 	float cu_done = F (77383); // (read before written on a path: the VM's slot)
-	float cu_opac, t0, t1;
+	float cu_opac, t1;
 	int cu_o;
 	glm::vec3 cu_mv, cu_p;
 	// entity cu_o = self.owner;
@@ -1644,12 +1581,8 @@ void cu_secret_shadowmonitor_go (Ent self)
 	t1 = QF (QCPP_ADDRESS (self, fld::nextthink, 801149));
 	QCPP_STOREP (QI (t1), QI (G->time + F (OFS_RETURN)));
 	// if (cu_o.think == cu_secretdoor_move2 || cu_o.think == cu_secretdoor_move6)
-	t0 = E (cu_o)->think == game::Fn (fnum::cu_secretdoor_move2);
-	if (!QI (t0))
-	{
-		t1 = E (cu_o)->think == game::Fn (fnum::cu_secretdoor_move6);
-	}
-	if (t0 || t1)
+	if ((E (cu_o)->think == game::Fn (fnum::cu_secretdoor_move2)) ||
+	    (E (cu_o)->think == game::Fn (fnum::cu_secretdoor_move6)))
 	{
 		// cu_opac = 1;
 		cu_opac = 1.0f;
@@ -1674,8 +1607,7 @@ void cu_secret_shadowmonitor_go (Ent self)
 		// cu_opac = 0;
 		cu_opac = 0.0f;
 		// self.nextthink += cu_o.wait;
-		t0 = self->nextthink + E (cu_o)->wait;
-		self.set (&qfields::nextthink, t0);
+		self.set (&qfields::nextthink, self->nextthink + E (cu_o)->wait);
 		// else
 		// cu_mv = cu_o.cu_dest2 - cu_o.dest1;
 	}
@@ -1685,8 +1617,7 @@ void cu_secret_shadowmonitor_go (Ent self)
 		// cu_p = cu_o.origin - cu_o.cu_dest2;
 		cu_p = E (cu_o)->origin - E (cu_o)->cu_dest2;
 		// cu_opac = vlen(cu_p) / vlen(cu_mv);
-		t0 = qbi::vlen (cu_p);
-		cu_opac = t0 / qbi::vlen (cu_mv);
+		cu_opac = qbi::vlen (cu_p) / qbi::vlen (cu_mv);
 		// cu_bmodel_lightstyle(cu_o, cu_opac);
 	}
 	qc::cu_bmodel_lightstyle (Ent (cu_o), cu_opac);
@@ -1768,8 +1699,6 @@ void cu_secretdoor_move3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secretdoor_move3);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	int t0;
 	// self.state = cu_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// if (self.noise3 != cu_string_null)
@@ -1779,16 +1708,10 @@ void cu_secretdoor_move3 (Ent self)
 		qc::sound (self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 	}
 	// if (!(self.spawnflags & cu_SECRET_OPEN_ONCE) || self.wait > 0)
-	t0 = QI (!(float)((int)self->spawnflags & (int)qk::SECRET_OPEN_ONCE));
-	if (!t0)
-	{
-		t1 = self->wait > 0.0f;
-	}
-	if (QF (t0) || t1)
+	if (!(float)((int)self->spawnflags & (int)qk::SECRET_OPEN_ONCE) || (self->wait > 0.0f))
 	{
 		// self.nextthink = self.ltime + self.wait;
-		t0 = QI (self->ltime + self->wait);
-		self.set (&qfields::nextthink, QF (t0));
+		self.set (&qfields::nextthink, self->ltime + self->wait);
 		// self.think = cu_secretdoor_move4;
 		self.set (&qfields::think, game::Fn (fnum::cu_secretdoor_move4));
 		// return;
@@ -1856,19 +1779,12 @@ void cu_secretdoor_done (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secretdoor_done);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	int t0;
 	// self.state = cu_STATE_BOTTOM;
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// self.cu_think1 = cu_SUB_Null;
 	self.set (&qfields::cu_think1, game::Fn (fnum::cu_SUB_Null));
 	// if (!self.targetname || self.spawnflags & cu_SECRET_YES_SHOOT)
-	t0 = QI (QCPP_SNOT (self->targetname));
-	if (!t0)
-	{
-		t1 = (float)((int)self->spawnflags & (int)qk::SECRET_YES_SHOOT);
-	}
-	if (QF (t0) || t1)
+	if (QCPP_SNOT (self->targetname) || (float)((int)self->spawnflags & (int)qk::SECRET_YES_SHOOT))
 	{
 		// self.health = self.max_health;
 		self.set (&qfields::health, self->max_health);
@@ -1909,10 +1825,8 @@ void cu_secret_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secret_touch);
-	float t0;
 	// if (!cu_CheckValidTouch()) return;
-	t0 = qc::cu_CheckValidTouch ();
-	if (!QI (t0))
+	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
 	}
@@ -1940,7 +1854,7 @@ void cu_secret_door_moves (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secret_door_moves);
-	glm::vec3 cu_firstmove, cu_secondmove, v0;
+	glm::vec3 cu_firstmove, cu_secondmove;
 	// if (!self.dest1 && !self.cu_dest2)
 	if (qvnot (self->dest1) && qvnot (self->cu_dest2))
 	{
@@ -1979,22 +1893,18 @@ void cu_secret_door_moves (Ent self)
 	if (!QI (self->cu_width))
 	{
 		// self.cu_t_width = cu_BoundsAngleSize(cu_firstmove, self.size);
-		F (OFS_RETURN) = qc::cu_BoundsAngleSize (cu_firstmove, self->size);
-		QSETF (self, fld::cu_t_width, 801443, F (OFS_RETURN));
+		QSETF (self, fld::cu_t_width, 801443, qc::cu_BoundsAngleSize (cu_firstmove, self->size));
 	}
 	// if (!self.cu_t_length)
 	if (!QI (self->cu_length))
 	{
 		// self.cu_t_length = cu_BoundsAngleSize(cu_secondmove, self.size);
-		F (OFS_RETURN) = qc::cu_BoundsAngleSize (cu_secondmove, self->size);
-		QSETF (self, fld::cu_t_length, 801450, F (OFS_RETURN));
+		QSETF (self, fld::cu_t_length, 801450, qc::cu_BoundsAngleSize (cu_secondmove, self->size));
 	}
 	// self.dest1 = self.origin + cu_firstmove * self.cu_t_width;
-	v0 = self->origin + (cu_firstmove * self->cu_width);
-	self.set (&qfields::dest1, v0);
+	self.set (&qfields::dest1, self->origin + (cu_firstmove * self->cu_width));
 	// self.cu_dest2 = self.dest1 + cu_secondmove * self.cu_t_length;
-	v0 = self->dest1 + (cu_secondmove * self->cu_length);
-	self.set (&qfields::cu_dest2, v0);
+	self.set (&qfields::cu_dest2, self->dest1 + (cu_secondmove * self->cu_length));
 	// }
 }
 
@@ -2004,7 +1914,6 @@ void cu_secret_door_find (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secret_door_find);
 	int t0 = I (87861); // (read before written on a path: the VM's slot)
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	int cu_p, cu_p2;
 	// entity cu_p = find(world, targetname, self.target);
 	cu_p = bi::find (G->world, fld::targetname, self->target).ofs ();
@@ -2013,12 +1922,7 @@ void cu_secret_door_find (Ent self)
 	{
 		t0 = QI (QCPP_SEQ (E (cu_p)->classname, qstr::path_corner));
 	}
-	t0 = QI (QF (cu_p) && QF (t0));
-	if (t0)
-	{
-		t1 = QI (QCPP_SNE (E (cu_p)->target, G->cu_string_null));
-	}
-	t0 = QI (QF (t0) && QF (t1));
+	t0 = QI (QF (cu_p) && QF (t0) && QCPP_SNE (E (cu_p)->target, G->cu_string_null));
 	if (t0)
 	{
 		// entity cu_p2 = find(world, targetname, cu_p.target);
@@ -2079,11 +1983,9 @@ void cu_func_door_secret (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_door_secret);
-	float t0;
-	int t1 = I (87872); // (read before written on a path: the VM's slot)
+	int t1;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
@@ -2203,12 +2105,7 @@ void cu_func_door_secret (Ent self)
 	// self.use = cu_secretdoor_use;
 	self.set (&qfields::use, game::Fn (fnum::cu_secretdoor_use));
 	// if ( !self.targetname || self.spawnflags & cu_SECRET_YES_SHOOT)
-	t0 = QCPP_SNOT (self->targetname);
-	if (!QI (t0))
-	{
-		t1 = QI ((float)((int)self->spawnflags & (int)qk::SECRET_YES_SHOOT));
-	}
-	if (t0 || QF (t1))
+	if (QCPP_SNOT (self->targetname) || (float)((int)self->spawnflags & (int)qk::SECRET_YES_SHOOT))
 	{
 		// if (!self.health)
 		if (!QI (self->health))

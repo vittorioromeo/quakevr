@@ -26,9 +26,6 @@ constexpr int mh_pp = 1184;
 constexpr int mh_cp = 1211;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -106,27 +103,18 @@ void VR_Clash_TestLay (Ent self, float xMain, float xOff, float xSpeed, float xR
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_TestLay);
-	float r, d, z0, ternary, t0;
+	float r, d, z0, t0;
 	int b;
-	glm::vec3 o, v0;
+	glm::vec3 o;
 	// vector o = self.origin + '0 0 20';
 	o = self->origin + glm::vec3 (0.0f, 0.0f, 20.0f);
 	// float r = VR_Clash_Radius(VR_Clash_MatOf(xMain)) + VR_Clash_Radius(VR_Clash_MatOf(xOff));
 	t0 = qc::VR_Clash_Radius (qc::VR_Clash_MatOf (xMain));
 	r = t0 + qc::VR_Clash_Radius (qc::VR_Clash_MatOf (xOff));
 	// float d = xSpeed * VRMetersToUnits() * VR_CLASH_TEST_DT;
-	t0 = xSpeed * qc::VRMetersToUnits ();
-	d = t0 * qk::VR_CLASH_TEST_DT;
+	d = (xSpeed * qc::VRMetersToUnits ()) * qk::VR_CLASH_TEST_DT;
 	// float z0 = xRest ? r * 0.5 : r + d * 0.5;
-	if (xRest != 0.0f)
-	{
-		ternary = r * 0.5f;
-	}
-	else
-	{
-		ternary = r + (d * 0.5f);
-	}
-	z0 = ternary;
+	z0 = xRest != 0.0f ? r * 0.5f : r + (d * 0.5f);
 	// entity b = VR_Blow(cVR_MainHand);
 	b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	// b.mh_thing = xMain;
@@ -142,11 +130,9 @@ void VR_Clash_TestLay (Ent self, float xMain, float xOff, float xSpeed, float xR
 	// b.mh_pp[1] = o + '40 20 0' + '0 0 1' * z0;
 	QSETV3 (b, I (g::mh_pp + 3), 721892, (o + glm::vec3 (40.0f, 20.0f, 0.0f)) + (glm::vec3 (0.0f, 0.0f, 1.0f) * z0));
 	// b.mh_cp[0] = o + '40 -20 0' + '0 0 1' * (z0 - d);
-	v0 = (o + glm::vec3 (40.0f, -20.0f, 0.0f)) + (glm::vec3 (0.0f, 0.0f, 1.0f) * (z0 - d));
-	QSETV3 (b, fld::mh_cp, 721898, v0);
+	QSETV3 (b, fld::mh_cp, 721898, (o + glm::vec3 (40.0f, -20.0f, 0.0f)) + (glm::vec3 (0.0f, 0.0f, 1.0f) * (z0 - d)));
 	// b.mh_cp[1] = o + '40 20 0' + '0 0 1' * (z0 - d);
-	v0 = (o + glm::vec3 (40.0f, 20.0f, 0.0f)) + (glm::vec3 (0.0f, 0.0f, 1.0f) * (z0 - d));
-	QSETV3 (b, I (g::mh_cp + 3), 721904, v0);
+	QSETV3 (b, I (g::mh_cp + 3), 721904, (o + glm::vec3 (40.0f, 20.0f, 0.0f)) + (glm::vec3 (0.0f, 0.0f, 1.0f) * (z0 - d)));
 	// b = VR_Blow(cVR_OffHand);
 	b = qc::VR_Blow (self, qk::cVR_OffHand).ofs ();
 	// b.mh_thing = xOff;
@@ -255,8 +241,7 @@ void VR_Clash_TestAll (Ent self)
 	// VR_Clash_TestCase(VR_MTHING_SWORD, VR_MTHING_SWORD, 2.5, FALSE, FALSE);
 	qc::VR_Clash_TestCase (self, qk::VR_MTHING_SWORD, qk::VR_MTHING_SWORD, 2.5f, 0.0f, 0.0f);
 	// VR_Test_Check(vr_clash_sparked > 0 && vr_clash_sparked < fastSparks && vr_clash_vol < fastVol,
-	t0 = (G->vr_clash_sparked > 0.0f) && (G->vr_clash_sparked < fastSparks);
-	t0 = t0 && (G->vr_clash_vol < fastVol);
+	t0 = (G->vr_clash_sparked > 0.0f) && (G->vr_clash_sparked < fastSparks) && (G->vr_clash_vol < fastVol);
 	// vr_clash_vol, fastVol));
 	bi::sprintf (qstr::n2_5_m_s_fewer_sparks, G->vr_clash_sparked, fastSparks, G->vr_clash_vol, fastVol);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -279,8 +264,7 @@ void VR_Clash_TestAll (Ent self)
 	// VR_Test_Check(hit, "guns at 6 m/s clash");
 	qc::VR_Test_Check (hit, qstr::guns_at_6_m_s_clash);
 	// VR_Test_Check(vr_clash_nsparks == sparks0 && vr_clash_sparked == 0, "guns: no sparks");
-	qc::VR_Test_Check (float (float (G->vr_clash_nsparks == sparks0) && float (G->vr_clash_sparked == 0.0f)),
-	                   qstr::guns_no_sparks);
+	qc::VR_Test_Check (float ((G->vr_clash_nsparks == sparks0) && (G->vr_clash_sparked == 0.0f)), qstr::guns_no_sparks);
 	// VR_Test_Check(vr_clash_ntinks == tinks0, "guns: no tink");
 	qc::VR_Test_Check (float (G->vr_clash_ntinks == tinks0), qstr::guns_no_tink);
 	// VR_Test_Check(strstrofs(vr_clash_snd, "metal_l", 0) >= 0,
@@ -332,14 +316,13 @@ void VR_Clash_TestAll (Ent self)
 	t0 = qc::VR_Clash_MatOf (qk::VR_MTHING_SWORD);
 	qc::VR_Clash_Row (t0, qc::VR_Clash_MatOfWid (13.0f));
 	// VR_Test_Check(vr_clash_rsparks == 1 && vr_clash_rtink, "enemy: sword on its sword sparks and tinks");
-	qc::VR_Test_Check (float (float (G->vr_clash_rsparks == 1.0f) && G->vr_clash_rtink),
-	                   qstr::enemy_sword_on_its_sword_sparks);
+	qc::VR_Test_Check (float ((G->vr_clash_rsparks == 1.0f) && G->vr_clash_rtink), qstr::enemy_sword_on_its_sword_sparks);
 	// VR_Clash_Row(VR_Clash_MatOf(VR_MTHING_GUN), VR_Clash_MatOfWid(WID_AXE));
 	t0 = qc::VR_Clash_MatOf (qk::VR_MTHING_GUN);
 	qc::VR_Clash_Row (t0, qc::VR_Clash_MatOfWid (2.0f));
 	// VR_Test_Check(vr_clash_rsparks > 0 && vr_clash_rsparks < 1 && !vr_clash_rtink, "enemy: gun on its axe fewer sparks");
-	t0 = (G->vr_clash_rsparks > 0.0f) && (G->vr_clash_rsparks < 1.0f);
-	qc::VR_Test_Check (float (t0 && float (!G->vr_clash_rtink)), qstr::enemy_gun_on_its_axe_fewer);
+	qc::VR_Test_Check (float ((G->vr_clash_rsparks > 0.0f) && (G->vr_clash_rsparks < 1.0f) && !G->vr_clash_rtink),
+	                   qstr::enemy_gun_on_its_axe_fewer);
 	// VR_Clash_Row(VR_Clash_MatOf(VR_MTHING_FIST), VR_Clash_MatOfWid(WID_SWORD));
 	t0 = qc::VR_Clash_MatOf (qk::VR_MTHING_FIST);
 	qc::VR_Clash_Row (t0, qc::VR_Clash_MatOfWid (13.0f));
@@ -375,25 +358,15 @@ float VR_Clash_E2EGap (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_E2EGap);
-	[[maybe_unused]] float t2;
-	[[maybe_unused]] float t3;
-	[[maybe_unused]] float t5;
-	[[maybe_unused]] float t6;
-	float t0, t1, t4;
+	float t1, t4;
 	int b0, b1;
 	// entity b0 = VR_Blow(cVR_MainHand);
 	b0 = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	// entity b1 = VR_Blow(cVR_OffHand);
 	b1 = qc::VR_Blow (self, qk::cVR_OffHand).ofs ();
 	// return VR_AG_SegDist(b0.mh_cp[0], b0.mh_cp[b0.mh_n - 1], b1.mh_cp[0], b1.mh_cp[b1.mh_n - 1]);
-	t0 = (E (b0)->mh_n - 1.0f) * 3.0f;
-	t1 = F (g::mh_cp + game::arrayIndex (t0, 27));
-	t2 = F (g::mh_cp + game::arrayIndex (t0 + 1.0f, 27));
-	t3 = F (g::mh_cp + game::arrayIndex (t0 + 2.0f, 27));
-	t0 = (E (b1)->mh_n - 1.0f) * 3.0f;
-	t4 = F (g::mh_cp + game::arrayIndex (t0, 27));
-	t5 = F (g::mh_cp + game::arrayIndex (t0 + 1.0f, 27));
-	t6 = F (g::mh_cp + game::arrayIndex (t0 + 2.0f, 27));
+	t1 = F (g::mh_cp + game::arrayIndex ((E (b0)->mh_n - 1.0f) * 3.0f, 27));
+	t4 = F (g::mh_cp + game::arrayIndex ((E (b1)->mh_n - 1.0f) * 3.0f, 27));
 	return qc::VR_AG_SegDist (E (b0)->mh_cp_0_, QCPP_LOADV3 (b0, QI (t1)), E (b1)->mh_cp_0_, QCPP_LOADV3 (b1, QI (t4)));
 }
 
@@ -402,7 +375,7 @@ void VR_Clash_E2EFrame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_E2EFrame);
-	float h, back, ternary, step, ternary_77503, across, t4, t5;
+	float h, back, step, across, t4, t5;
 	// vr_clash_e2e_f = vr_clash_e2e_f + 1;
 	G->vr_clash_e2e_f = G->vr_clash_e2e_f + 1.0f;
 	// for(h = 0; h < 2; h++)
@@ -422,20 +395,12 @@ void VR_Clash_E2EFrame (Ent self)
 		h = h + 1.0f;
 	}
 	// if(vr_clash_e2e == 1 || vr_clash_e2e == 3)
-	t5 = G->vr_clash_e2e == 3.0f;
-	if ((G->vr_clash_e2e == 1.0f) || t5)
+	if ((G->vr_clash_e2e == 1.0f) || (G->vr_clash_e2e == 3.0f))
 	{
 		// float back = vr_clash_e2e == 3 ? max(0, VR_CLASH_E2E_DROP - vr_clash_e2e_f * VR_CLASH_E2E_SLOW) : 0;
-		if (G->vr_clash_e2e == 3.0f)
-		{
-			t4 = qbi::max_ (0.0f, qk::VR_CLASH_E2E_DROP - (G->vr_clash_e2e_f * qk::VR_CLASH_E2E_SLOW));
-			ternary = t4;
-		}
-		else
-		{
-			ternary = 0.0f;
-		}
-		back = ternary;
+		back = G->vr_clash_e2e == 3.0f
+		           ? qbi::max_ (0.0f, qk::VR_CLASH_E2E_DROP - (G->vr_clash_e2e_f * qk::VR_CLASH_E2E_SLOW))
+		           : 0.0f;
 		// VR_Clash_E2EPlace(back);
 		qc::VR_Clash_E2EPlace (back);
 		// if(back > 0 || vr_clash_e2e_f < VR_CLASH_E2E_SETTLE)
@@ -474,26 +439,13 @@ void VR_Clash_E2EFrame (Ent self)
 		return;
 	}
 	// float step = vr_clash_e2e == 4 ? VR_CLASH_E2E_STEP : VR_CLASH_E2E_SLOW;
-	if (G->vr_clash_e2e == 4.0f)
-	{
-		ternary_77503 = 0.0500000007f;
-	}
-	else
-	{
-		ternary_77503 = qk::VR_CLASH_E2E_SLOW;
-	}
-	step = ternary_77503;
+	step = G->vr_clash_e2e == 4.0f ? 0.0500000007f : qk::VR_CLASH_E2E_SLOW;
 	// float across = min(VR_CLASH_E2E_DROP, vr_clash_e2e_f * step);
 	across = qbi::min_ (qk::VR_CLASH_E2E_DROP, G->vr_clash_e2e_f * step);
 	// VR_Clash_E2EPlace(across);
 	qc::VR_Clash_E2EPlace (across);
 	// if(across < VR_CLASH_E2E_DROP || vr_clash_e2e_f < VR_CLASH_E2E_DROP / step + 4)
-	t4 = across < qk::VR_CLASH_E2E_DROP;
-	if (!QI (t4))
-	{
-		t5 = G->vr_clash_e2e_f < ((qk::VR_CLASH_E2E_DROP / step) + 4.0f);
-	}
-	if (t4 || t5)
+	if ((across < qk::VR_CLASH_E2E_DROP) || (G->vr_clash_e2e_f < ((qk::VR_CLASH_E2E_DROP / step) + 4.0f)))
 	{
 		// return; // (and a few frames more for the last pose to arrive)
 		return;

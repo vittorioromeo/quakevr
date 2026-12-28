@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity = 16;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -119,10 +113,8 @@ static void cu_shal_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_shal_walk1     =[      $walk2,       cu_shal_walk2    ] {
-	bool t0;
 	// if (random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound (self, cu_CHAN_VOICE, "shalrath/idle.wav", 1, cu_ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shalrath_idle_wav, 1.0f, qk::ATTN_IDLE);
@@ -136,11 +128,9 @@ static void cu_shal_run12_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_shal_run12    =[      $walk1,       cu_shal_run1    ] {cu_ai_run(5);
-	bool t0;
 	qc::cu_ai_run (5.0f);
 	// if (random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound (self, cu_CHAN_VOICE, "shalrath/idle.wav", 1, cu_ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shalrath_idle_wav, 1.0f, qk::ATTN_IDLE);
@@ -181,16 +171,10 @@ static void cu_shal_attack8_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_shal_attack8     =[      $attack8,       cu_shal_attack9    ] {
-	float t0;
 	// cu_ai_face();
 	qc::cu_ai_face (self);
 	// if (cu_skill == 3 && cu_visible(self.enemy))
-	t0 = G->cu_skill == 3.0f;
-	if (QI (t0))
-	{
-		F (OFS_RETURN) = qc::cu_visible (self, self->enemy);
-	}
-	if (t0 && F (OFS_RETURN))
+	if ((G->cu_skill == 3.0f) && qc::cu_visible (self, self->enemy))
 	{
 		// self.dest = cu_enemy_vispos();
 		self.set (&qfields::dest, qc::cu_enemy_vispos (self));
@@ -264,10 +248,8 @@ void cu_ShalMissileTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ShalMissileTouch);
-	float t0;
 	// if (cu_CheckProjectilePassthru()) return;
-	t0 = qc::cu_CheckProjectilePassthru (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_CheckProjectilePassthru (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -299,7 +281,6 @@ glm::vec3 cu_ShalTurnToward (Ent self, glm::vec3 cu_targ, float cu_turnrate)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ShalTurnToward);
-	float t1;
 	glm::vec3 cu_vel, cu_aimdir, cu_temp, cu_temp2, cu_out;
 	// cu_temp = cu_targ + '0 0 10';
 	cu_temp = cu_targ + glm::vec3 (0.0f, 0.0f, 10.0f);
@@ -312,8 +293,7 @@ glm::vec3 cu_ShalTurnToward (Ent self, glm::vec3 cu_targ, float cu_turnrate)
 	// cu_temp = cu_CrossProduct(cu_vel, cu_aimdir);
 	cu_temp = qc::cu_CrossProduct (cu_vel, cu_aimdir);
 	// if (fabs(cu_temp_z) > 0.92)
-	t1 = qbi::fabs (cu_temp.z) > 0.920000017f;
-	if (QI (t1))
+	if (qbi::fabs (cu_temp.z) > 0.920000017f)
 	{
 		// cu_temp_z *= 4;
 		cu_temp.z = cu_temp.z * 4.0f;
@@ -339,8 +319,10 @@ void cu_ShalHome ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ShalHome);
+	float t91, t92;
+	int t90;
 	float cu_dist, cu_rate, cu_dot, t0;
-	int t1 = I (77503); // (read before written on a path: the VM's slot)
+	int t1;
 	glm::vec3 v0;
 	// if (self.cu_lifetime_finished < time)
 	if (E (G->self)->cu_lifetime_finished < G->time)
@@ -351,8 +333,7 @@ void cu_ShalHome ()
 		return;
 	}
 	// if (!cu_alive(self.enemy))
-	t0 = qc::cu_alive (Ent (QI (E (G->self)->enemy.bits ())));
-	if (!QI (t0))
+	if (!QI (qc::cu_alive (Ent (QI (E (G->self)->enemy.bits ())))))
 	{
 		// self.think = cu_ShalMissileExplode;
 		game::self ().set (&qfields::think, game::Fn (fnum::cu_ShalMissileExplode));
@@ -365,19 +346,15 @@ void cu_ShalHome ()
 	if (!QI (E (G->self)->deadflag))
 	{
 		// if ( self.owner.health <= 0  // if our mama dies
-		t0 = E (E (G->self)->owner)->health <= 0.0f;
 		// || self.owner.cu_customflags & cu_CFL_PLUNGE ) // or falls in a hole
-		if (!QI (t0))
-		{
-			t1 = QI ((float)((int)E (E (G->self)->owner)->cu_customflags & (int)qk::cu_CFL_PLUNGE));
-		}
-		if (t0 || QF (t1))
+		if ((E (E (G->self)->owner)->health <= 0.0f) ||
+		    (float)((int)E (E (G->self)->owner)->cu_customflags & (int)qk::cu_CFL_PLUNGE))
 		{
 			// self.deadflag = cu_TRUE;
 			game::self ().set (&qfields::deadflag, 1.0f);
 			// setmodel(self, VR_ModelOr("progs/v_spike2.mdl", "progs/v_spike.mdl")); // stop sparkling
-			I (OFS_RETURN) = qc::VR_ModelOr (qstr::progs_v_spike2_mdl, qstr::progs_v_spike_mdl).id ();
-			bi::setmodel (G->self, Str (QI (F (OFS_RETURN))));
+			t90 = qc::VR_ModelOr (qstr::progs_v_spike2_mdl, qstr::progs_v_spike_mdl).id ();
+			bi::setmodel (G->self, Str (t90));
 			// setsize(self, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
 			bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		}
@@ -405,18 +382,12 @@ void cu_ShalHome ()
 	{
 		// || cu_has_invis(self.enemy)   // if target is invis
 		t0 = E (G->self)->deadflag;
-		t1 = QI (t0 != 0.0f);
-		if (!t1)
+		if (!(t0 != 0.0f))
 		{
 			F (OFS_RETURN) = qc::cu_has_invis (Ent (QI (E (G->self)->enemy.bits ())));
 		}
-		t0 = t0 || F (OFS_RETURN);
 		// || pointcontents(self.origin) < cu_CONTENT_SOLID ) // if voreball is underwater
-		if (!QI (t0))
-		{
-			t1 = QI (bi::pointcontents (E (G->self)->origin) < qk::CONTENT_SOLID);
-		}
-		if (t0 || QF (t1))
+		if (t0 || F (OFS_RETURN) || (bi::pointcontents (E (G->self)->origin) < qk::CONTENT_SOLID))
 		{
 			// if (cu_dot > 0)
 			if (cu_dot > 0.0f)
@@ -436,21 +407,19 @@ void cu_ShalHome ()
 			if (cu_dot < 0.0f)
 			{
 				// cu_rate *= cu_min(1.4, 1.4 + fabs(cu_dot));
-				t0 = 1.39999998f + qbi::fabs (cu_dot);
-				cu_rate = cu_rate * qc::cu_min (1.39999998f, t0);
+				cu_rate = cu_rate * qc::cu_min (1.39999998f, 1.39999998f + qbi::fabs (cu_dot));
 			}
 			// self.velocity = cu_SHAL_BALL_VEL * cu_ShalTurnToward(self.enemy.origin, cu_rate);
 			QSETV (OFS_RETURN, qc::cu_ShalTurnToward (game::self (), E (E (G->self)->enemy)->origin, cu_rate));
 			QSETV3 (G->self, fld::velocity, 825605, qk::cu_SHAL_BALL_VEL * QV (OFS_RETURN));
 			// self.velocity *= 1 + cu_dist;
 		}
-		v0 = E (G->self)->velocity * (1.0f + cu_dist);
-		game::self ().set (&qfields::velocity, v0);
+		game::self ().set (&qfields::velocity, E (G->self)->velocity * (1.0f + cu_dist));
 		// self.velocity += cu_Vector(cu_crandom(),cu_crandom(),cu_crandom()) * 16;
 		t0 = qc::cu_crandom ();
 		t1 = QI (qc::cu_crandom ());
-		F (OFS_RETURN) = qc::cu_crandom ();
-		v0 = qc::cu_Vector (t0, QF (t1), F (OFS_RETURN)) * 16.0f;
+		t91 = qc::cu_crandom ();
+		v0 = qc::cu_Vector (t0, QF (t1), t91) * 16.0f;
 		game::self ().set (&qfields::velocity, E (G->self)->velocity + v0);
 		// else
 		// cu_enemy_vis = cu_visible(self.enemy);
@@ -464,8 +433,7 @@ void cu_ShalHome ()
 		if (G->cu_enemy_vis != 0.0f)
 		{
 			// self.dest = self.enemy.origin;
-			v0 = E (E (G->self)->enemy)->origin;
-			game::self ().set (&qfields::dest, v0);
+			game::self ().set (&qfields::dest, E (E (G->self)->enemy)->origin);
 			// else if (self.cu_dest2 == self.dest)
 		}
 		else if (qveq (E (G->self)->cu_dest2, E (G->self)->dest))
@@ -476,13 +444,7 @@ void cu_ShalHome ()
 			return;
 		}
 		// || pointcontents(self.origin) < cu_CONTENT_SOLID )
-		t0 = E (G->self)->deadflag;
-		t1 = QI (t0 != 0.0f);
-		if (!t1)
-		{
-			t1 = QI (bi::pointcontents (E (G->self)->origin) < qk::CONTENT_SOLID);
-		}
-		if (t0 || QF (t1))
+		if (E (G->self)->deadflag || (bi::pointcontents (E (G->self)->origin) < qk::CONTENT_SOLID))
 		{
 			// if (cu_dot > 0)
 			if (cu_dot > 0.0f)
@@ -503,13 +465,12 @@ void cu_ShalHome ()
 			QSETV3 (G->self, fld::velocity, 825678, qk::cu_SHAL_BALL_VEL * QV (OFS_RETURN));
 			// self.velocity *= 1 + cu_dist;
 		}
-		v0 = E (G->self)->velocity * (1.0f + cu_dist);
-		game::self ().set (&qfields::velocity, v0);
+		game::self ().set (&qfields::velocity, E (G->self)->velocity * (1.0f + cu_dist));
 		// self.velocity += cu_Vector(cu_crandom(),cu_crandom(),cu_crandom()) * 16;
 		t0 = qc::cu_crandom ();
 		t1 = QI (qc::cu_crandom ());
-		F (OFS_RETURN) = qc::cu_crandom ();
-		v0 = qc::cu_Vector (t0, QF (t1), F (OFS_RETURN)) * 16.0f;
+		t92 = qc::cu_crandom ();
+		v0 = qc::cu_Vector (t0, QF (t1), t92) * 16.0f;
 		game::self ().set (&qfields::velocity, E (G->self)->velocity + v0);
 		// self.cu_oldvelocity = self.velocity;
 	}
@@ -522,7 +483,6 @@ void cu_ShalMissile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ShalMissile);
-	float t2;
 	int cu_missile;
 	glm::vec3 cu_dir, v0;
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
@@ -538,8 +498,7 @@ void cu_ShalMissile (Ent self)
 	// cu_dir = normalize(cu_dir);
 	cu_dir = qbi::normalize (cu_dir);
 	// if (cu_angledif(self.ideal_yaw, self.angles_y) > 80)
-	t2 = qc::cu_angledif (self->ideal_yaw, self->angles.y) > 80.0f;
-	if (QI (t2))
+	if (qc::cu_angledif (self->ideal_yaw, self->angles.y) > 80.0f)
 	{
 		// cu_dir_x = v_forward_x;
 		cu_dir.x = G->v_forward.x;
@@ -643,16 +602,13 @@ void cu_monster_shalrath ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_shalrath);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (game::self ());
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_nomonster (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -689,8 +645,7 @@ void cu_monster_shalrath ()
 	// setsize (self, cu_VEC_HULL2_MIN, cu_VEC_HULL2_MAX);
 	bi::setsize (G->self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	// if ( cu_monster_spawnsetup( cu_monster_shalrath_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_shalrath_spawner)) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_shalrath_spawner)) != 0.0f)
 	{
 		return;
 	}

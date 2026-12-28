@@ -18,16 +18,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -363,7 +357,7 @@ void VR_R18_RemoveFrame (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_R18_RemoveFrame);
-	float t1 = F (77507); // (read before written on a path: the VM's slot)
+	float t1;
 	float i, items, t0;
 	int body, f, k, f2;
 	// vr_r18_frames++;
@@ -372,27 +366,15 @@ void VR_R18_RemoveFrame (Ent p)
 	if (G->vr_r18_state == 10.0f)
 	{
 		// if(VR_R18_Left(vr_r18_a) != 7 || VR_R18_Left(vr_r18_c) != 7 || !(VR_R18_Left(vr_r18_b) & 2))
-		t0 = qc::VR_R18_Left (G->vr_r18_a) != 7.0f;
-		if (!QI (t0))
-		{
-			t1 = qc::VR_R18_Left (G->vr_r18_c) != 7.0f;
-		}
-		t0 = t0 || t1;
-		if (!QI (t0))
-		{
-			t1 = (float)((int)qc::VR_R18_Left (G->vr_r18_b) & (int)2.0f);
-			t1 = !t1;
-		}
-		if (t0 || t1)
+		if ((qc::VR_R18_Left (G->vr_r18_a) != 7.0f) || (qc::VR_R18_Left (G->vr_r18_c) != 7.0f) ||
+		    !((float)((int)qc::VR_R18_Left (G->vr_r18_b) & (int)2.0f)))
 		{
 			// if(vr_r18_frames > 144)
 			if (G->vr_r18_frames > 144.0f)
 			{
 				// VR_R18_Left(vr_r18_a), VR_R18_Left(vr_r18_b), VR_R18_Left(vr_r18_c)));
-				F (OFS_RETURN) = qc::VR_R18_Left (G->vr_r18_a);
-				t0 = F (OFS_RETURN);
-				F (OFS_RETURN) = qc::VR_R18_Left (G->vr_r18_b);
-				t1 = F (OFS_RETURN);
+				t0 = qc::VR_R18_Left (G->vr_r18_a);
+				t1 = qc::VR_R18_Left (G->vr_r18_b);
 				F (OFS_RETURN) = qc::VR_R18_Left (G->vr_r18_c);
 				bi::sprintf (qstr::timed_out_waiting_for_the_packs, t0, t1, F (OFS_RETURN));
 				qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
@@ -431,12 +413,7 @@ void VR_R18_RemoveFrame (Ent p)
 	if (G->vr_r18_state == 11.0f)
 	{
 		// if(!vr_r18_b.vr_wp_pack || vr_r18_b.vr_wp_pack.vr_wp_state != VR_WP_DEAD)
-		t0 = QCPP_ENOT (E (G->vr_r18_b)->vr_wp_pack);
-		if (!QI (t0))
-		{
-			t1 = E (E (G->vr_r18_b)->vr_wp_pack)->vr_wp_state != qk::VR_WP_DEAD;
-		}
-		if (t0 || t1)
+		if (QCPP_ENOT (E (G->vr_r18_b)->vr_wp_pack) || (E (E (G->vr_r18_b)->vr_wp_pack)->vr_wp_state != qk::VR_WP_DEAD))
 		{
 			// if(vr_r18_frames > 144)
 			if (G->vr_r18_frames > 144.0f)
@@ -633,6 +610,7 @@ void VR_R18_TankFrame (Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_R18_TankFrame);
+	int t90, t91, t92;
 	float all, t0;
 	// vr_r18_frames++;
 	G->vr_r18_frames = G->vr_r18_frames + 1.0f;
@@ -648,20 +626,20 @@ void VR_R18_TankFrame (Ent)
 		t0 = t0 && F (OFS_RETURN);
 		if (QI (t0))
 		{
-			I (OFS_RETURN) = qc::VR_R18_Tank (G->vr_r18_c).ofs ();
+			t90 = qc::VR_R18_Tank (G->vr_r18_c).ofs ();
 		}
-		t0 = t0 && F (OFS_RETURN);
+		t0 = t0 && QF (t90);
 		if (QI (t0))
 		{
-			I (OFS_RETURN) = qc::VR_R18_Tank (G->vr_r18_d).ofs ();
+			t91 = qc::VR_R18_Tank (G->vr_r18_d).ofs ();
 		}
-		t0 = t0 && F (OFS_RETURN);
+		t0 = t0 && QF (t91);
 		if (QI (t0))
 		{
 			// VR_R18_Tank(vr_r18_e));
-			I (OFS_RETURN) = qc::VR_R18_Tank (G->vr_r18_e).ofs ();
+			t92 = qc::VR_R18_Tank (G->vr_r18_e).ofs ();
 		}
-		all = t0 && F (OFS_RETURN);
+		all = t0 && QF (t92);
 		// if(!all && vr_r18_frames <= 144)
 		if ((!all) && (G->vr_r18_frames <= 144.0f))
 		{
@@ -797,7 +775,7 @@ void VR_R18_GibFrame (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_R18_GibFrame);
 	float k, ready, gibbed, i, blasts, t0, t1;
-	int g_, ternary, ternary_77503;
+	int g_;
 	// vr_r18_frames++;
 	G->vr_r18_frames = G->vr_r18_frames + 1.0f;
 	// if(vr_r18_frames == 5)
@@ -811,23 +789,7 @@ void VR_R18_GibFrame (Ent p)
 			if (!(k < 3.0f))
 				break;
 			// entity g = k == 0 ? vr_r18_a : (k == 1 ? vr_r18_b : vr_r18_c);
-			if (k == 0.0f)
-			{
-				ternary = G->vr_r18_a.ofs ();
-			}
-			else
-			{
-				if (k == 1.0f)
-				{
-					ternary_77503 = G->vr_r18_b.ofs ();
-				}
-				else
-				{
-					ternary_77503 = G->vr_r18_c.ofs ();
-				}
-				ternary = ternary_77503;
-			}
-			g_ = ternary;
+			g_ = k == 0.0f ? G->vr_r18_a.ofs () : (k == 1.0f ? G->vr_r18_b.ofs () : G->vr_r18_c.ofs ());
 			// g.health = 10;
 			Ent (g_).set (&qfields::health, 10.0f);
 			// T_Damage(g, p, p, 11); // (dies whole)
@@ -837,19 +799,10 @@ void VR_R18_GibFrame (Ent p)
 		}
 	}
 	// float ready = ((vr_r18_a.vr_corpse == 2 || vr_r18_a.vr_corpse_dying) && (vr_r18_b.vr_corpse == 2 || vr_r18_b.vr_corpse_dying) &&
-	t1 = E (G->vr_r18_a)->vr_corpse_dying;
-	t0 = (E (G->vr_r18_a)->vr_corpse == 2.0f) || t1;
-	if (QI (t0))
-	{
-		t1 = (E (G->vr_r18_b)->vr_corpse == 2.0f) || E (G->vr_r18_b)->vr_corpse_dying;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		// (vr_r18_c.vr_corpse == 2 || vr_r18_c.vr_corpse_dying));
-		t1 = (E (G->vr_r18_c)->vr_corpse == 2.0f) || E (G->vr_r18_c)->vr_corpse_dying;
-	}
-	ready = t0 && t1;
+	// (vr_r18_c.vr_corpse == 2 || vr_r18_c.vr_corpse_dying));
+	ready = ((E (G->vr_r18_a)->vr_corpse == 2.0f) || E (G->vr_r18_a)->vr_corpse_dying) &&
+	        ((E (G->vr_r18_b)->vr_corpse == 2.0f) || E (G->vr_r18_b)->vr_corpse_dying) &&
+	        ((E (G->vr_r18_c)->vr_corpse == 2.0f) || E (G->vr_r18_c)->vr_corpse_dying);
 	// if(!ready)
 	if (!QI (ready))
 	{
@@ -891,12 +844,7 @@ void VR_R18_GibFrame (Ent p)
 		i = i + 1.0f;
 	}
 	// VR_Test_Check(!gibbed && vr_r18_a.vr_corpse_hp <= 0, sprintf("24 small hits (%.1f each) wear its pool out (%.1f) but never gib it",
-	t0 = !gibbed;
-	if (QI (t0))
-	{
-		t1 = E (G->vr_r18_a)->vr_corpse_hp <= 0.0f;
-	}
-	t0 = t0 && t1;
+	t0 = !gibbed && (E (G->vr_r18_a)->vr_corpse_hp <= 0.0f);
 	// vr_corpse_last_hit, vr_r18_a.vr_corpse_hp));
 	bi::sprintf (qstr::n24_small_hits_1f_each_wear, G->vr_corpse_last_hit, E (G->vr_r18_a)->vr_corpse_hp);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -994,8 +942,8 @@ void VR_R18_ShoveFrame (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_R18_ShoveFrame);
-	float ternary_77503, before, ternary_77505, ternary_77506, t0, t1;
-	int g_, tb, ternary, ternary_77507;
+	float before, t0;
+	int g_, tb;
 	// vr_r18_frames++;
 	G->vr_r18_frames = G->vr_r18_frames + 1.0f;
 	// entity g = vr_r18_a;
@@ -1004,15 +952,7 @@ void VR_R18_ShoveFrame (Ent p)
 	if (G->vr_r18_frames > 1440.0f)
 	{
 		// entity tb = vr_r18_state >= 45 ? vr_r18_b : vr_r18_a;
-		if (G->vr_r18_state >= 45.0f)
-		{
-			ternary = G->vr_r18_b.ofs ();
-		}
-		else
-		{
-			ternary = G->vr_r18_a.ofs ();
-		}
-		tb = ternary;
+		tb = G->vr_r18_state >= 45.0f ? G->vr_r18_b.ofs () : G->vr_r18_a.ofs ();
 		// vr_r18_state, tb.vr_knockdown, tb.vr_kd_rise, isragdoll(tb), tb.health, tb.vr_kd_until, time));
 		bi::isragdoll (Ent (tb));
 		bi::sprintf (qstr::timed_out_in_state_g_knockdown,
@@ -1042,27 +982,15 @@ void VR_R18_ShoveFrame (Ent p)
 		return;
 	}
 	// if(vr_r18_state == 41 || vr_r18_state == 43)
-	t1 = G->vr_r18_state == 43.0f;
-	if ((G->vr_r18_state == 41.0f) || t1)
+	if ((G->vr_r18_state == 41.0f) || (G->vr_r18_state == 43.0f))
 	{
 		// if(g.vr_knockdown != 1 || !g.vr_kd_rise)
-		t0 = E (g_)->vr_knockdown != 1.0f;
-		if (!QI (t0))
-		{
-			t1 = !E (g_)->vr_kd_rise;
-		}
-		if (t0 || t1)
+		if ((E (g_)->vr_knockdown != 1.0f) || !E (g_)->vr_kd_rise)
 		{
 			// vr_r18_n = 0;
 			G->vr_r18_n = 0.0f;
 			// if(g.vr_knockdown == 0 && g.vr_kd_rise == 0 && vr_r18_frames > 360)
-			t0 = E (g_)->vr_knockdown == 0.0f;
-			if (QI (t0))
-			{
-				t1 = E (g_)->vr_kd_rise == 0.0f;
-			}
-			t0 = t0 && t1;
-			if (t0 && (G->vr_r18_frames > 360.0f))
+			if ((E (g_)->vr_knockdown == 0.0f) && (E (g_)->vr_kd_rise == 0.0f) && (G->vr_r18_frames > 360.0f))
 			{
 				// VR_Test_Check(FALSE, "it got up before the shove");
 				qc::VR_Test_Check (0.0f, qstr::it_got_up_before_the_shove);
@@ -1075,15 +1003,7 @@ void VR_R18_ShoveFrame (Ent p)
 		// vr_r18_n++;
 		G->vr_r18_n = G->vr_r18_n + 1.0f;
 		// if(vr_r18_n < (vr_r18_state == 41 ? 24 : vr_r18_late))
-		if (G->vr_r18_state == 41.0f)
-		{
-			ternary_77503 = 24.0f;
-		}
-		else
-		{
-			ternary_77503 = G->vr_r18_late;
-		}
-		if (G->vr_r18_n < ternary_77503)
+		if (G->vr_r18_n < (G->vr_r18_state == 41.0f ? 24.0f : G->vr_r18_late))
 		{
 			// return;
 			return;
@@ -1091,34 +1011,14 @@ void VR_R18_ShoveFrame (Ent p)
 		// float before = vr_kd_getup_shoves;
 		before = G->vr_kd_getup_shoves;
 		// VR_R18_Shove(p, g, vr_r18_state == 41 ? -1 : 0, vr_r18_state == 41 ? 1 : 0.7);
-		if (G->vr_r18_state == 41.0f)
-		{
-			ternary_77505 = -1.0f;
-		}
-		else
-		{
-			ternary_77505 = 0.0f;
-		}
-		if (G->vr_r18_state == 41.0f)
-		{
-			ternary_77506 = 1.0f;
-		}
-		else
-		{
-			ternary_77506 = 0.699999988f;
-		}
-		qc::VR_R18_Shove (p, Ent (g_), ternary_77505, ternary_77506);
+		qc::VR_R18_Shove (p, Ent (g_), G->vr_r18_state == 41.0f ? -1.0f : 0.0f, G->vr_r18_state == 41.0f ? 1.0f : 0.699999988f);
 		// if(vr_r18_state == 41)
 		if (G->vr_r18_state == 41.0f)
 		{
 			// VR_Test_Check(vr_kd_getup_shoves == before + 1 && vr_kd_getup_shove_how == 1 && g.vr_knockdown == 1 && !g.vr_kd_rise,
-			t1 = G->vr_kd_getup_shove_how == 1.0f;
-			t0 = (G->vr_kd_getup_shoves == (before + 1.0f)) && t1;
-			if (QI (t0))
-			{
-				t1 = E (g_)->vr_knockdown == 1.0f;
-			}
-			t0 = (t0 && t1) && !E (g_)->vr_kd_rise;
+			t0 = ((G->vr_kd_getup_shoves == (before + 1.0f)) && (G->vr_kd_getup_shove_how == 1.0f) &&
+			      (E (g_)->vr_knockdown == 1.0f)) &&
+			     !E (g_)->vr_kd_rise;
 			// g.vr_knockdown, g.vr_kd_rise));
 			bi::sprintf (qstr::a_two_hand_shove_early_in, G->vr_kd_getup_shove_how, E (g_)->vr_knockdown, E (g_)->vr_kd_rise);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -1134,15 +1034,8 @@ void VR_R18_ShoveFrame (Ent p)
 			t0 = G->vr_kd_getup_shoves == (before + 1.0f) &&
 			     ((G->vr_kd_getup_shove_how == 1.0f) || (G->vr_kd_getup_shove_how == 2.0f));
 			// sprintf("a one-hand shove late in its rise lands (%s)", vr_kd_getup_shove_how == 2 ? "a balance step" : "back down"));
-			if (G->vr_kd_getup_shove_how == 2.0f)
-			{
-				ternary_77507 = qstr::a_balance_step.id ();
-			}
-			else
-			{
-				ternary_77507 = qstr::back_down.id ();
-			}
-			bi::sprintf (qstr::a_one_hand_shove_late_in, ternary_77507);
+			bi::sprintf (qstr::a_one_hand_shove_late_in,
+			             G->vr_kd_getup_shove_how == 2.0f ? qstr::a_balance_step.id () : qstr::back_down.id ());
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			// vr_r18_state = 44;
 			G->vr_r18_state = 44.0f;
@@ -1167,8 +1060,7 @@ void VR_R18_ShoveFrame (Ent p)
 		return;
 	}
 	// if(vr_r18_state == 45 && vr_r18_frames >= 3)
-	t1 = G->vr_r18_frames >= 3.0f;
-	if ((G->vr_r18_state == 45.0f) && t1)
+	if ((G->vr_r18_state == 45.0f) && (G->vr_r18_frames >= 3.0f))
 	{
 		// VR_Knockdown_Start(vr_r18_b);
 		qc::VR_Knockdown_Start (G->vr_r18_b);

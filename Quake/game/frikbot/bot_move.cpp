@@ -9,16 +9,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int b_angle_y = 2997;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -61,7 +55,6 @@ float bot_can_rj (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_can_rj);
-	float t0, t1;
 	// if(e.b_skill == 0)
 	if (E (e)->b_skill == 0.0f)
 	{
@@ -75,13 +68,7 @@ float bot_can_rj (Ent e)
 		return 0.0f;
 	}
 	// if(!((e.items & 32) && (e.ammo_rockets > 0)))
-	t0 = (float)((int)E (e)->items & (int)32.0f);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (e)->ammo_rockets > 0.0f;
-	}
-	if (!(t0 && t1))
+	if (!((float)((int)E (e)->items & (int)32.0f) && (E (e)->ammo_rockets > 0.0f)))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -107,15 +94,8 @@ float frik_recognize_plat (Ent self, float flag)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::frik_recognize_plat);
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// if((self.classname != "waypoint") && !(self.flags & FL_ONGROUND))
-	t0 = QI (QCPP_SNE (self->classname, qstr::waypoint));
-	if (t0)
-	{
-		t1 = !(float)((int)self->flags & (int)qk::FL_ONGROUND);
-	}
-	if (QF (t0) && t1)
+	if (QCPP_SNE (self->classname, qstr::waypoint) && !(float)((int)self->flags & (int)qk::FL_ONGROUND))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -166,7 +146,6 @@ float frik_KeysForDir (Ent self, glm::vec3 sdir)
 	const FnFrame frame (fnum::frik_KeysForDir);
 	float outkeys, tang;
 	glm::vec3 keydir;
-	bool t1;
 	// outkeys = 0;
 	outkeys = 0.0f;
 	// if(sdir_x || sdir_y)
@@ -189,8 +168,7 @@ float frik_KeysForDir (Ent self, glm::vec3 sdir)
 			outkeys = outkeys + qk::KEY_MOVERIGHT;
 		}
 		// if(fabs(tang) <= 60)
-		t1 = qbi::fabs (tang) <= 60.0f;
-		if (t1)
+		if (qbi::fabs (tang) <= 60.0f)
 		{
 			// outkeys = outkeys + KEY_MOVEFORWARD;
 			outkeys = outkeys + qk::KEY_MOVEFORWARD;
@@ -198,8 +176,7 @@ float frik_KeysForDir (Ent self, glm::vec3 sdir)
 		}
 		else
 		{
-			t1 = qbi::fabs (tang) >= 120.0f;
-			if (t1)
+			if (qbi::fabs (tang) >= 120.0f)
 			{
 				// outkeys = outkeys + KEY_MOVEBACK;
 				outkeys = outkeys + qk::KEY_MOVEBACK;
@@ -229,7 +206,7 @@ void frik_obstructed (Ent self, glm::vec3 whichway, float danger)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::frik_obstructed);
-	float dist, t2;
+	float dist;
 	glm::vec3 disway, org;
 	// vector disway = '0 0 0';
 	disway = glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -289,8 +266,7 @@ void frik_obstructed (Ent self, glm::vec3 whichway, float danger)
 		// disway_y = whichway_x * -1;
 		disway.y = whichway.x * -1.0f;
 		// self.wallhug = vlen(org - (self.origin + disway)) > dist;
-		t2 = qbi::vlen (org - (self->origin + disway)) > dist;
-		self.set (&qfields::wallhug, t2);
+		self.set (&qfields::wallhug, float (qbi::vlen (org - (self->origin + disway)) > dist));
 		// self.b_aiflags = self.b_aiflags | AI_OBSTRUCTED;
 		self.set (&qfields::b_aiflags, (float)((int)self->b_aiflags | (int)qk::AI_OBSTRUCTED));
 		// };
@@ -307,8 +283,7 @@ void frik_obstructed (Ent self, glm::vec3 whichway, float danger)
 	// disway_y = whichway_x * -1;
 	disway.y = whichway.x * -1.0f;
 	// self.wallhug = vlen(disway - self.obs_dir) < dist;
-	t2 = qbi::vlen (disway - self->obs_dir) < dist;
-	self.set (&qfields::wallhug, t2);
+	self.set (&qfields::wallhug, float (qbi::vlen (disway - self->obs_dir) < dist));
 	// self.obs_dir = whichway;
 	self.set (&qfields::obs_dir, whichway);
 	// self.b_aiflags = self.b_aiflags | AI_OBSTRUCTED;
@@ -321,7 +296,7 @@ void frik_obstacles (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::frik_obstacles);
-	float test, conts, dist, hgt, t0;
+	float test, conts, dist, hgt;
 	glm::vec3 start, stop, ang;
 	// if(!(self.flags & FL_ONGROUND))
 	if (!QI ((float)((int)self->flags & (int)qk::FL_ONGROUND)))
@@ -368,8 +343,7 @@ void frik_obstacles (Ent self)
 		if (conts < qk::CONTENT_WATER)
 		{
 			// self.b_aiflags = self.b_aiflags - (self.b_aiflags & AI_BLIND);
-			t0 = self->b_aiflags - (float)((int)self->b_aiflags & (int)qk::AI_BLIND);
-			self.set (&qfields::b_aiflags, t0);
+			self.set (&qfields::b_aiflags, self->b_aiflags - (float)((int)self->b_aiflags & (int)qk::AI_BLIND));
 			// frik_obstructed(ang, TRUE);
 			qc::frik_obstructed (self, ang, 1.0f);
 			// return;
@@ -431,8 +405,7 @@ void frik_obstacles (Ent self)
 	// ang_z = 0;
 	ang.z = 0.0f;
 	// dist = ((540 / sv_gravity) * vlen(ang))/* + 32./;
-	t0 = 540.0f / G->sv_gravity;
-	dist = t0 * qbi::vlen (ang);
+	dist = (540.0f / G->sv_gravity) * qbi::vlen (ang);
 	// if(test > dist) // I can't make it
 	if (test > dist)
 	{
@@ -499,8 +472,7 @@ void frik_obstacles (Ent self)
 		// test = vlen(self.target1.origin - (ang + self.origin));
 		test = qbi::vlen (E (self->target1)->origin - (ang + self->origin));
 		// if(test > vlen(self.target1.origin - self.origin))
-		t0 = test > qbi::vlen (E (self->target1)->origin - self->origin);
-		if (QI (t0))
+		if (test > qbi::vlen (E (self->target1)->origin - self->origin))
 		{
 			// if(conts < -3) // bad stuff down dare
 			if (conts < -3.0f)
@@ -550,7 +522,7 @@ void frik_dodge_obstruction (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::frik_dodge_obstruction);
-	float oflags, yaw, t0, t3;
+	float oflags, yaw, t0;
 	glm::vec3 way = QV (77499); // (read before written on a path: the VM's slot)
 	glm::vec3 org;
 	// if(!(self.b_aiflags & AI_OBSTRUCTED))
@@ -560,13 +532,7 @@ void frik_dodge_obstruction (Ent self)
 		return;
 	}
 	// if((self.b_aiflags & (AI_BLIND | AI_PRECISION)) || !(self.flags & FL_ONGROUND))
-	t0 = (float)((int)self->b_aiflags & (int)160.0f);
-	t3 = t0 != 0.0f;
-	if (!QI (t3))
-	{
-		t3 = !(float)((int)self->flags & (int)qk::FL_ONGROUND);
-	}
-	if (t0 || t3)
+	if ((float)((int)self->b_aiflags & (int)160.0f) || !(float)((int)self->flags & (int)qk::FL_ONGROUND))
 	{
 		// self.b_aiflags = self.b_aiflags - AI_OBSTRUCTED;
 		self.set (&qfields::b_aiflags, self->b_aiflags - qk::AI_OBSTRUCTED);
@@ -580,8 +546,7 @@ void frik_dodge_obstruction (Ent self)
 	// yaw = vectoyaw(self.obs_dir);
 	yaw = bi::vectoyaw (self->obs_dir);
 	// if(walkmove(yaw, 32))
-	t0 = bi::walkmove (yaw, 32.0f) != 0.0f;
-	if (QI (t0))
+	if (bi::walkmove (yaw, 32.0f) != 0.0f)
 	{
 		// self.b_aiflags = self.b_aiflags - AI_OBSTRUCTED;
 		self.set (&qfields::b_aiflags, self->b_aiflags - qk::AI_OBSTRUCTED);
@@ -613,8 +578,7 @@ void frik_dodge_obstruction (Ent self)
 			// self.keys = (self.keys & 960) + frik_KeysForDir(way);
 		}
 		t0 = (float)((int)self->keys & (int)960.0f);
-		t0 = t0 + qc::frik_KeysForDir (self, way);
-		self.set (&qfields::keys, t0);
+		self.set (&qfields::keys, t0 + qc::frik_KeysForDir (self, way));
 		// self.origin = org;
 	}
 	bi::setorigin (self, org); // (player11: its box too: walkmove left it up to 32 units off, and others walked into it)
@@ -645,8 +609,7 @@ void frik_movetogoal (Ent self)
 	QSETV (OFS_RETURN, qc::realorigin (self->target1));
 	way = QV (OFS_RETURN) - self->origin;
 	// if(vlen(way) < 25)
-	t0 = QI (qbi::vlen (way) < 25.0f);
-	if (t0)
+	if (qbi::vlen (way) < 25.0f)
 	{
 		// self.keys = self.keys & 960;
 		self.set (&qfields::keys, (float)((int)self->keys & (int)960.0f));
@@ -669,8 +632,7 @@ void frik_movetogoal (Ent self)
 		// g = angcomp(self.v_angle_x, self.b_angle_x);
 		g_ = qc::angcomp (self->v_angle.x, self->b_angle.x);
 		// if(fabs(g) > 10)
-		t0 = QI (qbi::fabs (g_) > 10.0f);
-		if (t0)
+		if (qbi::fabs (g_) > 10.0f)
 		{
 			// self.keys = self.keys & 960;
 			self.set (&qfields::keys, (float)((int)self->keys & (int)960.0f));
@@ -678,8 +640,7 @@ void frik_movetogoal (Ent self)
 		// g = angcomp(self.v_angle_y, self.b_angle_y);
 		g_ = qc::angcomp (self->v_angle.y, self->b_angle.y);
 		// if(fabs(g) > 10)
-		t0 = QI (qbi::fabs (g_) > 10.0f);
-		if (t0)
+		if (qbi::fabs (g_) > 10.0f)
 		{
 			// self.keys = self.keys & 960;
 			self.set (&qfields::keys, (float)((int)self->keys & (int)960.0f));
@@ -696,8 +657,7 @@ float frik_walkmove (Ent self, glm::vec3 weird)
 	float t0;
 	// self.keys = (self.keys & 960) + frik_KeysForDir(weird);
 	t0 = (float)((int)self->keys & (int)960.0f);
-	t0 = t0 + qc::frik_KeysForDir (self, weird);
-	self.set (&qfields::keys, t0);
+	self.set (&qfields::keys, t0 + qc::frik_KeysForDir (self, weird));
 	// frik_dodge_obstruction();
 	qc::frik_dodge_obstruction (self);
 	// frik_recognize_plat(TRUE);

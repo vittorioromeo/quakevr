@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -151,22 +145,13 @@ void VR_FGT_Walk (game::Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FGT_Walk);
-	float t9 = F (85921); // (read before written on a path: the VM's slot)
-	float ternary, yawOff, headingOff, aimOff, t0;
+	float yawOff, headingOff, aimOff, t0;
 	glm::vec3 at, look, lk, want, flat;
 	// if(vr_fgt_s == 0)
 	if (G->vr_fgt_s == 0.0f)
 	{
 		// if(vr_fgt_case >= (vr_fgt_on == 2 ? 1 : VR_FGT_CASES))
-		if (G->vr_fgt_on == 2.0f)
-		{
-			ternary = 1.0f;
-		}
-		else
-		{
-			ternary = qk::VR_FGT_CASES;
-		}
-		if (G->vr_fgt_case >= ternary)
+		if (G->vr_fgt_case >= (G->vr_fgt_on == 2.0f ? 1.0f : qk::VR_FGT_CASES))
 		{
 			// VR_FGT_End();
 			qc::VR_FGT_End ();
@@ -190,17 +175,8 @@ void VR_FGT_Walk (game::Ent p)
 		// vector lk = VR_FGT_Look(vr_fgt_case);
 		lk = qc::VR_FGT_Look (G->vr_fgt_case);
 		// if(p.movetype != MOVETYPE_WALK || !(p.flags & FL_ONGROUND) || fabs(p.v_angle_x - lk_x) > 0.5)
-		t0 = E (p)->movetype != qk::MOVETYPE_WALK;
-		if (!QI (t0))
-		{
-			t9 = !(float)((int)E (p)->flags & (int)qk::FL_ONGROUND);
-		}
-		t0 = t0 || t9;
-		if (!QI (t0))
-		{
-			t9 = qbi::fabs (E (p)->v_angle.x - lk.x) > 0.5f;
-		}
-		if (t0 || t9)
+		if ((E (p)->movetype != qk::MOVETYPE_WALK) || !(float)((int)E (p)->flags & (int)qk::FL_ONGROUND) ||
+		    (qbi::fabs (E (p)->v_angle.x - lk.x) > 0.5f))
 		{
 			// return;
 			return;
@@ -220,8 +196,7 @@ void VR_FGT_Walk (game::Ent p)
 	if (G->vr_fgt_s == 2.0f)
 	{
 		// if(vlen(p.origin - vr_fgt_last) > 64)
-		t0 = qbi::vlen (E (p)->origin - G->vr_fgt_last) > 64.0f;
-		if (QI (t0))
+		if (qbi::vlen (E (p)->origin - G->vr_fgt_last) > 64.0f)
 		{
 			// VR_FGT_To(3, 6); // (the word to the client and its move back)
 			qc::VR_FGT_To (3.0f, 6.0f);
@@ -270,8 +245,7 @@ void VR_FGT_Walk (game::Ent p)
 			// float headingOff = VR_FGT_AngleOff(vectoyaw(flat), p.v_angle_y);
 			headingOff = qc::VR_FGT_AngleOff (bi::vectoyaw (flat), E (p)->v_angle.y);
 			// VR_Test_Check(vlen(flat) > 100 && headingOff < 5, sprintf("case %g: he walks on the way he looks (speed %.0f, off by %.1f)", vr_fgt_case, vlen(flat), headingOff
-			t0 = qbi::vlen (flat) > 100.0f;
-			t0 = t0 && (headingOff < 5.0f);
+			t0 = (qbi::vlen (flat) > 100.0f) && (headingOff < 5.0f);
 			F (OFS_RETURN) = qbi::vlen (flat);
 			bi::sprintf (qstr::case_g_he_walks_on_the, G->vr_fgt_case, F (OFS_RETURN), headingOff);
 			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
@@ -333,8 +307,7 @@ void VR_FlatGateTest_Frame ()
 		// VR_FGT_To(0, 0);
 		qc::VR_FGT_To (0.0f, 0.0f);
 		// if(!VR_FlatPlay(p))
-		t0 = qc::VR_FlatPlay (game::Ent (p));
-		if (!QI (t0))
+		if (!QI (qc::VR_FlatPlay (game::Ent (p))))
 		{
 			// bprint("flatgate: flat play off: run with -flatscreenmode\n");
 			bi::bprint (qstr::flatgate_flat_play_off_run_with);

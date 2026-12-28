@@ -15,16 +15,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_x = 19;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -163,10 +157,8 @@ static void eel_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() eel_walk1  =[ $eelswim1, eel_walk2 ]
-	bool t0;
 	// if(random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound(self, CHAN_VOICE, "eel/eactive1.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::eel_eactive1_wav, 1.0f, qk::ATTN_IDLE);
@@ -183,10 +175,8 @@ static void eel_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void() eel_run1  =[      $eelswim1, eel_run2 ]
-	bool t0;
 	// if(random() < 0.4)
-	t0 = qbi::random () < 0.400000006f;
-	if (t0)
+	if (qbi::random () < 0.400000006f)
 	{
 		// sound(self, CHAN_VOICE, "eel/eactive1.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::eel_eactive1_wav, 1.0f, qk::ATTN_IDLE);
@@ -356,8 +346,7 @@ void monster_eel (Ent self)
 		                              qstr::sound_eel_epain3_wav,
 		                              qstr::empty);
 	}
-	t0 = qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue);
-	if (!QI (t0))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, float (t0 && F (OFS_RETURN)), qstr::rogue)))
 	{
 		return;
 	}
@@ -410,8 +399,7 @@ void monster_eel (Ent self)
 	// self.th_melee = eel_attack1;
 	self.set (&qfields::th_melee, game::Fn (fnum::eel_attack1));
 	// self.delay = time + random() * 6;
-	t0 = qbi::random () * 6.0f;
-	self.set (&qfields::delay, G->time + t0);
+	self.set (&qfields::delay, G->time + (qbi::random () * 6.0f));
 	// self.weapon = 0;
 	self.set (&qfields::weapon, 0.0f);
 	// swimmonster_start();

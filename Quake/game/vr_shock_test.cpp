@@ -14,17 +14,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 constexpr int flags = 76;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -56,7 +50,7 @@ void VR_Shock_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_TestFrame);
-	float damage, bestD, d, sent, burnt, wounds, alive, carried, before, ternary, t0, t1;
+	float damage, bestD, d, sent, burnt, wounds, alive, carried, before, ternary;
 	int p, best, e, oself;
 	glm::vec3 from, to, v0;
 	// float damage = cvar_hget(cvarh_vr_shock_hit_test);
@@ -92,14 +86,7 @@ void VR_Shock_TestFrame ()
 		v0 = (E (e)->absmin + E (e)->absmax) * 0.5f;
 		d = qbi::vlen (v0 - E (p)->origin);
 		// if(e.takedamage && !e.vr_gib && d < bestD)
-		t0 = E (e)->takedamage;
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = !E (e)->vr_gib;
-		}
-		t0 = t0 && t1;
-		if (t0 && (d < bestD))
+		if (E (e)->takedamage && !E (e)->vr_gib && (d < bestD))
 		{
 			// best = e;
 			best = e;

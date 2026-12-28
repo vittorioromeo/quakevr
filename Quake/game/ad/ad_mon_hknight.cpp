@@ -14,9 +14,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int targetname = 91;
@@ -26,9 +23,6 @@ constexpr int pos1 = 530;
 constexpr int pos1_y = 531;
 constexpr int pos1_z = 532;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -266,7 +260,6 @@ void ad_CheckForCharge ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CheckForCharge);
-	float t0;
 	// ad_enemy_vis = ad_visible(self.enemy);
 	G->ad_enemy_vis = qc::ad_visible (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
 	// if (!ad_enemy_vis) return;
@@ -295,8 +288,7 @@ void ad_CheckForCharge ()
 		return;
 	}
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEKNIGHT,ad_FALSE)) return;
-	t0 = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEKNIGHT, 0.0f) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEKNIGHT, 0.0f) != 0.0f)
 	{
 		return;
 	}
@@ -425,8 +417,7 @@ void ad_hknight_shot (Ent self, float ad_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hknight_shot);
-	int t2, t3;
-	glm::vec3 ad_offang, ad_org, ad_dir, v0;
+	glm::vec3 ad_offang, ad_org, ad_dir;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -448,15 +439,11 @@ void ad_hknight_shot (Ent self, float ad_offset)
 	// makevectors (ad_offang);
 	bi::makevectors (ad_offang);
 	// ad_org = self.origin + self.mins + self.size*0.5 + v_forward * 20;
-	v0 = self->origin + self->mins;
-	v0 = v0 + (self->size * 0.5f);
-	ad_org = v0 + (G->v_forward * 20.0f);
+	ad_org = ((self->origin + self->mins) + (self->size * 0.5f)) + (G->v_forward * 20.0f);
 	// ad_dir = normalize (v_forward);
 	ad_dir = qbi::normalize (G->v_forward);
 	// ad_dir_z = 0 - ad_dir_z + (random() - 0.5)*0.1;
-	t2 = QI (0.0f - ad_dir.z);
-	t3 = QI (qbi::random () - 0.5f);
-	ad_dir.z = QF (t2) + (QF (t3) * 0.100000001f);
+	ad_dir.z = (0.0f - ad_dir.z) + ((qbi::random () - 0.5f) * 0.100000001f);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_HKN, self.ad_attack_speed);
 	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_HKN, self->ad_attack_speed);
 	// };
@@ -467,10 +454,8 @@ static void ad_hknight_magica7_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_hknight_magica7 =[ $magica7, ad_hknight_magica8 ] {
-	bool t0;
 	// if (VR_AimCone_Wait(ad_hknight_magica7, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_hknight_magica7), qk::VR_AIM_WIDE) != 0.0f;
-	if (t0)
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_hknight_magica7), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -483,10 +468,8 @@ static void ad_hknight_magicb7_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_hknight_magicb7 =[ $magicb7, ad_hknight_magicb8 ] {
-	bool t0;
 	// if (VR_AimCone_Wait(ad_hknight_magicb7, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_hknight_magicb7), qk::VR_AIM_WIDE) != 0.0f;
-	if (t0)
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_hknight_magicb7), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -499,10 +482,8 @@ static void ad_hknight_magicc6_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_hknight_magicc6 =[ $magicc6, ad_hknight_magicc7 ] {
-	bool t0;
 	// if (VR_AimCone_Wait(ad_hknight_magicc6, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_hknight_magicc6), qk::VR_AIM_WIDE) != 0.0f;
-	if (t0)
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_hknight_magicc6), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -560,8 +541,7 @@ void ad_hknight_pointfire ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hknight_pointfire);
 	float t6;
-	int t7;
-	glm::vec3 ad_hkp_start, ad_hkp_rand, ad_hkp_end, v0;
+	glm::vec3 ad_hkp_start, ad_hkp_rand, ad_hkp_end;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -576,8 +556,7 @@ void ad_hknight_pointfire ()
 		game::self ().set (&qfields::t_width, G->time + 0.600000024f);
 	}
 	// self.frame = self.frame + self.ad_pos3_z;
-	t6 = E (G->self)->frame + E (G->self)->ad_pos3.z;
-	game::self ().set (&qfields::frame, t6);
+	game::self ().set (&qfields::frame, E (G->self)->frame + E (G->self)->ad_pos3.z);
 	// if (self.frame < self.ad_pos3_x) self.frame = self.ad_pos3_y;
 	if (E (G->self)->frame < E (G->self)->ad_pos3.x)
 	{
@@ -595,21 +574,14 @@ void ad_hknight_pointfire ()
 	// makevectors(self.angles);
 	bi::makevectors (E (G->self)->angles);
 	// ad_hkp_start = v_forward*self.pos1_x + v_right*self.pos1_y + v_up*self.pos1_z;
-	v0 = G->v_forward * E (G->self)->pos1.x;
-	v0 = v0 + (G->v_right * E (G->self)->pos1.y);
-	ad_hkp_start = v0 + (G->v_up * E (G->self)->pos1.z);
+	ad_hkp_start = ((G->v_forward * E (G->self)->pos1.x) + (G->v_right * E (G->self)->pos1.y)) +
+	               (G->v_up * E (G->self)->pos1.z);
 	// ad_hkp_rand = v_forward * (self.pos2_x * random());
-	t6 = E (G->self)->pos2.x;
-	t6 = t6 * qbi::random ();
-	ad_hkp_rand = G->v_forward * t6;
+	ad_hkp_rand = G->v_forward * (E (G->self)->pos2.x * qbi::random ());
 	// ad_hkp_rand = ad_hkp_rand + v_right * (self.pos2_y * random());
-	t6 = E (G->self)->pos2.y;
-	t6 = t6 * qbi::random ();
-	ad_hkp_rand = ad_hkp_rand + (G->v_right * t6);
+	ad_hkp_rand = ad_hkp_rand + (G->v_right * (E (G->self)->pos2.y * qbi::random ()));
 	// ad_hkp_rand = ad_hkp_rand + v_up * (self.pos2_z * random());
-	t6 = E (G->self)->pos2.z;
-	t6 = t6 * qbi::random ();
-	ad_hkp_rand = ad_hkp_rand + (G->v_up * t6);
+	ad_hkp_rand = ad_hkp_rand + (G->v_up * (E (G->self)->pos2.z * qbi::random ()));
 	// ad_hkp_start = ad_hkp_start + self.origin + ad_hkp_rand;
 	ad_hkp_start = (ad_hkp_start + E (G->self)->origin) + ad_hkp_rand;
 	// if (self.t_length > 0) {
@@ -636,9 +608,7 @@ void ad_hknight_pointfire ()
 		Ent (E (G->self)->ad_attachment).set (&qfields::angles, E (G->self)->angles);
 		// self.ad_attachment.alpha = self.ad_attachment.alpha + random();
 		t6 = E (G->self)->ad_attachment.bits ();
-		t7 = QI (E (E (G->self)->ad_attachment)->alpha);
-		t7 = QI (QF (t7) + qbi::random ());
-		Ent (QI (t6)).set (&qfields::alpha, QF (t7));
+		Ent (QI (t6)).set (&qfields::alpha, E (E (G->self)->ad_attachment)->alpha + qbi::random ());
 		// if (self.ad_attachment.alpha > 1) self.ad_attachment.alpha = 0.01;
 		if (E (E (G->self)->ad_attachment)->alpha > 1.0f)
 		{
@@ -693,7 +663,6 @@ void ad_hknight_pointsetup ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hknight_pointsetup);
-	int t0;
 	// self.ad_movetarget = find(world, targetname, self.target);
 	game::self ().set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, E (G->self)->target));
 	// if (!self.ad_movetarget) {
@@ -722,8 +691,7 @@ void ad_hknight_pointsetup ()
 	game::self ().set (&qfields::ad_noinfighting, 0.0f);
 	game::self ().set (&qfields::ad_infightextra, 0.0f);
 	// self.flags = self.flags - (self.flags & ad_FL_MONSTER);
-	t0 = QI (E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_MONSTER));
-	game::self ().set (&qfields::flags, QF (t0));
+	game::self ().set (&qfields::flags, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_MONSTER));
 	// self.enemy = world;
 	game::self ().set (&qfields::enemy, G->world);
 	// ad_hknight_create_attachment();
@@ -781,7 +749,6 @@ void ad_hknight_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hknight_die);
-	float t0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// ad_hknight_remove_attachment();
@@ -792,8 +759,7 @@ void ad_hknight_die ()
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_hknight_die1 (); // Forward - standard
-		t0 = qbi::random () > 0.5f;
-		if (QI (t0))
+		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_hknight_die1));
 			// };
@@ -1016,14 +982,12 @@ void ad_monster_hell_knight ()
 	const FnFrame frame (fnum::ad_monster_hell_knight);
 	float t0;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
@@ -1052,14 +1016,12 @@ void ad_monster_hell_knight ()
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	game::self ().set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	// if (random() < 0.5) self.ad_gib2mdl = ad_string_null;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib2mdl, G->ad_string_null);
 	}
 	// if (random() < 0.5) self.ad_gib3mdl = ad_string_null;
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
 	}
@@ -1161,8 +1123,7 @@ void ad_monster_hell_knight ()
 	// self.ad_steptype = ad_FS_TYPEHEAVY;   // Heavy player
 	game::self ().set (&qfields::ad_steptype, qk::ad_FS_TYPEHEAVY);
 	// self.ad_meleeattack = rint(random()*3); // randomize last melee attack
-	F (OFS_RETURN) = qbi::rint (qbi::random () * 3.0f);
-	game::self ().set (&qfields::ad_meleeattack, F (OFS_RETURN));
+	game::self ().set (&qfields::ad_meleeattack, qbi::rint (qbi::random () * 3.0f));
 	// self.ad_th_die = ad_hknight_die;    // Face meets floor
 	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_hknight_die));
 	// self.ad_deathstring = " was slain by a Hell Knight\n";
@@ -1220,20 +1181,17 @@ void ad_monster_hell_knight ()
 			game::self ().set (&qfields::dmg, 5.0f);
 		}
 		// if (ad_CheckZeroVector(self.pos1)) self.pos1 = '20 0 24';
-		t0 = qc::ad_CheckZeroVector (E (G->self)->pos1) != 0.0f;
-		if (QI (t0))
+		if (qc::ad_CheckZeroVector (E (G->self)->pos1) != 0.0f)
 		{
 			game::self ().set (&qfields::pos1, glm::vec3 (20.0f, 0.0f, 24.0f));
 		}
 		// if (ad_CheckZeroVector(self.pos2)) self.pos2 = '30 0 2';
-		t0 = qc::ad_CheckZeroVector (E (G->self)->pos2) != 0.0f;
-		if (QI (t0))
+		if (qc::ad_CheckZeroVector (E (G->self)->pos2) != 0.0f)
 		{
 			game::self ().set (&qfields::pos2, glm::vec3 (30.0f, 0.0f, 2.0f));
 		}
 		// if (ad_CheckZeroVector(self.ad_pos3)) self.ad_pos3 = '98 103 1';
-		t0 = qc::ad_CheckZeroVector (E (G->self)->ad_pos3) != 0.0f;
-		if (QI (t0))
+		if (qc::ad_CheckZeroVector (E (G->self)->ad_pos3) != 0.0f)
 		{
 			game::self ().set (&qfields::ad_pos3, glm::vec3 (98.0f, 103.0f, 1.0f));
 		}
@@ -1296,8 +1254,7 @@ void ad_monster_hell_knight ()
 				QSETF (G->self, fld::pos1, 540997, t0);
 			}
 			// self.pos1_z = fabs(self.pos1_y - self.pos1_x);
-			F (OFS_RETURN) = qbi::fabs (E (G->self)->pos1.y - E (G->self)->pos1.x);
-			QSETF (G->self, fld::pos1_z, 541003, F (OFS_RETURN));
+			QSETF (G->self, fld::pos1_z, 541003, qbi::fabs (E (G->self)->pos1.y - E (G->self)->pos1.x));
 			// self.frame = self.pos1_x;  // Setup frame / pose
 			game::self ().set (&qfields::frame, E (G->self)->pos1.x);
 			// else {
@@ -1326,15 +1283,14 @@ void ad_monster_hell_pointknight ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_hell_pointknight);
-	float t0;
 	// self.spawnflags = self.spawnflags | ad_MON_POINT_KNIGHT;
 	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_MON_POINT_KNIGHT));
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_NOTFROZEN);
-	t0 = E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOTFROZEN);
-	game::self ().set (&qfields::spawnflags, t0);
+	game::self ().set (&qfields::spawnflags,
+	                   E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOTFROZEN));
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_SPAWN_ANGRY);
-	t0 = E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SPAWN_ANGRY);
-	game::self ().set (&qfields::spawnflags, t0);
+	game::self ().set (&qfields::spawnflags,
+	                   E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SPAWN_ANGRY));
 	// self.ad_poisonous = ad_FALSE;   // Never poisonous
 	game::self ().set (&qfields::ad_poisonous, 0.0f);
 	// if (self.target == "") {

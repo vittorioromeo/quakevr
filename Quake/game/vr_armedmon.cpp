@@ -13,16 +13,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int vr_am_rund = 36631;
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -927,7 +917,7 @@ void VR_AM_Anim (Ent self, float a, float i, game::Fn next)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Anim);
-	float f, t0;
+	float f;
 	// VR_AM_Row(self.vr_ag_kind);
 	qc::VR_AM_Row (self->vr_ag_kind);
 	// float f = vr_am_f_take + i;
@@ -961,8 +951,7 @@ void VR_AM_Anim (Ent self, float a, float i, game::Fn next)
 	}
 	else if (a == qk::VR_AM_A_RELOAD)
 	{
-		t0 = G->vr_am_f_reload + i;
-		f = t0 - (qbi::floor (i / G->vr_am_n_reload) * G->vr_am_n_reload);
+		f = (G->vr_am_f_reload + i) - (qbi::floor (i / G->vr_am_n_reload) * G->vr_am_n_reload);
 	}
 	// self.frame = f;
 	self.set (&qfields::frame, f);
@@ -988,12 +977,10 @@ float VR_AM_StandFrame (Ent g_, float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_StandFrame);
-	float t0;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// return vr_am_f_stand + n - floor(n / vr_am_n_stand) * vr_am_n_stand;
-	t0 = G->vr_am_f_stand + n;
-	return t0 - (qbi::floor (n / G->vr_am_n_stand) * G->vr_am_n_stand);
+	return (G->vr_am_f_stand + n) - (qbi::floor (n / G->vr_am_n_stand) * G->vr_am_n_stand);
 }
 
 // vr_armedmon.qc:505
@@ -1001,11 +988,12 @@ float VR_AM_Holds (Ent g_, float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Holds);
+	float t90;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// return (vr_am_classes & (1 << c)) != 0;
-	F (OFS_RETURN) = qbi::floor (bi::pow (2.0f, c));
-	return (float)((int)G->vr_am_classes & (int)F (OFS_RETURN)) != 0.0f;
+	t90 = qbi::floor (bi::pow (2.0f, c));
+	return (float)((int)G->vr_am_classes & (int)t90) != 0.0f;
 }
 
 // vr_armedmon.qc:512
@@ -1018,8 +1006,7 @@ float VR_AM_Takes (Ent g_, float wid)
 	// float c = VR_AG_Class(wid);
 	c = qc::VR_AG_Class (wid);
 	// if(!VR_AM_Holds(g, c))
-	t0 = qc::VR_AM_Holds (g_, c);
-	if (!QI (t0))
+	if (!QI (qc::VR_AM_Holds (g_, c)))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1050,12 +1037,10 @@ game::Str VR_AM_Pain (Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Pain);
 	int ternary;
-	bool t0;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// return random() < 0.5 ? vr_am_pain1 : vr_am_pain2;
-	t0 = qbi::random () < 0.5f;
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		ternary = G->vr_am_pain1.id ();
 		return game::Str (ternary);

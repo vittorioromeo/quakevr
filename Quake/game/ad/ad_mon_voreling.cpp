@@ -15,9 +15,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int ad_movespeed = 3089;
@@ -27,9 +24,6 @@ constexpr int angles_y = 20;
 constexpr int ad_jumprange_x = 3540;
 constexpr int ad_jumprange_y = 3541;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -189,6 +183,7 @@ void ad_voreling_runpause ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_runpause);
+	float t90;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -205,8 +200,8 @@ void ad_voreling_runpause ()
 		QCALLD (E (G->self)->ad_th_run);
 	}
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
-	game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
+	t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
+	game::self ().set (&qfields::ad_enemydist, t90);
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) self.ad_th_run();
 	if (E (G->self)->ad_enemydist < qk::ad_MONAI_RUNPAUSE)
 	{
@@ -220,7 +215,7 @@ void ad_voreling_checkpause (float ad_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_checkpause);
-	int t0, t1;
+	int t1;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -242,16 +237,10 @@ void ad_voreling_checkpause (float ad_dist)
 		return;
 	}
 	// if (self.ad_movespeed > 7 && random() < 0.2) {
-	t0 = QI (E (G->self)->ad_movespeed > 7.0f);
-	if (t0)
-	{
-		t1 = QI (qbi::random () < 0.200000003f);
-	}
-	if (QF (t0) && QF (t1))
+	if ((E (G->self)->ad_movespeed > 7.0f) && (qbi::random () < 0.200000003f))
 	{
 		// self.jump_flag = time + random();
-		F (OFS_RETURN) = qbi::random ();
-		game::self ().set (&qfields::jump_flag, G->time + F (OFS_RETURN));
+		game::self ().set (&qfields::jump_flag, G->time + qbi::random ());
 		// self.think = ad_voreling_runp1;
 		game::self ().set (&qfields::think, game::Fn (fnum::ad_voreling_runp1));
 	}
@@ -353,10 +342,8 @@ static void ad_voreling_spit4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_voreling_spit4 = [ $bite2, ad_voreling_spit5 ] {
-	bool t0;
 	// if (VR_AimCone_Wait(ad_voreling_spit4, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_voreling_spit4), qk::VR_AIM_WIDE) != 0.0f;
-	if (t0)
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_voreling_spit4), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
@@ -400,8 +387,7 @@ void ad_voreling_melee ()
 		return;
 	}
 	// if (random() < 0.5) sound(self, ad_CHAN_VOICE, "voreling/attackmunch.wav", ad_TRUE, ad_TRUE);
-	t0 = QI (qbi::random () < 0.5f);
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::voreling_attackmunch_wav, 1.0f, 1.0f);
 		// else sound(self, ad_CHAN_VOICE, "voreling/attacktear.wav", ad_TRUE, ad_TRUE);
@@ -413,8 +399,7 @@ void ad_voreling_melee ()
 	}
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = QF (t0) * 3.0f;
+	ad_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -432,15 +417,8 @@ static void ad_voreling_bite6_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_voreling_bite6 =[ $bite6, ad_voreling_bite7 ] {
-	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEVORELING,ad_FALSE) && self.enemy.health > 0) self.think = ad_voreling_bite2;};
-	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEVORELING, 0.0f);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = E (self->enemy)->health > 0.0f;
-	}
-	if (t0 && t1)
+	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEVORELING, 0.0f) && (E (self->enemy)->health > 0.0f))
 	{
 		self.set (&qfields::think, game::Fn (fnum::ad_voreling_bite2));
 	}
@@ -451,7 +429,7 @@ void ad_Voreling_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Voreling_JumpTouch);
-	float ad_ldmg, t0;
+	float ad_ldmg;
 	// if (self.health <= 0) return;
 	if (E (G->self)->health <= 0.0f)
 	{
@@ -468,16 +446,13 @@ void ad_Voreling_JumpTouch ()
 	// self.ad_jumptouch = other;   // Keep track of touch target
 	game::self ().set (&qfields::ad_jumptouch, G->other);
 	// if (self.ad_classgroup != other.ad_classgroup && other.takedamage) {
-	t0 = E (G->self)->ad_classgroup != E (G->other)->ad_classgroup;
-	if (t0 && E (G->other)->takedamage)
+	if ((E (G->self)->ad_classgroup != E (G->other)->ad_classgroup) && E (G->other)->takedamage)
 	{
 		// if ( vlen(self.velocity) > 300 ) {
-		t0 = qbi::vlen (E (G->self)->velocity) > 300.0f;
-		if (QI (t0))
+		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
 			// ad_ldmg = 5 + 5*random();
-			t0 = 5.0f * qbi::random ();
-			ad_ldmg = 5.0f + t0;
+			ad_ldmg = 5.0f + (5.0f * qbi::random ());
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 			// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
@@ -490,8 +465,7 @@ void ad_Voreling_JumpTouch ()
 		return;
 	}
 	// if (!checkbottom(self)) {
-	t0 = bi::checkbottom (G->self);
-	if (!QI (t0))
+	if (!QI (bi::checkbottom (G->self)))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -526,8 +500,6 @@ static void ad_voreling_leap3_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_voreling_leap3 =[ $jump3, ad_voreling_leap4 ] {
-	float t0;
-	glm::vec3 v0;
 	// ad_ai_face();
 	qc::ad_ai_face (self);
 	// self.jump_flag = time + ad_MONAI_JUMPTIMEOUT; // Stop jumping so much
@@ -537,14 +509,12 @@ static void ad_voreling_leap3_act (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
-	v0 = G->v_forward * self->ad_jumpdist.x;
-	v0 = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z);
-	self.set (&qfields::velocity, v0);
+	self.set (&qfields::velocity,
+	          (G->v_forward * self->ad_jumpdist.x) + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z));
 	// self.origin_z = self.origin_z + 4;
 	QSETF (self, fld::origin_z, 587297, self->origin.z + 4.0f);
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
-	self.set (&qfields::flags, t0);
+	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// };
@@ -555,19 +525,11 @@ static void ad_voreling_leap6_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_voreling_leap6 =[ $jump6, ad_voreling_leap7 ] {
-	float t0, t1;
 	// if (ad_CheckZeroVector(self.velocity) || self.oldorigin == self.origin) {
-	t0 = qc::ad_CheckZeroVector (self->velocity);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = qveq (self->oldorigin, self->origin);
-	}
-	if (t0 || t1)
+	if (qc::ad_CheckZeroVector (self->velocity) || qveq (self->oldorigin, self->origin))
 	{
 		// self.ideal_yaw = random() * 360; //random jump angle
-		t0 = qbi::random () * 360.0f;
-		self.set (&qfields::ideal_yaw, t0);
+		self.set (&qfields::ideal_yaw, qbi::random () * 360.0f);
 		// self.think = ad_voreling_leap3;
 		self.set (&qfields::think, game::Fn (fnum::ad_voreling_leap3));
 	}
@@ -581,10 +543,8 @@ void ad_voreling_droptouch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_droptouch);
-	float t0;
 	// if (!checkbottom(self)) {
-	t0 = bi::checkbottom (self);
-	if (!QI (t0))
+	if (!QI (bi::checkbottom (self)))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
 		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
@@ -677,7 +637,6 @@ void ad_voreling_wakeup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_wakeup);
-	float t0, t1;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -688,8 +647,7 @@ void ad_voreling_wakeup (Ent self)
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_VORELING_CEILING);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_VORELING_CEILING);
-	self.set (&qfields::spawnflags, t0);
+	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_VORELING_CEILING));
 	// self.flags = ad_FL_MONSTER;   // reset flags
 	self.set (&qfields::flags, qk::FL_MONSTER);
 	// if (ad_engine == ad_ENG_FITZ) self.origin_z = self.origin_z - 8;
@@ -726,10 +684,7 @@ void ad_voreling_wakeup (Ent self)
 	if (!QI (self->jump_flag))
 	{
 		// self.jump_flag = time + 1 + random()*2; // Don't jump straight away
-		t0 = G->time + 1.0f;
-		t1 = qbi::random () * 2.0f;
-		t0 = t0 + t1;
-		self.set (&qfields::jump_flag, t0);
+		self.set (&qfields::jump_flag, (G->time + 1.0f) + (qbi::random () * 2.0f));
 	}
 	// ad_voreling_drop1();      // Turn around, cat tricks!
 	game::playFrame (game::Fn (fnum::ad_voreling_drop1));
@@ -741,10 +696,8 @@ void ad_voreling_growangle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_growangle);
-	float t0;
 	// void() ad_voreling_growangle = {self.angles_y = self.angles_y + self.lefty;};
-	t0 = self->angles.y + self->lefty;
-	QSETF (self, fld::angles_y, 587534, t0);
+	QSETF (self, fld::angles_y, 587534, self->angles.y + self->lefty);
 }
 
 // ad/ad_mon_voreling.qc:404
@@ -752,7 +705,6 @@ static void ad_voreling_grow10_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_voreling_grow10= [ $grow10, ad_voreling_run1 ] {
-	float t0;
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
 	if (bi::pointcontents (self->origin) == qk::CONTENT_SOLID)
 	{
@@ -764,8 +716,7 @@ static void ad_voreling_grow10_act (Ent self)
 		return;
 	}
 	// self.angles_y = self.angles_y + self.lefty;
-	t0 = self->angles.y + self->lefty;
-	QSETF (G->self, fld::angles_y, 587578, t0);
+	QSETF (G->self, fld::angles_y, 587578, self->angles.y + self->lefty);
 	// ad_FoundHuntTarget(ad_TRUE);
 	qc::ad_FoundHuntTarget (self, 1.0f);
 	// self.ad_th_stand = ad_voreling_idle1;
@@ -797,14 +748,12 @@ void ad_voreling_grow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_grow);
-	int t0;
 	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run  = ad_SUB_Null;
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
 	// if (random() < 0.5) self.lefty = 36;
-	t0 = QI (qbi::random () < 0.5f);
-	if (t0)
+	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::lefty, 36.0f);
 		// else self.lefty = -36;
@@ -870,7 +819,6 @@ void ad_voreling_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_voreling_die);
-	int t0;
 	// self.max_health = ad_MON_NOGIBVELOCITY;
 	game::self ().set (&qfields::max_health, qk::ad_MON_NOGIBVELOCITY);
 	// if (self.spawnflags & ad_MON_VORELING_CEILING)
@@ -887,8 +835,7 @@ void ad_voreling_die ()
 		// sound (self, ad_CHAN_VOICE, "voreling/death.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::voreling_death_wav, 1.0f, qk::ATTN_NORM);
 		// if (random() < 0.6) ad_voreling_die1();
-		t0 = QI (qbi::random () < 0.600000024f);
-		if (t0)
+		if (qbi::random () < 0.600000024f)
 		{
 			game::playFrame (game::Fn (fnum::ad_voreling_die1));
 			// };
@@ -906,11 +853,8 @@ void ad_monster_voreling ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_voreling);
 	const Ent self = game::self ();
-	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -929,13 +873,8 @@ void ad_monster_voreling ()
 		bi::precache_model (Str (G->ad_MODEL_PROJ_VORE));
 	}
 	// if (!(self.spawnflags & ad_MON_VORELING_LARGE) ||
-	t0 = !(float)((int)self->spawnflags & (int)qk::ad_MON_VORELING_LARGE);
-	if (!QI (t0))
-	{
-		// self.ad_classtype == ad_CT_CACHEVORELING) {
-		t1 = self->ad_classtype == qk::ad_CT_CACHEVORELING;
-	}
-	if (t0 || t1)
+	// self.ad_classtype == ad_CT_CACHEVORELING) {
+	if (!(float)((int)self->spawnflags & (int)qk::ad_MON_VORELING_LARGE) || (self->ad_classtype == qk::ad_CT_CACHEVORELING))
 	{
 		// self.mdl = "progs/mon_voreling.mdl";
 		self.set (&qfields::mdl, qstr::progs_mon_voreling_mdl);
@@ -999,7 +938,6 @@ void ad_setup_voreling ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_voreling);
 	const Ent self = game::self ();
-	int t0;
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
@@ -1078,8 +1016,7 @@ void ad_setup_voreling ()
 		// self.ad_th_jumpexit = ad_voreling_leap7;
 		self.set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_voreling_leap7));
 		// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '500 0 200';
-		t0 = QI (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f);
-		if (t0)
+		if (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f)
 		{
 			self.set (&qfields::ad_jumpdist, glm::vec3 (500.0f, 0.0f, 200.0f));
 		}
@@ -1153,11 +1090,9 @@ void ad_minion_voreling (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_voreling);
 	const Ent self = game::self ();
-	float t0;
 	int ad_minion;
 	// if (ad_entity_pcontent(ad_minion_org)) return;
-	t0 = qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{
 		return;
 	}
@@ -1189,8 +1124,7 @@ void ad_minion_voreling (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	// ad_minion.ad_bodyfadeaway = ad_TRUE;    // Get rid of body
 	Ent (ad_minion).set (&qfields::ad_bodyfadeaway, 1.0f);
 	// if (random() < 0.2) ad_minion.spawnflags = ad_MON_VORELING_LARGE;
-	t0 = qbi::random () < 0.200000003f;
-	if (QI (t0))
+	if (qbi::random () < 0.200000003f)
 	{
 		Ent (ad_minion).set (&qfields::spawnflags, qk::ad_MON_VORELING_LARGE);
 		// else ad_minion.spawnflags = 0;

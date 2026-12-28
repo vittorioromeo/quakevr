@@ -13,18 +13,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int velocity_x = 16;
 constexpr int velocity_y = 17;
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -325,7 +319,7 @@ static void ad_gaunt_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_gaunt_run1 = [ $hover1, ad_gaunt_run2 ] {ad_monster_idle_sound();
-	float t0, t1, t2;
+	float t0, t1;
 	qc::ad_monster_idle_sound (game::self ());
 	// ad_gaunt_finish_attachment();
 	qc::ad_gaunt_finish_attachment (game::self ());
@@ -336,9 +330,7 @@ static void ad_gaunt_run1_act (Ent)
 		t0 = G->time + 4.0f;
 		t1 = qbi::random ();
 		t1 = t1 + qbi::random ();
-		t2 = qbi::random () * 4.0f;
-		t0 = t0 + (t1 + t2);
-		game::self ().set (&qfields::ad_meleeattack, t0);
+		game::self ().set (&qfields::ad_meleeattack, t0 + (t1 + (qbi::random () * 4.0f)));
 		// self.lefty = rint(1 - self.lefty);
 		game::self ().set (&qfields::lefty, qbi::rint (1.0f - E (G->self)->lefty));
 	}
@@ -352,11 +344,9 @@ void ad_gaunt_plasma (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_gaunt_plasma);
-	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_gaunt_plasma, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_gaunt_plasma), qk::VR_AIM_NARROW) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_gaunt_plasma), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
@@ -399,15 +389,13 @@ void ad_gaunt_wakeup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_gaunt_wakeup);
-	float t0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_GAUNT_PERCH);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_GAUNT_PERCH);
-	self.set (&qfields::spawnflags, t0);
+	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_GAUNT_PERCH));
 	// self.ad_spawnstatue = ad_FALSE;  // No longer stationary
 	self.set (&qfields::ad_spawnstatue, 0.0f);
 	// self.takedamage = ad_DAMAGE_AIM;  // Can receive damage
@@ -429,8 +417,7 @@ void ad_gaunt_wakeup (Ent self)
 	// self.ad_pain_finished = time + 1.5;  // No pain
 	self.set (&qfields::ad_pain_finished, G->time + 1.5f);
 	// self.ad_attack_finished = 1.5 + random(); // No skill adjustment
-	t0 = 1.5f + qbi::random ();
-	self.set (&qfields::ad_attack_finished, t0);
+	self.set (&qfields::ad_attack_finished, 1.5f + qbi::random ());
 	// ad_gaunt_wakeup1();
 	game::playFrame (game::Fn (fnum::ad_gaunt_wakeup1), self);
 	// };
@@ -512,7 +499,6 @@ void ad_gaunt_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_gaunt_die);
-	float t0;
 	glm::vec3 v0;
 	// if (self.spawnflags & ad_MON_GAUNT_PERCH) self.ad_gibondeath = ad_TRUE;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GAUNT_PERCH) != 0.0f)
@@ -545,8 +531,7 @@ void ad_gaunt_die ()
 				// ad_particle_explode(self.origin-'0 0 16', 50+random()*50, 2, self.lip, ad_PARTICLE_BURST_UPWARD);
 			}
 			v0 = E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 16.0f);
-			t0 = qbi::random () * 50.0f;
-			qc::ad_particle_explode (game::self (), v0, 50.0f + t0, 2.0f, E (G->self)->lip, qk::ad_PARTICLE_BURST_UPWARD);
+			qc::ad_particle_explode (game::self (), v0, 50.0f + (qbi::random () * 50.0f), 2.0f, E (G->self)->lip, qk::ad_PARTICLE_BURST_UPWARD);
 			// makevectors(self.angles);
 			bi::makevectors (E (G->self)->angles);
 			// self.oldorigin = self.origin + v_forward*8;
@@ -579,17 +564,13 @@ void ad_gaunt_die ()
 		// self.movetype = ad_MOVETYPE_TOSS;   // Affected by gravity
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_TOSS);
 		// self.velocity_x = -200 + 400*random();
-		t0 = 400.0f * qbi::random ();
-		QSETF (G->self, fld::velocity_x, 568959, -200.0f + t0);
+		QSETF (G->self, fld::velocity_x, 568959, -200.0f + (400.0f * qbi::random ()));
 		// self.velocity_y = -200 + 400*random();
-		t0 = 400.0f * qbi::random ();
-		QSETF (G->self, fld::velocity_y, 568964, -200.0f + t0);
+		QSETF (G->self, fld::velocity_y, 568964, -200.0f + (400.0f * qbi::random ()));
 		// self.velocity_z = 100 + 100*random();
-		t0 = 100.0f * qbi::random ();
-		QSETF (G->self, fld::velocity_z, 568969, 100.0f + t0);
+		QSETF (G->self, fld::velocity_z, 568969, 100.0f + (100.0f * qbi::random ()));
 		// if (random() < 0.5) ad_gaunt_deathA1();
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
+		if (qbi::random () < 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_gaunt_deathA1));
 			// };
@@ -608,8 +589,7 @@ void ad_monster_gaunt ()
 	const FnFrame frame (fnum::ad_monster_gaunt);
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
-	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == 1.0f)
+	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
@@ -794,11 +774,9 @@ void ad_minion_gaunt (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_mini
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_gaunt);
 	const Ent self = game::self ();
-	float t0;
 	int ad_minion;
 	// if (ad_entity_pcontent(ad_minion_org)) return;
-	t0 = qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f;
-	if (QI (t0))
+	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{
 		return;
 	}
@@ -830,12 +808,7 @@ void ad_minion_gaunt (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_mini
 	// ad_minion.ad_bodyfadeaway = ad_TRUE;    // Get rid of body
 	Ent (ad_minion).set (&qfields::ad_bodyfadeaway, 1.0f);
 	// if (ad_gibpoison && self.ad_poisonous == ad_TRUE) {
-	t0 = G->ad_gibpoison != 0.0f;
-	if (QI (t0))
-	{
-		t0 = self->ad_poisonous == 1.0f;
-	}
-	if (G->ad_gibpoison && t0)
+	if (G->ad_gibpoison && (G->ad_gibpoison != 0.0f) && (self->ad_poisonous == 1.0f))
 	{
 		// ad_minion.ad_poisonous = self.ad_poisonous; // carry over from host spawner
 		Ent (ad_minion).set (&qfields::ad_poisonous, self->ad_poisonous);

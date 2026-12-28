@@ -10,15 +10,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -156,7 +147,6 @@ float canSee (Ent src, Ent targ)
 	const FnFrame frame (fnum::canSee);
 	float res;
 	int oself;
-	bool t0;
 	// oself = self;
 	oself = G->self.ofs ();
 	// res = FALSE;
@@ -164,12 +154,10 @@ float canSee (Ent src, Ent targ)
 	// self = src;
 	G->self = src;
 	// if(infront(targ))
-	t0 = qc::infront (game::self (), targ) != 0.0f;
-	if (t0)
+	if (qc::infront (game::self (), targ) != 0.0f)
 	{
 		// if(bbox_visible(targ, src.origin + src.view_ofs))
-		t0 = qc::bbox_visible (game::self (), targ, E (src)->origin + E (src)->view_ofs) != 0.0f;
-		if (t0)
+		if (qc::bbox_visible (game::self (), targ, E (src)->origin + E (src)->view_ofs) != 0.0f)
 		{
 			// res = TRUE;
 			res = 1.0f;

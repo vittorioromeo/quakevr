@@ -12,17 +12,11 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int items = 58;
 constexpr int cu_show_hostile = 4307;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -170,10 +164,8 @@ void cu_SuperDamageSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SuperDamageSound);
-	float t0;
 	// if (!cu_has_quad(self)) return;
-	t0 = qc::cu_has_quad (self);
-	if (!QI (t0))
+	if (!QI (qc::cu_has_quad (self)))
 	{
 		return;
 	}
@@ -259,18 +251,12 @@ void cu_W_BetterWeapon (Ent cu_e, float cu_new)
 	{
 		// if ( (cu_has_quad(cu_e) || cu_has_invis(cu_e)) &&
 		t0 = qc::cu_has_quad (cu_e);
-		t1 = t0 != 0.0f;
-		if (!QI (t1))
+		if (!(t0 != 0.0f))
 		{
 			F (OFS_RETURN) = qc::cu_has_invis (cu_e);
 		}
-		t0 = t0 || F (OFS_RETURN);
-		if (QI (t0))
-		{
-			// (cu_new == cu_IT_ROCKET_LAUNCHER || cu_new == cu_IT_GRENADE_LAUNCHER))
-			t1 = (cu_new == qk::IT_ROCKET_LAUNCHER) || (cu_new == qk::IT_GRENADE_LAUNCHER);
-		}
-		if (t0 && t1)
+		// (cu_new == cu_IT_ROCKET_LAUNCHER || cu_new == cu_IT_GRENADE_LAUNCHER))
+		if ((t0 || F (OFS_RETURN)) && ((cu_new == qk::IT_ROCKET_LAUNCHER) || (cu_new == qk::IT_GRENADE_LAUNCHER)))
 		{
 			// return;
 			return;
@@ -352,7 +338,7 @@ float cu_W_BestWeapon (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_BestWeapon);
-	float t0, t1;
+	float t0;
 	// if(self.items & (cu_IT_SUPER_NAILGUN) && cu_W_HasAmmo(cu_IT_SUPER_NAILGUN))
 	t0 = (float)((int)self->items & (int)qk::IT_SUPER_NAILGUN);
 	if (t0 != 0.0f)
@@ -376,13 +362,8 @@ float cu_W_BestWeapon (Ent self)
 		return qk::IT_SUPER_SHOTGUN;
 	}
 	// if (self.items & (cu_IT_LIGHTNING) && self.waterlevel <= 1 && cu_W_HasAmmo(cu_IT_LIGHTNING))
-	t0 = (float)((int)self->items & (int)qk::IT_LIGHTNING);
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = self->waterlevel <= 1.0f;
-	}
-	if ((t0 && t1) && qc::cu_W_HasAmmo (self, qk::IT_LIGHTNING))
+	if (((float)((int)self->items & (int)qk::IT_LIGHTNING) && (self->waterlevel <= 1.0f)) &&
+	    qc::cu_W_HasAmmo (self, qk::IT_LIGHTNING))
 	{
 		// return cu_IT_LIGHTNING;
 		return qk::IT_LIGHTNING;
@@ -456,18 +437,11 @@ void cu_W_SelectBestShotgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_SelectBestShotgun);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (self.items & (cu_IT_SHOTGUN|cu_IT_SUPER_SHOTGUN))
 	if ((float)((int)self->items & (int)3.0f) != 0.0f)
 	{
 		// if (!cu_W_Select(cu_IT_SHOTGUN) && !cu_W_Select(cu_IT_SUPER_SHOTGUN))
-		t0 = !qc::cu_W_Select (self, qk::IT_SHOTGUN);
-		if (QI (t0))
-		{
-			t1 = !qc::cu_W_Select (self, qk::IT_SUPER_SHOTGUN);
-		}
-		if (!(t0 && t1))
+		if (!(!qc::cu_W_Select (self, qk::IT_SHOTGUN) && !qc::cu_W_Select (self, qk::IT_SUPER_SHOTGUN)))
 		{
 			return;
 		}
@@ -486,18 +460,11 @@ void cu_W_SelectBestNailgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_SelectBestNailgun);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (self.items & (cu_IT_NAILGUN|cu_IT_SUPER_NAILGUN))
 	if ((float)((int)self->items & (int)12.0f) != 0.0f)
 	{
 		// if (!cu_W_Select(cu_IT_NAILGUN) && !cu_W_Select(cu_IT_SUPER_NAILGUN))
-		t0 = !qc::cu_W_Select (self, qk::IT_NAILGUN);
-		if (QI (t0))
-		{
-			t1 = !qc::cu_W_Select (self, qk::IT_SUPER_NAILGUN);
-		}
-		if (!(t0 && t1))
+		if (!(!qc::cu_W_Select (self, qk::IT_NAILGUN) && !qc::cu_W_Select (self, qk::IT_SUPER_NAILGUN)))
 		{
 			return;
 		}
@@ -919,7 +886,6 @@ float cu_W_Select (Ent self, float cu_weap)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_Select);
-	float t0;
 	// if (cu_weap)
 	if (cu_weap != 0.0f)
 	{
@@ -934,8 +900,7 @@ float cu_W_Select (Ent self, float cu_weap)
 			return 0.0f;
 		}
 		// if (!cu_W_HasAmmo(cu_weap)) return cu_FALSE;
-		t0 = qc::cu_W_HasAmmo (self, cu_weap);
-		if (!QI (t0))
+		if (!QI (qc::cu_W_HasAmmo (self, cu_weap)))
 		{
 			return 0.0f;
 		}
@@ -955,15 +920,9 @@ void cu_W_Attack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_Attack);
-	float t0, t1;
+	float t1;
 	// if (self.weapon && !cu_W_HasAmmo(self.weapon))
-	t0 = E (G->self)->weapon;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = !qc::cu_W_HasAmmo (game::self (), E (G->self)->weapon);
-	}
-	if (t0 && t1)
+	if (E (G->self)->weapon && !qc::cu_W_HasAmmo (game::self (), E (G->self)->weapon))
 	{
 		// cu_W_SelectBestWeapon();
 		qc::cu_W_SelectBestWeapon (game::self ());

@@ -14,18 +14,12 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int angles_y = 20;
 constexpr int health = 48;
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -75,23 +69,14 @@ void VR_AimConeTest_Start (Ent p, float request)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimConeTest_Start);
-	float angle, dist, ternary, bestd, ad, t0, t1, t2;
+	float t90;
+	float angle, dist, bestd, ad, t0, t1, t2;
 	int best, e;
-	glm::vec3 d, ternary_77510, o;
+	glm::vec3 d, o;
 	// float angle = request - floor(request / 1000) * 1000;
-	t0 = qbi::floor (request / 1000.0f) * 1000.0f;
-	angle = request - t0;
+	angle = request - (qbi::floor (request / 1000.0f) * 1000.0f);
 	// float dist = request >= 1000 ? floor(request / 1000) : 300;
-	if (request >= 1000.0f)
-	{
-		t0 = qbi::floor (request / 1000.0f);
-		ternary = t0;
-	}
-	else
-	{
-		ternary = 300.0f;
-	}
-	dist = ternary;
+	dist = request >= 1000.0f ? qbi::floor (request / 1000.0f) : 300.0f;
 	// entity best = world;
 	best = G->world.ofs ();
 	// float bestd = 100000;
@@ -105,22 +90,8 @@ void VR_AimConeTest_Start (Ent p, float request)
 			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.deadflag == DEAD_NO && vlen(e.origin - p.origin) < bestd)
 		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (e)->health > 0.0f;
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = E (e)->deadflag == qk::DEAD_NO;
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = qbi::vlen (E (e)->origin - E (p)->origin) < bestd;
-		}
-		if (t0 && t1)
+		if (t0 && (t0 != 0.0f) && (E (e)->health > 0.0f) && (E (e)->deadflag == qk::DEAD_NO) &&
+		    (qbi::vlen (E (e)->origin - E (p)->origin) < bestd))
 		{
 			// best = e;
 			best = e;
@@ -143,15 +114,7 @@ void VR_AimConeTest_Start (Ent p, float request)
 	// d_z = 0;
 	d.z = 0.0f;
 	// d = d == '0 0 0' ? '1 0 0' : normalize(d);
-	if (qveq (d, glm::vec3 (0.0f, 0.0f, 0.0f)))
-	{
-		ternary_77510 = glm::vec3 (1.0f, 0.0f, 0.0f);
-	}
-	else
-	{
-		ternary_77510 = qbi::normalize (d);
-	}
-	d = ternary_77510;
+	d = qveq (d, glm::vec3 (0.0f, 0.0f, 0.0f)) ? glm::vec3 (1.0f, 0.0f, 0.0f) : qbi::normalize (d);
 	// vector o = p.origin + d * dist;
 	o = E (p)->origin + (d * dist);
 	// o_z = best.origin_z;
@@ -236,9 +199,8 @@ void VR_AimConeTest_Start (Ent p, float request)
 	t0 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_cone);
 	t1 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_angle);
 	t2 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_fire);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_enemy_aim_delay);
-	bi::bprint (
-	    bi::sprintf (qstr::aimcone_start_s_angle_g_dist, E (best)->classname.bits (), angle, dist, t0, t1, t2, F (OFS_RETURN)));
+	t90 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_delay);
+	bi::bprint (bi::sprintf (qstr::aimcone_start_s_angle_g_dist, E (best)->classname.bits (), angle, dist, t0, t1, t2, t90));
 	// };
 }
 
@@ -246,8 +208,8 @@ void VR_AimConeTest_Start (Ent p, float request)
 void VR_AimConeTest_Frame ()
 {
 	QCPP_ENTERF (4795);
-	float request, ternary_77506, t0, t1, t3;
-	int p, m, ternary;
+	float request, t0, t1;
+	int p, m;
 	glm::vec3 d;
 	// float request = cvar_hget(cvarh_vr_test_aimcone);
 	request = qbi::cvar_hget (G->cvarh_vr_test_aimcone);
@@ -266,8 +228,7 @@ void VR_AimConeTest_Frame ()
 		}
 		// if(!vr_act_mon || !p)
 	}
-	t1 = QCPP_ENOT (p);
-	if (QCPP_ENOT (G->vr_act_mon) || t1)
+	if (QCPP_ENOT (G->vr_act_mon) || QCPP_ENOT (p))
 	{
 		// return;
 		QCPP_LEAVE ();
@@ -283,24 +244,19 @@ void VR_AimConeTest_Frame ()
 		// vr_act_shots++;
 		G->vr_act_shots = G->vr_act_shots + 1.0f;
 		// if(cvar_hget(cvarh_vr_enemy_aim_debug))
-		t0 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_debug) != 0.0f;
-		if (QI (t0))
+		if (qbi::cvar_hget (G->cvarh_vr_enemy_aim_debug) != 0.0f)
 		{
 			// vector d = p.origin - m.origin;
 			d = E (p)->origin - E (m)->origin;
 			// time - vr_act_start, fabs(VR_AimCone_Yaw(m, d)), vlen(d), m.think == VR_AimCone_HoldThink ? "hold" : "frame"));
 			t0 = G->time - G->vr_act_start;
 			t1 = qbi::fabs (qc::VR_AimCone_Yaw (Ent (m), d));
-			t3 = qbi::vlen (d);
-			if (E (m)->think == game::Fn (fnum::VR_AimCone_HoldThink))
-			{
-				ternary = qstr::hold.id ();
-			}
-			else
-			{
-				ternary = qstr::frame.id ();
-			}
-			bi::bprint (bi::sprintf (qstr::aimcone_test_shot_at_2f_he, t0, t1, t3, ternary));
+			bi::bprint (
+			    bi::sprintf (qstr::aimcone_test_shot_at_2f_he,
+			                 t0,
+			                 t1,
+			                 qbi::vlen (d),
+			                 E (m)->think == game::Fn (fnum::VR_AimCone_HoldThink) ? qstr::hold.id () : qstr::frame.id ()));
 		}
 		// if(vr_act_first < 0)
 		if (G->vr_act_first < 0.0f)
@@ -324,12 +280,7 @@ void VR_AimConeTest_Frame ()
 		QSETF (p, fld::health, 352312, 1000.0f);
 	}
 	// if(time - vr_act_start >= 2.5 || m.health <= 0)
-	t0 = (G->time - G->vr_act_start) >= 2.5f;
-	if (!QI (t0))
-	{
-		t1 = E (m)->health <= 0.0f;
-	}
-	if (t0 || t1)
+	if (((G->time - G->vr_act_start) >= 2.5f) || (E (m)->health <= 0.0f))
 	{
 		// vr_act_angle, vr_act_dist, cvar_hget(cvarh_vr_enemy_aim_cone), vr_act_shots, vr_act_first, vr_act_first_off));
 		bi::bprint (bi::sprintf (qstr::aimcone_result_s_angle_g_dist,
@@ -341,18 +292,13 @@ void VR_AimConeTest_Frame ()
 		                         G->vr_act_first,
 		                         G->vr_act_first_off));
 		// vr_aimcone_waits - vr_act_waits0,
-		t0 = G->vr_aimcone_waits - G->vr_act_waits0;
 		// vr_aimcone_waits > vr_act_waits0 ? vr_aimcone_last_wait : 0, vr_act_hits, vr_act_dmg));
-		if (G->vr_aimcone_waits > G->vr_act_waits0)
-		{
-			ternary_77506 = G->vr_aimcone_last_wait;
-		}
-		else
-		{
-			ternary_77506 = 0.0f;
-		}
-		bi::bprint (
-		    bi::sprintf (qstr::bent_0f_waits_g_last_2f, G->vr_act_first_bent, t0, ternary_77506, G->vr_act_hits, G->vr_act_dmg));
+		bi::bprint (bi::sprintf (qstr::bent_0f_waits_g_last_2f,
+		                         G->vr_act_first_bent,
+		                         G->vr_aimcone_waits - G->vr_act_waits0,
+		                         G->vr_aimcone_waits > G->vr_act_waits0 ? G->vr_aimcone_last_wait : 0.0f,
+		                         G->vr_act_hits,
+		                         G->vr_act_dmg));
 		// vr_act_mon = world;
 		G->vr_act_mon = G->world;
 		// return;

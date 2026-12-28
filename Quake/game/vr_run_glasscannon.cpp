@@ -8,15 +8,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -34,10 +25,8 @@ float VR_RunGlassCannon_Damage (game::Ent targ, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunGlassCannon_Damage);
-	float t0;
 	// if(!cvar_hget(cvarh_vr_run_glasscannon)) return damage;
-	t0 = qbi::cvar_hget (G->cvarh_vr_run_glasscannon);
-	if (!QI (t0))
+	if (!QI (qbi::cvar_hget (G->cvarh_vr_run_glasscannon)))
 	{
 		return damage;
 	}

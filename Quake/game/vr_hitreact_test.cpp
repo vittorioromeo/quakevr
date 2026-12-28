@@ -13,16 +13,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int classname = 28;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -97,25 +91,9 @@ void VR_TestHit_Frame ()
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e))
-		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (e)->health > 0.0f;
-		}
-		t0 = t0 && t1;
+		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f);
 		t1 = E (e)->takedamage;
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = !qc::VR_IsDummy (Ent (e));
-		}
-		t0 = t0 && t1;
-		if (QI (t0))
-		{
-			t1 = !qc::VR_TestSkips (Ent (e));
-		}
-		if (t0 && t1)
+		if (t0 && t1 && !qc::VR_IsDummy (Ent (e)) && !qc::VR_TestSkips (Ent (e)))
 		{
 			// if(all)
 			if (all != 0.0f)
@@ -128,8 +106,7 @@ void VR_TestHit_Frame ()
 			}
 			else
 			{
-				t0 = qbi::vlen (E (e)->origin - E (pl)->origin) < bestD;
-				if (QI (t0))
+				if (qbi::vlen (E (e)->origin - E (pl)->origin) < bestD)
 				{
 					// bestD = vlen(e.origin - pl.origin);
 					bestD = qbi::vlen (E (e)->origin - E (pl)->origin);
@@ -172,8 +149,8 @@ void VR_TestHit_One (Ent pl, Ent best, float part)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TestHit_One);
-	float lo, hi, dmg, t0, t7;
-	glm::vec3 dir, right, at, v0;
+	float lo, hi, dmg;
+	glm::vec3 dir, right, at;
 	// vector dir = best.origin - pl.origin;
 	dir = E (best)->origin - E (pl)->origin;
 	// dir_z = 0;
@@ -191,9 +168,7 @@ void VR_TestHit_One (Ent pl, Ent best, float part)
 	// float hi = best.absmax_z;
 	hi = E (best)->absmax.z;
 	// vector at = (best.absmin + best.absmax) * 0.5 - dir * ((best.maxs_x - best.mins_x) * 0.35);
-	v0 = (E (best)->absmin + E (best)->absmax) * 0.5f;
-	t7 = E (best)->mins.x;
-	at = v0 - (dir * ((E (best)->maxs.x - t7) * 0.349999994f));
+	at = ((E (best)->absmin + E (best)->absmax) * 0.5f) - (dir * ((E (best)->maxs.x - E (best)->mins.x) * 0.349999994f));
 	// at_z = lo + (hi - lo) * 0.6;
 	at.z = lo + ((hi - lo) * 0.600000024f);
 	// if(part == 1)
@@ -208,16 +183,14 @@ void VR_TestHit_One (Ent pl, Ent best, float part)
 			// at_z = lo + (hi - lo) * 0.62;
 			at.z = lo + ((hi - lo) * 0.620000005f);
 			// at = at + right * ((best.maxs_y - best.mins_y) * 0.4);
-			t7 = E (best)->mins.y;
-			at = at + (right * ((E (best)->maxs.y - t7) * 0.400000006f));
+			at = at + (right * ((E (best)->maxs.y - E (best)->mins.y) * 0.400000006f));
 			// else if(part == 3)
 			break;
 		case 3:
 			// at_z = lo + (hi - lo) * 0.22;
 			at.z = lo + ((hi - lo) * 0.219999999f);
 			// at = at + right * ((best.maxs_y - best.mins_y) * 0.2);
-			t7 = E (best)->mins.y;
-			at = at + (right * ((E (best)->maxs.y - t7) * 0.200000003f));
+			at = at + (right * ((E (best)->maxs.y - E (best)->mins.y) * 0.200000003f));
 			break;
 	}
 	// VR_Hit_End();
@@ -227,12 +200,7 @@ void VR_TestHit_One (Ent pl, Ent best, float part)
 	// VR_Hit_SetZone(best, part, at);
 	qc::VR_Hit_SetZone (best, part, at);
 	// if(cvar_hget(cvarh_vr_test_hit_watch) > 0 && !cvar_hget(cvarh_vr_test_hit_all))
-	t0 = qbi::cvar_hget (G->cvarh_vr_test_hit_watch) > 0.0f;
-	if (QI (t0))
-	{
-		t7 = !qbi::cvar_hget (G->cvarh_vr_test_hit_all);
-	}
-	if (t0 && t7)
+	if ((qbi::cvar_hget (G->cvarh_vr_test_hit_watch) > 0.0f) && !qbi::cvar_hget (G->cvarh_vr_test_hit_all))
 	{
 		// vr_hr_watch = best;
 		G->vr_hr_watch = best;
@@ -248,8 +216,7 @@ void VR_TestHit_One (Ent pl, Ent best, float part)
 	if (dmg > 0.0f)
 	{
 		// if(cvar_hget(cvarh_vr_test_hit_calm))
-		t0 = qbi::cvar_hget (G->cvarh_vr_test_hit_calm) != 0.0f;
-		if (QI (t0))
+		if (qbi::cvar_hget (G->cvarh_vr_test_hit_calm) != 0.0f)
 		{
 			// best.pain_finished = time + 5;
 			best.set (&qfields::pain_finished, G->time + 5.0f);

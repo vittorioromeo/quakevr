@@ -19,9 +19,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int max_health = 79;
@@ -31,9 +28,6 @@ constexpr int velocity = 16;
 constexpr int velocity_y = 17;
 constexpr int velocity_z = 18;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -310,8 +304,7 @@ void trigger_multiple (Ent self)
 	const FnFrame frame (fnum::trigger_multiple);
 	float t0, t1;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
@@ -341,17 +334,11 @@ void trigger_multiple (Ent self)
 	}
 	// if((MG1_Campaign() || MG3_Campaign()) && (self.spawnflags & SPAWNFLAG_TRIGGER_FIRST))
 	t0 = qc::MG1_Campaign ();
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
+	if (!(t0 != 0.0f))
 	{
 		F (OFS_RETURN) = qc::MG3_Campaign ();
 	}
-	t0 = t0 || F (OFS_RETURN);
-	if (QI (t0))
-	{
-		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_FIRST);
-	}
-	if (t0 && t1)
+	if ((t0 || F (OFS_RETURN)) && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_FIRST))
 	{
 		// self.spawnflags = self.spawnflags - SPAWNFLAG_TRIGGER_FIRST;
 		self.set (&qfields::spawnflags, self->spawnflags - qk::SPAWNFLAG_TRIGGER_FIRST);
@@ -407,16 +394,10 @@ void trigger_multiple (Ent self)
 		self.set (&qfields::cnt, -1.0f);
 	}
 	// if(VR_GameUtil_EnableHoneyExtensions())
-	t0 = qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f;
-	if (QI (t0))
+	if (qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f)
 	{
 		// if(self.target == "" && self.message != "" && self.wait != 2)
-		t0 = QCPP_SEQ (self->target, qstr::empty);
-		if (QI (t0))
-		{
-			t1 = QCPP_SNE (self->message, qstr::empty);
-		}
-		if ((t0 && t1) && self->wait != 2.0f)
+		if ((QCPP_SEQ (self->target, qstr::empty) && QCPP_SNE (self->message, qstr::empty)) && self->wait != 2.0f)
 		{
 			// self.wait = 2;
 			self.set (&qfields::wait, 2.0f);
@@ -457,10 +438,8 @@ void trigger_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_relay);
-	float t0;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
@@ -484,12 +463,11 @@ void trigger_secret ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_secret);
 	const Ent self = game::self ();
-	float sk, t0;
+	float sk;
 	int secamb;
 	glm::vec3 o;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
@@ -548,7 +526,6 @@ void counter_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::counter_use);
 	const Ent self = game::self ();
-	float t0;
 	int t1;
 	// self.count = self.count - 1;
 	t1 = QCPP_ADDRESS (G->self, fld::count, 189968);
@@ -563,13 +540,9 @@ void counter_use ()
 	if (self->count != 0.0f)
 	{
 		// if(activator.classname == "player"
-		t0 = QCPP_SEQ (E (G->activator)->classname, qstr::player);
 		// && (self.spawnflags & SPAWNFLAG_NOMESSAGE) == 0)
-		if (QI (t0))
-		{
-			t1 = QI ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) == 0.0f);
-		}
-		if (t0 && QF (t1))
+		if (QCPP_SEQ (E (G->activator)->classname, qstr::player) &&
+		    ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) == 0.0f))
 		{
 			// if(self.count >= 4)
 			if (self->count >= 4.0f)
@@ -602,13 +575,9 @@ void counter_use ()
 		return;
 	}
 	// if(activator.classname == "player"
-	t0 = QCPP_SEQ (E (G->activator)->classname, qstr::player);
 	// && (self.spawnflags & SPAWNFLAG_NOMESSAGE) == 0)
-	if (QI (t0))
-	{
-		t1 = QI ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) == 0.0f);
-	}
-	if (t0 && QF (t1))
+	if (QCPP_SEQ (E (G->activator)->classname, qstr::player) &&
+	    ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) == 0.0f))
 	{
 		// centerprint(activator, "Sequence completed!");
 		qc::centerprint (G->activator, qstr::sequence_completed);
@@ -632,14 +601,11 @@ void trigger_counter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_counter);
-	float t0;
 	// if(MG_WorldCampaign()) {
-	t0 = qc::MG_WorldCampaign () != 0.0f;
-	if (QI (t0))
+	if (qc::MG_WorldCampaign () != 0.0f)
 	{
 		// if(VR_SF_SpawnInhibited()) return;
-		t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-		if (QI (t0))
+		if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 		{
 			return;
 		}
@@ -681,36 +647,20 @@ void play_teleport (Ent self)
 	// v = random() * 5;
 	v = qbi::random () * 5.0f;
 	// if(v < 1)
-	if (v < 1.0f)
-	{
-		// tmpstr = "misc/r_tele1.wav";
-		t0 = qstr::misc_r_tele1_wav.id ();
-		// else if(v < 2)
-	}
-	else if (v < 2.0f)
-	{
-		// tmpstr = "misc/r_tele2.wav";
-		t0 = qstr::misc_r_tele2_wav.id ();
-		// else if(v < 3)
-	}
-	else if (v < 3.0f)
-	{
-		// tmpstr = "misc/r_tele3.wav";
-		t0 = qstr::misc_r_tele3_wav.id ();
-		// else if(v < 4)
-	}
-	else if (v < 4.0f)
-	{
-		// tmpstr = "misc/r_tele4.wav";
-		t0 = qstr::misc_r_tele4_wav.id ();
-		// else
-		// tmpstr = "misc/r_tele5.wav";
-	}
-	else
-	{
-		t0 = qstr::misc_r_tele5_wav.id ();
-		// sound(self, CHAN_VOICE, tmpstr, 1, ATTN_NORM);
-	}
+	// tmpstr = "misc/r_tele1.wav";
+	// else if(v < 2)
+	// tmpstr = "misc/r_tele2.wav";
+	// else if(v < 3)
+	// tmpstr = "misc/r_tele3.wav";
+	// else if(v < 4)
+	// tmpstr = "misc/r_tele4.wav";
+	// else
+	// tmpstr = "misc/r_tele5.wav";
+	// sound(self, CHAN_VOICE, tmpstr, 1, ATTN_NORM);
+	t0 = v < 1.0f ? qstr::misc_r_tele1_wav.id ()
+	              : (v < 2.0f ? qstr::misc_r_tele2_wav.id ()
+	                          : (v < 3.0f ? qstr::misc_r_tele3_wav.id ()
+	                                      : (v < 4.0f ? qstr::misc_r_tele4_wav.id () : qstr::misc_r_tele5_wav.id ())));
 	qc::sound (self, qk::CHAN_VOICE, game::Str (t0), 1.0f, qk::ATTN_NORM);
 	// remove(self);
 	bi::remove (self);
@@ -824,15 +774,12 @@ float VR_TeleportTakes (Ent t, Ent who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TeleportTakes);
-	float t1 = F (80793); // (read before written on a path: the VM's slot)
 	float ignoreName, ternary;
-	int t0;
 	// if(t.targetname != NULLSTR)
 	if (QI (QCPP_SNE (E (t)->targetname, I (616))))
 	{
 		// float ignoreName = MG_WorldCampaign() ? (t.spawnflags & 4) : (t.spawnflags & IGNORE_TARGETNAME);
-		t0 = QI (qc::MG_WorldCampaign () != 0.0f);
-		if (t0)
+		if (qc::MG_WorldCampaign () != 0.0f)
 		{
 			ternary = (float)((int)E (t)->spawnflags & (int)4.0f);
 		}
@@ -842,24 +789,14 @@ float VR_TeleportTakes (Ent t, Ent who)
 		}
 		ignoreName = ternary;
 		// if(!ignoreName && t.nextthink < time)
-		t0 = QI (!ignoreName);
-		if (t0)
-		{
-			t1 = E (t)->nextthink < G->time;
-		}
-		if (QF (t0) && t1)
+		if (!ignoreName && (E (t)->nextthink < G->time))
 		{
 			// return FALSE;        // not fired yet
 			return 0.0f;
 		}
 		// return !(t.spawnflags & PLAYER_ONLY) || who.classname == "player";
 	}
-	t0 = QI (!(float)((int)E (t)->spawnflags & (int)qk::PLAYER_ONLY));
-	if (!t0)
-	{
-		t1 = QCPP_SEQ (E (who)->classname, qstr::player);
-	}
-	return QF (t0) || t1;
+	return !(float)((int)E (t)->spawnflags & (int)qk::PLAYER_ONLY) || QCPP_SEQ (E (who)->classname, qstr::player);
 }
 
 // triggers.qc:455
@@ -868,13 +805,10 @@ void teleport_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::teleport_touch);
 	const Ent self = game::self ();
-	float t1 = F (80793); // (read before written on a path: the VM's slot)
-	float t0;
 	int t;
-	glm::vec3 org, teleportedFrom, v0;
+	glm::vec3 org, teleportedFrom;
 	// if(!VR_TeleportTakes(self, other))
-	t0 = qc::VR_TeleportTakes (G->self, G->other);
-	if (!QI (t0))
+	if (!QI (qc::VR_TeleportTakes (G->self, G->other)))
 	{
 		// return;
 		return;
@@ -886,8 +820,7 @@ void teleport_touch ()
 		return;
 	}
 	// if(portal_handles(self, other))
-	t0 = bi::portal_handles (G->self, G->other) != 0.0f;
-	if (QI (t0))
+	if (bi::portal_handles (G->self, G->other) != 0.0f)
 	{
 		// return;
 		return;
@@ -918,22 +851,15 @@ void teleport_touch ()
 		// other.origin = t.origin;
 		G->other.set (&qfields::origin, E (t)->origin);
 		// other.velocity = (v_forward * other.velocity_x) + (v_forward * other.velocity_y);
-		v0 = G->v_forward * E (G->other)->velocity.x;
-		v0 = v0 + (G->v_forward * E (G->other)->velocity.y);
-		G->other.set (&qfields::velocity, v0);
+		G->other.set (&qfields::velocity,
+		              (G->v_forward * E (G->other)->velocity.x) + (G->v_forward * E (G->other)->velocity.y));
 		// return;
 		return;
 	}
 	// vector teleportedFrom = other.origin; // QVR
 	teleportedFrom = E (G->other)->origin;
 	// if(MG_WorldCampaign() && other.classname == "player")
-	t0 = qc::MG_WorldCampaign ();
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		t1 = QCPP_SEQ (E (G->other)->classname, qstr::player);
-	}
-	if (t0 && t1)
+	if (qc::MG_WorldCampaign () && QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
 		// other.fog_active_fog_trigger = world;
 		G->other.set (&qfields::fog_active_fog_trigger, G->world);
@@ -965,8 +891,7 @@ void teleport_touch ()
 		G->other.set (&qfields::velocity, G->v_forward * 300.0f);
 	}
 	// other.flags = other.flags - (other.flags & FL_ONGROUND);
-	t0 = E (G->other)->flags - (float)((int)E (G->other)->flags & (int)qk::FL_ONGROUND);
-	G->other.set (&qfields::flags, t0);
+	G->other.set (&qfields::flags, E (G->other)->flags - (float)((int)E (G->other)->flags & (int)qk::FL_ONGROUND));
 	// };
 }
 
@@ -1059,12 +984,11 @@ void trigger_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_teleport);
-	float t1 = F (80793); // (read before written on a path: the VM's slot)
+	float t1;
 	float t0;
 	glm::vec3 o;
 	// if(VR_SF_SpawnInhibited()) return;
-	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
@@ -1169,7 +1093,6 @@ void trigger_onlyregistered_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_onlyregistered_touch);
 	const Ent self = game::self ();
-	int t0;
 	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -1185,8 +1108,7 @@ void trigger_onlyregistered_touch ()
 	// self.attack_finished = time + 2;
 	self.set (&qfields::attack_finished, G->time + 2.0f);
 	// if(cvar_hget(cvarh_registered))
-	t0 = QI (qbi::cvar_hget (G->cvarh_registered) != 0.0f);
-	if (t0)
+	if (qbi::cvar_hget (G->cvarh_registered) != 0.0f)
 	{
 		// self.message = "";
 		self.set (&qfields::message, qstr::empty);
@@ -1456,8 +1378,6 @@ void trigger_monsterjump_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_monsterjump_touch);
-	float t0;
-	int t1 = I (80793); // (read before written on a path: the VM's slot)
 	// if((other.flags & (FL_MONSTER | FL_FLY | FL_SWIM)) != FL_MONSTER)
 	if ((float)((int)E (G->other)->flags & (int)35.0f) != qk::FL_MONSTER)
 	{
@@ -1465,22 +1385,15 @@ void trigger_monsterjump_touch ()
 		return;
 	}
 	// if(self.message != "" && other.classname != self.message)
-	t0 = QCPP_SNE (E (G->self)->message, qstr::empty);
-	if (QI (t0))
-	{
-		t1 = QI (QCPP_SNE (E (G->other)->classname, E (G->self)->message));
-	}
-	if (t0 && QF (t1))
+	if (QCPP_SNE (E (G->self)->message, qstr::empty) && QCPP_SNE (E (G->other)->classname, E (G->self)->message))
 	{
 		// return;
 		return;
 	}
 	// other.velocity_x = self.movedir_x * self.speed;
-	t0 = E (G->self)->movedir.x * E (G->self)->speed;
-	QSETF (G->other, fld::velocity, 190655, t0);
+	QSETF (G->other, fld::velocity, 190655, E (G->self)->movedir.x * E (G->self)->speed);
 	// other.velocity_y = self.movedir_y * self.speed;
-	t0 = E (G->self)->movedir.y * E (G->self)->speed;
-	QSETF (G->other, fld::velocity_y, 190660, t0);
+	QSETF (G->other, fld::velocity_y, 190660, E (G->self)->movedir.y * E (G->self)->speed);
 	// if(!(other.flags & FL_ONGROUND)){
 	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_ONGROUND)))
 	{

@@ -11,15 +11,6 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
-namespace fld
-{
-} // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -156,10 +147,8 @@ static void cu_knight_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_knight_walk1 =[ $walk1,  cu_knight_walk2 ] {
-	bool t0;
 	// if (random() < 0.2)
-	t0 = qbi::random () < 0.200000003f;
-	if (t0)
+	if (qbi::random () < 0.200000003f)
 	{
 		// sound (self, cu_CHAN_VOICE, "knight/idle.wav", 1,  cu_ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::knight_idle_wav, 1.0f, qk::ATTN_IDLE);
@@ -191,10 +180,8 @@ static void cu_knight_runatk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_knight_runatk1 =[ $runattack1,  cu_knight_runatk2 ]
-	bool t0;
 	// if (random() > 0.5)
-	t0 = qbi::random () > 0.5f;
-	if (t0)
+	if (qbi::random () > 0.5f)
 	{
 		// sound (self, cu_CHAN_WEAPON, "knight/sword2.wav", 1, cu_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::knight_sword2_wav, 1.0f, qk::ATTN_NORM);
@@ -231,28 +218,14 @@ void cu_knight_attack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_attack);
-	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float cu_len;
-	int t0;
 	glm::vec3 v0;
-	bool t2;
 	// cu_len = vlen(self.enemy.origin+self.enemy.view_ofs - (self.origin+self.view_ofs));
 	v0 = E (E (G->self)->enemy)->origin;
 	v0 = v0 + E (E (G->self)->enemy)->view_ofs;
 	cu_len = qbi::vlen (v0 - (E (G->self)->origin + E (G->self)->view_ofs));
 	// if (cu_len < 80 || ( cu_has_invis(self.enemy) && random() > 0.5 ))
-	t0 = QI (cu_len < 80.0f);
-	if (!t0)
-	{
-		t1 = qc::cu_has_invis (Ent (QI (E (G->self)->enemy.bits ())));
-		t2 = t1 != 0.0f;
-		if (t2)
-		{
-			t2 = qbi::random () > 0.5f;
-		}
-		t1 = t1 && t2;
-	}
-	if (QF (t0) || t1)
+	if ((cu_len < 80.0f) || (qc::cu_has_invis (Ent (QI (E (G->self)->enemy.bits ()))) && (qbi::random () > 0.5f)))
 	{
 		// cu_knight_atk1 ();
 		game::playFrame (game::Fn (fnum::cu_knight_atk1));
@@ -302,7 +275,6 @@ void cu_knight_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_die);
-	float t0;
 	// if (self.health < -40)
 	if (self->health < -40.0f)
 	{
@@ -314,8 +286,7 @@ void cu_knight_die (Ent self)
 	// sound (self, cu_CHAN_VOICE, "knight/kdeath.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::knight_kdeath_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() < 0.5)
-	t0 = qbi::random () < 0.5f;
-	if (QI (t0))
+	if (qbi::random () < 0.5f)
 	{
 		// cu_knight_die1 ();
 		game::playFrame (game::Fn (fnum::cu_knight_die1));
@@ -400,16 +371,13 @@ void cu_monster_knight ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_knight);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
-	t0 = qc::cu_SUB_ShouldSpawn (game::self ());
-	if (!QI (t0))
+	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
 	}
 	// if (cu_nomonster()) return;
-	t0 = qc::cu_nomonster (game::self ()) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_nomonster (game::self ()) != 0.0f)
 	{
 		return;
 	}
@@ -442,8 +410,7 @@ void cu_monster_knight ()
 	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 	// if ( cu_monster_spawnsetup( cu_monster_knight_spawner ) ) return;
-	t0 = qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_knight_spawner)) != 0.0f;
-	if (QI (t0))
+	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_knight_spawner)) != 0.0f)
 	{
 		return;
 	}

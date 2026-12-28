@@ -10,16 +10,10 @@
 
 namespace
 {
-namespace g
-{
-} // namespace g
 namespace fld
 {
 constexpr int MG_registered = 1961;
 } // namespace fld
-namespace qb
-{
-} // namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
@@ -57,24 +51,15 @@ float MG_WorldCampaign ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_WorldCampaign);
 	// float() MG_WorldCampaign = { return VR_Ruleset() == VR_RULES_MG; }; // (MG's campaigns: their ruleset, vr_rules.cpp)
-	F (OFS_RETURN) = qc::VR_Ruleset ();
-	return F (OFS_RETURN) == qk::VR_RULES_MG;
+	return qc::VR_Ruleset () == qk::VR_RULES_MG;
 }
 
 // vr_mg_defs.qc:33
 float MG_ExplicitMoveDir (Ent self)
 {
 	const FnFrame frame (fnum::MG_ExplicitMoveDir);
-	float t0;
-	bool t1;
 	// float() MG_ExplicitMoveDir = { return MG_WorldCampaign() && self.movedir != '0 0 0'; };
-	t0 = qc::MG_WorldCampaign ();
-	t1 = t0 != 0.0f;
-	if (t1)
-	{
-		t1 = qvne (self->movedir, glm::vec3 (0.0f, 0.0f, 0.0f));
-	}
-	return t0 && t1;
+	return qc::MG_WorldCampaign () && qvne (self->movedir, glm::vec3 (0.0f, 0.0f, 0.0f));
 }
 
 // vr_mg_defs.qc:34
@@ -82,10 +67,8 @@ float MG_WorldGuard (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_WorldGuard);
-	bool t0;
 	// float() MG_WorldGuard = { if(MG_WorldCampaign()) return TRUE; remove(self); return FALSE; };
-	t0 = qc::MG_WorldCampaign () != 0.0f;
-	if (t0)
+	if (qc::MG_WorldCampaign () != 0.0f)
 	{
 		return 1.0f;
 	}
@@ -147,8 +130,7 @@ void MG_WorldFrame ()
 		// ent = nextent(ent);
 		ent = bi::nextent (Ent (ent)).ofs ();
 		// if(self.MG_registered && self.MG_tick) self.MG_tick(frametime);
-		t0 = E (G->self)->MG_registered;
-		t0 = t0 && E (G->self)->MG_tick.bits ();
+		t0 = E (G->self)->MG_registered && E (G->self)->MG_tick.bits ();
 		if (QI (t0))
 		{
 			t0 = E (G->self)->MG_tick.bits ();
@@ -173,10 +155,8 @@ void MG_WorldFrame ()
 float MG_mod (float value, float modulus)
 {
 	const FnFrame frame (fnum::MG_mod);
-	float t0;
 	// float(float value, float modulus) MG_mod = { return value - floor(value / modulus) * modulus; };
-	t0 = qbi::floor (value / modulus) * modulus;
-	return value - t0;
+	return value - (qbi::floor (value / modulus) * modulus);
 }
 
 // vr_mg_defs.qc:55
