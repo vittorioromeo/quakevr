@@ -22,7 +22,6 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
-#include "../vr/cvars/vr_cvars_agrunt.hpp"
 
 #ifdef QVR_TESTS
 

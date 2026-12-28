@@ -26,7 +26,7 @@ namespace qc
 void VR_CrouchTest_Run ()
 {
 	QCPP_FN (VR_CrouchTest_Run);
-	float n = qbi::cvar_hget (G->cvarh_vr_crouch_test);
+	float n = qvr::vr_crouch_test.value;
 	int player = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (player == G->world.ofs ())
 	{
@@ -93,7 +93,7 @@ void VR_CrouchTest_Run ()
 void VR_CrouchTest_Frame ()
 {
 	QCPP_FN (VR_CrouchTest_Frame);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_crouch_test)))
+	if (!QI (qvr::vr_crouch_test.value))
 	{
 		return;
 	}
@@ -414,11 +414,11 @@ void VR_SphitTest_Frame ()
 {
 	QCPP_FN (VR_SphitTest_Frame);
 	qc::VR_SphitDps_Frame ();
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_sphit_test)))
+	if (!QI (qvr::vr_sphit_test.value))
 	{
 		return;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_sphit_test) == 2.0f)
+	if (qvr::vr_sphit_test.value == 2.0f)
 	{
 		float e = -16.0f;
 		while (frame.turn () && (e <= 16.0f))

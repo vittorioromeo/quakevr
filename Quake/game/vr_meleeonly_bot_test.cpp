@@ -29,8 +29,8 @@ void VR_MeleeOnlyBotTest_Run ()
 	QCPP_FN (VR_MeleeOnlyBotTest_Run);
 	int pl = G->self.ofs ();
 	qc::VR_Test_BeginFlags (QS ("meleeonlybots"), qk::VR_TEST_LOUD);
-	float was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
-	float wasMelee = qbi::cvar_hget (G->cvarh_vr_run_startmelee);
+	float was = qvr::vr_run_meleeonly.value;
+	float wasMelee = qvr::vr_run_startmelee.value;
 	bi::cvar_set (QS ("vr_run_meleeonly"), QS ("1"));
 	bi::cvar_set (QS ("vr_run_startmelee"), Str (QI (bi::ftos (qk::RUN_SM_DAGGER).bits ())));
 	float f = qc::ClientNextAvailable ();

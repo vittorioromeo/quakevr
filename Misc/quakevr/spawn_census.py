@@ -84,7 +84,7 @@ def compare(a, b, ignore):
         def ignored(k):  # (a global or field named, or matching a prefix* given: an import's new names)
             return k in ignore or any(k.startswith(p[:-1]) for p in ignore if p.endswith("*"))
         for k in sorted(set(ga) | set(gb)):
-            if not ignored(k) and not k.startswith("cvarh_") and ga.get(k) != gb.get(k):
+            if not ignored(k) and ga.get(k) != gb.get(k):
                 msgs.append("global %s: %s -> %s" % (k, ga.get(k), gb.get(k)))
         if len(ea) != len(eb):
             msgs.append("edicts %d -> %d" % (len(ea), len(eb)))

@@ -14,7 +14,6 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
-#include "../vr/tunables/vr_tunables_agrunt.hpp"
 
 namespace
 {
@@ -33,7 +32,7 @@ namespace qc
 void VR_AGS_Log (game::Str s)
 {
 	QCPP_FN (VR_AGS_Log);
-	if (qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_debug) != 0.0f)
+	if (qvr::vr_agrunt_shotdisarm_debug.value != 0.0f)
 	{
 		// (without developer 1: a debug view)
 		bi::bprint (bi::sprintf (QS ("shotdisarm: %s\n"), s));
@@ -69,21 +68,21 @@ float VR_AGS_KindWeight (float kind)
 	QCPP_FN (VR_AGS_KindWeight);
 	if (kind == qk::QVR_AGS_PELLET)
 	{
-		return qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_w_pellet);
+		return qvr::vr_agrunt_shotdisarm_w_pellet.value;
 	}
 	if (kind == qk::QVR_AGS_NAIL)
 	{
-		return qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_w_nail);
+		return qvr::vr_agrunt_shotdisarm_w_nail.value;
 	}
 	if (kind == qk::QVR_AGS_LIGHTNING)
 	{
-		return qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_w_lightning);
+		return qvr::vr_agrunt_shotdisarm_w_lightning.value;
 	}
 	if (kind == qk::QVR_AGS_BLAST)
 	{
-		return qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_w_blast);
+		return qvr::vr_agrunt_shotdisarm_w_blast.value;
 	}
-	return qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_w_splash);
+	return qvr::vr_agrunt_shotdisarm_w_splash.value;
 }
 
 // vr_armedgrunt_shot.qc:96
@@ -232,7 +231,7 @@ float VR_Disarm_Add (Ent h, float amount, glm::vec3 dir)
 	if (!QI (t0))
 	{
 		t1 = G->time - E (h)->vr_ags_start;
-		t1 = t1 > qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_window);
+		t1 = t1 > qvr::vr_agrunt_shotdisarm_window.value;
 	}
 	if (t0 || t1)
 	{
@@ -242,7 +241,7 @@ float VR_Disarm_Add (Ent h, float amount, glm::vec3 dir)
 	}
 	h.set (&qfields::vr_ags_acc, E (h)->vr_ags_acc + amount);
 	h.set (&qfields::vr_ags_dir, E (h)->vr_ags_dir + (qbi::normalize (dir) * amount));
-	if (E (h)->vr_ags_acc >= qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_damage)))
+	if (E (h)->vr_ags_acc >= qbi::max_ (0.00999999978f, qvr::vr_agrunt_shotdisarm_damage.value))
 	{
 		h.set (&qfields::vr_ags_pend, 1.0f);
 	}
@@ -254,10 +253,10 @@ float VR_Disarm_Roll (Ent h, float scale)
 {
 	QCPP_FN (VR_Disarm_Roll);
 	h.set (&qfields::vr_ags_pend, 0.0f);
-	float need = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_damage));
+	float need = qbi::max_ (0.00999999978f, qvr::vr_agrunt_shotdisarm_damage.value);
 	float acc = E (h)->vr_ags_acc;
-	int t0 = QI (qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_chance));
-	float chance = QF (t0) + (qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_chance_scale) * ((acc / need) - 1.0f));
+	int t0 = QI (qvr::vr_agrunt_shotdisarm_chance.value);
+	float chance = QF (t0) + (qvr::vr_agrunt_shotdisarm_chance_scale.value * ((acc / need) - 1.0f));
 	chance = qbi::min_ (qk::VR_AGS_MAX_CHANCE, qbi::max_ (0.0f, chance));
 	if (scale != 1.0f)
 	{
@@ -270,7 +269,7 @@ float VR_Disarm_Roll (Ent h, float scale)
 	h.set (&qfields::vr_ags_acc, 0.0f);
 	if (G->vr_disarm_r >= chance)
 	{
-		h.set (&qfields::vr_ags_cool, G->time + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_cooldown)));
+		h.set (&qfields::vr_ags_cool, G->time + qbi::max_ (0.0f, qvr::vr_agrunt_shotdisarm_cooldown.value));
 		return 0.0f;
 	}
 	return 1.0f;
@@ -280,9 +279,9 @@ float VR_Disarm_Roll (Ent h, float scale)
 float VR_Disarm_ProjChance (float dmg, float kind, float best, float scale)
 {
 	QCPP_FN (VR_Disarm_ProjChance);
-	float ref = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj_ref));
-	float most = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj_max)));
-	float t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj_chance) * dmg;
+	float ref = qbi::max_ (0.00999999978f, qvr::vr_agrunt_shotdisarm_proj_ref.value);
+	float most = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_agrunt_shotdisarm_proj_max.value));
+	float t0 = qvr::vr_agrunt_shotdisarm_proj_chance.value * dmg;
 	t0 = t0 / ref;
 	float chance = qbi::min_ (most, t0 * qc::VR_AGS_KindWeight (kind)) * best;
 	chance = qbi::min_ (most, qbi::max_ (0.0f, chance));
@@ -352,7 +351,7 @@ void VR_AGS_MeetOne (Ent g_, Ent p, glm::vec3 a, glm::vec3 b)
 	}
 	else
 	{
-		ternary = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_parts);
+		ternary = qvr::vr_agrunt_shotdisarm_parts.value;
 	}
 	float parts = ternary;
 	if (G->vr_ags_exact != 0.0f)
@@ -361,7 +360,7 @@ void VR_AGS_MeetOne (Ent g_, Ent p, glm::vec3 a, glm::vec3 b)
 	}
 	else
 	{
-		ternary_77510 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_near));
+		ternary_77510 = qbi::max_ (0.0f, qvr::vr_agrunt_shotdisarm_near.value);
 	}
 	float near_ = ternary_77510;
 	if (parts != 1.0f)
@@ -372,7 +371,7 @@ void VR_AGS_MeetOne (Ent g_, Ent p, glm::vec3 a, glm::vec3 b)
 		}
 		else
 		{
-			ternary_77512 = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_weapon);
+			ternary_77512 = qvr::vr_agrunt_vol_shot_weapon.value;
 		}
 		d = qc::VR_AGS_HullGap (g_, p, 1.0f, a, b, ternary_77512);
 		if ((d <= near_) && (G->vr_ags_hs < G->vr_ags_ms) && !OnForearmKept (g_, p, a, b, d))
@@ -399,7 +398,7 @@ void VR_AGS_MeetOne (Ent g_, Ent p, glm::vec3 a, glm::vec3 b)
 		}
 		else
 		{
-			ternary_77514 = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_hand);
+			ternary_77514 = qvr::vr_agrunt_vol_shot_hand.value;
 		}
 		d = qc::VR_AGS_HullGap (g_, p, 2.0f, a, b, ternary_77514);
 		if ((d <= near_) && (G->vr_ags_hs < G->vr_ags_ms) && !OnForearmKept (g_, p, a, b, d))
@@ -490,7 +489,7 @@ void VR_AGS_Add (Ent p, float amount, glm::vec3 dir, float part, glm::vec3 at, f
 		// (metal struck)
 		bi::particle2 (at, glm::vec3 (0.0f, 0.0f, 20.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 2.0f);
 	}
-	float t91 = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_damage));
+	float t91 = qbi::max_ (0.00999999978f, qvr::vr_agrunt_shotdisarm_damage.value);
 	qc::VR_AGS_Log (game::Str (QI (
 	    bi::sprintf (QS ("%s: %.1f, %.1f of %g in %.2f s"), what, amount, E (p)->vr_ags_acc, t91, G->time - E (p)->vr_ags_start)
 	        .bits ())));
@@ -501,7 +500,7 @@ float VR_AGS_Blocks (Ent xOnly, glm::vec3 a, glm::vec3 b, Ent xEnd, float xBody)
 {
 	QCPP_FN (VR_AGS_Blocks);
 	G->vr_ags_bp = G->world;
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_block)))
+	if (!QI (qvr::vr_agrunt_shotdisarm_block.value))
 	{
 		return 0.0f;
 	}
@@ -578,8 +577,8 @@ void VR_AGS_Stopped (Ent p, glm::vec3 at, float kind)
 float VR_AGS_Shot (Ent xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float xDamage, float xKind)
 {
 	QCPP_FN (VR_AGS_Shot);
-	float counts = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm);
-	float blocks = xKind == qk::QVR_AGS_PELLET && qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_block);
+	float counts = qvr::vr_agrunt_shotdisarm.value;
+	float blocks = xKind == qk::QVR_AGS_PELLET && qvr::vr_agrunt_shotdisarm_block.value;
 	// if(!(counts || blocks) || !(xFrom.flags & FL_CLIENT))
 	// (sysdmg, A Armed 3: any shooter, a player or a monster (infighting): decided by the shot, not by who)
 	if (!(counts || blocks) || !((int)E (xFrom)->flags & (8 | 32)))
@@ -611,8 +610,7 @@ float VR_AGS_Shot (Ent xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float 
 	if (G->vr_ags_mp)
 	{
 		glm::vec3 at = xA + ((xB - xA) * G->vr_ags_ms);
-		float w = G->vr_ags_mpart == 1.0f ? qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_weapon_w)
-		                                  : qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_hand_w);
+		float w = G->vr_ags_mpart == 1.0f ? qvr::vr_agrunt_shotdisarm_weapon_w.value : qvr::vr_agrunt_shotdisarm_hand_w.value;
 		float t0 = xDamage * qc::VR_AGS_KindWeight (xKind);
 		qc::VR_AGS_Add (G->vr_ags_mp, (t0 * w) * G->vr_ags_mf, xDir, G->vr_ags_mpart, at, xKind, xFrom);
 	}
@@ -644,19 +642,17 @@ float VR_AGS_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 {
 	QCPP_FN (VR_AGS_Hit);
 	glm::vec3 v0;
-	// if(!cvar_hget(cvarh_vr_agrunt_shotdisarm) || !targ.vr_ag || !(attacker.flags & FL_CLIENT))
+	// if(!vr_agrunt_shotdisarm || !targ.vr_ag || !(attacker.flags & FL_CLIENT))
 	// (sysdmg, A Armed 3: any shooter's hit, a monster's too, never its own)
-	if (!qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm) || !E (targ)->vr_ag || !((int)E (attacker)->flags & (8 | 32)) ||
-	    attacker == targ)
+	if (!qvr::vr_agrunt_shotdisarm.value || !E (targ)->vr_ag || !((int)E (attacker)->flags & (8 | 32)) || attacker == targ)
 	{
 		return 0.0f;
 	}
 	if (G->hit_kind == qk::QVR_HITKIND_SPLASH)
 	{
-		float w = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_w_splash) *
-		          qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_weapon_w);
+		float w = qvr::vr_agrunt_shotdisarm_w_splash.value * qvr::vr_agrunt_shotdisarm_weapon_w.value;
 		if (((w > 0.0f) && (E (targ)->health > 0.0f) && QCPP_ENOT (E (targ)->vr_ag_tug_pl)) &&
-		    qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_parts) != 1.0f)
+		    qvr::vr_agrunt_shotdisarm_parts.value != 1.0f)
 		{
 			G->vr_ags_mf = 1.0f;
 			if (E (targ)->vr_ag_prop)
@@ -707,7 +703,7 @@ float VR_AGS_ProjDamage (Ent e, float kind)
 	QCPP_FN (VR_AGS_ProjDamage);
 	if (E (e)->touch == game::Fn (fnum::VR_NailPistol_SpikeTouch))
 	{
-		return qc::VR_WpnDmg (E (e)->owner, G->cvarh_vr_dmg_nailpistol, 9.0f);
+		return qc::VR_WpnDmg (E (e)->owner, qvr::vr_dmg_nailpistol.value, 9.0f);
 	}
 	// (agbrain: the bolts' own damage, HeldProjKind)
 	if (E (e)->touch == game::Fn (fnum::VR_ADGun_BoltTouch) || E (e)->touch == game::Fn (fnum::VR_ADGun_PlasmaTouch))
@@ -720,13 +716,13 @@ float VR_AGS_ProjDamage (Ent e, float kind)
 		return G->ad_map_plasmagundmg.x;
 	if ((E (e)->touch == game::Fn (fnum::superspike_touch)) || (E (e)->touch == game::Fn (fnum::superlavaspike_touch)))
 	{
-		return qc::VR_WpnDmg (E (e)->owner, G->cvarh_vr_dmg_super_nail, 18.0f);
+		return qc::VR_WpnDmg (E (e)->owner, qvr::vr_dmg_super_nail.value, 18.0f);
 	}
 	if (kind == qk::QVR_AGS_NAIL)
 	{
-		return qc::VR_WpnDmg (E (e)->owner, G->cvarh_vr_dmg_nail, 9.0f);
+		return qc::VR_WpnDmg (E (e)->owner, qvr::vr_dmg_nail.value, 9.0f);
 	}
-	int t0 = QI (110.0f * qc::VR_WpnDmgScale (E (e)->owner, G->cvarh_vr_dmg_rocket, 100.0f));
+	int t0 = QI (110.0f * qc::VR_WpnDmgScale (E (e)->owner, qvr::vr_dmg_rocket.value, 100.0f));
 	return QF (t0);
 }
 
@@ -760,19 +756,19 @@ void VR_AGS_ProjRoll (Ent g_, Ent p, Ent e, float kind, glm::vec3 a, glm::vec3 b
 	{
 		return;
 	}
-	float parts = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_parts);
-	float near_ = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj_near));
+	float parts = qvr::vr_agrunt_shotdisarm_parts.value;
+	float near_ = qbi::max_ (0.0f, qvr::vr_agrunt_shotdisarm_proj_near.value);
 	float best = 0.0f;
 	float part = 0.0f;
 	float s = 0.0f;
 	bool approaching = false;
 	if (parts != 1.0f)
 	{
-		d = qc::VR_AGS_HullGap (g_, p, 1.0f, a, b, qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_weapon));
+		d = qc::VR_AGS_HullGap (g_, p, 1.0f, a, b, qvr::vr_agrunt_vol_shot_weapon.value);
 		f = d <= 0.0f ? 1.0f : (near_ > 0.0f ? qbi::max_ (0.0f, 1.0f - (d / near_)) : 0.0f);
 		if (f > 0.0f && OnForearmKept (g_, p, a, b, d))
 			f = 0.0f;
-		f = f * qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_weapon_w);
+		f = f * qvr::vr_agrunt_shotdisarm_weapon_w.value;
 		if (f > best)
 		{
 			best = f;
@@ -783,11 +779,11 @@ void VR_AGS_ProjRoll (Ent g_, Ent p, Ent e, float kind, glm::vec3 a, glm::vec3 b
 	}
 	if (parts != 0.0f)
 	{
-		d = qc::VR_AGS_HullGap (g_, p, 2.0f, a, b, qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_hand));
+		d = qc::VR_AGS_HullGap (g_, p, 2.0f, a, b, qvr::vr_agrunt_vol_shot_hand.value);
 		f = d <= 0.0f ? 1.0f : (near_ > 0.0f ? qbi::max_ (0.0f, 1.0f - (d / near_)) : 0.0f);
 		if (f > 0.0f && OnForearmKept (g_, p, a, b, d))
 			f = 0.0f;
-		f = f * qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_hand_w);
+		f = f * qvr::vr_agrunt_shotdisarm_hand_w.value;
 		if (f > best)
 		{
 			best = f;
@@ -889,10 +885,10 @@ void VR_AGS_Projectiles (Ent g_, Ent p)
 			glm::vec3 b = E (e)->origin + (E (e)->velocity * G->frametime);
 			float len = qbi::vlen (b - a);
 			float body = -1.0f;
-			t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm);
+			t0 = qvr::vr_agrunt_shotdisarm.value;
 			if (t0 != 0.0f)
 			{
-				F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj);
+				F (OFS_RETURN) = qvr::vr_agrunt_shotdisarm_proj.value;
 			}
 			if (counted)
 			{
@@ -903,7 +899,7 @@ void VR_AGS_Projectiles (Ent g_, Ent p)
 			}
 			else
 			{
-				t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm) != 0.0f;
+				t0 = qvr::vr_agrunt_shotdisarm.value != 0.0f;
 				if (QI (t0))
 				{
 					G->vr_ags_mp = G->world;
@@ -928,8 +924,8 @@ void VR_AGS_Projectiles (Ent g_, Ent p)
 					{
 						Ent (e).set (&qfields::vr_ags_by, p);
 						glm::vec3 at = a + ((b - a) * G->vr_ags_ms);
-						float w = G->vr_ags_mpart == 1.0f ? qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_weapon_w)
-						                                  : qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_hand_w);
+						float w = G->vr_ags_mpart == 1.0f ? qvr::vr_agrunt_shotdisarm_weapon_w.value
+						                                  : qvr::vr_agrunt_shotdisarm_hand_w.value;
 						F (OFS_RETURN) = qc::VR_AGS_ProjDamage (Ent (e), kind);
 						t0 = F (OFS_RETURN);
 						t0 = t0 * qc::VR_AGS_KindWeight (kind);
@@ -1004,24 +1000,24 @@ void VR_AGS_ShotOut (Ent g_, Ent p)
 float VR_AGS_Frame (Ent g_, Ent p)
 {
 	QCPP_FN (VR_AGS_Frame);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm);
+	float t0 = qvr::vr_agrunt_shotdisarm.value;
 	if (!(t0 != 0.0f))
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_block);
+		F (OFS_RETURN) = qvr::vr_agrunt_shotdisarm_block.value;
 	}
 	if ((!(t0 || F (OFS_RETURN))) || E (g_)->vr_ag_tug_pl.bits () || (E (g_)->vr_ag_prop != p))
 	{
 		p.set (&qfields::vr_ags_pend, 0.0f);
 		return 0.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_debug) >= 2.0f)
+	if (qvr::vr_agrunt_shotdisarm_debug.value >= 2.0f)
 	{
 		qc::VR_AGS_Show (g_, p);
 	}
 	G->vr_ags_proj_won = 0.0f;
 	// (the nails it stops even with shot disarms off: vr_agrunt_shotdisarm_block)
 	qc::VR_AGS_Projectiles (g_, p);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm)))
+	if (!QI (qvr::vr_agrunt_shotdisarm.value))
 	{
 		p.set (&qfields::vr_ags_pend, 0.0f);
 		return 0.0f;

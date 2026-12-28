@@ -6,7 +6,6 @@
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "console.h"
-#include "../vr/cvars/vr_cvars_misc_g.hpp"
 #include <stdio.h>
 #include "decls/vr_armedgrunt_play.h"
 #include "gview/vr_armedgrunt_range_test.h"
@@ -122,9 +121,9 @@ void VR_AGRG_Frame ()
 	float t0, t1;
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
-	float one = qbi::rint (qbi::cvar_hget (G->cvarh_scratch1));
+	float one = qbi::rint (::scratch1.value);
 	// (scratch1 N, scratch2 M: weapons N..M)
-	float last = qbi::rint (qbi::cvar_hget (G->cvarh_scratch2));
+	float last = qbi::rint (::scratch2.value);
 	if (one < 1.0f)
 	{
 		last = qk::VR_AGRG_N;
@@ -140,15 +139,15 @@ void VR_AGRG_Frame ()
 		G->vr_agrg_yaw0 = E (p)->angles.y;
 		G->vr_agrg_keepw = E (p)->weapon;
 		G->vr_agrg_keepw2 = E (p)->weapon2;
-		G->vr_agrg_keepgrip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
+		G->vr_agrg_keepgrip = bi::hostpref (qvr::vr_weapon_grip_mode);
 		rangeRun.geomod = qvr::vr_geomod.value;
 		Cvar_SetValueQuick (&qvr::vr_geomod, 0.0f); // (its rockets' craters and rubble by you filled your start)
 		bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 		G->vr_agrg_w = (one >= 1.0f) && (one <= qk::VR_AGRG_N) ? one - 1.0f : 0.0f;
 		G->vr_agrg_case = 0.0f;
-		t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_range);
-		t1 = qbi::cvar_hget (G->cvarh_vr_agrunt_range_scale);
-		float t2 = qbi::cvar_hget (G->cvarh_vr_agrunt_range_walkfire);
+		t0 = qvr::vr_agrunt_range.value;
+		t1 = qvr::vr_agrunt_range_scale.value;
+		float t2 = qvr::vr_agrunt_range_walkfire.value;
 		F (OFS_RETURN) = qc::VR_AGT_Kind ();
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (QS ("range: vr_agrunt_range %g, scale %g, walkfire %g, kind %g"), t0, t1, t2, F (OFS_RETURN)).bits ())));
@@ -294,7 +293,7 @@ void VR_AGRG_Frame ()
 	s = bi::strcat (Str (QI (t0)), Str (QI (F (OFS_RETURN)))).id ();
 	if ((wid == WID_CHAINSAW) && (G->vr_agrg_case == 0.0f))
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_saw_start);
+		F (OFS_RETURN) = qvr::vr_agrunt_saw_start.value;
 		t1 = F (OFS_RETURN);
 		bi::sprintf (QS (" first thrust at %.0f (reach %g), %s:"),
 		             G->vr_agrg_saw_d,
@@ -306,7 +305,7 @@ void VR_AGRG_Frame ()
 		{
 			// (or from where the two boxes meet at a corner, no nearer to be had: VR_AG_BodiesMet)
 			const float met = 1.4143f * (16.0f + (qc::VR_AGT_Kind () == 6.0f ? 20.0f : 16.0f)) + 1.0f;
-			t1 = qbi::max_ (qbi::cvar_hget (G->cvarh_vr_agrunt_saw_start) + 4.0f, met);
+			t1 = qbi::max_ (qvr::vr_agrunt_saw_start.value + 4.0f, met);
 			t1 = G->vr_agrg_saw_d <= t1;
 		}
 		qc::VR_AGT_Check (Str (s), float (t0 && t1 && (G->vr_agrg_saw_hit > 0.0f)));
@@ -410,8 +409,8 @@ void VR_AGAIM_Frame ()
 	{
 		G->vr_agrg_start = E (p)->origin;
 		G->vr_agrg_yaw0 = E (p)->angles.y;
-		G->vr_agaim_keep_err = qbi::cvar_hget (G->cvarh_vr_agrunt_aim_error);
-		G->vr_agaim_keep_range = qbi::cvar_hget (G->cvarh_vr_agrunt_range);
+		G->vr_agaim_keep_err = qvr::vr_agrunt_aim_error.value;
+		G->vr_agaim_keep_range = qvr::vr_agrunt_range.value;
 		bi::cvar_set (QS ("vr_agrunt_aim_error"), QS ("0"));
 		bi::cvar_set (QS ("vr_agrunt_range"), QS ("0"));
 		G->vr_agaim_w = 0.0f;

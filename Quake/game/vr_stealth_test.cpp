@@ -146,7 +146,7 @@ void VR_Stealth_TestFrame ()
 	float t1 = F (77560); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0;
-	float ask = qbi::cvar_hget (G->cvarh_vr_stealth_test);
+	float ask = qvr::vr_stealth_test.value;
 	if (ask >= 100.0f)
 	{
 		bi::cvar_set (QS ("vr_stealth_test"), QS ("0"));
@@ -285,7 +285,7 @@ void VR_Stealth_TestFrame ()
 		}
 		if ((G->stt_stage == 1.0f) && (t > 0.5f))
 		{
-			qc::VR_Stealth_Noise (E (p)->origin, qbi::cvar_hget (G->cvarh_vr_stealth_noise_run), Ent (p), qk::STL_N_STEP);
+			qc::VR_Stealth_Noise (E (p)->origin, qvr::vr_stealth_noise_run.value, Ent (p), qk::STL_N_STEP);
 			qc::VR_STT_Stage (2.0f);
 			return;
 		}
@@ -465,7 +465,7 @@ void VR_Stealth_TestFrame ()
 			if (QI (t0))
 			{
 				t1 = sneak / plain;
-				t1 = qbi::fabs (t1 - qbi::cvar_hget (G->cvarh_vr_stealth_sneak)) < 0.0599999987f;
+				t1 = qbi::fabs (t1 - qvr::vr_stealth_sneak.value) < 0.0599999987f;
 			}
 			t0 = t0 && t1;
 			bi::sprintf (QS ("sneak %g, then %g (x%.2f)"), sneak, plain, plain > 0.0f ? sneak / plain : 0.0f);
@@ -586,8 +586,8 @@ void VR_Stealth_TestFrame ()
 		float d2 = qbi::vlen (E (m)->origin - G->stt_at);
 		if (G->stt_stage == 1.0f)
 		{
-			// if(cvar_hget(cvarh_vr_stealth_debug) && time >= stt_n) { stt_n = time + 0.5; bprint(sprintf("stealthtest: t %.1f phase %g at %v yaw %.0f ideal %.0f goal %s flag
-			if (qbi::cvar_hget (G->cvarh_vr_stealth_debug) && (G->time >= G->stt_n))
+			// if(vr_stealth_debug && time >= stt_n) { stt_n = time + 0.5; bprint(sprintf("stealthtest: t %.1f phase %g at %v yaw %.0f ideal %.0f goal %s flag
+			if (qvr::vr_stealth_debug.value && (G->time >= G->stt_n))
 			{
 				G->stt_n = G->time + 0.5f;
 				bi::bprint (bi::sprintf (QS ("stealthtest: t %.1f phase %g at %v yaw %.0f ideal %.0f goal %s flags %g\n"),

@@ -29,7 +29,7 @@ namespace qc
 float DW_Data ()
 {
 	QCPP_FN (DW_Data);
-	return float (qbi::cvar_hget (G->cvarh_vr_dwell_status) == 1.0f);
+	return float (qvr::vr_dwell_status.value == 1.0f);
 }
 
 // dwell/dw_common.qc:32
@@ -357,17 +357,7 @@ void DW_MonsterRow ()
 	}
 	if (m == qk::DW_MON_BRUTE)
 	{
-		F (54559) = 233.0f;
-		F (54562) = 221.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       34.0f,
-		       5.0f,
-		       61.0f,
-		       10.0f,
-		       G->cvarh_vr_corpse_health_shambler,
-		       G->cvarh_vr_knockdown_chance_shambler,
-		       211.0f,
-		       199.0f);
+		qc::VR_AD_MonKd (34.0f, 5.0f, 61.0f, 10.0f, qk::VR_CORPSE_SHAMBLER, 211.0f, 199.0f, 233.0f, 221.0f);
 		self.set (&qfields::ad_headmdl, QS ("progs/e2/h_brute.mdl"));
 		return;
 	}

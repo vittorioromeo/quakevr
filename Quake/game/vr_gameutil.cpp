@@ -49,7 +49,7 @@ float VR_GameUtil_EnableHoneyExtensions ()
 	float t0 = qc::VR_GameUtil_InStartMap ();
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_honey_context);
+		F (OFS_RETURN) = qvr::vr_honey_context.value;
 	}
 	if ((t0 && F (OFS_RETURN)) || qc::VR_GameUtil_InHoneyMap ())
 	{

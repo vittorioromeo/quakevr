@@ -106,7 +106,7 @@ Str VR_PainCrySound (Ent m)
 }
 
 // vr_ad_monsters.qc:41
-void VR_AD_Mon (Ent self, float xBits, float xForward, float xUp, float xRadius, float xCorpseH)
+void VR_AD_Mon (Ent self, float xBits, float xForward, float xUp, float xRadius, float xCorpse)
 {
 	QCPP_FN (VR_AD_Mon);
 	self.set (&qfields::vr_ad_mon, (float)((int)qk::VR_ADM_ON | (int)xBits));
@@ -114,28 +114,15 @@ void VR_AD_Mon (Ent self, float xBits, float xForward, float xUp, float xRadius,
 	self.set (&qfields::vr_ad_headu, xUp);
 	self.set (&qfields::vr_ad_headr, xRadius);
 	self.set (&qfields::vr_ad_headl, 0.0f);
-	self.set (&qfields::vr_ad_corpseh, xCorpseH);
+	self.set (&qfields::vr_ad_corpse, xCorpse);
 }
 
 // vr_ad_monsters.qc:54
-void VR_AD_MonKd ()
+void VR_AD_MonKd (float xBits, float xForward, float xUp, float xRadius, float xCorpse, float xLastA, float xFirstA, float xLastB, float xFirstB)
 {
 	QCPP_FN (VR_AD_MonKd);
-	float xBits = F (OFS_PARM0);
-	float xForward = F (OFS_PARM1);
-	float xUp = F (OFS_PARM2);
-	float xRadius = F (OFS_PARM3);
-	float xCorpseH = F (OFS_PARM4);
-	float xKdH = F (OFS_PARM5);
-	float xLastA = F (OFS_PARM6);
-	float xFirstA = F (OFS_PARM7);
-	// float xLastB, float xFirstB) VR_AD_MonKd =
-	float xLastB = F (54559);
-	float xFirstB = F (54562);
-	qc::VR_AD_Mon (game::self (), xBits, xForward, xUp, xRadius, xCorpseH);
-	qc::VR_Knockdown_SetupReverse (game::self (), xKdH, xLastA, xFirstA, xLastB, xFirstB);
-	QCPP_DONE ();
-	return;
+	qc::VR_AD_Mon (game::self (), xBits, xForward, xUp, xRadius, xCorpse);
+	qc::VR_Knockdown_SetupReverse (game::self (), xLastA, xFirstA, xLastB, xFirstB);
 }
 
 // vr_ad_monsters.qc:63
@@ -282,41 +269,21 @@ void VR_AD_MonsterSetup ()
 	qc::VR_ADMelee_Prepare (t);
 	if ((t == qk::ad_CT_MONDKNIGHT) || (t == qk::ad_CT_MONDPRINCE))
 	{
-		F (54559) = 243.0f;
-		F (54562) = 224.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       6.0f,
-		       7.0f,
-		       32.0f,
-		       7.0f,
-		       G->cvarh_vr_corpse_health_hellknight,
-		       G->cvarh_vr_knockdown_chance_hknight,
-		       223.0f,
-		       212.0f);
+		qc::VR_AD_MonKd (6.0f, 7.0f, 32.0f, 7.0f, qk::VR_CORPSE_HELLKNIGHT, 223.0f, 212.0f, 243.0f, 224.0f);
 		return;
 	}
 	if ((t == qk::ad_CT_MONARMYROCKET) || (t == qk::ad_CT_MONARMYGRENADE) || (t == qk::ad_CT_MONARMYPLASMA) ||
 	    (t == qk::ad_CT_MONARMY))
 	{
-		F (54559) = 28.0f;
-		F (54562) = 18.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       0.0f,
-		       3.0f,
-		       23.0f,
-		       7.19999981f,
-		       G->cvarh_vr_corpse_health_grunt,
-		       G->cvarh_vr_knockdown_chance_army,
-		       17.0f,
-		       8.0f);
+		qc::VR_AD_MonKd (0.0f, 3.0f, 23.0f, 7.19999981f, qk::VR_CORPSE_GRUNT, 17.0f, 8.0f, 28.0f, 18.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONZOMBIEK)
 	{
-		// VR_AD_Mon(VR_ADM_MELEE | VR_ADM_ARMOUR | VR_ADM_ZOMBIE, 3, 21.5, 7, cvarh_vr_corpse_health_zombie);
-		qc::VR_AD_Mon (self, 14.0f, 3.0f, 21.5f, 7.0f, G->cvarh_vr_corpse_health_zombie);
+		// VR_AD_Mon(VR_ADM_MELEE | VR_ADM_ARMOUR | VR_ADM_ZOMBIE, 3, 21.5, 7, vr_corpse_health_zombie);
+		qc::VR_AD_Mon (self, 14.0f, 3.0f, 21.5f, 7.0f, qk::VR_CORPSE_ZOMBIE);
 		self.set (&qfields::vr_ad_headl, 3.0f);
-		qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, 132.0f, game::Fn (fnum::ad_zombiek_paine13));
+		qc::VR_Knockdown_SetupOwn (self, 132.0f, game::Fn (fnum::ad_zombiek_paine13));
 		if (!(self->ad_th_pain == game::Fn (fnum::ad_zombiek_pain)))
 		{
 			return;
@@ -327,366 +294,144 @@ void VR_AD_MonsterSetup ()
 	}
 	if (t == qk::ad_CT_MONDCROSS)
 	{
-		F (54559) = 255.0f;
-		F (54562) = 236.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       6.0f,
-		       4.5f,
-		       21.5f,
-		       6.0f,
-		       G->cvarh_vr_corpse_health_knight,
-		       G->cvarh_vr_knockdown_chance_knight,
-		       235.0f,
-		       225.0f);
+		qc::VR_AD_MonKd (6.0f, 4.5f, 21.5f, 6.0f, qk::VR_CORPSE_KNIGHT, 235.0f, 225.0f, 255.0f, 236.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONHOGRE)
 	{
-		F (54559) = 187.0f;
-		F (54562) = 174.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       2.0f,
-		       10.5f,
-		       27.0f,
-		       7.5f,
-		       G->cvarh_vr_corpse_health_ogre,
-		       G->cvarh_vr_knockdown_chance_ogre,
-		       173.0f,
-		       164.0f);
+		qc::VR_AD_MonKd (2.0f, 10.5f, 27.0f, 7.5f, qk::VR_CORPSE_OGRE, 173.0f, 164.0f, 187.0f, 174.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONHOGREMAC)
 	{
-		F (54559) = 155.0f;
-		F (54562) = 142.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       2.0f,
-		       10.0f,
-		       26.5f,
-		       7.5f,
-		       G->cvarh_vr_corpse_health_ogre,
-		       G->cvarh_vr_knockdown_chance_ogre,
-		       141.0f,
-		       132.0f);
+		qc::VR_AD_MonKd (2.0f, 10.0f, 26.5f, 7.5f, qk::VR_CORPSE_OGRE, 141.0f, 132.0f, 155.0f, 142.0f);
 		return;
 	}
 	if ((t == qk::ad_CT_MONSPIDER) || (t == qk::ad_CT_MINIONSPIDER))
 	{
-		F (54559) = -1.0f;
-		F (54562) = -1.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       18.0f,
-		       6.0f,
-		       -15.0f,
-		       6.0f,
-		       G->cvarh_vr_corpse_health_scourge,
-		       G->cvarh_vr_knockdown_chance_crawler,
-		       133.0f,
-		       114.0f);
+		qc::VR_AD_MonKd (18.0f, 6.0f, -15.0f, 6.0f, qk::VR_CORPSE_SCOURGE, 133.0f, 114.0f, -1.0f, -1.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONDGUARD)
 	{
-		F (54559) = 226.0f;
-		F (54562) = 207.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       6.0f,
-		       6.0f,
-		       22.5f,
-		       5.5f,
-		       G->cvarh_vr_corpse_health_hellknight,
-		       G->cvarh_vr_knockdown_chance_hknight,
-		       206.0f,
-		       195.0f);
+		qc::VR_AD_MonKd (6.0f, 6.0f, 22.5f, 5.5f, qk::VR_CORPSE_HELLKNIGHT, 206.0f, 195.0f, 226.0f, 207.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONSKULLW)
 	{
 		// (its death throws its skull: never beheaded)
-		qc::VR_AD_Mon (self, qk::VR_ADM_NOHEAD, 5.0f, 25.0f, 7.0f, G->cvarh_vr_corpse_health_grunt);
-		qc::VR_Knockdown_SetupReverse (self, G->cvarh_vr_knockdown_chance_army, 14.0f, 0.0f, -1.0f, -1.0f);
+		qc::VR_AD_Mon (self, qk::VR_ADM_NOHEAD, 5.0f, 25.0f, 7.0f, qk::VR_CORPSE_GRUNT);
+		qc::VR_Knockdown_SetupReverse (self, 14.0f, 0.0f, -1.0f, -1.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONHOGREHAM)
 	{
-		F (54559) = 160.0f;
-		F (54562) = 147.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       2.0f,
-		       7.0f,
-		       28.5f,
-		       7.5f,
-		       G->cvarh_vr_corpse_health_ogre,
-		       G->cvarh_vr_knockdown_chance_ogre,
-		       146.0f,
-		       137.0f);
+		qc::VR_AD_MonKd (2.0f, 7.0f, 28.5f, 7.5f, qk::VR_CORPSE_OGRE, 146.0f, 137.0f, 160.0f, 147.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONMINOTAUR)
 	{
-		F (54559) = -1.0f;
-		F (54562) = -1.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       2.0f,
-		       14.0f,
-		       58.0f,
-		       11.0f,
-		       G->cvarh_vr_corpse_health_shambler,
-		       G->cvarh_vr_knockdown_chance_shambler,
-		       60.0f,
-		       36.0f);
+		qc::VR_AD_MonKd (2.0f, 14.0f, 58.0f, 11.0f, qk::VR_CORPSE_SHAMBLER, 60.0f, 36.0f, -1.0f, -1.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONDFURY)
 	{
-		F (54559) = 254.0f;
-		F (54562) = 241.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       6.0f,
-		       4.0f,
-		       36.5f,
-		       7.0f,
-		       G->cvarh_vr_corpse_health_hellknight,
-		       G->cvarh_vr_knockdown_chance_hknight,
-		       240.0f,
-		       224.0f);
+		qc::VR_AD_MonKd (6.0f, 4.0f, 36.5f, 7.0f, qk::VR_CORPSE_HELLKNIGHT, 240.0f, 224.0f, 254.0f, 241.0f);
 		return;
 	}
 	if ((t == qk::ad_CT_MONDEFENDER) || (t == qk::ad_CT_MONELIMATOR) || (t == qk::ad_CT_MONENFORCER))
 	{
-		F (54559) = 65.0f;
-		F (54562) = 55.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       4.0f,
-		       -4.0f,
-		       29.0f,
-		       6.0f,
-		       G->cvarh_vr_corpse_health_enforcer,
-		       G->cvarh_vr_knockdown_chance_enforcer,
-		       54.0f,
-		       41.0f);
+		qc::VR_AD_MonKd (4.0f, -4.0f, 29.0f, 6.0f, qk::VR_CORPSE_ENFORCER, 54.0f, 41.0f, 65.0f, 55.0f);
 		return;
 	}
 	if ((t == qk::ad_CT_MONGARGOYLE) || (t == qk::ad_CT_MINIONGARGOYLE))
 	{
-		qc::VR_AD_Mon (self, qk::VR_ADM_MELEE, 10.0f, 21.0f, 8.0f, G->cvarh_vr_corpse_health_scrag);
+		qc::VR_AD_Mon (self, qk::VR_ADM_MELEE, 10.0f, 21.0f, 8.0f, qk::VR_CORPSE_SCRAG);
 		return;
 	}
 	if ((t == qk::ad_CT_MONGAUNT) || (t == qk::ad_CT_MINIONGAUNT))
 	{
-		qc::VR_AD_Mon (self, 0.0f, 8.0f, 3.0f, 6.0f, G->cvarh_vr_corpse_health_scrag);
+		qc::VR_AD_Mon (self, 0.0f, 8.0f, 3.0f, 6.0f, qk::VR_CORPSE_SCRAG);
 		return;
 	}
 	if ((t == qk::ad_CT_MONSWAMPLING) || (t == qk::ad_CT_MONVORELING) || (t == qk::ad_CT_MINIONVORELING))
 	{
-		F (54559) = 70.0f;
-		F (54562) = 64.0f;
-		QCALL (qc::VR_AD_MonKd, 2.0f, 0.0f, -4.5f, 4.0f, G->cvarh_vr_corpse_health_dog, G->cvarh_vr_knockdown_chance_dog, 63.0f, 58.0f);
+		qc::VR_AD_MonKd (2.0f, 0.0f, -4.5f, 4.0f, qk::VR_CORPSE_DOG, 63.0f, 58.0f, 70.0f, 64.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONCENTURION)
 	{
-		qc::VR_AD_Mon (self, qk::VR_ADM_ARMOUR, 0.0f, 36.5f, 5.5f, G->cvarh_vr_corpse_health_enforcer);
+		qc::VR_AD_Mon (self, qk::VR_ADM_ARMOUR, 0.0f, 36.5f, 5.5f, qk::VR_CORPSE_ENFORCER);
 		return;
 	}
 	if (t == qk::ad_CT_MONDROLE)
 	{
-		F (54559) = -1.0f;
-		F (54562) = -1.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       2.0f,
-		       17.0f,
-		       51.0f,
-		       7.0f,
-		       G->cvarh_vr_corpse_health_shambler,
-		       G->cvarh_vr_knockdown_chance_shambler,
-		       194.0f,
-		       169.0f);
+		qc::VR_AD_MonKd (2.0f, 17.0f, 51.0f, 7.0f, qk::VR_CORPSE_SHAMBLER, 194.0f, 169.0f, -1.0f, -1.0f);
 		return;
 	}
 	if ((t == qk::ad_CT_MONSCORPION) || (t == qk::ad_CT_MINIONSCORPION))
 	{
-		F (54559) = -1.0f;
-		F (54562) = -1.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       18.0f,
-		       14.0f,
-		       -9.5f,
-		       6.0f,
-		       G->cvarh_vr_corpse_health_scourge,
-		       G->cvarh_vr_knockdown_chance_crawler,
-		       94.0f,
-		       74.0f);
+		qc::VR_AD_MonKd (18.0f, 14.0f, -9.5f, 6.0f, qk::VR_CORPSE_SCOURGE, 94.0f, 74.0f, -1.0f, -1.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONGOLEM)
 	{
-		F (54559) = -1.0f;
-		F (54562) = -1.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       6.0f,
-		       8.0f,
-		       74.0f,
-		       10.0f,
-		       G->cvarh_vr_corpse_health_shambler,
-		       G->cvarh_vr_knockdown_chance_shambler,
-		       178.0f,
-		       157.0f);
+		qc::VR_AD_MonKd (6.0f, 8.0f, 74.0f, 10.0f, qk::VR_CORPSE_SHAMBLER, 178.0f, 157.0f, -1.0f, -1.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONDSERG)
 	{
-		F (54559) = 254.0f;
-		F (54562) = 235.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       6.0f,
-		       7.0f,
-		       32.0f,
-		       7.0f,
-		       G->cvarh_vr_corpse_health_hellknight,
-		       G->cvarh_vr_knockdown_chance_hknight,
-		       234.0f,
-		       223.0f);
+		qc::VR_AD_MonKd (6.0f, 7.0f, 32.0f, 7.0f, qk::VR_CORPSE_HELLKNIGHT, 234.0f, 223.0f, 254.0f, 235.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONBOGLORD)
 	{
-		F (54559) = -1.0f;
-		F (54562) = -1.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       2.0f,
-		       18.0f,
-		       81.0f,
-		       15.5f,
-		       G->cvarh_vr_corpse_health_shambler,
-		       G->cvarh_vr_knockdown_chance_shambler,
-		       93.0f,
-		       83.0f);
+		qc::VR_AD_MonKd (2.0f, 18.0f, 81.0f, 15.5f, qk::VR_CORPSE_SHAMBLER, 93.0f, 83.0f, -1.0f, -1.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONSEEKER)
 	{
-		F (54559) = 196.0f;
-		F (54562) = 185.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       6.0f,
-		       24.0f,
-		       48.5f,
-		       5.0f,
-		       G->cvarh_vr_corpse_health_enforcer,
-		       G->cvarh_vr_knockdown_chance_enforcer,
-		       70.0f,
-		       59.0f);
+		qc::VR_AD_MonKd (6.0f, 24.0f, 48.5f, 5.0f, qk::VR_CORPSE_ENFORCER, 70.0f, 59.0f, 196.0f, 185.0f);
 		return;
 	}
 	if ((t == qk::ad_CT_MONPYRO) || (t == qk::ad_CT_MONFUMIGATOR))
 	{
-		F (54559) = 65.0f;
-		F (54562) = 55.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       4.0f,
-		       -4.5f,
-		       29.0f,
-		       5.5f,
-		       G->cvarh_vr_corpse_health_enforcer,
-		       G->cvarh_vr_knockdown_chance_enforcer,
-		       54.0f,
-		       41.0f);
+		qc::VR_AD_MonKd (4.0f, -4.5f, 29.0f, 5.5f, qk::VR_CORPSE_ENFORCER, 54.0f, 41.0f, 65.0f, 55.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONFREDDIE)
 	{
-		F (54559) = -1.0f;
-		F (54562) = -1.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       6.0f,
-		       7.5f,
-		       49.5f,
-		       6.0f,
-		       G->cvarh_vr_corpse_health_ogre,
-		       G->cvarh_vr_knockdown_chance_ogre,
-		       146.0f,
-		       112.0f);
+		qc::VR_AD_MonKd (6.0f, 7.5f, 49.5f, 6.0f, qk::VR_CORPSE_OGRE, 146.0f, 112.0f, -1.0f, -1.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONJUSTICE)
 	{
-		F (54559) = 111.0f;
-		F (54562) = 103.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       6.0f,
-		       3.0f,
-		       45.5f,
-		       7.5f,
-		       G->cvarh_vr_corpse_health_hellknight,
-		       G->cvarh_vr_knockdown_chance_hknight,
-		       121.0f,
-		       112.0f);
+		qc::VR_AD_MonKd (6.0f, 3.0f, 45.5f, 7.5f, qk::VR_CORPSE_HELLKNIGHT, 121.0f, 112.0f, 111.0f, 103.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONEEL)
 	{
-		qc::VR_AD_Mon (self, qk::VR_ADM_MELEE, 18.0f, 0.0f, 4.5f, G->cvarh_vr_corpse_health_eel);
+		qc::VR_AD_Mon (self, qk::VR_ADM_MELEE, 18.0f, 0.0f, 4.5f, qk::VR_CORPSE_EEL);
 		return;
 	}
 	if ((t == qk::ad_CT_MONHELLK) || (t == qk::ad_CT_MONDLORD) || (t == qk::ad_CT_MONDGUARDQ))
 	{
-		F (54559) = 62.0f;
-		F (54562) = 54.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       6.0f,
-		       8.0f,
-		       33.0f,
-		       7.0f,
-		       G->cvarh_vr_corpse_health_hellknight,
-		       G->cvarh_vr_knockdown_chance_hknight,
-		       53.0f,
-		       42.0f);
+		qc::VR_AD_MonKd (6.0f, 8.0f, 33.0f, 7.0f, qk::VR_CORPSE_HELLKNIGHT, 53.0f, 42.0f, 62.0f, 54.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONKNIGHT)
 	{
-		F (54559) = 86.0f;
-		F (54562) = 76.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       6.0f,
-		       3.0f,
-		       22.0f,
-		       5.5f,
-		       G->cvarh_vr_corpse_health_knight,
-		       G->cvarh_vr_knockdown_chance_knight,
-		       75.0f,
-		       66.0f);
+		qc::VR_AD_MonKd (6.0f, 3.0f, 22.0f, 5.5f, qk::VR_CORPSE_KNIGHT, 75.0f, 66.0f, 86.0f, 76.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONOGRE)
 	{
-		F (54559) = 135.0f;
-		F (54562) = 126.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       2.0f,
-		       10.5f,
-		       28.5f,
-		       7.5f,
-		       G->cvarh_vr_corpse_health_ogre,
-		       G->cvarh_vr_knockdown_chance_ogre,
-		       125.0f,
-		       112.0f);
+		qc::VR_AD_MonKd (2.0f, 10.5f, 28.5f, 7.5f, qk::VR_CORPSE_OGRE, 125.0f, 112.0f, 135.0f, 126.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONDEFLECTOR)
 	{
-		F (54559) = 75.0f;
-		F (54562) = 65.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       4.0f,
-		       -4.0f,
-		       29.0f,
-		       6.0f,
-		       G->cvarh_vr_corpse_health_enforcer,
-		       G->cvarh_vr_knockdown_chance_enforcer,
-		       64.0f,
-		       51.0f);
+		qc::VR_AD_MonKd (4.0f, -4.0f, 29.0f, 6.0f, qk::VR_CORPSE_ENFORCER, 64.0f, 51.0f, 75.0f, 65.0f);
 		return;
 	}
 	if (t == qk::ad_CT_MONWRAITH)
@@ -734,29 +479,19 @@ void VR_AD_MonsterSetup ()
 	}
 	if ((t == qk::ad_CT_MONWIZARD) || (t == qk::ad_CT_MINIONWIZARD))
 	{
-		qc::VR_AD_Mon (self, 0.0f, 7.0f, 25.0f, 6.0f, G->cvarh_vr_corpse_health_scrag);
+		qc::VR_AD_Mon (self, 0.0f, 7.0f, 25.0f, 6.0f, qk::VR_CORPSE_SCRAG);
 		return;
 	}
 	if (t == qk::ad_CT_MONSTEELCLAW)
 	{
-		F (54559) = -1.0f;
-		F (54562) = -1.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       22.0f,
-		       6.0f,
-		       -15.0f,
-		       6.0f,
-		       G->cvarh_vr_corpse_health_dog,
-		       G->cvarh_vr_knockdown_chance_dog,
-		       133.0f,
-		       114.0f);
+		qc::VR_AD_MonKd (22.0f, 6.0f, -15.0f, 6.0f, qk::VR_CORPSE_DOG, 133.0f, 114.0f, -1.0f, -1.0f);
 		return;
 	}
 	if ((t == qk::ad_CT_MONZOMBIE) || (t == qk::ad_CT_MONMUMMY))
 	{
-		// VR_AD_Mon(VR_ADM_MELEE | VR_ADM_ZOMBIE, 0, 21.5, 5.5, cvarh_vr_corpse_health_zombie);
-		qc::VR_AD_Mon (self, 10.0f, 0.0f, 21.5f, 5.5f, G->cvarh_vr_corpse_health_zombie);
-		qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, 173.0f, game::Fn (fnum::ad_zombie_paine13));
+		// VR_AD_Mon(VR_ADM_MELEE | VR_ADM_ZOMBIE, 0, 21.5, 5.5, vr_corpse_health_zombie);
+		qc::VR_AD_Mon (self, 10.0f, 0.0f, 21.5f, 5.5f, qk::VR_CORPSE_ZOMBIE);
+		qc::VR_Knockdown_SetupOwn (self, 173.0f, game::Fn (fnum::ad_zombie_paine13));
 		if (self->ad_th_pain == game::Fn (fnum::ad_zombie_pain))
 		{
 			// (its fall a ragdoll's; not a crucified one's pain)
@@ -792,11 +527,37 @@ Str VR_AD_HeadModel (Ent e)
 	return E (e)->ad_headmdl;
 }
 
+// The damage that gibs a corpse, by the qk::VR_CORPSE_* number its monster keeps (vr_ad_corpse, saved): in their order.
+static float corpseHealth (float kind)
+{
+	static constexpr const float* settings[] = {
+	    // clang-format off
+		&qvr::vr_corpse_health_grunt.value,
+		&qvr::vr_corpse_health_enforcer.value,
+		&qvr::vr_corpse_health_dog.value,
+		&qvr::vr_corpse_health_fiend.value,
+		&qvr::vr_corpse_health_ogre.value,
+		&qvr::vr_corpse_health_knight.value,
+		&qvr::vr_corpse_health_hellknight.value,
+		&qvr::vr_corpse_health_vore.value,
+		&qvr::vr_corpse_health_shambler.value,
+		&qvr::vr_corpse_health_scrag.value,
+		&qvr::vr_corpse_health_fish.value,
+		&qvr::vr_corpse_health_zombie.value,
+		&qvr::vr_corpse_health_mummy.value,
+		&qvr::vr_corpse_health_gremlin.value,
+		&qvr::vr_corpse_health_scourge.value,
+		&qvr::vr_corpse_health_eel.value,
+	    // clang-format on
+	};
+	return *settings[game::arrayIndex (kind - 1.0f, Q_COUNTOF (settings))];
+}
+
 // vr_ad_monsters.qc:502
 float VR_AD_CorpseParts (Ent e)
 {
 	QCPP_FN (VR_AD_CorpseParts);
-	if (!QI (E (e)->vr_ad_corpseh))
+	if (!QI (E (e)->vr_ad_corpse))
 	{
 		return 0.0f;
 	}
@@ -805,7 +566,7 @@ float VR_AD_CorpseParts (Ent e)
 	{
 		G->vr_corpse_gib1 = E (e)->ad_gib1mdl;
 	}
-	G->vr_corpse_healthh = E (e)->vr_ad_corpseh;
+	G->vr_corpse_health = corpseHealth (E (e)->vr_ad_corpse);
 	return 1.0f;
 }
 
@@ -906,7 +667,7 @@ float VR_AD_PainDown (Ent targ)
 	targ.set (&qfields::nextthink, G->vr_ad_kd_next);
 	if (E (targ)->vr_knockdown == 1.0f)
 	{
-		qc::VR_Knockdown_Keep (targ, qbi::cvar_hget (G->cvarh_vr_knockdown_hit_time), QS ("hit"));
+		qc::VR_Knockdown_Keep (targ, qvr::vr_knockdown_hit_time.value, QS ("hit"));
 	}
 	if ((float)((int)E (targ)->vr_ad_mon & (int)qk::VR_ADM_ZOMBIE) != 0.0f)
 	{
@@ -1022,7 +783,7 @@ void VR_AD_Died ()
 	{
 		qc::VR_Corpse_Watch (G->self);
 		if ((E (G->self)->vr_corpse == 1.0f && E (G->self)->solid == qk::SOLID_NOT_BUT_TOUCHABLE) &&
-		    qbi::cvar_hget (G->cvarh_vr_corpse_dying))
+		    qvr::vr_corpse_dying.value)
 		{
 			// (its death over already: knocked down, VR_AD_BodySolid made it so)
 			qc::VR_Corpse_ArmDying (G->self);
@@ -1038,7 +799,7 @@ void VR_AD_BodySolid (Ent self)
 	if (self->vr_ad_mon && !self->ad_gibbed)
 	{
 		self.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
-		if (self->vr_corpse == 1.0f && qbi::cvar_hget (G->cvarh_vr_corpse_dying))
+		if (self->vr_corpse == 1.0f && qvr::vr_corpse_dying.value)
 		{
 			// (not solid now: as Quake VR's when its death code makes it so, VR_Corpse_Think2)
 			qc::VR_Corpse_ArmDying (self);
@@ -1050,7 +811,7 @@ void VR_AD_BodySolid (Ent self)
 float VR_AD_GibsOurs (Ent m)
 {
 	QCPP_FN (VR_AD_GibsOurs);
-	return ((float)((int)E (m)->flags & (int)qk::FL_MONSTER) || E (m)->vr_ad_mon) && qbi::cvar_hget (G->cvarh_vr_grab_gibs);
+	return ((float)((int)E (m)->flags & (int)qk::FL_MONSTER) || E (m)->vr_ad_mon) && qvr::vr_grab_gibs.value;
 }
 
 // vr_ad_monsters.qc:743
@@ -1503,7 +1264,7 @@ float VR_AD_DispenserSpawn (float choice)
 	{
 		return 0.0f;
 	}
-	if (!qbi::cvar_hget (G->cvarh_vr_ad_mounted) || (!qc::AD_Rules () && !qbi::cvar_hget (G->cvarh_vr_ad_everywhere)))
+	if (!qvr::vr_ad_mounted.value || (!qc::AD_Rules () && !qvr::vr_ad_everywhere.value))
 	{
 		bi::remove (G->self);
 		return 1.0f;

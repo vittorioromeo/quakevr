@@ -111,7 +111,7 @@ float VR_ARENA_NavOn ()
 	{
 		qc::VR_ARENA_NavScan ();
 	}
-	return (G->ar_nav_first != G->world) && qbi::cvar_hget (G->cvarh_vr_arena_nav);
+	return (G->ar_nav_first != G->world) && qvr::vr_arena_nav.value;
 }
 
 // vr_arena_nav.qc:93

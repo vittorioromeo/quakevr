@@ -148,7 +148,7 @@ void VR_ART_SplitCheckBy (game::Fn check, Str who, Str base, float i)
 	{
 		G->vr_art_deb2.set (&qfields::cnt, -77.0f);
 	}
-	float t0 = !qbi::cvar_hget (G->cvarh_vr_agarmor_split);
+	float t0 = !qvr::vr_agarmor_split.value;
 	float t1 = i == qk::VR_AR_HELMET;
 	if (t0 || t1)
 	{
@@ -293,7 +293,7 @@ void VR_ART_Run ()
 	qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
 	qc::VR_ART_SplitCheckBy (game::Fn (fnum::VR_ART_Check), QS ("grunt"), QS ("progs/vrgrunt.mdl"), 0.0f);
 	bi::cvar_set (QS ("vr_agarmor_rule"), QS ("0"));
-	float split0 = qbi::cvar_hget (G->cvarh_vr_agarmor_split);
+	float split0 = qvr::vr_agarmor_split.value;
 	bi::cvar_set (QS ("vr_agarmor_split"), QS ("1"));
 	qc::VR_AgArmor_Give (Ent (a), 2.0f, 1023.0f);
 	float sp = 1.0f;
@@ -308,8 +308,8 @@ void VR_ART_Run ()
 	qc::VR_AgArmor_Break (Ent (a), 4.0f);
 	qc::VR_ART_SplitCheckBy (game::Fn (fnum::VR_ART_Check), QS ("grunt, vr_agarmor_split 0"), QS ("progs/vrgrunt.mdl"), 4.0f);
 	bi::cvar_set (QS ("vr_agarmor_split"), Str (QI (bi::ftos (split0).bits ())));
-	float m = qbi::cvar_hget (G->cvarh_vr_headshot_mult);
-	float halve = qbi::cvar_hget (G->cvarh_vr_positional_damage) && (m > 1.0f);
+	float m = qvr::vr_headshot_mult.value;
+	float halve = qvr::vr_positional_damage.value && (m > 1.0f);
 	float dm = halve != 0.0f ? 10.0f * (1.0f + ((m - 1.0f) * 0.5f)) : 10.0f * m;
 	qc::VR_AgArmor_Give (Ent (a), 1.0f, 1023.0f);
 	G->vr_decap_ent = Ent (a);
@@ -811,7 +811,7 @@ void VR_AgArmor_TestFrame ()
 	}
 	if (G->vr_art_state == 0.0f)
 	{
-		t0 = qbi::cvar_hget (G->cvarh_vr_agarmor_test) == 0.0f;
+		t0 = qvr::vr_agarmor_test.value == 0.0f;
 		if (QI (t0))
 		{
 			return;
@@ -822,7 +822,7 @@ void VR_AgArmor_TestFrame ()
 			// (the request kept for when the player is in: `map x; vr_agarmor_test n` asks in the level's first frames)
 			return;
 		}
-		request = qbi::cvar_hget (G->cvarh_vr_agarmor_test);
+		request = qvr::vr_agarmor_test.value;
 		bi::cvar_set (QS ("vr_agarmor_test"), QS ("0"));
 		if (request == 5.0f)
 		{
@@ -875,7 +875,7 @@ void VR_AgArmor_TestFrame ()
 		}
 		if (request == 24.0f)
 		{
-			k24 = qbi::cvar_hget (G->cvarh_temp1);
+			k24 = ::temp1.value;
 			i24 = 0.0f;
 			for (;;)
 			{
@@ -951,10 +951,10 @@ void VR_AgArmor_TestFrame ()
 		{
 			// (its lines printed without developer 1)
 			qc::VR_Test_BeginFlags (QS ("agarmor test"), qk::VR_TEST_LOUD);
-			G->vr_art_rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
-			G->vr_art_helm = qbi::cvar_hget (G->cvarh_vr_agarmor_helmet_head);
-			G->vr_art_cuts = qbi::cvar_hget (G->cvarh_vr_agarmor_block_cuts);
-			G->vr_art_dtime = qbi::cvar_hget (G->cvarh_vr_agarmor_debris_time);
+			G->vr_art_rule = qvr::vr_agarmor_rule.value;
+			G->vr_art_helm = qvr::vr_agarmor_helmet_head.value;
+			G->vr_art_cuts = qvr::vr_agarmor_block_cuts.value;
+			G->vr_art_dtime = qvr::vr_agarmor_debris_time.value;
 			bi::cvar_set (QS ("vr_agarmor_helmet_head"), QS ("1"));
 			bi::cvar_set (QS ("vr_agarmor_block_cuts"), QS ("1"));
 			bi::cvar_set (QS ("vr_agarmor_debris_time"), QS ("0.5"));
@@ -995,10 +995,10 @@ void VR_AgArmor_TestFrame ()
 		}
 		// (its lines printed without developer 1)
 		qc::VR_Test_BeginFlags (QS ("agarmor test"), qk::VR_TEST_LOUD);
-		G->vr_art_rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
-		G->vr_art_helm = qbi::cvar_hget (G->cvarh_vr_agarmor_helmet_head);
-		G->vr_art_cuts = qbi::cvar_hget (G->cvarh_vr_agarmor_block_cuts);
-		G->vr_art_dtime = qbi::cvar_hget (G->cvarh_vr_agarmor_debris_time);
+		G->vr_art_rule = qvr::vr_agarmor_rule.value;
+		G->vr_art_helm = qvr::vr_agarmor_helmet_head.value;
+		G->vr_art_cuts = qvr::vr_agarmor_block_cuts.value;
+		G->vr_art_dtime = qvr::vr_agarmor_debris_time.value;
 		bi::cvar_set (QS ("vr_agarmor_helmet_head"), QS ("1"));
 		bi::cvar_set (QS ("vr_agarmor_block_cuts"), QS ("1"));
 		bi::cvar_set (QS ("vr_agarmor_debris_time"), QS ("0.5"));
@@ -1029,7 +1029,7 @@ void VR_AgArmor_TestFrame ()
 		{
 			return;
 		}
-		t0 = qbi::cvar_hget (G->cvarh_vr_agarmor_split) != 0.0f;
+		t0 = qvr::vr_agarmor_split.value != 0.0f;
 		if (QI (t0))
 		{
 			ternary = 19.0f;

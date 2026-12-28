@@ -240,8 +240,8 @@ void VR_ProjTest_Fire ()
 void AD_ProjHitTest (float, Ent p)
 {
 	QCPP_FN (AD_ProjHitTest);
-	float kind = qbi::cvar_hget (G->cvarh_scratch1);
-	float scenario = qbi::cvar_hget (G->cvarh_scratch2);
+	float kind = ::scratch1.value;
+	float scenario = ::scratch2.value;
 	int os = G->self.ofs ();
 	if ((G->vr_projtest_g != G->world) && !E (G->vr_projtest_g)->vr_gib &&
 	    QCPP_SEQ (E (G->vr_projtest_g)->classname, QS ("monster_army")))

@@ -689,8 +689,8 @@ void monster_super_shambler (Ent self)
 	{
 		return;
 	}
-	// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_shambler, $death11, $death1, -1, -1); // (the shambler's: its death backwards)
-	qc::VR_Knockdown_SetupReverse (self, G->cvarh_vr_knockdown_chance_shambler, 93.0f, 83.0f, -1.0f, -1.0f);
+	// VR_Knockdown_SetupReverse(vr_knockdown_chance_shambler, $death11, $death1, -1, -1); // (the shambler's: its death backwards)
+	qc::VR_Knockdown_SetupReverse (self, 93.0f, 83.0f, -1.0f, -1.0f);
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (self);

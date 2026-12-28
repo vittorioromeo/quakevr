@@ -35,7 +35,7 @@ float VR_RunMeleeOnly_IsGun (float wid)
 float VR_RunMeleeOnly_Refuses (float wid)
 {
 	QCPP_FN (VR_RunMeleeOnly_Refuses);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
+	float t0 = qvr::vr_run_meleeonly.value;
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_RunMeleeOnly_IsGun (wid);
@@ -47,7 +47,7 @@ float VR_RunMeleeOnly_Refuses (float wid)
 float VR_RunMeleeOnly_RefusesEnt (game::Ent e)
 {
 	QCPP_FN (VR_RunMeleeOnly_RefusesEnt);
-	if (!qbi::cvar_hget (G->cvarh_vr_run_meleeonly) || (e == G->world))
+	if (!qvr::vr_run_meleeonly.value || (e == G->world))
 	{
 		return 0.0f;
 	}

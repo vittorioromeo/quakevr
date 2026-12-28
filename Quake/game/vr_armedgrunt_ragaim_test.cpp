@@ -177,15 +177,15 @@ void VR_AGRA_Frame ()
 	{
 		if (!ra.started)
 		{
-			ra.keep[0] = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire);
-			ra.keep[1] = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact);
-			ra.keep[2] = qbi::cvar_hget (G->cvarh_vr_knockdown_time_min);
-			ra.keep[3] = qbi::cvar_hget (G->cvarh_vr_knockdown_time_max);
+			ra.keep[0] = qvr::vr_agrunt_ragfire.value;
+			ra.keep[1] = qvr::vr_agrunt_fall_keep_impact.value;
+			ra.keep[2] = qvr::vr_knockdown_time_min.value;
+			ra.keep[3] = qvr::vr_knockdown_time_max.value;
 			SetCvar (kCvars[0], 1.0f);
 			SetCvar (kCvars[1], 100.0f); // (it keeps its gun as it lands)
 			SetCvar (kCvars[2], 40.0f); // (it lies the whole case)
 			SetCvar (kCvars[3], 40.0f);
-			ra.cases = (int)qbi::cvar_hget (G->cvarh_vr_agrunt_test_from); // (a case to start at: a look at one)
+			ra.cases = (int)qvr::vr_agrunt_test_from.value; // (a case to start at: a look at one)
 			ra.cases = ra.cases < 0 || ra.cases >= kCases ? 0 : ra.cases;
 			const int count = (int)Cvar_VariableValue ("scratch1");
 			ra.end = count > 0 && ra.cases + count < kCases ? ra.cases + count : kCases;
@@ -257,7 +257,7 @@ void VR_AGRA_Frame ()
 		bi::setorigin (p, ra.home);
 		E (p)->angles = ra.homeAng;
 		E (p)->velocity = glm::vec3 (0.0f);
-		const float kindWas = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
+		const float kindWas = qvr::vr_agrunt_test_kind.value;
 		SetCvar ("vr_agrunt_test_kind", kGuns[ra.cases / kNPlaces].kind);
 		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (kGuns[ra.cases / kNPlaces].wid, 100.0f);
 		SetCvar ("vr_agrunt_test_kind", kindWas);

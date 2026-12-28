@@ -17,8 +17,6 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
-#include "../vr/tunables/vr_tunables_drill.hpp"
-#include "../vr/tunables/vr_tunables_gore.hpp"
 #include "../vr/vr_drill.hpp"
 #include "vr/vr_weapon_ids.h"
 
@@ -174,7 +172,7 @@ void VR_Chainsaw_Silence (Ent self)
 void VR_Saw_Debug (Str xWhat)
 {
 	QCPP_FN (VR_Saw_Debug);
-	if (qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) != 0.0f)
+	if (qvr::vr_debug_chainsaw.value != 0.0f)
 	{
 		bi::dprint (xWhat);
 	}
@@ -214,7 +212,7 @@ void VR_Saw_PropRuns (Ent xProp)
 	               : QS ("vr/saw_idle.wav"),
 	           1.0f,
 	           qk::ATTN_NORM);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_chainsaw_drop_run);
+	F (OFS_RETURN) = qvr::vr_chainsaw_drop_run.value;
 	qc::VR_Saw_Debug (Str (QI (
 	    bi::sprintf (QS ("chainsaw: let go running: runs on %g s, fuel %g\n"), F (OFS_RETURN), E (E (xProp)->weaponinst)->wi_clip)
 	        .bits ())));
@@ -227,8 +225,7 @@ void VR_Saw_PropSettle (Ent xProp, float xStop)
 	qc::WeaponInst_SetClip (E (xProp)->weaponinst,
 	                        qbi::max_ (0.0f,
 	                                   E (E (xProp)->weaponinst)->wi_clip -
-	                                       ((G->time - E (xProp)->vr_saw_prop_on) *
-	                                        qbi::cvar_hget (G->cvarh_vr_chainsaw_idle_fuel_use))));
+	                                       ((G->time - E (xProp)->vr_saw_prop_on) * qvr::vr_chainsaw_idle_fuel_use.value)));
 	// (its last fuel burnt lying: spent)
 	const bool wasSpent = xProp->vr_depleted != 0.0f;
 	xProp.set (&qfields::vr_depleted, qc::VR_Weapon_Spent (E (xProp)->weapon, E (xProp)->weaponinst));
@@ -268,7 +265,7 @@ void VR_Saw_PropTaken (Ent xProp)
 		if (!QI (t0))
 		{
 			t1 = E (xProp)->vr_saw_prop_on;
-			t1 = t1 + qbi::cvar_hget (G->cvarh_vr_chainsaw_drop_run);
+			t1 = t1 + qvr::vr_chainsaw_drop_run.value;
 			t1 = G->time >= t1;
 		}
 		qc::VR_Saw_PropSettle (xProp, float (t0 || t1));
@@ -294,10 +291,7 @@ void VR_Saw_PropEngine (Ent self)
 	               ? qbi::min_ (qbi::max_ (0.0f, G->time - self->vr_saw_smoke_last), 0.100000001f)
 	               : 0.0f;
 	self.set (&qfields::vr_saw_smoke_last, G->time);
-	QSETF (self,
-	       fld::vr_saw_smoke_due,
-	       225940,
-	       self->vr_saw_smoke_due + (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_chainsaw_smoke)) * dt));
+	QSETF (self, fld::vr_saw_smoke_due, 225940, self->vr_saw_smoke_due + (qbi::max_ (0.0f, qvr::vr_chainsaw_smoke.value) * dt));
 	if (self->vr_saw_smoke_due >= 1.0f)
 	{
 		float n = qbi::floor (self->vr_saw_smoke_due);
@@ -307,7 +301,7 @@ void VR_Saw_PropEngine (Ent self)
 		glm::vec3 out = qbi::normalize (bi::modelpoint (self, self->angles, glm::vec3 (25.0f, -10.0f, 2.4000001f)) - at);
 		bi::particle2 (self->origin + at, out, qk::QVR_PARTICLE_PRESET_SAWSMOKE, n);
 	}
-	float kick = qbi::cvar_hget (G->cvarh_vr_chainsaw_shake_ground);
+	float kick = qvr::vr_chainsaw_shake_ground.value;
 	if (kick <= 0.0f || G->time < self->vr_saw_kick_next)
 	{
 		return;
@@ -358,13 +352,13 @@ void VR_Saw_PropThink (Ent self)
 	}
 	float t0 = E (self->weaponinst)->wi_clip;
 	float t1 = G->time - self->vr_saw_prop_on;
-	t1 = t1 * qbi::cvar_hget (G->cvarh_vr_chainsaw_idle_fuel_use);
+	t1 = t1 * qvr::vr_chainsaw_idle_fuel_use.value;
 	float left = t0 - t1;
 	t0 = left > 0.0f;
 	if (QI (t0))
 	{
 		t1 = self->vr_saw_prop_on;
-		t1 = t1 + qbi::cvar_hget (G->cvarh_vr_chainsaw_drop_run);
+		t1 = t1 + qvr::vr_chainsaw_drop_run.value;
 		t1 = G->time < t1;
 	}
 	if (t0 && t1)
@@ -405,7 +399,7 @@ void VR_DropOgreChainsaw (Ent self)
 	glm::vec3 vel = (((G->v_forward * -15.0f) - (G->v_right * 20.0f)) + (G->v_right * (qc::crandom () * 15.0f))) +
 	                glm::vec3 (0.0f, 0.0f, 60.0f);
 	// Enemy Weapons: Fuel When Dropped
-	F (OFS_PARM0) = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_chainsaw_drop_fuel_min));
+	F (OFS_PARM0) = qbi::max_ (0.0f, qvr::vr_chainsaw_drop_fuel_min.value);
 	F (OFS_PARM1) = qk::VR_CHAINSAW_TANK;
 	QCPP_BUILTIN (226142, 2, 57); // min
 	float least = F (OFS_RETURN);
@@ -465,8 +459,7 @@ static void wearCorpse (Ent e, bool off)
 	QCPP_VM ();
 	const float gibAfter = qvr::vr_gore_saw_gib_time.value;
 	const bool lying = E (e)->vr_corpse == 2.0f || E (e)->vr_corpse_dying != 0.0f; // (not gibbed by this cut already)
-	if (gibAfter <= 0.0f || !lying || !E (e)->takedamage || !qbi::cvar_hget (G->cvarh_vr_corpse_gib) ||
-	    qc::VR_Corpse_NoGib (1.0f) != 0.0f)
+	if (gibAfter <= 0.0f || !lying || !E (e)->takedamage || !qvr::vr_corpse_gib.value || qc::VR_Corpse_NoGib (1.0f) != 0.0f)
 	{
 		return;
 	}
@@ -561,7 +554,7 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 					}
 				}
 			}
-			if (qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) >= 2.0f)
+			if (qvr::vr_debug_chainsaw.value >= 2.0f)
 			{
 				bi::dprint (bi::sprintf (QS ("chainsaw: bar %v .. %v near %s at %v: %g\n"),
 				                         root,
@@ -599,7 +592,7 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 				// e.origin + e.maxs + '1 1 1' * VR_SAW_BAR_HALF);
 				lying = qc::VR_SegmentBox (root, tip, v6, (E (e)->origin + E (e)->maxs) + glm::vec3 (3.0f, 3.0f, 3.0f));
 			}
-			if (qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) >= 2.0f)
+			if (qvr::vr_debug_chainsaw.value >= 2.0f)
 			{
 				bi::dprint (
 				    bi::sprintf (QS ("chainsaw: bar %v .. %v near a zombie lying at %v: %g\n"), root, tip, E (e)->origin, lying));
@@ -618,7 +611,7 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 		return 0.0f;
 	}
 	const bool drillCutHand = drillHeld (game::self (), xHand);
-	float dmg = (drillCutHand ? qvr::vr_drill_damage.value : qbi::cvar_hget (G->cvarh_vr_chainsaw_damage)) * qk::VR_SAW_TICK;
+	float dmg = (drillCutHand ? qvr::vr_drill_damage.value : qvr::vr_chainsaw_damage.value) * qk::VR_SAW_TICK;
 	glm::vec3 dir = qbi::normalize (tip - root);
 	while (frame.turn () && (list != G->world.ofs ()))
 	{
@@ -723,7 +716,7 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 			// (the drill's self-test's counts: vr_drill_test grind)
 			qvr::drill::noteGrind (hurt, bleed > 0.0f && qc::VR_Material_Fleshy (m) != 0.0f, drillBind > 0.f);
 		}
-		t2 = qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) != 0.0f;
+		t2 = qvr::vr_debug_chainsaw.value != 0.0f;
 		if (!QI (t2))
 			continue;
 		int t90 = qc::VR_Saw_HandName (xHand).id ();
@@ -761,8 +754,8 @@ float VR_Saw_ForcedFail (Ent self, float xHand)
 	float fails = xHand == qk::cVR_OffHand ? self->vr_saw_fails2 : self->vr_saw_fails;
 	if (pulls <= 0.0f)
 	{
-		float lo = qbi::max_ (0.0f, qbi::floor (qbi::cvar_hget (G->cvarh_vr_chainsaw_fail_pulls_min)));
-		float hi = qbi::max_ (lo, qbi::floor (qbi::cvar_hget (G->cvarh_vr_chainsaw_fail_pulls_max)));
+		float lo = qbi::max_ (0.0f, qbi::floor (qvr::vr_chainsaw_fail_pulls_min.value));
+		float hi = qbi::max_ (lo, qbi::floor (qvr::vr_chainsaw_fail_pulls_max.value));
 		// Older configs allowed up to five forced misses.
 		lo = qbi::min_ (lo, 2.0f);
 		hi = qbi::min_ (qbi::max_ (lo, hi), 2.0f);
@@ -849,7 +842,7 @@ void VR_Chainsaw_Frame (float xHand)
 			// catches, including when a custom failure range exceeds two.
 			const bool forced = qc::VR_Saw_ForcedFail (game::self (), xHand) != 0.f;
 			const float pulls = xHand == qk::cVR_OffHand ? E (G->self)->vr_saw_pulls2 : E (G->self)->vr_saw_pulls;
-			if (pulls >= 3.f || (!forced && qbi::random () < qbi::cvar_hget (G->cvarh_vr_chainsaw_start_chance)))
+			if (pulls >= 3.f || (!forced && qbi::random () < qvr::vr_chainsaw_start_chance.value))
 			{
 				running = 1.0f;
 				if (xHand == qk::cVR_OffHand)
@@ -882,8 +875,7 @@ void VR_Chainsaw_Frame (float xHand)
 			}
 		}
 	}
-	if ((((!running) && (fuel > 0.0f)) && qc::VR_FlatPlay (G->self)) &&
-	    bi::clientpref (G->self, G->cvarh_vr_flat_saw_autostart))
+	if ((((!running) && (fuel > 0.0f)) && qc::VR_FlatPlay (G->self)) && qvr::vr_flat_saw_autostart.value)
 	{
 		running = 1.0f;
 		if (xHand == qk::cVR_OffHand)
@@ -911,8 +903,7 @@ void VR_Chainsaw_Frame (float xHand)
 		          (!(!(float)((int)((E (G->self)->weaponflags * (xHand != qk::cVR_OffHand)) +
 		                            (E (G->self)->weaponflags2 * (xHand == qk::cVR_OffHand))) &
 		                      2))));
-		fuel = fuel - (G->frametime * (qbi::cvar_hget (G->cvarh_vr_chainsaw_idle_fuel_use) +
-		                               (chain * qbi::cvar_hget (G->cvarh_vr_chainsaw_fuel_use))));
+		fuel = fuel - (G->frametime * (qvr::vr_chainsaw_idle_fuel_use.value + (chain * qvr::vr_chainsaw_fuel_use.value)));
 		if (fuel <= 0.0f)
 		{
 			fuel = 0.0f;

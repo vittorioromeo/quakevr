@@ -283,7 +283,7 @@ void MG3_Infected_BecomeFiend (Ent self)
 	self.set (&qfields::th_melee, game::Fn (fnum::Demon_MeleeAttack));
 	self.set (&qfields::th_missile, game::Fn (fnum::demon1_jump1));
 	self.set (&qfields::th_pain, game::Fn (fnum::demon1_pain));
-	qc::VR_Knockdown_SetupReverse (self, G->cvarh_vr_knockdown_chance_demon, qk::MG3_DEMON_DEATH9, qk::MG3_DEMON_DEATH1, -1.0f, -1.0f);
+	qc::VR_Knockdown_SetupReverse (self, qk::MG3_DEMON_DEATH9, qk::MG3_DEMON_DEATH1, -1.0f, -1.0f);
 }
 
 // vr_mg3_infected.qc:272
@@ -304,7 +304,7 @@ void MG3_Infected_BecomeZombie (Ent self)
 	// (none: the zombie's flesh is its missile)
 	self.set (&qfields::th_melee, E (G->world)->th_melee);
 	self.set (&qfields::th_pain, game::Fn (fnum::zombie_pain));
-	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, qk::MG3_ZOMBIE_PAINE12, G->zombie_paine13);
+	qc::VR_Knockdown_SetupOwn (self, qk::MG3_ZOMBIE_PAINE12, G->zombie_paine13);
 }
 
 // vr_mg3_infected.qc:317

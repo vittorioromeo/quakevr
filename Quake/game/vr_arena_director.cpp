@@ -11,7 +11,6 @@
 #include "gview/vr_arena_director.h"
 #include "game_fields.h"
 #include "game_ent.h"
-#include "../vr/tunables/vr_tunables_misc_a.hpp"
 
 namespace
 {
@@ -36,7 +35,7 @@ void VR_ARENA_DirStart ()
 {
 	QCPP_FN (VR_ARENA_DirStart);
 	G->ar_dir = 0.0f;
-	if ((qbi::cvar_hget (G->cvarh_vr_arena_director) == 0.0f) || (G->ar_preset_n > 0.0f))
+	if ((qvr::vr_arena_director.value == 0.0f) || (G->ar_preset_n > 0.0f))
 	{
 		return;
 	}
@@ -64,7 +63,7 @@ void VR_ARENA_DirStart ()
 		bit = bit * 2.0f;
 		i = i + 1.0f;
 	}
-	float seed = qbi::cvar_hget (G->cvarh_vr_arena_seed);
+	float seed = qvr::vr_arena_seed.value;
 	// (an unseeded run: its own waves, one base for the run)
 	if (seed <= 0.0f)
 	{
@@ -185,7 +184,7 @@ void VR_ARENA_DirPlan (float xWave)
 game::Str VR_ARENA_DirTheme (float xWave)
 {
 	QCPP_FN (VR_ARENA_DirTheme);
-	if (!qc::VR_ARENA_DirOn () || qbi::cvar_hget (G->cvarh_vr_arena_theme_banner) == 0.0f)
+	if (!qc::VR_ARENA_DirOn () || qvr::vr_arena_theme_banner.value == 0.0f)
 	{
 		return QS ("");
 	}
@@ -197,9 +196,9 @@ game::Str VR_ARENA_DirTheme (float xWave)
 void VR_ARENA_DirWaveStart ()
 {
 	QCPP_FN (VR_ARENA_DirWaveStart);
-	// ar_pool = clamp(cvar_hget(cvarh_vr_arena_alive_cap), 1, AR_PLAN_MAX); // (a safety cap, not the pacing)
+	// ar_pool = clamp(vr_arena_alive_cap, 1, AR_PLAN_MAX); // (a safety cap, not the pacing)
 	// (each further player: more of them -- vr_arena_coop.cpp)
-	float t0 = qc::clamp (qbi::cvar_hget (G->cvarh_vr_arena_alive_cap), 1.0f, 40.0f);
+	float t0 = qc::clamp (qvr::vr_arena_alive_cap.value, 1.0f, 40.0f);
 	G->ar_pool = qbi::min_ (qc::VR_ARENA_SkillWhole (t0 * qc::VR_ARENA_Crowd (qvr::vr_arena_coop_foes.value)), 40.0f);
 	G->ar_burst_left = 0.0f;
 	G->ar_dir_last = G->time - 1000.0f;
@@ -464,7 +463,7 @@ float VR_ARENA_DirWorth (Ent xFoe)
 	float t1 = F (77503); // (read before written on a path: the VM's slot)
 	float t90 = qc::VR_ARENA_Opt_ScoreKill ();
 	float worth = qc::VR_ARENA_SkillWorth ((t90 * E (xFoe)->ar_cost) / 8.0f);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_arena_quick_kill) != 0.0f;
+	float t0 = qvr::vr_arena_quick_kill.value != 0.0f;
 	if (QI (t0))
 	{
 		t1 = G->time - E (xFoe)->ar_born;

@@ -105,9 +105,9 @@ void VR_MeleeArcTest_Start (Ent p, float request)
 	G->vr_mat_first = -1.0f;
 	G->vr_mat_first_off = -1.0f;
 	G->vr_mat_blowtime = G->vr_meleearc_last_time;
-	t0 = qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc);
-	t1 = qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc_angle);
-	float t90 = qbi::cvar_hget (G->cvarh_vr_enemy_melee_turn);
+	t0 = qvr::vr_enemy_melee_arc.value;
+	t1 = qvr::vr_enemy_melee_arc_angle.value;
+	float t90 = qvr::vr_enemy_melee_turn.value;
 	bi::bprint (bi::sprintf (QS ("meleearc: start %s mode %g dist %g arc %g (%g deg, turn %g)\n"),
 	                         E (best)->classname.bits (),
 	                         mode,
@@ -121,7 +121,7 @@ void VR_MeleeArcTest_Start (Ent p, float request)
 void VR_MeleeArcTest_Frame ()
 {
 	QCPP_FN (VR_MeleeArcTest_Frame);
-	float request = qbi::cvar_hget (G->cvarh_vr_test_meleearc);
+	float request = qvr::vr_test_meleearc.value;
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (request != 0.0f)
 	{
@@ -177,7 +177,7 @@ void VR_MeleeArcTest_Frame ()
 		bi::bprint (bi::sprintf (QS ("meleearc: result %s mode %g arc %g: hits %g dmg %.0f first %.2f off %.0f"),
 		                         E (m)->classname.bits (),
 		                         G->vr_mat_mode,
-		                         qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc),
+		                         qvr::vr_enemy_melee_arc.value,
 		                         G->vr_mat_hits,
 		                         G->vr_mat_dmg,
 		                         G->vr_mat_first,

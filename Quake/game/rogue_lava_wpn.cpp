@@ -154,13 +154,13 @@ void lavaspike_touch ()
 		{
 			// (Weapon Damage)
 			int t0 = QI (
-			    9.0f * qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_lava_nail, 15.0f));
+			    9.0f * qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), qvr::vr_dmg_lava_nail.value, 15.0f));
 			qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), QF (t0));
 			// is a monster
 		}
 		else if (QI (QCPP_SNE (E (G->other)->classname, QS ("monster_lava_man"))))
 		{
-			float t90 = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_lava_nail, 15.0f);
+			float t90 = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), qvr::vr_dmg_lava_nail.value, 15.0f);
 			qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), t90);
 		}
 	}
@@ -217,7 +217,8 @@ void superlavaspike_touch ()
 			G->other.set (&qfields::armortype, E (G->other)->armortype * 0.5f);
 			// (Weapon Damage)
 			int t0 = QI (
-			    18.0f * qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_super_lava_nail, 30.0f));
+			    18.0f *
+			    qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), qvr::vr_dmg_super_lava_nail.value, 30.0f));
 			qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), QF (t0));
 			if (E (G->other)->armortype != 0.0f)
 			{
@@ -227,7 +228,7 @@ void superlavaspike_touch ()
 		}
 		else if (QI (QCPP_SNE (E (G->other)->classname, QS ("monster_lava_man"))))
 		{
-			float t90 = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_super_lava_nail, 30.0f);
+			float t90 = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), qvr::vr_dmg_super_lava_nail.value, 30.0f);
 			qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), t90);
 		}
 	}

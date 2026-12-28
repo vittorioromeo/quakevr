@@ -295,10 +295,10 @@ void VR_AGAW_Frame ()
 		}
 		if (c == 0.0f)
 		{
-			G->vr_agaw_keep_chance = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_chance);
-			G->vr_agaw_keep_scale = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_chance_scale);
-			G->vr_agaw_keep_beat = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_beat);
-			G->vr_agaw_keep_yank = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_yank);
+			G->vr_agaw_keep_chance = qvr::vr_agrunt_shotdisarm_chance.value;
+			G->vr_agaw_keep_scale = qvr::vr_agrunt_shotdisarm_chance_scale.value;
+			G->vr_agaw_keep_beat = qvr::vr_agrunt_strike_beat.value;
+			G->vr_agaw_keep_yank = qvr::vr_agrunt_disarm_yank.value;
 			// (no grab by the fist's own touch: a punch)
 			bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("0"));
 			qc::VR_AGPT_EmptyHand (Ent (p));

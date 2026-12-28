@@ -29,10 +29,9 @@ namespace qc
 void VR_AMT_Save (Ent self)
 {
 	QCPP_FN (VR_AMT_Save);
-	F (OFS_PARM0) = G->cvarh_vr_reload_mode;
-	QCPP_BUILTIN (216590, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_reload_mode.value;
 	G->vr_amt_mode = F (OFS_RETURN);
-	G->vr_amt_front = bi::hostpref (G->cvarh_vr_reload_front);
+	G->vr_amt_front = bi::hostpref (qvr::vr_reload_front);
 	G->vr_amt_flat = self->vr_flatscreen;
 	bi::cvar_set (QS ("vr_reload_mode"), Str (QI (bi::ftos (qk::QVR_RELOADMODE_IMMERSIVE).bits ())));
 	bi::cvar_set (QS ("vr_reload_front"), QS ("1"));
@@ -182,7 +181,7 @@ void VR_AmmoMags_Test ()
 	const Ent self = game::self ();
 	int t3;
 	qc::VR_Test_BeginFlags (QS ("ammomags"), qk::VR_TEST_LOUD);
-	float step = qbi::cvar_hget (G->cvarh_vr_reload_test);
+	float step = qvr::vr_reload_test.value;
 	if ((step == 51.0f) || (step == 52.0f))
 	{
 		// (53-55 run on 52's settings; 55 puts them back)

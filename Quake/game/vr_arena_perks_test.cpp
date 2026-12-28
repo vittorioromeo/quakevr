@@ -657,7 +657,7 @@ void VR_APK3_Spoils ()
 {
 	QCPP_FN (VR_APK3_Spoils);
 	G->ar_mgr.set (&qfields::ark_taken, qk::ARK_SPOIL);
-	float gun0 = qbi::cvar_hget (G->cvarh_vr_arena_gun_max);
+	float gun0 = qvr::vr_arena_gun_max.value;
 	bi::cvar_set (QS ("vr_arena_gun_max"), QS ("24"));
 	qc::VR_APK_Check (qc::VR_ARK_Kept (), QS ("Spoils: taken"));
 	qc::VR_APK_Check (float (qc::VR_ARENA_GunMost () == 48.0f),
@@ -835,7 +835,7 @@ void VR_APK4_Begin ()
 void VR_APK4_OfferChecks ()
 {
 	QCPP_FN (VR_APK4_OfferChecks);
-	float boss = qbi::cvar_hget (G->cvarh_vr_arena_boss_every);
+	float boss = qvr::vr_arena_boss_every.value;
 	qc::VR_APK_Check (float (G->ar_wave >= boss), QS ("the run reached its first boss wave"));
 	qc::VR_APK_Check (qc::VR_ARENA_IsBossWave (E (G->ar_mgr)->ark_offer_wave),
 	                  QS ("the offer came from a boss wave's clear"));
@@ -906,7 +906,7 @@ void VR_APK5_Begin ()
 	bi::cvar_set (QS ("vr_arena_wave_rest"), QS ("1"));
 	bi::cvar_set (QS ("vr_arena_countdown"), QS ("1"));
 	// (the first boss wave next: its clear makes the offer)
-	qc::VR_ARENA_FastForward (qbi::cvar_hget (G->cvarh_vr_arena_boss_every));
+	qc::VR_ARENA_FastForward (qvr::vr_arena_boss_every.value);
 	G->ark_t5_bad = 0.0f;
 	G->ark_t_until = G->time + 120.0f;
 	G->ark_t_step = 1.0f;
@@ -1073,7 +1073,7 @@ void VR_APK5_Frame ()
 void VR_ARENA_PERKS_Test_Frame ()
 {
 	QCPP_FN (VR_ARENA_PERKS_Test_Frame);
-	float c = qbi::cvar_hget (G->cvarh_vr_arena_perks_test);
+	float c = qvr::vr_arena_perks_test.value;
 	if (c == 0.0f)
 	{
 		if (G->ark_t_case != 0.0f)

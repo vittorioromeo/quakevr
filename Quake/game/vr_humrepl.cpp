@@ -11,7 +11,6 @@
 #include "gview/vr_humrepl.h"
 #include "game_fields.h"
 #include "game_ent.h"
-#include "../vr/cvars/vr_cvars_misc_a.hpp"
 #include "vr/vr_agpose_shared.h"
 
 namespace
@@ -213,20 +212,19 @@ float VR_HUM_On (float v)
 	{
 		return qvr::vr_agogre.value != 0.0f && qc::VR_AGR_InScope () != 0.0f ? 1.0f : 0.0f;
 	}
-	if ((!qbi::cvar_hget (G->cvarh_vr_agrunt_repl_variants) || !qbi::cvar_hget (G->cvarh_vr_agrunt_repl)) ||
-	    !qc::VR_AGR_InScope ())
+	if ((!qvr::vr_agrunt_repl_variants.value || !qvr::vr_agrunt_repl.value) || !qc::VR_AGR_InScope ())
 	{
 		return 0.0f;
 	}
-	if (v == qk::VR_HUM_V_CROSSBOW && !qbi::cvar_hget (G->cvarh_vr_agrunt_repl_crossbow))
+	if (v == qk::VR_HUM_V_CROSSBOW && !qvr::vr_agrunt_repl_crossbow.value)
 	{
 		return 0.0f;
 	}
-	if (v == qk::VR_HUM_V_DGUARD && !qbi::cvar_hget (G->cvarh_vr_agrunt_repl_dguard))
+	if (v == qk::VR_HUM_V_DGUARD && !qvr::vr_agrunt_repl_dguard.value)
 	{
 		return 0.0f;
 	}
-	return !qc::VR_AKN_IsKnight (qc::VR_HUM_Row (v)) || qbi::cvar_hget (G->cvarh_vr_agknight);
+	return !qc::VR_AKN_IsKnight (qc::VR_HUM_Row (v)) || qvr::vr_agknight.value;
 }
 
 // vr_humrepl.qc:109

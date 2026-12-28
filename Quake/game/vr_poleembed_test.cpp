@@ -53,10 +53,10 @@ void VR_PE_Begin (float xTest)
 		ternary = QS ("poleembedjit").id ();
 	}
 	qc::VR_Test_BeginFlags (Str (ternary), qk::VR_TEST_LOUD);
-	G->vr_pe_saved_kd = qbi::cvar_hget (G->cvarh_vr_knockdown);
-	G->vr_pe_saved_stag = qbi::cvar_hget (G->cvarh_vr_hit_stagger);
-	G->vr_pe_saved_push = qbi::cvar_hget (G->cvarh_vr_melee_push);
-	G->vr_pe_saved_smooth = qbi::cvar_hget (G->cvarh_vr_embed_ragdoll_smooth_time);
+	G->vr_pe_saved_kd = qvr::vr_knockdown.value;
+	G->vr_pe_saved_stag = qvr::vr_hit_stagger.value;
+	G->vr_pe_saved_push = qvr::vr_melee_push.value;
+	G->vr_pe_saved_smooth = qvr::vr_embed_ragdoll_smooth_time.value;
 	bi::cvar_set (QS ("vr_knockdown"), QS ("0"));
 	bi::cvar_set (QS ("vr_hit_stagger"), QS ("0"));
 	// (the blow's push would carry the body off the blade)
@@ -80,10 +80,10 @@ void VR_PE_Next (Ent self)
 void VR_PE_PoleCheck (Str xState)
 {
 	QCPP_FN (VR_PE_PoleCheck);
-	float d = qbi::cvar_hget (G->cvarh_vr_embed_probe_pdist);
-	float r = qbi::cvar_hget (G->cvarh_vr_embed_probe_pturn);
-	float n = qbi::cvar_hget (G->cvarh_vr_embed_probe_pon);
-	float f = qbi::cvar_hget (G->cvarh_vr_embed_probe_pmet);
+	float d = qvr::vr_embed_probe_pdist.value;
+	float r = qvr::vr_embed_probe_pturn.value;
+	float n = qvr::vr_embed_probe_pon.value;
+	float f = qvr::vr_embed_probe_pmet.value;
 	float t0 = (n >= qk::VR_PE_FRAMES) && (d >= 0.0f) && (d <= qk::VR_PE_DIST) && (r >= 0.0f) &&
 	           (r <= qk::VR_PE_TURN) && (f >= qk::VR_PE_FINGERS);
 	bi::sprintf (QS ("%s, %s: the other hand round the drawn shaft (%.2f cm off its line, %.1f degrees off its way, %g of 4 fingers on it, %g frames)"),
@@ -94,7 +94,7 @@ void VR_PE_PoleCheck (Str xState)
 	             f,
 	             n);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-	if (qbi::cvar_hget (G->cvarh_vr_embed_probe_shots) != 0.0f)
+	if (qvr::vr_embed_probe_shots.value != 0.0f)
 	{
 		// (flatgrip3: vr_embed_probe_shots 1 for a picture of each state, the probe's last frame)
 		bi::localcmd (QS ("screenshot\n"));
@@ -324,12 +324,12 @@ void VR_PE_JitterFrame ()
 	}
 	if ((G->vr_et_s == 3.0f) && ((t > qk::VR_PE_FALL) || (w == G->world.ofs ())))
 	{
-		float raw = qbi::cvar_hget (G->cvarh_vr_embed_probe_jraw);
-		float drawn = qbi::cvar_hget (G->cvarh_vr_embed_probe_jdrawn);
-		float lag = qbi::cvar_hget (G->cvarh_vr_embed_probe_jlag);
-		float n = qbi::cvar_hget (G->cvarh_vr_embed_probe_jon);
-		float hoff = qbi::cvar_hget (G->cvarh_vr_embed_probe_hoff);
-		float most = qbi::cvar_hget (G->cvarh_vr_embed_ragdoll_smooth_max_pos);
+		float raw = qvr::vr_embed_probe_jraw.value;
+		float drawn = qvr::vr_embed_probe_jdrawn.value;
+		float lag = qvr::vr_embed_probe_jlag.value;
+		float n = qvr::vr_embed_probe_jon.value;
+		float hoff = qvr::vr_embed_probe_hoff.value;
+		float most = qvr::vr_embed_ragdoll_smooth_max_pos.value;
 		qc::VR_Test_Print (Str (QI (
 		    bi::sprintf (QS ("%s: %g frames, jitter in the body %.3f, drawn %.3f, the most lag %.2f cm, the hand %.2f cm off the handle\n"),
 		                 G->vr_test_tag,
@@ -400,9 +400,9 @@ void VR_VS_Begin (float xAsk)
 	QCPP_FN (VR_VS_Begin);
 	float ternary, ternary_77501;
 	qc::VR_Test_BeginFlags (QS ("vrspear"), qk::VR_TEST_LOUD);
-	G->vr_pe_saved_kd = qbi::cvar_hget (G->cvarh_vr_knockdown);
-	G->vr_pe_saved_stag = qbi::cvar_hget (G->cvarh_vr_hit_stagger);
-	G->vr_pe_saved_push = qbi::cvar_hget (G->cvarh_vr_melee_push);
+	G->vr_pe_saved_kd = qvr::vr_knockdown.value;
+	G->vr_pe_saved_stag = qvr::vr_hit_stagger.value;
+	G->vr_pe_saved_push = qvr::vr_melee_push.value;
 	bi::cvar_set (QS ("vr_knockdown"), QS ("0"));
 	bi::cvar_set (QS ("vr_hit_stagger"), QS ("0"));
 	bi::cvar_set (QS ("vr_melee_push"), QS ("0"));
@@ -559,7 +559,7 @@ void VR_VS_Frame ()
 	}
 	if ((G->vr_vs_s == 6.0f) && (u > 0.400000006f))
 	{
-		float slid = qbi::cvar_hget (G->cvarh_vr_embed_probe_pslide);
+		float slid = qvr::vr_embed_probe_pslide.value;
 		if (fixed != 0.0f)
 		{
 			float t3 = slid <= qk::VR_VS_STILL;
@@ -592,7 +592,7 @@ void VR_VS_Frame ()
 	}
 	if ((G->vr_vs_s == 8.0f) && (u > 0.200000003f))
 	{
-		G->vr_vs_along = qbi::cvar_hget (G->cvarh_vr_embed_probe_palong);
+		G->vr_vs_along = qvr::vr_embed_probe_palong.value;
 		// (its state 3: the main hand's stab glide)
 		qc::VR_EH_Blow (G->vr_et_case == 0.0f ? WID_LIGHTNING : WID_SWORD, 6.0f, 0.0f, 0.0f, t);
 		// (the off hand with it, as glided)
@@ -625,7 +625,7 @@ void VR_VS_Frame ()
 	}
 	if ((G->vr_vs_s == 11.0f) && (u > qk::VR_PE_MEASURE))
 	{
-		float at = qbi::cvar_hget (G->cvarh_vr_embed_probe_palong);
+		float at = qvr::vr_embed_probe_palong.value;
 		// VR_Test_Check(w != world && w.vr_hold_hands == 3, sprintf("%s: the off hand still on it %.1f s on (hands %g)", vr_pe_name, VR_PE_MEASURE + 0.1, w != world ? w.v
 		t0 = w != G->world.ofs () && E (w)->vr_hold_hands == 3.0f;
 		bi::sprintf (QS ("%s: the off hand still on it %.1f s on (hands %g)"),
@@ -634,9 +634,8 @@ void VR_VS_Frame ()
 		             w != G->world.ofs () ? E (w)->vr_hold_hands : 0.0f);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		qc::VR_PE_PoleCheck (QS ("stuck in the grunt"));
-		t0 = qbi::fabs (at - G->vr_vs_along) <= qk::VR_VS_KEEP &&
-		     qbi::cvar_hget (G->cvarh_vr_embed_probe_pslide) <= qk::VR_VS_STILL;
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed_probe_pslide);
+		t0 = qbi::fabs (at - G->vr_vs_along) <= qk::VR_VS_KEEP && qvr::vr_embed_probe_pslide.value <= qk::VR_VS_STILL;
+		F (OFS_RETURN) = qvr::vr_embed_probe_pslide.value;
 		bi::sprintf (QS ("%s: the off hand stays where it held the shaft (%.2f cm along it, held %.2f; it moved %.2f cm along it)"),
 		             G->vr_pe_name,
 		             at,

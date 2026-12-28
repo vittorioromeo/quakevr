@@ -58,7 +58,7 @@ float VR_DRP_Lunge (Ent g_)
 {
 	QCPP_FN (VR_DRP_Lunge);
 	if (((E (g_)->vr_ag || E (g_)->vr_eshove_striking || E (g_)->vr_dummy_striking) || G->vr_parry_test_force) ||
-	    qbi::cvar_hget (G->cvarh_vr_parry_test_guard))
+	    qvr::vr_parry_test_guard.value)
 	{
 		return 0.0f;
 	}
@@ -99,7 +99,7 @@ float VR_DRP_Baked (Ent g_)
 	if ((((!(float)((int)E (g_)->flags & (int)qk::FL_ONGROUND) && !(float)((int)E (g_)->flags & (int)3.0f)) ||
 	      E (g_)->vr_eshove_striking || E (g_)->vr_dummy_striking) ||
 	     G->vr_parry_test_force) ||
-	    qbi::cvar_hget (G->cvarh_vr_parry_test_guard))
+	    qvr::vr_parry_test_guard.value)
 	{
 		return 0.0f;
 	}
@@ -169,12 +169,12 @@ glm::vec3 VR_DRP_Stretch (Ent g_, glm::vec3 m)
 float VR_DRP_Marks (glm::vec3 px, glm::vec3 sq, float gap)
 {
 	QCPP_FN (VR_DRP_Marks);
-	float contact = qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_dirparry_contact));
-	float lenient = qbi::min_ (89.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_angle)));
+	float contact = qbi::max_ (0.5f, qvr::vr_dirparry_contact.value);
+	float lenient = qbi::min_ (89.0f, qbi::max_ (0.0f, qvr::vr_dirparry_angle.value));
 	// (the angle's marks none)
-	float zero = qbi::min_ (90.0f, qbi::max_ (lenient + 1.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_angle_zero)));
+	float zero = qbi::min_ (90.0f, qbi::max_ (lenient + 1.0f, qvr::vr_dirparry_angle_zero.value));
 	// (the meeting's marks none this past it)
-	float fall = contact * (qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_falloff)) - 1.0f);
+	float fall = contact * (qbi::max_ (1.0f, qvr::vr_dirparry_falloff.value) - 1.0f);
 	float t0 = qbi::vlen (qc::VR_Cross (px, sq));
 	G->vr_drp_m_off = bi::atan2 (t0, qbi::fabs (qdot (px, sq))) * 57.2957802f;
 	G->vr_drp_m_angle = G->vr_drp_m_off <= lenient
@@ -359,12 +359,12 @@ float VR_DRP_Eval (Ent g_, Ent w, Ent pl, float ahead)
 	}
 	G->vr_drp_na = a1;
 	G->vr_drp_nb = b1;
-	float contact = qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_dirparry_contact));
-	float lenient = qbi::min_ (89.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_angle)));
+	float contact = qbi::max_ (0.5f, qvr::vr_dirparry_contact.value);
+	float lenient = qbi::min_ (89.0f, qbi::max_ (0.0f, qvr::vr_dirparry_angle.value));
 	// (the angle's marks none)
-	float zero = qbi::min_ (90.0f, qbi::max_ (lenient + 1.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_angle_zero)));
+	float zero = qbi::min_ (90.0f, qbi::max_ (lenient + 1.0f, qvr::vr_dirparry_angle_zero.value));
 	// (the meeting's marks none this past it)
-	float fall = contact * (qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_falloff)) - 1.0f);
+	float fall = contact * (qbi::max_ (1.0f, qvr::vr_dirparry_falloff.value) - 1.0f);
 	float span = dt + qbi::max_ (0.0f, ahead);
 	// (samples along its way: two a frame)
 	float n = 4.0f + (2.0f * qbi::ceil ((baked != 0.0f ? span : qbi::max_ (0.0f, ahead)) * 72.0f));
@@ -584,7 +584,7 @@ void VR_DRP_Debug (Ent g_, float verdict)
 {
 	QCPP_FN (VR_DRP_Debug);
 	glm::vec3 v0, v1, v2, v3, v4;
-	if (!qbi::cvar_hget (G->cvarh_vr_dirparry_debug) || (G->vr_drp_hand < 0.0f))
+	if (!qvr::vr_dirparry_debug.value || (G->vr_drp_hand < 0.0f))
 	{
 		return;
 	}
@@ -596,7 +596,7 @@ void VR_DRP_Debug (Ent g_, float verdict)
 	float half = qbi::max_ (6.0f, qbi::vlen (G->vr_drp_pb - G->vr_drp_pa) * 0.5f);
 	bi::debugdirparry (6.0f, G->vr_drp_np - (G->vr_drp_sq * half), G->vr_drp_np + (G->vr_drp_sq * half));
 	bi::debugdirparry (7.0f, G->vr_drp_ne, G->vr_drp_np);
-	float t90 = qbi::cvar_hget (G->cvarh_vr_dirparry_threshold);
+	float t90 = qvr::vr_dirparry_threshold.value;
 	v0.x = G->vr_drp_score;
 	v0.y = t90;
 	v0.z = G->vr_drp_cut;
@@ -627,7 +627,7 @@ void VR_DRP_DebugLine (Ent w)
 {
 	QCPP_FN (VR_DRP_DebugLine);
 	glm::vec3 ternary, ternary_77505;
-	if (!qbi::cvar_hget (G->cvarh_vr_dirparry_debug) || E (w)->vr_drp_dbg_t == G->time)
+	if (!qvr::vr_dirparry_debug.value || E (w)->vr_drp_dbg_t == G->time)
 	{
 		return;
 	}
@@ -705,14 +705,13 @@ void VR_DRP_Frame (Ent g_, Ent w)
 	    !qc::VR_DRP_Done (g_) && (qbi::vlen (E (pl)->origin - E (g_)->origin) < 150.0f))
 	{
 		qc::VR_DRP_Eval (g_, w, Ent (pl), 0.0f);
-		parried = ((G->vr_drp_hand >= 0.0f) &&
-		           (G->vr_drp_gap <= qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_dirparry_contact))) &&
-		           (G->vr_drp_score >= qbi::cvar_hget (G->cvarh_vr_dirparry_threshold))) &&
+		parried = ((G->vr_drp_hand >= 0.0f) && (G->vr_drp_gap <= qbi::max_ (0.5f, qvr::vr_dirparry_contact.value)) &&
+		           (G->vr_drp_score >= qvr::vr_dirparry_threshold.value)) &&
 		          qc::VR_PoseParries (Ent (pl));
 		qc::VR_DRP_Show (g_, w, parried);
 		if (!QI (parried))
 		{
-			float thr = qbi::cvar_hget (G->cvarh_vr_dirparry_threshold);
+			float thr = qvr::vr_dirparry_threshold.value;
 			qc::VR_DRP_Debug (g_,
 			                  pending != 0.0f
 			                      ? qk::VR_DRP_SHOW_HELD
@@ -793,11 +792,11 @@ void VR_DRP_HandLines (Ent pl)
 float VR_DRP_TimingShare (float lead, float late)
 {
 	QCPP_FN (VR_DRP_TimingShare);
-	float least = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_offtime)));
-	float t0 = lead - qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_timed_window));
-	float early = qbi::max_ (0.0f, t0) / qbi::max_ (0.00100000005f, qbi::cvar_hget (G->cvarh_vr_dirparry_offtime_fade));
-	t0 = late - qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_late_grace));
-	float tardy = qbi::max_ (0.0f, t0) / qbi::max_ (0.00100000005f, qbi::cvar_hget (G->cvarh_vr_dirparry_late_fade));
+	float least = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_dirparry_offtime.value));
+	float t0 = lead - qbi::max_ (0.0f, qvr::vr_dirparry_timed_window.value);
+	float early = qbi::max_ (0.0f, t0) / qbi::max_ (0.00100000005f, qvr::vr_dirparry_offtime_fade.value);
+	t0 = late - qbi::max_ (0.0f, qvr::vr_dirparry_late_grace.value);
+	float tardy = qbi::max_ (0.0f, t0) / qbi::max_ (0.00100000005f, qvr::vr_dirparry_late_fade.value);
 	float x = qbi::min_ (1.0f, qbi::max_ (early, tardy));
 	return 1.0f - ((((1.0f - least) * x) * x) * (3.0f - (2.0f * x)));
 }
@@ -806,9 +805,9 @@ float VR_DRP_TimingShare (float lead, float late)
 float VR_DRP_BecameValid (Ent g_, Ent pl, float h)
 {
 	QCPP_FN (VR_DRP_BecameValid);
-	float window = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_timed_window));
-	float span = window + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_offtime_fade));
-	float threshold = qbi::cvar_hget (G->cvarh_vr_dirparry_threshold);
+	float window = qbi::max_ (0.0f, qvr::vr_dirparry_timed_window.value);
+	float span = window + qbi::max_ (0.0f, qvr::vr_dirparry_offtime_fade.value);
+	float threshold = qvr::vr_dirparry_threshold.value;
 	float lunge = !E (g_)->vr_ag && qc::VR_DRP_Lunge (g_);
 	glm::vec3 ea = G->vr_drp_ea;
 	glm::vec3 eb = G->vr_drp_eb;
@@ -878,11 +877,10 @@ void VR_DRP_HeldThink ()
 	    (E (g_)->vr_parry_stagger_until <= G->time))
 	{
 		G->self = Ent (g_);
-		float thr = qbi::cvar_hget (G->cvarh_vr_dirparry_threshold);
+		float thr = qvr::vr_dirparry_threshold.value;
 		G->vr_drp_back = qbi::max_ (0.00100000005f, G->frametime);
 		qc::VR_DRP_Eval (Ent (g_), Ent (g_), Ent (pl), 0.0f);
-		float parried = ((G->vr_drp_hand >= 0.0f) &&
-		                 (G->vr_drp_gap <= qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_dirparry_contact))) &&
+		float parried = ((G->vr_drp_hand >= 0.0f) && (G->vr_drp_gap <= qbi::max_ (0.5f, qvr::vr_dirparry_contact.value)) &&
 		                 (G->vr_drp_score >= thr)) &&
 		                qc::VR_PoseParries (Ent (pl));
 		qc::VR_DRP_Show (Ent (g_), Ent (g_), parried);
@@ -936,7 +934,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 {
 	QCPP_FN (VR_DRP_Blow);
 	float ternary, ternary_77507, ternary_77508, t0;
-	float threshold = qbi::cvar_hget (G->cvarh_vr_dirparry_threshold);
+	float threshold = qvr::vr_dirparry_threshold.value;
 	// (another player's swing: read as it went, never held back)
 	float pvp = (G->vr_drp_pvp > 0.0f) && (float)((int)E (g_)->flags & (int)qk::FL_CLIENT);
 	float baked = (!E (g_)->vr_ag) && (!pvp);
@@ -958,12 +956,12 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 		{
 			if (baked != 0.0f)
 			{
-				ternary_77508 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_stroke));
+				ternary_77508 = qbi::max_ (0.0f, qvr::vr_dirparry_stroke.value);
 				// (a slowed swing's: as long a way)
 			}
 			else
 			{
-				t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_window));
+				t0 = qbi::max_ (0.0f, qvr::vr_dirparry_window.value);
 				ternary_77508 = t0 / qc::VR_AGP_Speed (g_);
 			}
 			ternary_77507 = ternary_77508;
@@ -988,7 +986,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 		G->vr_drp_back = qk::VR_DRP_LOOKBACK;
 		qc::VR_DRP_Eval (g_, Ent (w), pl, baked && G->vr_drp_release ? 0.0f : window);
 		qc::VR_DRP_Show (g_, Ent (w), float (poseParries && G->vr_drp_score >= threshold));
-		float met = (G->vr_drp_gap <= qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_dirparry_contact))) &&
+		float met = (G->vr_drp_gap <= qbi::max_ (0.5f, qvr::vr_dirparry_contact.value)) &&
 		            (G->vr_drp_score >= threshold) && poseParries;
 		// (!met || (baked && vr_drp_tau > VR_DRP_SOON)))
 		if ((!G->vr_drp_release) && (window > 0.0f) && (G->vr_drp_hand >= 0.0f) && (G->vr_drp_gap < qk::VR_DRP_NEAR) &&
@@ -1028,7 +1026,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 	{
 		if ((G->vr_drp_score > 0.0f) && (threshold > 0.0f) && poseParries)
 		{
-			F (OFS_RETURN) = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_partial));
+			F (OFS_RETURN) = qbi::max_ (0.0f, qvr::vr_dirparry_partial.value);
 			F (OFS_PARM0) = 1.0f;
 			F (OFS_PARM1) = G->vr_drp_score / threshold;
 			t0 = F (OFS_RETURN);

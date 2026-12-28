@@ -148,7 +148,7 @@ void AD_ShotsFire ()
 			t0 = t0 && t1;
 			if (QI (t0))
 			{
-				t1 = !qbi::cvar_hget (G->cvarh_scratch4);
+				t1 = !::scratch4.value;
 			}
 			if (t0 && t1)
 			{
@@ -238,13 +238,13 @@ void AD_ShotsFire ()
 		G->vr_sgib_blastserial = G->vr_sgib_blastserial + 1.0f;
 		oldclass = E (p)->ad_classtype;
 		oldsize = G->ad_playerprojsize;
-		t0 = qbi::cvar_hget (G->cvarh_scratch4) != 0.0f;
+		t0 = ::scratch4.value != 0.0f;
 		if (QI (t0))
 		{
 			Ent (p).set (&qfields::ad_classtype, qk::ad_CT_PLAYER);
 			G->ad_playerprojsize = 1.0f;
 		}
-		count = qbi::cvar_hget (G->cvarh_scratch3);
+		count = ::scratch3.value;
 		if (count > 0.0f)
 		{
 			// VRGiveEntWeapon(p, cVR_MainHand, count > 6 ? WID_SUPER_SHOTGUN : WID_SHOTGUN, 0, 30);
@@ -257,7 +257,7 @@ void AD_ShotsFire ()
 				ternary_77546 = 4.0f;
 			}
 			qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, ternary_77546, 0.0f, 30.0f);
-			spread = qbi::cvar_hget (G->cvarh_vr_ad_pellet_spread);
+			spread = qvr::vr_ad_pellet_spread.value;
 			bi::cvar_set (QS ("vr_ad_pellet_spread"), QS ("0"));
 			qc::AD_FirePellets (game::self (), qk::cVR_MainHand, count, dir, glm::vec3 (0.0f, 0.0f, 0.0f), from);
 			bi::cvar_set (QS ("vr_ad_pellet_spread"), Str (QI (bi::ftos (spread).bits ())));
@@ -342,7 +342,7 @@ void AD_ShotsTest (float request, Ent p)
 		Ent (g_).set (&qfields::nextthink2, 0.0f);
 		Ent (g_).set (&qfields::think2, game::Fn (fnum::SUB_Null));
 		Ent (g_).set (&qfields::takedamage, qk::DAMAGE_AIM);
-		Ent (g_).set (&qfields::health, qbi::cvar_hget (G->cvarh_scratch2) != 0.0f ? 10000.0f : 1.0f);
+		Ent (g_).set (&qfields::health, ::scratch2.value != 0.0f ? 10000.0f : 1.0f);
 		if (corpse != 0.0f)
 		{
 			qc::T_Damage (Ent (g_), Ent (g_), p, E (g_)->health + 1.0f);
@@ -352,7 +352,7 @@ void AD_ShotsTest (float request, Ent p)
 		Ent (r).set (&qfields::enemy, Ent (g_));
 		Ent (r).set (&qfields::owner, p);
 		Ent (r).set (&qfields::weapon, request);
-		Ent (r).set (&qfields::count, qbi::cvar_hget (G->cvarh_scratch1));
+		Ent (r).set (&qfields::count, ::scratch1.value);
 		Ent (r).set (&qfields::dmg, E (g_)->health);
 		Ent (r).set (&qfields::think, game::Fn (fnum::AD_ShotsFire));
 		Ent (r).set (&qfields::nextthink, G->time + (corpse != 0.0f ? 2.5f : 0.100000001f));
@@ -378,11 +378,10 @@ void AD_ShotsTest (float request, Ent p)
 		                     E (p)->origin + glm::vec3 (40.0f, 0.0f, 120.0f));
 		float enemySpeed = qbi::vlen (E (G->ad_newmis)->velocity);
 		bi::bprint (bi::sprintf (QS ("adshots-test: speeds player %.0f enemy %.0f\n"), playerSpeed, enemySpeed));
-		// float pmul = VR_AD_SHELL_FASTER * max(0.1, cvar_hget(cvarh_vr_ad_pellet_speed));
-		float pmul = qc::projectile::pelletScale * qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_pellet_speed));
-		// float emul = VR_AD_SHELL_FASTER * max(0.1, cvar_hget(cvarh_vr_ad_enemy_pellet_speed));
-		float emul = qc::projectile::pelletScale *
-		             qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_enemy_pellet_speed));
+		// float pmul = VR_AD_SHELL_FASTER * max(0.1, vr_ad_pellet_speed);
+		float pmul = qc::projectile::pelletScale * qbi::max_ (0.100000001f, qvr::vr_ad_pellet_speed.value);
+		// float emul = VR_AD_SHELL_FASTER * max(0.1, vr_ad_enemy_pellet_speed);
+		float emul = qc::projectile::pelletScale * qbi::max_ (0.100000001f, qvr::vr_ad_enemy_pellet_speed.value);
 		float pok = qbi::fabs (playerSpeed - (qk::ad_SPEED_PLAYERSG * pmul)) <= ((10.0f * pmul) + 1.0f);
 		float eok = qbi::fabs (enemySpeed - ((qk::ad_SPEED_MONSG + (G->skill * qk::ad_SPEED_MONSGMULT)) * emul)) <=
 		            ((10.0f * emul) + 1.0f);
@@ -570,7 +569,7 @@ void AD_PelletMat_Step ()
 		eye = E (p)->origin + E (p)->view_ofs;
 		at = (E (t)->absmin + E (t)->absmax) * 0.5f;
 		dir = qbi::normalize (at - eye);
-		spread = qbi::cvar_hget (G->cvarh_vr_ad_pellet_spread);
+		spread = qvr::vr_ad_pellet_spread.value;
 		bi::cvar_set (QS ("vr_ad_pellet_spread"), QS ("0"));
 		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_SHOTGUN, 0.0f, 6.0f);
 		qc::AD_FirePellets (game::self (), qk::cVR_MainHand, 1.0f, dir, glm::vec3 (0.0f, 0.0f, 0.0f), eye);

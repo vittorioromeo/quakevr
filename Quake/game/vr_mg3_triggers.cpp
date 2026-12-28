@@ -585,7 +585,7 @@ void MG3_AggroDelayed ()
 void MG3_AggroWake (Ent self)
 {
 	QCPP_FN (MG3_AggroWake);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_mg3_aggro_groups)))
+	if (!QI (qvr::vr_mg3_aggro_groups.value))
 	{
 		return;
 	}

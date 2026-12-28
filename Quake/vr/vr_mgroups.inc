@@ -8,7 +8,7 @@
 // into vr_mgroups.cpp's table, each reached by its old cvar name: vr_mgrp_<id>_<key>, vr_kdtrig_resist_<id> (resist),
 // vr_knockdown_chance_<id> (shove). A new group: its line here and its block there (Misc/quakevr/groups_data.py
 // check). Keep the ids: they are the values' names (the first eleven's shove chances and the first six's resistances
-// the older per-kind settings', the QC's cvarh_vr_knockdown_chance_<id>).
+// the older per-kind settings', vr_knockdown_chance_<id>).
 QVR_MGROUP(army, "Grunts")
 QVR_MGROUP(enforcer, "Enforcers")
 QVR_MGROUP(knight, "Knights")

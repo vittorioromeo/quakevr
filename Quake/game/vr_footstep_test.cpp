@@ -148,7 +148,7 @@ void VR_FST_Next ()
 {
 	QCPP_FN (VR_FST_Next);
 	G->vr_fst_case = G->vr_fst_case + 1.0f;
-	if ((qbi::cvar_hget (G->cvarh_vr_footstep_test) >= 100.0f) && (G->vr_fst_case == 2.0f))
+	if ((qvr::vr_footstep_test.value >= 100.0f) && (G->vr_fst_case == 2.0f))
 	{
 		// (the lone runs: the grunt to compare with, then the heavy ones)
 		G->vr_fst_case = 6.0f;
@@ -179,7 +179,7 @@ void VR_FST_Next ()
 void VR_Footstep_TestFrame ()
 {
 	QCPP_FN (VR_Footstep_TestFrame);
-	float req = qbi::rint (qbi::cvar_hget (G->cvarh_vr_footstep_test));
+	float req = qbi::rint (qvr::vr_footstep_test.value);
 	if (req <= 0.0f)
 	{
 		return;

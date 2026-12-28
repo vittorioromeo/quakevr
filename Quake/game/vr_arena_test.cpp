@@ -1054,7 +1054,7 @@ void VR_AT5_FactorAt (float xImpact, float xEasy, float xHard, float xNight, Str
 	while (frame.turn () && (sk <= 3.0f))
 	{
 		qc::VR_AT_SetSkill (sk);
-		t0 = qbi::cvar_hget (G->cvarh_vr_arena_skill_impact);
+		t0 = qvr::vr_arena_skill_impact.value;
 		bi::dprint (bi::sprintf (QS ("arena: t5 impact %g skill %g factor %g\n"), t0, sk, qc::VR_AT5_Factor ()));
 		sk = sk + 1.0f;
 	}
@@ -2344,8 +2344,7 @@ void VR_AT6_Begin ()
 	G->vr_at6_gunbad = 0.0f;
 	G->vr_at6_blows = 0.0f;
 	G->vr_at6_gunscans = 0.0f;
-	F (OFS_PARM0) = G->cvarh_vr_arena_wave_rest;
-	QCPP_BUILTIN (755722, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_arena_wave_rest.value;
 	G->vr_at6_delay = F (OFS_RETURN);
 	bi::cvar_set (QS ("vr_arena_wave_rest"), QS ("1"));
 	// (the soak: no countdown either; VR_AT_End puts it back)
@@ -2397,11 +2396,9 @@ void VR_AT6_Finish ()
 	// VR_AT_Check(grow <= AR_T6_LEAK * span, "the map grows no faster than a wave clear's drops");
 	qc::VR_AT_Check (float (grow <= span), QS ("the map grows no faster than a wave clear's drops"));
 	t0 = qc::VR_AT_LyingBodies ();
-	qc::VR_AT_Check (float (t0 <= qbi::cvar_hget (G->cvarh_vr_arena_corpse_max)),
-	                 QS ("no more bodies lie than vr_arena_corpse_max"));
+	qc::VR_AT_Check (float (t0 <= qvr::vr_arena_corpse_max.value), QS ("no more bodies lie than vr_arena_corpse_max"));
 	t0 = qc::VR_AT_FoeGuns ();
-	qc::VR_AT_Check (float (t0 <= qbi::cvar_hget (G->cvarh_vr_arena_gun_max)),
-	                 QS ("no more of the foes' guns lie than vr_arena_gun_max"));
+	qc::VR_AT_Check (float (t0 <= qvr::vr_arena_gun_max.value), QS ("no more of the foes' guns lie than vr_arena_gun_max"));
 	// arenafix (2026-12-04): the check was "d1 <= 5 * (vr_arena_item_waves + 1)", a count from before the budget
 	// director: its clears drop up to ~14 supplies (2 medkits, armour, up to 9 shards, ammo, a power-up), so 15 lying
 	// was crossed on vrtesthall (18: clears 30 and 31 only, the expiry right) on 2026-12-02's next as on today's. What it
@@ -2430,10 +2427,10 @@ void VR_AT6_Finish ()
 		q_snprintf (vr_at6_drops_msg + at, sizeof vr_at6_drops_msg - at, " (fading %d)\n", fading);
 		bi::dprint (Str (PR_SetEngineString (vr_at6_drops_msg)));
 	}
-	// (was: VR_AT_Check(d1 <= AR_T6_DROPS * (cvar_hget(cvarh_vr_arena_item_waves) + 1), "a wave clear's drops go vr_arena_item_waves clears on");)
+	// (was: VR_AT_Check(d1 <= AR_T6_DROPS * (vr_arena_item_waves + 1), "a wave clear's drops go vr_arena_item_waves clears on");)
 	// The last clear was wave ar_wave - 1 (or ar_wave, between its clear and the next wave): its expiry fades the
 	// clears up to (that wave - item_waves), so what lies is from ar_wave - item_waves on.
-	t0 = qbi::cvar_hget (G->cvarh_vr_arena_item_waves);
+	t0 = qvr::vr_arena_item_waves.value;
 	qc::VR_AT_Check (float (t0 <= 0.0f || oldest >= G->ar_wave - t0),
 	                 QS ("a wave clear's drops go vr_arena_item_waves clears on"));
 	bi::dprint (bi::sprintf (QS ("arena: t6 gun scan: %g weapons scanned, %g broken, %g fades mended\n"),
@@ -5002,8 +4999,8 @@ void VR_AT16_Frame ()
 		bi::sprintf (QS ("three of the wave left (%g)"), left);
 		qc::VR_AT_Check (t0, Str (QI (F (OFS_RETURN))));
 		qc::VR_AT_Check (qc::VR_AT16_Marks (0.0f), QS ("with three left no foe is marked"));
-		t0 = qbi::cvar_hget (G->cvarh_vr_arena_xray_shown) == 0.0f;
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_arena_xray_shown);
+		t0 = qvr::vr_arena_xray_shown.value == 0.0f;
+		F (OFS_RETURN) = qvr::vr_arena_xray_shown.value;
 		bi::sprintf (QS ("with three left none is outlined (%g)"), F (OFS_RETURN));
 		qc::VR_AT_Check (t0, Str (QI (F (OFS_RETURN))));
 		qc::VR_AT_KillOne (G->ar_wave);
@@ -5030,8 +5027,8 @@ void VR_AT16_Frame ()
 	}
 	if (G->vr_at16_state == 2.0f)
 	{
-		t0 = qbi::cvar_hget (G->cvarh_vr_arena_xray_shown) == alive;
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_arena_xray_shown);
+		t0 = qvr::vr_arena_xray_shown.value == alive;
+		F (OFS_RETURN) = qvr::vr_arena_xray_shown.value;
 		bi::sprintf (QS ("with two left both are outlined beyond 32 (%g of %g)"), F (OFS_RETURN), alive);
 		qc::VR_AT_Check (t0, Str (QI (F (OFS_RETURN))));
 		bi::cvar_set (QS ("vr_arena_xray_distance"), QS ("5000"));
@@ -5041,8 +5038,8 @@ void VR_AT16_Frame ()
 	}
 	if (G->vr_at16_state == 3.0f)
 	{
-		t0 = qbi::cvar_hget (G->cvarh_vr_arena_xray_shown) == 0.0f;
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_arena_xray_shown);
+		t0 = qvr::vr_arena_xray_shown.value == 0.0f;
+		F (OFS_RETURN) = qvr::vr_arena_xray_shown.value;
 		bi::sprintf (QS ("none is outlined nearer than 5000 (%g)"), F (OFS_RETURN));
 		qc::VR_AT_Check (t0, Str (QI (F (OFS_RETURN))));
 		bi::cvar_set (QS ("vr_arena_xray_distance"), QS ("32"));
@@ -5052,8 +5049,8 @@ void VR_AT16_Frame ()
 		return;
 	}
 	qc::VR_AT_Check (qc::VR_AT16_Marks (0.0f), QS ("off: no foe is marked"));
-	t0 = qbi::cvar_hget (G->cvarh_vr_arena_xray_shown) == 0.0f;
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_arena_xray_shown);
+	t0 = qvr::vr_arena_xray_shown.value == 0.0f;
+	F (OFS_RETURN) = qvr::vr_arena_xray_shown.value;
 	bi::sprintf (QS ("off: none is outlined (%g)"), F (OFS_RETURN));
 	qc::VR_AT_Check (t0, Str (QI (F (OFS_RETURN))));
 	qc::VR_AT_End ();
@@ -6310,7 +6307,7 @@ glm::vec3 VR_AT41_Floor (float xTower)
 float VR_AT41_SkipKinds ()
 {
 	QCPP_FN (VR_AT41_SkipKinds);
-	float mask = qbi::cvar_hget (G->cvarh_vr_nav_test_kinds);
+	float mask = qvr::vr_nav_test_kinds.value;
 	while (frame.turn ())
 	{
 		float t1 = G->at41_kind < qk::AT41_KINDS;
@@ -7595,8 +7592,8 @@ void VR_AT37_Begin ()
 	}
 	// vr_test_flags = VR_TEST_LOUD | VR_TEST_QUIET; // (broadcast: the verdict is seen with developer 0, for -QuitOn)
 	G->vr_test_flags = 3.0f;
-	G->at37_save_mode = qbi::cvar_hget (G->cvarh_vr_ammobox_drops);
-	qc::VR_AT_Check (float (qbi::cvar_hget (G->cvarh_vr_ammobox_drops_chance_mult) == 1.0f),
+	G->at37_save_mode = qvr::vr_ammobox_drops.value;
+	qc::VR_AT_Check (float (qvr::vr_ammobox_drops_chance_mult.value == 1.0f),
 	                 QS ("the ammo box chance multiplier is at its default 1 (a tunable)"));
 	// at37_had = VR_WeaponUtil_EntHasWeapon(p, WID_SUPER_SHOTGUN) + 2 * VR_WeaponUtil_EntHasWeapon(p, WID_REVOLVER) +
 	float t0 = qc::VR_WeaponUtil_EntHasWeapon (Ent (p), 5.0f);
@@ -8446,7 +8443,7 @@ void VR_ARENA_Test_Frame ()
 {
 	QCPP_FN (VR_ARENA_Test_Frame);
 	int ternary;
-	float c = qbi::cvar_hget (G->cvarh_vr_arena_test);
+	float c = qvr::vr_arena_test.value;
 	if (c == 0.0f)
 	{
 		if (G->vr_at_case != 0.0f)
@@ -8466,7 +8463,7 @@ void VR_ARENA_Test_Frame ()
 		G->vr_at_step = 0.0f;
 		G->vr_at_until = G->time + 30.0f;
 		qc::VR_AT_Save ();
-		G->vr_at_skill0 = qbi::cvar_hget (G->cvarh_skill);
+		G->vr_at_skill0 = ::skill.value;
 		qc::VR_AT_SetDefaults ();
 		G->vr_at_dir0 = G->ar_dir;
 		// (the classic waves: the tests' numbers are theirs)

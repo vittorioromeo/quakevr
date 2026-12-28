@@ -100,7 +100,7 @@ void MG3_MT_Report ()
 	bi::dprint (
 	    bi::sprintf (QS ("mg3mtest: report map %s campaign %g: infected (to zombie %g, to fiend %g; lying %g), turned %g\n"),
 	                 G->mapname,
-	                 qbi::cvar_hget (G->cvarh_vr_campaign),
+	                 qvr::vr_campaign.value,
 	                 n1,
 	                 n2,
 	                 n4,
@@ -791,7 +791,7 @@ void MG3_MonstersTestFrame ()
 		G->other = game::Ent (oo);
 		G->activator = game::Ent (oa);
 	}
-	float request = qbi::cvar_hget (G->cvarh_vr_mg3_mtest);
+	float request = qvr::vr_mg3_mtest.value;
 	if (!QI (request))
 	{
 		return;

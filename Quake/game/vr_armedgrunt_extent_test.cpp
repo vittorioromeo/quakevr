@@ -48,7 +48,7 @@ void VR_AGXT_Frame ()
 	{
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		qc::VR_AGPT_Clear ();
-		G->vr_agxt_keep = qbi::cvar_hget (G->cvarh_vr_gunmodelscale);
+		G->vr_agxt_keep = qvr::vr_gunmodelscale.value;
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SWORD, 60.0f);
 		G->vr_agxt_until = G->time + 5.0f;
 		G->vr_agt_step = 1.0f;

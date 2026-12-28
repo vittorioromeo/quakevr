@@ -31,8 +31,7 @@ namespace qc
 float VR_Grenade_Fuse ()
 {
 	QCPP_FN (VR_Grenade_Fuse);
-	F (OFS_PARM0) = G->cvarh_vr_grenade_fuse;
-	QCPP_BUILTIN (123952, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_grenade_fuse.value;
 	F (OFS_PARM0) = 1.0f;
 	F (OFS_PARM1) = F (OFS_RETURN);
 	QCPP_BUILTIN (123955, 2, 58); // max
@@ -53,7 +52,7 @@ float VR_GrenShot_Is (Ent g_)
 void VR_GrenShot_Update (Ent g_)
 {
 	QCPP_FN (VR_GrenShot_Update);
-	if (!qc::VR_GrenShot_Is (g_) || !qbi::cvar_hget (G->cvarh_vr_grenade_shoot) || (E (g_)->carry_player != G->world) ||
+	if (!qc::VR_GrenShot_Is (g_) || !qvr::vr_grenade_shoot.value || (E (g_)->carry_player != G->world) ||
 	    (E (g_)->vr_gren_trap != G->world) || (E (g_)->solid == qk::SOLID_NOT))
 	{
 		g_.set (&qfields::takedamage, qk::DAMAGE_NO);
@@ -65,7 +64,7 @@ void VR_GrenShot_Update (Ent g_)
 	// (what some touches test: Hipnotic's laser)
 	g_.set (&qfields::health, 1.0f);
 	g_.set (&qfields::vr_shot_radius,
-	        qbi::max_ (0.5f, E (g_)->vr_shot_half + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_grenade_shoot_pad))));
+	        qbi::max_ (0.5f, E (g_)->vr_shot_half + qbi::max_ (0.0f, qvr::vr_grenade_shoot_pad.value)));
 }
 
 // vr_grenade.qc:159
@@ -174,9 +173,8 @@ float VR_GrenShot_BlowSetsOff (Ent self, float damage)
 	               (E (b)->mh_thing == qk::VR_MTHING_CROWBAR)) &&
 	              E (b)->mh_kind != qk::VR_MKIND_POMMEL;
 	float need = qbi::max_ (0.0f,
-	                        qbi::cvar_hget (heavy != 0.0f ? G->cvarh_vr_grenade_melee_speed_weapon
-	                                                      : G->cvarh_vr_grenade_melee_speed));
-	float least = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_grenade_melee_damage));
+	                        heavy != 0.0f ? qvr::vr_grenade_melee_speed_weapon.value : qvr::vr_grenade_melee_speed.value);
+	float least = qbi::max_ (0.0f, qvr::vr_grenade_melee_damage.value);
 	G->vr_grenshot_why = game::Str (
 	    bi::sprintf (QS ("%.1f m/s of %.1f, %.1f damage of %.1f"), E (b)->mh_speed, need, damage, least).id ());
 	return (E (b)->mh_speed >= need) && (damage >= least);
@@ -235,7 +233,7 @@ float VR_GrenShot_Damage (Ent self, Ent targ, Ent inflictor, Ent attacker, float
 	}
 	if (xMelee != 0.0f)
 	{
-		if (!QI (qbi::cvar_hget (G->cvarh_vr_grenade_shoot_melee)))
+		if (!QI (qvr::vr_grenade_shoot_melee.value))
 		{
 			return 0.0f;
 		}
@@ -246,7 +244,7 @@ float VR_GrenShot_Damage (Ent self, Ent targ, Ent inflictor, Ent attacker, float
 				// (this swing batted it already)
 				return 0.0f;
 			}
-			if ((qbi::cvar_hget (G->cvarh_vr_deflect) && (qbi::vlen (E (targ)->velocity) >= qk::VR_GREN_FLYING)) &&
+			if ((qvr::vr_deflect.value && (qbi::vlen (E (targ)->velocity) >= qk::VR_GREN_FLYING)) &&
 			    qc::VR_Deflect_IsProjectile (targ))
 			{
 				bi::dprint (
@@ -287,7 +285,7 @@ float VR_GrenShot_Damage (Ent self, Ent targ, Ent inflictor, Ent attacker, float
 float VR_Grenade_On (float xPlayers)
 {
 	QCPP_FN (VR_Grenade_On);
-	float mode = qbi::cvar_hget (G->cvarh_vr_grenade_catch);
+	float mode = qvr::vr_grenade_catch.value;
 	if (xPlayers != 0.0f)
 	{
 		return mode >= 2.0f;
@@ -348,7 +346,7 @@ void VR_Grenade_Setup (Ent g_, game::Fn xBoom, float xFuse)
 	g_.set (&qfields::vr_gren_boom0, xBoom);
 	g_.set (&qfields::vr_gren_fuse, G->time + xFuse);
 	G->vr_gren_fuse_last = qbi::max_ (G->vr_gren_fuse_last, E (g_)->vr_gren_fuse);
-	if ((xFuse > 0.0f) && qbi::cvar_hget (G->cvarh_vr_grenade_countdown))
+	if ((xFuse > 0.0f) && qvr::vr_grenade_countdown.value)
 	{
 		// (a launcher's or a monster's: its countdown as a hand grenade's)
 		qc::VR_Grenade_Light (g_, 1.0f);
@@ -472,7 +470,7 @@ float VR_Grenade_OnBody (Ent self, Ent xWho)
 	}
 	glm::vec3 d = (self->origin + ((self->mins + self->maxs) * 0.5f)) - E (xWho)->origin;
 	d.z = 0.0f;
-	float t0 = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_box3d_player_radius)) * 0.00999999978f;
+	float t0 = qbi::max_ (1.0f, qvr::vr_box3d_player_radius.value) * 0.00999999978f;
 	t0 = t0 * qc::VRMetersToUnits ();
 	float r = (t0 + self->maxs.x) + qk::VR_GREN_BODY_MARGIN;
 	return float (qbi::vlen (d) <= r);
@@ -560,10 +558,10 @@ void VR_Grenade_Caught (Ent self)
 		return;
 	}
 	float left = self->vr_gren_fuse - G->time;
-	float newFuse = !self->vr_gren_set || qbi::cvar_hget (G->cvarh_vr_grenade_fuse_regrab);
+	float newFuse = !self->vr_gren_set || qvr::vr_grenade_fuse_regrab.value;
 	if (newFuse != 0.0f)
 	{
-		float fuse = qbi::min_ (5.0f, qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_grenade_held_fuse)));
+		float fuse = qbi::min_ (5.0f, qbi::max_ (1.0f, qvr::vr_grenade_held_fuse.value));
 		self.set (&qfields::vr_gren_fuse, qbi::max_ (self->vr_gren_fuse, G->time + fuse));
 		G->vr_gren_fuse_last = qbi::max_ (G->vr_gren_fuse_last, self->vr_gren_fuse);
 		self.set (&qfields::vr_gren_set, 1.0f);
@@ -591,7 +589,7 @@ float VR_Grenade_Is (Ent e)
 void VR_Grenade_Return (Ent g_, Str xHow)
 {
 	QCPP_FN (VR_Grenade_Return);
-	if (!qbi::cvar_hget (G->cvarh_vr_grenade_return_full) || E (g_)->vr_gren_returned)
+	if (!qvr::vr_grenade_return_full.value || E (g_)->vr_gren_returned)
 	{
 		return;
 	}
@@ -710,7 +708,7 @@ void VR_Grenade_TrapHold (Ent g_)
 float VR_Grenade_Trap (Ent self, float xHand, Ent g_)
 {
 	QCPP_FN (VR_Grenade_Trap);
-	float window = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_grenade_catch_window)));
+	float window = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_grenade_catch_window.value));
 	if (window <= 0.0f)
 	{
 		return 0.0f;
@@ -826,7 +824,7 @@ void VR_Grenade_CatchCheck (float xHand, Ent b)
 	               (self->offhandpos * float (xHand == qk::cVR_OffHand));
 	QSETV (OFS_RETURN, qc::VR_Grenade_PalmDir (G->self, xHand));
 	glm::vec3 palm = v4 + (QV (OFS_RETURN) * qk::VR_GREN_PALM);
-	float t1 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_grenade_catch_radius)) * 0.00999999978f;
+	float t1 = qbi::max_ (0.0f, qvr::vr_grenade_catch_radius.value) * 0.00999999978f;
 	float reach = t1 * qc::VRMetersToUnits ();
 	float dt = qbi::max_ (G->frametime, 0.0109999999f);
 	RadiusList inRange (palm, 160.0f);
@@ -892,7 +890,7 @@ void VR_Grenade_Released (Ent xBox, float xHand)
 	}
 	if (!QI (qc::VR_HandGrenade_Armed (xBox)))
 	{
-		if (bi::clientpref (G->self, G->cvarh_vr_handgrenade_arm) == 1.0f)
+		if (bi::clientpref (G->self, qvr::vr_handgrenade_arm) == 1.0f)
 		{
 			qc::VR_HandGrenade_Arm (G->self, xBox, xHand, QS ("the lever flies off as it leaves the hand"));
 		}
@@ -1106,7 +1104,7 @@ float VR_HandGrenade_AtPouch (Ent p, float xHand)
 {
 	QCPP_FN (VR_HandGrenade_AtPouch);
 	float ternary;
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_handgrenade)))
+	if (!QI (qvr::vr_handgrenade.value))
 	{
 		return 0.0f;
 	}
@@ -1218,7 +1216,7 @@ void VR_HandGrenade_Arm (Ent self, Ent g_, float xHand, Str xHow)
 	g_.set (&qfields::vr_hgren_armed, 1.0f);
 	// the live grenade's look: its lit band, and its smoke trail
 	qc::VR_HandGrenade_GoLive (g_);
-	if (bi::clientpref (self, G->cvarh_vr_handgrenade_arm) != 1.0f)
+	if (bi::clientpref (self, qvr::vr_handgrenade_arm) != 1.0f)
 	{
 		qc::sound (g_, qk::CHAN_AUTO, QS ("vr/grenade_pin.wav"), 1.0f, qk::ATTN_NORM);
 	}
@@ -1525,7 +1523,7 @@ float VR_HandGrenade_Trigger (float xHand, Ent g_, float xPressed)
 	{
 		F (OFS_RETURN) = qc::VR_HandGrenade_Unarmed (g_);
 	}
-	if ((xPressed && F (OFS_RETURN) && (bi::clientpref (G->self, G->cvarh_vr_handgrenade_arm) != 1.0f)) &&
+	if ((xPressed && F (OFS_RETURN) && (bi::clientpref (G->self, qvr::vr_handgrenade_arm) != 1.0f)) &&
 	    !qc::VR_FlatPlay (G->self))
 	{
 		qc::VR_HandGrenade_Arm (G->self, g_, xHand, QS ("the pin pulled"));
@@ -1676,7 +1674,7 @@ glm::vec3 VR_Lob_Velocity (glm::vec3 xFrom, glm::vec3 xTo, float xSpeed, Ent xSk
 {
 	QCPP_FN (VR_Lob_Velocity);
 	float angle;
-	float g_ = qbi::cvar_hget (G->cvarh_sv_gravity);
+	float g_ = ::sv_gravity.value;
 	glm::vec3 d = xTo - xFrom;
 	glm::vec3 flat = d;
 	flat.z = 0.0f;
@@ -1735,7 +1733,7 @@ void VR_Lob_Aim (Ent self, Ent xMissile, glm::vec3 xFrom)
 {
 	QCPP_FN (VR_Lob_Aim);
 	int e = self->enemy.ofs ();
-	if (!qbi::cvar_hget (G->cvarh_vr_ogre_aim_height) || (e == G->world.ofs ()))
+	if (!qvr::vr_ogre_aim_height.value || (e == G->world.ofs ()))
 	{
 		return;
 	}

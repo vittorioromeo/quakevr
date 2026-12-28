@@ -58,7 +58,7 @@ float VR_AGPar_SkillReact ()
 float VR_AGPar_Guards (Ent g_)
 {
 	QCPP_FN (VR_AGPar_Guards);
-	return E (g_)->vr_ag && E (g_)->vr_ag_prop.bits () && qbi::cvar_hget (G->cvarh_vr_agrunt_parry);
+	return E (g_)->vr_ag && E (g_)->vr_ag_prop.bits () && qvr::vr_agrunt_parry.value;
 }
 
 // vr_armedgrunt_parry.qc:55
@@ -268,13 +268,13 @@ float VR_AGPar_Parried (Ent g_, Ent by, float h, float damage)
 	glm::vec3 away = E (by)->origin - E (g_)->origin;
 	away.z = 0.0f;
 	away = qbi::vlen (away) > 1.0f ? qbi::normalize (away) : glm::vec3 (1.0f, 0.0f, 0.0f);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_parry_damage);
+	F (OFS_RETURN) = qvr::vr_agrunt_parry_damage.value;
 	float kept = qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN)));
 	float t0 = E (g_)->vr_agpar_by == by;
 	if (QI (t0))
 	{
 		t1 = G->time - E (g_)->vr_agpar_last;
-		t1 = t1 < qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_parry_cooldown));
+		t1 = t1 < qbi::max_ (0.0f, qvr::vr_parry_cooldown.value);
 	}
 	float quiet = t0 && t1;
 	g_.set (&qfields::vr_agpar_by, by);
@@ -320,25 +320,19 @@ float VR_AGPar_Parried (Ent g_, Ent by, float h, float damage)
 				bi::handimpact ((0.0f * (h != qk::cVR_OffHand)) + float (h == qk::cVR_OffHand), 3.0f, away);
 			}
 		}
-		qc::VR_Push (by,
-		             away,
-		             160.0f * qbi::cvar_hget (G->cvarh_vr_parry_push_player),
-		             30.0f * qbi::cvar_hget (G->cvarh_vr_parry_push_player));
+		qc::VR_Push (by, away, 160.0f * qvr::vr_parry_push_player.value, 30.0f * qvr::vr_parry_push_player.value);
 	}
 	else
 	{
-		qc::VR_Push (by,
-		             away,
-		             260.0f * qbi::cvar_hget (G->cvarh_vr_parry_push_enemy),
-		             80.0f * qbi::cvar_hget (G->cvarh_vr_parry_push_enemy));
+		qc::VR_Push (by, away, 260.0f * qvr::vr_parry_push_enemy.value, 80.0f * qvr::vr_parry_push_enemy.value);
 	}
 	qc::VR_Push (g_, away * -1.0f, 140.0f, 30.0f);
-	float count = qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_agrunt_parry_count)) * qc::VR_AG_DisarmResist (g_);
+	float count = qbi::max_ (0.100000001f, qvr::vr_agrunt_parry_count.value) * qc::VR_AG_DisarmResist (g_);
 	float t7 = E (g_)->vr_agpar_load;
 	float t8 = G->time - E (g_)->vr_agpar_load_at;
-	t8 = t8 * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_parry_recover));
+	t8 = t8 * qbi::max_ (0.0f, qvr::vr_agrunt_parry_recover.value);
 	float load = qbi::max_ (0.0f, t7 - t8);
-	load = load + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_parry_cost));
+	load = load + qbi::max_ (0.0f, qvr::vr_agrunt_parry_cost.value);
 	if (qc::VR_AG_DisarmResist (g_) > 1.0f)
 	{
 		load = qbi::min_ (load, count); // (spent by light blows it is no emptier: its strength comes back as soon)
@@ -354,7 +348,7 @@ float VR_AGPar_Parried (Ent g_, Ent by, float h, float damage)
 	                 load,
 	                 count)
 	        .bits ())));
-	t7 = 0.5f * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_parry_cost));
+	t7 = 0.5f * qbi::max_ (0.0f, qvr::vr_agrunt_parry_cost.value);
 	// (ogretough: a tough one's grip outlasts light blows: only one hard enough to disarm it, VR_AG_DisarmDamage, spends the
 	// last of its strength.)
 	const bool gives = qc::VR_AG_DisarmResist (g_) <= 1.0f || damage >= qc::VR_AG_DisarmDamage (g_);
@@ -399,7 +393,7 @@ float VR_AGPar_Parried (Ent g_, Ent by, float h, float damage)
 float VR_AG_StrikeGap (glm::vec3 a, glm::vec3 b, float r, float extra)
 {
 	QCPP_FN (VR_AG_StrikeGap);
-	float grow = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_strike);
+	float grow = qvr::vr_agrunt_vol_strike.value;
 	float dw = qc::VR_AGS_HullGap (G->vr_ag_strike_g, G->vr_ag_strike_p, 1.0f, a, b, grow);
 	float dh = qc::VR_AGS_HullGap (G->vr_ag_strike_g, G->vr_ag_strike_p, 2.0f, a, b, grow);
 	// (the strike's own size reaches 5 units round it: one on the forearm is no blow on the hand or the weapon beside it)
@@ -469,7 +463,7 @@ void VR_AG_StrikeBroad ()
 		qc::VR_AG_BoxAdd (c0);
 		qc::VR_AG_BoxAdd (c1);
 	}
-	float grow = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_strike);
+	float grow = qvr::vr_agrunt_vol_strike.value;
 	// (a hundredth of a unit over: the two distance queries' rounding)
 	float clear = (r + cr) + 0.00999999978f;
 	glm::vec3 v = bi::disarmhull (Ent (p), 30.0f, G->vr_ag_bx_lo, G->vr_ag_bx_hi, grow);
@@ -717,7 +711,7 @@ float VR_AG_StrikeMeets (Ent g_, Ent p, Ent pl, float h)
 		mz = hp;
 	}
 sweep:
-	broad = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_broad);
+	broad = qvr::vr_agrunt_strike_broad.value;
 	clear = 0.0f;
 	if (broad != 0.0f)
 	{
@@ -846,7 +840,7 @@ void VR_AG_BladeContact (Ent g_, Ent p, Ent pl, float h, glm::vec3 x, float swin
 		float thing = E (b)->mh_thing;
 		// (the blow's strength: 1 at 6 m/s)
 		float k = qbi::min_ (2.0f, qbi::max_ (0.25f, swing / 6.0f));
-		float fx = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_blade_fx));
+		float fx = qbi::max_ (0.0f, qvr::vr_agrunt_blade_fx.value);
 		if (fx > 0.0f)
 		{
 			int t0 = QI (qc::VR_Clash_MatOf (thing));
@@ -874,12 +868,12 @@ void VR_AG_BladeContact (Ent g_, Ent p, Ent pl, float h, glm::vec3 x, float swin
 			bi::handimpact ((0.0f * (h != qk::cVR_OffHand)) + (h == qk::cVR_OffHand), 3.0f * qbi::min_ (1.5f, k), way * -1.0f);
 		}
 	}
-	float need = qbi::cvar_hget (G->cvarh_vr_agrunt_blade_stagger_speed);
+	float need = qvr::vr_agrunt_blade_stagger_speed.value;
 	int st = QS ("").id ();
 	if ((need > 0.0f) && (swing >= need))
 	{
-		float share = qbi::min_ (1.0f, (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_blade_arm)) * swing) / 10.0f);
-		if (share > 0.0f && qbi::cvar_hget (G->cvarh_vr_hit_react))
+		float share = qbi::min_ (1.0f, (qbi::max_ (0.0f, qvr::vr_agrunt_blade_arm.value) * swing) / 10.0f);
+		if (share > 0.0f && qvr::vr_hit_react.value)
 		{
 			qc::VR_AGS_HandLine (g_, p);
 			bi::hitreact (g_, G->vr_ags_ha, way, 2.0f, qbi::min_ (255.0f, qbi::floor (swing * 10.0f)), share);
@@ -887,7 +881,7 @@ void VR_AG_BladeContact (Ent g_, Ent p, Ent pl, float h, glm::vec3 x, float swin
 		}
 		// (a flinch on its feet, its weapon in hand)
 		G->vr_parry_noragdoll = 1.0f;
-		F (OFS_RETURN) = qbi::min_ (3.0f, qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_agrunt_blade_stagger_time)));
+		F (OFS_RETURN) = qbi::min_ (3.0f, qbi::max_ (0.0500000007f, qvr::vr_agrunt_blade_stagger_time.value));
 		qc::VR_Parry_InterruptFor (g_, pl, F (OFS_RETURN));
 		G->vr_parry_noragdoll = 0.0f;
 		st = bi::sprintf (QS (", staggered (its arm knocked, %.2f)"), share).id ();
@@ -912,13 +906,13 @@ float VR_AG_BladeMet (Ent g_, Ent p, Ent pl, float h, glm::vec3 x, float off)
 		return -1.0f;
 	}
 	float swing = qc::VR_AG_SwingSpeed (pl, h);
-	if (swing < qbi::cvar_hget (G->cvarh_vr_agrunt_blade_least))
+	if (swing < qvr::vr_agrunt_blade_least.value)
 	{
 		return -1.0f;
 	}
 	qc::VR_AG_WeaponLine (p);
 	float sp = qc::VR_AG_StrikeSpeed (g_, p, pl, h, 1.0f);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_parry);
+	float t0 = qvr::vr_agrunt_parry.value;
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -935,7 +929,7 @@ float VR_AG_BladeMet (Ent g_, Ent p, Ent pl, float h, glm::vec3 x, float off)
 		if (QI (t0))
 		{
 			t1 = E (g_)->vr_agpar_w;
-			t1 = t1 >= qbi::cvar_hget (G->cvarh_vr_agrunt_strike_raised);
+			t1 = t1 >= qvr::vr_agrunt_strike_raised.value;
 		}
 		float raised = t0 && t1;
 		if ((sp > 0.0f) && raised)
@@ -964,7 +958,7 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	int why;
 	G->vr_ag_strike_why = QS ("");
 	G->vr_agbc_why = QS ("");
-	float t0 = !qbi::cvar_hget (G->cvarh_vr_agrunt_disarm) || QCPP_ENOT (E (g_)->vr_ag_prop);
+	float t0 = !qvr::vr_agrunt_disarm.value || QCPP_ENOT (E (g_)->vr_ag_prop);
 	int t1 = E (g_)->vr_ag_tug_pl.ofs ();
 	t0 = t0 || QF (t1);
 	if (!QI (t0))
@@ -984,9 +978,9 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	if (t0 || F (OFS_RETURN))
 	{
 		// (every frame: the gates' trace, vr_agrunt_debug 3)
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 3.0f)
+		if (qvr::vr_agrunt_debug.value >= 3.0f)
 		{
-			float t90 = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm);
+			float t90 = qvr::vr_agrunt_disarm.value;
 			t0 = E (g_)->vr_ag_prop != G->world;
 			t1 = QI (E (g_)->vr_ag_tug_pl != G->world);
 			float t2 = t90;
@@ -1006,16 +1000,16 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	// (kickmelee: the kick's foot, hand -1, its own speed: FootBlow)
 	const qvr::flatkick::FootBlow& foot = qvr::flatkick::gameFoot ();
 	t0 = foot.on ? foot.speed : qc::VR_AG_SwingSpeed (pl, h);
-	F (OFS_PARM0) = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_swing);
+	F (OFS_PARM0) = qvr::vr_agrunt_disarm_swing.value;
 	F (OFS_PARM1) = qk::VR_AG_DOWN_SWING;
 	QCPP_BUILTIN (672718, 2, 57); // min
 	if (t0 < F (OFS_RETURN))
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 3.0f)
+		if (qvr::vr_agrunt_debug.value >= 3.0f)
 		{
 			F (OFS_RETURN) = qc::VR_AG_SwingSpeed (pl, h);
 			t0 = F (OFS_RETURN);
-			F (OFS_PARM0) = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_swing);
+			F (OFS_PARM0) = qvr::vr_agrunt_disarm_swing.value;
 			F (OFS_PARM1) = qk::VR_AG_DOWN_SWING;
 			QCPP_BUILTIN (672733, 2, 57); // min
 			qc::VR_AG_Log (game::Str (QI (
@@ -1055,7 +1049,7 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	}
 	if (t < 0.0f)
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 3.0f)
+		if (qvr::vr_agrunt_debug.value >= 3.0f)
 		{
 			float t92 = qc::VR_AG_StrikeGap (G->vr_ag_sw_b0, G->vr_ag_sw_b1, qk::VR_AG_STRIKE_R, 0.0f);
 			qc::VR_AG_Log (game::Str (QI (
@@ -1089,7 +1083,7 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	{
 		qc::VR_AGS_HandLine (g_, Ent (p));
 		float off = qc::VR_AG_SegDist (x, x, G->vr_ags_ha, G->vr_ags_hb);
-		if (off > qbi::cvar_hget (G->cvarh_vr_agrunt_blade_hand_zone))
+		if (off > qvr::vr_agrunt_blade_hand_zone.value)
 		{
 			return qc::VR_AG_BladeMet (g_, Ent (p), pl, h, x, off);
 		}
@@ -1111,7 +1105,7 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	float able = qc::VR_AGPar_Able (g_, pl);
 	if (able != 0.0f)
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_parry);
+		F (OFS_RETURN) = qvr::vr_agrunt_parry.value;
 	}
 	t0 = able && F (OFS_RETURN);
 	if (QI (t0))
@@ -1127,7 +1121,7 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	if (QI (t0))
 	{
 		t1 = QI (E (g_)->vr_agpar_w);
-		t1 = QI (QF (t1) >= qbi::cvar_hget (G->cvarh_vr_agrunt_strike_raised));
+		t1 = QI (QF (t1) >= qvr::vr_agrunt_strike_raised.value);
 	}
 	float raised = t0 && QF (t1);
 	if (!QI (raised))
@@ -1152,11 +1146,10 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	else
 	{
 		const float resist = qc::VR_AG_DisarmResist (g_);
-		float need = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_swing)) * resist;
-		float precise = near_ <= qbi::cvar_hget (G->cvarh_vr_agrunt_strike_precise);
-		F (OFS_RETURN) = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_strike_beat));
-		t0 = F (OFS_RETURN) *
-		     (precise != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_strike_precise_mult)) : 1.0f);
+		float need = qbi::max_ (0.00999999978f, qvr::vr_agrunt_disarm_swing.value) * resist;
+		float precise = near_ <= qvr::vr_agrunt_strike_precise.value;
+		F (OFS_RETURN) = qbi::max_ (0.0f, qvr::vr_agrunt_strike_beat.value);
+		t0 = F (OFS_RETURN) * (precise != 0.0f ? qbi::max_ (0.0f, qvr::vr_agrunt_strike_precise_mult.value) : 1.0f);
 		float chance = (t0 * qbi::min_ (2.0f, sp / need)) / resist;
 		float roll = qbi::random ();
 		if (roll >= chance)
@@ -1259,10 +1252,10 @@ float VR_AG_ThrowOnWeapon (Ent g_, Ent e, Ent by)
 	                        part == 2.0f ? QS ("gun hand").id () : QS ("weapon").id (),
 	                        mom)
 	               .id ();
-	if (mom < (qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_throw) * qc::VR_AG_DisarmResist (g_)))
+	if (mom < (qvr::vr_agrunt_disarm_throw.value * qc::VR_AG_DisarmResist (g_)))
 	{
-		qc::VR_AG_Log (game::Str (QI (
-		    bi::sprintf (QS ("strike: kept (%s: under %g)"), what, qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_throw)).bits ())));
+		qc::VR_AG_Log (game::Str (
+		    QI (bi::sprintf (QS ("strike: kept (%s: under %g)"), what, qvr::vr_agrunt_disarm_throw.value).bits ())));
 		qc::VR_AG_DisarmTry (g_, by, qk::VR_AG_TRY_HELD);
 		return 0.0f;
 	}
@@ -1301,7 +1294,7 @@ float VR_AGPar_Blow (Ent targ, Ent inflictor, Ent attacker, float damage)
 	t0 = t0 || QF (t2);
 	if (!QI (t0))
 	{
-		t2 = QI (!qbi::cvar_hget (G->cvarh_vr_agrunt_parry));
+		t2 = QI (!qvr::vr_agrunt_parry.value);
 	}
 	t0 = t0 || QF (t2);
 	if (!QI (t0))
@@ -1321,7 +1314,7 @@ float VR_AGPar_Blow (Ent targ, Ent inflictor, Ent attacker, float damage)
 			return damage;
 		}
 		h = G->hit_hand;
-		t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_parry_strikes_only);
+		t0 = qvr::vr_agrunt_parry_strikes_only.value;
 		t2 = QI (t0 != 0.0f);
 		if (t2)
 		{
@@ -1445,7 +1438,7 @@ float VR_AGPar_HandParries (Ent g_, Ent pl, float h)
 	{
 		return 0.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_agrunt_parry_strikes_only) && !qc::VR_AG_HandStrikes (pl, h))
+	if (qvr::vr_agrunt_parry_strikes_only.value && !qc::VR_AG_HandStrikes (pl, h))
 	{
 		// (an open hand reaching for its weapon: no blow to parry, VR_AGPar_Frame)
 		return 0.0f;
@@ -1484,7 +1477,7 @@ float VR_AG_StrikeFrame (Ent g_, Ent p)
 		// (once a frame: both its weapons are tested)
 		return 0.0f;
 	}
-	parry = qbi::cvar_hget (G->cvarh_vr_agrunt_parry);
+	parry = qvr::vr_agrunt_parry.value;
 	pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	for (;;)
 	{
@@ -1628,7 +1621,7 @@ void VR_AGPar_FrameQC (Ent g_)
 			return;
 		}
 	}
-	float react = qbi::cvar_hget (G->cvarh_vr_agrunt_react_parry);
+	float react = qvr::vr_agrunt_react_parry.value;
 	qc::VR_AGP_Body (g_);
 	glm::vec3 v0 = E (g_)->origin;
 	glm::vec3 chest = v0 + qc::VR_AGP_ToWorld (qc::VR_AGPar_Chest (g_));
@@ -1662,7 +1655,7 @@ void VR_AGPar_FrameQC (Ent g_)
 					{
 						tip = hp;
 					}
-					t1 = qbi::cvar_hget (G->cvarh_vr_agrunt_parry_strikes_only) && !qc::VR_AG_HandStrikes (Ent (pl), h);
+					t1 = qvr::vr_agrunt_parry_strikes_only.value && !qc::VR_AG_HandStrikes (Ent (pl), h);
 					if (QI (t1))
 					{
 						// (its way)
@@ -1670,14 +1663,14 @@ void VR_AGPar_FrameQC (Ent g_)
 					else
 					{
 						glm::vec3 hv = qc::VRGetEntHandVelU (Ent (pl), h);
-						float sp = qbi::cvar_hget (G->cvarh_vr_agrunt_parry_strikes_only) != 0.0f
+						float sp = qvr::vr_agrunt_parry_strikes_only.value != 0.0f
 						               ? qc::VR_AG_SwingSpeed (Ent (pl), h)
 						               : qbi::vlen (hv) / mu;
 						float need = qk::VR_AGPAR_SWING;
 						t1 = qc::VRIsHandEmpty (Ent (pl), h);
 						if (t1 != 0.0f)
 						{
-							F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_parry_strikes_only);
+							F (OFS_RETURN) = qvr::vr_agrunt_parry_strikes_only.value;
 						}
 						if (t1 && F (OFS_RETURN))
 						{
@@ -1687,7 +1680,7 @@ void VR_AGPar_FrameQC (Ent g_)
 						glm::vec3 ahead = tip + (hv * 0.25f);
 						float dNow = qbi::vlen (tip - chest);
 						float dWay = qc::VR_AG_SegDist (tip, ahead, chest, chest);
-						int ternary_77536 = qbi::cvar_hget (G->cvarh_vr_agrunt_parry_strikes_only) != 0.0f
+						int ternary_77536 = qvr::vr_agrunt_parry_strikes_only.value != 0.0f
 						                        ? QI ((sp >= need) && (dNow < 30.0f))
 						                        : QI (dNow < 30.0f);
 						float near__77535 = QF (ternary_77536);
@@ -1794,11 +1787,11 @@ void VR_AGPar_FrameQC (Ent g_)
 				{
 					cat = qc::VR_AGG_Cat (Ent (by), byHand);
 				}
-				t2 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_parry_chance));
+				t2 = qbi::max_ (0.0f, qvr::vr_agrunt_parry_chance.value);
 				float t3 = qbi::min_ (1.0f, t2 * qc::VR_AGPar_SkillChance ());
 				float chance = qc::VR_AGG_Odds (t3, byHand >= 0.0f ? qc::VR_AGG_Mult (cat, 0.0f) : 1.0f);
-				t2 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_parry_react));
-				float rt = t2 + (qbi::random () * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_parry_react_rand)));
+				t2 = qbi::max_ (0.0f, qvr::vr_agrunt_parry_react.value);
+				float rt = t2 + (qbi::random () * qbi::max_ (0.0f, qvr::vr_agrunt_parry_react_rand.value));
 				t2 = rt * qc::VR_AGPar_SkillReact ();
 				rt = t2 * (byHand >= 0.0f ? qc::VR_AGG_Mult (cat, 1.0f) : 1.0f);
 				g_.set (&qfields::vr_agpar_ready, qbi::random () < chance ? G->time + rt : -1.0f);

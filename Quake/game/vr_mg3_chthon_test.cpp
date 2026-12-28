@@ -253,7 +253,7 @@ void MG3_CT_WaveReport (Str xPrefix)
 void MG3_CT_Report ()
 {
 	QCPP_FN (MG3_CT_Report);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_campaign);
+	float t0 = qvr::vr_campaign.value;
 	float t90 = qc::MG3_Chthon_Available ();
 	bi::dprint (bi::sprintf (QS ("mg3ctest: report map %s campaign %g data %g skill %g serverflags %g\n"),
 	                         G->mapname,
@@ -898,7 +898,7 @@ void MG3_ChthonTestFrame ()
 		G->other = Ent (oo);
 		G->activator = Ent (oa);
 	}
-	float request = qbi::cvar_hget (G->cvarh_vr_mg3_ctest);
+	float request = qvr::vr_mg3_ctest.value;
 	if (!QI (request))
 	{
 		return;

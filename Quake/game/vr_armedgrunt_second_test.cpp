@@ -95,7 +95,7 @@ void VR_AGSN_Frame ()
 		}
 		if (c == 0.0f)
 		{
-			G->vr_agsn_keep_pickup = qbi::cvar_hget (G->cvarh_vr_agrunt_dual_pickup);
+			G->vr_agsn_keep_pickup = qvr::vr_agrunt_dual_pickup.value;
 			bi::cvar_set (QS ("vr_agrunt_dual_pickup"), QS ("1"));
 		}
 		qc::VR_AGT_ClearWeapons ();
@@ -227,8 +227,7 @@ void VR_AGSN_Frame ()
 			t1 = QI (F (OFS_RETURN));
 			if (QI (t0))
 			{
-				t2 = c == 0.0f ||
-				     trip < ((qbi::cvar_hget (G->cvarh_vr_agrunt_second_combat_time) + qk::VR_AG_SECOND_TAKE) + 0.5f);
+				t2 = c == 0.0f || trip < ((qvr::vr_agrunt_second_combat_time.value + qk::VR_AG_SECOND_TAKE) + 0.5f);
 			}
 			qc::VR_AGT_Check (Str (t1), float (t0 && t2));
 			qc::VR_AGT_Remove (Ent (g_));

@@ -22,7 +22,7 @@ namespace qc
 float Dopa_Campaign ()
 {
 	QCPP_FN (Dopa_Campaign);
-	return qbi::cvar_hget (G->cvarh_vr_campaign) == qk::VR_CAMPAIGN_DOPA;
+	return qvr::vr_campaign.value == qk::VR_CAMPAIGN_DOPA;
 }
 
 // vr_mg_defs.qc:31

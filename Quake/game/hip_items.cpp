@@ -355,7 +355,7 @@ void trap_spike_mine (Ent self)
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	self.set (&qfields::avelocity, glm::vec3 (-50.0f, 100.0f, 150.0f));
-	if (qbi::cvar_hget (G->cvarh_skill) <= 1.0f)
+	if (::skill.value <= 1.0f)
 	{
 		self.set (&qfields::health, 200.0f);
 	}
@@ -827,7 +827,7 @@ void trap_tesla_coil (Ent self)
 	}
 	if (self->dmg == 0.0f)
 	{
-		self.set (&qfields::dmg, 2.0f + (5.0f * qbi::cvar_hget (G->cvarh_skill)));
+		self.set (&qfields::dmg, 2.0f + (5.0f * ::skill.value));
 	}
 	if (self->duration == 0.0f)
 	{

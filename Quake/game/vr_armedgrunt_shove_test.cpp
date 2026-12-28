@@ -190,14 +190,14 @@ void VR_AGSH_Frame ()
 	int pl = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
 	float c = G->vr_agsh_case;
-	if (((G->vr_agsh_step == 0.0f) && (c == 0.0f)) && qbi::cvar_hget (G->cvarh_scratch2))
+	if (((G->vr_agsh_step == 0.0f) && (c == 0.0f)) && ::scratch2.value)
 	{
 		// (scratch2 1: the other classes)
 		G->vr_agsh_case = qk::VR_AGSH_N;
 		c = G->vr_agsh_case;
 		G->vr_agsh_home = E (pl)->origin;
 		G->vr_agsh_yaw = E (pl)->angles.y;
-		G->vr_agsh_keep = qbi::cvar_hget (G->cvarh_vr_agrunt_shove);
+		G->vr_agsh_keep = qvr::vr_agrunt_shove.value;
 		bi::cvar_set (QS ("vr_agrunt_shove"), QS ("2"));
 	}
 	else
@@ -206,7 +206,7 @@ void VR_AGSH_Frame ()
 		{
 			G->vr_agsh_home = E (pl)->origin;
 			G->vr_agsh_yaw = E (pl)->angles.y;
-			G->vr_agsh_keep = qbi::cvar_hget (G->cvarh_vr_agrunt_shove);
+			G->vr_agsh_keep = qvr::vr_agrunt_shove.value;
 			bi::cvar_set (QS ("vr_agrunt_shove"), QS ("2"));
 		}
 	}
@@ -233,7 +233,7 @@ void VR_AGSH_Frame ()
 		QSETF (pl, fld::vr_eshove_speed, 767545, 0.0f);
 		int ternary = c == 4.0f ? QS ("1").id () : QS ("0").id ();
 		// (vr_agrunt_test_kind asked for a kind past the ones this test goes through: that one alone)
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind) <= 3.0f)
+		if (qvr::vr_agrunt_test_kind.value <= 3.0f)
 		{
 			bi::cvar_set (QS ("vr_agrunt_test_kind"), Str (ternary));
 		}
@@ -308,7 +308,7 @@ void VR_AGSH_Frame ()
 		}
 		else
 		{
-			t0 = qbi::cvar_hget (G->cvarh_scratch1);
+			t0 = ::scratch1.value;
 			t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
@@ -476,7 +476,7 @@ void VR_AGSH_Frame ()
 		G->vr_agt_grunt = G->world;
 		G->vr_agsh_case = G->vr_agsh_case + 1.0f;
 		G->vr_agsh_step = 0.0f;
-		if (G->vr_agsh_case >= (qk::VR_AGSH_N * (qbi::cvar_hget (G->cvarh_scratch2) != 0.0f ? 2.0f : 1.0f)))
+		if (G->vr_agsh_case >= (qk::VR_AGSH_N * (::scratch2.value != 0.0f ? 2.0f : 1.0f)))
 		{
 			G->vr_agsh_case = 0.0f;
 			bi::cvar_set (QS ("vr_agrunt_shove"), Str (QI (bi::ftos (G->vr_agsh_keep).bits ())));

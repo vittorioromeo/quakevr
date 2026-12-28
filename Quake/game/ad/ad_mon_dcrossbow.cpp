@@ -26,8 +26,7 @@ namespace qc
 float VR_ADKnightBoltSpeed ()
 {
 	QCPP_FN (VR_ADKnightBoltSpeed);
-	return (qk::ad_SPEED_DCROSS + (G->ad_skill * qk::ad_SPEED_BOLTSKILL)) *
-	       qbi::cvar_hget (G->cvarh_vr_adknight_bolt_scale);
+	return (qk::ad_SPEED_DCROSS + (G->ad_skill * qk::ad_SPEED_BOLTSKILL)) * qvr::vr_adknight_bolt_scale.value;
 }
 
 // ad/ad_mon_dcrossbow.qc:248

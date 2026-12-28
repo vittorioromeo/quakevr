@@ -1322,7 +1322,7 @@ void oldnew_autogun_check (float b, float a, float c)
 void MG3_Shub_GrenadeHit ()
 {
 	QCPP_FN (MG3_Shub_GrenadeHit);
-	float dmg = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_grenade, 120.0f);
+	float dmg = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), qvr::vr_dmg_grenade.value, 120.0f);
 	qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), dmg);
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), dmg, G->other);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);

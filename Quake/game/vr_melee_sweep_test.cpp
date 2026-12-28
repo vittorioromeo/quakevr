@@ -147,7 +147,7 @@ void VR_Melee_SweepTest (Ent p)
 	glm::vec3 hhi = G->vr_mhead_hi;
 	float width = G->vr_mline_shape.y;
 	qc::VR_Melee_Layout (thing);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier);
+	F (OFS_RETURN) = qvr::vr_melee_range_multiplier.value;
 	float r = (qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, F (OFS_RETURN))) * width;
 	bi::bprint (bi::sprintf (QS ("meleesweep: %s (thing %g), its line %.1f units, %g points, head %v .. %v\n"),
 	                         E (p)->weaponmodel.bits (),
@@ -424,7 +424,7 @@ void VR_Melee_BladeShapeTest (Ent p)
 	glm::vec3 grip = G->vr_mline_grip;
 	glm::vec3 far_ = G->vr_mline_far;
 	float len = qbi::vlen (far_ - grip);
-	float rBase = qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier));
+	float rBase = qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, qvr::vr_melee_range_multiplier.value);
 	bi::bprint (bi::sprintf (QS ("bladeshape: %s slot %g shape %v bend %g, line %.1f units, near end %.3f behind\n"),
 	                         E (p)->weaponmodel.bits (),
 	                         G->vr_mline_slot,
@@ -605,7 +605,7 @@ void VR_Melee_FistLineTest (Ent p)
 	bi::setorigin (Ent (t), far_ + (d * 0.5f));
 	float now = qc::VR_MSWT_FistProbe (game::self (), Ent (b), Ent (t), grip, far_, d, width);
 	float def = qc::VR_MSWT_FistProbe (game::self (), Ent (b), Ent (t), dGrip, dFar, d, 1.0f);
-	float rBase = qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier));
+	float rBase = qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, qvr::vr_melee_range_multiplier.value);
 	float apart = qc::VR_SegmentDistanceEps (far_, far_, dGrip, dFar, 9.99999975e-05f, 9.99999975e-05f);
 	float reaches = apart < (rBase + 1.0f);
 	float ok = now && (def == reaches || qbi::fabs ((apart - rBase) - 1.0f) < 0.5f);
@@ -700,7 +700,7 @@ void VR_MMT_Frame (Ent b, glm::vec3 xG, glm::vec3 xA, float xLen, glm::vec3 xVel
 	}
 	QSETI (b, fld::mh_c_ent, 337697, G->world);
 	QSETV3 (b, fld::mh_c_pos, 337699, glm::vec3 (0.0f, 0.0f, 0.0f));
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		// (what the sweep finds, armed or not)
 		G->vr_msw_probe = 1.0f;
@@ -714,7 +714,7 @@ void VR_MMT_Frame (Ent b, glm::vec3 xG, glm::vec3 xA, float xLen, glm::vec3 xVel
 	}
 	float t90 = qc::VR_Melee_Sweep (game::self (), h, b);
 	float struck = qc::VR_Melee_StrikeAfter (game::self (), h, b, t90);
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		int ternary = struck != 0.0f ? E (E (b)->mh_c_ent)->classname.id () : QS ("nothing").id ();
 		bi::bprint (bi::sprintf (QS (" struck: %s (weapon %g, tracked %g)\n"),
@@ -727,7 +727,7 @@ void VR_MMT_Frame (Ent b, glm::vec3 xG, glm::vec3 xA, float xLen, glm::vec3 xVel
 		int c = E (b)->mh_c_ent.ofs ();
 		float hp = E (c)->health;
 		qc::VR_Melee_DealAll (h);
-		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+		if (::developer.value != 0.0f)
 		{
 			bi::bprint (bi::sprintf (QS ("meleemulti:   dealt: landed %g, %g things, world %g; its health %g -> %g\n"),
 			                         (E (G->self)->melee_hit_sound_played * (h != qk::cVR_OffHand)) +
@@ -1244,8 +1244,7 @@ void VR_Melee_LineEndsTest (Ent p)
 		G->self = Ent (was);
 		return;
 	}
-	float rBase = (qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier))) *
-	              G->vr_mline_shape.y;
+	float rBase = (qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, qvr::vr_melee_range_multiplier.value)) * G->vr_mline_shape.y;
 	glm::vec3 pt = qc::VR_Melee_At (bestF);
 	glm::vec3 moved = pt - (h + ((m - h) * bestF));
 	glm::vec3 ax = qbi::normalize (far_ - grip);
@@ -1530,7 +1529,7 @@ void VR_Melee_SweepTestFrame ()
 	{
 		qc::VR_B1_Frame (Ent (QI (bi::find (G->world, fld::classname, QS ("player")).bits ())));
 	}
-	float mode = qbi::cvar_hget (G->cvarh_vr_melee_sweep_test);
+	float mode = qvr::vr_melee_sweep_test.value;
 	if (!QI (mode))
 	{
 		return;

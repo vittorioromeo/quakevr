@@ -38,7 +38,7 @@ void VR_SST_To (float s, float frames)
 void VR_SST_End ()
 {
 	QCPP_FN (VR_SST_End);
-	if (qbi::cvar_hget (G->cvarh_vr_selfshot_debug) >= 3.0f)
+	if (qvr::vr_selfshot_debug.value >= 3.0f)
 	{
 		bi::localcmd (
 		    QS ("vr_mock_look 55 0; gl_cshiftpercent 0; wait; wait; vr_eyeshot 1; screenshot; vr_mock_look 0 0\n"));
@@ -132,12 +132,7 @@ Ent VR_SST_Flare (Ent p, glm::vec3 xFrom, glm::vec3 xDir)
 	int f;
 	{
 		const SelfScope selfScope (p);
-		f = qc::VR_Flare_Launch (game::self (),
-		                         xFrom,
-		                         xDir,
-		                         qbi::cvar_hget (G->cvarh_vr_flaregun_speed),
-		                         glm::vec3 (0.0f, 0.0f, 0.0f))
-		        .ofs ();
+		f = qc::VR_Flare_Launch (game::self (), xFrom, xDir, qvr::vr_flaregun_speed.value, glm::vec3 (0.0f, 0.0f, 0.0f)).ofs ();
 		qc::VR_ShotLaunched (game::self (), Ent (f), qk::cVR_MainHand);
 		bi::setorigin (Ent (f), xFrom);
 	}
@@ -266,7 +261,7 @@ void VR_SST_Aimed (Ent p)
 		if (G->vr_sst_case == 5.0f)
 		{
 			t0 = E (p)->burn_fire != G->world;
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_flare_burn);
+			F (OFS_RETURN) = qvr::vr_flare_burn.value;
 			bi::sprintf (QS ("%s: you catch fire (vr_flare_burn %g)"), n, F (OFS_RETURN));
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			if (E (p)->burn_fire != G->world)
@@ -310,10 +305,8 @@ void VR_SST_Aimed (Ent p)
 		qc::VR_SST_Shoot (p, qbi::normalize (head - m));
 		F (OFS_RETURN) = qc::VR_SST_Hp (p);
 		float headDmg = G->vr_sst_hp0 - F (OFS_RETURN);
-		t0 = 4.0f * qbi::cvar_hget (G->cvarh_vr_selfshot_damage);
-		float want = t0 * (qbi::cvar_hget (G->cvarh_vr_positional_damage) != 0.0f
-		                       ? qbi::cvar_hget (G->cvarh_vr_headshot_mult)
-		                       : 1.0f);
+		t0 = 4.0f * qvr::vr_selfshot_damage.value;
+		float want = t0 * (qvr::vr_positional_damage.value != 0.0f ? qvr::vr_headshot_mult.value : 1.0f);
 		t0 = (G->vr_ss_hits > G->vr_sst_hits0) && (G->vr_ss_part == qk::QVR_SS_PART_HEAD);
 		bi::sprintf (QS ("a shot at your head: struck part %g"), G->vr_ss_part);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -532,7 +525,7 @@ void VR_SST_Ordinary (Ent p)
 void VR_SelfShotTest_Frame ()
 {
 	QCPP_FN (VR_SelfShotTest_Frame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_selfshot_test);
+	float ask = qvr::vr_selfshot_test.value;
 	if (!QI (ask))
 	{
 		return;

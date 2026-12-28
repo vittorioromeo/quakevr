@@ -319,8 +319,7 @@ void VR_AGRF_Summary ()
 		                      t1,
 		                      F (OFS_RETURN))
 		             .id ();
-		if (((pose == 0.0f) || (pose == 2.0f) || (pose == 3.0f)) &&
-		    (qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_head) > 0.0f))
+		if (((pose == 0.0f) || (pose == 2.0f) || (pose == 3.0f)) && (qvr::vr_agrunt_ragfire_head.value > 0.0f))
 		{
 			bi::sprintf (QS ("%s; median within %g"), fl, qk::VR_AGRF_FACE_MEDIAN);
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((fm >= 0.0f) && (fm <= qk::VR_AGRF_FACE_MEDIAN)));
@@ -360,7 +359,7 @@ void VR_AGRF_Summary ()
 	        .bits ())));
 	float sm = qc::VR_AGRF_Quantile (shotBase, 0.5f);
 	float s90 = qc::VR_AGRF_Quantile (shotBase, 0.899999976f);
-	float cone = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_cone);
+	float cone = qvr::vr_agrunt_ragfire_cone.value;
 	// (The shots' median within 0.6 of the cone, no longer VR_AGRF_SHOT_MEDIAN's fixed 18: that was half of the cone's
 	// old 35. His promoted vr_agrunt_ragfire_cone 37.5 and ragrate's vr_agrunt_ragfire_rate 1 (more shots, each one let go
 	// anywhere in the wider cone) put it at 20, 66 shots; testfix1. 0.6 of 37.5: 22.5.)
@@ -391,10 +390,10 @@ void VR_AGRF_Frame ()
 		if (G->vr_agrf_case == 0.0f)
 		{
 			G->vr_agrf_home = E (p)->origin;
-			G->vr_agrf_on0 = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire);
-			G->vr_agrf_keep0 = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact);
-			G->vr_agrf_tmin0 = qbi::cvar_hget (G->cvarh_vr_knockdown_time_min);
-			G->vr_agrf_tmax0 = qbi::cvar_hget (G->cvarh_vr_knockdown_time_max);
+			G->vr_agrf_on0 = qvr::vr_agrunt_ragfire.value;
+			G->vr_agrf_keep0 = qvr::vr_agrunt_fall_keep_impact.value;
+			G->vr_agrf_tmin0 = qvr::vr_knockdown_time_min.value;
+			G->vr_agrf_tmax0 = qvr::vr_knockdown_time_max.value;
 			bi::cvar_set (QS ("vr_agrunt_fall_keep_impact"), QS ("100"));
 			// (ragfire2 night: this test is the light guns' rule, its rocket launcher never firing: vr_agrunt_ragfire_guns 0;
 			// test 248 covers every gun, vr_armedgrunt_ragaim_test.cpp)
@@ -410,9 +409,7 @@ void VR_AGRF_Frame ()
 			G->vr_agrf_downtime = 0.0f;
 			G->vr_agrf_shots = 0.0f;
 			// (one pose to look at: the strip, debugging)
-			G->vr_agrf_case = G->vr_agrf_mode != 0.0f
-			                      ? 0.0f
-			                      : qbi::max_ (0.0f, qbi::floor (qbi::cvar_hget (G->cvarh_vr_agrunt_test_from)));
+			G->vr_agrf_case = G->vr_agrf_mode != 0.0f ? 0.0f : qbi::max_ (0.0f, qbi::floor (qvr::vr_agrunt_test_from.value));
 			// (the goals' and the old drives' measures: RAGDOLL_GOALS.md)
 			bi::localcmd (QS ("vr_raggoals_stats reset\n"));
 		}

@@ -2,7 +2,6 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr_armedkinds.h"
-#include "vr/tunables/vr_tunables_agrunt.hpp"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
 #include "gview/vr_armedmon.h"
@@ -157,8 +156,8 @@ struct VR_AM_RigBaseAfter
 void VR_AM_Row (float k)
 {
 	QCPP_FN (VR_AM_Row);
-	// if((k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW) && !cvar_hget(cvarh_vr_ad_mounted))
-	if (adKnight (k) && !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+	// if((k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW) && !vr_ad_mounted)
+	if (adKnight (k) && !qvr::vr_ad_mounted.value)
 	{
 		// (AD's armed knights without AD's data: the knight; VR_AM_Resolve)
 		k = qk::VR_AM_KNIGHT;
@@ -525,8 +524,8 @@ float VR_AM_Resolve (float k)
 {
 	QCPP_FN (VR_AM_Resolve);
 	float ternary;
-	// return ((k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW) && !cvar_hget(cvarh_vr_ad_mounted)) ? VR_AM_KNIGHT : k;
-	if (adKnight (k) && !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+	// return ((k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW) && !vr_ad_mounted) ? VR_AM_KNIGHT : k;
+	if (adKnight (k) && !qvr::vr_ad_mounted.value)
 	{
 		ternary = qk::VR_AM_KNIGHT;
 		return ternary;
@@ -650,7 +649,7 @@ void VR_AM_Anim (Ent self, float a, float i, game::Fn next)
 		f = G->vr_am_f_atk + i;
 		if (G->vr_am_atk_stand != 0.0f)
 		{
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_atk_stand);
+			F (OFS_RETURN) = qvr::vr_agrunt_atk_stand.value;
 		}
 		if (G->vr_am_atk_stand && F (OFS_RETURN))
 		{
@@ -709,10 +708,10 @@ float VR_AM_Takes (Ent g_, float wid)
 	}
 	if (G->vr_am_takes_ranged == qk::VR_AM_TAKES_KNIGHTS)
 	{
-		float t0 = qbi::cvar_hget (G->cvarh_vr_agknight_ranged_pickup);
+		float t0 = qvr::vr_agknight_ranged_pickup.value;
 		if (!(t0 != 0.0f))
 		{
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_run_rangedknights);
+			F (OFS_RETURN) = qvr::vr_run_rangedknights.value;
 		}
 		ternary = QI (t0 || F (OFS_RETURN));
 	}

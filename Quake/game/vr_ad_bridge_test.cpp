@@ -215,7 +215,7 @@ void AD_Test (float request)
 			t2 = qc::AD_PlasmaFireSound ().bits ();
 			bi::bprint (bi::sprintf (QS ("adtest: Plasma Gun's shot sound %s (AD's data mounted %g)\n"),
 			                         t2,
-			                         qbi::cvar_hget (G->cvarh_vr_ad_mounted)));
+			                         qvr::vr_ad_mounted.value));
 		}
 		G->self = Ent (oself_77506);
 		return;

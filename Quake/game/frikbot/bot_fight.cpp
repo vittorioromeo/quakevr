@@ -662,7 +662,7 @@ glm::vec3 bot_aim_point (Ent self, Ent e)
 {
 	QCPP_FN (bot_aim_point);
 	glm::vec3 mid = (E (e)->absmin + E (e)->absmax) * 0.5f;
-	float scale = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_bot_aim_error));
+	float scale = qbi::max_ (0.0f, qvr::vr_bot_aim_error.value);
 	if (scale <= 0.0f)
 	{
 		return mid;
@@ -698,7 +698,7 @@ float bot_fire_ready (Ent self)
 	{
 		self.set (&qfields::vr_botreact_of, self->enemy);
 		t0 = QI (qc::bot_react (self));
-		t0 = QI (QF (t0) * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_bot_reaction)));
+		t0 = QI (QF (t0) * qbi::max_ (0.0f, qvr::vr_bot_reaction.value));
 		t1 = QCPP_ADDRESS (self, fld::vr_botreact_at, 431068);
 		QCPP_STOREP (t1, QI (G->time + QF (t0)));
 		self.set (&qfields::vr_botburst_until, 0.0f);
@@ -715,7 +715,7 @@ float bot_fire_ready (Ent self)
 		{
 			t1 = QI (self->vr_botburst_until);
 			float t2 = qc::bot_pause (self);
-			t1 = QI (G->time < (QF (t1) + (t2 * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_bot_reaction)))));
+			t1 = QI (G->time < (QF (t1) + (t2 * qbi::max_ (0.0f, qvr::vr_bot_reaction.value))));
 		}
 		if (QF (t0) && QF (t1))
 		{
@@ -732,7 +732,7 @@ float bot_fire_ready (Ent self)
 float bot_windup (Ent b)
 {
 	QCPP_FN (bot_windup);
-	float t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_bot_swing_windup));
+	float t0 = qbi::max_ (0.0f, qvr::vr_bot_swing_windup.value);
 	return t0 * qc::bot_by_skill (E (b)->b_skill, 1.0f, 0.75f, 0.5f, 0.25f);
 }
 
@@ -810,7 +810,7 @@ void bot_parry_frame (Ent self)
 		if (a)
 		{
 			float sk = qbi::max_ (0.0f, qbi::min_ (3.0f, self->b_skill));
-			float chance = qbi::cvar_hget (G->cvarh_vr_bot_parry_chance);
+			float chance = qvr::vr_bot_parry_chance.value;
 			if (chance < 0.0f)
 			{
 				chance = sk == 0.0f ? 25.0f : (sk == 1.0f ? 50.0f : (sk == 2.0f ? 75.0f : 90.0f));
@@ -834,7 +834,7 @@ void bot_parry_frame (Ent self)
 		}
 	}
 	float want = (G->time >= self->vr_botparry_at) && (G->time < self->vr_botparry_until);
-	float ease = qbi::cvar_hget (want != 0.0f ? G->cvarh_vr_flat_parry_in_time : G->cvarh_vr_flat_parry_out_time);
+	float ease = want != 0.0f ? qvr::vr_flat_parry_in_time.value : qvr::vr_flat_parry_out_time.value;
 	float was = self->vr_botparry;
 	self.set (&qfields::vr_botparry,
 	          ease > 0.0f
@@ -907,7 +907,7 @@ float bot_reach_valid (Ent e, float vh)
 	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		return (E (e)->health > 0.0f && !(((E (e)->weapon * (vh != 0.0f)) + (E (e)->weapon2 * (vh == 0.0f))) == 0.0f)) &&
-		       qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp) && qbi::cvar_hget (G->cvarh_vr_player_disarm_grab);
+		       qvr::vr_player_disarm_pvp.value && qvr::vr_player_disarm_grab.value;
 	}
 	// (removed: ED_Free clears its model, not its handtouch: mpreview D6)
 	return (E (e)->handtouch.num () != I (616)) && E (e)->modelindex;
@@ -1295,7 +1295,7 @@ void bot_offhand_ai ()
 	float mw = E (G->self)->weapon + (E (G->self)->weapon2 * 0.0f);
 	// float mf = VRGetEntWeaponFlags(self, cVR_MainHand);
 	float mf = E (G->self)->weaponflags + (E (G->self)->weaponflags2 * 0.0f);
-	float dual = qbi::cvar_hget (G->cvarh_vr_bot_dual_wield) != 0.0f;
+	float dual = qvr::vr_bot_dual_wield.value != 0.0f;
 	if (ow != WID_FIST)
 	{
 		// float of = VRGetEntWeaponFlags(self, cVR_OffHand);
@@ -1361,7 +1361,7 @@ void bot_offhand_ai ()
 	    (qbi::vlen (E (en)->origin - E (G->self)->origin) < qk::BOT_PUNCH_RANGE))
 	{
 		if ((float)((int)E (en)->flags & (int)qk::FL_CLIENT) && (G->time >= E (G->self)->vr_botreach_next) &&
-		    qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp) && qbi::cvar_hget (G->cvarh_vr_player_disarm_grab))
+		    qvr::vr_player_disarm_pvp.value && qvr::vr_player_disarm_grab.value)
 		{
 			float vh = ((E (en)->weapon + (E (en)->weapon2 * 0.0f)) == 0.0f) != 0.0f ? qk::cVR_OffHand : qk::cVR_MainHand;
 			glm::vec3 p = qc::bot_reach_point (Ent (en), vh);

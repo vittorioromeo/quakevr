@@ -38,7 +38,7 @@ float VR_Deflect_IsProjectile (Ent e)
 float VR_Deflect_Need (Ent b)
 {
 	QCPP_FN (VR_Deflect_Need);
-	float share = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_speed));
+	float share = qbi::max_ (0.0f, qvr::vr_deflect_speed.value);
 	if (E (b)->mh_thing == qk::VR_MTHING_FIST)
 	{
 		share = qbi::max_ (share, qk::VR_BAT_FIST);
@@ -59,10 +59,10 @@ float VR_Deflect_SwingWhy (Ent b)
 	}
 	else
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_deflect_swing) != 0.0f)
+		if (qvr::vr_deflect_swing.value != 0.0f)
 		{
 			v = bi::meleewristspeed (b);
-			need = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_wrist));
+			need = qbi::max_ (0.0f, qvr::vr_deflect_wrist.value);
 			if (v < need)
 			{
 				why = qk::VR_BAT_WHY_WRIST;
@@ -70,7 +70,7 @@ float VR_Deflect_SwingWhy (Ent b)
 			else
 			{
 				v = bi::meleerun (b, 1.0f);
-				need = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_run));
+				need = qbi::max_ (0.0f, qvr::vr_deflect_run.value);
 				if (v < need)
 				{
 					why = qk::VR_BAT_WHY_RUN;
@@ -147,7 +147,7 @@ float VR_Deflect_Gravity (Ent e)
 	{
 		return 0.0f;
 	}
-	float g_ = qbi::cvar_hget (G->cvarh_sv_gravity);
+	float g_ = ::sv_gravity.value;
 	if (E (e)->gravity != 0.0f)
 	{
 		g_ = g_ * E (e)->gravity;
@@ -161,7 +161,7 @@ glm::vec3 VR_Deflect_Assist (Ent e, glm::vec3 xDir, float xSpeed, Ent xThrower)
 	QCPP_FN (VR_Deflect_Assist);
 	float t2 = F (79345); // (read before written on a path: the VM's slot)
 	float t0;
-	float share = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_aim_assist)));
+	float share = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_deflect_aim_assist.value));
 	if (share <= 0.0f)
 	{
 		return xDir;
@@ -375,9 +375,8 @@ void VR_Deflect_Bat ()
 	}
 	float into = qdot (w, n);
 	glm::vec3 along = w - (n * into);
-	// vector v = vbat + n * (fabs(into) * min(1, max(0, cvar_hget(cvarh_vr_deflect_bounce)))) + along * (1 - VR_BAT_GRIP);
-	glm::vec3 v = (vbat + (n * (qbi::fabs (into) *
-	                            qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_bounce)))))) +
+	// vector v = vbat + n * (fabs(into) * min(1, max(0, vr_deflect_bounce))) + along * (1 - VR_BAT_GRIP);
+	glm::vec3 v = (vbat + (n * (qbi::fabs (into) * qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_deflect_bounce.value))))) +
 	              (along * 0.800000012f);
 	float speed = qbi::vlen (v);
 	if (speed < 1.0f)
@@ -403,7 +402,7 @@ void VR_Deflect (float xHand, Ent b)
 	const Ent self = game::self ();
 	int ternary;
 	glm::vec3 v0;
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_deflect)))
+	if (!QI (qvr::vr_deflect.value))
 	{
 		return;
 	}
@@ -469,15 +468,15 @@ void VR_Deflect (float xHand, Ent b)
 			b.set (&qfields::bat_newest, G->time);
 		}
 	}
-	float window = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_window));
-	float logging = qbi::cvar_hget (G->cvarh_developer) >= 1.0f;
+	float window = qbi::max_ (0.0f, qvr::vr_deflect_window.value);
+	float logging = ::developer.value >= 1.0f;
 	// (bat_t[bat_i], without the array's accessor call)
 	if (((G->time - E (b)->bat_newest) > window) && (!logging))
 	{
 		// no batting swing lately
 		return;
 	}
-	float radius = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_radius));
+	float radius = qbi::max_ (0.0f, qvr::vr_deflect_radius.value);
 	float dt = qbi::max_ (G->frametime, 0.0109999999f);
 	RadiusList inRange ((self->handpos * float (xHand != qk::cVR_OffHand)) +
 	                        (self->offhandpos * float (xHand == qk::cVR_OffHand)),
@@ -648,8 +647,8 @@ void VR_Deflect (float xHand, Ent b)
 void VR_Heartbeat (Ent self)
 {
 	QCPP_FN (VR_Heartbeat);
-	if (!qbi::cvar_hget (G->cvarh_vr_heartbeat) || !self->ishuman || (self->health <= 0.0f) ||
-	    (self->health >= 30.0f) || (G->time < self->vr_heartbeat_time))
+	if (!qvr::vr_heartbeat.value || !self->ishuman || (self->health <= 0.0f) || (self->health >= 30.0f) ||
+	    (G->time < self->vr_heartbeat_time))
 	{
 		return;
 	}

@@ -98,7 +98,7 @@ glm::vec3 VR_FlareGun_Muzzle (Ent self, float xHand, float xBarrel)
 void VR_Flare_Log (Ent f, game::Str xWhy)
 {
 	QCPP_FN (VR_Flare_Log);
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		float t90 = qbi::max_ (0.0f, E (f)->vr_flare_end - G->time);
 		bi::dprint (bi::sprintf (QS ("flaregun: flare %s at %v (state %g, burns %.1f s more)\n"),
@@ -161,7 +161,7 @@ void VR_Flare_Stick (Ent f, glm::vec3 n, glm::vec3 dir, float xKeepEnd)
 	}
 	if (!QI (xKeepEnd))
 	{
-		f.set (&qfields::vr_flare_end, G->time + qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_flare_stick_time)));
+		f.set (&qfields::vr_flare_end, G->time + qbi::max_ (0.5f, qvr::vr_flare_stick_time.value));
 	}
 	qc::VR_Flare_Hiss (f);
 	qc::VR_Flare_Log (f, game::Str (n.z > 0.699999988f ? QS ("lies on the floor").id () : QS ("stuck in a wall").id ()));
@@ -182,7 +182,7 @@ void VR_Flare_Drop (Ent f, Ent xFrom)
 	f.set (&qfields::avelocity, qc::randomVec (200.0f));
 	if (E (f)->vr_flare_end < (G->time + 1.0f))
 	{
-		f.set (&qfields::vr_flare_end, G->time + qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_flare_stick_time)));
+		f.set (&qfields::vr_flare_end, G->time + qbi::max_ (0.5f, qvr::vr_flare_stick_time.value));
 	}
 }
 
@@ -190,7 +190,7 @@ void VR_Flare_Drop (Ent f, Ent xFrom)
 void VR_Flare_Ignite (Ent f, Ent e)
 {
 	QCPP_FN (VR_Flare_Ignite);
-	if ((qbi::cvar_hget (G->cvarh_vr_flare_burn) != 0.0f) && qc::VR_Burn_Can (e))
+	if ((qvr::vr_flare_burn.value != 0.0f) && qc::VR_Burn_Can (e))
 	{
 		QSETV (OFS_RETURN, qbi::normalize (E (f)->velocity));
 		qc::VR_Burn_Ignite (e, E (f)->owner, E (f)->origin, QV (OFS_RETURN), qk::VR_BURN_NAIL);
@@ -209,8 +209,8 @@ void VR_Flare_Strike (Ent f, Ent e)
 	QCPP_FN (VR_Flare_Strike);
 	f.set (&qfields::vr_flare_struck, 1.0f);
 	G->vr_fg_hits = G->vr_fg_hits + 1.0f;
-	float dmg = qc::VR_WpnDmg (E (f)->owner, G->cvarh_vr_dmg_flaregun, 6.0f);
-	float burn = qbi::cvar_hget (G->cvarh_vr_flare_burn) != 0.0f;
+	float dmg = qc::VR_WpnDmg (E (f)->owner, qvr::vr_dmg_flaregun.value, 6.0f);
+	float burn = qvr::vr_flare_burn.value != 0.0f;
 	// (before its damage: a piece it lights burns, not bursts)
 	qc::VR_Flare_Ignite (f, e);
 	if (burn && ((E (e)->th_die == game::Fn (fnum::barrel_explode)) ||
@@ -221,7 +221,7 @@ void VR_Flare_Strike (Ent f, Ent e)
 		G->vr_fg_booms = G->vr_fg_booms + 1.0f;
 		qc::VR_Flare_Log (f, QS ("set off an explosive box"));
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
+	if (qvr::vr_debug_shots.value != 0.0f)
 	{
 		bi::dprint (
 		    bi::sprintf (QS ("flaregun: flare hit %s: %g (health %g)\n"), E (e)->classname.bits (), dmg, E (e)->health));
@@ -316,12 +316,12 @@ void VR_Flare_Drift (Ent f)
 	f.set (&qfields::skin, qk::VR_FLARE_AIR);
 	f.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	glm::vec3 v = E (f)->velocity * 0.0500000007f;
-	v.z = 0.0f - qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_flare_air_fall));
+	v.z = 0.0f - qbi::max_ (1.0f, qvr::vr_flare_air_fall.value);
 	f.set (&qfields::velocity, v);
 	// (its cap down: it hangs under its chute)
 	f.set (&qfields::angles, glm::vec3 (90.0f, 0.0f, 0.0f));
 	QSETF (f, fld::angles_y, 269549, qbi::random () * 360.0f);
-	f.set (&qfields::vr_flare_end, G->time + qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_flare_air_time)));
+	f.set (&qfields::vr_flare_end, G->time + qbi::max_ (0.5f, qvr::vr_flare_air_time.value));
 	qc::VR_Flare_Hiss (f);
 	qc::VR_Flare_Log (f, QS ("drifts down"));
 }
@@ -418,7 +418,7 @@ void VR_Flare_Think ()
 	if (self->vr_flare_state == qk::VR_FLARE_AIR)
 	{
 		float t = G->time - self->vr_flare_born;
-		float fall = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_flare_air_fall));
+		float fall = qbi::max_ (1.0f, qvr::vr_flare_air_fall.value);
 		// (about 0.15 of its fall at most)
 		QSETF (G->self,
 		       fld::velocity,
@@ -443,7 +443,7 @@ Ent VR_Flare_Launch (Ent self, glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, gl
 	Ent (f).set (&qfields::owner, self);
 	Ent (f).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	Ent (f).set (&qfields::solid, qk::SOLID_BBOX);
-	Ent (f).set (&qfields::gravity, qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_flaregun_gravity)));
+	Ent (f).set (&qfields::gravity, qbi::max_ (0.00999999978f, qvr::vr_flaregun_gravity.value));
 	bi::setmodel (Ent (f), QS ("progs/vr_flare.mdl"));
 	bi::setsize (Ent (f), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (f), xFrom);
@@ -459,7 +459,7 @@ Ent VR_Flare_Launch (Ent self, glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, gl
 	// (still flying then: lost somewhere, out)
 	Ent (f).set (&qfields::vr_flare_end, G->time + 10.0f);
 	Ent (f).set (&qfields::vr_flare_up,
-	             float (xDir.z >= qbi::sin (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flare_air_pitch)) * 0.0174532998f)));
+	             float (xDir.z >= qbi::sin (qbi::max_ (0.0f, qvr::vr_flare_air_pitch.value) * 0.0174532998f)));
 	Ent (f).set (&qfields::skin, qk::VR_FLARE_FLYING);
 	// (its move meets corpses, ragdolls knocked down or dead, gibs: they catch fire, as from a lava nail)
 	qc::VR_Proj_Mark (Ent (f));
@@ -471,7 +471,7 @@ Ent VR_Flare_Launch (Ent self, glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, gl
 float VR_Flare_Lit (Ent f)
 {
 	QCPP_FN (VR_Flare_Lit);
-	return (E (f)->vr_flare_state == qk::VR_FLARE_STUCK) && (qbi::cvar_hget (G->cvarh_vr_flare_burn) != 0.0f) &&
+	return (E (f)->vr_flare_state == qk::VR_FLARE_STUCK) && (qvr::vr_flare_burn.value != 0.0f) &&
 	       (G->time < (E (f)->vr_flare_end - qk::VR_FLARE_FADE));
 }
 
@@ -500,16 +500,15 @@ void W_FireFlareGun (Ent self, float xHand)
 		       (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
 	}
 	glm::vec3 dir = G->v_forward;
-	float speed = qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_flaregun_speed));
+	float speed = qbi::max_ (100.0f, qvr::vr_flaregun_speed.value);
 	if ((!player) && self->enemy.bits ())
 	{
 		float d = qbi::vlen (E (self->enemy)->origin - from);
-		float g_ = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_flaregun_gravity)) *
-		           qbi::cvar_hget (G->cvarh_sv_gravity);
+		float g_ = qbi::max_ (0.00999999978f, qvr::vr_flaregun_gravity.value) * ::sv_gravity.value;
 		dir.z = dir.z + qbi::min_ (0.200000003f, (g_ * d) / ((2.0f * speed) * speed));
 		dir = qbi::normalize (dir);
 	}
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_flaregun_volume);
+	F (OFS_RETURN) = qvr::vr_flaregun_volume.value;
 	float vol = qbi::max_ (0.0f, qbi::min_ (4.0f, F (OFS_RETURN)));
 	float t4 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
 	qc::sound_pitch (self, t4, QS ("weapons/grenade.wav"), vol, qk::ATTN_NORM, 122.0f + (qc::crandom () * 4.0f));
@@ -553,10 +552,10 @@ void W_FireFlareGun (Ent self, float xHand)
 		G->vr_fg_lastfwd = qc::VRGetWeaponFireRotFwd (self, xHand);
 		G->vr_fg_lastbarrel = barrel;
 	}
-	float t3 = qbi::cvar_hget (G->cvarh_vr_debug_shots);
+	float t3 = qvr::vr_debug_shots.value;
 	if (!(t3 != 0.0f))
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_developer);
+		F (OFS_RETURN) = ::developer.value;
 	}
 	if (t3 || F (OFS_RETURN))
 	{
@@ -588,7 +587,7 @@ void VR_FlareGun_Attack (Ent self, float xHand, float, int xOutAttackFinished)
 	{
 		self.set (&qfields::vr_fg_rearm, 1.0f);
 	}
-	float cool = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_flaregun_cooldown));
+	float cool = qbi::max_ (0.0500000007f, qvr::vr_flaregun_cooldown.value);
 	if (qc::VRGetWeaponClip (self, xHand) < 1.0f)
 	{
 		qc::sound (self,
@@ -600,10 +599,10 @@ void VR_FlareGun_Attack (Ent self, float xHand, float, int xOutAttackFinished)
 		QCPP_STOREP (xOutAttackFinished, QI (G->time + cool));
 		G->vr_fg_dry = G->vr_fg_dry + 1.0f;
 		qc::VR_OneUse_SpentIn (self, xHand, true); // the one-use weapons' spent tell again (oneusecues)
-		float t3 = qbi::cvar_hget (G->cvarh_vr_debug_shots);
+		float t3 = qvr::vr_debug_shots.value;
 		if (!(t3 != 0.0f))
 		{
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_developer);
+			F (OFS_RETURN) = ::developer.value;
 		}
 		if (t3 || F (OFS_RETURN))
 		{
@@ -718,7 +717,7 @@ void VR_FlareGun_OnCrate (Ent xCrate, float i)
 		}
 		return;
 	}
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("flaregun: one on crate %g at %v\n"), i, E (g_)->origin));
 	}

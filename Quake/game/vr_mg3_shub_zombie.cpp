@@ -43,7 +43,7 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	QCPP_FN (MG3_SZombie_Setup);
 	self.set (&qfields::classname, QS ("monster_zombie"));
 	self.set (&qfields::mg3_szombie, 1.0f);
-	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, qk::MG3_ZOMBIE_PAINE12, G->zombie_paine13);
+	qc::VR_Knockdown_SetupOwn (self, qk::MG3_ZOMBIE_PAINE12, G->zombie_paine13);
 	self.set (&qfields::health, 60.0f);
 	self.set (&qfields::max_health, 60.0f);
 	self.set (&qfields::inpain, 2.0f);

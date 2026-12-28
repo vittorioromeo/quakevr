@@ -13,7 +13,6 @@
 #include "gview/vr_arena_coop_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
-#include "../vr/tunables/vr_tunables_misc_a.hpp"
 #include "../vr/vr_fallencam.hpp"
 #include "../vr/vr_hull.hpp"
 #include "../vr/vr_api_content.h"
@@ -72,7 +71,7 @@ void amounts ()
 	const float foes = 1.0f + qvr::vr_arena_coop_foes.value;
 	check (qc::VR_ARENA_Players () == 2.0f, "two players counted");
 	check (qc::VR_ARENA_Crowd (0.5f) == 1.5f, "a second player adds the tunable's share");
-	const float cap = qc::clamp (qbi::cvar_hget (G->cvarh_vr_arena_alive_cap), 1.0f, 40.0f);
+	const float cap = qc::clamp (qvr::vr_arena_alive_cap.value, 1.0f, 40.0f);
 	check (G->ar_pool == qbi::min_ (40.0f, qc::VR_ARENA_SkillWhole (cap * foes)), "more foes at once with two players");
 	const float two = bi::arenadirplan (G->ar_wave, 0.0f);
 	const float one = bi::arenadirplan (G->ar_wave, 1.0f);

@@ -195,7 +195,7 @@ void HandBlow (Ent p, glm::vec3 at, glm::vec3 dir, float sp)
 	b.set (&qfields::mh_vgrip_last, dir * sp);
 	b.set (&qfields::mh_n, 1.0f);
 	b.set (&qfields::mh_core, core);
-	b.set (&qfields::mh_strength, core * qbi::cvar_hget (G->cvarh_vr_melee_punch_mult));
+	b.set (&qfields::mh_strength, core * qvr::vr_melee_punch_mult.value);
 	b.set (&qfields::mh_pp_0_, at - dir * (sp * m2u / 72.0f));
 	b.set (&qfields::mh_cp_0_, at);
 	p.set (&qfields::handpos, at);
@@ -241,7 +241,7 @@ void Punch (Ent p, Ent g_, float sp, bool onGun)
 		            PR_GetString (G->vr_agbc_why.id ()));
 	if (struck || E (g_)->vr_knockdown != 0.0f)
 		return;
-	const float damage = qc::VRMeleeDmg (p, 1.0f, qbi::cvar_hget (G->cvarh_vr_dmg_fist));
+	const float damage = qc::VRMeleeDmg (p, 1.0f, qvr::vr_dmg_fist.value);
 	const SelfScope selfScope (p);
 	qc::VR_Hit_Begin (1.0f, 1.0f, at, dir); // (QVR_HITKIND_MELEE, the main hand)
 	qc::T_Damage_VRMelee (g_, p, p, damage);
@@ -488,8 +488,8 @@ void VR_AGOT_Frame ()
 		for (int i = 0; i < mg::paramCount; i++)
 			ot.kept[i] = mg::setting (mg::armedogreGroup, static_cast<mg::Param> (i)).value;
 		ot.flagsWas = E (p)->flags;
-		ot.yankWas = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_yank);
-		ot.kindWas = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
+		ot.yankWas = qvr::vr_agrunt_disarm_yank.value;
+		ot.kindWas = qvr::vr_agrunt_test_kind.value;
 		ot.craterWas = (float)Cvar_VariableValue ("vr_geomod");
 		SetCvar ("vr_agrunt_disarm_yank", 0.0f);
 		SetCvar ("vr_geomod", 0.0f); // (an ogre's stray grenade cratered the floor: every later one fell in the hole)

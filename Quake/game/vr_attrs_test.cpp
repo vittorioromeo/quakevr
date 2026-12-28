@@ -109,21 +109,21 @@ float VR_ATT_Tunable (float which)
 	QCPP_FN (VR_ATT_Tunable);
 	if (which == 0.0f)
 	{
-		return qbi::cvar_hget (G->cvarh_vr_elite_firerate);
+		return qvr::vr_elite_firerate.value;
 	}
 	if (which == 1.0f)
 	{
-		return qbi::cvar_hget (G->cvarh_vr_elite_reaction);
+		return qvr::vr_elite_reaction.value;
 	}
 	if (which == 2.0f)
 	{
-		return qbi::cvar_hget (G->cvarh_vr_elite_accuracy);
+		return qvr::vr_elite_accuracy.value;
 	}
 	if (which == 3.0f)
 	{
-		return qbi::cvar_hget (G->cvarh_vr_elite_aggression);
+		return qvr::vr_elite_aggression.value;
 	}
-	return qbi::cvar_hget (G->cvarh_vr_elite_speed);
+	return qvr::vr_elite_speed.value;
 }
 
 // vr_attrs_test.qc:64
@@ -131,7 +131,7 @@ float VR_ATT_SwingLength (Ent g_)
 {
 	QCPP_FN (VR_ATT_SwingLength);
 	g_.set (&qfields::vr_ag_act, qk::VR_AGP_SWING);
-	int t0 = QI (qbi::min_ (1.0f, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_agrunt_melee_speed))));
+	int t0 = QI (qbi::min_ (1.0f, qbi::max_ (0.100000001f, qvr::vr_agrunt_melee_speed.value)));
 	t0 = QI (QF (t0) * qc::VR_Attr_Mult (g_, qk::VR_ATTR_ST_MELEE));
 	g_.set (&qfields::vr_ag_act_speed, QF (t0));
 	float len = qc::VR_AGP_Length (g_);
@@ -214,14 +214,14 @@ void VR_ATT_Kind (float kind)
 	t2 = qc::VR_ATT_Knob (Ent (n), 4.0f) * 1.25f;
 	F (OFS_RETURN) = qc::VR_ATT_Near (t1, t2);
 	qc::VR_AGT_Check (Str (QI (t0)), F (OFS_RETURN));
-	float hk = qbi::cvar_hget (G->cvarh_vr_elite_health);
+	float hk = qvr::vr_elite_health.value;
 	bi::sprintf (QS ("elite: %s: health %g from %g (x%g), turning %g from %g"), kn, E (e)->health, h0, hk, E (e)->yaw_speed, y0);
 	t0 = E (e)->health;
 	t1 = F (OFS_RETURN);
 	t0 = t0 == qbi::ceil (h0 * hk);
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qc::VR_ATT_Near (E (e)->yaw_speed, y0 * qbi::cvar_hget (G->cvarh_vr_elite_turn));
+		F (OFS_RETURN) = qc::VR_ATT_Near (E (e)->yaw_speed, y0 * qvr::vr_elite_turn.value);
 	}
 	qc::VR_AGT_Check (Str (QI (t1)), float (t0 && F (OFS_RETURN)));
 	float body = E (n)->vr_hum_look != 0.0f ? E (n)->vr_hum_look : kind * 16.0f;
@@ -239,13 +239,13 @@ void VR_ATT_Kind (float kind)
 	qc::VR_AGT_Check (Str (QI (t1)), float (t0 && t2));
 	float ls = qc::VR_ATT_SwingLength (Ent (e));
 	float ln = qc::VR_ATT_SwingLength (Ent (n));
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_elite_melee);
+	F (OFS_RETURN) = qvr::vr_elite_melee.value;
 	bi::sprintf (QS ("elite: %s: its swing %.3f s, ordinary %.3f s (x%g quicker)"), kn, ls, ln, F (OFS_RETURN));
 	t0 = ln > 0.0f;
 	t1 = F (OFS_RETURN);
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qc::VR_ATT_Near (ls * qbi::cvar_hget (G->cvarh_vr_elite_melee), ln);
+		F (OFS_RETURN) = qc::VR_ATT_Near (ls * qvr::vr_elite_melee.value, ln);
 	}
 	qc::VR_AGT_Check (Str (QI (t1)), float (t0 && F (OFS_RETURN)));
 	float shrugs = 0.0f;
@@ -257,7 +257,7 @@ void VR_ATT_Kind (float kind)
 		nshrugs = nshrugs + qc::VR_Attr_ShrugsPain (Ent (n));
 		i = i + 1.0f;
 	}
-	float want = 1.0f - qbi::cvar_hget (G->cvarh_vr_elite_pain);
+	float want = 1.0f - qvr::vr_elite_pain.value;
 	bi::sprintf (QS ("elite: %s: pains shrugged %.2f (want %.2f), the ordinary %g"), kn, shrugs / 400.0f, want, nshrugs);
 	F (OFS_PARM0) = (shrugs / 400.0f) - want;
 	t0 = F (OFS_RETURN);
@@ -323,7 +323,7 @@ void VR_ATT_Frame ()
 	QCPP_FN (VR_ATT_Frame);
 	float t2 = F (77519); // (read before written on a path: the VM's slot)
 	float skill0 = G->skill;
-	float spawn0 = qbi::cvar_hget (G->cvarh_vr_elite_spawn);
+	float spawn0 = qvr::vr_elite_spawn.value;
 	G->skill = 1.0f;
 	float kind = 0.0f;
 	while (frame.turn () && (kind < 4.0f))
@@ -344,7 +344,7 @@ void VR_ATT_Frame ()
 	if (QI (t1))
 	{
 		t2 = E (e)->health;
-		t2 = t2 == qbi::ceil (E (n)->health * qbi::cvar_hget (G->cvarh_vr_elite_health));
+		t2 = t2 == qbi::ceil (E (n)->health * qvr::vr_elite_health.value);
 	}
 	t1 = t1 && t2;
 	if (QI (t1))
@@ -486,16 +486,16 @@ void VR_ATL_Frame ()
 		             qk::VR_ATL_COUNT,
 		             bare);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((made == qk::VR_ATL_COUNT) && (bare == qk::VR_ATL_COUNT)));
-		float dyeFails = qbi::cvar_hget (G->cvarh_vr_test_humlook_dye);
+		float dyeFails = qvr::vr_test_humlook_dye.value;
 		bi::sprintf (QS ("elite lineup: every elite's clothes drawn gold (vr_humlook_dyetest: %g failed; -1 not run)"),
 		             dyeFails);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (dyeFails == 0.0f));
-		glowFails = qbi::cvar_hget (G->cvarh_vr_test_humlook_glow);
+		glowFails = qvr::vr_test_humlook_glow.value;
 		bi::sprintf (QS ("elite lineup: the marker on every elite, none on the others (vr_humlook_glowtest: %g failed; -1 not run)"),
 		             glowFails);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (glowFails == 0.0f));
 		// (elite3: its strength by the hall's light, lit)
-		G->vr_atl_lit_share = qbi::cvar_hget (G->cvarh_vr_test_humlook_glow_share);
+		G->vr_atl_lit_share = qvr::vr_test_humlook_glow_share.value;
 		i = 0.0f;
 		while (frame.turn () && (i < qk::VR_ATL_COUNT))
 		{
@@ -517,7 +517,7 @@ void VR_ATL_Frame ()
 	// if(vr_atl_frames == VR_ATL_SHOT + VR_ATL_ARMOUR + 4)
 	if (G->vr_atl_frames == 74.0f)
 	{
-		glowFails = qbi::cvar_hget (G->cvarh_vr_test_humlook_glow);
+		glowFails = qvr::vr_test_humlook_glow.value;
 		bi::sprintf (QS ("elite lineup, armoured: the marker on every elite's body and plates, none on the others' (%g failed)"),
 		             glowFails);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (glowFails == 0.0f));
@@ -536,10 +536,10 @@ void VR_ATL_Frame ()
 	// if(vr_atl_frames == VR_ATL_SHOT + VR_ATL_ARMOUR * 2 + 4)
 	if (G->vr_atl_frames == 104.0f)
 	{
-		glowFails = qbi::cvar_hget (G->cvarh_vr_test_humlook_glow);
-		float dim = qbi::cvar_hget (G->cvarh_vr_test_humlook_glow_share);
-		float adapt = qbi::cvar_hget (G->cvarh_vr_elite_glow_light_adapt);
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_elite_glow_light_floor);
+		glowFails = qvr::vr_test_humlook_glow.value;
+		float dim = qvr::vr_test_humlook_glow_share.value;
+		float adapt = qvr::vr_elite_glow_light_adapt.value;
+		F (OFS_RETURN) = qvr::vr_elite_glow_light_floor.value;
 		float least = qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN)));
 		bi::sprintf (QS ("elite lineup, dim: the marker still on every elite (%g failed), x%.2f of its strength against x%.2f lit (adapt %g, floor %g)"),
 		             glowFails,
@@ -587,7 +587,7 @@ float VR_Attr_TestOne (Ent e, float xElite, float xRow)
 	// AD data) they are dyed knights' looks (kind * 16), with them AD's own: it depends on the base, not the choice)
 	float ok = (((float)((int)t90 & (int)qk::VR_ATTR_ELITE) != 0.0f) == t1) && (E (e)->vr_mg3_infected == xRow) &&
 	           (E (e)->vr_ag_kind >= qk::VR_AM_DGUARD || dyed == (xElite != 0.0f)) &&
-	           qc::VR_ATT_Near (speed, xElite != 0.0f ? qbi::cvar_hget (G->cvarh_vr_elite_speed) : 1.0f);
+	           qc::VR_ATT_Near (speed, xElite != 0.0f ? qvr::vr_elite_speed.value : 1.0f);
 	if (!QI (ok))
 	{
 		float t92 = qc::VR_Attrs (e);

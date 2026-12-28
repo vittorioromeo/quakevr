@@ -153,8 +153,8 @@ void VR_PropImp_Blow (Ent e, Str xName, float xMult, float xHeft)
 	Ent (b).set (&qfields::mh_strength, 1.0f);
 	Ent (b).set (&qfields::mh_counter, 0.0f);
 	Ent (b).set (&qfields::mh_exhaust, 0.0f);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_dmg_fist);
-	t0 = t0 * qbi::cvar_hget (G->cvarh_vr_melee_dmg_multiplier);
+	float t0 = qvr::vr_dmg_fist.value;
+	t0 = t0 * qvr::vr_melee_dmg_multiplier.value;
 	float dmg = ((t0 * qc::VRMeleeDmgQuadMult (game::self ())) * xHeft) * xHeft;
 	glm::vec3 mid = (E (e)->absmin + E (e)->absmax) * 0.5f;
 	qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_OffHand, mid, qbi::normalize (mid - E (G->self)->origin));
@@ -526,9 +526,9 @@ void VR_PropImp_Run ()
 			s = s + 1.0f;
 		}
 	}
-	float ci = qbi::cvar_hget (G->cvarh_vr_crate_impact);
-	float ei = qbi::cvar_hget (G->cvarh_vr_explobox_impact);
-	float pi = qbi::cvar_hget (G->cvarh_vr_crate_piece_impact);
+	float ci = qvr::vr_crate_impact.value;
+	float ei = qvr::vr_explobox_impact.value;
+	float pi = qvr::vr_crate_piece_impact.value;
 	float r = 0.0f;
 	while (frame.turn () && (r < 9.0f))
 	{
@@ -903,7 +903,7 @@ void VR_PropImp_FtStep ()
 			bi::setorigin (Ent (t), E (t)->origin + glm::vec3 (0.0f, 0.0f, 4.0f));
 			Ent (t).set (&qfields::flags, E (t)->flags - (float)((int)E (t)->flags & (int)qk::FL_ONGROUND));
 			// (as heavy as the tank)
-			Ent (t).set (&qfields::vr_prop_mass, qbi::max_ (0.200000003f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_mass)));
+			Ent (t).set (&qfields::vr_prop_mass, qbi::max_ (0.200000003f, qvr::vr_adgun_tank_mass.value));
 			Ent (t).set (&qfields::carry_player, G->self);
 			qc::VR_Carry_Loose (Ent (t));
 			G->vr_propimp_ft_prop = Ent (t);
@@ -1124,7 +1124,7 @@ void VR_PropImp_FhStep ()
 			bi::setorigin (Ent (t), E (t)->origin + glm::vec3 (0.0f, 0.0f, 4.0f));
 			Ent (t).set (&qfields::flags, E (t)->flags - (float)((int)E (t)->flags & (int)qk::FL_ONGROUND));
 			// (as heavy as the head)
-			Ent (t).set (&qfields::vr_prop_mass, qbi::max_ (0.200000003f, qbi::cvar_hget (G->cvarh_vr_flail_mass)));
+			Ent (t).set (&qfields::vr_prop_mass, qbi::max_ (0.200000003f, qvr::vr_flail_mass.value));
 			G->vr_propimp_fh_prop = Ent (t);
 		}
 		else if (c == 7.0f)
@@ -1481,25 +1481,24 @@ float VR_GT_WeaponDamage (float xW)
 	int model = ternary;
 	if (xW == 0.0f)
 	{
-		ternary_77506 = qbi::cvar_hget (G->cvarh_vr_dmg_fist) * qbi::cvar_hget (G->cvarh_vr_melee_punch_mult);
+		ternary_77506 = qvr::vr_dmg_fist.value * qvr::vr_melee_punch_mult.value;
 	}
 	else
 	{
 		if (xW == 1.0f)
 		{
-			ternary_77507 = qbi::cvar_hget (G->cvarh_vr_dmg_axe);
+			ternary_77507 = qvr::vr_dmg_axe.value;
 		}
 		else
 		{
 			if (xW == 2.0f)
 			{
-				ternary_77508 = qbi::cvar_hget (G->cvarh_vr_crowbar_damage);
+				ternary_77508 = qvr::vr_crowbar_damage.value;
 			}
 			else
 			{
-				ternary_77508 = xW == 3.0f ? 30.0f * qbi::cvar_hget (G->cvarh_vr_sword_damage_mult)
-				                           : (30.0f * qbi::cvar_hget (G->cvarh_vr_sword_damage_mult)) *
-				                                 qbi::cvar_hget (G->cvarh_vr_admelee_heavy_damage);
+				ternary_77508 = xW == 3.0f ? 30.0f * qvr::vr_sword_damage_mult.value
+				                           : (30.0f * qvr::vr_sword_damage_mult.value) * qvr::vr_admelee_heavy_damage.value;
 			}
 			ternary_77507 = ternary_77508;
 		}
@@ -1508,7 +1507,7 @@ float VR_GT_WeaponDamage (float xW)
 	float base = ternary_77506;
 	float t0 = base * bi::weaponvalue (Str (model), QS ("w_meleedmg"));
 	t0 = t0 * bi::weightdamage (bi::weaponvalue (Str (model), QS ("w_mass")));
-	return t0 * qbi::cvar_hget (G->cvarh_vr_melee_dmg_multiplier);
+	return t0 * qvr::vr_melee_dmg_multiplier.value;
 }
 
 // vr_propimpact_test.qc:1061
@@ -1528,9 +1527,7 @@ float VR_GT_Row (float n)
 		                     ? 0.75f
 		                     : (s == 1.0f
 		                            ? 1.0f
-		                            : (s == 2.0f
-		                                   ? 1.75f
-		                                   : (s == 3.0f ? 2.25f : 2.25f * qbi::cvar_hget (G->cvarh_vr_counter_damage))));
+		                            : (s == 2.0f ? 1.75f : (s == 3.0f ? 2.25f : 2.25f * qvr::vr_counter_damage.value)));
 		int how = s == 0.0f ? QS ("light").id ()
 		                    : (s == 1.0f ? QS ("firm").id ()
 		                                 : (s == 2.0f ? QS ("hardest").id ()
@@ -1550,7 +1547,7 @@ float VR_GT_Row (float n)
 		G->vr_gt_kind = 0.0f;
 		G->vr_gt_quad = 1.0f;
 		t0 = qc::VR_GT_WeaponDamage (qw) * qs;
-		G->vr_gt_dmg = t0 * qbi::cvar_hget (G->cvarh_vr_quad_melee_damage);
+		G->vr_gt_dmg = t0 * qvr::vr_quad_melee_damage.value;
 		int t91 = qc::VR_GT_WeaponName (qw).id ();
 		G->vr_gt_name = game::Str (bi::sprintf (QS ("%s under Quad (x%.2f)"), QF (t91), qs).id ());
 		return 1.0f;
@@ -1602,11 +1599,10 @@ float VR_GT_Row (float n)
 		G->vr_gt_kind = 4.0f;
 		G->vr_gt_pk = qbi::floor (n / 2.0f);
 		float by = qc::mod (n, 2.0f) != 0.0f ? 2.0f : 1.0f;
-		t0 = qbi::cvar_hget (G->cvarh_vr_dmg_fist);
-		t0 = t0 * qbi::cvar_hget (G->cvarh_vr_carry_melee_mult);
+		t0 = qvr::vr_dmg_fist.value;
+		t0 = t0 * qvr::vr_carry_melee_mult.value;
 		t0 = t0 * bi::weightdamage (qc::VR_GT_PropMass (G->vr_gt_pk));
-		G->vr_gt_dmg = ((t0 * qbi::cvar_hget (G->cvarh_vr_melee_dmg_multiplier)) * by) *
-		               qbi::cvar_hget (G->cvarh_vr_carry_slam_damage);
+		G->vr_gt_dmg = ((t0 * qvr::vr_melee_dmg_multiplier.value) * by) * qvr::vr_carry_slam_damage.value;
 		int t94 = qc::VR_GT_PropName (G->vr_gt_pk).id ();
 		G->vr_gt_name = game::Str (bi::sprintf (QS ("%s slammed down (speed x%g)"), QF (t94), by).id ());
 		return 1.0f;
@@ -1698,11 +1694,11 @@ float VR_GT_Deliver (Ent m)
 		Ent (pr).set (&qfields::velocity, (glm::vec3 (0.0f, 0.0f, -1.0f) * G->vr_gt_speed) * m2u);
 		Ent (pr).set (&qfields::carry_letgo, G->self);
 		Ent (pr).set (&qfields::carry_letgo_time, G->time);
-		float least = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_prop_impact_min_speed) * m2u);
-		float t0 = qbi::cvar_hget (G->cvarh_vr_carry_throw_damage);
+		float least = qbi::max_ (1.0f, qvr::vr_prop_impact_min_speed.value * m2u);
+		float t0 = qvr::vr_carry_throw_damage.value;
 		t0 = t0 * bi::propvalue (Ent (pr), QS ("throw_dmg"));
-		t0 = t0 * qbi::cvar_hget (G->cvarh_vr_prop_impact_mult);
-		t0 = t0 * qbi::min_ ((G->vr_gt_speed * m2u) / least, qbi::cvar_hget (G->cvarh_vr_prop_impact_speed_max));
+		t0 = t0 * qvr::vr_prop_impact_mult.value;
+		t0 = t0 * qbi::min_ ((G->vr_gt_speed * m2u) / least, qvr::vr_prop_impact_speed_max.value);
 		mean = t0 * qc::VR_Prop_ImpactWeight (qc::VR_Thrown_Mass (Ent (pr)));
 	}
 	else
@@ -1712,7 +1708,7 @@ float VR_GT_Deliver (Ent m)
 		Ent (pr).set (&qfields::carry_thrown, G->time);
 		Ent (pr).set (&qfields::throwdmgspeed, qc::VR_Throw_DmgSpeed ());
 		Ent (pr).set (&qfields::vr_throw_2h, G->vr_gt_hands > 1.0f);
-		qc::SetThrownWeaponBaseDamage (Ent (pr), qbi::cvar_hget (G->cvarh_vr_carry_throw_damage));
+		qc::SetThrownWeaponBaseDamage (Ent (pr), qvr::vr_carry_throw_damage.value);
 		Ent (pr).set (&qfields::velocity, (dir * G->vr_gt_speed) * m2u);
 		mean = qc::VR_Thrown_Damage (Ent (pr), G->vr_gt_speed * m2u);
 	}
@@ -2120,7 +2116,7 @@ void VR_PropImp_TestFrame ()
 			G->self = Ent (oself);
 		}
 	}
-	float ask = qbi::cvar_hget (G->cvarh_vr_prop_impact_test);
+	float ask = qvr::vr_prop_impact_test.value;
 	if (!QI (ask))
 	{
 		return;
@@ -2175,7 +2171,7 @@ void VR_PropImp_TestFrame ()
 			}
 			bi::setorigin (G->vr_propimp_ft_at, E (G->self)->origin);
 			G->vr_propimp_ft_at.set (&qfields::angles, glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->angles.y);
-			G->vr_propimp_ft_rope = qbi::cvar_hget (G->cvarh_vr_adgun_tank_rope);
+			G->vr_propimp_ft_rope = qvr::vr_adgun_tank_rope.value;
 			bi::cvar_set (QS ("vr_adgun_tank_rope"), QS ("3"));
 			break;
 		case 5:
@@ -2191,7 +2187,7 @@ void VR_PropImp_TestFrame ()
 			}
 			bi::setorigin (G->vr_propimp_fh_at, E (G->self)->origin);
 			G->vr_propimp_fh_at.set (&qfields::angles, glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->angles.y);
-			G->vr_propimp_fh_chain = qbi::cvar_hget (G->cvarh_vr_flail_chain);
+			G->vr_propimp_fh_chain = qvr::vr_flail_chain.value;
 			G->vr_propimp_fh_health = E (G->self)->health;
 			bi::cvar_set (QS ("vr_flail_chain"), QS ("2"));
 			break;

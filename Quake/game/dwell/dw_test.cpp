@@ -1417,7 +1417,7 @@ void DW_ChargeTest_Think ()
 	// (its refire over: it may attack)
 	if (G->dw_ct_step == 1.0f)
 	{
-		if ((G->time < E (p)->attack_finished) || (qbi::cvar_hget (G->cvarh_vr_dw_lance_charge) != 1.0f))
+		if ((G->time < E (p)->attack_finished) || (qvr::vr_dw_lance_charge.value != 1.0f))
 		{
 			return;
 		}
@@ -1481,7 +1481,7 @@ void DW_ChargeTest_Think ()
 	// (the setting taken: the next frame's commands)
 	if (G->dw_ct_step == 10.0f)
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_dw_lance_charge) != 0.5f)
+		if (qvr::vr_dw_lance_charge.value != 0.5f)
 		{
 			return;
 		}
@@ -1578,7 +1578,7 @@ void DW_ChargeTest_Think ()
 void DW_ChargeTest (Ent p)
 {
 	QCPP_FN (DW_ChargeTest);
-	G->dw_ct_was = qbi::cvar_hget (G->cvarh_vr_dw_lance_charge);
+	G->dw_ct_was = qvr::vr_dw_lance_charge.value;
 	G->dw_lt_was = bi::cvar (QS ("vr_dw_lance_pole"));
 	bi::cvar_set (QS ("vr_dw_lance_pole"), QS ("1"));
 	qc::DW_ModelsTest (p, 207.0f);
@@ -1878,10 +1878,10 @@ void DW_RotaryTest_Think ()
 		float t1 = (t0 != 0.0f) && !qc::VR_Reload_SsgBreaks (Ent (p), h);
 		qc::VR_Test_Check (float (t0 && t1), QS ("it loads by hand (never broken open)"));
 		float tube = qc::VR_ClipSizeIn (Ent (p), h);
-		t0 = tube == qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_tube));
+		t0 = tube == qbi::rint (qvr::vr_ad_widowmaker_tube.value);
 		bi::sprintf (QS ("its tube the Widowmaker's (%g)"), tube);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		float handful = qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_handful));
+		float handful = qbi::rint (qvr::vr_ad_widowmaker_handful.value);
 		float loads = 0.0f;
 		float most = 0.0f;
 		float i = 0.0f;

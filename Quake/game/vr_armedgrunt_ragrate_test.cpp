@@ -7,7 +7,6 @@
 #include "decls/vr.h"
 #include "gview/vr_armedgrunt_ragrate_test.h"
 #include "game_fields.h"
-#include "../vr/tunables/vr_tunables_agrunt.hpp"
 
 #ifdef QVR_TESTS
 
@@ -63,10 +62,10 @@ void VR_AGRR_Frame ()
 	{
 		if (rr.cases == 0)
 		{
-			rr.keep[0] = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire);
-			rr.keep[1] = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact);
-			rr.keep[2] = qbi::cvar_hget (G->cvarh_vr_knockdown_time_min);
-			rr.keep[3] = qbi::cvar_hget (G->cvarh_vr_knockdown_time_max);
+			rr.keep[0] = qvr::vr_agrunt_ragfire.value;
+			rr.keep[1] = qvr::vr_agrunt_fall_keep_impact.value;
+			rr.keep[2] = qvr::vr_knockdown_time_min.value;
+			rr.keep[3] = qvr::vr_knockdown_time_max.value;
 			SetCvar (vm, kCvars[0], 1.0f);
 			SetCvar (vm, kCvars[1], 100.0f);
 			SetCvar (vm, kCvars[2], 40.0f);
@@ -117,7 +116,7 @@ void VR_AGRR_Frame ()
 		return;
 
 	// the verdict: its standing rate as the AI has it now (its firerate and skill), times vr_agrunt_ragfire_rate
-	const float rate = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_rate);
+	const float rate = qvr::vr_agrunt_ragfire_rate.value;
 	const game::Ent oldself = G->self;
 	G->self = g_;
 	const float fr = qc::VR_AGAI_FireRate (g_);

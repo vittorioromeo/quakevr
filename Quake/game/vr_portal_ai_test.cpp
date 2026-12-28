@@ -33,7 +33,7 @@ void VR_AI_TestFrame ()
 	float ask, nearest, distance, ternary, ternary_77505, pvs, physical, found, projectiles, pending, t0;
 	int player, m, e, blocker, block, trigger, destination;
 	glm::vec3 point, v0, v1;
-	ask = qbi::cvar_hget (G->cvarh_vr_portals_ai_test);
+	ask = qvr::vr_portals_ai_test.value;
 	if (((ask <= 0.0f) || G->deathmatch) || G->coop)
 	{
 		return;

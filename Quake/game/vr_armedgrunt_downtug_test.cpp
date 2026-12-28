@@ -156,8 +156,8 @@ float VR_AGDT_Next ()
 		{
 			return 0.0f;
 		}
-		a = qbi::cvar_hget (G->cvarh_scratch1);
-		b = qbi::cvar_hget (G->cvarh_scratch2);
+		a = ::scratch1.value;
+		b = ::scratch2.value;
 		t0 = a <= 0.0f;
 		if (!t0)
 		{
@@ -210,11 +210,11 @@ void VR_AGDT_Down ()
 		if ((G->vr_agdt_m == 0.0f) && (G->vr_agdt_ph == 0.0f) && (G->vr_agdt_try == 0.0f) &&
 		    ((G->vr_agdt_n + G->vr_agdt_nost) == 0.0f))
 		{
-			G->vr_agdt_keep_scale = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_downed_scale);
+			G->vr_agdt_keep_scale = qvr::vr_agrunt_tug_downed_scale.value;
 			bi::cvar_set (QS ("vr_agrunt_tug_downed_scale"), QS ("0"));
 			G->vr_agdt_home = E (p)->origin;
-			float a = qbi::cvar_hget (G->cvarh_scratch1);
-			float b = qbi::cvar_hget (G->cvarh_scratch2);
+			float a = ::scratch1.value;
+			float b = ::scratch2.value;
 			if (!(((a <= 0.0f) || (a == 1.0f)) && ((b <= 0.0f) || (b == 1.0f))))
 			{
 				// (the first wanted)
@@ -225,12 +225,12 @@ void VR_AGDT_Down ()
 					return;
 				}
 			}
-			if (!QI (qbi::cvar_hget (G->cvarh_vr_agrunt_debug)))
+			if (!QI (qvr::vr_agrunt_debug.value))
 			{
 				// (the engine's reading of the fist's gap: vr_agrunt_grab_gap)
 				bi::cvar_set (QS ("vr_agrunt_debug"), QS ("0.5"));
 			}
-			G->vr_agdt_keep_impact = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact);
+			G->vr_agdt_keep_impact = qvr::vr_agrunt_fall_keep_impact.value;
 			bi::cvar_set (QS ("vr_agrunt_fall_keep_impact"), QS ("100"));
 		}
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
@@ -288,7 +288,7 @@ void VR_AGDT_Down ()
 		bi::localcmd (QS ("-grabmain\n"));
 		bi::cvar_set (QS ("vr_mock_hand_to_absolute"), QS ("0"));
 		bi::cvar_set (QS ("vr_mock_hand_pull"), QS ("0"));
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) == 0.5f)
+		if (qvr::vr_agrunt_debug.value == 0.5f)
 		{
 			bi::cvar_set (QS ("vr_agrunt_debug"), QS ("0"));
 		}
@@ -308,7 +308,7 @@ void VR_AGDT_Down ()
 		G->vr_agdt_yank = 0.0f;
 		G->vr_agdt_lost = 0.0f;
 		G->vr_agdt_wonsum = 0.0f;
-		if (qbi::cvar_hget (G->cvarh_scratch1) <= 0.0f && qbi::cvar_hget (G->cvarh_scratch2) <= 0.0f)
+		if (::scratch1.value <= 0.0f && ::scratch2.value <= 0.0f)
 		{
 			snprintf (hd.msg,
 			          sizeof hd.msg,
@@ -353,14 +353,14 @@ void VR_AGDT_Down ()
 				r = qc::VR_KdTrig_Bump (qk::VR_KDT_TACKLE,
 				                        Ent (g_),
 				                        Ent (p),
-				                        qbi::cvar_hget (G->cvarh_vr_kdtrig_tackle_weight),
+				                        qvr::vr_kdtrig_tackle_weight.value,
 				                        back,
 				                        1.0f,
 				                        QS ("the test's charge"));
 				break;
 			case 2:
 				G->self = Ent (p);
-				r = qc::VR_FoeGrab_Lift (Ent (g_), qbi::cvar_hget (G->cvarh_vr_foegrab_lift_up), 1.0f);
+				r = qc::VR_FoeGrab_Lift (Ent (g_), qvr::vr_foegrab_lift_up.value, 1.0f);
 				G->self = Ent (oldself);
 				break;
 			default:
@@ -468,7 +468,7 @@ void VR_AGDT_Down ()
 			{
 				const float speed = qc::VR_AG_GrabSpeed (E (g_)->vr_ag_prop, Ent (p), seen, hd.goes - E (p)->velocity);
 				hd.rode++;
-				hd.fast += speed > qbi::cvar_hget (G->cvarh_vr_agrunt_grab_speed) ? 1 : 0;
+				hd.fast += speed > qvr::vr_agrunt_grab_speed.value ? 1 : 0;
 				hd.worst = qbi::max_ (hd.worst, speed);
 			}
 			hd.goes = goes;
@@ -519,7 +519,7 @@ void VR_AGDT_Down ()
 	{
 		G->vr_agdt_tugged = 1.0f;
 	}
-	if ((qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 1.0f) && (tp < 0.0599999987f))
+	if ((qvr::vr_agrunt_debug.value >= 1.0f) && (tp < 0.0599999987f))
 	{
 		int ternary_77535 = E (p)->mainhand_held ? E (E (p)->mainhand_held)->classname.id () : QS ("nothing").id ();
 		qc::VR_AGT_Print (Str (QI (
@@ -733,7 +733,7 @@ void VR_AGWS_Fire (glm::vec3 from, glm::vec3 dir)
 	else if ((G->vr_agws_s == 2.0f) || (G->vr_agws_s == 5.0f))
 	{
 		G->vr_agws_nail = qc::launch_spike (from, dir);
-		if (qbi::cvar_hget (G->cvarh_scratch3) > 0.0f)
+		if (::scratch3.value > 0.0f)
 		{
 			bi::traceline (from, from + (dir * 30.0f), 0.0f, Ent (pl));
 			qc::VR_AGT_Print (Str (QI (
@@ -769,13 +769,13 @@ void VR_AGWS_Fire (glm::vec3 from, glm::vec3 dir)
 		glm::vec3 spread = ternary_77512;
 		if (G->vr_agws_s == 3.0f)
 		{
-			ternary_77515 = G->cvarh_vr_dmg_super_shotgun;
+			ternary_77515 = qvr::vr_dmg_super_shotgun.value;
 		}
 		else
 		{
-			ternary_77515 = G->cvarh_vr_dmg_shotgun;
+			ternary_77515 = qvr::vr_dmg_shotgun.value;
 		}
-		G->vr_pellet_damage = qbi::cvar_hget (ternary_77515);
+		G->vr_pellet_damage = ternary_77515;
 		qc::VR_DamageCredit_FromHand (Ent (pl), Ent (pl), qk::cVR_MainHand);
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
 		G->vr_tracer_hand = qk::cVR_MainHand;
@@ -799,9 +799,9 @@ void VR_AGWS_Frame ()
 	{
 		if ((G->vr_agws_w == 0.0f) && (G->vr_agws_s == 0.0f) && (G->vr_agws_block == 0.0f))
 		{
-			G->vr_agws_keep_block = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_block);
-			G->vr_agws_keep_chance = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_chance);
-			G->vr_agws_keep_scale = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_chance_scale);
+			G->vr_agws_keep_block = qvr::vr_agrunt_shotdisarm_block.value;
+			G->vr_agws_keep_chance = qvr::vr_agrunt_shotdisarm_chance.value;
+			G->vr_agws_keep_scale = qvr::vr_agrunt_shotdisarm_chance_scale.value;
 			// (its weapon stays in its hand: every shot on it)
 			bi::cvar_set (QS ("vr_agrunt_shotdisarm_chance"), QS ("0"));
 			bi::cvar_set (QS ("vr_agrunt_shotdisarm_chance_scale"), QS ("0"));
@@ -834,7 +834,7 @@ void VR_AGWS_Frame ()
 		G->vr_agt_step = 1.0f;
 		return;
 	}
-	if (((qbi::cvar_hget (G->cvarh_scratch3) > 0.0f) && G->vr_agws_nail.bits ()) &&
+	if (((::scratch3.value > 0.0f) && G->vr_agws_nail.bits ()) &&
 	    QCPP_SEQ (E (G->vr_agws_nail)->classname, QS ("spike")) && (G->vr_agt_step == 2.0f))
 	{
 		t0 = qbi::vlen (E (G->vr_agws_nail)->origin - E (E (g_)->vr_ag_prop)->origin);
@@ -931,7 +931,7 @@ void VR_AGWS_Frame ()
 				if (!QI (t1))
 				{
 					t2 = (14.0f - stopped) + 1.0f;
-					t2 = t2 * qbi::cvar_hget (G->cvarh_vr_dmg_super_shotgun);
+					t2 = t2 * qvr::vr_dmg_super_shotgun.value;
 					t2 = dmg < (t2 * 3.0f);
 				}
 				t1 = t1 || t2;

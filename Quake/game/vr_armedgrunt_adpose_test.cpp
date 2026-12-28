@@ -187,14 +187,13 @@ void VR_AGAP_Frame ()
 	if (G->vr_agap_step == 0.0f)
 	{
 		G->vr_agap_row = 0.0f;
-		G->vr_agap_first = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch1) - 1.0f
-		                                                             : qk::VR_AM_DGUARD;
-		G->vr_agap_last = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f ? G->vr_agap_first : qk::VR_AM_DCROSSBOW;
+		G->vr_agap_first = ::scratch1.value > 0.0f ? ::scratch1.value - 1.0f : qk::VR_AM_DGUARD;
+		G->vr_agap_last = ::scratch1.value > 0.0f ? G->vr_agap_first : qk::VR_AM_DCROSSBOW;
 		G->vr_agap_set = 0.0f;
 		// VR_Test_BeginFlags("adpose", VR_TEST_LOUD | VR_TEST_QUIET);
 		qc::VR_Test_BeginFlags (QS ("adpose"), 3.0f);
 		G->vr_agap_keys = 0.0f;
-		if ((G->vr_agap_last >= qk::VR_AM_DGUARD) && !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+		if ((G->vr_agap_last >= qk::VR_AM_DGUARD) && !qvr::vr_ad_mounted.value)
 		{
 			qc::VR_AGAP_Fail (QS ("needs AD's data (vr_campaign_native ad first)"));
 			qc::VR_AGAP_End ();

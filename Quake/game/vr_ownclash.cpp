@@ -208,13 +208,13 @@ float VR_Clash_On (float xMat)
 	QCPP_FN (VR_Clash_On);
 	if (xMat == qk::VR_CLASH_GUN)
 	{
-		return float (qbi::cvar_hget (G->cvarh_vr_clash_ranged) != 0.0f);
+		return float (qvr::vr_clash_ranged.value != 0.0f);
 	}
 	if (xMat == qk::VR_CLASH_HAND)
 	{
 		return 0.0f;
 	}
-	return float (qbi::cvar_hget (G->cvarh_vr_clash_melee) != 0.0f);
+	return float (qvr::vr_clash_melee.value != 0.0f);
 }
 
 // vr_ownclash.qc:211
@@ -306,11 +306,11 @@ void VR_Clash_Lines ()
 			t0 = qbi::max_ (0.0f, qdot (va - vb, n));
 			float speed = t0 / qc::VRMetersToUnits ();
 			glm::vec3 x = (qa + qb) * 0.5f;
-			float need = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_speed));
+			float need = qbi::max_ (0.0f, qvr::vr_clash_speed.value);
 			if (speed < need)
 			{
 				G->vr_clash_slow = G->vr_clash_slow + 1.0f;
-				if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+				if (::developer.value != 0.0f)
 				{
 					t0 = qc::VR_Clash_MatName (xMa).bits ();
 					bi::dprint (bi::sprintf (QS ("clash: %s met %s at %v, %.2f m/s: under %.2f, none\n"),
@@ -326,9 +326,8 @@ void VR_Clash_Lines ()
 			// (1 at 4 m/s)
 			float k = qbi::min_ (2.0f, speed / 4.0f);
 			glm::vec3 dir = n + glm::vec3 (0.0f, 0.0f, 0.5f);
-			float vol = (0.300000012f + (0.349999994f * k)) * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_volume));
-			float amount = (20.0f * qbi::min_ (2.0f, speed / 3.0f)) *
-			               qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_sparks));
+			float vol = (0.300000012f + (0.349999994f * k)) * qbi::max_ (0.0f, qvr::vr_clash_volume.value);
+			float amount = (20.0f * qbi::min_ (2.0f, speed / 3.0f)) * qbi::max_ (0.0f, qvr::vr_clash_sparks.value);
 			float sent = qc::VR_Clash_Fx (G->self, xMa, xMb, x, dir, amount, vol, 4.0f);
 			G->vr_clash_n = G->vr_clash_n + 1.0f;
 			if (sent > 0.0f)
@@ -343,7 +342,7 @@ void VR_Clash_Lines ()
 			G->vr_clash_spd = speed;
 			G->vr_clash_sparked = sent;
 			G->vr_clash_vol = qbi::min_ (1.0f, vol * G->vr_clash_rvol);
-			float hk = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_haptics));
+			float hk = qbi::max_ (0.0f, qvr::vr_clash_haptics.value);
 			if (hk > 0.0f)
 			{
 				float amp = qbi::min_ (1.0f, (0.200000003f + (0.200000003f * k)) * hk);
@@ -351,7 +350,7 @@ void VR_Clash_Lines ()
 				bi::haptic (qk::cVR_MainHand, 0.0f, 0.0799999982f, freq, amp);
 				bi::haptic (qk::cVR_OffHand, 0.0f, 0.0799999982f, freq, amp);
 			}
-			if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+			if (::developer.value != 0.0f)
 			{
 				t0 = qc::VR_Clash_MatName (xMa).bits ();
 				bi::dprint (bi::sprintf (QS ("clash: %s on %s at %v, %.2f m/s: sparks %.0f, "),
@@ -381,7 +380,7 @@ void VR_Clash_Frame (Ent self)
 {
 	QCPP_FN (VR_Clash_Frame);
 	glm::vec3 ternary_77530, ternary_77542;
-	if (!qbi::cvar_hget (G->cvarh_vr_clash_melee) && !qbi::cvar_hget (G->cvarh_vr_clash_ranged))
+	if (!qvr::vr_clash_melee.value && !qvr::vr_clash_ranged.value)
 	{
 		return;
 	}
@@ -446,7 +445,7 @@ void VR_Clash_Frame (Ent self)
 	F (54608) = mb;
 	if (QCALLF (qc::VR_Clash_Lines, a0, a1, c0, c1, e0, e1, d0, d1) != 0.0f)
 	{
-		self.set (&qfields::vr_clash_next, G->time + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_cooldown)));
+		self.set (&qfields::vr_clash_next, G->time + qbi::max_ (0.0f, qvr::vr_clash_cooldown.value));
 	}
 }
 } // namespace qc

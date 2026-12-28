@@ -441,7 +441,7 @@ float VR_Zombie_SawHurt (Ent z, float hurt)
 		ternary = qk::VR_SAW_ZOMBIE_DOWN;
 	}
 	float need = ternary;
-	if (qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) != 0.0f)
+	if (qvr::vr_debug_chainsaw.value != 0.0f)
 	{
 		if (E (z)->inpain == 2.0f)
 		{
@@ -459,7 +459,7 @@ float VR_Zombie_SawHurt (Ent z, float hurt)
 		return hurt;
 	}
 	z.set (&qfields::vr_saw_zombie_sum, 0.0f);
-	float scale = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_damage_to_enemies));
+	float scale = qbi::max_ (0.00999999978f, qvr::vr_damage_to_enemies.value);
 	return qbi::max_ (hurt, qbi::ceil (need / scale));
 }
 
@@ -584,8 +584,8 @@ void monster_zombie ()
 	{
 		return;
 	}
-	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, $paine12, zombie_paine13); // VR: knocked down (vr_knockdown.qc): lying: paine13 on rises
-	qc::VR_Knockdown_SetupOwn (game::self (), G->cvarh_vr_knockdown_chance_zombie, 173.0f, G->zombie_paine13);
+	// VR_Knockdown_SetupOwn(vr_knockdown_chance_zombie, $paine12, zombie_paine13); // VR: knocked down (vr_knockdown.qc): lying: paine13 on rises
+	qc::VR_Knockdown_SetupOwn (game::self (), 173.0f, G->zombie_paine13);
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (G->self);

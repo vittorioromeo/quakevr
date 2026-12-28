@@ -107,7 +107,7 @@ void VR_Cheat_FillClip (Ent self, float xHand)
 void VR_Cheat_AmmoFrame (Ent self)
 {
 	QCPP_FN (VR_Cheat_AmmoFrame);
-	if (G->deathmatch || (G->deathmatch != 0.0f) || !qbi::cvar_hget (G->cvarh_vr_cheat_ammo))
+	if (G->deathmatch || (G->deathmatch != 0.0f) || !qvr::vr_cheat_ammo.value)
 	{
 		return;
 	}

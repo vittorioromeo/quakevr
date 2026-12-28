@@ -79,9 +79,9 @@ void VR_RK_Frame ()
 	{
 		if ((G->rk_case == 0.0f) && (G->rk_trial == 0.0f))
 		{
-			G->rk_keep_chance = qbi::cvar_hget (G->cvarh_vr_knockdown_chance);
-			G->rk_keep_class = qbi::cvar_hget (G->cvarh_vr_kdtrig_test_class);
-			G->rk_keep_push = qbi::cvar_hget (G->cvarh_vr_kill_push);
+			G->rk_keep_chance = qvr::vr_knockdown_chance.value;
+			G->rk_keep_class = qvr::vr_kdtrig_test_class.value;
+			G->rk_keep_push = qvr::vr_kill_push.value;
 			G->rk_timeouts = 0.0f;
 			float j = 0.0f;
 			while (frame.turn () && (j < qk::RK_CASES))
@@ -249,9 +249,7 @@ void VR_RK_Frame ()
 		}
 		if (G->rk_case == 3.0f)
 		{
-			bi::ragdollfling (Ent (b),
-			                  glm::vec3 (0.0f, 0.0f, 1.0f) *
-			                      qbi::sqrt ((2.0f * qbi::cvar_hget (G->cvarh_sv_gravity)) * 140.0f));
+			bi::ragdollfling (Ent (b), glm::vec3 (0.0f, 0.0f, 1.0f) * qbi::sqrt ((2.0f * ::sv_gravity.value) * 140.0f));
 		}
 		else
 		{
@@ -263,7 +261,7 @@ void VR_RK_Frame ()
 			float flight = qbi::vlen (to) / 380.0f;
 			bi::ragdollfling (Ent (b),
 			                  (qbi::normalize (to) * 380.0f) +
-			                      (glm::vec3 (0.0f, 0.0f, 1.0f) * ((0.5f * qbi::cvar_hget (G->cvarh_sv_gravity)) * flight)));
+			                      (glm::vec3 (0.0f, 0.0f, 1.0f) * ((0.5f * ::sv_gravity.value) * flight)));
 		}
 		G->rk_t0 = G->time;
 		G->rk_step = 3.0f;

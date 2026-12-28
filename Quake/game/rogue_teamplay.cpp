@@ -56,7 +56,7 @@ float TeamArmorDam (Ent targ, Ent, Ent attacker, float)
 	}
 	if (((G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ONEFLAG) || (G->teamplay == qk::TEAM_CTF_ALT)) &&
 	    (E (attacker)->steam == E (targ)->steam) && (attacker != targ) &&
-	    !(float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_TEAM_ARMOR_DMG))
+	    !(float)((int)::gamecfg.value & (int)qk::GAMECFG_TEAM_ARMOR_DMG))
 	{
 		return 0.0f;
 	}
@@ -77,7 +77,7 @@ float TeamHealthDam (Ent targ, Ent, Ent attacker, float)
 	}
 	if (((G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ONEFLAG) || (G->teamplay == qk::TEAM_CTF_ALT)) &&
 	    (E (attacker)->steam == E (targ)->steam) && (attacker != targ) &&
-	    !(float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_TEAM_HEALTH_DMG))
+	    !(float)((int)::gamecfg.value & (int)qk::GAMECFG_TEAM_HEALTH_DMG))
 	{
 		return 0.0f;
 	}
@@ -405,7 +405,7 @@ void TeamCheckLock ()
 			t0 = qc::TeamColorIsLegal (E (G->self)->steam) != 0.0f;
 			if (QI (t0))
 			{
-				if (QI ((float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_ALLOW_CHG)))
+				if (QI ((float)((int)::gamecfg.value & (int)qk::GAMECFG_ALLOW_CHG)))
 					goto s391494;
 				if (E (G->self)->suicide_count > 3.0f)
 				{
@@ -1184,7 +1184,7 @@ void place_flag (Ent self)
 void place_flagbase (Ent flg, Str cname)
 {
 	QCPP_FN (place_flagbase);
-	G->teamplay = qbi::cvar_hget (G->cvarh_teamplay);
+	G->teamplay = ::teamplay.value;
 	int oself = G->self.ofs ();
 	G->self = Ent (bi::spawn ().ofs ());
 	game::self ().set (&qfields::classname, cname);
@@ -1250,7 +1250,7 @@ void item_flag_team1 ()
 		bi::remove (G->self);
 		return;
 	}
-	G->teamplay = qbi::cvar_hget (G->cvarh_teamplay);
+	G->teamplay = ::teamplay.value;
 	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
 		// flag taken
@@ -1320,7 +1320,7 @@ void item_flag_team2 ()
 		bi::remove (G->self);
 		return;
 	}
-	G->teamplay = qbi::cvar_hget (G->cvarh_teamplay);
+	G->teamplay = ::teamplay.value;
 	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
 		// flag taken
@@ -1385,7 +1385,7 @@ void item_flag ()
 	{
 		return;
 	}
-	if (qbi::cvar_hget (G->cvarh_teamplay) != qk::TEAM_CTF_ONEFLAG)
+	if (::teamplay.value != qk::TEAM_CTF_ONEFLAG)
 	{
 		bi::remove (G->self);
 		return;
@@ -1575,7 +1575,7 @@ Only appears in CTF teamplay
 void func_ctf_wall (Ent self)
 {
 	QCPP_FN (func_ctf_wall);
-	G->teamplay = qbi::cvar_hget (G->cvarh_teamplay);
+	G->teamplay = ::teamplay.value;
 	if ((G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ONEFLAG) || (G->teamplay == qk::TEAM_CTF_ALT))
 	{
 		self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));

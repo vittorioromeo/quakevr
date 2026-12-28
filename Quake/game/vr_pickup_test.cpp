@@ -239,7 +239,7 @@ void VR_PickupTest_Row ()
 	bi::bprint (
 	    bi::sprintf (QS ("pickuptest: 1 %g weapon pickups ahead, each with the same weapon dropped beside it (vr_pickup_prop_models %g)\n"),
 	                 n,
-	                 qbi::cvar_hget (G->cvarh_vr_pickup_prop_models)));
+	                 qvr::vr_pickup_prop_models.value));
 	G->vr_pickuptest_view = 0.0f;
 	int r = bi::spawn ().ofs ();
 	Ent (r).set (&qfields::think, game::Fn (fnum::VR_PickupTest_Report));
@@ -727,7 +727,7 @@ float VR_FgBusyTest_Offer (float xHow, float xBusy)
 void VR_FgBusyTest_Weapons ()
 {
 	QCPP_FN (VR_FgBusyTest_Weapons);
-	float speed = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_speed);
+	float speed = qvr::vr_agrunt_grab_speed.value;
 	// (any speed: the mock hand's and the grunt's own drift aside)
 	bi::cvar_set (QS ("vr_agrunt_grab_speed"), QS ("0"));
 	float i = 1.0f;
@@ -792,7 +792,7 @@ void VR_FgBusyTest_Run ()
 			break;
 		e = bi::nextent (Ent (e)).ofs ();
 	}
-	if (e == G->world.ofs () || !bi::hostpref (G->cvarh_vr_forcegrab_mode))
+	if (e == G->world.ofs () || !bi::hostpref (qvr::vr_forcegrab_mode))
 	{
 		qc::VR_Test_Check (0.0f, QS ("a thing to force grab on the level (and vr_forcegrab_mode 1)"));
 		qc::VR_Test_Verdict ();
@@ -1228,8 +1228,8 @@ void VR_TutPitTest_Start ()
 {
 	QCPP_FN (VR_TutPitTest_Start);
 	qc::VR_Test_BeginFlags (QS ("tutpit test"), qk::VR_TEST_LOUD);
-	float t0 = ((!G->deathmatch) && !G->coop) && !qbi::cvar_hget (G->cvarh_teamplay);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_teamplay);
+	float t0 = ((!G->deathmatch) && !G->coop) && !::teamplay.value;
+	F (OFS_RETURN) = ::teamplay.value;
 	bi::sprintf (QS ("a single-player game (deathmatch %g, coop %g, teamplay %g)"), G->deathmatch, G->coop, F (OFS_RETURN));
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	int spiker = bi::find (G->world, fld::targetname, QS ("r13_spike")).ofs ();
@@ -1696,7 +1696,7 @@ void VR_PickupTest_Frame ()
 		qc::VR_TutPitTest_Frame (game::self ());
 		G->self = Ent (tself);
 	}
-	float ask = qbi::cvar_hget (G->cvarh_vr_pickup_test);
+	float ask = qvr::vr_pickup_test.value;
 	if (!QI (ask))
 	{
 		return;

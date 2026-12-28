@@ -173,7 +173,7 @@ float AD_AmmoOf (Ent inflictor, Ent, float isVRMelee)
 float AD_Resists (Ent targ)
 {
 	QCPP_FN (AD_Resists);
-	if (!QI (qc::VR_AD_FeatureScope (qbi::cvar_hget (G->cvarh_vr_ad_resistance))))
+	if (!QI (qc::VR_AD_FeatureScope (qvr::vr_ad_resistance.value)))
 	{
 		return 0.0f;
 	}
@@ -257,7 +257,7 @@ float AD_Resist (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 			qc::ad_Resist_Lightning (game::self (), targ, at);
 		}
 	}
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("AD resistance: %s takes %g of %g (ammo %g, resists %g)\n"),
 		                         E (targ)->classname.bits (),
@@ -295,7 +295,7 @@ void AD_EvilStart ()
 {
 	QCPP_FN (AD_EvilStart);
 	int ternary;
-	G->vr_ad_evil_on = qbi::cvar_hget (G->cvarh_vr_ad_evil) != 0.0f;
+	G->vr_ad_evil_on = qvr::vr_ad_evil.value != 0.0f;
 	if (G->vr_ad_evil_on != 0.0f)
 	{
 		ternary = QS ("1").id ();
@@ -359,7 +359,7 @@ void AD_EvilFrame ()
 {
 	QCPP_FN (AD_EvilFrame);
 	int ternary, ternary_77501;
-	float chosen = qbi::cvar_hget (G->cvarh_vr_ad_evil) != 0.0f;
+	float chosen = qvr::vr_ad_evil.value != 0.0f;
 	if (chosen != G->vr_ad_evil_on)
 	{
 		G->vr_ad_evil_on = chosen;
@@ -405,17 +405,16 @@ float VR_AD_LadderManual (Ent p)
 	QCPP_FN (VR_AD_LadderManual);
 	if (qc::VR_FlatPlay (p) != 0.0f)
 	{
-		// return cvar_hget(cvarh_vr_climb_ladders) && cvar_hget(cvarh_vr_flat_ladder); (climbing always on: tutpanels)
-		float t0 = qbi::cvar_hget (G->cvarh_vr_climb_ladders);
+		// return vr_climb_ladders && vr_flat_ladder; (climbing always on: tutpanels)
+		float t0 = qvr::vr_climb_ladders.value;
 		if (QI (t0))
 		{
-			F (OFS_RETURN) = bi::clientpref (p, G->cvarh_vr_flat_ladder);
+			F (OFS_RETURN) = bi::clientpref (p, qvr::vr_flat_ladder);
 		}
 		return t0 && F (OFS_RETURN);
 	}
-	// return VRHandsTracked(p) && cvar_hget(cvarh_vr_climb_ladders);
-	return !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED)) &&
-	       qbi::cvar_hget (G->cvarh_vr_climb_ladders);
+	// return VRHandsTracked(p) && vr_climb_ladders;
+	return !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED)) && qvr::vr_climb_ladders.value;
 }
 } // namespace qc
 

@@ -97,7 +97,7 @@ float VR_RAT_RareEarly ()
 {
 	QCPP_FN (VR_RAT_RareEarly);
 	float t1 = F (77501); // (read before written on a path: the VM's slot)
-	float from = qbi::cvar_hget (G->cvarh_vr_agrunt_repl_rare_map);
+	float from = qvr::vr_agrunt_repl_rare_map.value;
 	float t0 = from > 0.0f;
 	if (QI (t0))
 	{
@@ -162,17 +162,16 @@ void VR_RAT_Knights (float ww)
 		}
 		i = i + 1.0f;
 	}
-	float ws = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_sword));
+	float ws = qbi::max_ (0.0f, qvr::vr_rangedknights_w_sword.value);
 	t0 = qc::VR_AG_Decode (WID_ADCROSSBOW);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::AD_Rules ();
 	}
-	float wx = t0 && F (OFS_RETURN) ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_crossbow)) : 0.0f;
-	// float wc = VR_AG_Decode(WID_CHAINSAW) ? max(0, cvar_hget(cvarh_vr_rangedknights_w_chainsaw)) : 0;
-	float wc = qc::VR_AG_Decode (14.0f) != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_chainsaw))
-	                                            : 0.0f;
-	float wg = qc::VR_AKN_GunCount () > 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_gun)) : 0.0f;
+	float wx = t0 && F (OFS_RETURN) ? qbi::max_ (0.0f, qvr::vr_rangedknights_w_crossbow.value) : 0.0f;
+	// float wc = VR_AG_Decode(WID_CHAINSAW) ? max(0, vr_rangedknights_w_chainsaw) : 0;
+	float wc = qc::VR_AG_Decode (14.0f) != 0.0f ? qbi::max_ (0.0f, qvr::vr_rangedknights_w_chainsaw.value) : 0.0f;
+	float wg = qc::VR_AKN_GunCount () > 0.0f ? qbi::max_ (0.0f, qvr::vr_rangedknights_w_gun.value) : 0.0f;
 	float tot = qbi::max_ (0.00100000005f, ((ws + wx) + wc) + wg);
 	bi::dprint (
 	    bi::sprintf (QS ("vr_run_armed_check: knights' pool over %g: sword %g (two %g), crossbow %g (and sword %g), "),
@@ -190,12 +189,12 @@ void VR_RAT_Knights (float ww)
 	qc::VR_RAT_Share (QS ("knights: other guns"), gun, n, wg / tot, 0.0199999996f);
 	if (sword >= 50.0f)
 	{
-		F (OFS_RETURN) = qc::VR_AGR_Unit (qbi::cvar_hget (G->cvarh_vr_rangedknights_dual));
+		F (OFS_RETURN) = qc::VR_AGR_Unit (qvr::vr_rangedknights_dual.value);
 		qc::VR_RAT_Share (QS ("knights: two swords among the swords"), dual, sword, F (OFS_RETURN), 0.0500000007f);
 	}
 	if (xbow >= 50.0f)
 	{
-		F (OFS_RETURN) = qc::VR_AGR_Unit (qbi::cvar_hget (G->cvarh_vr_rangedknights_xbow_sword));
+		F (OFS_RETURN) = qc::VR_AGR_Unit (qvr::vr_rangedknights_xbow_sword.value);
 		qc::VR_RAT_Share (QS ("knights: crossbow and sword among the crossbows"), xsword, xbow, F (OFS_RETURN), 0.0799999982f);
 	}
 	// (the shipped weights; a test may set the sword's to 0)
@@ -247,7 +246,7 @@ void VR_RAT_Grunts (float ww)
 		}
 		i = i + 1.0f;
 	}
-	t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_repl_rare_map);
+	t0 = qvr::vr_agrunt_repl_rare_map.value;
 	F (OFS_RETURN) = qc::VR_AGR_MapIndex ();
 	bi::dprint (
 	    bi::sprintf (QS ("vr_run_armed_check: grunts over %g: %g not owned, %g rare before map %g (this map %g)\n"),
@@ -276,11 +275,10 @@ void VR_RAT_Armour (float af)
 {
 	QCPP_FN (VR_RAT_Armour);
 	glm::vec3 at;
-	float sk = qbi::max_ (0.0f, qbi::min_ (3.0f, qbi::floor (qbi::cvar_hget (G->cvarh_skill))));
+	float sk = qbi::max_ (0.0f, qbi::min_ (3.0f, qbi::floor (::skill.value)));
 	float c = qbi::min_ (1.0f, qbi::max_ (0.0f, qc::VR_AgArmor_SkillValue (sk, 0.0f)));
 	float want = af != 0.0f
-	                 ? 1.0f - ((1.0f - c) *
-	                           (1.0f - qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_armoredfoes_chance)))))
+	                 ? 1.0f - ((1.0f - c) * (1.0f - qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_armoredfoes_chance.value))))
 	                 : c;
 	float seq = G->vr_ar_seq;
 	float n = 2000.0f;
@@ -380,13 +378,13 @@ void VR_RAT_Map (float rk, float af)
 	}
 	else
 	{
-		if ((qbi::cvar_hget (G->cvarh_vr_rangedknights_w_sword) <= 0.0f) && (knights > 0.0f))
+		if ((qvr::vr_rangedknights_w_sword.value <= 0.0f) && (knights > 0.0f))
 		{
 			bi::sprintf (QS ("the map: no sword weight: every knight holds a gun or the chainsaw (%g of %g)"), ranged, knights);
 			qc::VR_RAT_Expect (Str (QI (F (OFS_RETURN))), float (ranged == knights));
 		}
 	}
-	float pick = qbi::cvar_hget (G->cvarh_vr_agknight_ranged_pickup);
+	float pick = qvr::vr_agknight_ranged_pickup.value;
 	t0 = bi::sprintf (QS ("the map: knights take guns up as the run says (%g of %g)"), takes, knights).bits ();
 	qc::VR_RAT_Expect (Str (QI (t0)), float (takes == (rk || pick ? knights : 0.0f)));
 	if (af && (armed >= 6.0f))
@@ -540,7 +538,7 @@ float VR_Classic_Check (float, float, float)
 	bi::sprintf (QS ("the player reloads nothing (%s play)"),
 	             t1 && F (OFS_RETURN) ? QS ("flat-screen").id () : QS ("VR").id ());
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-	qc::VR_Test_Check (float (qbi::cvar_hget (G->cvarh_vr_grunt_burst) == 0.0f), QS ("no burst rifle grunts"));
+	qc::VR_Test_Check (float (qvr::vr_grunt_burst.value == 0.0f), QS ("no burst rifle grunts"));
 	float grunts = 0.0f;
 	float armed = 0.0f;
 	int e = bi::nextent (G->world).ofs ();
@@ -574,7 +572,7 @@ float VR_Classic_DropCheck (float, float, float)
 	float t0;
 	qc::VR_Test_Begin (QS ("classicdrop"));
 	int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
-	float held = qbi::cvar_hget (G->cvarh_vr_enemy_held_drops);
+	float held = qvr::vr_enemy_held_drops.value;
 	int g_ = G->world.ofs ();
 	int e = bi::find (G->world, fld::classname, QS ("monster_army")).ofs ();
 	while (frame.turn () && e)
@@ -681,7 +679,7 @@ float VR_Classic_DropCheck (float, float, float)
 		qc::VR_Test_Check (float ((lying == 1.0f) && (G->vr_held_scenery_n == (scenery + 1.0f))),
 		                   QS ("its gun fell as scenery (its death frames have none)"));
 	}
-	float burst = qbi::cvar_hget (G->cvarh_vr_grunt_burst);
+	float burst = qvr::vr_grunt_burst.value;
 	bi::cvar_set (QS ("vr_grunt_burst"), QS ("0"));
 	int oldSelf = G->self.ofs ();
 	G->self = game::Ent (pl);

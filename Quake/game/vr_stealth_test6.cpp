@@ -153,10 +153,10 @@ void VR_STT6_Read (game::Str xWay)
 	QCPP_FN (VR_STT6_Read);
 	float t1;
 	int ternary_77506, ternary_77507, ternary_77508;
-	float ps = qbi::cvar_hget (G->cvarh_vr_debug_lift_player);
-	float ms = qbi::cvar_hget (G->cvarh_vr_debug_lift_monster);
-	float es = qbi::cvar_hget (G->cvarh_vr_debug_lift_eye);
-	float eyemax = 0.5f + (qbi::cvar_hget (G->cvarh_vr_enabled) != 0.0f ? G->stt6_speed * G->frametime : 0.0f);
+	float ps = qvr::vr_debug_lift_player.value;
+	float ms = qvr::vr_debug_lift_monster.value;
+	float es = qvr::vr_debug_lift_eye.value;
+	float eyemax = 0.5f + (qvr::vr_enabled.value != 0.0f ? G->stt6_speed * G->frametime : 0.0f);
 	int lift = qc::VR_STT6_Name (G->stt6_lift).id ();
 	float t0 = (ps > -900.0f) && (ps <= 0.5f);
 	if (ps > -900.0f)
@@ -353,7 +353,7 @@ void VR_STT6_Start ()
 	qc::VR_Test_BeginFlags (QS ("lifttest"), qk::VR_TEST_LOUD);
 	G->stt6_plat = G->world;
 	G->stt6_m = G->world;
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_debug_lift)))
+	if (!QI (qvr::vr_debug_lift.value))
 	{
 		// (2 kept: every frame logged)
 		bi::cvar_set (QS ("vr_debug_lift"), QS ("1"));

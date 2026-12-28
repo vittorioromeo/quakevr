@@ -47,8 +47,8 @@ void VR_HitStagger_Test (float xMode)
 		return;
 	}
 	float m2u = qc::VRMetersToUnits ();
-	float meleeRef = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_melee_ref));
-	float throwRef = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_throw_ref));
+	float meleeRef = qbi::max_ (1.0f, qvr::vr_hit_stagger_melee_ref.value);
+	float throwRef = qbi::max_ (1.0f, qvr::vr_hit_stagger_throw_ref.value);
 	if (xMode == 40.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("hit stagger chances: %s (health %g of %g)"),
@@ -63,9 +63,7 @@ void VR_HitStagger_Test (float xMode)
 		QCPP_CALL (420881, 3, game::entry<qc::VR_HitStagger_Chance>);
 		t1 = 20.0f / meleeRef;
 		float t2 = F (OFS_RETURN);
-		F (OFS_RETURN) = qc::VR_HitStagger_Chance (Ent (best),
-		                                           t1 * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_head)),
-		                                           20.0f);
+		F (OFS_RETURN) = qc::VR_HitStagger_Chance (Ent (best), t1 * qbi::max_ (0.0f, qvr::vr_hit_stagger_head.value), 20.0f);
 		I (OFS_PARM0) = best;
 		F (OFS_PARM1) = 120.0f / throwRef;
 		F (OFS_PARM2) = 16.0f;
@@ -130,10 +128,10 @@ void VR_HitStagger_Test (float xMode)
 		bi::setorigin (Ent (prop), (mid - (to * (40.0f + E (best)->maxs.x))) - ((E (prop)->mins + E (prop)->maxs) * 0.5f));
 		Ent (prop).set (&qfields::vr_spin, glm::vec3 (0.0f, 0.0f, 0.0f));
 		Ent (prop).set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		glm::vec3 v0 = to * qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
+		glm::vec3 v0 = to * qvr::vr_test_throw_up_speed.value;
 		qc::VR_Carry_Throw (self, Ent (prop), v0 * qc::VRMetersToUnits ());
 		t0 = qc::VR_Thrown_Mass (Ent (prop));
-		float t90 = qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
+		float t90 = qvr::vr_test_throw_up_speed.value;
 		bi::dprint (bi::sprintf (QS ("hit stagger test: %s (%.1f kg) thrown at %s at %.1f m/s\n"),
 		                         E (prop)->classname.bits (),
 		                         t0,

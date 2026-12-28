@@ -567,7 +567,7 @@ void func_vr_target_die ()
 	// sound(self, CHAN_AUTO, k < 1 ? "vr/crate_break1.wav" : (k < 2 ? "vr/crate_break2.wav" : "vr/crate_break3.wav"),
 	int ternary = k < 1.0f ? QS ("vr/crate_break1.wav").id ()
 	                       : (k < 2.0f ? QS ("vr/crate_break2.wav").id () : QS ("vr/crate_break3.wav").id ());
-	float t91 = qc::VR_Crate_Volume (1.0f, qbi::cvar_hget (G->cvarh_vr_crate_break_volume));
+	float t91 = qc::VR_Crate_Volume (1.0f, qvr::vr_crate_break_volume.value);
 	qc::sound (G->self, 0.0f, Str (ternary), t91, qk::ATTN_NORM);
 	bi::particle2 (mid, dir, qk::QVR_PARTICLE_PRESET_WOODDUST, 24.0f);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
@@ -635,7 +635,7 @@ void trap_vr_shooter_use ()
 		float flight = 1.0f;
 		Ent (g_).set (&qfields::velocity,
 		              ((at - self->origin) * (1.0f / flight)) +
-		                  (glm::vec3 (0.0f, 0.0f, 1.0f) * ((0.5f * qbi::cvar_hget (G->cvarh_sv_gravity)) * flight)));
+		                  (glm::vec3 (0.0f, 0.0f, 1.0f) * ((0.5f * ::sv_gravity.value) * flight)));
 		Ent (g_).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));
 		Ent (g_).set (&qfields::angles, bi::vectoangles (E (g_)->velocity));
 		Ent (g_).set (&qfields::touch, game::Fn (fnum::OgreGrenadeTouch));
@@ -728,7 +728,7 @@ void VR_Restock_Put ()
 	QCPP_FN (VR_Restock_Put);
 	const Ent self = game::self ();
 	float near_ = qc::VR_Restock_Near (G->self);
-	if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+	if (::developer.value >= 2.0f)
 	{
 		bi::dprint (
 		    bi::sprintf (QS ("restock: %g %s near %v (of %g)\n"), near_, self->contents.bits (), self->origin, self->count));
@@ -1086,7 +1086,7 @@ void VR_Tutorial_Frame ()
 	{
 		return;
 	}
-	float n = qbi::cvar_hget (G->cvarh_vr_tutorial_goto);
+	float n = qvr::vr_tutorial_goto.value;
 	if (!QI (G->vr_tut_goto_ready))
 	{
 		G->vr_tut_goto_ready = 1.0f;

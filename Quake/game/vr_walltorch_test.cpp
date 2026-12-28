@@ -48,7 +48,7 @@ void VR_WallTorch_TestShot ()
 		                         float (t8 && QF (t9))));
 		G->vr_wt_test_until = 0.0f;
 	}
-	float kind = qbi::cvar_hget (G->cvarh_vr_test_walltorch_shot);
+	float kind = qvr::vr_test_walltorch_shot.value;
 	if (kind < 0.0f)
 	{
 		return;
@@ -120,10 +120,7 @@ void VR_WallTorch_TestShot ()
 		if (kind == qk::VR_WALLTORCH_TEST_BOLT)
 		{
 			bi::dprint (QS ("walltorch test: a lightning bolt at it\n"));
-			qc::LightningDamage (E (G->self)->origin + E (G->self)->view_ofs,
-			                     mid,
-			                     G->self,
-			                     qbi::cvar_hget (G->cvarh_vr_dmg_lightning));
+			qc::LightningDamage (E (G->self)->origin + E (G->self)->view_ofs, mid, G->self, qvr::vr_dmg_lightning.value);
 			return;
 		}
 		int blast = bi::spawn ().ofs ();
@@ -165,7 +162,7 @@ void VR_WallTorch_TestShot ()
 		dir.x = 0.0f - to.y;
 		dir.y = to.x;
 		dir.z = 0.0f;
-		t0 = qbi::cvar_hget (G->cvarh_vr_test_fling_speed);
+		t0 = qvr::vr_test_fling_speed.value;
 		t0 = t0 * qc::VRMetersToUnits ();
 		float speed = t0 * (kind == 26.0f ? 0.200000003f : 1.0f);
 		Ent (p).set (&qfields::owner, G->world);
@@ -184,7 +181,7 @@ void VR_WallTorch_TestShot ()
 		bi::dprint (bi::sprintf (QS ("walltorch test: %s sent at it along %v at %g m/s\n"),
 		                         E (p)->classname.bits (),
 		                         dir,
-		                         qbi::cvar_hget (G->cvarh_vr_test_fling_speed)));
+		                         qvr::vr_test_fling_speed.value));
 		return;
 	}
 	G->vr_wt_test_missile = qc::VR_Test_Fire (kind, mid);

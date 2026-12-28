@@ -42,14 +42,14 @@ void VR_DV_Weapon (Ent g_, Ent p, Ent pl)
 	glm::vec3 wa = G->vr_ag_wa;
 	glm::vec3 wb = G->vr_ag_wb;
 	glm::vec3 hs = E (p)->vr_ag_left != 0.0f ? glm::vec3 (1.0f, 0.0f, 0.0f) : glm::vec3 (0.0f, 0.0f, 0.0f);
-	float strike = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_strike);
+	float strike = qvr::vr_agrunt_vol_strike.value;
 	bi::debugdisarm (p, qk::VR_DV_W_HIT, wa, wb, strike);
 	bi::debugdisarm (g_, qk::VR_DV_H_HIT, hs, hs, strike);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm);
+	float t0 = qvr::vr_agrunt_shotdisarm.value;
 	float t2 = t0 != 0.0f;
 	if (!QI (t2))
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_block);
+		F (OFS_RETURN) = qvr::vr_agrunt_shotdisarm_block.value;
 	}
 	t0 = t0 || F (OFS_RETURN);
 	if (QI (t0))
@@ -58,10 +58,10 @@ void VR_DV_Weapon (Ent g_, Ent p, Ent pl)
 	}
 	if (t0 && t2)
 	{
-		float parts = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_parts);
-		float near_ = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_near));
-		float gw = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_weapon);
-		float gh = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_hand);
+		float parts = qvr::vr_agrunt_shotdisarm_parts.value;
+		float near_ = qbi::max_ (0.0f, qvr::vr_agrunt_shotdisarm_near.value);
+		float gw = qvr::vr_agrunt_vol_shot_weapon.value;
+		float gh = qvr::vr_agrunt_vol_shot_hand.value;
 		if (parts != 1.0f)
 		{
 			bi::debugdisarm (p, qk::VR_DV_W_SHOT, wa, wb, gw);
@@ -79,10 +79,10 @@ void VR_DV_Weapon (Ent g_, Ent p, Ent pl)
 			}
 		}
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_agrunt_disarm) != 0.0f)
+	if (qvr::vr_agrunt_disarm.value != 0.0f)
 	{
 		// (VR_AG_Hit's: VR_AG_BlowGap)
-		float blow = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_blow);
+		float blow = qvr::vr_agrunt_vol_blow.value;
 		bi::debugdisarm (p, qk::VR_DV_GRIP_BLOW, wa, wb, blow);
 		bi::debugdisarm (g_, qk::VR_DV_LIMB_BLOW, hs, hs, blow);
 	}
@@ -111,7 +111,7 @@ void VR_DV_Weapon (Ent g_, Ent p, Ent pl)
 	}
 	else
 	{
-		if (!QI (qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_yank)))
+		if (!QI (qvr::vr_agrunt_disarm_yank.value))
 		{
 			s = QS ("grab: off (vr_agrunt_disarm_yank)").id ();
 		}
@@ -195,16 +195,16 @@ void VR_DV_Hand (Ent pl, float h)
 void VR_DV_Player (Ent v)
 {
 	QCPP_FN (VR_DV_Player);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp);
+	float t0 = qvr::vr_player_disarm_pvp.value;
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_player_disarm_grab);
+		F (OFS_RETURN) = qvr::vr_player_disarm_grab.value;
 	}
 	float grab = t0 && F (OFS_RETURN);
-	t0 = qbi::cvar_hget (G->cvarh_vr_player_disarm_reach) * 0.00999999978f;
+	t0 = qvr::vr_player_disarm_reach.value * 0.00999999978f;
 	float reach = t0 * qc::VRMetersToUnits ();
 	float shot = qc::VR_PD_Can (v);
-	float parts = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_parts);
+	float parts = qvr::vr_agrunt_shotdisarm_parts.value;
 	float vh = 0.0f;
 	while (frame.turn () && (vh < 2.0f))
 	{
@@ -233,20 +233,12 @@ void VR_DV_Player (Ent v)
 			}
 			if (shot && (parts != 1.0f))
 			{
-				bi::debugdisarm (v,
-				                 qk::VR_DV_PL_SHOT_W,
-				                 a,
-				                 b,
-				                 qk::VR_AGS_W_RADIUS + qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_weapon));
+				bi::debugdisarm (v, qk::VR_DV_PL_SHOT_W, a, b, qk::VR_AGS_W_RADIUS + qvr::vr_agrunt_vol_shot_weapon.value);
 			}
 			if (shot && (parts != 0.0f))
 			{
 				glm::vec3 hp = (E (v)->handpos * float (vh != 0.0f)) + (E (v)->offhandpos * float (vh == 0.0f));
-				bi::debugdisarm (v,
-				                 qk::VR_DV_PL_SHOT_H,
-				                 hp,
-				                 hp,
-				                 qk::VR_AGS_H_RADIUS + qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_hand));
+				bi::debugdisarm (v, qk::VR_DV_PL_SHOT_H, hp, hp, qk::VR_AGS_H_RADIUS + qvr::vr_agrunt_vol_shot_hand.value);
 			}
 		}
 		vh = vh + 1.0f;
@@ -258,7 +250,7 @@ void VR_DV_Frame ()
 {
 	QCPP_FN (VR_DV_Frame);
 	float t0;
-	G->vr_dv_on = qbi::cvar_hget (G->cvarh_vr_debug_disarm);
+	G->vr_dv_on = qvr::vr_debug_disarm.value;
 	if (!QI (G->vr_dv_on))
 	{
 		return;

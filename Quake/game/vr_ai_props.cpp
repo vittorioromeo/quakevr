@@ -3,7 +3,6 @@
 #include "game_rt.h"
 #include "game_consts.h"
 #include "bspfile.h"
-#include "vr/cvars/vr_cvars_enemy.hpp"
 #include "decls/vr.h"
 #include "decls/vr_arena.h"
 #include "decls/vr_grapple.h"
@@ -107,7 +106,7 @@ float VR_AI_PropBlocked (Ent self, float dist)
 	{
 		return 0.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_ai_prop_push) != 0.0f)
+	if (qvr::vr_ai_prop_push.value != 0.0f)
 	{
 		glm::vec3 v0 = dir * qbi::max_ (self->maxs.x, 8.0f);
 		v0 = G->trace_endpos + v0;
@@ -140,7 +139,7 @@ float VR_AI_PropBlocked (Ent self, float dist)
 	self.set (&qfields::vr_detour_at, at);
 	self.set (&qfields::vr_detour_prop, Ent (p));
 	self.set (&qfields::vr_detour_until, (G->time + 1.0f) + (qbi::vlen (at - self->origin) / 50.0f));
-	if (qbi::cvar_hget (G->cvarh_vr_stealth_debug) != 0.0f)
+	if (qvr::vr_stealth_debug.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("ai_props: %s blocked by %s at %v: round it by %v\n"),
 		                         self->classname.bits (),
@@ -155,10 +154,9 @@ float VR_AI_PropBlocked (Ent self, float dist)
 void VR_AI_MoveRound (Ent self, float dist)
 {
 	QCPP_FN (VR_AI_MoveRound);
-	// if(!cvar_hget(cvarh_vr_ai_props) || !VR_Stealth_On() || !(self.flags & FL_MONSTER) || (self.flags & (FL_FLY | FL_SWIM)) ||
-	if (!qbi::cvar_hget (G->cvarh_vr_ai_props) || !qc::VR_Stealth_On () ||
-	    !(float)((int)self->flags & (int)qk::FL_MONSTER) || (float)((int)self->flags & (int)3.0f) ||
-	    (self->goalentity == G->world))
+	// if(!vr_ai_props || !VR_Stealth_On() || !(self.flags & FL_MONSTER) || (self.flags & (FL_FLY | FL_SWIM)) ||
+	if (!qvr::vr_ai_props.value || !qc::VR_Stealth_On () || !(float)((int)self->flags & (int)qk::FL_MONSTER) ||
+	    (float)((int)self->flags & (int)3.0f) || (self->goalentity == G->world))
 	{
 		bi::movetogoal (dist);
 		return;
@@ -190,8 +188,8 @@ float VR_NAV_MeleeOff (Ent self)
 {
 	QCPP_FN (VR_NAV_MeleeOff);
 	float t1 = F (80712); // (read before written on a path: the VM's slot)
-	// if(!cvar_hget(cvarh_vr_nav) || !(self.flags & FL_MONSTER) || (self.flags & (FL_FLY | FL_SWIM)) || self.enemy == world)
-	float t0 = !qbi::cvar_hget (G->cvarh_vr_nav);
+	// if(!vr_nav || !(self.flags & FL_MONSTER) || (self.flags & (FL_FLY | FL_SWIM)) || self.enemy == world)
+	float t0 = !qvr::vr_nav.value;
 	if (!QI (t0))
 	{
 		t1 = !(float)((int)self->flags & (int)qk::FL_MONSTER);
@@ -210,7 +208,7 @@ float VR_NAV_MeleeOff (Ent self)
 	{
 		return 0.0f;
 	}
-	float lev = qbi::cvar_hget (G->cvarh_vr_nav_melee_level);
+	float lev = qvr::vr_nav_melee_level.value;
 	t0 = lev <= 0.0f;
 	if (!QI (t0))
 	{
@@ -281,7 +279,7 @@ float VR_NAV_Step (Ent self, float dist)
 	float trail = ((g_ != G->world.ofs ()) && (g_ == self->stl_marker.ofs ()) && (!toGate) && (!via)) &&
 	              qc::VR_Stealth_TrailNav (self);
 	// !(self.flags & FL_MONSTER) || (self.flags & (FL_FLY | FL_SWIM)))
-	if (!qbi::cvar_hget (G->cvarh_vr_nav) || (dist <= 0.0f) || (g_ == G->world.ofs ()) ||
+	if (!qvr::vr_nav.value || (dist <= 0.0f) || (g_ == G->world.ofs ()) ||
 	    ((g_ != self->enemy.ofs ()) && (!toGate) && (!via) && (!trail)) ||
 	    !(float)((int)self->flags & (int)qk::FL_MONSTER) || (float)((int)self->flags & (int)3.0f))
 	{
@@ -346,11 +344,11 @@ float VR_NAV_Step (Ent self, float dist)
 		if (!QI ((float)((int)self->flags & (int)qk::FL_ONGROUND)))
 		{
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * yaw);
-			self.set (&qfields::velocity, G->v_forward * qbi::cvar_hget (G->cvarh_vr_nav_drop_push));
+			self.set (&qfields::velocity, G->v_forward * qvr::vr_nav_drop_push.value);
 		}
 		return 1.0f;
 	}
-	float side = qbi::cvar_hget (G->cvarh_vr_nav_sidestep);
+	float side = qvr::vr_nav_sidestep.value;
 	if (side <= 0.0f)
 	{
 		return 0.0f;
@@ -444,7 +442,7 @@ void VR_Shaft_Blocked (Ent xBlocker)
 	QCPP_FN (VR_Shaft_Blocked);
 	if (((float)((int)E (xBlocker)->flags & (int)qk::FL_MONSTER) ||
 	     ((float)((int)E (xBlocker)->flags & (int)qk::FL_CLIENT) && !E (xBlocker)->ishuman)) &&
-	    E (xBlocker)->health > 0.0f && qbi::cvar_hget (G->cvarh_vr_shaft))
+	    E (xBlocker)->health > 0.0f && qvr::vr_shaft.value)
 	{
 		xBlocker.set (&qfields::vr_shaft_flee, G->time + 3.0f);
 	}

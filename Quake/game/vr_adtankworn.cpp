@@ -52,10 +52,9 @@ void VR_FuelTank_WornThink ()
 {
 	QCPP_FN (VR_FuelTank_WornThink);
 	int m = E (G->self)->owner.ofs ();
-	if (QCPP_ENOT (qc::VR_FuelTank_WornGun (G->self)) || (E (m)->health <= 0.0f) ||
-	    !qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn))
+	if (QCPP_ENOT (qc::VR_FuelTank_WornGun (G->self)) || (E (m)->health <= 0.0f) || !qvr::vr_adgun_tank_worn.value)
 	{
-		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+		if (::developer.value != 0.0f)
 		{
 			bi::dprint (bi::sprintf (QS ("adgun: %s's worn tank goes (its gun gone or spent, or it died)\n"),
 			                         E (m)->classname.bits ()));
@@ -125,7 +124,7 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	Ent (t).set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	Ent (t).set (&qfields::think, game::Fn (fnum::VR_FuelTank_WornThink));
 	Ent (t).set (&qfields::nextthink, G->time + 0.0500000007f);
-	float hp = qbi::cvar_hget (G->cvarh_vr_adgun_tank_health);
+	float hp = qvr::vr_adgun_tank_health.value;
 	if (hp > 0.0f)
 	{
 		Ent (t).set (&qfields::takedamage, qk::DAMAGE_YES);
@@ -135,7 +134,7 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 		Ent (t).set (&qfields::th_pain, game::Fn (fnum::VR_FuelTank_WornPain));
 	}
 	G->vr_fueltank_worn_made = G->vr_fueltank_worn_made + 1.0f;
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("adgun: %s wears %s's tank\n"), E (m)->classname.bits (), E (p)->netname.bits ()));
 	}
@@ -147,7 +146,7 @@ void VR_FuelTank_Wear (Ent xProp)
 {
 	QCPP_FN (VR_FuelTank_Wear);
 	int m = E (xProp)->owner.ofs ();
-	if (!qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn) || !qc::VR_FuelTank_Fuelled (E (xProp)->weapon) ||
+	if (!qvr::vr_adgun_tank_worn.value || !qc::VR_FuelTank_Fuelled (E (xProp)->weapon) ||
 	    (float)((int)E (xProp)->weaponflags & (int)qk::QVR_WPNFLAG_TANK_BURST) || (E (m)->vr_ag_prop != xProp) ||
 	    (E (m)->health <= 0.0f))
 	{

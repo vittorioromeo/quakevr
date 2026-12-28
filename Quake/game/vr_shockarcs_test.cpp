@@ -55,7 +55,7 @@ float VR_SA_FindYaw (glm::vec3 xEye)
 void VR_ShockArcs_TestFrame ()
 {
 	QCPP_FN (VR_ShockArcs_TestFrame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_shockarcs_test);
+	float ask = qvr::vr_shockarcs_test.value;
 	if (ask != 0.0f)
 	{
 		bi::cvar_set (QS ("vr_shockarcs_test"), QS ("0"));

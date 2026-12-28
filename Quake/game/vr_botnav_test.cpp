@@ -158,7 +158,7 @@ void VR_BN_Door ()
 		float dz = qbi::fabs (d.z);
 		d.z = 0.0f;
 		G->vr_bn_best = qbi::min_ (G->vr_bn_best, qbi::vlen (d));
-		if (qbi::cvar_hget (G->cvarh_developer) && !qc::mod (G->vr_bn_n, 72.0f))
+		if (::developer.value && !qc::mod (G->vr_bn_n, 72.0f))
 		{
 			bi::vtos (E (b)->origin);
 			bi::dprint (bi::sprintf (QS ("botnav: case %g frame %g: at %s, enemy %s, navmesh %g, routing %g, "),
@@ -166,7 +166,7 @@ void VR_BN_Door ()
 			                         G->vr_bn_n,
 			                         F (OFS_RETURN),
 			                         E (QI (E (b)->enemy.bits ()))->netname.bits (),
-			                         qbi::cvar_hget (G->cvarh_vr_bot_navmesh),
+			                         qvr::vr_bot_navmesh.value,
 			                         float (G->route_table.ofs () == b)));
 			bi::dprint (bi::sprintf (QS ("foe %s seen %.2f s ago, why %g, target1 %s, keys %g\n"),
 			                         E (E (b)->vr_botnav_foe)->netname.bits (),
@@ -297,7 +297,7 @@ void VR_BN_Run (float ask)
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
 		qc::VR_Test_BeginFlags (QS ("dmtest"), 5.0f);
 		G->vr_bn_on = ask;
-		G->vr_bn_nav = qbi::cvar_hget (G->cvarh_vr_bot_navmesh);
+		G->vr_bn_nav = qvr::vr_bot_navmesh.value;
 		G->vr_bn_case = 0.0f;
 		G->vr_bn_got[1] = -1.0f;
 		G->vr_bn_got[0] = -1.0f;
@@ -317,7 +317,7 @@ void VR_BN_Run (float ask)
 		{
 			const SelfScope selfScope (G->vr_dmt_human);
 			// (no bot yet: one added, as his impulse 100 does)
-			qc::BotConnect (0.0f, 0.0f, qbi::cvar_hget (G->cvarh_skill));
+			qc::BotConnect (0.0f, 0.0f, ::skill.value);
 		}
 		if ((!ok) && (G->vr_bn_n < qk::VR_BN_GIVEUP))
 		{
@@ -358,7 +358,7 @@ void VR_BN_Run (float ask)
 void VR_BotNavTest_Frame ()
 {
 	QCPP_FN (VR_BotNavTest_Frame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
+	float ask = qvr::vr_dm_test.value;
 	if ((ask >= 19.0f) && (ask <= 20.0f))
 	{
 		qc::VR_BN_Run (ask);

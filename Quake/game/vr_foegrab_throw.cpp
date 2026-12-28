@@ -14,7 +14,6 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_mgroups.hpp"
-#include "../vr/cvars/vr_cvars_foegrab.hpp"
 
 namespace
 {
@@ -38,11 +37,11 @@ float VR_FoeGrab_ThrowMassTier (Ent m)
 		return 2.0f;
 	}
 	float mass = qc::VR_Grapple_MonsterMass (m);
-	if (mass <= qbi::cvar_hget (G->cvarh_vr_foegrab_throw_mass_always))
+	if (mass <= qvr::vr_foegrab_throw_mass_always.value)
 	{
 		return 0.0f;
 	}
-	if (mass <= qbi::cvar_hget (G->cvarh_vr_foegrab_throw_mass_hurt))
+	if (mass <= qvr::vr_foegrab_throw_mass_hurt.value)
 	{
 		return 1.0f;
 	}
@@ -56,8 +55,8 @@ glm::vec3 VR_FoeGrab_LaunchVel (float xYaw, float xHandSpeed)
 {
 	QCPP_VM ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * xYaw);
-	const float push = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_throw_push));
-	const float lift = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_throw_lift));
+	const float push = qbi::max_ (0.0f, qvr::vr_foegrab_throw_push.value);
+	const float lift = qbi::max_ (0.0f, qvr::vr_foegrab_throw_lift.value);
 	return G->v_forward * qbi::max_ (push, xHandSpeed * qc::VRMetersToUnits ()) + glm::vec3 (0.0f, 0.0f, lift);
 }
 
@@ -78,7 +77,7 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier, float xHandSpeed)
 	}
 	else
 	{
-		if ((tier == 1.0f) && (share >= qbi::cvar_hget (G->cvarh_vr_foegrab_throw_hurt)))
+		if ((tier == 1.0f) && (share >= qvr::vr_foegrab_throw_hurt.value))
 		{
 			result = -1.0f;
 		}
@@ -89,7 +88,7 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier, float xHandSpeed)
 		else
 		{
 			float t0 = E (m)->vr_knockdown;
-			float t1 = (t0 != 0.0f) || !E (m)->vr_kd_chance_h;
+			float t1 = (t0 != 0.0f) || !E (m)->vr_kd_can;
 			if (t0 || t1 || !bi::canragdoll (m) || !qc::VR_Knockdown_MakeRoom (m))
 			{
 				result = -2.0f;
@@ -127,7 +126,7 @@ float VR_FoeGrab_Throw (Ent m, float xYaw, float xTier, float xHandSpeed)
 		}
 		if (result == -1.0f)
 		{
-			F (OFS_RETURN) = qbi::rint (qbi::cvar_hget (G->cvarh_vr_foegrab_throw_hurt) * 100.0f);
+			F (OFS_RETURN) = qbi::rint (qvr::vr_foegrab_throw_hurt.value * 100.0f);
 			bi::sprintf (QS ("hurt it below %g%%"), F (OFS_RETURN));
 			bi::floattext (at, Str (QI (F (OFS_RETURN))), glm::vec3 (1.0f, 0.800000012f, 0.200000003f), 0.600000024f);
 			return result;
@@ -158,13 +157,13 @@ float VR_FoeGrab_Lift (Ent m, float xUp, float xHold)
 	if (dummy != 0.0f)
 	{
 		result = 2.0f;
-		// else if((m.flags & (FL_FLY | FL_SWIM)) || m.vr_knockdown || !m.vr_kd_chance_h || !canragdoll(m) || !VR_Knockdown_MakeRoom(m))
+		// else if((m.flags & (FL_FLY | FL_SWIM)) || m.vr_knockdown || !m.vr_kd_can || !canragdoll(m) || !VR_Knockdown_MakeRoom(m))
 	}
 	else
 	{
 		float t0 = (float)((int)E (m)->flags & (int)3.0f);
 		float t1 = E (m)->vr_knockdown;
-		if (t0 || t1 || !E (m)->vr_kd_chance_h || !bi::canragdoll (m) || !qc::VR_Knockdown_MakeRoom (m))
+		if (t0 || t1 || !E (m)->vr_kd_can || !bi::canragdoll (m) || !qc::VR_Knockdown_MakeRoom (m))
 		{
 			result = -2.0f;
 		}
@@ -305,8 +304,8 @@ namespace
 		bi::isragdoll (m);
 	}
 	float down = t0 && F (OFS_RETURN);
-	// if(!down && !m.vr_knockdown && m.vr_kd_chance_h && !(m.flags & (FL_FLY | FL_SWIM)) && canragdoll(m) &&
-	t0 = (!down && !E (m)->vr_knockdown && E (m)->vr_kd_chance_h) && !(float)((int)E (m)->flags & (int)3.0f);
+	// if(!down && !m.vr_knockdown && m.vr_kd_can && !(m.flags & (FL_FLY | FL_SWIM)) && canragdoll(m) &&
+	t0 = (!down && !E (m)->vr_knockdown && E (m)->vr_kd_can) && !(float)((int)E (m)->flags & (int)3.0f);
 	if (QI (t0))
 	{
 		bi::canragdoll (m);
@@ -357,8 +356,7 @@ float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 	if (!QI (bi::monstergroupget (m, qk::MGP_SNAPKILLS)))
 	{
 		float full = E (m)->max_health > 0.0f ? E (m)->max_health : E (m)->health;
-		float dmg = qbi::max_ (1.0f,
-		                       qbi::rint (full * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_necksnap_tough))));
+		float dmg = qbi::max_ (1.0f, qbi::rint (full * qbi::max_ (0.0f, qvr::vr_foegrab_necksnap_tough.value)));
 		qc::VR_FoeGrab_Crack (game::self (), m, xVolume * 0.600000024f);
 		qc::VR_Haptic_Both (game::Fn (fnum::VR_Haptic_NeckCrack));
 		bi::floattext (E (m)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (m)->maxs.z + 8.0f)),

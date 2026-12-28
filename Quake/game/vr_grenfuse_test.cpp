@@ -308,7 +308,7 @@ void VR_GFT_Run (Ent p)
 void VR_GrenFuseTest_Frame ()
 {
 	QCPP_FN (VR_GrenFuseTest_Frame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_grenfuse_test);
+	float ask = qvr::vr_grenfuse_test.value;
 	if (!QI (ask))
 	{
 		return;
@@ -323,8 +323,8 @@ void VR_GrenFuseTest_Frame ()
 		qc::VR_Test_Begin (QS ("grenfuse"));
 		G->vr_gft_on = ask;
 		G->vr_gft_case = 0.0f;
-		G->vr_gft_catch = qbi::cvar_hget (G->cvarh_vr_grenade_catch);
-		G->vr_gft_count = qbi::cvar_hget (G->cvarh_vr_grenade_countdown);
+		G->vr_gft_catch = qvr::vr_grenade_catch.value;
+		G->vr_gft_count = qvr::vr_grenade_countdown.value;
 		G->vr_gft_dmg = E (p)->takedamage;
 		Ent (p).set (&qfields::takedamage, qk::DAMAGE_NO);
 		bi::cvar_set (QS ("vr_grenade_catch"), QS ("2"));

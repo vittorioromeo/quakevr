@@ -25,7 +25,7 @@ namespace qc
 void VR_FlatKeysTest_Frame ()
 {
 	QCPP_FN (VR_FlatKeysTest_Frame);
-	float mode = qbi::cvar_hget (G->cvarh_vr_flatkeys_test);
+	float mode = qvr::vr_flatkeys_test.value;
 	if (!QI (mode))
 	{
 		return;

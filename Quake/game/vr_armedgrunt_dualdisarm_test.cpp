@@ -3,7 +3,6 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
-#include "../vr/cvars/vr_cvars_agrunt.hpp"
 #include "cvar.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/honey.h"
@@ -78,9 +77,9 @@ float VR_AGDD_Kind (float c)
 	QCPP_FN (VR_AGDD_Kind);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
 	// (vr_agrunt_test_kind asked for a kind past the ones this test goes through: that one alone)
-	if (qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind) > 3.0f)
+	if (qvr::vr_agrunt_test_kind.value > 3.0f)
 	{
-		return qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
+		return qvr::vr_agrunt_test_kind.value;
 	}
 	if (c >= 7.0f)
 	{
@@ -352,10 +351,10 @@ void VR_AGDD_Frame ()
 			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 			return;
 		}
-		if ((c == 0.0f) && (qbi::cvar_hget (G->cvarh_scratch1) > 0.0f))
+		if ((c == 0.0f) && (::scratch1.value > 0.0f))
 		{
 			// (scratch1 n: from case n - 1)
-			c = qbi::cvar_hget (G->cvarh_scratch1) - 1.0f;
+			c = ::scratch1.value - 1.0f;
 			G->vr_agdd_case = c;
 		}
 		rearmOff ();
@@ -498,7 +497,7 @@ void VR_AGDD_Frame ()
 			t2 = E (E (g_)->vr_ag_prop)->vr_ag_left;
 		}
 		qc::VR_AGT_Check (Str (t1), float (t0 && t2));
-		G->vr_ag_tug_test_force = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_tug_break_force)) * 1.29999995f;
+		G->vr_ag_tug_test_force = qbi::max_ (1.0f, qvr::vr_agrunt_tug_break_force.value) * 1.29999995f;
 		G->vr_agt_step = 12.0f;
 		return;
 	}

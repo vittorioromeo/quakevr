@@ -55,7 +55,7 @@ glm::vec3 VR_AI_AimOrigin (Ent targ)
 	{
 		o.z = qbi::min_ (o.z,
 		                 (E (targ)->origin.z + E (targ)->mins.z) +
-		                     (0.5f * qbi::min_ (32.0f, qbi::max_ (12.0f, qbi::cvar_hget (G->cvarh_vr_prone_height)))));
+		                     (0.5f * qbi::min_ (32.0f, qbi::max_ (12.0f, qvr::vr_prone_height.value))));
 	}
 	return o;
 }

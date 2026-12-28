@@ -64,14 +64,12 @@ sides.
 `vr_physics.cpp`, `vr_server.cpp`, `sv_phys.c`, `progs.h`, `vr_builtins_agpose.inc`,
 `vr_builtins_held.inc`, `vr_posestudio.cpp`, `vr_rigstudio.cpp`, `vr_rigstudio_ui.cpp`,
 `vr_api_phys.h`, `vr_menu_debug.inc`, `menu_paths.txt`, `vr_cvars.inc` + the generated
-`cvars/` headers), game (`game_globals.h`, `game_defs.cpp`, `vr_cvars_gen.cpp`,
-`gview/vr_cvars_gen.h`, `vr_armedgrunt_pose.cpp`, `vr_armedgrunt_guard.cpp`,
+`cvars/` headers), game (`game_globals.h`, `game_defs.cpp`, `vr_armedgrunt_pose.cpp`, `vr_armedgrunt_guard.cpp`,
 `vr_armedgrunt_lod_test.cpp` + its `gview/` header, `test_numbers.txt`), and tests
 (`Misc/quakevr/aglod_test.sh`, `aglod_test.py`, `aglod_balance.py`).
 Three hazards:
 
-1. the `cvarh_*` handles — member, registration, make table and gview all move together
-   (the cleanup3 wave-2 pattern, at 8× the size);
+1. (gone: the game reads a setting itself since agent/gamesettings, no handles to move);
 2. the VM-slot hazards the earlier rounds hit (`F(OFS_RETURN)` as scratch, write-before-read
    chains in the converted game code);
 3. **`vr_agrunt_think_lod` has a dedicated test consumer** (`vr_armedgrunt_lod_test.cpp` +

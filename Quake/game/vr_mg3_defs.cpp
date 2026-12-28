@@ -24,7 +24,7 @@ namespace qc
 float MG3_Campaign ()
 {
 	QCPP_FN (MG3_Campaign);
-	return qbi::cvar_hget (G->cvarh_vr_campaign) == qk::VR_CAMPAIGN_MG3;
+	return qvr::vr_campaign.value == qk::VR_CAMPAIGN_MG3;
 }
 
 // vr_mg3_defs.qc:36
@@ -495,7 +495,7 @@ void MG3_BloodyNightmareLevel ()
 void MG3_Frame ()
 {
 	QCPP_FN (MG3_Frame);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_mg3_bn_start)))
+	if (!QI (qvr::vr_mg3_bn_start.value))
 	{
 		return;
 	}

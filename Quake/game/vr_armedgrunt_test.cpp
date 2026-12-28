@@ -5,8 +5,6 @@
 #include "game_entry.h"
 #include "game_consts.h"
 #include "vr_armedkinds.h"
-#include "../vr/cvars/vr_cvars_agrunt.hpp"
-#include "../vr/cvars/vr_cvars_misc_g.hpp" // (vr_geomod_explosions)
 #include "cvar.h"
 #include "vr/vr_meleetell.hpp" // (meleeonly: test 79 quickens the swing)
 #include "decls/vr_armedgrunt.h"
@@ -125,9 +123,8 @@ void VR_AG_BlastCarveTestsEnd ()
 float VR_AGT_Kind ()
 {
 	QCPP_FN (VR_AGT_Kind);
-	// float() VR_AGT_Kind = { return min(VR_AM_ROWS - 1, max(0, rint(cvar_hget(cvarh_vr_agrunt_test_kind)))); };
-	F (OFS_PARM0) = G->cvarh_vr_agrunt_test_kind;
-	QCPP_BUILTIN (697952, 1, 241); // cvar_hget
+	// float() VR_AGT_Kind = { return min(VR_AM_ROWS - 1, max(0, rint(vr_agrunt_test_kind))); };
+	F (OFS_RETURN) = qvr::vr_agrunt_test_kind.value;
 	F (OFS_PARM0) = F (OFS_RETURN);
 	QCPP_BUILTIN (697954, 1, 32); // rint
 	F (OFS_PARM0) = 0.0f;
@@ -339,7 +336,7 @@ void VR_AGT_Hunt (Ent g_)
 void VR_AGT_NeedsDrawn ()
 {
 	QCPP_FN (VR_AGT_NeedsDrawn);
-	if (qbi::cvar_hget (G->cvarh_vr_mock_fast) >= 2.0f)
+	if (qvr::vr_mock_fast.value >= 2.0f)
 	{
 		G->vr_agt_was_undrawn = 1.0f;
 		bi::cvar_set (QS ("vr_mock_fast"), QS ("1"));
@@ -485,7 +482,7 @@ void VR_AGTest_Weapons ()
 	int g_ = G->vr_agt_grunt.ofs ();
 	if (G->vr_agt_step == 0.0f)
 	{
-		if (G->vr_agt_index >= (qbi::cvar_hget (G->cvarh_vr_agrunt_test) == 1.0f ? qk::VR_AGT_COUNT : qk::VR_AGT_ALL))
+		if (G->vr_agt_index >= (qvr::vr_agrunt_test.value == 1.0f ? qk::VR_AGT_COUNT : qk::VR_AGT_ALL))
 		{
 			qc::VR_Test_VerdictPart (QS ("every weapon:"));
 			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
@@ -544,7 +541,7 @@ void VR_AGTest_Weapons ()
 	qc::VR_AGT_Remove (Ent (g_));
 	G->vr_agt_index = G->vr_agt_index + 1.0f;
 	G->vr_agt_step = 0.0f;
-	if (qbi::cvar_hget (G->cvarh_vr_agrunt_test) >= 100.0f)
+	if (qvr::vr_agrunt_test.value >= 100.0f)
 	{
 		// (one weapon's)
 		bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
@@ -725,7 +722,7 @@ void VR_AGT_HandToHeight (Ent p, float z)
 	float dz = z - E (p)->handpos.z;
 	if (qbi::fabs (dz) > 1.0f)
 	{
-		float t0 = qbi::cvar_hget (G->cvarh_vr_mock_hand_lift);
+		float t0 = qvr::vr_mock_hand_lift.value;
 		float t1 = dz / qc::VRMetersToUnits ();
 		bi::cvar_set (QS ("vr_mock_hand_lift"), Str (QI (bi::ftos (t0 + t1).bits ())));
 	}
@@ -1028,10 +1025,9 @@ void VR_AGT_PoseRow (float t)
 			glm::vec3 keep = E (G->vr_agt_player)->origin;
 			bi::setorigin (G->vr_agt_player, keep + (side * ((k - 1.5f) * 40.0f)));
 			// (scratch4: a sword in each left hand)
-			G->vr_agt_weapon2 = ((t == 14.0f) && (k > 0.0f)) && qbi::cvar_hget (G->cvarh_scratch4) > 0.0f ? WID_SWORD : 0.0f;
+			G->vr_agt_weapon2 = ((t == 14.0f) && (k > 0.0f)) && ::scratch4.value > 0.0f ? WID_SWORD : 0.0f;
 			// (scratch1: further off)
-			int r = qc::VR_AGT_Spawn (wid, qbi::cvar_hget (G->cvarh_scratch1) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch1) : 120.0f)
-			            .ofs ();
+			int r = qc::VR_AGT_Spawn (wid, ::scratch1.value > 0.0f ? ::scratch1.value : 120.0f).ofs ();
 			G->vr_agt_weapon2 = 0.0f;
 			QSETF (r, fld::angles_y, 699178, bi::vectoyaw (keep - E (r)->origin) + 60.0f);
 			bi::setorigin (G->vr_agt_player, keep);
@@ -1039,7 +1035,7 @@ void VR_AGT_PoseRow (float t)
 			k = k + 1.0f;
 		}
 	}
-	float ph = qbi::cvar_hget (G->cvarh_scratch2);
+	float ph = ::scratch2.value;
 	k = 0.0f;
 	while (frame.turn () && (k < 4.0f))
 	{
@@ -1061,7 +1057,7 @@ void VR_AGT_PoseRow (float t)
 			                 : (E (p)->weapon == WID_CHAINSAW
 			                        ? qk::VR_AGP_SAW
 			                        : (qc::VR_AG_Class (E (p)->weapon) == VR_AG_CLASS_MELEE ? qk::VR_AGP_SWING : 0.0f)));
-			Ent (g_).set (&qfields::vr_ag_act_kind, qbi::cvar_hget (G->cvarh_scratch3));
+			Ent (g_).set (&qfields::vr_ag_act_kind, ::scratch3.value);
 			// (two held: both swing)
 			Ent (g_).set (&qfields::vr_ag_act_hand, 2.0f);
 			if (E (g_)->vr_ag_act == qk::VR_AGP_PUNCH)
@@ -1131,8 +1127,8 @@ void VR_AGTest_Dual ()
 		}
 		qc::VR_AGT_Check (Str (QI (t0)), float (t1 && t2));
 		qc::VR_AGT_Hunt (Ent (g_));
-		G->vr_agt_keep_disarm = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm);
-		G->vr_agt_keep_parry = qbi::cvar_hget (G->cvarh_vr_agrunt_parry_disarm);
+		G->vr_agt_keep_disarm = qvr::vr_agrunt_disarm.value;
+		G->vr_agt_keep_parry = qvr::vr_agrunt_parry_disarm.value;
 		// (the fight's own disarms off: the test's blow below)
 		bi::cvar_set (QS ("vr_agrunt_disarm"), QS ("0"));
 		bi::cvar_set (QS ("vr_agrunt_parry_disarm"), QS ("0"));
@@ -1307,7 +1303,7 @@ void VR_AGTest_Sweep ()
 	float t0;
 	int g_ = G->vr_agt_grunt.ofs ();
 	int p = G->vr_agt_player.ofs ();
-	float hold = qbi::cvar_hget (G->cvarh_scratch1);
+	float hold = ::scratch1.value;
 	if (G->vr_agt_step == 0.0f)
 	{
 		qc::VR_AGT_ClearWeapons ();
@@ -1332,34 +1328,25 @@ void VR_AGTest_Sweep ()
 			qc::VR_AGT_Remove (G->vr_agt_sweep2);
 		}
 		// (43: a shotgun and a nail gun, every frame only)
-		float t43 = qbi::cvar_hget (G->cvarh_vr_agrunt_test) == 43.0f;
-		float w1 = qbi::cvar_hget (G->cvarh_scratch2) != 0.0f
-		               ? qbi::cvar_hget (G->cvarh_scratch2) - 1.0f
-		               : (t43 != 0.0f ? WID_SHOTGUN : WID_AXE);
-		if (qbi::cvar_hget (G->cvarh_scratch2) < 0.0f)
+		float t43 = qvr::vr_agrunt_test.value == 43.0f;
+		float w1 = ::scratch2.value != 0.0f ? ::scratch2.value - 1.0f : (t43 != 0.0f ? WID_SHOTGUN : WID_AXE);
+		if (::scratch2.value < 0.0f)
 		{
 			// (scratch2 -1: its fists, every punch: VR_AGT_SweepSwing)
 			w1 = -1.0f;
 		}
-		float w2 = qbi::cvar_hget (G->cvarh_scratch3) != 0.0f
-		               ? qbi::cvar_hget (G->cvarh_scratch3) - 1.0f
-		               : (t43 != 0.0f ? WID_NAILGUN : WID_AXE);
+		float w2 = ::scratch3.value != 0.0f ? ::scratch3.value - 1.0f : (t43 != 0.0f ? WID_NAILGUN : WID_AXE);
 		G->vr_agt_weapon2 = w2 >= 0.0f ? w2 : 0.0f;
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (w1,
-		                                    qbi::cvar_hget (G->cvarh_scratch4) != 0.0f ? qbi::cvar_hget (G->cvarh_scratch4)
-		                                                                               : 90.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (w1, ::scratch4.value != 0.0f ? ::scratch4.value : 90.0f);
 		G->vr_agt_weapon2 = 0.0f;
 		g_ = G->vr_agt_grunt.ofs ();
 		// (side on: its right hand towards you)
 		t0 = bi::vectoyaw (E (p)->origin - E (g_)->origin);
-		QSETF (g_,
-		       fld::angles_y,
-		       699764,
-		       t0 + (qbi::cvar_hget (G->cvarh_temp1) != 0.0f ? qbi::cvar_hget (G->cvarh_temp1) : 90.0f));
+		QSETF (g_, fld::angles_y, 699764, t0 + (::temp1.value != 0.0f ? ::temp1.value : 90.0f));
 		// (behind you, not drawn, until its turn)
 		G->vr_agt_sweep2 = qc::VR_AGT_Spawn (WID_AXE, -200.0f);
 		QSETF (G->vr_agt_sweep2, fld::angles_y, 699771, E (g_)->angles.y);
-		G->vr_agt_sweep_n = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind) == 1.0f ? 108.0f : 120.0f;
+		G->vr_agt_sweep_n = qvr::vr_agrunt_test_kind.value == 1.0f ? 108.0f : 120.0f;
 		// (counted afresh)
 		bi::localcmd (QS ("vr_agrunt_ik_err\n"));
 		t0 = E (g_)->vr_ag_prop.bits ();
@@ -1423,7 +1410,7 @@ void VR_AGTest_Sweep ()
 			if (G->vr_agt_index >= G->vr_agt_sweep_n)
 			{
 				// (43: the guns' frames alone)
-				G->vr_agt_step = qbi::cvar_hget (G->cvarh_vr_agrunt_test) == 43.0f ? 4.0f : 2.0f;
+				G->vr_agt_step = qvr::vr_agrunt_test.value == 43.0f ? 4.0f : 2.0f;
 				G->vr_agt_index = 0.0f;
 				QSETF (g_, fld::vr_ag_act_at, 699871, G->time);
 			}
@@ -1537,7 +1524,7 @@ void VR_AGTest_DualSpawns ()
 	}
 	if (G->vr_agt_step == 3.0f)
 	{
-		float undrawn = qbi::cvar_hget (G->cvarh_vr_agrunt_weapon_undrawn);
+		float undrawn = qvr::vr_agrunt_weapon_undrawn.value;
 		// (the probe not run yet)
 		if (undrawn < 0.0f)
 		{
@@ -1692,8 +1679,8 @@ void VR_AGTest_DualGuns ()
 			F (OFS_RETURN) = qc::VR_AG_Pairable (WID_LIGHTNING, 0.0f);
 		}
 		qc::VR_AGT_Check (Str (QI (t0)), float (t1 && F (OFS_RETURN)));
-		float keepPen = qbi::cvar_hget (G->cvarh_vr_agrunt_dual_penalty);
-		G->vr_agt_keep_err = qbi::cvar_hget (G->cvarh_vr_agrunt_aim_error);
+		float keepPen = qvr::vr_agrunt_dual_penalty.value;
+		G->vr_agt_keep_err = qvr::vr_agrunt_aim_error.value;
 		bi::cvar_set (QS ("vr_agrunt_aim_error"), QS ("4"));
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 		QSETF (p, fld::angles_y, 700314, E (p)->angles.y - 15.0f);
@@ -1714,8 +1701,7 @@ void VR_AGTest_DualGuns ()
 		qc::VR_AGT_Volley (Ent (b), E (b)->vr_ag_prop2, 20.0f);
 		sp2 = (sp2 + G->vr_agt_kick_sum) * 0.5f;
 		aim2 = (aim2 + G->vr_agt_kick_sum1) * 0.5f;
-		float want = 1.0f + (keepPen *
-		                     ((1.0f / qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_2h_spread_reduction))) - 1.0f));
+		float want = 1.0f + (keepPen * ((1.0f / qbi::max_ (0.0500000007f, qvr::vr_2h_spread_reduction.value)) - 1.0f));
 		bi::sprintf (QS ("guns: penalty %g: pellets %.2f deg off (one gun) vs %.2f (two): x%.2f (want %.2f), %g shots held for a friend:"),
 		             keepPen,
 		             sp1,
@@ -1764,7 +1750,7 @@ void VR_AGTest_DualGuns ()
 		                 t4,
 		                 F (OFS_RETURN))
 		        .bits ())));
-		G->vr_agt_keep_heft = qbi::cvar_hget (G->cvarh_vr_wofs_w_heft_05);
+		G->vr_agt_keep_heft = bi::setting ("vr_wofs_w_heft_05");
 		bi::cvar_set (QS ("vr_wofs_w_heft_05"), QS ("0.5"));
 		G->vr_agt_grunt = qc::VR_AGT_SpawnPair (WID_SUPER_NAILGUN, WID_SUPER_NAILGUN, 220.0f);
 		// (side by side: neither in the other's line of fire)
@@ -1899,7 +1885,7 @@ void VR_AGTest_DualGuns ()
 		Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE));
 		qc::VR_AGT_ClearWeapons ();
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
-		G->vr_agt_keep_pickup = qbi::cvar_hget (G->cvarh_vr_agrunt_dual_pickup);
+		G->vr_agt_keep_pickup = qvr::vr_agrunt_dual_pickup.value;
 		bi::cvar_set (QS ("vr_agrunt_dual_pickup"), QS ("0"));
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SHOTGUN, 260.0f);
 		QSETF (p, fld::angles_y, 700765, E (p)->angles.y + 25.0f);
@@ -2131,7 +2117,7 @@ void VR_AGT_SheetPose (Ent g_, float pose)
 		}
 		// (the strike sheet: its eighths all on its stand frame)
 	}
-	float sheet = qbi::cvar_hget (G->cvarh_scratch1) <= 0.0f;
+	float sheet = ::scratch1.value <= 0.0f;
 	if ((pose == 6.0f) && sheet)
 	{
 		g_.set (&qfields::frame, G->vr_am_f_run + ((float)((int)qbi::floor (G->time * 10.0f) & (int)7.0f)));
@@ -2142,7 +2128,7 @@ void VR_AGT_SheetPose (Ent g_, float pose)
 		// (its hand just closed on it: still where it lay)
 		g_.set (&qfields::vr_ag_took_at, G->time - 5.0f);
 		g_.set (&qfields::vr_ag_took_grab, G->time - 0.00100000005f);
-		float takeSheet = qbi::cvar_hget (G->cvarh_scratch1) < 0.0f;
+		float takeSheet = ::scratch1.value < 0.0f;
 		if (takeSheet && (G->vr_agt_sheet_take < 1.0f))
 		{
 			float tk = qbi::max_ (1.0f, G->vr_am_n_take) * qk::VR_AG_TAKE_FRAME;
@@ -2173,7 +2159,7 @@ void VR_AGT_SheetPose (Ent g_, float pose)
 		g_.set (&qfields::frame, E (g_)->vr_ag_kind == qk::VR_AM_ENFORCER ? 67.0f : 41.0f);
 	}
 	// (the strike sheet: its kind + 1; each pose an eighth of it)
-	float strike = qbi::cvar_hget (G->cvarh_scratch1);
+	float strike = ::scratch1.value;
 	if (strike > 0.0f)
 	{
 		float cs = p ? qc::VR_AG_Class (E (p)->weapon) : VR_AG_CLASS_FISTS;
@@ -2234,9 +2220,9 @@ void VR_AGTest_Sheet ()
 	float t0;
 	int ternary_77518, ternary_77519, ternary_77522, ternary_77525, ternary_77526, ternary_77528;
 	int pl = G->vr_agt_player.ofs ();
-	float first = qbi::cvar_hget (G->cvarh_scratch2);
-	float last = qbi::cvar_hget (G->cvarh_scratch3) >= first ? qbi::cvar_hget (G->cvarh_scratch3) : first;
-	float hold = qbi::cvar_hget (G->cvarh_temp1) > 0.0f ? qbi::cvar_hget (G->cvarh_temp1) : 0.699999988f;
+	float first = ::scratch2.value;
+	float last = ::scratch3.value >= first ? ::scratch3.value : first;
+	float hold = ::temp1.value > 0.0f ? ::temp1.value : 0.699999988f;
 	if (G->vr_agt_step == 0.0f)
 	{
 		qc::VR_AGT_ClearWeapons ();
@@ -2258,8 +2244,8 @@ void VR_AGTest_Sheet ()
 		G->vr_agt_sheet_set = first;
 		G->vr_agt_sheet_pose = 0.0f;
 		G->vr_agt_sheet_view = 0.0f;
-		G->vr_agt_sheet_torso = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso);
-		G->vr_agt_sheet_shoulder = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_shoulder);
+		G->vr_agt_sheet_torso = qvr::vr_agrunt_strike_torso.value;
+		G->vr_agt_sheet_shoulder = qvr::vr_agrunt_strike_shoulder.value;
 		// (counted afresh)
 		bi::localcmd (QS ("vr_agrunt_ik_err\n"));
 		G->vr_agt_step = 1.0f;
@@ -2277,21 +2263,18 @@ void VR_AGTest_Sheet ()
 		}
 		float w1 = qc::VR_AGT_SheetSet (G->vr_agt_sheet_set);
 		G->vr_agt_weapon2 = G->vr_agt_sheet_w2 >= 0.0f ? G->vr_agt_sheet_w2 : 0.0f;
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (w1,
-		                                    qbi::cvar_hget (G->cvarh_scratch4) != 0.0f ? qbi::cvar_hget (G->cvarh_scratch4)
-		                                                                               : 110.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (w1, ::scratch4.value != 0.0f ? ::scratch4.value : 110.0f);
 		G->vr_agt_weapon2 = 0.0f;
 		G->vr_agt_sheet_at = G->time;
 		G->vr_agt_step = 2.0f;
 	}
 	int g_ = G->vr_agt_grunt.ofs ();
 	// (the take sheet: 3 views)
-	float tag = ((G->vr_agt_sheet_set * 20.0f) +
-	             (G->vr_agt_sheet_pose * (qbi::cvar_hget (G->cvarh_scratch1) < 0.0f ? 3.0f : 2.0f))) +
+	float tag = ((G->vr_agt_sheet_set * 20.0f) + (G->vr_agt_sheet_pose * (::scratch1.value < 0.0f ? 3.0f : 2.0f))) +
 	            G->vr_agt_sheet_view;
 	// (the strike sheet: side on, each eighth without (view 0) and with its body)
-	float strike = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f;
-	float takes = qbi::cvar_hget (G->cvarh_scratch1) < 0.0f;
+	float strike = ::scratch1.value > 0.0f;
+	float takes = ::scratch1.value < 0.0f;
 	G->vr_agt_sheet_take = G->vr_agt_sheet_pose == 0.0f
 	                           ? 0.449999988f
 	                           : (G->vr_agt_sheet_pose == 1.0f ? 0.800000012f : (G->vr_agt_sheet_pose == 2.0f ? 1.0f : 1.5f));
@@ -2442,8 +2425,7 @@ void VR_AGTest_DualRow ()
 	constexpr int l_keep = 77516;
 	constexpr int l_r = 77519;
 	I (l_p) = I (g::vr_agt_player);
-	I (g::parm0) = I (g::cvarh_vr_agrunt_test_kind);
-	QCPP_BUILTIN (701607, 1, 241); // cvar_hget
+	F (g::return_) = qvr::vr_agrunt_test_kind.value;
 	I (l_keepKind) = I (l_return);
 	F (l_w1) = WID_SHOTGUN;
 	F (l_w2) = WID_SHOTGUN;
@@ -2521,7 +2503,7 @@ void VR_AGTest_DualRow ()
 void VR_AGTest_Frame ()
 {
 	QCPP_FN (VR_AGTest_Frame);
-	float t = qbi::cvar_hget (G->cvarh_vr_agrunt_test);
+	float t = qvr::vr_agrunt_test.value;
 	if (!QI (t))
 	{
 		if (G->vr_agt_running != 0.0f)
@@ -3289,9 +3271,7 @@ void VR_AGTest_Frame ()
 				glm::vec3 keep = E (G->vr_agt_player)->origin;
 				bi::setorigin (G->vr_agt_player, keep + (side * ((k - 1.5f) * 34.0f)));
 				float t0 = qc::VR_AGT_Wid (i < qk::VR_AGT_COUNT ? i : 0.0f);
-				int r = qc::VR_AGT_Spawn (t0,
-				                          qbi::cvar_hget (G->cvarh_scratch1) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch1) : 110.0f)
-				            .ofs ();
+				int r = qc::VR_AGT_Spawn (t0, ::scratch1.value > 0.0f ? ::scratch1.value : 110.0f).ofs ();
 				bi::vectoyaw (keep - E (r)->origin);
 				QSETF (r, fld::angles_y, 702168, F (OFS_RETURN));
 				bi::setorigin (G->vr_agt_player, keep);

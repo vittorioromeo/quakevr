@@ -120,8 +120,7 @@ void VR_TD_Start ()
 {
 	QCPP_FN (VR_TD_Start);
 	G->vr_td_case = 0.0f;
-	F (OFS_PARM0) = G->cvarh_vr_throw_max_speed;
-	QCPP_BUILTIN (319945, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_throw_max_speed.value;
 	G->vr_td_speed = F (OFS_RETURN);
 	G->vr_td_gibs = 0.0f;
 	G->vr_td_killed = 0.0f;
@@ -280,7 +279,7 @@ void VR_TD_Frame ()
 				G->vr_td_floatcount = G->vr_td_floatcount + (off > qk::VR_TD_DRIFT);
 			}
 		}
-		t0 = qbi::cvar_hget (G->cvarh_developer);
+		t0 = ::developer.value;
 		float t1 = t0 != 0.0f;
 		if (QI (t1))
 		{

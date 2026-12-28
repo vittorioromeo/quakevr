@@ -437,7 +437,7 @@ void VR_CrushTest_Frame ()
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (G->vr_cst_state == 0.0f)
 	{
-		float req = qbi::cvar_hget (G->cvarh_vr_crush_test);
+		float req = qvr::vr_crush_test.value;
 		if ((!req) || QCPP_ENOT (p))
 		{
 			return;

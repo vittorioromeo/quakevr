@@ -117,15 +117,15 @@ glm::vec3 VR_ARK_Colour (float xBit)
 float VR_ARK_Opt_On ()
 {
 	QCPP_FN (VR_ARK_Opt_On);
-	// float() VR_ARK_Opt_On    { return cvar_hget(cvarh_vr_arena_perks) != 0; }
-	return float (qbi::cvar_hget (G->cvarh_vr_arena_perks) != 0.0f);
+	// float() VR_ARK_Opt_On    { return vr_arena_perks != 0; }
+	return float (qvr::vr_arena_perks.value != 0.0f);
 }
 
 // vr_arena_perks.qc:145
 float VR_ARK_Opt_Count ()
 {
 	QCPP_FN (VR_ARK_Opt_Count);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_arena_perk_count);
+	float t0 = qvr::vr_arena_perk_count.value;
 	F (OFS_PARM0) = qc::VR_ARENA_SkillWhole (t0 * qc::VR_ARENA_Skill (0.75f, 1.25f, 1.5f));
 	F (OFS_PARM1) = 1.0f;
 	F (OFS_PARM2) = qk::ARK_POOL_N;
@@ -198,7 +198,7 @@ float VR_ARK_Take (float xBit)
 		return 0.0f;
 	}
 	G->ar_mgr.set (&qfields::ark_taken, (float)((int)E (G->ar_mgr)->ark_taken | (int)xBit));
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		float t0 = qc::VR_ARK_Name (xBit).bits ();
 		bi::dprint (bi::sprintf (QS ("arena_perks: %s taken (%g of %g)\n"), t0, qc::VR_ARK_CountTaken (), qk::ARK_POOL_N));

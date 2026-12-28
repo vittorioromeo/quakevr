@@ -171,9 +171,9 @@ void VR_DMT_Run (float ask)
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
 		qc::VR_Test_BeginFlags (QS ("dmtest"), 5.0f);
 		G->vr_dmt_on = ask;
-		G->vr_dmt_chance = qbi::cvar_hget (G->cvarh_vr_player_disarm_chance);
-		G->vr_dmt_pve = qbi::cvar_hget (G->cvarh_vr_player_disarm);
-		G->vr_dmt_pvp = qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp);
+		G->vr_dmt_chance = qvr::vr_player_disarm_chance.value;
+		G->vr_dmt_pve = qvr::vr_player_disarm.value;
+		G->vr_dmt_pvp = qvr::vr_player_disarm_pvp.value;
 		G->vr_dmt_dm = G->deathmatch;
 		qc::VR_DMT_To (10.0f, 0.0f);
 	}
@@ -555,7 +555,7 @@ void VR_DMT_Run (float ask)
 			// (m/s; his body still: the hand's pull)
 			// (Against the bot's own hand, and over VR_PD_HoldFactor: a bot holding its Axe in both hands halves the
 			// pull, 2.5 m/s was 1.25 of the 1.5 asked. As vr_botgrab_test.cpp's.)
-			t15 = (qbi::cvar_hget (G->cvarh_vr_player_disarm_pull) + 1.0f) / qc::VR_PD_HoldFactor (Ent (bot), 1.0f);
+			t15 = (qvr::vr_player_disarm_pull.value + 1.0f) / qc::VR_PD_HoldFactor (Ent (bot), 1.0f);
 			Ent (him).set (&qfields::handvel, E (bot)->handvel + away * t15);
 			Ent (him).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			qc::VR_PDG_Hold (Ent (him));
@@ -715,9 +715,9 @@ void VR_DMT_Parry (float ask)
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
 		qc::VR_Test_BeginFlags (QS ("dmtest"), 5.0f);
 		G->vr_dmt_on = ask;
-		G->vr_dmt_chance = qbi::cvar_hget (G->cvarh_vr_player_disarm_chance);
-		G->vr_dmt_pve = qbi::cvar_hget (G->cvarh_vr_player_disarm);
-		G->vr_dmt_pvp = qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp);
+		G->vr_dmt_chance = qvr::vr_player_disarm_chance.value;
+		G->vr_dmt_pve = qvr::vr_player_disarm.value;
+		G->vr_dmt_pvp = qvr::vr_player_disarm_pvp.value;
 		G->vr_dmt_dm = G->deathmatch;
 		// (the swing's outcome alone: no roll on his crowbar)
 		bi::cvar_set (QS ("vr_player_disarm_pvp"), QS ("0"));
@@ -809,8 +809,8 @@ void VR_DMT_Parry (float ask)
 		qc::VR_Test_Check (float (E (G->vr_dmt_bot)->vr_botswing == G->time),
 		                   QS ("the bot's sword swing begun (its hand swings it)"));
 		t0 = E (G->vr_dmt_bot)->vr_movejump;
-		t0 = t0 == float (qbi::cvar_hget (G->cvarh_vr_pmove_bots) != 0.0f);
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_pmove_bots);
+		t0 = t0 == float (qvr::vr_pmove_bots.value != 0.0f);
+		F (OFS_RETURN) = qvr::vr_pmove_bots.value;
 		bi::sprintf (QS ("the bot walks through the players' moves as vr_pmove_bots says (%g)"), F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		qc::VR_DMT_To (22.0f, 0.0f);
@@ -903,14 +903,14 @@ void VR_DMT_Hands (float ask)
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
 		qc::VR_Test_BeginFlags (QS ("dmtest"), 5.0f);
 		G->vr_dmt_on = ask;
-		G->vr_dmt_chance = qbi::cvar_hget (G->cvarh_vr_player_disarm_chance);
-		G->vr_dmt_pve = qbi::cvar_hget (G->cvarh_vr_player_disarm);
-		G->vr_dmt_pvp = qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp);
+		G->vr_dmt_chance = qvr::vr_player_disarm_chance.value;
+		G->vr_dmt_pve = qvr::vr_player_disarm.value;
+		G->vr_dmt_pvp = qvr::vr_player_disarm_pvp.value;
 		G->vr_dmt_dm = G->deathmatch;
 		bi::cvar_set (QS ("vr_player_disarm_pvp"), Str (ask == 6.0f ? QS ("1").id () : QS ("0").id ()));
 		// (no shot's roll: the grab alone)
 		bi::cvar_set (QS ("vr_player_disarm_chance"), QS ("0"));
-		G->vr_dmt_dual = qbi::cvar_hget (G->cvarh_vr_bot_dual_wield);
+		G->vr_dmt_dual = qvr::vr_bot_dual_wield.value;
 		G->vr_dmt_dual_set = 1.0f;
 		// (its off hand empty for the reach and the punch: no second gun of its own)
 		bi::cvar_set (QS ("vr_bot_dual_wield"), QS ("0"));
@@ -1299,12 +1299,12 @@ void VR_DMT_Loose (float ask)
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
 		qc::VR_Test_BeginFlags (QS ("dmtest"), 5.0f);
 		G->vr_dmt_on = ask;
-		G->vr_dmt_chance = qbi::cvar_hget (G->cvarh_vr_player_disarm_chance);
-		G->vr_dmt_pve = qbi::cvar_hget (G->cvarh_vr_player_disarm);
-		G->vr_dmt_pvp = qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp);
+		G->vr_dmt_chance = qvr::vr_player_disarm_chance.value;
+		G->vr_dmt_pve = qvr::vr_player_disarm.value;
+		G->vr_dmt_pvp = qvr::vr_player_disarm_pvp.value;
 		G->vr_dmt_dm = G->deathmatch;
-		G->vr_dmt_gmax = qbi::cvar_hget (G->cvarh_vr_dm_gibs_max);
-		G->vr_dmt_wmax = qbi::cvar_hget (G->cvarh_vr_dm_weapons_max);
+		G->vr_dmt_gmax = qvr::vr_dm_gibs_max.value;
+		G->vr_dmt_wmax = qvr::vr_dm_weapons_max.value;
 		G->vr_dmt_start = G->world;
 		qc::VR_DMT_To (40.0f, 0.0f);
 	}
@@ -1544,10 +1544,10 @@ void VR_DMT_Bots (float ask)
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
 		qc::VR_Test_BeginFlags (QS ("dmtest"), 5.0f);
 		G->vr_dmt_on = ask;
-		G->vr_dmt_chance = qbi::cvar_hget (G->cvarh_vr_player_disarm_chance);
-		G->vr_dmt_pve = qbi::cvar_hget (G->cvarh_vr_player_disarm);
-		G->vr_dmt_pvp = qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp);
-		G->vr_dmt_pchance = qbi::cvar_hget (G->cvarh_vr_bot_parry_chance);
+		G->vr_dmt_chance = qvr::vr_player_disarm_chance.value;
+		G->vr_dmt_pve = qvr::vr_player_disarm.value;
+		G->vr_dmt_pvp = qvr::vr_player_disarm_pvp.value;
+		G->vr_dmt_pchance = qvr::vr_bot_parry_chance.value;
 		G->vr_dmt_dm = G->deathmatch;
 		// (the blows' and the shots' outcomes alone: no disarm rolls)
 		bi::cvar_set (QS ("vr_player_disarm_pvp"), QS ("0"));
@@ -1610,7 +1610,7 @@ void VR_DMT_Bots (float ask)
 		}
 		qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_bot, WID_NAILGUN);
 		// vr_dm_test_who 1 exercises an off-hand shotgun animation with the same targeting and ammunition test.
-		const bool shotgun = qbi::cvar_hget (G->cvarh_vr_dm_test_who) == 1.0f;
+		const bool shotgun = qvr::vr_dm_test_who.value == 1.0f;
 		qc::VR_WeaponUtil_EntAddWeapon (G->vr_dmt_bot, shotgun ? 4.0f : 7.0f);
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (G->vr_dmt_bot, qk::AID_NAILS, 200.0f);
 		qc::VRGiveEntWeapon (G->vr_dmt_bot, 0.0f, shotgun ? 4.0f : 0.0f, 0.0f, 0.0f);
@@ -1749,7 +1749,7 @@ void VR_DMT_Bots (float ask)
 		qc::VR_Test_Check (two, Str (QI (F (OFS_RETURN))));
 		// The shotgun variant watches the whole animation after this verdict.
 		// Run the inventory check in the default dual-wield case only.
-		if (two && qbi::cvar_hget (G->cvarh_vr_dm_test_who) != 1.f)
+		if (two && qvr::vr_dm_test_who.value != 1.f)
 		{
 			const Ent b (bot);
 			const bool dropped = qc::VR_Player_Disarm (b, 0.0f, G->world, 0.0f, {}, 0.0f, Str::engine ("test"));
@@ -1771,9 +1771,9 @@ void VR_DMT_Coop (float ask)
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
 		qc::VR_Test_BeginFlags (QS ("dmtest"), 5.0f);
 		G->vr_dmt_on = ask;
-		G->vr_dmt_chance = qbi::cvar_hget (G->cvarh_vr_player_disarm_chance);
-		G->vr_dmt_pve = qbi::cvar_hget (G->cvarh_vr_player_disarm);
-		G->vr_dmt_pvp = qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp);
+		G->vr_dmt_chance = qvr::vr_player_disarm_chance.value;
+		G->vr_dmt_pve = qvr::vr_player_disarm.value;
+		G->vr_dmt_pvp = qvr::vr_player_disarm_pvp.value;
 		G->vr_dmt_dm = G->deathmatch;
 		qc::VR_DMT_To (60.0f, 0.0f);
 	}
@@ -1886,9 +1886,9 @@ void VR_DMT_Rewind (float ask)
 	// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
 	qc::VR_Test_BeginFlags (QS ("dmtest"), 5.0f);
 	G->vr_dmt_on = ask;
-	G->vr_dmt_chance = qbi::cvar_hget (G->cvarh_vr_player_disarm_chance);
-	G->vr_dmt_pve = qbi::cvar_hget (G->cvarh_vr_player_disarm);
-	G->vr_dmt_pvp = qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp);
+	G->vr_dmt_chance = qvr::vr_player_disarm_chance.value;
+	G->vr_dmt_pve = qvr::vr_player_disarm.value;
+	G->vr_dmt_pvp = qvr::vr_player_disarm_pvp.value;
 	G->vr_dmt_dm = G->deathmatch;
 	G->vr_dmt_human = G->world;
 	G->vr_dmt_bot = G->world;
@@ -1937,7 +1937,7 @@ void VR_DMT_Rewind (float ask)
 void VR_DMRulesTest_Frame ()
 {
 	QCPP_FN (VR_DMRulesTest_Frame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
+	float ask = qvr::vr_dm_test.value;
 	if (ask == 1.0f)
 	{
 		qc::VR_DMT_Run (ask);

@@ -25,7 +25,7 @@ namespace qc
 float MG1_Campaign ()
 {
 	QCPP_FN (MG1_Campaign);
-	return qbi::cvar_hget (G->cvarh_vr_campaign) == qk::VR_CAMPAIGN_MG1;
+	return qvr::vr_campaign.value == qk::VR_CAMPAIGN_MG1;
 }
 
 // vr_mg_hub.qc:24

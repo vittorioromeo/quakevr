@@ -118,10 +118,10 @@ void VR_AGBY_ChancesBack ()
 Ent VR_AGBY_Spawn (float wid, float dist, Str xChance)
 {
 	QCPP_FN (VR_AGBY_Spawn);
-	G->vr_agby_keep1 = qbi::cvar_hget (G->cvarh_vr_agrunt_bayonet_chance_easy);
-	G->vr_agby_keep2 = qbi::cvar_hget (G->cvarh_vr_agrunt_bayonet_chance_normal);
-	G->vr_agby_keep3 = qbi::cvar_hget (G->cvarh_vr_agrunt_bayonet_chance_hard);
-	G->vr_agby_keep4 = qbi::cvar_hget (G->cvarh_vr_agrunt_bayonet_chance_nm);
+	G->vr_agby_keep1 = qvr::vr_agrunt_bayonet_chance_easy.value;
+	G->vr_agby_keep2 = qvr::vr_agrunt_bayonet_chance_normal.value;
+	G->vr_agby_keep3 = qvr::vr_agrunt_bayonet_chance_hard.value;
+	G->vr_agby_keep4 = qvr::vr_agrunt_bayonet_chance_nm.value;
 	qc::VR_AGBY_Chances (xChance);
 	int g_ = qc::VR_AGT_Spawn (wid, dist).ofs ();
 	qc::VR_AGBY_ChancesBack ();
@@ -266,18 +266,18 @@ void VR_AGBY_Frame ()
 		                    .bits ();
 		F (OFS_PARM1) = G->vr_agby_thrust;
 		QCPP_CALL (714833, 2, game::entry<qc::VR_AGT_Check>);
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_melee_dmg_fist);
+		F (OFS_RETURN) = qvr::vr_agrunt_melee_dmg_fist.value;
 		bi::sprintf (QS ("agbayonet: its stab lands on you, %g damage (the punch's %g)"), G->vr_agp_stab_dmg, F (OFS_RETURN));
 		t0 = G->vr_agp_stab_on.ofs () == p;
 		t1 = F (OFS_RETURN);
 		if (QI (t0))
 		{
-			t2 = G->vr_agp_stab_dmg == qbi::cvar_hget (G->cvarh_vr_agrunt_melee_dmg_bayonet);
+			t2 = G->vr_agp_stab_dmg == qvr::vr_agrunt_melee_dmg_bayonet.value;
 		}
 		t0 = t0 && t2;
 		if (QI (t0))
 		{
-			t2 = G->vr_agp_stab_dmg > qbi::cvar_hget (G->cvarh_vr_agrunt_melee_dmg_fist);
+			t2 = G->vr_agp_stab_dmg > qvr::vr_agrunt_melee_dmg_fist.value;
 		}
 		qc::VR_AGT_Check (Str (QI (t1)), float (t0 && t2));
 		bi::sprintf (QS ("agbayonet: ... and hurts you (%.0f damage counted)"), dmg);
@@ -499,7 +499,7 @@ void VR_AGBY_StripFrame ()
 	QCPP_FN (VR_AGBY_StripFrame);
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
-	float side = qbi::cvar_hget (G->cvarh_scratch1) == 0.0f;
+	float side = ::scratch1.value == 0.0f;
 	if (G->vr_agt_step == 0.0f)
 	{
 		qc::VR_AGPT_Clear ();
@@ -630,7 +630,7 @@ void VR_AGBY_LoopFrame (float atYou)
 		                 t1,
 		                 atYou != 0.0f ? QS ("you").id () : QS ("a dummy, side on").id ())
 		        .bits ())));
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_freeze) != 0.0f)
+		if (qvr::vr_agrunt_freeze.value != 0.0f)
 		{
 			qc::VR_AGT_Print (QS ("agbyloop: Hold Still (vr_agrunt_freeze) is on: it stands frozen until it is off"));
 		}
@@ -664,7 +664,7 @@ void VR_AGBY_LoopFrame (float atYou)
 		                                        G->vr_agby_max)
 		                               .bits ())));
 		G->vr_agby_min = 999.0f;
-		float most = qbi::cvar_hget (G->cvarh_scratch2);
+		float most = ::scratch2.value;
 		if ((most > 0.0f) && (G->vr_agby_loops >= most))
 		{
 			qc::VR_Test_VerdictPart (QS ("agbyloop:"));

@@ -165,14 +165,14 @@ void VR_RagImpact_Test (float xMode)
 			dir.z = 0.0f;
 			dir = qbi::normalize (dir);
 		}
-		t0 = qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
+		t0 = qvr::vr_test_throw_up_speed.value;
 		float speed = t0 * qc::VRMetersToUnits ();
 		glm::vec3 v3 = dir * speed;
 		Ent (best).set (&qfields::velocity, v3 + (glm::vec3 (0.0f, 0.0f, 3.0f) * qc::VRMetersToUnits ()));
 		Ent (best).set (&qfields::vr_rag_letgo, G->self);
 		Ent (best).set (&qfields::vr_rag_letgo_hand, 0.0f);
 		Ent (best).set (&qfields::vr_rag_letgo_time, G->time);
-		float t90 = qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
+		float t90 = qvr::vr_test_throw_up_speed.value;
 		bi::dprint (bi::sprintf (QS ("ragimpact test: %s flung at %.1f m/s at a wall %.0f units away\n"),
 		                         E (best)->classname.bits (),
 		                         t90,
@@ -181,7 +181,7 @@ void VR_RagImpact_Test (float xMode)
 	}
 	if ((xMode == 52.0f) || (xMode == 53.0f))
 	{
-		float up = xMode == 52.0f ? qbi::cvar_hget (G->cvarh_vr_test_drop_height) : 96.0f;
+		float up = xMode == 52.0f ? qvr::vr_test_drop_height.value : 96.0f;
 		glm::vec3 mid = (E (best)->absmin + E (best)->absmax) * 0.5f;
 		bi::setorigin (G->self, mid + (glm::vec3 (0.0f, 0.0f, 1.0f) * (up - E (G->self)->mins.z)));
 		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -200,11 +200,11 @@ void VR_RagImpact_Test (float xMode)
 		// (the head's middle; a point on the shin)
 		glm::vec3 on = bi::limbplace (Ent (best), part, xMode == 60.0f ? 0.0f : 3.0f);
 		bi::traceline (on, on - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, Ent (best));
-		on.z = G->trace_endpos.z + qbi::cvar_hget (G->cvarh_vr_test_drop_height);
+		on.z = G->trace_endpos.z + qvr::vr_test_drop_height.value;
 		bi::setorigin (G->self, on - (glm::vec3 (0.0f, 0.0f, 1.0f) * E (G->self)->mins.z));
 		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		game::self ().set (&qfields::flags, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
-		t4 = qbi::cvar_hget (G->cvarh_vr_test_drop_height);
+		t4 = qvr::vr_test_drop_height.value;
 		bi::dprint (bi::sprintf (QS ("ragimpact test: you %g units over %s's %s (health %g)\n"),
 		                         t4,
 		                         E (best)->classname.bits (),
@@ -216,11 +216,11 @@ void VR_RagImpact_Test (float xMode)
 	{
 		glm::vec3 over = (E (best)->absmin + E (best)->absmax) * 0.5f;
 		bi::traceline (over, over - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, Ent (best));
-		over.z = G->trace_endpos.z + qbi::cvar_hget (G->cvarh_vr_test_drop_height);
+		over.z = G->trace_endpos.z + qvr::vr_test_drop_height.value;
 		bi::setorigin (G->self, over - (glm::vec3 (0.0f, 0.0f, 1.0f) * E (G->self)->mins.z));
 		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		game::self ().set (&qfields::flags, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
-		float t92 = qbi::cvar_hget (G->cvarh_vr_test_drop_height);
+		float t92 = qvr::vr_test_drop_height.value;
 		bi::dprint (bi::sprintf (QS ("ragimpact test: you %g units over %s's middle (health %g)\n"),
 		                         t92,
 		                         E (best)->classname.bits (),
@@ -291,7 +291,7 @@ void VR_RagImpact_Test (float xMode)
 	}
 	if (xMode == 59.0f)
 	{
-		float drop = qbi::cvar_hget (G->cvarh_vr_test_drop_height);
+		float drop = qvr::vr_test_drop_height.value;
 		bi::setorigin (G->self,
 		               E (best)->origin +
 		                   (glm::vec3 (0.0f, 0.0f, 1.0f) * ((E (best)->maxs.z + drop) - E (G->self)->mins.z)));

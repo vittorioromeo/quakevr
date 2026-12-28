@@ -383,7 +383,7 @@ void VR_AGPP_Note (float ok, Str what)
 	QCPP_FN (VR_AGPP_Note);
 	G->vr_agpp_ok = G->vr_agpp_ok && ok;
 	qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("  guard %g.%g: %s%s"),
-	                                        qbi::cvar_hget (G->cvarh_vr_agrunt_test),
+	                                        qvr::vr_agrunt_test.value,
 	                                        G->vr_agpp_case,
 	                                        ok != 0.0f ? QS ("").id () : QS ("[x] ").id (),
 	                                        what)
@@ -521,12 +521,11 @@ void VR_AGPP_Frame (float t)
 		{
 			qc::VR_AGPP_Place (Ent (p), Ent (g_), 0.0f);
 		}
-		float t0 = (qbi::cvar_hget (G->cvarh_vr_agrunt_pcat_fist_pre) == 1.0f) &&
-		           (qbi::cvar_hget (G->cvarh_vr_agrunt_react_parry) == 0.0f);
+		float t0 = (qvr::vr_agrunt_pcat_fist_pre.value == 1.0f) && (qvr::vr_agrunt_react_parry.value == 0.0f);
 		if (QI (t0))
 		{
-			ternary_77505 = t == 96.0f ? QI (qbi::cvar_hget (G->cvarh_vr_agrunt_preparry_interval) == 0.100000001f)
-			                           : QI (qbi::cvar_hget (G->cvarh_vr_agrunt_windup_rearm) == 1.0f);
+			ternary_77505 = t == 96.0f ? QI (qvr::vr_agrunt_preparry_interval.value == 0.100000001f)
+			                           : QI (qvr::vr_agrunt_windup_rearm.value == 1.0f);
 		}
 		float tuned = t0 && QF (ternary_77505);
 		t0 = E (g_)->takedamage;
@@ -720,7 +719,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 			if (c == 3.0f)
 			{
 				float dmg = qc::VR_AGPP_Punch (g_);
-				float kept = 20.0f * qbi::cvar_hget (G->cvarh_vr_agrunt_parry_damage);
+				float kept = 20.0f * qvr::vr_agrunt_parry_damage.value;
 				t0 = (qbi::fabs (dmg - kept) < 0.00999999978f) && (E (g_)->vr_ag_prop != G->world);
 				bi::sprintf (QS ("a punch in it: %g damage (parried %g), %s"),
 				             dmg,
@@ -755,7 +754,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 			if (c == 3.0f)
 			{
 				float dmg2 = qc::VR_AGPP_Punch (g_);
-				float kept2 = 20.0f * qbi::cvar_hget (G->cvarh_vr_agrunt_parry_damage);
+				float kept2 = 20.0f * qvr::vr_agrunt_parry_damage.value;
 				t0 = dmg2 > (kept2 + 0.00999999978f) && QCPP_ENOT (E (g_)->vr_ag_prop);
 				bi::sprintf (QS ("a punch in the recovery: %g damage, %s"),
 				             dmg2,

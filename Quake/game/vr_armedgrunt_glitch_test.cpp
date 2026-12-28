@@ -151,7 +151,7 @@ Str VR_AGG_State (Ent g_)
 	{
 		return QS ("pickup");
 	}
-	float rlt = qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_agrunt_reload_time));
+	float rlt = qbi::max_ (0.100000001f, qvr::vr_agrunt_reload_time.value);
 	if (E (g_)->vr_agp_rl_at > 0.0f && (G->time - E (g_)->vr_agp_rl_at) <= rlt)
 	{
 		return QS ("reload");
@@ -333,7 +333,7 @@ void VR_AGG_Next ()
 		game::self ().set (&qfields::enemy, Ent (tg));
 		qc::FoundTarget (game::self ());
 	}
-	G->vr_agg_at = qbi::cvar_hget (G->cvarh_temp1) == 1.0f ? G->time - qk::VR_AGG_CLOSE_AT : G->time;
+	G->vr_agg_at = ::temp1.value == 1.0f ? G->time - qk::VR_AGG_CLOSE_AT : G->time;
 	G->vr_agg_pain = 0.0f;
 	G->vr_agg_hits = 0.0f;
 	G->vr_agg_knocked = 0.0f;
@@ -368,11 +368,9 @@ void VR_AGTest_Glitch ()
 		G->vr_agg_thead = 0.0f;
 		G->vr_agg_tup45 = 0.0f;
 		G->vr_agg_tn = 0.0f;
-		G->vr_agg_i = qbi::cvar_hget (G->cvarh_scratch2);
-		// vr_agg_last = cvar_hget(cvarh_scratch3) > 0 ? min(VR_AGG_SETS * VR_AM_ROWS - 1, cvar_hget(cvarh_scratch3)) : VR_AGG_COUNT - 1; // (scratch3 past 25: the other r
-		G->vr_agg_last = qbi::cvar_hget (G->cvarh_scratch3) > 0.0f
-		                     ? qbi::min_ (77.0f, qbi::cvar_hget (G->cvarh_scratch3))
-		                     : 25.0f;
+		G->vr_agg_i = ::scratch2.value;
+		// vr_agg_last = scratch3 > 0 ? min(VR_AGG_SETS * VR_AM_ROWS - 1, scratch3) : VR_AGG_COUNT - 1; // (scratch3 past 25: the other r
+		G->vr_agg_last = ::scratch3.value > 0.0f ? qbi::min_ (77.0f, ::scratch3.value) : 25.0f;
 		qc::VR_AGG_Next ();
 		G->vr_agt_step = 1.0f;
 		return;
@@ -382,8 +380,8 @@ void VR_AGTest_Glitch ()
 	float s = G->time - G->vr_agg_at;
 	if (G->vr_agt_step == 1.0f)
 	{
-		// float end = cvar_hget(cvarh_temp1) == 1 ? VR_AGG_CLOSE_AT + VR_AGG_CLOSE_LEN : VR_AGG_LEN;
-		float end = qbi::cvar_hget (G->cvarh_temp1) == 1.0f ? 20.0f : qk::VR_AGG_LEN;
+		// float end = temp1 == 1 ? VR_AGG_CLOSE_AT + VR_AGG_CLOSE_LEN : VR_AGG_LEN;
+		float end = ::temp1.value == 1.0f ? 20.0f : qk::VR_AGG_LEN;
 		if ((s >= end) || QCPP_ENOT (g_) || QCPP_SEQ (E (g_)->classname, QS ("")) || (E (g_)->health <= 0.0f))
 		{
 			G->vr_agg_i = G->vr_agg_i + 1.0f;

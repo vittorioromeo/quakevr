@@ -105,9 +105,9 @@ void VR_HolsterAmmo_Test ()
 	const Ent self = game::self ();
 	float t1 = F (77512); // (read before written on a path: the VM's slot)
 	qc::VR_Test_BeginFlags (QS ("holsterammo_test"), qk::VR_TEST_LOUD);
-	float oldReload = qbi::cvar_hget (G->cvarh_vr_reload_mode);
-	float oldNail = qbi::cvar_hget (G->cvarh_vr_reload_mode_nail);
-	float oldShot = qbi::cvar_hget (G->cvarh_vr_reload_mode_shot);
+	float oldReload = qvr::vr_reload_mode.value;
+	float oldNail = qvr::vr_reload_mode_nail.value;
+	float oldShot = qvr::vr_reload_mode_shot.value;
 	bi::cvar_set (QS ("vr_reload_mode_nail"), QS ("-1"));
 	bi::cvar_set (QS ("vr_reload_mode_shot"), QS ("-1"));
 	float clip = 17.0f;
@@ -373,12 +373,12 @@ void VR_AmmoSwitch_Test ()
 	QCPP_FN (VR_AmmoSwitch_Test);
 	qc::VR_Test_BeginFlags (QS ("ammoswitch_test"), qk::VR_TEST_LOUD);
 	float oldFlat = E (G->self)->vr_flatscreen;
-	float oldReload = qbi::cvar_hget (G->cvarh_vr_reload_mode);
-	float oldFlatEject = bi::hostpref (G->cvarh_vr_flat_mag_eject);
-	float oldNail = qbi::cvar_hget (G->cvarh_vr_reload_mode_nail);
-	float oldSnail = qbi::cvar_hget (G->cvarh_vr_reload_mode_snail);
-	float oldLight = qbi::cvar_hget (G->cvarh_vr_reload_mode_light);
-	float oldEmptyHand = bi::hostpref (G->cvarh_vr_ammo_switch_empty_hand);
+	float oldReload = qvr::vr_reload_mode.value;
+	float oldFlatEject = bi::hostpref (qvr::vr_flat_mag_eject);
+	float oldNail = qvr::vr_reload_mode_nail.value;
+	float oldSnail = qvr::vr_reload_mode_snail.value;
+	float oldLight = qvr::vr_reload_mode_light.value;
+	float oldEmptyHand = bi::hostpref (qvr::vr_ammo_switch_empty_hand);
 	bi::cvar_set (QS ("vr_reload_mode"), Str (QI (bi::ftos (qk::QVR_RELOADMODE_IMMERSIVE).bits ())));
 	bi::cvar_set (QS ("vr_flat_mag_eject"), QS ("1"));
 	bi::cvar_set (QS ("vr_reload_mode_nail"), QS ("-1"));

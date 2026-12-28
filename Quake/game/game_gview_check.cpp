@@ -13,7 +13,6 @@ static_assert (sizeof (int) == 4, "int");
 QGV_TYPE (float, 1);
 QGV_TYPE (game::Ent, 1);
 QGV_TYPE (game::Fn, 1);
-QGV_TYPE (game::PrefHandle, 1);
 QGV_TYPE (game::Str, 1);
 QGV_TYPE (glm::vec3, 3);
 QGV_TYPE (int, 1);

@@ -141,8 +141,7 @@ void pouchMag ()
 		            one,
 		            two,
 		            drawn);
-		ok = ok && one == 1.0f && (two == 2.0f || bi::hostpref (G->cvarh_vr_ammo_pouch_mags_max) < 2.0f) &&
-		     (float)drawn == clip;
+		ok = ok && one == 1.0f && (two == 2.0f || bi::hostpref (qvr::vr_ammo_pouch_mags_max) < 2.0f) && (float)drawn == clip;
 	}
 	check (ok, "pouchmag: a pouch magazine holds the weapon's clip, as the client draws it");
 }

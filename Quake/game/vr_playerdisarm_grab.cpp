@@ -63,7 +63,7 @@ void VR_PDG_End (Ent pl, game::Str why)
 	if (QI (QCPP_SNE (why, QS (""))))
 	{
 		float t0 = E (pl)->vr_pdg_of.bits ();
-		float t90 = qbi::cvar_hget (G->cvarh_vr_player_disarm_pull);
+		float t90 = qvr::vr_player_disarm_pull.value;
 		qc::VR_PDG_Log (game::Str (QI (
 		    bi::sprintf (QS ("%s lets go of %s's weapon (%s; fastest pull %.2f m/s, %g needed)"),
 		                 E (pl)->netname.bits (),
@@ -83,7 +83,7 @@ float VR_PDG_Try (Ent pl, float h)
 	QCPP_FN (VR_PDG_Try);
 	float t2 = F (87451); // (read before written on a path: the VM's slot)
 	float m2u = qc::VRMetersToUnits ();
-	float reach = (qbi::cvar_hget (G->cvarh_vr_player_disarm_reach) * 0.00999999978f) * m2u;
+	float reach = (qvr::vr_player_disarm_reach.value * 0.00999999978f) * m2u;
 	float lc = bi::lagcompbegin (pl);
 	glm::vec3 at = (E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand));
 	int best = G->world.ofs ();
@@ -146,7 +146,7 @@ float VR_PDG_Try (Ent pl, float h)
 		return 0.0f;
 	}
 	// (the armed humanoids' rule: a deliberate grab, not a swipe)
-	float most = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_speed);
+	float most = qvr::vr_agrunt_grab_speed.value;
 	float sp = (qbi::vlen (rel) * (G->vr_hand_time_scale > 0.0f ? G->vr_hand_time_scale : 1.0f)) / m2u;
 	if ((most > 0.0f) && (sp > most))
 	{
@@ -221,7 +221,7 @@ void VR_PDG_Hold (Ent pl)
 	pull = pull * qc::VR_PD_HoldFactor (Ent (v), vh); // (sysweap, B Dual 6: two hands and heft hold it firmer)
 	F (OFS_RETURN) = qbi::max_ (E (pl)->vr_pdg_peak, pull);
 	pl.set (&qfields::vr_pdg_peak, F (OFS_RETURN));
-	if (G->time > E (pl)->vr_pdg_since && pull >= qbi::cvar_hget (G->cvarh_vr_player_disarm_pull))
+	if (G->time > E (pl)->vr_pdg_since && pull >= qvr::vr_player_disarm_pull.value)
 	{
 		pl.set (&qfields::vr_pdg_of, G->world);
 		G->vr_pdg_takes = G->vr_pdg_takes + 1.0f;
@@ -245,7 +245,7 @@ void VR_PDG_Hold (Ent pl)
 		        .bits ())));
 		return;
 	}
-	if (gap > ((qbi::cvar_hget (G->cvarh_vr_player_disarm_slip) * 0.00999999978f) * m2u))
+	if (gap > ((qvr::vr_player_disarm_slip.value * 0.00999999978f) * m2u))
 	{
 		bi::sprintf (QS ("slipped off, %.1f units from it"), gap);
 		qc::VR_PDG_End (pl, game::Str (QI (F (OFS_RETURN))));
@@ -256,7 +256,7 @@ void VR_PDG_Hold (Ent pl)
 void VR_PDG_Frame (Ent pl)
 {
 	QCPP_FN (VR_PDG_Frame);
-	if (!qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp) || !qbi::cvar_hget (G->cvarh_vr_player_disarm_grab) ||
+	if (!qvr::vr_player_disarm_pvp.value || !qvr::vr_player_disarm_grab.value ||
 	    !(float)((int)E (pl)->flags & (int)qk::FL_CLIENT))
 	{
 		pl.set (&qfields::vr_pdg_of, G->world);

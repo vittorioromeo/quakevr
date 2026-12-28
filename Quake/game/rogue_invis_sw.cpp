@@ -90,7 +90,7 @@ void monster_sword (Ent self)
 	bi::precache_sound (QS ("knight/sword1.wav"));
 	bi::precache_sound (QS ("knight/ksight.wav"));
 	bi::precache_sound (QS ("player/axhit2.wav"));
-	if (qbi::cvar_hget (G->cvarh_vr_admelee_drops) != 0.0f)
+	if (qvr::vr_admelee_drops.value != 0.0f)
 	{
 		// (the sword it falls as: made and precached now)
 		qc::VR_ADMelee_Ensure (qk::VR_ADMELEE_PHANTOM);

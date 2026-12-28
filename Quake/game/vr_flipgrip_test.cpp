@@ -815,7 +815,7 @@ void VR_FG_Frame ()
 		}
 		if ((G->vr_et_s == 40.0f) && (t > 0.600000024f))
 		{
-			float hctl = qbi::cvar_hget (G->cvarh_vr_embed_probe_hctl);
+			float hctl = qvr::vr_embed_probe_hctl.value;
 			t29 = (hctl >= 0.0f) && (hctl < 95.0f);
 			bi::sprintf (QS ("... drawn on the handle %.1f degrees from the real hand (under 95: never twisted past a quarter turn)"),
 			             hctl);

@@ -123,7 +123,7 @@ void VR_ARENA_BannerFrame ()
 	{
 		G->ar_run_end = 0.0f;
 	}
-	float on = qbi::cvar_hget (G->cvarh_vr_arena_banners) != 0.0f ? 2.0f : 1.0f;
+	float on = qvr::vr_arena_banners.value != 0.0f ? 2.0f : 1.0f;
 	float show = qc::VR_ARENA_BannerShow ();
 	float value = qc::VR_ARENA_BannerValue (show);
 	float secs = qc::VR_ARENA_BannerSeconds ();

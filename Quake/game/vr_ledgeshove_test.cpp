@@ -264,10 +264,10 @@ void VR_LST_Frame ()
 		}
 		if ((G->lst_cell == 0.0f) && (G->lst_rep == 0.0f))
 		{
-			G->lst_keep_chance = qbi::cvar_hget (G->cvarh_vr_knockdown_chance);
+			G->lst_keep_chance = qvr::vr_knockdown_chance.value;
 			bi::cvar_set (QS ("vr_knockdown_chance"), QS ("100"));
-			G->lst_keep_topple = qbi::cvar_hget (G->cvarh_vr_knockdown_ledge_topple);
-			G->lst_keep_reach = qbi::cvar_hget (G->cvarh_vr_knockdown_ledge_backpedal_reach);
+			G->lst_keep_topple = qvr::vr_knockdown_ledge_topple.value;
+			G->lst_keep_reach = qvr::vr_knockdown_ledge_backpedal_reach.value;
 			// (tunables; the first shove is 0.4 s on)
 			bi::localcmd (QS ("tune vr_knockdown_ledge_topple 32\ntune vr_knockdown_ledge_backpedal_reach 80\n"));
 		}

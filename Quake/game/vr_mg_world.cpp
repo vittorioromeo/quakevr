@@ -84,7 +84,7 @@ void func_explode (Ent self)
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// VR: a loose prop as id1's explosive boxes (misc.cpp VR_Explobox_Setup: pushed, carried, thrown, blown up by a hard
 	// hit), its submodel and box kept, when vr_explobox_physics is on.
-	if (qbi::cvar_hget (G->cvarh_vr_explobox_physics) != 0.0f)
+	if (qvr::vr_explobox_physics.value != 0.0f)
 	{
 		// Its origin moved to its middle, the submodel drawn round it (model_offset): it turns, is held and thrown about
 		// its middle as every prop (a submodel's origin is the map's 0 0 0: a degree's turn swung it many units).

@@ -25,7 +25,7 @@ namespace qc
 void VR_BurnMark_TestFrame ()
 {
 	QCPP_FN (VR_BurnMark_TestFrame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_burnmark_test);
+	float ask = qvr::vr_burnmark_test.value;
 	if (ask > 0.0f)
 	{
 		bi::cvar_set (QS ("vr_burnmark_test"), QS ("0"));

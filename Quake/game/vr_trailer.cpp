@@ -411,7 +411,7 @@ void VR_Trailer_Frame ()
 	QCPP_FN (VR_Trailer_Frame);
 	if (G->vr_trailer == G->world)
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_trailer_reset) != 0.0f)
+		if (qvr::vr_trailer_reset.value != 0.0f)
 		{
 			bi::cvar_set (QS ("vr_trailer_reset"), QS ("0"));
 			bi::bprint (QS ("vr_trailer_reset: not in the trailer scene (map vrtrailer)\n"));
@@ -423,12 +423,12 @@ void VR_Trailer_Frame ()
 		// (the grunt on the floor by now: walkmonster_start's drop)
 		qc::VR_Trailer_Setup ();
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_trailer_reset) != 0.0f)
+	if (qvr::vr_trailer_reset.value != 0.0f)
 	{
 		bi::cvar_set (QS ("vr_trailer_reset"), QS ("0"));
 		qc::VR_Trailer_Reset ();
 	}
-	if ((qbi::cvar_hget (G->cvarh_vr_trailer_log) && (G->time >= G->vr_trailer_next_log)) && G->vr_trailer_ready)
+	if ((qvr::vr_trailer_log.value && (G->time >= G->vr_trailer_next_log)) && G->vr_trailer_ready)
 	{
 		G->vr_trailer_next_log = G->time + 0.25f;
 		qc::VR_Trailer_Log ();

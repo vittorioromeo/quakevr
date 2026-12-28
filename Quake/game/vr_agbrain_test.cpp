@@ -31,7 +31,6 @@
 #include "../cmd.h"
 #include "console.h"
 #include "vr_armedkinds.h"
-#include "../vr/cvars/vr_cvars_agrunt.hpp"
 
 #ifdef QVR_TESTS
 
@@ -301,8 +300,8 @@ void MeetFire (QG_VIEW* G, Ent p, Ent g, Ent w)
 	}
 	if (sm.gun == AdPlasma)
 	{
-		G->ad_map_plasmagundmg = glm::vec3 (qbi::cvar_hget (G->cvarh_vr_dmg_ad_plasmagun), 0.0f, 0.0f);
-		qc::ad_launch_plasma (p, from, dir, 7.0f, qbi::cvar_hget (G->cvarh_vr_ad_plasmagun_speed)); // (AD_FirePlasma)
+		G->ad_map_plasmagundmg = glm::vec3 (qvr::vr_dmg_ad_plasmagun.value, 0.0f, 0.0f);
+		qc::ad_launch_plasma (p, from, dir, 7.0f, qvr::vr_ad_plasmagun_speed.value); // (AD_FirePlasma)
 		return;
 	}
 	if (sm.gun == Laser)
@@ -310,7 +309,7 @@ void MeetFire (QG_VIEW* G, Ent p, Ent g, Ent w)
 		qc::HIP_LaunchLaser (p, from, dir, glm::vec3 (0.0f), 0.0f);
 		return;
 	}
-	G->vr_pellet_damage = qbi::cvar_hget (super ? G->cvarh_vr_dmg_super_shotgun : G->cvarh_vr_dmg_shotgun);
+	G->vr_pellet_damage = super ? qvr::vr_dmg_super_shotgun.value : qvr::vr_dmg_shotgun.value;
 	if (sm.gun == AdPellets || sm.gun == AdSuperPellets)
 	{
 		// (its own pattern is by the gun in the hand: none there, so this spread)
@@ -423,7 +422,7 @@ void VR_AGGive_Frame ()
 	to.z = 0.0f;
 	const float dist = qbi::vlen (to);
 	const bool rushing = qc::VR_AG_Rushing (g);
-	if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) != 0.0f && now >= gu.traceAt)
+	if (qvr::vr_agrunt_debug.value != 0.0f && now >= gu.traceAt)
 	{
 		gu.traceAt = now + 0.25f;
 		Con_Printf ("giveup trace: phase %d, %.2f s: %.0f away, weapon %.0f, act %.0f, rush %.1f from %.0f, ready in %.1f, dodge %.1f, back %.0f, sees you %.0f, you at %.0f %.0f, spare rounds %.0f %.0f\n",
@@ -524,7 +523,7 @@ void VR_AGShots_Frame ()
 	{
 		sm = Meet {};
 		sm.wid = (int)qbi::max_ (0.0f, (float)Cvar_VariableValue ("scratch2") - 1.0f);
-		sm.kindWas = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
+		sm.kindWas = qvr::vr_agrunt_test_kind.value;
 		sm.flagsWas = E (p)->flags;
 		p.set (&qfields::flags, (float)((int)E (p)->flags | 128 | 64)); // (FL_NOTARGET, FL_GODMODE)
 		Cvar_SetValue ("vr_agrunt_test_kind", armed::ogre);

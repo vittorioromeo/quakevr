@@ -265,7 +265,7 @@ float VR_AT_Snap (Ent self)
 		// localcmd(sprintf("vr_mock_hand_aim off %v\nvr_mock_hand_to off by %v\n", VRGetEntHandPos(p, cVR_OffHand) + vr_at_aim * 8000,
 		glm::vec3 v9 = ((E (p)->handpos * 0.0f) + (E (p)->offhandpos * 1.0f)) + (G->vr_at_aim * 8000.0f);
 		bi::localcmd (bi::sprintf (QS ("vr_mock_hand_aim off %v\nvr_mock_hand_to off by %v\n"), v9, at - src));
-		if (qbi::cvar_hget (G->cvarh_developer) && !(float)((int)G->vr_at_n & (int)7.0f))
+		if (::developer.value && !(float)((int)G->vr_at_n & (int)7.0f))
 		{
 			bi::dprint (bi::sprintf (QS ("attach: snap nudge %g: attachment %v, target %v (%.1f off, %.2f along); "),
 			                         G->vr_at_n,
@@ -290,16 +290,16 @@ void VR_AT_TipCheck (Ent self, Str xWhat)
 {
 	QCPP_FN (VR_AT_TipCheck);
 	glm::vec3 v6;
-	float on = qbi::cvar_hget (G->cvarh_vr_attach_probe_drawn);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_attach_probe_x);
-	float t1 = qbi::cvar_hget (G->cvarh_vr_attach_probe_y);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_attach_probe_z);
+	float on = qvr::vr_attach_probe_drawn.value;
+	float t0 = qvr::vr_attach_probe_x.value;
+	float t1 = qvr::vr_attach_probe_y.value;
+	F (OFS_RETURN) = qvr::vr_attach_probe_z.value;
 	v6.x = t0;
 	v6.y = t1;
 	v6.z = F (OFS_RETURN);
 	glm::vec3 drawn = v6;
 	glm::vec3 server = qc::VR_Attach_TipOf (self, qk::cVR_MainHand);
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		v6 = qc::VR_Attach_HandPoint (self, qk::cVR_MainHand, G->vr_at_kind, 1.0f);
 		glm::vec3 v7 = (self->handpos * 1.0f) + (self->offhandpos * 0.0f);
@@ -362,7 +362,7 @@ void VR_AT_Begin (float xAsk)
 		ternary_77501 = qk::VR_AER_COUNT;
 	}
 	G->vr_aer_to = ternary_77501;
-	float few = qbi::cvar_hget (G->cvarh_scratch1);
+	float few = ::scratch1.value;
 	if ((xAsk == 97.0f) && (few > 0.0f))
 	{
 		G->vr_aer_to = qbi::floor (few / 1000.0f);
@@ -385,9 +385,9 @@ void VR_AT_Begin (float xAsk)
 	F (OFS_PARM0) = qc::VR_AT_Name ().bits ();
 	F (OFS_PARM1) = qk::VR_TEST_LOUD;
 	QCPP_CALL (310730, 2, game::entry<qc::VR_Test_BeginFlags>);
-	G->vr_pe_saved_kd = qbi::cvar_hget (G->cvarh_vr_knockdown);
-	G->vr_pe_saved_stag = qbi::cvar_hget (G->cvarh_vr_hit_stagger);
-	G->vr_pe_saved_push = qbi::cvar_hget (G->cvarh_vr_melee_push);
+	G->vr_pe_saved_kd = qvr::vr_knockdown.value;
+	G->vr_pe_saved_stag = qvr::vr_hit_stagger.value;
+	G->vr_pe_saved_push = qvr::vr_melee_push.value;
 	bi::cvar_set (QS ("vr_knockdown"), QS ("0"));
 	bi::cvar_set (QS ("vr_hit_stagger"), QS ("0"));
 	bi::cvar_set (QS ("vr_melee_push"), QS ("0"));
@@ -590,7 +590,7 @@ void VR_AT_Frame ()
 		return;
 	}
 	// Extra pull probes for test 79. 1 reaches for the tip with the left hand, 2 pulls with the right.
-	const float probe = qbi::cvar_hget (G->cvarh_scratch1);
+	const float probe = ::scratch1.value;
 	const bool right = probe == 2.0f && G->vr_at_kind != qk::VR_ATT_DAGGER;
 	if ((G->vr_at_s == 3.0f) && (u > 0.200000003f))
 	{
@@ -938,7 +938,7 @@ void VR_AT_Frame ()
 		             qk::VR_AT_SHOT_PUSH);
 		qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
 		float margin = G->vr_at_w != G->world ? qc::VR_Embed_FireMargin (G->vr_at_w) : -1.0f;
-		t9 = margin == qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_embed_fire_letgo));
+		t9 = margin == qbi::max_ (0.0f, qvr::vr_embed_fire_letgo.value);
 		if (QI (t9))
 		{
 			I (OFS_RETURN) = qc::VR_PropFire_Held (Ent (p), h).ofs ();
@@ -1001,7 +1001,7 @@ void VR_AT_Frame ()
 		t9 = (qc::mod (G->vr_at_n, 3.0f) == 1.0f) && (rd != G->world.ofs ());
 		if (QI (t9))
 		{
-			bi::loadportof (G->vr_at_w, ssgOpen != 0.0f ? qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle) : 0.0f);
+			bi::loadportof (G->vr_at_w, ssgOpen != 0.0f ? qvr::vr_reload_ssg_open_angle.value : 0.0f);
 		}
 		if (!(t9 && F (OFS_RETURN)))
 		{
@@ -1350,7 +1350,7 @@ void VR_AT_PressJ (Ent self, float xNext)
 void VR_AT_ArrivalCheck (Ent self, Str xWhat)
 {
 	QCPP_FN (VR_AT_ArrivalCheck);
-	float reach = qbi::cvar_hget (G->cvarh_vr_flat_attach_reach_time);
+	float reach = qvr::vr_flat_attach_reach_time.value;
 	float delay = G->time - G->vr_at_press;
 	float gap = qc::VR_AT_MountGap (self);
 	float t0 = delay >= (reach - 0.0199999996f) && delay <= (reach + 0.100000001f) && (gap < G->vr_at_gap0) &&
@@ -1370,9 +1370,8 @@ void VR_AT_AnimFrame ()
 	QCPP_FN (VR_AT_AnimFrame);
 	int p = G->self.ofs ();
 	float u = G->time - G->vr_at_t0;
-	float reach = qbi::cvar_hget (G->cvarh_vr_flat_attach_reach_time);
-	float trip = (reach + qbi::cvar_hget (G->cvarh_vr_flat_attach_slide_time)) +
-	             qbi::cvar_hget (G->cvarh_vr_flat_attach_return_time);
+	float reach = qvr::vr_flat_attach_reach_time.value;
+	float trip = (reach + qvr::vr_flat_attach_slide_time.value) + qvr::vr_flat_attach_return_time.value;
 	if ((u > qk::VR_ET_GIVEUP) && (G->vr_at_s != 99.0f))
 	{
 		bi::sprintf (QS ("timed out: state %g"), G->vr_at_s);
@@ -1985,11 +1984,11 @@ void VR_AttachMPTest_Frame ()
 	float t2 = F (77526); // (read before written on a path: the VM's slot)
 	float t0;
 	glm::vec3 v0;
-	float ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
+	float ask = qvr::vr_dm_test.value;
 	if (ask == 25.0f)
 	{
 		bi::cvar_set (QS ("vr_dm_test"), QS ("0"));
-		float who = qbi::cvar_hget (G->cvarh_vr_dm_test_who);
+		float who = qvr::vr_dm_test_who.value;
 		int oldself = G->self.ofs ();
 		int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 		while (frame.turn () && p)
@@ -2022,7 +2021,7 @@ void VR_AttachMPTest_Frame ()
 	if (ask == 28.0f)
 	{
 		bi::cvar_set (QS ("vr_dm_test"), QS ("0"));
-		float dwho = qbi::cvar_hget (G->cvarh_vr_dm_test_who);
+		float dwho = qvr::vr_dm_test_who.value;
 		int dself = G->self.ofs ();
 		int dp = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 		while (frame.turn () && dp)
@@ -2056,10 +2055,10 @@ void VR_AttachMPTest_Frame ()
 	if (ask == 27.0f)
 	{
 		bi::cvar_set (QS ("vr_dm_test"), QS ("0"));
-		float mover = qbi::cvar_hget (G->cvarh_vr_dm_test_who);
-		t0 = qbi::cvar_hget (G->cvarh_vr_dm_test_x);
-		t1 = qbi::cvar_hget (G->cvarh_vr_dm_test_y);
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_dm_test_z);
+		float mover = qvr::vr_dm_test_who.value;
+		t0 = qvr::vr_dm_test_x.value;
+		t1 = qvr::vr_dm_test_y.value;
+		F (OFS_RETURN) = qvr::vr_dm_test_z.value;
 		v0.x = t0;
 		v0.y = t1;
 		v0.z = F (OFS_RETURN);
@@ -2660,7 +2659,7 @@ void VR_AER_Frame ()
 		float t0 = qc::VR_AER_Heavy ();
 		if (t0 != 0.0f)
 		{
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_scratch2);
+			F (OFS_RETURN) = ::scratch2.value;
 		}
 		if (t0 && F (OFS_RETURN))
 		{
@@ -2716,10 +2715,10 @@ void VR_AER_Frame ()
 		if (qc::VR_AER_Heavy () != 0.0f)
 		{
 			t7 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
-			t7 = t7 == float (!qbi::cvar_hget (G->cvarh_scratch2));
+			t7 = t7 == float (!::scratch2.value);
 			bi::sprintf (QS ("%s: held in %s hands as V is pressed"),
 			             what,
-			             qbi::cvar_hget (G->cvarh_scratch2) != 0.0f ? QS ("one of its").id () : QS ("both").id ());
+			             ::scratch2.value != 0.0f ? QS ("one of its").id () : QS ("both").id ());
 			qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
 		}
 		bi::localcmd (QS ("vr_flat_punch v\n"));

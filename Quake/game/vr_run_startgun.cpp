@@ -23,19 +23,18 @@ namespace qc
 float VR_RunStartGun_Choice ()
 {
 	QCPP_FN (VR_RunStartGun_Choice);
-	if (qbi::cvar_hget (G->cvarh_vr_run_meleeonly) != 0.0f)
+	if (qvr::vr_run_meleeonly.value != 0.0f)
 	{
 		return qk::RUN_SG_NOTHING;
 	}
-	return qbi::cvar_hget (G->cvarh_vr_run_startgun);
+	return qvr::vr_run_startgun.value;
 }
 
 // vr_run_startgun.qc:31
 float VR_RunStartMelee_Choice ()
 {
 	QCPP_FN (VR_RunStartMelee_Choice);
-	F (OFS_PARM0) = G->cvarh_vr_run_startmelee;
-	QCPP_BUILTIN (203246, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_run_startmelee.value;
 	return F (OFS_RETURN);
 }
 

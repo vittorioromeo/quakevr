@@ -73,7 +73,7 @@ void VR_Reload_TestReport (Ent self)
 		// e = find(e, classname, VR_RELOAD_CLASS);
 		e = bi::find (Ent (e), fld::classname, Str (G->VR_RELOAD_CLASS_)).ofs ();
 	}
-	int t0 = QI (qbi::cvar_hget (G->cvarh_vr_reload_mode));
+	int t0 = QI (qvr::vr_reload_mode.value);
 	float t90 = qc::VR_Reload_Immersive ();
 	bi::bprint (bi::sprintf (QS ("reload: mode %g (immersive %g), shells %g nails %g cells %g, %g lying about\n"),
 	                         t0,
@@ -469,9 +469,9 @@ void VR_Reload_SelfTest ()
 	float mode, pairs, ssgBreak, k, t0, t1;
 	int r;
 	qc::VR_Test_BeginFlags (QS ("reload"), qk::VR_TEST_LOUD);
-	mode = qbi::cvar_hget (G->cvarh_vr_reload_mode);
-	pairs = qbi::cvar_hget (G->cvarh_vr_reload_shell_pairs);
-	ssgBreak = bi::hostpref (G->cvarh_vr_reload_ssg_break);
+	mode = qvr::vr_reload_mode.value;
+	pairs = qvr::vr_reload_shell_pairs.value;
+	ssgBreak = bi::hostpref (qvr::vr_reload_ssg_break);
 	bi::cvar_set (QS ("vr_reload_mode"), QS ("3"));
 	bi::cvar_set (QS ("vr_reload_shell_pairs"), QS ("0"));
 	// (phases 1 and 2: the super shotgun as before; its own section below)
@@ -1052,7 +1052,7 @@ Ent VR_Reload_TestLyingGun (Ent self)
 			t1 = ssgOpen != 0.0f;
 			if (QI (t1))
 			{
-				t1 = qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle);
+				t1 = qvr::vr_reload_ssg_open_angle.value;
 				ternary = t1;
 			}
 			else
@@ -1342,8 +1342,8 @@ void VR_Reload_TestReinsert ()
 	const Ent self = game::self ();
 	int t0;
 	glm::vec3 v0;
-	float old = qbi::cvar_hget (G->cvarh_vr_reload_reinsert_clearance);
-	float oldTime = qbi::cvar_hget (G->cvarh_vr_reload_reinsert_time);
+	float old = qvr::vr_reload_reinsert_clearance.value;
+	float oldTime = qvr::vr_reload_reinsert_time.value;
 	qc::VR_Test_BeginFlags (QS ("reload reinsertion"), qk::VR_TEST_LOUD);
 	qc::VR_Reload_TestSetup (self);
 	qc::VR_WeaponUtil_EntAddWeapon (G->self, WID_NAILGUN);
@@ -1384,12 +1384,12 @@ void VR_Reload_TestReinsert ()
 		t0 = QI (!E (r)->vr_ammo_fresh);
 		bi::sprintf (QS ("clearance %g: held just outside rearms"), extra);
 		qc::VR_Reload_Check (QF (t0), Str (QI (F (OFS_RETURN))));
-		t0 = QI (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_reload_contact_leniency)));
+		t0 = QI (qbi::max_ (0.0f, qvr::vr_reload_contact_leniency.value));
 		t0 = QI (QF (t0) * qc::VRMetersToUnits ());
 		float lenient = QF (t0) / 100.0f;
 		boundary = (reach + (2.0f * lenient)) + qbi::max_ (0.0f, extra);
 		Ent (r).set (&qfields::vr_ammo_fresh_from, G->self);
-		F (OFS_RETURN) = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_reload_eject_cooldown));
+		F (OFS_RETURN) = qbi::max_ (0.0f, qvr::vr_reload_eject_cooldown.value);
 		Ent (r).set (&qfields::vr_ammo_fresh_at, (G->time - F (OFS_RETURN)) - 1.0f);
 		desired = self->offloadportpos + (glm::vec3 (1.0f, 0.0f, 0.0f) * (boundary - 0.00999999978f));
 		v0 = E (r)->origin + desired;
@@ -1843,7 +1843,7 @@ void VR_Reload_TestStartGun (Ent self, float xStep)
 	float mw = E (p)->weapon + (E (p)->weapon2 * 0.0f);
 	float mclip = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_MainHand);
 	float t2 = qc::VR_FlatPlay (Ent (p));
-	F (OFS_RETURN) = bi::clientpref (Ent (p), G->cvarh_vr_flat_holsters);
+	F (OFS_RETURN) = bi::clientpref (Ent (p), qvr::vr_flat_holsters);
 	qc::VR_Test_Print (
 	    Str (QI (bi::sprintf (QS ("startgun: step %g: flat %g holsters %g; "), xStep, t2, F (OFS_RETURN)).bits ())));
 	// mw, mclip, VRGetEntWeapon(p, cVR_OffHand), p.ammo_shells));
@@ -1913,7 +1913,7 @@ void VR_Reload_Test ()
 	float t17 = F (77524); // (read before written on a path: the VM's slot)
 	float step, w, mw, tw, ta, t0, t1, t2, t5, t8, t10, t13, t15, t18, t21, t24;
 	int r, e, next, t6, t14, t16, t19;
-	step = qbi::cvar_hget (G->cvarh_vr_reload_test);
+	step = qvr::vr_reload_test.value;
 	r = qc::VR_Carry_Held (G->self, qk::cVR_MainHand).ofs ();
 	if ((step >= 45.0f) && (step <= 48.0f))
 	{

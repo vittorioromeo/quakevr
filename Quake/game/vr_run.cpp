@@ -149,12 +149,12 @@ float VR_Run_HubAsks (Ent trig)
 	{
 		return 0.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_run_hubgo) != 0.0f)
+	if (qvr::vr_run_hubgo.value != 0.0f)
 	{
 		bi::cvar_set (QS ("vr_run_hubgo"), QS ("0"));
 		return 0.0f;
 	}
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_runsetup_ask)))
+	if (!QI (qvr::vr_runsetup_ask.value))
 	{
 		return 0.0f;
 	}

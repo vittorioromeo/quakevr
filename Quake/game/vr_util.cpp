@@ -128,7 +128,7 @@ void VRSetMeleeHitSoundPlayed (Ent self, float xHand, float xValue)
 void VR_SoundVaried (Ent e, float chan, game::Str samp, float vol, float atten)
 {
 	QCPP_FN (VR_SoundVaried);
-	float j = qbi::min_ (25.0f, qbi::cvar_hget (G->cvarh_vr_snd_pitch_jitter));
+	float j = qbi::min_ (25.0f, qvr::vr_snd_pitch_jitter.value);
 	if (j <= 0.0f)
 	{
 		qc::sound (e, chan, samp, vol, atten);

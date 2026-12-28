@@ -57,9 +57,9 @@ void VR_E3_Thresholds ()
 	QCPP_FN (VR_E3_Thresholds);
 	int n = G->e3_ents[0];
 	int e = G->e3_ents[1];
-	float steady = qbi::cvar_hget (G->cvarh_vr_elite_steady);
-	float getup = qbi::cvar_hget (G->cvarh_vr_elite_getup);
-	float recover = qbi::cvar_hget (G->cvarh_vr_elite_recover);
+	float steady = qvr::vr_elite_steady.value;
+	float getup = qvr::vr_elite_getup.value;
+	float recover = qvr::vr_elite_recover.value;
 	float t0 = qc::VR_Attrs (Ent (e));
 	F (OFS_RETURN) = qc::VR_Attrs (Ent (n));
 	bi::sprintf (QS ("elite3: the elite is one (%g), the other not (%g)"), t0, F (OFS_RETURN));
@@ -89,8 +89,8 @@ void VR_E3_Thresholds ()
 	Ent (body).set (&qfields::classname, QS ("elite3_body"));
 	bi::setorigin (Ent (body), E (n)->origin + glm::vec3 (0.0f, 0.0f, 40.0f));
 	qc::VR_KdTrig_Class (Ent (n), 80.0f);
-	float tier = qbi::cvar_hget (G->cvarh_vr_ragknock_stagger) * 1.14999998f;
-	float speed = ((tier * G->vr_kdt_tweight) * qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_kdtrig_thrown_speed))) / 80.0f;
+	float tier = qvr::vr_ragknock_stagger.value * 1.14999998f;
+	float speed = ((tier * G->vr_kdt_tweight) * qbi::max_ (1.0f, qvr::vr_kdtrig_thrown_speed.value)) / 80.0f;
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->vr_agt_player)->angles.y);
 	Ent (e).set (&qfields::vr_kdt_bump, 0.0f);
 	Ent (n).set (&qfields::vr_kdt_bump, 0.0f);
@@ -207,7 +207,7 @@ void VR_E3_Over ()
 		}
 		i = i + 1.0f;
 	}
-	float want = 1.0f / qbi::cvar_hget (G->cvarh_vr_elite_recover);
+	float want = 1.0f / qvr::vr_elite_recover.value;
 	if (G->e3_case == 1.0f)
 	{
 		bi::sprintf (QS ("elite3: stagger to back on its feet: ordinary %.2f s, elite %.2f s (x%.2f; 1 / vr_elite_recover %.2f), %g and %g of %g recovered"),
@@ -227,7 +227,7 @@ void VR_E3_Over ()
 		qc::VR_AGT_Check (Str (QI (t1)), float (t0 && t2));
 		return;
 	}
-	want = 1.0f / qbi::cvar_hget (G->cvarh_vr_elite_getup);
+	want = 1.0f / qvr::vr_elite_getup.value;
 	float rise0 = G->e3_sum[0] - G->e3_risesum[0];
 	float rise1 = G->e3_sum[1] - G->e3_risesum[1];
 	bi::sprintf (QS ("elite3: knocked down, its get-up due: ordinary %.2f s, elite %.2f s (x%.2f; 1 / vr_elite_getup %.2f)"),
@@ -266,8 +266,8 @@ void VR_E3_Frame ()
 	if ((G->e3_frames == 0.0f) && (G->e3_case == 0.0f))
 	{
 		qc::VR_AGT_Print (QS ("elite3: an ordinary and an elite armed grunt: thresholds, staggers, get-ups"));
-		G->e3_keep_min = qbi::cvar_hget (G->cvarh_vr_knockdown_time_min);
-		G->e3_keep_max = qbi::cvar_hget (G->cvarh_vr_knockdown_time_max);
+		G->e3_keep_min = qvr::vr_knockdown_time_min.value;
+		G->e3_keep_max = qvr::vr_knockdown_time_max.value;
 		G->e3_trial = 0.0f;
 		G->e3_n[1] = 0.0f;
 		G->e3_n[0] = 0.0f;

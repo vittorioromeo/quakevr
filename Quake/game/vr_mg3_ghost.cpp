@@ -24,7 +24,7 @@ void mg3_ghost_alpha (Ent self)
 {
 	QCPP_FN (mg3_ghost_alpha);
 	float ternary;
-	float a = qbi::cvar_hget (G->cvarh_vr_mg3_ghost_alpha);
+	float a = qvr::vr_mg3_ghost_alpha.value;
 	// (0: Quake's default, opaque, with its shadow)
 	if (a >= 1.0f)
 	{

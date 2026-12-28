@@ -29,10 +29,10 @@ TESTING.md, ARCHITECTURE.md ("The job system", "Channels between the engine and 
 | `self`/`other` swapping | still the globals; save and restore on **every** return path | the commonest bug source when hand-writing |
 | `think`, `touch`, `use`, `blocked`, `th_*` | fields holding function numbers; the engine (`SV_RunThink`, `SV_Impact`, ...) sets `G->self`/`other`/`time` and calls through the table | unchanged semantics: `nextthink` 0 = never |
 | `$frame` + `void() f = [$a, next] { ... }` | a row of the file's frame table: `{fnum::f, 12, fnum::next, [] (Ent self) { ... }}, // $a` (game_ent.h's `Frame`; CODE_STYLE.md) | after adding or changing one run `python Misc/quakevr/game_frames.py` (it writes Quake/vr/vr_mdl_frames.inc, the models' animation loops; `qvr_checks game_frames` fails the build if stale). The state sets `nextthink` as `time + 0.1` **in double**: keep it |
-| builtins (`#NN`) | `bi::name (args)`: typed wrappers (`game::bi`, Quake/game/game_bi.h, generated from the signature table `Misc/quakevr/game_bi.txt`), returning `Ent`/`Str`/`Fn`/`float`/`glm::vec3`; the pure math ones are plain C++ in `namespace qbi` (`qbi::vlen`, `qbi::floor`, `qbi::random`, `qbi::cvar_hget`, ...) | the old form `QBUILTIN(qb::name, args)` (a file-local `qb::` constant) still compiles; `Misc/quakevr/game_bi.py <file>` converts it (section 10) |
+| builtins (`#NN`) | `bi::name (args)`: typed wrappers (`game::bi`, Quake/game/game_bi.h, generated from the signature table `Misc/quakevr/game_bi.txt`), returning `Ent`/`Str`/`Fn`/`float`/`glm::vec3`; the pure math ones are plain C++ in `namespace qbi` (`qbi::vlen`, `qbi::floor`, `qbi::random`, ...) | the old form `QBUILTIN(qb::name, args)` (a file-local `qb::` constant) still compiles; `Misc/quakevr/game_bi.py <file>` converts it (section 10) |
 | `precache_model/sound` | the same builtin, in the spawn phase | precache order sets model/sound indices that saves and demos hold: do not reorder |
 | spawn functions (`void() monster_x`) | `void monster_x ()` in `namespace qc`, in the table by name; the engine calls the one named by the map's `classname` | keep the `/*QUAKED ...*/` comment above it: `Misc/trenchbroom/fgdgen.py` builds the FGD from it (spawnflag names: `Misc/trenchbroom/spawnflag_consts.txt`; `fgdgen.py --check` is part of the build's checks) |
-| `cvar("x")`, `cvar_set` | by handle: `qbi::cvar_hget(G->cvarh_vr_x)` (the C++ cvar is a `QVR_CVAR` row in `Quake/vr/vr_cvars.inc`) | see 3.5 |
+| `cvar("x")`, `cvar_set` | the cvar itself: `qvr::vr_x.value` (a `QVR_CVAR` row in `Quake/vr/vr_cvars.inc`) | see 3.5 |
 | `find`, `findradius`, `nextent` | the builtins; `find` by classname goes through the edict index (section 6) | results come in edict order: tests depend on the first match |
 | `random()` | `qbi::random()` (the engine's RNG) | the **order and count of calls is state**; a new call shifts every later roll and breaks seeded tests |
 | `*_test.qc` debug tests | `*_test.cpp`, whole file inside `#ifdef QVR_TESTS`; table entry `QVR_TEST_FN("name", game::entry<qc::name>)` | numbers in `Quake/game/test_numbers.txt` (the build checks dispatch against it) |
@@ -101,9 +101,8 @@ by map pack).
   `python Misc/quakevr/game_bi.py --gen`: then `bi::name (e, v)`. A builtin hot enough to matter gets a value core (the
   table's `core`: a `PFC_name` in the engine that its PF_* and the wrapper both call; GAME_CPP_IDIOMS.md step 5), or a
   `qbi::` function when it is pure math.
-- **A cvar:** a `QVR_CVAR(name, "default", flags)` row in `Quake/vr/vr_cvars.inc`. For the game to read it by handle: a
-  `cvarh_<name>` member in `qglobals` (`// <offset>, no definition`) and a row in `cvarHandleMakes`, the table
-  `VR_CVars_InitGenerated` loops over (vr_cvars_gen.cpp: the name's string global, a statement, the handle; follow `cvarh_vr_rv_test`, which appears in both). Settings the
+- **A cvar:** a `QVR_CVAR(name, "default", flags)` row in `Quake/vr/vr_cvars.inc`. The game reads it as
+  `qvr::<name>.value`, with nothing else to add. Settings the
   player can change get their menu row and a calibration-board line (CODE_STYLE.md, "Settings and the config").
 
 ### 3.6 A new file
@@ -206,7 +205,7 @@ The steps to port a small QuakeC mod the same way (what the conversion did, by h
   `qvr::edictindex::fieldStored(ed, field)` too. Stats: `vr_edictindex_stats`. Do not cache an edict number across a
   frame without the `freetime` check.
 - **No allocation, no hidden cost:** a per-frame `find()` by classname in a loop is the usual cost; keep a list or use the
-  index. `qbi::cvar_hget` is a handle lookup (4,000+ call sites): hoist it out of loops.
+  index. A setting (`qvr::vr_x.value`) is one load.
 - **Builds:** each game file is its own translation unit; the decls headers (`decls/<group>.h`) keep a file's includes
   small. The Quest build runs the same C++ (the converted code gave no speedup there until it is rewritten idiomatically).
 

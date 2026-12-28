@@ -23,17 +23,16 @@ namespace qc
 float VR_ARENA_Opt_Scatter ()
 {
 	QCPP_FN (VR_ARENA_Opt_Scatter);
-	// float() VR_ARENA_Opt_Scatter = { return cvar_hget(cvarh_vr_arena_scatter) != 0; }
-	return float (qbi::cvar_hget (G->cvarh_vr_arena_scatter) != 0.0f);
+	// float() VR_ARENA_Opt_Scatter = { return vr_arena_scatter != 0; }
+	return float (qvr::vr_arena_scatter.value != 0.0f);
 }
 
 // vr_arena_supply.qc:43
 float VR_ARENA_Opt_Shards ()
 {
 	QCPP_FN (VR_ARENA_Opt_Shards);
-	// float() VR_ARENA_Opt_Shards  = { return clamp(floor(cvar_hget(cvarh_vr_arena_shards)), 0, AR_SHARDS_MAX); }
-	F (OFS_PARM0) = G->cvarh_vr_arena_shards;
-	QCPP_BUILTIN (696715, 1, 241); // cvar_hget
+	// float() VR_ARENA_Opt_Shards  = { return clamp(floor(vr_arena_shards), 0, AR_SHARDS_MAX); }
+	F (OFS_RETURN) = qvr::vr_arena_shards.value;
 	F (OFS_PARM0) = F (OFS_RETURN);
 	QCPP_BUILTIN (696717, 1, 33); // floor
 	return qc::clamp (F (OFS_RETURN), 0.0f, qk::AR_SHARDS_MAX);
@@ -43,8 +42,8 @@ float VR_ARENA_Opt_Shards ()
 void VR_ARENA_DropSeed (float xWave)
 {
 	QCPP_FN (VR_ARENA_DropSeed);
-	float base = qc::VR_ARENA_Mod (qbi::cvar_hget (G->cvarh_vr_arena_seed), 30000.0f);
-	if (qbi::cvar_hget (G->cvarh_vr_arena_seed) <= 0.0f)
+	float base = qc::VR_ARENA_Mod (qvr::vr_arena_seed.value, 30000.0f);
+	if (qvr::vr_arena_seed.value <= 0.0f)
 	{
 		base = 1.0f + qbi::floor (29998.0f * qbi::random ());
 	}

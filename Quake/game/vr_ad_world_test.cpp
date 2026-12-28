@@ -289,9 +289,9 @@ void AD_WorldTest (float request, Ent p)
 		float bits = E (p)->vrbits0;
 		float oldflags = E (ladder)->spawnflags;
 		float oldgrav = E (p)->gravity;
-		// float ladders = cvar_hget(cvarh_vr_climb_ladders); (vr_climb retired, tutpanels: cfg 1, once climbing off, is
+		// float ladders = vr_climb_ladders; (vr_climb retired, tutpanels: cfg 1, once climbing off, is
 		// ladders off too)
-		float ladders = qbi::cvar_hget (G->cvarh_vr_climb_ladders);
+		float ladders = qvr::vr_climb_ladders.value;
 		p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)qk::QVR_VRBITS0_HANDSTRACKED));
 		Ent (ladder).set (&qfields::ad_bmodel_act, p);
 		float cfg = 0.0f;

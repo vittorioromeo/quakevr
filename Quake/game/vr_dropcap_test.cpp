@@ -46,7 +46,7 @@ float VR_DropCapTest_Count (float xPrint)
 	{
 		bi::dprint (bi::sprintf (QS ("dctest: lying %g (the most %g), oldest made at %.2f, newest at %.2f, now %.2f\n"),
 		                         n,
-		                         qbi::cvar_hget (G->cvarh_vr_enemy_weapon_drop_max),
+		                         qvr::vr_enemy_weapon_drop_max.value,
 		                         oldest,
 		                         newest,
 		                         G->time));
@@ -148,7 +148,7 @@ void VR_DropCapTest_Think ()
 	// float held = VRGetEntWeapon(p, cVR_MainHand) == WID_GRUNTGUN || VRGetEntWeapon(p, cVR_OffHand) == WID_GRUNTGUN;
 	float held = ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_GRUNTGUN) ||
 	             (((E (p)->weapon * 0.0f) + E (p)->weapon2) == WID_GRUNTGUN);
-	float most = qbi::cvar_hget (G->cvarh_vr_enemy_weapon_drop_max);
+	float most = qvr::vr_enemy_weapon_drop_max.value;
 	bi::dprint (
 	    bi::sprintf (QS ("dctest: grunts %g, the most lying at a tick %g (cap %g), other weapons kept %g of 3, held %g, "),
 	                 G->vr_dct_made,
@@ -171,7 +171,7 @@ void VR_DropCapTest_Think ()
 void VR_DropCapTest_Frame ()
 {
 	QCPP_FN (VR_DropCapTest_Frame);
-	float request = qbi::cvar_hget (G->cvarh_vr_dropcap_test);
+	float request = qvr::vr_dropcap_test.value;
 	if (!QI (request))
 	{
 		return;
@@ -262,7 +262,7 @@ void VR_DropCapTest_Frame ()
 	                         E (G->vr_dct_other2)->netname.bits (),
 	                         E (G->vr_dct_other3)->netname.bits ()));
 	G->vr_dct_made = 0.0f;
-	G->vr_dct_total = qbi::cvar_hget (G->cvarh_vr_dropcap_test_n);
+	G->vr_dct_total = qvr::vr_dropcap_test_n.value;
 	if (G->vr_dct_total <= 0.0f)
 	{
 		G->vr_dct_total = 60.0f;

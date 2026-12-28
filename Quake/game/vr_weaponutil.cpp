@@ -28,8 +28,7 @@ namespace qc
 float VR_WeaponUtil_Impl_GetEnemyDrops ()
 {
 	QCPP_FN (VR_WeaponUtil_Impl_GetEnemyDrops);
-	F (OFS_PARM0) = G->cvarh_vr_enemy_drops;
-	QCPP_BUILTIN (101945, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_enemy_drops.value;
 	return F (OFS_RETURN);
 }
 
@@ -37,8 +36,7 @@ float VR_WeaponUtil_Impl_GetEnemyDrops ()
 float VR_WeaponUtil_Impl_GetAmmoBoxDrops ()
 {
 	QCPP_FN (VR_WeaponUtil_Impl_GetAmmoBoxDrops);
-	F (OFS_PARM0) = G->cvarh_vr_ammobox_drops;
-	QCPP_BUILTIN (101948, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_ammobox_drops.value;
 	return F (OFS_RETURN);
 }
 
@@ -511,47 +509,47 @@ float VR_Reload_ModeOf (float wid)
 	QCPP_FN (VR_Reload_ModeOf);
 	float ternary;
 	float own = -1.0f;
-	// if(wid == WID_SHOTGUN)               { own = cvar_hget(cvarh_vr_reload_mode_shot); }
+	// if(wid == WID_SHOTGUN)               { own = vr_reload_mode_shot; }
 	switch (qcpp_case (wid))
 	{
 		case 4:
-			own = qbi::cvar_hget (G->cvarh_vr_reload_mode_shot);
-			// else if(wid == WID_SUPER_SHOTGUN)    { own = cvar_hget(cvarh_vr_reload_mode_sshot); }
+			own = qvr::vr_reload_mode_shot.value;
+			// else if(wid == WID_SUPER_SHOTGUN)    { own = vr_reload_mode_sshot; }
 			break;
 		case 5:
-			own = qbi::cvar_hget (G->cvarh_vr_reload_mode_sshot);
-			// else if(wid == WID_NAILGUN)          { own = cvar_hget(cvarh_vr_reload_mode_nail); }
+			own = qvr::vr_reload_mode_sshot.value;
+			// else if(wid == WID_NAILGUN)          { own = vr_reload_mode_nail; }
 			break;
 		case 6:
-			own = qbi::cvar_hget (G->cvarh_vr_reload_mode_nail);
-			// else if(wid == WID_SUPER_NAILGUN)    { own = cvar_hget(cvarh_vr_reload_mode_snail); }
+			own = qvr::vr_reload_mode_nail.value;
+			// else if(wid == WID_SUPER_NAILGUN)    { own = vr_reload_mode_snail; }
 			break;
 		case 7:
-			own = qbi::cvar_hget (G->cvarh_vr_reload_mode_snail);
-			// else if(wid == WID_GRENADE_LAUNCHER) { own = cvar_hget(cvarh_vr_reload_mode_gl); }
+			own = qvr::vr_reload_mode_snail.value;
+			// else if(wid == WID_GRENADE_LAUNCHER) { own = vr_reload_mode_gl; }
 			break;
 		case 8:
-			own = qbi::cvar_hget (G->cvarh_vr_reload_mode_gl);
-			// else if(wid == WID_PROXIMITY_GUN)    { own = cvar_hget(cvarh_vr_reload_mode_prox); }
+			own = qvr::vr_reload_mode_gl.value;
+			// else if(wid == WID_PROXIMITY_GUN)    { own = vr_reload_mode_prox; }
 			break;
 		case 9:
-			own = qbi::cvar_hget (G->cvarh_vr_reload_mode_prox);
-			// else if(wid == WID_ROCKET_LAUNCHER)  { own = cvar_hget(cvarh_vr_reload_mode_rl); }
+			own = qvr::vr_reload_mode_prox.value;
+			// else if(wid == WID_ROCKET_LAUNCHER)  { own = vr_reload_mode_rl; }
 			break;
 		case 10:
-			own = qbi::cvar_hget (G->cvarh_vr_reload_mode_rl);
-			// else if(wid == WID_LIGHTNING)        { own = cvar_hget(cvarh_vr_reload_mode_light); }
+			own = qvr::vr_reload_mode_rl.value;
+			// else if(wid == WID_LIGHTNING)        { own = vr_reload_mode_light; }
 			break;
 		case 11:
-			own = qbi::cvar_hget (G->cvarh_vr_reload_mode_light);
-			// else if(wid == WID_NAILPISTOL)       { own = cvar_hget(cvarh_vr_reload_mode_npistol); }
+			own = qvr::vr_reload_mode_light.value;
+			// else if(wid == WID_NAILPISTOL)       { own = vr_reload_mode_npistol; }
 			break;
 		case 29:
-			own = qbi::cvar_hget (G->cvarh_vr_reload_mode_npistol);
-			// else if(wid == WID_REVOLVER)         { own = cvar_hget(cvarh_vr_reload_mode_revolver); }
+			own = qvr::vr_reload_mode_npistol.value;
+			// else if(wid == WID_REVOLVER)         { own = vr_reload_mode_revolver; }
 			break;
 		case 31:
-			own = qbi::cvar_hget (G->cvarh_vr_reload_mode_revolver);
+			own = qvr::vr_reload_mode_revolver.value;
 			break;
 	}
 	if (own >= 0.0f)
@@ -559,7 +557,7 @@ float VR_Reload_ModeOf (float wid)
 		ternary = own;
 		return ternary;
 	}
-	ternary = qbi::cvar_hget (G->cvarh_vr_reload_mode);
+	ternary = qvr::vr_reload_mode.value;
 	return ternary;
 }
 
@@ -575,13 +573,13 @@ float VR_Reload_ModeOfInst (game::Ent self, float wid, game::Ent inst)
 	float own = -1.0f;
 	if (wid == WID_SUPER_SHOTGUN && qc::AD_Widowmaker (self, inst))
 	{
-		own = qbi::cvar_hget (G->cvarh_vr_reload_mode_widow);
+		own = qvr::vr_reload_mode_widow.value;
 	}
 	else
 	{
 		if (wid == WID_LIGHTNING && qc::AD_PlasmaGunInst (self, inst))
 		{
-			own = qbi::cvar_hget (G->cvarh_vr_reload_mode_adplasma);
+			own = qvr::vr_reload_mode_adplasma.value;
 		}
 		else
 		{
@@ -593,7 +591,7 @@ float VR_Reload_ModeOfInst (game::Ent self, float wid, game::Ent inst)
 		ternary = own;
 		return ternary;
 	}
-	ternary = qbi::cvar_hget (G->cvarh_vr_reload_mode);
+	ternary = qvr::vr_reload_mode.value;
 	return ternary;
 }
 
@@ -601,19 +599,19 @@ float VR_Reload_ModeOfInst (game::Ent self, float wid, game::Ent inst)
 float VR_Reload_BestMode ()
 {
 	QCPP_FN (VR_Reload_BestMode);
-	float best = qbi::cvar_hget (G->cvarh_vr_reload_mode);
-	best = qbi::max_ (best, qbi::cvar_hget (G->cvarh_vr_reload_mode_shot));
-	best = qbi::max_ (best, qbi::cvar_hget (G->cvarh_vr_reload_mode_sshot));
-	best = qbi::max_ (best, qbi::cvar_hget (G->cvarh_vr_reload_mode_nail));
-	best = qbi::max_ (best, qbi::cvar_hget (G->cvarh_vr_reload_mode_snail));
-	best = qbi::max_ (best, qbi::cvar_hget (G->cvarh_vr_reload_mode_gl));
-	best = qbi::max_ (best, qbi::cvar_hget (G->cvarh_vr_reload_mode_prox));
-	best = qbi::max_ (best, qbi::cvar_hget (G->cvarh_vr_reload_mode_rl));
-	best = qbi::max_ (best, qbi::cvar_hget (G->cvarh_vr_reload_mode_light));
-	best = qbi::max_ (best, qbi::cvar_hget (G->cvarh_vr_reload_mode_npistol));
-	best = qbi::max_ (best, qbi::cvar_hget (G->cvarh_vr_reload_mode_revolver));
-	best = qbi::max_ (best, qbi::cvar_hget (G->cvarh_vr_reload_mode_widow));
-	best = qbi::max_ (best, qbi::cvar_hget (G->cvarh_vr_reload_mode_adplasma));
+	float best = qvr::vr_reload_mode.value;
+	best = qbi::max_ (best, qvr::vr_reload_mode_shot.value);
+	best = qbi::max_ (best, qvr::vr_reload_mode_sshot.value);
+	best = qbi::max_ (best, qvr::vr_reload_mode_nail.value);
+	best = qbi::max_ (best, qvr::vr_reload_mode_snail.value);
+	best = qbi::max_ (best, qvr::vr_reload_mode_gl.value);
+	best = qbi::max_ (best, qvr::vr_reload_mode_prox.value);
+	best = qbi::max_ (best, qvr::vr_reload_mode_rl.value);
+	best = qbi::max_ (best, qvr::vr_reload_mode_light.value);
+	best = qbi::max_ (best, qvr::vr_reload_mode_npistol.value);
+	best = qbi::max_ (best, qvr::vr_reload_mode_revolver.value);
+	best = qbi::max_ (best, qvr::vr_reload_mode_widow.value);
+	best = qbi::max_ (best, qvr::vr_reload_mode_adplasma.value);
 	return best;
 }
 
@@ -655,7 +653,7 @@ float WeaponIdToBaseClipSize (float wid)
 	}
 	if (wid == WID_ENFRIFLE)
 	{
-		return qbi::cvar_hget (G->cvarh_vr_enfrifle_ammo);
+		return qvr::vr_enfrifle_ammo.value;
 	}
 	if (wid == WID_NAILPISTOL)
 	{
@@ -684,11 +682,11 @@ float VR_ClipSizeOf (game::Ent self, float wid, game::Ent inst)
 	QCPP_FN (VR_ClipSizeOf);
 	if (wid == WID_SUPER_SHOTGUN && qc::AD_Widowmaker (self, inst))
 	{
-		return qbi::max_ (2.0f, qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_tube)));
+		return qbi::max_ (2.0f, qbi::rint (qvr::vr_ad_widowmaker_tube.value));
 	}
 	if (wid == WID_LIGHTNING && qc::AD_PlasmaGunInst (self, inst))
 	{
-		return qbi::max_ (1.0f, qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_plasmagun_cell)));
+		return qbi::max_ (1.0f, qbi::rint (qvr::vr_ad_plasmagun_cell.value));
 	}
 	return qc::WeaponIdToBaseClipSize (wid);
 }

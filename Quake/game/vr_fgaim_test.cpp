@@ -23,7 +23,6 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
-#include "../vr/tunables/vr_tunables_misc_f.hpp"
 
 #ifdef QVR_TESTS
 
@@ -149,10 +148,9 @@ struct FgSettings
 	float button, aim, leniency;
 	explicit FgSettings (Ent p)
 	{
-		QG_VIEW& g = game::glob<QG_VIEW> ();
-		button = bi::clientpref (p, g.cvarh_vr_forcegrab_button);
-		aim = bi::clientpref (p, g.cvarh_vr_forcegrab_aim);
-		leniency = bi::clientpref (p, g.cvarh_vr_forcegrab_leniency);
+		button = bi::clientpref (p, qvr::vr_forcegrab_button);
+		aim = bi::clientpref (p, qvr::vr_forcegrab_aim);
+		leniency = bi::clientpref (p, qvr::vr_forcegrab_leniency);
 	}
 	FgSettings (const FgSettings&) = delete;
 	FgSettings& operator= (const FgSettings&) = delete;
@@ -672,7 +670,7 @@ void VR_FgAimTest_Start (Ent self, int kind)
 	QG_VIEW& g = game::glob<QG_VIEW> ();
 	qc::VR_Test_BeginFlags (Str::engine ("fgaim live"), 1.0f);
 	fa.kind = kind;
-	fa.aimWas = bi::clientpref (self, g.cvarh_vr_forcegrab_aim);
+	fa.aimWas = bi::clientpref (self, qvr::vr_forcegrab_aim);
 	const Ent kit = shelfKit ();
 	glm::vec3 hand;
 	float floorZ = 0.0f;

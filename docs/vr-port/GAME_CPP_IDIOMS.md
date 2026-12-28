@@ -17,7 +17,7 @@ QUAKEC_MIGRATION.md is how the game code works today; QC_TO_CPP.md is the histor
 | `E(G->self)->x` / any `E(e)->x` | 38,128 / 69,974 | a field read through the `self` global, re-read every time |
 | `G->x` | 218,102 | a global (including the merged immediates: `G->TRUE_` read as START_OFF, `G->cVR_OffHand` as 0 or `""`) |
 | `QBUILTIN*` / `qbi::` | 31,159 / 14,956 | a builtin through OFS_PARM marshalling / as a C++ value function |
-| `qbi::cvar_hget` | 4,358 | a cvar read by handle (qcidiom2 makes it a direct read) |
+| `qbi::cvar_hget` | 4,358 | a cvar read by handle (since agent/gamesettings the cvar itself: `qvr::vr_x.value`) |
 | `QSTR(ofs, "text")` | 36,979 | a string immediate: the string_t in a global slot |
 | `QCPP_CALL` + `OFS_PARM*/OFS_RETURN` | 13,625 + 53,403 | an untyped call: arguments through the VM's parameter slots |
 | `QI(...)` / `QF(...)` | 40,999 | float bits as int (truth tests, flags) and back |

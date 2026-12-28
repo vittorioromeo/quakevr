@@ -1545,8 +1545,8 @@ void monster_gremlin (Ent self)
 	{
 		return;
 	}
-	// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_gremlin, $death12.asc, $death1.asc, -1, -1); // VR: knocked down (vr_knockdown.qc): its death backwards
-	qc::VR_Knockdown_SetupReverse (self, G->cvarh_vr_knockdown_chance_gremlin, 115.0f, 104.0f, -1.0f, -1.0f);
+	// VR_Knockdown_SetupReverse(vr_knockdown_chance_gremlin, $death12.asc, $death1.asc, -1, -1); // VR: knocked down (vr_knockdown.qc): its death backwards
+	qc::VR_Knockdown_SetupReverse (self, 115.0f, 104.0f, -1.0f, -1.0f);
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (self);

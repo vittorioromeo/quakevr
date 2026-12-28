@@ -319,8 +319,7 @@ void VR_ST_Run ()
 		int cw = bi::spawn ().ofs ();
 		// (VR_Button_Thrown's: a thing flung at it, fast enough)
 		Ent (cw).set (&qfields::classname, QS ("thrown_weapon"));
-		Ent (cw).set (&qfields::velocity,
-		              glm::vec3 (0.0f, 0.0f, -1.0f) * (qbi::cvar_hget (G->cvarh_vr_button_throw_speed) + 100.0f));
+		Ent (cw).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, -1.0f) * (qvr::vr_button_throw_speed.value + 100.0f));
 		QSETV (OFS_RETURN, qc::realorigin (Ent (cb)));
 		bi::setorigin (Ent (cw), QV (OFS_RETURN));
 		int cself = G->self.ofs ();
@@ -462,7 +461,7 @@ void VR_ST_Run ()
 				qc::VR_ST_End (0.0f, Str (QI (F (OFS_RETURN))));
 				return;
 			}
-			G->vr_st_n = qbi::cvar_hget (G->cvarh_vr_wounds_wet_time);
+			G->vr_st_n = qvr::vr_wounds_wet_time.value;
 			bi::cvar_set (QS ("vr_wounds_wet_time"), QS ("0.4"));
 			qc::VR_ST_Next (1.0f);
 			return;
@@ -664,7 +663,7 @@ void VR_SysTest_Frame ()
 	qc::VR_PitKillTest_Frame (); // (vr_pitkill_test.cpp: 98's frames)
 	qc::VR_MpGameTest_Frame (); // (vr_mpgame_test.cpp: 99-100's frames)
 	qc::VR_SysPrefsTest_Frame (); // (vr_sysprefs_test.cpp: 86's frames)
-	float ask = qbi::cvar_hget (G->cvarh_vr_systems_test);
+	float ask = qvr::vr_systems_test.value;
 	if (!QI (ask))
 	{
 		return;

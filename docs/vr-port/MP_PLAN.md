@@ -499,7 +499,7 @@ What changed:
   `vr_flat_reload_hold`, `vr_flat_grenade_arm_mode`, `vr_flat_holster_drop_ahead`, `vr_flat_holsters`,
   `vr_flat_saw_autostart`). Up as the `vr_prefs` client command (reliable, whitelisted in `sv_user.c`) when one changes,
   at most every `vr_net_avatarcal_interval`; the server keeps them per slot (forgotten with the slot: `VR_ClientReset`).
-- The game code names the player: `bi::clientpref (player, handle)` (since 2026-12-22 the only way: `cvar_hget`, which
+- The game code names the player: `bi::clientpref (player, qvr::vr_x)` (since 2026-12-22 the only way: `cvar_hget`, which
   guessed from `self` and `other`, doesn't take a preference). Single player, demos, a slot whose prefs have
   not come yet: the server's settings, as before (one compare more in `cvar_hget`).
 - The rig up: each hand's fist as the client poses it (`held::fist`: the closed jointed hand's spheres in the hand's

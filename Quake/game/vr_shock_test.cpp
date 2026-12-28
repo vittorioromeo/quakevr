@@ -26,7 +26,7 @@ void VR_Shock_TestFrame ()
 {
 	QCPP_FN (VR_Shock_TestFrame);
 	float ternary;
-	float damage = qbi::cvar_hget (G->cvarh_vr_shock_hit_test);
+	float damage = qvr::vr_shock_hit_test.value;
 	if (!QI (damage))
 	{
 		return;
@@ -72,7 +72,7 @@ void VR_Shock_TestFrame ()
 		                         before,
 		                         qbi::max_ (0.0f, E (best)->vr_shock_until - G->time)));
 		bi::bprint (bi::sprintf (QS (" (whole from the last bolt %g, %g s ago) carried=%g\n"),
-		                         qbi::cvar_hget (G->cvarh_vr_shock_death_time),
+		                         qvr::vr_shock_death_time.value,
 		                         G->time - E (best)->vr_shock_bolt,
 		                         G->vr_shock_carried - carried));
 		return;

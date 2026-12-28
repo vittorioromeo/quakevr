@@ -69,7 +69,7 @@ float VR_Grab_Answers (float xHand, float xKind)
 	QCPP_FN (VR_Grab_Answers);
 	int ternary_77504;
 	float kind = qc::VR_Grab_Query (xHand, xKind);
-	if (kind != qk::VR_GRAB_NONE && qbi::cvar_hget (G->cvarh_vr_debug_grab))
+	if (kind != qk::VR_GRAB_NONE && qvr::vr_debug_grab.value)
 	{
 		int ternary = xHand == qk::cVR_MainHand ? QS ("main").id () : QS ("off").id ();
 		float t1 = qc::VR_Grab_Name (kind).bits ();

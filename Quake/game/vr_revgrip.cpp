@@ -27,8 +27,7 @@ float VR_RevGrip_OnTake (Ent ent, Ent p, float xHand, float xFlags, float xUprig
 	int ternary;
 	float own = (float)((int)xFlags & (int)qk::QVR_WPNFLAG_REVGRIP);
 	float flags = xFlags - own;
-	if ((xUpright && !qbi::cvar_hget (G->cvarh_vr_revgrip_forcegrab)) ||
-	    (float)((int)xFlags & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED))
+	if ((xUpright && !qvr::vr_revgrip_forcegrab.value) || (float)((int)xFlags & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED))
 	{
 		return flags;
 	}
@@ -38,7 +37,7 @@ float VR_RevGrip_OnTake (Ent ent, Ent p, float xHand, float xFlags, float xUprig
 	}
 	// (p's own hand and vr_revgrip: MP_PLAN.md B3f)
 	glm::vec3 c = bi::weapondrawnpose (ent, xHand, 43.0f, p);
-	if (qbi::cvar_hget (G->cvarh_developer) && c.y)
+	if (::developer.value && c.y)
 	{
 		if (c.x != 0.0f)
 		{
@@ -84,7 +83,7 @@ float VR_RevGrip_TakeCarried (Ent p, float xHand, float xFlags)
 	{
 		return xFlags;
 	}
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		if (c.x != 0.0f)
 		{
@@ -152,12 +151,12 @@ void VR_RevGrip_Flip (Ent self, float xHand)
 	if (may.z < 0.0f)
 	{
 		G->vr_revgrip_refused = G->vr_revgrip_refused + 1.0f;
-		float pulse = qbi::cvar_hget (G->cvarh_vr_revgrip_blocked_pulse);
+		float pulse = qvr::vr_revgrip_blocked_pulse.value;
 		if (pulse > 0.0f)
 		{
 			bi::haptic (xHand, 0.0f, 0.0299999993f, 40.0f, qbi::min_ (1.0f, pulse));
 		}
-		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+		if (::developer.value != 0.0f)
 		{
 			bi::dprint (
 			    bi::sprintf (QS ("revgrip: hand %g's flip refused: the other hand holds it off its handle\n"), xHand));
@@ -169,7 +168,7 @@ void VR_RevGrip_Flip (Ent self, float xHand)
 	            : (float)((int)flags | (int)qk::QVR_WPNFLAG_REVGRIP);
 	qc::VRSetEntWeaponFlags (self, xHand, flags);
 	G->vr_revgrip_flips = G->vr_revgrip_flips + 1.0f;
-	float vol = qbi::cvar_hget (G->cvarh_vr_revgrip_volume);
+	float vol = qvr::vr_revgrip_volume.value;
 	if (vol > 0.0f)
 	{
 		float k = qbi::floor (qbi::random () * 3.0f);
@@ -184,7 +183,7 @@ void VR_RevGrip_Flip (Ent self, float xHand)
 		                    1.0f);
 	}
 	bi::haptic (xHand, 0.0f, 0.0599999987f, 80.0f, 0.5f);
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("revgrip: hand %g flips its grip: %s\n"),
 		                         xHand,

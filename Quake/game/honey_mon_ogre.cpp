@@ -89,7 +89,7 @@ void monster_ogre_marksman (Ent self)
 	float t0 = !qc::MG_WorldCampaign ();
 	if (QI (t0))
 	{
-		t1 = qbi::cvar_hget (G->cvarh_vr_honey_context);
+		t1 = qvr::vr_honey_context.value;
 		if (!(t1 != 0.0f))
 		{
 			F (OFS_RETURN) = qc::VR_GameUtil_InHoneyMap ();

@@ -15,7 +15,6 @@
 #include "game_consts.h"
 #include "console.h"
 #include "../vr/vr_box3d.hpp"
-#include "../vr/tunables/vr_tunables_agrunt.hpp"
 #include "vr/vr_weapon_ids.h"
 
 namespace
@@ -94,8 +93,7 @@ float VR_AG_RagFireTime (Ent g_)
 {
 	QCPP_VM ();
 	const Ent p = E (g_)->vr_ag_prop;
-	const bool fires = p && RagFireIsPistol (p) && qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire) != 0.0f &&
-	                   VR_AG_RagFireGun (p) != 0.0f;
+	const bool fires = p && RagFireIsPistol (p) && qvr::vr_agrunt_ragfire.value != 0.0f && VR_AG_RagFireGun (p) != 0.0f;
 	return fires ? qbi::max_ (0.05f, qvr::vr_agrunt_ragfire_time.value) : 1.0f;
 }
 
@@ -109,7 +107,7 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 {
 	QCPP_FN (VR_AG_RagFireInterval);
 	float fr;
-	float rate = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_rate)) * RagFirePistol (Ent (p));
+	float rate = qbi::max_ (0.0500000007f, qvr::vr_agrunt_ragfire_rate.value) * RagFirePistol (Ent (p));
 	if (first == 0.0f && qc::VR_AG_FireClass (Ent (p)) == 4.0f && (int)(E (g_)->vr_ag_rf_shots + 1.0f) % 5 != 0)
 	{
 		float iv = qc::VR_AG_FireInterval (game::self (), Ent (p));
@@ -239,7 +237,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	const int num = NUM_FOR_EDICT (g_.ed ());
 	edict_t* const holder = qvr::box3d::ragdollHolder (num);
 	if ((!holder && RagFireDownTooLong (g_)) ||
-	    (!qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_held) && (holder || qc::VR_Knockdown_Held (g_))))
+	    (!qvr::vr_agrunt_ragfire_held.value && (holder || qc::VR_Knockdown_Held (g_))))
 		return;
 	int t = holder ? EDICT_TO_PROG (holder) : E (g_)->enemy.ofs ();
 	if (!t || E (t)->health <= 0.f || !E (t)->takedamage)
@@ -270,7 +268,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		m = E (p)->origin + (fw * 16.0f);
 	}
 	glm::vec3 to = qbi::normalize (at - m);
-	float reach = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_aim);
+	float reach = qvr::vr_agrunt_ragfire_aim.value;
 	float aimed = 0.0f;
 	float c = qdot (fw, to);
 	float ang = bi::atan2 (qbi::vlen (to - (fw * c)), c) * 57.2957802f;
@@ -292,12 +290,12 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		}
 		g_.set (&qfields::vr_ag_rf_corr, corr);
 		glm::vec3 want = qbi::normalize (to + corr);
-		glm::vec3 barrel = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_wrist) != 0.0f ? fw : glm::vec3 (0.0f, 0.0f, 0.0f);
+		glm::vec3 barrel = qvr::vr_agrunt_ragfire_wrist.value != 0.0f ? fw : glm::vec3 (0.0f, 0.0f, 0.0f);
 		// aimed = ragdollaim(g, m + want * vlen(at - m), VR_AG_RF_AIM_HOLD, p.origin, min(1, reach), barrel, t.origin + t.view_ofs);
 		v0 = want * qbi::vlen (at - m);
 		v0 = m + v0;
 		// Near the edge of the firing cone the stock is still swinging into place.
-		const float centered = qbi::min_ (10.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_cone));
+		const float centered = qbi::min_ (10.0f, qvr::vr_agrunt_ragfire_cone.value);
 		qvr::box3d::ragdollCheckBarrel (num, G->frametime, E (p)->origin, m, ang <= centered);
 		aimed = qc::ragdollaim (g_,
 		                        v0,
@@ -326,13 +324,13 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	{
 		return;
 	}
-	const bool offCone = ang > qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_cone);
+	const bool offCone = ang > qvr::vr_agrunt_ragfire_cone.value;
 	// A rare flinch in a player's hands. The drawn barrel determines its direction.
 	// Keep normal cooldown, reload, muzzle, obstruction and own-body checks.
 	const bool panic = holder && offCone && qc::VR_AG_Class (p->weapon) != 3.f && qvr::box3d::ragdollPanicDue (num);
 	if (offCone && !panic)
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.0f)
+		if (qvr::vr_agrunt_debug.value >= 2.0f)
 		{
 			qc::VR_AG_Log (game::Str (QI (
 			    bi::sprintf (QS ("ragfire: %s pointing %.0f deg off its target (arm reach %s), grip %v muzzle %v fw %v"),
@@ -353,7 +351,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	G->vr_ag_rf_asked = G->vr_ag_rf_asked + 1.0f;
 	bi::traceline (E (p)->origin, m, 1.0f, g_);
 	float blocked = (G->trace_fraction < 1.0f) || G->trace_startsolid;
-	float steer = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_steer));
+	float steer = qbi::max_ (0.0f, qvr::vr_agrunt_ragfire_steer.value);
 	glm::vec3 dir = panic ? fw : to;
 	if (!panic && ang > steer)
 	{
@@ -368,7 +366,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		bi::traceline (m, m + (dir * qbi::vlen (at - m)), 0.0f, g_);
 		blocked = (G->trace_fraction < 1.0f) && (G->trace_ent.ofs () != t);
 	}
-	float err = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_error));
+	float err = qbi::max_ (0.0f, qvr::vr_agrunt_ragfire_error.value);
 	if (!blocked && err > 0.0f)
 	{
 		glm::vec3 a = qc::VR_AG_Angles (dir);
@@ -385,7 +383,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	{
 		G->vr_ag_rf_blocked = G->vr_ag_rf_blocked + 1.0f;
 		ragfireStats ().blocked++;
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.0f)
+		if (qvr::vr_agrunt_debug.value >= 2.0f)
 			Con_Printf ("ragfire: shot held at %.2f: %s, %.0f degrees off\n",
 			            G->time,
 			            ownBody ? "its own body" : "the level or another in its way",
@@ -418,7 +416,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	}
 	if (G->vr_ag_shots_fired > before)
 	{
-		if (panic && qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.f)
+		if (panic && qvr::vr_agrunt_debug.value >= 2.f)
 			Con_Printf ("ragfire: held panic shot %.0f degrees off\n", ang);
 		g_.set (&qfields::vr_ag_rf_shots, E (g_)->vr_ag_rf_shots + 1.0f);
 		G->vr_ag_rf_fired = G->vr_ag_rf_fired + 1.0f;

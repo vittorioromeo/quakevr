@@ -3,7 +3,6 @@
 #include "game_rt.h"
 #include "vr_armedkinds.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
-#include "vr/tunables/vr_tunables_misc_e.hpp"
 #include "vr/vr_agkick.hpp"
 #include "vr/vr_agonesaw.hpp" // (the ogre's saw in one hand, shared with the engine's pose)
 #include "vr/vr_meleetell.hpp" // (meleetell: the readable swing, shared with the engine's pose)
@@ -23,8 +22,6 @@
 #include "gview/vr_armedgrunt_pose.h"
 #include "game_fields.h"
 #include "game_ent.h"
-#include "../vr/tunables/vr_tunables_agrunt.hpp"
-#include "../vr/tunables/vr_tunables_drill.hpp"
 #include "vr/vr_agpose_shared.h"
 
 namespace
@@ -88,7 +85,7 @@ float VR_AGK_TugStretch (Ent g_)
 	                                   : qbi::max_ (want, E (g_)->vr_agk_tugw - step));
 	// (smooth)
 	float w = (E (g_)->vr_agk_tugw * E (g_)->vr_agk_tugw) * (3.0f - (2.0f * E (g_)->vr_agk_tugw));
-	G->vr_agk_tugs = 1.0f + ((qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_tug_ik_stretch)) - 1.0f) * w);
+	G->vr_agk_tugs = 1.0f + ((qbi::max_ (1.0f, qvr::vr_agrunt_tug_ik_stretch.value) - 1.0f) * w);
 	return G->vr_agk_tugs;
 }
 
@@ -313,10 +310,10 @@ void VR_AGP_Times (Ent g_)
 	}
 	else if (E (g_)->vr_ag_act == qk::VR_AGP_THRUST)
 	{
-		G->vr_agp_tw = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_agrunt_thrust_draw_t));
-		G->vr_agp_ts = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_agrunt_thrust_drive_t));
-		G->vr_agp_th = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_thrust_hold_t));
-		G->vr_agp_tr = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_agrunt_thrust_back_t));
+		G->vr_agp_tw = qbi::max_ (0.00999999978f, qvr::vr_agrunt_thrust_draw_t.value);
+		G->vr_agp_ts = qbi::max_ (0.00999999978f, qvr::vr_agrunt_thrust_drive_t.value);
+		G->vr_agp_th = qbi::max_ (0.0f, qvr::vr_agrunt_thrust_hold_t.value);
+		G->vr_agp_tr = qbi::max_ (0.00999999978f, qvr::vr_agrunt_thrust_back_t.value);
 		// (meleeskill: its draw back and its way back to its aim by the difficulty)
 		qvr::meleetell::skillTimes (G->vr_agp_tw, G->vr_agp_tr);
 	}
@@ -533,7 +530,7 @@ float VR_AGP_Thrusts (Ent g_)
 void VR_AGP_BayonetStab (float xHand)
 {
 	QCPP_FN (VR_AGP_BayonetStab);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_melee_dmg_bayonet);
+	float t0 = qvr::vr_agrunt_melee_dmg_bayonet.value;
 	float xdmg = t0 + qc::VR_HotBlade_Extra (G->self, xHand);
 	glm::vec3 way = qbi::normalize (E (G->self)->handvel);
 	// (the blade's tip, past the muzzle: ATTACHMENTS.md, "The bayonet")
@@ -1182,8 +1179,8 @@ void VR_AGP_Saw (Ent g_, Ent p)
 	if (E (inst)->wi_clip > 0.0f || kept > 0.0f)
 	{
 		t0 = E (inst)->wi_clip;
-		float t2 = G->frametime * (qbi::cvar_hget (G->cvarh_vr_chainsaw_idle_fuel_use) +
-		                           (revving != 0.0f ? qbi::cvar_hget (G->cvarh_vr_chainsaw_fuel_use) : 0.0f));
+		float t2 = G->frametime *
+		           (qvr::vr_chainsaw_idle_fuel_use.value + (revving != 0.0f ? qvr::vr_chainsaw_fuel_use.value : 0.0f));
 		Ent (inst).set (&qfields::wi_clip, qbi::max_ (kept, t0 - t2));
 	}
 	float want = E (inst)->wi_clip <= 0.0f ? qk::VR_SAW_LOOP_NONE
@@ -1649,7 +1646,7 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 		glm::vec3 butt = E (p)->vr_agp_butt;
 		butt.x = qbi::min_ (butt.x, -0.5f * G->vr_am_arm);
 		glm::vec3 pocket = G->vr_am_sh_r + (glm::vec3 (1.5f, 2.5f, -1.5f) * scale);
-		float sh = a * qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agarms_shoulder)));
+		float sh = a * qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_agarms_shoulder.value));
 		v0 = qbi::normalize (g0 + glm::vec3 (0.5f, 0.0f, -0.25f));
 		glm::vec3 d = qbi::normalize (
 		    v0 + ((qbi::normalize (tl - (G->vr_am_grip_r + ((pocket - G->vr_am_grip_r) * sh))) - v0) * a));
@@ -1671,7 +1668,7 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 		{
 			gR = G->vr_am_sh_r + (qbi::normalize (fromSh) * most);
 		}
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_second_reach) != 0.0f)
+		if (qvr::vr_agrunt_second_reach.value != 0.0f)
 		{
 			v0 = qc::VR_AGP_SecondReach (p, gR, most);
 			gR = v0 + ((gR - v0) * a);
@@ -1831,7 +1828,7 @@ float VR_AGP_TorsoNow (Ent g_)
 	// (meleetell: its sideways stance near its enemy, a melee weapon held, the weapon's shoulder back; the engine's
 	// agTorsoNow too; 0 off)
 	float stance = 0.0f;
-	if (qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso) > 0.0f && E (g_)->health > 0.0f && !E (g_)->vr_ag_tug_pl &&
+	if (qvr::vr_agrunt_strike_torso.value > 0.0f && E (g_)->health > 0.0f && !E (g_)->vr_ag_tug_pl &&
 	    (act == 0.0f || act == qk::VR_AGP_SWING))
 	{
 		const Ent prop = E (g_)->vr_ag_prop;
@@ -1843,7 +1840,7 @@ float VR_AGP_TorsoNow (Ent g_)
 			                     qc::VR_AGP_ToLocal (qvr::meleetell::drawnLag (PROG_TO_EDICT (g_.ofs ())));
 			stance = qvr::meleetell::stanceYaw (qc::VR_Smooth (E (g_)->vr_agp_rdy),
 			                                    qbi::vlen (glm::vec3 (tl.x, tl.y, 0.0f))) *
-			         qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso) * (1.0f - qbi::min_ (1.0f, E (g_)->vr_agk_tugw));
+			         qvr::vr_agrunt_strike_torso.value * (1.0f - qbi::min_ (1.0f, E (g_)->vr_agk_tugw));
 		}
 	}
 	if ((act != qk::VR_AGP_PUNCH) && (act != qk::VR_AGP_SWING) && (act != qk::VR_AGP_SAW))
@@ -1856,8 +1853,8 @@ float VR_AGP_TorsoNow (Ent g_)
 		// (a bayonet's thrust: its body all its Bayonet Thrust keys', thrusttune)
 		return 0.0f;
 	}
-	float torso = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso);
-	float shoulder = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_shoulder);
+	float torso = qvr::vr_agrunt_strike_torso.value;
+	float shoulder = qvr::vr_agrunt_strike_shoulder.value;
 	if ((torso <= 0.0f) && (shoulder <= 0.0f))
 	{
 		return 0.0f;
@@ -2913,12 +2910,12 @@ float VR_AGP_LodIdle (Ent g_, float still)
 float VR_AGP_Lod (Ent g_, float still)
 {
 	QCPP_FN (VR_AGP_Lod);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod);
+	float t0 = qvr::vr_agrunt_pose_lod.value;
 	float t1 = (t0 != 0.0f) && (E (g_)->vr_agp_rdy <= 0.0f);
 	float skip = t0 && t1 && qc::VR_AGP_LodIdle (g_, still);
 	if (skip != 0.0f)
 	{
-		float lodFrames = qbi::floor (qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod_frames));
+		float lodFrames = qbi::floor (qvr::vr_agrunt_pose_lod_frames.value);
 		// float every = (g.enemy || g.vr_ag_prop.weapon == WID_CHAINSAW) ? min(2, lodFrames) : lodFrames;
 		t0 = E (g_)->enemy.bits ();
 		if (!QI (t0))
@@ -2930,7 +2927,7 @@ float VR_AGP_Lod (Ent g_, float still)
 	}
 	if (skip != 0.0f)
 	{
-		skip = bi::unseenfar (g_, qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod_near), E (g_)->vr_ag_prop);
+		skip = bi::unseenfar (g_, qvr::vr_agrunt_pose_lod_near.value, E (g_)->vr_ag_prop);
 	}
 	if (skip != 0.0f)
 	{
@@ -3026,7 +3023,7 @@ void VR_AGP_ThrustPose (Ent g_, Ent p)
 	else if (s < tS)
 	{
 		float u1 = (s - G->vr_agp_tw) / G->vr_agp_ts;
-		if (!G->vr_agp_quiet && !E (g_)->vr_ag_act_hit && (u1 >= qbi::cvar_hget (G->cvarh_vr_agrunt_thrust_hit)))
+		if (!G->vr_agp_quiet && !E (g_)->vr_ag_act_hit && (u1 >= qvr::vr_agrunt_thrust_hit.value))
 		{
 			g_.set (&qfields::vr_ag_act_hit, 1.0f);
 			glm::vec3 at = ((grip + (way * G->vr_agk_thr_rp.x)) + (wy * G->vr_agk_thr_rp.y)) + (wz * G->vr_agk_thr_rp.z);
@@ -3094,7 +3091,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		g_.set (&qfields::enemy, G->world);
 		g_.set (&qfields::vr_ag_act, 0.0f);
 		g_.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		if (!((g_ == G->vr_as_subject) && qbi::cvar_hget (G->cvarh_vr_armourstudio_anim)))
+		if (!((g_ == G->vr_as_subject) && qvr::vr_armourstudio_anim.value))
 		{
 			g_.set (&qfields::frame, qc::VR_AM_StandFrame (g_, 0.0f));
 		}
@@ -3372,8 +3369,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		           qbi::max_ (0.00999999978f, E (g_)->vr_ag_took_grab - E (g_)->vr_ag_took_at);
 		dk = qbi::min_ (1.0f, qbi::max_ (0.0f, dk));
 		takeW = G->time < E (g_)->vr_ag_took_grab ? (dk * dk) * (3.0f - (2.0f * dk)) : 1.0f - u;
-		takeBend = qbi::cvar_hget (qbi::cvar_hget (G->cvarh_vr_aglegs) != 0.0f ? G->cvarh_vr_agrunt_take_bend_kneel
-		                                                                       : G->cvarh_vr_agrunt_take_bend) *
+		takeBend = (qvr::vr_aglegs.value != 0.0f ? qvr::vr_agrunt_take_bend_kneel.value : qvr::vr_agrunt_take_bend.value) *
 		           takeW;
 		if (QCPP_ENOT (pL) && (G->time < E (g_)->vr_ag_took_grab))
 		{
@@ -3435,14 +3431,14 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		body = 1.0f;
 	}
 	t0 = (G->vr_agp_gunpose != 0.0f) && !(float)((int)G->vr_agp_flags & (int)qk::VR_AGP_FIXED);
-	if (G->vr_agp_gunpose && t0 && qbi::cvar_hget (G->cvarh_vr_agrunt_upper))
+	if (G->vr_agp_gunpose && t0 && qvr::vr_agrunt_upper.value)
 	{
 		glm::vec3 tw = glm::vec3 (0.0f, 0.0f, 0.0f);
 		float aw = qc::VR_Smooth (E (g_)->vr_ag_aimw);
 		if ((aw > 0.0f) && qvne (E (g_)->vr_ag_aimdir, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
 			glm::vec3 al = qc::VR_AGP_ToLocal (E (g_)->vr_ag_aimdir);
-			float share = qbi::cvar_hget (G->cvarh_vr_agrunt_aim_twist) * aw;
+			float share = qvr::vr_agrunt_aim_twist.value * aw;
 			tw.x = qbi::max_ (-25.0f, qbi::min_ (25.0f, (share * bi::atan2 (al.y, al.x)) * 57.2957764f));
 			t0 = 0.0f - share;
 			v0.x = al.x;
@@ -3542,7 +3538,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 			G->vr_agp_upl = qc::VR_AG_Rotate (G->vr_agp_upl, kaxl, qbi::vlen (G->vr_agk_lr));
 		}
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.0f)
+	if (qvr::vr_agrunt_debug.value >= 2.0f)
 	{
 		// (sprintf: 7 arguments at most)
 		bi::dprint (bi::sprintf (QS ("agpose %s act %g kind %g s %.3f wr %.2f grip %v"),
@@ -3803,13 +3799,13 @@ void VR_AGP_Begin (float act)
 				stroke = stroke + 1.0f < strokes ? stroke + 1.0f : 0.0f;
 			}
 			// (the strike demo's chosen one: 2 the thrust, 3 the swing, 4 the smash)
-			const float shown = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_demo) - 2.0f;
+			const float shown = qvr::vr_agrunt_strike_demo.value - 2.0f;
 			stroke = game::self ()->vr_ag_demo != 0.0f && shown >= 0.0f && shown < strokes ? shown : stroke;
 		}
 		game::self ().set (&qfields::vr_ag_act_kind, stroke);
 	}
 	game::self ().set (&qfields::vr_ag_act_at, G->time);
-	t0 = QI (qbi::min_ (1.0f, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_agrunt_melee_speed))));
+	t0 = QI (qbi::min_ (1.0f, qbi::max_ (0.100000001f, qvr::vr_agrunt_melee_speed.value)));
 	t0 = QI (QF (t0) * qc::VR_Attr_Mult (G->self, qk::VR_ATTR_ST_MELEE));
 	QSETI (G->self, fld::vr_ag_act_speed, 664217, t0);
 	game::self ().set (&qfields::vr_ag_act_var, qbi::random ());
@@ -4024,8 +4020,7 @@ void VR_AGP_Frame ()
 			float step = (s < G->vr_agp_tw ? 1.0f : 3.0f) * sp;
 			if (E (G->self)->vr_ag_act == qk::VR_AGP_THRUST)
 			{
-				step = qbi::cvar_hget (s < G->vr_agp_tw ? G->cvarh_vr_agrunt_thrust_step_draw
-				                                        : G->cvarh_vr_agrunt_thrust_step_drive) *
+				step = (s < G->vr_agp_tw ? qvr::vr_agrunt_thrust_step_draw.value : qvr::vr_agrunt_thrust_step_drive.value) *
 				       sp;
 				if (s < G->vr_agp_tw)
 				{
@@ -4058,9 +4053,7 @@ void VR_AGP_Frame ()
 			}
 			else
 			{
-				ternary_77506 = E (G->self)->vr_ag_act == qk::VR_AGP_THRUST
-				                    ? qbi::cvar_hget (G->cvarh_vr_agrunt_thrust_keep)
-				                    : 0.0f;
+				ternary_77506 = E (G->self)->vr_ag_act == qk::VR_AGP_THRUST ? qvr::vr_agrunt_thrust_keep.value : 0.0f;
 			}
 			float keep = oneSaw ? qvr::onesaw::stepKeep : ternary_77506;
 			if (keep > 0.0f)
@@ -4160,8 +4153,8 @@ void VR_AGP_Demo (Ent g_, float c)
 {
 	QCPP_FN (VR_AGP_Demo);
 	float t0;
-	if ((!qbi::cvar_hget (G->cvarh_vr_agrunt_strike_demo) || G->vr_agp_quiet) || E (g_)->enemy.bits () ||
-	    E (g_)->vr_ag_act || (E (g_)->health <= 0.0f) || E (g_)->vr_knockdown || (E (g_)->vr_ag_took_at > 0.0f) ||
+	if ((!qvr::vr_agrunt_strike_demo.value || G->vr_agp_quiet) || E (g_)->enemy.bits () || E (g_)->vr_ag_act ||
+	    (E (g_)->health <= 0.0f) || E (g_)->vr_knockdown || (E (g_)->vr_ag_took_at > 0.0f) ||
 	    ((c != VR_AG_CLASS_FISTS) && (c != VR_AG_CLASS_MELEE)))
 	{
 		return;
@@ -4171,7 +4164,7 @@ void VR_AGP_Demo (Ent g_, float c)
 		t0 = G->time + 1.0f;
 		t0 = t0 + qbi::random ();
 		// (2 and up: one stroke again and again, every 2.5 s of the level's clock)
-		const bool shown = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_demo) >= 2.0f;
+		const bool shown = qvr::vr_agrunt_strike_demo.value >= 2.0f;
 		g_.set (&qfields::vr_ag_demo_next, shown ? (qbi::floor (G->time / 2.5f) + 1.0f) * 2.5f : t0);
 		return;
 	}
@@ -4181,7 +4174,7 @@ void VR_AGP_Demo (Ent g_, float c)
 	}
 	t0 = G->time + 1.60000002f;
 	t0 = t0 + (qbi::random () * 0.800000012f);
-	if (qbi::cvar_hget (G->cvarh_vr_agrunt_strike_demo) >= 2.0f)
+	if (qvr::vr_agrunt_strike_demo.value >= 2.0f)
 	{
 		t0 = (qbi::floor (G->time / 2.5f) + 1.0f) * 2.5f;
 	}

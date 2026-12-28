@@ -111,7 +111,7 @@ void AD_ShadowAxeBlow (Ent p, Ent e)
 	Ent (b).set (&qfields::mh_strength, 1.0f);
 	G->self = p;
 	qc::VRSetMeleeHitSoundPlayed (game::self (), qk::cVR_MainHand, 0.0f);
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		float t3 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
 		float t90 = qc::VR_Blow_Contact (game::self (), qk::cVR_MainHand);
@@ -123,7 +123,7 @@ void AD_ShadowAxeBlow (Ent p, Ent e)
 		                         E (e)->ad_inpain));
 	}
 	qc::W_FireAxe (qk::cVR_MainHand);
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::bprint (bi::sprintf (QS ("adshadowaxe: after: mark %g inpain %g health %g\n"),
 		                         E (e)->ad_axhitme,
@@ -565,7 +565,7 @@ void AD_PlasmaCellTestRun ()
 		t1 = r != G->world.ofs () && qc::VR_Reload_MagIn (Ent (p), h);
 		bi::sprintf (QS ("taken %g"), float (r != G->world.ofs ()));
 		qc::AD_PlasmaCheck (QS ("a cell brought to its load point goes in"), t1, game::Str (QI (F (OFS_RETURN))));
-		float size = qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_plasmagun_cell));
+		float size = qbi::rint (qvr::vr_ad_plasmagun_cell.value);
 		t1 = qc::VR_ClipSizeIn (Ent (p), h) == size && qc::VRGetEntWeaponClip (Ent (p), h) == size;
 		float t2 = qc::VR_ClipSizeIn (Ent (p), h);
 		F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), h);
@@ -619,7 +619,7 @@ void AD_WidowFireRun ()
 	int p, os, pk;
 	p = E (G->self)->owner.ofs ();
 	os = G->self.ofs ();
-	spinup = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_spinup));
+	spinup = qbi::max_ (0.00999999978f, qvr::vr_ad_widowmaker_spinup.value);
 	if (G->vr_adwm_phase == 1.0f)
 	{
 		G->self = Ent (p);
@@ -685,7 +685,7 @@ s642417:
 	{
 		F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_OffHand);
 		shots = G->vr_adwm_tube - F (OFS_RETURN);
-		rate = qbi::max_ (0.0199999996f, qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_refire));
+		rate = qbi::max_ (0.0199999996f, qvr::vr_ad_widowmaker_refire.value);
 		expect = qbi::floor ((2.0f - spinup) / rate) + 1.0f;
 		t0 = G->vr_adwm_first >= (spinup - 0.0500000007f) && G->vr_adwm_first <= (spinup + 0.100000001f);
 		bi::sprintf (QS ("%g s after the press, spin-up %g"), G->vr_adwm_first, spinup);
@@ -725,7 +725,7 @@ s642417:
 	Ent (p).set (&qfields::touchinghand, touching);
 	bi::remove (Ent (pk));
 	G->self = Ent (os);
-	tube = qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_tube));
+	tube = qbi::rint (qvr::vr_ad_widowmaker_tube.value);
 	t0 = qc::AD_WidowmakerIn (game::self (), Ent (p), qk::cVR_MainHand) != 0.0f;
 	if (QI (t0))
 	{
@@ -765,10 +765,10 @@ void AD_WidowTubeTestRun ()
 	bi::sprintf (QS ("manual %g"), F (OFS_RETURN));
 	qc::AD_WidowCheck (QS ("it loads by hand (never broken open)"), t0, game::Str (QI (F (OFS_RETURN))));
 	G->vr_adwm_tube = qc::VR_ClipSizeIn (Ent (p), h);
-	t0 = G->vr_adwm_tube == qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_tube));
+	t0 = G->vr_adwm_tube == qbi::rint (qvr::vr_ad_widowmaker_tube.value);
 	bi::sprintf (QS ("%g"), G->vr_adwm_tube);
 	qc::AD_WidowCheck (QS ("its tube's size"), t0, game::Str (QI (F (OFS_RETURN))));
-	float handful = qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_handful));
+	float handful = qbi::rint (qvr::vr_ad_widowmaker_handful.value);
 	float loads = 0.0f;
 	float first = -1.0f;
 	float lastClip = 0.0f;
@@ -840,7 +840,7 @@ void AD_PlasmaHitRun ()
 			const SelfScope selfScope {Ent (p)};
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 			glm::vec3 v0 = (E (p)->origin + (G->v_forward * 72.0f)) + glm::vec3 (0.0f, 0.0f, 24.0f);
-			F (OFS_RETURN) = qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_ad_plasmagun_speed));
+			F (OFS_RETURN) = qbi::max_ (100.0f, qvr::vr_ad_plasmagun_speed.value);
 			qc::ad_launch_plasma (game::self (), v0, glm::vec3 (0.0f, 0.0f, -1.0f), qk::ad_CT_PLAYER, F (OFS_RETURN));
 			G->vr_adph_ball = G->ad_newmis;
 		}
@@ -1030,7 +1030,7 @@ void AD_UpgradesTest (float request, Ent p)
 			}
 			e = bi::nextent (Ent (e)).ofs ();
 		}
-		float tube = qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_tube));
+		float tube = qbi::rint (qvr::vr_ad_widowmaker_tube.value);
 		float got = -1.0f;
 		if (w != G->world.ofs ())
 		{

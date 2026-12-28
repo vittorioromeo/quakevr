@@ -197,7 +197,7 @@ void AD_BuiltinsTest (game::Ent);
 void AD_RulesTest (float, game::Ent);
 game::Str VR_PainCrySound (game::Ent);
 void VR_AD_Mon (game::Ent, float, float, float, float, float);
-void VR_AD_MonKd ();
+void VR_AD_MonKd (float, float, float, float, float, float, float, float, float);
 void VR_AD_ZombiePain (game::Ent, game::Ent, float);
 void VR_AD_DeathPrecache ();
 void VR_AD_MonsterSetup ();

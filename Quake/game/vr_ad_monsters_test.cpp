@@ -133,8 +133,8 @@ void AD_MT_Nearest ()
 	                         E (m)->vr_ad_headr,
 	                         E (m)->vr_ad_headl,
 	                         F (OFS_RETURN)));
-	float t0 = E (m)->vr_ad_corpseh != 0.0f;
-	float t1 = E (m)->vr_kd_chance_h != 0.0f;
+	float t0 = E (m)->vr_ad_corpse != 0.0f;
+	float t1 = E (m)->vr_kd_can != 0.0f;
 	bi::dprint (bi::sprintf (QS (" corpse %g kd %g rig %g\n"), t0, t1, bi::canragdoll (Ent (m))));
 	bi::isragdoll (Ent (m));
 	bi::dprint (bi::sprintf (QS ("admtest: state health %g ragdoll %g knockdown %g headless %g limbcut %g"),
@@ -166,7 +166,7 @@ void AD_MonstersTestFrame ()
 	QCPP_FN (AD_MonstersTestFrame);
 	float t2 = F (77512); // (read before written on a path: the VM's slot)
 	float r;
-	float request = qbi::cvar_hget (G->cvarh_vr_ad_mtest);
+	float request = qvr::vr_ad_mtest.value;
 	if (!QI (request))
 	{
 		return;

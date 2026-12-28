@@ -382,7 +382,7 @@ void ad_spawn_touchblood (Ent ad_source, Ent ad_targ, float ad_damage)
 	{
 		G->vr_ad_blood_watched = G->vr_ad_blood_watched + 1.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
+	if (qvr::vr_debug_shots.value != 0.0f)
 	{
 		bi::bprint (bi::sprintf (QS ("adshots: blood on %s (%s)\n"),
 		                         E (ad_targ)->classname.bits (),

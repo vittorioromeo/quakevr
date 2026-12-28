@@ -647,7 +647,7 @@ float priority_for_thing (Ent thing)
 {
 	QCPP_FN (priority_for_thing);
 	float thisp, isThrownWeapon, t0, t1;
-	t0 = qbi::cvar_hget (G->cvarh_vr_verbosebots) != 0.0f;
+	t0 = qvr::vr_verbosebots.value != 0.0f;
 	if (QI (t0))
 	{
 		game::bprint (QS ("priority_for_thing("), E (thing)->netname, QS (")\n"));
@@ -911,7 +911,7 @@ void bot_look_for_crap (float scope)
 	{
 		radius = 500.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_verbosebots) != 0.0f)
+	if (qvr::vr_verbosebots.value != 0.0f)
 	{
 		game::bprint (QS ("bot_look_for_crap("), scope, QS (") [radius: "), radius, QS ("]\n"));
 	}
@@ -923,7 +923,7 @@ void bot_look_for_crap (float scope)
 	while (frame.turn () && foe)
 	{
 		float thatp = qc::priority_for_thing (Ent (foe));
-		if (qbi::cvar_hget (G->cvarh_vr_verbosebots) != 0.0f)
+		if (qvr::vr_verbosebots.value != 0.0f)
 		{
 			game::bprint (QS (" -> "), thatp, QS ("\n\n"));
 		}
@@ -944,7 +944,7 @@ void bot_look_for_crap (float scope)
 	}
 	if (best == G->world.ofs ())
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_verbosebots) != 0.0f)
+		if (qvr::vr_verbosebots.value != 0.0f)
 		{
 			bi::bprint (QS ("found nothing (best == world)\n"));
 		}
@@ -953,7 +953,7 @@ void bot_look_for_crap (float scope)
 	if (!QI (qc::target_onstack (game::self (), Ent (best))))
 	{
 		qc::target_add (game::self (), Ent (best));
-		if (qbi::cvar_hget (G->cvarh_vr_verbosebots) != 0.0f)
+		if (qvr::vr_verbosebots.value != 0.0f)
 		{
 			game::bprint (QS ("added best:"), E (best)->netname, QS ("\n"));
 		}
@@ -1119,7 +1119,7 @@ void BotAI ()
 		game::self ().set (&qfields::vr_botnav, G->world);
 		return;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_bot_freeze) != 0.0f)
+	if (qvr::vr_bot_freeze.value != 0.0f)
 	{
 		game::self ().set (&qfields::button2, 0.0f);
 		game::self ().set (&qfields::button0, 0.0f);

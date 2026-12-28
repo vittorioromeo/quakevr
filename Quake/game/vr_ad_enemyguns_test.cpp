@@ -177,7 +177,7 @@ void VR_ADGun_FxTestPlace (Ent p)
 	}
 	if (G->vr_adgun_t73_fly != 0.0f)
 	{
-		float gap = qbi::cvar_hget (G->cvarh_vr_test_spawn_dist) > 0.0f ? qbi::cvar_hget (G->cvarh_vr_test_spawn_dist) : 50.0f;
+		float gap = qvr::vr_test_spawn_dist.value > 0.0f ? qvr::vr_test_spawn_dist.value : 50.0f;
 		at = at + (fwd * (gap + qbi::max_ (E (m)->maxs.x, E (m)->maxs.y)));
 		bi::setorigin (Ent (m), at - ((E (m)->mins + E (m)->maxs) * 0.5f));
 		Ent (m).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -723,7 +723,7 @@ void VR_ADXbow_Think ()
 		glm::vec3 fwd = qc::VRGetWeaponFireRotFwd (game::self (), qk::cVR_MainHand);
 		// vector groove = VRGetMuzzlePos(cVR_MainHand);
 		glm::vec3 groove = (E (G->self)->muzzlepos * 1.0f) + (E (G->self)->offmuzzlepos * 0.0f);
-		if (qbi::cvar_hget (G->cvarh_vr_adgun_crossbow_anim) && qvne (E (G->self)->launchofs, glm::vec3 (0.0f, 0.0f, 0.0f)))
+		if (qvr::vr_adgun_crossbow_anim.value && qvne (E (G->self)->launchofs, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
 			bi::makevectors (qc::VRGetWeaponFireRot (game::self (), qk::cVR_MainHand));
 			groove = ((groove + (G->v_forward * E (G->self)->launchofs.x)) + (G->v_right * E (G->self)->launchofs.y)) +
@@ -731,7 +731,7 @@ void VR_ADXbow_Think ()
 		}
 		G->self = Ent (was);
 		float bspeed = (bolt != before) && (E (bolt)->vr_adgun_wid == WID_ADCROSSBOW) ? qbi::vlen (E (bolt)->velocity) : 0.0f;
-		float bwant = qbi::cvar_hget (G->cvarh_vr_adgun_crossbow_speed);
+		float bwant = qvr::vr_adgun_crossbow_speed.value;
 		F (OFS_RETURN) = qc::VR_ADKnightBoltSpeed ();
 		t5 = F (OFS_RETURN);
 		if (bspeed > 0.0f)
@@ -774,8 +774,7 @@ void VR_ADXbow_Think ()
 		t2 = t2 && t6;
 		if (QI (t2))
 		{
-			t6 = !qbi::cvar_hget (G->cvarh_vr_adgun_crossbow_anim) ||
-			     qvne (E (p)->launchofs, glm::vec3 (0.0f, 0.0f, 0.0f));
+			t6 = !qvr::vr_adgun_crossbow_anim.value || qvne (E (p)->launchofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		}
 		qc::VR_ADXbow_Report (Str (QI (t5)), float (t2 && t6));
 		G->vr_adxb_step = 2.0f;
@@ -1250,7 +1249,7 @@ void AD_FuelTankTest (float request, Ent p)
 		{
 			t8 = E (bg)->weaponinst.bits ();
 			float t9 = qc::WeaponIdToBaseClipSize (E (bg)->weapon);
-			float t101 = qbi::floor (t9 * qc::clamp (qbi::cvar_hget (G->cvarh_temp1), 0.0f, 1.0f));
+			float t101 = qbi::floor (t9 * qc::clamp (::temp1.value, 0.0f, 1.0f));
 			Ent (QI (t8)).set (&qfields::wi_clip, t101);
 		}
 		float bursts = G->vr_fueltank_bursts;
@@ -1516,8 +1515,7 @@ void AD_TankFieldTest (float request, Ent p)
 	}
 	if (request == 178.0f)
 	{
-		int w = qc::VR_FuelTank_TestWearer (p, qbi::cvar_hget (G->cvarh_temp1) == 1.0f ? WID_ADFUMIGATOR : WID_ADPYRO, 160.0f)
-		            .ofs ();
+		int w = qc::VR_FuelTank_TestWearer (p, ::temp1.value == 1.0f ? WID_ADFUMIGATOR : WID_ADPYRO, 160.0f).ofs ();
 		bi::bprint (bi::sprintf (QS ("tankfield: %s armed with %s at %v\n"),
 		                         E (w)->classname.bits (),
 		                         E (E (w)->vr_ag_prop)->netname.bits (),
@@ -1663,7 +1661,7 @@ void AD_HoseCutTest (float request, Ent p)
 	glm::vec3 v0;
 	if (request == 191.0f)
 	{
-		int m = qc::VR_ADWeapons_Make (p, qbi::cvar_hget (G->cvarh_temp1) != 0.0f ? 319.0f : 318.0f, 64.0f).ofs ();
+		int m = qc::VR_ADWeapons_Make (p, ::temp1.value != 0.0f ? 319.0f : 318.0f, 64.0f).ofs ();
 		int ternary_77503 = m ? E (m)->netname.id () : QS ("nothing").id ();
 		bi::bprint (bi::sprintf (QS ("hosecut: made %s, its tank %s\n"),
 		                         ternary_77503,
@@ -1750,9 +1748,8 @@ void AD_HoseCutTest (float request, Ent p)
 		Ent (b).set (&qfields::mh_grip, g1);
 		Ent (b).set (&qfields::mh_far, g1 + (perp * len));
 		Ent (b).set (&qfields::mh_hd_hi, glm::vec3 (0.0f, 0.0f, 0.0f));
-		qc::VR_Melee_Ribs (Ent (b),
-		                   qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier)));
-		G->vr_hosecut_speed_test = qbi::cvar_hget (G->cvarh_temp1) > 0.0f ? qbi::cvar_hget (G->cvarh_temp1) : 5.0f;
+		qc::VR_Melee_Ribs (Ent (b), qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, qvr::vr_melee_range_multiplier.value));
+		G->vr_hosecut_speed_test = ::temp1.value > 0.0f ? ::temp1.value : 5.0f;
 		float cuts = G->vr_hosecut_count;
 		// (VR_Melee_Strike's: the player's blow)
 		{
@@ -1766,7 +1763,7 @@ void AD_HoseCutTest (float request, Ent p)
 		                 E (b)->mh_wid,
 		                 len,
 		                 G->vr_rib_n,
-		                 qbi::cvar_hget (G->cvarh_temp1) > 0.0f ? qbi::cvar_hget (G->cvarh_temp1) : 5.0f,
+		                 ::temp1.value > 0.0f ? ::temp1.value : 5.0f,
 		                 hoseAt,
 		                 along));
 		bi::bprint (bi::sprintf (QS ("%s\n"), G->vr_hosecut_count > cuts ? QS ("cut").id () : QS ("not cut").id ()));
@@ -2204,8 +2201,7 @@ void AD_GunTest (float p0, Ent p1)
 	F (l_locked_8966) = F (l_locked_8966) || F (l_locked_8967);
 	if (I (l_locked_8966))
 	{
-		I (g::parm0) = I (g::cvarh_vr_ad_mounted);
-		QCPP_BUILTIN (634224, 1, 241); // cvar_hget
+		F (g::return_) = qvr::vr_ad_mounted.value;
 		I (l_locked_8966) = I (g::return_);
 		if (!I (l_locked_8966))
 		{
@@ -2246,8 +2242,7 @@ void AD_GunTest (float p0, Ent p1)
 	F (l_locked_8966) = F (l_request) == 93.0f;
 	if (I (l_locked_8966))
 	{
-		I (g::parm0) = I (g::cvarh_vr_ad_mounted);
-		QCPP_BUILTIN (634257, 1, 241); // cvar_hget
+		F (g::return_) = qvr::vr_ad_mounted.value;
 		I (l_locked_8966) = I (g::return_);
 		if (!I (l_locked_8966))
 		{
@@ -2265,8 +2260,7 @@ void AD_GunTest (float p0, Ent p1)
 		QCPP_STOREP (I (l_locked_8966), I (l_p));
 		F (g::vr_adxb_step) = 0.0f;
 		I (g::vr_adxb_ok) = I (g::cVR_MainHand);
-		I (g::parm0) = I (g::cvarh_vr_weapon_grip_mode);
-		QCPP_BUILTIN (634273, 1, 241); // cvar_hget
+		F (g::return_) = bi::hostpref (qvr::vr_weapon_grip_mode);
 		I (g::vr_adxb_grip) = I (l_return);
 		// (the gun stays in a hand not gripping; as it was again at the end)
 		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
@@ -2285,8 +2279,7 @@ void AD_GunTest (float p0, Ent p1)
 	F (l_locked_8966) = F (l_locked_8966) || F (l_locked_8967);
 	if (I (l_locked_8966))
 	{
-		I (g::parm0) = I (g::cvarh_vr_weapon_grip_mode);
-		QCPP_BUILTIN (634289, 1, 241); // cvar_hget
+		F (g::return_) = bi::hostpref (qvr::vr_weapon_grip_mode);
 		I (l_grip) = I (l_return);
 		// (a weapon stays in a hand not gripping)
 		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
@@ -2331,14 +2324,11 @@ void AD_GunTest (float p0, Ent p1)
 			F (l_locked_8966) = I (l_w) == I (g::world);
 			if (I (l_locked_8966))
 			{
-				I (g::parm0) = I (g::cvarh_vr_ad_upgrades);
-				QCPP_BUILTIN (634325, 1, 241); // cvar_hget
-				I (g::parm0) = I (g::cvarh_vr_ad_everywhere);
+				F (g::return_) = qvr::vr_ad_upgrades.value;
 				I (l_locked_8966) = I (g::return_);
-				QCPP_BUILTIN (634328, 1, 241); // cvar_hget
-				I (g::parm0) = I (g::cvarh_vr_ad_rules);
+				F (g::return_) = qvr::vr_ad_everywhere.value;
 				I (l_locked_8967) = I (g::return_);
-				QCPP_BUILTIN (634331, 1, 241); // cvar_hget
+				F (g::return_) = qvr::vr_ad_rules.value;
 				// clang-format off
 				I(g::parm0) = PR_SetEngineString ("adweapons: %g not made (its scope: vr_ad_upgrades %g, vr_ad_everywhere %g, vr_ad_rules %g): FAIL\n");
 				I(g::parm1) = I(l_c);
@@ -2444,8 +2434,7 @@ void AD_GunTest (float p0, Ent p1)
 		QCPP_MULVF (g::parm0, 53614, l_locked_8966);
 		QCPP_BUILTIN (634410, 1, 2); // makevectors
 		QCPP_LOADV (l_locked_8923, I (l_p), fld::origin);
-		I (g::parm0) = I (g::cvarh_vr_test_spawn_dist);
-		QCPP_BUILTIN (634413, 1, 241); // cvar_hget
+		F (g::return_) = qvr::vr_test_spawn_dist.value;
 		QCPP_MULVF (86800, g::v_forward, l_return);
 		QCPP_VADD (l_at, l_locked_8923, 86800);
 		I (l_n) = I (g::world);
@@ -2514,8 +2503,7 @@ void AD_GunTest (float p0, Ent p1)
 		F (l_locked_8966) = I (l_n) == I (g::world);
 		if (I (l_locked_8966))
 		{
-			I (g::parm0) = I (g::cvarh_vr_test_spawn);
-			QCPP_BUILTIN (634466, 1, 241); // cvar_hget
+			F (g::return_) = qvr::vr_test_spawn.value;
 			I (g::parm0) = PR_SetEngineString ("adspawn: %g: nothing made: FAIL\n");
 			I (g::parm1) = I (l_return);
 			QCPP_BUILTIN (634469, 2, 65); // sprintf
@@ -2546,8 +2534,7 @@ void AD_GunTest (float p0, Ent p1)
 			F (l_ternary_77540) = 0.0f;
 		}
 		I (l_ahead) = I (l_ternary_77540);
-		I (g::parm0) = I (g::cvarh_vr_test_spawn_dist);
-		QCPP_BUILTIN (634492, 1, 241); // cvar_hget
+		F (g::return_) = qvr::vr_test_spawn_dist.value;
 		F (l_locked_8966) = F (l_return) + 64.0f;
 		F (g::parm0) = 128.0f;
 		I (g::parm1) = I (l_locked_8966);
@@ -2562,8 +2549,7 @@ void AD_GunTest (float p0, Ent p1)
 			F (l_locked_8967) = F (l_return) < 64.0f;
 		}
 		F (l_near) = F (l_locked_8966) && F (l_locked_8967);
-		I (g::parm0) = I (g::cvarh_vr_test_spawn);
-		QCPP_BUILTIN (634506, 1, 241); // cvar_hget
+		F (g::return_) = qvr::vr_test_spawn.value;
 		I (g::parm0) = I (l_dist);
 		I (l_locked_8966) = I (g::return_);
 		QCPP_BUILTIN (634509, 1, 32); // rint
@@ -2606,8 +2592,7 @@ void AD_GunTest (float p0, Ent p1)
 	F (l_locked_8966) = F (l_request) == 84.0f;
 	if (I (l_locked_8966))
 	{
-		I (g::parm0) = I (g::cvarh_vr_weapon_grip_mode);
-		QCPP_BUILTIN (634541, 1, 241); // cvar_hget
+		F (g::return_) = bi::hostpref (qvr::vr_weapon_grip_mode);
 		I (l_grip2) = I (l_return);
 		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
 		I (g::parm1) = QS ("1").id ();
@@ -2839,8 +2824,7 @@ void AD_GunTest (float p0, Ent p1)
 	F (l_locked_8966) = F (l_request) == 90.0f;
 	if (I (l_locked_8966))
 	{
-		I (g::parm0) = I (g::cvarh_vr_ad_mounted);
-		QCPP_BUILTIN (634725, 1, 241); // cvar_hget
+		F (g::return_) = qvr::vr_ad_mounted.value;
 		I (l_locked_8966) = I (g::return_);
 		if (!I (l_locked_8966))
 		{
@@ -2862,8 +2846,7 @@ void AD_GunTest (float p0, Ent p1)
 		I (g::parm0) = PR_SetEngineString ("adgun shots");
 		I (g::parm1) = I (g::cVR_MainHand);
 		QCPP_CALL (634742, 2, game::entry<qc::VR_Test_BeginFlags>);
-		I (g::parm0) = I (g::cvarh_vr_weapon_grip_mode);
-		QCPP_BUILTIN (634744, 1, 241); // cvar_hget
+		F (g::return_) = bi::hostpref (qvr::vr_weapon_grip_mode);
 		I (g::vr_adgun_test_grip) = I (l_return);
 		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
 		I (g::parm1) = QS ("1").id ();
@@ -2881,8 +2864,7 @@ void AD_GunTest (float p0, Ent p1)
 	F (l_locked_8966) = F (l_request) == 70.0f;
 	if (I (l_locked_8966))
 	{
-		I (g::parm0) = I (g::cvarh_vr_ad_mounted);
-		QCPP_BUILTIN (634760, 1, 241); // cvar_hget
+		F (g::return_) = qvr::vr_ad_mounted.value;
 		I (l_locked_8966) = I (g::return_);
 		if (!I (l_locked_8966))
 		{
@@ -2906,8 +2888,7 @@ void AD_GunTest (float p0, Ent p1)
 		I (g::parm0) = PR_SetEngineString ("adgun test");
 		I (g::parm1) = I (g::cVR_MainHand);
 		QCPP_CALL (634777, 2, game::entry<qc::VR_Test_BeginFlags>);
-		I (g::parm0) = I (g::cvarh_vr_weapon_grip_mode);
-		QCPP_BUILTIN (634779, 1, 241); // cvar_hget
+		F (g::return_) = bi::hostpref (qvr::vr_weapon_grip_mode);
 		I (g::vr_adgun_test_grip) = I (l_return);
 		// (as it was again at the end)
 		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
@@ -3340,8 +3321,7 @@ void AD_GunTest (float p0, Ent p1)
 			F (l_locked_8967) = QCPP_SEQ (I (l_locked_8967), I (l_return));
 		}
 		F (l_okHolster) = F (l_locked_8966) && F (l_locked_8967);
-		I (g::parm0) = I (g::cvarh_vr_adgun_drops);
-		QCPP_BUILTIN (635117, 1, 241); // cvar_hget
+		F (g::return_) = qvr::vr_adgun_drops.value;
 		I (l_locked_8966) = I (g::return_);
 		F (l_locked_8967) = F (l_okHand) != 0.0f;
 		F (l_locked_8967) = F (l_okHand) && F (l_okHolster);
@@ -3416,8 +3396,7 @@ void AD_GunTest (float p0, Ent p1)
 	{
 		// (101: the flames and puffs fly into it: a big monster's too)
 		F (g::vr_adgun_t73_fly) = F (l_request) == 101.0f;
-		I (g::parm0) = I (g::cvarh_vr_ad_mounted);
-		QCPP_BUILTIN (635175, 1, 241); // cvar_hget
+		F (g::return_) = qvr::vr_ad_mounted.value;
 		I (l_locked_8966) = I (g::return_);
 		if (!I (l_locked_8966))
 		{
@@ -3535,8 +3514,7 @@ void AD_GunTest (float p0, Ent p1)
 		I (g::parm0) = I (l_ternary_77604);
 		I (g::parm1) = I (g::cVR_MainHand);
 		QCPP_CALL (635258, 2, game::entry<qc::VR_Test_BeginFlags>);
-		I (g::parm0) = I (g::cvarh_vr_weapon_grip_mode);
-		QCPP_BUILTIN (635260, 1, 241); // cvar_hget
+		F (g::return_) = bi::hostpref (qvr::vr_weapon_grip_mode);
 		I (g::vr_adgun_test_grip) = I (l_return);
 		I (g::parm0) = QS ("vr_weapon_grip_mode").id ();
 		I (g::parm1) = QS ("1").id ();

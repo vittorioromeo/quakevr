@@ -54,7 +54,7 @@ float VR_EnemyShove_Reach (Ent m)
 		                    qbi::max_ (qbi::max_ (qbi::fabs (lo.x), qbi::fabs (hi.x)),
 		                               qbi::max_ (qbi::fabs (lo.y), qbi::fabs (hi.y))));
 	}
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_enemy_shove_range);
+	F (OFS_RETURN) = qvr::vr_enemy_shove_range.value;
 	F (OFS_PARM0) = 0.0f;
 	F (OFS_PARM1) = radius - 16.0f;
 	float t0 = F (OFS_RETURN);
@@ -120,7 +120,7 @@ float VR_EnemyShove_Check ()
 	float t0 = E (G->self)->vr_ag;
 	float t1 = (t0 != 0.0f) &&
 	           (E (G->self)->vr_ag_wid < 0.0f || qc::VR_AG_Class (E (G->self)->vr_ag_wid) <= VR_AG_CLASS_MELEE);
-	if (t0 && t1 && (qbi::cvar_hget (G->cvarh_vr_agrunt_shove) < 2.0f))
+	if (t0 && t1 && (qvr::vr_agrunt_shove.value < 2.0f))
 	{
 		// (an armed grunt's fists or melee weapon: its own blows, vr_armedgrunt_pose.qc; vr_agrunt_shove 2 also the shove)
 		return 0.0f;
@@ -136,9 +136,8 @@ float VR_EnemyShove_Check ()
 		// (the stealth AI: an idle monster hasn't noticed you, however near; touching it gives you away)
 		return 0.0f;
 	}
-	// (self.vr_eshove_kind == VR_ESHOVE_VORE && !cvar_hget(cvarh_vr_enemy_shove_vore)))
-	if (!qbi::cvar_hget (G->cvarh_vr_enemy_shove) ||
-	    ((E (G->self)->vr_eshove_kind == eshoveVore) && !qbi::cvar_hget (G->cvarh_vr_enemy_shove_vore)))
+	// (self.vr_eshove_kind == VR_ESHOVE_VORE && !vr_enemy_shove_vore))
+	if (!qvr::vr_enemy_shove.value || ((E (G->self)->vr_eshove_kind == eshoveVore) && !qvr::vr_enemy_shove_vore.value))
 	{
 		game::self ().set (&qfields::vr_eshove_near, 0.0f);
 		return 0.0f;
@@ -155,8 +154,7 @@ float VR_EnemyShove_Check ()
 		game::self ().set (&qfields::vr_eshove_near, G->time);
 	}
 	// (an armed humanoid at once: launchershove)
-	if ((E (G->self)->vr_ag == 0.0f &&
-	     (G->time - E (G->self)->vr_eshove_near) < qbi::cvar_hget (G->cvarh_vr_enemy_shove_delay)) ||
+	if ((E (G->self)->vr_ag == 0.0f && (G->time - E (G->self)->vr_eshove_near) < qvr::vr_enemy_shove_delay.value) ||
 	    (G->time < E (G->self)->vr_eshove_next))
 	{
 		// vr_eshove_holdfire = ((self.vr_eshove_kind == VR_ESHOVE_VORE) && (time >= self.vr_eshove_next) &&
@@ -206,7 +204,7 @@ float VR_EnemyShove_Check ()
 		G->vr_eshove_holdfire = (E (G->self)->vr_eshove_kind == eshoveVore) && (E (G->self)->enemy.ofs () == p);
 		return 0.0f;
 	}
-	game::self ().set (&qfields::vr_eshove_next, G->time + qbi::cvar_hget (G->cvarh_vr_enemy_shove_cooldown));
+	game::self ().set (&qfields::vr_eshove_next, G->time + qvr::vr_enemy_shove_cooldown.value);
 	// (the delay counts again after it)
 	game::self ().set (&qfields::vr_eshove_near, 0.0f);
 	game::self ().set (&qfields::vr_eshove_target, Ent (p));
@@ -239,7 +237,7 @@ void VR_EnemyShove_Blow ()
 {
 	QCPP_VM ();
 	const Ent self = game::self ();
-	self.set (&qfields::vr_eshove_next, G->time + qbi::cvar_hget (G->cvarh_vr_enemy_shove_cooldown));
+	self.set (&qfields::vr_eshove_next, G->time + qvr::vr_enemy_shove_cooldown.value);
 	self.set (&qfields::vr_eshove_near, 0.0f);
 	self.set (&qfields::vr_eshove_target, self->enemy);
 	self.set (&qfields::vr_ag_strikes, self->vr_ag_strikes + 1.0f);
@@ -308,7 +306,7 @@ void VR_EnemyShove_Hit ()
 	game::self ().set (&qfields::vr_melee_blow_reach, reach);
 	game::self ().set (&qfields::vr_melee_blow_time, G->time);
 	float lands = (qbi::vlen (to) <= reach) && (qbi::fabs (up) <= qk::VR_ESHOVE_HEIGHT) && (off <= cone);
-	if (qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc_debug) != 0.0f)
+	if (qvr::vr_enemy_melee_arc_debug.value != 0.0f)
 	{
 		bi::bprint (bi::sprintf (QS ("meleearc: %s shove %.0f deg off (cone %.0f, %.0f units, reach %.0f): %s\n"),
 		                         E (G->self)->classname.bits (),
@@ -329,14 +327,13 @@ void VR_EnemyShove_Hit ()
 	float enforcer = QCPP_SEQ (E (G->self)->classname, QS ("monster_enforcer"));
 	// float vore = self.vr_eshove_kind == VR_ESHOVE_VORE;
 	float vore = (E (G->self)->vr_eshove_kind == eshoveVore);
-	float t1 = qbi::cvar_hget (G->cvarh_vr_enemy_shove_damage);
-	float dmg = t1 * (enforcer != 0.0f
-	                      ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemy_shove_enforcer_damage))
-	                      : (vore != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemy_shove_vore_damage)) : 1.0f));
+	float t1 = qvr::vr_enemy_shove_damage.value;
+	float dmg = t1 * (enforcer != 0.0f ? qbi::max_ (0.0f, qvr::vr_enemy_shove_enforcer_damage.value)
+	                                   : (vore != 0.0f ? qbi::max_ (0.0f, qvr::vr_enemy_shove_vore_damage.value) : 1.0f));
 	const bool client = ((int)E (p)->flags & (int)qk::FL_CLIENT) != 0;
 	if (!client)
 	{
-		dmg = qbi::cvar_hget (G->cvarh_vr_dmg_gun_bash); // (another monster: a gun's bash, no slide)
+		dmg = qvr::vr_dmg_gun_bash.value; // (another monster: a gun's bash, no slide)
 	}
 	float healthBefore = E (p)->health;
 	G->vr_parried = 0.0f;
@@ -347,24 +344,23 @@ void VR_EnemyShove_Hit ()
 	}
 	game::self ().set (&qfields::vr_eshove_striking, 0.0f);
 	float parried = G->vr_parried;
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_enemy_shove_distance);
+	F (OFS_RETURN) = qvr::vr_enemy_shove_distance.value;
 	t1 = F (OFS_RETURN);
-	float dist = t1 *
-	             (enforcer != 0.0f
-	                  ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemy_shove_enforcer_distance))
-	                  : (vore != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemy_shove_vore_distance)) : 1.0f));
-	if (!client || qbi::cvar_hget (G->cvarh_vr_enemy_shove) == 0.0f)
+	float dist = t1 * (enforcer != 0.0f
+	                       ? qbi::max_ (0.0f, qvr::vr_enemy_shove_enforcer_distance.value)
+	                       : (vore != 0.0f ? qbi::max_ (0.0f, qvr::vr_enemy_shove_vore_distance.value) : 1.0f));
+	if (!client || qvr::vr_enemy_shove.value == 0.0f)
 	{
 		dist = 0.0f; // (Enemy Shoves off: the blow alone)
 	}
 	if (parried != 0.0f)
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_enemy_shove_parry_reduction);
+		F (OFS_RETURN) = qvr::vr_enemy_shove_parry_reduction.value;
 		dist = dist * (1.0f - qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN))));
 	}
 	if (E (G->self)->vr_foegrab_hold > 0.0f)
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_foegrab_shove) == 1.0f)
+		if (qvr::vr_foegrab_shove.value == 1.0f)
 		{
 			game::self ().set (&qfields::vr_foegrab_letgo, 1.0f);
 			bi::dprint (bi::sprintf (QS ("enemy shove: %s breaks free of the hold (%.2f)\n"),
@@ -373,7 +369,7 @@ void VR_EnemyShove_Hit ()
 		}
 		else
 		{
-			F (OFS_RETURN) = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_shove_resist));
+			F (OFS_RETURN) = qbi::max_ (0.0f, qvr::vr_foegrab_shove_resist.value);
 			float resisted = qbi::min_ (1.0f, F (OFS_RETURN)) * qbi::min_ (1.0f, E (G->self)->vr_foegrab_hold);
 			bi::dprint (bi::sprintf (QS ("enemy shove: %s is held (%.2f): its push cut by %.0f percent\n"),
 			                         E (G->self)->classname.bits (),

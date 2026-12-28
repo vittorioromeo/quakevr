@@ -277,9 +277,9 @@ void VR_PP_Shed (Ent p, float i, float tier, float crack)
 	{
 		// precache_sound(VR_AR_BREAK_SOUND);
 		bi::precache_sound (Str (G->VR_AR_BREAK_SOUND_));
-		// sound(p, CHAN_AUTO, VR_AR_BREAK_SOUND, max(0, min(4, cvar_hget(cvarh_vr_agrunt_armor_crack_volume))),
-		t0 = qbi::max_ (0.0f, qbi::min_ (4.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_armor_crack_volume)));
-		F (OFS_RETURN) = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_armor_crack_attn));
+		// sound(p, CHAN_AUTO, VR_AR_BREAK_SOUND, max(0, min(4, vr_agrunt_armor_crack_volume)),
+		t0 = qbi::max_ (0.0f, qbi::min_ (4.0f, qvr::vr_agrunt_armor_crack_volume.value));
+		F (OFS_RETURN) = qbi::max_ (0.0f, qvr::vr_agrunt_armor_crack_attn.value);
 		qc::sound (p, 0.0f, Str (G->VR_AR_BREAK_SOUND_), t0, F (OFS_RETURN));
 		G->vr_pp_cracks = G->vr_pp_cracks + 1.0f;
 		if (E (p)->ishuman != 0.0f)
@@ -310,7 +310,7 @@ void VR_PP_Frame (Ent p)
 {
 	QCPP_FN (VR_PP_Frame);
 	float t1;
-	if (!QI (bi::clientpref (p, G->cvarh_vr_player_plates)))
+	if (!QI (bi::clientpref (p, qvr::vr_player_plates)))
 	{
 		p.set (&qfields::vr_pp_type, 0.0f);
 		p.set (&qfields::vr_pp_mask, 0.0f);
@@ -357,7 +357,7 @@ void VR_PP_Precache ()
 	QCPP_FN (VR_PP_Precache);
 	// Any joining player may opt into plates, even when the host does not.
 	// Only non-deathmatch games shed debris.
-	if (!G->deathmatch || bi::hostpref (G->cvarh_vr_player_plates))
+	if (!G->deathmatch || bi::hostpref (qvr::vr_player_plates))
 	{
 		qc::VR_AgArmor_PrecacheOf (QS ("progs/vrbody.mdl"));
 	}

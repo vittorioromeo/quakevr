@@ -462,7 +462,7 @@ void VR_CtfParmsTest_Run ()
 	QCPP_FN (VR_CtfParmsTest_Run);
 	qc::VR_Test_BeginFlags (QS ("ctfparms"), qk::VR_TEST_LOUD);
 	int p = G->self.ofs ();
-	float oldTeamplay = qbi::cvar_hget (G->cvarh_teamplay);
+	float oldTeamplay = ::teamplay.value;
 	Ent (p).set (&qfields::weaponflags, 1.0f);
 	Ent (p).set (&qfields::weaponflags2, 1.0f);
 	Ent (p).set (&qfields::holsterweaponflags2, 1.0f);

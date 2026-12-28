@@ -53,7 +53,7 @@ void MG3_WT_Report ()
 	QCPP_FN (MG3_WT_Report);
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	// VR_Pack_WeaponAvailable(WID_SUPERAXE), WeaponIdToModel(WID_SUPERAXE, 0)));
-	float t0 = qbi::cvar_hget (G->cvarh_vr_campaign);
+	float t0 = qvr::vr_campaign.value;
 	float t1 = qc::VR_Pack_WeaponAvailable (18.0f);
 	int t90 = qc::WeaponIdToModel (18.0f, 0.0f).id ();
 	bi::dprint (
@@ -104,12 +104,12 @@ void MG3_WT_BurstStep ()
 {
 	QCPP_FN (MG3_WT_BurstStep);
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
-	float window = qbi::cvar_hget (G->cvarh_vr_superaxe_burst_window);
+	float window = qvr::vr_superaxe_burst_window.value;
 	if (G->mg3wt_step == 1.0f)
 	{
 		qc::VR_Test_Begin (QS ("mg3wtest"));
 		QSETF (p, fld::flags, 352478, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
-		G->mg3wt_gripmode = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
+		G->mg3wt_gripmode = bi::hostpref (qvr::vr_weapon_grip_mode);
 		bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 		qc::MG3_WT_GiveMain (Ent (p));
 		Ent (p).set (&qfields::ammo_cells, 50.0f);
@@ -583,8 +583,8 @@ void MG3_WT_Laser ()
 	float lit = qc::VR_LaserBoltDamage (game::self (), 1.0f);
 	float want = qc::MG3_Campaign () != 0.0f ? 15.0f : 18.0f;
 	float wantLit = qc::MG3_Campaign () != 0.0f ? 20.0f : 25.0f;
-	float scale = qbi::cvar_hget (G->cvarh_vr_dmg_laser) / 18.0f;
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_campaign);
+	float scale = qvr::vr_dmg_laser.value / 18.0f;
+	F (OFS_RETURN) = qvr::vr_campaign.value;
 	bi::dprint (
 	    bi::sprintf (QS ("mg3wtest: laser bolt %g, lit %g (campaign %g, Weapon Damage x%g)\n"), plain, lit, F (OFS_RETURN), scale));
 	float t0 = qbi::fabs (plain - (want * scale)) < 0.00999999978f && qbi::fabs (lit - (wantLit * scale)) < 0.00999999978f;
@@ -958,7 +958,7 @@ void MG3_WeaponsTestFrame ()
 		G->self = Ent (os);
 		G->other = Ent (oo);
 	}
-	float request = qbi::cvar_hget (G->cvarh_vr_mg3_wtest);
+	float request = qvr::vr_mg3_wtest.value;
 	if (!QI (request))
 	{
 		return;

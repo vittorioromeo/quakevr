@@ -892,12 +892,12 @@ void VR_FFX_PalmFirst (Ent p)
 	}
 	if (G->vr_ffx_s == 5.0f)
 	{
-		float turn = qbi::cvar_hget (G->cvarh_vr_flat_fg_turn_time);
+		float turn = qvr::vr_flat_fg_turn_time.value;
 		float took = G->vr_ffx_flewAt - G->vr_ffx_pressAt;
 		t0 = G->vr_ffx_flewAt > 0.0f && took >= (turn - 0.0199999996f);
 		bi::sprintf (QS ("E: the palm turns out first: the key flew %g s after the press (turn %g s)"), took, turn);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		t0 = turn + qbi::cvar_hget (G->cvarh_vr_flat_fg_detach_time);
+		t0 = turn + qvr::vr_flat_fg_detach_time.value;
 		t0 = took <= (t0 + 0.150000006f);
 		bi::sprintf (QS ("... and not long after it (%g s)"), took);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -1640,7 +1640,7 @@ void VR_FFX_TwoHandGrab (Ent p)
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		if (action == 0.0f)
 		{
-			float need = qbi::cvar_hget (G->cvarh_vr_flat_fg_turn_time) + qbi::cvar_hget (G->cvarh_vr_flat_fg_detach_time);
+			float need = qvr::vr_flat_fg_turn_time.value + qvr::vr_flat_fg_detach_time.value;
 			float took = G->vr_ffx_flewAt - G->vr_ffx_actAt;
 			t0 = G->vr_ffx_flewHand == qk::cVR_OffHand;
 			bi::sprintf (QS ("%s: the grab goes to the off hand (%g)"), wname, G->vr_ffx_flewHand);
@@ -1656,7 +1656,7 @@ void VR_FFX_TwoHandGrab (Ent p)
 			t0 = took >= (need - 0.0199999996f);
 			bi::sprintf (QS ("%s: the brick flies after the palm's turn and the grip's detach (%g s, %g)"), wname, took, need);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-			float turn = qbi::cvar_hget (G->cvarh_vr_flat_fg_turn_time);
+			float turn = qvr::vr_flat_fg_turn_time.value;
 			float offFor = G->vr_ffx_gripGone != 0.0f ? G->vr_ffx_flewAt - G->vr_ffx_gripGone : -1.0f;
 			t0 = offFor >= (turn - 0.0199999996f);
 			bi::sprintf (QS ("%s: the pull starts %g s after the hand left the grip (at least the turn, %g)"),
@@ -2014,7 +2014,7 @@ void VR_FFX_Route (Ent p)
 	}
 	if ((G->vr_ffx_s == 4.0f) || (G->vr_ffx_s == 8.0f))
 	{
-		float bits = qbi::cvar_hget (G->cvarh_vr_flat_route_seen);
+		float bits = qvr::vr_flat_route_seen.value;
 		bi::localcmd (Str (G->vr_ffx_s == 4.0f ? QS ("-offhandattack\n").id () : QS ("-attack\n").id ()));
 		qc::VR_FFX_RouteCheck (p, float (G->vr_ffx_s == 4.0f), bits);
 		qc::VR_FFX_To (G->vr_ffx_s == 4.0f ? 5.0f : 9.0f, 108.0f);
@@ -2256,7 +2256,7 @@ void VR_FFX_GuideThrowAt (Ent p)
 	float flight = 0.200000003f;
 	Ent (g_).set (&qfields::velocity,
 	              (qbi::normalize (head - from) * 450.0f) +
-	                  (glm::vec3 (0.0f, 0.0f, 1.0f) * ((qbi::cvar_hget (G->cvarh_sv_gravity) * flight) * 0.5f)));
+	                  (glm::vec3 (0.0f, 0.0f, 1.0f) * ((::sv_gravity.value * flight) * 0.5f)));
 	G->vr_ffx_guideGren = Ent (g_);
 	G->vr_ffx_guideHit = 0.0f;
 }
@@ -2412,8 +2412,7 @@ void VR_FFX_Guide (Ent p)
 	if (G->vr_ffx_s == 13.0f)
 	{
 		int tg = G->vr_ffx_guideGren.ofs ();
-		float lead = ((450.0f * qc::clamp (qbi::cvar_hget (G->cvarh_vr_flat_grab_catch_window), 0.0500000007f, 1.0f)) * 0.5f) +
-		             16.0f;
+		float lead = ((450.0f * qc::clamp (qvr::vr_flat_grab_catch_window.value, 0.0500000007f, 1.0f)) * 0.5f) + 16.0f;
 		t1 = !G->vr_ffx_guideHit;
 		t0 = (tg != G->world.ofs ()) && t1;
 		if (QI (t0))
@@ -2564,7 +2563,7 @@ void VR_FFX_Guide (Ent p)
 void VR_FlatItemsTest_Frame ()
 {
 	QCPP_FN (VR_FlatItemsTest_Frame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_flatitems_test);
+	float ask = qvr::vr_flatitems_test.value;
 	if (!QI (ask))
 	{
 		return;

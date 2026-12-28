@@ -157,7 +157,7 @@ void MG_T_Interactions (Ent p)
 	Ent (thrown).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	Ent (thrown).set (&qfields::carry_letgo, p);
 	Ent (thrown).set (&qfields::velocity, glm::vec3 (1000.0f, 0.0f, 0.0f));
-	float oldThrow = qbi::cvar_hget (G->cvarh_vr_button_throw);
+	float oldThrow = qvr::vr_button_throw.value;
 	bi::cvar_set (QS ("vr_button_throw"), QS ("1"));
 	G->other = Ent (thrown);
 	qc::button_touch_any ();
@@ -710,7 +710,7 @@ void MG_T_RetargetGate ()
 void MG_TriggerTestFrame ()
 {
 	QCPP_FN (MG_TriggerTestFrame);
-	float request = qbi::cvar_hget (G->cvarh_vr_mg_trigger_test);
+	float request = qvr::vr_mg_trigger_test.value;
 	if (!QI (request))
 	{
 		return;

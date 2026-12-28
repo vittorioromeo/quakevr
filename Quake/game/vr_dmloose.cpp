@@ -168,12 +168,12 @@ void VR_DMLoose_Frame ()
 	{
 		return;
 	}
-	float most = qbi::floor (qbi::cvar_hget (G->cvarh_vr_dm_gibs_max));
+	float most = qbi::floor (qvr::vr_dm_gibs_max.value);
 	if (most > 0.0f)
 	{
 		qc::VR_DMLoose_Cap (0.0f, most);
 	}
-	most = qbi::floor (qbi::cvar_hget (G->cvarh_vr_dm_weapons_max));
+	most = qbi::floor (qvr::vr_dm_weapons_max.value);
 	if (most > 0.0f)
 	{
 		qc::VR_DMLoose_Cap (1.0f, most);
@@ -207,15 +207,15 @@ float VR_GoreTrim_Dist (Ent g_)
 void VR_GoreTrim_Frame ()
 {
 	QCPP_FN (VR_GoreTrim_Frame);
-	float most = qbi::floor (qbi::cvar_hget (G->cvarh_vr_gore_trim_max));
+	float most = qbi::floor (qvr::vr_gore_trim_max.value);
 	float t1 = G->time < G->vr_gtrim_next;
 	if ((G->deathmatch || (most <= 0.0f)) || t1)
 	{
 		return;
 	}
 	G->vr_gtrim_next = G->time + 0.5f;
-	float age = qbi::cvar_hget (G->cvarh_vr_gore_trim_age);
-	float near_ = qbi::cvar_hget (G->cvarh_vr_gore_trim_near);
+	float age = qvr::vr_gore_trim_age.value;
+	float near_ = qvr::vr_gore_trim_near.value;
 	int first = G->world.ofs ();
 	int last = G->world.ofs ();
 	float n = 0.0f;
@@ -292,7 +292,7 @@ void VR_GoreTrim_Frame ()
 		}
 		n = n + -1.0f;
 		G->vr_gtrim_gone = G->vr_gtrim_gone + 1.0f;
-		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+		if (::developer.value != 0.0f)
 		{
 			bi::dprint (bi::sprintf (QS ("goretrim: %s removed at %d units (the most is %d)\n"),
 			                         E (far_)->model.bits (),

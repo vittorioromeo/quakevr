@@ -111,10 +111,10 @@ void VR_AimConeTest_Start (Ent p, float request)
 	G->vr_act_shottime = G->vr_aimcone_last_time;
 	G->vr_act_waits0 = G->vr_aimcone_waits;
 	qc::VR_AimConeTest_Place (Ent (best), p, angle, dist);
-	t0 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_cone);
-	float t1 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_angle);
-	float t2 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_fire);
-	float t90 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_delay);
+	t0 = qvr::vr_enemy_aim_cone.value;
+	float t1 = qvr::vr_enemy_aim_angle.value;
+	float t2 = qvr::vr_enemy_aim_fire.value;
+	float t90 = qvr::vr_enemy_aim_delay.value;
 	bi::bprint (bi::sprintf (QS ("aimcone: start %s angle %g dist %g on %g (aim %g fire %g delay %g)\n"),
 	                         E (best)->classname.bits (),
 	                         angle,
@@ -129,7 +129,7 @@ void VR_AimConeTest_Start (Ent p, float request)
 void VR_AimConeTest_Frame ()
 {
 	QCPP_ENTERF (4795);
-	float request = qbi::cvar_hget (G->cvarh_vr_test_aimcone);
+	float request = qvr::vr_test_aimcone.value;
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (request != 0.0f)
 	{
@@ -149,7 +149,7 @@ void VR_AimConeTest_Frame ()
 	{
 		G->vr_act_shottime = G->vr_aimcone_last_time;
 		G->vr_act_shots = G->vr_act_shots + 1.0f;
-		if (qbi::cvar_hget (G->cvarh_vr_enemy_aim_debug) != 0.0f)
+		if (qvr::vr_enemy_aim_debug.value != 0.0f)
 		{
 			glm::vec3 d = E (p)->origin - E (m)->origin;
 			float t0 = G->time - G->vr_act_start;
@@ -180,7 +180,7 @@ void VR_AimConeTest_Frame ()
 		                         E (m)->classname.bits (),
 		                         G->vr_act_angle,
 		                         G->vr_act_dist,
-		                         qbi::cvar_hget (G->cvarh_vr_enemy_aim_cone),
+		                         qvr::vr_enemy_aim_cone.value,
 		                         G->vr_act_shots,
 		                         G->vr_act_first,
 		                         G->vr_act_first_off));

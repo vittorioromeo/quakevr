@@ -21,7 +21,6 @@
 #include "gview/vr_armedgrunt_gunbody_test.h"
 #include "game_fields.h"
 #include "../vr/vr_box3d.hpp"
-#include "../vr/tunables/vr_tunables_agrunt.hpp"
 #include "console.h"
 #include "cvar.h"
 

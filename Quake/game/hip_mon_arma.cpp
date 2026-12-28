@@ -1127,7 +1127,7 @@ void monster_armagon (Ent self)
 		return;
 	}
 	self.set (&qfields::lefty, 0.0f);
-	float sk = qbi::cvar_hget (G->cvarh_skill);
+	float sk = ::skill.value;
 	bi::precache_model (QS ("progs/armabody.mdl"));
 	bi::precache_model (QS ("progs/armalegs.mdl"));
 	bi::precache_sound (QS ("armagon/footfall.wav"));

@@ -287,8 +287,7 @@ void MG3_OgreBurstThink ()
 		QSETF (G->self, fld::mg3_burst, 408768, E (G->self)->mg3_burst - 1.0f);
 		game::self ().set (&qfields::mg3_bursting, 1.0f);
 		// (a friend come in the way: this one not thrown)
-		if ((qbi::cvar_hget (G->cvarh_vr_ogre_friendly_care) <= 0.0f) ||
-		    QCPP_ENOT (qc::VR_Ogre_FriendInWay (game::self ())))
+		if ((qvr::vr_ogre_friendly_care.value <= 0.0f) || QCPP_ENOT (qc::VR_Ogre_FriendInWay (game::self ())))
 		{
 			qc::OgreFireGrenade (game::self ());
 		}

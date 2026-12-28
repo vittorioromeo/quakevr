@@ -300,7 +300,7 @@ void VR_Knockdown_Test (float xMode)
 					}
 					if (t4 || t5)
 					{
-						t5 = E (x)->vr_kd_chance_h;
+						t5 = E (x)->vr_kd_can;
 						ternary = QI ((!E (x)->vr_knockdown) && t5);
 					}
 					else
@@ -361,7 +361,7 @@ void VR_Knockdown_Test (float xMode)
 		{
 			Ent (best).set (&qfields::enemy, G->self);
 		}
-		G->vr_test_shove_run = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_test_shove_run));
+		G->vr_test_shove_run = qbi::max_ (0.0f, qvr::vr_test_shove_run.value);
 		int ternary_77535 = two != 0.0f ? QS ("two-handed").id () : QS ("one-handed").id ();
 		if (G->vr_test_shove_run > 0.0f)
 		{

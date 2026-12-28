@@ -289,7 +289,7 @@ void monster_tarbaby (Ent self)
 				}
 				else
 				{
-					float skillLevel = qbi::cvar_hget (G->cvarh_skill);
+					float skillLevel = ::skill.value;
 					float myRand = skillLevel * 0.200000003f;
 					myRand = myRand + qbi::random ();
 					if ((myRand > 0.800000012f) && (skillLevel > 1.0f))

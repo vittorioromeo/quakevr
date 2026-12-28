@@ -75,7 +75,7 @@ float VR_PoleHeadFrom (Ent self, float xHand)
 			return from;
 		}
 	}
-	return qbi::cvar_hget (G->cvarh_vr_dw_lance_head);
+	return qvr::vr_dw_lance_head.value;
 }
 
 // vr_poleweapon.qc:55
@@ -84,9 +84,7 @@ void VR_PoleMelee (float xHand)
 	QCPP_FN (VR_PoleMelee);
 	int b = qc::VR_Blow (game::self (), xHand).ofs ();
 	float shaft = E (b)->mh_kind == qk::VR_MKIND_POMMEL;
-	float xdmg = qc::VRMeleeDmg (game::self (),
-	                             xHand,
-	                             qbi::cvar_hget (shaft != 0.0f ? G->cvarh_vr_dmg_gun_bash : G->cvarh_vr_dmg_axe));
+	float xdmg = qc::VRMeleeDmg (game::self (), xHand, shaft != 0.0f ? qvr::vr_dmg_gun_bash.value : qvr::vr_dmg_axe.value);
 	if (shaft != 0.0f)
 	{
 		int ternary_77504 = qc::VR_SpearHeld (game::self (), xHand) != 0.0f ? QS ("spear").id () : QS ("dwlance").id ();
@@ -101,8 +99,7 @@ void VR_PoleMelee (float xHand)
 	{
 		float t0 = E (b)->mh_c_f;
 		float head = t0 >= qc::VR_PoleHeadFrom (game::self (), xHand);
-		xdmg = xdmg *
-		       (head != 0.0f ? qbi::cvar_hget (G->cvarh_vr_dw_lance_thrust) : qbi::cvar_hget (G->cvarh_vr_dw_lance_poke));
+		xdmg = xdmg * (head != 0.0f ? qvr::vr_dw_lance_thrust.value : qvr::vr_dw_lance_poke.value);
 		int ternary_77507 = qc::VR_SpearHeld (game::self (), xHand) != 0.0f ? QS ("spear").id () : QS ("dwlance").id ();
 		bi::dprint (bi::sprintf (QS ("%s: a thrust, %s (%.2f of the line, %.1f m/s): %.0f damage\n"),
 		                         ternary_77507,

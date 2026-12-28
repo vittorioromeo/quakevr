@@ -7,7 +7,6 @@
 #include "vr/vr_burn_server.hpp"
 #include "vr/vr_hotmodels.hpp"
 #include "vr/vr_edictindex.hpp"
-#include "vr/cvars/vr_cvars_misc_d.hpp"
 #include "vr/vr_dynamite_shape.hpp"
 #include "vr/vr_lighter_server.hpp"
 #include "vr_dynamite.h"
@@ -100,7 +99,7 @@ void ignite (Ent e, Ent by)
 	e.set (&qfields::vr_gren_lit, burning);
 	e.set (&qfields::vr_gren_fuse, G->time + e->vr_gren_fuse);
 	e.set (&qfields::skin, e->skin + 128.f);
-	if (qbi::cvar_hget (G->cvarh_developer))
+	if (::developer.value)
 		bi::dprint (
 		    bi::sprintf (Str::engine ("dynamite: %s lit %.3f s left\n"), e->classname.bits (), e->vr_gren_fuse - G->time));
 }
@@ -139,7 +138,7 @@ static void explode (Ent e)
 	e.set (&qfields::takedamage, 0.f);
 	e.set (&qfields::vr_shot_radius, 0.f);
 	VR_Carry_Forget (e);
-	if (qbi::cvar_hget (G->cvarh_developer))
+	if (::developer.value)
 		bi::dprint (bi::sprintf (Str::engine ("dynamite: %s burst %.0f at %v\n"), e->classname.bits (), damage, at));
 	T_RadiusDamage (e, by.ofs () && !by.ed ()->free ? by : Ent {}, damage, e);
 	sound (e, 0.f, Str::engine (many ? bundleSound : stickSound), 1.f, 1.f);
@@ -245,7 +244,7 @@ static void frame (const qvr::ServerCtx& ctx)
 					e.set (&qfields::vr_gren_lit, 0.f);
 					e.set (&qfields::vr_gren_fuse, left);
 					VR_Burn_Doused (end, 6.f, e);
-					if (qbi::cvar_hget (G->cvarh_developer))
+					if (::developer.value)
 						bi::dprint (bi::sprintf (Str::engine ("dynamite: doused %.3f s left\n"), left));
 				}
 				continue;
@@ -357,7 +356,7 @@ void VR_Debris_Impact (Ent self, float xSpeed)
 		return;
 	}
 	self.set (&qfields::vr_debris_sound, G->time);
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("debris: %s knocks at %.1f m/s\n"), self->classname.bits (), xSpeed));
 	}

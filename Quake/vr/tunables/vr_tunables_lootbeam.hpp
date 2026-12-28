@@ -5,11 +5,6 @@
 
 #include "../vr_tunable_type.hpp"
 
-// The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
-#ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "ca340d29a3b407ac")
-#endif
-
 namespace qvr
 {
 
@@ -35,27 +30,26 @@ inline constexpr Tunable vr_lootbeam_hue_backpacks{"vr_lootbeam_hue_backpacks", 
 inline constexpr Tunable vr_lootbeam_hue_toolgun{"vr_lootbeam_hue_toolgun", "305", tunableValue("305")};
 inline constexpr Tunable vr_lootbeam_toolgun_length{"vr_lootbeam_toolgun_length", "2", tunableValue("2")};
 #else
-extern Tunable tunables[4037]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_lootbeam_mag_min = tunables[1946];
-inline constexpr Tunable& vr_lootbeam_opacity = tunables[1947];
-inline constexpr Tunable& vr_lootbeam_length = tunables[1948];
-inline constexpr Tunable& vr_lootbeam_thickness = tunables[1949];
-inline constexpr Tunable& vr_lootbeam_saturation = tunables[1950];
-inline constexpr Tunable& vr_lootbeam_fade_in = tunables[1951];
-inline constexpr Tunable& vr_lootbeam_settle = tunables[1952];
-inline constexpr Tunable& vr_lootbeam_near = tunables[1953];
-inline constexpr Tunable& vr_lootbeam_far = tunables[1954];
-inline constexpr Tunable& vr_lootbeam_hue_weapons = tunables[1955];
-inline constexpr Tunable& vr_lootbeam_hue_weapons_empty = tunables[1956];
-inline constexpr Tunable& vr_lootbeam_hue_mags = tunables[1957];
-inline constexpr Tunable& vr_lootbeam_hue_ammo = tunables[1958];
-inline constexpr Tunable& vr_lootbeam_hue_health = tunables[1959];
-inline constexpr Tunable& vr_lootbeam_hue_armor = tunables[1960];
-inline constexpr Tunable& vr_lootbeam_hue_powerups = tunables[1961];
-inline constexpr Tunable& vr_lootbeam_hue_keys = tunables[1962];
-inline constexpr Tunable& vr_lootbeam_hue_backpacks = tunables[1963];
-inline constexpr Tunable& vr_lootbeam_hue_toolgun = tunables[1964];
-inline constexpr Tunable& vr_lootbeam_toolgun_length = tunables[1965];
+extern Tunable vr_lootbeam_mag_min;
+extern Tunable vr_lootbeam_opacity;
+extern Tunable vr_lootbeam_length;
+extern Tunable vr_lootbeam_thickness;
+extern Tunable vr_lootbeam_saturation;
+extern Tunable vr_lootbeam_fade_in;
+extern Tunable vr_lootbeam_settle;
+extern Tunable vr_lootbeam_near;
+extern Tunable vr_lootbeam_far;
+extern Tunable vr_lootbeam_hue_weapons;
+extern Tunable vr_lootbeam_hue_weapons_empty;
+extern Tunable vr_lootbeam_hue_mags;
+extern Tunable vr_lootbeam_hue_ammo;
+extern Tunable vr_lootbeam_hue_health;
+extern Tunable vr_lootbeam_hue_armor;
+extern Tunable vr_lootbeam_hue_powerups;
+extern Tunable vr_lootbeam_hue_keys;
+extern Tunable vr_lootbeam_hue_backpacks;
+extern Tunable vr_lootbeam_hue_toolgun;
+extern Tunable vr_lootbeam_toolgun_length;
 #endif
 
 } // namespace qvr

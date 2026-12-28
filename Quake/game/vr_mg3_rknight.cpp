@@ -358,8 +358,8 @@ void monster_ranged_knight (Ent self)
 	{
 		return;
 	}
-	// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_hknight, $death12, $death1, $deathb9, $deathb1); // (the death knight's)
-	qc::VR_Knockdown_SetupReverse (self, G->cvarh_vr_knockdown_chance_hknight, 53.0f, 42.0f, 62.0f, 54.0f);
+	// VR_Knockdown_SetupReverse(vr_knockdown_chance_hknight, $death12, $death1, $deathb9, $deathb1); // (the death knight's)
+	qc::VR_Knockdown_SetupReverse (self, 53.0f, 42.0f, 62.0f, 54.0f);
 	qc::MG3_RKnight_Precache ();
 	self.set (&qfields::vr_mg3_mon, qk::MG3_MON_RANGED_KNIGHT);
 	self.set (&qfields::health, 250.0f);

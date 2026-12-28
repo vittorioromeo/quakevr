@@ -248,8 +248,8 @@ void monster_mummy (Ent self)
 	{
 		return;
 	}
-	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_mummy, $paine12, mummy_paine13); // VR: knocked down (vr_knockdown.qc): lying: paine13 on rises
-	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_mummy, 173.0f, game::Fn (fnum::mummy_paine13));
+	// VR_Knockdown_SetupOwn(vr_knockdown_chance_mummy, $paine12, mummy_paine13); // VR: knocked down (vr_knockdown.qc): lying: paine13 on rises
+	qc::VR_Knockdown_SetupOwn (self, 173.0f, game::Fn (fnum::mummy_paine13));
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (self);

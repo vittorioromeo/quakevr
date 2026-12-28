@@ -18,7 +18,7 @@ namespace qc
 float VR_RunIronman_Respawn ()
 {
 	QCPP_FN (VR_RunIronman_Respawn);
-	if ((!qbi::cvar_hget (G->cvarh_vr_run_ironman) || G->coop) || G->deathmatch)
+	if ((!qvr::vr_run_ironman.value || G->coop) || G->deathmatch)
 	{
 		return 0.0f;
 	}

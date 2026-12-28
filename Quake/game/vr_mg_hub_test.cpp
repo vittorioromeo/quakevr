@@ -66,13 +66,13 @@ void MG1_H_Report ()
 	                         active,
 	                         ghosts,
 	                         float (!t0)));
-	// dprint(sprintf("mghubtest: player health %g max %g origin %v skill %g intermission %g armor %g items %g\n",p.health,p.max_health,p.origin,cvar_hget(cvarh_skill)
+	// dprint(sprintf("mghubtest: player health %g max %g origin %v skill %g intermission %g armor %g items %g\n",p.health,p.max_health,p.origin,skill
 	bi::dprint (
 	    bi::sprintf (QS ("mghubtest: player health %g max %g origin %v skill %g intermission %g armor %g items %g\n"),
 	                 E (p)->health,
 	                 E (p)->max_health,
 	                 E (p)->origin,
-	                 qbi::cvar_hget (G->cvarh_skill),
+	                 ::skill.value,
 	                 G->intermission_running,
 	                 E (p)->armorvalue,
 	                 E (p)->items));
@@ -408,7 +408,7 @@ Ent MG1_H_NextExit (float alt)
 void MG1_H_RouteAutorun ()
 {
 	QCPP_FN (MG1_H_RouteAutorun);
-	float stage = qbi::cvar_hget (G->cvarh_vr_mg_route_stage);
+	float stage = qvr::vr_mg_route_stage.value;
 	bool t1 = G->time < 1.0f;
 	if ((((!stage) || G->MG1_H_autoran) || t1) || QCPP_ENOT (bi::find (G->world, fld::classname, QS ("player")).ofs ()))
 	{
@@ -571,8 +571,7 @@ glm::vec3 MG1_H_SpotIn (Ent t, Ent p)
 void MG1_H_After ()
 {
 	QCPP_FN (MG1_H_After);
-	F (OFS_PARM0) = G->cvarh_vr_mg_hub_stage;
-	QCPP_BUILTIN (346313, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_mg_hub_stage.value;
 	bi::sprintf (QS ("exec mghub_after%g.cfg\n"), F (OFS_RETURN));
 	bi::localcmd (Str (QI (F (OFS_RETURN))));
 }
@@ -739,7 +738,7 @@ void MG1_H_Route (float request)
 						                         G->mapname,
 						                         E (walk)->classname.bits (),
 						                         E (walk)->map.bits (),
-						                         qbi::cvar_hget (G->cvarh_skill),
+						                         ::skill.value,
 						                         G->serverflags));
 						qc::MG1_H_Presser ();
 					}
@@ -791,7 +790,7 @@ void MG1_H_Route (float request)
 						mk = bi::spawn ().ofs ();
 						v0 = E (p)->origin;
 						bi::setorigin (Ent (mk),
-						               (v0 + (G->v_forward * qbi::cvar_hget (G->cvarh_vr_test_spawn_dist))) +
+						               (v0 + (G->v_forward * qvr::vr_test_spawn_dist.value)) +
 						                   glm::vec3 (0.0f, 0.0f, 24.0f));
 						QSETF (mk, fld::angles_y, 346620, E (p)->v_angle.y + 180.0f);
 						QSETI (mk, fld::classname, 346622, QS ("monster_ogre_marksman").id ());
@@ -906,7 +905,7 @@ void MG1_H_TestFrame ()
 {
 	QCPP_FN (MG1_H_TestFrame);
 	qc::MG1_H_RouteAutorun ();
-	float request = qbi::cvar_hget (G->cvarh_vr_mg_hub_test);
+	float request = qvr::vr_mg_hub_test.value;
 	if (!QI (request))
 	{
 		return;

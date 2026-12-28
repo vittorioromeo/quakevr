@@ -155,7 +155,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	G->other = pl;
 	if (how == 3.0f)
 	{
-		float carry = qbi::cvar_hget (G->cvarh_vr_carry);
+		float carry = qvr::vr_carry.value;
 		bi::cvar_set (QS ("vr_carry"), QS ("0"));
 		// (the body's touch: the engine's, with the fake hand)
 		if (E (w)->handtouch)
@@ -223,7 +223,7 @@ void VR_MeleeOnlyTest_Run ()
 	int t6;
 	int pl = G->self.ofs ();
 	qc::VR_Test_BeginFlags (QS ("meleeonly"), qk::VR_TEST_LOUD);
-	float was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
+	float was = qvr::vr_run_meleeonly.value;
 	// float holds = VRGetEntWeapon(pl, cVR_OffHand);
 	float holds = (E (pl)->weapon * 0.0f) + E (pl)->weapon2;
 	// float holdFlags = VRGetEntWeaponFlags(pl, cVR_OffHand);

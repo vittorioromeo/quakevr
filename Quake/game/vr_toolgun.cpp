@@ -160,8 +160,8 @@ void weapon_toolgun ()
 void VR_Toolgun_SpawnInHolster (Ent self)
 {
 	QCPP_FN (VR_Toolgun_SpawnInHolster);
-	// if(!cvar_hget(cvarh_vr_debug_spawn_toolgun))
-	if (!qbi::cvar_hget (G->cvarh_vr_debug_spawn_toolgun))
+	// if(!vr_debug_spawn_toolgun)
+	if (!qvr::vr_debug_spawn_toolgun.value)
 	{
 		return;
 	}

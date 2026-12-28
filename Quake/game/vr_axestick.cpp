@@ -82,7 +82,7 @@ float VR_AxeStick_Kept (Ent e)
 	float t0 = qc::VR_AxeStick_IsStuck (e);
 	if (t0 != 0.0f)
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed);
+		F (OFS_RETURN) = qvr::vr_embed.value;
 	}
 	return t0 && F (OFS_RETURN);
 }
@@ -93,16 +93,16 @@ float VR_AxeStick_On (Ent e)
 	QCPP_FN (VR_AxeStick_On);
 	if (E (e)->vr_stick_embed == qk::AXESTICK_POINT)
 	{
-		return qbi::cvar_hget (G->cvarh_vr_embed);
+		return qvr::vr_embed.value;
 	}
-	return qbi::cvar_hget (G->cvarh_vr_axestick) && (E (e)->weapon == WID_AXE || qbi::cvar_hget (G->cvarh_vr_embed));
+	return qvr::vr_axestick.value && (E (e)->weapon == WID_AXE || qvr::vr_embed.value);
 }
 
 // vr_axestick.qc:104
 float VR_AxeStick_LooseIn (Ent m, float xBone)
 {
 	QCPP_FN (VR_AxeStick_LooseIn);
-	if (!qbi::cvar_hget (G->cvarh_vr_embed) || (xBone < 0.0f))
+	if (!qvr::vr_embed.value || (xBone < 0.0f))
 	{
 		return 0.0f;
 	}
@@ -126,7 +126,7 @@ float VR_Throw_PointFirst (Ent w, Ent xHost)
 		line = tip - handEnd;
 		if (qbi::vlen (rel) < 1.0f || qbi::vlen (line) < 1.0f)
 			return 0.0f;
-		const float cosMost = qbi::cos (qbi::cvar_hget (G->cvarh_vr_embed_sword_angle) * 0.0174532924f);
+		const float cosMost = qbi::cos (qvr::vr_embed_sword_angle.value * 0.0174532924f);
 		return qdot (qbi::normalize (rel), qbi::normalize (line)) >= cosMost ? 1.0f : 0.0f;
 	}
 	float t1 = qc::VR_Attach_Embed (E (w)->model, E (w)->weaponinst) != qk::AXESTICK_POINT;
@@ -143,7 +143,7 @@ float VR_Throw_PointFirst (Ent w, Ent xHost)
 		return 0.0f;
 	}
 	t0 = QI (qdot (qbi::normalize (rel), qbi::normalize (line)));
-	return float (QF (t0) >= qbi::cos (qbi::cvar_hget (G->cvarh_vr_embed_sword_angle) * 0.0174532924f));
+	return float (QF (t0) >= qbi::cos (qvr::vr_embed_sword_angle.value * 0.0174532924f));
 }
 
 // vr_axestick.qc:136
@@ -182,8 +182,7 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	    (E (G->self)->vr_throw_kill > 0.0f) && ((G->time - E (G->self)->vr_throw_kill) < 0.5f))
 	{
 		t0 = qbi::max_ (1.0f, E (G->self)->vr_stick_bladelen);
-		float deep = (t0 * qbi::max_ (0.0f, qbi::min_ (100.0f, qbi::cvar_hget (G->cvarh_vr_embed_throw_kill_depth)))) *
-		             0.00999999978f;
+		float deep = (t0 * qbi::max_ (0.0f, qbi::min_ (100.0f, qvr::vr_embed_throw_kill_depth.value))) * 0.00999999978f;
 		game::self ().set (&qfields::vr_stick_slide,
 		                   qbi::max_ (E (G->self)->vr_stick_slide, deep - E (G->self)->vr_stick_depth));
 		bi::dprint (bi::sprintf (QS ("axestick: %s killed %s: %.1f units in (%.1f by its speed, the blade %.1f)\n"),
@@ -242,7 +241,7 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 		// particle2(self.vr_stick_at, '0 0 0', QVR_PARTICLE_PRESET_BULLETPUFF, 12);
 		bi::particle2 (E (G->self)->vr_stick_at, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f, 12.0f);
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
+	if (qvr::vr_debug_axestick.value != 0.0f)
 	{
 		int ternary_77507 = fell != 0.0f ? QS ("struck, and fell out of").id () : QS ("stuck in").id ();
 		int ternary_77508 = G->other == G->world ? QS ("the level").id () : E (G->other)->classname.id ();
@@ -261,9 +260,9 @@ void VR_AxeStick_WoundRun (Ent e)
 {
 	QCPP_FN (VR_AxeStick_WoundRun);
 	int h = E (e)->vr_stick_ent.ofs ();
-	float strength = qbi::cvar_hget (G->cvarh_vr_embed_wound_stream);
-	if ((strength > 0.0f && qbi::cvar_hget (G->cvarh_vr_embed)) && qc::VR_AxeStick_InMonster (e) &&
-	    (E (h)->health > 0.0f) && (!qc::VR_Dummy_Clean (Ent (h)) || qbi::cvar_hget (G->cvarh_vr_dummy_streams)))
+	float strength = qvr::vr_embed_wound_stream.value;
+	if ((strength > 0.0f && qvr::vr_embed.value) && qc::VR_AxeStick_InMonster (e) && (E (h)->health > 0.0f) &&
+	    (!qc::VR_Dummy_Clean (Ent (h)) || qvr::vr_dummy_streams.value))
 	{
 		if (!(G->time >= E (e)->vr_stick_runs))
 		{
@@ -329,7 +328,7 @@ void VR_AxeStick_PulledOut (Ent e)
 	{
 		bi::particle2 (E (e)->vr_stick_at, E (e)->vr_stick_dir * -20.0f, qk::QVR_PARTICLE_PRESET_BULLETPUFF, 8.0f);
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
+	if (qvr::vr_debug_axestick.value != 0.0f)
 	{
 		if (E (e)->vr_stick_ent == G->world)
 		{
@@ -368,7 +367,7 @@ void VR_AxeStick_Fall (Ent e)
 		return;
 	}
 	int h = E (e)->vr_stick_ent.ofs ();
-	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
+	if (qvr::vr_debug_axestick.value != 0.0f)
 	{
 		if (h == G->world.ofs ())
 		{
@@ -396,12 +395,12 @@ void VR_AxeStick_Tug (Ent e, Ent xPlayer, float xHand)
 {
 	QCPP_FN (VR_AxeStick_Tug);
 	e.set (&qfields::vr_stick_tugstart, G->time);
-	e.set (&qfields::vr_stick_tug, G->time + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_axestick_tug)));
+	e.set (&qfields::vr_stick_tug, G->time + qbi::max_ (0.0f, qvr::vr_axestick_tug.value));
 	e.set (&qfields::vr_stick_tugger, xPlayer);
 	e.set (&qfields::vr_stick_tughand, xHand);
 	qc::VR_Hand_Busy (xPlayer, xHand, qk::VR_HOLD_TUG, e, QS ("axe tug"));
 	bi::haptic (xHand, 0.0f, qbi::max_ (0.0500000007f, E (e)->vr_stick_tug - G->time), 40.0f, 0.800000012f);
-	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
+	if (qvr::vr_debug_axestick.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("axestick: %s tugged by a force grab (%.2f s)\n"),
 		                         E (e)->netname.bits (),
@@ -458,7 +457,7 @@ void VR_AxeStick_Think ()
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = qbi::cvar_hget (G->cvarh_vr_embed);
+		t1 = qvr::vr_embed.value;
 		if (t1 != 0.0f)
 		{
 			F (OFS_RETURN) = qc::VR_AxeStick_InMonster (G->self);
@@ -466,7 +465,7 @@ void VR_AxeStick_Think ()
 		t1 = (t1 && F (OFS_RETURN)) && qc::VR_AxeStick_BoneCut (Ent (h), E (G->self)->vr_stick_bone);
 	}
 	if (t0 || t1 ||
-	    ((!qbi::cvar_hget (G->cvarh_vr_embed) && qc::VR_AxeStick_InMonster (G->self)) &&
+	    ((!qvr::vr_embed.value && qc::VR_AxeStick_InMonster (G->self)) &&
 	     (E (h)->health <= 0.0f || E (h)->solid == qk::SOLID_NOT)))
 	{
 		qc::VR_AxeStick_Fall (G->self);
@@ -507,7 +506,7 @@ void VR_AxeStick_Think ()
 		}
 		return;
 	}
-	float rate = qbi::cvar_hget (G->cvarh_vr_axestick_bleed);
+	float rate = qvr::vr_axestick_bleed.value;
 	t0 = qc::VR_AxeStick_InMonster (G->self);
 	if (t0 && (t0 != 0.0f) && (E (h)->health > 0.0f) && (G->time >= E (G->self)->vr_stick_next))
 	{
@@ -538,7 +537,7 @@ void VR_AxeStick_Think ()
 			{
 				Ent (h).set (&qfields::th_pain, game::Fn (pain));
 			}
-			if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
+			if (qvr::vr_debug_axestick.value != 0.0f)
 			{
 				bi::dprint (bi::sprintf (QS ("axestick: %s bleeds %s at %.2f s: health %g -> %g (%g a second, by %s)\n"),
 				                         E (G->self)->netname.bits (),
@@ -563,7 +562,7 @@ float VR_AxeStick_Plate (Ent self, glm::vec3 xAt, glm::vec3 xDir)
 	}
 	// (QVR_ARMOR_PIECE_AT: a blade has no shot's line)
 	float piece = qc::VR_AgArmor_PieceAt (G->other, xAt);
-	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
+	if (qvr::vr_debug_axestick.value != 0.0f)
 	{
 		bi::dprint (
 		    bi::sprintf (QS ("axestick: %s at %s's piece %g\n"), self->netname.bits (), E (G->other)->classname.bits (), piece));
@@ -575,7 +574,7 @@ float VR_AxeStick_Plate (Ent self, glm::vec3 xAt, glm::vec3 xDir)
 	}
 	qc::VR_AgArmor_HitFx (G->other, xAt, xDir * -1.0f, 10.0f);
 	qc::VR_SoundVaried (self, qk::CHAN_AUTO, QS ("player/axhit2.wav"), 1.0f, qk::ATTN_NORM);
-	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
+	if (qvr::vr_debug_axestick.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("axestick: %s rings off %s's plate %g\n"),
 		                         self->netname.bits (),
@@ -590,7 +589,7 @@ void VR_AxeStick_CutPrepare (Ent e, float xTakes)
 {
 	QCPP_FN (VR_AxeStick_CutPrepare);
 	float t90;
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_embed)))
+	if (!QI (qvr::vr_embed.value))
 	{
 		return;
 	}
@@ -608,7 +607,7 @@ void VR_AxeStick_CutPrepare (Ent e, float xTakes)
 			{
 				Ent (w).set (&qfields::vr_stick_cutmark, G->time);
 			}
-			if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
+			if (qvr::vr_debug_axestick.value != 0.0f)
 			{
 				bi::dprint (bi::sprintf (QS ("axestick: %s on bone %g, the cut takes %g\n"),
 				                         E (w)->netname.bits (),
@@ -627,7 +626,7 @@ void VR_AxeStick_CutDone (Ent e)
 	float t1 = F (83301); // (read before written on a path: the VM's slot)
 	// (a hand's blow that cut it went through: VR_Embed_Try)
 	e.set (&qfields::vr_stick_cutat, G->time);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_embed)))
+	if (!QI (qvr::vr_embed.value))
 	{
 		return;
 	}

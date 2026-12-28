@@ -27,7 +27,6 @@
 #include "../cmd.h"
 #include "console.h"
 #include "vr_armedkinds.h"
-#include "../vr/cvars/vr_cvars_agrunt.hpp"
 
 #ifdef QVR_TESTS
 
@@ -363,7 +362,7 @@ void VR_AGFollow_Frame ()
 	qc::VR_AM_Row (E (g)->vr_ag_kind);
 	const bool runs = E (g)->frame >= G->vr_am_f_run && E (g)->frame < G->vr_am_f_run + kRunFrames;
 	fo.spot += runs && now > fo.posAt + kThink ? dt : 0.0f;
-	if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) != 0.0f && qbi::floor (now * 5.0f) != qbi::floor ((now - dt) * 5.0f))
+	if (qvr::vr_agrunt_debug.value != 0.0f && qbi::floor (now * 5.0f) != qbi::floor ((now - dt) * 5.0f))
 		Con_Printf ("follow trace: %.1f s: %.0f away, act %.0f, frame %.0f, shots %.0f, shoves %d, rush %.1f, ready in %.1f, shove in %.1f, near %.2f, dodge %.1f, away %.1f, step %.1f, off its front %.0f\n",
 		            now - fo.t0,
 		            dist,

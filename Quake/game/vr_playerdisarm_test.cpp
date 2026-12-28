@@ -13,7 +13,6 @@
 #include "gview/vr_playerdisarm_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
-#include "../vr/cvars/vr_cvars_agrunt.hpp"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -320,8 +319,7 @@ void VR_PDT_Run (Ent p)
 	}
 	if (G->vr_pdt_s == 7.0f)
 	{
-		qc::VR_Test_Check (float (!qbi::cvar_hget (G->cvarh_vr_player_disarm)),
-		                   QS ("vr_player_disarm defaults to 0 (off in 1.1)"));
+		qc::VR_Test_Check (float (!qvr::vr_player_disarm.value), QS ("vr_player_disarm defaults to 0 (off in 1.1)"));
 		qc::VR_PDT_Aim (p, 0.0f);
 		qc::VR_PDT_Blast (p);
 		qc::VR_PDT_To (8.0f, 2.0f);
@@ -636,7 +634,7 @@ void VR_PlayerDisarmTest_Frame ()
 {
 	QCPP_FN (VR_PlayerDisarmTest_Frame);
 	int ternary_77502;
-	float ask = qbi::cvar_hget (G->cvarh_vr_pd_test);
+	float ask = qvr::vr_pd_test.value;
 	if (!QI (ask))
 	{
 		return;
@@ -650,10 +648,10 @@ void VR_PlayerDisarmTest_Frame ()
 	{
 		qc::VR_Test_BeginFlags (QS ("pdtest"), qk::VR_TEST_LOUD);
 		G->vr_pdt_on = ask;
-		G->vr_pdt_chance = qbi::cvar_hget (G->cvarh_vr_player_disarm_chance);
-		G->vr_pdt_pve = qbi::cvar_hget (G->cvarh_vr_player_disarm);
-		G->vr_pdt_jolts = qbi::cvar_hget (G->cvarh_vr_player_disarm_jolts);
-		G->vr_pdt_window = qbi::cvar_hget (G->cvarh_vr_player_disarm_window);
+		G->vr_pdt_chance = qvr::vr_player_disarm_chance.value;
+		G->vr_pdt_pve = qvr::vr_player_disarm.value;
+		G->vr_pdt_jolts = qvr::vr_player_disarm_jolts.value;
+		G->vr_pdt_window = qvr::vr_player_disarm_window.value;
 		G->vr_pdt_k = 0.0f;
 		if (G->vr_pdt_on == 3.0f)
 		{
@@ -668,7 +666,7 @@ void VR_PlayerDisarmTest_Frame ()
 		bi::localcmd (bi::sprintf (QS ("%s\n"), G->VR_PDT_POSE_));
 		qc::VR_PDT_To (0.0f, qk::VR_PDT_POSE_FRAMES);
 		G->vr_pdt_case = 0.0f;
-		G->vr_pdt_volblow = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_blow);
+		G->vr_pdt_volblow = qvr::vr_agrunt_vol_blow.value;
 		if (qc::VR_PDT_IsMelee () != 0.0f)
 		{
 			bi::cvar_set (QS ("vr_agrunt_vol_blow"), QS ("40"));

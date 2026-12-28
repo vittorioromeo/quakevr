@@ -330,8 +330,8 @@ void monster_hell_knight ()
 	{
 		return;
 	}
-	// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_hknight, $death12, $death1, $deathb9, $deathb1); // VR: knocked down (vr_knockdown.qc): no get-up of its own
-	qc::VR_Knockdown_SetupReverse (game::self (), G->cvarh_vr_knockdown_chance_hknight, 53.0f, 42.0f, 62.0f, 54.0f);
+	// VR_Knockdown_SetupReverse(vr_knockdown_chance_hknight, $death12, $death1, $deathb9, $deathb1); // VR: knocked down (vr_knockdown.qc): no get-up of its own
+	qc::VR_Knockdown_SetupReverse (game::self (), 53.0f, 42.0f, 62.0f, 54.0f);
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (G->self);

@@ -34,8 +34,7 @@ void AD_WorldDefaults ()
 {
 	QCPP_FN (AD_WorldDefaults);
 	G->ad_skill = G->skill;
-	F (OFS_PARM0) = G->cvarh_developer;
-	QCPP_BUILTIN (619591, 1, 241); // cvar_hget
+	F (OFS_RETURN) = ::developer.value;
 	G->ad_developer = F (OFS_RETURN);
 	G->ad_engine = qk::ad_ENG_FITZ;
 	// (the jump speed the boots start from; the fall rules stay Quake VR's here)
@@ -44,8 +43,7 @@ void AD_WorldDefaults ()
 	G->ad_map_hazarddmg_x = qk::ad_WATER_DAMAGE;
 	G->ad_map_hazarddmg_y = qk::ad_SLIME_DAMAGE;
 	G->ad_map_hazarddmg_z = qk::ad_LAVA_DAMAGE;
-	F (OFS_PARM0) = G->cvarh_sv_gravity;
-	QCPP_BUILTIN (619600, 1, 241); // cvar_hget
+	F (OFS_RETURN) = ::sv_gravity.value;
 	G->ad_map_gravity = F (OFS_RETURN);
 	// (AD's sprite particles off: its emitters, bursts and respawn rings)
 	G->ad_configflag = 0.0f;
@@ -70,7 +68,7 @@ void VR_AD_WorldOnDemand ()
 void item_healthvial (Ent self)
 {
 	QCPP_FN (item_healthvial);
-	if (!qc::AD_Rules () && qbi::cvar_hget (G->cvarh_vr_ad_everywhere) == 0.0f)
+	if (!qc::AD_Rules () && qvr::vr_ad_everywhere.value == 0.0f)
 	{
 		bi::remove (self);
 		return;
@@ -93,7 +91,7 @@ void item_healthvial (Ent self)
 	// (not a megahealth: up to the maximum)
 	self.set (&qfields::healtype, 0.0f);
 	self.set (&qfields::handtouch, game::Fn (fnum::health_touch));
-	self.set (&qfields::vr_pickup_scale, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_healthvial_scale)));
+	self.set (&qfields::vr_pickup_scale, qbi::max_ (0.100000001f, qvr::vr_ad_healthvial_scale.value));
 	QSETV (OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector (self->vr_pickup_scale));
 	qc::VR_ScaleUtil_SetScale (self, QV (OFS_RETURN));
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, 0.0f), glm::vec3 (8.0f, 8.0f, 32.0f));

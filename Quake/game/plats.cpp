@@ -9,10 +9,8 @@
 #include "gview/plats.h"
 #include "game_fields.h"
 #include "game_ent.h"
-#include "../vr/tunables/vr_tunables_nav.hpp"
 #include "../vr/vr_nav.hpp"
 #include "../vr/vr_navshaft.hpp"
-#include "../vr/tunables/vr_tunables_misc_s.hpp"
 
 namespace
 {
@@ -119,8 +117,8 @@ void plat_center_touch ()
 	QCPP_FN (plat_center_touch);
 	if (QI (QCPP_SNE (E (G->other)->classname, QS ("player"))))
 	{
-		if (!(float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) || !qbi::cvar_hget (G->cvarh_vr_nav) ||
-		    !qbi::cvar_hget (G->cvarh_vr_nav_plat_monsters))
+		if (!(float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) || !qvr::vr_nav.value ||
+		    !qvr::vr_nav_plat_monsters.value)
 		{
 			return;
 		}
@@ -155,7 +153,7 @@ void plat_center_touch ()
 void VR_NAV_CallLift (Ent self)
 {
 	QCPP_FN (VR_NAV_CallLift);
-	if (!qbi::cvar_hget (G->cvarh_vr_nav) || !qbi::cvar_hget (G->cvarh_vr_nav_plat_monsters))
+	if (!qvr::vr_nav.value || !qvr::vr_nav_plat_monsters.value)
 	{
 		return;
 	}

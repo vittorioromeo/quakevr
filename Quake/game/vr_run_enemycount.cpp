@@ -22,7 +22,7 @@ namespace qc
 float VR_RunEnemyCount_Copies (Ent self)
 {
 	QCPP_FN (VR_RunEnemyCount_Copies);
-	float n = qbi::min_ (2.0f, qbi::rint (qbi::cvar_hget (G->cvarh_vr_run_enemycount)));
+	float n = qbi::min_ (2.0f, qbi::rint (qvr::vr_run_enemycount.value));
 	if (n <= 0.0f)
 	{
 		return 0.0f;

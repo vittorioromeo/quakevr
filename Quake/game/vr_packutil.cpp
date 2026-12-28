@@ -23,9 +23,8 @@ namespace qc
 float VR_Ruleset ()
 {
 	QCPP_FN (VR_Ruleset);
-	// float() VR_Ruleset = { return cvar_hget(cvarh_vr_ruleset); };
-	F (OFS_PARM0) = G->cvarh_vr_ruleset;
-	QCPP_BUILTIN (82541, 1, 241); // cvar_hget
+	// float() VR_Ruleset = { return vr_ruleset; };
+	F (OFS_RETURN) = qvr::vr_ruleset.value;
 	return F (OFS_RETURN);
 }
 
@@ -33,16 +32,16 @@ float VR_Ruleset ()
 float VR_Pack_Hipnotic ()
 {
 	QCPP_FN (VR_Pack_Hipnotic);
-	// float() VR_Pack_Hipnotic = { return cvar_hget(cvarh_vr_hipnotic_status) == 1; };
-	return float (qbi::cvar_hget (G->cvarh_vr_hipnotic_status) == 1.0f);
+	// float() VR_Pack_Hipnotic = { return vr_hipnotic_status == 1; };
+	return float (qvr::vr_hipnotic_status.value == 1.0f);
 }
 
 // vr_packutil.qc:22
 float VR_Pack_Rogue ()
 {
 	QCPP_FN (VR_Pack_Rogue);
-	// float() VR_Pack_Rogue = { return cvar_hget(cvarh_vr_rogue_status) == 1; };
-	return float (qbi::cvar_hget (G->cvarh_vr_rogue_status) == 1.0f);
+	// float() VR_Pack_Rogue = { return vr_rogue_status == 1; };
+	return float (qvr::vr_rogue_status.value == 1.0f);
 }
 
 // vr_packutil.qc:32

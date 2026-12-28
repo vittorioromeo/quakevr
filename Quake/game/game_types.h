@@ -13,17 +13,17 @@
 #include "game_rt.h"
 
 #include "Zancle/Base/Strcmp.hpp"
+#include "vr/vr_prefcvar.hpp"
+#include "vr/vr_tunable_type.hpp"
+
+namespace qvr::clientprefs
+{
+float of (const cvar_t& var, const edict_t* player); // (vr_clientprefs.hpp)
+}
 
 
 namespace game
 {
-
-// A per-player preference's handle (a global cvarh_<name>; the list: vr_prefs_wire.hpp): how a player holds, reloads,
-// grabs, moves. No qbi::cvar_hget takes it: bi::clientpref (player, handle) reads that player's own choice.
-struct PrefHandle
-{
-	float handle;
-};
 
 using ::qcpp_i; // (game_rt.h's int one, beside this namespace's typed ones below)
 
@@ -255,15 +255,21 @@ static_assert (__is_trivially_constructible (Fn) && __is_trivial (Fn), "Fn: triv
 
 namespace game::bi
 {
-// Preference `h` as `player` chose it: their own when they sent it, else (a bot, one just joined, single player) the
-// server's.
-inline float clientpref (game::Ent player, game::PrefHandle h)
+// Per-player preference `p` (qvr::PrefCvar: how a player holds, reloads, grabs, moves) as `player` chose it: their own when
+// they sent it, else (a bot, one just joined, single player) the server's.
+inline float clientpref (game::Ent player, const qvr::PrefCvar& p)
 {
-	return VR_QC_ClientPref (player.ofs (), h.handle);
+	return qvr::clientprefs::of (p, player.ed ());
 }
 // ... this game's own setting, nobody's in particular: what a test puts back, what a map's load goes by.
-inline float hostpref (game::PrefHandle h)
+inline float hostpref (const qvr::PrefCvar& p)
 {
-	return qbi::cvar_hget (h.handle);
+	return p.ofThisSeat ();
+}
+// A setting with no variable of its own, by name: a data file's (quakevr/data), a client's on a dedicated server. Any
+// other is read as itself: qvr::vr_x.value, or an engine's ::skill.value (the build's view declares the ones a file names).
+inline float setting (const char* name)
+{
+	return VR_QC_Setting (name);
 }
 } // namespace game::bi

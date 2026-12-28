@@ -94,7 +94,7 @@ void weapon_crowbar (Ent self)
 void W_CrowbarMelee (float xHand)
 {
 	QCPP_FN (W_CrowbarMelee);
-	float xdmg = qc::VRMeleeDmg (game::self (), xHand, qbi::cvar_hget (G->cvarh_vr_crowbar_damage));
+	float xdmg = qc::VRMeleeDmg (game::self (), xHand, qvr::vr_crowbar_damage.value);
 	if (!QI (qc::VRDoMeleeAttackTracelineFor (game::self (), xHand, 22.0f, 30.0f)))
 	{
 		return;

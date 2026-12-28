@@ -23,7 +23,6 @@
 #include "game_ent.h"
 #include "console.h"
 #include "../vr/vr_box3d.hpp"
-#include "../vr/cvars/vr_cvars_knockdown.hpp"
 
 #ifdef QVR_TESTS
 

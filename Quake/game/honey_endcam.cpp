@@ -36,9 +36,9 @@ void info_endcam (Ent self)
 void clear_idlescale ()
 {
 	QCPP_FN (clear_idlescale);
-	QSETF (G->endcam, fld::pos1_x, 394830, qbi::cvar_hget (G->cvarh_v_iyaw_level));
-	QSETF (G->endcam, fld::pos1_y, 394834, qbi::cvar_hget (G->cvarh_v_iroll_level));
-	QSETF (G->endcam, fld::pos1_z, 394838, qbi::cvar_hget (G->cvarh_v_ipitch_level));
+	QSETF (G->endcam, fld::pos1_x, 394830, bi::setting ("v_iyaw_level"));
+	QSETF (G->endcam, fld::pos1_y, 394834, bi::setting ("v_iroll_level"));
+	QSETF (G->endcam, fld::pos1_z, 394838, bi::setting ("v_ipitch_level"));
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && (p != G->world.ofs ()))
 	{

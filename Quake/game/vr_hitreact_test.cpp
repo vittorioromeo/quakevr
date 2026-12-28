@@ -35,7 +35,7 @@ void VR_TestHit_Frame ()
 		                         E (E (G->vr_hr_watch)->enemy)->classname.bits (),
 		                         E (G->vr_hr_watch)->attack_state));
 	}
-	float want = qbi::cvar_hget (G->cvarh_vr_test_hit);
+	float want = qvr::vr_test_hit.value;
 	if (want < 1.0f)
 	{
 		QCPP_LEAVE ();
@@ -43,7 +43,7 @@ void VR_TestHit_Frame ()
 	}
 	bi::cvar_set (QS ("vr_test_hit"), QS ("0"));
 	int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
-	float all = qbi::cvar_hget (G->cvarh_vr_test_hit_all);
+	float all = qvr::vr_test_hit_all.value;
 	int best = G->world.ofs ();
 	float bestD = 100000.0f;
 	float count = 0.0f;
@@ -122,12 +122,12 @@ void VR_TestHit_One (Ent pl, Ent best, float part)
 	qc::VR_Hit_End ();
 	qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, -1.0f, at, dir);
 	qc::VR_Hit_SetZone (best, part, at);
-	if ((qbi::cvar_hget (G->cvarh_vr_test_hit_watch) > 0.0f) && !qbi::cvar_hget (G->cvarh_vr_test_hit_all))
+	if ((qvr::vr_test_hit_watch.value > 0.0f) && !qvr::vr_test_hit_all.value)
 	{
 		G->vr_hr_watch = best;
-		G->vr_hr_watch_until = G->time + qbi::cvar_hget (G->cvarh_vr_test_hit_watch);
+		G->vr_hr_watch_until = G->time + qvr::vr_test_hit_watch.value;
 	}
-	float dmg = qbi::min_ (qbi::cvar_hget (G->cvarh_vr_test_hit_damage), E (best)->health - 1.0f);
+	float dmg = qbi::min_ (qvr::vr_test_hit_damage.value, E (best)->health - 1.0f);
 	bi::dprint (bi::sprintf (QS ("test hit: %s at %v (health %g) struck %g at %v for %g\n"),
 	                         E (best)->classname.bits (),
 	                         E (best)->origin,
@@ -137,7 +137,7 @@ void VR_TestHit_One (Ent pl, Ent best, float part)
 	                         dmg));
 	if (dmg > 0.0f)
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_test_hit_calm) != 0.0f)
+		if (qvr::vr_test_hit_calm.value != 0.0f)
 		{
 			best.set (&qfields::pain_finished, G->time + 5.0f);
 			qc::T_Damage (best, pl, G->world, dmg);

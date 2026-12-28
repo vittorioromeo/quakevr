@@ -18,8 +18,6 @@
 #include "gview/vr_loadouts_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
-#include "../vr/cvars/vr_cvars_agrunt.hpp"
-#include "../vr/cvars/vr_cvars_misc_a.hpp"
 #include "../vr/vr_loadouts.hpp"
 
 #ifdef QVR_TESTS

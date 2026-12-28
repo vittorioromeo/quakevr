@@ -416,7 +416,7 @@ void MGH_TestFrame ()
 	{
 		qc::MGH_TestMonitor ();
 	}
-	request = qbi::cvar_hget (G->cvarh_vr_mg_horde_test);
+	request = qvr::vr_mg_horde_test.value;
 	if (!QI (request))
 	{
 		return;

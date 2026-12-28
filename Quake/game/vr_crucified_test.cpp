@@ -12,7 +12,6 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
-#include "../vr/cvars/vr_cvars_misc_c.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
 #ifdef QVR_TESTS

@@ -16,7 +16,6 @@
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_wpnholster.h"
 #include "gview/vr_sysprefs_test.h"
-#include "../vr/tunables/vr_tunables_misc_p.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
@@ -90,7 +89,7 @@ float damageWith (Ent e, float weaponMult, float propMult)
 void throwMults (Ent p)
 {
 	QCPP_VM ();
-	const float weaponWas = qbi::cvar_hget (G->cvarh_vr_weapon_throw_damage_mult);
+	const float weaponWas = qvr::vr_weapon_throw_damage_mult.value;
 	const float propWas = qvr::vr_prop_throw_damage_mult.value;
 	const glm::vec3 at = p->origin + glm::vec3 (0.0f, 0.0f, 256.0f); // (out of the way: removed this frame)
 	const Ent gun = bi::spawn ();
@@ -106,7 +105,7 @@ void throwMults (Ent p)
 	bi::setorigin (barrel, at + glm::vec3 (64.0f, 0.0f, 0.0f));
 	qc::vr_barrel (barrel);
 	qc::SetThrownWeaponDealDamage (barrel, 1.0f); // (as VR_Carry_Throw marks a thrown prop: vr_carry_throw_damage's)
-	qc::SetThrownWeaponBaseDamage (barrel, qbi::cvar_hget (G->cvarh_vr_carry_throw_damage));
+	qc::SetThrownWeaponBaseDamage (barrel, qvr::vr_carry_throw_damage.value);
 
 	const float gun1 = damageWith (gun, 1.0f, 1.0f), barrel1 = damageWith (barrel, 1.0f, 1.0f);
 	const float gunW = damageWith (gun, 2.0f, 1.0f), barrelW = damageWith (barrel, 2.0f, 1.0f);
@@ -150,7 +149,7 @@ void begin ()
 	const Ent p (spt.player);
 	throwMults (p);
 	// drawngate: an armed grunt ahead (the armed humanoid tests' own spawn), drawn (vr_mock_fast 2 draws nothing)
-	spt.mockFastWas = qbi::cvar_hget (G->cvarh_vr_mock_fast);
+	spt.mockFastWas = qvr::vr_mock_fast.value;
 	if (spt.mockFastWas >= 2.0f)
 	{
 		setCvar ("vr_mock_fast", 1.0f);

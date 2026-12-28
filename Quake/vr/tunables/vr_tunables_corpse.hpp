@@ -5,11 +5,6 @@
 
 #include "../vr_tunable_type.hpp"
 
-// The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
-#ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "ca340d29a3b407ac")
-#endif
-
 namespace qvr
 {
 
@@ -47,39 +42,38 @@ inline constexpr Tunable vr_corpse_dmg_bash{"vr_corpse_dmg_bash", "1", tunableVa
 inline constexpr Tunable vr_corpse_dmg_other{"vr_corpse_dmg_other", "1", tunableValue("1")};
 inline constexpr Tunable vr_corpse_placed_wake{"vr_corpse_placed_wake", "160", tunableValue("160")};
 #else
-extern Tunable tunables[4037]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_corpse_health_mult = tunables[466];
-inline constexpr Tunable& vr_corpse_collide_mass = tunables[467];
-inline constexpr Tunable& vr_corpse_collide_friction = tunables[468];
-inline constexpr Tunable& vr_corpse_health_grunt = tunables[469];
-inline constexpr Tunable& vr_corpse_health_enforcer = tunables[470];
-inline constexpr Tunable& vr_corpse_health_dog = tunables[471];
-inline constexpr Tunable& vr_corpse_health_fiend = tunables[472];
-inline constexpr Tunable& vr_corpse_health_ogre = tunables[473];
-inline constexpr Tunable& vr_corpse_health_knight = tunables[474];
-inline constexpr Tunable& vr_corpse_health_hellknight = tunables[475];
-inline constexpr Tunable& vr_corpse_health_vore = tunables[476];
-inline constexpr Tunable& vr_corpse_health_shambler = tunables[477];
-inline constexpr Tunable& vr_corpse_health_scrag = tunables[478];
-inline constexpr Tunable& vr_corpse_health_fish = tunables[479];
-inline constexpr Tunable& vr_corpse_health_zombie = tunables[480];
-inline constexpr Tunable& vr_corpse_health_mummy = tunables[481];
-inline constexpr Tunable& vr_corpse_health_gremlin = tunables[482];
-inline constexpr Tunable& vr_corpse_health_scourge = tunables[483];
-inline constexpr Tunable& vr_corpse_health_eel = tunables[484];
-inline constexpr Tunable& vr_corpse_dmg_shots = tunables[485];
-inline constexpr Tunable& vr_corpse_dmg_nails = tunables[486];
-inline constexpr Tunable& vr_corpse_dmg_explosions = tunables[487];
-inline constexpr Tunable& vr_corpse_dmg_lightning = tunables[488];
-inline constexpr Tunable& vr_corpse_dmg_blunt = tunables[489];
-inline constexpr Tunable& vr_corpse_dmg_fists = tunables[490];
-inline constexpr Tunable& vr_corpse_dmg_blades = tunables[491];
-inline constexpr Tunable& vr_corpse_dmg_chainsaw = tunables[492];
-inline constexpr Tunable& vr_corpse_dmg_props = tunables[493];
-inline constexpr Tunable& vr_corpse_dmg_fire = tunables[494];
-inline constexpr Tunable& vr_corpse_dmg_bash = tunables[495];
-inline constexpr Tunable& vr_corpse_dmg_other = tunables[496];
-inline constexpr Tunable& vr_corpse_placed_wake = tunables[497];
+extern Tunable vr_corpse_health_mult;
+extern Tunable vr_corpse_collide_mass;
+extern Tunable vr_corpse_collide_friction;
+extern Tunable vr_corpse_health_grunt;
+extern Tunable vr_corpse_health_enforcer;
+extern Tunable vr_corpse_health_dog;
+extern Tunable vr_corpse_health_fiend;
+extern Tunable vr_corpse_health_ogre;
+extern Tunable vr_corpse_health_knight;
+extern Tunable vr_corpse_health_hellknight;
+extern Tunable vr_corpse_health_vore;
+extern Tunable vr_corpse_health_shambler;
+extern Tunable vr_corpse_health_scrag;
+extern Tunable vr_corpse_health_fish;
+extern Tunable vr_corpse_health_zombie;
+extern Tunable vr_corpse_health_mummy;
+extern Tunable vr_corpse_health_gremlin;
+extern Tunable vr_corpse_health_scourge;
+extern Tunable vr_corpse_health_eel;
+extern Tunable vr_corpse_dmg_shots;
+extern Tunable vr_corpse_dmg_nails;
+extern Tunable vr_corpse_dmg_explosions;
+extern Tunable vr_corpse_dmg_lightning;
+extern Tunable vr_corpse_dmg_blunt;
+extern Tunable vr_corpse_dmg_fists;
+extern Tunable vr_corpse_dmg_blades;
+extern Tunable vr_corpse_dmg_chainsaw;
+extern Tunable vr_corpse_dmg_props;
+extern Tunable vr_corpse_dmg_fire;
+extern Tunable vr_corpse_dmg_bash;
+extern Tunable vr_corpse_dmg_other;
+extern Tunable vr_corpse_placed_wake;
 #endif
 
 } // namespace qvr

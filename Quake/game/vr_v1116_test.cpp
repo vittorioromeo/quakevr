@@ -194,7 +194,7 @@ void VR_V16_Saw (Ent p)
 			// (down: killed as it lies)
 			qc::T_Damage (G->vr_v16_g, p, p, E (G->vr_v16_g)->health + 5.0f);
 		}
-		// (watercrash) was: if(time < vr_v16_t0 + cvar_hget(cvarh_vr_chainsaw_drop_run) + 1.5) return;
+		// (watercrash) was: if(time < vr_v16_t0 + vr_chainsaw_drop_run + 1.5) return;
 		// A chainsaw dropped running runs on, then stalls (vr_chainsaw_drop_run after it was let go): the check once no
 		// engine runs any more, not at a time counted from the hit. A grunt killed standing keeps its grip for a while
 		// as it dies (deathgun: 1.2 s), so its chainsaw was let go 1.7 s into shoved_then_killed and stalled a quarter
@@ -277,7 +277,7 @@ void VR_V1116Test_Frame ()
 {
 	QCPP_FN (VR_V1116Test_Frame);
 	int ternary;
-	float ask = qbi::cvar_hget (G->cvarh_vr_v1116_test);
+	float ask = qvr::vr_v1116_test.value;
 	if (ask && (!G->vr_v16_on))
 	{
 		G->vr_v16_on = ask;

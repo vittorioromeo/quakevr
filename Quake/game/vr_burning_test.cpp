@@ -37,7 +37,7 @@ void VR_Burn_TestPieces ()
 	float burning = 0.0f;
 	// pieces with another piece or a crate within Pieces Catch Within (their boxes)
 	float near_ = 0.0f;
-	float gap = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_burn_piece_gap));
+	float gap = qbi::max_ (0.0f, qvr::vr_burn_piece_gap.value);
 	int e = bi::find (G->world, fld::classname, QS ("vr_crate_piece")).ofs ();
 	while (frame.turn () && e)
 	{
@@ -198,7 +198,7 @@ void VR_Burn_TestFrame ()
 	QCPP_FN (VR_Burn_TestFrame);
 	float t4;
 	int nl;
-	float ask = qbi::cvar_hget (G->cvarh_vr_burn_test);
+	float ask = qvr::vr_burn_test.value;
 	if (!QI (ask))
 	{
 		return;

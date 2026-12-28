@@ -72,7 +72,7 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 	                                             float (!(!(float)((int)E (xEntPlayer)->vrbits0 & 16))),
 	                                             t14,
 	                                             t15);
-	if ((qbi::cvar_hget (G->cvarh_vr_debug_carry) >= 2.0f) &&
+	if ((qvr::vr_debug_carry.value >= 2.0f) &&
 	    ((!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING))) !=
 	     (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_PREVGRABBING)))))
 	{
@@ -82,7 +82,7 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 		bi::dprint (
 		    bi::sprintf (QS ("grip: %s's main hand %s at %.3f\n"), E (xEntPlayer)->netname.bits (), ternary, G->time));
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_debug_carry) >= 2.0f &&
+	if (qvr::vr_debug_carry.value >= 2.0f &&
 	    (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) !=
 	        (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_PREVGRABBING))))
 	{
@@ -133,7 +133,7 @@ float VR_PouchTrig_Mode (game::Ent p)
 	QCPP_VM ();
 	if (qc::VR_FlatPlay (p) != 0.0f)
 		return 0.0f;
-	return bi::clientpref (p, G->cvarh_vr_pouch_grab_button);
+	return bi::clientpref (p, qvr::vr_pouch_grab_button);
 }
 
 // Each frame before the hands' (VR_HandGrabUtil_UpdateState): each trigger's press, when it starts a take (only an

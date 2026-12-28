@@ -174,12 +174,12 @@ void VR_FA_Frame ()
 		go.z = 0.0f;
 		go = qbi::normalize (go);
 		float fly = qk::VR_FA_FROM / (qk::VR_ET_SPEED * qc::VRMetersToUnits ());
-		float drop = ((0.5f * qbi::cvar_hget (G->cvarh_sv_gravity)) * fly) * fly;
+		float drop = ((0.5f * ::sv_gravity.value) * fly) * fly;
 		// (the head: its blow kills, as decap_test.sh's `thrown`)
 		Ent (m).set (&qfields::health, head != 0.0f ? 1.0f : qbi::max_ (E (m)->health, 500.0f));
 		if (!QI (head))
 		{
-			G->vr_fa_keepcut = qbi::cvar_hget (G->cvarh_vr_decap_thrown);
+			G->vr_fa_keepcut = qvr::vr_decap_thrown.value;
 			bi::cvar_set (QS ("vr_decap_thrown"), QS ("0"));
 		}
 		G->vr_fa_model = E (m)->modelindex;

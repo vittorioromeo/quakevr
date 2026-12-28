@@ -62,8 +62,7 @@ Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 		// setorigin(g, g.origin - '0 0 1' * VR_AS_RISE);
 		bi::setorigin (Ent (g_), E (g_)->origin - glm::vec3 (0.0f, 0.0f, 20.0f));
 		Ent (g_).set (&qfields::velocity,
-		              glm::vec3 (0.0f, 0.0f, 1.0f) *
-		                  qbi::sqrt (((2.0f * qbi::cvar_hget (G->cvarh_sv_gravity)) * gs) * qk::VR_AS_RISE));
+		              glm::vec3 (0.0f, 0.0f, 1.0f) * qbi::sqrt (((2.0f * ::sv_gravity.value) * gs) * qk::VR_AS_RISE));
 		G->vr_as_owned = E (g_)->owner == p;
 	}
 	return Ent (g_);

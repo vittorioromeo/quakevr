@@ -1937,8 +1937,7 @@ void MGH_PlacePickup (Ent item, float kind)
 	item.set (&qfields::handtouch, E (item)->touch);
 	if ((kind == 1.0f) || (kind == 2.0f))
 	{
-		if ((kind == 1.0f ? qbi::cvar_hget (G->cvarh_vr_forcegrabbable_ammo_boxes)
-		                  : qbi::cvar_hget (G->cvarh_vr_forcegrabbable_health_boxes)) != 0.0f)
+		if ((kind == 1.0f ? qvr::vr_forcegrabbable_ammo_boxes.value : qvr::vr_forcegrabbable_health_boxes.value) != 0.0f)
 		{
 			qc::MakeItemGrabbable (game::self ());
 		}

@@ -17,8 +17,6 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
-#include "../vr/cvars/vr_cvars_test.hpp"
-#include "../vr/cvars/vr_cvars_misc_h.hpp"
 #include "../vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -143,7 +141,7 @@ void VR_HUMS_Frame ()
 	{
 		if (hs.phase == 0)
 		{
-			hs.keepElite = qbi::cvar_hget (G->cvarh_vr_elite_spawn_chance);
+			hs.keepElite = qvr::vr_elite_spawn_chance.value;
 			hs.keepFlags = E (p)->flags;
 			SetCvar ("vr_elite_spawn_chance", 0.0f);
 			// (fr_foes: the settings reset, as resetall and a batch's next case do: the Texture Studio's sliders at their

@@ -661,7 +661,7 @@ struct qfields
 	float vr_ad_headu; // 859
 	float vr_ad_headr; // 860
 	float vr_ad_headl; // 861
-	float vr_ad_corpseh; // 862
+	float vr_ad_corpse; // 862
 	float vr_ag; // 863
 	float vr_ag_kind; // 864
 	float vr_ag_wid; // 865
@@ -815,7 +815,7 @@ struct qfields
 	glm::vec3 vr_kd_mins; // 1049
 	glm::vec3 vr_kd_maxs; // 1052
 	float vr_kd_movetype; // 1055
-	float vr_kd_chance_h; // 1056
+	float vr_kd_can; // 1056
 	float vr_kd_frame; // 1057
 	float vr_kd_frame2; // 1058
 	game::Fn vr_kd_getup; // 1059

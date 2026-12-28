@@ -160,7 +160,7 @@ void VR_FlatMoveTest_Frame ()
 {
 	QCPP_FN (VR_FlatMoveTest_Frame);
 	glm::vec3 v0;
-	float ask = qbi::cvar_hget (G->cvarh_vr_flatmove_test);
+	float ask = qvr::vr_flatmove_test.value;
 	if (!QI (ask))
 	{
 		G->vr_fmt_on = 0.0f;

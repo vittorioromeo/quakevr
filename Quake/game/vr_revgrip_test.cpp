@@ -412,7 +412,7 @@ void VR_RG_Frame ()
 				return;
 			}
 			int way = target != 0.0f ? QS ("upright to reversed").id () : QS ("reversed to upright").id ();
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_revgrip_flip_time);
+			F (OFS_RETURN) = qvr::vr_revgrip_flip_time.value;
 			qc::VR_Test_Print (game::Str (QI (
 			    bi::sprintf (QS ("revgrip: the flip %s drawn part way on %g frames (%g frames at 72/s for %.2f s)\n"),
 			                 way,
@@ -536,10 +536,9 @@ void VR_RG_Frame ()
 		}
 		if ((G->vr_et_s == 10.0f) && (t > 0.600000024f))
 		{
-			float hoff = qbi::cvar_hget (G->cvarh_vr_embed_probe_hoff);
-			float hturn = qbi::cvar_hget (G->cvarh_vr_embed_probe_hturn);
-			t9 = (qbi::cvar_hget (G->cvarh_vr_embed_probe_on) > 0.0f) && (hoff >= 0.0f) && (hoff < 0.300000012f) &&
-			     (hturn < 2.0f);
+			float hoff = qvr::vr_embed_probe_hoff.value;
+			float hturn = qvr::vr_embed_probe_hturn.value;
+			t9 = (qvr::vr_embed_probe_on.value > 0.0f) && (hoff >= 0.0f) && (hoff < 0.300000012f) && (hturn < 2.0f);
 			bi::sprintf (QS ("in the body: the hand on the reversed handle is drawn as it held the sword (%.2f cm, %.2f degrees off; under 0.3, 2)"),
 			             hoff,
 			             hturn);

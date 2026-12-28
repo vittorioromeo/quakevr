@@ -76,7 +76,7 @@ void VR_STT7_Stage (float xStage)
 float VR_STT7_InLiveBy (Ent m, float xExtra)
 {
 	QCPP_FN (VR_STT7_InLiveBy);
-	float g_ = qbi::cvar_hget (G->cvarh_vr_shaft_margin) + xExtra;
+	float g_ = qvr::vr_shaft_margin.value + xExtra;
 	glm::vec3 lo = E (G->stt7_plat)->absmin;
 	glm::vec3 hi = E (G->stt7_plat)->absmax;
 	float zlo = E (G->stt7_plat)->pos2.z + E (G->stt7_plat)->mins.z;
@@ -484,7 +484,7 @@ void VR_STT7_Frame ()
 			{
 				return;
 			}
-			t0 = 0.0f - qbi::cvar_hget (G->cvarh_vr_shaft_margin);
+			t0 = 0.0f - qvr::vr_shaft_margin.value;
 			t0 = !qc::VR_STT7_InLiveBy (G->stt7_m, t0);
 			I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 			t1 = QI (F (OFS_RETURN));

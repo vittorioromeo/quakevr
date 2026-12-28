@@ -338,7 +338,7 @@ void lavaman_awake (Ent self)
 	                                             : QS ("progs/lavaman.mdl").id ()));
 	bi::setsize (self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 48.0f));
-	self.set (&qfields::health, 1250.0f + (250.0f * qbi::cvar_hget (G->cvarh_skill)));
+	self.set (&qfields::health, 1250.0f + (250.0f * ::skill.value));
 	self.set (&qfields::th_stand, game::Fn (fnum::lavaman_idle1));
 	self.set (&qfields::th_walk, game::Fn (fnum::lavaman_walk1));
 	self.set (&qfields::th_run, game::Fn (fnum::lavaman_walk1));

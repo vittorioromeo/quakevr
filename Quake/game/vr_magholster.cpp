@@ -12,7 +12,6 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_mag_return.hpp"
-#include "../vr/tunables/vr_tunables_misc_m.hpp"
 #include "vr/vr_weapon_ids.h"
 
 namespace
@@ -120,7 +119,7 @@ void VR_MagHolster_DrawSound (Ent ent, float, float hs, Ent inst)
 {
 	QCPP_FN (VR_MagHolster_DrawSound);
 	float s = qc::VR_MagHolster_SlotOf (hs);
-	float dv = qbi::min_ (1.0f, qbi::cvar_hget (G->cvarh_vr_magholster_draw_volume));
+	float dv = qbi::min_ (1.0f, qvr::vr_magholster_draw_volume.value);
 	float t1 = QCPP_ENOT (inst);
 	bool t0 = (s < 0.0f) || t1;
 	if (!t0)
@@ -381,7 +380,7 @@ void VR_MagHolster_Launch (Ent self, Ent e, float s, game::Str why)
 	e.set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	float t0 = self->vr_mag_flying;
 	self.set (&qfields::vr_mag_flying, (float)((int)t0 | (int)qc::VR_MagHolster_Bit (s)));
-	float zv = qbi::min_ (1.0f, qbi::cvar_hget (G->cvarh_vr_magholster_zip_volume));
+	float zv = qbi::min_ (1.0f, qvr::vr_magholster_zip_volume.value);
 	if (zv > 0.0f)
 	{
 		qc::VR_SoundVaried (self, qk::CHAN_AUTO, QS ("vr/magholster_zip.wav"), zv, qk::ATTN_NORM);
@@ -411,7 +410,7 @@ glm::vec3 VR_MagHolster_FlyPoint (Ent e, glm::vec3 xHome, float t)
 void VR_MagHolster_Fly (Ent self, Ent e, float s)
 {
 	QCPP_FN (VR_MagHolster_Fly);
-	float flight = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_magholster_flight_time));
+	float flight = qbi::max_ (0.0500000007f, qvr::vr_magholster_flight_time.value);
 	float t = (G->time - E (e)->vr_mag_fly) / flight;
 	if (t >= 1.0f)
 	{
@@ -561,7 +560,7 @@ void VR_MagHolster_Watch (Ent self, float s, float xNow)
 	{
 		Ent (e).set (&qfields::vr_mag_since, G->time);
 	}
-	float land = qbi::cvar_hget (G->cvarh_vr_magholster_land_time);
+	float land = qvr::vr_magholster_land_time.value;
 	float landed = 1.0f;
 	if (land > 0.0f)
 	{
@@ -591,8 +590,8 @@ void VR_MagHolster_Watch (Ent self, float s, float xNow)
 		// (a force grab pulls it; the holster is taken: it waits)
 		return;
 	}
-	float after = qbi::cvar_hget (G->cvarh_vr_magholster_return_time);
-	t0 = qbi::cvar_hget (G->cvarh_vr_magholster_return_distance);
+	float after = qvr::vr_magholster_return_time.value;
+	t0 = qvr::vr_magholster_return_distance.value;
 	float beyond = t0 * qc::VRMetersToUnits ();
 	if (xNow != 0.0f)
 	{
@@ -631,8 +630,8 @@ void VR_MagHolster_Frame (Ent self)
 {
 	QCPP_FN (VR_MagHolster_Frame);
 	float press = bi::magholsterpoll (self);
-	// if(!cvar_hget(cvarh_vr_magholster) || self.health <= 0)
-	if (!qbi::cvar_hget (G->cvarh_vr_magholster) || (self->health <= 0.0f))
+	// if(!vr_magholster || self.health <= 0)
+	if (!qvr::vr_magholster.value || (self->health <= 0.0f))
 	{
 		// (the bindings kept; nothing comes back)
 		return;
@@ -673,7 +672,7 @@ void VR_MagHolster_EncodeParms (Ent self)
 	while (frame.turn () && (s < 6.0f))
 	{
 		float uid = qc::VR_MagHolster_Bound (self, s);
-		float t0 = (uid && !qc::VR_MagHolster_Carried (self, uid)) && qbi::cvar_hget (G->cvarh_vr_magholster);
+		float t0 = (uid && !qc::VR_MagHolster_Carried (self, uid)) && qvr::vr_magholster.value;
 		if (QI (t0))
 		{
 			t1 = qc::getHolsterWeapon (self, qc::VR_MagHolster_Hotspot (s)) == WID_FIST;

@@ -55,7 +55,7 @@ void misc_corpse (Ent self)
 void VR_MG_PlacedBody (Ent self)
 {
 	QCPP_FN (VR_MG_PlacedBody);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_corpse_placed)))
+	if (!QI (qvr::vr_corpse_placed.value))
 	{
 		return;
 	}

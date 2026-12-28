@@ -29,8 +29,8 @@ namespace qc
 float VR_FlatHolsters (Ent p)
 {
 	QCPP_FN (VR_FlatHolsters);
-	// return VR_FlatPlay(p) && clientpref(p, cvarh_vr_flat_holsters) != 0;
-	return qc::VR_FlatPlay (p) && (bi::clientpref (p, G->cvarh_vr_flat_holsters) != 0.0f);
+	// return VR_FlatPlay(p) && clientpref(p, vr_flat_holsters) != 0;
+	return qc::VR_FlatPlay (p) && (bi::clientpref (p, qvr::vr_flat_holsters) != 0.0f);
 }
 
 // vr_flatholster.qc:41
@@ -136,7 +136,7 @@ void VR_FlatHolster_Drop (Ent self, float hs)
 	int inst = qc::VRGetEntHolsterWeaponInst (self, hs).ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * self->v_angle.y);
 	glm::vec3 v0 = self->origin;
-	glm::vec3 org = (v0 + (G->v_forward * bi::clientpref (self, G->cvarh_vr_flat_holster_drop_ahead))) +
+	glm::vec3 org = (v0 + (G->v_forward * bi::clientpref (self, qvr::vr_flat_holster_drop_ahead))) +
 	                glm::vec3 (0.0f, 0.0f, 8.0f);
 	bi::traceline (self->origin + glm::vec3 (0.0f, 0.0f, 8.0f), org, 1.0f, self);
 	// (short of a wall)
@@ -304,7 +304,7 @@ void VR_FlatHolster_Unload (float xHand)
 	qc::VRHandStopFiring (G->self, xHand);
 	qc::VR_Reload_AmmoChanged (G->self);
 	qc::W_SetCurrentAmmoFor (self, xHand);
-	float vol = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_unload_volume)));
+	float vol = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_flat_unload_volume.value));
 	if (vol > 0.0f)
 	{
 		qc::sound (G->self,

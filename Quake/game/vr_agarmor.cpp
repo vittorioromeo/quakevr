@@ -134,31 +134,17 @@ float VR_AgArmor_ShareOf (Ent e, float i)
 float VR_AgArmor_PoolScale (Ent e)
 {
 	QCPP_FN (VR_AgArmor_PoolScale);
-	float ternary, ternary_77502;
-	if (QCPP_SEQ (E (e)->classname, QS ("monster_dog")))
-	{
-		ternary = G->cvarh_vr_agarmor_pool_dog;
-	}
-	else
-	{
-		if (QCPP_SEQ (E (e)->classname, QS ("monster_ogre")))
-		{
-			ternary_77502 = G->cvarh_vr_agarmor_pool_ogre;
-		}
-		else
-		{
-			ternary_77502 = QCPP_SEQ (E (e)->classname, QS ("monster_wizard"))
-			                    ? G->cvarh_vr_agarmor_pool_scrag
-			                    : (QCPP_SEQ (E (e)->classname, QS ("monster_demon1")) ? G->cvarh_vr_agarmor_pool_fiend : 0.0f);
-		}
-		ternary = ternary_77502;
-	}
-	float h = ternary;
-	if (h != 0.0f)
-	{
-		return qbi::max_ (0.0f, qbi::cvar_hget (h));
-	}
-	return 1.0f;
+	const Str kind = E (e)->classname;
+	float scale = 1.0f;
+	if (QCPP_SEQ (kind, QS ("monster_dog")))
+		scale = qvr::vr_agarmor_pool_dog.value;
+	else if (QCPP_SEQ (kind, QS ("monster_ogre")))
+		scale = qvr::vr_agarmor_pool_ogre.value;
+	else if (QCPP_SEQ (kind, QS ("monster_wizard")))
+		scale = qvr::vr_agarmor_pool_scrag.value;
+	else if (QCPP_SEQ (kind, QS ("monster_demon1")))
+		scale = qvr::vr_agarmor_pool_fiend.value;
+	return qbi::max_ (0.0f, scale);
 }
 
 // vr_agarmor.qc:90
@@ -301,89 +287,15 @@ float VR_AgArmor_Rand (float k, glm::vec3 at)
 float VR_AgArmor_SkillValue (float sk, float what)
 {
 	QCPP_FN (VR_AgArmor_SkillValue);
-	float h, ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508,
-	    ternary_77509;
-	if (sk <= 0.0f)
-	{
-		if (what == 0.0f)
-		{
-			ternary = G->cvarh_vr_agarmor_skill0;
-		}
-		else
-		{
-			if (what == 1.0f)
-			{
-				ternary_77503 = G->cvarh_vr_agarmor_skill0_type;
-			}
-			else
-			{
-				ternary_77503 = G->cvarh_vr_agarmor_skill0_pieces;
-			}
-			ternary = ternary_77503;
-		}
-		h = ternary;
-	}
-	else if (sk == 1.0f)
-	{
-		if (what == 0.0f)
-		{
-			ternary_77504 = G->cvarh_vr_agarmor_skill1;
-		}
-		else
-		{
-			if (what == 1.0f)
-			{
-				ternary_77505 = G->cvarh_vr_agarmor_skill1_type;
-			}
-			else
-			{
-				ternary_77505 = G->cvarh_vr_agarmor_skill1_pieces;
-			}
-			ternary_77504 = ternary_77505;
-		}
-		h = ternary_77504;
-	}
-	else if (sk == 2.0f)
-	{
-		if (what == 0.0f)
-		{
-			ternary_77506 = G->cvarh_vr_agarmor_skill2;
-		}
-		else
-		{
-			if (what == 1.0f)
-			{
-				ternary_77507 = G->cvarh_vr_agarmor_skill2_type;
-			}
-			else
-			{
-				ternary_77507 = G->cvarh_vr_agarmor_skill2_pieces;
-			}
-			ternary_77506 = ternary_77507;
-		}
-		h = ternary_77506;
-	}
-	else
-	{
-		if (what == 0.0f)
-		{
-			ternary_77508 = G->cvarh_vr_agarmor_skill3;
-		}
-		else
-		{
-			if (what == 1.0f)
-			{
-				ternary_77509 = G->cvarh_vr_agarmor_skill3_type;
-			}
-			else
-			{
-				ternary_77509 = G->cvarh_vr_agarmor_skill3_pieces;
-			}
-			ternary_77508 = ternary_77509;
-		}
-		h = ternary_77508;
-	}
-	return qbi::cvar_hget (h);
+	// (by skill: the chance, the type, the pieces)
+	const float values[4][3] = {
+	    {qvr::vr_agarmor_skill0.value, qvr::vr_agarmor_skill0_type.value, qvr::vr_agarmor_skill0_pieces.value},
+	    {qvr::vr_agarmor_skill1.value, qvr::vr_agarmor_skill1_type.value, qvr::vr_agarmor_skill1_pieces.value},
+	    {qvr::vr_agarmor_skill2.value, qvr::vr_agarmor_skill2_type.value, qvr::vr_agarmor_skill2_pieces.value},
+	    {qvr::vr_agarmor_skill3.value, qvr::vr_agarmor_skill3_type.value, qvr::vr_agarmor_skill3_pieces.value},
+	};
+	const int skill = sk <= 0.0f ? 0 : sk == 1.0f ? 1 : sk == 2.0f ? 2 : 3;
+	return values[skill][what == 0.0f ? 0 : what == 1.0f ? 1 : 2];
 }
 
 // vr_agarmor.qc:211
@@ -398,10 +310,10 @@ void VR_AgArmor_Roll (float sk, glm::vec3 at)
 	sk = qbi::max_ (0.0f, qbi::min_ (3.0f, qbi::floor (sk)));
 	chance = qc::VR_AgArmor_SkillValue (sk, 0.0f);
 	// (Armored Foes: one the skill left bare armoured after all, at this chance)
-	t0 = qbi::cvar_hget (G->cvarh_vr_run_armoredfoes) != 0.0f;
+	t0 = qvr::vr_run_armoredfoes.value != 0.0f;
 	if (QI (t0))
 	{
-		boost = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_armoredfoes_chance)));
+		boost = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_armoredfoes_chance.value));
 		t0 = 1.0f - qbi::min_ (1.0f, qbi::max_ (0.0f, chance));
 		t1 = 1.0f - boost;
 		chance = 1.0f - (t0 * t1);
@@ -474,7 +386,7 @@ void VR_AgArmor_Spawn (Ent e)
 		// (P2: the enforcer too, by the same chances: no free set; the knights too (agent/dknight))
 		return;
 	}
-	qc::VR_AgArmor_Roll (qbi::cvar_hget (G->cvarh_skill), E (e)->origin);
+	qc::VR_AgArmor_Roll (::skill.value, E (e)->origin);
 	if (G->vr_ar_roll_type > 0.0f)
 	{
 		qc::VR_AgArmor_Give (e, G->vr_ar_roll_type, G->vr_ar_roll_mask);
@@ -891,7 +803,7 @@ void VR_AgArmor_PrecacheOf (Str base)
 		G->vr_ar_precached = G->vr_ar_precached + 1.0f;
 		i = i + 1.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_agarmor_split) != 0.0f)
+	if (qvr::vr_agarmor_split.value != 0.0f)
 	{
 		int t = bi::spawn ().ofs ();
 		Ent (t).set (&qfields::model, base);
@@ -959,13 +871,12 @@ float VR_BeastArmour_Precache (Ent e)
 void VR_BeastArmour_Spawn (Ent e)
 {
 	QCPP_FN (VR_BeastArmour_Spawn);
-	if (((!qbi::cvar_hget (G->cvarh_vr_agarmor_beasts) || G->deathmatch) || G->vr_ar_hold_roll ||
-	     (E (e)->vr_ar_type > 0.0f)) ||
+	if (((!qvr::vr_agarmor_beasts.value || G->deathmatch) || G->vr_ar_hold_roll || (E (e)->vr_ar_type > 0.0f)) ||
 	    !qc::VR_BeastArmour_Precache (e))
 	{
 		return;
 	}
-	qc::VR_AgArmor_Roll (qbi::cvar_hget (G->cvarh_skill), E (e)->origin);
+	qc::VR_AgArmor_Roll (::skill.value, E (e)->origin);
 	G->vr_ar_beast_rolls = G->vr_ar_beast_rolls + 1.0f;
 	if (G->vr_ar_roll_type > 0.0f)
 	{
@@ -982,9 +893,8 @@ void VR_BeastArmour_Spawn (Ent e)
 float VR_AgArmor_DebrisTime ()
 {
 	QCPP_FN (VR_AgArmor_DebrisTime);
-	// float() VR_AgArmor_DebrisTime = { return max(0.1, cvar_hget(cvarh_vr_agarmor_debris_time)); };
-	F (OFS_PARM0) = G->cvarh_vr_agarmor_debris_time;
-	QCPP_BUILTIN (236340, 1, 241); // cvar_hget
+	// float() VR_AgArmor_DebrisTime = { return max(0.1, vr_agarmor_debris_time); };
+	F (OFS_RETURN) = qvr::vr_agarmor_debris_time.value;
 	F (OFS_PARM0) = 0.100000001f;
 	F (OFS_PARM1) = F (OFS_RETURN);
 	QCPP_BUILTIN (236343, 2, 58); // max
@@ -1104,8 +1014,8 @@ Ent VR_AgArmor_DebrisAt (Ent e, float i, glm::vec3 at, glm::vec3 ang, glm::vec3 
 float VR_AgArmor_DebrisBroken (Ent e, Str whole, float type, float i, glm::vec3 at, glm::vec3 ang, glm::vec3 vel)
 {
 	QCPP_FN (VR_AgArmor_DebrisBroken);
-	// if(cvar_hget(cvarh_vr_agarmor_split) && i != VR_AR_HELMET && i < VR_AR_PIECES)
-	if (qbi::cvar_hget (G->cvarh_vr_agarmor_split) && (i != qk::VR_AR_HELMET) && (i < plateCount))
+	// if(vr_agarmor_split && i != VR_AR_HELMET && i < VR_AR_PIECES)
+	if (qvr::vr_agarmor_split.value && (i != qk::VR_AR_HELMET) && (i < plateCount))
 	{
 		int m0 = bi::limbmodel (e, qk::QVR_ARMOR_HALF - (2.0f * i)).id ();
 		int m1 = bi::limbmodel (e, (qk::QVR_ARMOR_HALF - (2.0f * i)) - 1.0f).id ();
@@ -1114,8 +1024,7 @@ float VR_AgArmor_DebrisBroken (Ent e, Str whole, float type, float i, glm::vec3 
 		if (QCPP_SNE (m0, QS ("")) && QCPP_SNE (m1, QS ("")) && qvne (a0, glm::vec3 (0.0f, 0.0f, 0.0f)) &&
 		    qvne (a1, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
-			glm::vec3 apart = qbi::normalize (a1 - a0) *
-			                  qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agarmor_split_impulse));
+			glm::vec3 apart = qbi::normalize (a1 - a0) * qbi::max_ (0.0f, qvr::vr_agarmor_split_impulse.value);
 			int h0 = qc::VR_AgArmor_DebrisOf (Str (m0), type, i, a0, ang, vel - apart).ofs ();
 			int h1 = qc::VR_AgArmor_DebrisOf (Str (m1), type, i, a1, ang, vel + apart).ofs ();
 			float n = 0.0f;
@@ -1205,13 +1114,9 @@ void VR_AgArmor_Break (Ent e, float i)
 	e.set (&qfields::vr_ar_mask, QF (t0) - t1);
 	// precache_sound(VR_AR_BREAK_SOUND);
 	bi::precache_sound (Str (G->VR_AR_BREAK_SOUND_));
-	// sound(e, CHAN_AUTO, VR_AR_BREAK_SOUND, max(0, min(4, cvar_hget(cvarh_vr_agrunt_armor_crack_volume))),
-	t0 = QI (qbi::max_ (0.0f, qbi::min_ (4.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_armor_crack_volume))));
-	qc::sound (e,
-	           0.0f,
-	           Str (G->VR_AR_BREAK_SOUND_),
-	           QF (t0),
-	           qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_armor_crack_attn)));
+	// sound(e, CHAN_AUTO, VR_AR_BREAK_SOUND, max(0, min(4, vr_agrunt_armor_crack_volume)),
+	t0 = QI (qbi::max_ (0.0f, qbi::min_ (4.0f, qvr::vr_agrunt_armor_crack_volume.value)));
+	qc::sound (e, 0.0f, Str (G->VR_AR_BREAK_SOUND_), QF (t0), qbi::max_ (0.0f, qvr::vr_agrunt_armor_crack_attn.value));
 	// vr_ar_break_sound_last = VR_AR_BREAK_SOUND;
 	G->vr_ar_break_sound_last = game::Str (G->VR_AR_BREAK_SOUND_);
 	qc::VR_AgArmor_Debris (e, i);
@@ -1431,7 +1336,7 @@ float VR_AgArmor_Holds (Ent e, float joint)
 	float t0 = (G->vr_ar_plate_hit_ent == e) && (G->vr_ar_plate_hit_time == G->time) && (E (e)->vr_ar_type > 0.0f);
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (joint == 0.0f ? G->cvarh_vr_agarmor_helmet_head : G->cvarh_vr_agarmor_block_cuts);
+		F (OFS_RETURN) = joint == 0.0f ? qvr::vr_agarmor_helmet_head.value : qvr::vr_agarmor_block_cuts.value;
 	}
 	if (t0 && F (OFS_RETURN))
 	{
@@ -1443,14 +1348,14 @@ float VR_AgArmor_Holds (Ent e, float joint)
 	}
 	if (joint == 0.0f)
 	{
-		t0 = qbi::cvar_hget (G->cvarh_vr_agarmor_helmet_head);
+		t0 = qvr::vr_agarmor_helmet_head.value;
 		if (t0 != 0.0f)
 		{
 			F (OFS_RETURN) = qc::VR_AgArmor_On (e, qk::VR_AR_HELMET);
 		}
 		return t0 && F (OFS_RETURN);
 	}
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_agarmor_block_cuts)))
+	if (!QI (qvr::vr_agarmor_block_cuts.value))
 	{
 		return 0.0f;
 	}
@@ -1520,7 +1425,7 @@ float VR_AgArmor_PushScale (Ent targ, glm::vec3 at, glm::vec3 dir)
 	{
 		return 1.0f;
 	}
-	return qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agarmor_impulse));
+	return qbi::max_ (0.0f, qvr::vr_agarmor_impulse.value);
 }
 
 // vr_agarmor.qc:890
@@ -1561,8 +1466,7 @@ float VR_AgArmor_HitFx (Ent targ, glm::vec3 org, glm::vec3 vel, float damage)
 	{
 		return 1.0f;
 	}
-	float through = qbi::max_ (0.0f, qc::VR_AgArmor_Through (targ, p, damage, qbi::cvar_hget (G->cvarh_vr_agarmor_rule))) /
-	                damage;
+	float through = qbi::max_ (0.0f, qc::VR_AgArmor_Through (targ, p, damage, qvr::vr_agarmor_rule.value)) / damage;
 	// (the blood's way: off the surface)
 	glm::vec3 out = qveq (vel, glm::vec3 (0.0f, 0.0f, 0.0f)) ? glm::vec3 (0.0f, 0.0f, 1.0f) : qbi::normalize (vel);
 	glm::vec3 v0 = (out + glm::vec3 (0.0f, 0.0f, 0.300000012f)) * 60.0f;
@@ -1616,7 +1520,7 @@ void VR_AgArmor_Guard (Ent targ)
 	}
 	if (G->vr_decap_limb < 0.0f)
 	{
-		float t0 = qbi::cvar_hget (G->cvarh_vr_agarmor_helmet_head);
+		float t0 = qvr::vr_agarmor_helmet_head.value;
 		if (t0 != 0.0f)
 		{
 			F (OFS_RETURN) = qc::VR_AgArmor_On (targ, qk::VR_AR_HELMET);
@@ -1628,7 +1532,7 @@ void VR_AgArmor_Guard (Ent targ)
 		}
 		return;
 	}
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_agarmor_block_cuts)))
+	if (!QI (qvr::vr_agarmor_block_cuts.value))
 	{
 		return;
 	}
@@ -1657,7 +1561,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 	           (targ == G->vr_ar_block_ent) && (G->time == G->vr_ar_block_time);
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
+		F (OFS_RETURN) = qvr::vr_agarmor_rule.value;
 	}
 	if (t0 && F (OFS_RETURN))
 	{
@@ -1699,13 +1603,13 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 			{
 				game::ref (G->vr_ar_share, p) = 1.0f;
 			}
-			float head = qbi::cvar_hget (G->cvarh_vr_headshot_mult);
-			// if(p == VR_AR_HELMET && VR_Hit_Zone(targ) == VR_REGION_HEAD && VR_AgArmor_On(targ, p) && cvar_hget(cvarh_vr_agarmor_helmet_head) &&
+			float head = qvr::vr_headshot_mult.value;
+			// if(p == VR_AR_HELMET && VR_Hit_Zone(targ) == VR_REGION_HEAD && VR_AgArmor_On(targ, p) && vr_agarmor_helmet_head &&
 			t0 = ((p == 1.0f && qc::VR_Hit_Zone (targ) == 1.0f) && qc::VR_AgArmor_On (targ, p)) &&
-			     qbi::cvar_hget (G->cvarh_vr_agarmor_helmet_head);
+			     qvr::vr_agarmor_helmet_head.value;
 			if (QI (t0))
 			{
-				F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_positional_damage);
+				F (OFS_RETURN) = qvr::vr_positional_damage.value;
 			}
 			t1 = head > 1.0f;
 			if ((t0 && F (OFS_RETURN)) && t1)
@@ -1782,7 +1686,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 		G->vr_ar_plate_hit_time = G->time;
 	}
 	float frac = qc::VR_AgArmor_Frac (E (targ)->vr_ar_type);
-	float rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
+	float rule = qvr::vr_agarmor_rule.value;
 	float saved = 0.0f;
 	// (1; the Survival Arena's Can Opener: a plate pays twice what it saves)
 	float cost = qc::VR_ARK_PlateCost (attacker);

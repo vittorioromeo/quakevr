@@ -128,7 +128,7 @@ void VR_OGFT_Frame ()
 	{
 		if ((G->vr_ogft_run == 0.0f) && (G->vr_ogft_kind == 0.0f))
 		{
-			G->vr_ogft_care = qbi::cvar_hget (G->cvarh_vr_ogre_friendly_care);
+			G->vr_ogft_care = qvr::vr_ogre_friendly_care.value;
 			G->vr_ogft_at = E (p)->origin;
 		}
 		if ((G->vr_ogft_kind == 1.0f) && !qc::MG3_RocketOgre_Available ())

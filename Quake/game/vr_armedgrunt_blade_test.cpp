@@ -255,9 +255,9 @@ void VR_AGBL_Frame ()
 	{
 		if (G->vr_agbl_case == 0.0f)
 		{
-			G->vr_agbl_keep_beat = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_beat);
-			G->vr_agbl_keep_parry = qbi::cvar_hget (G->cvarh_vr_agrunt_parry);
-			G->vr_agbl_keep_armor = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
+			G->vr_agbl_keep_beat = qvr::vr_agrunt_strike_beat.value;
+			G->vr_agbl_keep_parry = qvr::vr_agrunt_parry.value;
+			G->vr_agbl_keep_armor = qvr::vr_agarmor_rule.value;
 			bi::cvar_set (QS ("vr_agrunt_parry"), QS ("1"));
 			// (the armour rule's plates stay out of the damage cases: test 94's)
 			bi::cvar_set (QS ("vr_agarmor_rule"), QS ("0"));

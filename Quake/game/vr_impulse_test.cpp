@@ -86,7 +86,7 @@ float VR_TestImpulse ()
 		G->self = Ent (bi::spawn ().ofs ());
 		game::self ().set (&qfields::classname, QS ("monster_army"));
 		bi::setorigin (G->self, gruntAt);
-		gruntFacing = qbi::cvar_hget (G->cvarh_vr_test_spawn_facing);
+		gruntFacing = qvr::vr_test_spawn_facing.value;
 		t0 = (gruntFacing == 1.0f) || (gruntFacing == 2.0f);
 		t0 = t0 || (gruntFacing == 4.0f);
 		t1 = gruntFacing == 5.0f;
@@ -276,8 +276,8 @@ float VR_TestImpulse ()
 	{
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->v_viewangle.y);
 		v3 = E (G->self)->origin;
-		spawnAt = v3 + (G->v_forward * qbi::cvar_hget (G->cvarh_vr_test_spawn_dist));
-		spawnKind = qbi::cvar_hget (G->cvarh_vr_test_spawn);
+		spawnAt = v3 + (G->v_forward * qvr::vr_test_spawn_dist.value);
+		spawnKind = qvr::vr_test_spawn.value;
 		spawnPlayer = G->self.ofs ();
 		spawned = G->world.ofs ();
 		if ((spawnKind == 105.0f) || (spawnKind == 106.0f))
@@ -530,8 +530,8 @@ float VR_TestImpulse ()
 				G->self = G->world;
 			}
 			spawned = G->self.ofs ();
-			spawnYaw = qbi::cvar_hget (G->cvarh_vr_test_spawn_yaw);
-			spawnTilt = qbi::cvar_hget (G->cvarh_vr_test_spawn_tilt);
+			spawnYaw = qvr::vr_test_spawn_yaw.value;
+			spawnTilt = qvr::vr_test_spawn_tilt.value;
 			if ((spawnYaw != 0.0f) || (spawnTilt != 0.0f))
 			{
 				spawnMid = (E (G->self)->mins + E (G->self)->maxs) * 0.5f;
@@ -580,7 +580,7 @@ float VR_TestImpulse ()
 		}
 		else
 		{
-			spawnFacing = qbi::cvar_hget (G->cvarh_vr_test_spawn_facing);
+			spawnFacing = qvr::vr_test_spawn_facing.value;
 			// (given before its spawn function: its ideal_yaw too)
 			spawnFaceYaw = qc::VR_TestSpawn_FacingYaw (Ent (spawnPlayer));
 			spawned = qc::VR_Test_Spawn (Ent (spawnPlayer), spawnKind, spawnAt, spawnFaceYaw).ofs ();
@@ -601,19 +601,19 @@ float VR_TestImpulse ()
 		t4 = (spawned != G->world.ofs ()) && t5;
 		if (QI (t4))
 		{
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_test_spawn_dead);
+			F (OFS_RETURN) = qvr::vr_test_spawn_dead.value;
 		}
 		if (t4 && F (OFS_RETURN))
 		{
 			// (walkmonster_start gives it a moment later)
 			Ent (spawned).set (&qfields::takedamage, qk::DAMAGE_AIM);
-			if (qbi::cvar_hget (G->cvarh_vr_test_spawn_dead) == 3.0f && !qbi::cvar_hget (G->cvarh_vr_ragdoll))
+			if (qvr::vr_test_spawn_dead.value == 3.0f && !qvr::vr_ragdoll.value)
 			{
 				bi::cvar_set (QS ("vr_ragdoll"), QS ("1"));
 				bi::dprint (QS ("vr_test_spawn_dead 3: ragdolls on (vr_ragdoll 1)\n"));
 			}
 			t4 = E (spawned)->health;
-			t5 = qbi::cvar_hget (G->cvarh_vr_test_spawn_dead) == 2.0f;
+			t5 = qvr::vr_test_spawn_dead.value == 2.0f;
 			if (QI (t5))
 			{
 				ternary_77550 = 100.0f;
@@ -628,7 +628,7 @@ float VR_TestImpulse ()
 		t4 = (spawned != G->world.ofs ()) && t5;
 		if (QI (t4))
 		{
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_test_spawn_hold);
+			F (OFS_RETURN) = qvr::vr_test_spawn_hold.value;
 		}
 		if (t4 && F (OFS_RETURN))
 		{
@@ -696,9 +696,9 @@ float VR_TestImpulse ()
 			bi::setorigin (Ent (newest), (E (G->self)->handpos * 0.0f) + (E (G->self)->offhandpos * 1.0f));
 			qc::VR_Carry_Start (G->self, qk::cVR_OffHand, Ent (newest));
 		}
-		// float testHeldHand = cvar_hget(cvarh_vr_test_held_hand) ? cVR_MainHand : cVR_OffHand;
+		// float testHeldHand = vr_test_held_hand ? cVR_MainHand : cVR_OffHand;
 	}
-	t4 = qbi::cvar_hget (G->cvarh_vr_test_held_hand) != 0.0f;
+	t4 = qvr::vr_test_held_hand.value != 0.0f;
 	if (QI (t4))
 	{
 		ternary_77554 = qk::cVR_MainHand;
@@ -711,11 +711,11 @@ float VR_TestImpulse ()
 	t4 = E (G->self)->impulse == 252.0f && qc::VRIsHandEmpty (G->self, testHeldHand);
 	if (QI (t4))
 	{
-		t5 = qbi::cvar_hget (G->cvarh_vr_test_held_pick) >= 9.0f;
+		t5 = qvr::vr_test_held_pick.value >= 9.0f;
 	}
 	if (t4 && t5)
 	{
-		qc::VR_Test_HeldProp (qbi::floor (qbi::cvar_hget (G->cvarh_vr_test_held_pick)), testHeldHand);
+		qc::VR_Test_HeldProp (qbi::floor (qvr::vr_test_held_pick.value), testHeldHand);
 	}
 	else
 	{
@@ -726,11 +726,11 @@ float VR_TestImpulse ()
 		}
 		if (t4 && F (OFS_RETURN))
 		{
-			t4 = qbi::cvar_hget (G->cvarh_vr_test_held_pick) >= 0.0f;
+			t4 = qvr::vr_test_held_pick.value >= 0.0f;
 			if (QI (t4))
 			{
 				// (vr_test_held_pick: one model only)
-				G->vr_test_held_kind = qbi::floor (qbi::cvar_hget (G->cvarh_vr_test_held_pick));
+				G->vr_test_held_kind = qbi::floor (qvr::vr_test_held_pick.value);
 			}
 			testModel = QS ("progs/gib1.mdl").id ();
 			switch (qcpp_case (G->vr_test_held_kind))
@@ -776,7 +776,7 @@ float VR_TestImpulse ()
 			Ent (testGib).set (&qfields::think, game::Fn (fnum::SUB_Remove));
 			Ent (testGib).set (&qfields::nextthink, G->time + 60.0f);
 			qc::VR_MakeGibGrabbable (Ent (testGib));
-			t4 = qbi::cvar_hget (G->cvarh_vr_test_held_destroy) != 0.0f;
+			t4 = qvr::vr_test_held_destroy.value != 0.0f;
 			if (QI (t4))
 			{
 				// (a head 1.5)
@@ -818,7 +818,7 @@ float VR_TestImpulse ()
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->v_viewangle.y);
 		QSETV (OFS_RETURN, qc::VRGetHeadPos (G->self));
 		aim = (QV (OFS_RETURN) + (G->v_forward * 16.0f)) - glm::vec3 (0.0f, 0.0f, 10.0f);
-		side = qbi::cvar_hget (G->cvarh_vr_test_projectile_side) * 0.0174532998f;
+		side = qvr::vr_test_projectile_side.value * 0.0174532998f;
 		v12 = G->v_forward * qbi::cos (side);
 		away = v12 - (G->v_right * qbi::sin (side));
 		shooter = bi::spawn ().ofs ();
@@ -833,7 +833,7 @@ float VR_TestImpulse ()
 		kind = 0.0f;
 		if (E (player_77568)->impulse == 246.0f)
 		{
-			kind = qbi::cvar_hget (G->cvarh_vr_test_projectile);
+			kind = qvr::vr_test_projectile.value;
 		}
 		dir = qbi::normalize (aim - E (shooter)->origin);
 		G->self = Ent (shooter);
@@ -969,7 +969,7 @@ float VR_TestImpulse ()
 			else
 			{
 				lobFlags = E (G->self)->spawnflags;
-				t5 = qbi::cvar_hget (G->cvarh_vr_test_projectile) == 6.0f;
+				t5 = qvr::vr_test_projectile.value == 6.0f;
 				if (QI (t5))
 				{
 					// (a multi-grenade)

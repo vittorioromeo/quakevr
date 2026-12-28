@@ -134,7 +134,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
 		G->vr_decap_weapon = ssg != 0.0f ? qk::QVR_DECAP_SSG : qk::QVR_DECAP_SHOTGUN;
 		game::self ().set (&qfields::damage_weapon, qk::IT_SHOTGUN);
-		G->vr_pellet_damage = qbi::cvar_hget (ssg != 0.0f ? G->cvarh_vr_dmg_super_shotgun : G->cvarh_vr_dmg_shotgun);
+		G->vr_pellet_damage = ssg != 0.0f ? qvr::vr_dmg_super_shotgun.value : qvr::vr_dmg_shotgun.value;
 		G->vr_tracer_hand = qk::cVR_MainHand;
 		G->vr_tracer_from = from;
 		qc::FireBulletsImpl (ssg != 0.0f ? 14.0f : 6.0f, dir, glm::vec3 (0.0f, 0.0f, 0.0f), from, 4096.0f, 0.0f);
@@ -146,7 +146,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
 		G->vr_decap_weapon = qk::QVR_DECAP_LIGHTNING;
 		game::self ().set (&qfields::damage_weapon, qk::IT_LIGHTNING);
-		qc::LightningDamage (from, at + (dir * 40.0f), G->self, qbi::cvar_hget (G->cvarh_vr_dmg_lightning));
+		qc::LightningDamage (from, at + (dir * 40.0f), G->self, qvr::vr_dmg_lightning.value);
 		G->vr_decap_weapon = 0.0f;
 	}
 	else
@@ -226,11 +226,11 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 				Ent (bl).set (&qfields::mh_kind, qk::VR_MKIND_PUNCH);
 				// (7 m/s on the melee's curve)
 				Ent (bl).set (&qfields::mh_strength,
-				              7.0f / qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_melee_speed) * qk::VR_MELEE_GOOD));
+				              7.0f / qbi::max_ (0.100000001f, qvr::vr_melee_speed.value * qk::VR_MELEE_GOOD));
 				Ent (bl).set (&qfields::mh_c_pos, at);
 				Ent (bl).set (&qfields::mh_c_dir, dir);
 				qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, at, dir);
-				float t91 = qc::VRMeleeDmg (game::self (), qk::cVR_MainHand, qbi::cvar_hget (G->cvarh_vr_dmg_fist));
+				float t91 = qc::VRMeleeDmg (game::self (), qk::cVR_MainHand, qvr::vr_dmg_fist.value);
 				qc::T_Damage_VRMelee (m, G->self, G->self, t91);
 			}
 			qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, wasWeapon);
@@ -411,7 +411,7 @@ void VR_Limb_WearTest (float xTest)
 		qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, wasW);
 		qc::VRSetEntWeaponInst (G->self, qk::cVR_MainHand, Ent (wasI));
 		int ternary = (!E (m)->vr_gib) && (n == 12.0f) ? QS ("PASS").id () : QS ("FAIL").id ();
-		float t91 = qbi::cvar_hget (G->cvarh_vr_corpse_gib_overkill);
+		float t91 = qvr::vr_corpse_gib_overkill.value;
 		bi::bprint (
 		    bi::sprintf (QS ("limbtest: wear 46 %s on %s: %g gun swings at the torso, at most %.1f on its body each (overkill %g)"),
 		                 ternary,

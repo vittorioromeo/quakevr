@@ -178,8 +178,8 @@ float VR_AGDZ_Dist ()
 {
 	QCPP_FN (VR_AGDZ_Dist);
 	float ternary;
-	// float() VR_AGDZ_Dist = { return cvar_hget(cvarh_scratch1) == 232 ? 64 : 120; };
-	if (qbi::cvar_hget (G->cvarh_scratch1) == 232.0f)
+	// float() VR_AGDZ_Dist = { return scratch1 == 232 ? 64 : 120; };
+	if (::scratch1.value == 232.0f)
 	{
 		ternary = 64.0f;
 		return ternary;
@@ -350,8 +350,8 @@ void VR_AGDZ_Frame ()
 	{
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		qc::VR_AGPT_Clear ();
-		G->vr_agdz_keepkind = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
-		G->vr_agdz_keepdual = qbi::cvar_hget (G->cvarh_vr_agrunt_dazzle_dual);
+		G->vr_agdz_keepkind = qvr::vr_agrunt_test_kind.value;
+		G->vr_agdz_keepdual = qvr::vr_agrunt_dazzle_dual.value;
 		G->vr_agdz_shot = 0.0f;
 		bi::cvar_set (QS ("vr_agrunt_test_kind"), QS ("0"));
 		// (a tunable: set by `tune`)
@@ -414,7 +414,7 @@ void VR_AGDZ_Frame ()
 			return;
 		}
 		acc = qc::VR_AGDZ_Acc (Ent (g_));
-		spread = qbi::cvar_hget (G->cvarh_vr_agrunt_dazzle_spread);
+		spread = qvr::vr_agrunt_dazzle_spread.value;
 		t0 = 1.0f + (spread * 0.949999988f);
 		t1 = QI (qc::VR_AG_GunTwoHands (Ent (g_), E (g_)->vr_ag_prop) != 0.0f);
 		if (t1)
@@ -453,7 +453,7 @@ void VR_AGDZ_Frame ()
 			return;
 		}
 		dzUp.done = false;
-		t0 = qbi::cvar_hget (G->cvarh_scratch1) == 232.0f;
+		t0 = ::scratch1.value == 232.0f;
 		if (QI (t0))
 		{
 			G->vr_agdz_kind = qk::VR_AM_GRUNT;
@@ -482,7 +482,7 @@ void VR_AGDZ_Frame ()
 		{
 			G->vr_agdz_mid = E (g_)->vr_ag_dazzle + 0.00100000005f;
 		}
-		t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_dazzle_fade) + 0.5f;
+		t0 = qvr::vr_agrunt_dazzle_fade.value + 0.5f;
 		if (t < t0)
 		{
 			return;
@@ -653,7 +653,7 @@ void VR_AGDZ_Frame ()
 			{
 				qc::VR_AGDZ_CheckForearm (Ent (g_), G->vr_am_spawnname, 4.0f);
 			}
-			t0 = qbi::cvar_hget (G->cvarh_scratch1) == 232.0f;
+			t0 = ::scratch1.value == 232.0f;
 			if (!QI (t0))
 				goto s723162;
 			bi::localcmd (QS ("screenshot\n"));
@@ -677,7 +677,7 @@ void VR_AGDZ_Frame ()
 		qc::VR_AGT_Remove (Ent (g_));
 		G->vr_agt_grunt = G->world;
 		G->vr_agdz_kind = G->vr_agdz_kind + 1.0f;
-		t0 = qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f;
+		t0 = qvr::vr_ad_mounted.value != 0.0f;
 		if (QI (t0))
 		{
 			ternary_77512 = qk::VR_AM_ROWS;
@@ -793,7 +793,7 @@ void VR_AGDZ_Frame ()
 			qc::VR_AGT_Check (Str (t1), float (t0 && F (OFS_RETURN)));
 			// (its hand round the gun's grip, its forearm below it: a little lower)
 			qc::VR_AGDZ_CheckForearm (Ent (g_), QS ("dual wielder"), 6.5f);
-			t0 = qbi::cvar_hget (G->cvarh_scratch1) == 232.0f;
+			t0 = ::scratch1.value == 232.0f;
 			if (!QI (t0))
 				goto s723339;
 			bi::localcmd (QS ("screenshot\n"));

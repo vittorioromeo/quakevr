@@ -183,8 +183,8 @@ void VR_AGCT_Grab ()
 	{
 		if (G->vr_agct_case == 0.0f)
 		{
-			G->vr_agct_keep1 = qbi::cvar_hget (G->cvarh_vr_agrunt_parry_chance);
-			G->vr_agct_keep2 = qbi::cvar_hget (G->cvarh_vr_agrunt_parry_react);
+			G->vr_agct_keep1 = qvr::vr_agrunt_parry_chance.value;
+			G->vr_agct_keep2 = qvr::vr_agrunt_parry_react.value;
 			// (it sees every blow coming: a real one is always seen)
 			bi::cvar_set (QS ("vr_agrunt_parry_chance"), QS ("1"));
 			bi::cvar_set (QS ("vr_agrunt_parry_react"), QS ("0"));
@@ -196,7 +196,7 @@ void VR_AGCT_Grab ()
 		bi::cvar_set (QS ("vr_mock_hand_lift"), QS ("0"));
 		// (no grab before its press)
 		bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("0"));
-		if (!QI (qbi::cvar_hget (G->cvarh_vr_agrunt_debug)))
+		if (!QI (qvr::vr_agrunt_debug.value))
 		{
 			// (the engine's reading of the fist's gap: vr_agrunt_grab_gap)
 			bi::cvar_set (QS ("vr_agrunt_debug"), QS ("0.5"));
@@ -247,7 +247,7 @@ void VR_AGCT_Grab ()
 			G->vr_agct_dis = E (g_)->vr_ag_disarms;
 			if (G->vr_agct_case == qk::VR_AGCT_FIST)
 			{
-				G->vr_agct_keep3 = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
+				G->vr_agct_keep3 = bi::hostpref (qvr::vr_weapon_grip_mode);
 				bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 				qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_AXE, 0.0f, 0.0f);
 				G->vr_agt_until = G->time + 0.300000012f;
@@ -262,12 +262,12 @@ void VR_AGCT_Grab ()
 		qc::VR_AGT_HandToHeight (Ent (p), pn.z);
 		// (on it, a little in)
 		float on = (G->vr_agct_case != qk::VR_AGCT_FIST) && (G->vr_agct_d > 2.0f) &&
-		           (qbi::cvar_hget (G->cvarh_vr_agrunt_grab_gap) < -0.25f);
+		           (qvr::vr_agrunt_grab_gap.value < -0.25f);
 		// if(!on && vr_agct_d < VR_AGCT_REACH + VR_AGCT_RunUp(vr_agct_case) + 6)
 		int t5 = QI (G->vr_agct_d < 13.0f + qc::VR_AGCT_RunUp (G->vr_agct_case == 5.0f));
 		if ((!on) && QF (t5))
 		{
-			if ((G->vr_agct_case == qk::VR_AGCT_FIST) && (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 1.0f))
+			if ((G->vr_agct_case == qk::VR_AGCT_FIST) && (qvr::vr_agrunt_debug.value >= 1.0f))
 			{
 				t0 = qc::VR_AG_SwingSpeed (Ent (p), qk::cVR_MainHand);
 				float t90 = qc::VR_AG_HandStrikes (Ent (p), qk::cVR_MainHand);
@@ -281,7 +281,7 @@ void VR_AGCT_Grab ()
 			}
 			F (OFS_RETURN) = qc::VR_AGCT_Speed (G->vr_agct_case);
 			float step = F (OFS_RETURN) * G->frametime;
-			bi::sprintf (QS ("%.4f"), qbi::cvar_hget (G->cvarh_vr_mock_hand_pull) - step);
+			bi::sprintf (QS ("%.4f"), qvr::vr_mock_hand_pull.value - step);
 			bi::cvar_set (QS ("vr_mock_hand_pull"), Str (QI (F (OFS_RETURN))));
 			t0 = step * qc::VRMetersToUnits ();
 			G->vr_agct_d = G->vr_agct_d + t0;
@@ -312,7 +312,7 @@ void VR_AGCT_Grab ()
 		G->vr_agct_w = qbi::max_ (G->vr_agct_w, E (g_)->vr_agpar_w);
 		if (G->vr_agct_case != qk::VR_AGCT_FIST)
 		{
-			G->vr_agt_clip = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_gap);
+			G->vr_agt_clip = qvr::vr_agrunt_grab_gap.value;
 			bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("1"));
 			bi::localcmd (QS ("+grabmain\n"));
 			Ent (p).set (&qfields::mainhand_lastgrabtime, G->time);
@@ -361,7 +361,7 @@ void VR_AGCT_Grab ()
 		G->vr_agct_case = 0.0f;
 		qc::VR_AGPT_Fresh ();
 		qc::VR_AGPT_Clear ();
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) == 0.5f)
+		if (qvr::vr_agrunt_debug.value == 0.5f)
 		{
 			bi::cvar_set (QS ("vr_agrunt_debug"), QS ("0"));
 		}
@@ -387,8 +387,8 @@ void VR_AGCT_Lying ()
 	{
 		if ((G->vr_agct_case == 0.0f) && (!G->vr_agct_repeat))
 		{
-			G->vr_agct_keep1 = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_deliberate);
-			G->vr_agct_keep3 = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_yank);
+			G->vr_agct_keep1 = qvr::vr_agrunt_disarm_deliberate.value;
+			G->vr_agct_keep3 = qvr::vr_agrunt_disarm_yank.value;
 		}
 		if (G->vr_agct_case == 0.0f)
 		{
@@ -460,7 +460,7 @@ void VR_AGCT_Lying ()
 		if (G->vr_agct_d < 24.0f)
 		{
 			float step = 0.800000012f * G->frametime;
-			bi::sprintf (QS ("%.4f"), qbi::cvar_hget (G->cvarh_vr_mock_hand_pull) - step);
+			bi::sprintf (QS ("%.4f"), qvr::vr_mock_hand_pull.value - step);
 			bi::cvar_set (QS ("vr_mock_hand_pull"), Str (QI (F (OFS_RETURN))));
 			G->vr_agct_d = G->vr_agct_d + (step * u);
 		}
@@ -499,7 +499,7 @@ void VR_AGCT_Lying ()
 	if (QI (t0))
 	{
 		t1 = G->vr_agct_repeat + 1.0f;
-		t1 = t1 < qbi::cvar_hget (G->cvarh_scratch1);
+		t1 = t1 < ::scratch1.value;
 	}
 	if (t0 && t1)
 	{

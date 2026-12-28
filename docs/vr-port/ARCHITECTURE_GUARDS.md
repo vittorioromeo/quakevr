@@ -250,7 +250,7 @@ tests only; whole-game comparisons run overnight (TESTING.md, "The rules"). "Wit
    all in jobs the main thread waits for, where the seat can't change, so it would stop every debug build.
    *Left:* `ViewBodies&` handed through the avatar's 160 functions (54 files call
    them): a big change for a trap that `ownSeat()` and the count now mark.
-9. **Settings by owner.** Done for the 48 preferences (`vr_prefcvar.hpp`, `game::PrefHandle`): a read that doesn't say
+9. **Settings by owner.** Done for the 48 preferences (`vr_prefcvar.hpp`): a read that doesn't say
    whose doesn't compile. Before, the game's `cvar_hget` guessed: `self` if a player, else `other`, else the host. *Found:*
    the tick as a hand points at something to pull went by the host's setting for everyone. *Proof:* `mp_prefs`, two clients
    with different settings. *Left:* the three that are tuning constants have the type in the game code only; seven settings

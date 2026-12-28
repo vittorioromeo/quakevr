@@ -5,11 +5,6 @@
 
 #include "../vr_tunable_type.hpp"
 
-// The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
-#ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "ca340d29a3b407ac")
-#endif
-
 namespace qvr
 {
 
@@ -27,19 +22,18 @@ inline constexpr Tunable vr_nailpistol_mag_eject_speed{"vr_nailpistol_mag_eject_
 inline constexpr Tunable vr_nailpistol_mag_eject_hand{"vr_nailpistol_mag_eject_hand", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_nailpistol_slide_delay{"vr_nailpistol_slide_delay", "0.175", tunableValue("0.175")};
 #else
-extern Tunable tunables[4037]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_note_replay = tunables[62];
-inline constexpr Tunable& vr_note_replay_seconds = tunables[63];
-inline constexpr Tunable& vr_nailpistol_volume = tunables[90];
-inline constexpr Tunable& vr_nailpistol_smoke = tunables[91];
-inline constexpr Tunable& vr_nailpistol_mag = tunables[1676];
-inline constexpr Tunable& vr_nailpistol_slide_cycle = tunables[1677];
-inline constexpr Tunable& vr_nailpistol_mag_travel = tunables[1678];
-inline constexpr Tunable& vr_nailpistol_mag_seat_time = tunables[1679];
-inline constexpr Tunable& vr_nailpistol_mag_eject_time = tunables[1680];
-inline constexpr Tunable& vr_nailpistol_mag_eject_speed = tunables[1681];
-inline constexpr Tunable& vr_nailpistol_mag_eject_hand = tunables[1682];
-inline constexpr Tunable& vr_nailpistol_slide_delay = tunables[1685];
+extern Tunable vr_note_replay;
+extern Tunable vr_note_replay_seconds;
+extern Tunable vr_nailpistol_volume;
+extern Tunable vr_nailpistol_smoke;
+extern Tunable vr_nailpistol_mag;
+extern Tunable vr_nailpistol_slide_cycle;
+extern Tunable vr_nailpistol_mag_travel;
+extern Tunable vr_nailpistol_mag_seat_time;
+extern Tunable vr_nailpistol_mag_eject_time;
+extern Tunable vr_nailpistol_mag_eject_speed;
+extern Tunable vr_nailpistol_mag_eject_hand;
+extern Tunable vr_nailpistol_slide_delay;
 #endif
 
 } // namespace qvr

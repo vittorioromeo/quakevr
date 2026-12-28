@@ -15,38 +15,14 @@ using game::Str;
 namespace qc
 {
 
-// vr_cvars.qc:13
-float VR_CVar_Make (Str name)
-{
-	QCPP_FN (VR_CVar_Make);
-	float h = bi::cvar_hmake (name);
-	if (h < 0.0f)
-	{
-		G->vr_cvar_handles_bad = G->vr_cvar_handles_bad + 1.0f;
-	}
-	return h;
-}
-
-
-// vr_cvars.qc:25
-void VR_CVars_InitAllHandles ()
-{
-	QCPP_FN (VR_CVars_InitAllHandles);
-	QCPP_BUILTIN (82518, 0, 242); // cvar_hclear
-	G->vr_cvar_handles_bad = 0.0f;
-	// (vr_cvars_gen.qc)
-	qc::VR_CVars_InitGenerated ();
-}
-
 // vr_cvars.qc:41
 void VR_CVars_Frame ()
 {
 	QCPP_FN (VR_CVars_Frame);
-	G->vr_weapondrop_particles_on = qbi::cvar_hget (G->cvarh_vr_weapondrop_particles);
-	G->vr_grab_gibs_level = qbi::cvar_hget (G->cvarh_vr_grab_gibs);
-	G->vr_forcegrabbable_return = G->deathmatch != 0.0f
-	                                  ? qbi::cvar_hget (G->cvarh_vr_forcegrabbable_return_time_deathmatch)
-	                                  : qbi::cvar_hget (G->cvarh_vr_forcegrabbable_return_time_singleplayer);
+	G->vr_weapondrop_particles_on = qvr::vr_weapondrop_particles.value;
+	G->vr_grab_gibs_level = qvr::vr_grab_gibs.value;
+	G->vr_forcegrabbable_return = G->deathmatch != 0.0f ? qvr::vr_forcegrabbable_return_time_deathmatch.value
+	                                                    : qvr::vr_forcegrabbable_return_time_singleplayer.value;
 }
 } // namespace qc
 

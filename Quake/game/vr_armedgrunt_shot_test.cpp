@@ -57,13 +57,13 @@ void VR_AGST_Check (Str what, float ok)
 float VR_AGST_ForearmChance (float damage)
 {
 	QCPP_VM ();
-	const float need = qbi::max_ (0.01f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_damage));
+	const float need = qbi::max_ (0.01f, qvr::vr_agrunt_shotdisarm_damage.value);
 	if (damage < need)
 	{
 		return 0.0f;
 	}
-	const float chance = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_chance) +
-	                     (qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_chance_scale) * ((damage / need) - 1.0f));
+	const float chance = qvr::vr_agrunt_shotdisarm_chance.value +
+	                     (qvr::vr_agrunt_shotdisarm_chance_scale.value * ((damage / need) - 1.0f));
 	return qbi::min_ (0.949999988f, qbi::max_ (0.0f, chance));
 }
 
@@ -269,7 +269,7 @@ void VR_AGST_Fire (Ent g_, Ent p)
 	{
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
 		glm::vec3 v0 = at + (dir * 64.0f);
-		qc::LightningDamage (from, v0, Ent (pl), qbi::cvar_hget (G->cvarh_vr_dmg_lightning));
+		qc::LightningDamage (from, v0, Ent (pl), qvr::vr_dmg_lightning.value);
 		qc::VR_Hit_End ();
 	}
 	else
@@ -302,13 +302,13 @@ void VR_AGST_Fire (Ent g_, Ent p)
 		glm::vec3 spread = ternary_77521;
 		if (G->vr_agst_kind == 1.0f)
 		{
-			ternary_77524 = G->cvarh_vr_dmg_super_shotgun;
+			ternary_77524 = qvr::vr_dmg_super_shotgun.value;
 		}
 		else
 		{
-			ternary_77524 = G->cvarh_vr_dmg_shotgun;
+			ternary_77524 = qvr::vr_dmg_shotgun.value;
 		}
-		G->vr_pellet_damage = qbi::cvar_hget (ternary_77524);
+		G->vr_pellet_damage = ternary_77524;
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
 		G->vr_tracer_hand = qk::cVR_MainHand;
 		G->vr_tracer_from = from;
@@ -349,7 +349,7 @@ void VR_AGST_Report ()
 		                   float ((rate >= 0.5f) && (rate <= 0.800000012f) && (ab == 0.0f)));
 	}
 	// (each nail its own roll, 0.2 a nail: 3 of them 0.49)
-	float proj = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj);
+	float proj = qvr::vr_agrunt_shotdisarm_proj.value;
 	// if(c == 4) { VR_AGST_Check(proj ? "3 nails, each its roll: 0.3..0.7:" : "3 nails: 0.25..0.5:", proj ? (rate >= 0.3 && rate <= 0.7) : (rate >= 0.25 && rate <= 0.
 	if (c == 4.0f)
 	{
@@ -436,11 +436,11 @@ void VR_AGS_TestFrame (float)
 	{
 		if (G->vr_agst_case == 0.0f)
 		{
-			G->vr_agst_keep_parts = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_parts);
-			G->vr_agst_keep_size = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_weapon);
-			G->vr_agst_keep_hand = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_hand);
-			G->vr_agst_keep_absorb = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_block);
-			G->vr_agst_keep_disarm = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_drop);
+			G->vr_agst_keep_parts = qvr::vr_agrunt_shotdisarm_parts.value;
+			G->vr_agst_keep_size = qvr::vr_agrunt_vol_shot_weapon.value;
+			G->vr_agst_keep_hand = qvr::vr_agrunt_vol_shot_hand.value;
+			G->vr_agst_keep_absorb = qvr::vr_agrunt_shotdisarm_block.value;
+			G->vr_agst_keep_disarm = qvr::vr_agrunt_fall_drop.value;
 			// (only its shots: not a knockdown's drop)
 			bi::cvar_set (QS ("vr_agrunt_fall_drop"), QS ("0"));
 			qc::VR_Test_Nest (QS ("agshot"), qk::VR_TEST_LOUD);
@@ -461,7 +461,7 @@ void VR_AGS_TestFrame (float)
 			Ent (pl).set (&qfields::flags, E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_NOTARGET));
 			G->vr_agst_case = 0.0f;
 			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
-			if (qbi::cvar_hget (G->cvarh_scratch2) == 1.0f)
+			if (::scratch2.value == 1.0f)
 			{
 				// (a headless run's end, however long it took)
 				bi::localcmd (QS ("toggleconsole; quit\n"));
@@ -469,9 +469,8 @@ void VR_AGS_TestFrame (float)
 			return;
 		}
 		// (the defaults' rates: 100)
-		G->vr_agst_n = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f
-		                   ? qbi::cvar_hget (G->cvarh_scratch1)
-		                   : (G->vr_agst_case <= 8.0f || G->vr_agst_case == 10.0f ? 100.0f : 40.0f);
+		G->vr_agst_n = ::scratch1.value > 0.0f ? ::scratch1.value
+		                                       : (G->vr_agst_case <= 8.0f || G->vr_agst_case == 10.0f ? 100.0f : 40.0f);
 		G->vr_agst_trial = 0.0f;
 		if (G->vr_agst_case == 5.0f || G->vr_agst_case == 10.0f)
 			G->vr_agpj_csum = 0.0f;
@@ -649,9 +648,9 @@ Str VR_AGPJ_WhereName (float w)
 float VR_AGPJ_Expect (float dmg, float f)
 {
 	QCPP_FN (VR_AGPJ_Expect);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj_chance) * dmg;
-	float c = t0 / qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj_ref));
-	return qbi::min_ (qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj_max), c) * f;
+	float t0 = qvr::vr_agrunt_shotdisarm_proj_chance.value * dmg;
+	float c = t0 / qbi::max_ (0.00999999978f, qvr::vr_agrunt_shotdisarm_proj_ref.value);
+	return qbi::min_ (qvr::vr_agrunt_shotdisarm_proj_max.value, c) * f;
 }
 
 // vr_armedgrunt_shot_test.qc:370
@@ -660,17 +659,17 @@ float VR_AGPJ_Damage (float k)
 	QCPP_FN (VR_AGPJ_Damage);
 	if (k == 1.0f)
 	{
-		return qc::VR_WpnDmg (G->vr_agt_player, G->cvarh_vr_dmg_super_nail, 18.0f);
+		return qc::VR_WpnDmg (G->vr_agt_player, qvr::vr_dmg_super_nail.value, 18.0f);
 	}
 	if (k == 2.0f)
 	{
-		return qc::VR_WpnDmg (G->vr_agt_player, G->cvarh_vr_dmg_nailpistol, 9.0f);
+		return qc::VR_WpnDmg (G->vr_agt_player, qvr::vr_dmg_nailpistol.value, 9.0f);
 	}
 	if (k == 4.0f)
 	{
-		return 110.0f * qc::VR_WpnDmgScale (G->vr_agt_player, G->cvarh_vr_dmg_rocket, 100.0f);
+		return 110.0f * qc::VR_WpnDmgScale (G->vr_agt_player, qvr::vr_dmg_rocket.value, 100.0f);
 	}
-	return qc::VR_WpnDmg (G->vr_agt_player, G->cvarh_vr_dmg_nail, 9.0f);
+	return qc::VR_WpnDmg (G->vr_agt_player, qvr::vr_dmg_nail.value, 9.0f);
 }
 
 // vr_armedgrunt_shot_test.qc:379
@@ -778,13 +777,11 @@ void VR_AGPJ_Report ()
 	float k = qbi::floor (G->vr_agpj_case / 4.0f);
 	float w = G->vr_agpj_case - (k * 4.0f);
 	float n = qbi::max_ (1.0f, G->vr_agpj_n);
-	float f = w == 2.0f ? qbi::max_ (0.0f,
-	                                 1.0f - (3.0f / qbi::max_ (0.00999999978f,
-	                                                           qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj_near))))
-	                    : (w == 3.0f ? 0.0f : 1.0f);
+	float f = w == 2.0f
+	              ? qbi::max_ (0.0f, 1.0f - (3.0f / qbi::max_ (0.00999999978f, qvr::vr_agrunt_shotdisarm_proj_near.value)))
+	              : (w == 3.0f ? 0.0f : 1.0f);
 	f = w == 3.0f
-	        ? qbi::max_ (0.0f,
-	                     1.0f - (6.0f / qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj_near))))
+	        ? qbi::max_ (0.0f, 1.0f - (6.0f / qbi::max_ (0.00999999978f, qvr::vr_agrunt_shotdisarm_proj_near.value)))
 	        : f;
 	float want = qc::VR_AGPJ_Expect (qc::VR_AGPJ_Damage (k), f);
 	float mean = G->vr_agpj_csum / qbi::max_ (1.0f, G->vr_agpj_rolled);
@@ -839,10 +836,10 @@ void VR_AGS_ProjTestFrame ()
 	{
 		if (G->vr_agpj_case == 0.0f)
 		{
-			G->vr_agpj_keep_proj = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj);
-			G->vr_agpj_keep_drop = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_drop);
-			G->vr_agpj_keep_block = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_block);
-			G->vr_agpj_keep_parts = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_parts);
+			G->vr_agpj_keep_proj = qvr::vr_agrunt_shotdisarm_proj.value;
+			G->vr_agpj_keep_drop = qvr::vr_agrunt_fall_drop.value;
+			G->vr_agpj_keep_block = qvr::vr_agrunt_shotdisarm_block.value;
+			G->vr_agpj_keep_parts = qvr::vr_agrunt_shotdisarm_parts.value;
 			bi::cvar_set (QS ("vr_agrunt_shotdisarm_proj"), QS ("1"));
 			bi::cvar_set (QS ("vr_agrunt_fall_drop"), QS ("0"));
 			// (each nail on into the body: its roll only)
@@ -865,8 +862,7 @@ void VR_AGS_ProjTestFrame ()
 			return;
 		}
 		float w0 = G->vr_agpj_case - (qbi::floor (G->vr_agpj_case / 4.0f) * 4.0f);
-		G->vr_agpj_n = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch1)
-		                                                         : (w0 == 0.0f ? 40.0f : 12.0f);
+		G->vr_agpj_n = ::scratch1.value > 0.0f ? ::scratch1.value : (w0 == 0.0f ? 40.0f : 12.0f);
 		G->vr_agpj_shot = 0.0f;
 		G->vr_agpj_rolled = 0.0f;
 		G->vr_agpj_dis = 0.0f;
