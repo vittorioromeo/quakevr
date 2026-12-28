@@ -44,11 +44,8 @@ Ent VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crate_TestSpawn);
-	float t2;
-	int e, top;
-	glm::vec3 v0;
 	// entity e = spawn();
-	e = bi::spawn ().ofs ();
+	int e = bi::spawn ().ofs ();
 	// setmodel(e, kind == 2 ? "progs/vr_crate2.mdl" : "progs/vr_crate1.mdl");
 	bi::setmodel (Ent (e), Str (kind == 2.0f ? qstr::progs_vr_crate2_mdl.id () : qstr::progs_vr_crate1_mdl.id ()));
 	// e.angles = '0 1 0' * yaw;
@@ -65,18 +62,18 @@ Ent VR_Crate_TestSpawn (glm::vec3 at, float kind, float yaw, float stacked)
 	if (stacked != 0.0f)
 	{
 		// entity top = spawn();
-		top = bi::spawn ().ofs ();
+		int top = bi::spawn ().ofs ();
 		// setmodel(top, "progs/vr_crate1.mdl");
 		bi::setmodel (Ent (top), qstr::progs_vr_crate1_mdl);
 		// top.angles = '0 1 0' * (yaw + 20);
-		v0 = glm::vec3 (0.0f, 1.0f, 0.0f) * (yaw + 20.0f);
+		glm::vec3 v0 = glm::vec3 (0.0f, 1.0f, 0.0f) * (yaw + 20.0f);
 		Ent (top).set (&qfields::angles, v0);
 		// setorigin(top, at + '3 0 0');
 		bi::setorigin (Ent (top), at + glm::vec3 (3.0f, 0.0f, 0.0f));
 		// crateplace(top);
 		bi::crateplace (Ent (top));
 		// setorigin(top, [top.origin_x, top.origin_y, e.origin_z + e.maxs_z - top.mins_z + 0.05]);
-		t2 = E (e)->origin.z + E (e)->maxs.z;
+		float t2 = E (e)->origin.z + E (e)->maxs.z;
 		v0.x = E (top)->origin.x;
 		v0.y = E (top)->origin.y;
 		v0.z = (t2 - E (top)->mins.z) + 0.0500000007f;
@@ -95,11 +92,9 @@ Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crate_ClimbTestSpawn);
-	float t2;
-	int e, top;
 	glm::vec3 v0;
 	// entity e = spawn();
-	e = bi::spawn ().ofs ();
+	int e = bi::spawn ().ofs ();
 	// setmodel(e, what == 5 ? "progs/vr_crate1.mdl" : "progs/vr_crate2.mdl");
 	bi::setmodel (Ent (e), Str (what == 5.0f ? qstr::progs_vr_crate1_mdl.id () : qstr::progs_vr_crate2_mdl.id ()));
 	// e.angles = '0 1 0' * yaw;
@@ -124,7 +119,7 @@ Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 	if ((what == 2.0f) || (what == 4.0f))
 	{
 		// entity top = spawn();
-		top = bi::spawn ().ofs ();
+		int top = bi::spawn ().ofs ();
 		// setmodel(top, what == 2 ? "progs/vr_crate2.mdl" : "progs/vr_crate1.mdl");
 		bi::setmodel (Ent (top), Str (what == 2.0f ? qstr::progs_vr_crate2_mdl.id () : qstr::progs_vr_crate1_mdl.id ()));
 		// top.angles = e.angles;
@@ -134,7 +129,7 @@ Ent VR_Crate_ClimbTestSpawn (glm::vec3 at, float yaw, float what)
 		// crateplace(top);
 		bi::crateplace (Ent (top));
 		// setorigin(top, [e.origin_x, e.origin_y, e.origin_z + e.maxs_z - top.mins_z + 0.05]);
-		t2 = E (e)->origin.z + E (e)->maxs.z;
+		float t2 = E (e)->origin.z + E (e)->maxs.z;
 		v0.x = E (e)->origin.x;
 		v0.y = E (e)->origin.y;
 		v0.z = (t2 - E (top)->mins.z) + 0.0500000007f;

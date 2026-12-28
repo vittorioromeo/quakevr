@@ -58,17 +58,12 @@ void AD_MT_Report ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_MT_Report);
-	float n, count, reg, rig, alive, t0;
-	int e, f;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// for(e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	int e = bi::nextent (G->world).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(!(e.flags & FL_MONSTER) || !(e.ad_classtype || e.dw_mon) || e.vr_ad_tested)
 		if (!(float)((int)E (e)->flags & (int)qk::FL_MONSTER) || !(E (e)->ad_classtype || E (e)->dw_mon) ||
 		    E (e)->vr_ad_tested)
@@ -78,19 +73,16 @@ void AD_MT_Report ()
 		}
 		else
 		{
-			count = 0.0f;
-			reg = 0.0f;
-			rig = 0.0f;
-			alive = 0.0f;
+			float count = 0.0f;
+			float reg = 0.0f;
+			float rig = 0.0f;
+			float alive = 0.0f;
 			// for(f = e; f; f = nextent(f))
-			f = e;
-			for (;;)
+			int f = e;
+			while (frame.turn () && f)
 			{
-				frame.loop ();
-				if (!f)
-					break;
 				// if((f.flags & FL_MONSTER) && (f.ad_classtype || f.dw_mon) && f.classname == e.classname)
-				t0 = (float)((int)E (f)->flags & (int)qk::FL_MONSTER);
+				float t0 = (float)((int)E (f)->flags & (int)qk::FL_MONSTER);
 				if (t0 && (t0 != 0.0f) && (E (f)->ad_classtype || E (f)->dw_mon) &&
 				    QCPP_SEQ (E (f)->classname, E (e)->classname))
 				{
@@ -133,11 +125,8 @@ void AD_MT_Report ()
 	}
 	// for(e = nextent(world); e; e = nextent(e))
 	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// e.vr_ad_tested = 0;
 		Ent (e).set (&qfields::vr_ad_tested, 0.0f);
 		// }
@@ -153,21 +142,16 @@ Ent AD_MT_Find ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_MT_Find);
-	float bestd;
-	int p, best, e;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestd = 100000;
-	bestd = 100000.0f;
+	float bestd = 100000.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	int e = bi::nextent (G->world).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if((e.flags & FL_MONSTER) && (e.ad_classtype || e.dw_mon) && e.modelindex && vlen(e.origin - p.origin) < bestd)
 		if ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->ad_classtype || E (e)->dw_mon) &&
 		    E (e)->modelindex && (qbi::vlen (E (e)->origin - E (p)->origin) < bestd))
@@ -194,12 +178,10 @@ Ent AD_MT_Find ()
 void AD_MT_Nearest ()
 {
 	QCPP_ENTERF (19740);
-	float head, t0, t1;
-	int p, m;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity m = AD_MT_Find();
-	m = qc::AD_MT_Find ().ofs ();
+	int m = qc::AD_MT_Find ().ofs ();
 	// if(m == world)
 	if (m == G->world.ofs ())
 	{
@@ -208,7 +190,7 @@ void AD_MT_Nearest ()
 		return;
 	}
 	// float head = VR_AD_PositionalHead(m);
-	head = qc::VR_AD_PositionalHead (Ent (m));
+	float head = qc::VR_AD_PositionalHead (Ent (m));
 	// dprint(sprintf("admtest: near %s model %s mon %g head %g", m.classname, m.model, m.vr_ad_mon, head));
 	bi::dprint (
 	    bi::sprintf (qstr::admtest_near_s_model_s_mon, E (m)->classname.bits (), E (m)->model.bits (), E (m)->vr_ad_mon, head));
@@ -221,8 +203,8 @@ void AD_MT_Nearest ()
 	                         E (m)->vr_ad_headl,
 	                         F (OFS_RETURN)));
 	// dprint(sprintf(" corpse %g kd %g rig %g\n", m.vr_ad_corpseh != 0, m.vr_kd_chance_h != 0, canragdoll(m)));
-	t0 = E (m)->vr_ad_corpseh != 0.0f;
-	t1 = E (m)->vr_kd_chance_h != 0.0f;
+	float t0 = E (m)->vr_ad_corpseh != 0.0f;
+	float t1 = E (m)->vr_kd_chance_h != 0.0f;
 	bi::dprint (bi::sprintf (qstr::corpse_g_kd_g_rig_g, t0, t1, bi::canragdoll (Ent (m))));
 	// dprint(sprintf("admtest: state health %g ragdoll %g knockdown %g headless %g limbcut %g", m.health, isragdoll(m),
 	bi::isragdoll (Ent (m));
@@ -261,10 +243,9 @@ void AD_MonstersTestFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_MonstersTestFrame);
 	float t2 = F (77512); // (read before written on a path: the VM's slot)
-	float request, before, r, t0, t1;
-	int p, m, p5, m5, e5;
+	float r;
 	// float request = cvar_hget(cvarh_vr_ad_mtest);
-	request = qbi::cvar_hget (G->cvarh_vr_ad_mtest);
+	float request = qbi::cvar_hget (G->cvarh_vr_ad_mtest);
 	// if(!request)
 	if (!QI (request))
 	{
@@ -293,9 +274,9 @@ void AD_MonstersTestFrame ()
 	if ((request == 3.0f) || (request == 4.0f))
 	{
 		// entity p = VR_Player();
-		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// entity m = AD_MT_Find();
-		m = qc::AD_MT_Find ().ofs ();
+		int m = qc::AD_MT_Find ().ofs ();
 		// if(m != world)
 		if (!(m != G->world.ofs ()))
 		{
@@ -323,19 +304,16 @@ void AD_MonstersTestFrame ()
 	if (request == 5.0f)
 	{
 		// entity p5 = VR_Player();
-		p5 = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		int p5 = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// entity m5 = world;
-		m5 = G->world.ofs ();
+		int m5 = G->world.ofs ();
 		// for(entity e5 = nextent(world); e5; e5 = nextent(e5))
-		e5 = bi::nextent (G->world).ofs ();
-		for (;;)
+		int e5 = bi::nextent (G->world).ofs ();
+		while (frame.turn () && e5)
 		{
-			frame.loop ();
-			if (!e5)
-				break;
 			// if((e5.flags & FL_MONSTER) && (e5.ad_classtype || e5.dw_mon) && e5.health > 0 && e5.takedamage &&
-			t0 = (float)((int)E (e5)->flags & (int)qk::FL_MONSTER);
-			t1 = t0 != 0.0f;
+			float t0 = (float)((int)E (e5)->flags & (int)qk::FL_MONSTER);
+			float t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
 				t1 = E (e5)->ad_classtype;
@@ -368,7 +346,7 @@ void AD_MonstersTestFrame ()
 		if (m5 != G->world.ofs ())
 		{
 			// float before = killed_monsters;
-			before = G->killed_monsters;
+			float before = G->killed_monsters;
 			// entity oldSelf5 = self;
 			// self = p5;
 			{

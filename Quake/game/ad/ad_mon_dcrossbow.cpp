@@ -435,7 +435,7 @@ void ad_dcrossbow_shot (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_shot);
-	glm::vec3 ad_org, ad_dir, v0;
+	glm::vec3 ad_dir;
 	// if (VR_AimCone_Wait(ad_dcrossbow_shot, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_dcrossbow_shot), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -460,8 +460,8 @@ void ad_dcrossbow_shot (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// if (self.spawnflags & ad_MON_DCROSSTRACK) ad_dir = normalize(self.ad_attack_track - ad_org);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_DCROSSTRACK) != 0.0f)
 	{
@@ -496,7 +496,6 @@ void ad_dcrossbow_checkattack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dcrossbow_checkattack);
-	float ad_boltspeed;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -530,7 +529,7 @@ void ad_dcrossbow_checkattack ()
 			return;
 		}
 		// ad_boltspeed = VR_ADKnightBoltSpeed();
-		ad_boltspeed = qc::VR_ADKnightBoltSpeed ();
+		float ad_boltspeed = qc::VR_ADKnightBoltSpeed ();
 		// self.ad_attack_track = ad_SUB_Tracking(self.ad_attack_track, self.ad_attack_offset, self.enemy, ad_boltspeed);
 		QSETV (OFS_RETURN,
 		       qc::ad_SUB_Tracking (game::self (),
@@ -570,14 +569,13 @@ static void ad_dcrossbow_slide1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_dcrossbow_slide1 =[ $tslide1, ad_dcrossbow_slide2 ] {ad_ai_run_slide(4);
-	glm::vec3 v0;
 	qc::ad_ai_run_slide (game::self (), 4.0f);
 	// self.ad_attack_state = ad_AS_SLIDING;   // Update type of attack
 	game::self ().set (&qfields::ad_attack_state, qk::AS_SLIDING);
 	// self.ad_attack_chance = 0.5;    // higher chance to attack because moving
 	game::self ().set (&qfields::ad_attack_chance, 0.5f);
 	// self.ad_attack_track = self.enemy.origin; // reset enemy origin ready for tracking
-	v0 = E (E (G->self)->enemy)->origin;
+	glm::vec3 v0 = E (E (G->self)->enemy)->origin;
 	game::self ().set (&qfields::ad_attack_track, v0);
 	// ad_dcrossbow_checkattack();    // Start tracking the player
 	qc::ad_dcrossbow_checkattack ();
@@ -663,7 +661,6 @@ static void ad_dcrossbow_hold1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_dcrossbow_hold1 =[ $thold1, ad_dcrossbow_hold2 ] {ad_ai_face();
-	glm::vec3 v0;
 	qc::ad_ai_face (game::self ());
 	// self.ad_attack_state = ad_AS_MISSILE;   // Update type of attack
 	game::self ().set (&qfields::ad_attack_state, qk::AS_MISSILE);
@@ -678,7 +675,7 @@ static void ad_dcrossbow_hold1_act (Ent)
 		game::self ().set (&qfields::ad_attack_chance, 0.0f);
 		// self.ad_attack_track = self.enemy.origin; // reset enemy origin ready for tracking
 	}
-	v0 = E (E (G->self)->enemy)->origin;
+	glm::vec3 v0 = E (E (G->self)->enemy)->origin;
 	game::self ().set (&qfields::ad_attack_track, v0);
 	// ad_dcrossbow_checkattack();
 	qc::ad_dcrossbow_checkattack ();

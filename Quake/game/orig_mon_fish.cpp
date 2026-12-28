@@ -158,8 +158,6 @@ void fish_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fish_melee);
-	float ldmg;
-	int t0;
 	[[maybe_unused]] glm::vec3 delta;
 	// if(!self.enemy)
 	if (!E (G->self)->enemy)
@@ -178,8 +176,8 @@ void fish_melee ()
 	// sound(self, CHAN_VOICE, "fish/bite.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_bite_wav, 1.0f, qk::ATTN_NORM);
 	// ldmg = (random() + random()) * 3;
-	t0 = QI (qbi::random ());
-	ldmg = (QF (t0) + qbi::random ()) * 3.0f;
+	int t0 = QI (qbi::random ());
+	float ldmg = (QF (t0) + qbi::random ()) * 3.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// };

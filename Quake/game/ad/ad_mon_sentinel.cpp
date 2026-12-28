@@ -62,7 +62,6 @@ void ad_sent_update ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_update);
-	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -83,8 +82,7 @@ void ad_sent_update ()
 		game::self ().set (&qfields::ad_walkframe, 0.0f);
 	}
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 581579);
-	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
+	QSETF (G->self, fld::nextthink, 581579, G->time + 0.100000001f);
 	// self.think = ad_sent_update;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_sent_update));
 	// if (self.ad_attack_timer == ad_SENT_STAND) {
@@ -192,16 +190,13 @@ void ad_sent_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_attack);
-	int t90;
-	int t0, t1;
-	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// self.think = ad_sent_run;
 	self.set (&qfields::think, game::Fn (fnum::ad_sent_run));
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS (self, fld::nextthink, 581663);
+	int t1 = QCPP_ADDRESS (self, fld::nextthink, 581663);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// if (self.enemy && self.health > 0) {
-	t0 = self->enemy.ofs ();
+	int t0 = self->enemy.ofs ();
 	if (t0)
 	{
 		t1 = QI (self->health > 0.0f);
@@ -209,7 +204,7 @@ void ad_sent_attack (Ent self)
 	if (QF (t0) && QF (t1))
 	{
 		// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 12', ad_FALSE) ) return;
-		t90 = qc::ad_SUB_entEnemyTarget (self).ofs ();
+		int t90 = qc::ad_SUB_entEnemyTarget (self).ofs ();
 		if (!QI (qc::ad_visxray (self, Ent (t90), self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 12.0f), 0.0f)))
 		{
 			return;
@@ -219,12 +214,12 @@ void ad_sent_attack (Ent self)
 		// makevectors (self.angles);
 		bi::makevectors (self->angles);
 		// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-		v0 = self->origin;
-		ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+		glm::vec3 v0 = self->origin;
+		glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 		// ad_dir = ad_SUB_orgEnemyTarget() + '0 0 12';
-		ad_dir = qc::ad_SUB_orgEnemyTarget (self) + glm::vec3 (0.0f, 0.0f, 12.0f);
+		glm::vec3 ad_dir = qc::ad_SUB_orgEnemyTarget (self) + glm::vec3 (0.0f, 0.0f, 12.0f);
 		// ad_vec = normalize(ad_dir - ad_org);
-		ad_vec = qbi::normalize (ad_dir - ad_org);
+		glm::vec3 ad_vec = qbi::normalize (ad_dir - ad_org);
 		// self.ad_attack_speed = ad_SPEED_SENTPROJ + (ad_skill * ad_SPEED_SENTPROJSKILL);
 		self.set (&qfields::ad_attack_speed, qk::ad_SPEED_SENTPROJ + (G->ad_skill * qk::ad_SPEED_SENTPROJSKILL));
 		// if (self.spawnflags & ad_MON_SENTINEL_NAIL) {

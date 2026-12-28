@@ -113,14 +113,12 @@ glm::vec3 VR_RK_Spot ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RK_Spot);
-	float s, col;
-	glm::vec3 v0;
 	// float s = rk_case * RK_TRIALS + rk_trial;
-	s = (G->rk_case * qk::RK_TRIALS) + G->rk_trial;
+	float s = (G->rk_case * qk::RK_TRIALS) + G->rk_trial;
 	// float col = s - 8 * floor(s / 8);
-	col = s - (8.0f * qbi::floor (s / 8.0f));
+	float col = s - (8.0f * qbi::floor (s / 8.0f));
 	// return '1 0 0' * (-1100 + 200 * col) + '0 -1 0' * (150 + 270 * floor(s / 8)) + '0 0 24';
-	v0 = glm::vec3 (1.0f, 0.0f, 0.0f) * (-1100.0f + (200.0f * col));
+	glm::vec3 v0 = glm::vec3 (1.0f, 0.0f, 0.0f) * (-1100.0f + (200.0f * col));
 	return (v0 + (glm::vec3 (0.0f, -1.0f, 0.0f) * (150.0f + (270.0f * qbi::floor (s / 8.0f))))) +
 	       glm::vec3 (0.0f, 0.0f, 24.0f);
 }
@@ -130,14 +128,8 @@ void VR_RK_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RK_Frame);
-	float t92;
-	int t90, t91, t93, t94;
-	float t2;
-	float j, n, flight, stillNow, bodyDown, settled, done, timedout, t0;
-	int p, t, b, ternary_77532, ternary_77535;
-	glm::vec3 at, off, pat, from, to;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// if(mapname != "vrragtriggers")
 	if (QI (QCPP_SNE (G->mapname, qstr::vrragtriggers)))
 	{
@@ -163,13 +155,10 @@ void VR_RK_Frame ()
 			// rk_timeouts = 0;
 			G->rk_timeouts = 0.0f;
 			// float j = 0;
-			j = 0.0f;
+			float j = 0.0f;
 			// while(j < RK_CASES)
-			for (;;)
+			while (frame.turn () && (j < qk::RK_CASES))
 			{
-				frame.loop ();
-				if (!(j < qk::RK_CASES))
-					break;
 				// rk_downs[j] = 0;
 				game::ref (G->rk_downs, j) = 0.0f;
 				// rk_bodydowns[j] = 0;
@@ -195,7 +184,7 @@ void VR_RK_Frame ()
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 			// float n = RK_TRIALS;
-			n = qk::RK_TRIALS;
+			float n = qk::RK_TRIALS;
 			// VR_AGT_Check(sprintf("%s: stands (%g of %g down, %g staggered)", VR_RK_Name(0), rk_downs[0], n, rk_staggers[0]),
 			I (OFS_RETURN) = qc::VR_RK_Name (0.0f).id ();
 			bi::sprintf (qstr::s_stands_g_of_g_down, F (OFS_RETURN), G->rk_downs[0], n, G->rk_staggers[0]);
@@ -248,7 +237,7 @@ void VR_RK_Frame ()
 		// VR_KdTrig_TestClear();
 		qc::VR_KdTrig_TestClear ();
 		// vector at = VR_RK_Spot();
-		at = qc::VR_RK_Spot ();
+		glm::vec3 at = qc::VR_RK_Spot ();
 		// cvar_set("vr_kdtrig_test_class", rk_case == 4 ? "4" : "0");
 		bi::cvar_set (qstr::vr_kdtrig_test_class, Str (G->rk_case == 4.0f ? qstr::n4.id () : qstr::n0.id ()));
 		// rk_tgt = VR_KdTrig_TestSpawn(p, at);
@@ -258,7 +247,7 @@ void VR_RK_Frame ()
 		// rk_tgt.angles_y = 90; // (facing north, towards the body)
 		QSETF (G->rk_tgt, fld::angles_y, 734746, 90.0f);
 		// vector off = '0 128 0';
-		off = glm::vec3 (0.0f, 128.0f, 0.0f);
+		glm::vec3 off = glm::vec3 (0.0f, 128.0f, 0.0f);
 		// if(rk_case == 0 || rk_case == 3)
 		if ((G->rk_case == 0.0f) || (G->rk_case == 3.0f))
 		{
@@ -295,7 +284,7 @@ void VR_RK_Frame ()
 		// rk_body.angles_y = rk_case == 1 ? 0 : 270; // (facing south, the way it goes; beside it, facing away: it falls back onto it)
 		QSETF (G->rk_body, fld::angles_y, 734790, G->rk_case == 1.0f ? 0.0f : 270.0f);
 		// vector pat = rk_tgt.origin + '0 200 0';
-		pat = E (G->rk_tgt)->origin + glm::vec3 (0.0f, 200.0f, 0.0f);
+		glm::vec3 pat = E (G->rk_tgt)->origin + glm::vec3 (0.0f, 200.0f, 0.0f);
 		// if(rk_case == 1)
 		if (G->rk_case == 1.0f)
 		{
@@ -332,9 +321,9 @@ void VR_RK_Frame ()
 		return;
 	}
 	// entity t = rk_tgt;
-	t = G->rk_tgt.ofs ();
+	int t = G->rk_tgt.ofs ();
 	// entity b = rk_body;
-	b = G->rk_body.ofs ();
+	int b = G->rk_body.ofs ();
 	// if(rk_step == 1) // (their AI begun: the event)
 	if (G->rk_step == 1.0f)
 	{
@@ -357,11 +346,11 @@ void VR_RK_Frame ()
 			if (!QI (qc::VR_Knockdown_Start (Ent (b))))
 			{
 				// VR_AGT_Print(sprintf("ragknock: %s: the body above could not be knocked down", VR_RK_Name(rk_case)));
-				t90 = qc::VR_RK_Name (G->rk_case).id ();
+				int t90 = qc::VR_RK_Name (G->rk_case).id ();
 				qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::ragknock_s_the_body_above_could, QF (t90)).bits ())));
 			}
 			// VR_AGT_Print(sprintf("ragknock: %s: the body at %.0f over the target's feet (its top %.0f)", VR_RK_Name(rk_case),
-			t91 = qc::VR_RK_Name (G->rk_case).id ();
+			int t91 = qc::VR_RK_Name (G->rk_case).id ();
 			// b.origin_z - t.origin_z, t.absmax_z - t.origin_z));
 			qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::ragknock_s_the_body_at_0f,
 			                                        QF (t91),
@@ -380,7 +369,7 @@ void VR_RK_Frame ()
 			// vr_bash_exhaust_push = 0;
 			G->vr_bash_exhaust_push = 0.0f;
 			// VR_Bash_Hit(b, b.origin, '0 -1 0', QVR_HITKIND_SHOVE, -1, 1, VR_Shove_HandsPush(TRUE));
-			t92 = qc::VR_Shove_HandsPush (1.0f);
+			float t92 = qc::VR_Shove_HandsPush (1.0f);
 			qc::VR_Bash_Hit (Ent (b), E (b)->origin, glm::vec3 (0.0f, -1.0f, 0.0f), qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f, t92);
 			// self = oldself;
 			// else
@@ -407,7 +396,7 @@ void VR_RK_Frame ()
 			if (G->time > (G->rk_t0 + 5.0f))
 			{
 				// VR_AGT_Print(sprintf("ragknock: %s: no ragdoll", VR_RK_Name(rk_case)));
-				t93 = qc::VR_RK_Name (G->rk_case).id ();
+				int t93 = qc::VR_RK_Name (G->rk_case).id ();
 				qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::ragknock_s_no_ragdoll, QF (t93)).bits ())));
 				// rk_step = 3;
 				G->rk_step = 3.0f;
@@ -429,13 +418,13 @@ void VR_RK_Frame ()
 		{
 			Ent (t).set (&qfields::vr_kdt_bump, 0.0f);
 			// vector from = ragdollpoint(b, 0, '0 0 0', TRUE);
-			from = bi::ragdollpoint (Ent (b), 0.0f, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+			glm::vec3 from = bi::ragdollpoint (Ent (b), 0.0f, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 			// vector to = (t.absmin + t.absmax) * 0.5 + '0 0 1' * (0.3 * (t.absmax_z - t.absmin_z)) - from;
-			to = (((E (t)->absmin + E (t)->absmax) * 0.5f) +
-			      (glm::vec3 (0.0f, 0.0f, 1.0f) * (0.300000012f * (E (t)->absmax.z - E (t)->absmin.z)))) -
-			     from;
+			glm::vec3 to = (((E (t)->absmin + E (t)->absmax) * 0.5f) +
+			                (glm::vec3 (0.0f, 0.0f, 1.0f) * (0.300000012f * (E (t)->absmax.z - E (t)->absmin.z)))) -
+			               from;
 			// float flight = vlen(to) / 380;
-			flight = qbi::vlen (to) / 380.0f;
+			float flight = qbi::vlen (to) / 380.0f;
 			// ragdollfling(b, normalize(to) * 380 + '0 0 1' * (0.5 * cvar_hget(cvarh_sv_gravity) * flight));
 			bi::ragdollfling (Ent (b),
 			                  (qbi::normalize (to) * 380.0f) +
@@ -457,20 +446,20 @@ void VR_RK_Frame ()
 	// rk_bumped = max(rk_bumped, t.vr_kdt_bump);
 	G->rk_bumped = qbi::max_ (G->rk_bumped, E (t)->vr_kdt_bump);
 	// float stillNow = (isragdoll(b) || b.health <= 0) && vlen(b.origin - rk_last) < 0.5;
-	stillNow = (bi::isragdoll (Ent (b)) || (E (b)->health <= 0.0f)) && qbi::vlen (E (b)->origin - G->rk_last) < 0.5f;
+	float stillNow = (bi::isragdoll (Ent (b)) || (E (b)->health <= 0.0f)) && qbi::vlen (E (b)->origin - G->rk_last) < 0.5f;
 	// rk_still = stillNow ? rk_still + 1 : 0;
 	G->rk_still = stillNow != 0.0f ? G->rk_still + 1.0f : 0.0f;
 	// rk_last = b.origin;
 	G->rk_last = E (b)->origin;
 	// float bodyDown = b.vr_knockdown == 1 && !b.vr_kd_stagger;
-	bodyDown = E (b)->vr_knockdown == 1.0f && !E (b)->vr_kd_stagger;
+	float bodyDown = E (b)->vr_knockdown == 1.0f && !E (b)->vr_kd_stagger;
 	// float settled = time > rk_t0 + 0.5 && rk_still >= 36 && (rk_case != 2 || bodyDown || b.vr_knockdown != 1);
-	settled = ((G->time > (G->rk_t0 + 0.5f)) && (G->rk_still >= 36.0f)) &&
-	          (((G->rk_case != 2.0f) || bodyDown) || E (b)->vr_knockdown != 1.0f);
+	float settled = ((G->time > (G->rk_t0 + 0.5f)) && (G->rk_still >= 36.0f)) &&
+	                (((G->rk_case != 2.0f) || bodyDown) || E (b)->vr_knockdown != 1.0f);
 	// float done = rk_down && (rk_case != 2 || bodyDown);
-	done = G->rk_down && float ((G->rk_down != 0.0f) && ((G->rk_case != 2.0f) || bodyDown));
+	float done = G->rk_down && float ((G->rk_down != 0.0f) && ((G->rk_case != 2.0f) || bodyDown));
 	// float timedout = time > rk_t0 + 6;
-	timedout = G->time > (G->rk_t0 + 6.0f);
+	float timedout = G->time > (G->rk_t0 + 6.0f);
 	// if(!done && !settled && !timedout)
 	if ((!done) && (!settled) && (!timedout))
 	{
@@ -487,21 +476,21 @@ void VR_RK_Frame ()
 	F (OFS_RETURN) = game::at (G->rk_downs, G->rk_case);
 	game::ref (G->rk_downs, G->rk_case) = F (OFS_RETURN) + G->rk_down;
 	// rk_bodydowns[rk_case] = rk_bodydowns[rk_case] + bodyDown;
-	t0 = game::at (G->rk_bodydowns, G->rk_case) + bodyDown;
+	float t0 = game::at (G->rk_bodydowns, G->rk_case) + bodyDown;
 	game::ref (G->rk_bodydowns, G->rk_case) = t0;
 	// rk_staggers[rk_case] = rk_staggers[rk_case] + (!rk_down && rk_bumped == 1);
 	F (OFS_RETURN) = game::at (G->rk_staggers, G->rk_case);
 	game::ref (G->rk_staggers, G->rk_case) = F (OFS_RETURN) + ((!G->rk_down) && (G->rk_bumped == 1.0f));
 	// VR_AGT_Print(sprintf("ragknock: %s, trial %g: the target %s%s, %.2f s%s", VR_RK_Name(rk_case), rk_trial + 1,
-	t94 = qc::VR_RK_Name (G->rk_case).id ();
+	int t94 = qc::VR_RK_Name (G->rk_case).id ();
 	t0 = G->rk_trial + 1.0f;
 	// rk_down ? "down" : rk_bumped == 1 ? "staggered" : "stood", rk_case == 2 ? (bodyDown ? ", the shoved down" :
-	t2 = QF (t94);
-	ternary_77532 = G->rk_down != 0.0f ? qstr::down.id ()
-	                                   : (G->rk_bumped == 1.0f ? qstr::staggered.id () : qstr::stood.id ());
+	float t2 = QF (t94);
+	int ternary_77532 = G->rk_down != 0.0f ? qstr::down.id ()
+	                                       : (G->rk_bumped == 1.0f ? qstr::staggered.id () : qstr::stood.id ());
 	// ", the shoved up") : "", time - rk_t0, (done || settled) ? "" : " (timed out)"));
-	ternary_77535 = G->rk_case == 2.0f ? (bodyDown != 0.0f ? qstr::the_shoved_down.id () : qstr::the_shoved_up.id ())
-	                                   : qstr::empty.id ();
+	int ternary_77535 = G->rk_case == 2.0f ? (bodyDown != 0.0f ? qstr::the_shoved_down.id () : qstr::the_shoved_up.id ())
+	                                       : qstr::empty.id ();
 	qc::VR_AGT_Print (Str (QI (
 	    bi::sprintf (qstr::ragknock_s_trial_g_the_target,
 	                 t2,

@@ -67,14 +67,11 @@ float VR_MonsterKind_Row (Str xCls)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MonsterKind_Row);
-	float i, ternary;
+	float ternary;
 	// for(float i = 0; i < VR_MONSTER_KINDS_N; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 129.0f))
 	{
-		frame.loop ();
-		if (!(i < 129.0f))
-			break;
 		// if(VR_MONSTER_KINDS[i].cls == xCls) { return VR_MONSTER_KINDS[i].tier > 0 ? i : -1; }
 		if (QCPP_SEQ (I (g::VR_MONSTER_KINDS_ + game::arrayIndex (i * 7.0f, 903)), xCls))
 		{
@@ -107,9 +104,8 @@ float VR_MonsterKinds_Helper (Str xName)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MonsterKinds_Helper);
-	float n;
 	// float n = strlen(xName);
-	n = bi::strlen (xName);
+	float n = bi::strlen (xName);
 	// if(n > 9 && substring(xName, n - 9, 9) == "_precache") return TRUE;
 	if (n > 9.0f && QCPP_SEQ (bi::substring (xName, n - 9.0f, 9.0f).id (), qstr::precache))
 	{
@@ -142,19 +138,14 @@ float VR_MonsterKinds_Unclassified ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MonsterKinds_Unclassified);
-	float n, f, found, i, t0;
-	int name;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// for(float f = 1; f < 1000000; f++)
-	f = 1.0f;
-	for (;;)
+	float f = 1.0f;
+	while (frame.turn () && (f < 1000000.0f))
 	{
-		frame.loop ();
-		if (!(f < 1000000.0f))
-			break;
 		// string name = functionname(f);
-		name = bi::functionname (f).id ();
+		int name = bi::functionname (f).id ();
 		// if(name == "") break;
 		if (QCPP_SEQ (name, qstr::empty))
 		{
@@ -167,7 +158,7 @@ float VR_MonsterKinds_Unclassified ()
 			name = bi::substring (Str (name), 3.0f, -1.0f).id ();
 		}
 		// if(substring(name, 0, 8) != "monster_" || VR_MonsterKinds_Helper(name)) continue;
-		t0 = QCPP_SNE (bi::substring (Str (name), 0.0f, 8.0f).id (), qstr::monster);
+		float t0 = QCPP_SNE (bi::substring (Str (name), 0.0f, 8.0f).id (), qstr::monster);
 		if (!QI (t0))
 		{
 			F (OFS_RETURN) = qc::VR_MonsterKinds_Helper (Str (name));
@@ -178,14 +169,11 @@ float VR_MonsterKinds_Unclassified ()
 		}
 		else
 		{
-			found = 0.0f;
+			float found = 0.0f;
 			// for(float i = 0; i < VR_MONSTER_KINDS_N && !found; i++) { found = VR_MONSTER_KINDS[i].cls == name; }
-			i = 0.0f;
-			for (;;)
+			float i = 0.0f;
+			while (frame.turn () && (i < 129.0f) && (!found))
 			{
-				frame.loop ();
-				if (!((i < 129.0f) && (!found)))
-					break;
 				found = QCPP_SEQ (I (g::VR_MONSTER_KINDS_ + game::arrayIndex (i * 7.0f, 903)), name);
 				i = i + 1.0f;
 			}

@@ -121,11 +121,9 @@ Ent VR_AGLOD_Grunt (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGLOD_Grunt);
-	float t0, t1;
-	int o;
 	// if(e.vr_ag && (e.flags & FL_MONSTER))
-	t0 = E (e)->vr_ag;
-	t1 = t0 != 0.0f;
+	float t0 = E (e)->vr_ag;
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
@@ -136,7 +134,7 @@ Ent VR_AGLOD_Grunt (Ent e)
 		return e;
 	}
 	// entity o = e.owner;
-	o = E (e)->owner.ofs ();
+	int o = E (e)->owner.ofs ();
 	// if(o && o.vr_ag && (o.flags & FL_MONSTER))
 	if ((QF (o) && E (o)->vr_ag) && (float)((int)E (o)->flags & (int)qk::FL_MONSTER))
 	{
@@ -190,27 +188,22 @@ void VR_AGLOD_Tally ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGLOD_Tally);
-	float c, s, t0;
-	int e, g_;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// float c = thinkruns(e, TRUE);
-		c = bi::thinkruns (Ent (e), 1.0f);
+		float c = bi::thinkruns (Ent (e), 1.0f);
 		// entity g = VR_AGLOD_Grunt(e);
-		g_ = qc::VR_AGLOD_Grunt (Ent (e)).ofs ();
+		int g_ = qc::VR_AGLOD_Grunt (Ent (e)).ofs ();
 		// if(g)
 		if (g_)
 		{
 			// float s = VR_AGLOD_State(g);
-			s = qc::VR_AGLOD_State (Ent (g_));
+			float s = qc::VR_AGLOD_State (Ent (g_));
 			// aglod_cost[s] = aglod_cost[s] + c;
-			t0 = game::at (G->aglod_cost, s) + c;
+			float t0 = game::at (G->aglod_cost, s) + c;
 			game::ref (G->aglod_cost, s) = t0;
 			// if(g == e)
 			if (g_ == e)
@@ -236,13 +229,10 @@ void VR_AGLOD_Tally ()
 // vr_armedgrunt_lod_test.qc:91
 void VR_AGLOD_Frame (float t)
 {
-	float t91;
-	int t90;
 	QCPP_ENTERF (21168);
-	float s, all, ternary, t0, t1, t2;
-	int p, keep, g_;
+	float s, ternary, t0, t1;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// if(aglod_step == 0)
 	if (G->aglod_step == 0.0f)
 	{
@@ -250,9 +240,9 @@ void VR_AGLOD_Frame (float t)
 		if (t == 227.0f)
 		{
 			// entity keep = self;
-			keep = G->self.ofs ();
+			int keep = G->self.ofs ();
 			// entity g = nextent(world);
-			g_ = bi::nextent (G->world).ofs ();
+			int g_ = bi::nextent (G->world).ofs ();
 			// while(g)
 			for (;;)
 			{
@@ -336,7 +326,7 @@ void VR_AGLOD_Frame (float t)
 		return;
 	}
 	// float all = aglod_other;
-	all = G->aglod_other;
+	float all = G->aglod_other;
 	// for(s = 0; s < 5; s++)
 	s = 0.0f;
 	for (;;)
@@ -347,20 +337,20 @@ void VR_AGLOD_Frame (float t)
 		// all = all + aglod_cost[s];
 		all = all + game::at (G->aglod_cost, s);
 		// VR_AGT_Print(sprintf("aglod %s grunts %.1f think/grunt/frame %.2f think/frame %.1f", VR_AGLOD_Name(s),
-		t90 = qc::VR_AGLOD_Name (s).id ();
+		int t90 = qc::VR_AGLOD_Name (s).id ();
 		// aglod_count[s] / aglod_frames, aglod_count[s] ? aglod_cost[s] / aglod_count[s] : 0, aglod_cost[s] / aglod_frames));
 		t0 = QF (t90);
 		t1 = game::at (G->aglod_count, s) / G->aglod_frames;
 		if (game::at (G->aglod_count, s) != 0.0f)
 		{
-			t2 = game::at (G->aglod_cost, s);
+			float t2 = game::at (G->aglod_cost, s);
 			ternary = t2 / game::at (G->aglod_count, s);
 		}
 		else
 		{
 			ternary = 0.0f;
 		}
-		t91 = game::at (G->aglod_cost, s);
+		float t91 = game::at (G->aglod_cost, s);
 		qc::VR_AGT_Print (
 		    Str (QI (bi::sprintf (qstr::aglod_s_grunts_1f_think_grunt, t0, t1, ternary, t91 / G->aglod_frames).bits ())));
 		// }
@@ -387,13 +377,12 @@ void VR_AGLOD_WakeFrame ()
 {
 	QCPP_ENTERF (21169);
 	float t1;
-	float room, thinkEvery, want, kf, s, k, t0;
+	float t0;
 	int t2 = I (87718); // (read before written on a path: the VM's slot)
-	int p, g_;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// if(aglod_step == 0)
 	if (G->aglod_step == 0.0f)
 	{
@@ -437,7 +426,7 @@ void VR_AGLOD_WakeFrame ()
 		// traceline(p.origin, p.origin - aglod_fw * (AGLOD_WAKE_DIST + 40), TRUE, p);
 		bi::traceline (E (p)->origin, E (p)->origin - (G->aglod_fw * 440.0f), 1.0f, Ent (p));
 		// float room = trace_fraction * (AGLOD_WAKE_DIST + 40);
-		room = G->trace_fraction * 440.0f;
+		float room = G->trace_fraction * 440.0f;
 		// traceline(p.origin, p.origin + aglod_fw * (AGLOD_WAKE_DIST + 40), TRUE, p);
 		bi::traceline (E (p)->origin, E (p)->origin + (G->aglod_fw * 440.0f), 1.0f, Ent (p));
 		// if(room < AGLOD_WAKE_DIST + 30 || trace_fraction < 1)
@@ -521,7 +510,7 @@ void VR_AGLOD_WakeFrame ()
 		// aglod_every = (cvar_hget(cvarh_vr_agrunt_pose_lod) && aglod_every >= 2) ? aglod_every : 1;
 		G->aglod_every = qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod) && (G->aglod_every >= 2.0f) ? G->aglod_every : 1.0f;
 		// float thinkEvery = floor(cvar_hget(cvarh_vr_agrunt_think_lod_frames));
-		thinkEvery = qbi::floor (qbi::cvar_hget (G->cvarh_vr_agrunt_think_lod_frames));
+		float thinkEvery = qbi::floor (qbi::cvar_hget (G->cvarh_vr_agrunt_think_lod_frames));
 		// if(thinkEvery > aglod_every && g.vr_ag_prop) // (armed: its weapon's think)
 		if ((thinkEvery > G->aglod_every) && E (g_)->vr_ag_prop.bits ())
 		{
@@ -529,7 +518,7 @@ void VR_AGLOD_WakeFrame ()
 			G->aglod_every = thinkEvery;
 		}
 		// float want = floor(64 / aglod_every);
-		want = qbi::floor (64.0f / G->aglod_every);
+		float want = qbi::floor (64.0f / G->aglod_every);
 		// VR_AGT_Check(sprintf("trial %g: unseen, posed %g times in 64 frames (%g)", aglod_trial, aglod_poses, want),
 		bi::sprintf (qstr::trial_g_unseen_posed_g_times, G->aglod_trial, G->aglod_poses, want);
 		// fabs(aglod_poses - want) <= 1 && g.enemy == world);
@@ -588,7 +577,7 @@ void VR_AGLOD_WakeFrame ()
 		return;
 	}
 	// float kf = floor((time - aglod_wake) * 72 + 0.5);
-	kf = qbi::floor (((G->time - G->aglod_wake) * 72.0f) + 0.5f);
+	float kf = qbi::floor (((G->time - G->aglod_wake) * 72.0f) + 0.5f);
 	// if(aglod_react_e < 0 && g.enemy)
 	if ((G->aglod_react_e < 0.0f) && E (g_)->enemy.bits ())
 	{
@@ -639,12 +628,12 @@ void VR_AGLOD_WakeFrame ()
 		G->aglod_attacked = 1.0f;
 	}
 	// float s = time - aglod_wake;
-	s = G->time - G->aglod_wake;
+	float s = G->time - G->aglod_wake;
 	// if(s <= 3)
 	if (s <= 3.0f)
 	{
 		// float k = floor(s * 72 + 0.5);
-		k = qbi::floor ((s * 72.0f) + 0.5f);
+		float k = qbi::floor ((s * 72.0f) + 0.5f);
 		// aglod_game = aglod_game + (g.origin * '1 3 7' + g.frame * 11 + p.health * 19 + g.angles_y * 23 + g.stl_state * 29 +
 		t0 = qdot (E (g_)->origin, glm::vec3 (1.0f, 3.0f, 7.0f)) + (E (g_)->frame * 11.0f);
 		// g.vr_ag_shots * 31) * (1 + (k & 7));
@@ -730,11 +719,10 @@ glm::vec3 VR_AGLOD_PackAt (float ang)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGLOD_PackAt);
-	glm::vec3 at;
 	// makevectors('0 1 0' * (vectoyaw(aglod_fw) - ang));
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (bi::vectoyaw (G->aglod_fw) - ang));
 	// vector at = vr_agt_player.origin + v_forward * AGLOD_PK_DIST;
-	at = E (G->vr_agt_player)->origin + (G->v_forward * qk::AGLOD_PK_DIST);
+	glm::vec3 at = E (G->vr_agt_player)->origin + (G->v_forward * qk::AGLOD_PK_DIST);
 	// at_z = vr_agt_grunt.origin_z;
 	at.z = E (G->vr_agt_grunt)->origin.z;
 	// return at;
@@ -744,19 +732,14 @@ glm::vec3 VR_AGLOD_PackAt (float ang)
 // vr_armedgrunt_lod_test.qc:363
 void VR_AGLOD_PackFrame ()
 {
-	int t90;
 	QCPP_ENTERF (21172);
 	float t2;
-	float t0;
-	int t1;
-	int p, g_, pk;
-	glm::vec3 at;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// entity pk = g.vr_wp_pack;
-	pk = E (g_)->vr_wp_pack.ofs ();
+	int pk = E (g_)->vr_wp_pack.ofs ();
 	// if(aglod_step == 0)
 	if (G->aglod_step == 0.0f)
 	{
@@ -784,7 +767,7 @@ void VR_AGLOD_PackFrame ()
 		// aglod_fw = normalize(aglod_fw);
 		G->aglod_fw = qbi::normalize (G->aglod_fw);
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 64);
-		t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 64.0f).ofs ();
+		int t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 64.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// aglod_t0 = time;
@@ -820,7 +803,7 @@ void VR_AGLOD_PackFrame ()
 		// aglod_pk_ang = 110;
 		G->aglod_pk_ang = 110.0f;
 		// vector at = VR_AGLOD_PackAt(aglod_pk_ang);
-		at = qc::VR_AGLOD_PackAt (G->aglod_pk_ang);
+		glm::vec3 at = qc::VR_AGLOD_PackAt (G->aglod_pk_ang);
 		// traceline(p.origin, at, TRUE, p);
 		bi::traceline (E (p)->origin, at, 1.0f, Ent (p));
 		// if(trace_fraction < 1)
@@ -910,11 +893,11 @@ void VR_AGLOD_PackFrame ()
 		return;
 	}
 	// vlen(pk.origin - aglod_pk_last), vlen(pk.origin - g.origin)), vlen(pk.origin - aglod_pk_last) > 1 &&
-	t0 = qbi::vlen (E (pk)->origin - G->aglod_pk_last);
+	float t0 = qbi::vlen (E (pk)->origin - G->aglod_pk_last);
 	F (OFS_RETURN) = qbi::vlen (E (pk)->origin - E (g_)->origin);
 	bi::sprintf (qstr::seen_its_pack_placed_from_the, t0, F (OFS_RETURN));
 	t0 = F (OFS_RETURN);
-	t1 = QI (qbi::vlen (E (pk)->origin - G->aglod_pk_last) > 1.0f);
+	int t1 = QI (qbi::vlen (E (pk)->origin - G->aglod_pk_last) > 1.0f);
 	if (t1)
 	{
 		// vlen(pk.origin - g.origin) < 64);
@@ -933,12 +916,8 @@ void VR_AGLOD_CensusFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGLOD_CensusFrame);
-	float t90;
-	float t1;
-	float want, h, n, hunting, dmin, t0;
-	int p, e, head;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!aglodc_start)
 	if (!QI (G->aglodc_start))
 	{
@@ -976,13 +955,10 @@ void VR_AGLOD_CensusFrame ()
 	// aglodc_hp = p.health;
 	G->aglodc_hp = E (p)->health;
 	// e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.flags & FL_MONSTER)
 		if ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
@@ -993,8 +969,7 @@ void VR_AGLOD_CensusFrame ()
 				G->aglodc_shots = G->aglodc_shots + (E (e)->vr_ag_shots - E (e)->vr_aglodc_shots);
 			}
 			// e.vr_aglodc_shots = e.vr_ag_shots;
-			t1 = QF (QCPP_ADDRESS (e, fld::vr_aglodc_shots, 735995));
-			QCPP_STOREP (QI (t1), QI (E (e)->vr_ag_shots));
+			QSETF (e, fld::vr_aglodc_shots, 735995, E (e)->vr_ag_shots);
 			// if(e.health <= 0 && !e.vr_aglodc_dead)
 			if ((E (e)->health <= 0.0f) && !E (e)->vr_aglodc_dead)
 			{
@@ -1009,7 +984,7 @@ void VR_AGLOD_CensusFrame ()
 	}
 	// }
 	// float want = AGLODC_FRAMES;
-	want = qk::AGLODC_FRAMES;
+	float want = qk::AGLODC_FRAMES;
 	// if(aglodc_frames < want)
 	if (G->aglodc_frames < want)
 	{
@@ -1017,21 +992,18 @@ void VR_AGLOD_CensusFrame ()
 		return;
 	}
 	// float h = p.health * 19;
-	h = E (p)->health * 19.0f;
+	float h = E (p)->health * 19.0f;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// float hunting = 0;
-	hunting = 0.0f;
+	float hunting = 0.0f;
 	// float dmin = 100000;
-	dmin = 100000.0f;
+	float dmin = 100000.0f;
 	// e = nextent(world);
 	e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.flags & FL_MONSTER)
 		if ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
@@ -1046,7 +1018,7 @@ void VR_AGLOD_CensusFrame ()
 				dmin = qbi::min_ (dmin, qbi::vlen (E (e)->origin - E (p)->origin));
 			}
 			// h = h + (e.origin * '1 3 7' + e.health * 11 + e.frame * 13 + (e.enemy.origin * '1 1 1') * 17) * (1 + (n & 7));
-			t0 = qdot (E (e)->origin, glm::vec3 (1.0f, 3.0f, 7.0f)) + (E (e)->health * 11.0f);
+			float t0 = qdot (E (e)->origin, glm::vec3 (1.0f, 3.0f, 7.0f)) + (E (e)->health * 11.0f);
 			t0 = t0 + (E (e)->frame * 13.0f);
 			t0 = t0 + (qdot (E (E (e)->enemy)->origin, glm::vec3 (1.0f, 1.0f, 1.0f)) * 17.0f);
 			h = h + (t0 * (1.0f + (float)((int)n & (int)7.0f)));
@@ -1056,10 +1028,10 @@ void VR_AGLOD_CensusFrame ()
 	}
 	// }
 	// string head = sprintf("think_lod %g frames %g dmg %g hits %g shots %g", cvar_hget(cvarh_vr_agrunt_think_lod_frames),
-	t90 = qbi::cvar_hget (G->cvarh_vr_agrunt_think_lod_frames);
+	float t90 = qbi::cvar_hget (G->cvarh_vr_agrunt_think_lod_frames);
 	// aglodc_frames, 100000 - p.health, aglodc_hits, aglodc_shots);
-	head = bi::sprintf (qstr::think_lod_g_frames_g_dmg, t90, G->aglodc_frames, 100000.0f - E (p)->health, G->aglodc_hits, G->aglodc_shots)
-	           .id ();
+	int head = bi::sprintf (qstr::think_lod_g_frames_g_dmg, t90, G->aglodc_frames, 100000.0f - E (p)->health, G->aglodc_hits, G->aglodc_shots)
+	               .id ();
 	// vr_aglod_skips - aglodc_skips0, n, h));
 	qc::VR_AGT_Print (Str (QI (
 	    bi::sprintf (qstr::aglod_census_s_kills_g_skips, head, G->aglodc_kills, G->vr_aglod_skips - G->aglodc_skips0, n, h)

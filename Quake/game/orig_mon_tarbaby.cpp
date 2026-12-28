@@ -125,10 +125,9 @@ void Tar_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Tar_JumpTouch);
-	float ldmg, t0, t1;
 	// if(other.takedamage && other.classname != self.classname)
-	t0 = E (G->other)->takedamage;
-	t1 = t0 != 0.0f;
+	float t0 = E (G->other)->takedamage;
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = QCPP_SNE (E (G->other)->classname, E (G->self)->classname);
@@ -139,7 +138,7 @@ void Tar_JumpTouch ()
 		if (qbi::vlen (E (G->self)->velocity) > 400.0f)
 		{
 			// ldmg = 10 + 10*random();
-			ldmg = 10.0f + (10.0f * qbi::random ());
+			float ldmg = 10.0f + (10.0f * qbi::random ());
 			// VR_MeleeBlow_Leap(); // QVR: (printed: vr_enemy_melee_arc_debug)
 			qc::VR_MeleeBlow_Leap (game::self ());
 			// T_Damage(other, self, self, ldmg);
@@ -208,8 +207,6 @@ static void tbaby_jump5_act (Ent self)
 {
 	QCPP_VM ();
 	// void()    tbaby_jump5        =[    $jump5,    tbaby_jump6        ]
-	float t2;
-	glm::vec3 power;
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TBABY_LIVID))){
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TBABY_LIVID))
 	{
@@ -225,8 +222,7 @@ static void tbaby_jump5_act (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.origin_z = self.origin_z + 1;
-	t2 = QF (QCPP_ADDRESS (self, fld::origin_z, 363628));
-	QCPP_STOREP (QI (t2), QI (self->origin.z + 1.0f));
+	QSETF (self, fld::origin_z, 363628, self->origin.z + 1.0f);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TBABY_HIPHOP))){// Makes it start off by jumping really high the first time
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TBABY_HIPHOP))
 	{
@@ -239,7 +235,7 @@ static void tbaby_jump5_act (Ent self)
 	}
 	else
 	{
-		power = glm::vec3 (0.0f, 0.0f, 0.0f);
+		glm::vec3 power = glm::vec3 (0.0f, 0.0f, 0.0f);
 		// power_z = self.distance;
 		power.z = self->distance;
 		// self.velocity = v_forward * 600 + power;
@@ -267,14 +263,13 @@ static void tbaby_die2_act (Ent)
 {
 	QCPP_VM ();
 	// void()    tbaby_die2    =[    $exp,        tbaby_run1    ]
-	glm::vec3 v0, v1;
 	// T_RadiusDamage(self, self, 120, world);
 	qc::T_RadiusDamage (G->self, G->self, 120.0f, G->world);
 	// sound(self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::blob_death1_wav, 1.0f, qk::ATTN_NORM);
 	// self.origin = self.origin - 8*normalize(self.velocity);
-	v0 = E (G->self)->origin;
-	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
+	glm::vec3 v0 = E (G->self)->origin;
+	glm::vec3 v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
@@ -368,13 +363,11 @@ void tbaby_mitosis (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_mitosis);
-	int t90;
-	int newSpawn;
 	// if(random() < 0.35)
 	if (qbi::random () < 0.349999994f)
 	{
 		// newSpawn = spawn();
-		newSpawn = bi::spawn ().ofs ();
+		int newSpawn = bi::spawn ().ofs ();
 		// newSpawn.classname = self.classname;
 		Ent (newSpawn).set (&qfields::classname, self->classname);
 		// newSpawn.movetype = MOVETYPE_STEP;
@@ -412,7 +405,7 @@ void tbaby_mitosis (Ent self, Ent, float)
 		// newSpawn.nextthink = time + 0.5;
 		Ent (newSpawn).set (&qfields::nextthink, G->time + 0.5f);
 		// sound(newSpawn, CHAN_VOICE, VR_SoundOr("blob/mytosis.wav", "blob/sight1.wav", "sound/blob/mytosis.wav"), 1, ATTN_NORM);
-		t90 = qc::VR_SoundOr (qstr::blob_mytosis_wav, qstr::blob_sight1_wav, qstr::sound_blob_mytosis_wav).id ();
+		int t90 = qc::VR_SoundOr (qstr::blob_mytosis_wav, qstr::blob_sight1_wav, qstr::sound_blob_mytosis_wav).id ();
 		qc::sound (Ent (newSpawn), qk::CHAN_VOICE, Str (t90), 1.0f, qk::ATTN_NORM);
 	}
 	// };
@@ -429,7 +422,6 @@ void monster_tarbaby (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_tarbaby);
-	float myRand, skillLevel;
 	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
@@ -526,9 +518,9 @@ void monster_tarbaby (Ent self)
 				}
 				else
 				{
-					skillLevel = qbi::cvar_hget (G->cvarh_skill);
+					float skillLevel = qbi::cvar_hget (G->cvarh_skill);
 					// myRand = skillLevel * 0.2;
-					myRand = skillLevel * 0.200000003f;
+					float myRand = skillLevel * 0.200000003f;
 					// myRand = myRand + random();
 					myRand = myRand + qbi::random ();
 					// if(myRand > 0.8 && skillLevel > 1)

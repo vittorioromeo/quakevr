@@ -35,8 +35,6 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_LegSweep_Down);
-	float staggering, t0, t1;
-	glm::vec3 was;
 	// sweepdummy (his words 2026-12-01: "Leg sweep (crouch+kick) doesn't seem to work on the training dummy"): the
 	// training dummy goes down like any target (VR_Knockdown_Start; it gets up into its training pose, as after a shove)
 	// unless anchored (vr_dummy_anchored: never knocked down, for recording takes), when it stands on its spot, "swept",
@@ -61,12 +59,12 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 		return 2.0f;
 	}
 	// float staggering = m.vr_knockdown == 1 && m.vr_kd_stagger && isragdoll(m);
-	t0 = (E (m)->vr_knockdown == 1.0f) && E (m)->vr_kd_stagger;
+	float t0 = (E (m)->vr_knockdown == 1.0f) && E (m)->vr_kd_stagger;
 	if (QI (t0))
 	{
 		bi::isragdoll (m);
 	}
-	staggering = t0 && F (OFS_RETURN);
+	float staggering = t0 && F (OFS_RETURN);
 	// if(staggering)
 	if (staggering != 0.0f)
 	{
@@ -83,14 +81,14 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	else
 	{
 		t0 = (float)((int)E (m)->flags & (int)3.0f);
-		t1 = E (m)->vr_knockdown;
+		float t1 = E (m)->vr_knockdown;
 		if ((t0 || t1 || !E (m)->vr_kd_chance_h || !bi::canragdoll (m)) || !qc::VR_Knockdown_MakeRoom (m))
 		{
 			// return -2;
 			return -2.0f;
 		}
 		// vector was = m.velocity;
-		was = E (m)->velocity;
+		glm::vec3 was = E (m)->velocity;
 		// m.velocity = '0 0 0'; // (the engine's topple launches it: its feet along the sweep, its top over the other way)
 		m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// if(!VR_Knockdown_Start(m))

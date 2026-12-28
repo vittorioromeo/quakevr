@@ -157,15 +157,11 @@ void info_stuffcmd_do (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_stuffcmd_do);
-	int isc;
 	// isc = find(world, classname, "info_stuffcmd");
-	isc = bi::find (G->world, fld::classname, qstr::info_stuffcmd).ofs ();
+	int isc = bi::find (G->world, fld::classname, qstr::info_stuffcmd).ofs ();
 	// while(isc){
-	for (;;)
+	while (frame.turn () && isc)
 	{
-		frame.loop ();
-		if (!isc)
-			break;
 		// stuffcmd(self, isc.message);
 		qc::stuffcmd (self, E (isc)->message);
 		// stuffcmd(self, "\n");
@@ -199,15 +195,11 @@ void trigger_settarget_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_settarget_use);
-	int t;
 	// t = find(world, targetname, self.target);
-	t = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int t = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// while(t){
-	for (;;)
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		// t.target = self.message;
 		Ent (t).set (&qfields::target, self->message);
 		// t = find(t, targetname, self.target);
@@ -259,15 +251,11 @@ void trigger_setmessage_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_setmessage_use);
-	int t;
 	// t = find(world, targetname, self.target);
-	t = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int t = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// while(t){
-	for (;;)
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		// t.message = self.message;
 		Ent (t).set (&qfields::message, self->message);
 		// t = find(t, targetname, self.target);
@@ -326,13 +314,13 @@ void func_refwall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_refwall);
-	int ref, myModel;
+	int myModel;
 	glm::vec3 refOrigin;
 	// if(self.target != NULLSTR)
 	if (QI (QCPP_SNE (self->target, I (616))))
 	{
 		// ref = find(world, targetname, self.target);
-		ref = bi::find (G->world, fld::targetname, self->target).ofs ();
+		int ref = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// if(!ref)
 		if (!ref)
 		{
@@ -403,9 +391,6 @@ glm::vec3 missile_check_aimhelp (Ent client, glm::vec3 morg, glm::vec3 defaultve
 	QCPP_VM ();
 	const FnFrame frame (fnum::missile_check_aimhelp);
 	float t1 = F (86367); // (read before written on a path: the VM's slot)
-	float dist, t0;
-	int aimhelp;
-	glm::vec3 aimPoint;
 	// if(cvar_hget(cvarh_sv_aim) >= 3)
 	if (qbi::cvar_hget (G->cvarh_sv_aim) >= 3.0f)
 	{
@@ -413,17 +398,14 @@ glm::vec3 missile_check_aimhelp (Ent client, glm::vec3 morg, glm::vec3 defaultve
 		return defaultvec;
 	}
 	// aimhelp = find(world, classname, "info_aimhelp_rocket");
-	aimhelp = bi::find (G->world, fld::classname, qstr::info_aimhelp_rocket).ofs ();
+	int aimhelp = bi::find (G->world, fld::classname, qstr::info_aimhelp_rocket).ofs ();
 	// while(aimhelp)
-	for (;;)
+	while (frame.turn () && aimhelp)
 	{
-		frame.loop ();
-		if (!aimhelp)
-			break;
 		// dist = vlen(morg - aimhelp.origin);
-		dist = qbi::vlen (morg - E (aimhelp)->origin);
+		float dist = qbi::vlen (morg - E (aimhelp)->origin);
 		// if(dist < aimhelp.distance && dist > aimhelp.volume) //160 = radiusdamage done by rockets
-		t0 = dist < E (aimhelp)->distance;
+		float t0 = dist < E (aimhelp)->distance;
 		if (QI (t0))
 		{
 			t1 = dist > E (aimhelp)->volume;
@@ -436,7 +418,7 @@ glm::vec3 missile_check_aimhelp (Ent client, glm::vec3 morg, glm::vec3 defaultve
 			if (G->trace_fraction == 1.0f)
 			{
 				// aimPoint = morg + (defaultvec * dist);
-				aimPoint = morg + (defaultvec * dist);
+				glm::vec3 aimPoint = morg + (defaultvec * dist);
 				// dist = vlen(aimPoint - aimhelp.origin);
 				dist = qbi::vlen (aimPoint - E (aimhelp)->origin);
 				// if(dist < aimhelp.lip){
@@ -581,11 +563,11 @@ void PlayerStartFallInPit (Ent client)
 float deathpit_getDepthFraction (Ent pit, glm::vec3 point)
 {
 	const FnFrame frame (fnum::deathpit_getDepthFraction);
-	float depth, min_z, max_z;
+	float depth;
 	// max_z = pit.height;
-	max_z = E (pit)->height;
+	float max_z = E (pit)->height;
 	// min_z = pit.lip;
-	min_z = E (pit)->lip;
+	float min_z = E (pit)->lip;
 	// if(max_z <= point_z) depth = 1; //Above the pit.
 	if (max_z <= point.z)
 	{
@@ -610,10 +592,8 @@ void deathpit_checkplayer_think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::deathpit_checkplayer_think);
 	const Ent self = game::self ();
-	float depth;
-	glm::vec3 o;
 	// depth = deathpit_getDepthFraction(self.owner, self.enemy.origin);
-	depth = qc::deathpit_getDepthFraction (self->owner, E (self->enemy)->origin);
+	float depth = qc::deathpit_getDepthFraction (self->owner, E (self->enemy)->origin);
 	// if(depth <= 1){ //FUCK YOU FUUUUUUCK
 	if (depth <= 1.0f)
 	{
@@ -639,7 +619,7 @@ void deathpit_checkplayer_think ()
 		if ((float)((int)E (self->enemy)->flags & (int)qk::FL_GODMODE) != 0.0f)
 		{
 			// o = self.enemy.origin;
-			o = E (self->enemy)->origin;
+			glm::vec3 o = E (self->enemy)->origin;
 			// o_z = 0;
 			o.z = 0.0f;
 			// setorigin(self.enemy, o);
@@ -683,9 +663,8 @@ void deathpit_checkmonster_think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::deathpit_checkmonster_think);
 	const Ent self = game::self ();
-	float depth;
 	// depth = deathpit_getDepthFraction(self.owner, self.enemy.origin);
-	depth = qc::deathpit_getDepthFraction (self->owner, E (self->enemy)->origin);
+	float depth = qc::deathpit_getDepthFraction (self->owner, E (self->enemy)->origin);
 	// if(depth <= 0.1) {
 	if (depth <= 0.100000001f)
 	{
@@ -708,9 +687,8 @@ void deathpit_MissileTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::deathpit_MissileTouch);
-	float depth;
 	// depth = deathpit_getDepthFraction(self.groundentity, self.origin);
-	depth = qc::deathpit_getDepthFraction (Ent (QI (E (G->self)->groundentity.bits ())), E (G->self)->origin);
+	float depth = qc::deathpit_getDepthFraction (Ent (QI (E (G->self)->groundentity.bits ())), E (G->self)->origin);
 	// if(depth < 0.1){ //Pretty deep, so we won't explode
 	if (depth < 0.100000001f)
 	{
@@ -729,9 +707,8 @@ void deathpit_GrenadeTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::deathpit_GrenadeTouch);
-	float depth;
 	// depth = deathpit_getDepthFraction(self.groundentity, self.origin);
-	depth = qc::deathpit_getDepthFraction (Ent (QI (E (G->self)->groundentity.bits ())), E (G->self)->origin);
+	float depth = qc::deathpit_getDepthFraction (Ent (QI (E (G->self)->groundentity.bits ())), E (G->self)->origin);
 	// if(depth < 0.1){ //Pretty deep, so we won't explode
 	if (depth < 0.100000001f)
 	{
@@ -750,9 +727,8 @@ void deathpit_ZombieGrenadeTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::deathpit_ZombieGrenadeTouch);
-	float depth;
 	// depth = deathpit_getDepthFraction(self.groundentity, self.origin);
-	depth = qc::deathpit_getDepthFraction (Ent (QI (E (G->self)->groundentity.bits ())), E (G->self)->origin);
+	float depth = qc::deathpit_getDepthFraction (Ent (QI (E (G->self)->groundentity.bits ())), E (G->self)->origin);
 	// if(depth < 0.1){ //Pretty deep, so we won't explode
 	if (depth < 0.100000001f)
 	{
@@ -771,7 +747,6 @@ void deathpit_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::deathpit_touch);
-	float depth;
 	int t0;
 	// if(other.classname == "player"){
 	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
@@ -858,7 +833,7 @@ void deathpit_touch ()
 		return;
 	}
 	// depth = deathpit_getDepthFraction(self, other.origin);
-	depth = qc::deathpit_getDepthFraction (G->self, E (G->other)->origin);
+	float depth = qc::deathpit_getDepthFraction (G->self, E (G->other)->origin);
 	// if(depth < 0.1){
 	if (depth < 0.100000001f)
 	{
@@ -1086,7 +1061,6 @@ void func_door_temp (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_door_temp);
-	glm::vec3 v0, v1;
 	// if(self.sounds == 0)
 	if (self->sounds == 0.0f)
 	{
@@ -1201,8 +1175,8 @@ void func_door_temp (Ent self)
 	if (qvnot (self->pos2))
 	{
 		// self.pos2 = self.pos1 + self.movedir*(fabs(self.movedir*self.size) - self.lip);
-		v0 = self->pos1;
-		v1 = self->movedir;
+		glm::vec3 v0 = self->pos1;
+		glm::vec3 v1 = self->movedir;
 		v0 = v0 + (v1 * (qbi::fabs (qdot (self->movedir, self->size)) - self->lip));
 		self.set (&qfields::pos2, v0);
 		// else
@@ -1236,7 +1210,6 @@ void hublevel_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hublevel_touch);
-	float noexit;
 	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -1244,7 +1217,7 @@ void hublevel_touch ()
 		return;
 	}
 	// noexit = cvar_hget(cvarh_noexit);
-	noexit = qbi::cvar_hget (G->cvarh_noexit);
+	float noexit = qbi::cvar_hget (G->cvarh_noexit);
 	// if((noexit == 1) || ((noexit == 2) && (mapname != "start")))
 	if ((noexit == 1.0f) || ((noexit == 2.0f) && QCPP_SNE (G->mapname, qstr::start)))
 	{
@@ -1330,15 +1303,14 @@ void trigger_backtohub (Ent self)
 float ghost_func (float t, float d)
 {
 	const FnFrame frame (fnum::ghost_func);
-	float at, min_, max_;
 	// at = mod(t, d);
-	at = qc::mod (t, d);
+	float at = qc::mod (t, d);
 	// at = at / d;
 	at = at / d;
 	// min = 0;
-	min_ = 0.0f;
+	float min_ = 0.0f;
 	// max = 1;
-	max_ = 1.0f;
+	float max_ = 1.0f;
 	// if(at < 0.5){
 	if (at < 0.5f)
 	{
@@ -1437,7 +1409,6 @@ void ghost_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_touch);
-	int oself;
 	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -1457,7 +1428,7 @@ void ghost_touch ()
 		return;
 	}
 	// oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// self = other;
 	G->self = G->other;
 	// if(!infront_v(oself.dest)){
@@ -1593,7 +1564,6 @@ void func_pump_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_pump_think);
-	float sin, dir, t;
 	// if(!self.search_time){
 	if (!QI (self->search_time))
 	{
@@ -1601,13 +1571,13 @@ void func_pump_think (Ent self)
 		self.set (&qfields::search_time, self->ltime);
 	}
 	// t = ((self.ltime - self.search_time + self.delay) * self.speed) + 5.6; //Magyck numbre!!
-	t = (((self->ltime - self->search_time) + self->delay) * self->speed) + 5.5999999f;
+	float t = (((self->ltime - self->search_time) + self->delay) * self->speed) + 5.5999999f;
 	// sin = sin_interpolate(t);
-	sin = qc::sin_interpolate (t);
+	float sin = qc::sin_interpolate (t);
 	// self.velocity = self.pos2 * sin;
 	self.set (&qfields::velocity, self->pos2 * sin);
 	// dir = ceil(sin);
-	dir = qbi::ceil (sin);
+	float dir = qbi::ceil (sin);
 	// if(dir != self.state){
 	if (dir != self->state)
 	{

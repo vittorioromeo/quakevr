@@ -72,7 +72,6 @@ glm::vec3 cu_GibVelocityForHealth (float cu_dm)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_GibVelocityForHealth);
-	float cu_voom;
 	glm::vec3 cu_v;
 	// cu_v_x = 150 * cu_crandom();
 	cu_v.x = 150.0f * qc::cu_crandom ();
@@ -81,7 +80,7 @@ glm::vec3 cu_GibVelocityForHealth (float cu_dm)
 	// cu_v_z = 150 + 150 * random();
 	cu_v.z = 150.0f + (150.0f * qbi::random ());
 	// cu_voom = cu_max(1, cu_min(10, cu_dm * cu_dm / 5000));
-	cu_voom = qc::cu_max (1.0f, qc::cu_min (10.0f, (cu_dm * cu_dm) / 5000.0f));
+	float cu_voom = qc::cu_max (1.0f, qc::cu_min (10.0f, (cu_dm * cu_dm) / 5000.0f));
 	// return cu_v * cu_voom;
 	return cu_v * cu_voom;
 }
@@ -91,10 +90,8 @@ Ent cu_ThrowGib (Ent self, Str cu_gibname, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ThrowGib);
-	float t1;
-	int cu_gib, t0;
 	// cu_gib = spawn();
-	cu_gib = bi::spawn ().ofs ();
+	int cu_gib = bi::spawn ().ofs ();
 	// cu_gib.owner = cu_gib.cu_trueowner = self;
 	Ent (cu_gib).set (&qfields::cu_trueowner, self);
 	Ent (cu_gib).set (&qfields::owner, self);
@@ -120,8 +117,8 @@ Ent cu_ThrowGib (Ent self, Str cu_gibname, glm::vec3 cu_vel)
 	Ent (cu_gib).set (&qfields::cu_oldvelocity, cu_vel);
 	Ent (cu_gib).set (&qfields::velocity, cu_vel);
 	// cu_gib.avelocity = cu_Vector(random(),random(),random()) * 600;
-	t0 = QI (qbi::random ());
-	t1 = qbi::random ();
+	int t0 = QI (qbi::random ());
+	float t1 = qbi::random ();
 	Ent (cu_gib).set (&qfields::avelocity, qc::cu_Vector (QF (t0), t1, qbi::random ()) * 600.0f);
 	// cu_gib.movetype = cu_MOVETYPE_BOUNCE;
 	Ent (cu_gib).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
@@ -136,7 +133,6 @@ void cu_ThrowHead (Ent self, Str cu_gibname, float cu_dm)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ThrowHead);
-	glm::vec3 v0;
 	// setmodel (self, cu_gibname);
 	bi::setmodel (self, cu_gibname);
 	// self.frame = 0;
@@ -165,7 +161,7 @@ void cu_ThrowHead (Ent self, Str cu_gibname, float cu_dm)
 	// self.cu_type = "head";
 	self.set (&qfields::cu_type, qstr::head);
 	// self.avelocity = cu_crandom() * '0 600 0';
-	v0 = qc::cu_crandom () * glm::vec3 (0.0f, 600.0f, 0.0f);
+	glm::vec3 v0 = qc::cu_crandom () * glm::vec3 (0.0f, 600.0f, 0.0f);
 	self.set (&qfields::avelocity, v0);
 	// }
 }
@@ -211,14 +207,12 @@ void cu_SpawnMeatSpray (glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SpawnMeatSpray);
-	int cu_meat;
-	glm::vec3 cu_mvel;
 	// cu_mvel = cu_vel;
-	cu_mvel = cu_vel;
+	glm::vec3 cu_mvel = cu_vel;
 	// cu_mvel_z += 250 + 50 * random();
 	cu_mvel.z = cu_mvel.z + (250.0f + (50.0f * qbi::random ()));
 	// cu_meat = cu_toss_projectile(cu_org, cu_mvel, "gib");
-	cu_meat = qc::cu_toss_projectile (game::self (), cu_org, cu_mvel, qstr::gib).ofs ();
+	int cu_meat = qc::cu_toss_projectile (game::self (), cu_org, cu_mvel, qstr::gib).ofs ();
 	// cu_meat.cu_type = "gib";
 	Ent (cu_meat).set (&qfields::cu_type, qstr::gib);
 	// cu_meat.avelocity = '3000 1000 2000';
@@ -245,9 +239,8 @@ void cu_meat_noise (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_meat_noise);
-	float cu_r;
 	// float cu_r = random();
-	cu_r = qbi::random ();
+	float cu_r = qbi::random ();
 	// if (cu_r < 0.25)
 	if (cu_r < 0.25f)
 	{
@@ -282,12 +275,10 @@ void cu_target_meat_fireworks_do (Ent self, Str cu_gibname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_meat_fireworks_do);
-	int cu_gib, t3;
-	glm::vec3 cu_spray;
 	// cu_spray = '1 1 1' - self.owner.mangle;
-	cu_spray = glm::vec3 (1.0f, 1.0f, 1.0f) - E (self->owner)->mangle;
+	glm::vec3 cu_spray = glm::vec3 (1.0f, 1.0f, 1.0f) - E (self->owner)->mangle;
 	// cu_spray_x = cu_spray_x * cu_crandom() + self.owner.mangle_x * 4;
-	t3 = QI (cu_spray.x * qc::cu_crandom ());
+	int t3 = QI (cu_spray.x * qc::cu_crandom ());
 	cu_spray.x = QF (t3) + (E (self->owner)->mangle.x * 4.0f);
 	// cu_spray_y = cu_spray_y * cu_crandom() + self.owner.mangle_y * 4;
 	t3 = QI (cu_spray.y * qc::cu_crandom ());
@@ -298,7 +289,7 @@ void cu_target_meat_fireworks_do (Ent self, Str cu_gibname)
 	// cu_spray *= self.owner.speed * 2;
 	cu_spray = cu_spray * (E (self->owner)->speed * 2.0f);
 	// cu_gib = cu_ThrowGib(cu_gibname, cu_spray);
-	cu_gib = qc::cu_ThrowGib (self, cu_gibname, cu_spray).ofs ();
+	int cu_gib = qc::cu_ThrowGib (self, cu_gibname, cu_spray).ofs ();
 	// setorigin(cu_gib, self.origin + self.pos1);
 	bi::setorigin (Ent (cu_gib), self->origin + self->pos1);
 	// }
@@ -309,8 +300,6 @@ void cu_target_meat_fireworks_go (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_meat_fireworks_go);
-	float cu_i;
-	glm::vec3 cu_spray;
 	// cu_meat_noise();
 	qc::cu_meat_noise (self);
 	// self.pos1_x = (random()-0.5) * self.owner.size_x;
@@ -320,14 +309,11 @@ void cu_target_meat_fireworks_go (Ent self)
 	// self.pos1_z = (random()-0.5) * self.owner.size_z;
 	QSETF (self, fld::pos1_z, 787101, (qbi::random () + -0.5f) * E (self->owner)->size.z);
 	// for (cu_i = 0; cu_i < 3; cu_i++)
-	cu_i = 0.0f;
-	for (;;)
+	float cu_i = 0.0f;
+	while (frame.turn () && (cu_i < 3.0f))
 	{
-		frame.loop ();
-		if (!(cu_i < 3.0f))
-			break;
 		// cu_spray = '1 1 1' - self.owner.mangle;
-		cu_spray = glm::vec3 (1.0f, 1.0f, 1.0f) - E (self->owner)->mangle;
+		glm::vec3 cu_spray = glm::vec3 (1.0f, 1.0f, 1.0f) - E (self->owner)->mangle;
 		// cu_spray_x *= cu_crandom();
 		cu_spray.x = cu_spray.x * qc::cu_crandom ();
 		// cu_spray_y *= cu_crandom();
@@ -373,8 +359,6 @@ void cu_target_meat_fireworks_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_meat_fireworks_use);
-	float cu_i, cu_tnext;
-	int cu_meats;
 	// cu_playercount_convert(count);
 	qc::cu_playercount_convert (self, fld::count);
 	// if (self.count == 1 && self.delay == 0 && self.cu_rand == 0)
@@ -386,16 +370,13 @@ void cu_target_meat_fireworks_use (Ent self)
 		return;
 	}
 	// cu_tnext = self.delay + self.cu_rand * random();
-	cu_tnext = self->delay + (self->healamount * qbi::random ());
+	float cu_tnext = self->delay + (self->healamount * qbi::random ());
 	// for (cu_i = 0; cu_i < self.count; cu_i++)
-	cu_i = 0.0f;
-	for (;;)
+	float cu_i = 0.0f;
+	while (frame.turn () && (cu_i < self->count))
 	{
-		frame.loop ();
-		if (!(cu_i < self->count))
-			break;
 		// cu_meats = spawn();
-		cu_meats = bi::spawn ().ofs ();
+		int cu_meats = bi::spawn ().ofs ();
 		// cu_meats.owner = self;
 		Ent (cu_meats).set (&qfields::owner, self);
 		// setorigin(cu_meats, self.origin);

@@ -118,8 +118,6 @@ void ad_func_train_pause ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_train_pause);
-	float t0;
-	int t1;
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
 	if (E (G->self)->ad_estate == qk::ad_ESTATE_OFF)
 	{
@@ -143,8 +141,8 @@ void ad_func_train_pause ()
 		qc::ad_trigger_strs (game::Str (QI (E (E (G->self)->ad_movetarget)->ad_corner_event.bits ())), G->self);
 	}
 	// if (self.ad_movetarget.spawnflags & ad_PATHC_DEADEND ||
-	t0 = (float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)qk::ad_PATHC_DEADEND);
-	t1 = QI (t0 != 0.0f);
+	float t0 = (float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)qk::ad_PATHC_DEADEND);
+	int t1 = QI (t0 != 0.0f);
 	if (!t1)
 	{
 		// self.ad_movetarget.spawnflags & ad_PATHC_REVERSE) {
@@ -153,8 +151,7 @@ void ad_func_train_pause ()
 	if (t0 || QF (t1))
 	{
 		// self.ad_direction = 1 - self.ad_direction;
-		t1 = QCPP_ADDRESS (G->self, fld::ad_direction, 524525);
-		QCPP_STOREP (t1, QI (1.0f - E (G->self)->ad_direction));
+		QSETF (G->self, fld::ad_direction, 524525, 1.0f - E (G->self)->ad_direction);
 	}
 	// if (!self.ad_bsporigin) self.ltime = time;
 	if (!QI (E (G->self)->ad_bsporigin))
@@ -579,14 +576,13 @@ void ad_func_train_resume ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_train_resume);
-	float ad_pc_dist;
 	// if (self.goalentity.ad_classtype != ad_CT_PATHCORNER) self.ad_estate_fire();
 	if (E (E (G->self)->goalentity)->ad_classtype != qk::ad_CT_PATHCORNER)
 	{
 		QCALLD (E (G->self)->ad_estate_fire);
 	}
 	// ad_pc_dist = fabs(vlen(self.ad_finaldest - self.origin));
-	ad_pc_dist = qbi::fabs (qbi::vlen (E (G->self)->ad_finaldest - E (G->self)->origin));
+	float ad_pc_dist = qbi::fabs (qbi::vlen (E (G->self)->ad_finaldest - E (G->self)->origin));
 	// if (ad_pc_dist > 0) {
 	if (ad_pc_dist > 0.0f)
 	{
@@ -912,16 +908,13 @@ void ad_func_train_setup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_train_setup);
 	const Ent self = game::self ();
-	float t0, t1;
 	// if (self.spawnflags & ad_ENT_STARTOFF) ad_func_train_bmodel_on();
 	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		qc::ad_func_train_bmodel_on (self);
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
-	t1 = QF (QCPP_ADDRESS (G->self, fld::spawnflags, 525275));
-	QCPP_STOREP (QI (t1), QI (t0));
+	QSETF (G->self, fld::spawnflags, 525275, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
 	// self.ad_estate_on = ad_func_train_on;  // Reset train on function
 	self.set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_train_on));
 	// self.ad_estate_use = ad_func_train_use; // Switch ON train only, no toggle
@@ -958,7 +951,6 @@ void ad_func_train ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_train);
-	float t0, t1;
 	// if (self.sounds == 0) {
 	switch (qcpp_case (E (G->self)->sounds))
 	{
@@ -1028,8 +1020,8 @@ void ad_func_train ()
 		game::self ().set (&qfields::dmg, 2.0f);
 	}
 	// if (self.spawnflags & ad_TRAIN_NONSOLID && self.spawnflags & ad_TRAIN_MODEL) {
-	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRAIN_NONSOLID);
-	t1 = t0 != 0.0f;
+	float t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRAIN_NONSOLID);
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRAIN_MODEL);

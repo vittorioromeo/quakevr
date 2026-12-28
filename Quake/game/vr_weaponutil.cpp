@@ -272,7 +272,6 @@ float TryEnemyDrop (game::Ent entEnemy, game::Ent entPlayer, float xWeapon, floa
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::TryEnemyDrop);
-	float eligible, roll, t0;
 	// if(!VR_Pack_WeaponAvailable(xWeapon)) { return FALSE; }
 	if (!QI (qc::VR_Pack_WeaponAvailable (xWeapon)))
 	{
@@ -285,12 +284,13 @@ float TryEnemyDrop (game::Ent entEnemy, game::Ent entPlayer, float xWeapon, floa
 		return 0.0f;
 	}
 	// float eligible = (VR_WeaponUtil_Impl_GetEnemyDrops() == QVR_ENEMYDROPS_ALWAYS) |
-	t0 = qc::VR_WeaponUtil_Impl_GetEnemyDrops () == qk::QVR_ENEMYDROPS_ALWAYS;
+	float t0 = qc::VR_WeaponUtil_Impl_GetEnemyDrops () == qk::QVR_ENEMYDROPS_ALWAYS;
 	// (party-aware: the killer when entPlayer killed, else any connected player; VR_Loot_Eligible)
-	eligible = (float)((int)t0 |
-	                   (int)qc::VR_Loot_Eligible (entPlayer == qc::VR_Loot_Killer () ? entPlayer : G->world, xWeapon, false));
+	float eligible = (float)((int)t0 | (int)qc::VR_Loot_Eligible (entPlayer == qc::VR_Loot_Killer () ? entPlayer : G->world,
+	                                                              xWeapon,
+	                                                              false));
 	// float roll = random(); // (the chance multiplier is ShouldDrop*'s, applied once)
-	roll = qbi::random ();
+	float roll = qbi::random ();
 	// if(eligible && (roll < xChance))
 	if (eligible && (roll < xChance))
 	{
@@ -308,8 +308,6 @@ float TryAmmoBoxDropRule (game::Ent entAmmoBox, game::Ent entPlayer, float xWeap
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::TryAmmoBoxDropRule);
-	float eligible, roll, t0;
-	glm::vec3 at;
 	// if(!VR_Pack_WeaponAvailable(xWeapon)) { return FALSE; }
 	if (!QI (qc::VR_Pack_WeaponAvailable (xWeapon)))
 	{
@@ -322,9 +320,9 @@ float TryAmmoBoxDropRule (game::Ent entAmmoBox, game::Ent entPlayer, float xWeap
 		return 0.0f;
 	}
 	// float eligible = (VR_WeaponUtil_Impl_GetAmmoBoxDrops() == QVR_AMMOBOXDROPS_ALWAYS) |
-	t0 = qc::VR_WeaponUtil_Impl_GetAmmoBoxDrops () == qk::QVR_AMMOBOXDROPS_ALWAYS;
+	float t0 = qc::VR_WeaponUtil_Impl_GetAmmoBoxDrops () == qk::QVR_AMMOBOXDROPS_ALWAYS;
 	// (party-aware: a box has no opener when it rolls, so any connected player; VR_Loot_Eligible)
-	eligible = (float)((int)t0 | (int)qc::VR_Loot_Eligible (G->world, xWeapon, false));
+	float eligible = (float)((int)t0 | (int)qc::VR_Loot_Eligible (G->world, xWeapon, false));
 	// if(!VR_ARK_Running())
 	if (!QI (qc::VR_ARK_Running ()))
 	{
@@ -344,12 +342,12 @@ float TryAmmoBoxDropRule (game::Ent entAmmoBox, game::Ent entPlayer, float xWeap
 		}
 		// float roll = random(); // (the chance multiplier is ShouldDrop*'s, applied once)
 	}
-	roll = qbi::random ();
+	float roll = qbi::random ();
 	// if(eligible && (roll < xChance))
 	if (eligible && (roll < xChance))
 	{
 		// vector at = entAmmoBox.origin + (entAmmoBox.mins + entAmmoBox.maxs) * 0.5;
-		at = E (entAmmoBox)->origin + ((E (entAmmoBox)->mins + E (entAmmoBox)->maxs) * 0.5f);
+		glm::vec3 at = E (entAmmoBox)->origin + ((E (entAmmoBox)->mins + E (entAmmoBox)->maxs) * 0.5f);
 		// at_z = entAmmoBox.origin_z + entAmmoBox.maxs_z + 10;
 		at.z = (E (entAmmoBox)->origin.z + E (entAmmoBox)->maxs.z) + 10.0f;
 		// CreateAmmoBoxWeaponDrop(entPlayer, xWeapon, at);
@@ -459,9 +457,8 @@ float PlayerHasAmmoForWeapon (game::Ent xPlayer, float wid, float xWeaponFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlayerHasAmmoForWeapon);
-	float ammoId;
 	// ammoId = WeaponIdToAmmoId(wid, xWeaponFlags);
-	ammoId = qc::WeaponIdToAmmoId (wid, xWeaponFlags);
+	float ammoId = qc::WeaponIdToAmmoId (wid, xWeaponFlags);
 	// if(ammoId == AID_NONE)
 	if (ammoId == qk::AID_NONE)
 	{
@@ -548,17 +545,13 @@ float WeaponClassNameToWeaponId (game::Str wpnClassname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponClassNameToWeaponId);
-	float wid;
 	// if(wpnClassname != "")
 	if (QI (QCPP_SNE (wpnClassname, qstr::empty)))
 	{
 		// for(float wid = WID_FIST; wid <= WID_LAST; wid++)
-		wid = WID_FIST;
-		for (;;)
+		float wid = WID_FIST;
+		while (frame.turn () && (wid <= WID_LAST))
 		{
-			frame.loop ();
-			if (!(wid <= WID_LAST))
-				break;
 			// if(VR_WEAPONS[wid].classname == wpnClassname) { return wid; }
 			if (QCPP_SEQ (I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416)), wpnClassname))
 			{
@@ -676,9 +669,9 @@ float VR_Reload_ModeOf (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_ModeOf);
-	float own, ternary;
+	float ternary;
 	// float own = -1;
-	own = -1.0f;
+	float own = -1.0f;
 	// if(wid == WID_SHOTGUN)               { own = cvar_hget(cvarh_vr_reload_mode_shot); }
 	switch (qcpp_case (wid))
 	{
@@ -741,9 +734,9 @@ float VR_Reload_ModeOfInst (game::Ent self, float wid, game::Ent inst)
 	// pouch. It has no magazine to eject, pull or knock out in either hand.
 	if (wid == 11.f && inst != G->world && qc::DW_LanceFedFromPouch (inst))
 		return 0.f; // QVR_RELOADMODE_NONE
-	float own, ternary;
+	float ternary;
 	// float own = -1;
-	own = -1.0f;
+	float own = -1.0f;
 	// if(wid == WID_SUPER_SHOTGUN && AD_Widowmaker(inst))    { own = cvar_hget(cvarh_vr_reload_mode_widow); }
 	if (wid == WID_SUPER_SHOTGUN && qc::AD_Widowmaker (self, inst))
 	{
@@ -777,9 +770,8 @@ float VR_Reload_BestMode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Reload_BestMode);
-	float best;
 	// float best = cvar_hget(cvarh_vr_reload_mode);
-	best = qbi::cvar_hget (G->cvarh_vr_reload_mode);
+	float best = qbi::cvar_hget (G->cvarh_vr_reload_mode);
 	// best = max(best, cvar_hget(cvarh_vr_reload_mode_shot));
 	best = qbi::max_ (best, qbi::cvar_hget (G->cvarh_vr_reload_mode_shot));
 	// best = max(best, cvar_hget(cvarh_vr_reload_mode_sshot));
@@ -903,9 +895,8 @@ float VR_ClipSizeIn (game::Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ClipSizeIn);
-	float t4;
 	// return VR_ClipSizeOf(VRGetEntWeapon(p, xHand), VRGetEntWeaponInst(p, xHand));
-	t4 = (E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand));
+	float t4 = (E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand));
 	return qc::VR_ClipSizeOf (game::self (), t4, game::Ent (QI (qc::VRGetEntWeaponInst (p, xHand).bits ())));
 }
 

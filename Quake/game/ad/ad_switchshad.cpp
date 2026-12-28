@@ -112,7 +112,6 @@ void ad_func_shadow_controller ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow_controller);
-	int t90;
 	// self.think = ad_func_shadow_controller;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_func_shadow_controller));
 	// self.nextthink = time + 0.1;
@@ -148,7 +147,7 @@ void ad_func_shadow_controller ()
 		// self = self.owner;
 		const SelfScope selfScope (E (G->self)->owner);
 		// lightstyle(self.ad_switchshadstyle, ad_shad_str[self.count]);
-		t90 = game::at (G->ad_shad_str, E (G->self)->count);
+		int t90 = game::at (G->ad_shad_str, E (G->self)->count);
 		bi::lightstyle (E (G->self)->ad_switchshadstyle, Str (t90));
 		// self = ad_tself;
 	}

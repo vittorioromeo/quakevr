@@ -71,23 +71,18 @@ float VR_DentsTest_Find (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DentsTest_Find);
-	float bestD, d;
-	int best, e;
-	glm::vec3 eye, mid, ternary, v0;
+	glm::vec3 ternary;
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestD = 512;
-	bestD = 512.0f;
+	float bestD = 512.0f;
 	// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
-	e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
-	for (;;)
+	int e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// float d = vlen((e.absmin + e.absmax) * 0.5 - p.origin);
-		v0 = (E (e)->absmin + E (e)->absmax) * 0.5f;
-		d = qbi::vlen (v0 - E (p)->origin);
+		glm::vec3 v0 = (E (e)->absmin + E (e)->absmax) * 0.5f;
+		float d = qbi::vlen (v0 - E (p)->origin);
 		// if(e.takedamage && !e.vr_gib && d < bestD)
 		if (E (e)->takedamage && !E (e)->vr_gib && (d < bestD))
 		{
@@ -106,9 +101,9 @@ float VR_DentsTest_Find (Ent p)
 		return 0.0f;
 	}
 	// vector eye = p.origin + p.view_ofs;
-	eye = E (p)->origin + E (p)->view_ofs;
+	glm::vec3 eye = E (p)->origin + E (p)->view_ofs;
 	// vector mid = (best.absmin + best.absmax) * 0.5;
-	mid = (E (best)->absmin + E (best)->absmax) * 0.5f;
+	glm::vec3 mid = (E (best)->absmin + E (best)->absmax) * 0.5f;
 	// vr_dtest_dir = normalize(mid - eye);
 	G->vr_dtest_dir = qbi::normalize (mid - eye);
 	// traceline(eye, mid + vr_dtest_dir * 64, MOVE_HITMODEL_MELEE, p);
@@ -134,10 +129,8 @@ void VR_DentsTest_SwordLine (Ent self, glm::vec3 xFrom, float xByBlade)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DentsTest_SwordLine);
-	float len, back;
-	glm::vec3 u, e1, h, t;
 	// vector u = normalize(xFrom - vr_dtest_at);
-	u = qbi::normalize (xFrom - G->vr_dtest_at);
+	glm::vec3 u = qbi::normalize (xFrom - G->vr_dtest_at);
 	// traceline(vr_dtest_at + u * 80, vr_dtest_at, MOVE_HITGIBS | MOVE_HITMODEL_MELEE, self);
 	bi::traceline (G->vr_dtest_at + (u * 80.0f), G->vr_dtest_at, 2816.0f, self);
 	// if(trace_ent == vr_dtest_target)
@@ -147,18 +140,18 @@ void VR_DentsTest_SwordLine (Ent self, glm::vec3 xFrom, float xByBlade)
 		G->vr_dtest_at = G->trace_endpos;
 	}
 	// float len = 40;
-	len = 40.0f;
+	float len = 40.0f;
 	// float back = VR_Melee_NearBack(VR_MTHING_SWORD);
-	back = qc::VR_Melee_NearBack (qk::VR_MTHING_SWORD);
+	float back = qc::VR_Melee_NearBack (qk::VR_MTHING_SWORD);
 	// if(xByBlade)
 	if (xByBlade != 0.0f)
 	{
 		// vector e1 = vr_dtest_at - u * 2;
-		e1 = G->vr_dtest_at - (u * 2.0f);
+		glm::vec3 e1 = G->vr_dtest_at - (u * 2.0f);
 		// vector h = e1 + u * len * back;
-		h = e1 + ((u * len) * back);
+		glm::vec3 h = e1 + ((u * len) * back);
 		// vector t = h + u * len;
-		t = h + (u * len);
+		glm::vec3 t = h + (u * len);
 		// vr_mline_free = TRUE;
 		G->vr_mline_free = 1.0f;
 		// vr_mline_back = back;

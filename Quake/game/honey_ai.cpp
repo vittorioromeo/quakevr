@@ -55,12 +55,11 @@ float point_visible (Ent self, glm::vec3 spot1, glm::vec3 spot2)
 float bbox_visible (Ent self, Ent client, glm::vec3 spot2)
 {
 	const FnFrame frame (fnum::bbox_visible);
-	float res, bbox_scale;
-	glm::vec3 spot1, bboxspot;
+	glm::vec3 bboxspot;
 	// float bbox_scale = 1.25;
-	bbox_scale = 1.25f;
+	float bbox_scale = 1.25f;
 	// spot1 = client.origin + client.view_ofs;
-	spot1 = E (client)->origin + E (client)->view_ofs;
+	glm::vec3 spot1 = E (client)->origin + E (client)->view_ofs;
 	// bboxspot_x = spot1_x + client.maxs_x * bbox_scale;
 	bboxspot.x = spot1.x + (E (client)->maxs.x * bbox_scale);
 	// bboxspot_y = spot1_y + client.maxs_y * bbox_scale;
@@ -68,7 +67,7 @@ float bbox_visible (Ent self, Ent client, glm::vec3 spot2)
 	// bboxspot_z = spot1_z;
 	bboxspot.z = spot1.z;
 	// res = point_visible(bboxspot, spot2);
-	res = qc::point_visible (self, bboxspot, spot2);
+	float res = qc::point_visible (self, bboxspot, spot2);
 	// if(res) return res;
 	if (res != 0.0f)
 	{
@@ -122,14 +121,12 @@ float infront_v (Ent self, glm::vec3 targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::infront_v);
-	float dot;
-	glm::vec3 vec;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// vec = normalize(targ - self.origin);
-	vec = qbi::normalize (targ - self->origin);
+	glm::vec3 vec = qbi::normalize (targ - self->origin);
 	// dot = vec * v_forward;
-	dot = qdot (vec, G->v_forward);
+	float dot = qdot (vec, G->v_forward);
 	// if(dot > 0.4)
 	if (dot > 0.400000006f)
 	{
@@ -145,12 +142,10 @@ float canSee (Ent src, Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::canSee);
-	float res;
-	int oself;
 	// oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// res = FALSE;
-	res = 0.0f;
+	float res = 0.0f;
 	// self = src;
 	G->self = src;
 	// if(infront(targ))

@@ -150,8 +150,6 @@ void ad_Wiz_FastFire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Wiz_FastFire);
-	int ad_twizard, ad_tmissile;
-	glm::vec3 ad_vec, ad_dst;
 	// if (VR_AimCone_Wait(ad_Wiz_FastFire, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_Wiz_FastFire), qk::VR_AIM_WIDE) != 0.0f)
 	{
@@ -161,9 +159,9 @@ void ad_Wiz_FastFire ()
 	if (E (E (G->self)->owner)->health > 0.0f)
 	{
 		// ad_tmissile = self;
-		ad_tmissile = G->self.ofs ();
+		int ad_tmissile = G->self.ofs ();
 		// ad_twizard = self.owner;
-		ad_twizard = E (G->self)->owner.ofs ();
+		int ad_twizard = E (G->self)->owner.ofs ();
 		// self = ad_twizard;
 		G->self = Ent (ad_twizard);
 		// self.effects = self.effects | ad_EF_MUZZLEFLASH;
@@ -172,9 +170,9 @@ void ad_Wiz_FastFire ()
 		bi::makevectors (qc::ad_SUB_angEnemyTarget (game::self ()));
 		// ad_dst = ad_SUB_orgEnemyTarget() - 13 * ad_tmissile.movedir;
 		QSETV (OFS_RETURN, qc::ad_SUB_orgEnemyTarget (game::self ()));
-		ad_dst = QV (OFS_RETURN) - (13.0f * E (ad_tmissile)->movedir);
+		glm::vec3 ad_dst = QV (OFS_RETURN) - (13.0f * E (ad_tmissile)->movedir);
 		// ad_vec = normalize(ad_dst - ad_tmissile.origin);
-		ad_vec = qbi::normalize (ad_dst - E (ad_tmissile)->origin);
+		glm::vec3 ad_vec = qbi::normalize (ad_dst - E (ad_tmissile)->origin);
 		// self.ad_attack_speed = ad_SPEED_WIZSPIKE + (ad_skill * ad_SPEED_WIZSKILL);
 		game::self ().set (&qfields::ad_attack_speed, qk::ad_SPEED_WIZSPIKE + (G->ad_skill * qk::ad_SPEED_WIZSKILL));
 		// sound (self, ad_CHAN_WEAPON, "wizard/wattack.wav", 1, ad_ATTN_NORM);
@@ -194,8 +192,6 @@ void ad_Wiz_StartFast (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Wiz_StartFast);
-	int ad_missile;
-	glm::vec3 v0;
 	// sound (self, ad_CHAN_WEAPON, "wizard/wattack.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
 	// self.v_angle = self.angles;
@@ -203,7 +199,7 @@ void ad_Wiz_StartFast (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_missile = spawn ();
-	ad_missile = bi::spawn ().ofs ();
+	int ad_missile = bi::spawn ().ofs ();
 	// ad_missile.owner = self;
 	Ent (ad_missile).set (&qfields::owner, self);
 	// ad_missile.nextthink = time + 0.6;
@@ -211,7 +207,7 @@ void ad_Wiz_StartFast (Ent self)
 	// setsize (ad_missile, '0 0 0', '0 0 0');
 	bi::setsize (Ent (ad_missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setorigin (ad_missile, self.origin + self.ad_attack_offset + v_forward*14 + v_right*14);
-	v0 = self->origin + self->ad_attack_offset;
+	glm::vec3 v0 = self->origin + self->ad_attack_offset;
 	v0 = v0 + (G->v_forward * 14.0f);
 	bi::setorigin (Ent (ad_missile), v0 + (G->v_right * 14.0f));
 	// ad_missile.enemy = ad_SUB_entEnemyTarget();
@@ -536,7 +532,6 @@ void ad_minion_wizard (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_min
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_wizard);
 	const Ent self = game::self ();
-	int ad_minion;
 	// if (ad_entity_pcontent(ad_minion_org)) return;
 	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{
@@ -545,7 +540,7 @@ void ad_minion_wizard (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_min
 	// ad_update_minioncount(self, 1);   // Update spawn counters
 	qc::ad_update_minioncount (G->self, 1.0f);
 	// ad_minion = spawn();
-	ad_minion = bi::spawn ().ofs ();
+	int ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_wizard"; // For function searching
 	Ent (ad_minion).set (&qfields::classname, qstr::monster_wizard);
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location

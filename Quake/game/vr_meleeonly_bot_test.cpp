@@ -58,24 +58,20 @@ void VR_MeleeOnlyBotTest_Run ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeOnlyBotTest_Run);
-	float t92;
-	float was, wasMelee, f, pr, t0;
-	int pl, bot, e, g_;
-	glm::vec3 a, v0;
 	// entity pl = self;
-	pl = G->self.ofs ();
+	int pl = G->self.ofs ();
 	// VR_Test_BeginFlags("meleeonlybots", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::meleeonlybots, qk::VR_TEST_LOUD);
 	// float was = cvar_hget(cvarh_vr_run_meleeonly);
-	was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
+	float was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
 	// float wasMelee = cvar_hget(cvarh_vr_run_startmelee);
-	wasMelee = qbi::cvar_hget (G->cvarh_vr_run_startmelee);
+	float wasMelee = qbi::cvar_hget (G->cvarh_vr_run_startmelee);
 	// cvar_set("vr_run_meleeonly", "1");
 	bi::cvar_set (qstr::vr_run_meleeonly, qstr::n1);
 	// cvar_set("vr_run_startmelee", ftos(RUN_SM_DAGGER));
 	bi::cvar_set (qstr::vr_run_startmelee, Str (QI (bi::ftos (qk::RUN_SM_DAGGER).bits ())));
 	// float f = ClientNextAvailable();
-	f = qc::ClientNextAvailable ();
+	float f = qc::ClientNextAvailable ();
 	// VR_Test_Check(f != -1, "a client slot free for a bot (maxplayers 2 or more)");
 	qc::VR_Test_Check (float (f != -1.0f), qstr::a_client_slot_free_for_a);
 	// if(f == -1)
@@ -93,7 +89,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// BotConnect(0, 0, 1);
 	qc::BotConnect (0.0f, 0.0f, 1.0f);
 	// entity bot = GetClientEntity(f);
-	bot = qc::GetClientEntity (f).ofs ();
+	int bot = qc::GetClientEntity (f).ofs ();
 	// self = bot;
 	G->self = Ent (bot);
 	// VR_Test_Check(bot.holsterweapon2 == WID_SWORD && VR_ADMelee_Kind(bot.holsterweaponflags2) == VR_SWORDKIND_DAGGER,
@@ -126,7 +122,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	                          (qc::bot_pick_weapon (game::self (), 40.0f) == WID_SWORD)),
 	                   qstr::given_a_shotgun_and_a_rocket);
 	// entity e = VR_MOT_Make(bot, 1);
-	e = qc::VR_MOT_Make (Ent (bot), 1.0f).ofs ();
+	int e = qc::VR_MOT_Make (Ent (bot), 1.0f).ofs ();
 	// VR_Test_Check(e != world && priority_for_thing(e) == 0, "a map's shotgun pickup is no goal");
 	qc::VR_Test_Check (float ((e != G->world.ofs ()) && (qc::priority_for_thing (Ent (e)) == 0.0f)),
 	                   qstr::a_map_s_shotgun_pickup_is);
@@ -148,7 +144,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// e = VR_MOT_Make(bot, 0);
 	e = qc::VR_MOT_Make (Ent (bot), 0.0f).ofs ();
 	// float pr = priority_for_thing(e);
-	pr = qc::priority_for_thing (Ent (e));
+	float pr = qc::priority_for_thing (Ent (e));
 	// VR_Test_Check(pr == 0 && e.model != string_null && bot.weapon != WID_GRUNTGUN, "a thrown burst rifle near it: not snatched");
 	qc::VR_Test_Check (float ((pr == 0.0f) && QCPP_SNE (E (e)->model, G->string_null) && (E (bot)->weapon != WID_GRUNTGUN)),
 	                   qstr::a_thrown_burst_rifle_near_it);
@@ -174,8 +170,8 @@ void VR_MeleeOnlyBotTest_Run ()
 	// makevectors(bot.v_angle_y * '0 1 0');
 	bi::makevectors (E (bot)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	// entity g = VR_Test_Spawn(bot, 0, bot.origin + v_forward * 48, anglemod(bot.v_angle_y + 180));
-	v0 = E (bot)->origin + (G->v_forward * 48.0f);
-	g_ = qc::VR_Test_Spawn (Ent (bot), 0.0f, v0, bi::anglemod (E (bot)->v_angle.y + 180.0f)).ofs ();
+	glm::vec3 v0 = E (bot)->origin + (G->v_forward * 48.0f);
+	int g_ = qc::VR_Test_Spawn (Ent (bot), 0.0f, v0, bi::anglemod (E (bot)->v_angle.y + 180.0f)).ofs ();
 	// VR_Test_Check(g != world, "a grunt spawned ahead of the bot");
 	qc::VR_Test_Check (float (g_ != G->world.ofs ()), qstr::a_grunt_spawned_ahead_of_the);
 	// if(g != world)
@@ -192,7 +188,7 @@ void VR_MeleeOnlyBotTest_Run ()
 			G->self = Ent (bot);
 		}
 		// vector a = vectoangles(g.origin - bot.origin);
-		a = bi::vectoangles (E (g_)->origin - E (bot)->origin);
+		glm::vec3 a = bi::vectoangles (E (g_)->origin - E (bot)->origin);
 		// a_x = 0;
 		a.x = 0.0f;
 		// bot.v_angle = bot.b_angle = a;
@@ -220,9 +216,9 @@ void VR_MeleeOnlyBotTest_Run ()
 		if (!QI (E (bot)->button0))
 		{
 			// g.takedamage, fisible(g), vlen(realorigin(g) - bot.origin), bot.weapon, bot.enemy == g));
-			t0 = qc::fisible (game::self (), Ent (g_));
+			float t0 = qc::fisible (game::self (), Ent (g_));
 			QSETV (OFS_RETURN, qc::realorigin (Ent (g_)));
-			t92 = qbi::vlen (QV (OFS_RETURN) - E (bot)->origin);
+			float t92 = qbi::vlen (QV (OFS_RETURN) - E (bot)->origin);
 			bi::bprint (bi::sprintf (qstr::meleeonlybots_grunt_health_g_takedamage,
 			                         E (g_)->health,
 			                         E (g_)->takedamage,

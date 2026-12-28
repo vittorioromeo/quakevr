@@ -98,13 +98,12 @@ void VR_GFT_End ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GFT_End);
-	int p;
 	// cvar_set("vr_grenade_catch", ftos(vr_gft_catch)); // (cvars set at once: a localcmd waits behind the run's script)
 	bi::cvar_set (qstr::vr_grenade_catch, Str (QI (bi::ftos (G->vr_gft_catch).bits ())));
 	// cvar_set("vr_grenade_countdown", ftos(vr_gft_count));
 	bi::cvar_set (qstr::vr_grenade_countdown, Str (QI (bi::ftos (G->vr_gft_count).bits ())));
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p != world)
 	if (p != G->world.ofs ())
 	{
@@ -170,15 +169,14 @@ glm::vec3 VR_GFT_Ahead (Ent p, float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GFT_Ahead);
-	glm::vec3 from, at;
 	// makevectors('0 1 0' * p.v_viewangle_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_viewangle.y);
 	// vector from = p.origin + '0 0 8';
-	from = E (p)->origin + glm::vec3 (0.0f, 0.0f, 8.0f);
+	glm::vec3 from = E (p)->origin + glm::vec3 (0.0f, 0.0f, 8.0f);
 	// traceline(from, from + v_forward * xDist, TRUE, p);
 	bi::traceline (from, from + (G->v_forward * xDist), 1.0f, p);
 	// vector at = trace_endpos - v_forward * 16;
-	at = G->trace_endpos - (G->v_forward * 16.0f);
+	glm::vec3 at = G->trace_endpos - (G->v_forward * 16.0f);
 	// traceline(at, at - '0 0 256', TRUE, p);
 	bi::traceline (at, at - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, p);
 	// return trace_endpos + '0 0 4';
@@ -190,10 +188,8 @@ Ent VR_GFT_Launch (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GFT_Launch);
-	int g_, e;
-	glm::vec3 far_, near_;
 	// entity g = world;
-	g_ = G->world.ofs ();
+	int g_ = G->world.ofs ();
 	// if(vr_gft_case == 0)
 	if (G->vr_gft_case == 0.0f)
 	{
@@ -215,9 +211,9 @@ Ent VR_GFT_Launch (Ent p)
 		return qc::VR_FireGrenadeMissile (qk::cVR_MainHand);
 	}
 	// vector far = VR_GFT_Ahead(p, 640);
-	far_ = qc::VR_GFT_Ahead (p, 640.0f);
+	glm::vec3 far_ = qc::VR_GFT_Ahead (p, 640.0f);
 	// vector near = p.origin + (far - p.origin) * 0.35;
-	near_ = E (p)->origin + ((far_ - E (p)->origin) * 0.349999994f);
+	glm::vec3 near_ = E (p)->origin + ((far_ - E (p)->origin) * 0.349999994f);
 	// near_z = far_z;
 	near_.z = far_.z;
 	// vr_gft_target = spawn();
@@ -250,12 +246,9 @@ Ent VR_GFT_Launch (Ent p)
 		// self = oldSelf;
 	}
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	int e = bi::nextent (G->world).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.owner == vr_gft_shooter && e.vr_grenade)
 		if ((E (e)->owner == G->vr_gft_shooter) && E (e)->vr_grenade)
 		{
@@ -282,12 +275,11 @@ float VR_GFT_Gone (Ent g_)
 void VR_GFT_Run (Ent p)
 {
 	QCPP_ENTERF (4526);
-	float fuse, dt, ticks, lo, hi, t0, t1;
-	int n;
+	float t0;
 	// float fuse = VR_Grenade_Fuse();
-	fuse = qc::VR_Grenade_Fuse ();
+	float fuse = qc::VR_Grenade_Fuse ();
 	// string n = VR_GFT_Name(vr_gft_case);
-	n = qc::VR_GFT_Name (G->vr_gft_case).id ();
+	int n = qc::VR_GFT_Name (G->vr_gft_case).id ();
 	// if(vr_gft_s == 0)
 	if (G->vr_gft_s == 0.0f)
 	{
@@ -354,7 +346,7 @@ void VR_GFT_Run (Ent p)
 	if (G->vr_gft_s == 2.0f)
 	{
 		// if(vr_gft_case == 4 && !vr_gft_grab && time - vr_gft_arm >= VR_GFT_GRABAT && !VR_GFT_Gone(vr_gft_g))
-		t1 = !G->vr_gft_grab;
+		float t1 = !G->vr_gft_grab;
 		if ((G->vr_gft_case == 4.0f) && t1 && ((G->time - G->vr_gft_arm) >= qk::VR_GFT_GRABAT) &&
 		    !qc::VR_GFT_Gone (G->vr_gft_g))
 		{
@@ -387,9 +379,9 @@ void VR_GFT_Run (Ent p)
 			return;
 		}
 		// float dt = time - vr_gft_arm;
-		dt = G->time - G->vr_gft_arm;
+		float dt = G->time - G->vr_gft_arm;
 		// float ticks = vr_gren_ticks - vr_gft_ticks0;
-		ticks = G->vr_gren_ticks - G->vr_gft_ticks0;
+		float ticks = G->vr_gren_ticks - G->vr_gft_ticks0;
 		// if(vr_gft_case == 4)
 		if (G->vr_gft_case == 4.0f)
 		{
@@ -464,9 +456,9 @@ void VR_GFT_Run (Ent p)
 		return;
 	}
 	// float lo = min(vr_gft_dt0, min(vr_gft_dt1, vr_gft_dt2));
-	lo = qbi::min_ (G->vr_gft_dt0, qbi::min_ (G->vr_gft_dt1, G->vr_gft_dt2));
+	float lo = qbi::min_ (G->vr_gft_dt0, qbi::min_ (G->vr_gft_dt1, G->vr_gft_dt2));
 	// float hi = max(vr_gft_dt0, max(vr_gft_dt1, vr_gft_dt2));
-	hi = qbi::max_ (G->vr_gft_dt0, qbi::max_ (G->vr_gft_dt1, G->vr_gft_dt2));
+	float hi = qbi::max_ (G->vr_gft_dt0, qbi::max_ (G->vr_gft_dt1, G->vr_gft_dt2));
 	// VR_Test_Check(hi - lo <= VR_GFT_FRAME, sprintf("hand, launcher and ogre grenades go off within a frame of each other (%.3f, %.3f, %.3f s)",
 	t0 = (hi - lo) <= qk::VR_GFT_FRAME;
 	// vr_gft_dt0, vr_gft_dt1, vr_gft_dt2));
@@ -492,10 +484,8 @@ void VR_GrenFuseTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GrenFuseTest_Frame);
-	float ask;
-	int p;
 	// float ask = cvar_hget(cvarh_vr_grenfuse_test);
-	ask = qbi::cvar_hget (G->cvarh_vr_grenfuse_test);
+	float ask = qbi::cvar_hget (G->cvarh_vr_grenfuse_test);
 	// if(!ask)
 	if (!QI (ask))
 	{
@@ -503,7 +493,7 @@ void VR_GrenFuseTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{

@@ -332,11 +332,8 @@ void ad_func_wall_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_wall_on);
-	float t0, t1;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
-	t1 = QF (QCPP_ADDRESS (self, fld::spawnflags, 518433));
-	QCPP_STOREP (QI (t1), QI (t0));
+	QSETF (self, fld::spawnflags, 518433, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	if (qc::ad_check_nightmare (self) == 1.0f)
 	{
@@ -685,11 +682,9 @@ void vr_twall_fx_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_twall_fx_think);
-	float n, axis, ternary, ternary_77513, ternary_77514;
-	int w, e;
-	glm::vec3 lo, hi, pos;
+	float ternary, ternary_77513, ternary_77514;
 	// w = self.owner;
-	w = self->owner.ofs ();
+	int w = self->owner.ofs ();
 	// if (!w || w.ad_classtype != ad_CT_FUNCTOGWALL) { remove(self); return; }
 	if (QCPP_ENOT (w) || E (w)->ad_classtype != qk::ad_CT_FUNCTOGWALL)
 	{
@@ -704,14 +699,11 @@ void vr_twall_fx_think (Ent self)
 		return;
 	}
 	// n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// for (e = find(world, classname, "player"); e && !n; e = find(e, classname, "player"))
-	e = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	for (;;)
+	int e = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	while (frame.turn () && QF (e) && (!n))
 	{
-		frame.loop ();
-		if (!(QF (e) && (!n)))
-			break;
 		// n = vlen(e.origin - self.origin) < 1500;
 		n = qbi::vlen (E (e)->origin - self->origin) < 1500.0f;
 		e = bi::find (Ent (e), fld::classname, qstr::player).ofs ();
@@ -722,20 +714,17 @@ void vr_twall_fx_think (Ent self)
 		return;
 	}
 	// pos = '0 0 0';
-	pos = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 pos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// lo = self.pos1;
-	lo = self->pos1;
+	glm::vec3 lo = self->pos1;
 	// hi = self.pos2;
-	hi = self->pos2;
+	glm::vec3 hi = self->pos2;
 	// axis = self.cnt;
-	axis = self->cnt;
+	float axis = self->cnt;
 	// for (n = 0; n < self.count; n = n + 1)
 	n = 0.0f;
-	for (;;)
+	while (frame.turn () && (n < self->count))
 	{
-		frame.loop ();
-		if (!(n < self->count))
-			break;
 		// pos_x = axis == 0 ? (lo_x + hi_x) * 0.5 : lo_x + random() * (hi_x - lo_x);
 		if (axis == 0.0f)
 		{
@@ -781,10 +770,8 @@ void vr_twall_fx (Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_twall_fx);
-	int e;
-	glm::vec3 sz;
 	// e = spawn();
-	e = bi::spawn ().ofs ();
+	int e = bi::spawn ().ofs ();
 	// e.classname = "vr_twall_fx";
 	Ent (e).set (&qfields::classname, qstr::vr_twall_fx);
 	// e.owner = w;
@@ -794,7 +781,7 @@ void vr_twall_fx (Ent w)
 	// e.pos2 = w.absmax - '1 1 1';
 	Ent (e).set (&qfields::pos2, E (w)->absmax - glm::vec3 (1.0f, 1.0f, 1.0f));
 	// sz = e.pos2 - e.pos1;
-	sz = E (e)->pos2 - E (e)->pos1;
+	glm::vec3 sz = E (e)->pos2 - E (e)->pos1;
 	// e.cnt = 2; // (its thin axis)
 	Ent (e).set (&qfields::cnt, 2.0f);
 	// if (sz_x <= sz_y && sz_x <= sz_z) e.cnt = 0;
@@ -970,9 +957,8 @@ void ad_func_episodegate_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_episodegate_use);
-	float t90;
 	// if (ad_query_configflag(self.ad_customkey) == self.ad_customkey) {
-	t90 = qc::ad_query_configflag (E (G->self)->ad_customkey);
+	float t90 = qc::ad_query_configflag (E (G->self)->ad_customkey);
 	if (t90 == E (G->self)->ad_customkey)
 	{
 		// self.ad_estate_on();
@@ -1199,10 +1185,9 @@ void ad_func_laser_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_laser_on);
-	float t0, t1;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
-	t1 = QF (QCPP_ADDRESS (self, fld::spawnflags, 519209));
+	float t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
+	float t1 = QF (QCPP_ADDRESS (self, fld::spawnflags, 519209));
 	QCPP_STOREP (QI (t1), QI (t0));
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
@@ -1293,14 +1278,13 @@ void ad_func_laser_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_laser_off);
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// if (self.waitmin == ad_TRUE) {
 	if (self->waitmin == 1.0f)
 	{
 		// if (self.ad_sound_emitter && self.noise2 != "")
-		t0 = self->ad_sound_emitter.ofs ();
+		int t0 = self->ad_sound_emitter.ofs ();
 		if (t0)
 		{
 			t1 = QI (QCPP_SNE (self->noise2, qstr::empty));
@@ -1352,9 +1336,6 @@ void ad_func_laser ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_laser);
-	int t90;
-	float t0;
-	int t1;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
@@ -1378,8 +1359,7 @@ void ad_func_laser ()
 		game::self ().set (&qfields::alpha, 0.5f);
 	}
 	// self.height = self.alpha;   // Used for think function
-	t1 = QCPP_ADDRESS (G->self, fld::height, 519357);
-	QCPP_STOREP (t1, QI (E (G->self)->alpha));
+	QSETF (G->self, fld::height, 519357, E (G->self)->alpha);
 	// if (!self.dmg) self.dmg = 1;  // Default tickle
 	if (!QI (E (G->self)->dmg))
 	{
@@ -1425,7 +1405,7 @@ void ad_func_laser ()
 		// self.ad_sound_emitter = spawn();
 		game::self ().set (&qfields::ad_sound_emitter, bi::spawn ());
 		// self.ad_sound_emitter.origin = ad_bmodel_origin(self);
-		t0 = E (G->self)->ad_sound_emitter.bits ();
+		float t0 = E (G->self)->ad_sound_emitter.bits ();
 		QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
 		QSETV3 (QI (t0), fld::origin, 519407, QV (OFS_RETURN));
 		// setorigin(self.ad_sound_emitter, self.ad_sound_emitter.origin);
@@ -1453,7 +1433,7 @@ void ad_func_laser ()
 			game::self ().set (&qfields::lip, qk::ad_PARTICLE_START_ON);
 			// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, self.lip);
 		}
-		t90 = qc::ad_spawn_pemitter (G->self, G->self, E (G->self)->ad_part_active, E (G->self)->lip).ofs ();
+		int t90 = qc::ad_spawn_pemitter (G->self, G->self, E (G->self)->ad_part_active, E (G->self)->lip).ofs ();
 		game::self ().set (&qfields::ad_part_emitter, Ent (t90));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
@@ -1488,11 +1468,8 @@ void ad_func_pillar_particles (Ent self)
 		// self.enemy = find(world,targetname,self.target);
 		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 		// while (self.enemy) {
-		for (;;)
+		while (frame.turn () && self->enemy)
 		{
-			frame.loop ();
-			if (!self->enemy)
-				break;
 			// if (self.enemy.ad_classtype == ad_CT_PARTICLEEMIT) {
 			if (E (self->enemy)->ad_classtype == qk::ad_CT_PARTICLEEMIT)
 			{
@@ -2293,7 +2270,6 @@ void ad_func_bob ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_bob);
-	int t0;
 	// self.ad_classtype = ad_CT_FUNCBOB;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_FUNCBOB);
 	// if (self.mdl == "") {
@@ -2342,7 +2318,7 @@ void ad_func_bob ()
 	// if (self.delay < 0) self.delay = random() + random() + random();
 	if (E (G->self)->delay < 0.0f)
 	{
-		t0 = QI (qbi::random ());
+		int t0 = QI (qbi::random ());
 		t0 = QI (QF (t0) + qbi::random ());
 		game::self ().set (&qfields::delay, QF (t0) + qbi::random ());
 	}

@@ -368,9 +368,8 @@ float IsAmmoBox (Ent ent)
 float ShouldDropImpl (float xFactor, float xMult)
 {
 	const FnFrame frame (fnum::ShouldDropImpl);
-	float chance;
 	// chance = (1.0 - xFactor) / xMult;
-	chance = (1.0f - xFactor) / xMult;
+	float chance = (1.0f - xFactor) / xMult;
 	// if(chance < 0.0)
 	if (chance < 0.0f)
 	{
@@ -536,7 +535,6 @@ void SpawnAmmoBoxWeapons (Ent ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SpawnAmmoBoxWeapons);
-	int entPlayer;
 	// if(!IsAmmoBox(ent) || ent.vr_ammobox_rolls || !vr_ammobox_rolled_map)
 	if (!qc::IsAmmoBox (ent) || E (ent)->vr_ammobox_rolls || (!G->vr_ammobox_rolled_map))
 	{
@@ -544,7 +542,7 @@ void SpawnAmmoBoxWeapons (Ent ent)
 		return;
 	}
 	// entity entPlayer = VR_Player();
-	entPlayer = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int entPlayer = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(entPlayer == world)
 	if (entPlayer == G->world.ofs ())
 	{
@@ -561,10 +559,8 @@ void VRScalePickup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRScalePickup);
-	float s, r;
-	glm::vec3 lo, hi;
 	// float s = cvar_hget(cvarh_vr_pickup_scale);
-	s = qbi::cvar_hget (G->cvarh_vr_pickup_scale);
+	float s = qbi::cvar_hget (G->cvarh_vr_pickup_scale);
 	// if(s <= 0 || s == 1 || self.vr_pickup_spin) // (a weapon drawn as its prop: at its size, as dropped)
 	if ((s <= 0.0f) || (s == 1.0f) || self->vr_pickup_spin)
 	{
@@ -582,11 +578,11 @@ void VRScalePickup (Ent self)
 	QSETV (OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector (s));
 	qc::VR_ScaleUtil_SetScale (self, QV (OFS_RETURN));
 	// vector lo = modelbounds(self, 0) * s;
-	lo = bi::modelbounds (self, 0.0f) * s;
+	glm::vec3 lo = bi::modelbounds (self, 0.0f) * s;
 	// vector hi = modelbounds(self, 1) * s;
-	hi = bi::modelbounds (self, 1.0f) * s;
+	glm::vec3 hi = bi::modelbounds (self, 1.0f) * s;
 	// float r = max(max(fabs(lo_x), fabs(hi_x)), max(fabs(lo_y), fabs(hi_y)));
-	r = qbi::max_ (qbi::max_ (qbi::fabs (lo.x), qbi::fabs (hi.x)), qbi::max_ (qbi::fabs (lo.y), qbi::fabs (hi.y)));
+	float r = qbi::max_ (qbi::max_ (qbi::fabs (lo.x), qbi::fabs (hi.x)), qbi::max_ (qbi::fabs (lo.y), qbi::fabs (hi.y)));
 	// lo_x = -r;
 	lo.x = 0.0f - r;
 	// lo_y = -r;
@@ -613,9 +609,8 @@ void VRFloatPickup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRFloatPickup);
-	float h;
 	// float h = cvar_hget(cvarh_vr_item_float_height);
-	h = qbi::cvar_hget (G->cvarh_vr_item_float_height);
+	float h = qbi::cvar_hget (G->cvarh_vr_item_float_height);
 	if ((int)self->spawnflags & VR_ITEM_RESTS)
 	{
 		h = 0.0f; // (spawnflag "Rests where placed": VR_PickupObj_Place)
@@ -645,10 +640,8 @@ void PlaceItem ()
 	const FnFrame frame (fnum::PlaceItem);
 	const Ent self = game::self ();
 	[[maybe_unused]] float oldz;
-	float enableHoneyExtensions;
-	int t0, t1;
 	// self.mdl = self.model;       // so it can be restored on respawn
-	t1 = QCPP_ADDRESS (G->self, fld::mdl, 97912);
+	int t1 = QCPP_ADDRESS (G->self, fld::mdl, 97912);
 	QCPP_STOREP (t1, self->model);
 	// self.flags = FL_ITEM;        // make extra wide
 	self.set (&qfields::flags, qk::FL_ITEM);
@@ -659,9 +652,9 @@ void PlaceItem ()
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// float enableHoneyExtensions = VR_GameUtil_EnableHoneyExtensions();
-	enableHoneyExtensions = qc::VR_GameUtil_EnableHoneyExtensions ();
+	float enableHoneyExtensions = qc::VR_GameUtil_EnableHoneyExtensions ();
 	// if(enableHoneyExtensions &&
-	t0 = QI (enableHoneyExtensions != 0.0f);
+	int t0 = QI (enableHoneyExtensions != 0.0f);
 	if (t0)
 	{
 		// (self.spawnflags & HONEY_SPAWNFLAG_ITEM_FLOATING))
@@ -762,8 +755,7 @@ void PlaceItem ()
 	// VRFloatPickup();
 	qc::VRFloatPickup (self);
 	// self.nextthink = time + 0.2;
-	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 98000);
-	QCPP_STOREP (t1, QI (G->time + 0.200000003f));
+	QSETF (G->self, fld::nextthink, 98000, G->time + 0.200000003f);
 	// self.think = PlacedItem;
 	self.set (&qfields::think, game::Fn (fnum::PlacedItem));
 	// VRBoxObjectNow();
@@ -866,8 +858,6 @@ float T_Heal (Ent e, float healamount, float ignore)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::T_Heal);
-	float t1;
-	float t0;
 	// if(e.health <= 0)
 	if (E (e)->health <= 0.0f)
 	{
@@ -885,8 +875,7 @@ float T_Heal (Ent e, float healamount, float ignore)
 	// MGH_ResetHunger(e);
 	qc::MGH_ResetHunger (e);
 	// e.health = e.health + healamount;
-	t1 = QF (QCPP_ADDRESS (e, fld::health, 98097));
-	QCPP_STOREP (QI (t1), QI (E (e)->health + healamount));
+	QSETF (e, fld::health, 98097, E (e)->health + healamount);
 	// if((!ignore) && (e.health >= other.max_health))
 	if (!ignore && E (e)->health >= E (G->other)->max_health)
 	{
@@ -894,7 +883,7 @@ float T_Heal (Ent e, float healamount, float ignore)
 		e.set (&qfields::health, E (G->other)->max_health);
 	}
 	// if(e.health > VR_MegaHealthCap(e))
-	t0 = E (e)->health;
+	float t0 = E (e)->health;
 	if (t0 > qc::VR_MegaHealthCap (e))
 	{
 		// e.health = VR_MegaHealthCap(e);
@@ -1138,7 +1127,7 @@ void armor_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::armor_touch);
-	float type, value, itemId, tier, ternary, ternary_77504;
+	float ternary, ternary_77504;
 	// self.classname == ITEM_NAME_ARMORINV);
 	// float tier = VR_Armor_Tier(self);
 	if (!(QCPP_SEQ (E (G->self)->classname, G->ITEM_NAME_ARMOR1_) || QCPP_SEQ (E (G->self)->classname, G->ITEM_NAME_ARMOR2_) ||
@@ -1148,11 +1137,11 @@ void armor_touch ()
 		bi::bprint (qstr::assertion_failure_nl_armor_touch_at);
 	}
 	// float tier = VR_Armor_Tier(self);
-	tier = qc::VR_Armor_Tier (G->self);
+	float tier = qc::VR_Armor_Tier (G->self);
 	// type = VR_RN_ArmorType(tier); // (the ruleset's: vr_rules_numbers.qc)
-	type = qc::VR_RN_ArmorType (tier);
+	float type = qc::VR_RN_ArmorType (tier);
 	// value = 100 + 50 * tier;
-	value = 100.0f + (50.0f * tier);
+	float value = 100.0f + (50.0f * tier);
 	// itemId = tier == 2 ? IID_ARMOR3 : tier == 1 ? IID_ARMOR2 : IID_ARMOR1;
 	if (tier == 2.0f)
 	{
@@ -1170,7 +1159,7 @@ void armor_touch ()
 		}
 		ternary = ternary_77504;
 	}
-	itemId = ternary;
+	float itemId = ternary;
 	// value = VR_RN_ArmorTake(other, type, value); // (only a better one, by the ruleset's rule)
 	value = qc::VR_RN_ArmorTake (G->other, type, value);
 	// if(!value)
@@ -1267,8 +1256,6 @@ float VR_Armor_IsBetter (Ent xPlayer, Ent xArmor)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Armor_IsBetter);
-	float t90;
-	float tier;
 	// if(VR_Armor_IsShard(xArmor))
 	if (qc::VR_Armor_IsShard (xArmor) != 0.0f)
 	{
@@ -1276,9 +1263,9 @@ float VR_Armor_IsBetter (Ent xPlayer, Ent xArmor)
 		return E (xPlayer)->armorvalue < 200.0f;
 	}
 	// float tier = VR_Armor_Tier(xArmor);
-	tier = qc::VR_Armor_Tier (xArmor);
+	float tier = qc::VR_Armor_Tier (xArmor);
 	// return VR_RN_ArmorTake(xPlayer, VR_RN_ArmorType(tier), 100 + 50 * tier) > 0;
-	t90 = qc::VR_RN_ArmorType (tier);
+	float t90 = qc::VR_RN_ArmorType (tier);
 	return float (qc::VR_RN_ArmorTake (xPlayer, t90, 100.0f + (50.0f * tier)) > 0.0f);
 }
 
@@ -1287,12 +1274,11 @@ float VR_Armor_PointAtTorso (Ent xPlayer, glm::vec3 xPos)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Armor_PointAtTorso);
-	float m2u, ternary, drop;
-	glm::vec3 head, d;
+	float ternary;
 	// float m2u = VRMetersToUnits();
-	m2u = qc::VRMetersToUnits ();
+	float m2u = qc::VRMetersToUnits ();
 	// vector head = VRGetHeadPos(xPlayer);
-	head = qc::VRGetHeadPos (xPlayer);
+	glm::vec3 head = qc::VRGetHeadPos (xPlayer);
 	// makevectors('0 1 0' * (xPlayer.headpos != '0 0 0' ? xPlayer.v_viewangle_y : xPlayer.v_angle_y));
 	if (qvne (E (xPlayer)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -1304,9 +1290,9 @@ float VR_Armor_PointAtTorso (Ent xPlayer, glm::vec3 xPos)
 	}
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * ternary);
 	// vector d = xPos - (head + v_forward * (0.06 * m2u));
-	d = xPos - (head + (G->v_forward * (0.0599999987f * m2u)));
+	glm::vec3 d = xPos - (head + (G->v_forward * (0.0599999987f * m2u)));
 	// float drop = -d_z;
-	drop = 0.0f - d.z;
+	float drop = 0.0f - d.z;
 	// d_z = 0;
 	d.z = 0.0f;
 	// return drop >= 0.1 * m2u && drop <= 0.7 * m2u && vlen(d) <= 0.3 * m2u && d * v_forward >= -0.15 * m2u;
@@ -1319,7 +1305,6 @@ float VR_Armor_AtTorso (Ent self, Ent xPlayer, float xHand, Ent xArmor)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Armor_AtTorso);
-	float t1;
 	// if(VR_Armor_IsShard(xArmor) && xPlayer == self && VR_Carry_AtHolster(xHand))
 	if ((qc::VR_Armor_IsShard (xArmor) && (xPlayer == self)) && qc::VR_Carry_AtHolster (self, xHand))
 	{
@@ -1327,9 +1312,9 @@ float VR_Armor_AtTorso (Ent self, Ent xPlayer, float xHand, Ent xArmor)
 		return 1.0f;
 	}
 	// return VR_Armor_PointAtTorso(xPlayer, VRGetEntHandPos(xPlayer, xHand)) ||
-	t1 = qc::VR_Armor_PointAtTorso (xPlayer,
-	                                (E (xPlayer)->handpos * float (xHand != qk::cVR_OffHand)) +
-	                                    (E (xPlayer)->offhandpos * float (xHand == qk::cVR_OffHand)));
+	float t1 = qc::VR_Armor_PointAtTorso (xPlayer,
+	                                      (E (xPlayer)->handpos * float (xHand != qk::cVR_OffHand)) +
+	                                          (E (xPlayer)->offhandpos * float (xHand == qk::cVR_OffHand)));
 	if (!(t1 != 0.0f))
 	{
 		// VR_Armor_PointAtTorso(xPlayer, (xArmor.absmin + xArmor.absmax) * 0.5);
@@ -1476,9 +1461,8 @@ void VR_PickupObj_Holster (float xHand, Ent xItem)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PickupObj_Holster);
 	const Ent self = game::self ();
-	float had;
 	// float had = FALSE;
-	had = 0.0f;
+	float had = 0.0f;
 	// if(xItem.vr_itemId)
 	if (E (xItem)->vr_itemId != 0.0f)
 	{
@@ -1531,14 +1515,13 @@ void VR_Armor_HeldFrame (Ent self, float xHand, Ent xArmor)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Armor_HeldFrame);
-	float at, t0;
 	// float at = cvar_hget(cvarh_vr_armor_wear) && VR_Armor_AtTorso(self, xHand, xArmor);
-	t0 = qbi::cvar_hget (G->cvarh_vr_armor_wear);
+	float t0 = qbi::cvar_hget (G->cvarh_vr_armor_wear);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Armor_AtTorso (self, self, xHand, xArmor);
 	}
-	at = t0 && F (OFS_RETURN);
+	float at = t0 && F (OFS_RETURN);
 	// if(at && !xArmor.vr_wear_hover && self.ishuman)
 	if ((at && !E (xArmor)->vr_wear_hover) && self->ishuman)
 	{
@@ -1567,9 +1550,8 @@ void VR_PickupObj_WeaponTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PickupObj_WeaponTouch);
-	float hand;
 	// float hand = VRGetTouchingHand(other);
-	hand = qc::VRGetTouchingHand (G->other);
+	float hand = qc::VRGetTouchingHand (G->other);
 	// if((forcegrabCatching || VR_Carry_GripPressed(other, hand) || VR_Carry_FloatGraceGrip(other, hand, self)) &&
 	if (!(G->forcegrabCatching != 0.0f))
 	{
@@ -1615,7 +1597,6 @@ void VR_PickupObj_Handtouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PickupObj_Handtouch);
-	float t90;
 	// if(MG1_Campaign() && self.MG1_rune_locked) return;
 	if (qc::MG1_Campaign () && E (G->self)->MG1_rune_locked)
 	{
@@ -1645,7 +1626,7 @@ void VR_PickupObj_Handtouch ()
 		if (QCPP_SEQ (E (G->other)->classname, qstr::player) && !qc::VRIsTouchingHandFake (G->other))
 		{
 			// VR_Carry_Nudge(other, VRGetTouchingHand(other), self);
-			t90 = qc::VRGetTouchingHand (G->other);
+			float t90 = qc::VRGetTouchingHand (G->other);
 			qc::VR_Carry_Nudge (G->other, t90, G->self);
 		}
 		// return;
@@ -1740,8 +1721,7 @@ void VR_PickupObj_Place (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PickupObj_Place);
-	float s, ternary, floorZ, h, ternary_77512;
-	glm::vec3 lo, hi, o;
+	float ternary, ternary_77512;
 	// if(self.model == string_null)
 	if (QCPP_SEQ (self->model, G->string_null))
 	{
@@ -1768,7 +1748,7 @@ void VR_PickupObj_Place (Ent self)
 	{
 		ternary = G->cvarh_vr_pickup_scale;
 	}
-	s = qbi::cvar_hget (ternary);
+	float s = qbi::cvar_hget (ternary);
 	// if(s <= 0 || self.vr_pickup_spin) // (a weapon drawn as its prop: at its size, as the weapon dropped is)
 	if ((s <= 0.0f) || self->vr_pickup_spin)
 	{
@@ -1776,7 +1756,7 @@ void VR_PickupObj_Place (Ent self)
 		s = 1.0f;
 	}
 	// float floorZ = self.origin_z + self.mins_z; // PlaceItem dropped its box onto the floor
-	floorZ = self->origin.z + self->mins.z;
+	float floorZ = self->origin.z + self->mins.z;
 	// VR_ScaleUtil_SetScale(self, VR_ScaleUtil_GetUniformScaleVector(s));
 	QSETV (OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector (s));
 	qc::VR_ScaleUtil_SetScale (self, QV (OFS_RETURN));
@@ -1785,9 +1765,9 @@ void VR_PickupObj_Place (Ent self)
 	// self.model_offset = '0 0 0';
 	self.set (&qfields::model_offset, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// vector lo = modelbounds(self, 0) * s;
-	lo = bi::modelbounds (self, 0.0f) * s;
+	glm::vec3 lo = bi::modelbounds (self, 0.0f) * s;
 	// vector hi = modelbounds(self, 1) * s;
-	hi = bi::modelbounds (self, 1.0f) * s;
+	glm::vec3 hi = bi::modelbounds (self, 1.0f) * s;
 	// if(self.vr_pickup_spin)
 	if (self->vr_pickup_spin != 0.0f)
 	{
@@ -1801,7 +1781,7 @@ void VR_PickupObj_Place (Ent self)
 	// setsize(self, lo, hi);
 	bi::setsize (self, lo, hi);
 	// float h = cvar_hget(cvarh_vr_item_float_height);
-	h = qbi::cvar_hget (G->cvarh_vr_item_float_height);
+	float h = qbi::cvar_hget (G->cvarh_vr_item_float_height);
 	// (spawnflag "Rests where placed": on a table or a shelf, not Item Float Height over it: vrtutorial's benches)
 	if ((int)self->spawnflags & VR_ITEM_RESTS)
 	{
@@ -1819,7 +1799,7 @@ void VR_PickupObj_Place (Ent self)
 	if (self->movetype != qk::MOVETYPE_NONE)
 	{
 		// vector o = self.origin;
-		o = self->origin;
+		glm::vec3 o = self->origin;
 		// o_z = h > 0 ? floorZ + h - (lo_z + hi_z) * 0.5 : floorZ - lo_z + 0.25;
 		if (h > 0.0f)
 		{
@@ -1958,27 +1938,26 @@ void bound_other_ammo ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bound_other_ammo);
-	float t90, t92, t94, t96, t98, t100, t102;
 	// other.ammo_shells = min(other.ammo_shells, VR_MaxAmmo(other, AID_SHELLS));
-	t90 = qc::VR_MaxAmmo (G->other, qk::AID_SHELLS);
+	float t90 = qc::VR_MaxAmmo (G->other, qk::AID_SHELLS);
 	G->other.set (&qfields::ammo_shells, qbi::min_ (E (G->other)->ammo_shells, t90));
 	// other.ammo_nails = min(other.ammo_nails, VR_MaxAmmo(other, AID_NAILS));
-	t92 = qc::VR_MaxAmmo (G->other, qk::AID_NAILS);
+	float t92 = qc::VR_MaxAmmo (G->other, qk::AID_NAILS);
 	G->other.set (&qfields::ammo_nails, qbi::min_ (E (G->other)->ammo_nails, t92));
 	// other.ammo_rockets = min(other.ammo_rockets, VR_MaxAmmo(other, AID_ROCKETS));
-	t94 = qc::VR_MaxAmmo (G->other, qk::AID_ROCKETS);
+	float t94 = qc::VR_MaxAmmo (G->other, qk::AID_ROCKETS);
 	G->other.set (&qfields::ammo_rockets, qbi::min_ (E (G->other)->ammo_rockets, t94));
 	// other.ammo_cells = min(other.ammo_cells, VR_MaxAmmo(other, AID_CELLS));
-	t96 = qc::VR_MaxAmmo (G->other, qk::AID_CELLS);
+	float t96 = qc::VR_MaxAmmo (G->other, qk::AID_CELLS);
 	G->other.set (&qfields::ammo_cells, qbi::min_ (E (G->other)->ammo_cells, t96));
 	// other.ammo_lava_nails = min(other.ammo_lava_nails, VR_MaxAmmo(other, AID_LAVA_NAILS));
-	t98 = qc::VR_MaxAmmo (G->other, qk::AID_LAVA_NAILS);
+	float t98 = qc::VR_MaxAmmo (G->other, qk::AID_LAVA_NAILS);
 	G->other.set (&qfields::ammo_lava_nails, qbi::min_ (E (G->other)->ammo_lava_nails, t98));
 	// other.ammo_multi_rockets = min(other.ammo_multi_rockets, VR_MaxAmmo(other, AID_MULTI_ROCKETS));
-	t100 = qc::VR_MaxAmmo (G->other, qk::AID_MULTI_ROCKETS);
+	float t100 = qc::VR_MaxAmmo (G->other, qk::AID_MULTI_ROCKETS);
 	G->other.set (&qfields::ammo_multi_rockets, qbi::min_ (E (G->other)->ammo_multi_rockets, t100));
 	// other.ammo_plasma = min(other.ammo_plasma, VR_MaxAmmo(other, AID_PLASMA));
-	t102 = qc::VR_MaxAmmo (G->other, qk::AID_PLASMA);
+	float t102 = qc::VR_MaxAmmo (G->other, qk::AID_PLASMA);
 	G->other.set (&qfields::ammo_plasma, qbi::min_ (E (G->other)->ammo_plasma, t102));
 	// };
 }
@@ -2209,11 +2188,10 @@ void VR_WeaponPickup_Centre (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponPickup_Centre);
-	glm::vec3 lo;
 	// self.model_offset = modeloffsetto(self, '0 0 1' * self.vr_pickup_mid);
 	self.set (&qfields::model_offset, bi::modeloffsetto (self, glm::vec3 (0.0f, 0.0f, 1.0f) * self->vr_pickup_mid));
 	// vector lo = drawnbounds(self, 0);
-	lo = bi::drawnbounds (self, 0.0f);
+	glm::vec3 lo = bi::drawnbounds (self, 0.0f);
 	// if(lo_z < -3)
 	if (lo.z < -3.0f)
 	{
@@ -2253,16 +2231,12 @@ void VR_WeaponPickup_SetModel (Ent self, Str xClassic, float xWeaponId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WeaponPickup_SetModel);
-	float t3;
-	float hasProp, hasClassic, cs, ternary;
-	int prop, t0;
-	glm::vec3 clo, chi;
 	// string prop = WeaponIdToModel(xWeaponId, 0);
-	prop = qc::WeaponIdToModel (xWeaponId, 0.0f).id ();
+	int prop = qc::WeaponIdToModel (xWeaponId, 0.0f).id ();
 	// float hasProp = fileexists(prop);
-	hasProp = bi::fileexists (Str (prop));
+	float hasProp = bi::fileexists (Str (prop));
 	// float hasClassic = fileexists(xClassic);
-	hasClassic = bi::fileexists (xClassic);
+	float hasClassic = bi::fileexists (xClassic);
 	// self.vr_pickup_mid = 8;
 	self.set (&qfields::vr_pickup_mid, 8.0f);
 	// if(hasClassic)
@@ -2273,16 +2247,13 @@ void VR_WeaponPickup_SetModel (Ent self, Str xClassic, float xWeaponId)
 		// setmodel(self, xClassic);
 		bi::setmodel (self, xClassic);
 		// vector clo = modelbounds(self, 0);
-		clo = bi::modelbounds (self, 0.0f);
+		glm::vec3 clo = bi::modelbounds (self, 0.0f);
 		// vector chi = modelbounds(self, 1);
-		chi = bi::modelbounds (self, 1.0f);
+		glm::vec3 chi = bi::modelbounds (self, 1.0f);
 		// float cs = cvar_hget(cvarh_vr_pickup_scale); // (the classic model drawn at it: VRScalePickup)
-		cs = qbi::cvar_hget (G->cvarh_vr_pickup_scale);
+		float cs = qbi::cvar_hget (G->cvarh_vr_pickup_scale);
 		// self.vr_pickup_mid = (clo_z + chi_z) * 0.5 * (cs > 0 ? cs : 1);
-		t0 = QI ((clo.z + chi.z) * 0.5f);
-		ternary = cs > 0.0f ? cs : 1.0f;
-		t3 = QF (QCPP_ADDRESS (self, fld::vr_pickup_mid, 99561));
-		QCPP_STOREP (QI (t3), QI (QF (t0) * ternary));
+		QSETF (self, fld::vr_pickup_mid, 99561, ((clo.z + chi.z) * 0.5f) * (cs > 0.0f ? cs : 1.0f));
 	}
 	// if(hasProp)
 	if (hasProp != 0.0f)
@@ -2578,18 +2549,16 @@ void forcegrabbable_item_reposition (Ent self, float xTime)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::forcegrabbable_item_reposition);
-	float origDiff;
-	glm::vec3 o0, o1;
 	// vector o0 = self.origin;
-	o0 = self->origin;
+	glm::vec3 o0 = self->origin;
 	// o0.z = 0;
 	o0.z = 0.0f;
 	// vector o1 = self.oldorigin;
-	o1 = self->oldorigin;
+	glm::vec3 o1 = self->oldorigin;
 	// o1.z = 0;
 	o1.z = 0.0f;
 	// float origDiff = vlen(o1 - o0);
-	origDiff = qbi::vlen (o1 - o0);
+	float origDiff = qbi::vlen (o1 - o0);
 	// if(origDiff > 1 || (time < self.nextthink2))
 	if (origDiff > 1.0f || G->time < self->nextthink2)
 	{
@@ -2655,7 +2624,6 @@ void forcegrabbable_item_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::forcegrabbable_item_think);
-	glm::vec3 wasAt;
 	// if(self.carry_player != world)
 	if (self->carry_player != G->world)
 	{
@@ -2677,7 +2645,7 @@ void forcegrabbable_item_think (Ent self)
 	const qvr::propthink::ItemMark before = idle ? qvr::propthink::itemMark (self.ed (), G->time + 0.0199999996f)
 	                                             : qvr::propthink::ItemMark {};
 	// vector wasAt = self.origin;
-	wasAt = self->origin;
+	glm::vec3 wasAt = self->origin;
 	// if(vr_forcegrabbable_return > 0) // (vr_cvars.qc, once a frame)
 	if (G->vr_forcegrabbable_return > 0.0f)
 	{
@@ -2745,10 +2713,8 @@ void MakeItemGrabbable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MakeItemGrabbable);
-	float scaleFactor;
-	glm::vec3 lo, hi, centre, half, o;
 	// float scaleFactor = cvar_hget(cvarh_vr_forcegrabbable_box_scale);
-	scaleFactor = qbi::cvar_hget (G->cvarh_vr_forcegrabbable_box_scale);
+	float scaleFactor = qbi::cvar_hget (G->cvarh_vr_forcegrabbable_box_scale);
 	// if(scaleFactor <= 0)
 	if (scaleFactor <= 0.0f)
 	{
@@ -2762,13 +2728,13 @@ void MakeItemGrabbable (Ent self)
 		scaleFactor = scaleFactor * self->vr_pickup_scale;
 	}
 	// vector lo = modelbounds(self, 0);
-	lo = bi::modelbounds (self, 0.0f);
+	glm::vec3 lo = bi::modelbounds (self, 0.0f);
 	// vector hi = modelbounds(self, 1);
-	hi = bi::modelbounds (self, 1.0f);
+	glm::vec3 hi = bi::modelbounds (self, 1.0f);
 	// vector centre = (lo + hi) * 0.5;
-	centre = (lo + hi) * 0.5f;
+	glm::vec3 centre = (lo + hi) * 0.5f;
 	// vector half = (hi - lo) * (0.5 * scaleFactor);
-	half = (hi - lo) * (0.5f * scaleFactor);
+	glm::vec3 half = (hi - lo) * (0.5f * scaleFactor);
 	// VR_ScaleUtil_SetScale(self, VR_ScaleUtil_GetUniformScaleVector(scaleFactor));
 	QSETV (OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector (scaleFactor));
 	qc::VR_ScaleUtil_SetScale (self, QV (OFS_RETURN));
@@ -2777,7 +2743,7 @@ void MakeItemGrabbable (Ent self)
 	// self.model_offset = -centre; // model units, before the scale
 	self.set (&qfields::model_offset, glm::vec3 (0.0f, 0.0f, 0.0f) - centre);
 	// vector o = self.origin + centre;
-	o = self->origin + centre;
+	glm::vec3 o = self->origin + centre;
 	// o_z = self.origin_z + lo_z + half_z + 0.25;
 	o.z = ((self->origin.z + lo.z) + half.z) + 0.25f;
 	// setsize(self, -half, half);
@@ -3046,9 +3012,8 @@ void key_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::key_touch);
-	float had;
 	// float had = VR_ItemUtil_EntHasItem(other, self.vr_itemId);
-	had = qc::VR_ItemUtil_EntHasItem (G->other, E (G->self)->vr_itemId);
+	float had = qc::VR_ItemUtil_EntHasItem (G->other, E (G->self)->vr_itemId);
 	// if(!VR_RN_KeyTake(other, self.vr_itemId, had)) // (one of a colour, or the ruleset's stack: vr_rules_numbers.qc)
 	if (!QI (qc::VR_RN_KeyTake (G->other, E (G->self)->vr_itemId, had)))
 	{
@@ -3436,7 +3401,6 @@ void powerup_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::powerup_touch);
-	int t1;
 	// item_taken = TRUE; // (itemTouch: its targets fire)
 	G->item_taken = 1.0f;
 	// VRItemPickupHaptic(other);
@@ -3451,7 +3415,7 @@ void powerup_touch ()
 	if (G->deathmatch != 0.0f)
 	{
 		// self.mdl = self.model;
-		t1 = QCPP_ADDRESS (G->self, fld::mdl, 100463);
+		int t1 = QCPP_ADDRESS (G->self, fld::mdl, 100463);
 		QCPP_STOREP (t1, E (G->self)->model);
 		// if(self.classname == "item_random_powerup")
 		if (QCPP_SEQ (E (G->self)->classname, qstr::item_random_powerup))
@@ -3663,7 +3627,6 @@ void BackpackTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BackpackTouch);
-	float acount;
 	int s;
 	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
@@ -3721,7 +3684,7 @@ void BackpackTouch ()
 	// VRItemPickupHaptic(other);
 	qc::VRItemPickupHaptic (G->other);
 	// acount = 0;
-	acount = 0.0f;
+	float acount = 0.0f;
 	// sprint(other, "You get ");
 	qc::sprint (G->other, qstr::you_get);
 	// other.ammo_shells += self.ammo_shells;
@@ -3904,7 +3867,6 @@ void DropBackpack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DropBackpack);
-	int item;
 	// if(MG3_NoBackpack(self))
 	if (qc::MG3_NoBackpack (self) != 0.0f)
 	{
@@ -3924,7 +3886,7 @@ void DropBackpack (Ent self)
 		return;
 	}
 	// entity item = spawn();
-	item = bi::spawn ().ofs ();
+	int item = bi::spawn ().ofs ();
 	// item.origin = self.origin - '0 0 24';
 	Ent (item).set (&qfields::origin, self->origin - glm::vec3 (0.0f, 0.0f, 24.0f));
 	// if((self.flags & FL_MONSTER) || self.vr_was_monster) // (a gibbed one's head: SoldierDrop after ThrowHead)
@@ -3973,7 +3935,6 @@ void Backpack_Setup (Ent item, float scaleFactor)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Backpack_Setup);
-	glm::vec3 factorVector;
 	// item.flags = FL_ITEM;
 	item.set (&qfields::flags, qk::FL_ITEM);
 	// item.solid = SOLID_NOT_BUT_TOUCHABLE;
@@ -3983,7 +3944,7 @@ void Backpack_Setup (Ent item, float scaleFactor)
 	// setmodel(item, "progs/backpack.mdl");
 	bi::setmodel (item, qstr::progs_backpack_mdl);
 	// vector factorVector = VR_ScaleUtil_GetUniformScaleVector(scaleFactor);
-	factorVector = qc::VR_ScaleUtil_GetUniformScaleVector (scaleFactor);
+	glm::vec3 factorVector = qc::VR_ScaleUtil_GetUniformScaleVector (scaleFactor);
 	// VR_ScaleUtil_SetScale(item, factorVector);
 	qc::VR_ScaleUtil_SetScale (item, factorVector);
 	// setsize(item, '-10 -10 0' * scaleFactor, '10 10 18' * scaleFactor);

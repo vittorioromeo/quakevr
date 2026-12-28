@@ -43,14 +43,13 @@ float VR_RunMeleeOnly_IsGun (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunMeleeOnly_IsGun);
-	float t90;
 	// if(wid == WID_MJOLNIR || wid == WID_CHAINSAW) return FALSE;
 	if ((wid == WID_MJOLNIR) || (wid == WID_CHAINSAW))
 	{
 		return 0.0f;
 	}
 	// return (WeaponIdToAmmoId(wid, 0) != AID_NONE) || VR_IsEnemyGun(wid) || wid == WID_FLAREGUN;
-	t90 = qc::WeaponIdToAmmoId (wid, 0.0f);
+	float t90 = qc::WeaponIdToAmmoId (wid, 0.0f);
 	return ((t90 != qk::AID_NONE) || qc::VR_IsEnemyGun (wid)) || (wid == WID_FLAREGUN);
 }
 
@@ -59,9 +58,8 @@ float VR_RunMeleeOnly_Refuses (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunMeleeOnly_Refuses);
-	float t0;
 	// return cvar_hget(cvarh_vr_run_meleeonly) && VR_RunMeleeOnly_IsGun(wid);
-	t0 = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
+	float t0 = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_RunMeleeOnly_IsGun (wid);

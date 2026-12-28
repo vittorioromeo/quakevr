@@ -78,10 +78,9 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SpawnExplosion);
 	float ad_spr_speed = F (77215); // (read before written on a path: the VM's slot)
-	float ad_spr_count;
 	int ad_spr_name = I (77213); // (read before written on a path: the VM's slot)
 	// ad_spr_count = -1;
-	ad_spr_count = -1.0f;
+	float ad_spr_count = -1.0f;
 	// if (ad_sprite_type == ad_EXPLODE_SMALL) {
 	if (ad_sprite_type == qk::ad_EXPLODE_SMALL)
 	{
@@ -530,9 +529,9 @@ void ad_SpawnBlood (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float ad_pa
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SpawnBlood);
-	float ad_loop_count, ad_part_col;
+	float ad_part_col;
 	// ad_loop_count = 0;
-	ad_loop_count = 0.0f;
+	float ad_loop_count = 0.0f;
 	// ad_vel = ad_vel * 0.1;
 	ad_vel = ad_vel * 0.100000001f;
 	// if (ad_targ.ad_classgroup == ad_CG_BREAKABLE) ad_part_col = ad_targ.ad_bleedcolour;
@@ -562,11 +561,8 @@ void ad_SpawnBlood (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float ad_pa
 		ad_part_col = qk::ad_MON_BCOLOR_RED;
 		// while(ad_loop_count < 4) {
 	}
-	for (;;)
+	while (frame.turn () && (ad_loop_count < 4.0f))
 	{
-		frame.loop ();
-		if (!(ad_loop_count < 4.0f))
-			break;
 		// if (ad_loop_count == 2 && ad_targ.ad_bleedcolour > 0) ad_part_col = ad_targ.ad_bleedcolour;
 		if (ad_loop_count == 2.0f && E (ad_targ)->ad_bleedcolour > 0.0f)
 		{
@@ -586,7 +582,7 @@ void ad_spawn_touchblood (Ent ad_source, Ent ad_targ, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_spawn_touchblood);
-	glm::vec3 ad_org, ad_vel, v0;
+	glm::vec3 ad_org;
 	// if (ad_targ.ad_classgroup != ad_CG_BREAKABLE &&
 	// VR_HitNonFlesh(ad_targ, ad_source.origin, ad_source.velocity, max(ad_damage, 1))) return;
 	if ((E (ad_targ)->ad_classgroup != qk::ad_CG_BREAKABLE) &&
@@ -610,9 +606,9 @@ void ad_spawn_touchblood (Ent ad_source, Ent ad_targ, float ad_damage)
 	// makevectors(ad_source.angles);
 	bi::makevectors (E (ad_source)->angles);
 	// ad_vel = normalize (ad_source.velocity);
-	ad_vel = qbi::normalize (E (ad_source)->velocity);
+	glm::vec3 ad_vel = qbi::normalize (E (ad_source)->velocity);
 	// ad_vel = normalize(ad_vel + v_up*(random()- 0.5) + v_right*(random()- 0.5));
-	v0 = ad_vel + (G->v_up * (qbi::random () - 0.5f));
+	glm::vec3 v0 = ad_vel + (G->v_up * (qbi::random () - 0.5f));
 	ad_vel = qbi::normalize (v0 + (G->v_right * (qbi::random () - 0.5f)));
 	// ad_vel = ad_vel + 2*trace_plane_normal;
 	ad_vel = ad_vel + (2.0f * G->trace_plane_normal);
@@ -638,7 +634,6 @@ void ad_SpawnMeatSpray (Ent ad_source, Ent ad_targ, float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SpawnMeatSpray);
-	float t0;
 	glm::vec3 ad_org;
 	// makevectors(ad_source.angles);
 	bi::makevectors (E (ad_source)->angles);
@@ -680,7 +675,7 @@ void ad_SpawnMeatSpray (Ent ad_source, Ent ad_targ, float ad_side)
 	// setorigin (ad_newmis, ad_org);
 	bi::setorigin (G->ad_newmis, ad_org);
 	// ad_newmis.velocity = ((ad_crandom()*16) * v_forward) + (ad_side * v_right);
-	t0 = qc::ad_crandom () * 16.0f;
+	float t0 = qc::ad_crandom () * 16.0f;
 	G->ad_newmis.set (&qfields::velocity, (t0 * G->v_forward) + (ad_side * G->v_right));
 	// ad_newmis.velocity_z = ad_newmis.velocity_z + 150 + 50*random();
 	QSETF (G->ad_newmis, fld::velocity_z, 469515, (E (G->ad_newmis)->velocity.z + 150.0f) + (50.0f * qbi::random ()));

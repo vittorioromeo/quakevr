@@ -111,7 +111,6 @@ float ad_xxchthon_FindTarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxchthon_FindTarget);
-	int ad_client;
 	// if (self.health < 1) return ad_FALSE;
 	if (self->health < 1.0f)
 	{
@@ -128,7 +127,7 @@ float ad_xxchthon_FindTarget (Ent self)
 		return 0.0f;
 	}
 	// ad_client = checkclient ();
-	ad_client = bi::checkclient ().ofs ();
+	int ad_client = bi::checkclient ().ofs ();
 	// if (!ad_client) return ad_FALSE;
 	if (!ad_client)
 	{
@@ -278,7 +277,6 @@ void ad_xxchthon_idleframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxchthon_idleframe);
-	float t91;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -321,7 +319,7 @@ void ad_xxchthon_idleframe ()
 		// self.ad_sight_nofront = ad_TRUE;
 		game::self ().set (&qfields::ad_sight_nofront, 1.0f);
 		// self.ideal_yaw = ad_anglemod(self.angles_y + 45 + (random()*90));
-		t91 = qc::ad_anglemod ((E (G->self)->angles.y + 45.0f) + (qbi::random () * 90.0f));
+		float t91 = qc::ad_anglemod ((E (G->self)->angles.y + 45.0f) + (qbi::random () * 90.0f));
 		game::self ().set (&qfields::ideal_yaw, t91);
 		// ChangeYaw ();
 		bi::ChangeYaw ();
@@ -343,8 +341,7 @@ void ad_xxchthon_missile (Ent self, glm::vec3 ad_orgofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxchthon_missile);
-	float ad_projlen;
-	glm::vec3 ad_offang, ad_org, ad_vec, ad_dir, ad_mdest, ad_avel, v0;
+	glm::vec3 ad_mdest;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -353,21 +350,21 @@ void ad_xxchthon_missile (Ent self, glm::vec3 ad_orgofs)
 	// sound (self, ad_CHAN_WEAPON, "chthon/attack1.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::chthon_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
-	ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
+	glm::vec3 ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
 	// makevectors (ad_offang);
 	bi::makevectors (ad_offang);
 	// ad_org = self.origin + ad_attack_vector(ad_orgofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_orgofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_orgofs);
 	// self.ad_attack_speed = self.pos1_x + (ad_skill*self.pos1_y);
 	self.set (&qfields::ad_attack_speed, self->pos1.x + (G->ad_skill * self->pos1.y));
 	// if (ad_skill > ad_SKILL_HARD) {
 	if (G->ad_skill > qk::ad_SKILL_HARD)
 	{
 		// ad_projlen = vlen(self.enemy.origin - ad_org) / self.ad_attack_speed;
-		ad_projlen = qbi::vlen (E (self->enemy)->origin - ad_org) / self->ad_attack_speed;
+		float ad_projlen = qbi::vlen (E (self->enemy)->origin - ad_org) / self->ad_attack_speed;
 		// ad_vec = self.enemy.velocity;
-		ad_vec = E (self->enemy)->velocity;
+		glm::vec3 ad_vec = E (self->enemy)->velocity;
 		// ad_vec_z = 0;
 		ad_vec.z = 0.0f;
 		// ad_mdest = self.enemy.origin + ad_projlen * ad_vec;
@@ -379,9 +376,9 @@ void ad_xxchthon_missile (Ent self, glm::vec3 ad_orgofs)
 		ad_mdest = E (self->enemy)->origin;
 		// ad_dir = normalize (ad_mdest - ad_org);
 	}
-	ad_dir = qbi::normalize (ad_mdest - ad_org);
+	glm::vec3 ad_dir = qbi::normalize (ad_mdest - ad_org);
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+	glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Missile (ad_org, ad_dir, ad_avel, ad_CT_PROJ_CHTHON, self.ad_attack_speed);
 	qc::ad_Launch_Missile (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_CHTHON, self->ad_attack_speed);
 	// };
@@ -485,26 +482,25 @@ void ad_xxchthon_shakeattack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxchthon_shakeattack);
-	glm::vec3 ad_org, ad_ang, ad_dir, ad_avel, v0;
 	// self.ad_attack_speed = self.ad_pos3_x;
 	self.set (&qfields::ad_attack_speed, self->ad_pos3.x);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.dest2);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->dest2);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->dest2);
 	// ad_ang = '0 0 0';
-	ad_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ad_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ad_ang_y = rint(random()*360);
 	ad_ang.y = qbi::rint (qbi::random () * 360.0f);
 	// makevectors(ad_ang);
 	bi::makevectors (ad_ang);
 	// ad_dir = v_forward * self.ad_attack_speed;
-	ad_dir = G->v_forward * self->ad_attack_speed;
+	glm::vec3 ad_dir = G->v_forward * self->ad_attack_speed;
 	// ad_dir_z = self.ad_pos3_y;
 	ad_dir.z = self->ad_pos3.y;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+	glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_CHTHON2);
 	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_CHTHON2);
 	// };
@@ -662,9 +658,8 @@ void ad_xxchthon_explosion (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxchthon_explosion);
-	glm::vec3 v0;
 	// self.oldorigin = self.origin + ad_vecrand(0,100,ad_TRUE);
-	v0 = self->origin;
+	glm::vec3 v0 = self->origin;
 	self.set (&qfields::oldorigin, v0 + qc::ad_vecrand (0.0f, 100.0f, 1.0f));
 	// self.oldorigin_z = self.origin_z + 50 + random()*100;
 	QSETF (self, fld::oldorigin_z, 602569, (self->origin.z + 50.0f) + (qbi::random () * 100.0f));
@@ -845,7 +840,6 @@ void ad_monster_chthon (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_chthon);
-	int t1;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -944,8 +938,7 @@ void ad_monster_chthon (Ent self)
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// self.frame = 0; self.ad_exactskin = self.skin;
 	self.set (&qfields::frame, 0.0f);
-	t1 = QCPP_ADDRESS (self, fld::ad_exactskin, 602892);
-	QCPP_STOREP (t1, QI (self->skin));
+	QSETF (self, fld::ad_exactskin, 602892, self->skin);
 	// ad_setup_passivestate_boss(self);
 	qc::ad_setup_passivestate_boss (self);
 	// self.ad_pain_flinch = 400;   // Shambler level

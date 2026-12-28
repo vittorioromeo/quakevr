@@ -85,12 +85,11 @@ void MiniGrenadeExplode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MiniGrenadeExplode);
-	float t90;
 	// if(self.owner.classname == "player")
 	if (QCPP_SEQ (E (E (G->self)->owner)->classname, qstr::player))
 	{
 		// T_RadiusDamage(self, self.owner, VR_WpnDmg(self.owner, cvarh_vr_dmg_multi_grenade, 90), world); // (Weapon Damage)
-		t90 = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_multi_grenade, 90.0f);
+		float t90 = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_multi_grenade, 90.0f);
 		qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), t90, G->world);
 		// else
 		// T_RadiusDamage(self, self.owner, 60, world);
@@ -119,9 +118,8 @@ void MiniGrenadeLaunch (Ent self, float offsetAngle)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MiniGrenadeLaunch);
-	int missile;
 	// missile = spawn();
-	missile = bi::spawn ().ofs ();
+	int missile = bi::spawn ().ofs ();
 	// missile.owner = self.owner;
 	Ent (missile).set (&qfields::owner, self->owner);
 	// VR_DamageCredit_Inherit(missile, self); // (a bomblet's credit: its multi grenade's)
@@ -243,8 +241,7 @@ void W_FireMultiGrenade (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::W_FireMultiGrenade);
-	int missile;
-	glm::vec3 v0, v1;
+	glm::vec3 v1;
 	// delAmmoOrClipAndUpdateCounter(xHand, AID_MULTI_ROCKETS, 1);
 	qc::delAmmoOrClipAndUpdateCounter (self, xHand, qk::AID_MULTI_ROCKETS, 1.0f);
 	// sound(self, VRGetGunChannel(xHand), "weapons/grenade.wav", 1, ATTN_NORM);
@@ -256,7 +253,7 @@ void W_FireMultiGrenade (Ent self, float xHand)
 	// self.punchangle_x = -2;
 	QSETF (self, fld::punchangle_x, 385184, -2.0f);
 	// missile = spawn();
-	missile = bi::spawn ().ofs ();
+	int missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
 	// missile.movetype = MOVETYPE_BOUNCE;
@@ -266,7 +263,7 @@ void W_FireMultiGrenade (Ent self, float xHand)
 	// missile.classname = "MultiGrenade";
 	Ent (missile).set (&qfields::classname, qstr::multigrenade);
 	// tmpAngles = VRGetWeaponFireRot(xHand);
-	v0 = qc::VRGetWeaponFireRot (self, xHand);
+	glm::vec3 v0 = qc::VRGetWeaponFireRot (self, xHand);
 	// makevectors(tmpAngles);
 	bi::makevectors (v0);
 	// if(VRHandsTracked(self))
@@ -347,11 +344,10 @@ void MultiRocketExplode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MultiRocketExplode);
-	float damg, multiScale;
 	// float multiScale = VR_WpnDmgScale(self.owner, cvarh_vr_dmg_multi_rocket, 60); // (Weapon Damage)
-	multiScale = qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_multi_rocket, 60.0f);
+	float multiScale = qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_multi_rocket, 60.0f);
 	// damg = (60 + random()*15) * multiScale;
-	damg = (60.0f + (qbi::random () * 15.0f)) * multiScale;
+	float damg = (60.0f + (qbi::random () * 15.0f)) * multiScale;
 	// if(other.health)
 	if (E (G->other)->health != 0.0f)
 	{
@@ -422,7 +418,6 @@ void HomingMissileThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::HomingMissileThink);
-	glm::vec3 dir;
 	// if(self.enemy.health < 1)
 	if (E (self->enemy)->health < 1.0f)
 	{
@@ -433,7 +428,7 @@ void HomingMissileThink (Ent self)
 	}
 	// dir = normalize(VR_AI_HomePoint(self.enemy.origin) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_HomePoint (self, E (self->enemy)->origin));
-	dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
+	glm::vec3 dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
 	// self.velocity = dir * 1000;
 	self.set (&qfields::velocity, dir * 1000.0f);
 	// self.nextthink = time + 0.1;
@@ -448,7 +443,6 @@ void HomingMissileAcquire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::HomingMissileAcquire);
-	glm::vec3 oldVelocity, aimangle;
 	// if(self.delay < time)
 	if (E (G->self)->delay < G->time)
 	{
@@ -458,7 +452,7 @@ void HomingMissileAcquire ()
 		return;
 	}
 	// oldVelocity = self.velocity;
-	oldVelocity = E (G->self)->velocity;
+	glm::vec3 oldVelocity = E (G->self)->velocity;
 	// makevectors(self.v_angle);
 	bi::makevectors (E (G->self)->v_angle);
 	// self.velocity = aim(self, 1000);
@@ -467,7 +461,7 @@ void HomingMissileAcquire ()
 	// self.velocity = self.velocity * 1000;
 	game::self ().set (&qfields::velocity, E (G->self)->velocity * 1000.0f);
 	// aimangle = self.origin + self.velocity;
-	aimangle = E (G->self)->origin + E (G->self)->velocity;
+	glm::vec3 aimangle = E (G->self)->origin + E (G->self)->velocity;
 	// traceline(self.origin, aimangle, FALSE, self);
 	bi::traceline (E (G->self)->origin, aimangle, 0.0f, G->self);
 	// if(trace_fraction < 1)
@@ -503,10 +497,9 @@ void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MultiRocketLaunch);
-	int missile;
-	glm::vec3 aimangle, v3;
+	glm::vec3 aimangle;
 	// missile = spawn();
-	missile = bi::spawn ().ofs ();
+	int missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
 	// missile.movetype = MOVETYPE_FLYMISSILE;
@@ -553,7 +546,7 @@ void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 		// makevectors(aimangle);
 		bi::makevectors (aimangle);
 		// missile.velocity = VRGetWeaponFireRotFwd(xHand) * 1000;
-		v3 = qc::VRGetWeaponFireRotFwd (self, xHand) * 1000.0f;
+		glm::vec3 v3 = qc::VRGetWeaponFireRotFwd (self, xHand) * 1000.0f;
 		Ent (missile).set (&qfields::velocity, v3);
 		// missile.velocity += vrProjectileVelocity(xHand, VR_PROJK_ROCKET);
 		QSETV (OFS_RETURN, qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_ROCKET));
@@ -638,10 +631,8 @@ void PlasmaDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlasmaDamage);
-	int e1, e2;
-	glm::vec3 f;
 	// f = p2 - p1;
-	f = p2 - p1;
+	glm::vec3 f = p2 - p1;
 	// normalize(f);
 	qbi::normalize (f);
 	// f_x = 0 - f_y;
@@ -653,8 +644,8 @@ void PlasmaDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 	// f = f*16;
 	f = f * 16.0f;
 	// e1 = e2 = world;
-	e2 = G->world.ofs ();
-	e1 = G->world.ofs ();
+	int e2 = G->world.ofs ();
+	int e1 = G->world.ofs ();
 	// traceline(p1, p2, MOVE_HITMODEL, self); // VR: monsters' models (precise hits)
 	bi::traceline (p1, p2, MOVE_HITMODEL, G->self);
 	// if(trace_ent.takedamage)
@@ -707,7 +698,6 @@ void PlasmaDischarge (Ent current, float doDamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlasmaDischarge);
-	float t0;
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
@@ -726,7 +716,7 @@ void PlasmaDischarge (Ent current, float doDamage)
 	if (doDamage == 1.0f)
 	{
 		// PlasmaDamage(self.origin, current.origin, self, 50 * VR_WpnDmgScale(self.owner, cvarh_vr_dmg_plasma, 80));
-		t0 = 50.0f * qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_plasma, 80.0f);
+		float t0 = 50.0f * qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_plasma, 80.0f);
 		qc::PlasmaDamage (E (G->self)->origin, E (current)->origin, G->self, t0);
 	}
 	// };
@@ -796,7 +786,6 @@ void PlasmaTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlasmaTouch);
-	float damg, plasmaScale;
 	// if(other == self.owner)
 	if (G->other == E (G->self)->owner)
 	{
@@ -812,9 +801,9 @@ void PlasmaTouch ()
 		return;
 	}
 	// float plasmaScale = VR_WpnDmgScale(self.owner, cvarh_vr_dmg_plasma, 80); // (Weapon Damage)
-	plasmaScale = qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_plasma, 80.0f);
+	float plasmaScale = qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_plasma, 80.0f);
 	// damg = (80 + random()*20) * plasmaScale;
-	damg = (80.0f + (qbi::random () * 20.0f)) * plasmaScale;
+	float damg = (80.0f + (qbi::random () * 20.0f)) * plasmaScale;
 	// sound(self, CHAN_WEAPON, "plasma/explode.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::plasma_explode_wav, 1.0f, qk::ATTN_NORM);
 	// VR_Proj_Begin(QVR_PROJ_BLAST, damg); // VR: every projectile's hit (weapons.qc: its blast pops and pushes)
@@ -895,9 +884,8 @@ Ent launch_plasma (Ent self, glm::vec3 org, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::launch_plasma);
-	int missile;
 	// missile = spawn();
-	missile = bi::spawn ().ofs ();
+	int missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
 	// missile.movetype = MOVETYPE_FLYMISSILE;
@@ -941,8 +929,6 @@ void W_FirePlasma (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::W_FirePlasma);
-	float cells;
-	glm::vec3 dir;
 	// if(getCurrentAmmoOrClip(xHand) < 1)
 	if (qc::getCurrentAmmoOrClip (game::self (), xHand) < 1.0f)
 	{
@@ -953,7 +939,7 @@ void W_FirePlasma (float xHand)
 	if (E (G->self)->waterlevel > 1.0f)
 	{
 		// cells = self.ammo_plasma;
-		cells = E (G->self)->ammo_plasma;
+		float cells = E (G->self)->ammo_plasma;
 		// self.ammo_plasma = 0;
 		game::self ().set (&qfields::ammo_plasma, 0.0f);
 		// discharged = 1;
@@ -986,7 +972,7 @@ void W_FirePlasma (float xHand)
 	// makevectors(VRGetWeaponFireRot(xHand));
 	bi::makevectors (qc::VRGetWeaponFireRot (game::self (), xHand));
 	// dir = v_forward;
-	dir = G->v_forward;
+	glm::vec3 dir = G->v_forward;
 	// VR_ShotLaunched(launch_plasma(VRGetMuzzlePos(xHand), dir), xHand); // behind what the muzzle is inside (VR_ShotPlace)
 	qc::VR_ShotLaunched (game::self (),
 	                     Ent (QI (qc::launch_plasma (game::self (),

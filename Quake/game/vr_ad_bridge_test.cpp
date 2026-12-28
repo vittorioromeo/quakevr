@@ -80,11 +80,9 @@ void AD_Test (float request)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_Test);
-	float t91, t93;
-	float wid, shells, cells, before, after, t0, t2, t3;
-	int p, cam, oself, oother, oself5, oself_77506, e, ternary_77514, t7;
+	float t2, t3;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(request >= 10)
 	if (request >= 10.0f)
 	{
@@ -94,15 +92,14 @@ void AD_Test (float request)
 		return;
 	}
 	// if(request == 1)
-	t0 = request == 1.0f;
+	float t0 = request == 1.0f;
 	if (QI (t0))
 	{
 		// entity cam = find(world, classname, "misc_camera");
-		cam = bi::find (G->world, fld::classname, qstr::misc_camera).ofs ();
+		int cam = bi::find (G->world, fld::classname, qstr::misc_camera).ofs ();
 		// while(cam && cam.targetname == "") cam = find(cam, classname, "misc_camera");
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			if (cam)
 			{
 				t0 = QCPP_SEQ (E (cam)->targetname, qstr::empty);
@@ -121,8 +118,8 @@ void AD_Test (float request)
 			return;
 		}
 		// entity oself = self, oother = other;
-		oself = G->self.ofs ();
-		oother = G->other.ofs ();
+		int oself = G->self.ofs ();
+		int oother = G->other.ofs ();
 		// self = cam;
 		G->self = Ent (cam);
 		// other = p;
@@ -144,7 +141,7 @@ void AD_Test (float request)
 	if (request == 5.0f)
 	{
 		// entity oself5 = self;
-		oself5 = G->self.ofs ();
+		int oself5 = G->self.ofs ();
 		// makevectors(p.angles);
 		bi::makevectors (E (p)->angles);
 		// self = spawn();
@@ -172,10 +169,10 @@ void AD_Test (float request)
 		// AD_UpgradeCode(p.weaponinst), WeaponIdToWeaponName(VRGetEntWeapon(p, cVR_OffHand)), AD_UpgradeCode(p.weaponinst2)));
 		t2 = qc::WeaponIdToWeaponName (E (p)->weapon + (E (p)->weapon2 * 0.0f)).bits ();
 		t3 = qc::AD_UpgradeCode (E (p)->weaponinst);
-		t7 = QI (qc::WeaponIdToWeaponName ((E (p)->weapon * 0.0f) + E (p)->weapon2).bits ());
+		int t7 = QI (qc::WeaponIdToWeaponName ((E (p)->weapon * 0.0f) + E (p)->weapon2).bits ());
 		bi::bprint (bi::sprintf (qstr::adtest_upgrades_main_hand_s_g, t2, t3, t7, qc::AD_UpgradeCode (E (p)->weaponinst2)));
 		// bprint(sprintf("packed with the holsters' %g; player's own %g\n", AD_PackWeaponUpgrades(p),
-		t91 = qc::AD_PackWeaponUpgrades (Ent (p));
+		float t91 = qc::AD_PackWeaponUpgrades (Ent (p));
 		// p.ad_moditems & (ad_IT_UPGRADE_AXE | ad_IT_UPGRADE_SSG | ad_IT_UPGRADE_LG)));
 		bi::bprint (
 		    bi::sprintf (qstr::packed_with_the_holsters_g_player, t91, (float)((int)E (p)->ad_moditems & (int)4162.0f)));
@@ -240,11 +237,11 @@ void AD_Test (float request)
 	if ((request == 3.0f) || (request == 4.0f))
 	{
 		// entity oself = self;
-		oself_77506 = G->self.ofs ();
+		int oself_77506 = G->self.ofs ();
 		// self = p;
 		G->self = Ent (p);
 		// float wid = request == 3 ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
-		wid = request == 3.0f ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
+		float wid = request == 3.0f ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
 		// p.ammo_shells = 50;
 		Ent (p).set (&qfields::ammo_shells, 50.0f);
 		// p.ammo_cells = 50;
@@ -259,18 +256,15 @@ void AD_Test (float request)
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 		// float shells = p.ammo_shells, cells = p.ammo_cells;
-		shells = E (p)->ammo_shells;
-		cells = E (p)->ammo_cells;
+		float shells = E (p)->ammo_shells;
+		float cells = E (p)->ammo_cells;
 		// float before = 0, after = 0;
-		before = 0.0f;
-		after = 0.0f;
+		float before = 0.0f;
+		float after = 0.0f;
 		// for(e = nextent(world); e; e = nextent(e)) if(e.classname == "proj_bullet" || e.ad_classtype == ad_CT_PROJ_PLASMA) before++;
-		e = bi::nextent (G->world).ofs ();
-		for (;;)
+		int e = bi::nextent (G->world).ofs ();
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			t2 = QCPP_SEQ (E (e)->classname, qstr::proj_bullet);
 			if (!QI (t2))
 			{
@@ -294,11 +288,8 @@ void AD_Test (float request)
 			// for(e = nextent(world); e; e = nextent(e)) if(e.classname == "proj_bullet" || e.ad_classtype == ad_CT_PROJ_PLASMA) after++;
 		}
 		e = bi::nextent (G->world).ofs ();
-		for (;;)
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			t2 = QCPP_SEQ (E (e)->classname, qstr::proj_bullet);
 			if (!QI (t2))
 			{
@@ -311,10 +302,10 @@ void AD_Test (float request)
 			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// request == 3 ? "Widowmaker" : "Plasma Gun", after - before, shells, p.ammo_shells, cells, p.ammo_cells,
-		ternary_77514 = request == 3.0f ? qstr::widowmaker.id () : qstr::plasma_gun.id ();
+		int ternary_77514 = request == 3.0f ? qstr::widowmaker.id () : qstr::plasma_gun.id ();
 		t2 = after - before;
 		// VRGetEntWeaponClip(p, cVR_MainHand)));
-		t93 = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_MainHand);
+		float t93 = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_MainHand);
 		bi::bprint (bi::sprintf (qstr::adtest_s_fired_g_projectiles_reserve,
 		                         ternary_77514,
 		                         t2,

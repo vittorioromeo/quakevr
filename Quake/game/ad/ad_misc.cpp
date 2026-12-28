@@ -271,7 +271,6 @@ void ad_misc_explod_fire ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_explod_fire);
 	const Ent self = game::self ();
-	int ad_ent_explode;
 	// if (self.ad_attack_finished > time) return;
 	if (self->ad_attack_finished > G->time)
 	{
@@ -292,7 +291,7 @@ void ad_misc_explod_fire ()
 	}
 	QCALLD (self->ad_estate_off);
 	// ad_ent_explode = spawn();
-	ad_ent_explode = bi::spawn ().ofs ();
+	int ad_ent_explode = bi::spawn ().ofs ();
 	// setorigin(ad_ent_explode, self.oldorigin);
 	bi::setorigin (Ent (ad_ent_explode), self->oldorigin);
 	// ad_ent_explode.noise = self.noise;
@@ -614,7 +613,6 @@ void ad_barrel_explode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_barrel_explode);
-	int t0;
 	// self.enemy = spawn();
 	self.set (&qfields::enemy, bi::spawn ());
 	// setorigin(self.enemy, self.origin+'0 0 32');
@@ -626,7 +624,7 @@ void ad_barrel_explode (Ent self)
 	// self.enemy.think = ad_misc_explod_delay;
 	self->enemy.set (&qfields::think, game::Fn (fnum::ad_misc_explod_delay));
 	// self.enemy.nextthink = 0.01 + random()*0.1;
-	t0 = self->enemy.ofs ();
+	int t0 = self->enemy.ofs ();
 	Ent (t0).set (&qfields::nextthink, 0.00999999978f + (qbi::random () * 0.100000001f));
 	// };
 }
@@ -665,16 +663,14 @@ void ad_misc_lavaball_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_lavaball_touch);
-	float t1;
-	int t0;
 	// self.touch = ad_SUB_Null;
 	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// if (other.takedamage) {
 	if (E (G->other)->takedamage != 0.0f)
 	{
 		// if (other.flags & ad_FL_CLIENT && other.ad_moditems & ad_IT_ARTLAVASHIELD)
-		t0 = QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT));
-		t1 = QF (t0) != 0.0f;
+		int t0 = QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT));
+		float t1 = QF (t0) != 0.0f;
 		if (QI (t1))
 		{
 			t1 = (float)((int)E (G->other)->ad_moditems & (int)qk::ad_IT_ARTLAVASHIELD);
@@ -843,7 +839,6 @@ void ad_misc_gibfountain_fly (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_gibfountain_fly);
-	float t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -852,11 +847,8 @@ void ad_misc_gibfountain_fly (Ent self)
 	// self.lefty = rint(self.count + random()*self.cnt);
 	self.set (&qfields::lefty, qbi::rint (self->count + (qbi::random () * self->cnt)));
 	// while (self.lefty > 0) {
-	for (;;)
+	while (frame.turn () && (self->lefty > 0.0f))
 	{
-		frame.loop ();
-		if (!(self->lefty > 0.0f))
-			break;
 		// if (self.pos1_z) {
 		if (self->pos1.z != 0.0f)
 		{
@@ -911,8 +903,7 @@ void ad_misc_gibfountain_fly (Ent self)
 		}
 		qc::ad_ThrowGib (self, self->aflag, 1.0f);
 		// self.lefty = self.lefty -1;
-		t1 = QF (QCPP_ADDRESS (self, fld::lefty, 526172));
-		QCPP_STOREP (QI (t1), QI (self->lefty + -1.0f));
+		QSETF (self, fld::lefty, 526172, self->lefty + -1.0f);
 	}
 	// }
 	// if (self.noise1 != "" && random() < 0.5)
@@ -1214,9 +1205,8 @@ void ad_misc_bubble_split (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_bubble_split);
-	int ad_bubble;
 	// ad_bubble = spawn();
-	ad_bubble = bi::spawn ().ofs ();
+	int ad_bubble = bi::spawn ().ofs ();
 	// ad_bubble.classname = self.classname;
 	Ent (ad_bubble).set (&qfields::classname, self->classname);
 	// ad_bubble.ad_classtype = ad_CT_BUBBLE;
@@ -1262,7 +1252,6 @@ void ad_misc_bubble_bob (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_bubble_bob);
-	float ad_rnd1, ad_rnd2, ad_rnd3;
 	// self.cnt = self.cnt + 1;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	// if (self.cnt == 4) ad_misc_bubble_split();
@@ -1277,11 +1266,11 @@ void ad_misc_bubble_bob (Ent self)
 		return;
 	}
 	// ad_rnd1 = self.velocity_x + (-10 + (random() * 20));
-	ad_rnd1 = self->velocity.x + (-10.0f + (qbi::random () * 20.0f));
+	float ad_rnd1 = self->velocity.x + (-10.0f + (qbi::random () * 20.0f));
 	// ad_rnd2 = self.velocity_y + (-10 + (random() * 20));
-	ad_rnd2 = self->velocity.y + (-10.0f + (qbi::random () * 20.0f));
+	float ad_rnd2 = self->velocity.y + (-10.0f + (qbi::random () * 20.0f));
 	// ad_rnd3 = self.velocity_z + 10 + random() * 10;
-	ad_rnd3 = (self->velocity.z + 10.0f) + (qbi::random () * 10.0f);
+	float ad_rnd3 = (self->velocity.z + 10.0f) + (qbi::random () * 10.0f);
 	// if (ad_rnd1 > 10) ad_rnd1 = 5;
 	if (ad_rnd1 > 10.0f)
 	{
@@ -1330,14 +1319,13 @@ void ad_misc_bubble_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_bubble_spawn);
-	int ad_bubble;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// ad_bubble = spawn();
-	ad_bubble = bi::spawn ().ofs ();
+	int ad_bubble = bi::spawn ().ofs ();
 	// ad_bubble.classname = self.classname;
 	Ent (ad_bubble).set (&qfields::classname, self->classname);
 	// ad_bubble.ad_classtype = ad_CT_BUBBLE;
@@ -1472,8 +1460,6 @@ void ad_misc_drip_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_drip_touch);
-	int t0;
-	glm::vec3 v0;
 	// self.touch = ad_SUB_Null;
 	self.set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
 	// self.solid = ad_SOLID_NOT;
@@ -1509,8 +1495,8 @@ void ad_misc_drip_touch (Ent self)
 			// particle (self.origin+'0 0 1', '0 0 0.5', self.aflag+random()*4, 5+random()*5);
 		}
 	}
-	v0 = self->origin + glm::vec3 (0.0f, 0.0f, 1.0f);
-	t0 = QI (self->aflag);
+	glm::vec3 v0 = self->origin + glm::vec3 (0.0f, 0.0f, 1.0f);
+	int t0 = QI (self->aflag);
 	t0 = QI (QF (t0) + (qbi::random () * 4.0f));
 	bi::particle (v0, glm::vec3 (0.0f, 0.0f, 0.5f), QF (t0), 5.0f + (qbi::random () * 5.0f));
 	// setmodel (self, self.ad_headmdl);
@@ -1545,7 +1531,6 @@ void ad_misc_drip_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_drip_spawn);
-	float t90;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -1567,7 +1552,7 @@ void ad_misc_drip_spawn (Ent self)
 		return;
 	}
 	// if (ad_range_distance(self.enemy, ad_TRUE) > self.ad_wakeup_dist) {
-	t90 = qc::ad_range_distance (self, self->enemy, 1.0f);
+	float t90 = qc::ad_range_distance (self, self->enemy, 1.0f);
 	if (t90 > self->ad_wakeup_dist)
 	{
 		// self.nextthink = time + random() + self.wait;
@@ -1744,11 +1729,8 @@ void ad_misc_drip ()
 		game::self ().set (&qfields::count, 0.0f);
 		// while (self.count > 0) {
 	}
-	for (;;)
+	while (frame.turn () && (E (G->self)->count > 0.0f))
 	{
-		frame.loop ();
-		if (!(E (G->self)->count > 0.0f))
-			break;
 		// if (fabs(self.pos2_z-self.pos1_z) < 8) self.count = 0;
 		if (qbi::fabs (E (G->self)->pos2.z - E (G->self)->pos1.z) < 8.0f)
 		{
@@ -2102,8 +2084,6 @@ void ad_misc_spark_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_spark_spawn);
 	const Ent self = game::self ();
-	float ad_loopvar;
-	int ad_spark;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -2122,15 +2102,12 @@ void ad_misc_spark_spawn ()
 		self.set (&qfields::movedir, G->v_forward);
 	}
 	// ad_loopvar = (0.5 + random()*0.5)*self.cnt;
-	ad_loopvar = (0.5f + (qbi::random () * 0.5f)) * self->cnt;
+	float ad_loopvar = (0.5f + (qbi::random () * 0.5f)) * self->cnt;
 	// while (ad_loopvar > 0) {
-	for (;;)
+	while (frame.turn () && (ad_loopvar > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_loopvar > 0.0f))
-			break;
 		// ad_spark = spawn();
-		ad_spark = bi::spawn ().ofs ();
+		int ad_spark = bi::spawn ().ofs ();
 		// ad_spark.ad_classtype = ad_CT_TEMPSPARK;
 		Ent (ad_spark).set (&qfields::ad_classtype, qk::ad_CT_TEMPSPARK);
 		// ad_spark.ad_classgroup = ad_CG_TEMPENT;
@@ -2335,8 +2312,6 @@ void ad_misc_shake_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_shake_think);
-	float ad_d;
-	int ad_plyr;
 	// if (self.ad_attack_finished < time || self.ad_estate & ad_ESTATE_BLOCK) {
 	if ((self->ad_attack_finished < G->time) || (float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK))
 	{
@@ -2355,18 +2330,15 @@ void ad_misc_shake_think (Ent self)
 	}
 	// ad_plyr = findradius(self.origin, self.count);
 	RadiusList inRange (self->origin, self->count);
-	ad_plyr = inRange.next ();
+	int ad_plyr = inRange.next ();
 	// while(ad_plyr) {
-	for (;;)
+	while (frame.turn () && ad_plyr)
 	{
-		frame.loop ();
-		if (!ad_plyr)
-			break;
 		// if (ad_plyr.flags & ad_FL_CLIENT) {
 		if ((float)((int)E (ad_plyr)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
 			// ad_d = vlen(self.origin - ad_plyr.origin);
-			ad_d = qbi::vlen (self->origin - E (ad_plyr)->origin);
+			float ad_d = qbi::vlen (self->origin - E (ad_plyr)->origin);
 			// ad_d = (self.count - ad_d)/self.count;
 			ad_d = (self->count - ad_d) / self->count;
 			// if (ad_d > 0) {
@@ -2502,7 +2474,7 @@ void ad_misc_marshlight_move (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_marshlight_move);
-	float t0, t1;
+	float t0;
 	// if (self.ad_attack_finished < time) { remove(self); return; }
 	if (self->ad_attack_finished < G->time)
 	{
@@ -2523,13 +2495,11 @@ void ad_misc_marshlight_move (Ent self)
 	}
 	self.set (&qfields::think, game::Fn (fnum::ad_misc_marshlight_move));
 	// self.nextthink = time + self.owner.speed;
-	t1 = QF (QCPP_ADDRESS (self, fld::nextthink, 527801));
-	QCPP_STOREP (QI (t1), QI (G->time + E (self->owner)->speed));
+	QSETF (self, fld::nextthink, 527801, G->time + E (self->owner)->speed);
 	// if (self.lefty > 1) self.lefty = self.lefty - 0.15;
 	if (self->lefty > 1.0f)
 	{
-		t1 = QF (QCPP_ADDRESS (self, fld::lefty, 527808));
-		QCPP_STOREP (QI (t1), QI (self->lefty - 0.150000006f));
+		QSETF (self, fld::lefty, 527808, self->lefty - 0.150000006f);
 	}
 	// if (self.lefty < 1) self.lefty = 1;
 	if (self->lefty < 1.0f)
@@ -2558,9 +2528,7 @@ void ad_misc_marshlight_move (Ent self)
 	if (E (self->owner)->pos1.z == -1.0f)
 	{
 		// self.height = self.height + self.lip;
-		t0 = self->height + self->lip;
-		t1 = QF (QCPP_ADDRESS (self, fld::height, 527867));
-		QCPP_STOREP (QI (t1), QI (t0));
+		QSETF (self, fld::height, 527867, self->height + self->lip);
 		// if (self.lip == 1 && self.height > self.owner.pos1_y)
 		if (self->lip == 1.0f && self->height > E (self->owner)->pos1.y)
 		{
@@ -2583,7 +2551,7 @@ void ad_misc_marshlight_move (Ent self)
 			t0 = E (self->owner)->pos1.x;
 			F (OFS_RETURN) = qbi::random ();
 			F (OFS_PARM0) = E (self->owner)->pos1.y - E (self->owner)->pos1.x;
-			t1 = F (OFS_RETURN);
+			float t1 = F (OFS_RETURN);
 			QCPP_BUILTIN (527916, 1, 37); // fabs
 			self.set (&qfields::height, t0 + qbi::rint (t1 * F (OFS_RETURN)));
 		}
@@ -2600,7 +2568,6 @@ void ad_misc_marshlight_spawn (Ent self)
 	const FnFrame frame (fnum::ad_misc_marshlight_spawn);
 	float t0;
 	int t1, t2;
-	glm::vec3 v0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -2730,7 +2697,7 @@ void ad_misc_marshlight_spawn (Ent self)
 	bi::setsize (self->ad_movetarget, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.ad_movetarget.origin = self.origin + ad_vecrand(0, self.distance, ad_TRUE);
 	t0 = self->ad_movetarget.bits ();
-	v0 = self->origin;
+	glm::vec3 v0 = self->origin;
 	v0 = v0 + qc::ad_vecrand (0.0f, self->distance, 1.0f);
 	Ent (QI (t0)).set (&qfields::origin, v0);
 	// setorigin(self.ad_movetarget, self.ad_movetarget.origin);
@@ -3156,7 +3123,6 @@ void ad_misc_demon ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_demon);
-	int t0;
 	// self.mdl = "progs/mon_demon.mdl";
 	game::self ().set (&qfields::mdl, qstr::progs_mon_demon_mdl);
 	// self.ad_headmdl = "progs/h_demon.mdl";
@@ -3237,7 +3203,7 @@ void ad_misc_demon ()
 	// self.skin = self.ad_exactskin;
 	game::self ().set (&qfields::skin, E (G->self)->ad_exactskin);
 	// self.ad_gib1skin = self.ad_gib2skin = self.ad_gib3skin = self.ad_exactskin;
-	t0 = QI (E (G->self)->ad_exactskin);
+	int t0 = QI (E (G->self)->ad_exactskin);
 	game::self ().set (&qfields::ad_gib3skin, QF (t0));
 	game::self ().set (&qfields::ad_gib2skin, QF (t0));
 	game::self ().set (&qfields::ad_gib1skin, QF (t0));
@@ -3315,8 +3281,6 @@ void ad_misc_builtineffects_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_builtineffects_fire);
-	float t1;
-	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) self.state = ad_STATE_OFF;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -3354,15 +3318,12 @@ void ad_misc_builtineffects_fire (Ent self)
 		// if (self.t_width > 30) self.t_length = floor(self.t_width / 30) * 30;
 		if (self->t_width > 30.0f)
 		{
-			t0 = qbi::floor (self->t_width / 30.0f) * 30.0f;
-			t1 = QF (QCPP_ADDRESS (self, fld::t_length, 528727));
-			QCPP_STOREP (QI (t1), QI (t0));
+			QSETF (self, fld::t_length, 528727, qbi::floor (self->t_width / 30.0f) * 30.0f);
 			// else self.t_length = self.t_width;
 		}
 		else
 		{
-			t1 = QF (QCPP_ADDRESS (self, fld::t_length, 528731));
-			QCPP_STOREP (QI (t1), QI (self->t_width));
+			QSETF (self, fld::t_length, 528731, self->t_width);
 			// self.pos2 = normalize(self.pos2);
 		}
 		self.set (&qfields::pos2, qbi::normalize (self->pos2));

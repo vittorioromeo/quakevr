@@ -47,7 +47,7 @@ float VR_Status_Wet (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Status_Wet);
-	float level, ternary, liquid, ternary_77503, dry, dt;
+	float ternary, ternary_77503;
 	// float level = (e.flags & FL_CLIENT) ? e.waterlevel : VR_Liquid_Level(e);
 	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -57,7 +57,7 @@ float VR_Status_Wet (Ent e)
 	{
 		ternary = qc::VR_Liquid_Level (e);
 	}
-	level = ternary;
+	float level = ternary;
 	// float liquid = (e.flags & FL_CLIENT) ? e.watertype : vr_liquid_type;
 	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -67,7 +67,7 @@ float VR_Status_Wet (Ent e)
 	{
 		ternary_77503 = G->vr_liquid_type;
 	}
-	liquid = ternary_77503;
+	float liquid = ternary_77503;
 	// if(VR_Liquid_IsWet(liquid))
 	if (qc::VR_Liquid_IsWet (liquid) != 0.0f)
 	{
@@ -81,9 +81,9 @@ float VR_Status_Wet (Ent e)
 		return 0.0f;
 	}
 	// float dry = max(0.01, cvar_hget(cvarh_vr_wounds_wet_time));
-	dry = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_wounds_wet_time));
+	float dry = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_wounds_wet_time));
 	// float dt = time - e.st_wet_t;
-	dt = G->time - E (e)->st_wet_t;
+	float dt = G->time - E (e)->st_wet_t;
 	// if(dt <= dry * 0.25)
 	if (dt <= (dry * 0.25f))
 	{
@@ -99,9 +99,8 @@ float VR_Status (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Status);
-	float s;
 	// float s = 0;
-	s = 0.0f;
+	float s = 0.0f;
 	// if(e.burn_fire != world)
 	if (E (e)->burn_fire != G->world)
 	{
@@ -135,9 +134,8 @@ void VR_Status_Ignite (Ent e, Ent xBy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Status_Ignite);
-	glm::vec3 mid;
 	// vector mid = (e.absmin + e.absmax) * 0.5;
-	mid = (E (e)->absmin + E (e)->absmax) * 0.5f;
+	glm::vec3 mid = (E (e)->absmin + E (e)->absmax) * 0.5f;
 	// VR_Burn_Ignite(e, xBy, mid, '0 0 1', VR_BURN_TOUCH);
 	qc::VR_Burn_Ignite (e, xBy, mid, glm::vec3 (0.0f, 0.0f, 1.0f), 1.0f);
 	// };

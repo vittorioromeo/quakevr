@@ -258,7 +258,6 @@ void ad_ogre_fishsetup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ogre_fishsetup);
-	glm::vec3 v0;
 	// if (self.spawnflags & ad_MON_GHOST_ONLY) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
@@ -321,7 +320,7 @@ void ad_ogre_fishsetup (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.pos2 = self.origin + ad_attack_vector('36 0 -24');
-	v0 = self->origin;
+	glm::vec3 v0 = self->origin;
 	v0 = v0 + qc::ad_attack_vector (glm::vec3 (36.0f, 0.0f, -24.0f));
 	self.set (&qfields::pos2, v0);
 	// setorigin(self, self.pos2);

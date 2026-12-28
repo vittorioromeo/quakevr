@@ -218,12 +218,10 @@ void cu_knight_attack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_attack);
-	float cu_len;
-	glm::vec3 v0;
 	// cu_len = vlen(self.enemy.origin+self.enemy.view_ofs - (self.origin+self.view_ofs));
-	v0 = E (E (G->self)->enemy)->origin;
+	glm::vec3 v0 = E (E (G->self)->enemy)->origin;
 	v0 = v0 + E (E (G->self)->enemy)->view_ofs;
-	cu_len = qbi::vlen (v0 - (E (G->self)->origin + E (G->self)->view_ofs));
+	float cu_len = qbi::vlen (v0 - (E (G->self)->origin + E (G->self)->view_ofs));
 	// if (cu_len < 80 || ( cu_has_invis(self.enemy) && random() > 0.5 ))
 	if ((cu_len < 80.0f) || (qc::cu_has_invis (Ent (QI (E (G->self)->enemy.bits ()))) && (qbi::random () > 0.5f)))
 	{
@@ -242,7 +240,6 @@ void cu_knight_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_knight_pain);
-	float cu_r;
 	// if (self.cu_pain_finished > time)
 	if (self->cu_pain_finished > G->time)
 	{
@@ -252,7 +249,7 @@ void cu_knight_pain (Ent self, Ent, float)
 	// sound (self, cu_CHAN_VOICE, "knight/khurt.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::knight_khurt_wav, 1.0f, qk::ATTN_NORM);
 	// cu_r = random();
-	cu_r = qbi::random ();
+	float cu_r = qbi::random ();
 	// if (cu_r < 0.85)
 	if (cu_r < 0.850000024f)
 	{

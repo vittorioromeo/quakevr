@@ -116,16 +116,11 @@ void cu_Cheat_Genocide ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Cheat_Genocide);
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float t0;
-	int cu_t;
 	// cu_t = nextent(world);
-	cu_t = bi::nextent (G->world).ofs ();
+	int cu_t = bi::nextent (G->world).ofs ();
 	// while(cu_t != world)
-	for (;;)
+	while (frame.turn () && (cu_t != G->world.ofs ()))
 	{
-		frame.loop ();
-		if (!(cu_t != G->world.ofs ()))
-			break;
 		// if(cu_t.cu_customflags & cu_CFL_SPAWNER)
 		if ((float)((int)E (cu_t)->cu_customflags & (int)qk::cu_CFL_SPAWNER) != 0.0f)
 		{
@@ -145,16 +140,13 @@ void cu_Cheat_Genocide ()
 	// cu_t = nextent(world);
 	cu_t = bi::nextent (G->world).ofs ();
 	// while(cu_t != world)
-	for (;;)
+	while (frame.turn () && (cu_t != G->world.ofs ()))
 	{
-		frame.loop ();
-		if (!(cu_t != G->world.ofs ()))
-			break;
 		// if(cu_t.flags & cu_FL_MONSTER)
 		if ((float)((int)E (cu_t)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
 			// if (cu_t.think == cu_mon_spawner_tryspawn || cu_t.modelindex == 0 || cu_t.classname == cu_string_null )
-			t0 = E (cu_t)->think == game::Fn (fnum::cu_mon_spawner_tryspawn);
+			float t0 = E (cu_t)->think == game::Fn (fnum::cu_mon_spawner_tryspawn);
 			if (!QI (t0))
 			{
 				t1 = E (cu_t)->modelindex == 0.0f;

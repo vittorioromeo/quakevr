@@ -87,20 +87,16 @@ void trigger_buttonenabler_enable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_buttonenabler_enable);
-	int butt;
 	// if(self.spawnflags & START_DISABLED){
 	if ((float)((int)self->spawnflags & (int)qk::START_DISABLED) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - START_DISABLED;
 		self.set (&qfields::spawnflags, self->spawnflags - qk::START_DISABLED);
 		// butt = find(world, targetname, self.target);
-		butt = bi::find (G->world, fld::targetname, self->target).ofs ();
+		int butt = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// while(butt){
-		for (;;)
+		while (frame.turn () && butt)
 		{
-			frame.loop ();
-			if (!butt)
-				break;
 			// button_enable(butt);
 			qc::button_enable (Ent (butt));
 			// butt = find(butt, targetname, self.target);
@@ -116,20 +112,16 @@ void trigger_buttonenabler_disable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_buttonenabler_disable);
-	int butt;
 	// if((self.spawnflags & START_DISABLED) == 0){
 	if ((float)((int)self->spawnflags & (int)qk::START_DISABLED) == 0.0f)
 	{
 		// self.spawnflags = self.spawnflags | START_DISABLED;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::START_DISABLED));
 		// butt = find(world, targetname, self.target);
-		butt = bi::find (G->world, fld::targetname, self->target).ofs ();
+		int butt = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// while(butt){
-		for (;;)
+		while (frame.turn () && butt)
 		{
-			frame.loop ();
-			if (!butt)
-				break;
 			// button_disable(butt);
 			qc::button_disable (Ent (butt));
 			// butt = find(butt, targetname, self.target);

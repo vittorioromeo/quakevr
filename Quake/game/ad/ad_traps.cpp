@@ -77,10 +77,7 @@ void ad_trap_shooter_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_shooter_fire);
-	float t92;
 	float t0;
-	int t7;
-	glm::vec3 ad_lightn_start, ad_lightn_finish;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) self.state = ad_STATE_OFF;
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -105,8 +102,7 @@ void ad_trap_shooter_fire ()
 			// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
 			qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->noise.bits ())), E (G->self)->volume, qk::ATTN_NORM);
 			// self.t_width = time + 0.6;
-			t7 = QCPP_ADDRESS (G->self, fld::t_width, 534404);
-			QCPP_STOREP (t7, QI (G->time + 0.600000024f));
+			QSETF (G->self, fld::t_width, 534404, G->time + 0.600000024f);
 		}
 		// else if (self.noise != "")
 	}
@@ -175,8 +171,8 @@ void ad_trap_shooter_fire ()
 		// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 		game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 		// ad_lightn_start = ad_lightn_finish = '0 0 0';
-		ad_lightn_finish = glm::vec3 (0.0f, 0.0f, 0.0f);
-		ad_lightn_start = glm::vec3 (0.0f, 0.0f, 0.0f);
+		glm::vec3 ad_lightn_finish = glm::vec3 (0.0f, 0.0f, 0.0f);
+		glm::vec3 ad_lightn_start = glm::vec3 (0.0f, 0.0f, 0.0f);
 		// if (ad_CheckZeroVector(self.pos1) == ad_FALSE) {
 		if (qc::ad_CheckZeroVector (E (G->self)->pos1) == 0.0f)
 		{
@@ -211,7 +207,7 @@ void ad_trap_shooter_fire ()
 		bi::traceline (ad_lightn_start, ad_lightn_finish, 1.0f, G->self);
 		// if (self.spawnflags & ad_TRAP_LIGHTDUST && random() < 0.7) {
 		t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRAP_LIGHTDUST);
-		t7 = QI ((t0 != 0.0f) && (qbi::random () < 0.699999988f));
+		int t7 = QI ((t0 != 0.0f) && (qbi::random () < 0.699999988f));
 		if (t0 && QF (t7))
 		{
 			// ad_newmis = spawn();
@@ -237,14 +233,11 @@ void ad_trap_shooter_fire ()
 			// makevectors(self.ad_pos3);
 			bi::makevectors (E (G->self)->ad_pos3);
 			// ad_newmis.velocity = (ad_crandom()*v_right)*150 + v_forward*(150+random()*300);
-			t92 = qc::ad_crandom ();
+			float t92 = qc::ad_crandom ();
 			G->ad_newmis.set (&qfields::velocity,
 			                  ((t92 * G->v_right) * 150.0f) + (G->v_forward * (150.0f + (qbi::random () * 300.0f))));
 			// ad_newmis.nextthink = time + 1 + random()*3;
-			t0 = G->time + 1.0f;
-			t0 = t0 + (qbi::random () * 3.0f);
-			t7 = QCPP_ADDRESS (G->ad_newmis, fld::nextthink, 534568);
-			QCPP_STOREP (t7, QI (t0));
+			QSETF (G->ad_newmis, fld::nextthink, 534568, (G->time + 1.0f) + (qbi::random () * 3.0f));
 			// ad_newmis.think = ad_SUB_Remove;
 			G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 		}
@@ -902,7 +895,6 @@ void ad_trap_gasshooter_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_gasshooter_spawn);
-	int ad_partemit;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) self.state = ad_STATE_OFF;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -919,7 +911,7 @@ void ad_trap_gasshooter_spawn (Ent self)
 		qc::ad_TargetMovedir (self, self, 0.0f);
 	}
 	// ad_partemit = spawn();
-	ad_partemit = bi::spawn ().ofs ();
+	int ad_partemit = bi::spawn ().ofs ();
 	// ad_partemit.ad_classtype = ad_CT_TEMPSTREAM;
 	Ent (ad_partemit).set (&qfields::ad_classtype, qk::ad_CT_TEMPSTREAM);
 	// ad_partemit.owner = self;

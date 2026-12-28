@@ -129,9 +129,8 @@ Ent ad_fetch_particle ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fetch_particle);
-	int ad_tpart_ret;
 	// ad_tpart_ret = world;  // Default - no particle returned
-	ad_tpart_ret = G->world.ofs ();
+	int ad_tpart_ret = G->world.ofs ();
 	// if (ad_part_control.count < ad_PARTICLE_BUFFER) return ad_tpart_ret;
 	if (E (G->ad_part_control)->count < qk::ad_PARTICLE_BUFFER)
 	{
@@ -220,14 +219,12 @@ void ad_generate_particlechain (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_generate_particlechain);
-	float ad_pcount;
-	int ad_part_prev, ad_part_first;
 	// ad_part_first = ad_part_prev = ad_part = world;
 	G->ad_part = G->world;
-	ad_part_prev = G->world.ofs ();
-	ad_part_first = G->world.ofs ();
+	int ad_part_prev = G->world.ofs ();
+	int ad_part_first = G->world.ofs ();
 	// ad_pcount = 0;
-	ad_pcount = 0.0f;
+	float ad_pcount = 0.0f;
 	// if (self.count + 1 < ad_part_max) {
 	if ((self->count + 1.0f) < G->ad_part_max)
 	{
@@ -236,11 +233,8 @@ void ad_generate_particlechain (Ent self)
 		// dprint(ftos(ad_part_max)); dprint(")\n");
 		game::dprint (qstr::part_bank, self->count, qstr::space_slash_space, G->ad_part_max, qstr::nl);
 		// while (ad_pcount < ad_PARTICLE_BANK) {
-		for (;;)
+		while (frame.turn () && (ad_pcount < qk::ad_PARTICLE_BANK))
 		{
-			frame.loop ();
-			if (!(ad_pcount < qk::ad_PARTICLE_BANK))
-				break;
 			// ad_part = spawn();
 			G->ad_part = Ent (bi::spawn ().ofs ());
 			// ad_part.solid = ad_SOLID_NOT;

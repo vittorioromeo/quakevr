@@ -88,14 +88,13 @@ float VR_RunEnemyRandom_ADHere ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunEnemyRandom_ADHere);
-	float t0;
 	// if(!cvar_hget(cvarh_vr_ad_mounted)) return FALSE;
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_ad_mounted)))
 	{
 		return 0.0f;
 	}
 	// return AD_Rules() || cvar_hget(cvarh_vr_ad_everywhere);
-	t0 = qc::AD_Rules ();
+	float t0 = qc::AD_Rules ();
 	if (!(t0 != 0.0f))
 	{
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_ad_everywhere);
@@ -120,12 +119,10 @@ void VR_RunEnemyRandom_Seed (Ent e, float salt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunEnemyRandom_Seed);
-	float c;
-	glm::vec3 s;
 	// vector s = VR_AGR_SeedOf(e, salt);
-	s = qc::VR_AGR_SeedOf (e, salt);
+	glm::vec3 s = qc::VR_AGR_SeedOf (e, salt);
 	// float c = VR_AGR_Mod(fabs(rint(vr_map_content_seed)), 30011);
-	c = qc::VR_AGR_Mod (qbi::fabs (qbi::rint (G->vr_map_content_seed)), 30011.0f);
+	float c = qc::VR_AGR_Mod (qbi::fabs (qbi::rint (G->vr_map_content_seed)), 30011.0f);
 	// vr_run_er_state = 1 + VR_AGR_Mod(s_x * 7 + s_y * 13 + s_z * 101 + c * 17, 30260);
 	G->vr_run_er_state = 1.0f + qc::VR_AGR_Mod ((((s.x * 7.0f) + (s.y * 13.0f)) + (s.z * 101.0f)) + (c * 17.0f), 30260.0f);
 	// };
@@ -319,11 +316,9 @@ void VR_RunEnemyRandom_Swap (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunEnemyRandom_Swap);
-	int t90;
 	float t1 = F (77510); // (read before written on a path: the VM's slot)
-	float mode, b, from, n, i, pick, ambush, flags, ternary, t0;
 	// float mode = cvar_hget(cvarh_vr_run_enemyrandom);
-	mode = qbi::cvar_hget (G->cvarh_vr_run_enemyrandom);
+	float mode = qbi::cvar_hget (G->cvarh_vr_run_enemyrandom);
 	// vr_run_er_lastrow = -1;
 	G->vr_run_er_lastrow = -1.0f;
 	// vr_run_er_tm = total_monsters;
@@ -332,12 +327,9 @@ void VR_RunEnemyRandom_Swap (Ent self)
 	if (QI (QCPP_SNE (G->vr_run_er_badmap, G->mapname)))
 	{
 		// for(float b = 0; b < VR_MONSTER_KINDS_MAX; b++) vr_run_er_bad[b] = FALSE;
-		b = 0.0f;
-		for (;;)
+		float b = 0.0f;
+		while (frame.turn () && (b < 160.0f))
 		{
-			frame.loop ();
-			if (!(b < 160.0f))
-				break;
 			game::ref (G->vr_run_er_bad, b) = 0.0f;
 			b = b + 1.0f;
 		}
@@ -350,12 +342,12 @@ void VR_RunEnemyRandom_Swap (Ent self)
 		return;
 	}
 	// float from = VR_MonsterKind_Row(self.classname);
-	from = qc::VR_MonsterKind_Row (self->classname);
+	float from = qc::VR_MonsterKind_Row (self->classname);
 	// if(from < 0 || VR_MONSTER_KINDS[from].src == RUN_ER_PACK || VR_RunEnemyRandom_Crucified(self)) return;
-	t0 = from < 0.0f;
+	float t0 = from < 0.0f;
 	if (!QI (t0))
 	{
-		t90 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((from * 7.0f) + 4.0f, 903));
+		int t90 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((from * 7.0f) + 4.0f, 903));
 		t1 = QF (t90) == qk::RUN_ER_PACK;
 	}
 	if ((t0 || t1) || qc::VR_RunEnemyRandom_Crucified (self))
@@ -374,14 +366,11 @@ void VR_RunEnemyRandom_Swap (Ent self)
 		return;
 	}
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// for(i = 0; i < VR_MONSTER_KINDS_N; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 129.0f))
 	{
-		frame.loop ();
-		if (!(i < 129.0f))
-			break;
 		// if(VR_RunEnemyRandom_Allowed(self, from, i, mode)) { n = n + 1; }
 		if (qc::VR_RunEnemyRandom_Allowed (self, from, i, mode) != 0.0f)
 		{
@@ -398,14 +387,11 @@ void VR_RunEnemyRandom_Swap (Ent self)
 	// VR_RunEnemyRandom_Seed(self, 31);
 	qc::VR_RunEnemyRandom_Seed (self, 31.0f);
 	// float pick = floor(VR_RunEnemyRandom_Roll() * n);
-	pick = qbi::floor (qc::VR_RunEnemyRandom_Roll () * n);
+	float pick = qbi::floor (qc::VR_RunEnemyRandom_Roll () * n);
 	// for(i = 0; i < VR_MONSTER_KINDS_N; i++)
 	i = 0.0f;
-	for (;;)
+	while (frame.turn () && (i < 129.0f))
 	{
-		frame.loop ();
-		if (!(i < 129.0f))
-			break;
 		// if(!VR_RunEnemyRandom_Allowed(self, from, i, mode)) continue;
 		if (!QI (qc::VR_RunEnemyRandom_Allowed (self, from, i, mode)))
 		{
@@ -423,13 +409,13 @@ void VR_RunEnemyRandom_Swap (Ent self)
 				return;
 			}
 			// float ambush = (self.spawnflags & 1) || (self.classname == "monster_zombie" && (self.spawnflags & 2));
-			ambush = (float)((int)self->spawnflags & (int)1.0f) ||
-			         (QCPP_SEQ (self->classname, qstr::monster_zombie) && (float)((int)self->spawnflags & (int)2.0f));
+			float ambush = (float)((int)self->spawnflags & (int)1.0f) ||
+			               (QCPP_SEQ (self->classname, qstr::monster_zombie) && (float)((int)self->spawnflags & (int)2.0f));
 			// float flags = self.spawnflags - (self.spawnflags & (AD_Rules() ? 7 : 3));
 			t0 = self->spawnflags;
 			t1 = self->spawnflags;
-			ternary = qc::AD_Rules () != 0.0f ? 7.0f : 3.0f;
-			flags = t0 - (float)((int)t1 & (int)ternary);
+			float ternary = qc::AD_Rules () != 0.0f ? 7.0f : 3.0f;
+			float flags = t0 - (float)((int)t1 & (int)ternary);
 			// if(ambush)
 			if (ambush != 0.0f)
 			{
@@ -477,33 +463,27 @@ float VR_RunEnemyRandom_Check (float mode)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunEnemyRandom_Check);
-	int t90, t91, t92, t93, t94, t95, t96, t97, t98;
 	float t1 = F (77511); // (read before written on a path: the VM's slot)
 	float t3 = F (77513); // (read before written on a path: the VM's slot)
-	float ok, swapped, adin, expin, looked, hash, kl, f, t, t2;
-	int e, t0;
 	// float ok = TRUE;
-	ok = 1.0f;
+	float ok = 1.0f;
 	// float swapped = 0;
-	swapped = 0.0f;
+	float swapped = 0.0f;
 	// float adin = 0;
-	adin = 0.0f;
+	float adin = 0.0f;
 	// float expin = 0;
-	expin = 0.0f;
+	float expin = 0.0f;
 	// float looked = 0;
-	looked = 0.0f;
+	float looked = 0.0f;
 	// float hash = 0; // (the outcome: each map monster's kind and place, compared across changes of the kinds' data)
-	hash = 0.0f;
+	float hash = 0.0f;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.vr_run_mapclass != "" && !e.vr_run_copy)
-		t0 = QI (QCPP_SNE (E (e)->vr_run_mapclass, qstr::empty));
+		int t0 = QI (QCPP_SNE (E (e)->vr_run_mapclass, qstr::empty));
 		if (t0)
 		{
 			t1 = !E (e)->vr_run_copy;
@@ -513,7 +493,7 @@ float VR_RunEnemyRandom_Check (float mode)
 			// looked = looked + 1;
 			looked = looked + 1.0f;
 			// float kl = strlen(e.vr_run_kind);
-			kl = bi::strlen (E (e)->vr_run_kind);
+			float kl = bi::strlen (E (e)->vr_run_kind);
 			// hash = VR_AGR_Mod(hash * 31 + kl * 7 + str2chr(e.vr_run_kind, 8) * 13 + str2chr(e.vr_run_kind, kl - 1) * 3 +
 			t0 = QI ((hash * 31.0f) + (kl * 7.0f));
 			t1 = bi::str2chr (E (e)->vr_run_kind, 8.0f) * 13.0f;
@@ -521,7 +501,7 @@ float VR_RunEnemyRandom_Check (float mode)
 			t1 = bi::str2chr (E (e)->vr_run_kind, kl - 1.0f) * 3.0f;
 			t0 = QI (QF (t0) + t1);
 			// VR_AGR_Mod(fabs(rint(e.origin_x + e.origin_y * 3)), 1009), 1000003);
-			t2 = E (e)->origin.y * 3.0f;
+			float t2 = E (e)->origin.y * 3.0f;
 			hash = qc::VR_AGR_Mod (QF (t0) + qc::VR_AGR_Mod (qbi::fabs (qbi::rint (E (e)->origin.x + t2)), 1009.0f),
 			                       1000003.0f);
 			// if(e.vr_run_mapclass != e.vr_run_kind)
@@ -531,14 +511,14 @@ float VR_RunEnemyRandom_Check (float mode)
 				// swapped = swapped + 1;
 				swapped = swapped + 1.0f;
 				// float f = VR_MonsterKind_Row(e.vr_run_mapclass);
-				f = qc::VR_MonsterKind_Row (E (e)->vr_run_mapclass);
+				float f = qc::VR_MonsterKind_Row (E (e)->vr_run_mapclass);
 				// float t = VR_MonsterKind_Row(e.vr_run_kind);
-				t = qc::VR_MonsterKind_Row (E (e)->vr_run_kind);
+				float t = qc::VR_MonsterKind_Row (E (e)->vr_run_kind);
 				// if(t >= 0 && VR_MONSTER_KINDS[t].src == RUN_ER_AD) { adin = adin + 1; }
 				t0 = QI (t >= 0.0f);
 				if (t0)
 				{
-					t90 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 4.0f, 903));
+					int t90 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 4.0f, 903));
 					t1 = QF (t90) == qk::RUN_ER_AD;
 				}
 				if (QF (t0) && t1)
@@ -549,7 +529,7 @@ float VR_RunEnemyRandom_Check (float mode)
 				t0 = QI (t >= 0.0f);
 				if (t0)
 				{
-					t91 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 4.0f, 903));
+					int t91 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 4.0f, 903));
 					t1 = QF (t91) == qk::RUN_ER_EXP;
 				}
 				if (QF (t0) && t1)
@@ -562,14 +542,14 @@ float VR_RunEnemyRandom_Check (float mode)
 				t0 = QI (QF (t0) || t1);
 				if (!t0)
 				{
-					t92 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 4.0f, 903));
+					int t92 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 4.0f, 903));
 					t1 = QF (t92) == qk::RUN_ER_PACK;
 				}
 				t0 = QI (QF (t0) || t1);
 				if (!t0)
 				{
 					// (VR_MONSTER_KINDS[t].src == RUN_ER_AD && !VR_RunEnemyRandom_ADHere()) ||
-					t93 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 4.0f, 903));
+					int t93 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 4.0f, 903));
 					t1 = QF (t93) == qk::RUN_ER_AD;
 					if (QI (t1))
 					{
@@ -581,7 +561,7 @@ float VR_RunEnemyRandom_Check (float mode)
 				if (!t0)
 				{
 					// (VR_MONSTER_KINDS[t].src == RUN_ER_EXP && !VR_MonsterKind_DataHere(t)) ||
-					t94 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 4.0f, 903));
+					int t94 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 4.0f, 903));
 					t1 = QF (t94) == qk::RUN_ER_EXP;
 					if (QI (t1))
 					{
@@ -596,18 +576,18 @@ float VR_RunEnemyRandom_Check (float mode)
 					t1 = mode == 1.0f;
 					if (QI (t1))
 					{
-						t95 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 1.0f, 903));
+						int t95 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 1.0f, 903));
 						F (OFS_PARM0) = (f * 7.0f) + 1.0f;
 						t2 = QF (t95);
-						t96 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex (F (OFS_PARM0), 903));
+						int t96 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex (F (OFS_PARM0), 903));
 						t2 = t2 != QF (t96);
 						if (!QI (t2))
 						{
 							// VR_MONSTER_KINDS[t].tier != VR_MONSTER_KINDS[f].tier)))
-							t97 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 3.0f, 903));
+							int t97 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex ((t * 7.0f) + 3.0f, 903));
 							F (OFS_PARM0) = (f * 7.0f) + 3.0f;
 							t3 = QF (t97);
-							t98 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex (F (OFS_PARM0), 903));
+							int t98 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex (F (OFS_PARM0), 903));
 							t3 = t3 != QF (t98);
 						}
 						t2 = t2 || t3;
@@ -650,7 +630,6 @@ void VR_Run_KindRefused ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_KindRefused);
-	int t90;
 	// if(vr_run_er_lastrow < 0) return;
 	if (G->vr_run_er_lastrow < 0.0f)
 	{
@@ -661,7 +640,7 @@ void VR_Run_KindRefused ()
 	// total_monsters = vr_run_er_tm;
 	G->total_monsters = G->vr_run_er_tm;
 	// VR_MONSTER_KINDS[vr_run_er_lastrow].cls));
-	t90 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex (G->vr_run_er_lastrow * 7.0f, 903));
+	int t90 = I (g::VR_MONSTER_KINDS_ + game::arrayIndex (G->vr_run_er_lastrow * 7.0f, 903));
 	bi::dprint (bi::sprintf (qstr::randomized_enemies_s_refused_on_this, QF (t90)));
 	// };
 }

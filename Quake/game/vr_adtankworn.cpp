@@ -91,9 +91,8 @@ void VR_FuelTank_WornThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_WornThink);
-	int m;
 	// entity m = self.owner;
-	m = E (G->self)->owner.ofs ();
+	int m = E (G->self)->owner.ofs ();
 	// if(!VR_FuelTank_WornGun(self) || m.health <= 0 || !cvar_hget(cvarh_vr_adgun_tank_worn))
 	if (QCPP_ENOT (qc::VR_FuelTank_WornGun (G->self)) || (E (m)->health <= 0.0f) ||
 	    !qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn))
@@ -151,11 +150,9 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_WornMake);
-	float hp;
-	int t, ternary;
-	glm::vec3 v0;
+	int ternary;
 	// entity t = spawn();
-	t = bi::spawn ().ofs ();
+	int t = bi::spawn ().ofs ();
 	// t.classname = "vr_fueltank_worn";
 	Ent (t).set (&qfields::classname, qstr::vr_fueltank_worn);
 	// t.netname = "fuel tank";
@@ -175,7 +172,7 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	}
 	bi::setmodel (Ent (t), Str (ternary));
 	// setsize(t, modelbounds(t, 0), modelbounds(t, 1));
-	v0 = bi::modelbounds (Ent (t), 0.0f);
+	glm::vec3 v0 = bi::modelbounds (Ent (t), 0.0f);
 	bi::setsize (Ent (t), v0, bi::modelbounds (Ent (t), 1.0f));
 	// t.owner = m; // (its wearer's shots and moves pass it)
 	Ent (t).set (&qfields::owner, m);
@@ -196,7 +193,7 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	// t.nextthink = time + 0.05;
 	Ent (t).set (&qfields::nextthink, G->time + 0.0500000007f);
 	// float hp = cvar_hget(cvarh_vr_adgun_tank_health);
-	hp = qbi::cvar_hget (G->cvarh_vr_adgun_tank_health);
+	float hp = qbi::cvar_hget (G->cvarh_vr_adgun_tank_health);
 	// if(hp > 0)
 	if (hp > 0.0f)
 	{
@@ -228,9 +225,8 @@ void VR_FuelTank_Wear (Ent xProp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_Wear);
-	int m, t;
 	// entity m = xProp.owner;
-	m = E (xProp)->owner.ofs ();
+	int m = E (xProp)->owner.ofs ();
 	// if(!cvar_hget(cvarh_vr_adgun_tank_worn) || !VR_FuelTank_Fuelled(xProp.weapon) || (xProp.weaponflags & QVR_WPNFLAG_TANK_BURST) ||
 	// m.vr_ag_prop != xProp || m.health <= 0)
 	if (!qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn) || !qc::VR_FuelTank_Fuelled (E (xProp)->weapon) ||
@@ -241,7 +237,7 @@ void VR_FuelTank_Wear (Ent xProp)
 		return;
 	}
 	// entity t = xProp.vr_fuellink;
-	t = E (xProp)->vr_fuellink.ofs ();
+	int t = E (xProp)->vr_fuellink.ofs ();
 	// if(!t || t.classname != "vr_fueltank_worn" || t.vr_fuellink != xProp || !t.modelindex)
 	if ((QCPP_ENOT (t) || QCPP_SNE (E (t)->classname, qstr::vr_fueltank_worn) || (E (t)->vr_fuellink != xProp)) ||
 	    !E (t)->modelindex)
@@ -259,16 +255,14 @@ Ent VR_FuelTank_TestWearer (Ent p, float xWid, float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_TestWearer);
-	int oldself, g_;
-	glm::vec3 fw;
 	// makevectors('0 1 0' * p.angles_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	// vector fw = v_forward;
-	fw = G->v_forward;
+	glm::vec3 fw = G->v_forward;
 	// traceline(p.origin, p.origin + fw * xDist, TRUE, p);
 	bi::traceline (E (p)->origin, E (p)->origin + (fw * xDist), 1.0f, p);
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, trace_endpos - fw * 24);
@@ -280,7 +274,7 @@ Ent VR_FuelTank_TestWearer (Ent p, float xWid, float xDist)
 	// VR_AM_Spawn(VR_AM_GRUNT);
 	qc::VR_AM_Spawn (qk::VR_AM_GRUNT);
 	// entity g = self;
-	g_ = G->self.ofs ();
+	int g_ = G->self.ofs ();
 	// self = oldself;
 	G->self = Ent (oldself);
 	// return g;
@@ -293,19 +287,14 @@ Ent VR_FuelTank_TestWorn (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_TestWorn);
 	float t1 = F (77503); // (read before written on a path: the VM's slot)
-	int best, t;
-	bool t0;
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// for(entity t = find(world, classname, "vr_fueltank_worn"); t; t = find(t, classname, "vr_fueltank_worn"))
-	t = bi::find (G->world, fld::classname, qstr::vr_fueltank_worn).ofs ();
-	for (;;)
+	int t = bi::find (G->world, fld::classname, qstr::vr_fueltank_worn).ofs ();
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		// if(!best || vlen(t.origin - p.origin) < vlen(best.origin - p.origin))
-		t0 = QCPP_ENOT (best);
+		bool t0 = QCPP_ENOT (best);
 		if (!t0)
 		{
 			t1 = qbi::vlen (E (t)->origin - E (p)->origin);

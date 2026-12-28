@@ -79,7 +79,6 @@ namespace qc
 float ad_misc_model_turning (float ad_curr_ang, float ad_ideal_ang, float ad_turn_speed)
 {
 	const FnFrame frame (fnum::ad_misc_model_turning);
-	float ad_move_ang, ad_ret_ang;
 	// ad_curr_ang = rint(ad_curr_ang);
 	ad_curr_ang = qbi::rint (ad_curr_ang);
 	// if (ad_curr_ang == 0) ad_curr_ang = 360;
@@ -100,7 +99,7 @@ float ad_misc_model_turning (float ad_curr_ang, float ad_ideal_ang, float ad_tur
 		return ad_curr_ang;
 	}
 	// ad_move_ang = ad_ideal_ang - ad_curr_ang;
-	ad_move_ang = ad_ideal_ang - ad_curr_ang;
+	float ad_move_ang = ad_ideal_ang - ad_curr_ang;
 	// if (ad_ideal_ang > ad_curr_ang) {
 	if (ad_ideal_ang > ad_curr_ang)
 	{
@@ -132,7 +131,7 @@ float ad_misc_model_turning (float ad_curr_ang, float ad_ideal_ang, float ad_tur
 		ad_move_ang = 0.0f - ad_turn_speed;
 	}
 	// ad_ret_ang = ad_anglemod(ad_curr_ang + ad_move_ang);
-	ad_ret_ang = qc::ad_anglemod (ad_curr_ang + ad_move_ang);
+	float ad_ret_ang = qc::ad_anglemod (ad_curr_ang + ad_move_ang);
 	// return (ad_ret_ang);
 	return ad_ret_ang;
 }
@@ -184,7 +183,6 @@ void ad_misc_model_movetarget ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_model_movetarget);
-	float t90, t91;
 	const Ent self = game::self ();
 	// if (self.count >= self.t_length) {
 	if (self->count >= self->t_length)
@@ -228,10 +226,10 @@ void ad_misc_model_movetarget ()
 	if (self->ad_faceangle > 0.0f)
 	{
 		// self.angles_y = ad_misc_model_turning(self.angles_y, self.finalangle_y, self.yaw_speed);
-		t90 = qc::ad_misc_model_turning (self->angles.y, self->finalangle.y, self->yaw_speed);
+		float t90 = qc::ad_misc_model_turning (self->angles.y, self->finalangle.y, self->yaw_speed);
 		QSETF (G->self, fld::angles_y, 529698, t90);
 		// self.angles_x = ad_misc_model_turning(self.angles_x, self.finalangle_x, self.yaw_speed);
-		t91 = qc::ad_misc_model_turning (self->angles.x, self->finalangle.x, self->yaw_speed);
+		float t91 = qc::ad_misc_model_turning (self->angles.x, self->finalangle.x, self->yaw_speed);
 		QSETF (G->self, fld::angles_x, 529704, t91);
 	}
 	// };
@@ -243,8 +241,6 @@ void ad_misc_model_loop ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_model_loop);
 	const Ent self = game::self ();
-	float t1;
-	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -256,9 +252,7 @@ void ad_misc_model_loop ()
 		// self.frame = self.ad_framestart;
 		self.set (&qfields::frame, self->ad_framestart);
 		// self.ad_framestart = self.ad_framestart + self.lip;
-		t0 = self->ad_framestart + self->lip;
-		t1 = QF (QCPP_ADDRESS (G->self, fld::ad_framestart, 529725));
-		QCPP_STOREP (QI (t1), QI (t0));
+		QSETF (G->self, fld::ad_framestart, 529725, self->ad_framestart + self->lip);
 		// if (self.lip > 0 && self.ad_framestart > self.pos1_y)
 		if (self->lip > 0.0f && self->ad_framestart > self->pos1.y)
 		{
@@ -278,8 +272,7 @@ void ad_misc_model_loop ()
 		if ((self->ad_framestart < self->pos1.x) || (self->ad_framestart > self->pos1.y))
 		{
 			// self.ad_framestart = self.pos1_x;
-			t1 = QF (QCPP_ADDRESS (G->self, fld::ad_framestart, 529760));
-			QCPP_STOREP (QI (t1), QI (self->pos1.x));
+			QSETF (G->self, fld::ad_framestart, 529760, self->pos1.x);
 		}
 		// if (self.pos2_z == ad_NEGATIVE && self.ad_waitmin2 != 0) {
 	}
@@ -288,9 +281,7 @@ void ad_misc_model_loop ()
 		// self.skin = self.ad_skinstart;
 		self.set (&qfields::skin, self->ad_skinstart);
 		// self.ad_skinstart = self.ad_skinstart + self.lip;
-		t0 = self->ad_skinstart + self->lip;
-		t1 = QF (QCPP_ADDRESS (G->self, fld::ad_skinstart, 529775));
-		QCPP_STOREP (QI (t1), QI (t0));
+		QSETF (G->self, fld::ad_skinstart, 529775, self->ad_skinstart + self->lip);
 		// if (self.lip > 0 && self.ad_skinstart > self.pos2_y)
 		if (self->lip > 0.0f && self->ad_skinstart > self->pos2.y)
 		{
@@ -310,8 +301,7 @@ void ad_misc_model_loop ()
 		if ((self->ad_skinstart < self->pos2.x) || (self->ad_skinstart > self->pos2.y))
 		{
 			// self.ad_skinstart = self.pos2_x;
-			t1 = QF (QCPP_ADDRESS (G->self, fld::ad_skinstart, 529810));
-			QCPP_STOREP (QI (t1), QI (self->pos2.x));
+			QSETF (G->self, fld::ad_skinstart, 529810, self->pos2.x);
 		}
 		// if (!ad_CheckZeroVector(self.ad_rotateangles) && self.ad_waitmin3 != 0) {
 	}
@@ -326,20 +316,17 @@ void ad_misc_model_loop ()
 	// if (self.waitmin > 0) self.waitmin = self.waitmin - 1;
 	if (self->waitmin > 0.0f)
 	{
-		t1 = QF (QCPP_ADDRESS (G->self, fld::waitmin, 529834));
-		QCPP_STOREP (QI (t1), QI (self->waitmin - 1.0f));
+		QSETF (G->self, fld::waitmin, 529834, self->waitmin - 1.0f);
 	}
 	// if (self.ad_waitmin2 > 0) self.ad_waitmin2 = self.ad_waitmin2 - 1;
 	if (self->ad_waitmin2 > 0.0f)
 	{
-		t1 = QF (QCPP_ADDRESS (G->self, fld::ad_waitmin2, 529841));
-		QCPP_STOREP (QI (t1), QI (self->ad_waitmin2 - 1.0f));
+		QSETF (G->self, fld::ad_waitmin2, 529841, self->ad_waitmin2 - 1.0f);
 	}
 	// if (self.ad_waitmin3 > 0) self.ad_waitmin3 = self.ad_waitmin3 - 1;
 	if (self->ad_waitmin3 > 0.0f)
 	{
-		t1 = QF (QCPP_ADDRESS (G->self, fld::ad_waitmin3, 529848));
-		QCPP_STOREP (QI (t1), QI (self->ad_waitmin3 - 1.0f));
+		QSETF (G->self, fld::ad_waitmin3, 529848, self->ad_waitmin3 - 1.0f);
 	}
 	// if (self.waitmin == 0 && self.ad_waitmin2 == 0 && self.ad_waitmin3 == 0)
 	if ((self->waitmin == 0.0f) && (self->ad_waitmin2 == 0.0f) && (self->ad_waitmin3 == 0.0f))
@@ -382,8 +369,6 @@ void ad_misc_model_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_model_use);
-	float t1;
-	float ad_trigsound;
 	// if (self.spawnflags & (ad_MISC_STARTOFF | ad_ENT_STARTOFF)) {
 	if ((float)((int)E (G->self)->spawnflags & (int)65.0f) != 0.0f)
 	{
@@ -404,7 +389,7 @@ void ad_misc_model_use ()
 		return;
 	}
 	// ad_trigsound = ad_FALSE;
-	ad_trigsound = 0.0f;
+	float ad_trigsound = 0.0f;
 	// self.ad_corner_pause = ad_FALSE;
 	game::self ().set (&qfields::ad_corner_pause, 0.0f);
 	// if (self.pos1_z == ad_NEGATIVE) {
@@ -474,8 +459,7 @@ void ad_misc_model_use ()
 			// self.state = ad_STATE_ON;   // Animation active
 			game::self ().set (&qfields::state, qk::ad_STATE_ON);
 			// self.waitmin = self.ad_frameloop; // Loop fixed amount
-			t1 = QF (QCPP_ADDRESS (G->self, fld::waitmin, 529975));
-			QCPP_STOREP (QI (t1), QI (E (G->self)->ad_frameloop));
+			QSETF (G->self, fld::waitmin, 529975, E (G->self)->ad_frameloop);
 		}
 		// if (self.pos2_z == ad_NEGATIVE) {
 	}
@@ -545,8 +529,7 @@ void ad_misc_model_use ()
 			// self.state = ad_STATE_ON;   // Animation active
 			game::self ().set (&qfields::state, qk::ad_STATE_ON);
 			// self.ad_waitmin2 = self.ad_skinloop; // Loop fixed amount
-			t1 = QF (QCPP_ADDRESS (G->self, fld::ad_waitmin2, 530036));
-			QCPP_STOREP (QI (t1), QI (E (G->self)->ad_skinloop));
+			QSETF (G->self, fld::ad_waitmin2, 530036, E (G->self)->ad_skinloop);
 		}
 		// else {
 		// if (self.pos2_z > 0 && self.skin != self.pos2_z)
@@ -556,8 +539,7 @@ void ad_misc_model_use ()
 		if ((E (G->self)->pos2.z > 0.0f) && (E (G->self)->skin != E (G->self)->pos2.z))
 		{
 			// self.skin = self.pos2_z;
-			t1 = QF (QCPP_ADDRESS (G->self, fld::skin, 530048));
-			QCPP_STOREP (QI (t1), QI (E (G->self)->pos2.z));
+			QSETF (G->self, fld::skin, 530048, E (G->self)->pos2.z);
 		}
 		// if (!ad_CheckZeroVector(self.ad_rotateangles)) {
 	}
@@ -627,8 +609,7 @@ void ad_misc_model_use ()
 			// self.state = ad_STATE_ON;   // Animation active
 			game::self ().set (&qfields::state, qk::ad_STATE_ON);
 			// self.ad_waitmin3 = self.ad_rotateloop;// Loop fixed amount
-			t1 = QF (QCPP_ADDRESS (G->self, fld::ad_waitmin3, 530110));
-			QCPP_STOREP (QI (t1), QI (E (G->self)->ad_rotateloop));
+			QSETF (G->self, fld::ad_waitmin3, 530110, E (G->self)->ad_rotateloop);
 		}
 		// if (self.yaw_speed > 0 && self.state == ad_STATE_OFF)
 	}
@@ -686,7 +667,6 @@ void ad_misc_model_on ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_model_on);
-	float ad_checkanim;
 	// if (self.spawnflags & ad_MISC_MOVEMENT)
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MISC_MOVEMENT) != 0.0f)
 	{
@@ -783,7 +763,7 @@ void ad_misc_model_on ()
 	// ad_misc_model_loopreset();
 	qc::ad_misc_model_loopreset (game::self ());
 	// ad_checkanim = ad_FALSE;
-	ad_checkanim = 0.0f;
+	float ad_checkanim = 0.0f;
 	// if (self.spawnflags & ad_MISC_MDLSETUP) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MISC_MDLSETUP) != 0.0f)
 	{
@@ -914,7 +894,6 @@ float ad_misc_model_CheckRange (float ad_minrange, float ad_maxrange, float ad_c
 float ad_misc_model_RandomRange (float ad_minrange, float ad_maxrange)
 {
 	const FnFrame frame (fnum::ad_misc_model_RandomRange);
-	float ad_fullrange, ad_retrange;
 	// if (ad_minrange == ad_maxrange) return ad_minrange;
 	if (ad_minrange == ad_maxrange)
 	{
@@ -926,9 +905,9 @@ float ad_misc_model_RandomRange (float ad_minrange, float ad_maxrange)
 		return ad_maxrange;
 	}
 	// ad_fullrange = ad_maxrange - ad_minrange;
-	ad_fullrange = ad_maxrange - ad_minrange;
+	float ad_fullrange = ad_maxrange - ad_minrange;
 	// ad_retrange = ad_minrange + (random() * ad_fullrange);
-	ad_retrange = ad_minrange + (qbi::random () * ad_fullrange);
+	float ad_retrange = ad_minrange + (qbi::random () * ad_fullrange);
 	// ad_retrange = rint(fabs(ad_retrange));
 	ad_retrange = qbi::rint (qbi::fabs (ad_retrange));
 	// if (ad_retrange < ad_minrange) ad_retrange = ad_minrange;
@@ -952,7 +931,6 @@ void ad_misc_model ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_model);
-	int t1;
 	// if (!self.mdl) {
 	if (QCPP_SNOT (E (G->self)->mdl))
 	{
@@ -1026,15 +1004,13 @@ void ad_misc_model ()
 	if (E (G->self)->frame > 0.0f)
 	{
 		game::self ().set (&qfields::pos1, glm::vec3 (0.0f, 0.0f, 0.0f));
-		t1 = QCPP_ADDRESS (G->self, fld::pos1_z, 530483);
-		QCPP_STOREP (t1, QI (E (G->self)->frame));
+		QSETF (G->self, fld::pos1_z, 530483, E (G->self)->frame);
 	}
 	// if (self.skin > 0) { self.pos2 = '0 0 0'; self.pos2_z = self.skin; }
 	if (E (G->self)->skin > 0.0f)
 	{
 		game::self ().set (&qfields::pos2, glm::vec3 (0.0f, 0.0f, 0.0f));
-		t1 = QCPP_ADDRESS (G->self, fld::pos2_z, 530491);
-		QCPP_STOREP (t1, QI (E (G->self)->skin));
+		QSETF (G->self, fld::pos2_z, 530491, E (G->self)->skin);
 	}
 	// if (!ad_CheckZeroVector(self.mangle))
 	if (!QI (qc::ad_CheckZeroVector (E (G->self)->mangle)))

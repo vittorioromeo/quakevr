@@ -164,17 +164,12 @@ float VR_EE_Blades ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EE_Blades);
-	float n;
-	int e;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// for(entity e = find(world, classname, "thrown_weapon"); e; e = find(e, classname, "thrown_weapon"))
-	e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
-	for (;;)
+	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// n = n + 1;
 		n = n + 1.0f;
 		// }
@@ -205,11 +200,10 @@ void VR_EE_NextCase (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EE_NextCase);
-	int w;
 	// localcmd(sprintf("-grabmain\n-graboff\nvr_mock_hand_aim main off\nvr_mock_hand_glide 0\nvr_slowmo 1\nvr_mock_hand_to off %v\nvr_mock_walk_to off\nvr_mock_stick
 	bi::localcmd (bi::sprintf (qstr::grabmain_nl_graboff_nl_vr_mock, G->vr_ee_offhome));
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade (self).ofs ();
+	int w = qc::VR_EH_Blade (self).ofs ();
 	// if(w != world)
 	if (w != G->world.ofs ())
 	{
@@ -257,7 +251,6 @@ void VR_EE_Stab (float xSpeed, float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EE_Stab);
-	float t0;
 	// (its grunt in front of the headset: in VR .angles is the main hand's aim, wherever the last case left it, and a stab
 	// to the side or behind misses more often)
 	if (G->vr_et_s == 0.0f)
@@ -292,7 +285,7 @@ void VR_EE_Stab (float xSpeed, float t)
 			return;
 		}
 		// VR_Test_Check(vr_et_w != world, sprintf("case %g: stuck (holds %g)", vr_et_case, VRGetEntWeapon(self, cVR_MainHand)));
-		t0 = G->vr_et_w != G->world;
+		float t0 = G->vr_et_w != G->world;
 		bi::sprintf (qstr::case_g_stuck_holds_g, G->vr_et_case, E (G->self)->weapon + (E (G->self)->weapon2 * 0.0f));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// if(vr_et_w == world)
@@ -314,9 +307,8 @@ void VR_EE_Teleport (Ent xWho, glm::vec3 xBy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EE_Teleport);
-	int d, t, was, wasOther;
 	// entity d = spawn();
-	d = bi::spawn ().ofs ();
+	int d = bi::spawn ().ofs ();
 	// d.classname = "info_teleport_destination";
 	Ent (d).set (&qfields::classname, qstr::info_teleport_destination);
 	// d.targetname = "vr_ee_dest";
@@ -324,15 +316,15 @@ void VR_EE_Teleport (Ent xWho, glm::vec3 xBy)
 	// setorigin(d, xWho.origin + xBy);
 	bi::setorigin (Ent (d), E (xWho)->origin + xBy);
 	// entity t = spawn();
-	t = bi::spawn ().ofs ();
+	int t = bi::spawn ().ofs ();
 	// t.classname = "trigger_teleport";
 	Ent (t).set (&qfields::classname, qstr::trigger_teleport);
 	// t.target = "vr_ee_dest";
 	Ent (t).set (&qfields::target, qstr::vr_ee_dest);
 	// entity was = self;
-	was = G->self.ofs ();
+	int was = G->self.ofs ();
 	// entity wasOther = other;
-	wasOther = G->other.ofs ();
+	int wasOther = G->other.ofs ();
 	// self = t;
 	G->self = Ent (t);
 	// other = xWho;
@@ -355,18 +347,16 @@ void VR_EE_InHand (Ent self, Str xWhat)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EE_InHand);
-	float h, stuck, t0, t11;
-	int p;
 	// entity p = self;
-	p = self.ofs ();
+	int p = self.ofs ();
 	// float h = cVR_MainHand;
-	h = qk::cVR_MainHand;
+	float h = qk::cVR_MainHand;
 	// VR_Test_Check(VR_EH_Blade() == world && VRGetEntWeapon(p, h) == WID_SWORD && !VR_Hand_HeldOff(p, h), sprintf("%s: in the hand (holds %g, kind %g)", xWhat, VRGet
 	I (OFS_RETURN) = qc::VR_EH_Blade (self).ofs ();
-	t0 = ((I (OFS_RETURN) == G->world.ofs ()) &&
-	      (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD)) &&
-	     !qc::VR_Hand_HeldOff (Ent (p), h);
-	t11 = (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand));
+	float t0 = ((I (OFS_RETURN) == G->world.ofs ()) &&
+	            (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD)) &&
+	           !qc::VR_Hand_HeldOff (Ent (p), h);
+	float t11 = (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand));
 	bi::sprintf (qstr::s_in_the_hand_holds_g,
 	             xWhat,
 	             t11,
@@ -374,7 +364,7 @@ void VR_EE_InHand (Ent self, Str xWhat)
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// float stuck = VR_EE_Blades() - vr_ee_blades0;
 	F (OFS_RETURN) = qc::VR_EE_Blades ();
-	stuck = F (OFS_RETURN) - G->vr_ee_blades0;
+	float stuck = F (OFS_RETURN) - G->vr_ee_blades0;
 	// VR_Test_Check(stuck <= 0, sprintf("%s: no blade left behind (%g, %g before)", xWhat, stuck, vr_ee_blades0));
 	t0 = stuck <= 0.0f;
 	bi::sprintf (qstr::s_no_blade_left_behind_g, xWhat, stuck, G->vr_ee_blades0);
@@ -387,34 +377,29 @@ void VR_EE_Step ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EE_Step);
-	int t90, t95;
-	float t1;
 	float t2 = F (77551); // (read before written on a path: the VM's slot)
 	float t19;
-	float t20;
-	float t, h, off, c, keeper, first, wasS, ternary_77532, t0, t10, t17, t18;
-	int p, w, m, who, seeker, was_77517, found, was2, found2;
-	glm::vec3 was, lineN, lineM, v4, v9, v10;
+	float t0, t18;
+	glm::vec3 v9;
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// float t = time - vr_et_t0;
-	t = G->time - G->vr_et_t0;
+	float t = G->time - G->vr_et_t0;
 	// float h = cVR_MainHand;
-	h = qk::cVR_MainHand;
+	float h = qk::cVR_MainHand;
 	// float off = cVR_OffHand;
-	off = qk::cVR_OffHand;
+	float off = qk::cVR_OffHand;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade (game::self ()).ofs ();
+	int w = qc::VR_EH_Blade (game::self ()).ofs ();
 	// entity m = vr_et_m;
-	m = G->vr_et_m.ofs ();
+	int m = G->vr_et_m.ofs ();
 	// float c = vr_et_case;
-	c = G->vr_et_case;
+	float c = G->vr_et_case;
 	// if(m != world && m.health > 0 && c != 8 && c != 9 && c != 12 && !m.vr_knockdown)
 	if (m != G->world.ofs () && E (m)->health > 0.0f && (c != 8.0f) && (c != 9.0f) && (c != 12.0f) && !E (m)->vr_knockdown)
 	{
 		// m.nextthink = time + 0.5;
-		t1 = QF (QCPP_ADDRESS (m, fld::nextthink, 299498));
-		QCPP_STOREP (QI (t1), QI (G->time + 0.5f));
+		QSETF (m, fld::nextthink, 299498, G->time + 0.5f);
 		// m.velocity = '0 0 0';
 		Ent (m).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
@@ -453,7 +438,7 @@ void VR_EE_Step ()
 		return;
 	}
 	// if(c == 1 || c == 2)
-	t1 = c == 2.0f;
+	float t1 = c == 2.0f;
 	if ((c == 1.0f) || t1)
 	{
 		// if(vr_et_s < 10)
@@ -470,9 +455,9 @@ void VR_EE_Step ()
 			// makevectors('0 1 0' * p.angles_y);
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 			// entity who = c == 1 ? m : p;
-			who = c == 1.0f ? m : p;
+			int who = c == 1.0f ? m : p;
 			// vector was = who.origin;
-			was = E (who)->origin;
+			glm::vec3 was = E (who)->origin;
 			// VR_EE_Teleport(who, c == 1 ? v_forward * 300 : v_forward * -300);
 			qc::VR_EE_Teleport (Ent (who), c == 1.0f ? G->v_forward * 300.0f : G->v_forward * -300.0f);
 			// VR_Test_Check(vlen(who.origin - was) > 250, sprintf("case %g: it went through the teleporter (%.0f units; solid %g, health %g)", c, vlen(who.origin - was), who.
@@ -581,15 +566,15 @@ void VR_EE_Step ()
 		if ((G->vr_et_s == 11.0f) && (t > 0.100000001f))
 		{
 			// entity seeker = vr_ee_m2;
-			seeker = G->vr_ee_m2.ofs ();
+			int seeker = G->vr_ee_m2.ofs ();
 			// seeker.nextthink = time + 1;
 			Ent (seeker).set (&qfields::nextthink, G->time + 1.0f);
 			// entity was = self;
-			was_77517 = G->self.ofs ();
+			int was_77517 = G->self.ofs ();
 			// self = seeker;
 			G->self = Ent (seeker);
 			// entity found = VR_AG_FindWeapon();
-			found = qc::VR_AG_FindWeapon ().ofs ();
+			int found = qc::VR_AG_FindWeapon ().ofs ();
 			// self = was;
 			G->self = Ent (was_77517);
 			// VR_Test_Check(found != vr_et_w, sprintf("an armed enemy doesn't look for one held (found %s)", found.classname));
@@ -615,7 +600,7 @@ void VR_EE_Step ()
 			// VR_Test_Check(!VR_EnemyWeapons_Counted(vr_et_w), "the drop cap doesn't count one left");
 			qc::VR_Test_Check (float (!qc::VR_EnemyWeapons_Counted (G->vr_et_w)), qstr::the_drop_cap_doesn_t_count_2);
 			// vr_et_w2 = CreateThrownWeapon(p, WID_SWORD, 0, WeaponInst_New(0), seeker.origin + '12 0 0', '0 0 0', '0 0 0', '0 0 0', FALSE, FALSE, 0);
-			t90 = qc::WeaponInst_New (0.0f).ofs ();
+			int t90 = qc::WeaponInst_New (0.0f).ofs ();
 			F (54559) = 0.0f;
 			F (54562) = 0.0f;
 			F (54605) = 0.0f;
@@ -638,13 +623,13 @@ void VR_EE_Step ()
 		if ((G->vr_et_s == 12.0f) && (t > 0.600000024f))
 		{
 			// entity was2 = self;
-			was2 = G->self.ofs ();
+			int was2 = G->self.ofs ();
 			// vr_ee_m2.nextthink = time + 1;
 			G->vr_ee_m2.set (&qfields::nextthink, G->time + 1.0f);
 			// self = vr_ee_m2;
 			G->self = G->vr_ee_m2;
 			// entity found2 = VR_AG_FindWeapon();
-			found2 = qc::VR_AG_FindWeapon ().ofs ();
+			int found2 = qc::VR_AG_FindWeapon ().ofs ();
 			// self = was2;
 			G->self = Ent (was2);
 			// VR_Test_Check(found2 == vr_et_w2, sprintf("the control: one lying at its feet it does (found %s, %g)", found2.classname, vr_et_w2.weapon));
@@ -752,8 +737,8 @@ void VR_EE_Step ()
 		t0 = (G->vr_et_s == 14.0f) && (t > 0.100000001f);
 		if (QI (t0))
 		{
-			v4 = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
-			     (E (G->self)->offhandpos * float (h == qk::cVR_OffHand));
+			glm::vec3 v4 = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
+			               (E (G->self)->offhandpos * float (h == qk::cVR_OffHand));
 			t2 = qbi::vlen (v4 - E (G->vr_et_w)->origin) > 2.0f;
 		}
 		if (t0 && t2 && (G->vr_et_v2 < 10.0f))
@@ -787,10 +772,10 @@ void VR_EE_Step ()
 		     (t > 0.5f)))
 		{
 			// VR_Test_Check(VRGetEntWeapon(p, h) == WID_SWORD, sprintf("a grip on it takes it (holds %g, %.1f from it)", VRGetEntWeapon(p, h), vlen(VRGetHandPos(h) - vr_et_w.
-			t10 = ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD;
-			t17 = (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand));
-			v10 = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
-			      (E (G->self)->offhandpos * float (h == qk::cVR_OffHand));
+			float t10 = ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD;
+			float t17 = (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand));
+			glm::vec3 v10 = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
+			                (E (G->self)->offhandpos * float (h == qk::cVR_OffHand));
 			F (OFS_RETURN) = qbi::vlen (v10 - E (G->vr_et_w)->origin);
 			bi::sprintf (qstr::a_grip_on_it_takes_it, t17, F (OFS_RETURN));
 			qc::VR_Test_Check (t10, Str (QI (F (OFS_RETURN))));
@@ -804,15 +789,15 @@ void VR_EE_Step ()
 	if ((c == 6.0f) || (c == 7.0f))
 	{
 		// float keeper = c == 6 ? off : h; // (the hand that stays on longer)
-		keeper = c == 6.0f ? off : h;
+		float keeper = c == 6.0f ? off : h;
 		// float first = c == 6 ? h : off;
-		first = c == 6.0f ? h : off;
+		float first = c == 6.0f ? h : off;
 		// if(vr_et_s == 3 && vr_et_v2 != -1)
 		if ((G->vr_et_s == 3.0f) && (G->vr_et_v2 != -1.0f))
 		{
 			// vector lineN = normalize(VR_Blow(h).mh_far - VR_Blow(h).mh_grip);
 			v9 = E (qc::VR_Blow (game::self (), h))->mh_far;
-			lineN = qbi::normalize (v9 - E (qc::VR_Blow (game::self (), h))->mh_grip);
+			glm::vec3 lineN = qbi::normalize (v9 - E (qc::VR_Blow (game::self (), h))->mh_grip);
 			// localcmd(sprintf("vr_mock_hand_glide 0\nvr_mock_hand_to off %v\n+graboff\n", vr_eh_start + lineN * 12));
 			bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_0_nl, G->vr_eh_start + (lineN * 12.0f)));
 			// vr_et_v2 = -1;
@@ -829,7 +814,7 @@ void VR_EE_Step ()
 			return;
 		}
 		// float wasS = vr_et_s;
-		wasS = G->vr_et_s;
+		float wasS = G->vr_et_s;
 		// if(vr_et_s < 10)
 		if (G->vr_et_s < 10.0f)
 		{
@@ -842,7 +827,7 @@ void VR_EE_Step ()
 			}
 			// vector lineM = normalize(VR_Blow(h).mh_far - VR_Blow(h).mh_grip);
 			v9 = E (qc::VR_Blow (game::self (), h))->mh_far;
-			lineM = qbi::normalize (v9 - E (qc::VR_Blow (game::self (), h))->mh_grip);
+			glm::vec3 lineM = qbi::normalize (v9 - E (qc::VR_Blow (game::self (), h))->mh_grip);
 			// bprint(sprintf("embededge: two hands: aiming %g, the other's grip %g\n", VRGet2HAiming(p), weaponanygrip(p, off)));
 			t18 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
 			bi::bprint (bi::sprintf (qstr::embededge_two_hands_aiming_g_the, t18, bi::weaponanygrip (Ent (p), off)));
@@ -859,7 +844,7 @@ void VR_EE_Step ()
 			bi::sprintf (qstr::a_two_handed_stab_both_on, E (G->vr_et_w)->vr_hold_hands, E (G->vr_et_w)->vr_hold_handle);
 			qc::VR_Test_Check (t18, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(VR_Hand_Kind(p, off) == VR_HOLD_EMBED && VR_Hand_HeldOff(p, off), "the other hand is held off too");
-			ternary_77532 = off == 0.0f ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main;
+			float ternary_77532 = off == 0.0f ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main;
 			qc::VR_Test_Check (float ((ternary_77532 == qk::VR_HOLD_EMBED) && qc::VR_Hand_HeldOff (Ent (p), off)),
 			                   qstr::the_other_hand_is_held_off);
 			// VR_Test_Check(ragdolltug(m, p, h, 1) >= 0 && ragdolltug(m, p, off, 1) < 0, sprintf("one spring, on the handle's hand (%g, %g)", ragdolltug(m, p, h, 1), ragdollt
@@ -984,7 +969,7 @@ void VR_EE_Step ()
 			                          0.0f),
 			                   qstr::a_body_knocked_down_held_by);
 			// VR_Test_Check(VR_EH_Blade() == vr_et_w, "held");
-			t95 = qc::VR_EH_Blade (game::self ()).ofs ();
+			int t95 = qc::VR_EH_Blade (game::self ()).ofs ();
 			qc::VR_Test_Check (float (t95 == G->vr_et_w.ofs ()), qstr::held);
 			// vr_et_at = VRGetHandPos(h);
 			G->vr_et_at = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
@@ -1031,7 +1016,7 @@ void VR_EE_Step ()
 		{
 			// VR_Test_Check(m.vr_knockdown && VR_EH_Blade() == vr_et_w, sprintf("stabbed again while it staggers: held (down %g)", m.vr_knockdown));
 			t19 = E (m)->vr_knockdown;
-			t20 = t19 != 0.0f;
+			float t20 = t19 != 0.0f;
 			if (QI (t20))
 			{
 				I (OFS_RETURN) = qc::VR_EH_Blade (game::self ()).ofs ();
@@ -1104,23 +1089,20 @@ void VR_EE_Rest ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EE_Rest);
 	float t9;
-	float t10;
-	float t, h, off, c, ternary_77508, t0;
-	int p, w, m, ternary_77507;
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// float t = time - vr_et_t0;
-	t = G->time - G->vr_et_t0;
+	float t = G->time - G->vr_et_t0;
 	// float h = cVR_MainHand;
-	h = qk::cVR_MainHand;
+	float h = qk::cVR_MainHand;
 	// float off = cVR_OffHand;
-	off = qk::cVR_OffHand;
+	float off = qk::cVR_OffHand;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade (game::self ()).ofs ();
+	int w = qc::VR_EH_Blade (game::self ()).ofs ();
 	// entity m = vr_et_m;
-	m = G->vr_et_m.ofs ();
+	int m = G->vr_et_m.ofs ();
 	// float c = vr_et_case;
-	c = G->vr_et_case;
+	float c = G->vr_et_case;
 	// if(c == 10 || c == 11)
 	if ((c == 10.0f) || (c == 11.0f))
 	{
@@ -1142,7 +1124,7 @@ void VR_EE_Rest ()
 		if ((G->vr_et_s == 10.0f) && (E (G->vr_et_w)->vr_stick_goal == 0.0f))
 		{
 			// VR_Test_Check(c == 10 ? !m.vr_knockdown : m.vr_knockdown, sprintf("standing or staggering as the case asks (%g)", m.vr_knockdown));
-			ternary_77507 = c == 10.0f ? QI (!E (m)->vr_knockdown) : QI (E (m)->vr_knockdown);
+			int ternary_77507 = c == 10.0f ? QI (!E (m)->vr_knockdown) : QI (E (m)->vr_knockdown);
 			bi::sprintf (qstr::standing_or_staggering_as_the_case, E (m)->vr_knockdown);
 			qc::VR_Test_Check (QF (ternary_77507), Str (QI (F (OFS_RETURN))));
 			// localcmd(sprintf("vr_mock_hand_to off %v\n", VR_ET_Chest(m) + '0 0 10'));
@@ -1168,7 +1150,7 @@ void VR_EE_Rest ()
 		{
 			// bprint(sprintf("embededge: case %g: the other hand's fist on it: its kind %g (foe %g, ragdoll %g), the blade %s, body down %g\n", c, VR_Hand_Kind(p, off), VR_HO
 			// w == world ? "not held" : "held", m.vr_knockdown));
-			ternary_77508 = off == 0.0f ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main;
+			float ternary_77508 = off == 0.0f ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main;
 			bi::bprint (bi::sprintf (qstr::embededge_case_g_the_other_hand,
 			                         c,
 			                         ternary_77508,
@@ -1177,8 +1159,8 @@ void VR_EE_Rest ()
 			                         w == G->world.ofs () ? qstr::not_held.id () : qstr::held.id (),
 			                         E (m)->vr_knockdown));
 			// VR_Test_Check(w == vr_et_w || VRGetEntWeapon(p, h) == WID_SWORD, sprintf("the blade held still, or in the hand (holds %g)", VRGetEntWeapon(p, h)));
-			t0 = w == G->vr_et_w.ofs () ||
-			     ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD;
+			float t0 = w == G->vr_et_w.ofs () ||
+			           ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD;
 			bi::sprintf (qstr::the_blade_held_still_or_in,
 			             (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)));
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -1279,8 +1261,8 @@ void VR_EE_Rest ()
 			                         E (w)->vr_hold_err,
 			                         float (w != G->world.ofs ())));
 			// VR_Test_Check(w == world || w.vr_stick_slide < vr_ee_real - 0.5 || fabs(w.vr_hold_err) > 1, sprintf("the pull counts (%.1f, %.1f)", w.vr_stick_slide, w.vr_hold_
-			t10 = ((w == G->world.ofs ()) || (E (w)->vr_stick_slide < (G->vr_ee_real - 0.5f))) ||
-			      qbi::fabs (E (w)->vr_hold_err) > 1.0f;
+			float t10 = ((w == G->world.ofs ()) || (E (w)->vr_stick_slide < (G->vr_ee_real - 0.5f))) ||
+			            qbi::fabs (E (w)->vr_hold_err) > 1.0f;
 			bi::sprintf (qstr::the_pull_counts_1f_1f, E (w)->vr_stick_slide, E (w)->vr_hold_err);
 			qc::VR_Test_Check (t10, Str (QI (F (OFS_RETURN))));
 			// localcmd("vr_slowmo 1\n");
@@ -1301,13 +1283,10 @@ void VR_EE_Scene ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EE_Scene);
-	float t90;
-	float t;
-	int p;
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// float t = time - vr_et_t0;
-	t = G->time - G->vr_et_t0;
+	float t = G->time - G->vr_et_t0;
 	// if(vr_et_s < 10)
 	if (G->vr_et_s < 10.0f)
 	{
@@ -1334,7 +1313,7 @@ void VR_EE_Scene ()
 	if ((G->vr_et_s == 11.0f) && (t > 0.200000003f))
 	{
 		// bprint(sprintf("embedsave: blade %s, hands %g, body down %g, spring %g\n", vr_et_w.netname, vr_et_w.vr_hold_hands, vr_et_m.vr_knockdown, ragdolltug(vr_et_m, p,
-		t90 = qc::ragdolltug (G->vr_et_m, Ent (p), 1.0f, 1.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6));
+		float t90 = qc::ragdolltug (G->vr_et_m, Ent (p), 1.0f, 1.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6));
 		bi::bprint (bi::sprintf (qstr::embedsave_blade_s_hands_g_body,
 		                         E (G->vr_et_w)->netname.bits (),
 		                         E (G->vr_et_w)->vr_hold_hands,
@@ -1357,29 +1336,23 @@ void VR_EE_After (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EE_After);
 	float t6;
-	float h, t, ternary, ternary_77505, t0;
-	int p, w, e;
-	glm::vec3 v10;
 	// entity p = self;
-	p = self.ofs ();
+	int p = self.ofs ();
 	// float h = cVR_MainHand;
-	h = qk::cVR_MainHand;
+	float h = qk::cVR_MainHand;
 	// float t = time - vr_et_t0;
-	t = G->time - G->vr_et_t0;
+	float t = G->time - G->vr_et_t0;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade (self).ofs ();
+	int w = qc::VR_EH_Blade (self).ofs ();
 	// if(vr_et_s == 0)
 	if (G->vr_et_s == 0.0f)
 	{
 		// vr_et_w = world;
 		G->vr_et_w = G->world;
 		// for(entity e = find(world, classname, "thrown_weapon"); e; e = find(e, classname, "thrown_weapon"))
-		e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
-		for (;;)
+		int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			// if(VR_AxeStick_IsStuck(e))
 			if (qc::VR_AxeStick_IsStuck (Ent (e)) != 0.0f)
 			{
@@ -1401,8 +1374,8 @@ void VR_EE_After (Ent self)
 			return;
 		}
 		// bprint(sprintf("embedafter: mode %g: hands %g, the hand's kind %g, body down %g, stagger %g, spring %g, holds %g\n", vr_ee_mode, vr_et_w.vr_hold_hands, VR_Hand_
-		ternary = h == qk::cVR_OffHand ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main;
-		t0 = qc::ragdolltug (G->vr_et_m, Ent (p), h, 1.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6));
+		float ternary = h == qk::cVR_OffHand ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main;
+		float t0 = qc::ragdolltug (G->vr_et_m, Ent (p), h, 1.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6));
 		bi::bprint (bi::sprintf (qstr::embedafter_mode_g_hands_g_the,
 		                         G->vr_ee_mode,
 		                         E (G->vr_et_w)->vr_hold_hands,
@@ -1469,8 +1442,8 @@ void VR_EE_After (Ent self)
 	{
 		// VR_Test_Check(w == vr_et_w, sprintf("a grip takes it again (kind %g, %.1f from it)", VR_Hand_Kind(p, h), vlen(VRGetHandPos(h) - vr_et_w.origin)));
 		t6 = w == G->vr_et_w.ofs ();
-		ternary_77505 = h == qk::cVR_OffHand ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main;
-		v10 = (self->handpos * float (h != qk::cVR_OffHand)) + (self->offhandpos * float (h == qk::cVR_OffHand));
+		float ternary_77505 = h == qk::cVR_OffHand ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main;
+		glm::vec3 v10 = (self->handpos * float (h != qk::cVR_OffHand)) + (self->offhandpos * float (h == qk::cVR_OffHand));
 		F (OFS_RETURN) = qbi::vlen (v10 - E (G->vr_et_w)->origin);
 		bi::sprintf (qstr::a_grip_takes_it_again_kind, ternary_77505, F (OFS_RETURN));
 		qc::VR_Test_Check (t6, Str (QI (F (OFS_RETURN))));
@@ -1522,33 +1495,29 @@ void VR_EE_Heavy ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EE_Heavy);
-	float h, t, t0, t1;
-	int p, w, m, best, e;
+	float t0;
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// float h = cVR_MainHand;
-	h = qk::cVR_MainHand;
+	float h = qk::cVR_MainHand;
 	// float t = time - vr_et_t0;
-	t = G->time - G->vr_et_t0;
+	float t = G->time - G->vr_et_t0;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade (game::self ()).ofs ();
+	int w = qc::VR_EH_Blade (game::self ()).ofs ();
 	// entity m = vr_et_m;
-	m = G->vr_et_m.ofs ();
+	int m = G->vr_et_m.ofs ();
 	// if(vr_et_s == 0 && vr_ee_target == world)
 	if ((G->vr_et_s == 0.0f) && (G->vr_ee_target == G->world))
 	{
 		// entity best = world;
-		best = G->world.ofs ();
+		int best = G->world.ofs ();
 		// for(entity e = nextent(world); e; e = nextent(e))
-		e = bi::nextent (G->world).ofs ();
-		for (;;)
+		int e = bi::nextent (G->world).ofs ();
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			// if((e.flags & FL_MONSTER) && e.health > 0 && (e.classname == "monster_ogre" || e.classname == "monster_shambler" || e.classname == "monster_boss" || e.classname
 			t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
-			t1 = (t0 != 0.0f) && (E (e)->health > 0.0f);
+			float t1 = (t0 != 0.0f) && (E (e)->health > 0.0f);
 			t0 = t0 && t1;
 			if (QI (t0))
 			{
@@ -1609,8 +1578,7 @@ void VR_EE_Heavy ()
 	if ((m != G->world.ofs ()) && (E (m)->health > 0.0f))
 	{
 		// m.nextthink = time + 0.5;
-		t1 = QF (QCPP_ADDRESS (m, fld::nextthink, 301177));
-		QCPP_STOREP (QI (t1), QI (G->time + 0.5f));
+		QSETF (m, fld::nextthink, 301177, G->time + 0.5f);
 		// m.velocity = '0 0 0';
 		Ent (m).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
@@ -1756,10 +1724,8 @@ void VR_EE_Ask (float ask)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EE_Ask);
-	float wid, ternary_77503;
-	int p, ternary;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// vr_eh_home = p.origin;
 	G->vr_eh_home = E (p)->origin;
 	// vr_ee_offhome = VRGetEntHandPos(p, cVR_OffHand);
@@ -1830,10 +1796,10 @@ void VR_EE_Ask (float ask)
 		// VR_Test_BeginFlags("embedlevel", VR_TEST_LOUD);
 		qc::VR_Test_BeginFlags (qstr::embedlevel, qk::VR_TEST_LOUD);
 		// float wid = VRGetEntWeapon(p, cVR_MainHand);
-		wid = E (p)->weapon + (E (p)->weapon2 * 0.0f);
+		float wid = E (p)->weapon + (E (p)->weapon2 * 0.0f);
 		// bprint(sprintf("embedlevel: main hand holds %g (%s), kind %g, sword %g; thrown weapons in this level: %g\n", wid, wid == WID_SWORD ? "the sword" : "not the swor
-		ternary = wid == WID_SWORD ? qstr::the_sword.id () : qstr::not_the_sword.id ();
-		ternary_77503 = I (616) ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main;
+		int ternary = wid == WID_SWORD ? qstr::the_sword.id () : qstr::not_the_sword.id ();
+		float ternary_77503 = I (616) ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main;
 		bi::find (G->world, fld::classname, qstr::thrown_weapon);
 		bi::bprint (bi::sprintf (qstr::embedlevel_main_hand_holds_g_s,
 		                         wid,

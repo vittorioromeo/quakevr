@@ -245,10 +245,9 @@ void oncount_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::oncount_use);
-	float t90;
 	const Ent self = game::self ();
 	// if(counter_GetCount(other) == self.count)
-	t90 = qc::counter_GetCount (G->other);
+	float t90 = qc::counter_GetCount (G->other);
 	if (t90 == self->count)
 	{
 		// activator = other;

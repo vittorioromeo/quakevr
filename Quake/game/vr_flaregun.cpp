@@ -161,17 +161,17 @@ glm::vec3 VR_FlareGun_Muzzle (Ent self, float xHand, float xBarrel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlareGun_Muzzle);
-	float k, ternary;
-	glm::vec3 m;
+	float ternary;
 	// makevectors(VRGetWeaponFireRot(xHand));
 	bi::makevectors (qc::VRGetWeaponFireRot (self, xHand));
 	// vector m = VRGetMuzzlePos(xHand);
-	m = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) + (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
+	glm::vec3 m = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
+	              (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
 	// if(xBarrel > 0)
 	if (xBarrel > 0.0f)
 	{
 		// float k = weaponvalue("progs/v_flaregun.mdl", "scale"); // (its Scale: quakevr/data/weapons.txt, slot 37)
-		k = bi::weaponvalue (qstr::progs_v_flaregun_mdl, qstr::scale);
+		float k = bi::weaponvalue (qstr::progs_v_flaregun_mdl, qstr::scale);
 		// m = m - v_up * (VR_FLAREGUN_BARREL_GAP * (k > 0 ? k : 0.45));
 		if (k > 0.0f)
 		{
@@ -192,12 +192,11 @@ void VR_Flare_Log (Ent f, game::Str xWhy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Flare_Log);
-	float t90;
 	// if(cvar_hget(cvarh_developer))
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
 		// f.vr_flare_state, max(0, f.vr_flare_end - time)));
-		t90 = qbi::max_ (0.0f, E (f)->vr_flare_end - G->time);
+		float t90 = qbi::max_ (0.0f, E (f)->vr_flare_end - G->time);
 		bi::dprint (bi::sprintf (qstr::flaregun_flare_s_at_v_state, xWhy, E (f)->origin, E (f)->vr_flare_state, t90));
 	}
 	// };
@@ -245,7 +244,6 @@ void VR_Flare_Stick (Ent f, glm::vec3 n, glm::vec3 dir, float xKeepEnd)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Flare_Stick);
-	glm::vec3 a;
 	// f.vr_flare_state = VR_FLARE_STUCK;
 	f.set (&qfields::vr_flare_state, qk::VR_FLARE_STUCK);
 	// f.movetype = MOVETYPE_NONE;
@@ -264,7 +262,7 @@ void VR_Flare_Stick (Ent f, glm::vec3 n, glm::vec3 dir, float xKeepEnd)
 	if (n.z > 0.699999988f)
 	{
 		// vector a = vectoangles(dir);
-		a = bi::vectoangles (dir);
+		glm::vec3 a = bi::vectoangles (dir);
 		// f.angles = '0 0 0';
 		f.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// f.angles_y = a_y;
@@ -298,7 +296,6 @@ void VR_Flare_Drop (Ent f, Ent xFrom)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Flare_Drop);
-	glm::vec3 v;
 	// f.vr_flare_state = VR_FLARE_FALLING;
 	f.set (&qfields::vr_flare_state, qk::VR_FLARE_FALLING);
 	// f.movetype = MOVETYPE_TOSS;
@@ -308,7 +305,7 @@ void VR_Flare_Drop (Ent f, Ent xFrom)
 	// f.owner = xFrom; // (it passes through what it dropped off)
 	f.set (&qfields::owner, xFrom);
 	// vector v = f.velocity * -0.08;
-	v = E (f)->velocity * -0.0799999982f;
+	glm::vec3 v = E (f)->velocity * -0.0799999982f;
 	// v_z = 40;
 	v.z = 40.0f;
 	// f.velocity = v;
@@ -353,15 +350,14 @@ void VR_Flare_Strike (Ent f, Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Flare_Strike);
-	float dmg, burn;
 	// f.vr_flare_struck = TRUE;
 	f.set (&qfields::vr_flare_struck, 1.0f);
 	// vr_fg_hits++;
 	G->vr_fg_hits = G->vr_fg_hits + 1.0f;
 	// float dmg = VR_WpnDmg(f.owner, cvarh_vr_dmg_flaregun, 6);
-	dmg = qc::VR_WpnDmg (E (f)->owner, G->cvarh_vr_dmg_flaregun, 6.0f);
+	float dmg = qc::VR_WpnDmg (E (f)->owner, G->cvarh_vr_dmg_flaregun, 6.0f);
 	// float burn = cvar_hget(cvarh_vr_flare_burn) != 0;
-	burn = qbi::cvar_hget (G->cvarh_vr_flare_burn) != 0.0f;
+	float burn = qbi::cvar_hget (G->cvarh_vr_flare_burn) != 0.0f;
 	// VR_Flare_Ignite(f, e); // (before its damage: a piece it lights burns, not bursts)
 	qc::VR_Flare_Ignite (f, e);
 	// if(burn && (e.th_die == barrel_explode || e.classname == "misc_explobox" || e.classname == "misc_explobox2"))
@@ -401,8 +397,6 @@ void VR_Flare_Touch ()
 	const FnFrame frame (fnum::VR_Flare_Touch);
 	const Ent self = game::self ();
 	float t1 = F (77509); // (read before written on a path: the VM's slot)
-	float t0;
-	glm::vec3 dir, n;
 	// if(VR_OwnerSpared(other))
 	if (qc::VR_OwnerSpared (self, G->other) != 0.0f)
 	{
@@ -410,7 +404,7 @@ void VR_Flare_Touch ()
 		return;
 	}
 	// if(other.solid == SOLID_TRIGGER || self.vr_flare_state == VR_FLARE_STUCK)
-	t0 = E (G->other)->solid == qk::SOLID_TRIGGER;
+	float t0 = E (G->other)->solid == qk::SOLID_TRIGGER;
 	if (!QI (t0))
 	{
 		t1 = self->vr_flare_state == qk::VR_FLARE_STUCK;
@@ -433,7 +427,7 @@ void VR_Flare_Touch ()
 		return;
 	}
 	// vector dir = normalize(self.velocity);
-	dir = qbi::normalize (self->velocity);
+	glm::vec3 dir = qbi::normalize (self->velocity);
 	// if(dir == '0 0 0')
 	if (qveq (dir, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -480,7 +474,7 @@ void VR_Flare_Touch ()
 	// traceline(self.origin - dir * 8, self.origin + dir * 8, TRUE, self);
 	bi::traceline (self->origin - (dir * 8.0f), self->origin + (dir * 8.0f), 1.0f, G->self);
 	// vector n = trace_fraction < 1 ? trace_plane_normal : -dir;
-	n = G->trace_fraction < 1.0f ? G->trace_plane_normal : glm::vec3 (0.0f, 0.0f, 0.0f) - dir;
+	glm::vec3 n = G->trace_fraction < 1.0f ? G->trace_plane_normal : glm::vec3 (0.0f, 0.0f, 0.0f) - dir;
 	// if(trace_fraction < 1)
 	if (G->trace_fraction < 1.0f)
 	{
@@ -509,7 +503,6 @@ void VR_Flare_Drift (Ent f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Flare_Drift);
-	glm::vec3 v;
 	// f.vr_flare_state = VR_FLARE_AIR;
 	f.set (&qfields::vr_flare_state, qk::VR_FLARE_AIR);
 	// f.skin = VR_FLARE_AIR;
@@ -517,7 +510,7 @@ void VR_Flare_Drift (Ent f)
 	// f.movetype = MOVETYPE_FLY;
 	f.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// vector v = f.velocity * 0.05;
-	v = E (f)->velocity * 0.0500000007f;
+	glm::vec3 v = E (f)->velocity * 0.0500000007f;
 	// v_z = -max(1, cvar_hget(cvarh_vr_flare_air_fall));
 	v.z = 0.0f - qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_flare_air_fall));
 	// f.velocity = v;
@@ -540,42 +533,35 @@ float VR_Flare_RagdollHit (Ent f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Flare_RagdollHit);
-	float len, n, i, t1;
-	int r, t0;
-	glm::vec3 a, b, p;
 	// vector a = f.vr_flare_last;
-	a = E (f)->vr_flare_last;
+	glm::vec3 a = E (f)->vr_flare_last;
 	// vector b = f.origin;
-	b = E (f)->origin;
+	glm::vec3 b = E (f)->origin;
 	// f.vr_flare_last = b;
 	f.set (&qfields::vr_flare_last, b);
 	// float len = vlen(b - a);
-	len = qbi::vlen (b - a);
+	float len = qbi::vlen (b - a);
 	// if(len <= 0 || f.vr_flare_struck)
-	t1 = E (f)->vr_flare_struck;
+	float t1 = E (f)->vr_flare_struck;
 	if ((len <= 0.0f) || t1)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// float n = ceil(len / 8);
-	n = qbi::ceil (len / 8.0f);
+	float n = qbi::ceil (len / 8.0f);
 	// for(float i = 1; i <= n; i++)
-	i = 1.0f;
-	for (;;)
+	float i = 1.0f;
+	while (frame.turn () && (i <= n))
 	{
-		frame.loop ();
-		if (!(i <= n))
-			break;
 		// vector p = a + (b - a) * (i / n);
-		p = a + ((b - a) * (i / n));
+		glm::vec3 p = a + ((b - a) * (i / n));
 		// entity r = ragdollinbox(p - '4 4 4', p + '4 4 4', world);
-		r = bi::ragdollinbox (p - glm::vec3 (4.0f, 4.0f, 4.0f), p + glm::vec3 (4.0f, 4.0f, 4.0f), G->world).ofs ();
+		int r = bi::ragdollinbox (p - glm::vec3 (4.0f, 4.0f, 4.0f), p + glm::vec3 (4.0f, 4.0f, 4.0f), G->world).ofs ();
 		// while(r != world && (r == f.owner || !(r.flags & FL_MONSTER)))
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
-			t0 = QI (r != G->world.ofs ());
+			int t0 = QI (r != G->world.ofs ());
 			if (t0)
 			{
 				t1 = r == E (f)->owner.ofs () || !(float)((int)E (r)->flags & (int)qk::FL_MONSTER);
@@ -634,7 +620,6 @@ void VR_Flare_Think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Flare_Think);
 	const Ent self = game::self ();
-	float left, t, fall, t0;
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// if(time >= self.vr_flare_end)
@@ -646,7 +631,7 @@ void VR_Flare_Think ()
 		return;
 	}
 	// float left = self.vr_flare_end - time;
-	left = self->vr_flare_end - G->time;
+	float left = self->vr_flare_end - G->time;
 	// self.alpha = left < VR_FLARE_FADE ? max(0.05, left / VR_FLARE_FADE) : 1;
 	self.set (&qfields::alpha, left < qk::VR_FLARE_FADE ? qbi::max_ (0.0500000007f, left / qk::VR_FLARE_FADE) : 1.0f);
 	// if(self.vr_flare_state == VR_FLARE_FLYING)
@@ -665,7 +650,7 @@ void VR_Flare_Think ()
 			self.set (&qfields::angles, bi::vectoangles (self->velocity));
 		}
 		// if(self.vr_flare_up && self.velocity_z <= 0 && time - self.vr_flare_born > 0.2)
-		t0 = self->vr_flare_up;
+		float t0 = self->vr_flare_up;
 		if (!(t0 && (t0 != 0.0f) && (self->velocity.z <= 0.0f) && ((G->time - self->vr_flare_born) > 0.200000003f)))
 		{
 			return;
@@ -679,9 +664,9 @@ void VR_Flare_Think ()
 	if (self->vr_flare_state == qk::VR_FLARE_AIR)
 	{
 		// float t = time - self.vr_flare_born;
-		t = G->time - self->vr_flare_born;
+		float t = G->time - self->vr_flare_born;
 		// float fall = max(1, cvar_hget(cvarh_vr_flare_air_fall));
-		fall = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_flare_air_fall));
+		float fall = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_flare_air_fall));
 		// self.velocity_x = self.velocity_x * 0.9 + sin(t * 1.3 + self.vr_flare_phase) * fall * 0.015; // (about 0.15 of its fall at most)
 		QSETF (G->self,
 		       fld::velocity,
@@ -705,9 +690,8 @@ Ent VR_Flare_Launch (Ent self, glm::vec3 xFrom, glm::vec3 xDir, float xSpeed, gl
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Flare_Launch);
-	int f;
 	// entity f = spawn();
-	f = bi::spawn ().ofs ();
+	int f = bi::spawn ().ofs ();
 	// f.classname = "vr_flare";
 	Ent (f).set (&qfields::classname, qstr::vr_flare);
 	// f.owner = self;
@@ -773,11 +757,9 @@ void W_FireFlareGun (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::W_FireFlareGun);
-	float clip, player, barrel, speed, d, g_, vol, ternary_77522, t3, t4;
-	int f, ternary_77521;
-	glm::vec3 from, dir, carried;
+	glm::vec3 from;
 	// float clip = VRGetWeaponClip(xHand);
-	clip = qc::VRGetWeaponClip (self, xHand);
+	float clip = qc::VRGetWeaponClip (self, xHand);
 	// if(clip < 1)
 	if (clip < 1.0f)
 	{
@@ -785,9 +767,9 @@ void W_FireFlareGun (Ent self, float xHand)
 		return;
 	}
 	// float player = (self.flags & FL_CLIENT) != 0;
-	player = (float)((int)self->flags & (int)qk::FL_CLIENT) != 0.0f;
+	float player = (float)((int)self->flags & (int)qk::FL_CLIENT) != 0.0f;
 	// float barrel = clip >= VR_FlareGun_Barrels() ? 0 : 1; // (2 left: the top's; 1: the bottom's)
-	barrel = clip >= qc::VR_FlareGun_Barrels () ? 0.0f : 1.0f;
+	float barrel = clip >= qc::VR_FlareGun_Barrels () ? 0.0f : 1.0f;
 	// if(player)
 	if (player != 0.0f)
 	{
@@ -804,17 +786,17 @@ void W_FireFlareGun (Ent self, float xHand)
 		       (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
 		// vector dir = v_forward;
 	}
-	dir = G->v_forward;
+	glm::vec3 dir = G->v_forward;
 	// float speed = max(100, cvar_hget(cvarh_vr_flaregun_speed));
-	speed = qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_flaregun_speed));
+	float speed = qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_flaregun_speed));
 	// if(!player && self.enemy)
 	if ((!player) && self->enemy.bits ())
 	{
 		// float d = vlen(self.enemy.origin - from);
-		d = qbi::vlen (E (self->enemy)->origin - from);
+		float d = qbi::vlen (E (self->enemy)->origin - from);
 		// float g = max(0.01, cvar_hget(cvarh_vr_flaregun_gravity)) * cvar_hget(cvarh_sv_gravity);
-		g_ = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_flaregun_gravity)) *
-		     qbi::cvar_hget (G->cvarh_sv_gravity);
+		float g_ = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_flaregun_gravity)) *
+		           qbi::cvar_hget (G->cvarh_sv_gravity);
 		// dir_z = dir_z + min(0.2, g * d / (2 * speed * speed));
 		dir.z = dir.z + qbi::min_ (0.200000003f, (g_ * d) / ((2.0f * speed) * speed));
 		// dir = normalize(dir);
@@ -822,9 +804,9 @@ void W_FireFlareGun (Ent self, float xHand)
 	}
 	// float vol = max(0, min(4, cvar_hget(cvarh_vr_flaregun_volume)));
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_flaregun_volume);
-	vol = qbi::max_ (0.0f, qbi::min_ (4.0f, F (OFS_RETURN)));
+	float vol = qbi::max_ (0.0f, qbi::min_ (4.0f, F (OFS_RETURN)));
 	// sound_pitch(self, VRGetGunChannel(xHand), "weapons/grenade.wav", vol, ATTN_NORM, 122 + crandom() * 4);
-	t4 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
+	float t4 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
 	qc::sound_pitch (self, t4, qstr::weapons_grenade_wav, vol, qk::ATTN_NORM, 122.0f + (qc::crandom () * 4.0f));
 	// sound_pitch(self, CHAN_AUTO, "weapons/sgun1.wav", vol * 0.35, ATTN_NORM, 140 + crandom() * 6);
 	qc::sound_pitch (self,
@@ -834,9 +816,10 @@ void W_FireFlareGun (Ent self, float xHand)
 	                 qk::ATTN_NORM,
 	                 140.0f + (qc::crandom () * 6.0f));
 	// vector carried = player ? vrProjectileVelocity(xHand, VR_PROJK_LOBBED) : '0 0 0';
-	carried = player != 0.0f ? qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_LOBBED) : glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 carried = player != 0.0f ? qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_LOBBED)
+	                                   : glm::vec3 (0.0f, 0.0f, 0.0f);
 	// entity f = VR_Flare_Launch(from, dir, speed, carried);
-	f = qc::VR_Flare_Launch (self, from, dir, speed, carried).ofs ();
+	int f = qc::VR_Flare_Launch (self, from, dir, speed, carried).ofs ();
 	// if(player)
 	if (player != 0.0f)
 	{
@@ -888,7 +871,7 @@ void W_FireFlareGun (Ent self, float xHand)
 		G->vr_fg_lastbarrel = barrel;
 	}
 	// if(cvar_hget(cvarh_vr_debug_shots) || cvar_hget(cvarh_developer))
-	t3 = qbi::cvar_hget (G->cvarh_vr_debug_shots);
+	float t3 = qbi::cvar_hget (G->cvarh_vr_debug_shots);
 	if (!(t3 != 0.0f))
 	{
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_developer);
@@ -897,8 +880,8 @@ void W_FireFlareGun (Ent self, float xHand)
 	{
 		// dprint(sprintf("flaregun: hand %g fired its %s barrel from %v at %v, %g left\n", xHand, barrel ? "bottom" : "top",
 		// from, f.velocity, player ? VRGetWeaponClip(xHand) : clip - 1));
-		ternary_77521 = barrel != 0.0f ? qstr::bottom.id () : qstr::top.id ();
-		ternary_77522 = player != 0.0f ? qc::VRGetWeaponClip (self, xHand) : clip - 1.0f;
+		int ternary_77521 = barrel != 0.0f ? qstr::bottom.id () : qstr::top.id ();
+		float ternary_77522 = player != 0.0f ? qc::VRGetWeaponClip (self, xHand) : clip - 1.0f;
 		bi::dprint (
 		    bi::sprintf (qstr::flaregun_hand_g_fired_its_s, xHand, ternary_77521, from, E (f)->velocity, ternary_77522));
 	}
@@ -910,10 +893,8 @@ void VR_FlareGun_Attack (Ent self, float xHand, float, int xOutAttackFinished)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlareGun_Attack);
-	float t90;
-	float rearm, cool, t3;
 	// float rearm = VR_IMPL_SELECT(xHand, self.vr_fg_rearm2, self.vr_fg_rearm);
-	rearm = (self->vr_fg_rearm * (xHand != qk::cVR_OffHand)) + (self->vr_fg_rearm2 * (xHand == qk::cVR_OffHand));
+	float rearm = (self->vr_fg_rearm * (xHand != qk::cVR_OffHand)) + (self->vr_fg_rearm2 * (xHand == qk::cVR_OffHand));
 	// if(rearm && !(VR_Haste_FullAuto(self) && VRGetWeaponClip(xHand) >= 1))
 	if (rearm && !(qc::VR_Haste_FullAuto (self) && (qc::VRGetWeaponClip (self, xHand) >= 1.0f)))
 	{
@@ -930,7 +911,7 @@ void VR_FlareGun_Attack (Ent self, float xHand, float, int xOutAttackFinished)
 		self.set (&qfields::vr_fg_rearm, 1.0f);
 		// float cool = max(0.05, cvar_hget(cvarh_vr_flaregun_cooldown));
 	}
-	cool = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_flaregun_cooldown));
+	float cool = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_flaregun_cooldown));
 	// if(VRGetWeaponClip(xHand) < 1)
 	if (qc::VRGetWeaponClip (self, xHand) < 1.0f)
 	{
@@ -948,7 +929,7 @@ void VR_FlareGun_Attack (Ent self, float xHand, float, int xOutAttackFinished)
 		G->vr_fg_dry = G->vr_fg_dry + 1.0f;
 		qc::VR_OneUse_SpentIn (self, xHand, true); // the one-use weapons' spent tell again (oneusecues)
 		// if(cvar_hget(cvarh_vr_debug_shots) || cvar_hget(cvarh_developer))
-		t3 = qbi::cvar_hget (G->cvarh_vr_debug_shots);
+		float t3 = qbi::cvar_hget (G->cvarh_vr_debug_shots);
 		if (!(t3 != 0.0f))
 		{
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_developer);
@@ -972,7 +953,7 @@ void VR_FlareGun_Attack (Ent self, float xHand, float, int xOutAttackFinished)
 	// W_FireFlareGun(xHand);
 	qc::W_FireFlareGun (self, xHand);
 	// *xOutAttackFinished = time + RuneApplyHell(cool, self);
-	t90 = qc::RuneApplyHell (cool, self);
+	float t90 = qc::RuneApplyHell (cool, self);
 	QCPP_STOREP (xOutAttackFinished, QI (G->time + t90));
 	if (qc::VRGetWeaponClip (self, xHand) < 1.0f)
 	{
@@ -986,7 +967,6 @@ void VR_FlareGun_HandFrame (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlareGun_HandFrame);
-	float at, b;
 	// if(VRGetWeapon(xHand) != WID_FLAREGUN)
 	if (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != WID_FLAREGUN)
 	{
@@ -1018,12 +998,12 @@ void VR_FlareGun_HandFrame (Ent self, float xHand)
 			// float at = VR_IMPL_SELECT(xHand, self.vr_fg_smoke2, self.vr_fg_smoke);
 		}
 	}
-	at = (self->vr_fg_smoke * (xHand != qk::cVR_OffHand)) + (self->vr_fg_smoke2 * (xHand == qk::cVR_OffHand));
+	float at = (self->vr_fg_smoke * (xHand != qk::cVR_OffHand)) + (self->vr_fg_smoke2 * (xHand == qk::cVR_OffHand));
 	// if(at > 0 && time >= at)
 	if ((at > 0.0f) && (G->time >= at))
 	{
 		// float b = VR_IMPL_SELECT(xHand, self.vr_fg_barrel2, self.vr_fg_barrel);
-		b = (self->vr_fg_barrel * (xHand != qk::cVR_OffHand)) + (self->vr_fg_barrel2 * (xHand == qk::cVR_OffHand));
+		float b = (self->vr_fg_barrel * (xHand != qk::cVR_OffHand)) + (self->vr_fg_barrel2 * (xHand == qk::cVR_OffHand));
 		// particle2(VR_FlareGun_Muzzle(xHand, b), '0 0 0', QVR_PARTICLE_PRESET_SMOKE, 3);
 		QSETV (OFS_PARM0, qc::VR_FlareGun_Muzzle (self, xHand, b));
 		QSETV (OFS_PARM1, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -1060,9 +1040,6 @@ Ent VR_FlareGun_Spawn (Ent xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 x
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlareGun_Spawn);
-	float t90;
-	float t0;
-	glm::vec3 ternary;
 	// if(xAngles == '0 0 0')
 	if (qveq (xAngles, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -1071,10 +1048,10 @@ Ent VR_FlareGun_Spawn (Ent xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 x
 	}
 	// return CreateThrownWeapon(xFrom, WID_FLAREGUN, 0 /* weaponflags ./, WeaponInst_New(xClip),
 	// xVel, xVel == '0 0 0' ? '0 0 0' : randomVec(60),
-	t0 = qc::WeaponInst_New (xClip).bits ();
+	float t0 = qc::WeaponInst_New (xClip).bits ();
 	// WeaponIdToThrowDamage(WID_FLAREGUN));
-	ternary = qveq (xVel, glm::vec3 (0.0f, 0.0f, 0.0f)) ? glm::vec3 (0.0f, 0.0f, 0.0f) : qc::randomVec (60.0f);
-	t90 = qc::WeaponIdToThrowDamage (30.0f);
+	glm::vec3 ternary = qveq (xVel, glm::vec3 (0.0f, 0.0f, 0.0f)) ? glm::vec3 (0.0f, 0.0f, 0.0f) : qc::randomVec (60.0f);
+	float t90 = qc::WeaponIdToThrowDamage (30.0f);
 	F (54559) = 0.0f;
 	F (54562) = 0.0f;
 	F (54605) = t90;
@@ -1086,8 +1063,6 @@ void VR_FlareGun_OnCrate (Ent xCrate, float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlareGun_OnCrate);
-	float t90;
-	int g_;
 	// if(!(cratecrowbar(i) & CRATETOP_FLAREGUN))
 	bi::cratecrowbar (i);
 	if (!QI ((float)((int)F (OFS_RETURN) & (int)qk::CRATETOP_FLAREGUN)))
@@ -1096,9 +1071,9 @@ void VR_FlareGun_OnCrate (Ent xCrate, float i)
 		return;
 	}
 	// entity g = VR_FlareGun_Spawn(xCrate, xCrate.origin, '0 0 90', '0 0 0', VR_FlareGun_Barrels());
-	t90 = qc::VR_FlareGun_Barrels ();
-	g_ = qc::VR_FlareGun_Spawn (xCrate, E (xCrate)->origin, glm::vec3 (0.0f, 0.0f, 90.0f), glm::vec3 (0.0f, 0.0f, 0.0f), t90)
-	         .ofs ();
+	float t90 = qc::VR_FlareGun_Barrels ();
+	int g_ = qc::VR_FlareGun_Spawn (xCrate, E (xCrate)->origin, glm::vec3 (0.0f, 0.0f, 90.0f), glm::vec3 (0.0f, 0.0f, 0.0f), t90)
+	             .ofs ();
 	// if(!g || !cratecrowbarput(g, i, CRATETOP_FLAREGUN))
 	if (QCPP_ENOT (g_) || !bi::cratecrowbarput (Ent (g_), i, qk::CRATETOP_FLAREGUN))
 	{

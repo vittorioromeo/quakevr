@@ -86,12 +86,10 @@ void cu_Killed (Ent cu_targ, Ent cu_attacker, float cu_dmgtype)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Killed);
-	float t1;
-	int cu_oself;
 	// cu_activator = cu_attacker; // catches a lot of misc cases like a shootable door firing a trigger_secret
 	G->cu_activator = cu_attacker;
 	// cu_oself = self;
-	cu_oself = G->self.ofs ();
+	int cu_oself = G->self.ofs ();
 	// self = cu_targ;
 	G->self = cu_targ;
 	// if (self.health < -99)
@@ -130,15 +128,13 @@ void cu_Killed (Ent cu_targ, Ent cu_attacker, float cu_dmgtype)
 		if (QCPP_SEQ (E (G->self)->classname, qstr::player))
 		{
 			// cu_attacker.frags -= 5;
-			t1 = QF (QCPP_ADDRESS (cu_attacker, fld::frags, 787321));
-			QCPP_STOREP (QI (t1), QI (E (cu_attacker)->frags - 5.0f));
+			QSETF (cu_attacker, fld::frags, 787321, E (cu_attacker)->frags - 5.0f);
 			// else
 			// cu_attacker.frags += 1;
 		}
 		else
 		{
-			t1 = QF (QCPP_ADDRESS (cu_attacker, fld::frags, 787326));
-			QCPP_STOREP (QI (t1), QI (E (cu_attacker)->frags + 1.0f));
+			QSETF (cu_attacker, fld::frags, 787326, E (cu_attacker)->frags + 1.0f);
 			// if (self.classname != "player" && self.cu_customflags & cu_CFL_PLUNGE)
 		}
 	}
@@ -216,7 +212,6 @@ void cu_ApplyMultiDamage (float cu_dmgtype)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ApplyMultiDamage);
-	int cu_head;
 	// if (!cu_multi_ent)
 	if (!G->cu_multi_ent)
 	{
@@ -224,13 +219,10 @@ void cu_ApplyMultiDamage (float cu_dmgtype)
 		return;
 	}
 	// cu_head = cu_multi_ent;
-	cu_head = G->cu_multi_ent.ofs ();
+	int cu_head = G->cu_multi_ent.ofs ();
 	// while (cu_head) {
-	for (;;)
+	while (frame.turn () && cu_head)
 	{
-		frame.loop ();
-		if (!cu_head)
-			break;
 		// cu_T_Damage (cu_head, self, self, cu_head.cu_multi_dmg, cu_dmgtype);
 		qc::cu_T_Damage (Ent (cu_head), G->self, G->self, E (cu_head)->cu_multi_dmg, cu_dmgtype);
 		// cu_head.cu_multi_dmg = 0;
@@ -273,11 +265,8 @@ void cu_AddMultiDamage (Ent cu_hit, float cu_damage)
 		// cu_head = cu_multi_ent;
 		cu_head = G->cu_multi_ent.ofs ();
 		// while (cu_head) {
-		for (;;)
+		while (frame.turn () && cu_head)
 		{
-			frame.loop ();
-			if (!cu_head)
-				break;
 			// if (cu_head == cu_hit) break;
 			if (cu_head == cu_hit.ofs ())
 			{
@@ -316,7 +305,6 @@ float cu_CanDamage (Ent self, Ent cu_targ, glm::vec3 cu_srcorg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CanDamage);
-	float cu_dist;
 	glm::vec3 cu_corner;
 	// if (cu_targ.movetype == cu_MOVETYPE_PUSH)
 	if (E (cu_targ)->movetype == qk::MOVETYPE_PUSH)
@@ -347,7 +335,7 @@ float cu_CanDamage (Ent self, Ent cu_targ, glm::vec3 cu_srcorg)
 		return 0.0f;
 	}
 	// cu_dist = vlen(cu_srcorg - cu_targ.origin);
-	cu_dist = qbi::vlen (cu_srcorg - E (cu_targ)->origin);
+	float cu_dist = qbi::vlen (cu_srcorg - E (cu_targ)->origin);
 	// if (cu_dist > 512)
 	if (cu_dist > 512.0f)
 	{
@@ -439,7 +427,6 @@ float cu_DamageCanKill (Ent cu_targ, float cu_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_DamageCanKill);
-	float t90;
 	// if (cu_damage <= 0) return cu_FALSE;
 	if (cu_damage <= 0.0f)
 	{
@@ -457,7 +444,7 @@ float cu_DamageCanKill (Ent cu_targ, float cu_damage)
 		return 0.0f;
 	}
 	// return (cu_ArmorSave(cu_targ, cu_damage) + cu_targ.health <= cu_damage);
-	t90 = qc::cu_ArmorSave (cu_targ, cu_damage, 0.0f);
+	float t90 = qc::cu_ArmorSave (cu_targ, cu_damage, 0.0f);
 	return (t90 + E (cu_targ)->health) <= cu_damage;
 }
 
@@ -466,7 +453,7 @@ float cu_ArmorSave (Ent cu_targ, float cu_damage, float cu_dmgtype)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ArmorSave);
-	float cu_save, cu_savefrac, t0;
+	float cu_save;
 	// if (!cu_damage) return 0;
 	if (!QI (cu_damage))
 	{
@@ -485,7 +472,7 @@ float cu_ArmorSave (Ent cu_targ, float cu_damage, float cu_dmgtype)
 		return 0.0f;
 	}
 	// if (cu_targ.flags & cu_FL_GODMODE || cu_has_invuln(cu_targ) )
-	t0 = (float)((int)E (cu_targ)->flags & (int)qk::FL_GODMODE);
+	float t0 = (float)((int)E (cu_targ)->flags & (int)qk::FL_GODMODE);
 	if (!(t0 != 0.0f))
 	{
 		F (OFS_RETURN) = qc::cu_has_invuln (cu_targ);
@@ -496,7 +483,7 @@ float cu_ArmorSave (Ent cu_targ, float cu_damage, float cu_dmgtype)
 		return 0.0f;
 	}
 	// cu_savefrac = cu_targ.armortype * cu_damage;
-	cu_savefrac = E (cu_targ)->armortype * cu_damage;
+	float cu_savefrac = E (cu_targ)->armortype * cu_damage;
 	// if (cu_targ.classname == "player")
 	if (QCPP_SEQ (E (cu_targ)->classname, qstr::player))
 	{
@@ -527,7 +514,6 @@ void cu_T_ReactToDamage (Ent cu_attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_T_ReactToDamage);
-	float t0;
 	// if (!(cu_attacker.flags & (cu_FL_MONSTER|cu_FL_CLIENT))) break;
 	if (!QI ((float)((int)E (cu_attacker)->flags & (int)40.0f)))
 	{
@@ -617,7 +603,7 @@ void cu_T_ReactToDamage (Ent cu_attacker)
 	if ((float)((int)E (G->self)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		// (cu_attacker.flags & (cu_FL_MONSTER|cu_FL_CLIENT)), // waketarget if attacker isn't world
-		t0 = (float)((int)E (cu_attacker)->flags & (int)40.0f);
+		float t0 = (float)((int)E (cu_attacker)->flags & (int)40.0f);
 		// (self.health <= floor(self.max_health * 0.5)), // half health threshold
 		// cu_FALSE); // not dead yet
 		qc::cu_monster_alt_use (t0, 1.0f, E (G->self)->health <= qbi::floor (E (G->self)->max_health * 0.5f), 0.0f);
@@ -649,8 +635,6 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_T_DamageApply);
-	float cu_save, cu_take, t0;
-	glm::vec3 cu_dir, v0;
 	// if (!cu_damage || !cu_targ.takedamage) return;
 	if (!cu_damage || !E (cu_targ)->takedamage)
 	{
@@ -734,7 +718,7 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 		}
 		// if (cu_attacker.flags & cu_FL_MONSTER && cu_attacker.enemy == cu_targ)
 	}
-	t0 = (float)((int)E (cu_attacker)->flags & (int)qk::FL_MONSTER);
+	float t0 = (float)((int)E (cu_attacker)->flags & (int)qk::FL_MONSTER);
 	if (t0 && (t0 != 0.0f) && (E (cu_attacker)->enemy == cu_targ))
 	{
 		// cu_attacker.frags = 0;
@@ -744,8 +728,8 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 	if ((cu_inflictor != G->world) && (E (cu_targ)->movetype == qk::MOVETYPE_WALK))
 	{
 		// cu_dir = cu_targ.origin - cu_BoundsCenter(cu_inflictor);
-		v0 = E (cu_targ)->origin;
-		cu_dir = v0 - qc::cu_BoundsCenter (cu_inflictor);
+		glm::vec3 v0 = E (cu_targ)->origin;
+		glm::vec3 cu_dir = v0 - qc::cu_BoundsCenter (cu_inflictor);
 		// cu_dir = normalize(cu_dir);
 		cu_dir = qbi::normalize (cu_dir);
 		// cu_targ.velocity = cu_targ.velocity + cu_dir*cu_damage*8;
@@ -796,7 +780,7 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 	}
 	cu_damage = qc::cu_max (1.0f, qbi::floor (cu_damage));
 	// cu_save = cu_ArmorSave(cu_targ, cu_damage, cu_dmgtype);
-	cu_save = qc::cu_ArmorSave (cu_targ, cu_damage, cu_dmgtype);
+	float cu_save = qc::cu_ArmorSave (cu_targ, cu_damage, cu_dmgtype);
 	// cu_targ.armorvalue = cu_targ.armorvalue - cu_save;
 	cu_targ.set (&qfields::armorvalue, E (cu_targ)->armorvalue - cu_save);
 	// if (cu_targ.classname == "player")
@@ -806,7 +790,7 @@ void cu_T_DamageApply (Ent cu_targ, Ent cu_inflictor, Ent cu_attacker, float cu_
 		qc::cu_armor_set_type (cu_targ);
 	}
 	// cu_take = cu_damage - cu_save;
-	cu_take = cu_damage - cu_save;
+	float cu_take = cu_damage - cu_save;
 	// if (cu_targ.cu_customflags & cu_CFL_UNDYING)
 	if ((float)((int)E (cu_targ)->cu_customflags & (int)qk::cu_CFL_UNDYING) != 0.0f)
 	{
@@ -868,10 +852,8 @@ void cu_T_RadiusDamage (Ent cu_inflictor, Ent cu_attacker, float cu_damage, Ent 
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_T_RadiusDamage);
-	float t90, t91;
+	float t91;
 	float cu_points, cu_dist, t0;
-	int cu_head;
-	glm::vec3 v0;
 	// if ((cu_dmgtype & cu_DMGTYPE_EXPLOSION) && cu_damage > 48)
 	if ((float)((int)cu_dmgtype & (int)qk::cu_DMGTYPE_EXPLOSION) && (cu_damage > 48.0f))
 	{
@@ -879,15 +861,12 @@ void cu_T_RadiusDamage (Ent cu_inflictor, Ent cu_attacker, float cu_damage, Ent 
 		qc::cu_T_GibDownedZombies (E (cu_inflictor)->origin, cu_damage);
 	}
 	// cu_head = findradius(cu_inflictor.origin, cu_min(512, cu_damage + 40));
-	t90 = qc::cu_min (512.0f, cu_damage + 40.0f);
+	float t90 = qc::cu_min (512.0f, cu_damage + 40.0f);
 	RadiusList victims (E (cu_inflictor)->origin, t90); // (listed first: a victim's own blast links .chain anew)
-	cu_head = victims.next ();
+	int cu_head = victims.next ();
 	// while (cu_head)
-	for (;;)
+	while (frame.turn () && cu_head)
 	{
-		frame.loop ();
-		if (!cu_head)
-			break;
 		// if (cu_head != cu_ignore && cu_head.takedamage)
 		if ((cu_head != cu_ignore.ofs ()) && E (cu_head)->takedamage)
 		{
@@ -897,7 +876,7 @@ void cu_T_RadiusDamage (Ent cu_inflictor, Ent cu_attacker, float cu_damage, Ent 
 			    QCPP_SNE (E (cu_head)->cu_type, qstr::explobox))
 			{
 				// cu_dist = vlen (cu_inflictor.origin - cu_BoundsCenter(cu_head));
-				v0 = E (cu_inflictor)->origin;
+				glm::vec3 v0 = E (cu_inflictor)->origin;
 				cu_dist = qbi::vlen (v0 - qc::cu_BoundsCenter (Ent (cu_head)));
 				// cu_points = cu_damage - (0.5 * cu_dist);
 				cu_points = cu_damage - (0.5f * cu_dist);
@@ -959,7 +938,6 @@ float cu_T_Heal (Ent cu_e, float cu_healamt, float cu_overheal)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_T_Heal);
-	float cu_hmax, cu_hceil;
 	// if (cu_e.health <= 0)
 	if (E (cu_e)->health <= 0.0f)
 	{
@@ -972,9 +950,9 @@ float cu_T_Heal (Ent cu_e, float cu_healamt, float cu_overheal)
 	if (QCPP_SEQ (E (cu_e)->classname, qstr::player))
 	{
 		// cu_hmax = cu_e.max_health;
-		cu_hmax = E (cu_e)->max_health;
+		float cu_hmax = E (cu_e)->max_health;
 		// cu_hceil = 250;
-		cu_hceil = 250.0f;
+		float cu_hceil = 250.0f;
 		// if (cu_overheal)
 		if (cu_overheal != 0.0f)
 		{

@@ -60,9 +60,8 @@ void monster_add_to_counter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_add_to_counter);
-	float t0;
 	// if(MG_WorldCampaign() && self.classname == "monster_zombie" && (self.spawnflags & 1)) return;
-	t0 = qc::MG_WorldCampaign ();
+	float t0 = qc::MG_WorldCampaign ();
 	if (t0 && (t0 != 0.0f) && QCPP_SEQ (self->classname, qstr::monster_zombie) && (float)((int)self->spawnflags & (int)1.0f))
 	{
 		return;
@@ -104,20 +103,16 @@ void monster_check_remove_corpse ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_check_remove_corpse);
 	const Ent self = game::self ();
-	int player;
 	// if(VR_OtherFlags() || !(self.spawnflags & SPAWNFLAG_REMOVE_CORPSE)) { return; }
 	if (qc::VR_OtherFlags () || !(float)((int)self->spawnflags & (int)qk::SPAWNFLAG_REMOVE_CORPSE))
 	{
 		return;
 	}
 	// player = VR_Player();
-	player = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int player = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while (player)
-	for (;;)
+	while (frame.turn () && player)
 	{
-		frame.loop ();
-		if (!player)
-			break;
 		// if(canSee(player, self)) {
 		if (qc::canSee (Ent (player), G->self) != 0.0f)
 		{

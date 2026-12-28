@@ -72,10 +72,9 @@ float VR_Deflect_IsProjectile (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Deflect_IsProjectile);
-	float t0, t1;
 	// if(e.vr_gib || !((e.owner.flags & FL_MONSTER) || e.vr_foeshot) || e.solid == SOLID_NOT || !e.touch || (e.takedamage && !e.vr_shootnade))
-	t0 = E (e)->vr_gib;
-	t1 = (t0 != 0.0f) || !((float)((int)E (E (e)->owner)->flags & (int)qk::FL_MONSTER) || E (e)->vr_foeshot);
+	float t0 = E (e)->vr_gib;
+	float t1 = (t0 != 0.0f) || !((float)((int)E (E (e)->owner)->flags & (int)qk::FL_MONSTER) || E (e)->vr_foeshot);
 	if (t0 || t1 || (E (e)->solid == qk::SOLID_NOT) || !(E (e)->touch) || (E (e)->takedamage && !E (e)->vr_shootnade))
 	{
 		// return FALSE;
@@ -92,9 +91,8 @@ float VR_Deflect_Need (Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Deflect_Need);
-	float share;
 	// float share = max(0, cvar_hget(cvarh_vr_deflect_speed));
-	share = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_speed));
+	float share = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_speed));
 	// if(b.mh_thing == VR_MTHING_FIST)
 	if (E (b)->mh_thing == qk::VR_MTHING_FIST)
 	{
@@ -110,13 +108,12 @@ float VR_Deflect_SwingWhy (Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Deflect_SwingWhy);
-	float v, need, why;
 	// float v = vlen(b.mh_vfar);
-	v = qbi::vlen (E (b)->mh_vfar);
+	float v = qbi::vlen (E (b)->mh_vfar);
 	// float need = VR_Deflect_Need(b);
-	need = qc::VR_Deflect_Need (b);
+	float need = qc::VR_Deflect_Need (b);
 	// float why = 0;
-	why = 0.0f;
+	float why = 0.0f;
 	// if(v < need)
 	if (v < need)
 	{
@@ -196,9 +193,8 @@ game::Str VR_Deflect_WhyName (Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Deflect_WhyName);
-	float w;
 	// float w = b.bat_why;
-	w = E (b)->bat_why;
+	float w = E (b)->bat_why;
 	// if(w == VR_BAT_WHY_SPEED)  { return sprintf("its far end too slow, %.1f m/s of %.1f", b.bat_why_v, b.bat_why_need); }
 	if (w == qk::VR_BAT_WHY_SPEED)
 	{
@@ -238,7 +234,6 @@ float VR_Deflect_Gravity (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Deflect_Gravity);
-	float g_;
 	// if(e.movetype != MOVETYPE_BOUNCE && e.movetype != MOVETYPE_TOSS)
 	if (E (e)->movetype != qk::MOVETYPE_BOUNCE && E (e)->movetype != qk::MOVETYPE_TOSS)
 	{
@@ -246,7 +241,7 @@ float VR_Deflect_Gravity (Ent e)
 		return 0.0f;
 	}
 	// float g = cvar_hget(cvarh_sv_gravity);
-	g_ = qbi::cvar_hget (G->cvarh_sv_gravity);
+	float g_ = qbi::cvar_hget (G->cvarh_sv_gravity);
 	// if(e.gravity)
 	if (E (e)->gravity != 0.0f)
 	{
@@ -262,13 +257,10 @@ glm::vec3 VR_Deflect_Assist (Ent e, glm::vec3 xDir, float xSpeed, Ent xThrower)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Deflect_Assist);
-	float t90;
 	float t2 = F (79345); // (read before written on a path: the VM's slot)
-	float share, g_, bestScore, dist, tof, cone, off, t0;
-	int best, m;
-	glm::vec3 bestDir, mid, at, to, d;
+	float t0;
 	// float share = min(1, max(0, cvar_hget(cvarh_vr_deflect_aim_assist)));
-	share = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_aim_assist)));
+	float share = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_aim_assist)));
 	// if(share <= 0)
 	if (share <= 0.0f)
 	{
@@ -276,20 +268,17 @@ glm::vec3 VR_Deflect_Assist (Ent e, glm::vec3 xDir, float xSpeed, Ent xThrower)
 		return xDir;
 	}
 	// float g = VR_Deflect_Gravity(e);
-	g_ = qc::VR_Deflect_Gravity (e);
+	float g_ = qc::VR_Deflect_Gravity (e);
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// vector bestDir = xDir;
-	bestDir = xDir;
+	glm::vec3 bestDir = xDir;
 	// float bestScore = 2;
-	bestScore = 2.0f;
+	float bestScore = 2.0f;
 	// for(entity m = nextent(world); m; m = nextent(m))
-	m = bi::nextent (G->world).ofs ();
-	for (;;)
+	int m = bi::nextent (G->world).ofs ();
+	while (frame.turn () && m)
 	{
-		frame.loop ();
-		if (!m)
-			break;
 		// if(!(m.flags & FL_MONSTER) || m.health <= 0 || !m.takedamage)
 		t0 = !(float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 		if (!QI (t0))
@@ -308,9 +297,9 @@ glm::vec3 VR_Deflect_Assist (Ent e, glm::vec3 xDir, float xSpeed, Ent xThrower)
 		}
 		else
 		{
-			mid = E (m)->origin + ((E (m)->mins + E (m)->maxs) * 0.5f);
+			glm::vec3 mid = E (m)->origin + ((E (m)->mins + E (m)->maxs) * 0.5f);
 			// float dist = vlen(mid - e.origin);
-			dist = qbi::vlen (mid - E (e)->origin);
+			float dist = qbi::vlen (mid - E (e)->origin);
 			// if(dist < 24 || dist > 2500)
 			t2 = dist > 2500.0f;
 			if ((dist < 24.0f) || t2)
@@ -320,19 +309,19 @@ glm::vec3 VR_Deflect_Assist (Ent e, glm::vec3 xDir, float xSpeed, Ent xThrower)
 			}
 			else
 			{
-				at = mid;
+				glm::vec3 at = mid;
 				// if(g > 0)
 				if (g_ > 0.0f)
 				{
 					// float tof = dist / max(1, xSpeed);
-					tof = dist / qbi::max_ (1.0f, xSpeed);
+					float tof = dist / qbi::max_ (1.0f, xSpeed);
 					// at_z = at_z + 0.5 * g * tof * tof; // (aimed above it: the arc falls onto it)
 					at.z = at.z + (((0.5f * g_) * tof) * tof);
 				}
 				// vector to = normalize(at - e.origin);
-				to = qbi::normalize (at - E (e)->origin);
+				glm::vec3 to = qbi::normalize (at - E (e)->origin);
 				// float cone = VR_BAT_ASSIST_CONE;
-				cone = qk::VR_BAT_ASSIST_CONE;
+				float cone = qk::VR_BAT_ASSIST_CONE;
 				// if(m == xThrower)
 				if (m == xThrower.ofs ())
 				{
@@ -340,7 +329,7 @@ glm::vec3 VR_Deflect_Assist (Ent e, glm::vec3 xDir, float xSpeed, Ent xThrower)
 					cone = qk::VR_BAT_ASSIST_THROWER;
 				}
 				// float off = VRAngleBetween(xDir, to);
-				off = qc::VRAngleBetween (xDir, to);
+				float off = qc::VRAngleBetween (xDir, to);
 				// if(off > cone || off / cone >= bestScore)
 				t0 = off > cone;
 				if (!QI (t0))
@@ -382,10 +371,10 @@ glm::vec3 VR_Deflect_Assist (Ent e, glm::vec3 xDir, float xSpeed, Ent xThrower)
 		return xDir;
 	}
 	// vector d = normalize(xDir * (1 - share) + bestDir * share);
-	d = qbi::normalize ((xDir * (1.0f - share)) + (bestDir * share));
+	glm::vec3 d = qbi::normalize ((xDir * (1.0f - share)) + (bestDir * share));
 	// VRAngleBetween(xDir, bestDir), VRAngleBetween(d, bestDir)));
 	t0 = qc::VRAngleBetween (xDir, bestDir);
-	t90 = qc::VRAngleBetween (d, bestDir);
+	float t90 = qc::VRAngleBetween (d, bestDir);
 	bi::dprint (bi::sprintf (qstr::deflect_aim_assist_towards_s_1f, E (best)->classname.bits (), t0, t90));
 	// return d;
 	return d;
@@ -396,17 +385,14 @@ void VR_Deflect_Send (Ent self, Ent e, glm::vec3 xVel, float xHand, game::Str xH
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Deflect_Send);
-	float speed;
-	int oldOwner, what;
-	glm::vec3 vin, dir;
 	// entity oldOwner = e.owner;
-	oldOwner = E (e)->owner.ofs ();
+	int oldOwner = E (e)->owner.ofs ();
 	// vector vin = e.velocity;
-	vin = E (e)->velocity;
+	glm::vec3 vin = E (e)->velocity;
 	// float speed = vlen(xVel);
-	speed = qbi::vlen (xVel);
+	float speed = qbi::vlen (xVel);
 	// vector dir = VR_Deflect_Assist(e, normalize(xVel), speed, oldOwner);
-	dir = qc::VR_Deflect_Assist (e, qbi::normalize (xVel), speed, Ent (oldOwner));
+	glm::vec3 dir = qc::VR_Deflect_Assist (e, qbi::normalize (xVel), speed, Ent (oldOwner));
 	// e.velocity = dir * speed;
 	e.set (&qfields::velocity, dir * speed);
 	// e.angles = vectoangles(e.velocity);
@@ -423,7 +409,7 @@ void VR_Deflect_Send (Ent self, Ent e, glm::vec3 xVel, float xHand, game::Str xH
 	bi::sprintf (qstr::batted_back_by_a_s, xHow);
 	qc::VR_Grenade_Return (e, game::Str (QI (F (OFS_RETURN))));
 	// string what = e.classname;
-	what = E (e)->classname.id ();
+	int what = E (e)->classname.id ();
 	// if(what == "")
 	if (QCPP_SEQ (what, qstr::empty))
 	{
@@ -514,29 +500,26 @@ void VR_Deflect_Bat ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Deflect_Bat);
 	float xS = F (OFS_PARM7);
-	float xT, xReach, xHand, into, speed, want;
 	int e = I (OFS_PARM0);
-	int b;
 	glm::vec3 xA = QV (OFS_PARM1);
 	glm::vec3 xB = QV (OFS_PARM2);
 	glm::vec3 xVA = QV (OFS_PARM3);
 	glm::vec3 xVB = QV (OFS_PARM4);
 	glm::vec3 xFrom = QV (OFS_PARM5);
 	glm::vec3 xTo = QV (OFS_PARM6);
-	glm::vec3 c, vbat, p, axis, w, across, n, off, along, v;
 	// float xReach, float xHand, entity b) VR_Deflect_Bat =
-	xT = F (54559);
-	xReach = F (54562);
-	xHand = F (54605);
-	b = QI (F (54608));
+	float xT = F (54559);
+	float xReach = F (54562);
+	float xHand = F (54605);
+	int b = QI (F (54608));
 	// vector c = xA + (xB - xA) * xT;        // the weapon's point,
-	c = xA + ((xB - xA) * xT);
+	glm::vec3 c = xA + ((xB - xA) * xT);
 	// vector vbat = xVA + (xVB - xVA) * xT;  // its velocity,
-	vbat = xVA + ((xVB - xVA) * xT);
+	glm::vec3 vbat = xVA + ((xVB - xVA) * xT);
 	// vector p = xFrom + (xTo - xFrom) * xS; // and the projectile's
-	p = xFrom + ((xTo - xFrom) * xS);
+	glm::vec3 p = xFrom + ((xTo - xFrom) * xS);
 	// vector axis = '0 0 0';
-	axis = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 axis = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if(vlen(xB - xA) > 0.5 && b.mh_thing != VR_MTHING_FIST)
 	if ((qbi::vlen (xB - xA) > 0.5f) && (E (b)->mh_thing != qk::VR_MTHING_FIST))
 	{
@@ -544,11 +527,11 @@ void VR_Deflect_Bat ()
 		axis = qbi::normalize (xB - xA);
 	}
 	// vector w = e.velocity - vbat;
-	w = E (e)->velocity - vbat;
+	glm::vec3 w = E (e)->velocity - vbat;
 	// vector across = w - axis * (w * axis);
-	across = w - (axis * qdot (w, axis));
+	glm::vec3 across = w - (axis * qdot (w, axis));
 	// vector n = normalize(across) * -1;
-	n = qbi::normalize (across) * -1.0f;
+	glm::vec3 n = qbi::normalize (across) * -1.0f;
 	// if(vlen(across) < 1)
 	if (qbi::vlen (across) < 1.0f)
 	{
@@ -556,7 +539,7 @@ void VR_Deflect_Bat ()
 		n = qbi::normalize (vbat - (axis * qdot (vbat, axis)));
 	}
 	// vector off = p - c;
-	off = p - c;
+	glm::vec3 off = p - c;
 	// off = off - axis * (off * axis);
 	off = off - (axis * qdot (off, axis));
 	// if(vlen(off) > 0.5 && off * n > 0)
@@ -567,14 +550,15 @@ void VR_Deflect_Bat ()
 		                         qbi::min_ (1.0f, qbi::vlen (off) / qbi::max_ (1.0f, xReach))));
 	}
 	// float into = w * n;
-	into = qdot (w, n);
+	float into = qdot (w, n);
 	// vector along = w - n * into;
-	along = w - (n * into);
+	glm::vec3 along = w - (n * into);
 	// vector v = vbat + n * (fabs(into) * min(1, max(0, cvar_hget(cvarh_vr_deflect_bounce)))) + along * (1 - VR_BAT_GRIP);
-	v = (vbat + (n * (qbi::fabs (into) * qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_bounce)))))) +
-	    (along * 0.800000012f);
+	glm::vec3 v = (vbat + (n * (qbi::fabs (into) *
+	                            qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_bounce)))))) +
+	              (along * 0.800000012f);
 	// float speed = vlen(v);
-	speed = qbi::vlen (v);
+	float speed = qbi::vlen (v);
 	// if(speed < 1)
 	if (speed < 1.0f)
 	{
@@ -584,7 +568,7 @@ void VR_Deflect_Bat ()
 		speed = 1.0f;
 	}
 	// float want = min(VR_BAT_MAX_SPEED, max(VR_BAT_MIN_SPEED, speed));
-	want = qbi::min_ (qk::VR_BAT_MAX_SPEED, qbi::max_ (qk::VR_BAT_MIN_SPEED, speed));
+	float want = qbi::min_ (qk::VR_BAT_MAX_SPEED, qbi::max_ (qk::VR_BAT_MIN_SPEED, speed));
 	// want = want * VR_Deflect_Pay(xHand, b); // (short of stamina: weaker, as a blow is)
 	want = want * qc::VR_Deflect_Pay (game::self (), xHand, Ent (b));
 	// dprint(sprintf("deflect: the weapon at %v along %v, moving %v (%.0f u/s)\n", c, axis, vbat, vlen(vbat)));
@@ -603,15 +587,9 @@ void VR_Deflect (float xHand, Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Deflect);
-	float t92, t93;
-	int t90, t91, t94;
 	const Ent self = game::self ();
-	float t2;
-	float t9;
-	float c, m2u, window, logging, radius, dt, hadSwing, nearSwing, j, near_, when, nearK, nearS, nearT, k, d, t0, t1,
-	    t3, t6;
-	int e, ternary;
-	glm::vec3 from, to, v0, v1, v3, v4;
+	int ternary;
+	glm::vec3 v0;
 	// if(!cvar_hget(cvarh_vr_deflect))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_deflect)))
 	{
@@ -628,14 +606,11 @@ void VR_Deflect (float xHand, Ent b)
 			// b.bat_newest = 0;
 			b.set (&qfields::bat_newest, 0.0f);
 			// for(float c = 0; c < VR_BAT_KEEP; ++c)
-			c = 0.0f;
-			for (;;)
+			float c = 0.0f;
+			while (frame.turn () && (c < qk::VR_BAT_KEEP))
 			{
-				frame.loop ();
-				if (!(c < qk::VR_BAT_KEEP))
-					break;
 				// b.bat_t[c] = 0; // (nor its lines from before the push)
-				t90 = game::at (G->bat_t, c);
+				int t90 = game::at (G->bat_t, c);
 				QSETF (b, t90, 123491, 0.0f);
 				// }
 				c = c + 1.0f;
@@ -669,9 +644,9 @@ void VR_Deflect (float xHand, Ent b)
 				b.set (&qfields::bat_i, 0.0f);
 			}
 			// float m2u = VRMetersToUnits();
-			m2u = qc::VRMetersToUnits ();
+			float m2u = qc::VRMetersToUnits ();
 			// b.bat_a[b.bat_i] = b.mh_near;
-			t0 = E (b)->bat_i * 3.0f;
+			float t0 = E (b)->bat_i * 3.0f;
 			v0.x = F (g::bat_a + game::arrayIndex (t0, 24));
 			v0.y = F (g::bat_a + game::arrayIndex (t0 + 1.0f, 24));
 			v0.z = F (g::bat_a + game::arrayIndex (t0 + 2.0f, 24));
@@ -687,7 +662,7 @@ void VR_Deflect (float xHand, Ent b)
 			v0.x = F (g::bat_va + game::arrayIndex (t0, 24));
 			v0.y = F (g::bat_va + game::arrayIndex (t0 + 1.0f, 24));
 			v0.z = F (g::bat_va + game::arrayIndex (t0 + 2.0f, 24));
-			v1 = qc::VR_Blow_ToWorld (self, E (b)->mh_vnear) * m2u;
+			glm::vec3 v1 = qc::VR_Blow_ToWorld (self, E (b)->mh_vnear) * m2u;
 			QSETV3 (b, QI (v0.x), 123572, v1 + self->velocity);
 			// b.bat_vb[b.bat_i] = VR_Blow_ToWorld(b.mh_vfar) * m2u + self.velocity;
 			t0 = E (b)->bat_i * 3.0f;
@@ -697,16 +672,16 @@ void VR_Deflect (float xHand, Ent b)
 			v1 = qc::VR_Blow_ToWorld (self, E (b)->mh_vfar) * m2u;
 			QSETV3 (b, QI (v0.x), 123590, v1 + self->velocity);
 			// b.bat_t[b.bat_i] = time;
-			t91 = game::at (G->bat_t, E (b)->bat_i);
+			int t91 = game::at (G->bat_t, E (b)->bat_i);
 			QSETF (b, t91, 123594, G->time);
 			// b.bat_newest = time;
 			b.set (&qfields::bat_newest, G->time);
 		}
 		// float window = max(0, cvar_hget(cvarh_vr_deflect_window));
 	}
-	window = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_window));
+	float window = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_window));
 	// float logging = cvar_hget(cvarh_developer) >= 1;
-	logging = qbi::cvar_hget (G->cvarh_developer) >= 1.0f;
+	float logging = qbi::cvar_hget (G->cvarh_developer) >= 1.0f;
 	// if(time - b.bat_newest > window && !logging) // (bat_t[bat_i], without the array's accessor call)
 	if (((G->time - E (b)->bat_newest) > window) && (!logging))
 	{
@@ -714,53 +689,47 @@ void VR_Deflect (float xHand, Ent b)
 		return;
 	}
 	// float radius = max(0, cvar_hget(cvarh_vr_deflect_radius));
-	radius = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_radius));
+	float radius = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_deflect_radius));
 	// float dt = max(frametime, 0.011);
-	dt = qbi::max_ (G->frametime, 0.0109999999f);
+	float dt = qbi::max_ (G->frametime, 0.0109999999f);
 	// entity e = findradius(VRGetHandPos(xHand), 160);
 	RadiusList inRange ((self->handpos * float (xHand != qk::cVR_OffHand)) +
 	                        (self->offhandpos * float (xHand == qk::cVR_OffHand)),
 	                    160.0f);
-	e = inRange.next ();
+	int e = inRange.next ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(VR_Deflect_IsProjectile(e) && time >= e.vr_deflect_time + 0.3)
-		t1 = qc::VR_Deflect_IsProjectile (Ent (e));
-		t9 = (t1 != 0.0f) && (G->time >= (E (e)->vr_deflect_time + 0.300000012f));
+		float t1 = qc::VR_Deflect_IsProjectile (Ent (e));
+		float t9 = (t1 != 0.0f) && (G->time >= (E (e)->vr_deflect_time + 0.300000012f));
 		if (t1 && t9)
 		{
 			// vector from = e.origin - e.velocity * max(dt, VR_BAT_LATE);
-			v3 = E (e)->origin;
-			v4 = E (e)->velocity;
+			glm::vec3 v3 = E (e)->origin;
+			glm::vec3 v4 = E (e)->velocity;
 			v4 = v4 * qbi::max_ (dt, 0.0500000007f);
-			from = v3 - v4;
+			glm::vec3 from = v3 - v4;
 			// vector to = e.origin + e.velocity * dt;
-			to = E (e)->origin + (E (e)->velocity * dt);
+			glm::vec3 to = E (e)->origin + (E (e)->velocity * dt);
 			// if(logging && !e.vr_deflect_rejected &&
 			t1 = logging && !E (e)->vr_deflect_rejected;
 			if (QI (t1))
 			{
 				// VR_SegmentDistance(from, to, b.mh_near, b.mh_far) < radius + e.maxs_x)
-				t92 = qc::VR_SegmentDistanceEps (from, to, E (b)->mh_near, E (b)->mh_far, 9.99999975e-05f, 9.99999975e-05f);
+				float t92 = qc::VR_SegmentDistanceEps (from, to, E (b)->mh_near, E (b)->mh_far, 9.99999975e-05f, 9.99999975e-05f);
 				t9 = t92 < (radius + E (e)->maxs.x);
 			}
 			if (t1 && t9)
 			{
 				// float hadSwing = time - b.bat_newest <= window;
-				hadSwing = (G->time - E (b)->bat_newest) <= window;
+				float hadSwing = (G->time - E (b)->bat_newest) <= window;
 				// float nearSwing = 9999;
-				nearSwing = 9999.0f;
+				float nearSwing = 9999.0f;
 				// for(float j = 0; j < VR_BAT_KEEP && hadSwing; ++j)
-				j = 0.0f;
-				for (;;)
+				float j = 0.0f;
+				while (frame.turn () && (j < qk::VR_BAT_KEEP) && hadSwing)
 				{
-					frame.loop ();
-					if (!((j < qk::VR_BAT_KEEP) && hadSwing))
-						break;
 					// if(b.bat_t[j] > 0 && time - b.bat_t[j] <= window)
 					t1 = QCPP_LOADF (b, game::at (G->bat_t, j));
 					t1 = t1 > 0.0f;
@@ -780,12 +749,12 @@ void VR_Deflect (float xHand, Ent b)
 						v4.x = F (g::bat_b + game::arrayIndex (t1, 24));
 						v4.y = F (g::bat_b + game::arrayIndex (t1 + 1.0f, 24));
 						v4.z = F (g::bat_b + game::arrayIndex (t1 + 2.0f, 24));
-						t93 = qc::VR_SegmentDistanceEps (from,
-						                                 to,
-						                                 QCPP_LOADV3 (b, QI (v3.x)),
-						                                 QCPP_LOADV3 (b, QI (v4.x)),
-						                                 9.99999975e-05f,
-						                                 9.99999975e-05f);
+						float t93 = qc::VR_SegmentDistanceEps (from,
+						                                       to,
+						                                       QCPP_LOADV3 (b, QI (v3.x)),
+						                                       QCPP_LOADV3 (b, QI (v4.x)),
+						                                       9.99999975e-05f,
+						                                       9.99999975e-05f);
 						nearSwing = qbi::min_ (nearSwing, t93);
 					}
 					// }
@@ -798,9 +767,9 @@ void VR_Deflect (float xHand, Ent b)
 					Ent (e).set (&qfields::vr_deflect_rejected, G->time);
 					// e.owner.classname, xHand, VR_Deflect_WhyName(b), b.bat_newest > 0 ?
 					t1 = E (e)->owner.bits ();
-					t94 = qc::VR_Deflect_WhyName (b).id ();
+					int t94 = qc::VR_Deflect_WhyName (b).id ();
 					t9 = E (b)->bat_newest > 0.0f;
-					t2 = QF (t94);
+					float t2 = QF (t94);
 					if (QI (t9))
 					{
 						// sprintf("; its last batting swing %.2f s ago (the window %.2f s)", time - b.bat_newest, window) : ""));
@@ -820,22 +789,19 @@ void VR_Deflect (float xHand, Ent b)
 				}
 				// float near = 9999;
 			}
-			near_ = 9999.0f;
+			float near_ = 9999.0f;
 			// float when = 0;
-			when = 0.0f;
+			float when = 0.0f;
 			// float nearK = 0;
-			nearK = 0.0f;
+			float nearK = 0.0f;
 			// float nearS = 0;
-			nearS = 0.0f;
+			float nearS = 0.0f;
 			// float nearT = 0;
-			nearT = 0.0f;
+			float nearT = 0.0f;
 			// for(float k = 0; k < VR_BAT_KEEP; ++k)
-			k = 0.0f;
-			for (;;)
+			float k = 0.0f;
+			while (frame.turn () && (k < qk::VR_BAT_KEEP))
 			{
-				frame.loop ();
-				if (!(k < qk::VR_BAT_KEEP))
-					break;
 				// if(b.bat_t[k] > 0 && time - b.bat_t[k] <= window)
 				t1 = QCPP_LOADF (b, game::at (G->bat_t, k));
 				t1 = t1 > 0.0f;
@@ -855,12 +821,12 @@ void VR_Deflect (float xHand, Ent b)
 					v4.x = F (g::bat_b + game::arrayIndex (t1, 24));
 					v4.y = F (g::bat_b + game::arrayIndex (t1 + 1.0f, 24));
 					v4.z = F (g::bat_b + game::arrayIndex (t1 + 2.0f, 24));
-					d = qc::VR_SegmentDistanceEps (from,
-					                               to,
-					                               QCPP_LOADV3 (b, QI (v3.x)),
-					                               QCPP_LOADV3 (b, QI (v4.x)),
-					                               9.99999975e-05f,
-					                               9.99999975e-05f);
+					float d = qc::VR_SegmentDistanceEps (from,
+					                                     to,
+					                                     QCPP_LOADV3 (b, QI (v3.x)),
+					                                     QCPP_LOADV3 (b, QI (v4.x)),
+					                                     9.99999975e-05f,
+					                                     9.99999975e-05f);
 					// if(d < near)
 					if (d < near_)
 					{
@@ -900,8 +866,8 @@ void VR_Deflect (float xHand, Ent b)
 				v4.x = F (g::bat_b + game::arrayIndex (t1, 24));
 				v4.y = F (g::bat_b + game::arrayIndex (t1 + 1.0f, 24));
 				v4.z = F (g::bat_b + game::arrayIndex (t1 + 2.0f, 24));
-				t3 = F (g::bat_va + game::arrayIndex (nearK * 3.0f, 24));
-				t6 = F (g::bat_vb + game::arrayIndex (nearK * 3.0f, 24));
+				float t3 = F (g::bat_va + game::arrayIndex (nearK * 3.0f, 24));
+				float t6 = F (g::bat_vb + game::arrayIndex (nearK * 3.0f, 24));
 				// nearT, radius + e.maxs_x, xHand, b);
 				F (54559) = nearT;
 				F (54562) = radius + E (e)->maxs.x;

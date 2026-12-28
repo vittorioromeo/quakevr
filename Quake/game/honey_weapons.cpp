@@ -47,15 +47,11 @@ void poopy (Str lol)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::poopy);
-	int rnde;
 	// rnde = find(world, classname, lol);
-	rnde = bi::find (G->world, fld::classname, lol).ofs ();
+	int rnde = bi::find (G->world, fld::classname, lol).ofs ();
 	// while(rnde){
-	for (;;)
+	while (frame.turn () && rnde)
 	{
-		frame.loop ();
-		if (!rnde)
-			break;
 		// if(rnde.health > 0){
 		if (E (rnde)->health > 0.0f)
 		{

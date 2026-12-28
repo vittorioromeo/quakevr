@@ -61,9 +61,8 @@ namespace qc
 float VR_AGSC_Wid (float t)
 {
 	const FnFrame frame (fnum::VR_AGSC_Wid);
-	float w;
 	// float w = t & 3;
-	w = (float)((int)t & (int)3.0f);
+	float w = (float)((int)t & (int)3.0f);
 	// if(w == 0) { return WID_SHOTGUN; }
 	if (w == 0.0f)
 	{
@@ -87,9 +86,8 @@ float VR_AGSC_Wid (float t)
 float VR_AGSC_Dist (Ent a, Ent b)
 {
 	const FnFrame frame (fnum::VR_AGSC_Dist);
-	glm::vec3 to;
 	// vector to = a.origin - b.origin;
-	to = E (a)->origin - E (b)->origin;
+	glm::vec3 to = E (a)->origin - E (b)->origin;
 	// to_z = 0;
 	to.z = 0.0f;
 	// return vlen(to);
@@ -101,15 +99,13 @@ void VR_AGSC_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGSC_Frame);
-	int t90;
 	float t3 = F (87733); // (read before written on a path: the VM's slot)
-	float nearOk, wid, reach, close, d, t, dNow, shoved, backs, ins, done, ok, t1;
-	int pl, g_, what, t2;
-	glm::vec3 at;
+	float t1;
+	int t2;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player.ofs ();
+	int pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// pl.flags = pl.flags | FL_GODMODE;
 	Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)qk::FL_GODMODE));
 	// if(vr_agsc_trial == 0 && vr_agsc_step == 0 && !vr_agsc_yaw)
@@ -124,7 +120,7 @@ void VR_AGSC_Frame ()
 	if (G->vr_agsc_trial >= qk::VR_AGSC_N)
 	{
 		// float nearOk = vr_agsc_near_ok >= 0.75 * vr_agsc_near_n;
-		nearOk = G->vr_agsc_near_ok >= (0.75f * G->vr_agsc_near_n);
+		float nearOk = G->vr_agsc_near_ok >= (0.75f * G->vr_agsc_near_n);
 		// "step-ins):", vr_agsc_near_ok, vr_agsc_near_n, vr_agsc_stepins), vr_agsc_near_n > 0 && nearOk);
 		bi::sprintf (qstr::shove_close_near_in_reach_just, G->vr_agsc_near_ok, G->vr_agsc_near_n, G->vr_agsc_stepins);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((G->vr_agsc_near_n > 0.0f) && nearOk));
@@ -164,7 +160,7 @@ void VR_AGSC_Frame ()
 		return;
 	}
 	// float wid = VR_AGSC_Wid(vr_agsc_trial);
-	wid = qc::VR_AGSC_Wid (G->vr_agsc_trial);
+	float wid = qc::VR_AGSC_Wid (G->vr_agsc_trial);
 	// vr_agsc_band = floor(vr_agsc_trial / 4);
 	G->vr_agsc_band = qbi::floor (G->vr_agsc_trial / 4.0f);
 	// if(vr_agsc_step == 0)
@@ -203,13 +199,13 @@ void VR_AGSC_Frame ()
 		// g.enemy = pl;
 		Ent (g_).set (&qfields::enemy, Ent (pl));
 		// float reach = VR_EnemyShove_Reach(g);
-		reach = qc::VR_EnemyShove_Reach (Ent (g_));
+		float reach = qc::VR_EnemyShove_Reach (Ent (g_));
 		// float close = cvar_hget(cvarh_vr_agrunt_shove_close);
-		close = qbi::cvar_hget (G->cvarh_vr_agrunt_shove_close);
+		float close = qbi::cvar_hget (G->cvarh_vr_agrunt_shove_close);
 		// VR_AG_Ranges(g);
 		qc::VR_AG_Ranges (game::self (), Ent (g_));
 		// float d = 420;
-		d = 420.0f;
+		float d = 420.0f;
 		// if(vr_agsc_band == 0) { d = reach - 10; }
 		switch (qcpp_case (G->vr_agsc_band))
 		{
@@ -228,7 +224,7 @@ void VR_AGSC_Frame ()
 		// makevectors([0, vr_agsc_yaw, 0]);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * G->vr_agsc_yaw);
 		// vector at = vr_agsc_home + v_forward * d;
-		at = G->vr_agsc_home + (G->v_forward * d);
+		glm::vec3 at = G->vr_agsc_home + (G->v_forward * d);
 		// at_z = g.origin_z;
 		at.z = E (g_)->origin.z;
 		// setorigin(g, at);
@@ -249,7 +245,7 @@ void VR_AGSC_Frame ()
 		// vr_agsc_step = 1;
 		G->vr_agsc_step = 1.0f;
 		// "%.0f)", vr_agsc_trial, VR_AGT_Name(wid), vr_agsc_band, vr_agsc_d0, reach, reach + close, vr_ag_rmin));
-		t90 = qc::VR_AGT_Name (wid).id ();
+		int t90 = qc::VR_AGT_Name (wid).id ();
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (qstr::shove_close_trial_g_s_band,
 		                 G->vr_agsc_trial,
@@ -264,19 +260,19 @@ void VR_AGSC_Frame ()
 		return;
 	}
 	// float t = time - vr_agsc_at;
-	t = G->time - G->vr_agsc_at;
+	float t = G->time - G->vr_agsc_at;
 	// float dNow = VR_AGSC_Dist(g, pl);
-	dNow = qc::VR_AGSC_Dist (Ent (g_), Ent (pl));
+	float dNow = qc::VR_AGSC_Dist (Ent (g_), Ent (pl));
 	// float shoved = g.vr_ag_act == VR_AGP_SHOVE;
-	shoved = E (g_)->vr_ag_act == qk::VR_AGP_SHOVE;
+	float shoved = E (g_)->vr_ag_act == qk::VR_AGP_SHOVE;
 	// float backs = vr_ag_range_backs - vr_agsc_backs0;
-	backs = G->vr_ag_range_backs - G->vr_agsc_backs0;
+	float backs = G->vr_ag_range_backs - G->vr_agsc_backs0;
 	// float ins = vr_ag_close_steps - vr_agsc_steps0;
-	ins = G->vr_ag_close_steps - G->vr_agsc_steps0;
+	float ins = G->vr_ag_close_steps - G->vr_agsc_steps0;
 	// float done = FALSE;
-	done = 0.0f;
+	float done = 0.0f;
 	// string what = "";
-	what = qstr::empty.id ();
+	int what = qstr::empty.id ();
 	// if(!g || g.health <= 0)
 	if (QCPP_ENOT (g_) || (E (g_)->health <= 0.0f))
 	{
@@ -294,7 +290,7 @@ void VR_AGSC_Frame ()
 			// vr_agsc_near_n = vr_agsc_near_n + 1;
 			G->vr_agsc_near_n = G->vr_agsc_near_n + 1.0f;
 			// float ok = shoved && backs == 0;
-			ok = shoved && (backs == 0.0f);
+			float ok = shoved && (backs == 0.0f);
 			// vr_agsc_near_ok = vr_agsc_near_ok + ok;
 			G->vr_agsc_near_ok = G->vr_agsc_near_ok + ok;
 			// vr_agsc_stepins = vr_agsc_stepins + ins;

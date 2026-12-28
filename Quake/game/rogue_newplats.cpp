@@ -336,7 +336,6 @@ void elvtr_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::elvtr_use);
-	float t0, elvPos, btnPos;
 	// if((self.elevatorLastUse + 2) > time)
 	if ((self->elevatorLastUse + 2.0f) > G->time)
 	{
@@ -352,9 +351,9 @@ void elvtr_use (Ent self)
 		return;
 	}
 	// elvPos = (self.absmin_z + self.absmax_z) * 0.5;
-	elvPos = (self->absmin.z + self->absmax.z) * 0.5f;
+	float elvPos = (self->absmin.z + self->absmax.z) * 0.5f;
 	// btnPos = (other.absmin_z + other.absmax_z) * 0.5;
-	btnPos = (E (G->other)->absmin.z + E (G->other)->absmax.z) * 0.5f;
+	float btnPos = (E (G->other)->absmin.z + E (G->other)->absmax.z) * 0.5f;
 	// if(elvPos > btnPos)
 	if (elvPos > btnPos)
 	{
@@ -368,7 +367,7 @@ void elvtr_use (Ent self)
 		return;
 	}
 	// tempDist = btnPos - elvPos;
-	t0 = btnPos - elvPos;
+	float t0 = btnPos - elvPos;
 	// if(tempDist > self.height)
 	if (t0 > self->height)
 	{
@@ -416,10 +415,8 @@ void plat2_spawn_inside_trigger (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat2_spawn_inside_trigger);
-	int trigger;
-	glm::vec3 tmin, tmax;
 	// trigger = spawn();
-	trigger = bi::spawn ().ofs ();
+	int trigger = bi::spawn ().ofs ();
 	// trigger.touch = plat2_center_touch;
 	Ent (trigger).set (&qfields::touch, game::Fn (fnum::plat2_center_touch));
 	// trigger.movetype = MOVETYPE_NONE;
@@ -429,9 +426,9 @@ void plat2_spawn_inside_trigger (Ent self)
 	// trigger.enemy = self;
 	Ent (trigger).set (&qfields::enemy, self);
 	// tmin = self.mins + '25 25 0';
-	tmin = self->mins + glm::vec3 (25.0f, 25.0f, 0.0f);
+	glm::vec3 tmin = self->mins + glm::vec3 (25.0f, 25.0f, 0.0f);
 	// tmax = self.maxs - '25 25 -8';
-	tmax = self->maxs - glm::vec3 (25.0f, 25.0f, -8.0f);
+	glm::vec3 tmax = self->maxs - glm::vec3 (25.0f, 25.0f, -8.0f);
 	// tmin_z = tmax_z - (self.pos1_z - self.pos2_z + 8);
 	tmin.z = tmax.z - ((self->pos1.z - self->pos2.z) + 8.0f);
 	// if(self.spawnflags & PLAT_LOW_TRIGGER)
@@ -587,7 +584,6 @@ void plat2_center_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat2_center_touch);
 	float otherState;
-	glm::vec3 platPosition;
 	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -645,7 +641,7 @@ void plat2_center_touch ()
 		return;
 	}
 	// platPosition = (self.absmax + self.absmin) * 0.5;
-	platPosition = (E (G->self)->absmax + E (G->self)->absmin) * 0.5f;
+	glm::vec3 platPosition = (E (G->self)->absmax + E (G->self)->absmin) * 0.5f;
 	// if(self.state == STATE_TOP)
 	if (E (G->self)->state == qk::STATE_TOP)
 	{
@@ -775,7 +771,6 @@ void func_new_plat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_new_plat);
-	float negativeHeight;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/plats/medplat1.wav", "sound/plats/medplat2.wav", "sound/plats/plat1.wav", "sound/plats/plat2.wav"), "Rogue")) { return;
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_plats_medplat1_wav,
@@ -787,7 +782,7 @@ void func_new_plat (Ent self)
 		return;
 	}
 	// negativeHeight = 0;
-	negativeHeight = 0.0f;
+	float negativeHeight = 0.0f;
 	// if(!self.t_length)
 	if (!QI (self->t_length))
 	{

@@ -63,25 +63,21 @@ void ad_SetupIntermissionCamera ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SetupIntermissionCamera);
-	int ad_intercam, ad_prevcam;
 	// if (ad_camera_ent) return;
 	if (G->ad_camera_ent)
 	{
 		return;
 	}
 	// ad_intercam = find (world, classname, "info_intermission");
-	ad_intercam = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
+	int ad_intercam = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
 	// ad_prevcam = world;
-	ad_prevcam = G->world.ofs ();
+	int ad_prevcam = G->world.ofs ();
 	// if (ad_intercam) {
 	if (ad_intercam)
 	{
 		// while(ad_intercam) {
-		for (;;)
+		while (frame.turn () && ad_intercam)
 		{
-			frame.loop ();
-			if (!ad_intercam)
-				break;
 			// if (!ad_prevcam) { ad_camera_ent = ad_intercam; ad_camera_ent.count = 0;}
 			if (!ad_prevcam)
 			{
@@ -280,18 +276,14 @@ void ad_NextIntermissionCamera ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_NextIntermissionCamera);
 	const Ent self = game::self ();
-	glm::vec3 v0;
 	// if (ad_camera_ent.count > 1 && ad_intermission_running > 0
 	// && ad_intermission_running < ad_INTERMISSION_CAMERA) {
 	if ((E (G->ad_camera_ent)->count > 1.0f) && (G->ad_intermission_running > 0.0f) &&
 	    (G->ad_intermission_running < qk::ad_INTERMISSION_CAMERA))
 	{
 		// while(self.goalentity.spawnflags & ad_CAMERA_NOINTERMIS) {
-		for (;;)
+		while (frame.turn () && ((float)((int)E (self->goalentity)->spawnflags & (int)qk::ad_CAMERA_NOINTERMIS) != 0.0f))
 		{
-			frame.loop ();
-			if (!((float)((int)E (self->goalentity)->spawnflags & (int)qk::ad_CAMERA_NOINTERMIS) != 0.0f))
-				break;
 			// self.goalentity = self.goalentity.owner;
 			self.set (&qfields::goalentity, E (self->goalentity)->owner);
 		}
@@ -302,7 +294,7 @@ void ad_NextIntermissionCamera ()
 	// setorigin(self, self.goalentity.origin);
 	bi::setorigin (G->self, E (self->goalentity)->origin);
 	// self.angles = self.v_angle = self.goalentity.mangle;
-	v0 = E (self->goalentity)->mangle;
+	glm::vec3 v0 = E (self->goalentity)->mangle;
 	self.set (&qfields::v_angle, v0);
 	self.set (&qfields::angles, v0);
 	// self.fixangle = ad_TRUE;
@@ -457,11 +449,8 @@ void ad_StartIntermissionCamera ()
 			// self.lip = rint(random() * ad_camera_ent.count);
 			game::self ().set (&qfields::lip, qbi::rint (qbi::random () * E (G->ad_camera_ent)->count));
 			// while (self.lip > 0) {
-			for (;;)
+			while (frame.turn () && (E (G->self)->lip > 0.0f))
 			{
-				frame.loop ();
-				if (!(E (G->self)->lip > 0.0f))
-					break;
 				// self.goalentity = self.goalentity.owner;// Cycle through list
 				game::self ().set (&qfields::goalentity, E (E (G->self)->goalentity)->owner);
 				// self.lip = self.lip - 1;    // Keep looping

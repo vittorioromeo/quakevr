@@ -253,31 +253,30 @@ void hknight_shot (float offset)
 	QCPP_VM ();
 	const FnFrame frame (fnum::hknight_shot);
 	const Ent self = game::self ();
-	int newmis;
-	glm::vec3 offang, org, vec, v0;
 	// offang = vectoangles (VR_AI_Origin(self.enemy) - (vr_hk_shot_from ? vr_hk_shot_org : self.origin));
-	v0 = qc::VR_AI_Origin (self, self->enemy);
-	offang = bi::vectoangles (v0 - (G->vr_hk_shot_from != 0.0f ? G->vr_hk_shot_org : self->origin));
+	glm::vec3 v0 = qc::VR_AI_Origin (self, self->enemy);
+	glm::vec3 offang = bi::vectoangles (v0 - (G->vr_hk_shot_from != 0.0f ? G->vr_hk_shot_org : self->origin));
 	// offang_y = offang_y + offset * 6;
 	offang.y = offang.y + (offset * 6.0f);
 	// makevectors(offang);
 	bi::makevectors (offang);
 	// org = vr_hk_shot_from ? vr_hk_shot_org : self.origin + self.mins + self.size*0.5 + v_forward * 20;
-	org = G->vr_hk_shot_from != 0.0f ? G->vr_hk_shot_org
-	                                 : ((self->origin + self->mins) + (self->size * 0.5f)) + (G->v_forward * 20.0f);
+	glm::vec3 org = G->vr_hk_shot_from != 0.0f
+	                    ? G->vr_hk_shot_org
+	                    : ((self->origin + self->mins) + (self->size * 0.5f)) + (G->v_forward * 20.0f);
 	// if(!VR_AI_ShotReady(org)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
 		return;
 	}
 	// vec = normalize(v_forward);
-	vec = qbi::normalize (G->v_forward);
+	glm::vec3 vec = qbi::normalize (G->v_forward);
 	// vec_z = 0 - vec_z + (random() - 0.5)*0.1;
 	vec.z = (0.0f - vec.z) + ((qbi::random () - 0.5f) * 0.100000001f);
 	// vec = VR_AimCone_Bend(vec, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	vec = qc::VR_AimCone_Bend (self, vec, qk::VR_AIM_WIDE);
 	// newmis = launch_spike (org, vec);
-	newmis = qc::launch_spike (org, vec).ofs ();
+	int newmis = qc::launch_spike (org, vec).ofs ();
 	// newmis.classname = "knightspike";
 	Ent (newmis).set (&qfields::classname, qstr::knightspike);
 	// setmodel(newmis, "progs/k_spike.mdl");
@@ -411,7 +410,6 @@ void hknight_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hknight_die);
-	int t90, t91, t92, t93;
 	const Ent self = game::self ();
 	// if(!VR_AG_Dying() && !(!VR_OtherFlags() && (self.spawnflags & 2)))
 	if (!qc::VR_AG_Dying () && !(!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f)))
@@ -430,13 +428,13 @@ void hknight_die ()
 		if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 		{
 			// ThrowGib(VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl"), self.health);
-			t90 = qc::VR_StatueFile (qstr::progs_statgib1_mdl, qstr::progs_vr_rock1_mdl).id ();
+			int t90 = qc::VR_StatueFile (qstr::progs_statgib1_mdl, qstr::progs_vr_rock1_mdl).id ();
 			qc::ThrowGib (self, Str (t90), self->health);
 			// ThrowGib(VR_StatueFile("progs/statgib2.mdl", "progs/vr_rock2.mdl"), self.health);
-			t91 = qc::VR_StatueFile (qstr::progs_statgib2_mdl, qstr::progs_vr_rock2_mdl).id ();
+			int t91 = qc::VR_StatueFile (qstr::progs_statgib2_mdl, qstr::progs_vr_rock2_mdl).id ();
 			qc::ThrowGib (self, Str (t91), self->health);
 			// ThrowGib(VR_StatueFile("progs/statgib3.mdl", "progs/vr_rock3.mdl"), self.health);
-			t92 = qc::VR_StatueFile (qstr::progs_statgib3_mdl, qstr::progs_vr_rock3_mdl).id ();
+			int t92 = qc::VR_StatueFile (qstr::progs_statgib3_mdl, qstr::progs_vr_rock3_mdl).id ();
 			qc::ThrowGib (self, Str (t92), self->health);
 			// return;
 			return;
@@ -454,7 +452,7 @@ void hknight_die ()
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 	{
 		// sound(self, CHAN_VOICE, VR_StatueFile("statue/death.wav", "hknight/death1.wav"), 1, ATTN_NORM);
-		t93 = qc::VR_StatueFile (qstr::statue_death_wav, qstr::hknight_death1_wav).id ();
+		int t93 = qc::VR_StatueFile (qstr::statue_death_wav, qstr::hknight_death1_wav).id ();
 		qc::sound (G->self, qk::CHAN_VOICE, Str (t93), 1.0f, qk::ATTN_NORM);
 		// else
 		// sound(self, CHAN_VOICE, "hknight/death1.wav", 1, ATTN_NORM);

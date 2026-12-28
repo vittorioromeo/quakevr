@@ -276,8 +276,6 @@ void ad_dlord_lightning (float ad_zoffset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dlord_lightning);
-	float t90;
-	glm::vec3 ad_org, ad_dir, ad_sword_offset, v0;
 	// if (self.health < 1) return; // Alive?
 	if (E (G->self)->health < 1.0f)
 	{
@@ -297,17 +295,17 @@ void ad_dlord_lightning (float ad_zoffset)
 	// makevectors(self.angles);
 	bi::makevectors (E (G->self)->angles);
 	// ad_sword_offset = self.ad_attack_offset; ad_sword_offset_z = ad_zoffset;
-	ad_sword_offset = E (G->self)->ad_attack_offset;
+	glm::vec3 ad_sword_offset = E (G->self)->ad_attack_offset;
 	ad_sword_offset.z = ad_zoffset;
 	// ad_org = self.origin + ad_attack_vector(ad_sword_offset);
-	v0 = E (G->self)->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_sword_offset);
+	glm::vec3 v0 = E (G->self)->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_sword_offset);
 	// ad_dir = self.enemy.origin + '0 0 16' - ad_org;
-	ad_dir = (E (E (G->self)->enemy)->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) - ad_org;
+	glm::vec3 ad_dir = (E (E (G->self)->enemy)->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) - ad_org;
 	// ad_dir = normalize (ad_dir);
 	ad_dir = qbi::normalize (ad_dir);
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
+	float t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
 	game::self ().set (&qfields::ad_enemydist, t90);
 	// traceline (ad_org, self.origin + ad_dir*self.ad_enemydist, ad_TRUE, self);
 	bi::traceline (ad_org, E (G->self)->origin + (ad_dir * E (G->self)->ad_enemydist), 1.0f, G->self);
@@ -375,7 +373,6 @@ void ad_dlord_spike_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dlord_spike_think);
-	glm::vec3 v0;
 	// if (self.enemy.health < 1) return;
 	if (E (self->enemy)->health < 1.0f)
 	{
@@ -389,7 +386,7 @@ void ad_dlord_spike_think (Ent self)
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// self.pos1 = (self.enemy.origin - (self.origin + '0 0 -12')) * 0.6;
-		v0 = (E (self->enemy)->origin - (self->origin + glm::vec3 (0.0f, 0.0f, -12.0f))) * 0.600000024f;
+		glm::vec3 v0 = (E (self->enemy)->origin - (self->origin + glm::vec3 (0.0f, 0.0f, -12.0f))) * 0.600000024f;
 		self.set (&qfields::pos1, v0);
 		// self.pos2 = self.pos1 + self.velocity * 0.4;
 		self.set (&qfields::pos2, self->pos1 + (self->velocity * 0.400000006f));
@@ -413,7 +410,6 @@ void ad_dlord_attackb (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dlord_attackb);
-	glm::vec3 ad_org, ad_dir, ad_offang, v0;
 	// self.ad_attack_chance = self.ad_attack_chance + 1;
 	self.set (&qfields::ad_attack_chance, self->ad_attack_chance + 1.0f);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
@@ -442,16 +438,16 @@ void ad_dlord_attackb (Ent self)
 	}
 	qc::ad_ai_trackenemy (self);
 	// ad_offang = vectoangles(self.ad_attack_track - self.origin);
-	ad_offang = bi::vectoangles (self->ad_attack_track - self->origin);
+	glm::vec3 ad_offang = bi::vectoangles (self->ad_attack_track - self->origin);
 	// ad_offang_y = ad_offang_y + (self.ad_weaponstate * 6);
 	ad_offang.y = ad_offang.y + (self->ad_weaponstate * 6.0f);
 	// makevectors (ad_offang);
 	bi::makevectors (ad_offang);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_dir = normalize (v_forward);
-	ad_dir = qbi::normalize (G->v_forward);
+	glm::vec3 ad_dir = qbi::normalize (G->v_forward);
 	// ad_dir_z = 0 - ad_dir_z + (random() - 0.5) * 0.2;
 	ad_dir.z = (0.0f - ad_dir.z) + ((qbi::random () - 0.5f) * 0.200000003f);
 	// self.ad_attack_speed = ad_SPEED_DLORDMISSILE + (ad_skill * ad_SPEED_DLORDSKILL);
@@ -465,9 +461,8 @@ void ad_dlord_attackb (Ent self)
 static void ad_dlord_magicb1_act (Ent self)
 {
 	// void() ad_dlord_magicb1 = [ $magicb1, ad_dlord_magicb2 ] {
-	glm::vec3 v0;
 	// self.ad_attack_track = self.enemy.origin;
-	v0 = E (self->enemy)->origin;
+	glm::vec3 v0 = E (self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
 	// self.ad_attack_chance = self.ad_attack_timer = 0;
 	self.set (&qfields::ad_attack_timer, 0.0f);
@@ -483,14 +478,13 @@ static void ad_dlord_magicb9_act (Ent self)
 	QCPP_VM ();
 	// void() ad_dlord_magicb9 = [ $magicb9, ad_dlord_magicb10] {
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (VR_AimCone_Wait(ad_dlord_magicb9, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_dlord_magicb9), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
 	// if (self.enemy && self.health > 0) {
-	t0 = self->enemy.bits ();
+	float t0 = self->enemy.bits ();
 	if (QI (t0))
 	{
 		t1 = self->health > 0.0f;

@@ -309,9 +309,8 @@ void ad_Client_DispEvilmsg (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_DispEvilmsg);
-	float ad_rndmsg;
 	// ad_rndmsg = floor(random()*10);
-	ad_rndmsg = qbi::floor (qbi::random () * 10.0f);
+	float ad_rndmsg = qbi::floor (qbi::random () * 10.0f);
 	// sprint(self,"\<\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\>\n");
 	qc::sprint (self, qstr::nl);
 	// if (ad_rndmsg < 1) sprint(self, "  -- Could you be \bEVIL\b incarnate? --");

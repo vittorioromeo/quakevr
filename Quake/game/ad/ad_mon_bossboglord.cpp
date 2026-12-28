@@ -263,7 +263,6 @@ void ad_bogl_throwslime (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_bogl_throwslime);
-	glm::vec3 ad_org, ad_btarg, ad_dir, ad_avel, v0;
 	// ad_bogl_finish_attachment();
 	qc::ad_bogl_finish_attachment (self);
 	// if (!self.enemy) return;
@@ -285,15 +284,15 @@ void ad_bogl_throwslime (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 	// self.ad_attack_speed = ad_SPEED_BLORDBALL + (ad_skill * ad_SPEED_BLORDSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_BLORDBALL + (G->ad_skill * qk::ad_SPEED_BLORDSKILL));
 	// ad_org = self.origin + ad_attack_vector(ad_leftofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_leftofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_leftofs);
 	// ad_btarg =self.enemy.origin + v_right*8 - v_up*8;
 	v0 = E (self->enemy)->origin + (G->v_right * 8.0f);
-	ad_btarg = v0 - (G->v_up * 8.0f);
+	glm::vec3 ad_btarg = v0 - (G->v_up * 8.0f);
 	// ad_dir = normalize(ad_btarg - ad_org);
-	ad_dir = qbi::normalize (ad_btarg - ad_org);
+	glm::vec3 ad_dir = qbi::normalize (ad_btarg - ad_org);
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+	glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Missile (ad_org, ad_dir, ad_avel, ad_CT_PROJ_BLORD, self.ad_attack_speed);
 	qc::ad_Launch_Missile (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_BLORD, self->ad_attack_speed);
 	// ad_org = self.origin + ad_attack_vector(ad_rightofs);
@@ -316,7 +315,6 @@ void ad_bogl_slimeball (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, f
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_bogl_slimeball);
-	glm::vec3 ad_org, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -374,8 +372,8 @@ void ad_bogl_slimeball (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, f
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_leftofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_leftofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_leftofs);
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles_y = rint(random()*359);
@@ -491,8 +489,6 @@ void ad_bogl_lightning (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_bogl_lightning);
-	float t0;
-	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -509,13 +505,13 @@ void ad_bogl_lightning (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.ad_pos3 + ad_vecrand(10,10,1);
-	v0 = self->ad_pos3;
-	ad_org = v0 + qc::ad_vecrand (10.0f, 10.0f, 1.0f);
+	glm::vec3 v0 = self->ad_pos3;
+	glm::vec3 ad_org = v0 + qc::ad_vecrand (10.0f, 10.0f, 1.0f);
 	// ad_vec = v_right*(ad_crandom()*(20+random()*50));
-	t0 = qc::ad_crandom ();
-	ad_vec = G->v_right * (t0 * (20.0f + (qbi::random () * 50.0f)));
+	float t0 = qc::ad_crandom ();
+	glm::vec3 ad_vec = G->v_right * (t0 * (20.0f + (qbi::random () * 50.0f)));
 	// ad_dir = normalize((self.enemy.origin + ad_vec) - ad_org);
-	ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
+	glm::vec3 ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
 	// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_BLBOLT, self.ad_attack_speed);
 	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_BLBOLT, self->ad_attack_speed);
 	// ad_org = self.ad_pos3 + ad_vecrand(10,10,1);
@@ -536,8 +532,6 @@ void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_bogl_casting);
-	float ad_midpoint, t0;
-	glm::vec3 ad_dir, ad_tang, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -618,17 +612,17 @@ void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.pos1 = self.origin + ad_attack_vector(ad_leftofs);
-	v0 = self->origin;
+	glm::vec3 v0 = self->origin;
 	self.set (&qfields::pos1, v0 + qc::ad_attack_vector (ad_leftofs));
 	// self.pos2 = self.origin + ad_attack_vector(ad_rightofs);
 	v0 = self->origin;
 	self.set (&qfields::pos2, v0 + qc::ad_attack_vector (ad_rightofs));
 	// ad_dir = normalize(self.pos2 - self.pos1);
-	ad_dir = qbi::normalize (self->pos2 - self->pos1);
+	glm::vec3 ad_dir = qbi::normalize (self->pos2 - self->pos1);
 	// ad_tang = vectoangles(ad_dir);
-	ad_tang = bi::vectoangles (ad_dir);
+	glm::vec3 ad_tang = bi::vectoangles (ad_dir);
 	// ad_midpoint = vlen(self.pos2 - self.pos1) * 0.5;
-	ad_midpoint = qbi::vlen (self->pos2 - self->pos1) * 0.5f;
+	float ad_midpoint = qbi::vlen (self->pos2 - self->pos1) * 0.5f;
 	// self.ad_pos3 = self.pos1 + (ad_dir*ad_midpoint);
 	self.set (&qfields::ad_pos3, self->pos1 + (ad_dir * ad_midpoint));
 	// setorigin(self.ad_attachment, self.pos1+(ad_dir*16));
@@ -636,7 +630,7 @@ void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 	// setorigin(self.ad_attachment2, self.pos2-(ad_dir*16));
 	bi::setorigin (self->ad_attachment2, self->pos2 - (ad_dir * 16.0f));
 	// self.ad_attachment.angles = self.ad_attachment2.angles = ad_tang;
-	t0 = self->ad_attachment.bits ();
+	float t0 = self->ad_attachment.bits ();
 	self->ad_attachment2.set (&qfields::angles, ad_tang);
 	Ent (QI (t0)).set (&qfields::angles, ad_tang);
 	// setorigin(self.ad_attachment3, self.ad_pos3);

@@ -100,7 +100,6 @@ float VR_ARENA_BannerValue (float xShow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_BannerValue);
-	float t;
 	// if(xShow == AR_BANNER_SHOW_FOES) { return ar_foes_left; }
 	if (xShow == 0.0f)
 	{
@@ -112,7 +111,7 @@ float VR_ARENA_BannerValue (float xShow)
 		return 0.0f;
 	}
 	// float t = max(ar_mgr.nextthink - time, 0);
-	t = qbi::max_ (E (G->ar_mgr)->nextthink - G->time, 0.0f);
+	float t = qbi::max_ (E (G->ar_mgr)->nextthink - G->time, 0.0f);
 	// if(ar_mgr.think == VR_ARENA_CountStart) { t = t + VR_ARENA_Opt_Countdown(); }
 	if (E (G->ar_mgr)->think == game::Fn (fnum::VR_ARENA_CountStart))
 	{
@@ -132,15 +131,13 @@ Str VR_ARENA_BannerText ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_BannerText);
-	float t90;
-	float show, ternary, t0;
 	// float show = VR_ARENA_BannerShow();
-	show = qc::VR_ARENA_BannerShow ();
+	float show = qc::VR_ARENA_BannerShow ();
 	// return sprintf("{arena:%.0f %.0f %.0f %.0f %.0f %.0f %.0f}", ar_wave, (ar_wave > 0 && VR_ARENA_IsBossWave(ar_wave)) ? 1 : 0, show,
 	// VR_ARENA_BannerValue(show), ar_plan_n, VR_ARENA_BannerSeconds(), ar_score);
-	ternary = G->ar_wave > 0.0f && qc::VR_ARENA_IsBossWave (G->ar_wave) ? 1.0f : 0.0f;
-	t0 = qc::VR_ARENA_BannerValue (show);
-	t90 = qc::VR_ARENA_BannerSeconds ();
+	float ternary = G->ar_wave > 0.0f && qc::VR_ARENA_IsBossWave (G->ar_wave) ? 1.0f : 0.0f;
+	float t0 = qc::VR_ARENA_BannerValue (show);
+	float t90 = qc::VR_ARENA_BannerSeconds ();
 	return bi::sprintf (qstr::arena_0f_0f_0f_0f_0f, G->ar_wave, ternary, show, t0, G->ar_plan_n, t90, G->ar_score);
 }
 
@@ -149,8 +146,7 @@ void VR_ARENA_BannerFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_BannerFrame);
-	float on, show, value, secs, t0;
-	int text, ternary_77505, e;
+	int ternary_77505;
 	// if(ar_banner_n <= 0) { return; }
 	if (G->ar_banner_n <= 0.0f)
 	{
@@ -170,13 +166,13 @@ void VR_ARENA_BannerFrame ()
 		G->ar_run_end = 0.0f;
 		// float on = cvar_hget(cvarh_vr_arena_banners) != 0 ? 2 : 1;
 	}
-	on = qbi::cvar_hget (G->cvarh_vr_arena_banners) != 0.0f ? 2.0f : 1.0f;
+	float on = qbi::cvar_hget (G->cvarh_vr_arena_banners) != 0.0f ? 2.0f : 1.0f;
 	// float show = VR_ARENA_BannerShow();
-	show = qc::VR_ARENA_BannerShow ();
+	float show = qc::VR_ARENA_BannerShow ();
 	// float value = VR_ARENA_BannerValue(show);
-	value = qc::VR_ARENA_BannerValue (show);
+	float value = qc::VR_ARENA_BannerValue (show);
 	// float secs = VR_ARENA_BannerSeconds();
-	secs = qc::VR_ARENA_BannerSeconds ();
+	float secs = qc::VR_ARENA_BannerSeconds ();
 	// if(on == ar_bn_on && (on == 1 || (ar_wave == ar_bn_wave && show == ar_bn_show && value == ar_bn_value &&
 	// ar_plan_n == ar_bn_total && secs == ar_bn_secs && ar_score == ar_bn_score)))
 	if ((on == G->ar_bn_on) &&
@@ -203,22 +199,19 @@ void VR_ARENA_BannerFrame ()
 	// string text = on == 2 ? VR_ARENA_BannerText() : "";
 	if (on == 2.0f)
 	{
-		t0 = qc::VR_ARENA_BannerText ().bits ();
+		float t0 = qc::VR_ARENA_BannerText ().bits ();
 		ternary_77505 = QI (t0);
 	}
 	else
 	{
 		ternary_77505 = qstr::empty.id ();
 	}
-	text = ternary_77505;
+	int text = ternary_77505;
 	// entity e = find(world, classname, "info_arena_banner");
-	e = bi::find (G->world, fld::classname, qstr::info_arena_banner).ofs ();
+	int e = bi::find (G->world, fld::classname, qstr::info_arena_banner).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// worldtext_hsettext(e.ar_banner_h, text);
 		bi::worldtext_hsettext (E (e)->ar_banner_h, Str (text));
 		// e = find(e, classname, "info_arena_banner");

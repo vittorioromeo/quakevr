@@ -158,8 +158,6 @@ void ad_finale_1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_finale_1);
-	int t0;
-	glm::vec3 v0;
 	// ad_intermission_running = ad_INTERMISSION_ENDGAME; //End of the game!
 	G->ad_intermission_running = qk::ad_INTERMISSION_ENDGAME;
 	// ad_intermission_exittime = time + 100000;   // never allow exit
@@ -190,16 +188,13 @@ void ad_finale_1 (Ent self)
 	// self.enemy = find (world, classname, "player");
 	self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 	// while (self.enemy != world) {
-	for (;;)
+	while (frame.turn () && (self->enemy != G->world))
 	{
-		frame.loop ();
-		if (!(self->enemy != G->world))
-			break;
 		// self.enemy.view_ofs = '0 0 0';
 		self->enemy.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.enemy.angles = self.enemy.v_angle = self.owner.mangle;
-		t0 = self->enemy.ofs ();
-		v0 = E (self->owner)->mangle;
+		int t0 = self->enemy.ofs ();
+		glm::vec3 v0 = E (self->owner)->mangle;
 		self->enemy.set (&qfields::v_angle, v0);
 		Ent (t0).set (&qfields::angles, v0);
 		// self.enemy.fixangle = ad_TRUE;  // turn this way immediately
@@ -296,25 +291,20 @@ void ad_finale_4 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_finale_4);
-	int ad_entlist;
-	glm::vec3 v0;
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound2, 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound2.bits ())), 1.0f, qk::ATTN_NORM);
 	// self.oldorigin = self.origin;
 	game::self ().set (&qfields::oldorigin, E (G->self)->origin);
 	// ad_entlist = nextent(world);
-	ad_entlist = bi::nextent (G->world).ofs ();
+	int ad_entlist = bi::nextent (G->world).ofs ();
 	// while (ad_entlist) {
-	for (;;)
+	while (frame.turn () && ad_entlist)
 	{
-		frame.loop ();
-		if (!ad_entlist)
-			break;
 		// if (ad_entlist.flags & ad_FL_MONSTER && ad_entlist.health > 0) {
 		if ((float)((int)E (ad_entlist)->flags & (int)qk::FL_MONSTER) && (E (ad_entlist)->health > 0.0f))
 		{
 			// self.view_ofs = self.origin + ad_vecrand(0,64,ad_TRUE);
-			v0 = E (G->self)->origin;
+			glm::vec3 v0 = E (G->self)->origin;
 			v0 = v0 + qc::ad_vecrand (0.0f, 64.0f, 1.0f);
 			game::self ().set (&qfields::view_ofs, v0);
 			// self.view_ofs_z = 50 + random()*200;
@@ -343,11 +333,8 @@ void ad_finale_4 ()
 	// self.count = 16;
 	game::self ().set (&qfields::count, 16.0f);
 	// while (self.count > 0) {
-	for (;;)
+	while (frame.turn () && (E (G->self)->count > 0.0f))
 	{
-		frame.loop ();
-		if (!(E (G->self)->count > 0.0f))
-			break;
 		// self.view_ofs = ad_vecrand(0,64,ad_TRUE);    // random xyz volume loc
 		QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, 64.0f, 1.0f));
 		QSETV3 (G->self, fld::view_ofs, 601716, QV (OFS_RETURN));

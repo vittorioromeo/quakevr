@@ -227,7 +227,6 @@ static void ad_hogreham_smash10_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_hogreham_smash10 =[ $smash10, ad_hogreham_smash11 ] {ad_ai_face();
-	glm::vec3 v0;
 	qc::ad_ai_face (game::self ());
 	// self.ad_meleehitsound = ad_GIB_SOUND_HEAVY;
 	game::self ().set (&qfields::ad_meleehitsound, game::Str (G->ad_GIB_SOUND_HEAVY));
@@ -238,7 +237,7 @@ static void ad_hogreham_smash10_act (Ent)
 	// makevectors (self.angles);    // Put impact infront of ogre
 	bi::makevectors (E (G->self)->angles);
 	// self.finalangle = self.origin + (v_forward * 56) + (-v_up * 22);
-	v0 = E (G->self)->origin + (G->v_forward * 56.0f);
+	glm::vec3 v0 = E (G->self)->origin + (G->v_forward * 56.0f);
 	game::self ().set (&qfields::finalangle, v0 + ((glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_up) * 22.0f));
 	// ad_particle_explode(self.finalangle, 24, 0.5, ad_PARTICLE_BURST_FIRE, ad_PARTICLE_BURST_SHOCKWAVE);
 	qc::ad_particle_explode (game::self (), E (G->self)->finalangle, 24.0f, 0.5f, qk::ad_PARTICLE_BURST_FIRE, qk::ad_PARTICLE_BURST_SHOCKWAVE);

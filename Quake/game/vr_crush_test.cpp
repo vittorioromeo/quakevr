@@ -100,9 +100,8 @@ void VR_CST_Put (Ent m, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Put);
-	glm::vec3 c;
 	// vector c = (m.mins + m.maxs) * 0.5;
-	c = (E (m)->mins + E (m)->maxs) * 0.5f;
+	glm::vec3 c = (E (m)->mins + E (m)->maxs) * 0.5f;
 	// c_z = m.mins_z;
 	c.z = E (m)->mins.z;
 	// m.velocity = '0 0 0';
@@ -121,9 +120,8 @@ void VR_CST_Move (Ent m, glm::vec3 xTo)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Move);
-	glm::vec3 c;
 	// vector c = (m.mins + m.maxs) * 0.5;
-	c = (E (m)->mins + E (m)->maxs) * 0.5f;
+	glm::vec3 c = (E (m)->mins + E (m)->maxs) * 0.5f;
 	// c_z = m.mins_z;
 	c.z = E (m)->mins.z;
 	// entity oldSelf = self;
@@ -227,14 +225,10 @@ float VR_CST_Clear (Ent g_, glm::vec3 xLo, glm::vec3 xHi, float xAllowed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Clear);
-	float b;
 	// for(float b = 0; b < 20; b++)
-	b = 0.0f;
-	for (;;)
+	float b = 0.0f;
+	while (frame.turn () && (b < 20.0f))
 	{
-		frame.loop ();
-		if (!(b < 20.0f))
-			break;
 		// if(xAllowed & VR_Limb_Bit(b))
 		if ((float)((int)xAllowed & (int)qc::VR_Limb_Bit (b)))
 		{
@@ -264,10 +258,9 @@ glm::vec3 VR_CST_Across (Ent g_, float j)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Across);
-	glm::vec3 along, v0;
 	// vector along = ragdollpoint(g, j + 1, '0 0 0', 2) - ragdollpoint(g, j, '0 0 0', 2);
-	v0 = bi::ragdollpoint (g_, j + 1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
-	along = v0 - bi::ragdollpoint (g_, j, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
+	glm::vec3 v0 = bi::ragdollpoint (g_, j + 1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
+	glm::vec3 along = v0 - bi::ragdollpoint (g_, j, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
 	// return (fabs(along_x) < fabs(along_y)) ? '1 0 0' : '0 1 0';
 	if (qbi::fabs (along.x) < qbi::fabs (along.y))
 	{
@@ -281,15 +274,10 @@ float VR_CST_Forearm (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Forearm);
-	float j, t0;
-	glm::vec3 at, half, side, v0, v1;
 	// for(float j = 7; j <= 11; j = j + 4)
-	j = 7.0f;
-	for (;;)
+	float j = 7.0f;
+	while (frame.turn () && (j <= 11.0f))
 	{
-		frame.loop ();
-		if (!(j <= 11.0f))
-			break;
 		// if(ragdolllimbs(g, 5, j) != j - 1)
 		if (bi::ragdolllimbs (g_, 5.0f, j) != (j - 1.0f))
 		{
@@ -298,23 +286,23 @@ float VR_CST_Forearm (Ent g_)
 		}
 		else
 		{
-			at = bi::ragdollpoint (g_, j + 1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
+			glm::vec3 at = bi::ragdollpoint (g_, j + 1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
 			// vector half = '8 8 0';
-			half = glm::vec3 (8.0f, 8.0f, 0.0f);
+			glm::vec3 half = glm::vec3 (8.0f, 8.0f, 0.0f);
 			// if(vr_cst_case == 6)
 			if (G->vr_cst_case == 6.0f)
 			{
 				// vector side = VR_CST_Across(g, j);
-				side = qc::VR_CST_Across (g_, j);
+				glm::vec3 side = qc::VR_CST_Across (g_, j);
 				// half = side * 10 + ('1 1 0' - side) * 8; // (between the two slabs' inner faces as they start)
 				half = (side * 10.0f) + ((glm::vec3 (1.0f, 1.0f, 0.0f) - side) * 8.0f);
 			}
 			// at_z = 0;
 			at.z = 0.0f;
 			// if(VR_CST_Clear(g, at - half - '0 0 2', at + half + '0 0 48', VR_Limb_Bit(j) | VR_Limb_Bit(j + 1) | VR_Limb_Bit(VR_CST_WEAPON)))
-			v0 = (at - half) - glm::vec3 (0.0f, 0.0f, 2.0f);
-			v1 = (at + half) + glm::vec3 (0.0f, 0.0f, 48.0f);
-			t0 = qc::VR_Limb_Bit (j);
+			glm::vec3 v0 = (at - half) - glm::vec3 (0.0f, 0.0f, 2.0f);
+			glm::vec3 v1 = (at + half) + glm::vec3 (0.0f, 0.0f, 48.0f);
+			float t0 = qc::VR_Limb_Bit (j);
 			t0 = (float)((int)t0 | (int)qc::VR_Limb_Bit (j + 1.0f));
 			if (qc::VR_CST_Clear (g_, v0, v1, (float)((int)t0 | (int)qc::VR_Limb_Bit (qk::VR_CST_WEAPON))) != 0.0f)
 			{
@@ -370,8 +358,6 @@ void VR_CST_Spawn (float xAgain)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Spawn);
-	int p;
-	glm::vec3 spot;
 	// if(xAgain && vr_cst_g)
 	if (xAgain && G->vr_cst_g.bits ())
 	{
@@ -383,9 +369,9 @@ void VR_CST_Spawn (float xAgain)
 	// VR_CST_ParkAll();
 	qc::VR_CST_ParkAll ();
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// vector spot = VR_CST_Spot(vr_cst_case);
-	spot = qc::VR_CST_Spot (G->vr_cst_case);
+	glm::vec3 spot = qc::VR_CST_Spot (G->vr_cst_case);
 	// if(vr_cst_case == 5)
 	if (G->vr_cst_case == 5.0f)
 	{
@@ -446,9 +432,8 @@ void VR_CST_Again ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Again);
-	int t90;
 	// VR_Test_Print(sprintf("crushtest: %s: grunt %g lies with the piece too near the rest of it: another\n", VR_CST_Name(vr_cst_case),
-	t90 = qc::VR_CST_Name (G->vr_cst_case).id ();
+	int t90 = qc::VR_CST_Name (G->vr_cst_case).id ();
 	// vr_cst_tries));
 	qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::crushtest_s_grunt_g_lies_with, QF (t90), G->vr_cst_tries).bits ())));
 	// if(vr_cst_tries >= 12)
@@ -473,12 +458,10 @@ void VR_CST_Doors ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Doors);
-	int t90;
 	float t0;
-	int g_, s, a, b, h, w;
-	glm::vec3 at, side, base, out, lo, v0;
+	glm::vec3 at, v0;
 	// entity g = vr_cst_g;
-	g_ = G->vr_cst_g.ofs ();
+	int g_ = G->vr_cst_g.ofs ();
 	// vr_cst_cut0 = ragdolllimbs(g, 2);
 	G->vr_cst_cut0 = bi::ragdolllimbs (Ent (g_), 2.0f);
 	// vr_cst_calls0 = vr_crush_calls;
@@ -510,7 +493,7 @@ void VR_CST_Doors ()
 		if (G->vr_cst_case == 1.0f)
 		{
 			// entity s = VR_CST_Mover("crush_small");
-			s = qc::VR_CST_Mover (qstr::crush_small).ofs ();
+			int s = qc::VR_CST_Mover (qstr::crush_small).ofs ();
 			// VR_CST_Put(s, at + '0 0 40');
 			qc::VR_CST_Put (Ent (s), at + glm::vec3 (0.0f, 0.0f, 40.0f));
 			// VR_CST_Move(s, at - '0 0 1' * (at_z - 1));
@@ -520,13 +503,13 @@ void VR_CST_Doors ()
 		}
 		else
 		{
-			side = qc::VR_CST_Across (Ent (g_), G->vr_cst_joint);
+			glm::vec3 side = qc::VR_CST_Across (Ent (g_), G->vr_cst_joint);
 			// entity a = VR_CST_Mover("crush_pair_a");
-			a = qc::VR_CST_Mover (qstr::crush_pair_a).ofs ();
+			int a = qc::VR_CST_Mover (qstr::crush_pair_a).ofs ();
 			// entity b = VR_CST_Mover("crush_pair_b");
-			b = qc::VR_CST_Mover (qstr::crush_pair_b).ofs ();
+			int b = qc::VR_CST_Mover (qstr::crush_pair_b).ofs ();
 			// vector base = at;
-			base = at;
+			glm::vec3 base = at;
 			// base_z = 1;
 			base.z = 1.0f;
 			// VR_CST_Put(a, base - side * 18);
@@ -545,13 +528,13 @@ void VR_CST_Doors ()
 		// at = ragdollpoint(g, ragdolllimbs(g, 3), '0 0 0', 2);
 		at = bi::ragdollpoint (Ent (g_), bi::ragdolllimbs (Ent (g_), 3.0f), glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
 		// vector out = at - g.origin; // (from its pelvis out through its head: the block's middle 5 units past the head's,
-		out = at - E (g_)->origin;
+		glm::vec3 out = at - E (g_)->origin;
 		// out_z = 0;                  // clear of its chest)
 		out.z = 0.0f;
 		// at = at + normalize(out) * 5;
 		at = at + (qbi::normalize (out) * 5.0f);
 		// vector lo = at - '8 8 0';
-		lo = at - glm::vec3 (8.0f, 8.0f, 0.0f);
+		glm::vec3 lo = at - glm::vec3 (8.0f, 8.0f, 0.0f);
 		// lo_z = -2;
 		lo.z = -2.0f;
 		// if(!VR_CST_Clear(g, lo, at + '8 8 48', VR_Limb_Bit(3) | VR_Limb_Bit(4))) // (its head, or its neck: the head's cut)
@@ -566,7 +549,7 @@ void VR_CST_Doors ()
 			return;
 		}
 		// entity h = VR_CST_Mover("crush_small");
-		h = qc::VR_CST_Mover (qstr::crush_small).ofs ();
+		int h = qc::VR_CST_Mover (qstr::crush_small).ofs ();
 		// VR_CST_Put(h, at + '0 0 40');
 		qc::VR_CST_Put (Ent (h), at + glm::vec3 (0.0f, 0.0f, 40.0f));
 		// VR_CST_Move(h, at - '0 0 1' * (at_z - 1));
@@ -576,7 +559,7 @@ void VR_CST_Doors ()
 	else if ((G->vr_cst_case == 3.0f) || (G->vr_cst_case == 4.0f))
 	{
 		// entity w = VR_CST_Mover("crush_big");
-		w = qc::VR_CST_Mover (qstr::crush_big).ofs ();
+		int w = qc::VR_CST_Mover (qstr::crush_big).ofs ();
 		// at = (g.absmin + g.absmax) * 0.5;
 		at = (E (g_)->absmin + E (g_)->absmax) * 0.5f;
 		// if(vr_cst_case == 4)
@@ -601,7 +584,7 @@ void VR_CST_Doors ()
 		qc::VR_CST_Move (Ent (QI (t0)), v0);
 		// VR_Test_Print(sprintf("crushtest: %s: doors moving (body at %v, joint %g)\n", VR_CST_Name(vr_cst_case), g.origin, vr_cst_joint));
 	}
-	t90 = qc::VR_CST_Name (G->vr_cst_case).id ();
+	int t90 = qc::VR_CST_Name (G->vr_cst_case).id ();
 	qc::VR_Test_Print (Str (
 	    QI (bi::sprintf (qstr::crushtest_s_doors_moving_body_at, QF (t90), E (g_)->origin, G->vr_cst_joint).bits ())));
 	// vr_cst_state = 3;
@@ -616,20 +599,18 @@ void VR_CST_Judge ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CST_Judge);
-	float cut, gibbed, calls, arm, t0;
-	int g_, n;
 	// entity g = vr_cst_g;
-	g_ = G->vr_cst_g.ofs ();
+	int g_ = G->vr_cst_g.ofs ();
 	// string n = VR_CST_Name(vr_cst_case);
-	n = qc::VR_CST_Name (G->vr_cst_case).id ();
+	int n = qc::VR_CST_Name (G->vr_cst_case).id ();
 	// float cut = ragdolllimbs(g, 2) - (ragdolllimbs(g, 2) & vr_cst_cut0);
-	t0 = bi::ragdolllimbs (Ent (g_), 2.0f);
+	float t0 = bi::ragdolllimbs (Ent (g_), 2.0f);
 	bi::ragdolllimbs (Ent (g_), 2.0f);
-	cut = t0 - (float)((int)F (OFS_RETURN) & (int)G->vr_cst_cut0);
+	float cut = t0 - (float)((int)F (OFS_RETURN) & (int)G->vr_cst_cut0);
 	// float gibbed = vr_crush_gibs > vr_cst_gibs0;
-	gibbed = G->vr_crush_gibs > G->vr_cst_gibs0;
+	float gibbed = G->vr_crush_gibs > G->vr_cst_gibs0;
 	// float calls = vr_crush_calls - vr_cst_calls0;
-	calls = G->vr_crush_calls - G->vr_cst_calls0;
+	float calls = G->vr_crush_calls - G->vr_cst_calls0;
 	// cut, gibbed, g.vr_headless, g.origin_z, vr_cst_z0));
 	qc::VR_Test_Print (Str (QI (
 	    bi::sprintf (qstr::crushtest_s_g_crushes_bones_cut, n, calls, cut, gibbed, E (g_)->vr_headless, E (g_)->origin.z, G->vr_cst_z0)
@@ -638,7 +619,7 @@ void VR_CST_Judge ()
 	if ((G->vr_cst_case == 1.0f) || (G->vr_cst_case == 6.0f))
 	{
 		// float arm = vr_cst_arm;
-		arm = G->vr_cst_arm;
+		float arm = G->vr_cst_arm;
 		// VR_Test_Check((cut != 0) && ((cut & arm) == cut) && !gibbed && !g.vr_headless,
 		t0 = (cut != 0.0f && (float)((int)cut & (int)arm) == cut && !gibbed) && !E (g_)->vr_headless;
 		// sprintf("%s: the forearm's arm cut (bones %g of %g), nothing else, no gib", n, cut, arm));
@@ -696,16 +677,13 @@ void VR_CrushTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CrushTest_Frame);
-	float req, moving;
-	int p, e;
-	glm::vec3 spot, m;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(vr_cst_state == 0)
 	if (G->vr_cst_state == 0.0f)
 	{
 		// float req = cvar_hget(cvarh_vr_crush_test);
-		req = qbi::cvar_hget (G->cvarh_vr_crush_test);
+		float req = qbi::cvar_hget (G->cvarh_vr_crush_test);
 		// if(!req || !p)
 		if ((!req) || QCPP_ENOT (p))
 		{
@@ -755,7 +733,7 @@ void VR_CrushTest_Frame ()
 			return;
 		}
 		// vector spot = VR_CST_Spot(vr_cst_case) + '0 0 24'; // (put back on its spot: it may have stepped off; the lift's: on it)
-		spot = qc::VR_CST_Spot (G->vr_cst_case) + glm::vec3 (0.0f, 0.0f, 24.0f);
+		glm::vec3 spot = qc::VR_CST_Spot (G->vr_cst_case) + glm::vec3 (0.0f, 0.0f, 24.0f);
 		// if(vr_cst_case == 5)
 		if (G->vr_cst_case == 5.0f)
 		{
@@ -779,7 +757,7 @@ void VR_CrushTest_Frame ()
 	if (G->vr_cst_state == 2.0f)
 	{
 		// vector m = (vr_cst_g.absmin + vr_cst_g.absmax) * 0.5;
-		m = (E (G->vr_cst_g)->absmin + E (G->vr_cst_g)->absmax) * 0.5f;
+		glm::vec3 m = (E (G->vr_cst_g)->absmin + E (G->vr_cst_g)->absmax) * 0.5f;
 		// vr_cst_still = (vlen(m - vr_cst_mid) < 0.6) ? vr_cst_still + 1 : 0;
 		G->vr_cst_still = qbi::vlen (m - G->vr_cst_mid) < 0.600000024f ? G->vr_cst_still + 1.0f : 0.0f;
 		// vr_cst_mid = m;
@@ -797,14 +775,11 @@ void VR_CrushTest_Frame ()
 	if (G->vr_cst_state == 3.0f)
 	{
 		// float moving = FALSE;
-		moving = 0.0f;
+		float moving = 0.0f;
 		// for(entity e = find(world, classname, "func_wall"); e; e = find(e, classname, "func_wall"))
-		e = bi::find (G->world, fld::classname, qstr::func_wall).ofs ();
-		for (;;)
+		int e = bi::find (G->world, fld::classname, qstr::func_wall).ofs ();
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			// if(e.velocity != '0 0 0')
 			if (qvne (E (e)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 			{

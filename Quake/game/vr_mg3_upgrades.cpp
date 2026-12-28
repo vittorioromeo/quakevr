@@ -175,15 +175,13 @@ float MG3_ApplyUpgrade (float kind, Ent client)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ApplyUpgrade);
-	float cap;
-	int oo;
 	// if(kind == MG3_UPGRADE_HEALTH) {
 	if (kind == qk::MG3_UPGRADE_HEALTH)
 	{
 		// client.max_health = VR_MaxHealth(client);
 		client.set (&qfields::max_health, qc::VR_MaxHealth (client));
 		// entity oo = other; other = client; T_Heal(client, client.max_health, FALSE); other = oo;
-		oo = G->other.ofs ();
+		int oo = G->other.ofs ();
 		G->other = client;
 		qc::T_Heal (client, E (client)->max_health, 0.0f);
 		G->other = Ent (oo);
@@ -191,7 +189,7 @@ float MG3_ApplyUpgrade (float kind, Ent client)
 		return E (client)->max_health;
 	}
 	// float cap = VR_MaxAmmo(client, kind);
-	cap = qc::VR_MaxAmmo (client, kind);
+	float cap = qc::VR_MaxAmmo (client, kind);
 	// if(kind == AID_SHELLS) client.ammo_shells = cap;
 	if (kind == qk::AID_SHELLS)
 	{
@@ -227,8 +225,6 @@ void MG3_UpgradeTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_UpgradeTouch);
-	float mask, newmax;
-	int os, oo;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
 	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
 	    QCPP_SEQ (E (G->self)->model, G->string_null))
@@ -238,7 +234,7 @@ void MG3_UpgradeTouch ()
 	// item_taken = TRUE; // (itemTouch: its targets fire; one already had is used up too)
 	G->item_taken = 1.0f;
 	// float mask = MG3_UpgradeMask(self.MG3_upgrade_kind);
-	mask = qc::MG3_UpgradeMask (E (G->self)->MG3_upgrade_kind);
+	float mask = qc::MG3_UpgradeMask (E (G->self)->MG3_upgrade_kind);
 	// if(mask & self.upgrade_flag) {
 	if ((float)((int)mask & (int)E (G->self)->upgrade_flag) != 0.0f)
 	{
@@ -254,7 +250,7 @@ void MG3_UpgradeTouch ()
 	{
 		qc::MG3_SetUpgradeMask (E (G->self)->MG3_upgrade_kind, (float)((int)mask | (int)E (G->self)->upgrade_flag));
 		// float newmax = MG3_ApplyUpgrade(self.MG3_upgrade_kind, other);
-		newmax = qc::MG3_ApplyUpgrade (E (G->self)->MG3_upgrade_kind, G->other);
+		float newmax = qc::MG3_ApplyUpgrade (E (G->self)->MG3_upgrade_kind, G->other);
 		// if(!MG3_Campaign()) { if(other.ishuman) sprint(other, sprintf("Ammo backpack: filled to %s\n", ftos(newmax))); }
 		if (!QI (qc::MG3_Campaign ()))
 		{
@@ -280,8 +276,8 @@ void MG3_UpgradeTouch ()
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// entity os = self, oo = other;
-	os = G->self.ofs ();
-	oo = G->other.ofs ();
+	int os = G->self.ofs ();
+	int oo = G->other.ofs ();
 	// bound_other_ammo();
 	qc::bound_other_ammo ();
 	// self = other; W_SetCurrentAmmo(); self = os; other = oo;
@@ -301,7 +297,6 @@ void MG3_UpgradeStart (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_UpgradeStart);
-	float t90;
 	// if(!VR_Player()) { self.nextthink = time + 0.1; return; }
 	if (!QI (bi::find (G->world, fld::classname, qstr::player).bits ()))
 	{
@@ -309,7 +304,7 @@ void MG3_UpgradeStart (Ent self)
 		return;
 	}
 	// if(MG3_UpgradeMask(self.MG3_upgrade_kind) & self.upgrade_flag) self.alpha = 0.6;
-	t90 = qc::MG3_UpgradeMask (self->MG3_upgrade_kind);
+	float t90 = qc::MG3_UpgradeMask (self->MG3_upgrade_kind);
 	if ((float)((int)t90 & (int)self->upgrade_flag) != 0.0f)
 	{
 		self.set (&qfields::alpha, 0.600000024f);
@@ -328,12 +323,11 @@ void MG3_UpgradeSpawn (Ent self, float kind, Str mdl, Str owned, Str snd, Str na
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_UpgradeSpawn);
-	float t1;
 	// if(!MG3_Campaign())
 	if (!QI (qc::MG3_Campaign ()))
 	{
 		// if(!vr_spawn_live || owned == "" || !VR_Has(owned)) { remove(self); return; }
-		t1 = QCPP_SEQ (owned, qstr::empty);
+		float t1 = QCPP_SEQ (owned, qstr::empty);
 		if (((!G->vr_spawn_live) || t1) || !qc::VR_Has (owned))
 		{
 			bi::remove (self);

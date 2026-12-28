@@ -62,16 +62,12 @@ void ad_mapvar_setuparray ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mapvar_setuparray);
-	float ad_bitindex, ad_bitpow;
 	// ad_bitindex = 0; ad_bitpow = 1;
-	ad_bitindex = 0.0f;
-	ad_bitpow = 1.0f;
+	float ad_bitindex = 0.0f;
+	float ad_bitpow = 1.0f;
 	// while (ad_bitindex < 24) {
-	for (;;)
+	while (frame.turn () && (ad_bitindex < 24.0f))
 	{
-		frame.loop ();
-		if (!(ad_bitindex < 24.0f))
-			break;
 		// ad_bitflags[ad_bitindex] = ad_bitpow;
 		game::ref (G->ad_bitflags, ad_bitindex) = ad_bitpow;
 		// ad_bitpow = ad_bitpow * 2;
@@ -88,15 +84,11 @@ void ad_mapvar_reset ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mapvar_reset);
-	float ad_mapv_bank;
 	// ad_mapv_bank = 0;
-	ad_mapv_bank = 0.0f;
+	float ad_mapv_bank = 0.0f;
 	// while (ad_mapv_bank < ad_MAPV_BLCK) {
-	for (;;)
+	while (frame.turn () && (ad_mapv_bank < qk::ad_MAPV_BLCK))
 	{
-		frame.loop ();
-		if (!(ad_mapv_bank < qk::ad_MAPV_BLCK))
-			break;
 		// ad_mapvar[ad_mapv_bank] = 0;
 		game::ref (G->ad_mapvar, ad_mapv_bank) = 0.0f;
 		// ad_mapv_bank = ad_mapv_bank + 1;
@@ -111,11 +103,10 @@ float ad_query_mapvar (float ad_mapv_indx)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_query_mapvar);
-	float ad_mapv_bank, ad_mapv_cell, ad_mapv_bit, t0;
 	// ad_mapv_bank = floor(ad_mapv_indx/ad_MAPV_BITS);
-	ad_mapv_bank = qbi::floor (ad_mapv_indx / qk::ad_MAPV_BITS);
+	float ad_mapv_bank = qbi::floor (ad_mapv_indx / qk::ad_MAPV_BITS);
 	// ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank*ad_MAPV_BITS);
-	ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * qk::ad_MAPV_BITS);
+	float ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * qk::ad_MAPV_BITS);
 	// if (ad_mapv_bank < 0 || ad_mapv_bank >= ad_MAPV_BLCK) ad_mapv_bank = 0;
 	if ((ad_mapv_bank < 0.0f) || (ad_mapv_bank >= qk::ad_MAPV_BLCK))
 	{
@@ -127,8 +118,8 @@ float ad_query_mapvar (float ad_mapv_indx)
 		ad_mapv_cell = 0.0f;
 	}
 	// ad_mapv_bit = ad_mapvar[ad_mapv_bank] & ad_bitflags[ad_mapv_cell];
-	t0 = game::at (G->ad_mapvar, ad_mapv_bank);
-	ad_mapv_bit = (float)((int)t0 & (int)game::at (G->ad_bitflags, ad_mapv_cell));
+	float t0 = game::at (G->ad_mapvar, ad_mapv_bank);
+	float ad_mapv_bit = (float)((int)t0 & (int)game::at (G->ad_bitflags, ad_mapv_cell));
 	// if (ad_mapv_bit > 0) return ad_TRUE;
 	if (ad_mapv_bit > 0.0f)
 	{
@@ -143,11 +134,10 @@ void ad_update_mapvar (float ad_mapv_indx, float ad_mapv_val)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_update_mapvar);
-	float ad_mapv_bank, ad_mapv_cell, t0, t1;
 	// ad_mapv_bank = floor(ad_mapv_indx/ad_MAPV_BITS);
-	ad_mapv_bank = qbi::floor (ad_mapv_indx / qk::ad_MAPV_BITS);
+	float ad_mapv_bank = qbi::floor (ad_mapv_indx / qk::ad_MAPV_BITS);
 	// ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank*ad_MAPV_BITS);
-	ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * qk::ad_MAPV_BITS);
+	float ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * qk::ad_MAPV_BITS);
 	// if (ad_mapv_bank < 0 || ad_mapv_bank >= ad_MAPV_BLCK) ad_mapv_bank = 0;
 	if ((ad_mapv_bank < 0.0f) || (ad_mapv_bank >= qk::ad_MAPV_BLCK))
 	{
@@ -159,8 +149,8 @@ void ad_update_mapvar (float ad_mapv_indx, float ad_mapv_val)
 		ad_mapv_cell = 0.0f;
 	}
 	// ad_mapvar[ad_mapv_bank] = ad_mapvar[ad_mapv_bank] - (ad_mapvar[ad_mapv_bank] & ad_bitflags[ad_mapv_cell]);
-	t0 = game::at (G->ad_mapvar, ad_mapv_bank);
-	t1 = game::at (G->ad_mapvar, ad_mapv_bank);
+	float t0 = game::at (G->ad_mapvar, ad_mapv_bank);
+	float t1 = game::at (G->ad_mapvar, ad_mapv_bank);
 	t1 = (float)((int)t1 & (int)game::at (G->ad_bitflags, ad_mapv_cell));
 	game::ref (G->ad_mapvar, ad_mapv_bank) = t0 - t1;
 	// if (ad_mapv_val == ad_TRUE) {
@@ -178,7 +168,6 @@ void ad_update_mapvar (float ad_mapv_indx, float ad_mapv_val)
 void ad_mapvar_range (glm::vec3 ad_mapv_range)
 {
 	const FnFrame frame (fnum::ad_mapvar_range);
-	float ad_mapv_swap, ad_mapv_loop;
 	glm::vec3 ad_mapv_dest;
 	// ad_mapv_dest_x = fabs(rint(ad_mapv_range_x));
 	ad_mapv_dest.x = qbi::fabs (qbi::rint (ad_mapv_range.x));
@@ -207,20 +196,17 @@ void ad_mapvar_range (glm::vec3 ad_mapv_range)
 	if (ad_mapv_dest.x > ad_mapv_dest.y)
 	{
 		// ad_mapv_swap = ad_mapv_dest_x;
-		ad_mapv_swap = ad_mapv_dest.x;
+		float ad_mapv_swap = ad_mapv_dest.x;
 		// ad_mapv_dest_x = ad_mapv_dest_y;
 		ad_mapv_dest.x = ad_mapv_dest.y;
 		// ad_mapv_dest_y = ad_mapv_swap;
 		ad_mapv_dest.y = ad_mapv_swap;
 	}
 	// ad_mapv_loop = ad_mapv_dest_x;
-	ad_mapv_loop = ad_mapv_dest.x;
+	float ad_mapv_loop = ad_mapv_dest.x;
 	// while (ad_mapv_loop <= ad_mapv_dest_y) {
-	for (;;)
+	while (frame.turn () && (ad_mapv_loop <= ad_mapv_dest.y))
 	{
-		frame.loop ();
-		if (!(ad_mapv_loop <= ad_mapv_dest.y))
-			break;
 		// ad_update_mapvar(ad_mapv_loop, ad_mapv_dest_z);
 		qc::ad_update_mapvar (ad_mapv_loop, ad_mapv_dest.z);
 		// ad_mapv_loop = ad_mapv_loop + 1;
@@ -235,7 +221,6 @@ void ad_display_mapvar (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_mapvar);
-	float ad_loopbank, ad_loopcell, ad_loopspace, ad_loopval;
 	// if ( !(self.flags & ad_FL_CLIENT) ) return;
 	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
@@ -260,30 +245,24 @@ void ad_display_mapvar (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// ad_loopbank = ad_loopcell = 0;
-	ad_loopcell = 0.0f;
-	ad_loopbank = 0.0f;
+	float ad_loopcell = 0.0f;
+	float ad_loopbank = 0.0f;
 	// dprint("\n\b[MAPVAR]\b Current System Values\n");
 	// dprint("--------------------------------------\n");
 	game::dprint (qstr::nl_current_system_values_nl, qstr::nl);
 	// while (ad_loopbank < ad_MAPV_BLCK) {
-	for (;;)
+	while (frame.turn () && (ad_loopbank < qk::ad_MAPV_BLCK))
 	{
-		frame.loop ();
-		if (!(ad_loopbank < qk::ad_MAPV_BLCK))
-			break;
 		// dprint("Bank "); dprint(ftos(ad_loopbank)); dprint(" - ");
 		game::dprint (qstr::bank, ad_loopbank, qstr::space_dash_space);
 		// ad_loopcell = 0; ad_loopspace = 4;
 		ad_loopcell = 0.0f;
-		ad_loopspace = 4.0f;
+		float ad_loopspace = 4.0f;
 		// while (ad_loopcell < ad_MAPV_BITS) {
-		for (;;)
+		while (frame.turn () && (ad_loopcell < qk::ad_MAPV_BITS))
 		{
-			frame.loop ();
-			if (!(ad_loopcell < qk::ad_MAPV_BITS))
-				break;
 			// ad_loopval = ad_query_mapvar((ad_loopbank*ad_MAPV_BITS)+ad_loopcell);
-			ad_loopval = qc::ad_query_mapvar ((ad_loopbank * qk::ad_MAPV_BITS) + ad_loopcell);
+			float ad_loopval = qc::ad_query_mapvar ((ad_loopbank * qk::ad_MAPV_BITS) + ad_loopcell);
 			// dprint(ftos(ad_loopval));
 			game::dprint (ad_loopval);
 			// ad_loopcell = ad_loopcell+1;

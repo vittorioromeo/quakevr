@@ -158,8 +158,6 @@ void finale_1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::finale_1);
-	int pos, pl, timer;
-	glm::vec3 v0;
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);    // FIXME: reliable broadcast
@@ -169,7 +167,7 @@ void finale_1 (Ent self)
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// pos = find(world, classname, "info_intermission");
-	pos = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
+	int pos = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
 	// if(!pos)
 	if (!pos)
 	{
@@ -177,7 +175,7 @@ void finale_1 (Ent self)
 		bi::error (qstr::no_info_intermission);
 	}
 	// pl = find(world, classname, "misc_teleporttrain");
-	pl = bi::find (G->world, fld::classname, qstr::misc_teleporttrain).ofs ();
+	int pl = bi::find (G->world, fld::classname, qstr::misc_teleporttrain).ofs ();
 	// if(!pl)
 	if (!pl)
 	{
@@ -193,15 +191,12 @@ void finale_1 (Ent self)
 	// pl = VR_Player();
 	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(pl != world)
-	for (;;)
+	while (frame.turn () && (pl != G->world.ofs ()))
 	{
-		frame.loop ();
-		if (!(pl != G->world.ofs ()))
-			break;
 		// pl.view_ofs = '0 0 0';
 		Ent (pl).set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// pl.angles = other.v_angle = pos.mangle;
-		v0 = E (pos)->mangle;
+		glm::vec3 v0 = E (pos)->mangle;
 		G->other.set (&qfields::v_angle, v0);
 		Ent (pl).set (&qfields::angles, v0);
 		// pl.fixangle = TRUE;        // turn this way immediately
@@ -225,7 +220,7 @@ void finale_1 (Ent self)
 	}
 	// }
 	// timer = spawn();
-	timer = bi::spawn ().ofs ();
+	int timer = bi::spawn ().ofs ();
 	// timer.nextthink = time + 1;
 	Ent (timer).set (&qfields::nextthink, G->time + 1.0f);
 	// timer.think = finale_2;
@@ -239,9 +234,8 @@ void finale_2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::finale_2);
-	glm::vec3 o;
 	// o = shub.origin - '0 100 0';
-	o = E (G->shub)->origin - glm::vec3 (0.0f, 100.0f, 0.0f);
+	glm::vec3 o = E (G->shub)->origin - glm::vec3 (0.0f, 100.0f, 0.0f);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
@@ -276,37 +270,25 @@ void finale_4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::finale_4);
-	float x, y, z, r;
-	int n;
-	glm::vec3 oldo;
 	// sound(self, CHAN_VOICE, "boss2/pop2.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::boss2_pop2_wav, 1.0f, qk::ATTN_NORM);
 	// oldo = self.origin;
-	oldo = self->origin;
+	glm::vec3 oldo = self->origin;
 	// z = 16;
-	z = 16.0f;
+	float z = 16.0f;
 	// while(z <= 144)
-	for (;;)
+	while (frame.turn () && (z <= 144.0f))
 	{
-		frame.loop ();
-		if (!(z <= 144.0f))
-			break;
 		// x = -64;
-		x = -64.0f;
+		float x = -64.0f;
 		// while(x <= 64)
-		for (;;)
+		while (frame.turn () && (x <= 64.0f))
 		{
-			frame.loop ();
-			if (!(x <= 64.0f))
-				break;
 			// y = -64;
-			y = -64.0f;
+			float y = -64.0f;
 			// while(y <= 64)
-			for (;;)
+			while (frame.turn () && (y <= 64.0f))
 			{
-				frame.loop ();
-				if (!(y <= 64.0f))
-					break;
 				// self.origin_x = oldo_x + x;
 				QSETF (self, fld::origin_x, 360637, oldo.x + x);
 				// self.origin_y = oldo_y + y;
@@ -314,7 +296,7 @@ void finale_4 (Ent self)
 				// self.origin_z = oldo_z + z;
 				QSETF (self, fld::origin_z, 360643, oldo.z + z);
 				// r = random();
-				r = qbi::random ();
+				float r = qbi::random ();
 				// if(r < 0.3)
 				if (r < 0.300000012f)
 				{
@@ -350,7 +332,7 @@ void finale_4 (Ent self)
 	// WriteString (MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You have
 	qc::WriteString (to::everyone (), qstr::congratulations_and_well_done_you_have);
 	// n = spawn();
-	n = bi::spawn ().ofs ();
+	int n = bi::spawn ().ofs ();
 	// setmodel(n, "progs/player.mdl");
 	bi::setmodel (Ent (n), qstr::progs_player_mdl);
 	// oldo = oldo - '32 264 0';

@@ -39,8 +39,6 @@ void VR_Shock_Burns (Ent t, float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_Burns);
-	float reach, lying, i, a;
-	glm::vec3 mid, size, at, dir;
 	// if(n <= 0 || !VR_Wound_Takes(t))
 	if ((n <= 0.0f) || !qc::VR_Wound_Takes (t))
 	{
@@ -48,25 +46,22 @@ void VR_Shock_Burns (Ent t, float n)
 		return;
 	}
 	// vector mid = (t.absmin + t.absmax) * 0.5;
-	mid = (E (t)->absmin + E (t)->absmax) * 0.5f;
+	glm::vec3 mid = (E (t)->absmin + E (t)->absmax) * 0.5f;
 	// vector size = t.absmax - t.absmin;
-	size = E (t)->absmax - E (t)->absmin;
+	glm::vec3 size = E (t)->absmax - E (t)->absmin;
 	// float reach = max(size_x, size_y) * 0.5 + 16;
-	reach = (qbi::max_ (size.x, size.y) * 0.5f) + 16.0f;
+	float reach = (qbi::max_ (size.x, size.y) * 0.5f) + 16.0f;
 	// float lying = t.vr_corpse == 2;
-	lying = E (t)->vr_corpse == 2.0f;
+	float lying = E (t)->vr_corpse == 2.0f;
 	// float i = 0;
-	i = 0.0f;
+	float i = 0.0f;
 	// while(i < n)
-	for (;;)
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// vector at = mid;
-		at = mid;
+		glm::vec3 at = mid;
 		// vector dir = '0 0 -1';
-		dir = glm::vec3 (0.0f, 0.0f, -1.0f);
+		glm::vec3 dir = glm::vec3 (0.0f, 0.0f, -1.0f);
 		// if(lying || random() < 0.25)
 		if (lying || (qbi::random () < 0.25f))
 		{
@@ -81,7 +76,7 @@ void VR_Shock_Burns (Ent t, float n)
 		}
 		else
 		{
-			a = qbi::random () * 6.28318548f;
+			float a = qbi::random () * 6.28318548f;
 			// dir_x = cos(a);
 			dir.x = qbi::cos (a);
 			// dir_y = sin(a);
@@ -109,9 +104,8 @@ void VR_Shock_Crackle (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_Crackle);
-	float vol;
 	// float vol = cvar_hget(cvarh_vr_shock_sound);
-	vol = qbi::cvar_hget (G->cvarh_vr_shock_sound);
+	float vol = qbi::cvar_hget (G->cvarh_vr_shock_sound);
 	// if(vol <= 0 || time - t.vr_shock_crackle < 1.8)
 	if (vol <= 0.0f || (G->time - E (t)->vr_shock_crackle) < 1.79999995f)
 	{
@@ -132,7 +126,6 @@ void VR_Shock_Hit (Ent t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_Hit);
-	float len;
 	// if(!(t.flags & FL_MONSTER) || t.vr_gib || !cvar_hget(cvarh_vr_shock_death) || (t.health > 0 && !cvar_hget(cvarh_vr_shock_living)))
 	if (((!(float)((int)E (t)->flags & (int)qk::FL_MONSTER)) || E (t)->vr_gib || !qbi::cvar_hget (G->cvarh_vr_shock_death)) ||
 	    (E (t)->health > 0.0f && !qbi::cvar_hget (G->cvarh_vr_shock_living)))
@@ -141,7 +134,7 @@ void VR_Shock_Hit (Ent t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 		return;
 	}
 	// float len = cvar_hget(cvarh_vr_shock_death_time);
-	len = qbi::cvar_hget (G->cvarh_vr_shock_death_time);
+	float len = qbi::cvar_hget (G->cvarh_vr_shock_death_time);
 	// if(len <= 0)
 	if (len <= 0.0f)
 	{
@@ -203,7 +196,6 @@ void VR_Shock_Killed (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_Killed);
-	float left;
 	// if(t.vr_shock_until <= time || !(t.flags & FL_MONSTER) || !cvar_hget(cvarh_vr_shock_death))
 	if (((E (t)->vr_shock_until <= G->time) || !(float)((int)E (t)->flags & (int)qk::FL_MONSTER)) ||
 	    !qbi::cvar_hget (G->cvarh_vr_shock_death))
@@ -212,7 +204,7 @@ void VR_Shock_Killed (Ent t)
 		return;
 	}
 	// float left = t.vr_shock_bolt + cvar_hget(cvarh_vr_shock_death_time) - time;
-	left = (E (t)->vr_shock_bolt + qbi::cvar_hget (G->cvarh_vr_shock_death_time)) - G->time;
+	float left = (E (t)->vr_shock_bolt + qbi::cvar_hget (G->cvarh_vr_shock_death_time)) - G->time;
 	// if(left <= t.vr_shock_until - time)
 	if (left <= (E (t)->vr_shock_until - G->time))
 	{

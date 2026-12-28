@@ -50,9 +50,8 @@ void VR_DeathDoll_Precache ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeathDoll_Precache);
-	float t0;
 	// if(fileexists("progs/vrdoll_lean.mdl") && fileexists("progs/vrdoll.mdl") && fileexists("progs/vrdoll_brawny.mdl") &&
-	t0 = bi::fileexists (qstr::progs_vrdoll_lean_mdl);
+	float t0 = bi::fileexists (qstr::progs_vrdoll_lean_mdl);
 	if (t0 != 0.0f)
 	{
 		bi::fileexists (qstr::progs_vrdoll_mdl);
@@ -89,7 +88,6 @@ float VR_DeathDoll_Avatar (Ent b, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeathDoll_Avatar);
-	glm::vec3 ab, v0;
 	// if(!vr_deathdoll_models)
 	if (!QI (G->vr_deathdoll_models))
 	{
@@ -97,7 +95,7 @@ float VR_DeathDoll_Avatar (Ent b, Ent p)
 		return 0.0f;
 	}
 	// vector ab = avatarbody(p);
-	ab = bi::avatarbody (p);
+	glm::vec3 ab = bi::avatarbody (p);
 	// if(ab_x < 0 || ab_y <= 0)
 	if ((ab.x < 0.0f) || (ab.y <= 0.0f))
 	{
@@ -127,7 +125,7 @@ float VR_DeathDoll_Avatar (Ent b, Ent p)
 	}
 	bi::setsize (b, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// b.model_scale = '1 1 1' * (ab_y - 1); // (an offset from 1: the engine's ragdoll and drawing scale)
-	v0 = glm::vec3 (1.0f, 1.0f, 1.0f) * (ab.y - 1.0f);
+	glm::vec3 v0 = glm::vec3 (1.0f, 1.0f, 1.0f) * (ab.y - 1.0f);
 	b.set (&qfields::model_scale, v0);
 	// b.frame = 0;
 	b.set (&qfields::frame, 0.0f);
@@ -187,8 +185,6 @@ float VR_DeathDoll_Make (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeathDoll_Make);
-	float first, last, i;
-	int b;
 	// if(cvar_hget(cvarh_vr_death_view) < 1 || p.health < -40)
 	if (bi::clientpref (p, G->cvarh_vr_death_view) < 1.0f || E (p)->health < -40.0f)
 	{
@@ -196,7 +192,7 @@ float VR_DeathDoll_Make (Ent p)
 		return 0.0f;
 	}
 	// entity b = spawn();
-	b = bi::spawn ().ofs ();
+	int b = bi::spawn ().ofs ();
 	// b.classname = "player_body";
 	Ent (b).set (&qfields::classname, qstr::player_body);
 	// setmodel(b, "progs/player.mdl");
@@ -252,14 +248,14 @@ float VR_DeathDoll_Make (Ent p)
 	// b.vr_pp_mask = p.vr_pp_mask;
 	Ent (b).set (&qfields::vr_pp_mask, E (p)->vr_pp_mask);
 	// float first = 41;
-	first = 41.0f;
+	float first = 41.0f;
 	// float last = 49;
-	last = 49.0f;
+	float last = 49.0f;
 	// if(p.weapon != WID_AXE)
 	if (E (p)->weapon != WID_AXE)
 	{
 		// float i = floor(random() * 5);
-		i = qbi::floor (qbi::random () * 5.0f);
+		float i = qbi::floor (qbi::random () * 5.0f);
 		// if(i < 1)      { first = 50; last = 60; }
 		if (i < 1.0f)
 		{

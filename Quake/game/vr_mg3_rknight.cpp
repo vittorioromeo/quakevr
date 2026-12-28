@@ -189,9 +189,8 @@ float MG3_RKnight_Available ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RKnight_Available);
-	float t0;
 	// float() MG3_RKnight_Available = { return fileexists(MG3_RKNIGHT_MDL) && fileexists(MG3_DIAMOND_MDL); };
-	t0 = bi::fileexists (Str (G->MG3_RKNIGHT_MDL_));
+	float t0 = bi::fileexists (Str (G->MG3_RKNIGHT_MDL_));
 	if (t0 != 0.0f)
 	{
 		bi::fileexists (Str (G->MG3_DIAMOND_MDL_));
@@ -245,15 +244,13 @@ void rknight_shot (float xOffset, float xVariant)
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_shot);
 	const Ent self = game::self ();
-	float nudge;
-	int newmis;
-	glm::vec3 org, vec, offang;
+	glm::vec3 org, vec;
 	// if(!xVariant)
 	if (!QI (xVariant))
 	{
 		// vector offang = vectoangles(VR_AI_Origin(self.enemy) - self.origin);
 		QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-		offang = bi::vectoangles (QV (OFS_RETURN) - self->origin);
+		glm::vec3 offang = bi::vectoangles (QV (OFS_RETURN) - self->origin);
 		// offang_y = offang_y + xOffset * 6;
 		offang.y = offang.y + (xOffset * 6.0f);
 		// makevectors(offang);
@@ -276,7 +273,7 @@ void rknight_shot (float xOffset, float xVariant)
 		QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 		vec = qbi::normalize (QV (OFS_RETURN) - self->origin);
 		// float nudge = 0.017 * xOffset * 6; // (0.017: a degree)
-		nudge = (0.0170000009f * xOffset) * 6.0f;
+		float nudge = (0.0170000009f * xOffset) * 6.0f;
 		// if(xVariant == 1)
 		if (xVariant == 1.0f)
 		{
@@ -309,7 +306,7 @@ void rknight_shot (float xOffset, float xVariant)
 	// vec = VR_AimCone_Bend(vec, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	vec = qc::VR_AimCone_Bend (self, vec, qk::VR_AIM_WIDE);
 	// entity newmis = launch_spike(org, vec);
-	newmis = qc::launch_spike (org, vec).ofs ();
+	int newmis = qc::launch_spike (org, vec).ofs ();
 	// newmis.classname = "knightspike";
 	Ent (newmis).set (&qfields::classname, qstr::knightspike);
 	// setmodel(newmis, MG3_DIAMOND_MDL);
@@ -330,12 +327,11 @@ void rk_idle_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rk_idle_sound);
-	float r;
 	// if(random() < 0.2)
 	if (qbi::random () < 0.200000003f)
 	{
 		// float r = random();
-		r = qbi::random ();
+		float r = qbi::random ();
 		// if(r < 0.3) { sound(self, CHAN_VOICE, "owned/mg3/rknight/idle_02.wav", 1, ATTN_NORM); }
 		if (r < 0.300000012f)
 		{
@@ -395,9 +391,8 @@ void rknight_pain_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_pain_sound);
-	float r;
 	// float r = random();
-	r = qbi::random ();
+	float r = qbi::random ();
 	// if(r < 0.3) { sound(self, CHAN_VOICE, "owned/mg3/rknight/pain_01.wav", 1, ATTN_NORM); }
 	if (r < 0.300000012f)
 	{
@@ -573,11 +568,10 @@ void rknight_magic (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rknight_magic);
-	float r, ternary, ternary_77504;
-	glm::vec3 vec;
+	float ternary, ternary_77504;
 	// vector vec = VR_AI_Origin(self.enemy) - self.origin;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-	vec = QV (OFS_RETURN) - self->origin;
+	glm::vec3 vec = QV (OFS_RETURN) - self->origin;
 	// float r = vlen(vec) > 300 ? 0.6 : 0.2;
 	if (qbi::vlen (vec) > 300.0f)
 	{
@@ -587,7 +581,7 @@ void rknight_magic (Ent self)
 	{
 		ternary = 0.200000003f;
 	}
-	r = ternary;
+	float r = ternary;
 	// if(random() < r)
 	if (qbi::random () < r)
 	{

@@ -220,21 +220,20 @@ float VR_AGK_TugStretch (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGK_TugStretch);
-	float dt, want, step, w;
 	// float dt = min(0.1, max(0, time - g.vr_agk_tugt));
-	dt = qbi::min_ (0.100000001f, qbi::max_ (0.0f, G->time - E (g_)->vr_agk_tugt));
+	float dt = qbi::min_ (0.100000001f, qbi::max_ (0.0f, G->time - E (g_)->vr_agk_tugt));
 	// g.vr_agk_tugt = time;
 	g_.set (&qfields::vr_agk_tugt, G->time);
 	// float want = g.vr_ag_tug_pl ? 1 : 0;
-	want = E (g_)->vr_ag_tug_pl ? 1.0f : 0.0f;
+	float want = E (g_)->vr_ag_tug_pl ? 1.0f : 0.0f;
 	// float step = dt / VR_AGK_TUG_EASE;
-	step = dt / qk::VR_AGK_TUG_EASE;
+	float step = dt / qk::VR_AGK_TUG_EASE;
 	// g.vr_agk_tugw = want > g.vr_agk_tugw ? min(want, g.vr_agk_tugw + step) : max(want, g.vr_agk_tugw - step);
 	g_.set (&qfields::vr_agk_tugw,
 	        want > E (g_)->vr_agk_tugw ? qbi::min_ (want, E (g_)->vr_agk_tugw + step)
 	                                   : qbi::max_ (want, E (g_)->vr_agk_tugw - step));
 	// float w = g.vr_agk_tugw * g.vr_agk_tugw * (3 - 2 * g.vr_agk_tugw); // (smooth)
-	w = (E (g_)->vr_agk_tugw * E (g_)->vr_agk_tugw) * (3.0f - (2.0f * E (g_)->vr_agk_tugw));
+	float w = (E (g_)->vr_agk_tugw * E (g_)->vr_agk_tugw) * (3.0f - (2.0f * E (g_)->vr_agk_tugw));
 	// vr_agk_tugs = 1 + (max(1, cvar_hget(cvarh_vr_agrunt_tug_ik_stretch)) - 1) * w;
 	G->vr_agk_tugs = 1.0f + ((qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_tug_ik_stretch)) - 1.0f) * w);
 	// return vr_agk_tugs;
@@ -257,9 +256,8 @@ glm::vec3 VR_AGP_ToWorld (glm::vec3 l)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_ToWorld);
-	glm::vec3 v0;
 	// vector(vector l) VR_AGP_ToWorld = { return vr_agp_f * l_x - vr_agp_r * l_y + '0 0 1' * l_z; };
-	v0 = (G->vr_agp_f * l.x) - (G->vr_agp_r * l.y);
+	glm::vec3 v0 = (G->vr_agp_f * l.x) - (G->vr_agp_r * l.y);
 	return v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * l.z);
 }
 
@@ -283,13 +281,13 @@ glm::vec3 VR_AGP_ToLocal (glm::vec3 w)
 glm::vec3 VR_AGP_Nlerp (glm::vec3 a, glm::vec3 b, float t)
 {
 	const FnFrame frame (fnum::VR_AGP_Nlerp);
-	glm::vec3 m, ternary, v0;
+	glm::vec3 ternary;
 	// vector m = a + (b - a) * t;
-	m = a + ((b - a) * t);
+	glm::vec3 m = a + ((b - a) * t);
 	// return vlen(m) > 0.0001 ? normalize(m) : b;
 	if (qbi::vlen (m) > 9.99999975e-05f)
 	{
-		v0 = qbi::normalize (m);
+		glm::vec3 v0 = qbi::normalize (m);
 		ternary = v0;
 		return ternary;
 	}
@@ -301,9 +299,8 @@ glm::vec3 VR_AGP_Nlerp (glm::vec3 a, glm::vec3 b, float t)
 glm::vec3 VR_AGP_Bezier (glm::vec3 a, glm::vec3 c, glm::vec3 b, float t)
 {
 	const FnFrame frame (fnum::VR_AGP_Bezier);
-	glm::vec3 v0;
 	// vector(vector a, vector c, vector b, float t) VR_AGP_Bezier = { return a * ((1 - t) * (1 - t)) + c * (2 * t * (1 - t)) + b * (t * t); };
-	v0 = a * ((1.0f - t) * (1.0f - t));
+	glm::vec3 v0 = a * ((1.0f - t) * (1.0f - t));
 	v0 = v0 + (c * ((2.0f * t) * (1.0f - t)));
 	return v0 + (b * (t * t));
 }
@@ -326,7 +323,6 @@ float VR_AGP_Heavy (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Heavy);
-	float wid;
 	// if(p.owner.vr_ag_prop2)
 	if (E (E (p)->owner)->vr_ag_prop2)
 	{
@@ -334,7 +330,7 @@ float VR_AGP_Heavy (Ent p)
 		return 0.0f;
 	}
 	// float wid = p.weapon;
-	wid = E (p)->weapon;
+	float wid = E (p)->weapon;
 	// if(wid == WID_SWORD)
 	if (wid == WID_SWORD)
 	{
@@ -350,9 +346,9 @@ float VR_AGH_Code (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGH_Code);
-	float wid, k, ternary;
+	float ternary;
 	// float wid = p.weapon;
-	wid = E (p)->weapon;
+	float wid = E (p)->weapon;
 	// if(vr_ad_data && p.weaponinst && p.weaponinst.wi_adup)
 	if (G->vr_ad_data && E (p)->weaponinst.bits () && E (E (p)->weaponinst)->wi_adup)
 	{
@@ -376,7 +372,7 @@ float VR_AGH_Code (Ent p)
 	if (wid == WID_SWORD)
 	{
 		// float k = VR_ADMelee_Kind(p.weaponflags);
-		k = qc::VR_ADMelee_Kind (E (p)->weaponflags);
+		float k = qc::VR_ADMelee_Kind (E (p)->weaponflags);
 		// return VR_ADMelee_Heavy(k) ? VR_AG_CODE_ADMELEE + k : WID_SWORD;
 		if (qc::VR_ADMelee_Heavy (k) != 0.0f)
 		{
@@ -394,8 +390,6 @@ float VR_AGH_Code (Ent p)
 float VR_AGH_Hands (Ent g_, Ent p)
 {
 	QCPP_ENTERF (20077);
-	float t0;
-	glm::vec3 h;
 	// vr_agh_set = 0;
 	G->vr_agh_set = 0.0f;
 	// if(!p || !g || g.vr_ag_prop2)
@@ -405,9 +399,9 @@ float VR_AGH_Hands (Ent g_, Ent p)
 		return QRET (0.0f);
 	}
 	// vector h = weapondrawnpose(world, VR_AM_PoseKind(g.vr_ag_kind) * 1000 + VR_AGH_Code(p), 24);
-	t0 = qc::VR_AM_PoseKind (E (g_)->vr_ag_kind) * 1000.0f;
+	float t0 = qc::VR_AM_PoseKind (E (g_)->vr_ag_kind) * 1000.0f;
 	t0 = t0 + qc::VR_AGH_Code (p);
-	h = bi::weapondrawnpose (G->world, t0, 24.0f);
+	glm::vec3 h = bi::weapondrawnpose (G->world, t0, 24.0f);
 	// vr_agh_set = h_y;
 	G->vr_agh_set = h.y;
 	// return h_x;
@@ -434,7 +428,6 @@ float VR_AGP_TwoHanded (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_TwoHanded);
-	float h;
 	int ternary;
 	// if(p.owner.vr_ag_prop2)
 	if (E (E (p)->owner)->vr_ag_prop2)
@@ -443,7 +436,7 @@ float VR_AGP_TwoHanded (Ent p)
 		return 0.0f;
 	}
 	// float h = VR_AGH_Hands(p.owner, p);
-	h = qc::VR_AGH_Hands (E (p)->owner, p);
+	float h = qc::VR_AGH_Hands (E (p)->owner, p);
 	// if(VR_AGP_Pole(p))
 	if (qc::VR_AGP_Pole (p) != 0.0f)
 	{
@@ -465,9 +458,8 @@ float VR_AGP_Speed (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Speed);
-	float sp;
 	// float sp = g.vr_ag_act_speed;
-	sp = E (g_)->vr_ag_act_speed;
+	float sp = E (g_)->vr_ag_act_speed;
 	// return (sp > 0 && sp != 1 && (g.vr_ag_act == VR_AGP_SWING || g.vr_ag_act == VR_AGP_PUNCH || g.vr_ag_act == VR_AGP_THRUST)) ?
 	if ((sp > 0.0f) && (sp != 1.0f) &&
 	    (((E (g_)->vr_ag_act == qk::VR_AGP_SWING) || (E (g_)->vr_ag_act == qk::VR_AGP_PUNCH)) ||
@@ -484,14 +476,13 @@ void VR_AGP_Times (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Times);
-	float k, heavy, sp, t0;
 	// vr_agp_th = 0;
 	G->vr_agp_th = 0.0f;
 	// if(g.vr_ag_act == VR_AGP_PUNCH)
 	if (E (g_)->vr_ag_act == qk::VR_AGP_PUNCH)
 	{
 		// float k = g.vr_ag_act_kind;
-		k = E (g_)->vr_ag_act_kind;
+		float k = E (g_)->vr_ag_act_kind;
 		// vr_agp_tw = k == 0 ? 0.08 : k == 1 ? 0.12 : 0.14;
 		G->vr_agp_tw = k == 0.0f ? 0.0799999982f : (k == 1.0f ? 0.119999997f : 0.140000001f);
 		// vr_agp_ts = k == 0 ? 0.1 : k == 1 ? 0.11 : 0.13;
@@ -556,12 +547,12 @@ void VR_AGP_Times (Ent g_)
 	}
 	else
 	{
-		t0 = E (g_)->vr_ag_prop.bits ();
+		float t0 = E (g_)->vr_ag_prop.bits ();
 		if (QI (t0))
 		{
 			F (OFS_RETURN) = qc::VR_AGP_Heavy (E (g_)->vr_ag_prop);
 		}
-		heavy = t0 && F (OFS_RETURN);
+		float heavy = t0 && F (OFS_RETURN);
 		// vr_agp_tw = heavy ? 0.36 : 0.28;
 		G->vr_agp_tw = heavy != 0.0f ? 0.360000014f : 0.280000001f;
 		// vr_agp_ts = heavy ? 0.18 : 0.15;
@@ -574,7 +565,7 @@ void VR_AGP_Times (Ent g_)
 		}
 		// float sp = VR_AGP_Speed(g);
 	}
-	sp = qc::VR_AGP_Speed (g_);
+	float sp = qc::VR_AGP_Speed (g_);
 	// if(sp != 1) // (slowed, or an elite's quicker: every phase as much)
 	if (sp != 1.0f)
 	{
@@ -606,10 +597,8 @@ glm::vec3 VR_AGP_TargetLocal (Ent self, Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_TargetLocal);
 	float ternary;
-	int t;
-	glm::vec3 at, v0;
 	// entity t = g.enemy;
-	t = E (g_)->enemy.ofs ();
+	int t = E (g_)->enemy.ofs ();
 	// if(!t)
 	if (!t)
 	{
@@ -617,7 +606,7 @@ glm::vec3 VR_AGP_TargetLocal (Ent self, Ent g_)
 		return glm::vec3 (40.0f, 0.0f, 10.0f);
 	}
 	// vector at = VR_AI_Origin(t) + '0 0 1' * ((t.flags & FL_CLIENT) ? 8 : (t.mins_z + t.maxs_z) * 0.5);
-	v0 = qc::VR_AI_Origin (self, Ent (t));
+	glm::vec3 v0 = qc::VR_AI_Origin (self, Ent (t));
 	if ((float)((int)E (t)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		ternary = 8.0f;
@@ -626,7 +615,7 @@ glm::vec3 VR_AGP_TargetLocal (Ent self, Ent g_)
 	{
 		ternary = (E (t)->mins.z + E (t)->maxs.z) * 0.5f;
 	}
-	at = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * ternary);
+	glm::vec3 at = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * ternary);
 	// return VR_AGP_ToLocal(at - g.origin);
 	return qc::VR_AGP_ToLocal (at - E (g_)->origin);
 }
@@ -661,9 +650,8 @@ float VR_AGP_CastSide (Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_CastSide);
 	int t1 = I (87042); // (read before written on a path: the VM's slot)
-	int t0;
 	// return (g.vr_ag_prop && g.vr_ag_prop.vr_ag_left) ? 0 : 1;
-	t0 = E (g_)->vr_ag_prop.ofs ();
+	int t0 = E (g_)->vr_ag_prop.ofs ();
 	if (t0)
 	{
 		t1 = QI (E (E (g_)->vr_ag_prop)->vr_ag_left);
@@ -680,12 +668,11 @@ glm::vec3 VR_AGP_Palm (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Palm);
-	float side, ternary;
-	glm::vec3 at, v0;
+	float ternary;
 	// float side = VR_AGP_CastSide(g);
-	side = qc::VR_AGP_CastSide (g_);
+	float side = qc::VR_AGP_CastSide (g_);
 	// vector at = weapondrawnpose(g, side, 41);
-	at = bi::weapondrawnpose (g_, side, 41.0f);
+	glm::vec3 at = bi::weapondrawnpose (g_, side, 41.0f);
 	// if(at != '0 0 0')
 	if (qvne (at, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -695,7 +682,7 @@ glm::vec3 VR_AGP_Palm (Ent g_)
 	// makevectors([0, g.angles_y, 0]);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
 	// return g.origin + v_forward * 20 + v_right * (side ? -8 : 8) + '0 0 1' * (g.maxs_z * 0.6);
-	v0 = E (g_)->origin + (G->v_forward * 20.0f);
+	glm::vec3 v0 = E (g_)->origin + (G->v_forward * 20.0f);
 	if (side != 0.0f)
 	{
 		ternary = -8.0f;
@@ -714,9 +701,8 @@ void VR_AGP_CastTick ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_CastTick);
 	const Ent self = game::self ();
-	int g_;
 	// entity g = self.owner;
-	g_ = self->owner.ofs ();
+	int g_ = self->owner.ofs ();
 	// if(!g || g.health <= 0 || !g.enemy || g.enemy.health <= 0 || self.cnt > 3)
 	if ((QCPP_ENOT (g_) || (E (g_)->health <= 0.0f) || QCPP_ENOT (E (g_)->enemy) || (E (E (g_)->enemy)->health <= 0.0f)) ||
 	    self->cnt > 3.0f)
@@ -741,8 +727,7 @@ void VR_AGP_CastVolley (Ent g_, glm::vec3 org, glm::vec3 grip, float by)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_CastVolley);
-	int c;
-	glm::vec3 ternary, v0;
+	glm::vec3 ternary;
 	// g.vr_ag_act_cast = 2;
 	g_.set (&qfields::vr_ag_act_cast, 2.0f);
 	// if(!g.enemy)
@@ -754,7 +739,7 @@ void VR_AGP_CastVolley (Ent g_, glm::vec3 org, glm::vec3 grip, float by)
 	// VR_AGP_CastShot(g, org, -2); // (the first at the blow)
 	qc::VR_AGP_CastShot (g_, org, -2.0f);
 	// entity c = spawn();
-	c = bi::spawn ().ofs ();
+	int c = bi::spawn ().ofs ();
 	// c.classname = "vr_ag_caster";
 	Ent (c).set (&qfields::classname, qstr::vr_ag_caster);
 	// c.owner = g;
@@ -778,7 +763,7 @@ void VR_AGP_CastVolley (Ent g_, glm::vec3 org, glm::vec3 grip, float by)
 	// vr_am_cast_tip = g.vr_ag_prop ? weaponmuzzle(g.vr_ag_prop) : g.origin;
 	if (E (g_)->vr_ag_prop)
 	{
-		v0 = qc::weaponmuzzle (E (g_)->vr_ag_prop);
+		glm::vec3 v0 = qc::weaponmuzzle (E (g_)->vr_ag_prop);
 		ternary = v0;
 	}
 	else
@@ -822,15 +807,11 @@ void VR_AGP_BayonetStab (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_BayonetStab);
-	int t90;
-	float xdmg, t0, t4;
-	int victim;
-	glm::vec3 way, org;
 	// float xdmg = cvar_hget(cvarh_vr_agrunt_melee_dmg_bayonet) + VR_HotBlade_Extra(self, xHand);
-	t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_melee_dmg_bayonet);
-	xdmg = t0 + qc::VR_HotBlade_Extra (G->self, xHand);
+	float t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_melee_dmg_bayonet);
+	float xdmg = t0 + qc::VR_HotBlade_Extra (G->self, xHand);
 	// vector way = normalize(self.handvel);
-	way = qbi::normalize (E (G->self)->handvel);
+	glm::vec3 way = qbi::normalize (E (G->self)->handvel);
 	// self.muzzlepos = self.muzzlepos + way * 6.5; // (the blade's tip, past the muzzle: ATTACHMENTS.md, "The bayonet")
 	game::self ().set (&qfields::muzzlepos, E (G->self)->muzzlepos + (way * 6.5f));
 	// if(!VRDoMeleeAttackTracelineFor(xHand, 22, 14))
@@ -840,14 +821,14 @@ void VR_AGP_BayonetStab (float xHand)
 		return;
 	}
 	// vector org = trace_endpos - v_forward * 4;
-	org = G->trace_endpos - (G->v_forward * 4.0f);
+	glm::vec3 org = G->trace_endpos - (G->v_forward * 4.0f);
 	// if(trace_ent.takedamage)
 	if (E (G->trace_ent)->takedamage != 0.0f)
 	{
 		// trace_ent.axhitme = 1;
 		G->trace_ent.set (&qfields::axhitme, 1.0f);
 		// entity victim = trace_ent; // (T_Damage may trace: an explosive box blowing up)
-		victim = G->trace_ent.ofs ();
+		int victim = G->trace_ent.ofs ();
 		// vr_agp_stabs = vr_agp_stabs + 1;
 		G->vr_agp_stabs = G->vr_agp_stabs + 1.0f;
 		// vr_agp_stab_dmg = xdmg;
@@ -861,8 +842,8 @@ void VR_AGP_BayonetStab (float xHand)
 			qc::VR_HitBloodSplash (Ent (victim), org, xdmg);
 		}
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "knight/sword2.wav", TRUE), 1.0, ATTN_NORM);
-		t4 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
-		t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), qstr::knight_sword2_wav, 1.0f).id ();
+		float t4 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
+		int t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), qstr::knight_sword2_wav, 1.0f).id ();
 		qc::VR_SoundVaried (G->self, t4, game::Str (t90), 1.0f, qk::ATTN_NORM);
 		// return;
 		return;
@@ -883,9 +864,7 @@ void VR_AGP_Strike (Ent g_, Ent p, glm::vec3 from, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Strike);
-	float kl, h, wid, cells, t0;
-	int t, oldself, ternary_77534;
-	glm::vec3 kr, a, ternary_77526, v0;
+	glm::vec3 v0;
 	// if(!VR_AG_BlowLands(g, p))
 	if (!QI (qc::VR_AG_BlowLands (g_, p)))
 	{
@@ -916,9 +895,9 @@ void VR_AGP_Strike (Ent g_, Ent p, glm::vec3 from, glm::vec3 dir)
 	if (G->vr_agk_on != 0.0f)
 	{
 		// float kl = p ? p.vr_ag_left : (g.vr_ag_act_kind == 0 || g.vr_ag_act_kind == 2);
-		kl = p ? E (p)->vr_ag_left : ((E (g_)->vr_ag_act_kind == 0.0f) || (E (g_)->vr_ag_act_kind == 2.0f));
+		float kl = p ? E (p)->vr_ag_left : ((E (g_)->vr_ag_act_kind == 0.0f) || (E (g_)->vr_ag_act_kind == 2.0f));
 		// vector kr = kl ? vr_agk_lr : vr_agk_rr;
-		kr = kl != 0.0f ? G->vr_agk_lr : G->vr_agk_rr;
+		glm::vec3 kr = kl != 0.0f ? G->vr_agk_lr : G->vr_agk_rr;
 		// VR_AGP_Body(g);
 		qc::VR_AGP_Body (g_);
 		// from = from + VR_AGP_ToWorld(kl ? vr_agk_lp : vr_agk_rp);
@@ -935,7 +914,7 @@ void VR_AGP_Strike (Ent g_, Ent p, glm::vec3 from, glm::vec3 dir)
 	if (E (g_)->enemy)
 	{
 		// entity t = g.enemy;
-		t = E (g_)->enemy.ofs ();
+		int t = E (g_)->enemy.ofs ();
 		// dir = normalize(VR_AI_Origin(t) + '0 0 1' * ((t.flags & FL_CLIENT) ? 8 : (t.mins_z + t.maxs_z) * 0.5) - from);
 		v0 = qc::VR_AI_Origin (game::self (), Ent (t));
 		dir = qbi::normalize (
@@ -945,17 +924,17 @@ void VR_AGP_Strike (Ent g_, Ent p, glm::vec3 from, glm::vec3 dir)
 		    from);
 	}
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// self = g;
 	G->self = g_;
 	// vr_drp_w = p; // (the directional parry reads which weapon swings: vr_dirparry.qc)
 	G->vr_drp_w = p;
 	// float h = cVR_MainHand;
-	h = qk::cVR_MainHand;
+	float h = qk::cVR_MainHand;
 	// self.handpos = from;
 	game::self ().set (&qfields::handpos, from);
 	// vector a = vectoangles(dir);
-	a = bi::vectoangles (dir);
+	glm::vec3 a = bi::vectoangles (dir);
 	// a_x = -a_x;
 	a.x = 0.0f - a.x;
 	// self.handrot = a;
@@ -965,8 +944,8 @@ void VR_AGP_Strike (Ent g_, Ent p, glm::vec3 from, glm::vec3 dir)
 	// self.handvel = dir * 300;
 	game::self ().set (&qfields::handvel, dir * 300.0f);
 	// self.muzzlepos = p ? weaponmuzzle(p) : from + dir * 4;
-	ternary_77526 = p ? qc::weaponmuzzle (p) : from + (dir * 4.0f);
-	t0 = QF (QCPP_ADDRESS (G->self, fld::muzzlepos, 658485));
+	glm::vec3 ternary_77526 = p ? qc::weaponmuzzle (p) : from + (dir * 4.0f);
+	float t0 = QF (QCPP_ADDRESS (G->self, fld::muzzlepos, 658485));
 	QCPP_STOREPV3 (QI (t0), ternary_77526);
 	// if(p && vlen(self.muzzlepos - from) < 4)
 	if (p)
@@ -989,9 +968,9 @@ void VR_AGP_Strike (Ent g_, Ent p, glm::vec3 from, glm::vec3 dir)
 	// VRSetMeleeHitSoundPlayed(h, FALSE);
 	qc::VRSetMeleeHitSoundPlayed (game::self (), h, 0.0f);
 	// float wid = self.weapon;
-	wid = E (G->self)->weapon;
+	float wid = E (G->self)->weapon;
 	// float cells = self.ammo_cells;
-	cells = E (G->self)->ammo_cells;
+	float cells = E (G->self)->ammo_cells;
 	// self.ammo_cells = 0; // (Mjolnir as the hammer: no lightning)
 	game::self ().set (&qfields::ammo_cells, 0.0f);
 	// if(wid == WID_MJOLNIR)             { HIP_FireMjolnir(h); }
@@ -1046,7 +1025,7 @@ void VR_AGP_Strike (Ent g_, Ent p, glm::vec3 from, glm::vec3 dir)
 	// vr_agp_events = vr_agp_events + 1;
 	G->vr_agp_events = G->vr_agp_events + 1.0f;
 	// VR_AG_Log(sprintf("agp: %s blow (%s) at %s", p ? p.netname : "a fist's", vtos(from), self.enemy.classname));
-	ternary_77534 = p ? E (p)->netname.id () : qstr::a_fist_s.id ();
+	int ternary_77534 = p ? E (p)->netname.id () : qstr::a_fist_s.id ();
 	bi::vtos (from);
 	qc::VR_AG_Log (game::Str (QI (
 	    bi::sprintf (qstr::agp_s_blow_s_at_s, ternary_77534, F (OFS_RETURN), E (E (G->self)->enemy)->classname.bits ())
@@ -1063,34 +1042,33 @@ void VR_AGP_Fists (Ent g_, glm::vec3)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Fists);
-	float k, s, kind, left, m, u, pe, u2, kg, t2;
 	int t0;
-	glm::vec3 r, l, sh, guard, tl, d, hit, wind, ctl, fist, v0, v4, v7;
+	glm::vec3 fist;
 	// g.vr_ag_readyw = VR_AGP_Ease(g.vr_ag_readyw, g.enemy ? 0.75 : 0, 3);
 	g_.set (&qfields::vr_ag_readyw, qc::VR_AGP_Ease (E (g_)->vr_ag_readyw, E (g_)->enemy ? 0.75f : 0.0f, 3.0f));
 	// float k = g.vr_ag_readyw;
-	k = E (g_)->vr_ag_readyw;
+	float k = E (g_)->vr_ag_readyw;
 	// vector r = VR_AGP_GUARD_R;
-	r = qk::VR_AGP_GUARD_R;
+	glm::vec3 r = qk::VR_AGP_GUARD_R;
 	// vector l = VR_AGP_GUARD_L;
-	l = qk::VR_AGP_GUARD_L;
+	glm::vec3 l = qk::VR_AGP_GUARD_L;
 	// float s = time - g.vr_ag_act_at;
-	s = G->time - E (g_)->vr_ag_act_at;
+	float s = G->time - E (g_)->vr_ag_act_at;
 	// if(g.vr_ag_act == VR_AGP_PUNCH)
 	if (E (g_)->vr_ag_act == qk::VR_AGP_PUNCH)
 	{
 		// VR_AGP_Times(g);
 		qc::VR_AGP_Times (g_);
 		// float kind = g.vr_ag_act_kind; // 0 a jab (left), 1 a cross (right), 2 a hook (left), 3 a hook (right), 4 an uppercut (right)
-		kind = E (g_)->vr_ag_act_kind;
+		float kind = E (g_)->vr_ag_act_kind;
 		// float left = kind == 0 || kind == 2;
-		left = (kind == 0.0f) || (kind == 2.0f);
+		float left = (kind == 0.0f) || (kind == 2.0f);
 		// vector sh = left ? VR_AGP_SHOULDER_L : VR_AGP_SHOULDER_R;
-		sh = left != 0.0f ? qk::VR_AGP_SHOULDER_L : qk::VR_AGP_SHOULDER_R;
+		glm::vec3 sh = left != 0.0f ? qk::VR_AGP_SHOULDER_L : qk::VR_AGP_SHOULDER_R;
 		// vector guard = left ? l : r;
-		guard = left != 0.0f ? l : r;
+		glm::vec3 guard = left != 0.0f ? l : r;
 		// vector tl = VR_AGP_TargetLocal(g);
-		tl = qc::VR_AGP_TargetLocal (game::self (), g_);
+		glm::vec3 tl = qc::VR_AGP_TargetLocal (game::self (), g_);
 		// if(kind == 4)
 		if (kind == 4.0f)
 		{
@@ -1098,17 +1076,17 @@ void VR_AGP_Fists (Ent g_, glm::vec3)
 			tl.z = tl.z + 4.0f;
 		}
 		// vector d = tl - sh;
-		d = tl - sh;
+		glm::vec3 d = tl - sh;
 		// vector hit = sh + normalize(d) * min(vlen(d) - 2, VR_AGP_ARM_REACH);
-		v0 = qbi::normalize (d);
+		glm::vec3 v0 = qbi::normalize (d);
 		F (OFS_PARM0) = qbi::vlen (d) - 2.0f;
 		F (OFS_PARM1) = qk::VR_AGP_ARM_REACH;
 		QCPP_BUILTIN (658649, 2, 57); // min
-		hit = sh + (v0 * F (OFS_RETURN));
+		glm::vec3 hit = sh + (v0 * F (OFS_RETURN));
 		// vector wind = guard - '3 0 0';
-		wind = guard - glm::vec3 (3.0f, 0.0f, 0.0f);
+		glm::vec3 wind = guard - glm::vec3 (3.0f, 0.0f, 0.0f);
 		// vector ctl = (guard + hit) * 0.5;
-		ctl = (guard + hit) * 0.5f;
+		glm::vec3 ctl = (guard + hit) * 0.5f;
 		// if(kind == 2 || kind == 3)
 		if ((kind == 2.0f) || (kind == 3.0f))
 		{
@@ -1126,7 +1104,7 @@ void VR_AGP_Fists (Ent g_, glm::vec3)
 			ctl = glm::vec3 (13.0f, -5.0f, 3.0f);
 		}
 		// float m = 1; // (the stance's share: all of it in a punch)
-		m = 1.0f;
+		float m = 1.0f;
 		// if(s < vr_agp_tw)
 		if (s < G->vr_agp_tw)
 		{
@@ -1135,7 +1113,7 @@ void VR_AGP_Fists (Ent g_, glm::vec3)
 			fist = guard + ((wind - guard) * QF (t0));
 			// m = k + (1 - k) * VR_Smooth(s * VR_AGP_Speed(g) / 0.06);
 			t0 = QI (1.0f - k);
-			t2 = s * qc::VR_AGP_Speed (g_);
+			float t2 = s * qc::VR_AGP_Speed (g_);
 			t0 = QI (QF (t0) * qc::VR_Smooth (t2 / 0.0599999987f));
 			m = k + QF (t0);
 			// else if(s < vr_agp_tw + vr_agp_ts)
@@ -1144,9 +1122,9 @@ void VR_AGP_Fists (Ent g_, glm::vec3)
 		{
 			// float u = (s - vr_agp_tw) / vr_agp_ts;
 			// (meleeunarmed: its strike to the blow and its follow-through each by its multiplier)
-			u = qvr::meleetell::punchFrac ((s - G->vr_agp_tw) / G->vr_agp_ts);
+			float u = qvr::meleetell::punchFrac ((s - G->vr_agp_tw) / G->vr_agp_ts);
 			// float pe = VR_Smooth(u);
-			pe = qc::VR_Smooth (u);
+			float pe = qc::VR_Smooth (u);
 			// fist = VR_AGP_Bezier(wind, ctl, hit, pe);
 			fist = qc::VR_AGP_Bezier (wind, ctl, hit, pe);
 			// if(!g.vr_ag_act_hit && u >= 0.8)
@@ -1165,7 +1143,7 @@ void VR_AGP_Fists (Ent g_, glm::vec3)
 			{
 				VR_AGP_PunchBlow (g_, hit, hit - wind);
 			}
-			u2 = ((s - G->vr_agp_tw) - G->vr_agp_ts) / G->vr_agp_tr;
+			float u2 = ((s - G->vr_agp_tw) - G->vr_agp_ts) / G->vr_agp_tr;
 			// fist = VR_Lerp(hit, guard, VR_Smooth(u2));
 			t0 = QI (qc::VR_Smooth (u2));
 			fist = hit + ((guard - hit) * QF (t0));
@@ -1189,12 +1167,12 @@ void VR_AGP_Fists (Ent g_, glm::vec3)
 	}
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// float kg = min(1, k / 0.75);
-	kg = qbi::min_ (1.0f, k / 0.75f);
+	float kg = qbi::min_ (1.0f, k / 0.75f);
 	// vr_agp_wr = 1;
 	G->vr_agp_wr = 1.0f;
 	// vr_agp_v = VR_Lerp(VR_AGP_Hang(0), VR_AM_Fit(g, r), kg) - vr_am_anchor_at;
-	v4 = qc::VR_AGP_Hang (0.0f);
-	v7 = qc::VR_AM_Fit (g_, r);
+	glm::vec3 v4 = qc::VR_AGP_Hang (0.0f);
+	glm::vec3 v7 = qc::VR_AM_Fit (g_, r);
 	G->vr_agp_v = (v4 + ((v7 - v4) * kg)) - G->vr_am_anchor_at;
 	// vr_agp_flags = VR_AGP_LEFT;
 	G->vr_agp_flags = qk::VR_AGP_LEFT;
@@ -1241,9 +1219,8 @@ glm::vec3 VR_AGP_PoleAim (glm::vec3 tl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_PoleAim);
-	glm::vec3 d;
 	// vector d = tl - VR_AGP_POLE_READY;
-	d = tl - qk::VR_AGP_POLE_READY;
+	glm::vec3 d = tl - qk::VR_AGP_POLE_READY;
 	// d_x = max(d_x, 8);
 	d.x = qbi::max_ (d.x, 8.0f);
 	// return normalize(d);
@@ -1255,35 +1232,33 @@ void VR_AGP_Melee (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Melee);
-	float saw, pole, rk, two, s, pts, pu, pu1, pu2, kind, tStrike, u, u1, u3, u2, span;
 	float dz = 0.0f; // (read by the studio's probe below when no swing set it)
-	glm::vec3 ready, readyFw, sawCarry, sawCarryFw, ternary_77524, pos, fw, edge, pfw, pback, pout, tl, w, wfw, c, e,
-	    efw, cfw, from, v3, v9, v13, v15, v18;
+	glm::vec3 w, wfw, c, e, efw;
 	// float saw = p.weapon == WID_CHAINSAW;
-	saw = E (p)->weapon == WID_CHAINSAW;
+	float saw = E (p)->weapon == WID_CHAINSAW;
 	// float pole = !saw && VR_AGP_Pole(p);
-	pole = !saw && qc::VR_AGP_Pole (p);
+	float pole = !saw && qc::VR_AGP_Pole (p);
 	// g.vr_ag_readyw = VR_AGP_Ease(g.vr_ag_readyw, 0.7, 3);
 	g_.set (&qfields::vr_ag_readyw, qc::VR_AGP_Ease (E (g_)->vr_ag_readyw, 0.699999988f, 3.0f));
 	// vector ready = saw ? VR_AGP_SAW_READY : VR_AGP_READY;
-	ready = saw != 0.0f ? qk::VR_AGP_SAW_READY : qk::VR_AGP_READY;
+	glm::vec3 ready = saw != 0.0f ? qk::VR_AGP_SAW_READY : qk::VR_AGP_READY;
 	// vector readyFw = normalize(saw ? VR_AGP_SAW_FW : VR_AGP_READY_FW);
-	readyFw = qbi::normalize (saw != 0.0f ? qk::VR_AGP_SAW_FW : qk::VR_AGP_READY_FW);
+	glm::vec3 readyFw = qbi::normalize (saw != 0.0f ? qk::VR_AGP_SAW_FW : qk::VR_AGP_READY_FW);
 	// g.vr_agp_rdy = VR_AGP_Ease(g.vr_agp_rdy, g.enemy ? 1 : 0, 2.5);
 	g_.set (&qfields::vr_agp_rdy, qc::VR_AGP_Ease (E (g_)->vr_agp_rdy, E (g_)->enemy ? 1.0f : 0.0f, 2.5f));
 	// float rk = VR_Smooth(g.vr_agp_rdy);
-	rk = qc::VR_Smooth (E (g_)->vr_agp_rdy);
+	float rk = qc::VR_Smooth (E (g_)->vr_agp_rdy);
 	// float two = VR_AGP_TwoHanded(p);
-	two = qc::VR_AGP_TwoHanded (p);
+	float two = qc::VR_AGP_TwoHanded (p);
 	// if(saw)
 	if (saw != 0.0f)
 	{
 		// VR_AGP_SawHold(g, 0);
 		qc::VR_AGP_SawHold (g_, 0.0f);
 		// vector sawCarry = vr_agp_sawat;
-		sawCarry = G->vr_agp_sawat;
+		glm::vec3 sawCarry = G->vr_agp_sawat;
 		// vector sawCarryFw = vr_agp_sawfw;
-		sawCarryFw = G->vr_agp_sawfw;
+		glm::vec3 sawCarryFw = G->vr_agp_sawfw;
 		// VR_AGP_SawHold(g, 1);
 		qc::VR_AGP_SawHold (g_, 1.0f);
 		// ready = VR_Lerp(sawCarry, vr_agp_sawat, rk);
@@ -1300,7 +1275,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 		ready = glm::vec3 (9.0f, -5.0f, 3.0f) + (glm::vec3 (-6.0f, 0.0f, 2.0f) * rk);
 		// readyFw = VR_AGP_Nlerp(normalize(VR_AGP_PORT_FW), VR_AGP_PoleAim(VR_AGP_TargetLocal(g)), rk);
 		QSETV (OFS_RETURN, qbi::normalize (qk::VR_AGP_PORT_FW));
-		v3 = QV (OFS_RETURN);
+		glm::vec3 v3 = QV (OFS_RETURN);
 		QSETV (OFS_RETURN, qc::VR_AGP_PoleAim (qc::VR_AGP_TargetLocal (game::self (), g_)));
 		readyFw = qc::VR_AGP_Nlerp (v3, QV (OFS_RETURN), rk);
 		// else
@@ -1309,19 +1284,19 @@ void VR_AGP_Melee (Ent g_, Ent p)
 	else
 	{
 		qvr::meleetell::guard (VR_AGP_TellClass (g_), ready, readyFw); // (meleetell: its class's natural guard)
-		ternary_77524 = two != 0.0f ? qk::VR_AGP_PORT : qk::VR_AGP_CARRY_R;
+		glm::vec3 ternary_77524 = two != 0.0f ? qk::VR_AGP_PORT : qk::VR_AGP_CARRY_R;
 		ready = ternary_77524 + ((ready - ternary_77524) * rk);
 		// readyFw = VR_AGP_Nlerp(normalize(two ? VR_AGP_PORT_FW : VR_AGP_CARRY_R_FW), readyFw, rk);
 		readyFw = qc::VR_AGP_Nlerp (qbi::normalize (two != 0.0f ? qk::VR_AGP_PORT_FW : qk::VR_AGP_CARRY_R_FW), readyFw, rk);
 		// vector pos = ready;
 	}
-	pos = ready;
+	glm::vec3 pos = ready;
 	// vector fw = readyFw;
-	fw = readyFw;
+	glm::vec3 fw = readyFw;
 	// vector edge = '1 0 0';
-	edge = glm::vec3 (1.0f, 0.0f, 0.0f);
+	glm::vec3 edge = glm::vec3 (1.0f, 0.0f, 0.0f);
 	// float s = time - g.vr_ag_act_at;
-	s = G->time - E (g_)->vr_ag_act_at;
+	float s = G->time - E (g_)->vr_ag_act_at;
 	// if(pole && g.vr_ag_act == VR_AGP_SWING && VR_AGP_RightSwings(g))
 	if (pole && (E (g_)->vr_ag_act == qk::VR_AGP_SWING) && qc::VR_AGP_RightSwings (g_))
 	{
@@ -1330,18 +1305,18 @@ void VR_AGP_Melee (Ent g_, Ent p)
 		// VR_AGP_Body(g);
 		qc::VR_AGP_Body (g_);
 		// vector pfw = VR_AGP_PoleAim(VR_AGP_TargetLocal(g));
-		pfw = qc::VR_AGP_PoleAim (qc::VR_AGP_TargetLocal (game::self (), g_));
+		glm::vec3 pfw = qc::VR_AGP_PoleAim (qc::VR_AGP_TargetLocal (game::self (), g_));
 		// vector pback = VR_AGP_POLE_READY - pfw * VR_AGP_POLE_DRAW;
-		pback = qk::VR_AGP_POLE_READY - (pfw * qk::VR_AGP_POLE_DRAW);
+		glm::vec3 pback = qk::VR_AGP_POLE_READY - (pfw * qk::VR_AGP_POLE_DRAW);
 		// vector pout = VR_AGP_POLE_READY + pfw * VR_AGP_POLE_REACH;
-		pout = qk::VR_AGP_POLE_READY + (pfw * qk::VR_AGP_POLE_REACH);
+		glm::vec3 pout = qk::VR_AGP_POLE_READY + (pfw * qk::VR_AGP_POLE_REACH);
 		// float pts = vr_agp_tw + vr_agp_ts;
-		pts = G->vr_agp_tw + G->vr_agp_ts;
+		float pts = G->vr_agp_tw + G->vr_agp_ts;
 		// if(s < vr_agp_tw)
 		if (s < G->vr_agp_tw)
 		{
 			// float pu = VR_Smooth(s / vr_agp_tw);
-			pu = qc::VR_Smooth (s / G->vr_agp_tw);
+			float pu = qc::VR_Smooth (s / G->vr_agp_tw);
 			// pos = VR_Lerp(ready, pback, pu);
 			pos = ready + ((pback - ready) * pu);
 			// fw = VR_AGP_Nlerp(readyFw, pfw, pu);
@@ -1351,7 +1326,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 		else if (s < pts)
 		{
 			// float pu1 = VR_Smooth((s - vr_agp_tw) / vr_agp_ts);
-			pu1 = qc::VR_Smooth (qvr::meleetell::strikeFrac ((s - G->vr_agp_tw) / G->vr_agp_ts));
+			float pu1 = qc::VR_Smooth (qvr::meleetell::strikeFrac ((s - G->vr_agp_tw) / G->vr_agp_ts));
 			// pos = VR_Lerp(pback, pout, pu1);
 			pos = pback + ((pout - pback) * pu1);
 			// fw = pfw;
@@ -1364,7 +1339,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 				// VR_AGP_Body(g);
 				qc::VR_AGP_Body (g_);
 				// VR_AGP_Strike(g, p, g.origin + VR_AGP_ToWorld(pos), normalize(VR_AGP_ToWorld(pfw)));
-				v9 = E (g_)->origin;
+				glm::vec3 v9 = E (g_)->origin;
 				v9 = v9 + qc::VR_AGP_ToWorld (pos);
 				QSETV (OFS_RETURN, qbi::normalize (qc::VR_AGP_ToWorld (pfw)));
 				qc::VR_AGP_Strike (g_, p, v9, QV (OFS_RETURN));
@@ -1376,7 +1351,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 		}
 		else
 		{
-			pu2 = qc::VR_Smooth (qbi::min_ (1.0f, (s - pts) / qbi::max_ (G->vr_agp_tr, 0.00999999978f)));
+			float pu2 = qc::VR_Smooth (qbi::min_ (1.0f, (s - pts) / qbi::max_ (G->vr_agp_tr, 0.00999999978f)));
 			// pos = VR_Lerp(pout, ready, pu2);
 			pos = pout + ((ready - pout) * pu2);
 			// fw = VR_AGP_Nlerp(pfw, readyFw, pu2);
@@ -1393,11 +1368,11 @@ void VR_AGP_Melee (Ent g_, Ent p)
 			// VR_AGP_Times(g);
 			qc::VR_AGP_Times (g_);
 			// vector tl = VR_AGP_TargetLocal(g);
-			tl = qc::VR_AGP_TargetLocal (game::self (), g_);
+			glm::vec3 tl = qc::VR_AGP_TargetLocal (game::self (), g_);
 			// float dz = min(12, max(-12, tl_z - 8));
 			dz = qbi::min_ (12.0f, qbi::max_ (-12.0f, tl.z - 8.0f));
 			// float kind = g.vr_ag_act_kind;
-			kind = E (g_)->vr_ag_act_kind;
+			float kind = E (g_)->vr_ag_act_kind;
 			// if(saw)
 			if (saw != 0.0f)
 			{
@@ -1443,16 +1418,16 @@ void VR_AGP_Melee (Ent g_, Ent p)
 			// efw = normalize(efw);
 			efw = qbi::normalize (efw);
 			// vector cfw = normalize(c - VR_AGP_SHOULDER_R) * 2;
-			cfw = qbi::normalize (c - qk::VR_AGP_SHOULDER_R) * 2.0f;
+			glm::vec3 cfw = qbi::normalize (c - qk::VR_AGP_SHOULDER_R) * 2.0f;
 			// edge = normalize(efw - wfw);
 			edge = qbi::normalize (efw - wfw);
 			// float tStrike = vr_agp_tw + vr_agp_ts;
-			tStrike = G->vr_agp_tw + G->vr_agp_ts;
+			float tStrike = G->vr_agp_tw + G->vr_agp_ts;
 			// if(s < vr_agp_tw)
 			if (s < G->vr_agp_tw)
 			{
 				// float u = VR_Smooth(s / vr_agp_tw);
-				u = qc::VR_Smooth (tell ? qvr::meleetell::windFrac (s, G->vr_agp_tw, tellCls) : s / G->vr_agp_tw);
+				float u = qc::VR_Smooth (tell ? qvr::meleetell::windFrac (s, G->vr_agp_tw, tellCls) : s / G->vr_agp_tw);
 				// pos = VR_Lerp(ready, w, u);
 				pos = ready + ((w - ready) * u);
 				// fw = VR_AGP_Nlerp(readyFw, wfw, u);
@@ -1463,7 +1438,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 			{
 				// float u1 = VR_Smooth((s - vr_agp_tw) / vr_agp_ts);
 				// (meleetell: a swing's strike and follow-through each by its multiplier; the blow at the strike's end)
-				u1 = (s - G->vr_agp_tw) / G->vr_agp_ts;
+				float u1 = (s - G->vr_agp_tw) / G->vr_agp_ts;
 				u1 = qc::VR_Smooth (tell ? qvr::meleetell::strikeFrac (u1) : u1);
 				// pos = VR_AGP_Bezier(w, c, e, u1);
 				pos = qc::VR_AGP_Bezier (w, c, e, u1);
@@ -1477,8 +1452,8 @@ void VR_AGP_Melee (Ent g_, Ent p)
 					// VR_AGP_Body(g);
 					qc::VR_AGP_Body (g_);
 					// vector from = g.origin + VR_AGP_ToWorld(pos);
-					v13 = E (g_)->origin;
-					from = v13 + qc::VR_AGP_ToWorld (pos);
+					glm::vec3 v13 = E (g_)->origin;
+					glm::vec3 from = v13 + qc::VR_AGP_ToWorld (pos);
 					// VR_AGP_Strike(g, p, from, normalize(VR_AGP_ToWorld(tl - pos)));
 					qc::VR_AGP_Strike (g_, p, from, qbi::normalize (qc::VR_AGP_ToWorld (tl - pos)));
 					// VR_AGP_Body(g);
@@ -1489,7 +1464,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 			else if (s < (tStrike + G->vr_agp_th))
 			{
 				// float u3 = (s - tStrike) / max(vr_agp_th, 0.01);
-				u3 = (s - tStrike) / qbi::max_ (G->vr_agp_th, 0.00999999978f);
+				float u3 = (s - tStrike) / qbi::max_ (G->vr_agp_th, 0.00999999978f);
 				// pos = e + efw * (1.5 * sin(u3 * 6.2832 * 3));
 				pos = e + (efw * (1.5f * qbi::sin ((u3 * 6.28319979f) * 3.0f)));
 				// fw = efw;
@@ -1499,7 +1474,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 			}
 			else
 			{
-				u2 = qc::VR_Smooth (((s - tStrike) - G->vr_agp_th) / G->vr_agp_tr);
+				float u2 = qc::VR_Smooth (((s - tStrike) - G->vr_agp_th) / G->vr_agp_tr);
 				// pos = VR_Lerp(e, ready, u2);
 				pos = e + ((ready - e) * u2);
 				// fw = VR_AGP_Nlerp(efw, readyFw, u2);
@@ -1544,7 +1519,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 	if (pole && two)
 	{
 		// float span = VR_AGP_POLE_SPAN;
-		span = qk::VR_AGP_POLE_SPAN;
+		float span = qk::VR_AGP_POLE_SPAN;
 		// if(g.vr_ag_act == VR_AGP_SWING)
 		if (E (g_)->vr_ag_act == qk::VR_AGP_SWING)
 		{
@@ -1572,8 +1547,8 @@ void VR_AGP_Melee (Ent g_, Ent p)
 		// vr_agp_wl = 1;
 		G->vr_agp_wl = 1.0f;
 		// vr_agp_vl = VR_Lerp(VR_AGP_Hang(1), VR_AM_Fit(g, VR_AGP_FREE_L), rk) - vr_am_anchor_at;
-		v15 = qc::VR_AGP_Hang (1.0f);
-		v18 = qc::VR_AM_Fit (g_, qk::VR_AGP_FREE_L);
+		glm::vec3 v15 = qc::VR_AGP_Hang (1.0f);
+		glm::vec3 v18 = qc::VR_AM_Fit (g_, qk::VR_AGP_FREE_L);
 		G->vr_agp_vl = (v15 + ((v18 - v15) * rk)) - G->vr_am_anchor_at;
 		// };
 		return;
@@ -1592,65 +1567,63 @@ void VR_AGP_MeleeLeft (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_MeleeLeft);
-	float r, s, dz, tStrike, u, u1, u2;
-	glm::vec3 carry, carryFw, pos, readyFw, fw, ready, edge, tl, w, wfw, c, e, efw, cfw, v2, v4;
 	// float r = VR_Smooth(g.vr_agp_rdy);
-	r = qc::VR_Smooth (E (g_)->vr_agp_rdy);
+	float r = qc::VR_Smooth (E (g_)->vr_agp_rdy);
 	// vector carry = VR_AGP_Mirror(VR_AGP_CARRY_R);
-	carry = qc::VR_AGP_Mirror (qk::VR_AGP_CARRY_R);
+	glm::vec3 carry = qc::VR_AGP_Mirror (qk::VR_AGP_CARRY_R);
 	// vector carryFw = VR_AGP_Mirror(VR_AGP_CARRY_R_FW);
-	carryFw = qc::VR_AGP_Mirror (qk::VR_AGP_CARRY_R_FW);
+	glm::vec3 carryFw = qc::VR_AGP_Mirror (qk::VR_AGP_CARRY_R_FW);
 	// vector pos = VR_Lerp(carry, VR_AGP_READY_L, r);
-	pos = carry + ((glm::vec3 (10.0f, 7.0f, 4.0f) - carry) * r);
+	glm::vec3 pos = carry + ((glm::vec3 (10.0f, 7.0f, 4.0f) - carry) * r);
 	// vector readyFw = VR_AGP_Nlerp(normalize(carryFw), normalize(VR_AGP_READY_L_FW), r);
-	v2 = qbi::normalize (carryFw);
-	readyFw = qc::VR_AGP_Nlerp (v2, qbi::normalize (qk::VR_AGP_READY_L_FW), r);
+	glm::vec3 v2 = qbi::normalize (carryFw);
+	glm::vec3 readyFw = qc::VR_AGP_Nlerp (v2, qbi::normalize (qk::VR_AGP_READY_L_FW), r);
 	// vector fw = readyFw;
-	fw = readyFw;
+	glm::vec3 fw = readyFw;
 	// vector ready = pos;
-	ready = pos;
+	glm::vec3 ready = pos;
 	// vector edge = '1 0 0';
-	edge = glm::vec3 (1.0f, 0.0f, 0.0f);
+	glm::vec3 edge = glm::vec3 (1.0f, 0.0f, 0.0f);
 	// float s = time - g.vr_ag_act_at;
-	s = G->time - E (g_)->vr_ag_act_at;
+	float s = G->time - E (g_)->vr_ag_act_at;
 	// if(g.vr_ag_act == VR_AGP_SWING && g.vr_ag_act_hand != 0)
 	if ((E (g_)->vr_ag_act == qk::VR_AGP_SWING) && (E (g_)->vr_ag_act_hand != 0.0f))
 	{
 		// VR_AGP_Times(g);
 		qc::VR_AGP_Times (g_);
 		// vector tl = VR_AGP_TargetLocal(g);
-		tl = qc::VR_AGP_TargetLocal (game::self (), g_);
+		glm::vec3 tl = qc::VR_AGP_TargetLocal (game::self (), g_);
 		// float dz = min(12, max(-12, tl_z - 8));
-		dz = qbi::min_ (12.0f, qbi::max_ (-12.0f, tl.z - 8.0f));
+		float dz = qbi::min_ (12.0f, qbi::max_ (-12.0f, tl.z - 8.0f));
 		// VR_AGP_SwingKeys(g.vr_ag_act_kind);
 		VR_AGP_SwingKeysOf (g_, E (g_)->vr_ag_act_kind);
 		// vector w = VR_AGP_Mirror(vr_agp_kw);
-		w = qc::VR_AGP_Mirror (G->vr_agp_kw);
+		glm::vec3 w = qc::VR_AGP_Mirror (G->vr_agp_kw);
 		// vector wfw = normalize(VR_AGP_Mirror(vr_agp_kwfw));
-		wfw = qbi::normalize (qc::VR_AGP_Mirror (G->vr_agp_kwfw));
+		glm::vec3 wfw = qbi::normalize (qc::VR_AGP_Mirror (G->vr_agp_kwfw));
 		// vector c = VR_AGP_Mirror(vr_agp_kc);
-		c = qc::VR_AGP_Mirror (G->vr_agp_kc);
+		glm::vec3 c = qc::VR_AGP_Mirror (G->vr_agp_kc);
 		const int tellCls = VR_AGP_TellClass (g_);
 		w = qvr::meleetell::chamberOf (tellCls, w, c); // (meleetell: drawn further back)
 		// vector e = VR_AGP_Mirror(vr_agp_ke);
-		e = qc::VR_AGP_Mirror (G->vr_agp_ke);
+		glm::vec3 e = qc::VR_AGP_Mirror (G->vr_agp_ke);
 		// vector efw = normalize(VR_AGP_Mirror(vr_agp_kefw));
-		efw = qbi::normalize (qc::VR_AGP_Mirror (G->vr_agp_kefw));
+		glm::vec3 efw = qbi::normalize (qc::VR_AGP_Mirror (G->vr_agp_kefw));
 		// c_z = c_z + dz * 0.5;
 		c.z = c.z + (dz * 0.5f);
 		// e_z = e_z + dz;
 		e.z = e.z + dz;
 		// vector cfw = normalize(c - VR_AGP_SHOULDER_L) * 2;
-		cfw = qbi::normalize (c - qk::VR_AGP_SHOULDER_L) * 2.0f;
+		glm::vec3 cfw = qbi::normalize (c - qk::VR_AGP_SHOULDER_L) * 2.0f;
 		// edge = normalize(efw - wfw);
 		edge = qbi::normalize (efw - wfw);
 		// float tStrike = vr_agp_tw + vr_agp_ts;
-		tStrike = G->vr_agp_tw + G->vr_agp_ts;
+		float tStrike = G->vr_agp_tw + G->vr_agp_ts;
 		// if(s < vr_agp_tw)
 		if (s < G->vr_agp_tw)
 		{
 			// float u = VR_Smooth(s / vr_agp_tw);
-			u = qc::VR_Smooth (qvr::meleetell::windFrac (s, G->vr_agp_tw, tellCls)); // (then its hold)
+			float u = qc::VR_Smooth (qvr::meleetell::windFrac (s, G->vr_agp_tw, tellCls)); // (then its hold)
 			// pos = VR_Lerp(ready, w, u);
 			pos = ready + ((w - ready) * u);
 			// fw = VR_AGP_Nlerp(readyFw, wfw, u);
@@ -1660,7 +1633,7 @@ void VR_AGP_MeleeLeft (Ent g_, Ent p)
 		else if (s < tStrike)
 		{
 			// float u1 = VR_Smooth((s - vr_agp_tw) / vr_agp_ts);
-			u1 = qc::VR_Smooth (qvr::meleetell::strikeFrac ((s - G->vr_agp_tw) / G->vr_agp_ts));
+			float u1 = qc::VR_Smooth (qvr::meleetell::strikeFrac ((s - G->vr_agp_tw) / G->vr_agp_ts));
 			// pos = VR_AGP_Bezier(w, c, e, u1);
 			pos = qc::VR_AGP_Bezier (w, c, e, u1);
 			// fw = normalize(VR_AGP_Bezier(wfw, cfw, efw, u1));
@@ -1673,7 +1646,7 @@ void VR_AGP_MeleeLeft (Ent g_, Ent p)
 				// VR_AGP_Body(g);
 				qc::VR_AGP_Body (g_);
 				// VR_AGP_Strike(g, p, g.origin + VR_AGP_ToWorld(pos), normalize(VR_AGP_ToWorld(tl - pos)));
-				v4 = E (g_)->origin;
+				glm::vec3 v4 = E (g_)->origin;
 				v4 = v4 + qc::VR_AGP_ToWorld (pos);
 				qc::VR_AGP_Strike (g_, p, v4, qbi::normalize (qc::VR_AGP_ToWorld (tl - pos)));
 				// g.vr_ag_strikes_l = g.vr_ag_strikes_l + 1;
@@ -1684,7 +1657,7 @@ void VR_AGP_MeleeLeft (Ent g_, Ent p)
 		}
 		else
 		{
-			u2 = qc::VR_Smooth ((s - tStrike) / G->vr_agp_tr);
+			float u2 = qc::VR_Smooth ((s - tStrike) / G->vr_agp_tr);
 			// pos = VR_Lerp(e, ready, u2);
 			pos = e + ((ready - e) * u2);
 			// fw = VR_AGP_Nlerp(efw, readyFw, u2);
@@ -1743,23 +1716,20 @@ void VR_AGP_Saw (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Saw);
-	float t2;
-	float act, s, revving, cutting, want, t0;
-	int inst;
-	glm::vec3 at;
+	float t0;
 	// entity inst = p.weaponinst;
-	inst = E (p)->weaponinst.ofs ();
+	int inst = E (p)->weaponinst.ofs ();
 	// float act = g.vr_ag_act == VR_AGP_SAW;
-	act = E (g_)->vr_ag_act == qk::VR_AGP_SAW;
+	float act = E (g_)->vr_ag_act == qk::VR_AGP_SAW;
 	// VR_AGP_Times(g);
 	qc::VR_AGP_Times (g_);
 	// float s = time - g.vr_ag_act_at;
-	s = G->time - E (g_)->vr_ag_act_at;
+	float s = G->time - E (g_)->vr_ag_act_at;
 	// float revving = act && s >= vr_agp_tw * 0.5 && s < vr_agp_tw + vr_agp_ts + vr_agp_th;
-	revving = (act && (s >= (G->vr_agp_tw * 0.5f))) && s < ((G->vr_agp_tw + G->vr_agp_ts) + G->vr_agp_th);
+	float revving = (act && (s >= (G->vr_agp_tw * 0.5f))) && s < ((G->vr_agp_tw + G->vr_agp_ts) + G->vr_agp_th);
 	// float cutting = act && s >= vr_agp_tw + vr_agp_ts * 0.6 && s < vr_agp_tw + vr_agp_ts + vr_agp_th;
-	cutting = (act && (s >= (G->vr_agp_tw + (G->vr_agp_ts * 0.600000024f)))) &&
-	          s < ((G->vr_agp_tw + G->vr_agp_ts) + G->vr_agp_th);
+	float cutting = (act && (s >= (G->vr_agp_tw + (G->vr_agp_ts * 0.600000024f)))) &&
+	                s < ((G->vr_agp_tw + G->vr_agp_ts) + G->vr_agp_th);
 	const bool one = qc::VR_AM_OneSaw (E (g_)->vr_ag_kind);
 	if (one && act != 0.0f)
 	{
@@ -1780,12 +1750,13 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		// inst.wi_clip = max(0, inst.wi_clip - frametime * (cvar_hget(cvarh_vr_chainsaw_idle_fuel_use) +
 		t0 = E (inst)->wi_clip;
 		// (revving ? cvar_hget(cvarh_vr_chainsaw_fuel_use) : 0)));
-		t2 = G->frametime * (qbi::cvar_hget (G->cvarh_vr_chainsaw_idle_fuel_use) +
-		                     (revving != 0.0f ? qbi::cvar_hget (G->cvarh_vr_chainsaw_fuel_use) : 0.0f));
+		float t2 = G->frametime * (qbi::cvar_hget (G->cvarh_vr_chainsaw_idle_fuel_use) +
+		                           (revving != 0.0f ? qbi::cvar_hget (G->cvarh_vr_chainsaw_fuel_use) : 0.0f));
 		Ent (inst).set (&qfields::wi_clip, qbi::max_ (kept, t0 - t2));
 	}
 	// float want = inst.wi_clip <= 0 ? VR_SAW_LOOP_NONE : revving ? VR_SAW_LOOP_RUN : VR_SAW_LOOP_IDLE;
-	want = E (inst)->wi_clip <= 0.0f ? qk::VR_SAW_LOOP_NONE : (revving != 0.0f ? qk::VR_SAW_LOOP_RUN : qk::VR_SAW_LOOP_IDLE);
+	float want = E (inst)->wi_clip <= 0.0f ? qk::VR_SAW_LOOP_NONE
+	                                       : (revving != 0.0f ? qk::VR_SAW_LOOP_RUN : qk::VR_SAW_LOOP_IDLE);
 	// if(cutting && inst.wi_clip > 0 && time >= g.vr_ag_saw_next && g.vr_ag_act_hit != 2) // (2: a test holding the pose)
 	if (cutting && (E (inst)->wi_clip > 0.0f) && (G->time >= E (g_)->vr_ag_saw_next) && (E (g_)->vr_ag_act_hit != 2.0f))
 	{
@@ -1818,8 +1789,7 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		// self.weapon = WID_CHAINSAW;
 		game::self ().set (&qfields::weapon, WID_CHAINSAW);
 		// self.weaponflags = p.weaponflags | QVR_WPNFLAG_SAW_RUNNING;
-		t2 = QF (QCPP_ADDRESS (G->self, fld::weaponflags, 659579));
-		QCPP_STOREP (QI (t2), QI ((float)((int)E (p)->weaponflags | (int)qk::QVR_WPNFLAG_SAW_RUNNING)));
+		QSETF (G->self, fld::weaponflags, 659579, (float)((int)E (p)->weaponflags | (int)qk::QVR_WPNFLAG_SAW_RUNNING));
 		// self.weaponinst = inst;
 		game::self ().set (&qfields::weaponinst, Ent (inst));
 		// makevectors(p.v_angle);
@@ -1839,8 +1809,7 @@ void VR_AGP_Saw (Ent g_, Ent p)
 			// vr_agp_events = vr_agp_events + 1;
 			G->vr_agp_events = G->vr_agp_events + 1.0f;
 			// self.vr_ag_strikes = self.vr_ag_strikes + 1;
-			t2 = QF (QCPP_ADDRESS (G->self, fld::vr_ag_strikes, 659601));
-			QCPP_STOREP (QI (t2), QI (E (G->self)->vr_ag_strikes + 1.0f));
+			QSETF (G->self, fld::vr_ag_strikes, 659601, E (G->self)->vr_ag_strikes + 1.0f);
 		}
 		// self.weaponinst = world;
 		game::self ().set (&qfields::weaponinst, G->world);
@@ -1892,7 +1861,7 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		// g.vr_ag_saw_puff = time + (revving ? 0.12 : 0.35);
 		g_.set (&qfields::vr_ag_saw_puff, G->time + (revving != 0.0f ? 0.119999997f : 0.349999994f));
 		// vector at = modelpoint(p, p.angles, VR_SAW_EXHAUST);
-		at = bi::modelpoint (p, E (p)->angles, drill ? glm::vec3 (8.3f, -2.6f, 14.2f) : qk::VR_SAW_EXHAUST); // (vr_chainsaw.cpp drillExhaustPoint)
+		glm::vec3 at = bi::modelpoint (p, E (p)->angles, drill ? glm::vec3 (8.3f, -2.6f, 14.2f) : qk::VR_SAW_EXHAUST); // (vr_chainsaw.cpp drillExhaustPoint)
 		// particle2(p.origin + at, '0 0 20', QVR_PARTICLE_PRESET_SAWSMOKE, 1);
 		bi::particle2 (E (p)->origin + at, glm::vec3 (0.0f, 0.0f, 20.0f), qk::QVR_PARTICLE_PRESET_SAWSMOKE, 1.0f);
 	}
@@ -1957,14 +1926,12 @@ glm::vec3 VR_AGP_Arc (glm::vec3 v, glm::vec3 a, glm::vec3 b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Arc);
-	float s, c;
-	glm::vec3 k, v0;
 	// vector k = VR_Cross(a, b);
-	k = qc::VR_Cross (a, b);
+	glm::vec3 k = qc::VR_Cross (a, b);
 	// float s = vlen(k);
-	s = qbi::vlen (k);
+	float s = qbi::vlen (k);
 	// float c = a * b;
-	c = qdot (a, b);
+	float c = qdot (a, b);
 	// if(s < 0.00001)
 	if (s < 9.99999975e-06f)
 	{
@@ -1980,7 +1947,7 @@ glm::vec3 VR_AGP_Arc (glm::vec3 v, glm::vec3 a, glm::vec3 b)
 		return qc::VR_AG_Rotate (v, qbi::normalize (k), 180.0f);
 	}
 	// return VR_AG_Rotate(v, k * (1 / s), atan2(s, c) * (180 / 3.14159265));
-	v0 = k * (1.0f / s);
+	glm::vec3 v0 = k * (1.0f / s);
 	return qc::VR_AG_Rotate (v, v0, bi::atan2 (s, c) * 57.2957764f);
 }
 
@@ -1989,18 +1956,16 @@ void VR_AGP_TurnFrame (glm::vec3 fw0, glm::vec3 up0, glm::vec3 fw1, glm::vec3 up
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_TurnFrame);
-	float s, th, r, t0;
-	glm::vec3 k, upArc, u1, up;
 	// fw0 = normalize(fw0);
 	fw0 = qbi::normalize (fw0);
 	// fw1 = normalize(fw1);
 	fw1 = qbi::normalize (fw1);
 	// vector k = VR_Cross(fw0, fw1);
-	k = qc::VR_Cross (fw0, fw1);
+	glm::vec3 k = qc::VR_Cross (fw0, fw1);
 	// float s = vlen(k);
-	s = qbi::vlen (k);
+	float s = qbi::vlen (k);
 	// float th = atan2(s, fw0 * fw1) * (180 / 3.14159265);
-	th = bi::atan2 (s, qdot (fw0, fw1)) * 57.2957764f;
+	float th = bi::atan2 (s, qdot (fw0, fw1)) * 57.2957764f;
 	// if(s < 0.00001)
 	if (s < 9.99999975e-06f)
 	{
@@ -2013,19 +1978,19 @@ void VR_AGP_TurnFrame (glm::vec3 fw0, glm::vec3 up0, glm::vec3 fw1, glm::vec3 up
 	// k = k * (1 / s);
 	k = k * (1.0f / s);
 	// vector upArc = VR_AG_Rotate(up0, k, th);
-	upArc = qc::VR_AG_Rotate (up0, k, th);
+	glm::vec3 upArc = qc::VR_AG_Rotate (up0, k, th);
 	// upArc = normalize(upArc - fw1 * (upArc * fw1));
 	upArc = qbi::normalize (upArc - (fw1 * qdot (upArc, fw1)));
 	// vector u1 = normalize(up1 - fw1 * (up1 * fw1));
-	u1 = qbi::normalize (up1 - (fw1 * qdot (up1, fw1)));
+	glm::vec3 u1 = qbi::normalize (up1 - (fw1 * qdot (up1, fw1)));
 	// float r = atan2(VR_Cross(upArc, u1) * fw1, upArc * u1) * (180 / 3.14159265);
-	t0 = qdot (qc::VR_Cross (upArc, u1), fw1);
-	r = bi::atan2 (t0, qdot (upArc, u1)) * 57.2957764f;
+	float t0 = qdot (qc::VR_Cross (upArc, u1), fw1);
+	float r = bi::atan2 (t0, qdot (upArc, u1)) * 57.2957764f;
 	// vr_agp_sfw = normalize(VR_AG_Rotate(fw0, k, th * u));
 	G->vr_agp_sfw = qbi::normalize (qc::VR_AG_Rotate (fw0, k, th * u));
 	// vector up = VR_AG_Rotate(VR_AG_Rotate(up0, k, th * u), vr_agp_sfw, r * u);
 	QSETV (OFS_RETURN, qc::VR_AG_Rotate (up0, k, th * u));
-	up = qc::VR_AG_Rotate (QV (OFS_RETURN), G->vr_agp_sfw, r * u);
+	glm::vec3 up = qc::VR_AG_Rotate (QV (OFS_RETURN), G->vr_agp_sfw, r * u);
 	// vr_agp_sup = normalize(up - vr_agp_sfw * (up * vr_agp_sfw));
 	G->vr_agp_sup = qbi::normalize (up - (G->vr_agp_sfw * qdot (up, G->vr_agp_sfw)));
 	// };
@@ -2036,25 +2001,25 @@ void VR_AGP_SawHold (Ent g_, float rdy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_SawHold);
-	glm::vec3 g0, d, ternary, at, v0;
+	glm::vec3 ternary;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// vector g0 = normalize(vr_am_gun_fw);
-	g0 = qbi::normalize (G->vr_am_gun_fw);
+	glm::vec3 g0 = qbi::normalize (G->vr_am_gun_fw);
 	// vector d = rdy ? normalize(VR_AGP_SAW_RDY_FW) : normalize(g0 + '0.5 0 -0.25');
 	if (rdy != 0.0f)
 	{
-		v0 = qbi::normalize (qk::VR_AGP_SAW_RDY_FW);
+		glm::vec3 v0 = qbi::normalize (qk::VR_AGP_SAW_RDY_FW);
 		ternary = v0;
 	}
 	else
 	{
 		ternary = qbi::normalize (g0 + glm::vec3 (0.5f, 0.0f, -0.25f));
 	}
-	d = ternary;
+	glm::vec3 d = ternary;
 	// vector at = vr_am_sh_r + VR_AGP_Arc(vr_am_grip_r - vr_am_sh_r, g0, d);
 	QSETV (OFS_RETURN, qc::VR_AGP_Arc (G->vr_am_grip_r - G->vr_am_sh_r, g0, d));
-	at = G->vr_am_sh_r + QV (OFS_RETURN);
+	glm::vec3 at = G->vr_am_sh_r + QV (OFS_RETURN);
 	// vr_agp_sawat_x = (at_x - vr_am_fit_shift_x) / vr_am_fit_scale_x;
 	G->vr_agp_sawat.x = (at.x - G->vr_am_fit_shift.x) / G->vr_am_fit_scale.x;
 	// vr_agp_sawat_y = (at_y - vr_am_fit_shift_y) / vr_am_fit_scale_y;
@@ -2071,12 +2036,10 @@ glm::vec3 VR_AGP_SawReach (Ent p, glm::vec3 at, glm::vec3 fw)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_SawReach);
-	float most, i, d, mr, dr;
-	glm::vec3 sec, up, side, off, h, v0;
 	// VR_AGP_Geo(p);
 	qc::VR_AGP_Geo (p);
 	// vector sec = p.vr_agp_sec;
-	sec = E (p)->vr_agp_sec;
+	glm::vec3 sec = E (p)->vr_agp_sec;
 	// if(sec == '0 0 0' || sec_z >= 999)
 	if (qveq (sec, glm::vec3 (0.0f, 0.0f, 0.0f)) || (sec.z >= 999.0f))
 	{
@@ -2086,25 +2049,22 @@ glm::vec3 VR_AGP_SawReach (Ent p, glm::vec3 at, glm::vec3 fw)
 	// fw = normalize(fw);
 	fw = qbi::normalize (fw);
 	// vector up = normalize('0 0 1' - fw * fw_z);
-	up = qbi::normalize (glm::vec3 (0.0f, 0.0f, 1.0f) - (fw * fw.z));
+	glm::vec3 up = qbi::normalize (glm::vec3 (0.0f, 0.0f, 1.0f) - (fw * fw.z));
 	// vector side = VR_Cross(up, fw);
-	side = qc::VR_Cross (up, fw);
+	glm::vec3 side = qc::VR_Cross (up, fw);
 	// vector off = fw * sec_x + side * sec_y + up * sec_z;
-	v0 = (fw * sec.x) + (side * sec.y);
-	off = v0 + (up * sec.z);
+	glm::vec3 v0 = (fw * sec.x) + (side * sec.y);
+	glm::vec3 off = v0 + (up * sec.z);
 	// float most = VR_AGP_SAW_REACH * vr_am_arm;
-	most = qk::VR_AGP_SAW_REACH * G->vr_am_arm;
+	float most = qk::VR_AGP_SAW_REACH * G->vr_am_arm;
 	// for(float i = 0; i < 3; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 3.0f))
 	{
-		frame.loop ();
-		if (!(i < 3.0f))
-			break;
 		// vector h = at + off;
-		h = at + off;
+		glm::vec3 h = at + off;
 		// float d = vlen(h - vr_am_sh_l);
-		d = qbi::vlen (h - G->vr_am_sh_l);
+		float d = qbi::vlen (h - G->vr_am_sh_l);
 		// if(d > most)
 		if (d > most)
 		{
@@ -2112,9 +2072,9 @@ glm::vec3 VR_AGP_SawReach (Ent p, glm::vec3 at, glm::vec3 fw)
 			at = at - (qbi::normalize (h - G->vr_am_sh_l) * (d - most));
 		}
 		// float mr = VR_AGP_SAW_REACH_R * vr_am_arm;
-		mr = qk::VR_AGP_SAW_REACH_R * G->vr_am_arm;
+		float mr = qk::VR_AGP_SAW_REACH_R * G->vr_am_arm;
 		// float dr = vlen(at - vr_am_sh_r);
-		dr = qbi::vlen (at - G->vr_am_sh_r);
+		float dr = qbi::vlen (at - G->vr_am_sh_r);
 		// if(dr > mr)
 		if (dr > mr)
 		{
@@ -2133,20 +2093,18 @@ void VR_AGP_Orient (glm::vec3 t, glm::vec3 b, glm::vec3 r, glm::vec3 hint)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Orient);
-	float ang, t0;
-	glm::vec3 x0, z0, r0, rp, hp;
 	// b = normalize(b);
 	b = qbi::normalize (b);
 	// vector x0 = VR_AGP_Arc('1 0 0', t, b);
-	x0 = qc::VR_AGP_Arc (glm::vec3 (1.0f, 0.0f, 0.0f), t, b);
+	glm::vec3 x0 = qc::VR_AGP_Arc (glm::vec3 (1.0f, 0.0f, 0.0f), t, b);
 	// vector z0 = VR_AGP_Arc('0 0 1', t, b);
-	z0 = qc::VR_AGP_Arc (glm::vec3 (0.0f, 0.0f, 1.0f), t, b);
+	glm::vec3 z0 = qc::VR_AGP_Arc (glm::vec3 (0.0f, 0.0f, 1.0f), t, b);
 	// vector r0 = VR_AGP_Arc(r, t, b);
-	r0 = qc::VR_AGP_Arc (r, t, b);
+	glm::vec3 r0 = qc::VR_AGP_Arc (r, t, b);
 	// vector rp = r0 - b * (r0 * b);
-	rp = r0 - (b * qdot (r0, b));
+	glm::vec3 rp = r0 - (b * qdot (r0, b));
 	// vector hp = hint - b * (hint * b);
-	hp = hint - (b * qdot (hint, b));
+	glm::vec3 hp = hint - (b * qdot (hint, b));
 	// if(vlen(rp) > 0.001 && vlen(hp) > 0.001)
 	if ((qbi::vlen (rp) > 0.00100000005f) && (qbi::vlen (hp) > 0.00100000005f))
 	{
@@ -2155,8 +2113,8 @@ void VR_AGP_Orient (glm::vec3 t, glm::vec3 b, glm::vec3 r, glm::vec3 hint)
 		// hp = normalize(hp);
 		hp = qbi::normalize (hp);
 		// float ang = atan2(VR_Cross(rp, hp) * b, rp * hp) * (180 / 3.14159265);
-		t0 = qdot (qc::VR_Cross (rp, hp), b);
-		ang = bi::atan2 (t0, qdot (rp, hp)) * 57.2957764f;
+		float t0 = qdot (qc::VR_Cross (rp, hp), b);
+		float ang = bi::atan2 (t0, qdot (rp, hp)) * 57.2957764f;
 		// x0 = VR_AG_Rotate(x0, b, ang);
 		x0 = qc::VR_AG_Rotate (x0, b, ang);
 		// z0 = VR_AG_Rotate(z0, b, ang);
@@ -2174,10 +2132,9 @@ glm::vec3 VR_AGP_InFrame (glm::vec3 l)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_InFrame);
-	glm::vec3 v0, v1;
 	// vector(vector l) VR_AGP_InFrame = { return vr_agp_fw * l_x + VR_Cross(vr_agp_up, vr_agp_fw) * l_y + vr_agp_up * l_z; };
-	v0 = G->vr_agp_fw * l.x;
-	v1 = qc::VR_Cross (G->vr_agp_up, G->vr_agp_fw) * l.y;
+	glm::vec3 v0 = G->vr_agp_fw * l.x;
+	glm::vec3 v1 = qc::VR_Cross (G->vr_agp_up, G->vr_agp_fw) * l.y;
 	v0 = v0 + v1;
 	return v0 + (G->vr_agp_up * l.z);
 }
@@ -2187,18 +2144,16 @@ glm::vec3 VR_AGP_RunBob (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_RunBob);
-	float running, ph;
-	glm::vec3 v0;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// float running = g.frame >= vr_am_f_run && g.frame < vr_am_f_run + 8;
-	running = E (g_)->frame >= G->vr_am_f_run && E (g_)->frame < (G->vr_am_f_run + 8.0f);
+	float running = E (g_)->frame >= G->vr_am_f_run && E (g_)->frame < (G->vr_am_f_run + 8.0f);
 	// g.vr_agp_runw = VR_AGP_Ease(g.vr_agp_runw, running ? 1 : 0, 4);
 	g_.set (&qfields::vr_agp_runw, qc::VR_AGP_Ease (E (g_)->vr_agp_runw, running != 0.0f ? 1.0f : 0.0f, 4.0f));
 	// float ph = time * 1.25 * 6.2832;
-	ph = (G->time * 1.25f) * 6.28319979f;
+	float ph = (G->time * 1.25f) * 6.28319979f;
 	// return '0 0 1' * (0.8 * g.vr_agp_runw * sin(ph * 2)) + '0 1 0' * (0.6 * g.vr_agp_runw * sin(ph));
-	v0 = glm::vec3 (0.0f, 0.0f, 1.0f) * ((0.800000012f * E (g_)->vr_agp_runw) * qbi::sin (ph * 2.0f));
+	glm::vec3 v0 = glm::vec3 (0.0f, 0.0f, 1.0f) * ((0.800000012f * E (g_)->vr_agp_runw) * qbi::sin (ph * 2.0f));
 	return v0 + (glm::vec3 (0.0f, 1.0f, 0.0f) * ((0.600000024f * E (g_)->vr_agp_runw) * qbi::sin (ph)));
 }
 
@@ -2206,20 +2161,20 @@ glm::vec3 VR_AGP_RunBob (Ent g_)
 void VR_AGP_BladeHand (Ent p, glm::vec3 fw, glm::vec3 edge)
 {
 	const FnFrame frame (fnum::VR_AGP_BladeHand);
-	glm::vec3 t, ternary, v0;
+	glm::vec3 ternary;
 	// VR_AGP_Geo(p);
 	qc::VR_AGP_Geo (p);
 	// vector t = vlen(p.vr_agp_muz) > 1 ? normalize(p.vr_agp_muz) : '1 0 0';
 	if (qbi::vlen (E (p)->vr_agp_muz) > 1.0f)
 	{
-		v0 = qbi::normalize (E (p)->vr_agp_muz);
+		glm::vec3 v0 = qbi::normalize (E (p)->vr_agp_muz);
 		ternary = v0;
 	}
 	else
 	{
 		ternary = glm::vec3 (1.0f, 0.0f, 0.0f);
 	}
-	t = ternary;
+	glm::vec3 t = ternary;
 	// VR_AGP_Orient(t, fw, '1 0 0', edge);
 	qc::VR_AGP_Orient (t, fw, glm::vec3 (1.0f, 0.0f, 0.0f), edge);
 	// };
@@ -2230,7 +2185,7 @@ glm::vec3 VR_AGP_Hang (float left)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Hang);
-	glm::vec3 sh, ternary, d, ternary_77509;
+	glm::vec3 ternary, ternary_77509;
 	// vector sh = left ? vr_am_sh_l : vr_am_sh_r;
 	if (left != 0.0f)
 	{
@@ -2240,7 +2195,7 @@ glm::vec3 VR_AGP_Hang (float left)
 	{
 		ternary = G->vr_am_sh_r;
 	}
-	sh = ternary;
+	glm::vec3 sh = ternary;
 	// vector d = normalize(left ? '0.3 0.15 -1' : '0.3 -0.15 -1');
 	if (left != 0.0f)
 	{
@@ -2250,7 +2205,7 @@ glm::vec3 VR_AGP_Hang (float left)
 	{
 		ternary_77509 = glm::vec3 (0.300000012f, -0.150000006f, -1.0f);
 	}
-	d = qbi::normalize (ternary_77509);
+	glm::vec3 d = qbi::normalize (ternary_77509);
 	// return sh + d * (0.8 * vr_am_arm + 2.5); // (its elbow bent as at rest)
 	return sh + (d * ((0.800000012f * G->vr_am_arm) + 2.5f));
 }
@@ -2260,8 +2215,7 @@ void VR_AGP_ArmsOne (Ent, Ent p, float left, float a, glm::vec3 tl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_ArmsOne);
-	float reach;
-	glm::vec3 sh, ternary, side, ternary_77516, sh2, hold, low, at, d, v2, v3;
+	glm::vec3 ternary, ternary_77516;
 	// VR_AGP_Geo(p);
 	qc::VR_AGP_Geo (p);
 	// vector sh = left ? vr_am_sh_l : vr_am_sh_r;
@@ -2273,9 +2227,9 @@ void VR_AGP_ArmsOne (Ent, Ent p, float left, float a, glm::vec3 tl)
 	{
 		ternary = G->vr_am_sh_r;
 	}
-	sh = ternary;
+	glm::vec3 sh = ternary;
 	// float reach = vr_am_arm + 2;
-	reach = G->vr_am_arm + 2.0f;
+	float reach = G->vr_am_arm + 2.0f;
 	// vector side = left ? '0 1 0' : '0 -1 0';
 	if (left != 0.0f)
 	{
@@ -2285,25 +2239,25 @@ void VR_AGP_ArmsOne (Ent, Ent p, float left, float a, glm::vec3 tl)
 	{
 		ternary_77516 = glm::vec3 (0.0f, -1.0f, 0.0f);
 	}
-	side = ternary_77516;
+	glm::vec3 side = ternary_77516;
 	// vector sh2 = sh - '0 0 3' * (vr_am_arm / 16.7); // (the gun's sights at its eyes' line, the hand below them)
 	const qvr::onesaw::AimHold at1 = qvr::onesaw::aimHold (static_cast<int> (G->vr_am_kind));
-	sh2 = sh - glm::vec3 (0.0f, 0.0f, at1.below * G->vr_am_arm);
+	glm::vec3 sh2 = sh - glm::vec3 (0.0f, 0.0f, at1.below * G->vr_am_arm);
 	// vector hold = sh2 + normalize(tl - sh2) * (0.85 * reach);
-	hold = sh2 + (qbi::normalize (tl - sh2) * (at1.out * reach));
+	glm::vec3 hold = sh2 + (qbi::normalize (tl - sh2) * (at1.out * reach));
 	// vector low = sh + normalize('0.35 0 -0.94' + side * 0.15) * (0.9 * reach);
-	low = sh + (qbi::normalize (glm::vec3 (0.349999994f, 0.0f, -0.939999998f) + (side * 0.150000006f)) *
-	            (0.899999976f * reach));
+	glm::vec3 low = sh + (qbi::normalize (glm::vec3 (0.349999994f, 0.0f, -0.939999998f) + (side * 0.150000006f)) *
+	                      (0.899999976f * reach));
 	// low = sh + normalize('0.35 0 -0.94' + side * 0.35) * (0.8 * reach);
 	low = sh + (qbi::normalize (glm::vec3 (0.349999994f, 0.0f, -0.939999998f) + (side * 0.349999994f)) *
 	            (0.800000012f * reach));
 	// vector at = VR_Lerp(low, hold, a);
-	at = low + ((hold - low) * a);
+	glm::vec3 at = low + ((hold - low) * a);
 	// vector d = normalize(VR_Lerp(normalize('0.75 0 -0.65' + side * 0.1), normalize(tl - at), a));
 	// (a long gun's muzzle kept off the floor)
-	v2 = qvr::onesaw::hanging (low.z, E (p)->vr_agp_muz.x, side);
-	v3 = qbi::normalize (tl - at);
-	d = qbi::normalize (v2 + ((v3 - v2) * a));
+	glm::vec3 v2 = qvr::onesaw::hanging (low.z, E (p)->vr_agp_muz.x, side);
+	glm::vec3 v3 = qbi::normalize (tl - at);
+	glm::vec3 d = qbi::normalize (v2 + ((v3 - v2) * a));
 	// VR_AGP_Orient('1 0 0', d, '0 0 1', '0 0 1');
 	qc::VR_AGP_Orient (glm::vec3 (1.0f, 0.0f, 0.0f), d, glm::vec3 (0.0f, 0.0f, 1.0f), glm::vec3 (0.0f, 0.0f, 1.0f));
 	// if(a > 0)
@@ -2326,12 +2280,10 @@ glm::vec3 VR_AGP_SecondReach (Ent p, glm::vec3 at, float most)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_SecondReach);
-	float reachL, i, d;
-	glm::vec3 sec, off, h, fromSh, v0;
 	// VR_AGP_Geo(p);
 	qc::VR_AGP_Geo (p);
 	// vector sec = p.vr_agp_sec;
-	sec = E (p)->vr_agp_sec;
+	glm::vec3 sec = E (p)->vr_agp_sec;
 	// if(sec == '0 0 0' || sec_z >= 999)
 	if (qveq (sec, glm::vec3 (0.0f, 0.0f, 0.0f)) || (sec.z >= 999.0f))
 	{
@@ -2339,20 +2291,17 @@ glm::vec3 VR_AGP_SecondReach (Ent p, glm::vec3 at, float most)
 		return at;
 	}
 	// vector off = VR_AGP_InFrame(sec);
-	off = qc::VR_AGP_InFrame (sec);
+	glm::vec3 off = qc::VR_AGP_InFrame (sec);
 	// float reachL = most; // (the right hand's own: nearer, the off wrist bends past what it takes)
-	reachL = most;
+	float reachL = most;
 	// for(float i = 0; i < 3; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 3.0f))
 	{
-		frame.loop ();
-		if (!(i < 3.0f))
-			break;
 		// vector h = at + off;
-		h = at + off;
+		glm::vec3 h = at + off;
 		// float d = vlen(h - vr_am_sh_l);
-		d = qbi::vlen (h - G->vr_am_sh_l);
+		float d = qbi::vlen (h - G->vr_am_sh_l);
 		// if(d <= reachL)
 		if (d <= reachL)
 		{
@@ -2362,12 +2311,12 @@ glm::vec3 VR_AGP_SecondReach (Ent p, glm::vec3 at, float most)
 		// at = at - normalize(h - vr_am_sh_l) * (d - reachL);
 		at = at - (qbi::normalize (h - G->vr_am_sh_l) * (d - reachL));
 		// vector fromSh = at - vr_am_sh_r;
-		fromSh = at - G->vr_am_sh_r;
+		glm::vec3 fromSh = at - G->vr_am_sh_r;
 		// if(vlen(fromSh) > most)
 		if (qbi::vlen (fromSh) > most)
 		{
 			// at = vr_am_sh_r + normalize(fromSh) * most;
-			v0 = qbi::normalize (fromSh) * most;
+			glm::vec3 v0 = qbi::normalize (fromSh) * most;
 			at = G->vr_am_sh_r + v0;
 		}
 		// }
@@ -2382,9 +2331,8 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_ArmsGun);
-	float a, fl, ty, scale, sh, most, k, kk, hk, rl, ternary_77551, s, u, kl, kkl, t0;
-	glm::vec3 tl, ternary_77508, gR, fwR, upR, g0, butt, pocket, d, fromSh, right, belt, magL, mag, gL, fwL, upL,
-	    rightL, v0, v1;
+	float ternary_77551, t0;
+	glm::vec3 ternary_77508, gR, v0;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// if(g.vr_ag_aim != '0 0 0')
@@ -2399,7 +2347,7 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 	                         qvne (E (g_)->vr_ag_aim, glm::vec3 (0.0f, 0.0f, 0.0f)) ? 1.0f : 0.0f,
 	                         qvne (E (g_)->vr_ag_aim, glm::vec3 (0.0f, 0.0f, 0.0f)) ? 7.0f : 4.0f));
 	// float a = VR_Smooth(g.vr_ag_aimw);
-	a = qc::VR_Smooth (E (g_)->vr_ag_aimw);
+	float a = qc::VR_Smooth (E (g_)->vr_ag_aimw);
 	// VR_AGP_Body(g);
 	qc::VR_AGP_Body (g_);
 	// vector tl = g.enemy ? VR_AGP_TargetLocal(g) : '200 0 10';
@@ -2412,32 +2360,32 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 	{
 		ternary_77508 = glm::vec3 (200.0f, 0.0f, 10.0f);
 	}
-	tl = ternary_77508;
+	glm::vec3 tl = ternary_77508;
 	// if(g.vr_ag_aimdir != '0 0 0' && p)
 	if (qvne (E (g_)->vr_ag_aimdir, glm::vec3 (0.0f, 0.0f, 0.0f)) && p.bits ())
 	{
 		// tl = VR_AGP_ToLocal(p.origin - g.origin) + VR_AGP_ToLocal(g.vr_ag_aimdir) * max(64, vlen(tl));
 		v0 = qc::VR_AGP_ToLocal (E (p)->origin - E (g_)->origin);
-		v1 = qc::VR_AGP_ToLocal (E (g_)->vr_ag_aimdir);
+		glm::vec3 v1 = qc::VR_AGP_ToLocal (E (g_)->vr_ag_aimdir);
 		tl = v0 + (v1 * qbi::max_ (64.0f, qbi::vlen (tl)));
 	}
 	// float fl = vlen([tl_x, tl_y, 0]);
 	v0.x = tl.x;
 	v0.y = tl.y;
 	v0.z = 0.0f;
-	fl = qbi::vlen (v0);
+	float fl = qbi::vlen (v0);
 	// if(fl > 1 && tl_x < fl * 0.866)
 	if ((fl > 1.0f) && (tl.x < (fl * 0.865999997f)))
 	{
 		// float ty = tl_y > 0 ? 0.5 : -0.5;
-		ty = tl.y > 0.0f ? 0.5f : -0.5f;
+		float ty = tl.y > 0.0f ? 0.5f : -0.5f;
 		// tl_x = fl * 0.866;
 		tl.x = fl * 0.865999997f;
 		// tl_y = fl * ty;
 		tl.y = fl * ty;
 	}
 	// float scale = vr_am_arm / 16.7;
-	scale = G->vr_am_arm / 16.7000008f;
+	float scale = G->vr_am_arm / 16.7000008f;
 	// if(pL || vr_agp_onehand || !VR_AGP_Long(p))
 	if (pL.bits () || G->vr_agp_onehand || !qc::VR_AGP_Long (p))
 	{
@@ -2450,18 +2398,19 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 	}
 	else
 	{
-		g0 = qbi::normalize (G->vr_am_gun_fw);
+		glm::vec3 g0 = qbi::normalize (G->vr_am_gun_fw);
 		// vector butt = p.vr_agp_butt;
-		butt = E (p)->vr_agp_butt;
+		glm::vec3 butt = E (p)->vr_agp_butt;
 		// butt_x = min(butt_x, -0.5 * vr_am_arm);
 		butt.x = qbi::min_ (butt.x, -0.5f * G->vr_am_arm);
 		// vector pocket = vr_am_sh_r + '1.5 2.5 -1.5' * scale;
-		pocket = G->vr_am_sh_r + (glm::vec3 (1.5f, 2.5f, -1.5f) * scale);
+		glm::vec3 pocket = G->vr_am_sh_r + (glm::vec3 (1.5f, 2.5f, -1.5f) * scale);
 		// float sh = a * min(1, max(0, cvar_hget(cvarh_vr_agarms_shoulder)));
-		sh = a * qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agarms_shoulder)));
+		float sh = a * qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agarms_shoulder)));
 		// vector d = normalize(VR_Lerp(normalize(g0 + '0.5 0 -0.25'), normalize(tl - VR_Lerp(vr_am_grip_r, pocket, sh)), a));
 		v0 = qbi::normalize (g0 + glm::vec3 (0.5f, 0.0f, -0.25f));
-		d = qbi::normalize (v0 + ((qbi::normalize (tl - (G->vr_am_grip_r + ((pocket - G->vr_am_grip_r) * sh))) - v0) * a));
+		glm::vec3 d = qbi::normalize (
+		    v0 + ((qbi::normalize (tl - (G->vr_am_grip_r + ((pocket - G->vr_am_grip_r) * sh))) - v0) * a));
 		// VR_AGP_Orient('1 0 0', d, '0 0 1', '0 0 1');
 		qc::VR_AGP_Orient (glm::vec3 (1.0f, 0.0f, 0.0f), d, glm::vec3 (0.0f, 0.0f, 1.0f), glm::vec3 (0.0f, 0.0f, 1.0f));
 		// gR = VR_Lerp(vr_am_sh_r + VR_AGP_Arc(vr_am_grip_r - vr_am_sh_r, g0, d), pocket - VR_AGP_InFrame(butt), sh);
@@ -2481,9 +2430,9 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 			gR = v0 + (((pocket - qc::VR_AGP_InFrame (butt)) - v0) * sh);
 		}
 		// vector fromSh = gR - vr_am_sh_r;
-		fromSh = gR - G->vr_am_sh_r;
+		glm::vec3 fromSh = gR - G->vr_am_sh_r;
 		// float most = 0.92 * (vr_am_arm + 2.5);
-		most = 0.920000017f * (G->vr_am_arm + 2.5f);
+		float most = 0.920000017f * (G->vr_am_arm + 2.5f);
 		// if(vlen(fromSh) > most)
 		if (qbi::vlen (fromSh) > most)
 		{
@@ -2499,19 +2448,19 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 		}
 		// fwR = vr_agp_fw;
 	}
-	fwR = G->vr_agp_fw;
+	glm::vec3 fwR = G->vr_agp_fw;
 	// upR = vr_agp_up;
-	upR = G->vr_agp_up;
+	glm::vec3 upR = G->vr_agp_up;
 	// float k = 1 - (time - (pL ? p.vr_ag_kick_at : g.vr_ag_kick_at)) / 0.2;
-	k = 1.0f - ((G->time - (pL ? E (p)->vr_ag_kick_at : E (g_)->vr_ag_kick_at)) / 0.200000003f);
+	float k = 1.0f - ((G->time - (pL ? E (p)->vr_ag_kick_at : E (g_)->vr_ag_kick_at)) / 0.200000003f);
 	// vector right = VR_Cross(fwR, upR);
-	right = qc::VR_Cross (fwR, upR);
+	glm::vec3 right = qc::VR_Cross (fwR, upR);
 	// if(k > 0 && (pL ? p.vr_ag_kick_at : g.vr_ag_kick_at) > 0)
 	if ((k > 0.0f) && ((pL ? E (p)->vr_ag_kick_at : E (g_)->vr_ag_kick_at) > 0.0f))
 	{
 		// Keep both hands in step with the engine pose in vr_builtins_agpose.inc.
 		t0 = qvr::agpose::shotKick (static_cast<int> (E (p)->weapon), k);
-		kk = t0 * (qc::VR_AG_Class (E (p)->weapon) == 3.0f ? 1.5f : 1.0f);
+		float kk = t0 * (qc::VR_AG_Class (E (p)->weapon) == 3.0f ? 1.5f : 1.0f);
 		// gR = gR - fwR * (3 * kk) + '0 0 1' * kk;
 		gR = (gR - (fwR * (3.0f * kk))) + (glm::vec3 (0.0f, 0.0f, 1.0f) * kk);
 		// fwR = VR_AG_Rotate(fwR, right, 12 * kk);
@@ -2520,7 +2469,7 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 		upR = qc::VR_AG_Rotate (upR, right, 12.0f * kk);
 	}
 	// float hk = VR_AG_KickLeft(p);
-	hk = qc::VR_AG_KickLeft (p);
+	float hk = qc::VR_AG_KickLeft (p);
 	// if(hk > 0)
 	if (hk > 0.0f)
 	{
@@ -2539,12 +2488,12 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 	{
 		ternary_77551 = -1.0f;
 	}
-	rl = ternary_77551;
+	float rl = ternary_77551;
 	// if((rl >= 0) && (rl <= 1) && (!pL))
 	if ((rl >= 0.0f) && (rl <= 1.0f) && QCPP_ENOT (pL))
 	{
 		// float s = sin(rl * 3.14159265);
-		s = qbi::sin (rl * 3.14159274f);
+		float s = qbi::sin (rl * 3.14159274f);
 		// fwR = VR_AG_Rotate(fwR, right, -25 * s);
 		fwR = qc::VR_AG_Rotate (fwR, right, -25.0f * s);
 		// upR = VR_AG_Rotate(upR, right, -25 * s);
@@ -2554,13 +2503,13 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 		// gR = gR + '1 2 -1' * s;
 		gR = gR + (glm::vec3 (1.0f, 2.0f, -1.0f) * s);
 		// vector belt = vr_am_sh_l + '3 -4 -15' * scale;
-		belt = G->vr_am_sh_l + (glm::vec3 (3.0f, -4.0f, -15.0f) * scale);
+		glm::vec3 belt = G->vr_am_sh_l + (glm::vec3 (3.0f, -4.0f, -15.0f) * scale);
 		// vr_agp_fw = fwR;
 		G->vr_agp_fw = fwR;
 		// vr_agp_up = upR;
 		G->vr_agp_up = upR;
 		// vector magL = p.vr_agp_muz * 0.4;
-		magL = E (p)->vr_agp_muz * 0.400000006f;
+		glm::vec3 magL = E (p)->vr_agp_muz * 0.400000006f;
 		// if((p.vr_agp_sec != '0 0 0') && (p.vr_agp_sec_z < 999))
 		if (qvne (E (p)->vr_agp_sec, glm::vec3 (0.0f, 0.0f, 0.0f)) && (E (p)->vr_agp_sec.z < 999.0f))
 		{
@@ -2568,10 +2517,10 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 			magL = E (p)->vr_agp_sec;
 		}
 		// vector mag = gR + VR_AGP_InFrame(magL);
-		mag = gR + qc::VR_AGP_InFrame (magL);
+		glm::vec3 mag = gR + qc::VR_AGP_InFrame (magL);
 		// float u = rl < 0.4 ? VR_Smooth(rl / 0.4) : 1 - VR_Smooth((rl - 0.4) / 0.45);
-		u = rl < 0.400000006f ? qc::VR_Smooth (rl / 0.400000006f)
-		                      : 1.0f - qc::VR_Smooth ((rl - 0.400000006f) / 0.449999988f);
+		float u = rl < 0.400000006f ? qc::VR_Smooth (rl / 0.400000006f)
+		                            : 1.0f - qc::VR_Smooth ((rl - 0.400000006f) / 0.449999988f);
 		// vr_agp_flags = vr_agp_flags | VR_AGP_LEFT;
 		G->vr_agp_flags = (float)((int)G->vr_agp_flags | (int)qk::VR_AGP_LEFT);
 		// vr_agp_wl = 1;
@@ -2595,19 +2544,19 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 		// VR_AGP_ArmsOne(g, pL, 1, a, tl);
 		qc::VR_AGP_ArmsOne (g_, pL, 1.0f, a, tl);
 		// vector gL = vr_agp_gunat;
-		gL = G->vr_agp_gunat;
+		glm::vec3 gL = G->vr_agp_gunat;
 		// vector fwL = vr_agp_fw;
-		fwL = G->vr_agp_fw;
+		glm::vec3 fwL = G->vr_agp_fw;
 		// vector upL = vr_agp_up;
-		upL = G->vr_agp_up;
+		glm::vec3 upL = G->vr_agp_up;
 		// float kl = 1 - (time - pL.vr_ag_kick_at) / 0.2;
-		kl = 1.0f - ((G->time - E (pL)->vr_ag_kick_at) / 0.200000003f);
+		float kl = 1.0f - ((G->time - E (pL)->vr_ag_kick_at) / 0.200000003f);
 		// if(kl > 0 && pL.vr_ag_kick_at > 0)
 		if (kl > 0.0f && E (pL)->vr_ag_kick_at > 0.0f)
 		{
 			// vector rightL = VR_Cross(fwL, upL);
-			rightL = qc::VR_Cross (fwL, upL);
-			kkl = qvr::agpose::shotKick (static_cast<int> (E (pL)->weapon), kl);
+			glm::vec3 rightL = qc::VR_Cross (fwL, upL);
+			float kkl = qvr::agpose::shotKick (static_cast<int> (E (pL)->weapon), kl);
 			// gL = gL - fwL * (3 * kkl) + '0 0 1' * kkl;
 			gL = (gL - (fwL * (3.0f * kkl))) + (glm::vec3 (0.0f, 0.0f, 1.0f) * kkl);
 			// fwL = VR_AG_Rotate(fwL, rightL, 12 * kkl);
@@ -2638,19 +2587,18 @@ void VR_AGP_Phase (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Phase);
-	float s, tS, punch, follow, h, u;
 	// VR_AGP_Times(g);
 	qc::VR_AGP_Times (g_);
 	// float s = time - g.vr_ag_act_at;
-	s = G->time - E (g_)->vr_ag_act_at;
+	float s = G->time - E (g_)->vr_ag_act_at;
 	// float tS = vr_agp_tw + vr_agp_ts;
-	tS = G->vr_agp_tw + G->vr_agp_ts;
+	float tS = G->vr_agp_tw + G->vr_agp_ts;
 	// float punch = g.vr_ag_act == VR_AGP_PUNCH;
-	punch = E (g_)->vr_ag_act == qk::VR_AGP_PUNCH;
+	float punch = E (g_)->vr_ag_act == qk::VR_AGP_PUNCH;
 	// float follow = g.vr_ag_act == VR_AGP_SAW ? 0 : 1; // (the saw's bar held still in its cut)
-	follow = E (g_)->vr_ag_act == qk::VR_AGP_SAW ? 0.0f : 1.0f;
+	float follow = E (g_)->vr_ag_act == qk::VR_AGP_SAW ? 0.0f : 1.0f;
 	// float h = punch ? 0.8 : 0.55;                      // (the blow: VR_AGP_Fists', VR_AGP_Melee's)
-	h = punch != 0.0f ? 0.800000012f : 0.550000012f;
+	float h = punch != 0.0f ? 0.800000012f : 0.550000012f;
 	// vr_agp_ww = 0;
 	G->vr_agp_ww = 0.0f;
 	// vr_agp_wf = 0;
@@ -2669,7 +2617,7 @@ void VR_AGP_Phase (Ent g_)
 	if (s < tS)
 	{
 		// float u = (s - vr_agp_tw) / vr_agp_ts;
-		u = (s - G->vr_agp_tw) / G->vr_agp_ts;
+		float u = (s - G->vr_agp_tw) / G->vr_agp_ts;
 		if (E (g_)->vr_ag_act == qk::VR_AGP_SWING)
 		{
 			u = qvr::meleetell::strikeFrac (u); // (meleetell: its strike and follow-through each by its multiplier)
@@ -2716,7 +2664,6 @@ float VR_AGP_TorsoNow (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_TorsoNow);
-	float act, torso, shoulder, left, both, kind, v, a, v2, b, side, twist, t0;
 	glm::vec3 w, f, draw, elbow;
 	if (VR_QC_AgOneSawTorso (PROG_TO_EDICT (g_.ofs ())))
 	{
@@ -2733,7 +2680,7 @@ float VR_AGP_TorsoNow (Ent g_)
 	// vr_agp_ell = '0 0 0';
 	G->vr_agp_ell = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// float act = g.vr_ag_act;
-	act = E (g_)->vr_ag_act;
+	float act = E (g_)->vr_ag_act;
 	// (meleetell: its sideways stance near its enemy, a melee weapon held, the weapon's shoulder back; the engine's
 	// agTorsoNow too; 0 off)
 	float stance = 0.0f;
@@ -2764,9 +2711,9 @@ float VR_AGP_TorsoNow (Ent g_)
 		return 0.0f;
 	}
 	// float torso = cvar_hget(cvarh_vr_agrunt_strike_torso);
-	torso = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso);
+	float torso = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso);
 	// float shoulder = cvar_hget(cvarh_vr_agrunt_strike_shoulder);
-	shoulder = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_shoulder);
+	float shoulder = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_shoulder);
 	// if(torso <= 0 && shoulder <= 0)
 	if ((torso <= 0.0f) && (shoulder <= 0.0f))
 	{
@@ -2776,11 +2723,11 @@ float VR_AGP_TorsoNow (Ent g_)
 	// VR_AGP_Phase(g);
 	qc::VR_AGP_Phase (g_);
 	// float left = FALSE;
-	left = 0.0f;
+	float left = 0.0f;
 	// float both = FALSE;
-	both = 0.0f;
+	float both = 0.0f;
 	// float kind = g.vr_ag_act_kind;
-	kind = E (g_)->vr_ag_act_kind;
+	float kind = E (g_)->vr_ag_act_kind;
 	// if(act == VR_AGP_PUNCH)
 	if (act == qk::VR_AGP_PUNCH)
 	{
@@ -2862,7 +2809,7 @@ float VR_AGP_TorsoNow (Ent g_)
 				// if(g.vr_ag_prop && VR_AGP_Heavy(g.vr_ag_prop))
 				break;
 		}
-		t0 = E (g_)->vr_ag_prop.bits ();
+		float t0 = E (g_)->vr_ag_prop.bits ();
 		if (QI (t0))
 		{
 			F (OFS_RETURN) = qc::VR_AGP_Heavy (E (g_)->vr_ag_prop);
@@ -2885,17 +2832,17 @@ float VR_AGP_TorsoNow (Ent g_)
 		}
 		// float v = g.vr_ag_act_var;
 	}
-	v = E (g_)->vr_ag_act_var;
+	float v = E (g_)->vr_ag_act_var;
 	// float a = 0.8 + 0.4 * v;
-	a = 0.800000012f + (0.400000006f * v);
+	float a = 0.800000012f + (0.400000006f * v);
 	// float v2 = v * 7.31;
-	v2 = v * 7.30999994f;
+	float v2 = v * 7.30999994f;
 	// float b = 0.8 + 0.4 * (v2 - floor(v2));
-	b = 0.800000012f + (0.400000006f * (v2 - qbi::floor (v2)));
+	float b = 0.800000012f + (0.400000006f * (v2 - qbi::floor (v2)));
 	// float side = left ? -1 : 1;
-	side = left != 0.0f ? -1.0f : 1.0f;
+	float side = left != 0.0f ? -1.0f : 1.0f;
 	// float twist = both ? 0 : 1;
-	twist = both != 0.0f ? 0.0f : 1.0f;
+	float twist = both != 0.0f ? 0.0f : 1.0f;
 	// vr_agp_tq_x = (w_x * vr_agp_ww + f_x * vr_agp_wf) * a * torso * side * twist;
 	G->vr_agp_tq.x = (((((w.x * G->vr_agp_ww) + (f.x * G->vr_agp_wf)) * a) * torso) * side) * twist;
 	// vr_agp_tq_y = (w_y * vr_agp_ww + f_y * vr_agp_wf) * b * torso;
@@ -2937,8 +2884,6 @@ glm::vec3 VR_AGP_TurnDir (glm::vec3 d)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_TurnDir);
-	float t90, t91;
-	float r, p, y, t0, t1;
 	glm::vec3 v0;
 	// if(vr_agp_tq != vr_agp_trq)
 	if (qvne (G->vr_agp_tq, G->vr_agp_trq))
@@ -2946,15 +2891,15 @@ glm::vec3 VR_AGP_TurnDir (glm::vec3 d)
 		// vr_agp_trq = vr_agp_tq;
 		G->vr_agp_trq = G->vr_agp_tq;
 		// float r = vr_agp_tq_z * (3.14159265 / 180);
-		r = G->vr_agp_tq.z * 0.0174532924f;
+		float r = G->vr_agp_tq.z * 0.0174532924f;
 		// float p = vr_agp_tq_y * (3.14159265 / 180);
-		p = G->vr_agp_tq.y * 0.0174532924f;
+		float p = G->vr_agp_tq.y * 0.0174532924f;
 		// float y = vr_agp_tq_x * (3.14159265 / 180);
-		y = G->vr_agp_tq.x * 0.0174532924f;
+		float y = G->vr_agp_tq.x * 0.0174532924f;
 		// vr_agp_trc = [cos(r), cos(p), cos(y)];
-		t0 = qbi::cos (r);
-		t1 = qbi::cos (p);
-		t90 = qbi::cos (y);
+		float t0 = qbi::cos (r);
+		float t1 = qbi::cos (p);
+		float t90 = qbi::cos (y);
 		v0.x = t0;
 		v0.y = t1;
 		v0.z = t90;
@@ -2962,7 +2907,7 @@ glm::vec3 VR_AGP_TurnDir (glm::vec3 d)
 		// vr_agp_trs = [sin(r), sin(p), sin(y)];
 		t0 = qbi::sin (r);
 		t1 = qbi::sin (p);
-		t91 = qbi::sin (y);
+		float t91 = qbi::sin (y);
 		v0.x = t0;
 		v0.y = t1;
 		v0.z = t91;
@@ -2977,51 +2922,49 @@ glm::vec3 VR_AGP_TurnPose (Ent g_, glm::vec3 posL, glm::vec3 handL)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_TurnPose);
-	float fr, fl, far_, t0;
-	glm::vec3 piv, o, mv, pr, pl, moved, sh, v0;
 	// vector piv = VR_AM_Fit(g, VR_AGP_WAIST);
-	piv = qc::VR_AM_Fit (g_, qk::VR_AGP_WAIST);
+	glm::vec3 piv = qc::VR_AM_Fit (g_, qk::VR_AGP_WAIST);
 	// (meleesmooth: the waist where the body is drawn, as posL and handL are; the engine's agTurnPose too)
 	const glm::vec3 shift = qvr::meleetell::turnShift (PROG_TO_EDICT (g_.ofs ()), handL);
 	const glm::vec3 pivR = piv + shift * G->vr_agp_wr;
 	const glm::vec3 pivL = piv + shift * G->vr_agp_wl;
 	piv = piv + shift;
 	// vector o = VR_AM_Fit(g, '0 0 0');
-	o = qc::VR_AM_Fit (g_, glm::vec3 (0.0f, 0.0f, 0.0f));
+	glm::vec3 o = qc::VR_AM_Fit (g_, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// float fr = 1;
-	fr = 1.0f;
+	float fr = 1.0f;
 	// float fl = 1;
-	fl = 1.0f;
+	float fl = 1.0f;
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// vector mv = handL - vr_am_anchor_at;
-	mv = handL - G->vr_am_anchor_at;
+	glm::vec3 mv = handL - G->vr_am_anchor_at;
 	// fr = min(1, max(0, (0.85 * vr_am_arm - vlen(posL - (vr_am_sh_r + mv))) / (0.2 * vr_am_arm)));
 	fr = qbi::min_ (1.0f,
 	                qbi::max_ (0.0f,
 	                           ((0.850000024f * G->vr_am_arm) - qbi::vlen (posL - (G->vr_am_sh_r + mv))) /
 	                               (0.200000003f * G->vr_am_arm)));
 	// fl = min(1, max(0, (0.85 * vr_am_arm - vlen(handL * vr_agp_wl + vr_agp_vl - (vr_am_sh_l + mv))) / (0.2 * vr_am_arm)));
-	t0 = 0.850000024f * G->vr_am_arm;
+	float t0 = 0.850000024f * G->vr_am_arm;
 	t0 = t0 - qbi::vlen (((handL * G->vr_agp_wl) + G->vr_agp_vl) - (G->vr_am_sh_l + mv));
 	fl = qbi::min_ (1.0f, qbi::max_ (0.0f, t0 / (0.200000003f * G->vr_am_arm)));
 	// vector pr = posL + (VR_AM_Fit(g, vr_agp_drawr) - o) * fr;
-	pr = posL + ((qc::VR_AM_Fit (g_, G->vr_agp_drawr) - o) * fr);
+	glm::vec3 pr = posL + ((qc::VR_AM_Fit (g_, G->vr_agp_drawr) - o) * fr);
 	// pr = piv + VR_AGP_TurnDir(pr - piv);
 	pr = pivR + qc::VR_AGP_TurnDir (pr - pivR);
 	// vector pl = handL * vr_agp_wl + vr_agp_vl + (VR_AM_Fit(g, vr_agp_drawl) - o) * fl;
-	v0 = (handL * G->vr_agp_wl) + G->vr_agp_vl;
-	pl = v0 + ((qc::VR_AM_Fit (g_, G->vr_agp_drawl) - o) * fl);
+	glm::vec3 v0 = (handL * G->vr_agp_wl) + G->vr_agp_vl;
+	glm::vec3 pl = v0 + ((qc::VR_AM_Fit (g_, G->vr_agp_drawl) - o) * fl);
 	// pl = piv + VR_AGP_TurnDir(pl - piv);
 	pl = pivL + qc::VR_AGP_TurnDir (pl - pivL);
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// vector moved = handL - vr_am_anchor_at;
-	moved = handL - G->vr_am_anchor_at;
+	glm::vec3 moved = handL - G->vr_am_anchor_at;
 	// float far = vlen(posL - (vr_am_sh_r + moved));
-	far_ = qbi::vlen (posL - (G->vr_am_sh_r + moved));
+	float far_ = qbi::vlen (posL - (G->vr_am_sh_r + moved));
 	// vector sh = piv + VR_AGP_TurnDir(vr_am_sh_r + moved - piv);
-	sh = piv + qc::VR_AGP_TurnDir ((G->vr_am_sh_r + moved) - piv);
+	glm::vec3 sh = piv + qc::VR_AGP_TurnDir ((G->vr_am_sh_r + moved) - piv);
 	// if(vlen(pr - sh) > far)
 	if (qbi::vlen (pr - sh) > far_)
 	{
@@ -3065,9 +3008,6 @@ float VR_AGK_Class (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGK_Class);
-	float c;
-	int t0;
-	glm::vec3 h;
 	// if(!p)
 	if (!p)
 	{
@@ -3075,7 +3015,7 @@ float VR_AGK_Class (Ent g_, Ent p)
 		return VR_AGK_FISTS;
 	}
 	// float c = VR_AG_Class(p.weapon);
-	c = qc::VR_AG_Class (E (p)->weapon);
+	float c = qc::VR_AG_Class (E (p)->weapon);
 	if (E (p)->weapon == armed::chainsaw && qc::VR_AM_OneSaw (E (g_)->vr_ag_kind))
 	{
 		return 4.0f; // (VR_AGK_SAW: in one hand, whatever its other holds)
@@ -3112,9 +3052,9 @@ float VR_AGK_Class (Ent g_, Ent p)
 		                                                         qc::VR_ADMelee_Kind (E (p)->weaponflags));
 	}
 	// vector h = weapondrawnpose(world, VR_AM_PoseKind(g.vr_ag_kind) * 1000 + VR_AGH_Code(p), 24);
-	t0 = QI (qc::VR_AM_PoseKind (E (g_)->vr_ag_kind) * 1000.0f);
+	int t0 = QI (qc::VR_AM_PoseKind (E (g_)->vr_ag_kind) * 1000.0f);
 	t0 = QI (QF (t0) + qc::VR_AGH_Code (p));
-	h = bi::weapondrawnpose (G->world, QF (t0), 24.0f);
+	glm::vec3 h = bi::weapondrawnpose (G->world, QF (t0), 24.0f);
 	// return h_z ? h_z : VR_AGK_GUN;
 	if (h.z != 0.0f)
 	{
@@ -3128,9 +3068,8 @@ float VR_AGK_IsGun (float cls_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGK_IsGun);
-	bool t1;
 	// return cls == VR_AGK_GUN || cls == VR_AGK_TWOGUNS || (cls >= VR_AGK_PISTOL && cls <= VR_AGK_WIDOWMAKER);
-	t1 = cls_ == VR_AGK_TWOGUNS;
+	bool t1 = cls_ == VR_AGK_TWOGUNS;
 	return (cls_ == VR_AGK_GUN) || t1 || ((cls_ >= VR_AGK_PISTOL) && (cls_ <= VR_AGK_WIDOWMAKER));
 }
 
@@ -3139,8 +3078,8 @@ void VR_AGK_Add (float code, float w, float mirror)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGK_Add);
-	float wr, ternary;
-	glm::vec3 has, rp, rr, lp, lr, er, el, t, k, v0;
+	float ternary;
+	glm::vec3 v0;
 	// if(w <= 0.001)
 	if (w <= 0.00100000005f)
 	{
@@ -3151,7 +3090,7 @@ void VR_AGK_Add (float code, float w, float mirror)
 	if (G->vr_agk_rep != 0.0f)
 	{
 		// float wr = min(w, 0.99); // (an enforcer's code past 2^16: its float's fraction in steps of 1/128)
-		wr = qbi::min_ (w, 0.99000001f);
+		float wr = qbi::min_ (w, 0.99000001f);
 		// weapondrawnpose(vr_agk_repent, mirror ? -(code + wr) : code + wr, 23);
 		if (mirror != 0.0f)
 		{
@@ -3164,7 +3103,7 @@ void VR_AGK_Add (float code, float w, float mirror)
 		bi::weapondrawnpose (G->vr_agk_repent, ternary, 23.0f);
 	}
 	// vector has = agposekey(code); // (the key looked up once: its parts in vr_agk_k_*)
-	has = bi::agposekey (code);
+	glm::vec3 has = bi::agposekey (code);
 	// if(has_x == 0)
 	if (has.x == 0.0f)
 	{
@@ -3172,24 +3111,24 @@ void VR_AGK_Add (float code, float w, float mirror)
 		return;
 	}
 	// vector rp = vr_agk_k_rp;
-	rp = G->vr_agk_k_rp;
+	glm::vec3 rp = G->vr_agk_k_rp;
 	// vector rr = vr_agk_k_rr;
-	rr = G->vr_agk_k_rr;
+	glm::vec3 rr = G->vr_agk_k_rr;
 	// vector lp = vr_agk_k_lp;
-	lp = G->vr_agk_k_lp;
+	glm::vec3 lp = G->vr_agk_k_lp;
 	// vector lr = vr_agk_k_lr;
-	lr = G->vr_agk_k_lr;
+	glm::vec3 lr = G->vr_agk_k_lr;
 	// vector er = vr_agk_k_er;
-	er = G->vr_agk_k_er;
+	glm::vec3 er = G->vr_agk_k_er;
 	// vector el = vr_agk_k_el;
-	el = G->vr_agk_k_el;
+	glm::vec3 el = G->vr_agk_k_el;
 	// vector t = vr_agk_k_t;
-	t = G->vr_agk_k_t;
+	glm::vec3 t = G->vr_agk_k_t;
 	// if(mirror)
 	if (mirror != 0.0f)
 	{
 		// vector k = rp;
-		k = rp;
+		glm::vec3 k = rp;
 		// rp = VR_AGP_Mirror(lp);
 		rp = qc::VR_AGP_Mirror (lp);
 		// lp = VR_AGP_Mirror(k);
@@ -3250,9 +3189,8 @@ float VR_AGK_Mode (float code)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGK_Mode);
-	glm::vec3 m;
 	// vector m = weapondrawnpose(world, code, 27);
-	m = bi::weapondrawnpose (G->world, code, 27.0f);
+	glm::vec3 m = bi::weapondrawnpose (G->world, code, 27.0f);
 	// return rint(m_x);
 	return qbi::rint (m.x);
 }
@@ -3262,14 +3200,14 @@ void VR_AGK_Blend (Ent g_, float code)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGK_Blend);
-	glm::vec3 b, v0;
+	glm::vec3 v0;
 	// VR_AGP_Times(g);
 	qc::VR_AGP_Times (g_);
 	// vector b = agstrikeblend(code, time - g.vr_ag_act_at, [vr_agp_tw, vr_agp_ts, vr_agp_th], vr_agp_tr);
 	v0.x = G->vr_agp_tw;
 	v0.y = G->vr_agp_ts;
 	v0.z = G->vr_agp_th;
-	b = bi::agstrikeblend (code, G->time - E (g_)->vr_ag_act_at, v0, G->vr_agp_tr);
+	glm::vec3 b = bi::agstrikeblend (code, G->time - E (g_)->vr_ag_act_at, v0, G->vr_agp_tr);
 	// vr_agk_ba = b_x;
 	G->vr_agk_ba = b.x;
 	// vr_agk_bb = b_y;
@@ -3304,8 +3242,7 @@ void VR_AGK_Keys (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGK_Keys);
-	float cls_, base, wc, sc, wp, wa, wrun, mp, mr, mc, act, k, pose, mir, sb, wka, wkb, ph, ms, t0, t2;
-	glm::vec3 st, rp0;
+	float wa;
 	// vr_agk_rp = '0 0 0';
 	G->vr_agk_rp = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// vr_agk_rr = '0 0 0';
@@ -3335,23 +3272,23 @@ void VR_AGK_Keys (Ent g_, Ent p)
 	// vr_agk_repent = g;
 	G->vr_agk_repent = g_;
 	// float cls = VR_AGK_Class(g, p);
-	cls_ = qc::VR_AGK_Class (g_, p);
+	float cls_ = qc::VR_AGK_Class (g_, p);
 	// float base = VR_AM_PoseKind(g.vr_ag_kind) * VR_AGK_KIND + cls * VR_AGK_CLASS;
-	base = (qc::VR_AM_PoseKind (E (g_)->vr_ag_kind) * VR_AGK_KIND) + (cls_ * VR_AGK_CLASS);
+	float base = (qc::VR_AM_PoseKind (E (g_)->vr_ag_kind) * VR_AGK_KIND) + (cls_ * VR_AGK_CLASS);
 	// vector st = weapondrawnpose(world, VR_AM_PoseKind(g.vr_ag_kind) * 100 + cls, 28);
-	t0 = qc::VR_AM_PoseKind (E (g_)->vr_ag_kind) * 100.0f;
-	st = bi::weapondrawnpose (G->world, t0 + cls_, 28.0f);
+	float t0 = qc::VR_AM_PoseKind (E (g_)->vr_ag_kind) * 100.0f;
+	glm::vec3 st = bi::weapondrawnpose (G->world, t0 + cls_, 28.0f);
 	// vr_agk_stretch = st_x * VR_AGK_TugStretch(g);
 	G->vr_agk_stretch = st.x * qc::VR_AGK_TugStretch (g_);
 	// float wc = 0; // (the cast's: its Cast key, his off hand's palm at you; VR_AGP_CAST)
-	wc = 0.0f;
+	float wc = 0.0f;
 	// if(g.vr_ag_act == VR_AGP_CAST)
 	if (E (g_)->vr_ag_act == qk::VR_AGP_CAST)
 	{
 		// VR_AGP_Times(g);
 		qc::VR_AGP_Times (g_);
 		// float sc = time - g.vr_ag_act_at;
-		sc = G->time - E (g_)->vr_ag_act_at;
+		float sc = G->time - E (g_)->vr_ag_act_at;
 		// wc = sc < vr_agp_tw ? VR_Smooth(sc / vr_agp_tw) : sc < vr_agp_tw + vr_agp_ts ? 1 :
 		// 1 - VR_Smooth((sc - vr_agp_tw - vr_agp_ts) / max(vr_agp_tr, 0.01));
 		wc = sc < G->vr_agp_tw
@@ -3362,7 +3299,7 @@ void VR_AGK_Keys (Ent g_, Ent p)
 		                             ((sc - G->vr_agp_tw) - G->vr_agp_ts) / qbi::max_ (G->vr_agp_tr, 0.00999999978f)));
 	}
 	// float wp = 0; // (the pickup's: its bend's)
-	wp = 0.0f;
+	float wp = 0.0f;
 	// if(g.vr_ag_took_at > 0 && p)
 	if ((E (g_)->vr_ag_took_at > 0.0f) && p.bits ())
 	{
@@ -3408,7 +3345,7 @@ void VR_AGK_Keys (Ent g_, Ent p)
 	// VR_AGK_Add(base + VR_AGK_AIM * VR_AGK_POSE, (1 - wp) * wa, FALSE);
 	qc::VR_AGK_Add (base + 10.0f, (1.0f - wp) * wa, 0.0f);
 	// float wrun = (1 - wp) * g.vr_agp_runw * (1 - wa);
-	wrun = ((1.0f - wp) * E (g_)->vr_agp_runw) * (1.0f - wa);
+	float wrun = ((1.0f - wp) * E (g_)->vr_agp_runw) * (1.0f - wa);
 	// VR_AGK_Add(base + VR_AGK_RUN * VR_AGK_POSE, wrun, FALSE);
 	qc::VR_AGK_Add (base + 20.0f, wrun, 0.0f);
 	// VR_AGK_Add(base + VR_AGK_PICKUP * VR_AGK_POSE, wp - wc, FALSE);
@@ -3431,11 +3368,11 @@ void VR_AGK_Keys (Ent g_, Ent p)
 	if (G->vr_agk_gun != 0.0f)
 	{
 		// float mp = VR_AGK_Mode(base + VR_AGK_PICKUP * VR_AGK_POSE);
-		mp = qc::VR_AGK_Mode (base + 30.0f);
+		float mp = qc::VR_AGK_Mode (base + 30.0f);
 		// float mr = VR_AGK_Mode(base + VR_AGK_RUN * VR_AGK_POSE);
-		mr = qc::VR_AGK_Mode (base + 20.0f);
+		float mr = qc::VR_AGK_Mode (base + 20.0f);
 		// float mc = VR_AGK_Mode(base + VR_AGK_CAST * VR_AGK_POSE);
-		mc = qc::VR_AGK_Mode (base + 40.0f);
+		float mc = qc::VR_AGK_Mode (base + 40.0f);
 		// if(wc >= 0.5 && mc)
 		if ((wc >= 0.5f) && mc)
 		{
@@ -3468,7 +3405,7 @@ void VR_AGK_Keys (Ent g_, Ent p)
 			// float act = g.vr_ag_act;
 		}
 	}
-	act = E (g_)->vr_ag_act;
+	float act = E (g_)->vr_ag_act;
 	const bool oneSaw = cls_ == 4.0f && qc::VR_AM_OneSaw (E (g_)->vr_ag_kind);
 	if (oneSaw && act == qk::VR_AGP_SWING)
 	{
@@ -3476,15 +3413,15 @@ void VR_AGK_Keys (Ent g_, Ent p)
 	}
 	// if(act == VR_AGP_PUNCH || act == VR_AGP_SWING || act == VR_AGP_SAW)
 	t0 = (act == qk::VR_AGP_PUNCH) || (act == qk::VR_AGP_SWING);
-	t2 = act == qk::VR_AGP_SAW;
+	float t2 = act == qk::VR_AGP_SAW;
 	if (t0 || t2)
 	{
 		// float k = g.vr_ag_act_kind;
-		k = E (g_)->vr_ag_act_kind;
+		float k = E (g_)->vr_ag_act_kind;
 		// float pose = VR_AGK_SAWTHRUST;
-		pose = oneSaw ? static_cast<float> (qvr::onesaw::strokePose (static_cast<int> (k))) : 18.0f;
+		float pose = oneSaw ? static_cast<float> (qvr::onesaw::strokePose (static_cast<int> (k))) : 18.0f;
 		// float mir = FALSE;
-		mir = 0.0f;
+		float mir = 0.0f;
 		// if(act == VR_AGP_PUNCH)
 		if (act == qk::VR_AGP_PUNCH)
 		{
@@ -3527,7 +3464,7 @@ void VR_AGK_Keys (Ent g_, Ent p)
 	if ((act == qk::VR_AGP_THRUST) && G->vr_agk_gun)
 	{
 		// vector rp0 = vr_agk_rp;
-		rp0 = G->vr_agk_rp;
+		glm::vec3 rp0 = G->vr_agk_rp;
 		// VR_AGK_Blend(g, base + VR_AGK_BAYONET * VR_AGK_POSE);
 		qc::VR_AGK_Blend (g_, base + 210.0f);
 		// VR_AGK_AddBlend(base + VR_AGK_BAYONET * VR_AGK_POSE, FALSE);
@@ -3543,7 +3480,7 @@ void VR_AGK_Keys (Ent g_, Ent p)
 	if (act == qk::VR_AGP_SHOVE)
 	{
 		// float sb = base;
-		sb = base;
+		float sb = base;
 		// if(vr_agk_gun && cls != VR_AGK_PISTOL && VR_AGH_Hands(g, p) == 1)
 		if (G->vr_agk_gun && (cls_ != VR_AGK_PISTOL) && (qc::VR_AGH_Hands (g_, p) == 1.0f))
 		{
@@ -3557,16 +3494,16 @@ void VR_AGK_Keys (Ent g_, Ent p)
 		// VR_AGK_AddBlend(sb, FALSE);
 		qc::VR_AGK_AddBlend (sb, 0.0f);
 		// float wka = vr_agk_ba >= 0 ? 1 - vr_agk_bf : 0;
-		wka = G->vr_agk_ba >= 0.0f ? 1.0f - G->vr_agk_bf : 0.0f;
+		float wka = G->vr_agk_ba >= 0.0f ? 1.0f - G->vr_agk_bf : 0.0f;
 		// float wkb = vr_agk_bb >= 0 ? vr_agk_bf : 0;
-		wkb = G->vr_agk_bb >= 0.0f ? G->vr_agk_bf : 0.0f;
+		float wkb = G->vr_agk_bb >= 0.0f ? G->vr_agk_bf : 0.0f;
 		// if(vr_agk_gun && wka + wkb >= 0.5)
 		if (G->vr_agk_gun && (G->vr_agk_gun != 0.0f) && ((wka + wkb) >= 0.5f))
 		{
 			// float ph = wkb > wka ? vr_agk_bb : vr_agk_ba;
-			ph = wkb > wka ? G->vr_agk_bb : G->vr_agk_ba;
+			float ph = wkb > wka ? G->vr_agk_bb : G->vr_agk_ba;
 			// float ms = VR_AGK_Mode(sb + ph);
-			ms = qc::VR_AGK_Mode (sb + ph);
+			float ms = qc::VR_AGK_Mode (sb + ph);
 			// if(ms)
 			if (ms != 0.0f)
 			{
@@ -3583,11 +3520,9 @@ void VR_AGK_Query (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGK_Query);
-	float t0;
-	glm::vec3 h;
 	// vector h = weapondrawnpose(g, VR_AM_PoseKind(g.vr_ag_kind) * 100 + VR_AGK_Class(g, p), 19);
-	t0 = qc::VR_AM_PoseKind (E (g_)->vr_ag_kind) * 100.0f;
-	h = bi::weapondrawnpose (g_, t0 + qc::VR_AGK_Class (g_, p), 19.0f);
+	float t0 = qc::VR_AM_PoseKind (E (g_)->vr_ag_kind) * 100.0f;
+	glm::vec3 h = bi::weapondrawnpose (g_, t0 + qc::VR_AGK_Class (g_, p), 19.0f);
 	// vr_agk_hpose = h_x;
 	G->vr_agk_hpose = h.x;
 	// vr_agk_hphase = h_y;
@@ -3631,16 +3566,13 @@ void VR_AGK_Hold (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGK_Hold);
-	float t90, t92;
-	float pose, cls_, was, gun, aimed, play;
 	int t0;
-	glm::vec3 tl;
 	// float pose = vr_agk_hpose;
-	pose = G->vr_agk_hpose;
+	float pose = G->vr_agk_hpose;
 	// float cls = VR_AGK_Class(g, p);
-	cls_ = qc::VR_AGK_Class (g_, p);
+	float cls_ = qc::VR_AGK_Class (g_, p);
 	// float was = g.vr_agk_held;
-	was = E (g_)->vr_agk_held;
+	float was = E (g_)->vr_agk_held;
 	// g.vr_agk_held = 1;
 	g_.set (&qfields::vr_agk_held, 1.0f);
 	// VR_AM_Row(g.vr_ag_kind);
@@ -3656,9 +3588,9 @@ void VR_AGK_Hold (Ent g_, Ent p)
 		G->vr_agk_tgt.set (&qfields::classname, qstr::vr_agk_target);
 	}
 	// float gun = VR_AGK_IsGun(cls);
-	gun = qc::VR_AGK_IsGun (cls_);
+	float gun = qc::VR_AGK_IsGun (cls_);
 	// float aimed = pose == 1 || pose == VR_AGK_CAST || pose >= 10;
-	aimed = (pose == 1.0f) || (pose == VR_AGK_CAST) || (pose >= 10.0f);
+	float aimed = (pose == 1.0f) || (pose == VR_AGK_CAST) || (pose >= 10.0f);
 	// setorigin(vr_agk_tgt, g.origin + v_forward * (gun ? 200 : 40) + '0 0 10');
 	bi::setorigin (G->vr_agk_tgt,
 	               (E (g_)->origin + (G->v_forward * (gun != 0.0f ? 200.0f : 40.0f))) + glm::vec3 (0.0f, 0.0f, 10.0f));
@@ -3718,7 +3650,7 @@ void VR_AGK_Hold (Ent g_, Ent p)
 		g_.set (&qfields::vr_ag_took_at, 0.0f);
 		// vector tl = weapondrawnpose(g, -1, 19);
 	}
-	tl = bi::weapondrawnpose (g_, -1.0f, 19.0f);
+	glm::vec3 tl = bi::weapondrawnpose (g_, -1.0f, 19.0f);
 	// if(pose == VR_AGK_CAST)
 	if (pose == VR_AGK_CAST)
 	{
@@ -3816,7 +3748,7 @@ void VR_AGK_Hold (Ent g_, Ent p)
 		return;
 	}
 	// float play = was && vr_agk_hplay != g.vr_agk_play;
-	play = was && (G->vr_agk_hplay != E (g_)->vr_agk_play);
+	float play = was && (G->vr_agk_hplay != E (g_)->vr_agk_play);
 	// if(play || time >= g.vr_agk_play_end)
 	if (play || (G->time >= E (g_)->vr_agk_play_end))
 	{
@@ -3831,7 +3763,7 @@ void VR_AGK_Hold (Ent g_, Ent p)
 		// g.vr_ag_act_at = time; // (Play: the strike from its start, in place)
 		g_.set (&qfields::vr_ag_act_at, G->time);
 		// g.vr_agk_play_end = time + VR_AGP_Length(g) + 0.4;
-		t90 = qc::VR_AGP_Length (g_);
+		float t90 = qc::VR_AGP_Length (g_);
 		g_.set (&qfields::vr_agk_play_end, (G->time + t90) + 0.400000006f);
 		// dprint(sprintf("agk: the studio plays its strike (pose %g) at %.2fx: %.3f s\n", pose, VR_AGP_Speed(g),
 		// VR_AGP_Length(g)));
@@ -3846,7 +3778,7 @@ void VR_AGK_Hold (Ent g_, Ent p)
 		// g.vr_ag_act_at = time - VR_AGK_KeyTime(VR_AM_PoseKind(g.vr_ag_kind) * VR_AGK_KIND + cls * VR_AGK_CLASS + pose * VR_AGK_POSE +
 		t0 = QI (qc::VR_AM_PoseKind (E (g_)->vr_ag_kind) * 100000.0f);
 		// vr_agk_hphase);
-		t92 = qc::VR_AGK_KeyTime (((QF (t0) + (cls_ * 1000.0f)) + (pose * 10.0f)) + G->vr_agk_hphase);
+		float t92 = qc::VR_AGK_KeyTime (((QF (t0) + (cls_ * 1000.0f)) + (pose * 10.0f)) + G->vr_agk_hphase);
 		g_.set (&qfields::vr_ag_act_at, G->time - t92);
 	}
 	// };
@@ -3928,7 +3860,6 @@ void VR_AGK_LiveEnd (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGK_LiveEnd);
-	int pl;
 	// g.vr_agk_live = 0;
 	g_.set (&qfields::vr_agk_live, 0.0f);
 	// g.enemy = world;
@@ -3948,7 +3879,7 @@ void VR_AGK_LiveEnd (Ent g_)
 		g_.set (&qfields::health, E (g_)->vr_agk_live_hp);
 	}
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(pl && (vr_agk_live_cheats & 1))
 	if (QF (pl) && (float)((int)G->vr_agk_live_cheats & (int)1.0f))
 	{
@@ -3979,9 +3910,7 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 	const FnFrame frame (fnum::VR_AGK_Live);
 	float t1 = F (77529); // (read before written on a path: the VM's slot)
 	float t2 = F (87049); // (read before written on a path: the VM's slot)
-	float len, s, u, a, t0;
-	int tg, pl;
-	glm::vec3 home, far_, at;
+	glm::vec3 at;
 	// if(g.vr_agk_live_t == time)
 	if (E (g_)->vr_agk_live_t == G->time)
 	{
@@ -3991,9 +3920,9 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 	// g.vr_agk_live_t = time;
 	g_.set (&qfields::vr_agk_live_t, G->time);
 	// entity tg = VR_AGK_LiveTarget();
-	tg = qc::VR_AGK_LiveTarget ().ofs ();
+	int tg = qc::VR_AGK_LiveTarget ().ofs ();
 	// if(!g.vr_agk_live || g.vr_agk_live_n != vr_agk_hplay)
-	t0 = !E (g_)->vr_agk_live;
+	float t0 = !E (g_)->vr_agk_live;
 	if (!QI (t0))
 	{
 		t1 = E (g_)->vr_agk_live_n != G->vr_agk_hplay;
@@ -4013,7 +3942,7 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 			t0 = E (g_)->vr_ag_prop != G->world;
 			g_.set (&qfields::vr_agk_live_armed, t0);
 			// entity pl = VR_Player();
-			pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+			int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 			// if(pl && !(pl.flags & FL_GODMODE))
 			if (pl)
 			{
@@ -4070,9 +3999,9 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 		QCPP_STOREP (QI (t1), QI (G->time + 0.0500000007f));
 	}
 	// float len = loop == 0 ? 19 : loop == 2 ? 3 : loop == 4 ? 3.5 : loop == 5 ? 5 : 7;
-	len = loop == 0.0f ? 19.0f : (loop == 2.0f ? 3.0f : (loop == 4.0f ? 3.5f : (loop == 5.0f ? 5.0f : 7.0f)));
+	float len = loop == 0.0f ? 19.0f : (loop == 2.0f ? 3.0f : (loop == 4.0f ? 3.5f : (loop == 5.0f ? 5.0f : 7.0f)));
 	// float s = time - g.vr_agk_live_at;
-	s = G->time - E (g_)->vr_agk_live_at;
+	float s = G->time - E (g_)->vr_agk_live_at;
 	// if(s >= len)
 	if (s >= len)
 	{
@@ -4097,7 +4026,7 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 		}
 		// float u = loop == 3 ? 8 : loop == 4 ? 9.5 + s : loop == 5 ? 15 + s : s;
 	}
-	u = loop == 3.0f ? 8.0f : (loop == 4.0f ? 9.5f + s : (loop == 5.0f ? 15.0f + s : s));
+	float u = loop == 3.0f ? 8.0f : (loop == 4.0f ? 9.5f + s : (loop == 5.0f ? 15.0f + s : s));
 	// if(loop == 2 && s == 0 && p && p.weaponinst && VR_AG_ClipOf(p.weapon, p.weaponinst) > 0)
 	t0 = ((loop == 2.0f) && (s == 0.0f)) && p.bits ();
 	t1 = E (p)->weaponinst.bits ();
@@ -4111,7 +4040,7 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 	// g.vr_ag_reserve = max(g.vr_ag_reserve, 50);
 	g_.set (&qfields::vr_ag_reserve, qbi::max_ (E (g_)->vr_ag_reserve, 50.0f));
 	// vector home = g.vr_agk_home;
-	home = E (g_)->vr_agk_home;
+	glm::vec3 home = E (g_)->vr_agk_home;
 	// makevectors([0, g.vr_agk_home_yaw, 0]);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->vr_agk_home_yaw);
 	// traceline(home + '0 0 16', home + v_forward * 600 + '0 0 16', TRUE, g);
@@ -4120,12 +4049,12 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 	               1.0f,
 	               g_);
 	// vector far = trace_endpos - v_forward * 40 - '0 0 16';
-	far_ = (G->trace_endpos - (G->v_forward * 40.0f)) - glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 far_ = (G->trace_endpos - (G->v_forward * 40.0f)) - glm::vec3 (0.0f, 0.0f, 16.0f);
 	// if(u < 7)
 	if (u < 7.0f)
 	{
 		// float a = u * (u < 3.5 ? 50 : -50) + (u < 3.5 ? 0 : 350);
-		a = (u * (u < 3.5f ? 50.0f : -50.0f)) + (u < 3.5f ? 0.0f : 350.0f);
+		float a = (u * (u < 3.5f ? 50.0f : -50.0f)) + (u < 3.5f ? 0.0f : 350.0f);
 		// makevectors([0, a, 0]);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * a);
 		// at = home + v_forward * 220 + '0 0 1' * (130 * sin(u * 0.9));
@@ -4179,8 +4108,7 @@ void VR_AGK_Live (Ent g_, Ent p, float loop)
 	if (t0 && t1 && (E (g_)->vr_agk_live_hits < 3.0f))
 	{
 		// g.vr_agk_live_hits = g.vr_agk_live_hits + 1;
-		t1 = QF (QCPP_ADDRESS (g_, fld::vr_agk_live_hits, 662330));
-		QCPP_STOREP (QI (t1), QI (E (g_)->vr_agk_live_hits + 1.0f));
+		QSETF (g_, fld::vr_agk_live_hits, 662330, E (g_)->vr_agk_live_hits + 1.0f);
 		// T_Damage(g, tg, tg, 3);
 		qc::T_Damage (g_, Ent (tg), Ent (tg), 3.0f);
 		// g.health = 1000;
@@ -4224,13 +4152,12 @@ void VR_AGP_LeftBlade (Ent g_, Ent pL)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_LeftBlade);
-	glm::vec3 keepFw, keepUp;
 	// VR_AGP_MeleeLeft(g, pL);
 	qc::VR_AGP_MeleeLeft (g_, pL);
 	// vector keepFw = vr_agp_fw;
-	keepFw = G->vr_agp_fw;
+	glm::vec3 keepFw = G->vr_agp_fw;
 	// vector keepUp = vr_agp_up;
-	keepUp = G->vr_agp_up;
+	glm::vec3 keepUp = G->vr_agp_up;
 	// VR_AGP_BladeHand(pL, vr_agp_fwl, vr_agp_upl);
 	qc::VR_AGP_BladeHand (pL, G->vr_agp_fwl, G->vr_agp_upl);
 	// vr_agp_fwl = vr_agp_fw;
@@ -4257,9 +4184,8 @@ float VR_AGP_LodIdle (Ent g_, float still)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_LodIdle);
-	float t1;
 	// return !still && !vr_agp_quiet && g.health > 0 && !g.vr_ag_act && g.vr_ag_took_at <= 0 && !g.vr_agk_held &&
-	t1 = !G->vr_agp_quiet;
+	float t1 = !G->vr_agp_quiet;
 	// !g.vr_agk_live && g.vr_ag_aimw <= 0 && g.vr_agp_lod_pose < time && g.enemy == g.vr_agp_lod_en && !isragdoll(g);
 	return (!still) && t1 && (E (g_)->health > 0.0f) && !E (g_)->vr_ag_act && (E (g_)->vr_ag_took_at <= 0.0f) &&
 	       !E (g_)->vr_agk_held && !E (g_)->vr_agk_live && (E (g_)->vr_ag_aimw <= 0.0f) &&
@@ -4271,23 +4197,22 @@ float VR_AGP_Lod (Ent g_, float still)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Lod);
-	float skip, lodFrames, every, t0, t1;
 	// float skip = (cvar_hget(cvarh_vr_agrunt_pose_lod) && g.vr_agp_rdy <= 0 && VR_AGP_LodIdle(g, still));
-	t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod);
-	t1 = (t0 != 0.0f) && (E (g_)->vr_agp_rdy <= 0.0f);
-	skip = t0 && t1 && qc::VR_AGP_LodIdle (g_, still);
+	float t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod);
+	float t1 = (t0 != 0.0f) && (E (g_)->vr_agp_rdy <= 0.0f);
+	float skip = t0 && t1 && qc::VR_AGP_LodIdle (g_, still);
 	// if(skip)
 	if (skip != 0.0f)
 	{
 		// float lodFrames = floor(cvar_hget(cvarh_vr_agrunt_pose_lod_frames));
-		lodFrames = qbi::floor (qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod_frames));
+		float lodFrames = qbi::floor (qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod_frames));
 		// float every = (g.enemy || g.vr_ag_prop.weapon == WID_CHAINSAW) ? min(2, lodFrames) : lodFrames;
 		t0 = E (g_)->enemy.bits ();
 		if (!QI (t0))
 		{
 			t1 = E (E (g_)->vr_ag_prop)->weapon == 14.0f;
 		}
-		every = t0 || t1 ? qbi::min_ (2.0f, lodFrames) : lodFrames;
+		float every = t0 || t1 ? qbi::min_ (2.0f, lodFrames) : lodFrames;
 		// skip = (every >= 2 && g.vr_agp_lod_skip < every - 1);
 		skip = every >= 2.0f && E (g_)->vr_agp_lod_skip < (every - 1.0f);
 	}
@@ -4326,18 +4251,16 @@ void VR_AGP_LodCarry (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_LodCarry);
-	float t0;
 	int t1 = I (87048); // (read before written on a path: the VM's slot)
-	glm::vec3 moved;
 	// vector moved = g.origin - g.vr_agp_lod_org;
-	moved = E (g_)->origin - E (g_)->vr_agp_lod_org;
+	glm::vec3 moved = E (g_)->origin - E (g_)->vr_agp_lod_org;
 	// if(moved != '0 0 0')
 	if (qvne (moved, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		// setorigin(p, p.origin + moved);
 		bi::setorigin (p, E (p)->origin + moved);
 		// if(g.vr_ag_prop2 && g.vr_ag_prop2 != p)
-		t0 = E (g_)->vr_ag_prop2.bits ();
+		float t0 = E (g_)->vr_ag_prop2.bits ();
 		if (QI (t0))
 		{
 			t1 = QI (E (g_)->vr_ag_prop2 != p);
@@ -4358,14 +4281,13 @@ void VR_AGP_CastLands (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_CastLands);
-	glm::vec3 v0;
 	// g.vr_ag_act_hit = 1;
 	g_.set (&qfields::vr_ag_act_hit, 1.0f);
 	// if(g.vr_ag_act_cast == 1 && g.enemy)
 	if ((E (g_)->vr_ag_act_cast == 1.0f) && E (g_)->enemy.bits ())
 	{
 		// VR_AGP_CastVolley(g, VR_AGP_Palm(g), weapondrawnpose(g, VR_AGP_CastSide(g), 42), 4);
-		v0 = qc::VR_AGP_Palm (g_);
+		glm::vec3 v0 = qc::VR_AGP_Palm (g_);
 		qc::VR_AGP_CastVolley (g_, v0, bi::weapondrawnpose (g_, qc::VR_AGP_CastSide (g_), 42.0f), 4.0f);
 	}
 	// };
@@ -4397,8 +4319,6 @@ void VR_AGP_ThrustPose (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_ThrustPose);
-	float s, tS, on, u1;
-	glm::vec3 grip, way, wy, wz, fw0, at, fw, up, v0;
 	// VR_AGP_Times(g);
 	qc::VR_AGP_Times (g_);
 	// VR_AM_Row(g.vr_ag_kind);
@@ -4406,31 +4326,31 @@ void VR_AGP_ThrustPose (Ent g_, Ent p)
 	// VR_AGP_Body(g);
 	qc::VR_AGP_Body (g_);
 	// float s = time - g.vr_ag_act_at;
-	s = G->time - E (g_)->vr_ag_act_at;
+	float s = G->time - E (g_)->vr_ag_act_at;
 	// vector grip = vr_am_anchor_at + vr_agp_v; // (its right grip as the aimed hold has it, its body's space)
-	grip = G->vr_am_anchor_at + G->vr_agp_v;
+	glm::vec3 grip = G->vr_am_anchor_at + G->vr_agp_v;
 	// vector way = normalize(VR_AGP_TargetLocal(g) - grip);
-	way = qbi::normalize (qc::VR_AGP_TargetLocal (game::self (), g_) - grip);
+	glm::vec3 way = qbi::normalize (qc::VR_AGP_TargetLocal (game::self (), g_) - grip);
 	// if(way == '0 0 0') { way = '1 0 0'; }
 	if (qveq (way, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		way = glm::vec3 (1.0f, 0.0f, 0.0f);
 	}
 	// vector wy = normalize(VR_Cross('0 0 1', way));
-	wy = qbi::normalize (qc::VR_Cross (glm::vec3 (0.0f, 0.0f, 1.0f), way));
+	glm::vec3 wy = qbi::normalize (qc::VR_Cross (glm::vec3 (0.0f, 0.0f, 1.0f), way));
 	// if(wy == '0 0 0') { wy = '0 1 0'; }
 	if (qveq (wy, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		wy = glm::vec3 (0.0f, 1.0f, 0.0f);
 	}
 	// vector wz = VR_Cross(way, wy);
-	wz = qc::VR_Cross (way, wy);
+	glm::vec3 wz = qc::VR_Cross (way, wy);
 	// vector fw0 = VR_AGP_ToLocal(vr_agp_fw);
-	fw0 = qc::VR_AGP_ToLocal (G->vr_agp_fw);
+	glm::vec3 fw0 = qc::VR_AGP_ToLocal (G->vr_agp_fw);
 	// float tS = vr_agp_tw + vr_agp_ts;
-	tS = G->vr_agp_tw + G->vr_agp_ts;
+	float tS = G->vr_agp_tw + G->vr_agp_ts;
 	// float on = 1; // (the gun's turn onto the way)
-	on = 1.0f;
+	float on = 1.0f;
 	// if(s < vr_agp_tw)
 	if (s < G->vr_agp_tw)
 	{
@@ -4441,16 +4361,16 @@ void VR_AGP_ThrustPose (Ent g_, Ent p)
 	else if (s < tS)
 	{
 		// float u1 = (s - vr_agp_tw) / vr_agp_ts;
-		u1 = (s - G->vr_agp_tw) / G->vr_agp_ts;
+		float u1 = (s - G->vr_agp_tw) / G->vr_agp_ts;
 		// if(!vr_agp_quiet && !g.vr_ag_act_hit && u1 >= cvar_hget(cvarh_vr_agrunt_thrust_hit))
 		if (!G->vr_agp_quiet && !E (g_)->vr_ag_act_hit && (u1 >= qbi::cvar_hget (G->cvarh_vr_agrunt_thrust_hit)))
 		{
 			// g.vr_ag_act_hit = 1;
 			g_.set (&qfields::vr_ag_act_hit, 1.0f);
 			// vector at = grip + way * vr_agk_thr_rp_x + wy * vr_agk_thr_rp_y + wz * vr_agk_thr_rp_z;
-			at = ((grip + (way * G->vr_agk_thr_rp.x)) + (wy * G->vr_agk_thr_rp.y)) + (wz * G->vr_agk_thr_rp.z);
+			glm::vec3 at = ((grip + (way * G->vr_agk_thr_rp.x)) + (wy * G->vr_agk_thr_rp.y)) + (wz * G->vr_agk_thr_rp.z);
 			// VR_AGP_Strike(g, p, g.origin + VR_AGP_ToWorld(at), VR_AGP_ToWorld(way));
-			v0 = E (g_)->origin;
+			glm::vec3 v0 = E (g_)->origin;
 			v0 = v0 + qc::VR_AGP_ToWorld (at);
 			qc::VR_AGP_Strike (g_, p, v0, qc::VR_AGP_ToWorld (way));
 			// VR_AGP_Body(g);
@@ -4468,9 +4388,9 @@ void VR_AGP_ThrustPose (Ent g_, Ent p)
 	// vr_agp_v = vr_agp_v + way * vr_agk_thr_rp_x + wy * vr_agk_thr_rp_y + wz * vr_agk_thr_rp_z;
 	G->vr_agp_v = ((G->vr_agp_v + (way * G->vr_agk_thr_rp.x)) + (wy * G->vr_agk_thr_rp.y)) + (wz * G->vr_agk_thr_rp.z);
 	// vector fw = VR_AGP_Nlerp(fw0, way, on);
-	fw = qc::VR_AGP_Nlerp (fw0, way, on);
+	glm::vec3 fw = qc::VR_AGP_Nlerp (fw0, way, on);
 	// vector up = VR_AGP_ToLocal(vr_agp_up);
-	up = qc::VR_AGP_ToLocal (G->vr_agp_up);
+	glm::vec3 up = qc::VR_AGP_ToLocal (G->vr_agp_up);
 	// up = normalize(up - fw * (up * fw));
 	up = qbi::normalize (up - (fw * qdot (up, fw)));
 	// if(up == '0 0 0') { up = '0 0 1'; }
@@ -4512,11 +4432,8 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_PoseQC);
-	float frozen, c, bladeL, gunHands, offMode, keepWR, keepFl, most, reaching, takeBend, takeW, u, dk, d, body,
-	    keyBody, aw, share, ke, rlp, ternary_77589, rs, reach, shstretch, offFl, stf, stretchB, sendFl, takeB, t0;
-	int pL, pa, pb, t13;
-	glm::vec3 hand, rear, muzzle, gx, gz, gy, handL, keepFwR, keepUpR, keepVR, bob, moved, grip, fromSh, posL, lay, tw,
-	    al, tq, kax, shaft, kaxl, a, meet, sh, met, al_77622, shturn, v0, v1;
+	float ternary_77589, t0;
+	glm::vec3 v0;
 	// vr_agk_hpose = -1;
 	G->vr_agk_hpose = -1.0f;
 	// if(!vr_agp_quiet)
@@ -4534,7 +4451,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		}
 		// float frozen = VR_AG_Still(g);
 	}
-	frozen = qc::VR_AG_Still (g_);
+	float frozen = qc::VR_AG_Still (g_);
 	// if(frozen)
 	if (frozen != 0.0f)
 	{
@@ -4592,7 +4509,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		qc::VR_AGK_LiveEnd (g_);
 	}
 	// vector hand = VR_AM_Hand(g); // (its row's vertices: vr_armedmon.qc)
-	hand = qc::VR_AM_Hand (g_);
+	glm::vec3 hand = qc::VR_AM_Hand (g_);
 	// if(trace_fraction == 0)
 	if (G->trace_fraction == 0.0f)
 	{
@@ -4602,13 +4519,13 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	// hand = VR_AM_Anchor(g); // (its poses placed from its chest, not its animation's hand)
 	hand = qc::VR_AM_Anchor (g_);
 	// vector rear = VR_AM_GunRear(g);
-	rear = qc::VR_AM_GunRear (g_);
+	glm::vec3 rear = qc::VR_AM_GunRear (g_);
 	// vector muzzle = VR_AM_GunMuzzle(g);
-	muzzle = qc::VR_AM_GunMuzzle (g_);
+	glm::vec3 muzzle = qc::VR_AM_GunMuzzle (g_);
 	// vector gx = normalize(muzzle - rear);
-	gx = qbi::normalize (muzzle - rear);
+	glm::vec3 gx = qbi::normalize (muzzle - rear);
 	// vector gz = VR_AM_GunUp(g);
-	gz = qc::VR_AM_GunUp (g_);
+	glm::vec3 gz = qc::VR_AM_GunUp (g_);
 	// gz = normalize(gz - gx * (gz * gx));
 	gz = qbi::normalize (gz - (gx * qdot (gz, gx)));
 	// if(gz == '0 0 0') { gz = '0 0 1'; }
@@ -4617,7 +4534,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		gz = glm::vec3 (0.0f, 0.0f, 1.0f);
 	}
 	// vector gy = VR_Cross(gz, gx);
-	gy = qc::VR_Cross (gz, gx);
+	glm::vec3 gy = qc::VR_Cross (gz, gx);
 	// if(g.vr_ag_act && time - g.vr_ag_act_tick > 0.25)
 	if (E (g_)->vr_ag_act && ((G->time - E (g_)->vr_ag_act_tick) > 0.25f))
 	{
@@ -4651,14 +4568,14 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		}
 		// entity pL = world; // (two held: the right hand's in `p`, the left's here; the slots don't say which)
 	}
-	pL = G->world.ofs ();
+	int pL = G->world.ofs ();
 	// if(p && g.vr_ag_prop2)
 	if (p.bits () && E (g_)->vr_ag_prop2.bits ())
 	{
 		// entity pa = g.vr_ag_prop;
-		pa = E (g_)->vr_ag_prop.ofs ();
+		int pa = E (g_)->vr_ag_prop.ofs ();
 		// entity pb = g.vr_ag_prop2;
-		pb = E (g_)->vr_ag_prop2.ofs ();
+		int pb = E (g_)->vr_ag_prop2.ofs ();
 		// p = pa.vr_ag_left ? pb : pa;
 		p = Ent (E (pa)->vr_ag_left != 0.0f ? pb : pa);
 		// pL = pa.vr_ag_left ? pa : pb;
@@ -4667,7 +4584,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	// VR_AGP_Body(g);
 	qc::VR_AGP_Body (g_);
 	// vector handL = VR_AGP_ToLocal(hand - g.origin);
-	handL = qc::VR_AGP_ToLocal (hand - E (g_)->origin);
+	glm::vec3 handL = qc::VR_AGP_ToLocal (hand - E (g_)->origin);
 	// vr_agp_flags = 0;
 	G->vr_agp_flags = 0.0f;
 	// vr_agp_gunpose = 0;
@@ -4687,7 +4604,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	// vr_agp_wo = 1;
 	G->vr_agp_wo = 1.0f;
 	// float c = p ? VR_AG_Class(p.weapon) : VR_AG_CLASS_FISTS;
-	c = p ? qc::VR_AG_Class (E (p)->weapon) : VR_AG_CLASS_FISTS;
+	float c = p ? qc::VR_AG_Class (E (p)->weapon) : VR_AG_CLASS_FISTS;
 	// VR_AGP_Demo(g, c);
 	qc::VR_AGP_Demo (g_, c);
 	// VR_AGK_Keys(g, p); // (the Pose Studio's keys: laid on below; the blows' lines moved with them, VR_AGP_Strike)
@@ -4781,11 +4698,11 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 			{
 				t0 = qc::VR_AG_Class (E (pL)->weapon) == VR_AG_CLASS_MELEE;
 			}
-			bladeL = QF (pL) && t0;
+			float bladeL = QF (pL) && t0;
 			// float gunHands = pL ? 0 : VR_AGH_Hands(g, p);
-			gunHands = pL ? 0.0f : qc::VR_AGH_Hands (g_, p);
+			float gunHands = pL ? 0.0f : qc::VR_AGH_Hands (g_, p);
 			// float offMode = pL ? 0 : vr_agk_mode;
-			offMode = pL ? 0.0f : G->vr_agk_mode;
+			float offMode = pL ? 0.0f : G->vr_agk_mode;
 			// if(offMode == VR_AGK_OFF_GUN)
 			if (offMode == VR_AGK_OFF_GUN)
 			{
@@ -4827,15 +4744,15 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 			if (bladeL != 0.0f)
 			{
 				// vector keepFwR = vr_agp_fw;
-				keepFwR = G->vr_agp_fw;
+				glm::vec3 keepFwR = G->vr_agp_fw;
 				// vector keepUpR = vr_agp_up;
-				keepUpR = G->vr_agp_up;
+				glm::vec3 keepUpR = G->vr_agp_up;
 				// vector keepVR = vr_agp_v;
-				keepVR = G->vr_agp_v;
+				glm::vec3 keepVR = G->vr_agp_v;
 				// float keepWR = vr_agp_wr;
-				keepWR = G->vr_agp_wr;
+				float keepWR = G->vr_agp_wr;
 				// float keepFl = vr_agp_flags - (vr_agp_flags & (VR_AGP_LEFT | VR_AGP_LEFTWPN));
-				keepFl = G->vr_agp_flags - (float)((int)G->vr_agp_flags & (int)10.0f);
+				float keepFl = G->vr_agp_flags - (float)((int)G->vr_agp_flags & (int)10.0f);
 				// VR_AGP_LeftBlade(g, pL);
 				qc::VR_AGP_LeftBlade (g_, Ent (pL));
 				// vr_agp_fw = keepFwR;
@@ -4854,7 +4771,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	}
 	qc::VR_AGP_Shield (g_, p);
 	// vector bob = VR_AGP_RunBob(g);
-	bob = qc::VR_AGP_RunBob (g_);
+	glm::vec3 bob = qc::VR_AGP_RunBob (g_);
 	// vr_agp_v = vr_agp_v + bob;
 	G->vr_agp_v = G->vr_agp_v + bob;
 	// vr_agp_vl = vr_agp_vl + bob * vr_agp_wl;
@@ -4864,13 +4781,13 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// vector moved = handL - vr_am_anchor_at;
-	moved = handL - G->vr_am_anchor_at;
+	glm::vec3 moved = handL - G->vr_am_anchor_at;
 	// float most = 0.93 * vr_am_arm + 2.5;
-	most = (0.930000007f * G->vr_am_arm) + 2.5f;
+	float most = (0.930000007f * G->vr_am_arm) + 2.5f;
 	// vector grip = handL * vr_agp_wr + vr_agp_v;
-	grip = (handL * G->vr_agp_wr) + G->vr_agp_v;
+	glm::vec3 grip = (handL * G->vr_agp_wr) + G->vr_agp_v;
 	// vector fromSh = grip - (vr_am_sh_r + moved);
-	fromSh = grip - (G->vr_am_sh_r + moved);
+	glm::vec3 fromSh = grip - (G->vr_am_sh_r + moved);
 	// if(vlen(fromSh) > most)
 	if (qbi::vlen (fromSh) > most)
 	{
@@ -4898,13 +4815,13 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	}
 	qc::VR_AGP_Body (g_);
 	// vector posL = handL * vr_agp_wr + vr_agp_v;
-	posL = (handL * G->vr_agp_wr) + G->vr_agp_v;
+	glm::vec3 posL = (handL * G->vr_agp_wr) + G->vr_agp_v;
 	// float reaching = FALSE; // (its hand reaching down to a weapon on the floor: sent as no weapon)
-	reaching = 0.0f;
+	float reaching = 0.0f;
 	// float takeBend = 0;     // (its chest's bend forward taking a weapon up: degrees)
-	takeBend = 0.0f;
+	float takeBend = 0.0f;
 	// float takeW = 0;        // (... the take's weight: 0 standing, 1 at its lowest; the client's kneel, vr_aglegs)
-	takeW = 0.0f;
+	float takeW = 0.0f;
 	// if(g.vr_ag_took_at > 0 && p && pL && vr_agp_wl > 0)
 	if ((((E (g_)->vr_ag_took_at > 0.0f) && p.bits ()) && QF (pL)) && (G->vr_agp_wl > 0.0f))
 	{
@@ -4917,7 +4834,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	if ((E (g_)->vr_ag_took_at > 0.0f) && p.bits ())
 	{
 		// float u = min(1, max(0, (time - g.vr_ag_took_grab) / VR_AG_LIFT_TIME));
-		u = qbi::min_ (1.0f, qbi::max_ (0.0f, (G->time - E (g_)->vr_ag_took_grab) / qk::VR_AG_LIFT_TIME));
+		float u = qbi::min_ (1.0f, qbi::max_ (0.0f, (G->time - E (g_)->vr_ag_took_grab) / qk::VR_AG_LIFT_TIME));
 		// if(u >= 1 && !vr_agp_quiet)
 		if ((u >= 1.0f) && (!G->vr_agp_quiet))
 		{
@@ -4927,10 +4844,10 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		// u = u * u * (3 - 2 * u);
 		u = (u * u) * (3.0f - (2.0f * u));
 		// vector lay = VR_AGP_ToLocal(g.vr_ag_took_org - g.origin);
-		lay = qc::VR_AGP_ToLocal (E (g_)->vr_ag_took_org - E (g_)->origin);
+		glm::vec3 lay = qc::VR_AGP_ToLocal (E (g_)->vr_ag_took_org - E (g_)->origin);
 		// float dk = (time - g.vr_ag_took_at) / max(0.01, g.vr_ag_took_grab - g.vr_ag_took_at);
-		dk = (G->time - E (g_)->vr_ag_took_at) /
-		     qbi::max_ (0.00999999978f, E (g_)->vr_ag_took_grab - E (g_)->vr_ag_took_at);
+		float dk = (G->time - E (g_)->vr_ag_took_at) /
+		           qbi::max_ (0.00999999978f, E (g_)->vr_ag_took_grab - E (g_)->vr_ag_took_at);
 		// dk = min(1, max(0, dk));
 		dk = qbi::min_ (1.0f, qbi::max_ (0.0f, dk));
 		// takeW = time < g.vr_ag_took_grab ? dk * dk * (3 - 2 * dk) : 1 - u;
@@ -4943,8 +4860,8 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		if (QCPP_ENOT (pL) && (G->time < E (g_)->vr_ag_took_grab))
 		{
 			// float d = (time - g.vr_ag_took_at) / max(0.01, g.vr_ag_took_grab - g.vr_ag_took_at);
-			d = (G->time - E (g_)->vr_ag_took_at) /
-			    qbi::max_ (0.00999999978f, E (g_)->vr_ag_took_grab - E (g_)->vr_ag_took_at);
+			float d = (G->time - E (g_)->vr_ag_took_at) /
+			          qbi::max_ (0.00999999978f, E (g_)->vr_ag_took_grab - E (g_)->vr_ag_took_at);
 			// d = min(1, max(0, d));
 			d = qbi::min_ (1.0f, qbi::max_ (0.0f, d));
 			// d = d * d * (3 - 2 * d);
@@ -4997,12 +4914,12 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 			// float body = g.vr_ag_took_at <= 0 && VR_AGP_TorsoNow(g);
 		}
 	}
-	body = E (g_)->vr_ag_took_at <= 0.0f && qc::VR_AGP_TorsoNow (g_);
+	float body = E (g_)->vr_ag_took_at <= 0.0f && qc::VR_AGP_TorsoNow (g_);
 	// float keyBody = vr_agk_on && (vr_agk_t != '0 0 0' || vr_agk_er != '0 0 0' || vr_agk_el != '0 0 0');
 	t0 = (G->vr_agk_on != 0.0f) &&
 	     (qvne (G->vr_agk_t, glm::vec3 (0.0f, 0.0f, 0.0f)) || qvne (G->vr_agk_er, glm::vec3 (0.0f, 0.0f, 0.0f)) ||
 	      qvne (G->vr_agk_el, glm::vec3 (0.0f, 0.0f, 0.0f)));
-	keyBody = G->vr_agk_on && t0;
+	float keyBody = G->vr_agk_on && t0;
 	// if(!body && keyBody && g.vr_ag_took_at <= 0)
 	if ((!body) && keyBody && (E (g_)->vr_ag_took_at <= 0.0f))
 	{
@@ -5044,16 +4961,16 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	if (G->vr_agp_gunpose && t0 && qbi::cvar_hget (G->cvarh_vr_agrunt_upper))
 	{
 		// vector tw = '0 0 0';
-		tw = glm::vec3 (0.0f, 0.0f, 0.0f);
+		glm::vec3 tw = glm::vec3 (0.0f, 0.0f, 0.0f);
 		// float aw = VR_Smooth(g.vr_ag_aimw);
-		aw = qc::VR_Smooth (E (g_)->vr_ag_aimw);
+		float aw = qc::VR_Smooth (E (g_)->vr_ag_aimw);
 		// if(aw > 0 && g.vr_ag_aimdir != '0 0 0')
 		if ((aw > 0.0f) && qvne (E (g_)->vr_ag_aimdir, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
 			// vector al = VR_AGP_ToLocal(g.vr_ag_aimdir);
-			al = qc::VR_AGP_ToLocal (E (g_)->vr_ag_aimdir);
+			glm::vec3 al = qc::VR_AGP_ToLocal (E (g_)->vr_ag_aimdir);
 			// float share = cvar_hget(cvarh_vr_agrunt_aim_twist) * aw;
-			share = qbi::cvar_hget (G->cvarh_vr_agrunt_aim_twist) * aw;
+			float share = qbi::cvar_hget (G->cvarh_vr_agrunt_aim_twist) * aw;
 			// tw_x = max(-25, min(25, share * atan2(al_y, al_x) * (180 / 3.14159265)));
 			tw.x = qbi::max_ (-25.0f, qbi::min_ (25.0f, (share * bi::atan2 (al.y, al.x)) * 57.2957764f));
 			// tw_y = max(-20, min(20, -share * atan2(al_z, vlen([al_x, al_y, 0])) * (180 / 3.14159265)));
@@ -5071,9 +4988,9 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		v0.x = E (g_)->vr_agp_twist.x;
 		v0.y = E (g_)->vr_agp_twist.y;
 		v0.z = 0.0f;
-		tq = v0;
+		glm::vec3 tq = v0;
 		// float ke = time - g.vr_ag_kick_at;
-		ke = G->time - E (g_)->vr_ag_kick_at;
+		float ke = G->time - E (g_)->vr_ag_kick_at;
 		// if(ke >= 0 && ke < 0.4 && g.vr_ag_kick_at > 0)
 		if ((ke >= 0.0f) && (ke < 0.400000006f) && (E (g_)->vr_ag_kick_at > 0.0f))
 		{
@@ -5090,12 +5007,12 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		{
 			ternary_77589 = -1.0f;
 		}
-		rlp = ternary_77589;
+		float rlp = ternary_77589;
 		// if(rlp >= 0 && rlp <= 1)
 		if ((rlp >= 0.0f) && (rlp <= 1.0f))
 		{
 			// float rs = sin(rlp * 3.14159265);
-			rs = qbi::sin (rlp * 3.14159274f);
+			float rs = qbi::sin (rlp * 3.14159274f);
 			// tq_x = tq_x + 8 * rs;
 			tq.x = tq.x + (8.0f * rs);
 			// tq_y = tq_y + 6 * rs;
@@ -5161,7 +5078,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		if (qbi::vlen (G->vr_agk_rr) > 0.00999999978f)
 		{
 			// vector kax = normalize(VR_AGP_ToWorld(vr_agk_rr));
-			kax = qbi::normalize (qc::VR_AGP_ToWorld (G->vr_agk_rr));
+			glm::vec3 kax = qbi::normalize (qc::VR_AGP_ToWorld (G->vr_agk_rr));
 			// vr_agp_fw = VR_AG_Rotate(vr_agp_fw, kax, vlen(vr_agk_rr));
 			G->vr_agp_fw = qc::VR_AG_Rotate (G->vr_agp_fw, kax, qbi::vlen (G->vr_agk_rr));
 			// vr_agp_up = VR_AG_Rotate(vr_agp_up, kax, vlen(vr_agk_rr));
@@ -5174,7 +5091,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 			if (G->vr_agp_polel && (E (g_)->vr_ag_took_at <= 0.0f))
 			{
 				// vector shaft = VR_AGP_ToWorld(vr_agp_vl - (vr_agp_v - vr_agk_rp));
-				shaft = qc::VR_AGP_ToWorld (G->vr_agp_vl - (G->vr_agp_v - G->vr_agk_rp));
+				glm::vec3 shaft = qc::VR_AGP_ToWorld (G->vr_agp_vl - (G->vr_agp_v - G->vr_agk_rp));
 				// if(vlen(vr_agk_rr) > 0.01)
 				if (qbi::vlen (G->vr_agk_rr) > 0.00999999978f)
 				{
@@ -5193,7 +5110,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		if ((float)((int)G->vr_agp_flags & (int)qk::VR_AGP_LEFTWPN) && (qbi::vlen (G->vr_agk_lr) > 0.00999999978f))
 		{
 			// vector kaxl = normalize(VR_AGP_ToWorld(vr_agk_lr));
-			kaxl = qbi::normalize (qc::VR_AGP_ToWorld (G->vr_agk_lr));
+			glm::vec3 kaxl = qbi::normalize (qc::VR_AGP_ToWorld (G->vr_agk_lr));
 			// vr_agp_fwl = VR_AG_Rotate(vr_agp_fwl, kaxl, vlen(vr_agk_lr));
 			G->vr_agp_fwl = qc::VR_AG_Rotate (G->vr_agp_fwl, kaxl, qbi::vlen (G->vr_agk_lr));
 			// vr_agp_upl = VR_AG_Rotate(vr_agp_upl, kaxl, vlen(vr_agk_lr));
@@ -5215,7 +5132,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		// dprint(sprintf(" fw %v up %v torso %v wind %.2f follow %.2f\n", VR_AGP_ToLocal(vr_agp_fw), VR_AGP_ToLocal(vr_agp_up),
 		v0 = qc::VR_AGP_ToLocal (G->vr_agp_fw);
 		// vr_agp_tq, body ? vr_agp_ww : 0, body ? vr_agp_wf : 0));
-		v1 = qc::VR_AGP_ToLocal (G->vr_agp_up);
+		glm::vec3 v1 = qc::VR_AGP_ToLocal (G->vr_agp_up);
 		bi::dprint (bi::sprintf (qstr::fw_v_up_v_torso_v,
 		                         v0,
 		                         v1,
@@ -5227,7 +5144,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	if (p)
 	{
 		// vector a = VR_AxeStick_Angles(vr_agp_fw, vr_agp_up);
-		a = qc::VR_AxeStick_Angles (G->vr_agp_fw, G->vr_agp_up);
+		glm::vec3 a = qc::VR_AxeStick_Angles (G->vr_agp_fw, G->vr_agp_up);
 		// p.v_angle = a;
 		p.set (&qfields::v_angle, a);
 		// p.angles = a;
@@ -5242,18 +5159,18 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		v0 = E (g_)->origin;
 		bi::setorigin (p, v0 + qc::VR_AGP_ToWorld (posL));
 		// vector meet = reaching ? '0 0 0' : VR_AGPar_Meet(g, p);
-		meet = reaching != 0.0f ? glm::vec3 (0.0f, 0.0f, 0.0f) : qc::VR_AGPar_Meet (g_, p);
+		glm::vec3 meet = reaching != 0.0f ? glm::vec3 (0.0f, 0.0f, 0.0f) : qc::VR_AGPar_Meet (g_, p);
 		// if(meet != '0 0 0')
 		if (qvne (meet, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
 			// VR_AM_Row(g.vr_ag_kind);
 			qc::VR_AM_Row (E (g_)->vr_ag_kind);
 			// vector sh = vr_am_sh_r + moved;
-			sh = G->vr_am_sh_r + moved;
+			glm::vec3 sh = G->vr_am_sh_r + moved;
 			// float reach = max(most, vlen(posL - sh));
-			reach = qbi::max_ (most, qbi::vlen (posL - sh));
+			float reach = qbi::max_ (most, qbi::vlen (posL - sh));
 			// vector met = posL + meet;
-			met = posL + meet;
+			glm::vec3 met = posL + meet;
 			// if(vlen(met - sh) > reach)
 			if (qbi::vlen (met - sh) > reach)
 			{
@@ -5276,7 +5193,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		if ((float)((int)G->vr_agp_flags & (int)qk::VR_AGP_LEFTWPN) != 0.0f)
 		{
 			// vector al = VR_AxeStick_Angles(vr_agp_fwl, vr_agp_upl);
-			al_77622 = qc::VR_AxeStick_Angles (G->vr_agp_fwl, G->vr_agp_upl);
+			glm::vec3 al_77622 = qc::VR_AxeStick_Angles (G->vr_agp_fwl, G->vr_agp_upl);
 			// pL.v_angle = al;
 			Ent (pL).set (&qfields::v_angle, al_77622);
 			// pL.angles = al;
@@ -5303,11 +5220,11 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	}
 	G->vr_agk_on = 0.0f;
 	// vector shturn = vr_agp_shturn;
-	shturn = G->vr_agp_shturn;
+	glm::vec3 shturn = G->vr_agp_shturn;
 	// vr_agp_shturn = '0 0 0'; // (VR_AGP_Shield's, this pose's only)
 	G->vr_agp_shturn = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// float shstretch = vr_agp_shstretch;
-	shstretch = G->vr_agp_shstretch;
+	float shstretch = G->vr_agp_shstretch;
 	// vr_agp_shstretch = 0;
 	G->vr_agp_shstretch = 0.0f;
 	// if(vr_agp_quiet)
@@ -5317,7 +5234,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		return;
 	}
 	// float offFl = 0;
-	offFl = 0.0f;
+	float offFl = 0.0f;
 	// if(p && vr_agk_gun && !reaching && !(vr_agp_flags & (VR_AGP_LEFT | VR_AGP_LEFTWPN)))
 	if ((p.bits () && G->vr_agk_gun) && !reaching && !(float)((int)G->vr_agp_flags & (int)10.0f))
 	{
@@ -5343,7 +5260,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	}
 	else
 	{
-		t13 = QI ((float)((int)G->vr_agp_flags & (int)qk::VR_AGP_LEFT));
+		int t13 = QI ((float)((int)G->vr_agp_flags & (int)qk::VR_AGP_LEFT));
 		if ((!reaching) && QF (t13) && !(float)((int)G->vr_agp_flags & (int)qk::VR_AGP_LEFTWPN) &&
 		    (qbi::vlen (shturn) > 0.00999999978f))
 		{
@@ -5356,11 +5273,11 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		}
 		// float stf = max(1, vr_agk_stretch);
 	}
-	stf = qbi::max_ (1.0f, G->vr_agk_stretch);
+	float stf = qbi::max_ (1.0f, G->vr_agk_stretch);
 	// stf = min(stf + shstretch, max(stf, 1.5));
 	stf = qbi::min_ (stf + shstretch, qbi::max_ (stf, 1.5f));
 	// float stretchB = rint(min(255, max(0, (stf - 1) * 500)));
-	stretchB = qbi::rint (qbi::min_ (255.0f, qbi::max_ (0.0f, (stf - 1.0f) * 500.0f)));
+	float stretchB = qbi::rint (qbi::min_ (255.0f, qbi::max_ (0.0f, (stf - 1.0f) * 500.0f)));
 	// if(stretchB > 0 && !reaching)
 	if ((stretchB > 0.0f) && (!reaching))
 	{
@@ -5368,7 +5285,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		offFl = (float)((int)offFl | (int)16.0f);
 	}
 	// float sendFl = vr_agp_flags;
-	sendFl = G->vr_agp_flags;
+	float sendFl = G->vr_agp_flags;
 	// if(offFl)
 	if (offFl != 0.0f)
 	{
@@ -5379,7 +5296,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		sendFl = (float)((int)(float)((int)sendFl | (int)qk::VR_AGP_FREE) | (int)qk::VR_AGP_TWO);
 	}
 	// float takeB = 0;
-	takeB = 0.0f;
+	float takeB = 0.0f;
 	// if(body)
 	if (body != 0.0f)
 	{
@@ -5409,10 +5326,8 @@ void VR_AGP_PoserThink ()
 	QVR_TRACY_SCOPE (tracyZone, "game: VR_AGP_PoserThink");
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_PoserThink);
-	float keepFt;
-	int g_;
 	// entity g = self.owner;
-	g_ = E (G->self)->owner.ofs ();
+	int g_ = E (G->self)->owner.ofs ();
 	// if(!g || g.vr_ag_poser != self || !g.vr_ag || g.health <= 0 || g.modelindex == 0)
 	if (QCPP_ENOT (g_) || (E (g_)->vr_ag_poser != G->self) || !E (g_)->vr_ag || (E (g_)->health <= 0.0f) ||
 	    (E (g_)->modelindex == 0.0f))
@@ -5445,7 +5360,7 @@ void VR_AGP_PoserThink ()
 	if (G->vr_agp_lod_dt > G->frametime)
 	{
 		// float keepFt = frametime;
-		keepFt = G->frametime;
+		float keepFt = G->frametime;
 		// frametime = vr_agp_lod_dt;
 		G->frametime = G->vr_agp_lod_dt;
 		// VR_AGP_Pose(g, world);
@@ -5465,7 +5380,6 @@ void VR_AGP_Spawn (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Spawn);
-	int e;
 	// if(g.vr_ag_poser)
 	if (E (g_)->vr_ag_poser)
 	{
@@ -5473,7 +5387,7 @@ void VR_AGP_Spawn (Ent g_)
 		return;
 	}
 	// entity e = spawn();
-	e = bi::spawn ().ofs ();
+	int e = bi::spawn ().ofs ();
 	// e.classname = "vr_ag_poser";
 	Ent (e).set (&qfields::classname, qstr::vr_ag_poser);
 	// e.owner = g;
@@ -5493,10 +5407,10 @@ void VR_AGP_Begin (float act)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Begin);
 	float t1 = F (87048); // (read before written on a path: the VM's slot)
-	float last, r, kind, wasLeft, k2, hand, blade;
-	int w, t0;
+	float blade;
+	int t0;
 	// float last = self.vr_ag_act_kind;
-	last = E (G->self)->vr_ag_act_kind;
+	float last = E (G->self)->vr_ag_act_kind;
 	// self.vr_ag_act = act;
 	game::self ().set (&qfields::vr_ag_act, act);
 	// self.vr_ag_act_cast = 0;
@@ -5505,16 +5419,16 @@ void VR_AGP_Begin (float act)
 	if (act == qk::VR_AGP_PUNCH)
 	{
 		// float r = random();
-		r = qbi::random ();
+		float r = qbi::random ();
 		// float kind = r < 0.3 ? 0 : r < 0.55 ? 1 : r < 0.72 ? 2 : r < 0.9 ? 3 : 4;
-		kind = r < 0.300000012f
-		           ? 0.0f
-		           : (r < 0.550000012f ? 1.0f : (r < 0.720000029f ? 2.0f : (r < 0.899999976f ? 3.0f : 4.0f)));
+		float kind = r < 0.300000012f
+		                 ? 0.0f
+		                 : (r < 0.550000012f ? 1.0f : (r < 0.720000029f ? 2.0f : (r < 0.899999976f ? 3.0f : 4.0f)));
 		// if(self.vr_ag_act_combo > 0)
 		if (E (G->self)->vr_ag_act_combo > 0.0f)
 		{
 			// float wasLeft = last == 0 || last == 2;
-			wasLeft = (last == 0.0f) || (last == 2.0f);
+			float wasLeft = (last == 0.0f) || (last == 2.0f);
 			// kind = wasLeft ? (random() < 0.6 ? 1 : (random() < 0.5 ? 3 : 4)) : (random() < 0.6 ? 0 : 2);
 			kind = wasLeft != 0.0f ? (qbi::random () < 0.600000024f ? 1.0f : (qbi::random () < 0.5f ? 3.0f : 4.0f))
 			                       : (qbi::random () < 0.600000024f ? 0.0f : 2.0f);
@@ -5526,7 +5440,7 @@ void VR_AGP_Begin (float act)
 	else if (act == qk::VR_AGP_SWING)
 	{
 		// float k2 = floor(random() * 4);
-		k2 = qbi::floor (qbi::random () * 4.0f);
+		float k2 = qbi::floor (qbi::random () * 4.0f);
 		// if(k2 == last) { k2 = (k2 + 1 + floor(random() * 3)) & 3; }
 		if (k2 == last)
 		{
@@ -5535,7 +5449,7 @@ void VR_AGP_Begin (float act)
 		// self.vr_ag_act_kind = min(3, k2);
 		game::self ().set (&qfields::vr_ag_act_kind, qbi::min_ (3.0f, k2));
 		// float hand = 0;
-		hand = 0.0f;
+		float hand = 0.0f;
 		// if(self.vr_ag_prop2 && VR_AG_Class(self.vr_ag_wid2) != VR_AG_CLASS_MELEE)
 		t0 = E (G->self)->vr_ag_prop2.ofs ();
 		if (t0)
@@ -5589,8 +5503,7 @@ void VR_AGP_Begin (float act)
 	// self.vr_ag_act_speed = min(1, max(0.1, cvar_hget(cvarh_vr_agrunt_melee_speed))) * VR_Attr_Mult(self, VR_ATTR_ST_MELEE);
 	t0 = QI (qbi::min_ (1.0f, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_agrunt_melee_speed))));
 	t0 = QI (QF (t0) * qc::VR_Attr_Mult (G->self, qk::VR_ATTR_ST_MELEE));
-	t1 = QF (QCPP_ADDRESS (G->self, fld::vr_ag_act_speed, 664217));
-	QCPP_STOREP (QI (t1), t0);
+	QSETI (G->self, fld::vr_ag_act_speed, 664217, t0);
 	// self.vr_ag_act_var = random();
 	game::self ().set (&qfields::vr_ag_act_var, qbi::random ());
 	// self.vr_ag_act_hit = 0;
@@ -5608,7 +5521,7 @@ void VR_AGP_Begin (float act)
 		// float blade = (self.vr_ag_wid == WID_SWORD) && !VR_AGP_Heavy(self.vr_ag_prop);
 		blade = (E (G->self)->vr_ag_wid == 13.0f) && !qc::VR_AGP_Heavy (Ent (QI (E (G->self)->vr_ag_prop.bits ())));
 		// string w = blade ? "knight/sword1.wav" : "weapons/ax1.wav";
-		w = blade != 0.0f ? qstr::knight_sword1_wav.id () : qstr::weapons_ax1_wav.id ();
+		int w = blade != 0.0f ? qstr::knight_sword1_wav.id () : qstr::weapons_ax1_wav.id ();
 		// VR_SoundVaried(self, CHAN_WEAPON, w, 1, ATTN_NORM); // (the swing's whoosh; its hit sounds are the weapon's)
 		qc::VR_SoundVaried (G->self, qk::CHAN_WEAPON, game::Str (w), 1.0f, qk::ATTN_NORM);
 	}
@@ -5622,9 +5535,8 @@ void VR_AGP_ShoveAim (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_ShoveAim);
-	int p;
 	// entity p = g.vr_ag_prop;
-	p = E (g_)->vr_ag_prop.ofs ();
+	int p = E (g_)->vr_ag_prop.ofs ();
 	// g.vr_ag_aim = '0 0 0';
 	g_.set (&qfields::vr_ag_aim, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// if(p && g.enemy && VR_AG_Class(p.weapon) != VR_AG_CLASS_MELEE)
@@ -5688,9 +5600,8 @@ void VR_AGP_Cast ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Cast);
-	int p;
 	// entity p = self.vr_ag_prop;
-	p = E (G->self)->vr_ag_prop.ofs ();
+	int p = E (G->self)->vr_ag_prop.ofs ();
 	// self.vr_ag_act = VR_AGP_CAST;
 	game::self ().set (&qfields::vr_ag_act, qk::VR_AGP_CAST);
 	// self.vr_ag_act_cast = 1;
@@ -5749,12 +5660,10 @@ void VR_AGP_Attack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Attack);
-	float t0;
-	int p;
 	// entity p = self.vr_ag_prop;
-	p = E (G->self)->vr_ag_prop.ofs ();
+	int p = E (G->self)->vr_ag_prop.ofs ();
 	// if(VR_AGP_Thrusts(self))
-	t0 = qc::VR_AGP_Thrusts (G->self) != 0.0f;
+	float t0 = qc::VR_AGP_Thrusts (G->self) != 0.0f;
 	if (QI (t0))
 	{
 		// VR_AGP_Thrust();
@@ -5811,14 +5720,12 @@ void VR_AGP_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Frame);
-	float demo, s, sp, step, keep, ternary_77506, was, t1;
-	int t0;
-	glm::vec3 to;
+	float ternary_77506, t1;
 	// self.vr_ag_act_tick = time;
 	game::self ().set (&qfields::vr_ag_act_tick, G->time);
 	// float demo = self.vr_ag_demo && !self.enemy; // (vr_agrunt_strike_demo's: at the air, standing)
-	t0 = QI (E (G->self)->vr_ag_demo);
-	demo = QF (t0) && float ((QF (t0) != 0.0f) && QCPP_ENOT (E (G->self)->enemy));
+	int t0 = QI (E (G->self)->vr_ag_demo);
+	float demo = QF (t0) && float ((QF (t0) != 0.0f) && QCPP_ENOT (E (G->self)->enemy));
 	// if(!demo)
 	if (!QI (demo))
 	{
@@ -5838,9 +5745,9 @@ void VR_AGP_Frame ()
 			// float s = time - self.vr_ag_act_at;
 		}
 	}
-	s = G->time - E (G->self)->vr_ag_act_at;
+	float s = G->time - E (G->self)->vr_ag_act_at;
 	// float sp = VR_AGP_Speed(self); // (slowed: its legs' frames and its step in as slow, as far in all)
-	sp = qc::VR_AGP_Speed (G->self);
+	float sp = qc::VR_AGP_Speed (G->self);
 	// VR_AGP_Times(self);
 	qc::VR_AGP_Times (G->self);
 	// self.frame = VR_AM_StandFrame(self, floor(s * sp * 10)); // (its stand frames: its legs under the arms)
@@ -5883,7 +5790,7 @@ void VR_AGP_Frame ()
 				qc::VR_AGP_ShoveAim (G->self);
 			}
 			// float step = (s < vr_agp_tw ? 1 : 3) * sp;
-			step = (s < G->vr_agp_tw ? 1.0f : 3.0f) * sp;
+			float step = (s < G->vr_agp_tw ? 1.0f : 3.0f) * sp;
 			// if(self.vr_ag_act == VR_AGP_THRUST)
 			if (E (G->self)->vr_ag_act == qk::VR_AGP_THRUST)
 			{
@@ -5928,13 +5835,13 @@ void VR_AGP_Frame ()
 				                    ? qbi::cvar_hget (G->cvarh_vr_agrunt_thrust_keep)
 				                    : 0.0f;
 			}
-			keep = oneSaw ? qvr::onesaw::stepKeep : ternary_77506;
+			float keep = oneSaw ? qvr::onesaw::stepKeep : ternary_77506;
 			// if(keep > 0)
 			if (keep > 0.0f)
 			{
 				// vector to = VR_AI_Origin(self.enemy) - self.origin;
 				QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))));
-				to = QV (OFS_RETURN) - E (G->self)->origin;
+				glm::vec3 to = QV (OFS_RETURN) - E (G->self)->origin;
 				// to_z = 0;
 				to.z = 0.0f;
 				// step = min(step, vlen(to) - keep);
@@ -5959,7 +5866,7 @@ void VR_AGP_Frame ()
 		}
 		// float was = self.vr_ag_act;
 	}
-	was = E (G->self)->vr_ag_act;
+	float was = E (G->self)->vr_ag_act;
 	// self.vr_ag_act = 0;
 	game::self ().set (&qfields::vr_ag_act, 0.0f);
 	// if(self.vr_ag_act_cast)

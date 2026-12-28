@@ -176,10 +176,9 @@ static void ad_garg_run1_act (Ent)
 	QCPP_VM ();
 	// void() ad_garg_run1 =[ $fly1, ad_garg_run2 ] {ad_monster_idle_sound();
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	qc::ad_monster_idle_sound (game::self ());
 	// if (self.ad_attachment && self.ad_attachment.state == ad_STATE_ON) ad_garg_fbfinish();
-	t0 = E (G->self)->ad_attachment.ofs ();
+	int t0 = E (G->self)->ad_attachment.ofs ();
 	if (t0)
 	{
 		t1 = QI (E (E (G->self)->ad_attachment)->state == qk::ad_STATE_ON);
@@ -209,7 +208,6 @@ void ad_garg_fbthrow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_garg_fbthrow);
-	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_garg_fbthrow, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_garg_fbthrow), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -218,10 +216,10 @@ void ad_garg_fbthrow (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_dir = normalize(ad_SUB_orgEnemyTarget() - ad_org);
-	ad_dir = qbi::normalize (qc::ad_SUB_orgEnemyTarget (self) - ad_org);
+	glm::vec3 ad_dir = qbi::normalize (qc::ad_SUB_orgEnemyTarget (self) - ad_org);
 	// self.ad_attack_speed = ad_SPEED_GARGMISSILE + (ad_skill * ad_SPEED_GARGSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_GARGMISSILE + (G->ad_skill * qk::ad_SPEED_GARGSKILL));
 	// ad_Launch_Missile (ad_org, ad_dir, '0 0 0', ad_CT_PROJ_GARG, self.ad_attack_speed);
@@ -246,7 +244,6 @@ void ad_garg_fbupdate (Ent self, float ad_fbframe, glm::vec3 ad_fbofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_garg_fbupdate);
-	glm::vec3 v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -299,7 +296,7 @@ void ad_garg_fbupdate (Ent self, float ad_fbframe, glm::vec3 ad_fbofs)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.ad_attachment.origin = self.origin + v_forward*ad_fbofs_x + v_right*ad_fbofs_y;
-	v0 = self->origin + (G->v_forward * ad_fbofs.x);
+	glm::vec3 v0 = self->origin + (G->v_forward * ad_fbofs.x);
 	self->ad_attachment.set (&qfields::origin, v0 + (G->v_right * ad_fbofs.y));
 	// self.ad_attachment.origin_z = self.ad_attachment.origin_z + ad_fbofs_z;
 	QSETF (self->ad_attachment, fld::origin_z, 567392, E (self->ad_attachment)->origin.z + ad_fbofs.z);
@@ -510,7 +507,6 @@ void ad_garg_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_garg_die);
-	glm::vec3 v0;
 	// if (self.spawnflags & ad_MON_STATUE) return;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_STATUE) != 0.0f)
 	{
@@ -546,7 +542,7 @@ void ad_garg_die ()
 				game::self ().set (&qfields::lip, qk::ad_PARTICLE_BURST_FIRE);
 				// ad_particle_explode(self.origin-'0 0 16', 50+random()*50, 2, self.lip, ad_PARTICLE_BURST_UPWARD);
 			}
-			v0 = E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 16.0f);
+			glm::vec3 v0 = E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 16.0f);
 			qc::ad_particle_explode (game::self (), v0, 50.0f + (qbi::random () * 50.0f), 2.0f, E (G->self)->lip, qk::ad_PARTICLE_BURST_UPWARD);
 			// makevectors(self.angles);
 			bi::makevectors (E (G->self)->angles);
@@ -699,7 +695,6 @@ void ad_setup_gargoyle ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_gargoyle);
 	const Ent self = game::self ();
-	float t0, t1;
 	// if (random() < 0.5) self.ad_gib1mdl = ad_string_null;
 	if (qbi::random () < 0.5f)
 	{
@@ -771,8 +766,8 @@ void ad_setup_gargoyle ()
 	// self.ad_classmove = ad_MON_MOVEFLY;
 	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEFLY);
 	// if (self.spawnflags & ad_MON_STATUE && self.spawnflags & ad_MON_GARGOYLE_PERCH) {
-	t0 = (float)((int)self->spawnflags & (int)qk::ad_MON_STATUE);
-	t1 = t0 != 0.0f;
+	float t0 = (float)((int)self->spawnflags & (int)qk::ad_MON_STATUE);
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = (float)((int)self->spawnflags & (int)qk::ad_MON_GARGOYLE_PERCH);
@@ -860,7 +855,6 @@ void ad_minion_gargoyle (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_gargoyle);
 	const Ent self = game::self ();
-	int ad_minion;
 	// if (ad_entity_pcontent(ad_minion_org)) return;
 	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{
@@ -869,7 +863,7 @@ void ad_minion_gargoyle (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	// ad_update_minioncount(self, 1);   // Update spawn counters
 	qc::ad_update_minioncount (G->self, 1.0f);
 	// ad_minion = spawn();
-	ad_minion = bi::spawn ().ofs ();
+	int ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_gargoyle"; // For function searching
 	Ent (ad_minion).set (&qfields::classname, qstr::monster_gargoyle);
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location

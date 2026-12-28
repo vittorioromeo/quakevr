@@ -46,7 +46,6 @@ void ai_orbit (Ent self, Ent destEnt, float radius, glm::vec3 offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ai_orbit);
-	float dist;
 	glm::vec3 dir;
 	// if(self.orbitPosition > 3)
 	if (self->orbitPosition > 3.0f)
@@ -104,7 +103,7 @@ void ai_orbit (Ent self, Ent destEnt, float radius, glm::vec3 offset)
         // dist = vlen(dir);
 			break;
 	}
-	dist = qbi::vlen (dir);
+	float dist = qbi::vlen (dir);
 	// if(dist < 8)
 	if (dist < 8.0f)
 	{
@@ -134,9 +133,8 @@ void ai_orbit (Ent self, Ent destEnt, float radius, glm::vec3 offset)
 void ai_track (Ent self, Ent destEnt, float trackSpeed)
 {
 	const FnFrame frame (fnum::ai_track);
-	glm::vec3 dir;
 	// dir = destEnt.origin + destEnt.view_ofs;
-	dir = E (destEnt)->origin + E (destEnt)->view_ofs;
+	glm::vec3 dir = E (destEnt)->origin + E (destEnt)->view_ofs;
 	// dir = normalize(dir - self.origin);
 	dir = qbi::normalize (dir - self->origin);
 	// self.velocity = dir * trackSpeed;
@@ -149,10 +147,8 @@ void AccelerateGib (Ent self, Str gibname, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AccelerateGib);
-	float offset1;
-	int new_;
 	// new = spawn();
-	new_ = bi::spawn ().ofs ();
+	int new_ = bi::spawn ().ofs ();
 	// new.origin = self.origin;
 	Ent (new_).set (&qfields::origin, self->origin);
 	// setmodel(new, gibname);
@@ -164,7 +160,7 @@ void AccelerateGib (Ent self, Str gibname, float)
 	// makevectors(new.velocity);
 	bi::makevectors (E (new_)->velocity);
 	// offset1 = random() * 300 - 150;
-	offset1 = (qbi::random () * 300.0f) - 150.0f;
+	float offset1 = (qbi::random () * 300.0f) - 150.0f;
 	// new.velocity = new.velocity + v_right * offset1;
 	Ent (new_).set (&qfields::velocity, E (new_)->velocity + (G->v_right * offset1));
 	// offset1 = random() * 300 - 150;
@@ -200,11 +196,8 @@ void ViolentDeath (Ent self, float gibCount)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ViolentDeath);
 	// while(gibCount > 0)
-	for (;;)
+	while (frame.turn () && (gibCount > 0.0f))
 	{
-		frame.loop ();
-		if (!(gibCount > 0.0f))
-			break;
 		// AccelerateGib ("progs/gib1.mdl", (-4 * gibCount));
 		qc::AccelerateGib (self, qstr::progs_gib1_mdl, -4.0f * gibCount);
 		// AccelerateGib ("progs/gib2.mdl", (-6 * gibCount));
@@ -223,9 +216,8 @@ Ent StartGib (Ent self, Str gibname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::StartGib);
-	int new_;
 	// new = spawn();
-	new_ = bi::spawn ().ofs ();
+	int new_ = bi::spawn ().ofs ();
 	// new.origin = self.origin;
 	Ent (new_).set (&qfields::origin, self->origin);
 	// setmodel(new, gibname);

@@ -134,7 +134,6 @@ void VR_Cheat_Die (float xHow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Cheat_Die);
-	int blow;
 	// if(deathmatch || self.health <= 0)
 	if (G->deathmatch || (G->deathmatch != 0.0f) || (E (G->self)->health <= 0.0f))
 	{
@@ -153,7 +152,7 @@ void VR_Cheat_Die (float xHow)
 		// makevectors('0 1 0' * self.v_angle_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->v_angle.y);
 		// entity blow = spawn();
-		blow = bi::spawn ().ofs ();
+		int blow = bi::spawn ().ofs ();
 		// setorigin(blow, self.origin + v_forward * 48);
 		bi::setorigin (Ent (blow), E (G->self)->origin + (G->v_forward * 48.0f));
 		// setsize(blow, '0 0 0', '0 0 0');
@@ -175,7 +174,6 @@ void VR_Cheat_FillClip (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Cheat_FillClip);
-	float size;
 	// if(!VRIsWeaponReloadingEnabledFor(self, xHand) || VRIsAmmolessWeapon(xHand))
 	if (!qc::VRIsWeaponReloadingEnabledFor (self, self, xHand) || qc::VRIsAmmolessWeapon (self, xHand))
 	{
@@ -183,7 +181,7 @@ void VR_Cheat_FillClip (Ent self, float xHand)
 		return;
 	}
 	// float size = VR_ClipSizeIn(self, xHand); // (AD support: the Widowmaker's tube)
-	size = qc::VR_ClipSizeIn (self, xHand);
+	float size = qc::VR_ClipSizeIn (self, xHand);
 	// if(size > 0 && VRGetWeaponClip(xHand) < size)
 	if (size > 0.0f && qc::VRGetWeaponClip (self, xHand) < size)
 	{
@@ -198,7 +196,6 @@ void VR_Cheat_AmmoFrame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Cheat_AmmoFrame);
-	float before;
 	// if(deathmatch || !cvar_hget(cvarh_vr_cheat_ammo))
 	if (G->deathmatch || (G->deathmatch != 0.0f) || !qbi::cvar_hget (G->cvarh_vr_cheat_ammo))
 	{
@@ -206,7 +203,7 @@ void VR_Cheat_AmmoFrame (Ent self)
 		return;
 	}
 	// float before = self.ammo_shells + self.ammo_nails + self.ammo_rockets + self.ammo_cells;
-	before = ((self->ammo_shells + self->ammo_nails) + self->ammo_rockets) + self->ammo_cells;
+	float before = ((self->ammo_shells + self->ammo_nails) + self->ammo_rockets) + self->ammo_cells;
 	// self.ammo_shells = max(self.ammo_shells, 100);
 	self.set (&qfields::ammo_shells, qbi::max_ (self->ammo_shells, 100.0f));
 	// self.ammo_nails = max(self.ammo_nails, 200);
@@ -245,8 +242,6 @@ float VR_Scene_IsRuntimeProp (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Scene_IsRuntimeProp);
-	int t1;
-	int t0;
 	// if((e.classname == "vr_rope" || e.classname == "vr_chain") && e.vr_born > VR_SCENE_LOADED)
 	if ((QCPP_SEQ (E (e)->classname, qstr::vr_rope) || QCPP_SEQ (E (e)->classname, qstr::vr_chain)) &&
 	    (E (e)->vr_born > qk::VR_SCENE_LOADED))
@@ -261,7 +256,7 @@ float VR_Scene_IsRuntimeProp (Ent e)
 		return 0.0f;
 	}
 	// if((e.flags & (FL_MONSTER | FL_CLIENT)) || e.solid == SOLID_BSP)
-	t0 = QI ((float)((int)E (e)->flags & (int)40.0f));
+	int t0 = QI ((float)((int)E (e)->flags & (int)40.0f));
 	if (QF (t0) || (QF (t0) != 0.0f) || (E (e)->solid == qk::SOLID_BSP))
 	{
 		// return FALSE;
@@ -282,7 +277,7 @@ float VR_Scene_IsRuntimeProp (Ent e)
 	}
 	// if(e.vr_rigid || e.classname == "thrown_weapon" || e.classname == "vr_crate_piece" || e.model == "progs/backpack.mdl")
 	t0 = QI (E (e)->vr_rigid);
-	t1 = QI ((QF (t0) != 0.0f) || QCPP_SEQ (E (e)->classname, qstr::thrown_weapon));
+	int t1 = QI ((QF (t0) != 0.0f) || QCPP_SEQ (E (e)->classname, qstr::thrown_weapon));
 	if (QF (t0) || QF (t1) || QCPP_SEQ (E (e)->classname, qstr::vr_crate_piece) ||
 	    QCPP_SEQ (E (e)->model, qstr::progs_backpack_mdl))
 	{
@@ -298,7 +293,6 @@ float VR_Scene_Kind (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Scene_Kind);
-	float t0;
 	// if(e.flags & FL_CLIENT)
 	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -324,7 +318,7 @@ float VR_Scene_Kind (Ent e)
 		return qk::VR_SCENE_GIBS;
 	}
 	// if(e.vr_gib || e.classname == "vr_smallgib" || e.classname == "vr_limb")
-	t0 = E (e)->vr_gib;
+	float t0 = E (e)->vr_gib;
 	if (t0 || (t0 != 0.0f) || QCPP_SEQ (E (e)->classname, qstr::vr_smallgib) || QCPP_SEQ (E (e)->classname, qstr::vr_limb))
 	{
 		// return VR_SCENE_GIBS;
@@ -409,31 +403,28 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Scene_Clean);
-	float gibs, heads, limbs, sgibs, brains, fountains, corpses, props, fires, held, removed, kind, t0, t1;
-	int e, ternary_77515;
+	float t0;
+	int ternary_77515;
 	// float gibs = 0, heads = 0, limbs = 0, sgibs = 0, brains = 0, fountains = 0, corpses = 0, props = 0;
-	gibs = 0.0f;
-	heads = 0.0f;
-	limbs = 0.0f;
-	sgibs = 0.0f;
-	brains = 0.0f;
-	fountains = 0.0f;
-	corpses = 0.0f;
-	props = 0.0f;
+	float gibs = 0.0f;
+	float heads = 0.0f;
+	float limbs = 0.0f;
+	float sgibs = 0.0f;
+	float brains = 0.0f;
+	float fountains = 0.0f;
+	float corpses = 0.0f;
+	float props = 0.0f;
 	// float fires = 0, held = 0, removed = 0;
-	fires = 0.0f;
-	held = 0.0f;
-	removed = 0.0f;
+	float fires = 0.0f;
+	float held = 0.0f;
+	float removed = 0.0f;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// float kind = VR_Scene_Kind(e);
-		kind = qc::VR_Scene_Kind (Ent (e));
+		float kind = qc::VR_Scene_Kind (Ent (e));
 		// if(kind)
 		if (kind != 0.0f)
 		{
@@ -467,7 +458,7 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 				else
 				{
 					t0 = (float)((int)kind & (int)qk::VR_SCENE_GIBS);
-					t1 = t0 != 0.0f;
+					float t1 = t0 != 0.0f;
 					if (QI (t1))
 					{
 						t1 = QCPP_SNE (E (e)->classname, qstr::vr_limb_fountain);

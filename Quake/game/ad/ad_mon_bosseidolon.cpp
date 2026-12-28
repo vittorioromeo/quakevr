@@ -139,7 +139,6 @@ float ad_eidolon_FindTarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_FindTarget);
-	int ad_client;
 	// if (self.health < 1) return ad_FALSE;
 	if (self->health < 1.0f)
 	{
@@ -156,7 +155,7 @@ float ad_eidolon_FindTarget (Ent self)
 		return 0.0f;
 	}
 	// ad_client = checkclient ();
-	ad_client = bi::checkclient ().ofs ();
+	int ad_client = bi::checkclient ().ofs ();
 	// if (!ad_client) return ad_FALSE;
 	if (!ad_client)
 	{
@@ -313,14 +312,13 @@ void ad_EidolonCheckAttack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_EidolonCheckAttack);
-	float ad_currentdist, t0;
 	// if (ad_eidolon_WaveCheck() == ad_TRUE) return;
 	if (qc::ad_eidolon_WaveCheck () == 1.0f)
 	{
 		return;
 	}
 	// ad_currentdist = vlen(self.origin - self.ad_movelast.origin);
-	ad_currentdist = qbi::vlen (E (G->self)->origin - E (E (G->self)->ad_movelast)->origin);
+	float ad_currentdist = qbi::vlen (E (G->self)->origin - E (E (G->self)->ad_movelast)->origin);
 	// if (ad_currentdist > self.ad_tetherrange) {
 	if (ad_currentdist > E (G->self)->ad_tetherrange)
 	{
@@ -336,7 +334,7 @@ void ad_EidolonCheckAttack ()
 		// self.enemy = world;
 		game::self ().set (&qfields::enemy, G->world);
 		// self.goalentity = self.ad_movetarget = self.ad_movelast;
-		t0 = E (G->self)->ad_movelast.bits ();
+		float t0 = E (G->self)->ad_movelast.bits ();
 		game::self ().set (&qfields::ad_movetarget, Ent (QI (t0)));
 		game::self ().set (&qfields::goalentity, Ent (QI (t0)));
 		// self.ad_attack_state = ad_AS_STRAIGHT;
@@ -433,7 +431,6 @@ void ad_eidolon_move (float ad_fstate)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_move);
-	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -449,8 +446,7 @@ void ad_eidolon_move (float ad_fstate)
 		game::self ().set (&qfields::ad_walkframe, 0.0f);
 	}
 	// self.frame = $walk1 + self.ad_walkframe;
-	t1 = QCPP_ADDRESS (G->self, fld::frame, 605374);
-	QCPP_STOREP (t1, QI (15.0f + E (G->self)->ad_walkframe));
+	QSETF (G->self, fld::frame, 605374, 15.0f + E (G->self)->ad_walkframe);
 	// if (self.frame == $walk1) ad_monster_idle_sound();
 	if (E (G->self)->frame == 15.0f)
 	{
@@ -551,7 +547,6 @@ void ad_eidolon_setup_attachment (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_setup_attachment);
-	float t0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -575,7 +570,7 @@ void ad_eidolon_setup_attachment (Ent self)
 	// self.ad_attachment.angles = self.angles;
 	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = self.ad_attachment.skin = 0;
-	t0 = self->ad_attachment.bits ();
+	float t0 = self->ad_attachment.bits ();
 	self->ad_attachment.set (&qfields::skin, 0.0f);
 	Ent (QI (t0)).set (&qfields::frame, 0.0f);
 	// };
@@ -618,8 +613,6 @@ void ad_Fire_attackA (Ent self, glm::vec3 ad_rockofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Fire_attackA);
-	float ad_foffset, ad_offset, ad_shotcount;
-	glm::vec3 ad_org, ad_sorg, ad_dir, ad_offang, ad_avel, v0;
 	// ad_eidolon_finish_attachment();
 	qc::ad_eidolon_finish_attachment (self);
 	// if (!self.enemy) return;
@@ -635,35 +628,32 @@ void ad_Fire_attackA (Ent self, glm::vec3 ad_rockofs)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_rockofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_rockofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_rockofs);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// ad_foffset = 8;
-	ad_foffset = 8.0f;
+	float ad_foffset = 8.0f;
 	// ad_offset = -ad_foffset; ad_shotcount = 3;
-	ad_offset = 0.0f - ad_foffset;
-	ad_shotcount = 3.0f;
+	float ad_offset = 0.0f - ad_foffset;
+	float ad_shotcount = 3.0f;
 	// while (ad_shotcount > 0) {
-	for (;;)
+	while (frame.turn () && (ad_shotcount > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_shotcount > 0.0f))
-			break;
 		// ad_offang = vectoangles ((self.enemy.origin-'0 0 24') - ad_org);
-		ad_offang = bi::vectoangles ((E (self->enemy)->origin - glm::vec3 (0.0f, 0.0f, 24.0f)) - ad_org);
+		glm::vec3 ad_offang = bi::vectoangles ((E (self->enemy)->origin - glm::vec3 (0.0f, 0.0f, 24.0f)) - ad_org);
 		// ad_offang_y = ad_offang_y + ad_offset;
 		ad_offang.y = ad_offang.y + ad_offset;
 		// makevectors (ad_offang);
 		bi::makevectors (ad_offang);
 		// ad_sorg = ad_org + v_up * (5 + random() * 10);
-		ad_sorg = ad_org + (G->v_up * (5.0f + (qbi::random () * 10.0f)));
+		glm::vec3 ad_sorg = ad_org + (G->v_up * (5.0f + (qbi::random () * 10.0f)));
 		// ad_dir = normalize (v_forward);
-		ad_dir = qbi::normalize (G->v_forward);
+		glm::vec3 ad_dir = qbi::normalize (G->v_forward);
 		// ad_dir_z = 0 - ad_dir_z + (random() - 0.5)*0.1; // Slight wiggle up/down
 		ad_dir.z = (0.0f - ad_dir.z) + ((qbi::random () - 0.5f) * 0.100000001f);
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
-		ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+		glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 		// self.ad_attack_speed = ad_SPEED_EIDOROCK + (ad_skill * ad_SPEED_EIDOSKILL) + random()*10;
 		self.set (&qfields::ad_attack_speed,
 		          (qk::ad_SPEED_EIDOROCK + (G->ad_skill * qk::ad_SPEED_EIDOSKILL)) + (qbi::random () * 10.0f));
@@ -683,8 +673,6 @@ void ad_Setup_attackA (Ent self, glm::vec3 ad_rockofs, float ad_rockframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Setup_attackA);
-	int t0, t1;
-	glm::vec3 ad_org, v0;
 	// if (!self.ad_attachment) ad_eidolon_create_attachment();
 	if (!self->ad_attachment)
 	{
@@ -709,8 +697,8 @@ void ad_Setup_attackA (Ent self, glm::vec3 ad_rockofs, float ad_rockframe)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_rockofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_rockofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_rockofs);
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
@@ -720,8 +708,8 @@ void ad_Setup_attackA (Ent self, glm::vec3 ad_rockofs, float ad_rockframe)
 	// self.ad_attachment.frame = ad_rockframe;
 	self->ad_attachment.set (&qfields::frame, ad_rockframe);
 	// ad_particle_explode(self.ad_attachment.origin, 10+random()*10, 0.5+random(), ad_PARTICLE_BURST_WHITE, 0);
-	t0 = self->ad_attachment.ofs ();
-	t1 = QI (qbi::random () * 10.0f);
+	int t0 = self->ad_attachment.ofs ();
+	int t1 = QI (qbi::random () * 10.0f);
 	qc::ad_particle_explode (self, E (t0)->origin, 10.0f + QF (t1), 0.5f + qbi::random (), qk::ad_PARTICLE_BURST_WHITE, 0.0f);
 	// };
 }
@@ -848,8 +836,6 @@ void ad_Fire_attackC (Ent self, glm::vec3 ad_rockofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Fire_attackC);
-	int t0;
-	glm::vec3 ad_org, ad_dir, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -863,14 +849,14 @@ void ad_Fire_attackC (Ent self, glm::vec3 ad_rockofs)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_rockofs) + v_right*(ad_crandom()*8) + v_up*(ad_crandom()*16);
-	v0 = self->origin;
+	glm::vec3 v0 = self->origin;
 	v0 = v0 + qc::ad_attack_vector (ad_rockofs);
-	t0 = QI (qc::ad_crandom () * 8.0f);
+	int t0 = QI (qc::ad_crandom () * 8.0f);
 	v0 = v0 + (G->v_right * QF (t0));
 	t0 = QI (qc::ad_crandom () * 16.0f);
-	ad_org = v0 + (G->v_up * QF (t0));
+	glm::vec3 ad_org = v0 + (G->v_up * QF (t0));
 	// ad_dir = normalize(self.enemy.origin - ad_org);
-	ad_dir = qbi::normalize (E (self->enemy)->origin - ad_org);
+	glm::vec3 ad_dir = qbi::normalize (E (self->enemy)->origin - ad_org);
 	// ad_particle_explode(ad_org, 5 + rint(random()*5), 2, ad_PARTICLE_BURST_WHITE, ad_PARTICLE_BURST_UPWARD);
 	qc::ad_particle_explode (self,
 	                         ad_org,
@@ -892,7 +878,6 @@ void ad_eidolon_attackC2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_attackC2);
-	int t1;
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
 	{
@@ -910,8 +895,7 @@ void ad_eidolon_attackC2 (Ent self)
 		self.set (&qfields::think, self->ad_th_run);
 	}
 	// self.frame = $breath1 + self.ad_walkframe;
-	t1 = QCPP_ADDRESS (self, fld::frame, 605845);
-	QCPP_STOREP (t1, QI (156.0f + self->ad_walkframe));
+	QSETF (self, fld::frame, 605845, 156.0f + self->ad_walkframe);
 	// if (self.frame == $breath4)
 	if (self->frame == 159.0f)
 	{
@@ -946,8 +930,6 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Setup_attackE);
 	const Ent self = game::self ();
-	int t0, t1;
-	glm::vec3 ad_org, v0;
 	// if (!self.ad_attachment) ad_eidolon_create_attachment();
 	if (!self->ad_attachment)
 	{
@@ -993,8 +975,8 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_rockofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_rockofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_rockofs);
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
@@ -1004,8 +986,8 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 	// self.ad_attachment.frame = ad_rockframe;
 	self->ad_attachment.set (&qfields::frame, ad_rockframe);
 	// ad_particle_explode(self.ad_attachment.origin, 10+random()*10, 0.5+random(), ad_PARTICLE_BURST_BLUE, 0);
-	t0 = self->ad_attachment.ofs ();
-	t1 = QI (qbi::random () * 10.0f);
+	int t0 = self->ad_attachment.ofs ();
+	int t1 = QI (qbi::random () * 10.0f);
 	qc::ad_particle_explode (self, E (t0)->origin, 10.0f + QF (t1), 0.5f + qbi::random (), qk::ad_PARTICLE_BURST_BLUE, 0.0f);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
@@ -1112,7 +1094,6 @@ void ad_eidolon_attackE_turning (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_attackE_turning);
-	int t1;
 	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 	// if (ad_eidolon_angcheck(self.ad_attachment2.origin,5)) ChangeYaw();
@@ -1131,8 +1112,7 @@ void ad_eidolon_attackE_turning (Ent self)
 		self.set (&qfields::ad_walkframe, 0.0f);
 	}
 	// self.frame = $walk1 + self.ad_walkframe;
-	t1 = QCPP_ADDRESS (self, fld::frame, 606104);
-	QCPP_STOREP (t1, QI (15.0f + self->ad_walkframe));
+	QSETF (self, fld::frame, 606104, 15.0f + self->ad_walkframe);
 	// if (self.frame == $walk2 || self.frame == $walk14)
 	if ((self->frame == 16.0f) || (self->frame == 28.0f))
 	{

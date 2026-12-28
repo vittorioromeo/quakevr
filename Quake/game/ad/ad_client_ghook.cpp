@@ -232,9 +232,6 @@ void ad_GrappleHook_DebugCreate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_DebugCreate);
-	float ad_debugloop;
-	int ad_hook_prev, ad_hook_first, ad_hookdiam;
-	glm::vec3 v0;
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) return;
 	if (qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f)
 	{
@@ -256,17 +253,14 @@ void ad_GrappleHook_DebugCreate (Ent self)
 		return;
 	}
 	// ad_debugloop = 0;
-	ad_debugloop = 0.0f;
+	float ad_debugloop = 0.0f;
 	// ad_hookdiam = ad_hook_first = ad_hook_prev = world;
-	ad_hook_prev = G->world.ofs ();
-	ad_hook_first = G->world.ofs ();
-	ad_hookdiam = G->world.ofs ();
+	int ad_hook_prev = G->world.ofs ();
+	int ad_hook_first = G->world.ofs ();
+	int ad_hookdiam = G->world.ofs ();
 	// while (ad_debugloop < self.ad_gh_debugmove) {
-	for (;;)
+	while (frame.turn () && (ad_debugloop < self->ad_gh_debugmove))
 	{
-		frame.loop ();
-		if (!(ad_debugloop < self->ad_gh_debugmove))
-			break;
 		// ad_hookdiam = spawn();
 		ad_hookdiam = bi::spawn ().ofs ();
 		// ad_hookdiam.ad_classtype = ad_CT_DEVMARKER;
@@ -278,7 +272,7 @@ void ad_GrappleHook_DebugCreate (Ent self)
 		// setmodel(ad_hookdiam, ad_MODEL_BROKEN);
 		bi::setmodel (Ent (ad_hookdiam), Str (G->ad_MODEL_BROKEN));
 		// setorigin(ad_hookdiam, self.origin + ad_vecrand(8,8,ad_TRUE));
-		v0 = self->origin;
+		glm::vec3 v0 = self->origin;
 		v0 = v0 + qc::ad_vecrand (8.0f, 8.0f, 1.0f);
 		bi::setorigin (Ent (ad_hookdiam), v0);
 		// setsize (ad_hookdiam, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
@@ -363,7 +357,6 @@ void ad_GrappleHook_Display (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_Display);
-	float ad_trigtotal;
 	// if (!self.ad_hookent) return;
 	if (!self->ad_hookent)
 	{
@@ -556,7 +549,7 @@ void ad_GrappleHook_Display (Ent self)
 	qc::ad_lftos (self, qk::ad_GHC_DMGWORLD, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	// dprint("- Func Hooks    "); ad_trigtotal = ad_func_ghook_count();
 	game::dprint (qstr::nl_3, qstr::func_hooks);
-	ad_trigtotal = qc::ad_func_ghook_count ();
+	float ad_trigtotal = qc::ad_func_ghook_count ();
 	// ad_lftos(self, ad_trigtotal, 5, 0, ad_BUFFER_DPRINT); dprint("     -\n");
 	qc::ad_lftos (self, ad_trigtotal, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	// dprint("- Debug Markers ");
@@ -915,7 +908,6 @@ void ad_GrappleHook_Touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_Touch);
-	glm::vec3 ad_pushmonster;
 	// if (ad_check_skycontent(self.origin)) { ad_GrappleHook_Reset(self); return; }
 	if (qc::ad_check_skycontent (game::self (), E (G->self)->origin) != 0.0f)
 	{
@@ -1017,7 +1009,7 @@ void ad_GrappleHook_Touch ()
 			// makevectors(self.angles);
 			bi::makevectors (E (G->self)->angles);
 			// ad_pushmonster = self.ad_gh_movemonster * (1 + (random()*0.2));
-			ad_pushmonster = E (G->self)->ad_gh_movemonster * (1.0f + (qbi::random () * 0.200000003f));
+			glm::vec3 ad_pushmonster = E (G->self)->ad_gh_movemonster * (1.0f + (qbi::random () * 0.200000003f));
 			// other.velocity = ad_attack_vector(ad_pushmonster);
 			QSETV (OFS_RETURN, qc::ad_attack_vector (ad_pushmonster));
 			QSETV3 (G->other, fld::velocity, 487048, QV (OFS_RETURN));
@@ -1072,8 +1064,7 @@ void ad_W_FireGrapple (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_FireGrapple);
-	float ad_dist, t1;
-	glm::vec3 ad_org, ad_dest, ad_dir, ad_dirangles, v0;
+	glm::vec3 ad_dir, ad_dirangles;
 	// if (!(self.flags & ad_FL_CLIENT)) return;
 	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
@@ -1107,10 +1098,10 @@ void ad_W_FireGrapple (Ent self)
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// ad_org = self.origin + ad_attack_vector(self.ad_hookent.ad_meleeoffset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (E (self->ad_hookent)->ad_meleeoffset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (E (self->ad_hookent)->ad_meleeoffset);
 	// ad_dest = ad_org + (v_forward * (self.ad_hookent.ad_gh_maxdist+128));
-	ad_dest = ad_org + (G->v_forward * (E (self->ad_hookent)->ad_gh_maxdist + 128.0f));
+	glm::vec3 ad_dest = ad_org + (G->v_forward * (E (self->ad_hookent)->ad_gh_maxdist + 128.0f));
 	// ad_func_ghook_bbox(ad_TRUE);
 	qc::ad_func_ghook_bbox (1.0f);
 	// traceline(ad_org, ad_dest, ad_FALSE, self);
@@ -1118,7 +1109,7 @@ void ad_W_FireGrapple (Ent self)
 	// ad_func_ghook_bbox(ad_FALSE);
 	qc::ad_func_ghook_bbox (0.0f);
 	// ad_dist = vlen(trace_endpos - ad_org);
-	ad_dist = qbi::vlen (G->trace_endpos - ad_org);
+	float ad_dist = qbi::vlen (G->trace_endpos - ad_org);
 	// if (ad_check_skycontent(trace_endpos) || ad_dist > self.ad_hookent.ad_gh_maxdist) {
 	if (qc::ad_check_skycontent (self, G->trace_endpos) || (ad_dist > E (self->ad_hookent)->ad_gh_maxdist))
 	{
@@ -1205,7 +1196,7 @@ void ad_W_FireGrapple (Ent self)
 	// self.punchangle_x = -2;
 	QSETF (self, fld::punchangle_x, 487266, -2.0f);
 	// self.ad_hookent.volume = 0.5 + (random() * 0.5);
-	t1 = self->ad_hookent.bits ();
+	float t1 = self->ad_hookent.bits ();
 	Ent (QI (t1)).set (&qfields::volume, 0.5f + (qbi::random () * 0.5f));
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_GHOOKFIRE, self.ad_hookent.volume, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_GHOOKFIRE), E (self->ad_hookent)->volume, qk::ATTN_NORM);
@@ -1241,9 +1232,8 @@ void ad_GrappleHook_Client (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_Client);
-	float ad_chainlen, ad_boostlen, ad_fixedlen, ad_boostperc, ad_rightang, ad_f1, ad_f2;
-	int t2;
-	glm::vec3 ad_playervec, ad_chainvec, ad_chainnorm, ad_newvel, ad_boostforvec, ad_boostupvec, ad_boostsidevec, v0;
+	float ad_chainlen, ad_f1;
+	glm::vec3 ad_playervec, ad_chainvec, ad_chainnorm, ad_newvel, ad_boostsidevec, v0;
 	// if (!(self.ad_moditems & ad_IT_UPGRADE_GHOOK)) return;
 	if (!QI ((float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_GHOOK)))
 	{
@@ -1295,8 +1285,7 @@ void ad_GrappleHook_Client (Ent self)
 				qc::ad_GrappleHook_DebugUpdate (self, qk::ad_GHC_DEBUGCHAIN);
 				// self.ad_hookent.ad_pain_finished = time + ad_GHC_DEBUGTIMER;
 			}
-			t2 = QCPP_ADDRESS (self->ad_hookent, fld::ad_pain_finished, 487385);
-			QCPP_STOREP (t2, QI (G->time + 0.0500000007f));
+			QSETF (self->ad_hookent, fld::ad_pain_finished, 487385, G->time + 0.0500000007f);
 			// if (self.ad_gh_debugafter > 0) self.ad_gh_debugafter = self.ad_gh_debugafter - 1;
 			if (self->ad_gh_debugafter > 0.0f)
 			{
@@ -1409,17 +1398,17 @@ void ad_GrappleHook_Client (Ent self)
 			// ad_chainlen = vlen(self.ad_hookent.dest1 - self.ad_hookent.dest2);
 			ad_chainlen = qbi::vlen (E (self->ad_hookent)->dest1 - E (self->ad_hookent)->dest2);
 			// ad_boostlen = vlen(self.ad_hookent.dest1 - self.origin);
-			ad_boostlen = qbi::vlen (E (self->ad_hookent)->dest1 - self->origin);
+			float ad_boostlen = qbi::vlen (E (self->ad_hookent)->dest1 - self->origin);
 			// ad_chainnorm = normalize(self.ad_hookent.origin - self.origin);
 			ad_chainnorm = qbi::normalize (E (self->ad_hookent)->origin - self->origin);
 			// ad_boostperc = ad_boostlen / ad_chainlen;
-			ad_boostperc = ad_boostlen / ad_chainlen;
+			float ad_boostperc = ad_boostlen / ad_chainlen;
 			// makevectors(self.angles);
 			bi::makevectors (self->angles);
 			// ad_boostforvec = v_forward * ( (1-ad_boostperc) * self.ad_hookent.ad_gh_boostchain_x);
-			ad_boostforvec = G->v_forward * ((1.0f - ad_boostperc) * E (self->ad_hookent)->ad_gh_boostchain.x);
+			glm::vec3 ad_boostforvec = G->v_forward * ((1.0f - ad_boostperc) * E (self->ad_hookent)->ad_gh_boostchain.x);
 			// ad_boostupvec = v_up * (ad_boostperc * self.ad_hookent.ad_gh_boostchain_z);
-			ad_boostupvec = G->v_up * (ad_boostperc * E (self->ad_hookent)->ad_gh_boostchain.z);
+			glm::vec3 ad_boostupvec = G->v_up * (ad_boostperc * E (self->ad_hookent)->ad_gh_boostchain.z);
 			// if (self.v_angle_x > 0) ad_boostupvec = -ad_boostupvec;
 			if (self->v_angle.x > 0.0f)
 			{
@@ -1428,7 +1417,7 @@ void ad_GrappleHook_Client (Ent self)
 			// ad_newvel = ad_chainnorm * self.ad_hookent.ad_gh_pullspeed;
 			ad_newvel = ad_chainnorm * E (self->ad_hookent)->ad_gh_pullspeed;
 			// ad_rightang = ad_targangle(self, self.ad_hookent, 180, ad_FALSE);
-			ad_rightang = qc::ad_targangle (self, self->ad_hookent, 180.0f, 0.0f);
+			float ad_rightang = qc::ad_targangle (self, self->ad_hookent, 180.0f, 0.0f);
 			// if (ad_rightang < (180-ad_GHC_SIDEANGLE) || ad_rightang > (180+ad_GHC_SIDEANGLE) ) {
 			if ((ad_rightang < 160.0f) || (ad_rightang > 200.0f))
 			{
@@ -1479,14 +1468,14 @@ void ad_GrappleHook_Client (Ent self)
 			// ad_chainnorm = normalize(ad_chainvec);
 			ad_chainnorm = qbi::normalize (ad_chainvec);
 			// ad_fixedlen = ad_chainlen;
-			ad_fixedlen = ad_chainlen;
+			float ad_fixedlen = ad_chainlen;
 			// if (ad_chainlen == ad_fixedlen) {
 			if (ad_chainlen == ad_fixedlen)
 			{
 				// ad_playervec = ad_chainvec * ((self.velocity * ad_chainvec) / (ad_chainvec * ad_chainvec));
 				ad_playervec = ad_chainvec * (qdot (self->velocity, ad_chainvec) / qdot (ad_chainvec, ad_chainvec));
 				// ad_f2 = (ad_chainlen - ad_fixedlen) * 5;
-				ad_f2 = (ad_chainlen - ad_fixedlen) * 5.0f;
+				float ad_f2 = (ad_chainlen - ad_fixedlen) * 5.0f;
 				// if ((self.velocity * ad_chainvec) < 0) {
 				if (qdot (self->velocity, ad_chainvec) < 0.0f)
 				{
@@ -1537,16 +1526,12 @@ void ad_func_ghook_impact (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_part_qty
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_ghook_impact);
-	float ad_loop_count, ad_part_col;
 	// ad_loop_count = 0; ad_part_col = 4;
-	ad_loop_count = 0.0f;
-	ad_part_col = 4.0f;
+	float ad_loop_count = 0.0f;
+	float ad_part_col = 4.0f;
 	// while(ad_loop_count < 4) {
-	for (;;)
+	while (frame.turn () && (ad_loop_count < 4.0f))
 	{
-		frame.loop ();
-		if (!(ad_loop_count < 4.0f))
-			break;
 		// particle (ad_org, ad_dir, ad_part_col + rint(random()*7), ad_part_qty);
 		bi::particle (ad_org, ad_dir, ad_part_col + qbi::rint (qbi::random () * 7.0f), ad_part_qty);
 		// ad_loop_count = ad_loop_count + 1;
@@ -1561,18 +1546,13 @@ float ad_func_ghook_count ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_ghook_count);
-	float ad_hookcount;
-	int ad_funcent;
 	// ad_hookcount = 0;
-	ad_hookcount = 0.0f;
+	float ad_hookcount = 0.0f;
 	// ad_funcent = find(world, ad_gh_searchstr, ad_GHC_SEARCHSTR);
-	ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
+	int ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
 	// while (ad_funcent) {
-	for (;;)
+	while (frame.turn () && ad_funcent)
 	{
-		frame.loop ();
-		if (!ad_funcent)
-			break;
 		// if (ad_funcent.ad_classtype == ad_CT_FUNCHOOK)
 		if (E (ad_funcent)->ad_classtype == qk::ad_CT_FUNCHOOK)
 		{
@@ -1592,15 +1572,11 @@ void ad_func_ghook_bbox (float ad_switchbbox)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_ghook_bbox);
-	int ad_funcent;
 	// ad_funcent = find(world, ad_gh_searchstr, ad_GHC_SEARCHSTR);
-	ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
+	int ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
 	// while (ad_funcent) {
-	for (;;)
+	while (frame.turn () && ad_funcent)
 	{
-		frame.loop ();
-		if (!ad_funcent)
-			break;
 		// if (ad_funcent.ad_classtype == ad_CT_FUNCHOOK) {
 		if (E (ad_funcent)->ad_classtype == qk::ad_CT_FUNCHOOK)
 		{
@@ -1893,7 +1869,6 @@ void ad_func_grapplehook ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_grapplehook);
-	int t1;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
@@ -1910,7 +1885,7 @@ void ad_func_grapplehook ()
 	// self.solid = ad_SOLID_NOT;
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	// self.mdl = self.model;  // Save model for later
-	t1 = QCPP_ADDRESS (G->self, fld::mdl, 488008);
+	int t1 = QCPP_ADDRESS (G->self, fld::mdl, 488008);
 	QCPP_STOREP (t1, E (G->self)->model);
 	// setmodel (self, self.mdl); // set size and link into world
 	bi::setmodel (G->self, E (G->self)->mdl);

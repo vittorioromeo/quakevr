@@ -116,11 +116,8 @@ void ad_func_pushable_movement (Ent self)
 		// self.lefty = self.ad_meleeattack;
 		self.set (&qfields::lefty, self->ad_meleeattack);
 		// while (self.lefty == self.ad_meleeattack) {
-		for (;;)
+		while (frame.turn () && (self->lefty == self->ad_meleeattack))
 		{
-			frame.loop ();
-			if (!(self->lefty == self->ad_meleeattack))
-				break;
 			// self.lefty = rint(random()*3);
 			self.set (&qfields::lefty, qbi::rint (qbi::random () * 3.0f));
 		}
@@ -193,7 +190,6 @@ void ad_func_pushable_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pushable_touch);
-	float t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -215,16 +211,14 @@ void ad_func_pushable_touch (Ent self)
 	// self.ad_inpain = ad_TRUE;
 	self.set (&qfields::ad_inpain, 1.0f);
 	// self.ad_pain_finished = time + 0.5;
-	t1 = QF (QCPP_ADDRESS (self, fld::ad_pain_finished, 458630));
-	QCPP_STOREP (QI (t1), QI (G->time + 0.5f));
+	QSETF (self, fld::ad_pain_finished, 458630, G->time + 0.5f);
 	// if (self.ad_message2 != "" && self.ad_idletimer < time) {
 	if (QCPP_SNE (self->ad_message2, qstr::empty) && (self->ad_idletimer < G->time))
 	{
 		// if (self.wait > 0) self.ad_idletimer = time + self.wait;
 		if (self->wait > 0.0f)
 		{
-			t1 = QF (QCPP_ADDRESS (self, fld::ad_idletimer, 458644));
-			QCPP_STOREP (QI (t1), QI (G->time + self->wait));
+			QSETF (self, fld::ad_idletimer, 458644, G->time + self->wait);
 		}
 		// ad_centerprint(other, self.ad_message2);
 		qc::ad_centerprint (G->other, self->ad_message2);
@@ -277,7 +271,6 @@ void ad_func_pushable_pain (Ent self, Ent ad_inflictor, Ent, float ad_damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pushable_pain);
 	float ad_loop_count = F (77147); // (read before written on a path: the VM's slot)
-	glm::vec3 ad_vel;
 	// if (!(self.spawnflags & ad_PUSH_DAMAGE)) {self.health = ad_MEGADEATH; return;}
 	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_PUSH_DAMAGE)))
 	{
@@ -292,13 +285,10 @@ void ad_func_pushable_pain (Ent self, Ent ad_inflictor, Ent, float ad_damage)
 	// makevectors(ad_inflictor.angles);
 	bi::makevectors (E (ad_inflictor)->angles);
 	// ad_vel = -v_up*2;
-	ad_vel = (glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_up) * 2.0f;
+	glm::vec3 ad_vel = (glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_up) * 2.0f;
 	// while(ad_loop_count < 4) {
-	for (;;)
+	while (frame.turn () && (ad_loop_count < 4.0f))
 	{
-		frame.loop ();
-		if (!(ad_loop_count < 4.0f))
-			break;
 		// particle (ad_inflictor.origin, ad_vel*0.1, self.ad_bleedcolour + rint(random()*7), ad_damage);
 		bi::particle (E (ad_inflictor)->origin,
 		              ad_vel * 0.100000001f,
@@ -316,8 +306,6 @@ void ad_func_pushable_death ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pushable_death);
-	float t0;
-	int t1;
 	// if (!(self.spawnflags & ad_PUSH_DAMAGE)) {self.health = ad_MEGADEATH; return;}
 	if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PUSH_DAMAGE)))
 	{
@@ -380,8 +368,8 @@ void ad_func_pushable_death ()
 		qc::ad_trigger_strs (game::Str (QI (E (G->self)->target.bits ())), Ent (QI (E (G->self)->ad_activate.bits ())));
 	}
 	// if (self.ad_activate.flags & ad_FL_CLIENT && self.message != "")
-	t0 = (float)((int)E (E (G->self)->ad_activate)->flags & (int)qk::FL_CLIENT);
-	t1 = QI (t0 != 0.0f);
+	float t0 = (float)((int)E (E (G->self)->ad_activate)->flags & (int)qk::FL_CLIENT);
+	int t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
 		t1 = QI (QCPP_SNE (E (G->self)->message, qstr::empty));
@@ -420,12 +408,10 @@ void ad_pushable_controller_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pushable_controller_think);
-	int t1;
 	// self.think = ad_pushable_controller_think;
 	self.set (&qfields::think, game::Fn (fnum::ad_pushable_controller_think));
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS (self, fld::nextthink, 458867);
-	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
+	QSETF (self, fld::nextthink, 458867, G->time + 0.100000001f);
 	// if (self.owner.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E (self->owner)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -462,7 +448,6 @@ void ad_func_pushable_controller_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pushable_controller_setup);
-	int t0;
 	// if (!self.ad_attachment) self.ad_attachment = spawn();
 	if (!self->ad_attachment)
 	{
@@ -477,7 +462,7 @@ void ad_func_pushable_controller_setup (Ent self)
 	// self.ad_attachment.solid = ad_SOLID_NOT;
 	self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 	// self.ad_attachment.origin = ad_bmodel_origin(self);
-	t0 = self->ad_attachment.ofs ();
+	int t0 = self->ad_attachment.ofs ();
 	Ent (t0).set (&qfields::origin, qc::ad_bmodel_origin (self));
 	// setorigin(self.ad_attachment, self.ad_attachment.origin);
 	bi::setorigin (self->ad_attachment, E (self->ad_attachment)->origin);

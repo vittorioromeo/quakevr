@@ -218,7 +218,6 @@ void ad_spider_runpause ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_spider_runpause);
-	float t90;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -235,7 +234,7 @@ void ad_spider_runpause ()
 		QCALLD (E (G->self)->ad_th_run);
 	}
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
+	float t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
 	game::self ().set (&qfields::ad_enemydist, t90);
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) self.ad_th_run();
 	if (E (G->self)->ad_enemydist < qk::ad_MONAI_RUNPAUSE)
@@ -250,7 +249,6 @@ void ad_spider_checkpause (float ad_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_spider_checkpause);
-	int t1;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -262,8 +260,7 @@ void ad_spider_checkpause (float ad_dist)
 		return;
 	}
 	// self.ad_movespeed = self.ad_movespeed + 1;
-	t1 = QCPP_ADDRESS (G->self, fld::ad_movespeed, 583660);
-	QCPP_STOREP (t1, QI (E (G->self)->ad_movespeed + 1.0f));
+	QSETF (G->self, fld::ad_movespeed, 583660, E (G->self)->ad_movespeed + 1.0f);
 	// ad_ai_run(ad_dist + self.ad_movespeed);
 	qc::ad_ai_run (ad_dist + E (G->self)->ad_movespeed);
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) return;
@@ -296,7 +293,6 @@ void ad_spider_spitacid (Ent self, float ad_sideang)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_spider_spitacid);
-	glm::vec3 ad_org, ad_ang, ad_dir, ad_avel, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -317,18 +313,18 @@ void ad_spider_spitacid (Ent self, float ad_sideang)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_ang = vectoangles(self.enemy.origin - ad_org);
-	ad_ang = bi::vectoangles (E (self->enemy)->origin - ad_org);
+	glm::vec3 ad_ang = bi::vectoangles (E (self->enemy)->origin - ad_org);
 	// ad_ang_x = -self.ad_attack_elev; // Negative = upwards angle
 	ad_ang.x = 0.0f - self->ad_attack_elev;
 	// makevectors (ad_ang);
 	bi::makevectors (ad_ang);
 	// ad_dir = (v_forward + v_right * ad_sideang) * ad_SPEED_SPIDER;
-	ad_dir = (G->v_forward + (G->v_right * ad_sideang)) * qk::ad_SPEED_SPIDER;
+	glm::vec3 ad_dir = (G->v_forward + (G->v_right * ad_sideang)) * qk::ad_SPEED_SPIDER;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+	glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_SPID);
 	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_SPID);
 	// };
@@ -386,8 +382,6 @@ void ad_spider_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_spider_melee);
-	float ad_ldmg;
-	int t0;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -427,9 +421,9 @@ void ad_spider_melee ()
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::spider_attacktear_wav, 1.0f, 1.0f);
 		// ad_ldmg = (random() + random() + random()) * 3;
 	}
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
+	float ad_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -466,7 +460,6 @@ void ad_Spider_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Spider_JumpTouch);
-	float ad_ldmg;
 	// if (self.health <= 0) return;
 	if (E (G->self)->health <= 0.0f)
 	{
@@ -489,7 +482,7 @@ void ad_Spider_JumpTouch ()
 		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
 			// ad_ldmg = 5 + 5*random();
-			ad_ldmg = 5.0f + (5.0f * qbi::random ());
+			float ad_ldmg = 5.0f + (5.0f * qbi::random ());
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 			// ad_spawn_touchblood (self.enemy, self.enemy, ad_ldmg*3);
@@ -813,7 +806,6 @@ void ad_spider_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_spider_pain);
-	int t1;
 	// if (self.spawnflags & ad_MON_SPIDER_CEILING) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPIDER_CEILING) != 0.0f)
 	{
@@ -840,8 +832,7 @@ void ad_spider_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
 			// self.ad_pain_finished = time + 1;
 		}
-		t1 = QCPP_ADDRESS (self, fld::ad_pain_finished, 584477);
-		QCPP_STOREP (t1, QI (G->time + 1.0f));
+		QSETF (self, fld::ad_pain_finished, 584477, G->time + 1.0f);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		if ((self->ad_pain_check == 1.0f) || (self->ad_pain_check == 2.0f))
 		{
@@ -849,8 +840,7 @@ void ad_spider_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			if (self->ad_pain_check == 2.0f)
 			{
 				// self.ad_pain_finished = time + 0.4;
-				t1 = QCPP_ADDRESS (self, fld::ad_pain_finished, 584490);
-				QCPP_STOREP (t1, QI (G->time + 0.400000006f));
+				QSETF (self, fld::ad_pain_finished, 584490, G->time + 0.400000006f);
 				// self.ad_axhitme = 0;
 				self.set (&qfields::ad_axhitme, 0.0f);
 			}
@@ -1171,7 +1161,6 @@ void ad_minion_spider (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_spider);
 	const Ent self = game::self ();
-	int ad_minion;
 	// if (ad_entity_pcontent(ad_minion_org)) return;
 	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{
@@ -1180,7 +1169,7 @@ void ad_minion_spider (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	// ad_update_minioncount(self.owner, 1);  // Update spawn counters
 	qc::ad_update_minioncount (self->owner, 1.0f);
 	// ad_minion = spawn();
-	ad_minion = bi::spawn ().ofs ();
+	int ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_spider"; // For function searching
 	Ent (ad_minion).set (&qfields::classname, qstr::monster_spider);
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location

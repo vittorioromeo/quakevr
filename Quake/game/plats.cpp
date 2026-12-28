@@ -78,10 +78,8 @@ void plat_spawn_inside_trigger (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_spawn_inside_trigger);
-	int trigger;
-	glm::vec3 tmin, tmax;
 	// trigger = spawn();
-	trigger = bi::spawn ().ofs ();
+	int trigger = bi::spawn ().ofs ();
 	// trigger.touch = plat_center_touch;
 	Ent (trigger).set (&qfields::touch, game::Fn (fnum::plat_center_touch));
 	// trigger.movetype = MOVETYPE_NONE;
@@ -91,9 +89,9 @@ void plat_spawn_inside_trigger (Ent self)
 	// trigger.enemy = self;
 	Ent (trigger).set (&qfields::enemy, self);
 	// tmin = self.mins + '25 25 0';
-	tmin = self->mins + glm::vec3 (25.0f, 25.0f, 0.0f);
+	glm::vec3 tmin = self->mins + glm::vec3 (25.0f, 25.0f, 0.0f);
 	// tmax = self.maxs - '25 25 -8';
-	tmax = self->maxs - glm::vec3 (25.0f, 25.0f, -8.0f);
+	glm::vec3 tmax = self->maxs - glm::vec3 (25.0f, 25.0f, -8.0f);
 	// tmin_z = tmax_z - (self.pos1_z - self.pos2_z + 8);
 	tmin.z = tmax.z - ((self->pos1.z - self->pos2.z) + 8.0f);
 	// if(self.spawnflags & PLAT_LOW_TRIGGER)
@@ -560,9 +558,8 @@ void train_next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::train_next);
-	int targ;
 	// targ = find(world, targetname, self.target);
-	targ = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// self.target = targ.target;
 	self.set (&qfields::target, E (targ)->target);
 	// if(!self.target)
@@ -595,9 +592,8 @@ void func_train_find (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_train_find);
-	int targ;
 	// targ = find(world, targetname, self.target);
-	targ = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// self.target = targ.target;
 	self.set (&qfields::target, E (targ)->target);
 	// setorigin(self, targ.origin - self.mins);

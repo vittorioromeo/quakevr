@@ -145,8 +145,6 @@ void SUB_CalcMove (Ent self, glm::vec3 tdest, float tspeed, game::Fn func)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMove);
-	float len, traveltime;
-	glm::vec3 vdestdelta, v0;
 	// if(!tspeed)
 	if (!QI (tspeed))
 	{
@@ -170,11 +168,11 @@ void SUB_CalcMove (Ent self, glm::vec3 tdest, float tspeed, game::Fn func)
 		return;
 	}
 	// vdestdelta = tdest - self.origin;
-	vdestdelta = tdest - self->origin;
+	glm::vec3 vdestdelta = tdest - self->origin;
 	// len = vlen(vdestdelta);
-	len = qbi::vlen (vdestdelta);
+	float len = qbi::vlen (vdestdelta);
 	// traveltime = len / tspeed;
-	traveltime = len / tspeed;
+	float traveltime = len / tspeed;
 	// if(traveltime < 0.1)
 	if (traveltime < 0.100000001f)
 	{
@@ -184,7 +182,7 @@ void SUB_CalcMove (Ent self, glm::vec3 tdest, float tspeed, game::Fn func)
 	// self.nextthink = self.ltime + traveltime;
 	self.set (&qfields::nextthink, self->ltime + traveltime);
 	// self.velocity = vdestdelta * (1/traveltime);    // qcc won't take vec/float
-	v0 = vdestdelta * (1.0f / traveltime);
+	glm::vec3 v0 = vdestdelta * (1.0f / traveltime);
 	self.set (&qfields::velocity, v0);
 	// };
 }
@@ -214,8 +212,6 @@ void SUB_CalcAngleMove (Ent self, glm::vec3 destangle, float tspeed, game::Fn fu
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcAngleMove);
-	float len, traveltime;
-	glm::vec3 destdelta, v0;
 	// if(!tspeed)
 	if (!QI (tspeed))
 	{
@@ -223,15 +219,15 @@ void SUB_CalcAngleMove (Ent self, glm::vec3 destangle, float tspeed, game::Fn fu
 		bi::objerror (qstr::no_speed_is_defined);
 	}
 	// destdelta = destangle - self.angles;
-	destdelta = destangle - self->angles;
+	glm::vec3 destdelta = destangle - self->angles;
 	// len = vlen(destdelta);
-	len = qbi::vlen (destdelta);
+	float len = qbi::vlen (destdelta);
 	// traveltime = len / tspeed;
-	traveltime = len / tspeed;
+	float traveltime = len / tspeed;
 	// self.nextthink = self.ltime + traveltime;
 	self.set (&qfields::nextthink, self->ltime + traveltime);
 	// self.avelocity = destdelta * (1 / traveltime);
-	v0 = destdelta * (1.0f / traveltime);
+	glm::vec3 v0 = destdelta * (1.0f / traveltime);
 	self.set (&qfields::avelocity, v0);
 	// self.think1 = func;
 	self.set (&qfields::think1, func);
@@ -357,7 +353,7 @@ void SUB_UseTargets ()
 	QVR_TRACY_SCOPE (tracyZone, "game: SUB_UseTargets");
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_UseTargets);
-	int t, stemp, otemp, act;
+	int t;
 	// AD_ShareActivator(); // AD support: AD's entities it fires read AD's activator (vr_ad_bridge.qc)
 	qc::AD_ShareActivator ();
 	// if(self.delay)
@@ -425,11 +421,8 @@ void SUB_UseTargets ()
 		// t = find(world, targetname, self.killtarget);
 		t = bi::find (G->world, fld::targetname, E (G->self)->killtarget).ofs ();
 		// while(t)
-		for (;;)
+		while (frame.turn () && t)
 		{
-			frame.loop ();
-			if (!t)
-				break;
 			// SUB_KillTarget(t);
 			qc::SUB_KillTarget (Ent (t));
 			// t = find(t, targetname, self.killtarget);
@@ -441,13 +434,12 @@ void SUB_UseTargets ()
 	if (QI (QCPP_SNE (E (G->self)->target, I (616))))
 	{
 		// act = activator;
-		act = G->activator.ofs ();
+		int act = G->activator.ofs ();
 		// t = world;
 		t = G->world.ofs ();
 		// t = find(t, targetname, self.target);
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			t = bi::find (Ent (t), fld::targetname, E (G->self)->target).ofs ();
 			// if(!t)
 			if (!t)
@@ -456,9 +448,9 @@ void SUB_UseTargets ()
 				return;
 			}
 			// stemp = self;
-			stemp = G->self.ofs ();
+			int stemp = G->self.ofs ();
 			// otemp = other;
-			otemp = G->other.ofs ();
+			int otemp = G->other.ofs ();
 			// self = t;
 			G->self = Ent (t);
 			// other = stemp;

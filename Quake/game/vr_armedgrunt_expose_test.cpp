@@ -232,15 +232,14 @@ void VR_AGX_Box (float lo, float hi, float top, float depth)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGX_Box);
-	glm::vec3 c, a, b;
 	// vector c = vr_agx_start + vr_agx_fw * depth;
-	c = G->vr_agx_start + (G->vr_agx_fw * depth);
+	glm::vec3 c = G->vr_agx_start + (G->vr_agx_fw * depth);
 	// c_z = min(vr_agx_start_z, vr_agx_spot_z) + vr_agt_player.mins_z - 1;
 	c.z = (qbi::min_ (G->vr_agx_start.z, G->vr_agx_spot.z) + E (G->vr_agt_player)->mins.z) - 1.0f;
 	// vector a = c - vr_agx_fw * 4 + vr_agx_side * lo;
-	a = (c - (G->vr_agx_fw * 4.0f)) + (G->vr_agx_side * lo);
+	glm::vec3 a = (c - (G->vr_agx_fw * 4.0f)) + (G->vr_agx_side * lo);
 	// vector b = c + vr_agx_fw * 4 + vr_agx_side * hi;
-	b = (c + (G->vr_agx_fw * 4.0f)) + (G->vr_agx_side * hi);
+	glm::vec3 b = (c + (G->vr_agx_fw * 4.0f)) + (G->vr_agx_side * hi);
 	// b_z = vr_agx_start_z + top;
 	b.z = G->vr_agx_start.z + top;
 	// vr_agx_boxc = c - vr_agx_side * 15;
@@ -258,17 +257,13 @@ float VR_AGX_InFlight (Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGX_InFlight);
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
-	int e, t0;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.owner == g && (e.movetype == MOVETYPE_FLYMISSILE || e.movetype == MOVETYPE_FLY || e.movetype == MOVETYPE_BOUNCE))
-		t0 = QI (E (e)->owner == g_);
+		int t0 = QI (E (e)->owner == g_);
 		if (t0)
 		{
 			t1 = (E (e)->movetype == qk::MOVETYPE_FLYMISSILE) || (E (e)->movetype == qk::MOVETYPE_FLY) ||
@@ -317,15 +312,11 @@ void VR_AGX_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGX_Frame);
-	float t91, t92, t93, t95, t96;
-	int t90, t94;
-	float t1;
-	float i, ternary, shots, hits, held, chest, aimed, n, pool, ok, oldHit, newHit, pooled, t0, t2, t3;
-	int p, g_, parts, what, ternary_77517;
+	float i, ok;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -361,20 +352,17 @@ void VR_AGX_Frame ()
 		G->vr_agx_tr_secs = 0.0f;
 		// for(i = 0; i < 20; i++)
 		i = 0.0f;
-		for (;;)
+		while (frame.turn () && (i < 20.0f))
 		{
-			frame.loop ();
-			if (!(i < 20.0f))
-				break;
 			// vr_agx_pool[i] = 0;
 			game::ref (G->vr_agx_pool, i) = 0.0f;
 			// }
 			i = i + 1.0f;
 		}
 		// p.mins, p.maxs, p.view_ofs_z, p.headpos != '0 0 0' ? p.headpos_z - p.origin_z : p.view_ofs_z, VR_AGT_Kind()));
-		ternary = qvne (E (p)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f))
-		              ? E (p)->headpos.z - E (p)->origin.z
-		              : E (p)->view_ofs.z;
+		float ternary = qvne (E (p)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f))
+		                    ? E (p)->headpos.z - E (p)->origin.z
+		                    : E (p)->view_ofs.z;
 		F (OFS_RETURN) = qc::VR_AGT_Kind ();
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (qstr::expose_yaw_1f_your_box_v, E (p)->angles.y, E (p)->mins, E (p)->maxs, E (p)->view_ofs.z, ternary, F (OFS_RETURN))
@@ -501,11 +489,8 @@ void VR_AGX_Frame ()
 		G->vr_agx_tr0 = G->vr_ag_xtraces;
 		// for(i = 0; i < 14; i++)
 		i = 0.0f;
-		for (;;)
+		while (frame.turn () && (i < 14.0f))
 		{
-			frame.loop ();
-			if (!(i < 14.0f))
-				break;
 			// vr_agx_xs0[i] = vr_ag_xshots[i];
 			F (OFS_RETURN) = game::at (G->vr_ag_xshots, i);
 			game::ref (G->vr_agx_xs0, i) = F (OFS_RETURN);
@@ -520,7 +505,7 @@ void VR_AGX_Frame ()
 		return;
 	}
 	// if(vr_agt_step == 4)
-	t0 = G->vr_agt_step == 4.0f;
+	float t0 = G->vr_agt_step == 4.0f;
 	if (QI (t0))
 	{
 		// if(g && g.health > 0 && vr_ag_shots_fired - vr_agx_shots0 < VR_AGX_SHOTS && time - vr_agx_t0 < VR_AGX_SECS)
@@ -553,27 +538,24 @@ void VR_AGX_Frame ()
 			return;
 		}
 		// float shots = vr_ag_shots_fired - vr_agx_shots0;
-		shots = G->vr_ag_shots_fired - G->vr_agx_shots0;
+		float shots = G->vr_ag_shots_fired - G->vr_agx_shots0;
 		// float hits = vr_agr_pl_hits - vr_agx_hits0;
-		hits = G->vr_agr_pl_hits - G->vr_agx_hits0;
+		float hits = G->vr_agr_pl_hits - G->vr_agx_hits0;
 		// float held = vr_ag_xheld - vr_agx_held0;
-		held = G->vr_ag_xheld - G->vr_agx_held0;
+		float held = G->vr_ag_xheld - G->vr_agx_held0;
 		// string parts = "";
-		parts = qstr::empty.id ();
+		int parts = qstr::empty.id ();
 		// float chest = 0;
-		chest = 0.0f;
+		float chest = 0.0f;
 		// float aimed = 0;
-		aimed = 0.0f;
+		float aimed = 0.0f;
 		// for(i = 0; i < 14; i++)
 		i = 0.0f;
-		for (;;)
+		while (frame.turn () && (i < 14.0f))
 		{
-			frame.loop ();
-			if (!(i < 14.0f))
-				break;
 			// float n = vr_ag_xshots[i] - vr_agx_xs0[i];
 			t0 = game::at (G->vr_ag_xshots, i);
-			n = t0 - game::at (G->vr_agx_xs0, i);
+			float n = t0 - game::at (G->vr_agx_xs0, i);
 			// if(n > 0)
 			if (n > 0.0f)
 			{
@@ -593,26 +575,26 @@ void VR_AGX_Frame ()
 			i = i + 1.0f;
 		}
 		// string what = sprintf("expose: %s, %s, %s: ", VR_AGT_Name(VR_AGX_Wid(vr_agx_w)), VR_AGX_CaseName(vr_agx_case),
-		t90 = qc::VR_AGT_Name (qc::VR_AGX_Wid (G->vr_agx_w)).id ();
+		int t90 = qc::VR_AGT_Name (qc::VR_AGX_Wid (G->vr_agx_w)).id ();
 		t0 = QF (t90);
 		I (OFS_RETURN) = qc::VR_AGX_CaseName (G->vr_agx_case).id ();
 		// vr_agx_mode ? "new" : "old");
-		what = bi::sprintf (qstr::expose_s_s_s,
-		                    t0,
-		                    F (OFS_RETURN),
-		                    G->vr_agx_mode != 0.0f ? qstr::new_.id () : qstr::old.id ())
-		           .id ();
+		int what = bi::sprintf (qstr::expose_s_s_s,
+		                        t0,
+		                        F (OFS_RETURN),
+		                        G->vr_agx_mode != 0.0f ? qstr::new_.id () : qstr::old.id ())
+		               .id ();
 		// 100 * hits / max(1, shots), held, parts));
 		bi::sprintf (qstr::shots_g_hits_g_0f_held, shots, hits, (100.0f * hits) / qbi::max_ (1.0f, shots), held, parts);
 		what = bi::strcat (Str (what), Str (QI (F (OFS_RETURN)))).id ();
 		// float pool = vr_agx_case * 4 + vr_agx_mode * 2;
-		pool = (G->vr_agx_case * 4.0f) + (G->vr_agx_mode * 2.0f);
+		float pool = (G->vr_agx_case * 4.0f) + (G->vr_agx_mode * 2.0f);
 		// vr_agx_pool[pool] = vr_agx_pool[pool] + shots;
 		t0 = game::at (G->vr_agx_pool, pool) + shots;
 		game::ref (G->vr_agx_pool, pool) = t0;
 		// vr_agx_pool[pool + 1] = vr_agx_pool[pool + 1] + hits;
 		t0 = pool + 1.0f;
-		t1 = game::at (G->vr_agx_pool, pool + 1.0f) + hits;
+		float t1 = game::at (G->vr_agx_pool, pool + 1.0f) + hits;
 		game::ref (G->vr_agx_pool, t0) = t1;
 		// if(vr_agx_mode == 0)
 		if (G->vr_agx_mode == 0.0f)
@@ -673,37 +655,34 @@ void VR_AGX_Frame ()
 		{
 			// for(i = 0; i < VR_AGX_CASES - 1; i++)
 			i = 0.0f;
-			for (;;)
+			while (frame.turn () && (i < 4.0f))
 			{
-				frame.loop ();
-				if (!(i < 4.0f))
-					break;
 				// float oldHit = vr_agx_pool[i * 4 + 1] / max(1, vr_agx_pool[i * 4]);
 				t0 = game::at (G->vr_agx_pool, (i * 4.0f) + 1.0f);
-				t91 = game::at (G->vr_agx_pool, i * 4.0f);
-				oldHit = t0 / qbi::max_ (1.0f, t91);
+				float t91 = game::at (G->vr_agx_pool, i * 4.0f);
+				float oldHit = t0 / qbi::max_ (1.0f, t91);
 				// float newHit = vr_agx_pool[i * 4 + 3] / max(1, vr_agx_pool[i * 4 + 2]);
-				t92 = game::at (G->vr_agx_pool, (i * 4.0f) + 3.0f);
+				float t92 = game::at (G->vr_agx_pool, (i * 4.0f) + 3.0f);
 				F (OFS_PARM0) = (i * 4.0f) + 2.0f;
 				t0 = t92;
-				t93 = game::at (G->vr_agx_pool, F (OFS_PARM0));
-				newHit = t0 / qbi::max_ (1.0f, t93);
+				float t93 = game::at (G->vr_agx_pool, F (OFS_PARM0));
+				float newHit = t0 / qbi::max_ (1.0f, t93);
 				// float pooled = i == 0 ? newHit >= oldHit - 0.1 :
 				// i == 2 ? (newHit >= 0.25 && newHit >= oldHit - 0.1) : (newHit >= 0.25 && newHit > oldHit);
-				ternary_77517 = i == 0.0f ? QI (newHit >= (oldHit - 0.100000001f))
-				                          : (i == 2.0f ? QI ((newHit >= 0.25f) && (newHit >= (oldHit - 0.100000001f)))
-				                                       : QI ((newHit >= 0.25f) && (newHit > oldHit)));
-				pooled = QF (ternary_77517);
+				int ternary_77517 = i == 0.0f ? QI (newHit >= (oldHit - 0.100000001f))
+				                              : (i == 2.0f ? QI ((newHit >= 0.25f) && (newHit >= (oldHit - 0.100000001f)))
+				                                           : QI ((newHit >= 0.25f) && (newHit > oldHit)));
+				float pooled = QF (ternary_77517);
 				// VR_AGT_Check(sprintf("expose: %s, all guns: hits %.0f%% of %g shots, before %.0f%% of %g", VR_AGX_CaseName(i), 100 * newHit,
-				t94 = qc::VR_AGX_CaseName (i).id ();
+				int t94 = qc::VR_AGX_CaseName (i).id ();
 				t0 = 100.0f * newHit;
 				// vr_agx_pool[i * 4 + 2], 100 * oldHit, vr_agx_pool[i * 4]), pooled);
 				F (OFS_PARM0) = (i * 4.0f) + 2.0f;
 				t1 = QF (t94);
-				t95 = game::at (G->vr_agx_pool, F (OFS_PARM0));
-				t2 = 100.0f * oldHit;
-				t3 = t95;
-				t96 = game::at (G->vr_agx_pool, i * 4.0f);
+				float t95 = game::at (G->vr_agx_pool, F (OFS_PARM0));
+				float t2 = 100.0f * oldHit;
+				float t3 = t95;
+				float t96 = game::at (G->vr_agx_pool, i * 4.0f);
 				qc::VR_AGT_Check (Str (QI (bi::sprintf (qstr::expose_s_all_guns_hits_0f, t1, t0, t3, t2, t96).bits ())),
 				                  pooled);
 				// }

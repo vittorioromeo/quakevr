@@ -133,7 +133,6 @@ void ad_invsword_runframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_invsword_runframe);
-	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -144,8 +143,7 @@ void ad_invsword_runframe ()
 	// self.delay = 0;
 	game::self ().set (&qfields::delay, 0.0f);
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 573885);
-	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
+	QSETF (G->self, fld::nextthink, 573885, G->time + 0.100000001f);
 	// self.think = ad_invsword_runframe;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_invsword_runframe));
 	// if (self.ad_walkframe == 0) ad_invsword_sword_sound();

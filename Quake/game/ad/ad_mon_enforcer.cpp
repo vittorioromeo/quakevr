@@ -212,7 +212,6 @@ void ad_enforcer_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_enforcer_fire);
-	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_enforcer_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_enforcer_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -235,10 +234,10 @@ void ad_enforcer_fire (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_vec = normalize(self.enemy.origin - self.origin);
-	ad_vec = qbi::normalize (E (self->enemy)->origin - self->origin);
+	glm::vec3 ad_vec = qbi::normalize (E (self->enemy)->origin - self->origin);
 	// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_LASER, ad_SPEED_LASER);
 	qc::ad_launch_projectile (self, ad_org, ad_vec, qk::ad_CT_PROJ_LASER, projectile::rifleSpeed);
 	// };
@@ -322,7 +321,6 @@ static void ad_def_atkgl6_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_def_atkgl6 =[ $attack6, ad_def_atkgl7 ] {
-	glm::vec3 v0;
 	// if (VR_AimCone_Wait(ad_def_atkgl6, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_def_atkgl6), qk::VR_AIM_WIDE) != 0.0f)
 	{
@@ -333,7 +331,7 @@ static void ad_def_atkgl6_act (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.pos1 = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
+	glm::vec3 v0 = self->origin;
 	v0 = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	self.set (&qfields::pos1, v0);
 	// ad_MonsterFireGrenade(self.pos1, self.enemy.origin);
@@ -346,7 +344,6 @@ void ad_eliminator_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eliminator_fire);
-	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_eliminator_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_eliminator_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -369,10 +366,10 @@ void ad_eliminator_fire (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_vec = normalize(self.enemy.origin - self.origin);
-	ad_vec = qbi::normalize (E (self->enemy)->origin - self->origin);
+	glm::vec3 ad_vec = qbi::normalize (E (self->enemy)->origin - self->origin);
 	// ad_launch_plasma(ad_org, ad_vec, ad_CT_MONELIMATOR, ad_SPEED_PLASMA);
 	qc::ad_launch_plasma (self, ad_org, ad_vec, qk::ad_CT_MONELIMATOR, projectile::rifleSpeed);
 	// };

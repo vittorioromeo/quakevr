@@ -302,7 +302,6 @@ void trigger_multiple (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_multiple);
-	float t0, t1;
 	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
@@ -333,7 +332,7 @@ void trigger_multiple (Ent self)
 			break;
 	}
 	// if((MG1_Campaign() || MG3_Campaign()) && (self.spawnflags & SPAWNFLAG_TRIGGER_FIRST))
-	t0 = qc::MG1_Campaign ();
+	float t0 = qc::MG1_Campaign ();
 	if (!(t0 != 0.0f))
 	{
 		F (OFS_RETURN) = qc::MG3_Campaign ();
@@ -369,8 +368,7 @@ void trigger_multiple (Ent self)
 			bi::objerror (qstr::health_and_notouch_don_t_make);
 		}
 		// self.max_health = self.health;
-		t1 = QF (QCPP_ADDRESS (self, fld::max_health, 189869));
-		QCPP_STOREP (QI (t1), QI (self->health));
+		QSETF (self, fld::max_health, 189869, self->health);
 		// self.th_die = multi_killed;
 		self.set (&qfields::th_die, game::Fn (fnum::multi_killed));
 		// self.takedamage = DAMAGE_YES;
@@ -463,9 +461,6 @@ void trigger_secret ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_secret);
 	const Ent self = game::self ();
-	float sk;
-	int secamb;
-	glm::vec3 o;
 	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
@@ -506,14 +501,14 @@ void trigger_secret ()
 	// trigger_multiple();
 	qc::trigger_multiple (self);
 	// sk = cvar_hget(cvarh_skill); // Stupid hack because the skill global isn't set
-	sk = qbi::cvar_hget (G->cvarh_skill);
+	float sk = qbi::cvar_hget (G->cvarh_skill);
 	// if(sk == 0)
 	if (sk == 0.0f)
 	{
 		// o = (self.mins + self.maxs) * 0.5;
-		o = (self->mins + self->maxs) * 0.5f;
+		glm::vec3 o = (self->mins + self->maxs) * 0.5f;
 		// secamb = ambient_secret_spawn(o);
-		secamb = qc::ambient_secret_spawn (o).ofs ();
+		int secamb = qc::ambient_secret_spawn (o).ofs ();
 		// self.oldenemy = secamb;
 		self.set (&qfields::oldenemy, Ent (secamb));
 	}
@@ -526,10 +521,8 @@ void counter_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::counter_use);
 	const Ent self = game::self ();
-	int t1;
 	// self.count = self.count - 1;
-	t1 = QCPP_ADDRESS (G->self, fld::count, 189968);
-	QCPP_STOREP (t1, QI (self->count - 1.0f));
+	QSETF (G->self, fld::count, 189968, self->count - 1.0f);
 	// if(self.count < 0)
 	if (self->count < 0.0f)
 	{
@@ -642,10 +635,8 @@ void play_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::play_teleport);
-	float v;
-	int t0;
 	// v = random() * 5;
-	v = qbi::random () * 5.0f;
+	float v = qbi::random () * 5.0f;
 	// if(v < 1)
 	// tmpstr = "misc/r_tele1.wav";
 	// else if(v < 2)
@@ -657,10 +648,11 @@ void play_teleport (Ent self)
 	// else
 	// tmpstr = "misc/r_tele5.wav";
 	// sound(self, CHAN_VOICE, tmpstr, 1, ATTN_NORM);
-	t0 = v < 1.0f ? qstr::misc_r_tele1_wav.id ()
-	              : (v < 2.0f ? qstr::misc_r_tele2_wav.id ()
-	                          : (v < 3.0f ? qstr::misc_r_tele3_wav.id ()
-	                                      : (v < 4.0f ? qstr::misc_r_tele4_wav.id () : qstr::misc_r_tele5_wav.id ())));
+	int t0 = v < 1.0f
+	             ? qstr::misc_r_tele1_wav.id ()
+	             : (v < 2.0f ? qstr::misc_r_tele2_wav.id ()
+	                         : (v < 3.0f ? qstr::misc_r_tele3_wav.id ()
+	                                     : (v < 4.0f ? qstr::misc_r_tele4_wav.id () : qstr::misc_r_tele5_wav.id ())));
 	qc::sound (self, qk::CHAN_VOICE, game::Str (t0), 1.0f, qk::ATTN_NORM);
 	// remove(self);
 	bi::remove (self);
@@ -672,9 +664,8 @@ void spawn_tfog (glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_tfog);
-	int s;
 	// s = spawn();
-	s = bi::spawn ().ofs ();
+	int s = bi::spawn ().ofs ();
 	// s.origin = org;
 	Ent (s).set (&qfields::origin, org);
 	// s.nextthink = time + 0.2;
@@ -738,9 +729,8 @@ Ent spawn_tdeath (glm::vec3 org, Ent death_owner) // (spawnspread: returns it, f
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_tdeath);
-	int death;
 	// death = spawn();
-	death = bi::spawn ().ofs ();
+	int death = bi::spawn ().ofs ();
 	// death.classname = "teledeath";
 	Ent (death).set (&qfields::classname, qstr::teledeath);
 	// death.movetype = MOVETYPE_NONE;
@@ -774,7 +764,7 @@ float VR_TeleportTakes (Ent t, Ent who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TeleportTakes);
-	float ignoreName, ternary;
+	float ternary;
 	// if(t.targetname != NULLSTR)
 	if (QI (QCPP_SNE (E (t)->targetname, I (616))))
 	{
@@ -787,7 +777,7 @@ float VR_TeleportTakes (Ent t, Ent who)
 		{
 			ternary = (float)((int)E (t)->spawnflags & (int)qk::IGNORE_TARGETNAME);
 		}
-		ignoreName = ternary;
+		float ignoreName = ternary;
 		// if(!ignoreName && t.nextthink < time)
 		if (!ignoreName && (E (t)->nextthink < G->time))
 		{
@@ -805,8 +795,6 @@ void teleport_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::teleport_touch);
 	const Ent self = game::self ();
-	int t;
-	glm::vec3 org, teleportedFrom;
 	// if(!VR_TeleportTakes(self, other))
 	if (!QI (qc::VR_TeleportTakes (G->self, G->other)))
 	{
@@ -830,7 +818,7 @@ void teleport_touch ()
 	// spawn_tfog (other.origin);
 	qc::spawn_tfog (E (G->other)->origin);
 	// t = find(world, targetname, self.target);
-	t = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int t = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// if(!t)
 	if (!t)
 	{
@@ -840,7 +828,7 @@ void teleport_touch ()
 	// makevectors(t.mangle);
 	bi::makevectors (E (t)->mangle);
 	// org = t.origin + 32 * v_forward;
-	org = E (t)->origin + (32.0f * G->v_forward);
+	glm::vec3 org = E (t)->origin + (32.0f * G->v_forward);
 	// spawn_tfog (org);
 	qc::spawn_tfog (org);
 	// spawn_tdeath(t.origin, other);
@@ -857,7 +845,7 @@ void teleport_touch ()
 		return;
 	}
 	// vector teleportedFrom = other.origin; // QVR
-	teleportedFrom = E (G->other)->origin;
+	glm::vec3 teleportedFrom = E (G->other)->origin;
 	// if(MG_WorldCampaign() && other.classname == "player")
 	if (qc::MG_WorldCampaign () && QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
@@ -900,9 +888,8 @@ void VR_Portal_Crossed (glm::vec3 xFrom, float xReturning, float xYaw, float xFa
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Portal_Crossed);
-	int who;
 	// entity who = other;
-	who = G->other.ofs ();
+	int who = G->other.ofs ();
 	// activator = other;
 	G->activator = G->other;
 	// if(!xReturning) { SUB_UseTargets(); }
@@ -984,9 +971,6 @@ void trigger_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_teleport);
-	float t1;
-	float t0;
-	glm::vec3 o;
 	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
@@ -1029,8 +1013,8 @@ void trigger_teleport (Ent self)
 	// self.use = teleport_use;
 	self.set (&qfields::use, game::Fn (fnum::teleport_use));
 	// if(MG3_Campaign() && (self.spawnflags & 8) && self.targetname != NULLSTR)
-	t0 = qc::MG3_Campaign ();
-	t1 = t0 != 0.0f;
+	float t0 = qc::MG3_Campaign ();
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = (float)((int)self->spawnflags & (int)8.0f);
@@ -1048,7 +1032,7 @@ void trigger_teleport (Ent self)
 		// precache_sound("ambience/hum1.wav");
 		bi::precache_sound (qstr::ambience_hum1_wav);
 		// o = (self.mins + self.maxs)*0.5;
-		o = (self->mins + self->maxs) * 0.5f;
+		glm::vec3 o = (self->mins + self->maxs) * 0.5f;
 		// ambientsound(o, "ambience/hum1.wav",0.5 , ATTN_STATIC);
 		bi::ambientsound (o, qstr::ambience_hum1_wav, 0.5f, qk::ATTN_STATIC);
 	}

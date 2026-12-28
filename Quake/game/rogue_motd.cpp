@@ -43,7 +43,6 @@ void MOTD_ (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MOTD);
-	int tp;
 	// if(self.motd_count < 5) {
 	if (self->motd_count < 5.0f)
 	{
@@ -51,7 +50,7 @@ void MOTD_ (Ent self)
 		if ((G->teamplay > 3.0f) && (G->teamplay < 7.0f))
 		{
 			// tp = ftos(teamplay);
-			tp = bi::ftos (G->teamplay).id ();
+			int tp = bi::ftos (G->teamplay).id ();
 			// stuffcmd(self, "teamplay ");
 			qc::stuffcmd (self, qstr::teamplay);
 			// stuffcmd(self, tp);

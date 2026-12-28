@@ -196,9 +196,8 @@ void VR_EF_Note (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EF_Note);
 	float ternary;
-	int p;
 	// entity p = self;
-	p = self.ofs ();
+	int p = self.ofs ();
 	// vr_ef_cells = p.ammo_cells;
 	G->vr_ef_cells = E (p)->ammo_cells;
 	// vr_ef_health = vr_et_m != world ? vr_et_m.health : 0;
@@ -223,12 +222,8 @@ float VR_EF_Stab (float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EF_Stab);
-	int t90;
-	float t0;
-	int p;
-	bool t1;
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// if(!vr_ef_flat)
 	if (!QI (G->vr_ef_flat))
 	{
@@ -298,7 +293,7 @@ float VR_EF_Stab (float t)
 		return 0.0f;
 	}
 	// else if(vr_et_s == 3 && t > 0.15)
-	t1 = t > 0.150000006f;
+	bool t1 = t > 0.150000006f;
 	if ((G->vr_et_s == 3.0f) && t1)
 	{
 		// localcmd("vr_flat_punch v\n");
@@ -309,10 +304,10 @@ float VR_EF_Stab (float t)
 		return 0.0f;
 	}
 	// else if(vr_et_s == 4 && (VR_EH_Blade() != world || t > 0.9))
-	t0 = G->vr_et_s == 4.0f;
+	float t0 = G->vr_et_s == 4.0f;
 	if (QI (t0))
 	{
-		t90 = qc::VR_EH_Blade (game::self ()).ofs ();
+		int t90 = qc::VR_EH_Blade (game::self ()).ofs ();
 		t1 = (t90 != G->world.ofs ()) || (t > 0.899999976f);
 	}
 	if (t0 && t1)
@@ -329,18 +324,14 @@ void VR_EF_ShotCheck (Ent self, Ent w, float xProp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EF_ShotCheck);
-	float t1;
-	float shots, pshots, t0;
-	int p;
-	glm::vec3 m;
 	// entity p = self;
-	p = self.ofs ();
+	int p = self.ofs ();
 	// float shots = dw_variant_shots - vr_ef_shots;
-	shots = G->dw_variant_shots - G->vr_ef_shots;
+	float shots = G->dw_variant_shots - G->vr_ef_shots;
 	// float pshots = vr_pfire_shots - vr_ef_pshots;
-	pshots = G->vr_pfire_shots - G->vr_ef_pshots;
+	float pshots = G->vr_pfire_shots - G->vr_ef_pshots;
 	// VR_Test_Check(shots == 1 && pshots == (xProp ? 1 : 0), sprintf("%s: one shot fired %s (shots %g, from a prop %g)", vr_ef_name,
-	t0 = (shots == 1.0f) && (pshots == (xProp != 0.0f ? 1.0f : 0.0f));
+	float t0 = (shots == 1.0f) && (pshots == (xProp != 0.0f ? 1.0f : 0.0f));
 	// xProp ? "from the stuck Lance" : "from the hand", shots, pshots));
 	bi::sprintf (qstr::s_one_shot_fired_s_shots,
 	             G->vr_ef_name,
@@ -367,11 +358,11 @@ void VR_EF_ShotCheck (Ent self, Ent w, float xProp)
 	if (xProp && (w != G->world))
 	{
 		// vector m = weapondrawnpose(w, 0, 6);
-		m = bi::weapondrawnpose (w, 0.0f, 6.0f);
+		glm::vec3 m = bi::weapondrawnpose (w, 0.0f, 6.0f);
 		// VR_Test_Check(vlen(dw_lance_last_from - m) < 1 && vlen(m - w.origin) > 8, sprintf("%s: the bolt from the stuck Lance's tip (%.2f units off its muzzle, %.1f from
 		t0 = qbi::vlen (G->dw_lance_last_from - m) < 1.0f && qbi::vlen (m - E (w)->origin) > 8.0f;
 		// vr_ef_name, vlen(dw_lance_last_from - m), vlen(m - w.origin)));
-		t1 = qbi::vlen (G->dw_lance_last_from - m);
+		float t1 = qbi::vlen (G->dw_lance_last_from - m);
 		F (OFS_RETURN) = qbi::vlen (m - E (w)->origin);
 		bi::sprintf (qstr::s_the_bolt_from_the_stuck, G->vr_ef_name, t1, F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -392,21 +383,20 @@ void VR_EF_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EF_Frame);
-	float t, u, h, full, pulls, t0, t1;
-	int p, w, ternary_77506, ternary_77507, was;
-	glm::vec3 v4;
+	float t0, t1;
+	int ternary_77506, ternary_77507;
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// float t = time - vr_et_t0;
-	t = G->time - G->vr_et_t0;
+	float t = G->time - G->vr_et_t0;
 	// float u = time - vr_ef_t0;
-	u = G->time - G->vr_ef_t0;
+	float u = G->time - G->vr_ef_t0;
 	// float h = cVR_MainHand;
-	h = qk::cVR_MainHand;
+	float h = qk::cVR_MainHand;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade (game::self ()).ofs ();
+	int w = qc::VR_EH_Blade (game::self ()).ofs ();
 	// float full = max(0.05, cvar_hget(cvarh_vr_dw_lance_charge));
-	full = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_dw_lance_charge));
+	float full = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_dw_lance_charge));
 	// if(vr_et_case > (vr_ef_flat ? 2 : 3))
 	if (G->vr_et_case > (G->vr_ef_flat != 0.0f ? 2.0f : 3.0f))
 	{
@@ -592,7 +582,7 @@ void VR_EF_Frame ()
 	if ((G->vr_ef_s == 20.0f) && ((w == G->world.ofs ()) || (u > 1.0f)))
 	{
 		// entity was = find(world, classname, "thrown_weapon");
-		was = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+		int was = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 		// VR_Test_Check(w == world && was != world && was.vr_hold_hands == 0 && VR_AxeStick_IsStuck(was), sprintf("%s: let go, it stays stuck (hands %g)",
 		t1 = was != G->world.ofs ();
 		t0 = ((w == G->world.ofs ()) && t1 && (E (was)->vr_hold_hands == 0.0f)) && qc::VR_AxeStick_IsStuck (Ent (was));
@@ -656,7 +646,7 @@ void VR_EF_Frame ()
 	if ((G->vr_ef_s == 31.0f) && (u > 0.150000006f))
 	{
 		// float pulls = w != world ? w.vr_hold_flatpulls - vr_ef_pulls : -1;
-		pulls = w != G->world.ofs () ? E (w)->vr_hold_flatpulls - G->vr_ef_pulls : -1.0f;
+		float pulls = w != G->world.ofs () ? E (w)->vr_hold_flatpulls - G->vr_ef_pulls : -1.0f;
 		// VR_Test_Check(pulls == 1 && dw_variant_shots == vr_ef_shots && p.ammo_cells == vr_ef_cells, sprintf("%s: a pull, no shot (pulls %g, shots %g, cells %g)",
 		t0 = (pulls == 1.0f) && (G->dw_variant_shots == G->vr_ef_shots) && (E (p)->ammo_cells == G->vr_ef_cells);
 		// vr_ef_name, pulls, dw_variant_shots - vr_ef_shots, vr_ef_cells - p.ammo_cells));
@@ -694,8 +684,8 @@ void VR_EF_Frame ()
 		if (w != G->world.ofs ())
 		{
 			// VR_EH_HandTo(VRGetHandPos(h) - w.vr_stick_dir * (max(0, w.vr_hold_err) + w.vr_stick_depth + w.vr_stick_slide + 12), VR_EF_PULL_TIME);
-			v4 = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
-			     (E (G->self)->offhandpos * float (h == qk::cVR_OffHand));
+			glm::vec3 v4 = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
+			               (E (G->self)->offhandpos * float (h == qk::cVR_OffHand));
 			qc::VR_EH_HandTo (v4 - (E (w)->vr_stick_dir *
 			                        (((qbi::max_ (0.0f, E (w)->vr_hold_err) + E (w)->vr_stick_depth) + E (w)->vr_stick_slide) +
 			                         12.0f)),

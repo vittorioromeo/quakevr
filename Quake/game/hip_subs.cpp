@@ -402,61 +402,43 @@ glm::vec3 SUB_NormalizeAngles (glm::vec3 ang)
 {
 	const FnFrame frame (fnum::SUB_NormalizeAngles);
 	// while(ang_x > 360)
-	for (;;)
+	while (frame.turn () && (ang.x > 360.0f))
 	{
-		frame.loop ();
-		if (!(ang.x > 360.0f))
-			break;
 		// ang_x = ang_x - 360;
 		ang.x = ang.x - 360.0f;
 	}
 	// }
 	// while(ang_x < 0)
-	for (;;)
+	while (frame.turn () && (ang.x < 0.0f))
 	{
-		frame.loop ();
-		if (!(ang.x < 0.0f))
-			break;
 		// ang_x = ang_x + 360;
 		ang.x = ang.x + 360.0f;
 	}
 	// }
 	// while(ang_y > 360)
-	for (;;)
+	while (frame.turn () && (ang.y > 360.0f))
 	{
-		frame.loop ();
-		if (!(ang.y > 360.0f))
-			break;
 		// ang_y = ang_y - 360;
 		ang.y = ang.y - 360.0f;
 	}
 	// }
 	// while(ang_y < 0)
-	for (;;)
+	while (frame.turn () && (ang.y < 0.0f))
 	{
-		frame.loop ();
-		if (!(ang.y < 0.0f))
-			break;
 		// ang_y = ang_y + 360;
 		ang.y = ang.y + 360.0f;
 	}
 	// }
 	// while(ang_z > 360)
-	for (;;)
+	while (frame.turn () && (ang.z > 360.0f))
 	{
-		frame.loop ();
-		if (!(ang.z > 360.0f))
-			break;
 		// ang_z = ang_z - 360;
 		ang.z = ang.z - 360.0f;
 	}
 	// }
 	// while(ang_z < 0)
-	for (;;)
+	while (frame.turn () && (ang.z < 0.0f))
 	{
-		frame.loop ();
-		if (!(ang.z < 0.0f))
-			break;
 		// ang_z = ang_z + 360;
 		ang.z = ang.z + 360.0f;
 	}

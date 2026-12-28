@@ -388,12 +388,10 @@ void ad_dguard_melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dguard_melee);
-	float ad_len;
-	glm::vec3 v0;
 	// ad_len = vlen(self.enemy.origin + self.enemy.view_ofs - (self.origin + self.view_ofs));
-	v0 = E (self->enemy)->origin;
+	glm::vec3 v0 = E (self->enemy)->origin;
 	v0 = v0 + E (self->enemy)->view_ofs;
-	ad_len = qbi::vlen (v0 - (self->origin + self->view_ofs));
+	float ad_len = qbi::vlen (v0 - (self->origin + self->view_ofs));
 	// if ( ad_len < ad_MONAI_MELEEKNIGHT ) {
 	if (ad_len < qk::ad_MONAI_MELEEKNIGHT)
 	{

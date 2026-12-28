@@ -230,8 +230,7 @@ void ad_idchthon_missile (glm::vec3 ad_orgofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_idchthon_missile);
-	float ad_projlen;
-	glm::vec3 ad_offang, ad_org, ad_vec, ad_dir, ad_mdest, ad_avel, v0;
+	glm::vec3 ad_mdest;
 	// if (!self.enemy || self.enemy.health < 1 ||
 	// ad_intermission_running > 0 || ad_cinematic_running > 0) {
 	if (QCPP_ENOT (E (G->self)->enemy) || (E (E (G->self)->enemy)->health < 1.0f) ||
@@ -245,22 +244,22 @@ void ad_idchthon_missile (glm::vec3 ad_orgofs)
 	// sound (self, ad_CHAN_WEAPON, "chthon/attack1.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::chthon_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
-	ad_offang = bi::vectoangles (E (E (G->self)->enemy)->origin - E (G->self)->origin);
+	glm::vec3 ad_offang = bi::vectoangles (E (E (G->self)->enemy)->origin - E (G->self)->origin);
 	// makevectors (ad_offang);
 	bi::makevectors (ad_offang);
 	// ad_org = self.origin + ad_orgofs_x*v_forward + ad_orgofs_y*v_right + ad_orgofs_z*'0 0 1';
-	v0 = E (G->self)->origin + (ad_orgofs.x * G->v_forward);
+	glm::vec3 v0 = E (G->self)->origin + (ad_orgofs.x * G->v_forward);
 	v0 = v0 + (ad_orgofs.y * G->v_right);
-	ad_org = v0 + (ad_orgofs.z * glm::vec3 (0.0f, 0.0f, 1.0f));
+	glm::vec3 ad_org = v0 + (ad_orgofs.z * glm::vec3 (0.0f, 0.0f, 1.0f));
 	// self.ad_attack_speed = 300;
 	game::self ().set (&qfields::ad_attack_speed, 300.0f);
 	// if (ad_skill > ad_SKILL_NORMAL) {
 	if (G->ad_skill > qk::ad_SKILL_NORMAL)
 	{
 		// ad_projlen = vlen(self.enemy.origin - ad_org) / self.ad_attack_speed;
-		ad_projlen = qbi::vlen (E (E (G->self)->enemy)->origin - ad_org) / E (G->self)->ad_attack_speed;
+		float ad_projlen = qbi::vlen (E (E (G->self)->enemy)->origin - ad_org) / E (G->self)->ad_attack_speed;
 		// ad_vec = self.enemy.velocity;
-		ad_vec = E (E (G->self)->enemy)->velocity;
+		glm::vec3 ad_vec = E (E (G->self)->enemy)->velocity;
 		// ad_vec_z = 0;
 		ad_vec.z = 0.0f;
 		// ad_mdest = self.enemy.origin + ad_projlen * ad_vec;
@@ -272,9 +271,9 @@ void ad_idchthon_missile (glm::vec3 ad_orgofs)
 		ad_mdest = E (E (G->self)->enemy)->origin;
 		// ad_dir = normalize (ad_mdest - ad_org);
 	}
-	ad_dir = qbi::normalize (ad_mdest - ad_org);
+	glm::vec3 ad_dir = qbi::normalize (ad_mdest - ad_org);
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+	glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Missile (ad_org, ad_dir, ad_avel, ad_CT_PROJ_LAVA, self.ad_attack_speed);
 	qc::ad_Launch_Missile (game::self (), ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_LAVA, E (G->self)->ad_attack_speed);
 	// };
@@ -399,7 +398,6 @@ void ad_lightning_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lightning_fire);
-	glm::vec3 ad_p1, ad_p2, v0;
 	// if (time >= ad_lightning_end) {
 	if (G->time >= G->ad_lightning_end)
 	{
@@ -415,15 +413,15 @@ void ad_lightning_fire ()
 		return;
 	}
 	// ad_p1 = (ad_le1.mins + ad_le1.maxs) * 0.5;
-	ad_p1 = (E (G->ad_le1)->mins + E (G->ad_le1)->maxs) * 0.5f;
+	glm::vec3 ad_p1 = (E (G->ad_le1)->mins + E (G->ad_le1)->maxs) * 0.5f;
 	// ad_p1_z = ad_le1.absmin_z - 16;
 	ad_p1.z = E (G->ad_le1)->absmin.z - 16.0f;
 	// ad_p2 = (ad_le2.mins + ad_le2.maxs) * 0.5;
-	ad_p2 = (E (G->ad_le2)->mins + E (G->ad_le2)->maxs) * 0.5f;
+	glm::vec3 ad_p2 = (E (G->ad_le2)->mins + E (G->ad_le2)->maxs) * 0.5f;
 	// ad_p2_z = ad_le2.absmin_z - 16;
 	ad_p2.z = E (G->ad_le2)->absmin.z - 16.0f;
 	// ad_p2 = ad_p2 - normalize(ad_p2-ad_p1)*100;
-	v0 = qbi::normalize (ad_p2 - ad_p1) * 100.0f;
+	glm::vec3 v0 = qbi::normalize (ad_p2 - ad_p1) * 100.0f;
 	ad_p2 = ad_p2 - v0;
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
@@ -690,7 +688,6 @@ void ad_teleporttrain_target (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_teleporttrain_target);
-	glm::vec3 ad_dir, v0;
 	// if (self.target != "") {
 	if (QI (QCPP_SNE (self->target, qstr::empty)))
 	{
@@ -700,11 +697,11 @@ void ad_teleporttrain_target (Ent self)
 		if (self->enemy)
 		{
 			// ad_dir = normalize(self.enemy.origin - self.origin);
-			ad_dir = qbi::normalize (E (self->enemy)->origin - self->origin);
+			glm::vec3 ad_dir = qbi::normalize (E (self->enemy)->origin - self->origin);
 			// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
 			self.set (&qfields::ideal_yaw, bi::vectoyaw (E (self->enemy)->origin - self->origin));
 			// self.velocity = ad_dir * self.speed;
-			v0 = ad_dir * self->speed;
+			glm::vec3 v0 = ad_dir * self->speed;
 			self.set (&qfields::velocity, v0);
 			// self.target = self.enemy.target;
 			self.set (&qfields::target, E (self->enemy)->target);

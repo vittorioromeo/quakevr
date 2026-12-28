@@ -257,7 +257,6 @@ void ad_display_ammostats (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_ammostats);
-	float ad_statloop;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -279,13 +278,10 @@ void ad_display_ammostats (Ent self)
 	if (E (G->ad_ammocontrol)->state == qk::ad_AC_PHASE0)
 	{
 		// ad_statloop = 0;
-		ad_statloop = 0.0f;
+		float ad_statloop = 0.0f;
 		// while(ad_statloop < ad_MAX_AMMOARRAY) {
-		for (;;)
+		while (frame.turn () && (ad_statloop < qk::ad_MAX_AMMOARRAY))
 		{
-			frame.loop ();
-			if (!(ad_statloop < qk::ad_MAX_AMMOARRAY))
-				break;
 			// ad_shellqty[ad_statloop] = ad_nailqty[ad_statloop] = 0;
 			game::ref (G->ad_nailqty, ad_statloop) = 0.0f;
 			game::ref (G->ad_shellqty, ad_statloop) = 0.0f;
@@ -353,12 +349,10 @@ void ad_ammostats_phase1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ammostats_phase1);
-	float ad_as_shadaxe, ad_as_windowmaker, ad_as_plasmagun;
-	int ad_entlist;
 	// ad_as_wpnqty = ad_as_shadaxe = ad_as_plasmagun = ad_as_windowmaker = 0;
-	ad_as_windowmaker = 0.0f;
-	ad_as_plasmagun = 0.0f;
-	ad_as_shadaxe = 0.0f;
+	float ad_as_windowmaker = 0.0f;
+	float ad_as_plasmagun = 0.0f;
+	float ad_as_shadaxe = 0.0f;
 	G->ad_as_wpnqty = 0.0f;
 	// ad_as_artsuit = ad_as_artpent = ad_as_artinv = ad_as_artquad = 0;
 	G->ad_as_artquad = 0.0f;
@@ -372,13 +366,10 @@ void ad_ammostats_phase1 (Ent self)
 	// sprint(self.owner, "\bNo Type Ammo Weapon Name\b\n");
 	qc::sprint (self->owner, qstr::nl_3);
 	// ad_entlist = nextent(world);
-	ad_entlist = bi::nextent (G->world).ofs ();
+	int ad_entlist = bi::nextent (G->world).ofs ();
 	// while (ad_entlist) {
-	for (;;)
+	while (frame.turn () && ad_entlist)
 	{
-		frame.loop ();
-		if (!ad_entlist)
-			break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_WEAPON) {
 		if ((float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM) && (E (ad_entlist)->ad_classgroup == qk::ad_CG_WEAPON))
 		{
@@ -648,8 +639,6 @@ void ad_ammostats_phase2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ammostats_phase2);
-	float ad_mixedval;
-	int ad_entlist;
 	// ad_as_wpnqty = ad_as_backammo = 0;
 	G->ad_as_backammo = 0.0f;
 	G->ad_as_wpnqty = 0.0f;
@@ -658,13 +647,10 @@ void ad_ammostats_phase2 (Ent self)
 	// sprint(self.owner, "\b No Type  Qty L X R Ammo Name\b\n");
 	qc::sprint (self->owner, qstr::nl_5);
 	// ad_entlist = nextent(world);
-	ad_entlist = bi::nextent (G->world).ofs ();
+	int ad_entlist = bi::nextent (G->world).ofs ();
 	// while (ad_entlist) {
-	for (;;)
+	while (frame.turn () && ad_entlist)
 	{
-		frame.loop ();
-		if (!ad_entlist)
-			break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_AMMOITEM) {
 		if ((float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM) && (E (ad_entlist)->ad_classgroup == qk::ad_CG_AMMOITEM))
 		{
@@ -974,7 +960,7 @@ void ad_ammostats_phase2 (Ent self)
 				if ((E (ad_entlist)->ad_classtype == qk::ad_CT_AMMOITEMPACK) && (E (ad_entlist)->count == 0.0f))
 				{
 					// ad_mixedval = 0;
-					ad_mixedval = 0.0f;
+					float ad_mixedval = 0.0f;
 					// if (ad_entlist.ammo_shells > 0) ad_mixedval = ad_mixedval + 1;
 					if (E (ad_entlist)->ammo_shells > 0.0f)
 					{
@@ -1154,13 +1140,12 @@ void ad_ammostats_artsummary (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ammostats_artsummary);
-	float ad_artqty;
 	// sprint(ad_targ,   "--------------------------------------\n");
 	qc::sprint (ad_targ, qstr::nl_2);
 	// sprint(ad_targ, "\bArtifact Suit  Pent  InvR  Quad  Total\b\n");
 	qc::sprint (ad_targ, qstr::nl_8);
 	// ad_artqty = ad_as_artsuit + ad_as_artpent + ad_as_artinv + ad_as_artquad;
-	ad_artqty = ((G->ad_as_artsuit + G->ad_as_artpent) + G->ad_as_artinv) + G->ad_as_artquad;
+	float ad_artqty = ((G->ad_as_artsuit + G->ad_as_artpent) + G->ad_as_artinv) + G->ad_as_artquad;
 	// sprint(ad_targ, "Totals   ");
 	qc::sprint (ad_targ, qstr::totals);
 	// ad_zerofill_number(ad_targ, ad_as_artsuit, " ", " ", " ", "", "");
@@ -1191,7 +1176,6 @@ void ad_ammostats_phase3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ammostats_phase3);
-	int ad_entlist;
 	// ad_as_monqty = ad_as_monlist = ad_as_finalmonhp = ad_as_zombiehp = 0;
 	G->ad_as_zombiehp = 0.0f;
 	G->ad_as_finalmonhp = 0.0f;
@@ -1205,13 +1189,10 @@ void ad_ammostats_phase3 (Ent self)
 	G->ad_as_mondelay = 0.0f;
 	G->ad_as_monzombie = 0.0f;
 	// ad_entlist = nextent(world);
-	ad_entlist = bi::nextent (G->world).ofs ();
+	int ad_entlist = bi::nextent (G->world).ofs ();
 	// while (ad_entlist) {
-	for (;;)
+	while (frame.turn () && ad_entlist)
 	{
-		frame.loop ();
-		if (!ad_entlist)
-			break;
 		// if (ad_entlist.flags & ad_FL_MONSTER) {
 		if ((float)((int)E (ad_entlist)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
@@ -1329,8 +1310,6 @@ void ad_ammostats_phase4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ammostats_phase4);
-	float t0;
-	int ad_entlist;
 	// ad_as_armgrnqty = ad_as_armyelqty = ad_as_armredqty = ad_as_armhpqty = 0;
 	G->ad_as_armhpqty = 0.0f;
 	G->ad_as_armredqty = 0.0f;
@@ -1351,13 +1330,10 @@ void ad_ammostats_phase4 (Ent self)
 	G->ad_as_backarmsec = 0.0f;
 	G->ad_as_backarmqty = 0.0f;
 	// ad_entlist = nextent(world);
-	ad_entlist = bi::nextent (G->world).ofs ();
+	int ad_entlist = bi::nextent (G->world).ofs ();
 	// while (ad_entlist) {
-	for (;;)
+	while (frame.turn () && ad_entlist)
 	{
-		frame.loop ();
-		if (!ad_entlist)
-			break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_HEALTH) {
 		if ((float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM) && (E (ad_entlist)->ad_classgroup == qk::ad_CG_HEALTH))
 		{
@@ -1407,7 +1383,7 @@ void ad_ammostats_phase4 (Ent self)
 			}
 			// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classtype == ad_CT_ARMORITEMPACK) {
 		}
-		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
+		float t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
 		if (t0 && (t0 != 0.0f) && (E (ad_entlist)->ad_classtype == qk::ad_CT_ARMORITEMPACK))
 		{
 			// if (ad_entlist.armorvalue > 0) {
@@ -1537,8 +1513,6 @@ void ad_ammostats_phase5 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ammostats_phase5);
-	float ad_subtwbm, ad_subtsml, ad_subtlrg, ad_totalrock, ad_hpmon_ammo_ratio, ad_hparm_hpmon_ratio, ad_nozombammo,
-	    ad_nozombmonhp, ad_nobackammo, ad_shotgunstart, ad_nobackshell, ad_nobacknail, ad_nobackrock, ad_nobackcell;
 	// sprint(self.owner,   "--------------------------------------\n");
 	qc::sprint (self->owner, qstr::nl_2);
 	// sprint(self.owner, "\bSource        Shell  Nail  Rock   Cell\b\n");
@@ -1602,7 +1576,7 @@ void ad_ammostats_phase5 (Ent self)
 	// sprint(self.owner,"\n");
 	qc::sprint (self->owner, qstr::nl_4);
 	// ad_subtwbm = ad_shellqty[ad_AC_RESPAWN] + ad_nailqty[ad_AC_RESPAWN] + ad_rockqty[ad_AC_RESPAWN] + ad_cellqty[ad_AC_RESPAWN];
-	ad_subtwbm = ((G->ad_shellqty[3] + G->ad_nailqty[3]) + G->ad_rockqty[3]) + G->ad_cellqty[3];
+	float ad_subtwbm = ((G->ad_shellqty[3] + G->ad_nailqty[3]) + G->ad_rockqty[3]) + G->ad_cellqty[3];
 	// if (ad_subtwbm > 0) {
 	if (ad_subtwbm > 0.0f)
 	{
@@ -1694,7 +1668,7 @@ void ad_ammostats_phase5 (Ent self)
 	// sprint(self.owner,"\n");
 	qc::sprint (self->owner, qstr::nl_4);
 	// ad_totalrock = ad_rockqty[ad_AC_AMMOQTY] + ad_rockqty[ad_AC_BACKPACK] + ad_rockqty[ad_AC_WORLDSPN] + ad_rockqty[ad_AC_WEAPON] + ad_rockqty[ad_AC_MONSTER];
-	ad_totalrock = (((G->ad_rockqty[0] + G->ad_rockqty[4]) + G->ad_rockqty[7]) + G->ad_rockqty[5]) + G->ad_rockqty[6];
+	float ad_totalrock = (((G->ad_rockqty[0] + G->ad_rockqty[4]) + G->ad_rockqty[7]) + G->ad_rockqty[5]) + G->ad_rockqty[6];
 	// if (ad_totalrock < ad_as_monzombie)
 	if (ad_totalrock < G->ad_as_monzombie)
 	{
@@ -1822,9 +1796,9 @@ void ad_ammostats_phase5 (Ent self)
 	// sprint(self.owner, " \n");
 	qc::sprint (self->owner, qstr::nl_12);
 	// ad_subtsml = ad_shellqty[ad_AC_SMALLBOX] + ad_nailqty[ad_AC_SMALLBOX] + ad_rockqty[ad_AC_SMALLBOX] + ad_cellqty[ad_AC_SMALLBOX];
-	ad_subtsml = ((G->ad_shellqty[1] + G->ad_nailqty[1]) + G->ad_rockqty[1]) + G->ad_cellqty[1];
+	float ad_subtsml = ((G->ad_shellqty[1] + G->ad_nailqty[1]) + G->ad_rockqty[1]) + G->ad_cellqty[1];
 	// ad_subtlrg = ad_shellqty[ad_AC_LARGEBOX] + ad_nailqty[ad_AC_LARGEBOX] + ad_rockqty[ad_AC_LARGEBOX] + ad_cellqty[ad_AC_LARGEBOX];
-	ad_subtlrg = ((G->ad_shellqty[2] + G->ad_nailqty[2]) + G->ad_rockqty[2]) + G->ad_cellqty[2];
+	float ad_subtlrg = ((G->ad_shellqty[2] + G->ad_nailqty[2]) + G->ad_rockqty[2]) + G->ad_cellqty[2];
 	// sprint(self.owner, "Total  ");
 	qc::sprint (self->owner, qstr::total_2);
 	// ad_zerofill_number(self.owner, ad_subtsml, " ", " ", "", "", "");
@@ -1847,9 +1821,9 @@ void ad_ammostats_phase5 (Ent self)
 	// sprint(self.owner, "\b)    HPvMo  MonHP   Ammo Ratio\b\n");
 	qc::sprint (self->owner, qstr::nl_13);
 	// ad_hpmon_ammo_ratio = ad_as_finalammo / ad_as_finalmonhp;
-	ad_hpmon_ammo_ratio = G->ad_as_finalammo / G->ad_as_finalmonhp;
+	float ad_hpmon_ammo_ratio = G->ad_as_finalammo / G->ad_as_finalmonhp;
 	// ad_hparm_hpmon_ratio = (ad_as_hpfinal / ad_as_finalmonhp)*1000;
-	ad_hparm_hpmon_ratio = (G->ad_as_hpfinal / G->ad_as_finalmonhp) * 1000.0f;
+	float ad_hparm_hpmon_ratio = (G->ad_as_hpfinal / G->ad_as_finalmonhp) * 1000.0f;
 	// sprint(self.owner, "All Monsters ");
 	qc::sprint (self->owner, qstr::all_monsters);
 	// ad_lftos(self.owner, ad_hparm_hpmon_ratio, 2, 2, ad_BUFFER_SPRINT);
@@ -1872,9 +1846,9 @@ void ad_ammostats_phase5 (Ent self)
 	if (G->ad_as_monzombie > 0.0f)
 	{
 		// ad_nozombmonhp = ad_as_finalmonhp-ad_as_zombiehp;
-		ad_nozombmonhp = G->ad_as_finalmonhp - G->ad_as_zombiehp;
+		float ad_nozombmonhp = G->ad_as_finalmonhp - G->ad_as_zombiehp;
 		// ad_nozombammo = ad_as_finalammo - (ad_as_monzombie * ad_DAMAGE_PLAYGRENADE);
-		ad_nozombammo = G->ad_as_finalammo - (G->ad_as_monzombie * qk::ad_DAMAGE_PLAYGRENADE);
+		float ad_nozombammo = G->ad_as_finalammo - (G->ad_as_monzombie * qk::ad_DAMAGE_PLAYGRENADE);
 		// ad_hpmon_ammo_ratio = ad_nozombammo / ad_nozombmonhp;
 		ad_hpmon_ammo_ratio = ad_nozombammo / ad_nozombmonhp;
 		// ad_hparm_hpmon_ratio = (ad_as_hpfinal / ad_nozombmonhp)*1000;
@@ -1902,15 +1876,15 @@ void ad_ammostats_phase5 (Ent self)
 	if (G->ad_as_backammo == 1.0f)
 	{
 		// ad_nobackshell = ad_shellqty[ad_AC_BACKPACK] * ad_DAMAGE_SHELL;
-		ad_nobackshell = G->ad_shellqty[4] * qk::ad_DAMAGE_SHELL;
+		float ad_nobackshell = G->ad_shellqty[4] * qk::ad_DAMAGE_SHELL;
 		// ad_nobacknail = ad_nailqty[ad_AC_BACKPACK] * ad_DAMAGE_NGSPIKE;
-		ad_nobacknail = G->ad_nailqty[4] * qk::ad_DAMAGE_NGSPIKE;
+		float ad_nobacknail = G->ad_nailqty[4] * qk::ad_DAMAGE_NGSPIKE;
 		// ad_nobackrock = ad_rockqty[ad_AC_BACKPACK] * ad_DAMAGE_PLAYGRENADE;
-		ad_nobackrock = G->ad_rockqty[4] * qk::ad_DAMAGE_PLAYGRENADE;
+		float ad_nobackrock = G->ad_rockqty[4] * qk::ad_DAMAGE_PLAYGRENADE;
 		// ad_nobackcell = ad_cellqty[ad_AC_BACKPACK] * ad_DAMAGE_LGPLAYER;
-		ad_nobackcell = G->ad_cellqty[4] * qk::ad_DAMAGE_LGPLAYER;
+		float ad_nobackcell = G->ad_cellqty[4] * qk::ad_DAMAGE_LGPLAYER;
 		// ad_nobackammo = ad_nobackshell + ad_nobacknail + ad_nobackrock + ad_nobackcell;
-		ad_nobackammo = ((ad_nobackshell + ad_nobacknail) + ad_nobackrock) + ad_nobackcell;
+		float ad_nobackammo = ((ad_nobackshell + ad_nobacknail) + ad_nobackrock) + ad_nobackcell;
 		// ad_hpmon_ammo_ratio = (ad_as_finalammo - ad_nobackammo) / ad_as_finalmonhp;
 		ad_hpmon_ammo_ratio = (G->ad_as_finalammo - ad_nobackammo) / G->ad_as_finalmonhp;
 		// ad_hparm_hpmon_ratio = (ad_as_hpfinal / ad_as_finalmonhp)*1000;
@@ -1941,7 +1915,7 @@ void ad_ammostats_phase5 (Ent self)
 		qc::sprint (self->owner, qstr::nl_4);
 	}
 	// ad_shotgunstart = ad_FALSE;
-	ad_shotgunstart = 0.0f;
+	float ad_shotgunstart = 0.0f;
 	// if (ad_shellqty[ad_AC_SHOTSTART] == ad_FALSE && ad_shellqty[ad_AC_AMMOFINAL] > 0)
 	if ((G->ad_shellqty[8] == 0.0f) && (G->ad_shellqty[9] > 0.0f))
 	{
@@ -2028,8 +2002,6 @@ void ad_display_monsleft (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_monsleft);
-	float ad_entcount, ad_montotal, ad_monalive, ad_mondead;
-	int ad_entlist;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
 	if (qc::ad_impulse_activecameras (self) != 0.0f)
 	{
@@ -2043,10 +2015,10 @@ void ad_display_monsleft (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// ad_entcount = ad_montotal = ad_monalive = ad_mondead = 0;
-	ad_mondead = 0.0f;
-	ad_monalive = 0.0f;
-	ad_montotal = 0.0f;
-	ad_entcount = 0.0f;
+	float ad_mondead = 0.0f;
+	float ad_monalive = 0.0f;
+	float ad_montotal = 0.0f;
+	float ad_entcount = 0.0f;
 	// sprint(self, "\b[-- Monsters Alive and Kicking --]\b\n");
 	qc::sprint (self, qstr::nl_14);
 	// sprint(self, "--------------------------------------\n");
@@ -2054,13 +2026,10 @@ void ad_display_monsleft (Ent self)
 	// sprint(self, " No   HP D Classname + XYZ location\n");
 	qc::sprint (self, qstr::no_hp_d_classname_xyz_location);
 	// ad_entlist = nextent(world);
-	ad_entlist = bi::nextent (G->world).ofs ();
+	int ad_entlist = bi::nextent (G->world).ofs ();
 	// while (ad_entlist) {
-	for (;;)
+	while (frame.turn () && ad_entlist)
 	{
-		frame.loop ();
-		if (!ad_entlist)
-			break;
 		// ad_entcount = ad_entcount + 1;
 		ad_entcount = ad_entcount + 1.0f;
 		// if (ad_entlist.flags & ad_FL_MONSTER || ad_entlist.ad_bossflag) {
@@ -2716,11 +2685,8 @@ void ad_display_secrets (Ent self)
 		return;
 	}
 	// while (ad_secloc_cam.enemy) {
-	for (;;)
+	while (frame.turn () && E (G->ad_secloc_cam)->enemy)
 	{
-		frame.loop ();
-		if (!E (G->ad_secloc_cam)->enemy)
-			break;
 		// ad_secloc_cam.count = ad_secloc_cam.count + 1;
 		G->ad_secloc_cam.set (&qfields::count, E (G->ad_secloc_cam)->count + 1.0f);
 		// ad_secloc_cam.enemy.cnt = ad_secloc_cam.count;

@@ -143,8 +143,6 @@ void ad_ClientDeBuff ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ClientDeBuff);
-	float t1;
-	float t0;
 	// if (!(self.flags & ad_FL_CLIENT)) return;
 	if (!QI ((float)((int)E (G->self)->flags & (int)qk::FL_CLIENT)))
 	{
@@ -168,8 +166,7 @@ void ad_ClientDeBuff ()
 			if (E (G->self)->ad_burning_qty > 0.0f)
 			{
 				// self.ad_burning_time = time + 1;
-				t1 = QF (QCPP_ADDRESS (G->self, fld::ad_burning_time, 484330));
-				QCPP_STOREP (QI (t1), QI (G->time + 1.0f));
+				QSETF (G->self, fld::ad_burning_time, 484330, G->time + 1.0f);
 				// if ((!self.ad_bleeding) && (!self.ad_poisoned)) {
 				if (!E (G->self)->ad_bleeding && !E (G->self)->ad_poisoned)
 				{
@@ -197,9 +194,7 @@ void ad_ClientDeBuff ()
 					game::self ().set (&qfields::ad_debuff_qty, E (G->self)->ad_burning_qty);
 				}
 				// self.ad_burning_qty = self.ad_burning_qty - self.ad_debuff_qty;
-				t0 = E (G->self)->ad_burning_qty - E (G->self)->ad_debuff_qty;
-				t1 = QF (QCPP_ADDRESS (G->self, fld::ad_burning_qty, 484367));
-				QCPP_STOREP (QI (t1), QI (t0));
+				QSETF (G->self, fld::ad_burning_qty, 484367, E (G->self)->ad_burning_qty - E (G->self)->ad_debuff_qty);
 				// ad_T_Damage (self, world, world, self.ad_debuff_qty, ad_NOARMOR);
 				qc::ad_T_Damage (G->self, G->world, G->world, E (G->self)->ad_debuff_qty, qk::ad_NOARMOR);
 			}
@@ -477,7 +472,6 @@ void ad_BleedDeBuff (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_BleedDeBuff);
-	float ad_pain_type;
 	// if (!(ad_targ.flags & ad_FL_CLIENT)) return;
 	if (!QI ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT)))
 	{
@@ -509,7 +503,7 @@ void ad_BleedDeBuff (Ent ad_targ)
 	// ad_targ.ad_bleeding_time = time + ad_map_bleedingdmg_z;
 	ad_targ.set (&qfields::ad_bleeding_time, G->time + G->ad_map_bleedingdmg.z);
 	// ad_pain_type = rint(random() * 3);
-	ad_pain_type = qbi::rint (qbi::random () * 3.0f);
+	float ad_pain_type = qbi::rint (qbi::random () * 3.0f);
 	// if (ad_pain_type < 1) sound (ad_targ, ad_CHAN_VOICE, "player/pain4.wav", 1, ad_ATTN_NORM);
 	if (ad_pain_type < 1.0f)
 	{
@@ -583,7 +577,6 @@ void ad_BurnDeBuff (Ent self, Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_BurnDeBuff);
-	float ad_debuffqty;
 	// if (VR_AD_BurnDebuff(ad_targ)) return;
 	if (qc::VR_AD_BurnDebuff (self, ad_targ) != 0.0f)
 	{
@@ -618,7 +611,7 @@ void ad_BurnDeBuff (Ent self, Ent ad_targ)
 		ad_targ.set (&qfields::ad_burning_time, -1.0f);
 	}
 	// ad_debuffqty = rint(5*ad_skill + 3 + 2*random());
-	ad_debuffqty = qbi::rint (((5.0f * G->ad_skill) + 3.0f) + (2.0f * qbi::random ()));
+	float ad_debuffqty = qbi::rint (((5.0f * G->ad_skill) + 3.0f) + (2.0f * qbi::random ()));
 	// ad_targ.ad_burning_qty = ad_targ.ad_burning_qty + ad_debuffqty;
 	ad_targ.set (&qfields::ad_burning_qty, E (ad_targ)->ad_burning_qty + ad_debuffqty);
 	// if (ad_targ.ad_burning_qty > ad_DEBUFF_BURN_MAX) ad_targ.ad_burning_qty = ad_DEBUFF_BURN_MAX;
@@ -644,7 +637,6 @@ void ad_PoisonDeBuff (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_PoisonDeBuff);
-	float ad_debuffqty;
 	// if ((ad_targ.flags & ad_FL_CLIENT) == ad_FALSE) return;
 	if ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT) == 0.0f)
 	{
@@ -661,7 +653,7 @@ void ad_PoisonDeBuff (Ent ad_targ)
 		return;
 	}
 	// ad_debuffqty = floor(ad_skill + 3 + 2*random());
-	ad_debuffqty = qbi::floor ((G->ad_skill + 3.0f) + (2.0f * qbi::random ()));
+	float ad_debuffqty = qbi::floor ((G->ad_skill + 3.0f) + (2.0f * qbi::random ()));
 	// if (ad_targ.ad_moditems & ad_IT_ARTAIRTANK) ad_debuffqty = floor(ad_debuffqty * 0.5);
 	if ((float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_ARTAIRTANK) != 0.0f)
 	{
@@ -695,9 +687,9 @@ void ad_ApplyFireDmg (Ent ad_targ, float ad_playdmg, float ad_mondmg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ApplyFireDmg);
-	float ad_reduction, ad_firedamage;
+	float ad_firedamage;
 	// ad_reduction = 0.2 + ad_skill * 0.1;
-	ad_reduction = 0.200000003f + (G->ad_skill * 0.100000001f);
+	float ad_reduction = 0.200000003f + (G->ad_skill * 0.100000001f);
 	// if (ad_targ.flags & ad_FL_MONSTER) ad_firedamage = ad_mondmg;
 	if ((float)((int)E (ad_targ)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{

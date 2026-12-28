@@ -99,7 +99,6 @@ game::Str MG3_RocketOgre_Sound (Ent self, float xWhich, game::Str xOwn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RocketOgre_Sound);
-	float r;
 	int ternary, ternary_77503;
 	// if(self.vr_mg3_mon != MG3_MON_ROCKET_OGRE)
 	if (self->vr_mg3_mon != qk::MG3_MON_ROCKET_OGRE)
@@ -108,7 +107,7 @@ game::Str MG3_RocketOgre_Sound (Ent self, float xWhich, game::Str xOwn)
 		return xOwn;
 	}
 	// float r = random() < 0.5;
-	r = qbi::random () < 0.5f;
+	float r = qbi::random () < 0.5f;
 	// if(xWhich == MG3_RO_IDLE_STAND || xWhich == MG3_RO_IDLE_RUN)
 	if ((xWhich == qk::MG3_RO_IDLE_STAND) || (xWhich == qk::MG3_RO_IDLE_RUN))
 	{
@@ -158,9 +157,8 @@ float MG3_RocketOgre_Flinches (Ent self, float xDamage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RocketOgre_Flinches);
 	float t1 = F (86367); // (read before written on a path: the VM's slot)
-	float t0;
 	// return self.vr_mg3_mon != MG3_MON_ROCKET_OGRE || random() * 200 <= xDamage;
-	t0 = self->vr_mg3_mon != qk::MG3_MON_ROCKET_OGRE;
+	float t0 = self->vr_mg3_mon != qk::MG3_MON_ROCKET_OGRE;
 	if (!QI (t0))
 	{
 		t1 = qbi::random () * 200.0f;
@@ -174,8 +172,6 @@ void MG3_OgreMissileTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_OgreMissileTouch);
-	float damg;
-	glm::vec3 v0, v1;
 	// if(other == self.owner)
 	if (G->other == E (G->self)->owner)
 	{
@@ -211,7 +207,7 @@ void MG3_OgreMissileTouch ()
 		return;
 	}
 	// float damg = 40;
-	damg = 40.0f;
+	float damg = 40.0f;
 	// if(other.health)
 	if (E (G->other)->health != 0.0f)
 	{
@@ -237,8 +233,8 @@ void MG3_OgreMissileTouch ()
 	}
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), damg, G->other);
 	// self.origin = self.origin - 8 * normalize(self.velocity);
-	v0 = E (G->self)->origin;
-	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
+	glm::vec3 v0 = E (G->self)->origin;
+	glm::vec3 v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
@@ -256,13 +252,10 @@ void MG3_OgreFireRocket (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_OgreFireRocket);
-	float offset, t;
-	int missile;
-	glm::vec3 lead, at, v;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// float offset = self.vr_mg3_volley * 64;
-	offset = self->vr_mg3_volley * 64.0f;
+	float offset = self->vr_mg3_volley * 64.0f;
 	// if(random() > 0.5)
 	if (qbi::random () > 0.5f)
 	{
@@ -270,21 +263,21 @@ void MG3_OgreFireRocket (Ent self)
 		offset = 0.0f - offset;
 	}
 	// float t = vlen(self.enemy.origin - self.origin) / 1200;
-	t = qbi::vlen (E (self->enemy)->origin - self->origin) / 1200.0f;
+	float t = qbi::vlen (E (self->enemy)->origin - self->origin) / 1200.0f;
 	// vector lead = self.enemy.velocity;
-	lead = E (self->enemy)->velocity;
+	glm::vec3 lead = E (self->enemy)->velocity;
 	// lead_z = 0;
 	lead.z = 0.0f;
 	// vector at = self.enemy.origin + '0 0 -8' + t * lead;
-	at = (E (self->enemy)->origin + glm::vec3 (0.0f, 0.0f, -8.0f)) + (t * lead);
+	glm::vec3 at = (E (self->enemy)->origin + glm::vec3 (0.0f, 0.0f, -8.0f)) + (t * lead);
 	// vector v = normalize(at - (self.origin + '0 0 16') + v_right * offset) * 600;
-	v = qbi::normalize ((at - (self->origin + glm::vec3 (0.0f, 0.0f, 16.0f))) + (G->v_right * offset)) * 600.0f;
+	glm::vec3 v = qbi::normalize ((at - (self->origin + glm::vec3 (0.0f, 0.0f, 16.0f))) + (G->v_right * offset)) * 600.0f;
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sgun1_wav, 1.0f, qk::ATTN_NORM);
 	// entity missile = spawn();
-	missile = bi::spawn ().ofs ();
+	int missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
 	// missile.movetype = MOVETYPE_FLYMISSILE;

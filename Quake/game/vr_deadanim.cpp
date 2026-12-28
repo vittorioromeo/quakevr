@@ -81,9 +81,8 @@ float VR_DeadAnim_AiThink (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadAnim_AiThink);
-	int f;
 	// void() f = e.think;
-	f = E (e)->think.num ();
+	int f = E (e)->think.num ();
 	// if(!f || f == SUB_Null)
 	if ((!(f)) || (f == game::Fn (fnum::SUB_Null).num ()))
 	{
@@ -195,8 +194,6 @@ void VR_DeadAnim_Frame ()
 {
 	QCPP_ENTERF (19746);
 	float t1 = F (86936); // (read before written on a path: the VM's slot)
-	float ai, t0;
-	int e;
 	// if(!cvar_hget(cvarh_vr_debug_deadanim))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_debug_deadanim)))
 	{
@@ -205,14 +202,14 @@ void VR_DeadAnim_Frame ()
 		return;
 	}
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		QCPP_LOOP ();
 		if (!e)
 			break;
 		// if(!VR_DeadAnim_IsDead(e) || !e.modelindex)
-		t0 = !qc::VR_DeadAnim_IsDead (Ent (e));
+		float t0 = !qc::VR_DeadAnim_IsDead (Ent (e));
 		if (!QI (t0))
 		{
 			t1 = !E (e)->modelindex;
@@ -240,7 +237,7 @@ void VR_DeadAnim_Frame ()
 				QSETF (e, fld::vr_da_moved, 639418, 0.0f);
 			}
 			// float ai = VR_DeadAnim_AiThink(e);
-			ai = qc::VR_DeadAnim_AiThink (Ent (e));
+			float ai = qc::VR_DeadAnim_AiThink (Ent (e));
 			// if(ai && e.nextthink > 0)
 			if (ai && (E (e)->nextthink > 0.0f))
 			{
@@ -282,22 +279,17 @@ Ent VR_DeadAnim_Nearest (Ent self, float xLive)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadAnim_Nearest);
-	float bestDist, t0;
 	int ternary;
-	int best, m;
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestDist = 100000;
-	bestDist = 100000.0f;
+	float bestDist = 100000.0f;
 	// for(entity m = nextent(world); m; m = nextent(m))
-	m = bi::nextent (G->world).ofs ();
-	for (;;)
+	int m = bi::nextent (G->world).ofs ();
+	while (frame.turn () && m)
 	{
-		frame.loop ();
-		if (!m)
-			break;
 		// if((m.flags & FL_MONSTER) && m.modelindex && (xLive ? !VR_DeadAnim_IsDead(m) : VR_DeadAnim_IsDead(m)) &&
-		t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER) && E (m)->modelindex;
+		float t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER) && E (m)->modelindex;
 		if (QI (t0))
 		{
 			ternary = xLive != 0.0f ? QI (!qc::VR_DeadAnim_IsDead (Ent (m))) : QI (qc::VR_DeadAnim_IsDead (Ent (m)));
@@ -321,9 +313,6 @@ Ent VR_DeadAnim_Nearest (Ent self, float xLive)
 void VR_DeadAnim_Test (float xMode)
 {
 	QCPP_ENTERF (19748);
-	float n, ternary, r, t0;
-	int e, m, oself;
-	glm::vec3 dir;
 	// if(xMode == 20 || xMode == 21 || xMode == 22)
 	if ((xMode == 20.0f) || (xMode == 21.0f) || (xMode == 22.0f))
 	{
@@ -337,9 +326,9 @@ void VR_DeadAnim_Test (float xMode)
 	if (xMode == 1.0f)
 	{
 		// float n = 0;
-		n = 0.0f;
+		float n = 0.0f;
 		// for(entity e = nextent(world); e; e = nextent(e))
-		e = bi::nextent (G->world).ofs ();
+		int e = bi::nextent (G->world).ofs ();
 		for (;;)
 		{
 			QCPP_LOOP ();
@@ -351,9 +340,9 @@ void VR_DeadAnim_Test (float xMode)
 				// n = n + 1;
 				n = n + 1.0f;
 				// e.classname, e.vr_da_dead ? time - e.vr_da_dead : -1, e.frame, VR_DeadAnim_AiThink(e), e.vr_headless,
-				ternary = E (e)->vr_da_dead != 0.0f ? G->time - E (e)->vr_da_dead : -1.0f;
+				float ternary = E (e)->vr_da_dead != 0.0f ? G->time - E (e)->vr_da_dead : -1.0f;
 				// isragdoll(e), e.vr_da_warned));
-				t0 = qc::VR_DeadAnim_AiThink (Ent (e));
+				float t0 = qc::VR_DeadAnim_AiThink (Ent (e));
 				bi::isragdoll (Ent (e));
 				bi::dprint (bi::sprintf (qstr::deadanim_s_dead_1f_s_frame,
 				                         E (e)->classname.bits (),
@@ -374,7 +363,7 @@ void VR_DeadAnim_Test (float xMode)
 		return;
 	}
 	// entity m = VR_DeadAnim_Nearest(xMode != 5 && xMode != 7);
-	m = qc::VR_DeadAnim_Nearest (game::self (), float ((xMode != 5.0f) && (xMode != 7.0f))).ofs ();
+	int m = qc::VR_DeadAnim_Nearest (game::self (), float ((xMode != 5.0f) && (xMode != 7.0f))).ofs ();
 	// if(m == world)
 	if (m == G->world.ofs ())
 	{
@@ -385,14 +374,14 @@ void VR_DeadAnim_Test (float xMode)
 		return;
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// float r = 0;
-	r = 0.0f;
+	float r = 0.0f;
 	// if(xMode == 2 || xMode == 3)
 	if ((xMode == 2.0f) || (xMode == 3.0f))
 	{
 		// vector dir = m.origin - self.origin;
-		dir = E (m)->origin - E (G->self)->origin;
+		glm::vec3 dir = E (m)->origin - E (G->self)->origin;
 		// dir_z = 0;
 		dir.z = 0.0f;
 		// if(xMode == 2)
@@ -552,12 +541,10 @@ void VR_DeadAnim_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadAnim_TestFrame);
-	float ask;
-	int p;
 	// VR_DeadLeap_Frame();
 	qc::VR_DeadLeap_Frame ();
 	// float ask = cvar_hget(cvarh_vr_deadanim_test);
-	ask = qbi::cvar_hget (G->cvarh_vr_deadanim_test);
+	float ask = qbi::cvar_hget (G->cvarh_vr_deadanim_test);
 	// if(!ask)
 	if (!QI (ask))
 	{
@@ -567,7 +554,7 @@ void VR_DeadAnim_TestFrame ()
 	// cvar_set("vr_deadanim_test", "0");
 	bi::cvar_set (qstr::vr_deadanim_test, qstr::n0);
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{

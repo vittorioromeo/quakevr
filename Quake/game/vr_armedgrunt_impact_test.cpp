@@ -252,19 +252,15 @@ float VR_AGIT_Swing (Ent p, Ent g_, float t, float bang)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGIT_Swing);
-	float t90;
-	int t91, t92, t93;
-	float t1;
-	float speed, each, t0, t2, t3;
-	glm::vec3 mid, back, far_, v0;
+	float t0;
 	// vector mid = p.origin + VR_AGIT_Side() * VR_AGIT_ARM + '0 0 24';
-	v0 = E (p)->origin;
+	glm::vec3 v0 = E (p)->origin;
 	QSETV (OFS_RETURN, qc::VR_AGIT_Side ());
-	mid = (v0 + (QV (OFS_RETURN) * qk::VR_AGIT_ARM)) + glm::vec3 (0.0f, 0.0f, 24.0f);
+	glm::vec3 mid = (v0 + (QV (OFS_RETURN) * qk::VR_AGIT_ARM)) + glm::vec3 (0.0f, 0.0f, 24.0f);
 	// vector back = mid - vr_agit_fw * 32; // (a good swing's way: your grip gets the body up to speed before your hand arrives)
-	back = mid - (G->vr_agit_fw * 32.0f);
+	glm::vec3 back = mid - (G->vr_agit_fw * 32.0f);
 	// vector far = mid + vr_agit_fw * 72;
-	far_ = mid + (G->vr_agit_fw * 72.0f);
+	glm::vec3 far_ = mid + (G->vr_agit_fw * 72.0f);
 	// if(vr_agit_swing >= 4 && cvar_hget(cvarh_vr_agrunt_debug) >= 2)
 	if ((G->vr_agit_swing >= 4.0f) && (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.0f))
 	{
@@ -273,20 +269,20 @@ float VR_AGIT_Swing (Ent p, Ent g_, float t, float bang)
 		// VR_AGT_Print(sprintf("hand %.0f off the wall, its body %.0f; ahead %.1f units (solid %g) normal %v, reach %g share %g", (vr_agit_wall - p.handpos) * vr_agit_fw,
 		t0 = qdot (G->vr_agit_wall - E (p)->handpos, G->vr_agit_fw);
 		// (vr_agit_wall - g.origin) * vr_agit_fw, trace_fraction * 128, trace_startsolid, trace_plane_normal,
-		t1 = qdot (G->vr_agit_wall - E (g_)->origin, G->vr_agit_fw);
-		t2 = G->trace_fraction * 128.0f;
+		float t1 = qdot (G->vr_agit_wall - E (g_)->origin, G->vr_agit_fw);
+		float t2 = G->trace_fraction * 128.0f;
 		// cvar_hget(cvarh_vr_agrunt_fall_impact_reach), cvar_hget(cvarh_vr_agrunt_fall_impact_held)));
-		t3 = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_impact_reach);
-		t90 = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_impact_held);
+		float t3 = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_impact_reach);
+		float t90 = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_impact_held);
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (qstr::hand_0f_off_the_wall_its, t0, t1, t2, G->trace_startsolid, G->trace_plane_normal, t3, t90)
 		        .bits ())));
 	}
 	// float speed = cvar_hget(cvarh_scratch3) > 0 ? cvar_hget(cvarh_scratch3) : VR_AGIT_HAND; // (scratch3: the hand's m/s)
-	speed = qbi::cvar_hget (G->cvarh_scratch3) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch3) : qk::VR_AGIT_HAND;
+	float speed = qbi::cvar_hget (G->cvarh_scratch3) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch3) : qk::VR_AGIT_HAND;
 	// float each = vlen(far - back) / (speed * VRMetersToUnits()); // s a swing's way
 	t0 = qbi::vlen (far_ - back);
-	each = t0 / (speed * qc::VRMetersToUnits ());
+	float each = t0 / (speed * qc::VRMetersToUnits ());
 	// if(vr_agit_swing == 0)
 	if (G->vr_agit_swing == 0.0f)
 	{
@@ -311,7 +307,7 @@ float VR_AGIT_Swing (Ent p, Ent g_, float t, float bang)
 		// vr_agit_held = VR_AG_HeldByHand(g);
 		G->vr_agit_held = qc::VR_AG_HeldByHand (g_);
 		// VR_AGT_Print(sprintf("%s: taken %g, up %.0f units", VR_AGIT_Name(vr_agit_case), vr_agit_held, g.origin_z - p.origin_z));
-		t91 = qc::VR_AGIT_Name (G->vr_agit_case).id ();
+		int t91 = qc::VR_AGIT_Name (G->vr_agit_case).id ();
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (qstr::s_taken_g_up_0f_units, QF (t91), G->vr_agit_held, E (g_)->origin.z - E (p)->origin.z).bits ())));
 		// VR_AGIT_HandTo(back, 0.5);
@@ -325,7 +321,7 @@ float VR_AGIT_Swing (Ent p, Ent g_, float t, float bang)
 		if ((G->vr_agit_swing == 3.0f) && (t >= 1.0f))
 		{
 			// VR_AGT_Print(sprintf("%s: swung from %.0f units off the wall, up %.0f, at %g m/s", VR_AGIT_Name(vr_agit_case),
-			t92 = qc::VR_AGIT_Name (G->vr_agit_case).id ();
+			int t92 = qc::VR_AGIT_Name (G->vr_agit_case).id ();
 			// (vr_agit_wall - g.origin) * vr_agit_fw, g.origin_z - p.origin_z, speed));
 			qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::s_swung_from_0f_units_off,
 			                                        QF (t92),
@@ -344,7 +340,7 @@ float VR_AGIT_Swing (Ent p, Ent g_, float t, float bang)
 			if (G->vr_agit_swing == 4.0f && t >= (1.0f + each))
 			{
 				// VR_AGT_Print(sprintf("%s: swung to %.0f units off the wall", VR_AGIT_Name(vr_agit_case), (vr_agit_wall - g.origin) * vr_agit_fw));
-				t93 = qc::VR_AGIT_Name (G->vr_agit_case).id ();
+				int t93 = qc::VR_AGIT_Name (G->vr_agit_case).id ();
 				qc::VR_AGT_Print (Str (QI (
 				    bi::sprintf (qstr::s_swung_to_0f_units_off, QF (t93), qdot (G->vr_agit_wall - E (g_)->origin, G->vr_agit_fw))
 				        .bits ())));
@@ -379,28 +375,25 @@ float VR_AGIT_Press (Ent p, Ent g_, float t, float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGIT_Press);
-	int t90;
-	float part, u, press;
-	glm::vec3 way, to, at;
 	// float part = c == VR_AGIT_PRESS + 1 ? 1 : c == VR_AGIT_PRESS + 2 ? 8 : 0;
-	part = c == 10.0f ? 1.0f : (c == 11.0f ? 8.0f : 0.0f);
+	float part = c == 10.0f ? 1.0f : (c == 11.0f ? 8.0f : 0.0f);
 	// part = cvar_hget(cvarh_scratch2) > 0 ? cvar_hget(cvarh_scratch2) - 1 : part; // (scratch2 n: part n - 1)
 	part = qbi::cvar_hget (G->cvarh_scratch2) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch2) - 1.0f : part;
 	// part = cvar_hget(cvarh_scratch2) < 0 ? vr_agit_round : part; // (scratch2 -1, with scratch4: each round the next part)
 	part = qbi::cvar_hget (G->cvarh_scratch2) < 0.0f ? G->vr_agit_round : part;
 	// float u = VRMetersToUnits();
-	u = qc::VRMetersToUnits ();
+	float u = qc::VRMetersToUnits ();
 	// vector way = c == VR_AGIT_PRESS_WALL ? vr_agit_fw : '0 0 -1';
-	way = c == qk::VR_AGIT_PRESS_WALL ? G->vr_agit_fw : glm::vec3 (0.0f, 0.0f, -1.0f);
+	glm::vec3 way = c == qk::VR_AGIT_PRESS_WALL ? G->vr_agit_fw : glm::vec3 (0.0f, 0.0f, -1.0f);
 	// if(vr_agit_phase == 0)
 	if (G->vr_agit_phase == 0.0f)
 	{
 		// vector to = c == VR_AGIT_PRESS_WALL ? vr_agit_fw : g.origin - p.origin;
-		to = c == qk::VR_AGIT_PRESS_WALL ? G->vr_agit_fw : E (g_)->origin - E (p)->origin;
+		glm::vec3 to = c == qk::VR_AGIT_PRESS_WALL ? G->vr_agit_fw : E (g_)->origin - E (p)->origin;
 		// to_z = 0;
 		to.z = 0.0f;
 		// vector at = g.origin - normalize(to) * 28; // (you step up to it)
-		at = E (g_)->origin - (qbi::normalize (to) * 28.0f);
+		glm::vec3 at = E (g_)->origin - (qbi::normalize (to) * 28.0f);
 		// at_z = p.origin_z;
 		at.z = E (p)->origin.z;
 		// setorigin(p, at);
@@ -442,7 +435,7 @@ float VR_AGIT_Press (Ent p, Ent g_, float t, float c)
 	if ((G->vr_agit_phase == 3.0f) && (t >= 0.600000024f))
 	{
 		// float press = cvar_hget(cvarh_scratch3) > 0 ? cvar_hget(cvarh_scratch3) : 2; // (scratch3: the press's m/s)
-		press = qbi::cvar_hget (G->cvarh_scratch3) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch3) : 2.0f;
+		float press = qbi::cvar_hget (G->cvarh_scratch3) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch3) : 2.0f;
 		// VR_AGIT_HandTo(p.handpos + way * 16, 16 / (press * u));
 		qc::VR_AGIT_HandTo (E (p)->handpos + (way * 16.0f), 16.0f / (press * u));
 		// vr_agit_phase = 4;
@@ -456,7 +449,7 @@ float VR_AGIT_Press (Ent p, Ent g_, float t, float c)
 		// vr_agit_held = VR_AG_HeldByHand(g);
 		G->vr_agit_held = qc::VR_AG_HeldByHand (g_);
 		// VR_AGT_Print(sprintf("%s: part %g taken %g, health %g, your hand %.0f up from your feet", VR_AGIT_Name(c), part, vr_agit_held, g.health,
-		t90 = qc::VR_AGIT_Name (c).id ();
+		int t90 = qc::VR_AGIT_Name (c).id ();
 		// p.handpos_z - p.absmin_z));
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (qstr::s_part_g_taken_g_health,
@@ -489,18 +482,17 @@ void VR_AGIT_HeadCheck (Ent p, Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGIT_HeadCheck);
 	int far_, near_;
-	glm::vec3 over, in;
 	// entity oldself = self;
 	// self = p;
 	{
 		const SelfScope selfScope (p);
 		// vector over = g.origin + '13 5 28';
-		over = E (g_)->origin + glm::vec3 (13.0f, 5.0f, 28.0f);
+		glm::vec3 over = E (g_)->origin + glm::vec3 (13.0f, 5.0f, 28.0f);
 		// entity far = VR_Headbutt_Target(over, normalize(g.origin - over));
 		QSETV (OFS_RETURN, qbi::normalize (E (g_)->origin - over));
 		far_ = qc::VR_Headbutt_Target (game::self (), over, QV (OFS_RETURN)).ofs ();
 		// vector in = g.origin + '0 0 12';
-		in = E (g_)->origin + glm::vec3 (0.0f, 0.0f, 12.0f);
+		glm::vec3 in = E (g_)->origin + glm::vec3 (0.0f, 0.0f, 12.0f);
 		// entity near = VR_Headbutt_Target(in, '0 0 -1');
 		near_ = qc::VR_Headbutt_Target (game::self (), in, glm::vec3 (0.0f, 0.0f, -1.0f)).ofs ();
 		// self = oldself;
@@ -516,43 +508,35 @@ void VR_AGIT_FindWall (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGIT_FindWall);
-	float k, d, flat, i;
-	glm::vec3 fw, at, o, v0, v1;
 	// for(float k = 0; k < 8; k++)
-	k = 0.0f;
-	for (;;)
+	float k = 0.0f;
+	while (frame.turn () && (k < 8.0f))
 	{
-		frame.loop ();
-		if (!(k < 8.0f))
-			break;
 		// makevectors('0 1 0' * (p.angles_y + k * 45));
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (E (p)->angles.y + (k * 45.0f)));
 		// vector fw = v_forward;
-		fw = G->v_forward;
+		glm::vec3 fw = G->v_forward;
 		// traceline(p.origin, p.origin + fw * 3000, TRUE, p);
 		bi::traceline (E (p)->origin, E (p)->origin + (fw * 3000.0f), 1.0f, p);
 		// vector at = trace_endpos;
-		at = G->trace_endpos;
+		glm::vec3 at = G->trace_endpos;
 		// float d = trace_fraction * 3000;
-		d = G->trace_fraction * 3000.0f;
+		float d = G->trace_fraction * 3000.0f;
 		// vr_agit_fw = fw;
 		G->vr_agit_fw = fw;
 		// vr_agit_wall = at;
 		G->vr_agit_wall = at;
 		// float flat = (d >= 100 && d < 2900);
-		flat = (d >= 100.0f) && (d < 2900.0f);
+		float flat = (d >= 100.0f) && (d < 2900.0f);
 		// for(float i = 0; i < 9 && flat; i++)
-		i = 0.0f;
-		for (;;)
+		float i = 0.0f;
+		while (frame.turn () && (i < 9.0f) && flat)
 		{
-			frame.loop ();
-			if (!((i < 9.0f) && flat))
-				break;
 			// vector o = p.origin + VR_AGIT_Side() * (floor(i / 3) - 1) * 48 + '0 0 1' * ((i - floor(i / 3) * 3) * 32 - 16);
-			v0 = E (p)->origin;
-			v1 = qc::VR_AGIT_Side ();
+			glm::vec3 v0 = E (p)->origin;
+			glm::vec3 v1 = qc::VR_AGIT_Side ();
 			v0 = v0 + ((v1 * (qbi::floor (i / 3.0f) - 1.0f)) * 48.0f);
-			o = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * (((i - (qbi::floor (i / 3.0f) * 3.0f)) * 32.0f) - 16.0f));
+			glm::vec3 o = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * (((i - (qbi::floor (i / 3.0f) * 3.0f)) * 32.0f) - 16.0f));
 			// traceline(o, o + fw * 3000, TRUE, p);
 			bi::traceline (o, o + (fw * 3000.0f), 1.0f, p);
 			// flat = (fabs(trace_fraction * 3000 - d) < 8);
@@ -632,23 +616,19 @@ void VR_AGIT_Ledge ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGIT_Ledge);
-	int t90, t91, t92;
-	float t1;
-	float u, c, t, fell, t0;
-	int p, g_, ternary_77527, ternary_77528, ternary_77529;
-	glm::vec3 at, oldpos;
+	int ternary_77527, ternary_77528;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// float u = VRMetersToUnits();
-	u = qc::VRMetersToUnits ();
+	float u = qc::VRMetersToUnits ();
 	// float c = vr_agit_lc;
-	c = G->vr_agit_lc;
+	float c = G->vr_agit_lc;
 	// vector at = c == 1 ? '112 400 72' : (c == 2 || c == 5) ? '16 -310 120' : '112 -160 304';
-	at = c == 1.0f
-	         ? glm::vec3 (112.0f, 400.0f, 72.0f)
-	         : ((c == 2.0f) || float (c == 5.0f) ? glm::vec3 (16.0f, -310.0f, 120.0f) : glm::vec3 (112.0f, -160.0f, 304.0f));
+	glm::vec3 at = c == 1.0f ? glm::vec3 (112.0f, 400.0f, 72.0f)
+	                         : ((c == 2.0f) || float (c == 5.0f) ? glm::vec3 (16.0f, -310.0f, 120.0f)
+	                                                             : glm::vec3 (112.0f, -160.0f, 304.0f));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -686,7 +666,7 @@ void VR_AGIT_Ledge ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 40);
-		t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 40.0f).ofs ();
+		int t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 40.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// setorigin(g, at);
@@ -729,7 +709,7 @@ void VR_AGIT_Ledge ()
 		               1.0f,
 		               Ent (g_));
 		// VR_AGT_Print(sprintf("%s: at %v, on the floor %g, the ground past its edge %.0f units below it", VR_AGIT_LedgeName(c), g.origin,
-		t91 = qc::VR_AGIT_LedgeName (c).id ();
+		int t91 = qc::VR_AGIT_LedgeName (c).id ();
 		// (g.flags & FL_ONGROUND) != 0, g.absmin_z - trace_endpos_z));
 		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::s_at_v_on_the_floor,
 		                                        QF (t91),
@@ -738,7 +718,7 @@ void VR_AGIT_Ledge ()
 		                                        E (g_)->absmin.z - G->trace_endpos.z)
 		                               .bits ())));
 		// vector oldpos = g.origin;
-		oldpos = E (g_)->origin;
+		glm::vec3 oldpos = E (g_)->origin;
 		// entity oldself = self;
 		// self = p;
 		{
@@ -752,7 +732,7 @@ void VR_AGIT_Ledge ()
 			// self = oldself;
 		}
 		// VR_AGT_Print(sprintf("%s: shoved: down %g, stagger %g, velocity %v", VR_AGIT_LedgeName(c), g.vr_knockdown, g.vr_kd_stagger, g.velocity));
-		t92 = qc::VR_AGIT_LedgeName (c).id ();
+		int t92 = qc::VR_AGIT_LedgeName (c).id ();
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (qstr::s_shoved_down_g_stagger_g, QF (t92), E (g_)->vr_knockdown, E (g_)->vr_kd_stagger, E (g_)->velocity)
 		        .bits ())));
@@ -773,7 +753,7 @@ void VR_AGIT_Ledge ()
 	if (G->vr_agt_step == 2.0f)
 	{
 		// float t = time - vr_agit_t0;
-		t = G->time - G->vr_agit_t0;
+		float t = G->time - G->vr_agit_t0;
 		// vr_agit_lowest = min(vr_agit_lowest, g.origin_z);
 		G->vr_agit_lowest = qbi::min_ (G->vr_agit_lowest, E (g_)->origin.z);
 		// if(!g.vr_ag_prop && vr_agit_drop_at == 0)
@@ -795,7 +775,7 @@ void VR_AGIT_Ledge ()
 			        .bits ())));
 		}
 		// float fell = vr_agit_lz - vr_agit_lowest;
-		fell = G->vr_agit_lz - G->vr_agit_lowest;
+		float fell = G->vr_agit_lz - G->vr_agit_lowest;
 		// if(vr_agit_drop_at == 0 && t < 7 && vr_agit_still < 40)
 		if ((G->vr_agit_drop_at == 0.0f) && (t < 7.0f) && (G->vr_agit_still < 40.0f))
 		{
@@ -804,10 +784,10 @@ void VR_AGIT_Ledge ()
 		}
 		// VR_AGIT_LedgeName(c), vr_agit_drop_at > 0 ? sprintf("dropped at %.2f s", vr_agit_drop_at - vr_agit_t0) : "kept", fell, g.health,
 		I (OFS_RETURN) = qc::VR_AGIT_LedgeName (c).id ();
-		t1 = F (OFS_RETURN);
+		float t1 = F (OFS_RETURN);
 		if (G->vr_agit_drop_at > 0.0f)
 		{
-			t0 = bi::sprintf (qstr::dropped_at_2f_s, G->vr_agit_drop_at - G->vr_agit_t0).bits ();
+			float t0 = bi::sprintf (qstr::dropped_at_2f_s, G->vr_agit_drop_at - G->vr_agit_t0).bits ();
 			ternary_77527 = QI (t0);
 		}
 		else
@@ -832,7 +812,7 @@ void VR_AGIT_Ledge ()
 		}
 		else
 		{
-			ternary_77529 = c == 5.0f ? QI (G->vr_agit_drop_at == 0.0f) : QI (G->vr_agit_drop_at > 0.0f);
+			int ternary_77529 = c == 5.0f ? QI (G->vr_agit_drop_at == 0.0f) : QI (G->vr_agit_drop_at > 0.0f);
 			ternary_77528 = QI (QF (ternary_77529) && (fell >= 64.0f));
 		}
 		qc::VR_AGT_Check (Str (QI (t1)), QF (ternary_77528));
@@ -865,11 +845,10 @@ void VR_AGIT_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGIT_Frame);
-	int t90, t91, t94;
 	float t1;
-	float u, c, wallcase, off, right, t, over, most, wants, dropped, hard, alone, t0, t6;
-	int p, g_, w, k, ternary_77531;
-	glm::vec3 stand, side, to, v0;
+	float t0, t6;
+	int ternary_77531;
+	glm::vec3 v0;
 	// if(mapname == "vrclimb")
 	if (QCPP_SEQ (G->mapname, qstr::vrclimb))
 	{
@@ -889,13 +868,13 @@ void VR_AGIT_Frame ()
 		return;
 	}
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// float u = VRMetersToUnits();
-	u = qc::VRMetersToUnits ();
+	float u = qc::VRMetersToUnits ();
 	// float c = vr_agit_case;
-	c = G->vr_agit_case;
+	float c = G->vr_agit_case;
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -937,41 +916,35 @@ void VR_AGIT_Frame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// for(entity w = find(world, classname, "thrown_weapon"); w != world; w = find(world, classname, "thrown_weapon"))
-		w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
-		for (;;)
+		int w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+		while (frame.turn () && (w != G->world.ofs ()))
 		{
-			frame.loop ();
-			if (!(w != G->world.ofs ()))
-				break;
 			// remove(w);
 			bi::remove (Ent (w));
 			// }
 			w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 		}
 		// for(entity k = find(world, classname, "vr_wornpack"); k != world; k = find(world, classname, "vr_wornpack"))
-		k = bi::find (G->world, fld::classname, qstr::vr_wornpack).ofs ();
-		for (;;)
+		int k = bi::find (G->world, fld::classname, qstr::vr_wornpack).ofs ();
+		while (frame.turn () && (k != G->world.ofs ()))
 		{
-			frame.loop ();
-			if (!(k != G->world.ofs ()))
-				break;
 			// remove(k);
 			bi::remove (Ent (k));
 			// }
 			k = bi::find (G->world, fld::classname, qstr::vr_wornpack).ofs ();
 		}
 		// float wallcase = c == VR_AGIT_WALL || c == VR_AGIT_BANG;
-		wallcase = (c == qk::VR_AGIT_WALL) || (c == qk::VR_AGIT_BANG);
+		float wallcase = (c == qk::VR_AGIT_WALL) || (c == qk::VR_AGIT_BANG);
 		// float off = c == VR_AGIT_BANG ? 40 : (vlen(vr_agit_wall - vr_agit_home) > 900 ? 900 : vlen(vr_agit_wall - vr_agit_home) - 16);
-		off = c == qk::VR_AGIT_BANG
-		          ? 40.0f
-		          : (qbi::vlen (G->vr_agit_wall - G->vr_agit_home) > 900.0f
-		                 ? 900.0f
-		                 : qbi::vlen (G->vr_agit_wall - G->vr_agit_home) - 16.0f);
+		float off = c == qk::VR_AGIT_BANG
+		                ? 40.0f
+		                : (qbi::vlen (G->vr_agit_wall - G->vr_agit_home) > 900.0f
+		                       ? 900.0f
+		                       : qbi::vlen (G->vr_agit_wall - G->vr_agit_home) - 16.0f);
 		// off = wallcase ? min(off, 240) : off;
 		off = wallcase != 0.0f ? qbi::min_ (off, 240.0f) : off;
 		// vector stand = vr_agit_wall - vr_agit_fw * off;
-		stand = G->vr_agit_wall - (G->vr_agit_fw * off);
+		glm::vec3 stand = G->vr_agit_wall - (G->vr_agit_fw * off);
 		// stand_z = vr_agit_home_z;
 		stand.z = G->vr_agit_home.z;
 		// if(c == VR_AGIT_BANG)
@@ -985,17 +958,17 @@ void VR_AGIT_Frame ()
 		if (c == qk::VR_AGIT_SWING)
 		{
 			// vector side = VR_AGIT_Side();
-			side = qc::VR_AGIT_Side ();
+			glm::vec3 side = qc::VR_AGIT_Side ();
 			// traceline(stand, stand + side * 2000, TRUE, p);
 			bi::traceline (stand, stand + (side * 2000.0f), 1.0f, Ent (p));
 			// float right = trace_fraction * 2000;
-			right = G->trace_fraction * 2000.0f;
+			float right = G->trace_fraction * 2000.0f;
 			// traceline(stand, stand - side * 2000, TRUE, p);
 			bi::traceline (stand, stand - (side * 2000.0f), 1.0f, Ent (p));
 			// stand = stand + side * (right - trace_fraction * 2000) * 0.5;
 			stand = stand + ((side * (right - (G->trace_fraction * 2000.0f))) * 0.5f);
 			// VR_AGT_Print(sprintf("%s: the side walls %.0f units off", VR_AGIT_Name(c), (right + trace_fraction * 2000) * 0.5));
-			t90 = qc::VR_AGIT_Name (c).id ();
+			int t90 = qc::VR_AGIT_Name (c).id ();
 			qc::VR_AGT_Print (Str (QI (
 			    bi::sprintf (qstr::s_the_side_walls_0f_units, QF (t90), (right + (G->trace_fraction * 2000.0f)) * 0.5f)
 			        .bits ())));
@@ -1007,7 +980,7 @@ void VR_AGIT_Frame ()
 		// VR_AGIT_HandTo(p.origin + '0 0 8', 0); // (out of any wall the last case left it in)
 		qc::VR_AGIT_HandTo (E (p)->origin + glm::vec3 (0.0f, 0.0f, 8.0f), 0.0f);
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, (c == VR_AGIT_BANG || c == VR_AGIT_SWING) ? 40 : 110);
-		t91 = qc::VR_AGT_Spawn (4.0f, (c == qk::VR_AGIT_BANG) || (c == WID_SHOTGUN) ? 40.0f : 110.0f).ofs ();
+		int t91 = qc::VR_AGT_Spawn (4.0f, (c == qk::VR_AGIT_BANG) || (c == WID_SHOTGUN) ? 40.0f : 110.0f).ofs ();
 		g_ = t91;
 		G->vr_agt_grunt = Ent (t91);
 		// if(c == VR_AGIT_BANG || c == VR_AGIT_SWING)
@@ -1119,7 +1092,7 @@ void VR_AGIT_Frame ()
 		return;
 	}
 	// float t = time - vr_agit_t0;
-	t = G->time - G->vr_agit_t0;
+	float t = G->time - G->vr_agit_t0;
 	// if(vr_agit_drop_at == 0 && !g.vr_ag_prop)
 	if ((G->vr_agit_drop_at == 0.0f) && QCPP_ENOT (E (g_)->vr_ag_prop))
 	{
@@ -1127,7 +1100,7 @@ void VR_AGIT_Frame ()
 		G->vr_agit_drop_at = G->time;
 	}
 	// float over = FALSE;
-	over = 0.0f;
+	float over = 0.0f;
 	// if(vr_agit_drop_at > 0)
 	if (G->vr_agit_drop_at > 0.0f)
 	{
@@ -1191,7 +1164,7 @@ void VR_AGIT_Frame ()
 			}
 			else
 			{
-				to = E (g_)->origin - E (p)->origin;
+				glm::vec3 to = E (g_)->origin - E (p)->origin;
 				// to_z = 0;
 				to.z = 0.0f;
 				// if(p.flags & FL_ONGROUND)
@@ -1242,13 +1215,13 @@ void VR_AGIT_Frame ()
 		qc::VR_AGT_Print (qstr::press_it_died_before_the_press);
 	}
 	// float most = cvar_hget(cvarh_vr_agrunt_fall_keep_impact) * u;
-	most = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact) * u;
+	float most = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact) * u;
 	// float wants = (c >= VR_AGIT_FALL && c < VR_AGIT_PRESS);
-	wants = (c >= qk::VR_AGIT_FALL) && (c < qk::VR_AGIT_PRESS);
+	float wants = (c >= qk::VR_AGIT_FALL) && (c < qk::VR_AGIT_PRESS);
 	// float dropped = vr_agit_drop_at > 0;
-	dropped = G->vr_agit_drop_at > 0.0f;
+	float dropped = G->vr_agit_drop_at > 0.0f;
 	// float hard = g.vr_ag_fall_hit >= most;
-	hard = E (g_)->vr_ag_fall_hit >= most;
+	float hard = E (g_)->vr_ag_fall_hit >= most;
 	// localcmd("-grabmain\n");
 	bi::localcmd (qstr::grabmain_nl_2);
 	// if(c == VR_AGIT_PRESS_WALL && !vr_agit_held)
@@ -1256,7 +1229,7 @@ void VR_AGIT_Frame ()
 	if ((c == qk::VR_AGIT_PRESS_WALL) && t1)
 	{
 		// VR_AGT_Print(sprintf("impact %s: NOT RUN, no grip (health %g to %g)", VR_AGIT_Name(c), vr_agit_health, g.health));
-		t94 = qc::VR_AGIT_Name (c).id ();
+		int t94 = qc::VR_AGIT_Name (c).id ();
 		qc::VR_AGT_Print (
 		    Str (QI (bi::sprintf (qstr::impact_s_not_run_no_grip, QF (t94), G->vr_agit_health, E (g_)->health).bits ())));
 		// else if(c >= VR_AGIT_PRESS)
@@ -1318,7 +1291,7 @@ void VR_AGIT_Frame ()
 	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;
 	// float alone = cvar_hget(cvarh_scratch1) > 0;
-	alone = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f;
+	float alone = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f;
 	// if((vr_agit_case >= VR_AGIT_CASES || alone) && vr_agit_round + 1 < cvar_hget(cvarh_scratch4))
 	t0 = (G->vr_agit_case >= qk::VR_AGIT_CASES) || alone;
 	if (QI (t0))

@@ -199,7 +199,6 @@ void ad_cent_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_cent_fire);
-	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_cent_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_cent_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -212,10 +211,10 @@ void ad_cent_fire (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_vec = ad_SUB_orgEnemyTarget() - '0 0 12';
-	ad_vec = qc::ad_SUB_orgEnemyTarget (self) - glm::vec3 (0.0f, 0.0f, 12.0f);
+	glm::vec3 ad_vec = qc::ad_SUB_orgEnemyTarget (self) - glm::vec3 (0.0f, 0.0f, 12.0f);
 	// ad_vec = normalize(ad_vec - self.origin);
 	ad_vec = qbi::normalize (ad_vec - self->origin);
 	// ad_launch_plasma(ad_org, ad_vec, ad_CT_MONCENTURION, ad_SPEED_PLASMA);
@@ -298,7 +297,6 @@ void ad_cent_crash (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_cent_crash);
-	glm::vec3 v0;
 	// if (self.state) {
 	if (self->state != 0.0f)
 	{
@@ -311,7 +309,7 @@ void ad_cent_crash (Ent self)
 		}
 		else
 		{
-			v0 = self->origin;
+			glm::vec3 v0 = self->origin;
 			v0 = v0 + qc::ad_vecrand (0.0f, 32.0f, 1.0f);
 			self.set (&qfields::oldorigin, v0);
 			// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, self.oldorigin, "");

@@ -284,7 +284,6 @@ void kill_earthquake ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::kill_earthquake);
-	int eq;
 	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
@@ -292,7 +291,7 @@ void kill_earthquake ()
 		return;
 	}
 	// eq = find(world, classname, "earthquake");
-	eq = bi::find (G->world, fld::classname, qstr::earthquake).ofs ();
+	int eq = bi::find (G->world, fld::classname, qstr::earthquake).ofs ();
 	// if(eq != world)
 	if (eq != G->world.ofs ())
 	{

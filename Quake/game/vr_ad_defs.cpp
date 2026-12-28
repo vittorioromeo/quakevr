@@ -57,9 +57,9 @@ float AD_UpgradeScope ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_UpgradeScope);
-	float s, ternary;
+	float ternary;
 	// float s = cvar_hget(cvarh_vr_ad_upgrades);
-	s = qbi::cvar_hget (G->cvarh_vr_ad_upgrades);
+	float s = qbi::cvar_hget (G->cvarh_vr_ad_upgrades);
 	// return (s == 1 && cvar_hget(cvarh_vr_ad_everywhere)) ? 2 : s;
 	if (s == 1.0f && qbi::cvar_hget (G->cvarh_vr_ad_everywhere))
 	{

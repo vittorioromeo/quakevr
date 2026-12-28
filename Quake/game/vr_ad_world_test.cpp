@@ -77,29 +77,22 @@ void AD_WorldTest (float request, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_WorldTest);
-	int t90;
 	float t10 = F (86619); // (read before written on a path: the VM's slot)
-	float best, d, savedbits, estate, mode, count, physical, savedflags, savedbits_77524, savedhotspot, bits, oldflags,
-	    oldgrav, ladders, cfg, mode_77542, t9;
-	int os, oo, button, b, prop, b_77519, donor, bag, b_77522, placed, ladder, flat;
-	glm::vec3 savedhand, savedrot, savedhand_77526, firstsize, wall, n, lo, hi;
+	float t9;
 	// entity os = self, oo = other;
-	os = G->self.ofs ();
-	oo = G->other.ofs ();
+	int os = G->self.ofs ();
+	int oo = G->other.ofs ();
 	// if(request == 61)
 	if (request == 61.0f)
 	{
 		// entity button = world;
-		button = G->world.ofs ();
+		int button = G->world.ofs ();
 		// float best = 999999;
-		best = 999999.0f;
+		float best = 999999.0f;
 		// for(entity b = find(world, classname, "func_button"); b; b = find(b, classname, "func_button"))
-		b = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
-		for (;;)
+		int b = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
+		while (frame.turn () && b)
 		{
-			frame.loop ();
-			if (!b)
-				break;
 			// if(b.ad_classtype != ad_CT_FUNCBUTTON || b.max_health) continue;
 			if ((E (b)->ad_classtype != qk::ad_CT_FUNCBUTTON) || E (b)->max_health)
 			{
@@ -107,7 +100,7 @@ void AD_WorldTest (float request, Ent p)
 			}
 			else
 			{
-				d = qbi::vlen (((E (b)->absmin + E (b)->absmax) * 0.5f) - glm::vec3 (338.0f, 314.0f, -312.0f));
+				float d = qbi::vlen (((E (b)->absmin + E (b)->absmax) * 0.5f) - glm::vec3 (338.0f, 314.0f, -312.0f));
 				// if(d < best) { best = d; button = b; }
 				if (d < best)
 				{
@@ -125,17 +118,17 @@ void AD_WorldTest (float request, Ent p)
 			return;
 		}
 		// float savedbits = p.vrbits0;
-		savedbits = E (p)->vrbits0;
+		float savedbits = E (p)->vrbits0;
 		// vector savedhand = p.handpos, savedrot = p.handrot;
-		savedhand = E (p)->handpos;
-		savedrot = E (p)->handrot;
+		glm::vec3 savedhand = E (p)->handpos;
+		glm::vec3 savedrot = E (p)->handrot;
 		// p.vrbits0 |= QVR_VRBITS0_HANDSTRACKED;
 		p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)qk::QVR_VRBITS0_HANDSTRACKED));
 		// self = button; other = p;
 		G->self = Ent (button);
 		G->other = p;
 		// float estate = button.ad_estate;
-		estate = E (button)->ad_estate;
+		float estate = E (button)->ad_estate;
 		// (button.absmin + button.absmax)*0.5, button.target, button.handtouch == button_handtouch,
 		// button.vr_wpntouch == button_wpntouch, button.touch == button_touch_any));
 		bi::bprint (bi::sprintf (qstr::adworld_button_s_at_v_target,
@@ -146,12 +139,9 @@ void AD_WorldTest (float request, Ent p)
 		                         float (E (button)->vr_wpntouch == game::Fn (fnum::button_wpntouch)),
 		                         float (E (button)->touch == game::Fn (fnum::button_touch_any))));
 		// for(float mode = 0; mode < 4; ++mode)
-		mode = 0.0f;
-		for (;;)
+		float mode = 0.0f;
+		while (frame.turn () && (mode < 4.0f))
 		{
-			frame.loop ();
-			if (!(mode < 4.0f))
-				break;
 			// self = button; other = p;
 			G->self = Ent (button);
 			G->other = p;
@@ -186,7 +176,7 @@ void AD_WorldTest (float request, Ent p)
 			}
 			else
 			{
-				prop = bi::spawn ().ofs ();
+				int prop = bi::spawn ().ofs ();
 				// prop.vr_rigid = 1; prop.movetype = MOVETYPE_TOSS; prop.velocity = '200 0 0'; prop.carry_letgo = p;
 				Ent (prop).set (&qfields::vr_rigid, 1.0f);
 				Ent (prop).set (&qfields::movetype, qk::MOVETYPE_TOSS);
@@ -256,15 +246,12 @@ void AD_WorldTest (float request, Ent p)
 	else if (request == 62.0f)
 	{
 		// float count = 0, physical = 0;
-		count = 0.0f;
-		physical = 0.0f;
+		float count = 0.0f;
+		float physical = 0.0f;
 		// for(entity b = nextent(world); b; b = nextent(b))
-		b_77519 = bi::nextent (G->world).ofs ();
-		for (;;)
+		int b_77519 = bi::nextent (G->world).ofs ();
+		while (frame.turn () && b_77519)
 		{
-			frame.loop ();
-			if (!b_77519)
-				break;
 			// if(b.ad_touch2 != ad_BackpackTouch || b.model == "") continue;
 			t9 = E (b_77519)->ad_touch2 != game::Fn (fnum::ad_BackpackTouch);
 			if (!QI (t9))
@@ -307,7 +294,7 @@ void AD_WorldTest (float request, Ent p)
 		// bprint(sprintf("adworld: map bags %g physical %g\n", count, physical));
 		bi::bprint (bi::sprintf (qstr::adworld_map_bags_g_physical_g, count, physical));
 		// entity donor = spawn(); donor.origin = p.origin + '64 0 24'; donor.ad_classtype = ad_CT_MONENFORCER;
-		donor = bi::spawn ().ofs ();
+		int donor = bi::spawn ().ofs ();
 		Ent (donor).set (&qfields::origin, E (p)->origin + glm::vec3 (64.0f, 0.0f, 24.0f));
 		Ent (donor).set (&qfields::ad_classtype, qk::ad_CT_MONENFORCER);
 		// donor.ammo_shells = 5;
@@ -317,14 +304,11 @@ void AD_WorldTest (float request, Ent p)
 		qc::ad_DropBackpack ();
 		bi::remove (Ent (donor));
 		// entity bag = world;
-		bag = G->world.ofs ();
+		int bag = G->world.ofs ();
 		// for(entity b = find(world, classname, "item_backpack"); b; b = find(b, classname, "item_backpack"))
-		b_77522 = bi::find (G->world, fld::classname, qstr::item_backpack).ofs ();
-		for (;;)
+		int b_77522 = bi::find (G->world, fld::classname, qstr::item_backpack).ofs ();
+		while (frame.turn () && b_77522)
 		{
-			frame.loop ();
-			if (!b_77522)
-				break;
 			// if(b.ad_classtype == ad_CT_AMMODROPPACK && b.ammo_shells == 5) bag = b;
 			t9 = E (b_77522)->ad_classtype == qk::ad_CT_AMMODROPPACK;
 			if (QI (t9))
@@ -346,11 +330,11 @@ void AD_WorldTest (float request, Ent p)
 			return;
 		}
 		// float savedflags = p.flags, savedbits = p.vrbits0, savedhotspot = p.mainhand_hotspot;
-		savedflags = E (p)->flags;
-		savedbits_77524 = E (p)->vrbits0;
-		savedhotspot = E (p)->mainhand_hotspot;
+		float savedflags = E (p)->flags;
+		float savedbits_77524 = E (p)->vrbits0;
+		float savedhotspot = E (p)->mainhand_hotspot;
 		// vector savedhand = p.handpos;
-		savedhand_77526 = E (p)->handpos;
+		glm::vec3 savedhand_77526 = E (p)->handpos;
 		// p.flags -= p.flags & FL_NOTARGET;
 		p.set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 		// p.vrbits0 |= QVR_VRBITS0_HANDSTRACKED;
@@ -389,14 +373,14 @@ void AD_WorldTest (float request, Ent p)
 		G->self = p;
 		qc::VR_Carry_HandFrame (qk::cVR_MainHand);
 		// VR_Carry_Held(p, cVR_MainHand) != world, p.weaponmodel, p.weaponmodel2));
-		t90 = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs ();
+		int t90 = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs ();
 		bi::bprint (bi::sprintf (qstr::adworld_holster_ammo_g_held_g,
 		                         E (p)->ammo_shells,
 		                         float (t90 != G->world.ofs ()),
 		                         E (p)->weaponmodel.bits (),
 		                         E (p)->weaponmodel2.bits ()));
 		// entity placed = spawn(); placed.classname = "item_backpack";
-		placed = bi::spawn ().ofs ();
+		int placed = bi::spawn ().ofs ();
 		Ent (placed).set (&qfields::classname, qstr::item_backpack);
 		// placed.origin = p.origin + '96 0 24'; placed.ammo_shells = 5;
 		Ent (placed).set (&qfields::origin, E (p)->origin + glm::vec3 (96.0f, 0.0f, 24.0f));
@@ -411,7 +395,7 @@ void AD_WorldTest (float request, Ent p)
 		Ent (placed).set (&qfields::ad_attack_finished, 0.0f);
 		qc::ad_item_on ();
 		// vector firstsize = placed.maxs - placed.mins;
-		firstsize = E (placed)->maxs - E (placed)->mins;
+		glm::vec3 firstsize = E (placed)->maxs - E (placed)->mins;
 		// ad_item_off(); ad_item_on();
 		qc::ad_item_off (game::self ());
 		qc::ad_item_on ();
@@ -435,7 +419,7 @@ void AD_WorldTest (float request, Ent p)
 	else if (request == 63.0f)
 	{
 		// entity ladder = find(world, classname, "trigger_ladder");
-		ladder = bi::find (G->world, fld::classname, qstr::trigger_ladder).ofs ();
+		int ladder = bi::find (G->world, fld::classname, qstr::trigger_ladder).ofs ();
 		// if(!ladder) { bprint("adworld: no ladder\n"); return; }
 		if (!ladder)
 		{
@@ -443,32 +427,26 @@ void AD_WorldTest (float request, Ent p)
 			return;
 		}
 		// float bits = p.vrbits0, oldflags = ladder.spawnflags, oldgrav = p.gravity;
-		bits = E (p)->vrbits0;
-		oldflags = E (ladder)->spawnflags;
-		oldgrav = E (p)->gravity;
+		float bits = E (p)->vrbits0;
+		float oldflags = E (ladder)->spawnflags;
+		float oldgrav = E (p)->gravity;
 		// float ladders = cvar_hget(cvarh_vr_climb_ladders); (vr_climb retired, tutpanels: cfg 1, once climbing off, is
 		// ladders off too)
-		ladders = qbi::cvar_hget (G->cvarh_vr_climb_ladders);
+		float ladders = qbi::cvar_hget (G->cvarh_vr_climb_ladders);
 		// p.vrbits0 |= QVR_VRBITS0_HANDSTRACKED;
 		p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)qk::QVR_VRBITS0_HANDSTRACKED));
 		// ladder.ad_bmodel_act = p;
 		Ent (ladder).set (&qfields::ad_bmodel_act, p);
 		// for(float cfg = 0; cfg < 3; ++cfg)
-		cfg = 0.0f;
-		for (;;)
+		float cfg = 0.0f;
+		while (frame.turn () && (cfg < 3.0f))
 		{
-			frame.loop ();
-			if (!(cfg < 3.0f))
-				break;
 			// cvar_set("vr_climb_ladders", cfg ? "0" : "1");
 			bi::cvar_set (qstr::vr_climb_ladders, Str (cfg != 0.0f ? qstr::n0.id () : qstr::n1.id ()));
 			// for(float mode = 0; mode < 2; ++mode)
-			mode_77542 = 0.0f;
-			for (;;)
+			float mode_77542 = 0.0f;
+			while (frame.turn () && (mode_77542 < 2.0f))
 			{
-				frame.loop ();
-				if (!(mode_77542 < 2.0f))
-					break;
 				// p.velocity = '21 0 -17'; p.button2 = 1; p.ad_onladder = ad_LADDER_NONE; p.gravity = oldgrav;
 				p.set (&qfields::velocity, glm::vec3 (21.0f, 0.0f, -17.0f));
 				p.set (&qfields::button2, 1.0f);
@@ -522,10 +500,10 @@ void AD_WorldTest (float request, Ent p)
 		// traceline(p.origin, p.origin + v_forward * 512, TRUE, p);
 		bi::traceline (E (p)->origin, E (p)->origin + (G->v_forward * 512.0f), 1.0f, p);
 		// vector wall = trace_endpos, n = trace_plane_normal;
-		wall = G->trace_endpos;
-		n = G->trace_plane_normal;
+		glm::vec3 wall = G->trace_endpos;
+		glm::vec3 n = G->trace_plane_normal;
 		// entity flat = spawn();
-		flat = bi::spawn ().ofs ();
+		int flat = bi::spawn ().ofs ();
 		// flat.classname = "vr_test_flatladder";
 		Ent (flat).set (&qfields::classname, qstr::vr_test_flatladder);
 		// flat.solid = SOLID_TRIGGER;
@@ -535,8 +513,8 @@ void AD_WorldTest (float request, Ent p)
 		// setorigin(flat, '0 0 0');
 		bi::setorigin (Ent (flat), glm::vec3 (0.0f, 0.0f, 0.0f));
 		// vector lo = wall - '16 16 0', hi = wall + '16 16 128';
-		lo = wall - glm::vec3 (16.0f, 16.0f, 0.0f);
-		hi = wall + glm::vec3 (16.0f, 16.0f, 128.0f);
+		glm::vec3 lo = wall - glm::vec3 (16.0f, 16.0f, 0.0f);
+		glm::vec3 hi = wall + glm::vec3 (16.0f, 16.0f, 128.0f);
 		// if(n_x > 0) { lo_x = wall_x; hi_x = wall_x + 24; } else { lo_x = wall_x - 24; hi_x = wall_x; }
 		if (n.x > 0.0f)
 		{

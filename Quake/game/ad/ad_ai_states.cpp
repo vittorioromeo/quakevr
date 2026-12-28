@@ -44,7 +44,6 @@ void ad_ai_stand ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_stand);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// self.ad_lastorigin = self.origin;  // Save for cinematic interpolation
 	game::self ().set (&qfields::ad_lastorigin, E (G->self)->origin);
 	// if (self.health < 1) return;  // Health < 0, no more standing
@@ -67,7 +66,7 @@ void ad_ai_stand ()
 		return;
 	}
 	// if (self.goalentity && time > self.ad_pausetime && self.ad_movespeed >= 0) {
-	t0 = E (G->self)->goalentity.ofs ();
+	int t0 = E (G->self)->goalentity.ofs ();
 	if (t0)
 	{
 		t1 = G->time > E (G->self)->ad_pausetime;
@@ -98,7 +97,6 @@ void ad_ai_walk (float ad_dist)
 	QVR_TRACY_SCOPE (tracyZone, "game: ad_ai_walk");
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_walk);
-	glm::vec3 ad_vertdiff;
 	// if (self.health < 1) return;  // Health < 0, no more walking
 	if (E (G->self)->health < 1.0f)
 	{
@@ -149,7 +147,7 @@ void ad_ai_walk (float ad_dist)
 				QSETF (G->self, fld::origin_z, 471861, E (G->self)->origin.z - E (G->self)->ad_move_elev);
 				// ad_vertdiff = '0 0 0';
 			}
-			ad_vertdiff = glm::vec3 (0.0f, 0.0f, 0.0f);
+			glm::vec3 ad_vertdiff = glm::vec3 (0.0f, 0.0f, 0.0f);
 			// ad_vertdiff_x = fabs(self.goalentity.origin_x - self.origin_x);
 			ad_vertdiff.x = qbi::fabs (E (E (G->self)->goalentity)->origin.x - E (G->self)->origin.x);
 			// ad_vertdiff_y = fabs(self.goalentity.origin_y - self.origin_y);

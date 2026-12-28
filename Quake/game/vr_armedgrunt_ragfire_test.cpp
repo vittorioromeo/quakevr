@@ -145,7 +145,6 @@ float VR_AGRF_C_ ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_C);
-	float k;
 	// if(!vr_agrf_mode)
 	if (!QI (G->vr_agrf_mode))
 	{
@@ -153,7 +152,7 @@ float VR_AGRF_C_ ()
 		return G->vr_agrf_case;
 	}
 	// float k = vr_agrf_case - 3 * floor(vr_agrf_case / 3);
-	k = G->vr_agrf_case - (3.0f * qbi::floor (G->vr_agrf_case / 3.0f));
+	float k = G->vr_agrf_case - (3.0f * qbi::floor (G->vr_agrf_case / 3.0f));
 	// return k == 0 ? 0 : (k == 1 ? 6 : 9);
 	if (k == 0.0f)
 	{
@@ -167,9 +166,8 @@ float VR_AGRF_Gun (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_Gun);
-	float n;
 	// float n = VR_AGRF_Firing();
-	n = qc::VR_AGRF_Firing ();
+	float n = qc::VR_AGRF_Firing ();
 	// if(c >= n)
 	if (c >= n)
 	{
@@ -185,9 +183,8 @@ float VR_AGRF_Pose (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_Pose);
-	float topples, k;
 	// float topples = VR_AGRF_GUNS * (VR_AGRF_POSES - 1) * VR_AGRF_ROUNDS;
-	topples = 24.0f;
+	float topples = 24.0f;
 	// if(c >= VR_AGRF_Firing())
 	if (c >= qc::VR_AGRF_Firing ())
 	{
@@ -201,7 +198,7 @@ float VR_AGRF_Pose (float c)
 		return 4.0f;
 	}
 	// float k = floor(c / VR_AGRF_GUNS);
-	k = qbi::floor (c / qk::VR_AGRF_GUNS);
+	float k = qbi::floor (c / qk::VR_AGRF_GUNS);
 	// return k - (VR_AGRF_POSES - 1) * floor(k / (VR_AGRF_POSES - 1));
 	return k - (4.0f * qbi::floor (k / 4.0f));
 }
@@ -222,9 +219,8 @@ float VR_AGRF_Round (float c)
 float VR_AGRF_Wid (float c)
 {
 	const FnFrame frame (fnum::VR_AGRF_Wid);
-	float gun;
 	// float gun = VR_AGRF_Gun(c);
-	gun = qc::VR_AGRF_Gun (c);
+	float gun = qc::VR_AGRF_Gun (c);
 	// if(gun == 1 || gun == 2) { return WID_NAILPISTOL; } // (a long gun lying muzzle down is held back: RAGFIRE.md, "Results")
 	if ((gun == 1.0f) || (gun == 2.0f))
 	{
@@ -296,10 +292,8 @@ Str VR_AGRF_Name (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_Name);
-	float gun, t0;
-	int g_;
 	// float gun = VR_AGRF_Gun(c);
-	gun = qc::VR_AGRF_Gun (c);
+	float gun = qc::VR_AGRF_Gun (c);
 	// if(gun == 3) { return "grunt rocket launcher (never)"; }
 	if (gun == 3.0f)
 	{
@@ -311,10 +305,10 @@ Str VR_AGRF_Name (float c)
 		return qstr::grunt_revolver_setting_off_never;
 	}
 	// string g = gun == 0 ? "grunt revolver" : gun == 1 ? "enforcer nail pistol" : "grunt nail pistol";
-	g_ = gun == 0.0f ? qstr::grunt_revolver.id ()
-	                 : (gun == 1.0f ? qstr::enforcer_nail_pistol.id () : qstr::grunt_nail_pistol.id ());
+	int g_ = gun == 0.0f ? qstr::grunt_revolver.id ()
+	                     : (gun == 1.0f ? qstr::enforcer_nail_pistol.id () : qstr::grunt_nail_pistol.id ());
 	// return sprintf("%s, %s%s", g, VR_AGRF_PoseName(VR_AGRF_Pose(c)), VR_AGRF_Round(c) ? ", round 2" : "");
-	t0 = qc::VR_AGRF_PoseName (qc::VR_AGRF_Pose (c)).bits ();
+	float t0 = qc::VR_AGRF_PoseName (qc::VR_AGRF_Pose (c)).bits ();
 	return bi::sprintf (qstr::s_s_s, g_, t0, qc::VR_AGRF_Round (c) != 0.0f ? qstr::round_2.id () : qstr::empty.id ());
 }
 
@@ -323,15 +317,11 @@ void VR_AGRF_Clear (float base)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_Clear);
-	float i;
 	// float i = 0;
-	i = 0.0f;
+	float i = 0.0f;
 	// while(i < VR_AGRF_BINS)
-	for (;;)
+	while (frame.turn () && (i < qk::VR_AGRF_BINS))
 	{
-		frame.loop ();
-		if (!(i < qk::VR_AGRF_BINS))
-			break;
 		// vr_agrf_hist[base + i] = 0;
 		game::ref (G->vr_agrf_hist, base + i) = 0.0f;
 		// i = i + 1;
@@ -346,12 +336,11 @@ void VR_AGRF_Add (float base, float ang)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_Add);
-	float b, t0, t1;
 	// float b = min(VR_AGRF_BINS - 1, floor(max(0, ang) / VR_AGRF_BIN));
-	b = qbi::min_ (59.0f, qbi::floor (qbi::max_ (0.0f, ang) / qk::VR_AGRF_BIN));
+	float b = qbi::min_ (59.0f, qbi::floor (qbi::max_ (0.0f, ang) / qk::VR_AGRF_BIN));
 	// vr_agrf_hist[base + b] = vr_agrf_hist[base + b] + 1;
-	t0 = base + b;
-	t1 = game::at (G->vr_agrf_hist, base + b) + 1.0f;
+	float t0 = base + b;
+	float t1 = game::at (G->vr_agrf_hist, base + b) + 1.0f;
 	game::ref (G->vr_agrf_hist, t0) = t1;
 	// };
 }
@@ -361,17 +350,13 @@ float VR_AGRF_Total (float base)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_Total);
-	float i, n;
 	// float i = 0;
-	i = 0.0f;
+	float i = 0.0f;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// while(i < VR_AGRF_BINS)
-	for (;;)
+	while (frame.turn () && (i < qk::VR_AGRF_BINS))
 	{
-		frame.loop ();
-		if (!(i < qk::VR_AGRF_BINS))
-			break;
 		// n = n + vr_agrf_hist[base + i];
 		n = n + game::at (G->vr_agrf_hist, base + i);
 		// i = i + 1;
@@ -387,9 +372,8 @@ float VR_AGRF_Quantile (float base, float q)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_Quantile);
-	float n, i, sum;
 	// float n = VR_AGRF_Total(base);
-	n = qc::VR_AGRF_Total (base);
+	float n = qc::VR_AGRF_Total (base);
 	// if(n <= 0)
 	if (n <= 0.0f)
 	{
@@ -397,15 +381,12 @@ float VR_AGRF_Quantile (float base, float q)
 		return -1.0f;
 	}
 	// float i = 0;
-	i = 0.0f;
+	float i = 0.0f;
 	// float sum = 0;
-	sum = 0.0f;
+	float sum = 0.0f;
 	// while(i < VR_AGRF_BINS)
-	for (;;)
+	while (frame.turn () && (i < qk::VR_AGRF_BINS))
 	{
-		frame.loop ();
-		if (!(i < qk::VR_AGRF_BINS))
-			break;
 		// sum = sum + vr_agrf_hist[base + i];
 		sum = sum + game::at (G->vr_agrf_hist, base + i);
 		// if(sum >= q * n)
@@ -427,10 +408,8 @@ float VR_AGRF_FaceAngle (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_FaceAngle);
-	float head, c;
-	glm::vec3 o, f, to, v0;
 	// float head = ragdolllimbs(g, 3);
-	head = bi::ragdolllimbs (g_, 3.0f);
+	float head = bi::ragdolllimbs (g_, 3.0f);
 	// if(head < 0 || !isragdoll(g))
 	if (head < 0.0f || !bi::isragdoll (g_))
 	{
@@ -438,14 +417,14 @@ float VR_AGRF_FaceAngle (Ent g_, Ent p)
 		return -1.0f;
 	}
 	// vector o = ragdollpoint(g, head, '0 0 0', 1);
-	o = bi::ragdollpoint (g_, head, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+	glm::vec3 o = bi::ragdollpoint (g_, head, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 	// vector f = normalize(ragdollpoint(g, head, '10 0 0', 1) - o);
-	f = qbi::normalize (bi::ragdollpoint (g_, head, glm::vec3 (10.0f, 0.0f, 0.0f), 1.0f) - o);
+	glm::vec3 f = qbi::normalize (bi::ragdollpoint (g_, head, glm::vec3 (10.0f, 0.0f, 0.0f), 1.0f) - o);
 	// vector to = normalize(p.origin + p.view_ofs - ragdollpoint(g, head, '0 0 0', 2));
-	v0 = E (p)->origin + E (p)->view_ofs;
-	to = qbi::normalize (v0 - bi::ragdollpoint (g_, head, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f));
+	glm::vec3 v0 = E (p)->origin + E (p)->view_ofs;
+	glm::vec3 to = qbi::normalize (v0 - bi::ragdollpoint (g_, head, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f));
 	// float c = f * to;
-	c = qdot (f, to);
+	float c = qdot (f, to);
 	// return atan2(vlen(to - f * c), c) * 57.29578;
 	return bi::atan2 (qbi::vlen (to - (f * c)), c) * 57.2957802f;
 }
@@ -455,41 +434,35 @@ void VR_AGRF_Summary ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_Summary);
-	float t93, t97;
-	int t90, t94;
-	float pose, all, base, fb, fm, i, s, shotBase, per10, sm, s90, cone, t0, t1, t2;
-	int fl;
+	float t0;
 	// float pose = 0;
-	pose = 0.0f;
+	float pose = 0.0f;
 	// float all = 0;
-	all = 0.0f;
+	float all = 0.0f;
 	// while(pose < VR_AGRF_POSES)
-	for (;;)
+	while (frame.turn () && (pose < qk::VR_AGRF_POSES))
 	{
-		frame.loop ();
-		if (!(pose < qk::VR_AGRF_POSES))
-			break;
 		// float base = VR_AGRF_BINS * (1 + pose);
-		base = qk::VR_AGRF_BINS * (1.0f + pose);
+		float base = qk::VR_AGRF_BINS * (1.0f + pose);
 		// all = all + VR_AGRF_Total(base);
 		all = all + qc::VR_AGRF_Total (base);
 		// VR_AGRF_PoseName(pose), VR_AGRF_Quantile(base, 0.5), VR_AGRF_Quantile(base, 0.9), VR_AGRF_Total(base)));
-		t90 = qc::VR_AGRF_PoseName (pose).id ();
+		int t90 = qc::VR_AGRF_PoseName (pose).id ();
 		t0 = QF (t90);
-		t1 = qc::VR_AGRF_Quantile (base, 0.5f);
-		t2 = qc::VR_AGRF_Quantile (base, 0.899999976f);
-		t93 = qc::VR_AGRF_Total (base);
+		float t1 = qc::VR_AGRF_Quantile (base, 0.5f);
+		float t2 = qc::VR_AGRF_Quantile (base, 0.899999976f);
+		float t93 = qc::VR_AGRF_Total (base);
 		qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::ragfire_summary_s_gun_angle_off, t0, t1, t2, t93).bits ())));
 		// float fb = VR_AGRF_BINS * (VR_AGRF_FACE + 1 + pose);
-		fb = qk::VR_AGRF_BINS * (8.0f + pose);
+		float fb = qk::VR_AGRF_BINS * (8.0f + pose);
 		// float fm = VR_AGRF_Quantile(fb, 0.5);
-		fm = qc::VR_AGRF_Quantile (fb, 0.5f);
+		float fm = qc::VR_AGRF_Quantile (fb, 0.5f);
 		// VR_AGRF_PoseName(pose), fm, VR_AGRF_Quantile(fb, 0.9), VR_AGRF_Total(fb));
-		t94 = qc::VR_AGRF_PoseName (pose).id ();
+		int t94 = qc::VR_AGRF_PoseName (pose).id ();
 		t0 = QF (t94);
 		t1 = qc::VR_AGRF_Quantile (fb, 0.899999976f);
 		F (OFS_RETURN) = qc::VR_AGRF_Total (fb);
-		fl = bi::sprintf (qstr::ragfire_summary_s_face_angle_off, t0, fm, t1, F (OFS_RETURN)).id ();
+		int fl = bi::sprintf (qstr::ragfire_summary_s_face_angle_off, t0, fm, t1, F (OFS_RETURN)).id ();
 		// if((pose == 0 || pose == 2 || pose == 3) && cvar_hget(cvarh_vr_agrunt_ragfire_head) > 0)
 		if (((pose == 0.0f) || (pose == 2.0f) || (pose == 3.0f)) &&
 		    (qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_head) > 0.0f))
@@ -509,23 +482,17 @@ void VR_AGRF_Summary ()
 	}
 	// }
 	// float i = 0;
-	i = 0.0f;
+	float i = 0.0f;
 	// while(i < VR_AGRF_BINS)
-	for (;;)
+	while (frame.turn () && (i < qk::VR_AGRF_BINS))
 	{
-		frame.loop ();
-		if (!(i < qk::VR_AGRF_BINS))
-			break;
 		// float s = 0;
-		s = 0.0f;
+		float s = 0.0f;
 		// pose = 0;
 		pose = 0.0f;
 		// while(pose < VR_AGRF_POSES)
-		for (;;)
+		while (frame.turn () && (pose < qk::VR_AGRF_POSES))
 		{
-			frame.loop ();
-			if (!(pose < qk::VR_AGRF_POSES))
-				break;
 			// s = s + vr_agrf_hist[VR_AGRF_BINS * (1 + pose) + i];
 			s = s + game::at (G->vr_agrf_hist, (qk::VR_AGRF_BINS * (1.0f + pose)) + i);
 			// pose = pose + 1;
@@ -539,21 +506,21 @@ void VR_AGRF_Summary ()
 	}
 	// }
 	// float shotBase = VR_AGRF_BINS * 6;
-	shotBase = 360.0f;
+	float shotBase = 360.0f;
 	// float per10 = vr_agrf_downtime > 0 ? 10 * vr_agrf_shots / vr_agrf_downtime : 0;
-	per10 = G->vr_agrf_downtime > 0.0f ? (10.0f * G->vr_agrf_shots) / G->vr_agrf_downtime : 0.0f;
+	float per10 = G->vr_agrf_downtime > 0.0f ? (10.0f * G->vr_agrf_shots) / G->vr_agrf_downtime : 0.0f;
 	// VR_AGRF_Quantile(0, 0.5), VR_AGRF_Quantile(0, 0.9), all, vr_agrf_shots, vr_agrf_downtime, per10));
 	t0 = qc::VR_AGRF_Quantile (0.0f, 0.5f);
-	t97 = qc::VR_AGRF_Quantile (0.0f, 0.899999976f);
+	float t97 = qc::VR_AGRF_Quantile (0.0f, 0.899999976f);
 	qc::VR_Test_Print (Str (QI (
 	    bi::sprintf (qstr::ragfire_summary_all_gun_angle_off, t0, t97, all, G->vr_agrf_shots, G->vr_agrf_downtime, per10)
 	        .bits ())));
 	// float sm = VR_AGRF_Quantile(shotBase, 0.5);
-	sm = qc::VR_AGRF_Quantile (shotBase, 0.5f);
+	float sm = qc::VR_AGRF_Quantile (shotBase, 0.5f);
 	// float s90 = VR_AGRF_Quantile(shotBase, 0.9);
-	s90 = qc::VR_AGRF_Quantile (shotBase, 0.899999976f);
+	float s90 = qc::VR_AGRF_Quantile (shotBase, 0.899999976f);
 	// float cone = cvar_hget(cvarh_vr_agrunt_ragfire_cone);
-	cone = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_cone);
+	float cone = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_cone);
 	// (The shots' median within 0.6 of the cone, no longer VR_AGRF_SHOT_MEDIAN's fixed 18: that was half of the cone's
 	// old 35. His promoted vr_agrunt_ragfire_cone 37.5 and ragrate's vr_agrunt_ragfire_rate 1 (more shots, each one let go
 	// anywhere in the wider cone) put it at 20, 66 shots; testfix1. 0.6 of 37.5: 22.5.)
@@ -571,18 +538,14 @@ void VR_AGRF_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRF_Frame);
-	float t90, t92;
-	int t91;
-	float b, ternary_77505, pose, fires, yaw, t, lying, shots, ok, fb, t0, t2;
+	float t0;
 	int ternary_77519;
-	int p, g_, name, why, angs, ternary_77522, t1;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// p.flags = p.flags | FL_GODMODE;
-	t1 = QCPP_ADDRESS (p, fld::flags, 739577);
-	QCPP_STOREP (t1, QI ((float)((int)E (p)->flags | (int)qk::FL_GODMODE)));
+	QSETF (p, fld::flags, 739577, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -609,13 +572,10 @@ void VR_AGRF_Frame ()
 			// cvar_set("vr_knockdown_time_max", "6");
 			bi::cvar_set (qstr::vr_knockdown_time_max, qstr::n6);
 			// float b = 0;
-			b = 0.0f;
+			float b = 0.0f;
 			// while(b < 13)
-			for (;;)
+			while (frame.turn () && (b < 13.0f))
 			{
-				frame.loop ();
-				if (!(b < 13.0f))
-					break;
 				// VR_AGRF_Clear(VR_AGRF_BINS * b);
 				qc::VR_AGRF_Clear (qk::VR_AGRF_BINS * b);
 				// b = b + 1;
@@ -634,7 +594,7 @@ void VR_AGRF_Frame ()
 			bi::localcmd (qstr::vr_raggoals_stats_reset_nl);
 		}
 		// if(vr_agrf_case >= VR_AGRF_Count())
-		t90 = qc::VR_AGRF_Count ();
+		float t90 = qc::VR_AGRF_Count ();
 		if (G->vr_agrf_case >= t90)
 		{
 			// if(vr_agrf_mode)
@@ -689,8 +649,8 @@ void VR_AGRF_Frame ()
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(VR_AGRF_Wid(VR_AGRF_C()), VR_AGRF_Round(VR_AGRF_C()) ? 120 : 80);
 		t0 = qc::VR_AGRF_Wid (qc::VR_AGRF_C_ ());
-		ternary_77505 = qc::VR_AGRF_Round (qc::VR_AGRF_C_ ()) != 0.0f ? 120.0f : 80.0f;
-		t91 = qc::VR_AGT_Spawn (t0, ternary_77505).ofs ();
+		float ternary_77505 = qc::VR_AGRF_Round (qc::VR_AGRF_C_ ()) != 0.0f ? 120.0f : 80.0f;
+		int t91 = qc::VR_AGT_Spawn (t0, ternary_77505).ofs ();
 		g_ = t91;
 		G->vr_agt_grunt = Ent (t91);
 		// g.health = 400; // (a landing's impact damage never kills it)
@@ -711,11 +671,11 @@ void VR_AGRF_Frame ()
 		return;
 	}
 	// string name = VR_AGRF_Name(VR_AGRF_C());
-	name = qc::VR_AGRF_Name (qc::VR_AGRF_C_ ()).id ();
+	int name = qc::VR_AGRF_Name (qc::VR_AGRF_C_ ()).id ();
 	// float pose = VR_AGRF_Pose(VR_AGRF_C());
-	pose = qc::VR_AGRF_Pose (qc::VR_AGRF_C_ ());
+	float pose = qc::VR_AGRF_Pose (qc::VR_AGRF_C_ ());
 	// float fires = VR_AGRF_Fires(VR_AGRF_C());
-	fires = qc::VR_AGRF_Fires (qc::VR_AGRF_C_ ());
+	float fires = qc::VR_AGRF_Fires (qc::VR_AGRF_C_ ());
 	// if(vr_agt_step == 1)
 	if (G->vr_agt_step == 1.0f)
 	{
@@ -727,7 +687,7 @@ void VR_AGRF_Frame ()
 		}
 		// float yaw = g.angles_y + (pose == 0 ? 180 : pose == 2 ? 90 : pose == 3 ? -90 : 0);
 		t0 = E (g_)->angles.y;
-		yaw = t0 + (pose == 0.0f ? 180.0f : (pose == 2.0f ? 90.0f : (pose == 3.0f ? -90.0f : 0.0f)));
+		float yaw = t0 + (pose == 0.0f ? 180.0f : (pose == 2.0f ? 90.0f : (pose == 3.0f ? -90.0f : 0.0f)));
 		// yaw = yaw + (VR_AGRF_Round(VR_AGRF_C()) ? 25 : 0);
 		yaw = yaw + (qc::VR_AGRF_Round (qc::VR_AGRF_C_ ()) != 0.0f ? 25.0f : 0.0f);
 		// makevectors('0 1 0' * yaw);
@@ -774,14 +734,14 @@ void VR_AGRF_Frame ()
 		return;
 	}
 	// float t = time - vr_agrf_t0;
-	t = G->time - G->vr_agrf_t0;
+	float t = G->time - G->vr_agrf_t0;
 	// float lying = (g.vr_knockdown == 1 && isragdoll(g) && !g.vr_kd_rise);
 	t0 = E (g_)->vr_knockdown == 1.0f;
 	if (QI (t0))
 	{
 		bi::isragdoll (Ent (g_));
 	}
-	lying = t0 && F (OFS_RETURN) && !E (g_)->vr_kd_rise;
+	float lying = t0 && F (OFS_RETURN) && !E (g_)->vr_kd_rise;
 	// if(lying)
 	if (lying != 0.0f)
 	{
@@ -822,7 +782,7 @@ void VR_AGRF_Frame ()
 			}
 		}
 	}
-	shots = E (g_)->vr_ag_rf_shots;
+	float shots = E (g_)->vr_ag_rf_shots;
 	// if(fires && vr_ag_rf_fired > vr_agrf_shots0)
 	if (fires && (G->vr_ag_rf_fired > G->vr_agrf_shots0))
 	{
@@ -834,7 +794,7 @@ void VR_AGRF_Frame ()
 		G->vr_agrf_shots0 = G->vr_ag_rf_fired;
 	}
 	// string why = "";
-	why = qstr::empty.id ();
+	int why = qstr::empty.id ();
 	// if(!g.vr_ag_prop)
 	if (!E (g_)->vr_ag_prop)
 	{
@@ -875,7 +835,7 @@ void VR_AGRF_Frame ()
 	{
 		ternary_77519 = !QI (fires) ? QI (shots == 0.0f) : QI ((pose != 0.0f) || (shots >= 1.0f));
 	}
-	ok = t0 && QF (ternary_77519);
+	float ok = t0 && QF (ternary_77519);
 	if (qc::VR_AGRF_Gun (qc::VR_AGRF_C_ ()) == 2.f)
 	{
 		Con_Printf ("ragfire depth pose %.0f: hand %.2f gun %.2f units, >1 for %.3f s (max 0.25)\n",
@@ -887,19 +847,19 @@ void VR_AGRF_Frame ()
 			ok = 0.f;
 	}
 	// float fb = VR_AGRF_BINS * VR_AGRF_FACE;
-	fb = 420.0f;
+	float fb = 420.0f;
 	// string angs = sprintf("gun angle median %.0f, p90 %.0f deg, face %.0f / %.0f", VR_AGRF_Quantile(0, 0.5),
 	// VR_AGRF_Quantile(0, 0.9), VR_AGRF_Quantile(fb, 0.5), VR_AGRF_Quantile(fb, 0.9));
 	t0 = qc::VR_AGRF_Quantile (0.0f, 0.5f);
-	t1 = QI (qc::VR_AGRF_Quantile (0.0f, 0.899999976f));
-	t2 = qc::VR_AGRF_Quantile (fb, 0.5f);
-	t92 = qc::VR_AGRF_Quantile (fb, 0.899999976f);
-	angs = bi::sprintf (qstr::gun_angle_median_0f_p90_0f, t0, t1, t2, t92).id ();
+	int t1 = QI (qc::VR_AGRF_Quantile (0.0f, 0.899999976f));
+	float t2 = qc::VR_AGRF_Quantile (fb, 0.5f);
+	float t92 = qc::VR_AGRF_Quantile (fb, 0.899999976f);
+	int angs = bi::sprintf (qstr::gun_angle_median_0f_p90_0f, t0, t1, t2, t92).id ();
 	// name, shots, t, vr_ag_rf_asked - vr_agrf_asked0, vr_ag_rf_blocked - vr_agrf_blocked0, angs,
 	t0 = G->vr_ag_rf_asked - G->vr_agrf_asked0;
 	t1 = QI (G->vr_ag_rf_blocked - G->vr_agrf_blocked0);
 	// why == "ok" ? "" : strcat(": ", why)), ok);
-	ternary_77522 = QCPP_SEQ (why, qstr::ok) ? qstr::empty.id () : bi::strcat (qstr::colon_space, Str (why)).id ();
+	int ternary_77522 = QCPP_SEQ (why, qstr::ok) ? qstr::empty.id () : bi::strcat (qstr::colon_space, Str (why)).id ();
 	qc::VR_AGT_Check (Str (QI (
 	                      bi::sprintf (qstr::ragfire_s_g_shots_as_a, name, shots, t, t0, t1, angs, ternary_77522).bits ())),
 	                  ok);

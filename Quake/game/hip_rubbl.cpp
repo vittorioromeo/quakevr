@@ -87,9 +87,8 @@ void hipThrowRubble (Ent self, Str rubblename)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hipThrowRubble);
-	int newent;
 	// newent = spawn();
-	newent = bi::spawn ().ofs ();
+	int newent = bi::spawn ().ofs ();
 	// newent.origin = self.origin;
 	Ent (newent).set (&qfields::origin, self->origin);
 	// setmodel(newent, rubblename);

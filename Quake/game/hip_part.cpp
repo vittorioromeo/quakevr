@@ -49,18 +49,15 @@ void particlefield_XZ (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_XZ);
-	float t90;
-	float t0, t9;
-	glm::vec3 pos, start, end;
 	// vector pos = '0 0 0';
-	pos = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 pos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if((self.spawnflags & USE_COUNT) &&
-	t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
-	t9 = t0 != 0.0f;
+	float t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
+	float t9 = t0 != 0.0f;
 	if (QI (t9))
 	{
 		// (counter_GetCount(other) != self.cnt))
-		t90 = qc::counter_GetCount (G->other);
+		float t90 = qc::counter_GetCount (G->other);
 		t9 = t90 != self->cnt;
 	}
 	if (t0 && t9)
@@ -83,27 +80,21 @@ void particlefield_XZ (Ent self)
 		return;
 	}
 	// start = self.dest1 + self.origin;
-	start = self->dest1 + self->origin;
+	glm::vec3 start = self->dest1 + self->origin;
 	// end   = self.dest2 + self.origin;
-	end = self->dest2 + self->origin;
+	glm::vec3 end = self->dest2 + self->origin;
 	// pos_y = start_y;
 	pos.y = start.y;
 	// pos_z = start_z;
 	pos.z = start.z;
 	// while(pos_z <= end_z)
-	for (;;)
+	while (frame.turn () && (pos.z <= end.z))
 	{
-		frame.loop ();
-		if (!(pos.z <= end.z))
-			break;
 		// pos_x = start_x;
 		pos.x = start.x;
 		// while(pos_x <= end_x)
-		for (;;)
+		while (frame.turn () && (pos.x <= end.x))
 		{
-			frame.loop ();
-			if (!(pos.x <= end.x))
-				break;
 			// particle (pos, '0 0 0', self.color, self.count);
 			bi::particle (pos, glm::vec3 (0.0f, 0.0f, 0.0f), self->color, self->count);
 			// pos_x = pos_x + 16;
@@ -122,18 +113,15 @@ void particlefield_YZ (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_YZ);
-	float t90;
-	float t0, t9;
-	glm::vec3 pos, start, end;
 	// vector pos = '0 0 0';
-	pos = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 pos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if((self.spawnflags & USE_COUNT) &&
-	t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
-	t9 = t0 != 0.0f;
+	float t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
+	float t9 = t0 != 0.0f;
 	if (QI (t9))
 	{
 		// (counter_GetCount(other) != self.cnt))
-		t90 = qc::counter_GetCount (G->other);
+		float t90 = qc::counter_GetCount (G->other);
 		t9 = t90 != self->cnt;
 	}
 	if (t0 && t9)
@@ -156,27 +144,21 @@ void particlefield_YZ (Ent self)
 		return;
 	}
 	// start = self.dest1 + self.origin;
-	start = self->dest1 + self->origin;
+	glm::vec3 start = self->dest1 + self->origin;
 	// end   = self.dest2 + self.origin;
-	end = self->dest2 + self->origin;
+	glm::vec3 end = self->dest2 + self->origin;
 	// pos_x = start_x;
 	pos.x = start.x;
 	// pos_z = start_z;
 	pos.z = start.z;
 	// while(pos_z < end_z)
-	for (;;)
+	while (frame.turn () && (pos.z < end.z))
 	{
-		frame.loop ();
-		if (!(pos.z < end.z))
-			break;
 		// pos_y = start_y;
 		pos.y = start.y;
 		// while(pos_y < end_y)
-		for (;;)
+		while (frame.turn () && (pos.y < end.y))
 		{
-			frame.loop ();
-			if (!(pos.y < end.y))
-				break;
 			// particle (pos, '0 0 0', self.color, self.count);
 			bi::particle (pos, glm::vec3 (0.0f, 0.0f, 0.0f), self->color, self->count);
 			// pos_y = pos_y + 16;
@@ -195,18 +177,15 @@ void particlefield_XY (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_XY);
-	float t90;
-	float t0, t9;
-	glm::vec3 pos, start, end;
 	// vector pos = '0 0 0';
-	pos = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 pos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if((self.spawnflags & USE_COUNT) &&
-	t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
-	t9 = t0 != 0.0f;
+	float t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
+	float t9 = t0 != 0.0f;
 	if (QI (t9))
 	{
 		// (counter_GetCount(other) != self.cnt))
-		t90 = qc::counter_GetCount (G->other);
+		float t90 = qc::counter_GetCount (G->other);
 		t9 = t90 != self->cnt;
 	}
 	if (t0 && t9)
@@ -229,27 +208,21 @@ void particlefield_XY (Ent self)
 		return;
 	}
 	// start = self.dest1 + self.origin;
-	start = self->dest1 + self->origin;
+	glm::vec3 start = self->dest1 + self->origin;
 	// end   = self.dest2 + self.origin;
-	end = self->dest2 + self->origin;
+	glm::vec3 end = self->dest2 + self->origin;
 	// pos_x = start_x;
 	pos.x = start.x;
 	// pos_z = start_z;
 	pos.z = start.z;
 	// while(pos_x < end_x)
-	for (;;)
+	while (frame.turn () && (pos.x < end.x))
 	{
-		frame.loop ();
-		if (!(pos.x < end.x))
-			break;
 		// pos_y = start_y;
 		pos.y = start.y;
 		// while(pos_y < end_y)
-		for (;;)
+		while (frame.turn () && (pos.y < end.y))
 		{
-			frame.loop ();
-			if (!(pos.y < end.y))
-				break;
 			// particle (pos, '0 0 0', self.color, self.count);
 			bi::particle (pos, glm::vec3 (0.0f, 0.0f, 0.0f), self->color, self->count);
 			// pos_y = pos_y + 16;

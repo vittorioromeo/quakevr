@@ -59,7 +59,6 @@ void sphere_impact ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_impact);
-	glm::vec3 v0, v1;
 	// if(other.health)
 	if (E (G->other)->health != 0.0f)
 	{
@@ -71,8 +70,8 @@ void sphere_impact ()
 	// T_RadiusDamage(self, self, 300, other);
 	qc::T_RadiusDamage (G->self, G->self, 300.0f, G->other);
 	// self.origin = self.origin - 8*normalize(self.velocity);
-	v0 = E (G->self)->origin;
-	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
+	glm::vec3 v0 = E (G->self)->origin;
+	glm::vec3 v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
@@ -90,15 +89,11 @@ void sphere_remove (Ent self, Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_remove);
-	int theSphere;
 	// theSphere = find(world, classname, "Vengeance");
-	theSphere = bi::find (G->world, fld::classname, qstr::vengeance).ofs ();
+	int theSphere = bi::find (G->world, fld::classname, qstr::vengeance).ofs ();
 	// while(theSphere != world)
-	for (;;)
+	while (frame.turn () && (theSphere != G->world.ofs ()))
 	{
-		frame.loop ();
-		if (!(theSphere != G->world.ofs ()))
-			break;
 		// if(theSphere.owner == self)
 		if (E (theSphere)->owner == self)
 		{
@@ -216,9 +211,8 @@ void sphere_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_spawn);
-	int missile;
 	// missile = spawn();
-	missile = bi::spawn ().ofs ();
+	int missile = bi::spawn ().ofs ();
 	// missile.movetype = MOVETYPE_FLYMISSILE;
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	// missile.solid = SOLID_NOT;

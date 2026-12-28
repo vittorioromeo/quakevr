@@ -77,7 +77,7 @@ Ent VR_ImpTest_Target (float i, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ImpTest_Target);
-	int e, ternary, ternary_77505, ternary_77506, ternary_77507, ternary_77508;
+	int ternary, ternary_77505, ternary_77506, ternary_77507, ternary_77508;
 	// if(i == 0)
 	if (i == 0.0f)
 	{
@@ -85,7 +85,7 @@ Ent VR_ImpTest_Target (float i, glm::vec3 xAt)
 		return G->world;
 	}
 	// entity e = spawn();
-	e = bi::spawn ().ofs ();
+	int e = bi::spawn ().ofs ();
 	// e.classname = i == 1 ? "vr_crate_piece" : (i == 2 ? "misc_explobox" : (i == 3 ? "vr_imptest_flesh" :
 	if (i == 1.0f)
 	{
@@ -148,17 +148,14 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ImpTest_One);
-	float fl, t0;
-	int oself, m;
-	glm::vec3 dir;
 	// vector dir = normalize(at - xFrom.origin);
-	dir = qbi::normalize (at - E (xFrom)->origin);
+	glm::vec3 dir = qbi::normalize (at - E (xFrom)->origin);
 	// vr_imptest_calls++;
 	G->vr_imptest_calls = G->vr_imptest_calls + 1.0f;
 	// bprint(sprintf("imptest: ladder %g on %s\n", k, t == world ? "world" : t.classname));
 	bi::bprint (bi::sprintf (qstr::imptest_ladder_g_on_s_nl, k, t == G->world ? qstr::world.id () : E (t)->classname.id ()));
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// if(k == 1)
 	if (k == 1.0f)
 	{
@@ -181,7 +178,7 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	if (k == 2.0f)
 	{
 		// entity m = spawn();
-		m = bi::spawn ().ofs ();
+		int m = bi::spawn ().ofs ();
 		// m.classname = "vr_imptest_nail";
 		Ent (m).set (&qfields::classname, qstr::vr_imptest_nail);
 		// setorigin(m, at - dir * 4);
@@ -215,7 +212,7 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	if (k == 4.0f)
 	{
 		// float fl = VR_HitNonFlesh(t, at, dir, 15);
-		fl = qc::VR_HitNonFlesh (t, at, dir, 15.0f);
+		float fl = qc::VR_HitNonFlesh (t, at, dir, 15.0f);
 		// bprint(sprintf("imptest: nonflesh %g\n", fl));
 		bi::bprint (bi::sprintf (qstr::imptest_nonflesh_g_nl, fl));
 		// };
@@ -242,7 +239,7 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	{
 		// bprint(sprintf("imptest: melee sound blade %s, blunt %s\n", VR_Melee_HitSoundOn(t, "player/axhit1.wav", TRUE),
 		// VR_Melee_HitSoundOn(t, "fisthit.wav", FALSE)));
-		t0 = qc::VR_Melee_HitSoundOn (game::self (), t, qstr::player_axhit1_wav, 1.0f).bits ();
+		float t0 = qc::VR_Melee_HitSoundOn (game::self (), t, qstr::player_axhit1_wav, 1.0f).bits ();
 		bi::bprint (bi::sprintf (qstr::imptest_melee_sound_blade_s_blunt,
 		                         t0,
 		                         qc::VR_Melee_HitSoundOn (game::self (), t, qstr::fisthit_wav, 0.0f).bits ()));

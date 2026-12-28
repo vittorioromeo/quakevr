@@ -194,8 +194,6 @@ void ad_fish_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fish_melee);
-	float ad_ldmg;
-	int t0;
 	// if (!self.enemy) return;    // removed before stroke
 	if (!E (G->self)->enemy)
 	{
@@ -213,9 +211,9 @@ void ad_fish_melee ()
 		return;
 	}
 	// ad_ldmg = (random() + random() + random()) * 2;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = (QF (t0) + qbi::random ()) * 2.0f;
+	float ad_ldmg = (QF (t0) + qbi::random ()) * 2.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -240,7 +238,6 @@ void ad_f_attack2 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_f_attack2);
-	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -254,19 +251,17 @@ void ad_f_attack2 ()
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_FISH_SMALL) != 0.0f)
 	{
 		// self.frame = $attackS1 + self.ad_walkframe;
-		t1 = QCPP_ADDRESS (G->self, fld::frame, 539168);
-		QCPP_STOREP (t1, QI (66.0f + E (G->self)->ad_walkframe));
+		QSETF (G->self, fld::frame, 539168, 66.0f + E (G->self)->ad_walkframe);
 		// else self.frame = $attack1 + self.ad_walkframe;
 	}
 	else
 	{
-		t1 = QCPP_ADDRESS (G->self, fld::frame, 539172);
-		QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe));
+		QSETF (G->self, fld::frame, 539172, E (G->self)->ad_walkframe);
 		// if (self.ad_walkframe > 17) self.think = self.ad_th_run;
 	}
 	if (E (G->self)->ad_walkframe > 17.0f)
 	{
-		t1 = QCPP_ADDRESS (G->self, fld::think, 539178);
+		int t1 = QCPP_ADDRESS (G->self, fld::think, 539178);
 		QCPP_STOREP (t1, E (G->self)->ad_th_run);
 	}
 	// if (self.ad_walkframe == 2 || self.ad_walkframe == 8 || self.ad_walkframe == 14)

@@ -164,8 +164,6 @@ void ad_boil_checktarget ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_checktarget);
-	float t90;
-	int ad_client;
 	// self.enemy = self.goalentity = world;
 	game::self ().set (&qfields::goalentity, G->world);
 	game::self ().set (&qfields::enemy, G->world);
@@ -188,7 +186,7 @@ void ad_boil_checktarget ()
 		return;
 	}
 	// ad_client = checkclient ();
-	ad_client = bi::checkclient ().ofs ();
+	int ad_client = bi::checkclient ().ofs ();
 	// if (!ad_client) return ad_FALSE;
 	if (!ad_client)
 	{
@@ -223,7 +221,7 @@ void ad_boil_checktarget ()
 	// self.enemy = ad_client;
 	game::self ().set (&qfields::enemy, Ent (ad_client));
 	// self.ad_enemydist = ad_range_distance(ad_client, ad_FALSE);
-	t90 = qc::ad_range_distance (game::self (), Ent (ad_client), 0.0f);
+	float t90 = qc::ad_range_distance (game::self (), Ent (ad_client), 0.0f);
 	game::self ().set (&qfields::ad_enemydist, t90);
 	// if (self.ad_enemydist < self.t_width) self.ad_th_melee();
 	if (E (G->self)->ad_enemydist < E (G->self)->t_width)
@@ -345,7 +343,6 @@ void ad_boil_explode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_boil_explode);
-	float t0;
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// self.ad_enemytarget = findradius(self.origin, self.ad_death_dmg+40);
 	// (Listed first, as ad_T_RadiusDamage's: what blows up at once here, a loose fuel tank or id1's own box, links .chain
@@ -353,13 +350,10 @@ void ad_boil_explode ()
 	RadiusList victims (E (G->self)->origin, E (G->self)->ad_death_dmg + 40.0f);
 	game::self ().set (&qfields::ad_enemytarget, Ent (victims.next ()));
 	// while(self.ad_enemytarget) {
-	for (;;)
+	while (frame.turn () && E (G->self)->ad_enemytarget)
 	{
-		frame.loop ();
-		if (!E (G->self)->ad_enemytarget)
-			break;
 		// if (self.ad_enemytarget != world && self.ad_enemytarget != self && self.ad_enemytarget.ad_bossflag == 0) {
-		t0 = E (G->self)->ad_enemytarget != G->world;
+		float t0 = E (G->self)->ad_enemytarget != G->world;
 		if (QI (t0))
 		{
 			t1 = QI (E (G->self)->ad_enemytarget != G->self);
@@ -520,9 +514,7 @@ void ad_monster_boil ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_boil);
-	float t92;
 	const Ent self = game::self ();
-	glm::vec3 v0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -687,12 +679,12 @@ void ad_monster_boil ()
 		// self.movedir = '0 0 0';
 		self.set (&qfields::movedir, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.movedir_y = ad_anglemod(self.angles_y + 180);
-		t92 = qc::ad_anglemod (self->angles.y + 180.0f);
+		float t92 = qc::ad_anglemod (self->angles.y + 180.0f);
 		QSETF (G->self, fld::movedir_y, 551017, t92);
 		// makevectors(self.angles);
 		bi::makevectors (self->angles);
 		// self.angles = self.movedir + vectoangles(v_up);
-		v0 = self->movedir;
+		glm::vec3 v0 = self->movedir;
 		self.set (&qfields::angles, v0 + bi::vectoangles (G->v_up));
 		// self.origin = self.origin + v_forward*10;
 		self.set (&qfields::origin, self->origin + (G->v_forward * 10.0f));

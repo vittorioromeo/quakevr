@@ -56,21 +56,20 @@ float VR_Dummy_TestZone (game::Ent self, game::Ent d, float xUp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dummy_TestZone);
-	glm::vec3 at, from, v0;
 	// makevectors('0 1 0' * d.angles_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (d)->angles.y);
 	// vector at = d.origin + '0 0 1' * xUp;
-	at = E (d)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * xUp);
+	glm::vec3 at = E (d)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * xUp);
 	// if(PositionalHead(d) && xUp > d.maxs_z * 0.5)
 	if (qc::PositionalHead (d) && (xUp > (E (d)->maxs.z * 0.5f)))
 	{
 		// at = d.origin + v_forward * xHeadForward + VR_HeadSide(v_forward) + '0 0 1' * xHeadUp; // (its head sphere's middle)
-		v0 = E (d)->origin + (G->v_forward * G->xHeadForward);
+		glm::vec3 v0 = E (d)->origin + (G->v_forward * G->xHeadForward);
 		v0 = v0 + qc::VR_HeadSide (G->v_forward);
 		at = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * G->xHeadUp);
 	}
 	// vector from = at + v_forward * 64;
-	from = at + (G->v_forward * 64.0f);
+	glm::vec3 from = at + (G->v_forward * 64.0f);
 	// traceline(from, at - v_forward * 64, FALSE, self); // (self: you, between)
 	bi::traceline (from, at - (G->v_forward * 64.0f), 0.0f, self);
 	// if(trace_ent != d)
@@ -86,13 +85,10 @@ float VR_Dummy_TestZone (game::Ent self, game::Ent d, float xUp)
 // vr_dummy_test.qc:24
 void VR_Dummy_Test (float xTest)
 {
-	int t90;
 	QCPP_ENTERF (4686);
-	float hurt, down, t0, t1;
-	int d, ternary_77503;
-	glm::vec3 dir;
+	float t0;
 	// entity d = VR_Dummy_Nearest(self);
-	d = qc::VR_Dummy_Nearest (G->self).ofs ();
+	int d = qc::VR_Dummy_Nearest (G->self).ofs ();
 	// if(d == world)
 	if (d == G->world.ofs ())
 	{
@@ -108,7 +104,7 @@ void VR_Dummy_Test (float xTest)
 	if (xTest == 1.0f)
 	{
 		// bprint(sprintf("dummytest: %s (%s) model %s box %v .. %v\n", VR_Dummy_Name(d), d.classname, d.model, d.mins,
-		t90 = qc::VR_Dummy_Name (game::Ent (d)).id ();
+		int t90 = qc::VR_Dummy_Name (game::Ent (d)).id ();
 		// d.maxs));
 		bi::bprint (bi::sprintf (qstr::dummytest_s_s_model_s_box,
 		                         QF (t90),
@@ -129,7 +125,7 @@ void VR_Dummy_Test (float xTest)
 		QCPP_CALL (342589, 2, game::entrySelf<qc::VR_Dummy_TestZone>);
 		I (OFS_PARM0) = d;
 		F (OFS_PARM1) = E (d)->mins.z * 0.5f;
-		t1 = F (OFS_RETURN);
+		float t1 = F (OFS_RETURN);
 		QCPP_CALL (342595, 2, game::entrySelf<qc::VR_Dummy_TestZone>);
 		bi::bprint (bi::sprintf (qstr::dummytest_zones_head_g_body_g, t0, t1, F (OFS_RETURN)));
 		// return;
@@ -140,13 +136,13 @@ void VR_Dummy_Test (float xTest)
 	if ((xTest == 2.0f) || (xTest == 3.0f))
 	{
 		// float hurt = xTest == 2 ? 10 : max(1, d.vr_dummy_hp);
-		hurt = xTest == 2.0f ? 10.0f : qbi::max_ (1.0f, E (d)->vr_dummy_hp);
+		float hurt = xTest == 2.0f ? 10.0f : qbi::max_ (1.0f, E (d)->vr_dummy_hp);
 		// T_Damage(d, self, self, hurt);
 		qc::T_Damage (game::Ent (d), G->self, G->self, hurt);
 		// VR_IsDummy(d) ? "standing" : sprintf("killed (%s, health %g)", d.classname, d.health)));
-		ternary_77503 = qc::VR_IsDummy (game::Ent (d)) != 0.0f
-		                    ? qstr::standing.id ()
-		                    : bi::sprintf (qstr::killed_s_health_g, E (d)->classname.bits (), E (d)->health).id ();
+		int ternary_77503 = qc::VR_IsDummy (game::Ent (d)) != 0.0f
+		                        ? qstr::standing.id ()
+		                        : bi::sprintf (qstr::killed_s_health_g, E (d)->classname.bits (), E (d)->health).id ();
 		bi::bprint (
 		    bi::sprintf (qstr::dummytest_hit_for_g_health_g, hurt, E (d)->vr_dummy_hp, E (d)->vr_dummy_hpmax, ternary_77503));
 		// return;
@@ -157,11 +153,11 @@ void VR_Dummy_Test (float xTest)
 	if (xTest == 5.0f)
 	{
 		// vector dir = normalize(d.origin - self.origin);
-		dir = qbi::normalize (E (d)->origin - E (G->self)->origin);
+		glm::vec3 dir = qbi::normalize (E (d)->origin - E (G->self)->origin);
 		// dir_z = 0;
 		dir.z = 0.0f;
 		// float down = VR_Knockdown_Try(d, dir, QVR_HITKIND_SHOVE, -1, 1);
-		down = qc::VR_Knockdown_Try (game::Ent (d), dir, qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f);
+		float down = qc::VR_Knockdown_Try (game::Ent (d), dir, qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f);
 		// VR_Shove_Start(d, dir, 400);
 		qc::VR_Shove_Start (game::Ent (d), dir, 400.0f);
 		// bprint(sprintf("dummytest: shoved (anchored %g): knocked down %g, sliding %g\n", cvar_hget(cvarh_vr_dummy_anchored),
@@ -198,10 +194,8 @@ void VR_Dummy_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dummy_TestFrame);
-	float ask;
-	int p, oself;
 	// float ask = cvar_hget(cvarh_vr_dummy_test);
-	ask = qbi::cvar_hget (G->cvarh_vr_dummy_test);
+	float ask = qbi::cvar_hget (G->cvarh_vr_dummy_test);
 	// if(!ask)
 	if (!QI (ask))
 	{
@@ -211,7 +205,7 @@ void VR_Dummy_TestFrame ()
 	// cvar_set("vr_dummy_test", "0");
 	bi::cvar_set (qstr::vr_dummy_test, qstr::n0);
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -219,7 +213,7 @@ void VR_Dummy_TestFrame ()
 		return;
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// self = p;
 	G->self = game::Ent (p);
 	// VR_Dummy_Test(ask);

@@ -150,11 +150,10 @@ void VR_Clash_Row (float xA, float xB)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_Row);
-	float lo, hi;
 	// float lo = min(xA, xB);
-	lo = qbi::min_ (xA, xB);
+	float lo = qbi::min_ (xA, xB);
 	// float hi = max(xA, xB);
-	hi = qbi::max_ (xA, xB);
+	float hi = qbi::max_ (xA, xB);
 	// vr_clash_rtink = FALSE;
 	G->vr_clash_rtink = 0.0f;
 	// vr_clash_rmat = VR_MAT_METAL;
@@ -257,25 +256,20 @@ float VR_Clash_Fx (Ent xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_Fx);
-	float left, sent, i, a, vol;
-	glm::vec3 d;
 	// VR_Clash_Row(xA, xB);
 	qc::VR_Clash_Row (xA, xB);
 	// float left = xAmount * vr_clash_rsparks;
-	left = xAmount * G->vr_clash_rsparks;
+	float left = xAmount * G->vr_clash_rsparks;
 	// float sent = 0;
-	sent = 0.0f;
+	float sent = 0.0f;
 	// for(i = 0; i < xMost && left > 0.5; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < xMost) && (left > 0.5f))
 	{
-		frame.loop ();
-		if (!((i < xMost) && (left > 0.5f)))
-			break;
 		// float a = min(20, left);
-		a = qbi::min_ (20.0f, left);
+		float a = qbi::min_ (20.0f, left);
 		// vector d = xDir;
-		d = xDir;
+		glm::vec3 d = xDir;
 		// if(i & 1)
 		if ((float)((int)i & (int)1.0f) != 0.0f)
 		{
@@ -296,7 +290,7 @@ float VR_Clash_Fx (Ent xSrc, float xA, float xB, glm::vec3 xAt, glm::vec3 xDir, 
 	// vr_clash_snd = impactsound(vr_clash_rmat, vr_clash_rkind, vr_clash_rslot);
 	G->vr_clash_snd = game::Str (bi::impactsound (G->vr_clash_rmat, G->vr_clash_rkind, G->vr_clash_rslot).id ());
 	// float vol = min(1, xVol * vr_clash_rvol);
-	vol = qbi::min_ (1.0f, xVol * G->vr_clash_rvol);
+	float vol = qbi::min_ (1.0f, xVol * G->vr_clash_rvol);
 	// if(vr_clash_snd != "" && vol > 0)
 	if (QCPP_SNE (G->vr_clash_snd, qstr::empty) && (vol > 0.0f))
 	{
@@ -355,7 +349,6 @@ void VR_Clash_Lines ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_Lines);
-	float xDtA, xDtB, xMa, xMb, r, way, steps, i, t, gap, s, u, speed, need, k, vol, amount, sent, hk, amp, freq, t0;
 	glm::vec3 a0 = QV (OFS_PARM0);
 	glm::vec3 a1 = QV (OFS_PARM1);
 	glm::vec3 c0 = QV (OFS_PARM2);
@@ -364,15 +357,15 @@ void VR_Clash_Lines ()
 	glm::vec3 b1 = QV (OFS_PARM5);
 	glm::vec3 d0 = QV (OFS_PARM6);
 	glm::vec3 d1 = QV (OFS_PARM7);
-	glm::vec3 pa, pb, e0, e1, f0, f1, qa, qb, n, va, ternary_77568, vb, ternary_77574, x, dir;
+	glm::vec3 ternary_77568, ternary_77574;
 	// float xMa, float xMb) VR_Clash_Lines =
-	xDtA = F (54559);
-	xDtB = F (54562);
-	xMa = F (54605);
-	xMb = F (54608);
+	float xDtA = F (54559);
+	float xDtB = F (54562);
+	float xMa = F (54605);
+	float xMb = F (54608);
 	// float r = VR_Clash_Radius(xMa) + VR_Clash_Radius(xMb);
-	t0 = qc::VR_Clash_Radius (xMa);
-	r = t0 + qc::VR_Clash_Radius (xMb);
+	float t0 = qc::VR_Clash_Radius (xMa);
+	float r = t0 + qc::VR_Clash_Radius (xMb);
 	// if(VR_AG_SegDist(a0, a1, b0, b1) <= r * 0.5)
 	if (qc::VR_AG_SegDist (a0, a1, b0, b1) <= (r * 0.5f))
 	{
@@ -381,46 +374,43 @@ void VR_Clash_Lines ()
 		return;
 	}
 	// vector pa = a0 + (a1 - a0) * vr_ag_seg_s; // (the nearest points at the last pose)
-	pa = a0 + ((a1 - a0) * G->vr_ag_seg_s);
+	glm::vec3 pa = a0 + ((a1 - a0) * G->vr_ag_seg_s);
 	// vector pb = b0 + (b1 - b0) * vr_ag_seg_t;
-	pb = b0 + ((b1 - b0) * G->vr_ag_seg_t);
+	glm::vec3 pb = b0 + ((b1 - b0) * G->vr_ag_seg_t);
 	// float way = max(max(vlen(c0 - a0), vlen(c1 - a1)), max(vlen(d0 - b0), vlen(d1 - b1)));
-	way = qbi::max_ (qbi::max_ (qbi::vlen (c0 - a0), qbi::vlen (c1 - a1)),
-	                 qbi::max_ (qbi::vlen (d0 - b0), qbi::vlen (d1 - b1)));
+	float way = qbi::max_ (qbi::max_ (qbi::vlen (c0 - a0), qbi::vlen (c1 - a1)),
+	                       qbi::max_ (qbi::vlen (d0 - b0), qbi::vlen (d1 - b1)));
 	// float steps = min(VR_CLASH_STEPS, max(2, ceil(way)));
-	steps = qbi::min_ (qk::VR_CLASH_STEPS, qbi::max_ (2.0f, qbi::ceil (way)));
+	float steps = qbi::min_ (qk::VR_CLASH_STEPS, qbi::max_ (2.0f, qbi::ceil (way)));
 	// for(i = 1; i <= steps; i++)
-	i = 1.0f;
-	for (;;)
+	float i = 1.0f;
+	while (frame.turn () && (i <= steps))
 	{
-		frame.loop ();
-		if (!(i <= steps))
-			break;
 		// float t = i / steps;
-		t = i / steps;
+		float t = i / steps;
 		// vector e0 = a0 + (c0 - a0) * t;
-		e0 = a0 + ((c0 - a0) * t);
+		glm::vec3 e0 = a0 + ((c0 - a0) * t);
 		// vector e1 = a1 + (c1 - a1) * t;
-		e1 = a1 + ((c1 - a1) * t);
+		glm::vec3 e1 = a1 + ((c1 - a1) * t);
 		// vector f0 = b0 + (d0 - b0) * t;
-		f0 = b0 + ((d0 - b0) * t);
+		glm::vec3 f0 = b0 + ((d0 - b0) * t);
 		// vector f1 = b1 + (d1 - b1) * t;
-		f1 = b1 + ((d1 - b1) * t);
+		glm::vec3 f1 = b1 + ((d1 - b1) * t);
 		// float gap = VR_AG_SegDist(e0, e1, f0, f1);
-		gap = qc::VR_AG_SegDist (e0, e1, f0, f1);
+		float gap = qc::VR_AG_SegDist (e0, e1, f0, f1);
 		// float s = vr_ag_seg_s;
-		s = G->vr_ag_seg_s;
+		float s = G->vr_ag_seg_s;
 		// float u = vr_ag_seg_t;
-		u = G->vr_ag_seg_t;
+		float u = G->vr_ag_seg_t;
 		// vector qa = e0 + (e1 - e0) * s;
-		qa = e0 + ((e1 - e0) * s);
+		glm::vec3 qa = e0 + ((e1 - e0) * s);
 		// vector qb = f0 + (f1 - f0) * u;
-		qb = f0 + ((f1 - f0) * u);
+		glm::vec3 qb = f0 + ((f1 - f0) * u);
 		// if(gap <= r)
 		if (gap <= r)
 		{
 			// vector n = pb - pa;
-			n = pb - pa;
+			glm::vec3 n = pb - pa;
 			// if(vlen(n) < 0.01)
 			if (qbi::vlen (n) < 0.00999999978f)
 			{
@@ -438,7 +428,7 @@ void VR_Clash_Lines ()
 			{
 				ternary_77568 = glm::vec3 (0.0f, 0.0f, 0.0f);
 			}
-			va = ternary_77568;
+			glm::vec3 va = ternary_77568;
 			// vector vb = xDtB > 0 ? ((d0 + (d1 - d0) * u) - (b0 + (b1 - b0) * u)) * (1 / xDtB) : '0 0 0';
 			if (xDtB > 0.0f)
 			{
@@ -448,14 +438,14 @@ void VR_Clash_Lines ()
 			{
 				ternary_77574 = glm::vec3 (0.0f, 0.0f, 0.0f);
 			}
-			vb = ternary_77574;
+			glm::vec3 vb = ternary_77574;
 			// float speed = max(0, (va - vb) * n) / VRMetersToUnits(); // (closing: moving apart is none)
 			t0 = qbi::max_ (0.0f, qdot (va - vb, n));
-			speed = t0 / qc::VRMetersToUnits ();
+			float speed = t0 / qc::VRMetersToUnits ();
 			// vector x = (qa + qb) * 0.5;
-			x = (qa + qb) * 0.5f;
+			glm::vec3 x = (qa + qb) * 0.5f;
 			// float need = max(0, cvar_hget(cvarh_vr_clash_speed));
-			need = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_speed));
+			float need = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_speed));
 			// if(speed < need)
 			if (speed < need)
 			{
@@ -475,15 +465,16 @@ void VR_Clash_Lines ()
 				return;
 			}
 			// float k = min(2, speed / 4); // (1 at 4 m/s)
-			k = qbi::min_ (2.0f, speed / 4.0f);
+			float k = qbi::min_ (2.0f, speed / 4.0f);
 			// vector dir = n + '0 0 0.5';
-			dir = n + glm::vec3 (0.0f, 0.0f, 0.5f);
+			glm::vec3 dir = n + glm::vec3 (0.0f, 0.0f, 0.5f);
 			// float vol = (0.3 + 0.35 * k) * max(0, cvar_hget(cvarh_vr_clash_volume));
-			vol = (0.300000012f + (0.349999994f * k)) * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_volume));
+			float vol = (0.300000012f + (0.349999994f * k)) * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_volume));
 			// float amount = 20 * min(2, speed / 3) * max(0, cvar_hget(cvarh_vr_clash_sparks));
-			amount = (20.0f * qbi::min_ (2.0f, speed / 3.0f)) * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_sparks));
+			float amount = (20.0f * qbi::min_ (2.0f, speed / 3.0f)) *
+			               qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_sparks));
 			// float sent = VR_Clash_Fx(self, xMa, xMb, x, dir, amount, vol, 4);
-			sent = qc::VR_Clash_Fx (G->self, xMa, xMb, x, dir, amount, vol, 4.0f);
+			float sent = qc::VR_Clash_Fx (G->self, xMa, xMb, x, dir, amount, vol, 4.0f);
 			// vr_clash_n = vr_clash_n + 1;
 			G->vr_clash_n = G->vr_clash_n + 1.0f;
 			// if(sent > 0)
@@ -507,14 +498,14 @@ void VR_Clash_Lines ()
 			// vr_clash_vol = min(1, vol * vr_clash_rvol);
 			G->vr_clash_vol = qbi::min_ (1.0f, vol * G->vr_clash_rvol);
 			// float hk = max(0, cvar_hget(cvarh_vr_clash_haptics));
-			hk = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_haptics));
+			float hk = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_clash_haptics));
 			// if(hk > 0)
 			if (hk > 0.0f)
 			{
 				// float amp = min(1, (0.2 + 0.2 * k) * hk);
-				amp = qbi::min_ (1.0f, (0.200000003f + (0.200000003f * k)) * hk);
+				float amp = qbi::min_ (1.0f, (0.200000003f + (0.200000003f * k)) * hk);
 				// float freq = sent > 0 ? 160 : 80;
-				freq = sent > 0.0f ? 160.0f : 80.0f;
+				float freq = sent > 0.0f ? 160.0f : 80.0f;
 				// haptic(cVR_MainHand, 0, 0.08, freq, amp);
 				bi::haptic (qk::cVR_MainHand, 0.0f, 0.0799999982f, freq, amp);
 				// haptic(cVR_OffHand, 0, 0.08, freq, amp);
@@ -555,9 +546,7 @@ void VR_Clash_Frame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Clash_Frame);
-	float ma, mb, dt0, dt1, n0, n1, t0;
-	int b0, b1;
-	glm::vec3 c0, c1, d0, d1, a0, a1, ternary_77530, e0, e1, ternary_77542;
+	glm::vec3 ternary_77530, ternary_77542;
 	// if(!cvar_hget(cvarh_vr_clash_melee) && !cvar_hget(cvarh_vr_clash_ranged))
 	if (!qbi::cvar_hget (G->cvarh_vr_clash_melee) && !qbi::cvar_hget (G->cvarh_vr_clash_ranged))
 	{
@@ -572,9 +561,9 @@ void VR_Clash_Frame (Ent self)
 		return;
 	}
 	// entity b0 = VR_Blow(cVR_MainHand);
-	b0 = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
+	int b0 = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	// entity b1 = VR_Blow(cVR_OffHand);
-	b1 = qc::VR_Blow (self, qk::cVR_OffHand).ofs ();
+	int b1 = qc::VR_Blow (self, qk::cVR_OffHand).ofs ();
 	// if(b0.mh_n < 2 || b1.mh_n < 2)
 	if (E (b0)->mh_n < 2.0f || E (b1)->mh_n < 2.0f)
 	{
@@ -582,9 +571,9 @@ void VR_Clash_Frame (Ent self)
 		return;
 	}
 	// float ma = VR_Clash_MatOf(b0.mh_thing);
-	ma = qc::VR_Clash_MatOf (E (b0)->mh_thing);
+	float ma = qc::VR_Clash_MatOf (E (b0)->mh_thing);
 	// float mb = VR_Clash_MatOf(b1.mh_thing);
-	mb = qc::VR_Clash_MatOf (E (b1)->mh_thing);
+	float mb = qc::VR_Clash_MatOf (E (b1)->mh_thing);
 	// if(!VR_Clash_On(ma) || !VR_Clash_On(mb))
 	if (!qc::VR_Clash_On (ma) || !qc::VR_Clash_On (mb))
 	{
@@ -592,16 +581,16 @@ void VR_Clash_Frame (Ent self)
 		return;
 	}
 	// if((b0.mh_fresh && b0.mh_dt <= 0) || (b1.mh_fresh && b1.mh_dt <= 0))
-	t0 = E (b0)->mh_fresh;
+	float t0 = E (b0)->mh_fresh;
 	if ((t0 && (t0 != 0.0f) && (E (b0)->mh_dt <= 0.0f)) || (E (b1)->mh_fresh && (E (b1)->mh_dt <= 0.0f)))
 	{
 		// return;
 		return;
 	}
 	// float dt0 = b0.mh_fresh ? b0.mh_dt : 0;
-	dt0 = E (b0)->mh_fresh != 0.0f ? E (b0)->mh_dt : 0.0f;
+	float dt0 = E (b0)->mh_fresh != 0.0f ? E (b0)->mh_dt : 0.0f;
 	// float dt1 = b1.mh_fresh ? b1.mh_dt : 0;
-	dt1 = E (b1)->mh_fresh != 0.0f ? E (b1)->mh_dt : 0.0f;
+	float dt1 = E (b1)->mh_fresh != 0.0f ? E (b1)->mh_dt : 0.0f;
 	// if(dt0 <= 0 && dt1 <= 0)
 	if ((dt0 <= 0.0f) && (dt1 <= 0.0f))
 	{
@@ -609,19 +598,19 @@ void VR_Clash_Frame (Ent self)
 		return;
 	}
 	// float n0 = b0.mh_n - 1;
-	n0 = E (b0)->mh_n - 1.0f;
+	float n0 = E (b0)->mh_n - 1.0f;
 	// float n1 = b1.mh_n - 1;
-	n1 = E (b1)->mh_n - 1.0f;
+	float n1 = E (b1)->mh_n - 1.0f;
 	// vector c0 = b0.mh_cp[0];
-	c0 = E (b0)->mh_cp_0_;
+	glm::vec3 c0 = E (b0)->mh_cp_0_;
 	// vector c1 = b0.mh_cp[n0];
-	c1 = QCPP_LOADV3 (b0, QI (F (g::mh_cp + game::arrayIndex (n0 * 3.0f, 27))));
+	glm::vec3 c1 = QCPP_LOADV3 (b0, QI (F (g::mh_cp + game::arrayIndex (n0 * 3.0f, 27))));
 	// vector d0 = b1.mh_cp[0];
-	d0 = E (b1)->mh_cp_0_;
+	glm::vec3 d0 = E (b1)->mh_cp_0_;
 	// vector d1 = b1.mh_cp[n1];
-	d1 = QCPP_LOADV3 (b1, QI (F (g::mh_cp + game::arrayIndex (n1 * 3.0f, 27))));
+	glm::vec3 d1 = QCPP_LOADV3 (b1, QI (F (g::mh_cp + game::arrayIndex (n1 * 3.0f, 27))));
 	// vector a0 = b0.mh_fresh ? b0.mh_pp[0] : c0;
-	a0 = E (b0)->mh_fresh != 0.0f ? E (b0)->mh_pp_0_ : c0;
+	glm::vec3 a0 = E (b0)->mh_fresh != 0.0f ? E (b0)->mh_pp_0_ : c0;
 	// vector a1 = b0.mh_fresh ? b0.mh_pp[n0] : c1;
 	if (E (b0)->mh_fresh != 0.0f)
 	{
@@ -631,9 +620,9 @@ void VR_Clash_Frame (Ent self)
 	{
 		ternary_77530 = c1;
 	}
-	a1 = ternary_77530;
+	glm::vec3 a1 = ternary_77530;
 	// vector e0 = b1.mh_fresh ? b1.mh_pp[0] : d0;
-	e0 = E (b1)->mh_fresh != 0.0f ? E (b1)->mh_pp_0_ : d0;
+	glm::vec3 e0 = E (b1)->mh_fresh != 0.0f ? E (b1)->mh_pp_0_ : d0;
 	// vector e1 = b1.mh_fresh ? b1.mh_pp[n1] : d1;
 	if (E (b1)->mh_fresh != 0.0f)
 	{
@@ -643,7 +632,7 @@ void VR_Clash_Frame (Ent self)
 	{
 		ternary_77542 = d1;
 	}
-	e1 = ternary_77542;
+	glm::vec3 e1 = ternary_77542;
 	// if(VR_Clash_Lines(a0, a1, c0, c1, e0, e1, d0, d1, dt0, dt1, ma, mb))
 	F (54559) = dt0;
 	F (54562) = dt1;

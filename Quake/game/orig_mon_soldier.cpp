@@ -217,7 +217,6 @@ void army_pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::army_pain);
-	float r;
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
@@ -231,7 +230,7 @@ void army_pain (Ent self, Ent, float damage)
 		return;
 	}
 	// r = random();
-	r = qbi::random ();
+	float r = qbi::random ();
 	// if(r < 0.2)
 	if (r < 0.200000003f)
 	{
@@ -270,8 +269,6 @@ void army_burst_round ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::army_burst_round);
-	int t90;
-	glm::vec3 dir;
 	// ai_face();
 	qc::ai_face (game::self ());
 	// if(self.enemy == world)
@@ -281,10 +278,10 @@ void army_burst_round ()
 		return;
 	}
 	// sound(self, CHAN_AUTO, VR_BurstSound(), 1, ATTN_NORM); // (not its weapon channel: each round's tail rings on)
-	t90 = qc::VR_BurstSound ().id ();
+	int t90 = qc::VR_BurstSound ().id ();
 	qc::sound (G->self, qk::CHAN_AUTO, game::Str (t90), 1.0f, qk::ATTN_NORM);
 	// dir = self.enemy.origin - self.enemy.velocity * 0.2; // as the shotgun: aimed a little behind a moving target
-	dir = E (E (G->self)->enemy)->origin - (E (E (G->self)->enemy)->velocity * 0.200000003f);
+	glm::vec3 dir = E (E (G->self)->enemy)->origin - (E (E (G->self)->enemy)->velocity * 0.200000003f);
 	// dir = normalize(dir - self.origin);
 	dir = qbi::normalize (dir - E (G->self)->origin);
 	// vr_pellet_damage = cvar_hget(cvarh_vr_grunt_burst_damage);
@@ -323,8 +320,6 @@ void army_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::army_fire);
-	int en;
-	glm::vec3 dir;
 	// if(cvar_hget(cvarh_vr_grunt_burst))
 	if (qbi::cvar_hget (G->cvarh_vr_grunt_burst) != 0.0f)
 	{
@@ -338,9 +333,9 @@ void army_fire ()
 	// sound(self, CHAN_WEAPON, "soldier/sattck1.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::soldier_sattck1_wav, 1.0f, qk::ATTN_NORM);
 	// en = self.enemy;
-	en = E (G->self)->enemy.ofs ();
+	int en = E (G->self)->enemy.ofs ();
 	// dir = en.origin - en.velocity*0.2;
-	dir = E (en)->origin - (E (en)->velocity * 0.200000003f);
+	glm::vec3 dir = E (en)->origin - (E (en)->velocity * 0.200000003f);
 	// dir = normalize(dir - self.origin);
 	dir = qbi::normalize (dir - E (G->self)->origin);
 	// EnemyFireBullets(4, dir, '0.1 0.1 0');
@@ -358,9 +353,8 @@ void SoldierDrop ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::SoldierDrop);
 	const Ent self = game::self ();
-	int entPlayer;
 	// entPlayer = FindEntPlayerForDrop();
-	entPlayer = qc::FindEntPlayerForDrop ().ofs ();
+	int entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if(VR_AG_SoldierDrop())

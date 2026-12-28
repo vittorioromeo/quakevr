@@ -288,7 +288,6 @@ void cu_projectile_passthru_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_projectile_passthru_think);
-	glm::vec3 v0, v1;
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
 	self.set (&qfields::flags, qc::cu_not (self->flags, qk::FL_ONGROUND));
 	// self.velocity = self.cu_oldvelocity;
@@ -298,8 +297,8 @@ void cu_projectile_passthru_think (Ent self)
 	// self.nextthink = self.cu_pain_finished;
 	self.set (&qfields::nextthink, self->cu_pain_finished);
 	// setorigin(self, self.origin + normalize(self.velocity) * 0.1);
-	v0 = self->origin;
-	v1 = qbi::normalize (self->velocity) * 0.100000001f;
+	glm::vec3 v0 = self->origin;
+	glm::vec3 v1 = qbi::normalize (self->velocity) * 0.100000001f;
 	bi::setorigin (self, v0 + v1);
 	// }
 }
@@ -309,7 +308,6 @@ void cu_projectile_toss_think ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_projectile_toss_think);
-	float t90;
 	// if (time > self.cu_lifetime_finished)
 	if (G->time > E (G->self)->cu_lifetime_finished)
 	{
@@ -335,7 +333,7 @@ void cu_projectile_toss_think ()
 		return;
 	}
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	t90 = qc::cu_not (E (G->self)->flags, qk::FL_ONGROUND);
+	float t90 = qc::cu_not (E (G->self)->flags, qk::FL_ONGROUND);
 	game::self ().set (&qfields::flags, t90);
 	// self.cu_oldvelocity = self.velocity;
 	game::self ().set (&qfields::cu_oldvelocity, E (G->self)->velocity);
@@ -349,7 +347,6 @@ float cu_projectile_valid_passthru (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_projectile_valid_passthru);
-	float t1;
 	// if (self.cu_type == "gib")
 	if (QCPP_SEQ (self->cu_type, qstr::gib))
 	{
@@ -364,7 +361,7 @@ float cu_projectile_valid_passthru (Ent self)
 	}
 	// if (other.deadflag == cu_DEAD_DYING || // corpses not yet on the ground
 	// other.cu_notrace  ||     // specially marked (monsterclip)
-	t1 = E (G->other)->cu_notrace;
+	float t1 = E (G->other)->cu_notrace;
 	// cu_invis_miss_check(other,self.origin,self.velocity) ||
 	// other.movetype == cu_MOVETYPE_NOCLIP || // ignore noclipping players
 	// other == self.cu_trueowner )  // still track the original owner - there are cases when monsters
@@ -446,8 +443,6 @@ float cu_invis_miss_check (Ent cu_tgt, glm::vec3 cu_start, glm::vec3 cu_dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_invis_miss_check);
-	float cu_d;
-	glm::vec3 cu_p;
 	// if (!cu_has_invis(cu_tgt))
 	if (!QI (qc::cu_has_invis (cu_tgt)))
 	{
@@ -455,9 +450,9 @@ float cu_invis_miss_check (Ent cu_tgt, glm::vec3 cu_start, glm::vec3 cu_dir)
 		return 0.0f;
 	}
 	// vector cu_p = cu_CrossProduct('0 0 1', normalize(cu_dir));
-	cu_p = qc::cu_CrossProduct (glm::vec3 (0.0f, 0.0f, 1.0f), qbi::normalize (cu_dir));
+	glm::vec3 cu_p = qc::cu_CrossProduct (glm::vec3 (0.0f, 0.0f, 1.0f), qbi::normalize (cu_dir));
 	// float cu_d = (cu_start - cu_tgt.origin) * cu_p;
-	cu_d = qdot (cu_start - E (cu_tgt)->origin, cu_p);
+	float cu_d = qdot (cu_start - E (cu_tgt)->origin, cu_p);
 	// return (fabs(cu_d) >= 10);
 	return float (qbi::fabs (cu_d) >= 10.0f);
 }
@@ -467,9 +462,8 @@ Ent cu_launch_projectile (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel, game::St
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_projectile);
-	int cu_prj;
 	// cu_prj = spawn();
-	cu_prj = bi::spawn ().ofs ();
+	int cu_prj = bi::spawn ().ofs ();
 	// cu_prj.owner = cu_prj.cu_trueowner = self;
 	Ent (cu_prj).set (&qfields::cu_trueowner, self);
 	Ent (cu_prj).set (&qfields::owner, self);
@@ -507,9 +501,8 @@ Ent cu_toss_projectile (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel, game::Str 
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_toss_projectile);
-	int cu_g;
 	// cu_g = cu_launch_projectile(cu_org, cu_vel, cu_cname);
-	cu_g = qc::cu_launch_projectile (self, cu_org, cu_vel, cu_cname).ofs ();
+	int cu_g = qc::cu_launch_projectile (self, cu_org, cu_vel, cu_cname).ofs ();
 	// cu_g.movetype = cu_MOVETYPE_BOUNCE;
 	Ent (cu_g).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// cu_g.cu_type = "grenade";
@@ -533,9 +526,8 @@ Ent cu_launch_nail (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_nail);
-	int cu_spike;
 	// cu_spike = cu_launch_projectile(cu_org, cu_vel, "spike");
-	cu_spike = qc::cu_launch_projectile (self, cu_org, cu_vel, qstr::spike).ofs ();
+	int cu_spike = qc::cu_launch_projectile (self, cu_org, cu_vel, qstr::spike).ofs ();
 	// cu_spike.touch = cu_spike_touch;
 	Ent (cu_spike).set (&qfields::touch, game::Fn (fnum::cu_spike_touch));
 	// cu_SUB_ChangeModel (cu_spike, "progs/spike.mdl");
@@ -551,9 +543,8 @@ Ent cu_launch_laser (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_laser);
-	int cu_spike;
 	// cu_spike = cu_launch_projectile(cu_org, cu_vel, "laser");
-	cu_spike = qc::cu_launch_projectile (self, cu_org, cu_vel, qstr::laser).ofs ();
+	int cu_spike = qc::cu_launch_projectile (self, cu_org, cu_vel, qstr::laser).ofs ();
 	// cu_spike.touch = cu_spike_touch;
 	Ent (cu_spike).set (&qfields::touch, game::Fn (fnum::cu_spike_touch));
 	// cu_spike.effects = cu_EF_DIMLIGHT;
@@ -573,9 +564,8 @@ Ent cu_launch_rocket (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_rocket);
-	int cu_missile;
 	// cu_missile = cu_launch_projectile(cu_org, cu_vel, "rocket"); // FLYMISSILE
-	cu_missile = qc::cu_launch_projectile (self, cu_org, cu_vel, qstr::rocket).ofs ();
+	int cu_missile = qc::cu_launch_projectile (self, cu_org, cu_vel, qstr::rocket).ofs ();
 	// cu_missile.dmg = 100;
 	Ent (cu_missile).set (&qfields::dmg, 100.0f);
 	// cu_missile.touch = cu_T_MissileTouch;
@@ -593,9 +583,8 @@ Ent cu_launch_lavamissile (glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_lavamissile);
-	int cu_missile;
 	// cu_missile = cu_launch_rocket(cu_org, cu_vel); // FLYMISSILE
-	cu_missile = qc::cu_launch_rocket (game::self (), cu_org, cu_vel).ofs ();
+	int cu_missile = qc::cu_launch_rocket (game::self (), cu_org, cu_vel).ofs ();
 	// cu_missile.classname = "lavaball";
 	Ent (cu_missile).set (&qfields::classname, qstr::lavaball);
 	// cu_missile.avelocity = '200 200 200';
@@ -611,9 +600,8 @@ Ent cu_launch_grenade (glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_launch_grenade);
-	int cu_grenade;
 	// cu_grenade = cu_toss_projectile(cu_org, cu_vel, "grenade");
-	cu_grenade = qc::cu_toss_projectile (game::self (), cu_org, cu_vel, qstr::grenade).ofs ();
+	int cu_grenade = qc::cu_toss_projectile (game::self (), cu_org, cu_vel, qstr::grenade).ofs ();
 	// cu_grenade.cu_lifetime_finished = time + 2.5;
 	Ent (cu_grenade).set (&qfields::cu_lifetime_finished, G->time + 2.5f);
 	// cu_grenade.avelocity = '300 300 300';
@@ -629,8 +617,6 @@ void cu_GrenadeHandlePhysics (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_GrenadeHandlePhysics);
-	float cu_dot;
-	glm::vec3 cu_horiz_vel, cu_horiz_normal;
 	// if (self.count == cu_framecount) {
 	if (self->count == G->cu_framecount)
 	{
@@ -661,15 +647,15 @@ void cu_GrenadeHandlePhysics (Ent self)
 		return;
 	}
 	// cu_horiz_vel = self.velocity;
-	cu_horiz_vel = self->velocity;
+	glm::vec3 cu_horiz_vel = self->velocity;
 	// cu_horiz_vel_z = 0;
 	cu_horiz_vel.z = 0.0f;
 	// cu_horiz_normal = trace_plane_normal;
-	cu_horiz_normal = G->trace_plane_normal;
+	glm::vec3 cu_horiz_normal = G->trace_plane_normal;
 	// cu_horiz_normal_z = 0;
 	cu_horiz_normal.z = 0.0f;
 	// cu_dot = cu_horiz_vel * cu_horiz_normal;
-	cu_dot = qdot (cu_horiz_vel, cu_horiz_normal);
+	float cu_dot = qdot (cu_horiz_vel, cu_horiz_normal);
 	// if (cu_dot > 0) {
 	if (cu_dot > 0.0f)
 	{

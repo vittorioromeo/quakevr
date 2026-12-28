@@ -119,8 +119,6 @@ void ad_raind_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_melee);
-	float ad_ldmg;
-	int t0;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -152,9 +150,9 @@ void ad_raind_melee ()
 	// sound(self, ad_CHAN_WEAPON, self.ad_pain_sound, ad_TRUE, ad_TRUE);
 	qc::sound (G->self, qk::CHAN_WEAPON, Str (QI (E (G->self)->ad_pain_sound.bits ())), 1.0f, 1.0f);
 	// ad_ldmg = (random() + random() + random()) * 3;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
+	float ad_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -189,7 +187,6 @@ void ad_raind_attack (Ent self, glm::vec3 ad_sideofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_raind_attack);
-	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -223,12 +220,12 @@ void ad_raind_attack (Ent self, glm::vec3 ad_sideofs)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_sideofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_sideofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_sideofs);
 	// ad_vec = v_right*(ad_sideofs_x+(random()*10));
-	ad_vec = G->v_right * (ad_sideofs.x + (qbi::random () * 10.0f));
+	glm::vec3 ad_vec = G->v_right * (ad_sideofs.x + (qbi::random () * 10.0f));
 	// ad_dir = normalize((self.enemy.origin + ad_vec) - ad_org);
-	ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
+	glm::vec3 ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
 	// ad_Launch_Missile (ad_org, ad_dir, '0 0 0', ad_CT_PROJ_RAINDEER, self.ad_attack_speed);
 	qc::ad_Launch_Missile (self, ad_org, ad_dir, glm::vec3 (0.0f, 0.0f, 0.0f), qk::ad_CT_PROJ_RAINDEER, self->ad_attack_speed);
 	// };

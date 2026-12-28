@@ -131,9 +131,8 @@ void VR_RAT_Share (Str what, float n, float of, float want, float tol)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RAT_Share);
-	float f;
 	// float f = n / max(1, of);
-	f = n / qbi::max_ (1.0f, of);
+	float f = n / qbi::max_ (1.0f, of);
 	// VR_RAT_Expect(sprintf("%s: %g of %g (%.3f, want %.3f +- %.2f)", what, n, of, f, want, tol), fabs(f - want) <= tol);
 	bi::sprintf (qstr::s_g_of_g_3f_want, what, n, of, f, want, tol);
 	qc::VR_RAT_Expect (Str (QI (F (OFS_RETURN))), qbi::fabs (f - want) <= tol);
@@ -174,21 +173,15 @@ float VR_RAT_Owned (float code)
 float VR_RAT_TierOf (float code)
 {
 	const FnFrame frame (fnum::VR_RAT_TierOf);
-	float t, i;
-	bool t0;
 	// for(t = 1; t <= 3; t++)
-	t = 1.0f;
-	for (;;)
+	float t = 1.0f;
+	while (frame.turn () && (t <= 3.0f))
 	{
-		frame.loop ();
-		if (!(t <= 3.0f))
-			break;
 		// for(i = 0; VR_AGR_TierCode(t, i) >= 0; i++)
-		i = 0.0f;
-		for (;;)
+		float i = 0.0f;
+		while (frame.turn ())
 		{
-			frame.loop ();
-			t0 = qc::VR_AGR_TierCode (t, i) >= 0.0f;
+			bool t0 = qc::VR_AGR_TierCode (t, i) >= 0.0f;
 			if (!t0)
 				break;
 			// if(VR_AGR_TierCode(t, i) == code)
@@ -213,11 +206,10 @@ float VR_RAT_RareEarly ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RAT_RareEarly);
 	float t1 = F (77501); // (read before written on a path: the VM's slot)
-	float from, t0;
 	// float from = cvar_hget(cvarh_vr_agrunt_repl_rare_map);
-	from = qbi::cvar_hget (G->cvarh_vr_agrunt_repl_rare_map);
+	float from = qbi::cvar_hget (G->cvarh_vr_agrunt_repl_rare_map);
 	// return from > 0 && VR_AGR_MapIndex() < max(1, from);
-	t0 = from > 0.0f;
+	float t0 = from > 0.0f;
 	if (QI (t0))
 	{
 		t1 = qc::VR_AGR_MapIndex ();
@@ -232,30 +224,27 @@ void VR_RAT_Knights (float ww)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RAT_Knights);
 	float t1 = F (77518); // (read before written on a path: the VM's slot)
-	float n, sword, dual, xbow, xsword, saw, gun, unowned, i, ws, wx, wc, wg, tot, t0;
+	float t0;
 	// float n = 1000; // (each pick reads every gun's eligibility: more, a runaway loop with Wild Weaponry)
-	n = 1000.0f;
+	float n = 1000.0f;
 	// float sword = 0;
-	sword = 0.0f;
+	float sword = 0.0f;
 	// float dual = 0;
-	dual = 0.0f;
+	float dual = 0.0f;
 	// float xbow = 0;
-	xbow = 0.0f;
+	float xbow = 0.0f;
 	// float xsword = 0;
-	xsword = 0.0f;
+	float xsword = 0.0f;
 	// float saw = 0;
-	saw = 0.0f;
+	float saw = 0.0f;
 	// float gun = 0;
-	gun = 0.0f;
+	float gun = 0.0f;
 	// float unowned = 0;
-	unowned = 0.0f;
+	float unowned = 0.0f;
 	// for(i = 0; i < n; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// VR_AKN_Pick(VR_AM_KNIGHT, VR_RAT_Seed(i));
 		QSETV (OFS_RETURN, qc::VR_RAT_Seed (i));
 		qc::VR_AKN_Pick (qk::VR_AM_KNIGHT, QV (OFS_RETURN));
@@ -303,20 +292,21 @@ void VR_RAT_Knights (float ww)
 		i = i + 1.0f;
 	}
 	// float ws = max(0, cvar_hget(cvarh_vr_rangedknights_w_sword));
-	ws = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_sword));
+	float ws = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_sword));
 	// float wx = (VR_AG_Decode(WID_ADCROSSBOW) && AD_Rules()) ? max(0, cvar_hget(cvarh_vr_rangedknights_w_crossbow)) : 0;
 	t0 = qc::VR_AG_Decode (WID_ADCROSSBOW);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::AD_Rules ();
 	}
-	wx = t0 && F (OFS_RETURN) ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_crossbow)) : 0.0f;
+	float wx = t0 && F (OFS_RETURN) ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_crossbow)) : 0.0f;
 	// float wc = VR_AG_Decode(WID_CHAINSAW) ? max(0, cvar_hget(cvarh_vr_rangedknights_w_chainsaw)) : 0;
-	wc = qc::VR_AG_Decode (14.0f) != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_chainsaw)) : 0.0f;
+	float wc = qc::VR_AG_Decode (14.0f) != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_chainsaw))
+	                                            : 0.0f;
 	// float wg = VR_AKN_GunCount() > 0 ? max(0, cvar_hget(cvarh_vr_rangedknights_w_gun)) : 0;
-	wg = qc::VR_AKN_GunCount () > 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_gun)) : 0.0f;
+	float wg = qc::VR_AKN_GunCount () > 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_gun)) : 0.0f;
 	// float tot = max(0.001, ws + wx + wc + wg);
-	tot = qbi::max_ (0.00100000005f, ((ws + wx) + wc) + wg);
+	float tot = qbi::max_ (0.00100000005f, ((ws + wx) + wc) + wg);
 	// xbow, xsword));
 	bi::dprint (bi::sprintf (qstr::vr_run_armed_check_knights_pool, n, sword, dual, xbow, xsword));
 	// dprint(sprintf("chainsaw %g, other gun %g (%g unowned or early; %g guns open)\n", saw, gun, unowned, VR_AKN_GunCount()));
@@ -376,20 +366,17 @@ void VR_RAT_Grunts (float ww)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RAT_Grunts);
 	float t90;
-	float n, unowned, early, i, t0;
+	float t0;
 	// float n = 800; // (a pick reads every tier's eligibility: fewer, or a runaway loop)
-	n = 800.0f;
+	float n = 800.0f;
 	// float unowned = 0;
-	unowned = 0.0f;
+	float unowned = 0.0f;
 	// float early = 0;
-	early = 0.0f;
+	float early = 0.0f;
 	// for(i = 0; i < n; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// VR_AGR_Pick(VR_AM_GRUNT, VR_RAT_Seed(i));
 		QSETV (OFS_RETURN, qc::VR_RAT_Seed (i));
 		qc::VR_AGR_Pick (qk::VR_AM_GRUNT, QV (OFS_RETURN));
@@ -444,30 +431,26 @@ void VR_RAT_Armour (float af)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RAT_Armour);
-	float sk, c, want, seq, n, worn, i;
 	glm::vec3 at;
 	// float sk = max(0, min(3, floor(cvar_hget(cvarh_skill))));
-	sk = qbi::max_ (0.0f, qbi::min_ (3.0f, qbi::floor (qbi::cvar_hget (G->cvarh_skill))));
+	float sk = qbi::max_ (0.0f, qbi::min_ (3.0f, qbi::floor (qbi::cvar_hget (G->cvarh_skill))));
 	// float c = min(1, max(0, VR_AgArmor_SkillValue(sk, 0)));
-	c = qbi::min_ (1.0f, qbi::max_ (0.0f, qc::VR_AgArmor_SkillValue (sk, 0.0f)));
+	float c = qbi::min_ (1.0f, qbi::max_ (0.0f, qc::VR_AgArmor_SkillValue (sk, 0.0f)));
 	// float want = af ? 1 - (1 - c) * (1 - min(1, max(0, cvar_hget(cvarh_vr_armoredfoes_chance)))) : c;
-	want = af != 0.0f
-	           ? 1.0f - ((1.0f - c) *
-	                     (1.0f - qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_armoredfoes_chance)))))
-	           : c;
+	float want = af != 0.0f
+	                 ? 1.0f - ((1.0f - c) *
+	                           (1.0f - qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_armoredfoes_chance)))))
+	                 : c;
 	// float seq = vr_ar_seq;
-	seq = G->vr_ar_seq;
+	float seq = G->vr_ar_seq;
 	// float n = 2000;
-	n = 2000.0f;
+	float n = 2000.0f;
 	// float worn = 0;
-	worn = 0.0f;
+	float worn = 0.0f;
 	// for(i = 0; i < n; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// at_x = i * 37.3;
 		at.x = i * 37.2999992f;
 		// at_y = i * 11.1;
@@ -498,31 +481,27 @@ void VR_RAT_Map (float rk, float af)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RAT_Map);
 	float t2 = F (87718); // (read before written on a path: the VM's slot)
-	float knights, ranged, takes, pending, armed, armoured, pick, t0, t1;
-	int e;
+	float t0;
 	// float knights = 0;
-	knights = 0.0f;
+	float knights = 0.0f;
 	// float ranged = 0;
-	ranged = 0.0f;
+	float ranged = 0.0f;
 	// float takes = 0;
-	takes = 0.0f;
+	float takes = 0.0f;
 	// float pending = 0;
-	pending = 0.0f;
+	float pending = 0.0f;
 	// float armed = 0;
-	armed = 0.0f;
+	float armed = 0.0f;
 	// float armoured = 0;
-	armoured = 0.0f;
+	float armoured = 0.0f;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.vr_ag && e.health > 0)
 		t0 = E (e)->vr_ag;
-		t1 = (t0 != 0.0f) && (E (e)->health > 0.0f);
+		float t1 = (t0 != 0.0f) && (E (e)->health > 0.0f);
 		if (t0 && t1)
 		{
 			// armed = armed + 1;
@@ -601,7 +580,7 @@ void VR_RAT_Map (float rk, float af)
 		}
 		// float pick = cvar_hget(cvarh_vr_agknight_ranged_pickup);
 	}
-	pick = qbi::cvar_hget (G->cvarh_vr_agknight_ranged_pickup);
+	float pick = qbi::cvar_hget (G->cvarh_vr_agknight_ranged_pickup);
 	// VR_RAT_Expect(sprintf("the map: knights take guns up as the run says (%g of %g)", takes, knights),
 	// takes == ((rk || pick) ? knights : 0));
 	t0 = bi::sprintf (qstr::the_map_knights_take_guns_up, takes, knights).bits ();
@@ -667,25 +646,21 @@ float VR_Run_ElitesCheck (float ae, float, float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_ElitesCheck);
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
-	float armed, elites, others, otherElites, pending, hold0, roll0, arena, preset, tools, map, t0;
-	int probe, e;
+	float t0;
 	// VR_Test_Begin("vr_run_elites_check");
 	qc::VR_Test_Begin (qstr::vr_run_elites_check);
 	// float armed = 0, elites = 0, others = 0, otherElites = 0, pending = 0;
-	armed = 0.0f;
-	elites = 0.0f;
-	others = 0.0f;
-	otherElites = 0.0f;
-	pending = 0.0f;
+	float armed = 0.0f;
+	float elites = 0.0f;
+	float others = 0.0f;
+	float otherElites = 0.0f;
+	float pending = 0.0f;
 	// entity probe = world;
-	probe = G->world.ofs ();
+	int probe = G->world.ofs ();
 	// for(e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	int e = bi::nextent (G->world).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(!(e.flags & FL_MONSTER) || e.health <= 0)
 		t0 = !(float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		if (!QI (t0))
@@ -735,26 +710,26 @@ float VR_Run_ElitesCheck (float ae, float, float)
 	if (probe)
 	{
 		// float hold0 = vr_agr_hold, roll0 = vr_ar_hold_roll;
-		hold0 = G->vr_agr_hold;
-		roll0 = G->vr_ar_hold_roll;
+		float hold0 = G->vr_agr_hold;
+		float roll0 = G->vr_ar_hold_roll;
 		// vr_agr_hold = 0;
 		G->vr_agr_hold = 0.0f;
 		// vr_ar_hold_roll = 1;
 		G->vr_ar_hold_roll = 1.0f;
 		// float arena = VR_Run_ForcesElite(probe);
-		arena = qc::VR_Run_ForcesElite (Ent (probe));
+		float arena = qc::VR_Run_ForcesElite (Ent (probe));
 		// vr_agr_hold = 1;
 		G->vr_agr_hold = 1.0f;
 		// float preset = VR_Run_ForcesElite(probe);
-		preset = qc::VR_Run_ForcesElite (Ent (probe));
+		float preset = qc::VR_Run_ForcesElite (Ent (probe));
 		// vr_ar_hold_roll = 0;
 		G->vr_ar_hold_roll = 0.0f;
 		// float tools = VR_Run_ForcesElite(probe);
-		tools = qc::VR_Run_ForcesElite (Ent (probe));
+		float tools = qc::VR_Run_ForcesElite (Ent (probe));
 		// vr_agr_hold = 0;
 		G->vr_agr_hold = 0.0f;
 		// float map = VR_Run_ForcesElite(probe);
-		map = qc::VR_Run_ForcesElite (Ent (probe));
+		float map = qc::VR_Run_ForcesElite (Ent (probe));
 		// vr_agr_hold = hold0;
 		G->vr_agr_hold = hold0;
 		// vr_ar_hold_roll = roll0;
@@ -774,27 +749,21 @@ float VR_Classic_Check (float, float, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Classic_Check);
-	float t1;
-	float modes, wid, grunts, armed, t0;
-	int pl, e;
 	// VR_Test_Begin("vr_gameplay_classic_check");
 	qc::VR_Test_Begin (qstr::vr_gameplay_classic_check);
 	// float modes = 0;
-	modes = 0.0f;
+	float modes = 0.0f;
 	// for(wid = 1; wid <= 40; wid = wid + 1)
-	wid = 1.0f;
-	for (;;)
+	float wid = 1.0f;
+	while (frame.turn () && (wid <= 40.0f))
 	{
-		frame.loop ();
-		if (!(wid <= 40.0f))
-			break;
 		// modes = modes + VR_Reload_ModeOf(wid);
 		modes = modes + qc::VR_Reload_ModeOf (wid);
 		// }
 		wid = wid + 1.0f;
 	}
 	// VR_Test_Check(modes == 0, sprintf("no gun has a reloading mode (sum %g)", modes));
-	t0 = modes == 0.0f;
+	float t0 = modes == 0.0f;
 	bi::sprintf (qstr::no_gun_has_a_reloading_mode, modes);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_Test_Check(VR_Reload_ModeOf(WID_SHOTGUN) == 0 && VR_Reload_ModeOf(WID_ROCKET_LAUNCHER) == 0 &&
@@ -804,11 +773,11 @@ float VR_Classic_Check (float, float, float)
 	                          (qc::VR_Reload_ModeOf (WID_REVOLVER) == 0.0f)),
 	                   qstr::the_shotgun_rocket_launcher_and_revolver);
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// VR_Test_Check(pl != world && !VRIsWeaponReloadingEnabled(pl),
 	t0 = pl != G->world.ofs () && !qc::VRIsWeaponReloadingEnabled (Ent (pl));
 	// sprintf("the player reloads nothing (%s play)", (pl != world && VR_FlatPlay(pl)) ? "flat-screen" : "VR"));
-	t1 = pl != G->world.ofs ();
+	float t1 = pl != G->world.ofs ();
 	if (QI (t1))
 	{
 		F (OFS_RETURN) = qc::VR_FlatPlay (Ent (pl));
@@ -818,17 +787,14 @@ float VR_Classic_Check (float, float, float)
 	// VR_Test_Check(cvar_hget(cvarh_vr_grunt_burst) == 0, "no burst rifle grunts");
 	qc::VR_Test_Check (float (qbi::cvar_hget (G->cvarh_vr_grunt_burst) == 0.0f), qstr::no_burst_rifle_grunts);
 	// float grunts = 0;
-	grunts = 0.0f;
+	float grunts = 0.0f;
 	// float armed = 0;
-	armed = 0.0f;
+	float armed = 0.0f;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.health > 0)
 		if (E (e)->health > 0.0f)
 		{
@@ -866,25 +832,20 @@ float VR_Classic_DropCheck (float, float, float)
 	const FnFrame frame (fnum::VR_Classic_DropCheck);
 	float t1 = F (77519); // (read before written on a path: the VM's slot)
 	float t2 = F (77520); // (read before written on a path: the VM's slot)
-	float held, scenery, takeable, lying, packs, burst, clip, left, after, t0;
-	int pl, g_, e, oldSelf;
-	glm::vec3 at;
+	float t0;
 	// VR_Test_Begin("classicdrop");
 	qc::VR_Test_Begin (qstr::classicdrop);
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// float held = cvar_hget(cvarh_vr_enemy_held_drops);
-	held = qbi::cvar_hget (G->cvarh_vr_enemy_held_drops);
+	float held = qbi::cvar_hget (G->cvarh_vr_enemy_held_drops);
 	// entity g = world;
-	g_ = G->world.ofs ();
+	int g_ = G->world.ofs ();
 	// entity e = find(world, classname, "monster_army");
-	e = bi::find (G->world, fld::classname, qstr::monster_army).ofs ();
+	int e = bi::find (G->world, fld::classname, qstr::monster_army).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(pl != world && e.health > 0 && !e.vr_ag && (g == world || vlen(e.origin - pl.origin) < vlen(g.origin - pl.origin)))
 		t0 = pl != G->world.ofs ();
 		if (QI (t0))
@@ -926,24 +887,21 @@ float VR_Classic_DropCheck (float, float, float)
 		return (G->vr_test_fail * 1000.0f) + G->vr_test_pass;
 	}
 	// float scenery = vr_held_scenery_n;
-	scenery = G->vr_held_scenery_n;
+	float scenery = G->vr_held_scenery_n;
 	// vector at = g.origin;
-	at = E (g_)->origin;
+	glm::vec3 at = E (g_)->origin;
 	// T_Damage(g, pl, pl, 5000); // (gibbed: its gun and its backpack at once)
 	qc::T_Damage (Ent (g_), Ent (pl), Ent (pl), 5000.0f);
 	// float takeable = 0;
-	takeable = 0.0f;
+	float takeable = 0.0f;
 	// float lying = 0;
-	lying = 0.0f;
+	float lying = 0.0f;
 	// float packs = 0;
-	packs = 0.0f;
+	float packs = 0.0f;
 	// for(e = nextent(world); e; e = nextent(e))
 	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(vlen(e.origin - at) > 160)
 		if (qbi::vlen (E (e)->origin - at) > 160.0f)
 		{
@@ -1013,11 +971,11 @@ float VR_Classic_DropCheck (float, float, float)
 		                   qstr::its_gun_fell_as_scenery_its);
 		// float burst = cvar_hget(cvarh_vr_grunt_burst);
 	}
-	burst = qbi::cvar_hget (G->cvarh_vr_grunt_burst);
+	float burst = qbi::cvar_hget (G->cvarh_vr_grunt_burst);
 	// cvar_set("vr_grunt_burst", "0");
 	bi::cvar_set (qstr::vr_grunt_burst, qstr::n0);
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
+	int oldSelf = G->self.ofs ();
 	// self = pl;
 	G->self = game::Ent (pl);
 	// VRGiveEntWeapon(self, cVR_MainHand, WID_GRUNTGUN, 0, WeaponIdToBaseClipSize(WID_GRUNTGUN));
@@ -1026,16 +984,16 @@ float VR_Classic_DropCheck (float, float, float)
 	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 	// float clip = VRGetEntWeaponClip(pl, cVR_MainHand);
-	clip = qc::VRGetEntWeaponClip (Ent (pl), qk::cVR_MainHand);
+	float clip = qc::VRGetEntWeaponClip (Ent (pl), qk::cVR_MainHand);
 	// self.attack_finished = 0;
 	game::self ().set (&qfields::attack_finished, 0.0f);
 	// VR_EnemyGun_Attack(cVR_MainHand, WID_GRUNTGUN, 0, &self.attack_finished);
 	t0 = QF (QCPP_ADDRESS (G->self, fld::attack_finished, 751641));
 	qc::VR_EnemyGun_Attack (qk::cVR_MainHand, 15.0f, 0.0f, QI (t0));
 	// float left = VR_GetBurstLeft(cVR_MainHand);
-	left = qc::VR_GetBurstLeft (game::self (), qk::cVR_MainHand);
+	float left = qc::VR_GetBurstLeft (game::self (), qk::cVR_MainHand);
 	// float after = VRGetEntWeaponClip(pl, cVR_MainHand);
-	after = qc::VRGetEntWeaponClip (Ent (pl), qk::cVR_MainHand);
+	float after = qc::VRGetEntWeaponClip (Ent (pl), qk::cVR_MainHand);
 	// VR_SetBurst(cVR_MainHand, 0, 0);
 	qc::VR_SetBurst (game::self (), qk::cVR_MainHand, 0.0f, 0.0f);
 	// self = oldSelf;

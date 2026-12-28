@@ -71,19 +71,15 @@ Ent VR_GPT_Nearest (float xLive)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GPT_Nearest);
-	float ok;
-	int p, best, e, ternary, ternary_77505;
+	int ternary, ternary_77505;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	int e = bi::nextent (G->world).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.vr_gib || !e.modelindex || e == p)
 		if (E (e)->vr_gib || !E (e)->modelindex || (e == p))
 		{
@@ -103,7 +99,7 @@ Ent VR_GPT_Nearest (float xLive)
 				ternary = QI (E (e)->vr_corpse || ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) &&
 				                                   (E (e)->health <= 0.0f) && E (e)->takedamage));
 			}
-			ok = QF (ternary);
+			float ok = QF (ternary);
 			// if(ok) // (the newest: the one the spawner just made, not a map's own nearer)
 			if (ok != 0.0f)
 			{
@@ -139,25 +135,21 @@ void VR_GPT_Count (game::Str xHow)
 	const FnFrame frame (fnum::VR_GPT_Count);
 	float t1;
 	float t2;
-	float gibs, destroy, grab, adLeft, heads, t0;
-	int e, h, ternary;
+	float t0;
 	// float gibs = 0, destroy = 0, grab = 0, adLeft = 0, heads = 0;
-	gibs = 0.0f;
-	destroy = 0.0f;
-	grab = 0.0f;
-	adLeft = 0.0f;
-	heads = 0.0f;
+	float gibs = 0.0f;
+	float destroy = 0.0f;
+	float grab = 0.0f;
+	float adLeft = 0.0f;
+	float heads = 0.0f;
 	// vr_gpt_head = world;
 	G->vr_gpt_head = G->world;
 	// vr_gpt_time = time;
 	G->vr_gpt_time = G->time;
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	int e = bi::nextent (G->world).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.vr_gib && e.vr_gib_made == time && !e.vr_sgib)
 		t0 = E (e)->vr_gib;
 		t1 = (t0 != 0.0f) && (E (e)->vr_gib_made == G->time);
@@ -226,12 +218,12 @@ void VR_GPT_Count (game::Str xHow)
 		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// entity h = vr_gpt_head;
-	h = G->vr_gpt_head.ofs ();
+	int h = G->vr_gpt_head.ofs ();
 	// bprint(sprintf("gibprops: %s %s\n", vr_gpt_class, xHow));
 	bi::bprint (bi::sprintf (qstr::gibprops_s_s_nl, G->vr_gpt_class, xHow));
 	// bprint(sprintf("gibprops: heads %g head %s grabbable %g destroyable %g;\n", heads, h != world ? h.model : "-",
 	// h != world && (h.flags & FL_FORCEGRABBABLE) != 0, h != world && h.th_die == VR_Gib_Die));
-	ternary = h != G->world.ofs () ? E (h)->model.id () : qstr::dash.id ();
+	int ternary = h != G->world.ofs () ? E (h)->model.id () : qstr::dash.id ();
 	t0 = h != G->world.ofs () && (float)((int)E (h)->flags & (int)qk::FL_FORCEGRABBABLE) != 0.0f;
 	t1 = h != G->world.ofs ();
 	if (QI (t1))
@@ -249,12 +241,10 @@ void VR_GibProps_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GibProps_TestFrame);
-	float t2;
-	float request, dmg, n, g_, d, ad, box3d, held, armed, made, t0, t1;
-	int p, os, m, h, e8, os2, oo2, ternary_77515, e;
-	glm::vec3 v4;
+	float t0, t1;
+	int m;
 	// float request = cvar_hget(cvarh_vr_gibprops_test);
-	request = qbi::cvar_hget (G->cvarh_vr_gibprops_test);
+	float request = qbi::cvar_hget (G->cvarh_vr_gibprops_test);
 	// if(!request)
 	if (!QI (request))
 	{
@@ -264,11 +254,11 @@ void VR_GibProps_TestFrame ()
 	// cvar_set("vr_gibprops_test", "0");
 	bi::cvar_set (qstr::vr_gibprops_test, qstr::n0);
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity os = self;
-	os = G->self.ofs ();
+	int os = G->self.ofs ();
 	// entity m, h = vr_gpt_head;
-	h = G->vr_gpt_head.ofs ();
+	int h = G->vr_gpt_head.ofs ();
 	// if(request <= 3)
 	if (request <= 3.0f)
 	{
@@ -290,7 +280,7 @@ void VR_GibProps_TestFrame ()
 		// vr_gpt_at = m.origin;
 		G->vr_gpt_at = E (m)->origin;
 		// float dmg = m.health;
-		dmg = E (m)->health;
+		float dmg = E (m)->health;
 		// if(request == 1)
 		if (request == 1.0f)
 		{
@@ -350,17 +340,14 @@ void VR_GibProps_TestFrame ()
 	if (request == 8.0f)
 	{
 		// float n = 0, g = 0, d = 0, ad = 0;
-		n = 0.0f;
-		g_ = 0.0f;
-		d = 0.0f;
-		ad = 0.0f;
+		float n = 0.0f;
+		float g_ = 0.0f;
+		float d = 0.0f;
+		float ad = 0.0f;
 		// for(entity e8 = nextent(world); e8; e8 = nextent(e8))
-		e8 = bi::nextent (G->world).ofs ();
-		for (;;)
+		int e8 = bi::nextent (G->world).ofs ();
+		while (frame.turn () && e8)
 		{
-			frame.loop ();
-			if (!e8)
-				break;
 			// if(e8.vr_gib && !e8.vr_sgib && !e8.gorging && !e8.vr_limb_bone && e8.vr_gib_made >= vr_gpt_time)
 			if (E (e8)->vr_gib && !E (e8)->vr_sgib && !E (e8)->gorging && !E (e8)->vr_limb_bone &&
 			    (E (e8)->vr_gib_made >= G->vr_gpt_time))
@@ -399,7 +386,7 @@ void VR_GibProps_TestFrame ()
 	if (request == 4.0f)
 	{
 		// float box3d = physicsdamp(h, '0 0 0', 1, 1, 0, '0 0 0');
-		box3d = bi::physicsdamp (Ent (h), glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f, 1.0f, 0.0f, glm::vec3 (0.0f, 0.0f, 0.0f));
+		float box3d = bi::physicsdamp (Ent (h), glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f, 1.0f, 0.0f, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// p.touchinghand = cVR_MainHand;
 		Ent (p).set (&qfields::touchinghand, qk::cVR_MainHand);
 		// VRSetMainHandGrabbingBit(p, TRUE);
@@ -407,8 +394,8 @@ void VR_GibProps_TestFrame ()
 		// VRSetMainHandPrevGrabbingBit(p, FALSE);
 		qc::VRSetMainHandPrevGrabbingBit (Ent (p), 0.0f);
 		// entity os2 = self, oo2 = other;
-		os2 = G->self.ofs ();
-		oo2 = G->other.ofs ();
+		int os2 = G->self.ofs ();
+		int oo2 = G->other.ofs ();
 		// self = h;
 		G->self = Ent (h);
 		// other = p;
@@ -433,18 +420,18 @@ void VR_GibProps_TestFrame ()
 	if ((request == 5.0f) || (request == 7.0f))
 	{
 		// float held = heldbox(h, h.absmin, h.absmax, 4);
-		held = bi::heldbox (Ent (h), E (h)->absmin, E (h)->absmax, 4.0f);
+		float held = bi::heldbox (Ent (h), E (h)->absmin, E (h)->absmax, 4.0f);
 		// request == 5 ? "gripped" : "let go", h.carry_player == p, VR_Carry_Held(p, cVR_MainHand) == h, held != -1,
-		ternary_77515 = request == 5.0f ? qstr::gripped.id () : qstr::let_go.id ();
+		int ternary_77515 = request == 5.0f ? qstr::gripped.id () : qstr::let_go.id ();
 		t0 = E (h)->carry_player.ofs () == p;
 		t1 = qc::VR_Carry_Held (Ent (p), qk::cVR_MainHand).ofs () == h;
-		t2 = held != -1.0f;
+		float t2 = held != -1.0f;
 		// physicsdamp(h, '0 0 0', 1, 1, 0, '0 0 0')));
 		bi::physicsdamp (Ent (h), glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f, 1.0f, 0.0f, glm::vec3 (0.0f, 0.0f, 0.0f));
 		bi::bprint (
 		    bi::sprintf (qstr::gibprops_s_head_s_carried_g, G->vr_gpt_class, ternary_77515, t0, t1, t2, F (OFS_RETURN)));
 		// bprint(sprintf(" (hand %.0f from it)\n", vlen(VRGetEntHandPos(p, cVR_MainHand) - (h.absmin + h.absmax) * 0.5)));
-		v4 = (E (p)->handpos * 1.0f) + (E (p)->offhandpos * 0.0f);
+		glm::vec3 v4 = (E (p)->handpos * 1.0f) + (E (p)->offhandpos * 0.0f);
 		bi::bprint (bi::sprintf (qstr::hand_0f_from_it_nl, qbi::vlen (v4 - ((E (h)->absmin + E (h)->absmax) * 0.5f))));
 		// };
 		return;
@@ -453,7 +440,7 @@ void VR_GibProps_TestFrame ()
 	if (request == 6.0f)
 	{
 		// float armed = h.takedamage != DAMAGE_NO;
-		armed = E (h)->takedamage != qk::DAMAGE_NO;
+		float armed = E (h)->takedamage != qk::DAMAGE_NO;
 		// self = p;
 		G->self = Ent (p);
 		// T_Damage(h, p, p, 1000);
@@ -461,14 +448,11 @@ void VR_GibProps_TestFrame ()
 		// self = os;
 		G->self = Ent (os);
 		// float made = 0;
-		made = 0.0f;
+		float made = 0.0f;
 		// for(entity e = nextent(world); e; e = nextent(e))
-		e = bi::nextent (G->world).ofs ();
-		for (;;)
+		int e = bi::nextent (G->world).ofs ();
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			// made += e.vr_sgib == time;
 			made = made + (E (e)->vr_sgib == G->time);
 			// }

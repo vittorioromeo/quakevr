@@ -257,8 +257,6 @@ void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_set);
-	float cu_skyz;
-	int t0;
 	// if (cu_client.classname != "player") return;
 	if (QI (QCPP_SNE (E (cu_client)->classname, qstr::player)))
 	{
@@ -277,7 +275,7 @@ void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 		}
 		// if (cu_noTint && (cu_client.cu_customflags & cu_CFL_PLUNGE)) // don't interfere with no-tint void fog
 	}
-	t0 = QI (G->cu_noTint != 0.0f);
+	int t0 = QI (G->cu_noTint != 0.0f);
 	if (t0)
 	{
 		t0 = QI ((float)((int)E (cu_client)->cu_customflags & (int)qk::cu_CFL_PLUNGE));
@@ -307,7 +305,7 @@ void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 	if (cu_sky != -1.0f)
 	{
 		// float cu_skyz = cu_zeroconvert(cu_sky);
-		cu_skyz = qc::cu_zeroconvert (cu_sky);
+		float cu_skyz = qc::cu_zeroconvert (cu_sky);
 		// stuffcmd(cu_client, "r_skyfog ");
 		qc::stuffcmd (cu_client, qstr::r_skyfog);
 		// cu_stuffcmd_float(cu_client, cu_skyz);
@@ -327,8 +325,8 @@ void cu_fog_blendTouch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fog_blendTouch);
-	float cu_f, cu_ldensity, cu_lsky, cu_leaving, cu_force;
-	glm::vec3 cu_dorg, cu_mid, cu_ovel, cu_lcolor;
+	float cu_ldensity, cu_lsky;
+	glm::vec3 cu_lcolor;
 	// if (!cu_CheckValidTouch()) return;
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
@@ -345,21 +343,21 @@ void cu_fog_blendTouch (Ent self)
 		}
 		// cu_force = (time - self.cu_invisible_time >= cu_FOG_INTERVAL * 10);
 	}
-	cu_force = (G->time - self->cu_invisible_time) >= 0.5f;
+	float cu_force = (G->time - self->cu_invisible_time) >= 0.5f;
 	// cu_ovel = (other.groundentity.velocity + other.velocity) * cu_FOG_INTERVAL;
-	cu_ovel = (E (E (G->other)->groundentity)->velocity + E (G->other)->velocity) * 0.0500000007f;
+	glm::vec3 cu_ovel = (E (E (G->other)->groundentity)->velocity + E (G->other)->velocity) * 0.0500000007f;
 	// cu_leaving = ( (other.absmax_x + cu_ovel_x < self.absmin_x) ||
 	// (other.absmax_y + cu_ovel_y < self.absmin_y) ||
 	// (other.absmax_z + cu_ovel_z < self.absmin_z) ||
 	// (other.absmin_x + cu_ovel_x > self.absmax_x) ||
 	// (other.absmin_y + cu_ovel_y > self.absmax_y) ||
 	// (other.absmin_z + cu_ovel_z > self.absmax_z) );
-	cu_leaving = ((E (G->other)->absmax.x + cu_ovel.x) < self->absmin.x) ||
-	             ((E (G->other)->absmax.y + cu_ovel.y) < self->absmin.y) ||
-	             ((E (G->other)->absmax.z + cu_ovel.z) < self->absmin.z) ||
-	             ((E (G->other)->absmin.x + cu_ovel.x) > self->absmax.x) ||
-	             ((E (G->other)->absmin.y + cu_ovel.y) > self->absmax.y) ||
-	             ((E (G->other)->absmin.z + cu_ovel.z) > self->absmax.z);
+	float cu_leaving = ((E (G->other)->absmax.x + cu_ovel.x) < self->absmin.x) ||
+	                   ((E (G->other)->absmax.y + cu_ovel.y) < self->absmin.y) ||
+	                   ((E (G->other)->absmax.z + cu_ovel.z) < self->absmin.z) ||
+	                   ((E (G->other)->absmin.x + cu_ovel.x) > self->absmax.x) ||
+	                   ((E (G->other)->absmin.y + cu_ovel.y) > self->absmax.y) ||
+	                   ((E (G->other)->absmin.z + cu_ovel.z) > self->absmax.z);
 	// if (cu_leaving)
 	if (cu_leaving != 0.0f)
 	{
@@ -392,11 +390,11 @@ void cu_fog_blendTouch (Ent self)
 	}
 	else
 	{
-		cu_mid = (self->mins + self->maxs) * 0.5f;
+		glm::vec3 cu_mid = (self->mins + self->maxs) * 0.5f;
 		// cu_dorg = other.origin + other.view_ofs - cu_mid;
-		cu_dorg = (E (G->other)->origin + E (G->other)->view_ofs) - cu_mid;
+		glm::vec3 cu_dorg = (E (G->other)->origin + E (G->other)->view_ofs) - cu_mid;
 		// cu_f = cu_dorg * self.movedir;
-		cu_f = qdot (cu_dorg, self->movedir);
+		float cu_f = qdot (cu_dorg, self->movedir);
 		// cu_f = (cu_f / self.distance) + 0.5;
 		cu_f = (cu_f / self->distance) + 0.5f;
 		// cu_ldensity = cu_fog_lerpf(self.fog_density, self.cu_fog_density2, cu_f);
@@ -443,7 +441,6 @@ void cu_trigger_fogblend (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_fogblend);
-	float t90;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
@@ -460,7 +457,7 @@ void cu_trigger_fogblend (Ent self)
 	// self.touch = cu_fog_blendTouch;
 	self.set (&qfields::touch, game::Fn (fnum::cu_fog_blendTouch));
 	// self.distance = cu_zeroconvertdefault(self.distance, cu_BoundsAngleSize(self.movedir, self.size));
-	t90 = qc::cu_BoundsAngleSize (self->movedir, self->size);
+	float t90 = qc::cu_BoundsAngleSize (self->movedir, self->size);
 	self.set (&qfields::distance, qc::cu_zeroconvertdefault (self->distance, t90));
 	// cu_fog_fixKeys();
 	qc::cu_fog_fixKeys (self);
@@ -603,9 +600,8 @@ void cu_fog_blendTimeThink (Ent self)
 			// cu_pl = nextent(world);
 			cu_pl = bi::nextent (G->world).ofs ();
 			// while (cu_pl.flags & cu_FL_CLIENT)
-			for (;;)
+			while (frame.turn ())
 			{
-				frame.loop ();
 				if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 				{
 					return;

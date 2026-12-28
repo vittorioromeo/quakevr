@@ -49,7 +49,6 @@ void itemTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::itemTouch);
-	float t0, t1;
 	// if(MG1_Campaign() && self.classname == "item_sigil") { MG1_sigil_touch(); return; }
 	if (qc::MG1_Campaign () && QCPP_SEQ (E (G->self)->classname, qstr::item_sigil))
 	{
@@ -89,9 +88,10 @@ void itemTouch ()
 			// WriteByte(MSG_ALL, SVC_FOUNDSECRET);
 			qc::WriteByte (to::everyone (), qk::SVC_FOUNDSECRET);
 			// self.spawnflags = self.spawnflags - (self.spawnflags & HONEY_SPAWNFLAG_ITEM_SECRET);
-			t0 = E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::HONEY_SPAWNFLAG_ITEM_SECRET);
-			t1 = QF (QCPP_ADDRESS (G->self, fld::spawnflags, 395717));
-			QCPP_STOREP (QI (t1), QI (t0));
+			QSETF (G->self,
+			       fld::spawnflags,
+			       395717,
+			       E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::HONEY_SPAWNFLAG_ITEM_SECRET));
 			// sound(self, CHAN_ITEM, "misc/secret.wav", 1, ATTN_NORM);
 			qc::sound (G->self, qk::CHAN_ITEM, qstr::misc_secret_wav, 1.0f, qk::ATTN_NORM);
 			// centerprint(other, self.message);
@@ -140,7 +140,6 @@ void item_spawn (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_spawn);
 	float ternary;
-	glm::vec3 lo, hi;
 	// self.use = SUB_Null;
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 	// self.model = self.mdl;
@@ -156,8 +155,8 @@ void item_spawn (Ent self)
 	}
 	self.set (&qfields::solid, ternary);
 	// vector lo = self.mins, hi = self.maxs;
-	lo = self->mins;
-	hi = self->maxs;
+	glm::vec3 lo = self->mins;
+	glm::vec3 hi = self->maxs;
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// setsize(self, lo, hi); // (setmodel takes a brush model's own box: a box object's is its shrunk one)

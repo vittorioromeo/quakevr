@@ -216,10 +216,8 @@ Ent ad_func_door_spawn_field (Ent self, glm::vec3 ad_fmins, glm::vec3 ad_fmaxs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_spawn_field);
-	int ad_trigger;
-	glm::vec3 ad_t1, ad_t2;
 	// ad_trigger = spawn();
-	ad_trigger = bi::spawn ().ofs ();
+	int ad_trigger = bi::spawn ().ofs ();
 	// ad_trigger.ad_classtype = ad_CT_FUNCDOORTRIG;
 	Ent (ad_trigger).set (&qfields::ad_classtype, qk::ad_CT_FUNCDOORTRIG);
 	// ad_trigger.ad_bsporigin = ad_TRUE;
@@ -233,9 +231,9 @@ Ent ad_func_door_spawn_field (Ent self, glm::vec3 ad_fmins, glm::vec3 ad_fmaxs)
 	// ad_trigger.touch = ad_func_door_trigger_touch;
 	Ent (ad_trigger).set (&qfields::touch, game::Fn (fnum::ad_func_door_trigger_touch));
 	// ad_t1 = ad_fmins;
-	ad_t1 = ad_fmins;
+	glm::vec3 ad_t1 = ad_fmins;
 	// ad_t2 = ad_fmaxs;
-	ad_t2 = ad_fmaxs;
+	glm::vec3 ad_t2 = ad_fmaxs;
 	// setsize (ad_trigger, ad_t1 + self.ad_bbmins, ad_t2 + self.ad_bbmaxs);
 	bi::setsize (Ent (ad_trigger), ad_t1 + self->ad_bbmins, ad_t2 + self->ad_bbmaxs);
 	// return (ad_trigger);
@@ -304,13 +302,11 @@ void ad_func_door_link ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_link);
-	float ad_loopcondition;
-	int ad_linkdoor, ad_master, t0, t7;
-	glm::vec3 ad_cmins, ad_cmaxs;
+	int t0;
 	// self.think = ad_func_door_final_setup;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_func_door_final_setup));
 	// self.nextthink = self.ltime + 0.1;
-	t7 = QCPP_ADDRESS (G->self, fld::nextthink, 520463);
+	int t7 = QCPP_ADDRESS (G->self, fld::nextthink, 520463);
 	QCPP_STOREP (t7, QI (E (G->self)->ltime + 0.100000001f));
 	// if (self.enemy) return;
 	if (E (G->self)->enemy)
@@ -318,20 +314,17 @@ void ad_func_door_link ()
 		return;
 	}
 	// ad_cmins = self.mins; ad_cmaxs = self.maxs;
-	ad_cmins = E (G->self)->mins;
-	ad_cmaxs = E (G->self)->maxs;
+	glm::vec3 ad_cmins = E (G->self)->mins;
+	glm::vec3 ad_cmaxs = E (G->self)->maxs;
 	// ad_loopcondition = ad_TRUE;
-	ad_loopcondition = 1.0f;
+	float ad_loopcondition = 1.0f;
 	// ad_master = self;
-	ad_master = G->self.ofs ();
+	int ad_master = G->self.ofs ();
 	// ad_linkdoor = self;
-	ad_linkdoor = G->self.ofs ();
+	int ad_linkdoor = G->self.ofs ();
 	// while (ad_loopcondition)
-	for (;;)
+	while (frame.turn () && (ad_loopcondition != 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_loopcondition != 0.0f))
-			break;
 		// self.owner = ad_master;
 		game::self ().set (&qfields::owner, Ent (ad_master));
 		// if (self.health) ad_master.health = self.health;
@@ -761,7 +754,6 @@ void ad_func_door_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_touch);
-	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -829,8 +821,8 @@ void ad_func_door_touch ()
 			// sprint(other, "You used the ");
 			qc::sprint (G->other, qstr::you_used_the);
 			// if (self.ad_moditems & ad_IT_CKEY1 && other.ad_ckeyname1 != "") sprint(other, other.ad_ckeyname1);
-			t0 = (float)((int)E (G->self)->ad_moditems & (int)qk::ad_IT_CKEY1);
-			t1 = t0 != 0.0f;
+			float t0 = (float)((int)E (G->self)->ad_moditems & (int)qk::ad_IT_CKEY1);
+			float t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
 				t1 = QCPP_SNE (E (G->other)->ad_ckeyname1, qstr::empty);
@@ -991,7 +983,6 @@ void ad_func_door_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_on);
-	float t1;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
 	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
@@ -1010,8 +1001,7 @@ void ad_func_door_on (Ent self)
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.frame = self.ad_frame_override; // Reset to default
-	t1 = QF (QCPP_ADDRESS (self, fld::frame, 521084));
-	QCPP_STOREP (QI (t1), QI (self->ad_frame_override));
+	QSETF (self, fld::frame, 521084, self->ad_frame_override);
 	// if (self.items == 0 && self.wait != -1) {
 	if (self->items == 0.0f && self->wait != -1.0f)
 	{
@@ -1160,7 +1150,6 @@ void ad_func_door ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door);
 	const Ent self = game::self ();
-	int t1;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (self) != 0.0f)
 	{
@@ -1369,8 +1358,7 @@ void ad_func_door ()
 		self.set (&qfields::ad_frame_override, 0.0f);
 	}
 	// self.frame = self.ad_frame_override;
-	t1 = QCPP_ADDRESS (G->self, fld::frame, 521432);
-	QCPP_STOREP (t1, QI (self->ad_frame_override));
+	QSETF (G->self, fld::frame, 521432, self->ad_frame_override);
 	// self.items = self.ad_moditems = 0;
 	self.set (&qfields::ad_moditems, 0.0f);
 	self.set (&qfields::items, 0.0f);
@@ -1511,8 +1499,7 @@ void ad_func_door ()
 	if (self->health != 0.0f)
 	{
 		// self.max_health = self.health;
-		t1 = QCPP_ADDRESS (G->self, fld::max_health, 521610);
-		QCPP_STOREP (t1, QI (self->health));
+		QSETF (G->self, fld::max_health, 521610, self->health);
 		// self.takedamage = ad_DAMAGE_YES;
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// self.ad_th_die = ad_func_door_killed;
@@ -1663,11 +1650,8 @@ void ad_trigger_doorstate_setup (Ent self)
 	// self.enemy = find(world, targetname, self.target);
 	self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 	// while (self.enemy) {
-	for (;;)
+	while (frame.turn () && self->enemy)
 	{
-		frame.loop ();
-		if (!self->enemy)
-			break;
 		// if (self.enemy.ad_classtype == ad_CT_FUNCDOOR) {
 		if (E (self->enemy)->ad_classtype == qk::ad_CT_FUNCDOOR)
 		{

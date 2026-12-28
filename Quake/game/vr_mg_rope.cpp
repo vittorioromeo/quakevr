@@ -54,11 +54,8 @@ float MG_misc_rope_spawn_models (Ent self, float cnt)
 		return cnt;
 	}
 	// while(cnt < self.count)
-	for (;;)
+	while (frame.turn () && (cnt < self->count))
 	{
-		frame.loop ();
-		if (!(cnt < self->count))
-			break;
 		// e = self.chain.chain;
 		e = E (self->chain)->chain.ofs ();
 		// if(self.chain.classname == "misc_rope_segment")
@@ -74,11 +71,8 @@ float MG_misc_rope_spawn_models (Ent self, float cnt)
 	}
 	// }
 	// while(cnt > self.count)
-	for (;;)
+	while (frame.turn () && (cnt > self->count))
 	{
-		frame.loop ();
-		if (!(cnt > self->count))
-			break;
 		// e = spawn();
 		e = bi::spawn ().ofs ();
 		// e.classname = "misc_rope_segment";
@@ -114,31 +108,25 @@ void MG_misc_rope_tick (Ent self, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_misc_rope_tick);
-	float dist, num_segments, num_models;
-	int e;
-	glm::vec3 top_pos, sz;
 	// traceline(self.oldorigin, self.oldorigin + tdist, TRUE, self);
 	bi::traceline (self->oldorigin, self->oldorigin + qk::tdist, 1.0f, self);
 	// top_pos = trace_endpos;
-	top_pos = G->trace_endpos;
+	glm::vec3 top_pos = G->trace_endpos;
 	// traceline(self.oldorigin, self.oldorigin - tdist, TRUE, self);
 	bi::traceline (self->oldorigin, self->oldorigin - qk::tdist, 1.0f, self);
 	// float dist = vlen(trace_endpos - top_pos);
-	dist = qbi::vlen (G->trace_endpos - top_pos);
+	float dist = qbi::vlen (G->trace_endpos - top_pos);
 	// float num_segments = floor(dist / 32);
-	num_segments = qbi::floor (dist / 32.0f);
+	float num_segments = qbi::floor (dist / 32.0f);
 	// float num_models = floor(num_segments / 4);
-	num_models = qbi::floor (num_segments / 4.0f);
+	float num_models = qbi::floor (num_segments / 4.0f);
 	// num_models = MG_misc_rope_spawn_models(num_models);
 	num_models = qc::MG_misc_rope_spawn_models (self, num_models);
 	// e = self.chain;
-	e = self->chain.ofs ();
+	int e = self->chain.ofs ();
 	// while(num_models > 0)
-	for (;;)
+	while (frame.turn () && (num_models > 0.0f))
 	{
-		frame.loop ();
-		if (!(num_models > 0.0f))
-			break;
 		// setorigin(e, trace_endpos);
 		bi::setorigin (Ent (e), G->trace_endpos);
 		// trace_endpos += '0 0 128';
@@ -156,7 +144,7 @@ void MG_misc_rope_tick (Ent self, float)
 	// self.frame = num_segments;
 	self.set (&qfields::frame, num_segments);
 	// vector sz = '4 4 32';
-	sz = glm::vec3 (4.0f, 4.0f, 32.0f);
+	glm::vec3 sz = glm::vec3 (4.0f, 4.0f, 32.0f);
 	// sz_z = 32 * (num_segments + 1);
 	sz.z = 32.0f * (num_segments + 1.0f);
 	// setsize(self, '-4 -4 0', sz);

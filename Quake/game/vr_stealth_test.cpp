@@ -144,9 +144,8 @@ void VR_STT_Reset (float xAway)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT_Reset);
 	float ternary;
-	int m, t0;
 	// entity m = stt_m;
-	m = G->stt_m.ofs ();
+	int m = G->stt_m.ofs ();
 	// m.enemy = m.oldenemy = m.goalentity = m.movetarget = world;
 	Ent (m).set (&qfields::movetarget, G->world);
 	Ent (m).set (&qfields::goalentity, G->world);
@@ -175,7 +174,7 @@ void VR_STT_Reset (float xAway)
 	// m.angles = '0 1 0' * (xAway ? anglemod(stt_yaw + 180) : stt_yaw);
 	if (xAway != 0.0f)
 	{
-		t0 = QI (bi::anglemod (G->stt_yaw + 180.0f));
+		int t0 = QI (bi::anglemod (G->stt_yaw + 180.0f));
 		ternary = QF (t0);
 	}
 	else
@@ -245,17 +244,12 @@ float VR_STT_FindWalled ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT_FindWalled);
-	float a;
-	glm::vec3 eye, p;
 	// vector eye = stt_m.origin + stt_m.view_ofs;
-	eye = E (G->stt_m)->origin + E (G->stt_m)->view_ofs;
+	glm::vec3 eye = E (G->stt_m)->origin + E (G->stt_m)->view_ofs;
 	// for(float a = 0; a < 360; a = a + 22.5)
-	a = 0.0f;
-	for (;;)
+	float a = 0.0f;
+	while (frame.turn () && (a < 360.0f))
 	{
-		frame.loop ();
-		if (!(a < 360.0f))
-			break;
 		// makevectors('0 1 0' * a);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * a);
 		// traceline(eye, eye + v_forward * stt_v, TRUE, stt_m);
@@ -268,7 +262,7 @@ float VR_STT_FindWalled ()
 		}
 		else
 		{
-			p = eye + (G->v_forward * G->stt_v);
+			glm::vec3 p = eye + (G->v_forward * G->stt_v);
 			// if(pointcontents(p) != CONTENT_EMPTY)
 			if (bi::pointcontents (p) != qk::CONTENT_EMPTY)
 			{
@@ -294,13 +288,11 @@ void VR_Stealth_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Stealth_TestFrame);
-	float t94;
 	float t1 = F (77560); // (read before written on a path: the VM's slot)
-	float ask, nearest, t, walled, pvs, adclass, h0, sneak, plain, d2, b0, b1, b2, b3, b4, b5, b6, b7, nall, l, t0;
-	int e, m, p, os, g_, hide, it, h;
-	glm::vec3 open, d0, d, c, hv, bm, v0, v1, v2;
+	float t0;
+	glm::vec3 v0;
 	// float ask = cvar_hget(cvarh_vr_stealth_test);
-	ask = qbi::cvar_hget (G->cvarh_vr_stealth_test);
+	float ask = qbi::cvar_hget (G->cvarh_vr_stealth_test);
 	// if(ask >= 100)
 	if (ask >= 100.0f)
 	{
@@ -327,14 +319,11 @@ void VR_Stealth_TestFrame ()
 		// stt_m = world;
 		G->stt_m = G->world;
 		// float nearest = 1000;
-		nearest = 1000.0f;
+		float nearest = 1000.0f;
 		// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
-		e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
-		for (;;)
+		int e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			// if(e.health > 0 && vlen(e.origin - stt_p.origin) < nearest)
 			t0 = E (e)->health > 0.0f;
 			if (QI (t0))
@@ -385,13 +374,13 @@ void VR_Stealth_TestFrame ()
 		return;
 	}
 	// entity m = stt_m;
-	m = G->stt_m.ofs ();
+	int m = G->stt_m.ofs ();
 	// entity p = stt_p;
-	p = G->stt_p.ofs ();
+	int p = G->stt_p.ofs ();
 	// float t = time - stt_t0;
-	t = G->time - G->stt_t0;
+	float t = G->time - G->stt_t0;
 	// entity os = self;
-	os = G->self.ofs ();
+	int os = G->self.ofs ();
 	// if(stt_step == 1)
 	if (G->stt_step == 1.0f)
 	{
@@ -539,15 +528,15 @@ void VR_Stealth_TestFrame ()
 		if ((G->stt_stage == 1.0f) && (t > 1.0f))
 		{
 			// float walled = m.stl_state;
-			walled = E (m)->stl_state;
+			float walled = E (m)->stl_state;
 			// float pvs = pvsvisible(m.origin + m.view_ofs, stt_at);
-			pvs = bi::pvsvisible (E (m)->origin + E (m)->view_ofs, G->stt_at);
+			float pvs = bi::pvsvisible (E (m)->origin + E (m)->view_ofs, G->stt_at);
 			// VR_STT_Reset(FALSE);
 			qc::VR_STT_Reset (0.0f);
 			// makevectors('0 1 0' * stt_yaw);
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * G->stt_yaw);
 			// vector open = m.origin + m.view_ofs + v_forward * 300;
-			open = (E (m)->origin + E (m)->view_ofs) + (G->v_forward * 300.0f);
+			glm::vec3 open = (E (m)->origin + E (m)->view_ofs) + (G->v_forward * 300.0f);
 			// traceline(m.origin + m.view_ofs, open, TRUE, m);
 			bi::traceline (E (m)->origin + E (m)->view_ofs, open, 1.0f, Ent (m));
 			// stt_at = trace_endpos;
@@ -593,7 +582,7 @@ void VR_Stealth_TestFrame ()
 		if ((G->stt_stage == 10.0f) && (t > 0.300000012f))
 		{
 			// vector d0 = normalize(stt_phome - m.origin);
-			d0 = qbi::normalize (G->stt_phome - E (m)->origin);
+			glm::vec3 d0 = qbi::normalize (G->stt_phome - E (m)->origin);
 			// d0_z = 0;
 			d0.z = 0.0f;
 			// setorigin(p, m.origin + normalize(d0) * (m.maxs_x - p.mins_x + 2) + '0 0 1' * (p.origin_z - m.origin_z));
@@ -646,7 +635,7 @@ void VR_Stealth_TestFrame ()
 		if ((G->stt_stage == 1.0f) && (t > 0.300000012f))
 		{
 			// vector d = normalize(stt_phome - m.origin);
-			d = qbi::normalize (G->stt_phome - E (m)->origin);
+			glm::vec3 d = qbi::normalize (G->stt_phome - E (m)->origin);
 			// d_z = 0;
 			d.z = 0.0f;
 			// setorigin(p, m.origin + normalize(d) * (m.maxs_x - p.mins_x + 2) + '0 0 1' * (p.origin_z - m.origin_z));
@@ -697,7 +686,7 @@ void VR_Stealth_TestFrame ()
 			if (qc::VR_Stealth_AD (Ent (m)) != 0.0f)
 			{
 				// float adclass = p.ad_classtype;
-				adclass = E (p)->ad_classtype;
+				float adclass = E (p)->ad_classtype;
 				// p.ad_classtype = ad_CT_PLAYER;
 				Ent (p).set (&qfields::ad_classtype, qk::ad_CT_PLAYER);
 				// VR_AD_StealthTestUse();
@@ -746,17 +735,17 @@ void VR_Stealth_TestFrame ()
 		if ((G->stt_stage == 1.0f) && t1)
 		{
 			// float h0 = m.health;
-			h0 = E (m)->health;
+			float h0 = E (m)->health;
 			// T_Damage(m, p, p, 20);
 			qc::T_Damage (Ent (m), Ent (p), Ent (p), 20.0f);
 			// float sneak = h0 - m.health;
-			sneak = h0 - E (m)->health;
+			float sneak = h0 - E (m)->health;
 			// h0 = m.health;
 			h0 = E (m)->health;
 			// T_Damage(m, p, p, 20);
 			qc::T_Damage (Ent (m), Ent (p), Ent (p), 20.0f);
 			// float plain = h0 - m.health;
-			plain = h0 - E (m)->health;
+			float plain = h0 - E (m)->health;
 			// VR_STT_Report("sneak_attack", plain > 0 && fabs(sneak / plain - cvar_hget(cvarh_vr_stealth_sneak)) < 0.06,
 			t0 = plain > 0.0f;
 			if (QI (t0))
@@ -790,7 +779,7 @@ void VR_Stealth_TestFrame ()
 			// makevectors('0 1 0' * stt_yaw);
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * G->stt_yaw);
 			// vector c = (m.absmin + m.absmax) * 0.5;
-			c = (E (m)->absmin + E (m)->absmax) * 0.5f;
+			glm::vec3 c = (E (m)->absmin + E (m)->absmax) * 0.5f;
 			// VR_Stealth_Graze(c - v_right * 250 - v_forward * 2000, c - v_right * 250 + v_forward * 600, p, world);
 			v0 = (c - (G->v_right * 250.0f)) - (G->v_forward * 2000.0f);
 			qc::VR_Stealth_Graze (v0, (c - (G->v_right * 250.0f)) + (G->v_forward * 600.0f), Ent (p), G->world);
@@ -822,7 +811,7 @@ void VR_Stealth_TestFrame ()
 			// makevectors('0 1 0' * stt_yaw);
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * G->stt_yaw);
 			// entity g = spawn();
-			g_ = bi::spawn ().ofs ();
+			int g_ = bi::spawn ().ofs ();
 			// setmodel(g, "progs/gib1.mdl");
 			bi::setmodel (Ent (g_), qstr::progs_gib1_mdl);
 			// setsize(g, '-4 -4 -4', '4 4 4');
@@ -947,7 +936,7 @@ void VR_Stealth_TestFrame ()
 			return;
 		}
 		// float d2 = vlen(m.origin - stt_at);
-		d2 = qbi::vlen (E (m)->origin - G->stt_at);
+		float d2 = qbi::vlen (E (m)->origin - G->stt_at);
 		// if(stt_stage == 1)
 		if (G->stt_stage == 1.0f)
 		{
@@ -1047,14 +1036,11 @@ void VR_Stealth_TestFrame ()
 		if ((G->stt_stage == 1.0f) && (t > 0.5f))
 		{
 			// entity hide = world;
-			hide = G->world.ofs ();
+			int hide = G->world.ofs ();
 			// for(entity it = findflags(world, flags, FL_ITEM); it; it = findflags(it, flags, FL_ITEM))
-			it = bi::findflags (G->world, fld::flags, qk::FL_ITEM).ofs ();
-			for (;;)
+			int it = bi::findflags (G->world, fld::flags, qk::FL_ITEM).ofs ();
+			while (frame.turn () && it)
 			{
-				frame.loop ();
-				if (!it)
-					break;
 				// traceline(m.origin + m.view_ofs, it.origin + '0 0 24', TRUE, m);
 				bi::traceline (E (m)->origin + E (m)->view_ofs, E (it)->origin + glm::vec3 (0.0f, 0.0f, 24.0f), 1.0f, Ent (m));
 				// if(vlen(it.origin - m.origin) > 800 && trace_fraction < 1)
@@ -1137,7 +1123,7 @@ void VR_Stealth_TestFrame ()
 			// stt_n = time + 0.5;
 			G->stt_n = G->time + 0.5f;
 			// vector hv = p.velocity;
-			hv = E (p)->velocity;
+			glm::vec3 hv = E (p)->velocity;
 			// hv_z = 0;
 			hv.z = 0.0f;
 			// bprint(sprintf("stealthtest: probe t %.1f speed %.0f light %.1f crouch %.2f", t, vlen(hv), VR_Stealth_LightOf(p),
@@ -1149,7 +1135,7 @@ void VR_Stealth_TestFrame ()
 			// bprint(sprintf(" eye %.1f stand %.1f vis %.2f move %.2f\n", p.headpos_z - p.absmin_z, p.stl_stand_eye, p.stl_vis,
 			t0 = E (p)->headpos.z - E (p)->absmin.z;
 			// VR_Stealth_MoveShare(p)));
-			t94 = qc::VR_Stealth_MoveShare (Ent (p));
+			float t94 = qc::VR_Stealth_MoveShare (Ent (p));
 			bi::bprint (bi::sprintf (qstr::eye_1f_stand_1f_vis_2f, t0, E (p)->stl_stand_eye, E (p)->stl_vis, t94));
 		}
 		// if(t > 4) { stt_step = 0; }
@@ -1175,7 +1161,7 @@ void VR_Stealth_TestFrame ()
 		if ((G->stt_stage == 1.0f) && t1)
 		{
 			// vector bm = flashlightbeam(p, 2);
-			bm = bi::flashlightbeam (Ent (p), 2.0f);
+			glm::vec3 bm = bi::flashlightbeam (Ent (p), 2.0f);
 			// VR_STT_Report("beam_on_its_back", m.stl_state == STL_ALERT && vlen(m.stl_point - flashlightbeam(p, 0)) < 1,
 			t0 = E (m)->stl_state == qk::STL_ALERT;
 			if (QI (t0))
@@ -1193,8 +1179,8 @@ void VR_Stealth_TestFrame ()
 			v0 = bi::flashlightbeam (Ent (p), 0.0f);
 			bi::flashlightbeam (Ent (p), 1.0f);
 			// normalize((m.absmin + m.absmax) * 0.5 - flashlightbeam(p, 0)) * flashlightbeam(p, 1), bm_z));
-			v1 = (E (m)->absmin + E (m)->absmax) * 0.5f;
-			v2 = QV (OFS_RETURN);
+			glm::vec3 v1 = (E (m)->absmin + E (m)->absmax) * 0.5f;
+			glm::vec3 v2 = QV (OFS_RETURN);
 			QSETV (OFS_RETURN, qbi::normalize (v1 - bi::flashlightbeam (Ent (p), 0.0f)));
 			v1 = QV (OFS_RETURN);
 			t0 = qdot (v1, bi::flashlightbeam (Ent (p), 1.0f));
@@ -1225,22 +1211,19 @@ void VR_Stealth_TestFrame ()
 	if (G->stt_step == 24.0f)
 	{
 		// float b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, b7 = 0, nall = 0;
-		b0 = 0.0f;
-		b1 = 0.0f;
-		b2 = 0.0f;
-		b3 = 0.0f;
-		b4 = 0.0f;
-		b5 = 0.0f;
-		b6 = 0.0f;
-		b7 = 0.0f;
-		nall = 0.0f;
+		float b0 = 0.0f;
+		float b1 = 0.0f;
+		float b2 = 0.0f;
+		float b3 = 0.0f;
+		float b4 = 0.0f;
+		float b5 = 0.0f;
+		float b6 = 0.0f;
+		float b7 = 0.0f;
+		float nall = 0.0f;
 		// for(entity h = nextent(world); h; h = nextent(h))
-		h = bi::nextent (G->world).ofs ();
-		for (;;)
+		int h = bi::nextent (G->world).ofs ();
+		while (frame.turn () && h)
 		{
-			frame.loop ();
-			if (!h)
-				break;
 			// if(!(h.flags & (FL_MONSTER | FL_ITEM)))
 			if (!QI ((float)((int)E (h)->flags & (int)288.0f)))
 			{
@@ -1249,7 +1232,7 @@ void VR_Stealth_TestFrame ()
 			}
 			else
 			{
-				l = bi::stealthlight (E (h)->origin + glm::vec3 (0.0f, 0.0f, 8.0f));
+				float l = bi::stealthlight (E (h)->origin + glm::vec3 (0.0f, 0.0f, 8.0f));
 				// nall = nall + 1;
 				nall = nall + 1.0f;
 				// if(l < 8) { b0++; } else if(l < 16) { b1++; } else if(l < 32) { b2++; } else if(l < 48) { b3++; }

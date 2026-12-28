@@ -57,11 +57,10 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunStartWeapon_NewParms);
-	float g_, m, items;
 	// float g = VR_RunStartGun_Choice();
-	g_ = qc::VR_RunStartGun_Choice ();
+	float g_ = qc::VR_RunStartGun_Choice ();
 	// float m = VR_RunStartMelee_Choice();
-	m = qc::VR_RunStartMelee_Choice ();
+	float m = qc::VR_RunStartMelee_Choice ();
 	// if(g == RUN_SG_SHOTGUN && m == RUN_SM_AXE) return;
 	if ((g_ == qk::RUN_SG_SHOTGUN) && (m == qk::RUN_SM_AXE))
 	{
@@ -76,7 +75,7 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 		G->parm36 = 0.0f;
 	}
 	// float items = 0;
-	items = 0.0f;
+	float items = 0.0f;
 	// if(g == RUN_SG_SHOTGUN) items = items | IT_SHOTGUN;
 	if (g_ == qk::RUN_SG_SHOTGUN)
 	{

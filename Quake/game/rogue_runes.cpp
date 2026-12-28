@@ -146,9 +146,8 @@ void RuneRespawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::RuneRespawn);
-	int spot;
 	// spot = RuneSpawnPoint();
-	spot = qc::RuneSpawnPoint ().ofs ();
+	int spot = qc::RuneSpawnPoint ().ofs ();
 	// setorigin(self, spot.origin);
 	bi::setorigin (self, E (spot)->origin);
 	// self.velocity_z = 300;
@@ -167,7 +166,6 @@ void SpawnRune (float r, Ent spot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SpawnRune);
-	int item;
 	// if(spot == world)
 	if (spot == G->world)
 	{
@@ -175,7 +173,7 @@ void SpawnRune (float r, Ent spot)
 		spot = qc::RuneSpawnPoint ();
 	}
 	// item = spawn();
-	item = bi::spawn ().ofs ();
+	int item = bi::spawn ().ofs ();
 	// setorigin(item, spot.origin);
 	bi::setorigin (Ent (item), E (spot)->origin);
 	// item.rune = r;
@@ -284,7 +282,6 @@ void SpawnRunes ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SpawnRunes);
-	int spawner;
 	// if(!deathmatch || !(cvar_hget(cvarh_gamecfg) & GAMECFG_ENABLE_RUNES) || runespawn)
 	if ((!G->deathmatch || !(float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_ENABLE_RUNES)) || G->runespawn)
 	{
@@ -294,7 +291,7 @@ void SpawnRunes ()
 	// runespawn = 1;
 	G->runespawn = 1.0f;
 	// spawner = spawn();
-	spawner = bi::spawn ().ofs ();
+	int spawner = bi::spawn ().ofs ();
 	// spawner.think = DoSpawnRunes;
 	Ent (spawner).set (&qfields::think, game::Fn (fnum::DoSpawnRunes));
 	// spawner.nextthink = time + 0.1;
@@ -402,9 +399,8 @@ float VR_Haste_FullAuto (Ent who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haste_FullAuto);
-	float t0;
 	// return cvar_hget(cvarh_vr_haste_full_auto) && VR_HasteActive(who);
-	t0 = qbi::cvar_hget (G->cvarh_vr_haste_full_auto);
+	float t0 = qbi::cvar_hget (G->cvarh_vr_haste_full_auto);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_HasteActive (who);
@@ -417,7 +413,6 @@ void VR_Haste_FramePace (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haste_FramePace);
-	float k;
 	// if(!VR_HasteActive(self))
 	if (!QI (qc::VR_HasteActive (self)))
 	{
@@ -425,7 +420,7 @@ void VR_Haste_FramePace (Ent self, float xHand)
 		return;
 	}
 	// float k = RuneApplyHell(0.1, self);
-	k = qc::RuneApplyHell (0.100000001f, self);
+	float k = qc::RuneApplyHell (0.100000001f, self);
 	// if(xHand == cVR_OffHand)
 	if (xHand == qk::cVR_OffHand)
 	{

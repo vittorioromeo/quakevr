@@ -54,19 +54,15 @@ void VR_DHV_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DHV_Frame);
-	int t90;
-	float t, t0;
-	int pl, g_, wn, p, t1;
-	glm::vec3 o;
+	int t1;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player.ofs ();
+	int pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// float t = time - vr_dhv_t0;
-	t = G->time - G->vr_dhv_t0;
+	float t = G->time - G->vr_dhv_t0;
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
-	t1 = QCPP_ADDRESS (pl, fld::flags, 742774);
-	QCPP_STOREP (t1, QI ((float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET)));
+	QSETF (pl, fld::flags, 742774, (float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -89,7 +85,7 @@ void VR_DHV_Frame ()
 		// vr_agk_test_hold = VR_AGK_AIM + 1;
 		G->vr_agk_test_hold = 2.0f;
 		// vr_agt_grunt = g = VR_AGT_Spawn(vr_dhv_w ? WID_SWORD : WID_AXE, 48);
-		t90 = qc::VR_AGT_Spawn (G->vr_dhv_w != 0.0f ? WID_SWORD : WID_AXE, 48.0f).ofs ();
+		int t90 = qc::VR_AGT_Spawn (G->vr_dhv_w != 0.0f ? WID_SWORD : WID_AXE, 48.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// vr_dhv_still = 0;
@@ -104,16 +100,16 @@ void VR_DHV_Frame ()
 		return;
 	}
 	// string wn = vr_dhv_w ? "Knight's Sword" : "axe";
-	wn = G->vr_dhv_w != 0.0f ? qstr::knight_s_sword.id () : qstr::axe.id ();
+	int wn = G->vr_dhv_w != 0.0f ? qstr::knight_s_sword.id () : qstr::axe.id ();
 	// if(vr_agt_step == 2)
 	if (G->vr_agt_step == 2.0f)
 	{
 		// entity p = g.vr_ag_prop;
-		p = E (g_)->vr_ag_prop.ofs ();
+		int p = E (g_)->vr_ag_prop.ofs ();
 		// vector o = p ? weapondrawnpose(p, 0, 30) : '0 0 0';
-		o = p ? bi::weapondrawnpose (Ent (p), 0.0f, 30.0f) : glm::vec3 (0.0f, 0.0f, 0.0f);
+		glm::vec3 o = p ? bi::weapondrawnpose (Ent (p), 0.0f, 30.0f) : glm::vec3 (0.0f, 0.0f, 0.0f);
 		// vr_dhv_still = (o != '0 0 0' && vlen(o - vr_dhv_last) < 0.05) ? vr_dhv_still + 1 : 0;
-		t0 = qvne (o, glm::vec3 (0.0f, 0.0f, 0.0f));
+		float t0 = qvne (o, glm::vec3 (0.0f, 0.0f, 0.0f));
 		if (QI (t0))
 		{
 			t1 = QI (qbi::vlen (o - G->vr_dhv_last) < 0.0500000007f);

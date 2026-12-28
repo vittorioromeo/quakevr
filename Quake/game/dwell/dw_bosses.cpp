@@ -143,9 +143,7 @@ float dw_d1_missile (Ent self, float offSide, float isDash)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d1_missile);
-	float d, spread, ternary, delay, ternary_77511, ternary_77512, dmg, ternary_77514, ternary_77515;
-	int m;
-	glm::vec3 org, dir, v0;
+	float ternary, ternary_77511, ternary_77512, ternary_77514, ternary_77515;
 	// if(!self.enemy) { return FALSE; }
 	if (!self->enemy)
 	{
@@ -154,13 +152,13 @@ float dw_d1_missile (Ent self, float offSide, float isDash)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// vector org = self.origin + v_forward * 16 + v_up * 12 + v_right * offSide + '0 0 72';
-	v0 = self->origin + (G->v_forward * 16.0f);
+	glm::vec3 v0 = self->origin + (G->v_forward * 16.0f);
 	v0 = v0 + (G->v_up * 12.0f);
-	org = (v0 + (G->v_right * offSide)) + glm::vec3 (0.0f, 0.0f, 72.0f);
+	glm::vec3 org = (v0 + (G->v_right * offSide)) + glm::vec3 (0.0f, 0.0f, 72.0f);
 	// vector dir = normalize(VR_AI_Origin(self.enemy) - org);
-	dir = qbi::normalize (qc::VR_AI_Origin (self, self->enemy) - org);
+	glm::vec3 dir = qbi::normalize (qc::VR_AI_Origin (self, self->enemy) - org);
 	// float d = vlen(self.enemy.origin - self.origin);
-	d = qbi::vlen (E (self->enemy)->origin - self->origin);
+	float d = qbi::vlen (E (self->enemy)->origin - self->origin);
 	// float spread = isDash ? 0.4 : 0.1;
 	if (isDash != 0.0f)
 	{
@@ -170,9 +168,9 @@ float dw_d1_missile (Ent self, float offSide, float isDash)
 	{
 		ternary = 0.100000001f;
 	}
-	spread = ternary;
+	float spread = ternary;
 	// float delay = 0.5;
-	delay = 0.5f;
+	float delay = 0.5f;
 	// if(d <= 720) { spread = spread * 0.5; delay = d > 320 ? 0.25 : 0.01; }
 	if (d <= 720.0f)
 	{
@@ -227,10 +225,10 @@ float dw_d1_missile (Ent self, float offSide, float isDash)
 		}
 		ternary_77514 = ternary_77515;
 	}
-	dmg = ternary_77514;
+	float dmg = ternary_77514;
 	// entity m = DW_Missile(org, normalize(dir) * 750, "progs/proj_d1boss.mdl", 0, dmg, 5);
 	v0 = qbi::normalize (dir) * 750.0f;
-	m = qc::DW_Missile (self, org, v0, qstr::progs_proj_d1boss_mdl, 0.0f, dmg, 5.0f).ofs ();
+	int m = qc::DW_Missile (self, org, v0, qstr::progs_proj_d1boss_mdl, 0.0f, dmg, 5.0f).ofs ();
 	// m.avelocity = '300 300 300';
 	Ent (m).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));
 	// m.lip = 750;
@@ -252,7 +250,7 @@ void dw_d1_strafe (Ent self, float dist, float toLeft)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d1_strafe);
-	float ofs, ternary;
+	float ternary;
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
 	self.set (&qfields::ideal_yaw, bi::vectoyaw (E (self->enemy)->origin - self->origin));
 	// ChangeYaw();
@@ -266,7 +264,7 @@ void dw_d1_strafe (Ent self, float dist, float toLeft)
 	{
 		ternary = -90.0f;
 	}
-	ofs = ternary;
+	float ofs = ternary;
 	// if(!walkmove(self.ideal_yaw + ofs, dist)) { walkmove(self.ideal_yaw - ofs, dist); }
 	if (!QI (bi::walkmove (self->ideal_yaw + ofs, dist)))
 	{
@@ -331,11 +329,10 @@ void dw_d1_sideev (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d1_sideev);
-	float left, k, dash, step;
 	// float left = self.dw_dist; // (1: to its left)
-	left = self->dw_dist;
+	float left = self->dw_dist;
 	// float k = self.frame - (left ? 32 : 23);
-	k = self->frame - (left != 0.0f ? 32.0f : 23.0f);
+	float k = self->frame - (left != 0.0f ? 32.0f : 23.0f);
 	// if(k == 0) { sound(self, CHAN_VOICE, "d1boss/atk.wav", 1, ATTN_NORM); self.lip = self.lip - 1; return; }
 	if (k == 0.0f)
 	{
@@ -344,12 +341,13 @@ void dw_d1_sideev (Ent self)
 		return;
 	}
 	// float dash = self.state & 16;
-	dash = (float)((int)self->state & (int)16.0f);
+	float dash = (float)((int)self->state & (int)16.0f);
 	// float step = dash ? (k == 1 ? 64 : k == 2 ? 50 : k == 3 ? 48 : k == 4 ? 32 : k == 8 ? 2 : 8) : (k < 4 ? 26 - k * 2 : 16);
-	step = dash != 0.0f
-	           ? (k == 1.0f ? 64.0f
+	float step = dash != 0.0f
+	                 ? (k == 1.0f
+	                        ? 64.0f
 	                        : (k == 2.0f ? 50.0f : (k == 3.0f ? 48.0f : (k == 4.0f ? 32.0f : (k == 8.0f ? 2.0f : 8.0f)))))
-	           : (k < 4.0f ? 26.0f - (k * 2.0f) : 16.0f);
+	                 : (k < 4.0f ? 26.0f - (k * 2.0f) : 16.0f);
 	// if(self.enemy) { dw_d1_strafe(step, left); }
 	if (self->enemy)
 	{
@@ -372,9 +370,8 @@ void dw_d1_sidenext ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d1_sidenext);
-	int t1;
 	// if(self.lip > 0 && self.enemy && self.enemy.health > 0) { dw_d1_side(); return; }
-	t1 = E (G->self)->enemy.ofs ();
+	int t1 = E (G->self)->enemy.ofs ();
 	if ((E (G->self)->lip > 0.0f) && QF (t1) && (E (E (G->self)->enemy)->health > 0.0f))
 	{
 		qc::dw_d1_side ();
@@ -392,9 +389,8 @@ void dw_d1_side ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d1_side);
-	float left;
 	// float left = random() < 0.5;
-	left = qbi::random () < 0.5f;
+	float left = qbi::random () < 0.5f;
 	// if(left) { DW_Seq(32, 40, DW_AI_NONE, 1, dw_d1_sideev, dw_d1_sidenext); }
 	if (left != 0.0f)
 	{
@@ -471,13 +467,12 @@ void dw_d1_wake ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d1_wake);
-	int dest;
 	// self.takedamage = DAMAGE_AIM;
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.health = 1400;
 	game::self ().set (&qfields::health, 1400.0f);
 	// entity dest = find(world, targetname, self.cu_include);
-	dest = bi::find (G->world, fld::targetname, E (G->self)->wad).ofs ();
+	int dest = bi::find (G->world, fld::targetname, E (G->self)->wad).ofs ();
 	// if(dest)
 	if (dest)
 	{
@@ -498,10 +493,9 @@ float dw_d1_survive ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d1_survive);
-	float phase;
 	int ternary;
 	// float phase = self.state & 15;
-	phase = (float)((int)E (G->self)->state & (int)15.0f);
+	float phase = (float)((int)E (G->self)->state & (int)15.0f);
 	// if(!phase) { return FALSE; }
 	if (!QI (phase))
 	{
@@ -556,19 +550,15 @@ void dw_d1_deathev (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d1_deathev);
-	float i;
 	// if(self.frame != 112) { return; }
 	if (self->frame != 112.0f)
 	{
 		return;
 	}
 	// for(i = 0; i < 6; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 6.0f))
 	{
-		frame.loop ();
-		if (!(i < 6.0f))
-			break;
 		// ThrowGib("progs/gib1.mdl", -50 - random() * 50);
 		qc::ThrowGib (self, qstr::progs_gib1_mdl, -50.0f - (qbi::random () * 50.0f));
 		// ThrowGib("progs/gib3.mdl", -50 - random() * 50);
@@ -603,9 +593,8 @@ void dw_d1_pain (Ent self, Ent, float damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d1_pain);
 	float t1 = F (87952); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(self.health <= 0 || random() * 70 + 20 > damage) { return; }
-	t0 = self->health <= 0.0f;
+	float t0 = self->health <= 0.0f;
 	if (!QI (t0))
 	{
 		t1 = qbi::random () * 70.0f;
@@ -733,7 +722,6 @@ void dw_d2_head (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d2_head);
-	glm::vec3 d;
 	// if(!self.goalentity)
 	if (!self->goalentity)
 	{
@@ -743,7 +731,7 @@ void dw_d2_head (Ent self)
 		return;
 	}
 	// vector d = self.goalentity.origin - self.origin;
-	d = E (self->goalentity)->origin - self->origin;
+	glm::vec3 d = E (self->goalentity)->origin - self->origin;
 	// self.velocity = normalize(d) * self.speed;
 	self.set (&qfields::velocity, qbi::normalize (d) * self->speed);
 	// self.attack_state = time + max(vlen(d) / max(self.speed, 1), 0.05); // (when it is there)
@@ -770,13 +758,12 @@ void dw_d2_turn (Ent self, float want)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d2_turn);
-	float d, y;
 	// float d = want - self.angles_x;
-	d = want - self->angles.x;
+	float d = want - self->angles.x;
 	// d = d - 360 * floor((d + 180) / 360);
 	d = d - (360.0f * qbi::floor ((d + 180.0f) / 360.0f));
 	// float y = -self.angles_y;
-	y = 0.0f - self->angles.y;
+	float y = 0.0f - self->angles.y;
 	// y = y - 360 * floor((y + 180) / 360);
 	y = y - (360.0f * qbi::floor ((y + 180.0f) / 360.0f));
 	// self.avelocity_x = d * 5;
@@ -791,9 +778,8 @@ Ent DW_SwarmShot (Ent self, glm::vec3 from, glm::vec3 spot, float dmg, float spd
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_SwarmShot);
-	int m, mk;
 	// entity m = DW_Missile(from, '0 0 400', "progs/e2/hell_rocket.mdl", 0, dmg, 8);
-	m = qc::DW_Missile (self, from, glm::vec3 (0.0f, 0.0f, 400.0f), qstr::progs_e2_hell_rocket_mdl, 0.0f, dmg, 8.0f).ofs ();
+	int m = qc::DW_Missile (self, from, glm::vec3 (0.0f, 0.0f, 400.0f), qstr::progs_e2_hell_rocket_mdl, 0.0f, dmg, 8.0f).ofs ();
 	// m.vr_foeshot = TRUE; // (an enemy's shot whatever fired it: a swing bats it back, vr_deflect)
 	Ent (m).set (&qfields::vr_foeshot, 1.0f);
 	// m.lip = spd;
@@ -803,7 +789,7 @@ Ent DW_SwarmShot (Ent self, glm::vec3 from, glm::vec3 spot, float dmg, float spd
 	// m.nextthink = time + 0.1;
 	Ent (m).set (&qfields::nextthink, G->time + 0.100000001f);
 	// entity mk = spawn();
-	mk = bi::spawn ().ofs ();
+	int mk = bi::spawn ().ofs ();
 	// mk.classname = "dw_hellmark";
 	Ent (mk).set (&qfields::classname, qstr::dw_hellmark);
 	// setmodel(mk, "progs/e2/marker.mdl");
@@ -829,11 +815,10 @@ void dw_d2_swarm (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d2_swarm);
-	float a, dmg, ternary_77514, ternary_77515, i, ternary_77520;
-	int centre;
-	glm::vec3 mid, ternary, ternary_77506, aim, spot, v0;
+	float ternary_77514, ternary_77515, ternary_77520;
+	glm::vec3 ternary, ternary_77506;
 	// entity centre = find(world, targetname, self.cu_target2);
-	centre = bi::find (G->world, fld::targetname, self->cu_target2).ofs ();
+	int centre = bi::find (G->world, fld::targetname, self->cu_target2).ofs ();
 	// vector mid = centre ? centre.origin : (self.enemy ? self.enemy.origin : self.origin);
 	if (centre)
 	{
@@ -851,13 +836,13 @@ void dw_d2_swarm (Ent self)
 		}
 		ternary = ternary_77506;
 	}
-	mid = ternary;
+	glm::vec3 mid = ternary;
 	// float a = random() * 360;
-	a = qbi::random () * 360.0f;
+	float a = qbi::random () * 360.0f;
 	// vector aim = mid + DW_Yaw(a) * 320 * random() - '0 0 160';
-	v0 = qc::DW_Yaw (a) * 320.0f;
+	glm::vec3 v0 = qc::DW_Yaw (a) * 320.0f;
 	v0 = v0 * qbi::random ();
-	aim = (mid + v0) - glm::vec3 (0.0f, 0.0f, 160.0f);
+	glm::vec3 aim = (mid + v0) - glm::vec3 (0.0f, 0.0f, 160.0f);
 	// float dmg = (skill >= 2 || coop) ? 80 : (skill == 1 ? 60 : 20);
 	if ((G->skill >= 2.0f) || G->coop)
 	{
@@ -875,14 +860,11 @@ void dw_d2_swarm (Ent self)
 		}
 		ternary_77514 = ternary_77515;
 	}
-	dmg = ternary_77514;
+	float dmg = ternary_77514;
 	// for(i = 0; i < 7; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 7.0f))
 	{
-		frame.loop ();
-		if (!(i < 7.0f))
-			break;
 		// vector spot = aim + DW_Yaw(i * 51.4) * (i ? 192 : 0);
 		v0 = qc::DW_Yaw (i * 51.4000015f);
 		if (i != 0.0f)
@@ -893,7 +875,7 @@ void dw_d2_swarm (Ent self)
 		{
 			ternary_77520 = 0.0f;
 		}
-		spot = aim + (v0 * ternary_77520);
+		glm::vec3 spot = aim + (v0 * ternary_77520);
 		// traceline(spot + '0 0 256', spot - '0 0 1024', TRUE, self);
 		bi::traceline (spot + glm::vec3 (0.0f, 0.0f, 256.0f), spot - glm::vec3 (0.0f, 0.0f, 1024.0f), 1.0f, self);
 		// DW_SwarmShot(self.origin + '0 0 160', trace_endpos, dmg, 400 + 50 * i); // (the swarm lands spread out)
@@ -933,16 +915,14 @@ float dw_d2_pushout (Ent self, Ent p, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d2_pushout);
-	float hx, hy, t;
-	glm::vec3 c, at, to;
 	// vector c = self.origin, at = p.origin;
-	c = self->origin;
-	at = E (p)->origin;
+	glm::vec3 c = self->origin;
+	glm::vec3 at = E (p)->origin;
 	// float hx = self.maxs_x - p.mins_x + 3, hy = self.maxs_y - p.mins_y + 3; // (the boxes' half sizes together, past the
-	hx = (self->maxs.x - E (p)->mins.x) + 3.0f;
-	hy = (self->maxs.y - E (p)->mins.y) + 3.0f;
+	float hx = (self->maxs.x - E (p)->mins.x) + 3.0f;
+	float hy = (self->maxs.y - E (p)->mins.y) + 3.0f;
 	// float t = 1000000;
-	t = 1000000.0f;
+	float t = 1000000.0f;
 	// if(xDir_x > 0.01) { t = min(t, (c_x + hx - at_x) / xDir_x); }
 	if (xDir.x > 0.00999999978f)
 	{
@@ -974,7 +954,7 @@ float dw_d2_pushout (Ent self, Ent p, glm::vec3 xDir)
 		return 0.0f;
 	}
 	// vector to = at + xDir * t;
-	to = at + (xDir * t);
+	glm::vec3 to = at + (xDir * t);
 	// tracebox(to, p.mins, p.maxs, to, FALSE, self); // (room there: nothing but the Sculptor)
 	bi::tracebox (to, E (p)->mins, E (p)->maxs, to, 0.0f, self);
 	// if(trace_startsolid || trace_allsolid) { return FALSE; }
@@ -1007,24 +987,18 @@ void dw_d2_freeplayers (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d2_freeplayers);
 	float t2 = F (87952); // (read before written on a path: the VM's slot)
-	float yaw, k, done, a, t1;
-	int p;
-	glm::vec3 away;
 	// if(self.solid != SOLID_BBOX) { return; }
 	if (self->solid != qk::SOLID_BBOX)
 	{
 		return;
 	}
 	// entity p = find(world, classname, "player");
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p)
-	for (;;)
+	while (frame.turn () && p)
 	{
-		frame.loop ();
-		if (!p)
-			break;
 		// if(p.health > 0 && p.solid == SOLID_SLIDEBOX && p.absmin_x < self.absmax_x && p.absmax_x > self.absmin_x &&
-		t1 = E (p)->health > 0.0f;
+		float t1 = E (p)->health > 0.0f;
 		if (QI (t1))
 		{
 			t2 = E (p)->solid == qk::SOLID_SLIDEBOX;
@@ -1064,23 +1038,22 @@ void dw_d2_freeplayers (Ent self)
 		if (t1 && t2)
 		{
 			// vector away = p.origin - self.origin;
-			away = E (p)->origin - self->origin;
+			glm::vec3 away = E (p)->origin - self->origin;
 			// away_z = 0;
 			away.z = 0.0f;
 			// float yaw = vlen(away) > 1 ? vectoyaw(away) : p.angles_y;
-			yaw = qbi::vlen (away) > 1.0f ? bi::vectoyaw (away) : E (p)->angles.y;
+			float yaw = qbi::vlen (away) > 1.0f ? bi::vectoyaw (away) : E (p)->angles.y;
 			// float k, done = FALSE;
-			done = 0.0f;
+			float done = 0.0f;
 			// for(k = 0; k < 9 && !done; k++)
-			k = 0.0f;
-			for (;;)
+			float k = 0.0f;
+			while (frame.turn ())
 			{
-				frame.loop ();
 				t2 = !done;
 				if (!((k < 9.0f) && t2))
 					break;
 				// float a = yaw + 45 * ceil(k / 2) * ((k & 1) ? 1 : -1);
-				a = yaw + ((45.0f * qbi::ceil (k / 2.0f)) * ((float)((int)k & (int)1.0f) != 0.0f ? 1.0f : -1.0f));
+				float a = yaw + ((45.0f * qbi::ceil (k / 2.0f)) * ((float)((int)k & (int)1.0f) != 0.0f ? 1.0f : -1.0f));
 				// done = dw_d2_pushout(p, k < 8 ? DW_Yaw(a) : '0 0 1');
 				done = qc::dw_d2_pushout (self, Ent (p), k < 8.0f ? qc::DW_Yaw (a) : glm::vec3 (0.0f, 0.0f, 1.0f));
 				// }
@@ -1099,18 +1072,14 @@ void dw_d2_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d2_think);
-	float e, t1;
-	int sh, dest, t2;
-	glm::vec3 look;
 	// self.nextthink = time + 0.1;
-	t2 = QCPP_ADDRESS (self, fld::nextthink, 831577);
-	QCPP_STOREP (t2, QI (G->time + 0.100000001f));
+	QSETF (self, fld::nextthink, 831577, G->time + 0.100000001f);
 	// dw_d2_freeplayers();
 	qc::dw_d2_freeplayers (self);
 	// entity sh = self.dw_child;
-	sh = self->dw_child.ofs ();
+	int sh = self->dw_child.ofs ();
 	// float e = time - self.dw_r0;
-	e = G->time - self->dw_r0;
+	float e = G->time - self->dw_r0;
 	// if(self.state == DW_D2_FLYING)
 	if (self->state == qk::DW_D2_FLYING)
 	{
@@ -1136,16 +1105,13 @@ void dw_d2_think (Ent self)
 			self.set (&qfields::nextthink, qbi::min_ (self->nextthink, self->attack_state));
 		}
 		// if(time >= self.attack_finished && self.enemy)
-		t2 = self->enemy.ofs ();
+		int t2 = self->enemy.ofs ();
 		if ((G->time >= self->attack_finished) && QF (t2))
 		{
 			// dw_d2_swarm();
 			qc::dw_d2_swarm (self);
 			// self.attack_finished = time + 2 + 2 * random();
-			t1 = G->time + 2.0f;
-			t1 = t1 + (2.0f * qbi::random ());
-			t2 = QCPP_ADDRESS (self, fld::attack_finished, 831616);
-			QCPP_STOREP (t2, QI (t1));
+			QSETF (self, fld::attack_finished, 831616, (G->time + 2.0f) + (2.0f * qbi::random ()));
 		}
 		// if(!self.enemy || self.enemy.health <= 0) { self.enemy = checkclient(); }
 		if (QCPP_ENOT (self->enemy) || (E (self->enemy)->health <= 0.0f))
@@ -1153,7 +1119,7 @@ void dw_d2_think (Ent self)
 			self.set (&qfields::enemy, bi::checkclient ());
 		}
 		// vector look = vectoangles(self.enemy.origin - self.origin);
-		look = bi::vectoangles (E (self->enemy)->origin - self->origin);
+		glm::vec3 look = bi::vectoangles (E (self->enemy)->origin - self->origin);
 		// dw_d2_turn(self.enemy ? look_x : -90);
 		qc::dw_d2_turn (self, self->enemy ? look.x : -90.0f);
 		// else { self.velocity = '0 0 0'; } // (still: nothing pushes it)
@@ -1205,7 +1171,7 @@ void dw_d2_think (Ent self)
 		// self.frame = min(15, 1 + floor(e * 10));
 		self.set (&qfields::frame, qbi::min_ (15.0f, 1.0f + qbi::floor (e * 10.0f)));
 		// entity dest = find(world, targetname, self.cu_target2);
-		dest = bi::find (G->world, fld::targetname, self->cu_target2).ofs ();
+		int dest = bi::find (G->world, fld::targetname, self->cu_target2).ofs ();
 		// if(self.frame >= 9 && dest && self.origin != dest.origin) // (out: to its arena's centre, coming in)
 		if ((self->frame >= 9.0f) && QF (dest) && qvne (self->origin, E (dest)->origin))
 		{
@@ -1363,14 +1329,13 @@ void dw_d2_deathev (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d2_deathev);
-	glm::vec3 v0, v1;
 	// self.avelocity_z = self.avelocity_z * 0.85;
 	QSETF (self, fld::avelocity_z, 831843, self->avelocity.z * 0.850000024f);
 	// if(random() < 0.4) { DW_Boom(self.origin + '128 0 0' * crandom() + '0 128 0' * crandom() + '0 0 128' * crandom()); }
 	if (qbi::random () < 0.400000006f)
 	{
-		v0 = self->origin;
-		v1 = glm::vec3 (128.0f, 0.0f, 0.0f) * qc::crandom ();
+		glm::vec3 v0 = self->origin;
+		glm::vec3 v1 = glm::vec3 (128.0f, 0.0f, 0.0f) * qc::crandom ();
 		v0 = v0 + v1;
 		v1 = glm::vec3 (0.0f, 128.0f, 0.0f) * qc::crandom ();
 		v0 = v0 + v1;
@@ -1451,7 +1416,6 @@ void dw_monster_d2boss (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_monster_d2boss);
 	float ternary, ternary_77501;
-	int sh;
 	// if(!DW_SpawnOk()) { return; }
 	if (!QI (qc::DW_SpawnOk (self)))
 	{
@@ -1486,7 +1450,7 @@ void dw_monster_d2boss (Ent self)
 	// precache_sound("d2boss/death.wav");
 	bi::precache_sound (qstr::d2boss_death_wav);
 	// entity sh = spawn();
-	sh = bi::spawn ().ofs ();
+	int sh = bi::spawn ().ofs ();
 	// sh.classname = "dw_d2_shield";
 	Ent (sh).set (&qfields::classname, qstr::dw_d2_shield);
 	// sh.movetype = MOVETYPE_NOCLIP;
@@ -1582,9 +1546,8 @@ void dw_killboss_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_killboss_use);
-	int b;
 	// entity b = find(world, targetname, self.target);
-	b = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int b = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// if(!b) { return; }
 	if (!b)
 	{
@@ -1623,11 +1586,10 @@ void DW_HellHit (Ent victim, Ent inflictor, Ent attacker, float dmg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_HellHit);
-	glm::vec3 keep;
 	// dw_hell_hits = dw_hell_hits + 1;
 	G->dw_hell_hits = G->dw_hell_hits + 1.0f;
 	// vector keep = victim.velocity;
-	keep = E (victim)->velocity;
+	glm::vec3 keep = E (victim)->velocity;
 	// T_Damage(victim, inflictor, attacker, dmg);
 	qc::T_Damage (victim, inflictor, attacker, dmg);
 	// if(victim.flags & FL_CLIENT) { victim.velocity = keep; }
@@ -1682,7 +1644,6 @@ void dw_hb_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_hb_touch);
-	float batted, t0;
 	int ternary = I (77500); // (read before written on a path: the VM's slot)
 	// if(pointcontents(self.origin) == CONTENT_SKY)
 	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_SKY)
@@ -1698,8 +1659,8 @@ void dw_hb_touch ()
 		return;
 	}
 	// float batted = self.owner.flags & FL_CLIENT;    if(other.takedamage && (batted ? other != self.owner : other.flags & FL_CLIENT))
-	batted = (float)((int)E (E (G->self)->owner)->flags & (int)qk::FL_CLIENT);
-	t0 = E (G->other)->takedamage;
+	float batted = (float)((int)E (E (G->self)->owner)->flags & (int)qk::FL_CLIENT);
+	float t0 = E (G->other)->takedamage;
 	if (t0 != 0.0f)
 	{
 		ternary = batted != 0.0f ? QI (G->other.ofs () != QI (E (G->self)->owner.bits ()))
@@ -1739,10 +1700,8 @@ Ent DW_HellShot (Ent self, glm::vec3 org, glm::vec3 dir, float spd, float hurt, 
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_HellShot);
-	int b;
-	glm::vec3 v0;
 	// entity b = spawn();
-	b = bi::spawn ().ofs ();
+	int b = bi::spawn ().ofs ();
 	// b.classname = "dw_hellshot";
 	Ent (b).set (&qfields::classname, qstr::dw_hellshot);
 	// b.owner = self.owner;
@@ -1762,7 +1721,7 @@ Ent DW_HellShot (Ent self, glm::vec3 org, glm::vec3 dir, float spd, float hurt, 
 	// setorigin(b, org);
 	bi::setorigin (Ent (b), org);
 	// b.velocity = normalize(dir) * spd;
-	v0 = qbi::normalize (dir) * spd;
+	glm::vec3 v0 = qbi::normalize (dir) * spd;
 	Ent (b).set (&qfields::velocity, v0);
 	// b.dw_vel = b.velocity;
 	Ent (b).set (&qfields::dw_vel, E (b)->velocity);
@@ -1789,9 +1748,8 @@ Ent DW_HellPiece (Ent self, glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_HellPiece);
-	int b;
 	// entity b = spawn();
-	b = bi::spawn ().ofs ();
+	int b = bi::spawn ().ofs ();
 	// b.classname = "dw_hellshot";
 	Ent (b).set (&qfields::classname, qstr::dw_hellshot);
 	// b.owner = self;
@@ -1815,21 +1773,16 @@ void DW_HellRing (glm::vec3 c, float lo, float hi, float dmg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_HellRing);
-	int p;
-	glm::vec3 d;
 	// entity p = find(world, classname, "player");
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p)
-	for (;;)
+	while (frame.turn () && p)
 	{
-		frame.loop ();
-		if (!p)
-			break;
 		// if(p.health > 0 && p.takedamage && c_z > p.absmin_z && c_z < p.absmax_z)
 		if ((E (p)->health > 0.0f) && E (p)->takedamage && (c.z > E (p)->absmin.z) && (c.z < E (p)->absmax.z))
 		{
 			// vector d = p.origin - c;
-			d = E (p)->origin - c;
+			glm::vec3 d = E (p)->origin - c;
 			// d_z = 0;
 			d.z = 0.0f;
 			// if(vlen(d) >= lo && vlen(d) <= hi) { DW_HellHit(p, self, self.owner, dmg); }
@@ -1849,13 +1802,12 @@ void DW_HellRing (glm::vec3 c, float lo, float hi, float dmg)
 float DW_PulseRadius (float e, float lo, float hi, float idle, float spd, float n)
 {
 	const FnFrame frame (fnum::DW_PulseRadius);
-	float d, per;
 	// e = e - 0.4;
 	e = e - 0.400000006f;
 	// float d = (hi - lo) / spd;
-	d = (hi - lo) / spd;
+	float d = (hi - lo) / spd;
 	// float per = 2 * idle + 2 * d;
-	per = (2.0f * idle) + (2.0f * d);
+	float per = (2.0f * idle) + (2.0f * d);
 	// if(e < 0 || e >= n * per) { return lo; }
 	if (e < 0.0f || e >= (n * per))
 	{
@@ -1891,11 +1843,8 @@ void dw_hell_wheelshot (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_hell_wheelshot);
-	float rad, e, r, ang;
-	int w;
-	glm::vec3 want, v0, v1;
 	// entity w = self.owner;
-	w = self->owner.ofs ();
+	int w = self->owner.ofs ();
 	// if(w.classname != "dw_helltask" || time >= self.pain_finished)
 	if (QCPP_SNE (E (w)->classname, qstr::dw_helltask) || (G->time >= self->pain_finished))
 	{
@@ -1905,17 +1854,17 @@ void dw_hell_wheelshot (Ent self)
 		return;
 	}
 	// float rad = w.lip;
-	rad = E (w)->lip;
+	float rad = E (w)->lip;
 	// float e = time + 0.1 - self.dw_r0;
-	e = (G->time + 0.100000001f) - self->dw_r0;
+	float e = (G->time + 0.100000001f) - self->dw_r0;
 	// float r = min(rad, 100 * e);
-	r = qbi::min_ (rad, 100.0f * e);
+	float r = qbi::min_ (rad, 100.0f * e);
 	// float ang = self.cnt + 225 * max(0, e - rad / 100);
-	ang = self->cnt + (225.0f * qbi::max_ (0.0f, e - (rad / 100.0f)));
+	float ang = self->cnt + (225.0f * qbi::max_ (0.0f, e - (rad / 100.0f)));
 	// vector want = w.origin + w.velocity * 0.1 + DW_Yaw(ang) * r;
-	v0 = E (w)->origin + (E (w)->velocity * 0.100000001f);
-	v1 = qc::DW_Yaw (ang) * r;
-	want = v0 + v1;
+	glm::vec3 v0 = E (w)->origin + (E (w)->velocity * 0.100000001f);
+	glm::vec3 v1 = qc::DW_Yaw (ang) * r;
+	glm::vec3 want = v0 + v1;
 	// self.velocity = (want - self.origin) * 10;
 	self.set (&qfields::velocity, (want - self->origin) * 10.0f);
 	// self.angles = vectoangles(self.velocity);
@@ -1932,11 +1881,11 @@ void dw_hell_tick ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_hell_tick);
-	float r_dmg, r_flag, i, steps, half, e, total, now, next, seen, t0, t1, t2;
-	int m, s, sct, nx;
-	glm::vec3 v0, v1, v2, at, spot, v3, v4, v5, v6, v7;
+	float i;
+	int sct;
+	glm::vec3 v3, v4, v5, v6, v7;
 	// dw_hell_row r = DW_HELL[self.dw_row];
-	t0 = E (G->self)->dw_row * 11.0f;
+	float t0 = E (G->self)->dw_row * 11.0f;
 	v4.x = F (g::DW_HELL_ + game::arrayIndex (t0, 308));
 	v4.y = F (g::DW_HELL_ + game::arrayIndex (t0 + 1.0f, 308));
 	v4.z = F (g::DW_HELL_ + game::arrayIndex (t0 + 2.0f, 308));
@@ -1946,13 +1895,13 @@ void dw_hell_tick ()
 	v6.x = F (g::DW_HELL_ + game::arrayIndex (t0 + 6.0f, 308));
 	v6.y = F (g::DW_HELL_ + game::arrayIndex (t0 + 7.0f, 308));
 	v6.z = F (g::DW_HELL_ + game::arrayIndex (t0 + 8.0f, 308));
-	t1 = F (g::DW_HELL_ + game::arrayIndex (t0 + 9.0f, 308));
-	t2 = F (g::DW_HELL_ + game::arrayIndex (t0 + 10.0f, 308));
-	v0 = v4;
-	v1 = v5;
-	v2 = v6;
-	r_dmg = t1;
-	r_flag = t2;
+	float t1 = F (g::DW_HELL_ + game::arrayIndex (t0 + 9.0f, 308));
+	float t2 = F (g::DW_HELL_ + game::arrayIndex (t0 + 10.0f, 308));
+	glm::vec3 v0 = v4;
+	glm::vec3 v1 = v5;
+	glm::vec3 v2 = v6;
+	float r_dmg = t1;
+	float r_flag = t2;
 	// self.nextthink = time + max(r.cycle, 0.05);
 	game::self ().set (&qfields::nextthink, G->time + qbi::max_ (v1.z, 0.0500000007f));
 	// if(r.kind == DW_HK_LINE || r.kind == DW_HK_TWOLINES || r.kind == DW_HK_BARRAGE)
@@ -1967,7 +1916,7 @@ void dw_hell_tick ()
 			return;
 		}
 		// at = r.a ? self.enemy.origin : self.oldorigin;
-		at = v0.z != 0.0f ? E (E (G->self)->enemy)->origin : E (G->self)->oldorigin;
+		glm::vec3 at = v0.z != 0.0f ? E (E (G->self)->enemy)->origin : E (G->self)->oldorigin;
 		// if(r.kind == DW_HK_LINE) { DW_HellShot(self.origin, at - self.origin, r.speed, r.dmg, r.life); }
 		if (v0.y == qk::DW_HK_LINE)
 		{
@@ -1988,14 +1937,14 @@ void dw_hell_tick ()
 		else
 		{
 			v3 = qc::DW_Yaw (qbi::random () * 360.0f);
-			spot = at + ((v3 * qbi::random ()) * v0.z);
+			glm::vec3 spot = at + ((v3 * qbi::random ()) * v0.z);
 			// traceline(spot + '0 0 64', spot - '0 0 1024', TRUE, self.enemy);
 			bi::traceline (spot + glm::vec3 (0.0f, 0.0f, 64.0f),
 			               spot - glm::vec3 (0.0f, 0.0f, 1024.0f),
 			               1.0f,
 			               E (G->self)->enemy);
 			// entity m = DW_SwarmShot(self.origin, trace_endpos, r.dmg, r.speed);
-			m = qc::DW_SwarmShot (game::self (), E (G->self)->origin, G->trace_endpos, r_dmg, v2.z).ofs ();
+			int m = qc::DW_SwarmShot (game::self (), E (G->self)->origin, G->trace_endpos, r_dmg, v2.z).ofs ();
 			// m.owner = self.owner;
 			Ent (m).set (&qfields::owner, E (G->self)->owner);
 			// m.classname = "dw_hellshot"; // (its siblings pass each other: DW_MissileTouch)
@@ -2020,21 +1969,18 @@ void dw_hell_tick ()
 			return;
 		}
 		// float steps = r.b - r.a;
-		steps = v1.x - v0.z;
+		float steps = v1.x - v0.z;
 		// if(steps <= 0) { steps = steps + 24; }
 		if (steps <= 0.0f)
 		{
 			steps = steps + 24.0f;
 		}
 		// float half = self.owner.cnt ? 0.5 : 0;
-		half = E (E (G->self)->owner)->cnt != 0.0f ? 0.5f : 0.0f;
+		float half = E (E (G->self)->owner)->cnt != 0.0f ? 0.5f : 0.0f;
 		// for(i = 0; i < steps; i++) { DW_HellShot(self.origin, DW_Yaw((r.a + i + half) * 15), r.speed, r.dmg, r.life); }
 		i = 0.0f;
-		for (;;)
+		while (frame.turn () && (i < steps))
 		{
-			frame.loop ();
-			if (!(i < steps))
-				break;
 			QSETV (OFS_RETURN, qc::DW_Yaw (((v0.z + i) + half) * 15.0f));
 			qc::DW_HellShot (game::self (), E (G->self)->origin, QV (OFS_RETURN), v2.z, r_dmg, v2.x);
 			i = i + 1.0f;
@@ -2075,7 +2021,7 @@ void dw_hell_tick ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// float e = time - self.dw_r0;
-	e = G->time - E (G->self)->dw_r0;
+	float e = G->time - E (G->self)->dw_r0;
 	// if(r.kind == DW_HK_WHEEL)
 	if (v0.y == qk::DW_HK_WHEEL)
 	{
@@ -2091,13 +2037,10 @@ void dw_hell_tick ()
 			game::self ().set (&qfields::velocity, v3);
 			// for(i = 0; i < r.n; i++)
 			i = 0.0f;
-			for (;;)
+			while (frame.turn () && (i < v1.y))
 			{
-				frame.loop ();
-				if (!(i < v1.y))
-					break;
 				// entity s = DW_HellPiece(self.origin);
-				s = qc::DW_HellPiece (game::self (), E (G->self)->origin).ofs ();
+				int s = qc::DW_HellPiece (game::self (), E (G->self)->origin).ofs ();
 				// s.cnt = i * 360 / r.n;
 				Ent (s).set (&qfields::cnt, (i * 360.0f) / v1.y);
 				// s.dw_r0 = time;
@@ -2139,11 +2082,8 @@ void dw_hell_tick ()
 		game::self ().set (&qfields::count, v0.z);
 		// for(i = 23; i >= 0; i--)
 		i = 23.0f;
-		for (;;)
+		while (frame.turn () && (i >= 0.0f))
 		{
-			frame.loop ();
-			if (!(i >= 0.0f))
-				break;
 			// sct = DW_HellPiece(self.origin + DW_Yaw(i * 15) * r.a);
 			v3 = E (G->self)->origin;
 			v7 = qc::DW_Yaw (i * 15.0f) * v0.z;
@@ -2163,13 +2103,13 @@ void dw_hell_tick ()
 		return;
 	}
 	// float total = 0.4 + r.n * (2 * r.cycle + 2 * (r.b - r.a) / r.speed);
-	total = 0.400000006f + (v1.y * ((2.0f * v1.z) + ((2.0f * (v1.x - v0.z)) / v2.z)));
+	float total = 0.400000006f + (v1.y * ((2.0f * v1.z) + ((2.0f * (v1.x - v0.z)) / v2.z)));
 	// float now = DW_PulseRadius(e, r.a, r.b, r.cycle, r.speed, r.n);
-	now = qc::DW_PulseRadius (e, v0.z, v1.x, v1.z, v2.z, v1.y);
+	float now = qc::DW_PulseRadius (e, v0.z, v1.x, v1.z, v2.z, v1.y);
 	// float next = DW_PulseRadius(e + 0.1, r.a, r.b, r.cycle, r.speed, r.n);
-	next = qc::DW_PulseRadius (e + 0.100000001f, v0.z, v1.x, v1.z, v2.z, v1.y);
+	float next = qc::DW_PulseRadius (e + 0.100000001f, v0.z, v1.x, v1.z, v2.z, v1.y);
 	// float seen = e < 0.4 ? min(1, 0.3 + e * 1.75) : 1;
-	seen = e < 0.400000006f ? qbi::min_ (1.0f, 0.300000012f + (e * 1.75f)) : 1.0f;
+	float seen = e < 0.400000006f ? qbi::min_ (1.0f, 0.300000012f + (e * 1.75f)) : 1.0f;
 	// if(e >= total) { seen = 0.9 - 3 * (e - total); }
 	if (e >= total)
 	{
@@ -2180,13 +2120,10 @@ void dw_hell_tick ()
 	// i = 0;
 	i = 0.0f;
 	// while(sct)
-	for (;;)
+	while (frame.turn () && sct)
 	{
-		frame.loop ();
-		if (!sct)
-			break;
 		// entity nx = sct.enemy;
-		nx = E (sct)->enemy.ofs ();
+		int nx = E (sct)->enemy.ofs ();
 		// if(seen < 0.1) { remove(sct); }
 		if (seen < 0.100000001f)
 		{
@@ -2356,21 +2293,17 @@ void dw_bullethell_use (Ent self)
 	const FnFrame frame (fnum::dw_bullethell_use);
 	[[maybe_unused]] float r_dmg;
 	[[maybe_unused]] float r_flag;
-	float s, i, t0, t1, t2;
 	[[maybe_unused]] glm::vec3 v4;
 	[[maybe_unused]] glm::vec3 v5;
-	glm::vec3 v0, v3;
+	glm::vec3 v3;
 	// float s = self.style ? self.style : 1 + floor(random() * 6.99);
-	s = self->style != 0.0f ? self->style : 1.0f + qbi::floor (qbi::random () * 6.98999977f);
+	float s = self->style != 0.0f ? self->style : 1.0f + qbi::floor (qbi::random () * 6.98999977f);
 	// for(i = 0; i < DW_HELL_N; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < qk::DW_HELL_N))
 	{
-		frame.loop ();
-		if (!(i < qk::DW_HELL_N))
-			break;
 		// dw_hell_row r = DW_HELL[i];
-		t0 = i * 11.0f;
+		float t0 = i * 11.0f;
 		v3.x = F (g::DW_HELL_ + game::arrayIndex (t0, 308));
 		v3.y = F (g::DW_HELL_ + game::arrayIndex (t0 + 1.0f, 308));
 		v3.z = F (g::DW_HELL_ + game::arrayIndex (t0 + 2.0f, 308));
@@ -2380,9 +2313,9 @@ void dw_bullethell_use (Ent self)
 		v5.x = F (g::DW_HELL_ + game::arrayIndex (t0 + 6.0f, 308));
 		v5.y = F (g::DW_HELL_ + game::arrayIndex (t0 + 7.0f, 308));
 		v5.z = F (g::DW_HELL_ + game::arrayIndex (t0 + 8.0f, 308));
-		t1 = F (g::DW_HELL_ + game::arrayIndex (t0 + 9.0f, 308));
-		t2 = F (g::DW_HELL_ + game::arrayIndex (t0 + 10.0f, 308));
-		v0 = v3;
+		float t1 = F (g::DW_HELL_ + game::arrayIndex (t0 + 9.0f, 308));
+		float t2 = F (g::DW_HELL_ + game::arrayIndex (t0 + 10.0f, 308));
+		glm::vec3 v0 = v3;
 		r_dmg = t1;
 		r_flag = t2;
 		// if(r.style == s) { DW_HellStart(i); }

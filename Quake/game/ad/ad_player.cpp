@@ -504,8 +504,6 @@ static void ad_player_run_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_player_run =[ $rockrun1, ad_player_run ] {
-	float t1;
-	float t0;
 	// if (ad_frame_pause()) return;
 	if (qc::ad_frame_pause () != 0.0f)
 	{
@@ -532,8 +530,7 @@ static void ad_player_run_act (Ent self)
 			self.set (&qfields::ad_walkframe, 0.0f);
 		}
 		// self.frame = $axrun1 + self.ad_walkframe;
-		t1 = QF (QCPP_ADDRESS (self, fld::frame, 507493));
-		QCPP_STOREP (QI (t1), QI (self->ad_walkframe));
+		QSETF (self, fld::frame, 507493, self->ad_walkframe);
 		// else {
 		// if (self.ad_walkframe >= 6) self.ad_walkframe = 0;
 	}
@@ -544,9 +541,7 @@ static void ad_player_run_act (Ent self)
 			self.set (&qfields::ad_walkframe, 0.0f);
 		}
 		// self.frame = self.frame + self.ad_walkframe;
-		t0 = self->frame + self->ad_walkframe;
-		t1 = QF (QCPP_ADDRESS (self, fld::frame, 507504));
-		QCPP_STOREP (QI (t1), QI (t0));
+		QSETF (self, fld::frame, 507504, self->frame + self->ad_walkframe);
 		// if ((self.ad_walkframe == 2 || self.ad_walkframe == 5) &&
 	}
 	// self.flags & ad_FL_ONGROUND) {
@@ -1246,14 +1241,13 @@ void ad_death_bubble_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_death_bubble_spawn);
-	int ad_bubble;
 	// if (self.owner.waterlevel != 3) return;
 	if (E (self->owner)->waterlevel != 3.0f)
 	{
 		return;
 	}
 	// ad_bubble = spawn();
-	ad_bubble = bi::spawn ().ofs ();
+	int ad_bubble = bi::spawn ().ofs ();
 	// ad_bubble.classname = "bubble";
 	Ent (ad_bubble).set (&qfields::classname, qstr::bubble);
 	// ad_bubble.solid = ad_SOLID_NOT;
@@ -1294,9 +1288,8 @@ void ad_death_bubbles (Ent self, float ad_num_bubbles)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_death_bubbles);
-	int ad_bubble_spawner;
 	// ad_bubble_spawner = spawn();
-	ad_bubble_spawner = bi::spawn ().ofs ();
+	int ad_bubble_spawner = bi::spawn ().ofs ();
 	// ad_bubble_spawner.owner = self;
 	Ent (ad_bubble_spawner).set (&qfields::owner, self);
 	// ad_bubble_spawner.ad_air_finished = 0;
@@ -1317,7 +1310,6 @@ void ad_PainSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_PainSound);
-	int t1;
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
 	{
@@ -1330,8 +1322,7 @@ void ad_PainSound (Ent self)
 		return;
 	}
 	// self.ad_pain_finished = time + 0.5;
-	t1 = QCPP_ADDRESS (self, fld::ad_pain_finished, 508156);
-	QCPP_STOREP (t1, QI (G->time + 0.5f));
+	QSETF (self, fld::ad_pain_finished, 508156, G->time + 0.5f);
 	// if (ad_damage_attacker.classname == "teledeath") {
 	if (QCPP_SEQ (E (G->ad_damage_attacker)->classname, qstr::teledeath))
 	{
@@ -1517,7 +1508,6 @@ void ad_player_gib (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_player_gib);
-	int t0;
 	// self.ad_gibbed = ad_TRUE;
 	self.set (&qfields::ad_gibbed, 1.0f);
 	// self.deadflag = ad_DEAD_DEAD;
@@ -1547,7 +1537,7 @@ void ad_player_gib (Ent self)
 	// ad_ThrowGib(5, 1);
 	qc::ad_ThrowGib (self, 5.0f, 1.0f);
 	// self.velocity_x = 50 * ad_crandom();
-	t0 = QI (50.0f * qc::ad_crandom ());
+	int t0 = QI (50.0f * qc::ad_crandom ());
 	QSETF (self, fld::velocity, 508563, QF (t0));
 	// self.velocity_y = 50 * ad_crandom();
 	t0 = QI (50.0f * qc::ad_crandom ());

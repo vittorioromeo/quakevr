@@ -182,7 +182,6 @@ float VR_Limb_WearAllowed (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_WearAllowed);
-	float t0;
 	// if(VR_Limb_Allowed(e))
 	if (qc::VR_Limb_Allowed (e) != 0.0f)
 	{
@@ -190,7 +189,7 @@ float VR_Limb_WearAllowed (Ent e)
 		return 1.0f;
 	}
 	// return cvar_hget(cvarh_vr_limbs) && !e.vr_gib && (e.flags & FL_MONSTER) && isragdoll(e) && !e.vr_headless &&
-	t0 = qbi::cvar_hget (G->cvarh_vr_limbs) && !E (e)->vr_gib && (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
+	float t0 = qbi::cvar_hget (G->cvarh_vr_limbs) && !E (e)->vr_gib && (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 	if (QI (t0))
 	{
 		bi::isragdoll (e);
@@ -205,9 +204,8 @@ float VR_Limb_At (Ent e, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_At);
-	float b;
 	// float b = ragdolllimb(e, xAt);
-	b = bi::ragdolllimb (e, xAt);
+	float b = bi::ragdolllimb (e, xAt);
 	// if(b < 0 || b == ragdolllimbs(e, 3))
 	if (b < 0.0f || b == bi::ragdolllimbs (e, 3.0f))
 	{
@@ -258,13 +256,12 @@ Ent VR_Limb_Throw (Ent c, Str m, float xBone, glm::vec3 xAt, glm::vec3 xAng, glm
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_Throw);
-	int h;
 	// VR_Limb_MakeRoom();
 	qc::VR_Limb_MakeRoom ();
 	// precache_model(m); // (made as it loads: the engine's vr_limbmodel.cpp; precached late, as the dummy's enemies)
 	bi::precache_model (m);
 	// entity h = spawn();
-	h = bi::spawn ().ofs ();
+	int h = bi::spawn ().ofs ();
 	// h.classname = "vr_limb";
 	Ent (h).set (&qfields::classname, qstr::vr_limb);
 	// setmodel(h, m);
@@ -329,12 +326,10 @@ void VR_Limb_SetMass (Ent h, Ent c, float xBone)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_SetMass);
-	float scale;
-	glm::vec3 piece;
 	// float scale = max(0.05, cvar_hget(cvarh_vr_limbs_mass_scale));
-	scale = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_limbs_mass_scale));
+	float scale = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_limbs_mass_scale));
 	// vector piece = limbpiece(c, xBone, 0);
-	piece = bi::limbpiece (c, xBone, 0.0f);
+	glm::vec3 piece = bi::limbpiece (c, xBone, 0.0f);
 	// if(piece_x > 0)
 	if (piece.x > 0.0f)
 	{
@@ -349,13 +344,11 @@ void VR_Limb_EndFountainThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_EndFountainThink);
-	float age, s, n;
-	int h;
-	glm::vec3 off, out, jitter, v0, v1;
+	glm::vec3 jitter;
 	// entity h = self.owner;
-	h = self->owner.ofs ();
+	int h = self->owner.ofs ();
 	// float age = time - self.ltime;
-	age = G->time - self->ltime;
+	float age = G->time - self->ltime;
 	// if(age > self.wait || h.model == "" || h.model != self.netname || h.vr_gib_made != self.vr_limb_born)
 	if ((age > qbi::max_ (self->wait, self->delay)) || QCPP_SEQ (E (h)->model, qstr::empty) ||
 	    QCPP_SNE (E (h)->model, self->netname) || (E (h)->vr_gib_made != self->vr_limb_born))
@@ -381,11 +374,11 @@ void VR_Limb_EndFountainThink (Ent self)
 		return;
 	}
 	// vector off = modelpoint(h, h.angles, self.vr_limb_end);
-	off = bi::modelpoint (Ent (h), E (h)->angles, qvr::box3d::limbEnd (PROG_TO_EDICT (h), self->vr_limb_end));
+	glm::vec3 off = bi::modelpoint (Ent (h), E (h)->angles, qvr::box3d::limbEnd (PROG_TO_EDICT (h), self->vr_limb_end));
 	// vector out = normalize(off);
-	out = qbi::normalize (off);
+	glm::vec3 out = qbi::normalize (off);
 	// (stumppulse: as the stump it came off beats: vr_stumppulse.h)
-	s = stumppulse::at (age, self->wait, 2.20000005f).strength;
+	float s = stumppulse::at (age, self->wait, 2.20000005f).strength;
 	// jitter_x = crandom() * 10;
 	jitter.x = qc::crandom () * 10.0f;
 	// jitter_y = crandom() * 10;
@@ -393,10 +386,10 @@ void VR_Limb_EndFountainThink (Ent self)
 	// jitter_z = crandom() * 6;
 	jitter.z = qc::crandom () * 6.0f;
 	// float n = 1 + ceil(4 * s);
-	n = 1.0f + qbi::ceil (4.0f * s);
+	float n = 1.0f + qbi::ceil (4.0f * s);
 	// particle2(h.origin + off + out * 0.5, out * (3 + 5 * s) + jitter * 0.03 + h.velocity * (1 / 18), QVR_PARTICLE_PRESET_BLOODTRAIL, n);
-	v0 = (E (h)->origin + off) + (out * 0.5f);
-	v1 = (out * (3.0f + (5.0f * s))) + (jitter * 0.0299999993f);
+	glm::vec3 v0 = (E (h)->origin + off) + (out * 0.5f);
+	glm::vec3 v1 = (out * (3.0f + (5.0f * s))) + (jitter * 0.0299999993f);
 	bi::particle2 (v0, v1 + (E (h)->velocity * 0.055555556f), qk::QVR_PARTICLE_PRESET_BLOODTRAIL, n);
 	// vr_limb_endspurts = vr_limb_endspurts + n;
 	G->vr_limb_endspurts = G->vr_limb_endspurts + n;
@@ -444,13 +437,10 @@ void VR_Limb_EndFountain (Ent h, Ent c, float xBone, float xHead)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_EndFountain);
-	float len, k2, t;
-	int f;
-	glm::vec3 end, neck, ax, ay, az, lo, hi, half, d, v0;
 	// float len = cvar_hget(cvarh_vr_limbs_end_fountain);
-	len = qbi::cvar_hget (G->cvarh_vr_limbs_end_fountain);
+	float len = qbi::cvar_hget (G->cvarh_vr_limbs_end_fountain);
 	// vector end = limbpiece(c, xBone, 1);
-	end = bi::limbpiece (c, xBone, 1.0f);
+	glm::vec3 end = bi::limbpiece (c, xBone, 1.0f);
 	// if(len <= 0 || end == '0 0 0' || h.model == "")
 	if (((len <= 0.0f) || qveq (end, glm::vec3 (0.0f, 0.0f, 0.0f))) || QCPP_SEQ (E (h)->model, qstr::empty))
 	{
@@ -459,18 +449,18 @@ void VR_Limb_EndFountain (Ent h, Ent c, float xBone, float xHead)
 	}
 	// vector neck = ragdollcut(c, 4, xBone) - h.origin;
 	bi::ragdollcut (c, 4.0f, xBone);
-	neck = QV (OFS_RETURN) - E (h)->origin;
+	glm::vec3 neck = QV (OFS_RETURN) - E (h)->origin;
 	// if(xHead && vlen(neck) < 32)
 	if (xHead && (qbi::vlen (neck) < 32.0f))
 	{
 		// vector ax = modelpoint(h, h.angles, '1 0 0');
-		ax = bi::modelpoint (h, E (h)->angles, glm::vec3 (1.0f, 0.0f, 0.0f));
+		glm::vec3 ax = bi::modelpoint (h, E (h)->angles, glm::vec3 (1.0f, 0.0f, 0.0f));
 		// vector ay = modelpoint(h, h.angles, '0 1 0');
-		ay = bi::modelpoint (h, E (h)->angles, glm::vec3 (0.0f, 1.0f, 0.0f));
+		glm::vec3 ay = bi::modelpoint (h, E (h)->angles, glm::vec3 (0.0f, 1.0f, 0.0f));
 		// vector az = modelpoint(h, h.angles, '0 0 1');
-		az = bi::modelpoint (h, E (h)->angles, glm::vec3 (0.0f, 0.0f, 1.0f));
+		glm::vec3 az = bi::modelpoint (h, E (h)->angles, glm::vec3 (0.0f, 0.0f, 1.0f));
 		// float k2 = max(0.0001, ax * ax);
-		k2 = qbi::max_ (9.99999975e-05f, qdot (ax, ax));
+		float k2 = qbi::max_ (9.99999975e-05f, qdot (ax, ax));
 		// end_x = (neck * ax) / k2;
 		end.x = qdot (neck, ax) / k2;
 		// end_y = (neck * ay) / k2;
@@ -482,15 +472,15 @@ void VR_Limb_EndFountain (Ent h, Ent c, float xBone, float xHead)
 	else if (xHead != 0.0f)
 	{
 		// vector lo = modelbounds(h, 0);
-		lo = bi::modelbounds (h, 0.0f);
+		glm::vec3 lo = bi::modelbounds (h, 0.0f);
 		// vector hi = modelbounds(h, 1);
-		hi = bi::modelbounds (h, 1.0f);
+		glm::vec3 hi = bi::modelbounds (h, 1.0f);
 		// vector half = (hi - lo) * 0.5;
-		half = (hi - lo) * 0.5f;
+		glm::vec3 half = (hi - lo) * 0.5f;
 		// vector d = normalize(end);
-		d = qbi::normalize (end);
+		glm::vec3 d = qbi::normalize (end);
 		// float t = 1000;
-		t = 1000.0f;
+		float t = 1000.0f;
 		// if(fabs(d_x) > 0.001) { t = min(t, half_x / fabs(d_x)); }
 		if (qbi::fabs (d.x) > 0.00100000005f)
 		{
@@ -511,7 +501,7 @@ void VR_Limb_EndFountain (Ent h, Ent c, float xBone, float xHead)
 	}
 	limbEndsMakeRoom ();
 	// entity f = spawn();
-	f = bi::spawn ().ofs ();
+	int f = bi::spawn ().ofs ();
 	// f.classname = "vr_limb_fountain";
 	Ent (f).set (&qfields::classname, qstr::vr_limb_fountain);
 	// f.owner = h;
@@ -538,7 +528,7 @@ void VR_Limb_EndFountain (Ent h, Ent c, float xBone, float xHead)
 	// f.nextthink = time;
 	Ent (f).set (&qfields::nextthink, G->time);
 	// f.dest = h.origin + modelpoint(h, h.angles, end);
-	v0 = E (h)->origin;
+	glm::vec3 v0 = E (h)->origin;
 	Ent (f).set (&qfields::dest, v0 + bi::modelpoint (h, E (h)->angles, end));
 	// f.dmg = vlen(f.dest - ragdollcut(c, 4, xBone));
 	v0 = E (f)->dest;
@@ -551,22 +541,18 @@ void VR_Limb_MakeRoom ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_MakeRoom);
-	float most, n, first;
 	int t1 = I (82770); // (read before written on a path: the VM's slot)
-	int e, oldest, t0;
+	int t0;
 	// float most = max(1, cvar_hget(cvarh_vr_limbs_max));
-	most = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_limbs_max));
+	float most = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_limbs_max));
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// entity oldest = world;
-	oldest = G->world.ofs ();
+	int oldest = G->world.ofs ();
 	// for(e = find(world, classname, "vr_limb"); e; e = find(e, classname, "vr_limb"))
-	e = bi::find (G->world, fld::classname, qstr::vr_limb).ofs ();
-	for (;;)
+	int e = bi::find (G->world, fld::classname, qstr::vr_limb).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// n++;
 		n = n + 1.0f;
 		// if(e.carry_player == world && e.vr_skewer_p == world && (oldest == world || e.vr_gib_made < oldest.vr_gib_made))
@@ -589,13 +575,10 @@ void VR_Limb_MakeRoom ()
 		e = bi::find (Ent (e), fld::classname, qstr::vr_limb).ofs ();
 	}
 	// float first = TRUE;
-	first = 1.0f;
+	float first = 1.0f;
 	// while(n >= most)
-	for (;;)
+	while (frame.turn () && (n >= most))
 	{
-		frame.loop ();
-		if (!(n >= most))
-			break;
 		// if(!first)
 		if (!QI (first))
 		{
@@ -603,11 +586,8 @@ void VR_Limb_MakeRoom ()
 			oldest = G->world.ofs ();
 			// for(e = find(world, classname, "vr_limb"); e; e = find(e, classname, "vr_limb"))
 			e = bi::find (G->world, fld::classname, qstr::vr_limb).ofs ();
-			for (;;)
+			while (frame.turn () && e)
 			{
-				frame.loop ();
-				if (!e)
-					break;
 				// if(e.carry_player == world && e.vr_skewer_p == world && (oldest == world || e.vr_gib_made < oldest.vr_gib_made))
 				t0 = QI (E (e)->carry_player == G->world);
 				if (t0)
@@ -659,13 +639,11 @@ void VR_Limb_Stump (Ent e, float xBone, glm::vec3 xVel, float xPop)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_Stump);
-	float i, len;
-	int f;
-	glm::vec3 at, out, side, side2, v, v0;
+	glm::vec3 side, side2;
 	// vector at = ragdollcut(e, 4, xBone);
-	at = bi::ragdollcut (e, 4.0f, xBone);
+	glm::vec3 at = bi::ragdollcut (e, 4.0f, xBone);
 	// vector out = ragdollcut(e, 5, xBone);
-	out = bi::ragdollcut (e, 5.0f, xBone);
+	glm::vec3 out = bi::ragdollcut (e, 5.0f, xBone);
 	// side_x = out_y;
 	side.x = out.y;
 	// side_y = -out_x;
@@ -703,16 +681,13 @@ void VR_Limb_Stump (Ent e, float xBone, glm::vec3 xVel, float xPop)
 		if (qbi::cvar_hget (G->cvarh_vr_smallgibs) != 0.0f)
 		{
 			// for(float i = 0; i < 2; i++)
-			i = 0.0f;
-			for (;;)
+			float i = 0.0f;
+			while (frame.turn () && (i < 2.0f))
 			{
-				frame.loop ();
-				if (!(i < 2.0f))
-					break;
 				// vector v = out * (50 + random() * 50) + normalize(xVel) * 40 + side * (crandom() * 40) + '0 0 40';
-				v0 = out * (50.0f + (qbi::random () * 50.0f));
-				v = ((v0 + (qbi::normalize (xVel) * 40.0f)) + (side * (qc::crandom () * 40.0f))) +
-				    glm::vec3 (0.0f, 0.0f, 40.0f);
+				glm::vec3 v0 = out * (50.0f + (qbi::random () * 50.0f));
+				glm::vec3 v = ((v0 + (qbi::normalize (xVel) * 40.0f)) + (side * (qc::crandom () * 40.0f))) +
+				              glm::vec3 (0.0f, 0.0f, 40.0f);
 				// VR_SmallGib_Tag(VR_SmallGib_Spawn(at + out * 2, v, e), QVR_SGIB_SIT_MELEE);
 				F (OFS_PARM0) = qc::VR_SmallGib_Spawn (at + (out * 2.0f), v, e).bits ();
 				F (OFS_PARM1) = qk::QVR_SGIB_SIT_MELEE;
@@ -723,12 +698,12 @@ void VR_Limb_Stump (Ent e, float xBone, glm::vec3 xVel, float xPop)
 		}
 		// float len = cvar_hget(cvarh_vr_decap_fountain);
 	}
-	len = qbi::cvar_hget (G->cvarh_vr_decap_fountain);
+	float len = qbi::cvar_hget (G->cvarh_vr_decap_fountain);
 	// if(len > 0)
 	if (len > 0.0f)
 	{
 		// entity f = spawn();
-		f = bi::spawn ().ofs ();
+		int f = bi::spawn ().ofs ();
 		// f.classname = "vr_decap_fountain";
 		Ent (f).set (&qfields::classname, qstr::vr_decap_fountain);
 		// f.owner = e;
@@ -772,14 +747,8 @@ float VR_Limb_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow, float xBone, float
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_Cut);
-	float t91;
-	int t90;
-	float t1;
-	float oldSolid, pop, cutBefore, settle, cutNow, t0;
-	int m, piece;
-	glm::vec3 mid, v0, v1;
 	// float oldSolid = e.solid;
-	oldSolid = E (e)->solid;
+	float oldSolid = E (e)->solid;
 	// if(e.solid != SOLID_NOT && e.solid != SOLID_NOT_BUT_TOUCHABLE)
 	if ((E (e)->solid != qk::SOLID_NOT) && (E (e)->solid != qk::SOLID_NOT_BUT_TOUCHABLE))
 	{
@@ -787,11 +756,11 @@ float VR_Limb_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow, float xBone, float
 		e.set (&qfields::solid, qk::SOLID_NOT);
 	}
 	// float pop = VR_Decap_IsPop(xHow);
-	pop = qc::VR_Decap_IsPop (xHow);
+	float pop = qc::VR_Decap_IsPop (xHow);
 	// float cutBefore = ragdolllimbs(e, 2); // (its bones cut off so far: what this cut takes, VR_ADGun_LimbCut)
-	cutBefore = bi::ragdolllimbs (e, 2.0f);
+	float cutBefore = bi::ragdolllimbs (e, 2.0f);
 	// float settle = xLive ? max(0, cvar_hget(cvarh_vr_limbs_body_speed)) : 1;
-	settle = xLive != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_limbs_body_speed)) : 1.0f;
+	float settle = xLive != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_limbs_body_speed)) : 1.0f;
 	// if(pop && !xLive)
 	if (pop && (!xLive))
 	{
@@ -815,7 +784,7 @@ float VR_Limb_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow, float xBone, float
 		return 0.0f;
 	}
 	// vector mid = ragdollcut(e, 0);
-	mid = bi::ragdollcut (e, 0.0f);
+	glm::vec3 mid = bi::ragdollcut (e, 0.0f);
 	// VR_AgArmor_CutDone(e, TRUE, pop ? xVel * 0.5 : ragdollcut(e, 2)); // (dislodged, flying off with the limb's way)
 	qc::VR_AgArmor_CutDone (e, 1.0f, pop != 0.0f ? xVel * 0.5f : bi::ragdollcut (e, 2.0f));
 	// VR_AxeStick_CutDone(e);
@@ -826,7 +795,7 @@ float VR_Limb_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow, float xBone, float
 		// VR_Limb_PopEffects(e, mid, xVel);
 		qc::VR_Limb_PopEffects (e, mid, xVel);
 		// dprint(sprintf("limbs: %s's limb %g popped by %s (%s)\n", e.classname, xBone, by.classname, VR_Decap_HowName(xHow)));
-		t90 = qc::VR_Decap_HowName (xHow).id ();
+		int t90 = qc::VR_Decap_HowName (xHow).id ();
 		bi::dprint (
 		    bi::sprintf (qstr::limbs_s_s_limb_g_popped, E (e)->classname.bits (), xBone, E (by)->classname.bits (), QF (t90)));
 		// else
@@ -834,14 +803,14 @@ float VR_Limb_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow, float xBone, float
 	}
 	else
 	{
-		m = bi::limbmodel (e, xBone).id ();
+		int m = bi::limbmodel (e, xBone).id ();
 		// if(m != "")
 		if (QI (QCPP_SNE (m, qstr::empty)))
 		{
 			// entity piece = VR_Limb_Throw(e, m, xBone, mid, ragdollcut(e, 1), ragdollcut(e, 2), ragdollcut(e, 3));
-			v0 = bi::ragdollcut (e, 1.0f);
-			v1 = bi::ragdollcut (e, 2.0f);
-			piece = qc::VR_Limb_Throw (e, Str (m), xBone, mid, v0, v1, bi::ragdollcut (e, 3.0f)).ofs ();
+			glm::vec3 v0 = bi::ragdollcut (e, 1.0f);
+			glm::vec3 v1 = bi::ragdollcut (e, 2.0f);
+			int piece = qc::VR_Limb_Throw (e, Str (m), xBone, mid, v0, v1, bi::ragdollcut (e, 3.0f)).ofs ();
 			// VR_Skewer_CutOn(piece, e, by, xHow, ragdollcut(e, 4, xBone)); // (on the blade that cut it: vr_skewer.qc)
 			qc::VR_Skewer_CutOn (Ent (piece), e, by, xHow, bi::ragdollcut (e, 4.0f, xBone));
 		}
@@ -850,17 +819,17 @@ float VR_Limb_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow, float xBone, float
 		// VR_GoreSnd_Tear(e, ragdollcut(e, 4, xBone)); // (the rip and the bone's crack: vr_decap.qc)
 		qc::VR_GoreSnd_Tear (e, bi::ragdollcut (e, 4.0f, xBone));
 		// VR_Decap_HowName(xHow), vlen(xVel) / VRMetersToUnits(), m, vlen(ragdollcut(e, 2))));
-		t0 = qc::VR_Decap_HowName (xHow).bits ();
-		t1 = qbi::vlen (xVel);
+		float t0 = qc::VR_Decap_HowName (xHow).bits ();
+		float t1 = qbi::vlen (xVel);
 		t1 = t1 / qc::VRMetersToUnits ();
-		t91 = qbi::vlen (bi::ragdollcut (e, 2.0f));
+		float t91 = qbi::vlen (bi::ragdollcut (e, 2.0f));
 		bi::dprint (
 		    bi::sprintf (qstr::limbs_s_s_limb_g_cut, E (e)->classname.bits (), xBone, E (by)->classname.bits (), t0, t1, m, t91));
 		// VR_Limb_Stump(e, xBone, xVel, pop);
 	}
 	qc::VR_Limb_Stump (e, xBone, xVel, pop);
 	// float cutNow = ragdolllimbs(e, 2);
-	cutNow = bi::ragdolllimbs (e, 2.0f);
+	float cutNow = bi::ragdolllimbs (e, 2.0f);
 	// VR_ADGun_LimbCut(e, cutNow - (cutNow & cutBefore)); // (AD support: Freddie's gun arm drops its super nailgun)
 	qc::VR_ADGun_LimbCut (e, cutNow - (float)((int)cutNow & (int)cutBefore));
 	// return TRUE;
@@ -899,14 +868,10 @@ float VR_Limb_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_Blow);
-	int t90;
-	float bone, zombieLight, bc, how, t0, t1;
-	int b;
-	glm::vec3 v3, v4, v6, v7;
 	// if(hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || attacker != self || !(self.flags & FL_CLIENT) ||
-	t0 = (G->hit_kind != qk::QVR_HITKIND_MELEE) ||
-	     (G->hit_hand < 0.0f && G->hit_hand != qc::VR_HAND_FOOT); // (kickmelee2: the foot too)
-	t1 = attacker != self;
+	float t0 = (G->hit_kind != qk::QVR_HITKIND_MELEE) ||
+	           (G->hit_hand < 0.0f && G->hit_hand != qc::VR_HAND_FOOT); // (kickmelee2: the foot too)
+	float t1 = attacker != self;
 	// targ.health <= 0 || !VR_Limb_Allowed(targ))
 	if ((t0 || t1 || !(float)((int)self->flags & (int)qk::FL_CLIENT) || (E (targ)->health <= 0.0f)) ||
 	    !qc::VR_Limb_Allowed (targ))
@@ -915,7 +880,7 @@ float VR_Limb_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 		return 0.0f;
 	}
 	// entity b = VR_Blow(hit_hand);
-	b = qc::VR_Blow (self, G->hit_hand).ofs ();
+	int b = qc::VR_Blow (self, G->hit_hand).ofs ();
 	// if(b.mh_kind == VR_MKIND_SLAP)
 	if (E (b)->mh_kind == qk::VR_MKIND_SLAP)
 	{
@@ -923,7 +888,7 @@ float VR_Limb_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 		return 0.0f;
 	}
 	// float bone = VR_Limb_At(targ, b.mh_c_pos);
-	bone = qc::VR_Limb_At (targ, E (b)->mh_c_pos);
+	float bone = qc::VR_Limb_At (targ, E (b)->mh_c_pos);
 	// if(bone < 0)
 	if (bone < 0.0f)
 	{
@@ -933,7 +898,7 @@ float VR_Limb_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 	// float zombieLight = VR_Limb_IsZombie(targ) && xDamage < VR_DECAP_ZOMBIE_DOWN;
 	t0 = qc::VR_Limb_IsZombie (targ);
 	t1 = xDamage < qk::VR_DECAP_ZOMBIE_DOWN;
-	zombieLight = t0 && t1;
+	float zombieLight = t0 && t1;
 	// if(b.mh_kind == VR_MKIND_POMMEL || b.mh_wid == WID_MJOLNIR || b.mh_thing == VR_MTHING_FIST || b.mh_thing == VR_MTHING_GUN ||
 	t0 = E (b)->mh_kind == qk::VR_MKIND_POMMEL;
 	if (!QI (t0))
@@ -966,8 +931,8 @@ float VR_Limb_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 		// if(zombieLight || !VR_Limb_Arm(targ, attacker, b.mh_c_pos, VRGetHandVel(hit_hand) * VRMetersToUnits(), QVR_DECAP_BLUNT, bone))
 		if (!(zombieLight != 0.0f))
 		{
-			v4 = qc::VR_BlowHandVel (self, G->hit_hand);
-			v3 = v4 * qc::VRMetersToUnits ();
+			glm::vec3 v4 = qc::VR_BlowHandVel (self, G->hit_hand);
+			glm::vec3 v3 = v4 * qc::VRMetersToUnits ();
 			t1 = !qc::VR_Limb_Arm (targ, attacker, E (b)->mh_c_pos, v3, qk::QVR_DECAP_BLUNT, bone);
 		}
 		if (zombieLight || t1)
@@ -976,11 +941,11 @@ float VR_Limb_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 			return 0.0f;
 		}
 		// float bc = VR_Decap_BluntClass(b, b.mh_thing);
-		bc = qc::VR_Decap_BluntClass (Ent (b), E (b)->mh_thing);
+		float bc = qc::VR_Decap_BluntClass (Ent (b), E (b)->mh_thing);
 		// vr_decap_chance = VR_Decap_BluntChance(bc, b.mh_speed, xDamage);
 		G->vr_decap_chance = qc::VR_Decap_BluntChance (bc, E (b)->mh_speed, xDamage);
 		// vr_decap_why = sprintf("%s %.1f m/s %.0f damage at limb %g", VR_Decap_BluntName(bc), b.mh_speed, xDamage, bone);
-		t90 = qc::VR_Decap_BluntName (bc).id ();
+		int t90 = qc::VR_Decap_BluntName (bc).id ();
 		G->vr_decap_why = game::Str (bi::sprintf (qstr::s_1f_m_s_0f_damage, QF (t90), E (b)->mh_speed, xDamage, bone).id ());
 		// return TRUE;
 		return 1.0f;
@@ -995,7 +960,7 @@ float VR_Limb_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 	// vr_decap_quiet = TRUE;
 	G->vr_decap_quiet = 1.0f;
 	// float how = VR_Decap_Slash(hit_hand, b.mh_c_pos, TRUE);
-	how = qc::VR_Decap_Slash (self, G->hit_hand, E (b)->mh_c_pos, 1.0f);
+	float how = qc::VR_Decap_Slash (self, G->hit_hand, E (b)->mh_c_pos, 1.0f);
 	// vr_decap_quiet = FALSE;
 	G->vr_decap_quiet = 0.0f;
 	// if(how && VR_Limb_Arm(targ, attacker, b.mh_c_pos, vr_decap_slashvel, how, bone))
@@ -1018,8 +983,8 @@ float VR_Limb_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 	if (qc::VR_Decap_QuadPops (attacker) && (!zombieLight))
 	{
 		// return VR_Limb_Arm(targ, attacker, b.mh_c_pos, VRGetHandVel(hit_hand) * VRMetersToUnits(), QVR_DECAP_QUAD, bone);
-		v6 = qc::VR_BlowHandVel (self, G->hit_hand);
-		v7 = v6 * qc::VRMetersToUnits ();
+		glm::vec3 v6 = qc::VR_BlowHandVel (self, G->hit_hand);
+		glm::vec3 v7 = v6 * qc::VRMetersToUnits ();
 		return qc::VR_Limb_Arm (targ, attacker, E (b)->mh_c_pos, v7, qk::QVR_DECAP_QUAD, bone);
 	}
 	// return FALSE;
@@ -1031,11 +996,6 @@ float VR_Limb_CorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_CorpseBlow);
-	int t90;
-	float t1;
-	float bone, thing, speed, dmg, bc, how, t6;
-	int b;
-	glm::vec3 v6, v7;
 	// if(!cvar_hget(cvarh_vr_limbs_corpses) || !VR_Limb_Allowed(c))
 	if (!qbi::cvar_hget (G->cvarh_vr_limbs_corpses) || !qc::VR_Limb_Allowed (c))
 	{
@@ -1043,7 +1003,7 @@ float VR_Limb_CorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 		return 0.0f;
 	}
 	// float bone = VR_Limb_At(c, xAt);
-	bone = qc::VR_Limb_At (c, xAt);
+	float bone = qc::VR_Limb_At (c, xAt);
 	// if(bone < 0)
 	if (bone < 0.0f)
 	{
@@ -1051,9 +1011,9 @@ float VR_Limb_CorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 		return 0.0f;
 	}
 	// entity b = VR_Blow(xHand);
-	b = qc::VR_Blow (game::self (), xHand).ofs ();
+	int b = qc::VR_Blow (game::self (), xHand).ofs ();
 	// float thing = VR_Melee_Thing(self, xHand);
-	thing = qc::VR_Melee_Thing (G->self, xHand);
+	float thing = qc::VR_Melee_Thing (G->self, xHand);
 	// vr_decap_limb = bone;
 	G->vr_decap_limb = bone;
 	// if((b.mh_thing == thing && (b.mh_kind == VR_MKIND_POMMEL || b.mh_wid == WID_MJOLNIR)) || thing == VR_MTHING_FIST || thing == VR_MTHING_GUN ||
@@ -1063,16 +1023,16 @@ float VR_Limb_CorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 	    (thing == qk::VR_MTHING_CLUB))
 	{
 		// float speed = vlen(VRGetHandVel(xHand));
-		speed = qbi::vlen ((E (G->self)->handvel * float (xHand != qk::cVR_OffHand)) +
-		                   (E (G->self)->offhandvel * float (xHand == qk::cVR_OffHand)));
+		float speed = qbi::vlen ((E (G->self)->handvel * float (xHand != qk::cVR_OffHand)) +
+		                         (E (G->self)->offhandvel * float (xHand == qk::cVR_OffHand)));
 		// float dmg = VR_Gib_StrikeDamage(speed) * (VRIsHandWeaponless(self, xHand) ? 1 : 1.5);
-		t1 = qc::VR_Gib_StrikeDamage (speed);
-		dmg = t1 * ((((E (G->self)->weapon * (xHand != qk::cVR_OffHand)) +
-		              (E (G->self)->weapon2 * (xHand == qk::cVR_OffHand))) == 0.0f) != 0.0f
-		                ? 1.0f
-		                : 1.5f);
+		float t1 = qc::VR_Gib_StrikeDamage (speed);
+		float dmg = t1 * ((((E (G->self)->weapon * (xHand != qk::cVR_OffHand)) +
+		                    (E (G->self)->weapon2 * (xHand == qk::cVR_OffHand))) == 0.0f) != 0.0f
+		                      ? 1.0f
+		                      : 1.5f);
 		// float bc = VR_Decap_BluntClass(b, thing);
-		bc = qc::VR_Decap_BluntClass (Ent (b), thing);
+		float bc = qc::VR_Decap_BluntClass (Ent (b), thing);
 		// vr_decap_by = self;
 		G->vr_decap_by = G->self;
 		// vr_decap_chance = VR_Decap_BluntChance(bc, speed, dmg);
@@ -1080,7 +1040,7 @@ float VR_Limb_CorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 		// vr_decap_how = QVR_DECAP_BLUNT;
 		G->vr_decap_how = qk::QVR_DECAP_BLUNT;
 		// vr_decap_why = sprintf("%s at a corpse's limb %.1f m/s %.0f damage", VR_Decap_BluntName(bc), speed, dmg);
-		t90 = qc::VR_Decap_BluntName (bc).id ();
+		int t90 = qc::VR_Decap_BluntName (bc).id ();
 		G->vr_decap_why = game::Str (bi::sprintf (qstr::s_at_a_corpse_s_limb, QF (t90), speed, dmg).id ());
 		// if(!VR_Decap_Roll(c))
 		if (!QI (qc::VR_Decap_Roll (c)))
@@ -1089,9 +1049,9 @@ float VR_Limb_CorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 			return 0.0f;
 		}
 		// return VR_Limb_Cut(c, self, VRGetHandVel(xHand) * VRMetersToUnits(), QVR_DECAP_BLUNT, bone, FALSE);
-		v6 = (E (G->self)->handvel * float (xHand != qk::cVR_OffHand)) +
-		     (E (G->self)->offhandvel * float (xHand == qk::cVR_OffHand));
-		v7 = v6 * qc::VRMetersToUnits ();
+		glm::vec3 v6 = (E (G->self)->handvel * float (xHand != qk::cVR_OffHand)) +
+		               (E (G->self)->offhandvel * float (xHand == qk::cVR_OffHand));
+		glm::vec3 v7 = v6 * qc::VRMetersToUnits ();
 		return qc::VR_Limb_Cut (c, G->self, v7, qk::QVR_DECAP_BLUNT, bone, 0.0f);
 	}
 	// if(b.mh_thing != VR_MTHING_SWORD && b.mh_thing != VR_MTHING_AXE && b.mh_thing != VR_MTHING_SAW)
@@ -1104,7 +1064,7 @@ float VR_Limb_CorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 	// vr_decap_quiet = TRUE;
 	G->vr_decap_quiet = 1.0f;
 	// float how = VR_Decap_Slash(xHand, xAt, FALSE);
-	how = qc::VR_Decap_Slash (game::self (), xHand, xAt, 0.0f);
+	float how = qc::VR_Decap_Slash (game::self (), xHand, xAt, 0.0f);
 	// vr_decap_quiet = FALSE;
 	G->vr_decap_quiet = 0.0f;
 	// if(!how || !VR_Decap_HowOn(how))
@@ -1122,7 +1082,7 @@ float VR_Limb_CorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 	// vr_decap_why = "a slash at a corpse's limb";
 	G->vr_decap_why = qstr::a_slash_at_a_corpse_s;
 	// return VR_Decap_Roll(c) && VR_Limb_Cut(c, self, vr_decap_slashvel, how, bone, FALSE);
-	t6 = qc::VR_Decap_Roll (c);
+	float t6 = qc::VR_Decap_Roll (c);
 	if (t6 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Limb_Cut (c, G->self, G->vr_decap_slashvel, how, bone, 0.0f);
@@ -1135,7 +1095,7 @@ float VR_Limb_PieceAt (Ent targ, glm::vec3 xAt, float xHead, float xLimbs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_PieceAt);
-	float bone, ternary;
+	float ternary;
 	// if(xHead && ragdollhead(targ, xAt, 0) > 0)
 	if (xHead && (bi::ragdollhead (targ, xAt, 0.0f) > 0.0f))
 	{
@@ -1149,7 +1109,7 @@ float VR_Limb_PieceAt (Ent targ, glm::vec3 xAt, float xHead, float xLimbs)
 		return -1.0f;
 	}
 	// float bone = VR_Limb_At(targ, xAt);
-	bone = qc::VR_Limb_At (targ, xAt);
+	float bone = qc::VR_Limb_At (targ, xAt);
 	// return (bone > 0 && bone < VR_LIMB_JOINTS) ? bone : -1;
 	if ((bone > 0.0f) && (bone < 24.0f))
 	{
@@ -1166,9 +1126,8 @@ float VR_Limb_WearPiece (Ent targ, glm::vec3 xAt)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_WearPiece);
 	float t90;
-	float t0;
 	// return VR_Limb_PieceAt(targ, xAt, !targ.vr_headless && cvar_hget(cvarh_vr_decap) && cvar_hget(cvarh_vr_decap_corpses),
-	t0 = !E (targ)->vr_headless && qbi::cvar_hget (G->cvarh_vr_decap);
+	float t0 = !E (targ)->vr_headless && qbi::cvar_hget (G->cvarh_vr_decap);
 	if (QI (t0))
 	{
 		t90 = qbi::cvar_hget (G->cvarh_vr_decap_corpses);
@@ -1182,9 +1141,6 @@ void VR_Limb_WearPellet (Ent e, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_WearPellet);
-	int t90, t91;
-	float t1;
-	float i, piece, t0;
 	// if(!vr_sgib_blast || e.health > 0 || !isragdoll(e) || !VR_Limb_WearAllowed(e))
 	if (!G->vr_sgib_blast || (E (e)->health > 0.0f) || !bi::isragdoll (e) || !qc::VR_Limb_WearAllowed (e))
 	{
@@ -1197,14 +1153,11 @@ void VR_Limb_WearPellet (Ent e, glm::vec3 xAt)
 		// e.vr_limb_wserial = vr_sgib_blastserial;
 		e.set (&qfields::vr_limb_wserial, G->vr_sgib_blastserial);
 		// for(float i = 0; i < VR_LIMB_JOINTS; i++)
-		i = 0.0f;
-		for (;;)
+		float i = 0.0f;
+		while (frame.turn () && (i < 24.0f))
 		{
-			frame.loop ();
-			if (!(i < 24.0f))
-				break;
 			// e.vr_limb_wn[i] = 0;
-			t90 = game::at (G->vr_limb_wn, i);
+			int t90 = game::at (G->vr_limb_wn, i);
 			QSETF (e, t90, 233793, 0.0f);
 			// }
 			i = i + 1.0f;
@@ -1215,14 +1168,14 @@ void VR_Limb_WearPellet (Ent e, glm::vec3 xAt)
 	// e.vr_limb_wtotal = e.vr_limb_wtotal + 1;
 	e.set (&qfields::vr_limb_wtotal, E (e)->vr_limb_wtotal + 1.0f);
 	// float piece = VR_Limb_WearPiece(e, xAt);
-	piece = qc::VR_Limb_WearPiece (e, xAt);
+	float piece = qc::VR_Limb_WearPiece (e, xAt);
 	// if(piece >= 0)
 	if (piece >= 0.0f)
 	{
 		// e.vr_limb_wn[piece] = e.vr_limb_wn[piece] + 1;
-		t91 = game::at (G->vr_limb_wn, piece);
-		t0 = QF (t91);
-		t1 = QCPP_LOADF (e, game::at (G->vr_limb_wn, piece));
+		int t91 = game::at (G->vr_limb_wn, piece);
+		float t0 = QF (t91);
+		float t1 = QCPP_LOADF (e, game::at (G->vr_limb_wn, piece));
 		QSETF (e, QI (t0), 233816, t1 + 1.0f);
 	}
 	// };
@@ -1275,15 +1228,13 @@ float VR_Limb_WearInto (Ent targ, Ent attacker, float xPiece, float xDamage, glm
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_WearInto);
-	int t90, t91, t92;
-	float t0, t1;
 	// targ.vr_limb_corpse_dmg[xPiece] = targ.vr_limb_corpse_dmg[xPiece] + xDamage;
-	t90 = game::at (G->vr_limb_corpse_dmg, xPiece);
-	t0 = QF (t90);
-	t1 = QCPP_LOADF (targ, game::at (G->vr_limb_corpse_dmg, xPiece));
+	int t90 = game::at (G->vr_limb_corpse_dmg, xPiece);
+	float t0 = QF (t90);
+	float t1 = QCPP_LOADF (targ, game::at (G->vr_limb_corpse_dmg, xPiece));
 	QSETF (targ, QI (t0), 233849, t1 + xDamage);
 	// targ.vr_limb_corpse_dmg[xPiece], xHp));
-	t91 = game::at (G->vr_limb_corpse_dmg, xPiece);
+	int t91 = game::at (G->vr_limb_corpse_dmg, xPiece);
 	bi::dprint (
 	    bi::sprintf (qstr::corpse_limb_s_joint_g_s, E (targ)->classname.bits (), xPiece, xWhat, QCPP_LOADF (targ, t91), xHp));
 	// if(targ.vr_limb_corpse_dmg[xPiece] < xHp)
@@ -1297,7 +1248,7 @@ float VR_Limb_WearInto (Ent targ, Ent attacker, float xPiece, float xDamage, glm
 	if (qc::VR_AgArmor_Holds (targ, xPiece) != 0.0f)
 	{
 		// targ.vr_limb_corpse_dmg[xPiece] = xHp - 0.01;
-		t92 = game::at (G->vr_limb_corpse_dmg, xPiece);
+		int t92 = game::at (G->vr_limb_corpse_dmg, xPiece);
 		QSETF (targ, t92, 233876, xHp - 0.00999999978f);
 		// dprint(sprintf("corpse limb: %s joint %g held on by its armour\n", targ.classname, xPiece));
 		bi::dprint (bi::sprintf (qstr::corpse_limb_s_joint_g_held, E (targ)->classname.bits (), xPiece));
@@ -1319,31 +1270,27 @@ float VR_Limb_CorpseWear (Ent targ, Ent inflictor, Ent attacker, float damage, f
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_CorpseWear);
-	int t91;
-	float t1;
-	float how, hp, i, total, left, n, share, piece, t0;
-	int kindName;
-	glm::vec3 dir, at, vel, d;
+	glm::vec3 at, vel;
 	// if(!VR_Limb_WearAllowed(targ) || !cvar_hget(cvarh_vr_limbs_corpses) || !isragdoll(targ) || damage <= 0 ||
 	// kind == QVR_CDMG_EXPLOSIONS || kind == QVR_CDMG_FIRE || hit_kind == QVR_HITKIND_SPLASH ||
-	t0 = (!qc::VR_Limb_WearAllowed (targ) || !qbi::cvar_hget (G->cvarh_vr_limbs_corpses)) || !bi::isragdoll (targ) ||
-	     (damage <= 0.0f) || (kind == qk::QVR_CDMG_EXPLOSIONS) || (kind == qk::QVR_CDMG_FIRE) ||
-	     (G->hit_kind == qk::QVR_HITKIND_SPLASH);
+	float t0 = (!qc::VR_Limb_WearAllowed (targ) || !qbi::cvar_hget (G->cvarh_vr_limbs_corpses)) ||
+	           !bi::isragdoll (targ) || (damage <= 0.0f) || (kind == qk::QVR_CDMG_EXPLOSIONS) ||
+	           (kind == qk::QVR_CDMG_FIRE) || (G->hit_kind == qk::QVR_HITKIND_SPLASH);
 	// hit_kind == QVR_HITKIND_BLEED)
-	t1 = G->hit_kind == qk::QVR_HITKIND_BLEED;
+	float t1 = G->hit_kind == qk::QVR_HITKIND_BLEED;
 	if (t0 || t1)
 	{
 		// return damage;
 		return damage;
 	}
 	// string kindName = VR_Corpse_DamageKindName(kind);
-	kindName = qc::VR_Corpse_DamageKindName (kind).id ();
+	int kindName = qc::VR_Corpse_DamageKindName (kind).id ();
 	// float how = VR_Limb_WearHow(kind);
-	how = qc::VR_Limb_WearHow (kind);
+	float how = qc::VR_Limb_WearHow (kind);
 	// VR_Corpse_Parts(targ);
 	qc::VR_Corpse_Parts (targ);
 	// float hp = max(1, VR_Corpse_Health());
-	hp = qbi::max_ (1.0f, qc::VR_Corpse_Health ());
+	float hp = qbi::max_ (1.0f, qc::VR_Corpse_Health ());
 	// if(VR_Hit_Pellets() > 0 && targ.vr_limb_wserial == vr_sgib_blastserial && targ.vr_limb_wtotal > 0)
 	t0 = qc::VR_Hit_Pellets () > 0.0f;
 	if (QI (t0))
@@ -1358,24 +1305,21 @@ float VR_Limb_CorpseWear (Ent targ, Ent inflictor, Ent attacker, float damage, f
 	if (t0 && t1)
 	{
 		// float total = targ.vr_limb_wtotal;
-		total = E (targ)->vr_limb_wtotal;
+		float total = E (targ)->vr_limb_wtotal;
 		// vector dir = normalize(hit_dir != '0 0 0' ? hit_dir : ((targ.absmin + targ.absmax) * 0.5 - vr_decap_src));
-		dir = qbi::normalize (qvne (G->hit_dir, glm::vec3 (0.0f, 0.0f, 0.0f))
-		                          ? G->hit_dir
-		                          : ((E (targ)->absmin + E (targ)->absmax) * 0.5f) - G->vr_decap_src);
+		glm::vec3 dir = qbi::normalize (qvne (G->hit_dir, glm::vec3 (0.0f, 0.0f, 0.0f))
+		                                    ? G->hit_dir
+		                                    : ((E (targ)->absmin + E (targ)->absmax) * 0.5f) - G->vr_decap_src);
 		// float left = damage;
-		left = damage;
+		float left = damage;
 		// for(i = 0; i < VR_LIMB_JOINTS; i++)
-		i = 0.0f;
-		for (;;)
+		float i = 0.0f;
+		while (frame.turn () && (i < 24.0f))
 		{
-			frame.loop ();
-			if (!(i < 24.0f))
-				break;
 			// float n = targ.vr_limb_wn[i];
-			n = QCPP_LOADF (targ, game::at (G->vr_limb_wn, i));
+			float n = QCPP_LOADF (targ, game::at (G->vr_limb_wn, i));
 			// targ.vr_limb_wn[i] = 0; // (worn in: a later hit of the same blast counts its own pellets)
-			t91 = game::at (G->vr_limb_wn, i);
+			int t91 = game::at (G->vr_limb_wn, i);
 			QSETF (targ, t91, 233972, 0.0f);
 			// if(n <= 0 || (i == 0 && targ.vr_headless))
 			t0 = n <= 0.0f;
@@ -1390,7 +1334,7 @@ float VR_Limb_CorpseWear (Ent targ, Ent inflictor, Ent attacker, float damage, f
 			}
 			else
 			{
-				share = (damage * n) / total;
+				float share = (damage * n) / total;
 				// left = left - share;
 				left = left - share;
 				// VR_Limb_WearInto(targ, attacker, i, share, dir * VR_DECAP_SHOT_SPEED, how, hp, kindName);
@@ -1447,7 +1391,7 @@ float VR_Limb_CorpseWear (Ent targ, Ent inflictor, Ent attacker, float damage, f
 			}
 		}
 	}
-	piece = qc::VR_Limb_WearPiece (targ, at);
+	float piece = qc::VR_Limb_WearPiece (targ, at);
 	// if(piece < 0)
 	if (piece < 0.0f)
 	{
@@ -1466,7 +1410,7 @@ float VR_Limb_CorpseWear (Ent targ, Ent inflictor, Ent attacker, float damage, f
 	}
 	else
 	{
-		d = G->hit_dir;
+		glm::vec3 d = G->hit_dir;
 		// if(d == '0 0 0')
 		if (qveq (d, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
@@ -1490,9 +1434,6 @@ float VR_Limb_Saw (Ent e, float xHand, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_Saw);
-	float bone, t0;
-	int b;
-	glm::vec3 vel, v0;
 	// if(!cvar_hget(cvarh_vr_decap_chainsaw) || !VR_Limb_Allowed(e))
 	if (!qbi::cvar_hget (G->cvarh_vr_decap_chainsaw) || !qc::VR_Limb_Allowed (e))
 	{
@@ -1500,7 +1441,7 @@ float VR_Limb_Saw (Ent e, float xHand, glm::vec3 xAt)
 		return 0.0f;
 	}
 	// float bone = VR_Limb_At(e, xAt);
-	bone = qc::VR_Limb_At (e, xAt);
+	float bone = qc::VR_Limb_At (e, xAt);
 	// if(bone < 0)
 	if (bone < 0.0f)
 	{
@@ -1508,10 +1449,10 @@ float VR_Limb_Saw (Ent e, float xHand, glm::vec3 xAt)
 		return 0.0f;
 	}
 	// entity b = VR_Blow(xHand);
-	b = qc::VR_Blow (game::self (), xHand).ofs ();
+	int b = qc::VR_Blow (game::self (), xHand).ofs ();
 	// vector vel = VR_Blow_ToWorld(VR_Melee_PointVel(b, 1)) * VRMetersToUnits();
-	v0 = qc::VR_Blow_ToWorld (game::self (), qc::VR_Melee_PointVel (Ent (b), 1.0f));
-	vel = v0 * qc::VRMetersToUnits ();
+	glm::vec3 v0 = qc::VR_Blow_ToWorld (game::self (), qc::VR_Melee_PointVel (Ent (b), 1.0f));
+	glm::vec3 vel = v0 * qc::VRMetersToUnits ();
 	// if(e.health <= 0 || e.vr_corpse == 2 || e.vr_corpse_dying)
 	if (E (e)->health <= 0.0f || E (e)->vr_corpse == 2.0f || E (e)->vr_corpse_dying)
 	{
@@ -1530,7 +1471,7 @@ float VR_Limb_Saw (Ent e, float xHand, glm::vec3 xAt)
 		// vr_decap_how = QVR_DECAP_SAW;
 		G->vr_decap_how = qk::QVR_DECAP_SAW;
 		// return (VR_Decap_Roll(e) && VR_Limb_Cut(e, self, vel, QVR_DECAP_SAW, bone, FALSE)) ? 2 : 0;
-		t0 = qc::VR_Decap_Roll (e);
+		float t0 = qc::VR_Decap_Roll (e);
 		if (t0 != 0.0f)
 		{
 			F (OFS_RETURN) = qc::VR_Limb_Cut (e, G->self, vel, qk::QVR_DECAP_SAW, bone, 0.0f);
@@ -1555,7 +1496,6 @@ float VR_Limb_RagdollPiece (Ent targ, glm::vec3 xAt)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_RagdollPiece);
 	float t90;
-	float t0;
 	// if(targ.health <= 0)
 	if (E (targ)->health <= 0.0f)
 	{
@@ -1563,7 +1503,7 @@ float VR_Limb_RagdollPiece (Ent targ, glm::vec3 xAt)
 		return qc::VR_Limb_WearPiece (targ, xAt);
 	}
 	// return VR_Limb_PieceAt(targ, xAt, !targ.vr_headless && VR_Decap_Allowed(targ), TRUE);
-	t0 = !E (targ)->vr_headless;
+	float t0 = !E (targ)->vr_headless;
 	if (QI (t0))
 	{
 		t90 = qc::VR_Decap_Allowed (targ);
@@ -1576,9 +1516,8 @@ float VR_Limb_RagdollHit (Ent targ, Ent by, glm::vec3 xAt, glm::vec3 xVel, float
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_RagdollHit);
-	float piece;
 	// float piece = VR_Limb_RagdollPiece(targ, xAt);
-	piece = qc::VR_Limb_RagdollPiece (targ, xAt);
+	float piece = qc::VR_Limb_RagdollPiece (targ, xAt);
 	// if(targ.health > 0)
 	if (E (targ)->health > 0.0f)
 	{
@@ -1619,11 +1558,8 @@ float VR_Limb_Thrown (Ent m, Ent xAxe)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_Thrown);
 	float t1 = F (77510); // (read before written on a path: the VM's slot)
-	float bone, t0;
-	int by;
-	glm::vec3 vel, at;
 	// if(!cvar_hget(cvarh_vr_decap_thrown) || !VR_Limb_Allowed(m))
-	t0 = !qbi::cvar_hget (G->cvarh_vr_decap_thrown);
+	float t0 = !qbi::cvar_hget (G->cvarh_vr_decap_thrown);
 	if (!QI (t0))
 	{
 		t1 = !qc::VR_Limb_Allowed (m);
@@ -1634,11 +1570,11 @@ float VR_Limb_Thrown (Ent m, Ent xAxe)
 		return 0.0f;
 	}
 	// vector vel = xAxe.velocity;
-	vel = E (xAxe)->velocity;
+	glm::vec3 vel = E (xAxe)->velocity;
 	// vector at = xAxe.vr_stick_at;
-	at = E (xAxe)->vr_stick_at;
+	glm::vec3 at = E (xAxe)->vr_stick_at;
 	// float bone = VR_Limb_At(m, at);
-	bone = qc::VR_Limb_At (m, at);
+	float bone = qc::VR_Limb_At (m, at);
 	// if(bone < 0 || vlen(vel) / VRMetersToUnits() < cvar_hget(cvarh_vr_decap_speed))
 	t0 = bone < 0.0f;
 	if (!QI (t0))
@@ -1653,7 +1589,7 @@ float VR_Limb_Thrown (Ent m, Ent xAxe)
 		return 0.0f;
 	}
 	// entity by = VR_Throw_Thrower(xAxe);
-	by = qc::VR_Throw_Thrower (xAxe).ofs ();
+	int by = qc::VR_Throw_Thrower (xAxe).ofs ();
 	// if(m.health > 0)
 	if (E (m)->health > 0.0f)
 	{
@@ -1675,10 +1611,8 @@ void VR_Limb_Pellet (Ent e, float xDamage, glm::vec3 xAt, glm::vec3)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_Pellet);
-	int t90, t91;
-	float i, bone, t0, t1;
 	// if(!vr_decap_weapon || !vr_sgib_blast || !VR_Limb_Allowed(e))
-	t1 = !G->vr_sgib_blast;
+	float t1 = !G->vr_sgib_blast;
 	if ((!G->vr_decap_weapon) || t1 || !qc::VR_Limb_Allowed (e))
 	{
 		// return;
@@ -1690,14 +1624,11 @@ void VR_Limb_Pellet (Ent e, float xDamage, glm::vec3 xAt, glm::vec3)
 		// e.vr_limb_bserial = vr_sgib_blastserial;
 		e.set (&qfields::vr_limb_bserial, G->vr_sgib_blastserial);
 		// for(float i = 0; i < VR_LIMB_JOINTS; i++)
-		i = 0.0f;
-		for (;;)
+		float i = 0.0f;
+		while (frame.turn () && (i < 24.0f))
 		{
-			frame.loop ();
-			if (!(i < 24.0f))
-				break;
 			// e.vr_limb_bdmg[i] = 0;
-			t90 = game::at (G->vr_limb_bdmg, i);
+			int t90 = game::at (G->vr_limb_bdmg, i);
 			QSETF (e, t90, 234298, 0.0f);
 			// }
 			i = i + 1.0f;
@@ -1712,13 +1643,13 @@ void VR_Limb_Pellet (Ent e, float xDamage, glm::vec3 xAt, glm::vec3)
 	// e.vr_limb_btotal = e.vr_limb_btotal + xDamage;
 	e.set (&qfields::vr_limb_btotal, E (e)->vr_limb_btotal + xDamage);
 	// float bone = VR_Limb_At(e, xAt);
-	bone = qc::VR_Limb_At (e, xAt);
+	float bone = qc::VR_Limb_At (e, xAt);
 	// if(bone >= 0 && bone < VR_LIMB_JOINTS)
 	if ((bone >= 0.0f) && (bone < 24.0f))
 	{
 		// e.vr_limb_bdmg[bone] = e.vr_limb_bdmg[bone] + xDamage;
-		t91 = game::at (G->vr_limb_bdmg, bone);
-		t0 = QF (t91);
+		int t91 = game::at (G->vr_limb_bdmg, bone);
+		float t0 = QF (t91);
 		t1 = QCPP_LOADF (e, game::at (G->vr_limb_bdmg, bone));
 		QSETF (e, QI (t0), 234327, t1 + xDamage);
 		// e.vr_limb_bat = e.vr_limb_bat + xAt;
@@ -1734,8 +1665,6 @@ float VR_Limb_BlastArm (Ent self, Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_BlastArm);
-	float best, bestDmg, i, share, least, t0;
-	glm::vec3 at, dir;
 	// if(!vr_decap_weapon || !vr_sgib_blast || !(self.flags & FL_CLIENT) || targ.vr_limb_bserial != vr_sgib_blastserial ||
 	// targ.vr_limb_bn <= 0)
 	if ((!G->vr_decap_weapon) || !G->vr_sgib_blast || !(float)((int)self->flags & (int)qk::FL_CLIENT) ||
@@ -1745,18 +1674,15 @@ float VR_Limb_BlastArm (Ent self, Ent targ)
 		return 0.0f;
 	}
 	// float best = -1;
-	best = -1.0f;
+	float best = -1.0f;
 	// float bestDmg = 0;
-	bestDmg = 0.0f;
+	float bestDmg = 0.0f;
 	// for(float i = 0; i < VR_LIMB_JOINTS; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 24.0f))
 	{
-		frame.loop ();
-		if (!(i < 24.0f))
-			break;
 		// if(targ.vr_limb_bdmg[i] > bestDmg)
-		t0 = QCPP_LOADF (targ, game::at (G->vr_limb_bdmg, i));
+		float t0 = QCPP_LOADF (targ, game::at (G->vr_limb_bdmg, i));
 		if (t0 > bestDmg)
 		{
 			// bestDmg = targ.vr_limb_bdmg[i];
@@ -1768,9 +1694,9 @@ float VR_Limb_BlastArm (Ent self, Ent targ)
 		i = i + 1.0f;
 	}
 	// float share = bestDmg / max(0.001, targ.vr_limb_btotal);
-	share = bestDmg / qbi::max_ (0.00100000005f, E (targ)->vr_limb_btotal);
+	float share = bestDmg / qbi::max_ (0.00100000005f, E (targ)->vr_limb_btotal);
 	// float least = min(1, max(0, cvar_hget(cvarh_vr_decap_head_share)));
-	least = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_decap_head_share)));
+	float least = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_decap_head_share)));
 	// if(best < 0 || (share < least && !VR_Decap_QuadPops(self)))
 	if (best < 0.0f || (share < least && !qc::VR_Decap_QuadPops (self)))
 	{
@@ -1784,9 +1710,9 @@ float VR_Limb_BlastArm (Ent self, Ent targ)
 		return 0.0f;
 	}
 	// vector at = targ.vr_limb_bat * (1 / targ.vr_limb_bn);
-	at = E (targ)->vr_limb_bat * (1.0f / E (targ)->vr_limb_bn);
+	glm::vec3 at = E (targ)->vr_limb_bat * (1.0f / E (targ)->vr_limb_bn);
 	// vector dir = normalize(at - vr_decap_src);
-	dir = qbi::normalize (at - G->vr_decap_src);
+	glm::vec3 dir = qbi::normalize (at - G->vr_decap_src);
 	// if(!VR_Limb_Arm(targ, self, at, dir * VR_DECAP_SHOT_SPEED, vr_decap_weapon, best))
 	if (!QI (qc::VR_Limb_Arm (targ, self, at, dir * qk::VR_DECAP_SHOT_SPEED, G->vr_decap_weapon, best)))
 	{
@@ -1806,7 +1732,6 @@ float VR_Limb_BoltArm (Ent self, Ent targ, glm::vec3 xAt, glm::vec3 xDir, float 
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_BoltArm);
-	float bone;
 	// if(vr_decap_weapon != QVR_DECAP_LIGHTNING || !(self.flags & FL_CLIENT) || !targ.takedamage || !VR_Limb_Allowed(targ))
 	if ((G->vr_decap_weapon != qk::QVR_DECAP_LIGHTNING) || !(float)((int)self->flags & (int)qk::FL_CLIENT) ||
 	    !E (targ)->takedamage || !qc::VR_Limb_Allowed (targ))
@@ -1815,7 +1740,7 @@ float VR_Limb_BoltArm (Ent self, Ent targ, glm::vec3 xAt, glm::vec3 xDir, float 
 		return 0.0f;
 	}
 	// float bone = VR_Limb_At(targ, xAt);
-	bone = qc::VR_Limb_At (targ, xAt);
+	float bone = qc::VR_Limb_At (targ, xAt);
 	// if(bone < 0 || (VR_Limb_IsZombie(targ) && xDamage < VR_DECAP_ZOMBIE_DOWN))
 	if ((bone < 0.0f) || (qc::VR_Limb_IsZombie (targ) && (xDamage < qk::VR_DECAP_ZOMBIE_DOWN)))
 	{
@@ -1843,7 +1768,6 @@ float VR_Limb_ThrownArm (Ent targ, Ent xThing, Ent by, float xDamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_ThrownArm);
-	float quad, bone, mass, chance;
 	// if(!(by.flags & FL_CLIENT) || targ.health <= 0 || !VR_Limb_Allowed(targ) || (vr_decap_ent == targ && vr_decap_time == time))
 	if (!(float)((int)E (by)->flags & (int)qk::FL_CLIENT) || (E (targ)->health <= 0.0f) ||
 	    !qc::VR_Limb_Allowed (targ) || ((G->vr_decap_ent == targ) && (G->vr_decap_time == G->time)))
@@ -1852,7 +1776,7 @@ float VR_Limb_ThrownArm (Ent targ, Ent xThing, Ent by, float xDamage)
 		return 0.0f;
 	}
 	// float quad = VR_Decap_QuadPops(by);
-	quad = qc::VR_Decap_QuadPops (by);
+	float quad = qc::VR_Decap_QuadPops (by);
 	// if(xThing.classname == "thrown_weapon" && !quad &&
 	// (xThing.weapon == WID_SWORD || xThing.weapon == WID_AXE || xThing.weapon == WID_CHAINSAW || xThing.weapon == WID_SUPERAXE))
 	if (QCPP_SEQ (E (xThing)->classname, qstr::thrown_weapon) && !quad &&
@@ -1863,7 +1787,7 @@ float VR_Limb_ThrownArm (Ent targ, Ent xThing, Ent by, float xDamage)
 		return 0.0f;
 	}
 	// float bone = VR_Limb_At(targ, xThing.origin);
-	bone = qc::VR_Limb_At (targ, E (xThing)->origin);
+	float bone = qc::VR_Limb_At (targ, E (xThing)->origin);
 	// if(bone < 0 || (VR_Limb_IsZombie(targ) && xDamage < VR_DECAP_ZOMBIE_DOWN))
 	if ((bone < 0.0f) || (qc::VR_Limb_IsZombie (targ) && (xDamage < qk::VR_DECAP_ZOMBIE_DOWN)))
 	{
@@ -1871,12 +1795,12 @@ float VR_Limb_ThrownArm (Ent targ, Ent xThing, Ent by, float xDamage)
 		return 0.0f;
 	}
 	// float mass = VR_Thrown_Mass(xThing);
-	mass = qc::VR_Thrown_Mass (xThing);
+	float mass = qc::VR_Thrown_Mass (xThing);
 	// float chance = (mass >= cvar_hget(cvarh_vr_decap_pop_thrown_mass) || quad) ? 1 :
 	// min(1, max(0, cvar_hget(cvarh_vr_decap_pop_thrown_light_chance)));
-	chance = (mass >= qbi::cvar_hget (G->cvarh_vr_decap_pop_thrown_mass)) || quad
-	             ? 1.0f
-	             : qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_decap_pop_thrown_light_chance)));
+	float chance = (mass >= qbi::cvar_hget (G->cvarh_vr_decap_pop_thrown_mass)) || quad
+	                   ? 1.0f
+	                   : qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_decap_pop_thrown_light_chance)));
 	// if(chance <= 0 || !VR_Limb_Arm(targ, by, xThing.origin, xThing.velocity, QVR_DECAP_THROWN_BLUNT, bone))
 	if (chance <= 0.0f ||
 	    !qc::VR_Limb_Arm (targ, by, E (xThing)->origin, E (xThing)->velocity, qk::QVR_DECAP_THROWN_BLUNT, bone))
@@ -1897,8 +1821,7 @@ float VR_Limb_QuadArm (Ent targ, Ent inflictor, Ent attacker, float xDamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_QuadArm);
-	float bone;
-	glm::vec3 at, dir;
+	glm::vec3 at;
 	// if(!VR_Decap_QuadPops(attacker) || vr_decap_weapon || targ.health <= 0 || !targ.takedamage || !VR_Limb_Allowed(targ) ||
 	// (vr_decap_ent == targ && vr_decap_time == time))
 	if (!qc::VR_Decap_QuadPops (attacker) || G->vr_decap_weapon || (E (targ)->health <= 0.0f) || !E (targ)->takedamage ||
@@ -1908,7 +1831,7 @@ float VR_Limb_QuadArm (Ent targ, Ent inflictor, Ent attacker, float xDamage)
 		return 0.0f;
 	}
 	// vector dir = inflictor.velocity;
-	dir = E (inflictor)->velocity;
+	glm::vec3 dir = E (inflictor)->velocity;
 	// if(VR_Hit_On(targ))
 	if (qc::VR_Hit_On (targ) != 0.0f)
 	{
@@ -1937,7 +1860,7 @@ float VR_Limb_QuadArm (Ent targ, Ent inflictor, Ent attacker, float xDamage)
 			// float bone = VR_Limb_At(targ, at);
 		}
 	}
-	bone = qc::VR_Limb_At (targ, at);
+	float bone = qc::VR_Limb_At (targ, at);
 	// if(bone < 0 || (VR_Limb_IsZombie(targ) && xDamage * 4 < VR_DECAP_ZOMBIE_DOWN))
 	if ((bone < 0.0f) || (qc::VR_Limb_IsZombie (targ) && ((xDamage * 4.0f) < qk::VR_DECAP_ZOMBIE_DOWN)))
 	{
@@ -1961,20 +1884,16 @@ float VR_Limb_TopJoints (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_TopJoints);
-	float all, top, b, bit;
 	// float all = ragdolllimbs(e, 0);
-	all = bi::ragdolllimbs (e, 0.0f);
+	float all = bi::ragdolllimbs (e, 0.0f);
 	// float top = 0;
-	top = 0.0f;
+	float top = 0.0f;
 	// for(float b = 1; b < VR_LIMB_JOINTS; b++)
-	b = 1.0f;
-	for (;;)
+	float b = 1.0f;
+	while (frame.turn () && (b < 24.0f))
 	{
-		frame.loop ();
-		if (!(b < 24.0f))
-			break;
 		// float bit = VR_Limb_Bit(b);
-		bit = qc::VR_Limb_Bit (b);
+		float bit = qc::VR_Limb_Bit (b);
 		// if((all & bit) && !(all & VR_Limb_Bit(ragdolllimbs(e, 5, b))))
 		if ((float)((int)all & (int)bit) && !((float)((int)all & (int)qc::VR_Limb_Bit (bi::ragdolllimbs (e, 5.0f, b)))))
 		{
@@ -1993,8 +1912,7 @@ float VR_Limb_BlastPops (Ent e, float xLive)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_BlastPops);
-	float radius, scale, quad, top, n, b, d, c, ternary, r, t0;
-	glm::vec3 at, vel;
+	float ternary;
 	// if(vr_limb_blast_time != time || !VR_Limb_Allowed(e) ||
 	// (!xLive && !cvar_hget(cvarh_vr_limbs_corpses)))
 	if ((G->vr_limb_blast_time != G->time) || !qc::VR_Limb_Allowed (e) ||
@@ -2004,13 +1922,13 @@ float VR_Limb_BlastPops (Ent e, float xLive)
 		return 0.0f;
 	}
 	// float radius = max(1, cvar_hget(cvarh_vr_limbs_blast_radius));
-	radius = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_limbs_blast_radius));
+	float radius = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_limbs_blast_radius));
 	// float scale = max(0, cvar_hget(cvarh_vr_limbs_chance_scale));
-	scale = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_limbs_chance_scale));
+	float scale = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_limbs_chance_scale));
 	// float quad = VR_Decap_QuadPops(vr_limb_blast_by);
-	quad = qc::VR_Decap_QuadPops (G->vr_limb_blast_by);
+	float quad = qc::VR_Decap_QuadPops (G->vr_limb_blast_by);
 	// float top = VR_Limb_TopJoints(e);
-	top = qc::VR_Limb_TopJoints (e);
+	float top = qc::VR_Limb_TopJoints (e);
 	// A direct hit's kill: one roll (vr_gore_direct_limbs) whether it takes limbs off, the nearest it surely and the others
 	// by their own chance, or none: the body gibbed whole, as hard a hit gibs it.
 	float nearestLimb = 0.0f;
@@ -2035,14 +1953,11 @@ float VR_Limb_BlastPops (Ent e, float xLive)
 		}
 	}
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// for(float b = 1; b < VR_LIMB_JOINTS; b++)
-	b = 1.0f;
-	for (;;)
+	float b = 1.0f;
+	while (frame.turn () && (b < 24.0f))
 	{
-		frame.loop ();
-		if (!(b < 24.0f))
-			break;
 		// if(!(top & VR_Limb_Bit(b)))
 		if (!((float)((int)top & (int)qc::VR_Limb_Bit (b))))
 		{
@@ -2051,9 +1966,9 @@ float VR_Limb_BlastPops (Ent e, float xLive)
 		}
 		else
 		{
-			at = bi::limbplace (e, b, 0.0f);
+			glm::vec3 at = bi::limbplace (e, b, 0.0f);
 			// float d = vlen(at - vr_limb_blast_at);
-			d = qbi::vlen (at - G->vr_limb_blast_at);
+			float d = qbi::vlen (at - G->vr_limb_blast_at);
 			// float c = quad ? 1 : min(1, cvar_hget(cvarh_vr_limbs_blast_chance) * max(0, 1 - d / radius) * scale);
 			if (quad != 0.0f || b == nearestLimb)
 			{
@@ -2064,11 +1979,11 @@ float VR_Limb_BlastPops (Ent e, float xLive)
 				F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_limbs_blast_chance);
 				F (OFS_PARM0) = 0.0f;
 				F (OFS_PARM1) = 1.0f - (d / radius);
-				t0 = F (OFS_RETURN);
+				float t0 = F (OFS_RETURN);
 				QCPP_BUILTIN (234769, 2, 58); // max
 				ternary = qbi::min_ (1.0f, (t0 * F (OFS_RETURN)) * scale);
 			}
-			c = ternary;
+			float c = ternary;
 			// if(c <= 0)
 			if (c <= 0.0f)
 			{
@@ -2077,7 +1992,7 @@ float VR_Limb_BlastPops (Ent e, float xLive)
 			}
 			else
 			{
-				r = qbi::cvar_hget (G->cvarh_vr_decap_pop_roll);
+				float r = qbi::cvar_hget (G->cvarh_vr_decap_pop_roll);
 				// if(r < 0)
 				if (r < 0.0f)
 				{
@@ -2094,7 +2009,7 @@ float VR_Limb_BlastPops (Ent e, float xLive)
 				}
 				else
 				{
-					vel = qbi::normalize (at - G->vr_limb_blast_at) * 300.0f;
+					glm::vec3 vel = qbi::normalize (at - G->vr_limb_blast_at) * 300.0f;
 					// if(VR_Limb_Cut(e, vr_limb_blast_by, vel, QVR_DECAP_BLAST, b, xLive))
 					if (qc::VR_Limb_Cut (e, G->vr_limb_blast_by, vel, qk::QVR_DECAP_BLAST, b, xLive) != 0.0f)
 					{
@@ -2144,9 +2059,7 @@ void VR_Limb_GibAll (Ent self, float dm)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_GibAll);
-	float top, b;
-	int m;
-	glm::vec3 vel, spin, v0;
+	glm::vec3 spin;
 	// if(!cvar_hget(cvarh_vr_gib_limbs) || !cvar_hget(cvarh_vr_limbs) || !(self.flags & FL_MONSTER) || self.vr_gib)
 	if (!qbi::cvar_hget (G->cvarh_vr_gib_limbs) || !qbi::cvar_hget (G->cvarh_vr_limbs) ||
 	    !(float)((int)self->flags & (int)qk::FL_MONSTER) || self->vr_gib)
@@ -2155,7 +2068,7 @@ void VR_Limb_GibAll (Ent self, float dm)
 		return;
 	}
 	// float top = VR_Limb_TopJoints(self);
-	top = qc::VR_Limb_TopJoints (self);
+	float top = qc::VR_Limb_TopJoints (self);
 	// if(!top)
 	if (!QI (top))
 	{
@@ -2165,12 +2078,9 @@ void VR_Limb_GibAll (Ent self, float dm)
 	// self.vr_limb_gibbed = time;
 	self.set (&qfields::vr_limb_gibbed, G->time);
 	// for(float b = 1; b < VR_LIMB_JOINTS; b++)
-	b = 1.0f;
-	for (;;)
+	float b = 1.0f;
+	while (frame.turn () && (b < 24.0f))
 	{
-		frame.loop ();
-		if (!(b < 24.0f))
-			break;
 		// if(!(top & VR_Limb_Bit(b)))
 		if (!((float)((int)top & (int)qc::VR_Limb_Bit (b))))
 		{
@@ -2179,7 +2089,7 @@ void VR_Limb_GibAll (Ent self, float dm)
 		}
 		else
 		{
-			m = bi::limbmodel (self, b).id ();
+			int m = bi::limbmodel (self, b).id ();
 			// if(m == "")
 			if (QCPP_SEQ (m, qstr::empty))
 			{
@@ -2188,8 +2098,8 @@ void VR_Limb_GibAll (Ent self, float dm)
 			}
 			else
 			{
-				v0 = qc::VR_Gore_Fling (qc::VelocityForDamage (self, dm));
-				vel = v0 + bi::limbplace (self, b, 2.0f);
+				glm::vec3 v0 = qc::VR_Gore_Fling (qc::VelocityForDamage (self, dm));
+				glm::vec3 vel = v0 + bi::limbplace (self, b, 2.0f);
 				// spin_x = crandom() * 8;
 				spin.x = qc::crandom () * 8.0f;
 				// spin_y = crandom() * 8;
@@ -2265,9 +2175,8 @@ float VR_Decap_CorpseBlow (Ent c, float xHand, glm::vec3 xAt)
 float VR_Decap_Saw (Ent e, float xHand, glm::vec3 xAt)
 {
 	const FnFrame frame (fnum::VR_Decap_Saw);
-	float r;
 	// float r = VR_Decap_HeadSaw(e, xHand, xAt);
-	r = qc::VR_Decap_HeadSaw (e, xHand, xAt);
+	float r = qc::VR_Decap_HeadSaw (e, xHand, xAt);
 	// if(r)
 	if (r != 0.0f)
 	{
@@ -2341,8 +2250,6 @@ float VR_Decap_ProjArm (Ent targ, Ent attacker, glm::vec3 xAt, glm::vec3 xDir, f
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_ProjArm);
-	float chance, bone, t0, t1;
-	int what;
 	// if(xKind != QVR_PROJ_LASER && xKind != QVR_PROJ_BOLT)
 	if ((xKind != qk::QVR_PROJ_LASER) && (xKind != qk::QVR_PROJ_BOLT))
 	{
@@ -2352,9 +2259,9 @@ float VR_Decap_ProjArm (Ent targ, Ent attacker, glm::vec3 xAt, glm::vec3 xDir, f
 	// float chance = min(1, max(0, cvar_hget(xKind == QVR_PROJ_LASER ? cvarh_vr_decap_pop_laser : cvarh_vr_decap_pop_projectile)));
 	F (OFS_RETURN) = qbi::cvar_hget (
 	    xKind == qk::QVR_PROJ_LASER ? G->cvarh_vr_decap_pop_laser : G->cvarh_vr_decap_pop_projectile);
-	chance = qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN)));
+	float chance = qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN)));
 	// string what = xKind == QVR_PROJ_LASER ? "a laser bolt" : "a projectile";
-	what = xKind == qk::QVR_PROJ_LASER ? qstr::a_laser_bolt.id () : qstr::a_projectile.id ();
+	int what = xKind == qk::QVR_PROJ_LASER ? qstr::a_laser_bolt.id () : qstr::a_projectile.id ();
 	// if(chance <= 0 || !targ.takedamage || !(targ.flags & FL_MONSTER) || targ == attacker)
 	if (((chance <= 0.0f) || !E (targ)->takedamage) || !(float)((int)E (targ)->flags & (int)qk::FL_MONSTER) ||
 	    (targ == attacker))
@@ -2365,7 +2272,7 @@ float VR_Decap_ProjArm (Ent targ, Ent attacker, glm::vec3 xAt, glm::vec3 xDir, f
 	// xDir = normalize(xDir);
 	xDir = qbi::normalize (xDir);
 	// if(VR_Decap_Allowed(targ) && VR_Decap_OnHead(targ, xAt, xDir))
-	t0 = qc::VR_Decap_Allowed (targ);
+	float t0 = qc::VR_Decap_Allowed (targ);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Decap_OnHead (targ, xAt, xDir);
@@ -2374,7 +2281,7 @@ float VR_Decap_ProjArm (Ent targ, Ent attacker, glm::vec3 xAt, glm::vec3 xDir, f
 	{
 		// if((VR_Decap_IsZombie(targ) && xDamage < VR_DECAP_ZOMBIE_DOWN) ||
 		t0 = qc::VR_Decap_IsZombie (targ);
-		t1 = xDamage < qk::VR_DECAP_ZOMBIE_DOWN;
+		float t1 = xDamage < qk::VR_DECAP_ZOMBIE_DOWN;
 		// !VR_Decap_Arm(targ, attacker, xAt, xDir * VR_DECAP_SHOT_SPEED, QVR_DECAP_LASER))
 		if ((t0 && t1) || !qc::VR_Decap_Arm (targ, attacker, xAt, xDir * qk::VR_DECAP_SHOT_SPEED, qk::QVR_DECAP_LASER))
 		{
@@ -2395,7 +2302,7 @@ float VR_Decap_ProjArm (Ent targ, Ent attacker, glm::vec3 xAt, glm::vec3 xDir, f
 		return 0.0f;
 	}
 	// float bone = VR_Limb_At(targ, xAt);
-	bone = qc::VR_Limb_At (targ, xAt);
+	float bone = qc::VR_Limb_At (targ, xAt);
 	// if(bone < 0 || (VR_Limb_IsZombie(targ) && xDamage < VR_DECAP_ZOMBIE_DOWN) ||
 	// !VR_Limb_Arm(targ, attacker, xAt, xDir * VR_DECAP_SHOT_SPEED, QVR_DECAP_LASER, bone))
 	if ((bone < 0.0f) || (qc::VR_Limb_IsZombie (targ) && (xDamage < qk::VR_DECAP_ZOMBIE_DOWN)) ||

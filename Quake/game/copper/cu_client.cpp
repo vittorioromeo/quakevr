@@ -182,9 +182,6 @@ void cu_SetChangeParms ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SetChangeParms);
-	float t90, t91, t92;
-	float t0, t1;
-	int cu_pl;
 	// if(cu_reset_flag)
 	if (G->cu_reset_flag != 0.0f)
 	{
@@ -203,44 +200,40 @@ void cu_SetChangeParms ()
 	}
 	// self.items = self.items - (self.items & (
 	// ) );
-	t0 = E (G->self)->items - (float)((int)E (G->self)->items & (int)8257536.0f);
-	t1 = QF (QCPP_ADDRESS (G->self, fld::items, 795394));
-	QCPP_STOREP (QI (t1), QI (t0));
+	QSETF (G->self, fld::items, 795394, E (G->self)->items - (float)((int)E (G->self)->items & (int)8257536.0f));
 	// if (coop == 1)
 	if (G->coop == 1.0f)
 	{
 		// cu_pl = nextent(world);
-		cu_pl = bi::nextent (G->world).ofs ();
+		int cu_pl = bi::nextent (G->world).ofs ();
 		// while (cu_pl.flags & cu_FL_CLIENT)
-		for (;;)
+		while (frame.turn () && ((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 		{
-			frame.loop ();
-			if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
-				break;
 			// self.items |= cu_pl.items & cu_IT_WEAPONS;
-			t0 = (float)((int)E (G->self)->items | (int)(float)((int)E (cu_pl)->items & (int)qk::cu_IT_WEAPONS));
-			t1 = QF (QCPP_ADDRESS (G->self, fld::items, 795409));
-			QCPP_STOREP (QI (t1), QI (t0));
+			QSETF (G->self,
+			       fld::items,
+			       795409,
+			       (float)((int)E (G->self)->items | (int)(float)((int)E (cu_pl)->items & (int)qk::cu_IT_WEAPONS)));
 			// cu_pl = nextent(cu_pl);
 			cu_pl = bi::nextent (Ent (cu_pl)).ofs ();
 		}
 		// }
 	}
 	// self.health = cu_min(self.health, self.max_health);
-	t90 = qc::cu_min (E (G->self)->health, E (G->self)->max_health);
+	float t90 = qc::cu_min (E (G->self)->health, E (G->self)->max_health);
 	game::self ().set (&qfields::health, t90);
 	// if (cu_skill == 3) // nightmare players get just enough not to crater
 	if (G->cu_skill == 3.0f)
 	{
 		// self.health = cu_max(self.health, 10);
-		t91 = qc::cu_max (E (G->self)->health, 10.0f);
+		float t91 = qc::cu_max (E (G->self)->health, 10.0f);
 		game::self ().set (&qfields::health, t91);
 		// else
 		// self.health = cu_max(self.health, 50);
 	}
 	else
 	{
-		t92 = qc::cu_max (E (G->self)->health, 50.0f);
+		float t92 = qc::cu_max (E (G->self)->health, 50.0f);
 		game::self ().set (&qfields::health, t92);
 		// parm1 = self.items;
 	}
@@ -388,9 +381,7 @@ Ent cu_get_closest_client (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_get_closest_client);
-	float cu_close, cu_dist;
 	int cu_best = I (77371); // (read before written on a path: the VM's slot)
-	int cu_next;
 	// if (coop == 0 || cu_clients == 1)
 	if ((G->coop == 0.0f) || (G->cu_clients == 1.0f))
 	{
@@ -398,17 +389,14 @@ Ent cu_get_closest_client (Ent self)
 		return bi::nextent (G->world);
 	}
 	// cu_close = cu_A_SHITLOAD;
-	cu_close = qk::cu_A_SHITLOAD;
+	float cu_close = qk::cu_A_SHITLOAD;
 	// cu_next = nextent(world);
-	cu_next = bi::nextent (G->world).ofs ();
+	int cu_next = bi::nextent (G->world).ofs ();
 	// while (cu_next.flags & cu_FL_CLIENT)
-	for (;;)
+	while (frame.turn () && ((float)((int)E (cu_next)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		frame.loop ();
-		if (!((float)((int)E (cu_next)->flags & (int)qk::FL_CLIENT) != 0.0f))
-			break;
 		// cu_dist = vlen(self.origin - cu_next.origin);
-		cu_dist = qbi::vlen (self->origin - E (cu_next)->origin);
+		float cu_dist = qbi::vlen (self->origin - E (cu_next)->origin);
 		// if (cu_dist < cu_close)
 		if (cu_dist < cu_close)
 		{
@@ -430,9 +418,8 @@ Ent cu_get_next_client (Ent cu_start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_get_next_client);
-	int cu_next;
 	// cu_next = nextent(cu_start);
-	cu_next = bi::nextent (cu_start).ofs ();
+	int cu_next = bi::nextent (cu_start).ofs ();
 	// if ((cu_next.flags & cu_FL_CLIENT) == 0)
 	if ((float)((int)E (cu_next)->flags & (int)qk::FL_CLIENT) == 0.0f)
 	{
@@ -448,17 +435,16 @@ float cu_TransferKeys (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_TransferKeys);
-	float cu_silver, cu_gold, cu_give;
-	int cu_recipient;
+	float cu_give;
 	// if (!coop) return cu_TRUE;
 	if (!QI (G->coop))
 	{
 		return 1.0f;
 	}
 	// cu_silver = cu_key_count_silver(self);
-	cu_silver = qc::cu_key_count_silver (self);
+	float cu_silver = qc::cu_key_count_silver (self);
 	// cu_gold = cu_key_count_gold(self);
-	cu_gold = qc::cu_key_count_gold (self);
+	float cu_gold = qc::cu_key_count_gold (self);
 	// if (!cu_silver && !cu_gold)
 	if ((!cu_silver) && (!cu_gold))
 	{
@@ -466,13 +452,10 @@ float cu_TransferKeys (Ent self)
 		return 1.0f;
 	}
 	// cu_recipient = cu_get_next_client(self);
-	cu_recipient = qc::cu_get_next_client (self).ofs ();
+	int cu_recipient = qc::cu_get_next_client (self).ofs ();
 	// while (cu_recipient != self)
-	for (;;)
+	while (frame.turn () && (cu_recipient != self.ofs ()))
 	{
-		frame.loop ();
-		if (!(cu_recipient != self.ofs ()))
-			break;
 		// if (cu_silver > 0)
 		if (cu_silver > 0.0f)
 		{
@@ -661,9 +644,8 @@ void cu_clear_respawning_flag ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_clear_respawning_flag);
-	int cu_e;
 	// entity cu_e = spawn();
-	cu_e = bi::spawn ().ofs ();
+	int cu_e = bi::spawn ().ofs ();
 	// cu_e.think = cu_clear_respawning_flag_do;
 	Ent (cu_e).set (&qfields::think, game::Fn (fnum::cu_clear_respawning_flag_do));
 	// cu_e.nextthink = 2;
@@ -871,9 +853,8 @@ Ent cu_NextCoopStart (Ent cu_spot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_NextCoopStart);
-	int cu_next;
 	// cu_next = find(cu_spot, classname, "info_player_coop");
-	cu_next = bi::find (cu_spot, fld::classname, qstr::info_player_coop).ofs ();
+	int cu_next = bi::find (cu_spot, fld::classname, qstr::info_player_coop).ofs ();
 	// if (cu_next == world)
 	if (cu_next == G->world.ofs ())
 	{
@@ -1050,10 +1031,8 @@ void cu_PutClientInServer ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_PutClientInServer);
-	int cu_spot, t1;
-	glm::vec3 v0;
 	// cu_spot = cu_SelectSpawnPoint();
-	cu_spot = qc::cu_SelectSpawnPoint (game::self ()).ofs ();
+	int cu_spot = qc::cu_SelectSpawnPoint (game::self ()).ofs ();
 	// self.classname = "player";
 	game::self ().set (&qfields::classname, qstr::player);
 	// self.max_health = 100;
@@ -1134,7 +1113,7 @@ void cu_PutClientInServer ()
 	// self.origin = cu_spot.origin + '0 0 1';
 	game::self ().set (&qfields::origin, E (cu_spot)->origin + glm::vec3 (0.0f, 0.0f, 1.0f));
 	// self.v_angle = self.angles = cu_spot.angles;
-	v0 = E (cu_spot)->angles;
+	glm::vec3 v0 = E (cu_spot)->angles;
 	game::self ().set (&qfields::angles, v0);
 	game::self ().set (&qfields::v_angle, v0);
 	// self.fixangle = cu_TRUE;  // turn this way immediately
@@ -1143,7 +1122,7 @@ void cu_PutClientInServer ()
 	game::self ().set (&qfields::cu_attack_finished, G->time + 0.100000001f);
 	// if (cu_spot.fog_density != -1 || cu_spot.fog_color || cu_spot.cu_fog_sky != -1)
 	v0 = E (cu_spot)->fog_color;
-	t1 = QI (qdot (v0, v0));
+	int t1 = QI (qdot (v0, v0));
 	if ((E (cu_spot)->fog_density != -1.0f) || QF (t1) || (E (cu_spot)->cu_fog_sky != -1.0f))
 	{
 		// cu_fog_save(self, cu_spot.fog_density, cu_spot.fog_color, cu_spot.cu_fog_sky);
@@ -1310,7 +1289,6 @@ void cu_IntermissionThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_IntermissionThink);
-	float t1;
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
 	self.set (&qfields::flags, qc::cu_not (self->flags, qk::FL_ONGROUND));
 	// if (self.impulse)
@@ -1327,8 +1305,7 @@ void cu_IntermissionThink (Ent self)
 				// self.cu_attack_finished = time + 0.2;
 				self.set (&qfields::cu_attack_finished, G->time + 0.200000003f);
 				// self.cu_lifetime_finished = time + 12;
-				t1 = QF (QCPP_ADDRESS (self, fld::cu_lifetime_finished, 796424));
-				QCPP_STOREP (QI (t1), QI (G->time + 12.0f));
+				QSETF (self, fld::cu_lifetime_finished, 796424, G->time + 12.0f);
 				// else if (self.impulse == 12 || self.impulse == 13)
 			}
 			else
@@ -1340,8 +1317,7 @@ void cu_IntermissionThink (Ent self)
 					// self.cu_attack_finished = time + 0.2;
 					self.set (&qfields::cu_attack_finished, G->time + 0.200000003f);
 					// self.cu_lifetime_finished = time + 12;
-					t1 = QF (QCPP_ADDRESS (self, fld::cu_lifetime_finished, 796439));
-					QCPP_STOREP (QI (t1), QI (G->time + 12.0f));
+					QSETF (self, fld::cu_lifetime_finished, 796439, G->time + 12.0f);
 				}
 				// self.impulse = 0;
 			}
@@ -1359,8 +1335,7 @@ void cu_IntermissionThink (Ent self)
 		// cu_move_player_to_next_intermission();
 		qc::cu_move_player_to_next_intermission (self);
 		// self.cu_lifetime_finished = time + 6;
-		t1 = QF (QCPP_ADDRESS (self, fld::cu_lifetime_finished, 796450));
-		QCPP_STOREP (QI (t1), QI (G->time + 6.0f));
+		QSETF (self, fld::cu_lifetime_finished, 796450, G->time + 6.0f);
 	}
 	// if (time < cu_intermission_exittime)
 	if (G->time < G->cu_intermission_exittime)
@@ -1391,12 +1366,11 @@ void cu_PlayerDeathThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_PlayerDeathThink);
-	float cu_forward;
 	// if ((self.flags & cu_FL_ONGROUND))
 	if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
 		// cu_forward = vlen (self.velocity);
-		cu_forward = qbi::vlen (E (G->self)->velocity);
+		float cu_forward = qbi::vlen (E (G->self)->velocity);
 		// cu_forward = cu_forward - 20;
 		cu_forward = cu_forward - 20.0f;
 		// if (cu_forward <= 0)
@@ -1497,8 +1471,6 @@ glm::vec3 cu_WaterTest (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_WaterTest);
-	float cu_wl, cu_wt, cu_wp;
-	glm::vec3 cu_waist;
 	// if (self.movetype == cu_MOVETYPE_NOCLIP)
 	if (self->movetype == qk::MOVETYPE_NOCLIP)
 	{
@@ -1506,15 +1478,15 @@ glm::vec3 cu_WaterTest (Ent self)
 		return qk::VEC_ORIGIN;
 	}
 	// float cu_wl = 0;
-	cu_wl = 0.0f;
+	float cu_wl = 0.0f;
 	// float cu_wt = 0;
-	cu_wt = 0.0f;
+	float cu_wt = 0.0f;
 	// cu_waist = self.origin;
-	cu_waist = self->origin;
+	glm::vec3 cu_waist = self->origin;
 	// cu_waist_z += (self.mins_z + self.maxs_z) * 0.5;
 	cu_waist.z = cu_waist.z + ((self->mins.z + self->maxs.z) * 0.5f);
 	// cu_wp = pointcontents(cu_waist);
-	cu_wp = bi::pointcontents (cu_waist);
+	float cu_wp = bi::pointcontents (cu_waist);
 	// if (cu_wp < -2 && cu_wp > -6)
 	if ((cu_wp < -2.0f) && (cu_wp > -6.0f))
 	{
@@ -1562,26 +1534,21 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ClientObituary);
-	float cu_rnum, t0, t1;
 	int cu_deathstring = I (77376); // (read before written on a path: the VM's slot)
 	int cu_deathstring2 = I (77377); // (read before written on a path: the VM's slot)
-	int cu_attacker, cu_e;
 	// cu_rnum = random();
-	cu_rnum = qbi::random ();
+	float cu_rnum = qbi::random ();
 	// entity cu_attacker = self.enemy;
-	cu_attacker = self->enemy.ofs ();
+	int cu_attacker = self->enemy.ofs ();
 	// if (coop == 1 && mapname != "start")
-	t1 = QCPP_SNE (G->mapname, qstr::start);
+	float t1 = QCPP_SNE (G->mapname, qstr::start);
 	if ((G->coop == 1.0f) && t1)
 	{
 		// cu_e = nextent(world);
-		cu_e = bi::nextent (G->world).ofs ();
+		int cu_e = bi::nextent (G->world).ofs ();
 		// while (cu_e.flags & cu_FL_CLIENT)
-		for (;;)
+		while (frame.turn () && ((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 		{
-			frame.loop ();
-			if (!((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
-				break;
 			// if (cu_e != self)
 			if (cu_e != self.ofs ())
 			{
@@ -1629,8 +1596,8 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 		// bprint("\n");
 		bi::bprint (qstr::nl);
 		// if (deathmatch && (cu_attacker.classname == "trigger_void" || cu_attacker.classname == "func_void"))
-		t0 = (G->deathmatch != 0.0f) && (QCPP_SEQ (E (cu_attacker)->classname, qstr::trigger_void) ||
-		                                 QCPP_SEQ (E (cu_attacker)->classname, qstr::func_void));
+		float t0 = (G->deathmatch != 0.0f) && (QCPP_SEQ (E (cu_attacker)->classname, qstr::trigger_void) ||
+		                                       QCPP_SEQ (E (cu_attacker)->classname, qstr::func_void));
 		if (G->deathmatch && t0)
 		{
 			// self.frags = self.frags - 1;
@@ -1700,8 +1667,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 		if (self.ofs () == cu_attacker)
 		{
 			// cu_attacker.frags = cu_attacker.frags - 1;
-			t1 = QF (QCPP_ADDRESS (cu_attacker, fld::frags, 797496));
-			QCPP_STOREP (QI (t1), QI (E (cu_attacker)->frags - 1.0f));
+			QSETF (cu_attacker, fld::frags, 797496, E (cu_attacker)->frags - 1.0f);
 			// bprint (self.netname);
 			bi::bprint (self->netname);
 			// if (self.weapon == cu_IT_LIGHTNING && self.waterlevel >= cu_WL_WAIST)

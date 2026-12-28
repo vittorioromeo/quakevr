@@ -180,8 +180,7 @@ void VR_PDT_Arm (Ent self, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_Arm);
-	float h;
-	int st, ternary;
+	int ternary;
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, VR_PDT_CLIP);
 	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, WID_SHOTGUN, 0.0f, qk::VR_PDT_CLIP);
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
@@ -199,12 +198,9 @@ void VR_PDT_Arm (Ent self, Ent p)
 	// vr_pdt_warn0 = vr_pd_warns;
 	G->vr_pdt_warn0 = G->vr_pd_warns;
 	// for(float h = 0; h <= 1; h++) // (a fresh grip: no jolts kept from the case before)
-	h = 0.0f;
-	for (;;)
+	float h = 0.0f;
+	while (frame.turn () && (h <= 1.0f))
 	{
-		frame.loop ();
-		if (!(h <= 1.0f))
-			break;
 		// entity st = h == cVR_MainHand ? p.vr_pd_main : p.vr_pd_off;
 		if (h == qk::cVR_MainHand)
 		{
@@ -214,7 +210,7 @@ void VR_PDT_Arm (Ent self, Ent p)
 		{
 			ternary = E (p)->vr_pd_off.ofs ();
 		}
-		st = ternary;
+		int st = ternary;
 		// if(st)
 		if (st)
 		{
@@ -261,13 +257,13 @@ void VR_PDT_Aim (Ent p, float xLow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_Aim);
-	glm::vec3 mid, fwd, side, at, ternary;
+	glm::vec3 side, ternary;
 	// VR_Parry_WeaponLine(p, cVR_MainHand);
 	qc::VR_Parry_WeaponLine (p, qk::cVR_MainHand);
 	// vector mid = vr_parry_butt + (vr_parry_end - vr_parry_butt) * 0.75; // (out ahead of your box: the laser's touch)
-	mid = G->vr_parry_butt + ((G->vr_parry_end - G->vr_parry_butt) * 0.75f);
+	glm::vec3 mid = G->vr_parry_butt + ((G->vr_parry_end - G->vr_parry_butt) * 0.75f);
 	// vector fwd = vr_parry_end - vr_parry_butt;
-	fwd = G->vr_parry_end - G->vr_parry_butt;
+	glm::vec3 fwd = G->vr_parry_end - G->vr_parry_butt;
 	// fwd_z = 0;
 	fwd.z = 0.0f;
 	// fwd = normalize(fwd);
@@ -287,7 +283,7 @@ void VR_PDT_Aim (Ent p, float xLow)
 	{
 		ternary = mid;
 	}
-	at = ternary;
+	glm::vec3 at = ternary;
 	// traceline(at, at + side * 200, TRUE, p); // (never inside a wall)
 	bi::traceline (at, at + (side * 200.0f), 1.0f, p);
 	// vr_pdt_from = trace_endpos - side * 8;
@@ -302,9 +298,8 @@ void VR_PDT_Blast (Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_Blast);
-	int oldSelf;
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
+	int oldSelf = G->self.ofs ();
 	// self = VR_PDT_Shooter("monster_army");
 	G->self = qc::VR_PDT_Shooter (qstr::monster_army);
 	// setorigin(self, vr_pdt_from);
@@ -321,9 +316,8 @@ void VR_PDT_Laser (Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_Laser);
-	int oldSelf;
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
+	int oldSelf = G->self.ofs ();
 	// self = VR_PDT_Shooter("monster_enforcer");
 	G->self = qc::VR_PDT_Shooter (qstr::monster_enforcer);
 	// setorigin(self, vr_pdt_from);
@@ -579,14 +573,12 @@ Ent VR_PDT_Grunt (float wid, float wid2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_Grunt);
-	int p, oldself, g_;
-	glm::vec3 fw, at;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// makevectors(p.angles);
 	bi::makevectors (E (p)->angles);
 	// vector fw = v_forward;
-	fw = G->v_forward;
+	glm::vec3 fw = G->v_forward;
 	// fw_z = 0;
 	fw.z = 0.0f;
 	// fw = normalize(fw);
@@ -594,9 +586,9 @@ Ent VR_PDT_Grunt (float wid, float wid2)
 	// traceline(p.origin, p.origin + fw * 70, TRUE, p);
 	bi::traceline (E (p)->origin, E (p)->origin + (fw * 70.0f), 1.0f, Ent (p));
 	// vector at = trace_endpos - fw * 16;
-	at = G->trace_endpos - (fw * 16.0f);
+	glm::vec3 at = G->trace_endpos - (fw * 16.0f);
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, at);
@@ -611,7 +603,7 @@ Ent VR_PDT_Grunt (float wid, float wid2)
 	// VR_AM_Spawn(VR_AM_GRUNT);
 	qc::VR_AM_Spawn (qk::VR_AM_GRUNT);
 	// entity g = self;
-	g_ = G->self.ofs ();
+	int g_ = G->self.ofs ();
 	// if(g.think == walkmonster_start_go)
 	if (E (g_)->think == game::Fn (fnum::walkmonster_start_go))
 	{
@@ -633,8 +625,6 @@ void VR_PDT_Melee (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_Melee);
-	float blows, held, ended, rolls, dis, t0, t2;
-	int g_, what;
 	// vr_pdt_n = vr_pdt_n + 1;
 	G->vr_pdt_n = G->vr_pdt_n + 1.0f;
 	// if(vr_pdt_s == 0)
@@ -660,8 +650,9 @@ void VR_PDT_Melee (Ent p)
 		// vr_pdt_strikes0 = vr_pdt_g.vr_ag_strikes;
 		G->vr_pdt_strikes0 = E (G->vr_pdt_g)->vr_ag_strikes;
 		// VR_Test_Check(vr_pdt_case == 1 || (vr_pdt_g.vr_ag_gunaxe && vr_pdt_g.vr_ag_wid == WID_SHOTGUN && vr_pdt_g.vr_ag_wid2 == WID_AXE),
-		t0 = (G->vr_pdt_case == 1.0f) || ((E (G->vr_pdt_g)->vr_ag_gunaxe && (E (G->vr_pdt_g)->vr_ag_wid == WID_SHOTGUN)) &&
-		                                  E (G->vr_pdt_g)->vr_ag_wid2 == WID_AXE);
+		float t0 = (G->vr_pdt_case == 1.0f) ||
+		           ((E (G->vr_pdt_g)->vr_ag_gunaxe && (E (G->vr_pdt_g)->vr_ag_wid == WID_SHOTGUN)) &&
+		            E (G->vr_pdt_g)->vr_ag_wid2 == WID_AXE);
 		// vr_pdt_g.vr_ag_gunaxe));
 		bi::sprintf (qstr::case_g_spawned_holding_g_and,
 		             G->vr_pdt_case,
@@ -701,12 +692,12 @@ void VR_PDT_Melee (Ent p)
 		qc::VR_Scene_HoldGiven (p, qk::cVR_MainHand);
 	}
 	// entity g = vr_pdt_g;
-	g_ = G->vr_pdt_g.ofs ();
+	int g_ = G->vr_pdt_g.ofs ();
 	// g.health = max(g.health, 500); // (your parries' staggers never kill it)
 	F (OFS_RETURN) = qbi::max_ (E (g_)->health, 500.0f);
 	Ent (g_).set (&qfields::health, F (OFS_RETURN));
 	// float blows = g.vr_ag_strikes - vr_pdt_strikes0;
-	blows = E (g_)->vr_ag_strikes - G->vr_pdt_strikes0;
+	float blows = E (g_)->vr_ag_strikes - G->vr_pdt_strikes0;
 	// if(blows < 4 || g.vr_drp_pend > 0)
 	if (blows < 4.0f || E (g_)->vr_drp_pend > 0.0f)
 	{
@@ -714,17 +705,17 @@ void VR_PDT_Melee (Ent p)
 		return;
 	}
 	// float held = vr_drp_held_n - vr_pdt_h0;
-	held = G->vr_drp_held_n - G->vr_pdt_h0;
+	float held = G->vr_drp_held_n - G->vr_pdt_h0;
 	// float ended = vr_drp_held_done - vr_pdt_hd0;
-	ended = G->vr_drp_held_done - G->vr_pdt_hd0;
+	float ended = G->vr_drp_held_done - G->vr_pdt_hd0;
 	// float rolls = vr_pd_rolls - vr_pdt_rolls0;
-	rolls = G->vr_pd_rolls - G->vr_pdt_rolls0;
+	float rolls = G->vr_pd_rolls - G->vr_pdt_rolls0;
 	// float dis = vr_pd_disarms - vr_pdt_dis0;
-	dis = G->vr_pd_disarms - G->vr_pdt_dis0;
+	float dis = G->vr_pd_disarms - G->vr_pdt_dis0;
 	// string what = vr_pdt_case == 0 ? "gun and axe" : "axe only";
-	what = G->vr_pdt_case == 0.0f ? qstr::gun_and_axe.id () : qstr::axe_only.id ();
+	int what = G->vr_pdt_case == 0.0f ? qstr::gun_and_axe.id () : qstr::axe_only.id ();
 	// VR_Test_Check(held == ended, sprintf("%s: %g blows; every one held back for your weapon near its way ended (%g of %g)", what,
-	t2 = held == ended;
+	float t2 = held == ended;
 	// blows, ended, held));
 	bi::sprintf (qstr::s_g_blows_every_one_held, what, blows, ended, held);
 	qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
@@ -772,20 +763,20 @@ Str VR_PDT_RuleBlow (Ent p, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_RuleBlow);
-	float dmg, onW, line, ag, ternary_77509;
-	int cls_, name, ternary, by;
+	float ternary_77509;
+	int ternary;
 	// string cls = "monster_knight";
-	cls_ = qstr::monster_knight.id ();
+	int cls_ = qstr::monster_knight.id ();
 	// float dmg = 5;
-	dmg = 5.0f;
+	float dmg = 5.0f;
 	// float onW = TRUE;
-	onW = 1.0f;
+	float onW = 1.0f;
 	// float line = TRUE;
-	line = 1.0f;
+	float line = 1.0f;
 	// float ag = FALSE;
-	ag = 0.0f;
+	float ag = 0.0f;
 	// string name = "a light blade blow (5) on your weapon";
-	name = qstr::a_light_blade_blow_5_on.id ();
+	int name = qstr::a_light_blade_blow_5_on.id ();
 	// if(k == 1) { name = "a second one within the window"; }
 	if (k == 1.0f)
 	{
@@ -866,7 +857,7 @@ Str VR_PDT_RuleBlow (Ent p, float k)
 		bi::cvar_set (qstr::vr_player_disarm_jolts, qstr::n1);
 	}
 	// entity by = VR_PDT_Shooter(cls);
-	by = qc::VR_PDT_Shooter (Str (cls_)).ofs ();
+	int by = qc::VR_PDT_Shooter (Str (cls_)).ofs ();
 	// by.vr_ag = ag;
 	Ent (by).set (&qfields::vr_ag, ag);
 	// setorigin(by, p.origin + '40 0 0');
@@ -896,11 +887,10 @@ void VR_PDT_Rules (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDT_Rules);
-	float k, d, w, j, held, wantD, wantW, wantJ, t2;
 	// vr_pdt_n = vr_pdt_n + 1;
 	G->vr_pdt_n = G->vr_pdt_n + 1.0f;
 	// float k = vr_pdt_k;
-	k = G->vr_pdt_k;
+	float k = G->vr_pdt_k;
 	// if(vr_pdt_s == 0)
 	if (G->vr_pdt_s == 0.0f)
 	{
@@ -930,21 +920,21 @@ void VR_PDT_Rules (Ent p)
 		return;
 	}
 	// float d = vr_pd_disarms - vr_pdt_d0;
-	d = G->vr_pd_disarms - G->vr_pdt_d0;
+	float d = G->vr_pd_disarms - G->vr_pdt_d0;
 	// float w = vr_pd_warns - vr_pdt_w0;
-	w = G->vr_pd_warns - G->vr_pdt_w0;
+	float w = G->vr_pd_warns - G->vr_pdt_w0;
 	// float j = vr_pd_jolted - vr_pdt_j0;
-	j = G->vr_pd_jolted - G->vr_pdt_j0;
+	float j = G->vr_pd_jolted - G->vr_pdt_j0;
 	// float held = !VRIsHandWeaponless(p, cVR_MainHand);
-	held = !((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 0.0f);
+	float held = !((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 0.0f);
 	// float wantD = (k == 1 || k == 2 || k == 9);
-	wantD = (k == 1.0f) || (k == 2.0f) || (k == 9.0f);
+	float wantD = (k == 1.0f) || (k == 2.0f) || (k == 9.0f);
 	// float wantW = (k == 0 || k == 3 || k == 4 || k == 7);
-	wantW = (k == 0.0f) || (k == 3.0f) || (k == 4.0f) || (k == 7.0f);
+	float wantW = (k == 0.0f) || (k == 3.0f) || (k == 4.0f) || (k == 7.0f);
 	// float wantJ = (k == 2) ? 2 : ((k == 5 || k == 6 || k == 8) ? 0 : 1);
-	wantJ = k == 2.0f ? 2.0f : ((k == 5.0f) || (k == 6.0f) || (k == 8.0f) ? 0.0f : 1.0f);
+	float wantJ = k == 2.0f ? 2.0f : ((k == 5.0f) || (k == 6.0f) || (k == 8.0f) ? 0.0f : 1.0f);
 	// VR_Test_Check(d == wantD && w == wantW && j == wantJ && held == !wantD,
-	t2 = ((d == wantD) && (w == wantW) && (j == wantJ)) && held == (!wantD);
+	float t2 = ((d == wantD) && (w == wantW) && (j == wantJ)) && held == (!wantD);
 	// wantD ? "knocked out" : (wantW ? "the warning, still held" : "nothing"), j, w, d, held));
 	bi::sprintf (qstr::s_s_jolts_g_warnings_g,
 	             G->vr_pdt_name,
@@ -1002,11 +992,9 @@ void VR_PlayerDisarmTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PlayerDisarmTest_Frame);
-	float ask, ternary, t0, t1, t2;
-	int p, ternary_77502, oldSelf;
-	glm::vec3 v0, v1;
+	int ternary_77502;
 	// float ask = cvar_hget(cvarh_vr_pd_test);
-	ask = qbi::cvar_hget (G->cvarh_vr_pd_test);
+	float ask = qbi::cvar_hget (G->cvarh_vr_pd_test);
 	// if(!ask)
 	if (!QI (ask))
 	{
@@ -1014,7 +1002,7 @@ void VR_PlayerDisarmTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -1075,8 +1063,8 @@ void VR_PlayerDisarmTest_Frame ()
 		return;
 	}
 	// if(time - vr_pdt_t0 > (VR_PDT_IsMelee() ? 25 : VR_PDT_GIVEUP)) // (test 2: four blows, each a swing's while)
-	t0 = G->time - G->vr_pdt_t0;
-	ternary = qc::VR_PDT_IsMelee () != 0.0f ? 25.0f : qk::VR_PDT_GIVEUP;
+	float t0 = G->time - G->vr_pdt_t0;
+	float ternary = qc::VR_PDT_IsMelee () != 0.0f ? 25.0f : qk::VR_PDT_GIVEUP;
 	if (t0 > ternary)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: state %g, case %g, rule case %g%s", vr_pdt_s, vr_pdt_case, vr_pdt_k, !vr_pdt_g ? "" :
@@ -1088,11 +1076,11 @@ void VR_PlayerDisarmTest_Frame ()
 		else
 		{
 			t0 = E (G->vr_pdt_g)->vr_ag_strikes - G->vr_pdt_strikes0;
-			t1 = G->vr_drp_held_n - G->vr_pdt_h0;
-			t2 = G->vr_drp_held_done - G->vr_pdt_hd0;
+			float t1 = G->vr_drp_held_n - G->vr_pdt_h0;
+			float t2 = G->vr_drp_held_done - G->vr_pdt_hd0;
 			// vr_pdt_g.vr_drp_pend, vr_pdt_g.vr_ag_act, vr_pdt_g.vr_ag_wid, vlen(vr_pdt_g.origin - VR_Player().origin))));
-			v0 = E (G->vr_pdt_g)->origin;
-			v1 = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
+			glm::vec3 v0 = E (G->vr_pdt_g)->origin;
+			glm::vec3 v1 = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 			F (OFS_RETURN) = qbi::vlen (v0 - v1);
 			ternary_77502 = bi::sprintf (qstr::blows_g_held_g_ended_g,
 			                             t0,
@@ -1118,7 +1106,7 @@ void VR_PlayerDisarmTest_Frame ()
 		return;
 	}
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
+	int oldSelf = G->self.ofs ();
 	// self = p; // (the hands' getters read self)
 	G->self = Ent (p);
 	// if(ask == 1) { VR_PDT_Run(p); }

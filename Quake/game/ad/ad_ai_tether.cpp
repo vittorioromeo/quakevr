@@ -188,7 +188,6 @@ float ad_check_tethersystem (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_tethersystem);
-	float t0;
 	glm::vec3 ad_org;
 	// if (self.ad_tethered == ad_FALSE) return ad_FALSE;
 	if (self->ad_tethered == 0.0f)
@@ -227,7 +226,7 @@ float ad_check_tethersystem (Ent self)
 		return 0.0f;
 	}
 	// if (ad_infront(self.ad_tethertarg) && ad_infront(self.enemy))
-	t0 = qc::ad_infront (self, self->ad_tethertarg);
+	float t0 = qc::ad_infront (self, self->ad_tethertarg);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::ad_infront (self, self->enemy);
@@ -280,7 +279,6 @@ void ad_check_tethertimer (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_tethertimer);
-	float t0;
 	// if (self.ad_tethered == ad_FALSE) return;  // System active?
 	if (self->ad_tethered == 0.0f)
 	{
@@ -302,7 +300,7 @@ void ad_check_tethertimer (Ent self)
 		// self.ad_tetherlock = ad_FALSE;   // Make sure not set
 		self.set (&qfields::ad_tetherlock, 0.0f);
 		// self.goalentity = self.ad_movetarget = self.ad_tethertarg;
-		t0 = self->ad_tethertarg.bits ();
+		float t0 = self->ad_tethertarg.bits ();
 		self.set (&qfields::ad_movetarget, Ent (QI (t0)));
 		self.set (&qfields::goalentity, Ent (QI (t0)));
 		// self.ad_tethertimer = ad_LARGE_TIMER;  // Timer no longer needed

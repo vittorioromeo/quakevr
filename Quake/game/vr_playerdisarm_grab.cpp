@@ -65,8 +65,7 @@ float VR_PDG_Gap (Ent v, float vh, glm::vec3 at)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDG_Gap);
-	float ok, d, i;
-	glm::vec3 hs;
+	float ok;
 	// entity was = self;
 	// self = v; // (VR_Melee_Line's helpers read self)
 	{
@@ -82,16 +81,13 @@ float VR_PDG_Gap (Ent v, float vh, glm::vec3 at)
 		return 1000000.0f;
 	}
 	// float d = VR_SegmentDistance(at, at, vr_parry_butt, vr_parry_end);
-	d = qc::VR_SegmentDistanceEps (at, at, G->vr_parry_butt, G->vr_parry_end, 9.99999975e-05f, 9.99999975e-05f);
+	float d = qc::VR_SegmentDistanceEps (at, at, G->vr_parry_butt, G->vr_parry_end, 9.99999975e-05f, 9.99999975e-05f);
 	// for(float i = 0; i < 4; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 4.0f))
 	{
-		frame.loop ();
-		if (!(i < 4.0f))
-			break;
 		// vector hs = weaponhotspot(v, vh, i);
-		hs = bi::weaponhotspot (v, vh, i);
+		glm::vec3 hs = bi::weaponhotspot (v, vh, i);
 		// if(hs != '0 0 0')
 		if (qvne (hs, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
@@ -110,14 +106,12 @@ void VR_PDG_End (Ent pl, game::Str why)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDG_End);
-	float t90;
-	float t0;
 	// if(why != "")
 	if (QI (QCPP_SNE (why, qstr::empty)))
 	{
 		// pl.vr_pdg_of.netname, why, pl.vr_pdg_peak, cvar_hget(cvarh_vr_player_disarm_pull)));
-		t0 = E (pl)->vr_pdg_of.bits ();
-		t90 = qbi::cvar_hget (G->cvarh_vr_player_disarm_pull);
+		float t0 = E (pl)->vr_pdg_of.bits ();
+		float t90 = qbi::cvar_hget (G->cvarh_vr_player_disarm_pull);
 		qc::VR_PDG_Log (game::Str (QI (
 		    bi::sprintf (qstr::s_lets_go_of_s_s, E (pl)->netname.bits (), E (QI (t0))->netname.bits (), why, E (pl)->vr_pdg_peak, t90)
 		        .bits ())));
@@ -135,33 +129,27 @@ float VR_PDG_Try (Ent pl, float h)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDG_Try);
 	float t2 = F (87451); // (read before written on a path: the VM's slot)
-	float m2u, reach, lc, bestHand, bestGap, vh, g_, most, sp, t1;
-	int best, v;
-	glm::vec3 at, rel, v3;
 	// float m2u = VRMetersToUnits();
-	m2u = qc::VRMetersToUnits ();
+	float m2u = qc::VRMetersToUnits ();
 	// float reach = cvar_hget(cvarh_vr_player_disarm_reach) * 0.01 * m2u;
-	reach = (qbi::cvar_hget (G->cvarh_vr_player_disarm_reach) * 0.00999999978f) * m2u;
+	float reach = (qbi::cvar_hget (G->cvarh_vr_player_disarm_reach) * 0.00999999978f) * m2u;
 	// float lc = lagcompbegin(pl);
-	lc = bi::lagcompbegin (pl);
+	float lc = bi::lagcompbegin (pl);
 	// vector at = VRGetEntHandPos(pl, h);
-	at = (E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand));
+	glm::vec3 at = (E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand));
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestHand = 0;
-	bestHand = 0.0f;
+	float bestHand = 0.0f;
 	// float bestGap = reach;
-	bestGap = reach;
+	float bestGap = reach;
 	// entity v = VR_Player();
-	v = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int v = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(v)
-	for (;;)
+	while (frame.turn () && v)
 	{
-		frame.loop ();
-		if (!v)
-			break;
 		// if(v != pl && (v.flags & FL_CLIENT) && v.health > 0 && v.deadflag == DEAD_NO &&
-		t1 = v != pl.ofs ();
+		float t1 = v != pl.ofs ();
 		if (QI (t1))
 		{
 			t2 = (float)((int)E (v)->flags & (int)qk::FL_CLIENT);
@@ -185,14 +173,11 @@ float VR_PDG_Try (Ent pl, float h)
 		if (t1 && t2)
 		{
 			// for(float vh = 0; vh < 2; vh++)
-			vh = 0.0f;
-			for (;;)
+			float vh = 0.0f;
+			while (frame.turn () && (vh < 2.0f))
 			{
-				frame.loop ();
-				if (!(vh < 2.0f))
-					break;
 				// float g = VR_PDG_Gap(v, vh, at);
-				g_ = qc::VR_PDG_Gap (Ent (v), vh, at);
+				float g_ = qc::VR_PDG_Gap (Ent (v), vh, at);
 				// if(g <= bestGap)
 				if (g_ <= bestGap)
 				{
@@ -212,13 +197,13 @@ float VR_PDG_Try (Ent pl, float h)
 	}
 	// }
 	// vector rel = '0 0 0';
-	rel = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 rel = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if(best)
 	if (best)
 	{
 		// rel = VRGetEntHandVelU(pl, h) + pl.velocity - (VRGetEntHandVelU(best, bestHand) + best.velocity);
 		QSETV (OFS_RETURN, qc::VRGetEntHandVelU (pl, h));
-		v3 = QV (OFS_RETURN) + E (pl)->velocity;
+		glm::vec3 v3 = QV (OFS_RETURN) + E (pl)->velocity;
 		QSETV (OFS_RETURN, qc::VRGetEntHandVelU (Ent (best), bestHand));
 		rel = v3 - (QV (OFS_RETURN) + E (best)->velocity);
 	}
@@ -235,9 +220,9 @@ float VR_PDG_Try (Ent pl, float h)
 		return 0.0f;
 	}
 	// float most = cvar_hget(cvarh_vr_agrunt_grab_speed); // (the armed humanoids' rule: a deliberate grab, not a swipe)
-	most = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_speed);
+	float most = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_speed);
 	// float sp = vlen(rel) * (vr_hand_time_scale > 0 ? vr_hand_time_scale : 1) / m2u;
-	sp = (qbi::vlen (rel) * (G->vr_hand_time_scale > 0.0f ? G->vr_hand_time_scale : 1.0f)) / m2u;
+	float sp = (qbi::vlen (rel) * (G->vr_hand_time_scale > 0.0f ? G->vr_hand_time_scale : 1.0f)) / m2u;
 	// if(most > 0 && sp > most)
 	if ((most > 0.0f) && (sp > most))
 	{
@@ -271,21 +256,18 @@ void VR_PDG_Hold (Ent pl)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDG_Hold);
 	float t5 = F (77534); // (read before written on a path: the VM's slot)
-	float h, vh, m2u, lc, gap, pull, t0, t7, t9, t16;
-	int v, name, why, ternary_77519;
-	glm::vec3 at, rel, chest, v3;
 	// entity v = pl.vr_pdg_of;
-	v = E (pl)->vr_pdg_of.ofs ();
+	int v = E (pl)->vr_pdg_of.ofs ();
 	// float h = pl.vr_pdg_hand;
-	h = E (pl)->vr_pdg_hand;
+	float h = E (pl)->vr_pdg_hand;
 	// float vh = pl.vr_pdg_vhand;
-	vh = E (pl)->vr_pdg_vhand;
+	float vh = E (pl)->vr_pdg_vhand;
 	// if(pl.health <= 0 || !VRIsHandEmpty(pl, h) || VR_HandGrabUtil_Impl_GetLastReleaseTime(pl, h) > pl.vr_pdg_since)
-	t0 = E (pl)->health <= 0.0f || !qc::VRIsHandEmpty (pl, h);
+	float t0 = E (pl)->health <= 0.0f || !qc::VRIsHandEmpty (pl, h);
 	if (!QI (t0))
 	{
-		t7 = (E (pl)->mainhand_lastreleasetime * (h != qk::cVR_OffHand)) +
-		     (E (pl)->offhand_lastreleasetime * (h == qk::cVR_OffHand));
+		float t7 = (E (pl)->mainhand_lastreleasetime * (h != qk::cVR_OffHand)) +
+		           (E (pl)->offhand_lastreleasetime * (h == qk::cVR_OffHand));
 		t5 = t7 > E (pl)->vr_pdg_since;
 	}
 	if (t0 || t5)
@@ -305,20 +287,20 @@ void VR_PDG_Hold (Ent pl)
 		return;
 	}
 	// float m2u = VRMetersToUnits();
-	m2u = qc::VRMetersToUnits ();
+	float m2u = qc::VRMetersToUnits ();
 	// float lc = lagcompbegin(pl);
-	lc = bi::lagcompbegin (pl);
+	float lc = bi::lagcompbegin (pl);
 	// vector at = VRGetEntHandPos(pl, h);
-	at = (E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand));
+	glm::vec3 at = (E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand));
 	// float gap = VR_PDG_Gap(v, vh, at);
-	gap = qc::VR_PDG_Gap (Ent (v), vh, at);
+	float gap = qc::VR_PDG_Gap (Ent (v), vh, at);
 	// vector rel = VRGetEntHandVelU(pl, h) + pl.velocity - (VRGetEntHandVelU(v, vh) + v.velocity);
 	QSETV (OFS_RETURN, qc::VRGetEntHandVelU (pl, h));
-	v3 = QV (OFS_RETURN) + E (pl)->velocity;
+	glm::vec3 v3 = QV (OFS_RETURN) + E (pl)->velocity;
 	QSETV (OFS_RETURN, qc::VRGetEntHandVelU (Ent (v), vh));
-	rel = v3 - (QV (OFS_RETURN) + E (v)->velocity);
+	glm::vec3 rel = v3 - (QV (OFS_RETURN) + E (v)->velocity);
 	// vector chest = v.origin + v.view_ofs * 0.6;
-	chest = E (v)->origin + (E (v)->view_ofs * 0.600000024f);
+	glm::vec3 chest = E (v)->origin + (E (v)->view_ofs * 0.600000024f);
 	// if(lc)
 	if (lc != 0.0f)
 	{
@@ -326,8 +308,8 @@ void VR_PDG_Hold (Ent pl)
 		bi::lagcompend ();
 	}
 	// float pull = (rel * normalize(at - chest)) * (vr_hand_time_scale > 0 ? vr_hand_time_scale : 1) / m2u;
-	t9 = qdot (rel, qbi::normalize (at - chest));
-	pull = (t9 * (G->vr_hand_time_scale > 0.0f ? G->vr_hand_time_scale : 1.0f)) / m2u;
+	float t9 = qdot (rel, qbi::normalize (at - chest));
+	float pull = (t9 * (G->vr_hand_time_scale > 0.0f ? G->vr_hand_time_scale : 1.0f)) / m2u;
 	pull = pull * qc::VR_PD_HoldFactor (Ent (v), vh); // (sysweap, B Dual 6: two hands and heft hold it firmer)
 	// pl.vr_pdg_peak = max(pl.vr_pdg_peak, pull);
 	F (OFS_RETURN) = qbi::max_ (E (pl)->vr_pdg_peak, pull);
@@ -340,17 +322,17 @@ void VR_PDG_Hold (Ent pl)
 		// vr_pdg_takes = vr_pdg_takes + 1;
 		G->vr_pdg_takes = G->vr_pdg_takes + 1.0f;
 		// string name = WeaponNameOf(VRGetEntWeapon(v, vh), VRGetEntWeaponFlags(v, vh));
-		t16 = (E (v)->weapon * (vh != 0.0f)) + (E (v)->weapon2 * (vh == 0.0f));
-		name = qc::WeaponNameOf (t16, (E (v)->weaponflags * (vh != 0.0f)) + (E (v)->weaponflags2 * (vh == 0.0f))).id ();
+		float t16 = (E (v)->weapon * (vh != 0.0f)) + (E (v)->weapon2 * (vh == 0.0f));
+		int name = qc::WeaponNameOf (t16, (E (v)->weaponflags * (vh != 0.0f)) + (E (v)->weaponflags2 * (vh == 0.0f))).id ();
 		// string why = sprintf("pulled at %.2f m/s", pull);
-		why = bi::sprintf (qstr::pulled_at_2f_m_s, pull).id ();
+		int why = bi::sprintf (qstr::pulled_at_2f_m_s, pull).id ();
 		// VR_Player_Disarm(v, vh, pl, h, '0 0 0', 0, why);
 		qc::VR_Player_Disarm (Ent (v), vh, pl, h, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f, game::Str (why));
 		// VRIsHandWeaponless(pl, h) ? "it falls" : "in his hand"));
-		ternary_77519 = (((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) ==
-		                 0.0f) != 0.0f
-		                    ? qstr::it_falls.id ()
-		                    : qstr::in_his_hand.id ();
+		int ternary_77519 = (((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) ==
+		                     0.0f) != 0.0f
+		                        ? qstr::it_falls.id ()
+		                        : qstr::in_his_hand.id ();
 		qc::VR_PDG_Log (game::Str (QI (
 		    bi::sprintf (qstr::s_s_s_hand_g_taken, E (v)->netname.bits (), name, vh, E (pl)->netname.bits (), h, why, ternary_77519)
 		        .bits ())));
@@ -372,7 +354,6 @@ void VR_PDG_Frame (Ent pl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PDG_Frame);
-	float h, t0;
 	// if(!cvar_hget(cvarh_vr_player_disarm_pvp) || !cvar_hget(cvarh_vr_player_disarm_grab) || !(pl.flags & FL_CLIENT))
 	if (!qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp) || !qbi::cvar_hget (G->cvarh_vr_player_disarm_grab) ||
 	    !(float)((int)E (pl)->flags & (int)qk::FL_CLIENT))
@@ -397,14 +378,11 @@ void VR_PDG_Frame (Ent pl)
 		return;
 	}
 	// for(float h = 0; h < 2; h++)
-	h = 0.0f;
-	for (;;)
+	float h = 0.0f;
+	while (frame.turn () && (h < 2.0f))
 	{
-		frame.loop ();
-		if (!(h < 2.0f))
-			break;
 		// if(VR_Hand_Free(pl, h, VR_HANDFREE_LOCKED) && VR_HandGrabUtil_StartedHandGrabbing(pl, h) && VR_PDG_Try(pl, h))
-		t0 = qc::VR_Hand_Free (pl, h, qk::VR_HANDFREE_LOCKED);
+		float t0 = qc::VR_Hand_Free (pl, h, qk::VR_HANDFREE_LOCKED);
 		if (t0 != 0.0f)
 		{
 			F (OFS_RETURN) = qc::VR_HandGrabUtil_StartedHandGrabbing (pl, h);

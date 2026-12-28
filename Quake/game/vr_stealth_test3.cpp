@@ -88,16 +88,12 @@ float VR_STT3_Gate (glm::vec3 mid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT3_Gate);
-	float n, g_;
 	// float n = portal_ai_gateinfo(0, 0);
-	n = bi::portal_ai_gateinfo (0.0f, 0.0f);
+	float n = bi::portal_ai_gateinfo (0.0f, 0.0f);
 	// for(float g = 1; g <= n; g++)
-	g_ = 1.0f;
-	for (;;)
+	float g_ = 1.0f;
+	while (frame.turn () && (g_ <= n))
 	{
-		frame.loop ();
-		if (!(g_ <= n))
-			break;
 		// if(vlen(portal_ai_gate(g, 0, VEC_ORIGIN) - mid) < 8)
 		if (qbi::vlen (bi::portal_ai_gate (g_, 0.0f, qk::VEC_ORIGIN) - mid) < 8.0f)
 		{
@@ -150,10 +146,8 @@ float VR_STT3_Walk (Ent m, game::Str xName, float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT3_Walk);
-	float r, t0, t1;
-	glm::vec3 d, home;
 	// float r = VR_STT3_Room(m.origin);
-	r = qc::VR_STT3_Room (E (m)->origin);
+	float r = qc::VR_STT3_Room (E (m)->origin);
 	// if(r && stt3_room && r != stt3_room)
 	if ((r && G->stt3_room) && (r != G->stt3_room))
 	{
@@ -170,7 +164,7 @@ float VR_STT3_Walk (Ent m, game::Str xName, float t)
 	if (r == 2.0f)
 	{
 		// vector d = m.origin - stt3_spot;
-		d = E (m)->origin - G->stt3_spot;
+		glm::vec3 d = E (m)->origin - G->stt3_spot;
 		// d_z = 0;
 		d.z = 0.0f;
 		// stt3_near = min(stt3_near, vlen(d));
@@ -189,13 +183,13 @@ float VR_STT3_Walk (Ent m, game::Str xName, float t)
 		return 0.0f;
 	}
 	// vector home = m.origin - stt3_post;
-	home = E (m)->origin - G->stt3_post;
+	glm::vec3 home = E (m)->origin - G->stt3_post;
 	// home_z = 0;
 	home.z = 0.0f;
 	// VR_STT2_Report(sprintf("%s_walk", xName), stt3_near < 96 && !stt3_hostile,
 	bi::sprintf (qstr::s_walk, xName);
-	t1 = F (OFS_RETURN);
-	t0 = (G->stt3_near < 96.0f) && (!G->stt3_hostile);
+	float t1 = F (OFS_RETURN);
+	float t0 = (G->stt3_near < 96.0f) && (!G->stt3_hostile);
 	// sprintf("in U came within %.0f of the spot (96)%s", stt3_near, stt3_hostile ? "; went hostile" : ""));
 	bi::sprintf (qstr::in_u_came_within_0f_of,
 	             G->stt3_near,
@@ -220,15 +214,13 @@ void VR_STT3_Frame ()
 	const FnFrame frame (fnum::VR_STT3_Frame);
 	float t1;
 	float t3 = F (80715); // (read before written on a path: the VM's slot)
-	float t, t0;
-	int p, m, name;
-	glm::vec3 miss;
+	float t0;
 	// entity p = stt2_p;
-	p = G->stt2_p.ofs ();
+	int p = G->stt2_p.ofs ();
 	// float t = time - stt2_t0;
-	t = G->time - G->stt2_t0;
+	float t = G->time - G->stt2_t0;
 	// entity m = stt2_m1;
-	m = G->stt2_m1.ofs ();
+	int m = G->stt2_m1.ofs ();
 	// if(stt2_stage == 0)
 	if (G->stt2_stage == 0.0f)
 	{
@@ -324,7 +316,7 @@ void VR_STT3_Frame ()
 	if ((G->stt2_step == 110.0f) || (G->stt2_step == 111.0f))
 	{
 		// string name = stt2_step == 110 ? "gate_seen" : "gate_noise";
-		name = G->stt2_step == 110.0f ? qstr::gate_seen.id () : qstr::gate_noise.id ();
+		int name = G->stt2_step == 110.0f ? qstr::gate_seen.id () : qstr::gate_noise.id ();
 		// if(stt2_stage == 2)
 		if (G->stt2_stage == 2.0f)
 		{
@@ -337,7 +329,7 @@ void VR_STT3_Frame ()
 			// p.flags = p.flags | FL_NOTARGET; // (out of its sight from now: it investigates)
 			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 			// vector miss = m.stl_point - stt3_image;
-			miss = E (m)->stl_point - G->stt3_image;
+			glm::vec3 miss = E (m)->stl_point - G->stt3_image;
 			// miss_z = 0;
 			miss.z = 0.0f;
 			// VR_STT2_Report(sprintf("%s_point", name), m.stl_state == STL_ALERT && vlen(miss) < 40 && m.stl_via == stt3_gate,

@@ -69,11 +69,8 @@ void VR_TestKill_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TestKill_Frame);
-	float want, bestD, part, lo, hi, t0, t7;
-	int pl, best, e;
-	glm::vec3 dir, right, at;
 	// float want = cvar_hget(cvarh_vr_test_kill);
-	want = qbi::cvar_hget (G->cvarh_vr_test_kill);
+	float want = qbi::cvar_hget (G->cvarh_vr_test_kill);
 	// if(want < 1)
 	if (want < 1.0f)
 	{
@@ -83,22 +80,19 @@ void VR_TestKill_Frame ()
 	// cvar_set("vr_test_kill", "0");
 	bi::cvar_set (qstr::vr_test_kill, qstr::n0);
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestD = 100000;
-	bestD = 100000.0f;
+	float bestD = 100000.0f;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e) &&
-		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f);
-		t7 = E (e)->takedamage;
+		float t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f);
+		float t7 = E (e)->takedamage;
 		// vlen(e.origin - pl.origin) < bestD)
 		if (t0 && t7 && !qc::VR_IsDummy (Ent (e)) && !qc::VR_TestSkips (Ent (e)) &&
 		    (qbi::vlen (E (e)->origin - E (pl)->origin) < bestD))
@@ -121,25 +115,26 @@ void VR_TestKill_Frame ()
 		return;
 	}
 	// float part = want - 1;
-	part = want - 1.0f;
+	float part = want - 1.0f;
 	// vector dir = best.origin - pl.origin;
-	dir = E (best)->origin - E (pl)->origin;
+	glm::vec3 dir = E (best)->origin - E (pl)->origin;
 	// dir_z = 0;
 	dir.z = 0.0f;
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
 	// vector right = '0 0 0';
-	right = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 right = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// right_x = dir_y;
 	right.x = dir.y;
 	// right_y = 0 - dir_x;
 	right.y = 0.0f - dir.x;
 	// float lo = best.absmin_z;
-	lo = E (best)->absmin.z;
+	float lo = E (best)->absmin.z;
 	// float hi = best.absmax_z;
-	hi = E (best)->absmax.z;
+	float hi = E (best)->absmax.z;
 	// vector at = (best.absmin + best.absmax) * 0.5 - dir * ((best.maxs_x - best.mins_x) * 0.35);
-	at = ((E (best)->absmin + E (best)->absmax) * 0.5f) - (dir * ((E (best)->maxs.x - E (best)->mins.x) * 0.349999994f));
+	glm::vec3 at = ((E (best)->absmin + E (best)->absmax) * 0.5f) -
+	               (dir * ((E (best)->maxs.x - E (best)->mins.x) * 0.349999994f));
 	// at_z = lo + (hi - lo) * 0.6;
 	at.z = lo + ((hi - lo) * 0.600000024f);
 	// if(part == 1)
@@ -196,11 +191,8 @@ void VR_TestHurt_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TestHurt_Frame);
-	float dmg, bestD, before, t0, t2;
-	int pl, best, e;
-	glm::vec3 away;
 	// float dmg = cvar_hget(cvarh_vr_test_hurt);
-	dmg = qbi::cvar_hget (G->cvarh_vr_test_hurt);
+	float dmg = qbi::cvar_hget (G->cvarh_vr_test_hurt);
 	// if(dmg == 0)
 	if (dmg == 0.0f)
 	{
@@ -210,22 +202,19 @@ void VR_TestHurt_Frame ()
 	// cvar_set("vr_test_hurt", "0");
 	bi::cvar_set (qstr::vr_test_hurt, qstr::n0);
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestD = 100000;
-	bestD = 100000.0f;
+	float bestD = 100000.0f;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e) &&
-		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f);
-		t2 = E (e)->takedamage;
+		float t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f);
+		float t2 = E (e)->takedamage;
 		// vlen(e.origin - pl.origin) < bestD)
 		if (t0 && t2 && !qc::VR_IsDummy (Ent (e)) && !qc::VR_TestSkips (Ent (e)) &&
 		    (qbi::vlen (E (e)->origin - E (pl)->origin) < bestD))
@@ -248,7 +237,7 @@ void VR_TestHurt_Frame ()
 		return;
 	}
 	// float before = best.health;
-	before = E (best)->health;
+	float before = E (best)->health;
 	// if(dmg > 0)
 	if (dmg > 0.0f)
 	{
@@ -258,7 +247,7 @@ void VR_TestHurt_Frame ()
 		qc::T_Damage (Ent (best), Ent (pl), Ent (pl), dmg);
 	}
 	// vector away = best.origin - pl.origin;
-	away = E (best)->origin - E (pl)->origin;
+	glm::vec3 away = E (best)->origin - E (pl)->origin;
 	// away_z = 0;
 	away.z = 0.0f;
 	// vlen(away)));

@@ -112,15 +112,10 @@ void VR_AGRW_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGRW_Frame);
-	float t90;
-	int t91;
-	float t;
-	int p, g_, name, why;
-	glm::vec3 back;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -145,7 +140,7 @@ void VR_AGRW_Frame ()
 			}
 			// if(vr_agrw_case >= VR_AGRW_Cases())
 		}
-		t90 = qc::VR_AGRW_Cases ();
+		float t90 = qc::VR_AGRW_Cases ();
 		if (G->vr_agrw_case >= t90)
 		{
 			// localcmd("vr_agrunt_ragweapon_err done\n");
@@ -174,7 +169,7 @@ void VR_AGRW_Frame ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// vr_agt_grunt = g = VR_AGT_Spawn(vr_agrw_case >= 4 ? WID_SWORD : WID_SHOTGUN, 80);
-		t91 = qc::VR_AGT_Spawn (G->vr_agrw_case >= 4.0f ? WID_SWORD : WID_SHOTGUN, 80.0f).ofs ();
+		int t91 = qc::VR_AGT_Spawn (G->vr_agrw_case >= 4.0f ? WID_SWORD : WID_SHOTGUN, 80.0f).ofs ();
 		g_ = t91;
 		G->vr_agt_grunt = Ent (t91);
 		// g.health = 400; // (a landing's impact damage never kills it)
@@ -189,7 +184,7 @@ void VR_AGRW_Frame ()
 		return;
 	}
 	// string name = VR_AGRW_Name(vr_agrw_case);
-	name = qc::VR_AGRW_Name (G->vr_agrw_case).id ();
+	int name = qc::VR_AGRW_Name (G->vr_agrw_case).id ();
 	// if(vr_agt_step == 1)
 	if (G->vr_agt_step == 1.0f)
 	{
@@ -204,7 +199,7 @@ void VR_AGRW_Frame ()
 		// makevectors('0 1 0' * g.angles_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
 		// vector back = v_forward * -1;
-		back = G->v_forward * -1.0f;
+		glm::vec3 back = G->v_forward * -1.0f;
 		// if(vr_agrw_case & 1)
 		if ((float)((int)G->vr_agrw_case & (int)1.0f) != 0.0f)
 		{
@@ -227,7 +222,7 @@ void VR_AGRW_Frame ()
 		return;
 	}
 	// float t = time - vr_agrw_t0;
-	t = G->time - G->vr_agrw_t0;
+	float t = G->time - G->vr_agrw_t0;
 	// if(g.vr_knockdown)
 	if (E (g_)->vr_knockdown != 0.0f)
 	{
@@ -235,7 +230,7 @@ void VR_AGRW_Frame ()
 		G->vr_agrw_down = 1.0f;
 	}
 	// string why = "";
-	why = qstr::empty.id ();
+	int why = qstr::empty.id ();
 	// if(!g.vr_ag_prop)
 	if (!E (g_)->vr_ag_prop)
 	{

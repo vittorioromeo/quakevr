@@ -222,8 +222,6 @@ void morph_stab2 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_stab2);
-	float dist, attackDamage;
-	glm::vec3 org, dir;
 	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{
@@ -239,9 +237,9 @@ void morph_stab2 ()
 	// morph_mface(); // QVR: (melee arc)
 	qc::morph_mface (game::self ());
 	// dir = self.enemy.origin - self.origin + self.enemy.view_ofs;
-	dir = (E (E (G->self)->enemy)->origin - E (G->self)->origin) + E (E (G->self)->enemy)->view_ofs;
+	glm::vec3 dir = (E (E (G->self)->enemy)->origin - E (G->self)->origin) + E (E (G->self)->enemy)->view_ofs;
 	// dist = vlen(dir);
-	dist = qbi::vlen (dir);
+	float dist = qbi::vlen (dir);
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
 	// makevectors(self.angles);
@@ -258,7 +256,7 @@ void morph_stab2 ()
 		// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_STATIC);
 		// attackDamage = (random() * 10) + 20;
-		attackDamage = (qbi::random () * 10.0f) + 20.0f;
+		float attackDamage = (qbi::random () * 10.0f) + 20.0f;
 		// T_Damage(self.enemy, self, self, attackDamage);
 		qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, attackDamage);
 		// SpawnBlood (self.enemy.origin, v_forward * 150, 14);
@@ -269,7 +267,7 @@ void morph_stab2 ()
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// org = self.origin + v_forward * 80 + v_right * 4 + '0 0 4';
-	org = ((E (G->self)->origin + (G->v_forward * 80.0f)) + (G->v_right * 4.0f)) + glm::vec3 (0.0f, 0.0f, 4.0f);
+	glm::vec3 org = ((E (G->self)->origin + (G->v_forward * 80.0f)) + (G->v_right * 4.0f)) + glm::vec3 (0.0f, 0.0f, 4.0f);
 	// LaunchLaser(org, dir);
 	qc::LaunchLaser (game::self (), org, dir);
 	// if(dist)
@@ -294,7 +292,6 @@ void morph_smack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_smack);
-	float ldmg;
 	[[maybe_unused]] glm::vec3 delta;
 	// if(!self.enemy)
 	if (!E (G->self)->enemy)
@@ -319,7 +316,7 @@ void morph_smack ()
 		return;
 	}
 	// ldmg = (random() * 10) + 10;
-	ldmg = (qbi::random () * 10.0f) + 10.0f;
+	float ldmg = (qbi::random () * 10.0f) + 10.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// makevectors(self.angles);
@@ -334,9 +331,8 @@ void morph_attack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_attack);
-	float attackChoice;
 	// attackChoice = random();
-	attackChoice = qbi::random ();
+	float attackChoice = qbi::random ();
 	// if(attackChoice < 0.50)
 	if (attackChoice < 0.5f)
 	{
@@ -363,7 +359,6 @@ void morph_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_fire);
-	glm::vec3 org, dir, v0;
 	// if(VR_AimCone_Wait(morph_fire, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::morph_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -376,8 +371,8 @@ void morph_fire (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// org = self.origin + v_forward * 30 + v_right * 8.5 + '0 0 16';
-	v0 = self->origin + (G->v_forward * 30.0f);
-	org = (v0 + (G->v_right * 8.5f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 v0 = self->origin + (G->v_forward * 30.0f);
+	glm::vec3 org = (v0 + (G->v_right * 8.5f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// if(!VR_AI_ShotReady(org)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
@@ -385,7 +380,7 @@ void morph_fire (Ent self)
 	}
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin) ;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-	dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
+	glm::vec3 dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
 	// LaunchLaser(org, dir);
 	qc::LaunchLaser (self, org, dir);
 	// if(vlen(VR_AI_Origin(self.enemy) - self.origin) > 400)
@@ -411,7 +406,6 @@ void morph_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_pain);
-	float painChoice;
 	// if(skill == 3)
 	if (G->skill == 3.0f)
 	{
@@ -437,7 +431,7 @@ void morph_pain (Ent self, Ent, float)
 		return;
 	}
 	// painChoice = random();
-	painChoice = qbi::random ();
+	float painChoice = qbi::random ();
 	// self.pain_finished = time + 2;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// sound(self, CHAN_VOICE, "guard/pain1.wav", 1, ATTN_NORM);
@@ -638,7 +632,6 @@ void morph_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_teleport);
-	int theDest, theChild;
 	// if(self.owner)
 	if (self->owner)
 	{
@@ -652,7 +645,7 @@ void morph_teleport (Ent self)
 		return;
 	}
 	// theDest = overlord_find_dest3();
-	theDest = qc::overlord_find_dest3 ().ofs ();
+	int theDest = qc::overlord_find_dest3 ().ofs ();
 	// if(theDest == world)
 	if (theDest == G->world.ofs ())
 	{
@@ -660,7 +653,7 @@ void morph_teleport (Ent self)
 		return;
 	}
 	// theChild = spawn();
-	theChild = bi::spawn ().ofs ();
+	int theChild = bi::spawn ().ofs ();
 	// theChild.model = self.model;
 	Ent (theChild).set (&qfields::model, self->model);
 	// theChild.angles = theDest.mangle;
@@ -701,9 +694,8 @@ void monster_morph (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_morph);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/laser.mdl", "progs/morph_az.mdl", "progs/morph_eg.mdl", "progs/morph_gr.mdl") && VR_Has4("sound/enforcer/enfire.wav", "s
-	t0 = qc::VR_Has4 (qstr::progs_laser_mdl, qstr::progs_morph_az_mdl, qstr::progs_morph_eg_mdl, qstr::progs_morph_gr_mdl);
+	float t0 = qc::VR_Has4 (qstr::progs_laser_mdl, qstr::progs_morph_az_mdl, qstr::progs_morph_eg_mdl, qstr::progs_morph_gr_mdl);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_enforcer_enfire_wav,

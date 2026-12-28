@@ -84,10 +84,9 @@ void random_pick_type (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::random_pick_type);
-	float randItem;
-	int pickup, ternary;
+	int ternary;
 	// randItem = random();
-	randItem = qbi::random ();
+	float randItem = qbi::random ();
 	// self.touch = powerup_touch;
 	self.set (&qfields::touch, game::Fn (fnum::powerup_touch));
 	// setsize(self, '-16 -16 -24', '16 16 32');
@@ -101,7 +100,7 @@ void random_pick_type (Ent self)
 	{
 		ternary = game::Fn (fnum::powerup_touch).num ();
 	}
-	pickup = ternary;
+	int pickup = ternary;
 	// if(self.handtouch == itemTouch)
 	if (self->handtouch == game::Fn (fnum::itemTouch))
 	{
@@ -198,9 +197,8 @@ void item_random_powerup (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_random_powerup);
 	float t90;
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "progs/p_shield.mdl", "progs/shield.mdl", "sound/belt/fadeout.wav") && VR_Has4("sound/belt/pickup.wav", "so
-	t0 = qc::VR_Has4 (qstr::progs_beltup_mdl, qstr::progs_p_shield_mdl, qstr::progs_shield_mdl, qstr::sound_belt_fadeout_wav);
+	float t0 = qc::VR_Has4 (qstr::progs_beltup_mdl, qstr::progs_p_shield_mdl, qstr::progs_shield_mdl, qstr::sound_belt_fadeout_wav);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_belt_pickup_wav,

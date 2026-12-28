@@ -178,16 +178,11 @@ void cu_centerprintlocal (Ent cu_who, Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_centerprintlocal);
-	int cu_e;
-	glm::vec3 cu_dir;
 	// cu_e = nextent(world);
-	cu_e = bi::nextent (G->world).ofs ();
+	int cu_e = bi::nextent (G->world).ofs ();
 	// while (cu_e.flags & cu_FL_CLIENT)
-	for (;;)
+	while (frame.turn () && ((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		frame.loop ();
-		if (!((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
-			break;
 		// if (cu_e == cu_who)
 		if (cu_e == cu_who.ofs ())
 		{
@@ -198,7 +193,7 @@ void cu_centerprintlocal (Ent cu_who, Str cu_s)
 		}
 		else
 		{
-			cu_dir = E (cu_e)->origin - E (cu_who)->origin;
+			glm::vec3 cu_dir = E (cu_e)->origin - E (cu_who)->origin;
 			// cu_dir = normalize(cu_dir);
 			cu_dir = qbi::normalize (cu_dir);
 			// traceline(cu_who.origin, cu_who.origin + cu_dir * 500, cu_TRUE, cu_who);
@@ -222,15 +217,11 @@ void cu_centerprintall (Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_centerprintall);
-	int cu_e;
 	// cu_e = nextent(world);
-	cu_e = bi::nextent (G->world).ofs ();
+	int cu_e = bi::nextent (G->world).ofs ();
 	// while (cu_e.flags & cu_FL_CLIENT)
-	for (;;)
+	while (frame.turn () && ((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		frame.loop ();
-		if (!((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
-			break;
 		// centerprint(cu_e, cu_s);
 		qc::centerprint (Ent (cu_e), cu_s);
 		// cu_e = nextent(cu_e);
@@ -245,15 +236,11 @@ void cu_centerprintothers (Str cu_s, Ent cu_excl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_centerprintothers);
-	int cu_e;
 	// cu_e = nextent(world);
-	cu_e = bi::nextent (G->world).ofs ();
+	int cu_e = bi::nextent (G->world).ofs ();
 	// while (cu_e.flags & cu_FL_CLIENT)
-	for (;;)
+	while (frame.turn () && ((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		frame.loop ();
-		if (!((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
-			break;
 		// if (cu_e != cu_excl)
 		if (cu_e != cu_excl.ofs ())
 		{
@@ -272,20 +259,16 @@ void cu_sprint_to_others (Str cu_s, Ent cu_excl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sprint_to_others);
-	int cu_pl;
 	// if (!coop) return;
 	if (!QI (G->coop))
 	{
 		return;
 	}
 	// entity cu_pl = nextent(world);
-	cu_pl = bi::nextent (G->world).ofs ();
+	int cu_pl = bi::nextent (G->world).ofs ();
 	// while (cu_pl.flags & cu_FL_CLIENT)
-	for (;;)
+	while (frame.turn () && ((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		frame.loop ();
-		if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
-			break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
 		{
@@ -304,20 +287,16 @@ void cu_sprint2_to_others (Str cu_s, Str cu_ss, Ent cu_excl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sprint2_to_others);
-	int cu_pl;
 	// if (!coop) return;
 	if (!QI (G->coop))
 	{
 		return;
 	}
 	// entity cu_pl = nextent(world);
-	cu_pl = bi::nextent (G->world).ofs ();
+	int cu_pl = bi::nextent (G->world).ofs ();
 	// while (cu_pl.flags & cu_FL_CLIENT)
-	for (;;)
+	while (frame.turn () && ((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		frame.loop ();
-		if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
-			break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
 		{
@@ -338,20 +317,16 @@ void cu_sprint3_to_others (Str cu_s, Str cu_ss, Str cu_sss, Ent cu_excl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sprint3_to_others);
-	int cu_pl;
 	// if (!coop) return;
 	if (!QI (G->coop))
 	{
 		return;
 	}
 	// entity cu_pl = nextent(world);
-	cu_pl = bi::nextent (G->world).ofs ();
+	int cu_pl = bi::nextent (G->world).ofs ();
 	// while (cu_pl.flags & cu_FL_CLIENT)
-	for (;;)
+	while (frame.turn () && ((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		frame.loop ();
-		if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
-			break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
 		{
@@ -374,20 +349,16 @@ void cu_sprint4_to_others (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Ent cu_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sprint4_to_others);
-	int cu_pl;
 	// if (!coop) return;
 	if (!QI (G->coop))
 	{
 		return;
 	}
 	// entity cu_pl = nextent(world);
-	cu_pl = bi::nextent (G->world).ofs ();
+	int cu_pl = bi::nextent (G->world).ofs ();
 	// while (cu_pl.flags & cu_FL_CLIENT)
-	for (;;)
+	while (frame.turn () && ((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		frame.loop ();
-		if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
-			break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
 		{
@@ -412,20 +383,16 @@ void cu_sprint5_to_others (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Str cu_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sprint5_to_others);
-	int cu_pl;
 	// if (!coop) return;
 	if (!QI (G->coop))
 	{
 		return;
 	}
 	// entity cu_pl = nextent(world);
-	cu_pl = bi::nextent (G->world).ofs ();
+	int cu_pl = bi::nextent (G->world).ofs ();
 	// while (cu_pl.flags & cu_FL_CLIENT)
-	for (;;)
+	while (frame.turn () && ((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		frame.loop ();
-		if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
-			break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
 		{
@@ -452,7 +419,6 @@ float cu_bprint_int (float cu_in)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bprint_int);
-	float cu_digit;
 	// cu_in = floor(cu_in);
 	cu_in = qbi::floor (cu_in);
 	// if (cu_in <= 0) return 0;
@@ -461,7 +427,7 @@ float cu_bprint_int (float cu_in)
 		return 0.0f;
 	}
 	// cu_digit = cu_in - cu_bprint_int(cu_in / 10);
-	cu_digit = cu_in - qc::cu_bprint_int (cu_in / 10.0f);
+	float cu_digit = cu_in - qc::cu_bprint_int (cu_in / 10.0f);
 	// switch(cu_digit) {
 	switch (qcpp_case (cu_digit))
 	{
@@ -551,20 +517,15 @@ Ent cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, Str cu_matc
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findradiusplus);
-	float cu_found;
-	int cu_head, cu_prev;
 	// cu_prev = world;
-	cu_prev = G->world.ofs ();
+	int cu_prev = G->world.ofs ();
 	// cu_head = find(world, cu_fld, cu_match);
-	cu_head = bi::find (G->world, cu_fld, cu_match).ofs ();
+	int cu_head = bi::find (G->world, cu_fld, cu_match).ofs ();
 	// float cu_found = 0;
-	cu_found = 0.0f;
+	float cu_found = 0.0f;
 	// while(cu_head)
-	for (;;)
+	while (frame.turn () && cu_head)
 	{
-		frame.loop ();
-		if (!cu_head)
-			break;
 		// if ( vlen(cu_point - cu_head.origin) <= cu_rad )
 		if (qbi::vlen (cu_point - E (cu_head)->origin) <= cu_rad)
 		{
@@ -588,24 +549,20 @@ Ent cu_findalltargets (Ent cu_src)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findalltargets);
-	int cu_head, cu_f, cu_prev;
 	// cu_head = world;
-	cu_head = G->world.ofs ();
+	int cu_head = G->world.ofs ();
 	// cu_f = world;
-	cu_f = G->world.ofs ();
+	int cu_f = G->world.ofs ();
 	// cu_prev = world;
-	cu_prev = G->world.ofs ();
+	int cu_prev = G->world.ofs ();
 	// if (cu_src.target != cu_string_null)
 	if (QI (QCPP_SNE (E (cu_src)->target, G->cu_string_null)))
 	{
 		// cu_f = find(world, targetname, cu_src.target);
 		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->target).ofs ();
 		// while(cu_f)
-		for (;;)
+		while (frame.turn () && cu_f)
 		{
-			frame.loop ();
-			if (!cu_f)
-				break;
 			// if (!cu_head) cu_head = cu_f; // mark the start location
 			if (!cu_head)
 			{
@@ -630,11 +587,8 @@ Ent cu_findalltargets (Ent cu_src)
 		// cu_f = find(world, targetname, cu_src.cu_target2);
 		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->cu_target2).ofs ();
 		// while(cu_f)
-		for (;;)
+		while (frame.turn () && cu_f)
 		{
-			frame.loop ();
-			if (!cu_f)
-				break;
 			// if (!cu_head) cu_head = cu_f;
 			if (!cu_head)
 			{
@@ -659,11 +613,8 @@ Ent cu_findalltargets (Ent cu_src)
 		// cu_f = find(world, targetname, cu_src.cu_target3);
 		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->cu_target3).ofs ();
 		// while(cu_f)
-		for (;;)
+		while (frame.turn () && cu_f)
 		{
-			frame.loop ();
-			if (!cu_f)
-				break;
 			// if (!cu_head) cu_head = cu_f;
 			if (!cu_head)
 			{
@@ -688,11 +639,8 @@ Ent cu_findalltargets (Ent cu_src)
 		// cu_f = find(world, targetname, cu_src.cu_target4);
 		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->cu_target4).ofs ();
 		// while(cu_f)
-		for (;;)
+		while (frame.turn () && cu_f)
 		{
-			frame.loop ();
-			if (!cu_f)
-				break;
 			// if (!cu_head) cu_head = cu_f;
 			if (!cu_head)
 			{
@@ -722,7 +670,6 @@ Ent cu_findalltargeters (Ent cu_dst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findalltargeters);
-	int cu_head, cu_f, cu_prev;
 	// if (cu_dst.targetname == cu_string_null)
 	if (QCPP_SEQ (E (cu_dst)->targetname, G->cu_string_null))
 	{
@@ -730,19 +677,16 @@ Ent cu_findalltargeters (Ent cu_dst)
 		return G->world;
 	}
 	// cu_head = world;
-	cu_head = G->world.ofs ();
+	int cu_head = G->world.ofs ();
 	// cu_f = world;
-	cu_f = G->world.ofs ();
+	int cu_f = G->world.ofs ();
 	// cu_prev = world;
-	cu_prev = G->world.ofs ();
+	int cu_prev = G->world.ofs ();
 	// cu_f = find(world, target, cu_dst.targetname);
 	cu_f = bi::find (G->world, fld::target, E (cu_dst)->targetname).ofs ();
 	// while(cu_f)
-	for (;;)
+	while (frame.turn () && cu_f)
 	{
-		frame.loop ();
-		if (!cu_f)
-			break;
 		// if (!cu_head) cu_head = cu_f; // mark the start location
 		if (!cu_head)
 		{
@@ -763,11 +707,8 @@ Ent cu_findalltargeters (Ent cu_dst)
 	// cu_f = find(world, cu_target2, cu_dst.targetname);
 	cu_f = bi::find (G->world, fld::cu_target2, E (cu_dst)->targetname).ofs ();
 	// while(cu_f)
-	for (;;)
+	while (frame.turn () && cu_f)
 	{
-		frame.loop ();
-		if (!cu_f)
-			break;
 		// if (!cu_head) cu_head = cu_f;
 		if (!cu_head)
 		{
@@ -788,11 +729,8 @@ Ent cu_findalltargeters (Ent cu_dst)
 	// cu_f = find(world, cu_target3, cu_dst.targetname);
 	cu_f = bi::find (G->world, fld::cu_target3, E (cu_dst)->targetname).ofs ();
 	// while(cu_f)
-	for (;;)
+	while (frame.turn () && cu_f)
 	{
-		frame.loop ();
-		if (!cu_f)
-			break;
 		// if (!cu_head) cu_head = cu_f;
 		if (!cu_head)
 		{
@@ -813,11 +751,8 @@ Ent cu_findalltargeters (Ent cu_dst)
 	// cu_f = find(world, cu_target4, cu_dst.targetname);
 	cu_f = bi::find (G->world, fld::cu_target4, E (cu_dst)->targetname).ofs ();
 	// while(cu_f)
-	for (;;)
+	while (frame.turn () && cu_f)
 	{
-		frame.loop ();
-		if (!cu_f)
-			break;
 		// if (!cu_head) cu_head = cu_f;
 		if (!cu_head)
 		{
@@ -847,17 +782,13 @@ Ent cu_findunlocked (Ent cu_start, int cu_fld, Str cu_match)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findunlocked);
 	[[maybe_unused]] float cu_found;
-	int cu_head;
 	// float cu_found = cu_FALSE;
 	cu_found = 0.0f;
 	// cu_head = find(cu_start, cu_fld, cu_match);
-	cu_head = bi::find (cu_start, cu_fld, cu_match).ofs ();
+	int cu_head = bi::find (cu_start, cu_fld, cu_match).ofs ();
 	// while (cu_head)
-	for (;;)
+	while (frame.turn () && cu_head)
 	{
-		frame.loop ();
-		if (!cu_head)
-			break;
 		// if (!(cu_head.cu_customflags & cu_CFL_LOCKED))
 		if (!QI ((float)((int)E (cu_head)->cu_customflags & (int)qk::cu_CFL_LOCKED)))
 		{
@@ -877,9 +808,8 @@ Ent cu_findunlockedtarget (Ent cu_e, Ent cu_start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findunlockedtarget);
-	int cu_head;
 	// entity cu_head = world;
-	cu_head = G->world.ofs ();
+	int cu_head = G->world.ofs ();
 	// if (cu_e.target != cu_string_null)
 	if (QI (QCPP_SNE (E (cu_e)->target, G->cu_string_null)))
 	{
@@ -1215,9 +1145,8 @@ float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, gl
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BoxPlaneTest);
-	float cu_outCount;
 	// cu_outCount = 0;
-	cu_outCount = 0.0f;
+	float cu_outCount = 0.0f;
 	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mn_x, cu_mn_y, cu_mn_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mn.y, cu_mn.z));
 	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
@@ -1279,9 +1208,8 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_stuffcmd_digit);
-	float cu_d;
 	// cu_d = floor(cu_f);
-	cu_d = qbi::floor (cu_f);
+	float cu_d = qbi::floor (cu_f);
 	// cu_d = cu_mod(cu_d, 10);
 	cu_d = qc::cu_mod (cu_d, 10.0f);
 	// if(cu_d == 0)
@@ -1395,11 +1323,8 @@ void cu_stuffcmd_int (Ent cu_client, float cu_f, float cu_numdigits)
 		// cu_numdigits = 1;
 		cu_numdigits = 1.0f;
 		// while(cu_tmp >= 1){
-		for (;;)
+		while (frame.turn () && (cu_tmp >= 1.0f))
 		{
-			frame.loop ();
-			if (!(cu_tmp >= 1.0f))
-				break;
 			// cu_tmp = cu_tmp / 10;
 			cu_tmp = cu_tmp / 10.0f;
 			// cu_numdigits = cu_numdigits * 10;
@@ -1408,11 +1333,8 @@ void cu_stuffcmd_int (Ent cu_client, float cu_f, float cu_numdigits)
 		// }
 	}
 	// while( cu_numdigits > 1 )
-	for (;;)
+	while (frame.turn () && (cu_numdigits > 1.0f))
 	{
-		frame.loop ();
-		if (!(cu_numdigits > 1.0f))
-			break;
 		// cu_numdigits = cu_numdigits / 10;
 		cu_numdigits = cu_numdigits / 10.0f;
 		// cu_tmp = cu_f / cu_numdigits;
@@ -1429,9 +1351,8 @@ void cu_stuffcmd_float (Ent cu_client, float cu_f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_stuffcmd_float);
-	float cu_intpart, cu_decpart, cu_isNegative;
 	// cu_isNegative = cu_FALSE;
-	cu_isNegative = 0.0f;
+	float cu_isNegative = 0.0f;
 	// if(cu_f == 0)
 	if (cu_f == 0.0f)
 	{
@@ -1449,7 +1370,7 @@ void cu_stuffcmd_float (Ent cu_client, float cu_f)
 		cu_f = qbi::fabs (cu_f);
 	}
 	// cu_intpart = floor(cu_f);
-	cu_intpart = qbi::floor (cu_f);
+	float cu_intpart = qbi::floor (cu_f);
 	// if(cu_isNegative)
 	if (cu_isNegative != 0.0f)
 	{
@@ -1461,7 +1382,7 @@ void cu_stuffcmd_float (Ent cu_client, float cu_f)
 	// stuffcmd( cu_client, ".");
 	qc::stuffcmd (cu_client, qstr::dot);
 	// cu_decpart = cu_mod( cu_f, 1);
-	cu_decpart = qc::cu_mod (cu_f, 1.0f);
+	float cu_decpart = qc::cu_mod (cu_f, 1.0f);
 	// cu_decpart = cu_decpart * 10000;
 	cu_decpart = cu_decpart * 10000.0f;
 	// cu_stuffcmd_int( cu_client, cu_decpart, 10000);
@@ -1474,9 +1395,8 @@ void cu_dprint_digit (float cu_f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint_digit);
-	float cu_d;
 	// cu_d = floor(cu_f);
-	cu_d = qbi::floor (cu_f);
+	float cu_d = qbi::floor (cu_f);
 	// cu_d = cu_mod(cu_d, 10);
 	cu_d = qc::cu_mod (cu_d, 10.0f);
 	// if(cu_d == 0)  dprint("0");
@@ -1580,11 +1500,8 @@ void cu_dprint_int (float cu_f, float cu_numdigits)
 		// cu_numdigits = 1;
 		cu_numdigits = 1.0f;
 		// while(cu_tmp >= 1){
-		for (;;)
+		while (frame.turn () && (cu_tmp >= 1.0f))
 		{
-			frame.loop ();
-			if (!(cu_tmp >= 1.0f))
-				break;
 			// cu_tmp = cu_tmp / 10;
 			cu_tmp = cu_tmp / 10.0f;
 			// cu_numdigits = cu_numdigits * 10;
@@ -1593,11 +1510,8 @@ void cu_dprint_int (float cu_f, float cu_numdigits)
 		// }
 	}
 	// while( cu_numdigits > 1 )
-	for (;;)
+	while (frame.turn () && (cu_numdigits > 1.0f))
 	{
-		frame.loop ();
-		if (!(cu_numdigits > 1.0f))
-			break;
 		// cu_numdigits = cu_numdigits / 10;
 		cu_numdigits = cu_numdigits / 10.0f;
 		// cu_tmp = cu_f / cu_numdigits;
@@ -1614,9 +1528,8 @@ void cu_dprint_float (float cu_f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint_float);
-	float cu_intpart, cu_decpart, cu_isNegative;
 	// cu_isNegative = cu_FALSE;
-	cu_isNegative = 0.0f;
+	float cu_isNegative = 0.0f;
 	// if(cu_f == 0)
 	if (cu_f == 0.0f)
 	{
@@ -1634,7 +1547,7 @@ void cu_dprint_float (float cu_f)
 		cu_f = qbi::fabs (cu_f);
 	}
 	// cu_intpart = floor(cu_f);
-	cu_intpart = qbi::floor (cu_f);
+	float cu_intpart = qbi::floor (cu_f);
 	// if(cu_isNegative)
 	if (cu_isNegative != 0.0f)
 	{
@@ -1646,7 +1559,7 @@ void cu_dprint_float (float cu_f)
 	// dprint(".");
 	bi::dprint (qstr::dot);
 	// cu_decpart = cu_mod( cu_f, 1);
-	cu_decpart = qc::cu_mod (cu_f, 1.0f);
+	float cu_decpart = qc::cu_mod (cu_f, 1.0f);
 	// cu_decpart = cu_decpart * 10000;
 	cu_decpart = cu_decpart * 10000.0f;
 	// cu_dprint_int(cu_decpart, 10000);

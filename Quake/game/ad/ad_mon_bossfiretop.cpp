@@ -268,8 +268,7 @@ void ad_ftop_fire (Ent self, glm::vec3 ad_orgofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ftop_fire);
-	float ad_projlen;
-	glm::vec3 ad_offang, ad_org, ad_vec, ad_dir, ad_mdest, ad_avel, v0;
+	glm::vec3 ad_mdest;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -283,21 +282,21 @@ void ad_ftop_fire (Ent self, glm::vec3 ad_orgofs)
 	// sound (self, ad_CHAN_WEAPON, "chthon/attack1.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::chthon_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
-	ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
+	glm::vec3 ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
 	// makevectors (ad_offang);
 	bi::makevectors (ad_offang);
 	// ad_org = self.origin + ad_attack_vector(ad_orgofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_orgofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_orgofs);
 	// self.ad_attack_speed = ad_SPEED_LAVABALL + (ad_skill*ad_SPEED_LAVASKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_LAVABALL + (G->ad_skill * qk::ad_SPEED_LAVASKILL));
 	// if (ad_skill > ad_SKILL_NORMAL) {
 	if (G->ad_skill > qk::ad_SKILL_NORMAL)
 	{
 		// ad_projlen = vlen(self.enemy.origin - ad_org) / self.ad_attack_speed;
-		ad_projlen = qbi::vlen (E (self->enemy)->origin - ad_org) / self->ad_attack_speed;
+		float ad_projlen = qbi::vlen (E (self->enemy)->origin - ad_org) / self->ad_attack_speed;
 		// ad_vec = self.enemy.velocity;
-		ad_vec = E (self->enemy)->velocity;
+		glm::vec3 ad_vec = E (self->enemy)->velocity;
 		// ad_vec_z = 0;
 		ad_vec.z = 0.0f;
 		// ad_mdest = self.enemy.origin + ad_projlen * ad_vec;
@@ -309,9 +308,9 @@ void ad_ftop_fire (Ent self, glm::vec3 ad_orgofs)
 		ad_mdest = E (self->enemy)->origin;
 		// ad_dir = normalize (ad_mdest - ad_org);
 	}
-	ad_dir = qbi::normalize (ad_mdest - ad_org);
+	glm::vec3 ad_dir = qbi::normalize (ad_mdest - ad_org);
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+	glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Missile (ad_org, ad_dir, ad_avel, ad_CT_PROJ_FIRETOP, self.ad_attack_speed);
 	qc::ad_Launch_Missile (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_FIRETOP, self->ad_attack_speed);
 	// };
@@ -322,7 +321,6 @@ void ad_ftop_lightning (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ftop_lightning);
-	glm::vec3 v0, v1;
 	// if (!self.ad_movetarget2) return;
 	if (!self->ad_movetarget2)
 	{
@@ -334,14 +332,14 @@ void ad_ftop_lightning (Ent self)
 		return;
 	}
 	// self.pos1 = self.ad_movetarget2.origin;
-	v0 = E (self->ad_movetarget2)->origin;
+	glm::vec3 v0 = E (self->ad_movetarget2)->origin;
 	self.set (&qfields::pos1, v0);
 	// self.pos2 = self.ad_movetarget3.origin;
 	v0 = E (self->ad_movetarget3)->origin;
 	self.set (&qfields::pos2, v0);
 	// self.pos2 = self.pos2 - normalize(self.pos2 - self.pos1) * 100;
 	v0 = self->pos2;
-	v1 = qbi::normalize (self->pos2 - self->pos1) * 100.0f;
+	glm::vec3 v1 = qbi::normalize (self->pos2 - self->pos1) * 100.0f;
 	self.set (&qfields::pos2, v0 - v1);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);

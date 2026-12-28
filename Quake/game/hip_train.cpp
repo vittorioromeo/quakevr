@@ -100,12 +100,10 @@ void HIP_train_next ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::HIP_train_next);
 	const Ent self = game::self ();
-	float current;
-	int targ, t0;
 	// current = self.cnt;
-	current = self->cnt;
+	float current = self->cnt;
 	// targ = find(world, targetname, self.target);
-	targ = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// self.cnt = targ.speed;
 	self.set (&qfields::cnt, E (targ)->speed);
 	// self.target = targ.target;
@@ -136,7 +134,7 @@ void HIP_train_next ()
 	if (QI (QCPP_SNE (E (self->goalentity)->event, I (616))))
 	{
 		// temp = self.target;
-		t0 = self->target.id ();
+		int t0 = self->target.id ();
 		// self.target = self.goalentity.event;
 		self.set (&qfields::target, E (self->goalentity)->event);
 		// self.message = self.goalentity.message;
@@ -176,9 +174,8 @@ void HIP_func_train_find (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::HIP_func_train_find);
-	int targ;
 	// targ = find(world, targetname, self.target);
-	targ = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// self.goalentity = targ;
 	self.set (&qfields::goalentity, Ent (targ));
 	// self.cnt = targ.speed;

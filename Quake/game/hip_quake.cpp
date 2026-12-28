@@ -74,7 +74,6 @@ void earthquake_postthink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::earthquake_postthink);
-	glm::vec3 v0, v1;
 	// if(hip_earthquake > time)
 	if (G->hip_earthquake > G->time)
 	{
@@ -92,8 +91,8 @@ void earthquake_postthink (Ent self)
 			return;
 		}
 		// self.velocity = self.velocity + (random() * '0 0 150');
-		v0 = self->velocity;
-		v1 = qbi::random () * glm::vec3 (0.0f, 0.0f, 150.0f);
+		glm::vec3 v0 = self->velocity;
+		glm::vec3 v1 = qbi::random () * glm::vec3 (0.0f, 0.0f, 150.0f);
 		self.set (&qfields::velocity, v0 + v1);
 		// };
 		return;

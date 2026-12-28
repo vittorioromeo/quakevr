@@ -177,9 +177,8 @@ void VR_Test_Verdict ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_Verdict);
-	int line;
 	// string line = sprintf("%s: %g passed, %g failed", vr_test_tag, vr_test_pass, vr_test_fail);
-	line = bi::sprintf (qstr::s_g_passed_g_failed, G->vr_test_tag, G->vr_test_pass, G->vr_test_fail).id ();
+	int line = bi::sprintf (qstr::s_g_passed_g_failed, G->vr_test_tag, G->vr_test_pass, G->vr_test_fail).id ();
 	// if(vr_test_flags & VR_TEST_ECHO) localcmd(sprintf("echo \"%s\"\n", line));
 	if ((float)((int)G->vr_test_flags & (int)qk::VR_TEST_ECHO) != 0.0f)
 	{
@@ -258,11 +257,11 @@ Ent VR_Test_Spawn (Ent player, float kind, glm::vec3 at, float yaw)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_Spawn);
-	int oldself, dispenser, made, ternary;
+	int ternary;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// entity dispenser = spawn();
-	dispenser = bi::spawn ().ofs ();
+	int dispenser = bi::spawn ().ofs ();
 	// dispenser.weapon = kind;
 	Ent (dispenser).set (&qfields::weapon, kind);
 	// setorigin(dispenser, at);
@@ -284,7 +283,7 @@ Ent VR_Test_Spawn (Ent player, float kind, glm::vec3 at, float yaw)
 	// vr_agr_hold = vr_agr_hold - 1;
 	G->vr_agr_hold = G->vr_agr_hold - 1.0f;
 	// entity made = self;
-	made = G->self.ofs ();
+	int made = G->self.ofs ();
 	// self = oldself;
 	G->self = Ent (oldself);
 	// remove(dispenser);

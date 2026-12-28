@@ -60,9 +60,8 @@ float MG3_LavaMan_Available ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_LavaMan_Available);
-	float t0;
 	// return fileexists("owned/mg3/progs/lavaman.mdl") && fileexists("progs/lavaball.mdl");
-	t0 = bi::fileexists (qstr::owned_mg3_progs_lavaman_mdl);
+	float t0 = bi::fileexists (qstr::owned_mg3_progs_lavaman_mdl);
 	if (t0 != 0.0f)
 	{
 		bi::fileexists (qstr::progs_lavaball_mdl);

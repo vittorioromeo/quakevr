@@ -285,8 +285,6 @@ Str PickARandomName (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PickARandomName);
-	float y, test;
-	int h, t;
 	// if(bot_count > 16)
 	if (G->bot_count > 16.0f)
 	{
@@ -294,21 +292,18 @@ Str PickARandomName (Ent self)
 		return qstr::player;
 	}
 	// string h = "Random";
-	h = qstr::random.id ();
+	int h = qstr::random.id ();
 	// y = TRUE;
-	y = 1.0f;
+	float y = 1.0f;
 	// while(y)
-	for (;;)
+	while (frame.turn () && (y != 0.0f))
 	{
-		frame.loop ();
-		if (!(y != 0.0f))
-			break;
 		// test = ceil(random() * 16);
-		test = qbi::ceil (qbi::random () * 16.0f);
+		float test = qbi::ceil (qbi::random () * 16.0f);
 		// h = BotName(test);
 		h = qc::BotName (self, test).id ();
 		// t = find(world, netname, h);
-		t = bi::find (G->world, fld::netname, Str (h)).ofs ();
+		int t = bi::find (G->world, fld::netname, Str (h)).ofs ();
 		// if(t == world)
 		if (!(t == G->world.ofs ()))
 			continue;
@@ -345,7 +340,6 @@ void bot_chat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_chat);
-	float r;
 	// if(b_options & OPT_NOCHAT)
 	if ((float)((int)G->b_options & (int)qk::OPT_NOCHAT) != 0.0f)
 	{
@@ -353,7 +347,7 @@ void bot_chat (Ent self)
 		return;
 	}
 	// r = ceil (random() * 6);
-	r = qbi::ceil (qbi::random () * 6.0f);
+	float r = qbi::ceil (qbi::random () * 6.0f);
 	// if(self.b_chattime > time)
 	if (self->b_chattime > G->time)
 	{
@@ -891,15 +885,11 @@ void KickABot ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::KickABot);
-	int ty;
 	// ty = find(world, classname, "player");
-	ty = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int ty = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while (ty != world)
-	for (;;)
+	while (frame.turn () && (ty != G->world.ofs ()))
 	{
-		frame.loop ();
-		if (!(ty != G->world.ofs ()))
-			break;
 		// if(!(ty.ishuman))
 		if (!QI (E (ty)->ishuman))
 		{
@@ -1159,13 +1149,12 @@ float angcomp (float y1, float y2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::angcomp);
-	float answer;
 	// y1 = anglemod(y1);
 	y1 = bi::anglemod (y1);
 	// y2 = anglemod(y2);
 	y2 = bi::anglemod (y2);
 	// answer = y1 - y2;
-	answer = y1 - y2;
+	float answer = y1 - y2;
 	// if(answer > 180)
 	if (answer > 180.0f)
 	{
@@ -1189,10 +1178,8 @@ float fov (Ent self, Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fov);
-	float g_;
-	glm::vec3 yawn;
 	// yawn = realorigin(targ);
-	yawn = qc::realorigin (targ);
+	glm::vec3 yawn = qc::realorigin (targ);
 	// yawn = (yawn + targ.view_ofs) - (self.origin + self.view_ofs);
 	yawn = (yawn + E (targ)->view_ofs) - (self->origin + self->view_ofs);
 	// yawn = normalize(yawn);
@@ -1200,7 +1187,7 @@ float fov (Ent self, Ent targ)
 	// yawn = vectoangles(yawn);
 	yawn = bi::vectoangles (yawn);
 	// g = angcomp(self.v_angle_x, yawn_x);
-	g_ = qc::angcomp (self->v_angle.x, yawn.x);
+	float g_ = qc::angcomp (self->v_angle.x, yawn.x);
 	// if(fabs(g) > 45)
 	if (qbi::fabs (g_) > 45.0f)
 	{

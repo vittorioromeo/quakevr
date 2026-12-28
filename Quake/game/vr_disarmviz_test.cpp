@@ -77,16 +77,12 @@ void VR_DVT_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DVT_Frame);
-	int t90;
-	float t, n, nw, t0;
-	int p, g_;
-	glm::vec3 mid, from;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// float t = time - vr_dvt_t0;
-	t = G->time - G->vr_dvt_t0;
+	float t = G->time - G->vr_dvt_t0;
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -99,7 +95,7 @@ void VR_DVT_Frame ()
 		// vr_dvt_home = p.origin;
 		G->vr_dvt_home = E (p)->origin;
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 60);
-		t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 60.0f).ofs ();
+		int t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 60.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// g.health = 400;
@@ -241,7 +237,7 @@ void VR_DVT_Frame ()
 			return;
 		}
 		// VR_AGT_Check("disarmviz: an active ragdoll holding its weapon", isragdoll(g) && g.vr_ag_prop != world);
-		t0 = bi::isragdoll (Ent (g_));
+		float t0 = bi::isragdoll (Ent (g_));
 		qc::VR_AGT_Check (qstr::disarmviz_an_active_ragdoll_holding_its,
 		                  float (t0 && (t0 != 0.0f) && (E (g_)->vr_ag_prop != G->world)));
 		// if(g.vr_ag_prop)
@@ -250,13 +246,13 @@ void VR_DVT_Frame ()
 			// VR_AG_WeaponLine(g.vr_ag_prop);
 			qc::VR_AG_WeaponLine (E (g_)->vr_ag_prop);
 			// vector mid = (vr_ag_wa + vr_ag_wb) * 0.5;
-			mid = (G->vr_ag_wa + G->vr_ag_wb) * 0.5f;
+			glm::vec3 mid = (G->vr_ag_wa + G->vr_ag_wb) * 0.5f;
 			// vector from = p.origin + p.view_ofs;
-			from = E (p)->origin + E (p)->view_ofs;
+			glm::vec3 from = E (p)->origin + E (p)->view_ofs;
 			// float n = vr_ags_hits_w + vr_ags_hits_h;
-			n = G->vr_ags_hits_w + G->vr_ags_hits_h;
+			float n = G->vr_ags_hits_w + G->vr_ags_hits_h;
 			// float nw = vr_ags_hits_w;
-			nw = G->vr_ags_hits_w;
+			float nw = G->vr_ags_hits_w;
 			// VR_AGS_Shot(p, from, mid + normalize(mid - from) * 16, normalize(mid - from), 1, QVR_AGS_PELLET);
 			qc::VR_AGS_Shot (Ent (p),
 			                 from,

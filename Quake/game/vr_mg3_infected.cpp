@@ -359,9 +359,8 @@ void MG3_Infected_SetEnemy (Ent self, Str xClass)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_SetEnemy);
 	int t1 = I (86367); // (read before written on a path: the VM's slot)
-	int f, t0;
 	// if(!self.enemy || self.enemy.classname != xClass)
-	t0 = QI (QCPP_ENOT (self->enemy));
+	int t0 = QI (QCPP_ENOT (self->enemy));
 	if (!t0)
 	{
 		t1 = QI (QCPP_SNE (E (self->enemy)->classname, xClass));
@@ -372,11 +371,10 @@ void MG3_Infected_SetEnemy (Ent self, Str xClass)
 		return;
 	}
 	// entity f = VR_Player();
-	f = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int f = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(f != world && f.health <= 0)
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		t0 = QI (f != G->world.ofs ());
 		if (t0)
 		{
@@ -408,19 +406,14 @@ float MG3_Infected_Room (Ent self, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_Room);
-	float oldFlags, side, lift, room;
-	glm::vec3 at;
 	// float oldFlags = self.flags;
-	oldFlags = self->flags;
+	float oldFlags = self->flags;
 	// for(side = 0; side < 5; side = side + 1)
-	side = 0.0f;
-	for (;;)
+	float side = 0.0f;
+	while (frame.turn () && (side < 5.0f))
 	{
-		frame.loop ();
-		if (!(side < 5.0f))
-			break;
 		// vector at = xAt;
-		at = xAt;
+		glm::vec3 at = xAt;
 		// if(side == 1) { at_x = at_x + 24; }
 		switch (qcpp_case (side))
 		{
@@ -441,19 +434,16 @@ float MG3_Infected_Room (Ent self, glm::vec3 xAt)
 				break;
 		}
 		// for(lift = 0; lift < 4; lift = lift + 1)
-		lift = 0.0f;
-		for (;;)
+		float lift = 0.0f;
+		while (frame.turn () && (lift < 4.0f))
 		{
-			frame.loop ();
-			if (!(lift < 4.0f))
-				break;
 			// setorigin(self, at + '0 0 8' * lift);
 			bi::setorigin (self, at + (glm::vec3 (0.0f, 0.0f, 8.0f) * lift));
 			// self.flags = self.flags | FL_ONGROUND | FL_PARTIALGROUND;
 			self.set (&qfields::flags,
 			          (float)((int)(float)((int)self->flags | (int)qk::FL_ONGROUND) | (int)qk::FL_PARTIALGROUND));
 			// float room = walkmove(0, 0);
-			room = bi::walkmove (0.0f, 0.0f);
+			float room = bi::walkmove (0.0f, 0.0f);
 			// self.flags = oldFlags;
 			self.set (&qfields::flags, oldFlags);
 			// if(room)
@@ -480,9 +470,8 @@ void MG3_Infected_DropWeapon ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_DropWeapon);
 	const Ent self = game::self ();
-	float before;
 	// float before = vr_mg3_infected_drops;
-	before = G->vr_mg3_infected_drops;
+	float before = G->vr_mg3_infected_drops;
 	// if(self.vr_ag)
 	if (self->vr_ag != 0.0f)
 	{
@@ -617,14 +606,10 @@ float VR_Infect_ByName (Str xName)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_ByName);
-	float i;
 	// for(float i = 0; i < VR_INFECT_N; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 10.0f))
 	{
-		frame.loop ();
-		if (!(i < 10.0f))
-			break;
 		// if(VR_INFECT_ROWS[i].name == xName) { return i; }
 		if (QCPP_SEQ (I (g::VR_INFECT_ROWS_ + game::arrayIndex (i * 6.0f, 60)), xName))
 		{
@@ -642,14 +627,13 @@ void VR_Infect_Precache (float xRow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_Precache);
-	int f;
 	// if(xRow <= 0 || xRow >= VR_INFECT_N) { return; }
 	if ((xRow <= 0.0f) || (xRow >= 10.0f))
 	{
 		return;
 	}
 	// void() f = VR_INFECT_ROWS[xRow].precache;
-	f = I (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 2.0f, 60));
+	int f = I (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 2.0f, 60));
 	// f();
 	QCALLD (f);
 	// if(VR_INFECT_ROWS[xRow].fallback) { VR_Infect_Precache(VR_INFECT_ROWS[xRow].fallback); }
@@ -684,7 +668,6 @@ void VR_Infect_Toolgun (Ent e, float xRow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_Toolgun);
-	int t91;
 	// xRow = max(0, min(VR_INFECT_N - 1, floor(xRow)));
 	xRow = qbi::max_ (0.0f, qbi::min_ (9.0f, qbi::floor (xRow)));
 	// e.vr_mg3_infected = xRow;
@@ -694,7 +677,7 @@ void VR_Infect_Toolgun (Ent e, float xRow)
 	// if(xRow) { dprint(sprintf("infect: toolgun: %s infected with %s\n", e.classname, VR_INFECT_ROWS[xRow].name)); }
 	if (xRow != 0.0f)
 	{
-		t91 = I (g::VR_INFECT_ROWS_ + game::arrayIndex (xRow * 6.0f, 60));
+		int t91 = I (g::VR_INFECT_ROWS_ + game::arrayIndex (xRow * 6.0f, 60));
 		bi::dprint (bi::sprintf (qstr::infect_toolgun_s_infected_with_s, E (e)->classname.bits (), QF (t91)));
 	}
 	// };
@@ -705,8 +688,6 @@ void VR_Infect_Become (float xRow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_Become);
-	float monsters;
-	int f;
 	// self.classname = VR_INFECT_ROWS[xRow].classname;
 	game::self ().set (&qfields::classname,
 	                   game::Str (I (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 1.0f, 60))));
@@ -717,7 +698,7 @@ void VR_Infect_Become (float xRow)
 	// self.th_vrshove = world.th_vrshove; // (the grunt's and the enforcer's shove: vr_enemyshove.qc)
 	game::self ().set (&qfields::th_vrshove, E (G->world)->th_vrshove);
 	// void() f = VR_INFECT_ROWS[xRow].become;
-	f = I (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 3.0f, 60));
+	int f = I (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 3.0f, 60));
 	// if(xRow == MG3_INFECTED_ZOMBIE || xRow == MG3_INFECTED_FIEND)
 	if ((xRow == qk::MG3_INFECTED_ZOMBIE) || (xRow == qk::MG3_INFECTED_FIEND))
 	{
@@ -727,7 +708,7 @@ void VR_Infect_Become (float xRow)
 		return;
 	}
 	// float monsters = total_monsters;
-	monsters = G->total_monsters;
+	float monsters = G->total_monsters;
 	// vr_agr_hold = vr_agr_hold + 1;
 	G->vr_agr_hold = G->vr_agr_hold + 1.0f;
 	// f();
@@ -763,16 +744,14 @@ void MG3_Infected_Turn (Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_Turn);
-	float kind, wasDown, row, room, t1;
-	glm::vec3 oldMins, oldMaxs, at, newMins, newMaxs;
 	// float kind = self.vr_mg3_infected;
-	kind = E (G->self)->vr_mg3_infected;
+	float kind = E (G->self)->vr_mg3_infected;
 	// float wasDown = self.vr_knockdown != 0; // (knocked down: his origin his ragdoll's pelvis, on the floor)
-	wasDown = E (G->self)->vr_knockdown != 0.0f;
+	float wasDown = E (G->self)->vr_knockdown != 0.0f;
 	// vector oldMins = wasDown ? self.vr_kd_mins : self.mins; // (the box he stood in: knocked down, the one he had standing)
-	oldMins = wasDown != 0.0f ? E (G->self)->vr_kd_mins : E (G->self)->mins;
+	glm::vec3 oldMins = wasDown != 0.0f ? E (G->self)->vr_kd_mins : E (G->self)->mins;
 	// vector oldMaxs = wasDown ? self.vr_kd_maxs : self.maxs;
-	oldMaxs = wasDown != 0.0f ? E (G->self)->vr_kd_maxs : E (G->self)->maxs;
+	glm::vec3 oldMaxs = wasDown != 0.0f ? E (G->self)->vr_kd_maxs : E (G->self)->maxs;
 	// self.vr_mg3_infected = 0;
 	game::self ().set (&qfields::vr_mg3_infected, 0.0f);
 	// self.enemy = attacker;
@@ -840,17 +819,14 @@ void MG3_Infected_Turn (Ent attacker)
 	// self.attack_finished = 0;
 	game::self ().set (&qfields::attack_finished, 0.0f);
 	// vector at = self.origin;
-	at = E (G->self)->origin;
+	glm::vec3 at = E (G->self)->origin;
 	// float row = kind;
-	row = kind;
+	float row = kind;
 	// float room = FALSE;
-	room = 0.0f;
+	float room = 0.0f;
 	// while(row > 0 && row < VR_INFECT_N)
-	for (;;)
+	while (frame.turn () && (row > 0.0f) && (row < 10.0f))
 	{
-		frame.loop ();
-		if (!((row > 0.0f) && (row < 10.0f)))
-			break;
 		// VR_Infect_Become(row);
 		qc::VR_Infect_Become (row);
 		// setorigin(self, at);
@@ -878,8 +854,8 @@ void MG3_Infected_Turn (Ent attacker)
 		if ((!room) && (oldMaxs.x > 0.0f) && ((row == qk::MG3_INFECTED_ZOMBIE) || (row == qk::MG3_INFECTED_FIEND)))
 		{
 			// vector newMins = self.mins, newMaxs = self.maxs;
-			newMins = E (G->self)->mins;
-			newMaxs = E (G->self)->maxs;
+			glm::vec3 newMins = E (G->self)->mins;
+			glm::vec3 newMaxs = E (G->self)->maxs;
 			// setsize(self, oldMins, oldMaxs);
 			bi::setsize (G->self, oldMins, oldMaxs);
 			// room = MG3_Infected_Room(self.origin);
@@ -892,7 +868,7 @@ void MG3_Infected_Turn (Ent attacker)
 			}
 			// if(room || !VR_INFECT_ROWS[row].fallback)
 		}
-		t1 = (room != 0.0f) || !F (g::VR_INFECT_ROWS_ + game::arrayIndex ((row * 6.0f) + 5.0f, 60));
+		float t1 = (room != 0.0f) || !F (g::VR_INFECT_ROWS_ + game::arrayIndex ((row * 6.0f) + 5.0f, 60));
 		if (room || t1)
 		{
 			// break;
@@ -1089,11 +1065,10 @@ void MG3_HKnight_RiseStep ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_HKnight_RiseStep);
-	float first, d;
 	// float first = (self.spawnflags & MG3_CORPSE_B) ? MG3_HKNIGHT_DEATHB1 : MG3_HKNIGHT_DEATH1;
-	first = (float)((int)E (G->self)->spawnflags & (int)qk::MG3_CORPSE_B) != 0.0f
-	            ? qk::MG3_HKNIGHT_DEATHB1
-	            : qk::MG3_HKNIGHT_DEATH1;
+	float first = (float)((int)E (G->self)->spawnflags & (int)qk::MG3_CORPSE_B) != 0.0f
+	                  ? qk::MG3_HKNIGHT_DEATHB1
+	                  : qk::MG3_HKNIGHT_DEATH1;
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.think = MG3_HKnight_RiseStep;
@@ -1107,7 +1082,7 @@ void MG3_HKnight_RiseStep ()
 		if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::MG3_CORPSE_B)))
 		{
 			// float d = self.frame - MG3_HKNIGHT_DEATH1 + 1;
-			d = (E (G->self)->frame - qk::MG3_HKNIGHT_DEATH1) + 1.0f;
+			float d = (E (G->self)->frame - qk::MG3_HKNIGHT_DEATH1) + 1.0f;
 			// if(d == 9) { ai_forward(-11); }
 			if (d == 9.0f)
 			{
@@ -1200,7 +1175,6 @@ void monster_hell_knight_infected ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_hell_knight_infected);
-	float corpse;
 	// self.vr_mg3_infected = MG3_INFECTED_FIEND;
 	game::self ().set (&qfields::vr_mg3_infected, qk::MG3_INFECTED_FIEND);
 	// MG3_Infected_Mark();
@@ -1208,7 +1182,7 @@ void monster_hell_knight_infected ()
 	// self.classname = "monster_hell_knight";
 	game::self ().set (&qfields::classname, qstr::monster_hell_knight);
 	// float corpse = self.spawnflags & (MG3_CORPSE_A | MG3_CORPSE_B);
-	corpse = (float)((int)E (G->self)->spawnflags & (int)8454144.0f);
+	float corpse = (float)((int)E (G->self)->spawnflags & (int)8454144.0f);
 	// monster_hell_knight();
 	qc::monster_hell_knight ();
 	// if(!self.model || !corpse)

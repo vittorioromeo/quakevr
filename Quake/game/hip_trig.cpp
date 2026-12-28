@@ -192,12 +192,11 @@ void trigger_usekey (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_usekey);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/doors/basetry.wav", "sound/doors/baseuse.wav", "sound/doors/medtry.wav", "sound/doors/meduse.wav") && VR_Has4("sound/doo
-	t0 = qc::VR_Has4 (qstr::sound_doors_basetry_wav,
-	                  qstr::sound_doors_baseuse_wav,
-	                  qstr::sound_doors_medtry_wav,
-	                  qstr::sound_doors_meduse_wav);
+	float t0 = qc::VR_Has4 (qstr::sound_doors_basetry_wav,
+	                        qstr::sound_doors_baseuse_wav,
+	                        qstr::sound_doors_medtry_wav,
+	                        qstr::sound_doors_meduse_wav);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_doors_runetry_wav, qstr::sound_doors_runeuse_wav, qstr::empty, qstr::empty);
@@ -487,7 +486,6 @@ void trigger_waterfall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_waterfall);
-	glm::vec3 v0;
 	// InitTrigger();
 	qc::InitTrigger (self);
 	// self.touch = trigger_waterfall_touch;
@@ -507,7 +505,7 @@ void trigger_waterfall (Ent self)
 		return;
 	}
 	// self.movedir = self.movedir * self.speed;
-	v0 = self->movedir * self->speed;
+	glm::vec3 v0 = self->movedir * self->speed;
 	self.set (&qfields::movedir, v0);
 	// };
 }

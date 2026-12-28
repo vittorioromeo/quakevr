@@ -90,7 +90,6 @@ void ad_misc_targetdummy_trigger (float ad_tvalue, Str ad_tdstr)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_targetdummy_trigger);
-	int ad_tdfind, ad_tself, ad_tother;
 	// if (ad_tdstr == "") return;
 	if (QCPP_SEQ (ad_tdstr, qstr::empty))
 	{
@@ -99,13 +98,13 @@ void ad_misc_targetdummy_trigger (float ad_tvalue, Str ad_tdstr)
 	// self.ad_targetnumber = ad_tvalue;
 	game::self ().set (&qfields::ad_targetnumber, ad_tvalue);
 	// ad_tdfind = find(world, targetname, ad_tdstr);
-	ad_tdfind = bi::find (G->world, fld::targetname, ad_tdstr).ofs ();
+	int ad_tdfind = bi::find (G->world, fld::targetname, ad_tdstr).ofs ();
 	// if (ad_tdfind.ad_classtype == ad_CT_TARGETNUMBER) {
 	if (E (ad_tdfind)->ad_classtype == qk::ad_CT_TARGETNUMBER)
 	{
 		// ad_tself = self; ad_tother = other;
-		ad_tself = G->self.ofs ();
-		ad_tother = G->other.ofs ();
+		int ad_tself = G->self.ofs ();
+		int ad_tother = G->other.ofs ();
 		// self = ad_tdfind; other = ad_tself;
 		G->self = Ent (ad_tdfind);
 		G->other = Ent (ad_tself);
@@ -583,11 +582,11 @@ void ad_misc_targetnumber_dispno (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_targetnumber_dispno);
-	float ad_str_counter, ad_str_pow, ad_str_result, ad_str_low;
+	float ad_str_result;
 	// ad_str_counter = self.pos1_x;  // Upper number length
-	ad_str_counter = self->pos1.x;
+	float ad_str_counter = self->pos1.x;
 	// ad_str_pow = ad_mathlib_powbit(self.pos1_x,10);// Setup initial base 10 power for checking
-	ad_str_pow = qc::ad_mathlib_powbit (self->pos1.x, 10.0f);
+	float ad_str_pow = qc::ad_mathlib_powbit (self->pos1.x, 10.0f);
 	// self.count = fabs(self.count);
 	self.set (&qfields::count, qbi::fabs (self->count));
 	// if (self.count > ad_str_pow)
@@ -597,11 +596,8 @@ void ad_misc_targetnumber_dispno (Ent self)
 		self.set (&qfields::count, qc::ad_mathlib_truncate (self->count, self->pos1.x, self->pos1.y));
 	}
 	// while(ad_str_counter > 0) {
-	for (;;)
+	while (frame.turn () && (ad_str_counter > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_str_counter > 0.0f))
-			break;
 		// ad_str_pow = ad_str_pow / 10;
 		ad_str_pow = ad_str_pow / 10.0f;
 		// ad_str_result = ad_mathlib_divisible(self.count, ad_str_pow);
@@ -643,15 +639,12 @@ void ad_misc_targetnumber_dispno (Ent self)
 	// }
 	// ad_str_low = ad_str_counter = self.pos1_y;
 	ad_str_counter = self->pos1.y;
-	ad_str_low = ad_str_counter;
+	float ad_str_low = ad_str_counter;
 	// ad_str_pow = ad_mathlib_powbit(self.pos1_y,10);
 	ad_str_pow = qc::ad_mathlib_powbit (self->pos1.y, 10.0f);
 	// while (ad_str_low > 0) {
-	for (;;)
+	while (frame.turn () && (ad_str_low > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_str_low > 0.0f))
-			break;
 		// self.count = self.count * 10;
 		self.set (&qfields::count, self->count * 10.0f);
 		// ad_str_low = ad_str_low - 1;
@@ -659,11 +652,8 @@ void ad_misc_targetnumber_dispno (Ent self)
 	}
 	// }
 	// while(ad_str_counter > 0) {
-	for (;;)
+	while (frame.turn () && (ad_str_counter > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_str_counter > 0.0f))
-			break;
 		// ad_str_pow = ad_str_pow / 10;
 		ad_str_pow = ad_str_pow / 10.0f;
 		// ad_str_result = ad_mathlib_divisible(self.count, ad_str_pow);
@@ -719,9 +709,8 @@ Ent ad_misc_targetnumber_spawn (Ent self, float ad_offset, float ad_startno)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_targetnumber_spawn);
-	int ad_tnoent;
 	// ad_tnoent = spawn();
-	ad_tnoent = bi::spawn ().ofs ();
+	int ad_tnoent = bi::spawn ().ofs ();
 	// ad_tnoent.ad_classtype = ad_CT_TARGETNUMBER;
 	Ent (ad_tnoent).set (&qfields::ad_classtype, qk::ad_CT_TARGETNUMBER);
 	// ad_tnoent.solid = ad_SOLID_NOT;
@@ -749,7 +738,6 @@ void ad_misc_targetnumber (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_targetnumber);
-	int t1;
 	// if (self.mdl == "") self.mdl = "progs/misc_digit.mdl";
 	if (QCPP_SEQ (self->mdl, qstr::empty))
 	{
@@ -771,8 +759,7 @@ void ad_misc_targetnumber (Ent self)
 	// if (self.cnt > 0) self.count = self.cnt;
 	if (self->cnt > 0.0f)
 	{
-		t1 = QCPP_ADDRESS (self, fld::count, 534220);
-		QCPP_STOREP (t1, QI (self->cnt));
+		QSETF (self, fld::count, 534220, self->cnt);
 	}
 	// if (self.pos1_x > 4 || self.pos1_y > 3) {
 	if ((self->pos1.x > 4.0f) || (self->pos1.y > 3.0f))

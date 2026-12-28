@@ -73,39 +73,34 @@ float VR_SLTest_Grunts ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SLTest_Grunts);
-	float n, d, ternary, t0;
-	int e, q;
-	glm::vec3 v0;
+	float ternary;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.vr_ag && e.health > 0)
 		if (E (e)->vr_ag && (E (e)->health > 0.0f))
 		{
 			// n++;
 			n = n + 1.0f;
 			// entity q = e.vr_ag_prop;
-			q = E (e)->vr_ag_prop.ofs ();
+			int q = E (e)->vr_ag_prop.ofs ();
 			// float d = q ? vlen(q.origin - VR_AM_Hand(e)) : 0;
 			if (q)
 			{
-				v0 = E (q)->origin;
+				glm::vec3 v0 = E (q)->origin;
 				ternary = qbi::vlen (v0 - qc::VR_AM_Hand (Ent (e)));
 			}
 			else
 			{
 				ternary = 0.0f;
 			}
-			d = ternary;
+			float d = ternary;
 			// VR_Test_Check(d < VR_SLT_HAND_NEAR, sprintf("armed kind %g at %v: its gun %.1f from its hand", e.vr_ag_kind,
-			t0 = d < qk::VR_SLT_HAND_NEAR;
+			float t0 = d < qk::VR_SLT_HAND_NEAR;
 			// e.origin, d));
 			bi::sprintf (qstr::armed_kind_g_at_v_its, E (e)->vr_ag_kind, E (e)->origin, d);
 			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
@@ -131,15 +126,13 @@ void VR_SLTest_Hands (Ent p, game::Str when)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SLTest_Hands);
-	float t2;
-	int t7;
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_MainHand) == WID_SHOTGUN, sprintf("%s: the main hand holds the shotgun (%g)", when,
-	t2 = (E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_SHOTGUN;
+	float t2 = (E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_SHOTGUN;
 	// VRGetEntWeapon(p, cVR_MainHand)));
 	bi::sprintf (qstr::s_the_main_hand_holds_the, when, E (p)->weapon + (E (p)->weapon2 * 0.0f));
 	qc::VR_Test_Check (t2, game::Str (QI (F (OFS_RETURN))));
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_OffHand) == WID_FIST, sprintf("%s: the off hand empty (%g, %s)", when,
-	t7 = QI (((E (p)->weapon * 0.0f) + E (p)->weapon2) == 0.0f);
+	int t7 = QI (((E (p)->weapon * 0.0f) + E (p)->weapon2) == 0.0f);
 	// VRGetEntWeapon(p, cVR_OffHand), p.weaponmodel2));
 	bi::sprintf (qstr::s_the_off_hand_empty_g, when, (E (p)->weapon * 0.0f) + E (p)->weapon2, E (p)->weaponmodel2.bits ());
 	qc::VR_Test_Check (QF (t7), game::Str (QI (F (OFS_RETURN))));
@@ -151,8 +144,6 @@ void VR_SLTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SLTest_Frame);
-	float grunts;
-	int p, e;
 	// if(!vr_slt_phase || vr_slt_asked)
 	if ((!G->vr_slt_phase) || G->vr_slt_asked)
 	{
@@ -160,7 +151,7 @@ void VR_SLTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -173,15 +164,12 @@ void VR_SLTest_Frame ()
 	if (G->vr_slt_phase == 1.0f)
 	{
 		// float grunts = 0;
-		grunts = 0.0f;
+		float grunts = 0.0f;
 		// entity e = nextent(world);
-		e = bi::nextent (G->world).ofs ();
+		int e = bi::nextent (G->world).ofs ();
 		// while(e)
-		for (;;)
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			// grunts = grunts + (e.vr_ag && e.health > 0);
 			grunts = grunts + (E (e)->vr_ag && (E (e)->health > 0.0f));
 			// e = nextent(e);

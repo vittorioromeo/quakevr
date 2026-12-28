@@ -266,21 +266,17 @@ Ent VR_SmallGib_TestTarget (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestTarget);
 	float t1 = F (83987); // (read before written on a path: the VM's slot)
-	float bestd, ok, ternary, d, t0;
-	int best, e;
+	float ternary, t0;
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestd = 0;
-	bestd = 0.0f;
+	float bestd = 0.0f;
 	// entity e = findradius(p.origin, 800);
 	RadiusList inRange (E (p)->origin, 800.0f);
-	e = inRange.next ();
+	int e = inRange.next ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// float ok = cvar_hget(cvarh_vr_smallgibs_test_dummy) ? VR_IsDummy(e) :
 		if (qbi::cvar_hget (G->cvarh_vr_smallgibs_test_dummy) != 0.0f)
 		{
@@ -296,7 +292,7 @@ Ent VR_SmallGib_TestTarget (Ent p)
 			}
 			ternary = t0 && t1;
 		}
-		ok = ternary;
+		float ok = ternary;
 		// if(e != p && ok && !e.vr_gib)
 		t0 = (e != p.ofs ()) && ok;
 		if (QI (t0))
@@ -306,7 +302,7 @@ Ent VR_SmallGib_TestTarget (Ent p)
 		if (t0 && t1)
 		{
 			// float d = vlen(e.origin - p.origin);
-			d = qbi::vlen (E (e)->origin - E (p)->origin);
+			float d = qbi::vlen (E (e)->origin - E (p)->origin);
 			// if(best == world || d < bestd)
 			t1 = d < bestd;
 			if ((best == G->world.ofs ()) || t1)
@@ -359,15 +355,12 @@ void VR_SmallGib_TestBlasts (Ent m, float xPellets, float xDmg, glm::vec3 xSprea
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestBlasts);
-	float withGibs, made, i, before;
-	int t0;
-	glm::vec3 src, dir;
 	// float withGibs = 0;
-	withGibs = 0.0f;
+	float withGibs = 0.0f;
 	// float made = vr_sgib_made;
-	made = G->vr_sgib_made;
+	float made = G->vr_sgib_made;
 	// vector src = self.origin + '0 0 22';
-	src = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
+	glm::vec3 src = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
 	// m.health = 100000;
 	m.set (&qfields::health, 100000.0f);
 	// vr_sgib_rolls = 0;
@@ -377,16 +370,13 @@ void VR_SmallGib_TestBlasts (Ent m, float xPellets, float xDmg, glm::vec3 xSprea
 	// VR_SmallGib_TestGoreMark();
 	qc::VR_SmallGib_TestGoreMark ();
 	// for(float i = 0; i < n; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// vector dir = normalize((m.absmin + m.absmax) * 0.5 - src);
-		dir = qbi::normalize (((E (m)->absmin + E (m)->absmax) * 0.5f) - src);
+		glm::vec3 dir = qbi::normalize (((E (m)->absmin + E (m)->absmax) * 0.5f) - src);
 		// float before = vr_sgib_made;
-		before = G->vr_sgib_made;
+		float before = G->vr_sgib_made;
 		// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', dir);
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
 		// vr_pellet_damage = xDmg;
@@ -407,7 +397,7 @@ void VR_SmallGib_TestBlasts (Ent m, float xPellets, float xDmg, glm::vec3 xSprea
 		i = i + 1.0f;
 	}
 	// vlen(m.origin - self.origin), vr_sgib_rolls, vr_sgib_rolldmg / max(1, vr_sgib_rolls)));
-	t0 = QI (qbi::vlen (E (m)->origin - E (G->self)->origin));
+	int t0 = QI (qbi::vlen (E (m)->origin - E (G->self)->origin));
 	bi::bprint (bi::sprintf (qstr::sgibtest_s_d_blasts_at_s,
 	                         xName,
 	                         n,
@@ -431,16 +421,14 @@ void VR_SmallGib_TestBlows (Ent m, Ent inflictor, float xKind, float xWeapon, fl
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestBlows);
-	float withGibs, made, oldWeapon, i, before;
-	glm::vec3 mid;
 	// float withGibs = 0;
-	withGibs = 0.0f;
+	float withGibs = 0.0f;
 	// float made = vr_sgib_made;
-	made = G->vr_sgib_made;
+	float made = G->vr_sgib_made;
 	// float oldWeapon = self.weapon;
-	oldWeapon = E (G->self)->weapon;
+	float oldWeapon = E (G->self)->weapon;
 	// vector mid = (m.absmin + m.absmax) * 0.5;
-	mid = (E (m)->absmin + E (m)->absmax) * 0.5f;
+	glm::vec3 mid = (E (m)->absmin + E (m)->absmax) * 0.5f;
 	// if(m.vr_corpse == 2)
 	if (E (m)->vr_corpse == 2.0f)
 	{
@@ -456,14 +444,11 @@ void VR_SmallGib_TestBlows (Ent m, Ent inflictor, float xKind, float xWeapon, fl
 	}
 	qc::VR_SmallGib_TestGoreMark ();
 	// for(float i = 0; i < n; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// float before = vr_sgib_made;
-		before = G->vr_sgib_made;
+		float before = G->vr_sgib_made;
 		// self.weapon = xWeapon;
 		game::self ().set (&qfields::weapon, xWeapon);
 		// VR_Hit_Begin(xKind, xKind == QVR_HITKIND_MELEE ? cVR_MainHand : -1, mid, normalize(mid - self.origin));
@@ -898,43 +883,36 @@ void VR_SmallGib_TestSpeedLanded (Ent m, float xStep)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestSpeedLanded);
-	float t90, t92;
-	float sit, m2u, n, h, v, cnt, dist, most, pk, pkt, pkmost, t0, t1, t2;
-	int g_, next;
-	glm::vec3 d;
 	// float sit = VR_SmallGib_TestSpeedSit(m, xStep);
-	sit = qc::VR_SmallGib_TestSpeedSit (m, xStep);
+	float sit = qc::VR_SmallGib_TestSpeedSit (m, xStep);
 	// float m2u = VRMetersToUnits();
-	m2u = qc::VRMetersToUnits ();
+	float m2u = qc::VRMetersToUnits ();
 	// float n = max(1, vr_sgib_st_n[sit]);
-	t90 = game::at (G->vr_sgib_st_n, sit);
-	n = qbi::max_ (1.0f, t90);
+	float t90 = game::at (G->vr_sgib_st_n, sit);
+	float n = qbi::max_ (1.0f, t90);
 	// float h = vr_sgib_st_h[sit] / n;
-	h = game::at (G->vr_sgib_st_h, sit) / n;
+	float h = game::at (G->vr_sgib_st_h, sit) / n;
 	// float v = vr_sgib_st_v[sit] / n;
-	v = game::at (G->vr_sgib_st_v, sit) / n;
+	float v = game::at (G->vr_sgib_st_v, sit) / n;
 	// float cnt = 0, dist = 0, most = 0, pk = 0, pkt = 0, pkmost = 0;
-	cnt = 0.0f;
-	dist = 0.0f;
-	most = 0.0f;
-	pk = 0.0f;
-	pkt = 0.0f;
-	pkmost = 0.0f;
+	float cnt = 0.0f;
+	float dist = 0.0f;
+	float most = 0.0f;
+	float pk = 0.0f;
+	float pkt = 0.0f;
+	float pkmost = 0.0f;
 	// entity g = find(world, classname, "vr_smallgib");
-	g_ = bi::find (G->world, fld::classname, qstr::vr_smallgib).ofs ();
+	int g_ = bi::find (G->world, fld::classname, qstr::vr_smallgib).ofs ();
 	// while(g)
-	for (;;)
+	while (frame.turn () && g_)
 	{
-		frame.loop ();
-		if (!g_)
-			break;
 		// entity next = find(g, classname, "vr_smallgib");
-		next = bi::find (Ent (g_), fld::classname, qstr::vr_smallgib).ofs ();
+		int next = bi::find (Ent (g_), fld::classname, qstr::vr_smallgib).ofs ();
 		// if(g.vr_sgib_sit == sit && g.vr_sgib_id)
 		if ((E (g_)->vr_sgib_sit == sit) && E (g_)->vr_sgib_id)
 		{
 			// vector d = g.origin - g.vr_sgib_org;
-			d = E (g_)->origin - E (g_)->vr_sgib_org;
+			glm::vec3 d = E (g_)->origin - E (g_)->vr_sgib_org;
 			// d_z = 0;
 			d.z = 0.0f;
 			// cnt++;
@@ -958,12 +936,12 @@ void VR_SmallGib_TestSpeedLanded (Ent m, float xStep)
 	// }
 	// bprint(sprintf("sgibtest: speeds: %s [%s %.2fx, up %.2fx]\n", VR_SmallGib_TestSpeedName(xStep),
 	// VR_SmallGib_SitName(sit), VR_SmallGib_SitMult(sit, FALSE), VR_SmallGib_SitMult(sit, TRUE)));
-	t0 = qc::VR_SmallGib_TestSpeedName (xStep).bits ();
-	t1 = qc::VR_SmallGib_SitName (sit).bits ();
-	t2 = qc::VR_SmallGib_SitMult (sit, 0.0f);
+	float t0 = qc::VR_SmallGib_TestSpeedName (xStep).bits ();
+	float t1 = qc::VR_SmallGib_SitName (sit).bits ();
+	float t2 = qc::VR_SmallGib_SitMult (sit, 0.0f);
 	bi::bprint (bi::sprintf (qstr::sgibtest_speeds_s_s_2fx_up, t0, t1, t2, qc::VR_SmallGib_SitMult (sit, 1.0f)));
 	// vr_sgib_st_n[sit], h, h / m2u, v, v / m2u, dist / max(1, cnt) / m2u, most / m2u));
-	t92 = game::at (G->vr_sgib_st_n, sit);
+	float t92 = game::at (G->vr_sgib_st_n, sit);
 	bi::bprint (
 	    bi::sprintf (qstr::sgibtest_speeds_d_out_0f_u, t92, h, h / m2u, v, v / m2u, (dist / qbi::max_ (1.0f, cnt)) / m2u, most / m2u));
 	// pk / max(1, cnt), pkmost, pkt / max(1, cnt)));
@@ -977,19 +955,14 @@ float VR_SmallGib_TestNearHealth (Ent p, Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestNearHealth);
-	float sum;
-	int e;
 	// float sum = 0;
-	sum = 0.0f;
+	float sum = 0.0f;
 	// entity e = findradius(p.origin, 160);
 	RadiusList inRange (E (p)->origin, 160.0f);
-	e = inRange.next ();
+	int e = inRange.next ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e != m && e != p && (e.flags & FL_MONSTER) && e.health > 0)
 		if ((e != m.ofs ()) && (e != p.ofs ()) && (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f))
 		{
@@ -1043,26 +1016,25 @@ void VR_SmallGib_StickThrow (Ent self, float xCell)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_StickThrow);
-	float i, hand, up, grace, t0;
 	int g_;
-	glm::vec3 from, dir, v, v0;
 	// float i = xCell - floor(xCell / VR_GST_MODELS) * VR_GST_MODELS;
-	i = xCell - (qbi::floor (xCell / qk::VR_GST_MODELS) * qk::VR_GST_MODELS);
+	float i = xCell - (qbi::floor (xCell / qk::VR_GST_MODELS) * qk::VR_GST_MODELS);
 	// float hand = 2 + floor(xCell / VR_GST_MODELS);
-	hand = 2.0f + qbi::floor (xCell / qk::VR_GST_MODELS);
+	float hand = 2.0f + qbi::floor (xCell / qk::VR_GST_MODELS);
 	// makevectors('0 1 0' * (self.v_viewangle_y + crandom() * 3));
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (self->v_viewangle.y + (qc::crandom () * 3.0f)));
 	// vector from = self.origin + '0 0 10' + v_forward * 20 + v_right * ((i - 2.5) * 36); // (side by side: a round at once)
-	from = ((self->origin + glm::vec3 (0.0f, 0.0f, 10.0f)) + (G->v_forward * 20.0f)) + (G->v_right * ((i - 2.5f) * 36.0f));
+	glm::vec3 from = ((self->origin + glm::vec3 (0.0f, 0.0f, 10.0f)) + (G->v_forward * 20.0f)) +
+	                 (G->v_right * ((i - 2.5f) * 36.0f));
 	// float up = (5 + random() * 20) * (3.14159265 / 180);
-	up = (5.0f + (qbi::random () * 20.0f)) * 0.0174532924f;
+	float up = (5.0f + (qbi::random () * 20.0f)) * 0.0174532924f;
 	// vector dir = v_forward * cos(up) + '0 0 1' * sin(up);
-	dir = (G->v_forward * qbi::cos (up)) + (glm::vec3 (0.0f, 0.0f, 1.0f) * qbi::sin (up));
+	glm::vec3 dir = (G->v_forward * qbi::cos (up)) + (glm::vec3 (0.0f, 0.0f, 1.0f) * qbi::sin (up));
 	// if(i == 5)
 	if (i == 5.0f)
 	{
 		// float grace = cvar_hget(cvarh_vr_smallgibs_grace);
-		grace = qbi::cvar_hget (G->cvarh_vr_smallgibs_grace);
+		float grace = qbi::cvar_hget (G->cvarh_vr_smallgibs_grace);
 		// cvar_set("vr_smallgibs_grace", "0");
 		bi::cvar_set (qstr::vr_smallgibs_grace, qstr::n0);
 		// g = VR_SmallGib_Spawn(from, '0 0 0', world);
@@ -1105,12 +1077,12 @@ void VR_SmallGib_StickThrow (Ent self, float xCell)
 	// g.vr_spin = randomVec(1) * 4;
 	Ent (g_).set (&qfields::vr_spin, qc::randomVec (1.0f) * 4.0f);
 	// vector v = throwvelocity(dir * hand, '0 0 0', propvalue(g, "mass"), 1) * VRMetersToUnits() *
-	v0 = dir * hand;
+	glm::vec3 v0 = dir * hand;
 	v0 = bi::throwvelocity (v0, glm::vec3 (0.0f, 0.0f, 0.0f), bi::propvalue (Ent (g_), qstr::mass), 1.0f);
 	v0 = v0 * qc::VRMetersToUnits ();
 	// cvar_hget(cvarh_vr_carry_throw_mult) * propvalue(g, "throw");
 	v0 = v0 * qbi::cvar_hget (G->cvarh_vr_carry_throw_mult);
-	v = v0 * bi::propvalue (Ent (g_), qstr::throw_);
+	glm::vec3 v = v0 * bi::propvalue (Ent (g_), qstr::throw_);
 	// VR_Carry_Throw(g, v);
 	qc::VR_Carry_Throw (self, Ent (g_), v);
 	// g.vr_gib_handspeed = hand;
@@ -1122,7 +1094,7 @@ void VR_SmallGib_StickThrow (Ent self, float xCell)
 	// vr_gst_g[i] = g;
 	game::ref (G->vr_gst_g, i) = g_;
 	// vr_gst_speed[xCell] += vlen(v);
-	t0 = qbi::vlen (v);
+	float t0 = qbi::vlen (v);
 	t0 = game::at (G->vr_gst_speed, xCell) + t0;
 	game::ref (G->vr_gst_speed, xCell) = t0;
 	// };
@@ -1133,16 +1105,12 @@ void VR_SmallGib_StickRound (Ent self, float xRound)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_StickRound);
-	float speed, m;
 	// float speed = xRound - floor(xRound / VR_GST_SPEEDS) * VR_GST_SPEEDS;
-	speed = xRound - (qbi::floor (xRound / qk::VR_GST_SPEEDS) * qk::VR_GST_SPEEDS);
+	float speed = xRound - (qbi::floor (xRound / qk::VR_GST_SPEEDS) * qk::VR_GST_SPEEDS);
 	// for(float m = 0; m < VR_GST_MODELS; m++)
-	m = 0.0f;
-	for (;;)
+	float m = 0.0f;
+	while (frame.turn () && (m < qk::VR_GST_MODELS))
 	{
-		frame.loop ();
-		if (!(m < qk::VR_GST_MODELS))
-			break;
 		// VR_SmallGib_StickThrow(speed * VR_GST_MODELS + m);
 		qc::VR_SmallGib_StickThrow (self, (speed * qk::VR_GST_MODELS) + m);
 		// }
@@ -1156,8 +1124,7 @@ void VR_SmallGib_StickFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_StickFrame);
-	float speed, m, cell, gi, gj, gc, ns, nb, sp, t0, t1, t2;
-	int g_, row;
+	float t0;
 	// if(time - vr_sgib_test_t < 1.5)
 	if ((G->time - G->vr_sgib_test_t) < 1.5f)
 	{
@@ -1165,18 +1132,15 @@ void VR_SmallGib_StickFrame ()
 		return;
 	}
 	// float speed = vr_gst_k - floor(vr_gst_k / VR_GST_SPEEDS) * VR_GST_SPEEDS;
-	speed = G->vr_gst_k - (qbi::floor (G->vr_gst_k / qk::VR_GST_SPEEDS) * qk::VR_GST_SPEEDS);
+	float speed = G->vr_gst_k - (qbi::floor (G->vr_gst_k / qk::VR_GST_SPEEDS) * qk::VR_GST_SPEEDS);
 	// for(float m = 0; m < VR_GST_MODELS; m++)
-	m = 0.0f;
-	for (;;)
+	float m = 0.0f;
+	while (frame.turn () && (m < qk::VR_GST_MODELS))
 	{
-		frame.loop ();
-		if (!(m < qk::VR_GST_MODELS))
-			break;
 		// entity g = vr_gst_g[m];
-		g_ = game::at (G->vr_gst_g, m);
+		int g_ = game::at (G->vr_gst_g, m);
 		// float cell = speed * VR_GST_MODELS + m;
-		cell = (speed * qk::VR_GST_MODELS) + m;
+		float cell = (speed * qk::VR_GST_MODELS) + m;
 		// if(g.vr_gibstick_test && g.vr_gib)
 		if (E (g_)->vr_gibstick_test && E (g_)->vr_gib)
 		{
@@ -1221,36 +1185,30 @@ void VR_SmallGib_StickFrame ()
 	}
 	// cvar_hget(cvarh_vr_gore_stick_speed), cvar_hget(cvarh_vr_gore_stick_thrown), cvar_hget(cvarh_vr_gib_splat_speed),
 	t0 = qbi::cvar_hget (G->cvarh_vr_gore_stick_speed);
-	t1 = qbi::cvar_hget (G->cvarh_vr_gore_stick_thrown);
+	float t1 = qbi::cvar_hget (G->cvarh_vr_gore_stick_thrown);
 	// cvar_hget(cvarh_vr_gib_splat_throw), vr_gst_n));
-	t2 = qbi::cvar_hget (G->cvarh_vr_gib_splat_speed);
+	float t2 = qbi::cvar_hget (G->cvarh_vr_gib_splat_speed);
 	bi::bprint (
 	    bi::sprintf (qstr::gibstick_speed_to_stick_g_thrown, t0, t1, t2, qbi::cvar_hget (G->cvarh_vr_gib_splat_throw), G->vr_gst_n));
 	// for(gi = 0; gi < VR_GST_MODELS; gi++)
-	gi = 0.0f;
-	for (;;)
+	float gi = 0.0f;
+	while (frame.turn () && (gi < qk::VR_GST_MODELS))
 	{
-		frame.loop ();
-		if (!(gi < qk::VR_GST_MODELS))
-			break;
 		// row = strcat("gibstick: ", VR_SmallGib_StickName(gi));
 		I (OFS_RETURN) = qc::VR_SmallGib_StickName (gi).id ();
-		row = bi::strcat (qstr::gibstick, Str (QI (F (OFS_RETURN)))).id ();
+		int row = bi::strcat (qstr::gibstick, Str (QI (F (OFS_RETURN)))).id ();
 		// for(gj = 0; gj < VR_GST_SPEEDS; gj++)
-		gj = 0.0f;
-		for (;;)
+		float gj = 0.0f;
+		while (frame.turn () && (gj < qk::VR_GST_SPEEDS))
 		{
-			frame.loop ();
-			if (!(gj < qk::VR_GST_SPEEDS))
-				break;
 			// gc = gj * VR_GST_MODELS + gi;
-			gc = (gj * qk::VR_GST_MODELS) + gi;
+			float gc = (gj * qk::VR_GST_MODELS) + gi;
 			// float ns = vr_gst_stuck[gc];
-			ns = game::at (G->vr_gst_stuck, gc);
+			float ns = game::at (G->vr_gst_stuck, gc);
 			// float nb = vr_gst_burst[gc];
-			nb = game::at (G->vr_gst_burst, gc);
+			float nb = game::at (G->vr_gst_burst, gc);
 			// float sp = vr_gst_speed[gc] / vr_gst_n;
-			sp = game::at (G->vr_gst_speed, gc) / G->vr_gst_n;
+			float sp = game::at (G->vr_gst_speed, gc) / G->vr_gst_n;
 			// row = strcat(row, sprintf(" | %g m/s %g/%g (%g) %.0f", 2 + gj, ns, vr_gst_n, nb, sp));
 			bi::sprintf (qstr::g_m_s_g_g_g, 2.0f + gj, ns, G->vr_gst_n, nb, sp);
 			row = bi::strcat (Str (row), Str (QI (F (OFS_RETURN)))).id ();
@@ -1272,24 +1230,20 @@ void VR_SmallGib_TestBloodless (Ent m, float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestBloodless);
-	float kind, made, hurt, i, ternary_77515;
-	int name, ternary, ternary_77510, ternary_77511;
-	glm::vec3 mid, fwd;
+	float ternary_77515;
+	int ternary, ternary_77510, ternary_77511;
 	// vector mid = (m.absmin + m.absmax) * 0.5;
-	mid = (E (m)->absmin + E (m)->absmax) * 0.5f;
+	glm::vec3 mid = (E (m)->absmin + E (m)->absmax) * 0.5f;
 	// vector fwd = mid - self.origin;
-	fwd = mid - E (G->self)->origin;
+	glm::vec3 fwd = mid - E (G->self)->origin;
 	// fwd_z = 0;
 	fwd.z = 0.0f;
 	// fwd = normalize(fwd);
 	fwd = qbi::normalize (fwd);
 	// for(float kind = 0; kind < 4; kind++)
-	kind = 0.0f;
-	for (;;)
+	float kind = 0.0f;
+	while (frame.turn () && (kind < 4.0f))
 	{
-		frame.loop ();
-		if (!(kind < 4.0f))
-			break;
 		// string name = kind == 0 ? "shove" : (kind == 1 ? "bash" : (kind == 2 ? "slap" : "punch"));
 		if (kind == 0.0f)
 		{
@@ -1315,20 +1269,17 @@ void VR_SmallGib_TestBloodless (Ent m, float n)
 			}
 			ternary = ternary_77510;
 		}
-		name = ternary;
+		int name = ternary;
 		// float made = vr_sgib_made;
-		made = G->vr_sgib_made;
+		float made = G->vr_sgib_made;
 		// float hurt = 0;
-		hurt = 0.0f;
+		float hurt = 0.0f;
 		// VR_SmallGib_TestGoreMark();
 		qc::VR_SmallGib_TestGoreMark ();
 		// for(float i = 0; i < n; i++)
-		i = 0.0f;
-		for (;;)
+		float i = 0.0f;
+		while (frame.turn () && (i < n))
 		{
-			frame.loop ();
-			if (!(i < n))
-				break;
 			// m.health = 100000;
 			m.set (&qfields::health, 100000.0f);
 			// if(kind < 2)
@@ -1386,9 +1337,8 @@ Ent VR_SmallGib_TestHead (glm::vec3 at)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestHead);
-	int h;
 	// entity h = spawn();
-	h = bi::spawn ().ofs ();
+	int h = bi::spawn ().ofs ();
 	// setmodel(h, "progs/h_player.mdl");
 	bi::setmodel (Ent (h), qstr::progs_h_player_mdl);
 	// setorigin(h, at);
@@ -1416,32 +1366,26 @@ void VR_SmallGib_TestImpact ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestImpact);
-	float m2u, bs, bestFrac, yaw, k, spd, held, j, hit, speed;
-	int probe, h, t;
-	glm::vec3 oldVel, wallDir, eye, wall, before, v0;
 	// float m2u = VRMetersToUnits();
-	m2u = qc::VRMetersToUnits ();
+	float m2u = qc::VRMetersToUnits ();
 	// entity probe = VR_SmallGib_TestHead(self.origin + '0 0 200');
-	probe = qc::VR_SmallGib_TestHead (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 200.0f)).ofs ();
+	int probe = qc::VR_SmallGib_TestHead (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 200.0f)).ofs ();
 	// float bs = VR_Gib_BurstSpeed(probe);
-	bs = qc::VR_Gib_BurstSpeed (Ent (probe));
+	float bs = qc::VR_Gib_BurstSpeed (Ent (probe));
 	// remove(probe);
 	bi::remove (Ent (probe));
 	// vector oldVel = self.offhandvel;
-	oldVel = E (G->self)->offhandvel;
+	glm::vec3 oldVel = E (G->self)->offhandvel;
 	// float bestFrac = 2;
-	bestFrac = 2.0f;
+	float bestFrac = 2.0f;
 	// vector wallDir = '0 0 0';
-	wallDir = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 wallDir = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// vector eye = self.origin + '0 0 16';
-	eye = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 eye = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// for(float yaw = 0; yaw < 360; yaw = yaw + 90)
-	yaw = 0.0f;
-	for (;;)
+	float yaw = 0.0f;
+	while (frame.turn () && (yaw < 360.0f))
 	{
-		frame.loop ();
-		if (!(yaw < 360.0f))
-			break;
 		// makevectors('0 1 0' * yaw);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * yaw);
 		// traceline(eye, eye + v_forward * 400, TRUE, self);
@@ -1467,18 +1411,15 @@ void VR_SmallGib_TestImpact ()
 	}
 	else
 	{
-		wall = eye + (wallDir * (400.0f * bestFrac));
+		glm::vec3 wall = eye + (wallDir * (400.0f * bestFrac));
 		// for(float k = 0; k < 2; k++)
-		k = 0.0f;
-		for (;;)
+		float k = 0.0f;
+		while (frame.turn () && (k < 2.0f))
 		{
-			frame.loop ();
-			if (!(k < 2.0f))
-				break;
 			// float spd = k == 0 ? bs * 2 : bs / 3;
-			spd = k == 0.0f ? bs * 2.0f : bs / 3.0f;
+			float spd = k == 0.0f ? bs * 2.0f : bs / 3.0f;
 			// entity h = VR_SmallGib_TestHead(wall - wallDir * 20);
-			h = qc::VR_SmallGib_TestHead (wall - (wallDir * 20.0f)).ofs ();
+			int h = qc::VR_SmallGib_TestHead (wall - (wallDir * 20.0f)).ofs ();
 			// VR_Carry_Start(self, cVR_OffHand, h);
 			qc::VR_Carry_Start (G->self, qk::cVR_OffHand, Ent (h));
 			// setorigin(h, wall - wallDir * 20);
@@ -1488,7 +1429,7 @@ void VR_SmallGib_TestImpact ()
 			// self.offhandvel = wallDir * spd;
 			game::self ().set (&qfields::offhandvel, wallDir * spd);
 			// float held = h.carry_player == self;
-			held = E (h)->carry_player == G->self;
+			float held = E (h)->carry_player == G->self;
 			// VR_Carry_Follow(h, wall + wallDir * 6);
 			qc::VR_Carry_Follow (Ent (h), wall + (wallDir * 6.0f));
 			// self.offhandvel = oldVel;
@@ -1514,23 +1455,20 @@ void VR_SmallGib_TestImpact ()
 	}
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->v_viewangle.y);
 	// for(float j = 0; j < 4; j++)
-	j = 0.0f;
-	for (;;)
+	float j = 0.0f;
+	while (frame.turn () && (j < 4.0f))
 	{
-		frame.loop ();
-		if (!(j < 4.0f))
-			break;
 		// float hit = (j == 0 || j == 2) ? 0.6 : 1.5;
-		hit = (j == 0.0f) || (j == 2.0f) ? 0.600000024f : 1.5f;
+		float hit = (j == 0.0f) || (j == 2.0f) ? 0.600000024f : 1.5f;
 		// float speed = bs * hit;
-		speed = bs * hit;
+		float speed = bs * hit;
 		// entity t = VR_SmallGib_TestHead(self.origin + v_forward * 40 + v_right * (j * 20 - 30) + '0 0 40');
-		v0 = E (G->self)->origin + (G->v_forward * 40.0f);
-		t = qc::VR_SmallGib_TestHead ((v0 + (G->v_right * ((j * 20.0f) - 30.0f))) + glm::vec3 (0.0f, 0.0f, 40.0f)).ofs ();
+		glm::vec3 v0 = E (G->self)->origin + (G->v_forward * 40.0f);
+		int t = qc::VR_SmallGib_TestHead ((v0 + (G->v_right * ((j * 20.0f) - 30.0f))) + glm::vec3 (0.0f, 0.0f, 40.0f)).ofs ();
 		// t.velocity = '0 0 -120';
 		Ent (t).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, -120.0f));
 		// vector before = t.velocity;
-		before = E (t)->velocity;
+		glm::vec3 before = E (t)->velocity;
 		// self.offhandvel = '0 0 1' * speed;
 		game::self ().set (&qfields::offhandvel, glm::vec3 (0.0f, 0.0f, 1.0f) * speed);
 		// if(j < 2)
@@ -1569,12 +1507,11 @@ void VR_SmallGib_TestMultOne (Ent xE, Str xName, float xBrains, float xWant)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestMultOne);
-	float got, ok;
 	int ternary;
 	// float got = VR_SmallGib_Mult(xE, xBrains);
-	got = qc::VR_SmallGib_Mult (xE, xBrains);
+	float got = qc::VR_SmallGib_Mult (xE, xBrains);
 	// float ok = fabs(got - xWant) < 0.001;
-	ok = qbi::fabs (got - xWant) < 0.00100000005f;
+	float ok = qbi::fabs (got - xWant) < 0.00100000005f;
 	// vr_sgib_mtest_pass += ok;
 	G->vr_sgib_mtest_pass = G->vr_sgib_mtest_pass + ok;
 	// vr_sgib_mtest_fail += !ok;
@@ -1618,12 +1555,11 @@ void VR_SmallGib_TestMults ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestMults);
-	int e;
 	// vr_sgib_mtest_pass = vr_sgib_mtest_fail = 0;
 	G->vr_sgib_mtest_fail = 0.0f;
 	G->vr_sgib_mtest_pass = 0.0f;
 	// entity e = spawn();
-	e = bi::spawn ().ofs ();
+	int e = bi::spawn ().ofs ();
 	// e.th_die = army_die;
 	Ent (e).set (&qfields::th_die, game::Fn (fnum::army_die));
 	// VR_SmallGib_TestMultName(e, "vr_smallgibs_mult_grunt", FALSE, 1);
@@ -1652,10 +1588,9 @@ void VR_SmallGib_TestStrstrofsCheck (Str xWhat, float xGot, float xWant)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestStrstrofsCheck);
-	float ok;
 	int ternary;
 	// float ok = xGot == xWant;
-	ok = xGot == xWant;
+	float ok = xGot == xWant;
 	// if(ok) vr_sgib_sso_pass = vr_sgib_sso_pass + 1;
 	if (ok != 0.0f)
 	{
@@ -1684,8 +1619,6 @@ void VR_SmallGib_TestStrstrofs ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestStrstrofs);
-	float t0;
-	int a, b;
 	// vr_sgib_sso_pass = vr_sgib_sso_fail = 0;
 	G->vr_sgib_sso_fail = 0.0f;
 	G->vr_sgib_sso_pass = 0.0f;
@@ -1737,15 +1670,15 @@ void VR_SmallGib_TestStrstrofs ()
 	qc::VR_SmallGib_TestStrstrofsCheck (qstr::ftos_temp, bi::strstrofs (bi::ftos (123.5f), qstr::dot, 0.0f), 3.0f);
 	// VR_SmallGib_TestStrstrofsCheck("sprintf temps both", strstrofs(sprintf("x%sy", "ab"), sprintf("%s", "by"), 0), 2);
 	bi::sprintf (qstr::x_sy, qstr::ab.id ());
-	t0 = F (OFS_RETURN);
+	float t0 = F (OFS_RETURN);
 	bi::sprintf (qstr::s, qstr::by.id ());
 	qc::VR_SmallGib_TestStrstrofsCheck (qstr::sprintf_temps_both,
 	                                    bi::strstrofs (Str (QI (t0)), Str (QI (F (OFS_RETURN))), 0.0f),
 	                                    2.0f);
 	// string a = ftos(7); // two temps alive at once: the first must survive the second
-	a = bi::ftos (7.0f).id ();
+	int a = bi::ftos (7.0f).id ();
 	// string b = strcat("q", "7");
-	b = bi::strcat (qstr::q, qstr::n7).id ();
+	int b = bi::strcat (qstr::q, qstr::n7).id ();
 	// VR_SmallGib_TestStrstrofsCheck("older temp", strstrofs(a, "7", 0), 0);
 	qc::VR_SmallGib_TestStrstrofsCheck (qstr::older_temp, bi::strstrofs (Str (a), qstr::n7, 0.0f), 0.0f);
 	// VR_SmallGib_TestStrstrofsCheck("newer temp", strstrofs(b, "7", 0), 1);
@@ -1760,11 +1693,9 @@ void VR_SmallGib_TestStart (float xCase)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestStart);
-	float t91, t95, t96, t99, t101;
-	float n, dmg, wd, wfrac, k, lowest, firstFive, s, bestFrac, yaw, w, cnt, rigid, asleep, stuck, held, brains, sz,
-	    szMin, szMax, last, r, qs, b0, bd, gc, uf, crowd, i, ring, ang, t0, t4;
-	int m, mon, spot, lg, spk, oself, g_, tg, q, p, made;
-	glm::vec3 weye, wto, feet, from, at, wallDir, eye, wall, from_77550, qd, feet_77576, ufd, c, at_77592, v0, v3;
+	float k, t0;
+	int tg;
+	glm::vec3 feet;
 	// 30 (ammosmear): a tooth, a brain chunk, a small gib and a gib of the usual size slid along the floor side by side:
 	// each one's blood smear as wide as it is (vr_bloodflow.cpp), the piece at its end.
 	// if(xCase == 30)
@@ -1827,32 +1758,33 @@ void VR_SmallGib_TestStart (float xCase)
 	// vr_sgib_test_m = VR_SmallGib_TestTarget(self);
 	G->vr_sgib_test_m = qc::VR_SmallGib_TestTarget (G->self);
 	// float n = cvar_hget(cvarh_vr_smallgibs_test_n);
-	n = qbi::cvar_hget (G->cvarh_vr_smallgibs_test_n);
+	float n = qbi::cvar_hget (G->cvarh_vr_smallgibs_test_n);
 	// n = n > 0 ? n : 200;
 	n = n > 0.0f ? n : 200.0f;
 	// float dmg = cvar_hget(cvarh_vr_smallgibs_test_dmg);
-	dmg = qbi::cvar_hget (G->cvarh_vr_smallgibs_test_dmg);
+	float dmg = qbi::cvar_hget (G->cvarh_vr_smallgibs_test_dmg);
 	// dmg = dmg > 0 ? dmg : 35;
 	dmg = dmg > 0.0f ? dmg : 35.0f;
 	// entity m = vr_sgib_test_m;
-	m = G->vr_sgib_test_m.ofs ();
+	int m = G->vr_sgib_test_m.ofs ();
 	// if(xCase == 15)
 	if (xCase == 15.0f)
 	{
 		// float wd = cvar_hget(cvarh_vr_smallgibs_test_dist);
-		wd = qbi::cvar_hget (G->cvarh_vr_smallgibs_test_dist);
+		float wd = qbi::cvar_hget (G->cvarh_vr_smallgibs_test_dist);
 		// wd = wd > 0 ? wd : 64;
 		wd = wd > 0.0f ? wd : 64.0f;
 		// makevectors('0 1 0' * self.v_viewangle_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->v_viewangle.y);
 		// vector weye = self.origin + '0 0 16';
-		weye = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
+		glm::vec3 weye = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
 		// traceline(weye, weye + v_forward * 2048, TRUE, self);
 		bi::traceline (weye, weye + (G->v_forward * 2048.0f), 1.0f, G->self);
 		// float wfrac = trace_fraction;
-		wfrac = G->trace_fraction;
+		float wfrac = G->trace_fraction;
 		// vector wto = self.origin + v_forward * max(0, 2048 * trace_fraction - wd - 16);
-		wto = E (G->self)->origin + (G->v_forward * qbi::max_ (0.0f, ((2048.0f * G->trace_fraction) - wd) - 16.0f));
+		glm::vec3 wto = E (G->self)->origin +
+		                (G->v_forward * qbi::max_ (0.0f, ((2048.0f * G->trace_fraction) - wd) - 16.0f));
 		// tracebox(self.origin + '0 0 2', self.mins, self.maxs, wto + '0 0 2', TRUE, self); // (off the floor)
 		bi::tracebox (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 2.0f),
 		              E (G->self)->mins,
@@ -1896,7 +1828,7 @@ void VR_SmallGib_TestStart (float xCase)
 	if (xCase == 20.0f)
 	{
 		// entity mon = spawn();
-		mon = bi::spawn ().ofs ();
+		int mon = bi::spawn ().ofs ();
 		// setorigin(mon, self.origin + '0 0 1' * cvar_hget(cvarh_vr_smallgibs_test_dist) * 2);
 		bi::setorigin (Ent (mon),
 		               E (G->self)->origin +
@@ -1941,7 +1873,7 @@ void VR_SmallGib_TestStart (float xCase)
 	if (xCase == 18.0f)
 	{
 		// entity spot = spawn();
-		spot = bi::spawn ().ofs ();
+		int spot = bi::spawn ().ofs ();
 		// setorigin(spot, self.origin);
 		bi::setorigin (Ent (spot), E (G->self)->origin);
 		// entity oself18 = self;
@@ -1955,12 +1887,9 @@ void VR_SmallGib_TestStart (float xCase)
 		// vr_sgib_test_g = world;
 		G->vr_sgib_test_g = G->world;
 		// for(entity lg = nextent(world); lg != world; lg = nextent(lg))
-		lg = bi::nextent (G->world).ofs ();
-		for (;;)
+		int lg = bi::nextent (G->world).ofs ();
+		while (frame.turn () && (lg != G->world.ofs ()))
 		{
-			frame.loop ();
-			if (!(lg != G->world.ofs ()))
-				break;
 			// if(lg.vr_gib && lg.vr_gib_made == time && lg.carry_player == world)
 			if (E (lg)->vr_gib && (E (lg)->vr_gib_made == G->time) && (E (lg)->carry_player == G->world))
 			{
@@ -2018,7 +1947,7 @@ void VR_SmallGib_TestStart (float xCase)
 		// vector feet = (m.absmin + m.absmax) * 0.5;
 		feet = (E (m)->absmin + E (m)->absmax) * 0.5f;
 		// vector from = self.origin + '0 0 22';
-		from = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
+		glm::vec3 from = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
 		// if(xCase == 16 || xCase == 19)
 		if ((xCase == 16.0f) || (xCase == 19.0f))
 		{
@@ -2086,13 +2015,13 @@ void VR_SmallGib_TestStart (float xCase)
 	else if (xCase == 2.0f)
 	{
 		// VR_SmallGib_TestBlasts(m, 14, cvar_hget(cvarh_vr_dmg_super_shotgun), '0.035 0.025 0', n, "super shotgun");
-		t91 = qbi::cvar_hget (G->cvarh_vr_dmg_super_shotgun);
+		float t91 = qbi::cvar_hget (G->cvarh_vr_dmg_super_shotgun);
 		qc::VR_SmallGib_TestBlasts (Ent (m), 14.0f, t91, glm::vec3 (0.0350000001f, 0.0250000004f, 0.0f), n, qstr::super_shotgun);
 		// else if(xCase == 3 || xCase == 5)
 	}
 	else
 	{
-		t4 = xCase == 5.0f;
+		float t4 = xCase == 5.0f;
 		if ((xCase == 3.0f) || t4)
 		{
 			// if(xCase == 5)
@@ -2102,7 +2031,7 @@ void VR_SmallGib_TestStart (float xCase)
 				n = qbi::ceil (n / 4.0f);
 			}
 			// entity spk = spawn();
-			spk = bi::spawn ().ofs ();
+			int spk = bi::spawn ().ofs ();
 			// spk.classname = "spike";
 			Ent (spk).set (&qfields::classname, qstr::spike);
 			// setorigin(spk, (m.absmin + m.absmax) * 0.5 + normalize(self.origin - m.origin) * 16);
@@ -2212,11 +2141,11 @@ void VR_SmallGib_TestStart (float xCase)
 			// makevectors('0 1 0' * self.v_viewangle_y);
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->v_viewangle.y);
 			// vector at = self.origin + v_forward * 48;
-			at = E (G->self)->origin + (G->v_forward * 48.0f);
+			glm::vec3 at = E (G->self)->origin + (G->v_forward * 48.0f);
 			// vr_sgib_test_a = vr_sgib_made;
 			G->vr_sgib_test_a = G->vr_sgib_made;
 			// entity oself = self;
-			oself = G->self.ofs ();
+			int oself = G->self.ofs ();
 			// self = spawn();
 			G->self = Ent (bi::spawn ().ofs ());
 			// setorigin(self, at);
@@ -2241,13 +2170,10 @@ void VR_SmallGib_TestStart (float xCase)
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->v_viewangle.y);
 			// for(float k = 0; k < 15; k++)
 			k = 0.0f;
-			for (;;)
+			while (frame.turn () && (k < 15.0f))
 			{
-				frame.loop ();
-				if (!(k < 15.0f))
-					break;
 				// VR_SmallGib_Spawn(self.origin + v_forward * 64 + v_right * (k * 4 - 28) + '0 0 8', '0 0 0', world);
-				v0 = E (G->self)->origin + (G->v_forward * 64.0f);
+				glm::vec3 v0 = E (G->self)->origin + (G->v_forward * 64.0f);
 				qc::VR_SmallGib_Spawn ((v0 + (G->v_right * ((k * 4.0f) - 28.0f))) + glm::vec3 (0.0f, 0.0f, 8.0f),
 				                       glm::vec3 (0.0f, 0.0f, 0.0f),
 				                       G->world);
@@ -2255,16 +2181,13 @@ void VR_SmallGib_TestStart (float xCase)
 				k = k + 1.0f;
 			}
 			// float lowest = 0;
-			lowest = 0.0f;
+			float lowest = 0.0f;
 			// float firstFive = 0;
-			firstFive = 0.0f;
+			float firstFive = 0.0f;
 			// for(float s = 0; s < 256; s++)
-			s = 0.0f;
-			for (;;)
+			float s = 0.0f;
+			while (frame.turn () && (s < 256.0f))
 			{
-				frame.loop ();
-				if (!(s < 256.0f))
-					break;
 				// if(VR_SmallGib_SlotLive(s))
 				if (qc::VR_SmallGib_SlotLive (s) != 0.0f)
 				{
@@ -2280,7 +2203,7 @@ void VR_SmallGib_TestStart (float xCase)
 						lowest = game::at (G->vr_sgib_ringid, s);
 					}
 					// if(vr_sgib_ringid[s] < vr_sgib_test_a + 5)
-					t95 = game::at (G->vr_sgib_ringid, s);
+					float t95 = game::at (G->vr_sgib_ringid, s);
 					if (t95 < (G->vr_sgib_test_a + 5.0f))
 					{
 						// firstFive++;
@@ -2291,7 +2214,7 @@ void VR_SmallGib_TestStart (float xCase)
 				s = s + 1.0f;
 			}
 			// VR_SmallGib_Count(), lowest, vr_sgib_test_a, firstFive));
-			t96 = qc::VR_SmallGib_Count ();
+			float t96 = qc::VR_SmallGib_Count ();
 			bi::bprint (bi::sprintf (qstr::sgibtest_cap_made_15_at_most, t96, lowest, G->vr_sgib_test_a, firstFive));
 			// cvar_set("vr_smallgibs_max", "40");
 			bi::cvar_set (qstr::vr_smallgibs_max, qstr::n40);
@@ -2304,10 +2227,10 @@ void VR_SmallGib_TestStart (float xCase)
 			// cvar_set("vr_smallgibs_time", "1");
 			bi::cvar_set (qstr::vr_smallgibs_time, qstr::n1);
 			// entity g = VR_SmallGib_Spawn(VRGetHandPos(cVR_OffHand), '0 0 0', world);
-			g_ = qc::VR_SmallGib_Spawn ((E (G->self)->handpos * 0.0f) + (E (G->self)->offhandpos * 1.0f),
-			                            glm::vec3 (0.0f, 0.0f, 0.0f),
-			                            G->world)
-			         .ofs ();
+			int g_ = qc::VR_SmallGib_Spawn ((E (G->self)->handpos * 0.0f) + (E (G->self)->offhandpos * 1.0f),
+			                                glm::vec3 (0.0f, 0.0f, 0.0f),
+			                                G->world)
+			             .ofs ();
 			// vr_sgib_test_g = g;
 			G->vr_sgib_test_g = Ent (g_);
 			// vr_sgib_test_id = g.vr_sgib_id;
@@ -2326,18 +2249,15 @@ void VR_SmallGib_TestStart (float xCase)
 		else if (xCase == 12.0f)
 		{
 			// float bestFrac = 2;
-			bestFrac = 2.0f;
+			float bestFrac = 2.0f;
 			// vector wallDir = '0 0 0';
-			wallDir = glm::vec3 (0.0f, 0.0f, 0.0f);
+			glm::vec3 wallDir = glm::vec3 (0.0f, 0.0f, 0.0f);
 			// vector eye = self.origin + '0 0 16';
-			eye = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
+			glm::vec3 eye = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
 			// for(float yaw = 0; yaw < 360; yaw = yaw + 90)
-			yaw = 0.0f;
-			for (;;)
+			float yaw = 0.0f;
+			while (frame.turn () && (yaw < 360.0f))
 			{
-				frame.loop ();
-				if (!(yaw < 360.0f))
-					break;
 				// makevectors('0 1 0' * yaw);
 				bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * yaw);
 				// traceline(eye, eye + v_forward * 400, TRUE, self);
@@ -2366,18 +2286,15 @@ void VR_SmallGib_TestStart (float xCase)
 			// cvar_set("vr_gore_stick_thrown", "1");
 			bi::cvar_set (qstr::vr_gore_stick_thrown, qstr::n1);
 			// vector wall = eye + wallDir * (400 * bestFrac);
-			wall = eye + (wallDir * (400.0f * bestFrac));
+			glm::vec3 wall = eye + (wallDir * (400.0f * bestFrac));
 			// makevectors(vectoangles(wallDir));
 			bi::makevectors (bi::vectoangles (wallDir));
 			// for(float w = 0; w < 3; w++)
-			w = 0.0f;
-			for (;;)
+			float w = 0.0f;
+			while (frame.turn () && (w < 3.0f))
 			{
-				frame.loop ();
-				if (!(w < 3.0f))
-					break;
 				// vector from = wall - wallDir * 48 + v_right * (w * 24 - 24);
-				from_77550 = (wall - (wallDir * 48.0f)) + (G->v_right * ((w * 24.0f) - 24.0f));
+				glm::vec3 from_77550 = (wall - (wallDir * 48.0f)) + (G->v_right * ((w * 24.0f) - 24.0f));
 				// if(w == 1)
 				if (w == 1.0f)
 				{
@@ -2441,33 +2358,30 @@ void VR_SmallGib_TestStart (float xCase)
 		else if (xCase == 11.0f)
 		{
 			// float cnt = 0, rigid = 0, asleep = 0, stuck = 0, held = 0, brains = 0;
-			cnt = 0.0f;
-			rigid = 0.0f;
-			asleep = 0.0f;
-			stuck = 0.0f;
-			held = 0.0f;
-			brains = 0.0f;
+			float cnt = 0.0f;
+			float rigid = 0.0f;
+			float asleep = 0.0f;
+			float stuck = 0.0f;
+			float held = 0.0f;
+			float brains = 0.0f;
 			// float sz = 0, szMin = 1000, szMax = 0, last = 0;
-			sz = 0.0f;
-			szMin = 1000.0f;
-			szMax = 0.0f;
-			last = 0.0f;
+			float sz = 0.0f;
+			float szMin = 1000.0f;
+			float szMax = 0.0f;
+			float last = 0.0f;
 			// for(float r = 0; r < 256; r++)
-			r = 0.0f;
-			for (;;)
+			float r = 0.0f;
+			while (frame.turn () && (r < 256.0f))
 			{
-				frame.loop ();
-				if (!(r < 256.0f))
-					break;
 				// if(VR_SmallGib_SlotLive(r))
 				if (qc::VR_SmallGib_SlotLive (r) != 0.0f)
 				{
 					// entity q = vr_sgib_ring[r];
-					q = game::at (G->vr_sgib_ring, r);
+					int q = game::at (G->vr_sgib_ring, r);
 					// vector qd = q.absmax - q.absmin;
-					qd = E (q)->absmax - E (q)->absmin;
+					glm::vec3 qd = E (q)->absmax - E (q)->absmin;
 					// float qs = max(qd_x, max(qd_y, qd_z));
-					qs = qbi::max_ (qd.x, qbi::max_ (qd.y, qd.z));
+					float qs = qbi::max_ (qd.x, qbi::max_ (qd.y, qd.z));
 					// cnt++;
 					cnt = cnt + 1.0f;
 					// last = r;
@@ -2494,7 +2408,7 @@ void VR_SmallGib_TestStart (float xCase)
 			}
 			// cnt, vr_sgib_made, szMin, szMax, sz / max(1, cnt), VR_SmallGib_RockSize()));
 			t0 = sz / qbi::max_ (1.0f, cnt);
-			t99 = qc::VR_SmallGib_RockSize ();
+			float t99 = qc::VR_SmallGib_RockSize ();
 			bi::bprint (bi::sprintf (qstr::sgibtest_d_small_gibs_d_made, cnt, G->vr_sgib_made, szMin, szMax, t0, t99));
 			// bprint(sprintf("sgibtest: %d of them brain chunks (%d made)\n", brains, vr_sgib_brains_made));
 			bi::bprint (bi::sprintf (qstr::sgibtest_d_of_them_brain_chunks, brains, G->vr_sgib_brains_made));
@@ -2517,14 +2431,14 @@ void VR_SmallGib_TestStart (float xCase)
 			// makevectors('0 1 0' * self.v_viewangle_y);
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->v_viewangle.y);
 			// float b0 = vr_sgib_brains_made;
-			b0 = G->vr_sgib_brains_made;
+			float b0 = G->vr_sgib_brains_made;
 			// float bd = cvar_hget(cvarh_vr_smallgibs_test_dist);
-			bd = qbi::cvar_hget (G->cvarh_vr_smallgibs_test_dist);
+			float bd = qbi::cvar_hget (G->cvarh_vr_smallgibs_test_dist);
 			// bd = bd > 0 ? bd : 40;
 			bd = bd > 0.0f ? bd : 40.0f;
 			// VR_SmallGib_BurstOf(self.origin + v_forward * bd + '0 0 6', '0 0 0', floor(max(0, cvar_hget(cvarh_vr_smallgibs_brains_pop)) + 0.5), TRUE, world);
-			v3 = (E (G->self)->origin + (G->v_forward * bd)) + glm::vec3 (0.0f, 0.0f, 6.0f);
-			t101 = qbi::floor (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_brains_pop)) + 0.5f);
+			glm::vec3 v3 = (E (G->self)->origin + (G->v_forward * bd)) + glm::vec3 (0.0f, 0.0f, 6.0f);
+			float t101 = qbi::floor (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_brains_pop)) + 0.5f);
 			qc::VR_SmallGib_BurstOf (v3, glm::vec3 (0.0f, 0.0f, 0.0f), t101, 1.0f, G->world);
 			// bprint(sprintf("sgibtest: brain chunks ahead: %d (Head Pop %.0f)\n", vr_sgib_brains_made - b0,
 			// cvar_hget(cvarh_vr_smallgibs_brains_pop)));
@@ -2572,12 +2486,9 @@ void VR_SmallGib_TestStart (float xCase)
 			// vr_gst_k = 0;
 			G->vr_gst_k = 0.0f;
 			// for(float gc = 0; gc < 54; gc++)
-			gc = 0.0f;
-			for (;;)
+			float gc = 0.0f;
+			while (frame.turn () && (gc < 54.0f))
 			{
-				frame.loop ();
-				if (!(gc < 54.0f))
-					break;
 				// vr_gst_stuck[gc] = 0;
 				game::ref (G->vr_gst_stuck, gc) = 0.0f;
 				// vr_gst_burst[gc] = 0;
@@ -2604,18 +2515,15 @@ void VR_SmallGib_TestStart (float xCase)
 		else if (xCase == 26.0f)
 		{
 			// vector feet = self.origin + '0 0 1' * self.mins_z + '0 0 4';
-			feet_77576 = (E (G->self)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * E (G->self)->mins.z)) +
-			             glm::vec3 (0.0f, 0.0f, 4.0f);
+			glm::vec3 feet_77576 = (E (G->self)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * E (G->self)->mins.z)) +
+			                       glm::vec3 (0.0f, 0.0f, 4.0f);
 			// for(float uf = 0; uf < 5; uf++)
-			uf = 0.0f;
-			for (;;)
+			float uf = 0.0f;
+			while (frame.turn () && (uf < 5.0f))
 			{
-				frame.loop ();
-				if (!(uf < 5.0f))
-					break;
 				// vector ufd = '1 0 0' * cos(uf * 72) + '0 1 0' * sin(uf * 72);
-				ufd = (glm::vec3 (1.0f, 0.0f, 0.0f) * qbi::cos (uf * 72.0f)) +
-				      (glm::vec3 (0.0f, 1.0f, 0.0f) * qbi::sin (uf * 72.0f));
+				glm::vec3 ufd = (glm::vec3 (1.0f, 0.0f, 0.0f) * qbi::cos (uf * 72.0f)) +
+				                (glm::vec3 (0.0f, 1.0f, 0.0f) * qbi::sin (uf * 72.0f));
 				// VR_SmallGib_SpawnAs(feet + ufd * 6, '0 0 0', world, uf >= 3);
 				qc::VR_SmallGib_SpawnAs (feet_77576 + (ufd * 6.0f), glm::vec3 (0.0f, 0.0f, 0.0f), G->world, float (uf >= 3.0f));
 				// }
@@ -2631,15 +2539,15 @@ void VR_SmallGib_TestStart (float xCase)
 	if (xCase == 14.0f)
 	{
 		// float crowd = cvar_hget(cvarh_vr_smallgibs_test_crowd);
-		crowd = qbi::cvar_hget (G->cvarh_vr_smallgibs_test_crowd);
+		float crowd = qbi::cvar_hget (G->cvarh_vr_smallgibs_test_crowd);
 		// crowd = crowd > 0 ? crowd : 24;
 		crowd = crowd > 0.0f ? crowd : 24.0f;
 		// entity p = self;
-		p = G->self.ofs ();
+		int p = G->self.ofs ();
 		// makevectors('0 1 0' * p.v_viewangle_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_viewangle.y);
 		// vector c = p.origin + v_forward * 160;
-		c = E (p)->origin + (G->v_forward * 160.0f);
+		glm::vec3 c = E (p)->origin + (G->v_forward * 160.0f);
 		// vr_sgib_test_e = spawn();
 		G->vr_sgib_test_e = Ent (bi::spawn ().ofs ());
 		// setorigin(vr_sgib_test_e, c);
@@ -2647,20 +2555,17 @@ void VR_SmallGib_TestStart (float xCase)
 		// vr_sgib_test_a = vr_sgib_made;
 		G->vr_sgib_test_a = G->vr_sgib_made;
 		// for(float i = 0; i < crowd * 1.5; i++)
-		i = 0.0f;
-		for (;;)
+		float i = 0.0f;
+		while (frame.turn () && (i < (crowd * 1.5f)))
 		{
-			frame.loop ();
-			if (!(i < (crowd * 1.5f)))
-				break;
 			// float ring = floor(i / 12);
-			ring = qbi::floor (i / 12.0f);
+			float ring = qbi::floor (i / 12.0f);
 			// float ang = (i - ring * 12) * 30 + ring * 15;
-			ang = ((i - (ring * 12.0f)) * 30.0f) + (ring * 15.0f);
+			float ang = ((i - (ring * 12.0f)) * 30.0f) + (ring * 15.0f);
 			// makevectors('0 1 0' * ang);
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * ang);
 			// vector at = c + v_forward * (40 + ring * 36);
-			at_77592 = c + (G->v_forward * (40.0f + (ring * 36.0f)));
+			glm::vec3 at_77592 = c + (G->v_forward * (40.0f + (ring * 36.0f)));
 			// if(i - floor(i / 3) * 3 == 2)
 			if ((i - (qbi::floor (i / 3.0f) * 3.0f)) == 2.0f)
 			{
@@ -2675,7 +2580,7 @@ void VR_SmallGib_TestStart (float xCase)
 			}
 			else
 			{
-				made = qc::VR_Test_Spawn (Ent (p), 0.0f, at_77592, -1.0f).ofs ();
+				int made = qc::VR_Test_Spawn (Ent (p), 0.0f, at_77592, -1.0f).ofs ();
 				// if(made)
 				if (made)
 				{
@@ -2746,11 +2651,6 @@ void VR_SmallGib_TraceFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TraceFrame);
-	float t90;
-	float t2;
-	float i, age, sp, at, t0;
-	int g_;
-	glm::vec3 d;
 	// if(!cvar_hget(cvarh_vr_smallgibs_trace))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_smallgibs_trace)))
 	{
@@ -2758,12 +2658,9 @@ void VR_SmallGib_TraceFrame ()
 		return;
 	}
 	// for(float i = 0; i < 256; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 256.0f))
 	{
-		frame.loop ();
-		if (!(i < 256.0f))
-			break;
 		// if(!VR_SmallGib_SlotLive(i))
 		if (!QI (qc::VR_SmallGib_SlotLive (i)))
 		{
@@ -2772,7 +2669,7 @@ void VR_SmallGib_TraceFrame ()
 		}
 		else
 		{
-			g_ = game::at (G->vr_sgib_ring, i);
+			int g_ = game::at (G->vr_sgib_ring, i);
 			// if(g.vr_sgib_tdone)
 			if (E (g_)->vr_sgib_tdone != 0.0f)
 			{
@@ -2781,9 +2678,9 @@ void VR_SmallGib_TraceFrame ()
 			}
 			else
 			{
-				age = G->time - E (g_)->vr_sgib;
+				float age = G->time - E (g_)->vr_sgib;
 				// float sp = vlen(g.velocity);
-				sp = qbi::vlen (E (g_)->velocity);
+				float sp = qbi::vlen (E (g_)->velocity);
 				// if(sp > g.vr_sgib_tpeak)
 				if (sp > E (g_)->vr_sgib_tpeak)
 				{
@@ -2808,23 +2705,22 @@ void VR_SmallGib_TraceFrame ()
 				// g.vr_sgib_tlast = sp;
 				Ent (g_).set (&qfields::vr_sgib_tlast, sp);
 				// float at = VR_SmallGib_TraceAge(g.vr_sgib_tstep);
-				at = qc::VR_SmallGib_TraceAge (E (g_)->vr_sgib_tstep);
+				float at = qc::VR_SmallGib_TraceAge (E (g_)->vr_sgib_tstep);
 				// if(at > 0 && age >= at)
 				if ((at > 0.0f) && (age >= at))
 				{
 					// g.vr_sgib_tstep = g.vr_sgib_tstep + 1;
-					t2 = QF (QCPP_ADDRESS (g_, fld::vr_sgib_tstep, 276690));
-					QCPP_STOREP (QI (t2), QI (E (g_)->vr_sgib_tstep + 1.0f));
+					QSETF (g_, fld::vr_sgib_tstep, 276690, E (g_)->vr_sgib_tstep + 1.0f);
 					// vector d = g.origin - g.vr_sgib_org;
-					d = E (g_)->origin - E (g_)->vr_sgib_org;
+					glm::vec3 d = E (g_)->origin - E (g_)->vr_sgib_org;
 					// if(at >= 2.5)
 					if (at >= 2.5f)
 					{
 						// g.vr_sgib_tdone = TRUE;
 						Ent (g_).set (&qfields::vr_sgib_tdone, 1.0f);
 						// g.vr_sgib_id, vlen(d), vlen(d - '0 0 1' * d_z), g.vr_sgib_tpeak, g.vr_sgib_tpeakt, g.vr_sgib_sit));
-						t0 = qbi::vlen (d);
-						t90 = qbi::vlen (d - (glm::vec3 (0.0f, 0.0f, 1.0f) * d.z));
+						float t0 = qbi::vlen (d);
+						float t90 = qbi::vlen (d - (glm::vec3 (0.0f, 0.0f, 1.0f) * d.z));
 						bi::bprint (bi::sprintf (qstr::sgibtrace_g_done_lay_1f_units,
 						                         E (g_)->vr_sgib_id,
 						                         t0,
@@ -2854,23 +2750,17 @@ float VR_SmallGib_TestUnderfoot (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestUnderfoot);
-	float n;
-	int g_;
-	glm::vec3 feet, d;
 	// vector feet = self.origin + '0 0 1' * self.mins_z;
-	feet = self->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->mins.z);
+	glm::vec3 feet = self->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->mins.z);
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// for(entity g = findradius(feet, 40); g; g = g.chain)
 	RadiusList inRange (feet, 40.0f);
-	g_ = inRange.next ();
-	for (;;)
+	int g_ = inRange.next ();
+	while (frame.turn () && g_)
 	{
-		frame.loop ();
-		if (!g_)
-			break;
 		// vector d = (g.absmin + g.absmax) * 0.5 - feet;
-		d = ((E (g_)->absmin + E (g_)->absmax) * 0.5f) - feet;
+		glm::vec3 d = ((E (g_)->absmin + E (g_)->absmax) * 0.5f) - feet;
 		// if(g.vr_sgib && g.vr_sgib_id && fabs(d_z) < 12 && vlen('1 0 0' * d_x + '0 1 0' * d_y) < 20)
 		if (E (g_)->vr_sgib && E (g_)->vr_sgib_id && (qbi::fabs (d.z) < 12.0f) &&
 		    (qbi::vlen ((glm::vec3 (1.0f, 0.0f, 0.0f) * d.x) + (glm::vec3 (0.0f, 1.0f, 0.0f) * d.y)) < 20.0f))
@@ -2890,17 +2780,14 @@ void VR_SmallGib_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_TestFrame);
-	float t90, t91, t93, t94, t95, t96;
 	float t1;
-	float ask, t, k, ow, oldWeapon, blasts, i, standing, boxes, burst, live, t0, t2, t3;
-	int p, oself, m, g_, inf, e, e_77527, tg, ternary_77538, g1, g2, g3, pg, ternary_77559;
-	glm::vec3 hm, mid, c, at, eye, pv, mid2, out, o, way, v0;
+	float t0, t2;
 	// VR_SmallGib_TraceFrame();
 	qc::VR_SmallGib_TraceFrame ();
 	// float ask = cvar_hget(cvarh_vr_smallgibs_test);
-	ask = qbi::cvar_hget (G->cvarh_vr_smallgibs_test);
+	float ask = qbi::cvar_hget (G->cvarh_vr_smallgibs_test);
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -2908,7 +2795,7 @@ void VR_SmallGib_TestFrame ()
 		return;
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// self = p;
 	G->self = Ent (p);
 	// if(ask)
@@ -2923,11 +2810,11 @@ void VR_SmallGib_TestFrame ()
 	else if (G->vr_sgib_test != 0.0f)
 	{
 		// float t = time - vr_sgib_test_t;
-		t = G->time - G->vr_sgib_test_t;
+		float t = G->time - G->vr_sgib_test_t;
 		// entity m = vr_sgib_test_m;
-		m = G->vr_sgib_test_m.ofs ();
+		int m = G->vr_sgib_test_m.ofs ();
 		// entity g = vr_sgib_test_g;
-		g_ = G->vr_sgib_test_g.ofs ();
+		int g_ = G->vr_sgib_test_g.ofs ();
 		// if(vr_sgib_test == 26)
 		if (G->vr_sgib_test == 26.0f)
 		{
@@ -2978,16 +2865,16 @@ void VR_SmallGib_TestFrame ()
 		else if (G->vr_sgib_test == 24.0f)
 		{
 			// float k = vr_sgib_test_b - floor(vr_sgib_test_b / 5) * 5;
-			k = G->vr_sgib_test_b - (qbi::floor (G->vr_sgib_test_b / 5.0f) * 5.0f);
+			float k = G->vr_sgib_test_b - (qbi::floor (G->vr_sgib_test_b / 5.0f) * 5.0f);
 			// if(m != world && vr_sgib_test_b < vr_sgib_test_a * 5)
 			if ((m != G->world.ofs ()) && (G->vr_sgib_test_b < (G->vr_sgib_test_a * 5.0f)))
 			{
 				// float ow = self.weapon;
-				ow = E (G->self)->weapon;
+				float ow = E (G->self)->weapon;
 				// vector hm = (m.absmin + m.absmax) * 0.5;
-				hm = (E (m)->absmin + E (m)->absmax) * 0.5f;
+				glm::vec3 hm = (E (m)->absmin + E (m)->absmax) * 0.5f;
 				// entity inf = self;
-				inf = G->self.ofs ();
+				int inf = G->self.ofs ();
 				// if(k == 4)
 				if (k == 4.0f)
 				{
@@ -3058,11 +2945,11 @@ void VR_SmallGib_TestFrame ()
 			if (t < 1.0f)
 			{
 				// float oldWeapon = self.weapon;
-				oldWeapon = E (G->self)->weapon;
+				float oldWeapon = E (G->self)->weapon;
 				// self.weapon = WID_CHAINSAW;
 				game::self ().set (&qfields::weapon, WID_CHAINSAW);
 				// vector mid = (m.absmin + m.absmax) * 0.5;
-				mid = (E (m)->absmin + E (m)->absmax) * 0.5f;
+				glm::vec3 mid = (E (m)->absmin + E (m)->absmax) * 0.5f;
 				// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, mid, normalize(mid - self.origin));
 				qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, mid, qbi::normalize (mid - E (G->self)->origin));
 				// vr_dmg_dealonly = TRUE; // (a chainsaw's tick: VR_Chainsaw_Cut)
@@ -3082,7 +2969,7 @@ void VR_SmallGib_TestFrame ()
 			{
 				t0 = G->vr_sgib_made - G->vr_sgib_test_a;
 				// cvar_hget(cvarh_vr_smallgibs_saw_interval)));
-				t90 = qbi::cvar_hget (G->cvarh_vr_smallgibs_saw_interval);
+				float t90 = qbi::cvar_hget (G->cvarh_vr_smallgibs_saw_interval);
 				bi::bprint (bi::sprintf (qstr::sgibtest_chainsaw_on_s_corpse_d,
 				                         E (m)->classname.bits (),
 				                         E (m)->vr_corpse,
@@ -3103,16 +2990,13 @@ void VR_SmallGib_TestFrame ()
 			if ((G->vr_sgib_test_step == 0.0f) && (t >= 1.0f))
 			{
 				// vector c = vr_sgib_test_e.origin;
-				c = E (G->vr_sgib_test_e)->origin;
+				glm::vec3 c = E (G->vr_sgib_test_e)->origin;
 				// float blasts = max(1, cvar_hget(cvarh_vr_smallgibs_test_blasts));
-				blasts = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_test_blasts));
+				float blasts = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_test_blasts));
 				// for(float i = 0; i < blasts; i++)
-				i = 0.0f;
-				for (;;)
+				float i = 0.0f;
+				while (frame.turn () && (i < blasts))
 				{
-					frame.loop ();
-					if (!(i < blasts))
-						break;
 					// makevectors('0 1 0' * (i * 360 / blasts));
 					bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * ((i * 360.0f) / blasts));
 					// setorigin(vr_sgib_test_e, c + v_forward * (i > 0 ? 64 : 0));
@@ -3140,16 +3024,13 @@ void VR_SmallGib_TestFrame ()
 				if ((G->vr_sgib_test_step == 1.0f) && t1)
 				{
 					// float standing = 0;
-					standing = 0.0f;
+					float standing = 0.0f;
 					// float boxes = 0;
-					boxes = 0.0f;
+					float boxes = 0.0f;
 					// for(entity e = nextent(world); e; e = nextent(e))
-					e = bi::nextent (G->world).ofs ();
-					for (;;)
+					int e = bi::nextent (G->world).ofs ();
+					while (frame.turn () && e)
 					{
-						frame.loop ();
-						if (!e)
-							break;
 						// if(e.classname == "monster_army" && e.health > 0)
 						t0 = QCPP_SEQ (E (e)->classname, qstr::monster_army);
 						if (QI (t0))
@@ -3194,15 +3075,12 @@ void VR_SmallGib_TestFrame ()
 				G->vr_sgib_test_b = G->vr_sgib_brains_made;
 				// entity e = findradius(g.origin, 400);
 				RadiusList inRange (E (g_)->origin, 400.0f);
-				e_77527 = inRange.next ();
+				int e_77527 = inRange.next ();
 				// float burst = 0;
-				burst = 0.0f;
+				float burst = 0.0f;
 				// while(e)
-				for (;;)
+				while (frame.turn () && e_77527)
 				{
-					frame.loop ();
-					if (!e_77527)
-						break;
 					// if(e.vr_gib && !e.vr_sgib && e.th_die == VR_Gib_Die)
 					if (E (e_77527)->vr_gib && !E (e_77527)->vr_sgib &&
 					    (E (e_77527)->th_die == game::Fn (fnum::VR_Gib_Die)))
@@ -3218,11 +3096,11 @@ void VR_SmallGib_TestFrame ()
 				// }
 				// burst, vr_sgib_made - vr_sgib_test_a, cvar_hget(cvarh_vr_smallgibs_burst), vr_sgib_brains_made - vr_sgib_test_b,
 				t0 = G->vr_sgib_made - G->vr_sgib_test_a;
-				t91 = qbi::cvar_hget (G->cvarh_vr_smallgibs_burst);
+				float t91 = qbi::cvar_hget (G->cvarh_vr_smallgibs_burst);
 				t1 = G->vr_sgib_brains_made - G->vr_sgib_test_b;
 				// cvar_hget(cvarh_vr_smallgibs_brains_burst), cvar_hget(cvarh_vr_smallgibs_brains)));
 				t2 = t91;
-				t3 = qbi::cvar_hget (G->cvarh_vr_smallgibs_brains_burst);
+				float t3 = qbi::cvar_hget (G->cvarh_vr_smallgibs_brains_burst);
 				bi::bprint (bi::sprintf (qstr::sgibtest_burst_d_large_gibs_and,
 				                         burst,
 				                         t0,
@@ -3238,7 +3116,7 @@ void VR_SmallGib_TestFrame ()
 		else if (G->vr_sgib_test == 9.0f)
 		{
 			// float live = g != world && g.vr_sgib_id == vr_sgib_test_id;
-			live = (g_ != G->world.ofs ()) && (E (g_)->vr_sgib_id == G->vr_sgib_test_id);
+			float live = (g_ != G->world.ofs ()) && (E (g_)->vr_sgib_id == G->vr_sgib_test_id);
 			// if(vr_sgib_test_step == 0 && t >= 2.9)
 			if ((G->vr_sgib_test_step == 0.0f) && (t >= 2.9000001f))
 			{
@@ -3288,7 +3166,7 @@ void VR_SmallGib_TestFrame ()
 		else if (G->vr_sgib_test == 18.0f)
 		{
 			// entity tg = vr_sgib_test_g;
-			tg = G->vr_sgib_test_g.ofs ();
+			int tg = G->vr_sgib_test_g.ofs ();
 			// if(vr_sgib_test_step == 0 && t >= 1 && tg != world && tg.vr_gib)
 			if ((G->vr_sgib_test_step == 0.0f) && (t >= 1.0f) && (tg != G->world.ofs ()) && E (tg)->vr_gib)
 			{
@@ -3309,9 +3187,9 @@ void VR_SmallGib_TestFrame ()
 				// tg.carry_letgo_time = time;
 				Ent (tg).set (&qfields::carry_letgo_time, G->time);
 				// vector at = (vr_sgib_test_m.absmin + vr_sgib_test_m.absmax) * 0.5;
-				at = (E (G->vr_sgib_test_m)->absmin + E (G->vr_sgib_test_m)->absmax) * 0.5f;
+				glm::vec3 at = (E (G->vr_sgib_test_m)->absmin + E (G->vr_sgib_test_m)->absmax) * 0.5f;
 				// vector eye = self.origin + '0 0 22';
-				eye = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
+				glm::vec3 eye = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
 				// eye = eye + normalize(at - eye) * 32; // (ahead of you, out of your box)
 				eye = eye + (qbi::normalize (at - eye) * 32.0f);
 				// setorigin(tg, eye - 0.5 * (tg.mins + tg.maxs));
@@ -3321,7 +3199,7 @@ void VR_SmallGib_TestFrame ()
 				// tg.avelocity = '0 0 0';
 				Ent (tg).set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 				// VR_Carry_Throw(tg, normalize(at - eye) * cvar_hget(cvarh_vr_test_throw_up_speed) * VRMetersToUnits());
-				v0 = qbi::normalize (at - eye);
+				glm::vec3 v0 = qbi::normalize (at - eye);
 				v0 = v0 * qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
 				v0 = v0 * qc::VRMetersToUnits ();
 				qc::VR_Carry_Throw (game::self (), Ent (tg), v0);
@@ -3362,16 +3240,16 @@ void VR_SmallGib_TestFrame ()
 				if (t >= (G->vr_sgib_test == 19.0f ? 4.0f : 2.0f))
 				{
 					// vr_sgib_test == 16 ? "a blow" : vr_sgib_test == 17 ? "shotgun blasts" : "killed, not gibbed", vr_sgib_test_a - self.health,
-					ternary_77538 = G->vr_sgib_test == 16.0f
-					                    ? qstr::a_blow.id ()
-					                    : (G->vr_sgib_test == 17.0f ? qstr::shotgun_blasts.id ()
-					                                                : qstr::killed_not_gibbed.id ());
+					int ternary_77538 = G->vr_sgib_test == 16.0f
+					                        ? qstr::a_blow.id ()
+					                        : (G->vr_sgib_test == 17.0f ? qstr::shotgun_blasts.id ()
+					                                                    : qstr::killed_not_gibbed.id ());
 					t0 = G->vr_sgib_test_a - E (G->self)->health;
 					// vr_sgib_test_b - VR_SmallGib_TestNearHealth(self, world), vr_fling_gibhits, vr_fling_gibspared,
-					t93 = qc::VR_SmallGib_TestNearHealth (G->self, G->world);
+					float t93 = qc::VR_SmallGib_TestNearHealth (G->self, G->world);
 					t1 = G->vr_sgib_test_b - t93;
 					// cvar_hget(cvarh_vr_gib_spawn_harmless)));
-					t94 = qbi::cvar_hget (G->cvarh_vr_gib_spawn_harmless);
+					float t94 = qbi::cvar_hget (G->cvarh_vr_gib_spawn_harmless);
 					bi::bprint (bi::sprintf (qstr::sgibtest_underfoot_s_you_lost_0f,
 					                         ternary_77538,
 					                         t0,
@@ -3383,7 +3261,7 @@ void VR_SmallGib_TestFrame ()
 					// cvar_hget(cvarh_vr_prop_drop_falls_only), cvar_hget(cvarh_vr_prop_drop_pass_inside)));
 					t0 = qbi::cvar_hget (G->cvarh_vr_prop_drop_grace);
 					t1 = qbi::cvar_hget (G->cvarh_vr_prop_drop_falls_only);
-					t95 = qbi::cvar_hget (G->cvarh_vr_prop_drop_pass_inside);
+					float t95 = qbi::cvar_hget (G->cvarh_vr_prop_drop_pass_inside);
 					bi::bprint (bi::sprintf (qstr::sgibtest_underfoot_drops_flung_hits_on,
 					                         G->vr_fling_drophits,
 					                         G->vr_fling_dropspared,
@@ -3407,18 +3285,18 @@ void VR_SmallGib_TestFrame ()
 				if (t >= 1.0f)
 				{
 					// entity g1 = vr_sgib_test_g;
-					g1 = G->vr_sgib_test_g.ofs ();
+					int g1 = G->vr_sgib_test_g.ofs ();
 					// entity g2 = vr_sgib_test_m;
-					g2 = G->vr_sgib_test_m.ofs ();
+					int g2 = G->vr_sgib_test_m.ofs ();
 					// entity g3 = vr_sgib_test_e;
-					g3 = G->vr_sgib_test_e.ofs ();
+					int g3 = G->vr_sgib_test_e.ofs ();
 					// g1.vr_gib_stuck != 0, !g1.vr_gib, g2.vr_gib_stuck != 0));
 					bi::bprint (bi::sprintf (qstr::sgibtest_thrown_into_a_wall_a,
 					                         float (E (g1)->vr_gib_stuck != 0.0f),
 					                         float (!E (g1)->vr_gib),
 					                         float (E (g2)->vr_gib_stuck != 0.0f)));
 					// cvar_hget(cvarh_vr_gib_splat_speed), g3.vr_gib_stuck != 0, !g3.vr_gib));
-					t96 = qbi::cvar_hget (G->cvarh_vr_gib_splat_speed);
+					float t96 = qbi::cvar_hget (G->cvarh_vr_gib_splat_speed);
 					bi::bprint (bi::sprintf (qstr::sgibtest_thrown_into_a_wall_a_2,
 					                         t96,
 					                         float (E (g3)->vr_gib_stuck != 0.0f),
@@ -3433,15 +3311,12 @@ void VR_SmallGib_TestFrame ()
 			else if (G->vr_sgib_test == 13.0f)
 			{
 				// entity pg = find(world, classname, "vr_smallgib");
-				pg = bi::find (G->world, fld::classname, qstr::vr_smallgib).ofs ();
+				int pg = bi::find (G->world, fld::classname, qstr::vr_smallgib).ofs ();
 				// while(pg)
-				for (;;)
+				while (frame.turn () && pg)
 				{
-					frame.loop ();
-					if (!pg)
-						break;
 					// vector pv = pg.velocity;
-					pv = E (pg)->velocity;
+					glm::vec3 pv = E (pg)->velocity;
 					// pv_z = 0;
 					pv.z = 0.0f;
 					// if(pg.vr_sgib_id && time - pg.vr_sgib_born < 1 && pg.carry_player == world && vlen(pv) > pg.vr_sgib_peak)
@@ -3502,9 +3377,9 @@ void VR_SmallGib_TestFrame ()
 						bi::cvar_set (qstr::vr_smallgibs_grace, qstr::n0);
 					}
 					// vector mid2 = (m.absmin + m.absmax) * 0.5;
-					mid2 = (E (m)->absmin + E (m)->absmax) * 0.5f;
+					glm::vec3 mid2 = (E (m)->absmin + E (m)->absmax) * 0.5f;
 					// vector out = normalize(self.origin - m.origin);
-					out = qbi::normalize (E (G->self)->origin - E (m)->origin);
+					glm::vec3 out = qbi::normalize (E (G->self)->origin - E (m)->origin);
 					// out_z = 0;
 					out.z = 0.0f;
 					// g = VR_SmallGib_Spawn(mid2 - out * (m.maxs_x + 6), out * 300 + '0 0 60', m);
@@ -3535,16 +3410,16 @@ void VR_SmallGib_TestFrame ()
 				else if (t >= 0.300000012f)
 				{
 					// vector o = (g.absmin + g.absmax) * 0.5 - (m.absmin + m.absmax) * 0.5;
-					o = ((E (g_)->absmin + E (g_)->absmax) * 0.5f) - ((E (m)->absmin + E (m)->absmax) * 0.5f);
+					glm::vec3 o = ((E (g_)->absmin + E (g_)->absmax) * 0.5f) - ((E (m)->absmin + E (m)->absmax) * 0.5f);
 					// vector way = normalize(self.origin - m.origin);
-					way = qbi::normalize (E (G->self)->origin - E (m)->origin);
+					glm::vec3 way = qbi::normalize (E (G->self)->origin - E (m)->origin);
 					// way_z = 0;
 					way.z = 0.0f;
 					// cvar_hget(cvarh_vr_smallgibs_grace), vr_sgib_test_b, fabs(o * way), o * way > 0 ? "in front of" : "behind",
 					t0 = qbi::cvar_hget (G->cvarh_vr_smallgibs_grace);
 					t2 = qbi::fabs (qdot (o, way));
 					// fabs(g.velocity * way), g.velocity * way > 0 ? "on" : "back"));
-					ternary_77559 = qdot (o, way) > 0.0f ? qstr::in_front_of.id () : qstr::behind.id ();
+					int ternary_77559 = qdot (o, way) > 0.0f ? qstr::in_front_of.id () : qstr::behind.id ();
 					bi::bprint (bi::sprintf (qstr::sgibtest_grace_2f_from_behind_it,
 					                         t0,
 					                         G->vr_sgib_test_b,

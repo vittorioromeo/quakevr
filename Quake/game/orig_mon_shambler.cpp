@@ -200,8 +200,6 @@ static void sham_smash10_act (Ent)
 {
 	QCPP_VM ();
 	// void() sham_smash10    =[      $smash10,      sham_smash11   ] {
-	float ldmg;
-	int t0;
 	[[maybe_unused]] glm::vec3 delta;
 	// if(!self.enemy)
 	if (!E (G->self)->enemy)
@@ -220,9 +218,9 @@ static void sham_smash10_act (Ent)
 		return;
 	}
 	// ldmg = (random() + random() + random()) * 40;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ldmg = (QF (t0) + qbi::random ()) * 40.0f;
+	float ldmg = (QF (t0) + qbi::random ()) * 40.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// sound(self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
@@ -251,8 +249,6 @@ void ShamClaw (float side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShamClaw);
-	float ldmg;
-	int t0;
 	[[maybe_unused]] glm::vec3 delta;
 	// if(!self.enemy)
 	if (!E (G->self)->enemy)
@@ -271,9 +267,9 @@ void ShamClaw (float side)
 		return;
 	}
 	// ldmg = (random() + random() + random()) * 20;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ldmg = (QF (t0) + qbi::random ()) * 20.0f;
+	float ldmg = (QF (t0) + qbi::random ()) * 20.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// sound(self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
@@ -365,9 +361,8 @@ void sham_melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sham_melee);
-	float chance;
 	// chance = random();
-	chance = qbi::random ();
+	float chance = qbi::random ();
 	// if(chance > 0.6 || self.health == 600)
 	if (chance > 0.600000024f || self->health == 600.0f)
 	{
@@ -395,15 +390,15 @@ void CastLightning ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::CastLightning);
 	achieve::bolt (game::self ());
-	glm::vec3 org, dir, ternary, v0;
+	glm::vec3 ternary;
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// ai_face();
 	qc::ai_face (game::self ());
 	// org = self.origin + '0 0 40';
-	org = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 40.0f);
+	glm::vec3 org = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 40.0f);
 	// dir = VR_AI_Origin(self.enemy) + (self.enemy.vr_prone ? '0 0 0' : '0 0 16') - org; // QVR: lying down, his box's middle
-	v0 = qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
+	glm::vec3 v0 = qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
 	if (E (E (G->self)->enemy)->vr_prone != 0.0f)
 	{
 		ternary = glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -412,7 +407,7 @@ void CastLightning ()
 	{
 		ternary = glm::vec3 (0.0f, 0.0f, 16.0f);
 	}
-	dir = (v0 + ternary) - org;
+	glm::vec3 dir = (v0 + ternary) - org;
 	// dir = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	dir = qc::VR_AimCone_Bend (game::self (), qbi::normalize (dir), qk::VR_AIM_NARROW);
 	// VR_AI_Lightning(org, dir, 600, TE_LIGHTNING1, 10);
@@ -425,7 +420,6 @@ static void sham_magic3_act (Ent self)
 {
 	QCPP_VM ();
 	// void() sham_magic3     =[      $magic3,       sham_magic4    ] {ai_face();self.nextthink = self.nextthink + 0.2;
-	int o;
 	qc::ai_face (self);
 	self.set (&qfields::nextthink, self->nextthink + 0.200000003f);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
@@ -435,7 +429,7 @@ static void sham_magic3_act (Ent self)
 	// self.owner = spawn();
 	self.set (&qfields::owner, bi::spawn ());
 	// o = self.owner;
-	o = self->owner.ofs ();
+	int o = self->owner.ofs ();
 	// setmodel(o, "progs/s_light.mdl");
 	bi::setmodel (Ent (o), qstr::progs_s_light_mdl);
 	// setorigin(o, self.origin);
@@ -593,9 +587,8 @@ void ShamblerDrop ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShamblerDrop);
 	const Ent self = game::self ();
-	int entPlayer;
 	// entPlayer = FindEntPlayerForDrop();
-	entPlayer = qc::FindEntPlayerForDrop ().ofs ();
+	int entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if(entPlayer != world)

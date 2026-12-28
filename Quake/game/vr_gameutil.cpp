@@ -75,14 +75,13 @@ float VR_GameUtil_EnableHoneyExtensions ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GameUtil_EnableHoneyExtensions);
-	float t0;
 	// if(MG_WorldCampaign()) return FALSE;
 	if (qc::MG_WorldCampaign () != 0.0f)
 	{
 		return 0.0f;
 	}
 	// if((VR_GameUtil_InStartMap() && cvar_hget(cvarh_vr_honey_context)) || VR_GameUtil_InHoneyMap())
-	t0 = qc::VR_GameUtil_InStartMap ();
+	float t0 = qc::VR_GameUtil_InStartMap ();
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_honey_context);

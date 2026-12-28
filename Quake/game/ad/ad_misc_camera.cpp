@@ -215,15 +215,14 @@ float ad_camera_check_anglezero (float ad_cam_angle1, float ad_cam_angle2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_camera_check_anglezero);
-	float ad_cam_anglesmall, ad_cam_anglelarge, ad_cam_angledist, ad_cam_anglewrap;
 	// ad_cam_anglelarge = ad_mathlib_max(ad_cam_angle1, ad_cam_angle2);
-	ad_cam_anglelarge = qc::ad_mathlib_max (ad_cam_angle1, ad_cam_angle2);
+	float ad_cam_anglelarge = qc::ad_mathlib_max (ad_cam_angle1, ad_cam_angle2);
 	// ad_cam_anglesmall = ad_mathlib_min(ad_cam_angle1, ad_cam_angle2);
-	ad_cam_anglesmall = qc::ad_mathlib_min (ad_cam_angle1, ad_cam_angle2);
+	float ad_cam_anglesmall = qc::ad_mathlib_min (ad_cam_angle1, ad_cam_angle2);
 	// ad_cam_angledist = ad_cam_anglelarge - ad_cam_anglesmall;
-	ad_cam_angledist = ad_cam_anglelarge - ad_cam_anglesmall;
+	float ad_cam_angledist = ad_cam_anglelarge - ad_cam_anglesmall;
 	// ad_cam_anglewrap = (360 - ad_cam_anglelarge) + ad_cam_anglesmall;
-	ad_cam_anglewrap = (360.0f - ad_cam_anglelarge) + ad_cam_anglesmall;
+	float ad_cam_anglewrap = (360.0f - ad_cam_anglelarge) + ad_cam_anglesmall;
 	// if (ad_cam_anglewrap < ad_cam_angledist) return ad_TRUE;
 	if (ad_cam_anglewrap < ad_cam_angledist)
 	{
@@ -237,15 +236,14 @@ float ad_camera_check_anglezero (float ad_cam_angle1, float ad_cam_angle2)
 float ad_bezier_axis (float ad_baxis_start, float ad_baxis_control, float ad_baxis_end, float ad_baxis_time)
 {
 	const FnFrame frame (fnum::ad_bezier_axis);
-	float ad_baxis_1, ad_baxis_2, ad_baxis_3, ad_baxis_return;
 	// ad_baxis_1 = ((1 - ad_baxis_time) * (1 - ad_baxis_time)) * ad_baxis_start;
-	ad_baxis_1 = ((1.0f - ad_baxis_time) * (1.0f - ad_baxis_time)) * ad_baxis_start;
+	float ad_baxis_1 = ((1.0f - ad_baxis_time) * (1.0f - ad_baxis_time)) * ad_baxis_start;
 	// ad_baxis_2 = ((2 * ad_baxis_time) * (1 - ad_baxis_time)) * ad_baxis_control;
-	ad_baxis_2 = ((2.0f * ad_baxis_time) * (1.0f - ad_baxis_time)) * ad_baxis_control;
+	float ad_baxis_2 = ((2.0f * ad_baxis_time) * (1.0f - ad_baxis_time)) * ad_baxis_control;
 	// ad_baxis_3 = (ad_baxis_time * ad_baxis_time) * ad_baxis_end;
-	ad_baxis_3 = (ad_baxis_time * ad_baxis_time) * ad_baxis_end;
+	float ad_baxis_3 = (ad_baxis_time * ad_baxis_time) * ad_baxis_end;
 	// ad_baxis_return = ad_baxis_1 + ad_baxis_2 + ad_baxis_3;
-	ad_baxis_return = (ad_baxis_1 + ad_baxis_2) + ad_baxis_3;
+	float ad_baxis_return = (ad_baxis_1 + ad_baxis_2) + ad_baxis_3;
 	// return ad_baxis_return;
 	return ad_baxis_return;
 }
@@ -254,10 +252,9 @@ float ad_bezier_axis (float ad_baxis_start, float ad_baxis_control, float ad_bax
 glm::vec3 ad_bezier_curve (glm::vec3 ad_bez_start, glm::vec3 ad_bez_control, glm::vec3 ad_bez_end, float ad_bez_timemax, float ad_bez_timeleft)
 {
 	const FnFrame frame (fnum::ad_bezier_curve);
-	float ad_bez_time;
 	glm::vec3 ad_bez_result;
 	// ad_bez_time = ad_bez_timeleft / ad_bez_timemax;
-	ad_bez_time = ad_bez_timeleft / ad_bez_timemax;
+	float ad_bez_time = ad_bez_timeleft / ad_bez_timemax;
 	// if (ad_bez_time <= 0) ad_bez_time = 0;
 	if (ad_bez_time <= 0.0f)
 	{
@@ -301,11 +298,8 @@ void ad_misc_camera_bezier_debug (Ent self)
 	// self.cnt = 0.1;
 	self.set (&qfields::cnt, 0.100000001f);
 	// while (self.cnt < 1) {
-	for (;;)
+	while (frame.turn () && (self->cnt < 1.0f))
 	{
-		frame.loop ();
-		if (!(self->cnt < 1.0f))
-			break;
 		// self.finalangle = ad_bezier_curve(self.origin, self.ad_attachment2.origin, self.ad_attachment3.origin, 1, self.cnt);
 		self.set (&qfields::finalangle,
 		          qc::ad_bezier_curve (self->origin,
@@ -329,12 +323,10 @@ void ad_camera_controller_think ()
 	const FnFrame frame (fnum::ad_camera_controller_think);
 	const Ent self = game::self ();
 	int t1;
-	glm::vec3 v0;
 	// self.think = ad_camera_controller_think;
 	self.set (&qfields::think, game::Fn (fnum::ad_camera_controller_think));
 	// self.nextthink = time + ad_CINECAM_CONTIME;
-	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 531126);
-	QCPP_STOREP (t1, QI (G->time + 0.0500000007f));
+	QSETF (G->self, fld::nextthink, 531126, G->time + 0.0500000007f);
 	// if (ad_cam_active == ad_CINECAM_SETUP) {
 	if (G->ad_cam_active == qk::ad_CINECAM_SETUP)
 	{
@@ -399,9 +391,7 @@ void ad_camera_controller_think ()
 						self->ad_attachment.set (&qfields::origin,
 						                         E (self->ad_attachment)->origin - glm::vec3 (0.0f, 0.0f, 27.0f));
 						// self.ad_attachment.angles = self.ad_attachment.mangle;
-						v0 = E (self->ad_attachment)->mangle;
-						t1 = QCPP_ADDRESS (self->ad_attachment, fld::angles, 531192);
-						QCPP_STOREPV3 (t1, v0);
+						QSETV3 (self->ad_attachment, fld::angles, 531192, E (self->ad_attachment)->mangle);
 					}
 					// if (ad_cam_focus.ad_returntarget != "") {
 				}
@@ -484,8 +474,7 @@ void ad_camera_controller_think ()
 		// self.weaponmodel = ad_cam_client.weaponmodel;
 		self.set (&qfields::weaponmodel, E (G->ad_cam_client)->weaponmodel);
 		// self.weaponframe = ad_cam_client.weaponframe;
-		t1 = QCPP_ADDRESS (G->self, fld::weaponframe, 531284);
-		QCPP_STOREP (t1, QI (E (G->ad_cam_client)->weaponframe));
+		QSETF (G->self, fld::weaponframe, 531284, E (G->ad_cam_client)->weaponframe);
 		// ad_cam_client.takedamage = ad_DAMAGE_NO;
 		G->ad_cam_client.set (&qfields::takedamage, qk::DAMAGE_NO);
 		// ad_cam_client.solid = ad_SOLID_NOT;
@@ -529,8 +518,7 @@ void ad_camera_controller_think ()
 			}
 			else
 			{
-				t1 = QCPP_ADDRESS (G->self, fld::ad_attack_finished, 531324);
-				QCPP_STOREP (t1, QI (G->time + E (G->ad_cam_focus)->wait));
+				QSETF (G->self, fld::ad_attack_finished, 531324, G->time + E (G->ad_cam_focus)->wait);
 				// if (ad_cam_focus.message) {
 			}
 			if (E (G->ad_cam_focus)->message.id ())
@@ -625,8 +613,7 @@ void ad_camera_controller_think ()
 		if ((float)((int)E (G->ad_cam_focus)->spawnflags & (int)qk::ad_CINECAM_FUNC_FADEOUT) != 0.0f)
 		{
 			// self.lip = ad_CINECAM_MAXSHIFT / (ad_cam_focus.waitmin / ad_CINECAM_CONTIME);
-			t1 = QCPP_ADDRESS (G->self, fld::lip, 531403);
-			QCPP_STOREP (t1, QI (qk::ad_CINECAM_MAXSHIFT / (E (G->ad_cam_focus)->waitmin / 0.0500000007f)));
+			QSETF (G->self, fld::lip, 531403, qk::ad_CINECAM_MAXSHIFT / (E (G->ad_cam_focus)->waitmin / 0.0500000007f));
 			// ad_cam_colour = ad_cam_focus.pos1;  // Fade In background
 			G->ad_cam_colour = E (G->ad_cam_focus)->pos1;
 			// self.count = ad_CINECAM_MINSHIFT;  // Initial density
@@ -714,8 +701,7 @@ void ad_camera_controller_think ()
 			// ad_cam_client.weaponmodel = self.weaponmodel;
 			G->ad_cam_client.set (&qfields::weaponmodel, self->weaponmodel);
 			// ad_cam_client.weaponframe = self.weaponframe;
-			t1 = QCPP_ADDRESS (G->ad_cam_client, fld::weaponframe, 531502);
-			QCPP_STOREP (t1, QI (self->weaponframe));
+			QSETF (G->ad_cam_client, fld::weaponframe, 531502, self->weaponframe);
 			// ad_cam_angle = self.ad_dest3;
 			G->ad_cam_angle = self->ad_dest3;
 			// ad_cam_client.angles = ad_cam_client.v_angle = ad_cam_angle;
@@ -799,8 +785,7 @@ void ad_camera_controller_think ()
 						// ad_cam_track.think = ad_camera_tracking_finish;
 						G->ad_cam_track.set (&qfields::think, game::Fn (fnum::ad_camera_tracking_finish));
 						// ad_cam_track.nextthink = time + ad_cam_track.wait;
-						t1 = QCPP_ADDRESS (G->ad_cam_track, fld::nextthink, 531608);
-						QCPP_STOREP (t1, QI (G->time + E (G->ad_cam_track)->wait));
+						QSETF (G->ad_cam_track, fld::nextthink, 531608, G->time + E (G->ad_cam_track)->wait);
 						// ad_cam_movement = ad_TRUE;
 						G->ad_cam_movement = 1.0f;
 						// ad_cam_bezier = ad_TRUE;
@@ -853,8 +838,7 @@ void ad_camera_controller_think ()
 						// ad_cam_track.think = ad_camera_tracking_finish;
 						G->ad_cam_track.set (&qfields::think, game::Fn (fnum::ad_camera_tracking_finish));
 						// ad_cam_track.nextthink = time + ad_cam_focus.ad_waitmin3;
-						t1 = QCPP_ADDRESS (G->ad_cam_track, fld::nextthink, 531676);
-						QCPP_STOREP (t1, QI (G->time + E (G->ad_cam_focus)->ad_waitmin3));
+						QSETF (G->ad_cam_track, fld::nextthink, 531676, G->time + E (G->ad_cam_focus)->ad_waitmin3);
 						// ad_cam_movement = ad_TRUE;
 						G->ad_cam_movement = 1.0f;
 						// ad_cam_bezier = ad_FALSE;
@@ -891,8 +875,7 @@ void ad_camera_controller_think ()
 							G->ad_cam_focus.set (&qfields::ad_cam_debugarrow, 1.0f);
 						}
 						// ad_cam_focus.angles_x = -ad_cam_focus.angles_x;
-						t1 = QCPP_ADDRESS (G->ad_cam_focus, fld::angles, 531712);
-						QCPP_STOREP (t1, QI (0.0f - E (G->ad_cam_focus)->angles.x));
+						QSETF (G->ad_cam_focus, fld::angles, 531712, 0.0f - E (G->ad_cam_focus)->angles.x);
 						// else ad_cam_focus.ad_focalpoint = 0;
 					}
 					else
@@ -961,8 +944,7 @@ void ad_camera_controller_think ()
 					// ad_cam_player.think = ad_cam_player.ad_th_altstand;
 					G->ad_cam_player.set (&qfields::think, E (G->ad_cam_player)->ad_th_altstand);
 					// ad_cam_player.nextthink = time + 0.1;
-					t1 = QCPP_ADDRESS (G->ad_cam_player, fld::nextthink, 531784);
-					QCPP_STOREP (t1, QI (G->time + 0.100000001f));
+					QSETF (G->ad_cam_player, fld::nextthink, 531784, G->time + 0.100000001f);
 				}
 				// if (ad_cam_sequence != ad_CINECAM_SEQ_LAST && ad_cam_focus.ad_target2 != "")
 			}
@@ -1386,14 +1368,13 @@ void ad_misc_camera_str (float ad_filehandle, Str ad_entkey, Str ad_entval)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_camera_str);
-	int ad_expstr;
 	// if (ad_entval == "") return;
 	if (QCPP_SEQ (ad_entval, qstr::empty))
 	{
 		return;
 	}
 	// ad_expstr = ad_strcat("\"", ad_entkey, "\" \"", ad_entval, "\"\n");
-	ad_expstr = bi::ad_strcat (qstr::dquote, ad_entkey, qstr::dquote_space_dquote, ad_entval, qstr::nl_2).id ();
+	int ad_expstr = bi::ad_strcat (qstr::dquote, ad_entkey, qstr::dquote_space_dquote, ad_entval, qstr::nl_2).id ();
 	// ad_fputs(ad_filehandle, ad_expstr);
 	bi::ad_fputs (ad_filehandle, ad_expstr);
 	// };
@@ -1419,8 +1400,6 @@ void ad_misc_camera_vec (float ad_filehandle, Str ad_entkey, glm::vec3 ad_entval
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_camera_vec);
-	float t0, t1;
-	int ad_expstr;
 	// if (ad_CheckZeroVector(ad_entval) == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_CheckZeroVector (ad_entval);
 	if (F (OFS_RETURN) == 1.0f)
@@ -1428,10 +1407,10 @@ void ad_misc_camera_vec (float ad_filehandle, Str ad_entkey, glm::vec3 ad_entval
 		return;
 	}
 	// ad_expstr = ad_strcat(ftos(ad_entval_x), " ", ftos(ad_entval_y), " ", ftos(ad_entval_z));
-	t0 = bi::ftos (ad_entval.x).bits ();
-	t1 = bi::ftos (ad_entval.y).bits ();
+	float t0 = bi::ftos (ad_entval.x).bits ();
+	float t1 = bi::ftos (ad_entval.y).bits ();
 	bi::ftos (ad_entval.z);
-	ad_expstr = bi::ad_strcat (Str (QI (t0)), qstr::space, Str (QI (t1)), qstr::space, Str (QI (F (OFS_RETURN)))).id ();
+	int ad_expstr = bi::ad_strcat (Str (QI (t0)), qstr::space, Str (QI (t1)), qstr::space, Str (QI (F (OFS_RETURN)))).id ();
 	// ad_misc_camera_str(ad_filehandle, ad_entkey, ad_expstr);
 	qc::ad_misc_camera_str (ad_filehandle, ad_entkey, Str (ad_expstr));
 	// };
@@ -1442,8 +1421,6 @@ void ad_misc_camera_filewrite ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_camera_filewrite);
-	float ad_camfilelen, ad_charpos, ad_camfh;
-	int ad_camfile, ad_cament;
 	// if (!ad_ext_active) return;  // Check for advanced engines
 	if (!QI (G->ad_ext_active))
 	{
@@ -1465,11 +1442,11 @@ void ad_misc_camera_filewrite ()
 		return;
 	}
 	// ad_camfile = world.model;
-	ad_camfile = E (G->world)->model.id ();
+	int ad_camfile = E (G->world)->model.id ();
 	// ad_camfilelen = strlen(ad_camfile);
-	ad_camfilelen = bi::strlen (Str (ad_camfile));
+	float ad_camfilelen = bi::strlen (Str (ad_camfile));
 	// ad_charpos = strstrofs(ad_camfile, "/", 0);
-	ad_charpos = bi::strstrofs (Str (ad_camfile), qstr::slash, 0.0f);
+	float ad_charpos = bi::strstrofs (Str (ad_camfile), qstr::slash, 0.0f);
 	// if (ad_charpos > 0) ad_camfile = substring(ad_camfile, ad_charpos+1, ad_camfilelen);
 	if (ad_charpos > 0.0f)
 	{
@@ -1487,15 +1464,12 @@ void ad_misc_camera_filewrite ()
 	// ad_camfile = ad_strcat(ad_camfile, "_cam.txt");
 	ad_camfile = bi::ad_strcat (Str (ad_camfile), qstr::cam_txt).id ();
 	// ad_camfh = ad_fopen(ad_camfile, ad_FILE_WRITE);
-	ad_camfh = bi::ad_fopen (Str (ad_camfile), qk::ad_FILE_WRITE);
+	float ad_camfh = bi::ad_fopen (Str (ad_camfile), qk::ad_FILE_WRITE);
 	// ad_cament = find(world, classname, "misc_camera");
-	ad_cament = bi::find (G->world, fld::classname, qstr::misc_camera).ofs ();
+	int ad_cament = bi::find (G->world, fld::classname, qstr::misc_camera).ofs ();
 	// while(ad_cament) {
-	for (;;)
+	while (frame.turn () && ad_cament)
 	{
-		frame.loop ();
-		if (!ad_cament)
-			break;
 		// ad_fputs(ad_camfh, "{\n");
 		bi::ad_fputs (ad_camfh, qstr::nl_3.id ());
 		// ad_misc_camera_str(ad_camfh, "classname", ad_cament.classname);

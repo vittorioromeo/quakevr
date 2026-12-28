@@ -250,9 +250,6 @@ void ad_chainsaw (float ad_side, float ad_dmgmultipler)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_chainsaw);
-	float t90;
-	float ad_ldmg;
-	int t0;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -266,7 +263,7 @@ void ad_chainsaw (float ad_side, float ad_dmgmultipler)
 	// ad_ai_damagebreakable(20);       // Damage any breakables
 	qc::ad_ai_damagebreakable (20.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(self.ad_meleerange,ad_FALSE), !vr_melee_ahead, ad_FALSE)) return; // Too far away // AD support: reach and melee arc (fight.q
-	t90 = qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, 0.0f);
+	float t90 = qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, 0.0f);
 	if (!QI (qc::VR_MeleeBlow (game::self (), t90, float (!G->vr_melee_ahead), 0.0f)))
 	{
 		return;
@@ -277,9 +274,9 @@ void ad_chainsaw (float ad_side, float ad_dmgmultipler)
 		return;
 	}
 	// ad_ldmg = (random() + random() + random()) * (4*ad_dmgmultipler);
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = (QF (t0) + qbi::random ()) * (4.0f * ad_dmgmultipler);
+	float ad_ldmg = (QF (t0) + qbi::random ()) * (4.0f * ad_dmgmultipler);
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -480,8 +477,6 @@ void ad_OgreFireNails (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_OgreFireNails);
-	float ad_loopvar, t0;
-	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_OgreFireNails, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_OgreFireNails), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -493,7 +488,7 @@ void ad_OgreFireNails (Ent self)
 		return;
 	}
 	// ad_loopvar = 0;
-	ad_loopvar = 0.0f;
+	float ad_loopvar = 0.0f;
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.ad_attack_speed = ad_SPEED_NAILOGREPROJ + (ad_skill * ad_SPEED_NAILOGRESKILL);
@@ -504,21 +499,18 @@ void ad_OgreFireNails (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// while (ad_loopvar < self.ad_attack_count) {
-	for (;;)
+	while (frame.turn () && (ad_loopvar < self->ad_attack_count))
 	{
-		frame.loop ();
-		if (!(ad_loopvar < self->ad_attack_count))
-			break;
 		// ad_vec = (ad_crandom()*20)*v_right + (ad_crandom()*20)*v_up;
-		t0 = qc::ad_crandom () * 20.0f;
+		float t0 = qc::ad_crandom () * 20.0f;
 		v0 = t0 * G->v_right;
 		t0 = qc::ad_crandom () * 20.0f;
-		ad_vec = v0 + (t0 * G->v_up);
+		glm::vec3 ad_vec = v0 + (t0 * G->v_up);
 		// ad_dir = normalize((self.enemy.origin + ad_vec) - ad_org);
-		ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
+		glm::vec3 ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
 		// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_MONNG, self.ad_attack_speed);
 		qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_MONNG, self->ad_attack_speed);
 		// ad_loopvar = ad_loopvar + 1;

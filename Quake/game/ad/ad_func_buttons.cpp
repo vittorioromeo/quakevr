@@ -415,7 +415,6 @@ void ad_func_button ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_button);
-	glm::vec3 v0, v1;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
@@ -531,8 +530,8 @@ void ad_func_button ()
 	}
 	else
 	{
-		v0 = E (G->self)->pos1;
-		v1 = E (G->self)->movedir;
+		glm::vec3 v0 = E (G->self)->pos1;
+		glm::vec3 v1 = E (G->self)->movedir;
 		v0 = v0 + (v1 * (qbi::fabs (qdot (E (G->self)->movedir, E (G->self)->size)) - E (G->self)->lip));
 		game::self ().set (&qfields::pos2, v0);
 		// if (self.spawnflags & ad_BUTTON_STARTDIS && self.targetname == "") {

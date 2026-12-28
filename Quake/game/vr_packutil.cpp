@@ -119,9 +119,8 @@ float VR_Has (Str xPath)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Has);
-	float t0;
 	// float(string xPath) VR_Has = { return xPath == "" || fileexists(xPath); };
-	t0 = QCPP_SEQ (xPath, qstr::empty);
+	float t0 = QCPP_SEQ (xPath, qstr::empty);
 	if (!QI (t0))
 	{
 		bi::fileexists (xPath);
@@ -134,9 +133,8 @@ float VR_Has4 (Str a, Str b, Str c, Str d)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Has4);
-	float t0;
 	// float(string a, string b, string c, string d) VR_Has4 = { return VR_Has(a) && VR_Has(b) && VR_Has(c) && VR_Has(d); };
-	t0 = qc::VR_Has (a);
+	float t0 = qc::VR_Has (a);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Has (b);
@@ -192,7 +190,6 @@ void VR_Pack_Refresh ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_Refresh);
-	float t0;
 	// vr_have_lava = VR_Has("progs/lspike.mdl");
 	G->vr_have_lava = qc::VR_Has (qstr::progs_lspike_mdl);
 	// vr_have_multirockets = VR_Has4("progs/rockup.mdl", "progs/rockup_d.mdl", "", "");
@@ -212,7 +209,10 @@ void VR_Pack_Refresh ()
 	// vr_have_horn = VR_Has4("progs/horn.mdl", "sound/hipitems/horn.wav", "", "");
 	G->vr_have_horn = qc::VR_Has4 (qstr::progs_horn_mdl, qstr::sound_hipitems_horn_wav, qstr::empty, qstr::empty);
 	// vr_have_shield = (VR_Has4("progs/shield.mdl", "progs/p_shield.mdl", "sound/shield/hit.wav", "sound/shield/pickup.wav") &&
-	t0 = qc::VR_Has4 (qstr::progs_shield_mdl, qstr::progs_p_shield_mdl, qstr::sound_shield_hit_wav, qstr::sound_shield_pickup_wav);
+	float t0 = qc::VR_Has4 (qstr::progs_shield_mdl,
+	                        qstr::progs_p_shield_mdl,
+	                        qstr::sound_shield_hit_wav,
+	                        qstr::sound_shield_pickup_wav);
 	if (t0 != 0.0f)
 	{
 		// VR_Has("sound/shield/fadeout.wav"));
@@ -313,16 +313,14 @@ float VR_Pack_WeaponFlags (float wid, float flags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_WeaponFlags);
-	float t0;
-	bool t1;
 	// if(!vr_pack_refreshed) { VR_Pack_Refresh(); }
 	if (!QI (G->vr_pack_refreshed))
 	{
 		qc::VR_Pack_Refresh ();
 	}
 	// if(((wid == WID_NAILGUN || wid == WID_SUPER_NAILGUN || wid == WID_NAILPISTOL) && !vr_have_lava) ||
-	t0 = (wid == WID_NAILGUN) || (wid == WID_SUPER_NAILGUN) || (wid == WID_NAILPISTOL);
-	t1 = !G->vr_have_lava;
+	float t0 = (wid == WID_NAILGUN) || (wid == WID_SUPER_NAILGUN) || (wid == WID_NAILPISTOL);
+	bool t1 = !G->vr_have_lava;
 	// (wid == WID_ROCKET_LAUNCHER && !vr_have_multirockets) || (wid == WID_LIGHTNING && !vr_have_plasma))
 	if (((t0 && t1) || ((wid == WID_ROCKET_LAUNCHER) && (!G->vr_have_multirockets))) ||
 	    ((wid == WID_LIGHTNING) && (!G->vr_have_plasma)))

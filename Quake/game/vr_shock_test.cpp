@@ -50,11 +50,9 @@ void VR_Shock_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_TestFrame);
-	float damage, bestD, d, sent, burnt, wounds, alive, carried, before, ternary;
-	int p, best, e, oself;
-	glm::vec3 from, to, v0;
+	float ternary;
 	// float damage = cvar_hget(cvarh_vr_shock_hit_test);
-	damage = qbi::cvar_hget (G->cvarh_vr_shock_hit_test);
+	float damage = qbi::cvar_hget (G->cvarh_vr_shock_hit_test);
 	// if(!damage)
 	if (!QI (damage))
 	{
@@ -64,7 +62,7 @@ void VR_Shock_TestFrame ()
 	// cvar_set("vr_shock_hit_test", "0");
 	bi::cvar_set (qstr::vr_shock_hit_test, qstr::n0);
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -72,19 +70,16 @@ void VR_Shock_TestFrame ()
 		return;
 	}
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestD = 512;
-	bestD = 512.0f;
+	float bestD = 512.0f;
 	// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
-	e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
-	for (;;)
+	int e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// float d = vlen((e.absmin + e.absmax) * 0.5 - p.origin);
-		v0 = (E (e)->absmin + E (e)->absmax) * 0.5f;
-		d = qbi::vlen (v0 - E (p)->origin);
+		glm::vec3 v0 = (E (e)->absmin + E (e)->absmax) * 0.5f;
+		float d = qbi::vlen (v0 - E (p)->origin);
 		// if(e.takedamage && !e.vr_gib && d < bestD)
 		if (E (e)->takedamage && !E (e)->vr_gib && (d < bestD))
 		{
@@ -105,20 +100,20 @@ void VR_Shock_TestFrame ()
 		return;
 	}
 	// float sent = vr_shock_sent;
-	sent = G->vr_shock_sent;
+	float sent = G->vr_shock_sent;
 	// float burnt = vr_shock_burnt;
-	burnt = G->vr_shock_burnt;
+	float burnt = G->vr_shock_burnt;
 	// float wounds = vr_wound_sent;
-	wounds = G->vr_wound_sent;
+	float wounds = G->vr_wound_sent;
 	// float alive = best.health > 0;
-	alive = E (best)->health > 0.0f;
+	float alive = E (best)->health > 0.0f;
 	// if(damage == -2)
 	if (damage == -2.0f)
 	{
 		// float carried = vr_shock_carried;
-		carried = G->vr_shock_carried;
+		float carried = G->vr_shock_carried;
 		// float before = max(0, best.vr_shock_until - time);
-		before = qbi::max_ (0.0f, E (best)->vr_shock_until - G->time);
+		float before = qbi::max_ (0.0f, E (best)->vr_shock_until - G->time);
 		// T_Damage(best, p, p, max(1, best.health + 1));
 		qc::T_Damage (Ent (best), Ent (p), Ent (p), qbi::max_ (1.0f, E (best)->health + 1.0f));
 		// best.health, before, max(0, best.vr_shock_until - time)));
@@ -152,13 +147,13 @@ void VR_Shock_TestFrame ()
 		damage = ternary;
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// self = p;
 	G->self = game::Ent (p);
 	// vector from = p.origin + p.view_ofs;
-	from = E (p)->origin + E (p)->view_ofs;
+	glm::vec3 from = E (p)->origin + E (p)->view_ofs;
 	// vector to = (best.absmin + best.absmax) * 0.5;
-	to = (E (best)->absmin + E (best)->absmax) * 0.5f;
+	glm::vec3 to = (E (best)->absmin + E (best)->absmax) * 0.5f;
 	// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', normalize(to - from));
 	qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), qbi::normalize (to - from));
 	// vr_decap_weapon = QVR_DECAP_LIGHTNING;

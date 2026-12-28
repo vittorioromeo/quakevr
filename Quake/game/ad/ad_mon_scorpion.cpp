@@ -178,8 +178,6 @@ void ad_pinch_melee (float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_melee);
-	float ad_ldmg;
-	int t0;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -221,9 +219,9 @@ void ad_pinch_melee (float ad_side)
 	}
 	game::self ().set (&qfields::ad_meleeattack, 1.0f - E (G->self)->ad_meleeattack);
 	// ad_ldmg = (random() + random() + random()) * 4;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = (QF (t0) + qbi::random ()) * 4.0f;
+	float ad_ldmg = (QF (t0) + qbi::random ()) * 4.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -261,7 +259,6 @@ void ad_pinch_tailspike (Ent self, glm::vec3 ad_tailofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_tailspike);
-	glm::vec3 ad_org, ad_dir, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -281,10 +278,10 @@ void ad_pinch_tailspike (Ent self, glm::vec3 ad_tailofs)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_tailofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_tailofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_tailofs);
 	// ad_dir = self.enemy.origin + v_right*(ad_TAILOFFSET*3);
-	ad_dir = E (self->enemy)->origin + (G->v_right * 24.0f);
+	glm::vec3 ad_dir = E (self->enemy)->origin + (G->v_right * 24.0f);
 	// ad_dir = normalize(ad_dir - ad_org);
 	ad_dir = qbi::normalize (ad_dir - ad_org);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_SCORP, self.ad_attack_speed+random()*25);
@@ -546,7 +543,6 @@ void ad_pinch_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_pain);
-	int t1;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
@@ -563,8 +559,7 @@ void ad_pinch_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
 			// self.ad_pain_finished = time + 1;
 		}
-		t1 = QCPP_ADDRESS (self, fld::ad_pain_finished, 579649);
-		QCPP_STOREP (t1, QI (G->time + 1.0f));
+		QSETF (self, fld::ad_pain_finished, 579649, G->time + 1.0f);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		if ((self->ad_pain_check == 1.0f) || (self->ad_pain_check == 2.0f))
 		{
@@ -752,7 +747,6 @@ void ad_setup_scorpion ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_scorpion);
 	const Ent self = game::self ();
-	int t0;
 	// self.solid = ad_SOLID_NOT;    // No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
@@ -846,7 +840,7 @@ void ad_setup_scorpion ()
 			// self.ad_gib1skin = self.ad_gib2skin = self.ad_gib3skin = self.ad_exactskin;
 		}
 	}
-	t0 = QI (self->ad_exactskin);
+	int t0 = QI (self->ad_exactskin);
 	self.set (&qfields::ad_gib3skin, QF (t0));
 	self.set (&qfields::ad_gib2skin, QF (t0));
 	self.set (&qfields::ad_gib1skin, QF (t0));
@@ -870,7 +864,6 @@ void ad_minion_scorpion (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_scorpion);
 	const Ent self = game::self ();
-	int ad_minion;
 	// if (ad_entity_pcontent(ad_minion_org)) return;
 	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{
@@ -879,7 +872,7 @@ void ad_minion_scorpion (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	// ad_update_minioncount(self.owner, 1);  // Update spawn counters
 	qc::ad_update_minioncount (self->owner, 1.0f);
 	// ad_minion = spawn();
-	ad_minion = bi::spawn ().ofs ();
+	int ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_scorpion"; // For function searching
 	Ent (ad_minion).set (&qfields::classname, qstr::monster_scorpion);
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location

@@ -493,7 +493,6 @@ void worldspawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::worldspawn);
-	float t0;
 	// elitereload (2026-12-05): the skill global as StartFrame sets it, now before the map's entities spawn. StartFrame
 	// runs only after them, so every spawn function read 0 (Easy): no Hard/Nightmare elite roll, no skill alternative ammo,
 	// Easy's bayonet chance, whatever the skill (ROUND26 "elitereload").
@@ -503,7 +502,7 @@ void worldspawn ()
 	// vr_save_campaign = cvar_hget(cvarh_vr_campaign);
 	G->vr_save_campaign = qbi::cvar_hget (G->cvarh_vr_campaign);
 	// vr_save_packmask = 1 + VR_Pack_Hipnotic() + 2 * VR_Pack_Rogue();
-	t0 = 1.0f + qc::VR_Pack_Hipnotic ();
+	float t0 = 1.0f + qc::VR_Pack_Hipnotic ();
 	G->vr_save_packmask = t0 + (2.0f * qc::VR_Pack_Rogue ());
 	// lastspawn = world;
 	G->lastspawn = G->world;
@@ -986,7 +985,6 @@ void InitBodyQue ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::InitBodyQue);
-	int t0;
 	// bodyque_head = spawn();
 	G->bodyque_head = Ent (bi::spawn ().ofs ());
 	// bodyque_head.classname = "bodyque";
@@ -997,7 +995,7 @@ void InitBodyQue ()
 	// bodyque_head.owner.classname = "bodyque";
 	Ent (E (G->bodyque_head)->owner).set (&qfields::classname, qstr::bodyque);
 	// bodyque_head.owner.owner = spawn();
-	t0 = E (G->bodyque_head)->owner.ofs ();
+	int t0 = E (G->bodyque_head)->owner.ofs ();
 	Ent (t0).set (&qfields::owner, bi::spawn ());
 	// bodyque_head.owner.owner.classname = "bodyque";
 	Ent (E (E (G->bodyque_head)->owner)->owner).set (&qfields::classname, qstr::bodyque);

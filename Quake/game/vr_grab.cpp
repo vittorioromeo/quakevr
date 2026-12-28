@@ -108,27 +108,25 @@ float VR_Grab_Answers (float xHand, float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Grab_Answers);
-	int t90;
-	float kind, t1;
-	int ternary, ternary_77503, ternary_77504;
+	int ternary_77504;
 	// float kind = VR_Grab_Query(xHand, xKind);
-	kind = qc::VR_Grab_Query (xHand, xKind);
+	float kind = qc::VR_Grab_Query (xHand, xKind);
 	// if(kind != VR_GRAB_NONE && cvar_hget(cvarh_vr_debug_grab))
 	if (kind != qk::VR_GRAB_NONE && qbi::cvar_hget (G->cvarh_vr_debug_grab))
 	{
 		// bprint(sprintf("grabquery: %s hand, %s (%s, %.1f u)%s\n", xHand == cVR_MainHand ? "main" : "off", VR_Grab_Name(kind),
-		ternary = xHand == qk::cVR_MainHand ? qstr::main.id () : qstr::off.id ();
+		int ternary = xHand == qk::cVR_MainHand ? qstr::main.id () : qstr::off.id ();
 		// vr_grab_ent == world ? "made" : vr_grab_ent.classname, vr_grab_dist,
-		t1 = qc::VR_Grab_Name (kind).bits ();
+		float t1 = qc::VR_Grab_Name (kind).bits ();
 		// kind == xKind ? "" : sprintf(", not the %s's", VR_Grab_Name(xKind))));
-		ternary_77503 = G->vr_grab_ent == G->world ? qstr::made.id () : E (G->vr_grab_ent)->classname.id ();
+		int ternary_77503 = G->vr_grab_ent == G->world ? qstr::made.id () : E (G->vr_grab_ent)->classname.id ();
 		if (kind == xKind)
 		{
 			ternary_77504 = qstr::empty.id ();
 		}
 		else
 		{
-			t90 = qc::VR_Grab_Name (xKind).id ();
+			int t90 = qc::VR_Grab_Name (xKind).id ();
 			ternary_77504 = bi::sprintf (qstr::not_the_s_s, QF (t90)).id ();
 		}
 		bi::bprint (bi::sprintf (qstr::grabquery_s_hand_s_s_1f, ternary, t1, ternary_77503, G->vr_grab_dist, ternary_77504));

@@ -160,8 +160,6 @@ void MG3_DemoDog_Grenade (Ent self, float xUp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_DemoDog_Grenade);
-	float fuse;
-	int g_;
 	glm::vec3 v;
 	// v_x = 100 * crandom();
 	v.x = 100.0f * qc::crandom ();
@@ -186,7 +184,7 @@ void MG3_DemoDog_Grenade (Ent self, float xUp)
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_grenade_wav, 1.0f, qk::ATTN_NORM);
 	// entity g = spawn();
-	g_ = bi::spawn ().ofs ();
+	int g_ = bi::spawn ().ofs ();
 	// g.owner = self;
 	Ent (g_).set (&qfields::owner, self);
 	// g.movetype = MOVETYPE_BOUNCE;
@@ -206,7 +204,7 @@ void MG3_DemoDog_Grenade (Ent self, float xUp)
 	// g.touch = MG3_DemoGrenadeTouch;
 	Ent (g_).set (&qfields::touch, game::Fn (fnum::MG3_DemoGrenadeTouch));
 	// float fuse = 2.5 + 0.25 * crandom();
-	fuse = 2.5f + (0.25f * qc::crandom ());
+	float fuse = 2.5f + (0.25f * qc::crandom ());
 	// g.nextthink = time + fuse;
 	Ent (g_).set (&qfields::nextthink, G->time + fuse);
 	// g.think = MG3_DemoGrenadeExplode;

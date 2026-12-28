@@ -310,9 +310,8 @@ Ent cu_SUB_UseTargetsDelay (Ent self, game::Fn cu_delayedthink)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_UseTargetsDelay);
-	int cu_t;
 	// cu_t = spawn();
-	cu_t = bi::spawn ().ofs ();
+	int cu_t = bi::spawn ().ofs ();
 	// cu_t.classname = "DelayedUse";
 	Ent (cu_t).set (&qfields::classname, qstr::delayeduse);
 	// cu_t.nextthink = time + self.delay;
@@ -339,7 +338,6 @@ void cu_SUB_PrintMessage (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_PrintMessage);
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	int cu_client, t0;
 	// if (self.message == cu_string_null)
 	if (QCPP_SEQ (self->message, G->cu_string_null))
 	{
@@ -347,7 +345,7 @@ void cu_SUB_PrintMessage (Ent self)
 		return;
 	}
 	// entity cu_client = world;
-	cu_client = G->world.ofs ();
+	int cu_client = G->world.ofs ();
 	// cu_dprint5("Printing message '",self.message,"' to ",cu_activator.classname," ...\n");
 	qc::cu_dprint5 (qstr::printing_message, self->message, qstr::to, Str (QI (E (G->cu_activator)->classname.bits ())), qstr::nl_2);
 	// if (cu_activator.classname == "player")
@@ -369,15 +367,12 @@ void cu_SUB_PrintMessage (Ent self)
 	// cu_client = nextent(world);
 	cu_client = bi::nextent (G->world).ofs ();
 	// while (cu_client.flags & cu_FL_CLIENT)
-	for (;;)
+	while (frame.turn () && ((float)((int)E (cu_client)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		frame.loop ();
-		if (!((float)((int)E (cu_client)->flags & (int)qk::FL_CLIENT) != 0.0f))
-			break;
 		// centerprint (cu_client, self.message);
 		qc::centerprint (Ent (cu_client), self->message);
 		// if (self.noise == cu_string_null && (self.solid == cu_SOLID_TRIGGER || self.solid == cu_SOLID_NOT))
-		t0 = QI (QCPP_SEQ (self->noise, G->cu_string_null));
+		int t0 = QI (QCPP_SEQ (self->noise, G->cu_string_null));
 		if (t0)
 		{
 			t1 = (self->solid == qk::SOLID_TRIGGER) || (self->solid == qk::SOLID_NOT);
@@ -405,7 +400,6 @@ Ent cu_SUB_UseNextTarget (Ent cu_t, Str cu_tname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_UseNextTarget);
-	int cu_otemp, cu_stemp;
 	// cu_t = find (cu_t, targetname, cu_tname);
 	cu_t = bi::find (cu_t, fld::targetname, cu_tname);
 	// if (!cu_t) return world;
@@ -414,9 +408,9 @@ Ent cu_SUB_UseNextTarget (Ent cu_t, Str cu_tname)
 		return G->world;
 	}
 	// cu_stemp = self;
-	cu_stemp = G->self.ofs ();
+	int cu_stemp = G->self.ofs ();
 	// cu_otemp = other;
-	cu_otemp = G->other.ofs ();
+	int cu_otemp = G->other.ofs ();
 	// self = cu_t;
 	G->self = cu_t;
 	// other = cu_stemp;
@@ -463,7 +457,6 @@ float cu_SUB_UseTargetsAlt (int cu_fld)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_UseTargetsAlt);
 	const Ent self = game::self ();
-	int cu_t;
 	// if (!(self.spawnflags & cu_SPAWN_ALT_TARG))
 	if (!QI ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_ALT_TARG)))
 	{
@@ -485,7 +478,7 @@ float cu_SUB_UseTargetsAlt (int cu_fld)
 		return 1.0f;
 	}
 	// cu_t = spawn();
-	cu_t = bi::spawn ().ofs ();
+	int cu_t = bi::spawn ().ofs ();
 	// cu_t.classname = "DelayedUse";
 	Ent (cu_t).set (&qfields::classname, qstr::delayeduse);
 	// cu_t.nextthink = time + self.delay;
@@ -557,7 +550,6 @@ void cu_SUB_KillTargets (Ent self, Str cu_tname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_KillTargets);
-	int cu_t;
 	// if (cu_tname == cu_string_null)
 	if (QCPP_SEQ (cu_tname, G->cu_string_null))
 	{
@@ -569,11 +561,10 @@ void cu_SUB_KillTargets (Ent self, Str cu_tname)
 	// dprint("'\n");
 	bi::dprint (qstr::nl_3);
 	// entity cu_t = world;
-	cu_t = G->world.ofs ();
+	int cu_t = G->world.ofs ();
 	// cu_t = find (cu_t, targetname, cu_tname);
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		cu_t = bi::find (Ent (cu_t), fld::targetname, cu_tname).ofs ();
 		// if (!cu_t)
 		if (!cu_t)
@@ -681,9 +672,8 @@ Ent cu_SUB_UseTargets ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_UseTargets);
-	int cu_dly;
 	// entity cu_dly = cu_SUB_UseCheck(cu_FALSE);
-	cu_dly = qc::cu_SUB_UseCheck (game::self (), 0.0f).ofs ();
+	int cu_dly = qc::cu_SUB_UseCheck (game::self (), 0.0f).ofs ();
 	// if (cu_dly)
 	if (cu_dly)
 	{
@@ -923,18 +913,13 @@ void cu_SUB_CountTargets (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_CountTargets);
-	float cu_i;
-	int cu_t;
 	// cu_i = 0;
-	cu_i = 0.0f;
+	float cu_i = 0.0f;
 	// cu_t = world;
-	cu_t = G->world.ofs ();
+	int cu_t = G->world.ofs ();
 	// while (self.target != cu_string_null)
-	for (;;)
+	while (frame.turn () && QI (QCPP_SNE (self->target, G->cu_string_null)))
 	{
-		frame.loop ();
-		if (!QI (QCPP_SNE (self->target, G->cu_string_null)))
-			break;
 		// cu_t = find(cu_t, targetname, self.target);
 		cu_t = bi::find (Ent (cu_t), fld::targetname, self->target).ofs ();
 		// if (!cu_t) break;
@@ -949,11 +934,8 @@ void cu_SUB_CountTargets (Ent self)
 	// cu_t = world;
 	cu_t = G->world.ofs ();
 	// while (self.cu_target2 != cu_string_null)
-	for (;;)
+	while (frame.turn () && QI (QCPP_SNE (self->cu_target2, G->cu_string_null)))
 	{
-		frame.loop ();
-		if (!QI (QCPP_SNE (self->cu_target2, G->cu_string_null)))
-			break;
 		// cu_t = find(cu_t, targetname, self.cu_target2);
 		cu_t = bi::find (Ent (cu_t), fld::targetname, self->cu_target2).ofs ();
 		// if (!cu_t) break;
@@ -968,11 +950,8 @@ void cu_SUB_CountTargets (Ent self)
 	// cu_t = world;
 	cu_t = G->world.ofs ();
 	// while (self.cu_target3 != cu_string_null)
-	for (;;)
+	while (frame.turn () && QI (QCPP_SNE (self->cu_target3, G->cu_string_null)))
 	{
-		frame.loop ();
-		if (!QI (QCPP_SNE (self->cu_target3, G->cu_string_null)))
-			break;
 		// cu_t = find(cu_t, targetname, self.cu_target3);
 		cu_t = bi::find (Ent (cu_t), fld::targetname, self->cu_target3).ofs ();
 		// if (!cu_t) break;
@@ -987,11 +966,8 @@ void cu_SUB_CountTargets (Ent self)
 	// cu_t = world;
 	cu_t = G->world.ofs ();
 	// while (self.cu_target4 != cu_string_null)
-	for (;;)
+	while (frame.turn () && QI (QCPP_SNE (self->cu_target4, G->cu_string_null)))
 	{
-		frame.loop ();
-		if (!QI (QCPP_SNE (self->cu_target4, G->cu_string_null)))
-			break;
 		// cu_t = find(cu_t, targetname, self.cu_target4);
 		cu_t = bi::find (Ent (cu_t), fld::targetname, self->cu_target4).ofs ();
 		// if (!cu_t) break;
@@ -1010,11 +986,8 @@ void cu_SUB_CountTargets (Ent self)
 	// cu_t = world;
 	cu_t = G->world.ofs ();
 	// while (self.killtarget != cu_string_null)
-	for (;;)
+	while (frame.turn () && QI (QCPP_SNE (self->killtarget, G->cu_string_null)))
 	{
-		frame.loop ();
-		if (!QI (QCPP_SNE (self->killtarget, G->cu_string_null)))
-			break;
 		// cu_t = find(cu_t, targetname, self.killtarget);
 		cu_t = bi::find (Ent (cu_t), fld::targetname, self->killtarget).ofs ();
 		// if (!cu_t) break;
@@ -1062,8 +1035,6 @@ float cu_SUB_VerifyTriggerable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_VerifyTriggerable);
-	float cu_validTriggerers;
-	int cu_tg;
 	// if (self.targetname == cu_string_null) return cu_FALSE;
 	if (QCPP_SEQ (self->targetname, G->cu_string_null))
 	{
@@ -1075,13 +1046,12 @@ float cu_SUB_VerifyTriggerable (Ent self)
 		return 0.0f;
 	}
 	// cu_validTriggerers = cu_FALSE;
-	cu_validTriggerers = 0.0f;
+	float cu_validTriggerers = 0.0f;
 	// cu_tg = world;
-	cu_tg = G->world.ofs ();
+	int cu_tg = G->world.ofs ();
 	// cu_tg = find(cu_tg, target, self.targetname);
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		cu_tg = bi::find (Ent (cu_tg), fld::target, self->targetname).ofs ();
 		// if (!cu_tg) break;
 		if (!cu_tg)
@@ -1095,9 +1065,8 @@ float cu_SUB_VerifyTriggerable (Ent self)
 	// cu_tg = world;
 	cu_tg = G->world.ofs ();
 	// cu_tg = find(cu_tg, cu_target2, self.targetname);
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		cu_tg = bi::find (Ent (cu_tg), fld::cu_target2, self->targetname).ofs ();
 		// if (!cu_tg) break;
 		if (!cu_tg)
@@ -1111,9 +1080,8 @@ float cu_SUB_VerifyTriggerable (Ent self)
 	// cu_tg = world;
 	cu_tg = G->world.ofs ();
 	// cu_tg = find(cu_tg, cu_target3, self.targetname);
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		cu_tg = bi::find (Ent (cu_tg), fld::cu_target3, self->targetname).ofs ();
 		// if (!cu_tg) break;
 		if (!cu_tg)

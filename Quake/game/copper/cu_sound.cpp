@@ -456,7 +456,6 @@ void cu_sound_delayed (Ent cu_on, float cu__chan, game::Str cu__noise, float cu_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sound_delayed);
-	int cu_snd;
 	// if (!cu__delay)
 	if (!QI (cu__delay))
 	{
@@ -466,7 +465,7 @@ void cu_sound_delayed (Ent cu_on, float cu__chan, game::Str cu__noise, float cu_
 		return;
 	}
 	// entity cu_snd = spawn();
-	cu_snd = bi::spawn ().ofs ();
+	int cu_snd = bi::spawn ().ofs ();
 	// setorigin(cu_snd, cu_BoundsCenter(cu_on));
 	QSETV (OFS_RETURN, qc::cu_BoundsCenter (cu_on));
 	bi::setorigin (Ent (cu_snd), QV (OFS_RETURN));
@@ -586,9 +585,8 @@ void cu_target_sound_go (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_sound_go);
-	int cu_snd;
 	// string cu_snd = cu_target_sound_next();
-	cu_snd = qc::cu_target_sound_next (self).id ();
+	int cu_snd = qc::cu_target_sound_next (self).id ();
 	// if (self.delay > 0)
 	if (self->delay > 0.0f)
 	{

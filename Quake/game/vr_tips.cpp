@@ -97,9 +97,8 @@ float VR_Tip_Flags (Ent xTip)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Tip_Flags);
-	float flags;
 	// float flags = 0;
-	flags = 0.0f;
+	float flags = 0.0f;
 	// if(xTip.spawnflags & 1)
 	if ((float)((int)E (xTip)->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -142,7 +141,6 @@ void VR_Tip_Use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Tip_Use);
-	float t90;
 	// if(self.tip_on)
 	if (self->tip_on != 0.0f)
 	{
@@ -152,7 +150,7 @@ void VR_Tip_Use (Ent self)
 	// self.tip_on = TRUE;
 	self.set (&qfields::tip_on, 1.0f);
 	// vr_tip_setflags(self.tiphandle, VR_Tip_Flags(self));
-	t90 = qc::VR_Tip_Flags (self);
+	float t90 = qc::VR_Tip_Flags (self);
 	bi::vr_tip_setflags (self->tiphandle, t90);
 	// };
 }
@@ -162,8 +160,6 @@ void VR_Tips_Grabbed (Ent xThing)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Tips_Grabbed);
-	float t0;
-	int oself, e;
 	// if(xThing.tip_grabbed || xThing.targetname == NULLSTR)
 	if (E (xThing)->tip_grabbed || QCPP_SEQ (E (xThing)->targetname, I (616)))
 	{
@@ -173,16 +169,13 @@ void VR_Tips_Grabbed (Ent xThing)
 	// xThing.tip_grabbed = TRUE;
 	xThing.set (&qfields::tip_grabbed, 1.0f);
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// for(entity e = find(world, classname, "func_vr_tip"); e; e = find(e, classname, "func_vr_tip"))
-	e = bi::find (G->world, fld::classname, qstr::func_vr_tip).ofs ();
-	for (;;)
+	int e = bi::find (G->world, fld::classname, qstr::func_vr_tip).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if((e.spawnflags & VR_TIP_GRABBED) && !e.tip_on && e.target == xThing.targetname)
-		t0 = (float)((int)E (e)->spawnflags & (int)qk::VR_TIP_GRABBED);
+		float t0 = (float)((int)E (e)->spawnflags & (int)qk::VR_TIP_GRABBED);
 		if (t0 && (t0 != 0.0f) && !E (e)->tip_on && QCPP_SEQ (E (e)->target, E (xThing)->targetname))
 		{
 			// dprint(sprintf("tips: %s taken in a hand: tip \"%s\" on it\n", xThing.classname, e.tipname));
@@ -269,9 +262,6 @@ void func_vr_tip (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_vr_tip);
-	float t1;
-	float flags, h;
-	int t, e;
 	// if(self.message == NULLSTR)
 	if (QCPP_SEQ (self->message, I (616)))
 	{
@@ -287,9 +277,9 @@ void func_vr_tip (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	// float flags = VR_Tip_Flags(self);
-	flags = qc::VR_Tip_Flags (self);
+	float flags = qc::VR_Tip_Flags (self);
 	// float h = vr_tip_make();
-	h = bi::vr_tip_make ();
+	float h = bi::vr_tip_make ();
 	// self.tiphandle = h;
 	self.set (&qfields::tiphandle, h);
 	// vr_tip_settext(h, self.message);
@@ -339,7 +329,7 @@ void func_vr_tip (Ent self)
 			bi::vr_tip_setdelay (h, F (OFS_RETURN));
 		}
 		// entity t = VR_Tip_FollowTarget(self);
-		t = qc::VR_Tip_FollowTarget (self).ofs ();
+		int t = qc::VR_Tip_FollowTarget (self).ofs ();
 		// if(t != world)
 		if (t != G->world.ofs ())
 		{
@@ -360,7 +350,7 @@ void func_vr_tip (Ent self)
 		return;
 	}
 	// self.tip_targetname = self.targetname;
-	t1 = QF (QCPP_ADDRESS (self, fld::tip_targetname, 178819));
+	float t1 = QF (QCPP_ADDRESS (self, fld::tip_targetname, 178819));
 	QCPP_STOREP (QI (t1), self->targetname);
 	// self.targetname = NULLSTR;
 	self.set (&qfields::targetname, game::Str (I (616)));
@@ -384,7 +374,7 @@ void func_vr_tip (Ent self)
 		bi::vr_tip_setdelay (h, F (OFS_RETURN));
 	}
 	// entity e = VR_Tip_FollowTarget(self);
-	e = qc::VR_Tip_FollowTarget (self).ofs ();
+	int e = qc::VR_Tip_FollowTarget (self).ofs ();
 	// if(e != world)
 	if (e != G->world.ofs ())
 	{

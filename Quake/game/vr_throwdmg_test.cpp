@@ -78,9 +78,9 @@ namespace qc
 float VR_TD_Kind (float c)
 {
 	const FnFrame frame (fnum::VR_TD_Kind);
-	float m, ternary, ternary_77502;
+	float ternary, ternary_77502;
 	// float(float c) VR_TD_Kind = { float m = floor(c / 6); return (m == 0) ? 0 : ((m == 1) ? 5 : 1); }; // grunt, knight, ogre
-	m = qbi::floor (c / 6.0f);
+	float m = qbi::floor (c / 6.0f);
 	if (m == 0.0f)
 	{
 		ternary = 0.0f;
@@ -119,12 +119,11 @@ game::Str VR_TD_Name (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TD_Name);
-	float k, w;
 	int ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506;
 	// float k = VR_TD_Kind(c);
-	k = qc::VR_TD_Kind (c);
+	float k = qc::VR_TD_Kind (c);
 	// float w = VR_TD_Way(c);
-	w = qc::VR_TD_Way (c);
+	float w = qc::VR_TD_Way (c);
 	// return sprintf("%s, %s %s", (k == 0) ? "grunt" : ((k == 5) ? "knight" : "ogre"), VR_TD_Dagger(c) ? "dagger" : "sword",
 	if (k == 0.0f)
 	{
@@ -221,9 +220,8 @@ float VR_TD_Off (Ent w, Ent m)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TD_Off);
 	float ternary;
-	glm::vec3 an;
 	// vector an = modelanchor(m, weaponmuzzle(w));
-	an = bi::modelanchor (m, qc::weaponmuzzle (w));
+	glm::vec3 an = bi::modelanchor (m, qc::weaponmuzzle (w));
 	// return (an_x < 0) ? -1 : fabs(trace_plane_dist);
 	if (an.x < 0.0f)
 	{
@@ -239,15 +237,12 @@ void VR_TD_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TD_Frame);
-	float t90, t91, t92;
-	float t1;
-	float t, way, gibbed, off, dealt, way_77519, floated, t0;
-	int p, m, w, name, ternary_77521, ternary_77523, ternary_77525;
-	glm::vec3 at, go, line, v0;
+	float t0;
+	int ternary_77525;
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// float t = time - vr_et_t0;
-	t = G->time - G->vr_et_t0;
+	float t = G->time - G->vr_et_t0;
 	// if(vr_et_s == 10)
 	if (G->vr_et_s == 10.0f)
 	{
@@ -311,7 +306,7 @@ void VR_TD_Frame ()
 		// makevectors([0, vr_tp_yaw, 0]);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * G->vr_tp_yaw);
 		// vr_et_m = VR_Test_Spawn(p, VR_TD_Kind(vr_td_case), p.origin + v_forward * 160, vr_tp_yaw + 180);
-		t90 = qc::VR_TD_Kind (G->vr_td_case);
+		float t90 = qc::VR_TD_Kind (G->vr_td_case);
 		G->vr_et_m = qc::VR_Test_Spawn (Ent (p), t90, E (p)->origin + (G->v_forward * 160.0f), G->vr_tp_yaw + 180.0f);
 		// VR_ET_To(11);
 		qc::VR_ET_To (11.0f);
@@ -319,7 +314,7 @@ void VR_TD_Frame ()
 		return;
 	}
 	// entity m = vr_et_m;
-	m = G->vr_et_m.ofs ();
+	int m = G->vr_et_m.ofs ();
 	// if((vr_et_s == 11) && (t > 0.3)) // (on the floor, its pose taken)
 	if ((G->vr_et_s == 11.0f) && (t > 0.300000012f))
 	{
@@ -328,17 +323,17 @@ void VR_TD_Frame ()
 		// vr_td_hp = m.health;
 		G->vr_td_hp = E (m)->health;
 		// vector at = limbplace(m, 0, 3) + '0 0 6';
-		at = bi::limbplace (Ent (m), 0.0f, 3.0f) + glm::vec3 (0.0f, 0.0f, 6.0f);
+		glm::vec3 at = bi::limbplace (Ent (m), 0.0f, 3.0f) + glm::vec3 (0.0f, 0.0f, 6.0f);
 		// vector go = at - (p.origin + '0 0 22');
-		go = at - (E (p)->origin + glm::vec3 (0.0f, 0.0f, 22.0f));
+		glm::vec3 go = at - (E (p)->origin + glm::vec3 (0.0f, 0.0f, 22.0f));
 		// go_z = 0;
 		go.z = 0.0f;
 		// go = normalize(go);
 		go = qbi::normalize (go);
 		// vector line = go;
-		line = go;
+		glm::vec3 line = go;
 		// float way = VR_TD_Way(vr_td_case);
-		way = qc::VR_TD_Way (G->vr_td_case);
+		float way = qc::VR_TD_Way (G->vr_td_case);
 		// if(way == 1)
 		if (way == 1.0f)
 		{
@@ -360,7 +355,7 @@ void VR_TD_Frame ()
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vr_et_w.velocity = go * (vr_td_speed * VRMetersToUnits());
-		t91 = qc::VRMetersToUnits ();
+		float t91 = qc::VRMetersToUnits ();
 		G->vr_et_w.set (&qfields::velocity, go * (G->vr_td_speed * t91));
 		// VR_ET_To(12);
 		qc::VR_ET_To (12.0f);
@@ -368,7 +363,7 @@ void VR_TD_Frame ()
 		return;
 	}
 	// entity w = vr_et_w;
-	w = G->vr_et_w.ofs ();
+	int w = G->vr_et_w.ofs ();
 	// if(vr_et_s == 12)
 	if (G->vr_et_s == 12.0f)
 	{
@@ -393,7 +388,7 @@ void VR_TD_Frame ()
 	if (G->vr_et_s == 13.0f)
 	{
 		// float gibbed = VR_TD_Gibbed(m);
-		gibbed = qc::VR_TD_Gibbed (Ent (m));
+		float gibbed = qc::VR_TD_Gibbed (Ent (m));
 		// if(VR_AxeStick_InMonster(w) && (w.movetype == MOVETYPE_NONE))
 		if (qc::VR_AxeStick_InMonster (Ent (w)) && (E (w)->movetype == qk::MOVETYPE_NONE))
 		{
@@ -407,7 +402,7 @@ void VR_TD_Frame ()
 			}
 			else
 			{
-				off = qc::VR_TD_Off (Ent (w), Ent (m));
+				float off = qc::VR_TD_Off (Ent (w), Ent (m));
 				// vr_td_drift = max(vr_td_drift, off);
 				G->vr_td_drift = qbi::max_ (G->vr_td_drift, off);
 				// vr_td_floatcount = vr_td_floatcount + (off > VR_TD_DRIFT);
@@ -416,7 +411,7 @@ void VR_TD_Frame ()
 			}
 		}
 		t0 = qbi::cvar_hget (G->cvarh_developer);
-		t1 = t0 != 0.0f;
+		float t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
 			F (OFS_RETURN) = qbi::floor (t * 4.0f);
@@ -429,7 +424,7 @@ void VR_TD_Frame ()
 		{
 			// dprint(sprintf("throwdmg: %.2f s: body %v (model at %v, torso %v), health %g, flags %g;", t, m.origin, limbplace(m, 0, 0),
 			// limbplace(m, 0, 3), m.health, m.flags & FL_MONSTER));
-			v0 = bi::limbplace (Ent (m), 0.0f, 0.0f);
+			glm::vec3 v0 = bi::limbplace (Ent (m), 0.0f, 0.0f);
 			bi::limbplace (Ent (m), 0.0f, 3.0f);
 			bi::dprint (bi::sprintf (qstr::throwdmg_2f_s_body_v_model,
 			                         t,
@@ -448,13 +443,13 @@ void VR_TD_Frame ()
 			return;
 		}
 		// string name = VR_TD_Name(vr_td_case);
-		name = qc::VR_TD_Name (G->vr_td_case).id ();
+		int name = qc::VR_TD_Name (G->vr_td_case).id ();
 		// float dealt = vr_td_hp - max(m.health, -100);
-		dealt = G->vr_td_hp - qbi::max_ (E (m)->health, -100.0f);
+		float dealt = G->vr_td_hp - qbi::max_ (E (m)->health, -100.0f);
 		// float way = VR_TD_Way(vr_td_case);
-		way_77519 = qc::VR_TD_Way (G->vr_td_case);
+		float way_77519 = qc::VR_TD_Way (G->vr_td_case);
 		// float floated = (vr_td_floatcount > 3);
-		floated = G->vr_td_floatcount > 3.0f;
+		float floated = G->vr_td_floatcount > 3.0f;
 		// vr_td_dead = (m.health <= 0);
 		G->vr_td_dead = E (m)->health <= 0.0f;
 		// vr_td_maxdmg = max(vr_td_maxdmg, vr_td_hp - m.health);
@@ -477,7 +472,7 @@ void VR_TD_Frame ()
 		}
 		else
 		{
-			t92 = qc::VR_AxeStick_IsStuck (Ent (w));
+			float t92 = qc::VR_AxeStick_IsStuck (Ent (w));
 			G->vr_td_otherstuck = G->vr_td_otherstuck + t92;
 			// vr_td_blunt = vr_td_blunt + ((m.health < vr_td_hp) && !VR_AxeStick_IsStuck(w));
 			t0 = E (m)->health < G->vr_td_hp;
@@ -488,7 +483,7 @@ void VR_TD_Frame ()
 			G->vr_td_blunt = G->vr_td_blunt + (t0 && t1);
 			// vr_td_dead ? ", killed" : "", gibbed ? ", GIBBED" : ""));
 		}
-		ternary_77521 = G->vr_td_dead != 0.0f ? qstr::killed.id () : qstr::empty.id ();
+		int ternary_77521 = G->vr_td_dead != 0.0f ? qstr::killed.id () : qstr::empty.id ();
 		qc::VR_Test_Print (game::Str (QI (
 		    bi::sprintf (qstr::s_s_health_g_g_0f,
 		                 G->vr_test_tag,
@@ -501,9 +496,9 @@ void VR_TD_Frame ()
 		        .bits ())));
 		// vr_td_stuck ? "in the body" : (VR_AxeStick_IsStuck(w) ? "stuck" : "not stuck"), vr_td_d0, vr_td_drift,
 		// floated ? sprintf(", FLOATING (%g frames stuck in a gibbed or gone body)", vr_td_floatcount) : ""));
-		ternary_77523 = G->vr_td_stuck != 0.0f
-		                    ? qstr::in_the_body.id ()
-		                    : (qc::VR_AxeStick_IsStuck (Ent (w)) != 0.0f ? qstr::stuck.id () : qstr::not_stuck.id ());
+		int ternary_77523 = G->vr_td_stuck != 0.0f
+		                        ? qstr::in_the_body.id ()
+		                        : (qc::VR_AxeStick_IsStuck (Ent (w)) != 0.0f ? qstr::stuck.id () : qstr::not_stuck.id ());
 		if (floated != 0.0f)
 		{
 			t0 = bi::sprintf (qstr::floating_g_frames_stuck_in_a, G->vr_td_floatcount).bits ();

@@ -316,11 +316,10 @@ void ambient_secret_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_secret_think);
-	float rnd, rnd2;
 	// rnd = random();
-	rnd = qbi::random ();
+	float rnd = qbi::random ();
 	// rnd2 = 0.5 + 0.5 * random();
-	rnd2 = 0.5f + (0.5f * qbi::random ());
+	float rnd2 = 0.5f + (0.5f * qbi::random ());
 	// if(VR_GameUtil_EnableHoneyExtensions())
 	if (qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f)
 	{
@@ -363,9 +362,8 @@ Ent ambient_secret_spawn (glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_secret_spawn);
-	int ambi;
 	// ambi = spawn();
-	ambi = bi::spawn ().ofs ();
+	int ambi = bi::spawn ().ofs ();
 	// setorigin(ambi, org);
 	bi::setorigin (Ent (ambi), org);
 	// oself= self;

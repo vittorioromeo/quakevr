@@ -95,11 +95,10 @@ void MG_func_toss_toss (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_toss_toss);
-	glm::vec3 min_, max_;
 	// vector min = self.mins + '4 4 0';
-	min_ = self->mins + glm::vec3 (4.0f, 4.0f, 0.0f);
+	glm::vec3 min_ = self->mins + glm::vec3 (4.0f, 4.0f, 0.0f);
 	// vector max = self.maxs - '4 4 0' - self.dest2;
-	max_ = (self->maxs - glm::vec3 (4.0f, 4.0f, 0.0f)) - self->dest2;
+	glm::vec3 max_ = (self->maxs - glm::vec3 (4.0f, 4.0f, 0.0f)) - self->dest2;
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// if(self.spawnflags & TOSS_NO_BOUNCE)
@@ -158,28 +157,22 @@ void MG_func_toss_linkcascade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_toss_linkcascade);
-	float dist, mindist;
-	int o;
-	glm::vec3 p;
 	// entity o = find(world, netname, TOSS_WAVE_NETNAME);
-	o = bi::find (G->world, fld::netname, Str (G->TOSS_WAVE_NETNAME_)).ofs ();
+	int o = bi::find (G->world, fld::netname, Str (G->TOSS_WAVE_NETNAME_)).ofs ();
 	// float dist, mindist = 16384;
-	mindist = 16384.0f;
+	float mindist = 16384.0f;
 	// while(o)
-	for (;;)
+	while (frame.turn () && o)
 	{
-		frame.loop ();
-		if (!o)
-			break;
 		// if(o.targetname == self.targetname)
 		if (QCPP_SEQ (E (o)->targetname, self->targetname))
 		{
 			// vector p = self.mins + self.size * 0.5;
-			p = self->mins + (self->size * 0.5f);
+			glm::vec3 p = self->mins + (self->size * 0.5f);
 			// p -= o.mins + o.size * 0.5;
 			p = p - (E (o)->mins + (E (o)->size * 0.5f));
 			// dist = vlen(p) / o.speed;
-			dist = qbi::vlen (p) / E (o)->speed;
+			float dist = qbi::vlen (p) / E (o)->speed;
 			// if(dist < mindist) mindist = dist;
 			if (dist < mindist)
 			{
@@ -286,7 +279,6 @@ void func_shatter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_shatter);
-	float dist;
 	// if(!MG_WorldGuard()) return;
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
@@ -311,7 +303,7 @@ void func_shatter (Ent self)
 		self.set (&qfields::pos2, self->origin - glm::vec3 (0.0f, 0.0f, 100.0f));
 	}
 	// dist = vlen(self.pos1 - self.pos2);
-	dist = qbi::vlen (self->pos1 - self->pos2);
+	float dist = qbi::vlen (self->pos1 - self->pos2);
 	// dist = dist * dist;
 	dist = dist * dist;
 	// if(!self.speed)

@@ -56,9 +56,8 @@ void VR_AimConeTest_Place (Ent m, Ent p, float angle, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimConeTest_Place);
-	float t0;
 	// m.angles_y = anglemod(vectoyaw(p.origin - m.origin) + angle + m.yaw_speed);
-	t0 = bi::vectoyaw (E (p)->origin - E (m)->origin) + angle;
+	float t0 = bi::vectoyaw (E (p)->origin - E (m)->origin) + angle;
 	bi::anglemod (t0 + E (m)->yaw_speed);
 	QSETF (m, fld::angles_y, 352078, F (OFS_RETURN));
 	// };
@@ -69,25 +68,19 @@ void VR_AimConeTest_Start (Ent p, float request)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimConeTest_Start);
-	float t90;
-	float angle, dist, bestd, ad, t0, t1, t2;
-	int best, e;
-	glm::vec3 d, o;
+	float t0;
 	// float angle = request - floor(request / 1000) * 1000;
-	angle = request - (qbi::floor (request / 1000.0f) * 1000.0f);
+	float angle = request - (qbi::floor (request / 1000.0f) * 1000.0f);
 	// float dist = request >= 1000 ? floor(request / 1000) : 300;
-	dist = request >= 1000.0f ? qbi::floor (request / 1000.0f) : 300.0f;
+	float dist = request >= 1000.0f ? qbi::floor (request / 1000.0f) : 300.0f;
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestd = 100000;
-	bestd = 100000.0f;
+	float bestd = 100000.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	int e = bi::nextent (G->world).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.deadflag == DEAD_NO && vlen(e.origin - p.origin) < bestd)
 		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		if (t0 && (t0 != 0.0f) && (E (e)->health > 0.0f) && (E (e)->deadflag == qk::DEAD_NO) &&
@@ -110,13 +103,13 @@ void VR_AimConeTest_Start (Ent p, float request)
 		return;
 	}
 	// vector d = best.origin - p.origin;
-	d = E (best)->origin - E (p)->origin;
+	glm::vec3 d = E (best)->origin - E (p)->origin;
 	// d_z = 0;
 	d.z = 0.0f;
 	// d = d == '0 0 0' ? '1 0 0' : normalize(d);
 	d = qveq (d, glm::vec3 (0.0f, 0.0f, 0.0f)) ? glm::vec3 (1.0f, 0.0f, 0.0f) : qbi::normalize (d);
 	// vector o = p.origin + d * dist;
-	o = E (p)->origin + (d * dist);
+	glm::vec3 o = E (p)->origin + (d * dist);
 	// o_z = best.origin_z;
 	o.z = E (best)->origin.z;
 	// setorigin(best, o);
@@ -137,7 +130,7 @@ void VR_AimConeTest_Start (Ent p, float request)
 	{
 		const SelfScope selfScope {Ent (best)};
 		// float ad = AD_TestWake(p); // AD support: AD's monsters by AD's AI
-		ad = qc::AD_TestWake (game::self (), p);
+		float ad = qc::AD_TestWake (game::self (), p);
 		// if(!ad)
 		if (!QI (ad))
 		{
@@ -197,9 +190,9 @@ void VR_AimConeTest_Start (Ent p, float request)
 	qc::VR_AimConeTest_Place (Ent (best), p, angle, dist);
 	// cvar_hget(cvarh_vr_enemy_aim_cone), cvar_hget(cvarh_vr_enemy_aim_angle), cvar_hget(cvarh_vr_enemy_aim_fire), cvar_hget(cvarh_vr_enemy_aim_delay)));
 	t0 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_cone);
-	t1 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_angle);
-	t2 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_fire);
-	t90 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_delay);
+	float t1 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_angle);
+	float t2 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_fire);
+	float t90 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_delay);
 	bi::bprint (bi::sprintf (qstr::aimcone_start_s_angle_g_dist, E (best)->classname.bits (), angle, dist, t0, t1, t2, t90));
 	// };
 }
@@ -208,13 +201,10 @@ void VR_AimConeTest_Start (Ent p, float request)
 void VR_AimConeTest_Frame ()
 {
 	QCPP_ENTERF (4795);
-	float request, t0, t1;
-	int p, m;
-	glm::vec3 d;
 	// float request = cvar_hget(cvarh_vr_test_aimcone);
-	request = qbi::cvar_hget (G->cvarh_vr_test_aimcone);
+	float request = qbi::cvar_hget (G->cvarh_vr_test_aimcone);
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(request)
 	if (request != 0.0f)
 	{
@@ -235,7 +225,7 @@ void VR_AimConeTest_Frame ()
 		return;
 	}
 	// entity m = vr_act_mon;
-	m = G->vr_act_mon.ofs ();
+	int m = G->vr_act_mon.ofs ();
 	// if(vr_aimcone_last_time != vr_act_shottime)
 	if (G->vr_aimcone_last_time != G->vr_act_shottime)
 	{
@@ -247,10 +237,10 @@ void VR_AimConeTest_Frame ()
 		if (qbi::cvar_hget (G->cvarh_vr_enemy_aim_debug) != 0.0f)
 		{
 			// vector d = p.origin - m.origin;
-			d = E (p)->origin - E (m)->origin;
+			glm::vec3 d = E (p)->origin - E (m)->origin;
 			// time - vr_act_start, fabs(VR_AimCone_Yaw(m, d)), vlen(d), m.think == VR_AimCone_HoldThink ? "hold" : "frame"));
-			t0 = G->time - G->vr_act_start;
-			t1 = qbi::fabs (qc::VR_AimCone_Yaw (Ent (m), d));
+			float t0 = G->time - G->vr_act_start;
+			float t1 = qbi::fabs (qc::VR_AimCone_Yaw (Ent (m), d));
 			bi::bprint (
 			    bi::sprintf (qstr::aimcone_test_shot_at_2f_he,
 			                 t0,

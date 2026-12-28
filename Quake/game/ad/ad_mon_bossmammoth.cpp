@@ -160,7 +160,6 @@ float ad_mammoth_FindTarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_FindTarget);
-	int ad_client;
 	// if (self.health < 1) return ad_FALSE;
 	if (self->health < 1.0f)
 	{
@@ -177,7 +176,7 @@ float ad_mammoth_FindTarget (Ent self)
 		return 0.0f;
 	}
 	// ad_client = checkclient ();
-	ad_client = bi::checkclient ().ofs ();
+	int ad_client = bi::checkclient ().ofs ();
 	// if (!ad_client) return ad_FALSE;
 	if (!ad_client)
 	{
@@ -556,9 +555,8 @@ Ent ad_mammoth_devmarker (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_devmarker);
-	int ad_targ;
 	// ad_targ = spawn();
-	ad_targ = bi::spawn ().ofs ();
+	int ad_targ = bi::spawn ().ofs ();
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
 	Ent (ad_targ).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_targ.solid = ad_SOLID_NOT;
@@ -711,21 +709,19 @@ void ad_mammoth_jet (Ent self, float ad_start_angle, float ad_curr_angle, float 
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_jet);
-	float t1, t2;
-	glm::vec3 ad_feetangle, ad_feetvec, ad_feetdest;
 	// ad_feetangle = '0 0 0';
-	ad_feetangle = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ad_feetangle = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ad_feetangle_y = self.angles_y + ad_start_angle + (ad_curr_angle * ad_MM_FEETANGLE);
 	ad_feetangle.y = (self->angles.y + ad_start_angle) + (ad_curr_angle * qk::ad_MM_FEETANGLE);
 	// makevectors (ad_feetangle);
 	bi::makevectors (ad_feetangle);
 	// ad_feetvec = self.origin + (v_forward * ad_MM_FEETHORZ) + (v_up * ad_MM_FEETVERT);
-	ad_feetvec = (self->origin + (G->v_forward * qk::ad_MM_FEETHORZ)) + (G->v_up * qk::ad_MM_FEETVERT);
+	glm::vec3 ad_feetvec = (self->origin + (G->v_forward * qk::ad_MM_FEETHORZ)) + (G->v_up * qk::ad_MM_FEETVERT);
 	// ad_feetdest = ad_feetvec + (v_forward * ad_MM_FEETHORZ) + ((v_up * ad_MM_FEETVERT)*4);
-	ad_feetdest = (ad_feetvec + (G->v_forward * qk::ad_MM_FEETHORZ)) + ((G->v_up * qk::ad_MM_FEETVERT) * 4.0f);
+	glm::vec3 ad_feetdest = (ad_feetvec + (G->v_forward * qk::ad_MM_FEETHORZ)) + ((G->v_up * qk::ad_MM_FEETVERT) * 4.0f);
 	// ad_particle_stream(ad_feetvec, ad_feetdest, random()*2, 0.5+random(), 1+random(), 6, ad_PARTICLE_BURST_YELLOW);
-	t1 = qbi::random () * 2.0f;
-	t2 = 0.5f + qbi::random ();
+	float t1 = qbi::random () * 2.0f;
+	float t2 = 0.5f + qbi::random ();
 	qc::ad_particle_stream (self, ad_feetvec, ad_feetdest, t1, t2, 1.0f + qbi::random (), 6.0f, qk::ad_PARTICLE_BURST_YELLOW);
 	// if (random() < ad_rnd_smoke) {
 	if (qbi::random () < ad_rnd_smoke)
@@ -800,17 +796,16 @@ void ad_mammoth_lightning (Ent self, glm::vec3 ad_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_lightning);
-	glm::vec3 ad_startvec, ad_randvec, ad_finishvec;
 	// ad_randvec = ad_vecrand(0,16,ad_TRUE);
-	ad_randvec = qc::ad_vecrand (0.0f, 16.0f, 1.0f);
+	glm::vec3 ad_randvec = qc::ad_vecrand (0.0f, 16.0f, 1.0f);
 	// ad_startvec = self.origin + ad_offset + ad_randvec;
-	ad_startvec = (self->origin + ad_offset) + ad_randvec;
+	glm::vec3 ad_startvec = (self->origin + ad_offset) + ad_randvec;
 	// ad_randvec = ad_vecrand(0,50,ad_TRUE);
 	ad_randvec = qc::ad_vecrand (0.0f, 50.0f, 1.0f);
 	// ad_randvec_z = ad_randvec_z + random()*25;
 	ad_randvec.z = ad_randvec.z + (qbi::random () * 25.0f);
 	// ad_finishvec = normalize(ad_randvec);
-	ad_finishvec = qbi::normalize (ad_randvec);
+	glm::vec3 ad_finishvec = qbi::normalize (ad_randvec);
 	// traceline(ad_startvec, ad_startvec + ad_finishvec * 600, ad_FALSE, self);
 	bi::traceline (ad_startvec, ad_startvec + (ad_finishvec * 600.0f), 0.0f, self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -849,18 +844,17 @@ void ad_mammoth_plasmabolt (Ent self, glm::vec3 ad_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_plasmabolt);
-	glm::vec3 ad_org, ad_randvec, ad_dir, v0;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_randvec = ad_vecrand(0,16,ad_TRUE);
-	ad_randvec = qc::ad_vecrand (0.0f, 16.0f, 1.0f);
+	glm::vec3 ad_randvec = qc::ad_vecrand (0.0f, 16.0f, 1.0f);
 	// ad_org = self.origin + ad_attack_vector(ad_offset) + ad_randvec;
-	v0 = self->origin;
-	ad_org = (v0 + qc::ad_attack_vector (ad_offset)) + ad_randvec;
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = (v0 + qc::ad_attack_vector (ad_offset)) + ad_randvec;
 	// ad_randvec = ad_vecrand(0,50,ad_TRUE);
 	ad_randvec = qc::ad_vecrand (0.0f, 50.0f, 1.0f);
 	// ad_dir = normalize(ad_randvec);
-	ad_dir = qbi::normalize (ad_randvec);
+	glm::vec3 ad_dir = qbi::normalize (ad_randvec);
 	// self.ad_attack_speed = ad_SPEED_MAMMOTHLAZ + (random() * ad_SPEED_MAMMOTHLAZSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_MAMMOTHLAZ + (qbi::random () * qk::ad_SPEED_MAMMOTHLAZSKILL));
 	// ad_launch_plasma(ad_org, ad_dir, ad_CT_MONMAMMOTH, self.ad_attack_speed);
@@ -873,10 +867,8 @@ void ad_mammoth_explosions (Ent self, float ad_expl_type, float ad_expl_high, fl
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_explosions);
-	float t0;
 	int ad_expl_wav;
 	glm::vec3 ad_expl_vec = QV (77253); // (read before written on a path: the VM's slot)
-	glm::vec3 ad_expl_org, v0;
 	// if (ad_expl_type == ad_MM_EXPL_LEFT) ad_expl_vec = '30 38 0';
 	if (ad_expl_type == qk::ad_MM_EXPL_LEFT)
 	{
@@ -905,11 +897,11 @@ void ad_mammoth_explosions (Ent self, float ad_expl_type, float ad_expl_high, fl
 	// ad_expl_vec_y = ad_expl_vec_y + (ad_crandom() * 8);
 	ad_expl_vec.y = ad_expl_vec.y + (qc::ad_crandom () * 8.0f);
 	// ad_expl_vec_z = ad_expl_vec_z + ad_expl_high + (ad_crandom() * 8);
-	t0 = ad_expl_vec.z + ad_expl_high;
+	float t0 = ad_expl_vec.z + ad_expl_high;
 	ad_expl_vec.z = t0 + (qc::ad_crandom () * 8.0f);
 	// ad_expl_org = self.origin + ad_attack_vector(ad_expl_vec);
-	v0 = self->origin;
-	ad_expl_org = v0 + qc::ad_attack_vector (ad_expl_vec);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_expl_org = v0 + qc::ad_attack_vector (ad_expl_vec);
 	// if (ad_expl_size == 1) ad_expl_wav = "mammoth/explode_major.wav";
 	if (ad_expl_size == 1.0f)
 	{
@@ -952,13 +944,12 @@ void ad_mammoth_tiltbody (Ent self, float ad_startblock, float ad_endblock)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_tiltbody);
-	float ad_bodytilt, ad_startperc, ad_endperc;
-	glm::vec3 ad_idealvec, ad_idealang;
+	float ad_bodytilt;
 	// ad_idealvec = ad_SUB_orgEnemyTarget() - self.origin;
 	QSETV (OFS_RETURN, qc::ad_SUB_orgEnemyTarget (self));
-	ad_idealvec = QV (OFS_RETURN) - self->origin;
+	glm::vec3 ad_idealvec = QV (OFS_RETURN) - self->origin;
 	// ad_idealang = vectoangles(ad_idealvec);
-	ad_idealang = bi::vectoangles (ad_idealvec);
+	glm::vec3 ad_idealang = bi::vectoangles (ad_idealvec);
 	// ad_idealang_z = 0;
 	ad_idealang.z = 0.0f;
 	// if (ad_idealang_x > 180) {
@@ -992,9 +983,9 @@ void ad_mammoth_tiltbody (Ent self, float ad_startblock, float ad_endblock)
 	// makevectors (self.finalangle);
 	bi::makevectors (self->finalangle);
 	// ad_startperc = 1 / (ad_startblock + 1);
-	ad_startperc = 1.0f / (ad_startblock + 1.0f);
+	float ad_startperc = 1.0f / (ad_startblock + 1.0f);
 	// ad_endperc = 1 / (ad_MM_ANIMBLOCK - ad_endblock);
-	ad_endperc = 1.0f / (qk::ad_MM_ANIMBLOCK - ad_endblock);
+	float ad_endperc = 1.0f / (qk::ad_MM_ANIMBLOCK - ad_endblock);
 	// if (self.ad_walkframe < ad_startblock) {
 	if (self->ad_walkframe < ad_startblock)
 	{
@@ -1037,17 +1028,15 @@ float ad_mammoth_CheckTether (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_CheckTether);
-	float ad_currentdist;
-	int t0;
 	// ad_currentdist = vlen(self.origin - self.ad_movelast.origin);
-	ad_currentdist = qbi::vlen (self->origin - E (self->ad_movelast)->origin);
+	float ad_currentdist = qbi::vlen (self->origin - E (self->ad_movelast)->origin);
 	// if (ad_currentdist < self.ad_tetherrange) return ad_FALSE;
 	if (ad_currentdist < self->ad_tetherrange)
 	{
 		return 0.0f;
 	}
 	// if (ad_infront(self.ad_movelast) && ad_infront(ad_SUB_entEnemyTarget()) )
-	t0 = QI (qc::ad_infront (self, self->ad_movelast));
+	int t0 = QI (qc::ad_infront (self, self->ad_movelast));
 	if (QF (t0) != 0.0f)
 	{
 		F (OFS_RETURN) = qc::ad_infront (self, Ent (QI (qc::ad_SUB_entEnemyTarget (self).bits ())));
@@ -1067,7 +1056,7 @@ void ad_mammothCheckAttack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammothCheckAttack);
 	const Ent self = game::self ();
-	glm::vec3 ad_armorg, ad_eorg, v0;
+	glm::vec3 ad_armorg;
 	// if (ad_mammoth_WaveCheck() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_mammoth_WaveCheck ();
 	if (F (OFS_RETURN) == 1.0f)
@@ -1107,8 +1096,8 @@ void ad_mammothCheckAttack ()
 	if (!QI (G->ad_enemy_vis))
 	{
 		// ad_eorg = self.enemy.origin + self.enemy.view_ofs;
-		v0 = E (self->enemy)->origin;
-		ad_eorg = v0 + E (self->enemy)->view_ofs;
+		glm::vec3 v0 = E (self->enemy)->origin;
+		glm::vec3 ad_eorg = v0 + E (self->enemy)->view_ofs;
 		// makevectors(self.angles);
 		bi::makevectors (self->angles);
 		// if (self.style == ad_MM_PHASE3) ad_armorg = self.origin + ad_attack_vector('30 24 46');
@@ -1200,10 +1189,8 @@ void ad_mammoth_laser (Ent self, glm::vec3 ad_offset, float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_laser);
-	int t90, t91;
 	float ad_sideoff;
-	int t0, t1;
-	glm::vec3 ad_org, ad_dir, ad_vec, v0;
+	int t0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -1221,8 +1208,8 @@ void ad_mammoth_laser (Ent self, glm::vec3 ad_offset, float ad_side)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_offset);
 	// if (ad_side < 0) {
 	if (ad_side < 0.0f)
 	{
@@ -1258,12 +1245,11 @@ void ad_mammoth_laser (Ent self, glm::vec3 ad_offset, float ad_side)
 		// ad_dir = ad_SUB_orgEnemyTarget() + (v_up * 12) + (v_right * ad_sideoff);
 	}
 	QSETV (OFS_RETURN, qc::ad_SUB_orgEnemyTarget (self));
-	ad_dir = (QV (OFS_RETURN) + (G->v_up * 12.0f)) + (G->v_right * ad_sideoff);
+	glm::vec3 ad_dir = (QV (OFS_RETURN) + (G->v_up * 12.0f)) + (G->v_right * ad_sideoff);
 	// ad_vec = normalize(ad_dir - ad_org);
-	ad_vec = qbi::normalize (ad_dir - ad_org);
+	glm::vec3 ad_vec = qbi::normalize (ad_dir - ad_org);
 	// self.ad_attack_speed = ad_SPEED_MAMMOTHLAZ + (ad_skill * ad_SPEED_MAMMOTHLAZSKILL);
-	t1 = QCPP_ADDRESS (self, fld::ad_attack_speed, 597724);
-	QCPP_STOREP (t1, QI (qk::ad_SPEED_MAMMOTHLAZ + (G->ad_skill * qk::ad_SPEED_MAMMOTHLAZSKILL)));
+	QSETF (self, fld::ad_attack_speed, 597724, qk::ad_SPEED_MAMMOTHLAZ + (G->ad_skill * qk::ad_SPEED_MAMMOTHLAZSKILL));
 	// if (self.ad_attack_rage) {
 	if (self->ad_attack_rage != 0.0f)
 	{
@@ -1278,7 +1264,7 @@ void ad_mammoth_laser (Ent self, glm::vec3 ad_offset, float ad_side)
 		{
 			// self.ad_attack_track = ad_SUB_Tracking(ad_SUB_orgEnemyTarget(), ad_offset, ad_SUB_entEnemyTarget(), self.ad_attack_speed);
 			v0 = qc::ad_SUB_orgEnemyTarget (self);
-			t90 = qc::ad_SUB_entEnemyTarget (self).ofs ();
+			int t90 = qc::ad_SUB_entEnemyTarget (self).ofs ();
 			QSETV (OFS_RETURN, qc::ad_SUB_Tracking (self, v0, ad_offset, Ent (t90), self->ad_attack_speed));
 			self.set (&qfields::ad_attack_track, QV (OFS_RETURN));
 			// else
@@ -1286,7 +1272,7 @@ void ad_mammoth_laser (Ent self, glm::vec3 ad_offset, float ad_side)
 		}
 		else
 		{
-			t91 = qc::ad_SUB_entEnemyTarget (self).ofs ();
+			int t91 = qc::ad_SUB_entEnemyTarget (self).ofs ();
 			QSETV (OFS_RETURN,
 			       qc::ad_SUB_Tracking (self, self->ad_attack_track, ad_offset, Ent (t91), self->ad_attack_speed));
 			self.set (&qfields::ad_attack_track, QV (OFS_RETURN));
@@ -1306,7 +1292,6 @@ void ad_mammoth_rocket (Ent self, glm::vec3 ad_offset, float ad_side)
 	const FnFrame frame (fnum::ad_mammoth_rocket);
 	float ad_sideoff;
 	int t0;
-	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -1326,8 +1311,8 @@ void ad_mammoth_rocket (Ent self, glm::vec3 ad_offset, float ad_side)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_offset);
 	// if (ad_side < 0) {
 	if (ad_side < 0.0f)
 	{
@@ -1363,9 +1348,9 @@ void ad_mammoth_rocket (Ent self, glm::vec3 ad_offset, float ad_side)
 		// ad_dir = ad_SUB_orgEnemyTarget() + (v_right * ad_sideoff);
 	}
 	QSETV (OFS_RETURN, qc::ad_SUB_orgEnemyTarget (self));
-	ad_dir = QV (OFS_RETURN) + (G->v_right * ad_sideoff);
+	glm::vec3 ad_dir = QV (OFS_RETURN) + (G->v_right * ad_sideoff);
 	// ad_vec = normalize(ad_dir - ad_org);
-	ad_vec = qbi::normalize (ad_dir - ad_org);
+	glm::vec3 ad_vec = qbi::normalize (ad_dir - ad_org);
 	// ad_Launch_Missile (ad_org, ad_vec, '0 0 0', ad_CT_PROJ_MAMMOTH, self.ad_attack_speed);
 	qc::ad_Launch_Missile (self, ad_org, ad_vec, glm::vec3 (0.0f, 0.0f, 0.0f), qk::ad_CT_PROJ_MAMMOTH, self->ad_attack_speed);
 	// };
@@ -1376,9 +1361,6 @@ void ad_mammoth_grenade (Ent self, glm::vec3 ad_offset, float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_grenade);
-	float ad_enemy_vlen, ad_targetang;
-	int t3;
-	glm::vec3 ad_org, ad_eorg, ad_torg, ad_ang, ad_dir, ad_avel, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -1394,36 +1376,36 @@ void ad_mammoth_grenade (Ent self, glm::vec3 ad_offset, float ad_side)
 	// sound (self, ad_CHAN_WEAPON, "weapons/grenade.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_grenade_wav, 1.0f, qk::ATTN_NORM);
 	// self.ad_attack_speed = ad_SPEED_PLAYGRENADE + (ad_crandom()*32);
-	t3 = QI (qc::ad_crandom () * 32.0f);
+	int t3 = QI (qc::ad_crandom () * 32.0f);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_PLAYGRENADE + QF (t3));
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_offset);
 	// ad_eorg = ad_SUB_orgEnemyTarget();
-	ad_eorg = qc::ad_SUB_orgEnemyTarget (self);
+	glm::vec3 ad_eorg = qc::ad_SUB_orgEnemyTarget (self);
 	// ad_enemy_vlen = vlen(ad_eorg - self.origin);
-	ad_enemy_vlen = qbi::vlen (ad_eorg - self->origin);
+	float ad_enemy_vlen = qbi::vlen (ad_eorg - self->origin);
 	// ad_torg = self.origin + (v_forward * ad_enemy_vlen);
-	ad_torg = self->origin + (G->v_forward * ad_enemy_vlen);
+	glm::vec3 ad_torg = self->origin + (G->v_forward * ad_enemy_vlen);
 	// ad_torg_z = ad_eorg_z + (ad_crandom()*16);
 	t3 = QI (qc::ad_crandom () * 16.0f);
 	ad_torg.z = ad_eorg.z + QF (t3);
 	// ad_torg = ad_torg + (v_right * (ad_side * 8));
 	ad_torg = ad_torg + (G->v_right * (ad_side * 8.0f));
 	// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, ad_torg, self.ad_attack_speed);
-	ad_targetang = qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, ad_torg, self->ad_attack_speed);
+	float ad_targetang = qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, ad_torg, self->ad_attack_speed);
 	// ad_ang = vectoangles(ad_torg - ad_org);
-	ad_ang = bi::vectoangles (ad_torg - ad_org);
+	glm::vec3 ad_ang = bi::vectoangles (ad_torg - ad_org);
 	// ad_ang_x = -ad_targetang; // Negative = upwards angle
 	ad_ang.x = 0.0f - ad_targetang;
 	// makevectors (ad_ang);
 	bi::makevectors (ad_ang);
 	// ad_dir = v_forward * self.ad_attack_speed;
-	ad_dir = G->v_forward * self->ad_attack_speed;
+	glm::vec3 ad_dir = G->v_forward * self->ad_attack_speed;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+	glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_GLMON);
 	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_GLMON);
 	// };
@@ -1434,8 +1416,6 @@ void ad_mammoth_coreattack (Ent self, glm::vec3 ad_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_coreattack);
-	int t90, t91;
-	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -1453,12 +1433,12 @@ void ad_mammoth_coreattack (Ent self, glm::vec3 ad_offset)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_offset);
 	// ad_dir = ad_SUB_orgEnemyTarget();
-	ad_dir = qc::ad_SUB_orgEnemyTarget (self);
+	glm::vec3 ad_dir = qc::ad_SUB_orgEnemyTarget (self);
 	// ad_vec = normalize(ad_dir - ad_org);
-	ad_vec = qbi::normalize (ad_dir - ad_org);
+	glm::vec3 ad_vec = qbi::normalize (ad_dir - ad_org);
 	// self.ad_attack_speed = ad_SPEED_MAMMOTHLAZ + (ad_skill * ad_SPEED_MAMMOTHLAZSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_MAMMOTHLAZ + (G->ad_skill * qk::ad_SPEED_MAMMOTHLAZSKILL));
 	// if (ad_skill >= ad_SKILL_HARD) {
@@ -1474,7 +1454,7 @@ void ad_mammoth_coreattack (Ent self, glm::vec3 ad_offset)
 		{
 			// self.ad_attack_track = ad_SUB_Tracking(ad_SUB_orgEnemyTarget(), ad_offset, ad_SUB_entEnemyTarget(), self.ad_attack_speed);
 			v0 = qc::ad_SUB_orgEnemyTarget (self);
-			t90 = qc::ad_SUB_entEnemyTarget (self).ofs ();
+			int t90 = qc::ad_SUB_entEnemyTarget (self).ofs ();
 			QSETV (OFS_RETURN, qc::ad_SUB_Tracking (self, v0, ad_offset, Ent (t90), self->ad_attack_speed));
 			self.set (&qfields::ad_attack_track, QV (OFS_RETURN));
 			// else
@@ -1482,7 +1462,7 @@ void ad_mammoth_coreattack (Ent self, glm::vec3 ad_offset)
 		}
 		else
 		{
-			t91 = qc::ad_SUB_entEnemyTarget (self).ofs ();
+			int t91 = qc::ad_SUB_entEnemyTarget (self).ofs ();
 			QSETV (OFS_RETURN,
 			       qc::ad_SUB_Tracking (self, self->ad_attack_track, ad_offset, Ent (t91), self->ad_attack_speed));
 			self.set (&qfields::ad_attack_track, QV (OFS_RETURN));
@@ -1500,9 +1480,6 @@ void ad_mammoth_jetdump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_jetdump);
-	float ad_targetang;
-	int t3;
-	glm::vec3 ad_org, ad_torg, ad_dir, ad_ang, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -1516,20 +1493,20 @@ void ad_mammoth_jetdump (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector('0 0 -24');
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (glm::vec3 (0.0f, 0.0f, -24.0f));
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (glm::vec3 (0.0f, 0.0f, -24.0f));
 	// ad_torg = ad_SUB_orgEnemyTarget();
-	ad_torg = qc::ad_SUB_orgEnemyTarget (self);
+	glm::vec3 ad_torg = qc::ad_SUB_orgEnemyTarget (self);
 	// ad_torg_x = ad_torg_x + (ad_crandom() * 64);
-	t3 = QI (qc::ad_crandom () * 64.0f);
+	int t3 = QI (qc::ad_crandom () * 64.0f);
 	ad_torg.x = ad_torg.x + QF (t3);
 	// ad_torg_y = ad_torg_y + (ad_crandom() * 64);
 	t3 = QI (qc::ad_crandom () * 64.0f);
 	ad_torg.y = ad_torg.y + QF (t3);
 	// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, ad_org, ad_torg, ad_SPEED_FLAME);
-	ad_targetang = qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, ad_org, ad_torg, qk::ad_SPEED_FLAME);
+	float ad_targetang = qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, ad_org, ad_torg, qk::ad_SPEED_FLAME);
 	// ad_ang = vectoangles(ad_torg - ad_org);
-	ad_ang = bi::vectoangles (ad_torg - ad_org);
+	glm::vec3 ad_ang = bi::vectoangles (ad_torg - ad_org);
 	// ad_ang_x = -ad_targetang; // Negative = upwards angle
 	ad_ang.x = 0.0f - ad_targetang;
 	// makevectors (ad_ang);
@@ -1537,7 +1514,7 @@ void ad_mammoth_jetdump (Ent self)
 	// ad_dir = ( (v_forward * (1 + random()*0.5)) + (v_right * (ad_crandom()*0.1)) ) * ad_SPEED_FLAME;
 	v0 = G->v_forward * (1.0f + (qbi::random () * 0.5f));
 	t3 = QI (qc::ad_crandom () * 0.100000001f);
-	ad_dir = (v0 + (G->v_right * QF (t3))) * qk::ad_SPEED_FLAME;
+	glm::vec3 ad_dir = (v0 + (G->v_right * QF (t3))) * qk::ad_SPEED_FLAME;
 	// ad_Launch_Flame (self, ad_org, ad_dir, ad_FLAME_RED, -1, -1, ad_SPEED_FLAME);
 	qc::ad_Launch_Flame (self, ad_org, ad_dir, qk::ad_FLAME_RED, -1.0f, -1.0f, qk::ad_SPEED_FLAME);
 	// };
@@ -1548,35 +1525,30 @@ void ad_mammoth_jetexplosion (Ent self, float ad_fireqty)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_jetexplosion);
-	float ad_targetang, ad_fire_loop, ad_fire_time;
-	glm::vec3 ad_torg, ad_dir, ad_ang;
 	// if (ad_fireqty <= 0) return;
 	if (ad_fireqty <= 0.0f)
 	{
 		return;
 	}
 	// ad_fire_loop = ad_fireqty;
-	ad_fire_loop = ad_fireqty;
+	float ad_fire_loop = ad_fireqty;
 	// while (ad_fire_loop > 0) {
-	for (;;)
+	while (frame.turn () && (ad_fire_loop > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_fire_loop > 0.0f))
-			break;
 		// ad_fire_loop = ad_fire_loop - 1;
 		ad_fire_loop = ad_fire_loop - 1.0f;
 		// ad_ang = '0 0 0';
-		ad_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
+		glm::vec3 ad_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
 		// ad_ang_y = rint(random()*360);
 		ad_ang.y = qbi::rint (qbi::random () * 360.0f);
 		// makevectors (ad_ang);
 		bi::makevectors (ad_ang);
 		// ad_torg = self.origin + (v_forward * (10 + (random() * 10)));
-		ad_torg = self->origin + (G->v_forward * (10.0f + (qbi::random () * 10.0f)));
+		glm::vec3 ad_torg = self->origin + (G->v_forward * (10.0f + (qbi::random () * 10.0f)));
 		// ad_torg_z = ad_torg_z + (random() * 16);
 		ad_torg.z = ad_torg.z + (qbi::random () * 16.0f);
 		// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, ad_torg, ad_SPEED_FLAME);
-		ad_targetang = qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, ad_torg, qk::ad_SPEED_FLAME);
+		float ad_targetang = qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, ad_torg, qk::ad_SPEED_FLAME);
 		// ad_ang = vectoangles(ad_torg - self.origin);
 		ad_ang = bi::vectoangles (ad_torg - self->origin);
 		// ad_ang_x = -ad_targetang; // Negative = upwards angle
@@ -1584,9 +1556,9 @@ void ad_mammoth_jetexplosion (Ent self, float ad_fireqty)
 		// makevectors (ad_ang);
 		bi::makevectors (ad_ang);
 		// ad_dir = ( (v_forward * (0.5 + random() * 0.5)) ) * ad_SPEED_FLAME;
-		ad_dir = (G->v_forward * (0.5f + (qbi::random () * 0.5f))) * qk::ad_SPEED_FLAME;
+		glm::vec3 ad_dir = (G->v_forward * (0.5f + (qbi::random () * 0.5f))) * qk::ad_SPEED_FLAME;
 		// ad_fire_time = 8 + (random()*8);
-		ad_fire_time = 8.0f + (qbi::random () * 8.0f);
+		float ad_fire_time = 8.0f + (qbi::random () * 8.0f);
 		// ad_Launch_Flame (self, self.origin, ad_dir, ad_FLAME_RED, -1, ad_fire_time, ad_SPEED_FLAME);
 		qc::ad_Launch_Flame (self, self->origin, ad_dir, qk::ad_FLAME_RED, -1.0f, ad_fire_time, qk::ad_SPEED_FLAME);
 	}
@@ -1599,24 +1571,19 @@ void ad_mammoth_firewreck (Ent self, float ad_fireqty)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_firewreck);
-	float ad_fire_loop, ad_fire_time;
-	glm::vec3 ad_org, v0;
 	// ad_fire_loop = ad_fireqty;
-	ad_fire_loop = ad_fireqty;
+	float ad_fire_loop = ad_fireqty;
 	// while (ad_fire_loop > 0) {
-	for (;;)
+	while (frame.turn () && (ad_fire_loop > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_fire_loop > 0.0f))
-			break;
 		// ad_fire_loop = ad_fire_loop - 1;
 		ad_fire_loop = ad_fire_loop - 1.0f;
 		// ad_org = self.origin + ('24 24 0' * ad_crandom()) + ('0 0 8' * random());
-		v0 = self->origin;
+		glm::vec3 v0 = self->origin;
 		v0 = v0 + (glm::vec3 (24.0f, 24.0f, 0.0f) * qc::ad_crandom ());
-		ad_org = v0 + (glm::vec3 (0.0f, 0.0f, 8.0f) * qbi::random ());
+		glm::vec3 ad_org = v0 + (glm::vec3 (0.0f, 0.0f, 8.0f) * qbi::random ());
 		// ad_fire_time = 16 + (random()*8);
-		ad_fire_time = 16.0f + (qbi::random () * 8.0f);
+		float ad_fire_time = 16.0f + (qbi::random () * 8.0f);
 		// ad_Launch_Flame (self, ad_org, '0 0 0', ad_FLAME_RED, -1, ad_fire_time, 0);
 		qc::ad_Launch_Flame (self, ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f, -1.0f, ad_fire_time, 0.0f);
 	}
@@ -1674,7 +1641,6 @@ void ad_mammoth_frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_frame);
-	int t1;
 	// if (self.style != ad_MM_PHASE4) {
 	if (E (G->self)->style != qk::ad_MM_PHASE4)
 	{
@@ -1695,8 +1661,7 @@ void ad_mammoth_frame ()
 		}
 		// self.nextthink = time + 0.1;
 	}
-	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 598161);
-	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
+	QSETF (G->self, fld::nextthink, 598161, G->time + 0.100000001f);
 	// self.think = ad_mammoth_frame;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_mammoth_frame));
 	// if (ad_mammoth_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
@@ -1742,8 +1707,7 @@ void ad_mammoth_frame ()
 			bi::dprint (qstr::movement_phase_not_detected_nl);
 			// self.ad_walkframe = self.ad_walkframe + 1;
 		}
-		t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 598229);
-		QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
+		QSETF (G->self, fld::ad_walkframe, 598229, E (G->self)->ad_walkframe + 1.0f);
 	}
 	// if (self.state == ad_MM_STAND) {
 	if (E (G->self)->state == qk::ad_MM_STAND)
@@ -1771,8 +1735,7 @@ void ad_mammoth_frame ()
 					game::self ().set (&qfields::lip, -1.0f);
 					// self.velocity_z = 4 * self.lip;
 				}
-				t1 = QCPP_ADDRESS (G->self, fld::velocity_z, 598261);
-				QCPP_STOREP (t1, QI (4.0f * E (G->self)->lip));
+				QSETF (G->self, fld::velocity_z, 598261, 4.0f * E (G->self)->lip);
 			}
 			// else {
 			// self.velocity = self.velocity * self.ad_velocityfriction;
@@ -1796,8 +1759,7 @@ void ad_mammoth_frame ()
 				QSETF (G->self, fld::velocity_z, 598294, 0.0f);
 			}
 			// self.ad_attack_finished = time + 0.3;
-			t1 = QCPP_ADDRESS (G->self, fld::ad_attack_finished, 598297);
-			QCPP_STOREP (t1, QI (G->time + 0.300000012f));
+			QSETF (G->self, fld::ad_attack_finished, 598297, G->time + 0.300000012f);
 			// if (ad_mammoth_FindTarget ()) ad_FoundTarget();
 		}
 		if (qc::ad_mammoth_FindTarget (game::self ()) != 0.0f)
@@ -1881,8 +1843,7 @@ void ad_mammoth_frame ()
 		// self.frame = $switch1 + self.ad_walkframe;
 		game::self ().set (&qfields::frame, 141.0f + E (G->self)->ad_walkframe);
 		// self.ad_walkframe = self.ad_walkframe + 1;
-		t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 598390);
-		QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
+		QSETF (G->self, fld::ad_walkframe, 598390, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_MM_ANIMBLOCK) {
 		if (E (G->self)->ad_walkframe >= qk::ad_MM_ANIMBLOCK)
 		{
@@ -2017,8 +1978,7 @@ void ad_mammoth_frame ()
 			game::self ().set (&qfields::frame, 241.0f + E (G->self)->ad_walkframe);
 			// self.ad_walkframe = self.ad_walkframe + 1;
 		}
-		t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 598592);
-		QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
+		QSETF (G->self, fld::ad_walkframe, 598592, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_MM_ANIMBLOCK) {
 		if (E (G->self)->ad_walkframe >= qk::ad_MM_ANIMBLOCK)
 		{
@@ -2092,8 +2052,7 @@ void ad_mammoth_frame ()
 			game::self ().set (&qfields::frame, (327.0f + E (G->self)->ad_walkframe) - 256.0f);
 			// self.ad_walkframe = self.ad_walkframe + 1;
 		}
-		t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 598687);
-		QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
+		QSETF (G->self, fld::ad_walkframe, 598687, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_MM_ANIMBLOCK) self.state = ad_MM_RUN;
 		if (E (G->self)->ad_walkframe >= qk::ad_MM_ANIMBLOCK)
 		{
@@ -2148,8 +2107,7 @@ void ad_mammoth_frame ()
 		// self.frame = $laserA1 + self.ad_walkframe;
 		game::self ().set (&qfields::frame, 51.0f + E (G->self)->ad_walkframe);
 		// self.ad_walkframe = self.ad_walkframe + 1;
-		t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 598765);
-		QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
+		QSETF (G->self, fld::ad_walkframe, 598765, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_MM_ANIMBLOCK) {
 		if (E (G->self)->ad_walkframe >= qk::ad_MM_ANIMBLOCK)
 		{
@@ -2221,8 +2179,7 @@ void ad_mammoth_frame ()
 		// self.frame = $laserB1 + self.ad_walkframe;
 		game::self ().set (&qfields::frame, 71.0f + E (G->self)->ad_walkframe);
 		// self.ad_walkframe = self.ad_walkframe + 1;
-		t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 598869);
-		QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
+		QSETF (G->self, fld::ad_walkframe, 598869, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_MM_ANIMBLOCK) {
 		if (E (G->self)->ad_walkframe >= qk::ad_MM_ANIMBLOCK)
 		{
@@ -2271,8 +2228,7 @@ void ad_mammoth_frame ()
 		// self.frame = $rocketA1 + self.ad_walkframe;
 		game::self ().set (&qfields::frame, 181.0f + E (G->self)->ad_walkframe);
 		// self.ad_walkframe = self.ad_walkframe + 1;
-		t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 598950);
-		QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
+		QSETF (G->self, fld::ad_walkframe, 598950, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_MM_ANIMBLOCK) self.state = ad_MM_RUN;
 		if (E (G->self)->ad_walkframe >= qk::ad_MM_ANIMBLOCK)
 		{
@@ -2319,8 +2275,7 @@ void ad_mammoth_frame ()
 		// self.frame = $rocketB1 + self.ad_walkframe;
 		game::self ().set (&qfields::frame, 201.0f + E (G->self)->ad_walkframe);
 		// self.ad_walkframe = self.ad_walkframe + 1;
-		t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 599029);
-		QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
+		QSETF (G->self, fld::ad_walkframe, 599029, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_MM_ANIMBLOCK) self.state = ad_MM_RUN;
 		if (E (G->self)->ad_walkframe >= qk::ad_MM_ANIMBLOCK)
 		{
@@ -2386,8 +2341,7 @@ void ad_mammoth_frame ()
 			// self.frame = self.ad_frame_box;
 			game::self ().set (&qfields::frame, E (G->self)->ad_frame_box);
 			// self.ad_walkframe = self.ad_walkframe + 1;
-			t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 599123);
-			QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
+			QSETF (G->self, fld::ad_walkframe, 599123, E (G->self)->ad_walkframe + 1.0f);
 			// if (self.ad_walkframe >= ad_MM_COREBLOCK) {
 			if (E (G->self)->ad_walkframe >= qk::ad_MM_COREBLOCK)
 			{
@@ -2428,8 +2382,7 @@ void ad_mammoth_frame ()
 			// self.frame = ($grenadeA1 + self.ad_walkframe) - $blank2;
 			game::self ().set (&qfields::frame, (357.0f + E (G->self)->ad_walkframe) - 256.0f);
 			// self.ad_walkframe = self.ad_walkframe + 1;
-			t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 599185);
-			QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
+			QSETF (G->self, fld::ad_walkframe, 599185, E (G->self)->ad_walkframe + 1.0f);
 			// if (self.ad_walkframe >= ad_MM_ANIMBLOCK) self.state = ad_MM_RUN;
 			if (E (G->self)->ad_walkframe >= qk::ad_MM_ANIMBLOCK)
 			{
@@ -2524,8 +2477,7 @@ void ad_mammoth_frame ()
 			}
 			game::self ().set (&qfields::frame, (407.0f + E (G->self)->ad_walkframe) - 256.0f);
 			// self.ad_walkframe = self.ad_walkframe + 1;
-			t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 599308);
-			QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
+			QSETF (G->self, fld::ad_walkframe, 599308, E (G->self)->ad_walkframe + 1.0f);
 			// if (self.ad_walkframe >= ad_MM_ANIMBLOCK) self.state = ad_MM_RUN;
 			if (E (G->self)->ad_walkframe >= qk::ad_MM_ANIMBLOCK)
 			{
@@ -2550,8 +2502,7 @@ void ad_mammoth_frame ()
 			QSETF (G->self, fld::angles, 599341, qbi::random () * 8.0f);
 		}
 		// self.ad_attack_frame = 0.3 + (self.ad_attack_count * 0.1);
-		t1 = QCPP_ADDRESS (G->self, fld::ad_attack_frame, 599346);
-		QCPP_STOREP (t1, QI (0.300000012f + (E (G->self)->ad_attack_count * 0.100000001f)));
+		QSETF (G->self, fld::ad_attack_frame, 599346, 0.300000012f + (E (G->self)->ad_attack_count * 0.100000001f));
 		// if (random() < self.ad_attack_frame) ad_mammoth_lightning('0 0 32');
 		if (qbi::random () < E (G->self)->ad_attack_frame)
 		{
@@ -2613,8 +2564,7 @@ void ad_mammoth_frame ()
 			game::self ().set (&qfields::frame, 131.0f + E (G->self)->ad_walkframe);
 			// self.ad_walkframe = self.ad_walkframe + 1;
 		}
-		t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 599450);
-		QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
+		QSETF (G->self, fld::ad_walkframe, 599450, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_MM_PAINBLOCK) {
 		if (E (G->self)->ad_walkframe >= qk::ad_MM_PAINBLOCK)
 		{
@@ -2622,8 +2572,7 @@ void ad_mammoth_frame ()
 			QSETF (G->self, fld::angles, 599455, 0.0f);
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
 			// self.ad_attack_count = self.ad_attack_count - 1;
-			t1 = QCPP_ADDRESS (G->self, fld::ad_attack_count, 599461);
-			QCPP_STOREP (t1, QI (E (G->self)->ad_attack_count - 1.0f));
+			QSETF (G->self, fld::ad_attack_count, 599461, E (G->self)->ad_attack_count - 1.0f);
 			// if (self.ad_attack_count <= 0) {
 			if (E (G->self)->ad_attack_count <= 0.0f)
 			{
@@ -2736,7 +2685,6 @@ void ad_mammoth_framecheck (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_framecheck);
-	glm::vec3 v0;
 	// setmodel(self, self.ad_mdl2);
 	bi::setmodel (self, self->ad_mdl2);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
@@ -2752,7 +2700,7 @@ void ad_mammoth_framecheck (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// self.ad_finaldest = self.origin + ad_attack_vector('28 -16 84');
-	v0 = self->origin;
+	glm::vec3 v0 = self->origin;
 	v0 = v0 + qc::ad_attack_vector (glm::vec3 (28.0f, -16.0f, 84.0f));
 	self.set (&qfields::ad_finaldest, v0);
 	// if (!self.ad_tno1) self.ad_tno1 = ad_mammoth_devmarker();
@@ -3074,10 +3022,8 @@ void ad_mammoth_wakeframe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mammoth_wakeframe);
-	int t1;
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS (self, fld::nextthink, 599882);
-	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
+	QSETF (self, fld::nextthink, 599882, G->time + 0.100000001f);
 	// self.think = ad_mammoth_wakeframe;
 	self.set (&qfields::think, game::Fn (fnum::ad_mammoth_wakeframe));
 	// if (self.ad_walkframe > 31) ad_mammoth_jeteffects(self.ad_walkframe - 31, 0.25);

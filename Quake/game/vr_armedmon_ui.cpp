@@ -109,11 +109,10 @@ float VR_AM_UiPairs (float w1, float w2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiPairs);
-	float m1, m2;
 	// float m1 = floor(w1 / 4) == VR_AG_CLASS_MELEE;
-	m1 = qbi::floor (w1 / 4.0f) == VR_AG_CLASS_MELEE;
+	float m1 = qbi::floor (w1 / 4.0f) == VR_AG_CLASS_MELEE;
 	// float m2 = floor(w2 / 4) == VR_AG_CLASS_MELEE;
-	m2 = qbi::floor (w2 / 4.0f) == VR_AG_CLASS_MELEE;
+	float m2 = qbi::floor (w2 / 4.0f) == VR_AG_CLASS_MELEE;
 	// return (w1 & 2) && (w2 & 2) && ((m1 == m2) || (!m1 && m2)); // (a gun and a blade: vr_ag_gunaxe, VR_AM_ArmAll)
 	return ((float)((int)w1 & (int)2.0f)) && ((float)((int)w2 & (int)2.0f)) && (m1 == m2 || ((!m1) && m2));
 }
@@ -123,11 +122,9 @@ float VR_AM_UiWeapon (float k, float code)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiWeapon);
-	float t90;
-	float c, t0, t1;
 	// if(code <= 0 || code == WID_FIST || !VR_AG_Decode(code))
-	t1 = code == WID_FIST;
-	t0 = (code <= 0.0f) || t1;
+	float t1 = code == WID_FIST;
+	float t0 = (code <= 0.0f) || t1;
 	if (!QI (t0))
 	{
 		t1 = !qc::VR_AG_Decode (code);
@@ -138,14 +135,14 @@ float VR_AM_UiWeapon (float k, float code)
 		return 0.0f;
 	}
 	// float c = VR_AG_Class(vr_ag_dec_wid);
-	c = qc::VR_AG_Class (G->vr_ag_dec_wid);
+	float c = qc::VR_AG_Class (G->vr_ag_dec_wid);
 	// VR_AM_Row(k);
 	qc::VR_AM_Row (k);
 	// if(c == VR_AG_CLASS_FISTS || !(vr_am_classes & (1 << c)))
 	t0 = c == VR_AG_CLASS_FISTS;
 	if (!QI (t0))
 	{
-		t90 = qbi::floor (bi::pow (2.0f, c));
+		float t90 = qbi::floor (bi::pow (2.0f, c));
 		t1 = !(float)((int)G->vr_am_classes & (int)t90);
 	}
 	if (t0 || t1)
@@ -193,11 +190,10 @@ Ent VR_AM_UiProp (Ent g_, float code)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiProp);
-	int p, m;
 	// VR_AG_Decode(code);
 	qc::VR_AG_Decode (code);
 	// entity p = spawn();
-	p = bi::spawn ().ofs ();
+	int p = bi::spawn ().ofs ();
 	// p.classname = "vr_am_ghost";
 	Ent (p).set (&qfields::classname, qstr::vr_am_ghost);
 	// p.owner = g;
@@ -211,7 +207,7 @@ Ent VR_AM_UiProp (Ent g_, float code)
 	// VR_ADMelee_Placed(p.weapon, p.weaponflags);
 	qc::VR_ADMelee_Placed (E (p)->weapon, E (p)->weaponflags);
 	// string m = WeaponIdToModel(p.weapon, p.weaponflags);
-	m = qc::WeaponIdToModel (E (p)->weapon, E (p)->weaponflags).id ();
+	int m = qc::WeaponIdToModel (E (p)->weapon, E (p)->weaponflags).id ();
 	// if(vr_ag_dec_up && vr_ad_data)
 	if (G->vr_ag_dec_up < 0.0f)
 	{
@@ -237,14 +233,12 @@ float VR_AM_UiGhost (float k, float code, float code2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiGhost);
-	float w1, w2, keep;
-	int g_, p, pl;
 	// vr_am_ui_model1 = "";
 	G->vr_am_ui_model1 = qstr::empty;
 	// vr_am_ui_model2 = "";
 	G->vr_am_ui_model2 = qstr::empty;
 	// float w1 = code > 0 ? VR_AM_UiWeapon(k, code) : 0;
-	w1 = code > 0.0f ? qc::VR_AM_UiWeapon (k, code) : 0.0f;
+	float w1 = code > 0.0f ? qc::VR_AM_UiWeapon (k, code) : 0.0f;
 	// if(!w1)
 	if (!QI (w1))
 	{
@@ -252,11 +246,11 @@ float VR_AM_UiGhost (float k, float code, float code2)
 		return 0.0f;
 	}
 	// float w2 = code2 > 0 ? VR_AM_UiWeapon(k, code2) : 0;
-	w2 = code2 > 0.0f ? qc::VR_AM_UiWeapon (k, code2) : 0.0f;
+	float w2 = code2 > 0.0f ? qc::VR_AM_UiWeapon (k, code2) : 0.0f;
 	// VR_AM_Row(k);
 	qc::VR_AM_Row (k);
 	// entity g = spawn();
-	g_ = bi::spawn ().ofs ();
+	int g_ = bi::spawn ().ofs ();
 	// g.classname = "vr_am_ghost";
 	Ent (g_).set (&qfields::classname, qstr::vr_am_ghost);
 	// g.vr_ag_kind = k;
@@ -270,7 +264,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// setorigin(g, '0 0 0');
 	bi::setorigin (Ent (g_), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// entity p = VR_AM_UiProp(g, code);
-	p = qc::VR_AM_UiProp (Ent (g_), code).ofs ();
+	int p = qc::VR_AM_UiProp (Ent (g_), code).ofs ();
 	// g.vr_ag_prop = p;
 	Ent (g_).set (&qfields::vr_ag_prop, Ent (p));
 	// g.vr_ag_wid = p.weapon;
@@ -278,7 +272,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// g.vr_ag_wflags = p.weaponflags;
 	Ent (g_).set (&qfields::vr_ag_wflags, E (p)->weaponflags);
 	// entity pl = world;
-	pl = G->world.ofs ();
+	int pl = G->world.ofs ();
 	// if(VR_AM_UiPairs(w1, w2))
 	// (the ogre's saw in one hand: any other weapon it holds in its left, as VR_AG_PairsFor)
 	const bool sawPair = qc::VR_AM_OneSaw (k) && Ent (g_)->vr_ag_wid == armed::chainsaw;
@@ -304,7 +298,7 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// g.vr_ag_readyw = 0.7; // (its stance settled, as it stands a moment after it is made: VR_AGP_Melee eases it to 0.7)
 	Ent (g_).set (&qfields::vr_ag_readyw, 0.699999988f);
 	// float keep = frametime;
-	keep = G->frametime;
+	float keep = G->frametime;
 	// frametime = 0;
 	G->frametime = 0.0f;
 	// vr_agp_quiet = 1;

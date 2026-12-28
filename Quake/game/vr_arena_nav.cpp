@@ -55,22 +55,18 @@ void VR_ARENA_NavScan ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_NavScan);
-	int e, top;
 	// ar_nav_scanned = 1;
 	G->ar_nav_scanned = 1.0f;
 	// entity e = find(world, classname, "info_arena_nav");
-	e = bi::find (G->world, fld::classname, qstr::info_arena_nav).ofs ();
+	int e = bi::find (G->world, fld::classname, qstr::info_arena_nav).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.target != "")
 		if (QI (QCPP_SNE (E (e)->target, qstr::empty)))
 		{
 			// entity top = find(world, targetname, e.target);
-			top = bi::find (G->world, fld::targetname, E (e)->target).ofs ();
+			int top = bi::find (G->world, fld::targetname, E (e)->target).ofs ();
 			// if(top)
 			if (top)
 			{
@@ -98,25 +94,19 @@ Ent VR_ARENA_NavPick (Ent self, float xFeet, float xGoalFeet, glm::vec3 xGoal)
 	const FnFrame frame (fnum::VR_ARENA_NavPick);
 	float t0 = F (77519); // (read before written on a path: the VM's slot)
 	float t2 = F (80712); // (read before written on a path: the VM's slot)
-	float bestCost, off, partway, cost;
-	int best, n, e;
-	glm::vec3 d;
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestCost = 0;
-	bestCost = 0.0f;
+	float bestCost = 0.0f;
 	// float off = fabs(xFeet - xGoalFeet);
-	off = qbi::fabs (xFeet - xGoalFeet);
+	float off = qbi::fabs (xFeet - xGoalFeet);
 	// entity n = ar_nav_first;
-	n = G->ar_nav_first.ofs ();
+	int n = G->ar_nav_first.ofs ();
 	// while(n)
-	for (;;)
+	while (frame.turn () && n)
 	{
-		frame.loop ();
-		if (!n)
-			break;
 		// entity e = n.ar_nav_other;
-		e = E (n)->ar_nav_other.ofs ();
+		int e = E (n)->ar_nav_other.ofs ();
 		// if(e && fabs(n.origin_z - xFeet) <= AR_NAV_NEAR && (fabs(e.origin_z - xGoalFeet) < off || off > AR_NAV_AWAY))
 		if (e)
 		{
@@ -138,14 +128,14 @@ Ent VR_ARENA_NavPick (Ent self, float xFeet, float xGoalFeet, glm::vec3 xGoal)
 				t2 = qbi::max_ (E (n)->origin.z, E (e)->origin.z) - 8.0f;
 				t2 = xFeet < t2;
 			}
-			partway = t0 && t2;
+			float partway = t0 && t2;
 			// vector d = (partway ? e.origin : n.origin) - self.origin;
-			d = (partway != 0.0f ? E (e)->origin : E (n)->origin) - self->origin;
+			glm::vec3 d = (partway != 0.0f ? E (e)->origin : E (n)->origin) - self->origin;
 			// d_z = 0;
 			d.z = 0.0f;
 			// float cost = vlen(d) + vlen(e.origin - xGoal) + (partway ? 0 : vlen(n.origin - e.origin));
-			cost = (qbi::vlen (d) + qbi::vlen (E (e)->origin - xGoal)) +
-			       (partway != 0.0f ? 0.0f : qbi::vlen (E (n)->origin - E (e)->origin));
+			float cost = (qbi::vlen (d) + qbi::vlen (E (e)->origin - xGoal)) +
+			             (partway != 0.0f ? 0.0f : qbi::vlen (E (n)->origin - E (e)->origin));
 			// if(best == world || cost < bestCost)
 			t2 = cost < bestCost;
 			t0 = (best == G->world.ofs ()) || t2;
@@ -187,17 +177,14 @@ Ent VR_ARENA_NavStep (Ent self, float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_NavStep);
-	float feet, goalFeet, t0;
-	int t2;
-	int g_, at;
-	glm::vec3 d, v0;
+	glm::vec3 v0;
 	// if(!VR_ARENA_NavOn()) { return world; }
 	if (!QI (qc::VR_ARENA_NavOn ()))
 	{
 		return G->world;
 	}
 	// entity g = self.goalentity;
-	g_ = self->goalentity.ofs ();
+	int g_ = self->goalentity.ofs ();
 	// if(g == world || g != self.enemy || !(self.flags & FL_MONSTER) || (self.flags & (FL_FLY | FL_SWIM))) { return world; }
 	if ((g_ == G->world.ofs ()) || (g_ != self->enemy.ofs ()) || !(float)((int)self->flags & (int)qk::FL_MONSTER) ||
 	    (float)((int)self->flags & (int)3.0f))
@@ -205,12 +192,12 @@ Ent VR_ARENA_NavStep (Ent self, float xDist)
 		return G->world;
 	}
 	// float feet = self.origin_z + self.mins_z;
-	feet = self->origin.z + self->mins.z;
+	float feet = self->origin.z + self->mins.z;
 	// float goalFeet = g.origin_z + g.mins_z;
-	t0 = E (g_)->origin.z;
-	goalFeet = t0 + E (g_)->mins.z;
+	float t0 = E (g_)->origin.z;
+	float goalFeet = t0 + E (g_)->mins.z;
 	// entity at = self.ar_nav_at;
-	at = self->ar_nav_at.ofs ();
+	int at = self->ar_nav_at.ofs ();
 	// if(at && time > self.ar_nav_until) { at = world; }
 	if (at)
 	{
@@ -232,7 +219,7 @@ Ent VR_ARENA_NavStep (Ent self, float xDist)
 	if (at)
 	{
 		// vector d = at.origin - self.origin;
-		d = E (at)->origin - self->origin;
+		glm::vec3 d = E (at)->origin - self->origin;
 		// d_z = 0;
 		d.z = 0.0f;
 		// if(vlen(d) < 24 + xDist && fabs(feet - at.origin_z) <= 24)
@@ -243,8 +230,7 @@ Ent VR_ARENA_NavStep (Ent self, float xDist)
 			// self.ar_nav_far = 1;
 			self.set (&qfields::ar_nav_far, 1.0f);
 			// self.ar_nav_until = time + AR_NAV_GIVEUP;
-			t2 = QCPP_ADDRESS (self, fld::ar_nav_until, 167280);
-			QCPP_STOREP (t2, QI (G->time + qk::AR_NAV_GIVEUP));
+			QSETF (self, fld::ar_nav_until, 167280, G->time + qk::AR_NAV_GIVEUP);
 		}
 		// if(at == world)
 	}

@@ -117,52 +117,41 @@ void VR_RPK_Build ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_Build);
-	float t96, t98;
-	int t90, t91, t92, t93, t94, t95, t97, t99, t100, t101, t102, t103;
 	float t1 = F (77504); // (read before written on a path: the VM's slot)
-	float i, t, wid, uw, t0, t2, t3;
+	float t0, t2, t3;
 	// vr_rpk_nrows = 0;
 	G->vr_rpk_nrows = 0.0f;
 	// for(i = 0; i < RPK_BEFORE_WEAPONS; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 20.0f))
 	{
-		frame.loop ();
-		if (!(i < 20.0f))
-			break;
 		// VR_RPK_Add(VR_RPK_ITEMS[i].cls, VR_RPK_ITEMS[i].sf, VR_RPK_ITEMS[i].cat, VR_RPK_ITEMS[i].tier, 0,
-		t90 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (i * 5.0f, 140));
+		int t90 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (i * 5.0f, 140));
 		F (OFS_PARM0) = (i * 5.0f) + 1.0f;
 		t0 = QF (t90);
-		t91 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
+		int t91 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
 		F (OFS_PARM0) = (i * 5.0f) + 2.0f;
 		t1 = QF (t91);
-		t92 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
+		int t92 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
 		F (OFS_PARM0) = (i * 5.0f) + 3.0f;
 		t2 = QF (t92);
-		t93 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
+		int t93 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
 		// VR_RPK_ITEMS[i].aid, FALSE);
 		F (OFS_PARM0) = (i * 5.0f) + 4.0f;
 		t3 = QF (t93);
-		t94 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
+		int t94 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
 		qc::VR_RPK_Add (Str (QI (t0)), t1, t2, t3, 0.0f, QF (t94), 0.0f);
 		// }
 		i = i + 1.0f;
 	}
 	// for(float t = 0; t <= 3; t++)
-	t = 0.0f;
-	for (;;)
+	float t = 0.0f;
+	while (frame.turn () && (t <= 3.0f))
 	{
-		frame.loop ();
-		if (!(t <= 3.0f))
-			break;
 		// for(float wid = WID_FIST; wid <= WID_LAST; wid++)
-		wid = WID_FIST;
-		for (;;)
+		float wid = WID_FIST;
+		while (frame.turn () && (wid <= WID_LAST))
 		{
-			frame.loop ();
-			if (!(wid <= WID_LAST))
-				break;
 			// if(VR_WEAPONS[wid].classname != "" && VR_RPK_WeaponTier(wid) == t)
 			t0 = QCPP_SNE (I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416)), qstr::empty);
 			if (QI (t0))
@@ -172,9 +161,9 @@ void VR_RPK_Build ()
 			if (t0 && t1)
 			{
 				// VR_RPK_Add(VR_WEAPONS[wid].classname, 0, RPK_WEAPON, t, wid, WeaponIdToAmmoId(wid, 0), FALSE);
-				t95 = I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416));
+				int t95 = I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416));
 				t0 = QF (t95);
-				t96 = qc::WeaponIdToAmmoId (wid, 0.0f);
+				float t96 = qc::WeaponIdToAmmoId (wid, 0.0f);
 				qc::VR_RPK_Add (Str (QI (t0)), 0.0f, qk::RPK_WEAPON, t, wid, t96, 0.0f);
 			}
 			// }
@@ -182,20 +171,17 @@ void VR_RPK_Build ()
 		}
 		// for(i = 0; i < RPK_AD_UPGRADES; i++)
 		i = 0.0f;
-		for (;;)
+		while (frame.turn () && (i < 3.0f))
 		{
-			frame.loop ();
-			if (!(i < 3.0f))
-				break;
 			// if(weaponvalue(AD_UpgradeVRModel(i), "pickup_tier") == t)
 			if (bi::weaponvalue (Str (QI (qc::AD_UpgradeVRModel (i).bits ())), qstr::pickup_tier) == t)
 			{
 				// float uw = AD_UpgradeWid(i);
-				uw = qc::AD_UpgradeWid (i);
+				float uw = qc::AD_UpgradeWid (i);
 				// VR_RPK_Add(AD_UpgradeMapClass(i), 0, RPK_WEAPON, t, uw, WeaponIdToAmmoId(uw, 0), TRUE);
-				t97 = qc::AD_UpgradeMapClass (i).id ();
+				int t97 = qc::AD_UpgradeMapClass (i).id ();
 				t0 = QF (t97);
-				t98 = qc::WeaponIdToAmmoId (uw, 0.0f);
+				float t98 = qc::WeaponIdToAmmoId (uw, 0.0f);
 				qc::VR_RPK_Add (Str (QI (t0)), 0.0f, qk::RPK_WEAPON, t, uw, t98, 1.0f);
 			}
 			// }
@@ -206,26 +192,23 @@ void VR_RPK_Build ()
 	}
 	// for(i = RPK_BEFORE_WEAPONS; i < VR_RPK_ITEMS_N; i++)
 	i = 20.0f;
-	for (;;)
+	while (frame.turn () && (i < 28.0f))
 	{
-		frame.loop ();
-		if (!(i < 28.0f))
-			break;
 		// VR_RPK_Add(VR_RPK_ITEMS[i].cls, VR_RPK_ITEMS[i].sf, VR_RPK_ITEMS[i].cat, VR_RPK_ITEMS[i].tier, 0,
-		t99 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (i * 5.0f, 140));
+		int t99 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (i * 5.0f, 140));
 		F (OFS_PARM0) = (i * 5.0f) + 1.0f;
 		t0 = QF (t99);
-		t100 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
+		int t100 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
 		F (OFS_PARM0) = (i * 5.0f) + 2.0f;
 		t1 = QF (t100);
-		t101 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
+		int t101 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
 		F (OFS_PARM0) = (i * 5.0f) + 3.0f;
 		t2 = QF (t101);
-		t102 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
+		int t102 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
 		// VR_RPK_ITEMS[i].aid, FALSE);
 		F (OFS_PARM0) = (i * 5.0f) + 4.0f;
 		t3 = QF (t102);
-		t103 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
+		int t103 = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
 		qc::VR_RPK_Add (Str (QI (t0)), t1, t2, t3, 0.0f, QF (t103), 0.0f);
 		// }
 		i = i + 1.0f;
@@ -278,22 +261,20 @@ float VR_RPK_RowOf (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_RowOf);
 	float t1 = F (81444); // (read before written on a path: the VM's slot)
-	float vari, r, t0;
-	int c;
 	// if(!vr_rpk_nrows) VR_RPK_Build();
 	if (!QI (G->vr_rpk_nrows))
 	{
 		qc::VR_RPK_Build ();
 	}
 	// string c = e.classname;
-	c = E (e)->classname.id ();
+	int c = E (e)->classname.id ();
 	// if(c == "item_armorinv") c = "item_armorInv"; // (both spellings spawn it)
 	if (QCPP_SEQ (c, qstr::item_armorinv))
 	{
 		c = qstr::item_armorinv_2.id ();
 	}
 	// float vari = 0;
-	vari = 0.0f;
+	float vari = 0.0f;
 	// if(c == "item_health") vari = (e.spawnflags & H_ROTTEN) ? H_ROTTEN : ((e.spawnflags & H_MEGA) ? H_MEGA : 0);
 	if (QCPP_SEQ (c, qstr::item_health))
 	{
@@ -307,16 +288,13 @@ float VR_RPK_RowOf (Ent e)
 		vari = (float)((int)E (e)->spawnflags & (int)qk::WEAPON_BIG2);
 		// for(float r = 0; r < vr_rpk_nrows; r++)
 	}
-	r = 0.0f;
-	for (;;)
+	float r = 0.0f;
+	while (frame.turn () && (r < G->vr_rpk_nrows))
 	{
-		frame.loop ();
-		if (!(r < G->vr_rpk_nrows))
-			break;
 		// VR_RPK_Load(r);
 		qc::VR_RPK_Load (r);
 		// if(vr_rpk_cls == c && (vr_rpk_cat == RPK_WEAPON || vr_rpk_cat == RPK_ARMOUR || vr_rpk_cat == RPK_POWER ||
-		t0 = QCPP_SEQ (G->vr_rpk_cls, c);
+		float t0 = QCPP_SEQ (G->vr_rpk_cls, c);
 		if (QI (t0))
 		{
 			// vr_rpk_sf == vari))
@@ -340,18 +318,14 @@ float VR_RPK_Unclassified ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_Unclassified);
-	int t90, t91, t92, t93;
 	float t1 = F (81444); // (read before written on a path: the VM's slot)
-	float n, wid, i, t0;
+	float t0;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// for(float wid = WID_FIST; wid <= WID_LAST; wid++)
-	wid = WID_FIST;
-	for (;;)
+	float wid = WID_FIST;
+	while (frame.turn () && (wid <= WID_LAST))
 	{
-		frame.loop ();
-		if (!(wid <= WID_LAST))
-			break;
 		// if(VR_WEAPONS[wid].classname == "" || VR_RPK_WeaponTier(wid) != -2) continue;
 		t0 = QCPP_SEQ (I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416)), qstr::empty);
 		if (!QI (t0))
@@ -366,22 +340,19 @@ float VR_RPK_Unclassified ()
 		{
 			n = n + 1.0f;
 			// "slot (%s)\n", VR_WEAPONS[wid].classname, wid, VR_WEAPONS[wid].model));
-			t90 = I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416));
+			int t90 = I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416));
 			F (OFS_PARM0) = (wid * 13.0f) + 4.0f;
 			t0 = QF (t90);
-			t91 = I (g::VR_WEAPONS_ + game::arrayIndex (F (OFS_PARM0), 416));
+			int t91 = I (g::VR_WEAPONS_ + game::arrayIndex (F (OFS_PARM0), 416));
 			bi::dprint (bi::sprintf (qstr::randomized_pickups_s_weapon_g_is, t0, wid, QF (t91)));
 			// }
 		}
 		wid = wid + 1.0f;
 	}
 	// for(float i = 0; i < RPK_AD_UPGRADES; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 3.0f))
 	{
-		frame.loop ();
-		if (!(i < 3.0f))
-			break;
 		// if(weaponvalue(AD_UpgradeVRModel(i), "pickup_tier") != -2) continue;
 		if (bi::weaponvalue (Str (QI (qc::AD_UpgradeVRModel (i).bits ())), qstr::pickup_tier) != -2.0f)
 		{
@@ -391,9 +362,9 @@ float VR_RPK_Unclassified ()
 		{
 			n = n + 1.0f;
 			// AD_UpgradeMapClass(i), AD_UpgradeVRModel(i)));
-			t92 = qc::AD_UpgradeMapClass (i).id ();
+			int t92 = qc::AD_UpgradeMapClass (i).id ();
 			t0 = QF (t92);
-			t93 = qc::AD_UpgradeVRModel (i).id ();
+			int t93 = qc::AD_UpgradeVRModel (i).id ();
 			bi::dprint (bi::sprintf (qstr::randomized_pickups_s_is_not_classified, t0, QF (t93)));
 			// }
 		}
@@ -421,9 +392,8 @@ float VR_RPK_HeldMask (float items)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_HeldMask);
-	float m;
 	// float m = VR_RPK_AmmoBit(AID_SHELLS);
-	m = qc::VR_RPK_AmmoBit (qk::AID_SHELLS);
+	float m = qc::VR_RPK_AmmoBit (qk::AID_SHELLS);
 	// if(items & (IT_NAILGUN | IT_SUPER_NAILGUN)) m = m | VR_RPK_AmmoBit(AID_NAILS);
 	if ((float)((int)items & (int)12.0f) != 0.0f)
 	{
@@ -448,8 +418,6 @@ float VR_RPK_Protected (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_Protected);
-	int t1;
-	int t0;
 	// if(e.targetname != "" || e.target != "" || e.killtarget != "") return TRUE;
 	if (QCPP_SNE (E (e)->targetname, qstr::empty) || QCPP_SNE (E (e)->target, qstr::empty) ||
 	    QCPP_SNE (E (e)->killtarget, qstr::empty))
@@ -463,8 +431,8 @@ float VR_RPK_Protected (Ent e)
 		return 1.0f;
 	}
 	// if(MG3_Campaign() && (e.spawnflags & MG3_ITEM_SPAWNED)) return TRUE;
-	t0 = QI (qc::MG3_Campaign ());
-	t1 = QI (QF (t0) != 0.0f);
+	int t0 = QI (qc::MG3_Campaign ());
+	int t1 = QI (QF (t0) != 0.0f);
 	if (t1)
 	{
 		t1 = QI ((float)((int)E (e)->spawnflags & (int)qk::MG3_ITEM_SPAWNED));
@@ -482,14 +450,14 @@ void VR_RunPickups_ItemSpawned (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunPickups_ItemSpawned);
-	float r, ternary;
+	float ternary;
 	// if(vr_rpk_busy || vr_spawn_live) return;
 	if (G->vr_rpk_busy || G->vr_spawn_live)
 	{
 		return;
 	}
 	// float r = VR_RPK_RowOf(self);
-	r = qc::VR_RPK_RowOf (self);
+	float r = qc::VR_RPK_RowOf (self);
 	// if(r < 0) return;
 	if (r < 0.0f)
 	{
@@ -525,12 +493,11 @@ float VR_RPK_Roll (Ent e, float salt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_Roll);
-	float x, t0;
 	// float x = e.origin_x * 0.1213 + e.origin_y * 0.3377 + e.origin_z * 0.7741 + vr_rpk_seed * 0.0917 + salt * 1.618 +
-	t0 = (E (e)->origin.x * 0.121299997f) + (E (e)->origin.y * 0.337700009f);
+	float t0 = (E (e)->origin.x * 0.121299997f) + (E (e)->origin.y * 0.337700009f);
 	// e.vr_rpk_row * 0.271;
-	x = (((t0 + (E (e)->origin.z * 0.774100006f)) + (G->vr_rpk_seed * 0.0917000026f)) + (salt * 1.61800003f)) +
-	    (E (e)->vr_rpk_row * 0.270999998f);
+	float x = (((t0 + (E (e)->origin.z * 0.774100006f)) + (G->vr_rpk_seed * 0.0917000026f)) + (salt * 1.61800003f)) +
+	          (E (e)->vr_rpk_row * 0.270999998f);
 	// x = sin(x) * 43758.5453;
 	x = qbi::sin (x) * 43758.5469f;
 	// return x - floor(x);
@@ -542,8 +509,6 @@ float VR_RPK_Allowed (float r, float r0)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_Allowed);
-	float gun0;
-	bool t0;
 	// if(vr_rpk_bad[r]) return FALSE;
 	if (game::at (G->vr_rpk_bad, r) != 0.0f)
 	{
@@ -552,11 +517,11 @@ float VR_RPK_Allowed (float r, float r0)
 	// VR_RPK_Load(r0);
 	qc::VR_RPK_Load (r0);
 	// float gun0 = (vr_rpk_cat == RPK_WEAPON) && VR_RunMeleeOnly_Refuses(vr_rpk_wid);
-	gun0 = G->vr_rpk_cat == qk::RPK_WEAPON && qc::VR_RunMeleeOnly_Refuses (G->vr_rpk_wid);
+	float gun0 = G->vr_rpk_cat == qk::RPK_WEAPON && qc::VR_RunMeleeOnly_Refuses (G->vr_rpk_wid);
 	// VR_RPK_Load(r);
 	qc::VR_RPK_Load (r);
 	// if(vr_rpk_ad && !VR_AD_FeatureScope(1)) return FALSE;
-	t0 = (G->vr_rpk_ad != 0.0f) && !qc::VR_AD_FeatureScope (1.0f);
+	bool t0 = (G->vr_rpk_ad != 0.0f) && !qc::VR_AD_FeatureScope (1.0f);
 	if (G->vr_rpk_ad && t0)
 	{
 		return 0.0f;
@@ -681,15 +646,12 @@ Ent VR_RPK_Make (Ent e, float r0, float r)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_Make);
-	float corner0, corner, fits;
-	int n, oldself;
-	glm::vec3 at, o;
 	// vector at = e.origin;
-	at = E (e)->origin;
+	glm::vec3 at = E (e)->origin;
 	// float corner0 = VR_RPK_Corner(r0);
-	corner0 = qc::VR_RPK_Corner (r0);
+	float corner0 = qc::VR_RPK_Corner (r0);
 	// float corner = VR_RPK_Corner(r);
-	corner = qc::VR_RPK_Corner (r);
+	float corner = qc::VR_RPK_Corner (r);
 	// if(corner0 && !corner) at = at + '16 16 0';
 	if (corner0 && (!corner))
 	{
@@ -703,7 +665,7 @@ Ent VR_RPK_Make (Ent e, float r0, float r)
 	// VR_RPK_Load(r);
 	qc::VR_RPK_Load (r);
 	// entity n = spawn();
-	n = bi::spawn ().ofs ();
+	int n = bi::spawn ().ofs ();
 	// n.classname = vr_rpk_cls;
 	Ent (n).set (&qfields::classname, G->vr_rpk_cls);
 	// n.spawnflags = (e.spawnflags - (e.spawnflags & 3)) | vr_rpk_sf; // (its vari's bits; the rest as the map's)
@@ -714,7 +676,7 @@ Ent VR_RPK_Make (Ent e, float r0, float r)
 	// setorigin(n, at);
 	bi::setorigin (Ent (n), at);
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// self = n;
 	G->self = Ent (n);
 	// vr_rpk_busy = TRUE;
@@ -744,11 +706,11 @@ Ent VR_RPK_Make (Ent e, float r0, float r)
 		return G->world;
 	}
 	// vector o = n.origin;
-	o = E (n)->origin;
+	glm::vec3 o = E (n)->origin;
 	// setorigin(n, o + '0 0 6');
 	bi::setorigin (Ent (n), o + glm::vec3 (0.0f, 0.0f, 6.0f));
 	// float fits = droptofloor();
-	fits = bi::droptofloor ();
+	float fits = bi::droptofloor ();
 	// setorigin(n, o);
 	bi::setorigin (Ent (n), o);
 	// self = oldself;
@@ -772,17 +734,12 @@ float VR_RPK_NearMask (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_NearMask);
-	float m;
-	int w;
 	// float m = 0;
-	m = 0.0f;
+	float m = 0.0f;
 	// for(entity w = vr_rpk_weapons; w; w = w.vr_rpk_wnext)
-	w = G->vr_rpk_weapons.ofs ();
-	for (;;)
+	int w = G->vr_rpk_weapons.ofs ();
+	while (frame.turn () && w)
 	{
-		frame.loop ();
-		if (!w)
-			break;
 		// if(vlen(w.origin - e.origin) <= RPK_NEAR) m = m | w.vr_rpk_wa;
 		if (qbi::vlen (E (w)->origin - E (e)->origin) <= qk::RPK_NEAR)
 		{
@@ -800,24 +757,18 @@ void VR_RPK_One (Ent e, float mode)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RPK_One);
-	float t90;
-	float r0, mask, tries, pick, t0;
-	int n;
 	// float r0 = e.vr_rpk_row - 1;
-	r0 = E (e)->vr_rpk_row - 1.0f;
+	float r0 = E (e)->vr_rpk_row - 1.0f;
 	// vr_rpk_seen++;
 	G->vr_rpk_seen = G->vr_rpk_seen + 1.0f;
 	// VR_RPK_Load(r0);
 	qc::VR_RPK_Load (r0);
 	// float mask = e.vr_rpk_mask;
-	mask = E (e)->vr_rpk_mask;
+	float mask = E (e)->vr_rpk_mask;
 	// for(float tries = 0; tries < 4; tries++)
-	tries = 0.0f;
-	for (;;)
+	float tries = 0.0f;
+	while (frame.turn () && (tries < 4.0f))
 	{
-		frame.loop ();
-		if (!(tries < 4.0f))
-			break;
 		// VR_RPK_Candidates(e, r0, mode, mask, tries * 3);
 		qc::VR_RPK_Candidates (e, r0, mode, mask, tries * 3.0f);
 		// if(!vr_rpk_ncand) return;
@@ -826,16 +777,16 @@ void VR_RPK_One (Ent e, float mode)
 			return;
 		}
 		// float pick = vr_rpk_cand[min(vr_rpk_ncand - 1, floor(VR_RPK_Roll(e, tries * 3 + 1) * vr_rpk_ncand))];
-		t0 = G->vr_rpk_ncand - 1.0f;
-		t90 = qc::VR_RPK_Roll (e, (tries * 3.0f) + 1.0f);
-		pick = game::at (G->vr_rpk_cand, qbi::min_ (t0, qbi::floor (t90 * G->vr_rpk_ncand)));
+		float t0 = G->vr_rpk_ncand - 1.0f;
+		float t90 = qc::VR_RPK_Roll (e, (tries * 3.0f) + 1.0f);
+		float pick = game::at (G->vr_rpk_cand, qbi::min_ (t0, qbi::floor (t90 * G->vr_rpk_ncand)));
 		// if(pick == r0) return;
 		if (pick == r0)
 		{
 			return;
 		}
 		// entity n = VR_RPK_Make(e, r0, pick);
-		n = qc::VR_RPK_Make (e, r0, pick).ofs ();
+		int n = qc::VR_RPK_Make (e, r0, pick).ofs ();
 		// if(n)
 		if (n)
 		{
@@ -867,16 +818,14 @@ void VR_RunPickups_MapSpawned (float held)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunPickups_MapSpawned);
 	float t1 = F (81444); // (read before written on a path: the VM's slot)
-	float mode, r, t0;
-	int e, next;
 	// vr_rpk_seen = 0;
 	G->vr_rpk_seen = 0.0f;
 	// vr_rpk_swapped = 0;
 	G->vr_rpk_swapped = 0.0f;
 	// float mode = cvar_hget(cvarh_vr_run_pickups);
-	mode = qbi::cvar_hget (G->cvarh_vr_run_pickups);
+	float mode = qbi::cvar_hget (G->cvarh_vr_run_pickups);
 	// if(!mode || deathmatch || substring(mapname, 0, 2) == "vr") return; // (Quake VR's own maps are no run's)
-	t0 = (!mode) || G->deathmatch;
+	float t0 = (!mode) || G->deathmatch;
 	if (!QI (t0))
 	{
 		t1 = QCPP_SEQ (bi::substring (G->mapname, 0.0f, 2.0f).id (), qstr::vr);
@@ -893,12 +842,9 @@ void VR_RunPickups_MapSpawned (float held)
 		G->vr_rpk_seed = 1.0f + qbi::floor (qbi::random () * 65535.0f);
 	}
 	// for(float r = 0; r < vr_rpk_nrows; r++) vr_rpk_bad[r] = FALSE;
-	r = 0.0f;
-	for (;;)
+	float r = 0.0f;
+	while (frame.turn () && (r < G->vr_rpk_nrows))
 	{
-		frame.loop ();
-		if (!(r < G->vr_rpk_nrows))
-			break;
 		game::ref (G->vr_rpk_bad, r) = 0.0f;
 		r = r + 1.0f;
 	}
@@ -909,12 +855,9 @@ void VR_RunPickups_MapSpawned (float held)
 	// vr_rpk_kept = 0;
 	G->vr_rpk_kept = 0.0f;
 	// for(e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	int e = bi::nextent (G->world).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.vr_rpk_wa)
 		if (E (e)->vr_rpk_wa != 0.0f)
 		{
@@ -933,11 +876,8 @@ void VR_RunPickups_MapSpawned (float held)
 	}
 	// for(e = nextent(world); e; e = nextent(e))
 	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.vr_rpk_row > 0 && e.vr_rpk_row <= RPK_AMMO_ROWS) e.vr_rpk_mask = vr_rpk_heldmask | VR_RPK_NearMask(e);
 		t0 = E (e)->vr_rpk_row > 0.0f;
 		if (QI (t0))
@@ -956,13 +896,10 @@ void VR_RunPickups_MapSpawned (float held)
 	// e = nextent(world);
 	e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// entity next = nextent(e);
-		next = bi::nextent (Ent (e)).ofs ();
+		int next = bi::nextent (Ent (e)).ofs ();
 		// if(e.vr_rpk_row > 0)
 		if (E (e)->vr_rpk_row > 0.0f)
 		{

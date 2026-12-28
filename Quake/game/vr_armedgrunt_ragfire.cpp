@@ -139,11 +139,11 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_RagFireInterval);
-	float rate, iv, fr;
-	rate = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_rate)) * RagFirePistol (Ent (p));
+	float fr;
+	float rate = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_rate)) * RagFirePistol (Ent (p));
 	if (first == 0.0f && qc::VR_AG_FireClass (Ent (p)) == 4.0f && (int)(E (g_)->vr_ag_rf_shots + 1.0f) % 5 != 0)
 	{
-		iv = qc::VR_AG_FireInterval (game::self (), Ent (p));
+		float iv = qc::VR_AG_FireInterval (game::self (), Ent (p));
 		if (iv <= 0.0f)
 		{
 			iv = 0.100000001f;
@@ -250,14 +250,10 @@ void VR_AG_RagFire (Ent g_, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_RagFire);
-	float t90;
-	float t12;
-	float reach, aimed, c, ang, blocked, steer, err, before;
-	int t, oldself, ternary_77548, t0;
-	glm::vec3 at, fw, m, to, corr, want, barrel, dir, k, a, v0, v1;
+	glm::vec3 k;
 	// if(g.vr_ag_prop != p || g.health <= 0 || !isragdoll(g) || g.vr_kd_rise || g.vr_ag_tug_pl || !VR_AG_RagFireGun(p))
-	t0 = QI ((E (g_)->vr_ag_prop != p) || (E (g_)->health <= 0.0f) || !bi::isragdoll (g_) || E (g_)->vr_kd_rise);
-	t12 = E (g_)->vr_ag_tug_pl.bits ();
+	int t0 = QI ((E (g_)->vr_ag_prop != p) || (E (g_)->health <= 0.0f) || !bi::isragdoll (g_) || E (g_)->vr_kd_rise);
+	float t12 = E (g_)->vr_ag_tug_pl.bits ();
 	if (QF (t0) || t12 || !qc::VR_AG_RagFireGun (p))
 	{
 		// return;
@@ -279,7 +275,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	if ((!holder && RagFireDownTooLong (g_)) ||
 	    (!qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_held) && (holder || qc::VR_Knockdown_Held (g_))))
 		return;
-	t = holder ? EDICT_TO_PROG (holder) : E (g_)->enemy.ofs ();
+	int t = holder ? EDICT_TO_PROG (holder) : E (g_)->enemy.ofs ();
 	if (!t || E (t)->health <= 0.f || !E (t)->takedamage)
 		return;
 	// if(g.vr_ag_rf_since != g.vr_kd_since || !g.vr_ag_rf_next)
@@ -295,21 +291,21 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		g_.set (&qfields::vr_ag_rf_corr, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// self = g;
 	G->self = g_;
 	// vector at = VR_AG_AimPoint(); // (its target's chest, as its standing shots')
 	// At arm's length, track the holder's chest directly. Standing aim lags movement and can
 	// choose an exposed point on somebody else when another player is the AI's current enemy.
-	at = holder ? E (t)->origin + E (t)->view_ofs * 0.4f : qc::VR_AG_AimPoint (game::self ());
+	glm::vec3 at = holder ? E (t)->origin + E (t)->view_ofs * 0.4f : qc::VR_AG_AimPoint (game::self ());
 	// self = oldself;
 	G->self = Ent (oldself);
 	// VR_AG_DrawnFrame(p); // (its gun as drawn on the ragdoll's hand: vr_ag_df_fw)
 	qc::VR_AG_DrawnFrame (p);
 	// vector fw = normalize(vr_ag_df_fw);
-	fw = qbi::normalize (G->vr_ag_df_fw);
+	glm::vec3 fw = qbi::normalize (G->vr_ag_df_fw);
 	// vector m = weaponmuzzle(p);
-	m = qc::weaponmuzzle (p);
+	glm::vec3 m = qc::weaponmuzzle (p);
 	// if(m == p.origin)
 	if (qveq (m, E (p)->origin))
 	{
@@ -317,15 +313,15 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		m = E (p)->origin + (fw * 16.0f);
 	}
 	// vector to = normalize(at - m);
-	to = qbi::normalize (at - m);
+	glm::vec3 to = qbi::normalize (at - m);
 	// float reach = cvar_hget(cvarh_vr_agrunt_ragfire_aim);
-	reach = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_aim);
+	float reach = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_aim);
 	// float aimed = 0;
-	aimed = 0.0f;
+	float aimed = 0.0f;
 	// float c = fw * to;
-	c = qdot (fw, to);
+	float c = qdot (fw, to);
 	// float ang = atan2(vlen(to - fw * c), c) * 57.29578;
-	ang = bi::atan2 (qbi::vlen (to - (fw * c)), c) * 57.2957802f;
+	float ang = bi::atan2 (qbi::vlen (to - (fw * c)), c) * 57.2957802f;
 	// if(reach > 0)
 	if (reach > 0.0f)
 	{
@@ -334,11 +330,11 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// its gun is near its target (within kCorrNear, none past kCorrFar): measured, learning while its arm swung round wound it up and drove the
 		// gun past its aim, then slowly off it (an enforcer's 10 deg drifting to 40 over 2 s); far off, it lets go of it
 		// as fast (a new way to you: the old miss no longer its)
-		v0 = E (g_)->vr_ag_rf_corr;
+		glm::vec3 v0 = E (g_)->vr_ag_rf_corr;
 		const float learn = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_agrunt_ragfire_corr.value) * G->frametime);
 		const float nearBy = qbi::min_ (1.0f, qbi::max_ (0.0f, (kCorrFar - ang) / (kCorrFar - kCorrNear))); // (eased: no switch)
-		v1 = (to - fw) * (learn * nearBy) - v0 * (learn * (1.0f - nearBy));
-		corr = v0 + v1;
+		glm::vec3 v1 = (to - fw) * (learn * nearBy) - v0 * (learn * (1.0f - nearBy));
+		glm::vec3 corr = v0 + v1;
 		// if(vlen(corr) > VR_AG_RF_CORR_MOST)
 		if (qbi::vlen (corr) > qk::VR_AG_RF_CORR_MOST)
 		{
@@ -348,9 +344,9 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// g.vr_ag_rf_corr = corr;
 		g_.set (&qfields::vr_ag_rf_corr, corr);
 		// vector want = normalize(to + corr);
-		want = qbi::normalize (to + corr);
+		glm::vec3 want = qbi::normalize (to + corr);
 		// vector barrel = cvar_hget(cvarh_vr_agrunt_ragfire_wrist) ? fw : '0 0 0';
-		barrel = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_wrist) != 0.0f ? fw : glm::vec3 (0.0f, 0.0f, 0.0f);
+		glm::vec3 barrel = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_wrist) != 0.0f ? fw : glm::vec3 (0.0f, 0.0f, 0.0f);
 		// aimed = ragdollaim(g, m + want * vlen(at - m), VR_AG_RF_AIM_HOLD, p.origin, min(1, reach), barrel, t.origin + t.view_ofs);
 		v0 = want * qbi::vlen (at - m);
 		v0 = m + v0;
@@ -420,11 +416,11 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	// traceline(p.origin, m, TRUE, g);
 	bi::traceline (E (p)->origin, m, 1.0f, g_);
 	// float blocked = (trace_fraction < 1 || trace_startsolid);
-	blocked = (G->trace_fraction < 1.0f) || G->trace_startsolid;
+	float blocked = (G->trace_fraction < 1.0f) || G->trace_startsolid;
 	// float steer = max(0, cvar_hget(cvarh_vr_agrunt_ragfire_steer));
-	steer = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_steer));
+	float steer = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_steer));
 	// vector dir = to;
-	dir = panic ? fw : to;
+	glm::vec3 dir = panic ? fw : to;
 	// if(ang > steer)
 	if (!panic && ang > steer)
 	{
@@ -446,12 +442,12 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		blocked = (G->trace_fraction < 1.0f) && (G->trace_ent.ofs () != t);
 	}
 	// float err = max(0, cvar_hget(cvarh_vr_agrunt_ragfire_error));
-	err = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_error));
+	float err = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_error));
 	// if(err > 0)
 	if (!blocked && err > 0.0f)
 	{
 		// vector a = VR_AG_Angles(dir);
-		a = qc::VR_AG_Angles (dir);
+		glm::vec3 a = qc::VR_AG_Angles (dir);
 		// a_x = -a_x + crandom() * err; // (a view's pitch for makevectors)
 		a.x = (0.0f - a.x) + (qc::crandom () * err);
 		// a_y = a_y + crandom() * err;
@@ -481,7 +477,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		return;
 	}
 	// float before = vr_ag_shots_fired;
-	before = G->vr_ag_shots_fired;
+	float before = G->vr_ag_shots_fired;
 	// vr_ag_rf_dir = dir;
 	G->vr_ag_rf_dir = dir;
 	// self = g;
@@ -498,7 +494,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	// vr_ag_rf_dir = '0 0 0';
 	G->vr_ag_rf_dir = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// g.vr_ag_rf_next = time + VR_AG_RagFireInterval(p);
-	t90 = qc::VR_AG_RagFireInterval (g_.ofs (), p.ofs (), 0.0f);
+	float t90 = qc::VR_AG_RagFireInterval (g_.ofs (), p.ofs (), 0.0f);
 	g_.set (&qfields::vr_ag_rf_next, G->time + t90);
 	// (ragfire2 night: emptied, it reloads at once, lying: its next shot the reload time on if that is longer)
 	if (!E (p)->vr_ag_native && E (E (p)->weaponinst)->wi_clip < qc::VR_AG_ShotRounds (p))
@@ -524,9 +520,9 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		ragfireStats ().shotErr = bi::atan2 (qbi::vlen (dir - to * dc), dc) * 57.2957802f;
 		ragfireStats ().shotGun = ang;
 		// g.vr_kd_stagger ? "staggering" : VR_Knockdown_Held(g) ? "held" : "down", ang, t.classname, min(ang, steer)));
-		ternary_77548 = E (g_)->vr_kd_stagger != 0.0f
-		                    ? qstr::staggering.id ()
-		                    : (qc::VR_Knockdown_Held (g_) != 0.0f ? qstr::held.id () : qstr::down.id ());
+		int ternary_77548 = E (g_)->vr_kd_stagger != 0.0f
+		                        ? qstr::staggering.id ()
+		                        : (qc::VR_Knockdown_Held (g_) != 0.0f ? qstr::held.id () : qstr::down.id ());
 		qc::VR_AG_Log (game::Str (QI (
 		    bi::sprintf (qstr::ragfire_s_fired_as_a_ragdoll,
 		                 E (p)->netname.bits (),

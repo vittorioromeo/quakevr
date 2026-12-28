@@ -60,9 +60,8 @@ void tag_token_respawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tag_token_respawn);
-	int spawnPoint, tagToken;
 	// tagToken = find(world, classname, "dmatch_tag_token");
-	tagToken = bi::find (G->world, fld::classname, qstr::dmatch_tag_token).ofs ();
+	int tagToken = bi::find (G->world, fld::classname, qstr::dmatch_tag_token).ofs ();
 	// if(tagToken == world)
 	if (tagToken == G->world.ofs ())
 	{
@@ -70,7 +69,7 @@ void tag_token_respawn (Ent self)
 		return;
 	}
 	// spawnPoint = SelectSpawnPoint();
-	spawnPoint = qc::SelectSpawnPoint (self).ofs ();
+	int spawnPoint = qc::SelectSpawnPoint (self).ofs ();
 	// setorigin(tagToken, spawnPoint.origin);
 	bi::setorigin (Ent (tagToken), E (spawnPoint)->origin);
 	// tag_token_owner = world;
@@ -111,9 +110,8 @@ void tag_token_drop ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tag_token_drop);
-	int tagToken;
 	// tagToken = find(world, classname, "dmatch_tag_token");
-	tagToken = bi::find (G->world, fld::classname, qstr::dmatch_tag_token).ofs ();
+	int tagToken = bi::find (G->world, fld::classname, qstr::dmatch_tag_token).ofs ();
 	// if(tagToken == world)
 	if (tagToken == G->world.ofs ())
 	{
@@ -251,12 +249,11 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dmatch_score);
-	int tagToken;
 	// if(teamplay == TEAM_DMATCH_TAG)
 	if (G->teamplay == qk::TEAM_DMATCH_TAG)
 	{
 		// tagToken = find(world, classname, "dmatch_tag_token");
-		tagToken = bi::find (G->world, fld::classname, qstr::dmatch_tag_token).ofs ();
+		int tagToken = bi::find (G->world, fld::classname, qstr::dmatch_tag_token).ofs ();
 		// if(tagToken == world)
 		if (tagToken == G->world.ofs ())
 		{

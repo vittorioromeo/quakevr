@@ -69,7 +69,6 @@ float VR_FMT_Ledge (Ent pl, glm::vec3 p, glm::vec3 d)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FMT_Ledge);
-	glm::vec3 back;
 	// traceline(p + '0 0 8', p + '0 0 8' + d * 24, TRUE, pl);
 	bi::traceline (p + glm::vec3 (0.0f, 0.0f, 8.0f), (p + glm::vec3 (0.0f, 0.0f, 8.0f)) + (d * 24.0f), 1.0f, pl);
 	// if(trace_fraction == 1)
@@ -87,7 +86,7 @@ float VR_FMT_Ledge (Ent pl, glm::vec3 p, glm::vec3 d)
 		return 0.0f;
 	}
 	// vector back = p - d * 48;
-	back = p - (d * 48.0f);
+	glm::vec3 back = p - (d * 48.0f);
 	// if(pointcontents(back) != CONTENT_WATER)
 	if (bi::pointcontents (back) != qk::CONTENT_WATER)
 	{
@@ -105,23 +104,21 @@ void VR_FMT_ScanRow (Ent pl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FMT_ScanRow);
-	float x, y, a, t0, t4;
-	glm::vec3 p, d, v0;
+	glm::vec3 v0;
 	// float x = vr_fmt_from_x - VR_FMT_SCAN + vr_fmt_n * 16;
-	x = (G->vr_fmt_from.x - qk::VR_FMT_SCAN) + (G->vr_fmt_n * 16.0f);
+	float x = (G->vr_fmt_from.x - qk::VR_FMT_SCAN) + (G->vr_fmt_n * 16.0f);
 	// for(float y = vr_fmt_from_y - VR_FMT_SCAN; y <= vr_fmt_from_y + VR_FMT_SCAN && vr_fmt_found < 8; y += 16)
-	y = G->vr_fmt_from.y - qk::VR_FMT_SCAN;
-	for (;;)
+	float y = G->vr_fmt_from.y - qk::VR_FMT_SCAN;
+	while (frame.turn ())
 	{
-		frame.loop ();
-		t4 = G->vr_fmt_found < 8.0f;
+		float t4 = G->vr_fmt_found < 8.0f;
 		if (!((y <= (G->vr_fmt_from.y + qk::VR_FMT_SCAN)) && t4))
 			break;
 		// vector p = [x, y, vr_fmt_from_z];
 		v0.x = x;
 		v0.y = y;
 		v0.z = G->vr_fmt_from.z;
-		p = v0;
+		glm::vec3 p = v0;
 		// if(pointcontents(p + '0 0 4') != CONTENT_WATER || pointcontents(p + '0 0 22') == CONTENT_WATER)
 		if ((bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 4.0f)) != qk::CONTENT_WATER) ||
 		    (bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 22.0f)) == qk::CONTENT_WATER))
@@ -140,21 +137,18 @@ void VR_FMT_ScanRow (Ent pl)
 			}
 			else
 			{
-				a = 0.0f;
-				for (;;)
+				float a = 0.0f;
+				while (frame.turn () && (a < 360.0f))
 				{
-					frame.loop ();
-					if (!(a < 360.0f))
-						break;
 					// vector d = [cos(a * 3.14159265 / 180), sin(a * 3.14159265 / 180), 0];
 					F (OFS_RETURN) = qbi::cos ((a * 3.14159274f) / 180.0f);
 					F (OFS_PARM0) = (a * 3.14159274f) / 180.0f;
-					t0 = F (OFS_RETURN);
+					float t0 = F (OFS_RETURN);
 					QCPP_BUILTIN (330369, 1, 54); // sin
 					v0.x = t0;
 					v0.y = F (OFS_RETURN);
 					v0.z = 0.0f;
-					d = v0;
+					glm::vec3 d = v0;
 					// if(VR_FMT_Ledge(pl, p, d))
 					t0 = qc::VR_FMT_Ledge (pl, p, d) != 0.0f;
 					if (QI (t0))
@@ -182,30 +176,25 @@ void VR_FMT_DeepRow (Ent pl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FMT_DeepRow);
-	float x, y, z, t4;
-	glm::vec3 p, v0;
+	glm::vec3 v0;
 	// float x = vr_fmt_from_x - VR_FMT_SCAN + vr_fmt_n * 32;
-	x = (G->vr_fmt_from.x - qk::VR_FMT_SCAN) + (G->vr_fmt_n * 32.0f);
+	float x = (G->vr_fmt_from.x - qk::VR_FMT_SCAN) + (G->vr_fmt_n * 32.0f);
 	// for(float y = vr_fmt_from_y - VR_FMT_SCAN; y <= vr_fmt_from_y + VR_FMT_SCAN && vr_fmt_found < 4; y += 32)
-	y = G->vr_fmt_from.y - qk::VR_FMT_SCAN;
-	for (;;)
+	float y = G->vr_fmt_from.y - qk::VR_FMT_SCAN;
+	while (frame.turn () && (y <= (G->vr_fmt_from.y + qk::VR_FMT_SCAN)) && (G->vr_fmt_found < 4.0f))
 	{
-		frame.loop ();
-		if (!((y <= (G->vr_fmt_from.y + qk::VR_FMT_SCAN)) && (G->vr_fmt_found < 4.0f)))
-			break;
 		// for(float z = vr_fmt_from_z - 256; z <= vr_fmt_from_z + 256 && vr_fmt_found < 4; z += 32)
-		z = G->vr_fmt_from.z - 256.0f;
-		for (;;)
+		float z = G->vr_fmt_from.z - 256.0f;
+		while (frame.turn ())
 		{
-			frame.loop ();
-			t4 = G->vr_fmt_found < 4.0f;
+			float t4 = G->vr_fmt_found < 4.0f;
 			if (!((z <= (G->vr_fmt_from.z + 256.0f)) && t4))
 				break;
 			// vector p = [x, y, z];
 			v0.x = x;
 			v0.y = y;
 			v0.z = z;
-			p = v0;
+			glm::vec3 p = v0;
 			// if(pointcontents(p + '0 0 150') != CONTENT_WATER || pointcontents(p - '0 0 152') != CONTENT_WATER ||
 			// pointcontents(p) != CONTENT_WATER)
 			if ((bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 150.0f)) != qk::CONTENT_WATER) ||
@@ -255,11 +244,9 @@ void VR_FlatMoveTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatMoveTest_Frame);
-	float ask, s, feet, eye, roof, k, t1;
-	int p;
-	glm::vec3 d, at, v0;
+	glm::vec3 v0;
 	// float ask = cvar_hget(cvarh_vr_flatmove_test);
-	ask = qbi::cvar_hget (G->cvarh_vr_flatmove_test);
+	float ask = qbi::cvar_hget (G->cvarh_vr_flatmove_test);
 	// if(!ask)
 	if (!QI (ask))
 	{
@@ -269,7 +256,7 @@ void VR_FlatMoveTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -356,11 +343,11 @@ void VR_FlatMoveTest_Frame ()
 	if (ask == 1.0f)
 	{
 		// float s = vlen([p.velocity_x, p.velocity_y, 0]);
-		t1 = E (p)->velocity.y;
+		float t1 = E (p)->velocity.y;
 		v0.x = E (p)->velocity.x;
 		v0.y = t1;
 		v0.z = 0.0f;
-		s = qbi::vlen (v0);
+		float s = qbi::vlen (v0);
 		// vr_fmt_same = ((s > 50) && (fabs(s - vr_fmt_last) < 0.5)) ? vr_fmt_same + 1 : 0;
 		G->vr_fmt_same = (s > 50.0f) && (qbi::fabs (s - G->vr_fmt_last) < 0.5f) ? G->vr_fmt_same + 1.0f : 0.0f;
 		// vr_fmt_last = s;
@@ -386,7 +373,7 @@ void VR_FlatMoveTest_Frame ()
 		if (G->vr_fmt_n >= 36.0f)
 		{
 			// vector d = p.origin - vr_fmt_from;
-			d = E (p)->origin - G->vr_fmt_from;
+			glm::vec3 d = E (p)->origin - G->vr_fmt_from;
 			// bprint(sprintf("flatmove: swim dz %.1f dxy %.1f waterlevel %g\n", d_z, vlen([d_x, d_y, 0]), p.waterlevel));
 			v0.x = d.x;
 			v0.y = d.y;
@@ -422,9 +409,9 @@ void VR_FlatMoveTest_Frame ()
 	if (ask == 4.0f)
 	{
 		// float feet = p.origin_z + p.mins_z;
-		feet = E (p)->origin.z + E (p)->mins.z;
+		float feet = E (p)->origin.z + E (p)->mins.z;
 		// float eye = p.headpos == '0 0 0' ? 0 : p.headpos_z - feet;
-		eye = qveq (E (p)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f)) ? 0.0f : E (p)->headpos.z - feet;
+		float eye = qveq (E (p)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f)) ? 0.0f : E (p)->headpos.z - feet;
 		// vr_fmt_same = (fabs(eye - vr_fmt_last) < 0.1) ? vr_fmt_same + 1 : 0;
 		G->vr_fmt_same = qbi::fabs (eye - G->vr_fmt_last) < 0.100000001f ? G->vr_fmt_same + 1.0f : 0.0f;
 		// vr_fmt_last = eye;
@@ -433,19 +420,16 @@ void VR_FlatMoveTest_Frame ()
 		if (G->vr_fmt_same >= 12.0f)
 		{
 			// float roof = 100;
-			roof = 100.0f;
+			float roof = 100.0f;
 			// for(float k = 0; k < 5; k++)
-			k = 0.0f;
-			for (;;)
+			float k = 0.0f;
+			while (frame.turn () && (k < 5.0f))
 			{
-				frame.loop ();
-				if (!(k < 5.0f))
-					break;
 				// vector at = [p.origin_x, p.origin_y, feet + 1];
 				v0.x = E (p)->origin.x;
 				v0.y = E (p)->origin.y;
 				v0.z = feet + 1.0f;
-				at = v0;
+				glm::vec3 at = v0;
 				// if(k > 0)
 				if (k > 0.0f)
 				{

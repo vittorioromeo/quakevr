@@ -51,8 +51,6 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_T_GibDownedZombies);
-	float t0, t1;
-	int cu_head;
 	// if (cu_rad < 72) return; // not a big enough blast
 	if (cu_rad < 72.0f)
 	{
@@ -61,17 +59,14 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 	// cu_head = cu_findradiusplus(cu_org + '0 0 16', cu_rad, cu_type, "zombie");
 	// (Copper's own walk of the shared chain: a zombie whose end blows something up cuts the rest off, as in Copper)
 	SharedChain zombies (qc::cu_findradiusplus (cu_org + glm::vec3 (0.0f, 0.0f, 16.0f), cu_rad, fld::cu_type, qstr::zombie));
-	cu_head = zombies.next ();
+	int cu_head = zombies.next ();
 	// while(cu_head)
-	for (;;)
+	while (frame.turn () && cu_head)
 	{
-		frame.loop ();
-		if (!cu_head)
-			break;
 		// if ( cu_head.cu_customflags & cu_CFL_KNOCKEDDOWN && // on ground
-		t0 = (float)((int)E (cu_head)->cu_customflags & (int)qk::cu_CFL_KNOCKEDDOWN);
+		float t0 = (float)((int)E (cu_head)->cu_customflags & (int)qk::cu_CFL_KNOCKEDDOWN);
 		// cu_head.solid == cu_SOLID_NOT && // can't be hurt otherwise
-		t1 = (t0 != 0.0f) && (E (cu_head)->solid == qk::SOLID_NOT);
+		float t1 = (t0 != 0.0f) && (E (cu_head)->solid == qk::SOLID_NOT);
 		// cu_CanDamage(cu_head, cu_org) && // in sight
 		t0 = t0 && t1 && qc::cu_CanDamage (game::self (), Ent (cu_head), cu_org);
 		if (QI (t0))
@@ -119,9 +114,8 @@ void cu_T_MissileExplode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_T_MissileExplode);
-	float cu_damg;
 	// cu_damg = 100 + random()*20;
-	cu_damg = 100.0f + (qbi::random () * 20.0f);
+	float cu_damg = 100.0f + (qbi::random () * 20.0f);
 	// if (other.health)
 	if (E (G->other)->health != 0.0f)
 	{
@@ -138,7 +132,6 @@ void cu_T_MissileTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_T_MissileTouch);
-	glm::vec3 v0, v1;
 	// if (other == self.owner) return;  // don't explode on owner
 	if (G->other == E (G->self)->owner)
 	{
@@ -160,8 +153,8 @@ void cu_T_MissileTouch ()
 	// cu_T_MissileExplode();
 	qc::cu_T_MissileExplode ();
 	// self.origin = self.origin - 8*normalize(self.velocity);
-	v0 = E (G->self)->origin;
-	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
+	glm::vec3 v0 = E (G->self)->origin;
+	glm::vec3 v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
 	// cu_T_ExplosiveTouch();
 	qc::cu_T_ExplosiveTouch ();
@@ -173,11 +166,9 @@ void cu_W_FireRocket (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_FireRocket);
-	float t0;
 	[[maybe_unused]] int cu_missile;
-	glm::vec3 cu_loc;
 	// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
-	t0 = self->ammo_rockets - 1.0f;
+	float t0 = self->ammo_rockets - 1.0f;
 	self.set (&qfields::ammo_rockets, t0);
 	self.set (&qfields::currentammo, t0);
 	// sound (self, cu_CHAN_WEAPON, "weapons/sgun1.wav", 1, cu_ATTN_NORM);
@@ -187,7 +178,7 @@ void cu_W_FireRocket (Ent self)
 	// makevectors (self.v_angle);
 	bi::makevectors (self->v_angle);
 	// cu_loc = self.origin + v_forward * 8 + '0 0 16';
-	cu_loc = (self->origin + (G->v_forward * 8.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 cu_loc = (self->origin + (G->v_forward * 8.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// cu_missile = cu_launch_rocket( cu_loc, v_forward * 1000 );
 	cu_missile = qc::cu_launch_rocket (self, cu_loc, G->v_forward * 1000.0f).ofs ();
 	// self.cu_attack_finished = time + 0.8;
@@ -257,12 +248,9 @@ void cu_W_FireGrenade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_FireGrenade);
-	float t90, t91;
-	float cu_base, t1;
-	int cu_g;
-	glm::vec3 cu_gvel, v0;
+	glm::vec3 cu_gvel;
 	// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
-	t1 = self->ammo_rockets - 1.0f;
+	float t1 = self->ammo_rockets - 1.0f;
 	self.set (&qfields::ammo_rockets, t1);
 	self.set (&qfields::currentammo, t1);
 	// sound (self, cu_CHAN_WEAPON, "weapons/grenade.wav", 1, cu_ATTN_NORM);
@@ -272,15 +260,15 @@ void cu_W_FireGrenade (Ent self)
 	// makevectors (self.v_angle);
 	bi::makevectors (self->v_angle);
 	// cu_base = 200;
-	cu_base = 200.0f;
+	float cu_base = 200.0f;
 	// if (self.v_angle_x)
 	if (self->v_angle.x != 0.0f)
 	{
 		// cu_gvel = v_forward * cu_base * 3 + v_up * cu_base + cu_crandom() * v_right * 10 + cu_crandom() * v_up * 10;
-		v0 = ((G->v_forward * cu_base) * 3.0f) + (G->v_up * cu_base);
-		t90 = qc::cu_crandom ();
+		glm::vec3 v0 = ((G->v_forward * cu_base) * 3.0f) + (G->v_up * cu_base);
+		float t90 = qc::cu_crandom ();
 		v0 = v0 + ((t90 * G->v_right) * 10.0f);
-		t91 = qc::cu_crandom ();
+		float t91 = qc::cu_crandom ();
 		cu_gvel = v0 + ((t91 * G->v_up) * 10.0f);
 		// else
 		// cu_gvel = aim(self, cu_AUTOAIM_DIST);
@@ -294,7 +282,7 @@ void cu_W_FireGrenade (Ent self)
 		cu_gvel.z = cu_base;
 		// cu_g = cu_launch_grenade(self.origin, cu_gvel);
 	}
-	cu_g = qc::cu_launch_grenade (self->origin, cu_gvel).ofs ();
+	int cu_g = qc::cu_launch_grenade (self->origin, cu_gvel).ofs ();
 	// self.cu_attack_finished = time + 0.6;
 	self.set (&qfields::cu_attack_finished, G->time + 0.600000024f);
 	// cu_g.touch = cu_GrenadeTouch;

@@ -147,12 +147,10 @@ void rubble_throw (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rubble_throw);
-	int rubble;
-	glm::vec3 throw_;
 	// rubble = find(world, targetname, self.target);
-	rubble = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int rubble = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// throw = normalize(rubble.origin - self.origin);
-	throw_ = qbi::normalize (E (rubble)->origin - self->origin);
+	glm::vec3 throw_ = qbi::normalize (E (rubble)->origin - self->origin);
 	// throw_x = throw_x + (random() * 0.2) - 0.1;
 	throw_.x = (throw_.x + (qbi::random () * 0.200000003f)) - 0.100000001f;
 	// throw_y = throw_y + (random() * 0.2) - 0.1;

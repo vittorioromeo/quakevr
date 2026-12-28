@@ -55,11 +55,10 @@ float VR_AI_PortalEligible (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_PortalEligible);
-	float t0;
 	// if(self.vr_ag) { return VR_WP_CarriesRanged(self) || VR_AM_HasSpell(self); }
 	if (self->vr_ag != 0.0f)
 	{
-		t0 = qc::VR_WP_CarriesRanged (self);
+		float t0 = qc::VR_WP_CarriesRanged (self);
 		if (!(t0 != 0.0f))
 		{
 			F (OFS_RETURN) = qc::VR_AM_HasSpell (self);
@@ -86,9 +85,8 @@ glm::vec3 VR_AI_AimOrigin (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_AimOrigin);
-	glm::vec3 o;
 	// vector o = targ.origin;
-	o = E (targ)->origin;
+	glm::vec3 o = E (targ)->origin;
 	// if(targ.vr_prone && targ.classname == "player")
 	if (E (targ)->vr_prone && QCPP_SEQ (E (targ)->classname, qstr::player))
 	{
@@ -182,7 +180,7 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_Lightning);
 	float ternary_77514;
-	glm::vec3 end, ternary, finish, entry, exit, turned, ternary_77527, v0, v1;
+	glm::vec3 ternary, ternary_77527, v0;
 	// if(!VR_AI_ShotReady(from)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (game::self (), from)))
 	{
@@ -197,10 +195,10 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 	else
 	{
 		v0 = E (G->self)->origin;
-		v1 = qbi::normalize (dir) * reach;
+		glm::vec3 v1 = qbi::normalize (dir) * reach;
 		ternary = v0 + v1;
 	}
-	end = ternary;
+	glm::vec3 end = ternary;
 	// traceline(from, end, TRUE | (self.vr_ai_gate > 0 ? MOVE_PORTALS : 0), self);
 	if (E (G->self)->vr_ai_gate > 0.0f)
 	{
@@ -212,16 +210,16 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 	}
 	bi::traceline (from, end, (float)(1 | (int)ternary_77514), G->self);
 	// vector finish = trace_endpos;
-	finish = G->trace_endpos;
+	glm::vec3 finish = G->trace_endpos;
 	// if(portal_crossings() > 0)
 	if (bi::portal_crossings () > 0.0f)
 	{
 		// vector entry = portal_entry(0);
-		entry = bi::portal_entry (0.0f);
+		glm::vec3 entry = bi::portal_entry (0.0f);
 		// vector exit = portal_exit(portal_crossings() - 1);
-		exit = bi::portal_exit (bi::portal_crossings () - 1.0f);
+		glm::vec3 exit = bi::portal_exit (bi::portal_crossings () - 1.0f);
 		// vector turned = portal_turn(normalize(dir));
-		turned = bi::portal_turn (qbi::normalize (dir));
+		glm::vec3 turned = bi::portal_turn (qbi::normalize (dir));
 		// VR_AI_Beam(type, from, entry, 0);
 		qc::VR_AI_Beam (game::self (), type, from, entry, 0.0f);
 		// VR_AI_Beam(type, exit, finish, 1);

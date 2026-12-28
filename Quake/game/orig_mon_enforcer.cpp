@@ -186,9 +186,8 @@ void Laser_Touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Laser_Touch);
-	float dmg, ternary;
+	float ternary;
 	int ternary_77504;
-	glm::vec3 org, v0, v1;
 	// if(VR_OwnerSpared(other))
 	if (qc::VR_OwnerSpared (game::self (), G->other) != 0.0f)
 	{
@@ -210,9 +209,9 @@ void Laser_Touch ()
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_STATIC);
 	}
 	// org = self.origin - 8*normalize(self.velocity);
-	v0 = E (G->self)->origin;
-	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
-	org = v0 - v1;
+	glm::vec3 v0 = E (G->self)->origin;
+	glm::vec3 v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
+	glm::vec3 org = v0 - v1;
 	// float dmg = self.vr_laser_damage ? self.vr_laser_damage : VR_RN_LaserDamage(); // VR: an enforcer's rifle's (vr_enemyguns.qc); else the ruleset's (15, Copper's
 	if (E (G->self)->vr_laser_damage != 0.0f)
 	{
@@ -222,7 +221,7 @@ void Laser_Touch ()
 	{
 		ternary = qc::VR_RN_LaserDamage ();
 	}
-	dmg = ternary;
+	float dmg = ternary;
 	// VR_Proj_Begin(QVR_PROJ_LASER, dmg);
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_LASER, dmg);
 	// if(cvar_hget(cvarh_vr_debug_shots))
@@ -270,8 +269,6 @@ Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, float fixedSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::LaunchLaser);
-	int newmis;
-	glm::vec3 v0;
 	// if(self.classname == "monster_enforcer")
 	if (QCPP_SEQ (self->classname, qstr::monster_enforcer))
 	{
@@ -281,7 +278,7 @@ Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, float fixedSpeed)
 	// vec = VR_AimCone_Bend(normalize(vec), VR_AIM_NARROW); // QVR: a monster's bent to its facing's aim cone (vr_aimcone.qc)
 	vec = qc::VR_AimCone_Bend (self, qbi::normalize (vec), qk::VR_AIM_NARROW);
 	// newmis = spawn();
-	newmis = bi::spawn ().ofs ();
+	int newmis = bi::spawn ().ofs ();
 	// newmis.owner = self;
 	Ent (newmis).set (&qfields::owner, self);
 	// VR_AI_Tag(newmis);
@@ -311,7 +308,8 @@ Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, float fixedSpeed)
 	}
 	bi::setorigin (Ent (newmis), org);
 	// newmis.velocity = vec * max(100, cvar_hget(cvarh_vr_enforcer_laser_speed));
-	v0 = vec * (fixedSpeed > 0.0f ? fixedSpeed : qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_enforcer_laser_speed)));
+	glm::vec3 v0 = vec * (fixedSpeed > 0.0f ? fixedSpeed
+	                                        : qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_enforcer_laser_speed)));
 	Ent (newmis).set (&qfields::velocity, v0);
 	// newmis.angles = vectoangles(newmis.velocity);
 	Ent (newmis).set (&qfields::angles, bi::vectoangles (E (newmis)->velocity));
@@ -332,7 +330,6 @@ void enforcer_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enforcer_fire);
-	glm::vec3 org, v0;
 	// if(VR_AimCone_Wait(enforcer_fire, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::enforcer_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -343,8 +340,8 @@ void enforcer_fire (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// org = self.origin + v_forward * 30 + v_right * 8.5 + '0 0 16';
-	v0 = self->origin + (G->v_forward * 30.0f);
-	org = (v0 + (G->v_right * 8.5f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 v0 = self->origin + (G->v_forward * 30.0f);
+	glm::vec3 org = (v0 + (G->v_right * 8.5f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// if(!VR_AI_ShotReady(org)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
@@ -397,9 +394,8 @@ void enf_pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::enf_pain);
-	float r;
 	// r = random();
-	r = qbi::random ();
+	float r = qbi::random ();
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
@@ -467,9 +463,8 @@ void EnforcerDrop ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::EnforcerDrop);
 	const Ent self = game::self ();
-	int entPlayer;
 	// entPlayer = FindEntPlayerForDrop();
-	entPlayer = qc::FindEntPlayerForDrop ().ofs ();
+	int entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if(VR_AG_SoldierDrop())

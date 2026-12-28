@@ -154,16 +154,14 @@ float VR_STT7_InLiveBy (Ent m, float xExtra)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_InLiveBy);
-	float g_, zlo;
-	glm::vec3 lo, hi;
 	// float g = cvar_hget(cvarh_vr_shaft_margin) + xExtra;
-	g_ = qbi::cvar_hget (G->cvarh_vr_shaft_margin) + xExtra;
+	float g_ = qbi::cvar_hget (G->cvarh_vr_shaft_margin) + xExtra;
 	// vector lo = stt7_plat.absmin;
-	lo = E (G->stt7_plat)->absmin;
+	glm::vec3 lo = E (G->stt7_plat)->absmin;
 	// vector hi = stt7_plat.absmax;
-	hi = E (G->stt7_plat)->absmax;
+	glm::vec3 hi = E (G->stt7_plat)->absmax;
 	// float zlo = stt7_plat.pos2_z + stt7_plat.mins_z;
-	zlo = E (G->stt7_plat)->pos2.z + E (G->stt7_plat)->mins.z;
+	float zlo = E (G->stt7_plat)->pos2.z + E (G->stt7_plat)->mins.z;
 	// return stt7_plat.absmin_z > zlo + 2 && m.absmin_x < hi_x + g && m.absmax_x > lo_x - g && m.absmin_y < hi_y + g &&
 	// m.absmax_y > lo_y - g && m.absmin_z < stt7_plat.absmin_z - 2 && m.absmax_z > zlo;
 	return (E (G->stt7_plat)->absmin.z > (zlo + 2.0f)) && (E (m)->absmin.x < (hi.x + g_)) &&
@@ -184,9 +182,8 @@ glm::vec3 VR_STT7_Spot ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_Spot);
-	float len;
 	// float len = VR_STT2_ClearWay(stt7_mid, '0 0 0', 400);
-	len = qc::VR_STT2_ClearWay (G->stt7_mid, glm::vec3 (0.0f, 0.0f, 0.0f), 400.0f);
+	float len = qc::VR_STT2_ClearWay (G->stt7_mid, glm::vec3 (0.0f, 0.0f, 0.0f), 400.0f);
 	// return stt7_mid + stt2_dir * min(len - 32, 260);
 	return G->stt7_mid + (G->stt2_dir * qbi::min_ (len - 32.0f, 260.0f));
 }
@@ -197,29 +194,22 @@ glm::vec3 VR_STT7_TopSpot ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_TopSpot);
 	float t90;
-	float d, a, t0;
-	glm::vec3 c, at;
 	// vector c = (stt7_plat.absmin + stt7_plat.absmax) * 0.5;
-	c = (E (G->stt7_plat)->absmin + E (G->stt7_plat)->absmax) * 0.5f;
+	glm::vec3 c = (E (G->stt7_plat)->absmin + E (G->stt7_plat)->absmax) * 0.5f;
 	// for(float d = 40; d <= 160; d = d + 40)
-	d = 40.0f;
-	for (;;)
+	float d = 40.0f;
+	while (frame.turn () && (d <= 160.0f))
 	{
-		frame.loop ();
-		if (!(d <= 160.0f))
-			break;
 		// for(float a = 0; a < 360; a = a + 45)
-		a = 0.0f;
-		for (;;)
+		float a = 0.0f;
+		while (frame.turn () && (a < 360.0f))
 		{
-			frame.loop ();
-			if (!(a < 360.0f))
-				break;
 			// makevectors('0 1 0' * a);
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * a);
 			// vector at = c + v_forward * (fabs(v_forward_x) * stt7_plat.size_x * 0.5 + fabs(v_forward_y) * stt7_plat.size_y * 0.5 + d);
-			t0 = (qbi::fabs (G->v_forward.x) * E (G->stt7_plat)->size.x) * 0.5f;
-			at = c + (G->v_forward * ((t0 + ((qbi::fabs (G->v_forward.y) * E (G->stt7_plat)->size.y) * 0.5f)) + d));
+			float t0 = (qbi::fabs (G->v_forward.x) * E (G->stt7_plat)->size.x) * 0.5f;
+			glm::vec3 at = c +
+			               (G->v_forward * ((t0 + ((qbi::fabs (G->v_forward.y) * E (G->stt7_plat)->size.y) * 0.5f)) + d));
 			// at_z = stt7_plat.pos1_z + stt7_plat.maxs_z + 40;
 			at.z = (E (G->stt7_plat)->pos1.z + E (G->stt7_plat)->maxs.z) + 40.0f;
 			// traceline(at, at - '0 0 60', TRUE, world);
@@ -270,14 +260,10 @@ Ent VR_STT7_Shaft (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_Shaft);
-	int e;
 	// for(entity e = find(world, classname, "plat"); e; e = find(e, classname, "plat"))
-	e = bi::find (G->world, fld::classname, qstr::plat).ofs ();
-	for (;;)
+	int e = bi::find (G->world, fld::classname, qstr::plat).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(fabs(e.pos1_z - e.pos2_z) > e.size_z + 18)
 		if (qbi::fabs (E (e)->pos1.z - E (e)->pos2.z) > (E (e)->size.z + 18.0f))
 		{
@@ -302,17 +288,12 @@ Ent VR_STT7_Bot ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_Bot);
 	float t1 = F (80712); // (read before written on a path: the VM's slot)
-	float t0;
-	int b;
 	// for(entity b = VR_Player(); b; b = VR_NextPlayer(b))
-	b = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	for (;;)
+	int b = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	while (frame.turn () && b)
 	{
-		frame.loop ();
-		if (!b)
-			break;
 		// if(!b.ishuman && (b.flags & FL_CLIENT) && b.health > 0) { return b; }
-		t0 = !E (b)->ishuman;
+		float t0 = !E (b)->ishuman;
 		if (QI (t0))
 		{
 			t1 = (float)((int)E (b)->flags & (int)qk::FL_CLIENT);
@@ -338,9 +319,6 @@ void VR_STT7_Next ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_Next);
-	int t90;
-	float t0;
-	int t1;
 	// if(stt7_case != 3)
 	if (G->stt7_case != 3.0f)
 	{
@@ -360,11 +338,11 @@ void VR_STT7_Next ()
 	// stt7_case = stt7_case + 1;
 	G->stt7_case = G->stt7_case + 1.0f;
 	// if(stt7_case > stt7_last && stt2_step == 133 && VR_STT7_Shaft(stt7_lift + 1) != world)
-	t1 = QI (G->stt2_step == 133.0f);
-	t0 = (G->stt7_case > G->stt7_last) && QF (t1);
+	int t1 = QI (G->stt2_step == 133.0f);
+	float t0 = (G->stt7_case > G->stt7_last) && QF (t1);
 	if (QI (t0))
 	{
-		t90 = qc::VR_STT7_Shaft (G->stt7_lift + 1.0f).ofs ();
+		int t90 = qc::VR_STT7_Shaft (G->stt7_lift + 1.0f).ofs ();
 		t1 = QI (t90 != G->world.ofs ());
 	}
 	if (t0 && QF (t1))
@@ -408,17 +386,15 @@ void VR_STT7_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_Frame);
-	int t90, t91;
-	float t, d6, t0;
+	float t0;
 	int t1 = I (77523); // (read before written on a path: the VM's slot)
-	int p, os, e;
-	glm::vec3 c, spot, at, far_, from, d, v0;
+	glm::vec3 v0;
 	// entity p = stt2_p;
-	p = G->stt2_p.ofs ();
+	int p = G->stt2_p.ofs ();
 	// float t = time - stt7_t0;
-	t = G->time - G->stt7_t0;
+	float t = G->time - G->stt7_t0;
 	// entity os = self;
-	os = G->self.ofs ();
+	int os = G->self.ofs ();
 	// if(stt7_plat != world)
 	if (G->stt7_plat != G->world)
 	{
@@ -426,8 +402,7 @@ void VR_STT7_Frame ()
 		if (G->stt7_held && (E (G->stt7_plat)->state == qk::STATE_TOP))
 		{
 			// stt7_plat.nextthink = stt7_plat.ltime + 999;
-			t1 = QCPP_ADDRESS (G->stt7_plat, fld::nextthink, 174105);
-			QCPP_STOREP (t1, QI (E (G->stt7_plat)->ltime + 999.0f));
+			QSETF (G->stt7_plat, fld::nextthink, 174105, E (G->stt7_plat)->ltime + 999.0f);
 		}
 		// if(stt7_prev == STATE_DOWN && stt7_plat.state == STATE_UP)
 		if ((G->stt7_prev == qk::STATE_DOWN) && (E (G->stt7_plat)->state == qk::STATE_UP))
@@ -468,14 +443,11 @@ void VR_STT7_Frame ()
 			G->stt7_plat = qc::VR_STT7_Shaft (G->stt7_lift);
 		}
 		// for(entity e = find(world, classname, "plat"); e && stt2_step != 133; e = find(e, classname, "plat"))
-		e = bi::find (G->world, fld::classname, qstr::plat).ofs ();
-		for (;;)
+		int e = bi::find (G->world, fld::classname, qstr::plat).ofs ();
+		while (frame.turn () && QF (e) && (G->stt2_step != 133.0f))
 		{
-			frame.loop ();
-			if (!(QF (e) && (G->stt2_step != 133.0f)))
-				break;
 			// vector c = (e.absmin + e.absmax) * 0.5;
-			c = (E (e)->absmin + E (e)->absmax) * 0.5f;
+			glm::vec3 c = (E (e)->absmin + E (e)->absmax) * 0.5f;
 			// if(fabs(c_x - 792) < 64 && fabs(c_y - 512) < 64)
 			t0 = qbi::fabs (c.x - 792.0f) < 64.0f;
 			if (QI (t0))
@@ -548,7 +520,7 @@ void VR_STT7_Frame ()
 			return;
 		}
 		// vector spot = VR_STT7_Spot();
-		spot = qc::VR_STT7_Spot ();
+		glm::vec3 spot = qc::VR_STT7_Spot ();
 		// if(stt7_case == 3)
 		if (G->stt7_case == 3.0f)
 		{
@@ -611,7 +583,7 @@ void VR_STT7_Frame ()
 		}
 		else
 		{
-			at = G->stt7_mid;
+			glm::vec3 at = G->stt7_mid;
 			// if(stt7_case == 2)
 			if (G->stt7_case == 2.0f)
 			{
@@ -671,7 +643,7 @@ void VR_STT7_Frame ()
 			// VR_STT2_Calm(stt7_m, stt7_m.angles_y);
 			qc::VR_STT2_Calm (G->stt7_m, E (G->stt7_m)->angles.y);
 			// vector far = stt7_mid + normalize(stt7_mid - stt7_m.origin) * 40;
-			far_ = G->stt7_mid + (qbi::normalize (G->stt7_mid - E (G->stt7_m)->origin) * 40.0f);
+			glm::vec3 far_ = G->stt7_mid + (qbi::normalize (G->stt7_mid - E (G->stt7_m)->origin) * 40.0f);
 			// far_z = stt7_mid_z;
 			far_.z = G->stt7_mid.z;
 			// VR_Stealth_Alert(stt7_m, far, STL_N_PROP, 1, FALSE);
@@ -687,7 +659,7 @@ void VR_STT7_Frame ()
 			// VR_Stealth_Spot(stt7_m, p);
 			qc::VR_Stealth_Spot (G->stt7_m, Ent (p));
 			// bprint(sprintf("shafttest:   %s: the monster after %s (his flags %g)\n", VR_STT7_Name(), stt7_m.enemy.classname, p.flags));
-			t90 = qc::VR_STT7_Name ().id ();
+			int t90 = qc::VR_STT7_Name ().id ();
 			bi::bprint (bi::sprintf (qstr::shafttest_s_the_monster_after_s,
 			                         QF (t90),
 			                         E (E (G->stt7_m)->enemy)->classname.bits (),
@@ -707,7 +679,7 @@ void VR_STT7_Frame ()
 		if (qc::mod (qbi::floor (t * 72.0f), 144.0f) == 0.0f)
 		{
 			// bprint(sprintf("shafttest:   %s %.0f s: the monster at %v (state %g, phase %g), the shaft at %v\n", VR_STT7_Name(),
-			t91 = qc::VR_STT7_Name ().id ();
+			int t91 = qc::VR_STT7_Name ().id ();
 			// t, stt7_m.origin, stt7_m.stl_state, stt7_m.stl_phase, stt7_mid));
 			bi::bprint (bi::sprintf (qstr::shafttest_s_0f_s_the_monster,
 			                         QF (t91),
@@ -738,7 +710,7 @@ void VR_STT7_Frame ()
 			bi::sprintf (qstr::s_s, t0, F (OFS_RETURN));
 			qc::VR_Test_Check (1.0f, game::Str (QI (F (OFS_RETURN))));
 			// vector from = VR_STT7_Spot();
-			from = qc::VR_STT7_Spot ();
+			glm::vec3 from = qc::VR_STT7_Spot ();
 			// setorigin(stt7_m, from);
 			bi::setorigin (G->stt7_m, from);
 			// stt7_m.velocity = '0 0 0';
@@ -846,7 +818,7 @@ void VR_STT7_Frame ()
 				return;
 			}
 			// vector d = stt7_m.origin - stt7_mid;
-			d = E (G->stt7_m)->origin - G->stt7_mid;
+			glm::vec3 d = E (G->stt7_m)->origin - G->stt7_mid;
 			// d_z = 0;
 			d.z = 0.0f;
 			// if(vlen(d) < 160 && stt7_m.flags & FL_ONGROUND) { stt7_wait = stt7_wait + 1; }
@@ -894,7 +866,7 @@ void VR_STT7_Frame ()
 		v0.x = E (G->stt7_m)->origin.x - G->stt7_mid.x;
 		v0.y = E (G->stt7_m)->origin.y - G->stt7_mid.y;
 		v0.z = 0.0f;
-		d6 = qbi::vlen (v0);
+		float d6 = qbi::vlen (v0);
 		// VR_Test_Check(VR_STT7_InLiveBy(stt7_m, 64), sprintf("%s_%s", VR_STT7_Name(), sprintf("waits by the shaft's edge (%.0f units from its middle, from %.0f)", d6, st
 		t0 = qc::VR_STT7_InLiveBy (G->stt7_m, 64.0f);
 		I (OFS_RETURN) = qc::VR_STT7_Name ().id ();

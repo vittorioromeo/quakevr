@@ -64,24 +64,18 @@ glm::vec3 VR_FST_Way ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FST_Way);
-	float most, a, len;
-	int p;
-	glm::vec3 best, d;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// vector best = '1 0 0';
-	best = glm::vec3 (1.0f, 0.0f, 0.0f);
+	glm::vec3 best = glm::vec3 (1.0f, 0.0f, 0.0f);
 	// float most = 0;
-	most = 0.0f;
+	float most = 0.0f;
 	// for(float a = 0; a < 360; a = a + 45)
-	a = 0.0f;
-	for (;;)
+	float a = 0.0f;
+	while (frame.turn () && (a < 360.0f))
 	{
-		frame.loop ();
-		if (!(a < 360.0f))
-			break;
 		// vector d = '0 0 0';
-		d = glm::vec3 (0.0f, 0.0f, 0.0f);
+		glm::vec3 d = glm::vec3 (0.0f, 0.0f, 0.0f);
 		// d_x = cos(a);
 		d.x = qbi::cos (a);
 		// d_y = sin(a);
@@ -89,7 +83,7 @@ glm::vec3 VR_FST_Way ()
 		// traceline(p.origin, p.origin + d * 4000, TRUE, p);
 		bi::traceline (E (p)->origin, E (p)->origin + (d * 4000.0f), 1.0f, Ent (p));
 		// float len = vlen(trace_endpos - p.origin);
-		len = qbi::vlen (G->trace_endpos - E (p)->origin);
+		float len = qbi::vlen (G->trace_endpos - E (p)->origin);
 		// if(len > most)
 		if (len > most)
 		{
@@ -230,8 +224,6 @@ void VR_FST_Next ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FST_Next);
-	int t90;
-	int oldself;
 	// vr_fst_case = vr_fst_case + 1;
 	G->vr_fst_case = G->vr_fst_case + 1.0f;
 	// if(cvar_hget(cvarh_vr_footstep_test) >= 100 && vr_fst_case == 2)
@@ -243,11 +235,11 @@ void VR_FST_Next ()
 	// vr_fst_phase = 0;
 	G->vr_fst_phase = 0.0f;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// self.classname = VR_FST_Class();
-	t90 = qc::VR_FST_Class ().id ();
+	int t90 = qc::VR_FST_Class ().id ();
 	game::self ().set (&qfields::classname, game::Str (t90));
 	// setorigin(self, VR_FST_At(120));
 	QSETV (OFS_RETURN, qc::VR_FST_At (120.0f));
@@ -281,11 +273,8 @@ void VR_Footstep_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Footstep_TestFrame);
-	float req, i;
-	int p, oself, oldself;
-	glm::vec3 v0;
 	// float req = rint(cvar_hget(cvarh_vr_footstep_test));
-	req = qbi::rint (qbi::cvar_hget (G->cvarh_vr_footstep_test));
+	float req = qbi::rint (qbi::cvar_hget (G->cvarh_vr_footstep_test));
 	// if(req <= 0)
 	if (req <= 0.0f)
 	{
@@ -293,7 +282,7 @@ void VR_Footstep_TestFrame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!p)
 	if (!p)
 	{
@@ -332,20 +321,17 @@ void VR_Footstep_TestFrame ()
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 			// for(float i = 0; i < 32; i = i + 1)
-			i = 0.0f;
-			for (;;)
+			float i = 0.0f;
+			while (frame.turn () && (i < 32.0f))
 			{
-				frame.loop ();
-				if (!(i < 32.0f))
-					break;
 				// entity oself = self;
-				oself = G->self.ofs ();
+				int oself = G->self.ofs ();
 				// self = spawn();
 				G->self = Ent (bi::spawn ().ofs ());
 				// self.classname = "monster_army";
 				game::self ().set (&qfields::classname, qstr::monster_army);
 				// setorigin(self, VR_FST_At(200 + floor(i / 6) * 48) + '0 1 0' * ((i - floor(i / 6) * 6) * 40 - 100));
-				v0 = qc::VR_FST_At (200.0f + (qbi::floor (i / 6.0f) * 48.0f));
+				glm::vec3 v0 = qc::VR_FST_At (200.0f + (qbi::floor (i / 6.0f) * 48.0f));
 				bi::setorigin (G->self,
 				               v0 + (glm::vec3 (0.0f, 1.0f, 0.0f) *
 				                     (((i - (qbi::floor (i / 6.0f) * 6.0f)) * 40.0f) - 100.0f)));
@@ -429,7 +415,7 @@ void VR_Footstep_TestFrame ()
 		return;
 	}
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// if(vr_fst_phase == 0)
 	if (G->vr_fst_phase == 0.0f)
 	{

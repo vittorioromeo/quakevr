@@ -153,12 +153,12 @@ float VR_AGAM_Code (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAM_Code);
-	float ad, ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507,
+	float ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507,
 	    ternary_77508, ternary_77509, ternary_77510, ternary_77511;
 	// vr_agt_weapon2 = 0;
 	G->vr_agt_weapon2 = 0.0f;
 	// float ad = VR_ADGun_Available();
-	ad = qc::VR_ADGun_Available ();
+	float ad = qc::VR_ADGun_Available ();
 	// if(i == 0) { vr_agam_name = "fists"; return -1; }
 	if (i == 0.0f)
 	{
@@ -452,8 +452,6 @@ float VR_AGAM_SpawnOk (Ent p, float reserve)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAM_SpawnOk);
-	float size, full;
-	int ternary_77504;
 	// if(!p)
 	if (!p)
 	{
@@ -463,7 +461,7 @@ float VR_AGAM_SpawnOk (Ent p, float reserve)
 		return 1.0f;
 	}
 	// float size = VR_AG_ClipOf(p.weapon, p.weaponinst);
-	size = qc::VR_AG_ClipOf (game::self (), E (p)->weapon, E (p)->weaponinst);
+	float size = qc::VR_AG_ClipOf (game::self (), E (p)->weapon, E (p)->weaponinst);
 	// vr_agam_line = sprintf("%s clip %g/%g, reserve %g (%.1f magazines)", p.netname, p.weaponinst.wi_clip, size, reserve,
 	// size > 0 ? reserve / size : 0);
 	G->vr_agam_line = game::Str (
@@ -481,9 +479,9 @@ float VR_AGAM_SpawnOk (Ent p, float reserve)
 		return reserve == 0.0f;
 	}
 	// float full = p.weapon == WID_CHAINSAW ? p.weaponinst.wi_clip >= size - 1 : p.weaponinst.wi_clip == size;
-	ternary_77504 = E (p)->weapon == 14.0f ? QI (E (E (p)->weaponinst)->wi_clip >= (size - 1.0f))
-	                                       : QI (E (E (p)->weaponinst)->wi_clip == size);
-	full = QF (ternary_77504);
+	int ternary_77504 = E (p)->weapon == 14.0f ? QI (E (E (p)->weaponinst)->wi_clip >= (size - 1.0f))
+	                                           : QI (E (E (p)->weaponinst)->wi_clip == size);
+	float full = QF (ternary_77504);
 	// return full && reserve >= 2 * size;
 	return full && (reserve >= (2.0f * size));
 }
@@ -494,19 +492,15 @@ void VR_AGAM_Expected (Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAM_Expected);
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
-	float k, a1, a2, total, t0;
 	// for(k = 0; k < 8; k++) { vr_agam_e[k] = 0; }
-	k = 0.0f;
-	for (;;)
+	float k = 0.0f;
+	while (frame.turn () && (k < 8.0f))
 	{
-		frame.loop ();
-		if (!(k < 8.0f))
-			break;
 		game::ref (G->vr_agam_e, k) = 0.0f;
 		k = k + 1.0f;
 	}
 	// float a1 = g.vr_ag_wid > 0 ? WeaponIdToAmmoId(g.vr_ag_wid, g.vr_ag_wflags) : AID_NONE;
-	a1 = E (g_)->vr_ag_wid > 0.0f ? qc::WeaponIdToAmmoId (E (g_)->vr_ag_wid, E (g_)->vr_ag_wflags) : qk::AID_NONE;
+	float a1 = E (g_)->vr_ag_wid > 0.0f ? qc::WeaponIdToAmmoId (E (g_)->vr_ag_wid, E (g_)->vr_ag_wflags) : qk::AID_NONE;
 	// if(a1 != AID_NONE) { vr_agam_e[a1] = vr_agam_e[a1] + g.vr_ag_reserve; }
 	if (a1 != qk::AID_NONE)
 	{
@@ -514,12 +508,12 @@ void VR_AGAM_Expected (Ent g_)
 		game::ref (G->vr_agam_e, a1) = F (OFS_RETURN) + E (g_)->vr_ag_reserve;
 	}
 	// float a2 = (g.vr_ag_prop2 && g.vr_ag_wid2 > 0) ? WeaponIdToAmmoId(g.vr_ag_wid2, g.vr_ag_wflags2) : AID_NONE;
-	t0 = E (g_)->vr_ag_prop2.bits ();
+	float t0 = E (g_)->vr_ag_prop2.bits ();
 	if (QI (t0))
 	{
 		t1 = E (g_)->vr_ag_wid2 > 0.0f;
 	}
-	a2 = t0 && t1 ? qc::WeaponIdToAmmoId (E (g_)->vr_ag_wid2, E (g_)->vr_ag_wflags2) : qk::AID_NONE;
+	float a2 = t0 && t1 ? qc::WeaponIdToAmmoId (E (g_)->vr_ag_wid2, E (g_)->vr_ag_wflags2) : qk::AID_NONE;
 	// if(a2 != AID_NONE) { vr_agam_e[a2] = vr_agam_e[a2] + g.vr_ag_reserve2; }
 	if (a2 != qk::AID_NONE)
 	{
@@ -528,25 +522,19 @@ void VR_AGAM_Expected (Ent g_)
 	}
 	// for(k = 1; k < 8; k++) { vr_agam_e[k] = vr_agam_e[k] + VR_AmmoUtil_GetAmmoCountByAmmoId(g, k); } // (its pockets)
 	k = 1.0f;
-	for (;;)
+	while (frame.turn () && (k < 8.0f))
 	{
-		frame.loop ();
-		if (!(k < 8.0f))
-			break;
 		t0 = game::at (G->vr_agam_e, k);
 		t0 = t0 + qc::VR_AmmoUtil_GetAmmoCountByAmmoId (g_, k);
 		game::ref (G->vr_agam_e, k) = t0;
 		k = k + 1.0f;
 	}
 	// float total = 0;
-	total = 0.0f;
+	float total = 0.0f;
 	// for(k = 1; k < 8; k++) { total = total + vr_agam_e[k]; }
 	k = 1.0f;
-	for (;;)
+	while (frame.turn () && (k < 8.0f))
 	{
-		frame.loop ();
-		if (!(k < 8.0f))
-			break;
 		total = total + game::at (G->vr_agam_e, k);
 		k = k + 1.0f;
 	}
@@ -567,17 +555,13 @@ Ent VR_AGAM_Backpack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAM_Backpack);
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
-	int e, t0;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.model == "progs/backpack.mdl" && e.vr_wp_state != VR_WP_WORN)
-		t0 = QI (QCPP_SEQ (E (e)->model, qstr::progs_backpack_mdl));
+		int t0 = QI (QCPP_SEQ (E (e)->model, qstr::progs_backpack_mdl));
 		if (t0)
 		{
 			t1 = E (e)->vr_wp_state != qk::VR_WP_WORN;
@@ -601,19 +585,15 @@ void VR_AGAM_ClearBackpacks ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAM_ClearBackpacks);
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
-	int e, n, t0;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// entity n = nextent(e);
-		n = bi::nextent (Ent (e)).ofs ();
+		int n = bi::nextent (Ent (e)).ofs ();
 		// if(e.model == "progs/backpack.mdl" && e.vr_wp_state != VR_WP_WORN)
-		t0 = QI (QCPP_SEQ (E (e)->model, qstr::progs_backpack_mdl));
+		int t0 = QI (QCPP_SEQ (E (e)->model, qstr::progs_backpack_mdl));
 		if (t0)
 		{
 			t1 = E (e)->vr_wp_state != qk::VR_WP_WORN;
@@ -657,12 +637,12 @@ void VR_AGAM_Frame ()
 	const FnFrame frame (fnum::VR_AGAM_Frame);
 	float t1 = F (77532); // (read before written on a path: the VM's slot)
 	float t2 = F (87718); // (read before written on a path: the VM's slot)
-	float agamPass, agamFail, code, c, dist, ok, dwid, kept, ternary_77513, hits, done, raw, dmg, k, same, none;
-	int g_, pl, bt, line, p, b, ternary_77527, got, ternary_77529, t0;
+	float ternary_77513;
+	int ternary_77529, t0;
 	// entity g = vr_agam_g;
-	g_ = G->vr_agam_g.ofs ();
+	int g_ = G->vr_agam_g.ofs ();
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player.ofs ();
+	int pl = G->vr_agt_player.ofs ();
 	// pl.armorvalue = 0; // (its damage as dealt: no armour's share)
 	Ent (pl).set (&qfields::armorvalue, 0.0f);
 	// pl.armortype = 0;
@@ -700,13 +680,10 @@ void VR_AGAM_Frame ()
 			// cvar_set("vr_debug_sound_log", "2");
 			bi::cvar_set (qstr::vr_debug_sound_log, qstr::n2);
 			// entity bt = find(world, classname, "func_button");
-			bt = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
+			int bt = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
 			// while(bt)
-			for (;;)
+			while (frame.turn () && bt)
 			{
-				frame.loop ();
-				if (!bt)
-					break;
 				// bt.takedamage = DAMAGE_NO;
 				Ent (bt).set (&qfields::takedamage, qk::DAMAGE_NO);
 				// bt = find(bt, classname, "func_button");
@@ -728,8 +705,8 @@ void VR_AGAM_Frame ()
 			// VR_Test_VerdictPart("done:");
 			qc::VR_Test_VerdictPart (qstr::done);
 			// float agamPass = vr_test_pass, agamFail = vr_test_fail;
-			agamPass = G->vr_test_pass;
-			agamFail = G->vr_test_fail;
+			float agamPass = G->vr_test_pass;
+			float agamFail = G->vr_test_fail;
 			// VR_Test_Unnest();
 			qc::VR_Test_Unnest ();
 			// vr_test_pass = agamPass; // (agtest's "test N over" counts these)
@@ -742,7 +719,7 @@ void VR_AGAM_Frame ()
 			return;
 		}
 		// float code = VR_AGAM_Code(vr_agam_i);
-		code = qc::VR_AGAM_Code (G->vr_agam_i);
+		float code = qc::VR_AGAM_Code (G->vr_agam_i);
 		// if(code == 0)
 		if (code == 0.0f)
 		{
@@ -763,9 +740,11 @@ void VR_AGAM_Frame ()
 		// (a grenade the last case's enemy had fired went off beside this one's and killed it before its first shot)
 		qc::VR_AGT_ClearShots ();
 		// float c = VR_AGT_Class(code);
-		c = qc::VR_AGT_Class (code);
+		float c = qc::VR_AGT_Class (code);
 		// float dist = (c == VR_AG_CLASS_MELEE || c == VR_AG_CLASS_FISTS) ? 70 : c == VR_AG_CLASS_EXPLOSIVE ? 360 : 240;
-		dist = (c == VR_AG_CLASS_MELEE) || (c == VR_AG_CLASS_FISTS) ? 70.0f : (c == VR_AG_CLASS_EXPLOSIVE ? 360.0f : 240.0f);
+		float dist = (c == VR_AG_CLASS_MELEE) || (c == VR_AG_CLASS_FISTS)
+		                 ? 70.0f
+		                 : (c == VR_AG_CLASS_EXPLOSIVE ? 360.0f : 240.0f);
 		// g = VR_AGT_Spawn(code, dist);
 		g_ = qc::VR_AGT_Spawn (code, dist).ofs ();
 		// vr_agt_weapon2 = 0;
@@ -775,9 +754,9 @@ void VR_AGAM_Frame ()
 		// VR_AGAM_Print(sprintf("case %g %s", vr_agam_i, vr_agam_name));
 		qc::VR_AGAM_Print (Str (QI (bi::sprintf (qstr::case_g_s, G->vr_agam_i, G->vr_agam_name).bits ())));
 		// float ok = VR_AGAM_SpawnOk(g.vr_ag_prop, g.vr_ag_reserve);
-		ok = qc::VR_AGAM_SpawnOk (E (g_)->vr_ag_prop, E (g_)->vr_ag_reserve);
+		float ok = qc::VR_AGAM_SpawnOk (E (g_)->vr_ag_prop, E (g_)->vr_ag_reserve);
 		// string line = vr_agam_line;
-		line = G->vr_agam_line.id ();
+		int line = G->vr_agam_line.id ();
 		// if(g.vr_ag_prop2)
 		if (E (g_)->vr_ag_prop2)
 		{
@@ -802,7 +781,7 @@ void VR_AGAM_Frame ()
 			// vr_agam_disarm_aid = WeaponIdToAmmoId(g.vr_ag_wid, g.vr_ag_wflags);
 			G->vr_agam_disarm_aid = qc::WeaponIdToAmmoId (E (g_)->vr_ag_wid, E (g_)->vr_ag_wflags);
 			// float dwid = g.vr_ag_wid;
-			dwid = E (g_)->vr_ag_wid;
+			float dwid = E (g_)->vr_ag_wid;
 			// VR_AG_Disarm(g, '1 0 0', 150, "the test");
 			qc::VR_AG_Disarm (Ent (g_), glm::vec3 (1.0f, 0.0f, 0.0f), 150.0f, qstr::the_test);
 			// float kept = vr_agam_disarm_aid != AID_NONE ? VR_AmmoUtil_GetAmmoCountByAmmoId(g, vr_agam_disarm_aid) :
@@ -816,7 +795,7 @@ void VR_AGAM_Frame ()
 			{
 				ternary_77513 = E (g_)->vr_ag_pocket_wid == dwid ? E (g_)->vr_ag_pocket_n : 0.0f;
 			}
-			kept = ternary_77513;
+			float kept = ternary_77513;
 			// vr_agam_disarmed, kept), kept == vr_agam_disarmed);
 			bi::sprintf (qstr::s_knocked_out_of_its_hand, G->vr_agam_name, G->vr_agam_disarmed, kept);
 			t0 = QI (kept == G->vr_agam_disarmed);
@@ -825,7 +804,7 @@ void VR_AGAM_Frame ()
 		// vr_agam_reload = FALSE;
 		G->vr_agam_reload = 0.0f;
 		// entity p = g.vr_ag_prop;
-		p = E (g_)->vr_ag_prop.ofs ();
+		int p = E (g_)->vr_ag_prop.ofs ();
 		// if(p && VR_AG_Class(p.weapon) != VR_AG_CLASS_MELEE && VR_AG_ClipOf(p.weapon, p.weaponinst) > 1 && g.vr_ag_reserve > 0)
 		if (p)
 		{
@@ -874,7 +853,7 @@ void VR_AGAM_Frame ()
 	if (t0)
 	{
 		// float hits = vr_agr_pl_hits - vr_agam_hits0;
-		hits = G->vr_agr_pl_hits - G->vr_agam_hits0;
+		float hits = G->vr_agr_pl_hits - G->vr_agam_hits0;
 		// float done = ((hits >= 3 || (vr_agam_i == 14 && g.vr_ag_total_shots >= 1)) &&
 		t0 = QI (hits >= 3.0f);
 		if (!t0)
@@ -897,7 +876,7 @@ void VR_AGAM_Frame ()
 			}
 			t1 = t1 || t2;
 		}
-		done = QF (t0) && t1;
+		float done = QF (t0) && t1;
 		// if(!done && time < vr_agam_until && g.health > 0)
 		if ((!done) && (G->time < G->vr_agam_until) && (E (g_)->health > 0.0f))
 		{
@@ -905,9 +884,9 @@ void VR_AGAM_Frame ()
 			return;
 		}
 		// float raw = vr_agr_pl_raw - vr_agam_raw0;
-		raw = G->vr_agr_pl_raw - G->vr_agam_raw0;
+		float raw = G->vr_agr_pl_raw - G->vr_agam_raw0;
 		// float dmg = vr_agr_pl_dmg - vr_agam_dmg0;
-		dmg = G->vr_agr_pl_dmg - G->vr_agam_dmg0;
+		float dmg = G->vr_agr_pl_dmg - G->vr_agam_dmg0;
 		// hits, hits > 0 ? raw / hits : 0, hits > 0 ? dmg / hits : 0), sprintf("%g shots, %g blows, %g reloads%s:",
 		bi::sprintf (qstr::s_damage_g_hits_2f_a,
 		             G->vr_agam_name,
@@ -975,7 +954,7 @@ void VR_AGAM_Frame ()
 		return;
 	}
 	// entity b = VR_AGAM_Backpack();
-	b = qc::VR_AGAM_Backpack ().ofs ();
+	int b = qc::VR_AGAM_Backpack ().ofs ();
 	// if(!b && time < vr_agam_until + 3)
 	if (QCPP_ENOT (b) && (G->time < (G->vr_agam_until + 3.0f)))
 	{
@@ -983,14 +962,11 @@ void VR_AGAM_Frame ()
 		return;
 	}
 	// float same = b != world;
-	same = b != G->world.ofs ();
+	float same = b != G->world.ofs ();
 	// for(k = 1; k < 8; k++)
-	k = 1.0f;
-	for (;;)
+	float k = 1.0f;
+	while (frame.turn () && (k < 8.0f))
 	{
-		frame.loop ();
-		if (!(k < 8.0f))
-			break;
 		// same = (same && (VR_AmmoUtil_GetAmmoCountByAmmoId(b, k) == vr_agam_e[k]));
 		t0 = QI (same != 0.0f);
 		if (t0)
@@ -1004,9 +980,9 @@ void VR_AGAM_Frame ()
 		k = k + 1.0f;
 	}
 	// float none = VR_WP_Packless(g); // (melee-only, its fists: no pack, no loot: vr_wornpack.qc)
-	none = qc::VR_WP_Packless (Ent (g_));
+	float none = qc::VR_WP_Packless (Ent (g_));
 	// same = none ? !b : same;
-	ternary_77527 = none != 0.0f ? QI (QCPP_ENOT (b)) : QI (same);
+	int ternary_77527 = none != 0.0f ? QI (QCPP_ENOT (b)) : QI (same);
 	same = QF (ternary_77527);
 	// string got = b ? sprintf("backpack %g %g %g %g (+%g %g %g)", b.ammo_shells, b.ammo_nails, b.ammo_rockets,
 	if (b)
@@ -1027,7 +1003,7 @@ void VR_AGAM_Frame ()
 	{
 		ternary_77529 = qstr::no_backpack.id ();
 	}
-	got = ternary_77529;
+	int got = ternary_77529;
 	// VR_AGAM_Check(strcat(sprintf("%s loot: %s, ", vr_agam_name, got), sprintf(none ? "expected none (%g %g %g %g +%g %g %g not dropped):" : "expected %g %g %g %g (+
 	bi::sprintf (qstr::s_loot_s, G->vr_agam_name, got);
 	t1 = F (OFS_RETURN);

@@ -157,11 +157,10 @@ glm::vec3 VR_AGMZ_Fire (Ent g_, Ent pr)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGMZ_Fire);
-	float before, t0, t1;
-	int e;
+	float before, t0;
 	glm::vec3 none;
 	// if(!pr || !g)
-	t1 = QCPP_ENOT (g_);
+	float t1 = QCPP_ENOT (g_);
 	if (QCPP_ENOT (pr) || t1)
 	{
 		// VR_AGT_Print(sprintf("muzzle: a gun gone (%s %s)", pr ? pr.netname : "none", g ? g.classname : "no shooter"));
@@ -173,13 +172,10 @@ glm::vec3 VR_AGMZ_Fire (Ent g_, Ent pr)
 		return glm::vec3 (0.0f, 0.0f, -99999.0f);
 	}
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// e.vr_agmz_seen = e.owner == g;
 		t1 = QF (QCPP_ADDRESS (e, fld::vr_agmz_seen, 768058));
 		QCPP_STOREP (QI (t1), QI (E (e)->owner.ofs () == g_.ofs ()));
@@ -225,11 +221,8 @@ glm::vec3 VR_AGMZ_Fire (Ent g_, Ent pr)
 	// e = nextent(world);
 	e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.owner == g && !e.vr_agmz_seen && vlen(e.velocity) > 200)
 		t0 = E (e)->owner == g_;
 		if (QI (t0))
@@ -265,23 +258,22 @@ float VR_AGMZ_Barrel (Ent pr, glm::vec3 at)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGMZ_Barrel);
-	float ang;
-	glm::vec3 fw, aim, turn, v0;
+	glm::vec3 v0;
 	// makevectors([-pr.angles_x, pr.angles_y, pr.angles_z]); // (a model's pitch is up)
 	v0.x = 0.0f - E (pr)->angles.x;
 	v0.y = E (pr)->angles.y;
 	v0.z = E (pr)->angles.z;
 	bi::makevectors (v0);
 	// vector fw = v_forward;
-	fw = G->v_forward;
+	glm::vec3 fw = G->v_forward;
 	// vector aim = at - pr.origin;
-	aim = at - E (pr)->origin;
+	glm::vec3 aim = at - E (pr)->origin;
 	// vr_agmz_sv = VR_DegreesBetween(fw, aim);
 	G->vr_agmz_sv = qc::VR_DegreesBetween (fw, aim);
 	// vector turn = weapondrawnpose(pr, 0, 21);
-	turn = bi::weapondrawnpose (pr, 0.0f, 21.0f);
+	glm::vec3 turn = bi::weapondrawnpose (pr, 0.0f, 21.0f);
 	// float ang = vlen(turn);
-	ang = qbi::vlen (turn);
+	float ang = qbi::vlen (turn);
 	// vr_agmz_turn = ang;
 	G->vr_agmz_turn = ang;
 	// if(ang > 0.01)
@@ -299,19 +291,17 @@ void VR_AGMZ_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGMZ_Frame);
-	float c, wid, bR, sR, aR, bL, sL, aL, moved, n, bad, offR, othR, offL, othL, k, dOwn, dOther, t0;
-	int pl, g_, kn, ternary, name, right, left, e, nx, pr, oth, t1;
-	glm::vec3 at, o, dir, mo, mp;
+	int ternary;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player.ofs ();
+	int pl = G->vr_agt_player.ofs ();
 	// pl.flags = pl.flags | FL_GODMODE;
 	Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)qk::FL_GODMODE));
 	// float c = vr_agt_index;
-	c = G->vr_agt_index;
+	float c = G->vr_agt_index;
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// float wid = VR_AGMZ_Case(c);
-	wid = qc::VR_AGMZ_Case (c);
+	float wid = qc::VR_AGMZ_Case (c);
 	// string kn = vr_agmz_kind == VR_AM_DKNIGHT ? "death knight" : vr_agmz_kind == VR_AM_KNIGHT ? "knight"
 	if (G->vr_agmz_kind == qk::VR_AM_DKNIGHT)
 	{
@@ -324,14 +314,14 @@ void VR_AGMZ_Frame ()
 		              ? qstr::knight.id ()
 		              : (G->vr_agmz_kind == qk::VR_AM_ENFORCER ? qstr::enforcer.id () : qstr::grunt.id ());
 	}
-	kn = ternary;
+	int kn = ternary;
 	// string name = sprintf("%s, two %s%s", kn, VR_AGT_Name(wid), vr_agmz_native ? " (its own)" : "");
 	I (OFS_RETURN) = qc::VR_AGT_Name (wid).id ();
-	name = bi::sprintf (qstr::s_two_s_s,
-	                    kn,
-	                    QI (F (OFS_RETURN)),
-	                    G->vr_agmz_native != 0.0f ? qstr::its_own.id () : qstr::empty.id ())
-	           .id ();
+	int name = bi::sprintf (qstr::s_two_s_s,
+	                        kn,
+	                        QI (F (OFS_RETURN)),
+	                        G->vr_agmz_native != 0.0f ? qstr::its_own.id () : qstr::empty.id ())
+	               .id ();
 	// if(c >= VR_AGMZ_N)
 	if (c >= qk::VR_AGMZ_N)
 	{
@@ -391,8 +381,7 @@ void VR_AGMZ_Frame ()
 		G->vr_agt_step = 1.0f;
 	}
 	// g.nextthink = time + 1; // (its AI held: it fires as told)
-	t1 = QCPP_ADDRESS (g_, fld::nextthink, 768264);
-	QCPP_STOREP (t1, QI (G->time + 1.0f));
+	QSETF (g_, fld::nextthink, 768264, G->time + 1.0f);
 	// vr_agmz_frames = vr_agmz_frames + 1;
 	G->vr_agmz_frames = G->vr_agmz_frames + 1.0f;
 	// if(vr_agmz_frames < 10)
@@ -402,28 +391,28 @@ void VR_AGMZ_Frame ()
 		return;
 	}
 	// entity right = g.vr_ag_prop.vr_ag_left ? g.vr_ag_prop2 : g.vr_ag_prop;
-	right = E (E (g_)->vr_ag_prop)->vr_ag_left != 0.0f ? E (g_)->vr_ag_prop2.ofs () : E (g_)->vr_ag_prop.ofs ();
+	int right = E (E (g_)->vr_ag_prop)->vr_ag_left != 0.0f ? E (g_)->vr_ag_prop2.ofs () : E (g_)->vr_ag_prop.ofs ();
 	// entity left = g.vr_ag_prop.vr_ag_left ? g.vr_ag_prop : g.vr_ag_prop2;
-	left = E (E (g_)->vr_ag_prop)->vr_ag_left != 0.0f ? E (g_)->vr_ag_prop.ofs () : E (g_)->vr_ag_prop2.ofs ();
+	int left = E (E (g_)->vr_ag_prop)->vr_ag_left != 0.0f ? E (g_)->vr_ag_prop.ofs () : E (g_)->vr_ag_prop2.ofs ();
 	// vector at = VR_AI_Origin(pl);
-	at = qc::VR_AI_Origin (game::self (), Ent (pl));
+	glm::vec3 at = qc::VR_AI_Origin (game::self (), Ent (pl));
 	// if(vr_agt_step == 2)
 	if (G->vr_agt_step == 2.0f)
 	{
 		// float bR = VR_AGMZ_Barrel(right, at);
-		bR = qc::VR_AGMZ_Barrel (Ent (right), at);
+		float bR = qc::VR_AGMZ_Barrel (Ent (right), at);
 		// float sR = vr_agmz_sv;
-		sR = G->vr_agmz_sv;
+		float sR = G->vr_agmz_sv;
 		// float aR = vr_agmz_turn;
-		aR = G->vr_agmz_turn;
+		float aR = G->vr_agmz_turn;
 		// float bL = VR_AGMZ_Barrel(left, at);
-		bL = qc::VR_AGMZ_Barrel (Ent (left), at);
+		float bL = qc::VR_AGMZ_Barrel (Ent (left), at);
 		// float sL = vr_agmz_sv;
-		sL = G->vr_agmz_sv;
+		float sL = G->vr_agmz_sv;
 		// float aL = vr_agmz_turn;
-		aL = G->vr_agmz_turn;
+		float aL = G->vr_agmz_turn;
 		// float moved = max(fabs(aR - vr_agmz_lastR), fabs(aL - vr_agmz_lastL));
-		moved = qbi::max_ (qbi::fabs (aR - G->vr_agmz_lastR), qbi::fabs (aL - G->vr_agmz_lastL));
+		float moved = qbi::max_ (qbi::fabs (aR - G->vr_agmz_lastR), qbi::fabs (aL - G->vr_agmz_lastL));
 		// vr_agmz_lastR = aR;
 		G->vr_agmz_lastR = aR;
 		// vr_agmz_lastL = aL;
@@ -441,20 +430,17 @@ void VR_AGMZ_Frame ()
 		// "%.1f:", name, vr_agmz_restR, vr_agmz_restL, aR, aL),
 		bi::sprintf (qstr::barrel_s_drawn_off_its_pose, name, G->vr_agmz_restR, G->vr_agmz_restL, aR, aL);
 		// max(aR, vr_agmz_restR) <= VR_AGMZ_BARREL && max(aL, vr_agmz_restL) <= VR_AGMZ_BARREL);
-		t0 = F (OFS_RETURN);
-		t1 = QI ((qbi::max_ (aR, G->vr_agmz_restR) <= qk::VR_AGMZ_BARREL) &&
-		         (qbi::max_ (aL, G->vr_agmz_restL) <= qk::VR_AGMZ_BARREL));
+		float t0 = F (OFS_RETURN);
+		int t1 = QI ((qbi::max_ (aR, G->vr_agmz_restR) <= qk::VR_AGMZ_BARREL) &&
+		             (qbi::max_ (aL, G->vr_agmz_restL) <= qk::VR_AGMZ_BARREL));
 		qc::VR_AGT_Check (Str (QI (t0)), QF (t1));
 		// entity e = nextent(world);
-		e = bi::nextent (G->world).ofs ();
+		int e = bi::nextent (G->world).ofs ();
 		// while(e)
-		for (;;)
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			// entity nx = nextent(e);
-			nx = bi::nextent (Ent (e)).ofs ();
+			int nx = bi::nextent (Ent (e)).ofs ();
 			// if(e.owner == g && e != g.vr_ag_prop && e != g.vr_ag_prop2 && vlen(e.velocity) > 0)
 			t0 = E (e)->owner.ofs () == g_;
 			if (QI (t0))
@@ -508,30 +494,27 @@ void VR_AGMZ_Frame ()
 	// vr_agmz_restL = vr_agmz_turn;
 	G->vr_agmz_restL = G->vr_agmz_turn;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// float bad = 0;
-	bad = 0.0f;
+	float bad = 0.0f;
 	// float offR = 0;
-	offR = 0.0f;
+	float offR = 0.0f;
 	// float othR = 999;
-	othR = 999.0f;
+	float othR = 999.0f;
 	// float offL = 0;
-	offL = 0.0f;
+	float offL = 0.0f;
 	// float othL = 999;
-	othL = 999.0f;
+	float othL = 999.0f;
 	// for(k = 0; k < 6; k++)
-	k = 0.0f;
-	for (;;)
+	float k = 0.0f;
+	while (frame.turn () && (k < 6.0f))
 	{
-		frame.loop ();
-		if (!(k < 6.0f))
-			break;
 		// entity pr = (k & 1) ? left : right;
-		pr = (float)((int)k & (int)1.0f) != 0.0f ? left : right;
+		int pr = (float)((int)k & (int)1.0f) != 0.0f ? left : right;
 		// entity oth = (k & 1) ? right : left;
-		oth = (float)((int)k & (int)1.0f) != 0.0f ? right : left;
+		int oth = (float)((int)k & (int)1.0f) != 0.0f ? right : left;
 		// vector o = VR_AGMZ_Fire(g, pr);
-		o = qc::VR_AGMZ_Fire (Ent (g_), Ent (pr));
+		glm::vec3 o = qc::VR_AGMZ_Fire (Ent (g_), Ent (pr));
 		// if(o == '0 0 -99999')
 		if (qveq (o, glm::vec3 (0.0f, 0.0f, -99999.0f)))
 		{
@@ -541,15 +524,15 @@ void VR_AGMZ_Frame ()
 		else
 		{
 			QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (pl)));
-			dir = qbi::normalize (QV (OFS_RETURN) - E (pr)->origin);
+			glm::vec3 dir = qbi::normalize (QV (OFS_RETURN) - E (pr)->origin);
 			// vector mo = VR_AG_DrawnMuzzle(oth, dir); // (each where it is: this one as it fired, the other as it was)
-			mo = qc::VR_AG_DrawnMuzzle (Ent (oth), dir);
+			glm::vec3 mo = qc::VR_AG_DrawnMuzzle (Ent (oth), dir);
 			// vector mp = VR_AG_DrawnMuzzle(pr, dir);
-			mp = qc::VR_AG_DrawnMuzzle (Ent (pr), dir);
+			glm::vec3 mp = qc::VR_AG_DrawnMuzzle (Ent (pr), dir);
 			// float dOwn = vlen(o - mp);
-			dOwn = qbi::vlen (o - mp);
+			float dOwn = qbi::vlen (o - mp);
 			// float dOther = vlen(o - mo);
-			dOther = qbi::vlen (o - mo);
+			float dOther = qbi::vlen (o - mo);
 			// n = n + 1;
 			n = n + 1.0f;
 			// if(dOwn > 14 || dOwn >= dOther) // (a shot from behind what its muzzle is in: VR_ShotPlace, along its own gun)

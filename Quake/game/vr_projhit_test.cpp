@@ -61,13 +61,11 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ProjTest_Launch);
-	float speed, t, ternary, ternary_77510;
-	int m;
-	glm::vec3 v0;
+	float ternary, ternary_77510;
 	// entity m = world;
-	m = G->world.ofs ();
+	int m = G->world.ofs ();
 	// float speed = 800;
-	speed = 800.0f;
+	float speed = 800.0f;
 	// if(xKind == 5)
 	if (xKind == 5.0f)
 	{
@@ -96,7 +94,7 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 				}
 				ternary = ternary_77510;
 			}
-			t = ternary;
+			float t = ternary;
 			// ad_launch_projectile(from, dir, t, speed);
 			qc::ad_launch_projectile (self, from, dir, t, speed);
 			// m = ad_newmis;
@@ -155,7 +153,7 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 	// setorigin(m, from);
 	bi::setorigin (Ent (m), from);
 	// m.velocity = dir * max(speed, vlen(m.velocity));
-	v0 = dir * qbi::max_ (speed, qbi::vlen (E (m)->velocity));
+	glm::vec3 v0 = dir * qbi::max_ (speed, qbi::vlen (E (m)->velocity));
 	Ent (m).set (&qfields::velocity, v0);
 	// m.angles = vectoangles(m.velocity);
 	Ent (m).set (&qfields::angles, bi::vectoangles (E (m)->velocity));
@@ -169,29 +167,21 @@ float VR_ProjTest_Way (Ent g_, glm::vec3 xAt, float xPart, float xDist, Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ProjTest_Way);
 	float t1 = F (86936); // (read before written on a path: the VM's slot)
-	float elevation, angle, head, limb;
-	glm::vec3 trial, flight;
-	bool t0;
 	// for(float elevation = 0; elevation < 3; elevation++)
-	elevation = 0.0f;
-	for (;;)
+	float elevation = 0.0f;
+	while (frame.turn () && (elevation < 3.0f))
 	{
-		frame.loop ();
-		if (!(elevation < 3.0f))
-			break;
 		// for(float angle = 0; angle < 16; angle++)
-		angle = 0.0f;
-		for (;;)
+		float angle = 0.0f;
+		while (frame.turn () && (angle < 16.0f))
 		{
-			frame.loop ();
-			if (!(angle < 16.0f))
-				break;
 			// makevectors('0 1 0' * angle * 22.5);
 			bi::makevectors ((glm::vec3 (0.0f, 1.0f, 0.0f) * angle) * 22.5f);
 			// vector trial = xAt + normalize(v_forward + '0 0 0.6' * elevation) * xDist;
-			trial = xAt + (qbi::normalize (G->v_forward + (glm::vec3 (0.0f, 0.0f, 0.600000024f) * elevation)) * xDist);
+			glm::vec3 trial = xAt +
+			                  (qbi::normalize (G->v_forward + (glm::vec3 (0.0f, 0.0f, 0.600000024f) * elevation)) * xDist);
 			// vector flight = normalize(xAt - trial);
-			flight = qbi::normalize (xAt - trial);
+			glm::vec3 flight = qbi::normalize (xAt - trial);
 			// traceline(trial, xAt + flight * 8, MOVE_HITMODEL | MOVE_HITGIBS, p);
 			bi::traceline (trial, xAt + (flight * 8.0f), 768.0f, p);
 			// if(trace_ent != g || trace_startsolid)
@@ -202,11 +192,11 @@ float VR_ProjTest_Way (Ent g_, glm::vec3 xAt, float xPart, float xDist, Ent p)
 			}
 			else
 			{
-				head = qc::VR_Decap_OnHead (g_, G->trace_endpos, flight);
+				float head = qc::VR_Decap_OnHead (g_, G->trace_endpos, flight);
 				// float limb = VR_Limb_At(g, trace_endpos);
-				limb = qc::VR_Limb_At (g_, G->trace_endpos);
+				float limb = qc::VR_Limb_At (g_, G->trace_endpos);
 				// if((xPart == 0 && head) || (xPart > 0 && limb == xPart && !head) || (xPart < 0 && !head && limb < 0))
-				t0 = (xPart == 0.0f) && head;
+				bool t0 = (xPart == 0.0f) && head;
 				if (!t0)
 				{
 					t1 = (xPart > 0.0f) && (limb == xPart) && (!head);
@@ -241,13 +231,11 @@ void VR_ProjTest_Report (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ProjTest_Report);
-	float moved, t0;
-	int g_;
 	// entity g = vr_projtest_g;
-	g_ = G->vr_projtest_g.ofs ();
+	int g_ = G->vr_projtest_g.ofs ();
 	// float moved = vlen(limbplace(g, 1, 3) - vr_projtest_mark);
 	bi::limbplace (Ent (g_), 1.0f, 3.0f);
-	moved = qbi::vlen (QV (OFS_RETURN) - G->vr_projtest_mark);
+	float moved = qbi::vlen (QV (OFS_RETURN) - G->vr_projtest_mark);
 	// g.health, g.vr_headless));
 	bi::bprint (bi::sprintf (qstr::projhit_kind_g_s_case_g,
 	                         self->weapon,
@@ -256,7 +244,7 @@ void VR_ProjTest_Report (Ent self)
 	                         E (g_)->health,
 	                         E (g_)->vr_headless));
 	// bprint(sprintf(" limbs %g moved %.2f gib %g proj-path %g\n", (ragdolllimbs(g, 2) & 2047), moved, g.vr_gib,
-	t0 = (float)((int)bi::ragdolllimbs (Ent (g_), 2.0f) & (int)2047.0f);
+	float t0 = (float)((int)bi::ragdolllimbs (Ent (g_), 2.0f) & (int)2047.0f);
 	// vr_proj_hits - vr_projtest_hits0));
 	bi::bprint (
 	    bi::sprintf (qstr::limbs_g_moved_2f_gib_g, t0, moved, E (g_)->vr_gib, G->vr_proj_hits - G->vr_projtest_hits0));
@@ -270,13 +258,12 @@ void VR_ProjTest_Fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ProjTest_Fire);
-	float part, ternary, ternary_77504, ternary_77508;
-	int report, p, g_;
-	glm::vec3 at, v0;
+	float ternary, ternary_77504, ternary_77508;
+	glm::vec3 at;
 	// entity report = self, p = self.owner, g = vr_projtest_g;
-	report = G->self.ofs ();
-	p = E (G->self)->owner.ofs ();
-	g_ = G->vr_projtest_g.ofs ();
+	int report = G->self.ofs ();
+	int p = E (G->self)->owner.ofs ();
+	int g_ = G->vr_projtest_g.ofs ();
 	// float part = report.count == 0 ? 0 : (report.count == 1 ? 5 : -1);
 	if (E (report)->count == 0.0f)
 	{
@@ -294,7 +281,7 @@ void VR_ProjTest_Fire ()
 		}
 		ternary = ternary_77504;
 	}
-	part = ternary;
+	float part = ternary;
 	// if(report.count == 0)
 	if (E (report)->count == 0.0f)
 	{
@@ -303,7 +290,7 @@ void VR_ProjTest_Fire ()
 		// makevectors(g.angles);
 		bi::makevectors (E (g_)->angles);
 		// at = g.origin + v_forward * xHeadForward + VR_HeadSide(v_forward) + '0 0 1' * xHeadUp;
-		v0 = E (g_)->origin + (G->v_forward * G->xHeadForward);
+		glm::vec3 v0 = E (g_)->origin + (G->v_forward * G->xHeadForward);
 		v0 = v0 + qc::VR_HeadSide (G->v_forward);
 		at = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * G->xHeadUp);
 		// else
@@ -357,14 +344,12 @@ void AD_ProjHitTest (float, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ProjHitTest);
-	float kind, scenario, wait, down, t0;
-	int os, g_, r;
 	// float kind = cvar_hget(cvarh_scratch1);
-	kind = qbi::cvar_hget (G->cvarh_scratch1);
+	float kind = qbi::cvar_hget (G->cvarh_scratch1);
 	// float scenario = cvar_hget(cvarh_scratch2);
-	scenario = qbi::cvar_hget (G->cvarh_scratch2);
+	float scenario = qbi::cvar_hget (G->cvarh_scratch2);
 	// entity os = self;
-	os = G->self.ofs ();
+	int os = G->self.ofs ();
 	// if(vr_projtest_g != world && !vr_projtest_g.vr_gib && vr_projtest_g.classname == "monster_army")
 	if ((G->vr_projtest_g != G->world) && !E (G->vr_projtest_g)->vr_gib &&
 	    QCPP_SEQ (E (G->vr_projtest_g)->classname, qstr::monster_army))
@@ -377,10 +362,10 @@ void AD_ProjHitTest (float, Ent p)
 	// makevectors(p.angles);
 	bi::makevectors (E (p)->angles);
 	// entity g = AD_TestSpawn("monster_army", monster_army, p.origin + v_forward * 160 + '0 0 8');
-	g_ = qc::AD_TestSpawn (qstr::monster_army,
-	                       game::Fn (fnum::monster_army),
-	                       (E (p)->origin + (G->v_forward * 160.0f)) + glm::vec3 (0.0f, 0.0f, 8.0f))
-	         .ofs ();
+	int g_ = qc::AD_TestSpawn (qstr::monster_army,
+	                           game::Fn (fnum::monster_army),
+	                           (E (p)->origin + (G->v_forward * 160.0f)) + glm::vec3 (0.0f, 0.0f, 8.0f))
+	             .ofs ();
 	// self = os;
 	G->self = Ent (os);
 	// if(g.mdl != "")
@@ -420,7 +405,7 @@ void AD_ProjHitTest (float, Ent p)
 	// vr_projtest_g = g;
 	G->vr_projtest_g = Ent (g_);
 	// float wait = 0.1;
-	wait = 0.100000001f;
+	float wait = 0.100000001f;
 	// cvar_set("vr_corpse_nogib", scenario == 2 ? "1" : "0"); // (the push's corpse kept whole: its motion measured)
 	bi::cvar_set (qstr::vr_corpse_nogib, Str (scenario == 2.0f ? qstr::n1.id () : qstr::n0.id ()));
 	// if(scenario == 1 || scenario == 2)
@@ -437,12 +422,12 @@ void AD_ProjHitTest (float, Ent p)
 		// self = p;
 		G->self = p;
 		// float down = (canragdoll(g) && VR_Knockdown_Start(g));
-		t0 = bi::canragdoll (Ent (g_));
+		float t0 = bi::canragdoll (Ent (g_));
 		if (t0 != 0.0f)
 		{
 			F (OFS_RETURN) = qc::VR_Knockdown_Start (Ent (g_));
 		}
-		down = t0 && F (OFS_RETURN);
+		float down = t0 && F (OFS_RETURN);
 		// self = os;
 		G->self = Ent (os);
 		// bprint(sprintf("projhit: knocked down %g\n", down));
@@ -451,7 +436,7 @@ void AD_ProjHitTest (float, Ent p)
 		wait = 1.0f;
 	}
 	// entity r = spawn();
-	r = bi::spawn ().ofs ();
+	int r = bi::spawn ().ofs ();
 	// r.owner = p;
 	Ent (r).set (&qfields::owner, p);
 	// r.weapon = kind;

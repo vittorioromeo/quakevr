@@ -150,7 +150,6 @@ float cu_WizardCheckAttack (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_WizardCheckAttack);
 	float cu_chance;
-	glm::vec3 cu_spot1, cu_spot2, v0;
 	// if (time < self.cu_attack_finished)
 	if (G->time < self->cu_attack_finished)
 	{
@@ -175,10 +174,10 @@ float cu_WizardCheckAttack (Ent self)
 	if (!QI (qc::cu_has_invis (self->enemy)))
 	{
 		// cu_spot1 = self.origin + self.view_ofs;
-		cu_spot1 = self->origin + self->view_ofs;
+		glm::vec3 cu_spot1 = self->origin + self->view_ofs;
 		// cu_spot2 = self.enemy.origin + self.enemy.view_ofs;
-		v0 = E (self->enemy)->origin;
-		cu_spot2 = v0 + E (self->enemy)->view_ofs;
+		glm::vec3 v0 = E (self->enemy)->origin;
+		glm::vec3 cu_spot2 = v0 + E (self->enemy)->view_ofs;
 		// cu_traceline2(cu_spot1, cu_spot2, self, cu_TRACE_WATER);
 		qc::cu_traceline2 (cu_spot1, cu_spot2, self, qk::cu_TRACE_WATER);
 		// if (trace_ent != self.enemy)
@@ -241,13 +240,12 @@ void cu_WizardAttackFinished (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_WizardAttackFinished);
-	bool t1;
 	// cu_enemy_range = cu_range(self.enemy);
 	G->cu_enemy_range = qc::cu_range (self, self->enemy);
 	// cu_enemy_vis = cu_visible(self.enemy);
 	G->cu_enemy_vis = qc::cu_visible (self, self->enemy);
 	// if (cu_enemy_range != cu_RANGE_NEAR || !cu_enemy_vis || random() < 0.5)
-	t1 = !G->cu_enemy_vis;
+	bool t1 = !G->cu_enemy_vis;
 	if (((G->cu_enemy_range != qk::RANGE_NEAR) || t1) || qbi::random () < 0.5f)
 	{
 		// self.cu_attack_state = cu_AS_STRAIGHT;
@@ -298,8 +296,6 @@ void cu_Wiz_FastFire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Wiz_FastFire);
-	int cu_wsp, t0;
-	glm::vec3 cu_vec, cu_dst;
 	// if (self.owner.health > 0)
 	if (E (self->owner)->health > 0.0f)
 	{
@@ -307,15 +303,15 @@ void cu_Wiz_FastFire (Ent self)
 		self->owner.set (&qfields::effects, (float)((int)E (self->owner)->effects | (int)qk::EF_MUZZLEFLASH));
 		// cu_dst = cu_enemy_vispos() - self.movedir;
 		QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
-		cu_dst = QV (OFS_RETURN) - self->movedir;
+		glm::vec3 cu_dst = QV (OFS_RETURN) - self->movedir;
 		// cu_vec = normalize(cu_dst - self.origin);
-		cu_vec = qbi::normalize (cu_dst - self->origin);
+		glm::vec3 cu_vec = qbi::normalize (cu_dst - self->origin);
 		// sound (self, cu_CHAN_WEAPON, "wizard/wattack.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
 		// cu_wsp = cu_launch_wizspike (self.origin, cu_vec);
-		cu_wsp = qc::cu_launch_wizspike (self, self->origin, cu_vec).ofs ();
+		int cu_wsp = qc::cu_launch_wizspike (self, self->origin, cu_vec).ofs ();
 		// cu_wsp.owner = cu_wsp.cu_trueowner = self.owner;
-		t0 = self->owner.ofs ();
+		int t0 = self->owner.ofs ();
 		Ent (cu_wsp).set (&qfields::cu_trueowner, Ent (t0));
 		Ent (cu_wsp).set (&qfields::owner, Ent (t0));
 	}
@@ -329,16 +325,14 @@ void cu_Wiz_Shot (Ent self, float cu_when, float cu_where)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Wiz_Shot);
-	int cu_missile;
-	glm::vec3 v0;
 	// cu_missile = spawn ();
-	cu_missile = bi::spawn ().ofs ();
+	int cu_missile = bi::spawn ().ofs ();
 	// cu_missile.owner = self;
 	Ent (cu_missile).set (&qfields::owner, self);
 	// setsize (cu_missile, '0 0 0', '0 0 0');
 	bi::setsize (Ent (cu_missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setorigin (cu_missile, self.origin + '0 0 24' + v_forward * 14 + v_right * cu_where);
-	v0 = (self->origin + glm::vec3 (0.0f, 0.0f, 24.0f)) + (G->v_forward * 14.0f);
+	glm::vec3 v0 = (self->origin + glm::vec3 (0.0f, 0.0f, 24.0f)) + (G->v_forward * 14.0f);
 	bi::setorigin (Ent (cu_missile), v0 + (G->v_right * cu_where));
 	// cu_missile.enemy = self.enemy;
 	Ent (cu_missile).set (&qfields::enemy, self->enemy);
@@ -372,14 +366,13 @@ void cu_Wiz_idlesound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Wiz_idlesound);
-	float cu_wr;
 	// if (self.cu_show_hostile > time) return;
 	if (self->cu_show_hostile > G->time)
 	{
 		return;
 	}
 	// cu_wr = random() * 5;
-	cu_wr = qbi::random () * 5.0f;
+	float cu_wr = qbi::random () * 5.0f;
 	// if (self.wait < time)
 	if (self->wait < G->time)
 	{
@@ -549,7 +542,6 @@ void cu_monster_wizard_spawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_wizard_spawn);
-	float t90;
 	// self.classname = "monster_wizard";
 	game::self ().set (&qfields::classname, qstr::monster_wizard);
 	// self.solid = cu_SOLID_SLIDEBOX;
@@ -581,7 +573,7 @@ void cu_monster_wizard_spawn ()
 		game::self ().set (&qfields::deathtype, qstr::was_scragged_by_a_scrag);
 	}
 	// self.height = cu_zeroconvertdefault(self.height, 35);
-	t90 = qc::cu_zeroconvertdefault (E (G->self)->height, 35.0f);
+	float t90 = qc::cu_zeroconvertdefault (E (G->self)->height, 35.0f);
 	game::self ().set (&qfields::height, t90);
 	// self.cu_jump_flag = self.height; // remember original value for short term nav tweaking
 	game::self ().set (&qfields::cu_jump_flag, E (G->self)->height);

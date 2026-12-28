@@ -152,9 +152,8 @@ void item_armor_shard (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_armor_shard);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has("progs/armorshard.mdl") || VR_Has("owned/mg3/progs/armorshard.mdl"), "Dawn of the Machine")) return;
-	t0 = qc::VR_Has (qstr::progs_armorshard_mdl);
+	float t0 = qc::VR_Has (qstr::progs_armorshard_mdl);
 	if (!(t0 != 0.0f))
 	{
 		F (OFS_RETURN) = qc::VR_Has (qstr::owned_mg3_progs_armorshard_mdl);
@@ -198,9 +197,6 @@ void MG3_ring_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ring_touch);
 	const Ent self = game::self ();
-	float t2;
-	int t1;
-	glm::vec3 from, org;
 	// if(other.classname != "player" || other.health <= 0 || self.model == string_null) return;
 	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
 	    QCPP_SEQ (self->model, G->string_null))
@@ -208,8 +204,8 @@ void MG3_ring_touch ()
 		return;
 	}
 	// if((self.spawnflags & MG3_RING_OVERRIDE_DEST) && self.target != string_null) { teleport_touch(); return; }
-	t1 = QI ((float)((int)self->spawnflags & (int)qk::MG3_RING_OVERRIDE_DEST));
-	t2 = QF (t1) != 0.0f;
+	int t1 = QI ((float)((int)self->spawnflags & (int)qk::MG3_RING_OVERRIDE_DEST));
+	float t2 = QF (t1) != 0.0f;
 	if (QI (t2))
 	{
 		t2 = QCPP_SNE (self->target, G->string_null);
@@ -220,9 +216,9 @@ void MG3_ring_touch ()
 		return;
 	}
 	// vector from = other.origin;
-	from = E (G->other)->origin;
+	glm::vec3 from = E (G->other)->origin;
 	// vector org = other.origin;
-	org = E (G->other)->origin;
+	glm::vec3 org = E (G->other)->origin;
 	// org_z = other.origin_z + self.height;
 	org.z = E (G->other)->origin.z + self->height;
 	// if(self.height < 0) org_z = org_z + 1;
@@ -246,11 +242,10 @@ void MG3_draught_fx ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_draught_fx);
-	int oself;
 	// ambientsound(self.origin + '0 0 8', "ambience/hum1.wav", 0.7, ATTN_STATIC);
 	bi::ambientsound (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 8.0f), qstr::ambience_hum1_wav, 0.699999988f, qk::ATTN_STATIC);
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, oself.origin + '0 0 8');
@@ -345,11 +340,10 @@ void item_artifact_lavasuit (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_artifact_lavasuit);
-	int mdl;
 	// string mdl = VR_ModelOr("progs/lavasuit.mdl", VR_ModelOr("owned/mg3/progs/lavasuit.mdl", "progs/suit.mdl"));
-	mdl = qc::VR_ModelOr (qstr::progs_lavasuit_mdl,
-	                      Str (QI (qc::VR_ModelOr (qstr::owned_mg3_progs_lavasuit_mdl, qstr::progs_suit_mdl).bits ())))
-	          .id ();
+	int mdl = qc::VR_ModelOr (qstr::progs_lavasuit_mdl,
+	                          Str (QI (qc::VR_ModelOr (qstr::owned_mg3_progs_lavasuit_mdl, qstr::progs_suit_mdl).bits ())))
+	              .id ();
 	// self.handtouch = powerup_touch;
 	self.set (&qfields::handtouch, game::Fn (fnum::powerup_touch));
 	// precache_model(mdl);
@@ -582,10 +576,9 @@ void MG3_item_sigil (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_item_sigil);
-	float hidden;
 	int mdl;
 	// float hidden = self.spawnflags & 128;
-	hidden = (float)((int)self->spawnflags & (int)128.0f);
+	float hidden = (float)((int)self->spawnflags & (int)128.0f);
 	// if(!(self.spawnflags & 15)) self.spawnflags = self.spawnflags | 1;
 	if (!QI ((float)((int)self->spawnflags & (int)15.0f)))
 	{

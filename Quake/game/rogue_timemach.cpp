@@ -62,10 +62,8 @@ void time_chunk (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::time_chunk);
-	int timeChunk;
-	glm::vec3 v0;
 	// timeChunk = spawn();
-	timeChunk = bi::spawn ().ofs ();
+	int timeChunk = bi::spawn ().ofs ();
 	// setmodel(timeChunk, "progs/timegib.mdl");
 	bi::setmodel (Ent (timeChunk), qstr::progs_timegib_mdl);
 	// timeChunk.solid = SOLID_NOT;
@@ -75,7 +73,7 @@ void time_chunk (Ent self)
 	// makevectors(self.owner.angles);
 	bi::makevectors (E (self->owner)->angles);
 	// setorigin(timeChunk, self.owner.origin + v_forward*84 - v_up * 136);
-	v0 = E (self->owner)->origin + (G->v_forward * 84.0f);
+	glm::vec3 v0 = E (self->owner)->origin + (G->v_forward * 84.0f);
 	bi::setorigin (Ent (timeChunk), v0 - (G->v_up * 136.0f));
 	// timeChunk.velocity = v_up * -50;
 	Ent (timeChunk).set (&qfields::velocity, G->v_up * -50.0f);
@@ -119,7 +117,6 @@ void time_boom ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::time_boom);
 	const Ent self = game::self ();
-	int stopShakeEnt;
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// if(self.owner.health < 1250 && self.owner.frame > 0)
@@ -177,7 +174,7 @@ void time_boom ()
 	}
 	qc::BecomeExplosion (self);
 	// stopShakeEnt = spawn();
-	stopShakeEnt = bi::spawn ().ofs ();
+	int stopShakeEnt = bi::spawn ().ofs ();
 	// stopShakeEnt.target = self.target;
 	Ent (stopShakeEnt).set (&qfields::target, self->target);
 	// stopShakeEnt.think = time_stop_shake;
@@ -297,8 +294,6 @@ void time_pain_impl (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::time_pain_impl);
-	float painRnd;
-	int painEnt;
 	// if(self.health > 1100)
 	if (self->health > 1100.0f)
 	{
@@ -310,7 +305,7 @@ void time_pain_impl (Ent self)
 		}
 		// painRnd = random();
 	}
-	painRnd = qbi::random ();
+	float painRnd = qbi::random ();
 	// if(painRnd < 0.4)
 	if (painRnd < 0.400000006f)
 	{
@@ -321,7 +316,7 @@ void time_pain_impl (Ent self)
 		// makevectors(self.angles);
 		bi::makevectors (self->angles);
 		// painEnt = spawn();
-		painEnt = bi::spawn ().ofs ();
+		int painEnt = bi::spawn ().ofs ();
 		// if(painRnd < 0.33)
 		if (painRnd < 0.330000013f)
 		{

@@ -296,13 +296,10 @@ float VR_HUM_Replace (float v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_Replace);
-	float t90;
-	float kind, hp, ternary_77503, t0, t1;
-	int me;
 	const armed::OgreVariant* const ogre = armed::ogreVariant (v);
 	// if(vr_am_spawning || vr_agr_hold > 0 || self.vr_mg3_infected || v < 1 || v >= VR_HUM_V_COUNT || !VR_HUM_On(v))
-	t0 = (G->vr_am_spawning || (G->vr_agr_hold > 0.0f)) || E (G->self)->vr_mg3_infected || (v < 1.0f);
-	t1 = v >= qk::VR_HUM_V_COUNT && !ogre;
+	float t0 = (G->vr_am_spawning || (G->vr_agr_hold > 0.0f)) || E (G->self)->vr_mg3_infected || (v < 1.0f);
+	float t1 = v >= qk::VR_HUM_V_COUNT && !ogre;
 	if (t0 || t1 || !qc::VR_HUM_On (v))
 	{
 		// return FALSE;
@@ -313,9 +310,9 @@ float VR_HUM_Replace (float v)
 		return 0.0f; // (a trigger's copies: their maker keeps its own spawn, as VR_AKN_Replace's)
 	}
 	// float kind = VR_HUM_Row(v);
-	kind = qc::VR_HUM_Row (v);
+	float kind = qc::VR_HUM_Row (v);
 	// float hp = self.health > 0 ? self.health : VR_HUM_Health(v); // (the map's "health", as AD reads it)
-	hp = E (G->self)->health > 0.0f ? E (G->self)->health : qc::VR_HUM_Health (v);
+	float hp = E (G->self)->health > 0.0f ? E (G->self)->health : qc::VR_HUM_Health (v);
 	if (ogre)
 	{
 		// (AD's sturdier ones, whatever their health; id's family's: their own spawn's)
@@ -335,10 +332,10 @@ float VR_HUM_Replace (float v)
 	// self.vr_hum_variant = v;
 	game::self ().set (&qfields::vr_hum_variant, v);
 	// self.weapon = VR_HUM_Weapon(v);
-	t90 = qc::VR_HUM_Weapon (v);
+	float t90 = qc::VR_HUM_Weapon (v);
 	game::self ().set (&qfields::weapon, t90);
 	// self.weaponflags = v == VR_HUM_V_DGUARD ? VR_ADMelee_Flags(VR_ADMELEE_DGUARD) : 0;
-	ternary_77503 = v == qk::VR_HUM_V_DGUARD ? qc::VR_ADMelee_Flags (qk::VR_ADMELEE_DGUARD) : 0.0f;
+	float ternary_77503 = v == qk::VR_HUM_V_DGUARD ? qc::VR_ADMelee_Flags (qk::VR_ADMELEE_DGUARD) : 0.0f;
 	game::self ().set (&qfields::weaponflags, ternary_77503);
 	// self.weapon2 = 0;
 	game::self ().set (&qfields::weapon2, ogre ? static_cast<float> (ogre->code2) : 0.0f);
@@ -351,7 +348,7 @@ float VR_HUM_Replace (float v)
 		(void)qc::VR_AGR_RollRules (G->self, kind);
 	}
 	// entity me = self;
-	me = G->self.ofs ();
+	int me = G->self.ofs ();
 	// VR_AM_Spawn(kind);
 	qc::VR_AM_Spawn (kind);
 	// if(me.vr_ag)
@@ -384,8 +381,6 @@ float VR_HUM_Category (Ent e, float wid, float fl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_Category);
-	float c;
-	bool t0, t1;
 	// if(wid < 0)
 	if (wid < 0.0f)
 	{
@@ -394,9 +389,9 @@ float VR_HUM_Category (Ent e, float wid, float fl)
 	}
 	// if(wid == WID_LIGHTNING || wid == WID_LASER_CANNON || wid == WID_MJOLNIR || wid == WID_ADPLASMA ||
 	// wid == WID_ADCENTURION || wid == WID_ADELIMINATOR || wid == WID_ENFRIFLE)
-	t0 = (wid == WID_LIGHTNING) || (wid == WID_LASER_CANNON) || (wid == WID_MJOLNIR) || (wid == WID_ADPLASMA) ||
-	     (wid == WID_ADCENTURION) || (wid == WID_ADELIMINATOR);
-	t1 = wid == WID_ENFRIFLE;
+	bool t0 = (wid == WID_LIGHTNING) || (wid == WID_LASER_CANNON) || (wid == WID_MJOLNIR) || (wid == WID_ADPLASMA) ||
+	          (wid == WID_ADCENTURION) || (wid == WID_ADELIMINATOR);
+	bool t1 = wid == WID_ENFRIFLE;
 	if (t0 || t1)
 	{
 		// return VR_HUM_CAT_ENERGY;
@@ -436,7 +431,7 @@ float VR_HUM_Category (Ent e, float wid, float fl)
 		return qk::VR_HUM_CAT_NAILS;
 	}
 	// float c = VR_AG_Class(wid);
-	c = qc::VR_AG_Class (wid);
+	float c = qc::VR_AG_Class (wid);
 	// if(c == VR_AG_CLASS_MELEE || c == VR_AG_CLASS_FISTS)
 	if ((c == VR_AG_CLASS_MELEE) || (c == VR_AG_CLASS_FISTS))
 	{
@@ -452,7 +447,7 @@ void VR_HUM_Look (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_Look);
-	float c1, ternary, c2, ternary_77503, c;
+	float ternary, ternary_77503;
 	int t0;
 	// float c1 = e.vr_ag_prop ? VR_HUM_Category(e, e.vr_ag_wid, e.vr_ag_wflags) : 0;
 	if (E (e)->vr_ag_prop)
@@ -464,7 +459,7 @@ void VR_HUM_Look (Ent e)
 	{
 		ternary = 0.0f;
 	}
-	c1 = ternary;
+	float c1 = ternary;
 	// float c2 = e.vr_ag_prop2 ? VR_HUM_Category(e, e.vr_ag_wid2, e.vr_ag_wflags2) : 0;
 	if (E (e)->vr_ag_prop2)
 	{
@@ -475,9 +470,9 @@ void VR_HUM_Look (Ent e)
 	{
 		ternary_77503 = 0.0f;
 	}
-	c2 = ternary_77503;
+	float c2 = ternary_77503;
 	// float c = c1;
-	c = c1;
+	float c = c1;
 	// if(c == 0 || (c == VR_HUM_CAT_MELEE && c2 != 0 && c2 != VR_HUM_CAT_MELEE))
 	if ((c == 0.0f) || ((c == qk::VR_HUM_CAT_MELEE) && (c2 != 0.0f) && (c2 != qk::VR_HUM_CAT_MELEE)))
 	{

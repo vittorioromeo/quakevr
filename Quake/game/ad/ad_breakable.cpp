@@ -212,7 +212,6 @@ void ad_breakable_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_touch);
-	float t0, t1;
 	// if (self.ad_touchedvoid) { ad_entity_remove(self,0.1); return; }
 	if (E (G->self)->ad_touchedvoid != 0.0f)
 	{
@@ -256,8 +255,8 @@ void ad_breakable_touch ()
 		if (E (G->other)->takedamage != 0.0f)
 		{
 			// if ( other.flags & ad_FL_MONSTER && self.owner.spawnflags & ad_BREAK_NOMONSTER ) {}
-			t0 = (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
-			t1 = t0 != 0.0f;
+			float t0 = (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
+			float t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
 				t1 = (float)((int)E (E (G->self)->owner)->spawnflags & (int)qk::ad_BREAK_NOMONSTER);
@@ -325,9 +324,7 @@ void ad_funcbreakable_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_funcbreakable_use);
-	float t93, t94, t95, t97, t98, t101;
 	const Ent self = game::self ();
-	float ad_content_loop, ad_content_flag, ad_bbox_over, t0;
 	int t4 = I (86474); // (read before written on a path: the VM's slot)
 	glm::vec3 ad_rorg = QV (77120); // (read before written on a path: the VM's slot)
 	glm::vec3 ad_dirvec, ad_gvel, ad_dirorg;
@@ -397,7 +394,7 @@ void ad_funcbreakable_use ()
 			}
 			else
 			{
-				ad_bbox_over = 0.0f;
+				float ad_bbox_over = 0.0f;
 				// if (self.ad_movetarget.ad_bbmins_x < self.ad_bbmins_x) ad_bbox_over = ad_TRUE;
 				t4 = QI (self->ad_bbmins.x);
 				if (E (self->ad_movetarget)->ad_bbmins.x < QF (t4))
@@ -530,10 +527,9 @@ void ad_funcbreakable_use ()
 			// while(self.count > 0 && self.ad_brkobjqty > 0) {
 		}
 	}
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
-		t0 = self->count > 0.0f;
+		float t0 = self->count > 0.0f;
 		if (QI (t0))
 		{
 			t4 = QI (self->ad_brkobjqty > 0.0f);
@@ -541,13 +537,10 @@ void ad_funcbreakable_use ()
 		if (!(t0 && QF (t4)))
 			break;
 		// ad_content_loop = 4;
-		ad_content_loop = 4.0f;
+		float ad_content_loop = 4.0f;
 		// while (ad_content_loop > 0) {
-		for (;;)
+		while (frame.turn () && (ad_content_loop > 0.0f))
 		{
-			frame.loop ();
-			if (!(ad_content_loop > 0.0f))
-				break;
 			// if (self.ad_classtype == ad_CT_FUNCBREAK) {
 			if (self->ad_classtype == qk::ad_CT_FUNCBREAK)
 			{
@@ -563,19 +556,19 @@ void ad_funcbreakable_use ()
 			else
 			{
 				t0 = self->origin.x;
-				t93 = qc::ad_crandom ();
+				float t93 = qc::ad_crandom ();
 				ad_rorg.x = t0 + (t93 * self->ad_brkvol.x);
 				// ad_rorg_y = self.origin_y + ad_crandom()*self.ad_brkvol_y;
 				t0 = self->origin.y;
-				t94 = qc::ad_crandom ();
+				float t94 = qc::ad_crandom ();
 				ad_rorg.y = t0 + (t94 * self->ad_brkvol.y);
 				// ad_rorg_z = self.origin_z + ad_crandom()*self.ad_brkvol_z;
 				t0 = self->origin.z;
-				t95 = qc::ad_crandom ();
+				float t95 = qc::ad_crandom ();
 				ad_rorg.z = t0 + (t95 * self->ad_brkvol.z);
 				// ad_content_flag = pointcontents(ad_rorg);
 			}
-			ad_content_flag = bi::pointcontents (ad_rorg);
+			float ad_content_flag = bi::pointcontents (ad_rorg);
 			// if (ad_content_flag != ad_CONTENT_SOLID && ad_content_flag != ad_CONTENT_SKY) ad_content_loop = -1;
 			if ((ad_content_flag != qk::CONTENT_SOLID) && (ad_content_flag != qk::CONTENT_SKY))
 			{
@@ -646,10 +639,10 @@ void ad_funcbreakable_use ()
 			if ((float)((int)self->spawnflags & (int)qk::ad_BREAK_MOVEDIR) && (self->movedir.y < 0.0f))
 			{
 				// ad_newmis.velocity_x = ad_crandom() * (self.ad_brkveladd_x/2);
-				t97 = qc::ad_crandom ();
+				float t97 = qc::ad_crandom ();
 				QSETF (G->ad_newmis, fld::velocity_x, 455613, t97 * (self->ad_brkveladd.x / 2.0f));
 				// ad_newmis.velocity_y = ad_crandom() * (self.ad_brkveladd_y/2);
-				t98 = qc::ad_crandom ();
+				float t98 = qc::ad_crandom ();
 				QSETF (G->ad_newmis, fld::velocity_y, 455619, t98 * (self->ad_brkveladd.y / 2.0f));
 				// if (self.movedir_y == -2) ad_newmis.velocity_z = 0 - random()*50;
 				if (self->movedir.y == -2.0f)
@@ -673,7 +666,7 @@ void ad_funcbreakable_use ()
 				// ad_gvel = v_forward * (self.ad_brkvelbase_x + random() * self.ad_brkveladd_x);
 				ad_gvel = G->v_forward * (self->ad_brkvelbase.x + (qbi::random () * self->ad_brkveladd.x));
 				// ad_gvel = ad_gvel + v_right * (ad_crandom() * self.ad_brkveladd_y);
-				t101 = qc::ad_crandom ();
+				float t101 = qc::ad_crandom ();
 				ad_gvel = ad_gvel + (G->v_right * (t101 * self->ad_brkveladd.y));
 				// ad_gvel = ad_gvel + v_up * (self.ad_brkvelbase_z + random() * self.ad_brkveladd_z);
 				ad_gvel = ad_gvel + (G->v_up * (self->ad_brkvelbase.z + (qbi::random () * self->ad_brkveladd.z)));
@@ -790,7 +783,6 @@ void ad_funcbreakable_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float a
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_funcbreakable_pain);
 	float ad_loop_count = F (77136); // (read before written on a path: the VM's slot)
-	glm::vec3 ad_vel;
 	// if (ad_inflictor.ad_classtype == ad_CT_PROJ_GL) return;
 	if (E (ad_inflictor)->ad_classtype == qk::ad_CT_PROJ_GL)
 	{
@@ -814,13 +806,10 @@ void ad_funcbreakable_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float a
 	// makevectors(ad_inflictor.angles);
 	bi::makevectors (E (ad_inflictor)->angles);
 	// ad_vel = -v_up*2;
-	ad_vel = (glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_up) * 2.0f;
+	glm::vec3 ad_vel = (glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_up) * 2.0f;
 	// while(ad_loop_count < 4) {
-	for (;;)
+	while (frame.turn () && (ad_loop_count < 4.0f))
 	{
-		frame.loop ();
-		if (!(ad_loop_count < 4.0f))
-			break;
 		// particle (ad_inflictor.origin, ad_vel*0.1, self.ad_bleedcolour + rint(random()*7), ad_damage);
 		bi::particle (E (ad_inflictor)->origin,
 		              ad_vel * 0.100000001f,
@@ -859,27 +848,23 @@ void ad_breakable_cache (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_cache);
-	float t1;
 	// if (self.style > 0 && self.style < ad_BTYPE_CUSTOM) {
 	if ((self->style > 0.0f) && (self->style < qk::ad_BTYPE_CUSTOM))
 	{
 		// if (!self.ad_brksound) self.ad_brksound = self.style;
 		if (!QI (self->ad_brksound))
 		{
-			t1 = QF (QCPP_ADDRESS (self, fld::ad_brksound, 455842));
-			QCPP_STOREP (QI (t1), QI (self->style));
+			QSETF (self, fld::ad_brksound, 455842, self->style);
 		}
 		// if (!self.ad_brkimpsound) self.ad_brkimpsound = self.style;
 		if (!QI (self->ad_brkimpsound))
 		{
-			t1 = QF (QCPP_ADDRESS (self, fld::ad_brkimpsound, 455847));
-			QCPP_STOREP (QI (t1), QI (self->style));
+			QSETF (self, fld::ad_brkimpsound, 455847, self->style);
 		}
 		// if (!self.ad_brkobjects) self.ad_brkobjects = self.style*10;
 		if (!QI (self->ad_brkobjects))
 		{
-			t1 = QF (QCPP_ADDRESS (self, fld::ad_brkobjects, 455853));
-			QCPP_STOREP (QI (t1), QI (self->style * 10.0f));
+			QSETF (self, fld::ad_brkobjects, 455853, self->style * 10.0f);
 		}
 		// else return;
 	}
@@ -2289,7 +2274,6 @@ void ad_breakable_defaults (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_defaults);
-	int t1;
 	// self.waitmin = self.ad_waitmin2 = ad_FALSE;
 	self.set (&qfields::ad_waitmin2, 0.0f);
 	self.set (&qfields::waitmin, 0.0f);
@@ -2314,8 +2298,7 @@ void ad_breakable_defaults (Ent self)
 		self.set (&qfields::height, self->count + qbi::rint (qbi::random () * self->cnt));
 		// self.count = self.height;
 	}
-	t1 = QCPP_ADDRESS (self, fld::count, 457341);
-	QCPP_STOREP (t1, QI (self->height));
+	QSETF (self, fld::count, 457341, self->height);
 	// if (self.ad_brktrigjump != 0 || self.ad_brktrigmissile != 0 || self.health < 0)
 	if ((self->ad_brktrigjump != 0.0f) || (self->ad_brktrigmissile != 0.0f) || (self->health < 0.0f))
 	{

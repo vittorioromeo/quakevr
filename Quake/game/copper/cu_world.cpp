@@ -363,10 +363,8 @@ void cu_InitBodyQueue ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_InitBodyQueue);
-	float cu_i;
-	int cu_bq;
 	// cu_bq = spawn();
-	cu_bq = bi::spawn ().ofs ();
+	int cu_bq = bi::spawn ().ofs ();
 	// cu_bq.classname = "bodyqueue";
 	Ent (cu_bq).set (&qfields::classname, qstr::bodyqueue);
 	// cu_bq.owner = cu_bq;
@@ -374,13 +372,10 @@ void cu_InitBodyQueue ()
 	// cu_bodyqueue_head = cu_bq;
 	G->cu_bodyqueue_head = Ent (cu_bq);
 	// float cu_i = 0;
-	cu_i = 0.0f;
+	float cu_i = 0.0f;
 	// while (cu_i < 5)
-	for (;;)
+	while (frame.turn () && (cu_i < 5.0f))
 	{
-		frame.loop ();
-		if (!(cu_i < 5.0f))
-			break;
 		// cu_bq = spawn();
 		cu_bq = bi::spawn ().ofs ();
 		// cu_bq.classname = "bodyqueue";

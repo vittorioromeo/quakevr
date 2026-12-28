@@ -125,17 +125,15 @@ Ent MG1_ReturnSpawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_ReturnSpawn);
-	float rune;
-	int name, spot;
 	// float rune = MG1_LastRune();
-	rune = qc::MG1_LastRune ();
+	float rune = qc::MG1_LastRune ();
 	// if(!MG1_Campaign() || !rune) return world;
 	if (!qc::MG1_Campaign () || (!rune))
 	{
 		return G->world;
 	}
 	// string name = "";
-	name = qstr::empty.id ();
+	int name = qstr::empty.id ();
 	// if(rune & 1) name = "start_1"; else if(rune & 2) name = "start_2";
 	if ((float)((int)rune & (int)1.0f) != 0.0f)
 	{
@@ -159,13 +157,10 @@ Ent MG1_ReturnSpawn ()
 		name = qstr::start_5.id ();
 	}
 	// entity spot = find(world, netname, name);
-	spot = bi::find (G->world, fld::netname, Str (name)).ofs ();
+	int spot = bi::find (G->world, fld::netname, Str (name)).ofs ();
 	// while(spot) {
-	for (;;)
+	while (frame.turn () && spot)
 	{
-		frame.loop ();
-		if (!spot)
-			break;
 		// if(spot.classname == "info_player_start_hub") { MG1_ClearLastRune(); return spot; }
 		if (QCPP_SEQ (E (spot)->classname, qstr::info_player_start_hub))
 		{
@@ -216,7 +211,6 @@ void MG1_sigil_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_sigil_touch);
-	float rune;
 	// if(other.classname != "player" || other.health <= 0 || self.MG1_rune_locked || self.model == string_null) return;
 	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f) ||
 	    E (G->self)->MG1_rune_locked || QCPP_SEQ (E (G->self)->model, G->string_null))
@@ -237,7 +231,7 @@ void MG1_sigil_touch ()
 	// MGH_RuneHunger();
 	qc::MGH_RuneHunger (game::self ());
 	// float rune = self.spawnflags & 31;
-	rune = (float)((int)E (G->self)->spawnflags & (int)31.0f);
+	float rune = (float)((int)E (G->self)->spawnflags & (int)31.0f);
 	// serverflags = serverflags | rune | (rune * 64);
 	G->serverflags = (float)((int)(float)((int)G->serverflags | (int)rune) | (int)(rune * 64.0f));
 	// activator = other; SUB_UseTargets();
@@ -252,21 +246,19 @@ void MG1_item_sigil (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_item_sigil);
 	float t1 = F (80529); // (read before written on a path: the VM's slot)
-	float bit, i, t0;
-	int mdl, ternary, ternary_77503, ternary_77507, ternary_77508;
+	int ternary, ternary_77503, ternary_77507, ternary_77508;
 	// if(!self.spawnflags) self.spawnflags = 1;
 	if (!QI (self->spawnflags))
 	{
 		self.set (&qfields::spawnflags, 1.0f);
 	}
 	// float bit = 1; float i = 1;
-	bit = 1.0f;
-	i = 1.0f;
+	float bit = 1.0f;
+	float i = 1.0f;
 	// while(i < 6 && !(self.spawnflags & bit)) { bit *= 2; i++; }
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
-		t0 = i < 6.0f;
+		float t0 = i < 6.0f;
 		if (QI (t0))
 		{
 			t1 = !(float)((int)self->spawnflags & (int)bit);
@@ -302,7 +294,7 @@ void MG1_item_sigil (Ent self)
 		}
 		ternary = ternary_77503;
 	}
-	mdl = ternary;
+	int mdl = ternary;
 	// precache_model(mdl); setmodel(self, mdl);
 	bi::precache_model (Str (mdl));
 	bi::setmodel (self, Str (mdl));
@@ -343,7 +335,6 @@ void MG1_ElectrodePressed (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_ElectrodePressed);
-	int t;
 	// self.MG1_electrode_pressed = TRUE;
 	self.set (&qfields::MG1_electrode_pressed, 1.0f);
 	// self.touch = SUB_Null; self.handtouch = SUB_Null; self.vr_wpntouch = SUB_Null;
@@ -351,13 +342,10 @@ void MG1_ElectrodePressed (Ent self)
 	self.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
 	self.set (&qfields::vr_wpntouch, game::Fn (fnum::SUB_Null));
 	// entity t = find(world, classname, "mge2m2_electrode_target");
-	t = bi::find (G->world, fld::classname, qstr::mge2m2_electrode_target).ofs ();
+	int t = bi::find (G->world, fld::classname, qstr::mge2m2_electrode_target).ofs ();
 	// while(t) {
-	for (;;)
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		// if(t.cnt == self.cnt) { t.think = SUB_Remove; t.nextthink = time + 0.1; }
 		if (E (t)->cnt == self->cnt)
 		{
@@ -409,19 +397,15 @@ void mge2m2_rune_egg_opener_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::mge2m2_rune_egg_opener_use);
 	int t1 = I (80529); // (read before written on a path: the VM's slot)
-	int caller, t, t0;
 	// entity caller = self;
-	caller = G->self.ofs ();
+	int caller = G->self.ofs ();
 	// entity t = find(world, targetname, self.target);
-	t = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
+	int t = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
 	// while(t) {
-	for (;;)
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		// if(t.classname == "door" && t.use == door_use) {
-		t0 = QI (QCPP_SEQ (E (t)->classname, qstr::door));
+		int t0 = QI (QCPP_SEQ (E (t)->classname, qstr::door));
 		if (t0)
 		{
 			t1 = QI (E (t)->use == game::Fn (fnum::door_use));
@@ -473,20 +457,15 @@ void mge2m2_rune_pickup_fixer_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mge2m2_rune_pickup_fixer_use);
-	float locked;
-	int rune;
 	// float locked = !self.state;
-	locked = !self->state;
+	float locked = !self->state;
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// entity rune = find(world, classname, "item_sigil");
-	rune = bi::find (G->world, fld::classname, qstr::item_sigil).ofs ();
+	int rune = bi::find (G->world, fld::classname, qstr::item_sigil).ofs ();
 	// while(rune) {
-	for (;;)
+	while (frame.turn () && rune)
 	{
-		frame.loop ();
-		if (!rune)
-			break;
 		// rune.MG1_rune_locked = locked;
 		Ent (rune).set (&qfields::MG1_rune_locked, locked);
 		// rune.carry_use = MG1_sigil_touch;
@@ -536,8 +515,6 @@ void misc_rune_indicator (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_rune_indicator);
-	float active;
-	int mdl;
 	// if(!MG1_Campaign()) { remove(self); return; }
 	if (!QI (qc::MG1_Campaign ()))
 	{
@@ -545,7 +522,7 @@ void misc_rune_indicator (Ent self)
 		return;
 	}
 	// float active = self.spawnflags & MG1_RUNE_INDICATOR_ACTIVE ? TRUE : FALSE;
-	active = (float)((int)self->spawnflags & (int)qk::MG1_RUNE_INDICATOR_ACTIVE) != 0.0f ? 1.0f : 0.0f;
+	float active = (float)((int)self->spawnflags & (int)qk::MG1_RUNE_INDICATOR_ACTIVE) != 0.0f ? 1.0f : 0.0f;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & MG1_RUNE_INDICATOR_ACTIVE);
 	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::MG1_RUNE_INDICATOR_ACTIVE));
 	// if (!self.spawnflags)
@@ -557,7 +534,7 @@ void misc_rune_indicator (Ent self)
 	// self.spawnflags &= 63;
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags & (int)63.0f));
 	// string mdl = string_null;
-	mdl = G->string_null.id ();
+	int mdl = G->string_null.id ();
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{

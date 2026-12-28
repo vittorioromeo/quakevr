@@ -225,7 +225,6 @@ void knight_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_pain);
-	float r;
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
@@ -233,7 +232,7 @@ void knight_pain (Ent self, Ent, float)
 		return;
 	}
 	// r = random();
-	r = qbi::random ();
+	float r = qbi::random ();
 	// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 	{
@@ -268,7 +267,6 @@ void knight_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_die);
-	int t90, t91, t92, t93;
 	const Ent self = game::self ();
 	// if(!VR_AG_Dying() && !(!VR_OtherFlags() && (self.spawnflags & 2)))
 	if (!qc::VR_AG_Dying () && !(!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f)))
@@ -288,13 +286,13 @@ void knight_die ()
 		if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 		{
 			// ThrowGib(VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl"), self.health);
-			t90 = qc::VR_StatueFile (qstr::progs_statgib1_mdl, qstr::progs_vr_rock1_mdl).id ();
+			int t90 = qc::VR_StatueFile (qstr::progs_statgib1_mdl, qstr::progs_vr_rock1_mdl).id ();
 			qc::ThrowGib (self, Str (t90), self->health);
 			// ThrowGib(VR_StatueFile("progs/statgib2.mdl", "progs/vr_rock2.mdl"), self.health);
-			t91 = qc::VR_StatueFile (qstr::progs_statgib2_mdl, qstr::progs_vr_rock2_mdl).id ();
+			int t91 = qc::VR_StatueFile (qstr::progs_statgib2_mdl, qstr::progs_vr_rock2_mdl).id ();
 			qc::ThrowGib (self, Str (t91), self->health);
 			// ThrowGib(VR_StatueFile("progs/statgib3.mdl", "progs/vr_rock3.mdl"), self.health);
-			t92 = qc::VR_StatueFile (qstr::progs_statgib3_mdl, qstr::progs_vr_rock3_mdl).id ();
+			int t92 = qc::VR_StatueFile (qstr::progs_statgib3_mdl, qstr::progs_vr_rock3_mdl).id ();
 			qc::ThrowGib (self, Str (t92), self->health);
 			// return;
 			return;
@@ -312,7 +310,7 @@ void knight_die ()
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 	{
 		// sound(self, CHAN_VOICE, VR_StatueFile("statue/death.wav", "knight/kdeath.wav"), 1, ATTN_NORM);
-		t93 = qc::VR_StatueFile (qstr::statue_death_wav, qstr::knight_kdeath_wav).id ();
+		int t93 = qc::VR_StatueFile (qstr::statue_death_wav, qstr::knight_kdeath_wav).id ();
 		qc::sound (G->self, qk::CHAN_VOICE, Str (t93), 1.0f, qk::ATTN_NORM);
 		// else
 		// sound(self, CHAN_VOICE, "knight/kdeath.wav", 1, ATTN_NORM);

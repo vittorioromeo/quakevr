@@ -62,9 +62,8 @@ Ent ad_path_corner_spawnarrow (Str ad_arrowmdl, glm::vec3 ad_arroworg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_path_corner_spawnarrow);
-	int ad_arrow;
 	// ad_arrow = spawn();
-	ad_arrow = bi::spawn ().ofs ();
+	int ad_arrow = bi::spawn ().ofs ();
 	// ad_arrow.ad_classtype = ad_CT_ATTACHMENT;
 	Ent (ad_arrow).set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
 	// ad_arrow.movetype = ad_MOVETYPE_NONE;
@@ -483,14 +482,11 @@ void ad_path_corner_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_path_corner_use);
-	float t0;
-	int t1;
 	// if (other.ad_corner_pause) {
 	if (E (G->other)->ad_corner_pause != 0.0f)
 	{
 		// self.ad_corner_pause = other.ad_corner_pause;
-		t1 = QCPP_ADDRESS (self, fld::ad_corner_pause, 468439);
-		QCPP_STOREP (t1, QI (E (G->other)->ad_corner_pause));
+		QSETF (self, fld::ad_corner_pause, 468439, E (G->other)->ad_corner_pause);
 		// if (self.ad_corner_pause == 2) {
 		if (self->ad_corner_pause == 2.0f)
 		{
@@ -512,8 +508,7 @@ void ad_path_corner_use (Ent self)
 			if ((float)((int)self->spawnflags & (int)qk::ad_PATHC_NOPAUSE) != 0.0f)
 			{
 				// self.spawnflags = self.spawnflags - ad_PATHC_NOPAUSE;
-				t1 = QCPP_ADDRESS (self, fld::spawnflags, 468462);
-				QCPP_STOREP (t1, QI (self->spawnflags - qk::ad_PATHC_NOPAUSE));
+				QSETF (self, fld::spawnflags, 468462, self->spawnflags - qk::ad_PATHC_NOPAUSE);
 			}
 			// self.wait = -1;
 			self.set (&qfields::wait, -1.0f);
@@ -522,8 +517,7 @@ void ad_path_corner_use (Ent self)
 		else if (self->ad_corner_pause < 0.0f)
 		{
 			// self.spawnflags = self.spawnflags | ad_PATHC_NOPAUSE;
-			t1 = QCPP_ADDRESS (self, fld::spawnflags, 468472);
-			QCPP_STOREP (t1, QI ((float)((int)self->spawnflags | (int)qk::ad_PATHC_NOPAUSE)));
+			QSETF (self, fld::spawnflags, 468472, (float)((int)self->spawnflags | (int)qk::ad_PATHC_NOPAUSE));
 			// self.wait = 0;
 			self.set (&qfields::wait, 0.0f);
 		}
@@ -532,8 +526,7 @@ void ad_path_corner_use (Ent self)
 	if (E (G->other)->ad_corner_switch != 0.0f)
 	{
 		// self.ad_corner_switch = other.ad_corner_switch;
-		t1 = QCPP_ADDRESS (self, fld::ad_corner_switch, 468480);
-		QCPP_STOREP (t1, QI (E (G->other)->ad_corner_switch));
+		QSETF (self, fld::ad_corner_switch, 468480, E (G->other)->ad_corner_switch);
 		// if (self.ad_corner_switch == 2) {
 		if (self->ad_corner_switch == 2.0f)
 		{
@@ -552,8 +545,7 @@ void ad_path_corner_use (Ent self)
 		if (self->ad_corner_switch > 0.0f)
 		{
 			// self.spawnflags = self.spawnflags | ad_PATHC_REVERSE;
-			t1 = QCPP_ADDRESS (self, fld::spawnflags, 468499);
-			QCPP_STOREP (t1, QI ((float)((int)self->spawnflags | (int)qk::ad_PATHC_REVERSE)));
+			QSETF (self, fld::spawnflags, 468499, (float)((int)self->spawnflags | (int)qk::ad_PATHC_REVERSE));
 			// else if (self.ad_corner_switch < 0) {
 		}
 		else if (self->ad_corner_switch < 0.0f)
@@ -562,16 +554,14 @@ void ad_path_corner_use (Ent self)
 			if ((float)((int)self->spawnflags & (int)qk::ad_PATHC_REVERSE) != 0.0f)
 			{
 				// self.spawnflags = self.spawnflags - ad_PATHC_REVERSE;
-				t1 = QCPP_ADDRESS (self, fld::spawnflags, 468511);
-				QCPP_STOREP (t1, QI (self->spawnflags - qk::ad_PATHC_REVERSE));
+				QSETF (self, fld::spawnflags, 468511, self->spawnflags - qk::ad_PATHC_REVERSE);
 			}
 			// if (other.ad_corner_speed > 0) self.speed = other.ad_corner_speed;
 		}
 	}
 	if (E (G->other)->ad_corner_speed > 0.0f)
 	{
-		t1 = QCPP_ADDRESS (self, fld::speed, 468517);
-		QCPP_STOREP (t1, QI (E (G->other)->ad_corner_speed));
+		QSETF (self, fld::speed, 468517, E (G->other)->ad_corner_speed);
 	}
 	// if (other.ad_corner_route) {
 	if (E (G->other)->ad_corner_route != 0.0f)
@@ -636,8 +626,8 @@ void ad_path_corner_use (Ent self)
 	}
 	else
 	{
-		t0 = (float)((int)self->spawnflags & (int)qk::ad_PATHC_EXACT);
-		t1 = QI (t0 != 0.0f);
+		float t0 = (float)((int)self->spawnflags & (int)qk::ad_PATHC_EXACT);
+		int t1 = QI (t0 != 0.0f);
 		if (t1)
 		{
 			t1 = QI ((float)((int)self->spawnflags & (int)qk::ad_PATHC_TARGET2));
@@ -819,7 +809,6 @@ void ad_path_corner (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_path_corner);
-	int t1;
 	// if (self.targetname == "") {
 	if (QCPP_SEQ (self->targetname, qstr::empty))
 	{
@@ -855,8 +844,7 @@ void ad_path_corner (Ent self)
 		self.set (&qfields::delay, 0.0f);
 	}
 	// self.spawnflags = self.spawnflags & ad_PATHC_RESET;
-	t1 = QCPP_ADDRESS (self, fld::spawnflags, 468792);
-	QCPP_STOREP (t1, QI ((float)((int)self->spawnflags & (int)qk::ad_PATHC_RESET)));
+	QSETF (self, fld::spawnflags, 468792, (float)((int)self->spawnflags & (int)qk::ad_PATHC_RESET));
 	// self.ad_movetarget = self.ad_movetarget2 = self.ad_movetarget3 = world;
 	self.set (&qfields::ad_movetarget3, G->world);
 	self.set (&qfields::ad_movetarget2, G->world);
@@ -901,14 +889,10 @@ void ad_path_corner (Ent self)
 		// self.lip = 8;
 		self.set (&qfields::lip, 8.0f);
 		// while (self.lip > 0) {
-		for (;;)
+		while (frame.turn () && (self->lip > 0.0f))
 		{
-			frame.loop ();
-			if (!(self->lip > 0.0f))
-				break;
 			// self.lip = self.lip - 1;
-			t1 = QCPP_ADDRESS (self, fld::lip, 468853);
-			QCPP_STOREP (t1, QI (self->lip - 1.0f));
+			QSETF (self, fld::lip, 468853, self->lip - 1.0f);
 			// self.oldorigin = self.oldorigin + '0 0 8';
 			self.set (&qfields::oldorigin, self->oldorigin + glm::vec3 (0.0f, 0.0f, 8.0f));
 			// if (pointcontents(self.oldorigin) != ad_CONTENT_SOLID)

@@ -109,12 +109,10 @@ Ent VR_V16_Knight (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_V16_Knight);
-	int oldself, g_;
-	glm::vec3 fw, at;
 	// makevectors(p.angles);
 	bi::makevectors (E (p)->angles);
 	// vector fw = v_forward;
-	fw = G->v_forward;
+	glm::vec3 fw = G->v_forward;
 	// fw_z = 0;
 	fw.z = 0.0f;
 	// fw = normalize(fw);
@@ -122,9 +120,9 @@ Ent VR_V16_Knight (Ent p)
 	// traceline(p.origin, p.origin + fw * 140, TRUE, p);
 	bi::traceline (E (p)->origin, E (p)->origin + (fw * 140.0f), 1.0f, p);
 	// vector at = trace_endpos - fw * 24;
-	at = G->trace_endpos - (fw * 24.0f);
+	glm::vec3 at = G->trace_endpos - (fw * 24.0f);
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// self = spawn();
 	G->self = game::Ent (bi::spawn ().ofs ());
 	// setorigin(self, at);
@@ -137,7 +135,7 @@ Ent VR_V16_Knight (Ent p)
 	// VR_AM_Spawn(VR_AM_KNIGHT);
 	qc::VR_AM_Spawn (qk::VR_AM_KNIGHT);
 	// entity g = self;
-	g_ = G->self.ofs ();
+	int g_ = G->self.ofs ();
 	// self = oldself;
 	G->self = game::Ent (oldself);
 	// vr_agt_player = p;
@@ -190,10 +188,9 @@ void VR_V16_Saw (Ent p)
 	const FnFrame frame (fnum::VR_V16_Saw);
 	float t2;
 	float t1;
-	int n, g_;
 	glm::vec3 dir;
 	// string n = VR_V16_Case(vr_v16_case);
-	n = qc::VR_V16_Case (G->vr_v16_case).id ();
+	int n = qc::VR_V16_Case (G->vr_v16_case).id ();
 	// if(vr_v16_s == 0)
 	if (G->vr_v16_s == 0.0f)
 	{
@@ -239,7 +236,7 @@ void VR_V16_Saw (Ent p)
 			return;
 		}
 		// entity g = vr_v16_g;
-		g_ = G->vr_v16_g.ofs ();
+		int g_ = G->vr_v16_g.ofs ();
 		// if(vr_v16_case == 0)
 		switch (qcpp_case (G->vr_v16_case))
 		{
@@ -338,24 +335,19 @@ void VR_V16_Wet (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_V16_Wet);
-	float n;
-	int e;
 	// vr_v16_frames++;
 	G->vr_v16_frames = G->vr_v16_frames + 1.0f;
 	// if(vr_v16_s == 0)
 	if (G->vr_v16_s == 0.0f)
 	{
 		// float n = 0;
-		n = 0.0f;
+		float n = 0.0f;
 		// entity e = findradius(p.origin, 700);
 		RadiusList inRange (E (p)->origin, 700.0f);
-		e = inRange.next ();
+		int e = inRange.next ();
 		// while(e)
-		for (;;)
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			// if((e.flags & FL_MONSTER) && e.health > 0)
 			if ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f))
 			{
@@ -413,10 +405,9 @@ void VR_V1116Test_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_V1116Test_Frame);
-	float ask;
-	int p, ternary;
+	int ternary;
 	// float ask = cvar_hget(cvarh_vr_v1116_test);
-	ask = qbi::cvar_hget (G->cvarh_vr_v1116_test);
+	float ask = qbi::cvar_hget (G->cvarh_vr_v1116_test);
 	// if(ask && !vr_v16_on)
 	if (ask && (!G->vr_v16_on))
 	{
@@ -428,7 +419,7 @@ void VR_V1116Test_Frame ()
 		qc::VR_V16_To (0.0f);
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!vr_v16_on || !p)
 	if ((!G->vr_v16_on) || QCPP_ENOT (p))
 	{

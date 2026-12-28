@@ -339,7 +339,6 @@ void ad_golem_ai_walk ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_golem_ai_walk);
-	float t1;
 	// if (self.frame == $walk1 || self.frame == $walk17)
 	if (E (G->self)->frame == 51.0f || E (G->self)->frame == 67.0f)
 	{
@@ -361,8 +360,7 @@ void ad_golem_ai_walk ()
 			// self.nextthink = time + 0.05;
 		}
 	}
-	t1 = QF (QCPP_ADDRESS (G->self, fld::nextthink, 569305));
-	QCPP_STOREP (QI (t1), QI (G->time + 0.0500000007f));
+	QSETF (G->self, fld::nextthink, 569305, G->time + 0.0500000007f);
 	// if (self.frame == $walk8 || self.frame == $walk25) ad_monster_idle_sound();
 	if (E (G->self)->frame == 58.0f || E (G->self)->frame == 75.0f)
 	{
@@ -376,7 +374,6 @@ void ad_golem_ai_run ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_golem_ai_run);
-	float t1;
 	// if (self.frame == $run1 || self.frame == $run13)
 	if (E (G->self)->frame == 85.0f || E (G->self)->frame == 97.0f)
 	{
@@ -398,8 +395,7 @@ void ad_golem_ai_run ()
 			// self.nextthink = time + 0.05;
 		}
 	}
-	t1 = QF (QCPP_ADDRESS (G->self, fld::nextthink, 569443));
-	QCPP_STOREP (QI (t1), QI (G->time + 0.0500000007f));
+	QSETF (G->self, fld::nextthink, 569443, G->time + 0.0500000007f);
 	// if (self.frame == $run7 || self.frame == $run18) ad_monster_idle_sound();
 	if (E (G->self)->frame == 91.0f || E (G->self)->frame == 102.0f)
 	{
@@ -649,9 +645,7 @@ void ad_golem_rockstorm (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_golem_rockstorm);
-	float ad_shotcount, ad_zpart;
-	int t0;
-	glm::vec3 ad_org, ad_dir, ad_yrand, ad_zrand, v0;
+	float ad_shotcount;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -667,9 +661,9 @@ void ad_golem_rockstorm (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + v_forward*20;
-	ad_org = self->origin + (G->v_forward * 20.0f);
+	glm::vec3 ad_org = self->origin + (G->v_forward * 20.0f);
 	// ad_zpart = 25 + rint(random()*25);
-	ad_zpart = 25.0f + qbi::rint (qbi::random () * 25.0f);
+	float ad_zpart = 25.0f + qbi::rint (qbi::random () * 25.0f);
 	// ad_particle_explode(ad_org, ad_zpart, 2, ad_PARTICLE_BURST_WHITE, ad_PARTICLE_BURST_UPWARD);
 	qc::ad_particle_explode (self, ad_org, ad_zpart, 2.0f, qk::ad_PARTICLE_BURST_WHITE, qk::ad_PARTICLE_BURST_UPWARD);
 	// if (random() < 0.5) ad_shotcount = 2;
@@ -683,24 +677,21 @@ void ad_golem_rockstorm (Ent self)
 		ad_shotcount = 3.0f;
 		// while (ad_shotcount > 0) {
 	}
-	for (;;)
+	while (frame.turn () && (ad_shotcount > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_shotcount > 0.0f))
-			break;
 		// ad_yrand = (ad_crandom()*30)*v_right;
-		t0 = QI (qc::ad_crandom () * 30.0f);
-		ad_yrand = QF (t0) * G->v_right;
+		int t0 = QI (qc::ad_crandom () * 30.0f);
+		glm::vec3 ad_yrand = QF (t0) * G->v_right;
 		// ad_zrand = (ad_crandom()*30)*v_up;
 		t0 = QI (qc::ad_crandom () * 30.0f);
-		ad_zrand = QF (t0) * G->v_up;
+		glm::vec3 ad_zrand = QF (t0) * G->v_up;
 		// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset) + ad_yrand + ad_zrand;
-		v0 = self->origin;
+		glm::vec3 v0 = self->origin;
 		ad_org = ((v0 + qc::ad_attack_vector (self->ad_attack_offset)) + ad_yrand) + ad_zrand;
 		// ad_dir = (self.enemy.origin - ad_org) + (v_right*(ad_crandom()*50));
 		v0 = E (self->enemy)->origin - ad_org;
 		t0 = QI (qc::ad_crandom () * 50.0f);
-		ad_dir = v0 + (G->v_right * QF (t0));
+		glm::vec3 ad_dir = v0 + (G->v_right * QF (t0));
 		// ad_dir = normalize (ad_dir);
 		ad_dir = qbi::normalize (ad_dir);
 		// self.ad_attack_speed = ad_SPEED_GOLEMSPIKE + (ad_skill * ad_SPEED_GOLEMSKILL) + random()*10;
@@ -920,30 +911,28 @@ void ad_golem_statue (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_golem_statue);
-	float t90;
-	float ad_targ_angle, ad_new_frame;
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
 	{
 		return;
 	}
 	// if (random() < ad_MON_IDLE_SOUND && self.pos1_z > 1) {
-	t90 = qbi::random ();
+	float t90 = qbi::random ();
 	if ((t90 < qk::ad_MON_IDLE_SOUND) && (self->pos1.z > 1.0f))
 	{
 		// ad_new_frame = ad_TRUE;
-		ad_new_frame = 1.0f;
+		float ad_new_frame = 1.0f;
 		// self.ad_oldenemy = checkclient();
 		self.set (&qfields::ad_oldenemy, bi::checkclient ());
 		// if (self.ad_oldenemy.flags & ad_FL_CLIENT) {
 		if ((float)((int)E (self->ad_oldenemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
 			// ad_targ_angle  = ad_viewangle(self.origin, self.ad_oldenemy.origin, 0, ad_TRUE, self.ad_oldenemy.v_angle_y);
-			ad_targ_angle = qc::ad_viewangle (self->origin,
-			                                  E (self->ad_oldenemy)->origin,
-			                                  0.0f,
-			                                  1.0f,
-			                                  E (self->ad_oldenemy)->v_angle.y);
+			float ad_targ_angle = qc::ad_viewangle (self->origin,
+			                                        E (self->ad_oldenemy)->origin,
+			                                        0.0f,
+			                                        1.0f,
+			                                        E (self->ad_oldenemy)->v_angle.y);
 			// if (ad_targ_angle < 135 || ad_targ_angle > 225) ad_new_frame = ad_FALSE;
 			if ((ad_targ_angle < 135.0f) || (ad_targ_angle > 225.0f))
 			{
@@ -974,7 +963,6 @@ void ad_monster_golem ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_golem);
 	const Ent self = game::self ();
-	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -1118,7 +1106,7 @@ void ad_monster_golem ()
 		if (self->frame > 0.0f)
 		{
 			// self.pos1_x = self.pos1_y = self.frame;
-			t0 = self->frame;
+			float t0 = self->frame;
 			QSETF (G->self, fld::pos1_y, 570817, t0);
 			QSETF (G->self, fld::pos1, 570819, t0);
 		}

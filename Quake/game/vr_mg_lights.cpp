@@ -63,14 +63,13 @@ void dynamiclight (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dynamiclight);
-	float t0;
 	// if(!MG_WorldGuard()) return;
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
 	// if(coop && self.spawnflags & DYNAMICLIGHT_NOT_IN_COOP)
-	t0 = G->coop != 0.0f;
+	float t0 = G->coop != 0.0f;
 	if (QI (t0))
 	{
 		t0 = (float)((int)self->spawnflags & (int)qk::DYNAMICLIGHT_NOT_IN_COOP);
@@ -156,11 +155,10 @@ void MG_target_lightramp_tick (Ent self, float dt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_target_lightramp_tick);
-	float diff, t0;
 	// float diff = dt * self.delay;
-	diff = dt * self->delay;
+	float diff = dt * self->delay;
 	// switch(self.state)
-	t0 = self->state;
+	float t0 = self->state;
 	switch (qcpp_case (t0))
 	{
 			// self.cnt-= diff;
@@ -204,9 +202,8 @@ void MG_target_lightramp_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_target_lightramp_use);
-	float t0;
 	// switch(self.state)
-	t0 = self->state;
+	float t0 = self->state;
 	switch (qcpp_case (t0))
 	{
 			// self.state = LightRampStateFadeUp;
@@ -340,9 +337,8 @@ void light_flame_gas (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_flame_gas);
-	int m, s;
 	// string m = VR_MG_FlameModel();
-	m = qc::VR_MG_FlameModel ().id ();
+	int m = qc::VR_MG_FlameModel ().id ();
 	// if(m == "") { remove(self); return; }
 	if (QCPP_SEQ (m, qstr::empty))
 	{
@@ -356,7 +352,7 @@ void light_flame_gas (Ent self)
 	// self.alpha = 0.6;
 	self.set (&qfields::alpha, 0.600000024f);
 	// entity s = spawn();
-	s = bi::spawn ().ofs ();
+	int s = bi::spawn ().ofs ();
 	// setorigin(s, self.origin);
 	bi::setorigin (Ent (s), self->origin);
 	// setmodel (s, m);

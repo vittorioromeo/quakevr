@@ -233,7 +233,6 @@ float cu_hkCheckCharge ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hkCheckCharge);
-	float cu_dist;
 	// if (!cu_enemy_vis)
 	if (!QI (G->cu_enemy_vis))
 	{
@@ -253,7 +252,7 @@ float cu_hkCheckCharge ()
 		return 0.0f;
 	}
 	// cu_dist = vlen (self.origin - self.enemy.origin);
-	cu_dist = qbi::vlen (E (G->self)->origin - E (E (G->self)->enemy)->origin);
+	float cu_dist = qbi::vlen (E (G->self)->origin - E (E (G->self)->enemy)->origin);
 	// if ( cu_dist < 80 || (cu_dist > 320 && random() < 0.5))
 	if ((cu_dist < 80.0f) || ((cu_dist > 320.0f) && (qbi::random () < 0.5f)))
 	{
@@ -382,21 +381,19 @@ void cu_hknight_shot (Ent self, float cu_h_offset, float cu_v_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_shot);
-	float cu_badaim;
-	glm::vec3 cu_offang, cu_vec;
 	// cu_vec = cu_enemy_vispos() - self.origin;
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
-	cu_vec = QV (OFS_RETURN) - self->origin;
+	glm::vec3 cu_vec = QV (OFS_RETURN) - self->origin;
 	// cu_vec += cu_enemy_aim_vertical();
 	cu_vec = cu_vec + qc::cu_enemy_aim_vertical (self);
 	// cu_offang = vectoangles(cu_vec);
-	cu_offang = bi::vectoangles (cu_vec);
+	glm::vec3 cu_offang = bi::vectoangles (cu_vec);
 	// cu_offang_y = cu_offang_y + cu_h_offset * 6;
 	cu_offang.y = cu_offang.y + (cu_h_offset * 6.0f);
 	// cu_offang_x = -cu_offang_x;
 	cu_offang.x = 0.0f - cu_offang.x;
 	// cu_badaim = cu_angledif(vectoyaw(cu_vec), cu_offang_y) - 45;
-	cu_badaim = qc::cu_angledif (bi::vectoyaw (cu_vec), cu_offang.y) - 45.0f;
+	float cu_badaim = qc::cu_angledif (bi::vectoyaw (cu_vec), cu_offang.y) - 45.0f;
 	// cu_badaim = cu_max(0, cu_badaim);
 	cu_badaim = qc::cu_max (0.0f, cu_badaim);
 	// cu_badaim = cu_badaim / 135;
@@ -417,10 +414,9 @@ void cu_hknight_shot2 (Ent self, float cu_v_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_shot2);
-	glm::vec3 cu_vec;
 	// cu_vec = cu_enemy_vispos() - self.origin;
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
-	cu_vec = QV (OFS_RETURN) - self->origin;
+	glm::vec3 cu_vec = QV (OFS_RETURN) - self->origin;
 	// cu_vec += cu_enemy_aim_vertical();
 	cu_vec = cu_vec + qc::cu_enemy_aim_vertical (self);
 	// cu_vec = normalize(cu_vec) + '0 0 0.02' * cu_v_offset;

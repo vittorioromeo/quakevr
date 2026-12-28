@@ -175,8 +175,6 @@ void boss_face (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::boss_face);
-	float selectedGate;
-	int selectedTarget;
 	// if(self.enemy.health <= 0 || random() < 0.02)
 	if ((E (self->enemy)->health <= 0.0f) || (qbi::random () < 0.0199999996f))
 	{
@@ -190,9 +188,9 @@ void boss_face (Ent self)
 		}
 		// float selectedGate = self.vr_ai_gate;
 	}
-	selectedGate = self->vr_ai_gate;
+	float selectedGate = self->vr_ai_gate;
 	// entity selectedTarget = self.vr_ai_target;
-	selectedTarget = self->vr_ai_target.ofs ();
+	int selectedTarget = self->vr_ai_target.ofs ();
 	// if(!visible(self.enemy) && selectedGate > 0 && selectedTarget == self.enemy)
 	if (!qc::visible (self, self->enemy) && (selectedGate > 0.0f) && (selectedTarget == self->enemy.ofs ()))
 	{
@@ -242,9 +240,8 @@ void boss_missile (float r, glm::vec3 p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::boss_missile);
 	const Ent self = game::self ();
-	float t, vel;
-	int newmis;
-	glm::vec3 offang, org, vec, d;
+	float vel;
+	glm::vec3 vec, d;
 	// if(r == 0)
 	if (r == 0.0f)
 	{
@@ -259,11 +256,11 @@ void boss_missile (float r, glm::vec3 p)
 		// offang = vectoangles (VR_AI_Origin(self.enemy) - self.origin);
 	}
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-	offang = bi::vectoangles (QV (OFS_RETURN) - self->origin);
+	glm::vec3 offang = bi::vectoangles (QV (OFS_RETURN) - self->origin);
 	// makevectors(offang);
 	bi::makevectors (offang);
 	// org = self.origin + p_x*v_forward + p_y*v_right + p_z*'0 0 1';
-	org = ((self->origin + (p.x * G->v_forward)) + (p.y * G->v_right)) + (p.z * glm::vec3 (0.0f, 0.0f, 1.0f));
+	glm::vec3 org = ((self->origin + (p.x * G->v_forward)) + (p.y * G->v_right)) + (p.z * glm::vec3 (0.0f, 0.0f, 1.0f));
 	// if(!VR_AI_ShotReady(org)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
@@ -276,7 +273,7 @@ void boss_missile (float r, glm::vec3 p)
 		if (r == 0.0f)
 		{
 			// t = vlen(VR_AI_Origin(self.enemy) - org) / vel;
-			t = qbi::vlen (qc::VR_AI_Origin (self, self->enemy) - org) / vel;
+			float t = qbi::vlen (qc::VR_AI_Origin (self, self->enemy) - org) / vel;
 			// vec = VR_AI_Vector(self.enemy.velocity);
 			vec = qc::VR_AI_Vector (self, E (self->enemy)->velocity);
 			// vec_z = 0;
@@ -300,7 +297,7 @@ void boss_missile (float r, glm::vec3 p)
 	}
 	vec = qbi::normalize (d - org);
 	// newmis = launch_spike(org, vec);
-	newmis = qc::launch_spike (org, vec).ofs ();
+	int newmis = qc::launch_spike (org, vec).ofs ();
 	// setmodel(newmis, "progs/lavaball.mdl");
 	bi::setmodel (Ent (newmis), qstr::progs_lavaball_mdl);
 	// newmis.avelocity = '200 100 300';
@@ -424,7 +421,6 @@ void lightning_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lightning_fire);
-	glm::vec3 p1, p2, v0;
 	// if(time >= lightning_end)
 	if (G->time >= G->lightning_end)
 	{
@@ -440,15 +436,15 @@ void lightning_fire ()
 		return;
 	}
 	// p1 = (le1.mins + le1.maxs) * 0.5;
-	p1 = (E (G->le1)->mins + E (G->le1)->maxs) * 0.5f;
+	glm::vec3 p1 = (E (G->le1)->mins + E (G->le1)->maxs) * 0.5f;
 	// p1_z = le1.absmin_z - 16;
 	p1.z = E (G->le1)->absmin.z - 16.0f;
 	// p2 = (le2.mins + le2.maxs) * 0.5;
-	p2 = (E (G->le2)->mins + E (G->le2)->maxs) * 0.5f;
+	glm::vec3 p2 = (E (G->le2)->mins + E (G->le2)->maxs) * 0.5f;
 	// p2_z = le2.absmin_z - 16;
 	p2.z = E (G->le2)->absmin.z - 16.0f;
 	// p2 = p2 - normalize(p2-p1)*100;
-	v0 = qbi::normalize (p2 - p1) * 100.0f;
+	glm::vec3 v0 = qbi::normalize (p2 - p1) * 100.0f;
 	p2 = p2 - v0;
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);

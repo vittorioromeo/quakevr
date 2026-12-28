@@ -181,8 +181,6 @@ void ad_monster_liquid_check ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_liquid_check);
 	float ad_monster_dmg;
-	int t2;
-	glm::vec3 ad_monster_feet;
 	// if (self.ad_no_liquiddmg) return;
 	if (E (G->self)->ad_no_liquiddmg != 0.0f)
 	{
@@ -209,10 +207,9 @@ void ad_monster_liquid_check ()
 		return;
 	}
 	// self.ad_liquidcheck = time + ad_LIQUID_TIMER;
-	t2 = QCPP_ADDRESS (G->self, fld::ad_liquidcheck, 495653);
-	QCPP_STOREP (t2, QI (G->time + qk::ad_LIQUID_TIMER));
+	QSETF (G->self, fld::ad_liquidcheck, 495653, G->time + qk::ad_LIQUID_TIMER);
 	// ad_monster_feet = self.origin;
-	ad_monster_feet = E (G->self)->origin;
+	glm::vec3 ad_monster_feet = E (G->self)->origin;
 	// ad_monster_feet_z = ad_monster_feet_z + self.mins_z;
 	ad_monster_feet.z = ad_monster_feet.z + E (G->self)->mins.z;
 	// self.ad_liquidbase = pointcontents(ad_monster_feet);
@@ -280,7 +277,6 @@ void ad_monster_idle_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_idle_sound);
-	float t0, t1;
 	// if ( !(self.flags & ad_FL_MONSTER) ) return;
 	if (!QI ((float)((int)self->flags & (int)qk::FL_MONSTER)))
 	{
@@ -302,9 +298,9 @@ void ad_monster_idle_sound (Ent self)
 		return;
 	}
 	// self.ad_idletimer = time + 5 + (random() * 3);
-	t0 = G->time + 5.0f;
+	float t0 = G->time + 5.0f;
 	t0 = t0 + (qbi::random () * 3.0f);
-	t1 = QF (QCPP_ADDRESS (self, fld::ad_idletimer, 495750));
+	float t1 = QF (QCPP_ADDRESS (self, fld::ad_idletimer, 495750));
 	QCPP_STOREP (QI (t1), QI (t0));
 	// if (!self.ad_idlemoreoften && random() > ad_MON_IDLE_SOUND) return;
 	t0 = !self->ad_idlemoreoften;
@@ -366,7 +362,6 @@ void ad_monster_sightsound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_sightsound);
-	float ad_rsnd;
 	// if ( !(self.flags & ad_FL_MONSTER) ) return;
 	if (!QI ((float)((int)self->flags & (int)qk::FL_MONSTER)))
 	{
@@ -403,7 +398,7 @@ void ad_monster_sightsound (Ent self)
 		// self.ad_sight_timeout = time + ad_MON_SIGHTSOUND;  // Use pre-defined reset values
 		self.set (&qfields::ad_sight_timeout, G->time + qk::ad_MON_SIGHTSOUND);
 		// ad_rsnd = random();
-		ad_rsnd = qbi::random ();
+		float ad_rsnd = qbi::random ();
 		// if (self.ad_sight_count == 2) {
 		if (self->ad_sight_count == 2.0f)
 		{
@@ -475,7 +470,7 @@ void ad_monster_footstep (Ent self, float ad_altfoot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_footstep);
-	float ad_footstep, ad_footstepnext, ad_footvol, t0;
+	float ad_footstep, ad_footstepnext, ad_footvol;
 	int ad_footstepwav;
 	// if (ad_query_configflag(ad_SVR_FOOTSTEP)) return; // Default(0) = ON
 	if (qc::ad_query_configflag (qk::ad_SVR_FOOTSTEP) != 0.0f)
@@ -556,7 +551,7 @@ void ad_monster_footstep (Ent self, float ad_altfoot)
 		if ((float)((int)self->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
 			// ad_footstepnext = rint(self.ad_steplast + random() + random() + random());
-			t0 = self->ad_steplast;
+			float t0 = self->ad_steplast;
 			t0 = t0 + qbi::random ();
 			t0 = t0 + qbi::random ();
 			ad_footstepnext = qbi::rint (t0 + qbi::random ());
@@ -1110,7 +1105,6 @@ void ad_monster_pain_check (Ent self, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_pain_check);
-	int t0;
 	// self.ad_pain_check = 0; // Reset pain check
 	self.set (&qfields::ad_pain_check, 0.0f);
 	// if (self.health < 1) self.ad_pain_check = 0;
@@ -1121,7 +1115,7 @@ void ad_monster_pain_check (Ent self, Ent ad_attacker, float ad_damage)
 		return;
 	}
 	// else if ((ad_attacker.ad_moditems & ad_IT_UPGRADE_AXE || VR_AD_ShadowAxeHit()) && self.ad_axhitme > 0 && self.ad_pain_longanim) self.ad_pain_check = 2;
-	t0 = QI ((float)((int)E (ad_attacker)->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE));
+	int t0 = QI ((float)((int)E (ad_attacker)->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE));
 	if (!(QF (t0) != 0.0f))
 	{
 		F (OFS_RETURN) = qc::VR_AD_ShadowAxeHit (self);
@@ -1294,8 +1288,6 @@ void ad_monster_spawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_spawn);
-	float t0;
-	int t1;
 	// if (self.ad_spawnnotelefrag > 0) {
 	if (E (G->self)->ad_spawnnotelefrag > 0.0f)
 	{
@@ -1323,15 +1315,13 @@ void ad_monster_spawn ()
 		if (E (G->self)->ad_classmove == qk::ad_MON_MOVEFLY)
 		{
 			// self.flags = self.flags | ad_FL_FLY;
-			t1 = QCPP_ADDRESS (G->self, fld::flags, 496718);
-			QCPP_STOREP (t1, QI ((float)((int)E (G->self)->flags | (int)qk::FL_FLY)));
+			QSETF (G->self, fld::flags, 496718, (float)((int)E (G->self)->flags | (int)qk::FL_FLY));
 			// else if (self.ad_classmove == ad_MON_MOVESWIM )
 		}
 		else if (E (G->self)->ad_classmove == qk::ad_MON_MOVESWIM)
 		{
 			// self.flags = self.flags | ad_FL_SWIM;
-			t1 = QCPP_ADDRESS (G->self, fld::flags, 496726);
-			QCPP_STOREP (t1, QI ((float)((int)E (G->self)->flags | (int)qk::FL_SWIM)));
+			QSETF (G->self, fld::flags, 496726, (float)((int)E (G->self)->flags | (int)qk::FL_SWIM));
 		}
 		// if (!ad_walkmove (0, 0)) {
 		if (!QI (qc::ad_walkmove (game::self (), 0.0f, 0.0f)))
@@ -1368,8 +1358,7 @@ void ad_monster_spawn ()
 				game::self ().set (&qfields::ad_spawnnosighttime, 30.0f);
 			}
 			// self.ad_attack_finished = time + self.ad_spawnnosighttime;
-			t1 = QCPP_ADDRESS (G->self, fld::ad_attack_finished, 496773);
-			QCPP_STOREP (t1, QI (G->time + E (G->self)->ad_spawnnosighttime));
+			QSETF (G->self, fld::ad_attack_finished, 496773, G->time + E (G->self)->ad_spawnnosighttime);
 		}
 		// self.lefty = ad_FALSE;
 		game::self ().set (&qfields::lefty, 0.0f);
@@ -1595,7 +1584,7 @@ void ad_monster_spawn ()
 			// if ((self.spawnflags & ad_MON_ONFLOOR) && self.ad_classgroup == ad_CG_ZOMBIE) {
 		}
 	}
-	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ONFLOOR);
+	float t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ONFLOOR);
 	if (t0 && (t0 != 0.0f) && (E (G->self)->ad_classgroup == qk::ad_CG_ZOMBIE))
 	{
 		// if (self.ad_classtype == ad_CT_MONZOMBIEK) ad_zombiek_onground(ad_MONAI_ZOMBIEFLR);
@@ -1658,8 +1647,7 @@ void ad_monster_spawn ()
 		if (bi::pointcontents (G->trace_endpos) == qk::CONTENT_EMPTY)
 		{
 			// self.flags = self.flags | ad_FL_FLY; // Stop any ground checks
-			t1 = QCPP_ADDRESS (G->self, fld::flags, 497112);
-			QCPP_STOREP (t1, QI ((float)((int)E (G->self)->flags | (int)qk::FL_FLY)));
+			QSETF (G->self, fld::flags, 497112, (float)((int)E (G->self)->flags | (int)qk::FL_FLY));
 			// self.ad_classmove = ad_MON_MOVEFLY;  // Avoid ground check function
 			game::self ().set (&qfields::ad_classmove, qk::ad_MON_MOVEFLY);
 			// self.origin = trace_endpos;   // Move critter to ceiling
@@ -1690,8 +1678,7 @@ void ad_monster_spawn ()
 	if (E (G->self)->ad_classmove == qk::ad_MON_MOVEWALK)
 	{
 		// self.origin_z = self.origin_z + 1;
-		t1 = QCPP_ADDRESS (G->self, fld::origin_z, 497143);
-		QCPP_STOREP (t1, QI (E (G->self)->origin.z + 1.0f));
+		QSETF (G->self, fld::origin_z, 497143, E (G->self)->origin.z + 1.0f);
 		// droptofloor();
 		bi::droptofloor ();
 		// if (!ad_walkmove(0,0)) {
@@ -1708,8 +1695,7 @@ void ad_monster_spawn ()
 				// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore ID BB size
 				bi::setsize (G->self, E (G->self)->ad_bbmins, E (G->self)->ad_bbmaxs);
 				// self.origin_z = self.origin_z + 1;
-				t1 = QCPP_ADDRESS (G->self, fld::origin_z, 497169);
-				QCPP_STOREP (t1, QI (E (G->self)->origin.z + 1.0f));
+				QSETF (G->self, fld::origin_z, 497169, E (G->self)->origin.z + 1.0f);
 				// droptofloor();
 				bi::droptofloor ();
 				// if (ad_walkmove(0,0)) self.lip = ad_FALSE;
@@ -1773,7 +1759,7 @@ void ad_monster_spawn ()
 	}
 	// if (self.ad_spawnstatue && self.spawnflags & ad_MON_STATUE) {
 	t0 = E (G->self)->ad_spawnstatue;
-	t1 = QI (t0 != 0.0f);
+	int t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
 		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_STATUE));
@@ -2071,7 +2057,6 @@ void ad_monster_start ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_start);
 	const Ent self = game::self ();
-	int t0, t1;
 	// VR_AD_MonsterSetup();
 	qc::VR_AD_MonsterSetup ();
 	// self.flags = ad_FL_MONSTER;   // Always reset this flag
@@ -2095,13 +2080,11 @@ void ad_monster_start ()
 	// self.oldorigin = self.origin;  // Save origin
 	self.set (&qfields::oldorigin, self->origin);
 	// self.max_health = self.health;  // Save max health
-	t1 = QCPP_ADDRESS (G->self, fld::max_health, 497543);
-	QCPP_STOREP (t1, QI (self->health));
+	QSETF (G->self, fld::max_health, 497543, self->health);
 	// if (!self.ad_gibhealth) self.ad_gibhealth = 0 - self.health; // Default gib health
 	if (!QI (self->ad_gibhealth))
 	{
-		t1 = QCPP_ADDRESS (G->self, fld::ad_gibhealth, 497549);
-		QCPP_STOREP (t1, QI (0.0f - self->health));
+		QSETF (G->self, fld::ad_gibhealth, 497549, 0.0f - self->health);
 	}
 	// if (self.ad_turrethealth < 0 || self.ad_turrethealth > 1) self.ad_turrethealth = 0.5;
 	if ((self->ad_turrethealth < 0.0f) || (self->ad_turrethealth > 1.0f))
@@ -2124,8 +2107,8 @@ void ad_monster_start ()
 		self.set (&qfields::ad_classgroup, qk::ad_CG_MONSTERS);
 	}
 	// if (self.ad_no_zaware && ad_developer > 0 && !ad_query_configflag(ad_SVR_DEVHELPER))
-	t0 = QI (self->ad_no_zaware);
-	t1 = QI (G->ad_developer > 0.0f);
+	int t0 = QI (self->ad_no_zaware);
+	int t1 = QI (G->ad_developer > 0.0f);
 	if (QF (t0) && QF (t1) && !qc::ad_query_configflag (qk::ad_SVR_DEVHELPER))
 	{
 		// ad_spawn_marker(self.origin+'0 0 32', ad_SPNMARK_WHITE);

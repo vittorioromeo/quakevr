@@ -58,7 +58,6 @@ void ad_trap_sawblade_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_sawblade_touch);
-	float t0;
 	// if (self.ad_estate & ad_ESTATE_OFF) return;
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_OFF) != 0.0f)
 	{
@@ -112,7 +111,7 @@ void ad_trap_sawblade_touch ()
 		qc::ad_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, qk::ad_DAMARMOR);
 		// ad_SpawnMeatSpray ( other, other, ad_crandom() * 200);
 	}
-	t0 = qc::ad_crandom () * 200.0f;
+	float t0 = qc::ad_crandom () * 200.0f;
 	qc::ad_SpawnMeatSpray (G->other, G->other, t0);
 	// };
 }
@@ -122,7 +121,6 @@ void ad_trap_sawblade_stopthink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_sawblade_stopthink);
-	float ad_remaining;
 	// if (self.ad_pain_finished <= time) {
 	if (self->ad_pain_finished <= G->time)
 	{
@@ -133,7 +131,7 @@ void ad_trap_sawblade_stopthink (Ent self)
 		return;
 	}
 	// ad_remaining = (self.ad_pain_finished - time) / self.lip;
-	ad_remaining = (self->ad_pain_finished - G->time) / self->lip;
+	float ad_remaining = (self->ad_pain_finished - G->time) / self->lip;
 	// if (self.ad_rad_time && self.ad_rad_time <= time) {
 	if (self->ad_rad_time && (self->ad_rad_time <= G->time))
 	{
@@ -162,18 +160,17 @@ void ad_trap_sawblade_stop ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_sawblade_stop);
-	float ad_d, ad_timeToPathCorner;
 	// sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	// self.ad_pain_finished = time + self.lip;
 	game::self ().set (&qfields::ad_pain_finished, G->time + E (G->self)->lip);
 	// ad_timeToPathCorner = vlen(self.origin-self.ad_finaldest) / self.speed;
-	ad_timeToPathCorner = qbi::vlen (E (G->self)->origin - E (G->self)->ad_finaldest) / E (G->self)->speed;
+	float ad_timeToPathCorner = qbi::vlen (E (G->self)->origin - E (G->self)->ad_finaldest) / E (G->self)->speed;
 	// if (self.lip * 0.5 > ad_timeToPathCorner ) {
 	if ((E (G->self)->lip * 0.5f) > ad_timeToPathCorner)
 	{
 		// ad_d = ad_mathlib_sqrt( 1 - ( 2 * ad_timeToPathCorner / self.lip ) );
-		ad_d = qc::ad_mathlib_sqrt (1.0f - ((2.0f * ad_timeToPathCorner) / E (G->self)->lip));
+		float ad_d = qc::ad_mathlib_sqrt (1.0f - ((2.0f * ad_timeToPathCorner) / E (G->self)->lip));
 		// ad_d = self.lip * ( 1 - ad_d );
 		ad_d = E (G->self)->lip * (1.0f - ad_d);
 		// self.ad_rad_time = time + ad_d;
@@ -218,7 +215,6 @@ void ad_trap_sawblade_setup ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_sawblade_setup);
-	float t0;
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// if (self.spawnflags & ad_ENT_STARTOFF) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
@@ -240,7 +236,7 @@ void ad_trap_sawblade_setup ()
 	// self.touch = ad_trap_sawblade_touch;
 	game::self ().set (&qfields::touch, game::Fn (fnum::ad_trap_sawblade_touch));
 	// if (self.owner && self.spawnflags & ad_SAW_STARTON) {
-	t0 = E (G->self)->owner.bits ();
+	float t0 = E (G->self)->owner.bits ();
 	if (QI (t0))
 	{
 		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_SAW_STARTON));
@@ -289,9 +285,6 @@ void ad_trap_sawbladey ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_sawbladey);
 	const Ent self = game::self ();
-	float t0;
-	int t1;
-	glm::vec3 v0;
 	// if (self.sounds > 0) {
 	if (self->sounds > 0.0f)
 	{
@@ -410,7 +403,7 @@ void ad_trap_sawbladey ()
 	// self.v_angle_x = self.yaw_speed;
 	QSETF (G->self, fld::v_angle, 536461, self->yaw_speed);
 	// self.ad_dest0 = self.ad_finaldest = self.origin;
-	v0 = self->origin;
+	glm::vec3 v0 = self->origin;
 	self.set (&qfields::ad_finaldest, v0);
 	self.set (&qfields::ad_dest0, v0);
 	// if (self.target == "") self.owner = self;
@@ -421,8 +414,8 @@ void ad_trap_sawbladey ()
 	// self.ad_bsporigin = ad_FALSE;
 	self.set (&qfields::ad_bsporigin, 0.0f);
 	// if (self.spawnflags & ad_SAW_STARTON && self.spawnflags & ad_ENT_STARTOFF)
-	t0 = (float)((int)self->spawnflags & (int)qk::ad_SAW_STARTON);
-	t1 = QI (t0 != 0.0f);
+	float t0 = (float)((int)self->spawnflags & (int)qk::ad_SAW_STARTON);
+	int t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
 		t1 = QI ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));

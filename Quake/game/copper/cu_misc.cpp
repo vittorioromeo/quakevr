@@ -234,8 +234,6 @@ void cu_misc_model (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_model);
-	float t0;
-	int t1;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
@@ -269,9 +267,7 @@ void cu_misc_model (Ent self)
 	if (self->ideal_yaw != 0.0f)
 	{
 		// self.angles_y = random()*360;
-		t0 = qbi::random () * 360.0f;
-		t1 = QCPP_ADDRESS (self, fld::angles_y, 808996);
-		QCPP_STOREP (t1, QI (t0));
+		QSETF (self, fld::angles_y, 808996, qbi::random () * 360.0f);
 	}
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
@@ -421,9 +417,8 @@ void cu_target_heal_do (Ent self)
 	// cu_tgt = world; while(1) {
 	cu_tgt = G->world.ofs ();
 	// cu_tgt = find(cu_tgt,targetname,self.target); if (!cu_tgt) break;
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		cu_tgt = bi::find (Ent (cu_tgt), fld::targetname, self->target).ofs ();
 		if (!cu_tgt)
 		{
@@ -446,9 +441,8 @@ void cu_target_heal_do (Ent self)
 	// cu_tgt = world; while(1) {
 	cu_tgt = G->world.ofs ();
 	// cu_tgt = find(cu_tgt,targetname,self.cu_target2); if (!cu_tgt) break;
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		cu_tgt = bi::find (Ent (cu_tgt), fld::targetname, self->cu_target2).ofs ();
 		if (!cu_tgt)
 		{
@@ -471,9 +465,8 @@ void cu_target_heal_do (Ent self)
 	// cu_tgt = world; while(1) {
 	cu_tgt = G->world.ofs ();
 	// cu_tgt = find(cu_tgt,targetname,self.cu_target3); if (!cu_tgt) break;
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		cu_tgt = bi::find (Ent (cu_tgt), fld::targetname, self->cu_target3).ofs ();
 		if (!cu_tgt)
 		{
@@ -496,9 +489,8 @@ void cu_target_heal_do (Ent self)
 	// cu_tgt = world; while(1) {
 	cu_tgt = G->world.ofs ();
 	// cu_tgt = find(cu_tgt,targetname,self.cu_target4); if (!cu_tgt) break;
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		cu_tgt = bi::find (Ent (cu_tgt), fld::targetname, self->cu_target4).ofs ();
 		if (!cu_tgt)
 		{
@@ -640,11 +632,8 @@ void cu_target_kill_remove (Ent cu_t)
 	if ((float)((int)E (cu_t)->cu_customflags & (int)qk::cu_CFL_SPAWNER) != 0.0f)
 	{
 		// while (cu_t.count > 0)
-		for (;;)
+		while (frame.turn () && (E (cu_t)->count > 0.0f))
 		{
-			frame.loop ();
-			if (!(E (cu_t)->count > 0.0f))
-				break;
 			// killed_monsters = killed_monsters + 1;
 			G->killed_monsters = G->killed_monsters + 1.0f;
 			// WriteByte (cu_MSG_ALL, cu_SVC_KILLEDMONSTER);
@@ -668,31 +657,24 @@ void cu_target_kill_rando ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_kill_rando);
-	float cu_randy, t0, t1;
-	int cu_t;
 	// cu_SUB_CountTargets();
 	qc::cu_SUB_CountTargets (game::self ());
 	// self.cu_cnt += self.frags;
-	t0 = E (G->self)->cu_cnt + E (G->self)->frags;
-	t1 = QF (QCPP_ADDRESS (G->self, fld::cu_cnt, 809376));
-	QCPP_STOREP (QI (t1), QI (t0));
+	QSETF (G->self, fld::cu_cnt, 809376, E (G->self)->cu_cnt + E (G->self)->frags);
 	// if (!self.cu_cnt) return;
 	if (!QI (E (G->self)->cu_cnt))
 	{
 		return;
 	}
 	// cu_randy = ceil( random() * self.cu_cnt );
-	cu_randy = qbi::ceil (qbi::random () * E (G->self)->cu_cnt);
+	float cu_randy = qbi::ceil (qbi::random () * E (G->self)->cu_cnt);
 	// cu_t = world;
-	cu_t = G->world.ofs ();
+	int cu_t = G->world.ofs ();
 	// if (self.target != cu_string_null) while ( cu_randy > 0 )
 	if (QI (QCPP_SNE (E (G->self)->target, G->cu_string_null)))
 	{
-		for (;;)
+		while (frame.turn () && (cu_randy > 0.0f))
 		{
-			frame.loop ();
-			if (!(cu_randy > 0.0f))
-				break;
 			// cu_t = find (cu_t, targetname, self.target);
 			cu_t = bi::find (Ent (cu_t), fld::targetname, E (G->self)->target).ofs ();
 			// if (!cu_t) break;
@@ -708,11 +690,8 @@ void cu_target_kill_rando ()
 	// if (!cu_t && self.cu_target2 != cu_string_null) while ( cu_randy > 0 )
 	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->cu_target2, G->cu_string_null))
 	{
-		for (;;)
+		while (frame.turn () && (cu_randy > 0.0f))
 		{
-			frame.loop ();
-			if (!(cu_randy > 0.0f))
-				break;
 			// cu_t = find (cu_t, targetname, self.cu_target2);
 			cu_t = bi::find (Ent (cu_t), fld::targetname, E (G->self)->cu_target2).ofs ();
 			// if (!cu_t) break;
@@ -728,11 +707,8 @@ void cu_target_kill_rando ()
 	// if (!cu_t && self.cu_target3 != cu_string_null) while ( cu_randy > 0 )
 	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->cu_target3, G->cu_string_null))
 	{
-		for (;;)
+		while (frame.turn () && (cu_randy > 0.0f))
 		{
-			frame.loop ();
-			if (!(cu_randy > 0.0f))
-				break;
 			// cu_t = find (cu_t, targetname, self.cu_target3);
 			cu_t = bi::find (Ent (cu_t), fld::targetname, E (G->self)->cu_target3).ofs ();
 			// if (!cu_t) break;
@@ -748,11 +724,8 @@ void cu_target_kill_rando ()
 	// if (!cu_t && self.cu_target4 != cu_string_null) while ( cu_randy > 0 )
 	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->cu_target4, G->cu_string_null))
 	{
-		for (;;)
+		while (frame.turn () && (cu_randy > 0.0f))
 		{
-			frame.loop ();
-			if (!(cu_randy > 0.0f))
-				break;
 			// cu_t = find (cu_t, targetname, self.cu_target4);
 			cu_t = bi::find (Ent (cu_t), fld::targetname, E (G->self)->cu_target4).ofs ();
 			// if (!cu_t) break;
@@ -768,11 +741,8 @@ void cu_target_kill_rando ()
 	// if (!cu_t && self.killtarget != cu_string_null) while ( cu_randy > 0 )
 	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->killtarget, G->cu_string_null))
 	{
-		for (;;)
+		while (frame.turn () && (cu_randy > 0.0f))
 		{
-			frame.loop ();
-			if (!(cu_randy > 0.0f))
-				break;
 			// cu_t = find (cu_t, targetname, self.killtarget);
 			cu_t = bi::find (Ent (cu_t), fld::targetname, E (G->self)->killtarget).ofs ();
 			// if (!cu_t) break;
@@ -810,9 +780,8 @@ void cu_target_kill_go ()
 		// cu_t = world;
 		cu_t = G->world.ofs ();
 		// cu_t = find(cu_t, targetname, self.target);
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			cu_t = bi::find (Ent (cu_t), fld::targetname, E (G->self)->target).ofs ();
 			// if (!cu_t) break;
 			if (!cu_t)
@@ -830,9 +799,8 @@ void cu_target_kill_go ()
 		// cu_t = world;
 		cu_t = G->world.ofs ();
 		// cu_t = find(cu_t, targetname, self.cu_target2);
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			cu_t = bi::find (Ent (cu_t), fld::targetname, E (G->self)->cu_target2).ofs ();
 			// if (!cu_t) break;
 			if (!cu_t)
@@ -850,9 +818,8 @@ void cu_target_kill_go ()
 		// cu_t = world;
 		cu_t = G->world.ofs ();
 		// cu_t = find(cu_t, targetname, self.cu_target3);
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			cu_t = bi::find (Ent (cu_t), fld::targetname, E (G->self)->cu_target3).ofs ();
 			// if (!cu_t) break;
 			if (!cu_t)
@@ -870,9 +837,8 @@ void cu_target_kill_go ()
 		// cu_t = world;
 		cu_t = G->world.ofs ();
 		// cu_t = find(cu_t, targetname, self.cu_target4);
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			cu_t = bi::find (Ent (cu_t), fld::targetname, E (G->self)->cu_target4).ofs ();
 			// if (!cu_t) break;
 			if (!cu_t)
@@ -890,9 +856,8 @@ void cu_target_kill_go ()
 		// cu_t = world;
 		cu_t = G->world.ofs ();
 		// cu_t = find(cu_t, targetname, self.killtarget);
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			cu_t = bi::find (Ent (cu_t), fld::targetname, E (G->self)->killtarget).ofs ();
 			// if (!cu_t) break;
 			if (!cu_t)
@@ -913,7 +878,6 @@ void cu_target_kill_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_kill_use);
-	int cu_killer;
 	// if (!self.delay)
 	if (!QI (E (G->self)->delay))
 	{
@@ -923,7 +887,7 @@ void cu_target_kill_use ()
 		return;
 	}
 	// entity cu_killer = spawn();
-	cu_killer = bi::spawn ().ofs ();
+	int cu_killer = bi::spawn ().ofs ();
 	// cu_SUB_CopyTargets(cu_killer);
 	qc::cu_SUB_CopyTargets (game::self (), Ent (cu_killer));
 	// cu_killer.think = cu_target_kill_go;
@@ -1076,7 +1040,6 @@ void cu_target_autosave (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_autosave);
-	float t90;
 	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
@@ -1086,7 +1049,7 @@ void cu_target_autosave (Ent self)
 		return;
 	}
 	// self.spawnflags = cu_not(self.spawnflags, cu_SPAWN_COOPONLY) | cu_SPAWN_NOTCOOP;
-	t90 = qc::cu_not (self->spawnflags, qk::cu_SPAWN_COOPONLY);
+	float t90 = qc::cu_not (self->spawnflags, qk::cu_SPAWN_COOPONLY);
 	self.set (&qfields::spawnflags, (float)((int)t90 | (int)qk::cu_SPAWN_NOTCOOP));
 	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
@@ -1136,22 +1099,19 @@ void cu_lavaball_fly (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_lavaball_fly);
-	float t90, t91, t92;
-	int cu_fireball;
-	glm::vec3 cu_vel;
 	// cu_vel = self.movedir * self.speed;
-	cu_vel = self->movedir * self->speed;
+	glm::vec3 cu_vel = self->movedir * self->speed;
 	// cu_vel_x += cu_crandom() * self.mangle_x;
-	t90 = qc::cu_crandom ();
+	float t90 = qc::cu_crandom ();
 	cu_vel.x = cu_vel.x + (t90 * self->mangle.x);
 	// cu_vel_y += cu_crandom() * self.mangle_y;
-	t91 = qc::cu_crandom ();
+	float t91 = qc::cu_crandom ();
 	cu_vel.y = cu_vel.y + (t91 * self->mangle.y);
 	// cu_vel_z += cu_crandom() * self.mangle_z;
-	t92 = qc::cu_crandom ();
+	float t92 = qc::cu_crandom ();
 	cu_vel.z = cu_vel.z + (t92 * self->mangle.z);
 	// cu_fireball = cu_launch_lavamissile(self.origin, cu_vel);
-	cu_fireball = qc::cu_launch_lavamissile (self->origin, cu_vel).ofs ();
+	int cu_fireball = qc::cu_launch_lavamissile (self->origin, cu_vel).ofs ();
 	// cu_fireball.movetype = cu_MOVETYPE_TOSS;
 	Ent (cu_fireball).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// cu_fireball.classname = "fireball";

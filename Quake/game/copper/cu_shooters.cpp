@@ -77,7 +77,6 @@ void cu_spikeshooter_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_spikeshooter_fire);
-	float t0;
 	int cu_e = I (77432); // (read before written on a path: the VM's slot)
 	glm::vec3 cu_dir;
 	// if (self.state) return;
@@ -126,7 +125,7 @@ void cu_spikeshooter_fire (Ent self)
 		// sound (self, cu_CHAN_VOICE, "enforcer/enfire.wav", self.volume, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_enfire_wav, self->volume, qk::ATTN_NORM);
 		// cu_dprint5("shot from ", vtos(self.origin), " at ",vtos(cu_dir), "\n");
-		t0 = bi::vtos (self->origin).bits ();
+		float t0 = bi::vtos (self->origin).bits ();
 		qc::cu_dprint5 (qstr::shot_from, game::Str (QI (t0)), qstr::at, game::Str (QI (bi::vtos (cu_dir).bits ())), qstr::nl);
 		// cu_launch_laser (self.origin, cu_dir*600);
 		qc::cu_launch_laser (self, self->origin, cu_dir * 600.0f);
@@ -194,12 +193,11 @@ void cu_shooter_once_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shooter_once_think);
-	int cu_shooty;
 	// if (self.nextthink)
 	if (self->nextthink != 0.0f)
 	{
 		// entity cu_shooty = spawn();
-		cu_shooty = bi::spawn ().ofs ();
+		int cu_shooty = bi::spawn ().ofs ();
 		// cu_shooty.cu_buddy = self;
 		Ent (cu_shooty).set (&qfields::cu_buddy, self);
 		// cu_shooty.enemy = cu_activator;
@@ -720,7 +718,6 @@ void cu_trap_lightning_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trap_lightning_use);
-	int cu_proxy;
 	// if (self.spawnflags & cu_SF_LSHOOT_TRACKME)
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SF_LSHOOT_TRACKME) != 0.0f)
 	{
@@ -756,7 +753,7 @@ void cu_trap_lightning_use ()
 		if (E (G->self)->delay > 0.0f)
 		{
 			// cu_proxy = spawn();
-			cu_proxy = bi::spawn ().ofs ();
+			int cu_proxy = bi::spawn ().ofs ();
 			// cu_proxy.think = cu_trap_lightning_proxy;
 			Ent (cu_proxy).set (&qfields::think, game::Fn (fnum::cu_trap_lightning_proxy));
 			// cu_proxy.nextthink = time + self.delay;

@@ -158,9 +158,9 @@ float VR_Attrs (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attrs);
-	float a, ternary;
+	float ternary;
 	// float a = e.vr_attrs - (e.vr_attrs & VR_ATTR_INFECTED);
-	a = E (e)->vr_attrs - (float)((int)E (e)->vr_attrs & (int)qk::VR_ATTR_INFECTED);
+	float a = E (e)->vr_attrs - (float)((int)E (e)->vr_attrs & (int)qk::VR_ATTR_INFECTED);
 	// return a | (e.vr_mg3_infected ? VR_ATTR_INFECTED : 0);
 	if (E (e)->vr_mg3_infected != 0.0f)
 	{
@@ -178,9 +178,8 @@ float VR_Attr_Mult (Ent e, float stat)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attr_Mult);
-	float a, m, bit;
 	// float a = VR_Attrs(e);
-	a = qc::VR_Attrs (e);
+	float a = qc::VR_Attrs (e);
 	// if(!a)
 	if (!QI (a))
 	{
@@ -188,14 +187,11 @@ float VR_Attr_Mult (Ent e, float stat)
 		return 1.0f;
 	}
 	// float m = 1;
-	m = 1.0f;
+	float m = 1.0f;
 	// for(bit = 1; bit <= VR_ATTR_LAST; bit = bit * 2)
-	bit = 1.0f;
-	for (;;)
+	float bit = 1.0f;
+	while (frame.turn () && (bit <= 2.0f))
 	{
-		frame.loop ();
-		if (!(bit <= 2.0f))
-			break;
 		// if(a & bit)
 		if ((float)((int)a & (int)bit) != 0.0f)
 		{
@@ -214,9 +210,8 @@ float VR_Attr_ShrugsPain (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attr_ShrugsPain);
-	float m;
 	// float m = VR_Attr_Mult(e, VR_ATTR_ST_PAIN);
-	m = qc::VR_Attr_Mult (e, qk::VR_ATTR_ST_PAIN);
+	float m = qc::VR_Attr_Mult (e, qk::VR_ATTR_ST_PAIN);
 	// return m < 1 && random() >= m; // (no random number drawn without an attribute)
 	return (m < 1.0f) && (qbi::random () >= m);
 }
@@ -226,9 +221,8 @@ void VR_Attr_Look (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attr_Look);
-	float look;
 	// float look = e.vr_hum_look - (e.vr_hum_look & VR_HUM_LOOK_ELITE);
-	look = E (e)->vr_hum_look - (float)((int)E (e)->vr_hum_look & (int)qk::VR_HUM_LOOK_ELITE);
+	float look = E (e)->vr_hum_look - (float)((int)E (e)->vr_hum_look & (int)qk::VR_HUM_LOOK_ELITE);
 	// if((e.vr_attrs & VR_ATTR_ELITE) && e.vr_ag && !(look & 4096))
 	if ((((float)((int)E (e)->vr_attrs & (int)qk::VR_ATTR_ELITE)) && E (e)->vr_ag) && !(float)((int)look & (int)4096.0f))
 	{
@@ -253,7 +247,6 @@ void VR_Attr_Gain (Ent e, float bit, float on)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attr_Gain);
-	float h, t;
 	// if(bit != VR_ATTR_ELITE)
 	if (bit != qk::VR_ATTR_ELITE)
 	{
@@ -261,9 +254,9 @@ void VR_Attr_Gain (Ent e, float bit, float on)
 		return;
 	}
 	// float h = VR_Attr_StatOf(bit, VR_ATTR_ST_HEALTH);
-	h = qc::VR_Attr_StatOf (bit, qk::VR_ATTR_ST_HEALTH);
+	float h = qc::VR_Attr_StatOf (bit, qk::VR_ATTR_ST_HEALTH);
 	// float t = VR_Attr_StatOf(bit, VR_ATTR_ST_TURN);
-	t = qc::VR_Attr_StatOf (bit, qk::VR_ATTR_ST_TURN);
+	float t = qc::VR_Attr_StatOf (bit, qk::VR_ATTR_ST_TURN);
 	// if(!on)
 	if (!QI (on))
 	{
@@ -294,7 +287,6 @@ void VR_Attr_Set (Ent e, float bit, float on)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attr_Set);
-	float had;
 	// if(bit == VR_ATTR_INFECTED)
 	if (bit == qk::VR_ATTR_INFECTED)
 	{
@@ -318,7 +310,7 @@ void VR_Attr_Set (Ent e, float bit, float on)
 		return;
 	}
 	// float had = (e.vr_attrs & bit) != 0;
-	had = (float)((int)E (e)->vr_attrs & (int)bit) != 0.0f;
+	float had = (float)((int)E (e)->vr_attrs & (int)bit) != 0.0f;
 	// if(on && !had)
 	if (on && (!had))
 	{
@@ -364,18 +356,14 @@ void VR_Attr_Spawned (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attr_Spawned);
-	float keyed, bit;
 	// float keyed = e.vr_attrs; // (a map's "vr_attrs" key: taken up as given now, with its gains)
-	keyed = E (e)->vr_attrs;
+	float keyed = E (e)->vr_attrs;
 	// e.vr_attrs = 0;
 	e.set (&qfields::vr_attrs, 0.0f);
 	// for(bit = 1; bit <= VR_ATTR_LAST; bit = bit * 2)
-	bit = 1.0f;
-	for (;;)
+	float bit = 1.0f;
+	while (frame.turn () && (bit <= 2.0f))
 	{
-		frame.loop ();
-		if (!(bit <= 2.0f))
-			break;
 		// if(keyed & bit)
 		if ((float)((int)keyed & (int)bit) != 0.0f)
 		{
@@ -436,23 +424,18 @@ void VR_Attr_Cmd (float bit, float on, Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attr_Cmd);
-	float t90;
-	float best, t0;
-	int p, e, ternary;
+	float t0;
 	// if(!m)
 	if (!m)
 	{
 		// entity p = VR_Player();
-		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// float best = 999999;
-		best = 999999.0f;
+		float best = 999999.0f;
 		// for(e = nextent(world); e; e = nextent(e))
-		e = bi::nextent (G->world).ofs ();
-		for (;;)
+		int e = bi::nextent (G->world).ofs ();
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			// if((e.flags & FL_MONSTER) && e.health > 0 && p && vlen(e.origin - p.origin) < best)
 			t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 			if ((t0 && (t0 != 0.0f) && (E (e)->health > 0.0f)) && QF (p) &&
@@ -479,9 +462,9 @@ void VR_Attr_Cmd (float bit, float on, Ent m)
 	qc::VR_Attr_Set (m, bit, on);
 	// bprint(sprintf("vr_attr_set: %s %s %s: attributes %g, look %g, health %g\n", m.classname, on ? "now" : "no longer",
 	// VR_Attr_Name(bit), VR_Attrs(m), m.vr_hum_look, m.health));
-	ternary = on != 0.0f ? qstr::now.id () : qstr::no_longer.id ();
+	int ternary = on != 0.0f ? qstr::now.id () : qstr::no_longer.id ();
 	t0 = qc::VR_Attr_Name (bit).bits ();
-	t90 = qc::VR_Attrs (m);
+	float t90 = qc::VR_Attrs (m);
 	bi::bprint (
 	    bi::sprintf (qstr::vr_attr_set_s_s_s, E (m)->classname.bits (), ternary, t0, t90, E (m)->vr_hum_look, E (m)->health));
 	// };

@@ -180,6 +180,12 @@ public:
 		if (++vm_->qcpp_iters > QCPP_LIMIT)
 			QCCpp_Runaway (0);
 	}
+	// the same as a loop's condition: `while (frame.turn () && i < n)`
+	bool turn () const
+	{
+		loop ();
+		return true;
+	}
 
 private:
 	qcvm_t* const vm_;

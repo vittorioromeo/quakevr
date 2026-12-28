@@ -300,18 +300,15 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Probe_Make);
-	float bit, choice, total, gremlins, dm;
-	int oldSelf, mdl;
-	bool t1;
 	// if(kind < 0 || kind >= VR_PROBE_KINDS)
-	t1 = kind >= qk::VR_PROBE_KINDS;
+	bool t1 = kind >= qk::VR_PROBE_KINDS;
 	if ((kind < 0.0f) || t1)
 	{
 		// return;
 		return;
 	}
 	// float bit = pow(2, kind);
-	bit = bi::pow (2.0f, kind);
+	float bit = bi::pow (2.0f, kind);
 	// if(vr_probe_ready & bit)
 	if ((float)((int)G->vr_probe_ready & (int)bit) != 0.0f)
 	{
@@ -321,7 +318,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 	// vr_probe_ready = vr_probe_ready | bit;
 	G->vr_probe_ready = (float)((int)G->vr_probe_ready | (int)bit);
 	// entity oldSelf = self;
-	oldSelf = G->self.ofs ();
+	int oldSelf = G->self.ofs ();
 	// self = spawn();
 	G->self = game::Ent (bi::spawn ().ofs ());
 	// setorigin(self, org);
@@ -343,7 +340,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 		return;
 	}
 	// float choice = 15;
-	choice = 15.0f;
+	float choice = 15.0f;
 	// if(kind == 20) { choice = 18; }
 	switch (qcpp_case (kind))
 	{
@@ -360,7 +357,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 			break;
 	}
 	// string mdl = VR_EnemyDispenser_Model(choice);
-	mdl = qc::VR_EnemyDispenser_Model (choice).id ();
+	int mdl = qc::VR_EnemyDispenser_Model (choice).id ();
 	// if(mdl != NULLSTR && !fileexists(mdl))
 	if (QCPP_SNE (mdl, I (616)) && !bi::fileexists (Str (mdl)))
 	{
@@ -372,11 +369,11 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 		return;
 	}
 	// float total = total_monsters;
-	total = G->total_monsters;
+	float total = G->total_monsters;
 	// float gremlins = NumGremlins;
-	gremlins = G->NumGremlins;
+	float gremlins = G->NumGremlins;
 	// float dm = deathmatch;
-	dm = G->deathmatch;
+	float dm = G->deathmatch;
 	// deathmatch = 0;
 	G->deathmatch = 0.0f;
 	// VR_EnemyDispenser_Spawn(choice);

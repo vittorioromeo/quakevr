@@ -227,7 +227,6 @@ void ad_Tar_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Tar_JumpTouch);
-	float ad_ldmg, t0, t1;
 	// if (self.deadflag > ad_DEAD_NO) { ad_tbaby_finaldeath(); return; }
 	if (E (G->self)->deadflag > qk::DEAD_NO)
 	{
@@ -237,8 +236,8 @@ void ad_Tar_JumpTouch ()
 	// ad_ai_jumpbreakable(20);   // Damage any breakables
 	qc::ad_ai_jumpbreakable (20.0f);
 	// if (other.takedamage && other.classname != self.classname) {
-	t0 = E (G->other)->takedamage;
-	t1 = t0 != 0.0f;
+	float t0 = E (G->other)->takedamage;
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = QCPP_SNE (E (G->other)->classname, E (G->self)->classname);
@@ -249,7 +248,7 @@ void ad_Tar_JumpTouch ()
 		if (qbi::vlen (E (G->self)->velocity) > 400.0f)
 		{
 			// ad_ldmg = 10 + 10*random();
-			ad_ldmg = 10.0f + (10.0f * qbi::random ());
+			float ad_ldmg = 10.0f + (10.0f * qbi::random ());
 			// if (other.flags & ad_FL_CLIENT && self.ad_poisonous) {
 			if ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT) && E (G->self)->ad_poisonous)
 			{
@@ -408,7 +407,6 @@ void ad_tbaby_explode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_tbaby_explode);
-	glm::vec3 v0, v1;
 	// self.deadflag = ad_DEAD_FINISHED;
 	game::self ().set (&qfields::deadflag, qk::ad_DEAD_FINISHED);
 	// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
@@ -416,8 +414,8 @@ void ad_tbaby_explode ()
 	// sound (self, ad_CHAN_BODY, self.ad_death_sound, 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_BODY, game::Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 	// self.origin = self.origin - 8*normalize(self.velocity);
-	v0 = E (G->self)->origin;
-	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
+	glm::vec3 v0 = E (G->self)->origin;
+	glm::vec3 v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);

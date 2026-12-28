@@ -135,9 +135,8 @@ float cu_tar_visible (Ent self, Ent cu_e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tar_visible);
-	float t0;
 	// return (cu_alive(cu_e) && cu_visible(cu_e) && !cu_has_invis(cu_e));
-	t0 = qc::cu_alive (cu_e);
+	float t0 = qc::cu_alive (cu_e);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::cu_visible (self, cu_e);
@@ -217,7 +216,6 @@ void cu_Tar_JumpTouchGround (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Tar_JumpTouchGround);
-	float t0;
 	// if (!checkbottom(self))
 	if (!QI (bi::checkbottom (self)))
 	{
@@ -235,7 +233,7 @@ void cu_Tar_JumpTouchGround (Ent self)
 	// self.touch = cu_SUB_Null;
 	self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// if (self.cu_cnt > cu_Tar_Max() && (!cu_tar_visible(self.enemy)))
-	t0 = self->cu_cnt;
+	float t0 = self->cu_cnt;
 	if ((t0 > qc::cu_Tar_Max ()) && !qc::cu_tar_visible (self, self->enemy))
 	{
 		// self.think = cu_tbaby_run1;
@@ -264,11 +262,9 @@ void cu_Tar_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Tar_JumpTouch);
-	float t90;
-	float cu_ldmg, t0, t1;
 	// if (other.takedamage &&
-	t0 = E (G->other)->takedamage;
-	t1 = t0 != 0.0f;
+	float t0 = E (G->other)->takedamage;
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		// other.classname != self.classname)
@@ -288,13 +284,13 @@ void cu_Tar_JumpTouch ()
 					// self.cu_touch_time = time + 0.2;
 					game::self ().set (&qfields::cu_touch_time, G->time + 0.200000003f);
 					// self.cu_cnt = cu_max(0, self.cu_cnt - 1);
-					t90 = qc::cu_max (0.0f, E (G->self)->cu_cnt - 1.0f);
+					float t90 = qc::cu_max (0.0f, E (G->self)->cu_cnt - 1.0f);
 					game::self ().set (&qfields::cu_cnt, t90);
 				}
 				// self.cu_rad_time = time + 60;
 				game::self ().set (&qfields::cu_rad_time, G->time + 60.0f);
 				// cu_ldmg = 10 + 10*random();
-				cu_ldmg = 10.0f + (10.0f * qbi::random ());
+				float cu_ldmg = 10.0f + (10.0f * qbi::random ());
 				// cu_T_Damage (other, self, self, cu_ldmg);
 				qc::cu_T_Damage (G->other, G->self, G->self, cu_ldmg, 0.0f);
 				// sound (self, cu_CHAN_WEAPON, "blob/hit1.wav", 1, cu_ATTN_NORM);

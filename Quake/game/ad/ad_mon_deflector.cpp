@@ -474,8 +474,7 @@ void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_deflect_fireflame);
-	float ad_expl_type, ad_targetang;
-	glm::vec3 ad_org, ad_eorg, ad_torg, ad_dir, ad_ang, v0;
+	float ad_expl_type;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -493,10 +492,10 @@ void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_eorg = ad_org + ad_attack_vector('16 0 16');
-	ad_eorg = ad_org + qc::ad_attack_vector (glm::vec3 (16.0f, 0.0f, 16.0f));
+	glm::vec3 ad_eorg = ad_org + qc::ad_attack_vector (glm::vec3 (16.0f, 0.0f, 16.0f));
 	// if (ad_fire_explode == ad_TRUE) {
 	if (ad_fire_explode == 1.0f)
 	{
@@ -534,17 +533,17 @@ void ad_deflect_fireflame (Ent self, float ad_fire_explode)
 	}
 	bi::makevectors (self->angles);
 	// ad_torg = self.enemy.origin + (v_right * (self.ad_proj_attarc*24));
-	ad_torg = E (self->enemy)->origin + (G->v_right * (self->ad_proj_attarc * 24.0f));
+	glm::vec3 ad_torg = E (self->enemy)->origin + (G->v_right * (self->ad_proj_attarc * 24.0f));
 	// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, ad_torg, ad_SPEED_FLAME);
-	ad_targetang = qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, ad_torg, qk::ad_SPEED_FLAME);
+	float ad_targetang = qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, ad_torg, qk::ad_SPEED_FLAME);
 	// ad_ang = vectoangles(ad_torg - ad_org);
-	ad_ang = bi::vectoangles (ad_torg - ad_org);
+	glm::vec3 ad_ang = bi::vectoangles (ad_torg - ad_org);
 	// ad_ang_x = -ad_targetang; // Negative = upwards angle
 	ad_ang.x = 0.0f - ad_targetang;
 	// makevectors (ad_ang);
 	bi::makevectors (ad_ang);
 	// ad_dir = (v_forward + (v_up * (random()*0.1)) ) * ad_SPEED_FLAME;
-	ad_dir = (G->v_forward + (G->v_up * (qbi::random () * 0.100000001f))) * qk::ad_SPEED_FLAME;
+	glm::vec3 ad_dir = (G->v_forward + (G->v_up * (qbi::random () * 0.100000001f))) * qk::ad_SPEED_FLAME;
 	// ad_Launch_Flame (self, ad_org, ad_dir, ad_FLAME_RED, -1, -1, ad_SPEED_FLAME);
 	qc::ad_Launch_Flame (self, ad_org, ad_dir, qk::ad_FLAME_RED, -1.0f, -1.0f, qk::ad_SPEED_FLAME);
 	// self.ad_proj_attarc = self.ad_proj_attarc + 1;
@@ -557,7 +556,6 @@ void ad_deflect_flameframe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_deflect_flameframe);
-	float t0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -659,7 +657,7 @@ void ad_deflect_flameframe (Ent self)
 				if (qc::ad_HazardProjectile_CheckLimit (self, self->ad_attack_count) != 0.0f)
 				{
 					// if (ad_ai_checkmelee(ad_MONAI_RANGEDEFLECT,ad_FALSE) &&
-					t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_RANGEDEFLECT, 0.0f);
+					float t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_RANGEDEFLECT, 0.0f);
 					if (t0 != 0.0f)
 					{
 						// ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE)) {
@@ -690,7 +688,6 @@ void ad_deflect_fireplasma (Ent self, float ad_sideang)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_deflect_fireplasma);
-	glm::vec3 ad_org, ad_targ_org, ad_dir, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -709,12 +706,12 @@ void ad_deflect_fireplasma (Ent self, float ad_sideang)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_targ_org = self.ad_attack_track + '0 0 -16' + (v_right * (ad_sideang * 24));
-	ad_targ_org = (self->ad_attack_track + glm::vec3 (0.0f, 0.0f, -16.0f)) + (G->v_right * (ad_sideang * 24.0f));
+	glm::vec3 ad_targ_org = (self->ad_attack_track + glm::vec3 (0.0f, 0.0f, -16.0f)) + (G->v_right * (ad_sideang * 24.0f));
 	// ad_dir = normalize(ad_targ_org - self.origin);
-	ad_dir = qbi::normalize (ad_targ_org - self->origin);
+	glm::vec3 ad_dir = qbi::normalize (ad_targ_org - self->origin);
 	// ad_launch_plasma(ad_org, ad_dir, ad_CT_MONDEFLECTOR, self.ad_attack_speed);
 	qc::ad_launch_plasma (self, ad_org, ad_dir, qk::ad_CT_MONDEFLECTOR, self->ad_attack_speed);
 	// };
@@ -863,7 +860,6 @@ void ad_deflect_fire_rocket (Ent self, float ad_sideang)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_deflect_fire_rocket);
-	glm::vec3 ad_org, ad_torg, ad_dir, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -880,12 +876,12 @@ void ad_deflect_fire_rocket (Ent self, float ad_sideang)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_meleeoffset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_meleeoffset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_meleeoffset);
 	// ad_torg = self.ad_attack_track + (v_right * (ad_sideang * 24));
-	ad_torg = self->ad_attack_track + (G->v_right * (ad_sideang * 24.0f));
+	glm::vec3 ad_torg = self->ad_attack_track + (G->v_right * (ad_sideang * 24.0f));
 	// ad_dir = normalize(ad_torg - ad_org);
-	ad_dir = qbi::normalize (ad_torg - ad_org);
+	glm::vec3 ad_dir = qbi::normalize (ad_torg - ad_org);
 	// ad_Launch_Missile (ad_org, ad_dir, '0 0 0', ad_CT_PROJ_DEFLECT1, self.ad_attack_speed);
 	qc::ad_Launch_Missile (self, ad_org, ad_dir, glm::vec3 (0.0f, 0.0f, 0.0f), qk::ad_CT_PROJ_DEFLECT1, self->ad_attack_speed);
 	// };

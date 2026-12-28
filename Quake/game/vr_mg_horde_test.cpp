@@ -141,14 +141,11 @@ void MGH_Report ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_Report);
-	float t90;
-	float t0;
-	int p;
 	// entity p=VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// dprint(sprintf("mghordetest: map %s active %g wave %g waiting %g live %g\n",mapname,MGH_Active(),MGH_horde_ent.wave,MGH_horde_ent.wait,MGH_HordeGetMonstersAlive
-	t0 = qc::MGH_Active ();
-	t90 = qc::MGH_HordeGetMonstersAlive ();
+	float t0 = qc::MGH_Active ();
+	float t90 = qc::MGH_HordeGetMonstersAlive ();
 	bi::dprint (bi::sprintf (qstr::mghordetest_map_s_active_g_wave,
 	                         G->mapname,
 	                         t0,
@@ -205,23 +202,20 @@ void MGH_Unit ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_Unit);
 	float t1;
-	float savedflags, before, w, w2, id, id2;
-	int caller, p, manager, point, m, sp, item, rewardspawn, reward, power, runetest, t0;
-	glm::vec3 pos;
 	// entity caller=self, p=VR_Player(), manager=MGH_horde_ent;
-	caller = G->self.ofs ();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	manager = G->MGH_horde_ent.ofs ();
+	int caller = G->self.ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int manager = G->MGH_horde_ent.ofs ();
 	// VR_Test_Begin("mghordetest");
 	qc::VR_Test_Begin (qstr::mghordetest);
 	// manager.nextthink=0; manager.think=SUB_Null;
 	Ent (manager).set (&qfields::nextthink, 0.0f);
 	Ent (manager).set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// vector pos=p.origin; float savedflags=serverflags;
-	pos = E (p)->origin;
-	savedflags = G->serverflags;
+	glm::vec3 pos = E (p)->origin;
+	float savedflags = G->serverflags;
 	// entity point=spawn(); self=point; point.classname="info_monster_start"; setorigin(point,p.origin); info_monster_start();
-	point = bi::spawn ().ofs ();
+	int point = bi::spawn ().ofs ();
 	G->self = Ent (point);
 	Ent (point).set (&qfields::classname, qstr::info_monster_start);
 	bi::setorigin (Ent (point), E (p)->origin);
@@ -243,11 +237,11 @@ void MGH_Unit ()
 	qc::VR_Test_Check (float (!(float)((int)E (point)->spawnflags & (int)1.0f)), qstr::target_toggles_spawn_enabled);
 	bi::remove (Ent (point));
 	// float before=total_monsters;
-	before = G->total_monsters;
+	float before = G->total_monsters;
 	// self=manager; entity m=MGH_SpawnMonster("wizard",p.origin+'256 0 160','0 0 0'); self=m; MGH_MonsterStart();
 	G->self = Ent (manager);
-	m = qc::MGH_SpawnMonster (qstr::wizard, E (p)->origin + glm::vec3 (256.0f, 0.0f, 160.0f), glm::vec3 (0.0f, 0.0f, 0.0f))
-	        .ofs ();
+	int m = qc::MGH_SpawnMonster (qstr::wizard, E (p)->origin + glm::vec3 (256.0f, 0.0f, 160.0f), glm::vec3 (0.0f, 0.0f, 0.0f))
+	            .ofs ();
 	G->self = Ent (m);
 	qc::MGH_MonsterStart ();
 	// VR_Test_Check(m.classname=="monster_wizard" && (m.flags & FL_FLY) && m.max_health==80,"flying squad uses native VR scrag constructor");
@@ -299,22 +293,21 @@ void MGH_Unit ()
 	qc::MGH_horde_key_spend (qk::IT_KEY1);
 	qc::MGH_horde_key_spend (qk::IT_KEY1);
 	// VR_Test_Check(MGH_keys_silver==0 && !VR_ItemUtil_EntHasItem(p,IID_KEY1),"last key clears shared bit without underflow");
-	t0 = QI (G->MGH_keys_silver == 0.0f);
+	int t0 = QI (G->MGH_keys_silver == 0.0f);
 	if (t0)
 	{
 		t1 = !qc::VR_ItemUtil_EntHasItem (Ent (p), qk::IID_KEY1);
 	}
 	qc::VR_Test_Check (float (QF (t0) && t1), qstr::last_key_clears_shared_bit_without);
 	// entity sp=spawn(); self=sp; setorigin(sp,p.origin+'64 0 0'); MGH_SpawnAmmo();
-	sp = bi::spawn ().ofs ();
+	int sp = bi::spawn ().ofs ();
 	G->self = Ent (sp);
 	bi::setorigin (Ent (sp), E (p)->origin + glm::vec3 (64.0f, 0.0f, 0.0f));
 	qc::MGH_SpawnAmmo ();
 	// entity item=nextent(world); while(item && item.MGH_pickup_spawn!=sp) item=nextent(item);
-	item = bi::nextent (G->world).ofs ();
-	for (;;)
+	int item = bi::nextent (G->world).ofs ();
+	while (frame.turn ())
 	{
-		frame.loop ();
 		if (item)
 		{
 			t0 = QI (E (item)->MGH_pickup_spawn.ofs () != sp);
@@ -325,10 +318,10 @@ void MGH_Unit ()
 		item = bi::nextent (Ent (item)).ofs ();
 	}
 	// float w=p.weapon,w2=p.weapon2,id=p.weaponinst.wi_uid,id2=p.weaponinst2.wi_uid;
-	w = E (p)->weapon;
-	w2 = E (p)->weapon2;
-	id = E (E (p)->weaponinst)->wi_uid;
-	id2 = E (E (p)->weaponinst2)->wi_uid;
+	float w = E (p)->weapon;
+	float w2 = E (p)->weapon2;
+	float id = E (E (p)->weaponinst)->wi_uid;
+	float id2 = E (E (p)->weaponinst2)->wi_uid;
 	// p.ammo_shells=p.ammo_nails=p.ammo_rockets=p.ammo_cells=0;
 	Ent (p).set (&qfields::ammo_cells, 0.0f);
 	Ent (p).set (&qfields::ammo_rockets, 0.0f);
@@ -359,16 +352,15 @@ void MGH_Unit ()
 	qc::VR_Test_Check (float (QF (t0) && t1), qstr::shared_ammo_preserves_both_hand_weapons);
 	bi::remove (Ent (sp));
 	// entity rewardspawn=spawn(); setorigin(rewardspawn,p.origin+'64 64 0');
-	rewardspawn = bi::spawn ().ofs ();
+	int rewardspawn = bi::spawn ().ofs ();
 	bi::setorigin (Ent (rewardspawn), E (p)->origin + glm::vec3 (64.0f, 64.0f, 0.0f));
 	// self=rewardspawn; MGH_SpawnItem(); entity reward=nextent(world);
 	G->self = Ent (rewardspawn);
 	qc::MGH_SpawnItem ();
-	reward = bi::nextent (G->world).ofs ();
+	int reward = bi::nextent (G->world).ofs ();
 	// while(reward && reward.MGH_pickup_spawn!=rewardspawn) reward=nextent(reward);
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		if (reward)
 		{
 			t0 = QI (E (reward)->MGH_pickup_spawn.ofs () != rewardspawn);
@@ -413,10 +405,9 @@ void MGH_Unit ()
 	G->MGH_powerup_chance = 1.0f;
 	qc::MGH_horde_spawn_powerup ();
 	// entity power=nextent(world); while(power && !power.MGH_powerup_expire) power=nextent(power);
-	power = bi::nextent (G->world).ofs ();
-	for (;;)
+	int power = bi::nextent (G->world).ofs ();
+	while (frame.turn ())
 	{
-		frame.loop ();
 		if (power)
 		{
 			t0 = QI (!E (power)->MGH_powerup_expire);
@@ -442,7 +433,7 @@ void MGH_Unit ()
 	                          (E (p)->invincible_finished == (G->time + 30.0f))),
 	                   qstr::actual_powerup_grants_source_thirty);
 	// entity runetest=spawn(); self=runetest; runetest.spawnflags=2;
-	runetest = bi::spawn ().ofs ();
+	int runetest = bi::spawn ().ofs ();
 	G->self = Ent (runetest);
 	Ent (runetest).set (&qfields::spawnflags, 2.0f);
 	// serverflags=savedflags-(savedflags & 2); p.MGH_hunger_time=0;
@@ -485,22 +476,16 @@ void MGH_KillWave ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_KillWave);
-	float t90;
-	float count, t0;
 	int t1 = I (86274); // (read before written on a path: the VM's slot)
-	int p, e, next;
 	// entity p=VR_Player(),e=find(world,MGH_category,MGH_CATEGORY_MONSTER);
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	e = bi::find (G->world, fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int e = bi::find (G->world, fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
 	// float count=0; while(e) { entity next=find(e,MGH_category,MGH_CATEGORY_MONSTER); if(e.health>0 && e.classname!="monster_zombie") { e.health=0; Killed(e,p); coun
-	count = 0.0f;
-	for (;;)
+	float count = 0.0f;
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
-		next = bi::find (Ent (e), fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
-		t0 = E (e)->health > 0.0f;
+		int next = bi::find (Ent (e), fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
+		float t0 = E (e)->health > 0.0f;
 		if (QI (t0))
 		{
 			t1 = QI (QCPP_SNE (E (e)->classname, qstr::monster_zombie));
@@ -514,7 +499,7 @@ void MGH_KillWave ()
 		e = next;
 	}
 	// dprint(sprintf("mghordetest: actual killed %g wave %g live %g\n",count,MGH_horde_ent.wave,MGH_HordeGetMonstersAlive()));
-	t90 = qc::MGH_HordeGetMonstersAlive ();
+	float t90 = qc::MGH_HordeGetMonstersAlive ();
 	bi::dprint (bi::sprintf (qstr::mghordetest_actual_killed_g_wave_g, count, E (G->MGH_horde_ent)->wave, t90));
 	// };
 }
@@ -524,11 +509,8 @@ void MGH_TestMonitor ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_TestMonitor);
-	float t90;
-	float fresh;
-	int manager, cat, e;
 	// entity manager=MGH_horde_ent; if(!manager) return;
-	manager = G->MGH_horde_ent.ofs ();
+	int manager = G->MGH_horde_ent.ofs ();
 	if (!manager)
 	{
 		return;
@@ -539,7 +521,7 @@ void MGH_TestMonitor ()
 		// MGH_test_wave=manager.wave;
 		G->MGH_test_wave = E (manager)->wave;
 		// dprint(sprintf("mghordewave: wave %g skill %g players %g army %g squads %g/%g/%g\n",manager.wave,skill,MGH_HordeGetPlayersAlive(),manager.army,manager.fodder,ma
-		t90 = qc::MGH_HordeGetPlayersAlive ();
+		float t90 = qc::MGH_HordeGetPlayersAlive ();
 		bi::dprint (bi::sprintf (qstr::mghordewave_wave_g_skill_g_players,
 		                         E (manager)->wave,
 		                         G->skill,
@@ -550,7 +532,7 @@ void MGH_TestMonitor ()
 		                         E (manager)->bosses));
 	}
 	// string cat="other";
-	cat = qstr::other.id ();
+	int cat = qstr::other.id ();
 	// if(manager.fodder<MGH_test_fodder) cat="fodder"; else if(manager.elites<MGH_test_elites) cat="elite"; else if(manager.bosses<MGH_test_bosses) cat="boss";
 	if (E (manager)->fodder < G->MGH_test_fodder)
 	{
@@ -565,14 +547,11 @@ void MGH_TestMonitor ()
 		cat = qstr::boss.id ();
 	}
 	// float fresh=FALSE; entity e=find(world,MGH_category,MGH_CATEGORY_MONSTER);
-	fresh = 0.0f;
-	e = bi::find (G->world, fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
+	float fresh = 0.0f;
+	int e = bi::find (G->world, fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
 	// while(e) {
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(!e.MGH_test_seen) {
 		if (!QI (E (e)->MGH_test_seen))
 		{

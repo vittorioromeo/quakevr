@@ -37,14 +37,12 @@ void push_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::push_use);
-	float x, y;
-	glm::vec3 delta;
 	// makevectors(other.angles);
 	bi::makevectors (E (G->other)->angles);
 	// x = fabs(other.velocity_x);
-	x = qbi::fabs (E (G->other)->velocity.x);
+	float x = qbi::fabs (E (G->other)->velocity.x);
 	// y = fabs(other.velocity_y);
-	y = qbi::fabs (E (G->other)->velocity.y);
+	float y = qbi::fabs (E (G->other)->velocity.y);
 	// dprint(ftos(x));
 	// dprint(", ");
 	// dprint(ftos(y));
@@ -86,7 +84,7 @@ void push_use (Ent self)
 			// delta = self.origin - self.oldorigin;
 		}
 	}
-	delta = self->origin - self->oldorigin;
+	glm::vec3 delta = self->origin - self->oldorigin;
 	// setorigin(self.owner, self.owner.oldorigin + delta);
 	bi::setorigin (self->owner, E (self->owner)->oldorigin + delta);
 	// };
@@ -100,8 +98,6 @@ void func_pushable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_pushable);
-	int new_;
-	glm::vec3 newsize;
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';
@@ -121,7 +117,7 @@ void func_pushable (Ent self)
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// new = spawn();
-	new_ = bi::spawn ().ofs ();
+	int new_ = bi::spawn ().ofs ();
 	// new.owner = self;
 	Ent (new_).set (&qfields::owner, self);
 	// new.mangle = self.mangle;
@@ -137,7 +133,7 @@ void func_pushable (Ent self)
 	// new.origin = (self.mins + self.maxs) * 0.5 + '0 0 1';
 	Ent (new_).set (&qfields::origin, ((self->mins + self->maxs) * 0.5f) + glm::vec3 (0.0f, 0.0f, 1.0f));
 	// newsize = (self.maxs - self.mins) * 0.5;
-	newsize = (self->maxs - self->mins) * 0.5f;
+	glm::vec3 newsize = (self->maxs - self->mins) * 0.5f;
 	// new.mins = '-1 -1 0' - newsize;
 	Ent (new_).set (&qfields::mins, glm::vec3 (-1.0f, -1.0f, 0.0f) - newsize);
 	// new.maxs = '1 1 -2' + newsize;

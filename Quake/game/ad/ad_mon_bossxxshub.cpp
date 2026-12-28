@@ -79,7 +79,6 @@ float ad_xxshub_FindTarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_FindTarget);
-	int ad_client;
 	// if (self.health < 1) return ad_FALSE;
 	if (self->health < 1.0f)
 	{
@@ -96,7 +95,7 @@ float ad_xxshub_FindTarget (Ent self)
 		return 0.0f;
 	}
 	// ad_client = checkclient ();
-	ad_client = bi::checkclient ().ofs ();
+	int ad_client = bi::checkclient ().ofs ();
 	// if (!ad_client) return ad_FALSE;
 	if (!ad_client)
 	{
@@ -349,26 +348,25 @@ void ad_xxshub_shakeattack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_shakeattack);
-	glm::vec3 ad_org, ad_dir, ad_ang, ad_avel, v0;
 	// self.ad_attack_speed = self.ad_pos3_x;
 	self.set (&qfields::ad_attack_speed, self->ad_pos3.x);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.dest2);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->dest2);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->dest2);
 	// ad_ang = '0 0 0';
-	ad_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ad_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ad_ang_y = rint(random()*360);
 	ad_ang.y = qbi::rint (qbi::random () * 360.0f);
 	// makevectors(ad_ang);
 	bi::makevectors (ad_ang);
 	// ad_dir = v_forward * self.ad_attack_speed;
-	ad_dir = G->v_forward * self->ad_attack_speed;
+	glm::vec3 ad_dir = G->v_forward * self->ad_attack_speed;
 	// ad_dir_z = self.ad_pos3_y;
 	ad_dir.z = self->ad_pos3.y;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+	glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_SHUB2);
 	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_SHUB2);
 	// };
@@ -523,7 +521,6 @@ void ad_xxshub_deathframe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_xxshub_deathframe);
-	int t1;
 	// self.ad_pos3 = ad_vecrand(100,100,ad_TRUE);
 	self.set (&qfields::ad_pos3, qc::ad_vecrand (100.0f, 100.0f, 1.0f));
 	// self.ad_pos3_z = 128 + random()*128;
@@ -537,8 +534,7 @@ void ad_xxshub_deathframe (Ent self)
 		qc::ad_SpawnExplosion (qk::ad_EXPLODE_MED, self->origin + self->ad_pos3, Str (G->ad_SOUND_REXP3));
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
-	t1 = QCPP_ADDRESS (self, fld::ad_walkframe, 603473);
-	QCPP_STOREP (t1, QI (self->ad_walkframe + 1.0f));
+	QSETF (self, fld::ad_walkframe, 603473, self->ad_walkframe + 1.0f);
 	// if (self.ad_walkframe > 15 && self.count < 3) {
 	if ((self->ad_walkframe > 15.0f) && (self->count < 3.0f))
 	{

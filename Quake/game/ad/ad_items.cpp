@@ -590,7 +590,6 @@ void ad_alphafade_item_respawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_alphafade_item_respawn);
-	float t0;
 	// if (self.waitmin > time) {
 	if (E (G->self)->waitmin > G->time)
 	{
@@ -602,7 +601,7 @@ void ad_alphafade_item_respawn ()
 		if (E (E (G->self)->ad_respawn_part)->ad_part_style == qk::ad_PARTICLE_STYLE_RESPAWN)
 		{
 			// self.ad_respawn_part.ad_part_limit = rint(ad_RESPAWN_PARTICLES * self.speed);
-			t0 = E (G->self)->ad_respawn_part.bits ();
+			float t0 = E (G->self)->ad_respawn_part.bits ();
 			Ent (QI (t0)).set (&qfields::ad_part_limit, qbi::rint (qk::ad_RESPAWN_PARTICLES * E (G->self)->speed));
 		}
 		// self.think = ad_alphafade_item_respawn;
@@ -622,7 +621,6 @@ void ad_start_item_respawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_start_item_respawn);
-	int t90;
 	// if (self.waitmin > time) return;
 	if (E (G->self)->waitmin > G->time)
 	{
@@ -695,8 +693,8 @@ void ad_start_item_respawn ()
 				}
 				else
 				{
-					t90 = qc::ad_spawn_pemitter (G->self, G->self, qk::ad_PARTICLE_STYLE_RESPAWN, qk::ad_PARTICLE_START_ON)
-					          .ofs ();
+					int t90 = qc::ad_spawn_pemitter (G->self, G->self, qk::ad_PARTICLE_STYLE_RESPAWN, qk::ad_PARTICLE_START_ON)
+					              .ofs ();
 					game::self ().set (&qfields::ad_respawn_part, Ent (t90));
 					// ad_alphafade_item_respawn();
 				}
@@ -804,8 +802,6 @@ void ad_item_restore ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_restore);
 	const Ent self = game::self ();
-	float t1;
-	float t0;
 	// if (VR_AD_BackpackRestore()) return;
 	if (qc::VR_AD_BackpackRestore () != 0.0f)
 	{
@@ -836,7 +832,7 @@ void ad_item_restore ()
 			// if (self.ad_frame_box <= 0) self.ad_attachment.frame = rint(1 + random()*6);
 			if (self->ad_frame_box <= 0.0f)
 			{
-				t0 = self->ad_attachment.bits ();
+				float t0 = self->ad_attachment.bits ();
 				Ent (QI (t0)).set (&qfields::frame, qbi::rint (1.0f + (qbi::random () * 6.0f)));
 				// else if (self.ad_frame_box > 7) self.ad_frame_box = 1;
 			}
@@ -876,8 +872,7 @@ void ad_item_restore ()
 			// if (self.ad_frame_box > 0) self.frame = self.ad_frame_box;
 			if (self->ad_frame_box > 0.0f)
 			{
-				t1 = QF (QCPP_ADDRESS (G->self, fld::frame, 498232));
-				QCPP_STOREP (QI (t1), QI (self->ad_frame_box));
+				QSETF (G->self, fld::frame, 498232, self->ad_frame_box);
 			}
 			// if (self.ad_item_flrcheck > 0 || self.ad_item_skinanim > 0) {
 		}
@@ -897,9 +892,6 @@ void ad_item_delay ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_delay);
-	int t91;
-	float t0;
-	int t1;
 	// if (self.ad_touchedvoid) {ad_entity_hide(self); return;}
 	if (E (G->self)->ad_touchedvoid != 0.0f)
 	{
@@ -948,8 +940,7 @@ void ad_item_delay ()
 		// self.velocity = '0 0 0';
 		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.origin_z = self.origin_z + 6;
-		t1 = QCPP_ADDRESS (G->self, fld::origin_z, 498299);
-		QCPP_STOREP (t1, QI (E (G->self)->origin.z + 6.0f));
+		QSETF (G->self, fld::origin_z, 498299, E (G->self)->origin.z + 6.0f);
 		// if (!droptofloor()) {
 		if (!QI (bi::droptofloor ()))
 		{
@@ -985,17 +976,13 @@ void ad_item_delay ()
 		// self.velocity = v_forward * self.ad_item_tossvel;
 		game::self ().set (&qfields::velocity, G->v_forward * E (G->self)->ad_item_tossvel);
 		// self.velocity_z = self.velocity_z + self.ad_item_tossvel;
-		t0 = E (G->self)->velocity.z + E (G->self)->ad_item_tossvel;
-		t1 = QCPP_ADDRESS (G->self, fld::velocity_z, 498348);
-		QCPP_STOREP (t1, QI (t0));
+		QSETF (G->self, fld::velocity_z, 498348, E (G->self)->velocity.z + E (G->self)->ad_item_tossvel);
 	}
 	// if (self.ad_item_flrcheck > 0) {
 	if (E (G->self)->ad_item_flrcheck > 0.0f)
 	{
 		// self.ad_item_flrcheck = fabs(self.mins_z) + 16;
-		t0 = qbi::fabs (E (G->self)->mins.z) + 16.0f;
-		t1 = QCPP_ADDRESS (G->self, fld::ad_item_flrcheck, 498356);
-		QCPP_STOREP (t1, QI (t0));
+		QSETF (G->self, fld::ad_item_flrcheck, 498356, qbi::fabs (E (G->self)->mins.z) + 16.0f);
 	}
 	// if (ad_query_configflag(ad_SVR_PARTICLES) == ad_SVR_PARTICLES) {
 	if (qc::ad_query_configflag (qk::ad_SVR_PARTICLES) == qk::ad_SVR_PARTICLES)
@@ -1004,7 +991,7 @@ void ad_item_delay ()
 		if (!(float)((int)E (G->self)->spawnflags & (int)qk::ad_ITEM_NOEFFECTS) && (E (G->self)->ad_part_active > 0.0f))
 		{
 			// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
-			t91 = qc::ad_spawn_pemitter (G->self, G->self, E (G->self)->ad_part_active, qk::ad_PARTICLE_START_ON).ofs ();
+			int t91 = qc::ad_spawn_pemitter (G->self, G->self, E (G->self)->ad_part_active, qk::ad_PARTICLE_START_ON).ofs ();
 			game::self ().set (&qfields::ad_part_emitter, Ent (t91));
 		}
 		// self.oldorigin = self.origin;
@@ -1149,22 +1136,19 @@ void ad_item_start ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_start);
 	const Ent self = game::self ();
-	int t1;
 	// self.oldorigin = self.origin;  // Save origin
 	self.set (&qfields::oldorigin, self->origin);
 	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// self.flags = self.flags | ad_FL_ITEM;
-	t1 = QCPP_ADDRESS (G->self, fld::flags, 498505);
-	QCPP_STOREP (t1, QI ((float)((int)self->flags | (int)qk::FL_ITEM)));
+	QSETF (G->self, fld::flags, 498505, (float)((int)self->flags | (int)qk::FL_ITEM));
 	// if (self.effects) {
 	if (self->effects != 0.0f)
 	{
 		// dprint("\b[ITEM]\b Effects flag active\n");
 		bi::dprint (qstr::effects_flag_active_nl);
 		// self.ad_savedeffects = self.effects;
-		t1 = QCPP_ADDRESS (G->self, fld::ad_savedeffects, 498513);
-		QCPP_STOREP (t1, QI (self->effects));
+		QSETF (G->self, fld::ad_savedeffects, 498513, self->effects);
 	}
 	// self.effects = 0;
 	self.set (&qfields::effects, 0.0f);
@@ -1255,7 +1239,6 @@ float ad_T_Heal (Ent ad_targ, float ad_t_healamount, float ad_ignore)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_T_Heal);
-	float t1;
 	// if (ad_targ.health <= 0) return ad_FALSE;
 	if (E (ad_targ)->health <= 0.0f)
 	{
@@ -1269,8 +1252,7 @@ float ad_T_Heal (Ent ad_targ, float ad_t_healamount, float ad_ignore)
 	// ad_t_healamount = ceil(ad_t_healamount);
 	ad_t_healamount = qbi::ceil (ad_t_healamount);
 	// ad_targ.health = ad_targ.health + ad_t_healamount;
-	t1 = QF (QCPP_ADDRESS (ad_targ, fld::health, 498609));
-	QCPP_STOREP (QI (t1), QI (E (ad_targ)->health + ad_t_healamount));
+	QSETF (ad_targ, fld::health, 498609, E (ad_targ)->health + ad_t_healamount);
 	// if ((!ad_ignore) && (ad_targ.health >= other.max_health))
 	if (!ad_ignore && E (ad_targ)->health >= E (G->other)->max_health)
 	{
@@ -1579,11 +1561,10 @@ float ad_armor_pickupcondition (Ent ad_armplayer, Ent ad_armitem)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_armor_pickupcondition);
-	float ad_arm1, ad_arm2;
 	// ad_arm1 = ad_armplayer.armortype * ad_armplayer.armorvalue;
-	ad_arm1 = E (ad_armplayer)->armortype * E (ad_armplayer)->armorvalue;
+	float ad_arm1 = E (ad_armplayer)->armortype * E (ad_armplayer)->armorvalue;
 	// ad_arm2 = ad_armitem.armortype * ad_armitem.armorvalue;
-	ad_arm2 = E (ad_armitem)->armortype * E (ad_armitem)->armorvalue;
+	float ad_arm2 = E (ad_armitem)->armortype * E (ad_armitem)->armorvalue;
 	// if (ad_arm1 >= ad_arm2) return ad_TRUE;
 	if (ad_arm1 >= ad_arm2)
 	{
@@ -1883,11 +1864,10 @@ float ad_DM_RankForWeapon (float ad_w)
 void ad_DM_Weapon (Ent self, float, float ad_new)
 {
 	const FnFrame frame (fnum::ad_DM_Weapon);
-	float ad_oldrank, ad_newrank;
 	// ad_oldrank = ad_DM_RankForWeapon (self.weapon);
-	ad_oldrank = qc::ad_DM_RankForWeapon (self->weapon);
+	float ad_oldrank = qc::ad_DM_RankForWeapon (self->weapon);
 	// ad_newrank = ad_DM_RankForWeapon (ad_new);
-	ad_newrank = qc::ad_DM_RankForWeapon (ad_new);
+	float ad_newrank = qc::ad_DM_RankForWeapon (ad_new);
 	// if ( ad_newrank < ad_oldrank ) self.weapon = ad_new;
 	if (ad_newrank < ad_oldrank)
 	{
@@ -1929,18 +1909,17 @@ void ad_weapon_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_weapon_touch);
-	float t1;
-	float ad_pickupweapon, ad_pickupmodweapon, ad_pickupammo, ad_moditem, t0;
+	float ad_pickupammo;
 	// if (VR_AD_WeaponTouch()) return;
 	if (qc::VR_AD_WeaponTouch (game::self ()) != 0.0f)
 	{
 		return;
 	}
 	// ad_pickupweapon = ad_pickupmodweapon = ad_IT_NOWEAPON;
-	ad_pickupmodweapon = 0.0f;
-	ad_pickupweapon = 0.0f;
+	float ad_pickupmodweapon = 0.0f;
+	float ad_pickupweapon = 0.0f;
 	// ad_moditem = ad_FALSE;
-	ad_moditem = 0.0f;
+	float ad_moditem = 0.0f;
 	// if (self.ad_classtype == ad_CT_UPGRADE_AXE) {
 	if (E (G->self)->ad_classtype == qk::ad_CT_UPGRADE_AXE)
 	{
@@ -1950,9 +1929,10 @@ void ad_weapon_touch ()
 			// sprint (other, "Removing Grapple Hook!\n");
 			qc::sprint (G->other, qstr::removing_grapple_hook_nl);
 			// other.ad_moditems = other.ad_moditems - (other.ad_moditems & ad_IT_UPGRADE_GHOOK);
-			t0 = E (G->other)->ad_moditems - (float)((int)E (G->other)->ad_moditems & (int)qk::ad_IT_UPGRADE_GHOOK);
-			t1 = QF (QCPP_ADDRESS (G->other, fld::ad_moditems, 499179));
-			QCPP_STOREP (QI (t1), QI (t0));
+			QSETF (G->other,
+			       fld::ad_moditems,
+			       499179,
+			       E (G->other)->ad_moditems - (float)((int)E (G->other)->ad_moditems & (int)qk::ad_IT_UPGRADE_GHOOK));
 		}
 		// ad_pickupweapon = ad_IT_AXE;
 		ad_pickupweapon = qk::IT_AXE;
@@ -1977,9 +1957,10 @@ void ad_weapon_touch ()
 			// sprint (other, "Removing Shadow Axe!\n");
 			qc::sprint (G->other, qstr::removing_shadow_axe_nl);
 			// other.ad_moditems = other.ad_moditems - (other.ad_moditems & ad_IT_UPGRADE_AXE);
-			t0 = E (G->other)->ad_moditems - (float)((int)E (G->other)->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE);
-			t1 = QF (QCPP_ADDRESS (G->other, fld::ad_moditems, 499209));
-			QCPP_STOREP (QI (t1), QI (t0));
+			QSETF (G->other,
+			       fld::ad_moditems,
+			       499209,
+			       E (G->other)->ad_moditems - (float)((int)E (G->other)->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE));
 			// ad_update_configflag(ad_SVR_UPDAXE, ad_FALSE);
 			qc::ad_update_configflag (qk::ad_SVR_UPDAXE, 0.0f);
 		}
@@ -2339,9 +2320,7 @@ void ad_weapon_touch ()
 		return;
 		// self.ad_aused = self.ad_aused + self.aflag;
 	}
-	t0 = E (G->self)->ad_aused + E (G->self)->aflag;
-	t1 = QF (QCPP_ADDRESS (G->self, fld::ad_aused, 499532));
-	QCPP_STOREP (QI (t1), QI (t0));
+	QSETF (G->self, fld::ad_aused, 499532, E (G->self)->ad_aused + E (G->self)->aflag);
 	// if (self.ad_classtype == ad_CT_UPGRADE_AXE && other.ad_moditems & ad_IT_UPGRADE_AXE)
 	if (E (G->self)->ad_classtype == qk::ad_CT_UPGRADE_AXE &&
 	    (float)((int)E (G->other)->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE))
@@ -3081,8 +3060,6 @@ void ad_ammo_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ammo_touch);
-	float t90;
-	float ad_best;
 	// if (VR_Run_RefusesEnt(self)) return; // QVR: Melee Only, no rounds (vr_run_meleeonly.qc)
 	if (qc::VR_Run_RefusesEnt (G->self) != 0.0f)
 	{
@@ -3138,12 +3115,12 @@ void ad_ammo_touch ()
 	// ad_ammo_touchrandomizer();
 	qc::ad_ammo_touchrandomizer ();
 	// ad_best = ad_W_BestWeapon(other);
-	ad_best = qc::ad_W_BestWeapon (G->other);
+	float ad_best = qc::ad_W_BestWeapon (G->other);
 	// if ( other.weapon == ad_best ) {
 	if (E (G->other)->weapon == ad_best)
 	{
 		// other.weapon = ad_W_BestWeapon(other);
-		t90 = qc::ad_W_BestWeapon (G->other);
+		float t90 = qc::ad_W_BestWeapon (G->other);
 		G->other.set (&qfields::weapon, t90);
 		// ad_W_SetCurrentAmmo (other);
 		qc::ad_W_SetCurrentAmmo (G->other);
@@ -3669,7 +3646,6 @@ void ad_key_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_key_touch);
-	float t0, t1;
 	// if (ad_key_pickupcondition(other, self)) return;
 	if (qc::ad_key_pickupcondition (G->other, G->self) != 0.0f)
 	{
@@ -3700,8 +3676,7 @@ void ad_key_touch ()
 			// other.ad_ckeyname1 = self.netname;
 			G->other.set (&qfields::ad_ckeyname1, E (G->self)->netname);
 			// other.ad_ckeyskin1 = self.ad_ckeyhudskin;
-			t1 = QF (QCPP_ADDRESS (G->other, fld::ad_ckeyskin1, 500720));
-			QCPP_STOREP (QI (t1), QI (E (G->self)->ad_ckeyhudskin));
+			QSETF (G->other, fld::ad_ckeyskin1, 500720, E (G->self)->ad_ckeyhudskin);
 			// else if (self.ad_moditems & ad_IT_CKEY2) {
 		}
 		else if ((float)((int)E (G->self)->ad_moditems & (int)qk::ad_IT_CKEY2) != 0.0f)
@@ -3709,8 +3684,7 @@ void ad_key_touch ()
 			// other.ad_ckeyname2 = self.netname;
 			G->other.set (&qfields::ad_ckeyname2, E (G->self)->netname);
 			// other.ad_ckeyskin2 = self.ad_ckeyhudskin;
-			t1 = QF (QCPP_ADDRESS (G->other, fld::ad_ckeyskin2, 500731));
-			QCPP_STOREP (QI (t1), QI (E (G->self)->ad_ckeyhudskin));
+			QSETF (G->other, fld::ad_ckeyskin2, 500731, E (G->self)->ad_ckeyhudskin);
 			// else if (self.ad_moditems & ad_IT_CKEY3) {
 		}
 		else if ((float)((int)E (G->self)->ad_moditems & (int)qk::ad_IT_CKEY3) != 0.0f)
@@ -3718,8 +3692,7 @@ void ad_key_touch ()
 			// other.ad_ckeyname3 = self.netname;
 			G->other.set (&qfields::ad_ckeyname3, E (G->self)->netname);
 			// other.ad_ckeyskin3 = self.ad_ckeyhudskin;
-			t1 = QF (QCPP_ADDRESS (G->other, fld::ad_ckeyskin3, 500742));
-			QCPP_STOREP (QI (t1), QI (E (G->self)->ad_ckeyhudskin));
+			QSETF (G->other, fld::ad_ckeyskin3, 500742, E (G->self)->ad_ckeyhudskin);
 			// else {
 			// other.ad_ckeyname4 = self.netname;
 		}
@@ -3727,16 +3700,13 @@ void ad_key_touch ()
 		{
 			G->other.set (&qfields::ad_ckeyname4, E (G->self)->netname);
 			// other.ad_ckeyskin4 = self.ad_ckeyhudskin;
-			t1 = QF (QCPP_ADDRESS (G->other, fld::ad_ckeyskin4, 500749));
-			QCPP_STOREP (QI (t1), QI (E (G->self)->ad_ckeyhudskin));
+			QSETF (G->other, fld::ad_ckeyskin4, 500749, E (G->self)->ad_ckeyhudskin);
 			// else other.items = other.items | self.items;
 		}
 	}
 	else
 	{
-		t0 = (float)((int)E (G->other)->items | (int)E (G->self)->items);
-		t1 = QF (QCPP_ADDRESS (G->other, fld::items, 500755));
-		QCPP_STOREP (QI (t1), QI (t0));
+		QSETF (G->other, fld::items, 500755, (float)((int)E (G->other)->items | (int)E (G->self)->items));
 		// if (coop > 0 && self.ad_respawn_time > 0) {
 	}
 	if ((G->coop > 0.0f) && (E (G->self)->ad_respawn_time > 0.0f))
@@ -3744,8 +3714,7 @@ void ad_key_touch ()
 		// self.ad_respawn_time = ad_RESPAWN_COOP;
 		game::self ().set (&qfields::ad_respawn_time, qk::ad_RESPAWN_COOP);
 		// self.spawnflags = self.spawnflags | ad_ITEM_RESPAWN;
-		t1 = QF (QCPP_ADDRESS (G->self, fld::spawnflags, 500767));
-		QCPP_STOREP (QI (t1), QI ((float)((int)E (G->self)->spawnflags | (int)qk::ad_ITEM_RESPAWN)));
+		QSETF (G->self, fld::spawnflags, 500767, (float)((int)E (G->self)->spawnflags | (int)qk::ad_ITEM_RESPAWN));
 	}
 	// ad_activator = other;
 	G->ad_activator = G->other;
@@ -4527,7 +4496,6 @@ void ad_artifact_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_artifact_touch);
-	float t0;
 	// if (self.ad_classtype == ad_CT_ARTINVS) {
 	if (E (G->self)->ad_classtype == qk::ad_CT_ARTINVS)
 	{
@@ -4811,7 +4779,7 @@ void ad_artifact_touch ()
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// other.items = other.items | VR_AD_ArtifactItems(self);
-	t0 = E (G->other)->items;
+	float t0 = E (G->other)->items;
 	t0 = (float)((int)t0 | (int)qc::VR_AD_ArtifactItems (G->self));
 	G->other.set (&qfields::items, t0);
 	// other.ad_moditems = other.ad_moditems | self.ad_moditems;
@@ -4840,7 +4808,6 @@ void ad_artifact_setup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_artifact_setup);
 	const Ent self = game::self ();
-	int t1;
 	// self.ad_touch2 = ad_artifact_touch;
 	self.set (&qfields::ad_touch2, game::Fn (fnum::ad_artifact_touch));
 	// self.ad_classgroup = ad_CG_ARTIFACT;
@@ -4865,8 +4832,7 @@ void ad_artifact_setup ()
 		self.set (&qfields::ad_exactskin, 0.0f);
 	}
 	// self.skin = self.ad_exactskin;
-	t1 = QCPP_ADDRESS (G->self, fld::skin, 501796);
-	QCPP_STOREP (t1, QI (self->ad_exactskin));
+	QSETF (G->self, fld::skin, 501796, self->ad_exactskin);
 	// if (self.ad_respawn_time == 0) {
 	if (self->ad_respawn_time == 0.0f)
 	{
@@ -5528,8 +5494,7 @@ void ad_BackpackTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_BackpackTouch);
-	float t100;
-	float ad_pickupweapon, ad_acount, t0, t1;
+	float ad_pickupweapon;
 	int ad_s;
 	// if (VR_Run_RefusesEnt(self)) return; // QVR: Melee Only, its rounds left in it (vr_run_meleeonly.qc)
 	if (qc::VR_Run_RefusesEnt (G->self) != 0.0f)
@@ -5537,7 +5502,7 @@ void ad_BackpackTouch ()
 		return;
 	}
 	// ad_acount = 0;
-	ad_acount = 0.0f;
+	float ad_acount = 0.0f;
 	// sprint (other, "You get ");
 	qc::sprint (G->other, qstr::you_get);
 	// if (coop > 0) {
@@ -5676,8 +5641,8 @@ void ad_BackpackTouch ()
 	}
 	else
 	{
-		t0 = (float)((int)E (G->self)->items & (int)qk::IT_LIGHTNING);
-		t1 = t0 != 0.0f;
+		float t0 = (float)((int)E (G->self)->items & (int)qk::IT_LIGHTNING);
+		float t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
 			t1 = (float)((int)E (G->self)->ad_moditems & (int)qk::ad_IT_UPGRADE_LG);
@@ -6101,7 +6066,7 @@ void ad_BackpackTouch ()
 	// if (deathmatch) other.weapon = ad_W_BestWeapon(other);
 	if (G->deathmatch != 0.0f)
 	{
-		t100 = qc::ad_W_BestWeapon (G->other);
+		float t100 = qc::ad_W_BestWeapon (G->other);
 		G->other.set (&qfields::weapon, t100);
 	}
 	// ad_W_SetCurrentAmmo (other);
@@ -6132,8 +6097,6 @@ void ad_DropBackpack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_DropBackpack);
 	const Ent self = game::self ();
-	float t1;
-	int ad_item;
 	// if (self.ad_classtype != ad_CT_PLAYER) {
 	if (self->ad_classtype != qk::ad_CT_PLAYER)
 	{
@@ -6145,7 +6108,7 @@ void ad_DropBackpack ()
 		}
 		// ad_item = spawn();
 	}
-	ad_item = bi::spawn ().ofs ();
+	int ad_item = bi::spawn ().ofs ();
 	// ad_item.ad_classtype = ad_CT_AMMODROPPACK;
 	Ent (ad_item).set (&qfields::ad_classtype, qk::ad_CT_AMMODROPPACK);
 	// ad_item.ad_classgroup = ad_CG_AMMOITEM;
@@ -6172,8 +6135,7 @@ void ad_DropBackpack ()
 		// ad_item.ammo_rockets = self.ammo_rockets;
 		Ent (ad_item).set (&qfields::ammo_rockets, self->ammo_rockets);
 		// ad_item.ammo_cells = self.ammo_cells;
-		t1 = QF (QCPP_ADDRESS (ad_item, fld::ammo_cells, 503323));
-		QCPP_STOREP (QI (t1), QI (self->ammo_cells));
+		QSETF (ad_item, fld::ammo_cells, 503323, self->ammo_cells);
 		// ad_item.items = ad_item.ad_moditems = ad_item.ad_customkey = 0;
 	}
 	Ent (ad_item).set (&qfields::ad_customkey, 0.0f);
@@ -6413,7 +6375,6 @@ void ad_item_backpack_setup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_backpack_setup);
 	const Ent self = game::self ();
-	float t1;
 	// self.netname = "";
 	self.set (&qfields::netname, qstr::empty);
 	// self.origin = self.origin + '0 0 12';
@@ -6456,8 +6417,7 @@ void ad_item_backpack_setup ()
 		self.set (&qfields::ad_exactskin, 0.0f);
 	}
 	// self.skin = self.ad_exactskin;
-	t1 = QF (QCPP_ADDRESS (G->self, fld::skin, 503659));
-	QCPP_STOREP (QI (t1), QI (self->ad_exactskin));
+	QSETF (G->self, fld::skin, 503659, self->ad_exactskin);
 	// if (self.spawnflags & ad_BACKPACK_SHELLS) self.ammo_shells = -1;
 	if ((float)((int)self->spawnflags & (int)qk::ad_BACKPACK_SHELLS) != 0.0f)
 	{
@@ -6688,14 +6648,13 @@ void ad_DropHealthpack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_DropHealthpack);
-	int ad_item;
 	// if (ad_healthcache <= 0) return;
 	if (G->ad_healthcache <= 0.0f)
 	{
 		return;
 	}
 	// ad_item = spawn();
-	ad_item = bi::spawn ().ofs ();
+	int ad_item = bi::spawn ().ofs ();
 	// ad_item.ad_classgroup = ad_CG_HEALTH;
 	Ent (ad_item).set (&qfields::ad_classgroup, qk::ad_CG_HEALTH);
 	// ad_item.classname = "item_health";

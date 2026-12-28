@@ -84,10 +84,8 @@ Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AS_Gib);
-	float gs;
-	int g_;
 	// entity g = spawn();
-	g_ = bi::spawn ().ofs ();
+	int g_ = bi::spawn ().ofs ();
 	// setmodel(g, "progs/gib1.mdl");
 	bi::setmodel (Ent (g_), qstr::progs_gib1_mdl);
 	// setsize(g, '0 0 0', '0 0 0');
@@ -116,7 +114,7 @@ Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 		// VR_Gib_Released(g, vlen(g.velocity), cVR_OffHand);
 		qc::VR_Gib_Released (Ent (g_), qbi::vlen (E (g_)->velocity), qk::cVR_OffHand);
 		// float gs = (g.gravity > 0) ? g.gravity : 1;
-		gs = E (g_)->gravity > 0.0f ? E (g_)->gravity : 1.0f;
+		float gs = E (g_)->gravity > 0.0f ? E (g_)->gravity : 1.0f;
 		// setorigin(g, g.origin - '0 0 1' * VR_AS_RISE);
 		bi::setorigin (Ent (g_), E (g_)->origin - glm::vec3 (0.0f, 0.0f, 20.0f));
 		// g.velocity = '0 0 1' * sqrt(2 * cvar_hget(cvarh_sv_gravity) * gs * VR_AS_RISE);
@@ -136,22 +134,21 @@ void VR_AS_Frame (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AS_Frame);
 	float t10 = F (85795); // (read before written on a path: the VM's slot)
-	float t, cm, speed, on, want, t0, t4;
-	int p, b, g_, what, ternary_77521;
-	glm::vec3 at, mid, move, v3;
+	int ternary_77521;
+	glm::vec3 move, v3;
 	// entity p = self;
-	p = self.ofs ();
+	int p = self.ofs ();
 	// float t = time - vr_et_t0;
-	t = G->time - G->vr_et_t0;
+	float t = G->time - G->vr_et_t0;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
+	int b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	// float cm = VRMetersToUnits();
-	cm = qc::VRMetersToUnits ();
+	float cm = qc::VRMetersToUnits ();
 	// if(vr_et_s == 0 && VR_HandGrabUtil_IsHandGrabbing(p, cVR_MainHand))
-	t0 = G->vr_et_s == 0.0f;
+	float t0 = G->vr_et_s == 0.0f;
 	if (QI (t0))
 	{
-		t4 = !(!((float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING)));
+		float t4 = !(!((float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING)));
 		t10 = t4 + ((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * 0.0f);
 	}
 	if (t0 && t10)
@@ -190,8 +187,8 @@ void VR_AS_Frame (Ent self)
 		// vr_as_tip = b.mh_far;
 		G->vr_as_tip = E (b)->mh_far;
 		// vector at = vr_as_tip + vr_as_way * 14 + ((vr_as_case == 2) ? vr_as_side * 18 : '0 0 0');
-		at = (G->vr_as_tip + (G->vr_as_way * 14.0f)) +
-		     (G->vr_as_case == 2.0f ? G->vr_as_side * 18.0f : glm::vec3 (0.0f, 0.0f, 0.0f));
+		glm::vec3 at = (G->vr_as_tip + (G->vr_as_way * 14.0f)) +
+		               (G->vr_as_case == 2.0f ? G->vr_as_side * 18.0f : glm::vec3 (0.0f, 0.0f, 0.0f));
 		// vr_as_g = VR_AS_Gib(p, at, vr_as_case != 3);
 		G->vr_as_g = qc::VR_AS_Gib (self, Ent (p), at, float (G->vr_as_case != 3.0f));
 		// VR_ET_To(3);
@@ -204,9 +201,9 @@ void VR_AS_Frame (Ent self)
 	    ((E (G->vr_as_g)->takedamage && (G->vr_as_case == 3.0f || E (G->vr_as_g)->velocity.z <= 0.0f)) || (t > 1.0f)))
 	{
 		// vector mid = vr_as_g.origin + (vr_as_g.mins + vr_as_g.maxs) * 0.5;
-		mid = E (G->vr_as_g)->origin + ((E (G->vr_as_g)->mins + E (G->vr_as_g)->maxs) * 0.5f);
+		glm::vec3 mid = E (G->vr_as_g)->origin + ((E (G->vr_as_g)->mins + E (G->vr_as_g)->maxs) * 0.5f);
 		// float speed = 5;
-		speed = 5.0f;
+		float speed = 5.0f;
 		// if(vr_as_case == 2)
 		if (G->vr_as_case == 2.0f)
 		{
@@ -236,11 +233,11 @@ void VR_AS_Frame (Ent self)
 	if ((G->vr_et_s == 4.0f) && (E (G->vr_as_g)->vr_skewer_p.ofs () == p || t > (G->vr_as_glide + 0.300000012f)))
 	{
 		// entity g = vr_as_g;
-		g_ = G->vr_as_g.ofs ();
+		int g_ = G->vr_as_g.ofs ();
 		// float on = (g.vr_skewer_p == p) && g.vr_gib && g.model != string_null;
-		on = ((E (g_)->vr_skewer_p.ofs () == p) && E (g_)->vr_gib) && QCPP_SNE (E (g_)->model, G->string_null);
+		float on = ((E (g_)->vr_skewer_p.ofs () == p) && E (g_)->vr_gib) && QCPP_SNE (E (g_)->model, G->string_null);
 		// float want = (vr_as_case == 0) || (vr_as_case == 3);
-		want = (G->vr_as_case == 0.0f) || float (G->vr_as_case == 3.0f);
+		float want = (G->vr_as_case == 0.0f) || float (G->vr_as_case == 3.0f);
 		// string what = (vr_as_case == 0) ? "thrown, a fast thrust" : ((vr_as_case == 1) ? "thrown, a slow push" :
 		if (G->vr_as_case == 0.0f)
 		{
@@ -253,7 +250,7 @@ void VR_AS_Frame (Ent self)
 			                                      : (G->vr_as_case == 2.0f ? qstr::thrown_a_fast_swing_across.id ()
 			                                                               : qstr::hanging_a_fast_thrust.id ());
 		}
-		what = ternary_77521;
+		int what = ternary_77521;
 		// VR_Test_Check(on == want && (vr_as_case == 3 || vr_as_owned), sprintf("case %g, %s (%.2f s; his throw %g): %s", vr_as_case, what,
 		t0 = on == want && ((G->vr_as_case == 3.0f) || G->vr_as_owned);
 		// vr_as_glide, vr_as_owned, on ? "on the blade" : "not on it"));

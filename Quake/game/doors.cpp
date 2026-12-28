@@ -109,14 +109,13 @@ void door_blocked ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::door_blocked);
-	float t0, t1;
 	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of a lift door's shaft (vr_ai_props.qc); the bounce is Quake's
 	qc::VR_Shaft_Blocked (G->other);
 	// T_Damage(other, self, self, self.dmg);
 	qc::T_Damage (G->other, G->self, G->self, E (G->self)->dmg);
 	// if(MG_WorldCampaign() && (self.spawnflags & 64)) return; // Authored crusher, not Honey trigger-on-end.
-	t0 = qc::MG_WorldCampaign ();
-	t1 = t0 != 0.0f;
+	float t0 = qc::MG_WorldCampaign ();
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = (float)((int)E (G->self)->spawnflags & (int)64.0f);
@@ -550,9 +549,8 @@ Ent spawn_field (Ent self, glm::vec3 fmins, glm::vec3 fmaxs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_field);
-	int trigger;
 	// trigger = spawn();
-	trigger = bi::spawn ().ofs ();
+	int trigger = bi::spawn ().ofs ();
 	// trigger.movetype = MOVETYPE_NONE;
 	Ent (trigger).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// trigger.solid = SOLID_TRIGGER;
@@ -630,8 +628,7 @@ void LinkDoors ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::LinkDoors);
 	int t7;
-	int t, starte, t0;
-	glm::vec3 cmins, cmaxs;
+	int t0;
 	// if(self.enemy)
 	if (E (G->self)->enemy)
 	{
@@ -648,38 +645,34 @@ void LinkDoors ()
 		return;
 	}
 	// cmins = self.mins;
-	cmins = E (G->self)->mins;
+	glm::vec3 cmins = E (G->self)->mins;
 	// cmaxs = self.maxs;
-	cmaxs = E (G->self)->maxs;
+	glm::vec3 cmaxs = E (G->self)->maxs;
 	// starte = self;
-	starte = G->self.ofs ();
+	int starte = G->self.ofs ();
 	// t = self;
-	t = G->self.ofs ();
+	int t = G->self.ofs ();
 	// self.owner = starte;            // master door
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		game::self ().set (&qfields::owner, Ent (starte));
 		// if(self.health)
 		if (E (G->self)->health != 0.0f)
 		{
 			// starte.health = self.health;
-			t7 = QCPP_ADDRESS (starte, fld::health, 184611);
-			QCPP_STOREP (t7, QI (E (G->self)->health));
+			QSETF (starte, fld::health, 184611, E (G->self)->health);
 		}
 		// if(self.cnt)
 		if (E (G->self)->cnt != 0.0f)
 		{
 			// starte.cnt = self.cnt;
-			t7 = QCPP_ADDRESS (starte, fld::cnt, 184617);
-			QCPP_STOREP (t7, QI (E (G->self)->cnt));
+			QSETF (starte, fld::cnt, 184617, E (G->self)->cnt);
 		}
 		// if(self.lefty)
 		if (E (G->self)->lefty != 0.0f)
 		{
 			// starte.lefty = self.lefty;
-			t7 = QCPP_ADDRESS (starte, fld::lefty, 184623);
-			QCPP_STOREP (t7, QI (E (G->self)->lefty));
+			QSETF (starte, fld::lefty, 184623, E (G->self)->lefty);
 		}
 		// if(self.targetname != NULLSTR)
 		if (QI (QCPP_SNE (E (G->self)->targetname, I (616))))
@@ -810,15 +803,13 @@ void func_door (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_door);
-	float mgExplicitMove;
-	glm::vec3 v0, v1, v2;
 	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
 	// float mgExplicitMove = MG_ExplicitMoveDir();
-	mgExplicitMove = qc::MG_ExplicitMoveDir (self);
+	float mgExplicitMove = qc::MG_ExplicitMoveDir (self);
 	// if((world.worldtype == 0 || world.worldtype == 3))
 	if (E (G->world)->worldtype == 0.0f || E (G->world)->worldtype == 3.0f)
 	{
@@ -982,7 +973,7 @@ void func_door (Ent self)
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// tempVect = self.movedir;
-	v0 = self->movedir;
+	glm::vec3 v0 = self->movedir;
 	// if(tempVect_x < 0)
 	if (v0.x < 0.0f)
 	{
@@ -1007,8 +998,8 @@ void func_door (Ent self)
 	else if (qvnot (self->pos2))
 	{
 		// self.pos2 = self.pos1 + self.movedir*(fabs(tempVect*self.size) - self.lip);
-		v1 = self->pos1;
-		v2 = self->movedir;
+		glm::vec3 v1 = self->pos1;
+		glm::vec3 v2 = self->movedir;
 		v1 = v1 + (v2 * (qbi::fabs (qdot (v0, self->size)) - self->lip));
 		self.set (&qfields::pos2, v1);
 		// else
@@ -1059,7 +1050,6 @@ void fd_secret_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::fd_secret_use);
 	const Ent self = game::self ();
-	float t0;
 	// self.health = 10000;
 	self.set (&qfields::health, 10000.0f);
 	// if(self.origin != self.oldorigin)
@@ -1087,7 +1077,7 @@ void fd_secret_use ()
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
 	// temp = 1 - (self.spawnflags & SECRET_1ST_LEFT);    // 1 or -1
-	t0 = 1.0f - (float)((int)self->spawnflags & (int)qk::SECRET_1ST_LEFT);
+	float t0 = 1.0f - (float)((int)self->spawnflags & (int)qk::SECRET_1ST_LEFT);
 	// makevectors(self.mangle);
 	bi::makevectors (self->mangle);
 	// if(!self.t_width)

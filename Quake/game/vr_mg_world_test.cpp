@@ -134,12 +134,8 @@ void MG_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_TestFrame);
-	float t1;
-	float request, oldsolid, t0;
-	int oself, oother, p, fog, e, barrel, hazard, player, receiver, projectile;
-	glm::vec3 porigin;
 	// float request = cvar_hget(cvarh_vr_mg_world_test);
-	request = qbi::cvar_hget (G->cvarh_vr_mg_world_test);
+	float request = qbi::cvar_hget (G->cvarh_vr_mg_world_test);
 	// if(!request) return;
 	if (!QI (request))
 	{
@@ -154,11 +150,11 @@ void MG_TestFrame ()
 		return;
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// entity oother = other;
-	oother = G->other.ofs ();
+	int oother = G->other.ofs ();
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!p) { dprint("mgworldtest: no player\n"); return; }
 	if (!p)
 	{
@@ -166,7 +162,7 @@ void MG_TestFrame ()
 		return;
 	}
 	// entity fog = VR_Fog_InfoEntity(world);
-	fog = qc::VR_Fog_InfoEntity (G->world, fld::fog_info_entity).ofs ();
+	int fog = qc::VR_Fog_InfoEntity (G->world, fld::fog_info_entity).ofs ();
 	// mapname, fog.fog_density, fog.fog_color, p.fog_density, p.fog_color));
 	bi::dprint (bi::sprintf (qstr::mgworldtest_map_s_world_fog_6f,
 	                         G->mapname,
@@ -196,13 +192,13 @@ void MG_TestFrame ()
 	// MG_test_targets = 0;
 	G->MG_test_targets = 0.0f;
 	// entity e = spawn();
-	e = bi::spawn ().ofs ();
+	int e = bi::spawn ().ofs ();
 	// self = e;
 	G->self = Ent (e);
 	// e.dest = '0 0 64';
 	Ent (e).set (&qfields::dest, glm::vec3 (0.0f, 0.0f, 64.0f));
 	// MG_TestCheck(fabs((MG_func_bob_GetPositionForAngle(90) * '0 0 1') - 64) < 0.001, "bob uses authored degrees");
-	t0 = qdot (qc::MG_func_bob_GetPositionForAngle (game::self (), 90.0f), glm::vec3 (0.0f, 0.0f, 1.0f));
+	float t0 = qdot (qc::MG_func_bob_GetPositionForAngle (game::self (), 90.0f), glm::vec3 (0.0f, 0.0f, 1.0f));
 	qc::MG_TestCheck (float (qbi::fabs (t0 - 64.0f) < 0.00100000005f), qstr::bob_uses_authored_degrees);
 	// e.count = 0;
 	Ent (e).set (&qfields::count, 0.0f);
@@ -251,7 +247,7 @@ void MG_TestFrame ()
 	// e.origin = '100 0 0';
 	Ent (e).set (&qfields::origin, glm::vec3 (100.0f, 0.0f, 0.0f));
 	// vector porigin = p.origin;
-	porigin = E (p)->origin;
+	glm::vec3 porigin = E (p)->origin;
 	// p.origin = '95 0 0';
 	Ent (p).set (&qfields::origin, glm::vec3 (95.0f, 0.0f, 0.0f));
 	// MG_TestCheck(fabs(MG_trigger_fog_transition_touch_get_tween(p) - 0.25) < 0.001,
@@ -281,13 +277,13 @@ void MG_TestFrame ()
 	}
 	else
 	{
-		barrel = G->MG_test_barrel.ofs ();
+		int barrel = G->MG_test_barrel.ofs ();
 		// float oldsolid = barrel.solid;
-		oldsolid = E (barrel)->solid;
+		float oldsolid = E (barrel)->solid;
 		// barrel.solid = SOLID_NOT;
 		Ent (barrel).set (&qfields::solid, qk::SOLID_NOT);
 		// entity hazard = spawn();
-		hazard = bi::spawn ().ofs ();
+		int hazard = bi::spawn ().ofs ();
 		// self = hazard;
 		G->self = Ent (hazard);
 		// hazard.classname = "func_hurt";
@@ -299,7 +295,7 @@ void MG_TestFrame ()
 		// func_hurt();
 		qc::func_hurt (game::self ());
 		// entity player = spawn();
-		player = bi::spawn ().ofs ();
+		int player = bi::spawn ().ofs ();
 		// player.classname = "player";
 		Ent (player).set (&qfields::classname, qstr::player);
 		// player.ishuman = TRUE;
@@ -401,7 +397,7 @@ void MG_TestFrame ()
 		// barrel.solid = oldsolid;
 		Ent (barrel).set (&qfields::solid, oldsolid);
 		// entity receiver = spawn();
-		receiver = bi::spawn ().ofs ();
+		int receiver = bi::spawn ().ofs ();
 		// receiver.targetname = "MG_world_test_receiver";
 		Ent (receiver).set (&qfields::targetname, qstr::mg_world_test_receiver);
 		// receiver.use = MG_TestTarget;
@@ -409,7 +405,7 @@ void MG_TestFrame ()
 		// MG_test_barrel.MG_test_tag = 1;
 		G->MG_test_barrel.set (&qfields::MG_test_tag, 1.0f);
 		// MG_test_barrel.target = receiver.targetname;
-		t1 = QF (QCPP_ADDRESS (G->MG_test_barrel, fld::target, 344224));
+		float t1 = QF (QCPP_ADDRESS (G->MG_test_barrel, fld::target, 344224));
 		QCPP_STOREP (QI (t1), E (receiver)->targetname);
 		// MG_test_barrel.killtarget = "";
 		G->MG_test_barrel.set (&qfields::killtarget, qstr::empty);
@@ -418,7 +414,7 @@ void MG_TestFrame ()
 		// MG_TestCheck(VR_Hit_Metal(MG_test_barrel), "breakable brush follows VR metal impact path");
 		qc::MG_TestCheck (qc::VR_Hit_Metal (G->MG_test_barrel), qstr::breakable_brush_follows_vr_metal_impact);
 		// entity projectile = spawn();
-		projectile = bi::spawn ().ofs ();
+		int projectile = bi::spawn ().ofs ();
 		// self = projectile;
 		G->self = Ent (projectile);
 		// other = MG_test_barrel;

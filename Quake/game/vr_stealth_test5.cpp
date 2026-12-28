@@ -160,21 +160,16 @@ Ent VR_STT5_Find (glm::vec3 at)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_Find);
-	float bd, d;
-	int best, e;
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bd = 64;
-	bd = 64.0f;
+	float bd = 64.0f;
 	// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
-	e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
-	for (;;)
+	int e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// float d = vlen(e.origin - at);
-		d = qbi::vlen (E (e)->origin - at);
+		float d = qbi::vlen (E (e)->origin - at);
 		// if(e.health > 0 && d < bd)
 		if ((E (e)->health > 0.0f) && (d < bd))
 		{
@@ -195,8 +190,6 @@ void VR_STT5_Reset ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_Reset);
-	float i;
-	int m;
 	// (aihear: every grunt's foe cleared first: a Calm runs its stand, whose look about would see a grunt not yet
 	// calmed still fighting him and join it: vr_stealth_share_fight)
 	for (float j = 0.0f; j < 6.0f; j++)
@@ -208,14 +201,11 @@ void VR_STT5_Reset ()
 		}
 	}
 	// for(float i = 0; i < 6; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 6.0f))
 	{
-		frame.loop ();
-		if (!(i < 6.0f))
-			break;
 		// entity m = VR_STT5_Get(i);
-		m = qc::VR_STT5_Get (i).ofs ();
+		int m = qc::VR_STT5_Get (i).ofs ();
 		// setorigin(m, VR_STT5_Home(i));
 		bi::setorigin (Ent (m), qc::VR_STT5_Home (i));
 		// VR_STT2_Calm(m, VR_STT5_Yaw(i));
@@ -267,20 +257,16 @@ void VR_STT5_Check (game::Str xScene, game::Str xName, Ent m, float xWant)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_Check);
-	float t90;
-	float s, pass, off, t0, t1;
-	int info, ternary;
-	glm::vec3 cry, v0;
 	// float s = VR_STT5_State(m);
-	s = qc::VR_STT5_State (m);
+	float s = qc::VR_STT5_State (m);
 	// vector cry = VR_STT5_Home(0) + '0 0 25';
-	cry = qc::VR_STT5_Home (0.0f) + glm::vec3 (0.0f, 0.0f, 25.0f);
+	glm::vec3 cry = qc::VR_STT5_Home (0.0f) + glm::vec3 (0.0f, 0.0f, 25.0f);
 	// m.stl_heard > 0, m.stl_heard_kind, vlen(m.origin - VR_STT5_Home(0)), VR_Stealth_NoisePath(cry, m, stt5_v));
-	t0 = E (m)->stl_heard > 0.0f;
-	v0 = E (m)->origin;
-	t1 = qbi::vlen (v0 - qc::VR_STT5_Home (0.0f));
-	t90 = qc::VR_Stealth_NoisePath (cry, m, G->stt5_v);
-	info = bi::sprintf (qstr::state_g_0_idle_1_alert, s, t0, E (m)->stl_heard_kind, t1, t90).id ();
+	float t0 = E (m)->stl_heard > 0.0f;
+	glm::vec3 v0 = E (m)->origin;
+	float t1 = qbi::vlen (v0 - qc::VR_STT5_Home (0.0f));
+	float t90 = qc::VR_Stealth_NoisePath (cry, m, G->stt5_v);
+	int info = bi::sprintf (qstr::state_g_0_idle_1_alert, s, t0, E (m)->stl_heard_kind, t1, t90).id ();
 	// if(xWant < 0)
 	if (xWant < 0.0f)
 	{
@@ -290,14 +276,14 @@ void VR_STT5_Check (game::Str xScene, game::Str xName, Ent m, float xWant)
 		return;
 	}
 	// float pass = (xWant == 4) ? (s == 1 || s == 2) : (s == xWant);
-	ternary = xWant == 4.0f ? QI ((s == 1.0f) || (s == 2.0f)) : QI (s == xWant);
-	pass = QF (ternary);
+	int ternary = xWant == 4.0f ? QI ((s == 1.0f) || (s == 2.0f)) : QI (s == xWant);
+	float pass = QF (ternary);
 	// if(xWant == 5)
 	if (xWant == 5.0f)
 	{
 		// float off = vlen(m.origin - VR_STT5_Home(3));
 		v0 = E (m)->origin;
-		off = qbi::vlen (v0 - qc::VR_STT5_Home (3.0f));
+		float off = qbi::vlen (v0 - qc::VR_STT5_Home (3.0f));
 		// pass = ((s == 0 || s == 1) && (off < 24));
 		pass = ((s == 0.0f) || (s == 1.0f)) && (off < 24.0f);
 		// info = sprintf("%s, %.0f units off its post", info, off);
@@ -313,12 +299,11 @@ void VR_STT5_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_Frame);
-	float t;
-	int p, sc, ternary, ternary_77503;
+	int ternary, ternary_77503;
 	// entity p = stt2_p;
-	p = G->stt2_p.ofs ();
+	int p = G->stt2_p.ofs ();
 	// float t = time - stt2_t0;
-	t = G->time - G->stt2_t0;
+	float t = G->time - G->stt2_t0;
 	// if(stt2_stage == 0)
 	if (G->stt2_stage == 0.0f)
 	{
@@ -404,7 +389,7 @@ void VR_STT5_Frame ()
 			}
 			ternary = ternary_77503;
 		}
-		sc = ternary;
+		int sc = ternary;
 		// if(stt5_scene == 1)
 		if (G->stt5_scene == 1.0f)
 		{

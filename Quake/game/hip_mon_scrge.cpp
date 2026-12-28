@@ -157,16 +157,14 @@ float ScourgeCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ScourgeCheckAttack);
-	float chance, ternary;
-	int targ;
-	glm::vec3 spot1, spot2;
+	float ternary;
 	// entity targ = self.enemy;
-	targ = self->enemy.ofs ();
+	int targ = self->enemy.ofs ();
 	// vector spot1 = self.origin + self.view_ofs;
-	spot1 = self->origin + self->view_ofs;
+	glm::vec3 spot1 = self->origin + self->view_ofs;
 	// vector spot2 = VR_AI_Origin(targ) + targ.view_ofs;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, Ent (targ)));
-	spot2 = QV (OFS_RETURN) + E (targ)->view_ofs;
+	glm::vec3 spot2 = QV (OFS_RETURN) + E (targ)->view_ofs;
 	// if(self.vr_ai_gate <= 0 && vlen(spot1 - spot2) <= 100)
 	if ((self->vr_ai_gate <= 0.0f) && (qbi::vlen (spot1 - spot2) <= 100.0f))
 	{
@@ -192,7 +190,7 @@ float ScourgeCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// float chance = spot2_z - spot1_z;
-	chance = spot2.z - spot1.z;
+	float chance = spot2.z - spot1.z;
 	// if(chance > 64)
 	if (chance > 64.0f)
 	{
@@ -253,14 +251,13 @@ void SCOURGE_FireSpikes (float ox)
 	QCPP_VM ();
 	const FnFrame frame (fnum::SCOURGE_FireSpikes);
 	const Ent self = game::self ();
-	glm::vec3 src, vec, v0;
 	// ai_face();
 	qc::ai_face (self);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// vector src = self.origin - '0 0 19' + v_right*ox + v_forward*14;
-	v0 = (self->origin - glm::vec3 (0.0f, 0.0f, 19.0f)) + (G->v_right * ox);
-	src = v0 + (G->v_forward * 14.0f);
+	glm::vec3 v0 = (self->origin - glm::vec3 (0.0f, 0.0f, 19.0f)) + (G->v_right * ox);
+	glm::vec3 src = v0 + (G->v_forward * 14.0f);
 	// if(!VR_AI_ShotReady(src)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, src)))
 	{
@@ -268,7 +265,7 @@ void SCOURGE_FireSpikes (float ox)
 	}
 	// vector vec = (VR_AI_Origin(self.enemy) + (200*v_forward)) - src;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-	vec = (QV (OFS_RETURN) + (200.0f * G->v_forward)) - src;
+	glm::vec3 vec = (QV (OFS_RETURN) + (200.0f * G->v_forward)) - src;
 	// vec = VR_AimCone_Bend(normalize(vec), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	vec = qc::VR_AimCone_Bend (self, qbi::normalize (vec), qk::VR_AIM_NARROW);
 	// sound(self, CHAN_WEAPON, "weapons/rocket1i.wav", 1, ATTN_NORM);
@@ -285,8 +282,6 @@ void Attack_With_Tail ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Attack_With_Tail);
-	float ldmg;
-	int t0;
 	[[maybe_unused]] glm::vec3 delta;
 	// VR_MeleeArc_Face(); // QVR: (melee arc: fight.qc)
 	qc::VR_MeleeArc_Face (game::self ());
@@ -299,9 +294,9 @@ void Attack_With_Tail ()
 		return;
 	}
 	// float ldmg = (random() + random() + random()) * 40;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ldmg = (QF (t0) + qbi::random ()) * 40.0f;
+	float ldmg = (QF (t0) + qbi::random ()) * 40.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// sound(self, CHAN_WEAPON, "shambler/smack.wav", 1, ATTN_NORM);
@@ -316,14 +311,11 @@ void scourge_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::scourge_think);
-	float t0;
-	int t1;
-	int trig;
 	// if(!self.state)
 	if (!QI (self->state))
 	{
 		// entity trig = spawn();
-		trig = bi::spawn ().ofs ();
+		int trig = bi::spawn ().ofs ();
 		// trig.angles = '0 0 0';
 		Ent (trig).set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// trig.solid = SOLID_TRIGGER;
@@ -345,10 +337,7 @@ void scourge_think (Ent self)
 		// trig.touch = ScourgeTriggerTouch;
 		Ent (trig).set (&qfields::touch, game::Fn (fnum::ScourgeTriggerTouch));
 		// trig.nextthink = time + 0.1 + random();
-		t0 = G->time + 0.100000001f;
-		t0 = t0 + qbi::random ();
-		t1 = QCPP_ADDRESS (trig, fld::nextthink, 374089);
-		QCPP_STOREP (t1, QI (t0));
+		QSETF (trig, fld::nextthink, 374089, (G->time + 0.100000001f) + qbi::random ());
 		// setorigin(trig, self.origin);
 		bi::setorigin (Ent (trig), self->origin);
 		// self.lastvictim = trig;
@@ -583,9 +572,8 @@ void ScourgeDrop ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ScourgeDrop);
 	const Ent self = game::self ();
-	int entPlayer;
 	// entity entPlayer = FindEntPlayerForDrop();
-	entPlayer = qc::FindEntPlayerForDrop ().ofs ();
+	int entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	// if(entPlayer != world && ShouldDropEnemyWpn(0.45))
@@ -662,7 +650,6 @@ void ScourgeTriggerThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ScourgeTriggerThink);
-	int targ;
 	// if(self.lastvictim.health<=0)
 	if (E (self->lastvictim)->health <= 0.0f)
 	{
@@ -672,7 +659,7 @@ void ScourgeTriggerThink (Ent self)
 		return;
 	}
 	// entity targ = self.lastvictim;
-	targ = self->lastvictim.ofs ();
+	int targ = self->lastvictim.ofs ();
 	// makevectors(targ.angles);
 	bi::makevectors (E (targ)->angles);
 	// setorigin(self, targ.origin + (v_forward*300));
@@ -687,9 +674,6 @@ void ScourgeTriggerTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ScourgeTriggerTouch);
-	float t1;
-	int targ;
-	glm::vec3 dir;
 	// if(other.flags & (FL_MONSTER | FL_CLIENT))
 	if ((float)((int)E (G->other)->flags & (int)40.0f) != 0.0f)
 	{
@@ -703,7 +687,7 @@ void ScourgeTriggerTouch ()
 		return;
 	}
 	// entity targ = self.lastvictim;
-	targ = E (G->self)->lastvictim.ofs ();
+	int targ = E (G->self)->lastvictim.ofs ();
 	// if(targ.health <= 0)
 	if (E (targ)->health <= 0.0f)
 	{
@@ -713,11 +697,11 @@ void ScourgeTriggerTouch ()
 		return;
 	}
 	// vector dir = targ.origin - other.origin;
-	dir = E (targ)->origin - E (G->other)->origin;
+	glm::vec3 dir = E (targ)->origin - E (G->other)->origin;
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
 	// if((dir * normalize(other.velocity))<0.8)
-	t1 = qdot (dir, qbi::normalize (E (G->other)->velocity));
+	float t1 = qdot (dir, qbi::normalize (E (G->other)->velocity));
 	if (t1 < 0.800000012f)
 	{
 		// return;
@@ -759,9 +743,8 @@ void monster_scourge (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_scourge);
 	float t90;
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/h_scourg.mdl", "progs/laser.mdl", "progs/s_light.mdl", "progs/scor.mdl") && VR_Has4("sound/misc/null.wav", "sound/scourg
-	t0 = qc::VR_Has4 (qstr::progs_h_scourg_mdl, qstr::progs_laser_mdl, qstr::progs_s_light_mdl, qstr::progs_scor_mdl);
+	float t0 = qc::VR_Has4 (qstr::progs_h_scourg_mdl, qstr::progs_laser_mdl, qstr::progs_s_light_mdl, qstr::progs_scor_mdl);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_misc_null_wav,

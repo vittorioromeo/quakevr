@@ -127,7 +127,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAP_Key);
-	float first, n, s, ternary;
+	float ternary;
 	// vr_agap_phase = 0;
 	G->vr_agap_phase = 0.0f;
 	// if(i < 3) { vr_agap_pose = i; return TRUE; } // Carry, Aim, Run
@@ -151,9 +151,9 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 		i = i - 1.0f;
 	}
 	// float first = 0;
-	first = 0.0f;
+	float first = 0.0f;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// if(cls == VR_AGK_FISTS) { first = VR_AGK_JAB; n = 4; }
 	if (cls_ == VR_AGK_FISTS)
 	{
@@ -179,7 +179,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 		n = 1.0f;
 	}
 	// float s = floor(i / 3);
-	s = qbi::floor (i / 3.0f);
+	float s = qbi::floor (i / 3.0f);
 	// vr_agap_phase = i - s * 3;
 	G->vr_agap_phase = i - (s * 3.0f);
 	// if(s < n)
@@ -265,14 +265,10 @@ void VR_AGAP_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAP_Frame);
 	float t5 = F (87733); // (read before written on a path: the VM's slot)
-	float w1, cls_, tag, take, tol, ok, drawn, t0;
-	int pl, g_, what, t1;
-	glm::vec3 m, r, l, v0;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player.ofs ();
+	int pl = G->vr_agt_player.ofs ();
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
-	t1 = QCPP_ADDRESS (pl, fld::flags, 769768);
-	QCPP_STOREP (t1, QI ((float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET)));
+	QSETF (pl, fld::flags, 769768, (float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET));
 	// if(vr_agap_step == 0)
 	if (G->vr_agap_step == 0.0f)
 	{
@@ -311,7 +307,7 @@ void VR_AGAP_Frame ()
 		return;
 	}
 	// if(vr_agap_step == 1)
-	t0 = G->vr_agap_step == 1.0f;
+	float t0 = G->vr_agap_step == 1.0f;
 	if (QI (t0))
 	{
 		// if(vr_agt_grunt && vr_agt_grunt.classname != "") { VR_AGT_Remove(vr_agt_grunt); }
@@ -326,7 +322,7 @@ void VR_AGAP_Frame ()
 		// cvar_set("vr_agrunt_test_kind", ftos(vr_agap_first + vr_agap_row));
 		bi::cvar_set (qstr::vr_agrunt_test_kind, Str (QI (bi::ftos (G->vr_agap_first + G->vr_agap_row).bits ())));
 		// float w1 = VR_AGAP_Set(vr_agap_set);
-		w1 = qc::VR_AGAP_Set (G->vr_agap_set);
+		float w1 = qc::VR_AGAP_Set (G->vr_agap_set);
 		// vr_agt_weapon2 = vr_agap_w2;
 		G->vr_agt_weapon2 = G->vr_agap_w2;
 		// vr_agt_grunt = VR_AGT_Spawn(w1, 160);
@@ -347,7 +343,7 @@ void VR_AGAP_Frame ()
 		return;
 	}
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// if(!g || g.health <= 0)
 	if (QCPP_ENOT (g_) || (E (g_)->health <= 0.0f))
 	{
@@ -360,7 +356,7 @@ void VR_AGAP_Frame ()
 		return;
 	}
 	// float cls = VR_AGK_Class(g, g.vr_ag_prop);
-	cls_ = qc::VR_AGK_Class (Ent (g_), E (g_)->vr_ag_prop);
+	float cls_ = qc::VR_AGK_Class (Ent (g_), E (g_)->vr_ag_prop);
 	// if(!VR_AGAP_Key(cls, g.vr_ag_prop != world, vr_agap_key))
 	if (!QI (qc::VR_AGAP_Key (cls_, float (E (g_)->vr_ag_prop != G->world), G->vr_agap_key)))
 	{
@@ -392,7 +388,7 @@ void VR_AGAP_Frame ()
 	// vr_agk_test_phase = vr_agap_phase;
 	G->vr_agk_test_phase = G->vr_agap_phase;
 	// float tag = vr_agap_row * 512 + vr_agap_set * 48 + vr_agap_key;
-	tag = ((G->vr_agap_row * 512.0f) + (G->vr_agap_set * 48.0f)) + G->vr_agap_key;
+	float tag = ((G->vr_agap_row * 512.0f) + (G->vr_agap_set * 48.0f)) + G->vr_agap_key;
 	// if(vr_agap_meas >= 0)
 	if (G->vr_agap_meas >= 0.0f)
 	{
@@ -404,13 +400,13 @@ void VR_AGAP_Frame ()
 			// cvar_set("vr_agrunt_ik_tag", "-1");
 			bi::cvar_set (qstr::vr_agrunt_ik_tag, qstr::n1);
 			// vector m = weapondrawnpose(world, tag, 54);
-			m = bi::weapondrawnpose (G->world, tag, 54.0f);
+			glm::vec3 m = bi::weapondrawnpose (G->world, tag, 54.0f);
 			// float take = vr_agap_pose == VR_AGK_PICKUP;
-			take = G->vr_agap_pose == VR_AGK_PICKUP;
+			float take = G->vr_agap_pose == VR_AGK_PICKUP;
 			// float tol = take ? VR_AGAP_TOL_TAKE : VR_AGAP_TOL;
-			tol = take != 0.0f ? qk::VR_AGAP_TOL_TAKE : qk::VR_AGAP_TOL;
+			float tol = take != 0.0f ? qk::VR_AGAP_TOL_TAKE : qk::VR_AGAP_TOL;
 			// float ok = m_x >= 0 && m_x <= tol && (m_y <= tol || (take && vr_agap_w2)) && m_z <= VR_AGAP_TOL_SECOND;
-			t1 = QI (m.x <= tol);
+			int t1 = QI (m.x <= tol);
 			t0 = (m.x >= 0.0f) && QF (t1);
 			if (QI (t0))
 			{
@@ -425,13 +421,13 @@ void VR_AGAP_Frame ()
 				}
 				t1 = QI (QF (t1) || t5);
 			}
-			ok = t0 && QF (t1) && (m.z <= 4.5f);
+			float ok = t0 && QF (t1) && (m.z <= 4.5f);
 			// string what = sprintf("tag %g: row %g %s class %g pose %g phase %g", tag, vr_agap_first + vr_agap_row,
 			t0 = G->vr_agap_first + G->vr_agap_row;
 			// VR_AGT_Name(VR_AGAP_Set(vr_agap_set)), cls, vr_agap_pose, vr_agap_phase);
 			I (OFS_RETURN) = qc::VR_AGT_Name (qc::VR_AGAP_Set (G->vr_agap_set)).id ();
-			what = bi::sprintf (qstr::tag_g_row_g_s_class, tag, t0, F (OFS_RETURN), cls_, G->vr_agap_pose, G->vr_agap_phase)
-			           .id ();
+			int what = bi::sprintf (qstr::tag_g_row_g_s_class, tag, t0, F (OFS_RETURN), cls_, G->vr_agap_pose, G->vr_agap_phase)
+			               .id ();
 			// VR_Test_Check(ok, sprintf("%s: reach short right %.2f left %.2f, off its second grip %.2f", what, m_x, m_y, m_z));
 			bi::sprintf (qstr::s_reach_short_right_2f_left, what, m.x, m.y, m.z);
 			qc::VR_Test_Check (ok, Str (QI (F (OFS_RETURN))));
@@ -439,7 +435,7 @@ void VR_AGAP_Frame ()
 			t0 = G->vr_agap_first + G->vr_agap_row;
 			// vr_agap_pose * 10 + vr_agap_phase, m, weapondrawnpose(world, tag, 55), weapondrawnpose(world, tag, 56)));
 			t1 = QI ((G->vr_agap_pose * 10.0f) + G->vr_agap_phase);
-			v0 = bi::weapondrawnpose (G->world, tag, 55.0f);
+			glm::vec3 v0 = bi::weapondrawnpose (G->world, tag, 55.0f);
 			bi::weapondrawnpose (G->world, tag, 56.0f);
 			qc::VR_AGT_Print (
 			    Str (QI (bi::sprintf (qstr::adkey_g_g_g_g_v, tag, t0, cls_, t1, m, v0, QV (OFS_RETURN)).bits ())));
@@ -458,11 +454,11 @@ void VR_AGAP_Frame ()
 		return;
 	}
 	// vector r = weapondrawnpose(g, 0, 29);
-	r = bi::weapondrawnpose (Ent (g_), 0.0f, 29.0f);
+	glm::vec3 r = bi::weapondrawnpose (Ent (g_), 0.0f, 29.0f);
 	// vector l = weapondrawnpose(g, 1, 29);
-	l = bi::weapondrawnpose (Ent (g_), 1.0f, 29.0f);
+	glm::vec3 l = bi::weapondrawnpose (Ent (g_), 1.0f, 29.0f);
 	// float drawn = vlen(r) > 0.001 && vlen(l) > 0.001;
-	drawn = (qbi::vlen (r) > 0.00100000005f) && (qbi::vlen (l) > 0.00100000005f);
+	float drawn = (qbi::vlen (r) > 0.00100000005f) && (qbi::vlen (l) > 0.00100000005f);
 	// vr_agap_still = (drawn && vlen(r - vr_agap_lastR) < 0.02 && vlen(l - vr_agap_lastL) < 0.02) ? vr_agap_still + 1 : 0;
 	G->vr_agap_still = drawn && (qbi::vlen (r - G->vr_agap_lastR) < 0.0199999996f) &&
 	                           (qbi::vlen (l - G->vr_agap_lastL) < 0.0199999996f)

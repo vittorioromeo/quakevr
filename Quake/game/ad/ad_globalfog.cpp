@@ -61,15 +61,15 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lftos);
 	[[maybe_unused]] float ad_str_remain;
-	float ad_str_counter, ad_str_pow, ad_str_result, ad_str_first;
+	float ad_str_result;
 	// ad_str_counter = ad_topbit;  // Upper number length
-	ad_str_counter = ad_topbit;
+	float ad_str_counter = ad_topbit;
 	// ad_str_pow = ad_mathlib_powbit(ad_topbit,10);// Setup initial base 10 power for checking
-	ad_str_pow = qc::ad_mathlib_powbit (ad_topbit, 10.0f);
+	float ad_str_pow = qc::ad_mathlib_powbit (ad_topbit, 10.0f);
 	// ad_str_remain = ad_FALSE;   // Decimal point been done yet
 	ad_str_remain = 0.0f;
 	// ad_str_first = ad_FALSE;   // First non-zero digit printed
-	ad_str_first = 0.0f;
+	float ad_str_first = 0.0f;
 	// if (ad_str_num < 0) {
 	if (ad_str_num < 0.0f)
 	{
@@ -98,11 +98,8 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 		ad_str_num = ad_str_num - (qbi::floor (ad_str_num / ad_str_pow) * ad_str_pow);
 	}
 	// while(ad_str_counter > 0) {
-	for (;;)
+	while (frame.turn () && (ad_str_counter > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_str_counter > 0.0f))
-			break;
 		// ad_str_pow = ad_str_pow / 10;
 		ad_str_pow = ad_str_pow / 10.0f;
 		// ad_str_result = floor((ad_str_num / ad_str_pow)+0.01);
@@ -240,11 +237,8 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 		// ad_str_counter = ad_botbit;
 		ad_str_counter = ad_botbit;
 		// while (ad_botbit > 0) {
-		for (;;)
+		while (frame.turn () && (ad_botbit > 0.0f))
 		{
-			frame.loop ();
-			if (!(ad_botbit > 0.0f))
-				break;
 			// ad_str_num = ad_str_num * 10;
 			ad_str_num = ad_str_num * 10.0f;
 			// ad_botbit = ad_botbit -1;
@@ -255,11 +249,8 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 		ad_str_pow = qc::ad_mathlib_powbit (ad_str_counter, 10.0f);
 	}
 	// while(ad_str_counter > 0) {
-	for (;;)
+	while (frame.turn () && (ad_str_counter > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_str_counter > 0.0f))
-			break;
 		// ad_str_pow = ad_str_pow / 10;
 		ad_str_pow = ad_str_pow / 10.0f;
 		// ad_str_result = floor((ad_str_num / ad_str_pow)+0.01);

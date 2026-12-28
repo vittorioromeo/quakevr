@@ -37,51 +37,33 @@ glm::vec3 MG_ModAngles (glm::vec3 a)
 {
 	const FnFrame frame (fnum::MG_ModAngles);
 	// while(a_x > 360) a_x -= 360;
-	for (;;)
+	while (frame.turn () && (a.x > 360.0f))
 	{
-		frame.loop ();
-		if (!(a.x > 360.0f))
-			break;
 		a.x = a.x - 360.0f;
 	}
 	// while(a_x < 0)   a_x += 360;
-	for (;;)
+	while (frame.turn () && (a.x < 0.0f))
 	{
-		frame.loop ();
-		if (!(a.x < 0.0f))
-			break;
 		a.x = a.x + 360.0f;
 	}
 	// while(a_y > 360) a_y -= 360;
-	for (;;)
+	while (frame.turn () && (a.y > 360.0f))
 	{
-		frame.loop ();
-		if (!(a.y > 360.0f))
-			break;
 		a.y = a.y - 360.0f;
 	}
 	// while(a_y < 0)   a_y += 360;
-	for (;;)
+	while (frame.turn () && (a.y < 0.0f))
 	{
-		frame.loop ();
-		if (!(a.y < 0.0f))
-			break;
 		a.y = a.y + 360.0f;
 	}
 	// while(a_z > 360) a_z -= 360;
-	for (;;)
+	while (frame.turn () && (a.z > 360.0f))
 	{
-		frame.loop ();
-		if (!(a.z > 360.0f))
-			break;
 		a.z = a.z - 360.0f;
 	}
 	// while(a_z < 0)   a_z += 360;
-	for (;;)
+	while (frame.turn () && (a.z < 0.0f))
 	{
-		frame.loop ();
-		if (!(a.z < 0.0f))
-			break;
 		a.z = a.z + 360.0f;
 	}
 	// return a;
@@ -118,11 +100,10 @@ void MG_rotate_object_tween_tick (float DeltaTime)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_rotate_object_tween_tick);
-	float t90;
 	// self.speed += self.distance * DeltaTime;
 	game::self ().set (&qfields::speed, E (G->self)->speed + (E (G->self)->distance * DeltaTime));
 	// self.speed = clamp(self.speed, 0, 1);
-	t90 = qc::clamp (E (G->self)->speed, 0.0f, 1.0f);
+	float t90 = qc::clamp (E (G->self)->speed, 0.0f, 1.0f);
 	game::self ().set (&qfields::speed, t90);
 	// if(self.speed == 0)
 	if (E (G->self)->speed == 0.0f)
@@ -158,7 +139,6 @@ void MG_rotate_object_continuously_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_rotate_object_continuously_use);
-	float t0;
 	// if(self.delay <= 0)
 	if (self->delay <= 0.0f)
 	{
@@ -180,7 +160,7 @@ void MG_rotate_object_continuously_use (Ent self)
 		return;
 	}
 	// switch(self.state)
-	t0 = self->state;
+	float t0 = self->state;
 	switch (qcpp_case (t0))
 	{
 		// self.state = RotateStateAccelUp;

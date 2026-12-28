@@ -107,25 +107,21 @@ Ent VR_MOT_Make (Ent pl, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Make);
-	int t90;
-	float wid, fl;
-	int w, oself;
-	glm::vec3 at;
 	// makevectors(pl.v_angle_y * '0 1 0');
 	bi::makevectors (E (pl)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	// vector at = pl.origin + v_forward * 32;
-	at = E (pl)->origin + (G->v_forward * 32.0f);
+	glm::vec3 at = E (pl)->origin + (G->v_forward * 32.0f);
 	// entity w = world;
-	w = G->world.ofs ();
+	int w = G->world.ofs ();
 	// if(k == 0 || k == 4 || k == 5)
 	if ((k == 0.0f) || (k == 4.0f) || (k == 5.0f))
 	{
 		// float wid = k == 0 ? WID_GRUNTGUN : (k == 4 ? WID_AXE : WID_SWORD);
-		wid = k == 0.0f ? WID_GRUNTGUN : (k == 4.0f ? WID_AXE : WID_SWORD);
+		float wid = k == 0.0f ? WID_GRUNTGUN : (k == 4.0f ? WID_AXE : WID_SWORD);
 		// float fl = k == 5 ? VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) : 0;
-		fl = k == 5.0f ? qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER) : 0.0f;
+		float fl = k == 5.0f ? qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER) : 0.0f;
 		// return CreateThrownWeapon(pl, wid, fl, WeaponInst_New(WeaponIdToBaseClipSize(wid)), at, '0 0 0', '0 0 0', '0 0 0',
-		t90 = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (wid)).ofs ();
+		int t90 = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (wid)).ofs ();
 		// FALSE /* disappear on hit ./, FALSE /* deal damage ./, 0);
 		F (54559) = 0.0f;
 		F (54562) = 0.0f;
@@ -151,7 +147,7 @@ Ent VR_MOT_Make (Ent pl, float k)
 		                              qc::VR_FlareGun_Barrels ());
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// w = spawn();
 	w = bi::spawn ().ofs ();
 	// setorigin(w, at + '0 0 8');
@@ -195,14 +191,12 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Offer);
-	float h, bits, grabT, relT, oldHand, catching, carry, inHand, held, took, t4;
-	int oldOther, oself, w;
 	// float h = cVR_OffHand;
-	h = qk::cVR_OffHand;
+	float h = qk::cVR_OffHand;
 	// entity oldOther = other;
-	oldOther = G->other.ofs ();
+	int oldOther = G->other.ofs ();
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// if(!VRIsHandWeaponless(pl, h))
 	if (!(((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f))
 	{
@@ -212,7 +206,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	// pl.ammo_shells = 0;
 	pl.set (&qfields::ammo_shells, 0.0f);
 	// entity w = VR_MOT_Make(pl, k);
-	w = qc::VR_MOT_Make (pl, k).ofs ();
+	int w = qc::VR_MOT_Make (pl, k).ofs ();
 	// if(w == world || w.model == string_null)
 	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, G->string_null))
 	{
@@ -220,21 +214,21 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 		return 0.0f;
 	}
 	// float bits = pl.vrbits0;
-	bits = E (pl)->vrbits0;
+	float bits = E (pl)->vrbits0;
 	// float grabT = pl.offhand_lastgrabtime;
-	grabT = E (pl)->offhand_lastgrabtime;
+	float grabT = E (pl)->offhand_lastgrabtime;
 	// float relT = pl.offhand_lastreleasetime;
-	relT = E (pl)->offhand_lastreleasetime;
+	float relT = E (pl)->offhand_lastreleasetime;
 	// float oldHand = pl.touchinghand;
-	oldHand = E (pl)->touchinghand;
+	float oldHand = E (pl)->touchinghand;
 	// float catching = forcegrabCatching;
-	catching = G->forcegrabCatching;
+	float catching = G->forcegrabCatching;
 	// if(how == 1)
 	if (how == 1.0f)
 	{
 		// pl.vrbits0 = (pl.vrbits0 | QVR_VRBITS0_OFFHAND_GRABBING) - (pl.vrbits0 & QVR_VRBITS0_OFFHAND_PREVGRABBING);
-		t4 = (float)((int)E (pl)->vrbits0 | (int)qk::QVR_VRBITS0_OFFHAND_GRABBING) -
-		     (float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_PREVGRABBING);
+		float t4 = (float)((int)E (pl)->vrbits0 | (int)qk::QVR_VRBITS0_OFFHAND_GRABBING) -
+		           (float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_PREVGRABBING);
 		pl.set (&qfields::vrbits0, t4);
 		// pl.offhand_lastgrabtime = time; // (the grab started now: VR_HandGrabUtil_StartedHandGrabbing)
 		pl.set (&qfields::offhand_lastgrabtime, G->time);
@@ -257,7 +251,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	if (how == 3.0f)
 	{
 		// float carry = cvar_hget(cvarh_vr_carry);
-		carry = qbi::cvar_hget (G->cvarh_vr_carry);
+		float carry = qbi::cvar_hget (G->cvarh_vr_carry);
 		// cvar_set("vr_carry", "0");
 		bi::cvar_set (qstr::vr_carry, qstr::n0);
 		// if(w.handtouch) { w.handtouch(); } // (the body's touch: the engine's, with the fake hand)
@@ -295,11 +289,11 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	// pl.offhand_lastreleasetime = relT;
 	pl.set (&qfields::offhand_lastreleasetime, relT);
 	// float inHand = !VRIsHandWeaponless(pl, h);
-	inHand = !(((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f);
+	float inHand = !(((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f);
 	// float held = w.model != string_null && w.carry_player == pl;
-	held = QCPP_SNE (E (w)->model, G->string_null) && (E (w)->carry_player == pl);
+	float held = QCPP_SNE (E (w)->model, G->string_null) && (E (w)->carry_player == pl);
 	// float took = inHand || held || w.model == string_null || pl.ammo_shells > 0;
-	took = (inHand || held || QCPP_SEQ (E (w)->model, G->string_null)) || E (pl)->ammo_shells > 0.0f;
+	float took = (inHand || held || QCPP_SEQ (E (w)->model, G->string_null)) || E (pl)->ammo_shells > 0.0f;
 	// if(held)
 	if (held != 0.0f)
 	{
@@ -337,10 +331,8 @@ float VR_MOT_Eligible (Ent pl, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Eligible);
-	float ok;
-	int w;
 	// entity w = VR_MOT_Make(pl, k);
-	w = qc::VR_MOT_Make (pl, k).ofs ();
+	int w = qc::VR_MOT_Make (pl, k).ofs ();
 	// if(w == world || w.model == string_null)
 	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, G->string_null))
 	{
@@ -348,7 +340,7 @@ float VR_MOT_Eligible (Ent pl, float k)
 		return 0.0f;
 	}
 	// float ok = VR_Forcegrab_IsEligible(w);
-	ok = qc::VR_Forcegrab_IsEligible (Ent (w));
+	float ok = qc::VR_Forcegrab_IsEligible (Ent (w));
 	// remove(w);
 	bi::remove (Ent (w));
 	// return ok;
@@ -360,33 +352,29 @@ void VR_MeleeOnlyTest_Run ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeOnlyTest_Run);
-	float was, holds, holdFlags, k, melee, j;
-	int pl, s, want, t, t6;
+	int t6;
 	// entity pl = self;
-	pl = G->self.ofs ();
+	int pl = G->self.ofs ();
 	// VR_Test_BeginFlags("meleeonly", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::meleeonly, qk::VR_TEST_LOUD);
 	// float was = cvar_hget(cvarh_vr_run_meleeonly);
-	was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
+	float was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
 	// float holds = VRGetEntWeapon(pl, cVR_OffHand);
-	holds = (E (pl)->weapon * 0.0f) + E (pl)->weapon2;
+	float holds = (E (pl)->weapon * 0.0f) + E (pl)->weapon2;
 	// float holdFlags = VRGetEntWeaponFlags(pl, cVR_OffHand);
-	holdFlags = (E (pl)->weaponflags * 0.0f) + E (pl)->weaponflags2;
+	float holdFlags = (E (pl)->weaponflags * 0.0f) + E (pl)->weaponflags2;
 	// cvar_set("vr_run_meleeonly", "1");
 	bi::cvar_set (qstr::vr_run_meleeonly, qstr::n1);
 	// for(float k = 0; k < VR_MOT_KINDS; ++k)
-	k = 0.0f;
-	for (;;)
+	float k = 0.0f;
+	while (frame.turn () && (k < qk::VR_MOT_KINDS))
 	{
-		frame.loop ();
-		if (!(k < qk::VR_MOT_KINDS))
-			break;
 		// float melee = k >= 4;
-		melee = k >= 4.0f;
+		float melee = k >= 4.0f;
 		// string s = VR_MOT_Name(k);
-		s = qc::VR_MOT_Name (k).id ();
+		int s = qc::VR_MOT_Name (k).id ();
 		// string want = melee ? "taken" : "refused";
-		want = melee != 0.0f ? qstr::taken.id () : qstr::refused.id ();
+		int want = melee != 0.0f ? qstr::taken.id () : qstr::refused.id ();
 		// VR_Test_Check(VR_MOT_Eligible(pl, k) == melee, sprintf("melee only: %s, force grab %s", s, want));
 		t6 = QI (qc::VR_MOT_Eligible (Ent (pl), k) == melee);
 		bi::sprintf (qstr::melee_only_s_force_grab_s, s, want);
@@ -422,14 +410,11 @@ void VR_MeleeOnlyTest_Run ()
 	// cvar_set("vr_run_meleeonly", "0");
 	bi::cvar_set (qstr::vr_run_meleeonly, qstr::n0);
 	// for(float j = 0; j < 4; ++j)
-	j = 0.0f;
-	for (;;)
+	float j = 0.0f;
+	while (frame.turn () && (j < 4.0f))
 	{
-		frame.loop ();
-		if (!(j < 4.0f))
-			break;
 		// string t = VR_MOT_Name(j);
-		t = qc::VR_MOT_Name (j).id ();
+		int t = qc::VR_MOT_Name (j).id ();
 		// VR_Test_Check(VR_MOT_Eligible(pl, j), sprintf("off: %s, force grab taken", t));
 		F (OFS_RETURN) = qc::VR_MOT_Eligible (Ent (pl), j);
 		t6 = QI (F (OFS_RETURN));

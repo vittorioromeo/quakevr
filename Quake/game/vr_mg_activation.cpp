@@ -71,10 +71,9 @@ float MG_MonsterStartPaused ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterStartPaused);
-	float t0, t1;
 	// if(!(MG_WorldCampaign() && (self.spawnflags & 4096))) return FALSE;
-	t0 = qc::MG_WorldCampaign ();
-	t1 = t0 != 0.0f;
+	float t0 = qc::MG_WorldCampaign ();
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = (float)((int)E (G->self)->spawnflags & (int)4096.0f);
@@ -98,10 +97,8 @@ void MG_MonsterRunStart ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterRunStart);
-	float t1;
-	int oldact, t0;
 	// entity oldact = activator;
-	oldact = G->activator.ofs ();
+	int oldact = G->activator.ofs ();
 	// activator = self.MG_monster_activator;
 	G->activator = E (G->self)->MG_monster_activator;
 	// self.MG_monster_start();
@@ -112,8 +109,8 @@ void MG_MonsterRunStart ()
 		qc::MGH_MarkMonster (game::self ());
 	}
 	// if((self.spawnflags & 4) && (self.spawnflags & 8)) monster_use();
-	t0 = QI ((float)((int)E (G->self)->spawnflags & (int)4.0f));
-	t1 = QF (t0) != 0.0f;
+	int t0 = QI ((float)((int)E (G->self)->spawnflags & (int)4.0f));
+	float t1 = QF (t0) != 0.0f;
 	if (QI (t1))
 	{
 		t1 = (float)((int)E (G->self)->spawnflags & (int)8.0f);
@@ -265,15 +262,11 @@ void MG_CoopActivate (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_CoopActivate);
 	float ternary;
-	int s;
 	// entity s = find(world, classname, "info_player_coop");
-	s = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
+	int s = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
 	// while(s) { s.state = s.targetname == self.target ? 73 : 0; s = find(s, classname, "info_player_coop"); }
-	for (;;)
+	while (frame.turn () && s)
 	{
-		frame.loop ();
-		if (!s)
-			break;
 		if (QCPP_SEQ (E (s)->targetname, self->target))
 		{
 			ternary = 73.0f;

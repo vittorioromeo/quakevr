@@ -98,8 +98,6 @@ void ad_SnowmMelee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SnowmMelee);
-	float ad_ldmg;
-	int t0;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -129,9 +127,9 @@ void ad_SnowmMelee ()
 	// sound(self, ad_CHAN_WEAPON, "xmas/snowman/claw.wav", ad_TRUE, ad_TRUE);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::xmas_snowman_claw_wav, 1.0f, 1.0f);
 	// ad_ldmg = (random() + random() + random()) * 5;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = (QF (t0) + qbi::random ()) * 5.0f;
+	float ad_ldmg = (QF (t0) + qbi::random ()) * 5.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -166,15 +164,13 @@ void ad_SnowmFireNails (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SnowmFireNails);
-	float ad_loopvar, t0;
-	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
 	// ad_loopvar = 0;
-	ad_loopvar = 0.0f;
+	float ad_loopvar = 0.0f;
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.ad_attack_speed = ad_SPEED_NAILSNOWMPROJ + (ad_skill * ad_SPEED_NAILSNOWMSKILL);
@@ -185,21 +181,18 @@ void ad_SnowmFireNails (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// while (ad_loopvar < self.ad_attack_count) {
-	for (;;)
+	while (frame.turn () && (ad_loopvar < self->ad_attack_count))
 	{
-		frame.loop ();
-		if (!(ad_loopvar < self->ad_attack_count))
-			break;
 		// ad_vec = (ad_crandom()*20)*v_right + (ad_crandom()*20)*v_up;
-		t0 = qc::ad_crandom () * 20.0f;
+		float t0 = qc::ad_crandom () * 20.0f;
 		v0 = t0 * G->v_right;
 		t0 = qc::ad_crandom () * 20.0f;
-		ad_vec = v0 + (t0 * G->v_up);
+		glm::vec3 ad_vec = v0 + (t0 * G->v_up);
 		// ad_dir = normalize((self.enemy.origin + ad_vec) - ad_org);
-		ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
+		glm::vec3 ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
 		// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_MONNG, self.ad_attack_speed);
 		qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_MONNG, self->ad_attack_speed);
 		// ad_loopvar = ad_loopvar + 1;

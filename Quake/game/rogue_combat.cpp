@@ -34,25 +34,19 @@ void T_EELZap (game::Ent inflictor, game::Ent attacker, float damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::T_EELZap);
 	float t1 = F (86279); // (read before written on a path: the VM's slot)
-	float points, t0;
-	int head;
-	glm::vec3 org;
 	// head = findradius(inflictor.origin, damage+40);
 	RadiusList victims (E (inflictor)->origin, damage + 40.0f); // (listed first: a victim's own blast links .chain anew)
-	head = victims.next ();
+	int head = victims.next ();
 	// while (head)
-	for (;;)
+	while (frame.turn () && head)
 	{
-		frame.loop ();
-		if (!head)
-			break;
 		// if(head.takedamage)
 		if (E (head)->takedamage != 0.0f)
 		{
 			// org = head.origin + (head.mins + head.maxs)*0.5;
-			org = E (head)->origin + ((E (head)->mins + E (head)->maxs) * 0.5f);
+			glm::vec3 org = E (head)->origin + ((E (head)->mins + E (head)->maxs) * 0.5f);
 			// points = 0.5*vlen(inflictor.origin - org);
-			points = 0.5f * qbi::vlen (E (inflictor)->origin - org);
+			float points = 0.5f * qbi::vlen (E (inflictor)->origin - org);
 			// if(points < 0)
 			if (points < 0.0f)
 			{
@@ -74,7 +68,7 @@ void T_EELZap (game::Ent inflictor, game::Ent attacker, float damage)
 				if (qc::CanDamage (game::self (), game::Ent (head), inflictor) != 0.0f)
 				{
 					// if(head.classname != "monster_eel" &&
-					t0 = QCPP_SNE (E (head)->classname, qstr::monster_eel);
+					float t0 = QCPP_SNE (E (head)->classname, qstr::monster_eel);
 					if (QI (t0))
 					{
 						// (head.flags & FL_INWATER))

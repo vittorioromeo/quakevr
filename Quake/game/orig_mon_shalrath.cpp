@@ -200,22 +200,19 @@ void ShalMissile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShalMissile);
-	float dist, flytime;
-	int missile;
-	glm::vec3 dir, v0;
 	// if(!VR_AI_ShotReady(self.origin + '0 0 10')) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 10.0f))))
 	{
 		return;
 	}
 	// dir = normalize((VR_AI_Origin(self.enemy) + '0 0 10') - self.origin);
-	v0 = qc::VR_AI_Origin (self, self->enemy) + glm::vec3 (0.0f, 0.0f, 10.0f);
-	dir = qbi::normalize (v0 - self->origin);
+	glm::vec3 v0 = qc::VR_AI_Origin (self, self->enemy) + glm::vec3 (0.0f, 0.0f, 10.0f);
+	glm::vec3 dir = qbi::normalize (v0 - self->origin);
 	// dist = vlen(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-	dist = qbi::vlen (QV (OFS_RETURN) - self->origin);
+	float dist = qbi::vlen (QV (OFS_RETURN) - self->origin);
 	// flytime = dist * 0.002;
-	flytime = dist * 0.00200000009f;
+	float flytime = dist * 0.00200000009f;
 	// if(flytime < 0.1)
 	if (flytime < 0.100000001f)
 	{
@@ -227,7 +224,7 @@ void ShalMissile (Ent self)
 	// sound(self, CHAN_WEAPON, "shalrath/attack2.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::shalrath_attack2_wav, 1.0f, qk::ATTN_NORM);
 	// missile = spawn();
-	missile = bi::spawn ().ofs ();
+	int missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
 	// VR_AI_Tag(missile);
@@ -268,9 +265,8 @@ void ShalHome (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShalHome);
-	glm::vec3 dir, vtemp;
 	// vtemp = VR_AI_HomePoint(self.enemy.origin + '0 0 10');
-	vtemp = qc::VR_AI_HomePoint (self, E (self->enemy)->origin + glm::vec3 (0.0f, 0.0f, 10.0f));
+	glm::vec3 vtemp = qc::VR_AI_HomePoint (self, E (self->enemy)->origin + glm::vec3 (0.0f, 0.0f, 10.0f));
 	// if(self.enemy.health < 1)
 	if (E (self->enemy)->health < 1.0f)
 	{
@@ -280,7 +276,7 @@ void ShalHome (Ent self)
 		return;
 	}
 	// dir = normalize(vtemp - self.origin);
-	dir = qbi::normalize (vtemp - self->origin);
+	glm::vec3 dir = qbi::normalize (vtemp - self->origin);
 	// if(MG3_ShalSteer(dir))
 	if (qc::MG3_ShalSteer (self, dir) != 0.0f)
 	{

@@ -96,9 +96,8 @@ void VR_Haptic_HolsterHover (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haptic_HolsterHover);
-	float t;
 	// float t = max(0.05, cvar_hget(cvarh_vr_holster_haptic_time));
-	t = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_holster_haptic_time));
+	float t = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_holster_haptic_time));
 	// haptic(xHand, 0.0, t * 0.45, 80, 0.65);
 	bi::haptic (xHand, 0.0f, t * 0.449999988f, 80.0f, 0.649999976f);
 	// haptic(xHand, t * 0.4, t * 0.35, 80, 0.4);

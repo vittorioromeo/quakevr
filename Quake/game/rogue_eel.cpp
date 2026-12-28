@@ -193,9 +193,8 @@ void eel_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_melee);
-	float attackOK;
 	// attackOK = 1;
-	attackOK = 1.0f;
+	float attackOK = 1.0f;
 	// traceline (self.origin, self.enemy.origin, FALSE, self);
 	bi::traceline (E (G->self)->origin, E (E (G->self)->enemy)->origin, 0.0f, G->self);
 	// if(trace_ent != self.enemy)
@@ -336,9 +335,8 @@ void monster_eel (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_eel);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/eel2.mdl", "progs/eelgib.mdl", "sound/eel/eactive1.wav", "sound/eel/eatt1.wav") && VR_Has4("sound/eel/edie3r.wav", "soun
-	t0 = qc::VR_Has4 (qstr::progs_eel2_mdl, qstr::progs_eelgib_mdl, qstr::sound_eel_eactive1_wav, qstr::sound_eel_eatt1_wav);
+	float t0 = qc::VR_Has4 (qstr::progs_eel2_mdl, qstr::progs_eelgib_mdl, qstr::sound_eel_eactive1_wav, qstr::sound_eel_eatt1_wav);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_eel_edie3r_wav,

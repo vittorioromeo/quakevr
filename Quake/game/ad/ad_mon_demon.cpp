@@ -145,8 +145,6 @@ void ad_Demon_Claw (float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Demon_Claw);
-	float ad_ldmg;
-	glm::vec3 ad_before;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -162,7 +160,7 @@ void ad_Demon_Claw (float ad_side)
 	qc::ad_ai_face (game::self ());
 	qc::VR_MeleeArc_TurnEnd (game::self ());
 	// local vector ad_before = self.origin; // QVR: (VR_MeleeSpace_Step: fight.qc)
-	ad_before = E (G->self)->origin;
+	glm::vec3 ad_before = E (G->self)->origin;
 	// ad_walkmove (self.ideal_yaw, 12);
 	qc::ad_walkmove (game::self (), E (G->self)->ideal_yaw, 12.0f);
 	// VR_MeleeSpace_Step(ad_before); // Get extra close to enemy target
@@ -195,7 +193,7 @@ void ad_Demon_Claw (float ad_side)
 	// sound (self, ad_CHAN_WEAPON, "demon/dhit2.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::demon_dhit2_wav, 1.0f, qk::ATTN_NORM);
 	// ad_ldmg = 10 + 5*random();
-	ad_ldmg = 10.0f + (5.0f * qbi::random ());
+	float ad_ldmg = 10.0f + (5.0f * qbi::random ());
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
 	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
@@ -208,7 +206,6 @@ void ad_Demon_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Demon_JumpTouch);
-	float ad_ldmg;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -236,7 +233,7 @@ void ad_Demon_JumpTouch ()
 		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
 			// ad_ldmg = 40 + 10*random();
-			ad_ldmg = 40.0f + (10.0f * qbi::random ());
+			float ad_ldmg = 40.0f + (10.0f * qbi::random ());
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 			// ad_SpawnMeatSpray(self, other, ad_FALSE);

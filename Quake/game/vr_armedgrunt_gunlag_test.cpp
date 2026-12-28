@@ -123,14 +123,13 @@ void VR_AGL_Step (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGL_Step);
-	glm::vec3 v0, v1;
 	// VR_AM_Anim(VR_AM_A_RUN, vr_agl_i, VR_AGL_Step);
 	qc::VR_AM_Anim (self, qk::VR_AM_A_RUN, G->vr_agl_i, game::Fn (fnum::VR_AGL_Step));
 	// vr_agl_i = (vr_agl_i + 1) % 8;
 	G->vr_agl_i = qc::mod (G->vr_agl_i + 1.0f, 8.0f);
 	// setorigin(self, self.origin + VR_AGL_Way(vr_agl_phase) * (VR_AGL_SPEED * 0.1));
-	v0 = self->origin;
-	v1 = qc::VR_AGL_Way (G->vr_agl_phase) * 12.0f;
+	glm::vec3 v0 = self->origin;
+	glm::vec3 v1 = qc::VR_AGL_Way (G->vr_agl_phase) * 12.0f;
 	bi::setorigin (self, v0 + v1);
 	// self.flags = self.flags | FL_ONGROUND;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_ONGROUND));
@@ -144,9 +143,8 @@ void VR_AGL_Spawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGL_Spawn);
-	int p, oldself;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// makevectors('0 1 0' * p.angles_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	// vr_agl_view = v_forward;
@@ -156,7 +154,7 @@ void VR_AGL_Spawn ()
 	// vr_agl_right = -v_forward;
 	G->vr_agl_right = glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_forward;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// if(vr_agl_kind == 0)
@@ -188,16 +186,12 @@ void VR_AGL_Spawn ()
 // vr_armedgrunt_gunlag_test.qc:85
 void VR_AGL_Frame ()
 {
-	int t90;
 	QCPP_ENTERF (21263);
 	float t9 = F (87718); // (read before written on a path: the VM's slot)
-	float t, along, t0;
-	int p, g_, numbers, t1;
-	glm::vec3 camera, rel, mean, off, wayM, v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -261,7 +255,7 @@ void VR_AGL_Frame ()
 	// setorigin(vr_agl_prey, g.origin + vr_agl_fw * 600);
 	bi::setorigin (G->vr_agl_prey, E (g_)->origin + (G->vr_agl_fw * 600.0f));
 	// vector camera = vr_agl_home - vr_agl_view * 80;
-	camera = G->vr_agl_home - (G->vr_agl_view * 80.0f);
+	glm::vec3 camera = G->vr_agl_home - (G->vr_agl_view * 80.0f);
 	// camera_z = p.origin_z;
 	camera.z = E (p)->origin.z;
 	// setorigin(p, camera);
@@ -269,7 +263,7 @@ void VR_AGL_Frame ()
 	// p.velocity = '0 0 0';
 	QSETV3 (p, fld::velocity, 743275, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// float t = time - vr_agl_t0;
-	t = G->time - G->vr_agl_t0;
+	float t = G->time - G->vr_agl_t0;
 	// if(cvar_hget(cvarh_scratch1) == 1 && (t >= VR_AGL_PHASE_SECS * 0.5) && !vr_agl_shot)
 	if ((qbi::cvar_hget (G->cvarh_scratch1) == 1.0f) && (t >= 0.800000012f) && (!G->vr_agl_shot))
 	{
@@ -282,7 +276,7 @@ void VR_AGL_Frame ()
 	if (t >= qk::VR_AGL_SETTLE)
 	{
 		// vector rel = weapondrawnpose(g, 0, 29);
-		rel = bi::weapondrawnpose (Ent (g_), 0.0f, 29.0f);
+		glm::vec3 rel = bi::weapondrawnpose (Ent (g_), 0.0f, 29.0f);
 		// if(rel != '0 0 0')
 		if (qvne (rel, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
@@ -308,7 +302,7 @@ void VR_AGL_Frame ()
 		return;
 	}
 	// vector mean = vr_agl_n ? vr_agl_sum * (1 / vr_agl_n) : '0 0 0';
-	mean = G->vr_agl_n != 0.0f ? G->vr_agl_sum * (1.0f / G->vr_agl_n) : glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 mean = G->vr_agl_n != 0.0f ? G->vr_agl_sum * (1.0f / G->vr_agl_n) : glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if(vr_agl_phase == 0)
 	if (G->vr_agl_phase == 0.0f)
 	{
@@ -316,9 +310,9 @@ void VR_AGL_Frame ()
 		G->vr_agl_base = mean;
 	}
 	// vector off = mean - vr_agl_base;
-	off = mean - G->vr_agl_base;
+	glm::vec3 off = mean - G->vr_agl_base;
 	// vector wayM = '0 0 0';
-	wayM = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 wayM = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if(vr_agl_phase == 1) { wayM = '1 0 0'; }
 	switch (qcpp_case (G->vr_agl_phase))
 	{
@@ -339,13 +333,13 @@ void VR_AGL_Frame ()
 			break;
 	}
 	// float along = off * wayM;
-	along = qdot (off, wayM);
+	float along = qdot (off, wayM);
 	// off_z, along);
-	numbers = bi::sprintf (qstr::hand_from_head_1f_1f_1f, mean.x, mean.y, mean.z, off.x, off.y, off.z, along).id ();
+	int numbers = bi::sprintf (qstr::hand_from_head_1f_1f_1f, mean.x, mean.y, mean.z, off.x, off.y, off.z, along).id ();
 	// VR_AGT_Print(sprintf("gunlag: %s %s: %s, biggest frame step %.2f (%g frames)", VR_AM_UiKindName(vr_agl_kind),
 	// VR_AGL_PhaseName(vr_agl_phase), numbers, vr_agl_jump, vr_agl_n));
-	t0 = qc::VR_AM_UiKindName (G->vr_agl_kind).bits ();
-	t90 = qc::VR_AGL_PhaseName (G->vr_agl_phase).id ();
+	float t0 = qc::VR_AM_UiKindName (G->vr_agl_kind).bits ();
+	int t90 = qc::VR_AGL_PhaseName (G->vr_agl_phase).id ();
 	qc::VR_AGT_Print (game::Str (
 	    QI (bi::sprintf (qstr::gunlag_s_s_s_biggest_frame, t0, QF (t90), numbers, G->vr_agl_jump, G->vr_agl_n).bits ())));
 	// if(vr_agl_phase == 0)
@@ -362,7 +356,7 @@ void VR_AGL_Frame ()
 	{
 		// VR_AGL_PhaseName(vr_agl_phase), vlen(off), VR_AGL_MOST), (vr_agl_n > 40) && (vlen(off) <= VR_AGL_MOST));
 		t0 = qc::VR_AM_UiKindName (G->vr_agl_kind).bits ();
-		t1 = QI (qc::VR_AGL_PhaseName (G->vr_agl_phase).bits ());
+		int t1 = QI (qc::VR_AGL_PhaseName (G->vr_agl_phase).bits ());
 		F (OFS_RETURN) = qbi::vlen (off);
 		bi::sprintf (qstr::gunlag_s_s_its_gun_stays, t0, t1, F (OFS_RETURN), qk::VR_AGL_MOST);
 		t0 = G->vr_agl_n > 40.0f;
@@ -389,7 +383,7 @@ void VR_AGL_Frame ()
 	if (G->vr_agl_phase < qk::VR_AGL_PHASES)
 	{
 		// setorigin(g, vr_agl_home - VR_AGL_Way(vr_agl_phase) * (VR_AGL_SPEED * VR_AGL_PHASE_SECS * 0.5));
-		v0 = qc::VR_AGL_Way (G->vr_agl_phase) * 96.0f;
+		glm::vec3 v0 = qc::VR_AGL_Way (G->vr_agl_phase) * 96.0f;
 		bi::setorigin (Ent (g_), G->vr_agl_home - v0);
 		// return;
 		QCPP_LEAVE ();

@@ -65,11 +65,9 @@ float VR_DMLoose_WeaponCounts (Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMLoose_WeaponCounts);
-	float t90;
 	float t1 = F (81780); // (read before written on a path: the VM's slot)
-	int t0;
 	// return w.carry_player == world && w.fg_state == 0 && time <= GetThrownWeaponTimeout(w);
-	t0 = QI (E (w)->carry_player == G->world);
+	int t0 = QI (E (w)->carry_player == G->world);
 	if (t0)
 	{
 		t1 = E (w)->fg_state == 0.0f;
@@ -77,7 +75,7 @@ float VR_DMLoose_WeaponCounts (Ent w)
 	t0 = QI (QF (t0) && t1);
 	if (t0)
 	{
-		t90 = qc::GetThrownWeaponTimeout (w);
+		float t90 = qc::GetThrownWeaponTimeout (w);
 		t1 = G->time <= t90;
 	}
 	return QF (t0) && t1;
@@ -89,10 +87,10 @@ Ent VR_DMLoose_Chain (float kind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMLoose_Chain);
 	float t0;
-	int first, last, e, ternary, ternary_77505;
+	int ternary, ternary_77505;
 	// entity first = world, last = world;
-	first = G->world.ofs ();
-	last = G->world.ofs ();
+	int first = G->world.ofs ();
+	int last = G->world.ofs ();
 	// vr_dml_count = 0;
 	G->vr_dml_count = 0.0f;
 	// entity e = kind ? find(world, classname, "thrown_weapon") : findflags(world, vr_gib, 1);
@@ -105,13 +103,10 @@ Ent VR_DMLoose_Chain (float kind)
 	{
 		ternary = bi::findflags (G->world, fld::vr_gib, 1.0f).ofs ();
 	}
-	e = ternary;
+	int e = ternary;
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(kind ? VR_DMLoose_WeaponCounts(e) : VR_DMLoose_GibCounts(e))
 		if ((kind != 0.0f ? qc::VR_DMLoose_WeaponCounts (Ent (e)) : qc::VR_DMLoose_GibCounts (Ent (e))) != 0.0f)
 		{
@@ -166,29 +161,21 @@ void VR_DMLoose_Cap (float kind, float most)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMLoose_Cap);
 	float t1 = F (77507); // (read before written on a path: the VM's slot)
-	float t0;
-	int first, oldest, before, prev, e;
 	// entity first = VR_DMLoose_Chain(kind);
-	first = qc::VR_DMLoose_Chain (kind).ofs ();
+	int first = qc::VR_DMLoose_Chain (kind).ofs ();
 	// while(first && vr_dml_count > most)
-	for (;;)
+	while (frame.turn () && QF (first) && (G->vr_dml_count > most))
 	{
-		frame.loop ();
-		if (!(QF (first) && (G->vr_dml_count > most)))
-			break;
 		// entity oldest = world, before = world, prev = world;
-		oldest = G->world.ofs ();
-		before = G->world.ofs ();
-		prev = G->world.ofs ();
+		int oldest = G->world.ofs ();
+		int before = G->world.ofs ();
+		int prev = G->world.ofs ();
 		// for(entity e = first; e; e = e.vr_dml_next)
-		e = first;
-		for (;;)
+		int e = first;
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			// if(oldest == world || VR_DMLoose_Age(e, kind) < VR_DMLoose_Age(oldest, kind))
-			t0 = oldest == G->world.ofs ();
+			float t0 = oldest == G->world.ofs ();
 			if (!QI (t0))
 			{
 				t1 = qc::VR_DMLoose_Age (Ent (e), kind);
@@ -248,7 +235,6 @@ void VR_DMLoose_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DMLoose_Frame);
-	float most;
 	// if(!deathmatch || vr_dml_test_off)
 	if ((!G->deathmatch) || G->vr_dml_test_off)
 	{
@@ -256,7 +242,7 @@ void VR_DMLoose_Frame ()
 		return;
 	}
 	// float most = floor(cvar_hget(cvarh_vr_dm_gibs_max));
-	most = qbi::floor (qbi::cvar_hget (G->cvarh_vr_dm_gibs_max));
+	float most = qbi::floor (qbi::cvar_hget (G->cvarh_vr_dm_gibs_max));
 	// if(most > 0)
 	if (most > 0.0f)
 	{
@@ -291,17 +277,12 @@ float VR_GoreTrim_Dist (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GoreTrim_Dist);
-	float best;
-	int p;
 	// float best = 999999;
-	best = 999999.0f;
+	float best = 999999.0f;
 	// for(entity p = VR_Player(); p; p = VR_NextPlayer(p))
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	for (;;)
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	while (frame.turn () && p)
 	{
-		frame.loop ();
-		if (!p)
-			break;
 		// best = min(best, vlen(g.origin - p.origin));
 		best = qbi::min_ (best, qbi::vlen (E (g_)->origin - E (p)->origin));
 		// }
@@ -316,12 +297,10 @@ void VR_GoreTrim_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GoreTrim_Frame);
-	float most, age, near_, n, d, t0, t1;
-	int first, last, e, far_, before, prev, c;
 	// float most = floor(cvar_hget(cvarh_vr_gore_trim_max));
-	most = qbi::floor (qbi::cvar_hget (G->cvarh_vr_gore_trim_max));
+	float most = qbi::floor (qbi::cvar_hget (G->cvarh_vr_gore_trim_max));
 	// if(deathmatch || most <= 0 || time < vr_gtrim_next)
-	t1 = G->time < G->vr_gtrim_next;
+	float t1 = G->time < G->vr_gtrim_next;
 	if ((G->deathmatch || (most <= 0.0f)) || t1)
 	{
 		// return;
@@ -330,21 +309,18 @@ void VR_GoreTrim_Frame ()
 	// vr_gtrim_next = time + 0.5;
 	G->vr_gtrim_next = G->time + 0.5f;
 	// float age = cvar_hget(cvarh_vr_gore_trim_age);
-	age = qbi::cvar_hget (G->cvarh_vr_gore_trim_age);
+	float age = qbi::cvar_hget (G->cvarh_vr_gore_trim_age);
 	// float near = cvar_hget(cvarh_vr_gore_trim_near);
-	near_ = qbi::cvar_hget (G->cvarh_vr_gore_trim_near);
+	float near_ = qbi::cvar_hget (G->cvarh_vr_gore_trim_near);
 	// entity first = world, last = world;
-	first = G->world.ofs ();
-	last = G->world.ofs ();
+	int first = G->world.ofs ();
+	int last = G->world.ofs ();
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// for(entity e = findflags(world, vr_gib, 1); e; e = findflags(e, vr_gib, 1))
-	e = bi::findflags (G->world, fld::vr_gib, 1.0f).ofs ();
-	for (;;)
+	int e = bi::findflags (G->world, fld::vr_gib, 1.0f).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(!VR_GoreTrim_Counts(e))
 		if (!QI (qc::VR_GoreTrim_Counts (Ent (e))))
 		{
@@ -362,7 +338,7 @@ void VR_GoreTrim_Frame ()
 			}
 			else
 			{
-				d = qc::VR_GoreTrim_Dist (Ent (e));
+				float d = qc::VR_GoreTrim_Dist (Ent (e));
 				// if(d <= near)
 				if (d <= near_)
 				{
@@ -392,24 +368,18 @@ void VR_GoreTrim_Frame ()
 		e = bi::findflags (Ent (e), fld::vr_gib, 1.0f).ofs ();
 	}
 	// while(first && n > most)
-	for (;;)
+	while (frame.turn () && QF (first) && (n > most))
 	{
-		frame.loop ();
-		if (!(QF (first) && (n > most)))
-			break;
 		// entity far = world, before = world, prev = world;
-		far_ = G->world.ofs ();
-		before = G->world.ofs ();
-		prev = G->world.ofs ();
+		int far_ = G->world.ofs ();
+		int before = G->world.ofs ();
+		int prev = G->world.ofs ();
 		// for(entity c = first; c; c = c.vr_dml_next)
-		c = first;
-		for (;;)
+		int c = first;
+		while (frame.turn () && c)
 		{
-			frame.loop ();
-			if (!c)
-				break;
 			// if(far == world || c.vr_gtrim_dist > far.vr_gtrim_dist ||
-			t0 = far_ == G->world.ofs ();
+			float t0 = far_ == G->world.ofs ();
 			if (!QI (t0))
 			{
 				t1 = E (c)->vr_gtrim_dist > E (far_)->vr_gtrim_dist;

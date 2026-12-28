@@ -136,7 +136,6 @@ void xpackEnding (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::xpackEnding);
-	int cameraview;
 	// if(coop)
 	if (G->coop != 0.0f)
 	{
@@ -154,7 +153,7 @@ void xpackEnding (Ent self)
 	// WriteString (MSG_ALL, "");
 	qc::WriteString (to::everyone (), qstr::empty);
 	// cameraview = find(world, targetname, "cameraview");
-	cameraview = bi::find (G->world, fld::targetname, qstr::cameraview).ofs ();
+	int cameraview = bi::find (G->world, fld::targetname, qstr::cameraview).ofs ();
 	// if(cameraview == world)
 	if (cameraview == G->world.ofs ())
 	{
@@ -179,9 +178,8 @@ void track_camera (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::track_camera);
-	glm::vec3 cameraAngle;
 	// cameraAngle = theActor.origin - self.origin;
-	cameraAngle = E (G->theActor)->origin - self->origin;
+	glm::vec3 cameraAngle = E (G->theActor)->origin - self->origin;
 	// cameraAngle_z = 0 - cameraAngle_z;
 	cameraAngle.z = 0.0f - cameraAngle.z;
 	// self.angles = vectoangles (cameraAngle);
@@ -200,10 +198,8 @@ void move_camera (Ent self, Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::move_camera);
-	int cameraPoint;
-	glm::vec3 cameraAngle;
 	// cameraPoint = find(world, targetname, "cameraview");
-	cameraPoint = bi::find (G->world, fld::targetname, qstr::cameraview).ofs ();
+	int cameraPoint = bi::find (G->world, fld::targetname, qstr::cameraview).ofs ();
 	// if(cameraPoint == world)
 	if (cameraPoint == G->world.ofs ())
 	{
@@ -227,7 +223,7 @@ void move_camera (Ent self, Ent)
 	// setorigin(self, cameraPoint.origin);
 	bi::setorigin (self, E (cameraPoint)->origin);
 	// cameraAngle = theActor.origin - self.origin;
-	cameraAngle = E (G->theActor)->origin - self->origin;
+	glm::vec3 cameraAngle = E (G->theActor)->origin - self->origin;
 	// self.angles = vectoangles (cameraAngle);
 	self.set (&qfields::angles, bi::vectoangles (cameraAngle));
 	// self.v_angle = self.angles;
@@ -244,15 +240,11 @@ void ending_remove_stuff ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ending_remove_stuff);
-	int curEnt;
 	// curEnt = find(world, classname, "ltrail_start");
-	curEnt = bi::find (G->world, fld::classname, qstr::ltrail_start).ofs ();
+	int curEnt = bi::find (G->world, fld::classname, qstr::ltrail_start).ofs ();
 	// while(curEnt)
-	for (;;)
+	while (frame.turn () && curEnt)
 	{
-		frame.loop ();
-		if (!curEnt)
-			break;
 		// remove(curEnt);
 		bi::remove (Ent (curEnt));
 		// curEnt = find(world, classname, "ltrail_start");
@@ -283,13 +275,12 @@ void actor_run (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::actor_run);
-	int pointOne;
 	[[maybe_unused]] glm::vec3 dist;
 	// if(pointcontents(self.origin) == CONTENT_LAVA)
 	if (bi::pointcontents (self->origin) == qk::CONTENT_LAVA)
 	{
 		// pointOne = find(world, targetname, "point1");
-		pointOne = bi::find (G->world, fld::targetname, qstr::point1).ofs ();
+		int pointOne = bi::find (G->world, fld::targetname, qstr::point1).ofs ();
 		// if(pointOne != world)
 		if (pointOne != G->world.ofs ())
 		{
@@ -536,7 +527,6 @@ void spawn_actor (Ent self, Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_actor);
-	int pointOne;
 	// theActor = spawn();
 	G->theActor = Ent (bi::spawn ().ofs ());
 	// theActor.owner = self;
@@ -579,7 +569,7 @@ void spawn_actor (Ent self, Ent)
 	if (bi::pointcontents (E (G->theActor)->origin) == qk::CONTENT_LAVA)
 	{
 		// pointOne = find(world, targetname, "point1");
-		pointOne = bi::find (G->world, fld::targetname, qstr::point1).ofs ();
+		int pointOne = bi::find (G->world, fld::targetname, qstr::point1).ofs ();
 		// if(pointOne != world)
 		if (pointOne != G->world.ofs ())
 		{

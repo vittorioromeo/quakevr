@@ -327,8 +327,6 @@ void ad_drole_claw (float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_claw);
-	float t90;
-	float ad_ldmg;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -346,7 +344,7 @@ void ad_drole_claw (float ad_side)
 	// ad_ai_damagebreakable(50);   // Damage any breakables
 	qc::ad_ai_damagebreakable (50.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEDROLE1,ad_MONAI_MELEEZTALL), ad_side != 0, ad_FALSE) // AD support: reach and melee arc (fight.qc VR_MeleeBlow)
-	t90 = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEDROLE1, qk::ad_MONAI_MELEEZTALL);
+	float t90 = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEDROLE1, qk::ad_MONAI_MELEEZTALL);
 	// || !self.enemy.takedamage) {
 	if (!qc::VR_MeleeBlow (game::self (), t90, float (ad_side != 0.0f), 0.0f) || !E (E (G->self)->enemy)->takedamage)
 	{
@@ -366,7 +364,7 @@ void ad_drole_claw (float ad_side)
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::drole_strike2_wav, 1.0f, qk::ATTN_NORM);
 		// ad_ldmg = 12 + 6*random();
 	}
-	ad_ldmg = 12.0f + (6.0f * qbi::random ());
+	float ad_ldmg = 12.0f + (6.0f * qbi::random ());
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
 	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
@@ -532,7 +530,6 @@ void ad_drole_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_fire);
-	glm::vec3 ad_org, ad_dir, ad_avel, v0;
 	// if (VR_AimCone_Wait(ad_drole_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_drole_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -553,13 +550,13 @@ void ad_drole_fire (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_dir = normalize((self.ad_attack_track + '0 0 -8') - ad_org);
-	ad_dir = qbi::normalize ((self->ad_attack_track + glm::vec3 (0.0f, 0.0f, -8.0f)) - ad_org);
+	glm::vec3 ad_dir = qbi::normalize ((self->ad_attack_track + glm::vec3 (0.0f, 0.0f, -8.0f)) - ad_org);
 	// ad_avel = ad_avel = ad_vecrand(100,200,ad_FALSE);
 	QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, 200.0f, 0.0f));
-	ad_avel = QV (OFS_RETURN);
+	glm::vec3 ad_avel = QV (OFS_RETURN);
 	ad_avel = QV (OFS_RETURN);
 	// ad_Launch_Missile (ad_org, ad_dir, ad_avel, ad_CT_PROJ_DROLE, self.ad_attack_speed);
 	qc::ad_Launch_Missile (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_DROLE, self->ad_attack_speed);
@@ -571,9 +568,8 @@ static void ad_drole_magic1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_drole_magic1 = [ $magic1, ad_drole_magic2 ] {
-	glm::vec3 v0;
 	// self.ad_attack_track = self.enemy.origin;
-	v0 = E (self->enemy)->origin;
+	glm::vec3 v0 = E (self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
 	// sound(self, ad_CHAN_WEAPON, "drole/fire.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::drole_fire_wav, 1.0f, qk::ATTN_NORM);

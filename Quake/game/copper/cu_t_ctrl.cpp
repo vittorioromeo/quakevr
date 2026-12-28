@@ -155,8 +155,6 @@ void cu_trigger_relay_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_relay_use);
 	const Ent self = game::self ();
-	float t0, t1;
-	int cu_dly;
 	// if (self.cu_customflags & cu_CFL_LOCKED)
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
@@ -188,8 +186,8 @@ void cu_trigger_relay_use ()
 	}
 	else
 	{
-		t0 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_RELAY_HOLD);
-		t1 = t0 != 0.0f;
+		float t0 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_RELAY_HOLD);
+		float t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
 			t1 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_ALT_TARG);
@@ -207,7 +205,7 @@ void cu_trigger_relay_use ()
 		}
 		else
 		{
-			cu_dly = qc::cu_SUB_UseTargets ().ofs ();
+			int cu_dly = qc::cu_SUB_UseTargets ().ofs ();
 			// if (cu_dly)
 			if (cu_dly)
 			{
@@ -313,14 +311,13 @@ float cu_target_state_compare (Ent self, Ent cu_inc)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_state_compare);
-	float cu_out, t0;
 	// cu_dprint5("tstate '", self.targetname, "' comparing to '", self.cu_include,"': ");
 	qc::cu_dprint5 (qstr::tstate, self->targetname, qstr::comparing_to, self->wad, qstr::quote_colon_space);
 	// cu_dprint4(ftos(self.state), " vs ", ftos(cu_inc.state), "\n");
-	t0 = bi::ftos (self->state).bits ();
+	float t0 = bi::ftos (self->state).bits ();
 	qc::cu_dprint4 (Str (QI (t0)), qstr::vs, Str (QI (bi::ftos (E (cu_inc)->state).bits ())), qstr::nl);
 	// float cu_out = cu_FALSE;
-	cu_out = 0.0f;
+	float cu_out = 0.0f;
 	// if (self.style & 1)
 	if ((float)((int)self->style & (int)1.0f) != 0.0f)
 	{
@@ -354,8 +351,6 @@ void cu_target_state_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_state_use);
 	const Ent self = game::self ();
-	float cu_mx;
-	int cu_inc;
 	// if (self.cu_customflags & cu_CFL_LOCKED)
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
@@ -366,7 +361,7 @@ void cu_target_state_use ()
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// cu_inc = find(world, targetname, self.cu_include);
-		cu_inc = bi::find (G->world, fld::targetname, self->wad).ofs ();
+		int cu_inc = bi::find (G->world, fld::targetname, self->wad).ofs ();
 		// if (cu_inc)
 		if (cu_inc)
 		{
@@ -383,7 +378,7 @@ void cu_target_state_use ()
 	// cu_playercount_convert(count);
 	qc::cu_playercount_convert (self, fld::count);
 	// float cu_mx = cu_max(1, self.count);
-	cu_mx = qc::cu_max (1.0f, self->count);
+	float cu_mx = qc::cu_max (1.0f, self->count);
 	// if (self.spawnflags & 2)
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
@@ -692,7 +687,6 @@ void cu_counter_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_counter_use);
 	const Ent self = game::self ();
-	float cu_rem;
 	// cu_playercount_convert(count);
 	qc::cu_playercount_convert (self, fld::count);
 	// if (time < self.cu_attack_finished) return;
@@ -722,7 +716,7 @@ void cu_counter_use ()
 	if (self->state != self->count)
 	{
 		// float cu_rem = self.count - self.state;
-		cu_rem = self->count - self->state;
+		float cu_rem = self->count - self->state;
 		// if (self.enemy.classname == "player" && !(self.spawnflags & cu_SPAWNFLAG_NOMESSAGE))
 		if (QCPP_SEQ (E (self->enemy)->classname, qstr::player) &&
 		    !(float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE))
@@ -1039,12 +1033,11 @@ void cu_target_playercount_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_playercount_use);
 	const Ent self = game::self ();
-	int cu_tpc;
 	// if (self.delay > 0)
 	if (self->delay > 0.0f)
 	{
 		// cu_tpc = spawn();
-		cu_tpc = bi::spawn ().ofs ();
+		int cu_tpc = bi::spawn ().ofs ();
 		// cu_tpc.spawnflags = self.spawnflags;
 		Ent (cu_tpc).set (&qfields::spawnflags, self->spawnflags);
 		// cu_SUB_CopyTargets(cu_tpc);

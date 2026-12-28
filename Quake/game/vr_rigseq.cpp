@@ -62,8 +62,6 @@ void VR_RigStudio_Remove (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RigStudio_Remove);
-	float pass, mine;
-	int e, o, ternary;
 	// if(m == world || (m.flags & FL_CLIENT))
 	if ((m == G->world) || (float)((int)E (m)->flags & (int)qk::FL_CLIENT))
 	{
@@ -71,26 +69,20 @@ void VR_RigStudio_Remove (Ent m)
 		return;
 	}
 	// for(float pass = 0; pass < 2; pass++)
-	pass = 0.0f;
-	for (;;)
+	float pass = 0.0f;
+	while (frame.turn () && (pass < 2.0f))
 	{
-		frame.loop ();
-		if (!(pass < 2.0f))
-			break;
 		// entity e = nextent(world);
-		e = bi::nextent (G->world).ofs ();
+		int e = bi::nextent (G->world).ofs ();
 		// while(e)
-		for (;;)
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			// entity o = e.owner;
-			o = E (e)->owner.ofs ();
+			int o = E (e)->owner.ofs ();
 			// float mine = pass == 0 ? (o != world && o != m && o.owner == m) : o == m;
-			ternary = pass == 0.0f ? QI ((o != G->world.ofs ()) && (o != m.ofs ()) && (E (o)->owner == m))
-			                       : QI (o == m.ofs ());
-			mine = QF (ternary);
+			int ternary = pass == 0.0f ? QI ((o != G->world.ofs ()) && (o != m.ofs ()) && (E (o)->owner == m))
+			                           : QI (o == m.ofs ());
+			float mine = QF (ternary);
 			// if(mine && !(e.flags & (FL_CLIENT | FL_MONSTER)))
 			if (mine && !(float)((int)E (e)->flags & (int)40.0f))
 			{

@@ -177,12 +177,10 @@ void bot_menu_display ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_menu_display);
-	float t1;
-	float t0;
-	int h, t, s1, s2, s3, s4, s5, s6, s7, t2;
+	int h, t, t2;
 	// if(self.impulse > 0 && self.impulse < 11 && self.b_menu)
-	t0 = E (G->self)->impulse > 0.0f && E (G->self)->impulse < 11.0f;
-	t1 = E (G->self)->b_menu;
+	float t0 = E (G->self)->impulse > 0.0f && E (G->self)->impulse < 11.0f;
+	float t1 = E (G->self)->b_menu;
 	if (t0 && t1)
 	{
 		// if(self.b_menu == MENU_MAIN)
@@ -938,11 +936,8 @@ void bot_menu_display ()
 				// self = player_head;
 				G->self = G->player_head;
 				// while(self)
-				for (;;)
+				while (frame.turn () && G->self)
 				{
-					frame.loop ();
-					if (!G->self)
-						break;
 					// if(!self.ishuman)
 					if (!QI (E (G->self)->ishuman))
 					{
@@ -980,11 +975,8 @@ void bot_menu_display ()
 					// self = player_head;
 					G->self = G->player_head;
 					// while(self)
-					for (;;)
+					while (frame.turn () && G->self)
 					{
-						frame.loop ();
-						if (!G->self)
-							break;
 						// if(!self.ishuman)
 						if (!QI (E (G->self)->ishuman))
 						{
@@ -1014,11 +1006,8 @@ void bot_menu_display ()
 						// self = player_head;
 						G->self = G->player_head;
 						// while(self)
-						for (;;)
+						while (frame.turn () && G->self)
 						{
-							frame.loop ();
-							if (!G->self)
-								break;
 							// if(!self.ishuman)
 							if (!QI (E (G->self)->ishuman))
 							{
@@ -1096,11 +1085,8 @@ void bot_menu_display ()
 				// t = way_head;
 				t = G->way_head.ofs ();
 				// while(t)
-				for (;;)
+				while (frame.turn () && t)
 				{
-					frame.loop ();
-					if (!t)
-						break;
 					// if((t.target1 == world) && (t.target2 == world) && (t.target3 == world) && (t.target4 == world))
 					t0 = E (t)->target1 == G->world;
 					if (QI (t0))
@@ -1505,19 +1491,19 @@ void bot_menu_display ()
 	if (E (G->self)->b_menu_time <= G->time)
 	{
 		// string s1 = "";
-		s1 = qstr::empty.id ();
+		int s1 = qstr::empty.id ();
 		// string s2 = "";
-		s2 = qstr::empty.id ();
+		int s2 = qstr::empty.id ();
 		// string s3 = "";
-		s3 = qstr::empty.id ();
+		int s3 = qstr::empty.id ();
 		// string s4 = "";
-		s4 = qstr::empty.id ();
+		int s4 = qstr::empty.id ();
 		// string s5 = "";
-		s5 = qstr::empty.id ();
+		int s5 = qstr::empty.id ();
 		// string s6 = "";
-		s6 = qstr::empty.id ();
+		int s6 = qstr::empty.id ();
 		// string s7 = "";
-		s7 = qstr::empty.id ();
+		int s7 = qstr::empty.id ();
 		// if(self.b_menu == MENU_MAIN)
 		if (E (G->self)->b_menu == qk::MENU_MAIN)
 		{
@@ -1869,7 +1855,6 @@ void bot_way_edit ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_way_edit);
-	float f;
 	int t;
 	// if(self.b_menu_value)
 	if (E (G->self)->b_menu_value != 0.0f)
@@ -1923,11 +1908,8 @@ void bot_way_edit ()
 		// t = way_head;
 		t = G->way_head.ofs ();
 		// while (t)
-		for (;;)
+		while (frame.turn () && t)
 		{
-			frame.loop ();
-			if (!t)
-				break;
 			// setmodel(t, "progs/s_bubble.spr"); // show the waypoints
 			bi::setmodel (Ent (t), qstr::progs_s_bubble_spr);
 			// t = t._next;
@@ -1950,7 +1932,7 @@ void bot_way_edit ()
 	if (G->saved2 != 0.0f)
 	{
 		// f = self.b_menu;
-		f = E (G->self)->b_menu;
+		float f = E (G->self)->b_menu;
 		// self.b_menu = floor(saved2/16);
 		game::self ().set (&qfields::b_menu, qbi::floor (G->saved2 / 16.0f));
 		// self.impulse = saved2 & 15;
@@ -1975,11 +1957,8 @@ void bot_way_edit ()
 	// t = way_head;
 	t = G->way_head.ofs ();
 	// while (t)
-	for (;;)
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		// setmodel(t, string_null); // hide the waypoints
 		bi::setmodel (Ent (t), G->string_null);
 		// t = t._next;
@@ -1994,7 +1973,6 @@ void PrintWaypoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PrintWaypoint);
-	float needcolon;
 	int t, h;
 	// if(self.enemy == world)
 	if (self->enemy == G->world)
@@ -2049,7 +2027,7 @@ void PrintWaypoint (Ent self)
 	// t.origin_z = rint(t.origin_z);
 	QSETF (t, fld::origin_z, 438950, qbi::rint (E (t)->origin.z));
 	// float needcolon = FALSE;
-	needcolon = 0.0f;
+	float needcolon = 0.0f;
 	// if((t.origin_x != saved1) || (t.count == 1))
 	if ((E (t)->origin.x != G->saved1) || (E (t)->count == 1.0f))
 	{
@@ -2312,7 +2290,7 @@ void PrintQCWaypoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PrintQCWaypoint);
-	int t, h;
+	int t;
 	// if(self.enemy == world)
 	if (self->enemy == G->world)
 	{
@@ -2346,7 +2324,7 @@ void PrintQCWaypoint (Ent self)
 	// t.origin_z = rint(t.origin_z);
 	QSETF (t, fld::origin_z, 439208, qbi::rint (E (t)->origin.z));
 	// h = vtos(t.origin);
-	h = bi::vtos (E (t)->origin).id ();
+	int h = bi::vtos (E (t)->origin).id ();
 	// bprint(h);
 	// bprint(", '");
 	game::bprint (Str (h), qstr::comma_space_quote);
@@ -2425,7 +2403,7 @@ void PrintBSPWaypoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PrintBSPWaypoint);
-	int t, h;
+	int t;
 	// if(self.enemy == world)
 	if (self->enemy == G->world)
 	{
@@ -2459,7 +2437,7 @@ void PrintBSPWaypoint (Ent self)
 	// t.origin_z = rint(t.origin_z);
 	QSETF (t, fld::origin_z, 439318, qbi::rint (E (t)->origin.z));
 	// h = ftos(t.origin_x);
-	h = bi::ftos (E (t)->origin.x).id ();
+	int h = bi::ftos (E (t)->origin.x).id ();
 	// bprint(h);
 	// bprint(" ");
 	game::bprint (Str (h), qstr::space);
@@ -2560,8 +2538,7 @@ void SaveWaypoint (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SaveWaypoint);
-	float needcolon;
-	int t, h, j, k, l;
+	int t, h;
 	// if(self.enemy == world)
 	if (self->enemy == G->world)
 	{
@@ -2580,13 +2557,13 @@ void SaveWaypoint (Ent self)
 		// h = "maps/";
 		h = qstr::maps_2.id ();
 		// j = ftos(filecount);
-		j = bi::ftos (G->filecount).id ();
+		int j = bi::ftos (G->filecount).id ();
 		// k = h = zone(strcat("maps/", mapname));
 		h = bi::zone (bi::strcat (qstr::maps_2, G->mapname).bits ()).id ();
-		k = I (OFS_RETURN);
+		int k = I (OFS_RETURN);
 		// l = h = zone(strcat(h, ".wa"));
 		h = bi::zone (bi::strcat (Str (h), qstr::wa).bits ()).id ();
-		l = I (OFS_RETURN);
+		int l = I (OFS_RETURN);
 		// unzone(k);
 		bi::unzone (k);
 		// h = zone(strcat(h, j));
@@ -2647,7 +2624,7 @@ void SaveWaypoint (Ent self)
 	// t.origin_z = rint(t.origin_z);
 	QSETF (t, fld::origin_z, 439510, qbi::rint (E (t)->origin.z));
 	// float needcolon = FALSE;
-	needcolon = 0.0f;
+	float needcolon = 0.0f;
 	// if((t.origin_x != saved1) || (t.count == 1))
 	if ((E (t)->origin.x != G->saved1) || (E (t)->count == 1.0f))
 	{

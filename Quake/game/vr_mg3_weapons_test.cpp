@@ -174,11 +174,10 @@ Ent MG3_WT_Spawn (Ent p, float xChoice, float xDist, float xSide)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_Spawn);
-	glm::vec3 v0;
 	// makevectors('0 1 0' * p.v_angle_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_angle.y);
 	// return VR_Test_Spawn(p, xChoice, p.origin + v_forward * xDist + v_right * xSide, -1);
-	v0 = E (p)->origin + (G->v_forward * xDist);
+	glm::vec3 v0 = E (p)->origin + (G->v_forward * xDist);
 	return qc::VR_Test_Spawn (p, xChoice, v0 + (G->v_right * xSide), -1.0f);
 }
 
@@ -187,16 +186,15 @@ float MG3_WT_Strike (Ent p, Ent v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_Strike);
-	float before, burst;
 	// entity oldself = self;
 	// self = p;
 	const SelfScope selfScope (p);
 	// float before = v.health;
-	before = E (v)->health;
+	float before = E (v)->health;
 	// makevectors(p.v_angle);
 	bi::makevectors (E (p)->v_angle);
 	// float burst = MG3_SuperAxe_Strike(cVR_MainHand, v, (v.absmin + v.absmax) * 0.5, 40);
-	burst = qc::MG3_SuperAxe_Strike (qk::cVR_MainHand, v, (E (v)->absmin + E (v)->absmax) * 0.5f, 40.0f);
+	float burst = qc::MG3_SuperAxe_Strike (qk::cVR_MainHand, v, (E (v)->absmin + E (v)->absmax) * 0.5f, 40.0f);
 	// mg3wt_lastdmg = before - v.health;
 	G->mg3wt_lastdmg = before - E (v)->health;
 	// self = oldself;
@@ -209,17 +207,13 @@ void MG3_WT_Report ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_Report);
-	float t91;
-	int t90;
-	float t0, t1;
-	int p;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// dprint(sprintf("mg3wtest: report map %s campaign %g superaxe data %g model %s\n", mapname, cvar_hget(cvarh_vr_campaign),
 	// VR_Pack_WeaponAvailable(WID_SUPERAXE), WeaponIdToModel(WID_SUPERAXE, 0)));
-	t0 = qbi::cvar_hget (G->cvarh_vr_campaign);
-	t1 = qc::VR_Pack_WeaponAvailable (18.0f);
-	t90 = qc::WeaponIdToModel (18.0f, 0.0f).id ();
+	float t0 = qbi::cvar_hget (G->cvarh_vr_campaign);
+	float t1 = qc::VR_Pack_WeaponAvailable (18.0f);
+	int t90 = qc::WeaponIdToModel (18.0f, 0.0f).id ();
 	bi::dprint (bi::sprintf (qstr::mg3wtest_report_map_s_campaign_g, G->mapname, t0, t1, QF (t90)));
 	// if(!p) return;
 	if (!p)
@@ -227,7 +221,7 @@ void MG3_WT_Report ()
 		return;
 	}
 	// p.ammo_cells, VR_WeaponUtil_EntHasWeapon(p, WID_SUPERAXE)));
-	t91 = qc::VR_WeaponUtil_EntHasWeapon (Ent (p), 18.0f);
+	float t91 = qc::VR_WeaponUtil_EntHasWeapon (Ent (p), 18.0f);
 	bi::dprint (bi::sprintf (qstr::mg3wtest_hands_g_g_models_s,
 	                         E (p)->weapon,
 	                         E (p)->weapon2,
@@ -278,21 +272,17 @@ void MG3_WT_BurstStep ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_BurstStep);
-	float window, burst, cells, bursts, burst3, late, other1, again, wet, poor, hb, t0;
-	int t1;
-	int p;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// float window = cvar_hget(cvarh_vr_superaxe_burst_window);
-	window = qbi::cvar_hget (G->cvarh_vr_superaxe_burst_window);
+	float window = qbi::cvar_hget (G->cvarh_vr_superaxe_burst_window);
 	// if(mg3wt_step == 1)
 	if (G->mg3wt_step == 1.0f)
 	{
 		// VR_Test_Begin("mg3wtest");
 		qc::VR_Test_Begin (qstr::mg3wtest);
 		// p.flags = p.flags | FL_GODMODE;
-		t1 = QCPP_ADDRESS (p, fld::flags, 352478);
-		QCPP_STOREP (t1, QI ((float)((int)E (p)->flags | (int)qk::FL_GODMODE)));
+		QSETF (p, fld::flags, 352478, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 		// mg3wt_gripmode = cvar_hget(cvarh_vr_weapon_grip_mode);
 		G->mg3wt_gripmode = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 		// cvar_set("vr_weapon_grip_mode", "1");
@@ -325,7 +315,7 @@ void MG3_WT_BurstStep ()
 	if (G->mg3wt_step == 2.0f)
 	{
 		// float burst = MG3_WT_Strike(p, mg3wt_a);
-		burst = qc::MG3_WT_Strike (Ent (p), G->mg3wt_a);
+		float burst = qc::MG3_WT_Strike (Ent (p), G->mg3wt_a);
 		// dprint(sprintf("mg3wtest: first blow: %g damage, burst %g, mark %s, model %s\n", mg3wt_lastdmg, burst, p.vr_superaxe_mark.classname, p.weaponmodel));
 		bi::dprint (bi::sprintf (qstr::mg3wtest_first_blow_g_damage_burst,
 		                         G->mg3wt_lastdmg,
@@ -339,7 +329,7 @@ void MG3_WT_BurstStep ()
 		qc::VR_Test_Check (float (QCPP_SEQ (E (p)->weaponmodel, qstr::owned_mg3_progs_v_hammer_glow)),
 		                   qstr::the_head_glows_the_burst_ready);
 		// VR_Test_Check(fabs(p.vr_superaxe_until - (time + window)) < 0.01, sprintf("the window %g s", window));
-		t0 = qbi::fabs (E (p)->vr_superaxe_until - (G->time + window)) < 0.00999999978f;
+		float t0 = qbi::fabs (E (p)->vr_superaxe_until - (G->time + window)) < 0.00999999978f;
 		bi::sprintf (qstr::the_window_g_s, window);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// mg3wt_h = mg3wt_a.health;
@@ -354,11 +344,11 @@ void MG3_WT_BurstStep ()
 	if (G->mg3wt_step == 3.0f)
 	{
 		// float cells = p.ammo_cells;
-		cells = E (p)->ammo_cells;
+		float cells = E (p)->ammo_cells;
 		// float bursts = vr_superaxe_bursts;
-		bursts = G->vr_superaxe_bursts;
+		float bursts = G->vr_superaxe_bursts;
 		// float burst3 = MG3_WT_Strike(p, mg3wt_a);
-		burst3 = qc::MG3_WT_Strike (Ent (p), G->mg3wt_a);
+		float burst3 = qc::MG3_WT_Strike (Ent (p), G->mg3wt_a);
 		// dprint(sprintf("mg3wtest: second blow: burst %g, cells %g -> %g, damage at once %g\n", burst3, cells, p.ammo_cells, mg3wt_lastdmg));
 		bi::dprint (
 		    bi::sprintf (qstr::mg3wtest_second_blow_burst_g_cells, burst3, cells, E (p)->ammo_cells, G->mg3wt_lastdmg));
@@ -403,23 +393,23 @@ void MG3_WT_BurstStep ()
 		                          !E (p)->vr_superaxe_until),
 		                   qstr::the_window_closed_the_glow_out);
 		// float late = MG3_WT_Strike(p, mg3wt_a);
-		late = qc::MG3_WT_Strike (Ent (p), G->mg3wt_a);
+		float late = qc::MG3_WT_Strike (Ent (p), G->mg3wt_a);
 		// VR_Test_Check(!late && mg3wt_lastdmg >= 40 && p.vr_superaxe_mark == mg3wt_a, "a blow after the window: a first blow again");
 		qc::VR_Test_Check (float ((!late) && (G->mg3wt_lastdmg >= 40.0f) && (E (p)->vr_superaxe_mark == G->mg3wt_a)),
 		                   qstr::a_blow_after_the_window_a);
 		// float other1 = MG3_WT_Strike(p, mg3wt_b);
-		other1 = qc::MG3_WT_Strike (Ent (p), G->mg3wt_b);
+		float other1 = qc::MG3_WT_Strike (Ent (p), G->mg3wt_b);
 		// VR_Test_Check(!other1 && mg3wt_lastdmg >= 40 && !p.vr_superaxe_until, "a blow on another monster: its damage, the chain ended");
 		qc::VR_Test_Check (float ((!other1) && (G->mg3wt_lastdmg >= 40.0f) && !E (p)->vr_superaxe_until),
 		                   qstr::a_blow_on_another_monster_its);
 		// float again = MG3_WT_Strike(p, mg3wt_a);
-		again = qc::MG3_WT_Strike (Ent (p), G->mg3wt_a);
+		float again = qc::MG3_WT_Strike (Ent (p), G->mg3wt_a);
 		// VR_Test_Check(!again && p.vr_superaxe_mark == mg3wt_a, "then the first again: a first blow");
 		qc::VR_Test_Check (float (!again && (E (p)->vr_superaxe_mark == G->mg3wt_a)), qstr::then_the_first_again_a_first);
 		// p.waterlevel = 2;
 		Ent (p).set (&qfields::waterlevel, 2.0f);
 		// float wet = MG3_WT_Strike(p, mg3wt_a);
-		wet = qc::MG3_WT_Strike (Ent (p), G->mg3wt_a);
+		float wet = qc::MG3_WT_Strike (Ent (p), G->mg3wt_a);
 		// p.waterlevel = 0;
 		Ent (p).set (&qfields::waterlevel, 0.0f);
 		// VR_Test_Check(!wet && mg3wt_lastdmg >= 40, "under water: the second blow's damage, no burst");
@@ -432,7 +422,7 @@ void MG3_WT_BurstStep ()
 		qc::VR_Test_Check (float (QCPP_SEQ (E (p)->weaponmodel, qstr::owned_mg3_progs_v_hammer_mdl)),
 		                   qstr::under_15_cells_no_glow);
 		// float poor = MG3_WT_Strike(p, mg3wt_a);
-		poor = qc::MG3_WT_Strike (Ent (p), G->mg3wt_a);
+		float poor = qc::MG3_WT_Strike (Ent (p), G->mg3wt_a);
 		// VR_Test_Check(!poor && p.ammo_cells == 10, "under 15 cells: no burst");
 		qc::VR_Test_Check (float (!poor && (E (p)->ammo_cells == 10.0f)), qstr::under_15_cells_no_burst);
 		// mg3wt_z.health = 1000;
@@ -446,7 +436,7 @@ void MG3_WT_BurstStep ()
 		// mg3wt_b.health = 30;
 		G->mg3wt_b.set (&qfields::health, 30.0f);
 		// float hb = mg3wt_b.health;
-		hb = E (G->mg3wt_b)->health;
+		float hb = E (G->mg3wt_b)->health;
 		// MG3_WT_Strike(p, mg3wt_b);
 		qc::MG3_WT_Strike (Ent (p), G->mg3wt_b);
 		// dprint(sprintf("mg3wtest: killing blow from %g: %g (health %g)\n", hb, mg3wt_lastdmg, mg3wt_b.health));
@@ -474,15 +464,13 @@ void MG3_WT_Pickup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_Pickup);
 	float t0 = F (77506); // (read before written on a path: the VM's slot)
-	float z0, oldCatching;
-	int p, oldself, oldother, it, t;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// VR_Test_Begin("mg3wtest");
 	qc::VR_Test_Begin (qstr::mg3wtest);
 	// entity oldself = self, oldother = other;
-	oldself = G->self.ofs ();
-	oldother = G->other.ofs ();
+	int oldself = G->self.ofs ();
+	int oldother = G->other.ofs ();
 	// self = p;
 	G->self = Ent (p);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
@@ -492,11 +480,10 @@ void MG3_WT_Pickup ()
 	// self = oldself;
 	G->self = Ent (oldself);
 	// entity it = find(world, classname, "weapon_superaxe");
-	it = bi::find (G->world, fld::classname, qstr::weapon_superaxe).ofs ();
+	int it = bi::find (G->world, fld::classname, qstr::weapon_superaxe).ofs ();
 	// while(it && it.solid == SOLID_NOT) { it = find(it, classname, "weapon_superaxe"); }
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		if (it)
 		{
 			t0 = E (it)->solid == qk::SOLID_NOT;
@@ -514,7 +501,7 @@ void MG3_WT_Pickup ()
 		return;
 	}
 	// entity t = spawn();
-	t = bi::spawn ().ofs ();
+	int t = bi::spawn ().ofs ();
 	// t.targetname = "mg3wtest_target";
 	Ent (t).set (&qfields::targetname, qstr::mg3wtest_target);
 	// t.use = SUB_Null;
@@ -528,7 +515,7 @@ void MG3_WT_Pickup ()
 	// it.height = -16;
 	Ent (it).set (&qfields::height, -16.0f);
 	// float z0 = p.origin_z;
-	z0 = E (p)->origin.z;
+	float z0 = E (p)->origin.z;
 	// p.touchinghand = cVR_MainHand;
 	Ent (p).set (&qfields::touchinghand, qk::cVR_MainHand);
 	// it.handtouch_hand = cVR_MainHand;
@@ -540,7 +527,7 @@ void MG3_WT_Pickup ()
 	// self = it;
 	G->self = Ent (it);
 	// float oldCatching = forcegrabCatching;
-	oldCatching = G->forcegrabCatching;
+	float oldCatching = G->forcegrabCatching;
 	// forcegrabCatching = TRUE;
 	G->forcegrabCatching = 1.0f;
 	// activator = world;
@@ -578,14 +565,12 @@ void MG3_WT_Map2 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_Map2);
-	float z0, secrets, oldCatching;
-	int p, it, oldself, oldother;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// VR_Test_Begin("mg3wtest");
 	qc::VR_Test_Begin (qstr::mg3wtest);
 	// entity it = find(world, classname, "weapon_superaxe");
-	it = bi::find (G->world, fld::classname, qstr::weapon_superaxe).ofs ();
+	int it = bi::find (G->world, fld::classname, qstr::weapon_superaxe).ofs ();
 	// VR_Test_Check(find(world, classname, "weapon_mjolnir") == world, "no weapon_mjolnir left (remapped)");
 	bi::find (G->world, fld::classname, qstr::weapon_mjolnir);
 	qc::VR_Test_Check (float (I (OFS_RETURN) == G->world.ofs ()), qstr::no_weapon_mjolnir_left_remapped);
@@ -601,8 +586,8 @@ void MG3_WT_Map2 ()
 		return;
 	}
 	// entity oldself = self, oldother = other;
-	oldself = G->self.ofs ();
-	oldother = G->other.ofs ();
+	int oldself = G->self.ofs ();
+	int oldother = G->other.ofs ();
 	// self = p;
 	G->self = Ent (p);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
@@ -614,9 +599,9 @@ void MG3_WT_Map2 ()
 	// setorigin(p, it.origin + '0 0 24');
 	bi::setorigin (Ent (p), E (it)->origin + glm::vec3 (0.0f, 0.0f, 24.0f));
 	// float z0 = p.origin_z;
-	z0 = E (p)->origin.z;
+	float z0 = E (p)->origin.z;
 	// float secrets = found_secrets;
-	secrets = G->found_secrets;
+	float secrets = G->found_secrets;
 	// p.touchinghand = cVR_MainHand;
 	Ent (p).set (&qfields::touchinghand, qk::cVR_MainHand);
 	// it.handtouch_hand = cVR_MainHand;
@@ -628,7 +613,7 @@ void MG3_WT_Map2 ()
 	// self = it;
 	G->self = Ent (it);
 	// float oldCatching = forcegrabCatching;
-	oldCatching = G->forcegrabCatching;
+	float oldCatching = G->forcegrabCatching;
 	// forcegrabCatching = TRUE;
 	G->forcegrabCatching = 1.0f;
 	// activator = world;
@@ -660,9 +645,8 @@ void MG3_WT_Holster ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_Holster);
-	int p;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// MG3_WT_GiveMain(p);
 	qc::MG3_WT_GiveMain (Ent (p));
 	// p.holsterweapon0 = WID_SUPERAXE;
@@ -683,12 +667,12 @@ void MG3_WT_HitButton (Ent p, Ent b, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_HitButton);
-	int thing, ternary, ternary_77505;
+	int ternary, ternary_77505;
 	// entity oldself = self;
 	// self = p;
 	const SelfScope selfScope (p);
 	// entity thing = world;
-	thing = G->world.ofs ();
+	int thing = G->world.ofs ();
 	// if(k == 2 || k == 3)
 	if ((k == 2.0f) || (k == 3.0f))
 	{
@@ -775,24 +759,20 @@ void MG3_WT_AxeButtons ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_AxeButtons);
-	float n, shut, opened, k, ternary;
-	int p, b;
+	float ternary;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// VR_Test_Begin("mg3wtest");
 	qc::VR_Test_Begin (qstr::mg3wtest);
 	// float n = 0, shut = 0, opened = 0;
-	n = 0.0f;
-	shut = 0.0f;
-	opened = 0.0f;
+	float n = 0.0f;
+	float shut = 0.0f;
+	float opened = 0.0f;
 	// entity b = find(world, classname, "func_axe_button");
-	b = bi::find (G->world, fld::classname, qstr::func_axe_button).ofs ();
+	int b = bi::find (G->world, fld::classname, qstr::func_axe_button).ofs ();
 	// while(b)
-	for (;;)
+	while (frame.turn () && b)
 	{
-		frame.loop ();
-		if (!b)
-			break;
 		// n++;
 		n = n + 1.0f;
 		// MG3_WT_HitButton(p, b, 5);
@@ -815,15 +795,12 @@ void MG3_WT_AxeButtons ()
 	// VR_Test_Check(shut == n, "shots and blasts open none");
 	qc::VR_Test_Check (float (shut == n), qstr::shots_and_blasts_open_none);
 	// float k = 0;
-	k = 0.0f;
+	float k = 0.0f;
 	// b = find(world, classname, "func_axe_button");
 	b = bi::find (G->world, fld::classname, qstr::func_axe_button).ofs ();
 	// while(b)
-	for (;;)
+	while (frame.turn () && b)
 	{
-		frame.loop ();
-		if (!b)
-			break;
 		// MG3_WT_HitButton(p, b, k);
 		qc::MG3_WT_HitButton (Ent (p), Ent (b), k);
 		// if(b.state != STATE_BOTTOM) opened++;
@@ -866,26 +843,19 @@ Ent MG3_WT_NearestAxeButton (Ent p, float xClosed)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_NearestAxeButton);
 	float t1 = F (86274); // (read before written on a path: the VM's slot)
-	float bestDist;
-	int best, b;
-	glm::vec3 mid;
-	bool t0;
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestDist = 999999;
-	bestDist = 999999.0f;
+	float bestDist = 999999.0f;
 	// entity b = find(world, classname, "func_axe_button");
-	b = bi::find (G->world, fld::classname, qstr::func_axe_button).ofs ();
+	int b = bi::find (G->world, fld::classname, qstr::func_axe_button).ofs ();
 	// while(b)
-	for (;;)
+	while (frame.turn () && b)
 	{
-		frame.loop ();
-		if (!b)
-			break;
 		// vector mid = (b.absmin + b.absmax) * 0.5;
-		mid = (E (b)->absmin + E (b)->absmax) * 0.5f;
+		glm::vec3 mid = (E (b)->absmin + E (b)->absmax) * 0.5f;
 		// if((!xClosed || b.state == STATE_BOTTOM) && vlen(mid - p.origin) < bestDist)
-		t0 = !xClosed;
+		bool t0 = !xClosed;
 		if (!t0)
 		{
 			t1 = E (b)->state == qk::STATE_BOTTOM;
@@ -915,12 +885,10 @@ void MG3_WT_FaceAxeButton ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_FaceAxeButton);
-	int p, b;
-	glm::vec3 mid, out, at;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity b = MG3_WT_NearestAxeButton(p, TRUE);
-	b = qc::MG3_WT_NearestAxeButton (Ent (p), 1.0f).ofs ();
+	int b = qc::MG3_WT_NearestAxeButton (Ent (p), 1.0f).ofs ();
 	// if(!b) { dprint("mg3wtest: no closed axe button\n"); return; }
 	if (!b)
 	{
@@ -928,15 +896,15 @@ void MG3_WT_FaceAxeButton ()
 		return;
 	}
 	// vector mid = (b.absmin + b.absmax) * 0.5;
-	mid = (E (b)->absmin + E (b)->absmax) * 0.5f;
+	glm::vec3 mid = (E (b)->absmin + E (b)->absmax) * 0.5f;
 	// vector out = normalize(b.movedir) * -1;
-	out = qbi::normalize (E (b)->movedir) * -1.0f;
+	glm::vec3 out = qbi::normalize (E (b)->movedir) * -1.0f;
 	// out_z = 0;
 	out.z = 0.0f;
 	// out = normalize(out);
 	out = qbi::normalize (out);
 	// vector at = mid + out * 28 - '0 0 22';
-	at = (mid + (out * 28.0f)) - glm::vec3 (0.0f, 0.0f, 22.0f);
+	glm::vec3 at = (mid + (out * 28.0f)) - glm::vec3 (0.0f, 0.0f, 22.0f);
 	// setorigin(p, at);
 	bi::setorigin (Ent (p), at);
 	// p.angles = vectoangles(out * -1);
@@ -963,11 +931,10 @@ void MG3_WT_AxeButtonState ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_AxeButtonState);
-	int p, b;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity b = MG3_WT_NearestAxeButton(p, FALSE);
-	b = qc::MG3_WT_NearestAxeButton (Ent (p), 0.0f).ofs ();
+	int b = qc::MG3_WT_NearestAxeButton (Ent (p), 0.0f).ofs ();
 	// if(!b) return;
 	if (!b)
 	{
@@ -984,37 +951,34 @@ void MG3_WT_Laser ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_Laser);
-	float plain, lit, want, wantLit, scale, i, t0;
-	int p, oldself, bolt;
-	glm::vec3 from, dir;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// VR_Test_Begin("mg3wtest");
 	qc::VR_Test_Begin (qstr::mg3wtest);
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// self = p;
 	G->self = Ent (p);
 	// float plain = VR_LaserBoltDamage(FALSE), lit = VR_LaserBoltDamage(TRUE);
-	plain = qc::VR_LaserBoltDamage (game::self (), 0.0f);
-	lit = qc::VR_LaserBoltDamage (game::self (), 1.0f);
+	float plain = qc::VR_LaserBoltDamage (game::self (), 0.0f);
+	float lit = qc::VR_LaserBoltDamage (game::self (), 1.0f);
 	// float want = MG3_Campaign() ? 15 : 18, wantLit = MG3_Campaign() ? 20 : 25;
-	want = qc::MG3_Campaign () != 0.0f ? 15.0f : 18.0f;
-	wantLit = qc::MG3_Campaign () != 0.0f ? 20.0f : 25.0f;
+	float want = qc::MG3_Campaign () != 0.0f ? 15.0f : 18.0f;
+	float wantLit = qc::MG3_Campaign () != 0.0f ? 20.0f : 25.0f;
 	// float scale = cvar_hget(cvarh_vr_dmg_laser) / 18;
-	scale = qbi::cvar_hget (G->cvarh_vr_dmg_laser) / 18.0f;
+	float scale = qbi::cvar_hget (G->cvarh_vr_dmg_laser) / 18.0f;
 	// dprint(sprintf("mg3wtest: laser bolt %g, lit %g (campaign %g, Weapon Damage x%g)\n", plain, lit, cvar_hget(cvarh_vr_campaign), scale));
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_campaign);
 	bi::dprint (bi::sprintf (qstr::mg3wtest_laser_bolt_g_lit_g, plain, lit, F (OFS_RETURN), scale));
 	// VR_Test_Check(fabs(plain - want * scale) < 0.01 && fabs(lit - wantLit * scale) < 0.01,
-	t0 = qbi::fabs (plain - (want * scale)) < 0.00999999978f && qbi::fabs (lit - (wantLit * scale)) < 0.00999999978f;
+	float t0 = qbi::fabs (plain - (want * scale)) < 0.00999999978f && qbi::fabs (lit - (wantLit * scale)) < 0.00999999978f;
 	// sprintf("a bolt %g, a lit one %g", want * scale, wantLit * scale));
 	bi::sprintf (qstr::a_bolt_g_a_lit_one, want * scale, wantLit * scale);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// makevectors(p.v_angle_y * '0 1 0');
 	bi::makevectors (E (p)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	// vector from = p.origin + v_forward * 28 + '0 0 16'; // (out of your box: a bolt starting in it strikes you)
-	from = (E (p)->origin + (G->v_forward * 28.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 from = (E (p)->origin + (G->v_forward * 28.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// makevectors(p.v_angle_y * '0 1 0' + '40 0 0');
 	bi::makevectors ((E (p)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f)) + glm::vec3 (40.0f, 0.0f, 0.0f));
 	// dprint(sprintf("mg3wtest: bolts at the floor ahead (yaw %g)\n", p.v_angle_y));
@@ -1026,16 +990,13 @@ void MG3_WT_Laser ()
 	// vr_laser_bounce_ratio = 0;
 	G->vr_laser_bounce_ratio = 0.0f;
 	// for(float i = 0; i < 12; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 12.0f))
 	{
-		frame.loop ();
-		if (!(i < 12.0f))
-			break;
 		// vector dir = normalize(v_forward + v_right * (i - 5.5) * 0.05);
-		dir = qbi::normalize (G->v_forward + ((G->v_right * (i - 5.5f)) * 0.0500000007f));
+		glm::vec3 dir = qbi::normalize (G->v_forward + ((G->v_right * (i - 5.5f)) * 0.0500000007f));
 		// entity bolt = HIP_LaunchLaser(from, dir, '0 0 0', 0);
-		bolt = qc::HIP_LaunchLaser (game::self (), from, dir, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f).ofs ();
+		int bolt = qc::HIP_LaunchLaser (game::self (), from, dir, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f).ofs ();
 		// bolt.mg3wt_bolt = 1;
 		Ent (bolt).set (&qfields::mg3wt_bolt, 1.0f);
 		// }
@@ -1055,18 +1016,13 @@ void MG3_WT_LaserStep ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_LaserStep);
-	float alive, bounces, stops;
-	int e;
 	// float alive = 0;
-	alive = 0.0f;
+	float alive = 0.0f;
 	// entity e = find(world, classname, "hiplaser");
-	e = bi::find (G->world, fld::classname, qstr::hiplaser).ofs ();
+	int e = bi::find (G->world, fld::classname, qstr::hiplaser).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.mg3wt_bolt)
 		if (E (e)->mg3wt_bolt != 0.0f)
 		{
@@ -1080,8 +1036,8 @@ void MG3_WT_LaserStep ()
 	}
 	// }
 	// float bounces = vr_laser_bounces - mg3wt_bolts_bounced, stops = vr_laser_stops - mg3wt_bolts_seen;
-	bounces = G->vr_laser_bounces - G->mg3wt_bolts_bounced;
-	stops = G->vr_laser_stops - G->mg3wt_bolts_seen;
+	float bounces = G->vr_laser_bounces - G->mg3wt_bolts_bounced;
+	float stops = G->vr_laser_stops - G->mg3wt_bolts_seen;
 	// bounces, vr_laser_bounce_ratio, stops, alive));
 	bi::dprint (bi::sprintf (qstr::mg3wtest_of_12_bolts_g_bounces, bounces, G->vr_laser_bounce_ratio, stops, alive));
 	// VR_Test_Check(bounces >= 1 && vr_laser_bounce_ratio == 0.9, "bolts bounce off the floor, keeping 0.9 of their damage");
@@ -1102,24 +1058,20 @@ void MG3_WT_LaserPickup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_LaserPickup);
 	float t1 = F (77507); // (read before written on a path: the VM's slot)
-	float bestDist, oldCatching, t2;
-	int p, best, e, oldself, oldother, t0;
+	int t0;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// VR_Test_Begin("mg3wtest");
 	qc::VR_Test_Begin (qstr::mg3wtest);
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestDist = 999999;
-	bestDist = 999999.0f;
+	float bestDist = 999999.0f;
 	// entity e = find(world, classname, "weapon_laser_gun");
-	e = bi::find (G->world, fld::classname, qstr::weapon_laser_gun).ofs ();
+	int e = bi::find (G->world, fld::classname, qstr::weapon_laser_gun).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.model != string_null && vlen(e.origin - p.origin) < bestDist) { best = e; bestDist = vlen(e.origin - p.origin); }
 		t0 = QI (QCPP_SNE (E (e)->model, G->string_null));
 		if (t0)
@@ -1148,12 +1100,12 @@ void MG3_WT_LaserPickup ()
 	// VR_Pack_Hipnotic(), best.model, fileexists("progs/v_laserg.mdl"), fileexists("progs/lasrspik.mdl")));
 	t0 = QI (bi::vtos (E (best)->origin).bits ());
 	t1 = qc::VR_Pack_Hipnotic ();
-	t2 = bi::fileexists (qstr::progs_v_laserg_mdl);
+	float t2 = bi::fileexists (qstr::progs_v_laserg_mdl);
 	bi::fileexists (qstr::progs_lasrspik_mdl);
 	bi::dprint (bi::sprintf (qstr::mg3wtest_laser_pickup_s_hipnotic_g, t0, t1, E (best)->model.bits (), t2, F (OFS_RETURN)));
 	// entity oldself = self, oldother = other;
-	oldself = G->self.ofs ();
-	oldother = G->other.ofs ();
+	int oldself = G->self.ofs ();
+	int oldother = G->other.ofs ();
 	// self = p;
 	G->self = Ent (p);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
@@ -1175,7 +1127,7 @@ void MG3_WT_LaserPickup ()
 	// self = best;
 	G->self = Ent (best);
 	// float oldCatching = forcegrabCatching;
-	oldCatching = G->forcegrabCatching;
+	float oldCatching = G->forcegrabCatching;
 	// forcegrabCatching = TRUE;
 	G->forcegrabCatching = 1.0f;
 	// best.handtouch();
@@ -1202,14 +1154,11 @@ void MG3_WT_BloodyReport ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_BloodyReport);
-	float t90;
-	float t0;
-	int p;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// MG3_BloodyBits(), parm56, serverflags, MG3_BloodyShotgunRefire(0.5), p.ammo_shells, p.weapon, p.weapon2));
-	t0 = qc::MG3_BloodyBits ();
-	t90 = qc::MG3_BloodyShotgunRefire (0.5f);
+	float t0 = qc::MG3_BloodyBits ();
+	float t90 = qc::MG3_BloodyShotgunRefire (0.5f);
 	bi::dprint (bi::sprintf (qstr::mg3wtest_bloody_bits_g_parm56_g,
 	                         t0,
 	                         G->parm56,
@@ -1226,19 +1175,14 @@ Ent MG3_WT_NextBloody ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_NextBloody);
-	float t0, t1;
-	int e;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.vr_bloody_bit && e.model != string_null && (e.classname == "weapon_shotgun" || e.classname == "weapon_supershotgun"))
-		t0 = E (e)->vr_bloody_bit;
-		t1 = t0 != 0.0f;
+		float t0 = E (e)->vr_bloody_bit;
+		float t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
 			t1 = QCPP_SNE (E (e)->model, G->string_null);
@@ -1262,31 +1206,26 @@ void MG3_WT_BloodyTake ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_BloodyTake);
-	float t1;
-	float taken, bit, wid, shells, bits, oldCatching, clip, t0;
-	int p, it, oldself, oldother;
+	float t0;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// VR_Test_Begin("mg3wtest");
 	qc::VR_Test_Begin (qstr::mg3wtest);
 	// float taken = 0;
-	taken = 0.0f;
+	float taken = 0.0f;
 	// entity it = MG3_WT_NextBloody();
-	it = qc::MG3_WT_NextBloody ().ofs ();
+	int it = qc::MG3_WT_NextBloody ().ofs ();
 	// while(it && taken < 4)
-	for (;;)
+	while (frame.turn () && QF (it) && (taken < 4.0f))
 	{
-		frame.loop ();
-		if (!(QF (it) && (taken < 4.0f)))
-			break;
 		// float bit = it.vr_bloody_bit, wid = it.weapon, shells = p.ammo_shells, bits = MG3_BloodyBits();
-		bit = E (it)->vr_bloody_bit;
-		wid = E (it)->weapon;
-		shells = E (p)->ammo_shells;
-		bits = qc::MG3_BloodyBits ();
+		float bit = E (it)->vr_bloody_bit;
+		float wid = E (it)->weapon;
+		float shells = E (p)->ammo_shells;
+		float bits = qc::MG3_BloodyBits ();
 		// entity oldself = self, oldother = other;
-		oldself = G->self.ofs ();
-		oldother = G->other.ofs ();
+		int oldself = G->self.ofs ();
+		int oldother = G->other.ofs ();
 		// self = p;
 		G->self = Ent (p);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
@@ -1306,7 +1245,7 @@ void MG3_WT_BloodyTake ()
 		// self = it;
 		G->self = Ent (it);
 		// float oldCatching = forcegrabCatching;
-		oldCatching = G->forcegrabCatching;
+		float oldCatching = G->forcegrabCatching;
 		// forcegrabCatching = TRUE;
 		G->forcegrabCatching = 1.0f;
 		// it.handtouch();
@@ -1318,7 +1257,7 @@ void MG3_WT_BloodyTake ()
 		// other = oldother;
 		G->other = Ent (oldother);
 		// float clip = p.weaponclipsize;
-		clip = E (p)->weaponclipsize;
+		float clip = E (p)->weaponclipsize;
 		// MG3_BloodyBits(), shells, p.ammo_shells, clip));
 		F (OFS_RETURN) = qc::MG3_BloodyBits ();
 		bi::dprint (bi::sprintf (qstr::mg3wtest_took_s_hand_g_bits,
@@ -1336,7 +1275,7 @@ void MG3_WT_BloodyTake ()
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(p.ammo_shells + clip >= min(shells + 30, VR_MaxAmmo(p, AID_SHELLS)) - 0.5, "30 shells (to the cap)");
 		t0 = E (p)->ammo_shells + clip;
-		t1 = shells + 30.0f;
+		float t1 = shells + 30.0f;
 		F (OFS_RETURN) = qc::VR_MaxAmmo (Ent (p), qk::AID_SHELLS);
 		qc::VR_Test_Check (float (t0 >= (qbi::min_ (t1, F (OFS_RETURN)) - 0.5f)), qstr::n30_shells_to_the_cap);
 		// taken++;
@@ -1366,18 +1305,13 @@ float MG3_WT_TestBolts ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_TestBolts);
-	float n;
-	int e;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// entity e = find(world, classname, "hiplaser");
-	e = bi::find (G->world, fld::classname, qstr::hiplaser).ofs ();
+	int e = bi::find (G->world, fld::classname, qstr::hiplaser).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.mg3wt_bolt == 2) n++;
 		if (E (e)->mg3wt_bolt == 2.0f)
 		{
@@ -1396,14 +1330,13 @@ void MG3_WT_TestBolt (glm::vec3 xFrom, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_TestBolt);
-	int p, bolt;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity oldself = self;
 	// self = p;
 	const SelfScope selfScope {Ent (p)};
 	// entity bolt = HIP_LaunchLaser(xFrom, xDir, '0 0 0', 0);
-	bolt = qc::HIP_LaunchLaser (game::self (), xFrom, xDir, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f).ofs ();
+	int bolt = qc::HIP_LaunchLaser (game::self (), xFrom, xDir, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f).ofs ();
 	// bolt.mg3wt_bolt = 2;
 	Ent (bolt).set (&qfields::mg3wt_bolt, 2.0f);
 	// self = oldself;
@@ -1415,32 +1348,26 @@ void MG3_WT_LaserBlood ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_LaserBlood);
-	float i, t0;
-	int p;
-	glm::vec3 from;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// VR_Test_Begin("mg3wtest");
 	qc::VR_Test_Begin (qstr::mg3wtest);
 	// VR_Test_Check(world.health == 0, sprintf("the world has no health (%g; the map's worldspawn key ignored)", world.health));
-	t0 = E (G->world)->health == 0.0f;
+	float t0 = E (G->world)->health == 0.0f;
 	bi::sprintf (qstr::the_world_has_no_health_g, E (G->world)->health);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// makevectors(p.v_angle_y * '0 1 0');
 	bi::makevectors (E (p)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	// vector from = p.origin + v_forward * 28 + '0 0 16';
-	from = (E (p)->origin + (G->v_forward * 28.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 from = (E (p)->origin + (G->v_forward * 28.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// makevectors(p.v_angle_y * '0 1 0' + '40 0 0');
 	bi::makevectors ((E (p)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f)) + glm::vec3 (40.0f, 0.0f, 0.0f));
 	// mg3wt_blood0 = vr_blood_sent;
 	G->mg3wt_blood0 = G->vr_blood_sent;
 	// for(float i = 0; i < 12; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 12.0f))
 	{
-		frame.loop ();
-		if (!(i < 12.0f))
-			break;
 		// MG3_WT_TestBolt(from, normalize(v_forward + v_right * (i - 5.5) * 0.05));
 		qc::MG3_WT_TestBolt (from, qbi::normalize (G->v_forward + ((G->v_right * (i - 5.5f)) * 0.0500000007f)));
 		// }
@@ -1458,23 +1385,21 @@ void MG3_WT_LaserBloodStep ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WT_LaserBloodStep);
-	float floorBlood, bodyBlood, t0;
-	int p, os;
-	glm::vec3 from;
+	float t0;
 	// if(MG3_WT_TestBolts() > 0 && time < mg3wt_next) return;
 	if ((qc::MG3_WT_TestBolts () > 0.0f) && (G->time < G->mg3wt_next))
 	{
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(mg3wt_step == 40)
 	if (G->mg3wt_step == 40.0f)
 	{
 		// VR_Test_Check(time < mg3wt_next, "the floor's bolts done (stopped or gone)");
 		qc::VR_Test_Check (float (G->time < G->mg3wt_next), qstr::the_floor_s_bolts_done_stopped);
 		// float floorBlood = vr_blood_sent - mg3wt_blood0;
-		floorBlood = G->vr_blood_sent - G->mg3wt_blood0;
+		float floorBlood = G->vr_blood_sent - G->mg3wt_blood0;
 		// VR_Test_Check(floorBlood == 0, sprintf("bolts on the floor and walls bleed nothing (%g blood)", floorBlood));
 		t0 = floorBlood == 0.0f;
 		bi::sprintf (qstr::bolts_on_the_floor_and_walls, floorBlood);
@@ -1482,7 +1407,7 @@ void MG3_WT_LaserBloodStep ()
 		// makevectors(p.v_angle_y * '0 1 0');
 		bi::makevectors (E (p)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 		// entity os = self;
-		os = G->self.ofs ();
+		int os = G->self.ofs ();
 		// mg3wt_target = spawn();
 		G->mg3wt_target = Ent (bi::spawn ().ofs ());
 		// self = mg3wt_target;
@@ -1498,7 +1423,7 @@ void MG3_WT_LaserBloodStep ()
 		// mg3wt_target.health = 1000;
 		G->mg3wt_target.set (&qfields::health, 1000.0f);
 		// vector from = p.origin + v_forward * 28 + '0 0 16';
-		from = (E (p)->origin + (G->v_forward * 28.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
+		glm::vec3 from = (E (p)->origin + (G->v_forward * 28.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
 		// mg3wt_blood0 = vr_blood_sent;
 		G->mg3wt_blood0 = G->vr_blood_sent;
 		// MG3_WT_TestBolt(from, normalize(mg3wt_target.origin - from));
@@ -1514,7 +1439,7 @@ void MG3_WT_LaserBloodStep ()
 	// VR_Test_Check(time < mg3wt_next, "the soldier's bolt done");
 	qc::VR_Test_Check (float (G->time < G->mg3wt_next), qstr::the_soldier_s_bolt_done);
 	// float bodyBlood = vr_blood_sent - mg3wt_blood0;
-	bodyBlood = G->vr_blood_sent - G->mg3wt_blood0;
+	float bodyBlood = G->vr_blood_sent - G->mg3wt_blood0;
 	// VR_Test_Check(bodyBlood > 0 && mg3wt_target.health < 1000,
 	t0 = bodyBlood > 0.0f && E (G->mg3wt_target)->health < 1000.0f;
 	// sprintf("a bolt on a soldier bleeds it (%g blood, health 1000 -> %g)", bodyBlood, mg3wt_target.health));
@@ -1534,9 +1459,7 @@ void MG3_WeaponsTestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_WeaponsTestFrame);
-	float request;
-	int os1, oo1, oa1, os3, oo3, oa3, os, oo, oldself, oldother, oldact, p13, os13;
-	bool t1;
+	int p13, os13;
 	// if(mg3wt_step == 40 || mg3wt_step == 41)
 	if ((G->mg3wt_step == 40.0f) || (G->mg3wt_step == 41.0f))
 	{
@@ -1549,9 +1472,9 @@ void MG3_WeaponsTestFrame ()
 	if ((G->mg3wt_step == 10.0f) && (G->time >= G->mg3wt_next))
 	{
 		// entity os1 = self, oo1 = other, oa1 = activator;
-		os1 = G->self.ofs ();
-		oo1 = G->other.ofs ();
-		oa1 = G->activator.ofs ();
+		int os1 = G->self.ofs ();
+		int oo1 = G->other.ofs ();
+		int oa1 = G->activator.ofs ();
 		// mg3wt_step = 0;
 		G->mg3wt_step = 0.0f;
 		// MG3_WT_Pickup(); // (request 3: its pickup settled first)
@@ -1571,9 +1494,9 @@ void MG3_WeaponsTestFrame ()
 	if ((G->mg3wt_step == 30.0f) && (G->time >= G->mg3wt_next))
 	{
 		// entity os3 = self, oo3 = other, oa3 = activator;
-		os3 = G->self.ofs ();
-		oo3 = G->other.ofs ();
-		oa3 = G->activator.ofs ();
+		int os3 = G->self.ofs ();
+		int oo3 = G->other.ofs ();
+		int oa3 = G->activator.ofs ();
 		// mg3wt_step = 0;
 		G->mg3wt_step = 0.0f;
 		// MG3_WT_BloodyTake(); // (request 13: the pickups settled first)
@@ -1587,8 +1510,8 @@ void MG3_WeaponsTestFrame ()
 	if (G->mg3wt_step && (G->time >= G->mg3wt_next))
 	{
 		// entity os = self, oo = other;
-		os = G->self.ofs ();
-		oo = G->other.ofs ();
+		int os = G->self.ofs ();
+		int oo = G->other.ofs ();
 		// MG3_WT_BurstStep();
 		qc::MG3_WT_BurstStep ();
 		// self = os; other = oo;
@@ -1596,7 +1519,7 @@ void MG3_WeaponsTestFrame ()
 		G->other = Ent (oo);
 	}
 	// float request = cvar_hget(cvarh_vr_mg3_wtest);
-	request = qbi::cvar_hget (G->cvarh_vr_mg3_wtest);
+	float request = qbi::cvar_hget (G->cvarh_vr_mg3_wtest);
 	// if(!request) return;
 	if (!QI (request))
 	{
@@ -1610,7 +1533,7 @@ void MG3_WeaponsTestFrame ()
 		return;
 	}
 	// if(request != 1 && request < 6 && !VR_Pack_WeaponAvailable(WID_SUPERAXE))
-	t1 = request < 6.0f;
+	bool t1 = request < 6.0f;
 	if ((request != 1.0f) && t1 && !qc::VR_Pack_WeaponAvailable (18.0f))
 	{
 		// dprint("mg3wtest: the Dawn of the Machine data is not there (no Super Axe)\n");
@@ -1619,9 +1542,9 @@ void MG3_WeaponsTestFrame ()
 		return;
 	}
 	// entity oldself = self, oldother = other, oldact = activator;
-	oldself = G->self.ofs ();
-	oldother = G->other.ofs ();
-	oldact = G->activator.ofs ();
+	int oldself = G->self.ofs ();
+	int oldother = G->other.ofs ();
+	int oldact = G->activator.ofs ();
 	// if(request == 1) MG3_WT_Report();
 	switch (qcpp_case (request))
 	{

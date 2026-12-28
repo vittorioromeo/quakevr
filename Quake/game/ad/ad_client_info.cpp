@@ -181,7 +181,6 @@ void ad_info_teleport_angle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_teleport_angle);
-	glm::vec3 v0;
 	// self.ad_movetarget = find(world, targetname, self.ad_angletarget);
 	self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->ad_angletarget));
 	// if (self.ad_movetarget) {
@@ -205,7 +204,7 @@ void ad_info_teleport_angle (Ent self)
 		}
 		else
 		{
-			v0 = E (self->ad_movetarget)->origin;
+			glm::vec3 v0 = E (self->ad_movetarget)->origin;
 			self.set (&qfields::dest2, v0);
 			// self.dest1 = self.dest1 - self.view_ofs;
 		}

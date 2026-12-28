@@ -126,8 +126,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 			self.set (&qfields::ad_exactskin, 0.0f);
 		}
 		// self.skin = self.ad_exactskin;
-		t1 = QF (QCPP_ADDRESS (self, fld::skin, 575379));
-		QCPP_STOREP (QI (t1), QI (self->ad_exactskin));
+		QSETF (self, fld::skin, 575379, self->ad_exactskin);
 	}
 	// if (self.state == ad_LOST_STATE_STAND || self.state == ad_LOST_STATE_GUARD) {
 	if ((self->state == qk::ad_LOST_STATE_STAND) || (self->state == qk::ad_LOST_STATE_GUARD))
@@ -151,8 +150,7 @@ void ad_lost_update (Ent self, float ad_fstate)
 					self.set (&qfields::lip, -1.0f);
 					// self.velocity_z = 2 * self.lip;
 				}
-				t1 = QF (QCPP_ADDRESS (self, fld::velocity_z, 575411));
-				QCPP_STOREP (QI (t1), QI (2.0f * self->lip));
+				QSETF (self, fld::velocity_z, 575411, 2.0f * self->lip);
 			}
 			// else {
 			// self.velocity = self.velocity * self.ad_velocityfriction;
@@ -555,7 +553,6 @@ void ad_lost_charge1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_charge1);
-	glm::vec3 v0;
 	// sound (self, ad_CHAN_WEAPON, "lostsoul/charge.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::lostsoul_charge_wav, 1.0f, qk::ATTN_NORM);
 	// self.count = 0;    // reset start of animation block
@@ -574,7 +571,7 @@ void ad_lost_charge1 (Ent self)
 	// self.ad_attack_speed = ad_SPEED_LOSTSTART;   // Initial speed
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_LOSTSTART);
 	// self.pos1 = ad_SUB_orgEnemyTarget() + '0 0 12'; // Aim towards head
-	v0 = qc::ad_SUB_orgEnemyTarget (self) + glm::vec3 (0.0f, 0.0f, 12.0f);
+	glm::vec3 v0 = qc::ad_SUB_orgEnemyTarget (self) + glm::vec3 (0.0f, 0.0f, 12.0f);
 	self.set (&qfields::pos1, v0);
 	// self.pos2 = normalize(self.pos1 - self.origin); // Vector direction
 	self.set (&qfields::pos2, qbi::normalize (self->pos1 - self->origin));
@@ -598,7 +595,6 @@ void ad_lost_charge2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_charge2);
-	glm::vec3 v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -624,7 +620,7 @@ void ad_lost_charge2 (Ent self)
 		self.set (&qfields::ad_attack_speed, self->ad_attack_speed + qk::ad_SPEED_LOSTCHARGE);
 	}
 	// self.velocity = self.pos2 * self.ad_attack_speed;
-	v0 = self->pos2 * self->ad_attack_speed;
+	glm::vec3 v0 = self->pos2 * self->ad_attack_speed;
 	self.set (&qfields::velocity, v0);
 	// self.think = self.ad_th_charge;
 	self.set (&qfields::think, self->ad_th_charge);
@@ -636,10 +632,8 @@ void ad_lost_bite ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_lost_bite);
-	float ad_ldmg, t0;
-	int ad_enemy_targ;
 	// ad_enemy_targ = ad_SUB_entEnemyTarget();
-	ad_enemy_targ = qc::ad_SUB_entEnemyTarget (game::self ()).ofs ();
+	int ad_enemy_targ = qc::ad_SUB_entEnemyTarget (game::self ()).ofs ();
 	// if (!ad_enemy_targ) return;
 	if (!ad_enemy_targ)
 	{
@@ -671,9 +665,9 @@ void ad_lost_bite ()
 	// sound (self, ad_CHAN_WEAPON, "lostsoul/bite.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::lostsoul_bite_wav, 1.0f, qk::ATTN_NORM);
 	// ad_ldmg = (random() + random() + random()) * 3;
-	t0 = qbi::random ();
+	float t0 = qbi::random ();
 	t0 = t0 + qbi::random ();
-	ad_ldmg = (t0 + qbi::random ()) * 3.0f;
+	float ad_ldmg = (t0 + qbi::random ()) * 3.0f;
 	// ad_T_Damage (ad_enemy_targ, self, self, ad_ldmg, ad_DAMARMOR);
 	qc::ad_T_Damage (Ent (ad_enemy_targ), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
@@ -1109,7 +1103,6 @@ void ad_minion_lostsoul (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_lostsoul);
-	int ad_minion;
 	// if (ad_entity_pcontent(ad_minion_org)) return;
 	if (qc::ad_entity_pcontent (game::self (), ad_minion_org) != 0.0f)
 	{
@@ -1118,7 +1111,7 @@ void ad_minion_lostsoul (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	// ad_update_minioncount(self, 1);   // Update spawn counters
 	qc::ad_update_minioncount (G->self, 1.0f);
 	// ad_minion = spawn();
-	ad_minion = bi::spawn ().ofs ();
+	int ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_lostsoul"; // For function searching
 	Ent (ad_minion).set (&qfields::classname, qstr::monster_lostsoul);
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location

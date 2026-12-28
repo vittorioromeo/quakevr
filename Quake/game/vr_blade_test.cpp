@@ -39,7 +39,7 @@ glm::vec3 VR_BladeDump_Local (game::Ent p, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BladeDump_Local);
-	glm::vec3 d, ternary, r;
+	glm::vec3 ternary, r;
 	// makevectors(VRGetEntHandRot(p, cVR_MainHand));
 	bi::makevectors ((E (p)->handrot * 1.0f) + (E (p)->offhandrot * 0.0f));
 	// vector d = xAt - (vr_mline_free ? vr_mline_grip : VRGetEntHandPos(p, cVR_MainHand));
@@ -51,7 +51,7 @@ glm::vec3 VR_BladeDump_Local (game::Ent p, glm::vec3 xAt)
 	{
 		ternary = (E (p)->handpos * 1.0f) + (E (p)->offhandpos * 0.0f);
 	}
-	d = xAt - ternary;
+	glm::vec3 d = xAt - ternary;
 	// r_x = d * v_forward;
 	r.x = qdot (d, G->v_forward);
 	// r_y = d * v_right;
@@ -67,15 +67,12 @@ void VR_BladeDump (game::Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BladeDump);
-	float thing, i, r, t0, t1;
-	int was, b;
-	glm::vec3 nearEnd, farEnd, v0;
 	// entity was = self;
-	was = G->self.ofs ();
+	int was = G->self.ofs ();
 	// self = p;
 	G->self = p;
 	// float thing = VR_Melee_Thing(p, cVR_MainHand);
-	thing = qc::VR_Melee_Thing (p, qk::cVR_MainHand);
+	float thing = qc::VR_Melee_Thing (p, qk::cVR_MainHand);
 	// if(!VR_Melee_Line(p, cVR_MainHand, thing))
 	if (!QI (qc::VR_Melee_Line (p, qk::cVR_MainHand, thing)))
 	{
@@ -87,8 +84,8 @@ void VR_BladeDump (game::Ent p)
 		return;
 	}
 	// vector nearEnd = vr_mline_near, farEnd = vr_mline_far;
-	nearEnd = G->vr_mline_near;
-	farEnd = G->vr_mline_far;
+	glm::vec3 nearEnd = G->vr_mline_near;
+	glm::vec3 farEnd = G->vr_mline_far;
 	// VR_Melee_Layout(thing);
 	qc::VR_Melee_Layout (thing);
 	// if(!vr_mline_free)
@@ -98,21 +95,18 @@ void VR_BladeDump (game::Ent p)
 		qc::VR_Melee_LayoutFrom (G->vr_mline_from.x);
 	}
 	// bprint(sprintf("bladedump: %s thing %g bend %g len %.4f near %v far %v\n", p.weaponmodel, thing, vr_mline_bend != 0,
-	t0 = G->vr_mline_bend != 0.0f;
+	float t0 = G->vr_mline_bend != 0.0f;
 	// vlen(farEnd - vr_mline_grip), VR_BladeDump_Local(p, nearEnd), VR_BladeDump_Local(p, farEnd)));
-	t1 = qbi::vlen (farEnd - G->vr_mline_grip);
+	float t1 = qbi::vlen (farEnd - G->vr_mline_grip);
 	QSETV (OFS_RETURN, qc::VR_BladeDump_Local (p, nearEnd));
-	v0 = QV (OFS_RETURN);
+	glm::vec3 v0 = QV (OFS_RETURN);
 	QSETV (OFS_RETURN, qc::VR_BladeDump_Local (p, farEnd));
 	bi::bprint (
 	    bi::sprintf (qstr::bladedump_s_thing_g_bend_g, E (p)->weaponmodel.bits (), thing, t0, t1, v0, QV (OFS_RETURN)));
 	// for(i = 0; i < vr_mpt_n; ++i)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < G->vr_mpt_n))
 	{
-		frame.loop ();
-		if (!(i < G->vr_mpt_n))
-			break;
 		// bprint(sprintf("bladedump: %s pt %g f %.2f %v\n", p.weaponmodel, i, vr_mpt_f[i],
 		// VR_BladeDump_Local(p, VR_Melee_At(vr_mpt_f[i]))));
 		t0 = game::at (G->vr_mpt_f, i);
@@ -123,9 +117,9 @@ void VR_BladeDump (game::Ent p)
 		i = i + 1.0f;
 	}
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
+	int b = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
 	// float r = VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier));
-	r = qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier));
+	float r = qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier));
 	// bprint(sprintf("bladedump: %s head %v .. %v radius %.3f\n", p.weaponmodel, b.mh_hd_lo, b.mh_hd_hi, r));
 	bi::bprint (
 	    bi::sprintf (qstr::bladedump_s_head_v_v_radius, E (p)->weaponmodel.bits (), E (b)->mh_hd_lo, E (b)->mh_hd_hi, r));

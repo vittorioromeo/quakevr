@@ -319,9 +319,8 @@ void cu_player_axe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_player_axe);
-	float cu_r;
 	// cu_r = random();
-	cu_r = qbi::random ();
+	float cu_r = qbi::random ();
 	// if (cu_r < 0.25)
 	if (cu_r < 0.25f)
 	{
@@ -460,7 +459,6 @@ void cu_PainSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_PainSound);
-	float cu_rs;
 	// if (self.health < 0)
 	if (self->health < 0.0f)
 	{
@@ -533,7 +531,7 @@ void cu_PainSound (Ent self)
 		return;
 	}
 	// cu_rs = rint((random() * 5) + 1);
-	cu_rs = qbi::rint ((qbi::random () * 5.0f) + 1.0f);
+	float cu_rs = qbi::rint ((qbi::random () * 5.0f) + 1.0f);
 	// self.noise = cu_string_null;
 	self.set (&qfields::noise, G->cu_string_null);
 	// if (cu_rs == 1)
@@ -640,9 +638,8 @@ void cu_DeathBubbles (Ent self, float cu_num_bubbles)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_DeathBubbles);
-	int cu_bubble_spawner;
 	// cu_bubble_spawner = spawn();
-	cu_bubble_spawner = bi::spawn ().ofs ();
+	int cu_bubble_spawner = bi::spawn ().ofs ();
 	// setorigin (cu_bubble_spawner, self.origin);
 	bi::setorigin (Ent (cu_bubble_spawner), self->origin);
 	// cu_bubble_spawner.movetype = cu_MOVETYPE_NONE;
@@ -667,7 +664,6 @@ void cu_DeathSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_DeathSound);
-	float cu_rs;
 	// if (self.waterlevel >= 3 && !cu_has_biosuit(self))
 	if (self->waterlevel >= 3.0f && !qc::cu_has_biosuit (self))
 	{
@@ -683,7 +679,7 @@ void cu_DeathSound (Ent self)
 		}
 		// cu_rs = rint ((random() * 4) + 1);
 	}
-	cu_rs = qbi::rint ((qbi::random () * 4.0f) + 1.0f);
+	float cu_rs = qbi::rint ((qbi::random () * 4.0f) + 1.0f);
 	// if (cu_rs == 1)
 	if (cu_rs == 1.0f)
 	{
@@ -787,7 +783,6 @@ void cu_PlayerDie (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_PlayerDie);
-	float cu_i;
 	// self.items = self.items - (self.items & cu_IT_INVISIBILITY);
 	self.set (&qfields::items, self->items - (float)((int)self->items & (int)qk::IT_INVISIBILITY));
 	// self.cu_invisible_finished = 0; // don't die as eyes
@@ -861,7 +856,7 @@ void cu_PlayerDie (Ent self)
 		return;
 	}
 	// cu_i = 1 + floor(random()*6);
-	cu_i = 1.0f + qbi::floor (qbi::random () * 6.0f);
+	float cu_i = 1.0f + qbi::floor (qbi::random () * 6.0f);
 	// if (cu_i == 1)
 	if (cu_i == 1.0f)
 	{

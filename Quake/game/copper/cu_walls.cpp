@@ -365,9 +365,8 @@ void cu_func_wall_point (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_wall_point);
-	glm::vec3 v0;
 	// if (self.angles && self.mangle == cu_VEC_ORIGIN)
-	v0 = self->angles;
+	glm::vec3 v0 = self->angles;
 	if (qdot (v0, v0) && qveq (self->mangle, qk::VEC_ORIGIN))
 	{
 		// self.mangle = self.angles;
@@ -451,16 +450,15 @@ void cu_func_episodegate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_episodegate);
-	float cu_runes, cu_inhibit;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
 	// float cu_runes = (self.spawnflags & 15) | self.cu_svflags;
-	cu_runes = (float)((int)(float)((int)self->spawnflags & (int)15.0f) | (int)self->cu_jump_flag);
+	float cu_runes = (float)((int)(float)((int)self->spawnflags & (int)15.0f) | (int)self->cu_jump_flag);
 	// float cu_inhibit = cu_FALSE;
-	cu_inhibit = 0.0f;
+	float cu_inhibit = 0.0f;
 	// if (self.spawnflags & 32)
 	if ((float)((int)self->spawnflags & (int)32.0f) != 0.0f)
 	{

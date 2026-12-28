@@ -73,8 +73,6 @@ void misc_corpse (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_corpse);
-	float pose_frame, t0, t1, t2;
-	int pose;
 	// if(!vr_spawn_live && !MG_WorldGuard()) return;
 	if (!G->vr_spawn_live && !qc::MG_WorldGuard (self))
 	{
@@ -94,11 +92,11 @@ void misc_corpse (Ent self)
 		return;
 	}
 	// MG_poseInfo pose = MG_poses[self.style];
-	t0 = self->style * 2.0f;
-	t1 = F (g::MG_poses + game::arrayIndex (t0, 76));
-	t2 = F (g::MG_poses + game::arrayIndex (t0 + 1.0f, 76));
-	pose = QI (t1);
-	pose_frame = t2;
+	float t0 = self->style * 2.0f;
+	float t1 = F (g::MG_poses + game::arrayIndex (t0, 76));
+	float t2 = F (g::MG_poses + game::arrayIndex (t0 + 1.0f, 76));
+	int pose = QI (t1);
+	float pose_frame = t2;
 	// precache_model(pose.mdl);
 	bi::precache_model (Str (pose));
 	// self.frame = pose.frame;
@@ -119,7 +117,6 @@ void VR_MG_PlacedBody (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MG_PlacedBody);
-	int m;
 	// if(!cvar_hget(cvarh_vr_corpse_placed))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_corpse_placed)))
 	{
@@ -127,7 +124,7 @@ void VR_MG_PlacedBody (Ent self)
 		return;
 	}
 	// string m = self.model;
-	m = self->model.id ();
+	int m = self->model.id ();
 	// if(m == "progs/soldier.mdl")       { self.classname = "monster_army";        self.th_die = army_die; }
 	if (QCPP_SEQ (m, qstr::progs_soldier_mdl))
 	{

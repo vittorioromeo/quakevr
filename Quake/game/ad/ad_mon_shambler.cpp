@@ -172,8 +172,7 @@ void ad_sham_meleeattack (float ad_melee_attack, float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sham_meleeattack);
-	float t90;
-	float ad_ldmg, ad_dmg_multiplier;
+	float ad_ldmg;
 	int t0;
 	// if (!self.enemy) return;     // Something to fight?
 	if (!E (G->self)->enemy)
@@ -188,13 +187,13 @@ void ad_sham_meleeattack (float ad_melee_attack, float ad_side)
 	// ad_ai_damagebreakable(40);      // Damage any breakables
 	qc::ad_ai_damagebreakable (40.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEESHAM, ad_MONAI_MELEEZTALL), ad_side != 0, ad_FALSE)) return;// Too far away // AD support: reach and melee arc
-	t90 = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESHAM, qk::ad_MONAI_MELEEZTALL);
+	float t90 = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESHAM, qk::ad_MONAI_MELEEZTALL);
 	if (!QI (qc::VR_MeleeBlow (game::self (), t90, float (ad_side != 0.0f), 0.0f)))
 	{
 		return;
 	}
 	// ad_dmg_multiplier = 1;
-	ad_dmg_multiplier = 1.0f;
+	float ad_dmg_multiplier = 1.0f;
 	// if (ad_melee_attack == ad_SHAM_MSMASH) ad_ai_charge(0);  // Stationary attack
 	if (ad_melee_attack == qk::ad_SHAM_MSMASH)
 	{
@@ -297,14 +296,13 @@ static void ad_sham_swingl9_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_sham_swingl9 =[      $swingl9,      ad_sham_run1  ] { ad_ai_charge(8);
-	float t0;
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	qc::ad_ai_charge (self, 8.0f);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESHAM, ad_MONAI_MELEEZTALL)) {
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESHAM, qk::ad_MONAI_MELEEZTALL) != 0.0f)
 	{
 		// if (self.enemy && self.enemy.health > 1) {
-		t0 = self->enemy.bits ();
+		float t0 = self->enemy.bits ();
 		if (QI (t0))
 		{
 			t1 = QI (E (self->enemy)->health > 1.0f);
@@ -340,14 +338,13 @@ static void ad_sham_swingr9_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_sham_swingr9 =[      $swingr9,      ad_sham_run1  ] { ad_ai_charge(10);
-	float t0;
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	qc::ad_ai_charge (self, 10.0f);
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESHAM, ad_MONAI_MELEEZTALL)) {
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESHAM, qk::ad_MONAI_MELEEZTALL) != 0.0f)
 	{
 		// if (self.enemy && self.enemy.health > 1) {
-		t0 = self->enemy.bits ();
+		float t0 = self->enemy.bits ();
 		if (QI (t0))
 		{
 			t1 = QI (E (self->enemy)->health > 1.0f);
@@ -373,11 +370,10 @@ void ad_sham_melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sham_melee);
-	int t0;
 	// ad_sham_reset_attachment();
 	qc::ad_sham_reset_attachment (self);
 	// if (self.enemy.flags & ad_FL_MONSTER && self.enemy.health < 40) ad_sham_smash1 ();
-	t0 = QI ((float)((int)E (self->enemy)->flags & (int)qk::FL_MONSTER));
+	int t0 = QI ((float)((int)E (self->enemy)->flags & (int)qk::FL_MONSTER));
 	if (QF (t0) && (QF (t0) != 0.0f) && (E (self->enemy)->health < 40.0f))
 	{
 		game::playFrame (game::Fn (fnum::ad_sham_smash1), self);
@@ -504,8 +500,6 @@ void ad_sham_lightning ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sham_lightning);
-	float t90;
-	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_sham_lightning, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (game::self (), game::Fn (fnum::ad_sham_lightning), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -525,17 +519,17 @@ void ad_sham_lightning ()
 	// makevectors(self.angles);
 	bi::makevectors (E (G->self)->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = E (G->self)->origin;
-	ad_org = v0 + qc::ad_attack_vector (E (G->self)->ad_attack_offset);
+	glm::vec3 v0 = E (G->self)->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (E (G->self)->ad_attack_offset);
 	// ad_dir = self.enemy.origin + '0 0 16' - ad_org;
-	ad_dir = (E (E (G->self)->enemy)->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) - ad_org;
+	glm::vec3 ad_dir = (E (E (G->self)->enemy)->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) - ad_org;
 	// ad_dir = normalize (ad_dir);
 	ad_dir = qbi::normalize (ad_dir);
 	// if (self.ad_attack_sniper == ad_TRUE)
 	if (E (G->self)->ad_attack_sniper == 1.0f)
 	{
 		// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-		t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
+		float t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
 		game::self ().set (&qfields::ad_enemydist, t90);
 		// else self.ad_enemydist = ad_MONAI_SHAMRANGE;
 	}
@@ -582,8 +576,6 @@ void ad_sham_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sham_casting);
-	float ad_litpoint, t0;
-	glm::vec3 ad_dir, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -612,19 +604,19 @@ void ad_sham_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.pos1 = self.origin + ad_attack_vector(ad_leftofs);
-	v0 = self->origin;
+	glm::vec3 v0 = self->origin;
 	self.set (&qfields::pos1, v0 + qc::ad_attack_vector (ad_leftofs));
 	// self.pos2 = self.origin + ad_attack_vector(ad_rightofs);
 	v0 = self->origin;
 	self.set (&qfields::pos2, v0 + qc::ad_attack_vector (ad_rightofs));
 	// ad_dir = normalize(self.pos2 - self.pos1);
-	ad_dir = qbi::normalize (self->pos2 - self->pos1);
+	glm::vec3 ad_dir = qbi::normalize (self->pos2 - self->pos1);
 	// ad_litpoint = vlen(self.pos2 - self.pos1) * random();
-	ad_litpoint = qbi::vlen (self->pos2 - self->pos1) * qbi::random ();
+	float ad_litpoint = qbi::vlen (self->pos2 - self->pos1) * qbi::random ();
 	// self.ad_pos3 = self.pos1 + (ad_dir*ad_litpoint);
 	self.set (&qfields::ad_pos3, self->pos1 + (ad_dir * ad_litpoint));
 	// ad_particle_explode(self.ad_pos3, 5+random()*5, 0.2+random(), ad_PARTICLE_BURST_BLUE, ad_PARTICLE_BURST_SKULLUP);
-	t0 = qbi::random () * 5.0f;
+	float t0 = qbi::random () * 5.0f;
 	qc::ad_particle_explode (self,
 	                         self->ad_pos3,
 	                         5.0f + t0,

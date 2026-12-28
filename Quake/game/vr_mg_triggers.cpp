@@ -144,15 +144,11 @@ void MG_PrintAll (Str text)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_PrintAll);
-	int p;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p) { centerprint(p, text); p = VR_NextPlayer(p); }
-	for (;;)
+	while (frame.turn () && p)
 	{
-		frame.loop ();
-		if (!p)
-			break;
 		qc::centerprint (Ent (p), text);
 		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
@@ -164,18 +160,13 @@ float MG_CountTargets (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_CountTargets);
-	float count;
-	int t;
 	// float count = 0;
-	count = 0.0f;
+	float count = 0.0f;
 	// entity t = find(world, targetname, e.target);
-	t = bi::find (G->world, fld::targetname, E (e)->target).ofs ();
+	int t = bi::find (G->world, fld::targetname, E (e)->target).ofs ();
 	// while(t) { if(t.classname != "DelayedUse") count++; t = find(t, targetname, e.target); }
-	for (;;)
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		if (QI (QCPP_SNE (E (t)->classname, qstr::delayeduse)))
 		{
 			count = count + 1.0f;
@@ -424,15 +415,11 @@ void MG_changetarget_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_changetarget_use);
-	int e;
 	// entity e = find(world, targetname, self.target);
-	e = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int e = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// while(e) { e.target = self.killtarget; e = find(e, targetname, self.target); }
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		Ent (e).set (&qfields::target, self->killtarget);
 		e = bi::find (Ent (e), fld::targetname, self->target).ofs ();
 	}
@@ -472,17 +459,13 @@ void MG_cleanup_corpses_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_cleanup_corpses_use);
-	int e, n;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e) {
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// entity n = nextent(e);
-		n = bi::nextent (Ent (e)).ofs ();
+		int n = bi::nextent (Ent (e)).ofs ();
 		// if((e.flags & FL_MONSTER) && e.health <= 0) remove(e);
 		if ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health <= 0.0f))
 		{
@@ -526,10 +509,9 @@ void MG_T_Shake ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_T_Shake);
-	float starttime, hit, intensity;
-	int t;
+	float hit;
 	// starttime = self.MG_storednextthink - self.wait;
-	starttime = E (G->self)->MG_storednextthink - E (G->self)->wait;
+	float starttime = E (G->self)->MG_storednextthink - E (G->self)->wait;
 	// if (intermission_running)
 	if (G->intermission_running != 0.0f)
 	{
@@ -563,13 +545,10 @@ void MG_T_Shake ()
 	}
 	hit = E (G->self)->dmg * hit;
 	// t = VR_Player();
-	t = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int t = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while (t)
-	for (;;)
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		// if(t.ishuman) {
 		if (E (t)->ishuman != 0.0f)
 		{
@@ -577,7 +556,7 @@ void MG_T_Shake ()
 			// self = t;
 			const SelfScope selfScope {Ent (t)};
 			// float intensity = min(1, max(0, hit / 10));
-			intensity = qbi::min_ (1.0f, qbi::max_ (0.0f, hit / 10.0f));
+			float intensity = qbi::min_ (1.0f, qbi::max_ (0.0f, hit / 10.0f));
 			// haptic(cVR_MainHand, 0, 0.055, 35, intensity);
 			bi::haptic (qk::cVR_MainHand, 0.0f, 0.0549999997f, 35.0f, intensity);
 			// haptic(cVR_OffHand, 0, 0.055, 35, intensity);
@@ -706,13 +685,11 @@ Ent MG_NextLightningTarget (Ent start, Str name)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_NextLightningTarget);
 	int t0 = I (80525); // (read before written on a path: the VM's slot)
-	int e;
 	// entity e = find(start,targetname,name);
-	e = bi::find (start, fld::targetname, name).ofs ();
+	int e = bi::find (start, fld::targetname, name).ofs ();
 	// while(e && e.classname == "DelayedUse") e = find(e,targetname,name);
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		if (e)
 		{
 			t0 = QI (QCPP_SEQ (E (e)->classname, qstr::delayeduse));
@@ -732,8 +709,6 @@ void MG_play_lightning ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_play_lightning);
 	float t7 = F (80529); // (read before written on a path: the VM's slot)
-	float rt, cnt, triggertwice, activatetargets, i, odelay;
-	int t, lightning_actor, t6;
 	glm::vec3 endpos, startpos;
 	// if (!self.target)
 	if (QCPP_SNOT (E (G->self)->target))
@@ -744,12 +719,12 @@ void MG_play_lightning ()
 		return;
 	}
 	// float rt = 0;
-	rt = 0.0f;
+	float rt = 0.0f;
 	// if(self.spawnflags & MG_LIGHTNING_RANDOM_TARGET)
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::MG_LIGHTNING_RANDOM_TARGET) != 0.0f)
 	{
 		// float cnt = MG_CountTargets(self);
-		cnt = qc::MG_CountTargets (G->self);
+		float cnt = qc::MG_CountTargets (G->self);
 		// if(cnt == 0) return;
 		if (cnt == 0.0f)
 		{
@@ -759,21 +734,22 @@ void MG_play_lightning ()
 		rt = qbi::floor (cnt * qbi::random ());
 	}
 	// float triggertwice = (self.spawnflags & MG_LIGHTNING_TRIGGER_TARGETS_ONCE) ? FALSE : TRUE; //Note boolean reversal
-	triggertwice = (float)((int)E (G->self)->spawnflags & (int)qk::MG_LIGHTNING_TRIGGER_TARGETS_ONCE) != 0.0f ? 0.0f : 1.0f;
+	float triggertwice = (float)((int)E (G->self)->spawnflags & (int)qk::MG_LIGHTNING_TRIGGER_TARGETS_ONCE) != 0.0f
+	                         ? 0.0f
+	                         : 1.0f;
 	// float activatetargets = (self.spawnflags & MG_LIGHTNING_NO_ACTIVATE_TARGET) ? FALSE : TRUE; //Note boolean reversal
-	activatetargets = (float)((int)E (G->self)->spawnflags & (int)qk::MG_LIGHTNING_NO_ACTIVATE_TARGET) != 0.0f ? 0.0f : 1.0f;
+	float activatetargets = (float)((int)E (G->self)->spawnflags & (int)qk::MG_LIGHTNING_NO_ACTIVATE_TARGET) != 0.0f
+	                            ? 0.0f
+	                            : 1.0f;
 	// entity lightning_actor = activator;
-	lightning_actor = G->activator.ofs ();
+	int lightning_actor = G->activator.ofs ();
 	// float i = 0;
-	i = 0.0f;
+	float i = 0.0f;
 	// t = MG_NextLightningTarget(world, self.target);
-	t = qc::MG_NextLightningTarget (G->world, Str (QI (E (G->self)->target.bits ()))).ofs ();
+	int t = qc::MG_NextLightningTarget (G->world, Str (QI (E (G->self)->target.bits ()))).ofs ();
 	// while(t)
-	for (;;)
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		// if(self.spawnflags & MG_LIGHTNING_RANDOM_TARGET)
 		if ((float)((int)E (G->self)->spawnflags & (int)qk::MG_LIGHTNING_RANDOM_TARGET) != 0.0f)
 		{
@@ -816,7 +792,7 @@ void MG_play_lightning ()
 			startpos = E (G->self)->origin;
 			// if (!MG3_Campaign() || !(self.spawnflags & MG_LIGHTNING_SILENT))
 		}
-		t6 = QI (!qc::MG3_Campaign ());
+		int t6 = QI (!qc::MG3_Campaign ());
 		if (!t6)
 		{
 			t7 = !(float)((int)E (G->self)->spawnflags & (int)qk::MG_LIGHTNING_SILENT);
@@ -867,7 +843,7 @@ void MG_play_lightning ()
 				if (triggertwice != 0.0f)
 				{
 					// float odelay = self.delay;
-					odelay = E (G->self)->delay;
+					float odelay = E (G->self)->delay;
 					// self.delay = odelay + 0.2;
 					t7 = QF (QCPP_ADDRESS (G->self, fld::delay, 151048));
 					QCPP_STOREP (QI (t7), QI (odelay + 0.200000003f));
@@ -966,10 +942,9 @@ void MG_SUB_FadeTargets (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_SUB_FadeTargets);
-	float count;
 	int t;
 	// count = 0;
-	count = 0.0f;
+	float count = 0.0f;
 	// if (self.target != NULLSTR)
 	if (QI (QCPP_SNE (self->target, I (616))))
 	{
@@ -981,11 +956,8 @@ void MG_SUB_FadeTargets (Ent self)
 			// t = find (t, targetname, self.target);
 			t = bi::find (Ent (t), fld::targetname, self->target).ofs ();
 			// while (t)
-			for (;;)
+			while (frame.turn () && t)
 			{
-				frame.loop ();
-				if (!t)
-					break;
 				// t.alpha = 1.0;
 				Ent (t).set (&qfields::alpha, 1.0f);
 				// t = find (t, targetname, self.target);
@@ -1000,11 +972,8 @@ void MG_SUB_FadeTargets (Ent self)
 		// t = find (t, targetname, self.target);
 		t = bi::find (Ent (t), fld::targetname, self->target).ofs ();
 		// while (t)
-		for (;;)
+		while (frame.turn () && t)
 		{
-			frame.loop ();
-			if (!t)
-				break;
 			// if (t.health <= 0)
 			if (E (t)->health <= 0.0f)
 			{
@@ -1060,9 +1029,8 @@ void MG_spawn_fade_manager (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_spawn_fade_manager);
-	int fademanager;
 	// fademanager = spawn();
-	fademanager = bi::spawn ().ofs ();
+	int fademanager = bi::spawn ().ofs ();
 	// dprint("spawn fade manager\n");
 	bi::dprint (qstr::spawn_fade_manager_nl);
 	// fademanager.think = MG_SUB_FadeTargets;
@@ -1102,16 +1070,14 @@ void MG_SUB_FreezeTargets (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_SUB_FreezeTargets);
-	int t;
 	// if (self.target != NULLSTR)
 	if (QI (QCPP_SNE (self->target, I (616))))
 	{
 		// t = world;
-		t = G->world.ofs ();
+		int t = G->world.ofs ();
 		// t = find (t, targetname, self.target);
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			t = bi::find (Ent (t), fld::targetname, self->target).ofs ();
 			// if (!t)
 			if (!t)
@@ -1170,10 +1136,8 @@ float MG_ButtonCanTouch (Ent self, Ent player)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_ButtonCanTouch);
 	float t1 = F (80529); // (read before written on a path: the VM's slot)
-	float t0;
-	int text;
 	// if(!MG_WorldCampaign() || !self.items) return TRUE;
-	t0 = !qc::MG_WorldCampaign ();
+	float t0 = !qc::MG_WorldCampaign ();
 	if (!QI (t0))
 	{
 		t1 = !self->items;
@@ -1202,7 +1166,7 @@ float MG_ButtonCanTouch (Ent self, Ent player)
 			if (QCPP_SEQ (E (player)->classname, qstr::player))
 			{
 				// string text = self.items == IT_KEY1 ? "$qc_need_silver_key" : "$qc_need_gold_key";
-				text = self->items == qk::IT_KEY1 ? qstr::qc_need_silver_key.id () : qstr::qc_need_gold_key.id ();
+				int text = self->items == qk::IT_KEY1 ? qstr::qc_need_silver_key.id () : qstr::qc_need_gold_key.id ();
 				// if(self.worldtype == 2) text = self.items == IT_KEY1 ? "$qc_need_silver_keycard" : "$qc_need_gold_keycard";
 				if (self->worldtype == 2.0f)
 				{

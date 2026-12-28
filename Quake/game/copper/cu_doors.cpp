@@ -459,8 +459,6 @@ void cu_door_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_door_touch);
-	float t0;
-	int cu_t, t1;
 	// if (!cu_CheckValidTouch()) return;
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
@@ -475,8 +473,7 @@ void cu_door_touch ()
 		return;
 	}
 	// self.cu_attack_finished = time + 1;
-	t1 = QCPP_ADDRESS (G->self, fld::cu_attack_finished, 800232);
-	QCPP_STOREP (t1, QI (G->time + 1.0f));
+	QSETF (G->self, fld::cu_attack_finished, 800232, G->time + 1.0f);
 	// if (self.message != cu_string_null && self.state == cu_STATE_BOTTOM && !(self.items))
 	if (QCPP_SNE (E (G->self)->message, G->cu_string_null) && (E (G->self)->state == qk::STATE_BOTTOM) && !E (G->self)->items)
 	{
@@ -492,7 +489,7 @@ void cu_door_touch ()
 		return;
 	}
 	// if ( (self.items & other.items) != self.items || self.cu_customflags & cu_CFL_LOCKED )
-	t0 = (float)((int)E (G->self)->items & (int)E (G->other)->items);
+	float t0 = (float)((int)E (G->self)->items & (int)E (G->other)->items);
 	if ((t0 != E (G->self)->items) || (float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_LOCKED))
 	{
 		// centerprint (other, self.owner.message);
@@ -523,13 +520,10 @@ void cu_door_touch ()
 	}
 	game::self ().set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	// entity cu_t = self.enemy;
-	cu_t = E (G->self)->enemy.ofs ();
+	int cu_t = E (G->self)->enemy.ofs ();
 	// while (cu_t != self)// get paired doors
-	for (;;)
+	while (frame.turn () && (cu_t != G->self.ofs ()))
 	{
-		frame.loop ();
-		if (!(cu_t != G->self.ofs ()))
-			break;
 		// cu_t.touch = cu_SUB_Null;
 		Ent (cu_t).set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 		// cu_t = cu_t.enemy;
@@ -682,8 +676,6 @@ float cu_door_getslocked (Ent cu_d)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_door_getslocked);
-	float cu_found;
-	int cu_t;
 	// if (cu_d.targetname == cu_string_null)
 	if (QCPP_SEQ (E (cu_d)->targetname, G->cu_string_null))
 	{
@@ -691,15 +683,12 @@ float cu_door_getslocked (Ent cu_d)
 		return 0.0f;
 	}
 	// float cu_found = cu_FALSE;
-	cu_found = 0.0f;
+	float cu_found = 0.0f;
 	// cu_t = find(world, target, cu_d.targetname);
-	cu_t = bi::find (G->world, fld::target, E (cu_d)->targetname).ofs ();
+	int cu_t = bi::find (G->world, fld::target, E (cu_d)->targetname).ofs ();
 	// while (cu_t) {
-	for (;;)
+	while (frame.turn () && cu_t)
 	{
-		frame.loop ();
-		if (!cu_t)
-			break;
 		// cu_found = cu_TRUE;
 		cu_found = 1.0f;
 		// if (cu_t.classname != "target_lock") return cu_FALSE;
@@ -714,11 +703,8 @@ float cu_door_getslocked (Ent cu_d)
 	// cu_t = find(world, cu_target2, cu_d.targetname);
 	cu_t = bi::find (G->world, fld::cu_target2, E (cu_d)->targetname).ofs ();
 	// while (cu_t) {
-	for (;;)
+	while (frame.turn () && cu_t)
 	{
-		frame.loop ();
-		if (!cu_t)
-			break;
 		// cu_found = cu_TRUE;
 		cu_found = 1.0f;
 		// if (cu_t.classname != "target_lock") return cu_FALSE;
@@ -733,11 +719,8 @@ float cu_door_getslocked (Ent cu_d)
 	// cu_t = find(world, cu_target3, cu_d.targetname);
 	cu_t = bi::find (G->world, fld::cu_target3, E (cu_d)->targetname).ofs ();
 	// while (cu_t) {
-	for (;;)
+	while (frame.turn () && cu_t)
 	{
-		frame.loop ();
-		if (!cu_t)
-			break;
 		// cu_found = cu_TRUE;
 		cu_found = 1.0f;
 		// if (cu_t.classname != "target_lock") return cu_FALSE;
@@ -752,11 +735,8 @@ float cu_door_getslocked (Ent cu_d)
 	// cu_t = find(world, cu_target4, cu_d.targetname);
 	cu_t = bi::find (G->world, fld::cu_target4, E (cu_d)->targetname).ofs ();
 	// while (cu_t) {
-	for (;;)
+	while (frame.turn () && cu_t)
 	{
-		frame.loop ();
-		if (!cu_t)
-			break;
 		// cu_found = cu_TRUE;
 		cu_found = 1.0f;
 		// if (cu_t.classname != "target_lock") return cu_FALSE;
@@ -777,10 +757,8 @@ Ent cu_door_spawn_field (Ent self, glm::vec3 cu_fmins, glm::vec3 cu_fmaxs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_door_spawn_field);
-	int cu_trigger;
-	glm::vec3 cu_t1, cu_t2;
 	// cu_trigger = spawn();
-	cu_trigger = bi::spawn ().ofs ();
+	int cu_trigger = bi::spawn ().ofs ();
 	// cu_trigger.movetype = cu_MOVETYPE_NONE;
 	Ent (cu_trigger).set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// cu_trigger.solid = cu_SOLID_TRIGGER;
@@ -790,9 +768,9 @@ Ent cu_door_spawn_field (Ent self, glm::vec3 cu_fmins, glm::vec3 cu_fmaxs)
 	// cu_trigger.touch = cu_door_trigger_touch;
 	Ent (cu_trigger).set (&qfields::touch, game::Fn (fnum::cu_door_trigger_touch));
 	// cu_t1 = cu_fmins;
-	cu_t1 = cu_fmins;
+	glm::vec3 cu_t1 = cu_fmins;
 	// cu_t2 = cu_fmaxs;
-	cu_t2 = cu_fmaxs;
+	glm::vec3 cu_t2 = cu_fmaxs;
 	// setsize (cu_trigger, cu_t1 - '60 60 8', cu_t2 + '60 60 8');
 	bi::setsize (Ent (cu_trigger), cu_t1 - glm::vec3 (60.0f, 60.0f, 8.0f), cu_t2 + glm::vec3 (60.0f, 60.0f, 8.0f));
 	// return (cu_trigger);
@@ -1415,10 +1393,7 @@ void cu_func_door_spawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_door_spawn);
-	float t90;
 	const Ent self = game::self ();
-	int t0;
-	glm::vec3 v0;
 	// self.solid = cu_SOLID_BSP;
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = cu_MOVETYPE_PUSH;
@@ -1428,11 +1403,11 @@ void cu_func_door_spawn ()
 	// setmodel (self, self.model);
 	bi::setmodel (G->self, self->model);
 	// cu_BoundsAngleSize( self.movedir, self.size ) - self.lip);
-	t90 = qc::cu_BoundsAngleSize (self->movedir, self->size);
+	float t90 = qc::cu_BoundsAngleSize (self->movedir, self->size);
 	self.set (&qfields::distance, qc::cu_zeroconvertdefault (self->distance, t90 - self->lip));
 	// if (self.pos1 && self.pos2)
-	v0 = self->pos1;
-	t0 = QI (qdot (v0, v0));
+	glm::vec3 v0 = self->pos1;
+	int t0 = QI (qdot (v0, v0));
 	v0 = self->pos2;
 	if (QF (t0) && qdot (v0, v0))
 	{
@@ -1571,15 +1546,12 @@ void cu_secret_shadowmonitor_go (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secret_shadowmonitor_go);
 	float cu_done = F (77383); // (read before written on a path: the VM's slot)
-	float cu_opac, t1;
-	int cu_o;
-	glm::vec3 cu_mv, cu_p;
+	float cu_opac;
 	// entity cu_o = self.owner;
-	cu_o = self->owner.ofs ();
+	int cu_o = self->owner.ofs ();
 	// self.nextthink = time + cu_min(0.05, (cu_o.nextthink - cu_o.ltime));
 	F (OFS_RETURN) = qc::cu_min (0.0500000007f, E (cu_o)->nextthink - E (cu_o)->ltime);
-	t1 = QF (QCPP_ADDRESS (self, fld::nextthink, 801149));
-	QCPP_STOREP (QI (t1), QI (G->time + F (OFS_RETURN)));
+	QSETF (self, fld::nextthink, 801149, G->time + F (OFS_RETURN));
 	// if (cu_o.think == cu_secretdoor_move2 || cu_o.think == cu_secretdoor_move6)
 	if ((E (cu_o)->think == game::Fn (fnum::cu_secretdoor_move2)) ||
 	    (E (cu_o)->think == game::Fn (fnum::cu_secretdoor_move6)))
@@ -1613,9 +1585,9 @@ void cu_secret_shadowmonitor_go (Ent self)
 	}
 	else
 	{
-		cu_mv = E (cu_o)->cu_dest2 - E (cu_o)->dest1;
+		glm::vec3 cu_mv = E (cu_o)->cu_dest2 - E (cu_o)->dest1;
 		// cu_p = cu_o.origin - cu_o.cu_dest2;
-		cu_p = E (cu_o)->origin - E (cu_o)->cu_dest2;
+		glm::vec3 cu_p = E (cu_o)->origin - E (cu_o)->cu_dest2;
 		// cu_opac = vlen(cu_p) / vlen(cu_mv);
 		cu_opac = qbi::vlen (cu_p) / qbi::vlen (cu_mv);
 		// cu_bmodel_lightstyle(cu_o, cu_opac);
@@ -1914,9 +1886,8 @@ void cu_secret_door_find (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secret_door_find);
 	int t0 = I (87861); // (read before written on a path: the VM's slot)
-	int cu_p, cu_p2;
 	// entity cu_p = find(world, targetname, self.target);
-	cu_p = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int cu_p = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// if (cu_p && cu_p.classname == "path_corner" && cu_p.target != cu_string_null)
 	if (cu_p)
 	{
@@ -1926,7 +1897,7 @@ void cu_secret_door_find (Ent self)
 	if (t0)
 	{
 		// entity cu_p2 = find(world, targetname, cu_p.target);
-		cu_p2 = bi::find (G->world, fld::targetname, E (cu_p)->target).ofs ();
+		int cu_p2 = bi::find (G->world, fld::targetname, E (cu_p)->target).ofs ();
 		// if (cu_p2 && cu_p2.classname == "path_corner")
 		if (cu_p2)
 		{
@@ -1983,7 +1954,6 @@ void cu_func_door_secret (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_door_secret);
-	int t1;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
@@ -2025,7 +1995,7 @@ void cu_func_door_secret (Ent self)
 	if (QCPP_SEQ (self->noise3, G->cu_string_null))
 	{
 		// self.noise3 = self.noise1;
-		t1 = QCPP_ADDRESS (self, fld::noise3, 801542);
+		int t1 = QCPP_ADDRESS (self, fld::noise3, 801542);
 		QCPP_STOREP (t1, self->noise1);
 	}
 	// if (self.noise1 != cu_string_null)
@@ -2078,8 +2048,7 @@ void cu_func_door_secret (Ent self)
 	// if (self.speed2 <= 0) self.speed2 = self.speed;
 	if (self->speed2 <= 0.0f)
 	{
-		t1 = QCPP_ADDRESS (self, fld::speed2, 801598);
-		QCPP_STOREP (t1, QI (self->speed));
+		QSETF (self, fld::speed2, 801598, self->speed);
 	}
 	// if (self.spawnflags & cu_SECRET_OPEN_ONCE) self.wait = -1;
 	if ((float)((int)self->spawnflags & (int)qk::SECRET_OPEN_ONCE) != 0.0f)
@@ -2097,8 +2066,7 @@ void cu_func_door_secret (Ent self)
 		// self.style *= -1;
 		self.set (&qfields::style, self->style * -1.0f);
 		// self.cu_customflags |= cu_CFL_INVLIGHT;
-		t1 = QCPP_ADDRESS (self, fld::cu_customflags, 801619);
-		QCPP_STOREP (t1, QI ((float)((int)self->cu_customflags | (int)qk::cu_CFL_INVLIGHT)));
+		QSETF (self, fld::cu_customflags, 801619, (float)((int)self->cu_customflags | (int)qk::cu_CFL_INVLIGHT));
 	}
 	// cu_bmodel_lightstyle(self, 1);
 	qc::cu_bmodel_lightstyle (self, 1.0f);

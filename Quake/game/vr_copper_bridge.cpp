@@ -142,7 +142,6 @@ void CU_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_Frame);
-	int oself, b;
 	// if(!CU_Rules())
 	if (!QI (qc::CU_Rules ()))
 	{
@@ -161,15 +160,12 @@ void CU_Frame ()
 		// cu_skill = skill;
 		G->cu_skill = G->skill;
 		// entity oself = self;
-		oself = G->self.ofs ();
+		int oself = G->self.ofs ();
 		// entity b = cu_skill_head;
-		b = G->cu_skill_head.ofs ();
+		int b = G->cu_skill_head.ofs ();
 		// while(b)
-		for (;;)
+		while (frame.turn () && b)
 		{
-			frame.loop ();
-			if (!b)
-				break;
 			// self = b;
 			G->self = Ent (b);
 			// cu_skillbutton_activate();
@@ -210,11 +206,9 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_PlayerSpawnedAt);
-	float after, t0, t1;
-	int l, t;
 	// if(!CU_Rules() || xSpot == world || xSpot.target == "" ||
-	t0 = !qc::CU_Rules ();
-	t1 = xSpot == G->world;
+	float t0 = !qc::CU_Rules ();
+	float t1 = xSpot == G->world;
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
@@ -232,13 +226,12 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 		return;
 	}
 	// float after = 0;
-	after = 0.0f;
+	float after = 0.0f;
 	// entity l = world;
-	l = G->world.ofs ();
+	int l = G->world.ofs ();
 	// while((l = find(l, classname, "target_lock")))
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		l = bi::find (Ent (l), fld::classname, qstr::target_lock).ofs ();
 		if (!QI (F (OFS_RETURN)))
 			break;
@@ -254,7 +247,7 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 	}
 	// }
 	// entity t = spawn();
-	t = bi::spawn ().ofs ();
+	int t = bi::spawn ().ofs ();
 	// t.classname = "cu_spawntargets";
 	Ent (t).set (&qfields::classname, qstr::cu_spawntargets);
 	// t.owner = xSpot;

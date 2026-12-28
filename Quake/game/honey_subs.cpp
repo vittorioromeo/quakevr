@@ -39,7 +39,6 @@ void SUB_CalcMove_time (Ent self, glm::vec3 tdest, float traveltime, game::Fn fu
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMove_time);
-	glm::vec3 vdestdelta, v0;
 	// if(!traveltime)
 	if (!QI (traveltime))
 	{
@@ -63,11 +62,11 @@ void SUB_CalcMove_time (Ent self, glm::vec3 tdest, float traveltime, game::Fn fu
 		return;
 	}
 	// vdestdelta = tdest - self.origin;
-	vdestdelta = tdest - self->origin;
+	glm::vec3 vdestdelta = tdest - self->origin;
 	// self.nextthink = self.ltime + traveltime;
 	self.set (&qfields::nextthink, self->ltime + traveltime);
 	// self.velocity = vdestdelta * (1/traveltime);    // qcc won't take vec/float
-	v0 = vdestdelta * (1.0f / traveltime);
+	glm::vec3 v0 = vdestdelta * (1.0f / traveltime);
 	self.set (&qfields::velocity, v0);
 	// }
 }

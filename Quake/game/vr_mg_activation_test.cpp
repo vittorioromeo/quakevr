@@ -113,20 +113,18 @@ void MG_ActivationTest ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_ActivationTest);
-	float total, kills, before, oldcoop, prior, found, t1;
-	int oldself, oldact, p, e, thought, path, a, b, previous, fog, finish, t0;
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// entity oldact = activator;
-	oldact = G->activator.ofs ();
+	int oldact = G->activator.ofs ();
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// VR_Test_Begin("mgactivationtest");
 	qc::VR_Test_Begin (qstr::mgactivationtest);
 	// float total = total_monsters;
-	total = G->total_monsters;
+	float total = G->total_monsters;
 	// entity e = spawn();
-	e = bi::spawn ().ofs ();
+	int e = bi::spawn ().ofs ();
 	// self = e; e.classname = "monster_army"; e.spawnflags = 4 | 8 | 16;
 	G->self = Ent (e);
 	Ent (e).set (&qfields::classname, qstr::monster_army);
@@ -158,7 +156,7 @@ void MG_ActivationTest ()
 	// MG_TestCheck(total_monsters == total + 1, "activation does not count monster twice");
 	qc::MG_TestCheck (float (G->total_monsters == (total + 1.0f)), qstr::activation_does_not_count_monster_twice);
 	// void() thought = e.think; MG_MonsterActivate();
-	thought = E (e)->think.num ();
+	int thought = E (e)->think.num ();
 	qc::MG_MonsterActivate (game::self ());
 	// MG_TestCheck(e.enemy == p && e.think == thought, "repeated target use cannot corrupt active attack");
 	qc::MG_TestCheck (float ((E (e)->enemy.ofs () == p) && (E (e)->think.num () == thought)),
@@ -166,7 +164,7 @@ void MG_ActivationTest ()
 	// e.MG_deferred = FALSE;
 	Ent (e).set (&qfields::MG_deferred, 0.0f);
 	// float kills = killed_monsters; e.health = 1;
-	kills = G->killed_monsters;
+	float kills = G->killed_monsters;
 	Ent (e).set (&qfields::health, 1.0f);
 	// Killed(e, p);
 	qc::Killed (Ent (e), Ent (p));
@@ -191,7 +189,7 @@ void MG_ActivationTest ()
 	G->self = Ent (e);
 	Ent (e).set (&qfields::spawnflags, 32768.0f);
 	// float before = total_monsters; monster_army();
-	before = G->total_monsters;
+	float before = G->total_monsters;
 	qc::monster_army ();
 	// MG_TestCheck(total_monsters == before, "solo coop-only monster inhibited without affecting count");
 	qc::MG_TestCheck (float (G->total_monsters == before), qstr::solo_coop_only_monster_inhibited_without);
@@ -224,19 +222,19 @@ void MG_ActivationTest ()
 	Ent (e).set (&qfields::classname, qstr::monster_army);
 	Ent (e).set (&qfields::spawnflags, 4096.0f);
 	// entity path = spawn(); path.classname = "path_corner"; path.targetname = "mg_activation_path";
-	path = bi::spawn ().ofs ();
+	int path = bi::spawn ().ofs ();
 	Ent (path).set (&qfields::classname, qstr::path_corner);
 	Ent (path).set (&qfields::targetname, qstr::mg_activation_path);
 	// setorigin(path, p.origin + '256 0 32'); e.target = path.targetname;
 	bi::setorigin (Ent (path), E (p)->origin + glm::vec3 (256.0f, 0.0f, 32.0f));
-	t1 = QF (QCPP_ADDRESS (e, fld::target, 148014));
+	float t1 = QF (QCPP_ADDRESS (e, fld::target, 148014));
 	QCPP_STOREP (QI (t1), E (path)->targetname);
 	// setorigin(e, p.origin + '128 0 32'); monster_army(); walkmonster_start_go();
 	bi::setorigin (Ent (e), E (p)->origin + glm::vec3 (128.0f, 0.0f, 32.0f));
 	qc::monster_army ();
 	qc::walkmonster_start_go ();
 	// MG_TestCheck(e.use == MG_MonsterBeginWalking && e.movetarget == path, "waitwalk retains authored path and waits for use");
-	t0 = QI (E (e)->use == game::Fn (fnum::MG_MonsterBeginWalking));
+	int t0 = QI (E (e)->use == game::Fn (fnum::MG_MonsterBeginWalking));
 	if (t0)
 	{
 		t1 = E (e)->movetarget.ofs () == path;
@@ -254,10 +252,10 @@ void MG_ActivationTest ()
 	bi::remove (Ent (e));
 	bi::remove (Ent (path));
 	// float oldcoop = coop; coop = 1;
-	oldcoop = G->coop;
+	float oldcoop = G->coop;
 	G->coop = 1.0f;
 	// float prior = total_monsters;
-	prior = G->total_monsters;
+	float prior = G->total_monsters;
 	// e = spawn(); self = e; e.spawnflags = 131072; monster_army();
 	e = bi::spawn ().ofs ();
 	G->self = Ent (e);
@@ -266,13 +264,13 @@ void MG_ActivationTest ()
 	// MG_TestCheck(total_monsters == prior, "coop inhibition rejects not-in-coop monsters without counting");
 	qc::MG_TestCheck (float (G->total_monsters == prior), qstr::coop_inhibition_rejects_not_in_coop);
 	// entity a = spawn(); self = a; a.classname = "info_player_coop"; a.targetname = "mg_checkpoint_a"; info_player_coop();
-	a = bi::spawn ().ofs ();
+	int a = bi::spawn ().ofs ();
 	G->self = Ent (a);
 	Ent (a).set (&qfields::classname, qstr::info_player_coop);
 	Ent (a).set (&qfields::targetname, qstr::mg_checkpoint_a);
 	qc::info_player_coop (game::self ());
 	// entity b = spawn(); self = b; b.classname = "info_player_coop"; b.targetname = "mg_checkpoint_b"; info_player_coop();
-	b = bi::spawn ().ofs ();
+	int b = bi::spawn ().ofs ();
 	G->self = Ent (b);
 	Ent (b).set (&qfields::classname, qstr::info_player_coop);
 	Ent (b).set (&qfields::targetname, qstr::mg_checkpoint_b);
@@ -290,7 +288,7 @@ void MG_ActivationTest ()
 	}
 	qc::MG_TestCheck (float (QF (t0) && t1), qstr::checkpoint_activation_switches_named);
 	// entity previous = lastspawn; self = p;
-	previous = G->lastspawn.ofs ();
+	int previous = G->lastspawn.ofs ();
 	G->self = Ent (p);
 	// MG_TestCheck(SelectSpawnPoint() == b, "coop respawn selects activated checkpoint");
 	qc::MG_TestCheck (float (qc::SelectSpawnPoint (game::self ()).ofs () == b), qstr::coop_respawn_selects_activated);
@@ -320,14 +318,11 @@ void MG_ActivationTest ()
 	G->activator = Ent (p);
 	qc::MG_MonsterActivate (game::self ());
 	// entity fog = nextent(world); float found = FALSE;
-	fog = bi::nextent (G->world).ofs ();
-	found = 0.0f;
+	int fog = bi::nextent (G->world).ofs ();
+	float found = 0.0f;
 	// while(fog) { if(fog.think == play_teleport && fog.origin == self.origin) found = TRUE; fog = nextent(fog); }
-	for (;;)
+	while (frame.turn () && fog)
 	{
-		frame.loop ();
-		if (!fog)
-			break;
 		t0 = QI (E (fog)->think == game::Fn (fnum::play_teleport));
 		if (t0)
 		{
@@ -342,7 +337,7 @@ void MG_ActivationTest ()
 	// MG_TestCheck(found, "tfog flag emits authored teleport effect and sound helper");
 	qc::MG_TestCheck (found, qstr::tfog_flag_emits_authored_teleport_effect);
 	// entity finish = spawn(); finish.think = MG_ActivationTestFinish; finish.nextthink = time + 0.4;
-	finish = bi::spawn ().ofs ();
+	int finish = bi::spawn ().ofs ();
 	Ent (finish).set (&qfields::think, game::Fn (fnum::MG_ActivationTestFinish));
 	Ent (finish).set (&qfields::nextthink, G->time + 0.400000006f);
 	// self = oldself; activator = oldact;
@@ -356,30 +351,26 @@ void MG_ProgressTest (float request)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_ProgressTest);
-	float dormant, active, secret, t0, t1;
-	int p, oldself, oldother, oldact, e, pickup, e_77508, e_77510, relay;
+	float t0;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// entity oldother = other;
-	oldother = G->other.ofs ();
+	int oldother = G->other.ofs ();
 	// entity oldact = activator;
-	oldact = G->activator.ofs ();
+	int oldact = G->activator.ofs ();
 	// if(request == 4) {
 	if (request == 4.0f)
 	{
 		// float dormant = 0; float active = 0;
-		dormant = 0.0f;
-		active = 0.0f;
+		float dormant = 0.0f;
+		float active = 0.0f;
 		// entity e = nextent(world);
-		e = bi::nextent (G->world).ofs ();
+		int e = bi::nextent (G->world).ofs ();
 		// while(e) { if(e.MG_deferred) dormant++; else if((e.flags & FL_MONSTER) && e.health > 0) active++; e = nextent(e); }
-		for (;;)
+		while (frame.turn () && e)
 		{
-			frame.loop ();
-			if (!e)
-				break;
 			if (E (e)->MG_deferred != 0.0f)
 			{
 				dormant = dormant + 1.0f;
@@ -424,7 +415,7 @@ void MG_ProgressTest (float request)
 		// p.health = 40;
 		Ent (p).set (&qfields::health, 40.0f);
 		// entity pickup = spawn(); self = pickup; other = p;
-		pickup = bi::spawn ().ofs ();
+		int pickup = bi::spawn ().ofs ();
 		G->self = Ent (pickup);
 		G->other = Ent (p);
 		// item_health(); health_touch();
@@ -480,17 +471,14 @@ void MG_ProgressTest (float request)
 		if ((request == 5.0f) || (request == 6.0f))
 		{
 			// entity e = find(world, classname, "trigger_changelevel");
-			e_77508 = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
+			int e_77508 = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
 			// while(e) {
-			for (;;)
+			while (frame.turn () && e_77508)
 			{
-				frame.loop ();
-				if (!e_77508)
-					break;
 				// float secret = e.map == "e5sm1" || e.map == "e5sm2";
-				secret = QCPP_SEQ (E (e_77508)->map, qstr::e5sm1) || QCPP_SEQ (E (e_77508)->map, qstr::e5sm2);
+				float secret = QCPP_SEQ (E (e_77508)->map, qstr::e5sm1) || QCPP_SEQ (E (e_77508)->map, qstr::e5sm2);
 				// if((request == 5 && !secret) || (request == 6 && secret)) break;
-				t1 = !secret;
+				float t1 = !secret;
 				t0 = (request == 5.0f) && t1;
 				if (!QI (t0))
 				{
@@ -522,11 +510,10 @@ void MG_ProgressTest (float request)
 			if (QI (t0))
 			{
 				// entity e = nextent(world);
-				e_77510 = bi::nextent (G->world).ofs ();
+				int e_77510 = bi::nextent (G->world).ofs ();
 				// while(e && (!e.MG_deferred || e.targetname == "")) e = nextent(e);
-				for (;;)
+				while (frame.turn ())
 				{
-					frame.loop ();
 					if (e_77510)
 					{
 						t0 = !E (e_77510)->MG_deferred || QCPP_SEQ (E (e_77510)->targetname, qstr::empty);
@@ -540,7 +527,7 @@ void MG_ProgressTest (float request)
 				if (e_77510)
 				{
 					// entity relay = spawn(); self = relay; relay.target = e.targetname; activator = p;
-					relay = bi::spawn ().ofs ();
+					int relay = bi::spawn ().ofs ();
 					G->self = Ent (relay);
 					Ent (relay).set (&qfields::target, E (e_77510)->targetname);
 					G->activator = Ent (p);

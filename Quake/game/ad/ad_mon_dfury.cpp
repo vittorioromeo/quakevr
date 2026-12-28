@@ -339,11 +339,10 @@ static void ad_dfury_standB10_act (Ent)
 static void ad_dfury_standR1_act (Ent)
 {
 	QCPP_VM ();
-	float t90;
 	// void() ad_dfury_standR1 =[ $standR1, ad_dfury_standR2 ] {ad_monster_idle_sound();
 	qc::ad_monster_idle_sound (game::self ());
 	// if (random() < ad_MON_IDLE_ANIMATION && self.ad_weaponswitch < time)
-	t90 = qbi::random ();
+	float t90 = qbi::random ();
 	if (t90 < qk::ad_MON_IDLE_ANIMATION && E (G->self)->ad_weaponswitch < G->time)
 	{
 		// self.think = ad_dfury_standRL1; // Switch weapon stance
@@ -358,13 +357,12 @@ static void ad_dfury_standR1_act (Ent)
 static void ad_dfury_standL1_act (Ent)
 {
 	QCPP_VM ();
-	float t90;
 	// void() ad_dfury_standL1 =[ $standL1, ad_dfury_standL2 ] {ad_monster_idle_sound();
 	qc::ad_monster_idle_sound (game::self ());
 	// self.ad_idlebusy = ad_FALSE;
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION && self.ad_weaponswitch < time) {
-	t90 = qbi::random ();
+	float t90 = qbi::random ();
 	if ((t90 < qk::ad_MON_IDLE_ANIMATION) && (E (G->self)->ad_weaponswitch < G->time))
 	{
 		// self.ad_weaponswitch = time + 1 + random()*3;
@@ -485,7 +483,6 @@ void ad_dfury_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_JumpTouch);
-	float ad_ldmg;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -506,7 +503,7 @@ void ad_dfury_JumpTouch ()
 		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
 			// ad_ldmg = 20 + 10*random();
-			ad_ldmg = 20.0f + (10.0f * qbi::random ());
+			float ad_ldmg = 20.0f + (10.0f * qbi::random ());
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 			// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
@@ -680,11 +677,8 @@ void ad_dfury_melee (Ent self)
 	// self.lip = self.ad_meleeattack;
 	self.set (&qfields::lip, self->ad_meleeattack);
 	// while (self.lip == self.ad_meleeattack) { self.lip = rint(random()*2); }
-	for (;;)
+	while (frame.turn () && (self->lip == self->ad_meleeattack))
 	{
-		frame.loop ();
-		if (!(self->lip == self->ad_meleeattack))
-			break;
 		self.set (&qfields::lip, qbi::rint (qbi::random () * 2.0f));
 	}
 	// self.ad_meleeattack = self.lip;
@@ -714,7 +708,6 @@ void ad_dfury_magica_shot (Ent self, float ad_offset)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_magica_shot);
 	float ad_shotcount;
-	glm::vec3 ad_soffset, ad_dir, ad_offang;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -738,19 +731,16 @@ void ad_dfury_magica_shot (Ent self, float ad_offset)
 		ad_shotcount = 3.0f;
 		// ad_offang = vectoangles (self.enemy.origin - self.origin);
 	}
-	ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
+	glm::vec3 ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
 	// ad_offang_y = ad_offang_y + ad_offset * 6;  // Arc offset
 	ad_offang.y = ad_offang.y + (ad_offset * 6.0f);
 	// makevectors (ad_offang);
 	bi::makevectors (ad_offang);
 	// while (ad_shotcount > 0) {
-	for (;;)
+	while (frame.turn () && (ad_shotcount > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_shotcount > 0.0f))
-			break;
 		// ad_soffset = v_forward * 20 + v_up * random() * 20;
-		ad_soffset = (G->v_forward * 20.0f) + ((G->v_up * qbi::random ()) * 20.0f);
+		glm::vec3 ad_soffset = (G->v_forward * 20.0f) + ((G->v_up * qbi::random ()) * 20.0f);
 		// if (!ad_visxray(self.enemy, ad_soffset, '0 0 0', ad_TRUE)) ad_soffset = ad_soffset + '0 0 24';
 		if (!QI (qc::ad_visxray (self, self->enemy, ad_soffset, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f)))
 		{
@@ -759,7 +749,7 @@ void ad_dfury_magica_shot (Ent self, float ad_offset)
 		// ad_soffset = self.origin + ad_soffset;
 		ad_soffset = self->origin + ad_soffset;
 		// ad_dir = normalize (v_forward);
-		ad_dir = qbi::normalize (G->v_forward);
+		glm::vec3 ad_dir = qbi::normalize (G->v_forward);
 		// ad_dir_z = 0 - ad_dir_z + (random() - 0.5)*0.1; // Slight wiggle up/down
 		ad_dir.z = (0.0f - ad_dir.z) + ((qbi::random () - 0.5f) * 0.100000001f);
 		// self.ad_attack_speed = ad_SPEED_DFURYSPIKE + (ad_skill * ad_SPEED_DFURYSKILL) + random()*10;
@@ -779,8 +769,6 @@ void ad_dfury_magicb_shot (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_magicb_shot);
-	float ad_offset, ad_shotcount;
-	glm::vec3 ad_soffset, ad_dir, ad_offang, ad_avel;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -794,22 +782,19 @@ void ad_dfury_magicb_shot (Ent self)
 	// sound (self, ad_CHAN_WEAPON, "hknight/attack1.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::hknight_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// ad_offset = -4; ad_shotcount = 3;
-	ad_offset = -4.0f;
-	ad_shotcount = 3.0f;
+	float ad_offset = -4.0f;
+	float ad_shotcount = 3.0f;
 	// while (ad_shotcount > 0) {
-	for (;;)
+	while (frame.turn () && (ad_shotcount > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_shotcount > 0.0f))
-			break;
 		// ad_offang = vectoangles (self.enemy.origin - self.origin);
-		ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
+		glm::vec3 ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
 		// ad_offang_y = ad_offang_y + ad_offset;
 		ad_offang.y = ad_offang.y + ad_offset;
 		// makevectors (ad_offang);
 		bi::makevectors (ad_offang);
 		// ad_soffset = v_forward * 20 + v_up * (5 + random() * 10);
-		ad_soffset = (G->v_forward * 20.0f) + (G->v_up * (5.0f + (qbi::random () * 10.0f)));
+		glm::vec3 ad_soffset = (G->v_forward * 20.0f) + (G->v_up * (5.0f + (qbi::random () * 10.0f)));
 		// if (!ad_visxray(self.enemy, ad_soffset, '0 0 0', ad_TRUE)) ad_soffset = ad_soffset + '0 0 24';
 		if (!QI (qc::ad_visxray (self, self->enemy, ad_soffset, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f)))
 		{
@@ -818,11 +803,11 @@ void ad_dfury_magicb_shot (Ent self)
 		// ad_soffset = self.origin + ad_soffset;
 		ad_soffset = self->origin + ad_soffset;
 		// ad_dir = normalize (v_forward);
-		ad_dir = qbi::normalize (G->v_forward);
+		glm::vec3 ad_dir = qbi::normalize (G->v_forward);
 		// ad_dir_z = 0 - ad_dir_z + (random() - 0.5)*0.1; // Slight wiggle up/down
 		ad_dir.z = (0.0f - ad_dir.z) + ((qbi::random () - 0.5f) * 0.100000001f);
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
-		ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+		glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 		// self.ad_attack_speed = ad_SPEED_DFURYSPIKE + (ad_skill * ad_SPEED_DFURYSKILL) + random()*10;
 		self.set (&qfields::ad_attack_speed,
 		          (qk::ad_SPEED_DFURYSPIKE + (G->ad_skill * qk::ad_SPEED_DFURYSKILL)) + (qbi::random () * 10.0f));
@@ -861,9 +846,8 @@ void ad_dfury_attachment_setup (Ent self, float ad_skincolor)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_attachment_setup);
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (self.ad_attachment && !self.ad_attachment.state) {
-	t0 = self->ad_attachment.ofs ();
+	int t0 = self->ad_attachment.ofs ();
 	if (t0)
 	{
 		t1 = QI (!E (self->ad_attachment)->state);
@@ -896,9 +880,8 @@ void ad_dfury_attachment_update (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dfury_attachment_update);
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (self.ad_attachment && self.ad_attachment.state) {
-	t0 = self->ad_attachment.ofs ();
+	int t0 = self->ad_attachment.ofs ();
 	if (t0)
 	{
 		t1 = QI (E (self->ad_attachment)->state);

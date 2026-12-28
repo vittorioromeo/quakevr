@@ -62,21 +62,16 @@ float VR_DropCapTest_Count (float xPrint)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DropCapTest_Count);
-	float n, oldest, newest;
-	int e;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// float oldest = 1000000;
-	oldest = 1000000.0f;
+	float oldest = 1000000.0f;
 	// float newest = -1000000;
-	newest = -1000000.0f;
+	float newest = -1000000.0f;
 	// for(entity e = find(world, classname, "thrown_weapon"); e; e = find(e, classname, "thrown_weapon"))
-	e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
-	for (;;)
+	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(VR_EnemyWeapons_Counted(e))
 		if (qc::VR_EnemyWeapons_Counted (Ent (e)) != 0.0f)
 		{
@@ -110,14 +105,10 @@ void VR_DropCapTest_Think ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DropCapTest_Think);
-	float k, others, held, most, t0, t3;
-	int p, m, w, g_, t1;
-	glm::vec3 at, v0;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 277637);
-	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
+	QSETF (G->self, fld::nextthink, 277637, G->time + 0.100000001f);
 	// vr_dct_maxseen = max(vr_dct_maxseen, VR_DropCapTest_Count(FALSE));
 	F (OFS_RETURN) = qc::VR_DropCapTest_Count (0.0f);
 	G->vr_dct_maxseen = qbi::max_ (G->vr_dct_maxseen, F (OFS_RETURN));
@@ -147,12 +138,9 @@ void VR_DropCapTest_Think ()
 			// for(entity m = find(world, classname, "monster_army"); m; m = find(m, classname, "monster_army"))
 		}
 	}
-	m = bi::find (G->world, fld::classname, qstr::monster_army).ofs ();
-	for (;;)
+	int m = bi::find (G->world, fld::classname, qstr::monster_army).ofs ();
+	while (frame.turn () && m)
 	{
-		frame.loop ();
-		if (!m)
-			break;
 		// if(m.health > 0 && m.takedamage && (m.flags & FL_MONSTER))
 		if ((E (m)->health > 0.0f) && E (m)->takedamage && (float)((int)E (m)->flags & (int)qk::FL_MONSTER))
 		{
@@ -163,7 +151,7 @@ void VR_DropCapTest_Think ()
 		m = bi::find (Ent (m), fld::classname, qstr::monster_army).ofs ();
 	}
 	// if(!vr_dct_tookone && find(world, classname, "thrown_weapon"))
-	t0 = !G->vr_dct_tookone;
+	float t0 = !G->vr_dct_tookone;
 	if (QI (t0))
 	{
 		bi::find (G->world, fld::classname, qstr::thrown_weapon);
@@ -171,12 +159,9 @@ void VR_DropCapTest_Think ()
 	if (t0 && F (OFS_RETURN))
 	{
 		// for(entity w = find(world, classname, "thrown_weapon"); w; w = find(w, classname, "thrown_weapon"))
-		w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
-		for (;;)
+		int w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+		while (frame.turn () && w)
 		{
-			frame.loop ();
-			if (!w)
-				break;
 			// if(w.weapon == WID_GRUNTGUN && vlen(w.velocity) < 5 && !vr_dct_tookone)
 			if ((E (w)->weapon == WID_GRUNTGUN) && (qbi::vlen (E (w)->velocity) < 5.0f) && !G->vr_dct_tookone)
 			{
@@ -205,13 +190,13 @@ void VR_DropCapTest_Think ()
 		// makevectors('0 1 0' * p.v_viewangle_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_viewangle.y);
 		// float k = vr_dct_made;
-		k = G->vr_dct_made;
+		float k = G->vr_dct_made;
 		// vector at = p.origin + v_forward * (140 + 40 * (k - 3 * floor(k / 3))) + v_right * (-60 + 40 * (floor(k / 3) - 4 * floor(k / 12)));
-		v0 = E (p)->origin;
+		glm::vec3 v0 = E (p)->origin;
 		v0 = v0 + (G->v_forward * (140.0f + (40.0f * (k - (3.0f * qbi::floor (k / 3.0f))))));
-		at = v0 + (G->v_right * (-60.0f + (40.0f * (qbi::floor (k / 3.0f) - (4.0f * qbi::floor (k / 12.0f))))));
+		glm::vec3 at = v0 + (G->v_right * (-60.0f + (40.0f * (qbi::floor (k / 3.0f) - (4.0f * qbi::floor (k / 12.0f))))));
 		// entity g = spawn();
-		g_ = bi::spawn ().ofs ();
+		int g_ = bi::spawn ().ofs ();
 		// setorigin(g, at);
 		bi::setorigin (Ent (g_), at);
 		// g.angles_y = p.v_viewangle_y + 180;
@@ -244,15 +229,15 @@ void VR_DropCapTest_Think ()
 		return;
 	}
 	// float others = (vr_dct_other1.classname == "thrown_weapon") + (vr_dct_other2.classname == "thrown_weapon") +
-	t3 = QCPP_SEQ (E (G->vr_dct_other1)->classname, qstr::thrown_weapon) +
-	     QCPP_SEQ (E (G->vr_dct_other2)->classname, qstr::thrown_weapon);
+	float t3 = QCPP_SEQ (E (G->vr_dct_other1)->classname, qstr::thrown_weapon) +
+	           QCPP_SEQ (E (G->vr_dct_other2)->classname, qstr::thrown_weapon);
 	// (vr_dct_other3.classname == "thrown_weapon");
-	others = t3 + QCPP_SEQ (E (G->vr_dct_other3)->classname, qstr::thrown_weapon);
+	float others = t3 + QCPP_SEQ (E (G->vr_dct_other3)->classname, qstr::thrown_weapon);
 	// float held = VRGetEntWeapon(p, cVR_MainHand) == WID_GRUNTGUN || VRGetEntWeapon(p, cVR_OffHand) == WID_GRUNTGUN;
-	held = ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_GRUNTGUN) ||
-	       (((E (p)->weapon * 0.0f) + E (p)->weapon2) == WID_GRUNTGUN);
+	float held = ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_GRUNTGUN) ||
+	             (((E (p)->weapon * 0.0f) + E (p)->weapon2) == WID_GRUNTGUN);
 	// float most = cvar_hget(cvarh_vr_enemy_weapon_drop_max);
-	most = qbi::cvar_hget (G->cvarh_vr_enemy_weapon_drop_max);
+	float most = qbi::cvar_hget (G->cvarh_vr_enemy_weapon_drop_max);
 	// vr_dct_made, vr_dct_maxseen, most, others, held));
 	bi::dprint (bi::sprintf (qstr::dctest_grunts_g_the_most_lying, G->vr_dct_made, G->vr_dct_maxseen, most, others, held));
 	// dprint(sprintf("the thrown chainsaw went in flight %g\n", vr_dct_flyfaded));
@@ -278,12 +263,8 @@ void VR_DropCapTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DropCapTest_Frame);
-	int t90, t91, t92, t93;
-	float request;
-	int p;
-	glm::vec3 ahead;
 	// float request = cvar_hget(cvarh_vr_dropcap_test);
-	request = qbi::cvar_hget (G->cvarh_vr_dropcap_test);
+	float request = qbi::cvar_hget (G->cvarh_vr_dropcap_test);
 	// if(!request)
 	if (!QI (request))
 	{
@@ -301,7 +282,7 @@ void VR_DropCapTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!p || vr_dct_runner)
 	if (QCPP_ENOT (p) || G->vr_dct_runner.bits ())
 	{
@@ -313,9 +294,9 @@ void VR_DropCapTest_Frame ()
 	// makevectors('0 1 0' * p.v_viewangle_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_viewangle.y);
 	// vector ahead = p.origin + v_forward * 100;
-	ahead = E (p)->origin + (G->v_forward * 100.0f);
+	glm::vec3 ahead = E (p)->origin + (G->v_forward * 100.0f);
 	// vr_dct_other1 = CreateThrownWeapon(p, WID_SHOTGUN, 0, WeaponInst_New(0), ahead + v_right * 30, '0 0 0', '0 0 0',
-	t90 = qc::WeaponInst_New (0.0f).ofs ();
+	int t90 = qc::WeaponInst_New (0.0f).ofs ();
 	// '0 0 0', FALSE, FALSE, 0);
 	F (54559) = 0.0f;
 	F (54562) = 0.0f;
@@ -331,7 +312,7 @@ void VR_DropCapTest_Frame ()
 	            glm::vec3 (0.0f, 0.0f, 0.0f),
 	            glm::vec3 (0.0f, 0.0f, 0.0f)));
 	// vr_dct_other2 = CreateThrownWeapon(p, WID_NAILGUN, 0, WeaponInst_New(0), ahead, '0 0 0', '0 0 0', '0 0 0', FALSE,
-	t91 = qc::WeaponInst_New (0.0f).ofs ();
+	int t91 = qc::WeaponInst_New (0.0f).ofs ();
 	// FALSE, 0);
 	F (54559) = 0.0f;
 	F (54562) = 0.0f;
@@ -347,7 +328,7 @@ void VR_DropCapTest_Frame ()
 	            glm::vec3 (0.0f, 0.0f, 0.0f),
 	            glm::vec3 (0.0f, 0.0f, 0.0f)));
 	// vr_dct_other3 = CreateThrownWeapon(p, WID_LASER_CANNON, 0, WeaponInst_New(0), ahead - v_right * 30, '0 0 0', '0 0 0',
-	t92 = qc::WeaponInst_New (0.0f).ofs ();
+	int t92 = qc::WeaponInst_New (0.0f).ofs ();
 	// '0 0 0', FALSE, FALSE, 0);
 	F (54559) = 0.0f;
 	F (54562) = 0.0f;
@@ -363,7 +344,7 @@ void VR_DropCapTest_Frame ()
 	            glm::vec3 (0.0f, 0.0f, 0.0f),
 	            glm::vec3 (0.0f, 0.0f, 0.0f)));
 	// vr_dct_flyer = CreateThrownWeapon(p, WID_CHAINSAW, 0, WeaponInst_New(50), ahead + '0 0 40', '0 0 0', '0 0 900',
-	t93 = qc::WeaponInst_New (50.0f).ofs ();
+	int t93 = qc::WeaponInst_New (50.0f).ofs ();
 	// '0 0 0', FALSE, FALSE, 0);
 	F (54559) = 0.0f;
 	F (54562) = 0.0f;

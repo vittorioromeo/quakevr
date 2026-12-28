@@ -89,11 +89,10 @@ float VR_SPT_Blow (Ent g_, glm::vec3 at)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SPT_Blow);
-	int pl, p;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player.ofs ();
+	int pl = G->vr_agt_player.ofs ();
 	// entity p = g.vr_ag_prop;
-	p = E (g_)->vr_ag_prop.ofs ();
+	int p = E (g_)->vr_ag_prop.ofs ();
 	// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, '0 0 0', '0 0 0');
 	qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// hit_blast = 0;
@@ -114,22 +113,20 @@ void VR_SPT_Zone (Ent g_, Str wn, Str what, glm::vec3 p, glm::vec3 from, float w
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SPT_Zone);
 	float t2 = F (87718); // (read before written on a path: the VM's slot)
-	float t, region, t0, t1;
-	glm::vec3 a, b, at;
 	// vector a = p + from * 40;
-	a = p + (from * 40.0f);
+	glm::vec3 a = p + (from * 40.0f);
 	// vector b = p - from * 8;
-	b = p - (from * 8.0f);
+	glm::vec3 b = p - (from * 8.0f);
 	// float t = (p != '0 0 0') ? hitmodel_segment(g, a, b, 0, 0) : -1;
-	t = qvne (p, glm::vec3 (0.0f, 0.0f, 0.0f)) ? bi::hitmodel_segment (g_, a, b, 0.0f, 0.0f) : -1.0f;
+	float t = qvne (p, glm::vec3 (0.0f, 0.0f, 0.0f)) ? bi::hitmodel_segment (g_, a, b, 0.0f, 0.0f) : -1.0f;
 	// vector at = a + (b - a) * max(0, t);
-	at = a + ((b - a) * qbi::max_ (0.0f, t));
+	glm::vec3 at = a + ((b - a) * qbi::max_ (0.0f, t));
 	// float region = t >= 0 ? PositionalRegion(g, at, b - a) : -1;
-	region = t >= 0.0f ? qc::PositionalRegion (g_, at, b - a) : -1.0f;
+	float region = t >= 0.0f ? qc::PositionalRegion (g_, at, b - a) : -1.0f;
 	// vlen(at - p), region, want, t >= 0 ? hitmodel_part(g, at) : -1), t >= 0 && vlen(at - p) < near && region == want);
-	t1 = qbi::vlen (at - p);
+	float t1 = qbi::vlen (at - p);
 	bi::sprintf (qstr::s_a_shot_at_s_hits, wn, what, t, t1, region, want, t >= 0.0f ? bi::hitmodel_part (g_, at) : -1.0f);
-	t0 = t >= 0.0f;
+	float t0 = t >= 0.0f;
 	t1 = F (OFS_RETURN);
 	if (QI (t0))
 	{
@@ -142,21 +139,18 @@ void VR_SPT_Zone (Ent g_, Str wn, Str what, glm::vec3 p, glm::vec3 from, float w
 // vr_stalepose_test.qc:69
 float VR_SPT_Arm (Ent g_, Str what)
 {
-	int t90;
 	QCPP_ENTERF (21271);
-	float t, region, zoned, t0, t1;
-	int wn, want;
-	glm::vec3 f, m, fw, a, b, at, rst, up, lf;
-	bool t7;
+	float t;
+	glm::vec3 a, b;
 	// string wn = sprintf("stalepose %s %s", VR_SPT_Name(vr_spt_k), what);
-	t90 = qc::VR_SPT_Name (G->vr_spt_k).id ();
-	wn = bi::sprintf (qstr::stalepose_s_s, QF (t90), what).id ();
+	int t90 = qc::VR_SPT_Name (G->vr_spt_k).id ();
+	int wn = bi::sprintf (qstr::stalepose_s_s, QF (t90), what).id ();
 	// vector f = weapondrawnpose(g, 0, 37);
-	f = bi::weapondrawnpose (g_, 0.0f, 37.0f);
+	glm::vec3 f = bi::weapondrawnpose (g_, 0.0f, 37.0f);
 	// vector m = weapondrawnpose(g, 0, 38);
-	m = bi::weapondrawnpose (g_, 0.0f, 38.0f);
+	glm::vec3 m = bi::weapondrawnpose (g_, 0.0f, 38.0f);
 	// vector fw = vr_agt_player.origin - g.origin;
-	fw = E (G->vr_agt_player)->origin - E (g_)->origin;
+	glm::vec3 fw = E (G->vr_agt_player)->origin - E (g_)->origin;
 	// fw_z = 0;
 	fw.z = 0.0f;
 	// fw = normalize(fw);
@@ -165,8 +159,8 @@ float VR_SPT_Arm (Ent g_, Str what)
 	F (OFS_RETURN) = qbi::vlen (f - m);
 	bi::sprintf (qstr::s_its_forearm_drawn_v_and, wn, f, m, F (OFS_RETURN));
 	// f != '0 0 0' && m != '0 0 0');
-	t1 = F (OFS_RETURN);
-	t7 = qvne (m, glm::vec3 (0.0f, 0.0f, 0.0f));
+	float t1 = F (OFS_RETURN);
+	bool t7 = qvne (m, glm::vec3 (0.0f, 0.0f, 0.0f));
 	qc::VR_AGT_Check (Str (QI (t1)), float (qvne (f, glm::vec3 (0.0f, 0.0f, 0.0f)) && t7));
 	// (testbisect, 2026-11-30: the shot goes square across the drawn forearm (its hand 41 to its elbow 58), from in front
 	// and, if that misses, from above. Straight along fw through the middle of its vertices it could slip past a forearm
@@ -193,18 +187,18 @@ float VR_SPT_Arm (Ent g_, Str what)
 		}
 	}
 	// vector at = a + (b - a) * max(0, t);
-	at = a + ((b - a) * qbi::max_ (0.0f, t));
+	glm::vec3 at = a + ((b - a) * qbi::max_ (0.0f, t));
 	// float region = t >= 0 ? PositionalRegion(g, at, b - a) : -1;
-	region = t >= 0.0f ? qc::PositionalRegion (g_, at, b - a) : -1.0f;
+	float region = t >= 0.0f ? qc::PositionalRegion (g_, at, b - a) : -1.0f;
 	// float zoned = TRUE;
-	zoned = 1.0f;
+	float zoned = 1.0f;
 	// string want = "";
-	want = qstr::empty.id ();
+	int want = qstr::empty.id ();
 	// if(what == "guard")
 	if (QCPP_SEQ (what, qstr::guard))
 	{
 		// vector rst = (t >= 0) ? hitmodel_rest(g, at) : '0 0 0';
-		rst = t >= 0.0f ? bi::hitmodel_rest (g_, at) : glm::vec3 (0.0f, 0.0f, 0.0f);
+		glm::vec3 rst = t >= 0.0f ? bi::hitmodel_rest (g_, at) : glm::vec3 (0.0f, 0.0f, 0.0f);
 		// zoned = (region == VR_REGION_ARM && vlen(rst - m) < 6);
 		zoned = region == 2.0f && qbi::vlen (rst - m) < 6.0f;
 		// vlen(rst - m));
@@ -213,7 +207,7 @@ float VR_SPT_Arm (Ent g_, Str what)
 	// vlen(at - f), region, want), t >= 0 && vlen(at - f) < 10 && zoned);
 	F (OFS_RETURN) = qbi::vlen (at - f);
 	bi::sprintf (qstr::s_a_shot_across_its_drawn, wn, t, F (OFS_RETURN), region, want);
-	t0 = t >= 0.0f;
+	float t0 = t >= 0.0f;
 	t1 = F (OFS_RETURN);
 	if (QI (t0))
 	{
@@ -224,9 +218,9 @@ float VR_SPT_Arm (Ent g_, Str what)
 	if (QCPP_SEQ (what, qstr::guard))
 	{
 		// vector up = weapondrawnpose(g, 0, 42);
-		up = bi::weapondrawnpose (g_, 0.0f, 42.0f);
+		glm::vec3 up = bi::weapondrawnpose (g_, 0.0f, 42.0f);
 		// vector lf = '0 0 0'; // (its left: it faces you)
-		lf = glm::vec3 (0.0f, 0.0f, 0.0f);
+		glm::vec3 lf = glm::vec3 (0.0f, 0.0f, 0.0f);
 		// lf_x = -fw_y;
 		lf.x = 0.0f - fw.y;
 		// lf_y = fw_x;

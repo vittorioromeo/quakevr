@@ -354,8 +354,6 @@ void ad_CheckFloorGib (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CheckFloorGib);
-	float t0;
-	glm::vec3 v0;
 	// if (self.ad_pain_finished > time) {
 	if (self->ad_pain_finished > G->time)
 	{
@@ -366,8 +364,8 @@ void ad_CheckFloorGib (Ent self)
 			if (qbi::random () < self->ad_gibpartchance)
 			{
 				// ad_particle_explode(self.origin+self.ad_gibpartoffset, self.ad_gibpartbase+random()*self.ad_gibpartrnd, self.ad_gibpartlife+random(), self.ad_gibpartstyle, 0);
-				v0 = self->origin + self->ad_gibpartoffset;
-				t0 = self->ad_gibpartbase;
+				glm::vec3 v0 = self->origin + self->ad_gibpartoffset;
+				float t0 = self->ad_gibpartbase;
 				t0 = t0 + (qbi::random () * self->ad_gibpartrnd);
 				qc::ad_particle_explode (self, v0, t0, self->ad_gibpartlife + qbi::random (), self->ad_gibpartstyle, 0.0f);
 			}
@@ -595,16 +593,10 @@ void ad_ThrowGib (Ent self, float ad_gib_no, float ad_gib_qty)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ThrowGib);
-	float t98;
 	float t0;
-	int t1;
-	glm::vec3 v0;
 	// while (ad_gib_qty > 0) {
-	for (;;)
+	while (frame.turn () && (ad_gib_qty > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_gib_qty > 0.0f))
-			break;
 		// ad_gibitem = spawn();
 		G->ad_gibitem = Ent (bi::spawn ().ofs ());
 		// ad_gibitem.owner = self;
@@ -967,12 +959,11 @@ void ad_ThrowGib (Ent self, float ad_gib_no, float ad_gib_qty)
 			if (qc::ad_CheckZeroVector (E (G->ad_gibitem)->oldorigin) != 0.0f)
 			{
 				// ad_gibitem.oldorigin_x = ad_crandom()*(self.ad_bbmaxs_x*0.75);
-				t98 = qc::ad_crandom ();
+				float t98 = qc::ad_crandom ();
 				QSETF (G->ad_gibitem, fld::oldorigin, 466372, t98 * (self->ad_bbmaxs.x * 0.75f));
 				// ad_gibitem.oldorigin_y = ad_crandom()*(self.ad_bbmaxs_y*0.75);
 				F (OFS_RETURN) = qc::ad_crandom ();
-				t1 = QCPP_ADDRESS (G->ad_gibitem, fld::oldorigin_y, 466378);
-				QCPP_STOREP (t1, QI (F (OFS_RETURN) * (self->ad_bbmaxs.y * 0.75f)));
+				QSETF (G->ad_gibitem, fld::oldorigin_y, 466378, F (OFS_RETURN) * (self->ad_bbmaxs.y * 0.75f));
 				// if (self.ad_bbmaxs_z == 0 && self.ad_bbmins_z == 0) ad_gibitem.oldorigin_z = 0;
 				if ((self->ad_bbmaxs.z == 0.0f) && (self->ad_bbmins.z == 0.0f))
 				{
@@ -1013,7 +1004,7 @@ void ad_ThrowGib (Ent self, float ad_gib_no, float ad_gib_qty)
 			}
 			else
 			{
-				v0 = qc::ad_crandom () * glm::vec3 (0.0f, 300.0f, 0.0f);
+				glm::vec3 v0 = qc::ad_crandom () * glm::vec3 (0.0f, 300.0f, 0.0f);
 				G->ad_gibitem.set (&qfields::avelocity, v0);
 				// if (pointcontents(ad_gibitem.oldorigin) == ad_CONTENT_WATER) {
 			}
@@ -1374,12 +1365,11 @@ void ad_monster_flrbody_gib (Ent ad_onflr, float ad_impactdmg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_flrbody_gib);
-	int ad_tself, ad_tother;
 	// ad_onflr.ad_bodyonflr = ad_string_null; // no more body gibbing
 	ad_onflr.set (&qfields::ad_bodyonflr, G->ad_string_null);
 	// ad_tself = self; ad_tother = other; // save self/other
-	ad_tself = G->self.ofs ();
-	ad_tother = G->other.ofs ();
+	int ad_tself = G->self.ofs ();
+	int ad_tother = G->other.ofs ();
 	// self = ad_onflr; other = ad_tself; // switch around
 	G->self = ad_onflr;
 	G->other = Ent (ad_tself);

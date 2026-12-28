@@ -161,7 +161,6 @@ void ad_sweeper_update_attachment (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sweeper_update_attachment);
-	int t0;
 	// setorigin(self.ad_attachment, self.origin);
 	bi::setorigin (self->ad_attachment, self->origin);
 	// self.ad_attachment.angles = self.angles;
@@ -169,7 +168,7 @@ void ad_sweeper_update_attachment (Ent self)
 	// self.ad_attachment.frame = self.frame;
 	self->ad_attachment.set (&qfields::frame, self->frame);
 	// self.ad_attachment.alpha = 0.3 + random()*0.7;
-	t0 = self->ad_attachment.ofs ();
+	int t0 = self->ad_attachment.ofs ();
 	Ent (t0).set (&qfields::alpha, 0.300000012f + (qbi::random () * 0.699999988f));
 	// };
 }
@@ -179,8 +178,6 @@ void ad_sweeper_frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sweeper_frame);
-	float t90;
-	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -200,8 +197,7 @@ void ad_sweeper_frame ()
 		qc::sound (G->self, qk::CHAN_AUTO, qstr::sweeper_idledrone1_wav, 0.5f, qk::ad_ATTN_WEAPON);
 	}
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 594039);
-	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
+	QSETF (G->self, fld::nextthink, 594039, G->time + 0.100000001f);
 	// self.think = ad_sweeper_frame;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_sweeper_frame));
 	// if (self.ad_walkframe == 0 && !self.enemy) ad_monster_idle_sound();
@@ -222,8 +218,7 @@ void ad_sweeper_frame ()
 		if (E (G->self)->ad_walkframe >= qk::ad_SW_ANIMBLEND)
 		{
 			// self.ad_idlebusy = time + 0.5;
-			t1 = QCPP_ADDRESS (G->self, fld::ad_idlebusy, 594066);
-			QCPP_STOREP (t1, QI (G->time + 0.5f));
+			QSETF (G->self, fld::ad_idlebusy, 594066, G->time + 0.5f);
 			// self.ad_walkframe = 0;
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
 			// self.velocity = '0 0 0';
@@ -234,8 +229,7 @@ void ad_sweeper_frame ()
 		}
 		else
 		{
-			t1 = QCPP_ADDRESS (G->self, fld::frame, 594078);
-			QCPP_STOREP (t1, QI (11.0f + (qk::ad_SW_ANIMBLEND - E (G->self)->ad_walkframe)));
+			QSETF (G->self, fld::frame, 594078, 11.0f + (qk::ad_SW_ANIMBLEND - E (G->self)->ad_walkframe));
 			// else if (self.state == ad_SW_RUN2STAND) {
 		}
 	}
@@ -251,8 +245,7 @@ void ad_sweeper_frame ()
 		if (E (G->self)->ad_walkframe >= qk::ad_SW_ANIMBLEND)
 		{
 			// self.ad_idlebusy = time + 0.5;
-			t1 = QCPP_ADDRESS (G->self, fld::ad_idlebusy, 594096);
-			QCPP_STOREP (t1, QI (G->time + 0.5f));
+			QSETF (G->self, fld::ad_idlebusy, 594096, G->time + 0.5f);
 			// self.ad_walkframe = 0;
 			game::self ().set (&qfields::ad_walkframe, 0.0f);
 			// self.velocity = '0 0 0';
@@ -263,8 +256,7 @@ void ad_sweeper_frame ()
 		}
 		else
 		{
-			t1 = QCPP_ADDRESS (G->self, fld::frame, 594108);
-			QCPP_STOREP (t1, QI (31.0f + (qk::ad_SW_ANIMBLEND - E (G->self)->ad_walkframe)));
+			QSETF (G->self, fld::frame, 594108, 31.0f + (qk::ad_SW_ANIMBLEND - E (G->self)->ad_walkframe));
 			// if (self.state == ad_SW_STAND) {
 		}
 	}
@@ -280,7 +272,7 @@ void ad_sweeper_frame ()
 			// self.ad_idleframe = $stand1;
 			game::self ().set (&qfields::ad_idleframe, 1.0f);
 			// if (random() < ad_MON_IDLE_ANIMATION && self.ad_idlebusy < time) {
-			t90 = qbi::random ();
+			float t90 = qbi::random ();
 			if ((t90 < qk::ad_MON_IDLE_ANIMATION) && (E (G->self)->ad_idlebusy < G->time))
 			{
 				// self.ad_idlebusy = time + 0.5;
@@ -302,8 +294,7 @@ void ad_sweeper_frame ()
 		}
 		game::self ().set (&qfields::frame, E (G->self)->ad_idleframe + E (G->self)->ad_walkframe);
 		// self.ad_walkframe = self.ad_walkframe + 1;
-		t1 = QCPP_ADDRESS (G->self, fld::ad_walkframe, 594156);
-		QCPP_STOREP (t1, QI (E (G->self)->ad_walkframe + 1.0f));
+		QSETF (G->self, fld::ad_walkframe, 594156, E (G->self)->ad_walkframe + 1.0f);
 		// if (self.ad_walkframe >= ad_SW_ANIMBLOCK) self.ad_walkframe = 0;
 		if (E (G->self)->ad_walkframe >= qk::ad_SW_ANIMBLOCK)
 		{
@@ -551,8 +542,7 @@ void ad_sweeper_frame ()
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.frame = $spin1 + self.ad_walkframe;
-		t1 = QCPP_ADDRESS (G->self, fld::frame, 594430);
-		QCPP_STOREP (t1, QI (51.0f + E (G->self)->ad_walkframe));
+		QSETF (G->self, fld::frame, 594430, 51.0f + E (G->self)->ad_walkframe);
 		// if (self.ad_walkframe < 2) ad_ai_trackenemy();
 		if (E (G->self)->ad_walkframe < 2.0f)
 		{
@@ -586,8 +576,7 @@ void ad_sweeper_frame ()
 		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.frame = $mine1 + self.ad_walkframe;
-		t1 = QCPP_ADDRESS (G->self, fld::frame, 594467);
-		QCPP_STOREP (t1, QI (61.0f + E (G->self)->ad_walkframe));
+		QSETF (G->self, fld::frame, 594467, 61.0f + E (G->self)->ad_walkframe);
 		// if (self.ad_walkframe == 0) self.ad_attack_track = self.enemy.origin;
 		if (E (G->self)->ad_walkframe == 0.0f)
 		{
@@ -798,9 +787,7 @@ void ad_sweeper_fire_hazard (Ent self, float ad_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sweeper_fire_hazard);
-	float ad_targetang, ad_haz_loop;
-	int t3;
-	glm::vec3 ad_org, ad_torg, ad_dir, ad_ang, ad_avel, v0;
+	float ad_haz_loop;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -816,8 +803,8 @@ void ad_sweeper_fire_hazard (Ent self, float ad_offset)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_meleeoffset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_meleeoffset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_meleeoffset);
 	// if (ad_skill < ad_SKILL_HARD) ad_haz_loop = 1;
 	if (G->ad_skill < qk::ad_SKILL_HARD)
 	{
@@ -829,34 +816,31 @@ void ad_sweeper_fire_hazard (Ent self, float ad_offset)
 		ad_haz_loop = 2.0f;
 		// while(ad_haz_loop > 0) {
 	}
-	for (;;)
+	while (frame.turn () && (ad_haz_loop > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_haz_loop > 0.0f))
-			break;
 		// ad_haz_loop = ad_haz_loop - 1;
 		ad_haz_loop = ad_haz_loop - 1.0f;
 		// ad_torg = ad_SUB_orgEnemyTarget();
-		ad_torg = qc::ad_SUB_orgEnemyTarget (self);
+		glm::vec3 ad_torg = qc::ad_SUB_orgEnemyTarget (self);
 		// ad_torg_x = ad_torg_x + (ad_crandom() * 64);
-		t3 = QI (qc::ad_crandom () * 64.0f);
+		int t3 = QI (qc::ad_crandom () * 64.0f);
 		ad_torg.x = ad_torg.x + QF (t3);
 		// ad_torg_y = ad_torg_y + (ad_crandom() * 64);
 		t3 = QI (qc::ad_crandom () * 64.0f);
 		ad_torg.y = ad_torg.y + QF (t3);
 		// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, ad_torg, ad_SPEED_SWEEPER);
-		ad_targetang = qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, ad_torg, qk::ad_SPEED_SWEEPER);
+		float ad_targetang = qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, ad_torg, qk::ad_SPEED_SWEEPER);
 		// ad_ang = vectoangles(ad_torg - ad_org);
-		ad_ang = bi::vectoangles (ad_torg - ad_org);
+		glm::vec3 ad_ang = bi::vectoangles (ad_torg - ad_org);
 		// ad_ang_x = -ad_targetang; // Negative = upwards angle
 		ad_ang.x = 0.0f - ad_targetang;
 		// makevectors (ad_ang);
 		bi::makevectors (ad_ang);
 		// ad_dir = ( (v_forward * (1 + random()*0.5)) + (v_right * (ad_offset*0.1)) ) * ad_SPEED_SWEEPER;
-		ad_dir = ((G->v_forward * (1.0f + (qbi::random () * 0.5f))) + (G->v_right * (ad_offset * 0.100000001f))) *
-		         qk::ad_SPEED_SWEEPER;
+		glm::vec3 ad_dir = ((G->v_forward * (1.0f + (qbi::random () * 0.5f))) + (G->v_right * (ad_offset * 0.100000001f))) *
+		                   qk::ad_SPEED_SWEEPER;
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
-		ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+		glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 		// ad_Launch_Hazard(ad_org, ad_dir, ad_avel, ad_CT_PROJ_SWEEPER2);
 		qc::ad_Launch_Hazard (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_SWEEPER2);
 	}
@@ -869,7 +853,6 @@ void ad_sweeper_fire_laser (Ent self, float ad_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sweeper_fire_laser);
-	glm::vec3 ad_org, ad_dir, ad_vec;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -897,11 +880,11 @@ void ad_sweeper_fire_laser (Ent self, float ad_offset)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + (v_right * ad_offset);
-	ad_org = self->origin + (G->v_right * ad_offset);
+	glm::vec3 ad_org = self->origin + (G->v_right * ad_offset);
 	// ad_dir = ad_SUB_orgEnemyTarget() + '0 0 12';
-	ad_dir = qc::ad_SUB_orgEnemyTarget (self) + glm::vec3 (0.0f, 0.0f, 12.0f);
+	glm::vec3 ad_dir = qc::ad_SUB_orgEnemyTarget (self) + glm::vec3 (0.0f, 0.0f, 12.0f);
 	// ad_vec = normalize(ad_dir - ad_org);
-	ad_vec = qbi::normalize (ad_dir - ad_org);
+	glm::vec3 ad_vec = qbi::normalize (ad_dir - ad_org);
 	// self.ad_attack_speed = ad_SPEED_SWEEPERPROJ + (ad_skill * ad_SPEED_SWEEPERPROJSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_SWEEPERPROJ + (G->ad_skill * qk::ad_SPEED_SWEEPERPROJSKILL));
 	// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_LASER, self.ad_attack_speed);
@@ -914,8 +897,6 @@ void ad_sweeper_fire_mine (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sweeper_fire_mine);
-	float ad_veclen, ad_vecdown;
-	glm::vec3 ad_org, ad_dir, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -937,21 +918,22 @@ void ad_sweeper_fire_mine (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// traceline(self.origin, self.origin-'0 0 1024', ad_TRUE, self);
 	bi::traceline (self->origin, self->origin - glm::vec3 (0.0f, 0.0f, 1024.0f), 1.0f, self);
 	// ad_veclen = vlen(self.origin - trace_endpos);
-	ad_veclen = qbi::vlen (self->origin - G->trace_endpos);
+	float ad_veclen = qbi::vlen (self->origin - G->trace_endpos);
 	// if (ad_veclen > 100) ad_veclen = 100;
 	if (ad_veclen > 100.0f)
 	{
 		ad_veclen = 100.0f;
 	}
 	// ad_vecdown = (ad_veclen*0.004) + (random() * (ad_veclen*0.005));
-	ad_vecdown = (ad_veclen * 0.00400000019f) + (qbi::random () * (ad_veclen * 0.00499999989f));
+	float ad_vecdown = (ad_veclen * 0.00400000019f) + (qbi::random () * (ad_veclen * 0.00499999989f));
 	// ad_dir = normalize(self.ad_attack_track - ad_org) + (-v_up * ad_vecdown);
-	ad_dir = qbi::normalize (self->ad_attack_track - ad_org) + ((glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_up) * ad_vecdown);
+	glm::vec3 ad_dir = qbi::normalize (self->ad_attack_track - ad_org) +
+	                   ((glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_up) * ad_vecdown);
 	// ad_Launch_Missile (ad_org, ad_dir, '400 0 0', ad_CT_PROJ_SWEEP1, self.ad_attack_speed);
 	qc::ad_Launch_Missile (self, ad_org, ad_dir, glm::vec3 (400.0f, 0.0f, 0.0f), qk::ad_CT_PROJ_SWEEP1, self->ad_attack_speed);
 	// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, self.origin+'0 0 -24', "");
@@ -1097,7 +1079,6 @@ void ad_sweeper_shield ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sweeper_shield);
-	int t90;
 	// self.ad_part_active = ad_PARTICLE_STYLE_FFIELD;
 	game::self ().set (&qfields::ad_part_active, qk::ad_PARTICLE_STYLE_FFIELD);
 	// self.ad_spr_frame = ad_PARTICLE_BURST_BLUE;
@@ -1113,7 +1094,7 @@ void ad_sweeper_shield ()
 	// self.ad_part_vel = '0 0 4';  // Move up from monster origin
 	game::self ().set (&qfields::ad_part_vel, glm::vec3 (0.0f, 0.0f, 4.0f));
 	// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, ad_PARTICLE_START_ON);
-	t90 = qc::ad_spawn_pemitter (G->self, G->self, E (G->self)->ad_part_active, qk::ad_PARTICLE_START_ON).ofs ();
+	int t90 = qc::ad_spawn_pemitter (G->self, G->self, E (G->self)->ad_part_active, qk::ad_PARTICLE_START_ON).ofs ();
 	game::self ().set (&qfields::ad_part_emitter, Ent (t90));
 	// ad_sweeper_stand();
 	qc::ad_sweeper_stand ();

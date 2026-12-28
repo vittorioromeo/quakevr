@@ -162,9 +162,8 @@ void wrath_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_attack);
-	float r;
 	// r = random();
-	r = qbi::random ();
+	float r = qbi::random ();
 	// if(r < 0.25)
 	if (r < 0.25f)
 	{
@@ -193,7 +192,6 @@ void wrath_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pain);
-	float r;
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
@@ -201,7 +199,7 @@ void wrath_pain (Ent self, Ent, float)
 		return;
 	}
 	// r = random();
-	r = qbi::random ();
+	float r = qbi::random ();
 	// if(r > 0.1)
 	if (r > 0.100000001f)
 	{
@@ -267,9 +265,8 @@ void monster_wrath (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_wrath);
 	float t90;
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/w_ball.mdl", "progs/wrath.mdl", "progs/wrthgib1.mdl", "progs/wrthgib2.mdl") && VR_Has4("progs/wrthgib3.mdl", "sound/wrat
-	t0 = qc::VR_Has4 (qstr::progs_w_ball_mdl, qstr::progs_wrath_mdl, qstr::progs_wrthgib1_mdl, qstr::progs_wrthgib2_mdl);
+	float t0 = qc::VR_Has4 (qstr::progs_w_ball_mdl, qstr::progs_wrath_mdl, qstr::progs_wrthgib1_mdl, qstr::progs_wrthgib2_mdl);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::progs_wrthgib3_mdl,
@@ -348,22 +345,20 @@ void WrathMissile (Ent self, float AttackNumber)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WrathMissile);
-	float dist, flytime;
-	int missile;
-	glm::vec3 dir, org, v0;
+	glm::vec3 org;
 	// if(!VR_AI_ShotReady(self.origin + self.view_ofs)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + self->view_ofs)))
 	{
 		return;
 	}
 	// dir = normalize((VR_AI_Origin(self.enemy) + '0 0 10') - self.origin);
-	v0 = qc::VR_AI_Origin (self, self->enemy) + glm::vec3 (0.0f, 0.0f, 10.0f);
-	dir = qbi::normalize (v0 - self->origin);
+	glm::vec3 v0 = qc::VR_AI_Origin (self, self->enemy) + glm::vec3 (0.0f, 0.0f, 10.0f);
+	glm::vec3 dir = qbi::normalize (v0 - self->origin);
 	// dist = vlen(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-	dist = qbi::vlen (QV (OFS_RETURN) - self->origin);
+	float dist = qbi::vlen (QV (OFS_RETURN) - self->origin);
 	// flytime = dist * 0.002;
-	flytime = dist * 0.00200000009f;
+	float flytime = dist * 0.00200000009f;
 	// if(flytime < 0.1)
 	if (flytime < 0.100000001f)
 	{
@@ -375,7 +370,7 @@ void WrathMissile (Ent self, float AttackNumber)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// missile = spawn();
-	missile = bi::spawn ().ofs ();
+	int missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
 	// VR_AI_Tag(missile);
@@ -452,7 +447,6 @@ void WrathHome (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::WrathHome);
 	float ternary;
-	glm::vec3 aim, v0;
 	// if(self.enemy.health < 1)
 	if (E (self->enemy)->health < 1.0f)
 	{
@@ -462,12 +456,12 @@ void WrathHome (Ent self)
 		return;
 	}
 	// vector aim = VR_AI_HomePoint(self.enemy.origin);
-	aim = qc::VR_AI_HomePoint (self, E (self->enemy)->origin);
+	glm::vec3 aim = qc::VR_AI_HomePoint (self, E (self->enemy)->origin);
 	// if(self.vr_ai_gate > 0)
 	if (self->vr_ai_gate > 0.0f)
 	{
 		// self.velocity = normalize(aim - self.origin) * (skill == 3 ? 550 : 400);
-		v0 = qbi::normalize (aim - self->origin);
+		glm::vec3 v0 = qbi::normalize (aim - self->origin);
 		if (G->skill == 3.0f)
 		{
 			ternary = 550.0f;

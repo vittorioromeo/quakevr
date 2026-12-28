@@ -505,7 +505,6 @@ void ad_dprince_rocket (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dprince_rocket);
-	glm::vec3 ad_org, ad_dir, ad_avel, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -530,13 +529,13 @@ void ad_dprince_rocket (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_dir = normalize(self.ad_attack_track - ad_org);
-	ad_dir = qbi::normalize (self->ad_attack_track - ad_org);
+	glm::vec3 ad_dir = qbi::normalize (self->ad_attack_track - ad_org);
 	// ad_avel = ad_avel = ad_vecrand(100,200,ad_FALSE);
 	QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, 200.0f, 0.0f));
-	ad_avel = QV (OFS_RETURN);
+	glm::vec3 ad_avel = QV (OFS_RETURN);
 	ad_avel = QV (OFS_RETURN);
 	// ad_Launch_Missile(ad_org, ad_dir, ad_avel, ad_CT_PROJ_DPRINCE1, self.ad_attack_speed);
 	qc::ad_Launch_Missile (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_DPRINCE1, self->ad_attack_speed);
@@ -548,9 +547,7 @@ void ad_dprince_hazard (Ent self, float ad_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dprince_hazard);
-	float ad_targetang, ad_haz_loop;
-	int t3;
-	glm::vec3 ad_org, ad_torg, ad_dir, ad_ang, ad_avel, v0;
+	float ad_haz_loop;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -571,8 +568,8 @@ void ad_dprince_hazard (Ent self, float ad_offset)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// if (ad_skill <= ad_SKILL_NORMAL) ad_haz_loop = 1;
 	if (G->ad_skill <= qk::ad_SKILL_NORMAL)
 	{
@@ -584,38 +581,35 @@ void ad_dprince_hazard (Ent self, float ad_offset)
 		ad_haz_loop = 2.0f;
 		// while(ad_haz_loop > 0) {
 	}
-	for (;;)
+	while (frame.turn () && (ad_haz_loop > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_haz_loop > 0.0f))
-			break;
 		// ad_haz_loop = ad_haz_loop - 1;
 		ad_haz_loop = ad_haz_loop - 1.0f;
 		// ad_torg = self.enemy.origin;
-		ad_torg = E (self->enemy)->origin;
+		glm::vec3 ad_torg = E (self->enemy)->origin;
 		// if (ad_haz_loop > 0) {
 		if (ad_haz_loop > 0.0f)
 		{
 			// ad_torg_x = ad_torg_x + (ad_crandom() * 128);
-			t3 = QI (qc::ad_crandom () * 128.0f);
+			int t3 = QI (qc::ad_crandom () * 128.0f);
 			ad_torg.x = ad_torg.x + QF (t3);
 			// ad_torg_y = ad_torg_y + (ad_crandom() * 128);
 			t3 = QI (qc::ad_crandom () * 128.0f);
 			ad_torg.y = ad_torg.y + QF (t3);
 		}
 		// ad_targetang = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, ad_torg, ad_SPEED_DPRINCE);
-		ad_targetang = qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, ad_torg, qk::ad_SPEED_DPRINCE);
+		float ad_targetang = qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, ad_torg, qk::ad_SPEED_DPRINCE);
 		// ad_ang = vectoangles(ad_torg - ad_org);
-		ad_ang = bi::vectoangles (ad_torg - ad_org);
+		glm::vec3 ad_ang = bi::vectoangles (ad_torg - ad_org);
 		// ad_ang_x = -ad_targetang;
 		ad_ang.x = 0.0f - ad_targetang;
 		// makevectors (ad_ang);
 		bi::makevectors (ad_ang);
 		// ad_dir = ( (v_forward * (0.75 + random()*0.25)) + (v_right * (ad_offset*0.1)) ) * ad_SPEED_DPRINCE;
-		ad_dir = ((G->v_forward * (0.75f + (qbi::random () * 0.25f))) + (G->v_right * (ad_offset * 0.100000001f))) *
-		         qk::ad_SPEED_DPRINCE;
+		glm::vec3 ad_dir = ((G->v_forward * (0.75f + (qbi::random () * 0.25f))) + (G->v_right * (ad_offset * 0.100000001f))) *
+		                   qk::ad_SPEED_DPRINCE;
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
-		ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+		glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 		// ad_Launch_Hazard(ad_org, ad_dir, ad_avel, ad_CT_PROJ_DPRINCE2);
 		qc::ad_Launch_Hazard (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_DPRINCE2);
 	}
@@ -628,8 +622,6 @@ void ad_dprince_magicframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dprince_magicframe);
-	float t90, t91;
-	int t1;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -641,8 +633,7 @@ void ad_dprince_magicframe ()
 		return;
 	}
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 561637);
-	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
+	QSETF (G->self, fld::nextthink, 561637, G->time + 0.100000001f);
 	// self.think = ad_dprince_magicframe;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_dprince_magicframe));
 	// if (self.ad_weaponstate == 2) {
@@ -686,11 +677,11 @@ void ad_dprince_magicframe ()
 		if (E (G->self)->ad_walkframe == 0.0f)
 		{
 			// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, ad_SPEED_DPRINCE);
-			t90 = qc::ad_SUB_Elevation (game::self (),
-			                            qk::ad_ELEV_DEFAULT,
-			                            E (G->self)->origin,
-			                            E (E (G->self)->enemy)->origin,
-			                            qk::ad_SPEED_DPRINCE);
+			float t90 = qc::ad_SUB_Elevation (game::self (),
+			                                  qk::ad_ELEV_DEFAULT,
+			                                  E (G->self)->origin,
+			                                  E (E (G->self)->enemy)->origin,
+			                                  qk::ad_SPEED_DPRINCE);
 			game::self ().set (&qfields::ad_attack_elev, t90);
 			// else if (self.ad_walkframe > 0 && self.ad_walkframe < 5)
 		}
@@ -699,11 +690,11 @@ void ad_dprince_magicframe ()
 			if ((E (G->self)->ad_walkframe > 0.0f) && (E (G->self)->ad_walkframe < 5.0f))
 			{
 				// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_DPRINCE);
-				t91 = qc::ad_SUB_Elevation (game::self (),
-				                            E (G->self)->ad_attack_elev,
-				                            E (G->self)->origin,
-				                            E (E (G->self)->enemy)->origin,
-				                            qk::ad_SPEED_DPRINCE);
+				float t91 = qc::ad_SUB_Elevation (game::self (),
+				                                  E (G->self)->ad_attack_elev,
+				                                  E (G->self)->origin,
+				                                  E (E (G->self)->enemy)->origin,
+				                                  qk::ad_SPEED_DPRINCE);
 				game::self ().set (&qfields::ad_attack_elev, t91);
 			}
 			// if (self.ad_walkframe == 5) ad_dprince_hazard(-2);

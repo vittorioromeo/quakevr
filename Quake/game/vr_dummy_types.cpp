@@ -866,7 +866,6 @@ float VR_Dummy_Make (float xType)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dummy_Make);
-	float total, gremlins, dm;
 	// VR_Dummy_Type(xType);
 	qc::VR_Dummy_Type (xType);
 	// self.classname = vr_dt_class;
@@ -874,11 +873,11 @@ float VR_Dummy_Make (float xType)
 	// self.spawnflags = 0;
 	game::self ().set (&qfields::spawnflags, 0.0f);
 	// float total = total_monsters;
-	total = G->total_monsters;
+	float total = G->total_monsters;
 	// float gremlins = NumGremlins;
-	gremlins = G->NumGremlins;
+	float gremlins = G->NumGremlins;
 	// float dm = deathmatch;
-	dm = G->deathmatch;
+	float dm = G->deathmatch;
 	// deathmatch = 0;
 	G->deathmatch = 0.0f;
 	// vr_agr_hold = vr_agr_hold + 1; // (never an armed humanoid's replacement: vr_armedrepl.qc)
@@ -920,8 +919,7 @@ float VR_Dummy_Available (float xType)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dummy_Available);
-	float pair, bit, tried, ternary, ternary_77504, available, ternary_77508, ternary_77509;
-	int oldSelf, probe;
+	float ternary, ternary_77504, ternary_77508, ternary_77509;
 	// if(xType < 1 || xType >= VR_DUMMY_TYPES)
 	if ((xType < 1.0f) || (xType >= qk::VR_DUMMY_TYPES))
 	{
@@ -929,9 +927,9 @@ float VR_Dummy_Available (float xType)
 		return xType == 0.0f;
 	}
 	// float pair = floor(xType / 24); // (0, 1, 2: which pair of floats holds its bit, 24 to a float)
-	pair = qbi::floor (xType / 24.0f);
+	float pair = qbi::floor (xType / 24.0f);
 	// float bit = pow(2, xType - pair * 24);
-	bit = bi::pow (2.0f, xType - (pair * 24.0f));
+	float bit = bi::pow (2.0f, xType - (pair * 24.0f));
 	// float tried = (pair == 2) ? vr_dummy_tried3 : ((pair == 1) ? vr_dummy_tried2 : vr_dummy_tried);
 	if (pair == 2.0f)
 	{
@@ -949,7 +947,7 @@ float VR_Dummy_Available (float xType)
 		}
 		ternary = ternary_77504;
 	}
-	tried = ternary;
+	float tried = ternary;
 	// if(!(tried & bit))
 	if (!QI ((float)((int)tried & (int)bit)))
 	{
@@ -969,11 +967,11 @@ float VR_Dummy_Available (float xType)
 			G->vr_dummy_tried = (float)((int)G->vr_dummy_tried | (int)bit);
 			// entity oldSelf = self;
 		}
-		oldSelf = G->self.ofs ();
+		int oldSelf = G->self.ofs ();
 		// self = spawn();
 		G->self = game::Ent (bi::spawn ().ofs ());
 		// entity probe = self;
-		probe = G->self.ofs ();
+		int probe = G->self.ofs ();
 		// if(VR_Dummy_Make(xType))
 		if (qc::VR_Dummy_Make (xType) != 0.0f)
 		{
@@ -1015,7 +1013,7 @@ float VR_Dummy_Available (float xType)
 		}
 		ternary_77508 = ternary_77509;
 	}
-	available = ternary_77508;
+	float available = ternary_77508;
 	// return (available & bit) != 0;
 	return (float)((int)available & (int)bit) != 0.0f;
 }

@@ -116,15 +116,14 @@ float ad_mathlib_sin (float ad_num)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mathlib_sin);
-	glm::vec3 ad_ang, ad_vf, ad_vu, ad_vr;
 	// ad_vf = v_forward;
-	ad_vf = G->v_forward;
+	glm::vec3 ad_vf = G->v_forward;
 	// ad_vu = v_up;
-	ad_vu = G->v_up;
+	glm::vec3 ad_vu = G->v_up;
 	// ad_vr = v_right;
-	ad_vr = G->v_right;
+	glm::vec3 ad_vr = G->v_right;
 	// ad_ang = '0 1 0' * ad_num;
-	ad_ang = glm::vec3 (0.0f, 1.0f, 0.0f) * ad_num;
+	glm::vec3 ad_ang = glm::vec3 (0.0f, 1.0f, 0.0f) * ad_num;
 	// makevectors(ad_ang);
 	bi::makevectors (ad_ang);
 	// ad_num = v_forward_y;
@@ -144,15 +143,14 @@ float ad_mathlib_cos (float ad_num)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mathlib_cos);
-	glm::vec3 ad_ang, ad_vf, ad_vu, ad_vr;
 	// ad_vf = v_forward;
-	ad_vf = G->v_forward;
+	glm::vec3 ad_vf = G->v_forward;
 	// ad_vu = v_up;
-	ad_vu = G->v_up;
+	glm::vec3 ad_vu = G->v_up;
 	// ad_vr = v_right;
-	ad_vr = G->v_right;
+	glm::vec3 ad_vr = G->v_right;
 	// ad_ang = '0 1 0' * ad_num;
-	ad_ang = glm::vec3 (0.0f, 1.0f, 0.0f) * ad_num;
+	glm::vec3 ad_ang = glm::vec3 (0.0f, 1.0f, 0.0f) * ad_num;
 	// makevectors(ad_ang);
 	bi::makevectors (ad_ang);
 	// ad_num = v_forward_x;
@@ -171,21 +169,17 @@ float ad_mathlib_cos (float ad_num)
 float ad_mathlib_fast_pow (float ad_a, float ad_b)
 {
 	const FnFrame frame (fnum::ad_mathlib_fast_pow);
-	float ad_fb, ad_n, ad_bit, ad_factor;
 	// ad_fb = fabs(ad_b);
-	ad_fb = qbi::fabs (ad_b);
+	float ad_fb = qbi::fabs (ad_b);
 	// ad_bit = 1;
-	ad_bit = 1.0f;
+	float ad_bit = 1.0f;
 	// ad_n = 1;
-	ad_n = 1.0f;
+	float ad_n = 1.0f;
 	// ad_factor = ad_a;
-	ad_factor = ad_a;
+	float ad_factor = ad_a;
 	// while (ad_bit <= ad_fb)
-	for (;;)
+	while (frame.turn () && (ad_bit <= ad_fb))
 	{
-		frame.loop ();
-		if (!(ad_bit <= ad_fb))
-			break;
 		// if (ad_fb&ad_bit)
 		if ((float)((int)ad_fb & (int)ad_bit) != 0.0f)
 		{
@@ -213,7 +207,6 @@ float ad_mathlib_pow (float ad_a, float ad_b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mathlib_pow);
-	float ad_e1, ad_e2, ad_f, ad_i;
 	// if (ad_mathlib_accuracy <= 0)
 	if (G->ad_mathlib_accuracy <= 0.0f)
 	{
@@ -227,21 +220,18 @@ float ad_mathlib_pow (float ad_a, float ad_b)
 		return qc::ad_mathlib_fast_pow (ad_a, qbi::rint (ad_b));
 	}
 	// ad_f = (ad_a - 1) / (ad_a + 1);
-	ad_f = (ad_a - 1.0f) / (ad_a + 1.0f);
+	float ad_f = (ad_a - 1.0f) / (ad_a + 1.0f);
 	// ad_e1 = 0;
-	ad_e1 = 0.0f;
+	float ad_e1 = 0.0f;
 	// ad_e2 = 2 * ad_f;
-	ad_e2 = 2.0f * ad_f;
+	float ad_e2 = 2.0f * ad_f;
 	// ad_i = 1;
-	ad_i = 1.0f;
+	float ad_i = 1.0f;
 	// ad_f = ad_f * ad_f;
 	ad_f = ad_f * ad_f;
 	// while(fabs(ad_e2) > ad_mathlib_accuracy)
-	for (;;)
+	while (frame.turn () && (qbi::fabs (ad_e2) > G->ad_mathlib_accuracy))
 	{
-		frame.loop ();
-		if (!(qbi::fabs (ad_e2) > G->ad_mathlib_accuracy))
-			break;
 		// ad_e1 = ad_e1 + ad_e2;
 		ad_e1 = ad_e1 + ad_e2;
 		// ad_e2 = ad_e2 * ad_f * ((2 * ad_i) - 1) / ((2 * ad_i) + 1);
@@ -258,11 +248,8 @@ float ad_mathlib_pow (float ad_a, float ad_b)
 	// ad_i = 1;
 	ad_i = 1.0f;
 	// while(fabs(ad_e2) > ad_mathlib_accuracy)
-	for (;;)
+	while (frame.turn () && (qbi::fabs (ad_e2) > G->ad_mathlib_accuracy))
 	{
-		frame.loop ();
-		if (!(qbi::fabs (ad_e2) > G->ad_mathlib_accuracy))
-			break;
 		// ad_e1 = ad_e1 + ad_e2;
 		ad_e1 = ad_e1 + ad_e2;
 		// ad_i = ad_i + 1;
@@ -279,19 +266,15 @@ float ad_mathlib_pow (float ad_a, float ad_b)
 float ad_mathlib_bitshift (float ad_number, float ad_exp)
 {
 	const FnFrame frame (fnum::ad_mathlib_bitshift);
-	float ad_bit, ad_fexp;
 	// ad_bit = 1;
-	ad_bit = 1.0f;
+	float ad_bit = 1.0f;
 	// ad_fexp = fabs(ad_exp);
-	ad_fexp = qbi::fabs (ad_exp);
+	float ad_fexp = qbi::fabs (ad_exp);
 	// ad_number = rint(ad_number);
 	ad_number = qbi::rint (ad_number);
 	// while (ad_bit <= ad_fexp) {
-	for (;;)
+	while (frame.turn () && (ad_bit <= ad_fexp))
 	{
-		frame.loop ();
-		if (!(ad_bit <= ad_fexp))
-			break;
 		// if (ad_fexp & ad_bit) {
 		if ((float)((int)ad_fexp & (int)ad_bit) != 0.0f)
 		{
@@ -318,22 +301,18 @@ float ad_mathlib_bitshift (float ad_number, float ad_exp)
 float ad_mathlib_powbit (float ad_pow_loop, float ad_pow_bit)
 {
 	const FnFrame frame (fnum::ad_mathlib_powbit);
-	float ad_pow_num, ad_pow_counter;
 	// ad_pow_num = ad_pow_bit;
-	ad_pow_num = ad_pow_bit;
+	float ad_pow_num = ad_pow_bit;
 	// ad_pow_counter = 1;
-	ad_pow_counter = 1.0f;
+	float ad_pow_counter = 1.0f;
 	// if (ad_pow_loop < 1) ad_pow_loop = 1;
 	if (ad_pow_loop < 1.0f)
 	{
 		ad_pow_loop = 1.0f;
 	}
 	// while (ad_pow_counter < ad_pow_loop) {
-	for (;;)
+	while (frame.turn () && (ad_pow_counter < ad_pow_loop))
 	{
-		frame.loop ();
-		if (!(ad_pow_counter < ad_pow_loop))
-			break;
 		// ad_pow_num = ad_pow_num * ad_pow_bit;
 		ad_pow_num = ad_pow_num * ad_pow_bit;
 		// ad_pow_counter = ad_pow_counter + 1;
@@ -348,20 +327,16 @@ float ad_mathlib_powbit (float ad_pow_loop, float ad_pow_bit)
 float ad_mathlib_divisible (float ad_divnum, float ad_divider)
 {
 	const FnFrame frame (fnum::ad_mathlib_divisible);
-	float ad_retval;
 	// ad_retval = 0;
-	ad_retval = 0.0f;
+	float ad_retval = 0.0f;
 	// if (ad_divider > ad_divnum) return ad_retval;
 	if (ad_divider > ad_divnum)
 	{
 		return ad_retval;
 	}
 	// while (ad_divnum >= ad_divider) {
-	for (;;)
+	while (frame.turn () && (ad_divnum >= ad_divider))
 	{
-		frame.loop ();
-		if (!(ad_divnum >= ad_divider))
-			break;
 		// ad_divnum = ad_divnum - ad_divider;
 		ad_divnum = ad_divnum - ad_divider;
 		// ad_retval = ad_retval + 1;
@@ -376,17 +351,13 @@ float ad_mathlib_divisible (float ad_divnum, float ad_divider)
 float ad_mathlib_truncate (float ad_trnum, float ad_topbit, float ad_botbit)
 {
 	const FnFrame frame (fnum::ad_mathlib_truncate);
-	float ad_tr_pow, ad_tr_counter, ad_tr_result;
 	// ad_tr_counter = 0;
-	ad_tr_counter = 0.0f;
+	float ad_tr_counter = 0.0f;
 	// ad_tr_pow = ad_mathlib_powbit(ad_topbit,10);
-	ad_tr_pow = qc::ad_mathlib_powbit (ad_topbit, 10.0f);
+	float ad_tr_pow = qc::ad_mathlib_powbit (ad_topbit, 10.0f);
 	// while (ad_tr_pow < ad_trnum) {
-	for (;;)
+	while (frame.turn () && (ad_tr_pow < ad_trnum))
 	{
-		frame.loop ();
-		if (!(ad_tr_pow < ad_trnum))
-			break;
 		// ad_tr_counter = ad_tr_counter + 1;
 		ad_tr_counter = ad_tr_counter + 1.0f;
 		// ad_tr_pow = ad_tr_pow * 10;
@@ -394,15 +365,12 @@ float ad_mathlib_truncate (float ad_trnum, float ad_topbit, float ad_botbit)
 	}
 	// }
 	// while (ad_tr_counter > 0) {
-	for (;;)
+	while (frame.turn () && (ad_tr_counter > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_tr_counter > 0.0f))
-			break;
 		// ad_tr_pow = ad_tr_pow / 10;
 		ad_tr_pow = ad_tr_pow / 10.0f;
 		// ad_tr_result = ad_mathlib_divisible(ad_trnum, ad_tr_pow);
-		ad_tr_result = qc::ad_mathlib_divisible (ad_trnum, ad_tr_pow);
+		float ad_tr_result = qc::ad_mathlib_divisible (ad_trnum, ad_tr_pow);
 		// ad_trnum = ad_trnum - (ad_tr_result * ad_tr_pow);
 		ad_trnum = ad_trnum - (ad_tr_result * ad_tr_pow);
 		// ad_tr_counter = ad_tr_counter - 1;
@@ -454,13 +422,12 @@ glm::vec3 ad_vectormod (glm::vec3 ad_targang)
 float ad_angcomp (float ad_y1, float ad_y2)
 {
 	const FnFrame frame (fnum::ad_angcomp);
-	float ad_answer;
 	// ad_y1 = ad_anglemod(ad_y1);
 	ad_y1 = qc::ad_anglemod (ad_y1);
 	// ad_y2 = ad_anglemod(ad_y2);
 	ad_y2 = qc::ad_anglemod (ad_y2);
 	// ad_answer = ad_y1 - ad_y2;
-	ad_answer = ad_y1 - ad_y2;
+	float ad_answer = ad_y1 - ad_y2;
 	// if (ad_answer > 180)
 	if (ad_answer > 180.0f)
 	{
@@ -540,9 +507,8 @@ float ad_mathlib_min6 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mathlib_min6);
-	float t0;
 	// return ad_mathlib_min(ad_mathlib_min3(ad_a,ad_b,ad_c), ad_mathlib_min3(ad_d,ad_e,ad_f));
-	t0 = qc::ad_mathlib_min3 (ad_a, ad_b, ad_c);
+	float t0 = qc::ad_mathlib_min3 (ad_a, ad_b, ad_c);
 	return qc::ad_mathlib_min (t0, qc::ad_mathlib_min3 (ad_d, ad_e, ad_f));
 }
 
@@ -551,9 +517,8 @@ float ad_mathlib_min7 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mathlib_min7);
-	float t0;
 	// return ad_mathlib_min3(ad_mathlib_min3(ad_a,ad_b,ad_c), ad_mathlib_min3(ad_d,ad_e,ad_f), ad_g);
-	t0 = qc::ad_mathlib_min3 (ad_a, ad_b, ad_c);
+	float t0 = qc::ad_mathlib_min3 (ad_a, ad_b, ad_c);
 	return qc::ad_mathlib_min3 (t0, qc::ad_mathlib_min3 (ad_d, ad_e, ad_f), ad_g);
 }
 
@@ -562,10 +527,9 @@ float ad_mathlib_min8 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mathlib_min8);
-	float t0, t1;
 	// return ad_mathlib_min3(ad_mathlib_min3(ad_a,ad_b,ad_c), ad_mathlib_min3(ad_d,ad_e,ad_f), ad_mathlib_min(ad_g, ad_h));
-	t0 = qc::ad_mathlib_min3 (ad_a, ad_b, ad_c);
-	t1 = qc::ad_mathlib_min3 (ad_d, ad_e, ad_f);
+	float t0 = qc::ad_mathlib_min3 (ad_a, ad_b, ad_c);
+	float t1 = qc::ad_mathlib_min3 (ad_d, ad_e, ad_f);
 	return qc::ad_mathlib_min3 (t0, t1, qc::ad_mathlib_min (ad_g, ad_h));
 }
 
@@ -630,9 +594,8 @@ float ad_mathlib_max6 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mathlib_max6);
-	float t0;
 	// return ad_mathlib_max(ad_mathlib_max3(ad_a,ad_b,ad_c), ad_mathlib_max3(ad_d,ad_e,ad_f));
-	t0 = qc::ad_mathlib_max3 (ad_a, ad_b, ad_c);
+	float t0 = qc::ad_mathlib_max3 (ad_a, ad_b, ad_c);
 	return qc::ad_mathlib_max (t0, qc::ad_mathlib_max3 (ad_d, ad_e, ad_f));
 }
 
@@ -641,9 +604,8 @@ float ad_mathlib_max7 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mathlib_max7);
-	float t0;
 	// return ad_mathlib_max3(ad_mathlib_max3(ad_a,ad_b,ad_c), ad_mathlib_max3(ad_d,ad_e,ad_f), ad_g);
-	t0 = qc::ad_mathlib_max3 (ad_a, ad_b, ad_c);
+	float t0 = qc::ad_mathlib_max3 (ad_a, ad_b, ad_c);
 	return qc::ad_mathlib_max3 (t0, qc::ad_mathlib_max3 (ad_d, ad_e, ad_f), ad_g);
 }
 
@@ -652,10 +614,9 @@ float ad_mathlib_max8 (float ad_a, float ad_b, float ad_c, float ad_d, float ad_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mathlib_max8);
-	float t0, t1;
 	// return ad_mathlib_max3(ad_mathlib_max3(ad_a,ad_b,ad_c), ad_mathlib_max3(ad_d,ad_e,ad_f), ad_mathlib_max(ad_g, ad_h));
-	t0 = qc::ad_mathlib_max3 (ad_a, ad_b, ad_c);
-	t1 = qc::ad_mathlib_max3 (ad_d, ad_e, ad_f);
+	float t0 = qc::ad_mathlib_max3 (ad_a, ad_b, ad_c);
+	float t1 = qc::ad_mathlib_max3 (ad_d, ad_e, ad_f);
 	return qc::ad_mathlib_max3 (t0, t1, qc::ad_mathlib_max (ad_g, ad_h));
 }
 
@@ -729,10 +690,9 @@ float ad_deg2rad (float ad_num)
 glm::vec3 ad_mathlib_vectorotateY (glm::vec3 ad_targvec, float ad_targang)
 {
 	const FnFrame frame (fnum::ad_mathlib_vectorotateY);
-	float t0;
 	glm::vec3 ad_retvec;
 	// ad_retvec_x = (ad_targvec_x * ad_mathlib_cos(ad_targang)) + (ad_targvec_z * ad_mathlib_sin(ad_targang));
-	t0 = ad_targvec.x * qc::ad_mathlib_cos (ad_targang);
+	float t0 = ad_targvec.x * qc::ad_mathlib_cos (ad_targang);
 	ad_retvec.x = t0 + (ad_targvec.z * qc::ad_mathlib_sin (ad_targang));
 	// ad_retvec_y = ad_targvec_y;
 	ad_retvec.y = ad_targvec.y;
@@ -748,10 +708,9 @@ glm::vec3 ad_mathlib_vectorotateY (glm::vec3 ad_targvec, float ad_targang)
 glm::vec3 ad_mathlib_vectorotateZ (glm::vec3 ad_targvec, float ad_targang)
 {
 	const FnFrame frame (fnum::ad_mathlib_vectorotateZ);
-	float t0;
 	glm::vec3 ad_retvec;
 	// ad_retvec_x = (ad_targvec_x * ad_mathlib_cos(ad_targang)) - (ad_targvec_y * ad_mathlib_sin(ad_targang));
-	t0 = ad_targvec.x * qc::ad_mathlib_cos (ad_targang);
+	float t0 = ad_targvec.x * qc::ad_mathlib_cos (ad_targang);
 	ad_retvec.x = t0 - (ad_targvec.y * qc::ad_mathlib_sin (ad_targang));
 	// ad_retvec_y = (ad_targvec_x * ad_mathlib_sin(ad_targang)) + (ad_targvec_y * ad_mathlib_cos(ad_targang));
 	t0 = ad_targvec.x * qc::ad_mathlib_sin (ad_targang);
@@ -767,9 +726,8 @@ float ad_mathlib_tan (float ad_theta)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mathlib_tan);
-	glm::vec3 ad_ang;
 	// ad_ang = '0 0 0';
-	ad_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ad_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ad_ang_y = ad_theta; //assign theta to the yaw to simplify reasoning
 	ad_ang.y = ad_theta;
 	// makevectors(ad_ang);
@@ -783,9 +741,8 @@ float ad_mathlib_atan2 (float y, float x)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mathlib_atan2);
-	glm::vec3 ad_ang;
 	// ad_ang = '0 0 0';
-	ad_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ad_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ad_ang_x = x;
 	ad_ang.x = x;
 	// ad_ang_y = y;
@@ -798,9 +755,8 @@ float ad_mathlib_atan2 (float y, float x)
 glm::vec3 ad_mathlib_vectoangles (glm::vec3 ad_targvec)
 {
 	const FnFrame frame (fnum::ad_mathlib_vectoangles);
-	glm::vec3 ad_ang;
 	// ad_ang = '0 0 0';
-	ad_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ad_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if (ad_targvec_y == 0 && ad_targvec_x == 0) {
 	if ((ad_targvec.y == 0.0f) && (ad_targvec.x == 0.0f))
 	{
@@ -848,19 +804,18 @@ void ad_mathlib_makevectors (glm::vec3 ad_targang)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mathlib_makevectors);
-	float ad_sr, ad_sp, ad_sy, ad_cr, ad_cp, ad_cy;
 	// ad_sp = ad_mathlib_sin(ad_targang_x);
-	ad_sp = qc::ad_mathlib_sin (ad_targang.x);
+	float ad_sp = qc::ad_mathlib_sin (ad_targang.x);
 	// ad_cp = ad_mathlib_cos(ad_targang_x);
-	ad_cp = qc::ad_mathlib_cos (ad_targang.x);
+	float ad_cp = qc::ad_mathlib_cos (ad_targang.x);
 	// ad_sy = ad_mathlib_sin(ad_targang_y);
-	ad_sy = qc::ad_mathlib_sin (ad_targang.y);
+	float ad_sy = qc::ad_mathlib_sin (ad_targang.y);
 	// ad_cy = ad_mathlib_cos(ad_targang_y);
-	ad_cy = qc::ad_mathlib_cos (ad_targang.y);
+	float ad_cy = qc::ad_mathlib_cos (ad_targang.y);
 	// ad_sr = ad_mathlib_sin(ad_targang_z);
-	ad_sr = qc::ad_mathlib_sin (ad_targang.z);
+	float ad_sr = qc::ad_mathlib_sin (ad_targang.z);
 	// ad_cr = ad_mathlib_cos(ad_targang_z);
-	ad_cr = qc::ad_mathlib_cos (ad_targang.z);
+	float ad_cr = qc::ad_mathlib_cos (ad_targang.z);
 	// v_forward_x = ad_cp*ad_cy;
 	G->v_forward.x = ad_cp * ad_cy;
 	// v_forward_y = ad_cp*ad_sy;

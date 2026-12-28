@@ -70,14 +70,10 @@ void VR_Knockdown_Test (float xMode)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Knockdown_Test);
-	float t90, t91;
 	float t5 = F (86388); // (read before written on a path: the VM's slot)
-	float removed, shd, nearest, distance, level, bestDist, d, nearest_77529, two, ternary_77537, ternary_77538, dmg,
-	    t0, t4;
+	float t0;
 	int ternary = I (77527); // (read before written on a path: the VM's slot)
-	int next, mon, hm, ho, sh, s, aimAt, was2, m, down, body, best, x, near_, y, ternary_77535, ternary_77536,
-	    ternary_77542;
-	glm::vec3 lorg2, lorg, away, short_, dir, v0;
+	int ternary_77536;
 	// if(xMode == 70)
 	if (xMode == 70.0f)
 	{
@@ -95,7 +91,7 @@ void VR_Knockdown_Test (float xMode)
 		return;
 	}
 	// if(xMode >= 50 && xMode < 66)
-	t4 = xMode < 66.0f;
+	float t4 = xMode < 66.0f;
 	if ((xMode >= 50.0f) && t4)
 	{
 		// VR_RagImpact_Test(xMode); // (vr_ragimpact.qc: impacts, landing crush, manhandling)
@@ -107,16 +103,13 @@ void VR_Knockdown_Test (float xMode)
 	if (xMode == 20.0f)
 	{
 		// float removed = 0;
-		removed = 0.0f;
+		float removed = 0.0f;
 		// entity next = world;
-		next = G->world.ofs ();
+		int next = G->world.ofs ();
 		// for(entity mon = nextent(world); mon; mon = next)
-		mon = bi::nextent (G->world).ofs ();
-		for (;;)
+		int mon = bi::nextent (G->world).ofs ();
+		while (frame.turn () && mon)
 		{
-			frame.loop ();
-			if (!mon)
-				break;
 			// next = nextent(mon);
 			next = bi::nextent (Ent (mon)).ofs ();
 			// if(mon.flags & FL_MONSTER)
@@ -155,9 +148,9 @@ void VR_Knockdown_Test (float xMode)
 	if (xMode == 25.0f)
 	{
 		// entity hm = VR_Carry_Held(self, cVR_MainHand);
-		hm = qc::VR_Carry_Held (G->self, qk::cVR_MainHand).ofs ();
+		int hm = qc::VR_Carry_Held (G->self, qk::cVR_MainHand).ofs ();
 		// entity ho = VR_Carry_Held(self, cVR_OffHand);
-		ho = qc::VR_Carry_Held (G->self, qk::cVR_OffHand).ofs ();
+		int ho = qc::VR_Carry_Held (G->self, qk::cVR_OffHand).ofs ();
 		// hm.classname, hm.health, isragdoll(hm), hm.vr_corpse, hm.origin));
 		bi::isragdoll (Ent (hm));
 		bi::dprint (bi::sprintf (qstr::shield_player_health_g_at_v,
@@ -186,16 +179,13 @@ void VR_Knockdown_Test (float xMode)
 	if ((xMode >= 26.0f) && t4)
 	{
 		// entity sh = world;
-		sh = G->world.ofs ();
+		int sh = G->world.ofs ();
 		// float shd = 999999;
-		shd = 999999.0f;
+		float shd = 999999.0f;
 		// for(entity s = nextent(world); s; s = nextent(s))
-		s = bi::nextent (G->world).ofs ();
-		for (;;)
+		int s = bi::nextent (G->world).ofs ();
+		while (frame.turn () && s)
 		{
-			frame.loop ();
-			if (!s)
-				break;
 			// if((s.classname == "monster_army" || s.classname == "monster_enforcer") && s.health > 0 &&
 			t0 = QCPP_SEQ (E (s)->classname, qstr::monster_army);
 			if (!QI (t0))
@@ -253,7 +243,7 @@ void VR_Knockdown_Test (float xMode)
 		bi::vectoyaw (E (G->self)->origin - E (sh)->origin);
 		QSETF (sh, fld::angles_y, 419883, F (OFS_RETURN));
 		// entity aimAt = VR_Carry_Held(self, cVR_MainHand);
-		aimAt = qc::VR_Carry_Held (G->self, qk::cVR_MainHand).ofs ();
+		int aimAt = qc::VR_Carry_Held (G->self, qk::cVR_MainHand).ofs ();
 		// if(!isragdoll(aimAt))
 		if (!QI (bi::isragdoll (Ent (aimAt))))
 		{
@@ -269,7 +259,7 @@ void VR_Knockdown_Test (float xMode)
 		if (t0 && F (OFS_RETURN))
 		{
 			// entity was2 = self;
-			was2 = G->self.ofs ();
+			int was2 = G->self.ofs ();
 			// self = sh;
 			G->self = Ent (sh);
 			// makevectors(sh.angles);
@@ -288,7 +278,8 @@ void VR_Knockdown_Test (float xMode)
 			}
 			else
 			{
-				lorg2 = ((E (sh)->origin + (G->v_forward * 30.0f)) + (G->v_right * 8.5f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
+				glm::vec3 lorg2 = ((E (sh)->origin + (G->v_forward * 30.0f)) + (G->v_right * 8.5f)) +
+				                  glm::vec3 (0.0f, 0.0f, 16.0f);
 				// LaunchLaser(lorg2, aimAt.origin - lorg2);
 				qc::LaunchLaser (game::self (), lorg2, E (aimAt)->origin - lorg2);
 				// self = was2;
@@ -312,7 +303,8 @@ void VR_Knockdown_Test (float xMode)
 			{
 				bi::makevectors (E (sh)->angles);
 				// vector lorg = sh.origin + v_forward * 30 + v_right * 8.5 + '0 0 16';
-				lorg = ((E (sh)->origin + (G->v_forward * 30.0f)) + (G->v_right * 8.5f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
+				glm::vec3 lorg = ((E (sh)->origin + (G->v_forward * 30.0f)) + (G->v_right * 8.5f)) +
+				                 glm::vec3 (0.0f, 0.0f, 16.0f);
 				// LaunchLaser(lorg, VR_AI_Origin(sh.enemy) - sh.origin);
 				QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), E (sh)->enemy));
 				qc::LaunchLaser (game::self (), lorg, QV (OFS_RETURN) - E (sh)->origin);
@@ -326,23 +318,20 @@ void VR_Knockdown_Test (float xMode)
 	if ((xMode >= 6.0f) && (xMode <= 8.0f))
 	{
 		// entity m = VR_Decap_TestTarget(TRUE);
-		m = qc::VR_Decap_TestTarget (game::self (), 1.0f).ofs ();
+		int m = qc::VR_Decap_TestTarget (game::self (), 1.0f).ofs ();
 		// if(xMode == 7)
 		if (xMode == 7.0f)
 		{
 			// m = world;
 			m = G->world.ofs ();
 			// float nearest = 999999;
-			nearest = 999999.0f;
+			float nearest = 999999.0f;
 			// for(entity down = nextent(world); down; down = nextent(down))
-			down = bi::nextent (G->world).ofs ();
-			for (;;)
+			int down = bi::nextent (G->world).ofs ();
+			while (frame.turn () && down)
 			{
-				frame.loop ();
-				if (!down)
-					break;
 				// float distance = vlen(down.origin - self.origin);
-				distance = qbi::vlen (E (down)->origin - E (G->self)->origin);
+				float distance = qbi::vlen (E (down)->origin - E (G->self)->origin);
 				// if(down.vr_knockdown == 1 && down.health > 0 && distance < nearest)
 				if (E (down)->vr_knockdown == 1.0f && E (down)->health > 0.0f && (distance < nearest))
 				{
@@ -374,17 +363,14 @@ void VR_Knockdown_Test (float xMode)
 			qc::VR_Test_Fire (1.0f, (E (m)->absmin + E (m)->absmax) * 0.5f);
 		}
 		// for(entity body = nextent(world); body; body = nextent(body))
-		body = bi::nextent (G->world).ofs ();
-		for (;;)
+		int body = bi::nextent (G->world).ofs ();
+		while (frame.turn () && body)
 		{
-			frame.loop ();
-			if (!body)
-				break;
 			// if((body.flags & FL_MONSTER) && !body.vr_gib)
 			if ((float)((int)E (body)->flags & (int)qk::FL_MONSTER) && !E (body)->vr_gib)
 			{
 				// float level = VR_Liquid_Level(body);
-				level = qc::VR_Liquid_Level (Ent (body));
+				float level = qc::VR_Liquid_Level (Ent (body));
 				// body.classname, body.health, isragdoll(body), body.vr_headless, body.vr_knockdown,
 				bi::isragdoll (Ent (body));
 				// level, vr_liquid_type));
@@ -409,22 +395,19 @@ void VR_Knockdown_Test (float xMode)
 		return;
 	}
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestDist = 999999;
-	bestDist = 999999.0f;
+	float bestDist = 999999.0f;
 	// entity x = nextent(world);
-	x = bi::nextent (G->world).ofs ();
+	int x = bi::nextent (G->world).ofs ();
 	// while(x)
-	for (;;)
+	while (frame.turn () && x)
 	{
-		frame.loop ();
-		if (!x)
-			break;
 		// if((x.flags & FL_MONSTER) && x.health > 0)
 		if ((float)((int)E (x)->flags & (int)qk::FL_MONSTER) && (E (x)->health > 0.0f))
 		{
 			// float d = vlen(x.origin - self.origin);
-			d = qbi::vlen (E (x)->origin - E (G->self)->origin);
+			float d = qbi::vlen (E (x)->origin - E (G->self)->origin);
 			// if(xMode == 5)
 			if (xMode == 5.0f)
 			{
@@ -493,16 +476,13 @@ void VR_Knockdown_Test (float xMode)
 	if (xMode == 10.0f)
 	{
 		// entity near = world;
-		near_ = G->world.ofs ();
+		int near_ = G->world.ofs ();
 		// float nearest = 999999;
-		nearest_77529 = 999999.0f;
+		float nearest_77529 = 999999.0f;
 		// for(entity y = nextent(world); y; y = nextent(y))
-		y = bi::nextent (G->world).ofs ();
-		for (;;)
+		int y = bi::nextent (G->world).ofs ();
+		while (frame.turn () && y)
 		{
-			frame.loop ();
-			if (!y)
-				break;
 			// if((y.flags & FL_MONSTER) && y.health > 0 && !VR_TestSkips(y) && vlen(y.origin - self.origin) < nearest)
 			t0 = (float)((int)E (y)->flags & (int)qk::FL_MONSTER);
 			t4 = (t0 != 0.0f) && (E (y)->health > 0.0f);
@@ -541,7 +521,7 @@ void VR_Knockdown_Test (float xMode)
 	if ((xMode == 21.0f) || (xMode == 22.0f))
 	{
 		// vector away = best.origin - self.origin;
-		away = E (best)->origin - E (G->self)->origin;
+		glm::vec3 away = E (best)->origin - E (G->self)->origin;
 		// away_z = 0;
 		away.z = 0.0f;
 		// vr_bash_exhaust_dmg = 0;
@@ -549,7 +529,7 @@ void VR_Knockdown_Test (float xMode)
 		// vr_bash_exhaust_push = 0;
 		G->vr_bash_exhaust_push = 0.0f;
 		// float two = xMode == 22;
-		two = xMode == 22.0f;
+		float two = xMode == 22.0f;
 		// if(best.enemy != self)
 		if (E (best)->enemy != G->self)
 		{
@@ -560,7 +540,7 @@ void VR_Knockdown_Test (float xMode)
 		G->vr_test_shove_run = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_test_shove_run));
 		// dprint(sprintf("knockdown test: %s shove of %s%s\n", two ? "two-handed" : "one-handed", best.classname,
 		// vr_test_shove_run > 0 ? sprintf(", running at %g u/s", vr_test_shove_run) : ""));
-		ternary_77535 = two != 0.0f ? qstr::two_handed.id () : qstr::one_handed.id ();
+		int ternary_77535 = two != 0.0f ? qstr::two_handed.id () : qstr::one_handed.id ();
 		if (G->vr_test_shove_run > 0.0f)
 		{
 			t0 = bi::sprintf (qstr::running_at_g_u_s, G->vr_test_shove_run).bits ();
@@ -573,11 +553,11 @@ void VR_Knockdown_Test (float xMode)
 		bi::dprint (
 		    bi::sprintf (qstr::knockdown_test_s_shove_of_s, ternary_77535, E (best)->classname.bits (), ternary_77536));
 		// VR_Bash_Hit(best, best.origin, normalize(away), QVR_HITKIND_SHOVE, two ? -1 : cVR_MainHand,
-		v0 = qbi::normalize (away);
+		glm::vec3 v0 = qbi::normalize (away);
 		// two ? 1 : VR_BASH_ONE_DAMAGE, VR_Shove_HandsPush(two));
-		ternary_77537 = two != 0.0f ? -1.0f : qk::cVR_MainHand;
-		ternary_77538 = two != 0.0f ? 1.0f : qk::VR_BASH_ONE_DAMAGE;
-		t90 = qc::VR_Shove_HandsPush (two);
+		float ternary_77537 = two != 0.0f ? -1.0f : qk::cVR_MainHand;
+		float ternary_77538 = two != 0.0f ? 1.0f : qk::VR_BASH_ONE_DAMAGE;
+		float t90 = qc::VR_Shove_HandsPush (two);
 		qc::VR_Bash_Hit (Ent (best), E (best)->origin, v0, 4.0f, ternary_77537, ternary_77538, t90);
 		// vr_test_shove_run = 0;
 		G->vr_test_shove_run = 0.0f;
@@ -597,14 +577,14 @@ void VR_Knockdown_Test (float xMode)
 		}
 		else
 		{
-			short_ = E (best)->origin - (qbi::normalize (E (best)->origin - E (G->self)->origin) * 150.0f);
+			glm::vec3 short_ = E (best)->origin - (qbi::normalize (E (best)->origin - E (G->self)->origin) * 150.0f);
 			// short_z = best.absmin_z + 2;
 			short_.z = E (best)->absmin.z + 2.0f;
 			// VR_Test_Fire(2, short);
 			qc::VR_Test_Fire (2.0f, short_);
 			// xMode == 23 ? "hit for 30" : "a grenade fired near it", best.vr_knockdown, isragdoll(best), best.health,
 		}
-		ternary_77542 = xMode == 23.0f ? qstr::hit_for_30.id () : qstr::a_grenade_fired_near_it.id ();
+		int ternary_77542 = xMode == 23.0f ? qstr::hit_for_30.id () : qstr::a_grenade_fired_near_it.id ();
 		bi::isragdoll (Ent (best));
 		// best.solid));
 		bi::dprint (bi::sprintf (qstr::knockdown_test_s_s_state_g,
@@ -629,19 +609,19 @@ void VR_Knockdown_Test (float xMode)
 			return;
 		}
 		// vector dir = normalize(best.origin - self.origin);
-		dir = qbi::normalize (E (best)->origin - E (G->self)->origin);
+		glm::vec3 dir = qbi::normalize (E (best)->origin - E (G->self)->origin);
 		// dir_z = 0;
 		dir.z = 0.0f;
 		// best.velocity = normalize(dir) * 220 + '0 0 120';
 		Ent (best).set (&qfields::velocity, (qbi::normalize (dir) * 220.0f) + glm::vec3 (0.0f, 0.0f, 120.0f));
 		// dprint(sprintf("knockdown test: %s down: %g\n", best.classname, VR_Knockdown_Start(best)));
-		t91 = qc::VR_Knockdown_Start (Ent (best));
+		float t91 = qc::VR_Knockdown_Start (Ent (best));
 		bi::dprint (bi::sprintf (qstr::knockdown_test_s_down_g_nl, E (best)->classname.bits (), t91));
 		// return;
 		return;
 	}
 	// float dmg = xMode == 2 ? 5 : (xMode == 3 ? best.health : best.health + 200);
-	dmg = xMode == 2.0f ? 5.0f : (xMode == 3.0f ? E (best)->health : E (best)->health + 200.0f);
+	float dmg = xMode == 2.0f ? 5.0f : (xMode == 3.0f ? E (best)->health : E (best)->health + 200.0f);
 	// dprint(sprintf("knockdown test: %s hit for %g\n", best.classname, dmg));
 	bi::dprint (bi::sprintf (qstr::knockdown_test_s_hit_for_g, E (best)->classname.bits (), dmg));
 	// T_Damage(best, self, self, dmg);

@@ -105,14 +105,13 @@ float ad_check_liquidblock (Ent self, glm::vec3 ad_org_source, glm::vec3 ad_org_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_check_liquidblock);
-	float ad_pc_source, ad_pc_targ;
 	// if (ad_liquid_alpha == 1 || self.ad_liquidblock) {
 	if ((G->ad_liquid_alpha == 1.0f) || self->ad_liquidblock)
 	{
 		// ad_pc_source = pointcontents(ad_org_source);
-		ad_pc_source = bi::pointcontents (ad_org_source);
+		float ad_pc_source = bi::pointcontents (ad_org_source);
 		// ad_pc_targ = pointcontents(ad_org_targ);
-		ad_pc_targ = bi::pointcontents (ad_org_targ);
+		float ad_pc_targ = bi::pointcontents (ad_org_targ);
 		// if (ad_pc_source != ad_pc_targ) return ad_TRUE;
 		if (ad_pc_source != ad_pc_targ)
 		{
@@ -133,12 +132,11 @@ float ad_visible (Ent self, Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_visible);
-	glm::vec3 ad_spot1, ad_spot2, v0;
 	// ad_spot1 = self.origin + self.view_ofs;
-	ad_spot1 = self->origin + self->view_ofs;
+	glm::vec3 ad_spot1 = self->origin + self->view_ofs;
 	// ad_spot2 = ad_targ.origin + VR_AD_ViewOfs(ad_targ);
-	v0 = E (ad_targ)->origin;
-	ad_spot2 = v0 + qc::VR_AD_ViewOfs (ad_targ);
+	glm::vec3 v0 = E (ad_targ)->origin;
+	glm::vec3 ad_spot2 = v0 + qc::VR_AD_ViewOfs (ad_targ);
 	// traceline (ad_spot1, ad_spot2, ad_TRUE, self); // see through other monsters
 	bi::traceline (ad_spot1, ad_spot2, 1.0f, self);
 	// if (self.ad_debuglvl) {
@@ -179,7 +177,7 @@ float ad_visxray (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_t_o
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_visxray);
-	glm::vec3 ad_spot1, ad_spot2;
+	glm::vec3 ad_spot1;
 	// if (self.ad_bsporigin) ad_spot1 = ad_bmodel_origin(self) + ad_s_offset;
 	if (self->ad_bsporigin != 0.0f)
 	{
@@ -191,7 +189,7 @@ float ad_visxray (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_t_o
 		ad_spot1 = self->origin + ad_s_offset;
 		// ad_spot2 = ad_targ.origin + ad_t_offset;
 	}
-	ad_spot2 = E (ad_targ)->origin + ad_t_offset;
+	glm::vec3 ad_spot2 = E (ad_targ)->origin + ad_t_offset;
 	// traceline (ad_spot1, ad_spot2, ad_nomonsters, self); // custom options
 	bi::traceline (ad_spot1, ad_spot2, ad_nomonsters, self);
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
@@ -224,7 +222,7 @@ float ad_visang (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_targ
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_visang);
-	glm::vec3 ad_spot1, ad_spot2;
+	glm::vec3 ad_spot1;
 	// if (self.ad_bsporigin) ad_spot1 = ad_bmodel_origin(self) + ad_s_offset;
 	if (self->ad_bsporigin != 0.0f)
 	{
@@ -238,7 +236,7 @@ float ad_visang (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_targ
 	}
 	bi::makevectors (ad_targang);
 	// ad_spot2 = ad_spot1 + (v_forward * 4096);
-	ad_spot2 = ad_spot1 + (G->v_forward * 4096.0f);
+	glm::vec3 ad_spot2 = ad_spot1 + (G->v_forward * 4096.0f);
 	// traceline (ad_spot1, ad_spot2, ad_nomonsters, self);
 	bi::traceline (ad_spot1, ad_spot2, ad_nomonsters, self);
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
@@ -271,12 +269,11 @@ float ad_visblocked (Ent self, Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_visblocked);
-	glm::vec3 ad_spot1, ad_spot2, v0;
 	// ad_spot1 = self.origin + self.view_ofs;
-	ad_spot1 = self->origin + self->view_ofs;
+	glm::vec3 ad_spot1 = self->origin + self->view_ofs;
 	// ad_spot2 = ad_targ.origin + VR_AD_ViewOfs(ad_targ);
-	v0 = E (ad_targ)->origin;
-	ad_spot2 = v0 + qc::VR_AD_ViewOfs (ad_targ);
+	glm::vec3 v0 = E (ad_targ)->origin;
+	glm::vec3 ad_spot2 = v0 + qc::VR_AD_ViewOfs (ad_targ);
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self); // blocked by monsters
 	bi::traceline (ad_spot1, ad_spot2, 0.0f, self);
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
@@ -298,19 +295,18 @@ float ad_visblocked_wide (Ent self, Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_visblocked_wide);
-	float ad_tr_leftmon, ad_tr_rightmon, ad_tr_result;
-	glm::vec3 ad_spot1, ad_spot2, ad_spot3, ad_tr_line;
 	// ad_tr_line = '0 0 0';
-	ad_tr_line = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ad_tr_line = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ad_tr_leftmon = ad_tr_rightmon = 0;
-	ad_tr_rightmon = 0.0f;
-	ad_tr_leftmon = 0.0f;
+	float ad_tr_rightmon = 0.0f;
+	float ad_tr_leftmon = 0.0f;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_spot1 = self.origin + ad_s_ofset_x * v_forward + ad_s_ofset_y * v_right + ad_s_ofset_z * v_up;
-	ad_spot1 = ((self->origin + (ad_s_ofset.x * G->v_forward)) + (ad_s_ofset.y * G->v_right)) + (ad_s_ofset.z * G->v_up);
+	glm::vec3 ad_spot1 = ((self->origin + (ad_s_ofset.x * G->v_forward)) + (ad_s_ofset.y * G->v_right)) +
+	                     (ad_s_ofset.z * G->v_up);
 	// ad_spot2 = ad_targ.origin + ad_t_ofset;
-	ad_spot2 = E (ad_targ)->origin + ad_t_ofset;
+	glm::vec3 ad_spot2 = E (ad_targ)->origin + ad_t_ofset;
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self);
 	bi::traceline (ad_spot1, ad_spot2, 0.0f, self);
 	// if (trace_ent == ad_targ) ad_tr_line_x = 1;
@@ -324,7 +320,7 @@ float ad_visblocked_wide (Ent self, Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3
 		ad_tr_line.x = 0.0f;
 	}
 	// ad_spot3 = ad_spot1 - (v_right * 16);
-	ad_spot3 = ad_spot1 - (G->v_right * 16.0f);
+	glm::vec3 ad_spot3 = ad_spot1 - (G->v_right * 16.0f);
 	// traceline (ad_spot3, ad_spot2, ad_FALSE, self);
 	bi::traceline (ad_spot3, ad_spot2, 0.0f, self);
 	// if (trace_ent == ad_targ) ad_tr_line_y = 1;
@@ -374,7 +370,7 @@ float ad_visblocked_wide (Ent self, Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3
 		bi::setorigin (G->ad_debugent3, G->trace_endpos);
 	}
 	// ad_tr_result = ad_TRUE;
-	ad_tr_result = 1.0f;
+	float ad_tr_result = 1.0f;
 	// if (ad_tr_line_x + ad_tr_line_y + ad_tr_line_z == 3) ad_tr_result = ad_FALSE;
 	if (((ad_tr_line.x + ad_tr_line.y) + ad_tr_line.z) == 3.0f)
 	{
@@ -436,14 +432,12 @@ float ad_infront (Ent self, Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_infront);
-	float ad_dot;
-	glm::vec3 ad_vec;
 	// makevectors (self.angles); // sets v_forward, etc globals
 	bi::makevectors (self->angles);
 	// ad_vec = normalize (ad_targ.origin - self.origin);
-	ad_vec = qbi::normalize (E (ad_targ)->origin - self->origin);
+	glm::vec3 ad_vec = qbi::normalize (E (ad_targ)->origin - self->origin);
 	// ad_dot = ad_vec * v_forward;
-	ad_dot = qdot (ad_vec, G->v_forward);
+	float ad_dot = qdot (ad_vec, G->v_forward);
 	// if ( ad_dot > 0.3) return ad_TRUE;
 	if (ad_dot > 0.300000012f)
 	{
@@ -458,15 +452,13 @@ float ad_range (Ent self, Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_range);
-	float ad_r;
-	glm::vec3 ad_spot1, ad_spot2, v0;
 	// ad_spot1 = self.origin + self.view_ofs;
-	ad_spot1 = self->origin + self->view_ofs;
+	glm::vec3 ad_spot1 = self->origin + self->view_ofs;
 	// ad_spot2 = ad_targ.origin + VR_AD_ViewOfs(ad_targ);
-	v0 = E (ad_targ)->origin;
-	ad_spot2 = v0 + qc::VR_AD_ViewOfs (ad_targ);
+	glm::vec3 v0 = E (ad_targ)->origin;
+	glm::vec3 ad_spot2 = v0 + qc::VR_AD_ViewOfs (ad_targ);
 	// ad_r = vlen (ad_spot1 - ad_spot2);
-	ad_r = qbi::vlen (ad_spot1 - ad_spot2);
+	float ad_r = qbi::vlen (ad_spot1 - ad_spot2);
 	// if (ad_r < ad_MON_RANGE_MELEE) return ad_RANGE_MELEE;  // <120 = MELEE
 	if (ad_r < qk::ad_MON_RANGE_MELEE)
 	{
@@ -490,13 +482,11 @@ float ad_range (Ent self, Ent ad_targ)
 float ad_range_distance (Ent self, Ent ad_targ, float ad_flat2d)
 {
 	const FnFrame frame (fnum::ad_range_distance);
-	float ad_r;
-	glm::vec3 ad_spot1, ad_spot2, v0;
 	// ad_spot1 = self.origin + self.view_ofs;
-	ad_spot1 = self->origin + self->view_ofs;
+	glm::vec3 ad_spot1 = self->origin + self->view_ofs;
 	// ad_spot2 = ad_targ.origin + VR_AD_ViewOfs(ad_targ);
-	v0 = E (ad_targ)->origin;
-	ad_spot2 = v0 + qc::VR_AD_ViewOfs (ad_targ);
+	glm::vec3 v0 = E (ad_targ)->origin;
+	glm::vec3 ad_spot2 = v0 + qc::VR_AD_ViewOfs (ad_targ);
 	// if (ad_flat2d) { ad_spot1_z = ad_spot2_z = 0; }
 	if (ad_flat2d != 0.0f)
 	{
@@ -504,7 +494,7 @@ float ad_range_distance (Ent self, Ent ad_targ, float ad_flat2d)
 		ad_spot1.z = 0.0f;
 	}
 	// ad_r = vlen (ad_spot1 - ad_spot2);
-	ad_r = qbi::vlen (ad_spot1 - ad_spot2);
+	float ad_r = qbi::vlen (ad_spot1 - ad_spot2);
 	// return ad_r;
 	return ad_r;
 }
@@ -514,15 +504,13 @@ float ad_rangeattack_check (Ent ad_source, Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_rangeattack_check);
-	float ad_r;
-	glm::vec3 ad_spot1, ad_spot2, v0;
 	// ad_spot1 = ad_source.origin + ad_source.view_ofs;
-	ad_spot1 = E (ad_source)->origin + E (ad_source)->view_ofs;
+	glm::vec3 ad_spot1 = E (ad_source)->origin + E (ad_source)->view_ofs;
 	// ad_spot2 = ad_targ.origin + VR_AD_ViewOfs(ad_targ);
-	v0 = E (ad_targ)->origin;
-	ad_spot2 = v0 + qc::VR_AD_ViewOfs (ad_targ);
+	glm::vec3 v0 = E (ad_targ)->origin;
+	glm::vec3 ad_spot2 = v0 + qc::VR_AD_ViewOfs (ad_targ);
 	// ad_r = vlen(ad_spot1 - ad_spot2);
-	ad_r = qbi::vlen (ad_spot1 - ad_spot2);
+	float ad_r = qbi::vlen (ad_spot1 - ad_spot2);
 	// if (ad_r > ad_MON_RANGE_MID) return ad_FALSE;
 	if (ad_r > qk::ad_MON_RANGE_MID)
 	{
@@ -558,7 +546,7 @@ float ad_targangle (Ent ad_source, Ent ad_targ, float ad_offset, float ad_revers
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_targangle);
-	float ad_targ_dir, ad_targ_ang;
+	float ad_targ_dir;
 	// if (ad_reverse) ad_targ_dir = vectoyaw(ad_source.origin - ad_targ.origin);
 	if (ad_reverse != 0.0f)
 	{
@@ -570,7 +558,7 @@ float ad_targangle (Ent ad_source, Ent ad_targ, float ad_offset, float ad_revers
 		ad_targ_dir = bi::vectoyaw (E (ad_targ)->origin - E (ad_source)->origin);
 		// ad_targ_ang = ad_anglemod( (ad_source.angles_y - ad_targ_dir) + ad_offset );
 	}
-	ad_targ_ang = qc::ad_anglemod ((E (ad_source)->angles.y - ad_targ_dir) + ad_offset);
+	float ad_targ_ang = qc::ad_anglemod ((E (ad_source)->angles.y - ad_targ_dir) + ad_offset);
 	// return ad_targ_ang;
 	return ad_targ_ang;
 }
@@ -580,7 +568,7 @@ float ad_viewangle (glm::vec3 ad_source, glm::vec3 ad_targ, float ad_offset, flo
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_viewangle);
-	float ad_targ_dir, ad_targ_ang;
+	float ad_targ_dir;
 	// if (ad_reverse) ad_targ_dir = vectoyaw(ad_source - ad_targ);
 	if (ad_reverse != 0.0f)
 	{
@@ -592,7 +580,7 @@ float ad_viewangle (glm::vec3 ad_source, glm::vec3 ad_targ, float ad_offset, flo
 		ad_targ_dir = bi::vectoyaw (ad_targ - ad_source);
 		// ad_targ_ang = ad_anglemod( (ad_dst_ang - ad_targ_dir) + ad_offset );
 	}
-	ad_targ_ang = qc::ad_anglemod ((ad_dst_ang - ad_targ_dir) + ad_offset);
+	float ad_targ_ang = qc::ad_anglemod ((ad_dst_ang - ad_targ_dir) + ad_offset);
 	// return ad_targ_ang;
 	return ad_targ_ang;
 }
@@ -602,9 +590,8 @@ float ad_targzone (Ent ad_source, Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_targzone);
-	float ad_target_ang;
 	// ad_target_ang = ad_targangle(ad_source, ad_targ, 45, ad_TRUE);
-	ad_target_ang = qc::ad_targangle (ad_source, ad_targ, 45.0f, 1.0f);
+	float ad_target_ang = qc::ad_targangle (ad_source, ad_targ, 45.0f, 1.0f);
 	// if (ad_target_ang > 270) return ad_TARGET_RIGHT;
 	if (ad_target_ang > 270.0f)
 	{
@@ -1063,9 +1050,8 @@ void ad_ai_forward (Ent self, float ad_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_forward);
-	glm::vec3 ad_before;
 	// local vector ad_before = self.origin; // QVR: (VR_MeleeSpace_Step: fight.qc)
-	ad_before = self->origin;
+	glm::vec3 ad_before = self->origin;
 	// ad_walkmove (self.angles_y, ad_dist);
 	qc::ad_walkmove (self, self->angles.y, ad_dist);
 	// if (time - self.vr_melee_time < 0.25) { self.vr_melee_time = time; VR_MeleeSpace_Step(ad_before); } // QVR: a step in a swing
@@ -1146,9 +1132,8 @@ float ad_FacingIdeal (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_FacingIdeal);
-	float ad_delta;
 	// ad_delta = ad_anglemod(self.angles_y - self.ideal_yaw);
-	ad_delta = qc::ad_anglemod (self->angles.y - self->ideal_yaw);
+	float ad_delta = qc::ad_anglemod (self->angles.y - self->ideal_yaw);
 	// if (ad_delta > 45 && ad_delta < 315) return ad_FALSE;
 	if ((ad_delta > 45.0f) && (ad_delta < 315.0f))
 	{
@@ -1193,7 +1178,6 @@ void ad_ai_charge (Ent self, float ad_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_charge);
-	glm::vec3 ad_before;
 	// self.vr_melee_time = time; // QVR: kept out of the player's head meanwhile (vr_enemy_melee_space)
 	self.set (&qfields::vr_melee_time, G->time);
 	// VR_MeleeArc_TurnBegin(); // AD support: melee arc: the swing's turn held, ai_face's and movetogoal's step's (fight.qc)
@@ -1201,7 +1185,7 @@ void ad_ai_charge (Ent self, float ad_dist)
 	// ad_ai_face ();
 	qc::ad_ai_face (self);
 	// local vector ad_before = self.origin; // QVR: (VR_MeleeSpace_Step: fight.qc)
-	ad_before = self->origin;
+	glm::vec3 ad_before = self->origin;
 	// ad_movetogoal (ad_dist);
 	qc::ad_movetogoal (self, ad_dist);
 	// VR_MeleeArc_TurnEnd(); // AD support: (melee arc)
@@ -1216,11 +1200,10 @@ void ad_ai_chargenoturn (Ent self, float ad_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_chargenoturn);
-	glm::vec3 ad_before;
 	// self.vr_melee_time = time; // QVR: kept out of the player's head meanwhile (vr_enemy_melee_space)
 	self.set (&qfields::vr_melee_time, G->time);
 	// local vector ad_before = self.origin;
-	ad_before = self->origin;
+	glm::vec3 ad_before = self->origin;
 	// VR_MeleeArc_TurnBegin(); // AD support: melee arc: movetogoal's step turns it too (fight.qc)
 	qc::VR_MeleeArc_TurnBegin (self);
 	// ad_movetogoal (ad_dist);
@@ -1237,8 +1220,6 @@ void ad_ai_charge_side (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_charge_side);
-	float ad_heading;
-	glm::vec3 ad_dtemp;
 	// self.vr_melee_time = time; // QVR: kept out of the player's head meanwhile (vr_enemy_melee_space)
 	self.set (&qfields::vr_melee_time, G->time);
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
@@ -1250,9 +1231,9 @@ void ad_ai_charge_side (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_dtemp = self.enemy.origin - (30 * v_right);
-	ad_dtemp = E (self->enemy)->origin - (30.0f * G->v_right);
+	glm::vec3 ad_dtemp = E (self->enemy)->origin - (30.0f * G->v_right);
 	// ad_heading = vectoyaw(ad_dtemp - self.origin);
-	ad_heading = bi::vectoyaw (ad_dtemp - self->origin);
+	float ad_heading = bi::vectoyaw (ad_dtemp - self->origin);
 	// ad_dtemp = self.origin; // QVR: (VR_MeleeSpace_Step: fight.qc)
 	ad_dtemp = self->origin;
 	// ad_walkmove(ad_heading, 20);
@@ -1267,8 +1248,6 @@ void ad_ai_charge_front (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_charge_front);
-	float ad_heading;
-	glm::vec3 ad_before;
 	// self.vr_melee_time = time; // QVR: kept out of the player's head meanwhile (vr_enemy_melee_space)
 	self.set (&qfields::vr_melee_time, G->time);
 	// VR_MeleeArc_TurnBegin(); ad_ai_face(); VR_MeleeArc_TurnEnd(); // AD support: melee arc: the swing's turn held (fight.qc)   // Turn towards enemy first
@@ -1278,9 +1257,9 @@ void ad_ai_charge_front (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_heading = vectoyaw(self.enemy.origin - self.origin);
-	ad_heading = bi::vectoyaw (E (self->enemy)->origin - self->origin);
+	float ad_heading = bi::vectoyaw (E (self->enemy)->origin - self->origin);
 	// local vector ad_before = self.origin; // QVR: (VR_MeleeSpace_Step: fight.qc)
-	ad_before = self->origin;
+	glm::vec3 ad_before = self->origin;
 	// ad_walkmove(ad_heading, 10);
 	qc::ad_walkmove (self, ad_heading, 10.0f);
 	// VR_MeleeSpace_Step(ad_before);
@@ -1428,9 +1407,8 @@ void ad_ai_run_backward (Ent self, float ad_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_run_backward);
-	int t0;
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin) + 180;
-	t0 = QI (bi::vectoyaw (E (self->enemy)->origin - self->origin) + 180.0f);
+	int t0 = QI (bi::vectoyaw (E (self->enemy)->origin - self->origin) + 180.0f);
 	self.set (&qfields::ideal_yaw, QF (t0));
 	// ChangeYaw ();
 	bi::ChangeYaw ();
@@ -1449,14 +1427,12 @@ float ad_ai_foundbreakable (Ent ad_source, Ent ad_targ, float ad_ignorenoshoot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_foundbreakable);
-	float t1;
-	float t0;
 	// if (ad_targ.ad_classtype == ad_CT_FUNCBREAK || ad_targ.ad_classtype == ad_CT_FUNCBREAKMDL) {
 	if ((E (ad_targ)->ad_classtype == qk::ad_CT_FUNCBREAK) || (E (ad_targ)->ad_classtype == qk::ad_CT_FUNCBREAKMDL))
 	{
 		// if (ad_source.flags & ad_FL_MONSTER && ad_targ.spawnflags & ad_BREAK_NOMONSTER) return ad_FALSE;
-		t0 = (float)((int)E (ad_source)->flags & (int)qk::FL_MONSTER);
-		t1 = t0 != 0.0f;
+		float t0 = (float)((int)E (ad_source)->flags & (int)qk::FL_MONSTER);
+		float t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
 			t1 = (float)((int)E (ad_targ)->spawnflags & (int)qk::ad_BREAK_NOMONSTER);
@@ -1492,16 +1468,14 @@ float ad_ai_tracebreakable (Ent self, float ad_tracedist, float ad_traceang)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_tracebreakable);
-	float ad_mon_height;
-	glm::vec3 ad_spot1, ad_spot2;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_spot1 = self.origin;
-	ad_spot1 = self->origin;
+	glm::vec3 ad_spot1 = self->origin;
 	// ad_mon_height = (self.maxs_z - self.mins_z) * ad_traceang;
-	ad_mon_height = (self->maxs.z - self->mins.z) * ad_traceang;
+	float ad_mon_height = (self->maxs.z - self->mins.z) * ad_traceang;
 	// ad_spot2 = ad_spot1 + (v_forward * ad_tracedist);
-	ad_spot2 = ad_spot1 + (G->v_forward * ad_tracedist);
+	glm::vec3 ad_spot2 = ad_spot1 + (G->v_forward * ad_tracedist);
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self);
 	bi::traceline (ad_spot1, ad_spot2, 0.0f, self);
 	// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) return ad_TRUE;
@@ -1580,11 +1554,10 @@ void ad_ai_damagebreakable (float ad_brkdmg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_damagebreakable);
-	float ad_ldmg, t0;
 	// ad_ldmg = (random() + random() + random()) * ad_brkdmg;
-	t0 = qbi::random ();
+	float t0 = qbi::random ();
 	t0 = t0 + qbi::random ();
-	ad_ldmg = (t0 + qbi::random ()) * ad_brkdmg;
+	float ad_ldmg = (t0 + qbi::random ()) * ad_brkdmg;
 	// if (ad_ai_tracebreakable(ad_BRKTRACE_DIST, ad_BRKTRACE_ANG)) {
 	if (qc::ad_ai_tracebreakable (game::self (), qk::ad_BRKTRACE_DIST, qk::ad_BRKTRACE_ANG) != 0.0f)
 	{
@@ -1624,14 +1597,13 @@ void ad_CheckBlockedBreakable (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CheckBlockedBreakable);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float ad_brklen, t0;
 	// if (time < self.ad_attack_finished) return;
 	if (G->time < self->ad_attack_finished)
 	{
 		return;
 	}
 	// if (self.ad_th_melee && !self.ad_meleerange)
-	t0 = self->ad_th_melee.bits ();
+	float t0 = self->ad_th_melee.bits ();
 	if (QI (t0))
 	{
 		t1 = !self->ad_meleerange;
@@ -1648,7 +1620,7 @@ void ad_CheckBlockedBreakable (Ent self)
 		if (qc::ad_ai_foundbreakable (self, G->trace_ent, 0.0f) != 0.0f)
 		{
 			// ad_brklen = fabs(vlen(self.origin - trace_endpos));
-			ad_brklen = qbi::fabs (qbi::vlen (self->origin - G->trace_endpos));
+			float ad_brklen = qbi::fabs (qbi::vlen (self->origin - G->trace_endpos));
 			// if (self.ad_attack_explosive && trace_ent.ad_brktrigmissile) {
 			if (self->ad_attack_explosive && E (G->trace_ent)->ad_brktrigmissile)
 			{
@@ -1687,24 +1659,22 @@ float ad_ai_checkmelee (Ent self, float ad_attackdist, float ad_attackzaxis)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_checkmelee);
-	float ad_delta, ad_zdiff;
-	glm::vec3 ad_spot1, ad_spot2;
 	// if (ad_attackzaxis <= 0) ad_attackzaxis = ad_MONAI_MELEEZAXIS;
 	if (ad_attackzaxis <= 0.0f)
 	{
 		ad_attackzaxis = qk::ad_MONAI_MELEEZAXIS;
 	}
 	// ad_spot1 = ad_SUB_orgEnemyTarget();
-	ad_spot1 = qc::ad_SUB_orgEnemyTarget (self);
+	glm::vec3 ad_spot1 = qc::ad_SUB_orgEnemyTarget (self);
 	// ad_spot2 = self.origin;
-	ad_spot2 = self->origin;
+	glm::vec3 ad_spot2 = self->origin;
 	// ad_zdiff = fabs(ad_spot1_z - ad_spot2_z);
-	ad_zdiff = qbi::fabs (ad_spot1.z - ad_spot2.z);
+	float ad_zdiff = qbi::fabs (ad_spot1.z - ad_spot2.z);
 	// ad_spot1_z = ad_spot2_z = 0;    // Flatten Z axis before vector length
 	ad_spot2.z = 0.0f;
 	ad_spot1.z = 0.0f;
 	// ad_delta = vlen(ad_spot1 - ad_spot2);  // Calculate vector distance
-	ad_delta = qbi::vlen (ad_spot1 - ad_spot2);
+	float ad_delta = qbi::vlen (ad_spot1 - ad_spot2);
 	// if (ad_delta <= VR_MeleeReach(ad_attackdist) && ad_zdiff <= ad_MONAI_MELEEZAXIS) return ad_TRUE;
 	if ((ad_delta <= qc::VR_MeleeReach (self, ad_attackdist)) && (ad_zdiff <= qk::ad_MONAI_MELEEZAXIS))
 	{
@@ -1719,8 +1689,6 @@ void ad_ai_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_melee);
-	float ad_ldmg;
-	int t0;
 	// self.vr_melee_time = time; // QVR: kept out of the player's head meanwhile (vr_enemy_melee_space)
 	game::self ().set (&qfields::vr_melee_time, G->time);
 	// if (!self.enemy) return;   // removed before stroke
@@ -1745,9 +1713,9 @@ void ad_ai_melee ()
 		return;
 	}
 	// ad_ldmg = (random() + random() + random()) * 3;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
+	float ad_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -1784,8 +1752,6 @@ void ad_ai_meleesmash (float ad_dmg_multiplier)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_meleesmash);
-	float ad_ldmg;
-	int t0;
 	// self.vr_melee_time = time; // QVR: kept out of the player's head meanwhile (vr_enemy_melee_space)
 	game::self ().set (&qfields::vr_melee_time, G->time);
 	// if (!self.enemy) return;      // removed before stroke
@@ -1815,9 +1781,9 @@ void ad_ai_meleesmash (float ad_dmg_multiplier)
 		ad_dmg_multiplier = ad_dmg_multiplier * 2.0f;
 	}
 	// ad_ldmg = (random() + random() + random()) * ad_dmg_multiplier;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = (QF (t0) + qbi::random ()) * ad_dmg_multiplier;
+	float ad_ldmg = (QF (t0) + qbi::random ()) * ad_dmg_multiplier;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -1860,8 +1826,6 @@ void ad_ai_melee_side ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_melee_side);
-	float ad_ldmg;
-	int t0;
 	// if (!self.enemy) return; // removed before stroke
 	if (!E (G->self)->enemy)
 	{
@@ -1886,9 +1850,9 @@ void ad_ai_melee_side ()
 		return;
 	}
 	// ad_ldmg = (random() + random() + random()) * 3;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
+	float ad_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -1953,9 +1917,6 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ai_shockwave);
-	float ad_vdist, ad_vpercent, ad_vdamage, ad_vpart, ad_impzdiff, t1;
-	int ad_swave, ad_sjump, t2;
-	glm::vec3 ad_impact, ad_fvel, v0;
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, ad_CHAN_WEAPON, self.ad_meleehitsound, 1, ad_ATTN_IDLE);
@@ -1963,24 +1924,21 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 	// makevectors (self.angles);
 	bi::makevectors (E (G->self)->angles);
 	// ad_impact = self.origin + ad_attack_vector(ad_imp_vec);
-	v0 = E (G->self)->origin;
-	ad_impact = v0 + qc::ad_attack_vector (ad_imp_vec);
+	glm::vec3 v0 = E (G->self)->origin;
+	glm::vec3 ad_impact = v0 + qc::ad_attack_vector (ad_imp_vec);
 	// ad_sjump = findradius(ad_impact, ad_imp_radius);
 	// (AD's own walk of the shared chain: one that blows up in it cuts the rest off, as in AD)
 	SharedChain inRange (ad_impact, ad_imp_radius);
-	ad_sjump = inRange.next ();
+	int ad_sjump = inRange.next ();
 	// while(ad_sjump) {
-	for (;;)
+	while (frame.turn () && ad_sjump)
 	{
-		frame.loop ();
-		if (!ad_sjump)
-			break;
 		// if (ad_sjump != self) {
 		if (ad_sjump != G->self.ofs ())
 		{
 			// if (ad_sjump.flags & ad_FL_CLIENT && ad_sjump.ad_moditems & ad_IT_ARTBLASTBELT)
-			t1 = (float)((int)E (ad_sjump)->flags & (int)qk::FL_CLIENT);
-			t2 = QI (t1 != 0.0f);
+			float t1 = (float)((int)E (ad_sjump)->flags & (int)qk::FL_CLIENT);
+			int t2 = QI (t1 != 0.0f);
 			if (t2)
 			{
 				t2 = QI ((float)((int)E (ad_sjump)->ad_moditems & (int)qk::ad_IT_ARTBLASTBELT));
@@ -2024,16 +1982,16 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 							    (E (ad_sjump)->ad_classgroup == qk::ad_CG_BREAKABLE))
 							{
 								// ad_impzdiff = fabs(ad_sjump.origin_z - ad_impact_z);
-								ad_impzdiff = qbi::fabs (E (ad_sjump)->origin.z - ad_impact.z);
+								float ad_impzdiff = qbi::fabs (E (ad_sjump)->origin.z - ad_impact.z);
 								// if (ad_impzdiff < ad_MONAI_IMPACTZAXIS) {
 								if (ad_impzdiff < qk::ad_MONAI_IMPACTZAXIS)
 								{
 									// ad_vdist = vlen(ad_sjump.origin - ad_impact);
-									ad_vdist = qbi::vlen (E (ad_sjump)->origin - ad_impact);
+									float ad_vdist = qbi::vlen (E (ad_sjump)->origin - ad_impact);
 									// ad_vpercent = 1 - (ad_vdist / ad_imp_radius);
-									ad_vpercent = 1.0f - (ad_vdist / ad_imp_radius);
+									float ad_vpercent = 1.0f - (ad_vdist / ad_imp_radius);
 									// ad_vdamage = rint(ad_imp_damage * ad_vpercent);
-									ad_vdamage = qbi::rint (ad_imp_damage * ad_vpercent);
+									float ad_vdamage = qbi::rint (ad_imp_damage * ad_vpercent);
 									// if (ad_sjump.ad_classgroup == ad_CG_BREAKABLE) {
 									if (E (ad_sjump)->ad_classgroup == qk::ad_CG_BREAKABLE)
 									{
@@ -2075,8 +2033,8 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 									// makevectors(self.angles);
 									bi::makevectors (E (G->self)->angles);
 									// ad_fvel = (v_forward * (ad_imp_forward * ad_vpercent)) + (v_up * (ad_imp_up * ad_vpercent));
-									ad_fvel = (G->v_forward * (ad_imp_forward * ad_vpercent)) +
-									          (G->v_up * (ad_imp_up * ad_vpercent));
+									glm::vec3 ad_fvel = (G->v_forward * (ad_imp_forward * ad_vpercent)) +
+									                    (G->v_up * (ad_imp_up * ad_vpercent));
 									// ad_sjump.velocity = ad_sjump.velocity + ad_fvel;
 									Ent (ad_sjump).set (&qfields::velocity, E (ad_sjump)->velocity + ad_fvel);
 									// ad_sjump.flags = ad_sjump.flags - (ad_sjump.flags & ad_FL_ONGROUND);
@@ -2095,7 +2053,7 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 	}
 	// }
 	// ad_swave = spawn();
-	ad_swave = bi::spawn ().ofs ();
+	int ad_swave = bi::spawn ().ofs ();
 	// ad_swave.mdl = ad_MODEL_PROJ_RINGSHOCK;
 	Ent (ad_swave).set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_RINGSHOCK));
 	// setmodel(ad_swave,ad_swave.mdl);
@@ -2115,7 +2073,7 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 	// ad_swave.ltime = ad_swave.nextthink;
 	Ent (ad_swave).set (&qfields::ltime, E (ad_swave)->nextthink);
 	// ad_vpart = 64 + rint(random()*64);
-	ad_vpart = 64.0f + qbi::rint (qbi::random () * 64.0f);
+	float ad_vpart = 64.0f + qbi::rint (qbi::random () * 64.0f);
 	// ad_particle_explode(ad_impact, ad_vpart, 0.5, ad_PARTICLE_BURST_FIRE, ad_PARTICLE_BURST_SHOCKWAVE);
 	qc::ad_particle_explode (game::self (), ad_impact, ad_vpart, 0.5f, qk::ad_PARTICLE_BURST_FIRE, qk::ad_PARTICLE_BURST_SHOCKWAVE);
 	// };

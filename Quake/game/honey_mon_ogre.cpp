@@ -145,13 +145,12 @@ void monster_ogre_marksman (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_ogre_marksman);
 	float t1 = F (77501); // (read before written on a path: the VM's slot)
-	float honeyMap, t0;
 	if (qc::VR_HUM_Replace (armed::ogreMarksman) != 0.0f)
 	{
 		return; // VR: an armed ogre (vr_agogre: vr_humrepl.cpp)
 	}
 	// float honeyMap = !MG_WorldCampaign() && (cvar_hget(cvarh_vr_honey_context) || VR_GameUtil_InHoneyMap());
-	t0 = !qc::MG_WorldCampaign ();
+	float t0 = !qc::MG_WorldCampaign ();
 	if (QI (t0))
 	{
 		t1 = qbi::cvar_hget (G->cvarh_vr_honey_context);
@@ -161,7 +160,7 @@ void monster_ogre_marksman (Ent self)
 		}
 		t1 = t1 || F (OFS_RETURN);
 	}
-	honeyMap = t0 && t1;
+	float honeyMap = t0 && t1;
 	// if(!honeyMap || !VR_Has("progs/mogre.mdl") || !VR_Has("progs/s_light2.spr"))
 	if ((!honeyMap || !qc::VR_Has (qstr::progs_mogre_mdl)) || !qc::VR_Has (qstr::progs_s_light2_spr))
 	{
@@ -187,7 +186,7 @@ void ogre_crown_update (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_crown_update);
 	float tm, overshoot;
-	glm::vec3 ogr_org, ogr_ang, offs;
+	glm::vec3 offs;
 	// if(self.owner.enemy){     tm = 3;        offs = '4 4 32';    overshoot = 40;}
 	if (E (self->owner)->enemy)
 	{
@@ -203,7 +202,7 @@ void ogre_crown_update (Ent self)
 		overshoot = 8.0f;
 		// ogr_ang = '0 0 0';
 	}
-	ogr_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ogr_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ogr_ang_x = (4 * random()) - 2;
 	ogr_ang.x = (4.0f * qbi::random ()) - 2.0f;
 	// if(self.owner.enemy)    ogr_ang_y = self.owner.angles_y + ((40 * random()) - 20);
@@ -217,7 +216,7 @@ void ogre_crown_update (Ent self)
 		ogr_ang.y = (self->angles.y + ((20.0f * qbi::random ()) - 10.0f)) + 180.0f;
 		// ogr_org = self.owner.origin + ogre_crownheight;
 	}
-	ogr_org = E (self->owner)->origin + qk::ogre_crownheight;
+	glm::vec3 ogr_org = E (self->owner)->origin + qk::ogre_crownheight;
 	// ogr_org_x = ogr_org_x + (random() * offs_x) - (offs_x / 2);
 	ogr_org.x = (ogr_org.x + (qbi::random () * offs.x)) - (offs.x / 2.0f);
 	// ogr_org_y = ogr_org_y + (random() * offs_y) - (offs_y / 2);
@@ -234,7 +233,6 @@ void ogre_spawncrown (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_spawncrown);
-	int tf;
 	// if(!VR_IsHoneyMarksman(self)) return;
 	if (!QI (qc::VR_IsHoneyMarksman (self)))
 	{
@@ -246,7 +244,7 @@ void ogre_spawncrown (Ent self)
 		return;
 	}
 	// tf = spawn();
-	tf = bi::spawn ().ofs ();
+	int tf = bi::spawn ().ofs ();
 	// tf.owner = self;
 	Ent (tf).set (&qfields::owner, self);
 	// tf.alpha = 0.6;
@@ -273,9 +271,8 @@ void ogre_crown_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_crown_die);
-	int tf;
 	// tf = self.trigger_field;
-	tf = self->trigger_field.ofs ();
+	int tf = self->trigger_field.ofs ();
 	// if(tf == world)
 	if (tf == G->world.ofs ())
 	{

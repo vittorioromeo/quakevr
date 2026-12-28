@@ -157,13 +157,12 @@ void MG3_CT_Total ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_Total);
-	int p;
 	// dprint(sprintf("mg3ctest: total %g/%g\n", vr_test_pass, vr_test_fail));
 	bi::dprint (bi::sprintf (qstr::mg3ctest_total_g_g_nl, G->vr_test_pass, G->vr_test_fail));
 	// mg3ct_step = 0;
 	G->mg3ct_step = 0.0f;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p) p.flags = p.flags - (p.flags & FL_GODMODE);
 	if (p)
 	{
@@ -178,13 +177,11 @@ Ent MG3_CT_Chthon ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_Chthon);
 	float t0 = F (86366); // (read before written on a path: the VM's slot)
-	int e;
 	// entity e = find(world, classname, "monster_boss");
-	e = bi::find (G->world, fld::classname, qstr::monster_boss).ofs ();
+	int e = bi::find (G->world, fld::classname, qstr::monster_boss).ofs ();
 	// while(e && !e.mg3_chthon) e = find(e, classname, "monster_boss");
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		if (e)
 		{
 			t0 = !E (e)->mg3_chthon;
@@ -203,18 +200,13 @@ float MG3_CT_CountClass (Str xClass)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_CountClass);
-	float n;
-	int e;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// entity e = find(world, classname, xClass);
-	e = bi::find (G->world, fld::classname, xClass).ofs ();
+	int e = bi::find (G->world, fld::classname, xClass).ofs ();
 	// while(e) { n++; e = find(e, classname, xClass); }
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		n = n + 1.0f;
 		e = bi::find (Ent (e), fld::classname, xClass).ofs ();
 	}
@@ -228,22 +220,17 @@ float MG3_CT_CountWave (Str xPrefix)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_CountWave);
 	float t1 = F (86387); // (read before written on a path: the VM's slot)
-	float n, len, t0;
-	int e;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// float len = strlen(xPrefix);
-	len = bi::strlen (xPrefix);
+	float len = bi::strlen (xPrefix);
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.movetype == MOVETYPE_PUSH && substring(e.targetname, 0, len) == xPrefix && (e.state == STATE_UP || e.state == STATE_TOP))
-		t0 = E (e)->movetype == qk::MOVETYPE_PUSH;
+		float t0 = E (e)->movetype == qk::MOVETYPE_PUSH;
 		if (QI (t0))
 		{
 			t1 = QCPP_SEQ (bi::substring (E (e)->targetname, 0.0f, len).id (), xPrefix);
@@ -316,9 +303,8 @@ void MG3_CT_Target (Str xName, game::Fn xUse)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_Target);
-	int t;
 	// entity t = find(world, targetname, xName);
-	t = bi::find (G->world, fld::targetname, xName).ofs ();
+	int t = bi::find (G->world, fld::targetname, xName).ofs ();
 	// if(!t) { t = spawn(); t.classname = "mg3ct_target"; t.targetname = xName; t.use = xUse; }
 	if (!t)
 	{
@@ -335,7 +321,6 @@ void MG3_CT_Hit (Ent c, Ent p, float xDamage, float xLightning)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_Hit);
-	float w1, w2;
 	// if(!xLightning) { T_Damage(c, p, p, xDamage); return; }
 	if (!QI (xLightning))
 	{
@@ -343,8 +328,8 @@ void MG3_CT_Hit (Ent c, Ent p, float xDamage, float xLightning)
 		return;
 	}
 	// float w1 = p.weapon, w2 = p.weapon2;
-	w1 = E (p)->weapon;
-	w2 = E (p)->weapon2;
+	float w1 = E (p)->weapon;
+	float w2 = E (p)->weapon2;
 	// p.weapon = p.weapon2 = WID_LIGHTNING;
 	p.set (&qfields::weapon2, 11.0f);
 	p.set (&qfields::weapon, 11.0f);
@@ -366,23 +351,19 @@ void MG3_CT_WaveReport (Str xPrefix)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_WaveReport);
 	float t1 = F (86387); // (read before written on a path: the VM's slot)
-	float nAlive, nWaiting, nDead, nRest, len, dTop, dBottom, dMoving, t0;
-	int e;
+	float t0;
 	// float nAlive = 0, nWaiting = 0, nDead = 0, nRest = 0;
-	nAlive = 0.0f;
-	nWaiting = 0.0f;
-	nDead = 0.0f;
-	nRest = 0.0f;
+	float nAlive = 0.0f;
+	float nWaiting = 0.0f;
+	float nDead = 0.0f;
+	float nRest = 0.0f;
 	// float len = strlen(xPrefix);
-	len = bi::strlen (xPrefix);
+	float len = bi::strlen (xPrefix);
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(substring(e.targetname, 0, len) == xPrefix)
 		if (QCPP_SEQ (bi::substring (E (e)->targetname, 0.0f, len).id (), xPrefix))
 		{
@@ -421,17 +402,14 @@ void MG3_CT_WaveReport (Str xPrefix)
 	}
 	// }
 	// float dTop = 0, dBottom = 0, dMoving = 0;
-	dTop = 0.0f;
-	dBottom = 0.0f;
-	dMoving = 0.0f;
+	float dTop = 0.0f;
+	float dBottom = 0.0f;
+	float dMoving = 0.0f;
 	// e = nextent(world);
 	e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.movetype == MOVETYPE_PUSH && substring(e.targetname, 0, len) == xPrefix)
 		t0 = E (e)->movetype == qk::MOVETYPE_PUSH;
 		if (QI (t0))
@@ -472,16 +450,13 @@ void MG3_CT_Report ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_Report);
-	float t90;
-	float t0, t1, t2, t3, t4;
-	int c;
 	// dprint(sprintf("mg3ctest: report map %s campaign %g data %g skill %g serverflags %g\n", mapname, cvar_hget(cvarh_vr_campaign),
 	// MG3_Chthon_Available(), skill, serverflags));
-	t0 = qbi::cvar_hget (G->cvarh_vr_campaign);
-	t90 = qc::MG3_Chthon_Available ();
+	float t0 = qbi::cvar_hget (G->cvarh_vr_campaign);
+	float t90 = qc::MG3_Chthon_Available ();
 	bi::dprint (bi::sprintf (qstr::mg3ctest_report_map_s_campaign_g, G->mapname, t0, t90, G->skill, G->serverflags));
 	// entity c = MG3_CT_Chthon();
-	c = qc::MG3_CT_Chthon ().ofs ();
+	int c = qc::MG3_CT_Chthon ().ofs ();
 	// if(c)
 	if (c)
 	{
@@ -498,11 +473,11 @@ void MG3_CT_Report ()
 	// MG3_CT_CountClass("info_boss_teleport_first"), MG3_CT_CountClass("info_boss_teleport_second"),
 	t0 = qc::MG3_CT_CountClass (qstr::info_boss_teleport_first);
 	// MG3_CT_CountClass("info_boss_teleport_boss"), MG3_CT_CountClass("trigger_boss_teleport"),
-	t1 = qc::MG3_CT_CountClass (qstr::info_boss_teleport_second);
-	t2 = qc::MG3_CT_CountClass (qstr::info_boss_teleport_boss);
+	float t1 = qc::MG3_CT_CountClass (qstr::info_boss_teleport_second);
+	float t2 = qc::MG3_CT_CountClass (qstr::info_boss_teleport_boss);
 	// MG3_CT_CountClass("item_artifact_lavasuit"), MG3_CT_CountClass("trigger_music")));
-	t3 = qc::MG3_CT_CountClass (qstr::trigger_boss_teleport);
-	t4 = qc::MG3_CT_CountClass (qstr::item_artifact_lavasuit);
+	float t3 = qc::MG3_CT_CountClass (qstr::trigger_boss_teleport);
+	float t4 = qc::MG3_CT_CountClass (qstr::item_artifact_lavasuit);
 	bi::dprint (
 	    bi::sprintf (qstr::mg3ctest_points_first_g_second_g, t0, t1, t2, t3, t4, qc::MG3_CT_CountClass (qstr::trigger_music)));
 	// if(MG3_CT_Chthon()) { MG3_CT_WaveReport("rein1"); MG3_CT_WaveReport("lavaman3"); MG3_CT_WaveReport("lavaman4"); }
@@ -558,12 +533,12 @@ float MG3_CT_Fraction (float k)
 void MG3_CT_DriveFit (Ent c, Ent p)
 {
 	QCPP_ENTERF (9329);
-	float h, h2, t0;
+	float t0;
 	// if(mg3ct_k == 1)
 	if (G->mg3ct_k == 1.0f)
 	{
 		// float h = c.health;
-		h = E (c)->health;
+		float h = E (c)->health;
 		// MG3_CT_Hit(c, p, 100, FALSE);
 		qc::MG3_CT_Hit (c, p, 100.0f, 0.0f);
 		// VR_Test_Check(h - c.health == 80 * ((MG3_Campaign() && (serverflags & MG3_SF_BN_ACTIVE)) ? 0.8 : 1),
@@ -590,7 +565,7 @@ void MG3_CT_DriveFit (Ent c, Ent p)
 	bi::sprintf (qstr::fit_g_at_g_of_g, G->mg3ct_k, E (c)->health, E (c)->max_health, E (c)->frame);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// float h2 = c.health;
-	h2 = E (c)->health;
+	float h2 = E (c)->health;
 	// MG3_CT_Hit(c, p, 100, TRUE);
 	qc::MG3_CT_Hit (c, p, 100.0f, 1.0f);
 	// VR_Test_Check(c.health == h2, "nothing during it");
@@ -605,13 +580,11 @@ float MG3_CT_Zone (Ent c, glm::vec3 at)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_Zone);
-	float f;
-	glm::vec3 a, b;
 	// vector a = at + v_forward * 300, b = at - v_forward * 64;
-	a = at + (G->v_forward * 300.0f);
-	b = at - (G->v_forward * 64.0f);
+	glm::vec3 a = at + (G->v_forward * 300.0f);
+	glm::vec3 b = at - (G->v_forward * 64.0f);
 	// float f = hitmodel_segment(c, a, b, 0, HITCLASS_GUNS);
-	f = bi::hitmodel_segment (c, a, b, 0.0f, qk::HITCLASS_GUNS);
+	float f = bi::hitmodel_segment (c, a, b, 0.0f, qk::HITCLASS_GUNS);
 	// if(f < 0) return -2;
 	if (f < 0.0f)
 	{
@@ -626,29 +599,27 @@ void MG3_CT_AfterFit (Ent c, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_AfterFit);
-	float k, h, bn, zh, zb, t0;
-	int lm;
 	// float k = mg3ct_k;
-	k = G->mg3ct_k;
+	float k = G->mg3ct_k;
 	// VR_Test_Check(c.wait == k, sprintf("phase %g after fit %g", c.wait, k));
-	t0 = E (c)->wait == k;
+	float t0 = E (c)->wait == k;
 	bi::sprintf (qstr::phase_g_after_fit_g, E (c)->wait, k);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// if(k == 1)
 	if (k == 1.0f)
 	{
 		// float h = c.health;
-		h = E (c)->health;
+		float h = E (c)->health;
 		// MG3_CT_Hit(c, p, 100, TRUE);
 		qc::MG3_CT_Hit (c, p, 100.0f, 1.0f);
 		// float bn = (MG3_Campaign() && (serverflags & MG3_SF_BN_ACTIVE)) ? 0.8 : 1;
-		bn = qc::MG3_Campaign () && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE) ? 0.800000012f : 1.0f;
+		float bn = qc::MG3_Campaign () && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE) ? 0.800000012f : 1.0f;
 		// VR_Test_Check(h - c.health == 100 * bn, sprintf("the lightning gun's bolt of 100: %g (whole)", h - c.health));
 		t0 = (h - E (c)->health) == (100.0f * bn);
 		bi::sprintf (qstr::the_lightning_gun_s_bolt_of, h - E (c)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// entity lm = spawn();
-		lm = bi::spawn ().ofs ();
+		int lm = bi::spawn ().ofs ();
 		// lm.classname = "monster_lava_man";
 		Ent (lm).set (&qfields::classname, qstr::monster_lava_man);
 		// h = c.health;
@@ -668,11 +639,11 @@ void MG3_CT_AfterFit (Ent c, Ent p)
 		// PositionalHead(c);
 		qc::PositionalHead (c);
 		// float zh = MG3_CT_Zone(c, c.origin + v_forward * xHeadForward + '0 0 1' * xHeadUp);
-		zh = qc::MG3_CT_Zone (c,
-		                      (E (c)->origin + (G->v_forward * G->xHeadForward)) +
-		                          (glm::vec3 (0.0f, 0.0f, 1.0f) * G->xHeadUp));
+		float zh = qc::MG3_CT_Zone (c,
+		                            (E (c)->origin + (G->v_forward * G->xHeadForward)) +
+		                                (glm::vec3 (0.0f, 0.0f, 1.0f) * G->xHeadUp));
 		// float zb = MG3_CT_Zone(c, c.origin + '0 0 140');
-		zb = qc::MG3_CT_Zone (c, E (c)->origin + glm::vec3 (0.0f, 0.0f, 140.0f));
+		float zb = qc::MG3_CT_Zone (c, E (c)->origin + glm::vec3 (0.0f, 0.0f, 140.0f));
 		// VR_Test_Check(zh == 1 && zb == 0, sprintf("a shot at his head: zone %g; at his chest: %g (1 head, 0 body, 2 limbs)", zh, zb));
 		t0 = (zh == 1.0f) && (zb == 0.0f);
 		bi::sprintf (qstr::a_shot_at_his_head_zone, zh, zb);
@@ -722,10 +693,9 @@ void MG3_CT_FightStep (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_FightStep);
-	float near_, near2, t0;
-	int c, pt, bp, pt2, w, c2;
+	float t0;
 	// entity c = mg3ct_c;
-	c = G->mg3ct_c.ofs ();
+	int c = G->mg3ct_c.ofs ();
 	// if(mg3ct_step == 10) // waiting for him to be ready for fit mg3ct_k
 	if (G->mg3ct_step == 10.0f)
 	{
@@ -834,15 +804,12 @@ void MG3_CT_FightStep (Ent p)
 	if (G->mg3ct_step == 13.0f)
 	{
 		// entity pt = find(world, classname, "info_boss_teleport_first");
-		pt = bi::find (G->world, fld::classname, qstr::info_boss_teleport_first).ofs ();
+		int pt = bi::find (G->world, fld::classname, qstr::info_boss_teleport_first).ofs ();
 		// float near = 0;
-		near_ = 0.0f;
+		float near_ = 0.0f;
 		// while(pt) { if(vlen(p.origin - pt.origin) < 64) near = 1; pt = find(pt, classname, "info_boss_teleport_first"); }
-		for (;;)
+		while (frame.turn () && pt)
 		{
-			frame.loop ();
-			if (!pt)
-				break;
 			if (qbi::vlen (E (p)->origin - E (pt)->origin) < 64.0f)
 			{
 				near_ = 1.0f;
@@ -869,7 +836,7 @@ void MG3_CT_FightStep (Ent p)
 	if (G->mg3ct_step == 14.0f)
 	{
 		// entity bp = find(world, classname, "info_boss_teleport_boss");
-		bp = bi::find (G->world, fld::classname, qstr::info_boss_teleport_boss).ofs ();
+		int bp = bi::find (G->world, fld::classname, qstr::info_boss_teleport_boss).ofs ();
 		// if(c.think == SUB_Null)
 		t0 = E (c)->think == game::Fn (fnum::SUB_Null);
 		if (QI (t0))
@@ -898,15 +865,12 @@ void MG3_CT_FightStep (Ent p)
 		bi::sprintf (qstr::n1f_s_on_he_rose_at, G->time - G->mg3ct_waited, E (c)->origin);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// entity pt2 = find(world, classname, "info_boss_teleport_second");
-		pt2 = bi::find (G->world, fld::classname, qstr::info_boss_teleport_second).ofs ();
+		int pt2 = bi::find (G->world, fld::classname, qstr::info_boss_teleport_second).ofs ();
 		// float near2 = 0;
-		near2 = 0.0f;
+		float near2 = 0.0f;
 		// while(pt2) { if(vlen(p.origin - pt2.origin) < 96) near2 = 1; pt2 = find(pt2, classname, "info_boss_teleport_second"); }
-		for (;;)
+		while (frame.turn () && pt2)
 		{
-			frame.loop ();
-			if (!pt2)
-				break;
 			if (qbi::vlen (E (p)->origin - E (pt2)->origin) < 96.0f)
 			{
 				near2 = 1.0f;
@@ -928,7 +892,7 @@ void MG3_CT_FightStep (Ent p)
 	if ((G->mg3ct_step == 15.0f) || (G->mg3ct_step == 16.0f))
 	{
 		// string w = (mg3ct_step == 15) ? "lavaman3" : "lavaman4";
-		w = G->mg3ct_step == 15.0f ? qstr::lavaman3.id () : qstr::lavaman4.id ();
+		int w = G->mg3ct_step == 15.0f ? qstr::lavaman3.id () : qstr::lavaman4.id ();
 		// mg3ct_n2 = MG3_CT_CountWave(w);
 		G->mg3ct_n2 = qc::MG3_CT_CountWave (Str (w));
 		// VR_Test_Check(mg3ct_n2 > mg3ct_n, sprintf("wave%g: %g of %s's doors open (%g before)", mg3ct_step - 13, mg3ct_n2, w, mg3ct_n));
@@ -1023,7 +987,7 @@ void MG3_CT_FightStep (Ent p)
 			// mg3ct_used = 0;
 			G->mg3ct_used = 0.0f;
 			// entity c2 = MG3_CT_Spawn(p, 600);
-			c2 = qc::MG3_CT_Spawn (p, 600.0f).ofs ();
+			int c2 = qc::MG3_CT_Spawn (p, 600.0f).ofs ();
 			// c2.target = "mg3ct_used";
 			Ent (c2).set (&qfields::target, qstr::mg3ct_used);
 			// mg3ct_c = c2;
@@ -1095,11 +1059,10 @@ Ent MG3_CT_Spawn (Ent p, float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_Spawn);
-	int m;
 	// makevectors('0 1 0' * p.v_angle_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_angle.y);
 	// entity m = VR_Test_Spawn(p, 50, p.origin + v_forward * xDist, -1);
-	m = qc::VR_Test_Spawn (p, 50.0f, E (p)->origin + (G->v_forward * xDist), -1.0f).ofs ();
+	int m = qc::VR_Test_Spawn (p, 50.0f, E (p)->origin + (G->v_forward * xDist), -1.0f).ofs ();
 	// if(!m)
 	if (!m)
 	{
@@ -1120,11 +1083,8 @@ void MG3_CT_AnywhereStep (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_AnywhereStep);
-	float t1;
-	float h, t0;
-	int c;
 	// entity c = mg3ct_c;
-	c = G->mg3ct_c.ofs ();
+	int c = G->mg3ct_c.ofs ();
 	// if(mg3ct_step == 1)
 	if (G->mg3ct_step == 1.0f)
 	{
@@ -1162,8 +1122,8 @@ void MG3_CT_AnywhereStep (Ent p)
 		// VR_Test_Check(total_monsters == mg3ct_t + 1, "counted");
 		qc::VR_Test_Check (float (G->total_monsters == (G->mg3ct_t + 1.0f)), qstr::counted);
 		// VR_Test_Check(PositionalHead(c) && xHeadUp == 240 && xHeadForward == 80 && VR_Decap_HeadModel(c) == "",
-		t0 = qc::PositionalHead (Ent (c)) && (G->xHeadUp == 240.0f);
-		t1 = G->xHeadForward == 80.0f;
+		float t0 = qc::PositionalHead (Ent (c)) && (G->xHeadUp == 240.0f);
+		float t1 = G->xHeadForward == 80.0f;
 		// "his head zone (80 forward, 240 up); no head to cut off");
 		qc::VR_Test_Check (float (t0 && t1 && QCPP_SEQ (qc::VR_Decap_HeadModel (Ent (c)), qstr::empty)),
 		                   qstr::his_head_zone_80_forward_240);
@@ -1185,7 +1145,7 @@ void MG3_CT_AnywhereStep (Ent p)
 		                          (E (c)->frame < 17.0f) && (E (c)->enemy == p)),
 		                   qstr::woken_at_you_rising_12000_health);
 		// float h = c.health;
-		h = E (c)->health;
+		float h = E (c)->health;
 		// MG3_CT_Hit(c, p, 100, TRUE);
 		qc::MG3_CT_Hit (Ent (c), p, 100.0f, 1.0f);
 		// VR_Test_Check(c.health == h, "nothing while he rises");
@@ -1209,12 +1169,10 @@ void MG3_CT_MapStep (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CT_MapStep);
 	float t1;
-	float t0;
-	int c, tb, trig, m;
 	// entity c = mg3ct_c;
-	c = G->mg3ct_c.ofs ();
+	int c = G->mg3ct_c.ofs ();
 	// if(mg3ct_step == 30)
-	t0 = G->mg3ct_step == 30.0f;
+	float t0 = G->mg3ct_step == 30.0f;
 	if (QI (t0))
 	{
 		// c = MG3_CT_Chthon();
@@ -1243,7 +1201,7 @@ void MG3_CT_MapStep (Ent p)
 		}
 		qc::VR_Test_Check (float (t0 && t1), qstr::n4_4_1_teleport_points);
 		// entity tb = find(world, classname, "trigger_boss_teleport");
-		tb = bi::find (G->world, fld::classname, qstr::trigger_boss_teleport).ofs ();
+		int tb = bi::find (G->world, fld::classname, qstr::trigger_boss_teleport).ofs ();
 		// VR_Test_Check(tb && (tb.spawnflags & 1) && tb.targetname == "tele", "trigger_boss_teleport (BOSS) on the countdown's end");
 		if (tb)
 		{
@@ -1257,7 +1215,7 @@ void MG3_CT_MapStep (Ent p)
 		bi::sprintf (qstr::g_lava_suits_of_the_map, F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// entity trig = find(world, target, "chthon_count");
-		trig = bi::find (G->world, fld::target, qstr::chthon_count).ofs ();
+		int trig = bi::find (G->world, fld::target, qstr::chthon_count).ofs ();
 		// VR_Test_Check(trig != world, "the trigger that wakes him");
 		qc::VR_Test_Check (float (trig != G->world.ofs ()), qstr::the_trigger_that_wakes_him);
 		// if(!c || !trig) { MG3_CT_Total(); return; }
@@ -1291,7 +1249,7 @@ void MG3_CT_MapStep (Ent p)
 		}
 		qc::VR_Test_Check (float (t0 && t1), qstr::the_trigger_woke_him_at_you);
 		// entity m = find(world, classname, "trigger_music");
-		m = bi::find (G->world, fld::classname, qstr::trigger_music).ofs ();
+		int m = bi::find (G->world, fld::classname, qstr::trigger_music).ofs ();
 		// VR_Test_Check(m && m.sounds == 12, sprintf("the music: track %g", m.sounds));
 		if (m)
 		{
@@ -1316,17 +1274,16 @@ void MG3_ChthonTestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ChthonTestFrame);
-	float request, ternary;
-	int os, oo, oa, p, pl, oldself, oldother, oldact;
+	float ternary;
 	// if(mg3ct_step && time >= mg3ct_next)
 	if (G->mg3ct_step && (G->time >= G->mg3ct_next))
 	{
 		// entity os = self, oo = other, oa = activator;
-		os = G->self.ofs ();
-		oo = G->other.ofs ();
-		oa = G->activator.ofs ();
+		int os = G->self.ofs ();
+		int oo = G->other.ofs ();
+		int oa = G->activator.ofs ();
 		// entity p = VR_Player();
-		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// if(!p) mg3ct_step = 0;
 		if (!p)
 		{
@@ -1353,7 +1310,7 @@ void MG3_ChthonTestFrame ()
 		G->activator = Ent (oa);
 	}
 	// float request = cvar_hget(cvarh_vr_mg3_ctest);
-	request = qbi::cvar_hget (G->cvarh_vr_mg3_ctest);
+	float request = qbi::cvar_hget (G->cvarh_vr_mg3_ctest);
 	// if(!request) return;
 	if (!QI (request))
 	{
@@ -1362,16 +1319,16 @@ void MG3_ChthonTestFrame ()
 	// cvar_set("vr_mg3_ctest", "0");
 	bi::cvar_set (qstr::vr_mg3_ctest, qstr::n0);
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!pl) return;
 	if (!pl)
 	{
 		return;
 	}
 	// entity oldself = self, oldother = other, oldact = activator;
-	oldself = G->self.ofs ();
-	oldother = G->other.ofs ();
-	oldact = G->activator.ofs ();
+	int oldself = G->self.ofs ();
+	int oldother = G->other.ofs ();
+	int oldact = G->activator.ofs ();
 	// if(request == 1) MG3_CT_Report();
 	if (request == 1.0f)
 	{

@@ -450,7 +450,6 @@ void ad_func_door_secret ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_door_secret);
-	float t1;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
@@ -571,7 +570,7 @@ void ad_func_door_secret ()
 	// self.ad_bsporigin = ad_TRUE;
 	game::self ().set (&qfields::ad_bsporigin, 1.0f);
 	// self.mdl = self.model;
-	t1 = QF (QCPP_ADDRESS (G->self, fld::mdl, 522327));
+	float t1 = QF (QCPP_ADDRESS (G->self, fld::mdl, 522327));
 	QCPP_STOREP (QI (t1), E (G->self)->model);
 	// self.mangle = self.angles;
 	game::self ().set (&qfields::mangle, E (G->self)->angles);
@@ -595,8 +594,7 @@ void ad_func_door_secret ()
 	// if(self.yaw_speed <=0) self.yaw_speed = self.speed;
 	if (E (G->self)->yaw_speed <= 0.0f)
 	{
-		t1 = QF (QCPP_ADDRESS (G->self, fld::yaw_speed, 522353));
-		QCPP_STOREP (QI (t1), QI (E (G->self)->speed));
+		QSETF (G->self, fld::yaw_speed, 522353, E (G->self)->speed);
 	}
 	// if (!self.wait) self.wait = 5;  // 5 seconds before closing
 	if (!QI (E (G->self)->wait))

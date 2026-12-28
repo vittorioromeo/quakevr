@@ -52,9 +52,8 @@ void exploder_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::exploder_fire);
-	int t0;
 	// temp = self;
-	t0 = G->self.ofs ();
+	int t0 = G->self.ofs ();
 	// activator = other;
 	G->activator = G->other;
 	// SUB_UseTargets();
@@ -167,7 +166,7 @@ void multi_exploder_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::multi_exploder_fire);
-	int t0, expl;
+	int t0;
 	// self.nextthink = time + self.wait;
 	game::self ().set (&qfields::nextthink, G->time + E (G->self)->wait);
 	// if(self.state == 0)
@@ -197,7 +196,7 @@ void multi_exploder_fire ()
 		return;
 	}
 	// expl = spawn();
-	expl = bi::spawn ().ofs ();
+	int expl = bi::spawn ().ofs ();
 	// expl.owner = self.owner;
 	Ent (expl).set (&qfields::owner, E (G->self)->owner);
 	// expl.dmg = self.dmg;
@@ -247,9 +246,8 @@ void multi_explosion (glm::vec3 loc, float rad, float damage, float dur, float p
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::multi_explosion);
-	int t0;
 	// temp = self;
-	t0 = G->self.ofs ();
+	int t0 = G->self.ofs ();
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// self.origin = loc;

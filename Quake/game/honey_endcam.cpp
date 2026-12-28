@@ -83,7 +83,6 @@ void clear_idlescale ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::clear_idlescale);
-	int p;
 	// endcam.pos1_x = cvar_hget(cvarh_v_iyaw_level);
 	QSETF (G->endcam, fld::pos1_x, 394830, qbi::cvar_hget (G->cvarh_v_iyaw_level));
 	// endcam.pos1_y = cvar_hget(cvarh_v_iroll_level);
@@ -91,13 +90,10 @@ void clear_idlescale ()
 	// endcam.pos1_z = cvar_hget(cvarh_v_ipitch_level);
 	QSETF (G->endcam, fld::pos1_z, 394838, qbi::cvar_hget (G->cvarh_v_ipitch_level));
 	// p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while (p != world)
-	for (;;)
+	while (frame.turn () && (p != G->world.ofs ()))
 	{
-		frame.loop ();
-		if (!(p != G->world.ofs ()))
-			break;
 		// stuffcmd(p, "v_iyaw_level 0\nv_iroll_level 0\nv_ipitch_level 0\n");
 		qc::stuffcmd (Ent (p), qstr::v_iyaw_level_0_nl_v);
 		// p = VR_NextPlayer(p);
@@ -112,15 +108,11 @@ void reset_idlescale ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::reset_idlescale);
-	int p;
 	// p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while (p != world)
-	for (;;)
+	while (frame.turn () && (p != G->world.ofs ()))
 	{
-		frame.loop ();
-		if (!(p != G->world.ofs ()))
-			break;
 		// stuffcmd(p, "v_iyaw_level ");
 		qc::stuffcmd (Ent (p), qstr::v_iyaw_level);
 		// stuffcmd_float(p, endcam.pos1_x);
@@ -174,19 +166,15 @@ void endcam_cutscene ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::endcam_cutscene);
-	glm::vec3 v0;
 	// other = VR_Player();
 	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 	// while (other != world)
-	for (;;)
+	while (frame.turn () && (G->other != G->world))
 	{
-		frame.loop ();
-		if (!(G->other != G->world))
-			break;
 		// other.view_ofs = '0 0 0';
 		G->other.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// other.angles = other.v_angle = endcam.mangle;
-		v0 = E (G->endcam)->mangle;
+		glm::vec3 v0 = E (G->endcam)->mangle;
 		G->other.set (&qfields::v_angle, v0);
 		G->other.set (&qfields::angles, v0);
 		// other.fixangle = TRUE;        // turn this way immediately
@@ -232,11 +220,8 @@ void execute_endcam ()
 	// other = VR_Player();
 	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 	// while (other != world)
-	for (;;)
+	while (frame.turn () && (G->other != G->world))
 	{
-		frame.loop ();
-		if (!(G->other != G->world))
-			break;
 		// other.movetype = MOVETYPE_NOCLIP;
 		G->other.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		// other = VR_NextPlayer(other);
@@ -291,9 +276,8 @@ void func_slide_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_slide_think);
-	glm::vec3 tdest;
 	// tdest = self.origin + self.movedir;
-	tdest = self->origin + self->movedir;
+	glm::vec3 tdest = self->origin + self->movedir;
 	// SUB_CalcMove(tdest, self.speed, func_slide_done);
 	qc::SUB_CalcMove (self, tdest, self->speed, game::Fn (fnum::func_slide_done));
 	// }
@@ -425,9 +409,8 @@ void func_slide_repeating_done ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_slide_repeating_done);
-	int oself;
 	// oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// if(self.enemy){
 	if (E (G->self)->enemy)
 	{
@@ -454,13 +437,12 @@ void func_slide_repeating (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_slide_repeating);
-	glm::vec3 org;
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// org = self.origin + self.pos1;
-	org = self->origin + self->pos1;
+	glm::vec3 org = self->origin + self->pos1;
 	// setorigin(self, org);
 	bi::setorigin (self, org);
 	// setmodel(self, self.model);

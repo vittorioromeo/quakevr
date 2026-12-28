@@ -146,8 +146,6 @@ void dog_bite ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dog_bite);
-	float ldmg;
-	int t0;
 	[[maybe_unused]] glm::vec3 delta;
 	// if(!self.enemy)
 	if (!E (G->self)->enemy)
@@ -172,9 +170,9 @@ void dog_bite ()
 		return;
 	}
 	// ldmg = (random() + random() + random()) * 8;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ldmg = (QF (t0) + qbi::random ()) * 8.0f;
+	float ldmg = (QF (t0) + qbi::random ()) * 8.0f;
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// };
@@ -185,7 +183,6 @@ void Dog_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Dog_JumpTouch);
-	float ldmg;
 	// if(self.health <= 0)
 	if (E (G->self)->health <= 0.0f)
 	{
@@ -199,7 +196,7 @@ void Dog_JumpTouch ()
 		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
 			// ldmg = 10 + 10*random();
-			ldmg = 10.0f + (10.0f * qbi::random ());
+			float ldmg = 10.0f + (10.0f * qbi::random ());
 			// VR_MeleeBlow_Leap(); // QVR: (printed: vr_enemy_melee_arc_debug)
 			qc::VR_MeleeBlow_Leap (game::self ());
 			// T_Damage(other, self, self, ldmg);
@@ -385,8 +382,6 @@ float CheckDogJump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckDogJump);
-	float d;
-	glm::vec3 dist;
 	// if(self.origin_z + self.mins_z > self.enemy.origin_z + self.enemy.mins_z
 	// + 0.75 * self.enemy.size_z)
 	if ((self->origin.z + self->mins.z) >
@@ -404,11 +399,11 @@ float CheckDogJump (Ent self)
 		return 0.0f;
 	}
 	// dist = self.enemy.origin - self.origin;
-	dist = E (self->enemy)->origin - self->origin;
+	glm::vec3 dist = E (self->enemy)->origin - self->origin;
 	// dist_z = 0;
 	dist.z = 0.0f;
 	// d = vlen(dist);
-	d = qbi::vlen (dist);
+	float d = qbi::vlen (dist);
 	// if(d < 80)
 	if (d < 80.0f)
 	{

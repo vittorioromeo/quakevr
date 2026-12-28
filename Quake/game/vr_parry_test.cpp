@@ -63,17 +63,15 @@ void VR_Parry_DragonObserve (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Parry_DragonObserve);
-	float t0, t2, t3;
 	int t4;
-	int m, t1;
 	// entity m = self.owner;
-	m = self->owner.ofs ();
+	int m = self->owner.ofs ();
 	// m.vr_parry_stagger_until == 0, m.dragonAttacking, m.movetarget == self,
-	t0 = E (m)->vr_parry_stagger_until == 0.0f;
-	t1 = QI (E (m)->movetarget == self);
+	float t0 = E (m)->vr_parry_stagger_until == 0.0f;
+	int t1 = QI (E (m)->movetarget == self);
 	// m.origin != self.pos1, m.nextthink > 0 && m.think != SUB_Null));
-	t2 = qvne (E (m)->origin, self->pos1);
-	t3 = E (m)->nextthink > 0.0f;
+	float t2 = qvne (E (m)->origin, self->pos1);
+	float t3 = E (m)->nextthink > 0.0f;
 	if (QI (t3))
 	{
 		t4 = QI (E (m)->think != game::Fn (fnum::SUB_Null));
@@ -90,11 +88,8 @@ void VR_Parry_DragonTest ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Parry_DragonTest);
-	float t92;
-	float first;
-	int p, route;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!p || !fileexists("progs/dragon.mdl"))
 	if (QCPP_ENOT (p) || !bi::fileexists (qstr::progs_dragon_mdl))
 	{
@@ -125,7 +120,7 @@ void VR_Parry_DragonTest ()
 	// self.dragonAttacking = TRUE;
 	game::self ().set (&qfields::dragonAttacking, 1.0f);
 	// entity route = spawn();
-	route = bi::spawn ().ofs ();
+	int route = bi::spawn ().ofs ();
 	// route.classname = "vr_parry_dragon_route";
 	Ent (route).set (&qfields::classname, qstr::vr_parry_dragon_route);
 	// setorigin(route, self.origin + '0 300 0');
@@ -135,7 +130,7 @@ void VR_Parry_DragonTest ()
 	// route.think = VR_Parry_DragonObserve;
 	Ent (route).set (&qfields::think, game::Fn (fnum::VR_Parry_DragonObserve));
 	// route.nextthink = time + min(3, max(0.1, cvar_hget(cvarh_vr_parry_stagger))) + 0.2;
-	t92 = qbi::min_ (3.0f, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_parry_stagger)));
+	float t92 = qbi::min_ (3.0f, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_parry_stagger)));
 	Ent (route).set (&qfields::nextthink, (G->time + t92) + 0.200000003f);
 	// self.movetarget = route;
 	game::self ().set (&qfields::movetarget, Ent (route));
@@ -152,7 +147,7 @@ void VR_Parry_DragonTest ()
 	// route.pos1 = self.origin;
 	Ent (route).set (&qfields::pos1, E (G->self)->origin);
 	// float first = p.health;
-	first = E (p)->health;
+	float first = E (p)->health;
 	// dragon_tail_touch(); // another damaging callback in the very same frame
 	qc::dragon_tail_touch ();
 	// dragon_tail();
@@ -173,9 +168,8 @@ void VR_Parry_DragonSwing (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Parry_DragonSwing);
-	int p;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!p || !fileexists("progs/dragon.mdl"))
 	if (QCPP_ENOT (p) || !bi::fileexists (qstr::progs_dragon_mdl))
 	{
@@ -223,10 +217,9 @@ void VR_Parry_SameCallbackTest ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Parry_SameCallbackTest);
-	float first, restored, t0;
-	int p, beforeSelf, t1;
+	int t1;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(!p)
 	if (!p)
 	{
@@ -258,7 +251,7 @@ void VR_Parry_SameCallbackTest ()
 	// p.health = 500;
 	Ent (p).set (&qfields::health, 500.0f);
 	// entity beforeSelf = self;
-	beforeSelf = G->self.ofs ();
+	int beforeSelf = G->self.ofs ();
 	// v_forward = '1 2 3';
 	G->v_forward = glm::vec3 (1.0f, 2.0f, 3.0f);
 	// v_right = '4 5 6';
@@ -268,16 +261,17 @@ void VR_Parry_SameCallbackTest ()
 	// T_Damage(p, self, self, 10);
 	qc::T_Damage (Ent (p), G->self, G->self, 10.0f);
 	// float first = p.health;
-	first = E (p)->health;
+	float first = E (p)->health;
 	// float restored = self == beforeSelf && v_forward == '1 2 3' && v_right == '4 5 6' && v_up == '7 8 9';
-	restored = (G->self.ofs () == beforeSelf) && qveq (G->v_forward, glm::vec3 (1.0f, 2.0f, 3.0f)) &&
-	           qveq (G->v_right, glm::vec3 (4.0f, 5.0f, 6.0f)) && float (qveq (G->v_up, glm::vec3 (7.0f, 8.0f, 9.0f)));
+	float restored = (G->self.ofs () == beforeSelf) && qveq (G->v_forward, glm::vec3 (1.0f, 2.0f, 3.0f)) &&
+	                 qveq (G->v_right, glm::vec3 (4.0f, 5.0f, 6.0f)) &&
+	                 float (qveq (G->v_up, glm::vec3 (7.0f, 8.0f, 9.0f)));
 	// T_Damage(p, self, self, 10);
 	qc::T_Damage (Ent (p), G->self, G->self, 10.0f);
 	// T_Damage(p, self, self, 10);
 	qc::T_Damage (Ent (p), G->self, G->self, 10.0f);
 	// first, p.health, restored, self.think == VR_Parry_Recover || self.vr_knockdown != 0));
-	t0 = E (G->self)->think == game::Fn (fnum::VR_Parry_Recover);
+	float t0 = E (G->self)->think == game::Fn (fnum::VR_Parry_Recover);
 	if (!QI (t0))
 	{
 		t1 = QI (E (G->self)->vr_knockdown != 0.0f);

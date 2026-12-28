@@ -257,7 +257,6 @@ void VR_AGDD_One (Ent g_, Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDD_One);
 	float ternary;
-	glm::vec3 at, hand;
 	// if(p.owner != g || p.classname != "vr_ag_weapon")
 	if ((E (p)->owner != g_) || QCPP_SNE (E (p)->classname, qstr::vr_ag_weapon))
 	{
@@ -267,7 +266,7 @@ void VR_AGDD_One (Ent g_, Ent p)
 		G->vr_agdd_badwhy = qstr::owner;
 	}
 	// vector at = weapondrawnpose(p, 0, 30);
-	at = bi::weapondrawnpose (p, 0.0f, 30.0f);
+	glm::vec3 at = bi::weapondrawnpose (p, 0.0f, 30.0f);
 	// vector hand = weapondrawnpose(g, p.vr_ag_left ? 1 : 0, 41);
 	if (E (p)->vr_ag_left != 0.0f)
 	{
@@ -277,7 +276,7 @@ void VR_AGDD_One (Ent g_, Ent p)
 	{
 		ternary = 0.0f;
 	}
-	hand = bi::weapondrawnpose (g_, ternary, 41.0f);
+	glm::vec3 hand = bi::weapondrawnpose (g_, ternary, 41.0f);
 	// if(p.nextthink < time - 0.1)
 	if (E (p)->nextthink < (G->time - 0.100000001f))
 	{
@@ -310,11 +309,10 @@ void VR_AGDD_Watch (Ent g_)
 	const FnFrame frame (fnum::VR_AGDD_Watch);
 	float t0 = F (87704); // (read before written on a path: the VM's slot)
 	float t1 = F (87717); // (read before written on a path: the VM's slot)
-	int a, b;
 	// entity a = g.vr_ag_prop;
-	a = E (g_)->vr_ag_prop.ofs ();
+	int a = E (g_)->vr_ag_prop.ofs ();
 	// entity b = g.vr_ag_prop2;
-	b = E (g_)->vr_ag_prop2.ofs ();
+	int b = E (g_)->vr_ag_prop2.ofs ();
 	// if((a && g.vr_ag_wid != a.weapon) || (b && g.vr_ag_wid2 != b.weapon) || (!a && b))
 	if (a)
 	{
@@ -377,13 +375,11 @@ void VR_AGDD_Phase (Str what, float ok)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDD_Phase);
-	int t90;
-	float t0, t1;
-	int head, ternary;
+	int ternary;
 	// string head = sprintf("dualdisarm %g (kind %g, %s) %s", vr_agdd_case, VR_AGDD_Kind(vr_agdd_case), VR_AGT_Name(VR_AGDD_Wid(vr_agdd_case)), what);
-	t0 = qc::VR_AGDD_Kind (G->vr_agdd_case);
-	t90 = qc::VR_AGT_Name (qc::VR_AGDD_Wid (G->vr_agdd_case)).id ();
-	head = bi::sprintf (qstr::dualdisarm_g_kind_g_s_s, G->vr_agdd_case, t0, QF (t90), what).id ();
+	float t0 = qc::VR_AGDD_Kind (G->vr_agdd_case);
+	int t90 = qc::VR_AGT_Name (qc::VR_AGDD_Wid (G->vr_agdd_case)).id ();
+	int head = bi::sprintf (qstr::dualdisarm_g_kind_g_s_s, G->vr_agdd_case, t0, QF (t90), what).id ();
 	// vr_agdd_bad ? sprintf(" (%s)", vr_agdd_badwhy) : ""), ok && vr_agdd_gap <= VR_AGDD_GAP && vr_agdd_bad == 0 && vr_agdd_undrawn < 15);
 	if (G->vr_agdd_bad != 0.0f)
 	{
@@ -395,7 +391,7 @@ void VR_AGDD_Phase (Str what, float ok)
 		ternary = qstr::empty.id ();
 	}
 	t0 = bi::sprintf (qstr::s_worst_gap_1f_undrawn_g, head, G->vr_agdd_gap, G->vr_agdd_undrawn, G->vr_agdd_bad, ternary).bits ();
-	t1 = (ok && (G->vr_agdd_gap <= qk::VR_AGDD_GAP)) && (G->vr_agdd_bad == 0.0f);
+	float t1 = (ok && (G->vr_agdd_gap <= qk::VR_AGDD_GAP)) && (G->vr_agdd_bad == 0.0f);
 	qc::VR_AGT_Check (Str (QI (t0)), float (t1 && (G->vr_agdd_undrawn < 15.0f)));
 	// vr_agdd_gap = 0;
 	G->vr_agdd_gap = 0.0f;
@@ -414,9 +410,8 @@ void VR_AGDD_Knock (Ent g_, float left)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDD_Knock);
 	int t1 = I (87717); // (read before written on a path: the VM's slot)
-	int ternary, t0;
 	// if(g.vr_ag_prop2 && (g.vr_ag_prop.vr_ag_left != left))
-	t0 = E (g_)->vr_ag_prop2.ofs ();
+	int t0 = E (g_)->vr_ag_prop2.ofs ();
 	if (t0)
 	{
 		t1 = QI (E (E (g_)->vr_ag_prop)->vr_ag_left != left);
@@ -429,7 +424,7 @@ void VR_AGDD_Knock (Ent g_, float left)
 	// makevectors('0 1 0' * g.angles_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
 	// VR_AG_DisarmBy(g, VR_AGDD_Method(vr_agdd_case) ? vr_agt_player : world, v_right * (left ? -1 : 1), 150, "the test's");
-	ternary = qc::VR_AGDD_Method (G->vr_agdd_case) != 0.0f ? G->vr_agt_player.ofs () : G->world.ofs ();
+	int ternary = qc::VR_AGDD_Method (G->vr_agdd_case) != 0.0f ? G->vr_agt_player.ofs () : G->world.ofs ();
 	qc::VR_AG_DisarmBy (g_, Ent (ternary), G->v_right * (left != 0.0f ? -1.0f : 1.0f), 150.0f, qstr::the_test_s);
 	// };
 }
@@ -439,20 +434,16 @@ void VR_AGDD_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDD_Frame);
-	float t91;
-	int t93;
 	float t2 = F (87718); // (read before written on a path: the VM's slot)
-	float c, ternary, t0;
-	int pl, g_, lw, ternary_77511, src, lh, t1;
-	glm::vec3 v0;
+	float t0;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player.ofs ();
+	int pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// float c = vr_agdd_case;
-	c = G->vr_agdd_case;
+	float c = G->vr_agdd_case;
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
-	t1 = QCPP_ADDRESS (pl, fld::flags, 736360);
+	int t1 = QCPP_ADDRESS (pl, fld::flags, 736360);
 	QCPP_STOREP (t1, QI ((float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET)));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
@@ -486,9 +477,9 @@ void VR_AGDD_Frame ()
 		bi::cvar_set (qstr::vr_agrunt_test_kind, Str (QI (bi::ftos (qc::VR_AGDD_Kind (c)).bits ())));
 		// vr_agt_grunt = VR_AGT_SpawnPair(VR_AGDD_Wid(c), VR_AGDD_Wid(c), VR_AGDD_Method(c) ? 60 : 200);
 		t0 = qc::VR_AGDD_Wid (c);
-		t91 = qc::VR_AGDD_Wid (c);
+		float t91 = qc::VR_AGDD_Wid (c);
 		t1 = QI (t91);
-		ternary = qc::VR_AGDD_Method (c) != 0.0f ? 60.0f : 200.0f;
+		float ternary = qc::VR_AGDD_Method (c) != 0.0f ? 60.0f : 200.0f;
 		G->vr_agt_grunt = qc::VR_AGT_SpawnPair (t0, QF (t1), ternary);
 		// vr_agaw_home = vr_agt_grunt.origin;
 		G->vr_agaw_home = E (G->vr_agt_grunt)->origin;
@@ -570,7 +561,7 @@ void VR_AGDD_Frame ()
 	if (G->vr_agt_step == 13.0f)
 	{
 		// entity lw = g.vr_ag_prop.vr_ag_left ? g.vr_ag_prop : world;
-		lw = E (E (g_)->vr_ag_prop)->vr_ag_left != 0.0f ? E (g_)->vr_ag_prop.ofs () : G->world.ofs ();
+		int lw = E (E (g_)->vr_ag_prop)->vr_ag_left != 0.0f ? E (g_)->vr_ag_prop.ofs () : G->world.ofs ();
 		// if(g.vr_ag_prop2 && g.vr_ag_prop2.vr_ag_left)
 		t0 = E (g_)->vr_ag_prop2.bits ();
 		if (QI (t0))
@@ -647,7 +638,7 @@ void VR_AGDD_Frame ()
 		if (E (g_)->vr_ag_tug_pl.ofs () != pl)
 		{
 			// vlen(pl.handpos - ((g.vr_ag_prop2 && g.vr_ag_prop2.vr_ag_left) ? g.vr_ag_prop2.origin : g.vr_ag_prop.origin))));
-			v0 = E (pl)->handpos;
+			glm::vec3 v0 = E (pl)->handpos;
 			t0 = E (g_)->vr_ag_prop2.bits ();
 			if (QI (t0))
 			{
@@ -697,7 +688,7 @@ void VR_AGDD_Frame ()
 		// vr_ag_tug_test_force = 0;
 		G->vr_ag_tug_test_force = 0.0f;
 		// VR_AGT_Print(sprintf("dualdisarm %g: tug over (%s): yours %s, it holds %s", c, vr_ag_tug_why, VR_AGT_Name(pl.weapon),
-		t93 = qc::VR_AGT_Name (E (pl)->weapon).id ();
+		int t93 = qc::VR_AGT_Name (E (pl)->weapon).id ();
 		// g.vr_ag_prop ? g.vr_ag_prop.netname : "nothing"));
 		qc::VR_AGT_Print (Str (
 		    QI (bi::sprintf (qstr::dualdisarm_g_tug_over_s_yours,
@@ -724,7 +715,7 @@ void VR_AGDD_Frame ()
 			return;
 		}
 		// VR_AGDD_Phase(sprintf("its left knocked out: holds %s%s (kept: %g)", g.vr_ag_prop ? g.vr_ag_prop.netname : "nothing", g.vr_ag_prop2 ? " and more" : "",
-		ternary_77511 = E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : qstr::nothing.id ();
+		int ternary_77511 = E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : qstr::nothing.id ();
 		// g.vr_ag_prop == vr_agdd_kept),
 		bi::sprintf (qstr::its_left_knocked_out_holds_s,
 		             ternary_77511,
@@ -765,7 +756,7 @@ void VR_AGDD_Frame ()
 				// pl.angles_y = pl.angles_y + 35;
 				QSETF (pl, fld::angles_y, 736708, E (pl)->angles.y + 35.0f);
 				// entity src = VR_AGT_Spawn(VR_AGDD_Wid(c), 60);
-				src = qc::VR_AGT_Spawn (qc::VR_AGDD_Wid (c), 60.0f).ofs ();
+				int src = qc::VR_AGT_Spawn (qc::VR_AGDD_Wid (c), 60.0f).ofs ();
 				// pl.angles_y = pl.angles_y - 35;
 				QSETF (pl, fld::angles_y, 736718, E (pl)->angles.y - 35.0f);
 				// vr_agdd_spare = VR_AG_DropHeld(src, '0 0 0');
@@ -791,7 +782,7 @@ void VR_AGDD_Frame ()
 			return;
 		}
 		// entity lh = g.vr_ag_prop.vr_ag_left ? g.vr_ag_prop : g.vr_ag_prop2;
-		lh = E (E (g_)->vr_ag_prop)->vr_ag_left != 0.0f ? E (g_)->vr_ag_prop.ofs () : E (g_)->vr_ag_prop2.ofs ();
+		int lh = E (E (g_)->vr_ag_prop)->vr_ag_left != 0.0f ? E (g_)->vr_ag_prop.ofs () : E (g_)->vr_ag_prop2.ofs ();
 		// if(!lh && VR_AGDD_Method(c))
 		t0 = QCPP_ENOT (lh);
 		if (QI (t0))

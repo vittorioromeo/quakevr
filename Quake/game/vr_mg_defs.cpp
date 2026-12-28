@@ -98,18 +98,16 @@ void MG_WorldFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_WorldFrame);
-	float t0;
-	int oself, ent;
 	// if(!MG_WorldCampaign()) return;
-	t0 = qc::MG_WorldCampaign ();
+	float t0 = qc::MG_WorldCampaign ();
 	if (!QI (t0))
 	{
 		return;
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// entity ent = nextent(world);
-	ent = bi::nextent (G->world).ofs ();
+	int ent = bi::nextent (G->world).ofs ();
 	// if(ent && !ent.MG_registered) ent = findflags(ent, MG_registered, 1);
 	if (ent)
 	{
@@ -120,11 +118,8 @@ void MG_WorldFrame ()
 		ent = bi::findflags (Ent (ent), fld::MG_registered, 1.0f).ofs ();
 	}
 	// while(ent) {
-	for (;;)
+	while (frame.turn () && ent)
 	{
-		frame.loop ();
-		if (!ent)
-			break;
 		// self = ent;
 		G->self = Ent (ent);
 		// ent = nextent(ent);

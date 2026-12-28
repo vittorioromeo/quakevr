@@ -113,14 +113,10 @@ float VR_ARK_PoolBit (float xIndex)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_PoolBit);
-	float i;
 	// for(float i = 0; i < ARK_POOL_N; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < qk::ARK_POOL_N))
 	{
-		frame.loop ();
-		if (!(i < qk::ARK_POOL_N))
-			break;
 		// if(xIndex == i) { return VR_ARK_PERKS[i].bit; }
 		if (xIndex == i)
 		{
@@ -138,14 +134,10 @@ float VR_ARK_IndexOf (float xBit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_IndexOf);
-	float i;
 	// for(float i = 0; i < ARK_POOL_N; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < qk::ARK_POOL_N))
 	{
-		frame.loop ();
-		if (!(i < qk::ARK_POOL_N))
-			break;
 		// if(VR_ARK_PERKS[i].bit == xBit) { return i; }
 		if (F (g::VR_ARK_PERKS_ + game::arrayIndex (i * 7.0f, 56)) == xBit)
 		{
@@ -163,9 +155,8 @@ game::Str VR_ARK_Name (float xBit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Name);
-	float i;
 	// float i = VR_ARK_IndexOf(xBit);
-	i = qc::VR_ARK_IndexOf (xBit);
+	float i = qc::VR_ARK_IndexOf (xBit);
 	// return i >= 0 ? VR_ARK_PERKS[i].name : "";
 	if (i >= 0.0f)
 	{
@@ -179,9 +170,8 @@ game::Str VR_ARK_What (float xBit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_What);
-	float i;
 	// float i = VR_ARK_IndexOf(xBit);
-	i = qc::VR_ARK_IndexOf (xBit);
+	float i = qc::VR_ARK_IndexOf (xBit);
 	// return i >= 0 ? VR_ARK_PERKS[i].what : "";
 	if (i >= 0.0f)
 	{
@@ -195,9 +185,8 @@ game::Str VR_ARK_Model (float xBit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Model);
-	float i;
 	// float i = VR_ARK_IndexOf(xBit);
-	i = qc::VR_ARK_IndexOf (xBit);
+	float i = qc::VR_ARK_IndexOf (xBit);
 	// return i >= 0 ? VR_ARK_PERKS[i].model : "";
 	if (i >= 0.0f)
 	{
@@ -211,14 +200,13 @@ glm::vec3 VR_ARK_Colour (float xBit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Colour);
-	float i, t0;
 	glm::vec3 v0;
 	// float i = VR_ARK_IndexOf(xBit);
-	i = qc::VR_ARK_IndexOf (xBit);
+	float i = qc::VR_ARK_IndexOf (xBit);
 	// return i >= 0 ? VR_ARK_PERKS[i].colour : '0.5 0.5 0.5';
 	if (i >= 0.0f)
 	{
-		t0 = (i * 7.0f) + 4.0f;
+		float t0 = (i * 7.0f) + 4.0f;
 		v0.x = F (g::VR_ARK_PERKS_ + game::arrayIndex (t0, 56));
 		v0.y = F (g::VR_ARK_PERKS_ + game::arrayIndex (t0 + 1.0f, 56));
 		v0.z = F (g::VR_ARK_PERKS_ + game::arrayIndex (t0 + 2.0f, 56));
@@ -241,9 +229,8 @@ float VR_ARK_Opt_Count ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Opt_Count);
-	float t0;
 	// return clamp(VR_ARENA_SkillWhole(cvar_hget(cvarh_vr_arena_perk_count) * VR_ARENA_Skill(0.75, 1.25, 1.5)), 1, ARK_POOL_N);
-	t0 = qbi::cvar_hget (G->cvarh_vr_arena_perk_count);
+	float t0 = qbi::cvar_hget (G->cvarh_vr_arena_perk_count);
 	F (OFS_PARM0) = qc::VR_ARENA_SkillWhole (t0 * qc::VR_ARENA_Skill (0.75f, 1.25f, 1.5f));
 	F (OFS_PARM1) = 1.0f;
 	F (OFS_PARM2) = qk::ARK_POOL_N;
@@ -284,23 +271,19 @@ float VR_ARK_CountTaken ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_CountTaken);
-	float n, i, t0;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// if(!VR_ARK_Running()) { return 0; }
 	if (!QI (qc::VR_ARK_Running ()))
 	{
 		return 0.0f;
 	}
 	// for(i = 0; i < ARK_POOL_N; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < qk::ARK_POOL_N))
 	{
-		frame.loop ();
-		if (!(i < qk::ARK_POOL_N))
-			break;
 		// if((ar_mgr.ark_taken & VR_ARK_PoolBit(i)) != 0) { n = n + 1; }
-		t0 = E (G->ar_mgr)->ark_taken;
+		float t0 = E (G->ar_mgr)->ark_taken;
 		if ((float)((int)t0 & (int)qc::VR_ARK_PoolBit (i)))
 		{
 			n = n + 1.0f;
@@ -326,7 +309,6 @@ float VR_ARK_Take (float xBit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Take);
-	float t0;
 	// if(!VR_ARK_Running()) { return FALSE; }
 	if (!QI (qc::VR_ARK_Running ()))
 	{
@@ -343,7 +325,7 @@ float VR_ARK_Take (float xBit)
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
 		// VR_ARK_CountTaken(), ARK_POOL_N));
-		t0 = qc::VR_ARK_Name (xBit).bits ();
+		float t0 = qc::VR_ARK_Name (xBit).bits ();
 		bi::dprint (bi::sprintf (qstr::arena_perks_s_taken_g_of, t0, qc::VR_ARK_CountTaken (), qk::ARK_POOL_N));
 	}
 	// return TRUE;
@@ -387,29 +369,25 @@ void VR_ARK_Choose (float xWave)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Choose);
-	float want, left, turn, n, i, bit;
 	// float want = VR_ARK_Opt_Count();
-	want = qc::VR_ARK_Opt_Count ();
+	float want = qc::VR_ARK_Opt_Count ();
 	// float left = VR_ARK_CountLeft();
-	left = qc::VR_ARK_CountLeft ();
+	float left = qc::VR_ARK_CountLeft ();
 	// float turn = VR_ARK_OfferTurn(xWave);
-	turn = qc::VR_ARK_OfferTurn (xWave);
+	float turn = qc::VR_ARK_OfferTurn (xWave);
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// if(want > left) { want = left; }
 	if (want > left)
 	{
 		want = left;
 	}
 	// for(i = 0; (i < ARK_POOL_N) && (n < want); i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < qk::ARK_POOL_N) && (n < want))
 	{
-		frame.loop ();
-		if (!((i < qk::ARK_POOL_N) && (n < want)))
-			break;
 		// float bit = VR_ARK_PoolBit(VR_ARENA_Mod(turn + i, ARK_POOL_N));
-		bit = qc::VR_ARK_PoolBit (qc::VR_ARENA_Mod (turn + i, qk::ARK_POOL_N));
+		float bit = qc::VR_ARK_PoolBit (qc::VR_ARENA_Mod (turn + i, qk::ARK_POOL_N));
 		// if(!VR_ARK_CanOffer(bit)) { continue; }
 		if (!QI (qc::VR_ARK_CanOffer (bit)))
 		{
@@ -434,7 +412,6 @@ void VR_ARK_Resume ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Resume);
-	float held;
 	// if(!ar_mgr) { return; }
 	if (!G->ar_mgr)
 	{
@@ -446,7 +423,7 @@ void VR_ARK_Resume ()
 		return;
 	}
 	// float held = time - ark_hold_at;
-	held = G->time - G->ark_hold_at;
+	float held = G->time - G->ark_hold_at;
 	// if(ar_rest_at > 0) { ar_rest_at = ar_rest_at + held; }
 	if (G->ar_rest_at > 0.0f)
 	{
@@ -543,7 +520,6 @@ void VR_ARK_Offer (float xWave)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Offer);
-	float t90;
 	// VR_ARK_CloseOffer();
 	qc::VR_ARK_CloseOffer ();
 	// ark_offer_n = 0;
@@ -586,7 +562,7 @@ void VR_ARK_Offer (float xWave)
 	// VR_ARK_Hold();
 	qc::VR_ARK_Hold ();
 	// dprint(sprintf("arena_perks: wave %g offers %g cards (%g perks left)\n", xWave, ark_offer_n, VR_ARK_CountLeft()));
-	t90 = qc::VR_ARK_CountLeft ();
+	float t90 = qc::VR_ARK_CountLeft ();
 	bi::dprint (bi::sprintf (qstr::arena_perks_wave_g_offers_g, xWave, G->ark_offer_n, t90));
 	// }
 }
@@ -677,37 +653,31 @@ float VR_ARK_CardPick (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_CardPick);
-	float t90;
-	float bit, t0;
-	int name, p, o;
 	// if(!ark_open || !ar_mgr) { return 0; }
 	if ((!G->ark_open) || QCPP_ENOT (G->ar_mgr))
 	{
 		return 0.0f;
 	}
 	// float bit = VR_ARK_CardBit(i);
-	bit = qc::VR_ARK_CardBit (i);
+	float bit = qc::VR_ARK_CardBit (i);
 	// if(bit == 0) { return 0; }
 	if (bit == 0.0f)
 	{
 		return 0.0f;
 	}
 	// string name = VR_ARK_Name(bit);
-	name = qc::VR_ARK_Name (bit).id ();
+	int name = qc::VR_ARK_Name (bit).id ();
 	// VR_ARK_Take(bit);
 	qc::VR_ARK_Take (bit);
 	// VR_ARK_CloseOffer();
 	qc::VR_ARK_CloseOffer ();
 	// entity p = VR_PlayerAlive();
-	p = qc::VR_PlayerAlive ().ofs ();
+	int p = qc::VR_PlayerAlive ().ofs ();
 	// entity o = VR_Player();
-	o = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int o = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(o)
-	for (;;)
+	while (frame.turn () && o)
 	{
-		frame.loop ();
-		if (!o)
-			break;
 		// if(o == p) { VR_ARENA_Show(o, sprintf("ARENA - %s taken\n\n%s\n", name, VR_ARK_What(bit)), AR_SAY); }
 		if (o == p)
 		{
@@ -731,8 +701,8 @@ float VR_ARK_CardPick (float i)
 		qc::stuffcmd (Ent (p), qstr::bf_nl);
 	}
 	// dprint(sprintf("arena_perks: %s chosen (card %g of %g, %g perks)\n", name, i + 1, ark_offer_n, VR_ARK_CountTaken()));
-	t0 = i + 1.0f;
-	t90 = qc::VR_ARK_CountTaken ();
+	float t0 = i + 1.0f;
+	float t90 = qc::VR_ARK_CountTaken ();
 	bi::dprint (bi::sprintf (qstr::arena_perks_s_chosen_card_g, name, t0, G->ark_offer_n, t90));
 	// return 1;
 	return 1.0f;
@@ -743,7 +713,6 @@ void VR_ARK_DebugOffer ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_DebugOffer);
-	float every;
 	// if(!VR_ARK_Running()) { dprint("arena_perks: no Survival Arena run here (not an arena map)\n"); return; }
 	if (!QI (qc::VR_ARK_Running ()))
 	{
@@ -759,7 +728,7 @@ void VR_ARK_DebugOffer ()
 		return;
 	}
 	// float every = max(1, VR_ARENA_BossEvery());
-	every = qbi::max_ (1.0f, qc::VR_ARENA_BossEvery ());
+	float every = qbi::max_ (1.0f, qc::VR_ARENA_BossEvery ());
 	// VR_ARK_Offer(max(every, ceil(max(ar_wave, 1) / every) * every));
 	qc::VR_ARK_Offer (qbi::max_ (every, qbi::ceil (qbi::max_ (G->ar_wave, 1.0f) / every) * every));
 	// }
@@ -822,15 +791,10 @@ void VR_ARK_SecondWind ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_SecondWind);
 	float t1 = F (87669); // (read before written on a path: the VM's slot)
-	float top, was, t0;
-	int p;
 	// for(p = VR_Player(); p; p = VR_NextPlayer(p))
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	for (;;)
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	while (frame.turn () && p)
 	{
-		frame.loop ();
-		if (!p)
-			break;
 		// if(!(p.flags & FL_CLIENT)) { continue; }
 		if (!QI ((float)((int)E (p)->flags & (int)qk::FL_CLIENT)))
 		{
@@ -838,16 +802,16 @@ void VR_ARK_SecondWind ()
 		}
 		else
 		{
-			top = qc::VR_MaxHealth (Ent (p)) + qk::ARK_WIND_HP;
+			float top = qc::VR_MaxHealth (Ent (p)) + qk::ARK_WIND_HP;
 			// if(p.max_health < top)
 			if (E (p)->max_health < top)
 			{
 				// float was = p.max_health;
-				was = E (p)->max_health;
+				float was = E (p)->max_health;
 				// p.max_health = top;
 				Ent (p).set (&qfields::max_health, top);
 				// if((was > 0) && (p.health > 0) && (p.health >= was)) { p.health = top; } // (full at the old top: 15 more)
-				t0 = was > 0.0f;
+				float t0 = was > 0.0f;
 				if (QI (t0))
 				{
 					t1 = E (p)->health > 0.0f;
@@ -876,18 +840,17 @@ float VR_ARK_TopUp (Ent p, float xAid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_TopUp);
-	float have, top, gave;
 	// float have = VR_AmmoUtil_GetAmmoCountByAmmoId(p, xAid);
-	have = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (p, xAid);
+	float have = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (p, xAid);
 	// float top = VR_MaxAmmo(p, xAid);
-	top = qc::VR_MaxAmmo (p, xAid);
+	float top = qc::VR_MaxAmmo (p, xAid);
 	// if(have >= top) { return 0; }
 	if (have >= top)
 	{
 		return 0.0f;
 	}
 	// float gave = min(ARK_QUART_AMMO, top - have);
-	gave = qbi::min_ (qk::ARK_QUART_AMMO, top - have);
+	float gave = qbi::min_ (qk::ARK_QUART_AMMO, top - have);
 	// VR_AmmoUtil_AddAmmoCountByAmmoId(p, xAid, gave);
 	qc::VR_AmmoUtil_AddAmmoCountByAmmoId (p, xAid, gave);
 	// return gave;
@@ -899,9 +862,8 @@ float VR_ARK_Quartermaster (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Quartermaster);
-	float gave;
 	// float gave = 0;
-	gave = 0.0f;
+	float gave = 0.0f;
 	// if(((p.items & IT_SHOTGUN) != 0) || ((p.items & IT_SUPER_SHOTGUN) != 0)) { gave = gave + VR_ARK_TopUp(p, AID_SHELLS); }
 	if ((float)((int)E (p)->items & (int)qk::IT_SHOTGUN) != 0.0f ||
 	    (float)((int)E (p)->items & (int)qk::IT_SUPER_SHOTGUN) != 0.0f)
@@ -952,8 +914,6 @@ void VR_ARK_WaveDone (float xWave)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_WaveDone);
-	float gave, living;
-	int p;
 	// if(!VR_ARK_Running()) { return; }
 	if (!QI (qc::VR_ARK_Running ()))
 	{
@@ -963,16 +923,13 @@ void VR_ARK_WaveDone (float xWave)
 	if ((float)((int)E (G->ar_mgr)->ark_taken & (int)qk::ARK_QUART) != 0.0f)
 	{
 		// float gave = 0;
-		gave = 0.0f;
+		float gave = 0.0f;
 		// float living = 0;
-		living = 0.0f;
+		float living = 0.0f;
 		// for(p = VR_Player(); p; p = VR_NextPlayer(p))
-		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-		for (;;)
+		int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		while (frame.turn () && p)
 		{
-			frame.loop ();
-			if (!p)
-				break;
 			// if(!(p.flags & FL_CLIENT)) { continue; }
 			if (!QI ((float)((int)E (p)->flags & (int)qk::FL_CLIENT)))
 			{
@@ -1010,7 +967,6 @@ void VR_ARK_Kill (Ent e, Ent by)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Kill);
-	float bits, before;
 	// if(!VR_ARK_Running()) { return; }
 	if (!QI (qc::VR_ARK_Running ()))
 	{
@@ -1022,7 +978,7 @@ void VR_ARK_Kill (Ent e, Ent by)
 		return;
 	}
 	// float bits = ar_mgr.ark_taken;
-	bits = E (G->ar_mgr)->ark_taken;
+	float bits = E (G->ar_mgr)->ark_taken;
 	// if(bits == 0) { return; }
 	if (bits == 0.0f)
 	{
@@ -1042,7 +998,7 @@ void VR_ARK_Kill (Ent e, Ent by)
 		// ar_mgr.ark_feed_at = time + ARK_FEED_GAP;
 		G->ar_mgr.set (&qfields::ark_feed_at, G->time + qk::ARK_FEED_GAP);
 		// float before = by.health;
-		before = E (by)->health;
+		float before = E (by)->health;
 		// VR_ARK_Heal(by, ARK_FEED_HP);
 		qc::VR_ARK_Heal (by, qk::ARK_FEED_HP);
 		// dprint(sprintf("arena_perks: Feeder: %g back for %s (%g health)\n", by.health - before, e.classname, by.health));
@@ -1057,7 +1013,6 @@ void VR_ARK_Decap (Ent e, Ent by, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Decap);
-	float before;
 	// if(!VR_ARK_Running()) { return; }
 	if (!QI (qc::VR_ARK_Running ()))
 	{
@@ -1074,7 +1029,7 @@ void VR_ARK_Decap (Ent e, Ent by, float)
 		return;
 	}
 	// float before = by.health;
-	before = E (by)->health;
+	float before = E (by)->health;
 	// VR_ARK_Heal(by, ARK_SNAP_HP);
 	qc::VR_ARK_Heal (by, qk::ARK_SNAP_HP);
 	// dprint(sprintf("arena_perks: Neck Snapper: %g back for %s (%g health)\n", by.health - before, e.classname, by.health));

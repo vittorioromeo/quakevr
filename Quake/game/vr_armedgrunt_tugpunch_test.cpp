@@ -66,15 +66,13 @@ void VR_AGTP_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGTP_Frame);
-	int t90;
 	float t3;
 	int t5 = I (87702); // (read before written on a path: the VM's slot)
-	int p, g_, ro, ternary_77506, t4;
-	glm::vec3 ds;
+	int t4;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// p.flags = p.flags | FL_GODMODE | FL_NOTARGET;
 	Ent (p).set (&qfields::flags, (float)((int)(float)((int)E (p)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET));
 	// if(vr_agt_step == 0)
@@ -157,7 +155,7 @@ void VR_AGTP_Frame ()
 		// makevectors('0 1 0' * p.angles_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 		// VR_AGTP_Xyz(vr_agtp_mid - v_right * 28)));
-		t90 = qc::VR_AGTP_Xyz (G->vr_agtp_mid - (G->v_right * 28.0f)).id ();
+		int t90 = qc::VR_AGTP_Xyz (G->vr_agtp_mid - (G->v_right * 28.0f)).id ();
 		bi::localcmd (bi::sprintf (qstr::vr_mock_hand_glide_0_nl, QF (t90)));
 		// vr_agt_step = 4;
 		G->vr_agt_step = 4.0f;
@@ -192,14 +190,14 @@ void VR_AGTP_Frame ()
 		bi::sprintf (qstr::tugpunch_no_tug_ik_stretch_before, G->vr_agtp_s0);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->vr_agtp_s0 == 1.0f));
 		// vector ds = weapondrawnpose(g, cVR_MainHand, 39);
-		ds = bi::weapondrawnpose (Ent (g_), qk::cVR_MainHand, 39.0f);
+		glm::vec3 ds = bi::weapondrawnpose (Ent (g_), qk::cVR_MainHand, 39.0f);
 		// "the held point %.2f units from your hand (%.2f without)", g.vr_agk_tugw, vr_agk_tugs, ds_x, ds_y, ds_z),
 		bi::sprintf (qstr::tugpunch_the_tug_s_arm_stretch, E (g_)->vr_agk_tugw, G->vr_agk_tugs, ds.x, ds.y, ds.z);
 		// g.vr_agk_tugw > 0.99 && ds_x > 1 && ds_y < ds_z);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))),
 		                  float ((E (g_)->vr_agk_tugw > 0.99000001f) && (ds.x > 1.0f) && (ds.y < ds.z)));
 		// string ro = VR_AG_TugReadout(g);
-		ro = qc::VR_AG_TugReadout (Ent (g_)).id ();
+		int ro = qc::VR_AG_TugReadout (Ent (g_)).id ();
 		// VR_AGT_Print(sprintf("tugpunch: the tug readout: %s", ro));
 		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::tugpunch_the_tug_readout_s, ro).bits ())));
 		// VR_AG_WeaponLine(g.vr_ag_prop);
@@ -233,7 +231,7 @@ void VR_AGTP_Frame ()
 		}
 		// "hand %g (%s; strike: %s)", vr_agtp_frames, g.vr_ag_prop ? g.vr_ag_prop.netname : "nothing",
 		// VR_AGT_Name(p.weapon), g.vr_ag_tug_two, vr_ag_tug_why, vr_ag_strike_why), !g.vr_ag_prop && p.weapon == WID_SHOTGUN);
-		ternary_77506 = E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : qstr::nothing.id ();
+		int ternary_77506 = E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->netname.id () : qstr::nothing.id ();
 		I (OFS_RETURN) = qc::VR_AGT_Name (E (p)->weapon).id ();
 		bi::sprintf (qstr::tugpunch_the_other_fist_s_punch,
 		             G->vr_agtp_frames,

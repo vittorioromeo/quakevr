@@ -123,27 +123,22 @@ float VR_TG_KillSpeed (Ent m, float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TG_KillSpeed);
-	float t91;
-	int t90;
-	float s;
-	int p, inf, t0;
-	glm::vec3 v, v0;
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// m.health = 1;
 	m.set (&qfields::health, 1.0f);
 	// entity inf = p;
-	inf = p;
+	int inf = p;
 	// if(xWid >= 0)
 	if (xWid >= 0.0f)
 	{
 		// inf = CreateThrownWeapon(p, xWid, 0, WeaponInst_New(0), m.origin - normalize(m.origin - p.origin) * 40, '0 0 0', '0 0 0',
-		t90 = qc::WeaponInst_New (0.0f).ofs ();
-		v0 = E (m)->origin;
-		t0 = t90;
+		int t90 = qc::WeaponInst_New (0.0f).ofs ();
+		glm::vec3 v0 = E (m)->origin;
+		int t0 = t90;
 		v0 = v0 - (qbi::normalize (E (m)->origin - E (p)->origin) * 40.0f);
 		// '0 0 0', FALSE, TRUE, WeaponIdToThrowDamage(xWid));
-		t91 = qc::WeaponIdToThrowDamage (xWid);
+		float t91 = qc::WeaponIdToThrowDamage (xWid);
 		F (54559) = 0.0f;
 		F (54562) = 1.0f;
 		F (54605) = t91;
@@ -160,11 +155,11 @@ float VR_TG_KillSpeed (Ent m, float xWid)
 	// T_Damage(m, inf, p, 20);
 	qc::T_Damage (m, Ent (inf), Ent (p), 20.0f);
 	// vector v = m.velocity;
-	v = E (m)->velocity;
+	glm::vec3 v = E (m)->velocity;
 	// v_z = 0;
 	v.z = 0.0f;
 	// float s = vlen(v);
-	s = qbi::vlen (v);
+	float s = qbi::vlen (v);
 	// dprint(sprintf("throwgib: kill push from %s: %.1f u/s (health %g)\n", inf.classname, s, m.health));
 	bi::dprint (bi::sprintf (qstr::throwgib_kill_push_from_s_1f, E (inf)->classname.bits (), s, E (m)->health));
 	// if(inf != p)
@@ -186,9 +181,8 @@ void VR_TG_KillPush ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TG_KillPush);
-	float k, wid, sp, mult, own, sword, axe, gun, t0;
 	// float k = floor(vr_et_s / 2);
-	k = qbi::floor (G->vr_et_s / 2.0f);
+	float k = qbi::floor (G->vr_et_s / 2.0f);
 	// if(k < 4 && (vr_et_s & 1) == 0)
 	if (k < 4.0f && (float)((int)G->vr_et_s & (int)1.0f) == 0.0f)
 	{
@@ -209,7 +203,7 @@ void VR_TG_KillPush ()
 			return;
 		}
 		// float wid = -1;
-		wid = -1.0f;
+		float wid = -1.0f;
 		// if(k == 1) { wid = WID_SWORD; }
 		if (k == 1.0f)
 		{
@@ -226,7 +220,7 @@ void VR_TG_KillPush ()
 			wid = WID_SHOTGUN;
 		}
 		// float sp = VR_TG_KillSpeed(vr_et_m, wid);
-		sp = qc::VR_TG_KillSpeed (G->vr_et_m, wid);
+		float sp = qc::VR_TG_KillSpeed (G->vr_et_m, wid);
 		// if(k == 0) { vr_tg_own = sp; }
 		if (k == 0.0f)
 		{
@@ -253,17 +247,17 @@ void VR_TG_KillPush ()
 		return;
 	}
 	// float mult = cvar_hget(cvarh_vr_throw_kill_push);
-	mult = qbi::cvar_hget (G->cvarh_vr_throw_kill_push);
+	float mult = qbi::cvar_hget (G->cvarh_vr_throw_kill_push);
 	// float own = vr_tg_own;
-	own = G->vr_tg_own;
+	float own = G->vr_tg_own;
 	// float sword = vr_tg_sword;
-	sword = G->vr_tg_sword;
+	float sword = G->vr_tg_sword;
 	// float axe = vr_tg_axe;
-	axe = G->vr_tg_axe;
+	float axe = G->vr_tg_axe;
 	// float gun = vr_tg_gun;
-	gun = G->vr_tg_gun;
+	float gun = G->vr_tg_gun;
 	// VR_Test_Check(own > 50, sprintf("kill push: the player's blow throws the body (%.1f u/s)", own));
-	t0 = own > 50.0f;
+	float t0 = own > 50.0f;
 	bi::sprintf (qstr::kill_push_the_player_s_blow, own);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_Test_Check(fabs(sword - own * mult) < 1, sprintf("kill push: a thrown sword's %.1f u/s, %.2f of the player's %.1f (want %.2f)",
@@ -290,15 +284,11 @@ void VR_TG_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TG_Frame);
-	float t90;
-	float t1;
-	float t, in, blade, counted, want, t0;
-	int p, name, sg, sgn, oldself, oldother, m, w;
-	glm::vec3 at, go;
+	float t0;
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// float t = time - vr_et_t0;
-	t = G->time - G->vr_et_t0;
+	float t = G->time - G->vr_et_t0;
 	// if(t > VR_ET_GIVEUP)
 	if (t > qk::VR_ET_GIVEUP)
 	{
@@ -339,7 +329,7 @@ void VR_TG_Frame ()
 		return;
 	}
 	// string name = (vr_et_case == 1) ? "dagger" : "sword";
-	name = G->vr_et_case == 1.0f ? qstr::dagger.id () : qstr::sword.id ();
+	int name = G->vr_et_case == 1.0f ? qstr::dagger.id () : qstr::sword.id ();
 	// if(vr_et_case == 2) { name = "sword under Quad"; }
 	if (G->vr_et_case == 2.0f)
 	{
@@ -361,14 +351,11 @@ void VR_TG_Frame ()
 		// VR_EH_ClearGibs(); // (the last case's gibs would take the throw)
 		qc::VR_EH_ClearGibs ();
 		// for(entity sg = find(world, classname, "vr_smallgib"); sg; )
-		sg = bi::find (G->world, fld::classname, qstr::vr_smallgib).ofs ();
-		for (;;)
+		int sg = bi::find (G->world, fld::classname, qstr::vr_smallgib).ofs ();
+		while (frame.turn () && sg)
 		{
-			frame.loop ();
-			if (!sg)
-				break;
 			// entity sgn = find(sg, classname, "vr_smallgib");
-			sgn = bi::find (Ent (sg), fld::classname, qstr::vr_smallgib).ofs ();
+			int sgn = bi::find (Ent (sg), fld::classname, qstr::vr_smallgib).ofs ();
 			// remove(sg);
 			bi::remove (Ent (sg));
 			// sg = sgn;
@@ -396,9 +383,9 @@ void VR_TG_Frame ()
 		// vr_et_flags = VR_TG_Flags();
 		G->vr_et_flags = qc::VR_TG_Flags ();
 		// vector at = VR_ET_Chest(vr_et_m);
-		at = qc::VR_ET_Chest (G->vr_et_m);
+		glm::vec3 at = qc::VR_ET_Chest (G->vr_et_m);
 		// vector go = at - (p.origin + '0 0 22');
-		go = at - (E (p)->origin + glm::vec3 (0.0f, 0.0f, 22.0f));
+		glm::vec3 go = at - (E (p)->origin + glm::vec3 (0.0f, 0.0f, 22.0f));
 		// go_z = 0;
 		go.z = 0.0f;
 		// go = normalize(go);
@@ -413,7 +400,7 @@ void VR_TG_Frame ()
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vr_et_w.velocity = go * (VR_TG_SPEED * VRMetersToUnits());
-		t90 = qc::VRMetersToUnits ();
+		float t90 = qc::VRMetersToUnits ();
 		G->vr_et_w.set (&qfields::velocity, go * (qk::VR_TG_SPEED * t90));
 		// vr_tg_pf = VR_Throw_PointFirst(vr_et_w, vr_et_m);
 		G->vr_tg_pf = qc::VR_Throw_PointFirst (G->vr_et_w, G->vr_et_m);
@@ -433,9 +420,9 @@ void VR_TG_Frame ()
 			// setorigin(vr_et_w, vr_tg_at);
 			bi::setorigin (G->vr_et_w, G->vr_tg_at);
 			// entity oldself = self;
-			oldself = G->self.ofs ();
+			int oldself = G->self.ofs ();
 			// entity oldother = other;
-			oldother = G->other.ofs ();
+			int oldother = G->other.ofs ();
 			// self = vr_et_w;
 			G->self = G->vr_et_w;
 			// other = vr_et_m;
@@ -462,15 +449,15 @@ void VR_TG_Frame ()
 	if ((G->vr_et_s == 2.0f) && (t >= 0.5f))
 	{
 		// entity m = vr_et_m;
-		m = G->vr_et_m.ofs ();
+		int m = G->vr_et_m.ofs ();
 		// entity w = vr_et_w;
-		w = G->vr_et_w.ofs ();
+		int w = G->vr_et_w.ofs ();
 		// float in = w.vr_stick_depth + w.vr_stick_slide;
-		in = E (w)->vr_stick_depth + E (w)->vr_stick_slide;
+		float in = E (w)->vr_stick_depth + E (w)->vr_stick_slide;
 		// float blade = max(1, w.vr_stick_bladelen);
-		blade = qbi::max_ (1.0f, E (w)->vr_stick_bladelen);
+		float blade = qbi::max_ (1.0f, E (w)->vr_stick_bladelen);
 		// float counted = vr_throw_bladein_count - vr_tg_count0;
-		counted = G->vr_throw_bladein_count - G->vr_tg_count0;
+		float counted = G->vr_throw_bladein_count - G->vr_tg_count0;
 		// if(vr_et_case != 3)
 		if (G->vr_et_case != 3.0f)
 		{
@@ -496,11 +483,11 @@ void VR_TG_Frame ()
 			bi::sprintf (qstr::s_its_blow_counted_blade_first, name, counted, G->vr_tg_pf);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			// float want = blade * max(0, cvar_hget(cvarh_vr_embed_throw_kill_depth)) * 0.01;
-			want = (blade * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_embed_throw_kill_depth))) * 0.00999999978f;
+			float want = (blade * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_embed_throw_kill_depth))) * 0.00999999978f;
 			// VR_Test_Check(in >= want - 1, sprintf("%s: deep in it: %.1f units of the blade's %.1f (%.0f%%; a kill's %g%%)", name, in,
 			t0 = in >= (want - 1.0f);
 			// blade, in / blade * 100, cvar_hget(cvarh_vr_embed_throw_kill_depth)));
-			t1 = (in / blade) * 100.0f;
+			float t1 = (in / blade) * 100.0f;
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed_throw_kill_depth);
 			bi::sprintf (qstr::s_deep_in_it_1f_units, name, in, blade, t1, F (OFS_RETURN));
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));

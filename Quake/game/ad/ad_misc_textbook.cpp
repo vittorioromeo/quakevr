@@ -284,16 +284,13 @@ void ad_info_book_fade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_fade);
-	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// self.lip = self.lip + (self.height * 4);
-	t0 = self->lip + (self->height * 4.0f);
-	t1 = QF (QCPP_ADDRESS (self, fld::lip, 532689));
-	QCPP_STOREP (QI (t1), QI (t0));
+	QSETF (self, fld::lip, 532689, self->lip + (self->height * 4.0f));
 	// if (self.lip <= 0) self.lip = 0;
 	if (self->lip <= 0.0f)
 	{
@@ -307,8 +304,7 @@ void ad_info_book_fade (Ent self)
 	}
 	else
 	{
-		t1 = QF (QCPP_ADDRESS (self, fld::nextthink, 532704));
-		QCPP_STOREP (QI (t1), QI (G->time + 0.00999999978f));
+		QSETF (self, fld::nextthink, 532704, G->time + 0.00999999978f);
 		// if ((!self.enemy.ad_cshift_upd) && ((self.enemy.items & ad_ALL_ITARTIFACTS) == 0)) {
 	}
 	if (!E (self->enemy)->ad_cshift_upd && ((float)((int)E (self->enemy)->items & (int)qk::ad_ALL_ITARTIFACTS) == 0.0f))
@@ -371,14 +367,11 @@ void ad_info_book_displaystory ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_displaystory);
 	const Ent self = game::self ();
-	float t0, t1;
 	// if (self.spawnflags & ad_MISCBOOK_STORY) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MISCBOOK_STORY) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MISCBOOK_STORY);
-		t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MISCBOOK_STORY);
-		t1 = QF (QCPP_ADDRESS (G->self, fld::spawnflags, 532787));
-		QCPP_STOREP (QI (t1), QI (t0));
+		QSETF (G->self, fld::spawnflags, 532787, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MISCBOOK_STORY));
 		// if (self.ad_attachment.ad_estate == ad_ESTATE_OFF) {
 		if (E (self->ad_attachment)->ad_estate == qk::ad_ESTATE_OFF)
 		{
@@ -395,7 +388,7 @@ void ad_info_book_displaystory ()
 			// self.ad_message3 = self.ad_attachment.ad_oldenemy.ad_message3;
 			self.set (&qfields::ad_message3, E (E (self->ad_attachment)->ad_oldenemy)->ad_message3);
 			// self.ad_message4 = self.ad_attachment.ad_oldenemy.ad_message4;
-			t1 = QF (QCPP_ADDRESS (G->self, fld::ad_message4, 532814));
+			float t1 = QF (QCPP_ADDRESS (G->self, fld::ad_message4, 532814));
 			QCPP_STOREP (QI (t1), E (E (self->ad_attachment)->ad_oldenemy)->ad_message4);
 			// if (self.ad_message3 != "" && self.ad_message4 != "") self.cnt = 2;
 		}
@@ -460,7 +453,7 @@ void ad_info_book_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_touch);
 	const Ent self = game::self ();
-	float ad_book_yaw, ad_book_angle1, ad_book_angle2, ad_play_yaw, ad_play_angle;
+	float ad_play_angle;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -499,11 +492,11 @@ void ad_info_book_touch ()
 		// ad_play_angle = ad_anglemod(self.enemy.v_angle_y+360);
 		ad_play_angle = qc::ad_anglemod (E (self->enemy)->v_angle.y + 360.0f);
 		// ad_book_yaw = fabs(self.v_angle_y - self.v_angle_x);
-		ad_book_yaw = qbi::fabs (self->v_angle.y - self->v_angle.x);
+		float ad_book_yaw = qbi::fabs (self->v_angle.y - self->v_angle.x);
 		// ad_book_angle1 = ad_anglemod(self.angles_y + 180 + (360-ad_book_yaw));
-		ad_book_angle1 = qc::ad_anglemod ((self->angles.y + 180.0f) + (360.0f - ad_book_yaw));
+		float ad_book_angle1 = qc::ad_anglemod ((self->angles.y + 180.0f) + (360.0f - ad_book_yaw));
 		// ad_book_angle2 = ad_anglemod(self.angles_y + 180 + ad_book_yaw);
-		ad_book_angle2 = qc::ad_anglemod ((self->angles.y + 180.0f) + ad_book_yaw);
+		float ad_book_angle2 = qc::ad_anglemod ((self->angles.y + 180.0f) + ad_book_yaw);
 		// if (ad_play_angle < ad_book_angle1 || ad_play_angle > ad_book_angle2) return;
 		if ((ad_play_angle < ad_book_angle1) || (ad_play_angle > ad_book_angle2))
 		{
@@ -511,7 +504,7 @@ void ad_info_book_touch ()
 		}
 		// ad_play_yaw = vectoyaw(self.origin - self.enemy.origin);
 	}
-	ad_play_yaw = bi::vectoyaw (self->origin - E (self->enemy)->origin);
+	float ad_play_yaw = bi::vectoyaw (self->origin - E (self->enemy)->origin);
 	// ad_play_angle = ad_anglemod((self.enemy.v_angle_y - ad_play_yaw) + 45);
 	ad_play_angle = qc::ad_anglemod ((E (self->enemy)->v_angle.y - ad_play_yaw) + 45.0f);
 	// if (ad_play_angle > self.v_angle_x && ad_play_angle < self.v_angle_y) {
@@ -649,7 +642,6 @@ void ad_info_book_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_book_off);
-	int t1;
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.solid = ad_SOLID_NOT;
@@ -666,8 +658,7 @@ void ad_info_book_off (Ent self)
 		if (E (self->ad_attachment)->lip != 0.0f)
 		{
 			// self.ad_attachment.lip = 0;
-			t1 = QCPP_ADDRESS (self->ad_attachment, fld::lip, 533098);
-			QCPP_STOREP (t1, I (616));
+			QSETI (self->ad_attachment, fld::lip, 533098, I (616));
 			// if ((!self.enemy.ad_cshift_upd) && ((self.enemy.items & ad_ALL_ITARTIFACTS) == 0)) {
 			if (!E (self->enemy)->ad_cshift_upd &&
 			    ((float)((int)E (self->enemy)->items & (int)qk::ad_ALL_ITARTIFACTS) == 0.0f))
@@ -969,9 +960,8 @@ void ad_info_bookcont_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_bookcont_setup);
-	int ad_storychap, ad_prevchap;
 	// ad_storychap = find(world, targetname, self.target);
-	ad_storychap = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int ad_storychap = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// if (!ad_storychap) {
 	if (!ad_storychap)
 	{
@@ -993,17 +983,14 @@ void ad_info_bookcont_setup (Ent self)
 		return;
 	}
 	// ad_prevchap = self; // Start controller at chapter 1
-	ad_prevchap = self.ofs ();
+	int ad_prevchap = self.ofs ();
 	// self.count = 0;  // Total chapters in story
 	self.set (&qfields::count, 0.0f);
 	// self.height = 1; // Current chapter in story
 	self.set (&qfields::height, 1.0f);
 	// while (ad_storychap) {
-	for (;;)
+	while (frame.turn () && ad_storychap)
 	{
-		frame.loop ();
-		if (!ad_storychap)
-			break;
 		// ad_spawn_marker(ad_storychap.origin, ad_SPNMARK_BLUE);
 		qc::ad_spawn_marker (E (ad_storychap)->origin, qk::ad_SPNMARK_BLUE);
 		// ad_prevchap.ad_oldenemy = ad_storychap;

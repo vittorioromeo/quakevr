@@ -81,11 +81,9 @@ glm::vec3 VR_HotBlade_TestTip (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_TestTip);
-	float t0;
-	int b;
 	glm::vec3 v0;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
+	int b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	// if(b.mh_n <= 0 || self.weapon == WID_FIST)
 	if (E (b)->mh_n <= 0.0f || self->weapon == WID_FIST)
 	{
@@ -93,7 +91,7 @@ glm::vec3 VR_HotBlade_TestTip (Ent self)
 		return glm::vec3 (0.0f, 0.0f, 0.0f);
 	}
 	// return b.mh_cp[b.mh_n - 1];
-	t0 = (E (b)->mh_n - 1.0f) * 3.0f;
+	float t0 = (E (b)->mh_n - 1.0f) * 3.0f;
 	v0.x = F (g::mh_cp + game::arrayIndex (t0, 27));
 	v0.y = F (g::mh_cp + game::arrayIndex (t0 + 1.0f, 27));
 	v0.z = F (g::mh_cp + game::arrayIndex (t0 + 2.0f, 27));
@@ -105,9 +103,8 @@ void VR_HotBlade_TestPut (Ent self, glm::vec3 xTo, game::Str xWhat)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_TestPut);
-	glm::vec3 tip, d;
 	// vector tip = VR_HotBlade_TestTip();
-	tip = qc::VR_HotBlade_TestTip (self);
+	glm::vec3 tip = qc::VR_HotBlade_TestTip (self);
 	// if(tip == '0 0 0')
 	if (qveq (tip, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -117,7 +114,7 @@ void VR_HotBlade_TestPut (Ent self, glm::vec3 xTo, game::Str xWhat)
 		return;
 	}
 	// vector d = xTo - tip;
-	d = xTo - tip;
+	glm::vec3 d = xTo - tip;
 	// setorigin(self, self.origin + d);
 	bi::setorigin (self, self->origin + d);
 	// self.velocity = '0 0 0';
@@ -133,26 +130,20 @@ glm::vec3 VR_HotBlade_TestFlame (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_TestFlame);
 	float t1 = F (83977); // (read before written on a path: the VM's slot)
-	float bestD, i, kind, t0;
-	int e;
-	glm::vec3 tip, best, o;
 	// vector tip = VR_HotBlade_TestTip();
-	tip = qc::VR_HotBlade_TestTip (self);
+	glm::vec3 tip = qc::VR_HotBlade_TestTip (self);
 	// vector best = '0 0 0';
-	best = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 best = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// float bestD = 100000;
-	bestD = 100000.0f;
+	float bestD = 100000.0f;
 	// for(i = 0; i < vr_fire_spots; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < G->vr_fire_spots))
 	{
-		frame.loop ();
-		if (!(i < G->vr_fire_spots))
-			break;
 		// float kind = vr_fire_spot_large[i]; // (one array read a statement: the getters clobber each other)
-		kind = game::at (G->vr_fire_spot_large, i);
+		float kind = game::at (G->vr_fire_spot_large, i);
 		// vector o = vr_fire_spot[i];
-		o = game::at (G->vr_fire_spot, (i * 3.0f) / 3.0f);
+		glm::vec3 o = game::at (G->vr_fire_spot, (i * 3.0f) / 3.0f);
 		// if(kind == 3)
 		if (kind == 3.0f)
 		{
@@ -175,14 +166,11 @@ glm::vec3 VR_HotBlade_TestFlame (Ent self)
 		i = i + 1.0f;
 	}
 	// for(e = find(world, classname, "light_torch_small_walltorch"); e; e = find(e, classname, "light_torch_small_walltorch"))
-	e = bi::find (G->world, fld::classname, qstr::light_torch_small_walltorch).ofs ();
-	for (;;)
+	int e = bi::find (G->world, fld::classname, qstr::light_torch_small_walltorch).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.wt_state == 0 && vlen(e.origin + '0 0 10' - tip) < bestD)
-		t0 = E (e)->wt_state == 0.0f;
+		float t0 = E (e)->wt_state == 0.0f;
 		if (QI (t0))
 		{
 			t1 = qbi::vlen ((E (e)->origin + glm::vec3 (0.0f, 0.0f, 10.0f)) - tip) < bestD;
@@ -207,41 +195,30 @@ glm::vec3 VR_HotBlade_TestFind (Ent self, float xContents)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HotBlade_TestFind);
 	float t1 = F (83977); // (read before written on a path: the VM's slot)
-	float bestD, x, y, z;
-	glm::vec3 best, p, v1;
-	bool t0;
+	glm::vec3 v1;
 	// vector best = '0 0 0';
-	best = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 best = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// float bestD = 100000;
-	bestD = 100000.0f;
+	float bestD = 100000.0f;
 	// for(z = 64; z >= -256; z = z - 16)
-	z = 64.0f;
-	for (;;)
+	float z = 64.0f;
+	while (frame.turn () && (z >= -256.0f))
 	{
-		frame.loop ();
-		if (!(z >= -256.0f))
-			break;
 		// for(y = -384; y <= 384; y = y + 16)
-		y = -384.0f;
-		for (;;)
+		float y = -384.0f;
+		while (frame.turn () && (y <= 384.0f))
 		{
-			frame.loop ();
-			if (!(y <= 384.0f))
-				break;
 			// for(x = -384; x <= 384; x = x + 16)
-			x = -384.0f;
-			for (;;)
+			float x = -384.0f;
+			while (frame.turn () && (x <= 384.0f))
 			{
-				frame.loop ();
-				if (!(x <= 384.0f))
-					break;
 				// vector p = self.origin + [x, y, z];
 				v1.x = x;
 				v1.y = y;
 				v1.z = z;
-				p = self->origin + v1;
+				glm::vec3 p = self->origin + v1;
 				// if(pointcontents(p) == xContents && pointcontents(p + '0 0 8') == xContents && vlen(p - self.origin) < bestD)
-				t0 = bi::pointcontents (p) == xContents;
+				bool t0 = bi::pointcontents (p) == xContents;
 				if (t0)
 				{
 					t1 = bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 8.0f)) == xContents;

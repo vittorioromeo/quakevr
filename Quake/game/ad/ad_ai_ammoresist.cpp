@@ -387,8 +387,6 @@ void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Resist_Lightning);
-	float t1;
-	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
 	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
@@ -398,10 +396,7 @@ void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 	if ((E (ad_targ)->health > 0.0f) && (E (ad_targ)->ad_pain_finished < G->time) && (E (ad_targ)->ad_resist_cells < 1.0f))
 	{
 		// ad_targ.ad_pain_finished = time + 0.3 + random();
-		t0 = G->time + 0.300000012f;
-		t0 = t0 + qbi::random ();
-		t1 = QF (QCPP_ADDRESS (ad_targ, fld::ad_pain_finished, 469938));
-		QCPP_STOREP (QI (t1), QI (t0));
+		QSETF (ad_targ, fld::ad_pain_finished, 469938, (G->time + 0.300000012f) + qbi::random ());
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (ad_targ, qk::CHAN_VOICE, E (ad_targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	}
@@ -409,8 +404,7 @@ void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 	if (self->ad_lightning_timer < G->time)
 	{
 		// self.ad_lightning_timer = time + 0.3;
-		t1 = QF (QCPP_ADDRESS (self, fld::ad_lightning_timer, 469950));
-		QCPP_STOREP (QI (t1), QI (G->time + 0.300000012f));
+		QSETF (self, fld::ad_lightning_timer, 469950, G->time + 0.300000012f);
 		// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, ad_org, "");
 		qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, ad_org, qstr::empty);
 	}
@@ -430,8 +424,6 @@ void ad_Resist_Plasma (Ent ad_targ, glm::vec3 ad_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Resist_Plasma);
-	float t1;
-	float t0;
 	// if (!VR_AD_FeatureScope(cvar("vr_ad_resistance"))) return;
 	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (qstr::vr_ad_resistance))))
 	{
@@ -441,10 +433,7 @@ void ad_Resist_Plasma (Ent ad_targ, glm::vec3 ad_org)
 	if ((E (ad_targ)->health > 0.0f) && (E (ad_targ)->ad_pain_finished < G->time) && (E (ad_targ)->ad_resist_cells < 1.0f))
 	{
 		// ad_targ.ad_pain_finished = time + 0.3 + random();
-		t0 = G->time + 0.300000012f;
-		t0 = t0 + qbi::random ();
-		t1 = QF (QCPP_ADDRESS (ad_targ, fld::ad_pain_finished, 469996));
-		QCPP_STOREP (QI (t1), QI (t0));
+		QSETF (ad_targ, fld::ad_pain_finished, 469996, (G->time + 0.300000012f) + qbi::random ());
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (ad_targ, qk::CHAN_VOICE, E (ad_targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	}

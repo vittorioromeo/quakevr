@@ -193,9 +193,8 @@ float VR_AD_StealthTick ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthTick);
 	const Ent self = game::self ();
-	int was;
 	// entity was = self.enemy;
-	was = self->enemy.ofs ();
+	int was = self->enemy.ofs ();
 	// VR_Stealth_Tick();
 	qc::VR_Stealth_Tick ();
 	// return was == world && self.enemy != world;

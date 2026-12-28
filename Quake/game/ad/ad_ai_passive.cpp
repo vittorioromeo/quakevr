@@ -316,11 +316,8 @@ void ad_trigger_monsterpassivestate_use ()
 	// self.enemy = find (world, targetname, self.target);
 	self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 	// while(self.enemy) {
-	for (;;)
+	while (frame.turn () && self->enemy)
 	{
-		frame.loop ();
-		if (!self->enemy)
-			break;
 		// ad_change_passivestate(self.enemy, self.state);
 		qc::ad_change_passivestate (self->enemy, self->state);
 		// self.enemy = find (self.enemy, targetname, self.target);

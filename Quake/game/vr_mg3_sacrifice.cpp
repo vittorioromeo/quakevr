@@ -73,9 +73,8 @@ float MG3_Sacrifice_Available ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Sacrifice_Available);
-	float t0;
 	// return fileexists("owned/mg3/progs/player_hanging.mdl") && fileexists("owned/mg3/progs/player_hanging_animated.mdl");
-	t0 = bi::fileexists (qstr::owned_mg3_progs_player_hanging_mdl);
+	float t0 = bi::fileexists (qstr::owned_mg3_progs_player_hanging_mdl);
 	if (t0 != 0.0f)
 	{
 		bi::fileexists (qstr::owned_mg3_progs_player_hanging_animated);
@@ -171,12 +170,11 @@ void sacrifice_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sacrifice_think);
-	glm::vec3 v0, v1;
 	// self.count = self.count + 0.1;
 	self.set (&qfields::count, self->count + 0.100000001f);
 	// setorigin(self, self.dest + cos(self.count * 90 * 0.0174533) * '0 0 16');
-	v0 = self->dest;
-	v1 = qbi::cos ((self->count * 90.0f) * 0.0174532998f) * glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 v0 = self->dest;
+	glm::vec3 v1 = qbi::cos ((self->count * 90.0f) * 0.0174532998f) * glm::vec3 (0.0f, 0.0f, 16.0f);
 	bi::setorigin (self, v0 + v1);
 	// self.angles = self.angles + '0 36 0' * 0.1;
 	self.set (&qfields::angles, self->angles + glm::vec3 (0.0f, 3.60000014f, 0.0f));
@@ -346,10 +344,8 @@ void sacrifice_counter_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sacrifice_counter_use);
 	const Ent self = game::self ();
-	int t1;
 	// self.count = self.count - 1;
-	t1 = QCPP_ADDRESS (G->self, fld::count, 405236);
-	QCPP_STOREP (t1, QI (self->count - 1.0f));
+	QSETF (G->self, fld::count, 405236, self->count - 1.0f);
 	// if(self.count < 0)
 	if (self->count < 0.0f)
 	{
@@ -422,7 +418,6 @@ void check_sacrifices_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::check_sacrifices_touch);
-	int f;
 	// if(other.classname != "player" || other.health <= 0)
 	if (QCPP_SNE (E (G->other)->classname, qstr::player) || (E (G->other)->health <= 0.0f))
 	{
@@ -435,7 +430,7 @@ void check_sacrifices_touch (Ent self)
 		// self.wait = 1; // (not again until 0.2 s after the last touch)
 		self.set (&qfields::wait, 1.0f);
 		// entity f = find(world, targetname, self.target);
-		f = bi::find (G->world, fld::targetname, self->target).ofs ();
+		int f = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// if(f)
 		if (f)
 		{

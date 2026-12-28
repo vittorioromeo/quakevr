@@ -58,9 +58,8 @@ void VR_AGGD_End (float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGGD_End);
 	int t0 = I (87731); // (read before written on a path: the VM's slot)
-	int g_;
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// if(g && g.classname != "") { VR_AGT_Remove(g); }
 	if (g_)
 	{
@@ -89,15 +88,12 @@ void VR_AGGD_Frame ()
 {
 	QCPP_ENTERF (21621);
 	float t7 = F (87733); // (read before written on a path: the VM's slot)
-	float drawn, running, n, t0;
-	int pl, g_, t1;
-	glm::vec3 r, l, fw, at, to, mr, ml;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player.ofs ();
+	int pl = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// pl.flags = pl.flags | FL_GODMODE;
-	t1 = QCPP_ADDRESS (pl, fld::flags, 769361);
+	int t1 = QCPP_ADDRESS (pl, fld::flags, 769361);
 	QCPP_STOREP (t1, QI ((float)((int)E (pl)->flags | (int)qk::FL_GODMODE)));
 	// if(vr_aggd_step == 0)
 	if (G->vr_aggd_step == 0.0f)
@@ -119,7 +115,7 @@ void VR_AGGD_Frame ()
 		return;
 	}
 	// if(!g || g.health <= 0)
-	t0 = QCPP_ENOT (g_);
+	float t0 = QCPP_ENOT (g_);
 	if (!QI (t0))
 	{
 		t1 = QI (E (g_)->health <= 0.0f);
@@ -135,16 +131,16 @@ void VR_AGGD_Frame ()
 		return;
 	}
 	// vector r = weapondrawnpose(g, 0, 29);
-	r = bi::weapondrawnpose (Ent (g_), 0.0f, 29.0f);
+	glm::vec3 r = bi::weapondrawnpose (Ent (g_), 0.0f, 29.0f);
 	// vector l = weapondrawnpose(g, 1, 29);
-	l = bi::weapondrawnpose (Ent (g_), 1.0f, 29.0f);
+	glm::vec3 l = bi::weapondrawnpose (Ent (g_), 1.0f, 29.0f);
 	// float drawn = vlen(r) > 0.001 && vlen(l) > 0.001;
 	t0 = qbi::vlen (r) > 0.00100000005f;
 	if (QI (t0))
 	{
 		t1 = QI (qbi::vlen (l) > 0.00100000005f);
 	}
-	drawn = t0 && QF (t1);
+	float drawn = t0 && QF (t1);
 	// if(vr_aggd_step == 1)
 	if (G->vr_aggd_step == 1.0f)
 	{
@@ -181,7 +177,7 @@ void VR_AGGD_Frame ()
 			// makevectors(pl.angles);
 			bi::makevectors (E (pl)->angles);
 			// vector fw = v_forward;
-			fw = G->v_forward;
+			glm::vec3 fw = G->v_forward;
 			// fw_z = 0;
 			fw.z = 0.0f;
 			// fw = normalize(fw);
@@ -189,7 +185,7 @@ void VR_AGGD_Frame ()
 			// traceline(pl.origin, pl.origin + fw * 600, TRUE, pl);
 			bi::traceline (E (pl)->origin, E (pl)->origin + (fw * 600.0f), 1.0f, Ent (pl));
 			// vector at = trace_endpos - fw * 24;
-			at = G->trace_endpos - (fw * 24.0f);
+			glm::vec3 at = G->trace_endpos - (fw * 24.0f);
 			// at_z = g.origin_z;
 			at.z = E (g_)->origin.z;
 			// setorigin(g, at);
@@ -222,7 +218,7 @@ void VR_AGGD_Frame ()
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// vector to = pl.origin - g.origin;
-	to = E (pl)->origin - E (g_)->origin;
+	glm::vec3 to = E (pl)->origin - E (g_)->origin;
 	// to_z = 0;
 	to.z = 0.0f;
 	// float running = g.frame >= vr_am_f_run && g.frame < vr_am_f_run + 8;
@@ -232,7 +228,7 @@ void VR_AGGD_Frame ()
 		t7 = G->vr_am_f_run + 8.0f;
 		t1 = QI (E (g_)->frame < t7);
 	}
-	running = t0 && QF (t1);
+	float running = t0 && QF (t1);
 	// if(drawn && running && g.vr_agp_runw > 0.95 && g.vr_ag_readyw > 0.74 && !g.vr_ag_act && vlen(to) > 100)
 	if (drawn && running && (E (g_)->vr_agp_runw > 0.949999988f) && (E (g_)->vr_ag_readyw > 0.74000001f) &&
 	    !E (g_)->vr_ag_act && (qbi::vlen (to) > 100.0f))
@@ -253,11 +249,11 @@ void VR_AGGD_Frame ()
 	if ((G->vr_aggd_n >= qk::VR_AGGD_N) || (qbi::vlen (to) <= 100.0f))
 	{
 		// float n = max(1, vr_aggd_n);
-		n = qbi::max_ (1.0f, G->vr_aggd_n);
+		float n = qbi::max_ (1.0f, G->vr_aggd_n);
 		// vector mr = vr_aggd_sumR * (1 / n);
-		mr = G->vr_aggd_sumR * (1.0f / n);
+		glm::vec3 mr = G->vr_aggd_sumR * (1.0f / n);
 		// vector ml = vr_aggd_sumL * (1 / n);
-		ml = G->vr_aggd_sumL * (1.0f / n);
+		glm::vec3 ml = G->vr_aggd_sumL * (1.0f / n);
 		// "%.2f, %.2f (worst frame %.2f)", vr_aggd_n, mr, ml, vlen(mr - vr_aggd_edR), vlen(ml - vr_aggd_edL),
 		t0 = qbi::vlen (mr - G->vr_aggd_edR);
 		F (OFS_RETURN) = qbi::vlen (ml - G->vr_aggd_edL);

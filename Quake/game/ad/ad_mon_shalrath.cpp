@@ -145,7 +145,6 @@ void ad_shalrath_setup_attachment (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shalrath_setup_attachment);
-	float t0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -169,7 +168,7 @@ void ad_shalrath_setup_attachment (Ent self)
 	// self.ad_attachment.angles = self.angles;
 	self->ad_attachment.set (&qfields::angles, self->angles);
 	// self.ad_attachment.frame = self.ad_attachment.skin = 0;
-	t0 = self->ad_attachment.bits ();
+	float t0 = self->ad_attachment.bits ();
 	self->ad_attachment.set (&qfields::skin, 0.0f);
 	Ent (QI (t0)).set (&qfields::frame, 0.0f);
 	// };
@@ -232,7 +231,6 @@ void ad_Setup_ShalHome (Ent self, glm::vec3 ad_hmofs, float ad_hmframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Setup_ShalHome);
-	glm::vec3 ad_org, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -270,8 +268,8 @@ void ad_Setup_ShalHome (Ent self, glm::vec3 ad_hmofs, float ad_hmframe)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_hmofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_hmofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_hmofs);
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
@@ -286,7 +284,6 @@ void ad_Setup_ShalrathEgg (Ent self, glm::vec3 ad_eggofs, float ad_eggframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Setup_ShalrathEgg);
-	glm::vec3 ad_org, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -322,8 +319,8 @@ void ad_Setup_ShalrathEgg (Ent self, glm::vec3 ad_eggofs, float ad_eggframe)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_eggofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_eggofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_eggofs);
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
@@ -338,16 +335,14 @@ void ad_shal_magic (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_shal_magic);
-	float t0, t1;
-	int ad_miniondef;
 	// ad_shalrath_create_attachment();
 	qc::ad_shalrath_create_attachment (self);
 	// if (self.spawnflags & ad_MON_SHALRATH_MINIONS && !self.ad_minion_active) {
-	t0 = (float)((int)self->spawnflags & (int)qk::ad_MON_SHALRATH_MINIONS);
+	float t0 = (float)((int)self->spawnflags & (int)qk::ad_MON_SHALRATH_MINIONS);
 	if (t0 && (t0 != 0.0f) && !self->ad_minion_active)
 	{
 		// ad_miniondef = find(world,classname,"monster_shalrathminion");
-		ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_shalrathminion).ofs ();
+		int ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_shalrathminion).ofs ();
 		// if (ad_miniondef.ad_classtype == ad_CT_CACHEVORELING) ad_setup_minionsupport();
 		if (E (ad_miniondef)->ad_classtype == qk::ad_CT_CACHEVORELING)
 		{
@@ -359,8 +354,7 @@ void ad_shal_magic (Ent self)
 		{
 			bi::dprint (qstr::cannot_find_minion_template_nl);
 			// self.spawnflags = self.spawnflags - ad_MON_SHALRATH_MINIONS;
-			t1 = QF (QCPP_ADDRESS (self, fld::spawnflags, 545112));
-			QCPP_STOREP (QI (t1), QI (self->spawnflags - qk::ad_MON_SHALRATH_MINIONS));
+			QSETF (self, fld::spawnflags, 545112, self->spawnflags - qk::ad_MON_SHALRATH_MINIONS);
 			// if (self.enemy.flags & ad_FL_CLIENT) {
 		}
 	}

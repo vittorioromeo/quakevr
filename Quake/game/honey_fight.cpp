@@ -30,8 +30,6 @@ float OgreMarksmanCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::OgreMarksmanCheckAttack);
-	int targ;
-	glm::vec3 spot1, spot2;
 	// if(enemy_range == RANGE_MELEE)
 	if (G->enemy_range == qk::RANGE_MELEE)
 	{
@@ -57,11 +55,11 @@ float OgreMarksmanCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// targ = self.enemy;
-	targ = self->enemy.ofs ();
+	int targ = self->enemy.ofs ();
 	// spot1 = self.origin + self.view_ofs;
-	spot1 = self->origin + self->view_ofs;
+	glm::vec3 spot1 = self->origin + self->view_ofs;
 	// spot2 = targ.origin + targ.view_ofs;
-	spot2 = E (targ)->origin + E (targ)->view_ofs;
+	glm::vec3 spot2 = E (targ)->origin + E (targ)->view_ofs;
 	// traceline (spot1, spot2, FALSE, self);
 	bi::traceline (spot1, spot2, 0.0f, self);
 	// if(trace_inopen && trace_inwater)

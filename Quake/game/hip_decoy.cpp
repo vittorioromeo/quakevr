@@ -94,7 +94,6 @@ static void decoy_walk1_act (Ent self)
 {
 	QCPP_VM ();
 	// void()   decoy_walk1 =[  $rockrun1,  decoy_walk1  ]
-	float r;
 	// movetogoal (12);
 	bi::movetogoal (12.0f);
 	// self.weaponframe=0;
@@ -109,7 +108,7 @@ static void decoy_walk1_act (Ent self)
 	if ((self->walkframe == 2.0f) || (self->walkframe == 5.0f))
 	{
 		// r = random();
-		r = qbi::random ();
+		float r = qbi::random ();
 		// if(r < 0.14)
 		if (r < 0.140000001f)
 		{
@@ -165,7 +164,6 @@ void setup_decoy (Ent decoy)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::setup_decoy);
-	int pl;
 	// decoy.classname = "monster_decoy";
 	decoy.set (&qfields::classname, qstr::monster_decoy);
 	// setmodel(decoy, "progs/player.mdl");
@@ -193,7 +191,7 @@ void setup_decoy (Ent decoy)
 	// decoy.th_die = decoy_stand1;
 	decoy.set (&qfields::th_die, game::Fn (fnum::decoy_stand1));
 	// pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// decoy.colormap = pl.colormap;
 	decoy.set (&qfields::colormap, E (pl)->colormap);
 	// };
@@ -228,10 +226,9 @@ void become_decoy (game::Str targ, glm::vec3 orig)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::become_decoy);
-	int decoy;
 	// decoy = hipdecoy = spawn();
 	G->hipdecoy = bi::spawn ();
-	decoy = I (OFS_RETURN);
+	int decoy = I (OFS_RETURN);
 	// temp = self;
 	// self = decoy;
 	const SelfScope selfScope {Ent (decoy)};

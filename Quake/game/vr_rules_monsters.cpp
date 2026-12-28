@@ -46,9 +46,8 @@ void VR_SF_MonsterRunStart ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_MonsterRunStart);
-	int oldact;
 	// entity oldact = activator;
-	oldact = G->activator.ofs ();
+	int oldact = G->activator.ofs ();
 	// activator = self.MG_monster_activator;
 	G->activator = E (G->self)->MG_monster_activator;
 	// self.MG_monster_start();
@@ -111,9 +110,8 @@ float VR_Rules_MonsterThCheck (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Rules_MonsterThCheck);
-	int missing;
 	// string missing = "";
-	missing = qstr::empty.id ();
+	int missing = qstr::empty.id ();
 	// if(!e.th_stand) missing = strcat(missing, " th_stand");
 	if (!E (e)->th_stand)
 	{
@@ -151,9 +149,8 @@ float VR_Rules_PathCornerTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Rules_PathCornerTouch);
-	float t0;
 	// if(!(other.flags & FL_MONSTER) || AD_Run(other) || CU_Run(other))
-	t0 = !(float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
+	float t0 = !(float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
 	if (!QI (t0))
 	{
 		F (OFS_RETURN) = qc::AD_Run (G->other);

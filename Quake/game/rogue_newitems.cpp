@@ -180,9 +180,11 @@ void item_powerup_shield (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_powerup_shield);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/p_shield.mdl", "progs/shield.mdl", "sound/shield/fadeout.wav", "sound/shield/hit.wav") && VR_Has4("sound/shield/pickup.w
-	t0 = qc::VR_Has4 (qstr::progs_p_shield_mdl, qstr::progs_shield_mdl, qstr::sound_shield_fadeout_wav, qstr::sound_shield_hit_wav);
+	float t0 = qc::VR_Has4 (qstr::progs_p_shield_mdl,
+	                        qstr::progs_shield_mdl,
+	                        qstr::sound_shield_fadeout_wav,
+	                        qstr::sound_shield_hit_wav);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_shield_pickup_wav, qstr::empty, qstr::empty, qstr::empty);

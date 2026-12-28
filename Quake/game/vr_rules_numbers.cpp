@@ -48,9 +48,9 @@ float VR_RN_Row ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_Row);
-	float r, ternary;
+	float ternary;
 	// float r = VR_Ruleset();
-	r = qc::VR_Ruleset ();
+	float r = qc::VR_Ruleset ();
 	// return (r >= 0 && r <= VR_RULES_COPPER) ? r : VR_RULES_ID;
 	if ((r >= 0.0f) && (r <= qk::VR_RULES_COPPER))
 	{
@@ -66,13 +66,12 @@ float VR_RN_ArmorType (float xTier)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_ArmorType);
-	float t0;
 	[[maybe_unused]] glm::vec3 v5;
 	[[maybe_unused]] glm::vec3 v6;
 	[[maybe_unused]] glm::vec3 v7;
-	glm::vec3 v0, v4;
+	glm::vec3 v4;
 	// vr_rules_nums n = VR_RN[VR_RN_Row()];
-	t0 = qc::VR_RN_Row () * 12.0f;
+	float t0 = qc::VR_RN_Row () * 12.0f;
 	v4.x = F (g::VR_RN_ + game::arrayIndex (t0, 48));
 	v4.y = F (g::VR_RN_ + game::arrayIndex (t0 + 1.0f, 48));
 	v4.z = F (g::VR_RN_ + game::arrayIndex (t0 + 2.0f, 48));
@@ -85,7 +84,7 @@ float VR_RN_ArmorType (float xTier)
 	v7.x = F (g::VR_RN_ + game::arrayIndex (t0 + 9.0f, 48));
 	v7.y = F (g::VR_RN_ + game::arrayIndex (t0 + 10.0f, 48));
 	v7.z = F (g::VR_RN_ + game::arrayIndex (t0 + 11.0f, 48));
-	v0 = v4;
+	glm::vec3 v0 = v4;
 	// return xTier == 2 ? n.armorRed : xTier == 1 ? n.armorYellow : n.armorGreen;
 	if (xTier == 2.0f)
 	{
@@ -204,9 +203,8 @@ float VR_RN_MegaRot (Ent xPlayer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_MegaRot);
-	float t0;
 	// if(!VR_RN[VR_RN_Row()].rotOne)
-	t0 = qc::VR_RN_Row () * 12.0f;
+	float t0 = qc::VR_RN_Row () * 12.0f;
 	if (!QI (F (g::VR_RN_ + game::arrayIndex (t0 + 5.0f, 48))))
 	{
 		// return FALSE;
@@ -253,7 +251,6 @@ float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_KeyTake);
-	float unit, extra, t0, t1;
 	// if(xIid != IID_KEY1 && xIid != IID_KEY2)
 	if ((xIid != qk::IID_KEY1) && (xIid != qk::IID_KEY2))
 	{
@@ -261,9 +258,9 @@ float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 		return !xHad;
 	}
 	// float unit = xIid == IID_KEY2 ? 16 : 1;
-	unit = xIid == qk::IID_KEY2 ? 16.0f : 1.0f;
+	float unit = xIid == qk::IID_KEY2 ? 16.0f : 1.0f;
 	// float extra = floor(xPlayer.worldtype / unit) & 15;
-	extra = (float)((int)qbi::floor (E (xPlayer)->worldtype / unit) & (int)15.0f);
+	float extra = (float)((int)qbi::floor (E (xPlayer)->worldtype / unit) & (int)15.0f);
 	// if(!xHad)
 	if (!QI (xHad))
 	{
@@ -273,8 +270,8 @@ float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 		return 1.0f;
 	}
 	// if(extra + 2 > VR_RN[VR_RN_Row()].keyStack)
-	t0 = extra + 2.0f;
-	t1 = qc::VR_RN_Row () * 12.0f;
+	float t0 = extra + 2.0f;
+	float t1 = qc::VR_RN_Row () * 12.0f;
 	if (t0 > F (g::VR_RN_ + game::arrayIndex (t1 + 6.0f, 48)))
 	{
 		// return FALSE;
@@ -306,12 +303,11 @@ void VR_RN_MonsterNumbers (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_MonsterNumbers);
-	float row, t0;
 	[[maybe_unused]] glm::vec3 v8;
 	[[maybe_unused]] glm::vec3 v9;
-	glm::vec3 v2, v3, v6, v7, v10, v11;
+	glm::vec3 v10, v11;
 	// float row = VR_RN_Row();
-	row = qc::VR_RN_Row ();
+	float row = qc::VR_RN_Row ();
 	// if(row == VR_RULES_ID)
 	if (row == qk::VR_RULES_ID)
 	{
@@ -319,9 +315,9 @@ void VR_RN_MonsterNumbers (Ent e)
 		return;
 	}
 	// vr_rules_nums q = VR_RN[VR_RULES_ID], n = VR_RN[row];
-	v2 = QV (g::VR_RN_ + 6);
-	v3 = QV (g::VR_RN_ + 9);
-	t0 = row * 12.0f;
+	glm::vec3 v2 = QV (g::VR_RN_ + 6);
+	glm::vec3 v3 = QV (g::VR_RN_ + 9);
+	float t0 = row * 12.0f;
 	v8.x = F (g::VR_RN_ + game::arrayIndex (t0, 48));
 	v8.y = F (g::VR_RN_ + game::arrayIndex (t0 + 1.0f, 48));
 	v8.z = F (g::VR_RN_ + game::arrayIndex (t0 + 2.0f, 48));
@@ -334,8 +330,8 @@ void VR_RN_MonsterNumbers (Ent e)
 	v11.x = F (g::VR_RN_ + game::arrayIndex (t0 + 9.0f, 48));
 	v11.y = F (g::VR_RN_ + game::arrayIndex (t0 + 10.0f, 48));
 	v11.z = F (g::VR_RN_ + game::arrayIndex (t0 + 11.0f, 48));
-	v6 = v10;
-	v7 = v11;
+	glm::vec3 v6 = v10;
+	glm::vec3 v7 = v11;
 	// if(e.classname == "monster_army" && e.health == q.hpArmy) e.health = n.hpArmy;
 	if (QCPP_SEQ (E (e)->classname, qstr::monster_army) && E (e)->health == v2.y)
 	{
@@ -370,9 +366,8 @@ float VR_RN_LaserDamage ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_LaserDamage);
-	float t0;
 	// return VR_RN[VR_RN_Row()].laserDmg;
-	t0 = qc::VR_RN_Row () * 12.0f;
+	float t0 = qc::VR_RN_Row () * 12.0f;
 	return F (g::VR_RN_ + game::arrayIndex (t0 + 11.0f, 48));
 }
 } // namespace qc

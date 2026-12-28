@@ -46,10 +46,8 @@ float VR_FoeGrab_Size (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_Size);
-	float mass;
-	int c;
 	// string c = m.classname;
-	c = E (m)->classname.id ();
+	int c = E (m)->classname.id ();
 	// if(c == "monster_shalrath" || c == "monster_super_wrath")
 	if (QCPP_SEQ (c, qstr::monster_shalrath) || QCPP_SEQ (c, qstr::monster_super_wrath))
 	{
@@ -57,7 +55,7 @@ float VR_FoeGrab_Size (Ent m)
 		return 2.0f;
 	}
 	// float mass = VR_Grapple_MonsterMass(m);
-	mass = qc::VR_Grapple_MonsterMass (m);
+	float mass = qc::VR_Grapple_MonsterMass (m);
 	// if(mass <= 150)
 	if (mass <= 150.0f)
 	{
@@ -79,9 +77,9 @@ float VR_FoeGrab_Strength (Ent m, float, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_Strength);
-	float s, own, light, heavy, size;
+	float s;
 	// float own = monstergroupget(m, MGP_HOLD); // (its monster group's, Combat > Monster Groups; below 0: as below)
-	own = bi::monstergroupget (m, qk::MGP_HOLD);
+	float own = bi::monstergroupget (m, qk::MGP_HOLD);
 	// if(own >= 0)
 	if (own >= 0.0f)
 	{
@@ -94,9 +92,9 @@ float VR_FoeGrab_Strength (Ent m, float, float)
 		if (qbi::cvar_hget (G->cvarh_vr_foegrab_by_mass) != 0.0f)
 		{
 			// float light = cvar_hget(cvarh_vr_foegrab_mass_light);
-			light = qbi::cvar_hget (G->cvarh_vr_foegrab_mass_light);
+			float light = qbi::cvar_hget (G->cvarh_vr_foegrab_mass_light);
 			// float heavy = max(light + 1, cvar_hget(cvarh_vr_foegrab_mass_heavy));
-			heavy = qbi::max_ (light + 1.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_mass_heavy));
+			float heavy = qbi::max_ (light + 1.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_mass_heavy));
 			// s = (heavy - VR_Grapple_MonsterMass(m)) / (heavy - light);
 			s = (heavy - qc::VR_Grapple_MonsterMass (m)) / (heavy - light);
 			// else
@@ -104,7 +102,7 @@ float VR_FoeGrab_Strength (Ent m, float, float)
 		}
 		else
 		{
-			size = qc::VR_FoeGrab_Size (m);
+			float size = qc::VR_FoeGrab_Size (m);
 			// s = size == 0 ? cvar_hget(cvarh_vr_foegrab_strength_small) :
 			// (size == 1 ? cvar_hget(cvarh_vr_foegrab_strength_medium) : cvar_hget(cvarh_vr_foegrab_strength_large));
 			s = size == 0.0f ? qbi::cvar_hget (G->cvarh_vr_foegrab_strength_small)

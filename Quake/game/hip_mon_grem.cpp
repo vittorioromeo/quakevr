@@ -391,9 +391,8 @@ void GremlinDoAmmoAndWeaponSteal (Ent xEntVictim, Ent xEntGremlin, float xWeapon
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::GremlinDoAmmoAndWeaponSteal);
-	float amount;
 	// amount = VR_AmmoUtil_GetAmmoCountByAmmoId(xEntVictim, xAmmoId);
-	amount = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (xEntVictim, xAmmoId);
+	float amount = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (xEntVictim, xAmmoId);
 	// if(amount > xAmmoLimit) { amount = xAmmoLimit; }
 	if (amount > xAmmoLimit)
 	{
@@ -1060,8 +1059,7 @@ void gremlin_run (float dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_run);
-	float r, done, c;
-	glm::vec3 d, ang, end;
+	float r;
 	// if(self.watertype == CONTENT_LAVA)
 	if (E (G->self)->watertype == qk::CONTENT_LAVA)
 	{
@@ -1175,7 +1173,7 @@ void gremlin_run (float dist)
 		// r = vlen(self.enemy.origin - self.origin);
 		r = qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin);
 		// d = normalize(self.origin-self.enemy.origin);
-		d = qbi::normalize (E (G->self)->origin - E (E (G->self)->enemy)->origin);
+		glm::vec3 d = qbi::normalize (E (G->self)->origin - E (E (G->self)->enemy)->origin);
 		// if(self.t_length == 0)
 		if (E (G->self)->t_length == 0.0f)
 		{
@@ -1210,19 +1208,16 @@ void gremlin_run (float dist)
 				if (r < 160.0f)
 				{
 					// vector end = self.enemy.origin;
-					end = E (E (G->self)->enemy)->origin;
+					glm::vec3 end = E (E (G->self)->enemy)->origin;
 					// ang = vectoangles(d);
-					ang = bi::vectoangles (d);
+					glm::vec3 ang = bi::vectoangles (d);
 					// done = 0;
-					done = 0.0f;
+					float done = 0.0f;
 					// c = 0;
-					c = 0.0f;
+					float c = 0.0f;
 					// while(done == 0)
-					for (;;)
+					while (frame.turn () && (done == 0.0f))
 					{
-						frame.loop ();
-						if (!(done == 0.0f))
-							break;
 						// makevectors(ang);
 						bi::makevectors (ang);
 						// end = self.enemy.origin + v_forward * 350;
@@ -1545,7 +1540,6 @@ void gremlin_pain (Ent self, Ent attacker, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_pain);
-	float r;
 	// if(random()<0.8)
 	if (qbi::random () < 0.800000012f)
 	{
@@ -1571,7 +1565,7 @@ void gremlin_pain (Ent self, Ent attacker, float)
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// r = random();
-	r = qbi::random ();
+	float r = qbi::random ();
 	// if(r<0.33)
 	if (r < 0.330000013f)
 	{
@@ -1692,7 +1686,6 @@ void GremlinDropBackpack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::GremlinDropBackpack);
-	int item;
 	// if(!(self.ammo_shells + self.ammo_nails + self.ammo_rockets + self.ammo_cells))
 	if (!QI (((self->ammo_shells + self->ammo_nails) + self->ammo_rockets) + self->ammo_cells))
 	{
@@ -1700,7 +1693,7 @@ void GremlinDropBackpack (Ent self)
 		return;
 	}
 	// item = spawn();
-	item = bi::spawn ().ofs ();
+	int item = bi::spawn ().ofs ();
 	// item.origin = self.origin - '0 0 24';
 	Ent (item).set (&qfields::origin, self->origin - glm::vec3 (0.0f, 0.0f, 24.0f));
 	// item.ammo_shells = self.ammo_shells;
@@ -1762,8 +1755,6 @@ void gremlin_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_die);
 	const Ent self = game::self ();
-	float dot;
-	glm::vec3 vec;
 	// GremlinDropBackpack();
 	qc::GremlinDropBackpack (self);
 	// if(self.stoleweapon)
@@ -1777,9 +1768,9 @@ void gremlin_die ()
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// vec = normalize(damage_attacker.origin - self.origin);
-	vec = qbi::normalize (E (G->damage_attacker)->origin - self->origin);
+	glm::vec3 vec = qbi::normalize (E (G->damage_attacker)->origin - self->origin);
 	// dot = vec * v_forward;
-	dot = qdot (vec, G->v_forward);
+	float dot = qdot (vec, G->v_forward);
 	// if(self.health < -35)
 	if (self->health < -35.0f)
 	{
@@ -1814,7 +1805,6 @@ void Gremlin_MeleeAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Gremlin_MeleeAttack);
-	float num;
 	// if(self.gorging)
 	if (self->gorging != 0.0f)
 	{
@@ -1847,7 +1837,7 @@ void Gremlin_MeleeAttack (Ent self)
 			// num = random();
 		}
 	}
-	num = qbi::random ();
+	float num = qbi::random ();
 	// if(num < 0.3)
 	if (num < 0.300000012f)
 	{
@@ -1897,30 +1887,25 @@ Ent GremlinFindVictim (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::GremlinFindVictim);
-	float dist, head_dist, t0, t2;
-	int head, selected, t1;
 	// self.search_time = time + 1.0;
-	t1 = QCPP_ADDRESS (self, fld::search_time, 372715);
+	int t1 = QCPP_ADDRESS (self, fld::search_time, 372715);
 	QCPP_STOREP (t1, QI (G->time + 1.0f));
 	// selected = world;
-	selected = G->world.ofs ();
+	int selected = G->world.ofs ();
 	// dist = 1000;
-	dist = 1000.0f;
+	float dist = 1000.0f;
 	// head = findradius(self.origin, 1000);
 	RadiusList inRange (self->origin, 1000.0f);
-	head = inRange.next ();
+	int head = inRange.next ();
 	// while(head)
-	for (;;)
+	while (frame.turn () && head)
 	{
-		frame.loop ();
-		if (!head)
-			break;
 		// if(!(head.flags & FL_NOTARGET) && ((head.flags & FL_MONSTER) || (head.flags & FL_CLIENT)))
-		t0 = !(float)((int)E (head)->flags & (int)qk::FL_NOTARGET);
+		float t0 = !(float)((int)E (head)->flags & (int)qk::FL_NOTARGET);
 		if (QI (t0))
 		{
 			t1 = QI ((float)((int)E (head)->flags & (int)qk::FL_MONSTER));
-			t2 = QF (t1) != 0.0f;
+			float t2 = QF (t1) != 0.0f;
 			if (!QI (t2))
 			{
 				t2 = (float)((int)E (head)->flags & (int)qk::FL_CLIENT);
@@ -1935,7 +1920,7 @@ Ent GremlinFindVictim (Ent self)
 			if (t0 && QF (t1))
 			{
 				// head_dist = vlen(head.origin-self.origin);
-				head_dist = qbi::vlen (E (head)->origin - self->origin);
+				float head_dist = qbi::vlen (E (head)->origin - self->origin);
 				// if(head == self.lastvictim)
 				if (head == self->lastvictim.ofs ())
 				{
@@ -1980,16 +1965,13 @@ void Gremlin_FireRocket (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Gremlin_FireRocket);
-	float t0;
-	int missile;
-	glm::vec3 dir, v0;
 	// if(!VR_AI_ShotReady(self.origin + '0 0 16')) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
 		return;
 	}
 	// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
-	t0 = self->ammo_rockets - 1.0f;
+	float t0 = self->ammo_rockets - 1.0f;
 	self.set (&qfields::ammo_rockets, t0);
 	self.set (&qfields::currentammo, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
@@ -1999,7 +1981,7 @@ void Gremlin_FireRocket (Ent self)
 	// self.punchangle_x = -2;
 	QSETF (self, fld::punchangle_x, 372798, -2.0f);
 	// missile = spawn();
-	missile = bi::spawn ().ofs ();
+	int missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
 	// VR_AI_Tag(missile);
@@ -2012,13 +1994,13 @@ void Gremlin_FireRocket (Ent self)
 	Ent (missile).set (&qfields::classname, qstr::missile);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-	dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
+	glm::vec3 dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
 	// self.v_angle = vectoangles(dir);
 	self.set (&qfields::v_angle, bi::vectoangles (dir));
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// dir = dir + crandom()* 0.1 * v_right + crandom()* 0.1 *v_up;
-	v0 = dir + ((qc::crandom () * 0.100000001f) * G->v_right);
+	glm::vec3 v0 = dir + ((qc::crandom () * 0.100000001f) * G->v_right);
 	dir = v0 + ((qc::crandom () * 0.100000001f) * G->v_up);
 	// missile.velocity = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend (self, qbi::normalize (dir), qk::VR_AIM_NARROW));
@@ -2047,15 +2029,13 @@ void Gremlin_FireNailGun (float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::Gremlin_FireNailGun);
 	const Ent self = game::self ();
-	float t0;
-	glm::vec3 dir, v0;
 	// if(!VR_AI_ShotReady(self.origin + '0 0 16')) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
 		return;
 	}
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 1;
-	t0 = self->ammo_nails - 1.0f;
+	float t0 = self->ammo_nails - 1.0f;
 	self.set (&qfields::ammo_nails, t0);
 	self.set (&qfields::currentammo, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
@@ -2064,13 +2044,13 @@ void Gremlin_FireNailGun (float)
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_rocket1i_wav, 1.0f, qk::ATTN_NORM);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-	dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
+	glm::vec3 dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
 	// self.v_angle = vectoangles(dir);
 	self.set (&qfields::v_angle, bi::vectoangles (dir));
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// dir = dir + crandom()* 0.1 * v_right + crandom()* 0.1 *v_up;
-	v0 = dir + ((qc::crandom () * 0.100000001f) * G->v_right);
+	glm::vec3 v0 = dir + ((qc::crandom () * 0.100000001f) * G->v_right);
 	dir = v0 + ((qc::crandom () * 0.100000001f) * G->v_up);
 	// dir = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	dir = qc::VR_AimCone_Bend (self, qbi::normalize (dir), qk::VR_AIM_NARROW);
@@ -2084,15 +2064,13 @@ void Gremlin_FireLaserGun (Ent self, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Gremlin_FireLaserGun);
-	float t0;
-	glm::vec3 dir, v0;
 	// if(!VR_AI_ShotReady(self.origin + '0 0 16')) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
 		return;
 	}
 	// self.currentammo = self.ammo_cells = self.ammo_cells - 1;
-	t0 = self->ammo_cells - 1.0f;
+	float t0 = self->ammo_cells - 1.0f;
 	self.set (&qfields::ammo_cells, t0);
 	self.set (&qfields::currentammo, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
@@ -2101,13 +2079,13 @@ void Gremlin_FireLaserGun (Ent self, float)
 	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_rocket1i_wav, 1.0f, qk::ATTN_NORM);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-	dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
+	glm::vec3 dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
 	// self.v_angle = vectoangles(dir);
 	self.set (&qfields::v_angle, bi::vectoangles (dir));
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// dir = dir + crandom()* 0.1 * v_right + crandom()* 0.1 *v_up;
-	v0 = dir + ((qc::crandom () * 0.100000001f) * G->v_right);
+	glm::vec3 v0 = dir + ((qc::crandom () * 0.100000001f) * G->v_right);
 	dir = v0 + ((qc::crandom () * 0.100000001f) * G->v_up);
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
@@ -2121,15 +2099,13 @@ void Gremlin_FireShotGun ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Gremlin_FireShotGun);
-	float t0;
-	glm::vec3 dir, v0;
 	// if(!VR_AI_ShotReady(self.origin + '0 0 16')) { return; }
 	if (!QI (qc::VR_AI_ShotReady (game::self (), E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
 		return;
 	}
 	// self.currentammo = self.ammo_shells = self.ammo_shells - 1;
-	t0 = E (G->self)->ammo_shells - 1.0f;
+	float t0 = E (G->self)->ammo_shells - 1.0f;
 	game::self ().set (&qfields::ammo_shells, t0);
 	game::self ().set (&qfields::currentammo, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
@@ -2138,14 +2114,14 @@ void Gremlin_FireShotGun ()
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_guncock_wav, 1.0f, qk::ATTN_NORM);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))));
-	dir = qbi::normalize (QV (OFS_RETURN) - E (G->self)->origin);
+	glm::vec3 dir = qbi::normalize (QV (OFS_RETURN) - E (G->self)->origin);
 	// self.v_angle = vectoangles(dir);
 	bi::vectoangles (dir);
 	QSETV3 (G->self, fld::v_angle, 373004, QV (OFS_RETURN));
 	// makevectors(self.v_angle);
 	bi::makevectors (E (G->self)->v_angle);
 	// dir = dir + crandom()* 0.1 *v_right + crandom()* 0.1 *v_up;
-	v0 = dir + ((qc::crandom () * 0.100000001f) * G->v_right);
+	glm::vec3 v0 = dir + ((qc::crandom () * 0.100000001f) * G->v_right);
 	dir = v0 + ((qc::crandom () * 0.100000001f) * G->v_up);
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
@@ -2162,15 +2138,13 @@ void Gremlin_FireSuperShotGun ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Gremlin_FireSuperShotGun);
-	float t0;
-	glm::vec3 dir, v0;
 	// if(!VR_AI_ShotReady(self.origin + '0 0 16')) { return; }
 	if (!QI (qc::VR_AI_ShotReady (game::self (), E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
 		return;
 	}
 	// self.currentammo = self.ammo_shells = self.ammo_shells - 2;
-	t0 = E (G->self)->ammo_shells - 2.0f;
+	float t0 = E (G->self)->ammo_shells - 2.0f;
 	game::self ().set (&qfields::ammo_shells, t0);
 	game::self ().set (&qfields::currentammo, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
@@ -2179,14 +2153,14 @@ void Gremlin_FireSuperShotGun ()
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_shotgn2_wav, 1.0f, qk::ATTN_NORM);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))));
-	dir = qbi::normalize (QV (OFS_RETURN) - E (G->self)->origin);
+	glm::vec3 dir = qbi::normalize (QV (OFS_RETURN) - E (G->self)->origin);
 	// self.v_angle = vectoangles(dir);
 	bi::vectoangles (dir);
 	QSETV3 (G->self, fld::v_angle, 373058, QV (OFS_RETURN));
 	// makevectors(self.v_angle);
 	bi::makevectors (E (G->self)->v_angle);
 	// dir = dir + crandom()* 0.3 *v_right + crandom()* 0.3 *v_up;
-	v0 = dir + ((qc::crandom () * 0.300000012f) * G->v_right);
+	glm::vec3 v0 = dir + ((qc::crandom () * 0.300000012f) * G->v_right);
 	dir = v0 + ((qc::crandom () * 0.300000012f) * G->v_up);
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
@@ -2203,8 +2177,6 @@ void Gremlin_FireLightningGun ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Gremlin_FireLightningGun);
-	float cells, t0;
-	glm::vec3 org, dir, v0;
 	// if(!VR_AI_ShotReady(self.origin + '0 0 16')) { return; }
 	if (!QI (qc::VR_AI_ShotReady (game::self (), E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
@@ -2214,7 +2186,7 @@ void Gremlin_FireLightningGun ()
 	if (E (G->self)->watertype <= qk::CONTENT_WATER)
 	{
 		// cells = self.ammo_cells;
-		cells = E (G->self)->ammo_cells;
+		float cells = E (G->self)->ammo_cells;
 		// self.ammo_cells = 0;
 		game::self ().set (&qfields::ammo_cells, 0.0f);
 		// discharged = 1;
@@ -2231,13 +2203,15 @@ void Gremlin_FireLightningGun ()
 	// ai_face();
 	qc::ai_face (game::self ());
 	// self.currentammo = self.ammo_cells = self.ammo_cells - 2;
-	t0 = E (G->self)->ammo_cells - 2.0f;
+	float t0 = E (G->self)->ammo_cells - 2.0f;
 	game::self ().set (&qfields::ammo_cells, t0);
 	game::self ().set (&qfields::currentammo, t0);
 	// org = self.origin + '0 0 16';
-	org = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 org = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// dir = VR_AI_Origin(self.enemy) + '0 0 16' - org;
-	dir = (qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) + glm::vec3 (0.0f, 0.0f, 16.0f)) - org;
+	glm::vec3 dir = (qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) +
+	                 glm::vec3 (0.0f, 0.0f, 16.0f)) -
+	                org;
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
@@ -2249,7 +2223,7 @@ void Gremlin_FireLightningGun ()
 	// makevectors(self.v_angle);
 	bi::makevectors (E (G->self)->v_angle);
 	// dir = dir + crandom()* 0.1 *v_right + crandom()* 0.1 *v_up;
-	v0 = dir + ((qc::crandom () * 0.100000001f) * G->v_right);
+	glm::vec3 v0 = dir + ((qc::crandom () * 0.100000001f) * G->v_right);
 	dir = v0 + ((qc::crandom () * 0.100000001f) * G->v_up);
 	// dir = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	dir = qc::VR_AimCone_Bend (game::self (), qbi::normalize (dir), qk::VR_AIM_NARROW);
@@ -2263,9 +2237,6 @@ void GremlinFireProximityGrenade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::GremlinFireProximityGrenade);
-	float t0;
-	int missile;
-	glm::vec3 dir, v0;
 	// if(!VR_AI_ShotReady(self.origin + '0 0 16')) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 16.0f))))
 	{
@@ -2274,13 +2245,13 @@ void GremlinFireProximityGrenade (Ent self)
 	// NumProximityGrenades = NumProximityGrenades + 1;
 	G->NumProximityGrenades = G->NumProximityGrenades + 1.0f;
 	// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
-	t0 = self->ammo_rockets - 1.0f;
+	float t0 = self->ammo_rockets - 1.0f;
 	self.set (&qfields::ammo_rockets, t0);
 	self.set (&qfields::currentammo, t0);
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_grenade_wav, 1.0f, qk::ATTN_NORM);
 	// missile = spawn();
-	missile = bi::spawn ().ofs ();
+	int missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
 	// VR_AI_Tag(missile);
@@ -2301,13 +2272,13 @@ void GremlinFireProximityGrenade (Ent self)
 	Ent (missile).set (&qfields::state, 0.0f);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-	dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
+	glm::vec3 dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
 	// self.v_angle = vectoangles(dir);
 	self.set (&qfields::v_angle, bi::vectoangles (dir));
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// dir = dir + crandom()* 0.1 *v_right + crandom()* 0.1 *v_up;
-	v0 = dir + ((qc::crandom () * 0.100000001f) * G->v_right);
+	glm::vec3 v0 = dir + ((qc::crandom () * 0.100000001f) * G->v_right);
 	dir = v0 + ((qc::crandom () * 0.100000001f) * G->v_up);
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
@@ -2345,7 +2316,6 @@ float GremlinWeaponAttack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::GremlinWeaponAttack);
-	float t0;
 	// if(!GremlinCheckNoAmmo())
 	if (!QI (qc::GremlinCheckNoAmmo (game::self ())))
 	{
@@ -2406,7 +2376,7 @@ float GremlinWeaponAttack ()
 		// OgreFireGrenade();
 		qc::OgreFireGrenade (game::self ());
 		// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
-		t0 = E (G->self)->ammo_rockets - 1.0f;
+		float t0 = E (G->self)->ammo_rockets - 1.0f;
 		game::self ().set (&qfields::ammo_rockets, t0);
 		game::self ().set (&qfields::currentammo, t0);
 		// SUB_AttackFinished(1);
@@ -2503,9 +2473,8 @@ void monster_gremlin (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_gremlin);
 	float t90;
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/grem.mdl", "progs/h_grem.mdl", "sound/demon/dhit2.wav", "sound/demon/djump.wav") && VR_Has4("sound/grem/attack.wav", "so
-	t0 = qc::VR_Has4 (qstr::progs_grem_mdl, qstr::progs_h_grem_mdl, qstr::sound_demon_dhit2_wav, qstr::sound_demon_djump_wav);
+	float t0 = qc::VR_Has4 (qstr::progs_grem_mdl, qstr::progs_h_grem_mdl, qstr::sound_demon_dhit2_wav, qstr::sound_demon_djump_wav);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_grem_attack_wav,
@@ -2596,11 +2565,8 @@ float GremlinCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::GremlinCheckAttack);
-	float chance;
-	int targ;
-	glm::vec3 spot1, spot2;
 	// targ = self.enemy;
-	targ = self->enemy.ofs ();
+	int targ = self->enemy.ofs ();
 	// if(time < self.attack_finished)
 	if (G->time < self->attack_finished)
 	{
@@ -2608,9 +2574,9 @@ float GremlinCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// spot1 = self.origin;// + self.view_ofs;
-	spot1 = self->origin;
+	glm::vec3 spot1 = self->origin;
 	// spot2 = targ.origin;// + targ.view_ofs;
-	spot2 = E (targ)->origin;
+	glm::vec3 spot2 = E (targ)->origin;
 	// if(self.vr_ai_gate <= 0 && (vlen(spot2 - spot1) <= 90) &&
 	// (self.stoleweapon == 0 || self.weapon == WID_AXE))
 	if ((self->vr_ai_gate <= 0.0f) && (qbi::vlen (spot2 - spot1) <= 90.0f) &&
@@ -2622,7 +2588,7 @@ float GremlinCheckAttack (Ent self)
 		return 1.0f;
 	}
 	// chance = 0.03 + self.stoleweapon;
-	chance = 0.0299999993f + self->stoleweapon;
+	float chance = 0.0299999993f + self->stoleweapon;
 	// if(random() < chance)
 	if (qbi::random () < chance)
 	{
@@ -2640,7 +2606,6 @@ void Gremlin_Melee (float side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Gremlin_Melee);
-	float ldmg;
 	[[maybe_unused]] glm::vec3 delta;
 	// VR_MeleeArc_Face(); // QVR: (melee arc: fight.qc)
 	qc::VR_MeleeArc_Face (game::self ());
@@ -2655,7 +2620,7 @@ void Gremlin_Melee (float side)
 	// sound(self, CHAN_WEAPON, "grem/attack.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::grem_attack_wav, 1.0f, qk::ATTN_NORM);
 	// ldmg = 10 + 5*random();
-	ldmg = 10.0f + (5.0f * qbi::random ());
+	float ldmg = 10.0f + (5.0f * qbi::random ());
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// makevectors(self.angles);
@@ -2962,14 +2927,13 @@ void Gremlin_Gorge (float side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Gremlin_Gorge);
-	float ldmg;
 	[[maybe_unused]] glm::vec3 delta;
 	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// sound(self, CHAN_WEAPON, "demon/dhit2.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::demon_dhit2_wav, 1.0f, qk::ATTN_NORM);
 	// ldmg = 7+5*random();
-	ldmg = 7.0f + (5.0f * qbi::random ());
+	float ldmg = 7.0f + (5.0f * qbi::random ());
 	// Gremlin_Damage(self.enemy, self, self, ldmg);
 	qc::Gremlin_Damage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// makevectors(self.angles);

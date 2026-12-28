@@ -92,9 +92,8 @@ Ent VR_OGFT_Spawn (glm::vec3 at, float rocket)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_OGFT_Spawn);
-	int was, o;
 	// entity was = self;
-	was = G->self.ofs ();
+	int was = G->self.ofs ();
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, at);
@@ -115,7 +114,7 @@ Ent VR_OGFT_Spawn (glm::vec3 at, float rocket)
 		qc::VR_AGR_StockOgre (game::self ());
 		// entity o = self;
 	}
-	o = G->self.ofs ();
+	int o = G->self.ofs ();
 	// self = was;
 	G->self = Ent (was);
 	// return o;
@@ -127,16 +126,11 @@ void VR_OGFT_Remove ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_OGFT_Remove);
-	float k, t0;
 	int t1 = I (87717); // (read before written on a path: the VM's slot)
-	int e, n;
 	// for(k = 0; k < 3; k++)
-	k = 0.0f;
-	for (;;)
+	float k = 0.0f;
+	while (frame.turn () && (k < 3.0f))
 	{
-		frame.loop ();
-		if (!(k < 3.0f))
-			break;
 		// if(vr_ogft_ogre[k]) { remove(vr_ogft_ogre[k]); }
 		if (QI (F (g::vr_ogft_ogre + game::arrayIndex (k, 3))))
 		{
@@ -155,17 +149,14 @@ void VR_OGFT_Remove ()
 		k = k + 1.0f;
 	}
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// entity n = nextent(e);
-		n = bi::nextent (Ent (e)).ofs ();
+		int n = bi::nextent (Ent (e)).ofs ();
 		// if(e.classname == "ogre_grenade" || e.classname == "ogre_missile")
-		t0 = QCPP_SEQ (E (e)->classname, qstr::ogre_grenade);
+		float t0 = QCPP_SEQ (E (e)->classname, qstr::ogre_grenade);
 		if (!QI (t0))
 		{
 			t1 = QI (QCPP_SEQ (E (e)->classname, qstr::ogre_missile));
@@ -187,11 +178,10 @@ void VR_OGFT_End ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_OGFT_End);
-	int p;
 	// localcmd(sprintf("tune vr_ogre_friendly_care %g\n", vr_ogft_care));
 	bi::localcmd (bi::sprintf (qstr::tune_vr_ogre_friendly_care_g, G->vr_ogft_care));
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// p.flags = p.flags - (p.flags & FL_GODMODE);
 	Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE));
 	// VR_Test_VerdictPart("test 204 over:");
@@ -206,13 +196,12 @@ void VR_OGFT_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_OGFT_Frame);
-	int t91;
-	float k, winding, shots, held, share, t0;
+	float k, t0;
 	int t3 = I (87718); // (read before written on a path: the VM's slot)
-	int p, f, og, was, ternary_77522, t2;
-	glm::vec3 fw, side, o, b, v0;
+	int t2;
+	glm::vec3 v0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// p.flags = p.flags | FL_GODMODE;
 	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 	// if(vr_agt_step > 0 || vr_ogft_run > 0 || vr_ogft_kind > 0)
@@ -249,18 +238,15 @@ void VR_OGFT_Frame ()
 		// makevectors('0 1 0' * p.angles_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 		// vector fw = v_forward;
-		fw = G->v_forward;
+		glm::vec3 fw = G->v_forward;
 		// vector side = v_right;
-		side = G->v_right;
+		glm::vec3 side = G->v_right;
 		// for(k = 0; k < 3; k++)
 		k = 0.0f;
-		for (;;)
+		while (frame.turn () && (k < 3.0f))
 		{
-			frame.loop ();
-			if (!(k < 3.0f))
-				break;
 			// vector o = p.origin + fw * 420 + side * ((k - 1) * 140);
-			o = (E (p)->origin + (fw * 420.0f)) + (side * ((k - 1.0f) * 140.0f));
+			glm::vec3 o = (E (p)->origin + (fw * 420.0f)) + (side * ((k - 1.0f) * 140.0f));
 			// vr_ogft_ogre[k] = VR_OGFT_Spawn(o, vr_ogft_kind);
 			I (OFS_RETURN) = qc::VR_OGFT_Spawn (o, G->vr_ogft_kind).ofs ();
 			game::ref (G->vr_ogft_ogre, k) = QI (F (OFS_RETURN));
@@ -285,13 +271,10 @@ void VR_OGFT_Frame ()
 	}
 	// for(k = 0; k < 3; k++)
 	k = 0.0f;
-	for (;;)
+	while (frame.turn () && (k < 3.0f))
 	{
-		frame.loop ();
-		if (!(k < 3.0f))
-			break;
 		// entity f = vr_ogft_friend[k];
-		f = game::at (G->vr_ogft_friend, k);
+		int f = game::at (G->vr_ogft_friend, k);
 		// f.nextthink = time + 0.5;
 		t2 = QCPP_ADDRESS (f, fld::nextthink, 737410);
 		QCPP_STOREP (t2, QI (G->time + 0.5f));
@@ -316,7 +299,7 @@ void VR_OGFT_Frame ()
 		// f.health = 1000;
 		Ent (f).set (&qfields::health, 1000.0f);
 		// entity og = vr_ogft_ogre[k];
-		og = (I (OFS_RETURN) = game::at (G->vr_ogft_ogre, k));
+		int og = (I (OFS_RETURN) = game::at (G->vr_ogft_ogre, k));
 		// if(vr_agt_step == 2)
 		if (G->vr_agt_step == 2.0f)
 		{
@@ -360,7 +343,7 @@ void VR_OGFT_Frame ()
 			}
 			t2 = QI (QF (t2) || QF (t3));
 		}
-		winding = t0 && QF (t2);
+		float winding = t0 && QF (t2);
 		// if(winding && !vr_ogft_winding[k])
 		if (winding && !(F (OFS_RETURN) = game::at (G->vr_ogft_winding, k)))
 		{
@@ -395,7 +378,7 @@ void VR_OGFT_Frame ()
 			bi::setorigin (Ent (og), QV (OFS_RETURN));
 		}
 		// vector b = p.origin - og.origin;
-		b = E (p)->origin - E (og)->origin;
+		glm::vec3 b = E (p)->origin - E (og)->origin;
 		// b_z = 0;
 		b.z = 0.0f;
 		// b = normalize(b);
@@ -421,13 +404,10 @@ void VR_OGFT_Frame ()
 	{
 		// for(k = 0; k < 3; k++)
 		k = 0.0f;
-		for (;;)
+		while (frame.turn () && (k < 3.0f))
 		{
-			frame.loop ();
-			if (!(k < 3.0f))
-				break;
 			// entity was = self;
-			was = G->self.ofs ();
+			int was = G->self.ofs ();
 			// self = vr_ogft_ogre[k];
 			G->self = Ent (game::at (G->vr_ogft_ogre, k));
 			// self.enemy = p;
@@ -459,22 +439,22 @@ void VR_OGFT_Frame ()
 		return;
 	}
 	// float shots = vr_ogre_ff_shots - vr_ogft_shots0;
-	shots = G->vr_ogre_ff_shots - G->vr_ogft_shots0;
+	float shots = G->vr_ogre_ff_shots - G->vr_ogft_shots0;
 	// float held = vr_ogre_ff_held - vr_ogft_held0;
-	held = G->vr_ogre_ff_held - G->vr_ogft_held0;
+	float held = G->vr_ogre_ff_held - G->vr_ogft_held0;
 	// float share = vr_ogft_hits / max(1, vr_ogft_crossed);
-	share = G->vr_ogft_hits / qbi::max_ (1.0f, G->vr_ogft_crossed);
+	float share = G->vr_ogft_hits / qbi::max_ (1.0f, G->vr_ogft_crossed);
 	// VR_AGT_Print(sprintf("ogre friends %s %s: %g friendly hits (%g damage; %.2f per the %g wind-ups it walked into)", VR_OGFT_KindName(),
 	// vr_ogft_run == 0 ? "careless" : vr_ogft_run == 1 ? "careful" : "always in the way", vr_ogft_hits, vr_ogft_dmg, share, vr_ogft_crossed));
 	t2 = qc::VR_OGFT_KindName ().id ();
-	ternary_77522 = G->vr_ogft_run == 0.0f
-	                    ? qstr::careless.id ()
-	                    : (G->vr_ogft_run == 1.0f ? qstr::careful.id () : qstr::always_in_the_way.id ());
+	int ternary_77522 = G->vr_ogft_run == 0.0f
+	                        ? qstr::careless.id ()
+	                        : (G->vr_ogft_run == 1.0f ? qstr::careful.id () : qstr::always_in_the_way.id ());
 	qc::VR_AGT_Print (game::Str (QI (
 	    bi::sprintf (qstr::ogre_friends_s_s_g_friendly, t2, ternary_77522, G->vr_ogft_hits, G->vr_ogft_dmg, share, G->vr_ogft_crossed)
 	        .bits ())));
 	// VR_AGT_Print(sprintf("ogre friends %s: %g shots (%.1f a minute an ogre), %g held", VR_OGFT_KindName(), shots, shots * 60 / (VR_OGFT_TIME * 3), held));
-	t91 = qc::VR_OGFT_KindName ().id ();
+	int t91 = qc::VR_OGFT_KindName ().id ();
 	qc::VR_AGT_Print (game::Str (
 	    QI (bi::sprintf (qstr::ogre_friends_s_g_shots_1f, QF (t91), shots, (shots * 60.0f) / 90.0f, held).bits ())));
 	// if(vr_ogft_run == 0)

@@ -91,9 +91,8 @@ void DW_Tick ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Tick);
-	float f, id;
 	// float f = self.frame + 1;
-	f = E (G->self)->frame + 1.0f;
+	float f = E (G->self)->frame + 1.0f;
 	// if(f > self.dw_f1)
 	if (f > E (G->self)->dw_f1)
 	{
@@ -120,7 +119,7 @@ void DW_Tick ()
 	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 	// float id = self.dw_seqid;
-	id = E (G->self)->dw_seqid;
+	float id = E (G->self)->dw_seqid;
 	// if(self.dw_ai == DW_AI_STAND)       { ai_stand(); }
 	if (E (G->self)->dw_ai == qk::DW_AI_STAND)
 	{
@@ -206,19 +205,18 @@ void DW_UseNamed (Str t)
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_UseNamed);
 	const Ent self = game::self ();
-	float keepDelay;
-	int keep, kill, ternary;
+	int ternary;
 	// if(t == "") { return; }
 	if (QCPP_SEQ (t, qstr::empty))
 	{
 		return;
 	}
 	// string keep = self.target;
-	keep = self->target.id ();
+	int keep = self->target.id ();
 	// string kill = self.killtarget;
-	kill = self->killtarget.id ();
+	int kill = self->killtarget.id ();
 	// float keepDelay = self.delay;
-	keepDelay = self->delay;
+	float keepDelay = self->delay;
 	// self.target = t;
 	self.set (&qfields::target, t);
 	// self.killtarget = string_null;
@@ -321,9 +319,8 @@ Ent DW_Missile (Ent self, glm::vec3 org, glm::vec3 vel, Str mdl, float direct, f
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Missile);
-	int m;
 	// entity m = spawn();
-	m = bi::spawn ().ofs ();
+	int m = bi::spawn ().ofs ();
 	// m.owner = self;
 	Ent (m).set (&qfields::owner, self);
 	// m.enemy = self.enemy;
@@ -367,9 +364,6 @@ void DW_MissileHome ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_MissileHome);
-	float turn;
-	int t1;
-	glm::vec3 want, have, v0;
 	// if(time >= self.attack_finished)
 	if (G->time >= E (G->self)->attack_finished)
 	{
@@ -381,20 +375,19 @@ void DW_MissileHome ()
 	// self.think = DW_MissileHome;
 	game::self ().set (&qfields::think, game::Fn (fnum::DW_MissileHome));
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 827529);
-	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
+	QSETF (G->self, fld::nextthink, 827529, G->time + 0.100000001f);
 	// if(time > self.pain_finished || !self.enemy || self.enemy.health <= 0) { return; }
 	if ((G->time > E (G->self)->pain_finished) || QCPP_ENOT (E (G->self)->enemy) || (E (E (G->self)->enemy)->health <= 0.0f))
 	{
 		return;
 	}
 	// vector want = normalize(VR_AI_Origin(self.enemy) + '0 0 10' - self.origin);
-	v0 = qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) + glm::vec3 (0.0f, 0.0f, 10.0f);
-	want = qbi::normalize (v0 - E (G->self)->origin);
+	glm::vec3 v0 = qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) + glm::vec3 (0.0f, 0.0f, 10.0f);
+	glm::vec3 want = qbi::normalize (v0 - E (G->self)->origin);
 	// vector have = normalize(self.velocity);
-	have = qbi::normalize (E (G->self)->velocity);
+	glm::vec3 have = qbi::normalize (E (G->self)->velocity);
 	// float turn = 0.25 + 0.35 * (1 - have * want);
-	turn = 0.25f + (0.349999994f * (1.0f - qdot (have, want)));
+	float turn = 0.25f + (0.349999994f * (1.0f - qdot (have, want)));
 	// self.velocity = normalize(have + want * turn) * self.lip;
 	game::self ().set (&qfields::velocity, qbi::normalize (have + (want * turn)) * E (G->self)->lip);
 	// self.angles = vectoangles(self.velocity);
@@ -409,19 +402,14 @@ void DW_Blast (Ent inflictor, Ent attacker, float dmg, float radius)
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Blast);
 	float t90;
-	float d, f, take, t0;
-	int e;
 	// entity e = findradius(inflictor.origin, radius);
 	RadiusList victims (E (inflictor)->origin, radius); // (listed first: a victim's own blast links .chain anew)
-	e = victims.next ();
+	int e = victims.next ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.takedamage && e != inflictor && CanDamage(e, inflictor))
-		t0 = E (e)->takedamage && (e != inflictor.ofs ());
+		float t0 = E (e)->takedamage && (e != inflictor.ofs ());
 		if (QI (t0))
 		{
 			t90 = qc::CanDamage (game::self (), Ent (e), inflictor);
@@ -429,16 +417,16 @@ void DW_Blast (Ent inflictor, Ent attacker, float dmg, float radius)
 		if (t0 && t90)
 		{
 			// float d = vlen(inflictor.origin - (e.origin + (e.mins + e.maxs) * 0.5));
-			d = qbi::vlen (E (inflictor)->origin - (E (e)->origin + ((E (e)->mins + E (e)->maxs) * 0.5f)));
+			float d = qbi::vlen (E (inflictor)->origin - (E (e)->origin + ((E (e)->mins + E (e)->maxs) * 0.5f)));
 			// float f = 1;
-			f = 1.0f;
+			float f = 1.0f;
 			// if(d > 32) { f = (sin(0.02 * d + 0.93) * 50 + 50) / 100; } // (radians: 1 at 32 units, 0 at 190)
 			if (d > 32.0f)
 			{
 				f = ((qbi::sin ((0.0199999996f * d) + 0.930000007f) * 50.0f) + 50.0f) / 100.0f;
 			}
 			// float take = rint(f * dmg);
-			take = qbi::rint (f * dmg);
+			float take = qbi::rint (f * dmg);
 			// if(take > 0) { T_Damage(e, inflictor, attacker, take); }
 			if (take > 0.0f)
 			{
@@ -540,9 +528,8 @@ void DW_MonsterRow ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_MonsterRow);
 	const Ent self = game::self ();
-	float m;
 	// float m = self.dw_mon;
-	m = self->dw_mon;
+	float m = self->dw_mon;
 	// if(m == DW_MON_KAMIKAZE)
 	if (m == qk::DW_MON_KAMIKAZE)
 	{

@@ -303,7 +303,7 @@ void ad_ZombieThrowFlesh (Ent self, glm::vec3 ad_st)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ZombieThrowFlesh);
-	glm::vec3 ad_org, ad_dir, ad_ang, ad_avel, v0;
+	glm::vec3 ad_dir;
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
 	{
@@ -312,8 +312,8 @@ void ad_ZombieThrowFlesh (Ent self, glm::vec3 ad_st)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_st);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_st);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_st);
 	// if ( ad_query_configflag(ad_SVR_ZAWARE) || self.ad_no_zaware ) {
 	if (qc::ad_query_configflag (qk::ad_SVR_ZAWARE) || self->ad_no_zaware)
 	{
@@ -333,7 +333,7 @@ void ad_ZombieThrowFlesh (Ent self, glm::vec3 ad_st)
 		self.set (&qfields::ad_attack_elev,
 		          qc::ad_SUB_Elevation (self, self->ad_attack_elev, ad_org, E (self->enemy)->origin, self->ad_attack_speed));
 		// ad_ang = vectoangles(self.enemy.origin - ad_org);
-		ad_ang = bi::vectoangles (E (self->enemy)->origin - ad_org);
+		glm::vec3 ad_ang = bi::vectoangles (E (self->enemy)->origin - ad_org);
 		// ad_ang_x = -self.ad_attack_elev;
 		ad_ang.x = 0.0f - self->ad_attack_elev;
 		// makevectors (ad_ang);
@@ -342,7 +342,7 @@ void ad_ZombieThrowFlesh (Ent self, glm::vec3 ad_st)
 		ad_dir = G->v_forward * self->ad_attack_speed;
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
 	}
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+	glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_FLESH);
 	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_FLESH);
 	// };
@@ -474,11 +474,8 @@ void ad_zombie_missile (Ent self)
 	// self.lip = self.ad_meleeattack;
 	self.set (&qfields::lip, self->ad_meleeattack);
 	// while (self.lip == self.ad_meleeattack) {
-	for (;;)
+	while (frame.turn () && (self->lip == self->ad_meleeattack))
 	{
-		frame.loop ();
-		if (!(self->lip == self->ad_meleeattack))
-			break;
 		// self.lip = rint(random()*3);
 		self.set (&qfields::lip, qbi::rint (qbi::random () * 3.0f));
 	}
@@ -542,15 +539,13 @@ void ad_zombie_pain (Ent, Ent ad_attacker, float ad_take)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_pain);
 	const Ent self = game::self ();
-	int t1;
 	// if (self.deadflag > ad_DEAD_NO) return;
 	if (self->deadflag > qk::DEAD_NO)
 	{
 		return;
 	}
 	// self.health = self.max_health;
-	t1 = QCPP_ADDRESS (G->self, fld::health, 549515);
-	QCPP_STOREP (t1, QI (self->max_health));
+	QSETF (G->self, fld::health, 549515, self->max_health);
 	// if (self.ad_inpain > 0 && self.ad_axhitme == 2) {
 	if ((self->ad_inpain > 0.0f) && (self->ad_axhitme == 2.0f))
 	{
@@ -697,7 +692,6 @@ void ad_zombie_onground (Ent self, float ad_frameno)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_onground);
-	int t1;
 	// self.health = self.max_health; // reset health
 	self.set (&qfields::health, self->max_health);
 	// self.ad_inpain = 2;    // Lying on floor, no pain
@@ -712,8 +706,7 @@ void ad_zombie_onground (Ent self, float ad_frameno)
 	if (ad_frameno == qk::ad_MONAI_ZOMBIEFLR)
 	{
 		// self.nextthink = self.ad_pausetime;
-		t1 = QCPP_ADDRESS (self, fld::nextthink, 549665);
-		QCPP_STOREP (t1, QI (self->ad_pausetime));
+		QSETF (self, fld::nextthink, 549665, self->ad_pausetime);
 		// self.think = ad_SUB_Null;
 		self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 		// if (self.aflag < 1 || self.aflag > 2) {
@@ -1067,7 +1060,6 @@ void ad_monster_zombie ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_zombie);
-	float t0, t1;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
@@ -1082,8 +1074,8 @@ void ad_monster_zombie ()
 	if (E (G->self)->ad_classtype != qk::ad_CT_MONMUMMY)
 	{
 		// if (self.spawnflags & ad_MON_ZOMCRUCIFIED || self.spawnflags & ad_MON_ZOMBAMBUSH) {
-		t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ZOMCRUCIFIED);
-		t1 = t0 != 0.0f;
+		float t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ZOMCRUCIFIED);
+		float t1 = t0 != 0.0f;
 		if (!QI (t1))
 		{
 			t1 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ZOMBAMBUSH);

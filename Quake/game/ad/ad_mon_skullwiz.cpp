@@ -300,15 +300,13 @@ void ad_skullw_blink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_blink);
-	float ad_dist, ad_edist, ad_blinkfinished, ad_blinkcount;
-	glm::vec3 ad_org, ad_org_ofs, ad_angle_vec;
 	// ad_blinkfinished = ad_TRUE; ad_blinkcount = 0;
-	ad_blinkfinished = 1.0f;
-	ad_blinkcount = 0.0f;
+	float ad_blinkfinished = 1.0f;
+	float ad_blinkcount = 0.0f;
 	// ad_org = ad_angle_vec = ad_org_ofs = '0 0 0';
-	ad_org_ofs = glm::vec3 (0.0f, 0.0f, 0.0f);
-	ad_angle_vec = glm::vec3 (0.0f, 0.0f, 0.0f);
-	ad_org = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ad_org_ofs = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ad_angle_vec = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ad_org = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ad_org_ofs_z = self.height;
 	ad_org_ofs.z = self->height;
 	// self.oldorigin = self.origin;
@@ -318,11 +316,8 @@ void ad_skullw_blink (Ent self)
 	// ad_org_ofs = trace_endpos;
 	ad_org_ofs = G->trace_endpos;
 	// while(ad_blinkfinished) {
-	for (;;)
+	while (frame.turn () && (ad_blinkfinished != 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_blinkfinished != 0.0f))
-			break;
 		// ad_blinkcount = ad_blinkcount + 1;  // next loop
 		ad_blinkcount = ad_blinkcount + 1.0f;
 		// ad_angle_vec_y = random() * 360;  // Random direction
@@ -330,7 +325,7 @@ void ad_skullw_blink (Ent self)
 		// makevectors(ad_angle_vec);    // make vector
 		bi::makevectors (ad_angle_vec);
 		// ad_dist = self.ad_distmin + (random() * self.ad_distmax);
-		ad_dist = self->ad_distmin + (qbi::random () * self->ad_distmax);
+		float ad_dist = self->ad_distmin + (qbi::random () * self->ad_distmax);
 		// ad_org = ad_org_ofs + (v_forward * ad_dist);
 		ad_org = ad_org_ofs + (G->v_forward * ad_dist);
 		// traceline(ad_org_ofs, ad_org, ad_TRUE, self);
@@ -340,7 +335,7 @@ void ad_skullw_blink (Ent self)
 		// ad_org = ad_org_ofs + (v_forward * ad_dist);
 		ad_org = ad_org_ofs + (G->v_forward * ad_dist);
 		// ad_edist = vlen(self.enemy.origin - ad_org);
-		ad_edist = qbi::vlen (E (self->enemy)->origin - ad_org);
+		float ad_edist = qbi::vlen (E (self->enemy)->origin - ad_org);
 		// if (ad_edist > ad_MONAI_MELEESKULLW) {
 		if (ad_edist > qk::ad_MONAI_MELEESKULLW)
 		{
@@ -525,7 +520,6 @@ void ad_skullw_fire (Ent self, glm::vec3 ad_orgofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_fire);
-	glm::vec3 ad_org, ad_dir, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -553,10 +547,10 @@ void ad_skullw_fire (Ent self, glm::vec3 ad_orgofs)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_orgofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_orgofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_orgofs);
 	// ad_dir = normalize(self.enemy.origin - ad_org);
-	ad_dir = qbi::normalize (E (self->enemy)->origin - ad_org);
+	glm::vec3 ad_dir = qbi::normalize (E (self->enemy)->origin - ad_org);
 	// self.ad_attack_speed = ad_SPEED_SWIZMISSILE + (ad_skill * ad_SPEED_SWIZSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_SWIZMISSILE + (G->ad_skill * qk::ad_SPEED_SWIZSKILL));
 	// ad_Launch_Missile (ad_org, ad_dir, '0 0 0', ad_CT_PROJ_SKULLW, self.ad_attack_speed);
@@ -644,8 +638,6 @@ void ad_skullw_guardian ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_guardian);
-	float ad_poison_loop;
-	glm::vec3 ad_poison_angles, ad_org, ad_dir;
 	// if (!self.ad_poisonous) return;
 	if (!QI (E (G->self)->ad_poisonous))
 	{
@@ -667,15 +659,12 @@ void ad_skullw_guardian ()
 		}
 		// ad_poison_loop = 0;
 	}
-	ad_poison_loop = 0.0f;
+	float ad_poison_loop = 0.0f;
 	// ad_poison_angles = '0 0 0';
-	ad_poison_angles = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ad_poison_angles = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// while (ad_poison_loop < 360) {
-	for (;;)
+	while (frame.turn () && (ad_poison_loop < 360.0f))
 	{
-		frame.loop ();
-		if (!(ad_poison_loop < 360.0f))
-			break;
 		// ad_newmis = spawn();
 		G->ad_newmis = Ent (bi::spawn ().ofs ());
 		// ad_newmis.ad_classtype = ad_CT_TEMPSTREAM;
@@ -687,7 +676,7 @@ void ad_skullw_guardian ()
 		// setmodel(ad_newmis, ad_SBURST_POISON);
 		bi::setmodel (G->ad_newmis, Str (G->ad_SBURST_POISON));
 		// ad_org = self.origin;
-		ad_org = E (G->self)->origin;
+		glm::vec3 ad_org = E (G->self)->origin;
 		// ad_org_z = ad_org_z + (ad_crandom() * 24);
 		ad_org.z = ad_org.z + (qc::ad_crandom () * 24.0f);
 		// setorigin(ad_newmis, ad_org);
@@ -699,7 +688,7 @@ void ad_skullw_guardian ()
 		// makevectors(ad_poison_angles);
 		bi::makevectors (ad_poison_angles);
 		// ad_dir = ad_vecrand(0,50,ad_FALSE);
-		ad_dir = qc::ad_vecrand (0.0f, 50.0f, 0.0f);
+		glm::vec3 ad_dir = qc::ad_vecrand (0.0f, 50.0f, 0.0f);
 		// ad_dir = ad_dir + (v_forward * (400 + random() * 50));
 		ad_dir = ad_dir + (G->v_forward * (400.0f + (qbi::random () * 50.0f)));
 		// ad_newmis.velocity = ad_dir;
@@ -783,7 +772,6 @@ void ad_skullw_sumball (Ent self, glm::vec3 ad_orgofs, float ad_dbframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_sumball);
-	glm::vec3 ad_org, v0;
 	// if (ad_dbframe == 0) {
 	if (ad_dbframe == 0.0f)
 	{
@@ -807,8 +795,8 @@ void ad_skullw_sumball (Ent self, glm::vec3 ad_orgofs, float ad_dbframe)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_orgofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_orgofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_orgofs);
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles_y = rint(random()*359);
@@ -841,11 +829,10 @@ static void ad_skullw_summon7_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_skullw_summon7 =[ $summon13, ad_skullw_summon8 ] {
-	glm::vec3 v0;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.pos1 = self.origin + self.view_ofs + v_forward*64 + v_up*16;
-	v0 = self->origin + self->view_ofs;
+	glm::vec3 v0 = self->origin + self->view_ofs;
 	v0 = v0 + (G->v_forward * 64.0f);
 	self.set (&qfields::pos1, v0 + (G->v_up * 16.0f));
 	// self.aflag = ad_find_minionspace(self.pos1);
@@ -890,14 +877,13 @@ void ad_skullw_magic ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skullw_magic);
-	int ad_miniondef;
 	// ad_skullw_create_attachment();
 	qc::ad_skullw_create_attachment (game::self ());
 	// if (self.spawnflags & ad_MON_SKULLWIZ_MINIONS && !self.ad_minion_active) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SKULLWIZ_MINIONS) && !E (G->self)->ad_minion_active)
 	{
 		// ad_miniondef = find(world,classname,"monster_skullwizminion");
-		ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_skullwizminion).ofs ();
+		int ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_skullwizminion).ofs ();
 		// if (ad_miniondef.ad_classtype == ad_CT_CACHELOSTSOUL) ad_setup_minionsupport();
 		if (E (ad_miniondef)->ad_classtype == qk::ad_CT_CACHELOSTSOUL)
 		{
@@ -1381,27 +1367,22 @@ void ad_info_skullwiz_link ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_skullwiz_link);
-	float ad_loopcondition;
-	int ad_currlink, ad_master;
 	// if (self.enemy) return;
 	if (E (G->self)->enemy)
 	{
 		return;
 	}
 	// ad_master = self;
-	ad_master = G->self.ofs ();
+	int ad_master = G->self.ofs ();
 	// ad_loopcondition = ad_TRUE;
-	ad_loopcondition = 1.0f;
+	float ad_loopcondition = 1.0f;
 	// while (ad_loopcondition)
-	for (;;)
+	while (frame.turn () && (ad_loopcondition != 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_loopcondition != 0.0f))
-			break;
 		// self.enemy = ad_master;
 		game::self ().set (&qfields::enemy, Ent (ad_master));
 		// ad_currlink = find(world, targetname, self.target);
-		ad_currlink = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
+		int ad_currlink = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
 		// if (!ad_currlink || ad_currlink == ad_master)
 		if (QCPP_ENOT (ad_currlink) || (ad_currlink == ad_master))
 		{

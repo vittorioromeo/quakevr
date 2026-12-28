@@ -152,19 +152,19 @@ void func_spawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_spawn);
-	float t1, t2, spawnchance;
-	int t0, monster;
+	float t2;
+	int monster;
 	// tempself = self;
-	t0 = G->self.ofs ();
+	int t0 = G->self.ofs ();
 	// tempdeathmatch = deathmatch;
-	t1 = G->deathmatch;
+	float t1 = G->deathmatch;
 	// deathmatch = 0;
 	G->deathmatch = 0.0f;
 	// if(!self.spawnfunction)
 	if (!E (G->self)->spawnfunction)
 	{
 		// spawnchance = random();
-		spawnchance = qbi::random ();
+		float spawnchance = qbi::random ();
 		// monster = tempself;
 		monster = t0;
 		// temptotal_monsters = total_monsters;

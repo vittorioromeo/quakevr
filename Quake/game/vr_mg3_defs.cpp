@@ -190,15 +190,11 @@ void MG3_DecodeParms ()
 float MG3_BitCount (float mask)
 {
 	const FnFrame frame (fnum::MG3_BitCount);
-	float n;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// while(mask >= 1) { if(mask & 1) n++; mask = floor(mask / 2); }
-	for (;;)
+	while (frame.turn () && (mask >= 1.0f))
 	{
-		frame.loop ();
-		if (!(mask >= 1.0f))
-			break;
 		if ((float)((int)mask & (int)1.0f) != 0.0f)
 		{
 			n = n + 1.0f;
@@ -214,7 +210,6 @@ float MG3_Capacity (float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Capacity);
-	float base;
 	// if(deathmatch) {
 	if (G->deathmatch != 0.0f)
 	{
@@ -227,7 +222,7 @@ float MG3_Capacity (float kind)
 		return 100.0f;
 	}
 	// float base = MG3_BASE_HEALTH;
-	base = qk::MG3_BASE_HEALTH;
+	float base = qk::MG3_BASE_HEALTH;
 	// if(kind == AID_SHELLS) base = MG3_BASE_SHELLS;
 	if (kind == qk::AID_SHELLS)
 	{
@@ -257,9 +252,8 @@ float MG3_RuneCount ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RuneCount);
-	float n;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// if(serverflags & MG3_SF_RUNE1) n++;
 	if ((float)((int)G->serverflags & 1) != 0.0f)
 	{
@@ -289,21 +283,17 @@ float MG3_RuneRemoved (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RuneRemoved);
-	float bit, n;
 	// if(!MG3_Campaign() || self.spawnflags < MG3_NOT_IF_0_RUNES) return FALSE;
 	if (!qc::MG3_Campaign () || self->spawnflags < qk::MG3_NOT_IF_0_RUNES)
 	{
 		return 0.0f;
 	}
 	// float bit = MG3_NOT_IF_0_RUNES, n = MG3_RuneCount();
-	bit = qk::MG3_NOT_IF_0_RUNES;
-	n = qc::MG3_RuneCount ();
+	float bit = qk::MG3_NOT_IF_0_RUNES;
+	float n = qc::MG3_RuneCount ();
 	// while(n > 0) { bit = bit * 2; n--; }
-	for (;;)
+	while (frame.turn () && (n > 0.0f))
 	{
-		frame.loop ();
-		if (!(n > 0.0f))
-			break;
 		bit = bit * 2.0f;
 		n = n + -1.0f;
 	}
@@ -522,7 +512,6 @@ void MG3_BloodyNightmareStrip ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BloodyNightmareStrip);
-	float items;
 	// if(!MG3_Campaign() || !(serverflags & MG3_SF_BN_ACTIVE)) return;
 	if (!qc::MG3_Campaign () || !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE))
 	{
@@ -605,7 +594,7 @@ void MG3_BloodyNightmareStrip ()
 	// MG3_BNPutBack(WID_SHOTGUN, 14);
 	qc::MG3_BNPutBack (WID_SHOTGUN, 14.0f);
 	// float items = IT_SHOTGUN | IT_AXE;
-	items = 4097.0f;
+	float items = 4097.0f;
 	// if((MG3_bloody | parm56) & MG3_BLOODY_SSG) { MG3_BNPutBack(WID_SUPER_SHOTGUN, 0); items = items | IT_SUPER_SHOTGUN; }
 	if ((float)((int)(float)((int)G->MG3_bloody | (int)G->parm56) & (int)qk::MG3_BLOODY_SSG) != 0.0f)
 	{

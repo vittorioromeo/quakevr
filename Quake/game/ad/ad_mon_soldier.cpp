@@ -251,7 +251,6 @@ void ad_army_fire_rocket (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_army_fire_rocket);
-	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_army_fire_rocket, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_army_fire_rocket), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -280,10 +279,10 @@ void ad_army_fire_rocket (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_dir = normalize(self.ad_attack_track - ad_org);
-	ad_dir = qbi::normalize (self->ad_attack_track - ad_org);
+	glm::vec3 ad_dir = qbi::normalize (self->ad_attack_track - ad_org);
 	// ad_Launch_Missile (ad_org, ad_dir, '0 0 0', ad_CT_PROJ_ARMY, self.ad_attack_speed);
 	qc::ad_Launch_Missile (self, ad_org, ad_dir, glm::vec3 (0.0f, 0.0f, 0.0f), qk::ad_CT_PROJ_ARMY, self->ad_attack_speed);
 	// };
@@ -294,12 +293,11 @@ static void ad_army_rocket_atk1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_army_rocket_atk1 =[ $load2, ad_army_rocket_atk2 ] {ad_ai_face();
-	glm::vec3 v0;
 	qc::ad_ai_face (self);
 	// self.ad_pain_finished = time + 1;
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// self.ad_attack_track = self.enemy.origin;
-	v0 = E (self->enemy)->origin;
+	glm::vec3 v0 = E (self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
 	// sound (self, ad_CHAN_WEAPON, "soldier/rocket_load.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::soldier_rocket_load_wav, 1.0f, qk::ATTN_NORM);
@@ -361,7 +359,6 @@ static void ad_army_grenade_atk5_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_army_grenade_atk5 =[ $shoot5, ad_army_grenade_atk6 ] {
-	glm::vec3 v0;
 	// if (VR_AimCone_Wait(ad_army_grenade_atk5, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_army_grenade_atk5), qk::VR_AIM_WIDE) != 0.0f)
 	{
@@ -372,7 +369,7 @@ static void ad_army_grenade_atk5_act (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.pos1 = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
+	glm::vec3 v0 = self->origin;
 	v0 = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	self.set (&qfields::pos1, v0);
 	// ad_MonsterFireGrenade(self.pos1, self.enemy.origin);
@@ -385,7 +382,6 @@ void ad_army_plasma_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_army_plasma_fire);
-	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_army_plasma_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_army_plasma_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -408,10 +404,10 @@ void ad_army_plasma_fire (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_vec = normalize(self.enemy.origin - self.origin);
-	ad_vec = qbi::normalize (E (self->enemy)->origin - self->origin);
+	glm::vec3 ad_vec = qbi::normalize (E (self->enemy)->origin - self->origin);
 	// ad_launch_plasma(ad_org, ad_vec, ad_CT_MONARMYPLASMA, ad_SPEED_PLASMA);
 	qc::ad_launch_plasma (self, ad_org, ad_vec, qk::ad_CT_MONARMYPLASMA, projectile::rifleSpeed);
 	// };

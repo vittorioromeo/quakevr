@@ -45,24 +45,18 @@ void cu_W_ChainLightning (Ent self, glm::vec3 cu_start, Ent cu_from, float dmg)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_ChainLightning);
-	float cu_len, cu_dist, cu_dot, cu_zpc;
-	int cu_head, cu_targ;
-	glm::vec3 cu_dir, cu_h_org;
 	// cu_dir = normalize(cu_start - self.origin); // self still attacker (player)
-	cu_dir = qbi::normalize (cu_start - self->origin);
+	glm::vec3 cu_dir = qbi::normalize (cu_start - self->origin);
 	// cu_head = findradius(cu_start + cu_dir * 120, 100);
 	RadiusList inRange (cu_start + (cu_dir * 120.0f), 100.0f);
-	cu_head = inRange.next ();
+	int cu_head = inRange.next ();
 	// cu_targ = cu_from;
-	cu_targ = cu_from.ofs ();
+	int cu_targ = cu_from.ofs ();
 	// cu_len = cu_A_SHITLOAD;
-	cu_len = qk::cu_A_SHITLOAD;
+	float cu_len = qk::cu_A_SHITLOAD;
 	// while (cu_head)
-	for (;;)
+	while (frame.turn () && cu_head)
 	{
-		frame.loop ();
-		if (!cu_head)
-			break;
 		// if (cu_head != cu_from &&
 		// cu_head.takedamage &&
 		// !(cu_head.cu_customflags & cu_CFL_ZAPPED) &&
@@ -72,21 +66,21 @@ void cu_W_ChainLightning (Ent self, glm::vec3 cu_start, Ent cu_from, float dmg)
 		    (E (cu_head)->movetype >= qk::MOVETYPE_WALK) && (E (cu_head)->movetype <= qk::MOVETYPE_FLY))
 		{
 			// cu_h_org = cu_BoundsCenter(cu_head);
-			cu_h_org = qc::cu_BoundsCenter (Ent (cu_head));
+			glm::vec3 cu_h_org = qc::cu_BoundsCenter (Ent (cu_head));
 			// cu_traceline2(cu_start, cu_h_org, cu_from, 0);
 			qc::cu_traceline2 (cu_start, cu_h_org, cu_from, 0.0f);
 			// if (trace_ent == cu_head)
 			if (G->trace_ent.ofs () == cu_head)
 			{
 				// cu_dist = vlen(cu_h_org - cu_start);
-				cu_dist = qbi::vlen (cu_h_org - cu_start);
+				float cu_dist = qbi::vlen (cu_h_org - cu_start);
 				// cu_dot = normalize(cu_h_org - cu_start) * cu_dir;
-				cu_dot = qdot (qbi::normalize (cu_h_org - cu_start), cu_dir);
+				float cu_dot = qdot (qbi::normalize (cu_h_org - cu_start), cu_dir);
 				// if (cu_dist <= cu_len)
 				if (cu_dist <= cu_len)
 				{
 					// cu_zpc = pointcontents(cu_from.origin);
-					cu_zpc = bi::pointcontents (E (cu_from)->origin);
+					float cu_zpc = bi::pointcontents (E (cu_from)->origin);
 					// if ( cu_dot > 0.825 ||
 					// (cu_dist < 72 && cu_dot > 0.725) ||
 					// (cu_dot > 0.25 && (cu_zpc == cu_CONTENT_WATER || cu_zpc == cu_CONTENT_SLIME) && pointcontents(cu_head.origin) == cu_zpc ) )
@@ -120,11 +114,9 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_LightningBeam);
-	float t6;
 	int cu_targ = I (77361); // (read before written on a path: the VM's slot)
-	glm::vec3 cu_left, cu_end;
 	// cu_left = cu_limit - cu_start;
-	cu_left = cu_limit - cu_start;
+	glm::vec3 cu_left = cu_limit - cu_start;
 	// cu_left = cu_Vector(0 - cu_left_y, cu_left_x, 0);
 	cu_left = qc::cu_Vector (0.0f - cu_left.y, cu_left.x, 0.0f);
 	// if (cu_left) {
@@ -144,15 +136,14 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 	}
 	qc::cu_traceline2 (cu_start, cu_limit, cu_from, 0.0f);
 	// cu_end = trace_endpos;
-	cu_end = G->trace_endpos;
+	glm::vec3 cu_end = G->trace_endpos;
 	// if (trace_ent.takedamage && !(trace_ent.cu_customflags & cu_CFL_ZAPPED))
 	if (E (G->trace_ent)->takedamage && !(float)((int)E (G->trace_ent)->cu_customflags & (int)qk::cu_CFL_ZAPPED))
 	{
 		// cu_targ = trace_ent;
 		cu_targ = G->trace_ent.ofs ();
 		// cu_targ.cu_customflags |= cu_CFL_ZAPPED;
-		t6 = QF (QCPP_ADDRESS (cu_targ, fld::cu_customflags, 793224));
-		QCPP_STOREP (QI (t6), QI ((float)((int)E (cu_targ)->cu_customflags | (int)qk::cu_CFL_ZAPPED)));
+		QSETF (cu_targ, fld::cu_customflags, 793224, (float)((int)E (cu_targ)->cu_customflags | (int)qk::cu_CFL_ZAPPED));
 		// if ((cu_targ.solid == cu_SOLID_BBOX || cu_targ.solid == cu_SOLID_SLIDEBOX) &&
 		// cu_targ.movetype && cu_targ.movetype != cu_MOVETYPE_PUSH)
 		if (((E (cu_targ)->solid == qk::SOLID_BBOX || E (cu_targ)->solid == qk::SOLID_SLIDEBOX) && E (cu_targ)->movetype) &&
@@ -253,8 +244,6 @@ void cu_W_FireLightning ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_FireLightning);
-	float cu_cells, t0;
-	glm::vec3 cu_org;
 	// if (self.ammo_cells < 1)
 	if (E (G->self)->ammo_cells < 1.0f)
 	{
@@ -267,7 +256,7 @@ void cu_W_FireLightning ()
 	if (E (G->self)->waterlevel > 1.0f)
 	{
 		// cu_cells = self.ammo_cells;
-		cu_cells = E (G->self)->ammo_cells;
+		float cu_cells = E (G->self)->ammo_cells;
 		// self.ammo_cells = 0;
 		game::self ().set (&qfields::ammo_cells, 0.0f);
 		// cu_W_SetCurrentAmmo ();
@@ -288,11 +277,11 @@ void cu_W_FireLightning ()
 	// self.punchangle_x = -2;
 	QSETF (G->self, fld::punchangle_x, 793406, -2.0f);
 	// self.currentammo = self.ammo_cells = self.ammo_cells - 1;
-	t0 = E (G->self)->ammo_cells - 1.0f;
+	float t0 = E (G->self)->ammo_cells - 1.0f;
 	game::self ().set (&qfields::ammo_cells, t0);
 	game::self ().set (&qfields::currentammo, t0);
 	// cu_org = self.origin + '0 0 16'+ v_forward * 8;
-	cu_org = (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) + (G->v_forward * 8.0f);
+	glm::vec3 cu_org = (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) + (G->v_forward * 8.0f);
 	// cu_traceline2(cu_org, cu_org + v_forward * 720, self, cu_TRACE_NOMONSTERS);
 	qc::cu_traceline2 (cu_org, cu_org + (G->v_forward * 720.0f), G->self, qk::cu_TRACE_NOMONSTERS);
 	// cu_ClearMultiDamage();

@@ -257,7 +257,6 @@ void ad_func_pressureswitch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pressureswitch);
-	glm::vec3 v0, v1;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
@@ -345,8 +344,8 @@ void ad_func_pressureswitch ()
 	// self.pos1 = self.origin;
 	game::self ().set (&qfields::pos1, E (G->self)->origin);
 	// self.pos2 = self.pos1 + self.movedir*(fabs(self.movedir*self.size) - self.lip);
-	v0 = E (G->self)->pos1;
-	v1 = E (G->self)->movedir;
+	glm::vec3 v0 = E (G->self)->pos1;
+	glm::vec3 v1 = E (G->self)->movedir;
 	v0 = v0 + (v1 * (qbi::fabs (qdot (E (G->self)->movedir, E (G->self)->size)) - E (G->self)->lip));
 	game::self ().set (&qfields::pos2, v0);
 	// if (self.spawnflags & ad_BUTTON_STARTDIS && self.targetname == "") {

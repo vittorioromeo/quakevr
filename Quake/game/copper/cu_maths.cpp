@@ -80,9 +80,8 @@ float cu_vdist (glm::vec3 cu_a, glm::vec3 cu_b)
 float cu_hdist (glm::vec3 cu_a, glm::vec3 cu_b)
 {
 	const FnFrame frame (fnum::cu_hdist);
-	glm::vec3 cu_c;
 	// vector cu_c = cu_b - cu_a;
-	cu_c = cu_b - cu_a;
+	glm::vec3 cu_c = cu_b - cu_a;
 	// cu_c_z = 0;
 	cu_c.z = 0.0f;
 	// return vlen(cu_c);
@@ -102,19 +101,18 @@ glm::vec3 cu_SinCos (float cu_num)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SinCos);
-	glm::vec3 cu_angle, cu_vf, cu_vu, cu_vr, cu_result;
 	// cu_vf = v_forward;
-	cu_vf = G->v_forward;
+	glm::vec3 cu_vf = G->v_forward;
 	// cu_vu = v_up;
-	cu_vu = G->v_up;
+	glm::vec3 cu_vu = G->v_up;
 	// cu_vr = v_right;
-	cu_vr = G->v_right;
+	glm::vec3 cu_vr = G->v_right;
 	// cu_angle = '0 1 0' * cu_num;
-	cu_angle = glm::vec3 (0.0f, 1.0f, 0.0f) * cu_num;
+	glm::vec3 cu_angle = glm::vec3 (0.0f, 1.0f, 0.0f) * cu_num;
 	// makevectors(cu_angle);
 	bi::makevectors (cu_angle);
 	// cu_result = cu_Vector(v_forward_y, v_forward_x, 0);
-	cu_result = qc::cu_Vector (G->v_forward.y, G->v_forward.x, 0.0f);
+	glm::vec3 cu_result = qc::cu_Vector (G->v_forward.y, G->v_forward.x, 0.0f);
 	// v_forward = cu_vf;
 	G->v_forward = cu_vf;
 	// v_up = cu_vu;
@@ -129,9 +127,8 @@ glm::vec3 cu_SinCos (float cu_num)
 float cu_sin (float cu_num)
 {
 	QCPP_ENTERF (21742);
-	glm::vec3 cu_temp;
 	// cu_temp = cu_SinCos(cu_num);
-	cu_temp = qc::cu_SinCos (cu_num);
+	glm::vec3 cu_temp = qc::cu_SinCos (cu_num);
 	// return cu_temp_x;
 	QSETV (OFS_RETURN, cu_temp);
 	QCPP_LEAVE ();
@@ -142,9 +139,8 @@ float cu_sin (float cu_num)
 float cu_cos (float cu_num)
 {
 	QCPP_ENTERF (21743);
-	glm::vec3 cu_temp;
 	// cu_temp = cu_SinCos(cu_num);
-	cu_temp = qc::cu_SinCos (cu_num);
+	glm::vec3 cu_temp = qc::cu_SinCos (cu_num);
 	// return cu_temp_y;
 	I (OFS_RETURN + 0) = QI (cu_temp.y);
 	QCPP_LEAVE ();
@@ -156,9 +152,8 @@ float cu_tan (float cu_num)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_tan);
-	glm::vec3 cu_temp;
 	// cu_temp = cu_SinCos(cu_num);
-	cu_temp = qc::cu_SinCos (cu_num);
+	glm::vec3 cu_temp = qc::cu_SinCos (cu_num);
 	// if (cu_temp_y == 0) return cu_A_SHITLOAD; // to infinity and beyond
 	if (cu_temp.y == 0.0f)
 	{
@@ -173,9 +168,8 @@ float cu_atan2 (float y, float x)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_atan2);
-	glm::vec3 cu_ang;
 	// cu_ang = '0 0 0';
-	cu_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 cu_ang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// cu_ang_x = x;
 	cu_ang.x = x;
 	// cu_ang_y = y;
@@ -239,7 +233,6 @@ glm::vec3 cu_lerpVector (glm::vec3 cu_a, glm::vec3 cu_b, float cu_mix)
 float cu_lerpHermite (float cu_a, float cu_b, float cu_mix)
 {
 	const FnFrame frame (fnum::cu_lerpHermite);
-	float cu_h01;
 	// if (cu_mix <= 0) return cu_a;
 	if (cu_mix <= 0.0f)
 	{
@@ -251,7 +244,7 @@ float cu_lerpHermite (float cu_a, float cu_b, float cu_mix)
 		return cu_b;
 	}
 	// cu_h01 = cu_mix * cu_mix;
-	cu_h01 = cu_mix * cu_mix;
+	float cu_h01 = cu_mix * cu_mix;
 	// cu_h01 *= 3 - 2 * cu_mix;
 	cu_h01 = cu_h01 * (3.0f - (2.0f * cu_mix));
 	// return (cu_b * cu_h01 + cu_a * ( 1 - cu_h01 ) );
@@ -262,7 +255,6 @@ float cu_lerpHermite (float cu_a, float cu_b, float cu_mix)
 glm::vec3 cu_lerpVectorHermite (glm::vec3 cu_a, glm::vec3 cu_b, float cu_mix)
 {
 	const FnFrame frame (fnum::cu_lerpVectorHermite);
-	float cu_h01;
 	// if (cu_mix <= 0) return cu_a;
 	if (cu_mix <= 0.0f)
 	{
@@ -274,7 +266,7 @@ glm::vec3 cu_lerpVectorHermite (glm::vec3 cu_a, glm::vec3 cu_b, float cu_mix)
 		return cu_b;
 	}
 	// cu_h01 = cu_mix * cu_mix;
-	cu_h01 = cu_mix * cu_mix;
+	float cu_h01 = cu_mix * cu_mix;
 	// cu_h01 *= 3 - 2 * cu_mix;
 	cu_h01 = cu_h01 * (3.0f - (2.0f * cu_mix));
 	// return (cu_b * cu_h01 + cu_a * ( 1 - cu_h01 ) );
@@ -285,11 +277,10 @@ glm::vec3 cu_lerpVectorHermite (glm::vec3 cu_a, glm::vec3 cu_b, float cu_mix)
 glm::vec3 cu_bez (glm::vec3 cu_start, glm::vec3 cu_ctrl, glm::vec3 cu_end, float cu_t)
 {
 	const FnFrame frame (fnum::cu_bez);
-	glm::vec3 cu_b1, cu_b2;
 	// vector cu_b1 = cu_t * cu_ctrl + (1-cu_t) * cu_start;
-	cu_b1 = (cu_t * cu_ctrl) + ((1.0f - cu_t) * cu_start);
+	glm::vec3 cu_b1 = (cu_t * cu_ctrl) + ((1.0f - cu_t) * cu_start);
 	// vector cu_b2 = cu_t * cu_end + (1-cu_t) * cu_ctrl;
-	cu_b2 = (cu_t * cu_end) + ((1.0f - cu_t) * cu_ctrl);
+	glm::vec3 cu_b2 = (cu_t * cu_end) + ((1.0f - cu_t) * cu_ctrl);
 	// return cu_t * cu_b2 + (1-cu_t) * cu_b1;
 	return (cu_t * cu_b2) + ((1.0f - cu_t) * cu_b1);
 }
@@ -298,11 +289,10 @@ glm::vec3 cu_bez (glm::vec3 cu_start, glm::vec3 cu_ctrl, glm::vec3 cu_end, float
 float cu_bez_lenApprox (glm::vec3 cu_start, glm::vec3 cu_ctrl, glm::vec3 cu_end)
 {
 	const FnFrame frame (fnum::cu_bez_lenApprox);
-	float cu_chord, cu_peri;
 	// cu_chord = vlen(cu_start - cu_end);
-	cu_chord = qbi::vlen (cu_start - cu_end);
+	float cu_chord = qbi::vlen (cu_start - cu_end);
 	// cu_peri = vlen(cu_start - cu_ctrl) + vlen(cu_ctrl - cu_end);
-	cu_peri = qbi::vlen (cu_start - cu_ctrl) + qbi::vlen (cu_ctrl - cu_end);
+	float cu_peri = qbi::vlen (cu_start - cu_ctrl) + qbi::vlen (cu_ctrl - cu_end);
 	// return (2 * cu_chord + cu_peri) / 3;
 	return ((2.0f * cu_chord) + cu_peri) / 3.0f;
 }
@@ -311,20 +301,18 @@ float cu_bez_lenApprox (glm::vec3 cu_start, glm::vec3 cu_ctrl, glm::vec3 cu_end)
 glm::vec3 cu_rotateVectorAround (glm::vec3 cu_b, glm::vec3 cu_a, float cu_r)
 {
 	const FnFrame frame (fnum::cu_rotateVectorAround);
-	float cu_sin, cu_cos, cu_dot;
-	glm::vec3 cu_cross, cu_temp, v0;
 	// cu_cross = cu_CrossProduct(cu_a, cu_b);
-	cu_cross = qc::cu_CrossProduct (cu_a, cu_b);
+	glm::vec3 cu_cross = qc::cu_CrossProduct (cu_a, cu_b);
 	// cu_dot = cu_a*cu_b;
-	cu_dot = qdot (cu_a, cu_b);
+	float cu_dot = qdot (cu_a, cu_b);
 	// cu_temp = cu_SinCos(cu_r);
-	cu_temp = qc::cu_SinCos (cu_r);
+	glm::vec3 cu_temp = qc::cu_SinCos (cu_r);
 	// cu_sin = cu_temp_x;
-	cu_sin = cu_temp.x;
+	float cu_sin = cu_temp.x;
 	// cu_cos = cu_temp_y;
-	cu_cos = cu_temp.y;
+	float cu_cos = cu_temp.y;
 	// return cu_b*cu_cos + cu_cross*cu_sin + cu_a*cu_dot*(1-cu_cos);
-	v0 = (cu_b * cu_cos) + (cu_cross * cu_sin);
+	glm::vec3 v0 = (cu_b * cu_cos) + (cu_cross * cu_sin);
 	return v0 + ((cu_a * cu_dot) * (1.0f - cu_cos));
 }
 
@@ -447,37 +435,35 @@ float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BallisticTheta);
 	float cu_oldtheta = F (77321); // (read before written on a path: the VM's slot)
-	float cu_a, cu_b, cu_c, y, z, cu_theta, cu_tan_theta, t0;
 	// cu_theta = cu_th;
-	cu_theta = cu_th;
+	float cu_theta = cu_th;
 	// z = dest_z;
-	z = dest.z;
+	float z = dest.z;
 	// dest_z = 0;
 	dest.z = 0.0f;
 	// y = vlen(dest);
-	y = qbi::vlen (dest);
+	float y = qbi::vlen (dest);
 	// cu_a = 0.5 * world.gravity * y * y / (speed * speed);
-	cu_a = (((0.5f * E (G->world)->gravity) * y) * y) / (speed * speed);
+	float cu_a = (((0.5f * E (G->world)->gravity) * y) * y) / (speed * speed);
 	// cu_b = -y;
-	cu_b = 0.0f - y;
+	float cu_b = 0.0f - y;
 	// cu_c = cu_a + z;
-	cu_c = cu_a + z;
+	float cu_c = cu_a + z;
 	// if(cu_b*cu_b >= 4*cu_a*cu_c) //check if the destination is too far to reach
 	if ((cu_b * cu_b) >= ((4.0f * cu_a) * cu_c))
 	{
 		// y = 0;
 		y = 0.0f;
 		// while (fabs(cu_oldtheta - cu_theta) > 1 && y < 4)
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
-			t0 = qbi::fabs (cu_oldtheta - cu_theta) > 1.0f;
+			float t0 = qbi::fabs (cu_oldtheta - cu_theta) > 1.0f;
 			if (!(t0 && (y < 4.0f)))
 				break;
 			// cu_oldtheta = cu_theta;
 			cu_oldtheta = cu_theta;
 			// cu_tan_theta = cu_tan(cu_theta);
-			cu_tan_theta = qc::cu_tan (cu_theta);
+			float cu_tan_theta = qc::cu_tan (cu_theta);
 			// cu_theta = cu_atan2(cu_a*cu_tan_theta*cu_tan_theta - cu_c, 2*cu_a*cu_tan_theta + cu_b);
 			cu_theta = qc::cu_atan2 (((cu_a * cu_tan_theta) * cu_tan_theta) - cu_c, ((2.0f * cu_a) * cu_tan_theta) + cu_b);
 			// y += 1;
@@ -485,9 +471,8 @@ float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 		}
 		// }
 		// while(cu_theta > 90)
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			if (!(cu_theta > 90.0f))
 			{
 				return cu_theta;
@@ -506,17 +491,13 @@ float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 float cu_ipow (float cu_base, float cu_exp)
 {
 	const FnFrame frame (fnum::cu_ipow);
-	float x, cu_out;
 	// x = cu_exp - 1;
-	x = cu_exp - 1.0f;
+	float x = cu_exp - 1.0f;
 	// cu_out = cu_base;
-	cu_out = cu_base;
+	float cu_out = cu_base;
 	// while (x)
-	for (;;)
+	while (frame.turn () && (x != 0.0f))
 	{
-		frame.loop ();
-		if (!(x != 0.0f))
-			break;
 		// cu_out *= cu_base;
 		cu_out = cu_out * cu_base;
 		// x -= 1;
@@ -547,9 +528,8 @@ float cu_anglemod (float cu_v)
 float cu_angledif (float cu_anga, float cu_angb)
 {
 	const FnFrame frame (fnum::cu_angledif);
-	float cu_dif;
 	// cu_dif = fabs(cu_anga - cu_angb);
-	cu_dif = qbi::fabs (cu_anga - cu_angb);
+	float cu_dif = qbi::fabs (cu_anga - cu_angb);
 	// if (cu_dif > 180)
 	if (cu_dif > 180.0f)
 	{
@@ -605,16 +585,14 @@ float cu_sqrt (float cu_num)
 glm::vec3 cu_reflect (glm::vec3 cu_incident, glm::vec3 cu_normal, float cu_dampening)
 {
 	const FnFrame frame (fnum::cu_reflect);
-	float cu_d;
-	glm::vec3 cu_p, cu_i2p, cu_reflected;
 	// float cu_d = cu_incident * cu_normal;
-	cu_d = qdot (cu_incident, cu_normal);
+	float cu_d = qdot (cu_incident, cu_normal);
 	// vector cu_p = cu_d * cu_normal;
-	cu_p = cu_d * cu_normal;
+	glm::vec3 cu_p = cu_d * cu_normal;
 	// vector cu_i2p = cu_p - cu_incident;
-	cu_i2p = cu_p - cu_incident;
+	glm::vec3 cu_i2p = cu_p - cu_incident;
 	// vector cu_reflected = cu_incident + 2 * cu_i2p;
-	cu_reflected = cu_incident + (2.0f * cu_i2p);
+	glm::vec3 cu_reflected = cu_incident + (2.0f * cu_i2p);
 	// return cu_reflected - cu_d * cu_dampening * cu_normal;
 	return cu_reflected - ((cu_d * cu_dampening) * cu_normal);
 }

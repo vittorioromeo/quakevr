@@ -89,8 +89,6 @@ void ad_pendulum_setuparray ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pendulum_setuparray);
-	float ad_loopc, ad_loopd, ad_tempx;
-	glm::vec3 ad_tbuffer;
 	// ad_pend_Y[0] = '-8 -176 48';   ad_pend_Y[1] = '8 -120 128';
 	G->ad_pend_Y[0] = glm::vec3 (-8.0f, -176.0f, 48.0f);
 	G->ad_pend_Y[1] = glm::vec3 (8.0f, -120.0f, 128.0f);
@@ -151,18 +149,15 @@ void ad_pendulum_setuparray ()
 	// ad_pend_short[12] = '0 -64 -108';
 	G->ad_pend_short[12] = glm::vec3 (0.0f, -64.0f, -108.0f);
 	// ad_loopc = ad_loopd = 0;
-	ad_loopd = 0.0f;
-	ad_loopc = 0.0f;
+	float ad_loopd = 0.0f;
+	float ad_loopc = 0.0f;
 	// while (ad_loopc < ad_PEND_ANIMGROUP) {
-	for (;;)
+	while (frame.turn () && (ad_loopc < qk::ad_PEND_ANIMGROUP))
 	{
-		frame.loop ();
-		if (!(ad_loopc < qk::ad_PEND_ANIMGROUP))
-			break;
 		// ad_tbuffer = ad_pend_short[ad_loopc];  // Read vector offset
-		ad_tbuffer = game::at (G->ad_pend_short, (ad_loopc * 3.0f) / 3.0f);
+		glm::vec3 ad_tbuffer = game::at (G->ad_pend_short, (ad_loopc * 3.0f) / 3.0f);
 		// ad_tempx = ad_tbuffer_x;     // Tempoary store
-		ad_tempx = ad_tbuffer.x;
+		float ad_tempx = ad_tbuffer.x;
 		// ad_tbuffer_x = ad_tbuffer_y;    // Swap around
 		ad_tbuffer.x = ad_tbuffer.y;
 		// ad_tbuffer_y = ad_tempx;     // Restore temp
@@ -366,7 +361,6 @@ void ad_trap_pendulum_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendulum_touch);
-	float t0;
 	// if (self.ad_estate & ad_ESTATE_OFF) return;
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_OFF) != 0.0f)
 	{
@@ -425,7 +419,7 @@ void ad_trap_pendulum_touch ()
 	}
 	QSETF (G->other, fld::velocity_z, 535901, 200.0f);
 	// ad_SpawnMeatSpray (other, other, ad_crandom() * 200);
-	t0 = qc::ad_crandom () * 200.0f;
+	float t0 = qc::ad_crandom () * 200.0f;
 	qc::ad_SpawnMeatSpray (G->other, G->other, t0);
 	// };
 }

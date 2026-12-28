@@ -210,7 +210,6 @@ void func_elvtr_button (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_elvtr_button);
-	glm::vec3 v0, v1;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/buttons/airbut1.wav", "sound/buttons/switch02.wav", "sound/buttons/switch04.wav", "sound/buttons/switch21.wav"), "Rogue"
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_buttons_airbut1_wav,
@@ -304,8 +303,8 @@ void func_elvtr_button (Ent self)
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// self.pos2 = self.pos1 + self.movedir*(fabs(self.movedir*self.size) - self.lip);
-	v0 = self->pos1;
-	v1 = self->movedir;
+	glm::vec3 v0 = self->pos1;
+	glm::vec3 v1 = self->movedir;
 	v0 = v0 + (v1 * (qbi::fabs (qdot (self->movedir, self->size)) - self->lip));
 	self.set (&qfields::pos2, v0);
 	// };

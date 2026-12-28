@@ -244,7 +244,6 @@ void light (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::light);
-	int e;
 	// if(!self.targetname)
 	if (QCPP_SNOT (self->targetname))
 	{
@@ -262,13 +261,10 @@ void light (Ent self)
 	if (self->style >= 32.0f)
 	{
 		// e = find(world, targetname, self.targetname);
-		e = bi::find (G->world, fld::targetname, self->targetname).ofs ();
+		int e = bi::find (G->world, fld::targetname, self->targetname).ofs ();
 		// while(e.classname != "light"){
-		for (;;)
+		while (frame.turn () && QI (QCPP_SNE (E (e)->classname, qstr::light)))
 		{
-			frame.loop ();
-			if (!QI (QCPP_SNE (E (e)->classname, qstr::light)))
-				break;
 			// e = find(e, targetname, self.targetname);
 			e = bi::find (Ent (e), fld::targetname, self->targetname).ofs ();
 		}
@@ -576,9 +572,8 @@ void fire_fly (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fire_fly);
-	int fireball;
 	// fireball = spawn();
-	fireball = bi::spawn ().ofs ();
+	int fireball = bi::spawn ().ofs ();
 	// fireball.solid = SOLID_TRIGGER;
 	Ent (fireball).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// fireball.movetype = MOVETYPE_TOSS;
@@ -659,11 +654,10 @@ void VR_Explobox_Impact (float xSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Explobox_Impact);
-	float threshold, t0;
 	// VR_SolidProp_Impact(xSpeed);
 	qc::VR_SolidProp_Impact (xSpeed);
 	// float threshold = cvar_hget(cvarh_vr_explobox_impact);
-	threshold = qbi::cvar_hget (G->cvarh_vr_explobox_impact);
+	float threshold = qbi::cvar_hget (G->cvarh_vr_explobox_impact);
 	// if(threshold <= 0 || xSpeed < threshold || self.takedamage == DAMAGE_NO || self.health <= 0)
 	if (((threshold <= 0.0f) || (xSpeed < threshold) || (E (G->self)->takedamage == qk::DAMAGE_NO)) ||
 	    E (G->self)->health <= 0.0f)
@@ -672,7 +666,7 @@ void VR_Explobox_Impact (float xSpeed)
 		return;
 	}
 	// VR_Prop_Impact(self, xSpeed / threshold, self.velocity, sprintf("hit %s at %.1f m/s",
-	t0 = xSpeed / threshold;
+	float t0 = xSpeed / threshold;
 	// other == world ? "the level" : other.classname, xSpeed), world);
 	bi::sprintf (qstr::hit_s_at_1f_m_s, G->other == G->world ? qstr::the_level.id () : E (G->other)->classname.id (), xSpeed);
 	qc::VR_Prop_Impact (G->self, t0, E (G->self)->velocity, Str (QI (F (OFS_RETURN))), G->world);
@@ -708,7 +702,6 @@ void misc_explobox (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_explobox);
-	float oldz;
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.movetype = MOVETYPE_NONE;
@@ -730,7 +723,7 @@ void misc_explobox (Ent self)
 	// self.origin_z = self.origin_z + 2;
 	QSETF (self, fld::origin_z, 185765, self->origin.z + 2.0f);
 	// oldz = self.origin_z;
-	oldz = self->origin.z;
+	float oldz = self->origin.z;
 	// droptofloor();
 	bi::droptofloor ();
 	// if(oldz - self.origin_z > 250)
@@ -758,7 +751,6 @@ void misc_explobox2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_explobox2);
-	float oldz;
 	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.movetype = MOVETYPE_NONE;
@@ -780,7 +772,7 @@ void misc_explobox2 (Ent self)
 	// self.origin_z = self.origin_z + 2;
 	QSETF (self, fld::origin_z, 185807, self->origin.z + 2.0f);
 	// oldz = self.origin_z;
-	oldz = self->origin.z;
+	float oldz = self->origin.z;
 	// droptofloor();
 	bi::droptofloor ();
 	// if(oldz - self.origin_z > 250)
@@ -806,10 +798,9 @@ void spikeshooter_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::spikeshooter_use);
 	const Ent self = game::self ();
-	float kind;
-	int newmis, lavaball;
+	int newmis;
 	// float kind = spikeshooter_kind(self); // (the same choice its spawn precached for: misc.qc's fallbacks)
-	kind = qc::spikeshooter_kind (G->self);
+	float kind = qc::spikeshooter_kind (G->self);
 	// if(mapname == "e2m3" || // VR: There is a bug in e2m3 where spikeshooters
 	// mapname == "r1m7" || // VR: There is a bug in r1m7 where spikeshooters
 	// (self.spawnflags & SPAWNFLAG_SUPERSPIKE) ||
@@ -868,7 +859,7 @@ void spikeshooter_use ()
 			qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_spike_wav, 1.0f, qk::ATTN_NORM);
 		}
 		// lavaball = spawn();
-		lavaball = bi::spawn ().ofs ();
+		int lavaball = bi::spawn ().ofs ();
 		// lavaball.movetype = MOVETYPE_FLYMISSILE;
 		Ent (lavaball).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 		// lavaball.solid = SOLID_BBOX;
@@ -1035,9 +1026,8 @@ void trap_spikeshooter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_spikeshooter);
-	float kind;
 	// kind = spikeshooter_kind(self);
-	kind = qc::spikeshooter_kind (self);
+	float kind = qc::spikeshooter_kind (self);
 	// SetMovedir();
 	qc::SetMovedir (self);
 	// self.use = spikeshooter_use;
@@ -1218,9 +1208,8 @@ void make_bubbles (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::make_bubbles);
-	int bubble;
 	// bubble = spawn();
-	bubble = bi::spawn ().ofs ();
+	int bubble = bi::spawn ().ofs ();
 	// bubble.owner = self;
 	Ent (bubble).set (&qfields::owner, self);
 	// setmodel(bubble, "progs/s_bubble.spr");
@@ -1263,9 +1252,8 @@ void bubble_split (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bubble_split);
-	int bubble, t0;
 	// bubble = spawn();
-	bubble = bi::spawn ().ofs ();
+	int bubble = bi::spawn ().ofs ();
 	// bubble.owner = self.owner;
 	Ent (bubble).set (&qfields::owner, self->owner);
 	// setmodel(bubble, "progs/s_bubble.spr");
@@ -1297,7 +1285,7 @@ void bubble_split (Ent self)
 	// bubble.count = self.count;
 	Ent (bubble).set (&qfields::count, self->count);
 	// self.cnt = bubble.cnt = self.count * 0.5;
-	t0 = QI (self->count * 0.5f);
+	int t0 = QI (self->count * 0.5f);
 	Ent (bubble).set (&qfields::cnt, QF (t0));
 	self.set (&qfields::cnt, QF (t0));
 	// setsize(bubble, '-8 -8 -8', '8 8 8');
@@ -1328,9 +1316,9 @@ void bubble_bob (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bubble_bob);
-	float rnd1, rnd2, rnd3, maxz, minz;
+	float maxz, minz;
 	// rnd1 = pointcontents(self.origin);
-	rnd1 = bi::pointcontents (self->origin);
+	float rnd1 = bi::pointcontents (self->origin);
 	// if(rnd1 == CONTENT_SOLID)
 	if (rnd1 == qk::CONTENT_SOLID)
 	{
@@ -1364,9 +1352,9 @@ void bubble_bob (Ent self)
 	// rnd1 = self.velocity_x + (-10 + (random() * 20));
 	rnd1 = self->velocity.x + (-10.0f + (qbi::random () * 20.0f));
 	// rnd2 = self.velocity_y + (-10 + (random() * 20));
-	rnd2 = self->velocity.y + (-10.0f + (qbi::random () * 20.0f));
+	float rnd2 = self->velocity.y + (-10.0f + (qbi::random () * 20.0f));
 	// rnd3 = self.velocity_z + 10 + random() * 10;
-	rnd3 = (self->velocity.z + 10.0f) + (qbi::random () * 10.0f);
+	float rnd3 = (self->velocity.z + 10.0f) + (qbi::random () * 10.0f);
 	// if(rnd1 > 10)
 	if (rnd1 > 10.0f)
 	{

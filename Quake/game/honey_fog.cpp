@@ -87,7 +87,6 @@ void fog_updateAll (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fog_updateAll);
-	int c;
 	// if(!VR_GameUtil_EnableHoneyExtensions() && !foundHoneyFogSettings)
 	if (!qc::VR_GameUtil_EnableHoneyExtensions () && (!G->foundHoneyFogSettings))
 	{
@@ -95,7 +94,7 @@ void fog_updateAll (Ent self)
 		return;
 	}
 	// entity c = self;
-	c = self.ofs ();
+	int c = self.ofs ();
 	// c.fog_current_color = fog_global_color;
 	Ent (c).set (&qfields::fog_current_color, G->fog_global_color);
 	// c.fog_current_density = fog_global_density;
@@ -370,7 +369,6 @@ void fogcontroller_linkgroups ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fogcontroller_linkgroups);
-	int t, starte;
 	// self.think = SUB_Null;
 	game::self ().set (&qfields::think, game::Fn (fnum::SUB_Null));
 	// if(self.oldenemy)
@@ -392,13 +390,12 @@ void fogcontroller_linkgroups ()
 		return;
 	}
 	// starte = self;
-	starte = G->self.ofs ();
+	int starte = G->self.ofs ();
 	// t = self;
-	t = G->self.ofs ();
+	int t = G->self.ofs ();
 	// self.owner = starte;            // master
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		game::self ().set (&qfields::owner, Ent (starte));
 		// if(self.view_ofs) starte.view_ofs = self.view_ofs; //Target Color
 		if (!qvnot (E (G->self)->view_ofs))
@@ -447,11 +444,10 @@ float trigger_touching (Ent self, Ent o)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_touching);
-	glm::vec3 o_maxs, o_mins;
 	// o_maxs = o.maxs + o.origin;
-	o_maxs = E (o)->maxs + E (o)->origin;
+	glm::vec3 o_maxs = E (o)->maxs + E (o)->origin;
 	// o_mins = o.mins + o.origin;
-	o_mins = E (o)->mins + E (o)->origin;
+	glm::vec3 o_mins = E (o)->mins + E (o)->origin;
 	// if(self.mins_x > o_maxs_x)
 	if (self->mins.x > o_maxs.x)
 	{

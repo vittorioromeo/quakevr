@@ -131,8 +131,6 @@ float WizardCheckAttack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::WizardCheckAttack);
 	float chance, ternary;
-	int targ;
-	glm::vec3 spot1, spot2;
 	// if(time < self.attack_finished)
 	if (G->time < E (G->self)->attack_finished)
 	{
@@ -160,12 +158,12 @@ float WizardCheckAttack ()
 		return 0.0f;
 	}
 	// targ = self.enemy;
-	targ = E (G->self)->enemy.ofs ();
+	int targ = E (G->self)->enemy.ofs ();
 	// spot1 = self.origin + self.view_ofs;
-	spot1 = E (G->self)->origin + E (G->self)->view_ofs;
+	glm::vec3 spot1 = E (G->self)->origin + E (G->self)->view_ofs;
 	// spot2 = VR_AI_Origin(targ) + targ.view_ofs;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (targ)));
-	spot2 = QV (OFS_RETURN) + E (targ)->view_ofs;
+	glm::vec3 spot2 = QV (OFS_RETURN) + E (targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E (G->self)->vr_ai_gate > 0.0f)
 	{
@@ -277,8 +275,6 @@ void Wiz_FastFire ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::Wiz_FastFire);
 	const Ent self = game::self ();
-	int newmis;
-	glm::vec3 vec, dst, v0;
 	// if(VR_AimCone_Wait(Wiz_FastFire, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::Wiz_FastFire), qk::VR_AIM_WIDE) != 0.0f)
 	{
@@ -299,15 +295,15 @@ void Wiz_FastFire ()
 		bi::makevectors (E (self->enemy)->angles);
 		// dst = VR_AI_Origin(self.enemy) - 13*self.movedir;
 		QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-		dst = QV (OFS_RETURN) - (13.0f * self->movedir);
+		glm::vec3 dst = QV (OFS_RETURN) - (13.0f * self->movedir);
 		// vec = VR_AimCone_Bend(normalize(dst - self.origin), VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-		vec = qc::VR_AimCone_Bend (self, qbi::normalize (dst - self->origin), qk::VR_AIM_WIDE);
+		glm::vec3 vec = qc::VR_AimCone_Bend (self, qbi::normalize (dst - self->origin), qk::VR_AIM_WIDE);
 		// sound(self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
 		// newmis = launch_spike (self.origin, vec);
-		newmis = qc::launch_spike (self->origin, vec).ofs ();
+		int newmis = qc::launch_spike (self->origin, vec).ofs ();
 		// newmis.velocity = vec*AD_MonsterSpeed(600, AD_PROJ_WIZARD); // AD support: AD's speed for the skill by the Projectile Rules (vr_ad_bridge.qc)
-		v0 = vec * qc::AD_MonsterSpeed (600.0f, qk::AD_PROJ_WIZARD);
+		glm::vec3 v0 = vec * qc::AD_MonsterSpeed (600.0f, qk::AD_PROJ_WIZARD);
 		Ent (newmis).set (&qfields::velocity, v0);
 		// newmis.owner = self.owner;
 		Ent (newmis).set (&qfields::owner, self->owner);
@@ -330,8 +326,6 @@ void Wiz_StartFast (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Wiz_StartFast);
-	int missile;
-	glm::vec3 v0;
 	// sound(self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
 	// self.v_angle = self.angles;
@@ -339,7 +333,7 @@ void Wiz_StartFast (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// missile = spawn();
-	missile = bi::spawn ().ofs ();
+	int missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
 	// missile.nextthink = time + 0.6;
@@ -347,7 +341,7 @@ void Wiz_StartFast (Ent self)
 	// setsize(missile, '0 0 0', '0 0 0');
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin + '0 0 30' + v_forward*14 + v_right*14);
-	v0 = (self->origin + glm::vec3 (0.0f, 0.0f, 30.0f)) + (G->v_forward * 14.0f);
+	glm::vec3 v0 = (self->origin + glm::vec3 (0.0f, 0.0f, 30.0f)) + (G->v_forward * 14.0f);
 	bi::setorigin (Ent (missile), v0 + (G->v_right * 14.0f));
 	// missile.enemy = self.enemy;
 	Ent (missile).set (&qfields::enemy, self->enemy);
@@ -392,9 +386,8 @@ void Wiz_idlesound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Wiz_idlesound);
-	float wr;
 	// wr = random() * 5;
-	wr = qbi::random () * 5.0f;
+	float wr = qbi::random () * 5.0f;
 	// if(self.waitmin < time)
 	if (self->waitmin < G->time)
 	{

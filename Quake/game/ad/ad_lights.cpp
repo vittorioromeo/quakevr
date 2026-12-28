@@ -139,8 +139,6 @@ void ad_light_style_setuparray ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_style_setuparray);
-	int t90;
-	float ad_loopint;
 	// ad_light_style_str[0] = "m";
 	G->ad_light_style_str[0] = qstr::m.id ();
 	// ad_light_style_str[1] = "mmnmmommommnonmmonqnmmo";
@@ -166,13 +164,10 @@ void ad_light_style_setuparray ()
 	// ad_light_style_str[11] = "abcdefghijklmnopqrrqponmlkjihgfedcba";
 	G->ad_light_style_str[11] = qstr::abcdefghijklmnopqrrqponmlkjihgfedcba.id ();
 	// ad_loopint = ad_LIGHT_IDSTYLE;
-	ad_loopint = qk::ad_LIGHT_IDSTYLE;
+	float ad_loopint = qk::ad_LIGHT_IDSTYLE;
 	// while (ad_loopint < ad_LIGHT_MAXLIGHTSTYLE) {
-	for (;;)
+	while (frame.turn () && (ad_loopint < qk::ad_LIGHT_MAXLIGHTSTYLE))
 	{
-		frame.loop ();
-		if (!(ad_loopint < qk::ad_LIGHT_MAXLIGHTSTYLE))
-			break;
 		// ad_light_style_str[ad_loopint] = "m";
 		game::ref (G->ad_light_style_str, ad_loopint) = qstr::m.id ();
 		// ad_loopint = ad_loopint + 1;
@@ -182,13 +177,10 @@ void ad_light_style_setuparray ()
 	// ad_loopint = 0;
 	ad_loopint = 0.0f;
 	// while (ad_loopint < ad_mapstyle_start) {
-	for (;;)
+	while (frame.turn () && (ad_loopint < G->ad_mapstyle_start))
 	{
-		frame.loop ();
-		if (!(ad_loopint < G->ad_mapstyle_start))
-			break;
 		// lightstyle(ad_loopint, ad_light_style_str[ad_loopint]);
-		t90 = game::at (G->ad_light_style_str, ad_loopint);
+		int t90 = game::at (G->ad_light_style_str, ad_loopint);
 		bi::lightstyle (ad_loopint, Str (t90));
 		// ad_loopint = ad_loopint + 1;
 		ad_loopint = ad_loopint + 1.0f;
@@ -270,7 +262,6 @@ void ad_setup_light_static (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_light_static);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	// if (self.spawnflags & ad_LIGHT_NOSTATIC) return;
 	if ((float)((int)self->spawnflags & (int)qk::ad_LIGHT_NOSTATIC) != 0.0f)
 	{
@@ -287,7 +278,7 @@ void ad_setup_light_static (Ent self)
 		return;
 	}
 	// if (self.ad_part_emitter && self.ad_part_static == ad_FALSE) return;
-	t0 = self->ad_part_emitter.bits ();
+	float t0 = self->ad_part_emitter.bits ();
 	if (QI (t0))
 	{
 		t1 = self->ad_part_static == 0.0f;
@@ -406,7 +397,6 @@ void ad_light_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_on);
-	int t90;
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// if (self.mdl) setmodel (self, self.mdl);
@@ -418,7 +408,7 @@ void ad_light_on (Ent self)
 	if (self->style > 0.0f)
 	{
 		// lightstyle(self.style, ad_light_style_str[self.style]);
-		t90 = game::at (G->ad_light_style_str, self->style);
+		int t90 = game::at (G->ad_light_style_str, self->style);
 		bi::lightstyle (self->style, Str (t90));
 	}
 	// ad_light_part_emitter_on();
@@ -457,7 +447,6 @@ void ad_light_customstyle_finish ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_customstyle_finish);
-	int t90;
 	// if (self.style >= ad_mapstyle_start && self.targetname == "") {
 	if ((E (G->self)->style >= G->ad_mapstyle_start) && QCPP_SEQ (E (G->self)->targetname, qstr::empty))
 	{
@@ -489,7 +478,7 @@ void ad_light_customstyle_finish ()
 	if ((E (G->self)->ad_customstyle_remap > 0.0f) && (E (G->self)->style > 0.0f))
 	{
 		// self.ad_customstyle_string = ad_light_style_str[self.ad_customstyle_remap];
-		t90 = game::at (G->ad_light_style_str, E (G->self)->ad_customstyle_remap);
+		int t90 = game::at (G->ad_light_style_str, E (G->self)->ad_customstyle_remap);
 		game::self ().set (&qfields::ad_customstyle_string, game::Str (t90));
 		// dprint("\b[LIGHT]\b ("); dprint(self.classname);
 		bi::dprint (qstr::dot_dot_dot_dot_dot_dot);
@@ -739,7 +728,6 @@ void ad_light_torch_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_torch_on);
-	int t90;
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// self.ad_estate = ad_ESTATE_ON;
@@ -747,7 +735,7 @@ void ad_light_torch_on (Ent self)
 	// if (self.style > 0) lightstyle(self.style, ad_light_style_str[self.style]);
 	if (self->style > 0.0f)
 	{
-		t90 = game::at (G->ad_light_style_str, self->style);
+		int t90 = game::at (G->ad_light_style_str, self->style);
 		bi::lightstyle (self->style, Str (t90));
 	}
 	// ad_light_part_emitter_on();
@@ -1125,7 +1113,6 @@ void ad_light_candle_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_candle_on);
-	int t90;
 	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.frame = 1 + (self.t_width-1)*2;
@@ -1133,7 +1120,7 @@ void ad_light_candle_on (Ent self)
 	// if (self.style > 0) lightstyle(self.style, ad_light_style_str[self.style]);
 	if (self->style > 0.0f)
 	{
-		t90 = game::at (G->ad_light_style_str, self->style);
+		int t90 = game::at (G->ad_light_style_str, self->style);
 		bi::lightstyle (self->style, Str (t90));
 	}
 	// };
@@ -1202,8 +1189,6 @@ void ad_light_candle ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_candle);
-	float t0;
-	int t1;
 	// precache_model ("progs/misc_candle1.mdl");
 	bi::precache_model (qstr::progs_misc_candle1_mdl);
 	// precache_model ("progs/misc_candle2.mdl");
@@ -1213,9 +1198,7 @@ void ad_light_candle ()
 	// if (self.height < 0) self.height = 1 + rint(random()*2);
 	if (E (G->self)->height < 0.0f)
 	{
-		t0 = 1.0f + qbi::rint (qbi::random () * 2.0f);
-		t1 = QCPP_ADDRESS (G->self, fld::height, 509621);
-		QCPP_STOREP (t1, QI (t0));
+		QSETF (G->self, fld::height, 509621, 1.0f + qbi::rint (qbi::random () * 2.0f));
 	}
 	// if (self.height == 1) self.mdl = "progs/misc_candle1.mdl";
 	if (E (G->self)->height == 1.0f)
@@ -1263,9 +1246,7 @@ void ad_light_candle ()
 		game::self ().set (&qfields::lip, 16.0f);
 	}
 	// self.origin_z = self.origin_z - self.lip;
-	t0 = E (G->self)->origin.z - E (G->self)->lip;
-	t1 = QCPP_ADDRESS (G->self, fld::origin_z, 509679);
-	QCPP_STOREP (t1, QI (t0));
+	QSETF (G->self, fld::origin_z, 509679, E (G->self)->origin.z - E (G->self)->lip);
 	// if (self.spawnflags & ad_ENT_SPNSTATIC) ad_light_candle_setup();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_SPNSTATIC) != 0.0f)
 	{

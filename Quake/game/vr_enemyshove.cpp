@@ -90,19 +90,17 @@ float VR_EnemyShove_Reach (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyShove_Reach);
-	float radius, t0;
-	glm::vec3 lo, hi;
 	// float radius = max(fabs(m.mins_x), fabs(m.maxs_x));
-	radius = qbi::max_ (qbi::fabs (E (m)->mins.x), qbi::fabs (E (m)->maxs.x));
+	float radius = qbi::max_ (qbi::fabs (E (m)->mins.x), qbi::fabs (E (m)->maxs.x));
 	// radius = max(radius, max(fabs(m.mins_y), fabs(m.maxs_y)));
 	radius = qbi::max_ (radius, qbi::max_ (qbi::fabs (E (m)->mins.y), qbi::fabs (E (m)->maxs.y)));
 	// if(m.vr_eshove_kind == VR_ESHOVE_VORE)
 	if (E (m)->vr_eshove_kind == eshoveVore)
 	{
 		// vector lo = drawnbounds(m, 0);
-		lo = bi::drawnbounds (m, 0.0f);
+		glm::vec3 lo = bi::drawnbounds (m, 0.0f);
 		// vector hi = drawnbounds(m, 1);
-		hi = bi::drawnbounds (m, 1.0f);
+		glm::vec3 hi = bi::drawnbounds (m, 1.0f);
 		// radius = max(radius, max(max(fabs(lo_x), fabs(hi_x)), max(fabs(lo_y), fabs(hi_y))));
 		radius = qbi::max_ (radius,
 		                    qbi::max_ (qbi::max_ (qbi::fabs (lo.x), qbi::fabs (hi.x)),
@@ -112,7 +110,7 @@ float VR_EnemyShove_Reach (Ent m)
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_enemy_shove_range);
 	F (OFS_PARM0) = 0.0f;
 	F (OFS_PARM1) = radius - 16.0f;
-	t0 = F (OFS_RETURN);
+	float t0 = F (OFS_RETURN);
 	QCPP_BUILTIN (161619, 2, 58); // max
 	return t0 + F (OFS_RETURN);
 }
@@ -123,33 +121,26 @@ Ent VR_EnemyShove_Target (Ent self, Ent m)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyShove_Target);
 	float t90;
-	float reach, up, d;
-	int best, p;
-	glm::vec3 to;
-	bool t0;
 	// float reach = VR_EnemyShove_Reach(m);
-	reach = qc::VR_EnemyShove_Reach (m);
+	float reach = qc::VR_EnemyShove_Reach (m);
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p)
-	for (;;)
+	while (frame.turn () && p)
 	{
-		frame.loop ();
-		if (!p)
-			break;
 		// vector to = p.origin - m.origin;
-		to = E (p)->origin - E (m)->origin;
+		glm::vec3 to = E (p)->origin - E (m)->origin;
 		// float up = to_z;
-		up = to.z;
+		float up = to.z;
 		// to_z = 0;
 		to.z = 0.0f;
 		// float d = vlen(to);
-		d = qbi::vlen (to);
+		float d = qbi::vlen (to);
 		// if(d <= reach && fabs(up) <= VR_ESHOVE_HEIGHT && p.health > 0 && p.takedamage && !(p.flags & FL_NOTARGET) &&
-		t0 = ((d <= reach) && (qbi::fabs (up) <= qk::VR_ESHOVE_HEIGHT)) && E (p)->health > 0.0f && E (p)->takedamage &&
-		     !(float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
+		bool t0 = ((d <= reach) && (qbi::fabs (up) <= qk::VR_ESHOVE_HEIGHT)) && E (p)->health > 0.0f &&
+		          E (p)->takedamage && !(float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 		if (t0)
 		{
 			// visible(p))
@@ -200,15 +191,13 @@ float VR_EnemyShove_Check ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyShove_Check);
-	float t90;
-	float t0, t1;
-	int p, ternary;
-	glm::vec3 toP;
+	int ternary;
 	// vr_eshove_holdfire = FALSE;
 	G->vr_eshove_holdfire = 0.0f;
 	// if(self.vr_ag && (self.vr_ag_wid < 0 || VR_AG_Class(self.vr_ag_wid) <= VR_AG_CLASS_MELEE) &&
-	t0 = E (G->self)->vr_ag;
-	t1 = (t0 != 0.0f) && (E (G->self)->vr_ag_wid < 0.0f || qc::VR_AG_Class (E (G->self)->vr_ag_wid) <= VR_AG_CLASS_MELEE);
+	float t0 = E (G->self)->vr_ag;
+	float t1 = (t0 != 0.0f) &&
+	           (E (G->self)->vr_ag_wid < 0.0f || qc::VR_AG_Class (E (G->self)->vr_ag_wid) <= VR_AG_CLASS_MELEE);
 	// cvar_hget(cvarh_vr_agrunt_shove) < 2)
 	if (t0 && t1 && (qbi::cvar_hget (G->cvarh_vr_agrunt_shove) < 2.0f))
 	{
@@ -239,7 +228,7 @@ float VR_EnemyShove_Check ()
 		return 0.0f;
 	}
 	// entity p = VR_EnemyShove_Target(self);
-	p = qc::VR_EnemyShove_Target (game::self (), G->self).ofs ();
+	int p = qc::VR_EnemyShove_Target (game::self (), G->self).ofs ();
 	// if(p == world || (self.enemy != world && self.enemy != p))
 	if ((p == G->world.ofs ()) || (E (G->self)->enemy != G->world && E (G->self)->enemy.ofs () != p))
 	{
@@ -301,7 +290,7 @@ float VR_EnemyShove_Check ()
 	// makevectors('0 1 0' * self.angles_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->angles.y);
 	// vector toP = p.origin - self.origin;
-	toP = E (p)->origin - E (G->self)->origin;
+	glm::vec3 toP = E (p)->origin - E (G->self)->origin;
 	// toP_z = 0;
 	toP.z = 0.0f;
 	// if(v_forward * normalize(toP) < 0.5)
@@ -344,7 +333,7 @@ float VR_EnemyShove_Check ()
 		// self.classname, time, self.frame, vlen(toP), VR_EnemyShove_Reach(self)));
 	}
 	t0 = qbi::vlen (toP);
-	t90 = qc::VR_EnemyShove_Reach (G->self);
+	float t90 = qc::VR_EnemyShove_Reach (G->self);
 	bi::dprint (
 	    bi::sprintf (qstr::enemy_shove_s_starts_its_shove, E (G->self)->classname.bits (), G->time, E (G->self)->frame, t0, t90));
 	// VR_EnemyShove_Play();
@@ -371,7 +360,6 @@ void VR_EnemyShove_Push (Ent p, glm::vec3 xDir, float xDist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyShove_Push);
-	float half;
 	// xDir_z = 0;
 	xDir.z = 0.0f;
 	// xDir = normalize(xDir);
@@ -385,7 +373,7 @@ void VR_EnemyShove_Push (Ent p, glm::vec3 xDir, float xDist)
 	// p.vr_eshove_dir = xDir;
 	p.set (&qfields::vr_eshove_dir, xDir);
 	// float half = VR_ESHOVE_DECEL * frametime * 0.5;
-	half = (qk::VR_ESHOVE_DECEL * G->frametime) * 0.5f;
+	float half = (qk::VR_ESHOVE_DECEL * G->frametime) * 0.5f;
 	// p.vr_eshove_speed = sqrt(half * half + 2 * VR_ESHOVE_DECEL * xDist) - half;
 	p.set (&qfields::vr_eshove_speed, qbi::sqrt ((half * half) + (2400.0f * xDist)) - half);
 	// p.vr_eshove_from = p.origin;
@@ -398,8 +386,6 @@ void VR_EnemyShove_PlayerFrame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyShove_PlayerFrame);
-	float s;
-	glm::vec3 moved;
 	// if(self.vr_eshove_speed <= 0)
 	if (self->vr_eshove_speed <= 0.0f)
 	{
@@ -415,7 +401,7 @@ void VR_EnemyShove_PlayerFrame (Ent self)
 		return;
 	}
 	// float s = self.vr_eshove_speed;
-	s = self->vr_eshove_speed;
+	float s = self->vr_eshove_speed;
 	// self.velocity_x = self.vr_eshove_dir_x * s;
 	QSETF (self, fld::velocity_x, 161907, self->vr_eshove_dir.x * s);
 	// self.velocity_y = self.vr_eshove_dir_y * s;
@@ -426,7 +412,7 @@ void VR_EnemyShove_PlayerFrame (Ent self)
 	if (self->vr_eshove_speed <= 0.0f)
 	{
 		// vector moved = self.origin - self.vr_eshove_from;
-		moved = self->origin - self->vr_eshove_from;
+		glm::vec3 moved = self->origin - self->vr_eshove_from;
 		// moved_z = 0;
 		moved.z = 0.0f;
 		// dprint(sprintf("enemy shove: the player slid %.1f units\n", vlen(moved)));
@@ -440,12 +426,8 @@ void VR_EnemyShove_Hit ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EnemyShove_Hit);
-	float t1;
-	float up, off, cone, reach, lands, enforcer, vore, dmg, healthBefore, parried, dist, resisted;
-	int p, ternary_77523;
-	glm::vec3 to;
 	// entity p = self.vr_eshove_target;
-	p = E (G->self)->vr_eshove_target.ofs ();
+	int p = E (G->self)->vr_eshove_target.ofs ();
 	// self.vr_eshove_target = world;
 	game::self ().set (&qfields::vr_eshove_target, G->world);
 	// if(p == world || p.health <= 0 || !p.takedamage)
@@ -455,25 +437,25 @@ void VR_EnemyShove_Hit ()
 		return;
 	}
 	// vector to = p.origin - self.origin;
-	to = E (p)->origin - E (G->self)->origin;
+	glm::vec3 to = E (p)->origin - E (G->self)->origin;
 	// float up = to_z;
-	up = to.z;
+	float up = to.z;
 	// to_z = 0;
 	to.z = 0.0f;
 	// float off = anglemod(vectoyaw(to) - self.angles_y);
-	off = bi::anglemod (bi::vectoyaw (to) - E (G->self)->angles.y);
+	float off = bi::anglemod (bi::vectoyaw (to) - E (G->self)->angles.y);
 	// off = off > 180 ? 360 - off : off;
 	off = off > 180.0f ? 360.0f - off : off;
 	// float cone = VR_MeleeArc_ShoveAngle();
-	cone = qc::VR_MeleeArc_ShoveAngle ();
+	float cone = qc::VR_MeleeArc_ShoveAngle ();
 	// float reach = VR_EnemyShove_Reach(self) + 16;
-	reach = qc::VR_EnemyShove_Reach (G->self) + 16.0f;
+	float reach = qc::VR_EnemyShove_Reach (G->self) + 16.0f;
 	// self.vr_melee_blow_reach = reach;
 	game::self ().set (&qfields::vr_melee_blow_reach, reach);
 	// self.vr_melee_blow_time = time;
 	game::self ().set (&qfields::vr_melee_blow_time, G->time);
 	// float lands = vlen(to) <= reach && fabs(up) <= VR_ESHOVE_HEIGHT && off <= cone;
-	lands = (qbi::vlen (to) <= reach) && (qbi::fabs (up) <= qk::VR_ESHOVE_HEIGHT) && (off <= cone);
+	float lands = (qbi::vlen (to) <= reach) && (qbi::fabs (up) <= qk::VR_ESHOVE_HEIGHT) && (off <= cone);
 	// if(cvar_hget(cvarh_vr_enemy_melee_arc_debug))
 	if (qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc_debug) != 0.0f)
 	{
@@ -497,23 +479,23 @@ void VR_EnemyShove_Hit ()
 		return;
 	}
 	// float enforcer = self.classname == "monster_enforcer";
-	enforcer = QCPP_SEQ (E (G->self)->classname, qstr::monster_enforcer);
+	float enforcer = QCPP_SEQ (E (G->self)->classname, qstr::monster_enforcer);
 	// float vore = self.vr_eshove_kind == VR_ESHOVE_VORE;
-	vore = (E (G->self)->vr_eshove_kind == eshoveVore);
+	float vore = (E (G->self)->vr_eshove_kind == eshoveVore);
 	// float dmg = cvar_hget(cvarh_vr_enemy_shove_damage) *
 	// (enforcer ? max(0, cvar_hget(cvarh_vr_enemy_shove_enforcer_damage)) :
-	t1 = qbi::cvar_hget (G->cvarh_vr_enemy_shove_damage);
+	float t1 = qbi::cvar_hget (G->cvarh_vr_enemy_shove_damage);
 	// (vore ? max(0, cvar_hget(cvarh_vr_enemy_shove_vore_damage)) : 1));
-	dmg = t1 * (enforcer != 0.0f
-	                ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemy_shove_enforcer_damage))
-	                : (vore != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemy_shove_vore_damage)) : 1.0f));
+	float dmg = t1 * (enforcer != 0.0f
+	                      ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemy_shove_enforcer_damage))
+	                      : (vore != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemy_shove_vore_damage)) : 1.0f));
 	const bool client = ((int)E (p)->flags & (int)qk::FL_CLIENT) != 0;
 	if (!client)
 	{
 		dmg = qbi::cvar_hget (G->cvarh_vr_dmg_gun_bash); // (another monster: a gun's bash, no slide)
 	}
 	// float healthBefore = p.health;
-	healthBefore = E (p)->health;
+	float healthBefore = E (p)->health;
 	// vr_parried = 0;
 	G->vr_parried = 0.0f;
 	// self.vr_eshove_striking = TRUE;
@@ -527,15 +509,16 @@ void VR_EnemyShove_Hit ()
 	// self.vr_eshove_striking = FALSE;
 	game::self ().set (&qfields::vr_eshove_striking, 0.0f);
 	// float parried = vr_parried;
-	parried = G->vr_parried;
+	float parried = G->vr_parried;
 	// float dist = cvar_hget(cvarh_vr_enemy_shove_distance) *
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_enemy_shove_distance);
 	// (enforcer ? max(0, cvar_hget(cvarh_vr_enemy_shove_enforcer_distance)) :
 	t1 = F (OFS_RETURN);
 	// (vore ? max(0, cvar_hget(cvarh_vr_enemy_shove_vore_distance)) : 1));
-	dist = t1 * (enforcer != 0.0f
-	                 ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemy_shove_enforcer_distance))
-	                 : (vore != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemy_shove_vore_distance)) : 1.0f));
+	float dist = t1 *
+	             (enforcer != 0.0f
+	                  ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemy_shove_enforcer_distance))
+	                  : (vore != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_enemy_shove_vore_distance)) : 1.0f));
 	if (!client || qbi::cvar_hget (G->cvarh_vr_enemy_shove) == 0.0f)
 	{
 		dist = 0.0f; // (Enemy Shoves off: the blow alone)
@@ -565,7 +548,7 @@ void VR_EnemyShove_Hit ()
 		else
 		{
 			F (OFS_RETURN) = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_shove_resist));
-			resisted = qbi::min_ (1.0f, F (OFS_RETURN)) * qbi::min_ (1.0f, E (G->self)->vr_foegrab_hold);
+			float resisted = qbi::min_ (1.0f, F (OFS_RETURN)) * qbi::min_ (1.0f, E (G->self)->vr_foegrab_hold);
 			// self.vr_foegrab_hold, resisted * 100));
 			bi::dprint (bi::sprintf (qstr::enemy_shove_s_is_held_2f,
 			                         E (G->self)->classname.bits (),
@@ -604,8 +587,8 @@ void VR_EnemyShove_Hit ()
 	}
 	// self.classname, parried == 1 ? " (parried)" : (parried == 2 ? " (parried, crossed arms)" : ""), dmg,
 	// healthBefore, p.health, dist, self.frame));
-	ternary_77523 = parried == 1.0f ? qstr::parried.id ()
-	                                : (parried == 2.0f ? qstr::parried_crossed_arms.id () : qstr::empty.id ());
+	int ternary_77523 = parried == 1.0f ? qstr::parried.id ()
+	                                    : (parried == 2.0f ? qstr::parried_crossed_arms.id () : qstr::empty.id ());
 	bi::dprint (bi::sprintf (qstr::enemy_shove_s_shoves_the_player,
 	                         E (G->self)->classname.bits (),
 	                         ternary_77523,

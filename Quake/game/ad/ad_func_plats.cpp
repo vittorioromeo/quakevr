@@ -185,10 +185,8 @@ void ad_func_plat_trigger_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_plat_trigger_spawn);
-	int ad_trigger;
-	glm::vec3 ad_tmin, ad_tmax;
 	// ad_trigger = spawn();
-	ad_trigger = bi::spawn ().ofs ();
+	int ad_trigger = bi::spawn ().ofs ();
 	// ad_trigger.owner = self;
 	Ent (ad_trigger).set (&qfields::owner, self);
 	// ad_trigger.touch = ad_func_plat_trigger_touch;
@@ -198,9 +196,9 @@ void ad_func_plat_trigger_spawn (Ent self)
 	// ad_trigger.solid = ad_SOLID_TRIGGER;
 	Ent (ad_trigger).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// ad_tmin = self.mins + '25 25 0';
-	ad_tmin = self->mins + glm::vec3 (25.0f, 25.0f, 0.0f);
+	glm::vec3 ad_tmin = self->mins + glm::vec3 (25.0f, 25.0f, 0.0f);
 	// ad_tmax = self.maxs - '25 25 -8';
-	ad_tmax = self->maxs - glm::vec3 (25.0f, 25.0f, -8.0f);
+	glm::vec3 ad_tmax = self->maxs - glm::vec3 (25.0f, 25.0f, -8.0f);
 	// if (self.spawnflags & ad_PLAT_MIN_TRIGGER) ad_tmin_z = ad_tmin_z - (self.height + 8);
 	if ((float)((int)self->spawnflags & (int)qk::ad_PLAT_MIN_TRIGGER) != 0.0f)
 	{
@@ -378,9 +376,6 @@ void ad_func_plat ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_plat);
-	float t1;
-	float t0;
-	glm::vec3 v0;
 	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
@@ -434,7 +429,7 @@ void ad_func_plat ()
 	// self.ad_bsporigin = ad_TRUE;
 	game::self ().set (&qfields::ad_bsporigin, 1.0f);
 	// self.mdl = self.model;
-	t1 = QF (QCPP_ADDRESS (G->self, fld::mdl, 524261));
+	float t1 = QF (QCPP_ADDRESS (G->self, fld::mdl, 524261));
 	QCPP_STOREP (QI (t1), E (G->self)->model);
 	// self.mangle = self.angles;
 	game::self ().set (&qfields::mangle, E (G->self)->angles);
@@ -539,23 +534,18 @@ void ad_func_plat ()
 		QSETF (G->self, fld::maxs_z, 524385, E (G->self)->maxs.z + E (G->self)->height);
 	}
 	// self.pos1 = self.pos2 = self.origin;
-	v0 = E (G->self)->origin;
+	glm::vec3 v0 = E (G->self)->origin;
 	game::self ().set (&qfields::pos2, v0);
 	game::self ().set (&qfields::pos1, v0);
 	// if (self.height) self.pos2_z = self.origin_z - fabs(self.height);
 	if (E (G->self)->height != 0.0f)
 	{
-		t0 = E (G->self)->origin.z;
-		t0 = t0 - qbi::fabs (E (G->self)->height);
-		t1 = QF (QCPP_ADDRESS (G->self, fld::pos2_z, 524399));
-		QCPP_STOREP (QI (t1), QI (t0));
+		QSETF (G->self, fld::pos2_z, 524399, E (G->self)->origin.z - qbi::fabs (E (G->self)->height));
 		// else self.pos2_z = self.origin_z - self.size_z + 8;
 	}
 	else
 	{
-		t0 = (E (G->self)->origin.z - E (G->self)->size.z) + 8.0f;
-		t1 = QF (QCPP_ADDRESS (G->self, fld::pos2_z, 524406));
-		QCPP_STOREP (QI (t1), QI (t0));
+		QSETF (G->self, fld::pos2_z, 524406, (E (G->self)->origin.z - E (G->self)->size.z) + 8.0f);
 		// ad_func_plat_trigger_spawn ();
 	}
 	qc::ad_func_plat_trigger_spawn (game::self ());

@@ -81,14 +81,13 @@ void cu_ItemFall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ItemFall);
-	float t0;
 	// if (!(self.flags & cu_FL_ITEM)) return;
 	if (!QI ((float)((int)self->flags & (int)qk::FL_ITEM)))
 	{
 		return;
 	}
 	// self.flags &~= cu_FL_ONGROUND;
-	t0 = self->flags;
+	float t0 = self->flags;
 	self.set (&qfields::flags, t0 - (float)((int)t0 & (int)qk::FL_ONGROUND));
 	// self.solid = cu_SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
@@ -129,9 +128,8 @@ void cu_ItemPiff (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ItemPiff);
-	glm::vec3 cu_org;
 	// cu_org = cu_BoundsCenter(self);
-	cu_org = qc::cu_BoundsCenter (self);
+	glm::vec3 cu_org = qc::cu_BoundsCenter (self);
 	// cu_org_z = self.absmin_z + 12;
 	cu_org.z = self->absmin.z + 12.0f;
 	// if (self.items & (cu_IT_POWERUPS | cu_IT_WEAPONS | cu_IT_KEY1 | cu_IT_KEY2))
@@ -331,7 +329,6 @@ void cu_ItemRotateAndSize (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ItemRotateAndSize);
 	glm::vec3 cu_expand = QV (77337); // (read before written on a path: the VM's slot)
-	glm::vec3 cu_offset;
 	// if (self.mins != '0 0 0')
 	if (qvne (self->mins, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -345,7 +342,7 @@ void cu_ItemRotateAndSize (Ent self)
 		QSETF (self, fld::angles_y, 788386, qc::cu_crandom () * 90.0f);
 	}
 	// cu_offset = '16 16 0';
-	cu_offset = glm::vec3 (16.0f, 16.0f, 0.0f);
+	glm::vec3 cu_offset = glm::vec3 (16.0f, 16.0f, 0.0f);
 	// setorigin(self, self.origin + cu_offset);
 	bi::setorigin (self, self->origin + cu_offset);
 	// setsize(self, self.mins - cu_offset - cu_expand, self.maxs - cu_offset + cu_expand);
@@ -358,17 +355,14 @@ void cu_ItemDrop (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ItemDrop);
-	float cu_oldz;
-	int t1;
 	// self.movetype = cu_MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.origin_z = self.origin_z + 6;
-	t1 = QCPP_ADDRESS (self, fld::origin_z, 788411);
-	QCPP_STOREP (t1, QI (self->origin.z + 6.0f));
+	QSETF (self, fld::origin_z, 788411, self->origin.z + 6.0f);
 	// cu_oldz = self.origin_z;
-	cu_oldz = self->origin.z;
+	float cu_oldz = self->origin.z;
 	// if (!droptofloor())
 	if (!QI (bi::droptofloor ()))
 	{
@@ -444,7 +438,6 @@ void cu_StartItem (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_StartItem);
-	float t0;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
@@ -466,7 +459,7 @@ void cu_StartItem (Ent self)
 	self.set (&qfields::think, game::Fn (fnum::cu_ItemPlace));
 	// cu_ammo_total += self.ammo_shells * cu_DEBUG_DMG_PER_SHELL +
 	// self.ammo_cells * cu_DEBUG_DMG_PER_CELL +
-	t0 = (self->ammo_shells * qk::cu_DEBUG_DMG_PER_SHELL) + (self->ammo_cells * qk::cu_DEBUG_DMG_PER_CELL);
+	float t0 = (self->ammo_shells * qk::cu_DEBUG_DMG_PER_SHELL) + (self->ammo_cells * qk::cu_DEBUG_DMG_PER_CELL);
 	// self.ammo_nails * cu_DEBUG_DMG_PER_NAIL;
 	G->cu_ammo_total = G->cu_ammo_total + (t0 + (self->ammo_nails * qk::cu_DEBUG_DMG_PER_NAIL));
 	// cu_num_rockets += self.ammo_rockets;
@@ -553,9 +546,8 @@ void cu_target_items_setweapon (Ent cu_e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_items_setweapon);
-	int cu_tgi;
 	// entity cu_tgi = self;
-	cu_tgi = G->self.ofs ();
+	int cu_tgi = G->self.ofs ();
 	// self = cu_e;
 	G->self = cu_e;
 	// if (cu_tgi.weapon)
@@ -580,8 +572,6 @@ void cu_target_items_giveinv_min (Ent self, Ent cu_e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_items_giveinv_min);
-	float t90, t92, t94, t96;
-	float cu_arm;
 	// if (self.health && self.health > cu_e.health)
 	if (self->health && (self->health > E (cu_e)->health))
 	{
@@ -589,7 +579,7 @@ void cu_target_items_giveinv_min (Ent self, Ent cu_e)
 		qc::cu_T_Heal (cu_e, self->health - E (cu_e)->health, 1.0f);
 	}
 	// float cu_arm = cu_zeroconvert(self.armorvalue);
-	cu_arm = qc::cu_zeroconvert (self->armorvalue);
+	float cu_arm = qc::cu_zeroconvert (self->armorvalue);
 	// if (cu_arm > cu_e.armorvalue)
 	if (cu_arm > E (cu_e)->armorvalue)
 	{
@@ -599,25 +589,25 @@ void cu_target_items_giveinv_min (Ent self, Ent cu_e)
 	// if (self.ammo_shells) cu_e.ammo_shells = cu_max(cu_e.ammo_shells, cu_zeroconvert(self.ammo_shells));
 	if (self->ammo_shells != 0.0f)
 	{
-		t90 = qc::cu_zeroconvert (self->ammo_shells);
+		float t90 = qc::cu_zeroconvert (self->ammo_shells);
 		cu_e.set (&qfields::ammo_shells, qc::cu_max (E (cu_e)->ammo_shells, t90));
 	}
 	// if (self.ammo_nails) cu_e.ammo_nails =  cu_max(cu_e.ammo_nails, cu_zeroconvert(self.ammo_nails));
 	if (self->ammo_nails != 0.0f)
 	{
-		t92 = qc::cu_zeroconvert (self->ammo_nails);
+		float t92 = qc::cu_zeroconvert (self->ammo_nails);
 		cu_e.set (&qfields::ammo_nails, qc::cu_max (E (cu_e)->ammo_nails, t92));
 	}
 	// if (self.ammo_rockets) cu_e.ammo_rockets = cu_max(cu_e.ammo_rockets, cu_zeroconvert(self.ammo_rockets));
 	if (self->ammo_rockets != 0.0f)
 	{
-		t94 = qc::cu_zeroconvert (self->ammo_rockets);
+		float t94 = qc::cu_zeroconvert (self->ammo_rockets);
 		cu_e.set (&qfields::ammo_rockets, qc::cu_max (E (cu_e)->ammo_rockets, t94));
 	}
 	// if (self.ammo_cells) cu_e.ammo_cells =  cu_max(cu_e.ammo_cells, cu_zeroconvert(self.ammo_cells));
 	if (self->ammo_cells != 0.0f)
 	{
-		t96 = qc::cu_zeroconvert (self->ammo_cells);
+		float t96 = qc::cu_zeroconvert (self->ammo_cells);
 		cu_e.set (&qfields::ammo_cells, qc::cu_max (E (cu_e)->ammo_cells, t96));
 	}
 	// }
@@ -628,9 +618,7 @@ void cu_target_items_giveinv (Ent cu_e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_items_giveinv);
-	float t90, t91, t92, t93, t94, t95;
 	const Ent self = game::self ();
-	float cu_it;
 	// if (self.spawnflags & cu_SPAWN_TGTITEMS_MIN)
 	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_TGTITEMS_MIN) != 0.0f)
 	{
@@ -650,31 +638,31 @@ void cu_target_items_giveinv (Ent cu_e)
 		if (self->armorvalue != 0.0f)
 		{
 			// cu_armor_give(cu_e, cu_zeroconvert(self.armorvalue), self.armortype, cu_FALSE);
-			t90 = qc::cu_zeroconvert (self->armorvalue);
+			float t90 = qc::cu_zeroconvert (self->armorvalue);
 			qc::cu_armor_give (cu_e, t90, self->armortype, 0.0f);
 		}
 		// if (self.ammo_shells) cu_e.ammo_shells += cu_zeroconvert(self.ammo_shells);
 		if (self->ammo_shells != 0.0f)
 		{
-			t91 = qc::cu_zeroconvert (self->ammo_shells);
+			float t91 = qc::cu_zeroconvert (self->ammo_shells);
 			cu_e.set (&qfields::ammo_shells, E (cu_e)->ammo_shells + t91);
 		}
 		// if (self.ammo_nails) cu_e.ammo_nails += cu_zeroconvert(self.ammo_nails);
 		if (self->ammo_nails != 0.0f)
 		{
-			t92 = qc::cu_zeroconvert (self->ammo_nails);
+			float t92 = qc::cu_zeroconvert (self->ammo_nails);
 			cu_e.set (&qfields::ammo_nails, E (cu_e)->ammo_nails + t92);
 		}
 		// if (self.ammo_rockets) cu_e.ammo_rockets += cu_zeroconvert(self.ammo_rockets);
 		if (self->ammo_rockets != 0.0f)
 		{
-			t93 = qc::cu_zeroconvert (self->ammo_rockets);
+			float t93 = qc::cu_zeroconvert (self->ammo_rockets);
 			cu_e.set (&qfields::ammo_rockets, E (cu_e)->ammo_rockets + t93);
 		}
 		// if (self.ammo_cells) cu_e.ammo_cells += cu_zeroconvert(self.ammo_cells);
 		if (self->ammo_cells != 0.0f)
 		{
-			t94 = qc::cu_zeroconvert (self->ammo_cells);
+			float t94 = qc::cu_zeroconvert (self->ammo_cells);
 			cu_e.set (&qfields::ammo_cells, E (cu_e)->ammo_cells + t94);
 		}
 		// cu_bound_ammo(cu_e);
@@ -684,14 +672,14 @@ void cu_target_items_giveinv (Ent cu_e)
 	if (self->cu_jump_flag != 0.0f)
 	{
 		// serverflags |= cu_zeroconvert(self.cu_svflags);
-		t95 = qc::cu_zeroconvert (self->cu_jump_flag);
+		float t95 = qc::cu_zeroconvert (self->cu_jump_flag);
 		G->serverflags = (float)((int)G->serverflags | (int)t95);
 	}
 	// if (self.items)
 	if (self->items != 0.0f)
 	{
 		// float cu_it = cu_zeroconvert(self.items);
-		cu_it = qc::cu_zeroconvert (self->items);
+		float cu_it = qc::cu_zeroconvert (self->items);
 		// if (cu_it & cu_IT_WEAPONS)
 		if ((float)((int)cu_it & (int)qk::cu_IT_WEAPONS) != 0.0f)
 		{
@@ -747,7 +735,6 @@ float cu_target_items_testinv (Ent self, Ent cu_e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_items_testinv);
-	float cu_sf, cu_it;
 	// if (self.health > 0 && self.health > cu_e.health) return cu_FALSE;
 	if (self->health > 0.0f && self->health > E (cu_e)->health)
 	{
@@ -767,7 +754,7 @@ float cu_target_items_testinv (Ent self, Ent cu_e)
 	if (self->cu_jump_flag != 0.0f)
 	{
 		// float cu_sf = cu_zeroconvert(self.cu_svflags);
-		cu_sf = qc::cu_zeroconvert (self->cu_jump_flag);
+		float cu_sf = qc::cu_zeroconvert (self->cu_jump_flag);
 		// if ((cu_sf & serverflags) != cu_sf) return cu_FALSE;
 		if ((float)((int)cu_sf & (int)G->serverflags) != cu_sf)
 		{
@@ -798,7 +785,7 @@ float cu_target_items_testinv (Ent self, Ent cu_e)
 	if (self->items != 0.0f)
 	{
 		// float cu_it = cu_zeroconvert(self.items);
-		cu_it = qc::cu_zeroconvert (self->items);
+		float cu_it = qc::cu_zeroconvert (self->items);
 		// if ((cu_it & cu_e.items) != cu_it) return cu_FALSE;
 		if ((float)((int)cu_it & (int)E (cu_e)->items) != cu_it)
 		{
@@ -814,8 +801,7 @@ float cu_target_items_takeinv (Ent cu_e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_items_takeinv);
-	float t90;
-	float cu_sf, cu_it, t0;
+	float t0;
 	// if (!(self.spawnflags & cu_SPAWN_TGTITEMS_MIN))
 	if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TGTITEMS_MIN)))
 	{
@@ -837,7 +823,7 @@ float cu_target_items_takeinv (Ent cu_e)
 	if (E (G->self)->health > 0.0f)
 	{
 		// cu_T_Damage(cu_e, self, cu_activator, cu_min(cu_e.health, self.health), cu_DMGTYPE_SCRIPT | cu_DMGTYPE_NOARMOR);
-		t90 = qc::cu_min (E (cu_e)->health, E (G->self)->health);
+		float t90 = qc::cu_min (E (cu_e)->health, E (G->self)->health);
 		qc::cu_T_Damage (cu_e, G->self, G->cu_activator, t90, 2052.0f);
 		// if (cu_e.health <= 0)
 		if (E (cu_e)->health <= 0.0f)
@@ -850,7 +836,7 @@ float cu_target_items_takeinv (Ent cu_e)
 	if (E (G->self)->cu_jump_flag != 0.0f)
 	{
 		// float cu_sf = cu_zeroconvert(self.cu_svflags);
-		cu_sf = qc::cu_zeroconvert (E (G->self)->cu_jump_flag);
+		float cu_sf = qc::cu_zeroconvert (E (G->self)->cu_jump_flag);
 		// serverflags = cu_not(serverflags, cu_sf);
 		G->serverflags = qc::cu_not (G->serverflags, cu_sf);
 	}
@@ -886,7 +872,7 @@ float cu_target_items_takeinv (Ent cu_e)
 	if (E (G->self)->items != 0.0f)
 	{
 		// float cu_it = cu_zeroconvert(self.items);
-		cu_it = qc::cu_zeroconvert (E (G->self)->items);
+		float cu_it = qc::cu_zeroconvert (E (G->self)->items);
 		// if (cu_it & cu_IT_WEAPONS)
 		if ((float)((int)cu_it & (int)qk::cu_IT_WEAPONS) != 0.0f)
 		{
@@ -963,8 +949,6 @@ void cu_target_items_setinv (Ent cu_e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_items_setinv);
-	float t90;
-	float cu_it;
 	// if (self.health > 0)
 	if (E (G->self)->health > 0.0f)
 	{
@@ -1047,12 +1031,12 @@ void cu_target_items_setinv (Ent cu_e)
 	if (E (G->self)->items != 0.0f)
 	{
 		// float cu_it = cu_zeroconvert(self.items);
-		cu_it = qc::cu_zeroconvert (E (G->self)->items);
+		float cu_it = qc::cu_zeroconvert (E (G->self)->items);
 		// if (cu_it & cu_IT_WEAPONS || self.items == -1)
 		if ((float)((int)cu_it & (int)qk::cu_IT_WEAPONS) || (E (G->self)->items == -1.0f))
 		{
 			// cu_e.items = cu_not(cu_e.items, cu_IT_WEAPONS) + (cu_it & cu_IT_WEAPONS);
-			t90 = qc::cu_not (E (cu_e)->items, qk::cu_IT_WEAPONS);
+			float t90 = qc::cu_not (E (cu_e)->items, qk::cu_IT_WEAPONS);
 			cu_e.set (&qfields::items, t90 + (float)((int)cu_it & (int)qk::cu_IT_WEAPONS));
 		}
 		// if (cu_it & cu_IT_INVISIBILITY)
@@ -1360,9 +1344,6 @@ void cu_trigger_inventory ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_inventory);
 	const Ent self = game::self ();
-	float cu_inv;
-	int cu_trig;
-	glm::vec3 cu_bb;
 	// dprint("trigger_inventory is deprecated; use an ALL_CLIENTS trigger with a target_items\n");
 	bi::dprint (qstr::trigger_inventory_is_deprecated_use_an);
 	// if(!cu_SUB_ShouldSpawn()) return;
@@ -1371,7 +1352,7 @@ void cu_trigger_inventory ()
 		return;
 	}
 	// entity cu_trig = spawn();
-	cu_trig = bi::spawn ().ofs ();
+	int cu_trig = bi::spawn ().ofs ();
 	// cu_trig.model = self.model;
 	Ent (cu_trig).set (&qfields::model, self->model);
 	// cu_trig.wait = self.wait;
@@ -1387,7 +1368,7 @@ void cu_trigger_inventory ()
 	// cu_trig.targetname = self.targetname;
 	Ent (cu_trig).set (&qfields::targetname, self->targetname);
 	// vector cu_bb = cu_BoundsCenter(cu_trig);
-	cu_bb = qc::cu_BoundsCenter (Ent (cu_trig));
+	glm::vec3 cu_bb = qc::cu_BoundsCenter (Ent (cu_trig));
 	// cu_trig.target = ftos(fabs(cu_bb_x+cu_bb_y+cu_bb_z)); // we need a unique-ish targetname ...
 	bi::ftos (qbi::fabs ((cu_bb.x + cu_bb.y) + cu_bb.z));
 	Ent (cu_trig).set (&qfields::target, game::Str (I (OFS_RETURN)));
@@ -1396,7 +1377,7 @@ void cu_trigger_inventory ()
 	// setorigin(self,cu_bb);
 	bi::setorigin (G->self, cu_bb);
 	// float cu_inv = !(self.spawnflags & 1);
-	cu_inv = !(float)((int)self->spawnflags & (int)1.0f);
+	float cu_inv = !(float)((int)self->spawnflags & (int)1.0f);
 	// self.spawnflags = cu_not(self.spawnflags, cu_SPAWN_NOTEASY - 1);
 	self.set (&qfields::spawnflags, qc::cu_not (self->spawnflags, 255.0f));
 	// self.spawnflags |= cu_SPAWN_TGTITEMS_TEST + (cu_SPAWN_TGTITEMS_TAKE * cu_inv);

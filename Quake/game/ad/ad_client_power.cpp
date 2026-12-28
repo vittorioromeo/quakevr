@@ -528,8 +528,6 @@ void ad_ClientPowerups (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ClientPowerups);
-	float t0;
-	int t1;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -569,15 +567,13 @@ void ad_ClientPowerups (Ent self)
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTINV2, 1, ad_ATTN_NORM);
 				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTINV2), 1.0f, qk::ATTN_NORM);
 				// self.ad_invisible_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_invisible_time, 485404);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_invisible_time, 485404, G->time + 1.0f);
 			}
 			// if (self.ad_invisible_time < time) {
 			if (self->ad_invisible_time < G->time)
 			{
 				// self.ad_invisible_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_invisible_time, 485410);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_invisible_time, 485410, G->time + 1.0f);
 				// stuffcmd (self, "bf\n");
 				qc::stuffcmd (self, qstr::bf_nl);
 			}
@@ -614,15 +610,13 @@ void ad_ClientPowerups (Ent self)
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTSUIT2, 1, ad_ATTN_NORM);
 				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTSUIT2), 1.0f, qk::ATTN_NORM);
 				// self.ad_rad_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_rad_time, 485452);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_rad_time, 485452, G->time + 1.0f);
 			}
 			// if (self.ad_rad_time < time) {
 			if (self->ad_rad_time < G->time)
 			{
 				// self.ad_rad_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_rad_time, 485458);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_rad_time, 485458, G->time + 1.0f);
 				// stuffcmd (self, "bf\n");
 				qc::stuffcmd (self, qstr::bf_nl);
 			}
@@ -649,15 +643,13 @@ void ad_ClientPowerups (Ent self)
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTPENT2, 1, ad_ATTN_NORM);
 				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTPENT2), 1.0f, qk::ATTN_NORM);
 				// self.ad_invincible_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_invincible_time, 485492);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_invincible_time, 485492, G->time + 1.0f);
 			}
 			// if (self.ad_invincible_time < time) {
 			if (self->ad_invincible_time < G->time)
 			{
 				// self.ad_invincible_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_invincible_time, 485498);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_invincible_time, 485498, G->time + 1.0f);
 				// stuffcmd (self, "bf\n");
 				qc::stuffcmd (self, qstr::bf_nl);
 			}
@@ -684,15 +676,13 @@ void ad_ClientPowerups (Ent self)
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTQUAD2, 1, ad_ATTN_NORM);
 				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTQUAD2), 1.0f, qk::ATTN_NORM);
 				// self.super_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::super_time, 485532);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::super_time, 485532, G->time + 1.0f);
 			}
 			// if (self.super_time < time) {
 			if (self->super_time < G->time)
 			{
 				// self.super_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::super_time, 485538);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::super_time, 485538, G->time + 1.0f);
 				// stuffcmd (self, "bf\n");
 				qc::stuffcmd (self, qstr::bf_nl);
 			}
@@ -719,15 +709,13 @@ void ad_ClientPowerups (Ent self)
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTLSHIELD2, 1, ad_ATTN_NORM);
 				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTLSHIELD2), 1.0f, qk::ATTN_NORM);
 				// self.ad_lavashield_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_lavashield_time, 485572);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_lavashield_time, 485572, G->time + 1.0f);
 			}
 			// if (self.ad_lavashield_time < time) {
 			if (self->ad_lavashield_time < G->time)
 			{
 				// self.ad_lavashield_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_lavashield_time, 485578);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_lavashield_time, 485578, G->time + 1.0f);
 				// stuffcmd (self, "bf\n");
 				qc::stuffcmd (self, qstr::bf_nl);
 			}
@@ -778,8 +766,7 @@ void ad_ClientPowerups (Ent self)
 				}
 				// self.ad_airtank_level = self.waterlevel;
 			}
-			t1 = QCPP_ADDRESS (self, fld::ad_airtank_level, 485643);
-			QCPP_STOREP (t1, QI (self->waterlevel));
+			QSETF (self, fld::ad_airtank_level, 485643, self->waterlevel);
 		}
 		// if (self.ad_airtank_sound < time && self.ad_airtank_silent == ad_FALSE) {
 		if ((self->ad_airtank_sound < G->time) && (self->ad_airtank_silent == 0.0f))
@@ -801,8 +788,7 @@ void ad_ClientPowerups (Ent self)
 					qc::sound (self, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTAIRTANK3), self->volume, qk::ATTN_IDLE);
 				}
 				// self.ad_airtank_sound = time + 4;
-				t1 = QCPP_ADDRESS (self, fld::ad_airtank_sound, 485677);
-				QCPP_STOREP (t1, QI (G->time + 4.0f));
+				QSETF (self, fld::ad_airtank_sound, 485677, G->time + 4.0f);
 				// else {
 				// if (!self.ad_airtank_outwater) {
 			}
@@ -822,10 +808,7 @@ void ad_ClientPowerups (Ent self)
 					qc::sound (self, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTAIRTANK3B), self->volume, qk::ATTN_IDLE);
 				}
 				// self.ad_airtank_sound = time + 3 + random();
-				t0 = G->time + 3.0f;
-				t0 = t0 + qbi::random ();
-				t1 = QCPP_ADDRESS (self, fld::ad_airtank_sound, 485706);
-				QCPP_STOREP (t1, QI (t0));
+				QSETF (self, fld::ad_airtank_sound, 485706, (G->time + 3.0f) + qbi::random ());
 			}
 			// if (self.ad_airtank_finished > -1) {
 		}
@@ -835,8 +818,7 @@ void ad_ClientPowerups (Ent self)
 			if (self->ad_airtank_finished < (G->time + qk::ad_PWR_FADING))
 			{
 				// self.ad_airtank_sound = time + 4; // Stop breathing sound
-				t1 = QCPP_ADDRESS (self, fld::ad_airtank_sound, 485716);
-				QCPP_STOREP (t1, QI (G->time + 4.0f));
+				QSETF (self, fld::ad_airtank_sound, 485716, G->time + 4.0f);
 				// self.ad_airtank_silent = ad_FALSE; // Reset sound suppression
 				self.set (&qfields::ad_airtank_silent, 0.0f);
 				// if (self.ad_airtank_time == 1) {
@@ -849,15 +831,13 @@ void ad_ClientPowerups (Ent self)
 					// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTAIRTANK2, 1, ad_ATTN_NORM);
 					qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTAIRTANK2), 1.0f, qk::ATTN_NORM);
 					// self.ad_airtank_time = time + 1;
-					t1 = QCPP_ADDRESS (self, fld::ad_airtank_time, 485736);
-					QCPP_STOREP (t1, QI (G->time + 1.0f));
+					QSETF (self, fld::ad_airtank_time, 485736, G->time + 1.0f);
 				}
 				// if (self.ad_airtank_time < time) {
 				if (self->ad_airtank_time < G->time)
 				{
 					// self.ad_airtank_time = time + 1;
-					t1 = QCPP_ADDRESS (self, fld::ad_airtank_time, 485742);
-					QCPP_STOREP (t1, QI (G->time + 1.0f));
+					QSETF (self, fld::ad_airtank_time, 485742, G->time + 1.0f);
 					// stuffcmd (self, "bf\n");
 					qc::stuffcmd (self, qstr::bf_nl);
 				}
@@ -885,15 +865,13 @@ void ad_ClientPowerups (Ent self)
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTBLASTBELT2, 1, ad_ATTN_NORM);
 				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTBLASTBELT2), 1.0f, qk::ATTN_NORM);
 				// self.ad_blastbelt_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_blastbelt_time, 485776);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_blastbelt_time, 485776, G->time + 1.0f);
 			}
 			// if (self.ad_blastbelt_time < time) {
 			if (self->ad_blastbelt_time < G->time)
 			{
 				// self.ad_blastbelt_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_blastbelt_time, 485782);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_blastbelt_time, 485782, G->time + 1.0f);
 				// stuffcmd (self, "bf\n");
 				qc::stuffcmd (self, qstr::bf_nl);
 			}
@@ -920,15 +898,13 @@ void ad_ClientPowerups (Ent self)
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTJUMPBOOTS2, 1, ad_ATTN_NORM);
 				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTJUMPBOOTS2), 1.0f, qk::ATTN_NORM);
 				// self.ad_jumpboots_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_jumpboots_time, 485816);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_jumpboots_time, 485816, G->time + 1.0f);
 			}
 			// if (self.ad_jumpboots_time < time) {
 			if (self->ad_jumpboots_time < G->time)
 			{
 				// self.ad_jumpboots_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_jumpboots_time, 485822);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_jumpboots_time, 485822, G->time + 1.0f);
 				// stuffcmd (self, "bf\n");
 				qc::stuffcmd (self, qstr::bf_nl);
 			}
@@ -955,15 +931,13 @@ void ad_ClientPowerups (Ent self)
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTSHARP2, 1, ad_ATTN_NORM);
 				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTSHARP2), 1.0f, qk::ATTN_NORM);
 				// self.ad_sharpshoot_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_sharpshoot_time, 485856);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_sharpshoot_time, 485856, G->time + 1.0f);
 			}
 			// if (self.ad_sharpshoot_time < time) {
 			if (self->ad_sharpshoot_time < G->time)
 			{
 				// self.ad_sharpshoot_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_sharpshoot_time, 485862);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_sharpshoot_time, 485862, G->time + 1.0f);
 				// stuffcmd (self, "bf\n");
 				qc::stuffcmd (self, qstr::bf_nl);
 			}
@@ -990,15 +964,13 @@ void ad_ClientPowerups (Ent self)
 				// sound (self, ad_CHAN_AUTO, ad_SOUND_ARTNAILP2, 1, ad_ATTN_NORM);
 				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTNAILP2), 1.0f, qk::ATTN_NORM);
 				// self.ad_nailpiercer_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_nailpiercer_time, 485896);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_nailpiercer_time, 485896, G->time + 1.0f);
 			}
 			// if (self.ad_nailpiercer_time < time) {
 			if (self->ad_nailpiercer_time < G->time)
 			{
 				// self.ad_nailpiercer_time = time + 1;
-				t1 = QCPP_ADDRESS (self, fld::ad_nailpiercer_time, 485902);
-				QCPP_STOREP (t1, QI (G->time + 1.0f));
+				QSETF (self, fld::ad_nailpiercer_time, 485902, G->time + 1.0f);
 				// stuffcmd (self, "bf\n");
 				qc::stuffcmd (self, qstr::bf_nl);
 			}

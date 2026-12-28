@@ -178,22 +178,17 @@ void MG1_H_Report ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_Report);
-	float count, ghosts, active, t0;
-	int p, e;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// float count = 0, ghosts = 0, active = 0;
-	count = 0.0f;
-	ghosts = 0.0f;
-	active = 0.0f;
+	float count = 0.0f;
+	float ghosts = 0.0f;
+	float active = 0.0f;
 	// entity e = find(world, classname, "misc_rune_indicator");
-	e = bi::find (G->world, fld::classname, qstr::misc_rune_indicator).ofs ();
+	int e = bi::find (G->world, fld::classname, qstr::misc_rune_indicator).ofs ();
 	// while(e) { count++; if(e.alpha == 0.2) ghosts++; else active++; e = find(e, classname, "misc_rune_indicator"); }
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		count = count + 1.0f;
 		if (E (e)->alpha == 0.200000003f)
 		{
@@ -206,7 +201,7 @@ void MG1_H_Report ()
 		e = bi::find (Ent (e), fld::classname, qstr::misc_rune_indicator).ofs ();
 	}
 	// dprint(sprintf("mghubtest: report map %s flags %g indicators %g active %g ghosts %g finalgate %g\n",mapname,serverflags,count,active,ghosts,!!find(world,classna
-	t0 = QCPP_ENOT (bi::find (G->world, fld::classname, qstr::hub_trigger_changelevel).ofs ());
+	float t0 = QCPP_ENOT (bi::find (G->world, fld::classname, qstr::hub_trigger_changelevel).ofs ());
 	bi::dprint (
 	    bi::sprintf (qstr::mghubtest_report_map_s_flags_g, G->mapname, G->serverflags, count, active, ghosts, float (!t0)));
 	// dprint(sprintf("mghubtest: player health %g max %g origin %v skill %g intermission %g armor %g items %g\n",p.health,p.max_health,p.origin,cvar_hget(cvarh_skill)
@@ -265,8 +260,6 @@ void MG1_H_Unit ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_Unit);
-	float flags, i, bit, t0;
-	int caller, p, sink, rune, spot, t1;
 	// if(mapname != "hub") { dprint("mghubtest: unit needs Machine hub\n"); return; }
 	if (QI (QCPP_SNE (G->mapname, qstr::hub)))
 	{
@@ -274,31 +267,28 @@ void MG1_H_Unit ()
 		return;
 	}
 	// entity caller = self, p = VR_Player();
-	caller = G->self.ofs ();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int caller = G->self.ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// float flags = serverflags;
-	flags = G->serverflags;
+	float flags = G->serverflags;
 	// VR_Test_Begin("mghubtest");
 	qc::VR_Test_Begin (qstr::mghubtest);
 	// float i = 1, bit = 1;
-	i = 1.0f;
-	bit = 1.0f;
+	float i = 1.0f;
+	float bit = 1.0f;
 	// entity sink = spawn(); sink.targetname = "mghub_test_sink"; sink.use = MG1_H_Sink;
-	sink = bi::spawn ().ofs ();
+	int sink = bi::spawn ().ofs ();
 	Ent (sink).set (&qfields::targetname, qstr::mghub_test_sink);
 	Ent (sink).set (&qfields::use, game::Fn (fnum::MG1_H_Sink));
 	// while(i <= 5) {
-	for (;;)
+	while (frame.turn () && (i <= 5.0f))
 	{
-		frame.loop ();
-		if (!(i <= 5.0f))
-			break;
 		// entity rune = spawn(); self = rune; rune.classname = "item_sigil"; rune.spawnflags = bit; rune.target = sink.targetname;
-		rune = bi::spawn ().ofs ();
+		int rune = bi::spawn ().ofs ();
 		G->self = Ent (rune);
 		Ent (rune).set (&qfields::classname, qstr::item_sigil);
 		Ent (rune).set (&qfields::spawnflags, bit);
-		t1 = QCPP_ADDRESS (rune, fld::target, 345693);
+		int t1 = QCPP_ADDRESS (rune, fld::target, 345693);
 		QCPP_STOREP (t1, E (sink)->targetname);
 		// MG1_item_sigil(); other = p; serverflags = 0;
 		qc::MG1_item_sigil (game::self ());
@@ -320,9 +310,9 @@ void MG1_H_Unit ()
 		qc::itemTouch ();
 		qc::VR_Test_Check (float (E (sink)->cnt == i), qstr::rune_target_fires_exactly_once);
 		// entity spot = MG1_ReturnSpawn();
-		spot = qc::MG1_ReturnSpawn ().ofs ();
+		int spot = qc::MG1_ReturnSpawn ().ofs ();
 		// VR_Test_Check(spot.netname == sprintf("start_%g", i) && MG1_LastRune() == 0 && (serverflags & 31) == bit,"return chooses authored spot and clears only last-pick
-		t0 = E (spot)->netname.bits ();
+		float t0 = E (spot)->netname.bits ();
 		qc::VR_Test_Check (float (QCPP_SEQ (QI (t0), bi::sprintf (qstr::start_g, i).id ()) &&
 		                          (qc::MG1_LastRune () == 0.0f) && ((float)((int)G->serverflags & (int)31.0f) == bit)),
 		                   qstr::return_chooses_authored_spot_and_clears);
@@ -346,23 +336,18 @@ void MG1_H_PuzzleDone ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_PuzzleDone);
-	float opened;
 	int t1 = I (86274); // (read before written on a path: the VM's slot)
-	int manager, p, door, rune, t0;
 	// entity manager = self, p = self.MG1_H_player;
-	manager = G->self.ofs ();
-	p = E (G->self)->MG1_H_player.ofs ();
+	int manager = G->self.ofs ();
+	int p = E (G->self)->MG1_H_player.ofs ();
 	// entity door = find(world,targetname,"rune_shell"); float opened = 0;
-	door = bi::find (G->world, fld::targetname, qstr::rune_shell).ofs ();
-	opened = 0.0f;
+	int door = bi::find (G->world, fld::targetname, qstr::rune_shell).ofs ();
+	float opened = 0.0f;
 	// while(door) {
-	for (;;)
+	while (frame.turn () && door)
 	{
-		frame.loop ();
-		if (!door)
-			break;
 		// if(door.classname == "door" && door.use == door_use) {
-		t0 = QI (QCPP_SEQ (E (door)->classname, qstr::door));
+		int t0 = QI (QCPP_SEQ (E (door)->classname, qstr::door));
 		if (t0)
 		{
 			t1 = QI (E (door)->use == game::Fn (fnum::door_use));
@@ -387,7 +372,7 @@ void MG1_H_PuzzleDone ()
 	// VR_Test_Check(opened == 8,"all eight authored shell panels move by dest2 at speed500");
 	qc::VR_Test_Check (float (opened == 8.0f), qstr::all_eight_authored_shell_panels_move);
 	// entity rune = find(world,classname,"item_sigil");
-	rune = bi::find (G->world, fld::classname, qstr::item_sigil).ofs ();
+	int rune = bi::find (G->world, fld::classname, qstr::item_sigil).ofs ();
 	// VR_Test_Check(!rune.MG1_rune_locked,"authored shell button unlocks physical rune pickup");
 	qc::VR_Test_Check (float (!E (rune)->MG1_rune_locked), qstr::authored_shell_button_unlocks_physical);
 	// self = rune; other = p; MG1_sigil_touch();
@@ -411,18 +396,16 @@ void MG1_H_PuzzleOpen ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_PuzzleOpen);
 	float t1;
-	float panels, t0;
-	int manager, p, counter, enemy, next, door, button;
 	// entity manager = self, p = self.MG1_H_player;
-	manager = G->self.ofs ();
-	p = E (G->self)->MG1_H_player.ofs ();
+	int manager = G->self.ofs ();
+	int p = E (G->self)->MG1_H_player.ofs ();
 	// VR_Test_Check(!find(world,classname,"mge2m2_electrode_target"),"all four matched electrode endpoints removed after physical presses");
 	qc::VR_Test_Check (float (QCPP_ENOT (bi::find (G->world, fld::classname, qstr::mge2m2_electrode_target).ofs ())),
 	                   qstr::all_four_matched_electrode_endpoints);
 	// entity counter = find(world,targetname,"electrode_counter");
-	counter = bi::find (G->world, fld::targetname, qstr::electrode_counter).ofs ();
+	int counter = bi::find (G->world, fld::targetname, qstr::electrode_counter).ofs ();
 	// VR_Test_Check(!counter || counter.count == 0,"authored delayed relays complete four-input counter");
-	t0 = QCPP_ENOT (counter);
+	float t0 = QCPP_ENOT (counter);
 	if (!QI (t0))
 	{
 		t1 = E (counter)->count == 0.0f;
@@ -432,15 +415,12 @@ void MG1_H_PuzzleOpen ()
 	qc::VR_Test_Check (float (QCPP_ENOT (bi::find (G->world, fld::targetname, qstr::electrode_fx_repeater).ofs ())),
 	                   qstr::counter_cancels_authored_repeating);
 	// entity enemy = nextent(world);
-	enemy = bi::nextent (G->world).ofs ();
+	int enemy = bi::nextent (G->world).ofs ();
 	// while(enemy) {
-	for (;;)
+	while (frame.turn () && enemy)
 	{
-		frame.loop ();
-		if (!enemy)
-			break;
 		// entity next = nextent(enemy);
-		next = bi::nextent (Ent (enemy)).ofs ();
+		int next = bi::nextent (Ent (enemy)).ofs ();
 		// if((enemy.flags & FL_MONSTER) && enemy.health > 0) { self = enemy; T_Damage(enemy,p,p,100000); }
 		t0 = (float)((int)E (enemy)->flags & (int)qk::FL_MONSTER) && (E (enemy)->health > 0.0f);
 		if (QI (t0))
@@ -453,14 +433,11 @@ void MG1_H_PuzzleOpen ()
 	}
 	// }
 	// entity door = find(world,targetname,"rune_shell"); float panels = 0;
-	door = bi::find (G->world, fld::targetname, qstr::rune_shell).ofs ();
-	panels = 0.0f;
+	int door = bi::find (G->world, fld::targetname, qstr::rune_shell).ofs ();
+	float panels = 0.0f;
 	// while(door) { if(door.classname == "door" && door.use == door_use) { door.MG1_H_origin = door.origin; panels++; } door = find(door,targetname,"rune_shell"); }
-	for (;;)
+	while (frame.turn () && door)
 	{
-		frame.loop ();
-		if (!door)
-			break;
 		t0 = QCPP_SEQ (E (door)->classname, qstr::door) && (E (door)->use == game::Fn (fnum::door_use));
 		if (QI (t0))
 		{
@@ -473,11 +450,10 @@ void MG1_H_PuzzleOpen ()
 	// VR_Test_Check(panels == 8,"eight authored rune egg panels retained");
 	qc::VR_Test_Check (float (panels == 8.0f), qstr::eight_authored_rune_egg_panels_retained);
 	// entity button = find(world,classname,"func_button");
-	button = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
+	int button = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
 	// while(button && button.target != "open_rune_shell") button = find(button,classname,"func_button");
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		if (button)
 		{
 			t0 = QCPP_SNE (E (button)->target, qstr::open_rune_shell);
@@ -503,8 +479,7 @@ void MG1_H_Puzzle ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_Puzzle);
-	float flags, buttons, t0, t1;
-	int caller, p, rune, b, manager;
+	float t1;
 	// if(mapname != "mge2m2") { dprint("mghubtest: puzzle needs mge2m2\n"); return; }
 	if (QI (QCPP_SNE (G->mapname, qstr::mge2m2)))
 	{
@@ -512,16 +487,16 @@ void MG1_H_Puzzle ()
 		return;
 	}
 	// entity caller = self, p = VR_Player();
-	caller = G->self.ofs ();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int caller = G->self.ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// VR_Test_Begin("mghubtest");
 	qc::VR_Test_Begin (qstr::mghubtest);
 	// entity rune = find(world,classname,"item_sigil");
-	rune = bi::find (G->world, fld::classname, qstr::item_sigil).ofs ();
+	int rune = bi::find (G->world, fld::classname, qstr::item_sigil).ofs ();
 	// VR_Test_Check(rune.MG1_rune_locked,"rune starts locked after authored fixer delay");
 	qc::VR_Test_Check (E (rune)->MG1_rune_locked, qstr::rune_starts_locked_after_authored_fixer);
 	// float flags = serverflags; self = rune; other = p;
-	flags = G->serverflags;
+	float flags = G->serverflags;
 	G->self = Ent (rune);
 	G->other = Ent (p);
 	// rune.handtouch(); VR_Test_Check(!rune.carry_player && serverflags == flags,"locked physical object cannot be grabbed or collected");
@@ -530,21 +505,18 @@ void MG1_H_Puzzle ()
 	                   qstr::locked_physical_object_cannot_be_grabbed);
 	// MG1_sigil_touch(); VR_Test_Check(serverflags == flags && rune.model != "","locked carry callback cannot bypass puzzle");
 	qc::MG1_sigil_touch ();
-	t0 = G->serverflags == flags;
+	float t0 = G->serverflags == flags;
 	if (QI (t0))
 	{
 		t1 = QCPP_SNE (E (rune)->model, qstr::empty);
 	}
 	qc::VR_Test_Check (float (t0 && t1), qstr::locked_carry_callback_cannot_bypass);
 	// entity b = find(world,classname,"mge2m2_electrode_button"); float buttons = 0;
-	b = bi::find (G->world, fld::classname, qstr::mge2m2_electrode_button).ofs ();
-	buttons = 0.0f;
+	int b = bi::find (G->world, fld::classname, qstr::mge2m2_electrode_button).ofs ();
+	float buttons = 0.0f;
 	// while(b) {
-	for (;;)
+	while (frame.turn () && b)
 	{
-		frame.loop ();
-		if (!b)
-			break;
 		// self = b; other = p; buttons++;
 		G->self = Ent (b);
 		G->other = Ent (p);
@@ -574,9 +546,8 @@ void MG1_H_Puzzle ()
 	// b = find(world,classname,"func_button");
 	b = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
 	// while(b && b.target != "rune_shell_plinth_unlock") b = find(b,classname,"func_button");
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		if (b)
 		{
 			t0 = QCPP_SNE (E (b)->target, qstr::rune_shell_plinth_unlock);
@@ -591,7 +562,7 @@ void MG1_H_Puzzle ()
 	G->other = Ent (p);
 	QCALLD (E (b)->handtouch);
 	// entity manager = spawn(); manager.MG1_H_player = p; manager.think = MG1_H_PuzzleOpen; manager.nextthink = time + 17;
-	manager = bi::spawn ().ofs ();
+	int manager = bi::spawn ().ofs ();
 	Ent (manager).set (&qfields::MG1_H_player, Ent (p));
 	Ent (manager).set (&qfields::think, game::Fn (fnum::MG1_H_PuzzleOpen));
 	Ent (manager).set (&qfields::nextthink, G->time + 17.0f);
@@ -605,26 +576,21 @@ Ent MG1_H_NextExit (float alt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_NextExit);
-	float i, bit, t0;
-	int e, first;
 	// entity e = world, first = world;
-	e = G->world.ofs ();
-	first = G->world.ofs ();
+	int e = G->world.ofs ();
+	int first = G->world.ofs ();
 	// float i = 1, bit = 1;
-	i = 1.0f;
-	bit = 1.0f;
+	float i = 1.0f;
+	float bit = 1.0f;
 	// if(mapname == "hub") {
-	t0 = QCPP_SEQ (G->mapname, qstr::hub);
+	float t0 = QCPP_SEQ (G->mapname, qstr::hub);
 	if (QI (t0))
 	{
 		// e = find(world, classname, "hub_trigger_changelevel");
 		e = bi::find (G->world, fld::classname, qstr::hub_trigger_changelevel).ofs ();
 		// while(!e && i <= 5) {
-		for (;;)
+		while (frame.turn () && QCPP_ENOT (e) && (i <= 5.0f))
 		{
-			frame.loop ();
-			if (!(QCPP_ENOT (e) && (i <= 5.0f)))
-				break;
 			// if(!(serverflags & bit)) {
 			t0 = (float)((int)G->serverflags & (int)bit);
 			if (!QI (t0))
@@ -632,9 +598,8 @@ Ent MG1_H_NextExit (float alt)
 				// e = find(world, classname, "trigger_changelevel");
 				e = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
 				// while(e && e.map != sprintf("mge%gm1", i)) e = find(e, classname, "trigger_changelevel");
-				for (;;)
+				while (frame.turn ())
 				{
-					frame.loop ();
 					if (e)
 					{
 						t0 = E (e)->map.bits ();
@@ -664,9 +629,8 @@ Ent MG1_H_NextExit (float alt)
 	// e = first;
 	e = first;
 	// while(e && e.map == first.map) e = find(e, classname, "trigger_changelevel");
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		if (e)
 		{
 			t0 = QCPP_SEQ (E (e)->map, E (first)->map);
@@ -685,12 +649,10 @@ void MG1_H_RouteAutorun ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_RouteAutorun);
-	float stage;
-	bool t1;
 	// float stage = cvar_hget(cvarh_vr_mg_route_stage);
-	stage = qbi::cvar_hget (G->cvarh_vr_mg_route_stage);
+	float stage = qbi::cvar_hget (G->cvarh_vr_mg_route_stage);
 	// if(!stage || MG1_H_autoran || time < 1 || !VR_Player()) return;
-	t1 = G->time < 1.0f;
+	bool t1 = G->time < 1.0f;
 	if ((((!stage) || G->MG1_H_autoran) || t1) || QCPP_ENOT (bi::find (G->world, fld::classname, qstr::player).ofs ()))
 	{
 		return;
@@ -709,9 +671,9 @@ void MG1_H_PresserThink (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_PresserThink);
 	float t1;
-	int p, t0;
+	int t0;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// self.nextthink = time;
 	self.set (&qfields::nextthink, G->time);
 	// if(intermission_running != self.MG1_H_inter) {
@@ -778,14 +740,13 @@ void MG1_H_Presser ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_Presser);
-	int e;
 	// if(find(world, classname, "mghub_presser")) return;
 	if (QI (bi::find (G->world, fld::classname, qstr::mghub_presser).bits ()))
 	{
 		return;
 	}
 	// entity e = spawn(); e.classname = "mghub_presser"; e.think = MG1_H_PresserThink; e.nextthink = time;
-	e = bi::spawn ().ofs ();
+	int e = bi::spawn ().ofs ();
 	Ent (e).set (&qfields::classname, qstr::mghub_presser);
 	Ent (e).set (&qfields::think, game::Fn (fnum::MG1_H_PresserThink));
 	Ent (e).set (&qfields::nextthink, G->time);
@@ -836,39 +797,29 @@ glm::vec3 MG1_H_SpotIn (Ent t, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_SpotIn);
-	float fx, fy, fz, t0;
-	glm::vec3 lo, hi, at;
+	glm::vec3 at;
 	// vector lo = t.absmin - p.maxs + '2 2 2', hi = t.absmax - p.mins - '2 2 2', at;
-	lo = (E (t)->absmin - E (p)->maxs) + glm::vec3 (2.0f, 2.0f, 2.0f);
-	hi = (E (t)->absmax - E (p)->mins) - glm::vec3 (2.0f, 2.0f, 2.0f);
+	glm::vec3 lo = (E (t)->absmin - E (p)->maxs) + glm::vec3 (2.0f, 2.0f, 2.0f);
+	glm::vec3 hi = (E (t)->absmax - E (p)->mins) - glm::vec3 (2.0f, 2.0f, 2.0f);
 	// MG1_H_spotfound = FALSE;
 	G->MG1_H_spotfound = 0.0f;
 	// float fx = 0, fy, fz;
-	fx = 0.0f;
+	float fx = 0.0f;
 	// while(fx <= 4) {
-	for (;;)
+	while (frame.turn () && (fx <= 4.0f))
 	{
-		frame.loop ();
-		if (!(fx <= 4.0f))
-			break;
 		// fy = 0;
-		fy = 0.0f;
+		float fy = 0.0f;
 		// while(fy <= 4) {
-		for (;;)
+		while (frame.turn () && (fy <= 4.0f))
 		{
-			frame.loop ();
-			if (!(fy <= 4.0f))
-				break;
 			// fz = 0;
-			fz = 0.0f;
+			float fz = 0.0f;
 			// while(fz <= 4) {
-			for (;;)
+			while (frame.turn () && (fz <= 4.0f))
 			{
-				frame.loop ();
-				if (!(fz <= 4.0f))
-					break;
 				// at_x = lo_x + (hi_x - lo_x) * MG1_H_GridFrac(fx);
-				t0 = hi.x - lo.x;
+				float t0 = hi.x - lo.x;
 				at.x = lo.x + (t0 * qc::MG1_H_GridFrac (fx));
 				// at_y = lo_y + (hi_y - lo_y) * MG1_H_GridFrac(fy);
 				t0 = hi.y - lo.y;
@@ -1311,12 +1262,10 @@ void MG1_H_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_H_TestFrame);
-	float request;
-	int oldself, oldother, oldact;
 	// MG1_H_RouteAutorun();
 	qc::MG1_H_RouteAutorun ();
 	// float request = cvar_hget(cvarh_vr_mg_hub_test); if(!request) return;
-	request = qbi::cvar_hget (G->cvarh_vr_mg_hub_test);
+	float request = qbi::cvar_hget (G->cvarh_vr_mg_hub_test);
 	if (!QI (request))
 	{
 		return;
@@ -1330,9 +1279,9 @@ void MG1_H_TestFrame ()
 		return;
 	}
 	// entity oldself = self, oldother = other, oldact = activator;
-	oldself = G->self.ofs ();
-	oldother = G->other.ofs ();
-	oldact = G->activator.ofs ();
+	int oldself = G->self.ofs ();
+	int oldother = G->other.ofs ();
+	int oldact = G->activator.ofs ();
 	// if(request == 1) MG1_H_Unit(); else if(request == 2) MG1_H_Puzzle(); else if(request == 3) MG1_H_Report(); else MG1_H_Route(request);
 	switch (qcpp_case (request))
 	{

@@ -260,12 +260,10 @@ void cu_demon1_airthink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_demon1_airthink);
-	int t1;
 	// self.think = cu_demon1_airthink;
 	game::self ().set (&qfields::think, game::Fn (fnum::cu_demon1_airthink));
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 816462);
-	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
+	QSETF (G->self, fld::nextthink, 816462, G->time + 0.100000001f);
 	// if (time >= self.cu_lifetime_finished)
 	if (G->time >= E (G->self)->cu_lifetime_finished)
 	{
@@ -325,7 +323,6 @@ void cu_Demon_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Demon_JumpTouch);
-	float cu_ldmg;
 	// if (self.health <= 0)
 	if (E (G->self)->health <= 0.0f)
 	{
@@ -348,7 +345,7 @@ void cu_Demon_JumpTouch ()
 					game::self ().set (&qfields::cu_touch_time, G->time + 0.200000003f);
 				}
 				// cu_ldmg = 40 + 10 * random();
-				cu_ldmg = 40.0f + (10.0f * qbi::random ());
+				float cu_ldmg = 40.0f + (10.0f * qbi::random ());
 				// cu_T_Damage(other, self, self, cu_ldmg); // fiend leap counts as a ranged attack
 				qc::cu_T_Damage (G->other, G->self, G->self, cu_ldmg, 0.0f);
 				// cu_ai_attack_finished(0); // free to keep going ham
@@ -366,7 +363,6 @@ void cu_Demon_Jump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Demon_Jump);
-	glm::vec3 cu_leap, v0;
 	// if (!self.speed) self.speed = cu_DEMON_LEAP_VEL;
 	if (!QI (self->speed))
 	{
@@ -375,13 +371,13 @@ void cu_Demon_Jump (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// cu_leap = cu_SinCos(self.height);
-	cu_leap = qc::cu_SinCos (self->height);
+	glm::vec3 cu_leap = qc::cu_SinCos (self->height);
 	// self.velocity = v_forward * cu_leap_y;
 	self.set (&qfields::velocity, G->v_forward * cu_leap.y);
 	// self.velocity_z = cu_leap_x;
 	QSETF (self, fld::velocity_z, 816555, cu_leap.x);
 	// self.velocity *= self.speed;
-	v0 = self->velocity * self->speed;
+	glm::vec3 v0 = self->velocity * self->speed;
 	self.set (&qfields::velocity, v0);
 	// self.touch = cu_Demon_JumpTouch;
 	self.set (&qfields::touch, game::Fn (fnum::cu_Demon_JumpTouch));
@@ -399,14 +395,12 @@ float cu_Demon_JumpSweep (Ent self, glm::vec3 cu_attack, float cu_ang)
 	const FnFrame frame (fnum::cu_Demon_JumpSweep);
 	float cu_headfails = F (77484); // (read before written on a path: the VM's slot)
 	float cu_stepfails = F (77485); // (read before written on a path: the VM's slot)
-	float cu_sweepdist, x, y, z;
-	glm::vec3 cu_corner, cu_wmins, cu_dir, cu_arc, cu_hullsize;
 	// float cu_sweepdist = 160;
-	cu_sweepdist = 160.0f;
+	float cu_sweepdist = 160.0f;
 	// cu_arc = cu_SinCos(cu_ang - 1); // vert, horz
-	cu_arc = qc::cu_SinCos (cu_ang - 1.0f);
+	glm::vec3 cu_arc = qc::cu_SinCos (cu_ang - 1.0f);
 	// cu_dir = cu_attack * cu_arc_y;
-	cu_dir = cu_attack * cu_arc.y;
+	glm::vec3 cu_dir = cu_attack * cu_arc.y;
 	// cu_dir_z = cu_arc_x;
 	cu_dir.z = cu_arc.x;
 	// cu_dir *= cu_sweepdist;
@@ -420,31 +414,22 @@ float cu_Demon_JumpSweep (Ent self, glm::vec3 cu_attack, float cu_ang)
 		return 0.0f;
 	}
 	// cu_wmins = self.origin + self.mins + '0 0 0.1'; // just off the ground
-	cu_wmins = (self->origin + self->mins) + glm::vec3 (0.0f, 0.0f, 0.100000001f);
+	glm::vec3 cu_wmins = (self->origin + self->mins) + glm::vec3 (0.0f, 0.0f, 0.100000001f);
 	// cu_hullsize = cu_VEC_HULL2_MAX - cu_VEC_HULL2_MIN;
-	cu_hullsize = glm::vec3 (64.0f, 64.0f, 88.0f);
+	glm::vec3 cu_hullsize = glm::vec3 (64.0f, 64.0f, 88.0f);
 	// for (x=0; x<=1; x+=1) for (y=0; y<=1; y+=1) for (z=0; z<=1; z+=1)
-	x = 0.0f;
-	for (;;)
+	float x = 0.0f;
+	while (frame.turn () && (x <= 1.0f))
 	{
-		frame.loop ();
-		if (!(x <= 1.0f))
-			break;
-		y = 0.0f;
-		for (;;)
+		float y = 0.0f;
+		while (frame.turn () && (y <= 1.0f))
 		{
-			frame.loop ();
-			if (!(y <= 1.0f))
-				break;
-			z = 0.0f;
-			for (;;)
+			float z = 0.0f;
+			while (frame.turn () && (z <= 1.0f))
 			{
-				frame.loop ();
-				if (!(z <= 1.0f))
-					break;
 				// cu_corner = cu_wmins + cu_vec_scale(cu_hullsize, cu_Vector(x, y, z));
 				QSETV (OFS_RETURN, qc::cu_Vector (x, y, z));
-				cu_corner = cu_wmins + qc::cu_vec_scale (cu_hullsize, QV (OFS_RETURN));
+				glm::vec3 cu_corner = cu_wmins + qc::cu_vec_scale (cu_hullsize, QV (OFS_RETURN));
 				// traceline(cu_corner, cu_corner+cu_dir, cu_TRUE, self);
 				bi::traceline (cu_corner, cu_corner + cu_dir, 1.0f, self);
 				// if (trace_fraction < 1 || trace_startsolid || trace_allsolid )
@@ -492,24 +477,22 @@ float cu_CheckDemonJumpClearance (Ent self, glm::vec3 cu_attack)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CheckDemonJumpClearance);
-	float cu_try, cu_last, t0, t1;
 	// cu_attack_z = 0;
 	cu_attack.z = 0.0f;
 	// cu_attack = normalize(cu_attack);
 	cu_attack = qbi::normalize (cu_attack);
 	// cu_try = cu_Demon_JumpSweep(cu_attack, self.height);
-	cu_try = qc::cu_Demon_JumpSweep (self, cu_attack, self->height);
+	float cu_try = qc::cu_Demon_JumpSweep (self, cu_attack, self->height);
 	// cu_last = cu_try;
-	cu_last = cu_try;
+	float cu_last = cu_try;
 	// while (cu_try < 0 && cu_try == cu_last)
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
-		t1 = cu_try == cu_last;
+		float t1 = cu_try == cu_last;
 		if (!((cu_try < 0.0f) && t1))
 			break;
 		// if (cu_try == cu_DEMON_BLOCKED_HEAD && self.height >= 15)
-		t0 = cu_try == qk::cu_DEMON_BLOCKED_HEAD;
+		float t0 = cu_try == qk::cu_DEMON_BLOCKED_HEAD;
 		if (QI (t0))
 		{
 			t1 = self->height >= 15.0f;
@@ -557,8 +540,6 @@ float cu_CheckDemonJump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CheckDemonJump);
-	float cu_d, cu_ang;
-	glm::vec3 cu_org, cu_dir, cu_tgt, angles;
 	// if (!(self.flags & cu_FL_ONGROUND))
 	if (!QI ((float)((int)self->flags & (int)qk::FL_ONGROUND)))
 	{
@@ -566,11 +547,11 @@ float cu_CheckDemonJump (Ent self)
 		return 0.0f;
 	}
 	// cu_dir = self.enemy.origin - self.origin;
-	cu_dir = E (self->enemy)->origin - self->origin;
+	glm::vec3 cu_dir = E (self->enemy)->origin - self->origin;
 	// cu_dir_z = cu_max(0, cu_dir_z * 2);
 	cu_dir.z = qc::cu_max (0.0f, cu_dir.z * 2.0f);
 	// cu_d = vlen(cu_dir);
-	cu_d = qbi::vlen (cu_dir);
+	float cu_d = qbi::vlen (cu_dir);
 	// if (cu_d < 120) {//bprint("too close\n");
 	if (cu_d < 120.0f)
 	{
@@ -584,9 +565,9 @@ float cu_CheckDemonJump (Ent self)
 		return 0.0f;
 	}
 	// cu_org = self.origin;
-	cu_org = self->origin;
+	glm::vec3 cu_org = self->origin;
 	// cu_tgt = self.enemy.origin;
-	cu_tgt = E (self->enemy)->origin;
+	glm::vec3 cu_tgt = E (self->enemy)->origin;
 	// if (!(self.enemy.flags & (cu_FL_ONGROUND|cu_FL_FLY)))
 	if (!QI ((float)((int)E (self->enemy)->flags & (int)513.0f)))
 	{
@@ -638,9 +619,9 @@ float cu_CheckDemonJump (Ent self)
 	// cu_dir = normalize(cu_tgt - cu_org);
 	cu_dir = qbi::normalize (cu_tgt - cu_org);
 	// angles = vectoangles(cu_dir);
-	angles = bi::vectoangles (cu_dir);
+	glm::vec3 angles = bi::vectoangles (cu_dir);
 	// cu_ang = angles_x;
-	cu_ang = angles.x;
+	float cu_ang = angles.x;
 	// if (cu_ang > 90) cu_ang -= 360;
 	if (cu_ang > 90.0f)
 	{
@@ -690,11 +671,10 @@ float cu_CheckDemonMelee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CheckDemonMelee);
-	bool t0, t1;
 	// if ( !cu_alive(self.enemy) ||      // is dead
-	t0 = !qc::cu_alive (self->enemy);
+	bool t0 = !qc::cu_alive (self->enemy);
 	// cu_enemy_range > cu_RANGE_MELEE ||   // can't reach
-	t1 = G->cu_enemy_range > qk::RANGE_MELEE;
+	bool t1 = G->cu_enemy_range > qk::RANGE_MELEE;
 	// !cu_z_overlap(self.enemy) ||    // too high or low
 	// !cu_CanDamage(self.enemy, self.origin) )  // can't hit
 	if (t0 || t1 || !qc::cu_z_overlap (self, self->enemy) || !qc::cu_CanDamage (self, self->enemy, self->origin))
@@ -711,14 +691,12 @@ void cu_Demon_Melee (float cu_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Demon_Melee);
-	float cu_ldmg;
-	glm::vec3 cu_delta;
 	// cu_ai_face ();
 	qc::cu_ai_face (game::self ());
 	// walkmove (self.ideal_yaw, 12); // allow a little closing
 	bi::walkmove (E (G->self)->ideal_yaw, 12.0f);
 	// cu_delta = self.enemy.origin - self.origin;
-	cu_delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
+	glm::vec3 cu_delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if (vlen(cu_delta) > 100)
 	if (qbi::vlen (cu_delta) > 100.0f)
 	{
@@ -734,7 +712,7 @@ void cu_Demon_Melee (float cu_side)
 	// sound (self, cu_CHAN_WEAPON, "demon/dhit2.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::demon_dhit2_wav, 1.0f, qk::ATTN_NORM);
 	// cu_ldmg = 10 + 5*random();
-	cu_ldmg = 10.0f + (5.0f * qbi::random ());
+	float cu_ldmg = 10.0f + (5.0f * qbi::random ());
 	// cu_T_Damage (self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
 	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, qk::cu_DMGTYPE_MELEE);
 	// makevectors (self.angles);

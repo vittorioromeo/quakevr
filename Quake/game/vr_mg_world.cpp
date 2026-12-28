@@ -59,10 +59,9 @@ void MG_func_explode_detonate ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_explode_detonate);
-	glm::vec3 pos;
 	// vector pos = self.mins + (self.size * 0.5);
 	// VR: + its origin: a loose prop's (vr_explobox_physics: its box round its origin, which moves; fixed: 0).
-	pos = E (G->self)->origin + E (G->self)->mins + (E (G->self)->size * 0.5f);
+	glm::vec3 pos = E (G->self)->origin + E (G->self)->mins + (E (G->self)->size * 0.5f);
 	qc::VR_Carry_Forget (G->self); // (blown up in a hand, as id1's barrel_explode)
 	game::self ().set (&qfields::model_offset, glm::vec3 (0.0f)); // (the explosion's sprite drawn at its origin)
 	// pos_z -= 32;
@@ -216,25 +215,20 @@ void MG_func_hurt_tick (float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_hurt_tick);
 	float t4 = F (80529); // (read before written on a path: the VM's slot)
-	float got, t3;
-	int oother, p;
 	// if(!self.state || self.attack_finished > time) return;
 	if (!E (G->self)->state || (E (G->self)->attack_finished > G->time))
 	{
 		return;
 	}
 	// entity oother = other;
-	oother = G->other.ofs ();
+	int oother = G->other.ofs ();
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p) {
-	for (;;)
+	while (frame.turn () && p)
 	{
-		frame.loop ();
-		if (!p)
-			break;
 		// if(p.ishuman && p.health > 0 && VRHandsTracked(p)) {
-		t3 = E (p)->ishuman && (E (p)->health > 0.0f);
+		float t3 = E (p)->ishuman && (E (p)->health > 0.0f);
 		if (QI (t3))
 		{
 			t4 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
@@ -249,7 +243,7 @@ void MG_func_hurt_tick (float)
 			{
 				t4 = G->trace_startsolid || G->trace_allsolid;
 			}
-			got = t3 && t4;
+			float got = t3 && t4;
 			// if(!got) {
 			if (!QI (got))
 			{

@@ -170,7 +170,6 @@ void ad_eel_plasma (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_plasma);
-	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_eel_plasma, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_eel_plasma), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -188,10 +187,10 @@ void ad_eel_plasma (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_dir = normalize(self.enemy.origin - self.origin);
-	ad_dir = qbi::normalize (E (self->enemy)->origin - self->origin);
+	glm::vec3 ad_dir = qbi::normalize (E (self->enemy)->origin - self->origin);
 	// ad_launch_plasma(ad_org, ad_dir, ad_CT_MONEEL, self.ad_attack_speed);
 	qc::ad_launch_plasma (self, ad_org, ad_dir, qk::ad_CT_MONEEL, self->ad_attack_speed);
 	// };

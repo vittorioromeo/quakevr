@@ -60,12 +60,11 @@ void MG3_Slime_Explode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Slime_Explode);
-	glm::vec3 v0, v1;
 	// sound(self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::blob_death1_wav, 1.0f, qk::ATTN_NORM);
 	// self.origin = self.origin - 8 * normalize(self.velocity);
-	v0 = self->origin;
-	v1 = 8.0f * qbi::normalize (self->velocity);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 v1 = 8.0f * qbi::normalize (self->velocity);
 	self.set (&qfields::origin, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
@@ -117,7 +116,6 @@ void MG3_Slime_BlobTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Slime_BlobTouch);
-	int c;
 	// if(other == self.owner)
 	if (G->other == E (G->self)->owner)
 	{
@@ -139,7 +137,7 @@ void MG3_Slime_BlobTouch ()
 		return;
 	}
 	// entity c = spawn();
-	c = bi::spawn ().ofs ();
+	int c = bi::spawn ().ofs ();
 	// c.classname = "monster_tarbaby";
 	Ent (c).set (&qfields::classname, qstr::monster_tarbaby);
 	// c.angles_y = crandom() * 180;
@@ -200,9 +198,8 @@ void MG3_Slime_Blob (Ent self, float xOffset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Slime_Blob);
-	int m;
 	// entity m = spawn();
-	m = bi::spawn ().ofs ();
+	int m = bi::spawn ().ofs ();
 	// m.classname = "slime_blob";
 	Ent (m).set (&qfields::classname, qstr::slime_blob);
 	// m.owner = self;
@@ -245,7 +242,6 @@ void MG3_Slime_Split (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Slime_Split);
-	float offset;
 	// if(self.mg3_slime <= 0)
 	if (self->mg3_slime <= 0.0f)
 	{
@@ -255,7 +251,7 @@ void MG3_Slime_Split (Ent self)
 	// self.mg3_slime = self.mg3_slime - 1;
 	self.set (&qfields::mg3_slime, self->mg3_slime - 1.0f);
 	// float offset = 180 + crandom() * 20;
-	offset = 180.0f + (qc::crandom () * 20.0f);
+	float offset = 180.0f + (qc::crandom () * 20.0f);
 	// if(random() > 0.7)
 	if (qbi::random () > 0.699999988f)
 	{

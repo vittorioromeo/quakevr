@@ -58,18 +58,13 @@ float VR_AGCD_Clients ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGCD_Clients);
-	float n;
-	int c;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// entity c = VR_Player();
-	c = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int c = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(c)
-	for (;;)
+	while (frame.turn () && c)
 	{
-		frame.loop ();
-		if (!c)
-			break;
 		// n = n + 1;
 		n = n + 1.0f;
 		// c = VR_NextPlayer(c);
@@ -85,23 +80,17 @@ Ent VR_AGCD_MapGrunt ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGCD_MapGrunt);
-	float bestDist;
-	int p, best, e;
-	glm::vec3 fw, at;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestDist = 100000;
-	bestDist = 100000.0f;
+	float bestDist = 100000.0f;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.vr_ag && e.health > 0 && e.vr_ag_prop && vlen(e.origin - p.origin) < bestDist)
 		if (E (e)->vr_ag && (E (e)->health > 0.0f) && E (e)->vr_ag_prop.bits () &&
 		    (qbi::vlen (E (e)->origin - E (p)->origin) < bestDist))
@@ -124,7 +113,7 @@ Ent VR_AGCD_MapGrunt ()
 	// makevectors(p.angles);
 	bi::makevectors (E (p)->angles);
 	// vector fw = v_forward;
-	fw = G->v_forward;
+	glm::vec3 fw = G->v_forward;
 	// fw_z = 0;
 	fw.z = 0.0f;
 	// fw = normalize(fw);
@@ -132,7 +121,7 @@ Ent VR_AGCD_MapGrunt ()
 	// traceline(p.origin, p.origin + fw * 200, TRUE, p);
 	bi::traceline (E (p)->origin, E (p)->origin + (fw * 200.0f), 1.0f, Ent (p));
 	// vector at = trace_endpos - fw * 24;
-	at = G->trace_endpos - (fw * 24.0f);
+	glm::vec3 at = G->trace_endpos - (fw * 24.0f);
 	// setorigin(best, at);
 	bi::setorigin (Ent (best), at);
 	// best.angles_y = vectoyaw(p.origin - at);
@@ -155,16 +144,14 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGCD_Blast);
-	int pl;
-	glm::vec3 eye, dir, from;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player.ofs ();
+	int pl = G->vr_agt_player.ofs ();
 	// vector eye = pl.origin + pl.view_ofs;
-	eye = E (pl)->origin + E (pl)->view_ofs;
+	glm::vec3 eye = E (pl)->origin + E (pl)->view_ofs;
 	// vector dir = normalize(at - eye);
-	dir = qbi::normalize (at - eye);
+	glm::vec3 dir = qbi::normalize (at - eye);
 	// vector from = at - dir * 96;
-	from = at - (dir * 96.0f);
+	glm::vec3 from = at - (dir * 96.0f);
 	// entity oldself = self;
 	// self = pl;
 	const SelfScope selfScope {Ent (pl)};
@@ -191,16 +178,12 @@ void VR_AGCD_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGCD_Frame);
-	float t91, t92;
-	float t1;
 	float t2 = F (87702); // (read before written on a path: the VM's slot)
-	float h, t0;
 	[[maybe_unused]] int p;
-	int g_;
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -280,8 +263,8 @@ void VR_AGCD_Frame ()
 			// g.health, coop, VR_AGCD_Clients()),!g.vr_ag_prop && g.health > 0);
 			F (OFS_RETURN) = qc::VR_AGCD_Clients ();
 			bi::sprintf (qstr::coopdisarm_its_gun_shot_out_g, G->vr_agcd_shots, E (g_)->health, G->coop, F (OFS_RETURN));
-			t0 = QCPP_ENOT (E (g_)->vr_ag_prop);
-			t1 = F (OFS_RETURN);
+			float t0 = QCPP_ENOT (E (g_)->vr_ag_prop);
+			float t1 = F (OFS_RETURN);
 			if (QI (t0))
 			{
 				t2 = E (g_)->health > 0.0f;
@@ -317,7 +300,7 @@ void VR_AGCD_Frame ()
 			// vr_agcd_shots = vr_agcd_shots + 1;
 			G->vr_agcd_shots = G->vr_agcd_shots + 1.0f;
 			// vr_agcd_next = time + VR_AGCD_Gap();
-			t91 = qc::VR_AGCD_Gap ();
+			float t91 = qc::VR_AGCD_Gap ();
 			G->vr_agcd_next = G->time + t91;
 		}
 		// return;
@@ -388,7 +371,7 @@ void VR_AGCD_Frame ()
 		if (G->time >= G->vr_agcd_next)
 		{
 			// float h = g.health;
-			h = E (g_)->health;
+			float h = E (g_)->health;
 			// VR_AGCD_Blast(g.origin + '0 0 8', '0.01 0.01 0');
 			qc::VR_AGCD_Blast (E (g_)->origin + glm::vec3 (0.0f, 0.0f, 8.0f),
 			                   glm::vec3 (0.00999999978f, 0.00999999978f, 0.0f));
@@ -402,7 +385,7 @@ void VR_AGCD_Frame ()
 				    QI (bi::sprintf (qstr::coopdisarm_blast_g_health_g_g, G->vr_agcd_shots, h, E (g_)->health).bits ())));
 			}
 			// vr_agcd_next = time + VR_AGCD_Gap();
-			t92 = qc::VR_AGCD_Gap ();
+			float t92 = qc::VR_AGCD_Gap ();
 			G->vr_agcd_next = G->time + t92;
 		}
 		// return;

@@ -205,21 +205,16 @@ void ad_trigger_entitystate_target (Str ad_targstr)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_entitystate_target);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
-	int ad_t, ad_stemp, ad_otemp;
 	// ad_t = find(world, targetname, ad_targstr);
-	ad_t = bi::find (G->world, fld::targetname, ad_targstr).ofs ();
+	int ad_t = bi::find (G->world, fld::targetname, ad_targstr).ofs ();
 	// ad_stemp = self; ad_otemp = other; // Store self/other
-	ad_stemp = G->self.ofs ();
-	ad_otemp = G->other.ofs ();
+	int ad_stemp = G->self.ofs ();
+	int ad_otemp = G->other.ofs ();
 	// while(ad_t) {
-	for (;;)
+	while (frame.turn () && ad_t)
 	{
-		frame.loop ();
-		if (!ad_t)
-			break;
 		// if ( !(ad_t.flags & ad_FL_CLIENT) && !(ad_t.flags & ad_FL_MONSTER)) {
-		t0 = !(float)((int)E (ad_t)->flags & (int)qk::FL_CLIENT);
+		float t0 = !(float)((int)E (ad_t)->flags & (int)qk::FL_CLIENT);
 		if (QI (t0))
 		{
 			t1 = !(float)((int)E (ad_t)->flags & (int)qk::FL_MONSTER);

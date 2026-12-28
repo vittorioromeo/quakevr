@@ -153,9 +153,8 @@ float VR_AxeStick_Kept (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_Kept);
-	float t0;
 	// return VR_AxeStick_IsStuck(e) && cvar_hget(cvarh_vr_embed);
-	t0 = qc::VR_AxeStick_IsStuck (e);
+	float t0 = qc::VR_AxeStick_IsStuck (e);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed);
@@ -183,7 +182,6 @@ float VR_AxeStick_LooseIn (Ent m, float xBone)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_LooseIn);
-	float t0;
 	// if(!cvar_hget(cvarh_vr_embed) || xBone < 0)
 	if (!qbi::cvar_hget (G->cvarh_vr_embed) || (xBone < 0.0f))
 	{
@@ -191,7 +189,7 @@ float VR_AxeStick_LooseIn (Ent m, float xBone)
 		return 0.0f;
 	}
 	// return (ragdolllimbs(m, 1) & VR_AgArmor_Bit(xBone)) == 0;
-	t0 = bi::ragdolllimbs (m, 1.0f);
+	float t0 = bi::ragdolllimbs (m, 1.0f);
 	return ((float)((int)t0 & (int)qc::VR_AgArmor_Bit (xBone))) == 0.0f;
 }
 
@@ -200,8 +198,6 @@ float VR_Throw_PointFirst (Ent w, Ent xHost)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Throw_PointFirst);
-	float t1;
-	int t0;
 	glm::vec3 rel, line;
 	// if(w.classname != "thrown_weapon" || VR_Attach_Embed(w.model, w.weaponinst) != AXESTICK_POINT)
 	// sysauditB2: a thrown thing that isn't a weapon (the loose bayonet) by the engine's blade: point first along its line
@@ -218,8 +214,8 @@ float VR_Throw_PointFirst (Ent w, Ent xHost)
 		const float cosMost = qbi::cos (qbi::cvar_hget (G->cvarh_vr_embed_sword_angle) * 0.0174532924f);
 		return qdot (qbi::normalize (rel), qbi::normalize (line)) >= cosMost ? 1.0f : 0.0f;
 	}
-	t1 = qc::VR_Attach_Embed (E (w)->model, E (w)->weaponinst) != qk::AXESTICK_POINT;
-	t0 = 0;
+	float t1 = qc::VR_Attach_Embed (E (w)->model, E (w)->weaponinst) != qk::AXESTICK_POINT;
+	int t0 = 0;
 	if (QF (t0) || t1)
 	{
 		// return FALSE;
@@ -246,26 +242,23 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_Stuck);
-	float t90;
-	int t92;
-	float ternary, deep, fell, t0;
-	int decapped, blade, host, ternary_77507, ternary_77508, t1;
+	float t0;
 	// self.vr_stick_model = other.modelindex;
 	game::self ().set (&qfields::vr_stick_model, E (G->other)->modelindex);
 	// self.vr_stick_lost = 0;
 	game::self ().set (&qfields::vr_stick_lost, 0.0f);
 	// self.vr_stick_bone = (xKind == AXESTICK_MODEL || xKind == AXESTICK_MONSTERBOX) ? ragdolllimb(other, self.vr_stick_at) : -1;
-	ternary = (xKind == qk::AXESTICK_MODEL) || (xKind == qk::AXESTICK_MONSTERBOX)
-	              ? bi::ragdolllimb (G->other, E (G->self)->vr_stick_at)
-	              : -1.0f;
+	float ternary = (xKind == qk::AXESTICK_MODEL) || (xKind == qk::AXESTICK_MONSTERBOX)
+	                    ? bi::ragdolllimb (G->other, E (G->self)->vr_stick_at)
+	                    : -1.0f;
 	game::self ().set (&qfields::vr_stick_bone, ternary);
 	// self.vr_stick_loose = VR_AxeStick_LooseIn(other, self.vr_stick_bone);
-	t90 = qc::VR_AxeStick_LooseIn (G->other, E (G->self)->vr_stick_bone);
+	float t90 = qc::VR_AxeStick_LooseIn (G->other, E (G->self)->vr_stick_bone);
 	game::self ().set (&qfields::vr_stick_loose, t90);
 	// entity decapped = world;
-	decapped = G->world.ofs ();
+	int decapped = G->world.ofs ();
 	// if((xKind == AXESTICK_MODEL || xKind == AXESTICK_MONSTERBOX) && self.vr_stick_embed != AXESTICK_POINT && !vr_embed_stabbing &&
-	t1 = QI (xKind == qk::AXESTICK_MONSTERBOX);
+	int t1 = QI (xKind == qk::AXESTICK_MONSTERBOX);
 	// VR_Dismember_Thrown(other, self))
 	if (((xKind == qk::AXESTICK_MODEL) || QF (t1)) && (E (G->self)->vr_stick_embed != qk::AXESTICK_POINT) &&
 	    (!G->vr_embed_stabbing) && qc::VR_Dismember_Thrown (G->other, G->self))
@@ -294,8 +287,8 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	{
 		// float deep = max(1, self.vr_stick_bladelen) * max(0, min(100, cvar_hget(cvarh_vr_embed_throw_kill_depth))) * 0.01;
 		t0 = qbi::max_ (1.0f, E (G->self)->vr_stick_bladelen);
-		deep = (t0 * qbi::max_ (0.0f, qbi::min_ (100.0f, qbi::cvar_hget (G->cvarh_vr_embed_throw_kill_depth)))) *
-		       0.00999999978f;
+		float deep = (t0 * qbi::max_ (0.0f, qbi::min_ (100.0f, qbi::cvar_hget (G->cvarh_vr_embed_throw_kill_depth)))) *
+		             0.00999999978f;
 		// self.vr_stick_slide = max(self.vr_stick_slide, deep - self.vr_stick_depth);
 		game::self ().set (&qfields::vr_stick_slide,
 		                   qbi::max_ (E (G->self)->vr_stick_slide, deep - E (G->self)->vr_stick_depth));
@@ -319,8 +312,8 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	if (t0 && QF (t1) && (E (G->other)->solid == qk::SOLID_BSP))
 	{
 		// entity blade = self, host = other;
-		blade = G->self.ofs ();
-		host = G->other.ofs ();
+		int blade = G->self.ofs ();
+		int host = G->other.ofs ();
 		// self = host;
 		G->self = Ent (host);
 		// other = blade;
@@ -335,7 +328,7 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	// self.throwhit = QVR_THROWHIT_HIT;
 	game::self ().set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	// self.vr_stick_by = VR_Throw_Thrower(self); // (its owner; past vr_throw_self_grace who threw it)
-	t92 = qc::VR_Throw_Thrower (G->self).ofs ();
+	int t92 = qc::VR_Throw_Thrower (G->self).ofs ();
 	game::self ().set (&qfields::vr_stick_by, Ent (t92));
 	// self.vr_stick_next = time + AXESTICK_BLEED_TICK;
 	game::self ().set (&qfields::vr_stick_next, G->time + qk::AXESTICK_BLEED_TICK);
@@ -344,7 +337,7 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	// self.vr_stick_tug = 0;
 	game::self ().set (&qfields::vr_stick_tug, 0.0f);
 	// float fell = (self.vr_stick_kind == AXESTICK_OUT);
-	fell = E (G->self)->vr_stick_kind == qk::AXESTICK_OUT;
+	float fell = E (G->self)->vr_stick_kind == qk::AXESTICK_OUT;
 	// if(!fell)
 	if (!QI (fell))
 	{
@@ -388,8 +381,8 @@ void VR_AxeStick_Stuck (float xKind, float xSpeed)
 	{
 		// dprint(sprintf("axestick: %s %s %s (kind %g) at %.0f u/s, thrown by %s\n", self.netname, fell ? "struck, and fell out of" :
 		// "stuck in", other == world ? "the level" : other.classname, xKind, xSpeed, self.vr_stick_by.classname));
-		ternary_77507 = fell != 0.0f ? qstr::struck_and_fell_out_of.id () : qstr::stuck_in.id ();
-		ternary_77508 = G->other == G->world ? qstr::the_level.id () : E (G->other)->classname.id ();
+		int ternary_77507 = fell != 0.0f ? qstr::struck_and_fell_out_of.id () : qstr::stuck_in.id ();
+		int ternary_77508 = G->other == G->world ? qstr::the_level.id () : E (G->other)->classname.id ();
 		bi::dprint (bi::sprintf (qstr::axestick_s_s_s_kind_g,
 		                         E (G->self)->netname.bits (),
 		                         ternary_77507,
@@ -406,12 +399,10 @@ void VR_AxeStick_WoundRun (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_WoundRun);
-	float strength;
-	int h;
 	// entity h = e.vr_stick_ent;
-	h = E (e)->vr_stick_ent.ofs ();
+	int h = E (e)->vr_stick_ent.ofs ();
 	// float strength = cvar_hget(cvarh_vr_embed_wound_stream);
-	strength = qbi::cvar_hget (G->cvarh_vr_embed_wound_stream);
+	float strength = qbi::cvar_hget (G->cvarh_vr_embed_wound_stream);
 	// if(strength > 0 && cvar_hget(cvarh_vr_embed) && VR_AxeStick_InMonster(e) && h.health > 0 && (!VR_Dummy_Clean(h) || cvar_hget(cvarh_vr_dummy_streams)))
 	if ((strength > 0.0f && qbi::cvar_hget (G->cvarh_vr_embed)) && qc::VR_AxeStick_InMonster (e) &&
 	    (E (h)->health > 0.0f) && (!qc::VR_Dummy_Clean (Ent (h)) || qbi::cvar_hget (G->cvarh_vr_dummy_streams)))
@@ -555,8 +546,7 @@ void VR_AxeStick_Fall (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_Fall);
-	int h, ternary;
-	glm::vec3 v;
+	int ternary;
 	// if(VR_Embed_Held(e))
 	if (qc::VR_Embed_Held (e) != 0.0f)
 	{
@@ -566,7 +556,7 @@ void VR_AxeStick_Fall (Ent e)
 		return;
 	}
 	// entity h = e.vr_stick_ent;
-	h = E (e)->vr_stick_ent.ofs ();
+	int h = E (e)->vr_stick_ent.ofs ();
 	// if(cvar_hget(cvarh_vr_debug_axestick))
 	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
 	{
@@ -583,7 +573,7 @@ void VR_AxeStick_Fall (Ent e)
 		bi::dprint (bi::sprintf (qstr::axestick_s_falls_out_of_s, E (e)->netname.bits (), ternary, E (h)->health));
 	}
 	// vector v = '0 0 0';
-	v = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 v = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if(h != world && h.modelindex == e.vr_stick_model)
 	if (h != G->world.ofs () && E (h)->modelindex == E (e)->vr_stick_model)
 	{
@@ -628,7 +618,6 @@ float VR_AxeStick_BoneCut (Ent m, float xBone)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_BoneCut);
-	float t0, t1;
 	// if(m == world || xBone < 0)
 	if ((m == G->world) || (xBone < 0.0f))
 	{
@@ -636,7 +625,7 @@ float VR_AxeStick_BoneCut (Ent m, float xBone)
 		return 0.0f;
 	}
 	// if(ragdolllimbs(m, 2) & VR_AgArmor_Bit(xBone))
-	t0 = bi::ragdolllimbs (m, 2.0f);
+	float t0 = bi::ragdolllimbs (m, 2.0f);
 	if ((float)((int)t0 & (int)qc::VR_AgArmor_Bit (xBone)))
 	{
 		// return TRUE;
@@ -644,7 +633,7 @@ float VR_AxeStick_BoneCut (Ent m, float xBone)
 	}
 	// return m.vr_headless && (ragdolllimbs(m, 1) & VR_AgArmor_Bit(xBone));
 	t0 = E (m)->vr_headless;
-	t1 = t0 != 0.0f;
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = bi::ragdolllimbs (m, 1.0f);
@@ -659,13 +648,10 @@ void VR_AxeStick_Think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_Think);
 	float t1 = F (77510); // (read before written on a path: the VM's slot)
-	float k, hand, rate, dmg, before, t0;
-	int h, axe, p, by, pain;
-	glm::vec3 v0;
 	// entity h = self.vr_stick_ent;
-	h = E (G->self)->vr_stick_ent.ofs ();
+	int h = E (G->self)->vr_stick_ent.ofs ();
 	// if(!VR_AxeStick_On(self) ||
-	t0 = !qc::VR_AxeStick_On (G->self);
+	float t0 = !qc::VR_AxeStick_On (G->self);
 	if (!QI (t0))
 	{
 		// (h != world && (h.modelindex != self.vr_stick_model || h.model == string_null)) ||
@@ -725,8 +711,8 @@ void VR_AxeStick_Think ()
 		if (G->time < E (G->self)->vr_stick_tug)
 		{
 			// float k = (time - self.vr_stick_tugstart) / max(0.01, self.vr_stick_tug - self.vr_stick_tugstart);
-			k = (G->time - E (G->self)->vr_stick_tugstart) /
-			    qbi::max_ (0.00999999978f, E (G->self)->vr_stick_tug - E (G->self)->vr_stick_tugstart);
+			float k = (G->time - E (G->self)->vr_stick_tugstart) /
+			          qbi::max_ (0.00999999978f, E (G->self)->vr_stick_tug - E (G->self)->vr_stick_tugstart);
 			// self.vr_stick_wiggle = sin((time - self.vr_stick_tugstart) * 75) * (3 + 7 * k);
 			game::self ().set (&qfields::vr_stick_wiggle,
 			                   qbi::sin ((G->time - E (G->self)->vr_stick_tugstart) * 75.0f) * (3.0f + (7.0f * k)));
@@ -734,11 +720,11 @@ void VR_AxeStick_Think ()
 			return;
 		}
 		// entity axe = self;
-		axe = G->self.ofs ();
+		int axe = G->self.ofs ();
 		// entity p = self.vr_stick_tugger;
-		p = E (G->self)->vr_stick_tugger.ofs ();
+		int p = E (G->self)->vr_stick_tugger.ofs ();
 		// float hand = self.vr_stick_tughand;
-		hand = E (G->self)->vr_stick_tughand;
+		float hand = E (G->self)->vr_stick_tughand;
 		qc::VR_AxeStick_TakeOut (Ent (axe), Str::engine ("tugged out"));
 		// if(p.classname == "player" && p.health > 0 && VR_Hand_Free(p, hand, VR_HANDFREE_LOCKED))
 		if ((QCPP_SEQ (E (p)->classname, qstr::player) && E (p)->health > 0.0f) &&
@@ -757,7 +743,7 @@ void VR_AxeStick_Think ()
 		return;
 	}
 	// float rate = cvar_hget(cvarh_vr_axestick_bleed);
-	rate = qbi::cvar_hget (G->cvarh_vr_axestick_bleed);
+	float rate = qbi::cvar_hget (G->cvarh_vr_axestick_bleed);
 	// if(VR_AxeStick_InMonster(self) && h.health > 0 && time >= self.vr_stick_next)
 	t0 = qc::VR_AxeStick_InMonster (G->self);
 	if (t0 && (t0 != 0.0f) && (E (h)->health > 0.0f) && (G->time >= E (G->self)->vr_stick_next))
@@ -769,18 +755,17 @@ void VR_AxeStick_Think ()
 		game::self ().set (&qfields::vr_stick_owed,
 		                   E (G->self)->vr_stick_owed + (qbi::max_ (0.0f, rate) * qk::AXESTICK_BLEED_TICK));
 		// float dmg = floor(self.vr_stick_owed);
-		dmg = qbi::floor (E (G->self)->vr_stick_owed);
+		float dmg = qbi::floor (E (G->self)->vr_stick_owed);
 		// if(dmg >= 1 && h.takedamage)
 		if ((dmg >= 1.0f) && E (h)->takedamage)
 		{
 			// self.vr_stick_owed = self.vr_stick_owed - dmg;
-			t1 = QF (QCPP_ADDRESS (G->self, fld::vr_stick_owed, 250311));
-			QCPP_STOREP (QI (t1), QI (E (G->self)->vr_stick_owed - dmg));
+			QSETF (G->self, fld::vr_stick_owed, 250311, E (G->self)->vr_stick_owed - dmg);
 			// SpawnBlood(self.vr_stick_at - self.vr_stick_dir * 2, self.vr_stick_dir * -40 - '0 0 20', rate * 2);
-			v0 = E (G->self)->vr_stick_at - (E (G->self)->vr_stick_dir * 2.0f);
+			glm::vec3 v0 = E (G->self)->vr_stick_at - (E (G->self)->vr_stick_dir * 2.0f);
 			qc::SpawnBlood (v0, (E (G->self)->vr_stick_dir * -40.0f) - glm::vec3 (0.0f, 0.0f, 20.0f), rate * 2.0f);
 			// entity by = self.vr_stick_by;
-			by = E (G->self)->vr_stick_by.ofs ();
+			int by = E (G->self)->vr_stick_by.ofs ();
 			// if(by == world || by.classname != "player")
 			if (by == G->world.ofs () || QCPP_SNE (E (by)->classname, qstr::player))
 			{
@@ -788,9 +773,9 @@ void VR_AxeStick_Think ()
 				by = G->self.ofs ();
 			}
 			// float before = h.health;
-			before = E (h)->health;
+			float before = E (h)->health;
 			// void(entity attacker, float damage) pain = h.th_pain;
-			pain = E (h)->th_pain.num ();
+			int pain = E (h)->th_pain.num ();
 			// h.th_pain = SUB_NullPain;
 			Ent (h).set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
 			// VR_Hit_Begin(QVR_HITKIND_BLEED, -1, self.vr_stick_at, self.vr_stick_dir);
@@ -828,8 +813,6 @@ float VR_AxeStick_Plate (Ent self, glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_Plate);
-	float t1;
-	float piece;
 	// if(other.vr_ar_type <= 0 || !other.vr_ar_mask)
 	if (E (G->other)->vr_ar_type <= 0.0f || !E (G->other)->vr_ar_mask)
 	{
@@ -837,7 +820,7 @@ float VR_AxeStick_Plate (Ent self, glm::vec3 xAt, glm::vec3 xDir)
 		return 0.0f;
 	}
 	// float piece = VR_AgArmor_PieceAt(other, xAt); // (QVR_ARMOR_PIECE_AT: a blade has no shot's line)
-	piece = qc::VR_AgArmor_PieceAt (G->other, xAt);
+	float piece = qc::VR_AgArmor_PieceAt (G->other, xAt);
 	// if(cvar_hget(cvarh_vr_debug_axestick))
 	if (qbi::cvar_hget (G->cvarh_vr_debug_axestick) != 0.0f)
 	{
@@ -846,7 +829,7 @@ float VR_AxeStick_Plate (Ent self, glm::vec3 xAt, glm::vec3 xDir)
 		    bi::sprintf (qstr::axestick_s_at_s_s_piece, self->netname.bits (), E (G->other)->classname.bits (), piece));
 	}
 	// if(piece < 0 || piece >= VR_AR_SLOTS || !VR_AgArmor_On(other, piece))
-	t1 = piece >= qk::VR_AR_SLOTS;
+	float t1 = piece >= qk::VR_AR_SLOTS;
 	if (((piece < 0.0f) || t1) || !qc::VR_AgArmor_On (G->other, piece))
 	{
 		// return FALSE;
@@ -873,8 +856,6 @@ void VR_AxeStick_CutPrepare (Ent e, float xTakes)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_CutPrepare);
 	float t90;
-	float t0;
-	int w;
 	// if(!cvar_hget(cvarh_vr_embed))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_embed)))
 	{
@@ -882,14 +863,11 @@ void VR_AxeStick_CutPrepare (Ent e, float xTakes)
 		return;
 	}
 	// for(entity w = find(world, classname, "thrown_weapon"); w; w = find(w, classname, "thrown_weapon"))
-	w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
-	for (;;)
+	int w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+	while (frame.turn () && w)
 	{
-		frame.loop ();
-		if (!w)
-			break;
 		// if(w.vr_stick_ent == e && VR_AxeStick_InMonster(w))
-		t0 = E (w)->vr_stick_ent == e;
+		float t0 = E (w)->vr_stick_ent == e;
 		if (QI (t0))
 		{
 			t90 = qc::VR_AxeStick_InMonster (Ent (w));
@@ -922,7 +900,6 @@ void VR_AxeStick_CutDone (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_CutDone);
 	float t1 = F (83301); // (read before written on a path: the VM's slot)
-	int w, t0;
 	// e.vr_stick_cutat = time; // (a hand's blow that cut it went through: VR_Embed_Try)
 	e.set (&qfields::vr_stick_cutat, G->time);
 	// if(!cvar_hget(cvarh_vr_embed))
@@ -932,14 +909,11 @@ void VR_AxeStick_CutDone (Ent e)
 		return;
 	}
 	// for(entity w = find(world, classname, "thrown_weapon"); w; w = find(w, classname, "thrown_weapon"))
-	w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
-	for (;;)
+	int w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+	while (frame.turn () && w)
 	{
-		frame.loop ();
-		if (!w)
-			break;
 		// if(w.vr_stick_ent == e && VR_AxeStick_InMonster(w) && w.vr_stick_cutmark == time)
-		t0 = QI ((E (w)->vr_stick_ent == e) && qc::VR_AxeStick_InMonster (Ent (w)));
+		int t0 = QI ((E (w)->vr_stick_ent == e) && qc::VR_AxeStick_InMonster (Ent (w)));
 		if (t0)
 		{
 			t1 = E (w)->vr_stick_cutmark == G->time;
@@ -959,12 +933,11 @@ void VR_AxeStick_CutDone (Ent e)
 glm::vec3 VR_AxeStick_Turn (glm::vec3 v, glm::vec3 k, float deg)
 {
 	const FnFrame frame (fnum::VR_AxeStick_Turn);
-	float c, s;
-	glm::vec3 kv, v0;
+	glm::vec3 kv;
 	// float c = cos(deg * (3.14159265 / 180));
-	c = qbi::cos (deg * 0.0174532924f);
+	float c = qbi::cos (deg * 0.0174532924f);
 	// float s = sin(deg * (3.14159265 / 180));
-	s = qbi::sin (deg * 0.0174532924f);
+	float s = qbi::sin (deg * 0.0174532924f);
 	// kv_x = k_y * v_z - k_z * v_y;
 	kv.x = (k.y * v.z) - (k.z * v.y);
 	// kv_y = k_z * v_x - k_x * v_z;
@@ -972,7 +945,7 @@ glm::vec3 VR_AxeStick_Turn (glm::vec3 v, glm::vec3 k, float deg)
 	// kv_z = k_x * v_y - k_y * v_x;
 	kv.z = (k.x * v.y) - (k.y * v.x);
 	// return v * c + kv * s + k * ((k * v) * (1 - c));
-	v0 = (v * c) + (kv * s);
+	glm::vec3 v0 = (v * c) + (kv * s);
 	return v0 + (k * (qdot (k, v) * (1.0f - c)));
 }
 
@@ -981,10 +954,9 @@ glm::vec3 VR_AxeStick_Angles (glm::vec3 fw, glm::vec3 up)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_Angles);
-	float roll;
-	glm::vec3 a, c;
+	glm::vec3 c;
 	// vector a = vectoangles(fw);
-	a = bi::vectoangles (fw);
+	glm::vec3 a = bi::vectoangles (fw);
 	// a_x = a_x * -1;
 	a.x = a.x * -1.0f;
 	// a_z = 0;
@@ -998,7 +970,7 @@ glm::vec3 VR_AxeStick_Angles (glm::vec3 fw, glm::vec3 up)
 	// c_z = v_up_x * up_y - v_up_y * up_x;
 	c.z = (G->v_up.x * up.y) - (G->v_up.y * up.x);
 	// float roll = atan2(c * fw, v_up * up) * (180 / 3.14159265);
-	roll = bi::atan2 (qdot (c, fw), qdot (G->v_up, up)) * 57.2957764f;
+	float roll = bi::atan2 (qdot (c, fw), qdot (G->v_up, up)) * 57.2957764f;
 	// a_z = roll;
 	a.z = roll;
 	// makevectors(a);
@@ -1018,19 +990,14 @@ Ent VR_AxeStick_Nearest (glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AxeStick_Nearest);
-	float bestDist;
-	int best, e;
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestDist = 100000;
-	bestDist = 100000.0f;
+	float bestDist = 100000.0f;
 	// for(entity e = find(world, classname, "thrown_weapon"); e; e = find(e, classname, "thrown_weapon"))
-	e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
-	for (;;)
+	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(VR_AxeStick_IsStuck(e) && vlen(e.origin - xAt) < bestDist)
 		if (qc::VR_AxeStick_IsStuck (Ent (e)) && (qbi::vlen (E (e)->origin - xAt) < bestDist))
 		{

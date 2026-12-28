@@ -159,11 +159,10 @@ static void cu_f_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_f_run1 =[ $swim1, cu_f_run2 ] {cu_nmfast(); cu_ai_run(12);
-	float cu_r;
 	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (12.0f);
 	// float cu_r = 0.33;
-	cu_r = 0.330000013f;
+	float cu_r = 0.330000013f;
 	// if (cu_skill == 3) cu_r = 0.2; // lots of fast fish on nightmare makes a racket
 	if (G->cu_skill == 3.0f)
 	{
@@ -185,7 +184,6 @@ void cu_fish_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_melee);
-	float cu_ldmg;
 	// if (!self.enemy || !cu_alive(self.enemy))
 	if (QCPP_ENOT (E (G->self)->enemy) || !qc::cu_alive (Ent (QI (E (G->self)->enemy.bits ()))))
 	{
@@ -205,7 +203,7 @@ void cu_fish_melee ()
 	// sound (self, cu_CHAN_VOICE, "fish/bite.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_bite_wav, 1.0f, qk::ATTN_NORM);
 	// cu_ldmg = 6 + random() * 6;
-	cu_ldmg = 6.0f + (qbi::random () * 6.0f);
+	float cu_ldmg = 6.0f + (qbi::random () * 6.0f);
 	// cu_T_Damage (self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
 	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, qk::cu_DMGTYPE_MELEE);
 	// }
@@ -275,14 +273,13 @@ void cu_f_dash (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_f_dash);
-	glm::vec3 v0;
 	// cu_ai_face();
 	qc::cu_ai_face (self);
 	// cu_ai_face();
 	qc::cu_ai_face (self);
 	// self.velocity = normalize(cu_enemy_vispos() - self.origin) * 300;
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
-	v0 = qbi::normalize (QV (OFS_RETURN) - self->origin) * 300.0f;
+	glm::vec3 v0 = qbi::normalize (QV (OFS_RETURN) - self->origin) * 300.0f;
 	self.set (&qfields::velocity, v0);
 	// self.cu_oldvelocity = self.velocity;
 	self.set (&qfields::cu_oldvelocity, self->velocity);
@@ -310,9 +307,8 @@ void cu_f_attack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_f_attack);
-	float cu_r;
 	// cu_r = random();
-	cu_r = qbi::random ();
+	float cu_r = qbi::random ();
 	// if (cu_r<0.33)
 	if (cu_r < 0.330000013f)
 	{
@@ -356,7 +352,6 @@ void cu_fish_throwgib (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_throwgib);
-	int cu_meat;
 	glm::vec3 cu_mvel;
 	// cu_mvel_x = random() * 256 - 128;
 	cu_mvel.x = (qbi::random () * 256.0f) - 128.0f;
@@ -365,7 +360,7 @@ void cu_fish_throwgib (Ent self)
 	// cu_mvel_z = random() * 256;
 	cu_mvel.z = qbi::random () * 256.0f;
 	// cu_meat = cu_ThrowGib("progs/zom_gib.mdl", cu_mvel);
-	cu_meat = qc::cu_ThrowGib (self, qstr::progs_zom_gib_mdl, cu_mvel).ofs ();
+	int cu_meat = qc::cu_ThrowGib (self, qstr::progs_zom_gib_mdl, cu_mvel).ofs ();
 	// cu_meat.cu_lifetime_finished = time + 1;
 	Ent (cu_meat).set (&qfields::cu_lifetime_finished, G->time + 1.0f);
 	// }
@@ -376,9 +371,8 @@ void cu_fish_gib (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_gib);
-	glm::vec3 cu_org;
 	// cu_org = self.origin - '0 0 8';
-	cu_org = self->origin - glm::vec3 (0.0f, 0.0f, 8.0f);
+	glm::vec3 cu_org = self->origin - glm::vec3 (0.0f, 0.0f, 8.0f);
 	// particle(cu_org + '-12 12 12', '-24 24 24', 73, 24);
 	bi::particle (cu_org + glm::vec3 (-12.0f, 12.0f, 12.0f), glm::vec3 (-24.0f, 24.0f, 24.0f), 73.0f, 24.0f);
 	// particle(cu_org + '12 12 12',  '24 24 24', 73, 24);
@@ -492,7 +486,6 @@ void cu_monster_fish_spawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_fish_spawn);
-	int t1;
 	// self.classname = "monster_fish";
 	game::self ().set (&qfields::classname, qstr::monster_fish);
 	// self.solid = cu_SOLID_SLIDEBOX;
@@ -504,8 +497,7 @@ void cu_monster_fish_spawn ()
 	// self.health = 35;
 	game::self ().set (&qfields::health, 35.0f);
 	// self.cu_customflags |= cu_CFL_MELEEONLY;
-	t1 = QCPP_ADDRESS (G->self, fld::cu_customflags, 825111);
-	QCPP_STOREP (t1, QI ((float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_MELEEONLY)));
+	QSETF (G->self, fld::cu_customflags, 825111, (float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_MELEEONLY));
 	// self.cu_th_stand = cu_f_stand1;
 	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_f_stand1));
 	// self.cu_th_walk = cu_f_walk1;

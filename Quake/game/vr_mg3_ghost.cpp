@@ -105,9 +105,9 @@ void mg3_ghost_alpha (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mg3_ghost_alpha);
-	float a, ternary;
+	float ternary;
 	// float a = cvar_hget(cvarh_vr_mg3_ghost_alpha);
-	a = qbi::cvar_hget (G->cvarh_vr_mg3_ghost_alpha);
+	float a = qbi::cvar_hget (G->cvarh_vr_mg3_ghost_alpha);
 	// self.alpha = a >= 1 ? 0 : max(0.05, a); // (0: Quake's default, opaque, with its shadow)
 	if (a >= 1.0f)
 	{
@@ -140,9 +140,8 @@ void ghost_step (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_step);
-	glm::vec3 vec;
 	// vector vec = self.dest2 - self.origin;
-	vec = self->dest2 - self->origin;
+	glm::vec3 vec = self->dest2 - self->origin;
 	// vec_z = 0;
 	vec.z = 0.0f;
 	// vec = normalize(vec);
@@ -223,7 +222,6 @@ void monster_ghost ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_ghost);
-	float r;
 	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f)
 	{
@@ -240,7 +238,7 @@ void monster_ghost ()
 	// precache_model("progs/player.mdl");
 	bi::precache_model (qstr::progs_player_mdl);
 	// float r = random() * 5;
-	r = qbi::random () * 5.0f;
+	float r = qbi::random () * 5.0f;
 	// self.th_stand = ghost_stand1;
 	game::self ().set (&qfields::th_stand, game::Fn (fnum::ghost_stand1));
 	// self.th_walk = ghost_run1;

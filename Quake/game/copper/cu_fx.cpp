@@ -272,9 +272,8 @@ Ent cu_kaboom (glm::vec3 cu_org, float cu_damg, Ent cu_parent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_kaboom);
-	int cu_boom;
 	// cu_boom = spawn();
-	cu_boom = bi::spawn ().ofs ();
+	int cu_boom = bi::spawn ().ofs ();
 	// setorigin(cu_boom, cu_org);
 	bi::setorigin (Ent (cu_boom), cu_org);
 	// cu_boom.nextthink = time;
@@ -295,19 +294,14 @@ void cu_fx_trail (glm::vec3 cu_a, glm::vec3 cu_b, float cu_color)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fx_trail);
-	float cu_i, cu_maxd;
-	glm::vec3 cu_dir;
 	// cu_maxd = floor(vlen(cu_b-cu_a));
-	cu_maxd = qbi::floor (qbi::vlen (cu_b - cu_a));
+	float cu_maxd = qbi::floor (qbi::vlen (cu_b - cu_a));
 	// cu_dir = normalize(cu_b-cu_a);
-	cu_dir = qbi::normalize (cu_b - cu_a);
+	glm::vec3 cu_dir = qbi::normalize (cu_b - cu_a);
 	// for (cu_i=0; cu_i<cu_maxd; cu_i+=8)
-	cu_i = 0.0f;
-	for (;;)
+	float cu_i = 0.0f;
+	while (frame.turn () && (cu_i < cu_maxd))
 	{
-		frame.loop ();
-		if (!(cu_i < cu_maxd))
-			break;
 		// particle(cu_a + cu_dir * cu_i, cu_dir, cu_color, 2);
 		bi::particle (cu_a + (cu_dir * cu_i), cu_dir, cu_color, 2.0f);
 		cu_i = cu_i + 8.0f;
@@ -320,29 +314,24 @@ void cu_fx_ring (glm::vec3 cu_c, float cu_r, float cu_color)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fx_ring);
-	float cu_segments, cu_ang, cu_i;
-	glm::vec3 cu_a, cu_b;
 	// cu_segments = ceil(cu_sqrt(2 * cu_r));
-	cu_segments = qbi::ceil (qc::cu_sqrt (2.0f * cu_r));
+	float cu_segments = qbi::ceil (qc::cu_sqrt (2.0f * cu_r));
 	// for (cu_i=0; cu_i<cu_segments; cu_i++)
-	cu_i = 0.0f;
-	for (;;)
+	float cu_i = 0.0f;
+	while (frame.turn () && (cu_i < cu_segments))
 	{
-		frame.loop ();
-		if (!(cu_i < cu_segments))
-			break;
 		// cu_ang = (360.0/cu_segments) * cu_i;
-		cu_ang = (360.0f / cu_segments) * cu_i;
+		float cu_ang = (360.0f / cu_segments) * cu_i;
 		// makevectors('0 1 0' * cu_ang);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * cu_ang);
 		// cu_a = v_forward * cu_r + cu_c;
-		cu_a = (G->v_forward * cu_r) + cu_c;
+		glm::vec3 cu_a = (G->v_forward * cu_r) + cu_c;
 		// cu_ang = (360.0/cu_segments) * (cu_i + 1);
 		cu_ang = (360.0f / cu_segments) * (cu_i + 1.0f);
 		// makevectors('0 1 0' * cu_ang);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * cu_ang);
 		// cu_b = v_forward * cu_r + cu_c;
-		cu_b = (G->v_forward * cu_r) + cu_c;
+		glm::vec3 cu_b = (G->v_forward * cu_r) + cu_c;
 		// cu_fx_trail(cu_a,cu_b,cu_color);
 		qc::cu_fx_trail (cu_a, cu_b, cu_color);
 		// }
@@ -356,7 +345,6 @@ float cu_particlefield_should_sleep (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_particlefield_should_sleep);
-	int cu_client;
 	// if (self.distance <= 0) return cu_FALSE;
 	if (self->distance <= 0.0f)
 	{
@@ -368,13 +356,10 @@ float cu_particlefield_should_sleep (Ent self)
 		return 0.0f;
 	}
 	// entity cu_client = nextent(world);
-	cu_client = bi::nextent (G->world).ofs ();
+	int cu_client = bi::nextent (G->world).ofs ();
 	// while (cu_client.classname == "player")
-	for (;;)
+	while (frame.turn () && QCPP_SEQ (E (cu_client)->classname, qstr::player))
 	{
-		frame.loop ();
-		if (!QCPP_SEQ (E (cu_client)->classname, qstr::player))
-			break;
 		// if (vlen(cu_BoundsCenter(self.cu_buddy) - cu_client.origin) < self.distance)
 		QSETV (OFS_RETURN, qc::cu_BoundsCenter (self->cu_buddy));
 		if (qbi::vlen (QV (OFS_RETURN) - E (cu_client)->origin) < self->distance)
@@ -395,9 +380,9 @@ glm::vec3 cu_particlefield_dir (Ent self, glm::vec3 cu_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_particlefield_dir);
-	glm::vec3 cu_dir, v0;
+	glm::vec3 v0;
 	// cu_dir = self.movedir;
-	cu_dir = self->movedir;
+	glm::vec3 cu_dir = self->movedir;
 	// if (self.spawnflags & cu_PFIELD_INWARD) // in
 	if ((float)((int)self->spawnflags & (int)qk::cu_PFIELD_INWARD) != 0.0f)
 	{
@@ -423,18 +408,16 @@ void cu_particlefield_sweep (Ent self, float cu_num)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_particlefield_sweep);
-	float t90, t91;
-	float cu_d, cu_t, z, cu_frac;
-	glm::vec3 cu_plane, cu_porg, v0;
+	glm::vec3 cu_porg;
 	// cu_plane = normalize(self.pos1);
-	cu_plane = qbi::normalize (self->pos1);
+	glm::vec3 cu_plane = qbi::normalize (self->pos1);
 	// cu_d = cu_vabs(cu_plane) * self.dest * 2; // total distance
 	QSETV (OFS_RETURN, qc::cu_vabs (cu_plane));
-	cu_d = qdot (QV (OFS_RETURN), self->dest) * 2.0f;
+	float cu_d = qdot (QV (OFS_RETURN), self->dest) * 2.0f;
 	// cu_t = time - self.cu_attack_finished;
-	cu_t = G->time - self->cu_attack_finished;
+	float cu_t = G->time - self->cu_attack_finished;
 	// cu_frac = cu_t / (cu_d / vlen(self.pos1));
-	cu_frac = cu_t / (cu_d / qbi::vlen (self->pos1));
+	float cu_frac = cu_t / (cu_d / qbi::vlen (self->pos1));
 	// if (cu_frac > 1)
 	if (cu_frac > 1.0f)
 	{
@@ -459,20 +442,17 @@ void cu_particlefield_sweep (Ent self, float cu_num)
 		return;
 	}
 	// z = cu_d * (cu_frac - 0.5);
-	z = cu_d * (cu_frac - 0.5f);
+	float z = cu_d * (cu_frac - 0.5f);
 	// while (cu_num > 0)
-	for (;;)
+	while (frame.turn () && (cu_num > 0.0f))
 	{
-		frame.loop ();
-		if (!(cu_num > 0.0f))
-			break;
 		// cu_num -= 1;
 		cu_num = cu_num - 1.0f;
 		// cu_porg_x = cu_crandom() * self.dest_x;
-		t90 = qc::cu_crandom ();
+		float t90 = qc::cu_crandom ();
 		cu_porg.x = t90 * self->dest.x;
 		// cu_porg_y = cu_crandom() * self.dest_y;
-		t91 = qc::cu_crandom ();
+		float t91 = qc::cu_crandom ();
 		cu_porg.y = t91 * self->dest.y;
 		// cu_porg_z = (z - cu_plane_x * cu_porg_x - cu_plane_y * cu_porg_y) / cu_plane_z;
 		cu_porg.z = ((z - (cu_plane.x * cu_porg.x)) - (cu_plane.y * cu_porg.y)) / cu_plane.z;
@@ -495,7 +475,7 @@ void cu_particlefield_sweep (Ent self, float cu_num)
 			cu_porg = qc::cu_Vector (cu_porg.x, cu_porg.z, cu_porg.y);
 		}
 		// particle (cu_porg + cu_BoundsCenter(self.cu_buddy), cu_particlefield_dir(cu_porg), self.health, self.speed2);
-		v0 = cu_porg + qc::cu_BoundsCenter (self->cu_buddy);
+		glm::vec3 v0 = cu_porg + qc::cu_BoundsCenter (self->cu_buddy);
 		QSETV (OFS_RETURN, qc::cu_particlefield_dir (self, cu_porg));
 		bi::particle (v0, QV (OFS_RETURN), self->health, self->speed2);
 	}
@@ -508,29 +488,24 @@ void cu_particlefield_burst (Ent self, float cu_num)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_particlefield_burst);
-	float t0, t1;
-	glm::vec3 cu_org, cu_org2, v0;
 	// if (cu_particlefield_should_sleep()) return;
 	if (qc::cu_particlefield_should_sleep (self) != 0.0f)
 	{
 		return;
 	}
 	// while (cu_num > 0)
-	for (;;)
+	while (frame.turn () && (cu_num > 0.0f))
 	{
-		frame.loop ();
-		if (!(cu_num > 0.0f))
-			break;
 		// cu_num -= 1;
 		cu_num = cu_num - 1.0f;
 		// cu_org = cu_Vector(cu_crandom(), cu_crandom(), cu_crandom());
-		t0 = qc::cu_crandom ();
-		t1 = qc::cu_crandom ();
-		cu_org = qc::cu_Vector (t0, t1, qc::cu_crandom ());
+		float t0 = qc::cu_crandom ();
+		float t1 = qc::cu_crandom ();
+		glm::vec3 cu_org = qc::cu_Vector (t0, t1, qc::cu_crandom ());
 		// cu_org2 = cu_vec_scale(cu_org, self.size);
-		cu_org2 = qc::cu_vec_scale (cu_org, self->size);
+		glm::vec3 cu_org2 = qc::cu_vec_scale (cu_org, self->size);
 		// particle (cu_org2 + cu_BoundsCenter(self.cu_buddy), cu_particlefield_dir(cu_org), self.health, self.speed2);
-		v0 = cu_org2 + qc::cu_BoundsCenter (self->cu_buddy);
+		glm::vec3 v0 = cu_org2 + qc::cu_BoundsCenter (self->cu_buddy);
 		QSETV (OFS_RETURN, qc::cu_particlefield_dir (self, cu_org));
 		bi::particle (v0, QV (OFS_RETURN), self->health, self->speed2);
 	}
@@ -543,14 +518,13 @@ void cu_particlefield_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_particlefield_think);
-	float cu_accum;
 	// if (self.cu_finaldest == cu_VEC_ORIGIN)
 	if (qveq (self->cu_finaldest, qk::VEC_ORIGIN))
 	{
 		// self.cu_cnt += self.speed * self.wait;
 		self.set (&qfields::cu_cnt, self->cu_cnt + (self->speed * self->wait));
 		// cu_accum = floor(self.cu_cnt);
-		cu_accum = qbi::floor (self->cu_cnt);
+		float cu_accum = qbi::floor (self->cu_cnt);
 		// if (cu_accum > 0)
 		if (cu_accum > 0.0f)
 		{
@@ -697,7 +671,6 @@ void cu_misc_particlefield_box (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_particlefield_box);
-	float x, y, z;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
@@ -753,11 +726,11 @@ void cu_misc_particlefield_box (Ent self)
 		// self.velocity = cu_VEC_ORIGIN;
 		self.set (&qfields::velocity, qk::VEC_ORIGIN);
 		// x = fabs(self.cu_finaldest_x);
-		x = qbi::fabs (self->cu_finaldest.x);
+		float x = qbi::fabs (self->cu_finaldest.x);
 		// y = fabs(self.cu_finaldest_y);
-		y = qbi::fabs (self->cu_finaldest.y);
+		float y = qbi::fabs (self->cu_finaldest.y);
 		// z = fabs(self.cu_finaldest_z);
-		z = qbi::fabs (self->cu_finaldest.z);
+		float z = qbi::fabs (self->cu_finaldest.z);
 		// if (z < y || z < x)
 		if ((z < y) || (z < x))
 		{
@@ -870,15 +843,14 @@ void cu_screenshake_go (Ent cu_targ, float cu_mag)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_screenshake_go);
-	float t0, t1;
-	glm::vec3 cu_kick;
+	float t0;
 	// if (cu_intermission)
 	if (G->cu_intermission != 0.0f)
 	{
 		// cu_kick = cu_Vector(cu_crandom(),cu_crandom(),cu_crandom());
 		t0 = qc::cu_crandom ();
-		t1 = qc::cu_crandom ();
-		cu_kick = qc::cu_Vector (t0, t1, qc::cu_crandom ());
+		float t1 = qc::cu_crandom ();
+		glm::vec3 cu_kick = qc::cu_Vector (t0, t1, qc::cu_crandom ());
 		// cu_kick *= cu_clamp(cu_mag,1,4); // don't let vp wander too far, it might clip
 		cu_kick = cu_kick * qc::cu_clamp (cu_mag, 1.0f, 4.0f);
 		// setorigin(cu_targ, cu_targ.goalentity.origin + cu_kick); // goalentity = current info_intermission
@@ -933,7 +905,7 @@ void cu_screenshake_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_screenshake_think);
-	float cu_mag, cu_dmag;
+	float cu_mag;
 	int cu_t;
 	// if (time > self.cu_pain_finished)
 	if (G->time > self->cu_pain_finished)
@@ -941,11 +913,8 @@ void cu_screenshake_think (Ent self)
 		// cu_t = nextent(world);
 		cu_t = bi::nextent (G->world).ofs ();
 		// while (cu_t.classname == "player")
-		for (;;)
+		while (frame.turn () && QCPP_SEQ (E (cu_t)->classname, qstr::player))
 		{
-			frame.loop ();
-			if (!QCPP_SEQ (E (cu_t)->classname, qstr::player))
-				break;
 			// cu_t.v_angle_z = 0; // unroll
 			QSETF (cu_t, fld::v_angle_z, 813548, 0.0f);
 			// if (cu_intermission || cu_t.health <= 0)
@@ -1006,13 +975,10 @@ void cu_screenshake_think (Ent self)
 	// cu_t = nextent(world);
 	cu_t = bi::nextent (G->world).ofs ();
 	// while (cu_t.classname == "player")
-	for (;;)
+	while (frame.turn () && QCPP_SEQ (E (cu_t)->classname, qstr::player))
 	{
-		frame.loop ();
-		if (!QCPP_SEQ (E (cu_t)->classname, qstr::player))
-			break;
 		// cu_dmag = 1;
-		cu_dmag = 1.0f;
+		float cu_dmag = 1.0f;
 		// if (self.distance)
 		if (self->distance != 0.0f)
 		{
@@ -1105,9 +1071,8 @@ void cu_screenshake_oneshot (float cu_attack, float cu_sustain, float cu_release
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_screenshake_oneshot);
-	int cu_shake;
 	// cu_shake = spawn();
-	cu_shake = bi::spawn ().ofs ();
+	int cu_shake = bi::spawn ().ofs ();
 	// cu_shake.delay = cu_attack;
 	Ent (cu_shake).set (&qfields::delay, cu_attack);
 	// cu_shake.cu_length = cu_sustain;
@@ -1166,7 +1131,6 @@ void cu_target_explosion_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_explosion_use);
 	float t1;
-	float cu_i, cu_tnext;
 	int cu_bewm, t0;
 	glm::vec3 cu_offset = QV (77445); // (read before written on a path: the VM's slot)
 	// self.enemy = cu_SUB_PlayerizeActivator();
@@ -1205,14 +1169,11 @@ void cu_target_explosion_use (Ent self)
 		return;
 	}
 	// cu_tnext = self.delay + self.cu_rand * random();
-	cu_tnext = self->delay + (self->healamount * qbi::random ());
+	float cu_tnext = self->delay + (self->healamount * qbi::random ());
 	// for (cu_i = 0; cu_i < self.count; cu_i++)
-	cu_i = 0.0f;
-	for (;;)
+	float cu_i = 0.0f;
+	while (frame.turn () && (cu_i < self->count))
 	{
-		frame.loop ();
-		if (!(cu_i < self->count))
-			break;
 		// cu_bewm = spawn();
 		cu_bewm = bi::spawn ().ofs ();
 		// if (self.size != cu_VEC_ORIGIN)
@@ -1299,7 +1260,7 @@ void cu_target_telefog_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_telefog_use);
 	float t1;
-	float cu_i, cu_tnext, t0;
+	float t0;
 	int cu_tfog;
 	glm::vec3 cu_offset = QV (77451); // (read before written on a path: the VM's slot)
 	// cu_playercount_convert(count);
@@ -1328,14 +1289,11 @@ void cu_target_telefog_use (Ent self)
 		return;
 	}
 	// cu_tnext = self.delay + self.cu_rand * random();
-	cu_tnext = self->delay + (self->healamount * qbi::random ());
+	float cu_tnext = self->delay + (self->healamount * qbi::random ());
 	// for (cu_i = 0; cu_i < self.count; cu_i++)
-	cu_i = 0.0f;
-	for (;;)
+	float cu_i = 0.0f;
+	while (frame.turn () && (cu_i < self->count))
 	{
-		frame.loop ();
-		if (!(cu_i < self->count))
-			break;
 		// cu_tfog = spawn();
 		cu_tfog = bi::spawn ().ofs ();
 		// if (self.size != cu_VEC_ORIGIN)
@@ -1399,7 +1357,6 @@ void cu_bubble_split (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bubble_split);
-	int cu_bubble;
 	// if (pointcontents(self.origin + '0 0 8') != self.watertype)
 	if (bi::pointcontents (self->origin + glm::vec3 (0.0f, 0.0f, 8.0f)) != self->watertype)
 	{
@@ -1407,7 +1364,7 @@ void cu_bubble_split (Ent self)
 		return;
 	}
 	// cu_bubble = cu_bubble_spawn(self.origin);
-	cu_bubble = qc::cu_bubble_spawn (self->origin).ofs ();
+	int cu_bubble = qc::cu_bubble_spawn (self->origin).ofs ();
 	// cu_bubble.frame = 1;
 	Ent (cu_bubble).set (&qfields::frame, 1.0f);
 	// cu_bubble.cu_cnt = floor(9 + random()*4);
@@ -1436,8 +1393,6 @@ void cu_bubble_bob (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bubble_bob);
-	float cu_rnd1, cu_rnd2, cu_rnd3, t0;
-	int t1;
 	// if (pointcontents(self.origin + '0 0 8') != self.watertype)
 	if (bi::pointcontents (self->origin + glm::vec3 (0.0f, 0.0f, 8.0f)) != self->watertype)
 	{
@@ -1465,17 +1420,17 @@ void cu_bubble_bob (Ent self)
 		qc::cu_bubble_split (self);
 	}
 	// cu_rnd1 = self.velocity_x + cu_crandom() * 20;
-	t0 = self->velocity.x;
-	t1 = QI (qc::cu_crandom () * 20.0f);
-	cu_rnd1 = t0 + QF (t1);
+	float t0 = self->velocity.x;
+	int t1 = QI (qc::cu_crandom () * 20.0f);
+	float cu_rnd1 = t0 + QF (t1);
 	// cu_rnd2 = self.velocity_y + cu_crandom() * 20;
 	t0 = self->velocity.y;
 	t1 = QI (qc::cu_crandom () * 20.0f);
-	cu_rnd2 = t0 + QF (t1);
+	float cu_rnd2 = t0 + QF (t1);
 	// cu_rnd3 = self.velocity_z + cu_crandom() * 15;
 	t0 = self->velocity.z;
 	t1 = QI (qc::cu_crandom () * 15.0f);
-	cu_rnd3 = t0 + QF (t1);
+	float cu_rnd3 = t0 + QF (t1);
 	// if (cu_rnd1 > 10)
 	if (cu_rnd1 > 10.0f)
 	{
@@ -1530,9 +1485,8 @@ Ent cu_bubble_spawn (glm::vec3 cu_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bubble_spawn);
-	int cu_bubble;
 	// cu_bubble = spawn();
-	cu_bubble = bi::spawn ().ofs ();
+	int cu_bubble = bi::spawn ().ofs ();
 	// cu_bubble.watertype = pointcontents(cu_org);
 	Ent (cu_bubble).set (&qfields::watertype, bi::pointcontents (cu_org));
 	// setmodel (cu_bubble, "progs/s_bubble.spr");
@@ -1592,16 +1546,14 @@ void cu_air_bubbles_make (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_air_bubbles_make);
-	float t0, t1;
-	glm::vec3 cu_org;
 	// cu_org = self.origin;
-	cu_org = self->origin;
+	glm::vec3 cu_org = self->origin;
 	// if (self.size != cu_VEC_ORIGIN)
 	if (qvne (self->size, qk::VEC_ORIGIN))
 	{
 		// cu_org += cu_Vector(random() * self.size_x, random() * self.size_y, random() * self.size_z) - self.size * 0.5;
-		t0 = qbi::random () * self->size.x;
-		t1 = qbi::random () * self->size.y;
+		float t0 = qbi::random () * self->size.x;
+		float t1 = qbi::random () * self->size.y;
 		QSETV (OFS_RETURN, qc::cu_Vector (t0, t1, qbi::random () * self->size.z));
 		cu_org = cu_org + (QV (OFS_RETURN) - (self->size * 0.5f));
 	}
@@ -1647,7 +1599,6 @@ void cu_air_bubbles_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_air_bubbles_use);
-	float cu_i;
 	// if (self.spawnflags & 8)
 	if ((float)((int)self->spawnflags & (int)8.0f) != 0.0f)
 	{
@@ -1658,12 +1609,9 @@ void cu_air_bubbles_use (Ent self)
 			return;
 		}
 		// for (float cu_i = 0; cu_i < self.count; cu_i++)
-		cu_i = 0.0f;
-		for (;;)
+		float cu_i = 0.0f;
+		while (frame.turn () && (cu_i < self->count))
 		{
-			frame.loop ();
-			if (!(cu_i < self->count))
-				break;
 			// cu_air_bubbles_make();
 			qc::cu_air_bubbles_make (self);
 			// }
@@ -1922,7 +1870,6 @@ void cu_target_debris (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_debris);
-	int t90, t91;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
@@ -1999,10 +1946,10 @@ void cu_target_debris (Ent self)
 	// self.model = VR_ModelOr("progs/debris1.mdl", "progs/vr_rock1.mdl");
 	self.set (&qfields::model, qc::VR_ModelOr (qstr::progs_debris1_mdl, qstr::progs_vr_rock1_mdl));
 	// self.cu_model2 = VR_ModelOr("progs/debris2.mdl", "progs/vr_rock1.mdl");
-	t90 = qc::VR_ModelOr (qstr::progs_debris2_mdl, qstr::progs_vr_rock1_mdl).id ();
+	int t90 = qc::VR_ModelOr (qstr::progs_debris2_mdl, qstr::progs_vr_rock1_mdl).id ();
 	QSETI (self, fld::cu_model2, 814552, t90);
 	// self.cu_model3 = VR_ModelOr("progs/debris3.mdl", "progs/vr_rock1.mdl");
-	t91 = qc::VR_ModelOr (qstr::progs_debris3_mdl, qstr::progs_vr_rock1_mdl).id ();
+	int t91 = qc::VR_ModelOr (qstr::progs_debris3_mdl, qstr::progs_vr_rock1_mdl).id ();
 	QSETI (self, fld::cu_model3, 814557, t91);
 	// precache_model(VR_ModelOr("progs/debris1.mdl", "progs/vr_rock1.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_debris1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
@@ -2018,12 +1965,11 @@ void cu_target_fade_add (Ent self, Ent cu_e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_add);
-	int cu_fader;
 	// if (self.enemy)
 	if (self->enemy)
 	{
 		// cu_fader = spawn();
-		cu_fader = bi::spawn ().ofs ();
+		int cu_fader = bi::spawn ().ofs ();
 		// cu_fader.classname = "fader";
 		Ent (cu_fader).set (&qfields::classname, qstr::fader);
 		// cu_fader.enemy = cu_e;
@@ -2045,21 +1991,19 @@ void cu_target_fade_find (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_find);
-	int cu_tf;
 	// if (self.enemy) return;
 	if (self->enemy)
 	{
 		return;
 	}
 	// entity cu_tf = world;
-	cu_tf = G->world.ofs ();
+	int cu_tf = G->world.ofs ();
 	// if (self.target != cu_string_null) do {
 	if (QI (QCPP_SNE (self->target, G->cu_string_null)))
 	{
 		// cu_tf = find(cu_tf, targetname, self.target);
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			cu_tf = bi::find (Ent (cu_tf), fld::targetname, self->target).ofs ();
 			// if (!cu_tf) break;
 			if (!cu_tf)
@@ -2078,9 +2022,8 @@ void cu_target_fade_find (Ent self)
 		if (QI (QCPP_SNE (self->cu_target2, G->cu_string_null)))
 		{
 			// cu_tf = find(cu_tf, targetname, self.cu_target2);
-			for (;;)
+			while (frame.turn ())
 			{
-				frame.loop ();
 				cu_tf = bi::find (Ent (cu_tf), fld::targetname, self->cu_target2).ofs ();
 				// if (!cu_tf) break;
 				if (!cu_tf)
@@ -2096,9 +2039,8 @@ void cu_target_fade_find (Ent self)
 		if (QI (QCPP_SNE (self->cu_target3, G->cu_string_null)))
 		{
 			// cu_tf = find(cu_tf, targetname, self.cu_target3);
-			for (;;)
+			while (frame.turn ())
 			{
-				frame.loop ();
 				cu_tf = bi::find (Ent (cu_tf), fld::targetname, self->cu_target3).ofs ();
 				// if (!cu_tf) break;
 				if (!cu_tf)
@@ -2114,9 +2056,8 @@ void cu_target_fade_find (Ent self)
 		if (QI (QCPP_SNE (self->cu_target4, G->cu_string_null)))
 		{
 			// cu_tf = find(cu_tf, targetname, self.cu_target4);
-			for (;;)
+			while (frame.turn ())
 			{
-				frame.loop ();
 				cu_tf = bi::find (Ent (cu_tf), fld::targetname, self->cu_target4).ofs ();
 				// if (!cu_tf) break;
 				if (!cu_tf)
@@ -2138,17 +2079,13 @@ void cu_target_fade_cleanup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_cleanup);
-	int cu_t, cu_ot;
 	// entity cu_t = self.chain;
-	cu_t = self->chain.ofs ();
+	int cu_t = self->chain.ofs ();
 	// while (cu_t)
-	for (;;)
+	while (frame.turn () && cu_t)
 	{
-		frame.loop ();
-		if (!cu_t)
-			break;
 		// cu_ot = cu_t;
-		cu_ot = cu_t;
+		int cu_ot = cu_t;
 		// cu_t = cu_t.chain;
 		cu_t = E (cu_t)->chain.ofs ();
 		// remove(cu_ot);
@@ -2167,8 +2104,6 @@ void cu_target_fade_set (Ent self, float cu_f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_set);
-	int t90, t91;
-	int cu_t, cu_e;
 	// self.cu_strength = cu_f;
 	self.set (&qfields::cu_strength, cu_f);
 	// if (!self.enemy) return;
@@ -2182,15 +2117,12 @@ void cu_target_fade_set (Ent self, float cu_f)
 		cu_f = -1.0f;
 	}
 	// entity cu_t = self;
-	cu_t = self.ofs ();
+	int cu_t = self.ofs ();
 	// while (cu_t)
-	for (;;)
+	while (frame.turn () && cu_t)
 	{
-		frame.loop ();
-		if (!cu_t)
-			break;
 		// cu_e = cu_t.enemy;
-		cu_e = E (cu_t)->enemy.ofs ();
+		int cu_e = E (cu_t)->enemy.ofs ();
 		// cu_e.alpha = cu_f;
 		Ent (cu_e).set (&qfields::alpha, cu_f);
 		// if ((cu_e.style || cu_e.cu_switchshadstyle))
@@ -2206,7 +2138,7 @@ void cu_target_fade_set (Ent self, float cu_f)
 			else if (E (cu_e)->style != 0.0f)
 			{
 				// lightstyle(cu_e.style, cu_light_str(cu_f));
-				t90 = qc::cu_light_str (cu_f).id ();
+				int t90 = qc::cu_light_str (cu_f).id ();
 				bi::lightstyle (E (cu_e)->style, Str (t90));
 			}
 			// cu_t = cu_t.chain;
@@ -2218,7 +2150,7 @@ void cu_target_fade_set (Ent self, float cu_f)
 	if (self->style != 0.0f)
 	{
 		// lightstyle(self.style, cu_light_str(cu_f));
-		t91 = qc::cu_light_str (cu_f).id ();
+		int t91 = qc::cu_light_str (cu_f).id ();
 		bi::lightstyle (self->style, Str (t91));
 	}
 	// }
@@ -2257,11 +2189,11 @@ void cu_target_fade_think ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_think);
-	float cu_f, cu_n, cu_d;
+	float cu_f;
 	// cu_n = time - self.cu_TIME_START;
-	cu_n = G->time - E (G->self)->cu_healthtime;
+	float cu_n = G->time - E (G->self)->cu_healthtime;
 	// cu_d = self.cu_TIME_END - self.cu_TIME_START;
-	cu_d = E (G->self)->cu_pain_finished - E (G->self)->cu_healthtime;
+	float cu_d = E (G->self)->cu_pain_finished - E (G->self)->cu_healthtime;
 	// if (cu_d == 0)
 	if (cu_d == 0.0f)
 	{
@@ -2423,8 +2355,7 @@ void cu_target_fade_dist ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_dist);
 	const Ent self = game::self ();
-	float cu_dist, cu_f;
-	glm::vec3 cu_dir, v0;
+	float cu_dist;
 	// if (time < self.cu_attack_finished)
 	if (G->time < self->cu_attack_finished)
 	{
@@ -2436,8 +2367,8 @@ void cu_target_fade_dist ()
 	// cu_target_fade_find();
 	qc::cu_target_fade_find (self);
 	// cu_dir = cu_vec_scale(cu_SUB_PlayerizeActivator().origin - self.origin, self.dest);
-	v0 = E (qc::cu_SUB_PlayerizeActivator ())->origin;
-	cu_dir = qc::cu_vec_scale (v0 - self->origin, self->dest);
+	glm::vec3 v0 = E (qc::cu_SUB_PlayerizeActivator ())->origin;
+	glm::vec3 cu_dir = qc::cu_vec_scale (v0 - self->origin, self->dest);
 	// if (self.movedir)
 	if (!qvnot (self->movedir))
 	{
@@ -2463,7 +2394,7 @@ void cu_target_fade_dist ()
 		cu_dist = qbi::vlen (cu_dir);
 		// cu_f = (cu_dist - self.lip) / self.distance;
 	}
-	cu_f = (cu_dist - self->lip) / self->distance;
+	float cu_f = (cu_dist - self->lip) / self->distance;
 	// if (cu_f > 1) // outside
 	if (cu_f > 1.0f)
 	{
@@ -2596,7 +2527,6 @@ void cu_target_fade_hold ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade_hold);
 	const Ent self = game::self ();
-	float cu_t;
 	// if (self.state == cu_STATE_BOTTOM)
 	if (self->state == qk::STATE_BOTTOM)
 	{
@@ -2630,7 +2560,7 @@ void cu_target_fade_hold ()
 		// self.state = cu_STATE_UP;
 		self.set (&qfields::state, qk::STATE_UP);
 		// cu_t = (self.cu_TIME_END - time) / self.speed2;
-		cu_t = (self->cu_pain_finished - G->time) / self->speed2;
+		float cu_t = (self->cu_pain_finished - G->time) / self->speed2;
 		// cu_target_fade_to(self.cu_alpha2, cu_t * self.speed, cu_target_fade_hold_top);
 		qc::cu_target_fade_to (self, self->cu_alpha2, cu_t * self->speed, game::Fn (fnum::cu_target_fade_hold_top));
 		// }
@@ -2703,7 +2633,6 @@ void cu_target_fade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_fade);
-	float cu_ta;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
@@ -2741,7 +2670,7 @@ void cu_target_fade (Ent self)
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// cu_ta = self.alpha;
-		cu_ta = self->alpha;
+		float cu_ta = self->alpha;
 		// self.alpha = self.cu_alpha2;
 		self.set (&qfields::alpha, self->cu_alpha2);
 		// self.cu_alpha2 = cu_ta;

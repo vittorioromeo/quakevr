@@ -417,7 +417,6 @@ void ad_hknight_shot (Ent self, float ad_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hknight_shot);
-	glm::vec3 ad_offang, ad_org, ad_dir;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -433,15 +432,15 @@ void ad_hknight_shot (Ent self, float ad_offset)
 	// self.ad_attack_speed = ad_SPEED_HKSPIKE + ( ad_skill * ad_SPEED_HKSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_HKSPIKE + (G->ad_skill * qk::ad_SPEED_HKSKILL));
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
-	ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
+	glm::vec3 ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
 	// ad_offang_y = ad_offang_y + ad_offset * 6;
 	ad_offang.y = ad_offang.y + (ad_offset * 6.0f);
 	// makevectors (ad_offang);
 	bi::makevectors (ad_offang);
 	// ad_org = self.origin + self.mins + self.size*0.5 + v_forward * 20;
-	ad_org = ((self->origin + self->mins) + (self->size * 0.5f)) + (G->v_forward * 20.0f);
+	glm::vec3 ad_org = ((self->origin + self->mins) + (self->size * 0.5f)) + (G->v_forward * 20.0f);
 	// ad_dir = normalize (v_forward);
-	ad_dir = qbi::normalize (G->v_forward);
+	glm::vec3 ad_dir = qbi::normalize (G->v_forward);
 	// ad_dir_z = 0 - ad_dir_z + (random() - 0.5)*0.1;
 	ad_dir.z = (0.0f - ad_dir.z) + ((qbi::random () - 0.5f) * 0.100000001f);
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_HKN, self.ad_attack_speed);
@@ -540,8 +539,7 @@ void ad_hknight_pointfire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hknight_pointfire);
-	float t6;
-	glm::vec3 ad_hkp_start, ad_hkp_rand, ad_hkp_end;
+	glm::vec3 ad_hkp_end;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -574,10 +572,10 @@ void ad_hknight_pointfire ()
 	// makevectors(self.angles);
 	bi::makevectors (E (G->self)->angles);
 	// ad_hkp_start = v_forward*self.pos1_x + v_right*self.pos1_y + v_up*self.pos1_z;
-	ad_hkp_start = ((G->v_forward * E (G->self)->pos1.x) + (G->v_right * E (G->self)->pos1.y)) +
-	               (G->v_up * E (G->self)->pos1.z);
+	glm::vec3 ad_hkp_start = ((G->v_forward * E (G->self)->pos1.x) + (G->v_right * E (G->self)->pos1.y)) +
+	                         (G->v_up * E (G->self)->pos1.z);
 	// ad_hkp_rand = v_forward * (self.pos2_x * random());
-	ad_hkp_rand = G->v_forward * (E (G->self)->pos2.x * qbi::random ());
+	glm::vec3 ad_hkp_rand = G->v_forward * (E (G->self)->pos2.x * qbi::random ());
 	// ad_hkp_rand = ad_hkp_rand + v_right * (self.pos2_y * random());
 	ad_hkp_rand = ad_hkp_rand + (G->v_right * (E (G->self)->pos2.y * qbi::random ()));
 	// ad_hkp_rand = ad_hkp_rand + v_up * (self.pos2_z * random());
@@ -607,7 +605,7 @@ void ad_hknight_pointfire ()
 		// self.ad_attachment.angles = self.angles;
 		Ent (E (G->self)->ad_attachment).set (&qfields::angles, E (G->self)->angles);
 		// self.ad_attachment.alpha = self.ad_attachment.alpha + random();
-		t6 = E (G->self)->ad_attachment.bits ();
+		float t6 = E (G->self)->ad_attachment.bits ();
 		Ent (QI (t6)).set (&qfields::alpha, E (E (G->self)->ad_attachment)->alpha + qbi::random ());
 		// if (self.ad_attachment.alpha > 1) self.ad_attachment.alpha = 0.01;
 		if (E (E (G->self)->ad_attachment)->alpha > 1.0f)
@@ -857,14 +855,13 @@ void ad_hknight_pointwakeup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_hknight_pointwakeup);
 	const Ent self = game::self ();
-	float t0;
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
 	{
 		return;
 	}
 	// self.health = self.max_health = self.ad_reset_health;
-	t0 = self->ad_reset_health;
+	float t0 = self->ad_reset_health;
 	self.set (&qfields::max_health, t0);
 	self.set (&qfields::health, t0);
 	// if (self.ad_target2 != "") {
@@ -980,7 +977,6 @@ void ad_monster_hell_knight ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_hell_knight);
-	float t0;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
@@ -1249,7 +1245,7 @@ void ad_monster_hell_knight ()
 			if (E (G->self)->frame > 0.0f)
 			{
 				// self.pos1_x = self.pos1_y = self.frame;
-				t0 = E (G->self)->frame;
+				float t0 = E (G->self)->frame;
 				QSETF (G->self, fld::pos1_y, 540995, t0);
 				QSETF (G->self, fld::pos1, 540997, t0);
 			}

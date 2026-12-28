@@ -50,22 +50,16 @@ void VR_HitStagger_Test (float xMode)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HitStagger_Test);
-	float t90;
 	const Ent self = game::self ();
-	float bestDist, m2u, meleeRef, throwRef, near_, cooling, r, t0, t1, t2, t3;
-	int best, m, prop, p, what;
-	glm::vec3 to, mid, dir, v0;
+	float t0, t1;
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestDist = 100000;
-	bestDist = 100000.0f;
+	float bestDist = 100000.0f;
 	// for(entity m = nextent(world); m; m = nextent(m))
-	m = bi::nextent (G->world).ofs ();
-	for (;;)
+	int m = bi::nextent (G->world).ofs ();
+	while (frame.turn () && m)
 	{
-		frame.loop ();
-		if (!m)
-			break;
 		// if((m.flags & FL_MONSTER) && m.health > 0 && vlen(m.origin - self.origin) < bestDist)
 		t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 		if (t0 && (t0 != 0.0f) && (E (m)->health > 0.0f) && (qbi::vlen (E (m)->origin - self->origin) < bestDist))
@@ -87,11 +81,11 @@ void VR_HitStagger_Test (float xMode)
 		return;
 	}
 	// float m2u = VRMetersToUnits();
-	m2u = qc::VRMetersToUnits ();
+	float m2u = qc::VRMetersToUnits ();
 	// float meleeRef = max(1, cvar_hget(cvarh_vr_hit_stagger_melee_ref));
-	meleeRef = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_melee_ref));
+	float meleeRef = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_melee_ref));
 	// float throwRef = max(1, cvar_hget(cvarh_vr_hit_stagger_throw_ref));
-	throwRef = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_throw_ref));
+	float throwRef = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_throw_ref));
 	// if(xMode == 40)
 	if (xMode == 40.0f)
 	{
@@ -109,7 +103,7 @@ void VR_HitStagger_Test (float xMode)
 		QCPP_CALL (420881, 3, game::entry<qc::VR_HitStagger_Chance>);
 		// VR_HitStagger_Chance(best, 20 / meleeRef * max(0, cvar_hget(cvarh_vr_hit_stagger_head)), 20),
 		t1 = 20.0f / meleeRef;
-		t2 = F (OFS_RETURN);
+		float t2 = F (OFS_RETURN);
 		F (OFS_RETURN) = qc::VR_HitStagger_Chance (Ent (best),
 		                                           t1 * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_hit_stagger_head)),
 		                                           20.0f);
@@ -122,7 +116,7 @@ void VR_HitStagger_Test (float xMode)
 		I (OFS_PARM0) = best;
 		F (OFS_PARM1) = 36.0f / throwRef;
 		F (OFS_PARM2) = 24.0f;
-		t3 = F (OFS_RETURN);
+		float t3 = F (OFS_RETURN);
 		QCPP_CALL (420905, 3, game::entry<qc::VR_HitStagger_Chance>);
 		bi::dprint (bi::sprintf (qstr::weak_tap_3f_strong_blow_3f, t0, t2, t1, t3, F (OFS_RETURN)));
 		// return;
@@ -144,16 +138,13 @@ void VR_HitStagger_Test (float xMode)
 	if (xMode == 46.0f)
 	{
 		// entity prop = world;
-		prop = G->world.ofs ();
+		int prop = G->world.ofs ();
 		// float near = 1024;
-		near_ = 1024.0f;
+		float near_ = 1024.0f;
 		// for(entity p = nextent(world); p != world; p = nextent(p))
-		p = bi::nextent (G->world).ofs ();
-		for (;;)
+		int p = bi::nextent (G->world).ofs ();
+		while (frame.turn () && (p != G->world.ofs ()))
 		{
-			frame.loop ();
-			if (!(p != G->world.ofs ()))
-				break;
 			// if(p.vr_rigid && p.carry_player == world && (p.touch == forcegrabbable_touch || p.vr_impact) &&
 			t0 = E (p)->vr_rigid;
 			t1 = (t0 != 0.0f) && (E (p)->carry_player == G->world);
@@ -178,13 +169,13 @@ void VR_HitStagger_Test (float xMode)
 			return;
 		}
 		// vector to = best.origin - self.origin;
-		to = E (best)->origin - self->origin;
+		glm::vec3 to = E (best)->origin - self->origin;
 		// to_z = 0;
 		to.z = 0.0f;
 		// to = normalize(to);
 		to = qbi::normalize (to);
 		// vector mid = (best.absmin + best.absmax) * 0.5;
-		mid = (E (best)->absmin + E (best)->absmax) * 0.5f;
+		glm::vec3 mid = (E (best)->absmin + E (best)->absmax) * 0.5f;
 		// prop.throwhit = QVR_THROWHIT_HIT;
 		Ent (prop).set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 		// prop.owner = world;
@@ -206,25 +197,25 @@ void VR_HitStagger_Test (float xMode)
 		// prop.avelocity = '0 0 0';
 		Ent (prop).set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// VR_Carry_Throw(prop, to * cvar_hget(cvarh_vr_test_throw_up_speed) * VRMetersToUnits());
-		v0 = to * qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
+		glm::vec3 v0 = to * qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
 		qc::VR_Carry_Throw (self, Ent (prop), v0 * qc::VRMetersToUnits ());
 		// dprint(sprintf("hit stagger test: %s (%.1f kg) thrown at %s at %.1f m/s\n", prop.classname, VR_Thrown_Mass(prop),
 		// best.classname, cvar_hget(cvarh_vr_test_throw_up_speed)));
 		t0 = qc::VR_Thrown_Mass (Ent (prop));
-		t90 = qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
+		float t90 = qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
 		bi::dprint (
 		    bi::sprintf (qstr::hit_stagger_test_s_1f_kg, E (prop)->classname.bits (), t0, E (best)->classname.bits (), t90));
 		// return;
 		return;
 	}
 	// float cooling = time < best.vr_hst_next;
-	cooling = G->time < E (best)->vr_hst_next;
+	float cooling = G->time < E (best)->vr_hst_next;
 	// vector dir = best.origin - self.origin;
-	dir = E (best)->origin - self->origin;
+	glm::vec3 dir = E (best)->origin - self->origin;
 	// float r = 0;
-	r = 0.0f;
+	float r = 0.0f;
 	// string what = "";
-	what = qstr::empty.id ();
+	int what = qstr::empty.id ();
 	// vr_hst_test = TRUE;
 	G->vr_hst_test = 1.0f;
 	// if(xMode == 41)

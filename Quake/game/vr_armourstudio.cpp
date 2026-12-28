@@ -58,11 +58,8 @@ Ent VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_StudioSubject);
-	float last;
-	int p, g_;
-	glm::vec3 fw;
 	// float last = cvar_hget(cvarh_vr_ad_mounted) ? VR_AM_ROWS : VR_AM_COUNT;
-	last = qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f ? qk::VR_AM_ROWS : qk::VR_AM_COUNT;
+	float last = qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f ? qk::VR_AM_ROWS : qk::VR_AM_COUNT;
 	// if(kind < 0 || kind >= last || self.classname != "player")
 	if (((kind < 0.0f) || (kind >= last)) || QCPP_SNE (E (G->self)->classname, qstr::player))
 	{
@@ -70,11 +67,11 @@ Ent VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 		return G->world;
 	}
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// makevectors(p.angles);
 	bi::makevectors (E (p)->angles);
 	// vector fw = v_forward;
-	fw = G->v_forward;
+	glm::vec3 fw = G->v_forward;
 	// fw_z = 0;
 	fw.z = 0.0f;
 	// fw = normalize(fw);
@@ -93,7 +90,7 @@ Ent VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	// VR_AM_Spawn(kind);
 	qc::VR_AM_Spawn (kind);
 	// entity g = self;
-	g_ = G->self.ofs ();
+	int g_ = G->self.ofs ();
 	// self = p;
 	G->self = Ent (p);
 	// if(g.classname == "" || !(g.flags & FL_MONSTER))
@@ -217,8 +214,7 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ArmourStudio_SpawnBeast);
-	int p, g_;
-	glm::vec3 fw, ternary, v0;
+	glm::vec3 ternary;
 	// if(vr_as_subject)
 	if (G->vr_as_subject)
 	{
@@ -234,11 +230,11 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 		return G->world;
 	}
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// makevectors(p.angles);
 	bi::makevectors (E (p)->angles);
 	// vector fw = v_forward;
-	fw = G->v_forward;
+	glm::vec3 fw = G->v_forward;
 	// fw_z = 0;
 	fw.z = 0.0f;
 	// fw = normalize(fw);
@@ -246,7 +242,7 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, p.origin + fw * ahead + (mdl == "progs/wizard.mdl" ? '0 0 24' : '0 0 8'));
-	v0 = E (p)->origin + (fw * ahead);
+	glm::vec3 v0 = E (p)->origin + (fw * ahead);
 	if (QCPP_SEQ (mdl, qstr::progs_wizard_mdl))
 	{
 		ternary = glm::vec3 (0.0f, 0.0f, 24.0f);
@@ -302,7 +298,7 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 	}
 	G->vr_ar_hold_roll = 0.0f;
 	// entity g = self;
-	g_ = G->self.ofs ();
+	int g_ = G->self.ofs ();
 	// self = p;
 	G->self = Ent (p);
 	// if(g.classname == "" || g.model == "")

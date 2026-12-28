@@ -69,7 +69,6 @@ float VR_LMTest_Installed (Str m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_LMTest_Installed);
-	float n, i;
 	// if(m == "")
 	if (QCPP_SEQ (m, qstr::empty))
 	{
@@ -77,14 +76,11 @@ float VR_LMTest_Installed (Str m)
 		return 0.0f;
 	}
 	// float n = strlen(m);
-	n = bi::strlen (m);
+	float n = bi::strlen (m);
 	// for(float i = 0; i < n; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// if(str2chr(m, i) == 35) // '#'
 		if (bi::str2chr (m, i) == 35.0f)
 		{
@@ -103,7 +99,6 @@ float VR_LMTest_Canon (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_LMTest_Canon);
-	float row;
 	// vr_lm_flags = 0;
 	G->vr_lm_flags = 0.0f;
 	// vr_lm_up = 0;
@@ -145,7 +140,7 @@ float VR_LMTest_Canon (float k)
 		return qc::VR_LMTest_Installed (Str (QI (qc::WeaponIdToModel (G->vr_lm_wid, G->vr_lm_flags).bits ())));
 	}
 	// float row = k - WID_LAST - VR_ADMELEE_LAST;
-	row = (k - WID_LAST) - qk::VR_ADMELEE_LAST;
+	float row = (k - WID_LAST) - qk::VR_ADMELEE_LAST;
 	// if(!vr_ad_data || row >= AD_UPGRADES_N)
 	if ((!G->vr_ad_data) || (row >= 3.0f))
 	{
@@ -164,16 +159,12 @@ float VR_LMTest_Canon (float k)
 float VR_LMTest_Count ()
 {
 	const FnFrame frame (fnum::VR_LMTest_Count);
-	float n, k;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// for(float k = 0; k < VR_LM_CANON; k++)
-	k = 0.0f;
-	for (;;)
+	float k = 0.0f;
+	while (frame.turn () && (k < 45.0f))
 	{
-		frame.loop ();
-		if (!(k < 45.0f))
-			break;
 		// n += VR_LMTest_Canon(k);
 		n = n + qc::VR_LMTest_Canon (k);
 		// }
@@ -187,16 +178,12 @@ float VR_LMTest_Count ()
 void VR_LMTest_Item (float i)
 {
 	const FnFrame frame (fnum::VR_LMTest_Item);
-	float seen, k;
 	// float seen = 0;
-	seen = 0.0f;
+	float seen = 0.0f;
 	// for(float k = 0; k < VR_LM_CANON; k++)
-	k = 0.0f;
-	for (;;)
+	float k = 0.0f;
+	while (frame.turn () && (k < 45.0f))
 	{
-		frame.loop ();
-		if (!(k < 45.0f))
-			break;
 		// if(VR_LMTest_Canon(k))
 		if (qc::VR_LMTest_Canon (k) != 0.0f)
 		{
@@ -220,14 +207,12 @@ Str VR_LMTest_ItemName ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_LMTest_ItemName);
-	float t90;
-	int s;
 	// string s = sprintf("%g", vr_lm_wid);
-	s = bi::sprintf (qstr::g, G->vr_lm_wid).id ();
+	int s = bi::sprintf (qstr::g, G->vr_lm_wid).id ();
 	// if(vr_lm_flags) s = sprintf("%s/kind %g", s, VR_ADMelee_Kind(vr_lm_flags));
 	if (G->vr_lm_flags != 0.0f)
 	{
-		t90 = qc::VR_ADMelee_Kind (G->vr_lm_flags);
+		float t90 = qc::VR_ADMelee_Kind (G->vr_lm_flags);
 		s = bi::sprintf (qstr::s_kind_g, s, t90).id ();
 	}
 	// if(vr_lm_up) s = sprintf("%s/upgrade %g", s, vr_lm_up);
@@ -244,11 +229,10 @@ Str VR_LMTest_ItemModel ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_LMTest_ItemModel);
-	float t0;
 	// return vr_lm_up ? AD_VRModelName(vr_lm_wid) : WeaponIdToModel(vr_lm_wid, vr_lm_flags);
 	if (G->vr_lm_up != 0.0f)
 	{
-		t0 = qc::AD_VRModelName (G->vr_lm_wid).bits ();
+		float t0 = qc::AD_VRModelName (G->vr_lm_wid).bits ();
 		return Str (QI (t0));
 	}
 	return qc::WeaponIdToModel (G->vr_lm_wid, G->vr_lm_flags);
@@ -259,9 +243,6 @@ void VR_LMTest_Put (Ent p, float s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_LMTest_Put);
-	int t90;
-	float clip, hand;
-	int m, inst;
 	// VR_ADGun_Placed(vr_lm_wid);
 	qc::VR_ADGun_Placed (G->vr_lm_wid);
 	// VR_ADMelee_Placed(vr_lm_wid, vr_lm_flags);
@@ -269,20 +250,20 @@ void VR_LMTest_Put (Ent p, float s)
 	// VR_WeaponUtil_EntAddWeapon(p, vr_lm_wid);
 	qc::VR_WeaponUtil_EntAddWeapon (p, G->vr_lm_wid);
 	// float clip = WeaponIdToBaseClipSize(vr_lm_wid);
-	clip = qc::WeaponIdToBaseClipSize (G->vr_lm_wid);
+	float clip = qc::WeaponIdToBaseClipSize (G->vr_lm_wid);
 	// string m = WeaponIdToModel(vr_lm_wid, vr_lm_flags);
-	m = qc::WeaponIdToModel (G->vr_lm_wid, G->vr_lm_flags).id ();
+	int m = qc::WeaponIdToModel (G->vr_lm_wid, G->vr_lm_flags).id ();
 	// precache_model(m);
 	bi::precache_model (Str (m));
 	// if(s < 2)
 	if (s < 2.0f)
 	{
 		// float hand = s == 0 ? cVR_MainHand : cVR_OffHand;
-		hand = s == 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
+		float hand = s == 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
 		// VRGiveEntWeapon(p, hand, vr_lm_wid, vr_lm_flags, clip);
 		qc::VRGiveEntWeapon (p, hand, G->vr_lm_wid, G->vr_lm_flags, clip);
 		// VRGetEntWeaponInst(p, hand).wi_adup = vr_lm_up;
-		t90 = qc::VRGetEntWeaponInst (p, hand).ofs ();
+		int t90 = qc::VRGetEntWeaponInst (p, hand).ofs ();
 		Ent (t90).set (&qfields::wi_adup, G->vr_lm_up);
 		// VR_Scene_HoldGiven(p, hand); // (held, its grip unpressed: the mock's hands grip nothing)
 		qc::VR_Scene_HoldGiven (p, hand);
@@ -299,7 +280,7 @@ void VR_LMTest_Put (Ent p, float s)
 		return;
 	}
 	// entity inst = WeaponInst_New(clip);
-	inst = qc::WeaponInst_New (clip).ofs ();
+	int inst = qc::WeaponInst_New (clip).ofs ();
 	// inst.wi_adup = vr_lm_up;
 	Ent (inst).set (&qfields::wi_adup, G->vr_lm_up);
 	// if(s == 2) { p.holsterweapon0 = vr_lm_wid; p.holsterweaponflags0 = vr_lm_flags; p.holsterweaponinst0 = inst; p.holsterweaponmodel0 = m; }
@@ -414,14 +395,10 @@ void VR_LMTest_SetBatch (Ent p, float b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_LMTest_SetBatch);
-	float s;
 	// for(float s = 0; s < VR_LM_SLOTS; s++)
-	s = 0.0f;
-	for (;;)
+	float s = 0.0f;
+	while (frame.turn () && (s < 8.0f))
 	{
-		frame.loop ();
-		if (!(s < 8.0f))
-			break;
 		// VR_LMTest_Item(mod(b + s, vr_lm_n));
 		qc::VR_LMTest_Item (qc::mod (b + s, G->vr_lm_n));
 		// VR_LMTest_Put(p, s);
@@ -439,23 +416,18 @@ void VR_LMTest_CheckBatch (Ent p, float b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_LMTest_CheckBatch);
-	float s, ok;
-	int want;
 	// for(float s = 0; s < VR_LM_SLOTS; s++)
-	s = 0.0f;
-	for (;;)
+	float s = 0.0f;
+	while (frame.turn () && (s < 8.0f))
 	{
-		frame.loop ();
-		if (!(s < 8.0f))
-			break;
 		// VR_LMTest_Item(mod(b + s, vr_lm_n));
 		qc::VR_LMTest_Item (qc::mod (b + s, G->vr_lm_n));
 		// VR_LMTest_Slot(p, s);
 		qc::VR_LMTest_Slot (p, s);
 		// string want = VR_LMTest_ItemModel();
-		want = qc::VR_LMTest_ItemModel ().id ();
+		int want = qc::VR_LMTest_ItemModel ().id ();
 		// float ok = vr_lm_got_wid == vr_lm_wid && vr_lm_got_model == want;
-		ok = (G->vr_lm_got_wid == G->vr_lm_wid) && QCPP_SEQ (G->vr_lm_got_model, want);
+		float ok = (G->vr_lm_got_wid == G->vr_lm_wid) && QCPP_SEQ (G->vr_lm_got_model, want);
 		// if(!ok)
 		if (!QI (ok))
 		{
@@ -481,26 +453,20 @@ void VR_LMTest_Start ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_LMTest_Start);
-	int t90;
-	float i;
-	int names;
 	// VR_Test_BeginFlags("loadmodels", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::loadmodels, qk::VR_TEST_LOUD);
 	// vr_lm_n = VR_LMTest_Count();
 	G->vr_lm_n = qc::VR_LMTest_Count ();
 	// string names = "";
-	names = qstr::empty.id ();
+	int names = qstr::empty.id ();
 	// for(float i = 0; i < vr_lm_n; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < G->vr_lm_n))
 	{
-		frame.loop ();
-		if (!(i < G->vr_lm_n))
-			break;
 		// VR_LMTest_Item(i);
 		qc::VR_LMTest_Item (i);
 		// names = sprintf("%s %s", names, VR_LMTest_ItemName());
-		t90 = qc::VR_LMTest_ItemName ().id ();
+		int t90 = qc::VR_LMTest_ItemName ().id ();
 		names = bi::sprintf (qstr::s_s, names, QF (t90)).id ();
 		// }
 		i = i + 1.0f;
@@ -533,7 +499,6 @@ void VR_LMTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_LMTest_Frame);
-	int p;
 	// if(!vr_lm_active || vr_lm_wait)
 	if ((!G->vr_lm_active) || G->vr_lm_wait)
 	{
@@ -541,7 +506,7 @@ void VR_LMTest_Frame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{

@@ -96,7 +96,6 @@ float VR_Liquid_Touches (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_Touches);
-	glm::vec3 mid;
 	// if(e.flags & FL_CLIENT)
 	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -104,7 +103,7 @@ float VR_Liquid_Touches (Ent e)
 		return (E (e)->waterlevel >= 1.0f) && qc::VR_Liquid_Is (E (e)->watertype);
 	}
 	// vector mid = (e.absmin + e.absmax) * 0.5;
-	mid = (E (e)->absmin + E (e)->absmax) * 0.5f;
+	glm::vec3 mid = (E (e)->absmin + E (e)->absmax) * 0.5f;
 	// if(VR_Liquid_Is(pointcontents(mid)))
 	if (qc::VR_Liquid_Is (bi::pointcontents (mid)) != 0.0f)
 	{
@@ -185,15 +184,13 @@ float VR_Liquid_Level (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_Level);
-	float headContents, c;
-	glm::vec3 head, p;
 	// if(isragdoll(e))
 	if (bi::isragdoll (e) != 0.0f)
 	{
 		// vector head = ragdollcut(e, 6);
-		head = bi::ragdollcut (e, 6.0f);
+		glm::vec3 head = bi::ragdollcut (e, 6.0f);
 		// float headContents = pointcontents(head);
-		headContents = bi::pointcontents (head);
+		float headContents = bi::pointcontents (head);
 		// if(headContents <= CONTENT_WATER && headContents >= CONTENT_LAVA)
 		if ((headContents <= qk::CONTENT_WATER) && (headContents >= qk::CONTENT_LAVA))
 		{
@@ -204,11 +201,11 @@ float VR_Liquid_Level (Ent e)
 		}
 		// vector p = e.origin;
 	}
-	p = E (e)->origin;
+	glm::vec3 p = E (e)->origin;
 	// p_z = e.origin_z + e.mins_z + 1;
 	p.z = (E (e)->origin.z + E (e)->mins.z) + 1.0f;
 	// float c = pointcontents(p);
-	c = bi::pointcontents (p);
+	float c = bi::pointcontents (p);
 	// if(c != CONTENT_WATER && c != CONTENT_SLIME && c != CONTENT_LAVA)
 	if ((c != qk::CONTENT_WATER) && (c != qk::CONTENT_SLIME) && (c != qk::CONTENT_LAVA))
 	{
@@ -264,8 +261,6 @@ float VR_Liquid_Immune (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_Immune);
-	float t0;
-	int t1;
 	// if(e.flags & FL_SWIM)
 	if ((float)((int)E (e)->flags & (int)qk::FL_SWIM) != 0.0f)
 	{
@@ -283,8 +278,8 @@ float VR_Liquid_Immune (Ent e)
 		return 1.0f;
 	}
 	// if(MG3_Campaign() && (e.spawnflags & 16384) && (e.flags & FL_MONSTER))
-	t0 = qc::MG3_Campaign ();
-	t1 = QI (t0 != 0.0f);
+	float t0 = qc::MG3_Campaign ();
+	int t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
 		t1 = QI ((float)((int)E (e)->spawnflags & (int)16384.0f));
@@ -303,11 +298,10 @@ void VR_Liquid_BurnEffect (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_BurnEffect);
-	glm::vec3 top, at, r, v0, v1;
 	// vector top = e.origin + '0 0 1' * (e.maxs_z + 8);
-	top = E (e)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (e)->maxs.z + 8.0f));
+	glm::vec3 top = E (e)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (e)->maxs.z + 8.0f));
 	// vector at = liquidentry(top, e.origin + '0 0 1' * e.mins_z);
-	at = bi::liquidentry (top, E (e)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * E (e)->mins.z));
+	glm::vec3 at = bi::liquidentry (top, E (e)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * E (e)->mins.z));
 	// if(at == top)
 	if (qveq (at, top))
 	{
@@ -315,10 +309,10 @@ void VR_Liquid_BurnEffect (Ent e)
 		at = E (e)->origin;
 	}
 	// vector r = '1 0 0' * crandom() * e.maxs_x * 0.6 + '0 1 0' * crandom() * e.maxs_y * 0.6;
-	v0 = glm::vec3 (1.0f, 0.0f, 0.0f) * qc::crandom ();
+	glm::vec3 v0 = glm::vec3 (1.0f, 0.0f, 0.0f) * qc::crandom ();
 	v0 = (v0 * E (e)->maxs.x) * 0.600000024f;
-	v1 = glm::vec3 (0.0f, 1.0f, 0.0f) * qc::crandom ();
-	r = v0 + ((v1 * E (e)->maxs.y) * 0.600000024f);
+	glm::vec3 v1 = glm::vec3 (0.0f, 1.0f, 0.0f) * qc::crandom ();
+	glm::vec3 r = v0 + ((v1 * E (e)->maxs.y) * 0.600000024f);
 	// particle2(at + r, '0 0 1', QVR_PARTICLE_PRESET_LAVASPIKE, 6); // embers (the lava nails' sparkles)
 	bi::particle2 (at + r, glm::vec3 (0.0f, 0.0f, 1.0f), qk::QVR_PARTICLE_PRESET_LAVASPIKE, 6.0f);
 	// particle2(at + r, '0 0 1', QVR_PARTICLE_PRESET_SMOKE, 4);
@@ -331,9 +325,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_Monster);
-	float t90;
-	float level, kind, drownDamage, dmg;
-	int t1;
+	float dmg;
 	// e.vr_liquid_next = time + VR_LIQUID_LOOK;
 	e.set (&qfields::vr_liquid_next, G->time + qk::VR_LIQUID_LOOK);
 	// if(e.health <= 0)
@@ -349,7 +341,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		return;
 	}
 	// float level = VR_Liquid_Level(e);
-	level = qc::VR_Liquid_Level (e);
+	float level = qc::VR_Liquid_Level (e);
 	// if(VR_Liquid_IsWet(vr_liquid_type))
 	if (qc::VR_Liquid_IsWet (G->vr_liquid_type) != 0.0f)
 	{
@@ -357,7 +349,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		qc::VR_Status_Soak (e, level);
 	}
 	// float kind = vr_liquid_type;
-	kind = G->vr_liquid_type;
+	float kind = G->vr_liquid_type;
 	// if(kind == CONTENT_WATER && level == 3 && hurt)
 	if (((kind == qk::CONTENT_WATER) && (level == 3.0f)) && hurt)
 	{
@@ -365,8 +357,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		if (!QI (E (e)->vr_liquid_air))
 		{
 			// e.vr_liquid_air = time + 12;
-			t1 = QCPP_ADDRESS (e, fld::vr_liquid_air, 261226);
-			QCPP_STOREP (t1, QI (G->time + 12.0f));
+			QSETF (e, fld::vr_liquid_air, 261226, G->time + 12.0f);
 			// e.vr_liquid_dmg = 2;
 			e.set (&qfields::vr_liquid_dmg, 2.0f);
 		}
@@ -386,7 +377,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 			// e.vr_liquid_dmg = min(15, e.vr_liquid_dmg + 2);
 			e.set (&qfields::vr_liquid_dmg, qbi::min_ (15.0f, E (e)->vr_liquid_dmg + 2.0f));
 			// float drownDamage = e.classname == "monster_zombie" ? e.health + 40 : e.vr_liquid_dmg;
-			drownDamage = QCPP_SEQ (E (e)->classname, qstr::monster_zombie) ? E (e)->health + 40.0f : E (e)->vr_liquid_dmg;
+			float drownDamage = QCPP_SEQ (E (e)->classname, qstr::monster_zombie) ? E (e)->health + 40.0f : E (e)->vr_liquid_dmg;
 			// T_Damage(e, world, world, drownDamage);
 			qc::T_Damage (e, G->world, G->world, drownDamage);
 			// dprint(sprintf("liquid: %s drowned for %g, health %g\n", e.classname, e.vr_liquid_dmg, e.health));
@@ -450,8 +441,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 	{
 		// e.vr_liquid_next = time + VR_Liquid_BurnEvery(kind);
 		F (OFS_RETURN) = qc::VR_Liquid_BurnEvery (kind);
-		t1 = QCPP_ADDRESS (e, fld::vr_liquid_next, 261334);
-		QCPP_STOREP (t1, QI (G->time + F (OFS_RETURN)));
+		QSETF (e, fld::vr_liquid_next, 261334, G->time + F (OFS_RETURN));
 		// dmg = VR_Liquid_BurnDamage(kind, level);
 		dmg = qc::VR_Liquid_BurnDamage (kind, level);
 		// if(e.health > 0 && e.classname == "monster_zombie")
@@ -467,7 +457,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 	}
 	else
 	{
-		t90 = qc::VR_Liquid_BurnEvery (kind);
+		float t90 = qc::VR_Liquid_BurnEvery (kind);
 		e.set (&qfields::vr_liquid_next, G->time + t90);
 		// dmg = VR_Liquid_BurnDamage(kind, level);
 		dmg = qc::VR_Liquid_BurnDamage (kind, level);
@@ -494,10 +484,8 @@ void VR_Liquids_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquids_Frame);
-	float hurt;
-	int e;
 	// float hurt = cvar_hget(cvarh_vr_enemy_liquid_damage);
-	hurt = qbi::cvar_hget (G->cvarh_vr_enemy_liquid_damage);
+	float hurt = qbi::cvar_hget (G->cvarh_vr_enemy_liquid_damage);
 	// if(!hurt && !cvar_hget(cvarh_vr_debug_shots))
 	if (!hurt && !qbi::cvar_hget (G->cvarh_vr_debug_shots))
 	{
@@ -505,13 +493,10 @@ void VR_Liquids_Frame ()
 		return;
 	}
 	// entity e = findflagsdue(world, flags, FL_MONSTER, vr_liquid_next, time, takedamage); // live order, interval/eligibility gates in the engine (vr_builtins.cpp)
-	e = bi::findflagsdue (G->world, fld::flags, qk::FL_MONSTER, fld::vr_liquid_next, G->time, fld::takedamage).ofs ();
+	int e = bi::findflagsdue (G->world, fld::flags, qk::FL_MONSTER, fld::vr_liquid_next, G->time, fld::takedamage).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// VR_Liquid_Monster(e, hurt);
 		qc::VR_Liquid_Monster (Ent (e), hurt);
 		// e = findflagsdue(e, flags, FL_MONSTER, vr_liquid_next, time, takedamage);
@@ -526,9 +511,8 @@ float VR_AirSupply ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AirSupply);
-	float scale;
 	// local float scale = cvar_hget(cvarh_vr_air_supply);
-	scale = qbi::cvar_hget (G->cvarh_vr_air_supply);
+	float scale = qbi::cvar_hget (G->cvarh_vr_air_supply);
 	// if(scale < 1)
 	if (scale < 1.0f)
 	{

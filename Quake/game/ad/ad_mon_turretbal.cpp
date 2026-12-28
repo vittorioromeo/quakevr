@@ -168,11 +168,10 @@ void ad_turretb_rotate (Ent self, float ad_rnd_angle)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_turretb_rotate);
-	int t0;
 	// self.mangle = '0 0 0';
 	self.set (&qfields::mangle, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.mangle_x = ad_crandom() * ad_rnd_angle;
-	t0 = QI (qc::ad_crandom () * ad_rnd_angle);
+	int t0 = QI (qc::ad_crandom () * ad_rnd_angle);
 	QSETF (self, fld::mangle, 595252, QF (t0));
 	// self.mangle_y = ad_crandom() * ad_rnd_angle;
 	t0 = QI (qc::ad_crandom () * ad_rnd_angle);
@@ -203,7 +202,7 @@ glm::vec3 ad_turretb_axischeck (Ent self, glm::vec3 ad_angcheck)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_turretb_axischeck);
-	glm::vec3 ad_angpos1, ad_angpos2, ad_newlockx, ad_newlocky;
+	glm::vec3 ad_angpos1, ad_newlockx, ad_newlocky;
 	// if (self.state == ad_TURRETB_CLOSED) {
 	if (self->state == qk::ad_TURRETB_CLOSED)
 	{
@@ -231,7 +230,7 @@ glm::vec3 ad_turretb_axischeck (Ent self, glm::vec3 ad_angcheck)
 	// ad_angpos1_z = 0;
 	ad_angpos1.z = 0.0f;
 	// ad_angpos2 = ad_angcheck;
-	ad_angpos2 = ad_angcheck;
+	glm::vec3 ad_angpos2 = ad_angcheck;
 	// if (ad_angpos1_x >= 180 && ad_angpos1_x <= ad_newlockx_x)
 	if ((ad_angpos1.x >= 180.0f) && (ad_angpos1.x <= ad_newlockx.x))
 	{
@@ -269,7 +268,6 @@ void ad_turretb_ai_return (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_turretb_ai_return);
-	float t0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -288,7 +286,7 @@ void ad_turretb_ai_return (Ent self)
 	// self.ad_finaldest = vectoangles(self.ad_pos3);
 	self.set (&qfields::ad_finaldest, bi::vectoangles (self->ad_pos3));
 	// self.ad_finaldest_x = self.ad_finaldest_x = -self.ad_finaldest_x;
-	t0 = 0.0f - self->ad_finaldest.x;
+	float t0 = 0.0f - self->ad_finaldest.x;
 	QSETF (self, fld::ad_finaldest, 595365, t0);
 	QSETF (self, fld::ad_finaldest, 595367, t0);
 	// self.angles = ad_vectormod(self.ad_finaldest);
@@ -301,9 +299,8 @@ glm::vec3 ad_turretb_ai_face (Ent self, float ad_halfspeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_turretb_ai_face);
-	glm::vec3 ad_retangles, ad_newangles;
 	// ad_retangles = self.angles;
-	ad_retangles = self->angles;
+	glm::vec3 ad_retangles = self->angles;
 	// if (!self.enemy) return ad_retangles;
 	if (!self->enemy)
 	{
@@ -329,7 +326,7 @@ glm::vec3 ad_turretb_ai_face (Ent self, float ad_halfspeed)
 	}
 	self.set (&qfields::pos1, bi::vectoangles (self->movedir));
 	// ad_newangles = ad_turretb_axischeck(self.pos1);
-	ad_newangles = qc::ad_turretb_axischeck (self, self->pos1);
+	glm::vec3 ad_newangles = qc::ad_turretb_axischeck (self, self->pos1);
 	// if (ad_halfspeed) {
 	if (ad_halfspeed != 0.0f)
 	{
@@ -415,12 +412,11 @@ static void ad_turretb_idle1_act (Ent)
 static void ad_turretb_idle10_act (Ent self)
 {
 	QCPP_VM ();
-	float t90;
 	// void() ad_turretb_idle10 =[ $wakeup1, ad_turretb_idle1 ] {
 	// self.ad_idlebusy = ad_FALSE;
 	self.set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION && !self.enemy) {
-	t90 = qbi::random ();
+	float t90 = qbi::random ();
 	if ((t90 < qk::ad_MON_IDLE_ANIMATION) && QCPP_ENOT (self->enemy))
 	{
 		// ad_turretb_rotate(25);
@@ -725,11 +721,10 @@ void ad_turretb_run ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_turretb_run);
-	glm::vec3 v0;
 	// self.ad_attack_timer = time + self.waitmin;
 	game::self ().set (&qfields::ad_attack_timer, G->time + E (G->self)->waitmin);
 	// self.ad_move_state = self.enemy.origin;
-	v0 = E (E (G->self)->enemy)->origin;
+	glm::vec3 v0 = E (E (G->self)->enemy)->origin;
 	game::self ().set (&qfields::ad_move_state, v0);
 	// ad_turretb_resetorigin();
 	qc::ad_turretb_resetorigin (game::self ());
@@ -760,7 +755,6 @@ void ad_turretb_laser (Ent self, glm::vec3 ad_att_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_turretb_laser);
-	glm::vec3 ad_org, ad_vec;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -776,9 +770,9 @@ void ad_turretb_laser (Ent self, glm::vec3 ad_att_offset)
 	// ad_turretb_attvector(self.angles, ad_att_offset);
 	qc::ad_turretb_attvector (self, self->angles, ad_att_offset);
 	// ad_org = self.origin + self.ad_attack_track;
-	ad_org = self->origin + self->ad_attack_track;
+	glm::vec3 ad_org = self->origin + self->ad_attack_track;
 	// ad_vec = v_forward;
-	ad_vec = G->v_forward;
+	glm::vec3 ad_vec = G->v_forward;
 	// self.ad_attack_speed = ad_SPEED_TURRETBPROJ + (ad_skill * ad_SPEED_TURRETBPROJSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_TURRETBPROJ + (G->ad_skill * qk::ad_SPEED_TURRETBPROJSKILL));
 	// if (self.spawnflags & ad_MON_TURRETB_PLASMA) {
@@ -968,23 +962,21 @@ void ad_turretb_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_turretb_pain);
-	float t90, t91, t92;
-	glm::vec3 v0;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// self.dest1 = ad_turretb_spawnvec();
 	self.set (&qfields::dest1, qc::ad_turretb_spawnvec (self));
 	// ad_SpawnVelocitySmoke(self.origin, self.dest1+(ad_crandom()*v_up), 200, 200);
-	v0 = self->dest1;
-	t90 = qc::ad_crandom ();
+	glm::vec3 v0 = self->dest1;
+	float t90 = qc::ad_crandom ();
 	qc::ad_SpawnVelocitySmoke (self->origin, v0 + (t90 * G->v_up), 200.0f, 200.0f);
 	// ad_SpawnVelocitySmoke(self.origin, self.dest1+(ad_crandom()*v_up), 200, 200);
 	v0 = self->dest1;
-	t91 = qc::ad_crandom ();
+	float t91 = qc::ad_crandom ();
 	qc::ad_SpawnVelocitySmoke (self->origin, v0 + (t91 * G->v_up), 200.0f, 200.0f);
 	// ad_SpawnVelocitySmoke(self.origin, self.dest1+(ad_crandom()*v_up), 200, 200);
 	v0 = self->dest1;
-	t92 = qc::ad_crandom ();
+	float t92 = qc::ad_crandom ();
 	qc::ad_SpawnVelocitySmoke (self->origin, v0 + (t92 * G->v_up), 200.0f, 200.0f);
 	// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 	qc::ad_particle_dust (self, self->origin, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
@@ -1004,24 +996,22 @@ void ad_turretb_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_turretb_die);
-	float t90, t91, t92;
-	glm::vec3 v0;
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// self.dest1 = ad_turretb_spawnvec();
 	QSETV (OFS_RETURN, qc::ad_turretb_spawnvec (game::self ()));
 	QSETV3 (G->self, fld::dest1, 596243, QV (OFS_RETURN));
 	// ad_SpawnVelocitySmoke(self.origin, self.dest1+(ad_crandom()*v_up), 200, 200);
-	v0 = E (G->self)->dest1;
-	t90 = qc::ad_crandom ();
+	glm::vec3 v0 = E (G->self)->dest1;
+	float t90 = qc::ad_crandom ();
 	qc::ad_SpawnVelocitySmoke (E (G->self)->origin, v0 + (t90 * G->v_up), 200.0f, 200.0f);
 	// ad_SpawnVelocitySmoke(self.origin, self.dest1+(ad_crandom()*v_up), 200, 200);
 	v0 = E (G->self)->dest1;
-	t91 = qc::ad_crandom ();
+	float t91 = qc::ad_crandom ();
 	qc::ad_SpawnVelocitySmoke (E (G->self)->origin, v0 + (t91 * G->v_up), 200.0f, 200.0f);
 	// ad_SpawnVelocitySmoke(self.origin, self.dest1+(ad_crandom()*v_up), 200, 200);
 	v0 = E (G->self)->dest1;
-	t92 = qc::ad_crandom ();
+	float t92 = qc::ad_crandom ();
 	qc::ad_SpawnVelocitySmoke (E (G->self)->origin, v0 + (t92 * G->v_up), 200.0f, 200.0f);
 	// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 	qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);

@@ -51,16 +51,12 @@ float qcconv_bench_empty (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_bench_empty);
-	float i, x;
 	// local float i = 0, x = 1;
-	i = 0.0f;
-	x = 1.0f;
+	float i = 0.0f;
+	float x = 1.0f;
 	// while(i < n)
-	for (;;)
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// x = x + 1;
 		x = x + 1.0f;
 		// i = i + 1;
@@ -78,16 +74,12 @@ float qcconv_bench_builtin (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_bench_builtin);
-	float i, x;
 	// local float i = 0, x = 1;
-	i = 0.0f;
-	x = 1.0f;
+	float i = 0.0f;
+	float x = 1.0f;
 	// while(i < n)
-	for (;;)
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// x = fabs(x) + 1;
 		x = qbi::fabs (x) + 1.0f;
 		// i = i + 1;
@@ -105,19 +97,14 @@ float qcconv_bench_vbuiltin (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_bench_vbuiltin);
-	float i, x;
-	glm::vec3 v;
 	// local float i = 0, x = 1;
-	i = 0.0f;
-	x = 1.0f;
+	float i = 0.0f;
+	float x = 1.0f;
 	// local vector v = '1 2 3';
-	v = glm::vec3 (1.0f, 2.0f, 3.0f);
+	glm::vec3 v = glm::vec3 (1.0f, 2.0f, 3.0f);
 	// while(i < n)
-	for (;;)
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// x = vlen(v) + 1;
 		x = qbi::vlen (v) + 1.0f;
 		// i = i + 1;
@@ -135,16 +122,12 @@ float qcconv_bench_qccall (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_bench_qccall);
-	float i, x;
 	// local float i = 0, x = 1;
-	i = 0.0f;
-	x = 1.0f;
+	float i = 0.0f;
+	float x = 1.0f;
 	// while(i < n)
-	for (;;)
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// x = qcconv_bench_id(x) + 1;
 		x = qc::qcconv_bench_id (x) + 1.0f;
 		// i = i + 1;
@@ -162,16 +145,12 @@ float qcconv_bench_field (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_bench_field);
-	float i, x;
 	// local float i = 0, x = 1;
-	i = 0.0f;
-	x = 1.0f;
+	float i = 0.0f;
+	float x = 1.0f;
 	// while(i < n)
-	for (;;)
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// x = world.frags + 1;
 		x = E (G->world)->frags + 1.0f;
 		// i = i + 1;
@@ -211,14 +190,11 @@ float qcconv_fuse_check (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_fuse_check);
-	float i, h, x, y;
-	int e;
-	glm::vec3 v;
 	// local float i = 0, h = 7, x, y;
-	i = 0.0f;
-	h = 7.0f;
+	float i = 0.0f;
+	float h = 7.0f;
 	// local vector v = '0 0 0';
-	v = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 v = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if(!qcconv_bench_ent)
 	if (!G->qcconv_bench_ent)
 	{
@@ -226,19 +202,16 @@ float qcconv_fuse_check (float n)
 		G->qcconv_bench_ent = Ent (bi::spawn ().ofs ());
 	}
 	// e = qcconv_bench_ent;
-	e = G->qcconv_bench_ent.ofs ();
+	int e = G->qcconv_bench_ent.ofs ();
 	// e.netname = "abc";
 	Ent (e).set (&qfields::netname, qstr::abc);
 	// while(i < n)
-	for (;;)
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// x = i * 0.5;
-		x = i * 0.5f;
+		float x = i * 0.5f;
 		// y = n - i;
-		y = n - i;
+		float y = n - i;
 		// e.frags = x;
 		Ent (e).set (&qfields::frags, x);
 		// e.oldorigin = v;
@@ -336,9 +309,8 @@ void qcconv_bench_keep ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_bench_keep);
-	int f;
 	// f = qcconv_bench_empty;
-	f = game::Fn (fnum::qcconv_bench_empty).num ();
+	int f = game::Fn (fnum::qcconv_bench_empty).num ();
 	// f = qcconv_bench_builtin;
 	f = game::Fn (fnum::qcconv_bench_builtin).num ();
 	// f = qcconv_bench_vbuiltin;

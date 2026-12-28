@@ -177,9 +177,8 @@ void ad_dguardq_meleesmash ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dguardq_meleesmash);
-	float ad_melee_dmg, t0;
 	// ad_melee_dmg = 30;
-	ad_melee_dmg = 30.0f;
+	float ad_melee_dmg = 30.0f;
 	// ad_ai_damagebreakable(ad_melee_dmg * 3);
 	qc::ad_ai_damagebreakable (ad_melee_dmg * 3.0f);
 	// if (VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEDGUARDQ,ad_FALSE), ad_FALSE, ad_FALSE) && ad_CanDamage (self.enemy, self)) { // AD support: reach and melee arc
@@ -187,7 +186,7 @@ void ad_dguardq_meleesmash ()
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
 	QCPP_CALL (557661, 3, game::entrySelf<qc::VR_MeleeBlow>);
-	t0 = F (OFS_RETURN);
+	float t0 = F (OFS_RETURN);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::ad_CanDamage (Ent (QI (E (G->self)->enemy.bits ())), G->self);
@@ -259,8 +258,6 @@ void ad_dguardq_fireball (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dguardq_fireball);
-	int t90;
-	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_dguardq_fireball, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_dguardq_fireball), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -277,7 +274,7 @@ void ad_dguardq_fireball (Ent self)
 		return;
 	}
 	// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 -16', ad_FALSE) ) {
-	t90 = qc::ad_SUB_entEnemyTarget (self).ofs ();
+	int t90 = qc::ad_SUB_entEnemyTarget (self).ofs ();
 	if (!QI (qc::ad_visxray (self, Ent (t90), self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, -16.0f), 0.0f)))
 	{
 		// self.think = self.ad_th_run;
@@ -288,12 +285,12 @@ void ad_dguardq_fireball (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_dir = self.ad_attack_track - '0 0 16';
-	ad_dir = self->ad_attack_track - glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 ad_dir = self->ad_attack_track - glm::vec3 (0.0f, 0.0f, 16.0f);
 	// ad_vec = normalize(ad_dir - ad_org);
-	ad_vec = qbi::normalize (ad_dir - ad_org);
+	glm::vec3 ad_vec = qbi::normalize (ad_dir - ad_org);
 	// self.ad_attack_speed = ad_SPEED_DGQFB + (ad_skill * ad_SPEED_DGQFBSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_DGQFB + (G->ad_skill * qk::ad_SPEED_DGQFBSKILL));
 	// ad_Launch_Missile (ad_org, ad_vec, '0 0 0', ad_CT_PROJ_DGUARDQ, self.ad_attack_speed);
@@ -306,9 +303,8 @@ static void ad_dguardq_magicb1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_dguardq_magicb1 =[ $magicb1, ad_dguardq_magicb2 ] {
-	glm::vec3 v0;
 	// self.ad_attack_track = self.enemy.origin;
-	v0 = E (self->enemy)->origin;
+	glm::vec3 v0 = E (self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
 	// sound(self, ad_CHAN_WEAPON, "dguard/fire.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::dguard_fire_wav, 1.0f, qk::ATTN_NORM);

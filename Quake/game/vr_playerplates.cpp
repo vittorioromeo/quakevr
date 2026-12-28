@@ -140,16 +140,13 @@ float VR_PP_CountOf (float mask)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PP_CountOf);
-	float n, i, ternary;
+	float ternary;
 	// float n = 0;
-	n = 0.0f;
+	float n = 0.0f;
 	// for(float i = 0; i < VR_PP_NUM; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < qk::VR_PP_NUM))
 	{
-		frame.loop ();
-		if (!(i < qk::VR_PP_NUM))
-			break;
 		// n = n + ((mask & VR_AgArmor_Bit(i)) ? 1 : 0);
 		if ((float)((int)mask & (int)qc::VR_AgArmor_Bit (i)))
 		{
@@ -172,10 +169,10 @@ glm::vec3 VR_PP_Where (Ent p, float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PP_Where);
-	glm::vec3 at, o, ternary, ternary_77510, ternary_77513, ternary_77516, ternary_77519, ternary_77522, ternary_77525,
-	    ternary_77528, ternary_77531, v0;
+	glm::vec3 ternary, ternary_77510, ternary_77513, ternary_77516, ternary_77519, ternary_77522, ternary_77525,
+	    ternary_77528, ternary_77531;
 	// vector at = limbpiece(p, i, 10);
-	at = bi::limbpiece (p, i, 10.0f);
+	glm::vec3 at = bi::limbpiece (p, i, 10.0f);
 	// if(at != '0 0 0')
 	if (qvne (at, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -258,9 +255,9 @@ glm::vec3 VR_PP_Where (Ent p, float i)
 		}
 		ternary = ternary_77510;
 	}
-	o = ternary;
+	glm::vec3 o = ternary;
 	// return p.origin + v_forward * o_x - v_right * o_y + v_up * o_z;
-	v0 = E (p)->origin + (G->v_forward * o.x);
+	glm::vec3 v0 = E (p)->origin + (G->v_forward * o.x);
 	v0 = v0 - (G->v_right * o.y);
 	return v0 + (G->v_up * o.z);
 }
@@ -270,24 +267,20 @@ float VR_PP_NextOff (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PP_NextOff);
-	float best, bestDist, hit, k, i, d, t0;
 	// float best = -1;
-	best = -1.0f;
+	float best = -1.0f;
 	// float bestDist = 999999;
-	bestDist = 999999.0f;
+	float bestDist = 999999.0f;
 	// float hit = time - p.vr_pp_hit_time < 0.25 && p.vr_pp_hit_time > 0;
-	hit = ((G->time - E (p)->vr_pp_hit_time) < 0.25f) && (E (p)->vr_pp_hit_time > 0.0f);
+	float hit = ((G->time - E (p)->vr_pp_hit_time) < 0.25f) && (E (p)->vr_pp_hit_time > 0.0f);
 	// for(float k = VR_PP_NUM - 1; k >= 1; k--)
-	k = 9.0f;
-	for (;;)
+	float k = 9.0f;
+	while (frame.turn () && (k >= 1.0f))
 	{
-		frame.loop ();
-		if (!(k >= 1.0f))
-			break;
 		// float i = VR_PP_Order(k);
-		i = qc::VR_PP_Order (k);
+		float i = qc::VR_PP_Order (k);
 		// if(p.vr_pp_mask & VR_AgArmor_Bit(i))
-		t0 = E (p)->vr_pp_mask;
+		float t0 = E (p)->vr_pp_mask;
 		if ((float)((int)t0 & (int)qc::VR_AgArmor_Bit (i)))
 		{
 			// if(!hit)
@@ -298,7 +291,7 @@ float VR_PP_NextOff (Ent p)
 			}
 			// float d = vlen(VR_PP_Where(p, i) - p.vr_pp_hit);
 			QSETV (OFS_RETURN, qc::VR_PP_Where (p, i));
-			d = qbi::vlen (QV (OFS_RETURN) - E (p)->vr_pp_hit);
+			float d = qbi::vlen (QV (OFS_RETURN) - E (p)->vr_pp_hit);
 			// if(d < bestDist)
 			if (d < bestDist)
 			{
@@ -336,11 +329,9 @@ void VR_PP_Shed (Ent p, float i, float tier, float crack)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PP_Shed);
-	float t0, t1;
-	glm::vec3 at, out;
 	// p.vr_pp_mask = p.vr_pp_mask - (p.vr_pp_mask & VR_AgArmor_Bit(i));
-	t0 = E (p)->vr_pp_mask;
-	t1 = E (p)->vr_pp_mask;
+	float t0 = E (p)->vr_pp_mask;
+	float t1 = E (p)->vr_pp_mask;
 	p.set (&qfields::vr_pp_mask, t0 - ((float)((int)t1 & (int)qc::VR_AgArmor_Bit (i))));
 	// vr_pp_pops = vr_pp_pops + 1;
 	G->vr_pp_pops = G->vr_pp_pops + 1.0f;
@@ -369,9 +360,9 @@ void VR_PP_Shed (Ent p, float i, float tier, float crack)
 	if ((i != 1.0f) && (!G->deathmatch))
 	{
 		// vector at = limbpiece(p, i, 10);
-		at = bi::limbpiece (p, i, 10.0f);
+		glm::vec3 at = bi::limbpiece (p, i, 10.0f);
 		// vector out = at - p.origin;
-		out = at - E (p)->origin;
+		glm::vec3 out = at - E (p)->origin;
 		// out_z = 0;
 		out.z = 0.0f;
 		// VR_AgArmor_DebrisBroken(p, VR_AgArmor_ModelOf("progs/vrbody.mdl", i), tier, i, at, limbpiece(p, i, 11),
@@ -395,7 +386,7 @@ void VR_PP_Frame (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PP_Frame);
-	float tier, want, have, shedTier, crack, k, b, last, t0, t1;
+	float t1;
 	// if(!cvar_hget(cvarh_vr_player_plates))
 	if (!QI (bi::clientpref (p, G->cvarh_vr_player_plates)))
 	{
@@ -407,21 +398,18 @@ void VR_PP_Frame (Ent p)
 		return;
 	}
 	// float tier = VR_PP_Tier(p);
-	tier = qc::VR_PP_Tier (p);
+	float tier = qc::VR_PP_Tier (p);
 	// float want = VR_PP_Count(tier, p.armorvalue);
-	want = qc::VR_PP_Count (tier, E (p)->armorvalue);
+	float want = qc::VR_PP_Count (tier, E (p)->armorvalue);
 	// float have = VR_PP_CountOf(p.vr_pp_mask);
-	have = qc::VR_PP_CountOf (E (p)->vr_pp_mask);
+	float have = qc::VR_PP_CountOf (E (p)->vr_pp_mask);
 	// float shedTier = p.vr_pp_type > 0 ? p.vr_pp_type : max(tier, 1);
-	shedTier = E (p)->vr_pp_type > 0.0f ? E (p)->vr_pp_type : qbi::max_ (tier, 1.0f);
+	float shedTier = E (p)->vr_pp_type > 0.0f ? E (p)->vr_pp_type : qbi::max_ (tier, 1.0f);
 	// float crack = TRUE;
-	crack = 1.0f;
+	float crack = 1.0f;
 	// while(have > want)
-	for (;;)
+	while (frame.turn () && (have > want))
 	{
-		frame.loop ();
-		if (!(have > want))
-			break;
 		// VR_PP_Shed(p, VR_PP_NextOff(p), shedTier, crack);
 		qc::VR_PP_Shed (p, qc::VR_PP_NextOff (p), shedTier, crack);
 		// crack = FALSE;
@@ -431,15 +419,14 @@ void VR_PP_Frame (Ent p)
 	}
 	// }
 	// for(float k = 0; k < VR_PP_NUM && have < want; k++)
-	k = 0.0f;
-	for (;;)
+	float k = 0.0f;
+	while (frame.turn ())
 	{
-		frame.loop ();
 		t1 = have < want;
 		if (!((k < qk::VR_PP_NUM) && t1))
 			break;
 		// float b = VR_AgArmor_Bit(VR_PP_Order(k));
-		b = qc::VR_AgArmor_Bit (qc::VR_PP_Order (k));
+		float b = qc::VR_AgArmor_Bit (qc::VR_PP_Order (k));
 		// if(!(p.vr_pp_mask & b))
 		if (!QI ((float)((int)E (p)->vr_pp_mask & (int)b)))
 		{
@@ -455,9 +442,9 @@ void VR_PP_Frame (Ent p)
 	if ((want > 0.0f) && !(float)((int)E (p)->vr_pp_mask & (int)1.0f))
 	{
 		// float last = VR_PP_NextOff(p);
-		last = qc::VR_PP_NextOff (p);
+		float last = qc::VR_PP_NextOff (p);
 		// p.vr_pp_mask = p.vr_pp_mask - (p.vr_pp_mask & VR_AgArmor_Bit(last)) + 1;
-		t0 = E (p)->vr_pp_mask;
+		float t0 = E (p)->vr_pp_mask;
 		t1 = E (p)->vr_pp_mask;
 		p.set (&qfields::vr_pp_mask, (t0 - ((float)((int)t1 & (int)qc::VR_AgArmor_Bit (last)))) + 1.0f);
 	}

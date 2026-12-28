@@ -191,8 +191,6 @@ void ad_SantaMelee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SantaMelee);
-	float ad_ldmg;
-	int t0;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -224,9 +222,9 @@ void ad_SantaMelee ()
 	// sound(self, ad_CHAN_WEAPON, "xmas/santa/sack_hit.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::xmas_santa_sack_hit_wav, 1.0f, qk::ATTN_NORM);
 	// ad_ldmg = (random() + random() + random()) * 20;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = (QF (t0) + qbi::random ()) * 20.0f;
+	float ad_ldmg = (QF (t0) + qbi::random ()) * 20.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -279,7 +277,6 @@ void ad_Santa_FireSnow (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Santa_FireSnow);
 	[[maybe_unused]] glm::vec3 ad_dir;
-	glm::vec3 ad_org, ad_spot1, ad_spot2, v0;
 	// self.ad_attack_chance = self.ad_attack_chance + 1;
 	self.set (&qfields::ad_attack_chance, self->ad_attack_chance + 1.0f);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
@@ -293,14 +290,14 @@ void ad_Santa_FireSnow (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_dir = normalize(self.ad_attack_track - ad_org);
 	ad_dir = qbi::normalize (self->ad_attack_track - ad_org);
 	// ad_spot1 = ad_org + v_right*6;
-	ad_spot1 = ad_org + (G->v_right * 6.0f);
+	glm::vec3 ad_spot1 = ad_org + (G->v_right * 6.0f);
 	// ad_spot2 = normalize((self.ad_attack_track+v_right*6) - ad_spot1);
-	ad_spot2 = qbi::normalize ((self->ad_attack_track + (G->v_right * 6.0f)) - ad_spot1);
+	glm::vec3 ad_spot2 = qbi::normalize ((self->ad_attack_track + (G->v_right * 6.0f)) - ad_spot1);
 	// ad_launch_projectile (ad_spot1, ad_spot2, ad_CT_PROJ_SANTA, self.ad_attack_speed);
 	qc::ad_launch_projectile (self, ad_spot1, ad_spot2, qk::ad_CT_PROJ_SANTA, self->ad_attack_speed);
 	// ad_spot1 = ad_org - v_right*6;
@@ -352,9 +349,8 @@ void ad_santa_snowstart (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_santa_snowstart);
-	glm::vec3 v0;
 	// self.ad_attack_track = self.enemy.origin;
-	v0 = E (self->enemy)->origin;
+	glm::vec3 v0 = E (self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
 	// self.ad_attack_chance = self.ad_attack_timer = 0;
 	self.set (&qfields::ad_attack_timer, 0.0f);

@@ -158,7 +158,6 @@ void ad_steelc_runpause ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_steelc_runpause);
-	float t90;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -175,7 +174,7 @@ void ad_steelc_runpause ()
 		QCALLD (E (G->self)->ad_th_run);
 	}
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
+	float t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
 	game::self ().set (&qfields::ad_enemydist, t90);
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) self.ad_th_run();
 	if (E (G->self)->ad_enemydist < qk::ad_MONAI_RUNPAUSE)
@@ -190,7 +189,6 @@ void ad_steelc_checkpause (float ad_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_steelc_checkpause);
-	int t1;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -202,8 +200,7 @@ void ad_steelc_checkpause (float ad_dist)
 		return;
 	}
 	// self.ad_movespeed = self.ad_movespeed + 1;
-	t1 = QCPP_ADDRESS (G->self, fld::ad_movespeed, 585035);
-	QCPP_STOREP (t1, QI (E (G->self)->ad_movespeed + 1.0f));
+	QSETF (G->self, fld::ad_movespeed, 585035, E (G->self)->ad_movespeed + 1.0f);
 	// ad_ai_run(ad_dist + self.ad_movespeed);
 	qc::ad_ai_run (ad_dist + E (G->self)->ad_movespeed);
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) return;
@@ -236,8 +233,6 @@ void ad_steelc_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_steelc_melee);
-	float ad_ldmg;
-	int t0;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -277,9 +272,9 @@ void ad_steelc_melee ()
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::steelclaw_attacktear_wav, 1.0f, 1.0f);
 		// ad_ldmg = (random() + random() + random()) * 3;
 	}
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
+	float ad_ldmg = (QF (t0) + qbi::random ()) * 3.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -438,7 +433,6 @@ void ad_steelc_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_steelc_pain);
-	int t1;
 	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
 	// if (self.ad_pain_check > 0) {
@@ -455,8 +449,7 @@ void ad_steelc_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
 			// self.ad_pain_finished = time + 1;
 		}
-		t1 = QCPP_ADDRESS (self, fld::ad_pain_finished, 585449);
-		QCPP_STOREP (t1, QI (G->time + 1.0f));
+		QSETF (self, fld::ad_pain_finished, 585449, G->time + 1.0f);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		if ((self->ad_pain_check == 1.0f) || (self->ad_pain_check == 2.0f))
 		{
@@ -464,8 +457,7 @@ void ad_steelc_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 			if (self->ad_pain_check == 2.0f)
 			{
 				// self.ad_pain_finished = time + 0.4;
-				t1 = QCPP_ADDRESS (self, fld::ad_pain_finished, 585462);
-				QCPP_STOREP (t1, QI (G->time + 0.400000006f));
+				QSETF (self, fld::ad_pain_finished, 585462, G->time + 0.400000006f);
 				// self.ad_axhitme = 0;
 				self.set (&qfields::ad_axhitme, 0.0f);
 			}

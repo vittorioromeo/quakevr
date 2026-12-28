@@ -72,7 +72,6 @@ void cu_print_quant (float cu_amt, game::Str cu_noun, Ent cu_to)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_print_quant);
-	int cu_s;
 	// if (cu_amt == 1)
 	if (cu_amt == 1.0f)
 	{
@@ -84,7 +83,7 @@ void cu_print_quant (float cu_amt, game::Str cu_noun, Ent cu_to)
 		return;
 	}
 	// cu_s = ftos(cu_amt);
-	cu_s = bi::ftos (cu_amt).id ();
+	int cu_s = bi::ftos (cu_amt).id ();
 	// sprint (cu_to, cu_s);
 	qc::sprint (cu_to, game::Str (cu_s));
 	// sprint (cu_to, " ");
@@ -408,7 +407,6 @@ void cu_DropBackpack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_DropBackpack);
-	int cu_item;
 	// if (!(self.ammo_shells + self.ammo_nails + self.ammo_rockets + self.ammo_cells))
 	if (!QI (((self->ammo_shells + self->ammo_nails) + self->ammo_rockets) + self->ammo_cells))
 	{
@@ -416,7 +414,7 @@ void cu_DropBackpack (Ent self)
 		return;
 	}
 	// cu_item = spawn();
-	cu_item = bi::spawn ().ofs ();
+	int cu_item = bi::spawn ().ofs ();
 	// cu_item.origin = self.origin - '0 0 24';
 	Ent (cu_item).set (&qfields::origin, self->origin - glm::vec3 (0.0f, 0.0f, 24.0f));
 	// if (coop != 1)

@@ -145,7 +145,6 @@ void cu_dog_bite ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_bite);
-	glm::vec3 cu_delta;
 	// if (!self.enemy)
 	if (!E (G->self)->enemy)
 	{
@@ -166,7 +165,7 @@ void cu_dog_bite ()
 		return;
 	}
 	// cu_delta = self.enemy.origin - self.origin;
-	cu_delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
+	glm::vec3 cu_delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if (vlen(cu_delta) > 100)
 	if (qbi::vlen (cu_delta) > 100.0f)
 	{
@@ -250,12 +249,10 @@ void cu_dog_airthink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dog_airthink);
-	int t1;
 	// self.think = cu_dog_airthink;
 	game::self ().set (&qfields::think, game::Fn (fnum::cu_dog_airthink));
 	// self.nextthink = time + 0.1;
-	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 819882);
-	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
+	QSETF (G->self, fld::nextthink, 819882, G->time + 0.100000001f);
 	// if (time >= self.cu_lifetime_finished)
 	if (G->time >= E (G->self)->cu_lifetime_finished)
 	{
@@ -437,8 +434,6 @@ float cu_CheckDogJump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CheckDogJump);
-	float cu_d;
-	glm::vec3 cu_dist;
 	// if (self.origin_z + self.mins_z > self.enemy.origin_z + self.enemy.mins_z
 	// + 0.75 * self.enemy.size_z)
 	if ((self->origin.z + self->mins.z) >
@@ -456,11 +451,11 @@ float cu_CheckDogJump (Ent self)
 		return 0.0f;
 	}
 	// cu_dist = self.enemy.origin - self.origin;
-	cu_dist = E (self->enemy)->origin - self->origin;
+	glm::vec3 cu_dist = E (self->enemy)->origin - self->origin;
 	// cu_dist_z = 0;
 	cu_dist.z = 0.0f;
 	// cu_d = vlen(cu_dist);
-	cu_d = qbi::vlen (cu_dist);
+	float cu_d = qbi::vlen (cu_dist);
 	// if (cu_d < 80)
 	if (cu_d < 80.0f)
 	{

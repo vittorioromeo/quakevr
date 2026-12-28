@@ -198,8 +198,6 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_progspawn_on);
-	float t1;
-	int t0;
 	// ad_targ.movetype = ad_MOVETYPE_NONE;
 	ad_targ.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	// ad_targ.solid = ad_SOLID_TRIGGER;
@@ -316,8 +314,8 @@ void ad_item_progspawn_on (Ent ad_targ, Ent ad_spnlist)
 		}
 		else
 		{
-			t0 = QI ((float)((int)E (ad_spnlist)->spawnflags & (int)qk::ad_A_LID));
-			t1 = QF (t0) != 0.0f;
+			int t0 = QI ((float)((int)E (ad_spnlist)->spawnflags & (int)qk::ad_A_LID));
+			float t1 = QF (t0) != 0.0f;
 			if (QI (t1))
 			{
 				t1 = QCPP_SNE (E (ad_spnlist)->ad_headmdl, qstr::empty);
@@ -589,21 +587,19 @@ void ad_item_proglist_controller_setup (Ent self)
 	const FnFrame frame (fnum::ad_item_proglist_controller_setup);
 	[[maybe_unused]] float ad_float_spnflag;
 	[[maybe_unused]] float ad_coop_warning;
-	float ad_error_ekey, ad_error_flag, ad_error_targ, ad_error_spawn, ad_exit_targ, ad_respawn_spnflag;
-	int t0, t1;
 	// self.waitmin = self.ad_waitmin2 = 0;
 	self.set (&qfields::ad_waitmin2, 0.0f);
 	self.set (&qfields::waitmin, 0.0f);
 	// ad_error_ekey = ad_error_flag = ad_error_targ = ad_error_spawn = ad_FALSE;
-	ad_error_spawn = 0.0f;
-	ad_error_targ = 0.0f;
-	ad_error_flag = 0.0f;
-	ad_error_ekey = 0.0f;
+	float ad_error_spawn = 0.0f;
+	float ad_error_targ = 0.0f;
+	float ad_error_flag = 0.0f;
+	float ad_error_ekey = 0.0f;
 	// ad_exit_targ = ad_coop_warning = ad_respawn_spnflag = ad_float_spnflag = ad_FALSE;
 	ad_float_spnflag = 0.0f;
-	ad_respawn_spnflag = 0.0f;
+	float ad_respawn_spnflag = 0.0f;
 	ad_coop_warning = 0.0f;
-	ad_exit_targ = 0.0f;
+	float ad_exit_targ = 0.0f;
 	// self.ad_sighttarget = self.target;
 	self.set (&qfields::ad_sighttarget, self->target);
 	// self.goalentity = find(world, targetname, self.ad_sighttarget);
@@ -613,15 +609,12 @@ void ad_item_proglist_controller_setup (Ent self)
 	// dprint("No Ekey Item Targ Class\n");
 	game::dprint (qstr::nl, qstr::nl_2, qstr::no_ekey_item_targ_class_nl);
 	// while (self.goalentity) {
-	for (;;)
+	while (frame.turn () && self->goalentity)
 	{
-		frame.loop ();
-		if (!self->goalentity)
-			break;
 		// self.waitmin = self.waitmin + 1;
 		self.set (&qfields::waitmin, self->waitmin + 1.0f);
 		// self.ad_sighttarget = self.goalentity.target;
-		t1 = QCPP_ADDRESS (self, fld::ad_sighttarget, 504655);
+		int t1 = QCPP_ADDRESS (self, fld::ad_sighttarget, 504655);
 		QCPP_STOREP (t1, E (self->goalentity)->target);
 		// if (self.waitmin < 9) dprint("0");
 		if (self->waitmin < 9.0f)
@@ -691,7 +684,7 @@ void ad_item_proglist_controller_setup (Ent self)
 		// self.goalentity = find(world, targetname, self.ad_sighttarget);
 		self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->ad_sighttarget));
 		// if (self.waitmin == 1 && !self.goalentity) ad_error_targ = ad_TRUE;
-		t0 = QI (self->waitmin == 1.0f);
+		int t0 = QI (self->waitmin == 1.0f);
 		if (t0)
 		{
 			t1 = QI (QCPP_ENOT (self->goalentity));
@@ -706,11 +699,8 @@ void ad_item_proglist_controller_setup (Ent self)
 	// self.goalentity = find(world, targetname, self.ad_target2);
 	self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->ad_target2));
 	// while (self.goalentity) {
-	for (;;)
+	while (frame.turn () && self->goalentity)
 	{
-		frame.loop ();
-		if (!self->goalentity)
-			break;
 		// self.ad_waitmin2 = self.ad_waitmin2 + 1;
 		self.set (&qfields::ad_waitmin2, self->ad_waitmin2 + 1.0f);
 		// if (self.goalentity.ad_classtype != ad_CT_PROGSPAWN)
@@ -802,11 +792,8 @@ void ad_item_proglist_controller_setup (Ent self)
 	// self.goalentity = find(world, targetname, self.ad_target2);
 	self.set (&qfields::goalentity, bi::find (G->world, fld::targetname, self->ad_target2));
 	// while (self.goalentity) {
-	for (;;)
+	while (frame.turn () && self->goalentity)
 	{
-		frame.loop ();
-		if (!self->goalentity)
-			break;
 		// self.goalentity.touch = ad_item_progspawn_touch;
 		self->goalentity.set (&qfields::touch, game::Fn (fnum::ad_item_progspawn_touch));
 		// ad_item_progspawn_on(self.goalentity, self.ad_movetarget);
@@ -829,12 +816,11 @@ void ad_item_proglist_controller (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_proglist_controller);
-	int t0;
 	// if (!self.ad_movetarget.ad_progspawncont) {
 	if (!E (self->ad_movetarget)->ad_progspawncont)
 	{
 		// self.ad_movetarget.ad_progspawncont = spawn();
-		t0 = self->ad_movetarget.ofs ();
+		int t0 = self->ad_movetarget.ofs ();
 		Ent (t0).set (&qfields::ad_progspawncont, bi::spawn ());
 		// self.ad_movetarget.ad_progspawncont.ad_classtype = ad_CT_CONTROL;
 		Ent (E (self->ad_movetarget)->ad_progspawncont).set (&qfields::ad_classtype, qk::ad_CT_CONTROL);

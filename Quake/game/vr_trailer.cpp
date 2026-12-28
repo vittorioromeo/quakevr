@@ -187,7 +187,6 @@ void VR_Trailer_Setup ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Trailer_Setup);
-	int e;
 	// vr_trailer_ready = TRUE;
 	G->vr_trailer_ready = 1.0f;
 	// vr_trailer_grunt = world;
@@ -195,13 +194,10 @@ void VR_Trailer_Setup ()
 	// vr_trailer_axe = world;
 	G->vr_trailer_axe = G->world;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e != world)
-	for (;;)
+	while (frame.turn () && (e != G->world.ofs ()))
 	{
-		frame.loop ();
-		if (!(e != G->world.ofs ()))
-			break;
 		// if(vr_trailer_grunt == world && (e.flags & FL_MONSTER) && e.vr_oblivious)
 		if (G->vr_trailer_grunt == G->world && (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && E (e)->vr_oblivious)
 		{
@@ -245,7 +241,6 @@ void VR_Trailer_TakeWeapon (Ent p, float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Trailer_TakeWeapon);
-	int m;
 	// if(VRGetEntWeapon(p, cVR_MainHand) == xWid) { VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0); }
 	if ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == xWid)
 	{
@@ -257,7 +252,7 @@ void VR_Trailer_TakeWeapon (Ent p, float xWid)
 		qc::VRGiveEntWeapon (p, 0.0f, 0.0f, 0.0f, 0.0f);
 	}
 	// string m = WeaponIdToModel(WID_FIST, 0);
-	m = qc::WeaponIdToModel (0.0f, 0.0f).id ();
+	int m = qc::WeaponIdToModel (0.0f, 0.0f).id ();
 	// if(p.holsterweapon0 == xWid) { p.holsterweapon0 = WID_FIST; p.holsterweaponflags0 = 0; p.holsterweaponmodel0 = m; p.holsterweaponinst0 = WeaponInst_Carried(WID_
 	if (E (p)->holsterweapon0 == xWid)
 	{
@@ -317,9 +312,7 @@ void VR_Trailer_Reset ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Trailer_Reset);
 	float t2 = F (77508); // (read before written on a path: the VM's slot)
-	float removed, t0, t1;
 	int t3 = I (86281); // (read before written on a path: the VM's slot)
-	int e, nx, oself, g_, p, nt;
 	// if(vr_trailer == world)
 	if (G->vr_trailer == G->world)
 	{
@@ -335,20 +328,17 @@ void VR_Trailer_Reset ()
 		qc::VR_Trailer_Setup ();
 	}
 	// float removed = 0;
-	removed = 0.0f;
+	float removed = 0.0f;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e != world)
-	for (;;)
+	while (frame.turn () && (e != G->world.ofs ()))
 	{
-		frame.loop ();
-		if (!(e != G->world.ofs ()))
-			break;
 		// entity nx = nextent(e);
-		nx = bi::nextent (Ent (e)).ofs ();
+		int nx = bi::nextent (Ent (e)).ofs ();
 		// if(!(e.flags & FL_CLIENT) && e != vr_trailer && e != vr_trailer_axe &&
-		t0 = (!(float)((int)E (e)->flags & (int)qk::FL_CLIENT)) && (e != G->vr_trailer.ofs ());
-		t1 = e != G->vr_trailer_axe.ofs ();
+		float t0 = (!(float)((int)E (e)->flags & (int)qk::FL_CLIENT)) && (e != G->vr_trailer.ofs ());
+		float t1 = e != G->vr_trailer_axe.ofs ();
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
@@ -406,9 +396,9 @@ void VR_Trailer_Reset ()
 	if (QCPP_SEQ (G->vr_trailer_grunt_class, qstr::monster_army))
 	{
 		// entity oself = self;
-		oself = G->self.ofs ();
+		int oself = G->self.ofs ();
 		// entity g = spawn();
-		g_ = bi::spawn ().ofs ();
+		int g_ = bi::spawn ().ofs ();
 		// g.classname = vr_trailer_grunt_class;
 		Ent (g_).set (&qfields::classname, G->vr_trailer_grunt_class);
 		// g.vr_oblivious = 1;
@@ -429,16 +419,13 @@ void VR_Trailer_Reset ()
 		qc::VR_AgArmor_Give (Ent (g_), 0.0f, 0.0f);
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(vr_trailer_axe != world)
 	if (G->vr_trailer_axe != G->world)
 	{
 		// while(p != world)
-		for (;;)
+		while (frame.turn () && (p != G->world.ofs ()))
 		{
-			frame.loop ();
-			if (!(p != G->world.ofs ()))
-				break;
 			// VR_Trailer_TakeWeapon(p, vr_trailer_axe.weapon);
 			qc::VR_Trailer_TakeWeapon (Ent (p), E (G->vr_trailer_axe)->weapon);
 			// p = VR_NextPlayer(p);
@@ -448,13 +435,10 @@ void VR_Trailer_Reset ()
 		// e = find(world, classname, "thrown_weapon");
 		e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 		// while(e != world)
-		for (;;)
+		while (frame.turn () && (e != G->world.ofs ()))
 		{
-			frame.loop ();
-			if (!(e != G->world.ofs ()))
-				break;
 			// entity nt = find(e, classname, "thrown_weapon");
-			nt = bi::find (Ent (e), fld::classname, qstr::thrown_weapon).ofs ();
+			int nt = bi::find (Ent (e), fld::classname, qstr::thrown_weapon).ofs ();
 			// if(e.weapon == vr_trailer_axe.weapon)
 			if (E (e)->weapon == E (G->vr_trailer_axe)->weapon)
 			{
@@ -473,11 +457,8 @@ void VR_Trailer_Reset ()
 	// p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p != world)
-	for (;;)
+	while (frame.turn () && (p != G->world.ofs ()))
 	{
-		frame.loop ();
-		if (!(p != G->world.ofs ()))
-			break;
 		// setorigin(p, vr_trailer.origin);
 		bi::setorigin (Ent (p), E (G->vr_trailer)->origin);
 		// p.velocity = '0 0 0';
@@ -489,9 +470,7 @@ void VR_Trailer_Reset ()
 		// p.fixangle = TRUE;
 		Ent (p).set (&qfields::fixangle, 1.0f);
 		// p.flags = p.flags - (p.flags & FL_ONGROUND);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND);
-		t1 = QF (QCPP_ADDRESS (p, fld::flags, 363160));
-		QCPP_STOREP (QI (t1), QI (t0));
+		QSETF (p, fld::flags, 363160, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND));
 		// if(p.health > 0 && p.health < 100) { p.health = 100; }
 		if ((E (p)->health > 0.0f) && (E (p)->health < 100.0f))
 		{
@@ -515,15 +494,14 @@ void VR_Trailer_Log ()
 	const FnFrame frame (fnum::VR_Trailer_Log);
 	float t1 = F (77506); // (read before written on a path: the VM's slot)
 	float t0;
-	int g_, a, p, axe, ternary, doing;
+	int ternary;
 	// entity g = vr_trailer_grunt;
-	g_ = G->vr_trailer_grunt.ofs ();
+	int g_ = G->vr_trailer_grunt.ofs ();
 	// entity a = find(world, classname, "thrown_weapon");
-	a = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+	int a = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	// while(a != world && a.weapon != vr_trailer_axe.weapon)
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		t0 = a != G->world.ofs ();
 		if (QI (t0))
 		{
@@ -536,7 +514,7 @@ void VR_Trailer_Log ()
 	}
 	// }
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// string axe = (a != world) ? sprintf("axe %s", vtos(a.origin)) : sprintf("axe in hand %g/%g", p.weapon, p.weapon2);
 	if (a != G->world.ofs ())
 	{
@@ -548,9 +526,9 @@ void VR_Trailer_Log ()
 	{
 		ternary = bi::sprintf (qstr::axe_in_hand_g_g, E (p)->weapon, E (p)->weapon2).id ();
 	}
-	axe = ternary;
+	int axe = ternary;
 	// string doing = "other";
-	doing = qstr::other.id ();
+	int doing = qstr::other.id ();
 	// if(g.think == army_stand1 || g.think == army_stand2 || g.think == army_stand3 || g.think == army_stand4 ||
 	// g.think == army_stand5 || g.think == army_stand6 || g.think == army_stand7 || g.think == army_stand8)
 	if (((E (g_)->think == game::Fn (fnum::army_stand1)) || (E (g_)->think == game::Fn (fnum::army_stand2)) ||

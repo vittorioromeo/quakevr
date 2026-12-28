@@ -195,14 +195,13 @@ float VR_AGPC_Class (float kind, float code)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPC_Class);
 	float ternary;
-	glm::vec3 h;
 	// vr_agpc_g.vr_ag_kind = kind;
 	G->vr_agpc_g.set (&qfields::vr_ag_kind, kind);
 	// if(code > 100)
 	if (code > 100.0f)
 	{
 		// vector h = weapondrawnpose(world, kind * 1000 + code, 24);
-		h = bi::weapondrawnpose (G->world, (kind * 1000.0f) + code, 24.0f);
+		glm::vec3 h = bi::weapondrawnpose (G->world, (kind * 1000.0f) + code, 24.0f);
 		// return h_z ? h_z : VR_AGK_GUN;
 		if (h.z != 0.0f)
 		{
@@ -223,7 +222,7 @@ glm::vec3 VR_AGPC_Rp (float kind, float code)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPC_Rp);
-	float ternary, cls_;
+	float ternary;
 	// vr_agpc_g.vr_ag_kind = kind;
 	G->vr_agpc_g.set (&qfields::vr_ag_kind, kind);
 	// vr_agpc_g.vr_ag_aimw = 1;
@@ -239,7 +238,7 @@ glm::vec3 VR_AGPC_Rp (float kind, float code)
 	}
 	G->vr_agpc_p.set (&qfields::weapon, ternary);
 	// float cls = VR_AGPC_Class(kind, code);
-	cls_ = qc::VR_AGPC_Class (kind, code);
+	float cls_ = qc::VR_AGPC_Class (kind, code);
 	// if(code > 100)
 	if (code > 100.0f)
 	{
@@ -257,20 +256,14 @@ Str VR_AGPC_KeyCmd (float code, glm::vec3 d)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPC_KeyCmd);
-	float part;
-	int s;
-	glm::vec3 v;
 	// string s = sprintf("vr_agrunt_pose_key %g", code);
-	s = bi::sprintf (qstr::vr_agrunt_pose_key_g, code).id ();
+	int s = bi::sprintf (qstr::vr_agrunt_pose_key_g, code).id ();
 	// for(float part = 11; part <= 17; part++)
-	part = 11.0f;
-	for (;;)
+	float part = 11.0f;
+	while (frame.turn () && (part <= 17.0f))
 	{
-		frame.loop ();
-		if (!(part <= 17.0f))
-			break;
 		// vector v = weapondrawnpose(world, code, part);
-		v = bi::weapondrawnpose (G->world, code, part);
+		glm::vec3 v = bi::weapondrawnpose (G->world, code, part);
 		// if(part == 11) { v = v + d; }
 		if (part == 11.0f)
 		{
@@ -299,12 +292,8 @@ void VR_AGPC_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPC_Frame);
-	float t91;
-	int t90;
 	float t1 = F (87732); // (read before written on a path: the VM's slot)
-	float k, i, code, n, c, moved, wrong, pistol, ok, g1, e1, g0, e2, g2, t0;
-	int ternary, ternary_77512, ternary_77513;
-	glm::vec3 d, now;
+	float k, i, code, t0;
 	// if(vr_agpc_step == 0)
 	if (G->vr_agpc_step == 0.0f)
 	{
@@ -315,28 +304,22 @@ void VR_AGPC_Frame ()
 		// vr_agpc_p.owner = vr_agpc_g;
 		G->vr_agpc_p.set (&qfields::owner, G->vr_agpc_g);
 		// float n = 0;
-		n = 0.0f;
+		float n = 0.0f;
 		// for(k = 0; k < VR_AM_GUN_KINDS; k++)
 		k = 0.0f;
-		for (;;)
+		while (frame.turn () && (k < qk::VR_AM_GUN_KINDS))
 		{
-			frame.loop ();
-			if (!(k < qk::VR_AM_GUN_KINDS))
-				break;
 			// for(i = 0; i < VR_AGPC_N; i++)
 			i = 0.0f;
-			for (;;)
+			while (frame.turn () && (i < qk::VR_AGPC_N))
 			{
-				frame.loop ();
-				if (!(i < qk::VR_AGPC_N))
-					break;
 				// code = VR_AGPC_Code(i);
 				code = qc::VR_AGPC_Code (i);
 				// float c = VR_AGPC_Class(k, code);
-				c = qc::VR_AGPC_Class (k, code);
+				float c = qc::VR_AGPC_Class (k, code);
 				// VR_AGT_Check(sprintf("agcat %s %s (%g): class %g, want %g", k ? "enforcer" : "grunt", VR_AGPC_Name(code),
-				ternary = k != 0.0f ? qstr::enforcer.id () : qstr::grunt.id ();
-				t90 = qc::VR_AGPC_Name (code).id ();
+				int ternary = k != 0.0f ? qstr::enforcer.id () : qstr::grunt.id ();
+				int t90 = qc::VR_AGPC_Name (code).id ();
 				// code, c, VR_AGPC_Want(code)), c == VR_AGPC_Want(code));
 				t0 = QF (t90);
 				F (OFS_RETURN) = qc::VR_AGPC_Want (code);
@@ -359,15 +342,12 @@ void VR_AGPC_Frame ()
 		// VR_AGT_Print(sprintf("agcat: %g weapons x kinds", n));
 		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::agcat_g_weapons_x_kinds, n).bits ())));
 		// vr_agpc_want = weapondrawnpose(world, VR_AGPC_PistolAim(0), 11) + '5 0 0';
-		t91 = qc::VR_AGPC_PistolAim (0.0f);
+		float t91 = qc::VR_AGPC_PistolAim (0.0f);
 		G->vr_agpc_want = bi::weapondrawnpose (G->world, t91, 11.0f) + glm::vec3 (5.0f, 0.0f, 0.0f);
 		// for(k = 0; k < VR_AM_GUN_KINDS; k++)
 		k = 0.0f;
-		for (;;)
+		while (frame.turn () && (k < qk::VR_AM_GUN_KINDS))
 		{
-			frame.loop ();
-			if (!(k < qk::VR_AM_GUN_KINDS))
-				break;
 			// localcmd(VR_AGPC_KeyCmd(VR_AGPC_PistolAim(k), '5 0 0'));
 			bi::localcmd (Str (QI (qc::VR_AGPC_KeyCmd (qc::VR_AGPC_PistolAim (k), glm::vec3 (5.0f, 0.0f, 0.0f)).bits ())));
 			// }
@@ -401,34 +381,28 @@ void VR_AGPC_Frame ()
 			return;
 		}
 		// float moved = 0;
-		moved = 0.0f;
+		float moved = 0.0f;
 		// float wrong = 0;
-		wrong = 0.0f;
+		float wrong = 0.0f;
 		// for(k = 0; k < VR_AM_GUN_KINDS; k++)
 		k = 0.0f;
-		for (;;)
+		while (frame.turn () && (k < qk::VR_AM_GUN_KINDS))
 		{
-			frame.loop ();
-			if (!(k < qk::VR_AM_GUN_KINDS))
-				break;
 			// for(i = 0; i < VR_AGPC_N; i++)
 			i = 0.0f;
-			for (;;)
+			while (frame.turn () && (i < qk::VR_AGPC_N))
 			{
-				frame.loop ();
-				if (!(i < qk::VR_AGPC_N))
-					break;
 				// code = VR_AGPC_Code(i);
 				code = qc::VR_AGPC_Code (i);
 				// vector d = VR_AGPC_Rp(k, code) - vr_agpc_rp0[k * 32 + i];
 				QSETV (OFS_RETURN, qc::VR_AGPC_Rp (k, code));
-				d = QV (OFS_RETURN) - game::at (G->vr_agpc_rp0, (((k * 32.0f) + i) * 3.0f) / 3.0f);
+				glm::vec3 d = QV (OFS_RETURN) - game::at (G->vr_agpc_rp0, (((k * 32.0f) + i) * 3.0f) / 3.0f);
 				// float pistol = VR_AGPC_Want(code) == VR_AGK_PISTOL;
-				pistol = qc::VR_AGPC_Want (code) == VR_AGK_PISTOL;
+				float pistol = qc::VR_AGPC_Want (code) == VR_AGK_PISTOL;
 				// float ok = pistol ? vlen(d - '5 0 0') < 0.01 : vlen(d) < 0.001;
-				ternary_77512 = pistol != 0.0f ? QI (qbi::vlen (d - glm::vec3 (5.0f, 0.0f, 0.0f)) < 0.00999999978f)
-				                               : QI (qbi::vlen (d) < 0.00100000005f);
-				ok = QF (ternary_77512);
+				int ternary_77512 = pistol != 0.0f ? QI (qbi::vlen (d - glm::vec3 (5.0f, 0.0f, 0.0f)) < 0.00999999978f)
+				                                   : QI (qbi::vlen (d) < 0.00100000005f);
+				float ok = QF (ternary_77512);
 				// moved = moved + (vlen(d) > 0.001);
 				moved = moved + float (qbi::vlen (d) > 0.00100000005f);
 				// if(!ok)
@@ -438,7 +412,7 @@ void VR_AGPC_Frame ()
 					wrong = wrong + 1.0f;
 					// VR_AGT_Print(sprintf("agcat key: %s %s moved %v (pistol %g)", k ? "enforcer" : "grunt",
 					// VR_AGPC_Name(code), d, pistol));
-					ternary_77513 = k != 0.0f ? qstr::enforcer.id () : qstr::grunt.id ();
+					int ternary_77513 = k != 0.0f ? qstr::enforcer.id () : qstr::grunt.id ();
 					I (OFS_RETURN) = qc::VR_AGPC_Name (code).id ();
 					qc::VR_AGT_Print (Str (QI (
 					    bi::sprintf (qstr::agcat_key_s_s_moved_v, ternary_77513, F (OFS_RETURN), d, pistol).bits ())));
@@ -454,11 +428,8 @@ void VR_AGPC_Frame ()
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((moved == 6.0f) && (!wrong)));
 		// for(k = 0; k < VR_AM_GUN_KINDS; k++)
 		k = 0.0f;
-		for (;;)
+		while (frame.turn () && (k < qk::VR_AM_GUN_KINDS))
 		{
-			frame.loop ();
-			if (!(k < qk::VR_AM_GUN_KINDS))
-				break;
 			// localcmd(sprintf("vr_agrunt_pose_key %g reset\n", VR_AGPC_PistolAim(k)));
 			bi::localcmd (bi::sprintf (qstr::vr_agrunt_pose_key_g_reset, qc::VR_AGPC_PistolAim (k)));
 			// }
@@ -475,7 +446,7 @@ void VR_AGPC_Frame ()
 	if (G->vr_agpc_step == 2.0f)
 	{
 		// vector now = VR_AGPC_Rp(0, WID_NAILPISTOL); // (the nail pistol: i 25)
-		now = qc::VR_AGPC_Rp (0.0f, WID_NAILPISTOL);
+		glm::vec3 now = qc::VR_AGPC_Rp (0.0f, WID_NAILPISTOL);
 		// if(vlen(now - vr_agpc_rp0[25]) > 0.001 && ++vr_agpc_wait <= 30)
 		t0 = qbi::vlen (now - G->vr_agpc_rp0[25]) > 0.00100000005f;
 		if (QI (t0))
@@ -498,19 +469,19 @@ void VR_AGPC_Frame ()
 	// cvar_set("vr_agrunt_posecat_grunt_nailpistol", "1");
 	bi::cvar_set (qstr::vr_agrunt_posecat_grunt_nailpistol, qstr::n1);
 	// float g1 = VR_AGPC_Class(0, WID_NAILPISTOL);
-	g1 = qc::VR_AGPC_Class (0.0f, WID_NAILPISTOL);
+	float g1 = qc::VR_AGPC_Class (0.0f, WID_NAILPISTOL);
 	// float e1 = VR_AGPC_Class(1, WID_NAILPISTOL);
-	e1 = qc::VR_AGPC_Class (1.0f, WID_NAILPISTOL);
+	float e1 = qc::VR_AGPC_Class (1.0f, WID_NAILPISTOL);
 	// cvar_set("vr_agrunt_posecat_grunt_nailpistol", "0");
 	bi::cvar_set (qstr::vr_agrunt_posecat_grunt_nailpistol, qstr::n0);
 	// float g0 = VR_AGPC_Class(0, WID_NAILPISTOL);
-	g0 = qc::VR_AGPC_Class (0.0f, WID_NAILPISTOL);
+	float g0 = qc::VR_AGPC_Class (0.0f, WID_NAILPISTOL);
 	// cvar_set("vr_agrunt_posecat_enforcer_rocket", "4"); // (a sprayer)
 	bi::cvar_set (qstr::vr_agrunt_posecat_enforcer_rocket, qstr::n4);
 	// float e2 = VR_AGPC_Class(1, WID_ROCKET_LAUNCHER);
-	e2 = qc::VR_AGPC_Class (1.0f, WID_ROCKET_LAUNCHER);
+	float e2 = qc::VR_AGPC_Class (1.0f, WID_ROCKET_LAUNCHER);
 	// float g2 = VR_AGPC_Class(0, WID_ROCKET_LAUNCHER);
-	g2 = qc::VR_AGPC_Class (0.0f, WID_ROCKET_LAUNCHER);
+	float g2 = qc::VR_AGPC_Class (0.0f, WID_ROCKET_LAUNCHER);
 	// cvar_set("vr_agrunt_posecat_enforcer_rocket", "0");
 	bi::cvar_set (qstr::vr_agrunt_posecat_enforcer_rocket, qstr::n0);
 	// "Sprayer -> %g (grunt's %g)", g1, e1, g0, e2, g2), g1 == VR_AGK_GUN && e1 == VR_AGK_PISTOL && g0 == VR_AGK_PISTOL

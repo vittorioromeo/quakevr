@@ -352,9 +352,8 @@ void cu_boss_lavahiss (Ent self, float cu_chan)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_boss_lavahiss);
-	float cu_r;
 	// float cu_r = random();
-	cu_r = qbi::random ();
+	float cu_r = qbi::random ();
 	// if (cu_r < 0.25)
 	if (cu_r < 0.25f)
 	{
@@ -403,17 +402,16 @@ void cu_boss_missile (Ent self, glm::vec3 cu_p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_boss_missile);
-	float cu_hard, cu_spd, cu_lead;
-	int cu_missile;
-	glm::vec3 cu_org, cu_vec, cu_dir;
+	glm::vec3 cu_dir;
 	// cu_org = self.origin + cu_p_x*v_forward + cu_p_y*v_right + cu_p_z * '0 0 1';
-	cu_org = ((self->origin + (cu_p.x * G->v_forward)) + (cu_p.y * G->v_right)) + (cu_p.z * glm::vec3 (0.0f, 0.0f, 1.0f));
+	glm::vec3 cu_org = ((self->origin + (cu_p.x * G->v_forward)) + (cu_p.y * G->v_right)) +
+	                   (cu_p.z * glm::vec3 (0.0f, 0.0f, 1.0f));
 	// cu_hard = (1 - (self.health+self.armorvalue)/self.max_health);
-	cu_hard = 1.0f - ((self->health + self->armorvalue) / self->max_health);
+	float cu_hard = 1.0f - ((self->health + self->armorvalue) / self->max_health);
 	// cu_spd = 300 + 200 * cu_hard;
-	cu_spd = 300.0f + (200.0f * cu_hard);
+	float cu_spd = 300.0f + (200.0f * cu_hard);
 	// cu_lead = cu_skill * 0.333;
-	cu_lead = G->cu_skill * 0.333000004f;
+	float cu_lead = G->cu_skill * 0.333000004f;
 	// cu_lead = cu_lead * cu_lead + 0.05 * cu_hard;
 	cu_lead = (cu_lead * cu_lead) + (0.0500000007f * cu_hard);
 	// if (self.enemy.teleport_time > time) // don't instantly snipe the player the moment he teleports in
@@ -429,9 +427,9 @@ void cu_boss_missile (Ent self, glm::vec3 cu_p)
 		cu_dir = qc::cu_LeadTarget (self, cu_org, cu_spd, qc::cu_min (cu_lead, 0.800000012f));
 		// cu_vec = normalize (cu_dir);
 	}
-	cu_vec = qbi::normalize (cu_dir);
+	glm::vec3 cu_vec = qbi::normalize (cu_dir);
 	// cu_missile = cu_launch_lavamissile (cu_org, cu_vec*cu_spd);
-	cu_missile = qc::cu_launch_lavamissile (cu_org, cu_vec * cu_spd).ofs ();
+	int cu_missile = qc::cu_launch_lavamissile (cu_org, cu_vec * cu_spd).ofs ();
 	// cu_missile.avelocity = '200 100 300';
 	Ent (cu_missile).set (&qfields::avelocity, glm::vec3 (200.0f, 100.0f, 300.0f));
 	// cu_missile.dmg = 100;
@@ -474,7 +472,7 @@ void cu_boss_pain (Ent self, Ent, float cu_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_boss_pain);
-	float cu_d, t0;
+	float cu_d;
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -536,7 +534,7 @@ void cu_boss_pain (Ent self, Ent, float cu_damage)
 		game::playFrame (game::Fn (fnum::cu_boss_shockc1));
 	}
 	// self.cu_pain_finished = time + 1 + random() + random() * 2;
-	t0 = G->time + 1.0f;
+	float t0 = G->time + 1.0f;
 	t0 = t0 + qbi::random ();
 	self.set (&qfields::cu_pain_finished, t0 + (qbi::random () * 2.0f));
 	// }
@@ -702,12 +700,10 @@ void cu_lightning_fire ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_lightning_fire);
 	const Ent self = game::self ();
-	int cu_le1, cu_le2;
-	glm::vec3 cu_p1, cu_p2, v0;
 	// cu_le1 = self.cu_buddy;
-	cu_le1 = self->cu_buddy.ofs ();
+	int cu_le1 = self->cu_buddy.ofs ();
 	// cu_le2 = cu_le1.cu_buddy;
-	cu_le2 = E (cu_le1)->cu_buddy.ofs ();
+	int cu_le2 = E (cu_le1)->cu_buddy.ofs ();
 	// if (time >= self.cu_attack_finished)
 	if (G->time >= self->cu_attack_finished)
 	{
@@ -721,15 +717,15 @@ void cu_lightning_fire ()
 		return;
 	}
 	// cu_p1 = (cu_le1.mins + cu_le1.maxs) * 0.5;
-	cu_p1 = (E (cu_le1)->mins + E (cu_le1)->maxs) * 0.5f;
+	glm::vec3 cu_p1 = (E (cu_le1)->mins + E (cu_le1)->maxs) * 0.5f;
 	// cu_p1_z = cu_le1.absmin_z - 8;
 	cu_p1.z = E (cu_le1)->absmin.z - 8.0f;
 	// cu_p2 = (cu_le2.mins + cu_le2.maxs) * 0.5;
-	cu_p2 = (E (cu_le2)->mins + E (cu_le2)->maxs) * 0.5f;
+	glm::vec3 cu_p2 = (E (cu_le2)->mins + E (cu_le2)->maxs) * 0.5f;
 	// cu_p2_z = cu_le2.absmin_z - 8;
 	cu_p2.z = E (cu_le2)->absmin.z - 8.0f;
 	// cu_p2 = cu_p2 - normalize(cu_p2-cu_p1)*100;
-	v0 = qbi::normalize (cu_p2 - cu_p1) * 100.0f;
+	glm::vec3 v0 = qbi::normalize (cu_p2 - cu_p1) * 100.0f;
 	cu_p2 = cu_p2 - v0;
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -762,8 +758,6 @@ void cu_lightning_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_lightning_use);
-	float t1;
-	int cu_le1, cu_le2;
 	// if (self.cu_attack_finished >= time + 1)
 	if (E (G->self)->cu_attack_finished >= (G->time + 1.0f))
 	{
@@ -771,9 +765,9 @@ void cu_lightning_use ()
 		return;
 	}
 	// cu_le1 = find( world, target, "lightning");
-	cu_le1 = bi::find (G->world, fld::target, qstr::lightning).ofs ();
+	int cu_le1 = bi::find (G->world, fld::target, qstr::lightning).ofs ();
 	// cu_le2 = find( cu_le1, target, "lightning");
-	cu_le2 = bi::find (Ent (cu_le1), fld::target, qstr::lightning).ofs ();
+	int cu_le2 = bi::find (Ent (cu_le1), fld::target, qstr::lightning).ofs ();
 	// if (!cu_le1 || !cu_le2)
 	if (QCPP_ENOT (cu_le1) || QCPP_ENOT (cu_le2))
 	{
@@ -801,8 +795,7 @@ void cu_lightning_use ()
 	// cu_le2.nextthink = -1;
 	Ent (cu_le2).set (&qfields::nextthink, -1.0f);
 	// self.cu_attack_finished = time + 1;
-	t1 = QF (QCPP_ADDRESS (G->self, fld::cu_attack_finished, 822747));
-	QCPP_STOREP (QI (t1), QI (G->time + 1.0f));
+	QSETF (G->self, fld::cu_attack_finished, 822747, G->time + 1.0f);
 	// self.enemy = cu_activator;
 	game::self ().set (&qfields::enemy, G->cu_activator);
 	// sound (self, cu_CHAN_VOICE, "misc/power.wav", 1, cu_ATTN_NORM);

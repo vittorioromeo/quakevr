@@ -172,7 +172,6 @@ void ad_pyroflame_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyroflame_touch);
-	int t0;
 	// if (other == self.owner) return;
 	if (G->other == E (G->self)->owner)
 	{
@@ -251,7 +250,7 @@ void ad_pyroflame_touch ()
 		// if (other.flags & ad_FL_MONSTER) VR_ADGun_Poison(other, self, self.owner, cvar("vr_adgun_fumigator_poison"), cvar("vr_adgun_fumigator_poisontime"));
 		if ((float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
-			t0 = QI (bi::cvar (qstr::vr_adgun_fumigator_poison));
+			int t0 = QI (bi::cvar (qstr::vr_adgun_fumigator_poison));
 			qc::VR_ADGun_Poison (G->other,
 			                     G->self,
 			                     Ent (QI (E (G->self)->owner.bits ())),
@@ -302,10 +301,6 @@ void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyroflame_spawn);
-	float t90;
-	float ad_roll, ad_pointc;
-	int t0;
-	glm::vec3 ad_variance;
 	// ad_newmis = spawn();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classtype = ad_CT_TEMPSTREAM;
@@ -333,7 +328,7 @@ void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 	if (self->ad_classtype == qk::ad_CT_MONPYRO)
 	{
 		// ad_pointc = pointcontents(self.origin);
-		ad_pointc = bi::pointcontents (self->origin);
+		float ad_pointc = bi::pointcontents (self->origin);
 		// if (ad_pointc <= ad_CONTENT_WATER) {
 		if (ad_pointc <= qk::CONTENT_WATER)
 		{
@@ -385,7 +380,7 @@ void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// ad_variance = ad_vecrand(0,10,ad_TRUE); // +/- 10 on all axis
-	ad_variance = qc::ad_vecrand (0.0f, 10.0f, 1.0f);
+	glm::vec3 ad_variance = qc::ad_vecrand (0.0f, 10.0f, 1.0f);
 	// ad_newmis.ad_attack_speed = ad_SPEED_PYROFLAME + ad_skill * ad_SPEED_PYROSKILL;
 	G->ad_newmis.set (&qfields::ad_attack_speed, qk::ad_SPEED_PYROFLAME + (G->ad_skill * qk::ad_SPEED_PYROSKILL));
 	// ad_newmis.movedir = (ad_dir * ad_newmis.ad_attack_speed) + '0 0 -50' + ad_variance;
@@ -394,9 +389,9 @@ void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 	// ad_newmis.velocity = ad_newmis.movedir;
 	G->ad_newmis.set (&qfields::velocity, E (G->ad_newmis)->movedir);
 	// ad_roll = 350 + random() * 20;
-	ad_roll = 350.0f + (qbi::random () * 20.0f);
+	float ad_roll = 350.0f + (qbi::random () * 20.0f);
 	// ad_newmis.angles_z = ad_anglemod(ad_roll);
-	t90 = qc::ad_anglemod (ad_roll);
+	float t90 = qc::ad_anglemod (ad_roll);
 	QSETF (G->ad_newmis, fld::angles_z, 578409, t90);
 	// if (ad_engine == ad_ENG_DPEXT) ad_newmis.effects = ad_newmis.effects + ad_EF_NOSHADOW;
 	if (G->ad_engine == qk::ad_ENG_DPEXT)
@@ -412,7 +407,7 @@ void ad_pyroflame_spawn (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir)
 	// VR_ADGun_StreamFx(ad_newmis, self.ad_classtype != ad_CT_MONPYRO);
 	qc::VR_ADGun_StreamFx (G->ad_newmis, float (self->ad_classtype != qk::ad_CT_MONPYRO));
 	// VR_ADGun_StreamMuzzle(ad_org, ad_dir, self.ad_classtype != ad_CT_MONPYRO, pointcontents(ad_org) <= ad_CONTENT_WATER);
-	t0 = QI (self->ad_classtype != qk::ad_CT_MONPYRO);
+	int t0 = QI (self->ad_classtype != qk::ad_CT_MONPYRO);
 	qc::VR_ADGun_StreamMuzzle (ad_org, ad_dir, QF (t0), float (bi::pointcontents (ad_org) <= qk::CONTENT_WATER));
 	// };
 }
@@ -422,7 +417,7 @@ void ad_pyro_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pyro_fire);
-	glm::vec3 ad_org, ad_dir, ad_targ_org, v0;
+	glm::vec3 ad_targ_org;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -431,8 +426,8 @@ void ad_pyro_fire (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// if (self.enemy.flags & ad_FL_CLIENT) ad_targ_org = self.enemy.origin - '0 0 20';
 	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -445,7 +440,7 @@ void ad_pyro_fire (Ent self)
 		ad_targ_org = v0 - E (self->enemy)->view_ofs;
 		// ad_dir = normalize(ad_targ_org - self.origin);
 	}
-	ad_dir = qbi::normalize (ad_targ_org - self->origin);
+	glm::vec3 ad_dir = qbi::normalize (ad_targ_org - self->origin);
 	// ad_pyroflame_spawn(ad_org, ad_dir);
 	qc::ad_pyroflame_spawn (self, ad_org, ad_dir);
 	// };
@@ -470,19 +465,17 @@ static void ad_pyro_atk3_act (Ent self)
 static void ad_pyro_atk4_act (Ent self)
 {
 	QCPP_VM ();
-	float t90;
 	// void() ad_pyro_atk4 =[ $attack5, ad_pyro_atk5 ] {ad_ai_face();
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0;
 	qc::ad_ai_face (self);
 	// ad_pyro_fire();
 	qc::ad_pyro_fire (self);
 	// if (self.ad_attack_finished > time ||
-	t0 = self->ad_attack_finished > G->time;
+	float t0 = self->ad_attack_finished > G->time;
 	if (!QI (t0))
 	{
 		// (ad_range(self.enemy) == ad_RANGE_MELEE && self.enemy.health > 0) )
-		t90 = qc::ad_range (self, self->enemy);
+		float t90 = qc::ad_range (self, self->enemy);
 		t1 = (t90 == qk::RANGE_MELEE) && (E (self->enemy)->health > 0.0f);
 	}
 	if (t0 || t1)

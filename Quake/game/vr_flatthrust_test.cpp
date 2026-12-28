@@ -137,10 +137,8 @@ void VR_FT_Case ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FT_Case);
-	float t90;
-	float c;
 	// float c = vr_et_case;
-	c = G->vr_et_case;
+	float c = G->vr_et_case;
 	// vr_ft_wid = WID_SWORD;
 	G->vr_ft_wid = WID_SWORD;
 	// vr_ft_flags = 0;
@@ -181,7 +179,7 @@ void VR_FT_Case ()
 	if (c == 3.0f)
 	{
 		// vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP;
-		t90 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
+		float t90 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 		G->vr_ft_flags = (float)((int)t90 | (int)qk::QVR_WPNFLAG_REVGRIP);
 		// vr_ft_ahead = 30;
 		G->vr_ft_ahead = 30.0f;
@@ -250,16 +248,15 @@ void VR_FT_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FT_Frame);
-	float t, h, dmg, still, t0, t7;
-	int p, w;
+	float t7;
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// float t = time - vr_et_t0;
-	t = G->time - G->vr_et_t0;
+	float t = G->time - G->vr_et_t0;
 	// float h = cVR_MainHand;
-	h = qk::cVR_MainHand;
+	float h = qk::cVR_MainHand;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade (game::self ()).ofs ();
+	int w = qc::VR_EH_Blade (game::self ()).ofs ();
 	// if(!VR_FlatPlay(p))
 	if (!QI (qc::VR_FlatPlay (Ent (p))))
 	{
@@ -303,7 +300,7 @@ void VR_FT_Frame ()
 		G->vr_et_m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 	// if(vr_et_s == 2 && VR_FT_Shots() && vr_ft_shot == 0 && t >= 0.18) // (the windup's end: 0.16 s, a frame on)
-	t0 = G->vr_et_s == 2.0f;
+	float t0 = G->vr_et_s == 2.0f;
 	if (QI (t0))
 	{
 		F (OFS_RETURN) = qc::VR_FT_Shots ();
@@ -392,7 +389,7 @@ void VR_FT_Frame ()
 	if ((G->vr_et_s == 2.0f) && ((w != G->world.ofs ()) || (t > 0.899999976f)))
 	{
 		// float dmg = vr_ft_hp - vr_et_m.health;
-		dmg = G->vr_ft_hp - E (G->vr_et_m)->health;
+		float dmg = G->vr_ft_hp - E (G->vr_et_m)->health;
 		// if(vr_ft_wid == WID_AXE)
 		if (G->vr_ft_wid == WID_AXE)
 		{
@@ -448,7 +445,7 @@ void VR_FT_Frame ()
 	if ((G->vr_et_s == 5.0f) && (t > 1.0f))
 	{
 		// float still = vr_ft_held != world && VR_AxeStick_IsStuck(vr_ft_held);
-		still = G->vr_ft_held != G->world && qc::VR_AxeStick_IsStuck (G->vr_ft_held);
+		float still = G->vr_ft_held != G->world && qc::VR_AxeStick_IsStuck (G->vr_ft_held);
 		// VR_Test_Check(w == world && VRIsHandWeaponless(p, h), sprintf("%s: tap B lets go of the stuck Lance, the hand empty", vr_ft_name));
 		t7 = w == G->world.ofs () &&
 		     ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f;
@@ -532,10 +529,8 @@ void VR_FM5_Case ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FM5_Case);
-	float t90, t91, t92, t93;
-	float c;
 	// float c = vr_et_case;
-	c = G->vr_et_case;
+	float c = G->vr_et_case;
 	// vr_ft_wid = WID_SWORD;
 	G->vr_ft_wid = WID_SWORD;
 	// vr_ft_flags = 0;
@@ -586,7 +581,7 @@ void VR_FM5_Case ()
 	// if(c == 6) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; vr_ft_name = "rev throw dagger"; return; }
 	if (c == 6.0f)
 	{
-		t90 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
+		float t90 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 		G->vr_ft_flags = (float)((int)t90 | (int)qk::QVR_WPNFLAG_REVGRIP);
 		G->vr_ft_name = qstr::rev_throw_dagger;
 		return;
@@ -601,7 +596,7 @@ void VR_FM5_Case ()
 	// if(c == 8) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR) | QVR_WPNFLAG_REVGRIP; vr_ft_name = "rev throw spear"; return; }
 	if (c == 8.0f)
 	{
-		t91 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
+		float t91 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
 		G->vr_ft_flags = (float)((int)t91 | (int)qk::QVR_WPNFLAG_REVGRIP);
 		G->vr_ft_name = qstr::rev_throw_spear;
 		return;
@@ -609,7 +604,7 @@ void VR_FM5_Case ()
 	// if(c == 9) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 30; vr_ft_name = "rev swing dagger"; return; }
 	if (c == 9.0f)
 	{
-		t92 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
+		float t92 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 		G->vr_ft_flags = (float)((int)t92 | (int)qk::QVR_WPNFLAG_REVGRIP);
 		G->vr_ft_ahead = 30.0f;
 		G->vr_ft_name = qstr::rev_swing_dagger;
@@ -634,7 +629,7 @@ void VR_FM5_Case ()
 	// if(c == 12) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR) | QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 40; vr_ft_name = "rev thrust spear"; return; }
 	if (c == 12.0f)
 	{
-		t93 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
+		float t93 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
 		G->vr_ft_flags = (float)((int)t93 | (int)qk::QVR_WPNFLAG_REVGRIP);
 		G->vr_ft_ahead = 40.0f;
 		G->vr_ft_name = qstr::rev_thrust_spear;
@@ -668,17 +663,15 @@ void VR_FM5_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FM5_Frame);
-	float t, h, is2h, c, deg, dmg, stuck, t3;
-	int p, w, bh, d;
-	glm::vec3 tline;
+	float t3;
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// float t = time - vr_et_t0;
-	t = G->time - G->vr_et_t0;
+	float t = G->time - G->vr_et_t0;
 	// float h = cVR_MainHand;
-	h = qk::cVR_MainHand;
+	float h = qk::cVR_MainHand;
 	// entity w = VR_EH_Blade();
-	w = qc::VR_EH_Blade (game::self ()).ofs ();
+	int w = qc::VR_EH_Blade (game::self ()).ofs ();
 	// if(!VR_FlatPlay(p))
 	if (!QI (qc::VR_FlatPlay (Ent (p))))
 	{
@@ -725,7 +718,7 @@ void VR_FM5_Frame ()
 	    E (G->vr_et_m)->health < G->vr_ft_hp)
 	{
 		// entity bh = VR_Blow(h);
-		bh = qc::VR_Blow (game::self (), h).ofs ();
+		int bh = qc::VR_Blow (game::self (), h).ofs ();
 		// vr_fm5_kind = bh.mh_kind;
 		G->vr_fm5_kind = E (bh)->mh_kind;
 		// vr_fm5_cf = bh.mh_c_f;
@@ -777,7 +770,7 @@ void VR_FM5_Frame ()
 	if ((G->vr_et_case <= 5.0f) && (G->vr_et_s == 1.0f) && (t > 0.699999988f))
 	{
 		// float is2h = VRGet2HAiming(p);
-		is2h = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
+		float is2h = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
 		// if(vr_et_case == 5)
 		if (G->vr_et_case == 5.0f)
 		{
@@ -829,7 +822,7 @@ void VR_FM5_Frame ()
 	    ((G->vr_flatthrow_count > G->vr_fm5_thrown0) || (t > 0.5f)))
 	{
 		// entity d = vr_flatthrow_last;
-		d = G->vr_flatthrow_last.ofs ();
+		int d = G->vr_flatthrow_last.ofs ();
 		// VR_Test_Check(d != world && vr_flatthrow_count > vr_fm5_thrown0, sprintf("%s: thrown weapon spawned", vr_ft_name));
 		t3 = (d != G->world.ofs ()) && (G->vr_flatthrow_count > G->vr_fm5_thrown0);
 		bi::sprintf (qstr::s_thrown_weapon_spawned, G->vr_ft_name);
@@ -839,11 +832,11 @@ void VR_FM5_Frame ()
 		{
 			// vector tline = normalize(weaponmuzzle(d) - d.origin);
 			QSETV (OFS_RETURN, qc::weaponmuzzle (Ent (d)));
-			tline = qbi::normalize (QV (OFS_RETURN) - E (d)->origin);
+			glm::vec3 tline = qbi::normalize (QV (OFS_RETURN) - E (d)->origin);
 			// float c = tline * vr_fm5_line;
-			c = qdot (tline, G->vr_fm5_line);
+			float c = qdot (tline, G->vr_fm5_line);
 			// float deg = atan2(sqrt(max(0, 1 - c * c)), c) * 57.29578;
-			deg = bi::atan2 (qbi::sqrt (qbi::max_ (0.0f, 1.0f - (c * c))), c) * 57.2957802f;
+			float deg = bi::atan2 (qbi::sqrt (qbi::max_ (0.0f, 1.0f - (c * c))), c) * 57.2957802f;
 			// VR_Test_Check(c > 0.96, sprintf("%s: spawned matching held inverted angle (cos %.3f, %.1f deg off)", vr_ft_name, c, deg));
 			t3 = c > 0.959999979f;
 			bi::sprintf (qstr::s_spawned_matching_held_inverted_angle, G->vr_ft_name, c, deg);
@@ -886,7 +879,7 @@ void VR_FM5_Frame ()
 	     (t > 0.899999976f)))
 	{
 		// float dmg = vr_ft_hp - vr_et_m.health;
-		dmg = G->vr_ft_hp - E (G->vr_et_m)->health;
+		float dmg = G->vr_ft_hp - E (G->vr_et_m)->health;
 		// VR_Test_Check(dmg > 0, sprintf("%s: attack connects and deals damage (%g dmg, kind %g, f %.2f)", vr_ft_name, dmg, vr_fm5_kind, vr_fm5_cf));
 		t3 = dmg > 0.0f;
 		bi::sprintf (qstr::s_attack_connects_and_deals_damage, G->vr_ft_name, dmg, G->vr_fm5_kind, G->vr_fm5_cf);
@@ -895,7 +888,7 @@ void VR_FM5_Frame ()
 		if ((G->vr_et_case == 11.0f) || (G->vr_et_case == 12.0f))
 		{
 			// float stuck = ((w != world) && (w.vr_stick_embed == AXESTICK_POINT));
-			stuck = (w != G->world.ofs ()) && (E (w)->vr_stick_embed == qk::AXESTICK_POINT);
+			float stuck = (w != G->world.ofs ()) && (E (w)->vr_stick_embed == qk::AXESTICK_POINT);
 			// VR_Test_Check(stuck, sprintf("%s: flipped thrust embeds by point (depth %.1f)", vr_ft_name, (w != world) ? w.vr_stick_depth : 0));
 			bi::sprintf (qstr::s_flipped_thrust_embeds_by_point,
 			             G->vr_ft_name,

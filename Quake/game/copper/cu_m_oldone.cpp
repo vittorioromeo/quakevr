@@ -202,13 +202,12 @@ void cu_shub_set_viewpoints (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_set_viewpoints);
-	int cu_pos, cu_pl;
 	// cu_intermission_exittime = time + cu_A_SHITLOAD; // no exit yet
 	G->cu_intermission_exittime = G->time + qk::cu_A_SHITLOAD;
 	// cu_intermission = 1;
 	G->cu_intermission = 1.0f;
 	// cu_pos = find (world, classname, "info_intermission");
-	cu_pos = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
+	int cu_pos = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
 	// if (!cu_pos)
 	if (!cu_pos)
 	{
@@ -224,7 +223,7 @@ void cu_shub_set_viewpoints (Ent self)
 	// self.cu_buddy = cu_pos;
 	self.set (&qfields::cu_buddy, Ent (cu_pos));
 	// cu_pl = find (world, classname, "misc_teleporttrain");
-	cu_pl = bi::find (G->world, fld::classname, qstr::misc_teleporttrain).ofs ();
+	int cu_pl = bi::find (G->world, fld::classname, qstr::misc_teleporttrain).ofs ();
 	// if (cu_pl) remove (cu_pl);
 	if (cu_pl)
 	{
@@ -271,11 +270,10 @@ void cu_shub_finale_1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_finale_1);
-	int cu_timer;
 	// cu_shub_set_viewpoints();
 	qc::cu_shub_set_viewpoints (self);
 	// cu_timer = spawn();
-	cu_timer = bi::spawn ().ofs ();
+	int cu_timer = bi::spawn ().ofs ();
 	// cu_timer.nextthink = time + 1;
 	Ent (cu_timer).set (&qfields::nextthink, G->time + 1.0f);
 	// cu_timer.think = cu_shub_finale_2;
@@ -290,11 +288,10 @@ void cu_shub_finale_2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_finale_2);
-	glm::vec3 cu_o;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// cu_o = self.origin + 100 * v_forward;
-	cu_o = self->origin + (100.0f * G->v_forward);
+	glm::vec3 cu_o = self->origin + (100.0f * G->v_forward);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_TELEPORT);
@@ -331,34 +328,22 @@ void cu_shub_finale_4 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_finale_4);
-	float x, y, z, cu_r;
-	int cu_n;
-	glm::vec3 cu_org;
 	// sound (self, cu_CHAN_VOICE, "boss2/pop2.wav", 1, cu_ATTN_NONE);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::boss2_pop2_wav, 1.0f, qk::ATTN_NONE);
 	// cu_org = self.origin;
-	cu_org = E (G->self)->origin;
+	glm::vec3 cu_org = E (G->self)->origin;
 	// for (z = 16; z <= 144; z += 96)
-	z = 16.0f;
-	for (;;)
+	float z = 16.0f;
+	while (frame.turn () && (z <= 144.0f))
 	{
-		frame.loop ();
-		if (!(z <= 144.0f))
-			break;
 		// for (x = -64; x <= 64; x += 32)
-		x = -64.0f;
-		for (;;)
+		float x = -64.0f;
+		while (frame.turn () && (x <= 64.0f))
 		{
-			frame.loop ();
-			if (!(x <= 64.0f))
-				break;
 			// for (y = -64; y <= 64; y += 32)
-			y = -64.0f;
-			for (;;)
+			float y = -64.0f;
+			while (frame.turn () && (y <= 64.0f))
 			{
-				frame.loop ();
-				if (!(y <= 64.0f))
-					break;
 				// self.origin_x = cu_org_x + x;
 				QSETF (G->self, fld::origin_x, 826880, cu_org.x + x);
 				// self.origin_y = cu_org_y + y;
@@ -366,7 +351,7 @@ void cu_shub_finale_4 ()
 				// self.origin_z = cu_org_z + z;
 				QSETF (G->self, fld::origin_z, 826886, cu_org.z + z);
 				// cu_r = random();
-				cu_r = qbi::random ();
+				float cu_r = qbi::random ();
 				// if (cu_r < 0.3)
 				if (cu_r < 0.300000012f)
 				{
@@ -422,7 +407,7 @@ void cu_shub_finale_4 ()
 		// makevectors(self.angles);
 		bi::makevectors (E (G->self)->angles);
 		// cu_n = spawn();
-		cu_n = bi::spawn ().ofs ();
+		int cu_n = bi::spawn ().ofs ();
 		// setmodel (cu_n, "progs/player.mdl");
 		bi::setmodel (Ent (cu_n), qstr::progs_player_mdl);
 		// cu_n.angles = self.angles;
@@ -494,17 +479,13 @@ void cu_shub_gibnearby ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_gibnearby);
-	int cu_head;
 	// cu_head = findradius(self.origin, 272);
 	// (Copper's own walk of the shared chain: one that blows up in it cuts the rest off, as in Copper)
 	SharedChain inRange (E (G->self)->origin, 272.0f);
-	cu_head = inRange.next ();
+	int cu_head = inRange.next ();
 	// while (cu_head)
-	for (;;)
+	while (frame.turn () && cu_head)
 	{
-		frame.loop ();
-		if (!cu_head)
-			break;
 		// if (cu_head.flags & cu_FL_MONSTER)
 		if ((float)((int)E (cu_head)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
@@ -519,11 +500,8 @@ void cu_shub_gibnearby ()
 	SharedChain packs (qc::cu_findradiusplus (E (G->self)->origin, 272.0f, fld::model, qstr::progs_backpack_mdl));
 	cu_head = packs.next ();
 	// while (cu_head)
-	for (;;)
+	while (frame.turn () && cu_head)
 	{
-		frame.loop ();
-		if (!cu_head)
-			break;
 		// remove(cu_head);
 		bi::remove (Ent (cu_head));
 		// cu_head = cu_head.chain;

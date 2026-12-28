@@ -185,7 +185,6 @@ void ad_setup_minionspace (Ent self, glm::vec3 ad_org, glm::vec3 ad_minspace, gl
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_minionspace);
-	int t0;
 	// if (!self.ad_minion_test) self.ad_minion_test = spawn();
 	if (!self->ad_minion_test)
 	{
@@ -198,7 +197,7 @@ void ad_setup_minionspace (Ent self, glm::vec3 ad_org, glm::vec3 ad_minspace, gl
 	// setmodel(self.ad_minion_test, ad_MODEL_EMPTY);
 	bi::setmodel (self->ad_minion_test, Str (G->ad_MODEL_EMPTY));
 	// self.ad_minion_test.skin = self.ad_minion_test.frame = 0;
-	t0 = self->ad_minion_test.ofs ();
+	int t0 = self->ad_minion_test.ofs ();
 	self->ad_minion_test.set (&qfields::frame, 0.0f);
 	Ent (t0).set (&qfields::skin, 0.0f);
 	// self.ad_minion_test.flags = 0;
@@ -255,8 +254,6 @@ float ad_find_minionspace (glm::vec3 ad_org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_find_minionspace);
-	float ad_foundclient;
-	int ad_minstuff;
 	// if (pointcontents(ad_org) != ad_CONTENT_EMPTY) return ad_FALSE;
 	if (bi::pointcontents (ad_org) != qk::CONTENT_EMPTY)
 	{
@@ -273,16 +270,13 @@ float ad_find_minionspace (glm::vec3 ad_org)
 		return 0.0f;
 	}
 	// ad_foundclient = ad_TRUE;
-	ad_foundclient = 1.0f;
+	float ad_foundclient = 1.0f;
 	// ad_minstuff = findradius(ad_org, ad_MONAI_RANGESUMMON);
 	RadiusList inRange (ad_org, qk::ad_MONAI_RANGESUMMON);
-	ad_minstuff = inRange.next ();
+	int ad_minstuff = inRange.next ();
 	// while (ad_minstuff) {
-	for (;;)
+	while (frame.turn () && ad_minstuff)
 	{
-		frame.loop ();
-		if (!ad_minstuff)
-			break;
 		// if (ad_minstuff.flags & ad_FL_CLIENT) {
 		if ((float)((int)E (ad_minstuff)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
@@ -335,7 +329,6 @@ void ad_Hatch_Egg ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Hatch_Egg);
 	const Ent self = game::self ();
-	int t1;
 	// if (self.state == ad_STATE_DISABLED) return;
 	if (self->state == qk::ad_STATE_DISABLED)
 	{
@@ -383,8 +376,7 @@ void ad_Hatch_Egg ()
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
 	// self.origin_z = self.origin_z + 8;
-	t1 = QCPP_ADDRESS (G->self, fld::origin_z, 473321);
-	QCPP_STOREP (t1, QI (self->origin.z + 8.0f));
+	QSETF (G->self, fld::origin_z, 473321, self->origin.z + 8.0f);
 	// droptofloor();
 	bi::droptofloor ();
 	// if (!ad_walkmove(0,0) || pointcontents(self.origin) == ad_CONTENT_SOLID) {
@@ -438,9 +430,6 @@ void ad_Create_Egg (Ent self, glm::vec3 ad_eggofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Create_Egg);
-	float t91;
-	float ad_egg_speed;
-	glm::vec3 ad_org, ad_dir, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -449,14 +438,14 @@ void ad_Create_Egg (Ent self, glm::vec3 ad_eggofs)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_eggofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_eggofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_eggofs);
 	// ad_egg_speed = self.ad_minion_throwspeed + (random() * self.ad_minion_throwextra);
-	ad_egg_speed = self->ad_minion_throwspeed + (qbi::random () * self->ad_minion_throwextra);
+	float ad_egg_speed = self->ad_minion_throwspeed + (qbi::random () * self->ad_minion_throwextra);
 	// ad_dir = (v_forward * ad_egg_speed) + (v_right * (ad_crandom()*self.ad_minion_throwside));
 	v0 = G->v_forward * ad_egg_speed;
-	t91 = qc::ad_crandom ();
-	ad_dir = v0 + (G->v_right * (t91 * self->ad_minion_throwside));
+	float t91 = qc::ad_crandom ();
+	glm::vec3 ad_dir = v0 + (G->v_right * (t91 * self->ad_minion_throwside));
 	// ad_Launch_Grenade(ad_org,ad_dir,'0 0 0',ad_CT_PROJ_MEGG);
 	qc::ad_Launch_Grenade (self, ad_org, ad_dir, glm::vec3 (0.0f, 0.0f, 0.0f), qk::ad_CT_PROJ_MEGG);
 	// ad_SUB_AttackFinished (2 + random());

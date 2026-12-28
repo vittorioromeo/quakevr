@@ -158,11 +158,8 @@ void stuffcmd (Ent client, Str s)
 	// b_temp1 = player_head;
 	G->b_temp1 = G->player_head;
 	// while(b_temp1)
-	for (;;)
+	while (frame.turn () && G->b_temp1)
 	{
-		frame.loop ();
-		if (!G->b_temp1)
-			break;
 		// if(b_temp1.classname == "botcam")
 		if (QCPP_SEQ (E (G->b_temp1)->classname, qstr::botcam))
 		{
@@ -196,11 +193,8 @@ void setspawnparms (Ent e)
 	// b_temp1 = player_head;
 	G->b_temp1 = G->player_head;
 	// while(b_temp1)
-	for (;;)
+	while (frame.turn () && G->b_temp1)
 	{
-		frame.loop ();
-		if (!G->b_temp1)
-			break;
 		// if(b_temp1.ishuman)
 		if (E (G->b_temp1)->ishuman != 0.0f)
 		{
@@ -232,11 +226,8 @@ void sprint (Ent client, Str s)
 	// b_temp1 = player_head;
 	G->b_temp1 = G->player_head;
 	// while(b_temp1)
-	for (;;)
+	while (frame.turn () && G->b_temp1)
 	{
-		frame.loop ();
-		if (!G->b_temp1)
-			break;
 		// if(b_temp1.classname == "botcam")
 		if (QCPP_SEQ (E (G->b_temp1)->classname, qstr::botcam))
 		{
@@ -268,11 +259,8 @@ void centerprint (Ent client, Str s)
 	// b_temp1 = player_head;
 	G->b_temp1 = G->player_head;
 	// while(b_temp1)
-	for (;;)
+	while (frame.turn () && G->b_temp1)
 	{
-		frame.loop ();
-		if (!G->b_temp1)
-			break;
 		// if(b_temp1.classname == "botcam")
 		if (QCPP_SEQ (E (G->b_temp1)->classname, qstr::botcam))
 		{
@@ -358,7 +346,6 @@ float botcam (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::botcam);
-	glm::vec3 v0;
 	// if(self.classname != "botcam")
 	if (QI (QCPP_SNE (self->classname, qstr::botcam)))
 	{
@@ -386,7 +373,7 @@ float botcam (Ent self)
 	// self.ammo_cells = self.enemy.ammo_cells;
 	self.set (&qfields::ammo_cells, E (self->enemy)->ammo_cells);
 	// self.view_ofs = self.enemy.view_ofs;
-	v0 = E (self->enemy)->view_ofs;
+	glm::vec3 v0 = E (self->enemy)->view_ofs;
 	self.set (&qfields::view_ofs, v0);
 	// self.health = self.enemy.health;
 	self.set (&qfields::health, E (self->enemy)->health);
@@ -504,9 +491,7 @@ void ClientFixRankings (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ClientFixRankings);
-	float t90;
 	float t1 = F (86398); // (read before written on a path: the VM's slot)
-	float cno, t0;
 	// if(self.switch_wallhug > time)
 	if (self->switch_wallhug > G->time)
 	{
@@ -518,18 +503,15 @@ void ClientFixRankings (Ent self)
 	// b_temp2 = nextent(world);
 	G->b_temp2 = Ent (bi::nextent (G->world).ofs ());
 	// cno = 0;
-	cno = 0.0f;
+	float cno = 0.0f;
 	// while (cno < max_clients)
-	for (;;)
+	while (frame.turn () && (cno < G->max_clients))
 	{
-		frame.loop ();
-		if (!(cno < G->max_clients))
-			break;
 		// if((!b_temp2.ishuman) && (active_clients & ClientBitFlag(cno)))
-		t0 = !E (G->b_temp2)->ishuman;
+		float t0 = !E (G->b_temp2)->ishuman;
 		if (QI (t0))
 		{
-			t90 = qc::ClientBitFlag (cno);
+			float t90 = qc::ClientBitFlag (cno);
 			t1 = (float)((int)G->active_clients & (int)t90);
 		}
 		if (t0 && t1)
@@ -551,12 +533,10 @@ void ClientInRankings ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ClientInRankings);
-	float t90;
 	const Ent self = game::self ();
-	float cno, t0;
 	int t1 = I (86398); // (read before written on a path: the VM's slot)
 	// cno = self.colormap - 1;
-	cno = self->colormap - 1.0f;
+	float cno = self->colormap - 1.0f;
 	// BotInvalidClientNo (cno);
 	qc::BotInvalidClientNo (cno);
 	// if(player_head)
@@ -577,10 +557,9 @@ void ClientInRankings ()
 		// b_temp2 = phys_head;
 		G->b_temp2 = G->phys_head;
 		// while (b_temp2 != world && b_temp2.owner != self)
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
-			t0 = G->b_temp2 != G->world;
+			float t0 = G->b_temp2 != G->world;
 			if (QI (t0))
 			{
 				t1 = QI (E (G->b_temp2)->owner != G->self);
@@ -602,7 +581,7 @@ void ClientInRankings ()
 		return;
 	}
 	// active_clients = active_clients | ClientBitFlag(cno);
-	t90 = qc::ClientBitFlag (cno);
+	float t90 = qc::ClientBitFlag (cno);
 	G->active_clients = (float)((int)G->active_clients | (int)t90);
 	// self.b_clientno = cno;
 	self.set (&qfields::b_clientno, cno);
@@ -618,7 +597,6 @@ void ClientDisconnected (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ClientDisconnected);
-	float t90;
 	// if(player_head == self)
 	if (G->player_head == self)
 	{
@@ -638,7 +616,7 @@ void ClientDisconnected (Ent self)
 		self->_last.set (&qfields::_next, self->_next);
 	}
 	// active_clients = active_clients - (active_clients & ClientBitFlag(self.b_clientno));
-	t90 = qc::ClientBitFlag (self->b_clientno);
+	float t90 = qc::ClientBitFlag (self->b_clientno);
 	G->active_clients = G->active_clients - (float)((int)G->active_clients & (int)t90);
 	// };
 }
@@ -792,7 +770,6 @@ void BotSayTeam (Ent self, Str h)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotSayTeam);
-	int t;
 	// if(!teamplay)
 	if (!QI (G->teamplay))
 	{
@@ -800,13 +777,10 @@ void BotSayTeam (Ent self, Str h)
 		return;
 	}
 	// t = player_head;
-	t = G->player_head.ofs ();
+	int t = G->player_head.ofs ();
 	// while(t)
-	for (;;)
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		// if(t.team == self.team)
 		if (E (t)->team == self->team)
 		{
@@ -841,18 +815,13 @@ void BotInit ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotInit);
-	float numents;
-	int ent, fisent;
 	// entity ent = nextent(world);
-	ent = bi::nextent (G->world).ofs ();
+	int ent = bi::nextent (G->world).ofs ();
 	// max_clients = 0;
 	G->max_clients = 0.0f;
 	// while(ent != world)
-	for (;;)
+	while (frame.turn () && (ent != G->world.ofs ()))
 	{
-		frame.loop ();
-		if (!(ent != G->world.ofs ()))
-			break;
 		// max_clients = max_clients + 1;
 		G->max_clients = G->max_clients + 1.0f;
 		// ent = nextent(ent);
@@ -868,15 +837,12 @@ void BotInit ()
 	// ent = nextent(world);
 	ent = bi::nextent (G->world).ofs ();
 	// entity fisent = world;
-	fisent = G->world.ofs ();
+	int fisent = G->world.ofs ();
 	// float numents = 0;
-	numents = 0.0f;
+	float numents = 0.0f;
 	// while (numents < max_clients)
-	for (;;)
+	while (frame.turn () && (numents < G->max_clients))
 	{
-		frame.loop ();
-		if (!(numents < G->max_clients))
-			break;
 		// phys_head = spawn();
 		G->phys_head = Ent (bi::spawn ().ofs ());
 		// if(fisent)
@@ -1097,32 +1063,25 @@ float FindAnotherColor (float tcolor)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::FindAnotherColor);
-	float bestbet, pcount, bestp, scolor;
 	// float scolor = 0;
-	scolor = 0.0f;
+	float scolor = 0.0f;
 	// bestbet = -1;
-	bestbet = -1.0f;
+	float bestbet = -1.0f;
 	// bestp = 16;
-	bestp = 16.0f;
+	float bestp = 16.0f;
 	// while(scolor < 14)
-	for (;;)
+	while (frame.turn () && (scolor < 14.0f))
 	{
-		frame.loop ();
-		if (!(scolor < 14.0f))
-			break;
 		// if(scolor != tcolor)
 		if (scolor != tcolor)
 		{
 			// b_temp2 = player_head;
 			G->b_temp2 = G->player_head;
 			// pcount = 0;
-			pcount = 0.0f;
+			float pcount = 0.0f;
 			// while(b_temp2 != world)
-			for (;;)
+			while (frame.turn () && (G->b_temp2 != G->world))
 			{
-				frame.loop ();
-				if (!(G->b_temp2 != G->world))
-					break;
 				// if(b_temp2.team == scolor + 1)
 				if (E (G->b_temp2)->team == (scolor + 1.0f))
 				{
@@ -1152,11 +1111,8 @@ float FindAnotherColor (float tcolor)
 		// bestbet = tcolor;
 		bestbet = tcolor;
 		// while (bestbet == tcolor)
-		for (;;)
+		while (frame.turn () && (bestbet == tcolor))
 		{
-			frame.loop ();
-			if (!(bestbet == tcolor))
-				break;
 			// bestbet = floor(random() * 13);
 			bestbet = qbi::floor (qbi::random () * 13.0f);
 		}
@@ -1171,17 +1127,13 @@ Ent GetClientEntity (float num)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::GetClientEntity);
-	int upsy;
 	// upsy = world;
-	upsy = G->world.ofs ();
+	int upsy = G->world.ofs ();
 	// num = num + 1;
 	num = num + 1.0f;
 	// while (num > 0)
-	for (;;)
+	while (frame.turn () && (num > 0.0f))
 	{
-		frame.loop ();
-		if (!(num > 0.0f))
-			break;
 		// num = num - 1;
 		num = num - 1.0f;
 		// upsy = nextent(upsy);
@@ -1197,14 +1149,10 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotConnect);
-	float t92, t93;
-	int t90, t91;
-	float f;
-	int h, uself;
 	// f = ClientNextAvailable();
-	f = qc::ClientNextAvailable ();
+	float f = qc::ClientNextAvailable ();
 	// uself = self;
-	uself = G->self.ofs ();
+	int uself = G->self.ofs ();
 	// if(f == -1)
 	if (f == -1.0f)
 	{
@@ -1231,14 +1179,14 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	if (whatbot != 0.0f)
 	{
 		// self.netname = BotName(whatbot);
-		t90 = qc::BotName (game::self (), whatbot).id ();
+		int t90 = qc::BotName (game::self (), whatbot).id ();
 		game::self ().set (&qfields::netname, game::Str (t90));
 		// else
 		// self.netname = PickARandomName();
 	}
 	else
 	{
-		t91 = qc::PickARandomName (game::self ()).id ();
+		int t91 = qc::PickARandomName (game::self ()).id ();
 		game::self ().set (&qfields::netname, game::Str (t91));
 		// whatskill = rint(whatskill);
 	}
@@ -1264,7 +1212,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 		if (whichteam != 0.0f)
 		{
 			// self.b_pants = FindAnotherColor(uself.team - 1);
-			t92 = qc::FindAnotherColor (E (uself)->team - 1.0f);
+			float t92 = qc::FindAnotherColor (E (uself)->team - 1.0f);
 			game::self ().set (&qfields::b_pants, t92);
 			// else
 			// self.b_pants = uself.team - 1;
@@ -1291,7 +1239,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 	// PutClientInServer();
 	qc::PutClientInServer ();
 	// active_clients = active_clients | ClientBitFlag(f);
-	t93 = qc::ClientBitFlag (f);
+	float t93 = qc::ClientBitFlag (f);
 	G->active_clients = (float)((int)G->active_clients | (int)t93);
 	// f = ClientBitFlag(self.b_num - 1);
 	f = qc::ClientBitFlag (E (G->self)->b_num - 1.0f);
@@ -1314,7 +1262,7 @@ void BotConnect (float whichteam, float whatbot, float whatskill)
 		                           (int)(E (G->self)->b_skill * f));
 		// h = ftos(current_bots);
 	}
-	h = bi::ftos (G->current_bots).id ();
+	int h = bi::ftos (G->current_bots).id ();
 	// cvar_set("scratch1", h);
 	bi::cvar_set (qstr::scratch1, Str (h));
 	// h = ftos(saved_skills1);
@@ -1335,18 +1283,16 @@ void BotDisconnect (Ent bot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotDisconnect);
-	float t90, t91;
-	int h;
 	// uself = self;
 	// self = bot;
 	const SelfScope selfScope (bot);
 	// bot_count = bot_count - 1;
 	G->bot_count = G->bot_count - 1.0f;
 	// current_bots = current_bots - (current_bots & ClientBitFlag(self.b_num - 1));
-	t90 = qc::ClientBitFlag (E (G->self)->b_num - 1.0f);
+	float t90 = qc::ClientBitFlag (E (G->self)->b_num - 1.0f);
 	G->current_bots = G->current_bots - (float)((int)G->current_bots & (int)t90);
 	// h = ftos(current_bots);
-	h = bi::ftos (G->current_bots).id ();
+	int h = bi::ftos (G->current_bots).id ();
 	// cvar_set("scratch1", h);
 	bi::cvar_set (qstr::scratch1, Str (h));
 	// ClientDisconnect();
@@ -1381,7 +1327,7 @@ void BotDisconnect (Ent bot)
 		// UpdateClient(self);
 		qc::UpdateClient (G->self);
 		// active_clients = active_clients - (active_clients & ClientBitFlag(self.b_clientno));
-		t91 = qc::ClientBitFlag (E (G->self)->b_clientno);
+		float t91 = qc::ClientBitFlag (E (G->self)->b_clientno);
 		G->active_clients = G->active_clients - (float)((int)G->active_clients & (int)t91);
 		// self.b_clientno = -1;
 		game::self ().set (&qfields::b_clientno, -1.0f);
@@ -1395,16 +1341,14 @@ void BotInvalidClientNo (float clientno)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotInvalidClientNo);
-	float t90, t91;
 	const Ent self = game::self ();
-	int bot;
 	// bot = GetClientEntity(clientno);
-	bot = qc::GetClientEntity (clientno).ofs ();
+	int bot = qc::GetClientEntity (clientno).ofs ();
 	// if(bot.b_clientno > 0)
 	if (E (bot)->b_clientno > 0.0f)
 	{
 		// if(active_clients & ClientBitFlag(self.b_clientno))
-		t90 = qc::ClientBitFlag (self->b_clientno);
+		float t90 = qc::ClientBitFlag (self->b_clientno);
 		if ((float)((int)G->active_clients & (int)t90) != 0.0f)
 		{
 			// bot.b_clientno = -1;
@@ -1412,7 +1356,7 @@ void BotInvalidClientNo (float clientno)
 			// BotDisconnect(bot);
 			qc::BotDisconnect (Ent (bot));
 			// active_clients = active_clients | ClientBitFlag(self.b_clientno);
-			t91 = qc::ClientBitFlag (self->b_clientno);
+			float t91 = qc::ClientBitFlag (self->b_clientno);
 			G->active_clients = (float)((int)G->active_clients | (int)t91);
 			// BotConnect(0, bot.b_num, bot.b_skill);
 			qc::BotConnect (0.0f, E (bot)->b_num, E (bot)->b_skill);
@@ -1428,8 +1372,6 @@ void LoadWaypoint ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::LoadWaypoint);
-	float r;
-	int tep;
 	glm::vec3 org;
 	// org_x = cvar_hget(cvarh_saved1);
 	org.x = qbi::cvar_hget (G->cvarh_saved1);
@@ -1438,9 +1380,9 @@ void LoadWaypoint ()
 	// org_z = cvar_hget(cvarh_saved3);
 	org.z = qbi::cvar_hget (G->cvarh_saved3);
 	// tep = make_waypoint(org);
-	tep = qc::make_waypoint (org).ofs ();
+	int tep = qc::make_waypoint (org).ofs ();
 	// r = cvar_hget(cvarh_saved4);
-	r = qbi::cvar_hget (G->cvarh_saved4);
+	float r = qbi::cvar_hget (G->cvarh_saved4);
 	// tep.b_aiflags = floor(r / 4);
 	Ent (tep).set (&qfields::b_aiflags, qbi::floor (r / 4.0f));
 	// tep.b_pants = cvar_hget(cvarh_scratch1);
@@ -1557,8 +1499,6 @@ void WaypointWatch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WaypointWatch);
-	float bigboobs;
-	int h;
 	// if(framecount < 4)
 	if (G->framecount < 4.0f)
 	{
@@ -1575,7 +1515,7 @@ void WaypointWatch ()
 	if (G->waypoint_mode != qk::WM_UNINIT)
 	{
 		// bigboobs = cvar_hget(cvarh_saved4);
-		bigboobs = qbi::cvar_hget (G->cvarh_saved4);
+		float bigboobs = qbi::cvar_hget (G->cvarh_saved4);
 		// if(bigboobs != 0)
 		if (!(bigboobs != 0.0f))
 		{
@@ -1593,7 +1533,7 @@ void WaypointWatch ()
 			// FixWaypoints();
 			qc::FixWaypoints ();
 			// h = ftos(b_options);
-			h = bi::ftos (G->b_options).id ();
+			int h = bi::ftos (G->b_options).id ();
 			// cvar_set("saved1", h);
 			bi::cvar_set (qstr::saved1, Str (h));
 			// cvar_set("saved4", "0");
@@ -1654,8 +1594,6 @@ void BotFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotFrame);
-	float t90;
-	float num;
 	// sv_maxspeed = cvar_hget(cvarh_sv_maxspeed);
 	G->sv_maxspeed = qbi::cvar_hget (G->cvarh_sv_maxspeed);
 	// sv_gravity = cvar_hget(cvarh_sv_gravity);
@@ -1671,18 +1609,15 @@ void BotFrame ()
 	// self = nextent(world);
 	G->self = Ent (bi::nextent (G->world).ofs ());
 	// num = 0;
-	num = 0.0f;
+	float num = 0.0f;
 	// while (num < max_clients)
-	for (;;)
+	while (frame.turn () && (num < G->max_clients))
 	{
-		frame.loop ();
-		if (!(num < G->max_clients))
-			break;
 		// if(self.ishuman == FALSE)
 		if (E (G->self)->ishuman == 0.0f)
 		{
 			// if(active_clients & ClientBitFlag(num))
-			t90 = qc::ClientBitFlag (num);
+			float t90 = qc::ClientBitFlag (num);
 			if ((float)((int)G->active_clients & (int)t90) != 0.0f)
 			{
 				// frik_obstacles();

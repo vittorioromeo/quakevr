@@ -865,9 +865,8 @@ void cu_target_secret_check (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_secret_check);
-	int cu_w;
 	// cu_w = find(world, target, self.targetname);
-	cu_w = bi::find (G->world, fld::target, self->targetname).ofs ();
+	int cu_w = bi::find (G->world, fld::target, self->targetname).ofs ();
 	// if (cu_w)
 	if (cu_w)
 	{
@@ -1198,7 +1197,6 @@ void cu_hurt_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hurt_touch);
-	float t0, t1;
 	// if (self.cu_customflags & cu_CFL_LOCKED)
 	if ((float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
@@ -1230,8 +1228,8 @@ void cu_hurt_touch ()
 		return;
 	}
 	// if ((self.spawnflags & 8) && (other.flags & cu_FL_MONSTER))
-	t0 = (float)((int)E (G->self)->spawnflags & (int)8.0f);
-	t1 = t0 != 0.0f;
+	float t0 = (float)((int)E (G->self)->spawnflags & (int)8.0f);
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
@@ -1372,9 +1370,6 @@ void cu_trigger_push_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_push_touch);
-	float t90;
-	float cu_overspeed;
-	glm::vec3 cu_suck;
 	// if (other.movetype == cu_MOVETYPE_NOCLIP)
 	if (E (G->other)->movetype == qk::MOVETYPE_NOCLIP)
 	{
@@ -1412,12 +1407,12 @@ void cu_trigger_push_touch (Ent self)
 		if (self->speed2 > 0.0f)
 		{
 			// cu_overspeed = (other.velocity * self.movedir) - self.speed2;
-			cu_overspeed = qdot (E (G->other)->velocity, self->movedir) - self->speed2;
+			float cu_overspeed = qdot (E (G->other)->velocity, self->movedir) - self->speed2;
 			// if (cu_overspeed < 0)
 			if (cu_overspeed < 0.0f)
 			{
 				// other.velocity += cu_min(cu_overspeed * -1, self.speed) * self.movedir;
-				t90 = qc::cu_min (cu_overspeed * -1.0f, self->speed);
+				float t90 = qc::cu_min (cu_overspeed * -1.0f, self->speed);
 				G->other.set (&qfields::velocity, E (G->other)->velocity + (t90 * self->movedir));
 			}
 			// else
@@ -1454,7 +1449,7 @@ void cu_trigger_push_touch (Ent self)
 		{
 			// cu_suck = cu_BoundsCenter(self) - other.origin;
 			QSETV (OFS_RETURN, qc::cu_BoundsCenter (self));
-			cu_suck = QV (OFS_RETURN) - E (G->other)->origin;
+			glm::vec3 cu_suck = QV (OFS_RETURN) - E (G->other)->origin;
 			// cu_suck -= self.movedir * (cu_suck * self.movedir);
 			cu_suck = cu_suck - (self->movedir * qdot (cu_suck, self->movedir));
 			// other.velocity += cu_suck * self.speed * 0.1;
@@ -1475,17 +1470,15 @@ void cu_trigger_push_find (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_push_find);
-	int cu_n;
-	glm::vec3 v0;
 	// cu_n = find(world, targetname, self.target);
-	cu_n = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int cu_n = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// if (!cu_n) return;
 	if (!cu_n)
 	{
 		return;
 	}
 	// self.movedir = normalize(cu_n.origin - cu_BoundsCenter(self));
-	v0 = E (cu_n)->origin;
+	glm::vec3 v0 = E (cu_n)->origin;
 	self.set (&qfields::movedir, qbi::normalize (v0 - qc::cu_BoundsCenter (self)));
 	// }
 }
@@ -1556,8 +1549,6 @@ void cu_trigger_monsterjump_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_monsterjump_touch);
-	float t90;
-	glm::vec3 cu_dir;
 	// if (self.cu_customflags & cu_CFL_LOCKED) return;
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
@@ -1638,7 +1629,7 @@ void cu_trigger_monsterjump_touch (Ent self)
 			return;
 		}
 		// cu_dir = other.enemy.origin - other.origin;
-		cu_dir = E (E (G->other)->enemy)->origin - E (G->other)->origin;
+		glm::vec3 cu_dir = E (E (G->other)->enemy)->origin - E (G->other)->origin;
 		// cu_dir_z = 0;
 		cu_dir.z = 0.0f;
 		// cu_dir = normalize(cu_dir);
@@ -1697,7 +1688,7 @@ void cu_trigger_monsterjump_touch (Ent self)
 			// other.flags = cu_not(other.flags, cu_FL_ONGROUND);
 		}
 	}
-	t90 = qc::cu_not (E (G->other)->flags, qk::FL_ONGROUND);
+	float t90 = qc::cu_not (E (G->other)->flags, qk::FL_ONGROUND);
 	G->other.set (&qfields::flags, t90);
 	// other.velocity_z = self.height;
 	QSETF (G->other, fld::velocity_z, 803358, self->height);

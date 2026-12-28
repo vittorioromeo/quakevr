@@ -37,21 +37,19 @@ glm::vec3 MG_func_bob_GetPositionForAngle (Ent self, float an)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_bob_GetPositionForAngle);
-	float dd, ddc;
-	glm::vec3 offs;
 	// self.count += (an);
 	self.set (&qfields::count, self->count + an);
 	// self.count = MG_mod(self.count, 360);
 	self.set (&qfields::count, qc::MG_mod (self->count, 360.0f));
 	// float dd = MG_sin(self.count);
-	dd = qc::MG_sin (self->count);
+	float dd = qc::MG_sin (self->count);
 	// vector offs = self.dest * dd;
-	offs = self->dest * dd;
+	glm::vec3 offs = self->dest * dd;
 	// if(self.dest2)
 	if (!qvnot (self->dest2))
 	{
 		// float ddc = MG_cos(self.count);
-		ddc = qc::MG_cos (self->count);
+		float ddc = qc::MG_cos (self->count);
 		// offs+= (self.dest2 * ddc);
 		offs = offs + (self->dest2 * ddc);
 	}
@@ -81,9 +79,8 @@ void MG_func_bob_tick (Ent self, float dt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_bob_tick);
-	glm::vec3 offs;
 	// vector offs = MG_func_bob_GetPositionForAngle(self.avelocity_x * dt);
-	offs = qc::MG_func_bob_GetPositionForAngle (self, self->avelocity.x * dt);
+	glm::vec3 offs = qc::MG_func_bob_GetPositionForAngle (self, self->avelocity.x * dt);
 	// setorigin(self, offs);
 	bi::setorigin (self, offs);
 	// }
@@ -94,11 +91,10 @@ void MG_func_bob_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_bob_think);
-	glm::vec3 offs, diff;
 	// vector offs = MG_func_bob_GetPositionForAngle(self.avelocity_x * FUNC_BOB_THINKINTERVAL);
-	offs = qc::MG_func_bob_GetPositionForAngle (self, self->avelocity.x * 0.0500000007f);
+	glm::vec3 offs = qc::MG_func_bob_GetPositionForAngle (self, self->avelocity.x * 0.0500000007f);
 	// vector diff = offs - self.origin;
-	diff = offs - self->origin;
+	glm::vec3 diff = offs - self->origin;
 	// self.velocity = diff * (1/FUNC_BOB_THINKINTERVAL);
 	self.set (&qfields::velocity, diff * 20.0f);
 	// self.nextthink = self.ltime + FUNC_BOB_THINKINTERVAL;

@@ -256,8 +256,6 @@ void VR_AD_RemoveAttachments (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_RemoveAttachments);
-	float i;
-	int a, b, c, x;
 	// if(!(e.flags & FL_MONSTER))
 	if (!QI ((float)((int)E (e)->flags & (int)qk::FL_MONSTER)))
 	{
@@ -265,22 +263,19 @@ void VR_AD_RemoveAttachments (Ent e)
 		return;
 	}
 	// entity a = e.ad_attachment, b = e.ad_attachment2, c = e.ad_attachment3;
-	a = E (e)->ad_attachment.ofs ();
-	b = E (e)->ad_attachment2.ofs ();
-	c = E (e)->ad_attachment3.ofs ();
+	int a = E (e)->ad_attachment.ofs ();
+	int b = E (e)->ad_attachment2.ofs ();
+	int c = E (e)->ad_attachment3.ofs ();
 	// e.ad_attachment = e.ad_attachment2 = e.ad_attachment3 = world;
 	e.set (&qfields::ad_attachment3, G->world);
 	e.set (&qfields::ad_attachment2, G->world);
 	e.set (&qfields::ad_attachment, G->world);
 	// for(float i = 0; i < 3; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 3.0f))
 	{
-		frame.loop ();
-		if (!(i < 3.0f))
-			break;
 		// entity x = i == 0 ? a : (i == 1 ? b : c);
-		x = i == 0.0f ? a : (i == 1.0f ? b : c);
+		int x = i == 0.0f ? a : (i == 1.0f ? b : c);
 		// if(x != world && x != e && !(x.flags & (FL_CLIENT | FL_MONSTER)))
 		if ((x != G->world.ofs ()) && (x != e.ofs ()) && !(float)((int)E (x)->flags & (int)40.0f))
 		{
@@ -298,7 +293,6 @@ float AD_BreakKind (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_BreakKind);
-	float s;
 	// if(e.ad_classgroup != ad_CG_BREAKABLE || (e.ad_classtype != ad_CT_FUNCBREAK && e.ad_classtype != ad_CT_FUNCBREAKMDL))
 	if (E (e)->ad_classgroup != qk::ad_CG_BREAKABLE ||
 	    (E (e)->ad_classtype != qk::ad_CT_FUNCBREAK && E (e)->ad_classtype != qk::ad_CT_FUNCBREAKMDL))
@@ -307,7 +301,7 @@ float AD_BreakKind (Ent e)
 		return qk::VR_PROPK_NONE;
 	}
 	// float s = e.style;
-	s = E (e)->style;
+	float s = E (e)->style;
 	// if(s == ad_BTYPE_GLASS || s == ad_BTYPE_CERAMIC)
 	if ((s == qk::ad_BTYPE_GLASS) || (s == qk::ad_BTYPE_CERAMIC))
 	{
@@ -348,7 +342,6 @@ float VR_AD_DamageOurs (Ent targ, Ent inflictor, Ent attacker, float damage, flo
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_DamageOurs);
-	float type, oldOurs;
 	// if(AD_Run(targ))
 	if (qc::AD_Run (targ) != 0.0f)
 	{
@@ -362,7 +355,7 @@ float VR_AD_DamageOurs (Ent targ, Ent inflictor, Ent attacker, float damage, flo
 		return 1.0f;
 	}
 	// float type = targ.armortype;
-	type = E (targ)->armortype;
+	float type = E (targ)->armortype;
 	// if(checkarmor == ad_NOARMOR)
 	if (checkarmor == qk::ad_NOARMOR)
 	{
@@ -370,7 +363,7 @@ float VR_AD_DamageOurs (Ent targ, Ent inflictor, Ent attacker, float damage, flo
 		targ.set (&qfields::armortype, 0.0f);
 	}
 	// float oldOurs = vr_ad_ourdamage;
-	oldOurs = G->vr_ad_ourdamage;
+	float oldOurs = G->vr_ad_ourdamage;
 	// vr_ad_ourdamage = TRUE; // (AD's code applied its ammo resistance already: AD_Resist)
 	G->vr_ad_ourdamage = 1.0f;
 	// T_Damage(targ, inflictor, attacker, damage);
@@ -445,7 +438,6 @@ float AD_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_Damage);
-	float alive, before, oldMelee, take, t0, t1;
 	// if(!targ.takedamage)
 	if (!QI (E (targ)->takedamage))
 	{
@@ -453,8 +445,8 @@ float AD_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 		return 0.0f;
 	}
 	// if((attacker.flags & FL_CLIENT) && (targ.flags & FL_MONSTER))
-	t0 = (float)((int)E (attacker)->flags & (int)qk::FL_CLIENT);
-	t1 = t0 != 0.0f;
+	float t0 = (float)((int)E (attacker)->flags & (int)qk::FL_CLIENT);
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = (float)((int)E (targ)->flags & (int)qk::FL_MONSTER);
@@ -468,11 +460,11 @@ float AD_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 	// VR_Motion_Hit(targ, attacker, damage, isVRMelee);
 	qc::VR_Motion_Hit (targ, attacker, damage, isVRMelee);
 	// float alive = targ.health > 0;
-	alive = E (targ)->health > 0.0f;
+	float alive = E (targ)->health > 0.0f;
 	// float before = targ.health;
-	before = E (targ)->health;
+	float before = E (targ)->health;
 	// float oldMelee = vr_ad_melee;
-	oldMelee = G->vr_ad_melee;
+	float oldMelee = G->vr_ad_melee;
 	// vr_ad_melee = isVRMelee;
 	G->vr_ad_melee = isVRMelee;
 	// ad_T_Damage(targ, inflictor, attacker, damage, ad_DAMARMOR);
@@ -484,7 +476,7 @@ float AD_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 	    (qc::getVRMeleeBloodlust () == qk::QVR_MELEEBLOODLUST_ENABLED))
 	{
 		// float take = before - targ.health;
-		take = before - E (targ)->health;
+		float take = before - E (targ)->health;
 		// if(targ.health <= 0)
 		if (E (targ)->health <= 0.0f)
 		{
@@ -846,8 +838,6 @@ void AD_PlayerPostThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_PlayerPostThink);
-	float t90;
-	int fire;
 	// if(!vr_ad_data)
 	if (!QI (G->vr_ad_data))
 	{
@@ -858,7 +848,7 @@ void AD_PlayerPostThink ()
 	if (E (G->self)->ad_mega_health <= 0.0f)
 	{
 		// self.ad_mega_health = VR_MegaHealthCap(self);
-		t90 = qc::VR_MegaHealthCap (G->self);
+		float t90 = qc::VR_MegaHealthCap (G->self);
 		game::self ().set (&qfields::ad_mega_health, t90);
 	}
 	// AD_ArtifactsTick(); // (any map: AD's artifacts' time, the HUD's readings; vr_ad_items.qc)
@@ -916,7 +906,7 @@ void AD_PlayerPostThink ()
 	if (QI (QCPP_SNE (E (G->self)->ad_target2, qstr::empty)))
 	{
 		// string fire = self.ad_target2;
-		fire = E (G->self)->ad_target2.id ();
+		int fire = E (G->self)->ad_target2.id ();
 		// self.ad_target2 = "";
 		game::self ().set (&qfields::ad_target2, qstr::empty);
 		// ad_trigger_strs(fire, self);
@@ -1070,7 +1060,6 @@ void AD_ItemTaken (Ent xItem)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ItemTaken);
-	int t0;
 	// if(xItem.ad_touch2 == ad_BackpackTouch) return; // AD support: AD-owned bags keep their own respawn state
 	if (E (xItem)->ad_touch2 == game::Fn (fnum::ad_BackpackTouch))
 	{
@@ -1090,7 +1079,7 @@ void AD_ItemTaken (Ent xItem)
 		// if(xItem.ad_respawn_count == 0) xItem.spawnflags = xItem.spawnflags - VR_SF_Bit(VR_RULES_AD, VR_SF_ITEM_RESPAWN);
 		if (E (xItem)->ad_respawn_count == 0.0f)
 		{
-			t0 = QI (E (xItem)->spawnflags);
+			int t0 = QI (E (xItem)->spawnflags);
 			t0 = QI (QF (t0) - qc::VR_SF_Bit (qk::VR_RULES_AD, qk::VR_SF_ITEM_RESPAWN));
 			xItem.set (&qfields::spawnflags, QF (t0));
 		}
@@ -1220,7 +1209,6 @@ void AD_ParmSet (float i, float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ParmSet);
-	float k, code, t0;
 	// if(i == 0) { parm8 = xWid; parm23 = 0; parm31 = 0; parm41 = 0; }
 	switch (qcpp_case (i))
 	{
@@ -1281,13 +1269,13 @@ void AD_ParmSet (float i, float xWid)
 			// float k = pow(8, i);
 			break;
 	}
-	k = bi::pow (8.0f, i);
+	float k = bi::pow (8.0f, i);
 	// float code = floor(parm64 / k) - floor(parm64 / (k * 8)) * 8;
 	F (OFS_RETURN) = qbi::floor (G->parm64 / k);
 	F (OFS_PARM0) = G->parm64 / (k * 8.0f);
-	t0 = F (OFS_RETURN);
+	float t0 = F (OFS_RETURN);
 	QCPP_BUILTIN (616709, 1, 33); // floor
-	code = t0 - (F (OFS_RETURN) * 8.0f);
+	float code = t0 - (F (OFS_RETURN) * 8.0f);
 	// parm64 = parm64 - code * k;
 	G->parm64 = G->parm64 - (code * k);
 	// };
@@ -1529,7 +1517,6 @@ void AD_DecodeLevelParms ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_DecodeLevelParms);
-	float value, t0;
 	// if(!AD_Rules())
 	if (!QI (qc::AD_Rules ()))
 	{
@@ -1578,7 +1565,7 @@ void AD_DecodeLevelParms ()
 		                                             : qbi::max_ (G->parm6, E (G->world)->ammo_rockets);
 	}
 	// if(world.ammo_cells || (world.currentammo && parm7 > 0)) parm7 = world.currentammo ? world.ammo_cells : max(parm7, world.ammo_cells);
-	t0 = E (G->world)->ammo_cells;
+	float t0 = E (G->world)->ammo_cells;
 	if (t0 || (t0 != 0.0f) || (E (G->world)->currentammo && (G->parm7 > 0.0f)))
 	{
 		G->parm7 = E (G->world)->currentammo != 0.0f ? E (G->world)->ammo_cells
@@ -1596,9 +1583,9 @@ void AD_DecodeLevelParms ()
 		// parm1 = parm1 - (parm1 & (IT_ARMOR1 | IT_ARMOR2 | IT_ARMOR3));
 		G->parm1 = G->parm1 - (float)((int)G->parm1 & (int)57344.0f);
 		// float value = world.armortype == 1 ? ad_ARMOR_GRN_VALUE : world.armortype == 2 ? ad_ARMOR_YEL_VALUE : ad_ARMOR_RED_VALUE;
-		value = E (G->world)->armortype == 1.0f
-		            ? qk::ad_ARMOR_GRN_VALUE
-		            : (E (G->world)->armortype == 2.0f ? qk::ad_ARMOR_YEL_VALUE : qk::ad_ARMOR_RED_VALUE);
+		float value = E (G->world)->armortype == 1.0f
+		                  ? qk::ad_ARMOR_GRN_VALUE
+		                  : (E (G->world)->armortype == 2.0f ? qk::ad_ARMOR_YEL_VALUE : qk::ad_ARMOR_RED_VALUE);
 		// parm1 = parm1 | (world.armortype == 1 ? IT_ARMOR1 : world.armortype == 2 ? IT_ARMOR2 : IT_ARMOR3);
 		G->parm1 = (float)((int)G->parm1 | (int)(E (G->world)->armortype == 1.0f
 		                                             ? qk::IT_ARMOR1
@@ -1681,7 +1668,7 @@ float AD_ChangelevelTouch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ChangelevelTouch);
-	float n, ternary, ternary_77501, ternary_77502, ternary_77503;
+	float ternary, ternary_77501, ternary_77502, ternary_77503;
 	// if(!AD_Rules())
 	if (!QI (qc::AD_Rules ()))
 	{
@@ -1712,7 +1699,7 @@ float AD_ChangelevelTouch (Ent self)
 	{
 		ternary = 0.0f;
 	}
-	n = ternary;
+	float n = ternary;
 	// ad_update_configflag(ad_SVR_SPAWN_BIT1, n & 1 ? TRUE : FALSE);
 	if ((float)((int)n & (int)1.0f) != 0.0f)
 	{
@@ -1754,9 +1741,8 @@ void AD_SyncActivator ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_SyncActivator);
-	float t0;
 	// if(vr_ad_data && !(activator.flags & FL_CLIENT) && (ad_activator.flags & FL_CLIENT))
-	t0 = (G->vr_ad_data != 0.0f) && !(float)((int)E (G->activator)->flags & (int)qk::FL_CLIENT);
+	float t0 = (G->vr_ad_data != 0.0f) && !(float)((int)E (G->activator)->flags & (int)qk::FL_CLIENT);
 	if ((G->vr_ad_data && t0) && (float)((int)E (G->ad_activator)->flags & (int)qk::FL_CLIENT))
 	{
 		// activator = ad_activator;
@@ -1770,9 +1756,8 @@ void AD_ShareActivator ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ShareActivator);
-	float t0;
 	// if(vr_ad_data && (activator.flags & FL_CLIENT))
-	t0 = G->vr_ad_data != 0.0f;
+	float t0 = G->vr_ad_data != 0.0f;
 	if (QI (t0))
 	{
 		t0 = (float)((int)E (G->activator)->flags & (int)qk::FL_CLIENT);
@@ -1833,9 +1818,8 @@ float AD_ProjectileRules ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ProjectileRules);
-	float mode;
 	// float mode = cvar_hget(cvarh_vr_ad_projectiles);
-	mode = qbi::cvar_hget (G->cvarh_vr_ad_projectiles);
+	float mode = qbi::cvar_hget (G->cvarh_vr_ad_projectiles);
 	// if(mode == 1 || !cvar_hget(cvarh_vr_ad_mounted))
 	if (mode == 1.0f || !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
 	{
@@ -1866,7 +1850,6 @@ float AD_MonsterSpeed (float idSpeed, float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_MonsterSpeed);
-	float s;
 	// if(!AD_ProjectileRules())
 	if (!QI (qc::AD_ProjectileRules ()))
 	{
@@ -1874,7 +1857,7 @@ float AD_MonsterSpeed (float idSpeed, float kind)
 		return idSpeed;
 	}
 	// float s = skill;
-	s = G->skill;
+	float s = G->skill;
 	// if(kind == AD_PROJ_HKNIGHT) return ad_SPEED_HKSPIKE + s * ad_SPEED_HKSKILL;
 	if (kind == qk::AD_PROJ_HKNIGHT)
 	{
@@ -1906,16 +1889,14 @@ void AD_FirePellets (Ent self, float xHand, float shotcount, glm::vec3 dir, glm:
 	const FnFrame frame (fnum::AD_FirePellets);
 	float t90;
 	float t7 = F (77545); // (read before written on a path: the VM's slot)
-	float ssg, wid, shotgun, speed, scale, pellets, serial, t4, t5;
-	glm::vec3 pattern, d, v0;
 	// float ssg = shotcount > 6; // (a super shotgun's pair of barrels; one barrel fires as the shotgun, as ours)
-	ssg = shotcount > 6.0f;
+	float ssg = shotcount > 6.0f;
 	// float wid = VRGetWeapon(xHand);
-	wid = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
+	float wid = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
 	// float shotgun = wid == WID_SHOTGUN || wid == WID_SUPER_SHOTGUN || wid == WID_GRUNTGUN;
-	t4 = (wid == WID_SHOTGUN) || (wid == WID_SUPER_SHOTGUN);
-	t5 = wid == WID_GRUNTGUN;
-	shotgun = t4 || t5;
+	float t4 = (wid == WID_SHOTGUN) || (wid == WID_SUPER_SHOTGUN);
+	float t5 = wid == WID_GRUNTGUN;
+	float shotgun = t4 || t5;
 	// if(wid == WID_GRUNTGUN && ((self.flags & FL_CLIENT) || cvar_hget(cvarh_vr_grunt_burst))) shotgun = FALSE;
 	t4 = wid == WID_GRUNTGUN;
 	if (QI (t4))
@@ -1932,15 +1913,16 @@ void AD_FirePellets (Ent self, float xHand, float shotcount, glm::vec3 dir, glm:
 		shotgun = 0.0f;
 	}
 	// vector pattern = (shotgun ? AD_SharpSpread(ssg ? ad_SPREAD_SSG : ad_SPREAD_SG) : spread);
-	pattern = shotgun != 0.0f ? qc::AD_SharpSpread (self, ssg != 0.0f ? qk::ad_SPREAD_SSG : qk::ad_SPREAD_SG) : spread;
+	glm::vec3 pattern = shotgun != 0.0f ? qc::AD_SharpSpread (self, ssg != 0.0f ? qk::ad_SPREAD_SSG : qk::ad_SPREAD_SG)
+	                                    : spread;
 	// pattern = pattern * cvar_hget(cvarh_vr_ad_pellet_spread);
 	pattern = pattern * qbi::cvar_hget (G->cvarh_vr_ad_pellet_spread);
 	// float speed = (ssg ? ad_SPEED_PLAYERSSG : ad_SPEED_PLAYERSG) * max(0.1, cvar_hget(cvarh_vr_ad_pellet_speed));
-	speed = (ssg != 0.0f ? qk::ad_SPEED_PLAYERSSG : qk::ad_SPEED_PLAYERSG) *
-	        qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_pellet_speed));
+	float speed = (ssg != 0.0f ? qk::ad_SPEED_PLAYERSSG : qk::ad_SPEED_PLAYERSG) *
+	              qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_pellet_speed));
 	// float scale = cvar_hget(cvarh_vr_ad_pellet_damage) * (vr_pellet_damage ? vr_pellet_damage : ad_DAMAGE_PSHELL) / ad_DAMAGE_PSHELL;
 	t5 = qbi::cvar_hget (G->cvarh_vr_ad_pellet_damage);
-	scale = (t5 * (G->vr_pellet_damage != 0.0f ? G->vr_pellet_damage : qk::ad_DAMAGE_PSHELL)) / qk::ad_DAMAGE_PSHELL;
+	float scale = (t5 * (G->vr_pellet_damage != 0.0f ? G->vr_pellet_damage : qk::ad_DAMAGE_PSHELL)) / qk::ad_DAMAGE_PSHELL;
 	// if(shotgun && VRGet2HAiming(self))
 	if (shotgun != 0.0f)
 	{
@@ -1958,24 +1940,21 @@ void AD_FirePellets (Ent self, float xHand, float shotcount, glm::vec3 dir, glm:
 		pattern = pattern * (1.0f + G->vr_fire_spread_extra);
 	}
 	// float pellets = shotcount;
-	pellets = shotcount;
+	float pellets = shotcount;
 	// vr_sgib_blastserial++;
 	G->vr_sgib_blastserial = G->vr_sgib_blastserial + 1.0f;
 	// float serial = vr_sgib_blastserial;
-	serial = G->vr_sgib_blastserial;
+	float serial = G->vr_sgib_blastserial;
 	// makevectors(vectoangles(dir));
 	bi::makevectors (bi::vectoangles (dir));
 	// ad_Launch_Bullet(muzzle, dir, ad_CT_PROJ_TRACE, speed);
 	qc::ad_Launch_Bullet (self, muzzle, dir, qk::ad_CT_PROJ_TRACE, speed);
 	// while(shotcount > 0)
-	for (;;)
+	while (frame.turn () && (shotcount > 0.0f))
 	{
-		frame.loop ();
-		if (!(shotcount > 0.0f))
-			break;
 		// vector d = dir + crandom() * pattern_x * v_right + crandom() * pattern_y * v_up;
-		v0 = dir + ((qc::crandom () * pattern.x) * G->v_right);
-		d = v0 + ((qc::crandom () * pattern.y) * G->v_up);
+		glm::vec3 v0 = dir + ((qc::crandom () * pattern.x) * G->v_right);
+		glm::vec3 d = v0 + ((qc::crandom () * pattern.y) * G->v_up);
 		// ad_Launch_Bullet(muzzle, d, ssg ? ad_CT_PROJ_SSG : ad_CT_PROJ_SG, speed + crandom() * 10);
 		qc::ad_Launch_Bullet (self,
 		                      muzzle,
@@ -2026,8 +2005,6 @@ float AD_EnemyPellets (Ent self, float shotcount, glm::vec3 dir, glm::vec3 sprea
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_EnemyPellets);
-	float speed;
-	glm::vec3 d, v0;
 	// if(!AD_Pellets(self))
 	if (!QI (qc::AD_Pellets (self)))
 	{
@@ -2035,20 +2012,17 @@ float AD_EnemyPellets (Ent self, float shotcount, glm::vec3 dir, glm::vec3 sprea
 		return 0.0f;
 	}
 	// float speed = ad_SPEED_MONSG + skill * ad_SPEED_MONSGMULT;
-	speed = qk::ad_SPEED_MONSG + (G->skill * qk::ad_SPEED_MONSGMULT);
+	float speed = qk::ad_SPEED_MONSG + (G->skill * qk::ad_SPEED_MONSGMULT);
 	// makevectors(vectoangles(dir));
 	bi::makevectors (bi::vectoangles (dir));
 	// ad_Launch_Bullet(src, dir, ad_CT_PROJ_TRACE, speed);
 	qc::ad_Launch_Bullet (self, src, dir, qk::ad_CT_PROJ_TRACE, speed);
 	// while(shotcount > 0)
-	for (;;)
+	while (frame.turn () && (shotcount > 0.0f))
 	{
-		frame.loop ();
-		if (!(shotcount > 0.0f))
-			break;
 		// vector d = dir + crandom() * spread_x * v_right + crandom() * spread_y * v_up;
-		v0 = dir + ((qc::crandom () * spread.x) * G->v_right);
-		d = v0 + ((qc::crandom () * spread.y) * G->v_up);
+		glm::vec3 v0 = dir + ((qc::crandom () * spread.x) * G->v_right);
+		glm::vec3 d = v0 + ((qc::crandom () * spread.y) * G->v_up);
 		// ad_Launch_Bullet(src, d, ad_CT_PROJ_SG, speed + crandom() * 10);
 		qc::ad_Launch_Bullet (self, src, d, qk::ad_CT_PROJ_SG, speed + (qc::crandom () * 10.0f));
 		// shotcount = shotcount - 1;
@@ -2074,14 +2048,10 @@ float AD_UpgradeRow (float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_UpgradeRow);
-	float i;
 	// for(float i = 0; i < AD_UPGRADES_N; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 3.0f))
 	{
-		frame.loop ();
-		if (!(i < 3.0f))
-			break;
 		// if(AD_UPGRADES[i].wid == xWid) return i;
 		if (F (g::AD_UPGRADES_ + game::arrayIndex (i * 7.0f, 21)) == xWid)
 		{
@@ -2126,9 +2096,9 @@ float AD_UpgradeFor (float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_UpgradeFor);
-	float i, ternary;
+	float ternary;
 	// float i = AD_UpgradeRow(xWid);
-	i = qc::AD_UpgradeRow (xWid);
+	float i = qc::AD_UpgradeRow (xWid);
 	// return i < 0 ? 0 : AD_UPGRADES[i].upgrade;
 	if (i < 0.0f)
 	{
@@ -2144,10 +2114,9 @@ Str AD_VRModelName (float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_VRModelName);
-	float i;
 	int ternary;
 	// float i = AD_UpgradeRow(xWid);
-	i = qc::AD_UpgradeRow (xWid);
+	float i = qc::AD_UpgradeRow (xWid);
 	// return i < 0 ? "" : AD_UPGRADES[i].vrmodel;
 	if (i < 0.0f)
 	{
@@ -2163,17 +2132,12 @@ void AD_EnsureVRModel (Str xModel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_EnsureVRModel);
-	float bit, i;
-	int e;
 	// float bit = 0;
-	bit = 0.0f;
+	float bit = 0.0f;
 	// for(float i = 0; i < AD_UPGRADES_N; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 3.0f))
 	{
-		frame.loop ();
-		if (!(i < 3.0f))
-			break;
 		// if(xModel == AD_UPGRADES[i].vrmodel) bit = pow(2, i);
 		if (QCPP_SEQ (xModel, I (g::AD_UPGRADES_ + game::arrayIndex ((i * 7.0f) + 2.0f, 21))))
 		{
@@ -2191,7 +2155,7 @@ void AD_EnsureVRModel (Str xModel)
 	// ad_vrmodels_made = ad_vrmodels_made | bit;
 	G->ad_vrmodels_made = (float)((int)G->ad_vrmodels_made | (int)bit);
 	// entity e = spawn();
-	e = bi::spawn ().ofs ();
+	int e = bi::spawn ().ofs ();
 	// setmodel(e, xModel);
 	bi::setmodel (Ent (e), xModel);
 	// remove(e);
@@ -2211,11 +2175,9 @@ Str AD_WeaponModel (float xWid, float xFlags, Ent xInst)
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_WeaponModel);
 	float t5 = F (86532); // (read before written on a path: the VM's slot)
-	float up, t0;
-	int dw, m;
 	// string dw = VRHasBit(VR_Pack_WeaponFlags(xWid, xFlags), QVR_WPNFLAG_USE_SECONDARY_AMMO) ? "" : DW_WeaponModel(xWid, xInst);
-	t0 = qc::VR_Pack_WeaponFlags (xWid, xFlags);
-	dw = !((!(float)((int)t0 & (int)1.0f)) != 0.0f) ? qstr::empty.id () : qc::DW_WeaponModel (xWid, xInst).id ();
+	float t0 = qc::VR_Pack_WeaponFlags (xWid, xFlags);
+	int dw = !((!(float)((int)t0 & (int)1.0f)) != 0.0f) ? qstr::empty.id () : qc::DW_WeaponModel (xWid, xInst).id ();
 	// if(dw != "")
 	if (QI (QCPP_SNE (dw, qstr::empty)))
 	{
@@ -2223,7 +2185,7 @@ Str AD_WeaponModel (float xWid, float xFlags, Ent xInst)
 		return Str (dw);
 	}
 	// float up = AD_UpgradeFor(xWid);
-	up = qc::AD_UpgradeFor (xWid);
+	float up = qc::AD_UpgradeFor (xWid);
 	// if(up && vr_ad_data && AD_WeaponUpgraded(world, xInst, up) &&
 	t0 = (up && G->vr_ad_data) && qc::AD_WeaponUpgraded (G->world, xInst, up);
 	if (QI (t0))
@@ -2235,7 +2197,7 @@ Str AD_WeaponModel (float xWid, float xFlags, Ent xInst)
 	if (t0 && t5)
 	{
 		// string m = AD_VRModelName(xWid);
-		m = qc::AD_VRModelName (xWid).id ();
+		int m = qc::AD_VRModelName (xWid).id ();
 		// AD_EnsureVRModel(m);
 		qc::AD_EnsureVRModel (Str (m));
 		// return m;
@@ -2250,11 +2212,8 @@ Str AD_SyncModel (float xWid, float xFlags, Ent xInst, Str xNow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_SyncModel);
-	float t1, t2;
-	int dw, vr, want;
-	bool t0;
 	// string dw = DW_VRModelOf(xWid); // (Dwell support: its weapons' models too)
-	dw = qc::DW_VRModelOf (xWid).id ();
+	int dw = qc::DW_VRModelOf (xWid).id ();
 	// if(!AD_UpgradeFor(xWid) && dw == "")
 	if (!qc::AD_UpgradeFor (xWid) && QCPP_SEQ (dw, qstr::empty))
 	{
@@ -2262,21 +2221,21 @@ Str AD_SyncModel (float xWid, float xFlags, Ent xInst, Str xNow)
 		return xNow;
 	}
 	// string vr = AD_VRModelName(xWid);
-	vr = qc::AD_VRModelName (xWid).id ();
+	int vr = qc::AD_VRModelName (xWid).id ();
 	// if(xNow == vr && vr != "")
-	t1 = QCPP_SNE (vr, qstr::empty);
+	float t1 = QCPP_SNE (vr, qstr::empty);
 	if (QCPP_SEQ (xNow, vr) && t1)
 	{
 		// AD_EnsureVRModel(vr); // (a loaded game's)
 		qc::AD_EnsureVRModel (Str (vr));
 	}
 	// string want = AD_WeaponModel(xWid, xFlags, xInst); // (a Dwell weapon's: its model precached again, a loaded game's)
-	want = qc::AD_WeaponModel (xWid, xFlags, xInst).id ();
+	int want = qc::AD_WeaponModel (xWid, xFlags, xInst).id ();
 	// if(xNow == want || (xNow != vr && xNow != dw && xNow != WeaponIdToModel(xWid, xFlags)))
-	t0 = QCPP_SEQ (xNow, want);
+	bool t0 = QCPP_SEQ (xNow, want);
 	if (!t0)
 	{
-		t2 = QCPP_SNE (xNow, dw);
+		float t2 = QCPP_SNE (xNow, dw);
 		t1 = (QCPP_SNE (xNow, vr) && t2) && QCPP_SNE (xNow, qc::WeaponIdToModel (xWid, xFlags));
 	}
 	if (t0 || t1)
@@ -2343,11 +2302,8 @@ void AD_UpgradeGiven (Ent self, Ent xPickup, Ent p, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_UpgradeGiven);
-	int t92;
-	float over, t8;
-	int inst;
 	// entity inst = VRGetEntWeaponInst(p, xHand);
-	inst = qc::VRGetEntWeaponInst (p, xHand).ofs ();
+	int inst = qc::VRGetEntWeaponInst (p, xHand).ofs ();
 	// if(!xPickup.vr_ad_upgrade || inst == world)
 	if ((!E (xPickup)->vr_ad_upgrade) || (inst == G->world.ofs ()))
 	{
@@ -2374,8 +2330,8 @@ void AD_UpgradeGiven (Ent self, Ent xPickup, Ent p, float xHand)
 		qc::VRSetEntWeaponClip (p, xHand, qc::VR_ClipSizeOf (self, WID_SUPER_SHOTGUN, Ent (inst)));
 	}
 	// float over = VRGetEntWeaponClip(p, xHand) - VR_ClipSizeIn(p, xHand);
-	t8 = qc::VRGetEntWeaponClip (p, xHand);
-	over = t8 - qc::VR_ClipSizeIn (p, xHand);
+	float t8 = qc::VRGetEntWeaponClip (p, xHand);
+	float over = t8 - qc::VR_ClipSizeIn (p, xHand);
 	// if(VRGetEntWeapon(p, xHand) == WID_LIGHTNING && over > 0)
 	if ((((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == WID_LIGHTNING) &&
 	    (over > 0.0f))
@@ -2386,9 +2342,9 @@ void AD_UpgradeGiven (Ent self, Ent xPickup, Ent p, float xHand)
 		qc::VR_AmmoUtil_AddAmmoCountByAmmoId (p, qk::AID_CELLS, over);
 	}
 	// dprint(sprintf("VR: %s: the %s in hand %g (weapon %g) is upgraded\n", xPickup.netname, WeaponIdToWeaponName(VRGetEntWeapon(p, xHand)),
-	t92 = qc::WeaponIdToWeaponName (
-	          (E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand)))
-	          .id ();
+	int t92 = qc::WeaponIdToWeaponName (
+	              (E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand)))
+	              .id ();
 	// xHand, inst.wi_uid));
 	bi::dprint (bi::sprintf (qstr::vr_s_the_s_in_hand, E (xPickup)->netname.bits (), QF (t92), xHand, E (inst)->wi_uid));
 	// };
@@ -2399,15 +2355,14 @@ float AD_UpgradeCode (Ent xInst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_UpgradeCode);
-	float t0;
 	// if(xInst == world) return 0;
 	if (xInst == G->world)
 	{
 		return 0.0f;
 	}
 	// return ((xInst.wi_adup & ad_IT_UPGRADE_AXE) ? 1 : 0) + ((xInst.wi_adup & ad_IT_UPGRADE_SSG) ? 2 : 0) +
-	t0 = ((float)((int)E (xInst)->wi_adup & (int)qk::ad_IT_UPGRADE_AXE) != 0.0f ? 1.0f : 0.0f) +
-	     ((float)((int)E (xInst)->wi_adup & (int)qk::ad_IT_UPGRADE_SSG) != 0.0f ? 2.0f : 0.0f);
+	float t0 = ((float)((int)E (xInst)->wi_adup & (int)qk::ad_IT_UPGRADE_AXE) != 0.0f ? 1.0f : 0.0f) +
+	           ((float)((int)E (xInst)->wi_adup & (int)qk::ad_IT_UPGRADE_SSG) != 0.0f ? 2.0f : 0.0f);
 	// ((xInst.wi_adup & ad_IT_UPGRADE_LG) ? 4 : 0);
 	return t0 + ((float)((int)E (xInst)->wi_adup & (int)qk::ad_IT_UPGRADE_LG) != 0.0f ? 4.0f : 0.0f);
 }
@@ -2417,15 +2372,14 @@ void AD_UpgradeDecode (Ent xInst, float xCode)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_UpgradeDecode);
-	float t0;
 	// if(xInst == world) return;
 	if (xInst == G->world)
 	{
 		return;
 	}
 	// xInst.wi_adup = ((xCode & 1) ? ad_IT_UPGRADE_AXE : 0) | ((xCode & 2) ? ad_IT_UPGRADE_SSG : 0) | ((xCode & 4) ? ad_IT_UPGRADE_LG : 0);
-	t0 = (float)((int)((float)((int)xCode & (int)1.0f) != 0.0f ? qk::ad_IT_UPGRADE_AXE : 0.0f) |
-	             (int)((float)((int)xCode & (int)2.0f) != 0.0f ? qk::ad_IT_UPGRADE_SSG : 0.0f));
+	float t0 = (float)((int)((float)((int)xCode & (int)1.0f) != 0.0f ? qk::ad_IT_UPGRADE_AXE : 0.0f) |
+	                   (int)((float)((int)xCode & (int)2.0f) != 0.0f ? qk::ad_IT_UPGRADE_SSG : 0.0f));
 	xInst.set (&qfields::wi_adup,
 	           (float)((int)t0 | (int)((float)((int)xCode & (int)4.0f) != 0.0f ? qk::ad_IT_UPGRADE_LG : 0.0f)));
 	// };
@@ -2479,17 +2433,13 @@ float AD_PackWeaponUpgrades (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_PackWeaponUpgrades);
-	float packed, k, i;
 	// float packed = 0, k = 1;
-	packed = 0.0f;
-	k = 1.0f;
+	float packed = 0.0f;
+	float k = 1.0f;
 	// for(float i = 0; i < 8; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 8.0f))
 	{
-		frame.loop ();
-		if (!(i < 8.0f))
-			break;
 		// packed = packed + AD_UpgradeCode(AD_CarriedInst(p, i)) * k;
 		packed = packed + (qc::AD_UpgradeCode (Ent (QI (qc::AD_CarriedInst (p, i).bits ()))) * k);
 		// k = k * 8;
@@ -2671,9 +2621,8 @@ float AD_ShadowAxeIn (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ShadowAxeIn);
-	float t0;
 	// return AD_HandUpgraded(xHand, ad_IT_UPGRADE_AXE) || AD_Evil();
-	t0 = qc::AD_HandUpgraded (self, xHand, qk::ad_IT_UPGRADE_AXE);
+	float t0 = qc::AD_HandUpgraded (self, xHand, qk::ad_IT_UPGRADE_AXE);
 	if (!(t0 != 0.0f))
 	{
 		F (OFS_RETURN) = qc::AD_Evil ();
@@ -2727,8 +2676,6 @@ float AD_CarriesUpgrade (Ent p, float xBit)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_CarriesUpgrade);
-	float i;
-	int inst;
 	// if(p.ad_moditems & xBit)
 	if ((float)((int)E (p)->ad_moditems & (int)xBit) != 0.0f)
 	{
@@ -2742,14 +2689,11 @@ float AD_CarriesUpgrade (Ent p, float xBit)
 		return 0.0f;
 	}
 	// for(float i = 0; i < 8; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 8.0f))
 	{
-		frame.loop ();
-		if (!(i < 8.0f))
-			break;
 		// entity inst = AD_CarriedInst(p, i);
-		inst = qc::AD_CarriedInst (p, i).ofs ();
+		int inst = qc::AD_CarriedInst (p, i).ofs ();
 		// if(inst != world && (inst.wi_adup & xBit))
 		if (inst != G->world.ofs () && (float)((int)E (inst)->wi_adup & (int)xBit))
 		{
@@ -2777,11 +2721,9 @@ void AD_ShadowAxeChop (float xHand, Ent b)
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ShadowAxeChop);
 	const Ent self = game::self ();
-	float hit, i, t4, t5;
-	int body, next;
-	glm::vec3 lo, hi, v0, v1;
+	glm::vec3 v0, v1;
 	// if(VRGetWeapon(xHand) != WID_AXE || !AD_ShadowAxeIn(xHand) || b.mh_n <= 0)
-	t5 = self->weapon2 * (xHand == qk::cVR_OffHand);
+	float t5 = self->weapon2 * (xHand == qk::cVR_OffHand);
 	if ((((self->weapon * (xHand != qk::cVR_OffHand)) + t5) != WID_AXE) || !qc::AD_ShadowAxeIn (self, xHand) ||
 	    (E (b)->mh_n <= 0.0f))
 	{
@@ -2789,30 +2731,24 @@ void AD_ShadowAxeChop (float xHand, Ent b)
 		return;
 	}
 	// entity body = find(world, ad_bodyonflr, ad_MON_ONFLR);
-	body = bi::find (G->world, fld::ad_bodyonflr, Str (G->ad_MON_ONFLR)).ofs ();
+	int body = bi::find (G->world, fld::ad_bodyonflr, Str (G->ad_MON_ONFLR)).ofs ();
 	// while(body)
-	for (;;)
+	while (frame.turn () && body)
 	{
-		frame.loop ();
-		if (!body)
-			break;
 		// entity next = find(body, ad_bodyonflr, ad_MON_ONFLR);
-		next = bi::find (Ent (body), fld::ad_bodyonflr, Str (G->ad_MON_ONFLR)).ofs ();
+		int next = bi::find (Ent (body), fld::ad_bodyonflr, Str (G->ad_MON_ONFLR)).ofs ();
 		// vector lo = body.origin + body.mins - '12 12 28';
-		lo = (E (body)->origin + E (body)->mins) - glm::vec3 (12.0f, 12.0f, 28.0f);
+		glm::vec3 lo = (E (body)->origin + E (body)->mins) - glm::vec3 (12.0f, 12.0f, 28.0f);
 		// vector hi = body.origin + body.maxs + '12 12 12';
-		hi = (E (body)->origin + E (body)->maxs) + glm::vec3 (12.0f, 12.0f, 12.0f);
+		glm::vec3 hi = (E (body)->origin + E (body)->maxs) + glm::vec3 (12.0f, 12.0f, 12.0f);
 		// float hit = FALSE;
-		hit = 0.0f;
+		float hit = 0.0f;
 		// for(float i = 0; i < b.mh_n && !hit; i++)
-		i = 0.0f;
-		for (;;)
+		float i = 0.0f;
+		while (frame.turn () && (i < E (b)->mh_n) && (!hit))
 		{
-			frame.loop ();
-			if (!((i < E (b)->mh_n) && (!hit)))
-				break;
 			// hit = VR_SegmentBox(b.mh_pp[i], b.mh_cp[i], lo, hi) >= 0;
-			t4 = i * 3.0f;
+			float t4 = i * 3.0f;
 			v0.x = F (g::mh_pp + game::arrayIndex (t4, 27));
 			v0.y = F (g::mh_pp + game::arrayIndex (t4 + 1.0f, 27));
 			v0.z = F (g::mh_pp + game::arrayIndex (t4 + 2.0f, 27));
@@ -2848,11 +2784,9 @@ void AD_FireWidowmaker (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_FireWidowmaker);
-	float t92;
-	float t2, t3, t4;
 	// sound(self, VRGetGunChannel(xHand), "vr/widowmaker_shot.wav", max(0, min(4, cvar_hget(cvarh_vr_ad_widowmaker_shot_volume))), ATTN_NORM);
-	t3 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
-	t92 = qbi::max_ (0.0f, qbi::min_ (4.0f, qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_shot_volume)));
+	float t3 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
+	float t92 = qbi::max_ (0.0f, qbi::min_ (4.0f, qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_shot_volume)));
 	qc::sound (G->self, t3, qstr::vr_widowmaker_shot_wav, t92, qk::ATTN_NORM);
 	// self.punchangle_x = -3;
 	QSETF (G->self, fld::punchangle_x, 618138, -3.0f);
@@ -2863,7 +2797,7 @@ void AD_FireWidowmaker (float xHand)
 	// vr_decap_weapon = QVR_DECAP_SSG; // (head pops)
 	G->vr_decap_weapon = qk::QVR_DECAP_SSG;
 	// FireBullets(xHand, max(1, rint(cvar_hget(cvarh_vr_ad_widowmaker_shot_pellets))), VRGetWeaponFireRotFwd(xHand),
-	t2 = qbi::max_ (1.0f, qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_shot_pellets)));
+	float t2 = qbi::max_ (1.0f, qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_shot_pellets)));
 	// '0.045 0.03 0');
 	qc::FireBullets (xHand, t2, qc::VRGetWeaponFireRotFwd (game::self (), xHand), glm::vec3 (0.0450000018f, 0.0299999993f, 0.0f));
 	// vr_decap_weapon = 0;
@@ -2887,9 +2821,9 @@ void AD_FireWidowmaker (float xHand)
 	{
 		// dprint(sprintf("widowmaker: hand %g fired from %s, %g in its tube\n", xHand, vtos(VRGetMuzzlePos(xHand)),
 		// VRGetEntWeaponClip(self, xHand)));
-		t4 = bi::vtos ((E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-		               (E (G->self)->offmuzzlepos * float (xHand == qk::cVR_OffHand)))
-		         .bits ();
+		float t4 = bi::vtos ((E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +
+		                     (E (G->self)->offmuzzlepos * float (xHand == qk::cVR_OffHand)))
+		               .bits ();
 		bi::dprint (bi::sprintf (qstr::widowmaker_hand_g_fired_from_s, xHand, t4, qc::VRGetEntWeaponClip (G->self, xHand)));
 	}
 	// };
@@ -2939,13 +2873,12 @@ void AD_WidowmakerSpinFrame (Ent self, float xHand, float xTrigger)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_WidowmakerSpinFrame);
-	float last, spin, dt;
 	// float last = xHand == cVR_OffHand ? self.vr_ad_wspin_t1 : self.vr_ad_wspin_t0;
-	last = xHand == qk::cVR_OffHand ? self->vr_ad_wspin_t1 : self->vr_ad_wspin_t0;
+	float last = xHand == qk::cVR_OffHand ? self->vr_ad_wspin_t1 : self->vr_ad_wspin_t0;
 	// float spin = AD_WidowmakerSpin(xHand);
-	spin = qc::AD_WidowmakerSpin (self, xHand);
+	float spin = qc::AD_WidowmakerSpin (self, xHand);
 	// float dt = min(0.1, max(0, time - last));
-	dt = qbi::min_ (0.100000001f, qbi::max_ (0.0f, G->time - last));
+	float dt = qbi::min_ (0.100000001f, qbi::max_ (0.0f, G->time - last));
 	// if(AD_WidowmakerIn(self, xHand))
 	if (qc::AD_WidowmakerIn (self, self, xHand) != 0.0f)
 	{
@@ -3051,8 +2984,6 @@ void AD_FirePlasma (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_FirePlasma);
-	float t5;
-	glm::vec3 v3, v4, v7;
 	// if(getCurrentAmmoOrClip(xHand) < 1)
 	if (qc::getCurrentAmmoOrClip (self, xHand) < 1.0f)
 	{
@@ -3072,7 +3003,7 @@ void AD_FirePlasma (Ent self, float xHand)
 		return;
 	}
 	// sound(self, VRGetGunChannel(xHand), AD_PlasmaFireSound(), 1, ATTN_NORM);
-	t5 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
+	float t5 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
 	qc::sound (self, t5, qc::AD_PlasmaFireSound (), 1.0f, qk::ATTN_NORM);
 	// self.punchangle_x = -2;
 	QSETF (self, fld::punchangle_x, 618378, -2.0f);
@@ -3089,15 +3020,17 @@ void AD_FirePlasma (Ent self, float xHand)
 		G->ad_map_plasmagundmg.z = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dmg_ad_plasmagun_splash));
 	}
 	// ad_launch_plasma(VRGetMuzzlePos(xHand), VRGetWeaponFireRotFwd(xHand), ad_CT_PLAYER, max(100, cvar_hget(cvarh_vr_ad_plasmagun_speed)));
-	v4 = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) + (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
-	v3 = qc::VRGetWeaponFireRotFwd (self, xHand);
+	glm::vec3 v4 = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
+	               (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
+	glm::vec3 v3 = qc::VRGetWeaponFireRotFwd (self, xHand);
 	qc::ad_launch_plasma (self, v4, v3, qk::ad_CT_PLAYER, qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_ad_plasmagun_speed)));
 	// VR_DamageCredit_FromHand(ad_newmis, self, xHand);
 	qc::VR_DamageCredit_FromHand (G->ad_newmis, self, xHand);
 	// ad_plasma_shots++;
 	G->ad_plasma_shots = G->ad_plasma_shots + 1.0f;
 	// particle2(VRGetMuzzlePos(xHand), VRGetWeaponFireRotFwd(xHand) * 40, QVR_PARTICLE_PRESET_CONTACTSPARKS, 5);
-	v7 = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) + (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
+	glm::vec3 v7 = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
+	               (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
 	bi::particle2 (v7, qc::VRGetWeaponFireRotFwd (self, xHand) * 40.0f, qk::QVR_PARTICLE_PRESET_CONTACTSPARKS, 5.0f);
 	// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
 	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
@@ -3157,8 +3090,6 @@ void AD_UpgradeItem (Ent self, float xRow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_UpgradeItem);
-	int t90;
-	float wid;
 	// if(!AD_UpgradeGate())
 	if (!QI (qc::AD_UpgradeGate (self)))
 	{
@@ -3166,13 +3097,13 @@ void AD_UpgradeItem (Ent self, float xRow)
 		return;
 	}
 	// float wid = AD_UPGRADES[xRow].wid;
-	wid = F (g::AD_UPGRADES_ + game::arrayIndex (xRow * 7.0f, 21));
+	float wid = F (g::AD_UPGRADES_ + game::arrayIndex (xRow * 7.0f, 21));
 	// self.classname = AD_UPGRADES[xRow].classname; // (weapon_touch reads the weapon from it)
 	self.set (&qfields::classname, game::Str (I (g::AD_UPGRADES_ + game::arrayIndex ((xRow * 7.0f) + 4.0f, 21))));
 	// impl_weapon_item(AD_UPGRADES[xRow].pickup, wid);
 	qc::impl_weapon_item (self, Str (QI (F (g::AD_UPGRADES_ + game::arrayIndex ((xRow * 7.0f) + 3.0f, 21)))), wid);
 	// self.vr_ad_upgrade = AD_UPGRADES[xRow].upgrade;
-	t90 = I (g::AD_UPGRADES_ + game::arrayIndex ((xRow * 7.0f) + 1.0f, 21));
+	int t90 = I (g::AD_UPGRADES_ + game::arrayIndex ((xRow * 7.0f) + 1.0f, 21));
 	self.set (&qfields::vr_ad_upgrade, QF (t90));
 	// self.netname = AD_UPGRADES[xRow].name;
 	self.set (&qfields::netname, game::Str (I (g::AD_UPGRADES_ + game::arrayIndex ((xRow * 7.0f) + 5.0f, 21))));
@@ -3394,9 +3325,9 @@ float VR_AD_Cuts (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Cuts);
-	float limbs, ternary, ternary_77502;
+	float ternary, ternary_77502;
 	// float limbs = ragdolllimbs(e, 2);
-	limbs = bi::ragdolllimbs (e, 2.0f);
+	float limbs = bi::ragdolllimbs (e, 2.0f);
 	// return (e.vr_headless ? 4096 : 0) + (limbs > 0 ? (limbs & 2047) : 0);
 	if (E (e)->vr_headless != 0.0f)
 	{
@@ -3422,7 +3353,7 @@ float VR_AD_PopTopUp (Ent victim, float serial)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_PopTopUp);
-	float scale, ternary, now, before, ternary_77505, q, ternary_77507, ternary_77508;
+	float ternary, ternary_77505, ternary_77507, ternary_77508;
 	// float scale = max(0, cvar_hget(vr_decap_limb >= 0 ? cvarh_vr_limbs_chance_scale : cvarh_vr_decap_chance_scale));
 	if (G->vr_decap_limb >= 0.0f)
 	{
@@ -3432,9 +3363,9 @@ float VR_AD_PopTopUp (Ent victim, float serial)
 	{
 		ternary = G->cvarh_vr_decap_chance_scale;
 	}
-	scale = qbi::max_ (0.0f, qbi::cvar_hget (ternary));
+	float scale = qbi::max_ (0.0f, qbi::cvar_hget (ternary));
 	// float now = min(1, vr_decap_chance * scale);
-	now = qbi::min_ (1.0f, G->vr_decap_chance * scale);
+	float now = qbi::min_ (1.0f, G->vr_decap_chance * scale);
 	// float before = victim.vr_ad_popserial == serial ? victim.vr_ad_popchance : 0;
 	if (E (victim)->vr_ad_popserial == serial)
 	{
@@ -3444,7 +3375,7 @@ float VR_AD_PopTopUp (Ent victim, float serial)
 	{
 		ternary_77505 = 0.0f;
 	}
-	before = ternary_77505;
+	float before = ternary_77505;
 	// float q = before >= 1 ? 0 : max(0, (now - before) / (1 - before));
 	if (before >= 1.0f)
 	{
@@ -3454,7 +3385,7 @@ float VR_AD_PopTopUp (Ent victim, float serial)
 	{
 		ternary_77507 = qbi::max_ (0.0f, (now - before) / (1.0f - before));
 	}
-	q = ternary_77507;
+	float q = ternary_77507;
 	// vr_decap_chance = scale > 0 ? q / scale : 0;
 	if (scale > 0.0f)
 	{
@@ -3480,21 +3411,18 @@ void VR_AD_PelletHit (Ent victim, Ent pellet, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_PelletHit);
-	float back, part, serial, weapon, pellets, blast, pop, popnow, cuts, justdied, ours, rolled, same;
-	int os;
-	glm::vec3 dir, at, src;
 	// entity os = self;
-	os = G->self.ofs ();
+	int os = G->self.ofs ();
 	// vector dir = pellet.vr_ad_impactdir;
-	dir = E (pellet)->vr_ad_impactdir;
+	glm::vec3 dir = E (pellet)->vr_ad_impactdir;
 	// float back = min(32, vlen(pellet.origin - pellet.vr_ad_launchfrom));
-	back = qbi::min_ (32.0f, qbi::vlen (E (pellet)->origin - E (pellet)->vr_ad_launchfrom));
+	float back = qbi::min_ (32.0f, qbi::vlen (E (pellet)->origin - E (pellet)->vr_ad_launchfrom));
 	// VR_TouchTrace(pellet.origin - dir * back, pellet.origin + dir * 32);
 	qc::VR_TouchTrace (game::self (), E (pellet)->origin - (dir * back), E (pellet)->origin + (dir * 32.0f));
 	// vector at = trace_ent == victim ? trace_endpos : pellet.origin;
-	at = G->trace_ent == victim ? G->trace_endpos : E (pellet)->origin;
+	glm::vec3 at = G->trace_ent == victim ? G->trace_endpos : E (pellet)->origin;
 	// float part = PositionalDamage(victim, at, dir);
-	part = qc::PositionalDamage (game::self (), victim, at, dir);
+	float part = qc::PositionalDamage (game::self (), victim, at, dir);
 	// damage = damage * PositionalDamageFactor(part);
 	damage = damage * qc::PositionalDamageFactor (part);
 	// damage = VR_PelletHeavy(victim, damage, pellet.vr_ad_heavymult, pellet.vr_ad_heavyhealth);
@@ -3502,13 +3430,13 @@ void VR_AD_PelletHit (Ent victim, Ent pellet, float damage)
 	// VR_Hit_Begin(QVR_HITKIND_SHOT, pellet.vr_ad_shothand, at, dir);
 	qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, E (pellet)->vr_ad_shothand, at, dir);
 	// float serial = vr_sgib_blastserial;
-	serial = G->vr_sgib_blastserial;
+	float serial = G->vr_sgib_blastserial;
 	// float weapon = vr_decap_weapon;
-	weapon = G->vr_decap_weapon;
+	float weapon = G->vr_decap_weapon;
 	// float pellets = vr_decap_pellets;
-	pellets = G->vr_decap_pellets;
+	float pellets = G->vr_decap_pellets;
 	// vector src = vr_decap_src;
-	src = G->vr_decap_src;
+	glm::vec3 src = G->vr_decap_src;
 	// if(pellet.vr_ad_shotserial)
 	if (E (pellet)->vr_ad_shotserial != 0.0f)
 	{
@@ -3528,27 +3456,27 @@ void VR_AD_PelletHit (Ent victim, Ent pellet, float damage)
 	// self = pellet.owner;
 	G->self = E (pellet)->owner;
 	// float blast = pellet.vr_ad_shotserial;
-	blast = E (pellet)->vr_ad_shotserial;
+	float blast = E (pellet)->vr_ad_shotserial;
 	// float pop = (blast && VR_Decap_BlastArm(victim));
 	if (blast != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Decap_BlastArm (game::self (), victim);
 	}
-	pop = blast && F (OFS_RETURN);
+	float pop = blast && F (OFS_RETURN);
 	// float popnow = pop ? VR_AD_PopTopUp(victim, blast) : 0;
-	popnow = pop != 0.0f ? qc::VR_AD_PopTopUp (victim, blast) : 0.0f;
+	float popnow = pop != 0.0f ? qc::VR_AD_PopTopUp (victim, blast) : 0.0f;
 	// float cuts = pop ? VR_AD_Cuts(victim) : 0;
-	cuts = pop != 0.0f ? qc::VR_AD_Cuts (victim) : 0.0f;
+	float cuts = pop != 0.0f ? qc::VR_AD_Cuts (victim) : 0.0f;
 	// float justdied = ((victim.health <= 0) && (victim.vr_corpse != 2) && !victim.vr_corpse_dying &&
 	// (time - victim.vr_decap_died < VR_DECAP_DIED_LATE));
-	justdied = (E (victim)->health <= 0.0f) && (E (victim)->vr_corpse != 2.0f) && !E (victim)->vr_corpse_dying &&
-	           ((G->time - E (victim)->vr_decap_died) < qk::VR_DECAP_DIED_LATE);
+	float justdied = (E (victim)->health <= 0.0f) && (E (victim)->vr_corpse != 2.0f) && !E (victim)->vr_corpse_dying &&
+	                 ((G->time - E (victim)->vr_decap_died) < qk::VR_DECAP_DIED_LATE);
 	// vr_sgib_blast = FALSE;
 	G->vr_sgib_blast = 0.0f;
 	// self = os;
 	G->self = Ent (os);
 	// float ours = vr_ad_ourdamage;
-	ours = G->vr_ad_ourdamage;
+	float ours = G->vr_ad_ourdamage;
 	// vr_ad_ourdamage = TRUE; // AD's touch already applied shell resistance; shared settings/hooks run once.
 	G->vr_ad_ourdamage = 1.0f;
 	// T_Damage(victim, pellet, pellet.owner, damage);
@@ -3556,7 +3484,7 @@ void VR_AD_PelletHit (Ent victim, Ent pellet, float damage)
 	// vr_ad_ourdamage = ours;
 	G->vr_ad_ourdamage = ours;
 	// float rolled = (pop && (vr_decap_ent != victim));
-	rolled = pop && (G->vr_decap_ent != victim);
+	float rolled = pop && (G->vr_decap_ent != victim);
 	// if(pop && !rolled && justdied && (victim.vr_ad_popserial == blast))
 	if ((pop && (!rolled)) && justdied && (E (victim)->vr_ad_popserial == blast))
 	{
@@ -3583,7 +3511,7 @@ void VR_AD_PelletHit (Ent victim, Ent pellet, float damage)
 	if (rolled != 0.0f)
 	{
 		// float same = victim.vr_ad_popserial == blast;
-		same = E (victim)->vr_ad_popserial == blast;
+		float same = E (victim)->vr_ad_popserial == blast;
 		// victim.vr_ad_popchance = max(popnow, same ? victim.vr_ad_popchance : 0);
 		victim.set (&qfields::vr_ad_popchance, qbi::max_ (popnow, same != 0.0f ? E (victim)->vr_ad_popchance : 0.0f));
 		// victim.vr_ad_popped = ((same && victim.vr_ad_popped) || (VR_AD_Cuts(victim) != cuts));
@@ -3626,11 +3554,10 @@ void VR_AD_RocketBoom ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_RocketBoom);
-	int oo;
 	// VR_GrenShot_Spent(self);
 	qc::VR_GrenShot_Spent (G->self);
 	// entity oo = other;
-	oo = G->other.ofs ();
+	int oo = G->other.ofs ();
 	// other = world;
 	G->other = G->world;
 	// ad_Touch_Missile();
@@ -3645,13 +3572,12 @@ void VR_AD_Ordnance (Ent missile)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Ordnance);
-	glm::vec3 boxlo, boxhi;
 	// if(missile.ad_classtype == ad_CT_PROJ_GLMON || missile.ad_classtype == ad_CT_PROJ_GL)
 	if (E (missile)->ad_classtype == qk::ad_CT_PROJ_GLMON || E (missile)->ad_classtype == qk::ad_CT_PROJ_GL)
 	{
 		// vector boxlo = missile.mins, boxhi = missile.maxs;
-		boxlo = E (missile)->mins;
-		boxhi = E (missile)->maxs;
+		glm::vec3 boxlo = E (missile)->mins;
+		glm::vec3 boxhi = E (missile)->maxs;
 		// setmodel(missile, "progs/grenade.mdl");
 		bi::setmodel (missile, qstr::progs_grenade_mdl);
 		// setsize(missile, boxlo, boxhi);
@@ -3694,14 +3620,14 @@ Str AD_AmmoModel (float ammo, float big, Str fallback)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_AmmoModel);
-	int chosen, ternary, ternary_77504, ternary_77505, ternary_77506, ternary_77507;
+	int ternary, ternary_77504, ternary_77505, ternary_77506, ternary_77507;
 	// if(!VR_AD_FeatureScope(cvar_hget(cvarh_vr_ad_ammo_models))) return fallback;
 	if (!QI (qc::VR_AD_FeatureScope (qbi::cvar_hget (G->cvarh_vr_ad_ammo_models))))
 	{
 		return fallback;
 	}
 	// string chosen = fallback;
-	chosen = fallback.id ();
+	int chosen = fallback.id ();
 	// if(ammo == AID_SHELLS) chosen = big ? "progs/ammo_shells1.mdl" : "progs/ammo_shells0.mdl";
 	if (ammo == qk::AID_SHELLS)
 	{
@@ -3769,7 +3695,6 @@ void AD_AmmoBoxFit (Ent self, glm::vec3 xSize)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_AmmoBoxFit);
-	glm::vec3 lo, hi;
 	// if(self.model == "" || substring(self.model, 0, 11) != "progs/ammo_")
 	if (QCPP_SEQ (self->model, qstr::empty) || QCPP_SNE (bi::substring (self->model, 0.0f, 11.0f).id (), qstr::progs_ammo))
 	{
@@ -3777,9 +3702,9 @@ void AD_AmmoBoxFit (Ent self, glm::vec3 xSize)
 		return;
 	}
 	// vector lo = modelbounds(self, FALSE); // (vector builtin results kept apart)
-	lo = bi::modelbounds (self, 0.0f);
+	glm::vec3 lo = bi::modelbounds (self, 0.0f);
 	// vector hi = modelbounds(self, TRUE);
-	hi = bi::modelbounds (self, 1.0f);
+	glm::vec3 hi = bi::modelbounds (self, 1.0f);
 	// setsize(self, lo, hi);
 	bi::setsize (self, lo, hi);
 	// if(!AD_Rules())

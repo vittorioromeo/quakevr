@@ -117,9 +117,8 @@ void ad_forceweaponswitch (float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_forceweaponswitch);
 	const Ent self = game::self ();
-	float ad_nextweap;
 	// ad_nextweap = ad_W_BestWeapon (self);
-	ad_nextweap = qc::ad_W_BestWeapon (G->self);
+	float ad_nextweap = qc::ad_W_BestWeapon (G->self);
 	// if (self.weapon != ad_nextweap) {
 	if (self->weapon != ad_nextweap)
 	{
@@ -137,16 +136,14 @@ void ad_W_FireAxe ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_FireAxe);
 	float ad_axedmg = F (77240); // (read before written on a path: the VM's slot)
-	float ad_src_dist, ad_dotprod, t3, t4;
-	int ad_onflr;
-	glm::vec3 ad_source, ad_org, ad_vec;
+	glm::vec3 ad_org;
 	// makevectors (self.v_angle);    // Player forward angle
 	bi::makevectors (E (G->self)->v_angle);
 	// ad_source = self.origin + '0 0 16';  // Move source point up body
-	ad_source = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 ad_source = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// if (self.flags & ad_FL_GODMODE && self.flags & ad_FL_NOTARGET) {
-	t3 = (float)((int)E (G->self)->flags & (int)qk::FL_GODMODE);
-	t4 = t3 != 0.0f;
+	float t3 = (float)((int)E (G->self)->flags & (int)qk::FL_GODMODE);
+	float t4 = t3 != 0.0f;
 	if (QI (t4))
 	{
 		t4 = (float)((int)E (G->self)->flags & (int)qk::FL_NOTARGET);
@@ -174,15 +171,12 @@ void ad_W_FireAxe ()
 	if ((float)((int)E (G->self)->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE) != 0.0f)
 	{
 		// ad_onflr = find(world, ad_bodyonflr, ad_MON_ONFLR);
-		ad_onflr = bi::find (G->world, fld::ad_bodyonflr, Str (G->ad_MON_ONFLR)).ofs ();
+		int ad_onflr = bi::find (G->world, fld::ad_bodyonflr, Str (G->ad_MON_ONFLR)).ofs ();
 		// while (ad_onflr) {
-		for (;;)
+		while (frame.turn () && ad_onflr)
 		{
-			frame.loop ();
-			if (!ad_onflr)
-				break;
 			// ad_src_dist = vlen(ad_source - ad_onflr.origin);
-			ad_src_dist = qbi::vlen (ad_source - E (ad_onflr)->origin);
+			float ad_src_dist = qbi::vlen (ad_source - E (ad_onflr)->origin);
 			// if (ad_src_dist < ad_RANGE_CHOPAXE) {   // Is the body close to the player?
 			if (ad_src_dist < qk::ad_RANGE_CHOPAXE)
 			{
@@ -191,9 +185,9 @@ void ad_W_FireAxe ()
 				// makevectors (self.v_angle);   // Calculate viewing angle
 				bi::makevectors (E (G->self)->v_angle);
 				// ad_vec = normalize (ad_org - self.origin);
-				ad_vec = qbi::normalize (ad_org - E (G->self)->origin);
+				glm::vec3 ad_vec = qbi::normalize (ad_org - E (G->self)->origin);
 				// ad_dotprod = ad_vec * v_forward;
-				ad_dotprod = qdot (ad_vec, G->v_forward);
+				float ad_dotprod = qdot (ad_vec, G->v_forward);
 				// if (ad_dotprod > 0.6) {    // Is the body infront of the player
 				if (ad_dotprod > 0.600000024f)
 				{
@@ -360,7 +354,6 @@ void ad_ApplyMultiDamage ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ApplyMultiDamage);
-	float ad_temp_classgroup;
 	// if (!ad_multi_ent) return;
 	if (!G->ad_multi_ent)
 	{
@@ -373,7 +366,7 @@ void ad_ApplyMultiDamage ()
 		G->ad_multi_damage = qc::ad_Resist_Damage (G->ad_multi_ent, qk::IT_SHELLS, G->ad_multi_damage);
 	}
 	// ad_temp_classgroup = self.ad_classgroup;
-	ad_temp_classgroup = E (G->self)->ad_classgroup;
+	float ad_temp_classgroup = E (G->self)->ad_classgroup;
 	// self.ad_classgroup = ad_CG_PROJSHELLS;
 	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_PROJSHELLS);
 	// ad_T_Damage (ad_multi_ent, self, self, ad_multi_damage, ad_DAMARMOR);
@@ -443,19 +436,17 @@ void ad_TraceAttack (float ad_damage, glm::vec3 ad_dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_TraceAttack);
-	float t90, t91;
-	glm::vec3 ad_vel, ad_org, v0;
 	// ad_vel = normalize(ad_dir + v_up*ad_crandom() + v_right*ad_crandom());
-	t90 = qc::ad_crandom ();
-	v0 = ad_dir + (G->v_up * t90);
-	t91 = qc::ad_crandom ();
-	ad_vel = qbi::normalize (v0 + (G->v_right * t91));
+	float t90 = qc::ad_crandom ();
+	glm::vec3 v0 = ad_dir + (G->v_up * t90);
+	float t91 = qc::ad_crandom ();
+	glm::vec3 ad_vel = qbi::normalize (v0 + (G->v_right * t91));
 	// ad_vel = ad_vel + 2*trace_plane_normal;
 	ad_vel = ad_vel + (2.0f * G->trace_plane_normal);
 	// ad_vel = ad_vel * 200;
 	ad_vel = ad_vel * 200.0f;
 	// ad_org = trace_endpos - ad_dir*4;
-	ad_org = G->trace_endpos - (ad_dir * 4.0f);
+	glm::vec3 ad_org = G->trace_endpos - (ad_dir * 4.0f);
 	// AD support: a lamp of a light texture struck (shootlights, vr_shootlights.cpp)
 	if (G->trace_fraction < 1.0f)
 		qvr::shootlights::bullet (G->trace_endpos, qbi::normalize (ad_vel), ad_damage, G->trace_ent.ed ());
@@ -513,8 +504,7 @@ void ad_FireBullets (float ad_shotcount, glm::vec3 ad_spread)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_FireBullets);
-	float t1;
-	glm::vec3 ad_direction, ad_src, ad_dir, v0;
+	glm::vec3 ad_src, ad_dir, v0;
 	// if (self.flags & ad_FL_CLIENT) {
 	if ((float)((int)E (G->self)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -563,16 +553,13 @@ void ad_FireBullets (float ad_shotcount, glm::vec3 ad_spread)
 	}
 	qc::ad_ClearMultiDamage ();
 	// while (ad_shotcount > 0) {
-	for (;;)
+	while (frame.turn () && (ad_shotcount > 0.0f))
 	{
-		frame.loop ();
-		if (!(ad_shotcount > 0.0f))
-			break;
 		// ad_direction = ad_dir + ad_crandom()*ad_spread_x*v_right + ad_crandom()*ad_spread_y*v_up;
-		t1 = qc::ad_crandom () * ad_spread.x;
+		float t1 = qc::ad_crandom () * ad_spread.x;
 		v0 = ad_dir + (t1 * G->v_right);
 		t1 = qc::ad_crandom () * ad_spread.y;
-		ad_direction = v0 + (t1 * G->v_up);
+		glm::vec3 ad_direction = v0 + (t1 * G->v_up);
 		// traceline (ad_src, ad_src + ad_direction*2048, ad_FALSE, self);
 		bi::traceline (ad_src, ad_src + (ad_direction * 2048.0f), 0.0f, G->self);
 		// if (trace_fraction != 1.0) ad_TraceAttack (ad_DAMAGE_SHELL, ad_direction);
@@ -594,7 +581,6 @@ void ad_W_FireShotgun ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_FireShotgun);
-	float t0;
 	glm::vec3 ad_spread_pat;
 	// if (self.ad_attack_finished > time) return;
 	if (E (G->self)->ad_attack_finished > G->time)
@@ -628,7 +614,7 @@ void ad_W_FireShotgun ()
 	// ad_player_sgreset();   // reset weaponframe
 	game::playFrame (game::Fn (fnum::ad_player_sgreset));
 	// self.currentammo = self.ammo_shells = self.ammo_shells - 1;
-	t0 = E (G->self)->ammo_shells - 1.0f;
+	float t0 = E (G->self)->ammo_shells - 1.0f;
 	game::self ().set (&qfields::ammo_shells, t0);
 	game::self ().set (&qfields::currentammo, t0);
 	// if (self.ad_moditems & ad_IT_ARTSHARP) ad_spread_pat = ad_SPREAD_SG2;
@@ -663,7 +649,7 @@ void ad_W_FireSuperShotgun ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_FireSuperShotgun);
-	float ad_ssg_qty, ad_shell_qty;
+	float ad_ssg_qty;
 	glm::vec3 ad_spread_pat;
 	// if (self.ad_attack_finished > time) return;
 	if (E (G->self)->ad_attack_finished > G->time)
@@ -706,7 +692,7 @@ void ad_W_FireSuperShotgun ()
 	// ad_player_ssgreset();   // reset weaponframe
 	game::playFrame (game::Fn (fnum::ad_player_ssgreset));
 	// ad_shell_qty = 2;    // Standard shell casings quantity
-	ad_shell_qty = 2.0f;
+	float ad_shell_qty = 2.0f;
 	// if (self.ad_moditems & ad_IT_UPGRADE_SSG) {
 	if ((float)((int)E (G->self)->ad_moditems & (int)qk::ad_IT_UPGRADE_SSG) != 0.0f)
 	{
@@ -773,7 +759,6 @@ void ad_W_FireSpikes (float, float ad_ox)
 	const FnFrame frame (fnum::ad_W_FireSpikes);
 	const Ent self = game::self ();
 	float t0;
-	int t1;
 	glm::vec3 ad_org, ad_dir;
 	// if (self.ammo_nails < 1) { ad_forceweaponswitch(0.2); return; }
 	if (self->ammo_nails < 1.0f)
@@ -784,8 +769,7 @@ void ad_W_FireSpikes (float, float ad_ox)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.ad_attack_finished = time + 0.2;
-	t1 = QCPP_ADDRESS (G->self, fld::ad_attack_finished, 505707);
-	QCPP_STOREP (t1, QI (G->time + 0.200000003f));
+	QSETF (G->self, fld::ad_attack_finished, 505707, G->time + 0.200000003f);
 	// self.punchangle_x = -2;
 	QSETF (G->self, fld::punchangle_x, 505709, -2.0f);
 	// makevectors (self.v_angle);
@@ -835,10 +819,8 @@ void ad_W_FireGrenade ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_FireGrenade);
-	float t90, t91;
 	const Ent self = game::self ();
-	float t1;
-	glm::vec3 ad_dir, ad_avel, v0;
+	glm::vec3 ad_dir;
 	// if (self.ad_attack_finished > time) return;
 	if (self->ad_attack_finished > G->time)
 	{
@@ -851,7 +833,7 @@ void ad_W_FireGrenade ()
 		return;
 	}
 	// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
-	t1 = self->ammo_rockets - 1.0f;
+	float t1 = self->ammo_rockets - 1.0f;
 	self.set (&qfields::ammo_rockets, t1);
 	self.set (&qfields::currentammo, t1);
 	// sound (self, ad_CHAN_WEAPON, "weapons/grenade.wav", 1, ad_ATTN_NORM);
@@ -870,10 +852,10 @@ void ad_W_FireGrenade ()
 	if (self->v_angle.x != 0.0f)
 	{
 		// ad_dir = v_forward*ad_SPEED_PLAYGRENADE + v_up * ad_ELEV_ZAXIS + ad_crandom()*v_right*10 + ad_crandom()*v_up*10;
-		v0 = (G->v_forward * qk::ad_SPEED_PLAYGRENADE) + (G->v_up * qk::ad_ELEV_ZAXIS);
-		t90 = qc::ad_crandom ();
+		glm::vec3 v0 = (G->v_forward * qk::ad_SPEED_PLAYGRENADE) + (G->v_up * qk::ad_ELEV_ZAXIS);
+		float t90 = qc::ad_crandom ();
 		v0 = v0 + ((t90 * G->v_right) * 10.0f);
-		t91 = qc::ad_crandom ();
+		float t91 = qc::ad_crandom ();
 		ad_dir = v0 + ((t91 * G->v_up) * 10.0f);
 		// else {
 		// if (ad_autoaim_cvar < 1) ad_dir = aim(self, ad_SPEED_PLAYAIM);
@@ -895,7 +877,7 @@ void ad_W_FireGrenade ()
 		ad_dir.z = qk::ad_ELEV_ZAXIS;
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
 	}
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+	glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Grenade(self.origin, ad_dir, ad_avel, ad_CT_PROJ_GL);
 	qc::ad_Launch_Grenade (self, self->origin, ad_dir, ad_avel, qk::ad_CT_PROJ_GL);
 	// };
@@ -907,8 +889,7 @@ void ad_W_FireRocket ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_FireRocket);
 	const Ent self = game::self ();
-	float t0;
-	glm::vec3 ad_org, ad_dir;
+	glm::vec3 ad_dir;
 	// if (self.ad_attack_finished > time) return;
 	if (self->ad_attack_finished > G->time)
 	{
@@ -921,7 +902,7 @@ void ad_W_FireRocket ()
 		return;
 	}
 	// self.currentammo = self.ammo_rockets = self.ammo_rockets - 1;
-	t0 = self->ammo_rockets - 1.0f;
+	float t0 = self->ammo_rockets - 1.0f;
 	self.set (&qfields::ammo_rockets, t0);
 	self.set (&qfields::currentammo, t0);
 	// sound (self, ad_CHAN_WEAPON, "weapons/sgun1.wav", 1, ad_ATTN_NORM);
@@ -937,7 +918,7 @@ void ad_W_FireRocket ()
 	// makevectors (self.v_angle);
 	bi::makevectors (self->v_angle);
 	// ad_org = self.origin + v_forward * 8 + '0 0 16';
-	ad_org = (self->origin + (G->v_forward * 8.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 ad_org = (self->origin + (G->v_forward * 8.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// if (ad_autoaim_cvar < 1) ad_dir = aim(self, ad_SPEED_RLPLAYER);
 	if (G->ad_autoaim_cvar < 1.0f)
 	{
@@ -958,8 +939,7 @@ void ad_W_FirePlasma ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_FirePlasma);
-	float ad_cells, t0;
-	glm::vec3 ad_org, ad_dir;
+	glm::vec3 ad_dir;
 	// if (self.ad_attack_finished > time) return;
 	if (E (G->self)->ad_attack_finished > G->time)
 	{
@@ -978,7 +958,7 @@ void ad_W_FirePlasma ()
 		if ((float)((int)E (G->self)->ad_moditems & (int)qk::ad_IT_ARTAIRTANK) != 0.0f)
 		{
 			// ad_cells = self.ammo_cells;
-			ad_cells = E (G->self)->ammo_cells;
+			float ad_cells = E (G->self)->ammo_cells;
 			// self.ammo_cells = 0;
 			game::self ().set (&qfields::ammo_cells, 0.0f);
 			// ad_W_SetCurrentAmmo (self);
@@ -1020,11 +1000,11 @@ void ad_W_FirePlasma ()
 	}
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_plasma_fire_wav, 1.0f, qk::ATTN_NORM);
 	// self.currentammo = self.ammo_cells = self.ammo_cells - 1;
-	t0 = E (G->self)->ammo_cells - 1.0f;
+	float t0 = E (G->self)->ammo_cells - 1.0f;
 	game::self ().set (&qfields::ammo_cells, t0);
 	game::self ().set (&qfields::currentammo, t0);
 	// ad_org = self.origin + v_forward*8 + '0 0 16';
-	ad_org = (E (G->self)->origin + (G->v_forward * 8.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 ad_org = (E (G->self)->origin + (G->v_forward * 8.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// ad_launch_plasma (ad_org, ad_dir, ad_CT_PLAYER, ad_SPEED_PLAYPLASMA);
 	qc::ad_launch_plasma (game::self (), ad_org, ad_dir, qk::ad_CT_PLAYER, qk::ad_SPEED_PLAYPLASMA);
 	// };
@@ -1035,12 +1015,10 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, Ent ad_lsour
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_LightningDamage);
-	float ad_lighthit, ad_loffset;
-	glm::vec3 ad_spot1, ad_spot2, ad_lightdir;
 	// ad_lighthit = ad_FALSE;
-	ad_lighthit = 0.0f;
+	float ad_lighthit = 0.0f;
 	// ad_loffset = 8;
-	ad_loffset = 8.0f;
+	float ad_loffset = 8.0f;
 	// VR_LGWater_Zap(ad_lstart, ad_lfinish); // QVR: a bolt into water electrifies its surface (weapons.qc)
 	qc::VR_LGWater_Zap (ad_lstart, ad_lfinish);
 	// VR_Lightning_Burn(ad_lstart, ad_lfinish); // QVR: and on a surface leaves a lasting burn
@@ -1059,13 +1037,13 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, Ent ad_lsour
 	}
 	else
 	{
-		ad_lightdir = ad_lfinish - ad_lstart;
+		glm::vec3 ad_lightdir = ad_lfinish - ad_lstart;
 		// makevectors(ad_lightdir);
 		bi::makevectors (ad_lightdir);
 		// ad_spot1 = ad_lstart + v_right * ad_loffset;
-		ad_spot1 = ad_lstart + (G->v_right * ad_loffset);
+		glm::vec3 ad_spot1 = ad_lstart + (G->v_right * ad_loffset);
 		// ad_spot2 = ad_lfinish + v_right * ad_loffset;
-		ad_spot2 = ad_lfinish + (G->v_right * ad_loffset);
+		glm::vec3 ad_spot2 = ad_lfinish + (G->v_right * ad_loffset);
 		// traceline (ad_spot1, ad_spot2, ad_FALSE, ad_lsource);
 		bi::traceline (ad_spot1, ad_spot2, 0.0f, ad_lsource);
 		// if (trace_ent.takedamage > ad_DAMAGE_NO) ad_lighthit = ad_TRUE;
@@ -1173,16 +1151,15 @@ void ad_LightningReflection (glm::vec3 ad_lstart, Ent ad_lsource, float ad_ldama
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_LightningReflection);
-	glm::vec3 ad_lfinish, ad_dir;
 	// ad_lfinish = ad_lstart + ad_vecrand(0,1000,1);
-	ad_lfinish = ad_lstart + qc::ad_vecrand (0.0f, 1000.0f, 1.0f);
+	glm::vec3 ad_lfinish = ad_lstart + qc::ad_vecrand (0.0f, 1000.0f, 1.0f);
 	// traceline(ad_lstart, ad_lfinish, ad_FALSE, ad_lsource);
 	bi::traceline (ad_lstart, ad_lfinish, 0.0f, ad_lsource);
 	// if (random() < 0.5) {
 	if (qbi::random () < 0.5f)
 	{
 		// ad_dir = normalize(trace_endpos - ad_lstart);
-		ad_dir = qbi::normalize (G->trace_endpos - ad_lstart);
+		glm::vec3 ad_dir = qbi::normalize (G->trace_endpos - ad_lstart);
 		// ad_launch_plasma(ad_lstart, ad_dir, ad_CT_REFLECTLIGHT, ad_SPEED_REFLECTION);
 		qc::ad_launch_plasma (game::self (), ad_lstart, ad_dir, qk::ad_CT_REFLECTLIGHT, qk::ad_SPEED_REFLECTION);
 		// };
@@ -1217,11 +1194,8 @@ void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, Ent ad_from, fl
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_PlayerLightningDamage);
-	float ad_lighthit, ad_temp_classgroup;
-	int ad_e1, ad_e2;
-	glm::vec3 ad_f;
 	// ad_f = ad_p2 - ad_p1;
-	ad_f = ad_p2 - ad_p1;
+	glm::vec3 ad_f = ad_p2 - ad_p1;
 	// normalize (ad_f);
 	qbi::normalize (ad_f);
 	// ad_f_x = 0 - ad_f_y;
@@ -1233,10 +1207,10 @@ void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, Ent ad_from, fl
 	// ad_f = ad_f*16;
 	ad_f = ad_f * 16.0f;
 	// ad_e1 = ad_e2 = world;
-	ad_e2 = G->world.ofs ();
-	ad_e1 = G->world.ofs ();
+	int ad_e2 = G->world.ofs ();
+	int ad_e1 = G->world.ofs ();
 	// ad_lighthit = ad_FALSE;
-	ad_lighthit = 0.0f;
+	float ad_lighthit = 0.0f;
 	// traceline (ad_p1, ad_p2, ad_FALSE, self);
 	bi::traceline (ad_p1, ad_p2, 0.0f, G->self);
 	// if (trace_ent.takedamage) {
@@ -1296,7 +1270,7 @@ void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, Ent ad_from, fl
 			if (ad_damage > 0.0f)
 			{
 				// ad_temp_classgroup = ad_from.ad_classgroup;
-				ad_temp_classgroup = E (ad_from)->ad_classgroup;
+				float ad_temp_classgroup = E (ad_from)->ad_classgroup;
 				// ad_from.ad_classgroup = ad_CG_PROJCELLS;
 				ad_from.set (&qfields::ad_classgroup, qk::ad_CG_PROJCELLS);
 				// ad_T_Damage (trace_ent, ad_from, ad_from, ad_damage, ad_DAMARMOR);
@@ -1328,8 +1302,6 @@ void ad_W_FireLightning ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_FireLightning);
-	float ad_cells, t3;
-	glm::vec3 ad_dir;
 	// if (self.ammo_cells < 1) { ad_forceweaponswitch(0.2); return; }
 	if (E (G->self)->ammo_cells < 1.0f)
 	{
@@ -1340,7 +1312,7 @@ void ad_W_FireLightning ()
 	if (E (G->self)->waterlevel > 1.0f)
 	{
 		// ad_cells = self.ammo_cells;
-		ad_cells = E (G->self)->ammo_cells;
+		float ad_cells = E (G->self)->ammo_cells;
 		// self.ammo_cells = 0;
 		game::self ().set (&qfields::ammo_cells, 0.0f);
 		// ad_W_SetCurrentAmmo (self);
@@ -1371,7 +1343,7 @@ void ad_W_FireLightning ()
 		game::self ().set (&qfields::t_width, G->time + 0.600000024f);
 	}
 	// self.currentammo = self.ammo_cells = self.ammo_cells - 1;
-	t3 = E (G->self)->ammo_cells - 1.0f;
+	float t3 = E (G->self)->ammo_cells - 1.0f;
 	game::self ().set (&qfields::ammo_cells, t3);
 	game::self ().set (&qfields::currentammo, t3);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
@@ -1381,7 +1353,7 @@ void ad_W_FireLightning ()
 	// self.punchangle_x = -2;
 	QSETF (G->self, fld::punchangle_x, 506368, -2.0f);
 	// ad_dir = self.origin + '0 0 16';
-	ad_dir = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 ad_dir = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// traceline (ad_dir, ad_dir + v_forward*600, ad_TRUE, self);
 	bi::traceline (ad_dir, ad_dir + (G->v_forward * 600.0f), 1.0f, G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
@@ -1703,11 +1675,8 @@ void ad_W_Attack ()
 		}
 		game::self ().set (&qfields::lip, E (G->self)->ad_meleeattack);
 		// while (self.ad_meleeattack == self.lip) {
-		for (;;)
+		while (frame.turn () && (E (G->self)->ad_meleeattack == E (G->self)->lip))
 		{
-			frame.loop ();
-			if (!(E (G->self)->ad_meleeattack == E (G->self)->lip))
-				break;
 			// self.lip = rint(random()*4.4);
 			game::self ().set (&qfields::lip, qbi::rint (qbi::random () * 4.4000001f));
 		}
@@ -1809,7 +1778,6 @@ void ad_W_ChangeWeapon (Ent ad_targ)
 	const FnFrame frame (fnum::ad_W_ChangeWeapon);
 	[[maybe_unused]] float ad_it;
 	float ad_fl = F (77245); // (read before written on a path: the VM's slot)
-	float ad_am;
 	// if (ad_intermission_running > 0) return; // intermission or finale
 	if (G->ad_intermission_running > 0.0f)
 	{
@@ -1823,7 +1791,7 @@ void ad_W_ChangeWeapon (Ent ad_targ)
 	// ad_it = ad_targ.items;
 	ad_it = E (ad_targ)->items;
 	// ad_am = ad_FALSE;
-	ad_am = 0.0f;
+	float ad_am = 0.0f;
 	// if (ad_targ.impulse == 1) ad_fl = ad_IT_AXE;
 	switch (qcpp_case (E (ad_targ)->impulse))
 	{
@@ -2292,7 +2260,6 @@ void ad_W_WeaponFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_WeaponFrame);
-	float t1;
 	// ad_ImpulseCommands ();
 	qc::ad_ImpulseCommands ();
 	// if (time < self.ad_attack_finished) return;
@@ -2312,8 +2279,7 @@ void ad_W_WeaponFrame ()
 				// self.ad_super_sound = time + 1;
 				game::self ().set (&qfields::ad_super_sound, G->time + 1.0f);
 				// self.ad_powerup_sound = time + 1;
-				t1 = QF (QCPP_ADDRESS (G->self, fld::ad_powerup_sound, 507204));
-				QCPP_STOREP (QI (t1), QI (G->time + 1.0f));
+				QSETF (G->self, fld::ad_powerup_sound, 507204, G->time + 1.0f);
 				// sound (self, ad_CHAN_BODY, ad_SOUND_ARTQUAD3, 1, ad_ATTN_NORM);
 				qc::sound (G->self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTQUAD3), 1.0f, qk::ATTN_NORM);
 			}
@@ -2330,8 +2296,7 @@ void ad_W_WeaponFrame ()
 					// self.ad_sharpshooter_sound = time + 0.5;
 					game::self ().set (&qfields::ad_sharpshooter_sound, G->time + 0.5f);
 					// self.ad_powerup_sound = time + 1;
-					t1 = QF (QCPP_ADDRESS (G->self, fld::ad_powerup_sound, 507233));
-					QCPP_STOREP (QI (t1), QI (G->time + 1.0f));
+					QSETF (G->self, fld::ad_powerup_sound, 507233, G->time + 1.0f);
 					// sound (self, ad_CHAN_BODY, ad_SOUND_ARTSHARP3, 1, ad_ATTN_NORM);
 					qc::sound (G->self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTSHARP3), 1.0f, qk::ATTN_NORM);
 				}

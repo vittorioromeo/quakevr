@@ -413,7 +413,6 @@ void ad_display_customkeys (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_customkeys);
-	float ad_ckey_count;
 	int ad_ckey_str1 = I (77112); // (read before written on a path: the VM's slot)
 	int ad_ckey_str2 = I (77113); // (read before written on a path: the VM's slot)
 	int ad_ckey_str3 = I (77114); // (read before written on a path: the VM's slot)
@@ -429,7 +428,7 @@ void ad_display_customkeys (Ent self)
 	if ((float)((int)self->ad_moditems & (int)qk::ad_IT_CKEYALL) != 0.0f)
 	{
 		// ad_ckey_count = 0;
-		ad_ckey_count = 0.0f;
+		float ad_ckey_count = 0.0f;
 		// if (self.ad_moditems & ad_IT_CKEY1) {
 		if ((float)((int)self->ad_moditems & (int)qk::ad_IT_CKEY1) != 0.0f)
 		{
@@ -537,7 +536,6 @@ void ad_CycleThroughHuds (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CycleThroughHuds);
-	float ad_hudact;
 	// if (ad_impulse_playeronly()) return;  // Player only
 	if (qc::ad_impulse_playeronly (self) != 0.0f)
 	{
@@ -562,7 +560,7 @@ void ad_CycleThroughHuds (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// ad_hudact = cvar("scratch1");
-	ad_hudact = bi::cvar (qstr::scratch1);
+	float ad_hudact = bi::cvar (qstr::scratch1);
 	// ad_hudact = ad_hudact + 1;
 	ad_hudact = ad_hudact + 1.0f;
 	// if (ad_hudact > 9) ad_hudact = 0;
@@ -1146,16 +1144,15 @@ void ad_sync_serverflags ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sync_serverflags);
-	float ad_checkflag, t0;
 	// if (serverflags & ad_SVR_LIVE) {
 	if ((float)((int)G->serverflags & (int)qk::ad_SVR_LIVE) != 0.0f)
 	{
 		// dprint("\b[SERVERFLAG]\b MAP LOAD reset/sync\n");
 		bi::dprint (qstr::map_load_reset_sync_nl);
 		// ad_checkflag = (serverflags & ad_SVR_RUNEFLAG) + (ad_temp1flag & ad_SVR_WORLDFLAG) + (ad_configflag & ad_SVR_HIGHFLAG);
-		t0 = (float)((int)G->serverflags & (int)qk::ad_SVR_RUNEFLAG) +
-		     (float)((int)G->ad_temp1flag & (int)qk::ad_SVR_WORLDFLAG);
-		ad_checkflag = t0 + (float)((int)G->ad_configflag & (int)qk::ad_SVR_HIGHFLAG);
+		float t0 = (float)((int)G->serverflags & (int)qk::ad_SVR_RUNEFLAG) +
+		           (float)((int)G->ad_temp1flag & (int)qk::ad_SVR_WORLDFLAG);
+		float ad_checkflag = t0 + (float)((int)G->ad_configflag & (int)qk::ad_SVR_HIGHFLAG);
 		// serverflags =  ad_configflag = ad_checkflag;
 		G->ad_configflag = ad_checkflag;
 		G->serverflags = ad_checkflag;
@@ -1238,20 +1235,17 @@ void ad_showbits_configflag (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_showbits_configflag);
-	float ad_loopcnt, ad_bitcnt;
+	float ad_bitcnt;
 	// dprint("\n\b[CONFIG]\b Configflag (");
 	// dprint(ftos(ad_configflag)); dprint(")\n");
 	// dprint("--------------------------------------\n");
 	// dprint("\bBitflag V Description\b\n");
 	game::dprint (qstr::nl_configflag, G->ad_configflag, qstr::nl_2, qstr::nl_4, qstr::nl_5);
 	// ad_loopcnt = 0;
-	ad_loopcnt = 0.0f;
+	float ad_loopcnt = 0.0f;
 	// while (ad_loopcnt < 23) {
-	for (;;)
+	while (frame.turn () && (ad_loopcnt < 23.0f))
 	{
-		frame.loop ();
-		if (!(ad_loopcnt < 23.0f))
-			break;
 		// if (ad_loopcnt == 0) ad_bitcnt = 1;
 		if (ad_loopcnt == 0.0f)
 		{
@@ -1387,15 +1381,14 @@ void ad_sync_configflag ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sync_configflag);
-	float ad_checkflag;
 	// if (serverflags & ad_SVR_LIVE) {
 	if ((float)((int)G->serverflags & (int)qk::ad_SVR_LIVE) != 0.0f)
 	{
 		// dprint("\b[SERVERFLAG]\b LIVE data detected\n");
 		bi::dprint (qstr::live_data_detected_nl);
 		// ad_checkflag = (serverflags & ad_SVR_LOWFLAG) + (ad_configflag & ad_SVR_HIGHFLAG);
-		ad_checkflag = (float)((int)G->serverflags & (int)qk::ad_SVR_LOWFLAG) +
-		               (float)((int)G->ad_configflag & (int)qk::ad_SVR_HIGHFLAG);
+		float ad_checkflag = (float)((int)G->serverflags & (int)qk::ad_SVR_LOWFLAG) +
+		                     (float)((int)G->ad_configflag & (int)qk::ad_SVR_HIGHFLAG);
 		// ad_configflag = serverflags = ad_checkflag | ad_SVR_LIVE;
 		G->serverflags = (float)((int)ad_checkflag | (int)qk::ad_SVR_LIVE);
 		G->ad_configflag = G->serverflags;
@@ -3023,7 +3016,6 @@ void ad_togglehpmax (float ad_hpshift)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_togglehpmax);
-	int ad_playent;
 	// if (ad_impulse_activecameras()) return; // Are cameras active
 	if (qc::ad_impulse_activecameras (game::self ()) != 0.0f)
 	{
@@ -3069,13 +3061,10 @@ void ad_togglehpmax (float ad_hpshift)
 	// sprint(self, ")\n");
 	qc::sprint (G->self, qstr::nl_2);
 	// ad_playent = find(world, classname, "player");
-	ad_playent = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int ad_playent = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while (ad_playent) {
-	for (;;)
+	while (frame.turn () && ad_playent)
 	{
-		frame.loop ();
-		if (!ad_playent)
-			break;
 		// ad_playent.ad_tog_health = self.ad_tog_health;
 		Ent (ad_playent).set (&qfields::ad_tog_health, E (G->self)->ad_tog_health);
 		// ad_playent.max_health = ad_HEAL_PLAYMAX * ad_playent.ad_tog_health;

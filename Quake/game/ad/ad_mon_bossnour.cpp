@@ -302,21 +302,20 @@ float ad_nour_CheckTether (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nour_CheckTether);
-	float ad_currentdist, t0;
 	// if (!(self.spawnflags & ad_MON_NOUR_BOSS)) return ad_FALSE;
 	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_MON_NOUR_BOSS)))
 	{
 		return 0.0f;
 	}
 	// ad_currentdist = vlen(self.origin - self.ad_movelast.origin);
-	ad_currentdist = qbi::vlen (self->origin - E (self->ad_movelast)->origin);
+	float ad_currentdist = qbi::vlen (self->origin - E (self->ad_movelast)->origin);
 	// if (ad_currentdist < self.ad_tetherrange) return ad_FALSE;
 	if (ad_currentdist < self->ad_tetherrange)
 	{
 		return 0.0f;
 	}
 	// if (ad_infront(self.ad_movelast) && ad_infront(ad_SUB_entEnemyTarget()) )
-	t0 = qc::ad_infront (self, self->ad_movelast);
+	float t0 = qc::ad_infront (self, self->ad_movelast);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::ad_infront (self, Ent (QI (qc::ad_SUB_entEnemyTarget (self).bits ())));
@@ -336,7 +335,6 @@ void ad_NourCheckAttack (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_NourCheckAttack);
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (self.enemy.ad_classtype != ad_CT_ENEMYTARGET) {
 	if (E (self->enemy)->ad_classtype != qk::ad_CT_ENEMYTARGET)
 	{
@@ -360,7 +358,7 @@ void ad_NourCheckAttack (Ent self)
 	if (G->time > self->ad_attack_finished)
 	{
 		// if (self.ad_enemydist < ad_MONAI_CLOSENOUR || self.ad_attack_chance > random()) {
-		t0 = QI (self->ad_enemydist < qk::ad_MONAI_CLOSENOUR);
+		int t0 = QI (self->ad_enemydist < qk::ad_MONAI_CLOSENOUR);
 		if (!t0)
 		{
 			t1 = QI (self->ad_attack_chance);
@@ -596,7 +594,6 @@ void ad_nour_spike (Ent self, glm::vec3 ad_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nour_spike);
-	glm::vec3 ad_dtarget, ad_starget, ad_ftarget, ad_sorg, ad_forg, ad_dir, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -615,22 +612,22 @@ void ad_nour_spike (Ent self, glm::vec3 ad_offset)
 	qc::ad_ai_face (self);
 	// ad_dtarget = ad_SUB_orgEnemyTarget() - self.origin;
 	QSETV (OFS_RETURN, qc::ad_SUB_orgEnemyTarget (self));
-	ad_dtarget = QV (OFS_RETURN) - self->origin;
+	glm::vec3 ad_dtarget = QV (OFS_RETURN) - self->origin;
 	// ad_dtarget = vectoangles(ad_dtarget);
 	ad_dtarget = bi::vectoangles (ad_dtarget);
 	// makevectors (ad_dtarget);
 	bi::makevectors (ad_dtarget);
 	// ad_starget = self.origin + v_forward * 16 + v_up * ad_offset_z;
-	v0 = self->origin + (G->v_forward * 16.0f);
-	ad_starget = v0 + (G->v_up * ad_offset.z);
+	glm::vec3 v0 = self->origin + (G->v_forward * 16.0f);
+	glm::vec3 ad_starget = v0 + (G->v_up * ad_offset.z);
 	// ad_ftarget = ad_SUB_orgEnemyTarget() + '0 0 16';
-	ad_ftarget = qc::ad_SUB_orgEnemyTarget (self) + glm::vec3 (0.0f, 0.0f, 16.0f);
+	glm::vec3 ad_ftarget = qc::ad_SUB_orgEnemyTarget (self) + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// ad_sorg = ad_starget + v_right * ad_offset_x;
-	ad_sorg = ad_starget + (G->v_right * ad_offset.x);
+	glm::vec3 ad_sorg = ad_starget + (G->v_right * ad_offset.x);
 	// ad_forg = ad_ftarget + v_right * ad_offset_x;
-	ad_forg = ad_ftarget + (G->v_right * ad_offset.x);
+	glm::vec3 ad_forg = ad_ftarget + (G->v_right * ad_offset.x);
 	// ad_dir = normalize(ad_forg - ad_sorg);
-	ad_dir = qbi::normalize (ad_forg - ad_sorg);
+	glm::vec3 ad_dir = qbi::normalize (ad_forg - ad_sorg);
 	// ad_launch_projectile (ad_sorg, ad_dir, ad_CT_PROJ_NOUR1, self.ad_attack_speed);
 	qc::ad_launch_projectile (self, ad_sorg, ad_dir, qk::ad_CT_PROJ_NOUR1, self->ad_attack_speed);
 	// ad_sorg = ad_starget - v_right * ad_offset_x;
@@ -662,7 +659,6 @@ void ad_Fire_NourBomb (Ent self, glm::vec3 ad_bombofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Fire_NourBomb);
-	glm::vec3 ad_org, ad_torg, ad_ang, ad_dir, ad_avel, v0;
 	// ad_nour_finish_attachment();
 	qc::ad_nour_finish_attachment (self);
 	// if (!self.enemy) return;
@@ -684,25 +680,25 @@ void ad_Fire_NourBomb (Ent self, glm::vec3 ad_bombofs)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_bombofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_bombofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_bombofs);
 	// ad_torg = ad_SUB_orgEnemyTarget();
-	ad_torg = qc::ad_SUB_orgEnemyTarget (self);
+	glm::vec3 ad_torg = qc::ad_SUB_orgEnemyTarget (self);
 	// self.ad_attack_speed = ad_SPEED_NOURBOMB;
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_NOURBOMB);
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, ad_org, ad_torg, self.ad_attack_speed);
 	self.set (&qfields::ad_attack_elev,
 	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, ad_org, ad_torg, self->ad_attack_speed));
 	// ad_ang = vectoangles(ad_torg - ad_org);
-	ad_ang = bi::vectoangles (ad_torg - ad_org);
+	glm::vec3 ad_ang = bi::vectoangles (ad_torg - ad_org);
 	// ad_ang_x = -self.ad_attack_elev;
 	ad_ang.x = 0.0f - self->ad_attack_elev;
 	// makevectors (ad_ang);
 	bi::makevectors (ad_ang);
 	// ad_dir = v_forward * self.ad_attack_speed;
-	ad_dir = G->v_forward * self->ad_attack_speed;
+	glm::vec3 ad_dir = G->v_forward * self->ad_attack_speed;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
+	glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_NOUR2);
 	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_NOUR2);
 	// };
@@ -713,9 +709,6 @@ void ad_Setup_NourBomb (Ent self, glm::vec3 ad_bombofs, float ad_bombframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Setup_NourBomb);
-	float t0;
-	int t1;
-	glm::vec3 ad_org, v0;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -751,8 +744,8 @@ void ad_Setup_NourBomb (Ent self, glm::vec3 ad_bombofs, float ad_bombframe)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_bombofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_bombofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_bombofs);
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
@@ -762,8 +755,8 @@ void ad_Setup_NourBomb (Ent self, glm::vec3 ad_bombofs, float ad_bombframe)
 	// self.ad_attachment.frame = ad_bombframe;
 	self->ad_attachment.set (&qfields::frame, ad_bombframe);
 	// ad_particle_explode(self.ad_attachment.origin, 10+random()*10, 0.5+random(), ad_PARTICLE_BURST_YELLOW, 0);
-	t0 = self->ad_attachment.bits ();
-	t1 = QI (qbi::random () * 10.0f);
+	float t0 = self->ad_attachment.bits ();
+	int t1 = QI (qbi::random () * 10.0f);
 	qc::ad_particle_explode (self, E (QI (t0))->origin, 10.0f + QF (t1), 0.5f + qbi::random (), qk::ad_PARTICLE_BURST_YELLOW, 0.0f);
 	// };
 }
@@ -820,12 +813,11 @@ void ad_Fire_NourPlasma (Ent self, glm::vec3 ad_minofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Fire_NourPlasma);
-	glm::vec3 ad_org, v0;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_minofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_minofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_minofs);
 	// self.pos2 = ad_vecrand(0,50,ad_TRUE);
 	self.set (&qfields::pos2, qc::ad_vecrand (0.0f, 50.0f, 1.0f));
 	// self.ad_pos3 = normalize(self.pos2);
@@ -841,7 +833,6 @@ void ad_Spawn_NourMin (glm::vec3 ad_minofs)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Spawn_NourMin);
 	const Ent self = game::self ();
-	float t0;
 	// ad_nour_finish_attachment();
 	qc::ad_nour_finish_attachment (self);
 	// ad_Fire_NourPlasma(ad_minofs);
@@ -849,15 +840,12 @@ void ad_Spawn_NourMin (glm::vec3 ad_minofs)
 	// self.lip = self.ad_attack_summon;
 	self.set (&qfields::lip, self->ad_attack_summon);
 	// while(self.lip > 0) {
-	for (;;)
+	while (frame.turn () && (self->lip > 0.0f))
 	{
-		frame.loop ();
-		if (!(self->lip > 0.0f))
-			break;
 		// self.ad_bossminchain.think = ad_Spawn_NourFog;
 		self->ad_bossminchain.set (&qfields::think, game::Fn (fnum::ad_Spawn_NourFog));
 		// self.ad_bossminchain.nextthink = time + 0.01 + random()*0.3;
-		t0 = self->ad_bossminchain.bits ();
+		float t0 = self->ad_bossminchain.bits ();
 		Ent (QI (t0)).set (&qfields::nextthink, (G->time + 0.00999999978f) + (qbi::random () * 0.300000012f));
 		// self.pos1 = self.ad_bossminchain.origin;
 		self.set (&qfields::pos1, E (self->ad_bossminchain)->origin);
@@ -892,7 +880,6 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Setup_NourMin);
-	glm::vec3 ad_org, v0;
 	// if (!self.ad_attachment) ad_nour_create_attachment();
 	if (!self->ad_attachment)
 	{
@@ -921,8 +908,8 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_minofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_minofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_minofs);
 	// setorigin(self.ad_attachment, ad_org);
 	bi::setorigin (self->ad_attachment, ad_org);
 	// self.ad_attachment.angles = self.angles;
@@ -936,11 +923,8 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 	// self.lip = self.ad_attack_summon;
 	self.set (&qfields::lip, self->ad_attack_summon);
 	// while(self.lip > 0) {
-	for (;;)
+	while (frame.turn () && (self->lip > 0.0f))
 	{
-		frame.loop ();
-		if (!(self->lip > 0.0f))
-			break;
 		// self.pos1 = self.ad_bossminchain.origin - ad_org;
 		self.set (&qfields::pos1, E (self->ad_bossminchain)->origin - ad_org);
 		// self.pos2 = ad_vecrand(0,50,ad_TRUE);
@@ -1298,18 +1282,14 @@ float ad_nour_minionsetup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nour_minionsetup);
-	int ad_min_prev, ad_min_first;
 	// self.lip = self.ad_attack_summon;
 	self.set (&qfields::lip, self->ad_attack_summon);
 	// ad_min_prev = ad_min_first = world;
-	ad_min_first = G->world.ofs ();
-	ad_min_prev = G->world.ofs ();
+	int ad_min_first = G->world.ofs ();
+	int ad_min_prev = G->world.ofs ();
 	// while(self.lip > 0) {
-	for (;;)
+	while (frame.turn () && (self->lip > 0.0f))
 	{
-		frame.loop ();
-		if (!(self->lip > 0.0f))
-			break;
 		// ad_newmis = spawn();
 		G->ad_newmis = Ent (bi::spawn ().ofs ());
 		// ad_newmis.origin = self.origin;
@@ -1408,7 +1388,6 @@ void ad_nour_revealframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_nour_revealframe);
-	int t1;
 	// if (self.ad_walkframe == 3)
 	if (E (G->self)->ad_walkframe == 3.0f)
 	{
@@ -1431,8 +1410,7 @@ void ad_nour_revealframe ()
 		// self.lip = (self.ad_pausetime - time) / 3.6;
 		game::self ().set (&qfields::lip, (E (G->self)->ad_pausetime - G->time) / 3.5999999f);
 		// self.t_width = 1 + (self.lip/2);
-		t1 = QCPP_ADDRESS (G->self, fld::t_width, 615274);
-		QCPP_STOREP (t1, QI (1.0f + (E (G->self)->lip / 2.0f)));
+		QSETF (G->self, fld::t_width, 615274, 1.0f + (E (G->self)->lip / 2.0f));
 		// if (self.lip < 0.1 || self.t_length < 2) {
 		if ((E (G->self)->lip < 0.100000001f) || (E (G->self)->t_length < 2.0f))
 		{

@@ -163,9 +163,8 @@ void target_drop (Ent self, Ent ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_drop);
-	float tg;
 	// tg = target_onstack(ent);
-	tg = qc::target_onstack (self, ent);
+	float tg = qc::target_onstack (self, ent);
 	// if(tg == 1)
 	switch (qcpp_case (tg))
 	{
@@ -224,8 +223,6 @@ void bot_lost (Ent self, Ent targ, float success)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_lost);
-	float t1;
-	int t0;
 	// if(!targ)
 	if (!targ)
 	{
@@ -238,8 +235,8 @@ void bot_lost (Ent self, Ent targ, float success)
 	if (QCPP_SEQ (E (targ)->classname, qstr::waypoint))
 	{
 		// targ.b_sound = targ.b_sound - (targ.b_sound & ClientBitFlag(self.b_clientno));
-		t0 = QI (E (targ)->b_sound);
-		t1 = E (targ)->b_sound;
+		int t0 = QI (E (targ)->b_sound);
+		float t1 = E (targ)->b_sound;
 		t1 = (float)((int)t1 & (int)qc::ClientBitFlag (self->b_clientno));
 		targ.set (&qfields::b_sound, QF (t0) - t1);
 	}
@@ -302,8 +299,6 @@ void bot_check_lost (Ent self, Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_check_lost);
-	float t1;
-	glm::vec3 dist;
 	// if(targ == world)
 	if (targ == G->world)
 	{
@@ -312,7 +307,7 @@ void bot_check_lost (Ent self, Ent targ)
 	}
 	// vector dist = realorigin(targ) - self.origin;
 	QSETV (OFS_RETURN, qc::realorigin (targ));
-	dist = QV (OFS_RETURN) - self->origin;
+	glm::vec3 dist = QV (OFS_RETURN) - self->origin;
 	// dist_z = 0;
 	dist.z = 0.0f;
 	// if(targ.flags & FL_ITEM)
@@ -390,7 +385,7 @@ void bot_check_lost (Ent self, Ent targ)
 		}
 		else
 		{
-			t1 = G->coop != 0.0f;
+			float t1 = G->coop != 0.0f;
 			if (!QI (t1))
 			{
 				t1 = (G->teamplay != 0.0f) && (E (targ)->team == self->team);
@@ -534,9 +529,8 @@ void bot_handle_ai ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_handle_ai);
-	float t90;
 	int newt;
-	glm::vec3 v, v0;
+	glm::vec3 v;
 	// if(self.b_aiflags & AI_WAIT)
 	if ((float)((int)E (G->self)->b_aiflags & (int)qk::AI_WAIT) != 0.0f)
 	{
@@ -710,7 +704,7 @@ void bot_handle_ai ()
 				{
 					game::self ().set (&qfields::b_aiflags, (float)((int)E (G->self)->b_aiflags | (int)qk::AI_PRECISION));
 					// self.keys = frik_KeysForDir(v);
-					t90 = qc::frik_KeysForDir (game::self (), v);
+					float t90 = qc::frik_KeysForDir (game::self (), v);
 					game::self ().set (&qfields::keys, t90);
 					// if(self.b_aiflags & AI_PLAT_BOTTOM)
 				}
@@ -725,7 +719,7 @@ void bot_handle_ai ()
 		if (E (newt)->state != 1.0f)
 		{
 			// v =  self.origin - realorigin(newt);
-			v0 = E (G->self)->origin;
+			glm::vec3 v0 = E (G->self)->origin;
 			v = v0 - qc::realorigin (Ent (newt));
 			// v_z = 0;
 			v.z = 0.0f;
@@ -1312,8 +1306,7 @@ void bot_look_for_crap (float scope)
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_look_for_crap);
 	[[maybe_unused]] float dist;
-	float radius, bestp, thatp;
-	int best, foe;
+	float radius;
 	// if(scope == 1)
 	if (scope == 1.0f)
 	{
@@ -1337,20 +1330,17 @@ void bot_look_for_crap (float scope)
 		game::bprint (qstr::bot_look_for_crap, scope, qstr::radius, radius, qstr::nl_3);
 	}
 	// entity best = NULLENT;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// entity foe = findradius(self.origin, radius);
 	RadiusList inRange (E (G->self)->origin, radius);
-	foe = inRange.next ();
+	int foe = inRange.next ();
 	// float bestp = 1;
-	bestp = 1.0f;
+	float bestp = 1.0f;
 	// while(foe)
-	for (;;)
+	while (frame.turn () && foe)
 	{
-		frame.loop ();
-		if (!foe)
-			break;
 		// float thatp = priority_for_thing(foe);
-		thatp = qc::priority_for_thing (Ent (foe));
+		float thatp = qc::priority_for_thing (Ent (foe));
 		// if(cvar_hget(cvarh_vr_verbosebots))
 		if (qbi::cvar_hget (G->cvarh_vr_verbosebots) != 0.0f)
 		{
@@ -1425,8 +1415,7 @@ void bot_angle_set (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_angle_set);
-	float levels, h;
-	glm::vec3 view, view_77504, v0;
+	glm::vec3 view;
 	// if(self.enemy)
 	if (self->enemy)
 	{
@@ -1450,7 +1439,7 @@ void bot_angle_set (Ent self)
 		if (E (self->enemy)->solid == qk::SOLID_BSP)
 		{
 			// view = (((self.enemy.absmin + self.enemy.absmax) * 0.5) - self.origin);
-			v0 = E (self->enemy)->absmin;
+			glm::vec3 v0 = E (self->enemy)->absmin;
 			v0 = (v0 + E (self->enemy)->absmax) * 0.5f;
 			view = v0 - self->origin;
 			// else
@@ -1458,17 +1447,14 @@ void bot_angle_set (Ent self)
 		}
 		else
 		{
-			levels = 3.0f;
+			float levels = 3.0f;
 			// view = self.enemy.origin;
 			view = E (self->enemy)->origin;
 			// while(levels)
-			for (;;)
+			while (frame.turn () && (levels != 0.0f))
 			{
-				frame.loop ();
-				if (!(levels != 0.0f))
-					break;
 				// float h = vlen(view - self.origin) / self.missile_speed;
-				h = qbi::vlen (view - self->origin) / self->missile_speed;
+				float h = qbi::vlen (view - self->origin) / self->missile_speed;
 				// if(self.enemy.flags & FL_ONGROUND)
 				if ((float)((int)E (self->enemy)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 				{
@@ -1505,7 +1491,7 @@ void bot_angle_set (Ent self)
 	else if (self->target1)
 	{
 		// vector view = realorigin(self.target1);
-		view_77504 = qc::realorigin (self->target1);
+		glm::vec3 view_77504 = qc::realorigin (self->target1);
 		// if(self.target1.flags & FL_ITEM)
 		if ((float)((int)E (self->target1)->flags & (int)qk::FL_ITEM) != 0.0f)
 		{
@@ -1535,18 +1521,14 @@ void bot_angle_set (Ent self)
 		// self.v_angle = self.b_angle;
 		QSETV3 (self, fld::v_angle_x, 433774, self->b_angle);
 		// while (self.v_angle_x < -180)
-		for (;;)
+		while (frame.turn () && (self->v_angle.x < -180.0f))
 		{
-			frame.loop ();
-			if (!(self->v_angle.x < -180.0f))
-				break;
 			// self.v_angle_x = self.v_angle_x + 360;
 			QSETF (self, fld::v_angle_x, 433781, self->v_angle.x + 360.0f);
 		}
 		// while (self.v_angle_x > 180)
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			if (!(self->v_angle.x > 180.0f))
 			{
 				return;
@@ -1564,18 +1546,14 @@ void bot_angle_set (Ent self)
 		// self.v_angle = self.b_angle;
 		QSETV3 (self, fld::v_angle_x, 433811, self->b_angle);
 		// while (self.v_angle_x < -180)
-		for (;;)
+		while (frame.turn () && (self->v_angle.x < -180.0f))
 		{
-			frame.loop ();
-			if (!(self->v_angle.x < -180.0f))
-				break;
 			// self.v_angle_x = self.v_angle_x + 360;
 			QSETF (self, fld::v_angle_x, 433818, self->v_angle.x + 360.0f);
 		}
 		// while (self.v_angle_x > 180)
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			if (!(self->v_angle.x > 180.0f))
 			{
 				return;
@@ -1633,8 +1611,6 @@ void BotAI ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotAI);
-	float t0;
-	int t1;
 	// if(self.health < 1)
 	if (E (G->self)->health < 1.0f)
 	{
@@ -1693,9 +1669,7 @@ void BotAI ()
 			if ((G->time - G->stagger_think) < (0.100000001f / G->bot_count))
 			{
 				// self.ai_time = self.ai_time + 0.1 / (2 * bot_count);
-				t0 = E (G->self)->ai_time + (0.100000001f / (2.0f * G->bot_count));
-				t1 = QCPP_ADDRESS (G->self, fld::ai_time, 433947);
-				QCPP_STOREP (t1, QI (t0));
+				QSETF (G->self, fld::ai_time, 433947, E (G->self)->ai_time + (0.100000001f / (2.0f * G->bot_count)));
 			}
 			// else
 			// return;

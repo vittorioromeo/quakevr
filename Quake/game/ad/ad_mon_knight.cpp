@@ -349,12 +349,11 @@ static void ad_knight_stand1_act (Ent)
 static void ad_knight_stand9_act (Ent self)
 {
 	QCPP_VM ();
-	float t90;
 	// void() ad_knight_stand9 =[ $stand9, ad_knight_stand1 ] {
 	// self.ad_idlebusy = ad_KNIGHT_STANDING;
 	self.set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION && self.ad_weaponswitch < time) {
-	t90 = qbi::random ();
+	float t90 = qbi::random ();
 	if ((t90 < qk::ad_MON_IDLE_ANIMATION) && (self->ad_weaponswitch < G->time))
 	{
 		// self.ad_weaponswitch = time + 1 + random()*3;
@@ -537,30 +536,28 @@ void ad_knight_statue (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_statue);
-	float t90;
-	float ad_targ_angle, ad_new_frame;
 	// if (self.health < 0) return;
 	if (self->health < 0.0f)
 	{
 		return;
 	}
 	// if (random() < ad_MON_IDLE_SOUND && self.pos1_z > 1) {
-	t90 = qbi::random ();
+	float t90 = qbi::random ();
 	if ((t90 < qk::ad_MON_IDLE_SOUND) && (self->pos1.z > 1.0f))
 	{
 		// ad_new_frame = ad_TRUE;
-		ad_new_frame = 1.0f;
+		float ad_new_frame = 1.0f;
 		// self.ad_oldenemy = checkclient();
 		self.set (&qfields::ad_oldenemy, bi::checkclient ());
 		// if (self.ad_oldenemy.flags & ad_FL_CLIENT) {
 		if ((float)((int)E (self->ad_oldenemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
 			// ad_targ_angle  = ad_viewangle(self.origin, self.ad_oldenemy.origin, 0, ad_TRUE, self.ad_oldenemy.v_angle_y);
-			ad_targ_angle = qc::ad_viewangle (self->origin,
-			                                  E (self->ad_oldenemy)->origin,
-			                                  0.0f,
-			                                  1.0f,
-			                                  E (self->ad_oldenemy)->v_angle.y);
+			float ad_targ_angle = qc::ad_viewangle (self->origin,
+			                                        E (self->ad_oldenemy)->origin,
+			                                        0.0f,
+			                                        1.0f,
+			                                        E (self->ad_oldenemy)->v_angle.y);
 			// if (ad_targ_angle < 135 || ad_targ_angle > 225) ad_new_frame = ad_FALSE;
 			if ((ad_targ_angle < 135.0f) || (ad_targ_angle > 225.0f))
 			{
@@ -590,7 +587,6 @@ void ad_monster_knight ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_knight);
-	float t0;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
@@ -794,7 +790,7 @@ void ad_monster_knight ()
 			if (E (G->self)->frame > 0.0f)
 			{
 				// self.pos1_x = self.pos1_y = self.frame;
-				t0 = E (G->self)->frame;
+				float t0 = E (G->self)->frame;
 				QSETF (G->self, fld::pos1_y, 542009, t0);
 				QSETF (G->self, fld::pos1_x, 542011, t0);
 			}

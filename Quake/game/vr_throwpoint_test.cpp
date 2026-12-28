@@ -76,18 +76,14 @@ float VR_TP_OpenYaw (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TP_OpenYaw);
-	float best, bestFrac, y;
 	// float best = p.v_angle_y;
-	best = E (p)->v_angle.y;
+	float best = E (p)->v_angle.y;
 	// float bestFrac = -1;
-	bestFrac = -1.0f;
+	float bestFrac = -1.0f;
 	// for(float y = 0; y < 360; y = y + 45)
-	y = 0.0f;
-	for (;;)
+	float y = 0.0f;
+	while (frame.turn () && (y < 360.0f))
 	{
-		frame.loop ();
-		if (!(y < 360.0f))
-			break;
 		// makevectors([0, y, 0]);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * y);
 		// traceline(p.origin + '0 0 64', p.origin + '0 0 64' + v_forward * 1000, TRUE, p);
@@ -115,7 +111,7 @@ void VR_TP_Tune (float xPass)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TP_Tune);
-	float align, ternary, ternary_77502, ternary_77503, ternary_77504;
+	float ternary, ternary_77502, ternary_77503, ternary_77504;
 	// float align = (xPass == 0) ? 0 : ((xPass == 2) ? 5 : vr_tp_keep);
 	if (xPass == 0.0f)
 	{
@@ -133,7 +129,7 @@ void VR_TP_Tune (float xPass)
 		}
 		ternary = ternary_77502;
 	}
-	align = ternary;
+	float align = ternary;
 	// (xPass == 2) ? 20 : vr_tp_keeps, (xPass == 2) ? 1 : vr_tp_keept));
 	if (xPass == 2.0f)
 	{
@@ -160,7 +156,6 @@ void VR_TP_Begin ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TP_Begin);
-	float k, k2, k3;
 	// VR_Test_BeginFlags("gibthrow", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::gibthrow, qk::VR_TEST_LOUD);
 	// vr_eh_home = VR_Player().origin;
@@ -184,12 +179,9 @@ void VR_TP_Begin ()
 	// vr_tp_early = 0;
 	G->vr_tp_early = 0.0f;
 	// for(float k = 0; k < 15; k++)
-	k = 0.0f;
-	for (;;)
+	float k = 0.0f;
+	while (frame.turn () && (k < 15.0f))
 	{
-		frame.loop ();
-		if (!(k < 15.0f))
-			break;
 		// vr_tp_hit[k] = 0;
 		game::ref (G->vr_tp_hit, k) = 0.0f;
 		// vr_tp_angsum[k] = 0;
@@ -198,12 +190,9 @@ void VR_TP_Begin ()
 		k = k + 1.0f;
 	}
 	// for(float k2 = 0; k2 < 6; k2++)
-	k2 = 0.0f;
-	for (;;)
+	float k2 = 0.0f;
+	while (frame.turn () && (k2 < 6.0f))
 	{
-		frame.loop ();
-		if (!(k2 < 6.0f))
-			break;
 		// vr_tp_tumble[k2] = 0;
 		game::ref (G->vr_tp_tumble, k2) = 0.0f;
 		// vr_tp_anyb[k2] = 0;
@@ -212,12 +201,9 @@ void VR_TP_Begin ()
 		k2 = k2 + 1.0f;
 	}
 	// for(float k3 = 0; k3 < 3; k3++)
-	k3 = 0.0f;
-	for (;;)
+	float k3 = 0.0f;
+	while (frame.turn () && (k3 < 3.0f))
 	{
-		frame.loop ();
-		if (!(k3 < 3.0f))
-			break;
 		// vr_tp_spunsw[k3] = 0;
 		game::ref (G->vr_tp_spunsw, k3) = 0.0f;
 		// vr_tp_tumblesw[k3] = 0;
@@ -349,41 +335,40 @@ void VR_TP_Throw (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TP_Throw);
-	float i, set, u, turnAbout, offDeg, rate, speed, j, j2, j4, towards, t0, t1, t8;
-	int p;
-	glm::vec3 go, side, up, k, line, across, v0;
+	float j, j2, j4;
+	glm::vec3 v0;
 	// entity p = self;
-	p = self.ofs ();
+	int p = self.ofs ();
 	// float i = vr_tp_i;
-	i = G->vr_tp_i;
+	float i = G->vr_tp_i;
 	// float set = VR_TP_Set(i);
-	set = qc::VR_TP_Set (i);
+	float set = qc::VR_TP_Set (i);
 	// makevectors([0, vr_tp_yaw, 0]);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * G->vr_tp_yaw);
 	// vector go = normalize(v_forward + '0 0 0.15');
-	go = qbi::normalize (G->v_forward + glm::vec3 (0.0f, 0.0f, 0.150000006f));
+	glm::vec3 go = qbi::normalize (G->v_forward + glm::vec3 (0.0f, 0.0f, 0.150000006f));
 	// vector side = v_right;
-	side = G->v_right;
+	glm::vec3 side = G->v_right;
 	// [side_y * go_z - side_z * go_y, side_z * go_x - side_x * go_z, side_x * go_y - side_y * go_x]);
-	t0 = (side.y * go.z) - (side.z * go.y);
-	t1 = (side.z * go.x) - (side.x * go.z);
-	t8 = (side.x * go.y) - (side.y * go.x);
+	float t0 = (side.y * go.z) - (side.z * go.y);
+	float t1 = (side.z * go.x) - (side.x * go.z);
+	float t8 = (side.x * go.y) - (side.y * go.x);
 	v0.x = t0;
 	v0.y = t1;
 	v0.z = t8;
-	up = qbi::normalize (v0);
+	glm::vec3 up = qbi::normalize (v0);
 	// float u = VR_TP_Frac(i * 0.61803);
-	u = qc::VR_TP_Frac (i * 0.618030012f);
+	float u = qc::VR_TP_Frac (i * 0.618030012f);
 	// float turnAbout = u * 360;
-	turnAbout = u * 360.0f;
+	float turnAbout = u * 360.0f;
 	// vector k = side * cos(turnAbout * 0.01745329) + up * sin(turnAbout * 0.01745329);
-	k = (side * qbi::cos (turnAbout * 0.0174532905f)) + (up * qbi::sin (turnAbout * 0.0174532905f));
+	glm::vec3 k = (side * qbi::cos (turnAbout * 0.0174532905f)) + (up * qbi::sin (turnAbout * 0.0174532905f));
 	// float offDeg = 0;
-	offDeg = 0.0f;
+	float offDeg = 0.0f;
 	// float rate = 0;
-	rate = 0.0f;
+	float rate = 0.0f;
 	// float speed = VR_TP_SPEED;
-	speed = qk::VR_TP_SPEED;
+	float speed = qk::VR_TP_SPEED;
 	// if(set == 0)
 	switch (qcpp_case (set))
 	{
@@ -457,15 +442,15 @@ void VR_TP_Throw (Ent self)
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vector line = VR_TP_Line(vr_et_w);
-		line = qc::VR_TP_Line (G->vr_et_w);
+		glm::vec3 line = qc::VR_TP_Line (G->vr_et_w);
 		// vector across = normalize(k - line * (k * line));
-		across = qbi::normalize (k - (line * qdot (k, line)));
+		glm::vec3 across = qbi::normalize (k - (line * qdot (k, line)));
 		// float towards = (set == 1) || (set == 4 && VR_TP_Frac(floor((i - VR_TP_GOOD - VR_TP_VR - VR_TP_SPUN - VR_TP_AXES) / 2) * 0.29) < 0.75);
-		towards = (set == 1.0f) ||
-		          (set == 4.0f &&
-		           qc::VR_TP_Frac (
-		               qbi::floor (((((i - qk::VR_TP_GOOD) - qk::VR_TP_VR) - qk::VR_TP_SPUN) - qk::VR_TP_AXES) / 2.0f) *
-		               0.289999992f) < 0.75f);
+		float towards = (set == 1.0f) ||
+		                (set == 4.0f &&
+		                 qc::VR_TP_Frac (
+		                     qbi::floor (((((i - qk::VR_TP_GOOD) - qk::VR_TP_VR) - qk::VR_TP_SPUN) - qk::VR_TP_AXES) / 2.0f) *
+		                     0.289999992f) < 0.75f);
 		// vr_et_w.vr_spin = across * (towards ? -rate : rate);
 		G->vr_et_w.set (&qfields::vr_spin, across * (towards != 0.0f ? 0.0f - rate : rate));
 		// if(set == 1 || set == 4)
@@ -496,16 +481,13 @@ void VR_TP_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TP_Frame);
-	float t90, t91, t92, t93, t94, t95;
-	float t, total, far_, out, touched, set, ang, slot, a, s, n, spunSw, same, m, half, t0, t1, t5;
-	int p, w, ternary_77520;
-	glm::vec3 line, sp, v0;
+	float t0, t5;
 	// entity p = self;
-	p = G->self.ofs ();
+	int p = G->self.ofs ();
 	// float t = time - vr_et_t0;
-	t = G->time - G->vr_et_t0;
+	float t = G->time - G->vr_et_t0;
 	// float total = VR_TP_GOOD + VR_TP_VR + VR_TP_SPUN + VR_TP_AXES + VR_TP_ANY;
-	total = 50.0f;
+	float total = 50.0f;
 	// if(vr_et_s >= 10)
 	if (G->vr_et_s >= 10.0f)
 	{
@@ -527,7 +509,7 @@ void VR_TP_Frame ()
 		return;
 	}
 	// else if(vr_et_s == 1 && t > 0.05) // (its tune taken)
-	t1 = t > 0.0500000007f;
+	float t1 = t > 0.0500000007f;
 	if ((G->vr_et_s == 1.0f) && t1)
 	{
 		// VR_TP_Throw();
@@ -541,12 +523,12 @@ void VR_TP_Frame ()
 	if (G->vr_et_s == 2.0f)
 	{
 		// entity w = vr_et_w;
-		w = G->vr_et_w.ofs ();
+		int w = G->vr_et_w.ofs ();
 		// float far = vlen(w.origin - vr_tp_from);
-		far_ = qbi::vlen (E (w)->origin - G->vr_tp_from);
+		float far_ = qbi::vlen (E (w)->origin - G->vr_tp_from);
 		// float out = (far >= VR_TP_DIST2 * VRMetersToUnits());
-		t90 = qc::VRMetersToUnits ();
-		out = far_ >= (qk::VR_TP_DIST2 * t90);
+		float t90 = qc::VRMetersToUnits ();
+		float out = far_ >= (qk::VR_TP_DIST2 * t90);
 		// float touched = ((w.throwhit == QVR_THROWHIT_HIT) || (vlen(w.velocity) < 0.5 * VR_TP_SPEED * VRMetersToUnits()));
 		t0 = E (w)->throwhit == qk::QVR_THROWHIT_HIT;
 		if (!QI (t0))
@@ -555,19 +537,19 @@ void VR_TP_Frame ()
 			t5 = 5.0f * qc::VRMetersToUnits ();
 			t1 = t1 < t5;
 		}
-		touched = t0 || t1;
+		float touched = t0 || t1;
 		// if(vr_tp_ang1 < 0 && far >= VR_TP_DIST * VRMetersToUnits())
 		t0 = G->vr_tp_ang1 < 0.0f;
 		if (QI (t0))
 		{
-			t91 = qc::VRMetersToUnits ();
+			float t91 = qc::VRMetersToUnits ();
 			t1 = far_ >= (qk::VR_TP_DIST * t91);
 		}
 		if (t0 && t1)
 		{
 			// vr_tp_ang1 = VR_TP_Angle(VR_TP_Line(w), normalize(w.velocity));
 			QSETV (OFS_RETURN, qc::VR_TP_Line (Ent (w)));
-			v0 = QV (OFS_RETURN);
+			glm::vec3 v0 = QV (OFS_RETURN);
 			QSETV (OFS_RETURN, qbi::normalize (E (w)->velocity));
 			G->vr_tp_ang1 = qc::VR_TP_Angle (v0, QV (OFS_RETURN));
 		}
@@ -577,12 +559,12 @@ void VR_TP_Frame ()
 			return;
 		}
 		// float set = VR_TP_Set(vr_tp_i);
-		set = qc::VR_TP_Set (G->vr_tp_i);
+		float set = qc::VR_TP_Set (G->vr_tp_i);
 		// vector line = VR_TP_Line(w);
-		line = qc::VR_TP_Line (Ent (w));
+		glm::vec3 line = qc::VR_TP_Line (Ent (w));
 		// float ang = VR_TP_Angle(line, normalize(w.velocity));
 		QSETV (OFS_RETURN, qbi::normalize (E (w)->velocity));
-		ang = qc::VR_TP_Angle (line, QV (OFS_RETURN));
+		float ang = qc::VR_TP_Angle (line, QV (OFS_RETURN));
 		// if(!out || vr_tp_ang1 < 0)
 		if ((!out) || (G->vr_tp_ang1 < 0.0f))
 		{
@@ -590,7 +572,7 @@ void VR_TP_Frame ()
 			G->vr_tp_early = G->vr_tp_early + 1.0f;
 		}
 		// float slot = set * 3 + vr_tp_on;
-		slot = (set * 3.0f) + G->vr_tp_on;
+		float slot = (set * 3.0f) + G->vr_tp_on;
 		// if(cvar_hget(cvarh_developer))
 		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
@@ -631,7 +613,7 @@ void VR_TP_Frame ()
 		t0 = game::at (G->vr_tp_angsum, slot) + ang;
 		game::ref (G->vr_tp_angsum, slot) = t0;
 		// vector sp = w.vr_spin;
-		sp = E (w)->vr_spin;
+		glm::vec3 sp = E (w)->vr_spin;
 		// if(set == 2)
 		if (set == 2.0f)
 		{
@@ -696,22 +678,19 @@ void VR_TP_Frame ()
 		// VR_TP_Tune(1);
 		qc::VR_TP_Tune (1.0f);
 		// float a = cvar_hget(cvarh_vr_embed_sword_angle);
-		a = qbi::cvar_hget (G->cvarh_vr_embed_sword_angle);
+		float a = qbi::cvar_hget (G->cvarh_vr_embed_sword_angle);
 		// for(float s = 0; s < 3; s++)
-		s = 0.0f;
-		for (;;)
+		float s = 0.0f;
+		while (frame.turn () && (s < 3.0f))
 		{
-			frame.loop ();
-			if (!(s < 3.0f))
-				break;
 			// float n = VR_TP_Count(s);
-			n = qc::VR_TP_Count (s);
+			float n = qc::VR_TP_Count (s);
 			// (s == 0) ? "good" : ((s == 1) ? "vr" : "spun"), a, vr_tp_hit[s * 3], vr_tp_hit[s * 3 + 1], vr_tp_hit[s * 3 + 2], n));
-			ternary_77520 = s == 0.0f ? qstr::good.id () : (s == 1.0f ? qstr::vr.id () : qstr::spun.id ());
-			t92 = game::at (G->vr_tp_hit, s * 3.0f);
+			int ternary_77520 = s == 0.0f ? qstr::good.id () : (s == 1.0f ? qstr::vr.id () : qstr::spun.id ());
+			float t92 = game::at (G->vr_tp_hit, s * 3.0f);
 			F (OFS_PARM0) = (s * 3.0f) + 1.0f;
 			t0 = t92;
-			t93 = game::at (G->vr_tp_hit, F (OFS_PARM0));
+			float t93 = game::at (G->vr_tp_hit, F (OFS_PARM0));
 			F (OFS_PARM0) = (s * 3.0f) + 2.0f;
 			t1 = t93;
 			F (OFS_RETURN) = game::at (G->vr_tp_hit, F (OFS_PARM0));
@@ -758,7 +737,7 @@ void VR_TP_Frame ()
 		bi::sprintf (qstr::vr_style_overhand_throws_most_point, G->vr_tp_hit[4], 12.0f, G->vr_tp_hit[3]);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 		// float spunSw = VR_TP_SPUN / 2;
-		spunSw = 3.0f;
+		float spunSw = 3.0f;
 		// VR_Test_Check((vr_tp_spunsw[1] <= vr_tp_spunsw[0] + 1) && (vr_tp_tumblesw[1] >= vr_tp_tumblesw[0] * 0.85),
 		t0 = G->vr_tp_spunsw[1] <= (G->vr_tp_spunsw[0] + 1.0f) &&
 		     G->vr_tp_tumblesw[1] >= (G->vr_tp_tumblesw[0] * 0.850000024f);
@@ -775,19 +754,16 @@ void VR_TP_Frame ()
 		bi::sprintf (qstr::the_extreme_settings_steady_even_spun, G->vr_tp_hit[8], 6.0f, G->vr_tp_hit[5], 12.0f);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 		// float same = TRUE;
-		same = 1.0f;
+		float same = 1.0f;
 		// for(float m = 0; m < VR_TP_AXES; m++)
-		m = 0.0f;
-		for (;;)
+		float m = 0.0f;
+		while (frame.turn () && (m < qk::VR_TP_AXES))
 		{
-			frame.loop ();
-			if (!(m < qk::VR_TP_AXES))
-				break;
 			// same = (same && (fabs(vr_tp_axeang[m * 3] - vr_tp_axeang[m * 3 + 1]) < 0.001) && (fabs(vr_tp_axeang[m * 3] - vr_tp_axeang[m * 3 + 2]) < 0.001));
 			t0 = same != 0.0f;
 			if (QI (t0))
 			{
-				t94 = game::at (G->vr_tp_axeang, m * 3.0f);
+				float t94 = game::at (G->vr_tp_axeang, m * 3.0f);
 				F (OFS_PARM0) = (m * 3.0f) + 1.0f;
 				t0 = t94;
 				F (OFS_RETURN) = game::at (G->vr_tp_axeang, F (OFS_PARM0));
@@ -796,7 +772,7 @@ void VR_TP_Frame ()
 			t0 = same && t0;
 			if (QI (t0))
 			{
-				t95 = game::at (G->vr_tp_axeang, m * 3.0f);
+				float t95 = game::at (G->vr_tp_axeang, m * 3.0f);
 				F (OFS_PARM0) = (m * 3.0f) + 2.0f;
 				t1 = t95;
 				F (OFS_RETURN) = game::at (G->vr_tp_axeang, F (OFS_PARM0));
@@ -816,7 +792,7 @@ void VR_TP_Frame ()
 		             G->vr_tp_tumble[5] / 4.0f);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 		// float half = VR_TP_ANY / 2;
-		half = 8.0f;
+		float half = 8.0f;
 		// vr_tp_anyb[1], vr_tp_anyb[2], half));
 		qc::VR_Test_Print (game::Str (QI (
 		    bi::sprintf (qstr::s_any_way_throws_point_first, G->vr_test_tag, G->vr_tp_anyb[0], G->vr_tp_anyb[1], G->vr_tp_anyb[2], half)

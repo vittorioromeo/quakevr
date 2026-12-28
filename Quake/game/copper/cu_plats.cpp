@@ -130,9 +130,8 @@ float cu_plat_try_find_trigger (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_plat_try_find_trigger);
-	int cu_t;
 	// cu_t = find (world, targetname, self.target);
-	cu_t = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int cu_t = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// if (!cu_t)
 	if (!cu_t)
 	{
@@ -175,10 +174,6 @@ void cu_plat_spawn_inside_trigger (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_plat_spawn_inside_trigger);
-	float t90, t91;
-	float cu_high, cu_low;
-	int cu_t;
-	glm::vec3 cu_tmin, cu_tmax;
 	// if (self.target != cu_string_null)
 	if (QI (QCPP_SNE (self->target, G->cu_string_null)))
 	{
@@ -192,17 +187,17 @@ void cu_plat_spawn_inside_trigger (Ent self)
 		}
 		// cu_t = spawn();
 	}
-	cu_t = bi::spawn ().ofs ();
+	int cu_t = bi::spawn ().ofs ();
 	// cu_high = cu_max(self.pos1_z, self.pos2_z) + self.maxs_z;
-	t90 = qc::cu_max (self->pos1.z, self->pos2.z);
-	cu_high = t90 + self->maxs.z;
+	float t90 = qc::cu_max (self->pos1.z, self->pos2.z);
+	float cu_high = t90 + self->maxs.z;
 	// cu_low = cu_min(self.pos1_z, self.pos2_z) + self.maxs_z;
-	t91 = qc::cu_min (self->pos1.z, self->pos2.z);
-	cu_low = t91 + self->maxs.z;
+	float t91 = qc::cu_min (self->pos1.z, self->pos2.z);
+	float cu_low = t91 + self->maxs.z;
 	// cu_tmin = self.mins + '25 25 0';
-	cu_tmin = self->mins + glm::vec3 (25.0f, 25.0f, 0.0f);
+	glm::vec3 cu_tmin = self->mins + glm::vec3 (25.0f, 25.0f, 0.0f);
 	// cu_tmax = self.maxs - '25 25 0';
-	cu_tmax = self->maxs - glm::vec3 (25.0f, 25.0f, 0.0f);
+	glm::vec3 cu_tmax = self->maxs - glm::vec3 (25.0f, 25.0f, 0.0f);
 	// if (self.size_x <= 50)
 	if (self->size.x <= 50.0f)
 	{
@@ -363,19 +358,13 @@ float cu_plat_check_other_clients ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_plat_check_other_clients);
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	float cu_cl;
-	int cu_pl, cu_oself;
-	bool t0;
 	// float cu_cl = 0;
-	cu_cl = 0.0f;
+	float cu_cl = 0.0f;
 	// entity cu_pl = world;
-	cu_pl = G->world.ofs ();
+	int cu_pl = G->world.ofs ();
 	// while (cu_cl < cu_clients)
-	for (;;)
+	while (frame.turn () && (cu_cl < G->cu_clients))
 	{
-		frame.loop ();
-		if (!(cu_cl < G->cu_clients))
-			break;
 		// cu_pl = find(cu_pl, classname, "player");
 		cu_pl = bi::find (Ent (cu_pl), fld::classname, qstr::player).ofs ();
 		// if (!cu_pl) break;
@@ -385,7 +374,7 @@ float cu_plat_check_other_clients ()
 			return 0.0f;
 		}
 		// if (cu_pl != self && // players can't block themselves
-		t0 = cu_pl != G->self.ofs ();
+		bool t0 = cu_pl != G->self.ofs ();
 		if (t0)
 		{
 			// vlen(other.origin - cu_pl.origin) < 192 && // within 192u
@@ -406,7 +395,7 @@ float cu_plat_check_other_clients ()
 		if (t0 && t1)
 		{
 			// cu_oself = self;
-			cu_oself = G->self.ofs ();
+			int cu_oself = G->self.ofs ();
 			// self = other;
 			G->self = G->other;
 			// if (cu_visible(cu_pl)) // visible to the first player
@@ -433,9 +422,7 @@ void cu_plat_center_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_plat_center_touch);
-	float t90;
 	const Ent self = game::self ();
-	float t0;
 	// if (!cu_CheckValidTouch()) return;
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
@@ -458,8 +445,8 @@ void cu_plat_center_touch ()
 	if (E (self->enemy)->state == qk::STATE_TOP)
 	{
 		// self.enemy.nextthink = cu_max(self.enemy.nextthink, self.enemy.ltime + 1); // delay going down
-		t0 = self->enemy.bits ();
-		t90 = qc::cu_max (E (self->enemy)->nextthink, E (self->enemy)->ltime + 1.0f);
+		float t0 = self->enemy.bits ();
+		float t90 = qc::cu_max (E (self->enemy)->nextthink, E (self->enemy)->ltime + 1.0f);
 		Ent (QI (t0)).set (&qfields::nextthink, t90);
 	}
 	// }
@@ -637,8 +624,6 @@ void cu_func_plat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_plat);
-	float t0;
-	int t1;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
@@ -731,8 +716,7 @@ void cu_func_plat (Ent self)
 		if (self->distance != 0.0f)
 		{
 			// self.height = self.distance;
-			t1 = QCPP_ADDRESS (self, fld::height, 806141);
-			QCPP_STOREP (t1, QI (self->distance));
+			QSETF (self, fld::height, 806141, self->distance);
 			// else
 			// if (!self.lip) self.lip = 8;
 		}
@@ -743,9 +727,7 @@ void cu_func_plat (Ent self)
 				self.set (&qfields::lip, 8.0f);
 			}
 			// self.height = self.size_z - self.lip;
-			t0 = self->size.z - self->lip;
-			t1 = QCPP_ADDRESS (self, fld::height, 806151);
-			QCPP_STOREP (t1, QI (t0));
+			QSETF (self, fld::height, 806151, self->size.z - self->lip);
 			// if (!self.height)
 		}
 	}
@@ -754,8 +736,7 @@ void cu_func_plat (Ent self)
 		// dprint("\bwarning:\b func_plat had 0 height - are you using lip correctly?");
 		bi::dprint (qstr::func_plat_had_0_height_are);
 		// self.height = self.size_z;
-		t1 = QCPP_ADDRESS (self, fld::height, 806158);
-		QCPP_STOREP (t1, QI (self->size.z));
+		QSETF (self, fld::height, 806158, self->size.z);
 	}
 	// if (!self.pos1 && !self.pos2)
 	if (qvnot (self->pos1) && qvnot (self->pos2))
@@ -955,11 +936,8 @@ void cu_flytrain_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_flytrain_think);
-	float t90;
-	float cu_d, cu_t;
 	int t0;
 	glm::vec3 cu_ang = QV (77400); // (read before written on a path: the VM's slot)
-	glm::vec3 cu_delta, cu_wishvel;
 	// self.takedamage = self.cu_buddy.takedamage;
 	self.set (&qfields::takedamage, E (self->cu_buddy)->takedamage);
 	// if (self.cu_buddy.teleport_time)
@@ -976,8 +954,8 @@ void cu_flytrain_think (Ent self)
 	}
 	else
 	{
-		t90 = qc::cu_localtime (self);
-		cu_t = t90 + self->lip;
+		float t90 = qc::cu_localtime (self);
+		float cu_t = t90 + self->lip;
 		// cu_ang_y = (cu_sin(self.dest_x * cu_t) + cu_cos(self.dest_y * cu_t)) * 90 + cu_t;
 		F (OFS_RETURN) = qc::cu_sin (self->dest.x * cu_t);
 		F (OFS_PARM0) = self->dest.y * cu_t;
@@ -985,7 +963,7 @@ void cu_flytrain_think (Ent self)
 		QCPP_CALL (806347, 1, game::entry<qc::cu_cos>);
 		cu_ang.y = ((QF (t0) + F (OFS_RETURN)) * 90.0f) + cu_t;
 		// cu_d = cu_cos(cu_t * self.dest_z);
-		cu_d = qc::cu_cos (cu_t * self->dest.z);
+		float cu_d = qc::cu_cos (cu_t * self->dest.z);
 		// cu_ang_z = cu_d * 180;
 		cu_ang.z = cu_d * 180.0f;
 		// makevectors(cu_ang);
@@ -995,9 +973,9 @@ void cu_flytrain_think (Ent self)
 		// self.pos1_z = v_right_z * self.height;
 		QSETF (self, fld::pos1_z, 806365, G->v_right.z * self->height);
 		// cu_delta = (self.cu_buddy.origin + self.pos1) - self.origin - self.movedir;
-		cu_delta = ((E (self->cu_buddy)->origin + self->pos1) - self->origin) - self->movedir;
+		glm::vec3 cu_delta = ((E (self->cu_buddy)->origin + self->pos1) - self->origin) - self->movedir;
 		// cu_wishvel = self.cu_buddy.velocity + cu_delta;
-		cu_wishvel = E (self->cu_buddy)->velocity + cu_delta;
+		glm::vec3 cu_wishvel = E (self->cu_buddy)->velocity + cu_delta;
 		// self.velocity = (self.velocity * 4 + cu_wishvel) * 0.2;
 		self.set (&qfields::velocity, ((self->velocity * 4.0f) + cu_wishvel) * 0.200000003f);
 		// self.nextthink = cu_localtime(self) + 0.05;
@@ -1385,10 +1363,8 @@ void cu_train_wait ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_train_wait);
-	float t90;
-	int cu_corner;
 	// entity cu_corner = self.enemy;
-	cu_corner = E (G->self)->enemy.ofs ();
+	int cu_corner = E (G->self)->enemy.ofs ();
 	// if (cu_corner.wait)
 	if (E (cu_corner)->wait != 0.0f)
 	{
@@ -1431,7 +1407,7 @@ void cu_train_wait ()
 		// self.think = cu_train_next;
 		game::self ().set (&qfields::think, game::Fn (fnum::cu_train_next));
 		// self.nextthink = cu_localtime(self) + self.wait;
-		t90 = qc::cu_localtime (G->self);
+		float t90 = qc::cu_localtime (G->self);
 		game::self ().set (&qfields::nextthink, t90 + E (G->self)->wait);
 		// if (self.wait > 0.1)
 		if (E (G->self)->wait > 0.100000001f)
@@ -1458,10 +1434,10 @@ void cu_train_next ()
 	const FnFrame frame (fnum::cu_train_next);
 	float cu_dspeed, cu_segs;
 	int cu_ctrl = I (77413); // (read before written on a path: the VM's slot)
-	int cu_corner, t0, t1;
-	glm::vec3 cu_travel, v0;
+	int t0;
+	glm::vec3 v0;
 	// cu_corner = cu_findunlockedtarget(self.enemy, world);
-	cu_corner = qc::cu_findunlockedtarget (Ent (QI (E (G->self)->enemy.bits ())), G->world).ofs ();
+	int cu_corner = qc::cu_findunlockedtarget (Ent (QI (E (G->self)->enemy.bits ())), G->world).ofs ();
 	// if (!cu_corner)
 	if (!cu_corner)
 	{
@@ -1485,7 +1461,7 @@ void cu_train_next ()
 		return;
 	}
 	// self.cu_oldenemy = self.enemy;
-	t1 = QCPP_ADDRESS (G->self, fld::cu_oldenemy, 806815);
+	int t1 = QCPP_ADDRESS (G->self, fld::cu_oldenemy, 806815);
 	QCPP_STOREP (t1, E (G->self)->enemy);
 	// if (cu_corner.spawnflags & 16)
 	if ((float)((int)E (cu_corner)->spawnflags & (int)16.0f) != 0.0f)
@@ -1600,7 +1576,7 @@ void cu_train_next ()
 	if (QF (t0) && QF (t1) && (E (E (G->self)->enemy)->speed > 0.0f))
 	{
 		// vector cu_travel = (cu_corner.origin - self.movedir) - self.origin;
-		cu_travel = (E (cu_corner)->origin - E (G->self)->movedir) - E (G->self)->origin;
+		glm::vec3 cu_travel = (E (cu_corner)->origin - E (G->self)->movedir) - E (G->self)->origin;
 		// cu_segs = cu_max( 2, floor( vlen(cu_travel) / 64 ) ); // pick an intelligent segment count
 		cu_segs = qc::cu_max (2.0f, qbi::floor (qbi::vlen (cu_travel) / 64.0f));
 		// cu_SUB_CalcMoveCurve(cu_corner.origin - self.movedir, self.origin + cu_travel * 0.5, cu_segs, self.speed, self.enemy.speed, self.cu_th_stand);
@@ -1627,12 +1603,11 @@ void cu_func_train_find ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_train_find);
-	int t90;
 	// if (!self.enemy)
 	if (!E (G->self)->enemy)
 	{
 		// self.enemy = cu_findunlockedtarget(self, world);
-		t90 = qc::cu_findunlockedtarget (G->self, G->world).ofs ();
+		int t90 = qc::cu_findunlockedtarget (G->self, G->world).ofs ();
 		game::self ().set (&qfields::enemy, Ent (t90));
 	}
 	// setorigin (self, self.enemy.origin - self.movedir);
@@ -1897,12 +1872,10 @@ void cu_func_bobbing_use ()
 glm::vec3 cu_func_bobbing_pos (Ent self, float cu_phase)
 {
 	const FnFrame frame (fnum::cu_func_bobbing_pos);
-	float cu_cosD;
-	glm::vec3 cu_pos;
 	// cu_cosD = (1 - cu_cos(360 * cu_phase)) / 2; // flip -1/1 and scale to 0-1
-	cu_cosD = (1.0f - qc::cu_cos (360.0f * cu_phase)) / 2.0f;
+	float cu_cosD = (1.0f - qc::cu_cos (360.0f * cu_phase)) / 2.0f;
 	// cu_pos = self.pos1 + (cu_cosD * (self.pos2 - self.pos1));
-	cu_pos = self->pos1 + (cu_cosD * (self->pos2 - self->pos1));
+	glm::vec3 cu_pos = self->pos1 + (cu_cosD * (self->pos2 - self->pos1));
 	// return cu_pos;
 	return cu_pos;
 }
@@ -1913,8 +1886,6 @@ void cu_func_bobbing_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_bobbing_think);
 	float cu_stop = F (77425); // (read before written on a path: the VM's slot)
-	float cu_phase, cu_atLow, cu_atHigh, t0;
-	glm::vec3 cu_dst;
 	// if (!self.state)
 	if (!QI (self->state))
 	{
@@ -1924,7 +1895,7 @@ void cu_func_bobbing_think (Ent self)
 		return;
 	}
 	// cu_phase = ((time - self.cu_search_time) / self.wait) % 1;
-	cu_phase = qc::mod ((G->time - self->cu_search_time) / self->wait, 1.0f);
+	float cu_phase = qc::mod ((G->time - self->cu_search_time) / self->wait, 1.0f);
 	// if (cu_phase < self.delay)
 	if (cu_phase < self->delay)
 	{
@@ -1932,14 +1903,14 @@ void cu_func_bobbing_think (Ent self)
 		cu_phase = cu_phase + 1.0f;
 	}
 	// cu_atLow = (self.delay < 0.5 && cu_phase >= 0.5);
-	cu_atLow = (self->delay < 0.5f) && (cu_phase >= 0.5f);
+	float cu_atLow = (self->delay < 0.5f) && (cu_phase >= 0.5f);
 	// cu_atHigh = (self.delay < 1 && cu_phase >= 1);
-	cu_atHigh = (self->delay < 1.0f) && (cu_phase >= 1.0f);
+	float cu_atHigh = (self->delay < 1.0f) && (cu_phase >= 1.0f);
 	// if (self.state == 2) // stop at our earliest convenience
 	if (self->state == 2.0f)
 	{
 		// if (cu_atLow && (self.spawnflags & cu_SFLAG_BOB_STOPLOW))
-		t0 = cu_atLow != 0.0f;
+		float t0 = cu_atLow != 0.0f;
 		if (QI (t0))
 		{
 			t0 = (float)((int)self->spawnflags & (int)qk::cu_SFLAG_BOB_STOPLOW);
@@ -2013,7 +1984,7 @@ void cu_func_bobbing_think (Ent self)
 		self.set (&qfields::delay, self->delay - 1.0f);
 	}
 	// cu_dst = cu_func_bobbing_pos(cu_phase);
-	cu_dst = qc::cu_func_bobbing_pos (self, cu_phase);
+	glm::vec3 cu_dst = qc::cu_func_bobbing_pos (self, cu_phase);
 	// self.velocity = (cu_dst - self.origin) / self.cu_length;
 	self.set (&qfields::velocity, (cu_dst - self->origin) * (1.0f / self->cu_length));
 	// self.nextthink = self.ltime + self.cu_length;
@@ -2045,7 +2016,6 @@ void cu_func_bobbing (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_func_bobbing);
-	glm::vec3 v0;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
@@ -2075,7 +2045,7 @@ void cu_func_bobbing (Ent self)
 	if (qvnot (self->pos1) && qvnot (self->pos2))
 	{
 		// self.pos1 = self.origin + self.distance * 0.5 * self.movedir;
-		v0 = self->origin + ((self->distance * 0.5f) * self->movedir);
+		glm::vec3 v0 = self->origin + ((self->distance * 0.5f) * self->movedir);
 		self.set (&qfields::pos1, v0);
 		// self.pos2 = self.origin - self.distance * 0.5 * self.movedir;
 		v0 = self->origin - ((self->distance * 0.5f) * self->movedir);
@@ -2170,9 +2140,6 @@ void cu_teleball_init (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_teleball_init);
-	float t90;
-	float t0;
-	int t1;
 	// if (self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -2184,9 +2151,9 @@ void cu_teleball_init (Ent self)
 		bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	}
 	// self.avelocity = 50 * cu_Vector(cu_crandom(), cu_crandom(), cu_crandom());
-	t0 = qc::cu_crandom ();
-	t1 = QI (qc::cu_crandom ());
-	t90 = qc::cu_crandom ();
+	float t0 = qc::cu_crandom ();
+	int t1 = QI (qc::cu_crandom ());
+	float t90 = qc::cu_crandom ();
 	self.set (&qfields::avelocity, 50.0f * qc::cu_Vector (t0, QF (t1), t90));
 	// self.use = cu_SUB_Null;
 	self.set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
@@ -2207,7 +2174,6 @@ void cu_misc_teleporttrain ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_teleporttrain);
 	const Ent self = game::self ();
-	int cu_path;
 	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
@@ -2218,7 +2184,7 @@ void cu_misc_teleporttrain ()
 	// setorigin (self, self.origin);
 	bi::setorigin (G->self, self->origin);
 	// entity cu_path = spawn();
-	cu_path = bi::spawn ().ofs ();
+	int cu_path = bi::spawn ().ofs ();
 	// setorigin(cu_path, self.origin);
 	bi::setorigin (Ent (cu_path), self->origin);
 	// cu_path.classname = "path_corner";

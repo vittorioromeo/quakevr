@@ -287,8 +287,6 @@ void ad_dog_bite ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dog_bite);
-	float ad_ldmg;
-	int t0;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -318,9 +316,9 @@ void ad_dog_bite ()
 		return;
 	}
 	// ad_ldmg = (random() + random() + random()) * 8;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = (QF (t0) + qbi::random ()) * 8.0f;
+	float ad_ldmg = (QF (t0) + qbi::random ()) * 8.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -343,7 +341,6 @@ void ad_Dog_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Dog_JumpTouch);
-	float ad_ldmg;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -371,7 +368,7 @@ void ad_Dog_JumpTouch ()
 		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
 			// ad_ldmg = 10 + 10*random();
-			ad_ldmg = 10.0f + (10.0f * qbi::random ());
+			float ad_ldmg = 10.0f + (10.0f * qbi::random ());
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 			// ad_spawn_touchblood (self.enemy, self.enemy, ad_ldmg*3);

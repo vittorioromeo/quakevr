@@ -1236,24 +1236,19 @@ void ad_InitBodyQue ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_InitBodyQue);
-	float ad_numBodies, ad_num;
-	int ad_e, ad_prev;
 	// ad_num = 0;
-	ad_num = 0.0f;
+	float ad_num = 0.0f;
 	// ad_numBodies = 10;
-	ad_numBodies = 10.0f;
+	float ad_numBodies = 10.0f;
 	// ad_prev = world;
-	ad_prev = G->world.ofs ();
+	int ad_prev = G->world.ofs ();
 	// ad_bodyque_head = world;
 	G->ad_bodyque_head = G->world;
 	// while(ad_num < ad_numBodies) {
-	for (;;)
+	while (frame.turn () && (ad_num < ad_numBodies))
 	{
-		frame.loop ();
-		if (!(ad_num < ad_numBodies))
-			break;
 		// ad_e = spawn();
-		ad_e = bi::spawn ().ofs ();
+		int ad_e = bi::spawn ().ofs ();
 		// ad_e.classname = "bodyque";
 		Ent (ad_e).set (&qfields::classname, qstr::bodyque);
 		// if(ad_bodyque_head == world) ad_bodyque_head = ad_e;

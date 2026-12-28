@@ -66,14 +66,13 @@ void ltrail_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_fire);
-	int myTarget;
 	// if(self.classname != "ltrail_end")
 	if (QI (QCPP_SNE (E (G->self)->classname, qstr::ltrail_end)))
 	{
 		// sound(self, CHAN_VOICE, "weapons/lhit.wav", 1, ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_lhit_wav, 1.0f, qk::ATTN_NORM);
 		// myTarget = find(world, targetname, self.target);
-		myTarget = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
+		int myTarget = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);

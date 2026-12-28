@@ -53,29 +53,24 @@ void VR_MonstersTest_Run (float xRequest)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MonstersTest_Run);
-	float live, dead, awake, waiting, acted, sees, t0;
-	int p, oself, oother, oact, e;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// float live = 0, dead = 0, awake = 0, waiting = 0, acted = 0;
-	live = 0.0f;
-	dead = 0.0f;
-	awake = 0.0f;
-	waiting = 0.0f;
-	acted = 0.0f;
+	float live = 0.0f;
+	float dead = 0.0f;
+	float awake = 0.0f;
+	float waiting = 0.0f;
+	float acted = 0.0f;
 	// entity oself = self, oother = other, oact = activator;
-	oself = G->self.ofs ();
-	oother = G->other.ofs ();
-	oact = G->activator.ofs ();
+	int oself = G->self.ofs ();
+	int oother = G->other.ofs ();
+	int oact = G->activator.ofs ();
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	int e = bi::nextent (G->world).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.MG_deferred || AD_TestWaiting(e)) // (AD support: AD's own delayed monsters too)
-		t0 = E (e)->MG_deferred;
+		float t0 = E (e)->MG_deferred;
 		if (!(t0 != 0.0f))
 		{
 			F (OFS_RETURN) = qc::AD_TestWaiting (Ent (e));
@@ -165,7 +160,7 @@ void VR_MonstersTest_Run (float xRequest)
 				if (xRequest == 1.0f)
 				{
 					// float sees = 0;
-					sees = 0.0f;
+					float sees = 0.0f;
 					// if(p)
 					if (p)
 					{
@@ -210,22 +205,17 @@ void VR_MonstersTest_HitProbe ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MonstersTest_HitProbe);
 	float t2 = F (86274); // (read before written on a path: the VM's slot)
-	float best, from, last, open, hits, z, k, t0;
-	int p, m, e;
-	glm::vec3 dir, a, b;
+	float t0;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity m = world;
-	m = G->world.ofs ();
+	int m = G->world.ofs ();
 	// float best = 3000;
-	best = 3000.0f;
+	float best = 3000.0f;
 	// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
-	e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
-	for (;;)
+	int e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.health > 0 && vlen(e.origin - p.origin) < best)
 		t0 = E (e)->health > 0.0f;
 		if (QI (t0))
@@ -251,34 +241,30 @@ void VR_MonstersTest_HitProbe ()
 		return;
 	}
 	// vector dir = m.origin - p.origin;
-	dir = E (m)->origin - E (p)->origin;
+	glm::vec3 dir = E (m)->origin - E (p)->origin;
 	// dir_z = 0;
 	dir.z = 0.0f;
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
 	// float from = 0, last = 0, open = FALSE, hits = 0;
-	from = 0.0f;
-	last = 0.0f;
-	open = 0.0f;
-	hits = 0.0f;
+	float from = 0.0f;
+	float last = 0.0f;
+	float open = 0.0f;
+	float hits = 0.0f;
 	// for(float z = m.mins_z - 16; z <= m.maxs_z + 160; z = z + 8)
-	z = E (m)->mins.z - 16.0f;
-	for (;;)
+	float z = E (m)->mins.z - 16.0f;
+	while (frame.turn () && (z <= (E (m)->maxs.z + 160.0f)))
 	{
-		frame.loop ();
-		if (!(z <= (E (m)->maxs.z + 160.0f)))
-			break;
 		// vector a = m.origin - dir * (m.maxs_x + 72) + '0 0 1' * z;
-		a = (E (m)->origin - (dir * (E (m)->maxs.x + 72.0f))) + (glm::vec3 (0.0f, 0.0f, 1.0f) * z);
+		glm::vec3 a = (E (m)->origin - (dir * (E (m)->maxs.x + 72.0f))) + (glm::vec3 (0.0f, 0.0f, 1.0f) * z);
 		// vector b = a + dir * (2 * m.maxs_x + 144);
-		b = a + (dir * ((2.0f * E (m)->maxs.x) + 144.0f));
+		glm::vec3 b = a + (dir * ((2.0f * E (m)->maxs.x) + 144.0f));
 		// traceline(a, b, MOVE_HITMODEL, p);
 		bi::traceline (a, b, MOVE_HITMODEL, Ent (p));
 		// for(float k = 0; k < 4 && trace_ent != m && trace_ent != world && trace_fraction < 1; k++)
-		k = 0.0f;
-		for (;;)
+		float k = 0.0f;
+		while (frame.turn ())
 		{
-			frame.loop ();
 			t0 = (k < 4.0f) && (G->trace_ent.ofs () != m) && (G->trace_ent != G->world);
 			if (!(t0 && (G->trace_fraction < 1.0f)))
 				break;
@@ -337,9 +323,8 @@ void VR_MonstersTest_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MonstersTest_Frame);
-	float request;
 	// float request = cvar_hget(cvarh_vr_test_monsters);
-	request = qbi::cvar_hget (G->cvarh_vr_test_monsters);
+	float request = qbi::cvar_hget (G->cvarh_vr_test_monsters);
 	// if(!request)
 	if (!QI (request))
 	{

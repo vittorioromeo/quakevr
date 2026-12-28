@@ -38,7 +38,6 @@ void shield_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shield_think);
-	glm::vec3 v0;
 	// if(self.owner.shield_death_time < time)
 	if (E (self->owner)->shield_death_time < G->time)
 	{
@@ -61,7 +60,7 @@ void shield_think (Ent self)
 	{
 		bi::setorigin (self, E (self->owner)->origin);
 		// self.v_angle = self.owner.v_angle;
-		v0 = E (self->owner)->v_angle;
+		glm::vec3 v0 = E (self->owner)->v_angle;
 		self.set (&qfields::v_angle, v0);
 		// self.angles = self.owner.angles;
 		v0 = E (self->owner)->angles;
@@ -79,7 +78,6 @@ void shield_spawn (Ent shieldOwner, glm::vec3)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shield_spawn);
-	int newShield;
 	// if(shieldOwner.shield_death_time > time)
 	if (E (shieldOwner)->shield_death_time > G->time)
 	{
@@ -87,7 +85,7 @@ void shield_spawn (Ent shieldOwner, glm::vec3)
 		return;
 	}
 	// newShield = spawn();
-	newShield = bi::spawn ().ofs ();
+	int newShield = bi::spawn ().ofs ();
 	// newShield.owner = shieldOwner;
 	Ent (newShield).set (&qfields::owner, shieldOwner);
 	// newShield.solid = SOLID_NOT;
@@ -124,16 +122,14 @@ float shield_hit (Ent targ, Ent inflictor, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shield_hit);
-	float save, hitAngle;
-	glm::vec3 dir;
 	// dir = inflictor.origin - targ.origin;
-	dir = E (inflictor)->origin - E (targ)->origin;
+	glm::vec3 dir = E (inflictor)->origin - E (targ)->origin;
 	// save = vectoyaw (dir);
-	save = bi::vectoyaw (dir);
+	float save = bi::vectoyaw (dir);
 	// makevectors(targ.angles);
 	bi::makevectors (E (targ)->angles);
 	// hitAngle = save - vectoyaw (v_forward);
-	hitAngle = save - bi::vectoyaw (G->v_forward);
+	float hitAngle = save - bi::vectoyaw (G->v_forward);
 	// if(hitAngle > 90 && hitAngle < 270)
 	if ((hitAngle > 90.0f) && (hitAngle < 270.0f))
 	{

@@ -49,7 +49,6 @@ float ad_func_insvolume_check (Ent self, Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_insvolume_check);
-	int t0, t7;
 	glm::vec3 ad_targ_mins, ad_targ_maxs;
 	// if (ad_targ.ad_touching == world) return ad_TRUE;
 	if (E (ad_targ)->ad_touching == G->world)
@@ -83,10 +82,9 @@ float ad_func_insvolume_check (Ent self, Ent ad_targ)
 	if (E (ad_targ)->ad_bsporigin != 0.0f)
 	{
 		// self.owner.ad_pos3 = ad_bmodel_origin(ad_targ);
-		t0 = self->owner.ofs ();
+		int t0 = self->owner.ofs ();
 		QSETV (OFS_RETURN, qc::ad_bmodel_origin (ad_targ));
-		t7 = QCPP_ADDRESS (t0, fld::ad_pos3, 523415);
-		QCPP_STOREPV3 (t7, QV (OFS_RETURN));
+		QSETV3 (t0, fld::ad_pos3, 523415, QV (OFS_RETURN));
 		// ad_targ_mins = self.owner.ad_pos3 - (ad_targ.size*0.5);
 		ad_targ_mins = E (self->owner)->ad_pos3 - (E (ad_targ)->size * 0.5f);
 		// ad_targ_maxs = self.owner.ad_pos3 + (ad_targ.size*0.5);
@@ -96,8 +94,7 @@ float ad_func_insvolume_check (Ent self, Ent ad_targ)
 	}
 	else
 	{
-		t7 = QCPP_ADDRESS (self->owner, fld::ad_pos3, 523430);
-		QCPP_STOREPV3 (t7, E (ad_targ)->origin);
+		QSETV3 (self->owner, fld::ad_pos3, 523430, E (ad_targ)->origin);
 		// ad_targ_mins = self.owner.ad_pos3 + ad_targ.mins;
 		ad_targ_mins = E (self->owner)->ad_pos3 + E (ad_targ)->mins;
 		// ad_targ_maxs = self.owner.ad_pos3 + ad_targ.maxs;
@@ -224,8 +221,6 @@ void ad_func_insvolume_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_insvolume_touch);
-	float t0;
-	int t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -248,8 +243,8 @@ void ad_func_insvolume_touch (Ent self)
 	}
 	self.set (&qfields::lefty, 0.0f);
 	// if (self.spawnflags & ad_FUNC_INSVOLPLAYER && other.flags & ad_FL_CLIENT)
-	t0 = (float)((int)self->spawnflags & (int)qk::ad_FUNC_INSVOLPLAYER);
-	t1 = QI (t0 != 0.0f);
+	float t0 = (float)((int)self->spawnflags & (int)qk::ad_FUNC_INSVOLPLAYER);
+	int t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
 		t1 = QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT));
@@ -375,14 +370,12 @@ void ad_func_insvolume_controller_think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_insvolume_controller_think);
 	const Ent self = game::self ();
-	int t1;
 	// self.think = ad_func_insvolume_controller_think;
 	self.set (&qfields::think, game::Fn (fnum::ad_func_insvolume_controller_think));
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.owner.ad_targetnumber = ad_FALSE;
-	t1 = QCPP_ADDRESS (self->owner, fld::ad_targetnumber, 523690);
-	QCPP_STOREP (t1, I (616));
+	QSETI (self->owner, fld::ad_targetnumber, 523690, I (616));
 	// if (self.owner.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E (self->owner)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{

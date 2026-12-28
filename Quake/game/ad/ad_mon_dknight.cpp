@@ -389,7 +389,6 @@ void ad_dk_walk (float ad_dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dk_walk);
-	float t90;
 	// if (self.spawnflags & ad_MON_GHOST_ONLY) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
@@ -405,7 +404,7 @@ void ad_dk_walk (float ad_dist)
 		// ad_dknight_ghost_glow();
 		qc::ad_dknight_ghost_glow (game::self ());
 		// self.ad_enemydist = ad_range_distance(self.goalentity, ad_FALSE);
-		t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->goalentity.bits ())), 0.0f);
+		float t90 = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->goalentity.bits ())), 0.0f);
 		game::self ().set (&qfields::ad_enemydist, t90);
 		// if (self.ad_enemydist < 64) {
 		if (!(E (G->self)->ad_enemydist < 64.0f))

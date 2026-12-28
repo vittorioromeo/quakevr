@@ -222,7 +222,6 @@ void VR_DL_Next ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DL_Next);
-	int p, oself;
 	// if(dl_m)
 	if (G->dl_m)
 	{
@@ -244,11 +243,11 @@ void VR_DL_Next ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// makevectors('0 1 0' * p.angles_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// setorigin(self, p.origin + v_forward * 220 + '0 0 8');
@@ -305,21 +304,18 @@ void VR_DL_DoKill ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DL_DoKill);
-	float s;
-	int p, oself;
-	glm::vec3 dir;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// vector dir = dl_m.origin - p.origin;
-	dir = E (G->dl_m)->origin - E (p)->origin;
+	glm::vec3 dir = E (G->dl_m)->origin - E (p)->origin;
 	// dir_z = 0;
 	dir.z = 0.0f;
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
 	// float s = dl_scene;
-	s = G->dl_scene;
+	float s = G->dl_scene;
 	// if(s == 3 || s == 4)
 	if ((s == 3.0f) || (s == 4.0f))
 	{
@@ -446,21 +442,18 @@ void VR_DL_Poke ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DL_Poke);
-	float s;
-	int p, oself;
-	glm::vec3 dir;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// vector dir = dl_m.origin - p.origin;
-	dir = E (G->dl_m)->origin - E (p)->origin;
+	glm::vec3 dir = E (G->dl_m)->origin - E (p)->origin;
 	// dir_z = 0;
 	dir.z = 0.0f;
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
 	// float s = dl_scene;
-	s = G->dl_scene;
+	float s = G->dl_scene;
 	// self = p;
 	G->self = Ent (p);
 	// if(s == 12)
@@ -524,10 +517,7 @@ void VR_DL_Poke ()
 // vr_deadleap_test.qc:238
 void VR_DeadLeap_Frame ()
 {
-	int t90;
 	QCPP_ENTERF (19756);
-	float s, pass;
-	int p, state;
 	// if(!dl_ask)
 	if (!QI (G->dl_ask))
 	{
@@ -555,11 +545,11 @@ void VR_DeadLeap_Frame ()
 			return;
 		}
 		// entity p = VR_Player();
-		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// dl_m.enemy = p;
 		QSETI (G->dl_m, fld::enemy, 640119, p);
 		// float s = dl_scene;
-		s = G->dl_scene;
+		float s = G->dl_scene;
 		// if(s == 2 || s == 4 || s == 6 || s == 9 || s == 11)
 		if ((s == 2.0f) || (s == 4.0f) || (s == 6.0f) || (s == 9.0f) || (s == 11.0f))
 		{
@@ -609,7 +599,7 @@ void VR_DeadLeap_Frame ()
 		if (G->time > (G->dl_t0 + 3.0f))
 		{
 			// bprint(sprintf("deadleap: %g %s: never left the ground: killed where it stands\n", dl_scene, VR_DL_Name(dl_scene)));
-			t90 = qc::VR_DL_Name (G->dl_scene).id ();
+			int t90 = qc::VR_DL_Name (G->dl_scene).id ();
 			bi::bprint (bi::sprintf (qstr::deadleap_g_s_never_left_the, G->dl_scene, QF (t90)));
 			// VR_DL_DoKill();
 			qc::VR_DL_DoKill ();
@@ -686,17 +676,18 @@ void VR_DeadLeap_Frame ()
 		return;
 	}
 	// float pass = ((dl_ai == 0) && (dl_touch == 0) && (dl_far <= VR_DL_FAR) && (dl_m.health <= 0));
-	pass = ((G->dl_ai == 0.0f) && (G->dl_touch == 0.0f) && (G->dl_far <= qk::VR_DL_FAR)) && E (G->dl_m)->health <= 0.0f;
+	float pass = ((G->dl_ai == 0.0f) && (G->dl_touch == 0.0f) && (G->dl_far <= qk::VR_DL_FAR)) &&
+	             E (G->dl_m)->health <= 0.0f;
 	// string state = sprintf("health %g, frame %g, ragdoll %g, corpse %g, solid %g", dl_m.health, dl_m.frame, isragdoll(dl_m),
 	bi::isragdoll (G->dl_m);
 	// dl_m.vr_corpse, dl_m.solid);
-	state = bi::sprintf (qstr::health_g_frame_g_ragdoll_g,
-	                     E (G->dl_m)->health,
-	                     E (G->dl_m)->frame,
-	                     F (OFS_RETURN),
-	                     E (G->dl_m)->vr_corpse,
-	                     E (G->dl_m)->solid)
-	            .id ();
+	int state = bi::sprintf (qstr::health_g_frame_g_ragdoll_g,
+	                         E (G->dl_m)->health,
+	                         E (G->dl_m)->frame,
+	                         F (OFS_RETURN),
+	                         E (G->dl_m)->vr_corpse,
+	                         E (G->dl_m)->solid)
+	                .id ();
 	// VR_DL_Name(dl_scene), state, dl_ai, dl_touch, dl_far));
 	I (OFS_RETURN) = qc::VR_DL_Name (G->dl_scene).id ();
 	bi::sprintf (qstr::g_s_s_ai_frames_g, G->dl_scene, F (OFS_RETURN), state, G->dl_ai, G->dl_touch, G->dl_far);
@@ -713,9 +704,8 @@ void VR_DeadLeap_Start (float xAsk)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadLeap_Start);
-	int p;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// p.flags = p.flags | FL_NOTARGET | FL_GODMODE;
 	Ent (p).set (&qfields::flags, (float)((int)(float)((int)E (p)->flags | (int)qk::FL_NOTARGET) | (int)qk::FL_GODMODE));
 	// dl_ask = xAsk;

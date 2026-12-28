@@ -270,15 +270,10 @@ float VR_GunPrep_Collect ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GunPrep_Collect);
-	float i;
-	int e, c;
 	// for(i = 0; i < 32; i = i + 1)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 32.0f))
 	{
-		frame.loop ();
-		if (!(i < 32.0f))
-			break;
 		// vr_gp_seen[i] = FALSE;
 		game::ref (G->vr_gp_seen, i) = 0.0f;
 		// }
@@ -287,15 +282,12 @@ float VR_GunPrep_Collect ()
 	// vr_gp_n = 0;
 	G->vr_gp_n = 0.0f;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// string c = e.classname;
-		c = E (e)->classname.id ();
+		int c = E (e)->classname.id ();
 		// if(c == "")
 		if (QCPP_SEQ (c, qstr::empty))
 		{
@@ -397,9 +389,8 @@ Str VR_GunPrep_Model (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_GunPrep_Model);
-	float h, t1;
 	// float h = floor(k / 2);
-	h = qbi::floor (k / 2.0f);
+	float h = qbi::floor (k / 2.0f);
 	// if(h >= vr_gp_n)
 	if (h >= G->vr_gp_n)
 	{
@@ -407,7 +398,7 @@ Str VR_GunPrep_Model (float k)
 		return qstr::empty;
 	}
 	// return WeaponIdToModel(vr_gp_order[h], (k - h * 2) ? QVR_WPNFLAG_USE_SECONDARY_AMMO : 0);
-	t1 = game::at (G->vr_gp_order, h);
+	float t1 = game::at (G->vr_gp_order, h);
 	return qc::WeaponIdToModel (t1, (k - (h * 2.0f)) != 0.0f ? qk::QVR_WPNFLAG_USE_SECONDARY_AMMO : 0.0f);
 }
 } // namespace qc

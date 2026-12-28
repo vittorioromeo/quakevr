@@ -446,13 +446,12 @@ void ad_zombiek_melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombiek_melee);
-	glm::vec3 ad_before;
 	// ad_ai_face ();  // Turn towards enemy target
 	qc::ad_ai_face (self);
 	// self.vr_melee_time = time; // QVR: kept out of the player's head meanwhile (vr_enemy_melee_space)
 	self.set (&qfields::vr_melee_time, G->time);
 	// local vector ad_before = self.origin; // QVR: (VR_MeleeSpace_Step: fight.qc)
-	ad_before = self->origin;
+	glm::vec3 ad_before = self->origin;
 	// ad_walkmove (self.ideal_yaw, 20);
 	qc::ad_walkmove (self, self->ideal_yaw, 20.0f);
 	// VR_MeleeSpace_Step(ad_before);
@@ -474,7 +473,6 @@ void ad_zombiek_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombiek_JumpTouch);
-	float ad_ldmg;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -495,7 +493,7 @@ void ad_zombiek_JumpTouch ()
 		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
 			// ad_ldmg = 10 + 10*random();
-			ad_ldmg = 10.0f + (10.0f * qbi::random ());
+			float ad_ldmg = 10.0f + (10.0f * qbi::random ());
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 			// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
@@ -683,15 +681,13 @@ void ad_zombiek_pain (Ent, Ent ad_attacker, float ad_take)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombiek_pain);
 	const Ent self = game::self ();
-	int t1;
 	// if (self.deadflag > ad_DEAD_NO) return;
 	if (self->deadflag > qk::DEAD_NO)
 	{
 		return;
 	}
 	// self.health = self.max_health;
-	t1 = QCPP_ADDRESS (G->self, fld::health, 590739);
-	QCPP_STOREP (t1, QI (self->max_health));
+	QSETF (G->self, fld::health, 590739, self->max_health);
 	// self.ad_attack_elev = ad_targzone(self, ad_attacker);
 	self.set (&qfields::ad_attack_elev, qc::ad_targzone (G->self, ad_attacker));
 	// if (self.ad_inpain > 0 && self.ad_axhitme == 2) {
@@ -737,8 +733,7 @@ void ad_zombiek_pain (Ent, Ent ad_attacker, float ad_take)
 	// self.ad_inpain = 1;   // Minor pain active
 	self.set (&qfields::ad_inpain, 1.0f);
 	// self.lefty = time + 0.5; // Wait for second hit
-	t1 = QCPP_ADDRESS (G->self, fld::lefty, 590791);
-	QCPP_STOREP (t1, QI (G->time + 0.5f));
+	QSETF (G->self, fld::lefty, 590791, G->time + 0.5f);
 	// self.lip = random();
 	self.set (&qfields::lip, qbi::random ());
 	// if (self.lip < 0.25) ad_zombiek_paina1 ();   // 12 frames (drag foot)
@@ -842,7 +837,6 @@ void ad_zombiek_onground (Ent self, float ad_frameno)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombiek_onground);
-	int t1;
 	// self.health = self.max_health; // reset health
 	self.set (&qfields::health, self->max_health);
 	// self.ad_inpain = 2;    // Lying on floor, no pain
@@ -857,8 +851,7 @@ void ad_zombiek_onground (Ent self, float ad_frameno)
 	if (ad_frameno == qk::ad_MONAI_ZOMBIEFLR)
 	{
 		// self.nextthink = self.ad_pausetime;
-		t1 = QCPP_ADDRESS (self, fld::nextthink, 590898);
-		QCPP_STOREP (t1, QI (self->ad_pausetime));
+		QSETF (self, fld::nextthink, 590898, self->ad_pausetime);
 		// self.think = ad_SUB_Null;
 		self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 		// if (self.aflag < 1 || self.aflag > 2) {
@@ -919,11 +912,10 @@ void ad_zombiek_knockdown (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombiek_knockdown);
-	float ad_enemy_ang, ad_comp_ang;
 	// ad_enemy_ang = ad_targangle(self, self.enemy, 0, ad_FALSE);
-	ad_enemy_ang = qc::ad_targangle (self, self->enemy, 0.0f, 0.0f);
+	float ad_enemy_ang = qc::ad_targangle (self, self->enemy, 0.0f, 0.0f);
 	// ad_comp_ang = ad_anglemod(ad_enemy_ang + 45); // Shift clockwise (front cone)
-	ad_comp_ang = qc::ad_anglemod (ad_enemy_ang + 45.0f);
+	float ad_comp_ang = qc::ad_anglemod (ad_enemy_ang + 45.0f);
 	// if (ad_comp_ang > 315) {
 	if (ad_comp_ang > 315.0f)
 	{

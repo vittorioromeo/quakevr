@@ -87,13 +87,12 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HandGrabUtil_UpdateState);
-	int ternary, ternary_77501, t8, t9, t14, t15;
 	// VRGetOffHandGrabbingBit(xEntPlayer),
 	// VRGetOffHandPrevGrabbingBit(xEntPlayer),
 	// &xEntPlayer.offhand_lastgrabtime,
-	t8 = QCPP_ADDRESS (xEntPlayer, fld::offhand_lastgrabtime, 85480);
+	int t8 = QCPP_ADDRESS (xEntPlayer, fld::offhand_lastgrabtime, 85480);
 	// &xEntPlayer.offhand_lastreleasetime
-	t9 = QCPP_ADDRESS (xEntPlayer, fld::offhand_lastreleasetime, 85481);
+	int t9 = QCPP_ADDRESS (xEntPlayer, fld::offhand_lastreleasetime, 85481);
 	// );
 	qc::VR_HandGrabUtil_Impl_UpdateStateForHand (float (!(!(float)((int)E (xEntPlayer)->vrbits0 &
 	                                                               (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))),
@@ -103,9 +102,9 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 	// VRGetMainHandGrabbingBit(xEntPlayer),
 	// VRGetMainHandPrevGrabbingBit(xEntPlayer),
 	// &xEntPlayer.mainhand_lastgrabtime,
-	t14 = QCPP_ADDRESS (xEntPlayer, fld::mainhand_lastgrabtime, 85495);
+	int t14 = QCPP_ADDRESS (xEntPlayer, fld::mainhand_lastgrabtime, 85495);
 	// &xEntPlayer.mainhand_lastreleasetime
-	t15 = QCPP_ADDRESS (xEntPlayer, fld::mainhand_lastreleasetime, 85496);
+	int t15 = QCPP_ADDRESS (xEntPlayer, fld::mainhand_lastreleasetime, 85496);
 	// );
 	qc::VR_HandGrabUtil_Impl_UpdateStateForHand (float (!(!(float)((int)E (xEntPlayer)->vrbits0 &
 	                                                               (int)qk::QVR_VRBITS0_MAINHAND_GRABBING))),
@@ -118,9 +117,9 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 	     (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_PREVGRABBING)))))
 	{
 		// VRGetMainHandGrabbingBit(xEntPlayer) ? "pressed" : "let go", time));
-		ternary = !((!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING)) != 0.0f)
-		              ? qstr::pressed.id ()
-		              : qstr::let_go.id ();
+		int ternary = !((!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING)) != 0.0f)
+		                  ? qstr::pressed.id ()
+		                  : qstr::let_go.id ();
 		bi::dprint (bi::sprintf (qstr::grip_s_s_main_hand_s, E (xEntPlayer)->netname.bits (), ternary, G->time));
 	}
 	// if(cvar_hget(cvarh_vr_debug_carry) >= 2 && VRGetOffHandGrabbingBit(xEntPlayer) != VRGetOffHandPrevGrabbingBit(xEntPlayer))
@@ -129,9 +128,9 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 	        (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_PREVGRABBING))))
 	{
 		// VRGetOffHandGrabbingBit(xEntPlayer) ? "pressed" : "let go", time));
-		ternary_77501 = !((!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING)) != 0.0f)
-		                    ? qstr::pressed.id ()
-		                    : qstr::let_go.id ();
+		int ternary_77501 = !((!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING)) != 0.0f)
+		                        ? qstr::pressed.id ()
+		                        : qstr::let_go.id ();
 		bi::dprint (bi::sprintf (qstr::grip_s_s_off_hand_s, E (xEntPlayer)->netname.bits (), ternary_77501, G->time));
 	}
 	// }
@@ -143,13 +142,12 @@ float VR_HandGrabUtil_StartedHandGrabbing (game::Ent xEntPlayer, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HandGrabUtil_StartedHandGrabbing);
-	float lastGrabTime, lastReleaseTime;
 	// float lastGrabTime = VR_HandGrabUtil_Impl_GetLastGrabTime(xEntPlayer, xHand);
-	lastGrabTime = (E (xEntPlayer)->mainhand_lastgrabtime * (xHand != qk::cVR_OffHand)) +
-	               (E (xEntPlayer)->offhand_lastgrabtime * (xHand == qk::cVR_OffHand));
+	float lastGrabTime = (E (xEntPlayer)->mainhand_lastgrabtime * (xHand != qk::cVR_OffHand)) +
+	                     (E (xEntPlayer)->offhand_lastgrabtime * (xHand == qk::cVR_OffHand));
 	// float lastReleaseTime = VR_HandGrabUtil_Impl_GetLastReleaseTime(xEntPlayer, xHand);
-	lastReleaseTime = (E (xEntPlayer)->mainhand_lastreleasetime * (xHand != qk::cVR_OffHand)) +
-	                  (E (xEntPlayer)->offhand_lastreleasetime * (xHand == qk::cVR_OffHand));
+	float lastReleaseTime = (E (xEntPlayer)->mainhand_lastreleasetime * (xHand != qk::cVR_OffHand)) +
+	                        (E (xEntPlayer)->offhand_lastreleasetime * (xHand == qk::cVR_OffHand));
 	// if(lastReleaseTime + 0.125 > lastGrabTime)
 	if ((lastReleaseTime + 0.125f) > lastGrabTime)
 	{

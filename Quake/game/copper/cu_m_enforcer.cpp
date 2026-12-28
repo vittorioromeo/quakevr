@@ -163,14 +163,13 @@ glm::vec3 cu_enforcer_muzzle_org (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enforcer_muzzle_org);
-	glm::vec3 cu_vec, cu_right, v0;
 	// cu_vec = normalize(cu_enemy_vispos() - self.origin);
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
-	cu_vec = qbi::normalize (QV (OFS_RETURN) - self->origin);
+	glm::vec3 cu_vec = qbi::normalize (QV (OFS_RETURN) - self->origin);
 	// cu_right = cu_CrossProduct(cu_vec, '0 0 1');
-	cu_right = qc::cu_CrossProduct (cu_vec, glm::vec3 (0.0f, 0.0f, 1.0f));
+	glm::vec3 cu_right = qc::cu_CrossProduct (cu_vec, glm::vec3 (0.0f, 0.0f, 1.0f));
 	// return (self.origin + cu_vec * 24 + cu_right * 6 + '0 0 16');
-	v0 = self->origin + (cu_vec * 24.0f);
+	glm::vec3 v0 = self->origin + (cu_vec * 24.0f);
 	return (v0 + (cu_right * 6.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
 }
 
@@ -179,17 +178,16 @@ float cu_enforcer_clear_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enforcer_clear_attack);
-	glm::vec3 cu_spot1, cu_spot2;
 	// if (cu_has_invis(self.enemy)) return cu_TRUE; // blast away
 	if (qc::cu_has_invis (self->enemy) != 0.0f)
 	{
 		return 1.0f;
 	}
 	// cu_spot1 = cu_enforcer_muzzle_org();
-	cu_spot1 = qc::cu_enforcer_muzzle_org (self);
+	glm::vec3 cu_spot1 = qc::cu_enforcer_muzzle_org (self);
 	// cu_spot2 = cu_enemy_vispos() + self.enemy.view_ofs;
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
-	cu_spot2 = QV (OFS_RETURN) + E (self->enemy)->view_ofs;
+	glm::vec3 cu_spot2 = QV (OFS_RETURN) + E (self->enemy)->view_ofs;
 	// cu_traceline2(cu_spot1, cu_spot2, self, cu_TRACE_WATER);
 	qc::cu_traceline2 (cu_spot1, cu_spot2, self, qk::cu_TRACE_WATER);
 	// if (trace_inopen && trace_inwater) return cu_FALSE; // sight line crossed contents
@@ -272,16 +270,15 @@ void cu_enforcer_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enforcer_fire);
-	glm::vec3 cu_org, cu_vec, v0;
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, cu_CHAN_WEAPON, "enforcer/enfire.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::enforcer_enfire_wav, 1.0f, qk::ATTN_NORM);
 	// cu_org = cu_enforcer_muzzle_org();
-	cu_org = qc::cu_enforcer_muzzle_org (self);
+	glm::vec3 cu_org = qc::cu_enforcer_muzzle_org (self);
 	// cu_vec = normalize(cu_enemy_vispos() - cu_org + cu_enemy_aim_vertical());
-	v0 = qc::cu_enemy_vispos (self) - cu_org;
-	cu_vec = qbi::normalize (v0 + qc::cu_enemy_aim_vertical (self));
+	glm::vec3 v0 = qc::cu_enemy_vispos (self) - cu_org;
+	glm::vec3 cu_vec = qbi::normalize (v0 + qc::cu_enemy_aim_vertical (self));
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// if (cu_angledif(self.ideal_yaw, self.angles_y) > 80) // no ass lasers
@@ -408,7 +405,6 @@ void cu_enf_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enf_pain);
-	float cu_r;
 	// if (self.cu_pain_finished > time)
 	if (self->cu_pain_finished > G->time)
 	{
@@ -418,7 +414,7 @@ void cu_enf_pain (Ent self, Ent, float)
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// cu_r = random();
-	cu_r = qbi::random ();
+	float cu_r = qbi::random ();
 	// if (cu_skill == 3) cu_r *= 0.75; // nightmare: longest stun is very rare
 	if (G->cu_skill == 3.0f)
 	{

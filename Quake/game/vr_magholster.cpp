@@ -201,16 +201,13 @@ void VR_MagHolster_DrawSound (Ent ent, float, float hs, Ent inst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MagHolster_DrawSound);
-	float t90;
-	float s, dv, t1;
-	bool t0;
 	// float s = VR_MagHolster_SlotOf(hs);
-	s = qc::VR_MagHolster_SlotOf (hs);
+	float s = qc::VR_MagHolster_SlotOf (hs);
 	// float dv = min(1, cvar_hget(cvarh_vr_magholster_draw_volume));
-	dv = qbi::min_ (1.0f, qbi::cvar_hget (G->cvarh_vr_magholster_draw_volume));
+	float dv = qbi::min_ (1.0f, qbi::cvar_hget (G->cvarh_vr_magholster_draw_volume));
 	// if(s < 0 || !inst || !inst.wi_uid || VR_MagHolster_Bound(ent, s) != inst.wi_uid || dv <= 0)
-	t1 = QCPP_ENOT (inst);
-	t0 = (s < 0.0f) || t1;
+	float t1 = QCPP_ENOT (inst);
+	bool t0 = (s < 0.0f) || t1;
 	if (!t0)
 	{
 		t1 = !E (inst)->wi_uid;
@@ -218,7 +215,7 @@ void VR_MagHolster_DrawSound (Ent ent, float, float hs, Ent inst)
 	t0 = t0 || t1;
 	if (!t0)
 	{
-		t90 = qc::VR_MagHolster_Bound (ent, s);
+		float t90 = qc::VR_MagHolster_Bound (ent, s);
 		t1 = t90 != E (inst)->wi_uid;
 	}
 	if (t0 || t1 || (dv <= 0.0f))
@@ -285,9 +282,8 @@ glm::vec3 VR_MagHolster_Home (Ent p, float s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MagHolster_Home);
-	glm::vec3 at;
 	// vector at = holsterpos(p, s);
-	at = bi::holsterpos (p, s);
+	glm::vec3 at = bi::holsterpos (p, s);
 	// if(at == '0 0 0')
 	// (Or not on his body: just after a save is loaded the drawn holsters the client sent are not his yet, and the
 	// point was the world's origin, 19 m off on e1m1: the distance return fired at once, a weapon lying by him flew
@@ -360,16 +356,12 @@ Ent VR_MagHolster_Prop (float uid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MagHolster_Prop);
-	int e, t1;
 	// for(entity e = find(world, classname, "thrown_weapon"); e; e = find(e, classname, "thrown_weapon"))
-	e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
-	for (;;)
+	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.model != string_null && e.weaponinst && e.weaponinst.wi_uid == uid)
-		t1 = E (e)->weaponinst.ofs ();
+		int t1 = E (e)->weaponinst.ofs ();
 		if (QCPP_SNE (E (e)->model, G->string_null) && QF (t1) && (E (E (e)->weaponinst)->wi_uid == uid))
 		{
 			// return e;
@@ -397,8 +389,6 @@ float VR_MagHolster_Resting (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MagHolster_Resting);
-	float t0, t1;
-	glm::vec3 v0;
 	// if(VR_AxeStick_IsStuck(e))
 	if (qc::VR_AxeStick_IsStuck (e) != 0.0f)
 	{
@@ -431,8 +421,8 @@ float VR_MagHolster_Resting (Ent e)
 		e.set (&qfields::vr_mag_still_t, 0.0f);
 	}
 	// if(vlen(e.velocity) > 0.3 * VRMetersToUnits())
-	t0 = qbi::vlen (E (e)->velocity);
-	t1 = 0.300000012f * qc::VRMetersToUnits ();
+	float t0 = qbi::vlen (E (e)->velocity);
+	float t1 = 0.300000012f * qc::VRMetersToUnits ();
 	if (t0 > t1)
 	{
 		// return FALSE;
@@ -445,7 +435,7 @@ float VR_MagHolster_Resting (Ent e)
 		return 1.0f;
 	}
 	// traceline(e.origin, e.origin - '0 0 1' * (0.25 * VRMetersToUnits()), TRUE, e); // (nomonsters)
-	v0 = E (e)->origin;
+	glm::vec3 v0 = E (e)->origin;
 	t0 = 0.25f * qc::VRMetersToUnits ();
 	bi::traceline (E (e)->origin, v0 - (glm::vec3 (0.0f, 0.0f, 1.0f) * t0), 1.0f, e);
 	// return trace_fraction < 1;
@@ -481,14 +471,12 @@ void VR_MagHolster_Arrive (Ent self, Ent e, float s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MagHolster_Arrive);
-	float hs, flags, t0, t1;
-	int ternary;
 	// float hs = VR_MagHolster_Hotspot(s);
-	hs = qc::VR_MagHolster_Hotspot (s);
+	float hs = qc::VR_MagHolster_Hotspot (s);
 	// VR_Saw_PropStop(e); // (a chainsaw lying about running: stopped)
 	qc::VR_Saw_PropStop (e);
 	// float flags = e.weaponflags - (e.weaponflags & QVR_WPNFLAG_FOREGRIP_CARRIED);
-	flags = E (e)->weaponflags - (float)((int)E (e)->weaponflags & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED);
+	float flags = E (e)->weaponflags - (float)((int)E (e)->weaponflags & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED);
 	// flags = flags - (flags & QVR_WPNFLAG_SAW_STATE);
 	flags = flags - (float)((int)flags & (int)qk::QVR_WPNFLAG_SAW_STATE);
 	// setHolsterWeapon(hs, e.weapon);
@@ -498,7 +486,7 @@ void VR_MagHolster_Arrive (Ent self, Ent e, float s)
 	// setHolsterWeaponFlags(hs, flags);
 	qc::setHolsterWeaponFlags (self, hs, flags);
 	// VRSetEntHolsterWeaponInst(self, hs, WeaponInst_Owned(self, e.weapon, e.weaponinst ? e.weaponinst : WeaponInst_New(0)));
-	ternary = E (e)->weaponinst ? E (e)->weaponinst.ofs () : qc::WeaponInst_New (0.0f).ofs ();
+	int ternary = E (e)->weaponinst ? E (e)->weaponinst.ofs () : qc::WeaponInst_New (0.0f).ofs ();
 	qc::VRSetEntHolsterWeaponInst (self, hs, qc::WeaponInst_Owned (self, E (e)->weapon, Ent (ternary)));
 	// VR_SoundVaried(self, CHAN_AUTO, "weapons/holster1.wav", 1, ATTN_NORM);
 	qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::weapons_holster1_wav, 1.0f, qk::ATTN_NORM);
@@ -510,8 +498,8 @@ void VR_MagHolster_Arrive (Ent self, Ent e, float s)
 	                         s,
 	                         E (e)->vr_mag_fly != 0.0f ? G->time - E (e)->vr_mag_fly : 0.0f));
 	// self.vr_mag_flying = self.vr_mag_flying - (self.vr_mag_flying & VR_MagHolster_Bit(s));
-	t0 = self->vr_mag_flying;
-	t1 = self->vr_mag_flying;
+	float t0 = self->vr_mag_flying;
+	float t1 = self->vr_mag_flying;
 	self.set (&qfields::vr_mag_flying, t0 - ((float)((int)t1 & (int)qc::VR_MagHolster_Bit (s))));
 	// remove(e);
 	bi::remove (e);
@@ -525,8 +513,6 @@ void VR_MagHolster_Launch (Ent self, Ent e, float s, game::Str why)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MagHolster_Launch);
-	float zv, t0, t1;
-	glm::vec3 v0;
 	qc::VR_AxeStick_TakeOut (e, qstr::called); // (out of what it was stuck in)
 	// e.vr_mag_fly = time;
 	e.set (&qfields::vr_mag_fly, G->time);
@@ -553,10 +539,10 @@ void VR_MagHolster_Launch (Ent self, Ent e, float s, game::Str why)
 	// e.throwhit = QVR_THROWHIT_HIT;
 	e.set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	// self.vr_mag_flying = self.vr_mag_flying | VR_MagHolster_Bit(s);
-	t0 = self->vr_mag_flying;
+	float t0 = self->vr_mag_flying;
 	self.set (&qfields::vr_mag_flying, (float)((int)t0 | (int)qc::VR_MagHolster_Bit (s)));
 	// float zv = min(1, cvar_hget(cvarh_vr_magholster_zip_volume));
-	zv = qbi::min_ (1.0f, qbi::cvar_hget (G->cvarh_vr_magholster_zip_volume));
+	float zv = qbi::min_ (1.0f, qbi::cvar_hget (G->cvarh_vr_magholster_zip_volume));
 	// if(zv > 0)
 	if (zv > 0.0f)
 	{
@@ -565,8 +551,8 @@ void VR_MagHolster_Launch (Ent self, Ent e, float s, game::Str why)
 	}
 	// e.weaponinst.wi_uid, e.netname, s, why, vlen(e.origin - VR_MagHolster_Home(self, s)) / VRMetersToUnits(),
 	t0 = E (e)->weaponinst.bits ();
-	v0 = E (e)->origin;
-	t1 = qbi::vlen (v0 - qc::VR_MagHolster_Home (self, s));
+	glm::vec3 v0 = E (e)->origin;
+	float t1 = qbi::vlen (v0 - qc::VR_MagHolster_Home (self, s));
 	t1 = t1 / qc::VRMetersToUnits ();
 	// time - e.vr_mag_since));
 	bi::dprint (bi::sprintf (qstr::magholster_weapon_g_s_flies_home,
@@ -591,12 +577,10 @@ void VR_MagHolster_Fly (Ent self, Ent e, float s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MagHolster_Fly);
-	float flight, t, dt, t0, t1;
-	glm::vec3 next, v0;
 	// float flight = max(0.05, cvar_hget(cvarh_vr_magholster_flight_time));
-	flight = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_magholster_flight_time));
+	float flight = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_magholster_flight_time));
 	// float t = (time - e.vr_mag_fly) / flight;
-	t = (G->time - E (e)->vr_mag_fly) / flight;
+	float t = (G->time - E (e)->vr_mag_fly) / flight;
 	// if(t >= 1)
 	if (t >= 1.0f)
 	{
@@ -611,8 +595,8 @@ void VR_MagHolster_Fly (Ent self, Ent e, float s)
 		// dprint(sprintf("magholster: holster %g taken meanwhile: weapon %g drops where it got to\n", s, e.weaponinst.wi_uid));
 		bi::dprint (bi::sprintf (qstr::magholster_holster_g_taken_meanwhile, s, E (E (e)->weaponinst)->wi_uid));
 		// self.vr_mag_flying = self.vr_mag_flying - (self.vr_mag_flying & VR_MagHolster_Bit(s));
-		t0 = self->vr_mag_flying;
-		t1 = self->vr_mag_flying;
+		float t0 = self->vr_mag_flying;
+		float t1 = self->vr_mag_flying;
 		self.set (&qfields::vr_mag_flying, t0 - ((float)((int)t1 & (int)qc::VR_MagHolster_Bit (s))));
 		// VR_MagHolster_Drop(e);
 		qc::VR_MagHolster_Drop (e);
@@ -620,10 +604,10 @@ void VR_MagHolster_Fly (Ent self, Ent e, float s)
 		return;
 	}
 	// float dt = max(frametime, 0.001);
-	dt = qbi::max_ (G->frametime, 0.00100000005f);
+	float dt = qbi::max_ (G->frametime, 0.00100000005f);
 	// vector next = VR_MagHolster_FlyPoint(e, VR_MagHolster_Home(self, s), min(1, t + dt / flight));
-	v0 = qc::VR_MagHolster_Home (self, s);
-	next = qc::VR_MagHolster_FlyPoint (e, v0, qbi::min_ (1.0f, t + (dt / flight)));
+	glm::vec3 v0 = qc::VR_MagHolster_Home (self, s);
+	glm::vec3 next = qc::VR_MagHolster_FlyPoint (e, v0, qbi::min_ (1.0f, t + (dt / flight)));
 	// e.velocity = (next - e.origin) * (1 / dt);
 	e.set (&qfields::velocity, (next - E (e)->origin) * (1.0f / dt));
 	// e.angles_z = e.angles_z * 0.85; // (levels out on the way)
@@ -636,12 +620,9 @@ void VR_MagHolster_Press (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MagHolster_Press);
-	float t91, t92;
-	int t90;
-	float hs, s, uid, held, k, t11;
 	int inst;
 	// float hs = VR_HAND_FIELD(self, xHand, mainhand_hotspot, offhand_hotspot);
-	hs = xHand == qk::VR_HAND_FIELD ? self->mainhand_hotspot : self->offhand_hotspot;
+	float hs = xHand == qk::VR_HAND_FIELD ? self->mainhand_hotspot : self->offhand_hotspot;
 	// if(!isHolsterHotspot(hs))
 	if (!QI (((hs >= qk::QVR_HS_LEFT_SHOULDER_HOLSTER) * (hs <= 9.0f)) * (hs != 7.0f)))
 	{
@@ -649,9 +630,9 @@ void VR_MagHolster_Press (Ent self, float xHand)
 		return;
 	}
 	// float s = VRHolsterToIndex(hs);
-	s = (hs - qk::QVR_HS_LEFT_SHOULDER_HOLSTER) - (hs > 7.0f);
+	float s = (hs - qk::QVR_HS_LEFT_SHOULDER_HOLSTER) - (hs > 7.0f);
 	// float uid = VR_MagHolster_Bound(self, s);
-	uid = qc::VR_MagHolster_Bound (self, s);
+	float uid = qc::VR_MagHolster_Bound (self, s);
 	// if(uid)
 	if (uid != 0.0f)
 	{
@@ -674,7 +655,7 @@ void VR_MagHolster_Press (Ent self, float xHand)
 	if (qc::getHolsterWeapon (self, hs) == WID_FIST)
 	{
 		// float held = VRGetEntWeapon(self, xHand);
-		held = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
+		float held = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
 		// if(held == WID_FIST)
 		if (held == WID_FIST)
 		{
@@ -684,7 +665,7 @@ void VR_MagHolster_Press (Ent self, float xHand)
 			return;
 		}
 		// inst = WeaponInst_Ensure(self, VRGetEntWeaponInst(self, xHand), held, 0);
-		t90 = qc::VRGetEntWeaponInst (self, xHand).ofs ();
+		int t90 = qc::VRGetEntWeaponInst (self, xHand).ofs ();
 		inst = qc::WeaponInst_Ensure (self, Ent (t90), held, 0.0f).ofs ();
 		// VRSetEntWeaponInst(self, xHand, inst);
 		qc::VRSetEntWeaponInst (self, xHand, Ent (inst));
@@ -693,21 +674,18 @@ void VR_MagHolster_Press (Ent self, float xHand)
 	}
 	else
 	{
-		t11 = qc::VRGetEntHolsterWeaponInst (self, hs).bits ();
-		t91 = qc::getHolsterWeapon (self, hs);
+		float t11 = qc::VRGetEntHolsterWeaponInst (self, hs).bits ();
+		float t91 = qc::getHolsterWeapon (self, hs);
 		inst = qc::WeaponInst_Ensure (self, Ent (QI (t11)), t91, 0.0f).ofs ();
 		// VRSetEntHolsterWeaponInst(self, hs, inst);
 		qc::VRSetEntHolsterWeaponInst (self, hs, Ent (inst));
 		// for(float k = 0; k < 6; k++)
 	}
-	k = 0.0f;
-	for (;;)
+	float k = 0.0f;
+	while (frame.turn () && (k < 6.0f))
 	{
-		frame.loop ();
-		if (!(k < 6.0f))
-			break;
 		// if(VR_MagHolster_Bound(self, k) == inst.wi_uid)
-		t92 = qc::VR_MagHolster_Bound (self, k);
+		float t92 = qc::VR_MagHolster_Bound (self, k);
 		if (t92 == E (inst)->wi_uid)
 		{
 			// VR_MagHolster_SetBound(self, k, 0); // (one holster a weapon: bound here now)
@@ -739,11 +717,11 @@ void VR_MagHolster_Watch (Ent self, float s, float xNow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MagHolster_Watch);
-	float uid, bit, at, land, landed, after, beyond, t0;
-	int e, t1;
+	float t0;
+	int t1;
 	glm::vec3 v0;
 	// float uid = VR_MagHolster_Bound(self, s);
-	uid = qc::VR_MagHolster_Bound (self, s);
+	float uid = qc::VR_MagHolster_Bound (self, s);
 	// if(!uid)
 	if (!QI (uid))
 	{
@@ -751,9 +729,9 @@ void VR_MagHolster_Watch (Ent self, float s, float xNow)
 		return;
 	}
 	// float bit = VR_MagHolster_Bit(s);
-	bit = qc::VR_MagHolster_Bit (s);
+	float bit = qc::VR_MagHolster_Bit (s);
 	// float at = VR_MagHolster_Carried(self, uid);
-	at = qc::VR_MagHolster_Carried (self, uid);
+	float at = qc::VR_MagHolster_Carried (self, uid);
 	// if(at)
 	if (at != 0.0f)
 	{
@@ -772,7 +750,7 @@ void VR_MagHolster_Watch (Ent self, float s, float xNow)
 		return;
 	}
 	// entity e = VR_MagHolster_Prop(uid);
-	e = qc::VR_MagHolster_Prop (uid).ofs ();
+	int e = qc::VR_MagHolster_Prop (uid).ofs ();
 	// if(!e)
 	if (!e)
 	{
@@ -812,9 +790,9 @@ void VR_MagHolster_Watch (Ent self, float s, float xNow)
 		Ent (e).set (&qfields::vr_mag_since, G->time);
 	}
 	// float land = cvar_hget(cvarh_vr_magholster_land_time);
-	land = qbi::cvar_hget (G->cvarh_vr_magholster_land_time);
+	float land = qbi::cvar_hget (G->cvarh_vr_magholster_land_time);
 	// float landed = TRUE;
-	landed = 1.0f;
+	float landed = 1.0f;
 	// if(land > 0)
 	if (land > 0.0f)
 	{
@@ -847,10 +825,10 @@ void VR_MagHolster_Watch (Ent self, float s, float xNow)
 		return;
 	}
 	// float after = cvar_hget(cvarh_vr_magholster_return_time);
-	after = qbi::cvar_hget (G->cvarh_vr_magholster_return_time);
+	float after = qbi::cvar_hget (G->cvarh_vr_magholster_return_time);
 	// float beyond = cvar_hget(cvarh_vr_magholster_return_distance) * VRMetersToUnits();
 	t0 = qbi::cvar_hget (G->cvarh_vr_magholster_return_distance);
-	beyond = t0 * qc::VRMetersToUnits ();
+	float beyond = t0 * qc::VRMetersToUnits ();
 	// if(xNow)
 	if (xNow != 0.0f)
 	{
@@ -898,9 +876,8 @@ void VR_MagHolster_Frame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MagHolster_Frame);
-	float press, s;
 	// float press = magholsterpoll(self);
-	press = bi::magholsterpoll (self);
+	float press = bi::magholsterpoll (self);
 	// if(!cvar_hget(cvarh_vr_magholster) || self.health <= 0)
 	if (!qbi::cvar_hget (G->cvarh_vr_magholster) || (self->health <= 0.0f))
 	{
@@ -925,12 +902,9 @@ void VR_MagHolster_Frame (Ent self)
 		return;
 	}
 	// for(float s = 0; s < 6; s++)
-	s = 0.0f;
-	for (;;)
+	float s = 0.0f;
+	while (frame.turn () && (s < 6.0f))
 	{
-		frame.loop ();
-		if (!(s < 6.0f))
-			break;
 		// VR_MagHolster_Watch(s, press & 4);
 		qc::VR_MagHolster_Watch (self, s, (float)((int)press & (int)4.0f));
 		// }
@@ -945,8 +919,6 @@ void VR_MagHolster_EncodeParms (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MagHolster_EncodeParms);
 	float t1 = F (83820); // (read before written on a path: the VM's slot)
-	float k, s, uid, t0;
-	int e;
 	// parm73 = 0;
 	G->parm73 = 0.0f;
 	// if(self.health <= 0)
@@ -956,18 +928,15 @@ void VR_MagHolster_EncodeParms (Ent self)
 		return;
 	}
 	// float k = 1;
-	k = 1.0f;
+	float k = 1.0f;
 	// for(float s = 0; s < 6; s++)
-	s = 0.0f;
-	for (;;)
+	float s = 0.0f;
+	while (frame.turn () && (s < 6.0f))
 	{
-		frame.loop ();
-		if (!(s < 6.0f))
-			break;
 		// float uid = VR_MagHolster_Bound(self, s);
-		uid = qc::VR_MagHolster_Bound (self, s);
+		float uid = qc::VR_MagHolster_Bound (self, s);
 		// if(uid && !VR_MagHolster_Carried(self, uid) && cvar_hget(cvarh_vr_magholster) &&
-		t0 = (uid && !qc::VR_MagHolster_Carried (self, uid)) && qbi::cvar_hget (G->cvarh_vr_magholster);
+		float t0 = (uid && !qc::VR_MagHolster_Carried (self, uid)) && qbi::cvar_hget (G->cvarh_vr_magholster);
 		if (QI (t0))
 		{
 			// getHolsterWeapon(VR_MagHolster_Hotspot(s)) == WID_FIST)
@@ -976,7 +945,7 @@ void VR_MagHolster_EncodeParms (Ent self)
 		if (t0 && t1)
 		{
 			// entity e = VR_MagHolster_Prop(uid);
-			e = qc::VR_MagHolster_Prop (uid).ofs ();
+			int e = qc::VR_MagHolster_Prop (uid).ofs ();
 			// if(e)
 			if (e)
 			{
@@ -1000,25 +969,20 @@ void VR_MagHolster_DecodeParms (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MagHolster_DecodeParms);
-	float v, s, at;
-	int inst;
 	// float v = parm73;
-	v = G->parm73;
+	float v = G->parm73;
 	// self.vr_mag_flying = 0;
 	self.set (&qfields::vr_mag_flying, 0.0f);
 	// for(float s = 0; s < 6; s++)
-	s = 0.0f;
-	for (;;)
+	float s = 0.0f;
+	while (frame.turn () && (s < 6.0f))
 	{
-		frame.loop ();
-		if (!(s < 6.0f))
-			break;
 		// float at = v - floor(v / 16) * 16;
-		at = v - (qbi::floor (v / 16.0f) * 16.0f);
+		float at = v - (qbi::floor (v / 16.0f) * 16.0f);
 		// v = floor(v / 16);
 		v = qbi::floor (v / 16.0f);
 		// entity inst = world;
-		inst = G->world.ofs ();
+		int inst = G->world.ofs ();
 		// if(at == 1) { inst = self.holsterweaponinst0; }
 		if (at == 1.0f)
 		{

@@ -103,7 +103,6 @@ void remove_bullethole ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::remove_bullethole);
-	int ent;
 	// if(bulletholes == nullentity)
 	if (G->bulletholes == G->nullentity)
 	{
@@ -111,7 +110,7 @@ void remove_bullethole ()
 		bi::objerror (qstr::remove_bullethole_bulletholes_nullentity);
 	}
 	// ent = bulletholes;
-	ent = G->bulletholes.ofs ();
+	int ent = G->bulletholes.ofs ();
 	// if(ent.classname != "bullethole")
 	if (QI (QCPP_SNE (E (ent)->classname, qstr::bullethole)))
 	{
@@ -138,10 +137,8 @@ void placebullethole (Ent self, glm::vec3 pos)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::placebullethole);
-	int new_;
-	glm::vec3 norm;
 	// new = spawn();
-	new_ = bi::spawn ().ofs ();
+	int new_ = bi::spawn ().ofs ();
 	// new.owner = new;
 	Ent (new_).set (&qfields::owner, Ent (new_));
 	// new.movetype = MOVETYPE_NONE;
@@ -155,7 +152,7 @@ void placebullethole (Ent self, glm::vec3 pos)
 	// setsize(new, '0 0 0', '0 0 0');
 	bi::setsize (Ent (new_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// norm = trace_plane_normal;
-	norm = G->trace_plane_normal;
+	glm::vec3 norm = G->trace_plane_normal;
 	// norm_x = 0 - norm_x;
 	norm.x = 0.0f - norm.x;
 	// norm_y = 0 - norm_y;

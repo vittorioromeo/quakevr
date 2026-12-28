@@ -86,15 +86,11 @@ void cu_GotoNextMap ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_GotoNextMap);
-	int cu_e;
 	// entity cu_e = nextent(world);
-	cu_e = bi::nextent (G->world).ofs ();
+	int cu_e = bi::nextent (G->world).ofs ();
 	// while (cu_e.flags & cu_FL_CLIENT)
-	for (;;)
+	while (frame.turn () && ((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		frame.loop ();
-		if (!((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
-			break;
 		// cu_e.cu_clientdata = -1;
 		Ent (cu_e).set (&qfields::cu_clientdata, -1.0f);
 		// cu_e = nextent(cu_e);
@@ -333,9 +329,8 @@ Ent cu_LoopIntermissions ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_LoopIntermissions);
 	int cu_last = I (77394); // (read before written on a path: the VM's slot)
-	int cu_spot, cu_first;
 	// cu_spot = find (world, classname, "info_intermission");
-	cu_spot = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
+	int cu_spot = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
 	// if (!cu_spot) return world;
 	if (!cu_spot)
 	{
@@ -347,13 +342,10 @@ Ent cu_LoopIntermissions ()
 		return Ent (cu_spot);
 	}
 	// cu_first = cu_spot;
-	cu_first = cu_spot;
+	int cu_first = cu_spot;
 	// while(cu_spot)
-	for (;;)
+	while (frame.turn () && cu_spot)
 	{
-		frame.loop ();
-		if (!cu_spot)
-			break;
 		// cu_spot.cu_oldenemy = cu_last;
 		Ent (cu_spot).set (&qfields::cu_oldenemy, Ent (cu_last));
 		// cu_last = cu_spot;
@@ -493,7 +485,6 @@ void cu_move_player_to_intermission (Ent cu_client, Ent cu_spot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_move_player_to_intermission);
-	glm::vec3 v0;
 	// cu_ClearItemEffects(cu_client); // remove powerups to clear glows/tints
 	qc::cu_ClearItemEffects (cu_client);
 	// cu_client.flags |= cu_FL_NOTARGET;
@@ -505,7 +496,7 @@ void cu_move_player_to_intermission (Ent cu_client, Ent cu_spot)
 	// cu_client.velocity = cu_VEC_ORIGIN;
 	cu_client.set (&qfields::velocity, qk::VEC_ORIGIN);
 	// cu_client.angles = cu_client.v_angle = cu_client.mangle = cu_spot.mangle;
-	v0 = E (cu_spot)->mangle;
+	glm::vec3 v0 = E (cu_spot)->mangle;
 	cu_client.set (&qfields::mangle, v0);
 	cu_client.set (&qfields::v_angle, v0);
 	cu_client.set (&qfields::angles, v0);
@@ -537,9 +528,8 @@ void cu_move_player_to_next_intermission (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_move_player_to_next_intermission);
-	int cu_spot;
 	// cu_spot = cu_FindNextIntermission(self.goalentity);
-	cu_spot = qc::cu_FindNextIntermission (self->goalentity).ofs ();
+	int cu_spot = qc::cu_FindNextIntermission (self->goalentity).ofs ();
 	// cu_move_player_to_intermission(self,cu_spot);
 	qc::cu_move_player_to_intermission (self, Ent (cu_spot));
 	// }
@@ -550,9 +540,8 @@ void cu_move_player_to_previous_intermission (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_move_player_to_previous_intermission);
-	int cu_spot;
 	// cu_spot = cu_FindPreviousIntermission(self.goalentity);
-	cu_spot = qc::cu_FindPreviousIntermission (self->goalentity).ofs ();
+	int cu_spot = qc::cu_FindPreviousIntermission (self->goalentity).ofs ();
 	// cu_move_player_to_intermission(self,cu_spot);
 	qc::cu_move_player_to_intermission (self, Ent (cu_spot));
 	// }
@@ -563,17 +552,13 @@ void cu_move_players_to_intermission ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_move_players_to_intermission);
-	int cu_spot;
 	// cu_spot = cu_FindIntermission();
-	cu_spot = qc::cu_FindIntermission ().ofs ();
+	int cu_spot = qc::cu_FindIntermission ().ofs ();
 	// other = find (world, classname, "player");
 	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 	// while (other != world)
-	for (;;)
+	while (frame.turn () && (G->other != G->world))
 	{
-		frame.loop ();
-		if (!(G->other != G->world))
-			break;
 		// other.think = cu_player_run; // properly end all weapon firing states
 		G->other.set (&qfields::think, game::Fn (fnum::cu_player_run));
 		// other.nextthink = time;
@@ -626,16 +611,13 @@ float cu_changelevel_check_coop ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_changelevel_check_coop);
-	int t90;
-	float cu_timelimit, cu_exited;
-	int cu_pl;
 	// if (!coop) return cu_TRUE;
 	if (!QI (G->coop))
 	{
 		return 1.0f;
 	}
 	// float cu_timelimit = cvar("timelimit");
-	cu_timelimit = bi::cvar (qstr::timelimit);
+	float cu_timelimit = bi::cvar (qstr::timelimit);
 	// if (cu_timelimit <= 0) return cu_TRUE;
 	if (cu_timelimit <= 0.0f)
 	{
@@ -656,15 +638,12 @@ float cu_changelevel_check_coop ()
 		bi::bprint (qstr::seconds_nl);
 	}
 	// entity cu_pl = nextent(world); //player1
-	cu_pl = bi::nextent (G->world).ofs ();
+	int cu_pl = bi::nextent (G->world).ofs ();
 	// float cu_exited = 0;
-	cu_exited = 0.0f;
+	float cu_exited = 0.0f;
 	// while (cu_pl.flags & cu_FL_CLIENT)
-	for (;;)
+	while (frame.turn () && ((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		frame.loop ();
-		if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
-			break;
 		// if (cu_pl == cu_activator || cu_pl.deadflag)
 		if ((cu_pl == G->cu_activator.ofs ()) || E (cu_pl)->deadflag)
 		{
@@ -684,7 +663,7 @@ float cu_changelevel_check_coop ()
 	// cu_activator.deadflag = cu_DEAD_SPECTATING; // never coming back
 	G->cu_activator.set (&qfields::deadflag, qk::cu_DEAD_SPECTATING);
 	// cu_move_player_to_intermission(cu_activator, cu_FindIntermission());
-	t90 = qc::cu_FindIntermission ().ofs ();
+	int t90 = qc::cu_FindIntermission ().ofs ();
 	qc::cu_move_player_to_intermission (G->cu_activator, Ent (t90));
 	// return cu_FALSE;
 	return 0.0f;

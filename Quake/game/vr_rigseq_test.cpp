@@ -80,9 +80,8 @@ namespace qc
 void VR_RST_Event (Str seq, Str ev, float frame)
 {
 	QCPP_ENTERF (21585);
-	float dt;
 	// float dt = time - vr_rst_t0;
-	dt = G->time - G->vr_rst_t0;
+	float dt = G->time - G->vr_rst_t0;
 	// VR_AGT_Print(sprintf("rigseq: %s: event %s at frame %g, %.3f s after the start", seq, ev, frame, dt));
 	qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::rigseq_s_event_s_at_frame, seq, ev, frame, dt).bits ())));
 	// if(ev == "end")
@@ -120,11 +119,8 @@ void VR_RST_Event (Str seq, Str ev, float frame)
 void VR_RST_Frame ()
 {
 	QCPP_ENTERF (21586);
-	float t1;
-	float t0, t2;
-	int g_;
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -213,14 +209,14 @@ void VR_RST_Frame ()
 	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((G->vr_rst_events == 2.0f) && (G->vr_rst_timely == 2.0f)));
 	// VR_AGT_Check(sprintf("rigseq: its end at %.3f s (1)", vr_rst_end), vr_rst_end >= 0.999 && vr_rst_end <= 1.021 && !vr_rst_stopped);
 	bi::sprintf (qstr::rigseq_its_end_at_3f_s, G->vr_rst_end);
-	t0 = (G->vr_rst_end >= 0.999000013f) && (G->vr_rst_end <= 1.02100003f);
-	t2 = !G->vr_rst_stopped;
+	float t0 = (G->vr_rst_end >= 0.999000013f) && (G->vr_rst_end <= 1.02100003f);
+	float t2 = !G->vr_rst_stopped;
 	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (t0 && t2));
 	// VR_AGT_Check(sprintf("rigseq: its frame climbed through %g values, -1 after its end (%g)", vr_rst_frames, g.vr_rigseq_frame),
 	bi::sprintf (qstr::rigseq_its_frame_climbed_through_g, G->vr_rst_frames, E (g_)->vr_rigseq_frame);
 	// vr_rst_frames >= 8 && g.vr_rigseq_frame == -1);
 	t0 = G->vr_rst_frames >= 8.0f;
-	t1 = F (OFS_RETURN);
+	float t1 = F (OFS_RETURN);
 	if (QI (t0))
 	{
 		t2 = E (g_)->vr_rigseq_frame == -1.0f;
@@ -247,9 +243,8 @@ void VR_RST_Frame ()
 void VR_RST_TauntEvent (Ent self, Str seq, Str ev, float frame)
 {
 	QCPP_ENTERF (21587);
-	float dt;
 	// float dt = time - self.vr_rigseq_t0;
-	dt = G->time - E (self)->vr_rigseq_t0;
+	float dt = G->time - E (self)->vr_rigseq_t0;
 	// VR_AGT_Print(sprintf("taunt: event %s at frame %g, %.3f s after its start", ev, frame, dt));
 	qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::taunt_event_s_at_frame_g, ev, frame, dt).bits ())));
 	// if(ev == "shout" && !vr_rst_shout)
@@ -275,11 +270,8 @@ void VR_RST_TauntEvent (Ent self, Str seq, Str ev, float frame)
 void VR_RST_TauntFrame ()
 {
 	QCPP_ENTERF (21588);
-	float t1;
-	float t0, t2;
-	int g_;
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -370,14 +362,14 @@ void VR_RST_TauntFrame ()
 	// VR_AGT_Check(sprintf("taunt: it stood %g frames in it, then went on after %.2f s", vr_rst_waiting, vr_rst_end),
 	bi::sprintf (qstr::taunt_it_stood_g_frames_in, G->vr_rst_waiting, G->vr_rst_end);
 	// vr_rst_waiting > 50 && vr_rst_end >= 1.5 && vr_rst_end <= 2.1);
-	t0 = (G->vr_rst_waiting > 50.0f) && (G->vr_rst_end >= 1.5f);
-	t2 = G->vr_rst_end <= 2.0999999f;
+	float t0 = (G->vr_rst_waiting > 50.0f) && (G->vr_rst_end >= 1.5f);
+	float t2 = G->vr_rst_end <= 2.0999999f;
 	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (t0 && t2));
 	// VR_AGT_Check(sprintf("taunt: taunted once (%g), hunting you now (%s)", g.vr_ag_taunted, g.enemy.classname),
 	bi::sprintf (qstr::taunt_taunted_once_g_hunting_you, E (g_)->vr_ag_taunted, E (E (g_)->enemy)->classname.bits ());
 	// g.vr_ag_taunted == 1 && g.enemy == vr_agt_player);
 	t0 = E (g_)->vr_ag_taunted == 1.0f;
-	t1 = F (OFS_RETURN);
+	float t1 = F (OFS_RETURN);
 	if (QI (t0))
 	{
 		t2 = E (g_)->enemy == G->vr_agt_player;
@@ -422,10 +414,9 @@ void VR_RST_KeysFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RST_KeysFrame);
-	float pa, fa;
-	int g_, ternary, ternary_77503;
+	int ternary, ternary_77503;
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -525,9 +516,9 @@ void VR_RST_KeysFrame ()
 		return;
 	}
 	// float pa = cvar_hget(cvarh_vr_rig2anim_check_passed);
-	pa = qbi::cvar_hget (G->cvarh_vr_rig2anim_check_passed);
+	float pa = qbi::cvar_hget (G->cvarh_vr_rig2anim_check_passed);
 	// float fa = cvar_hget(cvarh_vr_rig2anim_check_failed);
-	fa = qbi::cvar_hget (G->cvarh_vr_rig2anim_check_failed);
+	float fa = qbi::cvar_hget (G->cvarh_vr_rig2anim_check_failed);
 	// if(fa < 0 && time < vr_agt_until)
 	if ((fa < 0.0f) && (G->time < G->vr_agt_until))
 	{

@@ -110,9 +110,8 @@ void PlaySoundThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlaySoundThink);
-	float t;
 	// t = self.wait * random();
-	t = self->wait * qbi::random ();
+	float t = self->wait * qbi::random ();
 	// if(t < self.delay)
 	if (t < self->delay)
 	{
@@ -205,7 +204,6 @@ void play_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::play_sound);
-	float t;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_misc_null_wav, qstr::empty, qstr::empty, qstr::empty),
@@ -230,7 +228,7 @@ void play_sound (Ent self)
 	// self.think = PlaySoundThink;
 	self.set (&qfields::think, game::Fn (fnum::PlaySoundThink));
 	// t = self.wait * random();
-	t = self->wait * qbi::random ();
+	float t = self->wait * qbi::random ();
 	// if(t < self.delay)
 	if (t < self->delay)
 	{
@@ -553,8 +551,7 @@ void effect_finale_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::effect_finale_use);
 	const Ent self = game::self ();
-	int pos, pl, targ;
-	glm::vec3 v0;
+	int pl, targ;
 	// if(self.state == 1)
 	if (self->state == 1.0f)
 	{
@@ -564,7 +561,7 @@ void effect_finale_use ()
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// pos = find(world, targetname, self.target);
-	pos = bi::find (G->world, fld::targetname, self->target).ofs ();
+	int pos = bi::find (G->world, fld::targetname, self->target).ofs ();
 	// if(!pos)
 	if (!pos)
 	{
@@ -600,15 +597,12 @@ void effect_finale_use ()
 	}
 	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(pl != world)
-	for (;;)
+	while (frame.turn () && (pl != G->world.ofs ()))
 	{
-		frame.loop ();
-		if (!(pl != G->world.ofs ()))
-			break;
 		// pl.view_ofs = '0 0 0';
 		Ent (pl).set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// pl.angles = other.v_angle = pos.mangle;
-		v0 = E (pos)->mangle;
+		glm::vec3 v0 = E (pos)->mangle;
 		G->other.set (&qfields::v_angle, v0);
 		Ent (pl).set (&qfields::angles, v0);
 		// pl.mangle = pos.mangle;

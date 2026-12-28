@@ -52,11 +52,10 @@ void cu_spawn_touchblood (Ent self, float cu_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_spawn_touchblood);
-	glm::vec3 cu_vel, v0;
 	// cu_vel = normalize(self.velocity) * -1;
-	cu_vel = qbi::normalize (self->velocity) * -1.0f;
+	glm::vec3 cu_vel = qbi::normalize (self->velocity) * -1.0f;
 	// cu_vel = normalize(cu_vel + v_up*(random()- 0.5) + v_right*(random()- 0.5));
-	v0 = cu_vel + (G->v_up * (qbi::random () - 0.5f));
+	glm::vec3 v0 = cu_vel + (G->v_up * (qbi::random () - 0.5f));
 	cu_vel = qbi::normalize (v0 + (G->v_right * (qbi::random () - 0.5f)));
 	// cu_SpawnBlood (self.origin + cu_vel, cu_vel * 40, cu_damage);
 	qc::cu_SpawnBlood (self->origin + cu_vel, cu_vel * 40.0f, cu_damage);
@@ -68,10 +67,9 @@ glm::vec3 cu_W_SpikeOrigin (Ent self, glm::vec3 cu_muzzle)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_SpikeOrigin);
-	glm::vec3 v0;
 	// return (self.origin + '0 0 16' +
 	// 11 * v_forward +
-	v0 = (self->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) + (11.0f * G->v_forward);
+	glm::vec3 v0 = (self->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) + (11.0f * G->v_forward);
 	// cu_muzzle_x * v_right +
 	v0 = v0 + (cu_muzzle.x * G->v_right);
 	// cu_muzzle_z * v_up);
@@ -83,12 +81,10 @@ glm::vec3 cu_W_SpikeDir (glm::vec3 cu_fwd, float cu_spread)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_SpikeDir);
-	float t90;
-	glm::vec3 v0;
 	// return normalize(cu_fwd + (2 * v_right * cu_crandom() + v_up * cu_crandom()) * cu_spread / 100);
-	v0 = 2.0f * G->v_right;
+	glm::vec3 v0 = 2.0f * G->v_right;
 	v0 = v0 * qc::cu_crandom ();
-	t90 = qc::cu_crandom ();
+	float t90 = qc::cu_crandom ();
 	return qbi::normalize (cu_fwd + (((v0 + (G->v_up * t90)) * cu_spread) * 0.00999999978f));
 }
 
@@ -97,13 +93,11 @@ void cu_W_FireNailgun (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_FireNailgun);
-	float t2;
-	glm::vec3 cu_offset, cu_v, cu_org, cu_dir;
 	// cu_dir = aim( self, cu_AUTOAIM_DIST );
 	constexpr float nailSpeed = 1996.0f * projectile::nailScale;
-	cu_dir = qc::aim (self, nailSpeed);
+	glm::vec3 cu_dir = qc::aim (self, nailSpeed);
 	// cu_v = vectoangles( cu_dir );
-	cu_v = bi::vectoangles (cu_dir);
+	glm::vec3 cu_v = bi::vectoangles (cu_dir);
 	// cu_v_x *= -1; // pitch comes back inverted from vectoangles :|
 	cu_v.x = cu_v.x * -1.0f;
 	// makevectors( cu_v );
@@ -111,11 +105,11 @@ void cu_W_FireNailgun (Ent self)
 	// sound (self, cu_CHAN_WEAPON, "weapons/rocket1i.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_rocket1i_wav, 1.0f, qk::ATTN_NORM);
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 1;
-	t2 = self->ammo_nails - 1.0f;
+	float t2 = self->ammo_nails - 1.0f;
 	self.set (&qfields::ammo_nails, t2);
 	self.set (&qfields::currentammo, t2);
 	// cu_offset = cu_VEC_ORIGIN;
-	cu_offset = qk::VEC_ORIGIN;
+	glm::vec3 cu_offset = qk::VEC_ORIGIN;
 	// if ( cu_mod( self.cu_cnt, 2 ) ) cu_offset_x = -2.5;
 	if (qc::cu_mod (self->cu_cnt, 2.0f) != 0.0f)
 	{
@@ -127,7 +121,7 @@ void cu_W_FireNailgun (Ent self)
 		cu_offset.x = 2.5f;
 		// cu_org = cu_W_SpikeOrigin(cu_offset);
 	}
-	cu_org = qc::cu_W_SpikeOrigin (self, cu_offset);
+	glm::vec3 cu_org = qc::cu_W_SpikeOrigin (self, cu_offset);
 	// cu_launch_nail(cu_org, cu_dir * 1996);
 	qc::cu_launch_nail (self, cu_org, cu_dir * nailSpeed);
 	// self.cu_attack_finished += 0.09;
@@ -149,14 +143,11 @@ void cu_W_FirePerforator (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_FirePerforator);
-	float t0;
-	int cu_spike1, cu_spike2;
 	glm::vec3 cu_offset = QV (77362); // (read before written on a path: the VM's slot)
-	glm::vec3 v0, v1;
 	// sound (self, cu_CHAN_WEAPON, "weapons/spike2.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_spike2_wav, 1.0f, qk::ATTN_NORM);
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 2;
-	t0 = self->ammo_nails - 2.0f;
+	float t0 = self->ammo_nails - 2.0f;
 	self.set (&qfields::ammo_nails, t0);
 	self.set (&qfields::currentammo, t0);
 	// if (cu_mod(self.cu_cnt, 4) == 0) cu_offset = '0 0 1.25';
@@ -189,13 +180,13 @@ void cu_W_FirePerforator (Ent self)
 			}
 		}
 	}
-	v0 = qc::cu_W_SpikeOrigin (self, cu_offset);
-	v1 = qc::cu_W_SpikeDir (G->v_forward, 2.0f);
-	cu_spike1 = qc::cu_launch_nail (self, v0, v1 * ((940.0f + (qbi::random () * 30.0f)) * projectile::nailScale)).ofs ();
+	glm::vec3 v0 = qc::cu_W_SpikeOrigin (self, cu_offset);
+	glm::vec3 v1 = qc::cu_W_SpikeDir (G->v_forward, 2.0f);
+	int cu_spike1 = qc::cu_launch_nail (self, v0, v1 * ((940.0f + (qbi::random () * 30.0f)) * projectile::nailScale)).ofs ();
 	// cu_spike2 = cu_launch_nail(cu_W_SpikeOrigin(-cu_offset), cu_W_SpikeDir(v_forward, 2) * (1020 + random()*30));
 	v0 = qc::cu_W_SpikeOrigin (self, glm::vec3 (0.0f, 0.0f, 0.0f) - cu_offset);
 	v1 = qc::cu_W_SpikeDir (G->v_forward, 2.0f);
-	cu_spike2 = qc::cu_launch_nail (self, v0, v1 * ((1020.0f + (qbi::random () * 30.0f)) * projectile::nailScale)).ofs ();
+	int cu_spike2 = qc::cu_launch_nail (self, v0, v1 * ((1020.0f + (qbi::random () * 30.0f)) * projectile::nailScale)).ofs ();
 	// cu_spike1.think = cu_spike_unfatten;
 	Ent (cu_spike1).set (&qfields::think, game::Fn (fnum::cu_spike_unfatten));
 	// cu_spike2.think = cu_spike_unfatten;

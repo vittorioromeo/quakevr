@@ -28,9 +28,8 @@ float VR_CVar_Make (Str name)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CVar_Make);
-	float h;
 	// float h = cvar_hmake(name);
-	h = bi::cvar_hmake (name);
+	float h = bi::cvar_hmake (name);
 	// if(h < 0)
 	if (h < 0.0f)
 	{

@@ -63,33 +63,24 @@ float VR_Limb_WearTestAimAt (Ent self, Ent m, glm::vec3 xAt, float xPiece)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_WearTestAimAt);
-	float up, a;
-	glm::vec3 from, dir;
-	bool t1;
 	// for(float up = 0; up < 3; up++)
-	up = 0.0f;
-	for (;;)
+	float up = 0.0f;
+	while (frame.turn () && (up < 3.0f))
 	{
-		frame.loop ();
-		if (!(up < 3.0f))
-			break;
 		// for(float a = 0; a < 16; a++)
-		a = 0.0f;
-		for (;;)
+		float a = 0.0f;
+		while (frame.turn () && (a < 16.0f))
 		{
-			frame.loop ();
-			if (!(a < 16.0f))
-				break;
 			// makevectors('0 1 0' * a * 22.5);
 			bi::makevectors ((glm::vec3 (0.0f, 1.0f, 0.0f) * a) * 22.5f);
 			// vector from = xAt + normalize(v_forward + '0 0 1' * up) * 24;
-			from = xAt + (qbi::normalize (G->v_forward + (glm::vec3 (0.0f, 0.0f, 1.0f) * up)) * 24.0f);
+			glm::vec3 from = xAt + (qbi::normalize (G->v_forward + (glm::vec3 (0.0f, 0.0f, 1.0f) * up)) * 24.0f);
 			// vector dir = normalize(xAt - from);
-			dir = qbi::normalize (xAt - from);
+			glm::vec3 dir = qbi::normalize (xAt - from);
 			// traceline(from, xAt + dir * 8, MOVE_HITMODEL | MOVE_HITGIBS, self);
 			bi::traceline (from, xAt + (dir * 8.0f), 768.0f, self);
 			// if(trace_ent == m && !trace_startsolid && VR_Limb_WearPiece(m, trace_endpos) == xPiece)
-			t1 = !G->trace_startsolid;
+			bool t1 = !G->trace_startsolid;
 			if ((G->trace_ent == m) && t1 && (qc::VR_Limb_WearPiece (m, G->trace_endpos) == xPiece))
 			{
 				// vr_wtest_from = from;
@@ -116,8 +107,6 @@ float VR_Limb_WearTestAim (Ent self, Ent m, glm::vec3 xAt, float xPiece)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_WearTestAim);
-	float t0;
-	glm::vec3 o;
 	// if(VR_Limb_WearTestAimAt(m, xAt, xPiece))
 	if (qc::VR_Limb_WearTestAimAt (self, m, xAt, xPiece) != 0.0f)
 	{
@@ -131,9 +120,9 @@ float VR_Limb_WearTestAim (Ent self, Ent m, glm::vec3 xAt, float xPiece)
 		return 0.0f;
 	}
 	// vector o = limbplace(m, xPiece, 0);
-	o = bi::limbplace (m, xPiece, 0.0f);
+	glm::vec3 o = bi::limbplace (m, xPiece, 0.0f);
 	// return VR_Limb_WearTestAimAt(m, o, xPiece) || VR_Limb_WearTestAimAt(m, (o + xAt) * 0.5, xPiece);
-	t0 = qc::VR_Limb_WearTestAimAt (self, m, o, xPiece);
+	float t0 = qc::VR_Limb_WearTestAimAt (self, m, o, xPiece);
 	if (!(t0 != 0.0f))
 	{
 		F (OFS_RETURN) = qc::VR_Limb_WearTestAimAt (self, m, (o + xAt) * 0.5f, xPiece);
@@ -146,12 +135,10 @@ float VR_Limb_WearTestBone (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_WearTestBone);
-	float b, top, all, pass, c;
-	bool t0;
 	// float b = VR_Limb_TestBone(m);
-	b = qc::VR_Limb_TestBone (m);
+	float b = qc::VR_Limb_TestBone (m);
 	// if((b > 0) && VR_Limb_WearTestAim(m, limbplace(m, b, 3), b))
-	t0 = b > 0.0f;
+	bool t0 = b > 0.0f;
 	if (t0)
 	{
 		bi::limbplace (m, b, 3.0f);
@@ -163,23 +150,17 @@ float VR_Limb_WearTestBone (Ent m)
 		return b;
 	}
 	// float top = VR_Limb_TopJoints(m);
-	top = qc::VR_Limb_TopJoints (m);
+	float top = qc::VR_Limb_TopJoints (m);
 	// float all = ragdolllimbs(m, 0);
-	all = bi::ragdolllimbs (m, 0.0f);
+	float all = bi::ragdolllimbs (m, 0.0f);
 	// for(float pass = 0; pass < 2; pass++)
-	pass = 0.0f;
-	for (;;)
+	float pass = 0.0f;
+	while (frame.turn () && (pass < 2.0f))
 	{
-		frame.loop ();
-		if (!(pass < 2.0f))
-			break;
 		// for(float c = 1; c < VR_LIMB_JOINTS; c++)
-		c = 1.0f;
-		for (;;)
+		float c = 1.0f;
+		while (frame.turn () && (c < 24.0f))
 		{
-			frame.loop ();
-			if (!(c < 24.0f))
-				break;
 			// if((c != b) && (all & VR_Limb_Bit(c)) && ((pass == 1) || !(top & VR_Limb_Bit(c)))
 			t0 = (c != b) && (float)((int)all & (int)qc::VR_Limb_Bit (c)) &&
 			     ((pass == 1.0f) || !((float)((int)top & (int)qc::VR_Limb_Bit (c))));
@@ -209,23 +190,20 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_WearTestHit);
-	float t91;
-	float ssg, wasWeapon, oldWeapon;
-	int os, s, wasInst, bl;
-	glm::vec3 from, dir, at;
+	int s;
 	// vector from = vr_wtest_from;
-	from = G->vr_wtest_from;
+	glm::vec3 from = G->vr_wtest_from;
 	// vector dir = vr_wtest_dir;
-	dir = G->vr_wtest_dir;
+	glm::vec3 dir = G->vr_wtest_dir;
 	// vector at = from + dir * 24;
-	at = from + (dir * 24.0f);
+	glm::vec3 at = from + (dir * 24.0f);
 	// VR_Hit_End();
 	qc::VR_Hit_End ();
 	// if(xTest == 30 || xTest == 31 || xTest == 37 || xTest == 38)
 	if ((xTest == 30.0f) || (xTest == 31.0f) || (xTest == 37.0f) || (xTest == 38.0f))
 	{
 		// float ssg = xTest == 31;
-		ssg = xTest == 31.0f;
+		float ssg = xTest == 31.0f;
 		// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', dir);
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
 		// vr_decap_weapon = ssg ? QVR_DECAP_SSG : QVR_DECAP_SHOTGUN;
@@ -265,7 +243,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 		if ((xTest == 33.0f) || (xTest == 34.0f) || (xTest == 35.0f))
 		{
 			// entity os = self;
-			os = G->self.ofs ();
+			int os = G->self.ofs ();
 			// if(xTest == 33)
 			if (xTest == 33.0f)
 			{
@@ -349,9 +327,9 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 		else if ((xTest >= 41.0f) && (xTest <= 44.0f))
 		{
 			// float wasWeapon = VRGetEntWeapon(self, cVR_MainHand);
-			wasWeapon = E (G->self)->weapon + (E (G->self)->weapon2 * 0.0f);
+			float wasWeapon = E (G->self)->weapon + (E (G->self)->weapon2 * 0.0f);
 			// entity wasInst = VRGetEntWeaponInst(self, cVR_MainHand);
-			wasInst = qc::VRGetEntWeaponInst (G->self, qk::cVR_MainHand).ofs ();
+			int wasInst = qc::VRGetEntWeaponInst (G->self, qk::cVR_MainHand).ofs ();
 			// VRSetEntWeapon(self, cVR_MainHand, WID_FIST);
 			qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, WID_FIST);
 			// VRSetEntWeaponInst(self, cVR_MainHand, world);
@@ -370,7 +348,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 			}
 			else
 			{
-				bl = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
+				int bl = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
 				// bl.mh_thing = VR_MTHING_FIST;
 				Ent (bl).set (&qfields::mh_thing, qk::VR_MTHING_FIST);
 				// bl.mh_kind = VR_MKIND_PUNCH;
@@ -385,7 +363,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 				// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
 				qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, at, dir);
 				// T_Damage_VRMelee(m, self, self, VRMeleeDmg(cVR_MainHand, cvar_hget(cvarh_vr_dmg_fist)));
-				t91 = qc::VRMeleeDmg (game::self (), qk::cVR_MainHand, qbi::cvar_hget (G->cvarh_vr_dmg_fist));
+				float t91 = qc::VRMeleeDmg (game::self (), qk::cVR_MainHand, qbi::cvar_hget (G->cvarh_vr_dmg_fist));
 				qc::T_Damage_VRMelee (m, G->self, G->self, t91);
 				// VRSetEntWeapon(self, cVR_MainHand, wasWeapon);
 			}
@@ -397,7 +375,7 @@ void VR_Limb_WearTestHit (float xTest, Ent m)
 		else if (xTest == 36.0f)
 		{
 			// float oldWeapon = VRGetEntWeapon(self, cVR_MainHand);
-			oldWeapon = E (G->self)->weapon + (E (G->self)->weapon2 * 0.0f);
+			float oldWeapon = E (G->self)->weapon + (E (G->self)->weapon2 * 0.0f);
 			// VRSetEntWeapon(self, cVR_MainHand, WID_AXE);
 			qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, WID_AXE);
 			// at = vr_wtest_at;
@@ -422,28 +400,23 @@ void VR_Limb_WearTestEvery (Ent m)
 	const FnFrame frame (fnum::VR_Limb_WearTestEvery);
 	float t1 = F (77525); // (read before written on a path: the VM's slot)
 	float t2 = F (77526); // (read before written on a path: the VM's slot)
-	float hpBefore, ok, pieces, hitsAll, k, piece, cuts, pops, headless, hits, came, t0;
 	int ternary_77521;
-	glm::vec3 at, ternary_77517;
 	// float hpBefore = m.vr_corpse_hp;
-	hpBefore = E (m)->vr_corpse_hp;
+	float hpBefore = E (m)->vr_corpse_hp;
 	// float ok = TRUE;
-	ok = 1.0f;
+	float ok = 1.0f;
 	// float pieces = 0;
-	pieces = 0.0f;
+	float pieces = 0.0f;
 	// float hitsAll = 0;
-	hitsAll = 0.0f;
+	float hitsAll = 0.0f;
 	// for(float k = 0; k <= VR_LIMB_JOINTS; k++)
-	k = 0.0f;
-	for (;;)
+	float k = 0.0f;
+	while (frame.turn () && (k <= 24.0f))
 	{
-		frame.loop ();
-		if (!(k <= 24.0f))
-			break;
 		// float piece = (k == VR_LIMB_JOINTS) ? 0 : k; // (the head last: off, the ragdoll still lies whole)
-		piece = k == 24.0f ? 0.0f : k;
+		float piece = k == 24.0f ? 0.0f : k;
 		// if((k == 0) || ((piece > 0) && !(ragdolllimbs(m, 0) & VR_AgArmor_Bit(piece))) || m.vr_gib) // (not one cut off with its parent)
-		t0 = k == 0.0f;
+		float t0 = k == 0.0f;
 		if (!QI (t0))
 		{
 			t1 = piece > 0.0f;
@@ -463,7 +436,7 @@ void VR_Limb_WearTestEvery (Ent m)
 		}
 		else
 		{
-			at = piece == 0.0f ? bi::ragdollcut (m, 6.0f) : bi::limbplace (m, piece, 3.0f);
+			glm::vec3 at = piece == 0.0f ? bi::ragdollcut (m, 6.0f) : bi::limbplace (m, piece, 3.0f);
 			// if(!VR_Limb_WearTestAim(m, at, piece))
 			if (!QI (qc::VR_Limb_WearTestAim (game::self (), m, at, piece)))
 			{
@@ -474,17 +447,16 @@ void VR_Limb_WearTestEvery (Ent m)
 			}
 			else
 			{
-				cuts = G->vr_limb_cuts;
+				float cuts = G->vr_limb_cuts;
 				// float pops = vr_limb_pops;
-				pops = G->vr_limb_pops;
+				float pops = G->vr_limb_pops;
 				// float headless = m.vr_headless;
-				headless = E (m)->vr_headless;
+				float headless = E (m)->vr_headless;
 				// float hits = 0;
-				hits = 0.0f;
+				float hits = 0.0f;
 				// while((hits < 60) && !m.vr_gib && m.vr_corpse && (vr_limb_cuts == cuts) && (vr_limb_pops == pops) && (m.vr_headless == headless))
-				for (;;)
+				while (frame.turn ())
 				{
-					frame.loop ();
 					t0 = hits < 60.0f && !E (m)->vr_gib && E (m)->vr_corpse && (G->vr_limb_cuts == cuts);
 					t1 = G->vr_limb_pops == pops;
 					t0 = t0 && t1;
@@ -498,7 +470,7 @@ void VR_Limb_WearTestEvery (Ent m)
 					t0 = hits != 0.0f;
 					if (QI (t0))
 					{
-						ternary_77517 = piece == 0.0f ? bi::ragdollcut (m, 6.0f) : bi::limbplace (m, piece, 3.0f);
+						glm::vec3 ternary_77517 = piece == 0.0f ? bi::ragdollcut (m, 6.0f) : bi::limbplace (m, piece, 3.0f);
 						t0 = !qc::VR_Limb_WearTestAim (game::self (), m, ternary_77517, piece);
 					}
 					if (hits && t0)
@@ -524,7 +496,7 @@ void VR_Limb_WearTestEvery (Ent m)
 					t1 = G->vr_limb_pops - pops;
 					ternary_77521 = QI (((G->vr_limb_cuts - cuts) + t1) >= 1.0f);
 				}
-				came = QF (ternary_77521);
+				float came = QF (ternary_77521);
 				// ok = (ok && came && !m.vr_gib);
 				t0 = ok && came;
 				if (QI (t0))
@@ -567,15 +539,10 @@ void VR_Limb_WearTest (float xTest)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_WearTest);
-	float t91, t92;
-	int t90;
 	float t3;
-	float hp0, wasW, n, most, torso, head, limb, b, piece, cuts, pops, hpBefore, dmgBefore, j, hits, headless, off,
-	    worn, ok, i, came, t2;
-	int m, wasI, ternary, ternary_77535;
-	glm::vec3 at;
+	float t2;
 	// entity m = VR_Limb_TestTarget(0);
-	m = qc::VR_Limb_TestTarget (game::self (), 0.0f).ofs ();
+	int m = qc::VR_Limb_TestTarget (game::self (), 0.0f).ofs ();
 	// if(m == world || !isragdoll(m))
 	if ((m == G->world.ofs ()) || !bi::isragdoll (Ent (m)))
 	{
@@ -604,25 +571,24 @@ void VR_Limb_WearTest (float xTest)
 			return;
 		}
 		// float hp0 = m.vr_corpse_hp;
-		hp0 = E (m)->vr_corpse_hp;
+		float hp0 = E (m)->vr_corpse_hp;
 		// float wasW = VRGetEntWeapon(self, cVR_MainHand);
-		wasW = E (G->self)->weapon + (E (G->self)->weapon2 * 0.0f);
+		float wasW = E (G->self)->weapon + (E (G->self)->weapon2 * 0.0f);
 		// entity wasI = VRGetEntWeaponInst(self, cVR_MainHand);
-		wasI = qc::VRGetEntWeaponInst (G->self, qk::cVR_MainHand).ofs ();
+		int wasI = qc::VRGetEntWeaponInst (G->self, qk::cVR_MainHand).ofs ();
 		// VRSetEntWeapon(self, cVR_MainHand, WID_SHOTGUN);
 		qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, WID_SHOTGUN);
 		// VRSetEntWeaponInst(self, cVR_MainHand, WeaponInst_New(0));
-		t90 = qc::WeaponInst_New (0.0f).ofs ();
+		int t90 = qc::WeaponInst_New (0.0f).ofs ();
 		qc::VRSetEntWeaponInst (G->self, qk::cVR_MainHand, Ent (t90));
 		// float n = 0;
-		n = 0.0f;
+		float n = 0.0f;
 		// float most = 0;
-		most = 0.0f;
+		float most = 0.0f;
 		// for(n = 0; (n < 12) && !m.vr_gib && m.vr_corpse; n++)
 		n = 0.0f;
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			t2 = n < 12.0f && !E (m)->vr_gib;
 			t3 = E (m)->vr_corpse;
 			if (!(t2 && t3))
@@ -643,8 +609,8 @@ void VR_Limb_WearTest (float xTest)
 		// VRSetEntWeaponInst(self, cVR_MainHand, wasI);
 		qc::VRSetEntWeaponInst (G->self, qk::cVR_MainHand, Ent (wasI));
 		// (!m.vr_gib && (n == 12)) ? "PASS" : "FAIL", m.classname, n, most, cvar_hget(cvarh_vr_corpse_gib_overkill)));
-		ternary = (!E (m)->vr_gib) && (n == 12.0f) ? qstr::pass.id () : qstr::fail.id ();
-		t91 = qbi::cvar_hget (G->cvarh_vr_corpse_gib_overkill);
+		int ternary = (!E (m)->vr_gib) && (n == 12.0f) ? qstr::pass.id () : qstr::fail.id ();
+		float t91 = qbi::cvar_hget (G->cvarh_vr_corpse_gib_overkill);
 		bi::bprint (bi::sprintf (qstr::limbtest_wear_46_s_on_s, ternary, E (m)->classname.bits (), n, most, t91));
 		// bprint(sprintf(", hp %.1f -> %.1f, gib %g\n", hp0, m.vr_corpse_hp, m.vr_gib));
 		bi::bprint (bi::sprintf (qstr::hp_1f_1f_gib_g_nl, hp0, E (m)->vr_corpse_hp, E (m)->vr_gib));
@@ -652,17 +618,17 @@ void VR_Limb_WearTest (float xTest)
 		return;
 	}
 	// float torso = xTest == 37;
-	torso = xTest == 37.0f;
+	float torso = xTest == 37.0f;
 	// float head = xTest == 38 || xTest == 41 || xTest == 43;
-	head = (xTest == 38.0f) || (xTest == 41.0f) || (xTest == 43.0f);
+	float head = (xTest == 38.0f) || (xTest == 41.0f) || (xTest == 43.0f);
 	// float limb = !head && !torso;
-	limb = (!head) && float (!torso);
+	float limb = (!head) && float (!torso);
 	// float b = head ? 0 : (limb ? VR_Limb_WearTestBone(m) : VR_Limb_TestBone(m)); // (a limb: aimed already)
-	b = head != 0.0f ? 0.0f : (limb != 0.0f ? qc::VR_Limb_WearTestBone (Ent (m)) : qc::VR_Limb_TestBone (Ent (m)));
+	float b = head != 0.0f ? 0.0f : (limb != 0.0f ? qc::VR_Limb_WearTestBone (Ent (m)) : qc::VR_Limb_TestBone (Ent (m)));
 	// float piece = torso ? -1 : b;
-	piece = torso != 0.0f ? -1.0f : b;
+	float piece = torso != 0.0f ? -1.0f : b;
 	// vector at = head ? ragdollcut(m, 6) : limbplace(m, torso ? 0 : b, 3);
-	at = head != 0.0f ? bi::ragdollcut (Ent (m), 6.0f) : bi::limbplace (Ent (m), torso != 0.0f ? 0.0f : b, 3.0f);
+	glm::vec3 at = head != 0.0f ? bi::ragdollcut (Ent (m), 6.0f) : bi::limbplace (Ent (m), torso != 0.0f ? 0.0f : b, 3.0f);
 	// if(limb ? (b < 0) : !VR_Limb_WearTestAim(m, at, piece))
 	if (limb != 0.0f ? QI (b < 0.0f) : QI (!qc::VR_Limb_WearTestAim (game::self (), Ent (m), at, piece)))
 	{
@@ -672,20 +638,17 @@ void VR_Limb_WearTest (float xTest)
 		return;
 	}
 	// float cuts = vr_limb_cuts;
-	cuts = G->vr_limb_cuts;
+	float cuts = G->vr_limb_cuts;
 	// float pops = vr_limb_pops;
-	pops = G->vr_limb_pops;
+	float pops = G->vr_limb_pops;
 	// float hpBefore = m.vr_corpse_hp;
-	hpBefore = E (m)->vr_corpse_hp;
+	float hpBefore = E (m)->vr_corpse_hp;
 	// float dmgBefore = 0; // (the test limb's worn damage; 37: every piece's)
-	dmgBefore = 0.0f;
+	float dmgBefore = 0.0f;
 	// for(float j = 0; j < VR_LIMB_JOINTS; j++)
-	j = 0.0f;
-	for (;;)
+	float j = 0.0f;
+	while (frame.turn () && (j < 24.0f))
 	{
-		frame.loop ();
-		if (!(j < 24.0f))
-			break;
 		// if(torso || j == b)
 		if (torso || (j == b))
 		{
@@ -697,13 +660,12 @@ void VR_Limb_WearTest (float xTest)
 		j = j + 1.0f;
 	}
 	// float hits = 0;
-	hits = 0.0f;
+	float hits = 0.0f;
 	// float headless = m.vr_headless;
-	headless = E (m)->vr_headless;
+	float headless = E (m)->vr_headless;
 	// while((hits < 80) && !m.vr_gib && m.vr_corpse && (vr_limb_cuts == cuts) && (vr_limb_pops == pops) &&
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		t2 = hits < 80.0f && !E (m)->vr_gib && E (m)->vr_corpse && (G->vr_limb_cuts == cuts);
 		t3 = G->vr_limb_pops == pops;
 		t2 = t2 && t3;
@@ -721,21 +683,18 @@ void VR_Limb_WearTest (float xTest)
 	}
 	// }
 	// float off = (vr_limb_cuts - cuts) + (vr_limb_pops - pops);
-	off = (G->vr_limb_cuts - cuts) + (G->vr_limb_pops - pops);
+	float off = (G->vr_limb_cuts - cuts) + (G->vr_limb_pops - pops);
 	// float worn = 0;
-	worn = 0.0f;
+	float worn = 0.0f;
 	// float ok = FALSE;
-	ok = 0.0f;
+	float ok = 0.0f;
 	// if(torso)
 	if (torso != 0.0f)
 	{
 		// for(float i = 0; i < VR_LIMB_JOINTS; i++)
-		i = 0.0f;
-		for (;;)
+		float i = 0.0f;
+		while (frame.turn () && (i < 24.0f))
 		{
-			frame.loop ();
-			if (!(i < 24.0f))
-				break;
 			// worn = worn + m.vr_limb_corpse_dmg[i]; // (none worn into a piece: the torso's blasts are the whole body's)
 			t2 = QCPP_LOADF (m, game::at (G->vr_limb_corpse_dmg, i));
 			worn = worn + t2;
@@ -757,8 +716,8 @@ void VR_Limb_WearTest (float xTest)
 	{
 		worn = QCPP_LOADF (m, game::at (G->vr_limb_corpse_dmg, b));
 		// float came = head ? (m.vr_headless && !headless && (off == 0)) : (off == 1); // (a head's pop is no limb's)
-		ternary_77535 = head != 0.0f ? QI (E (m)->vr_headless && (!headless) && (off == 0.0f)) : QI (off == 1.0f);
-		came = QF (ternary_77535);
+		int ternary_77535 = head != 0.0f ? QI (E (m)->vr_headless && (!headless) && (off == 0.0f)) : QI (off == 1.0f);
+		float came = QF (ternary_77535);
 		// if(!m.vr_gib && m.vr_corpse && (m.vr_corpse_hp == hpBefore) && came && (worn > dmgBefore))
 		if (((!E (m)->vr_gib) && E (m)->vr_corpse && (E (m)->vr_corpse_hp == hpBefore)) && came && (worn > dmgBefore))
 		{
@@ -777,7 +736,7 @@ void VR_Limb_WearTest (float xTest)
 	                         G->vr_limb_cuts - cuts,
 	                         G->vr_limb_pops - pops));
 	// m.vr_gib, VR_Limb_WearPiece(m, vr_wtest_at), m.vr_ar_mask));
-	t92 = qc::VR_Limb_WearPiece (Ent (m), G->vr_wtest_at);
+	float t92 = qc::VR_Limb_WearPiece (Ent (m), G->vr_wtest_at);
 	bi::bprint (
 	    bi::sprintf (qstr::worn_1f_hp_1f_1f_gib, worn, hpBefore, E (m)->vr_corpse_hp, E (m)->vr_gib, t92, E (m)->vr_ar_mask));
 	// };

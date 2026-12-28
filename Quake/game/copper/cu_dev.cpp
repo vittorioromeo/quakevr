@@ -110,12 +110,10 @@ void cu_dev_test (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_test);
-	int cu_head;
-	glm::vec3 cu_org;
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// cu_org = self.origin + self.view_ofs;
-	cu_org = self->origin + self->view_ofs;
+	glm::vec3 cu_org = self->origin + self->view_ofs;
 	// cu_traceline2(cu_org, cu_org + v_forward * 8192, self, 0);
 	qc::cu_traceline2 (cu_org, cu_org + (G->v_forward * 8192.0f), self, 0.0f);
 	// if (trace_fraction == 1.0 || !trace_ent)
@@ -125,13 +123,10 @@ void cu_dev_test (Ent self)
 		return;
 	}
 	// entity cu_head = cu_findalltargets(trace_ent);
-	cu_head = qc::cu_findalltargets (G->trace_ent).ofs ();
+	int cu_head = qc::cu_findalltargets (G->trace_ent).ofs ();
 	// while(cu_head)
-	for (;;)
+	while (frame.turn () && cu_head)
 	{
-		frame.loop ();
-		if (!cu_head)
-			break;
 		// cu_bprint4(cu_head.classname, " @ ", vtos(cu_head.origin), "\n");
 		bi::vtos (E (cu_head)->origin);
 		qc::cu_bprint4 (E (cu_head)->classname, qstr::space_at_space, game::Str (QI (F (OFS_RETURN))), qstr::nl);
@@ -149,11 +144,10 @@ void cu_dev_tracetest (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_tracetest);
-	glm::vec3 cu_org;
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// cu_org = self.origin + self.view_ofs;
-	cu_org = self->origin + self->view_ofs;
+	glm::vec3 cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 2048, cu_FALSE, self);
 	bi::traceline (cu_org, cu_org + (G->v_forward * 2048.0f), 0.0f, self);
 	// cu_bprint3("startpos: ", vtos(cu_org), "\n");
@@ -186,7 +180,6 @@ void cu_dev_hitpoints ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_hitpoints);
-	float cu_zdif;
 	// if (!cvar("developer"))
 	if (!QI (bi::cvar (qstr::developer)))
 	{
@@ -201,7 +194,7 @@ void cu_dev_hitpoints ()
 	// bprint(ftos(cu_num_zombies));
 	game::bprint (qstr::nl_rockets, G->cu_num_rockets, qstr::zombies, G->cu_num_zombies);
 	// cu_zdif = cu_num_rockets - cu_num_zombies;
-	cu_zdif = G->cu_num_rockets - G->cu_num_zombies;
+	float cu_zdif = G->cu_num_rockets - G->cu_num_zombies;
 	// cu_zdif = cu_max(0,cu_num_rockets);
 	cu_zdif = qc::cu_max (0.0f, G->cu_num_rockets);
 	// cu_ammo_total += cu_zdif * cu_DEBUG_DMG_PER_ROCKET;
@@ -228,7 +221,6 @@ void cu_dev_warp (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_warp);
-	glm::vec3 cu_org;
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
 	{
@@ -238,7 +230,7 @@ void cu_dev_warp (Ent self)
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// cu_org = self.origin + self.view_ofs;
-	cu_org = self->origin + self->view_ofs;
+	glm::vec3 cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 8192, cu_FALSE, self);
 	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), 0.0f, self);
 	// if (trace_fraction < 1.0)
@@ -294,7 +286,6 @@ void cu_dev_invoke ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_invoke);
-	glm::vec3 cu_org;
 	// if ((deathmatch || coop) && !cvar("developer"))
 	if ((G->deathmatch || G->coop) && !bi::cvar (qstr::developer))
 	{
@@ -304,7 +295,7 @@ void cu_dev_invoke ()
 	// makevectors(self.v_angle);
 	bi::makevectors (E (G->self)->v_angle);
 	// cu_org = self.origin + self.view_ofs;
-	cu_org = E (G->self)->origin + E (G->self)->view_ofs;
+	glm::vec3 cu_org = E (G->self)->origin + E (G->self)->view_ofs;
 	// cu_traceline2(cu_org, cu_org + v_forward * 8192, self, 0);
 	qc::cu_traceline2 (cu_org, cu_org + (G->v_forward * 8192.0f), G->self, 0.0f);
 	// if (trace_fraction < 1.0 && trace_ent)
@@ -375,11 +366,10 @@ void cu_dev_reveal (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_reveal);
-	glm::vec3 cu_org;
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// cu_org = self.origin + self.view_ofs;
-	cu_org = self->origin + self->view_ofs;
+	glm::vec3 cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 8192, cu_FALSE, self);
 	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), 0.0f, self);
 	// if (trace_fraction < 1.0 && trace_ent)
@@ -418,7 +408,6 @@ void cu_dev_trigger ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_trigger);
 	const Ent self = game::self ();
-	int cu_t;
 	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
 	{
@@ -430,11 +419,10 @@ void cu_dev_trigger ()
 	// cu_activator = self;
 	G->cu_activator = G->self;
 	// cu_t = world;
-	cu_t = G->world.ofs ();
+	int cu_t = G->world.ofs ();
 	// cu_t = cu_SUB_UseNextTarget( cu_t, self.netname );
-	for (;;)
+	while (frame.turn ())
 	{
-		frame.loop ();
 		cu_t = qc::cu_SUB_UseNextTarget (Ent (cu_t), self->netname).ofs ();
 		// cu_activator = self;
 		G->cu_activator = G->self;
@@ -671,16 +659,15 @@ void cu_dev_add_meatball ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_add_meatball);
-	int cu_meatball, cu_spot;
 	// if (!coop) return;
 	if (!QI (G->coop))
 	{
 		return;
 	}
 	// entity cu_meatball = spawn();
-	cu_meatball = bi::spawn ().ofs ();
+	int cu_meatball = bi::spawn ().ofs ();
 	// entity cu_spot = cu_SelectSpawnPoint();
-	cu_spot = qc::cu_SelectSpawnPoint (game::self ()).ofs ();
+	int cu_spot = qc::cu_SelectSpawnPoint (game::self ()).ofs ();
 	// cu_meatball.classname = "meatball";
 	Ent (cu_meatball).set (&qfields::classname, qstr::meatball);
 	// setmodel(cu_meatball, "progs/player.mdl");
@@ -719,14 +706,13 @@ void cu_dev_remove_meatball ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dev_remove_meatball);
-	int cu_meatball;
 	// if (!coop) return;
 	if (!QI (G->coop))
 	{
 		return;
 	}
 	// entity cu_meatball = find(world,classname,"meatball");
-	cu_meatball = bi::find (G->world, fld::classname, qstr::meatball).ofs ();
+	int cu_meatball = bi::find (G->world, fld::classname, qstr::meatball).ofs ();
 	// if (cu_meatball)
 	if (cu_meatball)
 	{

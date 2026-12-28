@@ -250,20 +250,16 @@ Ent overlord_find_dest3 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_find_dest3);
-	float theDist, curDist, dot;
-	int furthestDest, bestDest, curDest, thePlayer;
-	glm::vec3 curVector;
-	bool t0;
 	// furthestDest = world;
-	furthestDest = G->world.ofs ();
+	int furthestDest = G->world.ofs ();
 	// bestDest = world;
-	bestDest = G->world.ofs ();
+	int bestDest = G->world.ofs ();
 	// theDist=0;
-	theDist = 0.0f;
+	float theDist = 0.0f;
 	// thePlayer=VR_Player();
-	thePlayer = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int thePlayer = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// curDest=world;
-	curDest = G->world.ofs ();
+	int curDest = G->world.ofs ();
 	// makevectors(thePlayer.angles);
 	bi::makevectors (E (thePlayer)->angles);
 	// curDest = find(curDest, classname, "info_overlord_destination");
@@ -284,17 +280,17 @@ Ent overlord_find_dest3 ()
 			return Ent (furthestDest);
 		}
 		// if(isSpawnPointEmpty(curDest))
-		t0 = qc::isSpawnPointEmpty (Ent (curDest)) != 0.0f;
+		bool t0 = qc::isSpawnPointEmpty (Ent (curDest)) != 0.0f;
 		if (!t0)
 			continue;
 		// curVector = curDest.origin - thePlayer.origin;
-		curVector = E (curDest)->origin - E (thePlayer)->origin;
+		glm::vec3 curVector = E (curDest)->origin - E (thePlayer)->origin;
 		// curDist = vlen(curVector);
-		curDist = qbi::vlen (curVector);
+		float curDist = qbi::vlen (curVector);
 		// curVector = normalize(curVector);
 		curVector = qbi::normalize (curVector);
 		// dot = curVector * v_forward;
-		dot = qdot (curVector, G->v_forward);
+		float dot = qdot (curVector, G->v_forward);
 		// if(dot > 0.6)
 		if (dot > 0.600000024f)
 		{
@@ -321,22 +317,18 @@ Ent overlord_find_dest ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_find_dest);
-	float loopCount;
-	int curDest, lastDest;
-	bool t0;
 	// curDest = find(world, classname, "info_overlord_destination");
-	curDest = bi::find (G->world, fld::classname, qstr::info_overlord_destination).ofs ();
+	int curDest = bi::find (G->world, fld::classname, qstr::info_overlord_destination).ofs ();
 	// if(curDest != world)
 	if (curDest != G->world.ofs ())
 	{
 		// lastDest = curDest;
-		lastDest = curDest;
+		int lastDest = curDest;
 		// loopCount = random()*5;
-		loopCount = qbi::random () * 5.0f;
+		float loopCount = qbi::random () * 5.0f;
 		// while (loopCount > 1)
-		for (;;)
+		while (frame.turn ())
 		{
-			frame.loop ();
 			if (!(loopCount > 1.0f))
 			{
 				return Ent (curDest);
@@ -349,7 +341,7 @@ Ent overlord_find_dest ()
 			if (!(curDest != G->world.ofs ()))
 				break;
 			// if(isSpawnPointEmpty(curDest))
-			t0 = qc::isSpawnPointEmpty (Ent (curDest)) != 0.0f;
+			bool t0 = qc::isSpawnPointEmpty (Ent (curDest)) != 0.0f;
 			if (t0)
 			{
 				// loopCount = loopCount - 1;
@@ -377,9 +369,6 @@ void overlord_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_teleport);
-	float chance;
-	int theDest;
-	glm::vec3 org;
 	// if(!(self.spawnflags & 2))
 	if (!QI ((float)((int)self->spawnflags & (int)2.0f)))
 	{
@@ -387,7 +376,7 @@ void overlord_teleport (Ent self)
 		return;
 	}
 	// chance = random();
-	chance = qbi::random ();
+	float chance = qbi::random ();
 	// if(chance > 0.75)
 	if (chance > 0.75f)
 	{
@@ -395,7 +384,7 @@ void overlord_teleport (Ent self)
 		return;
 	}
 	// theDest = overlord_find_dest3();
-	theDest = qc::overlord_find_dest3 ().ofs ();
+	int theDest = qc::overlord_find_dest3 ().ofs ();
 	// if(theDest == world)
 	if (theDest == G->world.ofs ())
 	{
@@ -407,7 +396,7 @@ void overlord_teleport (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// org = theDest.origin + 32 * v_forward;
-	org = E (theDest)->origin + (32.0f * G->v_forward);
+	glm::vec3 org = E (theDest)->origin + (32.0f * G->v_forward);
 	// spawn_tfog (org);
 	qc::spawn_tfog (org);
 	// spawn_tdeath(theDest.origin, self);
@@ -424,8 +413,6 @@ void overlord_smash ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_smash);
-	float smashDmg;
-	glm::vec3 delta;
 	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{
@@ -441,7 +428,7 @@ void overlord_smash ()
 	// ai_charge(10);
 	qc::ai_charge (game::self (), 10.0f);
 	// delta = self.enemy.origin - self.origin;
-	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
+	glm::vec3 delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, FALSE))
 	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 0.0f)))
 	{
@@ -449,7 +436,7 @@ void overlord_smash ()
 		return;
 	}
 	// smashDmg = 20 + random () * 10;
-	smashDmg = 20.0f + (qbi::random () * 10.0f);
+	float smashDmg = 20.0f + (qbi::random () * 10.0f);
 	// sound(self, CHAN_WEAPON, "s_wrath/smash.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::s_wrath_smash_wav, 1.0f, qk::ATTN_NORM);
 	// T_Damage(self.enemy, self, self, smashDmg);
@@ -466,9 +453,8 @@ void overlord_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_melee);
-	float r;
 	// r = random();
-	r = qbi::random ();
+	float r = qbi::random ();
 	// if(r < 0.33)
 	if (r < 0.330000013f)
 	{
@@ -508,7 +494,6 @@ void overlord_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_pain);
-	float r;
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
@@ -516,7 +501,7 @@ void overlord_pain (Ent self, Ent, float)
 		return;
 	}
 	// r = random();
-	r = qbi::random ();
+	float r = qbi::random ();
 	// if(r > 0.2)
 	if (r > 0.200000003f)
 	{
@@ -547,18 +532,16 @@ void ol_toss (Ent self, game::Str gibName)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ol_toss);
-	int myGib;
-	glm::vec3 flingVelocity;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// flingVelocity = v_forward*250 + v_up*300;
-	flingVelocity = (G->v_forward * 250.0f) + (G->v_up * 300.0f);
+	glm::vec3 flingVelocity = (G->v_forward * 250.0f) + (G->v_up * 300.0f);
 	// flingVelocity = flingVelocity + v_up * (random() * 100 - 50);
 	flingVelocity = flingVelocity + (G->v_up * ((qbi::random () * 100.0f) - 50.0f));
 	// flingVelocity = flingVelocity + v_right * (random() * 200 - 100);
 	flingVelocity = flingVelocity + (G->v_right * ((qbi::random () * 200.0f) - 100.0f));
 	// myGib = StartGib (gibName);
-	myGib = qc::StartGib (self, gibName).ofs ();
+	int myGib = qc::StartGib (self, gibName).ofs ();
 	// myGib.velocity = flingVelocity;
 	Ent (myGib).set (&qfields::velocity, flingVelocity);
 	// };
@@ -611,9 +594,8 @@ static void overlord_die18_act (Ent self)
 {
 	QCPP_VM ();
 	// void()    overlord_die18 =[ $s_wtdt17, overlord_die19 ]
-	float counter;
 	// counter = 2;
-	counter = 2.0f;
+	float counter = 2.0f;
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
@@ -650,9 +632,8 @@ static void overlord_die19_act (Ent self)
 {
 	QCPP_VM ();
 	// void() overlord_die19 = [ $s_wtdt17, overlord_die19 ]
-	float counter;
 	// counter = 2;
-	counter = 2.0f;
+	float counter = 2.0f;
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
@@ -695,9 +676,8 @@ void monster_super_wrath (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_super_wrath);
 	float t90;
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/s_wrath.mdl", "progs/s_wrtgb1.mdl", "progs/s_wrtgb2.mdl", "progs/s_wrtgb3.mdl") && VR_Has4("progs/w_ball.mdl", "progs/wr
-	t0 = qc::VR_Has4 (qstr::progs_s_wrath_mdl, qstr::progs_s_wrtgb1_mdl, qstr::progs_s_wrtgb2_mdl, qstr::progs_s_wrtgb3_mdl);
+	float t0 = qc::VR_Has4 (qstr::progs_s_wrath_mdl, qstr::progs_s_wrtgb1_mdl, qstr::progs_s_wrtgb2_mdl, qstr::progs_s_wrtgb3_mdl);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::progs_w_ball_mdl,

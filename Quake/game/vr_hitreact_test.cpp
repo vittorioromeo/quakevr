@@ -45,8 +45,6 @@ namespace qc
 void VR_TestHit_Frame ()
 {
 	QCPP_ENTERF (3886);
-	float want, all, bestD, count, t0, t1;
-	int pl, best, e;
 	// if(vr_hr_watch != world && time < vr_hr_watch_until)
 	if ((G->vr_hr_watch != G->world) && (G->time < G->vr_hr_watch_until))
 	{
@@ -62,7 +60,7 @@ void VR_TestHit_Frame ()
 		                         E (G->vr_hr_watch)->attack_state));
 	}
 	// float want = cvar_hget(cvarh_vr_test_hit);
-	want = qbi::cvar_hget (G->cvarh_vr_test_hit);
+	float want = qbi::cvar_hget (G->cvarh_vr_test_hit);
 	// if(want < 1)
 	if (want < 1.0f)
 	{
@@ -73,17 +71,17 @@ void VR_TestHit_Frame ()
 	// cvar_set("vr_test_hit", "0");
 	bi::cvar_set (qstr::vr_test_hit, qstr::n0);
 	// entity pl = VR_Player();
-	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// float all = cvar_hget(cvarh_vr_test_hit_all);
-	all = qbi::cvar_hget (G->cvarh_vr_test_hit_all);
+	float all = qbi::cvar_hget (G->cvarh_vr_test_hit_all);
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestD = 100000;
-	bestD = 100000.0f;
+	float bestD = 100000.0f;
 	// float count = 0;
-	count = 0.0f;
+	float count = 0.0f;
 	// entity e = nextent(world);
-	e = bi::nextent (G->world).ofs ();
+	int e = bi::nextent (G->world).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -91,8 +89,8 @@ void VR_TestHit_Frame ()
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e))
-		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f);
-		t1 = E (e)->takedamage;
+		float t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health > 0.0f);
+		float t1 = E (e)->takedamage;
 		if (t0 && t1 && !qc::VR_IsDummy (Ent (e)) && !qc::VR_TestSkips (Ent (e)))
 		{
 			// if(all)
@@ -149,26 +147,25 @@ void VR_TestHit_One (Ent pl, Ent best, float part)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TestHit_One);
-	float lo, hi, dmg;
-	glm::vec3 dir, right, at;
 	// vector dir = best.origin - pl.origin;
-	dir = E (best)->origin - E (pl)->origin;
+	glm::vec3 dir = E (best)->origin - E (pl)->origin;
 	// dir_z = 0;
 	dir.z = 0.0f;
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
 	// vector right = '0 0 0';
-	right = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 right = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// right_x = dir_y;
 	right.x = dir.y;
 	// right_y = 0 - dir_x;
 	right.y = 0.0f - dir.x;
 	// float lo = best.absmin_z;
-	lo = E (best)->absmin.z;
+	float lo = E (best)->absmin.z;
 	// float hi = best.absmax_z;
-	hi = E (best)->absmax.z;
+	float hi = E (best)->absmax.z;
 	// vector at = (best.absmin + best.absmax) * 0.5 - dir * ((best.maxs_x - best.mins_x) * 0.35);
-	at = ((E (best)->absmin + E (best)->absmax) * 0.5f) - (dir * ((E (best)->maxs.x - E (best)->mins.x) * 0.349999994f));
+	glm::vec3 at = ((E (best)->absmin + E (best)->absmax) * 0.5f) -
+	               (dir * ((E (best)->maxs.x - E (best)->mins.x) * 0.349999994f));
 	// at_z = lo + (hi - lo) * 0.6;
 	at.z = lo + ((hi - lo) * 0.600000024f);
 	// if(part == 1)
@@ -208,7 +205,7 @@ void VR_TestHit_One (Ent pl, Ent best, float part)
 		G->vr_hr_watch_until = G->time + qbi::cvar_hget (G->cvarh_vr_test_hit_watch);
 	}
 	// float dmg = min(cvar_hget(cvarh_vr_test_hit_damage), best.health - 1);
-	dmg = qbi::min_ (qbi::cvar_hget (G->cvarh_vr_test_hit_damage), E (best)->health - 1.0f);
+	float dmg = qbi::min_ (qbi::cvar_hget (G->cvarh_vr_test_hit_damage), E (best)->health - 1.0f);
 	// part, at, dmg));
 	bi::dprint (
 	    bi::sprintf (qstr::test_hit_s_at_v_health, E (best)->classname.bits (), E (best)->origin, E (best)->health, part, at, dmg));

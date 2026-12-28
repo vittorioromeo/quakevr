@@ -355,8 +355,6 @@ float CheckDemonJump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckDemonJump);
-	float d;
-	glm::vec3 dist;
 	// if(self.origin_z + self.mins_z > self.enemy.origin_z + self.enemy.mins_z
 	// + 0.75 * self.enemy.size_z)
 	if ((self->origin.z + self->mins.z) >
@@ -374,11 +372,11 @@ float CheckDemonJump (Ent self)
 		return 0.0f;
 	}
 	// dist = self.enemy.origin - self.origin;
-	dist = E (self->enemy)->origin - self->origin;
+	glm::vec3 dist = E (self->enemy)->origin - self->origin;
 	// dist_z = 0;
 	dist.z = 0.0f;
 	// d = vlen(dist);
-	d = qbi::vlen (dist);
+	float d = qbi::vlen (dist);
 	// if(d < 100)
 	if (d < 100.0f)
 	{
@@ -431,7 +429,6 @@ void Demon_Melee (float side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Demon_Melee);
-	float ldmg;
 	[[maybe_unused]] glm::vec3 delta;
 	// VR_MeleeArc_Face(); // QVR: (melee arc: fight.qc)
 	qc::VR_MeleeArc_Face (game::self ());
@@ -448,7 +445,7 @@ void Demon_Melee (float side)
 	// sound(self, CHAN_WEAPON, "demon/dhit2.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::demon_dhit2_wav, 1.0f, qk::ATTN_NORM);
 	// ldmg = 10 + 5*random();
-	ldmg = 10.0f + (5.0f * qbi::random ());
+	float ldmg = 10.0f + (5.0f * qbi::random ());
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// makevectors(self.angles);
@@ -463,7 +460,6 @@ void Demon_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Demon_JumpTouch);
-	float ldmg;
 	// if(self.health <= 0)
 	if (E (G->self)->health <= 0.0f)
 	{
@@ -477,7 +473,7 @@ void Demon_JumpTouch ()
 		if (qbi::vlen (E (G->self)->velocity) > 400.0f)
 		{
 			// ldmg = 40 + 10*random();
-			ldmg = 40.0f + (10.0f * qbi::random ());
+			float ldmg = 40.0f + (10.0f * qbi::random ());
 			// VR_MeleeBlow_Leap(); // QVR: (printed: vr_enemy_melee_arc_debug)
 			qc::VR_MeleeBlow_Leap (game::self ());
 			// T_Damage(other, self, self, ldmg);

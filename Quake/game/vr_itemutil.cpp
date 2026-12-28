@@ -112,16 +112,15 @@ float VR_ItemUtil_EntHasItem (Ent xEnt, float xItemId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_EntHasItem);
-	float itemCategory, itemFlag;
 	// if(!VR_Pack_ItemAvailable(xItemId)) { return FALSE; }
 	if (!QI (qc::VR_Pack_ItemAvailable (xItemId)))
 	{
 		return 0.0f;
 	}
 	// itemCategory = VR_ItemUtil_ItemIdToItemCategory(xItemId);
-	itemCategory = qc::VR_ItemUtil_ItemIdToItemCategory (xItemId);
+	float itemCategory = qc::VR_ItemUtil_ItemIdToItemCategory (xItemId);
 	// itemFlag = VR_ItemUtil_Impl_ItemIdToFlag(xItemId);
-	itemFlag = qc::VR_ItemUtil_Impl_ItemIdToFlag (xItemId);
+	float itemFlag = qc::VR_ItemUtil_Impl_ItemIdToFlag (xItemId);
 	// if(itemCategory == IID_CATEGORY_ITEMS)
 	if (itemCategory == qk::IID_CATEGORY_ITEMS)
 	{
@@ -151,16 +150,15 @@ void VR_ItemUtil_EntSetItem (Ent xEnt, float xItemId, float xOwned)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_EntSetItem);
-	float itemCategory, itemFlag;
 	// if(xOwned && !VR_Pack_ItemAvailable(xItemId)) { return; }
 	if (xOwned && !qc::VR_Pack_ItemAvailable (xItemId))
 	{
 		return;
 	}
 	// itemCategory = VR_ItemUtil_ItemIdToItemCategory(xItemId);
-	itemCategory = qc::VR_ItemUtil_ItemIdToItemCategory (xItemId);
+	float itemCategory = qc::VR_ItemUtil_ItemIdToItemCategory (xItemId);
 	// itemFlag = VR_ItemUtil_Impl_ItemIdToFlag(xItemId);
-	itemFlag = qc::VR_ItemUtil_Impl_ItemIdToFlag (xItemId);
+	float itemFlag = qc::VR_ItemUtil_Impl_ItemIdToFlag (xItemId);
 	// if(itemCategory == IID_CATEGORY_ITEMS)
 	if (itemCategory == qk::IID_CATEGORY_ITEMS)
 	{

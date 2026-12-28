@@ -206,8 +206,7 @@ void ad_fred_fireweapon (Ent self, glm::vec3 ad_weapofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fred_fireweapon);
-	float t0;
-	glm::vec3 ad_org, ad_dir, ad_vec, v0;
+	glm::vec3 ad_dir;
 	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
@@ -222,8 +221,8 @@ void ad_fred_fireweapon (Ent self, glm::vec3 ad_weapofs)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_weapofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_weapofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_weapofs);
 	// if (self.ad_attack_timer && ad_skill > ad_SKILL_NORMAL) {
 	if (self->ad_attack_timer && (G->ad_skill > qk::ad_SKILL_NORMAL))
 	{
@@ -247,8 +246,8 @@ void ad_fred_fireweapon (Ent self, glm::vec3 ad_weapofs)
 	}
 	else
 	{
-		t0 = qc::ad_crandom ();
-		ad_vec = G->v_right * (t0 * (20.0f + (qbi::random () * 50.0f)));
+		float t0 = qc::ad_crandom ();
+		glm::vec3 ad_vec = G->v_right * (t0 * (20.0f + (qbi::random () * 50.0f)));
 		// ad_dir = normalize((self.enemy.origin + ad_vec) - ad_org);
 		ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
 		// if (self.spawnflags & ad_MON_FREDDIE_LASER) {
@@ -534,9 +533,6 @@ void ad_fred_blade (float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fred_blade);
-	float t90;
-	float ad_ldmg;
-	int t0;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -550,7 +546,7 @@ void ad_fred_blade (float ad_side)
 	// ad_ai_damagebreakable(20);       // Damage any breakables
 	qc::ad_ai_damagebreakable (20.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(self.ad_meleerange, ad_MONAI_MELEEZTALL), ad_side != 0, ad_FALSE)) return; // Too far away // AD support: reach and melee arc
-	t90 = qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, qk::ad_MONAI_MELEEZTALL);
+	float t90 = qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, qk::ad_MONAI_MELEEZTALL);
 	if (!QI (qc::VR_MeleeBlow (game::self (), t90, float (ad_side != 0.0f), 0.0f)))
 	{
 		return;
@@ -568,9 +564,9 @@ void ad_fred_blade (float ad_side)
 	// sound (self, ad_CHAN_WEAPON, "freddie/mangle.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::freddie_mangle_wav, 1.0f, qk::ATTN_NORM);
 	// ad_ldmg = (random() + random() + random()) * 15;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	ad_ldmg = (QF (t0) + qbi::random ()) * 15.0f;
+	float ad_ldmg = (QF (t0) + qbi::random ()) * 15.0f;
 	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
@@ -633,9 +629,8 @@ static void ad_fred_fswing11_act (Ent self)
 	QCPP_VM ();
 	// void() ad_fred_fswing11 = [ $fswing11, ad_fred_fswinge1 ] {
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	int t0;
 	// if (self.enemy && self.enemy.health > 1 && self.health > 0) {
-	t0 = self->enemy.ofs ();
+	int t0 = self->enemy.ofs ();
 	if (t0)
 	{
 		t1 = QI (E (self->enemy)->health > 1.0f);

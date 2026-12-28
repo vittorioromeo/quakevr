@@ -55,7 +55,6 @@ void vr_bayonet (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_bayonet);
-	glm::vec3 v0;
 	// setmodel(self, "progs/bayonet.mdl");
 	bi::setmodel (self, qstr::progs_bayonet_mdl);
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
@@ -63,7 +62,7 @@ void vr_bayonet (Ent self)
 	// setorigin(self, trace_endpos + '0 0 0.5');
 	bi::setorigin (self, G->trace_endpos + glm::vec3 (0.0f, 0.0f, 0.5f));
 	// self.angles = '0 0 90' + self.angles_y * '0 1 0'; // on its side: the blade flat
-	v0 = glm::vec3 (0.0f, 0.0f, 90.0f) + (self->angles.y * glm::vec3 (0.0f, 1.0f, 0.0f));
+	glm::vec3 v0 = glm::vec3 (0.0f, 0.0f, 90.0f) + (self->angles.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	self.set (&qfields::angles, v0);
 	// setsize(self, '-1 -1 -0.5', '6.5 1 0.5');
 	bi::setsize (self, glm::vec3 (-1.0f, -1.0f, -0.5f), glm::vec3 (6.5f, 1.0f, 0.5f));

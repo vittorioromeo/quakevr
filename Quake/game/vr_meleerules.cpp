@@ -50,7 +50,6 @@ float VR_MeleeRule_Of (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeRule_Of);
-	int t0;
 	// if(m.classname == "monster_dragon")
 	if (QCPP_SEQ (E (m)->classname, qstr::monster_dragon))
 	{
@@ -79,7 +78,7 @@ float VR_MeleeRule_Of (Ent m)
 		return -1.0f;
 	}
 	// if(m.th_melee || AD_HasMelee(m))
-	t0 = E (m)->th_melee.num ();
+	int t0 = E (m)->th_melee.num ();
 	if (!t0)
 	{
 		F (OFS_RETURN) = qc::AD_HasMelee (m);
@@ -109,9 +108,8 @@ float VR_MeleeRule_Reach (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeRule_Reach);
-	float r, ternary;
+	float ternary;
 	int t1 = I (87638); // (read before written on a path: the VM's slot)
-	int os, t0;
 	// if(m.classname == "monster_dragon")
 	if (QCPP_SEQ (E (m)->classname, qstr::monster_dragon))
 	{
@@ -125,7 +123,7 @@ float VR_MeleeRule_Reach (Ent m)
 		return 120.0f;
 	}
 	// if(m.th_vrshove && !m.th_melee)
-	t0 = E (m)->th_vrshove.num ();
+	int t0 = E (m)->th_vrshove.num ();
 	if (t0)
 	{
 		t1 = QI (!(E (m)->th_melee));
@@ -140,7 +138,7 @@ float VR_MeleeRule_Reach (Ent m)
 	if (E (m)->vr_ag != 0.0f)
 	{
 		// entity os = self;
-		os = G->self.ofs ();
+		int os = G->self.ofs ();
 		// self = m;
 		G->self = m;
 		// float r = cvar_hget(cvarh_vr_enemy_melee_arc) ? VR_MeleeArc_Reach(VR_AG_BlowBase(m, m.vr_ag_prop)) :
@@ -154,7 +152,7 @@ float VR_MeleeRule_Reach (Ent m)
 		{
 			ternary = qc::VR_AG_BlowBase (m, E (m)->vr_ag_prop);
 		}
-		r = ternary;
+		float r = ternary;
 		// self = os;
 		G->self = game::Ent (os);
 		// return r;
@@ -169,9 +167,8 @@ float VR_MeleeArc_Shown ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeArc_Shown);
-	float t0;
 	// return cvar_hget(cvarh_vr_enemy_melee_arc_show) || meleeshowfoe(world, -2, '0 0 0', '0 0 0', 0);
-	t0 = qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc_show);
+	float t0 = qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc_show);
 	if (!(t0 != 0.0f))
 	{
 		bi::meleeshowfoe (G->world, -2.0f, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f);
@@ -184,8 +181,6 @@ void VR_MeleeArc_ShowSwing (Ent g_, Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeArc_ShowSwing);
-	float s, fast, t0;
-	int pair;
 	// if(!w || VR_AG_Class(w.weapon) != VR_AG_CLASS_MELEE)
 	if (QCPP_ENOT (w) || qc::VR_AG_Class (E (w)->weapon) != VR_AG_CLASS_MELEE)
 	{
@@ -193,8 +188,8 @@ void VR_MeleeArc_ShowSwing (Ent g_, Ent w)
 		return;
 	}
 	// entity pair = w == g.vr_ag_prop ? g.vr_ag_prop2 : g.vr_ag_prop;
-	t0 = w == E (g_)->vr_ag_prop;
-	pair = QI (t0) ? E (g_)->vr_ag_prop2.ofs () : E (g_)->vr_ag_prop.ofs ();
+	float t0 = w == E (g_)->vr_ag_prop;
+	int pair = QI (t0) ? E (g_)->vr_ag_prop2.ofs () : E (g_)->vr_ag_prop.ofs ();
 	// if(pair && VR_AG_Class(pair.weapon) == VR_AG_CLASS_MELEE)
 	if (pair)
 	{
@@ -212,11 +207,11 @@ void VR_MeleeArc_ShowSwing (Ent g_, Ent w)
 	}
 	qc::VR_AGP_Times (g_);
 	// float s = time - g.vr_ag_act_at;
-	s = G->time - E (g_)->vr_ag_act_at;
+	float s = G->time - E (g_)->vr_ag_act_at;
 	// VR_AG_WeaponLine(w);
 	qc::VR_AG_WeaponLine (w);
 	// float fast = s >= vr_agp_tw && s < vr_agp_tw + vr_agp_ts;
-	fast = s >= G->vr_agp_tw && s < (G->vr_agp_tw + G->vr_agp_ts);
+	float fast = s >= G->vr_agp_tw && s < (G->vr_agp_tw + G->vr_agp_ts);
 	// meleeshowfoe(w, 0, w.origin, vr_ag_wb, fast);
 	bi::meleeshowfoe (w, 0.0f, E (w)->origin, G->vr_ag_wb, fast);
 	// meleeshowfoe(w, 1, vr_ag_wa, '0 0 0', 0);

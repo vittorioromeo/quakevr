@@ -347,9 +347,8 @@ void ad_DecodeWorldParms (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_DecodeWorldParms);
-	float ad_parm_items;
 	// ad_parm_items = parm1;
-	ad_parm_items = G->parm1;
+	float ad_parm_items = G->parm1;
 	// dprint("\b[CLIENT]\b Decode Worldspawn Inv Parms\n");
 	bi::dprint (qstr::decode_worldspawn_inv_parms_nl);
 	// if (world.ad_no_axestart) dprint("\b[CLIENT]\b No Axe start detected\n");
@@ -1143,7 +1142,6 @@ void ad_CheckRules (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CheckRules);
-	float ad_timelimit, ad_fraglimit;
 	// if (deathmatch == 0) return; // Playing SP?
 	if (G->deathmatch == 0.0f)
 	{
@@ -1155,9 +1153,9 @@ void ad_CheckRules (Ent self)
 		return;
 	}
 	// ad_timelimit = cvar("timelimit") * 60;
-	ad_timelimit = bi::cvar (qstr::timelimit) * 60.0f;
+	float ad_timelimit = bi::cvar (qstr::timelimit) * 60.0f;
 	// ad_fraglimit = cvar("fraglimit");
-	ad_fraglimit = bi::cvar (qstr::fraglimit);
+	float ad_fraglimit = bi::cvar (qstr::fraglimit);
 	// if (ad_timelimit && time >= ad_timelimit) ad_NextLevel();
 	if (ad_timelimit && (G->time >= ad_timelimit))
 	{
@@ -1178,20 +1176,16 @@ void ad_SetupSpawnCoopLocations ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SetupSpawnCoopLocations);
-	int ad_cooploc, ad_prevloc;
 	// ad_cooploc = find (world, classname, "info_player_coop");
-	ad_cooploc = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
+	int ad_cooploc = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
 	// ad_prevloc = world;
-	ad_prevloc = G->world.ofs ();
+	int ad_prevloc = G->world.ofs ();
 	// if (ad_cooploc) {
 	if (ad_cooploc)
 	{
 		// while(ad_cooploc) {
-		for (;;)
+		while (frame.turn () && ad_cooploc)
 		{
-			frame.loop ();
-			if (!ad_cooploc)
-				break;
 			// if (!ad_prevloc) {
 			if (!ad_prevloc)
 			{
@@ -1446,7 +1440,6 @@ void ad_PutClientInServer ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_PutClientInServer);
 	const Ent self = game::self ();
-	int ad_spot;
 	// dprint("\b[CLIENT]\b PutClientInServer\n");
 	bi::dprint (qstr::putclientinserver_nl);
 	// ad_client_ent = self;
@@ -1481,7 +1474,7 @@ void ad_PutClientInServer ()
 	// ad_SetupIntermissionCamera();
 	qc::ad_SetupIntermissionCamera ();
 	// ad_spot = ad_SelectSpawnPoint ();
-	ad_spot = qc::ad_SelectSpawnPoint ().ofs ();
+	int ad_spot = qc::ad_SelectSpawnPoint ().ofs ();
 	// if (ad_spot.target) self.ad_target2 = ad_spot.target;
 	if (E (ad_spot)->target.id ())
 	{
@@ -1644,7 +1637,6 @@ void ad_Client_LadderSounds (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_LadderSounds);
-	float ad_rndsound, t0;
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// if (ad_query_configflag(ad_SVR_FOOTSTEP) == ad_TRUE) return;
 	if (qc::ad_query_configflag (qk::ad_SVR_FOOTSTEP) == 1.0f)
@@ -1657,9 +1649,9 @@ void ad_Client_LadderSounds (Ent ad_targ)
 		return;
 	}
 	// ad_rndsound = random();
-	ad_rndsound = qbi::random ();
+	float ad_rndsound = qbi::random ();
 	// if (ad_rndsound < 0.25 && ad_targ.ad_entladder.noise1)
-	t0 = ad_rndsound < 0.25f;
+	float t0 = ad_rndsound < 0.25f;
 	if (QI (t0))
 	{
 		t1 = E (E (ad_targ)->ad_entladder)->noise1.id ();
@@ -1711,8 +1703,6 @@ void ad_PlayerPreThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_PlayerPreThink);
-	float t0;
-	int t1;
 	// if (ad_chaoscount <= 2) {
 	if (G->ad_chaoscount <= 2.0f)
 	{
@@ -1871,8 +1861,8 @@ void ad_PlayerPreThink ()
 		return;
 	}
 	// if (self.ad_moditems & ad_IT_ARTJUMPBOOTS && self.flags & ad_FL_ONGROUND)
-	t0 = (float)((int)E (G->self)->ad_moditems & (int)qk::ad_IT_ARTJUMPBOOTS);
-	t1 = QI (t0 != 0.0f);
+	float t0 = (float)((int)E (G->self)->ad_moditems & (int)qk::ad_IT_ARTJUMPBOOTS);
+	int t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
 		t1 = QI ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
@@ -1989,7 +1979,6 @@ void ad_PlayerPostThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_PlayerPostThink);
-	float t0, t1;
 	// if (ad_prethink == ad_TRUE && ad_postthink == ad_FALSE) {
 	if ((G->ad_prethink == 1.0f) && (G->ad_postthink == 0.0f))
 	{
@@ -2254,17 +2243,13 @@ void ad_PlayerPostThink ()
 		if ((E (G->self)->ad_jumptimer < G->time) && (E (G->self)->movetype != qk::MOVETYPE_NOCLIP))
 		{
 			// self.ad_jumptimer = time + 0.1;
-			t1 = QF (QCPP_ADDRESS (G->self, fld::ad_jumptimer, 490320));
-			QCPP_STOREP (QI (t1), QI (G->time + 0.100000001f));
+			QSETF (G->self, fld::ad_jumptimer, 490320, G->time + 0.100000001f);
 			// self.ad_jumptouch = findradius(self.origin, 96);
 			RadiusList inRange (E (G->self)->origin, 96.0f);
 			game::self ().set (&qfields::ad_jumptouch, Ent (inRange.next ()));
 			// while (self.ad_jumptouch) {
-			for (;;)
+			while (frame.turn () && E (G->self)->ad_jumptouch)
 			{
-				frame.loop ();
-				if (!E (G->self)->ad_jumptouch)
-					break;
 				// if (self.ad_jumptouch.ad_classtype == ad_CT_FUNCBREAKMDL) {
 				if (E (E (G->self)->ad_jumptouch)->ad_classtype == qk::ad_CT_FUNCBREAKMDL)
 				{
@@ -2282,7 +2267,7 @@ void ad_PlayerPostThink ()
 					}
 					else
 					{
-						t0 = E (E (G->self)->ad_jumptouch)->origin.z + E (E (G->self)->ad_jumptouch)->ad_bbmaxs.z;
+						float t0 = E (E (G->self)->ad_jumptouch)->origin.z + E (E (G->self)->ad_jumptouch)->ad_bbmaxs.z;
 						// vlen(self.ad_jumptouch.origin - self.origin) <= 64) {
 						if ((t0 < (E (G->self)->origin.z - E (G->self)->view_ofs.z)) &&
 						    (qbi::vlen (E (E (G->self)->ad_jumptouch)->origin - E (G->self)->origin) <= 64.0f))
@@ -2566,7 +2551,6 @@ void ad_WaterMove ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_WaterMove);
-	float t1;
 	// if (self.movetype == ad_MOVETYPE_NOCLIP) {
 	if (E (G->self)->movetype == qk::MOVETYPE_NOCLIP)
 	{
@@ -2599,8 +2583,7 @@ void ad_WaterMove ()
 			qc::sound (G->self, qk::CHAN_VOICE, qstr::player_gasp1_wav, 1.0f, qk::ATTN_NORM);
 		}
 		// self.ad_air_finished = time + ad_WATER_AIR;
-		t1 = QF (QCPP_ADDRESS (G->self, fld::ad_air_finished, 490770));
-		QCPP_STOREP (QI (t1), QI (G->time + qk::ad_WATER_AIR));
+		QSETF (G->self, fld::ad_air_finished, 490770, G->time + qk::ad_WATER_AIR);
 		// self.dmg = ad_map_hazarddmg_x;
 		game::self ().set (&qfields::dmg, G->ad_map_hazarddmg_x);
 		// else if (self.ad_air_finished < time) { // drown!
@@ -2620,8 +2603,7 @@ void ad_WaterMove ()
 			// ad_T_Damage (self, world, world, self.dmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->self, G->world, G->world, E (G->self)->dmg, qk::ad_DAMARMOR);
 			// self.ad_pain_finished = time + 1;
-			t1 = QF (QCPP_ADDRESS (G->self, fld::ad_pain_finished, 490797));
-			QCPP_STOREP (QI (t1), QI (G->time + 1.0f));
+			QSETF (G->self, fld::ad_pain_finished, 490797, G->time + 1.0f);
 		}
 		// if (!self.waterlevel) {
 	}
@@ -2718,11 +2700,10 @@ void ad_CheckWaterJump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CheckWaterJump);
-	glm::vec3 ad_start, ad_end;
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_start = self.origin;
-	ad_start = self->origin;
+	glm::vec3 ad_start = self->origin;
 	// ad_start_z = ad_start_z + 8;
 	ad_start.z = ad_start.z + 8.0f;
 	// v_forward_z = 0;
@@ -2730,7 +2711,7 @@ void ad_CheckWaterJump (Ent self)
 	// normalize(v_forward);
 	qbi::normalize (G->v_forward);
 	// ad_end = ad_start + v_forward*24;
-	ad_end = ad_start + (G->v_forward * 24.0f);
+	glm::vec3 ad_end = ad_start + (G->v_forward * 24.0f);
 	// traceline (ad_start, ad_end, ad_TRUE, self);
 	bi::traceline (ad_start, ad_end, 1.0f, self);
 	// if (trace_fraction < 1) { // solid at waist
@@ -2803,13 +2784,11 @@ void ad_ClientDeath ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ClientDeath);
-	float ad_forward;
-	glm::vec3 v0;
 	// if ((self.flags & ad_FL_ONGROUND)) {
 	if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
 		// ad_forward = vlen (self.velocity);
-		ad_forward = qbi::vlen (E (G->self)->velocity);
+		float ad_forward = qbi::vlen (E (G->self)->velocity);
 		// ad_forward = ad_forward - 20;
 		ad_forward = ad_forward - 20.0f;
 		// if (ad_forward <= 0)
@@ -2822,7 +2801,7 @@ void ad_ClientDeath ()
 		}
 		else
 		{
-			v0 = ad_forward * qbi::normalize (E (G->self)->velocity);
+			glm::vec3 v0 = ad_forward * qbi::normalize (E (G->self)->velocity);
 			game::self ().set (&qfields::velocity, v0);
 			// if (self.deadflag == ad_DEAD_DEAD) {
 		}
@@ -2858,12 +2837,10 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ClientObituary);
-	float ad_rnum;
 	int ad_clientstring = I (77227); // (read before written on a path: the VM's slot)
 	int ad_clientstring2 = I (77228); // (read before written on a path: the VM's slot)
-	int t1;
 	// ad_rnum = random();
-	ad_rnum = qbi::random ();
+	float ad_rnum = qbi::random ();
 	// if (ad_targ.flags & ad_FL_CLIENT) {
 	if ((float)((int)E (ad_targ)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -2904,8 +2881,7 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 			if (ad_targ == ad_attacker)
 			{
 				// ad_attacker.frags = ad_attacker.frags - 1;
-				t1 = QCPP_ADDRESS (ad_attacker, fld::frags, 491127);
-				QCPP_STOREP (t1, QI (E (ad_attacker)->frags - 1.0f));
+				QSETF (ad_attacker, fld::frags, 491127, E (ad_attacker)->frags - 1.0f);
 				// bprint (ad_targ.netname);
 				bi::bprint (E (ad_targ)->netname);
 				// if (ad_targ.weapon == 64 && ad_targ.waterlevel > 1) {
@@ -3065,8 +3041,7 @@ void ad_ClientObituary (Ent ad_targ, Ent ad_attacker)
 			return;
 		}
 		// ad_targ.frags = ad_targ.frags - 1;
-		t1 = QCPP_ADDRESS (ad_targ, fld::frags, 491246);
-		QCPP_STOREP (t1, QI (E (ad_targ)->frags - 1.0f));
+		QSETF (ad_targ, fld::frags, 491246, E (ad_targ)->frags - 1.0f);
 		// bprint (ad_targ.netname);
 		bi::bprint (E (ad_targ)->netname);
 		// if (ad_attacker.ad_bossflag > 0 || ad_attacker.flags & ad_FL_MONSTER) {

@@ -187,9 +187,8 @@ static void cu_army_run1_act (Ent)
 static void cu_army_atk8_act (Ent self)
 {
 	// void() cu_army_atk8 =[ $shoot8, cu_army_atk9 ] {cu_ai_face(); cu_ai_attack_finished (0.3 + random() + random());}
-	float t0;
 	qc::cu_ai_face (self);
-	t0 = 0.300000012f + qbi::random ();
+	float t0 = 0.300000012f + qbi::random ();
 	qc::cu_ai_attack_finished (self, t0 + qbi::random ());
 }
 
@@ -198,7 +197,6 @@ void cu_army_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_army_pain);
-	float cu_r;
 	// if (self.cu_pain_finished > time)
 	if (self->cu_pain_finished > G->time)
 	{
@@ -206,7 +204,7 @@ void cu_army_pain (Ent self, Ent, float)
 		return;
 	}
 	// cu_r = random();
-	cu_r = qbi::random ();
+	float cu_r = qbi::random ();
 	// if (cu_r < 0.2)
 	if (cu_r < 0.200000003f)
 	{
@@ -244,9 +242,8 @@ void cu_army_pain (Ent self, Ent, float)
 void cu_army_aim (Ent self)
 {
 	const FnFrame frame (fnum::cu_army_aim);
-	glm::vec3 v0;
 	// self.dest = cu_enemy_vispos() + cu_enemy_aim_vertical() - self.origin;
-	v0 = qc::cu_enemy_vispos (self);
+	glm::vec3 v0 = qc::cu_enemy_vispos (self);
 	v0 = v0 + qc::cu_enemy_aim_vertical (self);
 	self.set (&qfields::dest, v0 - self->origin);
 	// }
@@ -257,7 +254,6 @@ void cu_army_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_army_fire);
-	glm::vec3 cu_dir;
 	// cu_ai_face();
 	qc::cu_ai_face (game::self ());
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
@@ -265,7 +261,7 @@ void cu_army_fire ()
 	// sound (self, cu_CHAN_WEAPON, "soldier/sattck1.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::soldier_sattck1_wav, 1.0f, qk::ATTN_NORM);
 	// cu_dir = normalize (self.dest);
-	cu_dir = qbi::normalize (E (G->self)->dest);
+	glm::vec3 cu_dir = qbi::normalize (E (G->self)->dest);
 	// cu_ClearMultiDamage ();
 	qc::cu_ClearMultiDamage ();
 	// cu_FireBullets (4, cu_dir, '0.1 0.1 0');
@@ -280,7 +276,7 @@ float cu_SoldierCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SoldierCheckAttack);
-	float cu_chance, t0;
+	float cu_chance;
 	// if (time < self.cu_attack_finished)
 	if (G->time < self->cu_attack_finished)
 	{
@@ -328,7 +324,7 @@ float cu_SoldierCheckAttack (Ent self)
 		// self.cu_attack_state = cu_AS_MISSILE;
 		self.set (&qfields::cu_attack_state, qk::AS_MISSILE);
 		// cu_ai_attack_finished (1 + random() + random());
-		t0 = 1.0f + qbi::random ();
+		float t0 = 1.0f + qbi::random ();
 		qc::cu_ai_attack_finished (self, t0 + qbi::random ());
 		// return cu_TRUE;
 		return 1.0f;

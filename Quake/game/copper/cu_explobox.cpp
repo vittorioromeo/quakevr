@@ -62,9 +62,8 @@ void cu_explobox_respawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_explobox_respawn);
-	int cu_who;
 	// entity cu_who = cu_find_touching(cu_FALSE);
-	cu_who = qc::cu_find_touching (self, 0.0f).ofs ();
+	int cu_who = qc::cu_find_touching (self, 0.0f).ofs ();
 	// if (cu_who) // solid, can't respawn if blocked
 	if (cu_who)
 	{
@@ -104,7 +103,6 @@ void cu_explobox_respawn (Ent self)
 void cu_explobox_flicker (Ent self)
 {
 	const FnFrame frame (fnum::cu_explobox_flicker);
-	float t0;
 	// if (self.ltime >= self.cu_attack_finished)
 	if (self->ltime >= self->cu_attack_finished)
 	{
@@ -114,7 +112,7 @@ void cu_explobox_flicker (Ent self)
 		return;
 	}
 	// self.alpha = (3.5 - (self.cu_attack_finished - self.ltime)) / 8 + (1 - cu_mod(self.cu_attack_finished - self.ltime, 0.5)) * 0.2;
-	t0 = (3.5f - (self->cu_attack_finished - self->ltime)) / 8.0f;
+	float t0 = (3.5f - (self->cu_attack_finished - self->ltime)) / 8.0f;
 	self.set (&qfields::alpha, t0 + ((1.0f - qc::cu_mod (self->cu_attack_finished - self->ltime, 0.5f)) * 0.200000003f));
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
@@ -144,8 +142,6 @@ void cu_explobox_explode_go ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_explobox_explode_go);
-	float t90;
-	int cu_boom;
 	// self.takedamage = cu_DAMAGE_NO;
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	// self.classname = "explo_box";
@@ -155,7 +151,7 @@ void cu_explobox_explode_go ()
 	// self.health = 0; // ensure triggered exploboxes don't hurt themselves and loop again
 	game::self ().set (&qfields::health, 0.0f);
 	// entity cu_boom = spawn();
-	cu_boom = bi::spawn ().ofs ();
+	int cu_boom = bi::spawn ().ofs ();
 	// setorigin(cu_boom, cu_BoundsCenter(self));
 	bi::setorigin (Ent (cu_boom), qc::cu_BoundsCenter (G->self));
 	// cu_boom.deathtype = self.deathtype;
@@ -221,7 +217,7 @@ void cu_explobox_explode_go ()
 	// self.cu_attack_finished = self.ltime + self.wait;
 	game::self ().set (&qfields::cu_attack_finished, E (G->self)->ltime + E (G->self)->wait);
 	// self.nextthink = cu_max(self.ltime + 0.05, self.cu_attack_finished - 3.5);
-	t90 = qc::cu_max (E (G->self)->ltime + 0.0500000007f, E (G->self)->cu_attack_finished - 3.5f);
+	float t90 = qc::cu_max (E (G->self)->ltime + 0.0500000007f, E (G->self)->cu_attack_finished - 3.5f);
 	game::self ().set (&qfields::nextthink, t90);
 	// cu_playercount_convert(count);
 	qc::cu_playercount_convert (game::self (), fld::count);
@@ -407,9 +403,8 @@ void cu_explobox_drop (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_explobox_drop);
-	glm::vec3 cu_bottom;
 	// vector cu_bottom = self.origin + (self.mins + self.maxs) / 2;
-	cu_bottom = self->origin + ((self->mins + self->maxs) * 0.5f);
+	glm::vec3 cu_bottom = self->origin + ((self->mins + self->maxs) * 0.5f);
 	// cu_bottom_z = self.origin_z;
 	cu_bottom.z = self->origin.z;
 	// traceline(cu_bottom, cu_bottom + '0 0 -512', cu_TRUE, self);

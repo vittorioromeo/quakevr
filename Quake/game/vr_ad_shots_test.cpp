@@ -91,14 +91,12 @@ void AD_ShotsReport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ShotsReport);
-	float t0, t1;
-	int g_;
 	// entity g = self.enemy;
-	g_ = self->enemy.ofs ();
+	int g_ = self->enemy.ofs ();
 	// self.weapon, self.count, g.health, self.dmg - g.health, g.vr_headless,
-	t0 = self->dmg - E (g_)->health;
+	float t0 = self->dmg - E (g_)->health;
 	// (ragdolllimbs(g, 2) & 2047), g.vr_gib || g.ad_gibbed));
-	t1 = (float)((int)bi::ragdolllimbs (Ent (g_), 2.0f) & (int)2047.0f);
+	float t1 = (float)((int)bi::ragdolllimbs (Ent (g_), 2.0f) & (int)2047.0f);
 	bi::bprint (bi::sprintf (qstr::adshots_test_mode_g_region_g,
 	                         self->weapon,
 	                         self->count,
@@ -452,9 +450,6 @@ void AD_ShotsTest (float request, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ShotsTest);
-	float ad, corpse, playerSpeed, enemySpeed, pmul, emul, pok, eok, bat, t0;
-	int g_, r, shooter, shooter_77523, g__77524, rocket;
-	glm::vec3 at, v0;
 	// entity os = self;
 	// self = p;
 	const SelfScope selfScope (p);
@@ -462,17 +457,17 @@ void AD_ShotsTest (float request, Ent p)
 	if (request <= 57.0f)
 	{
 		// float ad = request == 50 || request == 51 || request == 54 || request == 55;
-		ad = (request == 50.0f) || (request == 51.0f) || (request == 54.0f) || (request == 55.0f);
+		float ad = (request == 50.0f) || (request == 51.0f) || (request == 54.0f) || (request == 55.0f);
 		// float corpse = request == 51 || request == 53 || request == 55 || request == 57;
-		corpse = (request == 51.0f) || (request == 53.0f) || (request == 55.0f) || (request == 57.0f);
+		float corpse = (request == 51.0f) || (request == 53.0f) || (request == 55.0f) || (request == 57.0f);
 		// vector at = p.origin + (corpse ? '200 0 0' : '200 0 80');
-		at = E (p)->origin + (corpse != 0.0f ? glm::vec3 (200.0f, 0.0f, 0.0f) : glm::vec3 (200.0f, 0.0f, 80.0f));
+		glm::vec3 at = E (p)->origin + (corpse != 0.0f ? glm::vec3 (200.0f, 0.0f, 0.0f) : glm::vec3 (200.0f, 0.0f, 80.0f));
 		// entity g = AD_TestSpawn("monster_army", ad ? ad_monster_army : monster_army, at);
-		g_ = qc::AD_TestSpawn (qstr::monster_army,
-		                       game::Fn (ad != 0.0f ? game::Fn (fnum::ad_monster_army).num ()
-		                                            : game::Fn (fnum::monster_army).num ()),
-		                       at)
-		         .ofs ();
+		int g_ = qc::AD_TestSpawn (qstr::monster_army,
+		                           game::Fn (ad != 0.0f ? game::Fn (fnum::ad_monster_army).num ()
+		                                                : game::Fn (fnum::monster_army).num ()),
+		                           at)
+		             .ofs ();
 		// if(g.mdl != "") setmodel(g, g.mdl);
 		if (QI (QCPP_SNE (E (g_)->mdl, qstr::empty)))
 		{
@@ -519,7 +514,7 @@ void AD_ShotsTest (float request, Ent p)
 		// setorigin(g, g.origin);
 		bi::setorigin (Ent (g_), E (g_)->origin);
 		// entity r = spawn();
-		r = bi::spawn ().ofs ();
+		int r = bi::spawn ().ofs ();
 		// r.enemy = g;
 		Ent (r).set (&qfields::enemy, Ent (g_));
 		// r.owner = p;
@@ -548,9 +543,9 @@ void AD_ShotsTest (float request, Ent p)
 		                    glm::vec3 (0.0f, 0.0f, 0.0f),
 		                    E (p)->origin + glm::vec3 (40.0f, 0.0f, 80.0f));
 		// float playerSpeed = vlen(ad_newmis.velocity);
-		playerSpeed = qbi::vlen (E (G->ad_newmis)->velocity);
+		float playerSpeed = qbi::vlen (E (G->ad_newmis)->velocity);
 		// entity shooter = spawn();
-		shooter = bi::spawn ().ofs ();
+		int shooter = bi::spawn ().ofs ();
 		// shooter.flags = FL_MONSTER;
 		Ent (shooter).set (&qfields::flags, qk::FL_MONSTER);
 		// self = shooter;
@@ -562,18 +557,19 @@ void AD_ShotsTest (float request, Ent p)
 		                     glm::vec3 (0.0f, 0.0f, 0.0f),
 		                     E (p)->origin + glm::vec3 (40.0f, 0.0f, 120.0f));
 		// float enemySpeed = vlen(ad_newmis.velocity);
-		enemySpeed = qbi::vlen (E (G->ad_newmis)->velocity);
+		float enemySpeed = qbi::vlen (E (G->ad_newmis)->velocity);
 		// bprint(sprintf("adshots-test: speeds player %.0f enemy %.0f\n", playerSpeed, enemySpeed));
 		bi::bprint (bi::sprintf (qstr::adshots_test_speeds_player_0f_enemy, playerSpeed, enemySpeed));
 		// float pmul = VR_AD_SHELL_FASTER * max(0.1, cvar_hget(cvarh_vr_ad_pellet_speed));
-		pmul = qc::projectile::pelletScale * qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_pellet_speed));
+		float pmul = qc::projectile::pelletScale * qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_pellet_speed));
 		// float emul = VR_AD_SHELL_FASTER * max(0.1, cvar_hget(cvarh_vr_ad_enemy_pellet_speed));
-		emul = qc::projectile::pelletScale * qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_enemy_pellet_speed));
+		float emul = qc::projectile::pelletScale *
+		             qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_enemy_pellet_speed));
 		// float pok = fabs(playerSpeed - ad_SPEED_PLAYERSG * pmul) <= 10 * pmul + 1;
-		pok = qbi::fabs (playerSpeed - (qk::ad_SPEED_PLAYERSG * pmul)) <= ((10.0f * pmul) + 1.0f);
+		float pok = qbi::fabs (playerSpeed - (qk::ad_SPEED_PLAYERSG * pmul)) <= ((10.0f * pmul) + 1.0f);
 		// float eok = fabs(enemySpeed - (ad_SPEED_MONSG + skill * ad_SPEED_MONSGMULT) * emul) <= 10 * emul + 1;
-		eok = qbi::fabs (enemySpeed - ((qk::ad_SPEED_MONSG + (G->skill * qk::ad_SPEED_MONSGMULT)) * emul)) <=
-		      ((10.0f * emul) + 1.0f);
+		float eok = qbi::fabs (enemySpeed - ((qk::ad_SPEED_MONSG + (G->skill * qk::ad_SPEED_MONSGMULT)) * emul)) <=
+		            ((10.0f * emul) + 1.0f);
 		// (pok && eok) ? "PASS" : "FAIL", playerSpeed, ad_SPEED_PLAYERSG, pmul, enemySpeed,
 		// ad_SPEED_MONSG + skill * ad_SPEED_MONSGMULT, emul));
 		bi::bprint (bi::sprintf (qstr::adshots_test_speed_s_player_0f,
@@ -591,7 +587,7 @@ void AD_ShotsTest (float request, Ent p)
 	}
 	else
 	{
-		shooter_77523 = bi::spawn ().ofs ();
+		int shooter_77523 = bi::spawn ().ofs ();
 		// shooter.flags = FL_MONSTER;
 		Ent (shooter_77523).set (&qfields::flags, qk::FL_MONSTER);
 		// shooter.enemy = p;
@@ -610,11 +606,11 @@ void AD_ShotsTest (float request, Ent p)
 			                       glm::vec3 (100.0f, 100.0f, 100.0f),
 			                       qk::ad_CT_PROJ_GLMON);
 			// entity g = ad_newmis;
-			g__77524 = G->ad_newmis.ofs ();
+			int g__77524 = G->ad_newmis.ofs ();
 			// g.model, g.vr_grenade, (g.flags & FL_FORCEGRABBABLE) != 0, g.vr_rigid, g.vr_shootnade,
-			t0 = (float)((int)E (g__77524)->flags & (int)qk::FL_FORCEGRABBABLE) != 0.0f;
+			float t0 = (float)((int)E (g__77524)->flags & (int)qk::FL_FORCEGRABBABLE) != 0.0f;
 			// drawnbounds(g, 1) - drawnbounds(g, 0)));
-			v0 = bi::drawnbounds (Ent (g__77524), 1.0f);
+			glm::vec3 v0 = bi::drawnbounds (Ent (g__77524), 1.0f);
 			v0 = v0 - bi::drawnbounds (Ent (g__77524), 0.0f);
 			bi::bprint (bi::sprintf (qstr::adshots_test_grenade_model_s_catch,
 			                         E (g__77524)->model.bits (),
@@ -628,7 +624,7 @@ void AD_ShotsTest (float request, Ent p)
 			// self = p;
 			G->self = p;
 			// float bat = VR_GrenShot_Damage(g, p, p, 10, TRUE);
-			bat = qc::VR_GrenShot_Damage (game::self (), Ent (g__77524), p, p, 10.0f, 1.0f);
+			float bat = qc::VR_GrenShot_Damage (game::self (), Ent (g__77524), p, p, 10.0f, 1.0f);
 			// bprint(sprintf("adshots-test: grenade bat %g speed %.1f spent %g\n", bat, vlen(g.velocity), g.vr_shot_off));
 			bi::bprint (bi::sprintf (qstr::adshots_test_grenade_bat_g_speed,
 			                         bat,
@@ -650,7 +646,7 @@ void AD_ShotsTest (float request, Ent p)
 			                       qk::ad_CT_PROJ_ARMY,
 			                       200.0f);
 			// entity rocket = ad_newmis;
-			rocket = G->ad_newmis.ofs ();
+			int rocket = G->ad_newmis.ofs ();
 			// rocket.vr_shootnade, rocket.vr_shot_radius, rocket.takedamage, rocket.ad_attack_rage));
 			bi::bprint (bi::sprintf (qstr::adshots_test_rocket_shoot_g_radius,
 			                         E (rocket)->vr_shootnade,
@@ -847,19 +843,17 @@ void AD_PelletMatTest (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_PelletMatTest);
-	int r;
-	glm::vec3 fw, rt, v0;
 	// VR_Test_BeginFlags("adpellets", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::adpellets, qk::VR_TEST_LOUD);
 	// makevectors('0 1 0' * p.angles_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	// vector fw = v_forward, rt = v_right;
-	fw = G->v_forward;
-	rt = G->v_right;
+	glm::vec3 fw = G->v_forward;
+	glm::vec3 rt = G->v_right;
 	// VR_FuelTank_TestWearer(p, WID_ADPYRO, 160);
 	qc::VR_FuelTank_TestWearer (p, WID_ADPYRO, 160.0f);
 	// adpellets_crate = AD_TestSpawn("vr_crate", vr_crate, p.origin + fw * 110 - rt * 70 + '0 0 -8');
-	v0 = E (p)->origin + (fw * 110.0f);
+	glm::vec3 v0 = E (p)->origin + (fw * 110.0f);
 	G->adpellets_crate = qc::AD_TestSpawn (qstr::vr_crate,
 	                                       game::Fn (fnum::vr_crate),
 	                                       (v0 - (rt * 70.0f)) + glm::vec3 (0.0f, 0.0f, -8.0f));
@@ -887,7 +881,7 @@ void AD_PelletMatTest (Ent p)
 	// setorigin(adpellets_grunt, adpellets_grunt.origin);
 	bi::setorigin (G->adpellets_grunt, E (G->adpellets_grunt)->origin);
 	// entity r = spawn();
-	r = bi::spawn ().ofs ();
+	int r = bi::spawn ().ofs ();
 	// r.owner = p;
 	Ent (r).set (&qfields::owner, p);
 	// r.think = AD_PelletMat_Step;

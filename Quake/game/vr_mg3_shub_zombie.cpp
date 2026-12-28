@@ -154,18 +154,13 @@ void MG3_SZombie_Raise ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_SZombie_Raise);
-	float count, pick;
-	int e, oldself;
 	// float count = 0;
-	count = 0.0f;
+	float count = 0.0f;
 	// entity e = find(world, classname, "monster_zombie");
-	e = bi::find (G->world, fld::classname, qstr::monster_zombie).ofs ();
+	int e = bi::find (G->world, fld::classname, qstr::monster_zombie).ofs ();
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(MG3_SZombie_Is(e)) count++;
 		if (qc::MG3_SZombie_Is (Ent (e)) != 0.0f)
 		{
@@ -192,11 +187,8 @@ void MG3_SZombie_Raise ()
 		return;
 	}
 	// while(e)
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(e.wait && (e.wait < time)) count++;
 		if (E (e)->wait && (E (e)->wait < G->time))
 		{
@@ -215,17 +207,14 @@ void MG3_SZombie_Raise ()
 		return;
 	}
 	// float pick = floor(random() * (count - 1) + 0.5);
-	pick = qbi::floor ((qbi::random () * (count - 1.0f)) + 0.5f);
+	float pick = qbi::floor ((qbi::random () * (count - 1.0f)) + 0.5f);
 	// e = find(world, classname, "info_szombie_spawn");
 	e = bi::find (G->world, fld::classname, qstr::info_szombie_spawn).ofs ();
 	// count = 0;
 	count = 0.0f;
 	// while(count != pick)
-	for (;;)
+	while (frame.turn () && (count != pick))
 	{
-		frame.loop ();
-		if (!(count != pick))
-			break;
 		// count++;
 		count = count + 1.0f;
 		// e = find(e, classname, "info_szombie_spawn");
@@ -241,7 +230,7 @@ void MG3_SZombie_Raise ()
 	// e.wait = time + 8;
 	Ent (e).set (&qfields::wait, G->time + 8.0f);
 	// entity oldself = self;
-	oldself = G->self.ofs ();
+	int oldself = G->self.ofs ();
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
 	// MG3_SZombie_Setup(e.origin);

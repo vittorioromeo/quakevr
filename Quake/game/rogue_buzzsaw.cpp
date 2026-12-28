@@ -93,7 +93,6 @@ void buzzsaw_fly (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::buzzsaw_fly);
-	glm::vec3 dir;
 	// if(self.pain_finished < time)
 	if (self->pain_finished < G->time)
 	{
@@ -103,7 +102,7 @@ void buzzsaw_fly (Ent self)
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 	}
 	// dir = self.goalentity.origin - self.origin;
-	dir = E (self->goalentity)->origin - self->origin;
+	glm::vec3 dir = E (self->goalentity)->origin - self->origin;
 	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
 	// dir = dir * self.speed;
@@ -122,7 +121,6 @@ void buzzsaw_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::buzzsaw_touch);
-	glm::vec3 sprayDir;
 	// if(isragdoll(other))
 	if (bi::isragdoll (G->other) != 0.0f)
 	{
@@ -143,7 +141,7 @@ void buzzsaw_touch ()
 		// T_Damage(other, self, self, self.currentammo);
 		qc::T_Damage (G->other, G->self, G->self, E (G->self)->currentammo);
 		// sprayDir = normalize(self.goalentity.origin - self.origin);
-		sprayDir = qbi::normalize (E (E (G->self)->goalentity)->origin - E (G->self)->origin);
+		glm::vec3 sprayDir = qbi::normalize (E (E (G->self)->goalentity)->origin - E (G->self)->origin);
 		// sprayDir = sprayDir * 200;
 		sprayDir = sprayDir * 200.0f;
 		// SpawnMeatSpray (self.origin, sprayDir);
@@ -161,17 +159,15 @@ float VR_Buzzsaw_Hit (Ent e, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Buzzsaw_Hit);
-	float alive, damage, piece;
 	int ternary, ternary_77510, ternary_77511;
-	glm::vec3 vel;
 	// float alive = e.health > 0;
-	alive = E (e)->health > 0.0f;
+	float alive = E (e)->health > 0.0f;
 	// vector vel = normalize(xAt - self.origin) * VR_BUZZ_FLING;
-	vel = qbi::normalize (xAt - E (G->self)->origin) * qk::VR_BUZZ_FLING;
+	glm::vec3 vel = qbi::normalize (xAt - E (G->self)->origin) * qk::VR_BUZZ_FLING;
 	// vel_z = vel_z + VR_BUZZ_FLING_UP;
 	vel.z = vel.z + qk::VR_BUZZ_FLING_UP;
 	// float damage = self.currentammo * VR_BUZZ_RAGDOLL_SCALE;
-	damage = E (G->self)->currentammo * qk::VR_BUZZ_RAGDOLL_SCALE;
+	float damage = E (G->self)->currentammo * qk::VR_BUZZ_RAGDOLL_SCALE;
 	// if(self.attack_finished < time)
 	if (E (G->self)->attack_finished < G->time)
 	{
@@ -185,7 +181,7 @@ float VR_Buzzsaw_Hit (Ent e, glm::vec3 xAt)
 	// SpawnBlood(xAt, vel * 0.2, damage);
 	qc::SpawnBlood (xAt, vel * 0.200000003f, damage);
 	// float piece = VR_Limb_RagdollHit(e, self, xAt, vel, damage, QVR_DECAP_SAW);
-	piece = qc::VR_Limb_RagdollHit (e, G->self, xAt, vel, damage, qk::QVR_DECAP_SAW);
+	float piece = qc::VR_Limb_RagdollHit (e, G->self, xAt, vel, damage, qk::QVR_DECAP_SAW);
 	// alive ? "alive" : "corpse", xAt, piece < 0 ? "its torso" : (piece == 0 ? "its head" : sprintf("limb %g", piece)),
 	if (alive != 0.0f)
 	{
@@ -231,22 +227,16 @@ void VR_Buzzsaw_Ragdolls ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Buzzsaw_Ragdolls);
 	float t1 = F (86279); // (read before written on a path: the VM's slot)
-	float alive, struck, torso, part, t0;
-	int e;
-	glm::vec3 lo, hi, torsoAt, at;
 	// vector lo = self.absmin - VR_BUZZ_GROW * '1 1 1';
-	lo = E (G->self)->absmin - glm::vec3 (2.0f, 2.0f, 2.0f);
+	glm::vec3 lo = E (G->self)->absmin - glm::vec3 (2.0f, 2.0f, 2.0f);
 	// vector hi = self.absmax + VR_BUZZ_GROW * '1 1 1';
-	hi = E (G->self)->absmax + glm::vec3 (2.0f, 2.0f, 2.0f);
+	glm::vec3 hi = E (G->self)->absmax + glm::vec3 (2.0f, 2.0f, 2.0f);
 	// for(entity e = ragdollinbox(lo, hi, world); e != world; e = ragdollinbox(lo, hi, e))
-	e = bi::ragdollinbox (lo, hi, G->world).ofs ();
-	for (;;)
+	int e = bi::ragdollinbox (lo, hi, G->world).ofs ();
+	while (frame.turn () && (e != G->world.ofs ()))
 	{
-		frame.loop ();
-		if (!(e != G->world.ofs ()))
-			break;
 		// if(e.vr_buzz_next > time || !e.takedamage)
-		t0 = E (e)->vr_buzz_next > G->time;
+		float t0 = E (e)->vr_buzz_next > G->time;
 		if (!QI (t0))
 		{
 			t1 = !E (e)->takedamage;
@@ -260,18 +250,17 @@ void VR_Buzzsaw_Ragdolls ()
 		{
 			Ent (e).set (&qfields::vr_buzz_next, G->time + qk::VR_BUZZ_GAP);
 			// float alive = e.health > 0;
-			alive = E (e)->health > 0.0f;
+			float alive = E (e)->health > 0.0f;
 			// float struck = FALSE;
-			struck = 0.0f;
+			float struck = 0.0f;
 			// float torso = FALSE;
-			torso = 0.0f;
+			float torso = 0.0f;
 			// vector torsoAt = '0 0 0';
-			torsoAt = glm::vec3 (0.0f, 0.0f, 0.0f);
+			glm::vec3 torsoAt = glm::vec3 (0.0f, 0.0f, 0.0f);
 			// for(float part = ragdollboxpart(e, lo, hi, -1); part >= 0 && isragdoll(e); part = ragdollboxpart(e, lo, hi, part))
-			part = bi::ragdollboxpart (Ent (e), lo, hi, -1.0f);
-			for (;;)
+			float part = bi::ragdollboxpart (Ent (e), lo, hi, -1.0f);
+			while (frame.turn ())
 			{
-				frame.loop ();
 				t0 = part >= 0.0f;
 				if (QI (t0))
 				{
@@ -280,7 +269,7 @@ void VR_Buzzsaw_Ragdolls ()
 				if (!(t0 && F (OFS_RETURN)))
 					break;
 				// vector at = trace_endpos;
-				at = G->trace_endpos;
+				glm::vec3 at = G->trace_endpos;
 				// if(VR_Limb_RagdollPiece(e, at) < 0)
 				t0 = qc::VR_Limb_RagdollPiece (Ent (e), at) < 0.0f;
 				if (QI (t0))
@@ -335,7 +324,6 @@ void VR_Buzzsaw_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Buzzsaw_Frame);
-	int oself, saw;
 	// if(!vr_buzzsaws)
 	if (!QI (G->vr_buzzsaws))
 	{
@@ -343,14 +331,11 @@ void VR_Buzzsaw_Frame ()
 		return;
 	}
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// for(entity saw = find(world, classname, "buzzsaw"); saw; saw = find(saw, classname, "buzzsaw"))
-	saw = bi::find (G->world, fld::classname, qstr::buzzsaw).ofs ();
-	for (;;)
+	int saw = bi::find (G->world, fld::classname, qstr::buzzsaw).ofs ();
+	while (frame.turn () && saw)
 	{
-		frame.loop ();
-		if (!saw)
-			break;
 		// if(saw.touch == buzzsaw_touch)
 		if (E (saw)->touch == game::Fn (fnum::buzzsaw_touch))
 		{
@@ -520,19 +505,15 @@ void VR_Buzzsaw_Test ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Buzzsaw_Test);
-	float bestDist, oldLive;
-	int best, e, saw, oself, ternary;
+	int ternary;
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestDist = 999999;
-	bestDist = 999999.0f;
+	float bestDist = 999999.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	int e = bi::nextent (G->world).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if(isragdoll(e) && vlen(e.origin - self.origin) < bestDist)
 		if (bi::isragdoll (Ent (e)) && (qbi::vlen (E (e)->origin - E (G->self)->origin) < bestDist))
 		{
@@ -553,7 +534,7 @@ void VR_Buzzsaw_Test ()
 		return;
 	}
 	// entity saw = spawn();
-	saw = bi::spawn ().ofs ();
+	int saw = bi::spawn ().ofs ();
 	// saw.classname = "buzzsaw";
 	Ent (saw).set (&qfields::classname, qstr::buzzsaw);
 	// saw.angles = '0 0 0';
@@ -563,9 +544,9 @@ void VR_Buzzsaw_Test ()
 	// setorigin(saw, best.origin);
 	bi::setorigin (Ent (saw), E (best)->origin);
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// float oldLive = vr_spawn_live;
-	oldLive = G->vr_spawn_live;
+	float oldLive = G->vr_spawn_live;
 	// vr_spawn_live = TRUE; // (its yaw snapped to the nearest axis)
 	G->vr_spawn_live = 1.0f;
 	// self = saw;

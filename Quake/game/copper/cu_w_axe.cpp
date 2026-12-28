@@ -82,9 +82,8 @@ void cu_W_AxeCycle (float cu_foff)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_AxeCycle);
-	float t90;
 	// self.weaponframe = cu_min(57, self.weaponframe + cu_foff);
-	t90 = qc::cu_min (57.0f, E (G->self)->weaponframe + cu_foff);
+	float t90 = qc::cu_min (57.0f, E (G->self)->weaponframe + cu_foff);
 	game::self ().set (&qfields::weaponframe, t90);
 	// if (self.cu_attack_finished <= time)
 	if (E (G->self)->cu_attack_finished <= G->time)
@@ -162,9 +161,6 @@ void cu_W_FireAxe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_FireAxe);
-	float t90;
-	int t2;
-	glm::vec3 cu_source, cu_org, cu_toss;
 	// if (self.health <= 0)
 	if (E (G->self)->health <= 0.0f)
 	{
@@ -174,7 +170,7 @@ void cu_W_FireAxe ()
 	// makevectors (self.v_angle);
 	bi::makevectors (E (G->self)->v_angle);
 	// cu_source = self.origin + self.view_ofs;//'0 0 16';
-	cu_source = E (G->self)->origin + E (G->self)->view_ofs;
+	glm::vec3 cu_source = E (G->self)->origin + E (G->self)->view_ofs;
 	// cu_traceline2(cu_source, cu_source + v_forward * (64), self, 0);
 	qc::cu_traceline2 (cu_source, cu_source + (G->v_forward * 64.0f), G->self, 0.0f);
 	// if (trace_ent == self)
@@ -192,13 +188,15 @@ void cu_W_FireAxe ()
 	// self.cu_show_hostile = time + 1; // wake monsters up
 	game::self ().set (&qfields::cu_show_hostile, G->time + 1.0f);
 	// cu_org = trace_endpos - v_forward*4;
-	cu_org = G->trace_endpos - (G->v_forward * 4.0f);
+	glm::vec3 cu_org = G->trace_endpos - (G->v_forward * 4.0f);
 	// if (trace_ent.takedamage)
 	if (E (G->trace_ent)->takedamage != 0.0f)
 	{
 		// trace_ent.cu_customflags = trace_ent.cu_customflags | cu_CFL_AXEHITME;
-		t2 = QCPP_ADDRESS (G->trace_ent, fld::cu_customflags, 793031);
-		QCPP_STOREP (t2, QI ((float)((int)E (G->trace_ent)->cu_customflags | (int)qk::cu_CFL_AXEHITME)));
+		QSETF (G->trace_ent,
+		       fld::cu_customflags,
+		       793031,
+		       (float)((int)E (G->trace_ent)->cu_customflags | (int)qk::cu_CFL_AXEHITME));
 		// cu_SpawnBlood (cu_org, '0 0 0', 20);
 		qc::cu_SpawnBlood (cu_org, glm::vec3 (0.0f, 0.0f, 0.0f), 20.0f);
 		// cu_T_Damage (trace_ent, self, self, 24, cu_DMGTYPE_MELEE);
@@ -235,7 +233,7 @@ void cu_W_FireAxe ()
 			return;
 		}
 		// cu_toss = v_forward;
-		cu_toss = G->v_forward;
+		glm::vec3 cu_toss = G->v_forward;
 		// cu_toss_z = 0;
 		cu_toss.z = 0.0f;
 		// cu_toss = normalize(cu_toss) * 400;
@@ -247,7 +245,7 @@ void cu_W_FireAxe ()
 		// trace_ent.velocity = cu_toss;
 		G->trace_ent.set (&qfields::velocity, cu_toss);
 		// trace_ent.flags = cu_not(trace_ent.flags, cu_FL_ONGROUND);
-		t90 = qc::cu_not (E (G->trace_ent)->flags, qk::FL_ONGROUND);
+		float t90 = qc::cu_not (E (G->trace_ent)->flags, qk::FL_ONGROUND);
 		G->trace_ent.set (&qfields::flags, t90);
 		// }
 		return;

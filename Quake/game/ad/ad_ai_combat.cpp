@@ -132,14 +132,12 @@ void ad_Killed (Ent ad_targ, Ent ad_attacker)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Killed);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t2;
-	int t0;
 	// ad_oself = self; self = ad_targ;
 	const SelfScope selfScope (ad_targ);
 	// self.ad_activate = ad_attacker;  // Always keep track of what did damage
 	game::self ().set (&qfields::ad_activate, ad_attacker);
 	// if (self.movetype == ad_MOVETYPE_PUSH || (self.movetype == ad_MOVETYPE_NONE && !(self.flags & ad_FL_MONSTER)) ||
-	t0 = QI (E (G->self)->movetype == qk::MOVETYPE_PUSH);
+	int t0 = QI (E (G->self)->movetype == qk::MOVETYPE_PUSH);
 	if (!t0)
 	{
 		t1 = (E (G->self)->movetype == qk::MOVETYPE_NONE) && !(float)((int)E (G->self)->flags & (int)qk::FL_MONSTER);
@@ -164,7 +162,7 @@ void ad_Killed (Ent ad_targ, Ent ad_attacker)
 		if (t0)
 		{
 			t1 = (float)((int)E (G->self)->flags & (int)qk::FL_MONSTER);
-			t2 = t1 != 0.0f;
+			float t2 = t1 != 0.0f;
 			if (!QI (t2))
 			{
 				t2 = (float)((int)E (G->self)->flags & (int)qk::FL_CLIENT);
@@ -245,13 +243,10 @@ void ad_Killed (Ent ad_targ, Ent ad_attacker)
 // ad/ad_ai_combat.qc:116
 void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damage, float ad_checkarmor)
 {
-	int t90;
 	QVR_TRACY_SCOPE (tracyZone, "game: ad_T_Damage");
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_T_Damage);
-	float ad_save, ad_take, ad_flinch, ad_noarmordmg, t0, t1;
-	int ad_oldself;
-	glm::vec3 ad_dir, v0;
+	float ad_take, ad_flinch, ad_noarmordmg;
 	// if (VR_AD_DamageOurs(ad_targ, ad_inflictor, ad_attacker, ad_damage, ad_checkarmor)) return;
 	if (qc::VR_AD_DamageOurs (ad_targ, ad_inflictor, ad_attacker, ad_damage, ad_checkarmor) != 0.0f)
 	{
@@ -322,8 +317,8 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 		}
 		// if (ad_attacker.ad_infightextra && ad_targ.flags & ad_FL_MONSTER)
 	}
-	t0 = E (ad_attacker)->ad_infightextra;
-	t1 = t0 != 0.0f;
+	float t0 = E (ad_attacker)->ad_infightextra;
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = (float)((int)E (ad_targ)->flags & (int)qk::FL_MONSTER);
@@ -342,10 +337,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 		    (qbi::random () < 0.200000003f))
 		{
 			// ad_attacker.ad_plasma_burn = time + 4 + random()*4;
-			t0 = G->time + 4.0f;
-			t0 = t0 + (qbi::random () * 4.0f);
-			t1 = QF (QCPP_ADDRESS (ad_attacker, fld::ad_plasma_burn, 472384));
-			QCPP_STOREP (QI (t1), QI (t0));
+			QSETF (ad_attacker, fld::ad_plasma_burn, 472384, (G->time + 4.0f) + (qbi::random () * 4.0f));
 			// if (ad_attacker.super_damage_finished == 0)
 			if (E (ad_attacker)->super_damage_finished == 0.0f)
 			{
@@ -353,7 +345,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 				ad_damage = E (ad_targ)->health - E (ad_targ)->ad_gibhealth;
 			}
 			// ad_particle_explode(ad_targ.origin-'0 0 16', 50+random()*50, 2, ad_PARTICLE_BURST_BLUE, ad_PARTICLE_BURST_UPWARD);
-			v0 = E (ad_targ)->origin - glm::vec3 (0.0f, 0.0f, 16.0f);
+			glm::vec3 v0 = E (ad_targ)->origin - glm::vec3 (0.0f, 0.0f, 16.0f);
 			qc::ad_particle_explode (game::self (),
 			                         v0,
 			                         50.0f + (qbi::random () * 50.0f),
@@ -412,7 +404,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 		ad_noarmordmg = 1.0f;
 	}
 	// ad_save = 0;
-	ad_save = 0.0f;
+	float ad_save = 0.0f;
 	// if (ad_checkarmor == ad_DAMARMOR || ad_checkarmor == ad_DAMSPLASH) {
 	if ((ad_checkarmor == qk::ad_DAMARMOR) || (ad_checkarmor == qk::ad_DAMSPLASH))
 	{
@@ -429,16 +421,13 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 				// ad_targ.armortype = 0; // lost all armor
 				ad_targ.set (&qfields::armortype, 0.0f);
 				// ad_targ.items = ad_targ.items - (ad_targ.items & (ad_IT_ARMOR1 | ad_IT_ARMOR2 | ad_IT_ARMOR3));
-				t0 = E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)57344.0f);
-				t1 = QF (QCPP_ADDRESS (ad_targ, fld::items, 472485));
-				QCPP_STOREP (QI (t1), QI (t0));
+				QSETF (ad_targ, fld::items, 472485, E (ad_targ)->items - (float)((int)E (ad_targ)->items & (int)57344.0f));
 			}
 			// if (ad_noarmordmg == ad_FALSE) ad_targ.armorvalue = ad_targ.armorvalue - ad_save;
 		}
 		if (ad_noarmordmg == 0.0f)
 		{
-			t1 = QF (QCPP_ADDRESS (ad_targ, fld::armorvalue, 472491));
-			QCPP_STOREP (QI (t1), QI (E (ad_targ)->armorvalue - ad_save));
+			QSETF (ad_targ, fld::armorvalue, 472491, E (ad_targ)->armorvalue - ad_save);
 		}
 		// ad_take = ceil(ad_damage-ad_save);
 		ad_take = qbi::ceil (ad_damage - ad_save);
@@ -454,8 +443,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 		// ad_targ.dmg_take = ad_targ.dmg_take + ad_take;
 		ad_targ.set (&qfields::dmg_take, E (ad_targ)->dmg_take + ad_take);
 		// ad_targ.dmg_save = ad_targ.dmg_save + ad_save;
-		t1 = QF (QCPP_ADDRESS (ad_targ, fld::dmg_save, 472508));
-		QCPP_STOREP (QI (t1), QI (E (ad_targ)->dmg_save + ad_save));
+		QSETF (ad_targ, fld::dmg_save, 472508, E (ad_targ)->dmg_save + ad_save);
 		// ad_targ.dmg_inflictor = ad_inflictor;
 		ad_targ.set (&qfields::dmg_inflictor, ad_inflictor);
 	}
@@ -463,7 +451,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 	if ((ad_inflictor != G->world) && (E (ad_targ)->movetype == qk::MOVETYPE_WALK))
 	{
 		// ad_dir = ad_targ.origin - (ad_inflictor.absmin + ad_inflictor.absmax) * 0.5;
-		ad_dir = E (ad_targ)->origin - ((E (ad_inflictor)->absmin + E (ad_inflictor)->absmax) * 0.5f);
+		glm::vec3 ad_dir = E (ad_targ)->origin - ((E (ad_inflictor)->absmin + E (ad_inflictor)->absmax) * 0.5f);
 		// ad_dir = normalize(ad_dir);
 		ad_dir = qbi::normalize (ad_dir);
 		// ad_targ.velocity = ad_targ.velocity + ad_dir*ad_damage*8;
@@ -618,7 +606,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 		return;
 	}
 	// ad_oldself = self;
-	ad_oldself = G->self.ofs ();
+	int ad_oldself = G->self.ofs ();
 	// self = ad_targ;
 	G->self = ad_targ;
 	// if ( (self.flags & ad_FL_MONSTER) && ad_attacker != world) {
@@ -685,7 +673,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 					// if (ad_SUB_flagsEnemyTarget(ad_FL_CLIENT)) self.ad_oldenemy = ad_SUB_entEnemyTarget();
 					if (qc::ad_SUB_flagsEnemyTarget (game::self (), qk::FL_CLIENT) != 0.0f)
 					{
-						t90 = qc::ad_SUB_entEnemyTarget (game::self ()).ofs ();
+						int t90 = qc::ad_SUB_entEnemyTarget (game::self ()).ofs ();
 						game::self ().set (&qfields::ad_oldenemy, Ent (t90));
 					}
 					// if (self.enemy.ad_classtype == ad_CT_ENEMYTARGET) ad_SUB_switchEnemyTarget();
@@ -775,8 +763,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 	if (t0 && t1)
 	{
 		// self.ad_pain_finstate = self.ad_pain_finished;
-		t1 = QF (QCPP_ADDRESS (G->self, fld::ad_pain_finstate, 472833));
-		QCPP_STOREP (QI (t1), QI (E (G->self)->ad_pain_finished));
+		QSETF (G->self, fld::ad_pain_finstate, 472833, E (G->self)->ad_pain_finished);
 		// if (ad_inflictor.ad_classgroup == ad_CG_PROJSHELLS && ad_targ.ad_classgroup != ad_CG_ZOMBIE) {
 		if (E (ad_inflictor)->ad_classgroup == qk::ad_CG_PROJSHELLS && E (ad_targ)->ad_classgroup != qk::ad_CG_ZOMBIE)
 		{
@@ -828,8 +815,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 			}
 			if ((G->ad_skill == qk::ad_SKILL_NIGHTMARE) && (E (ad_targ)->ad_classgroup != qk::ad_CG_ZOMBIE))
 			{
-				t1 = QF (QCPP_ADDRESS (G->self, fld::ad_pain_finished, 472897));
-				QCPP_STOREP (QI (t1), QI (G->time + 5.0f));
+				QSETF (G->self, fld::ad_pain_finished, 472897, G->time + 5.0f);
 			}
 			// if (self.watertype == ad_CONTENT_SLIME || self.watertype == ad_CONTENT_LAVA)
 			if (E (G->self)->watertype == qk::CONTENT_SLIME || E (G->self)->watertype == qk::CONTENT_LAVA)
@@ -850,9 +836,7 @@ void ad_T_RadiusDamage (Ent ad_inflictor, Ent ad_attacker, float ad_damage, Ent 
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_T_RadiusDamage);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float ad_points, t0;
-	int ad_head;
-	glm::vec3 ad_org, ad_imporg;
+	glm::vec3 ad_imporg;
 	// if (ad_attacker.ad_noradiusdmg) return;
 	if (E (ad_attacker)->ad_noradiusdmg != 0.0f)
 	{
@@ -891,18 +875,15 @@ void ad_T_RadiusDamage (Ent ad_inflictor, Ent ad_attacker, float ad_damage, Ent 
 	}
 	// ad_head = findradius(ad_imporg, ad_damage+40);
 	RadiusList victims (ad_imporg, ad_damage + 40.0f); // (listed first: a victim's own blast links .chain anew)
-	ad_head = victims.next ();
+	int ad_head = victims.next ();
 	// while (ad_head) {
-	for (;;)
+	while (frame.turn () && ad_head)
 	{
-		frame.loop ();
-		if (!ad_head)
-			break;
 		// if (ad_head != ad_ignore) {
 		if (ad_head != ad_ignore.ofs ())
 		{
 			// if (ad_checkclass == ad_IGNORECLASS && ad_head.ad_classtype == ad_ignore.ad_classtype) { }
-			t0 = ad_checkclass == qk::ad_IGNORECLASS;
+			float t0 = ad_checkclass == qk::ad_IGNORECLASS;
 			if (QI (t0))
 			{
 				t1 = E (ad_head)->ad_classtype == E (ad_ignore)->ad_classtype;
@@ -939,9 +920,9 @@ void ad_T_RadiusDamage (Ent ad_inflictor, Ent ad_attacker, float ad_damage, Ent 
 						if (t0 && t1)
 						{
 							// ad_org = ad_head.origin + (ad_head.mins + ad_head.maxs)*0.5;
-							ad_org = E (ad_head)->origin + ((E (ad_head)->mins + E (ad_head)->maxs) * 0.5f);
+							glm::vec3 ad_org = E (ad_head)->origin + ((E (ad_head)->mins + E (ad_head)->maxs) * 0.5f);
 							// ad_points = 0.5*vlen (ad_imporg - ad_org);
-							ad_points = 0.5f * qbi::vlen (ad_imporg - ad_org);
+							float ad_points = 0.5f * qbi::vlen (ad_imporg - ad_org);
 							// if (ad_points < 0) ad_points = 0;
 							if (ad_points < 0.0f)
 							{

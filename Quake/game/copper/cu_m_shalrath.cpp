@@ -281,15 +281,14 @@ glm::vec3 cu_ShalTurnToward (Ent self, glm::vec3 cu_targ, float cu_turnrate)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ShalTurnToward);
-	glm::vec3 cu_vel, cu_aimdir, cu_temp, cu_temp2, cu_out;
 	// cu_temp = cu_targ + '0 0 10';
-	cu_temp = cu_targ + glm::vec3 (0.0f, 0.0f, 10.0f);
+	glm::vec3 cu_temp = cu_targ + glm::vec3 (0.0f, 0.0f, 10.0f);
 	// cu_aimdir = cu_temp - self.origin;
-	cu_aimdir = cu_temp - self->origin;
+	glm::vec3 cu_aimdir = cu_temp - self->origin;
 	// cu_aimdir = normalize(cu_aimdir);
 	cu_aimdir = qbi::normalize (cu_aimdir);
 	// cu_vel = normalize(self.velocity);
-	cu_vel = qbi::normalize (self->velocity);
+	glm::vec3 cu_vel = qbi::normalize (self->velocity);
 	// cu_temp = cu_CrossProduct(cu_vel, cu_aimdir);
 	cu_temp = qc::cu_CrossProduct (cu_vel, cu_aimdir);
 	// if (fabs(cu_temp_z) > 0.92)
@@ -301,9 +300,9 @@ glm::vec3 cu_ShalTurnToward (Ent self, glm::vec3 cu_targ, float cu_turnrate)
 		cu_temp = qbi::normalize (cu_temp);
 	}
 	// cu_out = cu_rotateVectorAround(cu_vel, cu_temp, cu_turnrate * cu_SHAL_BALL_THINK_RATE);
-	cu_out = qc::cu_rotateVectorAround (cu_vel, cu_temp, cu_turnrate * qk::cu_SHAL_BALL_THINK_RATE);
+	glm::vec3 cu_out = qc::cu_rotateVectorAround (cu_vel, cu_temp, cu_turnrate * qk::cu_SHAL_BALL_THINK_RATE);
 	// cu_temp2 = cu_CrossProduct(cu_out, cu_aimdir);
-	cu_temp2 = qc::cu_CrossProduct (cu_out, cu_aimdir);
+	glm::vec3 cu_temp2 = qc::cu_CrossProduct (cu_out, cu_aimdir);
 	// if ((cu_temp * cu_temp2) < 0)
 	if (qdot (cu_temp, cu_temp2) < 0.0f)
 	{
@@ -319,11 +318,8 @@ void cu_ShalHome ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ShalHome);
-	float t91, t92;
-	int t90;
-	float cu_dist, cu_rate, cu_dot, t0;
+	float t0;
 	int t1;
-	glm::vec3 v0;
 	// if (self.cu_lifetime_finished < time)
 	if (E (G->self)->cu_lifetime_finished < G->time)
 	{
@@ -353,7 +349,7 @@ void cu_ShalHome ()
 			// self.deadflag = cu_TRUE;
 			game::self ().set (&qfields::deadflag, 1.0f);
 			// setmodel(self, VR_ModelOr("progs/v_spike2.mdl", "progs/v_spike.mdl")); // stop sparkling
-			t90 = qc::VR_ModelOr (qstr::progs_v_spike2_mdl, qstr::progs_v_spike_mdl).id ();
+			int t90 = qc::VR_ModelOr (qstr::progs_v_spike2_mdl, qstr::progs_v_spike_mdl).id ();
 			bi::setmodel (G->self, Str (t90));
 			// setsize(self, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
 			bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
@@ -364,17 +360,17 @@ void cu_ShalHome ()
 	// self.nextthink = time + cu_SHAL_BALL_THINK_RATE;
 	game::self ().set (&qfields::nextthink, G->time + qk::cu_SHAL_BALL_THINK_RATE);
 	// cu_rate = cu_SHAL_BALL_TURN_RATE;
-	cu_rate = qk::cu_SHAL_BALL_TURN_RATE;
+	float cu_rate = qk::cu_SHAL_BALL_TURN_RATE;
 	// cu_dot = normalize(self.velocity) * normalize(self.enemy.origin - self.origin);
 	QSETV (OFS_RETURN, qbi::normalize (E (G->self)->velocity));
 	QSETV (OFS_PARM0, E (E (G->self)->enemy)->origin - E (G->self)->origin);
-	v0 = QV (OFS_RETURN);
+	glm::vec3 v0 = QV (OFS_RETURN);
 	QCPP_BUILTIN (825545, 1, 8); // normalize
-	cu_dot = qdot (v0, QV (OFS_RETURN));
+	float cu_dot = qdot (v0, QV (OFS_RETURN));
 	// self.owner = self.cu_trueowner;
 	game::self ().set (&qfields::owner, E (G->self)->cu_trueowner);
 	// cu_dist = vlen(self.enemy.origin - self.origin);
-	cu_dist = qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin);
+	float cu_dist = qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin);
 	// cu_dist = cu_saturate( (cu_dist-200) / 600 );
 	cu_dist = qc::cu_saturate ((cu_dist + -200.0f) / 600.0f);
 	// if (cu_skill < 3)
@@ -418,7 +414,7 @@ void cu_ShalHome ()
 		// self.velocity += cu_Vector(cu_crandom(),cu_crandom(),cu_crandom()) * 16;
 		t0 = qc::cu_crandom ();
 		t1 = QI (qc::cu_crandom ());
-		t91 = qc::cu_crandom ();
+		float t91 = qc::cu_crandom ();
 		v0 = qc::cu_Vector (t0, QF (t1), t91) * 16.0f;
 		game::self ().set (&qfields::velocity, E (G->self)->velocity + v0);
 		// else
@@ -469,7 +465,7 @@ void cu_ShalHome ()
 		// self.velocity += cu_Vector(cu_crandom(),cu_crandom(),cu_crandom()) * 16;
 		t0 = qc::cu_crandom ();
 		t1 = QI (qc::cu_crandom ());
-		t92 = qc::cu_crandom ();
+		float t92 = qc::cu_crandom ();
 		v0 = qc::cu_Vector (t0, QF (t1), t92) * 16.0f;
 		game::self ().set (&qfields::velocity, E (G->self)->velocity + v0);
 		// self.cu_oldvelocity = self.velocity;
@@ -483,8 +479,6 @@ void cu_ShalMissile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ShalMissile);
-	int cu_missile;
-	glm::vec3 cu_dir, v0;
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, cu_CHAN_WEAPON, "shalrath/attack2.wav", 1, cu_ATTN_NORM);
@@ -492,9 +486,9 @@ void cu_ShalMissile (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// cu_dir = (cu_enemy_vispos() + '0 0 10') - self.origin + cu_enemy_aim_vertical();
-	v0 = qc::cu_enemy_vispos (self) + glm::vec3 (0.0f, 0.0f, 10.0f);
+	glm::vec3 v0 = qc::cu_enemy_vispos (self) + glm::vec3 (0.0f, 0.0f, 10.0f);
 	v0 = v0 - self->origin;
-	cu_dir = v0 + qc::cu_enemy_aim_vertical (self);
+	glm::vec3 cu_dir = v0 + qc::cu_enemy_aim_vertical (self);
 	// cu_dir = normalize(cu_dir);
 	cu_dir = qbi::normalize (cu_dir);
 	// if (cu_angledif(self.ideal_yaw, self.angles_y) > 80)
@@ -509,7 +503,7 @@ void cu_ShalMissile (Ent self)
 	}
 	// cu_missile = cu_launch_projectile(self.origin + '0 0 10' + v_forward * 16, cu_dir * cu_SHAL_BALL_VEL, "voreball");
 	v0 = (self->origin + glm::vec3 (0.0f, 0.0f, 10.0f)) + (G->v_forward * 16.0f);
-	cu_missile = qc::cu_launch_projectile (self, v0, cu_dir * qk::cu_SHAL_BALL_VEL, qstr::voreball).ofs ();
+	int cu_missile = qc::cu_launch_projectile (self, v0, cu_dir * qk::cu_SHAL_BALL_VEL, qstr::voreball).ofs ();
 	// cu_SUB_ChangeModel (cu_missile, "progs/v_spike.mdl");
 	qc::cu_SUB_ChangeModel (Ent (cu_missile), qstr::progs_v_spike_mdl);
 	// cu_missile.avelocity = '300 300 300';

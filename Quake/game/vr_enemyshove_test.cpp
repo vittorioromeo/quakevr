@@ -45,16 +45,13 @@ namespace qc
 void VR_EnemyShove_TestShoveNearest ()
 {
 	QCPP_ENTERF (2038);
-	float bestDist, t0;
-	int best, e;
-	glm::vec3 dir;
 	// entity best = world;
-	best = G->world.ofs ();
+	int best = G->world.ofs ();
 	// float bestDist = 200;
-	bestDist = 200.0f;
+	float bestDist = 200.0f;
 	// entity e = findradius(self.origin, 200);
 	RadiusList inRange (E (G->self)->origin, 200.0f);
-	e = inRange.next ();
+	int e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -62,7 +59,7 @@ void VR_EnemyShove_TestShoveNearest ()
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && vlen(e.origin - self.origin) < bestDist)
-		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
+		float t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		if (t0 && (t0 != 0.0f) && (E (e)->health > 0.0f) && (qbi::vlen (E (e)->origin - E (G->self)->origin) < bestDist))
 		{
 			// best = e;
@@ -84,7 +81,7 @@ void VR_EnemyShove_TestShoveNearest ()
 		return;
 	}
 	// vector dir = best.origin - self.origin;
-	dir = E (best)->origin - E (G->self)->origin;
+	glm::vec3 dir = E (best)->origin - E (G->self)->origin;
 	// dir_z = 0;
 	dir.z = 0.0f;
 	// vr_bash_exhaust_dmg = 0;
@@ -105,9 +102,8 @@ void VR_Climb_TestBlastGo ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Climb_TestBlastGo);
-	int p;
 	// entity p = self.owner;
-	p = E (G->self)->owner.ofs ();
+	int p = E (G->self)->owner.ofs ();
 	// makevectors('0 1 0' * p.v_viewangle_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_viewangle.y);
 	// setorigin(self, p.origin + v_forward * 12 - '0 0 20');
@@ -132,9 +128,8 @@ void VR_Climb_TestBlast (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Climb_TestBlast);
-	int b;
 	// entity b = spawn();
-	b = bi::spawn ().ofs ();
+	int b = bi::spawn ().ofs ();
 	// b.classname = "vr_testblast";
 	Ent (b).set (&qfields::classname, qstr::vr_testblast);
 	// b.owner = self;

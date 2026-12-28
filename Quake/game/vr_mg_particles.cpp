@@ -35,9 +35,8 @@ void MG_particle_embers_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_particle_embers_think);
-	glm::vec3 pos, speed;
 	// speed = '0 0 2' * random() + '0 0 2';
-	speed = (glm::vec3 (0.0f, 0.0f, 2.0f) * qbi::random ()) + glm::vec3 (0.0f, 0.0f, 2.0f);
+	glm::vec3 speed = (glm::vec3 (0.0f, 0.0f, 2.0f) * qbi::random ()) + glm::vec3 (0.0f, 0.0f, 2.0f);
 	// speed_x = crandom() * self.velocity_x;
 	speed.x = qc::crandom () * self->velocity.x;
 	// speed_y = crandom() * self.velocity_y;
@@ -45,7 +44,7 @@ void MG_particle_embers_think (Ent self)
 	// speed_z = speed_z * self.velocity_z;
 	speed.z = speed.z * self->velocity.z;
 	// pos = self.origin;
-	pos = self->origin;
+	glm::vec3 pos = self->origin;
 	// pos_x = pos_x + self.size_x * crandom();
 	pos.x = pos.x + (self->size.x * qc::crandom ());
 	// pos_y = pos_y + self.size_y * crandom();
@@ -140,8 +139,7 @@ void MG_particle_tele_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_particle_tele_think);
-	float dist;
-	glm::vec3 pos, rando;
+	glm::vec3 rando;
 	// rando_x = crandom() * 10;
 	rando.x = qc::crandom () * 10.0f;
 	// rando_y = crandom() * 10;
@@ -151,7 +149,7 @@ void MG_particle_tele_think (Ent self)
 	// rando = normalize(rando);
 	rando = qbi::normalize (rando);
 	// dist = 64;
-	dist = 64.0f;
+	float dist = 64.0f;
 	// if (self.distance)
 	if (self->distance != 0.0f)
 	{
@@ -159,7 +157,7 @@ void MG_particle_tele_think (Ent self)
 		dist = self->distance;
 	}
 	// pos = self.origin + (rando * dist);
-	pos = self->origin + (rando * dist);
+	glm::vec3 pos = self->origin + (rando * dist);
 	// particle(pos, rando * dist * -.125, 3, 3);
 	bi::particle (pos, (rando * dist) * -0.125f, 3.0f, 3.0f);
 	// self.nextthink = time + self.wait + self.delay * random();

@@ -80,13 +80,11 @@ float VR_AGSP_KeyCase (Ent g_, Ent w)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGSP_KeyCase);
-	int t90;
 	float t2;
 	int t1 = I (77510); // (read before written on a path: the VM's slot)
-	int s, t0;
-	glm::vec3 d, ds;
+	int t0;
 	// entity s = vr_agsp_sw;
-	s = G->vr_agsp_sw.ofs ();
+	int s = G->vr_agsp_sw.ofs ();
 	// if(s)
 	if (s)
 	{
@@ -110,7 +108,7 @@ float VR_AGSP_KeyCase (Ent g_, Ent w)
 			// makevectors('0 1 0' * g.angles_y);
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
 			// vr_agsp_sw = s = VR_AGT_Spawn(WID_SWORD, 60);
-			t90 = qc::VR_AGT_Spawn (WID_SWORD, 60.0f).ofs ();
+			int t90 = qc::VR_AGT_Spawn (WID_SWORD, 60.0f).ofs ();
 			s = t90;
 			G->vr_agsp_sw = Ent (t90);
 			// setorigin(s, g.origin + v_right * 70); // (beside it, the same way)
@@ -159,10 +157,10 @@ float VR_AGSP_KeyCase (Ent g_, Ent w)
 	{
 		// vector d = VR_AGSP_Local(g, w) - vr_agsp_at;
 		QSETV (OFS_RETURN, qc::VR_AGSP_Local (g_, w));
-		d = QV (OFS_RETURN) - G->vr_agsp_at;
+		glm::vec3 d = QV (OFS_RETURN) - G->vr_agsp_at;
 		// vector ds = VR_AGSP_Local(s, s.vr_ag_prop) - vr_agsp_swat;
 		QSETV (OFS_RETURN, qc::VR_AGSP_Local (Ent (s), E (s)->vr_ag_prop));
-		ds = QV (OFS_RETURN) - G->vr_agsp_swat;
+		glm::vec3 ds = QV (OFS_RETURN) - G->vr_agsp_swat;
 		// VR_AGT_Check(sprintf("agspear: the pole class's Ready key moves the spear grunt's spear (moved %v, want '0 0 5')", d),
 		bi::sprintf (qstr::agspear_the_pole_class_s_ready, d);
 		// vlen(d - '0 0 5') < 1);
@@ -234,24 +232,19 @@ void VR_AGSP_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGSP_Frame);
-	float t91, t94;
-	int t90;
-	float t1;
+	float t94;
 	float t2 = F (87691); // (read before written on a path: the VM's slot)
-	float off, dmg, t0;
-	int p, g_, w;
-	glm::vec3 tip, to;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// vr_agt_grunt = g = VR_AGT_Spawn(VR_AG_CODE_SPEAR, 130);
-		t90 = qc::VR_AGT_Spawn (qk::VR_AG_CODE_SPEAR, 130.0f).ofs ();
+		int t90 = qc::VR_AGT_Spawn (qk::VR_AG_CODE_SPEAR, 130.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
 		// if(!vr_agsp_tgt)
@@ -288,18 +281,17 @@ void VR_AGSP_Frame ()
 		return;
 	}
 	// entity w = g.vr_ag_prop;
-	w = E (g_)->vr_ag_prop.ofs ();
+	int w = E (g_)->vr_ag_prop.ofs ();
 	// if(vr_agsp_case == 0)
 	if (G->vr_agsp_case == 0.0f)
 	{
 		// g.enemy = vr_agsp_tgt;
 		Ent (g_).set (&qfields::enemy, G->vr_agsp_tgt);
 		// g.nextthink = time + 1;
-		t1 = QF (QCPP_ADDRESS (g_, fld::nextthink, 714398));
-		QCPP_STOREP (QI (t1), QI (G->time + 1.0f));
+		QSETF (g_, fld::nextthink, 714398, G->time + 1.0f);
 		// g.angles_y = vectoyaw(vr_agsp_tgt.origin - g.origin);
 		bi::vectoyaw (E (G->vr_agsp_tgt)->origin - E (g_)->origin);
-		t0 = QF (QCPP_ADDRESS (g_, fld::angles_y, 714404));
+		float t0 = QF (QCPP_ADDRESS (g_, fld::angles_y, 714404));
 		QCPP_STOREP (QI (t0), I (OFS_RETURN));
 		// if(w && g.vr_agp_rdy >= 0.99 && !g.vr_ag_act && vr_agt_step == 1)
 		if (w)
@@ -310,18 +302,18 @@ void VR_AGSP_Frame ()
 		{
 			// vector tip = normalize(weaponmuzzle(w) - w.origin);
 			QSETV (OFS_RETURN, qc::weaponmuzzle (Ent (w)));
-			tip = qbi::normalize (QV (OFS_RETURN) - E (w)->origin);
+			glm::vec3 tip = qbi::normalize (QV (OFS_RETURN) - E (w)->origin);
 			// vector to = normalize(vr_agsp_tgt.origin + '0 0 4' - w.origin);
-			to = qbi::normalize ((E (G->vr_agsp_tgt)->origin + glm::vec3 (0.0f, 0.0f, 4.0f)) - E (w)->origin);
+			glm::vec3 to = qbi::normalize ((E (G->vr_agsp_tgt)->origin + glm::vec3 (0.0f, 0.0f, 4.0f)) - E (w)->origin);
 			// float off = atan2(vlen(VR_Cross(tip, to)), tip * to) * (180 / 3.14159265);
-			t91 = qbi::vlen (qc::VR_Cross (tip, to));
-			off = bi::atan2 (t91, qdot (tip, to)) * 57.2957764f;
+			float t91 = qbi::vlen (qc::VR_Cross (tip, to));
+			float off = bi::atan2 (t91, qdot (tip, to)) * 57.2957764f;
 			// VR_ADMelee_Kind(w.weaponflags), VR_AGP_Pole(w)), w.weapon == WID_SWORD &&
 			t0 = qc::VR_ADMelee_Kind (E (w)->weaponflags);
 			F (OFS_RETURN) = qc::VR_AGP_Pole (Ent (w));
 			bi::sprintf (qstr::agspear_it_holds_the_spear_weapon, E (w)->weapon, t0, F (OFS_RETURN));
 			t0 = E (w)->weapon == WID_SWORD;
-			t1 = F (OFS_RETURN);
+			float t1 = F (OFS_RETURN);
 			if (QI (t0))
 			{
 				// VR_ADMelee_Kind(w.weaponflags) == VR_SWORDKIND_SPEAR && VR_AGP_Pole(w));
@@ -423,7 +415,7 @@ void VR_AGSP_Frame ()
 	if (E (g_)->vr_ag_strikes > G->vr_agsp_s0)
 	{
 		// float dmg = vr_ag_player_dmg - vr_agsp_d0;
-		dmg = G->vr_ag_player_dmg - G->vr_agsp_d0;
+		float dmg = G->vr_ag_player_dmg - G->vr_agsp_d0;
 		// VR_AGT_Check(sprintf("agspear: its thrust hurts you (%.0f damage, %g strikes)", dmg, g.vr_ag_strikes - vr_agsp_s0), dmg > 0);
 		bi::sprintf (qstr::agspear_its_thrust_hurts_you_0f, dmg, E (g_)->vr_ag_strikes - G->vr_agsp_s0);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (dmg > 0.0f));

@@ -107,9 +107,8 @@ void VR_AG2_Fresh ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG2_Fresh);
 	float ternary;
-	int p;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear ();
 	// VR_AGPT_EmptyHand(p);
@@ -152,9 +151,9 @@ float VR_AG2_OffStrike (Ent g_, Ent p, float sp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG2_OffStrike);
-	int pl, b;
+	int b;
 	// entity pl = vr_agt_player;
-	pl = G->vr_agt_player.ofs ();
+	int pl = G->vr_agt_player.ofs ();
 	// VR_AG_WeaponLine(p);
 	qc::VR_AG_WeaponLine (p);
 	// pl.offhandpos = (vr_ag_wa + vr_ag_wb) * 0.5;
@@ -194,16 +193,14 @@ void VR_AG2_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG2_Frame);
-	float t91;
 	float t2 = F (77532); // (read before written on a path: the VM's slot)
-	float ph, slow, hard, rate, pull, got, won, took, t0, t1;
-	int p, g_, ternary, ternary_77511, ternary_77512, what, ternary_77526, ternary_77527, ternary_77528;
+	int ternary_77528;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// float ph = vr_ag2_phase;
-	ph = G->vr_ag2_phase;
+	float ph = G->vr_ag2_phase;
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -249,8 +246,8 @@ void VR_AG2_Frame ()
 		return;
 	}
 	// if(time < vr_agt_until && vr_agt_step != 4 && vr_agt_step != 5) { return; }
-	t0 = (G->time < G->vr_agt_until) && (G->vr_agt_step != 4.0f);
-	t1 = G->vr_agt_step != 5.0f;
+	float t0 = (G->time < G->vr_agt_until) && (G->vr_agt_step != 4.0f);
+	float t1 = G->vr_agt_step != 5.0f;
 	if (t0 && t1)
 	{
 		return;
@@ -339,7 +336,7 @@ void VR_AG2_Frame ()
 		}
 		else
 		{
-			ternary = ph == 4.0f ? qstr::staggering.id () : qstr::knocked_down.id ();
+			int ternary = ph == 4.0f ? qstr::staggering.id () : qstr::knocked_down.id ();
 			// g.vr_ag_prop ? g.vr_ag_prop.netname : "nothing"), g.vr_ag_tug_pl == p && g.vr_ag_tug_down > 0 &&
 			bi::sprintf (qstr::two_g_s_grabbed_not_at,
 			             ph,
@@ -409,12 +406,12 @@ void VR_AG2_Frame ()
 		if (ph == 2.0f)
 		{
 			// float slow = VR_AG2_OffStrike(g, g.vr_ag_prop, 2);
-			slow = qc::VR_AG2_OffStrike (Ent (g_), E (g_)->vr_ag_prop, 2.0f);
+			float slow = qc::VR_AG2_OffStrike (Ent (g_), E (g_)->vr_ag_prop, 2.0f);
 			// float hard = slow ? 0 : VR_AG2_OffStrike(g, g.vr_ag_prop, 3.5);
-			hard = slow != 0.0f ? 0.0f : qc::VR_AG2_OffStrike (Ent (g_), E (g_)->vr_ag_prop, 3.5f);
+			float hard = slow != 0.0f ? 0.0f : qc::VR_AG2_OffStrike (Ent (g_), E (g_)->vr_ag_prop, 3.5f);
 			// slow ? "struck" : "kept", hard ? "struck" : "kept", vr_ag_tug_why, VR_AGT_Name(p.weapon),
-			ternary_77511 = slow != 0.0f ? qstr::struck.id () : qstr::kept.id ();
-			ternary_77512 = hard != 0.0f ? qstr::struck.id () : qstr::kept.id ();
+			int ternary_77511 = slow != 0.0f ? qstr::struck.id () : qstr::kept.id ();
+			int ternary_77512 = hard != 0.0f ? qstr::struck.id () : qstr::kept.id ();
 			I (OFS_RETURN) = qc::VR_AGT_Name (E (p)->weapon).id ();
 			// g.vr_ag_prop ? g.vr_ag_prop.netname : "nothing"), !slow && hard && p.weapon == WID_SHOTGUN && !g.vr_ag_prop);
 			bi::sprintf (qstr::two_2_the_other_fist_at,
@@ -488,9 +485,9 @@ void VR_AG2_Frame ()
 	if (G->vr_agt_step == 5.0f)
 	{
 		// float rate = ph >= 4 ? 0.6 : 0.4;
-		rate = ph >= 4.0f ? 0.600000024f : 0.400000006f;
+		float rate = ph >= 4.0f ? 0.600000024f : 0.400000006f;
 		// float pull = min(0.7, (time - vr_agt_clip) * rate);
-		pull = qbi::min_ (0.699999988f, (G->time - G->vr_agt_clip) * rate);
+		float pull = qbi::min_ (0.699999988f, (G->time - G->vr_agt_clip) * rate);
 		// VR_AG2_Pull(pull, ph == 1 ? pull : 0);
 		qc::VR_AG2_Pull (pull, ph == 1.0f ? pull : 0.0f);
 		// if(ph >= 5 && g.vr_ag_prop && g.vr_ag_tug_pl)
@@ -536,7 +533,7 @@ void VR_AG2_Frame ()
 			        .bits ())));
 			// g.vr_ag_tug_imp, g.vr_ag_tug_prog, ragdolltug(g, p, cVR_OffHand, 1), ragdolltug(g, p, cVR_OffHand, 3)));
 			t0 = qc::ragdolltug (Ent (g_), Ent (p), qk::cVR_OffHand, 1.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6));
-			t91 = qc::ragdolltug (Ent (g_), Ent (p), qk::cVR_OffHand, 3.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6));
+			float t91 = qc::ragdolltug (Ent (g_), Ent (p), qk::cVR_OffHand, 3.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6));
 			qc::VR_AG2_Print (Str (QI (
 			    bi::sprintf (qstr::n0f_n_s_progress_2f_the, E (g_)->vr_ag_tug_imp, E (g_)->vr_ag_tug_prog, t0, t91).bits ())));
 			// VR_AG2_Print(sprintf("    tug %g, knockdown %g stagger %g, hand to grunt %.1f (off hand %.1f)", g.vr_ag_tug_pl != world, g.vr_knockdown,
@@ -554,10 +551,10 @@ void VR_AG2_Frame ()
 			return;
 		}
 		// float got = ph == 1 ? p.weapon2 : p.weapon;
-		got = ph == 1.0f ? E (p)->weapon2 : E (p)->weapon;
+		float got = ph == 1.0f ? E (p)->weapon2 : E (p)->weapon;
 		// float won = g.vr_ag_tug_wins >= 1 && got == (ph == 6 ? WID_SWORD : WID_SHOTGUN) && !g.vr_ag_prop;
-		won = (E (g_)->vr_ag_tug_wins >= 1.0f) && (got == (ph == 6.0f ? WID_SWORD : WID_SHOTGUN)) &&
-		      QCPP_ENOT (E (g_)->vr_ag_prop);
+		float won = (E (g_)->vr_ag_tug_wins >= 1.0f) && (got == (ph == 6.0f ? WID_SWORD : WID_SHOTGUN)) &&
+		            QCPP_ENOT (E (g_)->vr_ag_prop);
 		// if(ph >= 5)
 		if (ph >= 5.0f)
 		{
@@ -567,15 +564,22 @@ void VR_AG2_Frame ()
 			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->vr_ag2_moved > 8.0f));
 		}
 		// float took = won ? time - vr_agt_clip : 99;
-		took = won != 0.0f ? G->time - G->vr_agt_clip : 99.0f;
+		float took = won != 0.0f ? G->time - G->vr_agt_clip : 99.0f;
 		// won ? "won" : vr_ag_tug_why, time - vr_agt_clip, g.vr_ag_tug_peak, ph == 1 ? "off (placed last)" : "main",
-		ternary_77526 = won != 0.0f ? qstr::won.id () : G->vr_ag_tug_why.id ();
+		int ternary_77526 = won != 0.0f ? qstr::won.id () : G->vr_ag_tug_why.id ();
 		t0 = G->time - G->vr_agt_clip;
 		// VR_AGT_Name(got));
-		ternary_77527 = ph == 1.0f ? qstr::off_placed_last.id () : qstr::main.id ();
+		int ternary_77527 = ph == 1.0f ? qstr::off_placed_last.id () : qstr::main.id ();
 		I (OFS_RETURN) = qc::VR_AGT_Name (got).id ();
-		what = bi::sprintf (qstr::two_g_pulled_at_1f_m, ph, rate, ternary_77526, t0, E (g_)->vr_ag_tug_peak, ternary_77527, F (OFS_RETURN))
-		           .id ();
+		int what = bi::sprintf (qstr::two_g_pulled_at_1f_m,
+		                        ph,
+		                        rate,
+		                        ternary_77526,
+		                        t0,
+		                        E (g_)->vr_ag_tug_peak,
+		                        ternary_77527,
+		                        F (OFS_RETURN))
+		               .id ();
 		// if(ph == 1)
 		if (ph == 1.0f)
 		{

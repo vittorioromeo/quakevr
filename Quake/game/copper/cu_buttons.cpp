@@ -529,7 +529,6 @@ void cu_skillbutton_hit_top ()
 	const FnFrame frame (fnum::cu_skillbutton_hit_top);
 	const Ent self = game::self ();
 	int t1 = I (87872); // (read before written on a path: the VM's slot)
-	int t0;
 	// self.state = cu_STATE_TOP;
 	self.set (&qfields::state, qk::STATE_TOP);
 	// if (!cu_SUB_UseTargetsAlt(cu_target2))
@@ -541,7 +540,7 @@ void cu_skillbutton_hit_top ()
 	// cu_bmodel_lightstyle(self, 0);
 	qc::cu_bmodel_lightstyle (G->self, 0.0f);
 	// if (self.enemy && self.enemy.classname == "player")
-	t0 = self->enemy.ofs ();
+	int t0 = self->enemy.ofs ();
 	if (t0)
 	{
 		t1 = QI (QCPP_SEQ (E (self->enemy)->classname, qstr::player));
@@ -622,11 +621,10 @@ void cu_skillbutton_activate ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_skillbutton_activate);
 	const Ent self = game::self ();
-	float cu_match;
 	// cu_match = ((cu_skill_str == cu_string_null && cu_skill == self.cu_strength) ||
 	// (cu_skill_str != cu_string_null && cu_skill_str == self.netname));
-	cu_match = (QCPP_SEQ (G->cu_skill_str, G->cu_string_null) && (G->cu_skill == self->cu_strength)) ||
-	           (QCPP_SNE (G->cu_skill_str, G->cu_string_null) && QCPP_SEQ (G->cu_skill_str, self->netname));
+	float cu_match = (QCPP_SEQ (G->cu_skill_str, G->cu_string_null) && (G->cu_skill == self->cu_strength)) ||
+	                 (QCPP_SNE (G->cu_skill_str, G->cu_string_null) && QCPP_SEQ (G->cu_skill_str, self->netname));
 	// if (cu_match)
 	if (cu_match != 0.0f)
 	{

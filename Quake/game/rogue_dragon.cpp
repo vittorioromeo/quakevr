@@ -229,8 +229,7 @@ void dragon_check_attack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_check_attack);
 	const Ent self = game::self ();
-	float dot, ternary;
-	glm::vec3 vec, v0;
+	float ternary;
 	// if(self.dragonAttacking == TRUE)
 	if (self->dragonAttacking == 1.0f)
 	{
@@ -278,14 +277,14 @@ void dragon_check_attack ()
 	}
 	// vec = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-	vec = qbi::normalize (QV (OFS_RETURN) - self->origin);
+	glm::vec3 vec = qbi::normalize (QV (OFS_RETURN) - self->origin);
 	// dot = vec * v_forward;
-	dot = qdot (vec, G->v_forward);
+	float dot = qdot (vec, G->v_forward);
 	// if(dot > 0.3)
 	if (dot > 0.300000012f)
 	{
 		// traceline(self.origin, VR_AI_Origin(self.enemy), TRUE | (self.vr_ai_gate > 0 ? MOVE_PORTALS : 0), self);
-		v0 = qc::VR_AI_Origin (self, self->enemy);
+		glm::vec3 v0 = qc::VR_AI_Origin (self, self->enemy);
 		if (self->vr_ai_gate > 0.0f)
 		{
 			ternary = MOVE_PORTALS;
@@ -326,8 +325,6 @@ void dragon_move (float dist)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_move);
 	const Ent self = game::self ();
-	float leftTurn, rightTurn, turnOffset;
-	int oldEnemy;
 	glm::vec3 moveDir, moveAngles;
 	// if(self.vr_parry_stagger_until > time)
 	if (self->vr_parry_stagger_until > G->time)
@@ -352,7 +349,7 @@ void dragon_move (float dist)
 		qc::dragon_check_attack ();
 	}
 	// oldEnemy = self.enemy;
-	oldEnemy = self->enemy.ofs ();
+	int oldEnemy = self->enemy.ofs ();
 	// if(self.dragonAttacking == FALSE)
 	if (self->dragonAttacking == 0.0f)
 	{
@@ -372,16 +369,16 @@ void dragon_move (float dist)
 		moveAngles = bi::vectoangles (moveDir);
 		// turnOffset = self.angles_y - moveAngles_y;
 	}
-	turnOffset = self->angles.y - moveAngles.y;
+	float turnOffset = self->angles.y - moveAngles.y;
 	// if(turnOffset != 0)
 	if (turnOffset != 0.0f)
 	{
 		// turnOffset = 180 - self.angles_y;
 		turnOffset = 180.0f - self->angles.y;
 		// leftTurn = anglemod (moveAngles_y + turnOffset) - 180;
-		leftTurn = bi::anglemod (moveAngles.y + turnOffset) - 180.0f;
+		float leftTurn = bi::anglemod (moveAngles.y + turnOffset) - 180.0f;
 		// rightTurn = 180 - anglemod (moveAngles_y + turnOffset);
-		rightTurn = 180.0f - bi::anglemod (moveAngles.y + turnOffset);
+		float rightTurn = 180.0f - bi::anglemod (moveAngles.y + turnOffset);
 		// if(leftTurn < 0)
 		if (leftTurn < 0.0f)
 		{
@@ -655,12 +652,10 @@ Ent launch_fireball (Ent self, glm::vec3 org, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::launch_fireball);
-	float fireSpeed;
-	int fireball;
 	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// fireball = spawn();
-	fireball = bi::spawn ().ofs ();
+	int fireball = bi::spawn ().ofs ();
 	// fireball.owner = self;
 	Ent (fireball).set (&qfields::owner, self);
 	// VR_AI_Tag(fireball);
@@ -678,7 +673,7 @@ Ent launch_fireball (Ent self, glm::vec3 org, glm::vec3 dir)
 	// setsize(fireball, '0 0 0', '0 0 0');
 	bi::setsize (Ent (fireball), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// fireSpeed = random() * 300 + 900;
-	fireSpeed = (qbi::random () * 300.0f) + 900.0f;
+	float fireSpeed = (qbi::random () * 300.0f) + 900.0f;
 	// fireball.velocity = dir * fireSpeed;
 	Ent (fireball).set (&qfields::velocity, dir * fireSpeed);
 	// fireball.avelocity = '0 0 300';
@@ -702,14 +697,13 @@ void dragon_fireball (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_fireball);
-	float fireCount, distortion, fireType;
-	glm::vec3 org, dir;
+	float fireCount, fireType;
 	// sound(self, CHAN_VOICE, "dragon/attack.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::dragon_attack_wav, 1.0f, qk::ATTN_NORM);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// org = self.origin + v_forward*112 + v_up*32;
-	org = (self->origin + (G->v_forward * 112.0f)) + (G->v_up * 32.0f);
+	glm::vec3 org = (self->origin + (G->v_forward * 112.0f)) + (G->v_up * 32.0f);
 	// if(!VR_AI_ShotReady(org)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
@@ -740,15 +734,12 @@ void dragon_fireball (Ent self)
 		fireCount = qbi::rint (fireCount) + 1.0f;
 		// while (fireCount > 0)
 	}
-	for (;;)
+	while (frame.turn () && (fireCount > 0.0f))
 	{
-		frame.loop ();
-		if (!(fireCount > 0.0f))
-			break;
 		// distortion = (random() - 0.5) * 0.25;
-		distortion = (qbi::random () - 0.5f) * 0.25f;
+		float distortion = (qbi::random () - 0.5f) * 0.25f;
 		// dir = normalize(VR_AI_Origin(self.enemy) - org);
-		dir = qbi::normalize (qc::VR_AI_Origin (self, self->enemy) - org);
+		glm::vec3 dir = qbi::normalize (qc::VR_AI_Origin (self, self->enemy) - org);
 		// makevectors(dir);
 		bi::makevectors (dir);
 		// dir = dir + v_right * distortion;
@@ -777,8 +768,6 @@ void dragon_tail_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_tail_touch);
-	float tailDamage;
-	glm::vec3 delta;
 	// if(self.vr_parry_stagger_until > time)
 	if (E (G->self)->vr_parry_stagger_until > G->time)
 	{
@@ -800,9 +789,9 @@ void dragon_tail_touch ()
 	// ai_charge(10);
 	qc::ai_charge (game::self (), 10.0f);
 	// delta = self.enemy.origin - self.origin;
-	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
+	glm::vec3 delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// tailDamage = vlen(delta);
-	tailDamage = qbi::vlen (delta);
+	float tailDamage = qbi::vlen (delta);
 	// if(!VR_MeleeBlow_Radius(vlen(delta), 150))
 	if (!QI (qc::VR_MeleeBlow_Radius (game::self (), qbi::vlen (delta), 150.0f)))
 	{
@@ -821,8 +810,6 @@ void dragon_tail ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_tail);
-	float dist;
-	glm::vec3 dir;
 	// if(self.vr_parry_stagger_until > time)
 	if (E (G->self)->vr_parry_stagger_until > G->time)
 	{
@@ -844,9 +831,9 @@ void dragon_tail ()
 	// dragon_move(10);
 	qc::dragon_move (10.0f);
 	// dir = self.enemy.origin - self.origin;
-	dir = E (E (G->self)->enemy)->origin - E (G->self)->origin;
+	glm::vec3 dir = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// dist = vlen(dir);
-	dist = qbi::vlen (dir);
+	float dist = qbi::vlen (dir);
 	// if(VR_MeleeBlow_Radius(dist, 250)) // QVR: (all round, no arc; its reach for the parry)
 	if (qc::VR_MeleeBlow_Radius (game::self (), dist, 250.0f) != 0.0f)
 	{
@@ -875,7 +862,6 @@ void dragon_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_pain);
-	float r;
 	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
@@ -883,7 +869,7 @@ void dragon_pain (Ent self, Ent, float)
 		return;
 	}
 	// r = random();
-	r = qbi::random ();
+	float r = qbi::random ();
 	// if(r < 0.25)
 	if (r < 0.25f)
 	{
@@ -1190,9 +1176,8 @@ void monster_dragon (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_dragon);
 	float t90;
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/dragon.mdl", "progs/drggib01.mdl", "progs/drggib02.mdl", "progs/drggib03.mdl") && VR_Has4("progs/fireball.mdl", "sound/d
-	t0 = qc::VR_Has4 (qstr::progs_dragon_mdl, qstr::progs_drggib01_mdl, qstr::progs_drggib02_mdl, qstr::progs_drggib03_mdl);
+	float t0 = qc::VR_Has4 (qstr::progs_dragon_mdl, qstr::progs_drggib01_mdl, qstr::progs_drggib02_mdl, qstr::progs_drggib03_mdl);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::progs_fireball_mdl,

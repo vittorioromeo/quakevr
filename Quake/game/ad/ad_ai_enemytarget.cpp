@@ -232,8 +232,6 @@ void ad_SUB_updateEnemyTarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_updateEnemyTarget);
-	int t1;
-	int t0;
 	// if (self.owner.health < 1) {
 	if (E (self->owner)->health < 1.0f)
 	{
@@ -261,7 +259,7 @@ void ad_SUB_updateEnemyTarget (Ent self)
 		if ((self->waitmin < G->time) && (self->wait > 0.0f))
 		{
 			// self.waitmin = time + self.wait + random()*self.wait;
-			t0 = QI (G->time + self->wait);
+			int t0 = QI (G->time + self->wait);
 			F (OFS_RETURN) = qbi::random ();
 			self.set (&qfields::waitmin, QF (t0) + (F (OFS_RETURN) * self->wait));
 			// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
@@ -272,16 +270,12 @@ void ad_SUB_updateEnemyTarget (Ent self)
 			// if (self.ad_enemydist < ad_MONAI_ABOVEMELEE) self.view_ofs_z = self.height;
 			if (self->ad_enemydist < qk::ad_MONAI_ABOVEMELEE)
 			{
-				t1 = QCPP_ADDRESS (self, fld::view_ofs_z, 467269);
-				QCPP_STOREP (t1, QI (self->height));
+				QSETF (self, fld::view_ofs_z, 467269, self->height);
 				// else self.view_ofs_z = (self.height*0.25) + ((self.height*0.75) * random());
 			}
 			else
 			{
-				t0 = QI (self->height * 0.25f);
-				t0 = QI (QF (t0) + ((self->height * 0.75f) * qbi::random ()));
-				t1 = QCPP_ADDRESS (self, fld::view_ofs_z, 467279);
-				QCPP_STOREP (t1, t0);
+				QSETI (self, fld::view_ofs_z, 467279, QI ((self->height * 0.25f) + ((self->height * 0.75f) * qbi::random ())));
 				// self.lip = pointcontents(self.enemy.origin + self.view_ofs);
 			}
 		}
@@ -312,8 +306,6 @@ float ad_SUB_setupEnemyTarget (Ent self, Ent ad_targ, float ad_zoffset, float ad
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SUB_setupEnemyTarget);
-	float t0;
-	int t1;
 	// if (ad_targ.movetype == ad_MOVETYPE_FLY) return ad_FALSE;
 	if (E (ad_targ)->movetype == qk::MOVETYPE_FLY)
 	{
@@ -342,8 +334,7 @@ float ad_SUB_setupEnemyTarget (Ent self, Ent ad_targ, float ad_zoffset, float ad
 		// self.ad_enemytarget.owner = self;
 		self->ad_enemytarget.set (&qfields::owner, self);
 		// self.ad_enemytarget.ad_classtype = ad_CT_ENEMYTARGET;
-		t1 = QCPP_ADDRESS (self->ad_enemytarget, fld::ad_classtype, 467349);
-		QCPP_STOREP (t1, QI (qk::ad_CT_ENEMYTARGET));
+		QSETF (self->ad_enemytarget, fld::ad_classtype, 467349, qk::ad_CT_ENEMYTARGET);
 		// if (ad_developer > 0 && !ad_query_configflag(ad_SVR_DEVHELPER)) {
 		if ((G->ad_developer > 0.0f) && !qc::ad_query_configflag (qk::ad_SVR_DEVHELPER))
 		{
@@ -383,7 +374,7 @@ float ad_SUB_setupEnemyTarget (Ent self, Ent ad_targ, float ad_zoffset, float ad
 	}
 	self->ad_enemytarget.set (&qfields::state, qk::ad_STATE_ON);
 	// self.ad_enemytarget.height = self.ad_enemytarget.view_ofs_z = ad_zoffset;
-	t0 = self->ad_enemytarget.bits ();
+	float t0 = self->ad_enemytarget.bits ();
 	QSETF (self->ad_enemytarget, fld::view_ofs_z, 467407, ad_zoffset);
 	Ent (QI (t0)).set (&qfields::height, ad_zoffset);
 	// self.ad_enemytarget.enemy = ad_targ;

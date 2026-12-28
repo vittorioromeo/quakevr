@@ -396,7 +396,6 @@ float VR_BaseHealth ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BaseHealth);
-	float t0;
 	// if(deathmatch) { return 100; }
 	if (G->deathmatch != 0.0f)
 	{
@@ -413,7 +412,7 @@ float VR_BaseHealth ()
 		return qk::MG3_BASE_HEALTH;
 	}
 	// return ((Dopa_Campaign() || MG1_Campaign()) && skill == 3) ? 50 : 100;
-	t0 = qc::Dopa_Campaign ();
+	float t0 = qc::Dopa_Campaign ();
 	if (!(t0 != 0.0f))
 	{
 		F (OFS_RETURN) = qc::MG1_Campaign ();

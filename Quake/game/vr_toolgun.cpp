@@ -231,12 +231,9 @@ void weapon_toolgun ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_toolgun);
-	float t90;
 	const Ent self = game::self ();
-	float t0;
-	glm::vec3 a;
 	// vector a = self.angles;
-	a = self->angles;
+	glm::vec3 a = self->angles;
 	// if(a == '0 0 0')
 	if (qveq (a, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -245,8 +242,8 @@ void weapon_toolgun ()
 	}
 	// CreateThrownWeapon(self, WID_TOOLGUN, 0 /* weaponflags ./, WeaponInst_New(0),
 	// WeaponIdToThrowDamage(WID_TOOLGUN));
-	t0 = qc::WeaponInst_New (0.0f).bits ();
-	t90 = qc::WeaponIdToThrowDamage (19.0f);
+	float t0 = qc::WeaponInst_New (0.0f).bits ();
+	float t90 = qc::WeaponIdToThrowDamage (19.0f);
 	F (54559) = 0.0f;
 	F (54562) = 0.0f;
 	F (54605) = t90;
@@ -269,7 +266,6 @@ void VR_Toolgun_SpawnInHolster (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Toolgun_SpawnInHolster);
-	float order0, order1, order2, order3, order4, order5, empty, i, hs, w;
 	// if(!cvar_hget(cvarh_vr_debug_spawn_toolgun))
 	if (!qbi::cvar_hget (G->cvarh_vr_debug_spawn_toolgun))
 	{
@@ -283,28 +279,25 @@ void VR_Toolgun_SpawnInHolster (Ent self)
 		return;
 	}
 	// float order0 = QVR_HS_RIGHT_HIP_HOLSTER, order1 = QVR_HS_LEFT_HIP_HOLSTER, order2 = QVR_HS_RIGHT_UPPER_HOLSTER;
-	order0 = qk::QVR_HS_RIGHT_HIP_HOLSTER;
-	order1 = qk::QVR_HS_LEFT_HIP_HOLSTER;
-	order2 = qk::QVR_HS_RIGHT_UPPER_HOLSTER;
+	float order0 = qk::QVR_HS_RIGHT_HIP_HOLSTER;
+	float order1 = qk::QVR_HS_LEFT_HIP_HOLSTER;
+	float order2 = qk::QVR_HS_RIGHT_UPPER_HOLSTER;
 	// float order3 = QVR_HS_LEFT_UPPER_HOLSTER, order4 = QVR_HS_RIGHT_SHOULDER_HOLSTER, order5 = QVR_HS_LEFT_SHOULDER_HOLSTER;
-	order3 = qk::QVR_HS_LEFT_UPPER_HOLSTER;
-	order4 = qk::QVR_HS_RIGHT_SHOULDER_HOLSTER;
-	order5 = qk::QVR_HS_LEFT_SHOULDER_HOLSTER;
+	float order3 = qk::QVR_HS_LEFT_UPPER_HOLSTER;
+	float order4 = qk::QVR_HS_RIGHT_SHOULDER_HOLSTER;
+	float order5 = qk::QVR_HS_LEFT_SHOULDER_HOLSTER;
 	// float empty = -1;
-	empty = -1.0f;
+	float empty = -1.0f;
 	// for(float i = 0; i < 6; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < 6.0f))
 	{
-		frame.loop ();
-		if (!(i < 6.0f))
-			break;
 		// float hs = i == 0 ? order0 : (i == 1 ? order1 : (i == 2 ? order2 : (i == 3 ? order3 : (i == 4 ? order4 : order5))));
-		hs = i == 0.0f
-		         ? order0
-		         : (i == 1.0f ? order1 : (i == 2.0f ? order2 : (i == 3.0f ? order3 : (i == 4.0f ? order4 : order5))));
+		float hs = i == 0.0f
+		               ? order0
+		               : (i == 1.0f ? order1 : (i == 2.0f ? order2 : (i == 3.0f ? order3 : (i == 4.0f ? order4 : order5))));
 		// float w = getHolsterWeapon(hs);
-		w = qc::getHolsterWeapon (self, hs);
+		float w = qc::getHolsterWeapon (self, hs);
 		// if(w == WID_TOOLGUN)
 		if (w == WID_TOOLGUN)
 		{

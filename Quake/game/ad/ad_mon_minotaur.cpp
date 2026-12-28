@@ -262,8 +262,6 @@ void ad_mino_claw (float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mino_claw);
-	float t90;
-	float ad_ldmg;
 	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
@@ -281,7 +279,7 @@ void ad_mino_claw (float ad_side)
 	// ad_ai_damagebreakable(50);   // Damage any breakables
 	qc::ad_ai_damagebreakable (50.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEMINOTAUR, ad_MONAI_MELEEZTALL), ad_side != 0, ad_FALSE) || !self.enemy.takedamage) { // AD support: reach and m
-	t90 = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEMINOTAUR, qk::ad_MONAI_MELEEZTALL);
+	float t90 = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEMINOTAUR, qk::ad_MONAI_MELEEZTALL);
 	if (!qc::VR_MeleeBlow (game::self (), t90, float (ad_side != 0.0f), 0.0f) || !E (E (G->self)->enemy)->takedamage)
 	{
 		// sound (self, ad_CHAN_WEAPON, "minotaur/swipe.wav", 1, ad_ATTN_NORM);
@@ -302,7 +300,7 @@ void ad_mino_claw (float ad_side)
 	}
 	game::self ().set (&qfields::lefty, 1.0f - E (G->self)->lefty);
 	// ad_ldmg = 12 + 6*random();
-	ad_ldmg = 12.0f + (6.0f * qbi::random ());
+	float ad_ldmg = 12.0f + (6.0f * qbi::random ());
 	// if (self.ad_attack_rage) ad_ldmg = ad_ldmg*2;
 	if (E (G->self)->ad_attack_rage != 0.0f)
 	{
@@ -361,7 +359,6 @@ void ad_mino_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mino_JumpTouch);
-	float ad_ldmg;
 	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
@@ -389,7 +386,7 @@ void ad_mino_JumpTouch ()
 		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
 			// ad_ldmg = 20 + 10*random();
-			ad_ldmg = 20.0f + (10.0f * qbi::random ());
+			float ad_ldmg = 20.0f + (10.0f * qbi::random ());
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 			// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
@@ -600,7 +597,6 @@ void ad_minotaur_handball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, float 
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minotaur_handball);
-	glm::vec3 ad_org, v0;
 	// if (ad_dbframe == 0) {
 	if (ad_dbframe == 0.0f)
 	{
@@ -622,8 +618,8 @@ void ad_minotaur_handball (Ent self, Ent ad_handent, glm::vec3 ad_orgofs, float 
 		ad_handent.set (&qfields::alpha, 0.850000024f);
 	}
 	// ad_org = self.origin + ad_attack_vector(ad_orgofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_orgofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_orgofs);
 	// setorigin(ad_handent, ad_org);
 	bi::setorigin (ad_handent, ad_org);
 	// ad_handent.angles_y = rint(random()*359);
@@ -659,7 +655,6 @@ void ad_minotaur_fire (Ent self, glm::vec3 ad_orgofs, float ad_angofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minotaur_fire);
-	glm::vec3 ad_org, ad_dir, v0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -677,11 +672,11 @@ void ad_minotaur_fire (Ent self, glm::vec3 ad_orgofs, float ad_angofs)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(ad_orgofs);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (ad_orgofs);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_orgofs);
 	// ad_dir = (self.enemy.origin - ad_org) + (v_right*(ad_angofs*30));
 	v0 = E (self->enemy)->origin - ad_org;
-	ad_dir = v0 + (G->v_right * (ad_angofs * 30.0f));
+	glm::vec3 ad_dir = v0 + (G->v_right * (ad_angofs * 30.0f));
 	// ad_dir = normalize (ad_dir);
 	ad_dir = qbi::normalize (ad_dir);
 	// if (self.spawnflags & ad_MON_MINOTAUR_MINIONS) {
@@ -780,7 +775,6 @@ static void ad_mino_magic13_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_mino_magic13 =[ $magic25, ad_mino_magic14 ] {
-	glm::vec3 v0;
 	// ad_minotaur_finish_attachment();
 	qc::ad_minotaur_finish_attachment (self);
 	// ad_ai_face();
@@ -788,7 +782,7 @@ static void ad_mino_magic13_act (Ent self)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.finalangle = self.origin + (v_forward * 44) + (v_up * 32);
-	v0 = self->origin + (G->v_forward * 44.0f);
+	glm::vec3 v0 = self->origin + (G->v_forward * 44.0f);
 	self.set (&qfields::finalangle, v0 + (G->v_up * 32.0f));
 	// ad_particle_explode(self.finalangle, 50, 3, self.ad_part_style, ad_PARTICLE_BURST_MINOTAUR);
 	qc::ad_particle_explode (self, self->finalangle, 50.0f, 3.0f, self->ad_part_style, qk::ad_PARTICLE_BURST_MINOTAUR);
@@ -818,8 +812,6 @@ void ad_mino_sumball (Ent self, float ad_dbframe)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mino_sumball);
-	float t90;
-	float t0;
 	// if (self.aflag == ad_FALSE) return;
 	if (self->aflag == 0.0f)
 	{
@@ -841,8 +833,8 @@ void ad_mino_sumball (Ent self, float ad_dbframe)
 		// self.ad_attachment.solid = ad_SOLID_NOT;
 		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		// self.ad_attachment.skin = ad_minotaur_skin_type(self);
-		t0 = self->ad_attachment.bits ();
-		t90 = qc::ad_minotaur_skin_type (self);
+		float t0 = self->ad_attachment.bits ();
+		float t90 = qc::ad_minotaur_skin_type (self);
 		Ent (QI (t0)).set (&qfields::skin, t90);
 	}
 	// self.ad_attachment.angles_y = rint(random()*359);
@@ -874,12 +866,11 @@ static void ad_mino_summon7_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_mino_summon7 =[ $howl13, ad_mino_summon8 ] {ad_mino_sumeffect();
-	glm::vec3 v0;
 	qc::ad_mino_sumeffect (self);
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// self.pos1 = self.origin + self.view_ofs + v_forward*64 + v_up*32;
-	v0 = self->origin + self->view_ofs;
+	glm::vec3 v0 = self->origin + self->view_ofs;
 	v0 = v0 + (G->v_forward * 64.0f);
 	self.set (&qfields::pos1, v0 + (G->v_up * 32.0f));
 	// self.aflag = ad_find_minionspace(self.pos1);
@@ -923,14 +914,13 @@ void ad_mino_magic ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mino_magic);
-	int ad_miniondef;
 	// ad_minotaur_create_attachment();
 	qc::ad_minotaur_create_attachment (game::self ());
 	// if (self.spawnflags & ad_MON_MINOTAUR_MINIONS && !self.ad_minion_active) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_MINOTAUR_MINIONS) && !E (G->self)->ad_minion_active)
 	{
 		// ad_miniondef = find(world,classname,"monster_minotaurminion");
-		ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_minotaurminion).ofs ();
+		int ad_miniondef = bi::find (G->world, fld::classname, qstr::monster_minotaurminion).ofs ();
 		// if (ad_miniondef.ad_classtype == ad_CT_CACHEGARGOYLE) ad_setup_minionsupport();
 		if (E (ad_miniondef)->ad_classtype == qk::ad_CT_CACHEGARGOYLE)
 		{

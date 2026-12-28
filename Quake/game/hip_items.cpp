@@ -395,9 +395,6 @@ void spikemine_Home (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spikemine_Home);
-	float cur_dist, head_dist, t0;
-	int head, selected, t1;
-	glm::vec3 dir, vtemp;
 	// self.frame = self.frame + 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
 	// if(self.frame==9) self.frame = 0;
@@ -406,7 +403,7 @@ void spikemine_Home (Ent self)
 		self.set (&qfields::frame, 0.0f);
 	}
 	// self.nextthink = time + 0.2;
-	t1 = QCPP_ADDRESS (self, fld::nextthink, 367448);
+	int t1 = QCPP_ADDRESS (self, fld::nextthink, 367448);
 	QCPP_STOREP (t1, QI (G->time + 0.200000003f));
 	// self.think = spikemine_Home;
 	self.set (&qfields::think, game::Fn (fnum::spikemine_Home));
@@ -414,20 +411,17 @@ void spikemine_Home (Ent self)
 	if (self->search_time < G->time)
 	{
 		// selected = world;
-		selected = G->world.ofs ();
+		int selected = G->world.ofs ();
 		// cur_dist = 2000;
-		cur_dist = 2000.0f;
+		float cur_dist = 2000.0f;
 		// head = findradius(self.origin, 2000);
 		RadiusList inRange (self->origin, 2000.0f);
-		head = inRange.next ();
+		int head = inRange.next ();
 		// while(head)
-		for (;;)
+		while (frame.turn () && head)
 		{
-			frame.loop ();
-			if (!head)
-				break;
 			// if(!(head.flags & FL_NOTARGET) && (head.flags & FL_CLIENT))
-			t0 = !(float)((int)E (head)->flags & (int)qk::FL_NOTARGET);
+			float t0 = !(float)((int)E (head)->flags & (int)qk::FL_NOTARGET);
 			if (QI (t0))
 			{
 				t1 = QI ((float)((int)E (head)->flags & (int)qk::FL_CLIENT));
@@ -440,7 +434,7 @@ void spikemine_Home (Ent self)
 				if (t0 && QF (t1))
 				{
 					// head_dist = vlen(head.origin-self.origin);
-					head_dist = qbi::vlen (E (head)->origin - self->origin);
+					float head_dist = qbi::vlen (E (head)->origin - self->origin);
 					// if(head_dist < cur_dist)
 					if (head_dist < cur_dist)
 					{
@@ -477,9 +471,9 @@ void spikemine_Home (Ent self)
 		return;
 	}
 	// vtemp = self.enemy.origin + '0 0 10';
-	vtemp = E (self->enemy)->origin + glm::vec3 (0.0f, 0.0f, 10.0f);
+	glm::vec3 vtemp = E (self->enemy)->origin + glm::vec3 (0.0f, 0.0f, 10.0f);
 	// dir = normalize(vtemp - self.origin);
-	dir = qbi::normalize (vtemp - self->origin);
+	glm::vec3 dir = qbi::normalize (vtemp - self->origin);
 	// if(infront(self.enemy))
 	if (qc::infront (self, self->enemy) != 0.0f)
 	{
@@ -709,9 +703,7 @@ void trap_lightning_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_lightning_use);
-	float dst, remainder;
-	int t0;
-	glm::vec3 p1, p2, dir;
+	glm::vec3 p1, p2;
 	// if(time >= self.pausetime)
 	if (G->time >= E (G->self)->pausetime)
 	{
@@ -757,13 +749,13 @@ void trap_lightning_use ()
 		p2 = G->trace_endpos;
 		// dir = normalize(p2-p1);
 	}
-	dir = qbi::normalize (p2 - p1);
+	glm::vec3 dir = qbi::normalize (p2 - p1);
 	// dst = vlen(p2-p1);
-	dst = qbi::vlen (p2 - p1);
+	float dst = qbi::vlen (p2 - p1);
 	// dst = dst / 30.0;
 	dst = dst / 30.0f;
 	// remainder = dst - floor(dst);
-	remainder = dst - qbi::floor (dst);
+	float remainder = dst - qbi::floor (dst);
 	// if(remainder > 0)
 	if (remainder > 0.0f)
 	{
@@ -780,7 +772,7 @@ void trap_lightning_use ()
 	if (E (G->self)->duration > 0.100000001f)
 	{
 		// temp = self;
-		t0 = G->self.ofs ();
+		int t0 = G->self.ofs ();
 		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
 		// self.origin = p1;
@@ -893,12 +885,11 @@ void lightning_firstthink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lightning_firstthink);
-	int targ;
 	// if(self.target != NULLSTR)
 	if (QI (QCPP_SNE (self->target, I (616))))
 	{
 		// targ = find(world,targetname,self.target);
-		targ = bi::find (G->world, fld::targetname, self->target).ofs ();
+		int targ = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// self.dest = targ.origin;
 		self.set (&qfields::dest, E (targ)->origin);
 		// self.enemy = targ;
@@ -1051,23 +1042,18 @@ void trap_tesla_scan (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_tesla_scan);
 	float t1 = F (86279); // (read before written on a path: the VM's slot)
-	float t0;
-	int prev, head;
 	// entity prev = world;
-	prev = G->world.ofs ();
+	int prev = G->world.ofs ();
 	// tesla_numtargets = 0;
 	G->tesla_numtargets = 0.0f;
 	// entity head = findradius(self.origin, self.distance);
 	RadiusList inRange (self->origin, self->distance);
-	head = inRange.next ();
+	int head = inRange.next ();
 	// while(head)
-	for (;;)
+	while (frame.turn () && head)
 	{
-		frame.loop ();
-		if (!head)
-			break;
 		// if(!(head.flags & FL_NOTARGET) && (head.flags & self.cnt))
-		t0 = !(float)((int)E (head)->flags & (int)qk::FL_NOTARGET);
+		float t0 = !(float)((int)E (head)->flags & (int)qk::FL_NOTARGET);
 		if (QI (t0))
 		{
 			t1 = (float)((int)E (head)->flags & (int)self->cnt);
@@ -1125,10 +1111,8 @@ void TeslaLightningThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::TeslaLightningThink);
-	int t1;
 	// self.owner.attack_state = 2;
-	t1 = QCPP_ADDRESS (E (G->self)->owner, fld::attack_state, 368073);
-	QCPP_STOREP (t1, I (618));
+	QSETI (E (G->self)->owner, fld::attack_state, 368073, I (618));
 	// if(time > self.delay)
 	if (G->time > E (G->self)->delay)
 	{
@@ -1176,9 +1160,8 @@ void SpawnTeslaLightning (Ent self, Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SpawnTeslaLightning);
-	int lgt;
 	// lgt = spawn();
-	lgt = bi::spawn ().ofs ();
+	int lgt = bi::spawn ().ofs ();
 	// if(self.duration>0)
 	if (self->duration > 0.0f)
 	{
@@ -1273,11 +1256,8 @@ void trap_tesla_think (Ent self)
 		// trap_tesla_scan();
 		qc::trap_tesla_scan (self);
 		// while(tesla_numtargets > 0)
-		for (;;)
+		while (frame.turn () && (G->tesla_numtargets > 0.0f))
 		{
-			frame.loop ();
-			if (!(G->tesla_numtargets > 0.0f))
-				break;
 			// sound(self, CHAN_AUTO, "hipweap/mjolhit.wav", 1, ATTN_NORM);
 			qc::sound (self, qk::CHAN_AUTO, qstr::hipweap_mjolhit_wav, 1.0f, qk::ATTN_NORM);
 			// SpawnTeslaLightning (tesla_target);
@@ -1480,26 +1460,21 @@ void trap_gravity_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trap_gravity_think);
 	float t1 = F (86279); // (read before written on a path: the VM's slot)
-	int t0;
-	glm::vec3 vel, dir, delta;
 	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
 	// trap_tesla_scan();
 	qc::trap_tesla_scan (self);
 	// while(tesla_numtargets > 0)
-	for (;;)
+	while (frame.turn () && (G->tesla_numtargets > 0.0f))
 	{
-		frame.loop ();
-		if (!(G->tesla_numtargets > 0.0f))
-			break;
 		// delta = self.origin - tesla_target.origin;
-		delta = self->origin - E (G->tesla_target)->origin;
+		glm::vec3 delta = self->origin - E (G->tesla_target)->origin;
 		// dir = normalize(delta);
-		dir = qbi::normalize (delta);
+		glm::vec3 dir = qbi::normalize (delta);
 		// vel = dir * self.speed;
-		vel = dir * self->speed;
+		glm::vec3 vel = dir * self->speed;
 		// if((tesla_target.wetsuit_finished > time) &&
-		t0 = QI (E (G->tesla_target)->wetsuit_finished > G->time);
+		int t0 = QI (E (G->tesla_target)->wetsuit_finished > G->time);
 		if (t0)
 		{
 			// (self.spawnflags & UNDERWATER))

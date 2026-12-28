@@ -339,8 +339,6 @@ void ad_trigger_relay ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_relay);
-	float t1;
-	int t0;
 	// self.ad_classtype = ad_CT_TRIGRELAY;  // Class type
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_TRIGRELAY);
 	// self.ad_classgroup = ad_CG_TARGETS;
@@ -443,8 +441,8 @@ void ad_trigger_relay ()
 		game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_TRIG_TOGGLETARGET));
 	}
 	// if (self.spawnflags & ad_TRIG_RANDOMTARGET || self.spawnflags & ad_TRIG_TOGGLETARGET) {
-	t0 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_RANDOMTARGET));
-	t1 = QF (t0) != 0.0f;
+	int t0 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_RANDOMTARGET));
+	float t1 = QF (t0) != 0.0f;
 	if (!QI (t1))
 	{
 		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_TOGGLETARGET);
@@ -515,7 +513,6 @@ void ad_trigger_counter_updateno ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_counter_updateno);
-	int ad_tdfind, ad_tself, ad_tother;
 	// if (self.ad_counttarget == "") return;
 	if (QCPP_SEQ (E (G->self)->ad_counttarget, qstr::empty))
 	{
@@ -532,13 +529,13 @@ void ad_trigger_counter_updateno ()
 		game::self ().set (&qfields::ad_targetnumber, E (G->self)->count);
 		// ad_tdfind = find(world, targetname, self.ad_counttarget);
 	}
-	ad_tdfind = bi::find (G->world, fld::targetname, E (G->self)->ad_counttarget).ofs ();
+	int ad_tdfind = bi::find (G->world, fld::targetname, E (G->self)->ad_counttarget).ofs ();
 	// if (ad_tdfind.ad_classtype == ad_CT_TARGETNUMBER) {
 	if (E (ad_tdfind)->ad_classtype == qk::ad_CT_TARGETNUMBER)
 	{
 		// ad_tself = self; ad_tother = other;
-		ad_tself = G->self.ofs ();
-		ad_tother = G->other.ofs ();
+		int ad_tself = G->self.ofs ();
+		int ad_tother = G->other.ofs ();
 		// self = ad_tdfind; other = ad_tself;
 		G->self = Ent (ad_tdfind);
 		G->other = Ent (ad_tself);
@@ -778,7 +775,6 @@ void ad_trigger_timer_updateno (float ad_tvalue, Str ad_tdstr)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_timer_updateno);
-	int ad_tdfind, ad_tself, ad_tother;
 	// if (ad_tdstr == "") return;
 	if (QCPP_SEQ (ad_tdstr, qstr::empty))
 	{
@@ -787,13 +783,13 @@ void ad_trigger_timer_updateno (float ad_tvalue, Str ad_tdstr)
 	// self.ad_targetnumber = ad_tvalue;
 	game::self ().set (&qfields::ad_targetnumber, ad_tvalue);
 	// ad_tdfind = find(world, targetname, ad_tdstr);
-	ad_tdfind = bi::find (G->world, fld::targetname, ad_tdstr).ofs ();
+	int ad_tdfind = bi::find (G->world, fld::targetname, ad_tdstr).ofs ();
 	// if (ad_tdfind.ad_classtype == ad_CT_TARGETNUMBER) {
 	if (E (ad_tdfind)->ad_classtype == qk::ad_CT_TARGETNUMBER)
 	{
 		// ad_tself = self; ad_tother = other;
-		ad_tself = G->self.ofs ();
-		ad_tother = G->other.ofs ();
+		int ad_tself = G->self.ofs ();
+		int ad_tother = G->other.ofs ();
 		// self = ad_tdfind; other = ad_tself;
 		G->self = Ent (ad_tdfind);
 		G->other = Ent (ad_tself);
@@ -839,7 +835,6 @@ void ad_trigger_timer_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_timer_use);
 	const Ent self = game::self ();
-	int t1;
 	// if (self.ad_meleetimer > time) { self.ad_meleeattack = ad_TRUE; return; }
 	if (self->ad_meleetimer > G->time)
 	{
@@ -887,8 +882,7 @@ void ad_trigger_timer_use ()
 	// self.state = ad_STATE_OFF;
 	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// self.ad_attack_finished = time - self.count;
-	t1 = QCPP_ADDRESS (G->self, fld::ad_attack_finished, 516419);
-	QCPP_STOREP (t1, QI (G->time - self->count));
+	QSETF (G->self, fld::ad_attack_finished, 516419, G->time - self->count);
 	// ad_trigger_timer_updateno(self.ad_attack_finished, self.ad_timertarget);
 	qc::ad_trigger_timer_updateno (self->ad_attack_finished, self->ad_timertarget);
 	// if (ad_activator.flags & ad_FL_CLIENT) self.owner = ad_activator;
@@ -1378,7 +1372,6 @@ void ad_trigger_playerparticles_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_playerparticles_off);
-	int t0;
 	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// if (!ad_ext_ftepart) return;
@@ -1395,7 +1388,7 @@ void ad_trigger_playerparticles_off (Ent self)
 		if (E (self->enemy)->ad_entattachment)
 		{
 			// self.enemy.ad_entattachment.ad_emiteffectnum = particleeffectnum("");
-			t0 = E (self->enemy)->ad_entattachment.ofs ();
+			int t0 = E (self->enemy)->ad_entattachment.ofs ();
 			Ent (t0).set (&qfields::ad_emiteffectnum, bi::particleeffectnum (qstr::empty));
 		}
 		// };
@@ -1476,7 +1469,6 @@ void ad_trigger_lightstyle_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_lightstyle_use);
 	const Ent self = game::self ();
-	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -1506,7 +1498,7 @@ void ad_trigger_lightstyle_use ()
 	if (QI (QCPP_SNE (self->ad_customstyle_string, qstr::empty)))
 	{
 		// ad_light_style_str[self.style] = self.ad_customstyle_string;
-		t0 = self->ad_customstyle_string.bits ();
+		float t0 = self->ad_customstyle_string.bits ();
 		game::ref (G->ad_light_style_str, self->style) = QI (t0);
 		// if (self.ad_customstyle_update == 0 || (self.ad_customstyle_update == 2 && self.enemy.ad_estate == ad_ESTATE_ON))
 		if ((self->ad_customstyle_update == 0.0f) ||
@@ -1545,7 +1537,6 @@ void ad_trigger_lightstyle_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_lightstyle_setup);
-	float t1;
 	// if (self.style < 0 || self.style >= ad_LIGHT_MAXLIGHTSTYLE) {
 	if ((self->style < 0.0f) || (self->style >= qk::ad_LIGHT_MAXLIGHTSTYLE))
 	{
@@ -1590,8 +1581,7 @@ void ad_trigger_lightstyle_setup (Ent self)
 			    (E (self->enemy)->style < qk::ad_LIGHT_MAXLIGHTSTYLE))
 			{
 				// self.style = self.enemy.style;
-				t1 = QF (QCPP_ADDRESS (self, fld::style, 517124));
-				QCPP_STOREP (QI (t1), QI (E (self->enemy)->style));
+				QSETF (self, fld::style, 517124, E (self->enemy)->style);
 				// else {
 				// dprint("\b[TRIG_LS]\b target not valid switch light!\n");
 			}
@@ -1955,11 +1945,8 @@ void ad_trigger_itemrespawnupd_use (Ent self)
 	// self.enemy = find (world, targetname, self.target);
 	self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 	// while(self.enemy) {
-	for (;;)
+	while (frame.turn () && self->enemy)
 	{
-		frame.loop ();
-		if (!self->enemy)
-			break;
 		// if (self.enemy.flags & ad_FL_ITEM) {
 		if ((float)((int)E (self->enemy)->flags & (int)qk::FL_ITEM) != 0.0f)
 		{
@@ -2053,11 +2040,8 @@ void ad_trigger_monstermovespeed_use (Ent self)
 	// self.enemy = find (world, targetname, self.target);
 	self.set (&qfields::enemy, bi::find (G->world, fld::targetname, self->target));
 	// while(self.enemy) {
-	for (;;)
+	while (frame.turn () && self->enemy)
 	{
-		frame.loop ();
-		if (!self->enemy)
-			break;
 		// if (self.enemy.flags & ad_FL_MONSTER && self.enemy.health > 0) {
 		if ((float)((int)E (self->enemy)->flags & (int)qk::FL_MONSTER) && (E (self->enemy)->health > 0.0f))
 		{
@@ -2158,7 +2142,6 @@ void ad_trigger_monsterkill_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_monsterkill_use);
-	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -2169,11 +2152,8 @@ void ad_trigger_monsterkill_use ()
 	// self.enemy = find (world, targetname, self.target);
 	game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E (G->self)->target));
 	// while(self.enemy) {
-	for (;;)
+	while (frame.turn () && E (G->self)->enemy)
 	{
-		frame.loop ();
-		if (!E (G->self)->enemy)
-			break;
 		// if (self.enemy.spawnflags & ad_MON_POINT_KNIGHT && self.enemy.health > 0)
 		if ((float)((int)E (E (G->self)->enemy)->spawnflags & (int)qk::ad_MON_POINT_KNIGHT) &&
 		    (E (E (G->self)->enemy)->health > 0.0f))
@@ -2190,12 +2170,12 @@ void ad_trigger_monsterkill_use ()
 			qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		}
 		// if (self.enemy.flags & ad_FL_MONSTER && self.enemy.health > 0 && !self.enemy.deadflag) {
-		t0 = (float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_MONSTER);
+		float t0 = (float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_MONSTER);
 		if (t0 && (t0 != 0.0f) && (E (E (G->self)->enemy)->health > 0.0f) && !E (E (G->self)->enemy)->deadflag)
 		{
 			// if (self.spawnflags & ad_TRIG_MONKILLDFUNC && self.enemy.ad_th_die) {
 			t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_MONKILLDFUNC);
-			t1 = t0 != 0.0f;
+			float t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
 				t1 = E (E (G->self)->enemy)->ad_th_die.bits ();
@@ -2410,8 +2390,6 @@ void ad_trig_explode_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trig_explode_fire);
-	float t91, t93;
-	glm::vec3 v0;
 	// if (self.spawnflags & ad_TRIG_EXPLODEDUST) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_EXPLODEDUST) != 0.0f)
 	{
@@ -2420,11 +2398,8 @@ void ad_trig_explode_fire ()
 		// self.lip = 1 + rint(random() * self.count);
 		game::self ().set (&qfields::lip, 1.0f + qbi::rint (qbi::random () * E (G->self)->count));
 		// while (self.lip > 0) {
-		for (;;)
+		while (frame.turn () && (E (G->self)->lip > 0.0f))
 		{
-			frame.loop ();
-			if (!(E (G->self)->lip > 0.0f))
-				break;
 			// ad_newmis = spawn();
 			G->ad_newmis = Ent (bi::spawn ().ofs ());
 			// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
@@ -2436,8 +2411,8 @@ void ad_trig_explode_fire ()
 			// setmodel(ad_newmis, ad_MODEL_PROJ_SMOKE);
 			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SMOKE));
 			// self.oldorigin = self.origin + (v_right*(ad_crandom()*self.pos1_y));
-			v0 = E (G->self)->origin;
-			t91 = qc::ad_crandom ();
+			glm::vec3 v0 = E (G->self)->origin;
+			float t91 = qc::ad_crandom ();
 			game::self ().set (&qfields::oldorigin, v0 + (G->v_right * (t91 * E (G->self)->pos1.y)));
 			// setorigin(ad_newmis, self.oldorigin);
 			bi::setorigin (G->ad_newmis, E (G->self)->oldorigin);
@@ -2446,7 +2421,7 @@ void ad_trig_explode_fire ()
 			// self.ad_pos3_x = self.pos1_x + ( random() * self.pos2_x );
 			QSETF (G->self, fld::ad_pos3_x, 517929, E (G->self)->pos1.x + (qbi::random () * E (G->self)->pos2.x));
 			// self.ad_pos3_y = ad_crandom() * (self.pos1_y + ( random() * self.pos2_y ));
-			t93 = qc::ad_crandom ();
+			float t93 = qc::ad_crandom ();
 			QSETF (G->self, fld::ad_pos3_y, 517939, t93 * (E (G->self)->pos1.y + (qbi::random () * E (G->self)->pos2.y)));
 			// self.ad_pos3_z = self.pos1_z + ( random() * self.pos2_z );
 			QSETF (G->self, fld::ad_pos3_z, 517946, E (G->self)->pos1.z + (qbi::random () * E (G->self)->pos2.z));

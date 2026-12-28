@@ -90,9 +90,8 @@ float MG3_Orb_Available ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Orb_Available);
-	float t0;
 	// return fileexists("owned/mg3/progs/teleporter_eye_blink.mdl") && fileexists("owned/mg3/progs/rogue/sphere.mdl");
-	t0 = bi::fileexists (qstr::owned_mg3_progs_teleporter_eye_blink);
+	float t0 = bi::fileexists (qstr::owned_mg3_progs_teleporter_eye_blink);
 	if (t0 != 0.0f)
 	{
 		bi::fileexists (qstr::owned_mg3_progs_rogue_sphere_mdl);
@@ -105,9 +104,8 @@ void MG3_PainLightning (Ent self, glm::vec3 p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_PainLightning);
-	glm::vec3 tang, org;
 	// vector tang = '0 0 0';
-	tang = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 tang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// tang_x = random() * 180 + 180; // (a positive pitch: above the horizon)
 	tang.x = (qbi::random () * 180.0f) + 180.0f;
 	// tang_y = random() * 360;
@@ -115,7 +113,7 @@ void MG3_PainLightning (Ent self, glm::vec3 p)
 	// makevectors(tang);
 	bi::makevectors (tang);
 	// vector org = self.origin + p;
-	org = self->origin + p;
+	glm::vec3 org = self->origin + p;
 	// traceline(org, org + v_forward * 1000, TRUE, self);
 	bi::traceline (org, org + (G->v_forward * 1000.0f), 1.0f, self);
 	// sound(self, CHAN_BODY, "misc/power.wav", 1, ATTN_NORM);
@@ -141,8 +139,6 @@ float OrbCheckAttack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::OrbCheckAttack);
 	float ternary, chance;
-	int targ;
-	glm::vec3 spot1, spot2;
 	// if(time < self.attack_finished)
 	if (G->time < E (G->self)->attack_finished)
 	{
@@ -170,12 +166,12 @@ float OrbCheckAttack ()
 		return 0.0f;
 	}
 	// entity targ = self.enemy;
-	targ = E (G->self)->enemy.ofs ();
+	int targ = E (G->self)->enemy.ofs ();
 	// vector spot1 = self.origin + self.view_ofs;
-	spot1 = E (G->self)->origin + E (G->self)->view_ofs;
+	glm::vec3 spot1 = E (G->self)->origin + E (G->self)->view_ofs;
 	// vector spot2 = VR_AI_Origin(targ) + targ.view_ofs;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (targ)));
-	spot2 = QV (OFS_RETURN) + E (targ)->view_ofs;
+	glm::vec3 spot2 = QV (OFS_RETURN) + E (targ)->view_ofs;
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E (G->self)->vr_ai_gate > 0.0f)
 	{
@@ -489,16 +485,13 @@ void orb_blast ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_blast);
 	const Ent self = game::self ();
-	float baseSpeed, orbs, t;
-	int mis;
-	glm::vec3 spreadVec, target, org, vel, vec, newVec, v0;
 	// if(!VR_AI_ShotReady(self.origin)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin)))
 	{
 		return;
 	}
 	// float baseSpeed = 400;
-	baseSpeed = 400.0f;
+	float baseSpeed = 400.0f;
 	// if(skill > 2)
 	if (G->skill > 2.0f)
 	{
@@ -512,23 +505,23 @@ void orb_blast ()
 		baseSpeed = 450.0f;
 	}
 	// vector spreadVec = '0.1 0.1 0.01';
-	spreadVec = glm::vec3 (0.100000001f, 0.100000001f, 0.00999999978f);
+	glm::vec3 spreadVec = glm::vec3 (0.100000001f, 0.100000001f, 0.00999999978f);
 	// float orbs = 4 + floor(random() * 2 + 0.5);
-	orbs = 4.0f + qbi::floor ((qbi::random () * 2.0f) + 0.5f);
+	float orbs = 4.0f + qbi::floor ((qbi::random () * 2.0f) + 0.5f);
 	// vector target = VR_AI_Origin(self.enemy);
-	target = qc::VR_AI_Origin (self, self->enemy);
+	glm::vec3 target = qc::VR_AI_Origin (self, self->enemy);
 	// makevectors(vectoangles(target - self.origin));
 	bi::makevectors (bi::vectoangles (target - self->origin));
 	// vector org = self.origin + 15 * v_forward;
-	org = self->origin + (15.0f * G->v_forward);
+	glm::vec3 org = self->origin + (15.0f * G->v_forward);
 	// float t = vlen(target - org) / baseSpeed;
-	t = qbi::vlen (target - org) / baseSpeed;
+	float t = qbi::vlen (target - org) / baseSpeed;
 	// vector vel = VR_AI_Vector(self.enemy.velocity);
-	vel = qc::VR_AI_Vector (self, E (self->enemy)->velocity);
+	glm::vec3 vel = qc::VR_AI_Vector (self, E (self->enemy)->velocity);
 	// vel_z = 0;
 	vel.z = 0.0f;
 	// vector vec = normalize(target + t / 4 * vel - org);
-	vec = qbi::normalize ((target + ((t / 4.0f) * vel)) - org);
+	glm::vec3 vec = qbi::normalize ((target + ((t / 4.0f) * vel)) - org);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
@@ -540,16 +533,13 @@ void orb_blast ()
 	// WriteCoord(MSG_BROADCAST, org_z);
 	qc::WriteCoord (to::everyoneLossy (), org.z);
 	// while(orbs > 0)
-	for (;;)
+	while (frame.turn () && (orbs > 0.0f))
 	{
-		frame.loop ();
-		if (!(orbs > 0.0f))
-			break;
 		// vector newVec = normalize(vec + crandom() * spreadVec_x * v_right + crandom() * spreadVec_y * v_up);
-		v0 = vec + ((qc::crandom () * spreadVec.x) * G->v_right);
-		newVec = qbi::normalize (v0 + ((qc::crandom () * spreadVec.y) * G->v_up));
+		glm::vec3 v0 = vec + ((qc::crandom () * spreadVec.x) * G->v_right);
+		glm::vec3 newVec = qbi::normalize (v0 + ((qc::crandom () * spreadVec.y) * G->v_up));
 		// entity mis = launch_spike(org + newVec * 8, newVec);
-		mis = qc::launch_spike (org + (newVec * 8.0f), newVec).ofs ();
+		int mis = qc::launch_spike (org + (newVec * 8.0f), newVec).ofs ();
 		// mis.classname = "orb_sphere";
 		Ent (mis).set (&qfields::classname, qstr::orb_sphere);
 		// mis.owner = self;

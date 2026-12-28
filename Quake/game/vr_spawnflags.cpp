@@ -142,17 +142,15 @@ float VR_SF_SpawnInhibited (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_SpawnInhibited);
 	float t1 = F (77501); // (read before written on a path: the VM's slot)
-	float r;
-	bool t0;
 	// if(MG3_RuneRemoved()) return TRUE; // (MG3's campaign only)
 	if (qc::MG3_RuneRemoved (self) != 0.0f)
 	{
 		return 1.0f;
 	}
 	// float r = VR_Ruleset();
-	r = qc::VR_Ruleset ();
+	float r = qc::VR_Ruleset ();
 	// if((!coop && (self.spawnflags & VR_SF_Bit(r, VR_SF_COOP_ONLY))) || (coop && (self.spawnflags & VR_SF_Bit(r, VR_SF_NOT_COOP))))
-	t0 = !G->coop;
+	bool t0 = !G->coop;
 	if (t0)
 	{
 		t1 = self->spawnflags;
@@ -185,9 +183,8 @@ float VR_SF_Has (Ent e, float m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_Has);
-	float b;
 	// float b = VR_SF_Bit(VR_SF_Ruleset(e), m);
-	b = qc::VR_SF_Bit (qc::VR_SF_Ruleset (e), m);
+	float b = qc::VR_SF_Bit (qc::VR_SF_Ruleset (e), m);
 	// return b != 0 && (e.spawnflags & b) != 0;
 	return (b != 0.0f) && ((float)((int)E (e)->spawnflags & (int)b) != 0.0f);
 }

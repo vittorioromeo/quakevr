@@ -268,19 +268,17 @@ glm::vec3 cu_OgreAimGrenade (glm::vec3 dest, float speed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_OgreAimGrenade);
-	float cu_theta, cu_a;
-	glm::vec3 cu_angs;
 	// cu_theta = cu_BallisticTheta(dest,speed,18);  // stock quake ogre firing angle is 18
-	cu_theta = qc::cu_BallisticTheta (dest, speed, 18.0f);
+	float cu_theta = qc::cu_BallisticTheta (dest, speed, 18.0f);
 	// if (cu_theta == cu_BAD_THETA) cu_theta = 18;
 	if (cu_theta == qk::cu_BAD_THETA)
 	{
 		cu_theta = 18.0f;
 	}
 	// cu_a = vectoyaw(dest);
-	cu_a = bi::vectoyaw (dest);
+	float cu_a = bi::vectoyaw (dest);
 	// cu_angs = '0 0 0';
-	cu_angs = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 cu_angs = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// cu_angs_y = cu_a;
 	cu_angs.y = cu_a;
 	// if (vlen(dest) < 160)
@@ -320,8 +318,6 @@ void cu_OgreFireGrenade (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_OgreFireGrenade);
-	int cu_g;
-	glm::vec3 cu_gorg, cu_gvel;
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, cu_CHAN_WEAPON, "weapons/grenade.wav", 1, cu_ATTN_NORM);
@@ -329,11 +325,11 @@ void cu_OgreFireGrenade (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// cu_gorg = self.origin + v_forward * 16;
-	cu_gorg = self->origin + (G->v_forward * 16.0f);
+	glm::vec3 cu_gorg = self->origin + (G->v_forward * 16.0f);
 	// cu_gvel = cu_OgreAimGrenade(cu_enemy_vispos() - cu_gorg, 632);
-	cu_gvel = qc::cu_OgreAimGrenade (qc::cu_enemy_vispos (self) - cu_gorg, 632.0f);
+	glm::vec3 cu_gvel = qc::cu_OgreAimGrenade (qc::cu_enemy_vispos (self) - cu_gorg, 632.0f);
 	// cu_g = cu_launch_grenade(cu_gorg, cu_gvel);
-	cu_g = qc::cu_launch_grenade (cu_gorg, cu_gvel).ofs ();
+	int cu_g = qc::cu_launch_grenade (cu_gorg, cu_gvel).ofs ();
 	// cu_g.touch = cu_OgreGrenadeTouch;
 	Ent (cu_g).set (&qfields::touch, game::Fn (fnum::cu_OgreGrenadeTouch));
 	// cu_g.cu_th_die = cu_OgreGrenadeExplode;
@@ -357,9 +353,6 @@ void cu_chainsaw (float cu_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_chainsaw);
-	float cu_ldmg;
-	int t0;
-	glm::vec3 cu_delta, v0;
 	// if (!self.enemy)
 	if (!E (G->self)->enemy)
 	{
@@ -380,7 +373,7 @@ void cu_chainsaw (float cu_side)
 		return;
 	}
 	// cu_delta = self.enemy.origin - self.origin;
-	cu_delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
+	glm::vec3 cu_delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if (vlen(cu_delta) > 100)
 	if (qbi::vlen (cu_delta) > 100.0f)
 	{
@@ -388,9 +381,9 @@ void cu_chainsaw (float cu_side)
 		return;
 	}
 	// cu_ldmg = (random() + random() + random()) * 4;
-	t0 = QI (qbi::random ());
+	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
-	cu_ldmg = (QF (t0) + qbi::random ()) * 4.0f;
+	float cu_ldmg = (QF (t0) + qbi::random ()) * 4.0f;
 	// cu_T_Damage (self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
 	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, qk::cu_DMGTYPE_MELEE);
 	// if (cu_side)
@@ -402,7 +395,7 @@ void cu_chainsaw (float cu_side)
 		if (cu_side == 1.0f)
 		{
 			// cu_SpawnMeatSpray (self.origin + v_forward*16, cu_crandom() * 100 * v_right);
-			v0 = E (G->self)->origin + (G->v_forward * 16.0f);
+			glm::vec3 v0 = E (G->self)->origin + (G->v_forward * 16.0f);
 			t0 = QI (qc::cu_crandom () * 100.0f);
 			qc::cu_SpawnMeatSpray (v0, QF (t0) * G->v_right);
 			// }
@@ -568,7 +561,6 @@ void cu_ogre_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ogre_pain);
-	float cu_r;
 	// if (self.cu_pain_finished > time)
 	if (self->cu_pain_finished > G->time)
 	{
@@ -578,7 +570,7 @@ void cu_ogre_pain (Ent self, Ent, float)
 	// sound (self, cu_CHAN_VOICE, "ogre/ogpain1.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogpain1_wav, 1.0f, qk::ATTN_NORM);
 	// cu_r = random();
-	cu_r = qbi::random ();
+	float cu_r = qbi::random ();
 	// if (cu_skill == 3)
 	if (G->cu_skill == 3.0f)
 	{

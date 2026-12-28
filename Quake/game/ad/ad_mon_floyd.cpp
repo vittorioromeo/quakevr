@@ -251,7 +251,7 @@ void ad_floyd_fire (Ent self, float ad_muzzle)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_fire);
-	glm::vec3 ad_org, ad_targ_org, ad_dir, ad_muzoff, v0;
+	glm::vec3 ad_targ_org;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -269,13 +269,13 @@ void ad_floyd_fire (Ent self, float ad_muzzle)
 	// sound (self, ad_CHAN_WEAPON, "floyd/fire.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::floyd_fire_wav, 1.0f, qk::ATTN_NORM);
 	// ad_muzoff = '0 0 0'; ad_muzoff_y = ad_muzzle;
-	ad_muzoff = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ad_muzoff = glm::vec3 (0.0f, 0.0f, 0.0f);
 	ad_muzoff.y = ad_muzzle;
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset + ad_muzoff);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset + ad_muzoff);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset + ad_muzoff);
 	// if (self.enemy.flags & ad_FL_CLIENT) ad_targ_org = self.enemy.origin - '0 0 20';
 	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -288,7 +288,7 @@ void ad_floyd_fire (Ent self, float ad_muzzle)
 		ad_targ_org = v0 - E (self->enemy)->view_ofs;
 		// ad_dir = normalize(ad_targ_org - self.origin);
 	}
-	ad_dir = qbi::normalize (ad_targ_org - self->origin);
+	glm::vec3 ad_dir = qbi::normalize (ad_targ_org - self->origin);
 	// ad_launch_plasma(ad_org, ad_dir, ad_CT_MONFLOYD, self.ad_attack_speed);
 	qc::ad_launch_plasma (self, ad_org, ad_dir, qk::ad_CT_MONFLOYD, self->ad_attack_speed);
 	// };
@@ -530,10 +530,8 @@ void ad_floyd_roll (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_roll);
-	int t1;
 	// self.frame = self.frame + 1;
-	t1 = QCPP_ADDRESS (self, fld::frame, 565565);
-	QCPP_STOREP (t1, QI (self->frame + 1.0f));
+	QSETF (self, fld::frame, 565565, self->frame + 1.0f);
 	// if (self.frame > $death15 || self.frame < $death10) {
 	if ((self->frame > 79.0f) || (self->frame < 74.0f))
 	{
@@ -554,11 +552,10 @@ glm::vec3 ad_test_moos_angle (glm::vec3 ad_testmoos, float ad_testang, float ad_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_test_moos_angle);
-	glm::vec3 ad_testangs, ad_floyd_moos;
 	// ad_floyd_moos = ad_testmoos;
-	ad_floyd_moos = ad_testmoos;
+	glm::vec3 ad_floyd_moos = ad_testmoos;
 	// ad_testangs = '0 0 0';
-	ad_testangs = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 ad_testangs = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ad_testangs_y = ad_testang;
 	ad_testangs.y = ad_testang;
 	// makevectors(ad_testangs);
@@ -602,12 +599,10 @@ glm::vec3 ad_test_moos_angle (glm::vec3 ad_testmoos, float ad_testang, float ad_
 glm::vec3 ad_get_floyd_mins (Ent ad_floyd)
 {
 	const FnFrame frame (fnum::ad_get_floyd_mins);
-	float ad_feetyaw;
-	glm::vec3 ad_floyd_mins;
 	// ad_floyd_mins = '0 0 -24';
-	ad_floyd_mins = glm::vec3 (0.0f, 0.0f, -24.0f);
+	glm::vec3 ad_floyd_mins = glm::vec3 (0.0f, 0.0f, -24.0f);
 	// ad_feetyaw = ad_anglemod(ad_floyd.angles_y);
-	ad_feetyaw = qc::ad_anglemod (E (ad_floyd)->angles.y);
+	float ad_feetyaw = qc::ad_anglemod (E (ad_floyd)->angles.y);
 	// ad_floyd_mins = ad_test_moos_angle(ad_floyd_mins, ad_feetyaw + 17.4, 38, 0);  //foot
 	ad_floyd_mins = qc::ad_test_moos_angle (ad_floyd_mins, ad_feetyaw + 17.3999996f, 38.0f, 0.0f);
 	// ad_floyd_mins = ad_test_moos_angle(ad_floyd_mins, ad_feetyaw + 180 - 17.4, 38, 0); //shoulder
@@ -626,12 +621,10 @@ glm::vec3 ad_get_floyd_mins (Ent ad_floyd)
 glm::vec3 ad_get_floyd_maxs (Ent ad_floyd)
 {
 	const FnFrame frame (fnum::ad_get_floyd_maxs);
-	float ad_feetyaw;
-	glm::vec3 ad_floyd_maxs;
 	// ad_floyd_maxs = '0 0 12';
-	ad_floyd_maxs = glm::vec3 (0.0f, 0.0f, 12.0f);
+	glm::vec3 ad_floyd_maxs = glm::vec3 (0.0f, 0.0f, 12.0f);
 	// ad_feetyaw = ad_anglemod(ad_floyd.angles_y);
-	ad_feetyaw = qc::ad_anglemod (E (ad_floyd)->angles.y);
+	float ad_feetyaw = qc::ad_anglemod (E (ad_floyd)->angles.y);
 	// ad_floyd_maxs = ad_test_moos_angle(ad_floyd_maxs, ad_feetyaw + 17.4, 38, 1);   //foot
 	ad_floyd_maxs = qc::ad_test_moos_angle (ad_floyd_maxs, ad_feetyaw + 17.3999996f, 38.0f, 1.0f);
 	// ad_floyd_maxs = ad_test_moos_angle(ad_floyd_maxs, ad_feetyaw + 180 - 17.4, 38, 1); //shoulder
@@ -652,7 +645,6 @@ void ad_monster_floyd ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_floyd);
 	const Ent self = game::self ();
-	glm::vec3 v0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
@@ -796,7 +788,7 @@ void ad_monster_floyd ()
 			QSETF (G->self, fld::angles_y, 565835, qbi::rint (qbi::random () * 359.0f));
 		}
 		// setsize(self, ad_get_floyd_mins(self), ad_get_floyd_maxs(self));
-		v0 = qc::ad_get_floyd_mins (G->self);
+		glm::vec3 v0 = qc::ad_get_floyd_mins (G->self);
 		QSETV (OFS_RETURN, qc::ad_get_floyd_maxs (G->self));
 		bi::setsize (G->self, v0, QV (OFS_RETURN));
 		// self.ad_bbmins = self.mins; self.ad_bbmaxs = self.maxs;

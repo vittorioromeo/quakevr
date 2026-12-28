@@ -456,8 +456,6 @@ void ad_ambient_custom_play ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_custom_play);
 	const Ent self = game::self ();
-	float t1;
-	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
@@ -469,10 +467,7 @@ void ad_ambient_custom_play ()
 	if (self->t_width > 0.0f)
 	{
 		// self.volume = self.t_width + (random() * self.t_length);
-		t0 = self->t_width;
-		t0 = t0 + (qbi::random () * self->t_length);
-		t1 = QF (QCPP_ADDRESS (G->self, fld::volume, 536779));
-		QCPP_STOREP (QI (t1), QI (t0));
+		QSETF (G->self, fld::volume, 536779, self->t_width + (qbi::random () * self->t_length));
 		// if (self.volume > 1) self.volume = 1;
 		if (self->volume > 1.0f)
 		{

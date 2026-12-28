@@ -257,7 +257,6 @@ float ad_iceg_FindTarget (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_iceg_FindTarget);
-	int ad_client;
 	// if (self.health < 1) return ad_FALSE;
 	if (self->health < 1.0f)
 	{
@@ -274,7 +273,7 @@ float ad_iceg_FindTarget (Ent self)
 		return 0.0f;
 	}
 	// ad_client = checkclient ();
-	ad_client = bi::checkclient ().ofs ();
+	int ad_client = bi::checkclient ().ofs ();
 	// if (!ad_client) return ad_FALSE;
 	if (!ad_client)
 	{
@@ -420,7 +419,6 @@ float ad_iceg_CheckTether (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_iceg_CheckTether);
-	int t0;
 	// self.t_length = vlen(self.origin - self.ad_movelast.origin);
 	F (OFS_RETURN) = qbi::vlen (self->origin - E (self->ad_movelast)->origin);
 	self.set (&qfields::t_length, F (OFS_RETURN));
@@ -430,7 +428,7 @@ float ad_iceg_CheckTether (Ent self)
 		return 0.0f;
 	}
 	// if (ad_infront(self.ad_movelast) && ad_infront(self.enemy) )
-	t0 = QI (qc::ad_infront (self, self->ad_movelast));
+	int t0 = QI (qc::ad_infront (self, self->ad_movelast));
 	if (QF (t0) != 0.0f)
 	{
 		F (OFS_RETURN) = qc::ad_infront (self, self->enemy);
@@ -837,9 +835,8 @@ void ad_iceg_shardtrail (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_iceg_shardtrail);
-	int ad_oring;
 	// ad_oring = spawn();
-	ad_oring = bi::spawn ().ofs ();
+	int ad_oring = bi::spawn ().ofs ();
 	// ad_oring.owner = self;
 	Ent (ad_oring).set (&qfields::owner, self);
 	// ad_oring.solid = ad_SOLID_NOT;   // No interaction with world
@@ -905,8 +902,7 @@ void ad_iceg_icestorm (Ent self, Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_iceg_icestorm);
-	float ad_zpart, t0;
-	glm::vec3 ad_org, ad_targ_org, ad_dir, ad_yrand, ad_zrand, v0;
+	glm::vec3 ad_targ_org;
 	// if (!ad_targ) return;
 	if (!ad_targ)
 	{
@@ -952,25 +948,25 @@ void ad_iceg_icestorm (Ent self, Ent ad_targ)
 		ad_targ_org = E (ad_targ)->origin;
 		// ad_org = self.origin + ad_attack_vector('20 0 64');
 	}
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (glm::vec3 (20.0f, 0.0f, 64.0f));
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (glm::vec3 (20.0f, 0.0f, 64.0f));
 	// ad_zpart = 20 + rint(random()*20);
-	ad_zpart = 20.0f + qbi::rint (qbi::random () * 20.0f);
+	float ad_zpart = 20.0f + qbi::rint (qbi::random () * 20.0f);
 	// ad_particle_explode(ad_org, ad_zpart, 1+random(), ad_PARTICLE_BURST_BLUE, ad_PARTICLE_BURST_UPWARD);
 	qc::ad_particle_explode (self, ad_org, ad_zpart, 1.0f + qbi::random (), qk::ad_PARTICLE_BURST_BLUE, qk::ad_PARTICLE_BURST_UPWARD);
 	// ad_yrand = (ad_crandom()*10)*v_right;
-	t0 = qc::ad_crandom () * 10.0f;
-	ad_yrand = t0 * G->v_right;
+	float t0 = qc::ad_crandom () * 10.0f;
+	glm::vec3 ad_yrand = t0 * G->v_right;
 	// ad_zrand = (ad_crandom()*10)*v_up;
 	t0 = qc::ad_crandom () * 10.0f;
-	ad_zrand = t0 * G->v_up;
+	glm::vec3 ad_zrand = t0 * G->v_up;
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset) + ad_yrand + ad_zrand;
 	v0 = self->origin;
 	ad_org = ((v0 + qc::ad_attack_vector (self->ad_attack_offset)) + ad_yrand) + ad_zrand;
 	// ad_dir = (ad_targ_org - ad_org) + (v_right*(ad_crandom()*50));
 	v0 = ad_targ_org - ad_org;
 	t0 = qc::ad_crandom () * 50.0f;
-	ad_dir = v0 + (G->v_right * t0);
+	glm::vec3 ad_dir = v0 + (G->v_right * t0);
 	// ad_dir = normalize (ad_dir);
 	ad_dir = qbi::normalize (ad_dir);
 	// self.ad_attack_speed = ad_SPEED_ICEGSHARD + (ad_skill * ad_SPEED_ICEGSKILL);
@@ -1039,7 +1035,6 @@ void ad_iceg_ceilingrubble (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_iceg_ceilingrubble);
-	int t0;
 	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
@@ -1096,7 +1091,7 @@ void ad_iceg_ceilingrubble (Ent self)
 	// self.ad_attachment.pos1 = self.dest1;
 	self->ad_attachment.set (&qfields::pos1, self->dest1);
 	// self.ad_attachment.cnt = 5 + random() * 5;
-	t0 = self->ad_attachment.ofs ();
+	int t0 = self->ad_attachment.ofs ();
 	Ent (t0).set (&qfields::cnt, 5.0f + (qbi::random () * 5.0f));
 	// self.ad_attachment.count = 5 + random() * 5;
 	t0 = self->ad_attachment.ofs ();
@@ -1214,7 +1209,6 @@ void ad_iceg_aiturn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_iceg_aiturn);
-	glm::vec3 v0;
 	// if (self.ad_enemytarget) {
 	if (self->ad_enemytarget)
 	{
@@ -1227,7 +1221,7 @@ void ad_iceg_aiturn (Ent self)
 		}
 		else
 		{
-			v0 = E (self->ad_enemytarget)->origin;
+			glm::vec3 v0 = E (self->ad_enemytarget)->origin;
 			self.set (&qfields::pos1, v0);
 			// self.ideal_yaw = vectoyaw(self.pos1 - self.origin);
 		}
@@ -1381,7 +1375,6 @@ static void ad_iceg_waveb24_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_iceg_waveb24 = [ $magic24, ad_iceg_run1 ] {
-	int t0;
 	// self.style = ad_ICEG_PHASE2;
 	self.set (&qfields::style, qk::ad_ICEG_PHASE2);
 	// ad_Resist_ChangeType(self, ad_FALSE);
@@ -1389,7 +1382,7 @@ static void ad_iceg_waveb24_act (Ent self)
 	// ad_iceg_waveface();
 	qc::ad_iceg_waveface (self);
 	// self.ad_pain_finished = self.ad_attack_finished = time + 2;
-	t0 = QI (G->time + 2.0f);
+	int t0 = QI (G->time + 2.0f);
 	self.set (&qfields::ad_attack_finished, QF (t0));
 	self.set (&qfields::ad_pain_finished, QF (t0));
 	// };

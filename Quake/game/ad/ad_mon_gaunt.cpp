@@ -319,7 +319,6 @@ static void ad_gaunt_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_gaunt_run1 = [ $hover1, ad_gaunt_run2 ] {ad_monster_idle_sound();
-	float t0, t1;
 	qc::ad_monster_idle_sound (game::self ());
 	// ad_gaunt_finish_attachment();
 	qc::ad_gaunt_finish_attachment (game::self ());
@@ -327,8 +326,8 @@ static void ad_gaunt_run1_act (Ent)
 	if (E (G->self)->ad_meleeattack < G->time)
 	{
 		// self.ad_meleeattack = time + 4 + (random() + random() + random() * 4);
-		t0 = G->time + 4.0f;
-		t1 = qbi::random ();
+		float t0 = G->time + 4.0f;
+		float t1 = qbi::random ();
 		t1 = t1 + qbi::random ();
 		game::self ().set (&qfields::ad_meleeattack, t0 + (t1 + (qbi::random () * 4.0f)));
 		// self.lefty = rint(1 - self.lefty);
@@ -344,7 +343,6 @@ void ad_gaunt_plasma (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_gaunt_plasma);
-	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_gaunt_plasma, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_gaunt_plasma), qk::VR_AIM_NARROW) != 0.0f)
 	{
@@ -357,11 +355,11 @@ void ad_gaunt_plasma (Ent self)
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
-	v0 = self->origin;
-	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
+	glm::vec3 v0 = self->origin;
+	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
 	// ad_dir = normalize(ad_SUB_orgEnemyTarget() - self.origin);
 	QSETV (OFS_RETURN, qc::ad_SUB_orgEnemyTarget (self));
-	ad_dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
+	glm::vec3 ad_dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
 	// self.ad_attack_speed = ad_SPEED_GAUNTBOLT + (ad_skill * ad_SPEED_GAUNTSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_GAUNTBOLT + (G->ad_skill * qk::ad_SPEED_GAUNTSKILL));
 	// ad_launch_plasma(ad_org, ad_dir, ad_CT_MONGAUNT, self.ad_attack_speed);
@@ -499,7 +497,6 @@ void ad_gaunt_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_gaunt_die);
-	glm::vec3 v0;
 	// if (self.spawnflags & ad_MON_GAUNT_PERCH) self.ad_gibondeath = ad_TRUE;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GAUNT_PERCH) != 0.0f)
 	{
@@ -530,7 +527,7 @@ void ad_gaunt_die ()
 				game::self ().set (&qfields::lip, qk::ad_PARTICLE_BURST_BLUE);
 				// ad_particle_explode(self.origin-'0 0 16', 50+random()*50, 2, self.lip, ad_PARTICLE_BURST_UPWARD);
 			}
-			v0 = E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 16.0f);
+			glm::vec3 v0 = E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 16.0f);
 			qc::ad_particle_explode (game::self (), v0, 50.0f + (qbi::random () * 50.0f), 2.0f, E (G->self)->lip, qk::ad_PARTICLE_BURST_UPWARD);
 			// makevectors(self.angles);
 			bi::makevectors (E (G->self)->angles);
@@ -774,7 +771,6 @@ void ad_minion_gaunt (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_mini
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_gaunt);
 	const Ent self = game::self ();
-	int ad_minion;
 	// if (ad_entity_pcontent(ad_minion_org)) return;
 	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{
@@ -783,7 +779,7 @@ void ad_minion_gaunt (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_mini
 	// ad_update_minioncount(self, 1);   // Update spawn counters
 	qc::ad_update_minioncount (G->self, 1.0f);
 	// ad_minion = spawn();
-	ad_minion = bi::spawn ().ofs ();
+	int ad_minion = bi::spawn ().ofs ();
 	// ad_minion.classname = "monster_gaunt";  // For function searching
 	Ent (ad_minion).set (&qfields::classname, qstr::monster_gaunt);
 	// setorigin(ad_minion, ad_minion_org);   // Move to new location

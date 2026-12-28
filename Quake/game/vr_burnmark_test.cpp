@@ -58,10 +58,8 @@ void VR_BurnMark_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_BurnMark_TestFrame);
-	float ask;
-	int p;
 	// float ask = cvar_hget(cvarh_vr_burnmark_test);
-	ask = qbi::cvar_hget (G->cvarh_vr_burnmark_test);
+	float ask = qbi::cvar_hget (G->cvarh_vr_burnmark_test);
 	// if(ask > 0)
 	if (ask > 0.0f)
 	{
@@ -83,7 +81,7 @@ void VR_BurnMark_TestFrame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{

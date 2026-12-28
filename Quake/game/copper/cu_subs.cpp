@@ -131,13 +131,12 @@ void cu_SUB_ChangeModel (Ent cu_ent, Str cu_mdl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_ChangeModel);
-	glm::vec3 cu_sz, cu_smin, cu_smax;
 	// cu_sz = cu_ent.size;
-	cu_sz = E (cu_ent)->size;
+	glm::vec3 cu_sz = E (cu_ent)->size;
 	// cu_smin = cu_ent.mins;
-	cu_smin = E (cu_ent)->mins;
+	glm::vec3 cu_smin = E (cu_ent)->mins;
 	// cu_smax = cu_ent.maxs;
-	cu_smax = E (cu_ent)->maxs;
+	glm::vec3 cu_smax = E (cu_ent)->maxs;
 	// setmodel(cu_ent, cu_mdl);
 	bi::setmodel (cu_ent, cu_mdl);
 	// if (cu_sz == cu_VEC_ORIGIN)
@@ -158,8 +157,6 @@ float cu_SUB_ShouldSpawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SUB_ShouldSpawn);
-	float t0, t1;
-	int cu_t;
 	// if (self.cu_version && self.cu_version <= cu_version_f)
 	if (self->worldtype && (self->worldtype <= 1.29999995f))
 	{
@@ -169,8 +166,8 @@ float cu_SUB_ShouldSpawn (Ent self)
 		return 0.0f;
 	}
 	// if (self.spawnflags & cu_SPAWN_COOPONLY && self.spawnflags & cu_SPAWN_NOTCOOP)
-	t0 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_COOPONLY);
-	t1 = t0 != 0.0f;
+	float t0 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_COOPONLY);
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_NOTCOOP);
@@ -196,7 +193,7 @@ float cu_SUB_ShouldSpawn (Ent self)
 		if (self->impulse >= 20.0f && self->impulse < 40.0f)
 		{
 			// entity cu_t = spawn();
-			cu_t = bi::spawn ().ofs ();
+			int cu_t = bi::spawn ().ofs ();
 			// cu_t.owner = self;
 			Ent (cu_t).set (&qfields::owner, self);
 			// cu_t.impulse = self.impulse;

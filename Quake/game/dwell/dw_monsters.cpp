@@ -185,10 +185,9 @@ float dw_kami_reached (Ent self, Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_kami_reached);
-	glm::vec3 lo, hi;
 	// vector lo = self.absmin - '8 8 8', hi = self.absmax + '8 8 8';
-	lo = self->absmin - glm::vec3 (8.0f, 8.0f, 8.0f);
-	hi = self->absmax + glm::vec3 (8.0f, 8.0f, 8.0f);
+	glm::vec3 lo = self->absmin - glm::vec3 (8.0f, 8.0f, 8.0f);
+	glm::vec3 hi = self->absmax + glm::vec3 (8.0f, 8.0f, 8.0f);
 	// if(e.absmin_x <= hi_x && e.absmax_x >= lo_x && e.absmin_y <= hi_y && e.absmax_y >= lo_y && e.absmin_z <= hi_z &&
 	// e.absmax_z >= lo_z)
 	if ((E (e)->absmin.x <= hi.x) && (E (e)->absmax.x >= lo.x) && (E (e)->absmin.y <= hi.y) &&
@@ -207,7 +206,6 @@ void dw_kami_runev ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_kami_runev);
-	int t1;
 	// if(!self.enemy) { return; }
 	if (!E (G->self)->enemy)
 	{
@@ -232,14 +230,12 @@ void dw_kami_runev ()
 	}
 	else
 	{
-		t1 = QCPP_ADDRESS (G->self, fld::cnt, 829620);
-		QCPP_STOREP (t1, QI (E (G->self)->cnt - 1.0f));
+		QSETF (G->self, fld::cnt, 829620, E (G->self)->cnt - 1.0f);
 		// if(!self.rad_time) { self.rad_time = time + 60; }
 	}
 	if (!QI (E (G->self)->rad_time))
 	{
-		t1 = QCPP_ADDRESS (G->self, fld::rad_time, 829625);
-		QCPP_STOREP (t1, QI (G->time + 60.0f));
+		QSETF (G->self, fld::rad_time, 829625, G->time + 60.0f);
 	}
 	// if(time >= self.rad_time && !visible(self.enemy))
 	if ((G->time >= E (G->self)->rad_time) && !qc::visible (game::self (), Ent (QI (E (G->self)->enemy.bits ()))))
@@ -268,7 +264,6 @@ void dw_kami_pain (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_kami_pain);
-	float r;
 	// self.rad_time = time + 60;
 	game::self ().set (&qfields::rad_time, G->time + 60.0f);
 	// if(self.pain_finished > time) { return; }
@@ -281,7 +276,7 @@ void dw_kami_pain (Ent, float)
 	// sound(self, CHAN_VOICE, "kamikaze/kami_pain.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::kamikaze_kami_pain_wav, 1.0f, qk::ATTN_NORM);
 	// float r = random();
-	r = qbi::random ();
+	float r = qbi::random ();
 	// if(r < 0.34)      { DW_Seq(49, 57, DW_AI_NONE, 0, __NULL__, DW_Run); }
 	if (r < 0.340000004f)
 	{
@@ -457,10 +452,6 @@ void dw_brute_grenade (Ent self, float hand, float spray)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_brute_grenade);
-	float t90;
-	float side;
-	int g_;
-	glm::vec3 org;
 	// if(!self.enemy) { return; }
 	if (!self->enemy)
 	{
@@ -469,9 +460,9 @@ void dw_brute_grenade (Ent self, float hand, float spray)
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// vector org = self.origin + v_forward * 10 + v_up * 40;
-	org = (self->origin + (G->v_forward * 10.0f)) + (G->v_up * 40.0f);
+	glm::vec3 org = (self->origin + (G->v_forward * 10.0f)) + (G->v_up * 40.0f);
 	// float side = spray ? -5 + random() * 30 : 0;
-	side = spray != 0.0f ? -5.0f + (qbi::random () * 30.0f) : 0.0f;
+	float side = spray != 0.0f ? -5.0f + (qbi::random () * 30.0f) : 0.0f;
 	// if(hand == 1) { org = org - v_right * 12; }
 	if (hand == 1.0f)
 	{
@@ -496,7 +487,7 @@ void dw_brute_grenade (Ent self, float hand, float spray)
 	// sound(self, CHAN_WEAPON, "brute/shoot.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::brute_shoot_wav, 1.0f, qk::ATTN_NORM);
 	// entity g = spawn();
-	g_ = bi::spawn ().ofs ();
+	int g_ = bi::spawn ().ofs ();
 	// g.owner = self;
 	Ent (g_).set (&qfields::owner, self);
 	// VR_AI_Tag(g);
@@ -526,7 +517,7 @@ void dw_brute_grenade (Ent self, float hand, float spray)
 	// g.think = OgreGrenadeExplode;
 	Ent (g_).set (&qfields::think, game::Fn (fnum::OgreGrenadeExplode));
 	// g.nextthink = time + VR_Grenade_Fuse();
-	t90 = qc::VR_Grenade_Fuse ();
+	float t90 = qc::VR_Grenade_Fuse ();
 	Ent (g_).set (&qfields::nextthink, G->time + t90);
 	// VR_Grenade_Make(g, OgreGrenadeExplode, g.nextthink - time, FALSE);
 	qc::VR_Grenade_Make (Ent (g_), game::Fn (fnum::OgreGrenadeExplode), E (g_)->nextthink - G->time, 0.0f);
@@ -670,9 +661,8 @@ void dw_brute_pain (Ent, float damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_brute_pain);
 	float t1 = F (87952); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(self.health <= 0 || self.pain_finished > time || random() * 700 > damage) { return; }
-	t0 = E (G->self)->health <= 0.0f;
+	float t0 = E (G->self)->health <= 0.0f;
 	if (!QI (t0))
 	{
 		t1 = E (G->self)->pain_finished > G->time;
@@ -880,7 +870,6 @@ void dw_exca_fireev (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_fireev);
-	glm::vec3 org, dir, v0;
 	// if(self.frame == 57) { sound(self, CHAN_WEAPON, "exca/ex_fire.wav", 1, ATTN_NORM); }
 	if (self->frame == 57.0f)
 	{
@@ -894,10 +883,10 @@ void dw_exca_fireev (Ent self)
 		// self.effects = self.effects | EF_MUZZLEFLASH;
 		self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 		// vector org = self.origin + '0 0 35';
-		org = self->origin + glm::vec3 (0.0f, 0.0f, 35.0f);
+		glm::vec3 org = self->origin + glm::vec3 (0.0f, 0.0f, 35.0f);
 		// vector dir = normalize(VR_AI_Origin(self.enemy) + '0 0 10' - org);
-		v0 = qc::VR_AI_Origin (self, self->enemy) + glm::vec3 (0.0f, 0.0f, 10.0f);
-		dir = qbi::normalize (v0 - org);
+		glm::vec3 v0 = qc::VR_AI_Origin (self, self->enemy) + glm::vec3 (0.0f, 0.0f, 10.0f);
+		glm::vec3 dir = qbi::normalize (v0 - org);
 		// DW_Missile(org, dir * 700, "progs/e2/proj_crystal.mdl", 40, 40, 6);
 		qc::DW_Missile (self, org, dir * 700.0f, qstr::progs_e2_proj_crystal_mdl, 40.0f, 40.0f, 6.0f);
 		// };
@@ -973,8 +962,6 @@ void dw_exca_diveev (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_diveev);
 	float t1 = F (87952); // (read before written on a path: the VM's slot)
-	float t0;
-	glm::vec3 want, have, v0;
 	// if(self.frame < 44) { return; }
 	if (self->frame < 44.0f)
 	{
@@ -991,7 +978,7 @@ void dw_exca_diveev (Ent self)
 		self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	}
 	// if(self.enemy && (self.frame & 1) == 0)
-	t0 = self->enemy.bits ();
+	float t0 = self->enemy.bits ();
 	if (QI (t0))
 	{
 		t1 = (float)((int)self->frame & (int)1.0f) == 0.0f;
@@ -999,10 +986,10 @@ void dw_exca_diveev (Ent self)
 	if (t0 && t1)
 	{
 		// vector want = normalize(VR_AI_Origin(self.enemy) - '0 0 16' - self.origin);
-		v0 = qc::VR_AI_Origin (self, self->enemy) - glm::vec3 (0.0f, 0.0f, 16.0f);
-		want = qbi::normalize (v0 - self->origin);
+		glm::vec3 v0 = qc::VR_AI_Origin (self, self->enemy) - glm::vec3 (0.0f, 0.0f, 16.0f);
+		glm::vec3 want = qbi::normalize (v0 - self->origin);
 		// vector have = normalize(self.velocity);
-		have = qbi::normalize (self->velocity);
+		glm::vec3 have = qbi::normalize (self->velocity);
 		// self.velocity = normalize(have + want * (0.3 + 0.45 * (1 - have * want))) * 600;
 		self.set (&qfields::velocity,
 		          qbi::normalize (have + (want * (0.300000012f + (0.449999988f * (1.0f - qdot (have, want)))))) * 600.0f);
@@ -1044,7 +1031,6 @@ void dw_exca_pain (Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_exca_pain);
-	int t0;
 	// if(self.touch == dw_exca_divetouch) { return; }
 	if (E (G->self)->touch == game::Fn (fnum::dw_exca_divetouch))
 	{
@@ -1059,7 +1045,7 @@ void dw_exca_pain (Ent, float damage)
 		return;
 	}
 	// if(random() * 70 + 20 > damage || self.pain_finished > time) { return; }
-	t0 = QI (qbi::random () * 70.0f);
+	int t0 = QI (qbi::random () * 70.0f);
 	if (((QF (t0) + 20.0f) > damage) || (E (G->self)->pain_finished > G->time))
 	{
 		return;

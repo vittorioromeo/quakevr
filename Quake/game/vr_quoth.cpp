@@ -120,7 +120,6 @@ void VR_Quoth_Alias (Ent e, Str name)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_Alias);
-	int a;
 	// if (name == "")
 	if (QCPP_SEQ (name, qstr::empty))
 	{
@@ -128,7 +127,7 @@ void VR_Quoth_Alias (Ent e, Str name)
 		return;
 	}
 	// a = spawn();
-	a = bi::spawn ().ofs ();
+	int a = bi::spawn ().ofs ();
 	// a.classname = "vr_quoth_alias";
 	Ent (a).set (&qfields::classname, qstr::vr_quoth_alias);
 	// a.targetname = name;
@@ -154,11 +153,10 @@ Str VR_Quoth_Relay (Str first, Str second)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_Relay);
-	int r;
 	// vr_quoth_relays = vr_quoth_relays + 1;
 	G->vr_quoth_relays = G->vr_quoth_relays + 1.0f;
 	// r = spawn();
-	r = bi::spawn ().ofs ();
+	int r = bi::spawn ().ofs ();
 	// r.classname = "vr_quoth_relay";
 	Ent (r).set (&qfields::classname, qstr::vr_quoth_relay);
 	// r.targetname = strzone(sprintf("vr_quoth_relay%g", vr_quoth_relays));
@@ -179,9 +177,8 @@ void VR_Quoth_MoreTargets (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_MoreTargets);
-	int last;
 	// last = e.ad_target3;
-	last = E (e)->ad_target3.id ();
+	int last = E (e)->ad_target3.id ();
 	// if (e.ad_target4 != "")
 	if (QI (QCPP_SNE (E (e)->ad_target4, qstr::empty)))
 	{
@@ -217,16 +214,12 @@ float VR_Quoth_KellDoorsShut (Str name, float southOnly)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_KellDoorsShut);
 	float t1 = F (88024); // (read before written on a path: the VM's slot)
-	int d, t0;
 	// for (d = find(world, targetname, name); d; d = find(d, targetname, name))
-	d = bi::find (G->world, fld::targetname, name).ofs ();
-	for (;;)
+	int d = bi::find (G->world, fld::targetname, name).ofs ();
+	while (frame.turn () && d)
 	{
-		frame.loop ();
-		if (!d)
-			break;
 		// if (d.classname == "func_door" && (!southOnly || d.absmax_y < -700) && (vlen(d.origin - d.pos1) > 1 || d.velocity != '0 0 0'))
-		t0 = QI (QCPP_SEQ (E (d)->classname, qstr::func_door));
+		int t0 = QI (QCPP_SEQ (E (d)->classname, qstr::func_door));
 		if (t0)
 		{
 			t1 = !southOnly || (E (d)->absmax.y < -700.0f);
@@ -255,19 +248,14 @@ void VR_Quoth_KellThink ()
 	float t90, t91;
 	const Ent self = game::self ();
 	float t0;
-	int e, p, t1;
 	// local entity e, p = world;
-	p = G->world.ofs ();
+	int p = G->world.ofs ();
 	// self.nextthink = time + 1;
-	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 837765);
-	QCPP_STOREP (t1, QI (G->time + 1.0f));
+	QSETF (G->self, fld::nextthink, 837765, G->time + 1.0f);
 	// for (e = VR_Player(); e; e = VR_NextPlayer(e))
-	e = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	for (;;)
+	int e = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if (e.health > 0 && VR_Quoth_KellInCorridor(e))
 		t0 = E (e)->health > 0.0f;
 		if (QI (t0))
@@ -283,11 +271,8 @@ void VR_Quoth_KellThink ()
 	}
 	// for (e = nextent(world); e && p; e = nextent(e))
 	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	while (frame.turn () && QF (e) && QF (p))
 	{
-		frame.loop ();
-		if (!(QF (e) && QF (p)))
-			break;
 		// if ((e.flags & FL_MONSTER) && e.health > 0 && VR_Quoth_KellInCorridor(e))
 		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		t0 = t0 && float ((t0 != 0.0f) && (E (e)->health > 0.0f));
@@ -337,7 +322,6 @@ void VR_Quoth_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_Frame);
-	float t0;
 	int t1 = I (88024); // (read before written on a path: the VM's slot)
 	int e;
 	// if (vr_quoth_aliased)
@@ -349,7 +333,7 @@ void VR_Quoth_Frame ()
 	// vr_quoth_aliased = 1;
 	G->vr_quoth_aliased = 1.0f;
 	// if (mapname == "kellbase1" && find(world, targetname, "topdoors") && find(world, targetname, "exitlock"))
-	t0 = QCPP_SEQ (G->mapname, qstr::kellbase1);
+	float t0 = QCPP_SEQ (G->mapname, qstr::kellbase1);
 	if (QI (t0))
 	{
 		bi::find (G->world, fld::targetname, qstr::topdoors);
@@ -373,11 +357,8 @@ void VR_Quoth_Frame ()
 	}
 	// for (e = nextent(world); e; e = nextent(e))
 	e = bi::nextent (G->world).ofs ();
-	for (;;)
+	while (frame.turn () && e)
 	{
-		frame.loop ();
-		if (!e)
-			break;
 		// if (e.classname != "vr_quoth_alias" && e.classname != "vr_quoth_relay")
 		t0 = QCPP_SNE (E (e)->classname, qstr::vr_quoth_alias);
 		if (QI (t0))
@@ -418,9 +399,8 @@ void VR_Quoth_PointTrigger (game::Fn spawnfn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_PointTrigger);
-	glm::vec3 sz;
 	// sz = self.size;
-	sz = E (G->self)->size;
+	glm::vec3 sz = E (G->self)->size;
 	// if (sz == '0 0 0')
 	if (qveq (sz, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -487,9 +467,8 @@ void VR_Quoth_SpawnOne ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Quoth_SpawnOne);
-	int m, oself;
 	// m = spawn();
-	m = bi::spawn ().ofs ();
+	int m = bi::spawn ().ofs ();
 	// m.classname = self.spawnclassname;
 	Ent (m).set (&qfields::classname, E (G->self)->spawnclassname);
 	// m.angles = self.angles;
@@ -503,7 +482,7 @@ void VR_Quoth_SpawnOne ()
 	// setorigin(m, self.origin);
 	bi::setorigin (Ent (m), E (G->self)->origin);
 	// oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// self = m;
 	G->self = Ent (m);
 	// oself.spawnfunction();

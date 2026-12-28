@@ -49,12 +49,11 @@ void monster_spikemine (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_spikemine);
-	float t0;
 	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/demon/ddeath.wav", "sound/demon/dhit2.wav", "sound/demon/djump.wav", "sound/demon/dpain1.wav") && VR_Has4("sound/demon/i
-	t0 = qc::VR_Has4 (qstr::sound_demon_ddeath_wav,
-	                  qstr::sound_demon_dhit2_wav,
-	                  qstr::sound_demon_djump_wav,
-	                  qstr::sound_demon_dpain1_wav);
+	float t0 = qc::VR_Has4 (qstr::sound_demon_ddeath_wav,
+	                        qstr::sound_demon_dhit2_wav,
+	                        qstr::sound_demon_djump_wav,
+	                        qstr::sound_demon_dpain1_wav);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_demon_idle1_wav, qstr::sound_demon_sight2_wav, qstr::empty, qstr::empty);

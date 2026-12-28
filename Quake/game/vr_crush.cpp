@@ -35,8 +35,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crush_Ragdoll);
-	float live, ternary, before;
-	glm::vec3 vel;
+	float ternary;
 	// vr_crush_calls++;
 	G->vr_crush_calls = G->vr_crush_calls + 1.0f;
 	// if(m.vr_gib || !(m.flags & FL_MONSTER) || !isragdoll(m))
@@ -46,9 +45,9 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		return;
 	}
 	// vector vel = xDir * VR_CRUSH_SPEED;
-	vel = xDir * qk::VR_CRUSH_SPEED;
+	glm::vec3 vel = xDir * qk::VR_CRUSH_SPEED;
 	// float live = m.health > 0;
-	live = E (m)->health > 0.0f;
+	float live = E (m)->health > 0.0f;
 	// if(xJoint < 0)
 	if (xJoint < 0.0f)
 	{
@@ -131,7 +130,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		return;
 	}
 	// float before = ragdolllimbs(m, 2);
-	before = bi::ragdolllimbs (m, 2.0f);
+	float before = bi::ragdolllimbs (m, 2.0f);
 	// if(live)
 	if (live != 0.0f)
 	{

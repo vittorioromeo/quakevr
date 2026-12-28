@@ -56,7 +56,6 @@ void cu_health_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_health_touch);
 	const Ent self = game::self ();
-	int cu_pl;
 	// if (!cu_CheckValidTouch()) return;
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
@@ -72,13 +71,10 @@ void cu_health_touch ()
 	if ((G->coop == 1.0f) && (float)((int)self->spawnflags & (int)qk::cu_ITEM_HEALTH_MEGA))
 	{
 		// cu_pl = cu_get_next_client(other);
-		cu_pl = qc::cu_get_next_client (G->other).ofs ();
+		int cu_pl = qc::cu_get_next_client (G->other).ofs ();
 		// while (cu_pl != other)
-		for (;;)
+		while (frame.turn () && (cu_pl != G->other.ofs ()))
 		{
-			frame.loop ();
-			if (!(cu_pl != G->other.ofs ()))
-				break;
 			// if (cu_T_Heal(cu_pl, 100, cu_FALSE))
 			if (qc::cu_T_Heal (Ent (cu_pl), 100.0f, 0.0f) != 0.0f)
 			{

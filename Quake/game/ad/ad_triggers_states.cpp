@@ -146,7 +146,7 @@ void ad_trigger_bmodel_inview ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_bmodel_inview);
-	float ad_play_dist, ad_play_range, ad_play_angle;
+	float ad_play_range;
 	int ad_client;
 	// if (self.ad_attack_finished > time) return;
 	if (E (G->self)->ad_attack_finished > G->time)
@@ -180,7 +180,7 @@ void ad_trigger_bmodel_inview ()
 		if (qc::ad_visxray (game::self (), Ent (ad_client), qk::VEC_ORIGIN, qk::VEC_ORIGIN, 0.0f) != 0.0f)
 		{
 			// ad_play_dist = vlen(self.oldorigin - ad_client.origin);
-			ad_play_dist = qbi::vlen (E (G->self)->oldorigin - E (ad_client)->origin);
+			float ad_play_dist = qbi::vlen (E (G->self)->oldorigin - E (ad_client)->origin);
 			// if (!self.t_length) ad_play_range = ad_play_dist + 1;
 			if (!QI (E (G->self)->t_length))
 			{
@@ -192,11 +192,11 @@ void ad_trigger_bmodel_inview ()
 				ad_play_range = E (G->self)->t_length;
 				// ad_play_angle = ad_viewangle(self.oldorigin, ad_client.origin, 45, ad_TRUE, ad_client.v_angle_y);
 			}
-			ad_play_angle = qc::ad_viewangle (E (G->self)->oldorigin,
-			                                  E (ad_client)->origin,
-			                                  45.0f,
-			                                  1.0f,
-			                                  E (ad_client)->v_angle.y);
+			float ad_play_angle = qc::ad_viewangle (E (G->self)->oldorigin,
+			                                        E (ad_client)->origin,
+			                                        45.0f,
+			                                        1.0f,
+			                                        E (ad_client)->v_angle.y);
 			// if (ad_play_dist < ad_play_range && ad_play_angle > 30 && ad_play_angle < 60) {
 			if ((ad_play_dist < ad_play_range) && (ad_play_angle > 30.0f) && (ad_play_angle < 60.0f))
 			{
@@ -465,16 +465,16 @@ void ad_trigger_bmodel_delay ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_bmodel_delay);
-	float t0, t1;
 	// if (self.ad_estate == ad_ESTATE_DISABLE) return;
 	if (E (G->self)->ad_estate == qk::ad_ESTATE_DISABLE)
 	{
 		return;
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF);
-	t1 = QF (QCPP_ADDRESS (G->self, fld::spawnflags, 510075));
-	QCPP_STOREP (QI (t1), QI (t0));
+	QSETF (G->self,
+	       fld::spawnflags,
+	       510075,
+	       E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF));
 	// self.ad_estate_use = ad_trigger_bmodel_use;
 	game::self ().set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_bmodel_use));
 	// self.ad_attack_finished = 0;

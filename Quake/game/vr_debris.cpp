@@ -357,10 +357,9 @@ Str VR_Debris_Sound (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Debris_Sound);
-	float k;
 	int ternary, ternary_77502, ternary_77503, ternary_77504;
 	// float k = floor(random() * 3);
-	k = qbi::floor (qbi::random () * 3.0f);
+	float k = qbi::floor (qbi::random () * 3.0f);
 	// if(e.vr_debris == 2)
 	if (E (e)->vr_debris == 2.0f)
 	{
@@ -478,7 +477,6 @@ void vr_debris_piece (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_debris_piece);
-	float kind;
 	// if(self.model == "")
 	if (QCPP_SEQ (self->model, qstr::empty))
 	{
@@ -497,7 +495,7 @@ void vr_debris_piece (Ent self)
 	// setorigin(self, trace_endpos);
 	bi::setorigin (self, G->trace_endpos);
 	// float kind = debrisplace(self);
-	kind = bi::debrisplace (self);
+	float kind = bi::debrisplace (self);
 	// if(!kind)
 	if (!QI (kind))
 	{
@@ -518,8 +516,6 @@ void VR_Debris_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Debris_Frame);
-	float n, i, kind;
-	int e;
 	dynamite::frame (qvr::ServerCtx {});
 	// if(vr_debris_done)
 	if (G->vr_debris_done != 0.0f)
@@ -536,21 +532,18 @@ void VR_Debris_Frame ()
 		return;
 	}
 	// float n = debrisplan();
-	n = bi::debrisplan ();
+	float n = bi::debrisplan ();
 	// for(float i = 0; i < n; i++)
-	i = 0.0f;
-	for (;;)
+	float i = 0.0f;
+	while (frame.turn () && (i < n))
 	{
-		frame.loop ();
-		if (!(i < n))
-			break;
 		// entity e = spawn();
-		e = bi::spawn ().ofs ();
+		int e = bi::spawn ().ofs ();
 		// setmodel(e, debrismodel(i));
 		bi::debrismodel (i);
 		bi::setmodel (Ent (e), Str (QI (F (OFS_RETURN))));
 		// float kind = debrisput(e, i); // its skin, size, turn, place and box
-		kind = bi::debrisput (Ent (e), i);
+		float kind = bi::debrisput (Ent (e), i);
 		// if(!kind)
 		if (!QI (kind))
 		{

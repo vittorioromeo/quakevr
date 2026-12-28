@@ -281,7 +281,6 @@ Str VR_PainCrySound (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PainCrySound);
-	float t;
 	int ternary, ternary_77502;
 	// if(m.ad_pain_sound != "")
 	if (QI (QCPP_SNE (E (m)->ad_pain_sound, qstr::empty)))
@@ -296,12 +295,9 @@ Str VR_PainCrySound (Ent m)
 		return Str (ternary);
 	}
 	// for(float t = 0; t < VR_DUMMY_TYPES; t++)
-	t = 0.0f;
-	for (;;)
+	float t = 0.0f;
+	while (frame.turn () && (t < qk::VR_DUMMY_TYPES))
 	{
-		frame.loop ();
-		if (!(t < qk::VR_DUMMY_TYPES))
-			break;
 		// VR_Dummy_Type(t);
 		qc::VR_Dummy_Type (t);
 		// if(vr_dt_class == m.classname)
@@ -356,10 +352,9 @@ void VR_AD_MonKd ()
 	float xKdH = F (OFS_PARM5);
 	float xLastA = F (OFS_PARM6);
 	float xFirstA = F (OFS_PARM7);
-	float xLastB, xFirstB;
 	// float xLastB, float xFirstB) VR_AD_MonKd =
-	xLastB = F (54559);
-	xFirstB = F (54562);
+	float xLastB = F (54559);
+	float xFirstB = F (54562);
 	// VR_AD_Mon(xBits, xForward, xUp, xRadius, xCorpseH);
 	qc::VR_AD_Mon (game::self (), xBits, xForward, xUp, xRadius, xCorpseH);
 	// VR_Knockdown_SetupReverse(xKdH, xLastA, xFirstA, xLastB, xFirstB);
@@ -375,7 +370,6 @@ void VR_AD_ZombiePain (Ent xInflictor, Ent xAttacker, float xTake)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_ZombiePain);
 	const Ent self = game::self ();
-	int t;
 	// if(self.ad_classtype == ad_CT_MONZOMBIEK)
 	if (self->ad_classtype == qk::ad_CT_MONZOMBIEK)
 	{
@@ -395,7 +389,7 @@ void VR_AD_ZombiePain (Ent xInflictor, Ent xAttacker, float xTake)
 		return;
 	}
 	// void() t = self.think;
-	t = self->think.num ();
+	int t = self->think.num ();
 	// if(t == ad_zombie_paine2 || t == ad_zombie_painb2 || t == ad_zombiek_paine2 || t == ad_zombiek_paind2)
 	if ((t == game::Fn (fnum::ad_zombie_paine2).num ()) || (t == game::Fn (fnum::ad_zombie_painb2).num ()) ||
 	    (t == game::Fn (fnum::ad_zombiek_paine2).num ()) || (t == game::Fn (fnum::ad_zombiek_paind2).num ()))
@@ -608,9 +602,8 @@ void VR_AD_MonsterSetup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_MonsterSetup);
 	const Ent self = game::self ();
-	float t;
 	// float t = self.ad_classtype;
-	t = self->ad_classtype;
+	float t = self->ad_classtype;
 	// VR_AD_DeathPrecache();
 	qc::VR_AD_DeathPrecache ();
 	// self.vr_ad_mon = 0;
@@ -1425,7 +1418,6 @@ float VR_AD_PainDown (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_PainDown);
-	float t1;
 	// if(!targ.vr_knockdown || targ != vr_ad_kd_ent)
 	if ((!E (targ)->vr_knockdown) || (targ != G->vr_ad_kd_ent))
 	{
@@ -1450,8 +1442,7 @@ float VR_AD_PainDown (Ent targ)
 	if ((float)((int)E (targ)->vr_ad_mon & (int)qk::VR_ADM_ZOMBIE) != 0.0f)
 	{
 		// targ.health = targ.max_health; // (a zombie's rule down there too: only one hit of its whole health gibs it)
-		t1 = QF (QCPP_ADDRESS (targ, fld::health, 624949));
-		QCPP_STOREP (QI (t1), QI (E (targ)->max_health));
+		QSETF (targ, fld::health, 624949, E (targ)->max_health);
 	}
 	// if(targ.ad_pain_sound != "" && targ.ad_pain_finished < time)
 	if (QCPP_SNE (E (targ)->ad_pain_sound, qstr::empty) && (E (targ)->ad_pain_finished < G->time))
@@ -1517,7 +1508,6 @@ void VR_AD_Dying (Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Dying);
-	float t0, t1;
 	// vr_ad_kd_down = FALSE;
 	G->vr_ad_kd_down = 0.0f;
 	// vr_ad_hl_score = 0;
@@ -1549,8 +1539,8 @@ void VR_AD_Dying (Ent attacker)
 	// VR_Decap_Killed(self); // (the armed blow beheads it or cuts a limb off; an explosion's pops limbs)
 	qc::VR_Decap_Killed (G->self);
 	// if(self.vr_headless && (self.vr_ad_mon & VR_ADM_ZOMBIE))
-	t0 = E (G->self)->vr_headless;
-	t1 = t0 != 0.0f;
+	float t0 = E (G->self)->vr_headless;
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = (float)((int)E (G->self)->vr_ad_mon & (int)qk::VR_ADM_ZOMBIE);
@@ -1682,7 +1672,6 @@ void VR_AD_GibThrown (Ent self, Ent g_, float xNo)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_GibThrown);
-	float head;
 	// if(!VR_AD_GibsOurs(self) || g.ad_gib1dmg > 0 || !VR_AD_FleshGibs(self))
 	if (!qc::VR_AD_GibsOurs (self) || (E (g_)->ad_gib1dmg > 0.0f) || !qc::VR_AD_FleshGibs (self))
 	{
@@ -1711,7 +1700,7 @@ void VR_AD_GibThrown (Ent self, Ent g_, float xNo)
 		return;
 	}
 	// float head = xNo == 25;
-	head = xNo == 25.0f;
+	float head = xNo == 25.0f;
 	// if(head && self.vr_headless)
 	if (head && self->vr_headless)
 	{
@@ -2216,9 +2205,8 @@ float VR_AD_DispenserSpawn (float choice)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_DispenserSpawn);
-	bool t1;
 	// if(choice < 200 || choice >= 400)
-	t1 = choice >= 400.0f;
+	bool t1 = choice >= 400.0f;
 	if ((choice < 200.0f) || t1)
 	{
 		// return FALSE;
@@ -2993,8 +2981,6 @@ void VR_AD_DispenserBossWake ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_DispenserBossWake);
-	float t;
-	int was;
 	// if(self.targetname != "vr_test_boss" || !self.use)
 	if (QCPP_SNE (E (G->self)->targetname, qstr::vr_test_boss) || !(E (G->self)->use))
 	{
@@ -3002,7 +2988,7 @@ void VR_AD_DispenserBossWake ()
 		return;
 	}
 	// entity was = activator;
-	was = G->activator.ofs ();
+	int was = G->activator.ofs ();
 	// if(activator.classname != "player")
 	if (QI (QCPP_SNE (E (G->activator)->classname, qstr::player)))
 	{
@@ -3010,7 +2996,7 @@ void VR_AD_DispenserBossWake ()
 		G->activator = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 	}
 	// float t = self.ad_classtype;
-	t = E (G->self)->ad_classtype;
+	float t = E (G->self)->ad_classtype;
 	// self.use();
 	QCALLD (E (G->self)->use);
 	// if(t == ad_CT_MONICEGOLEM && self.use == ad_iceg_wake1)
@@ -3034,9 +3020,8 @@ void VR_AD_LiveBossStart ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_LiveBossStart);
-	int t1;
 	// if(self.targetname != "" || self.use || self.health <= 0)
-	t1 = E (G->self)->use.num ();
+	int t1 = E (G->self)->use.num ();
 	if (QCPP_SNE (E (G->self)->targetname, qstr::empty) || QF (t1) || (E (G->self)->health <= 0.0f))
 	{
 		// return;

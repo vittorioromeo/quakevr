@@ -54,21 +54,16 @@ float VR_SA_FindYaw (glm::vec3 xEye)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SA_FindYaw);
-	float best, bestYaw, yaw;
-	glm::vec3 dir;
 	// float best = -1;
-	best = -1.0f;
+	float best = -1.0f;
 	// float bestYaw = 0;
-	bestYaw = 0.0f;
+	float bestYaw = 0.0f;
 	// for(float yaw = 0; yaw < 360; yaw = yaw + 90)
-	yaw = 0.0f;
-	for (;;)
+	float yaw = 0.0f;
+	while (frame.turn () && (yaw < 360.0f))
 	{
-		frame.loop ();
-		if (!(yaw < 360.0f))
-			break;
 		// vector dir = VR_WZ_Dir(yaw);
-		dir = qc::VR_WZ_Dir (yaw);
+		glm::vec3 dir = qc::VR_WZ_Dir (yaw);
 		// traceline(xEye, xEye - dir * VR_SA_BEHIND, TRUE, world);
 		bi::traceline (xEye, xEye - (dir * qk::VR_SA_BEHIND), 1.0f, G->world);
 		// if(trace_fraction != 1)
@@ -101,12 +96,8 @@ void VR_ShockArcs_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ShockArcs_TestFrame);
-	float t90;
-	float ask, since, lastShot, t0;
-	int who, p, t1;
-	glm::vec3 look, v0;
 	// float ask = cvar_hget(cvarh_vr_shockarcs_test);
-	ask = qbi::cvar_hget (G->cvarh_vr_shockarcs_test);
+	float ask = qbi::cvar_hget (G->cvarh_vr_shockarcs_test);
 	// if(ask)
 	if (ask != 0.0f)
 	{
@@ -147,7 +138,7 @@ void VR_ShockArcs_TestFrame ()
 		// vr_sa_caster = world;
 		G->vr_sa_caster = G->world;
 		// entity who = VR_Player();
-		who = bi::find (G->world, fld::classname, qstr::player).ofs ();
+		int who = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// vr_sa_yaw = who == world ? 0 : VR_SA_FindYaw(who.origin + who.view_ofs);
 		G->vr_sa_yaw = who == G->world.ofs () ? 0.0f : qc::VR_SA_FindYaw (E (who)->origin + E (who)->view_ofs);
 		// bprint(sprintf("shockarcs: case %g: looking along yaw %g, %g down\n", ask, vr_sa_yaw, vr_sa_pitch));
@@ -160,7 +151,7 @@ void VR_ShockArcs_TestFrame ()
 		return;
 	}
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// if(p == world)
 	if (p == G->world.ofs ())
 	{
@@ -170,11 +161,11 @@ void VR_ShockArcs_TestFrame ()
 	// vr_sa_frame = vr_sa_frame + 1;
 	G->vr_sa_frame = G->vr_sa_frame + 1.0f;
 	// float since = vr_sa_frame - VR_SA_FRAME_FIRE; // (frames from the first bolt)
-	since = G->vr_sa_frame - qk::VR_SA_FRAME_FIRE;
+	float since = G->vr_sa_frame - qk::VR_SA_FRAME_FIRE;
 	// p.flags = p.flags | FL_GODMODE;
 	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 	// vector look = '0 0 0';
-	look = glm::vec3 (0.0f, 0.0f, 0.0f);
+	glm::vec3 look = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// look_x = vr_sa_pitch + vr_sa_swing * (since > 0 ? since : 0);
 	look.x = G->vr_sa_pitch + (G->vr_sa_swing * (since > 0.0f ? since : 0.0f));
 	// look_y = vr_sa_yaw;
@@ -212,7 +203,7 @@ void VR_ShockArcs_TestFrame ()
 			// vr_sa_caster.takedamage = DAMAGE_NO;
 			G->vr_sa_caster.set (&qfields::takedamage, qk::DAMAGE_NO);
 			// setorigin(vr_sa_caster, p.origin - VR_WZ_Dir(vr_sa_yaw) * VR_SA_BEHIND);
-			v0 = E (p)->origin;
+			glm::vec3 v0 = E (p)->origin;
 			QSETV (OFS_RETURN, qc::VR_WZ_Dir (G->vr_sa_yaw));
 			bi::setorigin (G->vr_sa_caster, v0 - (QV (OFS_RETURN) * qk::VR_SA_BEHIND));
 			// vr_sa_caster.enemy = p;
@@ -233,10 +224,10 @@ void VR_ShockArcs_TestFrame ()
 		// self = oself;
 	}
 	// float lastShot = VR_SA_FRAME_SHOT + (VR_SA_SHOTS - 1) * VR_SA_SHOT_EVERY;
-	lastShot = 46.0f;
+	float lastShot = 46.0f;
 	// if(since >= VR_SA_FRAME_SHOT && since <= lastShot && (since - VR_SA_FRAME_SHOT) == floor((since - VR_SA_FRAME_SHOT) / VR_SA_SHOT_EVERY) * VR_SA_SHOT_EVERY)
-	t1 = QI (since <= lastShot);
-	t0 = (since >= qk::VR_SA_FRAME_SHOT) && QF (t1);
+	int t1 = QI (since <= lastShot);
+	float t0 = (since >= qk::VR_SA_FRAME_SHOT) && QF (t1);
 	if (QI (t0))
 	{
 		t1 = QI (since - qk::VR_SA_FRAME_SHOT);
@@ -255,7 +246,7 @@ void VR_ShockArcs_TestFrame ()
 		// localcmd("-flatcrouch\n");
 		bi::localcmd (qstr::flatcrouch_nl);
 		// bprint(sprintf("shockarcs: %g: crouched %g, pitch %g: the screenshot's taken\n", vr_sa_case, VR_Stealth_CrouchShare(p), look_x));
-		t90 = qc::VR_Stealth_CrouchShare (Ent (p));
+		float t90 = qc::VR_Stealth_CrouchShare (Ent (p));
 		bi::bprint (bi::sprintf (qstr::shockarcs_g_crouched_g_pitch_g, G->vr_sa_case, t90, look.x));
 		// vr_sa_case = 0;
 		G->vr_sa_case = 0.0f;

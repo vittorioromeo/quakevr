@@ -195,9 +195,8 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ACT_Give);
 	float size, clip;
-	int p, inst;
 	// entity p = vr_act_player;
-	p = G->vr_act_player.ofs ();
+	int p = G->vr_act_player.ofs ();
 	// entity os = self;
 	// self = p;
 	{
@@ -213,7 +212,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 		if (g_ == 4.0f)
 		{
 			// entity inst = VRGetEntWeaponInst(p, xHand);
-			inst = qc::VRGetEntWeaponInst (Ent (p), xHand).ofs ();
+			int inst = qc::VRGetEntWeaponInst (Ent (p), xHand).ofs ();
 			// if(inst != world)
 			if (inst != G->world.ofs ())
 			{
@@ -284,17 +283,14 @@ void VR_ACT_Start ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ACT_Start);
-	int t90, t91;
-	float c, g_, fill, warn;
-	int p;
 	// float c = vr_act_case;
-	c = G->vr_act_case;
+	float c = G->vr_act_case;
 	// float g = VR_ACT_Gun(c);
-	g_ = qc::VR_ACT_Gun (c);
+	float g_ = qc::VR_ACT_Gun (c);
 	// float fill = VR_ACT_Fill(c);
-	fill = qc::VR_ACT_Fill (c);
+	float fill = qc::VR_ACT_Fill (c);
 	// float warn = c < 17 || (c >= 19 && c < 24);
-	warn = (c < 17.0f) || ((c >= 19.0f) && (c < 24.0f));
+	float warn = (c < 17.0f) || ((c >= 19.0f) && (c < 24.0f));
 	// cvar_set("vr_ammo_color_warn", warn ? "1" : "0");
 	bi::cvar_set (qstr::vr_ammo_color_warn, Str (warn != 0.0f ? qstr::n1_2.id () : qstr::n0.id ()));
 	// vr_act_hand = (c == 15 || c == 16) ? cVR_OffHand : cVR_MainHand;
@@ -318,7 +314,7 @@ void VR_ACT_Start ()
 	// cvar_set("vr_ammo_color_seen4", "-1");
 	bi::cvar_set (qstr::vr_ammo_color_seen4, qstr::n1);
 	// entity p = vr_act_player;
-	p = G->vr_act_player.ofs ();
+	int p = G->vr_act_player.ofs ();
 	// if(vr_act_mode == 2)
 	if (G->vr_act_mode == 2.0f)
 	{
@@ -329,7 +325,7 @@ void VR_ACT_Start ()
 		                       ? G->vr_act_size
 		                       : (fill == 1.0f ? qbi::max_ (1.0f, qbi::floor (G->vr_act_size * 0.200000003f)) : 0.0f);
 		// vr_act_prop = CreateThrownWeapon(p, WID_SHOTGUN, 0, WeaponInst_New(vr_act_loaded),
-		t90 = qc::WeaponInst_New (G->vr_act_loaded).ofs ();
+		int t90 = qc::WeaponInst_New (G->vr_act_loaded).ofs ();
 		// p.origin + '0 0 30', '0 0 0', '0 0 0', '0 0 0', 0, 0, 0);
 		F (54559) = 0.0f;
 		F (54562) = 0.0f;
@@ -361,7 +357,7 @@ void VR_ACT_Start ()
 			// setHolsterWeapon(QVR_HS_LEFT_HIP_HOLSTER, WID_FIST); // (the left hip emptied: the last case's gun, a start's axe)
 			qc::setHolsterWeapon (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, WID_FIST);
 			// setHolsterWeaponModel(QVR_HS_LEFT_HIP_HOLSTER, WeaponIdToModel(WID_FIST, 0));
-			t91 = qc::WeaponIdToModel (0.0f, 0.0f).id ();
+			int t91 = qc::WeaponIdToModel (0.0f, 0.0f).id ();
 			qc::setHolsterWeaponModel (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, Str (t91));
 			// setHolsterWeaponFlags(QVR_HS_LEFT_HIP_HOLSTER, 0);
 			qc::setHolsterWeaponFlags (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, 0.0f);

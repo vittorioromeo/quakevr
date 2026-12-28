@@ -166,7 +166,6 @@ void cu_weapon_touch ()
 	const Ent self = game::self ();
 	float cu_nsw = F (77341); // (read before written on a path: the VM's slot)
 	float cu_leave;
-	int cu_pl;
 	// if (!cu_CheckValidTouch()) return;
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
@@ -219,13 +218,10 @@ void cu_weapon_touch ()
 	if (G->coop == 1.0f)
 	{
 		// entity cu_pl = cu_get_next_client(other);
-		cu_pl = qc::cu_get_next_client (G->other).ofs ();
+		int cu_pl = qc::cu_get_next_client (G->other).ofs ();
 		// while (cu_pl != other)
-		for (;;)
+		while (frame.turn () && (cu_pl != G->other.ofs ()))
 		{
-			frame.loop ();
-			if (!(cu_pl != G->other.ofs ()))
-				break;
 			// cu_weapon_give(cu_pl);
 			qc::cu_weapon_give (self, Ent (cu_pl));
 			// cu_pl = cu_get_next_client(cu_pl);
@@ -876,17 +872,16 @@ void cu_item_weapon (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_weapon);
-	float cu_WEAPON_SHOTGUN, cu_WEAPON_ROCKET, cu_WEAPON_SPIKES, cu_WEAPON_BIG, cu_oldflags;
 	// float cu_WEAPON_SHOTGUN = 1;
-	cu_WEAPON_SHOTGUN = 1.0f;
+	float cu_WEAPON_SHOTGUN = 1.0f;
 	// float cu_WEAPON_ROCKET = 2;
-	cu_WEAPON_ROCKET = 2.0f;
+	float cu_WEAPON_ROCKET = 2.0f;
 	// float cu_WEAPON_SPIKES = 4;
-	cu_WEAPON_SPIKES = 4.0f;
+	float cu_WEAPON_SPIKES = 4.0f;
 	// float cu_WEAPON_BIG = 8;
-	cu_WEAPON_BIG = 8.0f;
+	float cu_WEAPON_BIG = 8.0f;
 	// cu_oldflags = self.spawnflags & 15;
-	cu_oldflags = (float)((int)self->spawnflags & (int)15.0f);
+	float cu_oldflags = (float)((int)self->spawnflags & (int)15.0f);
 	// self.spawnflags = cu_not(self.spawnflags, 15);
 	self.set (&qfields::spawnflags, qc::cu_not (self->spawnflags, 15.0f));
 	// if (cu_oldflags & cu_WEAPON_BIG)

@@ -46,9 +46,8 @@ float VR_AGXT_Front (Ent w)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGXT_Front);
 	float ternary;
-	glm::vec3 size;
 	// vector size = agweaponextent(w);
-	size = bi::agweaponextent (w);
+	glm::vec3 size = bi::agweaponextent (w);
 	// return size_y > 1 ? vr_ag_wx_front_x : 0;
 	if (size.y > 1.0f)
 	{
@@ -64,12 +63,11 @@ void VR_AGXT_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGXT_Frame);
-	float f, b, t0;
-	int p, g_, t1;
+	float t0;
 	// entity p = vr_agt_player;
-	p = G->vr_agt_player.ofs ();
+	int p = G->vr_agt_player.ofs ();
 	// entity g = vr_agt_grunt;
-	g_ = G->vr_agt_grunt.ofs ();
+	int g_ = G->vr_agt_grunt.ofs ();
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -93,7 +91,7 @@ void VR_AGXT_Frame ()
 	{
 		// if(!(g.takedamage && g.vr_ag_prop && g.vr_ag_prop.vr_ag_was_n >= 1 && weapondrawnpose(g.vr_ag_prop, 0, 31) != '0 0 0'))
 		t0 = E (g_)->takedamage;
-		t1 = E (g_)->vr_ag_prop.ofs ();
+		int t1 = E (g_)->vr_ag_prop.ofs ();
 		if (!(t0 && QF (t1) && (E (E (g_)->vr_ag_prop)->vr_ag_was_n >= 1.0f) &&
 		      qvne (bi::weapondrawnpose (E (g_)->vr_ag_prop, 0.0f, 31.0f), glm::vec3 (0.0f, 0.0f, 0.0f))))
 		{
@@ -124,7 +122,7 @@ void VR_AGXT_Frame ()
 	if (G->vr_agt_step == 2.0f)
 	{
 		// float f = VR_AGXT_Front(g.vr_ag_prop);
-		f = qc::VR_AGXT_Front (E (g_)->vr_ag_prop);
+		float f = qc::VR_AGXT_Front (E (g_)->vr_ag_prop);
 		// vr_agxt_front, vr_agxt_front * 1.5), fabs(f - vr_agxt_front * 1.5) < vr_agxt_front * 0.1);
 		bi::sprintf (qstr::extent_vr_gunmodelscale_x1_5_mid, f, G->vr_agxt_front, G->vr_agxt_front * 1.5f);
 		F (OFS_PARM0) = f - (G->vr_agxt_front * 1.5f);
@@ -142,7 +140,7 @@ void VR_AGXT_Frame ()
 	if (G->vr_agt_step == 3.0f)
 	{
 		// float b = VR_AGXT_Front(g.vr_ag_prop);
-		b = qc::VR_AGXT_Front (E (g_)->vr_ag_prop);
+		float b = qc::VR_AGXT_Front (E (g_)->vr_ag_prop);
 		// VR_AGT_Check(sprintf("extent: vr_gunmodelscale put back, its front end %g (expected %g)", b, vr_agxt_front),
 		bi::sprintf (qstr::extent_vr_gunmodelscale_put_back_its, b, G->vr_agxt_front);
 		// fabs(b - vr_agxt_front) < 0.01);

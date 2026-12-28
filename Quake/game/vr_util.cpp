@@ -138,10 +138,9 @@ glm::vec3 VRGetWeaponFireRot (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRGetWeaponFireRot);
-	glm::vec3 r, v0;
 	// vector r = VR_IMPL_SELECT(xHand, self.offshotrot, self.shotrot);
-	v0 = self->shotrot * float (xHand != qk::cVR_OffHand);
-	r = v0 + (self->offshotrot * float (xHand == qk::cVR_OffHand));
+	glm::vec3 v0 = self->shotrot * float (xHand != qk::cVR_OffHand);
+	glm::vec3 r = v0 + (self->offshotrot * float (xHand == qk::cVR_OffHand));
 	// if(r == '0 0 0')
 	if (qveq (r, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -194,13 +193,12 @@ glm::vec3 VRForwardOf (glm::vec3 xAngles)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRForwardOf);
-	glm::vec3 oldForward, forward;
 	// vector oldForward = v_forward;
-	oldForward = G->v_forward;
+	glm::vec3 oldForward = G->v_forward;
 	// makeforward(xAngles);
 	bi::makeforward (xAngles);
 	// vector forward = v_forward;
-	forward = G->v_forward;
+	glm::vec3 forward = G->v_forward;
 	// v_forward = oldForward;
 	G->v_forward = oldForward;
 	// return forward;
@@ -247,9 +245,8 @@ void VR_SoundVaried (Ent e, float chan, game::Str samp, float vol, float atten)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SoundVaried);
-	float j;
 	// float j = min(25, cvar_hget(cvarh_vr_snd_pitch_jitter));
-	j = qbi::min_ (25.0f, qbi::cvar_hget (G->cvarh_vr_snd_pitch_jitter));
+	float j = qbi::min_ (25.0f, qbi::cvar_hget (G->cvarh_vr_snd_pitch_jitter));
 	// if(j <= 0)
 	if (j <= 0.0f)
 	{
@@ -380,10 +377,10 @@ glm::vec3 VRGetEntHandVelU (Ent e, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRGetEntHandVelU);
-	glm::vec3 v3, v4;
 	// return VRGetEntHandVel(e, xHand) * VRMetersToUnits();
-	v3 = (E (e)->handvel * float (xHand != qk::cVR_OffHand)) + (E (e)->offhandvel * float (xHand == qk::cVR_OffHand));
-	v4 = v3 * qc::VRMetersToUnits ();
+	glm::vec3 v3 = (E (e)->handvel * float (xHand != qk::cVR_OffHand)) +
+	               (E (e)->offhandvel * float (xHand == qk::cVR_OffHand));
+	glm::vec3 v4 = v3 * qc::VRMetersToUnits ();
 	return v4;
 }
 
@@ -392,9 +389,8 @@ float VRGetCurrentAmmo (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRGetCurrentAmmo);
-	float t0;
 	// return WeaponIdToAmmoId(VR_IMPL_SELECT(xHand, self.weapon2, self.weapon), VR_IMPL_SELECT(xHand, self.weaponflags2, self.weaponflags));
-	t0 = self->weapon * (xHand != qk::cVR_OffHand);
+	float t0 = self->weapon * (xHand != qk::cVR_OffHand);
 	t0 = t0 + (self->weapon2 * (xHand == qk::cVR_OffHand));
 	return qc::WeaponIdToAmmoId (t0,
 	                             (self->weaponflags * (xHand != qk::cVR_OffHand)) +
@@ -484,10 +480,10 @@ int VRGetEntWeaponPtr (int e, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRGetEntWeaponPtr);
-	float t0;
 	// if(xHand == cVR_OffHand) return &e.weapon2;
 	// else                     return &e.weapon;
-	t0 = xHand == qk::cVR_OffHand ? QF (QCPP_ADDRESS (e, fld::weapon2, 83960)) : QF (QCPP_ADDRESS (e, fld::weapon, 83962));
+	float t0 = xHand == qk::cVR_OffHand ? QF (QCPP_ADDRESS (e, fld::weapon2, 83960))
+	                                    : QF (QCPP_ADDRESS (e, fld::weapon, 83962));
 	return QI (t0);
 }
 
@@ -496,11 +492,10 @@ int VRGetEntWeaponFlagsPtr (int e, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRGetEntWeaponFlagsPtr);
-	float t0;
 	// if(xHand == cVR_OffHand) return &e.weaponflags2;
 	// else                     return &e.weaponflags;
-	t0 = xHand == qk::cVR_OffHand ? QF (QCPP_ADDRESS (e, fld::weaponflags2, 83966))
-	                              : QF (QCPP_ADDRESS (e, fld::weaponflags, 83968));
+	float t0 = xHand == qk::cVR_OffHand ? QF (QCPP_ADDRESS (e, fld::weaponflags2, 83966))
+	                                    : QF (QCPP_ADDRESS (e, fld::weaponflags, 83968));
 	return QI (t0);
 }
 
@@ -779,10 +774,9 @@ float VR_FlatFistGuard (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatFistGuard);
-	float t0, t1;
 	// return VR_FlatPlay(p) && (p.handsynth & VR_HANDGUARD_MAIN) && (p.handsynth & VR_HANDGUARD_OFF) &&
-	t0 = qc::VR_FlatPlay (p);
-	t1 = t0 != 0.0f;
+	float t0 = qc::VR_FlatPlay (p);
+	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
 		t1 = (float)((int)E (p)->handsynth & (int)qk::VR_HANDGUARD_MAIN);
@@ -814,9 +808,8 @@ float VRIsWeaponReloadingEnabledForInst (Ent ent, float wid, Ent inst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRIsWeaponReloadingEnabledForInst);
-	float t0;
 	// return VRIsWeaponReloadingEnabled(ent) &&
-	t0 = qc::VRIsWeaponReloadingEnabled (ent);
+	float t0 = qc::VRIsWeaponReloadingEnabled (ent);
 	if (t0 != 0.0f)
 	{
 		// WeaponIdToSupportsReload(wid) && !(inst != world && DW_LanceFedFromPouch(inst)) &&
@@ -841,15 +834,13 @@ float VRIsWeaponReloadingEnabledFor (Ent self, Ent ent, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRIsWeaponReloadingEnabledFor);
-	int t90;
-	float t0, t5;
 	// return ent.ishuman &&
-	t0 = E (ent)->ishuman;
+	float t0 = E (ent)->ishuman;
 	if (t0 != 0.0f)
 	{
 		// VRIsWeaponReloadingEnabledForInst(ent, VRGetWeapon(xHand), VRGetEntWeaponInst(ent, xHand));
-		t5 = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
-		t90 = qc::VRGetEntWeaponInst (ent, xHand).ofs ();
+		float t5 = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
+		int t90 = qc::VRGetEntWeaponInst (ent, xHand).ofs ();
 		F (OFS_RETURN) = qc::VRIsWeaponReloadingEnabledForInst (ent, t5, Ent (t90));
 	}
 	return t0 && F (OFS_RETURN);
@@ -860,9 +851,8 @@ float VRIsWeaponReloadFlickingEnabledFor (Ent self, Ent ent, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRIsWeaponReloadFlickingEnabledFor);
-	float t0;
 	// return VRIsWeaponReloadingEnabledFor(ent, xHand) && !VR_FlatPlay(ent) && // (flat: R and the empty clip only)
-	t0 = qc::VRIsWeaponReloadingEnabledFor (self, ent, xHand) && !qc::VR_FlatPlay (ent);
+	float t0 = qc::VRIsWeaponReloadingEnabledFor (self, ent, xHand) && !qc::VR_FlatPlay (ent);
 	if (QI (t0))
 	{
 		// WeaponIdToSupportsReloadFlicking(VRGetWeapon(xHand)) && !AD_WidowmakerIn(ent, xHand);
@@ -918,15 +908,11 @@ Ent VR_PlayerAlive ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PlayerAlive);
-	int p;
 	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
+	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p)
-	for (;;)
+	while (frame.turn () && p)
 	{
-		frame.loop ();
-		if (!p)
-			break;
 		// if(p.health > 0 && !p.deadflag) { return p; }
 		if (E (p)->health > 0.0f && !E (p)->deadflag)
 		{
@@ -1011,14 +997,12 @@ float VR_Smooth (float x)
 float VR_PointSegmentDistance (glm::vec3 p, glm::vec3 a, glm::vec3 b)
 {
 	const FnFrame frame (fnum::VR_PointSegmentDistance);
-	float l2, k;
-	glm::vec3 ab;
 	// vector ab = b - a;
-	ab = b - a;
+	glm::vec3 ab = b - a;
 	// float l2 = ab * ab;
-	l2 = qdot (ab, ab);
+	float l2 = qdot (ab, ab);
 	// float k = l2 > 0 ? min(1, max(0, ((p - a) * ab) / l2)) : 0;
-	k = l2 > 0.0f ? qbi::min_ (1.0f, qbi::max_ (0.0f, qdot (p - a, ab) / l2)) : 0.0f;
+	float k = l2 > 0.0f ? qbi::min_ (1.0f, qbi::max_ (0.0f, qdot (p - a, ab) / l2)) : 0.0f;
 	// return vlen(p - (a + ab * k));
 	return qbi::vlen (p - (a + (ab * k)));
 }
@@ -1028,24 +1012,22 @@ float VR_SegmentDistanceEps (glm::vec3 xA0, glm::vec3 xA1, glm::vec3 xB0, glm::v
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SegmentDistanceEps);
-	float a, e, f, s, t, c, bb, denom;
-	glm::vec3 d1, d2, r;
 	// vector d1 = xA1 - xA0;
-	d1 = xA1 - xA0;
+	glm::vec3 d1 = xA1 - xA0;
 	// vector d2 = xB1 - xB0;
-	d2 = xB1 - xB0;
+	glm::vec3 d2 = xB1 - xB0;
 	// vector r = xA0 - xB0;
-	r = xA0 - xB0;
+	glm::vec3 r = xA0 - xB0;
 	// float a = d1 * d1;
-	a = qdot (d1, d1);
+	float a = qdot (d1, d1);
 	// float e = d2 * d2;
-	e = qdot (d2, d2);
+	float e = qdot (d2, d2);
 	// float f = d2 * r;
-	f = qdot (d2, r);
+	float f = qdot (d2, r);
 	// float s = 0;
-	s = 0.0f;
+	float s = 0.0f;
 	// float t = 0;
-	t = 0.0f;
+	float t = 0.0f;
 	// vr_seg_s = 0;
 	G->vr_seg_s = 0.0f;
 	// vr_seg_t = 0;
@@ -1066,7 +1048,7 @@ float VR_SegmentDistanceEps (glm::vec3 xA0, glm::vec3 xA1, glm::vec3 xB0, glm::v
 	}
 	else
 	{
-		c = qdot (d1, r);
+		float c = qdot (d1, r);
 		// if(e <= xEps)
 		if (e <= xEps)
 		{
@@ -1077,9 +1059,9 @@ float VR_SegmentDistanceEps (glm::vec3 xA0, glm::vec3 xA1, glm::vec3 xB0, glm::v
 		}
 		else
 		{
-			bb = qdot (d1, d2);
+			float bb = qdot (d1, d2);
 			// float denom = a * e - bb * bb;
-			denom = (a * e) - (bb * bb);
+			float denom = (a * e) - (bb * bb);
 			// if(denom > xDenomMin)
 			if (denom > xDenomMin)
 			{

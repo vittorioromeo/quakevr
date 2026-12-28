@@ -131,9 +131,8 @@ float MG3_CoopRemoved (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_CoopRemoved);
 	float t1 = F (80793); // (read before written on a path: the VM's slot)
-	bool t0;
 	// if((!coop && (self.spawnflags & 32768)) || (coop && (self.spawnflags & 131072))) { remove(self); return TRUE; }
-	t0 = !G->coop;
+	bool t0 = !G->coop;
 	if (t0)
 	{
 		t1 = (float)((int)self->spawnflags & (int)32768.0f);
@@ -183,20 +182,15 @@ void MG3_door_relay_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_door_relay_use);
 	float t1 = F (80793); // (read before written on a path: the VM's slot)
-	float t0;
-	int oself, t;
 	// entity oself = self;
-	oself = G->self.ofs ();
+	int oself = G->self.ofs ();
 	// entity t = find(world, targetname, self.target);
-	t = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
+	int t = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
 	// while(t) {
-	for (;;)
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		// if(t.state == STATE_TOP || t.state == STATE_UP) {
-		t0 = E (t)->state == qk::STATE_TOP;
+		float t0 = E (t)->state == qk::STATE_TOP;
 		if (!QI (t0))
 		{
 			t1 = E (t)->state == qk::STATE_UP;
@@ -298,30 +292,25 @@ void MG3_doorgroup_relay_use ()
 	const FnFrame frame (fnum::MG3_doorgroup_relay_use);
 	const Ent self = game::self ();
 	float t1 = F (80793); // (read before written on a path: the VM's slot)
-	float down, up, t0;
-	int t;
 	// entity t = find(world, category, self.category);
-	t = bi::find (G->world, fld::category, self->category).ofs ();
+	int t = bi::find (G->world, fld::category, self->category).ofs ();
 	// while(t) {
-	for (;;)
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		// float down = t.state == STATE_BOTTOM || t.state == STATE_DOWN;
-		t0 = E (t)->state == qk::STATE_BOTTOM;
+		float t0 = E (t)->state == qk::STATE_BOTTOM;
 		if (!QI (t0))
 		{
 			t1 = E (t)->state == qk::STATE_DOWN;
 		}
-		down = t0 || t1;
+		float down = t0 || t1;
 		// float up = t.state == STATE_TOP || t.state == STATE_UP;
 		t0 = E (t)->state == qk::STATE_TOP;
 		if (!QI (t0))
 		{
 			t1 = E (t)->state == qk::STATE_UP;
 		}
-		up = t0 || t1;
+		float up = t0 || t1;
 		// if((down && t.goal_state == STATE_TOP) || (up && t.goal_state == STATE_BOTTOM)) return;
 		t0 = down && (E (t)->goal_state == qk::STATE_TOP);
 		if (!QI (t0))
@@ -367,16 +356,15 @@ void MG3_teleport_silent_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_teleport_silent_touch);
-	glm::vec3 from, org;
 	// if(other.classname != "player") return;
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
 	}
 	// vector from = other.origin;
-	from = E (G->other)->origin;
+	glm::vec3 from = E (G->other)->origin;
 	// vector org = other.origin;
-	org = E (G->other)->origin;
+	glm::vec3 org = E (G->other)->origin;
 	// org_z = other.origin_z + self.height;
 	org.z = E (G->other)->origin.z + self->height;
 	// if(self.height < 0) org_z = org_z + 1;
@@ -510,10 +498,8 @@ void MG3_explosion_repeater_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_explosion_repeater_use);
-	float t0;
-	int c;
 	// if(self.delay > 0) { // the first use waits its delay
-	t0 = E (G->self)->delay > 0.0f;
+	float t0 = E (G->self)->delay > 0.0f;
 	if (QI (t0))
 	{
 		// self.think = MG3_explosion_repeater_use;
@@ -526,7 +512,7 @@ void MG3_explosion_repeater_use ()
 		return;
 	}
 	// entity c = self.MG3_explosion_child;
-	c = E (G->self)->MG3_explosion_child.ofs ();
+	int c = E (G->self)->MG3_explosion_child.ofs ();
 	// if(c && c.classname == "spawned_explosion" && c.owner == self) remove(c);
 	if (c)
 	{
@@ -599,7 +585,6 @@ void MG3_music_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_music_use);
-	int t;
 	// if(self.sounds == self.style) return;
 	if (self->sounds == self->style)
 	{
@@ -612,13 +597,10 @@ void MG3_music_use (Ent self)
 	// WriteByte(MSG_ALL, self.style);
 	qc::WriteByte (to::everyone (), self->style);
 	// entity t = find(world, classname, "trigger_music");
-	t = bi::find (G->world, fld::classname, qstr::trigger_music).ofs ();
+	int t = bi::find (G->world, fld::classname, qstr::trigger_music).ofs ();
 	// while(t) { t.sounds = self.style; t = find(t, classname, "trigger_music"); }
-	for (;;)
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		Ent (t).set (&qfields::sounds, self->style);
 		t = bi::find (Ent (t), fld::classname, qstr::trigger_music).ofs ();
 	}
@@ -746,15 +728,11 @@ void MG3_killmonster_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_killmonster_use);
-	int f;
 	// entity f = find(world, targetname, self.target);
-	f = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
+	int f = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
 	// while(f) {
-	for (;;)
+	while (frame.turn () && f)
 	{
-		frame.loop ();
-		if (!f)
-			break;
 		// if((f.flags & FL_MONSTER) && f.health > 0) T_Damage(f, activator, activator, f.health * 2);
 		if ((float)((int)E (f)->flags & (int)qk::FL_MONSTER) && (E (f)->health > 0.0f))
 		{
@@ -792,28 +770,23 @@ void MG3_HealthTarget (Ent targ, Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_HealthTarget);
-	float fraction;
-	int os, oa, t, nx;
 	// if(targ.max_health <= 0) return;
 	if (E (targ)->max_health <= 0.0f)
 	{
 		return;
 	}
 	// float fraction = targ.health / targ.max_health;
-	fraction = E (targ)->health / E (targ)->max_health;
+	float fraction = E (targ)->health / E (targ)->max_health;
 	// entity os = self, oa = activator;
-	os = G->self.ofs ();
-	oa = G->activator.ofs ();
+	int os = G->self.ofs ();
+	int oa = G->activator.ofs ();
 	// entity t = find(world, targetname, targ.health_target);
-	t = bi::find (G->world, fld::targetname, E (targ)->health_target).ofs ();
+	int t = bi::find (G->world, fld::targetname, E (targ)->health_target).ofs ();
 	// while(t) {
-	for (;;)
+	while (frame.turn () && t)
 	{
-		frame.loop ();
-		if (!t)
-			break;
 		// entity nx = find(t, targetname, targ.health_target);
-		nx = bi::find (Ent (t), fld::targetname, E (targ)->health_target).ofs ();
+		int nx = bi::find (Ent (t), fld::targetname, E (targ)->health_target).ofs ();
 		// if(t.classname != "trigger_health_relay") dprint(sprintf("%s's health_target %s names a %s\n", targ.classname, targ.health_target, t.classname));
 		if (QI (QCPP_SNE (E (t)->classname, qstr::trigger_health_relay)))
 		{
@@ -872,18 +845,14 @@ void MG3_AggroDelayed ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_AggroDelayed);
-	int oself, oa, b;
 	// entity oself = self, oa = activator;
-	oself = G->self.ofs ();
-	oa = G->activator.ofs ();
+	int oself = G->self.ofs ();
+	int oa = G->activator.ofs ();
 	// entity b = find(world, targetname, self.target);
-	b = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
+	int b = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
 	// while(b) {
-	for (;;)
+	while (frame.turn () && b)
 	{
-		frame.loop ();
-		if (!b)
-			break;
 		// if(!b.enemy && b.use) {
 		if (QCPP_ENOT (E (b)->enemy) && E (b)->use.bits ())
 		{
@@ -911,29 +880,25 @@ void MG3_AggroWake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_AggroWake);
-	int name, b, t;
 	// if(!cvar_hget(cvarh_vr_mg3_aggro_groups)) return;
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_mg3_aggro_groups)))
 	{
 		return;
 	}
 	// string name = self.aggro_target;
-	name = self->aggro_target.id ();
+	int name = self->aggro_target.id ();
 	// self.aggro_target = string_null;
 	self.set (&qfields::aggro_target, G->string_null);
 	// entity b = find(world, aggro_target, name);
-	b = bi::find (G->world, fld::aggro_target, Str (name)).ofs ();
+	int b = bi::find (G->world, fld::aggro_target, Str (name)).ofs ();
 	// while(b) { b.aggro_target = string_null; b = find(b, aggro_target, name); }
-	for (;;)
+	while (frame.turn () && b)
 	{
-		frame.loop ();
-		if (!b)
-			break;
 		Ent (b).set (&qfields::aggro_target, G->string_null);
 		b = bi::find (Ent (b), fld::aggro_target, Str (name)).ofs ();
 	}
 	// entity t = spawn();
-	t = bi::spawn ().ofs ();
+	int t = bi::spawn ().ofs ();
 	// t.classname = "DelayedAggro";
 	Ent (t).set (&qfields::classname, qstr::delayedaggro);
 	// t.target = name;
@@ -1080,10 +1045,9 @@ void MG3_rune_counter_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_rune_counter_use);
-	float t90;
 	const Ent self = game::self ();
 	// if(MG3_RuneCount() >= self.count) SUB_UseTargets();
-	t90 = qc::MG3_RuneCount ();
+	float t90 = qc::MG3_RuneCount ();
 	if (t90 >= self->count)
 	{
 		qc::SUB_UseTargets ();
@@ -1119,14 +1083,13 @@ void MG3_setskill_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_setskill_use);
-	int msg;
 	// if(activator.classname != "player") return;
 	if (QI (QCPP_SNE (E (G->activator)->classname, qstr::player)))
 	{
 		return;
 	}
 	// string msg = self.message;
-	msg = self->message.id ();
+	int msg = self->message.id ();
 	// if(msg != "4" && (serverflags & MG3_SF_BN_ACTIVE)) serverflags = serverflags - MG3_SF_BN_ACTIVE;
 	if (QCPP_SNE (msg, qstr::n4) && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE))
 	{
@@ -1196,9 +1159,8 @@ void MG3_bn_relay_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_bn_relay_use);
 	const Ent self = game::self ();
-	float sf;
 	// float sf = self.spawnflags;
-	sf = self->spawnflags;
+	float sf = self->spawnflags;
 	// if((sf & MG3_REQUIRE_BN_ACTIVE) && !(serverflags & MG3_SF_BN_ACTIVE)) return;
 	if ((float)((int)sf & (int)qk::MG3_REQUIRE_BN_ACTIVE) && !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE))
 	{
